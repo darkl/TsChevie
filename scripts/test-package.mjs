@@ -59,6 +59,11 @@ assert.equal(classes2.classes.length,api.unipotentClasses(api.rootdatum('pso',16
 assert.equal(classes2.springerSeries[1].harishChandraSeries,1);
 assert.deepEqual(classes2.springerSeries[1].centralCharacter,[{order:1,exponent:0},{order:1,exponent:0}]);
 assert.throws(()=>values.greenTable(classes2),/odd characteristic/);
+const twisted=values.unipotentClasses(api.rootdatum('so-',10),3);
+assert.equal(twisted.classes.length,16);assert.equal(twisted.rationalClasses.length,28);
+assert.deepEqual(twisted.springerSeries[0].relativeFrobenius,[1,0,2,3,4]);
+assert.deepEqual(twisted.classes.find(c=>c.dimBu===0).componentGroupInvariantFactors,[2]);
+assert.throws(()=>values.greenTable(twisted),/split/);
 const G2=api.rootdatum('G2');
 assert.equal(api.RationalLaurentPolynomial,values.RationalLaurentPolynomial);
 assert.equal(api.Cyclotomic3,values.Cyclotomic3);
@@ -118,6 +123,14 @@ const center: readonly CentralCharacterValue[] = series[0].centralCharacter;
 const covers: readonly (readonly number[])[] = unipotentClasses(rootdatum('sp',4),2).closureCovers;
 // @ts-expect-error Springer metadata is immutable.
 series[0].levi.push(0);
+const twistedClasses=unipotentClasses(rootdatum('so-',10),3);
+const retainedCoset:RootDatumCoset|undefined=twistedClasses.coset;
+const rationalPairs:readonly (readonly [number,number])[]=twistedClasses.rationalClasses;
+const rationalNames:readonly string[]=twistedClasses.rationalClassNames;
+const componentFactors:readonly number[]|undefined=twistedClasses.classes[0].componentGroupInvariantFactors;
+const relativeF:readonly number[]|undefined=twistedClasses.springerSeries[0].relativeFrobenius;
+// @ts-expect-error Rational class pairs are immutable.
+rationalPairs[0][0]=1;
 const classical=unipotentValues(rootdatum('psp',6));
 const symbol:import('tschevie/unipotent').ClassicalSymbol|undefined=classical.rowSymbols?.[0];
 const pair:import('tschevie/unipotent').Bipartition|undefined=greenTable(rootdatum('psp',6),3).rowBipartitions?.[0];

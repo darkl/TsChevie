@@ -38,6 +38,5 @@ it('records the exact Spin-minus field contrast without claiming an implemented 
       c.rationalClasses.filter((x) => x.geometricClass === regular).map((x) => x.componentLabel),
     ).toEqual(c.fieldSize === 3 ? ['11,11', '11,2', '2,11', '2,2'] : ['11', '2']);
   }
-  // @ts-expect-error Frobenius cosets need a separate q-dependent class API.
-  expect(() => unipotentClasses(rootdatum('spin-', 10), 3)).toThrow(/split root datum/);
+  expect(() => unipotentClasses(rootdatum('spin-', 10), 3)).toThrow(/connected center/);
 });

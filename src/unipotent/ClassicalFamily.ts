@@ -182,6 +182,7 @@ export abstract class ClassicalUnipotentFamily
     createData: (springer: ClassicalSpringerData) => ClassicalFamilyData,
     createMetadata: (springer: ClassicalSpringerData) => UnipotentClassMetadata,
     allowDisconnectedClasses = false,
+    private readonly valueRestriction?: string,
   ) {
     super();
     this.connectedCenter = group.rootLattice.quotient.torsion.length === 0;
@@ -212,6 +213,7 @@ export abstract class ClassicalUnipotentFamily
     Object.freeze(this);
   }
   private requireValues(): void {
+    if (this.valueRestriction) throw new RangeError(this.valueRestriction);
     if (this.characteristic === 2)
       throw new RangeError(
         `Split ${this.familyName} Green tables currently require odd characteristic`,

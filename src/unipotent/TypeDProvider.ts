@@ -3,6 +3,8 @@
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { cartanmat } from '../coxeter/CartanFamilies.js';
 import { classicalMetadata } from './ClassicalMetadata.js';
+import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
+import { isSpecialOrthogonal } from './OrthogonalIsogeny.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import { ClassicalUnipotentFamily, bipartitionName } from './ClassicalFamily.js';
 import { typeDSpringerData } from './TypeDSpringer.js';
@@ -10,24 +12,34 @@ import { typeDSymbols, bipartitions, evenSignedParameters } from './ClassicalSym
 import { evenSignedCharacterData } from './EvenSignedCharacters.js';
 import { signedCharacterData } from './SignedCharacters.js';
 /**
- * Rank-general split D metadata in every characteristic; values remain odd-characteristic.
- * The principal series uses even signed Weyl characters, retaining both degenerate
+ * Rank-general D metadata: split in every characteristic, order-two twists in odd characteristic.
+ * Split principal series use even signed Weyl characters, retaining both degenerate
  * constituents and split Weyl classes. Nonprincipal series use signed relative Weyl groups;
  * no separate factorization or rank-specific value tables are required.
  */
 export class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
   /**
    * Supply even-defect Springer data, type D symbols and rational-class conventions.
-   * Connected-center data retain defects divisible by 4. Periodic symbols and very-even
+   * SO retains all even defects; connected-center data retain defects divisible by 4.
+   * Twists retain stable classes and use preferred extensions in the principal series. Periodic symbols and very-even
    * classes remain distinct through explicit indices and labels, even when their rows coincide.
    */
-  constructor(group: RootDatum, characteristic: number) {
-    const rank = group.semisimpleRank;
+  constructor(group: RootDatum, characteristic: number, coset?: RootDatumCoset) {
+    const rank = group.semisimpleRank,
+      connectedCenter = group.rootLattice.quotient.torsion.length === 0,
+      specialOrthogonal = isSpecialOrthogonal(group);
+    if (coset) {
+      const indices = group.components[0].indices;
+      if (characteristic === 2)
+        throw new RangeError('Twisted type D class metadata currently requires odd characteristic');
+      if (!indices.every((root, i) => coset.phi[root] === indices[i < 2 ? 1 - i : i]))
+        throw new RangeError('Type D class metadata supports only the order-two diagram twist');
+    }
     super(
       group,
       characteristic,
       'D',
-      () => typeDSpringerData(rank, characteristic),
+      () => typeDSpringerData(rank, characteristic, connectedCenter, coset !== undefined),
       (springer) => {
         return {
           rank,
@@ -66,8 +78,21 @@ export class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
           data,
           (ss) =>
             ss.relativeRank === 0 ? [] : cartanmat(ss.defect === 0 ? 'D' : 'B', ss.relativeRank),
-          () => Array.from({ length: rank % 2 === 0 ? 2 : 1 }, () => ({ order: 1, exponent: 0 })),
+          (ss) =>
+            Array.from({ length: rank % 2 === 0 ? 2 : 1 }, (_, i) => {
+              const negative =
+                characteristic !== 2 && i === 0 && (rank - ss.relativeRank) % 4 !== 0;
+              return { order: negative ? 2 : 1, exponent: negative ? 1 : 0 };
+            }),
+          coset
+            ? (ss) =>
+                Array.from({ length: ss.relativeRank }, (_, i) =>
+                  ss.defect === 0 && i < 2 ? 1 - i : i,
+                )
+            : undefined,
         ),
+      specialOrthogonal,
+      coset ? 'Green tables currently require a split root datum' : undefined,
     );
   }
 }

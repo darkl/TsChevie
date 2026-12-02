@@ -1,7 +1,13 @@
 // Type D Springer symbols follow MIT Chevie.jl Symbols.jl and tbl/weyld.jl.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
+// Twisted preferred extensions: tbl/weyl2d.jl, (C) Frank Luebeck 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
-import { bipartitions, evenSignedParameters } from './ClassicalSymbols.js';
+import {
+  bipartitions,
+  evenSignedParameters,
+  symbolFromBipartition,
+  comparePartitions,
+} from './ClassicalSymbols.js';
 import {
   springerSymbols,
   componentBasis,
@@ -15,25 +21,46 @@ const bits = (n: number, length: number) =>
 /**
  * Enumerate type D classes and their generalized Springer correspondence. In odd
  * characteristic retain defects divisible by four for a connected center; in characteristic
- * two retain every even defect for every isogeny. Quotient component characters and
+ * two retain every even defect for every isogeny; odd-characteristic SO also retains all
+ * even defects. Order-two twists omit very-even classes and reorder preferred extensions.
+ * Quotient component characters and
  * order each series by its relative Weyl characters. Very-even partitions yield two
  * classes; their +/- labels and periodic-symbol indices follow the pinned CHEVIE convention.
  */
-export function typeDSpringerData(rank: number, characteristic = 0): ClassicalSpringerData {
-  const key = `${rank}:${characteristic === 2}`,
+export function typeDSpringerData(
+  rank: number,
+  characteristic = 0,
+  connectedCenter = true,
+  twisted = false,
+): ClassicalSpringerData {
+  const key = `${rank}:${characteristic === 2}:${connectedCenter}:${twisted}`,
     prior = cache.get(key);
   if (prior) return prior;
-  const parameters = evenSignedParameters(rank).characters;
+  // Preferred extensions for the order-two coset use the signed-bipartition
+  // order with the first defect-zero beta set lexicographically larger.
+  // This is not the order obtained by deleting degenerate split characters.
+  const parameters = twisted
+    ? bipartitions(rank)
+        .filter((pair) => {
+          const rows = symbolFromBipartition(pair, 0);
+          return comparePartitions(rows[0], rows[1]) > 0;
+        })
+        .map((partitions) => ({ partitions, degeneracy: undefined }))
+    : evenSignedParameters(rank).characters;
   const series = new Map<
     number,
     { relativeRank: number; defect: number; localSystems: [number, number][] }
   >();
   const classes: ClassicalClass[] = [];
   for (const all of springerSymbols('D', rank, characteristic)) {
-    // Odd-characteristic central descent retains exactly defects divisible by four;
-    // the center is characteristic-primary in characteristic two.
+    if (twisted && all[0].degeneracy !== undefined) continue;
+    // SO retains every even defect. Descent to a connected center retains defects
+    // divisible by four; the center is characteristic-primary in characteristic two.
     const retained = all.filter(
-      (ls) => characteristic === 2 || (ls.symbol[0].length - ls.symbol[1].length) % 4 === 0,
+      (ls) =>
+        characteristic === 2 ||
+        !connectedCenter ||
+        (ls.symbol[0].length - ls.symbol[1].length) % 4 === 0,
     );
     const basis = componentBasis(retained.map((ls) => ls.Au)),
       a = basis.length,
@@ -71,6 +98,7 @@ export function typeDSpringerData(rank: number, characteristic = 0): ClassicalSp
           dimBu,
           dimension: 2 * rank * (rank - 1) - 2 * dimBu,
           componentGroupOrder: order,
+          componentGroupInvariantFactors: Object.freeze(Array(a).fill(2)),
           componentCharacters,
           componentClassNames,
           componentCharacterNames: a === 0 ? Object.freeze(['Id']) : componentClassNames,
@@ -91,22 +119,31 @@ export function typeDSpringerData(rank: number, characteristic = 0): ClassicalSp
           });
         const index = degenerate ? (1 - (Math.floor(rank / 2) % 2)) ^ copy : undefined;
         const pos = params.findIndex(
-          (p) => JSON.stringify(p.partitions) === JSON.stringify(ls.sp) && p.degeneracy === index,
+          (p) =>
+            (JSON.stringify(p.partitions) === JSON.stringify(ls.sp) ||
+              (twisted &&
+                d === 0 &&
+                JSON.stringify([...p.partitions].reverse()) === JSON.stringify(ls.sp))) &&
+            p.degeneracy === index,
         );
         let flag = basis.map((i) => ls.Au[i]);
-        // The Spin A1 x B2 quotient uses product/first generators when
-        // the four odd Jordan blocks are distinct and the quotient is C2^2.
-        if (
+        // CHEVIE relabels four distinct odd Jordan blocks through the Spin
+        // component A1 x B2, then takes the central quotient (weyld.trspringer
+        // and Ucl.QuotientAu). This component-character permutation depends
+        // on the component group, not the ambient rank. The XSP labels do not
+        // themselves prescribe a multiplicative basis for all these systems.
+        const spinQuotient =
           characteristic !== 2 &&
-          a === 2 &&
+          (a === 2 || a === 3) &&
           partition.every(
             (part, i) =>
               part % 2 === 0 ||
               (partition.indexOf(part) === i && partition.lastIndexOf(part) === i),
-          )
-        )
-          flag = [flag[0] !== flag[1], flag[0]];
-        const character = flags.findIndex((f) => f.every((v, i) => v === flag[i]));
+          );
+        if (spinQuotient && a === 2) flag = [flag[0] !== flag[1], flag[0]];
+        let character = flags.findIndex((f) => f.every((v, i) => v === flag[i]));
+        if (spinQuotient && a === 3 && character >= 0)
+          character = [2, 6, 4, 1, 5, 0, 3, 7][character];
         if (pos < 0 || character < 0) throw new Error('Missing type D Springer parameter');
         series.get(d)!.localSystems[pos] = [c, character];
       }

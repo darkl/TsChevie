@@ -246,6 +246,7 @@ export function classicalSpringerData(
       dimBu,
       dimension: 2 * rank * rank - 2 * dimBu,
       componentGroupOrder: order,
+      componentGroupInvariantFactors: Object.freeze(Array(a).fill(2)),
       componentCharacters: Object.freeze(componentCharacters),
       componentClassNames,
       componentCharacterNames: a === 0 ? Object.freeze(['Id']) : componentClassNames,

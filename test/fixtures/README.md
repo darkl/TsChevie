@@ -107,3 +107,30 @@ not counted as public API parity. Regenerate by including
 `node scripts/generate-spin-contrast-fixtures.mjs --from /path/to/output`.
 The generator also accepts `CHEVIE_JULIA_PROJECT` for a separate explicit Julia
 run. Its exact phase encoding is the same as the split metadata exporter.
+
+`odd-orthogonal-classes.json` adds 55 parity cases in the exact integer schema
+`chevie-odd-orthogonal-classes-v1`: SO and order-two SO/PSO twists at ranks
+4,5,6,8 and p=0,3,5, SO-minus10 at q=3,9, gpin-minus at ranks 4,5, plus B/C
+controls. Complete paired simple-root matrices and full ambient Frobenius
+matrices distinguish the isogenies. Springer indices, central phases, relative
+Frobenius permutations, closure covers, component invariant factors and rational
+class labels are compared through source and installed APIs. Component character
+tables and element-order distributions are retained as additional exact oracle
+evidence; character-table entries are integer strings in these cases. The public
+API exposes invariant factors and labels, not those character-table matrices.
+
+The same exporter produces `odd-isogeny-inventory.json`, containing ten
+**reference-only** Spin B3/B4/B6/D4/D5/D6/D8 and half-spin D4/D6/D8 cases.
+These are not counted as implementation parity. In particular the regular
+Spin10 component is independently C4, whereas the source uses A1 x A1.
+The full reasoning and the Spin-minus q=3/9 distinction are documented in
+[unipotent data](../../docs/unipotent-data.md#independent-spin-component-check).
+
+```sh
+CHEVIE_JULIA_PROJECT=/path/to/pinned-fork npm run fixtures:orthogonal
+```
+
+To reuse one warm process, include `scripts/oracles/odd-orthogonal-classes.jl`
+once, save its output, then run `npm run fixtures:orthogonal -- --from
+/path/to/output`. The importer checks the source pin and complete case counts.
+It neither rewrites source discrepancies nor runs Julia in routine tests.

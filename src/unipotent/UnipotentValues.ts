@@ -1,4 +1,5 @@
 import { Coxeter } from '../coxeter/Coxeter.js';
+import { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
 import { RootDatum } from '../rootdata/RootDatum.js';
 import { freezeMatrix, type Matrix } from '../algebra/Matrix.js';
 import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
@@ -20,7 +21,11 @@ import type {
 export type { UnipotentClass, SpringerSeries, CentralCharacterValue } from './UnipotentFamily.js';
 
 type Family = UnipotentFamily<ValuePolynomial | CyclotomicLaurentPolynomial>;
-type FamilyConstructor = (group: RootDatum, characteristic: number) => Family;
+type FamilyConstructor = (
+  group: RootDatum,
+  characteristic: number,
+  coset?: RootDatumCoset,
+) => Family;
 const g2Families: ReadonlyMap<number, () => Family> = new Map<number, () => Family>([
   [2, () => new G2Characteristic2UnipotentFamily()],
   [3, () => new G2Characteristic3UnipotentFamily()],
@@ -36,14 +41,18 @@ const families: ReadonlyMap<string, FamilyConstructor> = new Map<string, FamilyC
       g2Families.get(characteristic)?.() ?? new G2UnipotentFamily(characteristic),
   ],
 ]);
+const twistedFamilies: ReadonlyMap<string, FamilyConstructor> = new Map([
+  ['D', (group, characteristic, coset) => new TypeDUnipotentFamily(group, characteristic, coset)],
+]);
 const providers = new WeakMap<UnipotentClasses, Family>();
 /**
- * Geometric unipotent classes for one supported split root datum and a fixed characteristic.
- * Classical class metadata is computed independently of Green or unipotent value matrices.
- * Split A includes all isogenies. Split B/C/D also expose closure covers and Springer
- * series for their supported forms, including all isogenies in characteristic two.
- * Odd-characteristic B/D retain the connected-center restriction; C includes Sp/PSp/CSp.
- * Reductive centralizers, component actions and twisted rational classes are not yet exposed.
+ * Unipotent classes for one supported root datum and a fixed characteristic.
+ * Split A includes all isogenies. B/C/D expose Springer, closure and rational-class
+ * metadata for their supported forms, including every isogeny in characteristic two.
+ * In odd characteristic, C includes Sp/PSp/CSp, B requires connected center, and D
+ * includes connected-center forms and SO. Order-two D twists have stable class metadata
+ * for those same odd-characteristic forms. Spin, half-spin and q-dependent descent remain
+ * unsupported there. Class queries do not construct Green or unipotent value matrices.
  * Use unipotentClasses to reuse cached records.
  */
 export class UnipotentClasses {
@@ -51,6 +60,8 @@ export class UnipotentClasses {
    * The full root datum, including its character lattice and central torus.
    */
   readonly group: RootDatum;
+  /** Original normalized Frobenius coset when class metadata was requested for a supported twist. */
+  readonly coset?: RootDatumCoset;
   /**
    * The selected prime, or 0 for the family's generic-characteristic data.
    */
@@ -61,32 +72,36 @@ export class UnipotentClasses {
   readonly classes: readonly UnipotentClass[];
 
   /**
-   * Select the geometric classes of a split root datum.
+   * Select geometric classes of a split datum, or stable classes of a supported type D coset.
    * characteristic is a prime, or 0 for the generic characteristic of the family.
    * In G2, specify 2 or 3 to select the corresponding bad-characteristic classes.
    * Type A component groups use the prime-to-characteristic part of the center.
    * A class record can exist even when its isogeny form has no supported value table.
    * @throws RangeError for unsupported families, isogeny forms, or characteristics.
    */
-  constructor(group: RootDatum, characteristic = 0) {
+  constructor(input: RootDatum | RootDatumCoset, characteristic = 0) {
+    const coset = input instanceof RootDatumCoset ? input : undefined,
+      group = coset?.W ?? input;
     if (!(group instanceof RootDatum))
-      throw new RangeError('Green tables require a split root datum');
+      throw new RangeError('Class metadata requires a root datum or supported Frobenius coset');
     validateCharacteristic(characteristic);
     const component = group.components[0],
-      create = component && families.get(component.type);
+      create = component && (coset ? twistedFamilies : families).get(component.type);
     if (group.components.length !== 1 || !create)
-      throw new RangeError('Green tables currently support split types A, B/C, D and G2');
-    const provider = create(group, characteristic);
+      throw new RangeError('Class metadata supports split A, B/C, D, G2 and order-two D twists');
+    const provider = create(group, characteristic, coset);
     providers.set(this, provider);
     this.group = group;
+    if (coset) this.coset = coset;
     this.characteristic = characteristic;
     this.classes = provider.geometricClasses;
     Object.freeze(this);
   }
   /**
-   * Generalized Springer correspondence for supported split B/C/D forms.
+   * Generalized Springer correspondence for supported B/C/D forms and order-two D twists.
    * Each series lists its relative Cartan matrix, cuspidal Levi, central character and
-   * local systems in relative Weyl-character order. All indices are zero based.
+   * local systems in relative Weyl-character order (preferred extensions for twisted D).
+   * relativeFrobenius records the forward permutation on relative simple roots. All indices are zero based.
    * This metadata does not require value-table support or a Green factorization.
    * @throws RangeError when the family has no checked Springer metadata yet.
    * @example unipotentClasses(rootdatum("sp", 4), 2).springerSeries.length; // 2
@@ -108,22 +123,49 @@ export class UnipotentClasses {
     if (!metadata) throw new RangeError('Closure metadata is not yet available for this family');
     return metadata.closureCovers;
   }
+  /**
+   * Rational unipotent class indices [geometric class, component conjugacy class] for supported B/C/D.
+   * Split Frobenius fixes the component groups; supported odd-characteristic type D twists
+   * retain the stable geometric classes. No field-dependent Spin or type A descent is inferred.
+   * @throws RangeError when this family lacks checked rational-class metadata.
+   */
+  get rationalClasses(): readonly (readonly [number, number])[] {
+    const provider = providers.get(this)!;
+    if (!provider.classMetadata)
+      throw new RangeError('Rational-class metadata is not yet available for this family');
+    return provider.rationalClasses;
+  }
+  /**
+   * Labels parallel to rationalClasses: a geometric name with its nontrivial component-class suffix.
+   * These labels follow the same component and class order as the checked CHEVIE metadata.
+   * @throws RangeError when this family lacks checked rational-class metadata.
+   */
+  get rationalClassNames(): readonly string[] {
+    const provider = providers.get(this)!;
+    if (!provider.classMetadata)
+      throw new RangeError('Rational-class metadata is not yet available for this family');
+    return provider.columnNames;
+  }
 }
 /**
  * A split root datum, a Coxeter group's adjoint datum, or classes with a fixed characteristic.
  */
 export type ValueInput = RootDatum | Coxeter | UnipotentClasses;
-const classCache = new WeakMap<RootDatum, Map<number, UnipotentClasses>>();
+const classCache = new WeakMap<RootDatum | RootDatumCoset, Map<number, UnipotentClasses>>();
 /**
- * Return cached geometric unipotent classes for a supported split group.
+ * Return cached unipotent classes for a supported split group or order-two type D coset.
  * A Coxeter input uses its adjoint root datum. characteristic is a prime or 0 for generic data.
  * Component-group orders depend on the full isogeny form and, in type A, on characteristic.
+ * A twisted input retains only Frobenius-stable geometric classes and preserves its full coset.
  * Classical class queries defer Green and unipotent computation until a table is requested.
  * @throws RangeError for unsupported families, isogeny forms, or characteristics.
  * @example unipotentClasses(rootdatum("G2"), 3).classes.length; // 6
  * @example unipotentClasses(rootdatum("sl", 6), 2).classes.at(-1)?.componentGroupOrder; // 3
  */
-export function unipotentClasses(group: RootDatum | Coxeter, characteristic = 0): UnipotentClasses {
+export function unipotentClasses(
+  group: RootDatum | RootDatumCoset | Coxeter,
+  characteristic = 0,
+): UnipotentClasses {
   const datum = group instanceof Coxeter ? group.datum : group;
   let records = classCache.get(datum);
   if (!records) {

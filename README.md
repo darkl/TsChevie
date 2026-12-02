@@ -60,6 +60,9 @@ Geometric class records additionally distinguish all split type A isogenies and
 Sp/PSp/CSp in odd characteristic, independently of value-table availability.
 Split B/C/D expose generalized Springer series and closure covers; characteristic-two
 metadata includes all isogenies, checked through B₆/C₆/D₈ in 58 exact cases.
+Odd-characteristic SO and order-two D twists additionally expose rational-class
+labels and component invariants, checked in 55 cases through rank eight.
+Odd Spin and half-spin remain explicit gaps; their oracle inventory is separate.
 The [unipotent data coverage matrix](docs/unipotent-data.md) records the remaining
 class, character and ICC dependencies, including GSpin and disconnected Pin gaps.
 

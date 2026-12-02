@@ -22,7 +22,7 @@ it('removes only the characteristic-primary part of type A component groups', ()
   expect([regular(0), regular(2), regular(3), regular(5)]).toEqual([6, 3, 2, 6]);
 });
 it('keeps value-table limitations explicit for newly supported class records', () => {
-  for (const G of [api.rootdatum('sp', 4), api.rootdatum('sl', 4)]) {
+  for (const G of [api.rootdatum('sp', 4), api.rootdatum('sl', 4), api.rootdatum('so', 8)]) {
     const uc = api.unipotentClasses(G, 3);
     expect(() => api.greenTable(uc)).toThrow(/connected center/);
     expect(() => api.unipotentValues(uc, 3)).toThrow(/connected center/);
@@ -31,5 +31,4 @@ it('keeps value-table limitations explicit for newly supported class records', (
   expect(() => api.greenTable(api.unipotentClasses(api.rootdatum('sp', 6), 2))).toThrow(
     /odd characteristic/,
   );
-  expect(() => api.unipotentClasses(api.rootdatum('so', 8))).toThrow(/connected center/);
 });

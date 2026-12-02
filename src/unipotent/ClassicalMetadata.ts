@@ -13,6 +13,7 @@ export function classicalMetadata(
   data: ClassicalSpringerData,
   relativeCartan: (series: ClassicalSpringerSeries) => Matrix,
   centralCharacter: (series: ClassicalSpringerSeries) => readonly CentralCharacterValue[],
+  relativeFrobenius?: (series: ClassicalSpringerSeries) => readonly number[],
 ): UnipotentClassMetadata {
   return Object.freeze({
     closureCovers: classicalClosureCovers(data.classes),
@@ -25,6 +26,7 @@ export function classicalMetadata(
           localSystems:
             ss.relativeRank === 1 ? Object.freeze([...ss.localSystems].reverse()) : ss.localSystems,
           relativeCartan: freezeMatrix(relativeCartan(ss)),
+          ...(relativeFrobenius ? { relativeFrobenius: Object.freeze(relativeFrobenius(ss)) } : {}),
           // Component indices transport CHEVIE's canonical Levi into the input
           // simple-root ordering (notably reversed for rank-two C).
           levi: Object.freeze(

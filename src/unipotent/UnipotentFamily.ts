@@ -27,6 +27,8 @@ export interface UnipotentClass {
    * Order of the component group A(u)=C_G(u)/C_G(u)^0 for this isogeny form.
    */
   readonly componentGroupOrder: number;
+  /** Cyclic invariant factors of an abelian component group; available for B/C/D. Empty means trivial. */
+  readonly componentGroupInvariantFactors?: readonly number[];
   /** Even Jordan blocks with epsilon=0 in characteristic-two B/C/D, one entry per paired block; absent otherwise. */
   readonly epsilonZeroParts?: readonly number[];
   /** CHEVIE component conjugacy-class labels; present for B/C/D metadata. The trivial label is empty. */
@@ -47,6 +49,8 @@ export interface SpringerSeries {
   readonly relativeRank: number;
   /** Cartan matrix of the relative Weyl group, retaining its B/C orientation. */
   readonly relativeCartan: Matrix;
+  /** Unscaled Frobenius permutation of relative simple roots for a twisted series; absent for split input. */
+  readonly relativeFrobenius?: readonly number[];
   /** Simple-root indices of the cuspidal Levi, in the input root datum. */
   readonly levi: readonly number[];
   /** Difference of row lengths in the Lusztig–Spaltenstein symbol. */

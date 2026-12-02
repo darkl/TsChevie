@@ -9,6 +9,8 @@ await withInstalledPackage(async (consumer) => {
     'verify.mjs',
     'verify-classes.mjs',
     'verify-classical-metadata.mjs',
+    'verify-orthogonal.mjs',
+    'oracles/odd-orthogonal-classes.json',
     'oracles/classical-class-metadata.json',
     'oracles/unipotent-classes.json',
     ...fixtureFiles.map((file) => 'oracles/' + file),
@@ -25,6 +27,7 @@ import {readFileSync} from 'node:fs';
 import {fixtureFiles,verifyFixtureCase,verifyFixtureInventory} from './fixtures/verify.mjs';
 import {verifyClassCase,verifyClassInventory} from './fixtures/verify-classes.mjs';
 import {verifyClassicalMetadataCase,verifyClassicalMetadataInventory} from './fixtures/verify-classical-metadata.mjs';
+import {verifyOrthogonalCase,verifyOrthogonalInventory} from './fixtures/verify-orthogonal.mjs';
 let cases=0,symbolic=0,polynomials=0,coefficients=0,entries=0;
 for(const file of fixtureFiles){const fixture=JSON.parse(readFileSync(new URL('./fixtures/oracles/'+file,import.meta.url),'utf8'));verifyFixtureInventory(file,fixture);
  for(const expected of fixture.cases){const count=verifyFixtureCase(api,fixture,expected);cases++;if(expected.fieldSize==='symbolic')symbolic++;polynomials+=count.polynomials;coefficients+=count.coefficients;entries+=count.entries;}}
@@ -33,6 +36,9 @@ verifyClassInventory(classes);let classRecords=0;for(const e of classes.cases)cl
 const metadata=JSON.parse(readFileSync(new URL('./fixtures/oracles/classical-class-metadata.json',import.meta.url),'utf8'));
 verifyClassicalMetadataInventory(metadata);let records=0,systems=0,covers=0;
 for(const e of metadata.cases){const n=verifyClassicalMetadataCase(api,e);records+=n.classes;systems+=n.localSystems;covers+=n.covers;}
+const orthogonal=JSON.parse(readFileSync(new URL('./fixtures/oracles/odd-orthogonal-classes.json',import.meta.url),'utf8'));verifyOrthogonalInventory(orthogonal);
+let oc=0,os=0,orr=0;for(const e of orthogonal.cases){const n=verifyOrthogonalCase(api,e);oc+=n.classes;os+=n.systems;orr+=n.rational;}
+console.log('Installed odd orthogonal metadata passed: '+orthogonal.cases.length+' cases, '+oc+' classes, '+os+' local systems, '+orr+' rational classes');
 console.log('Installed classical metadata passed: '+metadata.cases.length+' cases, '+records+' classes, '+systems+' local systems, '+covers+' closure covers');
 console.log('Installed geometric classes passed: '+classes.cases.length+' cases, '+classRecords+' complete records');
 console.log('Installed exact fixtures passed: '+cases+' cases, '+symbolic+' symbolic cases, '+polynomials+' polynomial comparisons, '+coefficients+' nonzero exact coefficient comparisons, '+entries+' matrix entries');
