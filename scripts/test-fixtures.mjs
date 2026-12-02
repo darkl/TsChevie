@@ -12,6 +12,8 @@ await withInstalledPackage(async (consumer) => {
     'verify-orthogonal.mjs',
     'verify-spin.mjs',
     'verify-spin-descent.mjs',
+    'verify-unipotent-characters.mjs',
+    'oracles/unipotent-characters-a.json',
     'oracles/spin-descent.json',
     'oracles/spin-class-records.json',
     'oracles/odd-orthogonal-classes.json',
@@ -37,6 +39,10 @@ import {verifySpinDescentCase,verifySpinDescentInventory} from './fixtures/verif
 const descent=JSON.parse(readFileSync(new URL('./fixtures/oracles/spin-descent.json',import.meta.url),'utf8'));verifySpinDescentInventory(descent);
 let dc=0,dz=0,dq=0;for(const e of descent.cases){const n=verifySpinDescentCase(api,e);dc+=n.classes;dz+=n.centerContrasts;dq+=n.countContrasts;}
 console.log('Installed Spin descent passed: '+descent.cases.length+' cases, '+dc+' classes, '+dz+' center contrasts, '+dq+' rational-count contrasts');
+import {verifyCharacterCase,verifyCharacterInventory} from './fixtures/verify-unipotent-characters.mjs';
+const characters=JSON.parse(readFileSync(new URL('./fixtures/oracles/unipotent-characters-a.json',import.meta.url),'utf8'));verifyCharacterInventory(characters);
+let uc=0,up=0,ut=0;for(const e of characters.cases){const n=verifyCharacterCase(api,e);uc+=n.characters;up+=n.polynomials;ut+=n.coefficients;}
+console.log('Installed unipotent characters passed: '+characters.cases.length+' cases, '+uc+' characters, '+up+' polynomial comparisons, '+ut+' exact coefficient comparisons');
 const spin=JSON.parse(readFileSync(new URL('./fixtures/oracles/spin-class-records.json',import.meta.url),'utf8'));verifySpinInventory(spin);
 let spinClasses=0,spinCovers=0;for(const e of spin.cases){const n=verifySpinCase(api,e);spinClasses+=n.classes;spinCovers+=n.covers;}
 console.log('Installed geometric Spin metadata passed: '+spin.cases.length+' cases, '+spinClasses+' classes, '+spinCovers+' closure covers');

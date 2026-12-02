@@ -32,3 +32,13 @@ export type { CyclotomicPolynomialInput } from '../algebra/CyclotomicLaurentPoly
 
 export { ClassicalSymbol } from './ClassicalSymbols.js';
 export type { Bipartition, SymbolRows } from './ClassicalSymbols.js';
+
+export { UnipotentCharacters, unipotentCharacters } from './UnipotentCharacters.js';
+export type {
+  RootOfUnity,
+  PartitionCharacterParameter,
+  UnipotentCharacterParameter,
+  UnipotentCharacter,
+  UnipotentHarishChandraSeries,
+  UnipotentCharacterFamily,
+} from './UnipotentCharacterTypes.js';

@@ -186,6 +186,31 @@ output and run `npm run fixtures:spin-descent -- --from /path/to/output`.
 The importer verifies the revision, schema and complete 64-case matrix size.
 The ordinary tests and CI consume the committed JSON.
 
+`unipotent-characters-a.json` contains 30 **parity** cases in
+`chevie-unipotent-characters-a-v1`, from the same pinned public MIT fork.
+GL/SL/PGL dimensions 2,3,4,6,9,10,12 are checked independently, alongside GL₁,
+SL-mod parameters (4,2), (6,2), (6,3), (12,3), tgl parameters (5,2), (6,5), and
+tori of ranks zero and three. Full paired input matrices are retained.
+
+Characters use `charnames(UnipotentCharacters(W))` and CHEVIE order. Generic
+and fake degree polynomials use the existing `chevie-exact-laurent-v1` sparse
+coefficient schema: sorted exponents, reduced signed rational coordinates in
+(1,ζ₃), and no zero terms. Type A coefficients are integral with zero ζ₃
+coordinate. Both expected and actual polynomials pass through the canonical
+serializer before comparison. The same fixture checks a/A-values, exact
+Frobenius phases, Harish–Chandra series and Fourier blocks; all indices are
+zero based, with special/cospecial characters indexed globally. Evaluation at
+q=2 supplements the 1,270 direct polynomial comparisons.
+
+```sh
+CHEVIE_JULIA_PROJECT=/path/to/pinned-fork npm run fixtures:characters
+```
+
+For a warm process, include `scripts/oracles/unipotent-characters-a.jl`, save
+its output and run `npm run fixtures:characters -- --from /path/to/output`.
+The importer verifies the revision, schema and complete case inventory. Routine
+unit and installed-package tests consume the committed JSON without Julia.
+
 ## Fixture status and independent checks
 
 A `parity` fixture checks the public fields described by its schema. A

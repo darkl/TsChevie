@@ -1,0 +1,102 @@
+import { readFileSync } from 'node:fs';
+import { expect, it } from 'vitest';
+import * as api from '../src/index.js';
+import { canonicalPolynomial } from './fixtures/canonical.mjs';
+import {
+  verifyCharacterCase,
+  verifyCharacterInventory,
+} from './fixtures/verify-unipotent-characters.mjs';
+
+const fixture = JSON.parse(
+  readFileSync(new URL('./fixtures/oracles/unipotent-characters-a.json', import.meta.url), 'utf8'),
+);
+
+it('pins the full exact type A character matrix', () => {
+  verifyCharacterInventory(fixture);
+  expect(fixture.cases.reduce((sum, entry) => sum + entry.characters.length, 0)).toBe(635);
+});
+
+for (const entry of fixture.cases) {
+  it(`${entry.family} ${entry.parameters.join(',')}: exact character metadata and coefficients`, () => {
+    verifyCharacterCase(api, entry);
+  });
+}
+
+it('retains the input datum and reuses the Coxeter adjoint cache', () => {
+  const W = new api.Coxeter('A', 3);
+  const uc = api.unipotentCharacters(W);
+  expect(uc).toBe(api.unipotentCharacters(W.datum));
+  expect(new api.UnipotentCharacters(W).characters).toEqual(uc.characters);
+  expect(new api.UnipotentCharacters(W.datum).group).toBe(W.datum);
+});
+
+it('agrees with existing type A value degrees at the identity', () => {
+  for (const n of [2, 3, 4, 6]) {
+    const G = api.rootdatum('gl', n);
+    const uc = api.unipotentCharacters(G);
+    const table = api.unipotentValues(G);
+    expect(uc.characters.map((c) => c.parameter.parts)).toEqual(table.rowPartitions);
+
+    for (let i = 0; i < uc.characters.length; i++) {
+      expect(canonicalPolynomial(uc.characters[i].degree)).toEqual(
+        canonicalPolynomial(table.scalar[i][0]),
+      );
+    }
+  }
+});
+
+it('preserves the type A data for isogenies, central tori and paired lattice shears', () => {
+  const group = api.rootdatum('slmod', 6, 3);
+  const extended = group.product(api.torus(2));
+  const shear = new api.RootDatum(
+    group.simpleroots.map((row) => row.map((x, i) => (i === 1 ? x + row[0] : x))),
+    group.simplecoroots.map((row) => row.map((x, i) => (i === 0 ? x - row[1] : x))),
+  );
+
+  for (const form of [group, extended, shear, api.rootdatum('gl', 6), api.rootdatum('pgl', 6)]) {
+    const uc = api.unipotentCharacters(form);
+    expect(uc.group).toBe(form);
+    expect(uc.characters).toEqual(api.unipotentCharacters(group).characters);
+    expect(uc.harishChandraSeries).toEqual(api.unipotentCharacters(group).harishChandraSeries);
+    expect(uc.families).toEqual(api.unipotentCharacters(group).families);
+  }
+});
+
+it('retains exact large degrees, canonical multidigit labels and immutable metadata', () => {
+  const uc = api.unipotentCharacters(api.rootdatum('gl', 12));
+  expect(uc.characters[0].degree.evaluate(2).toBigInt()).toBe(2n ** 66n);
+  expect(uc.characters.at(-1)?.name).toBe('(12)');
+  expect(uc.characters.find((c) => c.parameter.parts.join(',') === '10,2')?.name).toBe('(10,2)');
+  const series = uc.harishChandraSeries[0];
+
+  for (const value of [
+    series,
+    series.characterIndices,
+    series.parameterExponents,
+    series.relativeCartan,
+    series.relativeCartan[0],
+    series.levi,
+    uc.families[0].labels,
+  ]) {
+    expect(Object.isFrozen(value)).toBe(true);
+  }
+
+  expect(Reflect.set(uc.characters[0], 'a', 0)).toBe(false);
+  expect(Reflect.set(uc.characters[0].parameter.parts, '0', 12)).toBe(false);
+});
+
+it('keeps unsupported character families and Frobenius inputs explicit', () => {
+  for (const group of [
+    api.rootdatum('pso', 7),
+    api.rootdatum('sp', 6),
+    api.rootdatum('pso', 8),
+    api.rootdatum('G2'),
+    api.rootdatum('sl', 2).product(api.rootdatum('sl', 2)),
+  ]) {
+    expect(() => api.unipotentCharacters(group)).toThrow(/split type A/);
+  }
+
+  expect(() => Reflect.apply(api.unipotentCharacters, undefined, [api.rootdatum('2A', 3)])).toThrow(
+    /split root datum/,
+  );
+});

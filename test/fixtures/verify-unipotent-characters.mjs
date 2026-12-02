@@ -1,0 +1,110 @@
+import assert from 'node:assert/strict';
+import { forkRevision, forkUrl } from './verify.mjs';
+import { canonicalCoefficient, canonicalPolynomial } from './canonical.mjs';
+
+export function verifyCharacterInventory(fixture) {
+  assert.equal(fixture.schema, 'chevie-unipotent-characters-a-v1');
+  assert.equal(fixture.status, 'parity');
+  assert.equal(fixture.polynomialSchema, 'chevie-exact-laurent-v1');
+  assert.deepEqual(fixture.coefficientBasis, ['1', 'zeta3']);
+  assert.equal(fixture.source.revision, forkRevision);
+  assert.equal(fixture.source.url, forkUrl);
+  assert.equal(fixture.source.license, 'MIT');
+  const expected = [];
+
+  for (const n of [2, 3, 4, 6, 9, 10, 12]) {
+    for (const family of ['gl', 'sl', 'pgl']) {
+      expected.push(`${family}:${n}`);
+    }
+  }
+
+  expected.push(
+    'gl:1',
+    'slmod:4,2',
+    'slmod:6,2',
+    'slmod:6,3',
+    'slmod:12,3',
+    'tgl:5,2',
+    'tgl:6,5',
+    'torus:0',
+    'torus:3',
+  );
+  assert.deepEqual(
+    fixture.cases.map((e) => `${e.family}:${e.parameters.join(',')}`),
+    expected,
+  );
+}
+
+export function verifyCharacterCase(api, expected) {
+  let group;
+
+  if (expected.family === 'torus') {
+    group = api.torus(expected.parameters[0]);
+  } else {
+    group = api.rootdatum(expected.family, ...expected.parameters);
+  }
+
+  const uc = api.unipotentCharacters(group);
+  assert.equal(uc.group, group);
+  assert.equal(group.rank, expected.rootRank);
+  assert.deepEqual(group.simpleroots, expected.simpleRoots);
+  assert.deepEqual(group.simplecoroots, expected.simpleCoroots);
+  assert.equal(uc, api.unipotentCharacters(group));
+  assert(Object.isFrozen(uc) && Object.isFrozen(uc.characters));
+  assert.equal(uc.characters.length, expected.characters.length);
+  let coefficients = 0;
+
+  for (let i = 0; i < uc.characters.length; i++) {
+    const actual = uc.characters[i];
+    const source = expected.characters[i];
+    const { degree, fakeDegree, ...metadata } = actual;
+    const { degree: expectedDegree, fakeDegree: expectedFake, ...expectedMetadata } = source;
+    assert.deepEqual(metadata, expectedMetadata);
+    assert(
+      Object.isFrozen(actual) &&
+        Object.isFrozen(actual.parameter) &&
+        Object.isFrozen(actual.parameter.parts),
+    );
+    assert(Object.isFrozen(actual.frobeniusEigenvalue));
+
+    for (const [polynomial, terms] of [
+      [degree, expectedDegree],
+      [fakeDegree, expectedFake],
+    ]) {
+      assert.deepEqual(
+        terms,
+        canonicalPolynomial(terms),
+        'Oracle terms must use the canonical exact schema',
+      );
+      assert.deepEqual(
+        canonicalPolynomial(polynomial),
+        terms,
+        `${expected.family}${expected.parameters} ${source.name}`,
+      );
+      coefficients += terms.length;
+    }
+
+    assert.equal(degree.evaluate(2).toString(), expected.degreesAt2[i]);
+  }
+
+  assert.deepEqual(uc.harishChandraSeries, expected.harishChandraSeries);
+  assert(Object.isFrozen(uc.harishChandraSeries));
+  assert.deepEqual(
+    uc.families.map((family) => ({
+      ...family,
+      fourier: family.fourier.map((row) => row.map(canonicalCoefficient)),
+    })),
+    expected.families,
+  );
+  assert(Object.isFrozen(uc.families));
+
+  for (const family of uc.families) {
+    assert(
+      Object.isFrozen(family) &&
+        Object.isFrozen(family.characterIndices) &&
+        Object.isFrozen(family.fourier[0]),
+    );
+  }
+
+  return { characters: uc.characters.length, polynomials: 2 * uc.characters.length, coefficients };
+}

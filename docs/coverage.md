@@ -1,6 +1,7 @@
 # Coverage inventory
 
-Root data, geometric classes and value tables have separate support boundaries.
+Root data, geometric classes, character metadata and value tables have separate
+support boundaries.
 The tables below record verified scope; the
 [class metadata matrix](unipotent-data.md#coverage-matrix) distinguishes individual
 isogenies and the remaining character and ICC work. See [oracle methodology](oracles.md)
@@ -25,11 +26,11 @@ for exact comparison rules, pinned sources and regeneration.
 | Central tori               | Rectangular and empty root matrices, saturated central character/cocharacter lattices, coupled central directions                                                              | GL3, even GPin, CE6/CE7, products, and nontrivial pure torus actions                                                                                                      |
 | Frobenius                  | Positive-chamber normalization, full ambient action, paired cocharacter action, inverse root permutation                                                                       | Triality, unitary groups, twisted classical/exceptional forms, central actions, and finite-order tori                                                                     |
 
-The unit suite has 868 tests. V8 coverage includes every implementation module:
-**96.47% lines, 96.91% statements, 98.97% functions, 92.61% branches**.
+The unit suite has 905 tests. V8 coverage includes every implementation module:
+**96.62% lines, 97.04% statements, 99.09% functions, 92.80% branches**.
 CI enforces minimums of 90/85/85/80 percent respectively. Live oracle checks
 are separate from these unit coverage figures. The documentation gate follows
-all four package entry points and checks 185 declarations, including 146 public
+all four package entry points and checks 194 declarations, including 148 public
 callable declarations, in source and installed editor-hover metadata. README,
 focused guide and JSDoc examples are executed and type-checked. The source-quality
 gate checks braced control flow, explicit public signatures and precise source
@@ -41,6 +42,23 @@ The comparisons cover literal root/coroot matrices and all roots, fundamental
 weights and coweights, both lattice quotient groups, saturated central lattices,
 and full Frobenius matrices and actions. Derived data are compared up to an
 integral change of ambient basis preserving the paired roots and coroots.
+
+## Unipotent character records
+
+`unipotentCharacters` and `UnipotentCharacters` expose rank-general split type A
+character labels and partition parameters, exact generic/fake degrees,
+a/A-values, Frobenius eigenvalues, principal Harish–Chandra series and singleton
+Fourier families. All isogenies and central-torus extensions with one type A
+component are supported; split tori provide the trivial-character boundary.
+
+Thirty committed Julia cases compare 635 character records, 1,270 polynomials
+and 28,536 nonzero exact coefficients through the installed API. The input
+lattices cover GL/SL/PGL through A₁₁, four intermediate quotients, two coupled
+central extensions and tori. Independent A₁₆ tests check the q=1 degree identity
+and exact large values while Green and Weyl-table computation is blocked.
+See [character conventions](unipotent-characters.md). Other classical character
+providers, twisted inputs and products remain separate matrix entries;
+ICCTable remains a separate API stage.
 
 ## Geometric class records
 

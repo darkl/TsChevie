@@ -44,13 +44,17 @@ normalization, scalar types and characteristic-dependent branches.
 
 ## API and coverage
 
-| Entry point                                         | What it returns                                                           | Current scope                                                                                                             |
-| --------------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `Coxeter`, `allwords`, `bruhat`                     | Coxeter groups, roots, elements and Bruhat comparisons                    | Finite crystallographic types and reducible Cartan matrices                                                               |
-| `rootdatum`, `RootDatum`, `spets`                   | Paired integral lattices and Frobenius actions                            | Finite crystallographic types, named isogenies, products and central tori                                                 |
-| `unipotentClasses`                                  | Geometric classes and available class metadata                            | Split A/B/C/D/G₂ and supported order-two D forms; metadata varies by isogeny and characteristic                           |
-| `greenTable`, `unipotentValues`                     | Symbolic tables or exact finite-field values, with labels and class sizes | Split A with connected center; split B/C/D with connected center in odd characteristic; split G₂ outside characteristic 3 |
-| `cyclotomicGreenTable`, `cyclotomicUnipotentValues` | Exact tables over Q(ζ₃)                                                   | Characteristic-3 split G₂; also accepts the supported rational families                                                   |
+| Entry point                                         | What it returns                                                             | Current scope                                                                                                             |
+| --------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `Coxeter`, `allwords`, `bruhat`                     | Coxeter groups, roots, elements and Bruhat comparisons                      | Finite crystallographic types and reducible Cartan matrices                                                               |
+| `rootdatum`, `RootDatum`, `spets`                   | Paired integral lattices and Frobenius actions                              | Finite crystallographic types, named isogenies, products and central tori                                                 |
+| `unipotentClasses`                                  | Geometric classes and available class metadata                              | Split A/B/C/D/G₂ and supported order-two D forms; metadata varies by isogeny and characteristic                           |
+| `unipotentCharacters`, `UnipotentCharacters`        | Exact character degrees, labels, Harish–Chandra series and Fourier families | Split type A across isogenies and central extensions; split tori                                                          |
+| `greenTable`, `unipotentValues`                     | Symbolic tables or exact finite-field values, with labels and class sizes   | Split A with connected center; split B/C/D with connected center in odd characteristic; split G₂ outside characteristic 3 |
+| `cyclotomicGreenTable`, `cyclotomicUnipotentValues` | Exact tables over Q(ζ₃)                                                     | Characteristic-3 split G₂; also accepts the supported rational families                                                   |
+
+See [character metadata and conventions](docs/unipotent-characters.md) for a working
+character-degree example.
 
 For odd-characteristic Spin and half-spin, use `unipotentClasses` to obtain
 geometric records, component centers, closure relations and field-dependent
@@ -69,7 +73,7 @@ distinguishes forms, characteristics and remaining dependencies. See
 | `tschevie`           | All public exports                                               |
 | `tschevie/coxeter`   | Finite Coxeter groups, words, root permutations and Bruhat order |
 | `tschevie/rootdata`  | Root data, named forms, lattices, isogenies and Frobenius        |
-| `tschevie/unipotent` | Class records, value tables and their exact scalar types         |
+| `tschevie/unipotent` | Class and character records, value tables and exact scalar types |
 
 These entry points include TypeScript declarations with API documentation.
 The [implementation guide](docs/green-algorithm.md) explains family providers,
