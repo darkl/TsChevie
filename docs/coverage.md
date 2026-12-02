@@ -13,6 +13,7 @@ for exact comparison rules, pinned sources and regeneration.
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Green and unipotent values | Rank-generic split type A with a connected center; symbolic q, exact finite-field values and class sizes                                                                       | 112 baseline cases plus six GL9/PGL10 cases; 1,062 installed comparisons, including 16,200 higher-degree entries                                                          |
 | Split B/C values           | Rank-generic split B/C, connected center, odd characteristic; signed partitions, Springer symbols, nonprincipal series, rational classes and class sizes                       | B₂–B₅, C₂–C₆ and conformal symplectic cases: 55 full symbolic/numeric cases, 748 installed comparisons, 95,465 exact entries; committed coefficient fixtures              |
+| Split Sp values            | Rank-general type C, rank ≥ 2, odd characteristic; exact half-power generalized Green functions and rational unipotent values; disconnected center retained                    | 15 complete oracle cases: Sp₄/Sp₆/Sp₈/Sp₁₂ with PSp/CSp controls, generic and p=3,5 records; rational-class and local-system columns, q=3,5,9,25,27,125 specializations   |
 | Split D values             | Rank-generic split D, connected center, odd characteristic; degenerate symbols, very-even classes and nonprincipal Springer data                                               | D₄–D₈ and CSO₈/CSO₁₀: 42 complete symbolic/numeric cases; 34,424 polynomial and 224,059 exact coefficient comparisons through the installed API                           |
 | Split G₂ values            | Good characteristic p > 3, both residues q ≡ ±1 (mod 3); complete 7×7 Green and 10×7 unipotent tables, S₃ rational class expansion, exact rational polynomials and class sizes | 32 live symbolic/numeric cases, 384 installed comparisons and 4,032 exact entries against Chevie.jl with its documented Frobenius normalization                           |
 | Characteristic-2 G₂ values | Complete 8×8 Green and 10×8 unipotent tables; five geometric and eight rational classes; exact rational coefficients, both q residues and integer values                       | 14 live generic/numeric cases, 288 installed comparisons, 2,128 exact entries and 1,824 independent specializations                                                       |
@@ -115,10 +116,13 @@ passes the same fixture checks after installation in a separate consumer.
 | Total                                              |   279 |             47 |
 
 All 269 original upstream cases are retained exactly; the fork adds ten.
-The installed fixture check performs 105,120 symbolic polynomial comparisons
+These eight fixture files account for 105,120 symbolic polynomial comparisons
 and 619,928 nonzero exact coefficient comparisons, including class-size
 polynomials. The original upstream cases account for 64,716 polynomial and
 373,148 coefficient comparisons.
+The additional `classical-sp.json` contains 15 paired Green/unipotent records,
+with complete symbolic tables in both column modes and exact radical
+specializations; its scope is listed above.
 Every file records the pinned upstream revision, case parameters and row/column
 conventions. Rational signs and denominators are normalized; exponents are
 sorted and zeros omitted. Q(ζ₃) coefficients use the declared exact basis and
@@ -303,12 +307,12 @@ describes the separate live Julia jobs, saved-output consumers and source pins.
 
 ## Remaining gaps
 
-| Area                             | Remaining scope or dependencies                                                                                                                                                                            |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Green and unipotent value tables | Disconnected centers, characteristic-two B/C/D, twists including Ree groups, exceptional families beyond G₂, pure tori, products with several semisimple factors, and two-variable Green functions         |
-| Arithmetic and group models      | Arbitrary cyclotomic conductors; arithmetic and representations for noncrystallographic and affine groups; nonintegral symmetrizations for Suzuki/Ree `2B2`, `2G2`, `2F4` and general `2I2`                |
-| Root data and Frobenius          | Fundamental groups as permutations of the extended Dynkin diagram, minuscule-weight metadata, subtorus complements, centralizers, arbitrary finite-field specializations and downstream Frobenius dispatch |
-| Further computations             | Character and Hecke tables, KL polynomials and cells, arbitrary reflection subgroups and complex reflection groups                                                                                         |
+| Area                             | Remaining scope or dependencies                                                                                                                                                                                                                             |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Green and unipotent value tables | Other disconnected-center forms, including the Sp₂/SL₂ accidental A₁ boundary; characteristic-two B/C/D, twists including Ree groups, exceptional families beyond G₂, pure tori, products with several semisimple factors, and two-variable Green functions |
+| Arithmetic and group models      | Arbitrary cyclotomic conductors; arithmetic and representations for noncrystallographic and affine groups; nonintegral symmetrizations for Suzuki/Ree `2B2`, `2G2`, `2F4` and general `2I2`                                                                 |
+| Root data and Frobenius          | Fundamental groups as permutations of the extended Dynkin diagram, minuscule-weight metadata, subtorus complements, centralizers, arbitrary finite-field specializations and downstream Frobenius dispatch                                                  |
+| Further computations             | Character and Hecke tables, KL polynomials and cells, arbitrary reflection subgroups and complex reflection groups                                                                                                                                          |
 
 The [class metadata matrix](unipotent-data.md#coverage-matrix) tracks
 `UnipotentClasses`, `UnipotentCharacters` and `ICCTable` separately by form,

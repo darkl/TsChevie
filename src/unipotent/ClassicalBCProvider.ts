@@ -72,7 +72,7 @@ export class ClassicalBCUnipotentFamily extends ClassicalUnipotentFamily {
             }
           },
         ),
-      type === 'C',
+      { allowDisconnectedClasses: type === 'C', allowDisconnectedValues: type === 'C' },
     );
   }
 }

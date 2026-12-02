@@ -123,8 +123,7 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
             }),
           relativeFrobenius,
         ),
-      specialOrthogonal,
-      valueError,
+      { allowDisconnectedClasses: specialOrthogonal, valueRestriction: valueError },
     );
   }
 }

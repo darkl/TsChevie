@@ -2,7 +2,8 @@
 
 Use `rootdatum` → `unipotentClasses` → `greenTable` or `unipotentValues`.
 The class-record step is optional for both symbolic and numeric calls. The API supports split A
-with connected center, split B/C/D with connected center in odd characteristic,
+with connected center, split B/C/D with connected center and split Sp of type C
+(rank at least two) in odd characteristic,
 and split G₂ in every characteristic, using the cyclotomic entry points in
 characteristic 3. The center condition is that the integral
 quotient X/rootLattice has no torsion. A split central torus is retained in the
@@ -91,6 +92,50 @@ console.log(greenTable(rootdatum('pso', 8), 3).columnNames.includes('2222+'));
 false
 true
 ```
+
+## Split symplectic groups
+
+Use `{squareRoots: true}` for the generalized Green table of Sp₂ₙ in odd
+characteristic, with n ≥ 2. Nonprincipal Springer series carry the normalization
+q^(Levi rank/2), which can have a half-integral exponent. These entries use
+`SquareRootLaurentPolynomial`; specialization returns `QuadraticNumber` with
+exact rational coordinates a+b√d and the positive real square root.
+
+```js
+import { rootdatum, greenTable, unipotentValues } from 'tschevie';
+
+const G = rootdatum('sp', 4);
+const green = greenTable(G, { squareRoots: true });
+console.log(green.columnNames.join(', '));
+console.log(JSON.stringify(green.scalar[5][5]));
+console.log(JSON.stringify(green.specialize(3).scalar[5][3]));
+console.log(greenTable(G, 9, { squareRoots: true }).scalar[5][5].toBigInt());
+console.log(unipotentValues(G, 3).scalar.length);
+```
+
+```text
+22(11), 22(2), 1111, 211(11), 211(2), 4(11), 4(2)
+{"coefficients":["1"],"valuation":1,"exponentDenominator":2}
+{"a":"0","b":"12","radicand":"3"}
+3n
+6
+```
+
+For half-power polynomials, `coefficient`, `shift`, `valuation` and `degree`
+use exponents of q. The constructor's coefficients advance by 1/2. JSON stores
+integer exponents of v=√q, with `exponentDenominator: 2`; `toString()` also uses v.
+`evaluate(q)` retains negative Laurent powers and reduces square factors exactly.
+At square field sizes, `QuadraticNumber` has b=0 and d=1. `toBigInt()` requires an
+integral result. The default Green overload retains its rational scalar contract
+and reports when the explicit half-power option is required.
+
+`unipotentValues` uses its usual rational-polynomial and bigint types for Sp.
+Series with `hc=0` contribute zero before the Fourier transform. In Sp₄ this
+removes the rank-one block's √q terms from all six unipotent rows. The two
+columns above (4) and the two above (2,1,1) have equal unipotent values and fuse
+in CSp₄; the two (2,2) columns remain distinct. CSp₄ therefore has five columns,
+while Sp₄ has seven. The same shared Green kernel and rank-general Springer
+algorithms compute higher-rank Sp, PSp and CSp tables.
 
 ## Split G₂ in good characteristic
 

@@ -15,6 +15,9 @@ export type {
   CentralCharacterValue,
   ValueInput,
   ValueTableOptions,
+  SquareRootValueTableOptions,
+  SquareRootNumericValueTable,
+  SquareRootSymbolicValueTable,
   NumericValueTable,
   SymbolicValueTable,
   CyclotomicNumericValueTable,
@@ -42,3 +45,8 @@ export type {
   UnipotentHarishChandraSeries,
   UnipotentCharacterFamily,
 } from './UnipotentCharacterTypes.js';
+
+export { QuadraticNumber } from '../algebra/QuadraticNumber.js';
+export type { QuadraticInput } from '../algebra/QuadraticNumber.js';
+export { SquareRootLaurentPolynomial } from '../algebra/SquareRootLaurentPolynomial.js';
+export type { SquareRootPolynomialInput } from '../algebra/SquareRootLaurentPolynomial.js';

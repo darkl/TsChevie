@@ -6,6 +6,8 @@ await withInstalledPackage(async (consumer) => {
   await mkdir(join(consumer, 'fixtures/oracles'), { recursive: true });
   for (const file of [
     'canonical.mjs',
+    'verify-symplectic-values.mjs',
+    'oracles/classical-sp.json',
     'verify.mjs',
     'verify-classes.mjs',
     'verify-classical-metadata.mjs',
@@ -35,6 +37,10 @@ import {verifyClassCase,verifyClassInventory} from './fixtures/verify-classes.mj
 import {verifyClassicalMetadataCase,verifyClassicalMetadataInventory} from './fixtures/verify-classical-metadata.mjs';
 import {verifyOrthogonalCase,verifyOrthogonalInventory} from './fixtures/verify-orthogonal.mjs';
 import {verifySpinCase,verifySpinInventory} from './fixtures/verify-spin.mjs';
+import {verifySymplecticCase,verifySymplecticInventory} from './fixtures/verify-symplectic-values.mjs';
+const symplectic=JSON.parse(readFileSync(new URL('./fixtures/oracles/classical-sp.json',import.meta.url),'utf8'));verifySymplecticInventory(symplectic);
+let spPolynomials=0,spCoefficients=0,spNumeric=0;for(const e of symplectic.cases){for(const kind of ['green','unipotent']){const n=verifySymplecticCase(api,e,kind);spPolynomials+=n.polynomials;spCoefficients+=n.coefficients;spNumeric+=n.numericEntries;}}
+console.log('Installed symplectic values passed: '+symplectic.cases.length+' cases, '+spPolynomials+' polynomials, '+spCoefficients+' exact coefficients, '+spNumeric+' numeric entries');
 import {verifySpinDescentCase,verifySpinDescentInventory} from './fixtures/verify-spin-descent.mjs';
 const descent=JSON.parse(readFileSync(new URL('./fixtures/oracles/spin-descent.json',import.meta.url),'utf8'));verifySpinDescentInventory(descent);
 let dc=0,dz=0,dq=0;for(const e of descent.cases){const n=verifySpinDescentCase(api,e);dc+=n.classes;dz+=n.centerContrasts;dq+=n.countContrasts;}

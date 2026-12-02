@@ -124,7 +124,8 @@ console.log(uc.rationalClassNames.filter((name) => name.startsWith('91(')).join(
 ## Coverage matrix
 
 Algorithms are rank-general; the tested ranks are validation ranges. Existing
-value coverage is recorded separately in [coverage.md](coverage.md). Small
+value coverage is recorded separately in [coverage.md](coverage.md), including
+odd-characteristic Sp Green and unipotent tables with exact half-power normalization. Small
 accidental types represented as A or products retain those families' metadata
 limitations; B/C metadata starts at rank 2, and D metadata at rank 4.
 
@@ -330,6 +331,9 @@ and symbol algorithm, remove very-even classes exchanged by Frobenius, and
 order nondegenerate principal characters by the preferred extensions.
 
 Remaining stages proceed in dependency order:
+
+The current value-table work completes the remaining classical Green functions
+and unipotent values before further standalone character or ICC stages.
 
 1. Finish A and odd-characteristic Spin/half-spin Springer metadata, reductive
    centralizers, component-character actions and rational labels. Resolve GSpin

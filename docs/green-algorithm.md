@@ -6,12 +6,12 @@ Springer, closure and rational-class metadata. Value entry points request
 `valueProvider()` to obtain table operations and validate their supported domain.
 Weyl character matrices and the polynomial solver are evaluated on demand.
 
-| Provider                                     | Class capability                                                   | Table capability                                           |
-| -------------------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------- |
-| `TypeAProvider.ts`                           | Geometric records for split isogenies                              | Connected-center split values                              |
-| `ClassicalBCProvider.ts`, `TypeDProvider.ts` | Checked B/C/D Springer, closure and rational-class data            | Split connected-center values in odd characteristic        |
-| `SpinProvider.ts`                            | Odd-characteristic semisimple Spin/half-spin geometry and closures | Unavailable; one rejection at the capability boundary      |
-| G₂ providers                                 | Characteristic-specific geometric records                          | Rational or Q(ζ₃) values, with the required residue branch |
+| Provider                                     | Class capability                                                   | Table capability                                                  |
+| -------------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| `TypeAProvider.ts`                           | Geometric records for split isogenies                              | Connected-center split values                                     |
+| `ClassicalBCProvider.ts`, `TypeDProvider.ts` | Checked B/C/D Springer, closure and rational-class data            | Split connected-center and type C Sp values in odd characteristic |
+| `SpinProvider.ts`                            | Odd-characteristic semisimple Spin/half-spin geometry and closures | Unavailable; one rejection at the capability boundary             |
+| G₂ providers                                 | Characteristic-specific geometric records                          | Rational or Q(ζ₃) values, with the required residue branch        |
 
 The [class metadata matrix](unipotent-data.md#coverage-matrix) gives the precise
 isogeny and twist domains. Each metadata field has its own availability check.
@@ -108,12 +108,20 @@ Each family supplies the support class and component-group character of a
 local system. To pass from support-local-system columns to a rational class
 `(u,a)`, multiply by the component character value χ(a) and sum over systems
 supported on u. B/C/D also apply the cuspidal character-sheaf normalization
-`q^((rank-relativeRank)/2)` to X.
+`q^((rank-relativeRank)/2)` to X. The factorization and interpolation stay over
+Q[q]. The relative Weyl transform commutes with this normalization, so the
+common assembly applies it afterward as an exact polynomial in v=√q. This
+retains the half-integral shifts in odd-characteristic Sp without adding a
+family-specific solver. The half-power provider operation supplies those rows
+to `greenTable(..., {squareRoots:true})`; rational entry points retain their
+existing scalar contract.
 
 Relative Weyl characters transform these rows into Green rows for each
 Springer series. The classical Fourier matrix transforms principal-series
 almost characters into every unipotent-character row, including nonprincipal
-symbols. Class sizes are recovered from Y by the inverse component-character
+symbols. For these split classical forms, series with `hc=0` contribute zero
+before that transform; Sp unipotent values consequently retain integral q
+exponents even when its generalized Green rows have half-powers. Class sizes are recovered from Y by the inverse component-character
 transform on the trivial-local-system row. In the supported connected-center type A value cases, component groups are
 trivial, so Y's diagonal gives the class sizes directly.
 

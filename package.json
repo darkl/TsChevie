@@ -65,7 +65,8 @@
     "fixtures:spin": "node scripts/generate-spin-fixtures.mjs",
     "fixtures:characters": "node scripts/generate-character-fixtures.mjs",
     "fixtures:spin-descent": "node scripts/generate-spin-descent-fixtures.mjs",
-    "test:quality": "node scripts/test-source-quality.mjs"
+    "test:quality": "node scripts/test-source-quality.mjs",
+    "fixtures:sp": "node scripts/generate-sp-fixtures.mjs"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

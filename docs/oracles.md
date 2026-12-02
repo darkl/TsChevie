@@ -251,3 +251,40 @@ inverses and division. The family drivers follow the same saved-output workflow.
 The coverage inventory distinguishes implemented API parity, reference-only
 oracle observations and unresolved discrepancies. See [coverage](coverage.md) and the
 [class metadata matrix](unipotent-data.md#coverage-matrix).
+
+## Symplectic half-power values
+
+`classical-sp.json` uses the same pinned public MIT fork and records 15 cases:
+Sp₄, Sp₆, Sp₈ and Sp₁₂ with PSp/CSp controls, plus defining-characteristic
+records Sp₄ in p=3,5 and Sp₆ in p=3. Complete Green and unipotent matrices,
+class sizes, paired integral lattices, Springer series and axis labels are
+stored for each case. Rational-class and local-system column modes are both
+exported. Raw CHEVIE row names are retained alongside canonical signed-cycle
+and symbol labels.
+
+The schema is `chevie-exact-half-laurent-v1`: sorted `[exponent,a,b]` triples
+now use **v=√q**, so a term means `(a+b*zeta3)*v^exponent`. The b coordinate is
+zero in these cases. Integer q polynomials are lifted by doubling exponents;
+fractions, signs, zero terms and term order use the same canonical normalization
+on both sides. The public rational-class table is also transformed back to local
+systems with the exact inverse component-character matrix for comparison with
+the second oracle mode.
+
+Direct Julia numeric tables at q=3,5,9,25,27,125 are checked against the symbolic
+specialization during export; q=125 is held out from the interpolation nodes
+for these ranks. Numeric coefficients use exact `{a,b,radicand}`
+coordinates in `(1,sqrt(d))`, with squarefree d and the positive real square
+root; rational results have b=0,d=1. The Sp₄ regression asserts nonzero odd v
+coefficients in the nonprincipal Green block, none in any of the six unipotent
+rows in either column mode, and the seven-to-five Sp₄/CSp₄ class fusion.
+
+```sh
+CHEVIE_JULIA_PROJECT=/path/to/pinned-fork npm run fixtures:sp
+npm run fixtures:sp -- --from /path/to/saved-output
+```
+
+The explicit exporter is `scripts/oracles/classical-sp.jl`; it can be included
+once in a warm Julia session. Ordinary unit and installed-package tests use the
+committed fixture without Julia. The test-first checkpoint rejected all 14 Sp
+API cases at the connected-center guard while all 20 control and convention
+tests passed. The implementation then passed the complete symbolic matrix.

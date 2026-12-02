@@ -1,11 +1,8 @@
 // Jean Michel & Goetz Pfeiffer (C) 1994-2012 (upstream weylbc notice).
 // Classical Green assembly follows MIT Chevie.jl src/Ucl.jl. Copyright (c) 2025 Jean Michel and contributors; see LICENSES.
 import type { Matrix } from '../algebra/Matrix.js';
-import { LaurentPolynomial } from '../algebra/LaurentPolynomial.js';
-import {
-  RationalLaurentPolynomial,
-  type ValuePolynomial,
-} from '../algebra/RationalLaurentPolynomial.js';
+import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
+import { SquareRootLaurentPolynomial } from '../algebra/SquareRootLaurentPolynomial.js';
 import { Rational } from '../algebra/Rational.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import {
@@ -25,7 +22,7 @@ import {
   transformGreenRows,
 } from './GreenKernel.js';
 interface ClassicalValues {
-  readonly green: readonly (readonly ValuePolynomial[])[];
+  readonly green: readonly (readonly SquareRootLaurentPolynomial[])[];
   readonly unipotent: readonly (readonly ValuePolynomial[])[];
   readonly classSizes: readonly ValuePolynomial[];
 }
@@ -80,10 +77,6 @@ function valueData(input: ClassicalFamilyData): ClassicalValues {
     );
     const sheafShift = (rank - ss.relativeRank) / 2;
 
-    if (!Number.isSafeInteger(sheafShift)) {
-      throw new Error('Nonintegral Springer normalization');
-    }
-
     // A local system chi on geometric class c becomes its component character
     // chi(a) on each rational class (c,a); systems on other supports contribute zero.
     const expand = (row: readonly ValuePolynomial[]) =>
@@ -101,17 +94,22 @@ function valueData(input: ClassicalFamilyData): ClassicalValues {
 
     const X = factors.X.map(expand);
     // q^((rank-relativeRank)/2) is the cuspidal character-sheaf normalization.
-    const monomial = greenMonomial(sheafShift);
-    const shifted = X.map((row) => row.map((p) => polynomialShift(p, monomial)));
+    // The factorization stays in Q[q]. Apply the possibly half-integral shift
+    // after the relative Weyl transform, which commutes with this scalar factor.
+    const transformed = transformGreenRows(
+      X,
+      weyl.characters.map((_, c) => weyl.characters.map((row) => row[c])),
+    );
 
     return {
       ss,
       weyl,
       factors,
-      X: shifted,
-      green: transformGreenRows(
-        shifted,
-        weyl.characters.map((_, c) => weyl.characters.map((row) => row[c])),
+      X,
+      green: Object.freeze(
+        transformed.map((row) =>
+          Object.freeze(row.map((p) => SquareRootLaurentPolynomial.of(p).shift(sheafShift))),
+        ),
       ),
     };
   });
@@ -168,15 +166,11 @@ function valueData(input: ClassicalFamilyData): ClassicalValues {
   return result;
 }
 
-// Scaling by a monomial preserves the integer/rational public scalar domain.
-const greenMonomial = (exponent: number) => new LaurentPolynomial([1], exponent);
-
-function polynomialShift(p: ValuePolynomial, monomial: LaurentPolynomial): ValuePolynomial {
-  if (p instanceof RationalLaurentPolynomial) {
-    return new RationalLaurentPolynomial(p.numerator.mul(monomial), p.denominator);
-  } else {
-    return p.mul(monomial);
-  }
+/** Forms whose verified class or value data include a disconnected center. */
+interface ClassicalCapabilities {
+  readonly allowDisconnectedClasses?: boolean;
+  readonly allowDisconnectedValues?: boolean;
+  readonly valueRestriction?: string | undefined;
 }
 
 export const bipartitionName = (pair: Bipartition) => `${pair[0].join(',')}|${pair[1].join(',')}`;
@@ -184,7 +178,7 @@ export const bipartitionName = (pair: Bipartition) => `${pair[0].join(',')}|${pa
 /**
  * Common B/C/D boundary, separating characteristic-specific metadata from value assembly.
  * Subclasses supply partitions, symbols, Springer series and relative Weyl data; this class
- * assembles connected-center tables through the shared Green kernel and adds rational-class labels.
+ * assembles supported split tables through the shared Green kernel and adds rational-class labels.
  * Weyl characters, Fourier data and the Green factorization are deferred until a table is requested.
  */
 export abstract class ClassicalUnipotentFamily
@@ -211,13 +205,12 @@ export abstract class ClassicalUnipotentFamily
     createSpringer: () => ClassicalSpringerData,
     createData: (springer: ClassicalSpringerData) => ClassicalFamilyData,
     createMetadata: (springer: ClassicalSpringerData) => UnipotentClassMetadata,
-    allowDisconnectedClasses: boolean = false,
-    private readonly valueRestriction?: string,
+    private readonly capabilities: ClassicalCapabilities = {},
   ) {
     super();
     this.connectedCenter = group.rootLattice.quotient.torsion.length === 0;
 
-    if (characteristic !== 2 && !this.connectedCenter && !allowDisconnectedClasses) {
+    if (characteristic !== 2 && !this.connectedCenter && !capabilities.allowDisconnectedClasses) {
       throw new RangeError('Green tables currently require a connected center');
     }
 
@@ -253,8 +246,8 @@ export abstract class ClassicalUnipotentFamily
   }
 
   private requireValues(): void {
-    if (this.valueRestriction) {
-      throw new RangeError(this.valueRestriction);
+    if (this.capabilities.valueRestriction) {
+      throw new RangeError(this.capabilities.valueRestriction);
     }
 
     if (this.characteristic === 2) {
@@ -263,7 +256,7 @@ export abstract class ClassicalUnipotentFamily
       );
     }
 
-    if (!this.connectedCenter) {
+    if (!this.connectedCenter && !this.capabilities.allowDisconnectedValues) {
       throw new RangeError('Green tables currently require a connected center');
     }
   }
@@ -275,7 +268,9 @@ export abstract class ClassicalUnipotentFamily
   }
 
   get green(): readonly (readonly ValuePolynomial[])[] {
-    return this.values().green;
+    return Object.freeze(
+      this.values().green.map((row) => Object.freeze(row.map((p) => p.toRationalPolynomial()))),
+    );
   }
 
   get unipotent(): readonly (readonly ValuePolynomial[])[] {
@@ -330,6 +325,16 @@ export abstract class ClassicalUnipotentFamily
 
   table(kind: 'green' | 'unipotent'): readonly (readonly ValuePolynomial[])[] {
     return this[kind];
+  }
+
+  override squareRootTable(
+    kind: 'green' | 'unipotent',
+  ): readonly (readonly SquareRootLaurentPolynomial[])[] {
+    if (kind === 'green') {
+      return this.values().green;
+    }
+
+    return super.squareRootTable(kind);
   }
 
   rowParameters(kind: 'green' | 'unipotent'): ValueRowParameters {

@@ -29,10 +29,10 @@ it('retains nonprincipal Springer rows in B4 and split central tori', () => {
     greenTable(rootdatum('psp', 6), 3).scalar,
   );
 });
-it('rejects even characteristic and disconnected centers explicitly', () => {
+it('rejects even characteristic and requests explicit Sp half-power scalars', () => {
   expect(() => greenTable(rootdatum('psp', 4), 4)).toThrow(/odd characteristic/);
   expect(() => greenTable(unipotentClasses(rootdatum('pso', 5), 2))).toThrow(/odd characteristic/);
-  expect(() => greenTable(rootdatum('sp', 4), 3)).toThrow(/connected center/);
+  expect(() => greenTable(rootdatum('sp', 4), 3)).toThrow(/squareRoots/);
 });
 
 it.each([

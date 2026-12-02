@@ -41,7 +41,7 @@ describe('Green and unipotent value API: split type A1', () => {
     expect(() => unipotentValues(uc, 3)).toThrow(/characteristic/);
     expect(() => greenTable(rootdatum('gl', 2), 6)).toThrow(/prime power/);
     expect(() => greenTable(rootdatum('sl', 2), 3)).toThrow(/connected/);
-    expect(() => greenTable(rootdatum('sp', 4), 3)).toThrow(/connected center/);
+    expect(() => greenTable(rootdatum('sp', 4), 3)).toThrow(/squareRoots/);
   });
 });
 

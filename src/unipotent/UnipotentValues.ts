@@ -3,6 +3,8 @@ import { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
 import { RootDatum } from '../rootdata/RootDatum.js';
 import { freezeMatrix, type Matrix } from '../algebra/Matrix.js';
 import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
+import { SquareRootLaurentPolynomial } from '../algebra/SquareRootLaurentPolynomial.js';
+import type { QuadraticNumber } from '../algebra/QuadraticNumber.js';
 import type { Cyclotomic3 } from '../algebra/Cyclotomic3.js';
 import { CyclotomicLaurentPolynomial } from '../algebra/CyclotomicLaurentPolynomial.js';
 import { finiteField, validateCharacteristic, type FiniteField } from './FiniteField.js';
@@ -270,9 +272,19 @@ export function unipotentClasses(
  * Options for a symbolic table; G2 residue branches must be chosen before specialization.
  */
 export interface ValueTableOptions {
+  /** Retain the rational polynomial and bigint scalar types of the default entry points. */
+  readonly squareRoots?: false;
   /** Fix the symbolic G2 field-size residue in characteristic 2 or p > 3; the default is 1. */
   readonly qMod3?: 1 | 2;
 }
+/** Request exact half-integral q powers for generalized Green tables, including odd-characteristic Sp. */
+export interface SquareRootValueTableOptions {
+  /** Store values as polynomials in v=sqrt(q), with exact quadratic specialization. */
+  readonly squareRoots: true;
+  /** Select a symbolic G2 residue branch when lifting rational G2 tables. */
+  readonly qMod3?: 1 | 2;
+}
+
 /**
  * Shared row and column metadata, in the same order as the scalar matrix.
  */
@@ -333,6 +345,22 @@ export interface SymbolicValueTable extends ValueTableLabels {
    */
   specialize(fieldSize: number | bigint): NumericValueTable;
 }
+/** Exact values a+b*sqrt(d) at q=p^f, with squarefree d and integer class sizes. */
+export interface SquareRootNumericValueTable extends Omit<NumericValueTable, 'scalar'> {
+  readonly scalar: readonly (readonly QuadraticNumber[])[];
+}
+
+/** A table over Q[q^(1/2),q^(-1/2)], retaining half-integral Springer normalizations. */
+export interface SquareRootSymbolicValueTable
+  extends Omit<SymbolicValueTable, 'scalar' | 'specialize'> {
+  readonly scalar: readonly (readonly SquareRootLaurentPolynomial[])[];
+  /**
+   * Specialize at q=p^f using the positive real square root, retaining exact quadratic coordinates.
+   * @throws RangeError for an invalid field size, incompatible characteristic, or residue branch.
+   */
+  specialize(fieldSize: number | bigint): SquareRootNumericValueTable;
+}
+
 /** Exact values over Q(zeta3); class cardinalities remain integers. */
 export interface CyclotomicNumericValueTable extends Omit<NumericValueTable, 'scalar'> {
   readonly scalar: readonly (readonly Cyclotomic3[])[];
@@ -499,6 +527,61 @@ function symbolic(
   return Object.freeze(table);
 }
 
+function specializeSquareRoot(
+  table: SquareRootSymbolicValueTable,
+  field: FiniteField,
+): SquareRootNumericValueTable {
+  return Object.freeze({
+    ...numericLabels(table, field),
+    scalar: freezeRows(table.scalar.map((row) => row.map((p) => p.evaluate(field.q)))),
+  });
+}
+
+function symbolicSquareRoot(uc: UnipotentClasses, requested?: 1 | 2): SquareRootSymbolicValueTable {
+  const provider = valueProvider(uc);
+  const metadata = labels(uc, provider, 'green', requested);
+  let scalar: readonly (readonly SquareRootLaurentPolynomial[])[];
+
+  if (provider.squareRootTable) {
+    scalar = provider.squareRootTable('green', metadata.qMod3);
+  } else {
+    scalar = provider
+      .rationalValues()
+      .table('green', metadata.qMod3)
+      .map((row) => row.map(SquareRootLaurentPolynomial.of));
+  }
+
+  const table: SquareRootSymbolicValueTable = {
+    ...metadata,
+    scalar: freezeRows(scalar),
+    cardClass: Object.freeze([...provider.classSizes]),
+    specialize: (size: number | bigint): SquareRootNumericValueTable =>
+      specializeSquareRoot(table, finiteField(size, uc.characteristic)),
+  };
+
+  return Object.freeze(table);
+}
+
+function squareRootGreenTable(
+  input: ValueInput,
+  parameter?: number | bigint | SquareRootValueTableOptions,
+): SquareRootSymbolicValueTable | SquareRootNumericValueTable {
+  let uc = classRecord(input);
+
+  if (parameter === undefined || typeof parameter === 'object') {
+    return symbolicSquareRoot(uc, parameter?.qMod3);
+  }
+
+  const field = finiteField(parameter, uc.characteristic);
+  const recorded = providers.get(uc)!.specializationCharacteristic?.(field);
+
+  if (!(input instanceof UnipotentClasses) && recorded !== undefined) {
+    uc = unipotentClasses(input, recorded);
+  }
+
+  return specializeSquareRoot(symbolicSquareRoot(uc, valueProvider(uc).residue(field)), field);
+}
+
 function symbolicCyclotomic(
   uc: UnipotentClasses,
   kind: 'green' | 'unipotent',
@@ -583,7 +666,8 @@ function cyclotomicValueTable(
  * Rows are Weyl conjugacy classes, followed by nonprincipal generalized Springer rows;
  * columns are rational unipotent classes in CHEVIE order. Both are identified in the result.
  * For G2, options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.
- * @throws RangeError for unsupported input, or characteristic-3 G2 (use cyclotomicGreenTable).
+ * @throws RangeError for half-integral Sp entries (request squareRoots:true), unsupported input,
+ * or characteristic-3 G2 (use cyclotomicGreenTable).
  * @example greenTable(rootdatum("gl", 2)).scalar[0][0].toString(); // "q + 1"
  */
 export function greenTable(input: ValueInput, options?: ValueTableOptions): SymbolicValueTable;
@@ -597,17 +681,59 @@ export function greenTable(input: ValueInput, options?: ValueTableOptions): Symb
  */
 export function greenTable(input: ValueInput, fieldSize: number | bigint): NumericValueTable;
 
+/**
+ * Compute generalized Green functions in exact half-integral powers of q.
+ * Includes split Sp of type C (rank at least two) in odd characteristic and lifts rational tables.
+ * Nonprincipal Springer rows retain q^(Levi rank/2); columns are rational unipotent classes.
+ * @throws RangeError for unsupported forms or characteristics, including characteristic-3 G2.
+ * @example greenTable(rootdatum("sp", 4), {squareRoots:true}).scalar[5][5].toJSON(); // {coefficients:["1"], valuation:1, exponentDenominator:2}
+ */
 export function greenTable(
   input: ValueInput,
-  parameter?: number | bigint | ValueTableOptions,
-): SymbolicValueTable | NumericValueTable {
+  options: SquareRootValueTableOptions,
+): SquareRootSymbolicValueTable;
+
+/**
+ * Evaluate generalized Green functions at q=p^f as exact a+b*sqrt(d), using the positive square root.
+ * Pass squareRoots:true to retain genuine radicals; even Frobenius powers reduce to rational values.
+ * Class sizes remain bigint. Field validation and labels follow the symbolic half-power table.
+ * @throws RangeError for an invalid field, incompatible characteristic, or unsupported form.
+ */
+export function greenTable(
+  input: ValueInput,
+  fieldSize: number | bigint,
+  options: SquareRootValueTableOptions,
+): SquareRootNumericValueTable;
+
+export function greenTable(
+  input: ValueInput,
+  parameter?: number | bigint | ValueTableOptions | SquareRootValueTableOptions,
+  options?: SquareRootValueTableOptions,
+):
+  | SymbolicValueTable
+  | NumericValueTable
+  | SquareRootSymbolicValueTable
+  | SquareRootNumericValueTable {
+  if (typeof parameter === 'object' && parameter.squareRoots === true) {
+    return squareRootGreenTable(input, parameter);
+  }
+
+  if (
+    options?.squareRoots === true &&
+    (typeof parameter === 'number' || typeof parameter === 'bigint')
+  ) {
+    return squareRootGreenTable(input, parameter);
+  }
+
   return valueTable(input, 'green', parameter);
 }
 
 /**
  * Compute symbolic unipotent-character values on rational unipotent classes over Q[q,q^-1].
  * Rows are unipotent characters and columns are the same rational classes as greenTable.
- * Accepts the same split forms and characteristics as greenTable.
+ * Includes split Sp of type C (rank at least two) in odd characteristic, as well as the
+ * rational forms supported by greenTable. Springer series with hc=0 contribute zero
+ * before the Fourier transform, so these Sp values have integral q powers.
  * G2 options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.
  * @throws RangeError for unsupported input, or characteristic-3 G2 (use cyclotomicUnipotentValues).
  */

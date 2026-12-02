@@ -1,4 +1,5 @@
 import type { Matrix } from '../algebra/Matrix.js';
+import { SquareRootLaurentPolynomial } from '../algebra/SquareRootLaurentPolynomial.js';
 import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
 import type { Bipartition, ClassicalSymbol } from './ClassicalSymbols.js';
 import type { FiniteField } from './FiniteField.js';
@@ -94,6 +95,14 @@ export abstract class RationalValueProvider implements RationalTableProvider {
     qMod3?: 1 | 2,
   ): readonly (readonly ValuePolynomial[])[];
 
+  /** Lift a rational table to exact half-powers; classical providers retain their Springer shifts. */
+  squareRootTable(
+    kind: 'green' | 'unipotent',
+    qMod3?: 1 | 2,
+  ): readonly (readonly SquareRootLaurentPolynomial[])[] {
+    return this.table(kind, qMod3).map((row) => row.map(SquareRootLaurentPolynomial.of));
+  }
+
   /** Return this provider's table operations without constructing a value matrix. */
   valueProvider(): this {
     return this;
@@ -160,6 +169,11 @@ export interface UnipotentValueProvider<P = ValuePolynomial> {
    * Return the rational-domain operations, or reject a scalar domain requiring cyclotomic entry points.
    */
   rationalValues(): RationalTableProvider;
+  /** Return values in Q[sqrt(q),sqrt(q)^-1], retaining half-integral Springer normalizations. */
+  squareRootTable?(
+    kind: 'green' | 'unipotent',
+    qMod3?: 1 | 2,
+  ): readonly (readonly SquareRootLaurentPolynomial[])[];
   readonly classSizes: readonly ValuePolynomial[];
   /**
    * Reject unsupported characteristics or specialization into the wrong symbolic residue branch.
