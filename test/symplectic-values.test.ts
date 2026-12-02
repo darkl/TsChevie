@@ -111,9 +111,7 @@ it('keeps the radical option compatible with rational families and validates fie
   expect(() => api.greenTable(api.unipotentClasses(sp, 3), 5, { squareRoots: true })).toThrow(
     /characteristic/,
   );
-  expect(() => api.greenTable(api.rootdatum('sp', 2), { squareRoots: true })).toThrow(
-    /connected center/,
-  );
+  expect(api.greenTable(api.rootdatum('sp', 2), { squareRoots: true }).columnNames).toHaveLength(3);
   for (const group of [api.rootdatum('gl', 3), api.rootdatum('pso', 8), api.rootdatum('G2')]) {
     expect(
       api

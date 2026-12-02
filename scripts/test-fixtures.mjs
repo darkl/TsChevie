@@ -7,6 +7,8 @@ await withInstalledPackage(async (consumer) => {
   for (const file of [
     'canonical.mjs',
     'verify-symplectic-values.mjs',
+    'verify-rank-one-values.mjs',
+    'oracles/rank-one-values.json',
     'oracles/classical-sp.json',
     'verify.mjs',
     'verify-classes.mjs',
@@ -38,6 +40,10 @@ import {verifyClassicalMetadataCase,verifyClassicalMetadataInventory} from './fi
 import {verifyOrthogonalCase,verifyOrthogonalInventory} from './fixtures/verify-orthogonal.mjs';
 import {verifySpinCase,verifySpinInventory} from './fixtures/verify-spin.mjs';
 import {verifySymplecticCase,verifySymplecticInventory} from './fixtures/verify-symplectic-values.mjs';
+import {verifyRankOneInventory,verifyRankOneCase} from './fixtures/verify-rank-one-values.mjs';
+const rankOne=JSON.parse(readFileSync(new URL('./fixtures/oracles/rank-one-values.json',import.meta.url),'utf8'));verifyRankOneInventory(rankOne);
+let rPolynomials=0,rCoefficients=0,rNumeric=0;for(const e of rankOne.cases){for(const kind of ['green','unipotent']){const n=verifyRankOneCase(api,e,kind);rPolynomials+=n.polynomials;rCoefficients+=n.coefficients;rNumeric+=n.numericEntries;}}
+console.log('Installed rank-one values passed: '+rankOne.cases.length+' cases, '+rPolynomials+' polynomials, '+rCoefficients+' exact coefficients, '+rNumeric+' numeric entries');
 const symplectic=JSON.parse(readFileSync(new URL('./fixtures/oracles/classical-sp.json',import.meta.url),'utf8'));verifySymplecticInventory(symplectic);
 let spPolynomials=0,spCoefficients=0,spNumeric=0;for(const e of symplectic.cases){for(const kind of ['green','unipotent']){const n=verifySymplecticCase(api,e,kind);spPolynomials+=n.polynomials;spCoefficients+=n.coefficients;spNumeric+=n.numericEntries;}}
 console.log('Installed symplectic values passed: '+symplectic.cases.length+' cases, '+spPolynomials+' polynomials, '+spCoefficients+' exact coefficients, '+spNumeric+' numeric entries');

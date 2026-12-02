@@ -132,13 +132,23 @@ export function verifySymplecticCase(api, entry, kind) {
   );
   if (kind === 'green') {
     assert.deepEqual(table.rowNames, entry.greenRowNames);
-    assert.deepEqual(table.rowBipartitions, entry.rowBipartitions);
+    if (entry.greenPartitions) {
+      assert.deepEqual(table.rowPartitions, entry.greenPartitions);
+      assert.equal(table.rowBipartitions, undefined);
+    } else {
+      assert.deepEqual(table.rowBipartitions, entry.rowBipartitions);
+    }
   } else {
     assert.deepEqual(table.rowNames, entry.unipotentRowNames);
-    assert.deepEqual(
-      table.rowSymbols.map((s) => s.toJSON()),
-      entry.unipotentSymbols,
-    );
+    if (entry.unipotentPartitions) {
+      assert.deepEqual(table.rowPartitions, entry.unipotentPartitions);
+      assert.equal(table.rowSymbols, undefined);
+    } else {
+      assert.deepEqual(
+        table.rowSymbols.map((s) => s.toJSON()),
+        entry.unipotentSymbols,
+      );
+    }
   }
   let polynomials = 0;
   let coefficients = 0;
@@ -168,7 +178,11 @@ export function verifySymplecticCase(api, entry, kind) {
   assert.deepEqual(
     entry.localSystems.map(([c, chi]) => {
       const record = uc.classes[c];
-      return `${record.name}^(${record.componentCharacterNames[chi]})`;
+      // Type-A class records expose geometric fields; their local-system labels
+      // are oracle metadata checked through the inverse character transform.
+      const names =
+        record.componentCharacterNames ?? entry.geometricClasses[c].componentCharacterNames;
+      return `${record.name}^(${names[chi]})`;
     }),
     entry.localSystemNames,
   );

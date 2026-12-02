@@ -45,6 +45,11 @@ assert.deepEqual(spGreen.scalar[5][5].toJSON(),{coefficients:['1'],valuation:1,e
 assert.deepEqual(spGreen.specialize(3).scalar[5][3].toJSON(),{a:'0',b:'12',radicand:'3'});
 assert.equal(values.greenTable(api.rootdatum('sp',4),9,{squareRoots:true}).scalar[5][5].toBigInt(),3n);
 assert.equal(values.unipotentValues(api.rootdatum('sp',4),3).columnNames.length,7);
+const sl2=values.greenTable(api.rootdatum('sl',2),{squareRoots:true});
+assert.deepEqual(sl2.rowNames,['11','2','cuspidal']);
+assert.deepEqual(sl2.columnNames,['11','2(11)','2(2)']);
+assert.deepEqual(sl2.specialize(3).scalar[2][1].toJSON(),{a:'0',b:'1',radicand:'3'});
+assert.deepEqual(values.unipotentValues(api.rootdatum('sp',2),3).scalar,[[3n,0n,0n],[1n,1n,1n]]);
 const BC=api.greenTable(api.rootdatum('psp',4),3);
 assert.deepEqual(BC.scalar[0],[10n,4n,160n,16n,1n]);
 assert.equal(BC.cardClass.reduce((s,x)=>s+x,0n),3n**8n);

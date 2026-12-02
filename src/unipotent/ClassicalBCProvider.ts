@@ -20,14 +20,18 @@ export class ClassicalBCUnipotentFamily extends ClassicalUnipotentFamily {
   /**
    * Supply B/C-specific Springer data and signed-cycle row labels to the common provider.
    * The component's orientation distinguishes the two rank-two Cartan conventions.
+   * cartanType selects C1 explicitly when adapting an accidental type-A1 datum.
    */
-  constructor(group: RootDatum, characteristic: number) {
+  constructor(group: RootDatum, characteristic: number, cartanType?: 'B' | 'C') {
     const rank = group.semisimpleRank,
       component = group.components[0];
     // Rank-two C is represented by the B component with reversed simple roots.
-    let type: 'B' | 'C' = 'B';
+    let type: 'B' | 'C' = cartanType ?? 'B';
 
-    if (component.type === 'C' || (rank === 2 && component.indices[0] === 1)) {
+    if (
+      cartanType === undefined &&
+      (component.type === 'C' || (rank === 2 && component.indices[0] === 1))
+    ) {
       type = 'C';
     }
 

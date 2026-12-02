@@ -288,3 +288,29 @@ once in a warm Julia session. Ordinary unit and installed-package tests use the
 committed fixture without Julia. The test-first checkpoint rejected all 14 Sp
 API cases at the connected-center guard while all 20 control and convention
 tests passed. The implementation then passed the complete symbolic matrix.
+
+## Rank-one isogeny controls
+
+`rank-one-values.json` contains 18 records from the same pinned public MIT fork:
+Sp₂/SL₂, PSp₂/PGL₂ and CSp₂/GL₂ in characteristics 0, 3 and 5. It uses the
+half-Laurent schema above, full tables in both column modes, direct exact
+specializations at q=3,5,9,25,27,125, and each form's actual paired integral
+lattice. In particular, the CSp₂ and GL₂ ambient bases differ.
+
+Principal Green and unipotent row names retain CHEVIE's type-A partitions
+`11,2`. The empty Weyl class name of the nonprincipal rank-zero series is
+normalized to `cuspidal`, with empty `rowPartitions`; raw names are also saved.
+The three Sp₂/SL₂ columns are `11,2(11),2(2)`. Tests check their regular-class
+fusion, the nonzero odd v coefficients of the cuspidal Green row, and integral
+q exponents in every unipotent row in both column modes. All 12 Sp₂/SL₂ API
+cases failed at the connected-center guard before implementation; all 27
+control and convention tests passed at that checkpoint.
+
+```sh
+CHEVIE_JULIA_PROJECT=/path/to/pinned-fork npm run fixtures:rank-one
+npm run fixtures:rank-one -- --from /path/to/saved-output
+```
+
+The exporter `scripts/oracles/rank-one-values.jl` reuses the canonical and
+numeric serializers from the symplectic fixture job. Routine tests consume
+the committed output and never start Julia.

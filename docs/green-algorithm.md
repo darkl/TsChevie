@@ -6,12 +6,18 @@ Springer, closure and rational-class metadata. Value entry points request
 `valueProvider()` to obtain table operations and validate their supported domain.
 Weyl character matrices and the polynomial solver are evaluated on demand.
 
-| Provider                                     | Class capability                                                   | Table capability                                                  |
-| -------------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------- |
-| `TypeAProvider.ts`                           | Geometric records for split isogenies                              | Connected-center split values                                     |
-| `ClassicalBCProvider.ts`, `TypeDProvider.ts` | Checked B/C/D Springer, closure and rational-class data            | Split connected-center and type C Sp values in odd characteristic |
-| `SpinProvider.ts`                            | Odd-characteristic semisimple Spin/half-spin geometry and closures | Unavailable; one rejection at the capability boundary             |
-| G₂ providers                                 | Characteristic-specific geometric records                          | Rational or Q(ζ₃) values, with the required residue branch        |
+| Provider                                     | Class capability                                                   | Table capability                                                         |
+| -------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| `TypeAProvider.ts`                           | Geometric records for split isogenies                              | Connected-center split values; disconnected-center A₁ via the C₁ adapter |
+| `ClassicalBCProvider.ts`, `TypeDProvider.ts` | Checked B/C/D Springer, closure and rational-class data            | Split connected-center and type C Sp values in odd characteristic        |
+| `SpinProvider.ts`                            | Odd-characteristic semisimple Spin/half-spin geometry and closures | Unavailable; one rejection at the capability boundary                    |
+| G₂ providers                                 | Characteristic-specific geometric records                          | Rational or Q(ζ₃) values, with the required residue branch               |
+
+At the A₁=C₁ boundary, `TypeARankOneValues.ts` uses the C₁ Springer input for
+generalized Green rows and the existing type-A computation for unipotent rows.
+It expands the latter along rational-class supports and retains type-A partition
+labels. The type-A provider selects this adapter once from semisimple rank and
+torsion in the integral root quotient; geometric class queries remain lazy.
 
 The [class metadata matrix](unipotent-data.md#coverage-matrix) gives the precise
 isogeny and twist domains. Each metadata field has its own availability check.

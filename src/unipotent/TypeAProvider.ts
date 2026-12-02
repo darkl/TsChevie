@@ -6,6 +6,7 @@ import type { Matrix } from '../algebra/Matrix.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import { integerPartitions, partitionStatistic } from './SymmetricCharacters.js';
 import { typeAValueData } from './TypeAValues.js';
+import { TypeARankOneValues } from './TypeARankOneValues.js';
 import {
   RationalValueProvider,
   type UnipotentFamily,
@@ -110,4 +111,25 @@ export class TypeAUnipotentFamily extends RationalValueProvider implements Unipo
   }
 
   validateField(_field: FiniteField): void {}
+}
+
+/**
+ * Keep type-A geometric records and select the C1 value adapter for a disconnected
+ * rank-one center. Selection uses the integral root quotient, so central tori and
+ * basis changes retain the same isogeny behavior. Class-only queries stay lazy.
+ */
+export function typeAProvider(group: RootDatum, characteristic: number): UnipotentFamily {
+  const family = new TypeAUnipotentFamily(group, characteristic);
+
+  if (group.semisimpleRank !== 1 || group.rootLattice.quotient.torsion.length === 0) {
+    return family;
+  }
+
+  let values: TypeARankOneValues | undefined;
+
+  return Object.freeze({
+    geometricClasses: family.geometricClasses,
+    valueProvider: () =>
+      (values ??= new TypeARankOneValues(group, characteristic, family.characterPartitions)),
+  });
 }

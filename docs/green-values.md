@@ -2,8 +2,7 @@
 
 Use `rootdatum` → `unipotentClasses` → `greenTable` or `unipotentValues`.
 The class-record step is optional for both symbolic and numeric calls. The API supports split A
-with connected center, split B/C/D with connected center and split Sp of type C
-(rank at least two) in odd characteristic,
+with connected center, split B/C/D with connected center and split Sp/SL₂ in odd characteristic,
 and split G₂ in every characteristic, using the cyclotomic entry points in
 characteristic 3. The center condition is that the integral
 quotient X/rootLattice has no torsion. A split central torus is retained in the
@@ -96,7 +95,7 @@ true
 ## Split symplectic groups
 
 Use `{squareRoots: true}` for the generalized Green table of Sp₂ₙ in odd
-characteristic, with n ≥ 2. Nonprincipal Springer series carry the normalization
+characteristic, with n ≥ 1. Nonprincipal Springer series carry the normalization
 q^(Levi rank/2), which can have a half-integral exponent. These entries use
 `SquareRootLaurentPolynomial`; specialization returns `QuadraticNumber` with
 exact rational coordinates a+b√d and the positive real square root.
@@ -136,6 +135,41 @@ columns above (4) and the two above (2,1,1) have equal unipotent values and fuse
 in CSp₄; the two (2,2) columns remain distinct. CSp₄ therefore has five columns,
 while Sp₄ has seven. The same shared Green kernel and rank-general Springer
 algorithms compute higher-rank Sp, PSp and CSp tables.
+
+### The Sp₂ = SL₂ boundary
+
+Rank one retains type-A partition labels: `11` for Steinberg and `2` for the
+trivial unipotent character. The generalized Green table appends `cuspidal`,
+the rank-zero relative Weyl series, whose `rowPartitions` entry is empty.
+The two regular rational columns have component labels `2(11)` and `2(2)`.
+
+```js
+import { rootdatum, greenTable, unipotentValues } from 'tschevie';
+
+const G = rootdatum('sl', 2);
+const green = greenTable(G, { squareRoots: true });
+console.log(green.rowNames.join(', '));
+console.log(green.columnNames.join(', '));
+console.log(JSON.stringify(green.scalar[2][1]));
+console.log(
+  unipotentValues(G, 3)
+    .scalar.map((row) => row.join(', '))
+    .join(' | '),
+);
+```
+
+```text
+11, 2, cuspidal
+11, 2(11), 2(2)
+{"coefficients":["1"],"valuation":1,"exponentDenominator":2}
+3, 0, 0 | 1, 1, 1
+```
+
+The cuspidal Green row is `(0, √q, −√q)`. The two regular columns have equal
+unipotent values and fuse to one in PSp₂/PGL₂ and CSp₂/GL₂. Their class sizes
+add under this fusion. Selection uses the integral root quotient, including
+for derived data and split central tori. The Sp₂/SL₂ extension uses odd
+characteristic; connected-center controls retain their existing type-A behavior.
 
 ## Split G₂ in good characteristic
 

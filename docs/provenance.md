@@ -149,3 +149,8 @@ records complete outputs from the public fork at
 [a0a6890387c924be4e12cf6857c9ede87456be10](https://github.com/darkl/Chevie.jl/tree/a0a6890387c924be4e12cf6857c9ede87456be10),
 with its original license and notices. Exact real-quadratic arithmetic uses
 rational field operations and square-factor normalization.
+
+The Sp₂/SL₂ boundary reuses the attributed C₁ Springer kernel and type-A value
+computation. Its class and row conventions are checked against the same pinned
+MIT fork in `rank-one-values.json`, with full Sp₂/SL₂, PSp₂/PGL₂ and CSp₂/GL₂
+controls in both column modes. No rank-one value table is stored in production.

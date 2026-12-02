@@ -10,7 +10,7 @@ import { CyclotomicLaurentPolynomial } from '../algebra/CyclotomicLaurentPolynom
 import { finiteField, validateCharacteristic, type FiniteField } from './FiniteField.js';
 import { classicalBCProvider } from './ClassicalBCProvider.js';
 import { typeDProvider } from './TypeDProvider.js';
-import { TypeAUnipotentFamily } from './TypeAProvider.js';
+import { typeAProvider } from './TypeAProvider.js';
 import { G2UnipotentFamily } from './G2Provider.js';
 import { G2Characteristic2UnipotentFamily } from './G2Characteristic2Provider.js';
 import { G2Characteristic3UnipotentFamily } from './G2Characteristic3Provider.js';
@@ -35,7 +35,7 @@ const g2Families: ReadonlyMap<number, () => Family> = new Map<number, () => Fami
   [3, () => new G2Characteristic3UnipotentFamily()],
 ]);
 const families: ReadonlyMap<string, FamilyConstructor> = new Map<string, FamilyConstructor>([
-  ['A', (group, characteristic) => new TypeAUnipotentFamily(group, characteristic)],
+  ['A', typeAProvider],
   ['B', classicalBCProvider],
   ['C', classicalBCProvider],
   ['D', typeDProvider],
@@ -666,7 +666,7 @@ function cyclotomicValueTable(
  * Rows are Weyl conjugacy classes, followed by nonprincipal generalized Springer rows;
  * columns are rational unipotent classes in CHEVIE order. Both are identified in the result.
  * For G2, options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.
- * @throws RangeError for half-integral Sp entries (request squareRoots:true), unsupported input,
+ * @throws RangeError for half-integral Sp/SL2 entries (request squareRoots:true), unsupported input,
  * or characteristic-3 G2 (use cyclotomicGreenTable).
  * @example greenTable(rootdatum("gl", 2)).scalar[0][0].toString(); // "q + 1"
  */
@@ -683,10 +683,11 @@ export function greenTable(input: ValueInput, fieldSize: number | bigint): Numer
 
 /**
  * Compute generalized Green functions in exact half-integral powers of q.
- * Includes split Sp of type C (rank at least two) in odd characteristic and lifts rational tables.
+ * Includes split Sp in odd characteristic, including Sp2=SL2, and lifts rational tables.
  * Nonprincipal Springer rows retain q^(Levi rank/2); columns are rational unipotent classes.
  * @throws RangeError for unsupported forms or characteristics, including characteristic-3 G2.
  * @example greenTable(rootdatum("sp", 4), {squareRoots:true}).scalar[5][5].toJSON(); // {coefficients:["1"], valuation:1, exponentDenominator:2}
+ * @example greenTable(rootdatum("sl", 2), {squareRoots:true}).rowNames; // ["11", "2", "cuspidal"]
  */
 export function greenTable(
   input: ValueInput,
@@ -731,7 +732,7 @@ export function greenTable(
 /**
  * Compute symbolic unipotent-character values on rational unipotent classes over Q[q,q^-1].
  * Rows are unipotent characters and columns are the same rational classes as greenTable.
- * Includes split Sp of type C (rank at least two) in odd characteristic, as well as the
+ * Includes split Sp in odd characteristic, including Sp2=SL2, as well as the
  * rational forms supported by greenTable. Springer series with hc=0 contribute zero
  * before the Fourier transform, so these Sp values have integral q powers.
  * G2 options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.
