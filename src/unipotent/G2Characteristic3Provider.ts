@@ -149,6 +149,10 @@ export class G2Characteristic3UnipotentFamily
   table(kind: 'green' | 'unipotent') {
     return kind === 'green' ? green : unipotent;
   }
+  /** Retain the cyclotomic table capability; rationalValues rejects scalar loss separately. */
+  valueProvider(): this {
+    return this;
+  }
   rationalValues(): never {
     throw new RangeError(CYCLOTOMIC_G2_MESSAGE);
   }

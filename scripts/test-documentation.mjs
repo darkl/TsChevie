@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import ts from 'typescript';
 import { auditDocumentation } from './documentation-audit.mjs';
 import { repository, run, withInstalledPackage } from './package-consumer.mjs';
@@ -36,13 +36,34 @@ await withInstalledPackage(async (consumer) => {
     await writeFile(rational, original);
   }
 
-  const files = [
-    'README.md',
-    'docs/green-values.md',
-    'docs/root-data.md',
-    'docs/green-algorithm.md',
-    'docs/unipotent-data.md',
-  ];
+  const manifest = JSON.parse(await readFile(join(installed, 'package.json'), 'utf8'));
+  const files = manifest.files.filter((file) => file.endsWith('.md'));
+  let links = 0;
+  // Package documentation must remain navigable after installation, without test/ or scripts/.
+  for (const file of files) {
+    const markdown = await readFile(join(installed, file), 'utf8');
+    for (const match of markdown.matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)) {
+      if (/^[a-z]+:/i.test(match[1])) continue;
+      const [path, fragment] = match[1].split('#');
+      const target = path
+        ? resolve(installed, dirname(file), decodeURIComponent(path))
+        : join(installed, file);
+      const contents = await readFile(target, 'utf8');
+      if (fragment) {
+        const slug = (heading) =>
+          heading
+            .toLowerCase()
+            .replace(/[^\p{L}\p{N} _-]/gu, '')
+            .replace(/ /g, '-');
+        const headings = [...contents.matchAll(/^#{1,6}\s+(.+)$/gm)].map((m) => slug(m[1]));
+        assert(
+          headings.includes(decodeURIComponent(fragment)),
+          `${file}: missing section ${match[1]}`,
+        );
+      }
+      links++;
+    }
+  }
   const types = [];
   let examples = 0;
   for (const file of files) {
@@ -108,6 +129,6 @@ await withInstalledPackage(async (consumer) => {
     { cwd: consumer },
   );
   console.log(
-    `Public documentation passed: ${Object.keys(source.exports).length} entry points, ${source.declarations} declarations, ${source.callables} callable declarations, ${examples} guide examples, ${assertions.length} JSDoc examples; installed hovers, runtime output and strict types agree`,
+    `Public documentation passed: ${Object.keys(source.exports).length} entry points, ${source.declarations} declarations, ${source.callables} callable declarations, ${examples} guide examples, ${assertions.length} JSDoc examples, ${links} local links; installed hovers, runtime output and strict types agree`,
   );
 });

@@ -14,13 +14,15 @@ import { G2Characteristic2UnipotentFamily } from './G2Characteristic2Provider.js
 import { G2Characteristic3UnipotentFamily } from './G2Characteristic3Provider.js';
 import type {
   UnipotentFamily,
+  UnipotentValueProvider,
   UnipotentClass,
   SpringerSeries,
   ValueRowParameters,
 } from './UnipotentFamily.js';
 export type { UnipotentClass, SpringerSeries, CentralCharacterValue } from './UnipotentFamily.js';
 
-type Family = UnipotentFamily<ValuePolynomial | CyclotomicLaurentPolynomial>;
+type ScalarPolynomial = ValuePolynomial | CyclotomicLaurentPolynomial;
+type Family = UnipotentFamily<ScalarPolynomial>;
 type FamilyConstructor = (
   group: RootDatum,
   characteristic: number,
@@ -62,7 +64,7 @@ export class UnipotentClasses {
   /** Original normalized Frobenius coset when class metadata was requested for a supported twist. */
   readonly coset?: RootDatumCoset;
   /**
-   * The selected prime, or 0 for the family's generic-characteristic data.
+   * The defining prime p, or 0 for generic-characteristic data; this is not a field size q.
    */
   readonly characteristic: number;
   /**
@@ -102,6 +104,8 @@ export class UnipotentClasses {
    * local systems in relative Weyl-character order (preferred extensions for twisted D).
    * relativeFrobenius records the forward permutation on relative simple roots. All indices are zero based.
    * This metadata does not require value-table support or a Green factorization.
+   * A/G2 and odd-characteristic Spin/half-spin currently lack this getter's data,
+   * even when their geometric classes or closures are available.
    * @throws RangeError when the family has no checked Springer metadata yet.
    * @example unipotentClasses(rootdatum("sp", 4), 2).springerSeries.length; // 2
    */
@@ -115,6 +119,8 @@ export class UnipotentClasses {
    * Immediate closure inclusions: closureCovers[i] lists classes whose closures
    * immediately contain class i. Indices refer to classes, and each row is sorted.
    * Characteristic-two epsilon parameters and distinct very-even classes are retained.
+   * Available for supported B/C/D forms, including odd Spin and half-spin; not yet for A/G2.
+   * This is geometric closure order, without a finite-field rational-class refinement.
    * @throws RangeError when the family has no checked closure metadata yet.
    * @example unipotentClasses(rootdatum("sp", 4), 2).closureCovers.length; // 5
    */
@@ -125,8 +131,10 @@ export class UnipotentClasses {
   }
   /**
    * Rational unipotent class indices [geometric class, component conjugacy class] for supported B/C/D.
-   * Split Frobenius fixes the component groups; supported odd-characteristic type D twists
-   * retain the stable geometric classes. No field-dependent Spin or type A descent is inferred.
+   * The implemented forms have trivial action on their retained component groups;
+   * supported odd-characteristic D twists retain only stable geometric classes.
+   * Indices address classes and each record's componentClassNames, not Springer characters.
+   * This getter is unavailable for A/G2 and odd Spin/half-spin; no q-dependent descent is inferred.
    * @throws RangeError when this family lacks checked rational-class metadata.
    */
   get rationalClasses(): readonly (readonly [number, number])[] {
@@ -138,6 +146,8 @@ export class UnipotentClasses {
   /**
    * Labels parallel to rationalClasses: a geometric name with its nontrivial component-class suffix.
    * These labels follow the same component and class order as the checked CHEVIE metadata.
+   * Availability is exactly that of rationalClasses; a geometric class name alone does
+   * not assert a verified rational-class label.
    * @throws RangeError when this family lacks checked rational-class metadata.
    */
   get rationalClassNames(): readonly string[] {
@@ -157,9 +167,13 @@ const classCache = new WeakMap<RootDatum | RootDatumCoset, Map<number, Unipotent
  * A Coxeter input uses its adjoint root datum. characteristic is a prime or 0 for generic data.
  * Component-group orders depend on the full isogeny form and, in type A, on characteristic.
  * A twisted input retains only Frobenius-stable geometric classes and preserves its full coset.
+ * characteristic is the defining prime, not the finite-field size q=p^f.
+ * The result is immutable and cached by input object identity and characteristic.
+ * Metadata getters can be unavailable independently; class support does not imply table support.
  * Classical class queries defer Green and unipotent computation until a table is requested.
  * @throws RangeError for unsupported families, isogeny forms, or characteristics.
  * @example unipotentClasses(rootdatum("G2"), 3).classes.length; // 6
+ * @example unipotentClasses(rootdatum("spin", 14), 3).classes.find(c => c.dimBu === 0)?.componentGroupInvariantFactors; // [4]
  * @example unipotentClasses(rootdatum("sl", 6), 2).classes.at(-1)?.componentGroupOrder; // 3
  */
 export function unipotentClasses(
@@ -267,11 +281,15 @@ export interface CyclotomicSymbolicValueTable
 function freezeRows<T>(rows: readonly (readonly T[])[]): readonly (readonly T[])[] {
   return Object.freeze(rows.map((row) => Object.freeze([...row])));
 }
+/** Request the table capability only at a value entry point, never during class enumeration. */
+function valueProvider(uc: UnipotentClasses): UnipotentValueProvider<ScalarPolynomial> {
+  return providers.get(uc)!.valueProvider();
+}
 function numericLabels(
   table: ValueTableLabels & { readonly cardClass: readonly ValuePolynomial[] },
   field: FiniteField,
 ) {
-  providers.get(table.uc)!.validateField(field, table.qMod3);
+  valueProvider(table.uc).validateField(field, table.qMod3);
   return {
     kind: table.kind,
     ...(table.qMod3 === undefined ? {} : { qMod3: table.qMod3 }),
@@ -307,10 +325,10 @@ function specializeCyclotomic(
 }
 function labels(
   uc: UnipotentClasses,
+  f: UnipotentValueProvider<ScalarPolynomial>,
   kind: 'green' | 'unipotent',
   requested?: 1 | 2,
 ): ValueTableLabels {
-  const f = providers.get(uc)!;
   if (requested !== undefined && requested !== 1 && requested !== 2)
     throw new RangeError('qMod3 must be 1 or 2');
   if (requested !== undefined && f.residue() === undefined)
@@ -337,9 +355,9 @@ function symbolic(
   kind: 'green' | 'unipotent',
   requested?: 1 | 2,
 ): SymbolicValueTable {
-  const provider = providers.get(uc)!,
+  const provider = valueProvider(uc),
     f = provider.rationalValues();
-  const metadata = labels(uc, kind, requested);
+  const metadata = labels(uc, provider, kind, requested);
   const table: SymbolicValueTable = {
     ...metadata,
     scalar: freezeRows(f.table(kind, metadata.qMod3)),
@@ -353,8 +371,8 @@ function symbolicCyclotomic(
   kind: 'green' | 'unipotent',
   requested?: 1 | 2,
 ): CyclotomicSymbolicValueTable {
-  const f = providers.get(uc)!,
-    metadata = labels(uc, kind, requested);
+  const f = valueProvider(uc),
+    metadata = labels(uc, f, kind, requested);
   const table: CyclotomicSymbolicValueTable = {
     ...metadata,
     scalar: freezeRows(
@@ -377,7 +395,7 @@ function valueTable(
   const recorded = providers.get(uc)!.specializationCharacteristic?.(field);
   if (!(input instanceof UnipotentClasses) && recorded !== undefined)
     uc = unipotentClasses(input, recorded);
-  return specialize(symbolic(uc, kind, providers.get(uc)!.residue(field)), field);
+  return specialize(symbolic(uc, kind, valueProvider(uc).residue(field)), field);
 }
 function cyclotomicValueTable(
   input: ValueInput,
@@ -395,12 +413,15 @@ function cyclotomicValueTable(
   const uc =
     input instanceof UnipotentClasses ? input : unipotentClasses(input, field.characteristic);
   return specializeCyclotomic(
-    symbolicCyclotomic(uc, kind, providers.get(uc)!.residue(field)),
+    symbolicCyclotomic(uc, kind, valueProvider(uc).residue(field)),
     field,
   );
 }
 /**
  * Compute the symbolic split Green table over Q[q,q^-1].
+ * Supported domains: A with connected center; B/C/D with connected center in odd
+ * characteristic; and G2 in characteristic 2 or greater than 3. A generic class
+ * record uses good characteristic. RootDatumCoset inputs have no value-table support.
  * Rows are Weyl conjugacy classes, followed by nonprincipal generalized Springer rows;
  * columns are rational unipotent classes in CHEVIE order. Both are identified in the result.
  * For G2, options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.
@@ -425,6 +446,8 @@ export function greenTable(
 /**
  * Compute symbolic unipotent-character values on rational unipotent classes over Q[q,q^-1].
  * Rows are unipotent characters and columns are the same rational classes as greenTable.
+ * Supported forms and characteristics are those of greenTable; metadata-only class
+ * records do not acquire value support by being passed to this function.
  * G2 options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.
  * @throws RangeError for unsupported input, or characteristic-3 G2 (use cyclotomicUnipotentValues).
  */

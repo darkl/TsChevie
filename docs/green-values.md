@@ -1,9 +1,10 @@
 # Green functions and unipotent values
 
 Use `rootdatum` → `unipotentClasses` → `greenTable` or `unipotentValues`.
-The class-record step is optional for numeric calls. The API supports split A
+The class-record step is optional for both symbolic and numeric calls. The API supports split A
 with connected center, split B/C/D with connected center in odd characteristic,
-and split G₂ in every characteristic. The center condition is that the integral
+and split G₂ in every characteristic, using the cyclotomic entry points in
+characteristic 3. The center condition is that the integral
 quotient X/rootLattice has no torsion. A split central torus is retained in the
 input datum and does not change these values or class sizes.
 
@@ -36,7 +37,7 @@ and `valuation`. Coefficients are exact, in ascending exponent order. Integer
 polynomials remain integer polynomials; rational polynomials use a reduced
 positive common denominator. Negative Laurent exponents are retained. Display
 strings are for reading; oracle parity uses the
-[canonical coefficient schema](../test/fixtures/README.md).
+[canonical coefficient schema](oracles.md).
 
 The lowercase `greentable`, `unipotentvalues` and `unipotentclasses` aliases
 have the same behavior and overloads as their camel-case names.
@@ -206,7 +207,7 @@ rational-family tables exactly.
 A/B/C/D use rank-general partition and symbol algorithms and one
 [shared Green kernel](green-algorithm.md). G₂ uses the attributed small
 character-sheaf and Fourier data. All ordinary tests read committed exact
-Chevie.jl fixtures; [regeneration](../test/fixtures/README.md) is explicit.
+Chevie.jl fixtures; [regeneration](oracles.md) is explicit.
 [coverage.md](coverage.md) records the checked ranks and fields.
 
 Disconnected centers, twists (including Ree groups), exceptional families

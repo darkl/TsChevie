@@ -24,6 +24,7 @@ import { RootDatum } from './RootDatum.js';
  * F acts on character rows; the CHEVIE root-index operation uses the inverse of phi.
  */
 export class RootDatumCoset {
+  /** Underlying root datum, retaining both integral lattices and all central directions. */
   readonly W: RootDatum;
   /** Positive-chamber representative, acting on row vectors in X. */
   readonly F: Matrix;

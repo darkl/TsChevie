@@ -23,7 +23,8 @@
     "docs/green-values.md",
     "docs/root-data.md",
     "docs/green-algorithm.md",
-    "docs/unipotent-data.md"
+    "docs/unipotent-data.md",
+    "docs/oracles.md"
   ],
   "exports": {
     ".": {

@@ -87,6 +87,10 @@ export class RootDatum {
    * Simple-reflection permutations of all roots, in zero-based root indices.
    */
   readonly generators: Matrix;
+  /**
+   * Finite Cartan components with indices in the input simple-root order. The canonical
+   * family orientation can permute those indices, notably for the B2/C2 conventions.
+   */
   readonly components: readonly CartanComponent[];
   /**
    * Reflection degrees of the semisimple components, preceded by 1 for each central direction.

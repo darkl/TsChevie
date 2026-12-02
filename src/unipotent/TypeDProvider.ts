@@ -1,7 +1,8 @@
 // Type D data follow MIT Chevie.jl Symbols.jl, Families.jl and tbl/weyld.jl.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
-import { SpinUnipotentFamily, validateTypeDTwist } from './SpinProvider.js';
+import { SpinUnipotentFamily } from './SpinProvider.js';
+import { validateTypeDTwist } from './TypeDTwist.js';
 import type { UnipotentFamily } from './UnipotentFamily.js';
 import { cartanmat } from '../coxeter/CartanFamilies.js';
 import { classicalMetadata } from './ClassicalMetadata.js';
@@ -19,9 +20,10 @@ import { signedCharacterData } from './SignedCharacters.js';
  * constituents and split Weyl classes. Nonprincipal series use signed relative Weyl groups;
  * no separate factorization or rank-specific value tables are required.
  */
-export class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
+class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
   /**
    * Supply even-defect Springer data, type D symbols and rational-class conventions.
+   * The factory has already validated the characteristic and diagram action.
    * SO retains all even defects; connected-center data retain defects divisible by 4.
    * Twists retain stable classes and use preferred extensions in the principal series. Periodic symbols and very-even
    * classes remain distinct through explicit indices and labels, even when their rows coincide.
@@ -30,7 +32,6 @@ export class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
     const rank = group.semisimpleRank,
       connectedCenter = group.rootLattice.quotient.torsion.length === 0,
       specialOrthogonal = isSpecialOrthogonal(group);
-    if (coset) validateTypeDTwist(group, characteristic, coset);
     super(
       group,
       characteristic,

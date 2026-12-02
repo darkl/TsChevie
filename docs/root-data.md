@@ -136,5 +136,5 @@ size guard, defaulting to 100,000 elements. These limits raise explicit errors.
 The implementation and conventions follow the MIT
 [Chevie.jl root-data source](https://github.com/jmichel7/Chevie.jl/blob/00aacd4d90da277a3ea1567802c254d94c052cc9/src/Rootdata.jl)
 and [coset constructors](https://github.com/jmichel7/Chevie.jl/blob/00aacd4d90da277a3ea1567802c254d94c052cc9/src/Cosets.jl).
-Full paired lattices and Frobenius actions have been checked in 173 live
-reference cases; see [coverage.md](coverage.md) for evidence and gaps.
+See [coverage.md](coverage.md) for the checked paired lattices, Frobenius
+actions, source revisions and remaining gaps.

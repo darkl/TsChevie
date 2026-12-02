@@ -106,8 +106,11 @@ export function symbolFromBipartition(pair: Bipartition, defect: number): Symbol
 }
 /** Immutable normalized two-row symbol, modulo shifts and row interchange. */
 export class ClassicalSymbol {
+  /** Normalized beta sets, with the longer row first; equal lengths use partition order. */
   readonly rows: SymbolRows;
+  /** Entry sum minus floor((total entries - 1)^2/4); the family's semisimple rank. */
   readonly rank: number;
+  /** Nonnegative row-length difference after normalization. */
   readonly defect: number;
   /** The two constituents of a degenerate type D symbol, in upstream order. */
   readonly degeneracy?: 0 | 1;

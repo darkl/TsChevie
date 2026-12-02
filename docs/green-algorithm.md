@@ -1,14 +1,32 @@
 # The shared Green computation
 
-`GreenKernel.ts` contains the exact pairing, block factorization and
-interpolation used by split A/B/C/D. It has no root-system dispatch.
-`TypeAProvider.ts`, `ClassicalBCProvider.ts` and `TypeDProvider.ts` supply
-partitions or symbols, Springer correspondences, relative Weyl groups and
-labels. `ClassicalFamily.ts` assembles B/C/D local-system values into rational
-classes and performs row transforms. `UnipotentValues.ts` selects a provider
-once and handles scalar-domain and finite-field validation polymorphically.
-G₂ providers retain their attributed small character-sheaf inputs and Fourier
-transforms; they do not duplicate the factorization algorithm.
+`UnipotentValues.ts` selects a family once for the root datum and characteristic.
+Its class capability supplies geometric records and independently available
+Springer, closure and rational-class metadata. Only value entry points request
+`valueProvider()`, which returns the full table capability or rejects an
+unsupported case. Class enumeration does not build Weyl character matrices or
+invoke the polynomial solver.
+
+| Provider                                     | Class capability                                                   | Table capability                                           |
+| -------------------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------- |
+| `TypeAProvider.ts`                           | Geometric records for split isogenies                              | Connected-center split values                              |
+| `ClassicalBCProvider.ts`, `TypeDProvider.ts` | Checked B/C/D Springer, closure and rational-class data            | Split connected-center values in odd characteristic        |
+| `SpinProvider.ts`                            | Odd-characteristic semisimple Spin/half-spin geometry and closures | Unavailable; one rejection at the capability boundary      |
+| G₂ providers                                 | Characteristic-specific geometric records                          | Rational or Q(ζ₃) values, with the required residue branch |
+
+The [class metadata matrix](unipotent-data.md#coverage-matrix) gives the precise
+isogeny and twist domains. Optional metadata is checked field by field: a closure
+implementation does not imply Springer or rational-class data. `TypeDTwist.ts`
+validates the shared order-two diagram convention before selecting the D provider.
+
+`GreenKernel.ts` contains the exact pairing, block factorization and interpolation
+used by split A/B/C/D, with no root-system dispatch. Family providers supply
+partitions or symbols, Springer correspondences, relative Weyl data and labels.
+`ClassicalFamily.ts` assembles B/C/D local-system values into rational classes
+and performs row transforms. The table capability carries scalar-domain and
+finite-field operations, keeping concrete-family checks out of the public table
+functions. G₂ retains its attributed small character-sheaf inputs and Fourier
+transforms without a second factorization algorithm.
 
 The normalization follows the MIT
 [Chevie.jl Ucl module](https://github.com/jmichel7/Chevie.jl/blob/00aacd4d90da277a3ea1567802c254d94c052cc9/src/Ucl.jl)
@@ -101,7 +119,7 @@ Relative Weyl characters transform these rows into Green rows for each
 Springer series. The classical Fourier matrix transforms principal-series
 almost characters into every unipotent-character row, including nonprincipal
 symbols. Class sizes are recovered from Y by the inverse component-character
-transform on the trivial-local-system row. Type A component groups are
+transform on the trivial-local-system row. In the supported connected-center type A value cases, component groups are
 trivial, so Y's diagonal gives the class sizes directly.
 
 B/C Springer data distinguish symplectic and odd orthogonal partitions,
@@ -123,5 +141,5 @@ counts, singular samples and incorrect degree assumptions.
 The exact certificate verifies the solver's polynomial identity; upstream
 fixtures and independent identities verify the family input and normalization.
 Neither replaces the other. See [coverage.md](coverage.md) for the checked
-ranks and [fixture regeneration](../test/fixtures/README.md) for the explicit
+ranks and [fixture regeneration](oracles.md) for the explicit
 Julia step. Ordinary tests and CI never start Julia.

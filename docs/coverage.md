@@ -1,13 +1,10 @@
 # Coverage inventory
 
-## Original-port baseline
-
-The original-port inventory recorded 5,226 passing tests, 72 skipped tests,
-two timeout cases and two UI suites blocked by an unavailable dependency.
-Both timeout cases passed a targeted recheck with an increased timeout.
-This inventory characterized existing behavior; incomplete root-datum behavior
-was not used as the specification. Mathematical conventions follow pinned
-Chevie.jl and are checked independently below.
+Root data, geometric classes and value tables have separate support boundaries.
+The tables below record verified scope; the
+[class metadata matrix](unipotent-data.md#coverage-matrix) distinguishes individual
+isogenies and the remaining character and ICC work. See [oracle methodology](oracles.md)
+for exact comparison rules, pinned sources and regeneration.
 
 ## Implemented and verified
 
@@ -29,7 +26,7 @@ Chevie.jl and are checked independently below.
 | Frobenius                  | Positive-chamber normalization, full ambient action, paired cocharacter action, inverse root permutation                                                                       | Triality, unitary groups, twisted classical/exceptional forms, central actions, and finite-order tori                                                                     |
 
 The unit suite has 795 tests. V8 coverage includes every implementation module:
-**97.78% lines, 96.92% statements, 98.06% functions, 92.57% branches**.
+**98.13% lines, 97.20% statements, 98.96% functions, 92.56% branches**.
 CI enforces minimums of 90/85/85/80 percent respectively. Live oracle checks
 are separate from these unit coverage figures. The documentation gate follows
 all four package entry points and checks 184 declarations, including 145 public
@@ -42,12 +39,6 @@ The comparisons cover literal root/coroot matrices and all roots, fundamental
 weights and coweights, both lattice quotient groups, saturated central lattices,
 and full Frobenius matrices and actions. Derived data are compared up to an
 integral change of ambient basis preserving the paired roots and coroots.
-
-The compatibility facade was also compared with the legacy implementation on
-11 type/rank cases, 44 words, full roots, compact elements, and longest
-permutations. Green/unipotent values also match the existing entry point in
-28 GL2–GL8/PGL2–PGL8 field cases. A live GAP3/CHEVIE G2 smoke check agreed on the Cartan matrix and
-complete root ordering. The full root datum specification is Chevie.jl.
 
 ## Geometric class records
 
@@ -106,7 +97,7 @@ conventions. Rational signs and denominators are normalized; exponents are
 sorted and zeros omitted. Q(ζ₃) coefficients use the declared exact basis and
 relation. Equivalent term orders and coefficient representations are regressions.
 Julia regeneration and full live parity are explicit steps; ordinary CI does
-not start Julia. See [fixture instructions](../test/fixtures/README.md).
+not start Julia. See [fixture instructions](oracles.md).
 
 ## Rank-generic type A
 
@@ -144,7 +135,7 @@ class sizes, coefficient signs, denominators and Laurent exponents. The file
 records upstream revision, input parameters and row/column conventions.
 The sparse schema also supports exact Q(ζ₃) coordinates; its normalization
 regressions cover equivalent reordered expressions and negative exponents.
-See [fixture generation](../test/fixtures/README.md) for the separate Julia step.
+See [fixture generation](oracles.md) for the separate Julia step.
 
 The additional B₆/C₇ file uses the public MIT
 [Chevie.jl fork at a0a6890](https://github.com/darkl/Chevie.jl/tree/a0a6890387c924be4e12cf6857c9ede87456be10).
@@ -279,34 +270,8 @@ npm run test:fixtures
 npm run test:docs
 ```
 
-The separate live oracle requires the pinned Julia environment:
-
-```sh
-git clone https://github.com/jmichel7/Chevie.jl.git .upstream-chevie
-git -C .upstream-chevie checkout --detach 00aacd4d90da277a3ea1567802c254d94c052cc9
-julia --project=.upstream-chevie -e 'using Pkg; Pkg.instantiate()'
-CHEVIE_JULIA_PROJECT=.upstream-chevie npm run test:parity
-```
-
-The oracle was run with Julia 1.11.7. `JULIA` selects a different executable.
-For a warm Julia process, execute `scripts/oracles/chevie.jl` once and redirect
-its output to a temporary NDJSON file, then run
-`node scripts/compare-parity.mjs <temporary-oracle-file>`. The comparison still
-installs and tests the real package. The fixed Green drivers are
-`scripts/oracles/green.jl` and `scripts/oracles/g2.jl`, with installed consumers
-`scripts/compare-green-parity.mjs` and `scripts/compare-g2-parity.mjs`; the latter
-checks every entry and rational class label in all 32 good-characteristic G₂ cases, including the
-documented negative-residue cuspidal Frobenius sign before the Fourier transform.
-`scripts/oracles/all.jl` batches these parity drivers and the characteristic-2
-and characteristic-3 table oracles plus `scripts/oracles/cyclotomic3.jl` in one loaded Julia
-process. The latter compares 64 scalar and eight Laurent cases with
-`node scripts/compare-cyclotomic3-parity.mjs <file>`: 552 exact operations,
-including conjugation, norms, inverses, Laurent division, and large evaluations.
-Ordinary tests use the committed fixtures and need only Node. For the
-characteristic-3 tables, redirect the fixed driver output to a
-temporary file and run `node scripts/compare-g2-characteristic3-parity.mjs <file>`.
-For characteristic 2, use `scripts/oracles/g2-characteristic2.jl` and
-`node scripts/compare-g2-characteristic2-parity.mjs <file>`.
+Ordinary checks require only Node.js. [Oracle methodology and regeneration](oracles.md)
+describes the separate live Julia jobs, saved-output consumers and source pins.
 
 ## Remaining gaps
 

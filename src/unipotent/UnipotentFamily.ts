@@ -29,7 +29,10 @@ export interface UnipotentClass {
   readonly componentGroupOrder: number;
   /** Whether the geometric component group is abelian; explicitly recorded for odd-characteristic Spin and half-spin. */
   readonly componentGroupIsAbelian?: boolean;
-  /** Cyclic invariant factors of an abelian component group; absent for nonabelian Spin groups. Empty means trivial. */
+  /**
+   * Cyclic invariant factors when an abelian structure is implemented. Empty means trivial;
+   * absent means unavailable, including nonabelian Spin groups and current A/G2 records.
+   */
   readonly componentGroupInvariantFactors?: readonly number[];
   /** Even Jordan blocks with epsilon=0 in characteristic-two B/C/D, one entry per paired block; absent otherwise. */
   readonly epsilonZeroParts?: readonly number[];
@@ -66,20 +69,28 @@ export interface SpringerSeries {
 }
 /** Class metadata independent of Green factorization and value-table support. */
 export interface UnipotentClassMetadata {
+  /** Verified local-system correspondence; absence must not be replaced by an empty series list. */
   readonly springerSeries?: readonly SpringerSeries[];
+  /** Verified zero-based [geometric class, component class] indices, independent of table availability. */
   readonly rationalClasses?: readonly (readonly [number, number])[];
+  /** Labels parallel to rationalClasses. */
   readonly rationalClassNames?: readonly string[];
+  /** Immediate geometric closure containments, indexed by the provider's geometricClasses. */
   readonly closureCovers: readonly (readonly number[])[];
 }
 export interface RationalTableProvider {
   table(kind: 'green' | 'unipotent', qMod3?: 1 | 2): readonly (readonly ValuePolynomial[])[];
 }
-/** Default rational-domain operation for family providers. */
+/** Default table capability and rational-domain operation for rational providers. */
 export abstract class RationalValueProvider implements RationalTableProvider {
   abstract table(
     kind: 'green' | 'unipotent',
     qMod3?: 1 | 2,
   ): readonly (readonly ValuePolynomial[])[];
+  /** Return this provider's table operations without constructing a value matrix. */
+  valueProvider(): this {
+    return this;
+  }
   rationalValues(): RationalTableProvider {
     return this;
   }
@@ -97,15 +108,24 @@ export interface ValueRowParameters {
   readonly rowDegeneracies?: readonly (0 | 1 | null)[];
 }
 /**
- * Family-specific data at the public table boundary.
- * Providers own Springer input, class/character labels, scalar domain and admissible fields.
- * The classical providers share the Green solver and Fourier assembly; public entry points
- * dispatch through these operations without testing concrete provider classes.
+ * Geometric class capability selected once for a root datum and characteristic.
+ * Class queries never request valueProvider. Optional class metadata is checked
+ * field by field; a closure implementation does not imply Springer or rational data.
  */
 export interface UnipotentFamily<P = ValuePolynomial> {
   readonly geometricClasses: readonly UnipotentClass[];
-  /** Available geometric metadata; absent when the family has no checked implementation yet. */
   readonly classMetadata?: UnipotentClassMetadata;
+  /** Return table operations or reject a form whose value data are not implemented. */
+  valueProvider(): UnipotentValueProvider<P>;
+  /** Select different geometric data when a numeric field requires a characteristic branch. */
+  specializationCharacteristic?(field: FiniteField): number | undefined;
+}
+/**
+ * Complete table capability: scalar domain, labels, finite-field rules and values.
+ * The public boundary uses these operations without concrete-family type checks.
+ * B/C/D providers supply data to the shared Green kernel and Fourier assembly.
+ */
+export interface UnipotentValueProvider<P = ValuePolynomial> {
   readonly rationalClasses: readonly (readonly [number, number])[];
   readonly columnNames: readonly string[];
   readonly greenRowNames: readonly string[];
@@ -129,10 +149,6 @@ export interface UnipotentFamily<P = ValuePolynomial> {
    * Return the rational-domain operations, or reject a scalar domain requiring cyclotomic entry points.
    */
   rationalValues(): RationalTableProvider;
-  /**
-   * Request a new class record when a numeric field selects different geometric family data.
-   */
-  specializationCharacteristic?(field: FiniteField): number | undefined;
   readonly classSizes: readonly ValuePolynomial[];
   /**
    * Reject unsupported characteristics or specialization into the wrong symbolic residue branch.

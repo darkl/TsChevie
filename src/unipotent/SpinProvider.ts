@@ -10,18 +10,6 @@ import { classicalClosureCovers } from './ClassicalClassParameters.js';
 import type { UnipotentClass, UnipotentClassMetadata, UnipotentFamily } from './UnipotentFamily.js';
 
 type SpinForm = 'spin' | 'halfspin0' | 'halfspin1';
-/** Check the supported D graph action in the datum's actual simple-root order. */
-export function validateTypeDTwist(
-  group: RootDatum,
-  characteristic: number,
-  coset: RootDatumCoset,
-): void {
-  if (characteristic === 2)
-    throw new RangeError('Twisted type D class metadata currently requires odd characteristic');
-  const indices = group.components[0].indices;
-  if (!indices.every((root, i) => coset.phi[root] === indices[i < 2 ? 1 - i : i]))
-    throw new RangeError('Type D class metadata supports only the order-two diagram twist');
-}
 
 /**
  * Geometric component order and abelian invariant factors, before Frobenius descent.
@@ -105,47 +93,10 @@ export class SpinUnipotentFamily implements UnipotentFamily {
     });
     Object.freeze(this);
   }
-  // The shared table boundary still demands complete rational labels and values.
-  // Fail every such operation explicitly instead of presenting empty tables as data.
-  private unavailable(): never {
+  /** Reject table requests while keeping geometric records and closures available. */
+  valueProvider(): never {
     throw new RangeError(
       'Spin value tables currently require a connected center; Springer and rational descent are not yet implemented',
     );
-  }
-  get rationalClasses(): never {
-    return this.unavailable();
-  }
-  get columnNames(): never {
-    return this.unavailable();
-  }
-  get greenRowNames(): never {
-    return this.unavailable();
-  }
-  get unipotentRowNames(): never {
-    return this.unavailable();
-  }
-  get classPartitions(): never {
-    return this.unavailable();
-  }
-  get characterPartitions(): never {
-    return this.unavailable();
-  }
-  get torusPartitions(): never {
-    return this.unavailable();
-  }
-  get classSizes(): never {
-    return this.unavailable();
-  }
-  table(): never {
-    return this.unavailable();
-  }
-  rationalValues(): never {
-    return this.unavailable();
-  }
-  residue(): undefined {
-    return undefined;
-  }
-  validateField(): never {
-    return this.unavailable();
   }
 }
