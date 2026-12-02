@@ -1,5 +1,6 @@
 import type { Matrix } from '../algebra/matrix.js';
 import type { ValuePolynomial } from '../algebra/rational-polynomial.js';
+import type { Bipartition, ClassicalSymbol } from './classical-symbols.js';
 import type { FiniteField } from './field.js';
 
 export interface UnipotentClass {
@@ -9,6 +10,23 @@ export interface UnipotentClass {
   readonly dimension: number;
   readonly dimBu: number;
   readonly componentGroupOrder: number;
+}
+export interface RationalTableProvider {
+  table(kind: 'green' | 'unipotent', qMod3?: 1 | 2): readonly (readonly ValuePolynomial[])[];
+}
+/** Default rational-domain operation for family providers. */
+export abstract class RationalValueProvider implements RationalTableProvider {
+  abstract table(
+    kind: 'green' | 'unipotent',
+    qMod3?: 1 | 2,
+  ): readonly (readonly ValuePolynomial[])[];
+  rationalValues(): RationalTableProvider {
+    return this;
+  }
+}
+export interface ValueRowParameters {
+  readonly rowSymbols?: readonly ClassicalSymbol[];
+  readonly rowBipartitions?: readonly Bipartition[];
 }
 export interface UnipotentFamily<P = ValuePolynomial> {
   readonly geometricClasses: readonly UnipotentClass[];
@@ -20,7 +38,10 @@ export interface UnipotentFamily<P = ValuePolynomial> {
   readonly characterPartitions: Matrix;
   readonly torusPartitions: Matrix;
   table(kind: 'green' | 'unipotent', qMod3?: 1 | 2): readonly (readonly P[])[];
+  rowParameters?(kind: 'green' | 'unipotent'): ValueRowParameters;
   residue(field?: FiniteField): 1 | 2 | undefined;
+  rationalValues(): RationalTableProvider;
+  specializationCharacteristic?(field: FiniteField): number | undefined;
   readonly classSizes: readonly ValuePolynomial[];
   validateField(field: FiniteField, qMod3?: 1 | 2): void;
 }

@@ -3,7 +3,8 @@
 Green functions, unipotent character values, and typed root data for a modern
 [CHEVIE](https://github.com/jmichel7/Chevie.jl) implementation. The value API
 supports rank-generic split type A with a connected center, including GLn and PGLn,
-and split G₂ in characteristic 2, characteristic 3, and good characteristic p > 3.
+rank-generic split B/C with connected center in odd characteristic, and split G₂
+in characteristic 2, characteristic 3, and good characteristic p > 3.
 Node.js 22.18 or newer; no runtime dependencies.
 
 ```sh
@@ -18,6 +19,9 @@ greenTable(G, 2).scalar; // [[3n, 1n], [-1n, 1n]]
 unipotentValues(G, 2).scalar; // [[2n, 0n], [1n, 1n]]
 greenTable(G).scalar[0][0].toString(); // 'q + 1'
 unipotentValues(rootdatum('pgl', 9), 2).scalar[0][0]; // 2n ** 36n
+
+greenTable(rootdatum('psp', 4), 3).scalar[0]; // [10n, 4n, 160n, 16n, 1n]
+unipotentValues(rootdatum('pso', 9)).rowSymbols?.length; // 25
 
 const G2 = rootdatum('G2');
 unipotentValues(G2, 7).scalar[2]; // [5719n, -112n, 7n, 28n, -14n, 14n, 0n]
@@ -59,12 +63,15 @@ git clone https://github.com/darkl/TsChevie.git
 cd TsChevie
 npm ci --ignore-scripts
 npm run check       # build, unit tests, packed-package consumer and declarations
-npm run coverage    # all src modules, including unexecuted files
+npm run coverage    # all src modules and committed exact oracle fixtures
+npm run test:fixtures # installed API against the committed fixtures; no Julia
 ```
 
 `src/algebra`, `src/coxeter`, `src/rootdata`, and `src/unipotent` contain the implementation;
 `test` contains regression tests; `scripts` contains installed-package and live
-upstream checks. CI runs the same build, coverage, and package-consumer gates.
+upstream checks. Ordinary CI runs the same build, coverage, package-consumer, and
+committed-fixture gates without Julia. Fixture regeneration and live upstream
+checks are explicit steps; see [fixture instructions](test/fixtures/README.md).
 
 MIT; see [LICENSE](LICENSE), [NOTICE](NOTICE), and [provenance](docs/provenance.md).
 Credit to Elad Zelingher for the original TypeScript work; Jean Michel and the

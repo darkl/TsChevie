@@ -4,6 +4,7 @@ import { repository, run } from './package-consumer.mjs';
 import { compareOracle } from './compare-parity.mjs';
 import { compareGreenOracle } from './compare-green-parity.mjs';
 import { compareTypeAFamilyOracle } from './compare-type-a-family-parity.mjs';
+import { compareClassicalBCOracle } from './compare-classical-bc-parity.mjs';
 import { compareG2Oracle } from './compare-g2-parity.mjs';
 import { compareCharacteristic2Oracle } from './compare-g2-characteristic2-parity.mjs';
 import { compareCharacteristic3Oracle } from './compare-g2-characteristic3-parity.mjs';
@@ -25,6 +26,7 @@ if (process.env.CHEVIE_PARITY_OUTPUT) await writeFile(process.env.CHEVIE_PARITY_
 await compareOracle(output);
 await compareGreenOracle(output);
 await compareTypeAFamilyOracle(output);
+await compareClassicalBCOracle(output);
 await compareG2Oracle(output);
 await compareCharacteristic2Oracle(output);
 await compareCharacteristic3Oracle(output);

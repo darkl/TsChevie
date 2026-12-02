@@ -4,7 +4,7 @@
 import { LaurentPolynomial, ZERO, q } from '../algebra/polynomial.js';
 import { RationalLaurentPolynomial } from '../algebra/rational-polynomial.js';
 import type { FiniteField } from './field.js';
-import type { UnipotentFamily } from './family.js';
+import { RationalValueProvider, type UnipotentFamily } from './family.js';
 import { characterSheaves, weylCharacters, fourier, G2UnipotentFamily } from './g2.js';
 
 const good = new G2UnipotentFamily(0);
@@ -70,7 +70,10 @@ const geometricClasses = Object.freeze(
   ),
 );
 
-export class G2Characteristic2UnipotentFamily implements UnipotentFamily {
+export class G2Characteristic2UnipotentFamily
+  extends RationalValueProvider
+  implements UnipotentFamily
+{
   readonly geometricClasses = geometricClasses;
   readonly rationalClasses = Object.freeze([
     ...good.rationalClasses,
@@ -85,6 +88,7 @@ export class G2Characteristic2UnipotentFamily implements UnipotentFamily {
   readonly classSizes = classSizes;
 
   constructor() {
+    super();
     Object.freeze(this);
   }
   table(kind: 'green' | 'unipotent', qMod3: 1 | 2 = 1) {

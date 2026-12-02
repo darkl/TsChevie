@@ -31,4 +31,6 @@ function af_cases()
     end
   end
 end
-af_cases()
+if !isdefined(Main,:fixture_definitions_only) || !fixture_definitions_only
+  af_cases()
+end

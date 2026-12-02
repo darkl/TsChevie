@@ -40,4 +40,6 @@ function green_cases()
   end
 end
 
-green_cases()
+if !isdefined(Main,:fixture_definitions_only) || !fixture_definitions_only
+  green_cases()
+end

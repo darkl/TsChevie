@@ -6,7 +6,7 @@ import { LaurentPolynomial, ONE, ZERO, q } from '../algebra/polynomial.js';
 import { RationalLaurentPolynomial } from '../algebra/rational-polynomial.js';
 import type { Matrix } from '../algebra/matrix.js';
 import type { FiniteField } from './field.js';
-import type { UnipotentClass, UnipotentFamily } from './family.js';
+import { RationalValueProvider, type UnipotentClass, type UnipotentFamily } from './family.js';
 
 // The first six rows are the principal Springer series; the seventh is cuspidal.
 // Columns expand the subregular S3 local systems using its character table.
@@ -120,7 +120,7 @@ function requireSupportedCharacteristic(p: number): void {
     );
 }
 
-export class G2UnipotentFamily implements UnipotentFamily {
+export class G2UnipotentFamily extends RationalValueProvider implements UnipotentFamily {
   readonly geometricClasses: readonly UnipotentClass[] = geometricClasses;
   readonly rationalClasses = Object.freeze(
     [
@@ -150,6 +150,7 @@ export class G2UnipotentFamily implements UnipotentFamily {
   readonly classSizes = classSizes;
 
   constructor(characteristic: number) {
+    super();
     requireSupportedCharacteristic(characteristic);
     Object.freeze(this);
   }
@@ -158,6 +159,9 @@ export class G2UnipotentFamily implements UnipotentFamily {
   }
   residue(field?: FiniteField): 1 | 2 {
     return field && field.q % 3n === 2n ? 2 : 1;
+  }
+  specializationCharacteristic(field: FiniteField): number | undefined {
+    return field.characteristic === 2 ? 2 : undefined;
   }
   validateField(field: FiniteField, qMod3?: 1 | 2): void {
     requireSupportedCharacteristic(field.characteristic);

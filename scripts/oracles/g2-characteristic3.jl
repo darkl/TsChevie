@@ -48,4 +48,6 @@ function g2p3_cases()
   end
 end
 
-g2p3_cases()
+if !isdefined(Main,:fixture_definitions_only) || !fixture_definitions_only
+  g2p3_cases()
+end

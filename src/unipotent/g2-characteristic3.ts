@@ -10,7 +10,7 @@ import { RationalLaurentPolynomial } from '../algebra/rational-polynomial.js';
 import type { Matrix } from '../algebra/matrix.js';
 import type { FiniteField } from './field.js';
 import type { UnipotentFamily } from './family.js';
-import { weylCharacters, fourier, unipotentRowNames } from './g2.js';
+import { weylCharacters, fourier, unipotentRowNames, CYCLOTOMIC_G2_MESSAGE } from './g2.js';
 
 const q = CyclotomicLaurentPolynomial.of(integerQ),
   zero = CyclotomicLaurentPolynomial.of(0),
@@ -143,6 +143,9 @@ export class G2Characteristic3UnipotentFamily
   }
   table(kind: 'green' | 'unipotent') {
     return kind === 'green' ? green : unipotent;
+  }
+  rationalValues(): never {
+    throw new RangeError(CYCLOTOMIC_G2_MESSAGE);
   }
   residue(): undefined {
     return undefined;

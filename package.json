@@ -47,10 +47,12 @@
     "coverage": "vitest run --coverage",
     "test:package": "node scripts/test-package.mjs",
     "test:parity": "node scripts/test-parity.mjs",
-    "check": "npm run build && npm test && npm run test:package",
+    "check": "npm run build && npm test && npm run test:package && npm run test:fixtures",
     "prepare": "npm run build",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test:fixtures": "node scripts/test-fixtures.mjs",
+    "fixtures:generate": "node scripts/generate-oracle-fixtures.mjs"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

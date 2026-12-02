@@ -5,3 +5,5 @@ coverage/
 LICENSES/
 LICENSE
 NOTICE
+
+test/fixtures/oracles/*.json

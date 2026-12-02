@@ -30,6 +30,7 @@ export async function withInstalledPackage(action) {
       'NOTICE',
       'LICENSES/Chevie.jl.txt',
       'LICENSES/GenLinearAlgebra.jl.txt',
+      'LICENSES/Combinat.jl.txt',
     ]) {
       assert(
         pack.files.some((x) => x.path === file),

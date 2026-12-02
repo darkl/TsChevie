@@ -5,14 +5,15 @@ import type { ValuePolynomial } from '../algebra/rational-polynomial.js';
 import type { Cyclotomic3 } from '../algebra/cyclotomic3.js';
 import { CyclotomicLaurentPolynomial } from '../algebra/cyclotomic-polynomial.js';
 import { finiteField, validateCharacteristic, type FiniteField } from './field.js';
+import { ClassicalBCUnipotentFamily } from './classical-bc.js';
 import { TypeAUnipotentFamily } from './type-a.js';
-import { G2UnipotentFamily, CYCLOTOMIC_G2_MESSAGE } from './g2.js';
+import { G2UnipotentFamily } from './g2.js';
 import { G2Characteristic2UnipotentFamily } from './g2-characteristic2.js';
 import { G2Characteristic3UnipotentFamily } from './g2-characteristic3.js';
-import type { UnipotentFamily, UnipotentClass } from './family.js';
+import type { UnipotentFamily, UnipotentClass, ValueRowParameters } from './family.js';
 export type { UnipotentClass } from './family.js';
 
-type Family = UnipotentFamily | G2Characteristic3UnipotentFamily;
+type Family = UnipotentFamily<ValuePolynomial | CyclotomicLaurentPolynomial>;
 type FamilyConstructor = (group: RootDatum, characteristic: number) => Family;
 const g2Families: ReadonlyMap<number, () => Family> = new Map<number, () => Family>([
   [2, () => new G2Characteristic2UnipotentFamily()],
@@ -20,6 +21,8 @@ const g2Families: ReadonlyMap<number, () => Family> = new Map<number, () => Fami
 ]);
 const families: ReadonlyMap<string, FamilyConstructor> = new Map<string, FamilyConstructor>([
   ['A', (group) => new TypeAUnipotentFamily(group)],
+  ['B', (group, characteristic) => new ClassicalBCUnipotentFamily(group, characteristic)],
+  ['C', (group, characteristic) => new ClassicalBCUnipotentFamily(group, characteristic)],
   [
     'G',
     (_group, characteristic) =>
@@ -39,7 +42,7 @@ export class UnipotentClasses {
     const component = group.components[0],
       create = component && families.get(component.type);
     if (group.components.length !== 1 || !create)
-      throw new RangeError('Green tables currently support split type A and G2');
+      throw new RangeError('Green tables currently support split types A, B/C and G2');
     const provider = create(group, characteristic);
     providers.set(this, provider);
     this.group = group;
@@ -68,7 +71,7 @@ export interface ValueTableOptions {
   /** Fix the symbolic G2 field-size residue in characteristic 2 or p > 3; the default is 1. */
   readonly qMod3?: 1 | 2;
 }
-interface ValueTableLabels {
+interface ValueTableLabels extends ValueRowParameters {
   readonly kind: 'green' | 'unipotent';
   /** The selected G2 residue branch in characteristic 2 or p > 3; absent otherwise. */
   readonly qMod3?: 1 | 2;
@@ -113,6 +116,8 @@ function numericLabels(
     kind: table.kind,
     ...(table.qMod3 === undefined ? {} : { qMod3: table.qMod3 }),
     uc: table.uc,
+    ...(table.rowSymbols ? { rowSymbols: table.rowSymbols } : {}),
+    ...(table.rowBipartitions ? { rowBipartitions: table.rowBipartitions } : {}),
     rowNames: table.rowNames,
     columnNames: table.columnNames,
     rowPartitions: table.rowPartitions,
@@ -154,6 +159,7 @@ function labels(
   const residue = requested ?? f.residue();
   return {
     kind,
+    ...f.rowParameters?.(kind),
     ...(residue === undefined ? {} : { qMod3: residue }),
     uc,
     rowNames: Object.freeze([...(kind === 'green' ? f.greenRowNames : f.unipotentRowNames)]),
@@ -170,13 +176,13 @@ function symbolic(
   kind: 'green' | 'unipotent',
   requested?: 1 | 2,
 ): SymbolicValueTable {
-  const f = providers.get(uc)!;
-  if (f instanceof G2Characteristic3UnipotentFamily) throw new RangeError(CYCLOTOMIC_G2_MESSAGE);
+  const provider = providers.get(uc)!,
+    f = provider.rationalValues();
   const metadata = labels(uc, kind, requested);
   const table: SymbolicValueTable = {
     ...metadata,
     scalar: freezeRows(f.table(kind, metadata.qMod3)),
-    cardClass: Object.freeze([...f.classSizes]),
+    cardClass: Object.freeze([...provider.classSizes]),
     specialize: (size) => specialize(table, finiteField(size, uc.characteristic)),
   };
   return Object.freeze(table);
@@ -207,14 +213,9 @@ function valueTable(
   if (parameter === undefined || typeof parameter === 'object')
     return symbolic(uc, kind, parameter?.qMod3);
   const field = finiteField(parameter, uc.characteristic);
-  // Numeric characteristic-2 G2 calls need the regular C2 class expansion.
-  // Explicit class records and previously supported families retain their data.
-  if (
-    !(input instanceof UnipotentClasses) &&
-    field.characteristic === 2 &&
-    providers.get(uc) instanceof G2UnipotentFamily
-  )
-    uc = unipotentClasses(input, 2);
+  const recorded = providers.get(uc)!.specializationCharacteristic?.(field);
+  if (!(input instanceof UnipotentClasses) && recorded !== undefined)
+    uc = unipotentClasses(input, recorded);
   return specialize(symbolic(uc, kind, providers.get(uc)!.residue(field)), field);
 }
 function cyclotomicValueTable(

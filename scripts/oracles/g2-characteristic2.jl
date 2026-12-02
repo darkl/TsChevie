@@ -75,4 +75,6 @@ function g2p2_cases()
   end
 end
 
-g2p2_cases()
+if !isdefined(Main,:fixture_definitions_only) || !fixture_definitions_only
+  g2p2_cases()
+end

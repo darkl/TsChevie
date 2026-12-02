@@ -23,6 +23,7 @@ In particular, legacy root datum support is incomplete.
 | Area                       | Public behavior                                                                                                                                                                | Verification                                                                                                                                                              |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Green and unipotent values | Rank-generic split type A with a connected center; symbolic q, exact finite-field values and class sizes                                                                       | 112 baseline cases plus six GL9/PGL10 cases; 1,062 installed comparisons, including 16,200 higher-degree entries                                                          |
+| Split B/C values           | Rank-generic split B/C, connected center, odd characteristic; signed partitions, Springer symbols, nonprincipal series, rational classes and class sizes                       | B₂–B₅, C₂–C₆ and conformal symplectic cases: 55 full symbolic/numeric cases, 748 installed comparisons, 95,465 exact entries; committed coefficient fixtures              |
 | Split G₂ values            | Good characteristic p > 3, both residues q ≡ ±1 (mod 3); complete 7×7 Green and 10×7 unipotent tables, S₃ rational class expansion, exact rational polynomials and class sizes | 32 live symbolic/numeric cases, 384 installed comparisons and 4,032 exact entries against Chevie.jl with its documented Frobenius normalization                           |
 | Characteristic-2 G₂ values | Complete 8×8 Green and 10×8 unipotent tables; five geometric and eight rational classes; exact rational coefficients, both q residues and integer values                       | 14 live generic/numeric cases, 288 installed comparisons, 2,128 exact entries and 1,824 independent specializations                                                       |
 | Characteristic-3 G₂ values | Complete 9×9 Green and 10×9 unipotent tables over Q(ζ₃); six geometric and nine rational classes; integer class sizes                                                          | Eight live generic/numeric cases, 137 installed comparisons and 1,440 exact entries; 1,260 independent specialization checks                                              |
@@ -35,8 +36,8 @@ In particular, legacy root datum support is incomplete.
 | Central tori               | Rectangular and empty root matrices, saturated central character/cocharacter lattices, coupled central directions                                                              | GL3, even GPin, CE6/CE7, products, and nontrivial pure torus actions                                                                                                      |
 | Frobenius                  | Positive-chamber normalization, full ambient action, paired cocharacter action, inverse root permutation                                                                       | Triality, unitary groups, twisted classical/exceptional forms, central actions, and finite-order tori                                                                     |
 
-The unit suite has 158 tests. V8 coverage includes every implementation module:
-**95.68% lines, 94.88% statements, 96.25% functions, 89.81% branches**.
+The unit suite has 255 tests. V8 coverage includes every implementation module:
+**96.25% lines, 95.32% statements, 96.91% functions, 89.80% branches**.
 CI enforces minimums of 90/85/85/80 percent respectively. Live oracle checks
 are separate from these unit coverage figures.
 
@@ -66,6 +67,30 @@ PGL9 table's independent invariants are unit regressions.
 The fixed driver is `scripts/oracles/type-a-family.jl`, compared through an
 installed package with `node scripts/compare-type-a-family-parity.mjs <file>`.
 It runs in the same loaded reference process as the original type A checks.
+
+## Rank-generic split B/C
+
+B/C providers supply signed Weyl characters, Springer data, component character
+expansions and classical Fourier families to the shared Green kernel. There is
+no fixed-rank provider or table ladder. The measured scope includes B₂–B₅,
+C₂–C₆, and CSP₄/CSP₆ with split central tori. B₄ and B₅ exercise nonprincipal
+Springer series of relative ranks zero and one; C₆ exercises a nonprincipal
+series. Complete symbolic matrices, rational class indices and sizes agree
+with pinned Chevie.jl; numeric q=3,5,27,49 supplement the coefficient checks.
+The q=49 cases are outside the interpolation samples. Rank-two q=3 matrices,
+exact signed-character and Fourier orthogonality, independent Steinberg and
+trivial-character identities, flag counts, and total unipotent counts are
+regression tests. Higher ranks, characteristic 2, disconnected centers,
+type D and twisted values remain outside measured coverage.
+
+The 55 B/C cases are committed in `test/fixtures/oracles/classical-bc.json`.
+The unit suite and an isolated installed-package consumer compare 19,319
+symbolic polynomial entries and 84,350 nonzero exact coefficients, including
+class sizes, coefficient signs, denominators and Laurent exponents. The file
+records upstream revision, input parameters and row/column conventions.
+The sparse schema also supports exact Q(ζ₃) coordinates; its normalization
+regressions cover equivalent reordered expressions and negative exponents.
+See [fixture generation](../test/fixtures/README.md) for the separate Julia step.
 
 ## Split G₂ in characteristic 2
 
@@ -184,8 +209,8 @@ For characteristic 2, use `scripts/oracles/g2-characteristic2.jl` and
 ## Remaining gaps
 
 Character and Hecke tables, Green/unipotent values outside the supported split
-type A and G₂ ranges, KL polynomials and cells, arbitrary reflection subgroups,
-and complex reflection groups remain deferred. The legacy code and fixture collections have
+type A, B/C and G₂ ranges, KL polynomials and cells, arbitrary reflection subgroups,
+and complex reflection groups remain deferred. The legacy code and unverified fixture collections have
 not been transplanted; see [provenance.md](provenance.md).
 
 Split G₂ characteristics 2 and 3 are implemented with their distinct class and

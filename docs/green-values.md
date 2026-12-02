@@ -2,7 +2,8 @@
 
 The public path is `rootdatum` → `unipotentClasses` → `greenTable` or
 `unipotentValues`. The supported range is split type A with a connected center in arbitrary
-semisimple rank, including GLn and PGLn, and split G₂ in characteristics 2 and 3 or good characteristic
+semisimple rank, including GLn and PGLn, split B/C with connected center in odd
+characteristic, and split G₂ in characteristics 2 and 3 or good characteristic
 p > 3. Characteristic 2 and good-characteristic tables support both q ≡ ±1 (mod 3). Characteristic 3 uses the explicit
 `cyclotomicGreenTable` and `cyclotomicUnipotentValues` entry points. Characteristic and field-size validation are
 part of the public entry point. The current center condition is a torsion-free
@@ -47,6 +48,41 @@ and q=2,3 values for GL9 and PGL10. The higher-degree batch checks six cases,
 54 comparisons and 16,200 exact entries. The original field-size and center
 restrictions still apply.
 
+Split B/C uses rank-generic signed partitions, Murnaghan–Nakayama characters,
+Lusztig–Spaltenstein symbols, generalized Springer series and classical Fourier
+families. It includes nonprincipal Springer rows and quotients component groups
+by the common kernel of the characters retained by the connected center.
+`rowBipartitions` labels Green rows; `rowSymbols` labels unipotent characters with
+immutable `ClassicalSymbol` objects. Their beta sets, rank and defect are exact;
+`toString()` uses the ASCII form `(upper entries|lower entries)`. The older
+`rowPartitions` field is empty for these rows; column partitions are decreasing
+Jordan partitions repeated for each rational class. Column names append the
+component cycle labels when the component group is nontrivial. All class pairs
+are zero based. Multi-digit Jordan partitions use parentheses and commas.
+
+The complete measured range is B₂–B₅ and C₂–C₆, with C₆ and conformal symplectic
+central-torus cases included. B/C has no fixed rank cap. Complete tables grow
+with the number of bipartitions and symbols; larger ranks have not been checked
+against upstream. Even characteristic, disconnected centers, type D and twists
+are deferred. Recorded odd characteristics and numeric field sizes are checked
+by the same public boundary as type A.
+
+Type A and B/C share one Green kernel. Providers supply the Weyl pairing,
+Springer dimensions and labels. The kernel factors `M = X Y transpose(X)` with
+blocks in decreasing Springer dimension and diagonal `q^dimBu`. It interpolates
+finite-field factorizations at exact integer samples, reconstructs rational
+coefficients by CRT, then certifies the polynomial identity over the integers.
+The certificate clears denominators and evaluates at an integer greater than
+twice a proven coefficient-height bound, so a false polynomial identity cannot
+pass. Every modular product is a safe exact integer; its bound is checked before
+each prime is used. The degree bound
+is `N + relativeRank - rank + N(relative Weyl group)` for B/C and `2N` for A;
+the cuspidal character-sheaf factor is `q^((rank-relativeRank)/2)`.
+Singular samples are skipped; invalid degree or normalization assumptions fail
+explicitly. Held-out q=49 values are checked against upstream for every B/C
+fixture group. G₂ retains its attributed sparse character-sheaf inputs and the
+existing exact Fourier conventions.
+
 `Cyclotomic3` and `CyclotomicLaurentPolynomial` provide separate exact arithmetic
 over Q(ζ₃). A scalar stores rational coordinates `a + b*ζ3`, reduced by
 ζ₃²+ζ₃+1=0, and supports addition, multiplication, division, integer powers,
@@ -77,7 +113,9 @@ constructs the graded regular character, and solves the Lusztig–Shoji
 intersection-cohomology factorization with exact Laurent arithmetic. It follows
 the conventions
 of the MIT [Chevie.jl Ucl module](https://github.com/jmichel7/Chevie.jl/blob/00aacd4d90da277a3ea1567802c254d94c052cc9/src/Ucl.jl).
-No oracle-generated fixture collection is included.
+Exact B/C reference polynomials are committed under `test/fixtures/oracles`.
+Ordinary tests compare their sparse canonical coefficients and Laurent exponents;
+Julia generation remains separate.
 
 In good characteristic, the five G₂ geometric classes are `1, A1, ~A1, G2(a1), G2` with
 Springer dimensions `6, 3, 2, 1, 0`. The subregular class has component group

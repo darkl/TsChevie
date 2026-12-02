@@ -5,10 +5,10 @@ import type { Matrix } from '../algebra/matrix.js';
 import type { RootDatum } from '../rootdata/datum.js';
 import { integerPartitions, partitionStatistic } from './symmetric.js';
 import { typeAValueData } from './type-a-kernel.js';
-import type { UnipotentFamily, UnipotentClass } from './family.js';
+import { RationalValueProvider, type UnipotentFamily, type UnipotentClass } from './family.js';
 import type { FiniteField } from './field.js';
 
-export class TypeAUnipotentFamily implements UnipotentFamily {
+export class TypeAUnipotentFamily extends RationalValueProvider implements UnipotentFamily {
   readonly geometricClasses: readonly UnipotentClass[];
   readonly rationalClasses: readonly (readonly [number, number])[];
   readonly columnNames: readonly string[];
@@ -24,6 +24,7 @@ export class TypeAUnipotentFamily implements UnipotentFamily {
   readonly classSizes: readonly LaurentPolynomial[];
 
   constructor(group: RootDatum) {
+    super();
     if (group.rootLattice.quotient.torsion.length)
       throw new RangeError('Green tables currently require a connected center');
     const n = group.semisimpleRank + 1;

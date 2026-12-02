@@ -69,20 +69,41 @@ function ribbonHeight(outer: readonly number[], inner: readonly number[]): numbe
   return reached.size === cells.size ? rows.size : undefined;
 }
 
+const hookCache = new Map<
+  string,
+  readonly { readonly inner: readonly number[]; readonly height: number }[]
+>();
+export function rimHooks(
+  outer: readonly number[],
+  length: number,
+): readonly { readonly inner: readonly number[]; readonly height: number }[] {
+  if (!Number.isSafeInteger(length) || length < 1)
+    throw new RangeError('Hook length must be a positive safe integer');
+  const remaining = outer.reduce((s, x) => s + x, 0) - length;
+  if (remaining < 0) return [];
+  const key = `${outer.join(',')}:${length}`,
+    cached = hookCache.get(key);
+  if (cached) return cached;
+  const hooks = [];
+  for (const inner of integerPartitions(remaining)) {
+    if (inner.length > outer.length) continue;
+    const height = ribbonHeight(outer, inner);
+    if (height !== undefined) hooks.push(Object.freeze({ inner, height }));
+  }
+  const result = Object.freeze(hooks);
+  hookCache.set(key, result);
+  return result;
+}
+
 /** Murnaghan–Nakayama from border strips, independently of stored character tables. */
 function symmetricCharacter(partition: readonly number[], cycles: readonly number[]): bigint {
   if (!cycles.length) return partition.length ? 0n : 1n;
   const key = `${partition.join(',')}|${cycles.join(',')}`,
     cached = characterCache.get(key);
   if (cached !== undefined) return cached;
-  const remaining = partition.reduce((a, b) => a + b, 0) - cycles[0];
   let result = 0n;
-  for (const inner of integerPartitions(remaining)) {
-    if (inner.length > partition.length) continue;
-    const height = ribbonHeight(partition, inner);
-    if (height !== undefined)
-      result += (height % 2 ? 1n : -1n) * symmetricCharacter(inner, cycles.slice(1));
-  }
+  for (const { inner, height } of rimHooks(partition, cycles[0]))
+    result += (height % 2 ? 1n : -1n) * symmetricCharacter(inner, cycles.slice(1));
   characterCache.set(key, result);
   return result;
 }

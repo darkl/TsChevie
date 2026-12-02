@@ -1,0 +1,196 @@
+// Two-row symbols and Fourier families follow Chevie.jl src/Symbols.jl and
+// src/Families.jl (MIT). Tuple enumeration follows Combinat.jl 0.1.6 (MIT).
+// Copyright (c) 2025 Jean Michel and contributors; see LICENSES.
+import { Rational, safeNumber } from '../algebra/rational.js';
+
+export type Bipartition = readonly [readonly number[], readonly number[]];
+export type SymbolRows = readonly [readonly number[], readonly number[]];
+type PartitionTuple = readonly (readonly number[])[];
+const tupleCache = new Map<string, readonly PartitionTuple[]>();
+function checkRank(rank: number): void {
+  if (!Number.isSafeInteger(rank) || rank < 0)
+    throw new RangeError('Rank must be a nonnegative safe integer');
+}
+/** Colored-cycle enumeration, in the classical character-table order. */
+export function partitionTuples(rank: number, colors: number): readonly PartitionTuple[] {
+  checkRank(rank);
+  if (!Number.isSafeInteger(colors) || colors < 1)
+    throw new RangeError('The number of partition components must be positive');
+  const key = `${rank}:${colors}`,
+    cached = tupleCache.get(key);
+  if (cached) return cached;
+  const empty = {
+    tuple: Array.from({ length: colors }, () => [] as number[]),
+    positions: Array<number>(Math.max(0, rank - 1)).fill(0),
+  };
+  type State = typeof empty;
+  const clone = (state: State): State => ({
+    tuple: state.tuple.map((p) => [...p]),
+    positions: [...state.positions],
+  });
+  const partial: State[][] = Array.from({ length: Math.max(0, rank - 1) }, () => []);
+  for (let part = 1; part <= Math.floor(rank / 2); part++) {
+    for (let color = 0; color < colors; color++) {
+      const state = clone(empty);
+      state.tuple[color] = [part];
+      state.positions[part - 1] = color;
+      partial[part - 1].push(state);
+    }
+    for (let total = part + 1; total <= rank - part; total++)
+      for (const previous of partial[total - part - 1])
+        for (let color = previous.positions[part - 1]; color < colors; color++) {
+          const state = clone(previous);
+          state.tuple[color].unshift(part);
+          state.positions[part - 1] = color;
+          partial[total - 1].push(state);
+        }
+  }
+  const tuples: number[][][] = [];
+  for (let part = 1; part < rank; part++)
+    for (const previous of partial[rank - part - 1])
+      for (let color = previous.positions[part - 1]; color < colors; color++) {
+        const state = clone(previous);
+        state.tuple[color].unshift(part);
+        tuples.push(state.tuple);
+      }
+  if (rank === 0) tuples.push(empty.tuple);
+  else
+    for (let color = 0; color < colors; color++) {
+      const tuple = clone(empty).tuple;
+      tuple[color] = [rank];
+      tuples.push(tuple);
+    }
+  const result = Object.freeze(
+    tuples.map((tuple) => Object.freeze(tuple.map((p) => Object.freeze(p)))),
+  );
+  tupleCache.set(key, result);
+  return result;
+}
+export function bipartitions(rank: number): readonly Bipartition[] {
+  return partitionTuples(rank, 2) as readonly Bipartition[];
+}
+function partition(row: readonly number[]): number[] {
+  return row
+    .map((x, i) => x - i)
+    .reverse()
+    .filter((x) => x !== 0);
+}
+function compare(a: readonly number[], b: readonly number[]): number {
+  for (let i = 0; i < Math.min(a.length, b.length); i++) if (a[i] !== b[i]) return a[i] - b[i];
+  return a.length - b.length;
+}
+/** Oriented beta sets with a prescribed signed defect; also used by Springer symbols. */
+export function symbolFromBipartition(pair: Bipartition, defect: number): SymbolRows {
+  if (!Number.isSafeInteger(defect)) throw new RangeError('Symbol defect must be a safe integer');
+  for (const p of pair)
+    for (let i = 0; i < p.length; i++)
+      if (!Number.isSafeInteger(p[i]) || p[i] < 1 || (i > 0 && p[i] > p[i - 1]))
+        throw new RangeError('A partition must have decreasing positive integer parts');
+  const shape = defect < 0 ? [0, -defect] : [defect, 0];
+  const shifts = shape.map((s, i) => s - pair[i].length),
+    minimum = Math.min(...shifts);
+  const rows = pair.map((p, index) => {
+    const pad = shifts[index] - minimum;
+    return Object.freeze([
+      ...Array.from({ length: pad }, (_, i) => i),
+      ...[...p].reverse().map((part, i) => safeNumber(BigInt(pad + i) + BigInt(part))),
+    ]);
+  });
+  return Object.freeze(rows) as unknown as SymbolRows;
+}
+/** Immutable normalized two-row symbol, modulo shifts and row interchange. */
+export class ClassicalSymbol {
+  readonly rows: SymbolRows;
+  readonly rank: number;
+  readonly defect: number;
+  constructor(input: SymbolRows) {
+    if (!Array.isArray(input) || input.length !== 2)
+      throw new RangeError('A classical symbol requires two beta sets');
+    let rows = input.map((row) => [...row]);
+    for (const row of rows)
+      for (let i = 0; i < row.length; i++) {
+        if (!Number.isSafeInteger(row[i]) || row[i] < 0)
+          throw new RangeError('Beta sets require nonnegative safe integers');
+        if (i > 0 && row[i] <= row[i - 1])
+          throw new RangeError('Beta sets must be strictly increasing');
+      }
+    while (rows[0][0] === 0 && rows[1][0] === 0)
+      rows = rows.map((row) => row.slice(1).map((x) => x - 1));
+    if (
+      rows[0].length < rows[1].length ||
+      (rows[0].length === rows[1].length && compare(partition(rows[0]), partition(rows[1])) > 0)
+    )
+      rows.reverse();
+    this.rows = Object.freeze(rows.map((row) => Object.freeze(row))) as unknown as SymbolRows;
+    const count = BigInt(rows[0].length + rows[1].length);
+    const total = rows.flat().reduce((s, x) => s + BigInt(x), 0n);
+    this.rank = safeNumber(total - ((count - 1n) * (count - 1n)) / 4n);
+    this.defect = rows[0].length - rows[1].length;
+    Object.freeze(this);
+  }
+  static fromBipartition(pair: Bipartition, defect = 1): ClassicalSymbol {
+    return new ClassicalSymbol(symbolFromBipartition(pair, defect));
+  }
+  equals(other: ClassicalSymbol): boolean {
+    return this.toString() === other.toString();
+  }
+  toString(): string {
+    return `(${this.rows[0].join(',')}|${this.rows[1].join(',')})`;
+  }
+  toJSON(): number[][] {
+    return this.rows.map((row) => [...row]);
+  }
+}
+const symbolCache = new Map<number, readonly ClassicalSymbol[]>();
+/** Unipotent symbols for split B/C: odd positive defects and all relative bipartitions. */
+export function classicalSymbols(rank: number): readonly ClassicalSymbol[] {
+  checkRank(rank);
+  const cached = symbolCache.get(rank);
+  if (cached) return cached;
+  const result: ClassicalSymbol[] = [];
+  for (let defect = 1; ; defect += 2) {
+    const base = (BigInt(defect) ** 2n - 1n) / 4n;
+    if (base > BigInt(rank)) break;
+    for (const pair of bipartitions(rank - Number(base)))
+      result.push(ClassicalSymbol.fromBipartition(pair, defect));
+  }
+  const frozen = Object.freeze(result);
+  symbolCache.set(rank, frozen);
+  return frozen;
+}
+function symmetricDifference(a: Set<number>, b: Set<number>): Set<number> {
+  return new Set([...a].filter((x) => !b.has(x)).concat([...b].filter((x) => !a.has(x))));
+}
+/** Fourier pairing on the similarity families of classical symbols. */
+export function classicalFourier(
+  symbols: readonly ClassicalSymbol[],
+): readonly (readonly Rational[])[] {
+  const data = symbols.map((symbol) => {
+    const entries = symbol.rows.flat().sort((a, b) => a - b);
+    const singles = entries.filter((x) => entries.filter((y) => x === y).length === 1);
+    const parity = singles.length % 2,
+      lower = new Set(symbol.rows[1]);
+    let subset = symmetricDifference(
+      new Set(singles.filter((x) => !lower.has(x))),
+      new Set(singles.filter((_, i) => i < singles.length - 1 && i % 2 === parity)),
+    );
+    if (parity === 1 && subset.size % 2 === 1)
+      subset = new Set(singles.filter((x) => !subset.has(x)));
+    return {
+      key: JSON.stringify(entries),
+      subset,
+      denominator: 2n ** BigInt(Math.trunc((singles.length - 1) / 2)),
+    };
+  });
+  return Object.freeze(
+    data.map((a) =>
+      Object.freeze(
+        data.map((b) => {
+          if (a.key !== b.key) return new Rational(0);
+          const intersection = [...a.subset].filter((x) => b.subset.has(x)).length;
+          return new Rational(intersection % 2 ? -1n : 1n, a.denominator);
+        }),
+      ),
+    ),
+  );
+}

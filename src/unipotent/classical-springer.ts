@@ -1,0 +1,257 @@
+// Jean Michel & Goetz Pfeiffer (C) 1994-2012 (upstream weylbc notice).
+// Lusztig–Spaltenstein symbols follow MIT Chevie.jl src/Symbols.jl and
+// src/tbl/weylbc.jl. Copyright (c) 2025 Jean Michel and contributors; see LICENSES.
+import {
+  bipartitions,
+  symbolFromBipartition,
+  type Bipartition,
+  type SymbolRows,
+} from './classical-symbols.js';
+import { safeNumber } from '../algebra/rational.js';
+import type { UnipotentClass } from './family.js';
+export interface SpringerLocalSystem {
+  readonly symbol: SymbolRows;
+  readonly dimBu: number;
+  readonly Au: readonly boolean[];
+  readonly sp: Bipartition;
+}
+function compareKeys(a: number[][], b: number[][]): number {
+  for (let r = 0; r < a.length; r++) {
+    for (let i = 0; i < Math.min(a[r].length, b[r].length); i++)
+      if (a[r][i] !== b[r][i]) return a[r][i] - b[r][i];
+    if (a[r].length !== b[r].length) return a[r].length - b[r].length;
+  }
+  return 0;
+}
+function defect(s: SymbolRows): number {
+  return s[0].length - s[1].length;
+}
+/** X^(2-s,s) symbols in odd characteristic, grouped by unipotent support. */
+export function springerSymbols(
+  type: 'B' | 'C',
+  rank: number,
+): readonly (readonly SpringerLocalSystem[])[] {
+  // Validate rank and use the same tuple enumeration for every relative rank.
+  bipartitions(rank);
+  const s = type === 'C' ? 1 : 0,
+    groups = new Map<string, SymbolRows[]>();
+  for (const direction of s ? [1, -1] : [1]) {
+    for (let d = direction; ; d += 2 * direction) {
+      const bd = BigInt(d),
+        base = 2n * ((bd * bd) / 4n) - (BigInt(s) * (bd - 1n)) / 2n;
+      if (base > BigInt(rank)) break;
+      for (const pair of bipartitions(rank - safeNumber(base))) {
+        const symbol = symbolFromBipartition(pair, d).map((row, i) =>
+          row.map((x, j) => safeNumber(BigInt(x) + BigInt(j + s * i))),
+        ) as unknown as SymbolRows;
+        const union = [...new Set(symbol.flat())].sort((a, b) => a - b),
+          intersection = symbol[0].filter((x) => symbol[1].includes(x));
+        const key = JSON.stringify([union, intersection]);
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key)!.push(symbol);
+      }
+    }
+  }
+  return Object.freeze(
+    [...groups.entries()]
+      .sort(([a], [b]) => compareKeys(JSON.parse(a), JSON.parse(b)))
+      .map(([, f]) => {
+        const singles = f[0]
+          .flat()
+          .filter((x) => !f[0][0].includes(x) || !f[0][1].includes(x))
+          .sort((a, b) => a - b);
+        const intervals: number[][] = [];
+        for (const x of singles) {
+          if (!intervals.length || x - intervals.at(-1)!.at(-1)! >= 2) intervals.push([x]);
+          else intervals.at(-1)!.push(x);
+        }
+        const active = intervals.filter((i) => i[0] >= s);
+        const dist = f.find((x) => {
+          if (![0, 1].includes(defect(x))) return false;
+          const interleaved = x[0].flatMap((v, i) => (i < x[1].length ? [v, x[1][i]] : [v]));
+          return interleaved.every((v, i) => i === 0 || v >= interleaved[i - 1]);
+        });
+        if (!dist) throw new Error('A Springer similarity class has no distinguished symbol');
+        const all = dist.flat().sort((a, b) => b - a),
+          m = BigInt(Math.trunc(all.length / 2)),
+          d = BigInt(defect(dist));
+        const dimBu = safeNumber(
+          all.reduce((v, x, i) => v + BigInt(x) * BigInt(i), 0n) -
+            (2n * m * (m - 1n) * (4n * m - 5n + 6n * d)) / 6n -
+            BigInt(s) * m * (m + d - 1n),
+        );
+        return Object.freeze(
+          f.map((symbol) => {
+            let sp = symbol.map((row, i) =>
+              row
+                .map((x, j) => x - 2 * j - s * i)
+                .filter((x) => x !== 0)
+                .reverse(),
+            ) as unknown as Bipartition;
+            if (defect(symbol) < 0) sp = [sp[1], sp[0]];
+            let Au = active.map((interval) =>
+              interval.some((x) => symbol[0].includes(x) !== dist[0].includes(x)),
+            );
+            if (s === 0) {
+              if (Au.at(-1)) Au = Au.map((x) => !x);
+              Au = Au.slice(0, -1);
+            }
+            return Object.freeze({
+              symbol: Object.freeze(symbol.map((r) => Object.freeze(r))) as unknown as SymbolRows,
+              dimBu,
+              Au: Object.freeze(Au),
+              sp: Object.freeze(sp.map((p) => Object.freeze(p))) as unknown as Bipartition,
+            });
+          }),
+        );
+      }),
+  );
+}
+function jordanPartition(symbol: SymbolRows, type: 'B' | 'C'): readonly number[] {
+  const c = symbol.flat().sort((a, b) => a - b),
+    result: number[] = [];
+  for (let i = 0; i < c.length; ) {
+    const l = 2 * (c[i] - i) - (type === 'C' ? 1 : 0);
+    if (i + 1 === c.length || c[i + 1] > c[i]) {
+      result.push(l + 1);
+      i++;
+    } else {
+      result.push(l, l);
+      i += 2;
+    }
+  }
+  return Object.freeze(result.filter((x) => x !== 0).sort((a, b) => b - a));
+}
+export interface ClassicalClass extends UnipotentClass {
+  readonly componentCharacters: readonly (readonly bigint[])[];
+  readonly componentClassNames: readonly string[];
+}
+export interface ClassicalSpringerSeries {
+  readonly relativeRank: number;
+  readonly defect: number;
+  /** In the signed character-table order of the relative Weyl group. */
+  readonly localSystems: readonly (readonly [number, number])[];
+}
+export interface ClassicalSpringerData {
+  readonly classes: readonly ClassicalClass[];
+  readonly series: readonly ClassicalSpringerSeries[];
+}
+const cache = new Map<string, ClassicalSpringerData>();
+const bits = (n: number, length: number) =>
+  Array.from({ length }, (_, i) => Math.floor(n / 2 ** (length - i - 1)) % 2 === 1);
+/** Quotient a binary component group by the common kernel of the retained characters. */
+function componentBasis(characters: readonly (readonly boolean[])[]): number[] {
+  const vectors = new Map<number, boolean[]>(),
+    basis: number[] = [];
+  for (let j = 0; j < (characters[0]?.length ?? 0); j++) {
+    const column = characters.map((x) => x[j]);
+    for (let i = 0; i < column.length; i++)
+      if (column[i]) {
+        const prior = vectors.get(i);
+        if (prior) {
+          for (let k = i; k < column.length; k++) column[k] = column[k] !== prior[k];
+        } else {
+          vectors.set(i, column);
+          basis.push(j);
+          break;
+        }
+      }
+  }
+  return basis;
+}
+export function classicalSpringerData(type: 'B' | 'C', rank: number): ClassicalSpringerData {
+  const key = `${type}:${rank}`,
+    cached = cache.get(key);
+  if (cached) return cached;
+  const series = new Map<
+    number,
+    { relativeRank: number; defect: number; localSystems: [number, number][] }
+  >();
+  const classes = springerSymbols(type, rank).map((all, c) => {
+    const retained = all.filter(
+      (ls) => type === 'B' || (rank - ls.sp.flat().reduce((s, x) => s + x, 0)) % 2 === 0,
+    );
+    const basis = componentBasis(retained.map((ls) => ls.Au)),
+      a = basis.length,
+      order = 2 ** a;
+    if (!Number.isSafeInteger(order)) throw new RangeError('Component group exceeds safe indexing');
+    const flags = Array.from({ length: order }, (_, i) => bits(order - 1 - i, a));
+    const componentCharacters = flags.map((flag) =>
+      Object.freeze(
+        Array.from({ length: order }, (_, j) =>
+          bits(j, a).reduce((sign, x, k) => (x && flag[k] ? -sign : sign), 1n),
+        ),
+      ),
+    );
+    for (const ls of retained) {
+      const d = defect(ls.symbol),
+        m = ls.sp.flat().reduce((s, x) => s + x, 0);
+      if (!series.has(d))
+        series.set(d, {
+          relativeRank: m,
+          defect: d,
+          localSystems: Array<[number, number]>(bipartitions(m).length),
+        });
+      const ss = series.get(d)!,
+        pos = bipartitions(m).findIndex((pair) => JSON.stringify(pair) === JSON.stringify(ls.sp));
+      let flag = basis.map((i) => ls.Au[i]);
+      // Chevie's quotient of the Spin component group D8 uses generators
+      // lifting the product of the two SO generators, then the first one.
+      // This applies to three distinct odd Jordan blocks, in every rank.
+      const jordan = jordanPartition(all[0].symbol, type);
+      if (
+        type === 'B' &&
+        a === 2 &&
+        jordan.every(
+          (part, i) =>
+            part % 2 === 0 || (jordan.indexOf(part) === i && jordan.lastIndexOf(part) === i),
+        )
+      )
+        flag = [flag[0] !== flag[1], flag[0]];
+      const character = flags.findIndex((f) => f.every((v, i) => v === flag[i]));
+      if (pos < 0 || character < 0) throw new Error('Missing generalized Springer parameter');
+      ss.localSystems[pos] = [c, character];
+    }
+    const partition = jordanPartition(all[0].symbol, type),
+      dimBu = all[0].dimBu;
+    return Object.freeze({
+      partition,
+      name: partition.some((part) => part >= 10) ? `(${partition.join(',')})` : partition.join(''),
+      dimBu,
+      dimension: 2 * rank * rank - 2 * dimBu,
+      componentGroupOrder: order,
+      componentCharacters: Object.freeze(componentCharacters),
+      componentClassNames: Object.freeze(
+        Array.from({ length: order }, (_, i) =>
+          a === 0
+            ? '.'
+            : bits(i, a)
+                .map((x) => (x ? '2' : '11'))
+                .join(','),
+        ),
+      ),
+    });
+  });
+  const sorted = [...series.values()].sort(
+    (a, b) => Math.abs(a.defect) - Math.abs(b.defect) || b.defect - a.defect,
+  );
+  for (const ss of sorted)
+    if (
+      ss.localSystems.some((x) => x === undefined) ||
+      Object.keys(ss.localSystems).length !== ss.localSystems.length
+    )
+      throw new Error('Incomplete generalized Springer series');
+  const result = Object.freeze({
+    classes: Object.freeze(classes),
+    series: Object.freeze(
+      sorted.map((ss) =>
+        Object.freeze({
+          ...ss,
+          localSystems: Object.freeze(ss.localSystems.map((pair) => Object.freeze(pair))),
+        }),
+      ),
+    ),
+  });
+  cache.set(key, result);
+  return result;
+}

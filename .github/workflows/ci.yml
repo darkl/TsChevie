@@ -21,3 +21,4 @@ jobs:
       - run: npm run build
       - run: npm run coverage
       - run: npm run test:package
+      - run: npm run test:fixtures
