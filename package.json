@@ -1,7 +1,7 @@
 {
   "name": "tschevie",
   "version": "0.1.0",
-  "description": "Typed foundations for a modern CHEVIE implementation",
+  "description": "Green functions, unipotent values, and typed root data for CHEVIE",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -19,7 +19,8 @@
     "NOTICE",
     "README.md",
     "docs/coverage.md",
-    "docs/provenance.md"
+    "docs/provenance.md",
+    "docs/green-values.md"
   ],
   "exports": {
     ".": {
@@ -33,6 +34,10 @@
     "./rootdata": {
       "types": "./dist/rootdata/index.d.ts",
       "import": "./dist/rootdata/index.js"
+    },
+    "./unipotent": {
+      "types": "./dist/unipotent/index.d.ts",
+      "import": "./dist/unipotent/index.js"
     }
   },
   "scripts": {

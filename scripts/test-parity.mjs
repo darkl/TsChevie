@@ -2,6 +2,7 @@ import { writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { repository, run } from './package-consumer.mjs';
 import { compareOracle } from './compare-parity.mjs';
+import { compareGreenOracle } from './compare-green-parity.mjs';
 const project = process.env.CHEVIE_JULIA_PROJECT;
 if (!project)
   throw new Error(
@@ -9,11 +10,12 @@ if (!project)
   );
 const julia = process.env.JULIA ?? 'julia';
 const flags = process.env.JULIA_PARITY_FLAGS?.split(/\s+/).filter(Boolean) ?? ['--startup-file=no'];
-console.log('Running live Chevie.jl root datum oracle...');
+console.log('Running live Chevie.jl root datum and Green/value oracle...');
 const output = run(
   julia,
-  [...flags, `--project=${resolve(project)}`, join(repository, 'scripts/oracles/chevie.jl')],
+  [...flags, `--project=${resolve(project)}`, join(repository, 'scripts/oracles/all.jl')],
   { timeout: 600_000, maxBuffer: 64 * 1024 * 1024 },
 );
 if (process.env.CHEVIE_PARITY_OUTPUT) await writeFile(process.env.CHEVIE_PARITY_OUTPUT, output);
 await compareOracle(output);
+await compareGreenOracle(output);

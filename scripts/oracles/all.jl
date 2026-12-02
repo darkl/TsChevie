@@ -1,0 +1,3 @@
+# Load the pinned CHEVIE reference once, then batch all public-API parity jobs.
+include(joinpath(@__DIR__, "chevie.jl"))
+include(joinpath(@__DIR__, "green.jl"))

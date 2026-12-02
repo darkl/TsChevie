@@ -25,6 +25,7 @@ export async function withInstalledPackage(action) {
       'dist/index.d.ts',
       'dist/rootdata/index.js',
       'dist/coxeter/index.js',
+      'dist/unipotent/index.js',
       'LICENSE',
       'NOTICE',
       'LICENSES/Chevie.jl.txt',

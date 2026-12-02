@@ -1,7 +1,7 @@
 TsChevie
 Copyright (c) 2026 Elad Zelingher
 
-Root datum constructors and conventions are adapted from Chevie.jl,
+Root datum constructors and Green/unipotent conventions follow Chevie.jl,
 Copyright (c) 2025 Jean Michel <jean.michel@imj-prg.fr> and contributors,
 under the MIT license reproduced in LICENSES/Chevie.jl.txt.
 Individual upstream notices are retained with the relevant adaptations.

@@ -20,18 +20,19 @@ In particular, legacy root datum support is incomplete.
 
 ## Implemented and verified
 
-| Area                  | Public behavior                                                                                                           | Verification                                                                                                                                                              |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Package               | ESM root, `coxeter`, and `rootdata` exports; declarations and source maps                                                 | Install an npm tarball in a separate consumer; execute Node imports and compile strict TypeScript consumers; verify the README Git installation from the pushed milestone |
-| Finite Coxeter groups | A, B, C, D, E6–E8, F4, G2; rectangular root data; reducible finite Cartan matrices                                        | Exact roots, coroots, Cartan matrices, generators, and degrees against Chevie.jl                                                                                          |
-| Element operations    | Zero-based words, full root permutations, compact elements, matrices, longest element, bounded enumeration, Bruhat order  | All A3 elements and all Bruhat pairs by the independent subword criterion; matrix conversion checks for A3 and B2                                                         |
-| Lattices              | Full integral character/cocharacter embeddings; Smith quotients, Hermite bases, membership, saturation, integral kernels  | Independent integer identities, deterministic rectangular samples, large exact torsion, and saturated-kernel regressions                                                  |
-| Root data             | Adjoint and simply connected forms, named classical and exceptional forms, intermediate isogenies, products, derived data | 173 live Chevie.jl cases, including the complete ambient roots/coroots, both lattices, and a large integer embedding                                                      |
-| Central tori          | Rectangular and empty root matrices, saturated central character/cocharacter lattices, coupled central directions         | GL3, even GPin, CE6/CE7, products, and nontrivial pure torus actions                                                                                                      |
-| Frobenius             | Positive-chamber normalization, full ambient action, paired cocharacter action, inverse root permutation                  | Triality, unitary groups, twisted classical/exceptional forms, central actions, and finite-order tori                                                                     |
+| Area                       | Public behavior                                                                                                           | Verification                                                                                                                                                              |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Green and unipotent values | Split type A1 with a connected center; symbolic q and exact finite-field values; GL2/PGL2 class sizes                     | 16 live symbolic/numeric cases and 144 installed comparisons against Chevie.jl                                                                                            |
+| Package                    | ESM root, `coxeter`, and `rootdata` exports; declarations and source maps                                                 | Install an npm tarball in a separate consumer; execute Node imports and compile strict TypeScript consumers; verify the README Git installation from the pushed milestone |
+| Finite Coxeter groups      | A, B, C, D, E6–E8, F4, G2; rectangular root data; reducible finite Cartan matrices                                        | Exact roots, coroots, Cartan matrices, generators, and degrees against Chevie.jl                                                                                          |
+| Element operations         | Zero-based words, full root permutations, compact elements, matrices, longest element, bounded enumeration, Bruhat order  | All A3 elements and all Bruhat pairs by the independent subword criterion; matrix conversion checks for A3 and B2                                                         |
+| Lattices                   | Full integral character/cocharacter embeddings; Smith quotients, Hermite bases, membership, saturation, integral kernels  | Independent integer identities, deterministic rectangular samples, large exact torsion, and saturated-kernel regressions                                                  |
+| Root data                  | Adjoint and simply connected forms, named classical and exceptional forms, intermediate isogenies, products, derived data | 173 live Chevie.jl cases, including the complete ambient roots/coroots, both lattices, and a large integer embedding                                                      |
+| Central tori               | Rectangular and empty root matrices, saturated central character/cocharacter lattices, coupled central directions         | GL3, even GPin, CE6/CE7, products, and nontrivial pure torus actions                                                                                                      |
+| Frobenius                  | Positive-chamber normalization, full ambient action, paired cocharacter action, inverse root permutation                  | Triality, unitary groups, twisted classical/exceptional forms, central actions, and finite-order tori                                                                     |
 
-The unit suite has 61 tests. V8 coverage includes every implementation module:
-**92.15% lines, 91.55% statements, 93.33% functions, 84.55% branches**.
+The unit suite has 70 tests. V8 coverage includes every implementation module:
+**93.07% lines, 91.97% statements, 94.06% functions, 85.14% branches**.
 CI enforces minimums of 90/85/85/80 percent respectively. Live oracle checks
 are separate from these unit coverage figures.
 
@@ -107,9 +108,9 @@ fixture collection, Julia installation, or GAP installation is required.
 
 ## Remaining gaps
 
-Character and Hecke tables, unipotent characters/classes/values, Green
-functions, KL polynomials and cells, arbitrary reflection subgroups, and complex
-reflection groups remain deferred. The legacy code and fixture collections have
+Character and Hecke tables, Green/unipotent values beyond the initial split
+type A1 entry point, KL polynomials and cells, arbitrary reflection subgroups,
+and complex reflection groups remain deferred. The legacy code and fixture collections have
 not been transplanted; see [provenance.md](provenance.md).
 
 Noncrystallographic and affine groups require additional arithmetic and group
