@@ -25,3 +25,9 @@ small attributed character-sheaf and Fourier tables; it includes no oracle-gener
 fixture collection. Upstream code remains
 outside this repository except the attributed adaptations. See [coverage.md](coverage.md)
 for what was verified and what remains unimplemented.
+
+The G2 negative-residue Frobenius trace follows the GreenTable documentation in
+MIT Chevie.jl `src/Ucl.jl` at the pinned revision. The live oracle identifies the
+cuspidal Springer row through upstream metadata and applies its documented sign
+before the upstream Fourier contribution. Both residues retain upstream rational
+class labels; generated oracle outputs remain temporary comparison artifacts.

@@ -58,5 +58,11 @@ export class TypeAUnipotentFamily implements UnipotentFamily {
     this.classSizes = data.classSizes;
     Object.freeze(this);
   }
+  table(kind: 'green' | 'unipotent'): readonly (readonly LaurentPolynomial[])[] {
+    return this[kind];
+  }
+  residue(): undefined {
+    return undefined;
+  }
   validateField(_field: FiniteField): void {}
 }

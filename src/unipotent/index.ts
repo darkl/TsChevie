@@ -10,6 +10,7 @@ export {
 export type {
   UnipotentClass,
   ValueInput,
+  ValueTableOptions,
   NumericValueTable,
   SymbolicValueTable,
 } from './values.js';

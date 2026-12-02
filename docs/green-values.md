@@ -3,7 +3,7 @@
 The public path is `rootdatum` → `unipotentClasses` → `greenTable` or
 `unipotentValues`. The supported range is split type A with a connected center and semisimple
 rank 1–7, including GL2–GL8 and PGL2–PGL8, and split G₂ in good characteristic
-p > 3 with q ≡ 1 (mod 3). Characteristic and field-size validation are
+p > 3 for both q ≡ ±1 (mod 3). Characteristic and field-size validation are
 part of the public entry point. The current center condition is a torsion-free
 character/root lattice; characteristic-dependent isogeny forms are deferred.
 
@@ -29,7 +29,8 @@ size**. `table.specialize(q)` returns a new table of bigint values; the generic
 coefficients and input root datum are preserved. Numerical q must be a prime
 power representable as a safe integer. The resulting values and class sizes
 are not restricted to safe integer precision. A recorded characteristic must
-agree with q. Polynomial coefficients and all intermediate arithmetic are exact.
+agree with q. A symbolic G₂ table also fixes its residue branch; see below.
+Polynomial coefficients and all intermediate arithmetic are exact.
 `ValuePolynomial` is the public symbolic value type: either an integer-coefficient
 `LaurentPolynomial` or a `RationalLaurentPolynomial`. Both provide exact
 `evaluate`, `toJSON`, `toString`, `equals`, `coefficient`, and degree/valuation
@@ -59,16 +60,39 @@ root datum and leave these values and class sizes unchanged.
 
 The G₂ computation uses the MIT upstream character-sheaf table, Weyl characters,
 Springer correspondence, and S₃ Fourier matrix, with source credits retained.
-The live oracle checks every symbolic coefficient and full numeric table for
-q = 7, 13, 19, 25, 31, 49, 121, 7¹⁶, including recorded characteristics 5, 7,
-and 11: 16 cases, 128 installed comparisons, and 2,016 exact entries.
+The default symbolic G₂ table has `qMod3: 1`. Select the other branch with
+`greenTable(G, { qMod3: 2 })` or `unipotentValues(G, { qMod3: 2 })`. Each
+symbolic table's `specialize(q)` checks that q matches its selected residue.
+Numeric calls such as `greenTable(G, 5)` choose the branch from the complete
+field size, so odd and even powers of 5 select different branches. Numeric and
+symbolic tables record the selected branch in `qMod3`; type A leaves it absent.
 
-The pinned upstream documents its generic G₂ normalization for q ≡ 1 (mod 3).
-For q ≡ −1 (mod 3), the cuspidal Green row requires a sign change; that residue
-class and its unipotent normalization are deferred and numeric specialization
-raises an error. Characteristics 2 and 3 change the class/Springer data and are
-also rejected. The characteristic-zero symbolic table describes the stated
-good-characteristic range, rather than extending it to these cases.
+```ts
+const G2 = rootdatum('G2');
+greenTable(G2, 5).scalar[6]; // [0n, 0n, 0n, -25n, 25n, -25n, 0n]
+unipotentValues(G2, 5).scalar[2]; // [1085n, -40n, 5n, 0n, 10n, -10n, 0n]
+unipotentValues(G2, { qMod3: 2 }).specialize(5).qMod3; // 2
+```
+
+The pinned upstream's generic G₂ functions describe q ≡ 1 (mod 3). Its
+[GreenTable documentation](https://github.com/jmichel7/Chevie.jl/blob/00aacd4d90da277a3ea1567802c254d94c052cc9/src/Ucl.jl#L1465)
+specifies the negative cuspidal Frobenius trace for q ≡ −1 (mod 3). This
+implementation applies that sign to the cuspidal character-sheaf row before
+the Fourier transform. Both branches use the seven rational class labels and
+class sizes described above.
+
+The live oracle generates the complete tables in the pinned Chevie.jl process.
+For the negative branch it applies the documented sign to the source Green
+row and its contribution through the source Fourier matrix, retaining the
+upstream rational-class columns. It checks all symbolic coefficients and
+numeric entries for q ≡ 1 at q = 7, 13, 19, 25, 31, 49, 121, 7¹⁶ and for
+q ≡ −1 at q = 5, 11, 17, 23, 125, 1331, 5²¹. Recorded characteristics 5, 7,
+11, and 17 are included: 32 cases, 384 installed comparisons, and 4,032 exact
+entries, including class sizes and rational class labels.
+
+Characteristics 2 and 3 change the class/Springer data and remain rejected.
+The characteristic-zero symbolic tables describe the stated good-characteristic
+range.
 
 The live oracle compares both symbolic coefficients and specializations for
 GL2–GL8 and PGL2–PGL8 at q = 2, 3, 4, 5, 7, 8, 9, including class sizes

@@ -2,7 +2,7 @@ import { Coxeter } from '../coxeter/coxeter.js';
 import { RootDatum } from '../rootdata/datum.js';
 import { freezeMatrix, type Matrix } from '../algebra/matrix.js';
 import type { ValuePolynomial } from '../algebra/rational-polynomial.js';
-import { finiteField, validateCharacteristic } from './field.js';
+import { finiteField, validateCharacteristic, type FiniteField } from './field.js';
 import { TypeAUnipotentFamily } from './type-a.js';
 import { G2UnipotentFamily } from './g2.js';
 import type { UnipotentFamily, UnipotentClass } from './family.js';
@@ -51,8 +51,14 @@ export function unipotentClasses(group: RootDatum | Coxeter, characteristic = 0)
   }
   return result;
 }
+export interface ValueTableOptions {
+  /** Fix the symbolic G2 field-size residue; the default is 1. */
+  readonly qMod3?: 1 | 2;
+}
 interface ValueTableLabels {
   readonly kind: 'green' | 'unipotent';
+  /** The selected G2 residue branch; absent for type A. */
+  readonly qMod3?: 1 | 2;
   readonly uc: UnipotentClasses;
   readonly rowNames: readonly string[];
   readonly columnNames: readonly string[];
@@ -76,11 +82,11 @@ export interface SymbolicValueTable extends ValueTableLabels {
 function freezeRows<T>(rows: readonly (readonly T[])[]): readonly (readonly T[])[] {
   return Object.freeze(rows.map((row) => Object.freeze([...row])));
 }
-function specialize(table: SymbolicValueTable, fieldSize: number | bigint): NumericValueTable {
-  const field = finiteField(fieldSize, table.uc.characteristic);
-  providers.get(table.uc)!.validateField(field);
+function specialize(table: SymbolicValueTable, field: FiniteField): NumericValueTable {
+  providers.get(table.uc)!.validateField(field, table.qMod3);
   return Object.freeze({
     kind: table.kind,
+    ...(table.qMod3 === undefined ? {} : { qMod3: table.qMod3 }),
     uc: table.uc,
     rowNames: table.rowNames,
     columnNames: table.columnNames,
@@ -94,11 +100,20 @@ function specialize(table: SymbolicValueTable, fieldSize: number | bigint): Nume
     frobeniusPower: field.exponent,
   });
 }
-function symbolic(input: ValueInput, kind: 'green' | 'unipotent'): SymbolicValueTable {
-  const uc = input instanceof UnipotentClasses ? input : unipotentClasses(input),
-    f = providers.get(uc)!;
+function symbolic(
+  uc: UnipotentClasses,
+  kind: 'green' | 'unipotent',
+  requested?: 1 | 2,
+): SymbolicValueTable {
+  const f = providers.get(uc)!;
+  if (requested !== undefined && requested !== 1 && requested !== 2)
+    throw new RangeError('qMod3 must be 1 or 2');
+  if (requested !== undefined && f.residue() === undefined)
+    throw new RangeError('Symbolic qMod3 branches are only supported for G2');
+  const residue = requested ?? f.residue();
   const table: SymbolicValueTable = {
     kind,
+    ...(residue === undefined ? {} : { qMod3: residue }),
     uc,
     rowNames: Object.freeze([...(kind === 'green' ? f.greenRowNames : f.unipotentRowNames)]),
     columnNames: Object.freeze([...f.columnNames]),
@@ -107,29 +122,38 @@ function symbolic(input: ValueInput, kind: 'green' | 'unipotent'): SymbolicValue
     classes: Object.freeze(
       f.rationalClasses.map((pair) => Object.freeze([...pair] as [number, number])),
     ),
-    scalar: freezeRows(kind === 'green' ? f.green : f.unipotent),
+    scalar: freezeRows(f.table(kind, residue)),
     cardClass: Object.freeze([...f.classSizes]),
-    specialize: (fieldSize) => specialize(table, fieldSize),
+    specialize: (size) => specialize(table, finiteField(size, uc.characteristic)),
   };
   return Object.freeze(table);
 }
-export function greenTable(input: ValueInput): SymbolicValueTable;
+function valueTable(
+  input: ValueInput,
+  kind: 'green' | 'unipotent',
+  parameter?: number | bigint | ValueTableOptions,
+): SymbolicValueTable | NumericValueTable {
+  const uc = input instanceof UnipotentClasses ? input : unipotentClasses(input);
+  if (parameter === undefined || typeof parameter === 'object')
+    return symbolic(uc, kind, parameter?.qMod3);
+  const field = finiteField(parameter, uc.characteristic);
+  return specialize(symbolic(uc, kind, providers.get(uc)!.residue(field)), field);
+}
+export function greenTable(input: ValueInput, options?: ValueTableOptions): SymbolicValueTable;
 export function greenTable(input: ValueInput, fieldSize: number | bigint): NumericValueTable;
 export function greenTable(
   input: ValueInput,
-  fieldSize?: number | bigint,
+  parameter?: number | bigint | ValueTableOptions,
 ): SymbolicValueTable | NumericValueTable {
-  const result = symbolic(input, 'green');
-  return fieldSize === undefined ? result : result.specialize(fieldSize);
+  return valueTable(input, 'green', parameter);
 }
-export function unipotentValues(input: ValueInput): SymbolicValueTable;
+export function unipotentValues(input: ValueInput, options?: ValueTableOptions): SymbolicValueTable;
 export function unipotentValues(input: ValueInput, fieldSize: number | bigint): NumericValueTable;
 export function unipotentValues(
   input: ValueInput,
-  fieldSize?: number | bigint,
+  parameter?: number | bigint | ValueTableOptions,
 ): SymbolicValueTable | NumericValueTable {
-  const result = symbolic(input, 'unipotent');
-  return fieldSize === undefined ? result : result.specialize(fieldSize);
+  return valueTable(input, 'unipotent', parameter);
 }
 export const greentable = greenTable;
 export const unipotentvalues = unipotentValues;

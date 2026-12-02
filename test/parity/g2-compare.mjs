@@ -5,14 +5,22 @@ import { rootdatum, greenTable, unipotentValues, unipotentClasses } from 'tschev
 const records = JSON.parse(readFileSync(process.argv[2], 'utf8'));
 const G = rootdatum('G2');
 const canonical = (name) =>
-  name.replaceAll('\\tilde ', '~').replaceAll('_', '').replaceAll('{', '').replaceAll('}', '');
+  name
+    .replaceAll('\\tilde ', '~')
+    .replace(/_(?=[0-9{])/g, '')
+    .replaceAll('{', '')
+    .replaceAll('}', '');
 let checks = 0,
   entries = 0;
 for (const expected of records) {
   const uc = unipotentClasses(G, expected.characteristic);
   const symbolic = expected.fieldSize === 'symbolic';
-  const green = symbolic ? greenTable(uc) : greenTable(uc, BigInt(expected.fieldSize));
-  const values = symbolic ? unipotentValues(uc) : unipotentValues(uc, BigInt(expected.fieldSize));
+  const green = symbolic
+    ? greenTable(uc, { qMod3: expected.qMod3 })
+    : greenTable(uc, BigInt(expected.fieldSize));
+  const values = symbolic
+    ? unipotentValues(uc, { qMod3: expected.qMod3 })
+    : unipotentValues(uc, BigInt(expected.fieldSize));
   const convert = (x) => (symbolic ? x.toJSON() : x.toString());
   assert.deepEqual(
     uc.classes.map(({ name, dimension, dimBu, componentGroupOrder }) => ({
@@ -31,12 +39,18 @@ for (const expected of records) {
   ]) {
     assert.deepEqual(table.classes, expected.classes, `G2 ${name}: rational class indices`);
     assert.deepEqual(
+      table.columnNames,
+      expected.columnNames.map(canonical),
+      `G2 ${name}: rational class labels`,
+    );
+    assert.equal(table.qMod3, expected.qMod3, `G2 ${name}: residue branch`);
+    assert.deepEqual(
       table.scalar.map((row) => row.map(convert)),
       expected[name],
       `G2 p=${expected.characteristic} q=${expected.fieldSize}: ${name}`,
     );
     assert.deepEqual(table.cardClass.map(convert), expected.classSizes, `G2 ${name}: class sizes`);
-    checks += 3;
+    checks += 5;
     entries += table.scalar.flat().length;
   }
   entries += green.cardClass.length;

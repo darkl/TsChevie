@@ -173,10 +173,6 @@ describe('split G2 Green and unipotent values in good characteristic', () => {
     for (const p of [2, 3]) expect(() => unipotentClasses(G, p)).toThrow(/good characteristic/);
     for (const field of [2, 3, 4, 9])
       expect(() => greenTable(G, field)).toThrow(/good characteristic/);
-    for (const field of [5, 11, 17]) {
-      expect(() => greenTable(G, field)).toThrow(/1 modulo 3/);
-      expect(() => unipotentValues(G, field)).toThrow(/1 modulo 3/);
-    }
     const uc = unipotentClasses(G, 5);
     expect(unipotentValues(uc, 25).characteristic).toBe(5);
     expect(() => unipotentValues(uc, 7)).toThrow(/characteristic/);

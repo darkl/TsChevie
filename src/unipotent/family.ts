@@ -19,8 +19,8 @@ export interface UnipotentFamily {
   readonly classPartitions: Matrix;
   readonly characterPartitions: Matrix;
   readonly torusPartitions: Matrix;
-  readonly green: readonly (readonly ValuePolynomial[])[];
-  readonly unipotent: readonly (readonly ValuePolynomial[])[];
+  table(kind: 'green' | 'unipotent', qMod3?: 1 | 2): readonly (readonly ValuePolynomial[])[];
+  residue(field?: FiniteField): 1 | 2 | undefined;
   readonly classSizes: readonly ValuePolynomial[];
-  validateField(field: FiniteField): void;
+  validateField(field: FiniteField, qMod3?: 1 | 2): void;
 }

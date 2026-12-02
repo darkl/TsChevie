@@ -36,7 +36,12 @@ assert.deepEqual(values.unipotentvalues(values.unipotentclasses(legacyG2,7),49).
 assert.equal(api.unipotentValues(G2).scalar[2][0].evaluate(7).toBigInt(),5719n);
 assert.equal(api.greenTable(G2,25).cardClass.reduce((s,x)=>s+x,0n),25n**12n);
 assert.equal(api.greenTable(G2).columnNames[4],'G2(a1)_(21)');
-assert.throws(()=>api.unipotentValues(G2,5),/1 modulo 3/);
+assert.deepEqual(api.unipotentValues(G2,5).scalar[2],[1085n,-40n,5n,0n,10n,-10n,0n]);
+assert.deepEqual(api.greenTable(G2,5).scalar[6],[0n,0n,0n,-25n,25n,-25n,0n]);
+assert.equal(api.greenTable(G2,125).qMod3,2);
+assert.equal(api.greenTable(G2,25).qMod3,1);
+assert.deepEqual(values.unipotentvalues(legacyG2,{qMod3:2}).specialize(5).scalar,api.unipotentValues(G2,5).scalar);
+assert.throws(()=>api.greenTable(G2,{qMod3:2}).specialize(7),/residue branch/);
 assert.throws(()=>api.greenTable(G2,3),/good characteristic/);
 await assert.rejects(import('tschevie/dist/index.js'),{code:'ERR_PACKAGE_PATH_NOT_EXPORTED'});
 console.log('Installed ESM root and subpath imports passed');
@@ -48,7 +53,7 @@ console.log('Installed ESM root and subpath imports passed');
 import { Coxeter, rootdatum, Rational, type Matrix } from 'tschevie';
 import { cartanmat } from 'tschevie/coxeter';
 import { RootDatum, type RootDatumCoset } from 'tschevie/rootdata';
-import { greenTable, unipotentValues, type ValuePolynomial } from 'tschevie/unipotent';
+import { greenTable, unipotentValues, type ValuePolynomial, type ValueTableOptions, type SymbolicValueTable } from 'tschevie/unipotent';
 const W:Coxeter=new Coxeter('A',3);
 const G:RootDatum=rootdatum('gl',3);
 const WF:RootDatumCoset=rootdatum('3D4');
@@ -61,6 +66,12 @@ const symbolicValue:ValuePolynomial=unipotentValues(rootdatum('gl',2)).scalar[0]
 const exceptionalValue:ValuePolynomial=unipotentValues(rootdatum('G2')).scalar[2][0];
 const exactValue:bigint=exceptionalValue.evaluate(7).toBigInt();
 const className:string=greenTable(rootdatum('G2')).columnNames[3];
+const branch:ValueTableOptions={qMod3:2};
+const negative:SymbolicValueTable=greenTable(rootdatum('G2'),branch);
+const residue:1|2|undefined=negative.qMod3;
+const negativeValue:bigint=negative.specialize(5).scalar[6][3];
+// @ts-expect-error G2 symbolic branches must be 1 or 2 modulo 3.
+greenTable(rootdatum('G2'),{qMod3:0});
 cartanmat('B',3);
 // @ts-expect-error The public lattice arrays are immutable.
 G.simpleroots[0][0]=1;

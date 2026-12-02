@@ -47,8 +47,8 @@ for (let i = 0; i < 8; i++)
 function combination(weights: readonly number[], column: number): LaurentPolynomial {
   return weights.reduce((sum, weight, i) => sum.add(X[i][column].mul(weight)), ZERO);
 }
-const green = Object.freeze([
-  ...Array.from({ length: 6 }, (_, j) =>
+const principalGreen = Object.freeze(
+  Array.from({ length: 6 }, (_, j) =>
     Object.freeze(
       Array.from({ length: 7 }, (_, c) =>
         combination(
@@ -58,20 +58,32 @@ const green = Object.freeze([
       ),
     ),
   ),
-  Object.freeze([...X[6]]),
-]);
-// The cuspidal Springer series corresponds to the Fourier transform of G2[1].
-const unipotent = Object.freeze(
-  Array.from({ length: 10 }, (_, i) => {
-    const weights = [...fourier.slice(0, 6).map((row) => row[i]), fourier[7][i]];
-    return Object.freeze(
-      Array.from(
-        { length: 7 },
-        (_, c) => new RationalLaurentPolynomial(combination(weights, c), 6),
-      ),
-    );
-  }),
 );
+function valueData(cuspidalSign: 1 | -1) {
+  const green = Object.freeze([
+    ...principalGreen,
+    Object.freeze(X[6].map((p) => p.mul(cuspidalSign))),
+  ]);
+  // Ucl.jl documents the negative cuspidal Frobenius trace for q == -1 mod 3.
+  // Apply it to the character-sheaf row before the same Fourier transform.
+  // The cuspidal Springer series corresponds to the Fourier row of G2[1].
+  const unipotent = Object.freeze(
+    Array.from({ length: 10 }, (_, i) => {
+      const weights = [...fourier.slice(0, 6).map((row) => row[i]), cuspidalSign * fourier[7][i]];
+      return Object.freeze(
+        Array.from(
+          { length: 7 },
+          (_, c) => new RationalLaurentPolynomial(combination(weights, c), 6),
+        ),
+      );
+    }),
+  );
+  return Object.freeze({ green, unipotent });
+}
+const tables = new Map<1 | 2, ReturnType<typeof valueData>>([
+  [1, valueData(1)],
+  [2, valueData(-1)],
+]);
 const orderWithoutUnipotentPart = q.pow(6).sub(1).mul(q.pow(2).sub(1));
 const subregularSize = q.pow(2).mul(orderWithoutUnipotentPart);
 const classSizes = Object.freeze([
@@ -135,8 +147,6 @@ export class G2UnipotentFamily implements UnipotentFamily {
   readonly classPartitions: Matrix = Object.freeze([]);
   readonly characterPartitions: Matrix = Object.freeze([]);
   readonly torusPartitions: Matrix = Object.freeze([]);
-  readonly green = green;
-  readonly unipotent = unipotent;
   readonly classSizes = classSizes;
 
   constructor(characteristic: number) {
@@ -144,10 +154,16 @@ export class G2UnipotentFamily implements UnipotentFamily {
       throw new RangeError('G2 value tables currently require good characteristic (p > 3)');
     Object.freeze(this);
   }
-  validateField(field: FiniteField): void {
+  table(kind: 'green' | 'unipotent', qMod3: 1 | 2 = 1) {
+    return tables.get(qMod3)![kind];
+  }
+  residue(field?: FiniteField): 1 | 2 {
+    return field && field.q % 3n === 2n ? 2 : 1;
+  }
+  validateField(field: FiniteField, qMod3?: 1 | 2): void {
     if (field.characteristic === 2 || field.characteristic === 3)
       throw new RangeError('G2 value tables currently require good characteristic (p > 3)');
-    if (field.q % 3n !== 1n)
-      throw new RangeError('G2 generic value tables currently require q congruent to 1 modulo 3');
+    if (qMod3 !== undefined && this.residue(field) !== qMod3)
+      throw new RangeError('Field size conflicts with the selected G2 residue branch');
   }
 }

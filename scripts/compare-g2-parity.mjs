@@ -9,8 +9,8 @@ export async function compareG2Oracle(output) {
     .split(/\r?\n/)
     .filter((line) => line.startsWith(prefix))
     .map((line) => JSON.parse(line.slice(prefix.length)));
-  if (records.length !== 16)
-    throw new Error(`Expected 16 split G2 oracle cases, received ${records.length}`);
+  if (records.length !== 32)
+    throw new Error(`Expected 32 split G2 oracle cases, received ${records.length}`);
   await withInstalledPackage(async (consumer) => {
     await writeFile(join(consumer, 'g2-oracle.json'), JSON.stringify(records));
     await writeFile(
