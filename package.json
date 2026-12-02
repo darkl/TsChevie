@@ -1,0 +1,57 @@
+{
+  "name": "tschevie",
+  "version": "0.1.0",
+  "description": "Typed foundations for a modern CHEVIE implementation",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/darkl/TsChevie.git"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "files": [
+    "dist",
+    "src",
+    "LICENSE",
+    "LICENSES",
+    "NOTICE",
+    "README.md",
+    "docs/coverage.md",
+    "docs/provenance.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./coxeter": {
+      "types": "./dist/coxeter/index.d.ts",
+      "import": "./dist/coxeter/index.js"
+    },
+    "./rootdata": {
+      "types": "./dist/rootdata/index.d.ts",
+      "import": "./dist/rootdata/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "coverage": "vitest run --coverage",
+    "test:package": "node scripts/test-package.mjs",
+    "test:parity": "node scripts/test-parity.mjs",
+    "check": "npm run build && npm test && npm run test:package",
+    "prepare": "npm run build",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "@vitest/coverage-v8": "4.0.14",
+    "prettier": "3.6.2",
+    "typescript": "5.9.3",
+    "vitest": "4.0.14"
+  }
+}
