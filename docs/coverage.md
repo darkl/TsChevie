@@ -36,8 +36,8 @@ In particular, legacy root datum support is incomplete.
 | Central tori               | Rectangular and empty root matrices, saturated central character/cocharacter lattices, coupled central directions                                                              | GL3, even GPin, CE6/CE7, products, and nontrivial pure torus actions                                                                                                      |
 | Frobenius                  | Positive-chamber normalization, full ambient action, paired cocharacter action, inverse root permutation                                                                       | Triality, unitary groups, twisted classical/exceptional forms, central actions, and finite-order tori                                                                     |
 
-The unit suite has 255 tests. V8 coverage includes every implementation module:
-**96.25% lines, 95.32% statements, 96.91% functions, 89.80% branches**.
+The unit suite has 432 tests. V8 coverage includes every implementation module:
+**96.20% lines, 95.28% statements, 96.91% functions, 89.84% branches**.
 CI enforces minimums of 90/85/85/80 percent respectively. Live oracle checks
 are separate from these unit coverage figures.
 
@@ -53,6 +53,33 @@ The compatibility facade was also compared with the legacy implementation on
 permutations. Green/unipotent values also match the existing entry point in
 28 GL2–GL8/PGL2–PGL8 field cases. A live GAP3/CHEVIE G2 smoke check agreed on the Cartan matrix and
 complete root ordering. The full root datum specification is Chevie.jl.
+
+## Committed exact polynomial parity
+
+Ordinary unit tests and CI read the committed fixtures under `test/fixtures/oracles`.
+They compare symbolic coefficients and Laurent exponents directly in the canonical
+exact basis `(1,zeta3)`. Numeric evaluation is supplemental. The installed API
+passes the same fixture checks after installation in a separate consumer.
+
+| Fixture                                            | Cases | Symbolic cases |
+| -------------------------------------------------- | ----: | -------------: |
+| Type A baseline, GL₂–GL₈/PGL₂–PGL₈                 |   112 |             14 |
+| Higher type A, GL₉/PGL₁₀                           |     6 |              2 |
+| Split B/C, including higher ranks and central tori |    55 |             11 |
+| G₂, good characteristic and both q residues        |    32 |              8 |
+| G₂, characteristic 2 and both q residues           |    14 |              2 |
+| G₂, characteristic 3                               |     8 |              1 |
+| Total                                              |   227 |             38 |
+
+All 172 earlier value cases are retained exactly; B/C adds 55. The installed
+fixture check performs 30,292 symbolic polynomial comparisons and 149,089
+nonzero exact coefficient comparisons, including class-size polynomials.
+Every file records the pinned upstream revision, case parameters and row/column
+conventions. Rational signs and denominators are normalized; exponents are
+sorted and zeros omitted. Q(ζ₃) coefficients use the declared exact basis and
+relation. Equivalent term orders and coefficient representations are regressions.
+Julia regeneration and full live parity are explicit steps; ordinary CI does
+not start Julia. See [fixture instructions](../test/fixtures/README.md).
 
 ## Rank-generic type A
 
@@ -107,7 +134,7 @@ Independent rational arithmetic checks all 1,824 numeric specializations. The
 q ≡ −1 branch uses the documented negative subregular cuspidal Frobenius trace
 before the source Fourier transform; the regular C₂ trace is unchanged.
 Unit regressions cover the complete q=2 Green table and q=2,4 unipotent tables.
-No broader arithmetic or generated fixture collection is needed.
+Exact symbolic and numeric characteristic-2 reference cases are committed as fixtures.
 
 ## Split G₂ in characteristic 3
 
@@ -132,7 +159,7 @@ call, and symbolic specialization. All 1,440 exact entries match the pinned
 Chevie.jl. Independent rational-coordinate arithmetic checks all 1,260 numeric
 specializations. Geometric and Springer metadata are also characterized against
 the source. Unit regressions check the complete q=3 matrices and API boundaries.
-No generated reference fixture collection is bundled.
+Exact characteristic-3 reference coefficients and numeric cases are committed under `test/fixtures/oracles`.
 
 ## Root datum conventions and names
 
@@ -178,7 +205,12 @@ npm run format:check
 npm run build
 npm run coverage
 npm run test:package
+npm run test:fixtures
+```
 
+The separate live oracle requires the pinned Julia environment:
+
+```sh
 git clone https://github.com/jmichel7/Chevie.jl.git .upstream-chevie
 git -C .upstream-chevie checkout --detach 00aacd4d90da277a3ea1567802c254d94c052cc9
 julia --project=.upstream-chevie -e 'using Pkg; Pkg.instantiate()'
@@ -199,8 +231,7 @@ and characteristic-3 table oracles plus `scripts/oracles/cyclotomic3.jl` in one 
 process. The latter compares 64 scalar and eight Laurent cases with
 `node scripts/compare-cyclotomic3-parity.mjs <file>`: 552 exact operations,
 including conjugation, norms, inverses, Laurent division, and large evaluations.
-Ordinary tests need only Node; no existing
-fixture collection, Julia installation, or GAP installation is required. For the
+Ordinary tests use the committed fixtures and need only Node. For the
 characteristic-3 tables, redirect the fixed driver output to a
 temporary file and run `node scripts/compare-g2-characteristic3-parity.mjs <file>`.
 For characteristic 2, use `scripts/oracles/g2-characteristic2.jl` and

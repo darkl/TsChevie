@@ -113,7 +113,7 @@ constructs the graded regular character, and solves the Lusztig–Shoji
 intersection-cohomology factorization with exact Laurent arithmetic. It follows
 the conventions
 of the MIT [Chevie.jl Ucl module](https://github.com/jmichel7/Chevie.jl/blob/00aacd4d90da277a3ea1567802c254d94c052cc9/src/Ucl.jl).
-Exact B/C reference polynomials are committed under `test/fixtures/oracles`.
+Exact A, B/C and G₂ reference polynomials are committed under `test/fixtures/oracles`.
 Ordinary tests compare their sparse canonical coefficients and Laurent exponents;
 Julia generation remains separate.
 

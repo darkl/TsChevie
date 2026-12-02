@@ -22,7 +22,7 @@ import {fixtureFiles,verifyFixtureCase,verifyFixtureInventory} from './fixtures/
 let cases=0,symbolic=0,polynomials=0,coefficients=0,entries=0;
 for(const file of fixtureFiles){const fixture=JSON.parse(readFileSync(new URL('./fixtures/oracles/'+file,import.meta.url),'utf8'));verifyFixtureInventory(file,fixture);
  for(const expected of fixture.cases){const count=verifyFixtureCase(api,fixture,expected);cases++;if(expected.fieldSize==='symbolic')symbolic++;polynomials+=count.polynomials;coefficients+=count.coefficients;entries+=count.entries;}}
-console.log('Installed exact fixtures passed: '+cases+' cases, '+symbolic+' symbolic tables, '+polynomials+' polynomial comparisons, '+coefficients+' nonzero exact coefficient comparisons, '+entries+' matrix entries');
+console.log('Installed exact fixtures passed: '+cases+' cases, '+symbolic+' symbolic cases, '+polynomials+' polynomial comparisons, '+coefficients+' nonzero exact coefficient comparisons, '+entries+' matrix entries');
 `,
   );
   console.log(

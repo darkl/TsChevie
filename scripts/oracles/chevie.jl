@@ -1,4 +1,4 @@
-# Original live oracle driver. No upstream tables or generated fixtures are bundled.
+# Fixed live root datum oracle driver.
 using Chevie
 
 escapejson(s)=replace(replace(replace(s,"\\"=>"\\\\"),"\""=>"\\\""),"\n"=>"\\n")

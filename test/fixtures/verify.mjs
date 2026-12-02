@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import { canonicalPolynomial, canonicalCoefficient } from './canonical.mjs';
 export const revision = '00aacd4d90da277a3ea1567802c254d94c052cc9';
-export const fixtureManifest = { 'classical-bc.json': { cases: 55, symbolic: 11 } };
+export const fixtureManifest = {
+  'classical-bc.json': { cases: 55, symbolic: 11 },
+  'type-a.json': { cases: 112, symbolic: 14 },
+  'type-a-higher.json': { cases: 6, symbolic: 2 },
+  'g2-good.json': { cases: 32, symbolic: 8 },
+  'g2-characteristic2.json': { cases: 14, symbolic: 2 },
+  'g2-characteristic3.json': { cases: 8, symbolic: 1 },
+};
 export const fixtureFiles = Object.keys(fixtureManifest);
 export function verifyFixtureInventory(file, fixture) {
   assert.equal(fixture.cases.length, fixtureManifest[file].cases);

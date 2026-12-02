@@ -1,4 +1,4 @@
-# Original fixed Green/unipotent oracle job; no generated fixture tables are shipped.
+# Fixed type A Green/unipotent oracle job; also used by the explicit fixture exporter.
 using Chevie
 
 green_escape(s)=replace(replace(replace(s,"\\"=>"\\\\"),"\""=>"\\\""),"\n"=>"\\n")

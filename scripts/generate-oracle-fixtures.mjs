@@ -27,7 +27,19 @@ const conventions = {
   'g2-characteristic3.json':
     'Split G2, characteristic 3. Green Springer ranks 2,0,0,0; upstream ten-character unipotent order and nine rational class columns. The source C3 generator is zeta3; coefficients use the basis (1,zeta3), with zeta3^2+zeta3+1=0.',
 };
+function stable(value) {
+  if (Array.isArray(value)) return value.map(stable);
+  if (value !== null && typeof value === 'object')
+    return Object.fromEntries(
+      Object.keys(value)
+        .sort()
+        .map((key) => [key, stable(value[key])]),
+    );
+  return value;
+}
 export async function writeOracleFixtures(output, { only } = {}) {
+  if (only && !jobs.some(([, file]) => file === only))
+    throw new Error('Unknown fixture target: ' + only);
   const provenance = output
     .split(/\r?\n/)
     .find((line) => line.startsWith('TSCHEVIE_FIXTURE_SOURCE '));
@@ -73,10 +85,10 @@ export async function writeOracleFixtures(output, { only } = {}) {
     const header = JSON.stringify(metadata, null, 2).slice(0, -2);
     await writeFile(
       join(directory, file),
-      `${header},\n  "cases": [\n${cases.map((e) => '    ' + JSON.stringify(e)).join(',\n')}\n  ]\n}\n`,
+      `${header},\n  "cases": [\n${cases.map((e) => '    ' + JSON.stringify(stable(e))).join(',\n')}\n  ]\n}\n`,
     );
     console.log(
-      `Wrote ${file}: ${cases.length} cases, ${cases.filter((e) => e.fieldSize === 'symbolic').length} full symbolic tables`,
+      `Wrote ${file}: ${cases.length} cases, ${cases.filter((e) => e.fieldSize === 'symbolic').length} symbolic cases`,
     );
   }
 }
