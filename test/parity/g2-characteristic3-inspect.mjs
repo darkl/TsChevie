@@ -1,0 +1,160 @@
+// The small characteristic-3 expectations follow MIT Chevie.jl src/Ucl.jl.
+// Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { Rational, rootdatum, greenTable, unipotentValues, unipotentClasses } from 'tschevie';
+
+const records = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+const generic = records.find((row) => row.fieldSize === 'symbolic');
+assert(generic);
+assert.equal(records.filter((row) => row.fieldSize === 'symbolic').length, 1);
+const expectedClasses = [
+  [0, 0],
+  [1, 0],
+  [2, 0],
+  [3, 0],
+  [3, 1],
+  [4, 0],
+  [4, 1],
+  [4, 2],
+  [5, 0],
+];
+const expectedLabels = [
+  '1',
+  'A_1',
+  '\\tilde A_1',
+  'G_2(a_1)',
+  'G_2(a_1)_(2)',
+  'G_2',
+  'G_2_(\\zeta_3)',
+  'G_2_(\\zeta_3^2)',
+  '(\\tilde A_1)_3',
+];
+const expectedGeometry = [
+  ['1', 0, 6, 1],
+  ['A_1', 6, 3, 1],
+  ['\\tilde A_1', 8, 2, 1],
+  ['G_2(a_1)', 10, 1, 2],
+  ['G_2', 12, 0, 3],
+  ['(\\tilde A_1)_3', 6, 3, 1],
+];
+function fraction(value) {
+  const [n, d = '1'] = value.split('/');
+  const result = new Rational(BigInt(n), BigInt(d));
+  assert.equal(result.toString(), value, 'Canonical exact rational coordinate');
+  return result;
+}
+// Verify each coordinate's specialization independently with public rational arithmetic.
+// A pair here is an oracle interchange format, not a public cyclotomic scalar type.
+function evaluate(poly, q) {
+  assert(Number.isSafeInteger(poly.valuation));
+  let a = new Rational(0),
+    b = new Rational(0);
+  for (let i = poly.coefficients.length - 1; i >= 0; i--) {
+    a = a.mul(q).add(fraction(poly.coefficients[i].a));
+    b = b.mul(q).add(fraction(poly.coefficients[i].b));
+  }
+  const power = q ** BigInt(Math.abs(poly.valuation));
+  if (poly.valuation < 0) {
+    a = a.div(power);
+    b = b.div(power);
+  } else {
+    a = a.mul(power);
+    b = b.mul(power);
+  }
+  return { a: a.toString(), b: b.toString() };
+}
+let entries = 0,
+  specializations = 0;
+const G = rootdatum('G2');
+for (const row of records) {
+  assert.equal(row.characteristic, 3);
+  assert.deepEqual(row.basis, ['1', 'zeta3']);
+  assert.equal(row.relation, 'zeta3^2+zeta3+1=0');
+  assert.deepEqual(row.classes, expectedClasses);
+  assert.deepEqual(row.columnNames, expectedLabels);
+  assert.deepEqual(
+    row.geometricClasses.map((c) => [c.name, c.dimension, c.dimBu, c.componentGroupOrder]),
+    expectedGeometry,
+  );
+  assert.deepEqual(
+    row.springerSeries.map((s) => s.relativeRank),
+    [2, 0, 0, 0],
+  );
+  assert.deepEqual(
+    row.springerSeries.map((s) => s.localSystems),
+    [
+      [
+        [4, 0],
+        [0, 0],
+        [5, 0],
+        [1, 0],
+        [3, 1],
+        [2, 0],
+      ],
+      [[3, 0]],
+      [[4, 1]],
+      [[4, 2]],
+    ],
+  );
+  for (const [kind, size] of [
+    ['green', 9],
+    ['unipotent', 10],
+  ]) {
+    assert.equal(row[kind].length, size);
+    assert(row[kind].every((values) => values.length === 9));
+    entries += size * 9;
+  }
+  assert.equal(row.classSizes.length, 9);
+  entries += 9;
+  if (row.fieldSize === 'symbolic') continue;
+  const q = BigInt(row.fieldSize);
+  for (const kind of ['green', 'unipotent']) {
+    for (let i = 0; i < row[kind].length; i++)
+      for (let j = 0; j < 9; j++) {
+        assert.deepEqual(
+          row[kind][i][j],
+          evaluate(generic[kind][i][j], q),
+          `q=${q}: ${kind}[${i},${j}]`,
+        );
+        specializations++;
+      }
+  }
+  for (let j = 0; j < 9; j++) {
+    assert.deepEqual(row.classSizes[j], evaluate(generic.classSizes[j], q));
+    specializations++;
+  }
+  const order = q ** 6n * (q ** 6n - 1n) * (q ** 2n - 1n);
+  const sizes = [
+    1n,
+    q ** 6n - 1n,
+    order / q ** 6n,
+    order / (2n * q ** 4n),
+    order / (2n * q ** 4n),
+    order / (3n * q ** 2n),
+    order / (3n * q ** 2n),
+    order / (3n * q ** 2n),
+    q ** 6n - 1n,
+  ];
+  assert.deepEqual(
+    row.classSizes,
+    sizes.map((x) => ({ a: String(x), b: '0' })),
+  );
+  assert.equal(
+    sizes.reduce((s, x) => s + x, 0n),
+    q ** 12n,
+  );
+  assert.deepEqual(row.green[7][6], { a: '0', b: String(q) });
+  assert.deepEqual(row.green[7][7], { a: String(-q), b: String(-q) });
+  assert.deepEqual(row.unipotent[8][6], { a: String((-2n * q) / 3n), b: String(-q) });
+  assert.deepEqual(row.unipotent[8][7], { a: String(q / 3n), b: String(q) });
+  for (const table of [greenTable, unipotentValues])
+    assert.throws(
+      () => table(G, q),
+      /characteristic 3 requires exact Q\(zeta3\) scalars and Laurent polynomials/,
+    );
+}
+assert.throws(() => unipotentClasses(G, 3), /characteristic 3 requires exact Q\(zeta3\)/);
+console.log(
+  `Characteristic-3 G2 reference inventory verified: ${records.length} cases, ${entries} exact reference entries, ${specializations} independent specialization checks; installed API reports the missing Q(zeta3) dependency. Characteristic-3 value support remains unimplemented.`,
+);

@@ -25,7 +25,9 @@ greenTable(G2, { qMod3: 2 }).scalar[6][3].toString(); // '-q^2'
 ```
 
 [Green/value conventions and scope](docs/green-values.md) describe labels,
-characteristics, exact arithmetic, and current limits. The package also provides
+characteristics, exact arithmetic, and current limits. Characteristic-3 G₂ remains
+unsupported; its exact coefficient requirements are recorded in the coverage
+inventory. The package also provides
 finite crystallographic Coxeter operations and full integral root data.
 
 Import from `tschevie`, `tschevie/coxeter`, `tschevie/rootdata`, or `tschevie/unipotent`. All root,

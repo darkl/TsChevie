@@ -32,8 +32,8 @@ In particular, legacy root datum support is incomplete.
 | Central tori               | Rectangular and empty root matrices, saturated central character/cocharacter lattices, coupled central directions                                                              | GL3, even GPin, CE6/CE7, products, and nontrivial pure torus actions                                                                                                      |
 | Frobenius                  | Positive-chamber normalization, full ambient action, paired cocharacter action, inverse root permutation                                                                       | Triality, unitary groups, twisted classical/exceptional forms, central actions, and finite-order tori                                                                     |
 
-The unit suite has 116 tests. V8 coverage includes every implementation module:
-**94.74% lines, 93.95% statements, 95.23% functions, 88.74% branches**.
+The unit suite has 124 tests. V8 coverage includes every implementation module:
+**94.75% lines, 93.96% statements, 95.24% functions, 88.66% branches**.
 CI enforces minimums of 90/85/85/80 percent respectively. Live oracle checks
 are separate from these unit coverage figures.
 
@@ -49,6 +49,32 @@ The compatibility facade was also compared with the legacy implementation on
 permutations. Green/unipotent values also match the existing entry point in
 28 GL2–GL8/PGL2–PGL8 field cases. A live GAP3/CHEVIE G2 smoke check agreed on the Cartan matrix and
 complete root ordering. The full root datum specification is Chevie.jl.
+
+## Characteristic-3 G₂ reference checkpoint
+
+This is reference characterization; the TypeScript characteristic-3 value API
+remains unimplemented. The pinned Chevie.jl process gives six geometric classes,
+nine rational classes, a 9×9 Green table, a 10×9 unipotent table, and four Springer
+series with relative ranks 2, 0, 0, 0. The subregular component group becomes C₂,
+the regular component group becomes C₃, and the geometric class `(~A1)_3` appears.
+Rational columns are `1, A1, ~A1, G2(a1), G2(a1)_(2), G2, G2_(ζ3),
+G2_(ζ3²), (~A1)_3`.
+
+The coefficient field is Q(ζ₃), where ζ₃² + ζ₃ + 1 = 0. At q=3 the reference
+contains the Green value 3ζ₃ and the unipotent value −2−3ζ₃. These cannot be
+represented by the current bigint numeric table type or rational Laurent
+polynomials. Implementing this case requires exact cyclotomic scalars and
+Laurent coefficients, a compatible numeric scalar contract, and the
+characteristic-specific class and Springer data. Public entry points report
+this missing dependency explicitly.
+
+`scripts/oracles/g2-characteristic3.jl` exports exact coordinates `a + b*ζ3`
+for the generic tables and q=3,9,27,81,243,729,3³⁰. The installed inventory
+checker verifies all rational class labels, geometric and Springer metadata,
+class sizes, 1,440 exact reference entries, and 1,260 independent coordinate
+specializations using rational arithmetic. It also checks the public API's
+explicit unsupported-case diagnostic. These checks are not characteristic-3
+TypeScript table parity. No generated reference collection is bundled.
 
 ## Root datum conventions and names
 
@@ -110,9 +136,11 @@ installs and tests the real package. The fixed Green drivers are
 `scripts/compare-green-parity.mjs` and `scripts/compare-g2-parity.mjs`; the latter
 checks every entry and rational class label in all 32 G₂ cases, including the
 documented negative-residue cuspidal Frobenius sign before the Fourier transform.
-`scripts/oracles/all.jl` batches all three
-drivers in one loaded Julia process. Ordinary tests need only Node; no existing
-fixture collection, Julia installation, or GAP installation is required.
+`scripts/oracles/all.jl` batches these parity drivers and the characteristic-3
+reference inventory in one loaded Julia process. Ordinary tests need only Node; no existing
+fixture collection, Julia installation, or GAP installation is required. For the
+characteristic-3 reference checkpoint, redirect the fixed driver output to a
+temporary file and run `node scripts/inspect-g2-characteristic3.mjs <file>`.
 
 ## Remaining gaps
 

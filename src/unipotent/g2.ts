@@ -109,6 +109,15 @@ const geometricClasses = Object.freeze(
   ),
 );
 
+function requireSupportedCharacteristic(p: number): void {
+  if (p === 3)
+    throw new RangeError(
+      'G2 characteristic 3 requires exact Q(zeta3) scalars and Laurent polynomials; value tables currently require good characteristic (p > 3)',
+    );
+  if (p === 2)
+    throw new RangeError('G2 value tables currently require good characteristic (p > 3)');
+}
+
 export class G2UnipotentFamily implements UnipotentFamily {
   readonly geometricClasses: readonly UnipotentClass[] = geometricClasses;
   readonly rationalClasses = Object.freeze(
@@ -150,8 +159,7 @@ export class G2UnipotentFamily implements UnipotentFamily {
   readonly classSizes = classSizes;
 
   constructor(characteristic: number) {
-    if (characteristic === 2 || characteristic === 3)
-      throw new RangeError('G2 value tables currently require good characteristic (p > 3)');
+    requireSupportedCharacteristic(characteristic);
     Object.freeze(this);
   }
   table(kind: 'green' | 'unipotent', qMod3: 1 | 2 = 1) {
@@ -161,8 +169,7 @@ export class G2UnipotentFamily implements UnipotentFamily {
     return field && field.q % 3n === 2n ? 2 : 1;
   }
   validateField(field: FiniteField, qMod3?: 1 | 2): void {
-    if (field.characteristic === 2 || field.characteristic === 3)
-      throw new RangeError('G2 value tables currently require good characteristic (p > 3)');
+    requireSupportedCharacteristic(field.characteristic);
     if (qMod3 !== undefined && this.residue(field) !== qMod3)
       throw new RangeError('Field size conflicts with the selected G2 residue branch');
   }

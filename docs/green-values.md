@@ -91,8 +91,14 @@ q ≡ −1 at q = 5, 11, 17, 23, 125, 1331, 5²¹. Recorded characteristics 5, 7
 entries, including class sizes and rational class labels.
 
 Characteristics 2 and 3 change the class/Springer data and remain rejected.
-The characteristic-zero symbolic tables describe the stated good-characteristic
-range.
+The characteristic-3 reference has non-real Q(ζ₃) entries, including 3ζ₃ and
+−2−3ζ₃ at q=3. Exact cyclotomic scalars, Laurent coefficients, and a compatible
+numeric value type are prerequisites for that implementation. Its six geometric
+and nine rational classes and complete reference tables are characterized in
+[the coverage inventory](coverage.md#characteristic-3-g₂-reference-checkpoint).
+The installed API reports the missing dependency; this reference inventory does
+not provide characteristic-3 table support. The characteristic-zero symbolic
+tables describe the stated good-characteristic range.
 
 The live oracle compares both symbolic coefficients and specializations for
 GL2–GL8 and PGL2–PGL8 at q = 2, 3, 4, 5, 7, 8, 9, including class sizes

@@ -42,7 +42,9 @@ assert.equal(api.greenTable(G2,125).qMod3,2);
 assert.equal(api.greenTable(G2,25).qMod3,1);
 assert.deepEqual(values.unipotentvalues(legacyG2,{qMod3:2}).specialize(5).scalar,api.unipotentValues(G2,5).scalar);
 assert.throws(()=>api.greenTable(G2,{qMod3:2}).specialize(7),/residue branch/);
-assert.throws(()=>api.greenTable(G2,3),/good characteristic/);
+assert.throws(()=>api.greenTable(G2,3),/characteristic 3 requires exact Q\\(zeta3\\) scalars and Laurent polynomials/);
+assert.throws(()=>api.unipotentValues(G2,9),/characteristic 3 requires exact Q\\(zeta3\\)/);
+assert.throws(()=>values.unipotentclasses(legacyG2,3),/characteristic 3 requires exact Q\\(zeta3\\)/);
 await assert.rejects(import('tschevie/dist/index.js'),{code:'ERR_PACKAGE_PATH_NOT_EXPORTED'});
 console.log('Installed ESM root and subpath imports passed');
 `,

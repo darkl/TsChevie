@@ -31,3 +31,9 @@ MIT Chevie.jl `src/Ucl.jl` at the pinned revision. The live oracle identifies th
 cuspidal Springer row through upstream metadata and applies its documented sign
 before the upstream Fourier contribution. Both residues retain upstream rational
 class labels; generated oracle outputs remain temporary comparison artifacts.
+
+The characteristic-3 G2 checkpoint runs the same pinned MIT Chevie.jl externally.
+Its exact reference coordinates, class labels, and Springer metadata are exported
+only to temporary comparison artifacts. The small regression identities follow
+`src/Ucl.jl` and `src/tbl/weylg2.jl`, with the existing license and source credits
+retained. No characteristic-3 runtime table collection is transplanted.
