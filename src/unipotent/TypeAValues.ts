@@ -14,9 +14,11 @@ export interface TypeAValueData {
   readonly unipotent: readonly (readonly LaurentPolynomial[])[];
   readonly classSizes: readonly LaurentPolynomial[];
 }
+
 function freezeRows(rows: LaurentPolynomial[][]): readonly (readonly LaurentPolynomial[])[] {
   return Object.freeze(rows.map((row) => Object.freeze(row)));
 }
+
 const cache = new Map<number, TypeAValueData>();
 
 /**
@@ -28,25 +30,39 @@ const cache = new Map<number, TypeAValueData>();
  */
 export function typeAValueData(n: number): TypeAValueData {
   const cached = cache.get(n);
-  if (cached) return cached;
+
+  if (cached) {
+    return cached;
+  }
+
   const data = symmetricCharacterData(n),
     partitions = data.partitions;
   const b = partitions.map(partitionStatistic),
     N = (n * (n - 1)) / 2;
   let numerator = ONE;
-  for (let i = 1; i <= n; i++) numerator = numerator.mul(q.pow(i).sub(1));
+
+  for (let i = 1; i <= n; i++) {
+    numerator = numerator.mul(q.pow(i).sub(1));
+  }
+
   const regularCharacters = partitions.map((partition) =>
     numerator.divExact(partition.reduce((p, part) => p.mul(q.pow(part).sub(1)), ONE)),
   );
   const pairing = greenPairing({ ...data, gradedRegular: regularCharacters }, N);
   const factors = greenFactorization(pairing, b, 2 * N);
+
   const integral = (p: ValuePolynomial): LaurentPolynomial => {
     if (p instanceof RationalLaurentPolynomial) {
-      if (p.denominator !== 1n) throw new Error('Nonintegral type A coefficient');
+      if (p.denominator !== 1n) {
+        throw new Error('Nonintegral type A coefficient');
+      }
+
       return p.numerator;
     }
+
     return p;
   };
+
   const unipotent = factors.X.map((row) => row.map(integral));
   const green = transformGreenRows(
     unipotent,
@@ -59,5 +75,6 @@ export function typeAValueData(n: number): TypeAValueData {
     classSizes: Object.freeze(classSizes),
   });
   cache.set(n, result);
+
   return result;
 }

@@ -3,28 +3,67 @@ import { bipartitions, type Bipartition } from './ClassicalSymbols.js';
 import { factorial, partitionCentralizer, rimHooks } from './SymmetricCharacters.js';
 
 const characters = new Map<string, bigint>();
+
 /** Murnaghan–Nakayama for C2 wreath S_n, with the color sign on negative cycles. */
 export function signedCharacter(pair: Bipartition, cycles: Bipartition): bigint {
-  if (cycles[0].length + cycles[1].length === 0)
-    return pair[0].length + pair[1].length === 0 ? 1n : 0n;
+  if (cycles[0].length + cycles[1].length === 0) {
+    if (pair[0].length + pair[1].length === 0) {
+      return 1n;
+    } else {
+      return 0n;
+    }
+  }
+
   const key = JSON.stringify([pair, cycles]),
     cached = characters.get(key);
-  if (cached !== undefined) return cached;
-  const positive = cycles[0].length > 0,
-    length = (positive ? cycles[0] : cycles[1])[0];
-  const rest: Bipartition = positive
-    ? [cycles[0].slice(1), cycles[1]]
-    : [cycles[0], cycles[1].slice(1)];
+
+  if (cached !== undefined) {
+    return cached;
+  }
+
+  const positive = cycles[0].length > 0;
+  let length: number;
+  let rest: Bipartition;
+
+  if (positive) {
+    length = cycles[0][0];
+    rest = [cycles[0].slice(1), cycles[1]];
+  } else {
+    length = cycles[1][0];
+    rest = [cycles[0], cycles[1].slice(1)];
+  }
+
   let value = 0n;
-  for (const component of [0, 1])
+
+  for (const component of [0, 1]) {
     for (const hook of rimHooks(pair[component], length)) {
-      const next: Bipartition = component === 0 ? [hook.inner, pair[1]] : [pair[0], hook.inner];
-      const sign = (hook.height % 2 === 0 ? -1n : 1n) * (!positive && component === 1 ? -1n : 1n);
+      let next: Bipartition;
+
+      if (component === 0) {
+        next = [hook.inner, pair[1]];
+      } else {
+        next = [pair[0], hook.inner];
+      }
+
+      let sign = 1n;
+
+      if (hook.height % 2 === 0) {
+        sign = -1n;
+      }
+
+      if (!positive && component === 1) {
+        sign = -sign;
+      }
+
       value += sign * signedCharacter(next, rest);
     }
+  }
+
   characters.set(key, value);
+
   return value;
 }
+
 export interface SignedCharacterData {
   readonly partitions: readonly Bipartition[];
   readonly characters: readonly (readonly bigint[])[];
@@ -33,13 +72,22 @@ export interface SignedCharacterData {
   readonly gradedRegular: readonly LaurentPolynomial[];
 }
 const cache = new Map<number, SignedCharacterData>();
+
 export function signedCharacterData(rank: number): SignedCharacterData {
   const cached = cache.get(rank);
-  if (cached) return cached;
+
+  if (cached) {
+    return cached;
+  }
+
   const partitions = bipartitions(rank),
     order = 2n ** BigInt(rank) * factorial(rank);
   let numerator = ONE;
-  for (let i = 1; i <= rank; i++) numerator = numerator.mul(q.pow(2 * i).sub(1));
+
+  for (let i = 1; i <= rank; i++) {
+    numerator = numerator.mul(q.pow(2 * i).sub(1));
+  }
+
   const result = Object.freeze({
     partitions,
     order,
@@ -69,5 +117,6 @@ export function signedCharacterData(rank: number): SignedCharacterData {
     ),
   });
   cache.set(rank, result);
+
   return result;
 }

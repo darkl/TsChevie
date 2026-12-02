@@ -26,12 +26,14 @@ for exact comparison rules, pinned sources and regeneration.
 | Frobenius                  | Positive-chamber normalization, full ambient action, paired cocharacter action, inverse root permutation                                                                       | Triality, unitary groups, twisted classical/exceptional forms, central actions, and finite-order tori                                                                     |
 
 The unit suite has 795 tests. V8 coverage includes every implementation module:
-**98.13% lines, 97.20% statements, 98.96% functions, 92.56% branches**.
+**96.43% lines, 96.88% statements, 98.96% functions, 92.50% branches**.
 CI enforces minimums of 90/85/85/80 percent respectively. Live oracle checks
 are separate from these unit coverage figures. The documentation gate follows
 all four package entry points and checks 184 declarations, including 145 public
 callable declarations, in source and installed editor-hover metadata. README,
-focused guide and JSDoc examples are executed and type-checked.
+focused guide and JSDoc examples are executed and type-checked. The source-quality
+gate checks braced control flow, explicit public signatures and precise source
+and declaration types, including inferred results from library calls.
 
 The installed public API passed **173 full root datum cases and 3,284 comparison
 checks** against [Chevie.jl at the pinned revision](https://github.com/jmichel7/Chevie.jl/tree/00aacd4d90da277a3ea1567802c254d94c052cc9).
@@ -264,6 +266,7 @@ low-dimensional aliases outside these domains remain gaps.
 npm ci --ignore-scripts
 npm run format:check
 npm run build
+npm run test:quality
 npm run coverage
 npm run test:package
 npm run test:fixtures

@@ -14,12 +14,15 @@ const X = [
   ...characterSheaves.map((row) => [...row, row[6]]),
   [ZERO, ZERO, ZERO, ZERO, ZERO, ZERO, q, q.neg()],
 ];
+
 function combination(weights: readonly number[], column: number): LaurentPolynomial {
   return weights.reduce((sum, weight, i) => sum.add(X[i][column].mul(weight)), ZERO);
 }
+
 function rows<T>(data: readonly (readonly T[])[]): readonly (readonly T[])[] {
   return Object.freeze(data.map((row) => Object.freeze([...row])));
 }
+
 const principalGreen = rows(
   Array.from({ length: 6 }, (_, j) =>
     Array.from({ length: 8 }, (_, c) =>
@@ -30,6 +33,7 @@ const principalGreen = rows(
     ),
   ),
 );
+
 function valueData(subregularSign: 1 | -1) {
   const green = rows([...principalGreen, X[6].map((p) => p.mul(subregularSign)), X[7]]);
   // The source Springer series select Fourier rows G2[1] and G2[-1].
@@ -53,8 +57,10 @@ function valueData(subregularSign: 1 | -1) {
       ),
     ),
   );
+
   return Object.freeze({ green, unipotent });
 }
+
 const tables = new Map<1 | 2, ReturnType<typeof valueData>>([
   [1, valueData(1)],
   [2, valueData(-1)],
@@ -96,16 +102,26 @@ export class G2Characteristic2UnipotentFamily
     super();
     Object.freeze(this);
   }
+
   table(kind: 'green' | 'unipotent', qMod3: 1 | 2 = 1) {
     return tables.get(qMod3)![kind];
   }
+
   residue(field?: FiniteField): 1 | 2 {
-    return field && field.q % 3n === 2n ? 2 : 1;
+    if (field && field.q % 3n === 2n) {
+      return 2;
+    } else {
+      return 1;
+    }
   }
+
   validateField(field: FiniteField, qMod3?: 1 | 2): void {
-    if (field.characteristic !== 2)
+    if (field.characteristic !== 2) {
       throw new RangeError('G2 characteristic-2 tables require a field of characteristic 2');
-    if (qMod3 !== undefined && this.residue(field) !== qMod3)
+    }
+
+    if (qMod3 !== undefined && this.residue(field) !== qMod3) {
       throw new RangeError('Field size conflicts with the selected G2 residue branch');
+    }
   }
 }

@@ -21,61 +21,102 @@ export class CyclotomicLaurentPolynomial {
    * The zero polynomial has coefficients [] and valuation 0.
    * @throws RangeError for nonintegral valuations, unsafe normalized exponents or invalid scalar inputs.
    */
-  constructor(coefficients: readonly Cyclotomic3Input[], valuation = 0) {
-    if (!Number.isInteger(valuation))
+  constructor(coefficients: readonly Cyclotomic3Input[], valuation: number = 0) {
+    if (!Number.isInteger(valuation)) {
       throw new RangeError('Polynomial valuation must be an integer');
-    if (!Number.isSafeInteger(valuation))
+    }
+
+    if (!Number.isSafeInteger(valuation)) {
       throw new RangeError('Polynomial valuation exceeds safe precision');
+    }
+
     const c = coefficients.map(Cyclotomic3.of);
     let first = 0,
       last = c.length;
-    while (first < last && c[first].isZero) first++;
-    while (last > first && c[last - 1].isZero) last--;
+
+    while (first < last && c[first].isZero) {
+      first++;
+    }
+
+    while (last > first && c[last - 1].isZero) {
+      last--;
+    }
+
     this.coefficients = Object.freeze(c.slice(first, last));
-    this.valuation = first === last ? 0 : valuation + first;
+
+    if (first === last) {
+      this.valuation = 0;
+    } else {
+      this.valuation = valuation + first;
+    }
+
     if (
       !Number.isSafeInteger(this.valuation) ||
       (!this.isZero && !Number.isSafeInteger(this.degree))
-    )
+    ) {
       throw new RangeError('Polynomial valuation exceeds safe precision');
+    }
+
     Object.freeze(this);
   }
+
   /**
    * Lift a rational Laurent polynomial or scalar into Q(zeta3)[q,q^-1] without approximation.
    */
   static of(value: CyclotomicPolynomialInput): CyclotomicLaurentPolynomial {
-    if (value instanceof CyclotomicLaurentPolynomial) return value;
-    if (value instanceof LaurentPolynomial || value instanceof RationalLaurentPolynomial)
+    if (value instanceof CyclotomicLaurentPolynomial) {
+      return value;
+    }
+
+    if (value instanceof LaurentPolynomial || value instanceof RationalLaurentPolynomial) {
       return new CyclotomicLaurentPolynomial(value.coefficients, value.valuation);
+    }
+
     return new CyclotomicLaurentPolynomial([value]);
   }
+
   /**
    * Whether the normalized coefficient array is empty.
    */
   get isZero(): boolean {
     return this.coefficients.length === 0;
   }
+
   /**
    * Largest exponent of a nonzero term; negative infinity for the zero polynomial.
    */
   get degree(): number {
-    return this.isZero ? -Infinity : this.valuation + (this.coefficients.length - 1);
+    if (this.isZero) {
+      return -Infinity;
+    } else {
+      return this.valuation + (this.coefficients.length - 1);
+    }
   }
+
   /**
    * Return the exact Q(zeta3) coefficient at an exponent, or zero outside the range.
    */
   coefficient(exponent: number): Cyclotomic3 {
     return this.coefficients[exponent - this.valuation] ?? SCALAR_ZERO;
   }
+
   /**
    * Return the exact sum after aligning Laurent exponents and lifting the operand.
    */
   add(value: CyclotomicPolynomialInput): CyclotomicLaurentPolynomial {
     const b = CyclotomicLaurentPolynomial.of(value);
-    if (this.isZero) return b;
-    if (b.isZero) return this;
+
+    if (this.isZero) {
+      return b;
+    }
+
+    if (b.isZero) {
+      return this;
+    }
+
     const v = Math.min(this.valuation, b.valuation),
       d = Math.max(this.degree, b.degree);
+
     return new CyclotomicLaurentPolynomial(
       Array.from({ length: d - v + 1 }, (_, i) =>
         this.coefficient(v + i).add(b.coefficient(v + i)),
@@ -83,6 +124,7 @@ export class CyclotomicLaurentPolynomial {
       v,
     );
   }
+
   /**
    * Return the coefficientwise additive inverse over Q(zeta3).
    */
@@ -92,26 +134,37 @@ export class CyclotomicLaurentPolynomial {
       this.valuation,
     );
   }
+
   /**
    * Return this - value after exact scalar or polynomial lifting.
    */
   sub(value: CyclotomicPolynomialInput): CyclotomicLaurentPolynomial {
     return this.add(CyclotomicLaurentPolynomial.of(value).neg());
   }
+
   /**
    * Multiply by exact coefficient convolution and add the Laurent valuations.
    */
   mul(value: CyclotomicPolynomialInput): CyclotomicLaurentPolynomial {
     const b = CyclotomicLaurentPolynomial.of(value);
-    if (this.isZero || b.isZero) return ZERO;
+
+    if (this.isZero || b.isZero) {
+      return ZERO;
+    }
+
     const c = Array<Cyclotomic3>(this.coefficients.length + b.coefficients.length - 1).fill(
       SCALAR_ZERO,
     );
-    for (let i = 0; i < this.coefficients.length; i++)
-      for (let j = 0; j < b.coefficients.length; j++)
+
+    for (let i = 0; i < this.coefficients.length; i++) {
+      for (let j = 0; j < b.coefficients.length; j++) {
         c[i + j] = c[i + j].add(this.coefficients[i].mul(b.coefficients[j]));
+      }
+    }
+
     return new CyclotomicLaurentPolynomial(c, this.valuation + b.valuation);
   }
+
   /**
    * Multiply by q^exponent; negative shifts are allowed.
    * @throws RangeError when the resulting exponents are not safe integers.
@@ -119,41 +172,72 @@ export class CyclotomicLaurentPolynomial {
   shift(exponent: number): CyclotomicLaurentPolynomial {
     return new CyclotomicLaurentPolynomial(this.coefficients, this.valuation + exponent);
   }
+
   /**
    * Raise to a nonnegative safe integer power; zero returns the constant one.
    * @throws RangeError for a negative, fractional or unsafe exponent.
    */
   pow(exponent: number): CyclotomicLaurentPolynomial {
-    if (!Number.isSafeInteger(exponent) || exponent < 0)
+    if (!Number.isSafeInteger(exponent) || exponent < 0) {
       throw new RangeError('Polynomial power must be a nonnegative integer');
+    }
+
     let n = exponent,
       base: CyclotomicLaurentPolynomial = this,
       result = ONE;
+
     while (n) {
-      if (n % 2) result = result.mul(base);
+      if (n % 2) {
+        result = result.mul(base);
+      }
+
       n = Math.floor(n / 2);
-      if (n) base = base.mul(base);
+
+      if (n) {
+        base = base.mul(base);
+      }
     }
+
     return result;
   }
+
   /** Exact Laurent division over Q(zeta3); reject any nonzero remainder. */
   divExact(value: CyclotomicPolynomialInput): CyclotomicLaurentPolynomial {
     const b = CyclotomicLaurentPolynomial.of(value);
-    if (b.isZero) throw new RangeError('Polynomial division by zero');
-    if (this.isZero) return ZERO;
+
+    if (b.isZero) {
+      throw new RangeError('Polynomial division by zero');
+    }
+
+    if (this.isZero) {
+      return ZERO;
+    }
+
     const rest = [...this.coefficients],
       length = rest.length - b.coefficients.length + 1;
-    if (length < 1) throw new RangeError('Polynomial quotient is not exact');
+
+    if (length < 1) {
+      throw new RangeError('Polynomial quotient is not exact');
+    }
+
     const quotient = Array<Cyclotomic3>(length).fill(SCALAR_ZERO),
       lead = b.coefficients.at(-1)!;
+
     for (let i = length - 1; i >= 0; i--) {
       quotient[i] = rest[i + b.coefficients.length - 1].div(lead);
-      for (let j = 0; j < b.coefficients.length; j++)
+
+      for (let j = 0; j < b.coefficients.length; j++) {
         rest[i + j] = rest[i + j].sub(quotient[i].mul(b.coefficients[j]));
+      }
     }
-    if (rest.some((c) => !c.isZero)) throw new RangeError('Polynomial quotient is not exact');
+
+    if (rest.some((c) => !c.isZero)) {
+      throw new RangeError('Polynomial quotient is not exact');
+    }
+
     return new CyclotomicLaurentPolynomial(quotient, this.valuation - b.valuation);
   }
+
   /**
    * Conjugate each Q(zeta3) coefficient while keeping q fixed.
    */
@@ -163,6 +247,7 @@ export class CyclotomicLaurentPolynomial {
       this.valuation,
     );
   }
+
   /**
    * Substitute an exact Q(zeta3) scalar for q, returning a Cyclotomic3 value.
    * @throws RangeError at zero when the Laurent valuation is negative.
@@ -170,51 +255,109 @@ export class CyclotomicLaurentPolynomial {
   evaluate(value: Cyclotomic3Input): Cyclotomic3 {
     const x = Cyclotomic3.of(value);
     let result = SCALAR_ZERO;
-    for (let i = this.coefficients.length - 1; i >= 0; i--)
+
+    for (let i = this.coefficients.length - 1; i >= 0; i--) {
       result = result.mul(x).add(this.coefficients[i]);
+    }
+
     return result.mul(x.pow(this.valuation));
   }
+
   /**
    * Compare normalized exponents and exact basis coordinates after lifting the operand.
    */
   equals(value: CyclotomicPolynomialInput): boolean {
     const b = CyclotomicLaurentPolynomial.of(value);
+
     return (
       this.valuation === b.valuation &&
       this.coefficients.length === b.coefficients.length &&
       this.coefficients.every((c, i) => c.equals(b.coefficients[i]))
     );
   }
+
   /**
    * Serialize ascending {a,b} rational-coordinate coefficients and the Laurent valuation.
    */
   toJSON(): { coefficients: { a: string; b: string }[]; valuation: number } {
     return { coefficients: this.coefficients.map((c) => c.toJSON()), valuation: this.valuation };
   }
+
   /**
    * Format descending powers of q with exact zeta3 coordinates for display.
    */
   toString(): string {
-    if (this.isZero) return '0';
+    if (this.isZero) {
+      return '0';
+    }
+
     const terms: string[] = [];
+
     for (let i = this.coefficients.length - 1; i >= 0; i--) {
       const c = this.coefficients[i],
         e = i + this.valuation;
-      if (c.isZero) continue;
-      const monomial = e === 0 ? '' : e === 1 ? 'q' : `q^${e}`;
+
+      if (c.isZero) {
+        continue;
+      }
+
+      let monomial = '';
+
+      if (e === 1) {
+        monomial = 'q';
+      } else if (e !== 0) {
+        monomial = `q^${e}`;
+      }
+
       if (c.isRational) {
-        const negative = c.a.numerator < 0n,
-          abs = negative ? c.a.neg() : c.a;
-        const term = monomial ? (abs.equals(1) ? monomial : `${abs}*${monomial}`) : String(abs);
-        terms.push(`${terms.length ? (negative ? ' - ' : ' + ') : negative ? '-' : ''}${term}`);
+        let absolute = c.a;
+        let separator = '';
+
+        if (c.a.numerator < 0n) {
+          absolute = c.a.neg();
+          separator = '-';
+
+          if (terms.length) {
+            separator = ' - ';
+          }
+        } else if (terms.length) {
+          separator = ' + ';
+        }
+
+        let term = String(absolute);
+
+        if (monomial) {
+          if (absolute.equals(1)) {
+            term = monomial;
+          } else {
+            term = `${absolute}*${monomial}`;
+          }
+        }
+
+        terms.push(`${separator}${term}`);
       } else {
-        const term = monomial ? `(${c})*${monomial}` : terms.length ? `(${c})` : String(c);
-        terms.push(`${terms.length ? ' + ' : ''}${term}`);
+        let term: string;
+
+        if (monomial) {
+          term = `(${c})*${monomial}`;
+        } else if (terms.length) {
+          term = `(${c})`;
+        } else {
+          term = String(c);
+        }
+
+        if (terms.length) {
+          terms.push(` + ${term}`);
+        } else {
+          terms.push(term);
+        }
       }
     }
+
     return terms.join('');
   }
 }
+
 const SCALAR_ZERO = new Cyclotomic3(0);
 const ZERO = new CyclotomicLaurentPolynomial([]);
 const ONE = new CyclotomicLaurentPolynomial([1]);

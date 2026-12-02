@@ -81,20 +81,24 @@ export interface UnipotentClassMetadata {
 export interface RationalTableProvider {
   table(kind: 'green' | 'unipotent', qMod3?: 1 | 2): readonly (readonly ValuePolynomial[])[];
 }
+
 /** Default table capability and rational-domain operation for rational providers. */
 export abstract class RationalValueProvider implements RationalTableProvider {
   abstract table(
     kind: 'green' | 'unipotent',
     qMod3?: 1 | 2,
   ): readonly (readonly ValuePolynomial[])[];
+
   /** Return this provider's table operations without constructing a value matrix. */
   valueProvider(): this {
     return this;
   }
+
   rationalValues(): RationalTableProvider {
     return this;
   }
 }
+
 export interface ValueRowParameters {
   /**
    * Classical symbols for unipotent-character rows; degenerate type D symbols keep their index.

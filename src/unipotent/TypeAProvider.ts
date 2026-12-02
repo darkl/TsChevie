@@ -37,30 +37,39 @@ export class TypeAUnipotentFamily extends RationalValueProvider implements Unipo
    * The torsion in X/rootLattice encodes the finite central character group. In characteristic p,
    * only its prime-to-p part contributes to the reduced geometric component group.
    */
-  constructor(group: RootDatum, characteristic = 0) {
+  constructor(group: RootDatum, characteristic: number = 0) {
     super();
     this.connectedCenter = group.rootLattice.quotient.torsion.length === 0;
     let center = group.rootLattice.quotient.torsion.reduce((a, b) => a * b, 1n);
+
     if (characteristic > 1) {
       const p = BigInt(characteristic);
-      while (center % p === 0n) center /= p;
+
+      while (center % p === 0n) {
+        center /= p;
+      }
     }
+
     const n = group.semisimpleRank + 1;
     this.classPartitions = this.characterPartitions = this.torusPartitions = integerPartitions(n);
     this.dimBu = Object.freeze(this.classPartitions.map(partitionStatistic));
     this.classDimensions = Object.freeze(this.dimBu.map((b) => n * (n - 1) - 2 * b));
     this.geometricClasses = Object.freeze(
-      this.classPartitions.map((partition, i) =>
-        Object.freeze({
+      this.classPartitions.map((partition, i) => {
+        let name = partition.join('');
+
+        if (partition.some((part) => part >= 10)) {
+          name = `(${partition.join(',')})`;
+        }
+
+        return Object.freeze({
           partition,
-          name: partition.some((part) => part >= 10)
-            ? `(${partition.join(',')})`
-            : partition.join(''),
+          name,
           dimension: this.classDimensions[i],
           dimBu: this.dimBu[i],
           componentGroupOrder: safeNumber(partition.reduce((a, b) => gcd(a, BigInt(b)), center)),
-        }),
-      ),
+        });
+      }),
     );
     this.rationalClasses = Object.freeze(
       this.classPartitions.map((_, i) => Object.freeze([i, 0] as const)),
@@ -71,25 +80,34 @@ export class TypeAUnipotentFamily extends RationalValueProvider implements Unipo
         Object.freeze(this.classPartitions.map((p) => p.join('')));
     Object.freeze(this);
   }
+
   private values() {
-    if (!this.connectedCenter)
+    if (!this.connectedCenter) {
       throw new RangeError('Green tables currently require a connected center');
+    }
+
     return typeAValueData(this.classPartitions[0].reduce((a, b) => a + b, 0));
   }
+
   get green(): readonly (readonly LaurentPolynomial[])[] {
     return this.values().green;
   }
+
   get unipotent(): readonly (readonly LaurentPolynomial[])[] {
     return this.values().unipotent;
   }
+
   get classSizes(): readonly LaurentPolynomial[] {
     return this.values().classSizes;
   }
+
   table(kind: 'green' | 'unipotent'): readonly (readonly LaurentPolynomial[])[] {
     return this[kind];
   }
+
   residue(): undefined {
     return undefined;
   }
+
   validateField(_field: FiniteField): void {}
 }

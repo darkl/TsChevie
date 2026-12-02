@@ -49,6 +49,7 @@ export interface ClassicalFamilyData {
   }[];
 }
 const cache = new WeakMap<ClassicalSpringerData, ClassicalValues>();
+
 /**
  * Assemble character-sheaf, Green and unipotent values from family-supplied Springer data.
  * The shared kernel works on local systems; component characters expand them into rational
@@ -59,7 +60,11 @@ function valueData(input: ClassicalFamilyData): ClassicalValues {
     rank = input.rank,
     N = input.positiveRoots,
     cached = cache.get(data);
-  if (cached) return cached;
+
+  if (cached) {
+    return cached;
+  }
+
   const rationalClasses = data.classes.flatMap((c, i) =>
     Array.from({ length: c.componentGroupOrder }, (_, j) => [i, j] as const),
   );
@@ -74,21 +79,31 @@ function valueData(input: ClassicalFamilyData): ClassicalValues {
       exponent + input.series[seriesIndex].positiveRoots,
     );
     const sheafShift = (rank - ss.relativeRank) / 2;
-    if (!Number.isSafeInteger(sheafShift)) throw new Error('Nonintegral Springer normalization');
+
+    if (!Number.isSafeInteger(sheafShift)) {
+      throw new Error('Nonintegral Springer normalization');
+    }
+
     // A local system chi on geometric class c becomes its component character
     // chi(a) on each rational class (c,a); systems on other supports contribute zero.
     const expand = (row: readonly ValuePolynomial[]) =>
       rationalClasses.map(([c, j]) =>
         polynomialCombination(
-          ss.localSystems.flatMap(([support, chi], i) =>
-            support === c ? [[row[i], data.classes[c].componentCharacters[chi][j]] as const] : [],
-          ),
+          ss.localSystems.flatMap(([support, chi], i) => {
+            if (support === c) {
+              return [[row[i], data.classes[c].componentCharacters[chi][j]] as const];
+            } else {
+              return [];
+            }
+          }),
         ),
       );
+
     const X = factors.X.map(expand);
     // q^((rank-relativeRank)/2) is the cuspidal character-sheaf normalization.
     const monomial = greenMonomial(sheafShift);
     const shifted = X.map((row) => row.map((p) => polynomialShift(p, monomial)));
+
     return {
       ss,
       weyl,
@@ -107,24 +122,31 @@ function valueData(input: ClassicalFamilyData): ClassicalValues {
     const piece = pieces.find((p) =>
       p.ss.localSystems.some(([support, chi]) => support === c && chi === trivial),
     );
-    if (!piece) throw new Error('Missing trivial component character');
+
+    if (!piece) {
+      throw new Error('Missing trivial component character');
+    }
+
     const row = piece.ss.localSystems.findIndex(
       ([support, chi]) => support === c && chi === trivial,
     );
+
     return polynomialCombination(
-      piece.ss.localSystems.flatMap(([support, chi], i) =>
-        support === c
-          ? [
-              [
-                piece.factors.Y[row][i],
-                new Rational(
-                  data.classes[c].componentCharacters[chi][j],
-                  data.classes[c].componentGroupOrder,
-                ),
-              ] as const,
-            ]
-          : [],
-      ),
+      piece.ss.localSystems.flatMap(([support, chi], i) => {
+        if (support === c) {
+          return [
+            [
+              piece.factors.Y[row][i],
+              new Rational(
+                data.classes[c].componentCharacters[chi][j],
+                data.classes[c].componentGroupOrder,
+              ),
+            ] as const,
+          ];
+        } else {
+          return [];
+        }
+      }),
     );
   });
   const symbols = input.symbols,
@@ -142,16 +164,23 @@ function valueData(input: ClassicalFamilyData): ClassicalValues {
     classSizes: Object.freeze(classSizes),
   });
   cache.set(data, result);
+
   return result;
 }
+
 // Scaling by a monomial preserves the integer/rational public scalar domain.
 const greenMonomial = (exponent: number) => new LaurentPolynomial([1], exponent);
+
 function polynomialShift(p: ValuePolynomial, monomial: LaurentPolynomial): ValuePolynomial {
-  return p instanceof RationalLaurentPolynomial
-    ? new RationalLaurentPolynomial(p.numerator.mul(monomial), p.denominator)
-    : p.mul(monomial);
+  if (p instanceof RationalLaurentPolynomial) {
+    return new RationalLaurentPolynomial(p.numerator.mul(monomial), p.denominator);
+  } else {
+    return p.mul(monomial);
+  }
 }
+
 export const bipartitionName = (pair: Bipartition) => `${pair[0].join(',')}|${pair[1].join(',')}`;
+
 /**
  * Common B/C/D boundary, separating characteristic-specific metadata from value assembly.
  * Subclasses supply partitions, symbols, Springer series and relative Weyl data; this class
@@ -169,6 +198,7 @@ export abstract class ClassicalUnipotentFamily
   readonly classPartitions: Matrix;
   private readonly familyData: () => ClassicalFamilyData;
   private readonly connectedCenter: boolean;
+
   /**
    * Validate the class-data scope and retain a lazy factory for the more expensive value inputs.
    * A connected center means X/rootLattice has no torsion. Central torus rank is retained
@@ -181,13 +211,16 @@ export abstract class ClassicalUnipotentFamily
     createSpringer: () => ClassicalSpringerData,
     createData: (springer: ClassicalSpringerData) => ClassicalFamilyData,
     createMetadata: (springer: ClassicalSpringerData) => UnipotentClassMetadata,
-    allowDisconnectedClasses = false,
+    allowDisconnectedClasses: boolean = false,
     private readonly valueRestriction?: string,
   ) {
     super();
     this.connectedCenter = group.rootLattice.quotient.torsion.length === 0;
-    if (characteristic !== 2 && !this.connectedCenter && !allowDisconnectedClasses)
+
+    if (characteristic !== 2 && !this.connectedCenter && !allowDisconnectedClasses) {
       throw new RangeError('Green tables currently require a connected center');
+    }
+
     // Store a memoized closure: instances stay frozen while class-only queries avoid
     // constructing relative Weyl character matrices and polynomial factorizations.
     const data = createSpringer();
@@ -200,11 +233,13 @@ export abstract class ClassicalUnipotentFamily
       ),
     );
     this.columnNames = Object.freeze(
-      this.rationalClasses.map(([c, j]) =>
-        data.classes[c].componentGroupOrder === 1
-          ? data.classes[c].name
-          : `${data.classes[c].name}(${data.classes[c].componentClassNames[j]})`,
-      ),
+      this.rationalClasses.map(([c, j]) => {
+        if (data.classes[c].componentGroupOrder === 1) {
+          return data.classes[c].name;
+        } else {
+          return `${data.classes[c].name}(${data.classes[c].componentClassNames[j]})`;
+        }
+      }),
     );
     this.classMetadata = Object.freeze({
       ...createMetadata(data),
@@ -216,75 +251,112 @@ export abstract class ClassicalUnipotentFamily
     );
     Object.freeze(this);
   }
+
   private requireValues(): void {
-    if (this.valueRestriction) throw new RangeError(this.valueRestriction);
-    if (this.characteristic === 2)
+    if (this.valueRestriction) {
+      throw new RangeError(this.valueRestriction);
+    }
+
+    if (this.characteristic === 2) {
       throw new RangeError(
         `Split ${this.familyName} Green tables currently require odd characteristic`,
       );
-    if (!this.connectedCenter)
+    }
+
+    if (!this.connectedCenter) {
       throw new RangeError('Green tables currently require a connected center');
+    }
   }
+
   private values(): ClassicalValues {
     this.requireValues();
+
     return valueData(this.familyData());
   }
+
   get green(): readonly (readonly ValuePolynomial[])[] {
     return this.values().green;
   }
+
   get unipotent(): readonly (readonly ValuePolynomial[])[] {
     return this.values().unipotent;
   }
+
   get classSizes(): readonly ValuePolynomial[] {
     return this.values().classSizes;
   }
+
   get torusBipartitions(): readonly Bipartition[] {
     return Object.freeze(this.familyData().series.flatMap((ss) => ss.rowBipartitions));
   }
+
   get greenRowNames(): readonly string[] {
     return Object.freeze(this.familyData().series.flatMap((ss) => ss.rowNames));
   }
+
   get torusDegeneracies(): readonly (0 | 1 | null)[] | undefined {
     const series = this.familyData().series;
-    return series.some((ss) => ss.rowDegeneracies)
-      ? Object.freeze(series.flatMap((ss) => ss.rowDegeneracies ?? ss.rowNames.map(() => null)))
-      : undefined;
+
+    if (series.some((ss) => ss.rowDegeneracies)) {
+      return Object.freeze(
+        series.flatMap((ss) => ss.rowDegeneracies ?? ss.rowNames.map(() => null)),
+      );
+    } else {
+      return undefined;
+    }
   }
+
   get symbols(): readonly ClassicalSymbol[] {
     return this.familyData().symbols;
   }
+
   get unipotentRowNames(): readonly string[] {
     return Object.freeze(this.symbols.map(String));
   }
+
   get characterPartitions(): Matrix {
     return Object.freeze(this.symbols.map(() => Object.freeze([] as number[])));
   }
+
   get torusPartitions(): Matrix {
     return Object.freeze(this.torusBipartitions.map(() => Object.freeze([] as number[])));
   }
+
   override rationalValues() {
     this.requireValues();
+
     return this;
   }
+
   table(kind: 'green' | 'unipotent'): readonly (readonly ValuePolynomial[])[] {
     return this[kind];
   }
+
   rowParameters(kind: 'green' | 'unipotent'): ValueRowParameters {
     this.requireValues();
-    return kind === 'green'
-      ? {
-          rowBipartitions: this.torusBipartitions,
-          ...(this.torusDegeneracies ? { rowDegeneracies: this.torusDegeneracies } : {}),
-        }
-      : { rowSymbols: this.symbols };
+
+    if (kind === 'green') {
+      const rowBipartitions = this.torusBipartitions;
+
+      if (this.torusDegeneracies) {
+        return { rowBipartitions, rowDegeneracies: this.torusDegeneracies };
+      } else {
+        return { rowBipartitions };
+      }
+    } else {
+      return { rowSymbols: this.symbols };
+    }
   }
+
   residue(): undefined {
     return undefined;
   }
+
   validateField(field: FiniteField): void {
-    if (field.characteristic === 2)
+    if (field.characteristic === 2) {
       throw new RangeError(
         `Split ${this.familyName} Green tables currently require odd characteristic`,
       );
+    }
   }
 }

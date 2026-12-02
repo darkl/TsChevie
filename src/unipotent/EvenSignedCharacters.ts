@@ -15,13 +15,22 @@ export interface EvenSignedCharacterData {
   readonly gradedRegular: readonly LaurentPolynomial[];
 }
 const cache = new Map<number, EvenSignedCharacterData>();
+
 export function evenSignedCharacterData(rank: number): EvenSignedCharacterData {
   const prior = cache.get(rank);
-  if (prior) return prior;
+
+  if (prior) {
+    return prior;
+  }
+
   const parameters = evenSignedParameters(rank),
     order = 2n ** BigInt(rank - 1) * factorial(rank);
   let numerator = q.pow(rank).sub(1);
-  for (let i = 1; i < rank; i++) numerator = numerator.mul(q.pow(2 * i).sub(1));
+
+  for (let i = 1; i < rank; i++) {
+    numerator = numerator.mul(q.pow(2 * i).sub(1));
+  }
+
   const result = Object.freeze({
     characterParameters: parameters.characters,
     classParameters: parameters.classes,
@@ -31,31 +40,48 @@ export function evenSignedCharacterData(rank: number): EvenSignedCharacterData {
         Object.freeze(
           parameters.classes.map((c) => {
             const value = signedCharacter(character.partitions, c.partitions);
-            if (character.degeneracy === undefined) return value;
-            const difference =
-              c.degeneracy === undefined
-                ? 0n
-                : 2n ** BigInt(c.partitions[0].length) *
-                  symmetricCharacter(
-                    character.partitions[0],
-                    c.partitions[0].map((x) => x / 2),
-                  ) *
-                  (character.degeneracy === c.degeneracy ? 1n : -1n);
-            if ((value + difference) % 2n !== 0n)
+
+            if (character.degeneracy === undefined) {
+              return value;
+            }
+
+            let difference = 0n;
+
+            if (c.degeneracy !== undefined) {
+              difference =
+                2n ** BigInt(c.partitions[0].length) *
+                symmetricCharacter(
+                  character.partitions[0],
+                  c.partitions[0].map((x) => x / 2),
+                );
+
+              if (character.degeneracy !== c.degeneracy) {
+                difference = -difference;
+              }
+            }
+
+            if ((value + difference) % 2n !== 0n) {
               throw new Error('Nonintegral split Weyl character');
+            }
+
             return (value + difference) / 2n;
           }),
         ),
       ),
     ),
     classSizes: Object.freeze(
-      parameters.classes.map(
-        ({ partitions: [positive, negative], degeneracy }) =>
+      parameters.classes.map(({ partitions: [positive, negative], degeneracy }) => {
+        let exponent = positive.length + negative.length;
+
+        if (degeneracy === undefined) {
+          exponent--;
+        }
+
+        return (
           order /
-          (partitionCentralizer(positive) *
-            partitionCentralizer(negative) *
-            2n ** BigInt(positive.length + negative.length - (degeneracy === undefined ? 1 : 0))),
-      ),
+          (partitionCentralizer(positive) * partitionCentralizer(negative) * 2n ** BigInt(exponent))
+        );
+      }),
     ),
     gradedRegular: Object.freeze(
       parameters.classes.map(({ partitions: [positive, negative] }) =>
@@ -69,5 +95,6 @@ export function evenSignedCharacterData(rank: number): EvenSignedCharacterData {
     ),
   });
   cache.set(rank, result);
+
   return result;
 }

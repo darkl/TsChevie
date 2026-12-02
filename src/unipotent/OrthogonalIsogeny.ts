@@ -14,6 +14,7 @@ export function isSpecialOrthogonal(group: RootDatum): boolean {
     transpose(group.simplecoroots).map((row) => component.indices.map((i) => row[i])),
     rank,
   );
+
   return (
     image.quotient.torsion.length === 1 &&
     image.quotient.torsion[0] === 2n &&
@@ -26,24 +27,46 @@ export function isSpecialOrthogonal(group: RootDatum): boolean {
  * extensions are deliberately excluded. Indices 0 and 1 are the D spin weights.
  */
 export function spinIsogeny(group: RootDatum): 'spin' | 'halfspin0' | 'halfspin1' | undefined {
-  if (group.rank !== group.semisimpleRank) return undefined;
+  if (group.rank !== group.semisimpleRank) {
+    return undefined;
+  }
+
   const component = group.components[0],
     rank = group.semisimpleRank;
-  if (component.type !== 'B' && component.type !== 'D') return undefined;
-  if (component.type === 'B' && rank === 2 && component.indices[0] === 1) return undefined;
+
+  if (component.type !== 'B' && component.type !== 'D') {
+    return undefined;
+  }
+
+  if (component.type === 'B' && rank === 2 && component.indices[0] === 1) {
+    return undefined;
+  }
+
   const image = new IntegerLattice(
     transpose(group.simplecoroots).map((row) => component.indices.map((i) => row[i])),
     rank,
   );
-  if (image.quotient.torsion.length === 0) return 'spin';
+
+  if (image.quotient.torsion.length === 0) {
+    return 'spin';
+  }
+
   if (
     component.type !== 'D' ||
     rank % 2 !== 0 ||
     image.quotient.torsion.length !== 1 ||
     image.quotient.torsion[0] !== 2n
-  )
+  ) {
     return undefined;
-  if (image.contains(Array.from({ length: rank }, (_, i) => Number(i === 0)))) return 'halfspin0';
-  if (image.contains(Array.from({ length: rank }, (_, i) => Number(i === 1)))) return 'halfspin1';
+  }
+
+  if (image.contains(Array.from({ length: rank }, (_, i) => Number(i === 0)))) {
+    return 'halfspin0';
+  }
+
+  if (image.contains(Array.from({ length: rank }, (_, i) => Number(i === 1)))) {
+    return 'halfspin1';
+  }
+
   return undefined;
 }

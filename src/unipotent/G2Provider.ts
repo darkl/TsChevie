@@ -45,12 +45,16 @@ const s3Fourier = [
 const familyIndices = [4, 5, 3, 2, 7, 6, 8, 9];
 export const fourier = Array.from({ length: 10 }, () => Array<number>(10).fill(0));
 fourier[0][0] = fourier[1][1] = 6;
-for (let i = 0; i < 8; i++)
-  for (let j = 0; j < 8; j++) fourier[familyIndices[i]][familyIndices[j]] = s3Fourier[i][j];
+for (let i = 0; i < 8; i++) {
+  for (let j = 0; j < 8; j++) {
+    fourier[familyIndices[i]][familyIndices[j]] = s3Fourier[i][j];
+  }
+}
 
 function combination(weights: readonly number[], column: number): LaurentPolynomial {
   return weights.reduce((sum, weight, i) => sum.add(characterSheaves[i][column].mul(weight)), ZERO);
 }
+
 const principalGreen = Object.freeze(
   Array.from({ length: 6 }, (_, j) =>
     Object.freeze(
@@ -63,6 +67,7 @@ const principalGreen = Object.freeze(
     ),
   ),
 );
+
 function valueData(cuspidalSign: 1 | -1) {
   const green = Object.freeze([
     ...principalGreen,
@@ -74,6 +79,7 @@ function valueData(cuspidalSign: 1 | -1) {
   const unipotent = Object.freeze(
     Array.from({ length: 10 }, (_, i) => {
       const weights = [...fourier.slice(0, 6).map((row) => row[i]), cuspidalSign * fourier[7][i]];
+
       return Object.freeze(
         Array.from(
           { length: 7 },
@@ -82,8 +88,10 @@ function valueData(cuspidalSign: 1 | -1) {
       );
     }),
   );
+
   return Object.freeze({ green, unipotent });
 }
+
 const tables = new Map<1 | 2, ReturnType<typeof valueData>>([
   [1, valueData(1)],
   [2, valueData(-1)],
@@ -102,26 +110,36 @@ const classSizes = Object.freeze([
 const names = ['1', 'A1', '~A1', 'G2(a1)', 'G2'];
 const dimBu = [6, 3, 2, 1, 0];
 const geometricClasses = Object.freeze(
-  names.map((name, i) =>
-    Object.freeze({
+  names.map((name, i) => {
+    let componentGroupOrder = 1;
+
+    if (i === 3) {
+      componentGroupOrder = 6;
+    }
+
+    return Object.freeze({
       name,
       partition: Object.freeze([]),
       dimension: 12 - 2 * dimBu[i],
       dimBu: dimBu[i],
-      componentGroupOrder: i === 3 ? 6 : 1,
-    }),
-  ),
+      componentGroupOrder,
+    });
+  }),
 );
 
 export const CYCLOTOMIC_G2_MESSAGE =
   'G2 characteristic 3 has non-rational values; use cyclotomicGreenTable or cyclotomicUnipotentValues';
 
 function requireSupportedCharacteristic(p: number): void {
-  if (p === 3) throw new RangeError(CYCLOTOMIC_G2_MESSAGE);
-  if (p === 2)
+  if (p === 3) {
+    throw new RangeError(CYCLOTOMIC_G2_MESSAGE);
+  }
+
+  if (p === 2) {
     throw new RangeError(
       'G2 characteristic 2 requires characteristic-specific classes; use unipotentClasses(group, 2)',
     );
+  }
 }
 
 /**
@@ -163,19 +181,33 @@ export class G2UnipotentFamily extends RationalValueProvider implements Unipoten
     requireSupportedCharacteristic(characteristic);
     Object.freeze(this);
   }
+
   table(kind: 'green' | 'unipotent', qMod3: 1 | 2 = 1) {
     return tables.get(qMod3)![kind];
   }
+
   residue(field?: FiniteField): 1 | 2 {
-    return field && field.q % 3n === 2n ? 2 : 1;
+    if (field && field.q % 3n === 2n) {
+      return 2;
+    } else {
+      return 1;
+    }
   }
+
   specializationCharacteristic(field: FiniteField): number | undefined {
-    return field.characteristic === 2 ? 2 : undefined;
+    if (field.characteristic === 2) {
+      return 2;
+    } else {
+      return undefined;
+    }
   }
+
   validateField(field: FiniteField, qMod3?: 1 | 2): void {
     requireSupportedCharacteristic(field.characteristic);
-    if (qMod3 !== undefined && this.residue(field) !== qMod3)
+
+    if (qMod3 !== undefined && this.residue(field) !== qMod3) {
       throw new RangeError('Field size conflicts with the selected G2 residue branch');
+    }
   }
 }
 

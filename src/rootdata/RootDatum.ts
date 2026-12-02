@@ -41,6 +41,7 @@ export interface RootDatumOptions {
    */
   readonly rank?: number;
 }
+
 /**
  * Immutable finite crystallographic root datum with separate paired integral lattices.
  * Rows are characters/cocharacters, matrices act on the right, and indices are zero based.
@@ -129,10 +130,13 @@ export class RootDatum {
     identity(r);
     validateMatrix(simpleRoots, r);
     validateMatrix(simpleCoroots, r);
-    if (simpleRoots.length !== simpleCoroots.length || simpleRoots.length > r)
+
+    if (simpleRoots.length !== simpleCoroots.length || simpleRoots.length > r) {
       throw new RangeError(
         'Root and coroot matrices must have the same independent rows and ambient rank',
       );
+    }
+
     this.rank = r;
     this.semisimpleRank = simpleRoots.length;
     this.simpleroots = freezeMatrix(simpleRoots);
@@ -146,7 +150,13 @@ export class RootDatum {
     );
     const { decompositions, coroots } = generateRoots(this.cartan, simpleRoots, simpleCoroots);
     this.rootdec = freezeMatrix(decompositions);
-    this.roots = freezeMatrix(decompositions.length ? multiply(decompositions, simpleRoots) : []);
+    let roots: Matrix = [];
+
+    if (decompositions.length) {
+      roots = multiply(decompositions, simpleRoots);
+    }
+
+    this.roots = freezeMatrix(roots);
     this.coroots = freezeMatrix(coroots);
     this.N = this.roots.length / 2;
     this.reflectionMatrices = Object.freeze(
@@ -165,13 +175,17 @@ export class RootDatum {
       this.reflectionMatrices.map((m) =>
         multiply(this.roots, m).map((root) => {
           const p = positions.get(root.join(','));
-          if (p === undefined) throw new Error('Reflection failed to preserve roots');
+
+          if (p === undefined) {
+            throw new Error('Reflection failed to preserve roots');
+          }
+
           return p;
         }),
       ),
     );
     this.degrees = Object.freeze([
-      ...Array(r - this.semisimpleRank).fill(1),
+      ...Array<number>(r - this.semisimpleRank).fill(1),
       ...this.components.flatMap((c) => family(c.type, c.indices.length).degrees(c.indices.length)),
     ]);
     this.orderBigInt = this.degrees.reduce((p, d) => p * BigInt(d), 1n);
@@ -201,6 +215,7 @@ export class RootDatum {
       fractions(this.simpleroots),
     );
   }
+
   /**
    * Fundamental coweights as exact rational rows in the ambient cocharacter space.
    * They lie in the rational coroot span and pair as the identity with the simple roots.
@@ -208,12 +223,14 @@ export class RootDatum {
   get coweights(): RationalMatrix {
     return rationalMultiply(inverse(fractions(this.cartan)), fractions(this.simplecoroots));
   }
+
   /**
    * Return the dual root datum by interchanging roots and coroots, retaining the ambient rank.
    */
   dual(): RootDatum {
     return new RootDatum(this.simplecoroots, this.simpleroots, { rank: this.rank });
   }
+
   /**
    * Return the direct product root datum using block-diagonal ambient lattices.
    * Both central-torus directions and the order of simple-root components are retained.
@@ -242,36 +259,58 @@ function generateRoots(
   const positive = identity(n);
   const paired = simpleCoroots.map((row) => [...row]);
   const positions = new Map(positive.map((root, i) => [root.join(','), i]));
+
   for (let k = 0; k < positive.length; k++) {
     const root = positive[k],
       coroot = paired[k];
+
     for (let i = 0; i < n; i++) {
       const p = cartan[i].reduce((sum, x, j) => sum + x * root[j], 0);
       const next = [...root];
       next[i] -= p;
-      if (next.some((x) => x < 0)) continue;
+
+      if (next.some((x) => x < 0)) {
+        continue;
+      }
+
       const key = next.join(',');
-      if (positions.has(key)) continue;
-      if (positive.length >= 100_000)
+
+      if (positions.has(key)) {
+        continue;
+      }
+
+      if (positive.length >= 100_000) {
         throw new RangeError('Root system exceeds the supported resource limit');
+      }
+
       const cp = simpleRoots[i].reduce((sum, x, j) => sum + BigInt(x) * BigInt(coroot[j]), 0n);
       positions.set(key, positive.length);
       positive.push(next);
       paired.push(coroot.map((x, j) => safeNumber(BigInt(x) - cp * BigInt(simpleCoroots[i][j]))));
     }
   }
+
   const order = positive
     .map((_, i) => i)
     .sort((i, j) => {
       const height =
         positive[i].reduce((a, b) => a + b, 0) - positive[j].reduce((a, b) => a + b, 0);
-      if (height) return height;
-      for (let k = 0; k < n; k++)
-        if (positive[i][k] !== positive[j][k]) return positive[j][k] - positive[i][k];
+
+      if (height) {
+        return height;
+      }
+
+      for (let k = 0; k < n; k++) {
+        if (positive[i][k] !== positive[j][k]) {
+          return positive[j][k] - positive[i][k];
+        }
+      }
+
       return 0;
     });
   const roots = order.map((i) => positive[i]),
     coroots = order.map((i) => paired[i]);
+
   return {
     decompositions: [...roots, ...roots.map((row) => row.map((x) => (x === 0 ? 0 : -x)))],
     coroots: [...coroots, ...coroots.map((row) => row.map((x) => (x === 0 ? 0 : -x)))],
@@ -291,7 +330,12 @@ export function coxgroup(
 ): RootDatum {
   const c = cartanmat(type, rank),
     id = identity(rank);
-  return options.sc ? new RootDatum(transpose(c), id) : new RootDatum(id, c);
+
+  if (options.sc) {
+    return new RootDatum(transpose(c), id);
+  } else {
+    return new RootDatum(id, c);
+  }
 }
 
 /**
@@ -305,8 +349,10 @@ export function derivedDatum(g: RootDatum): RootDatum {
   const dual = transpose(bigInverse(v));
   const r = toNumbers(bigMultiply(toBig(g.simpleroots), dual).map((row) => row.slice(0, s)));
   const cr = toNumbers(bigMultiply(toBig(g.simplecoroots), v).map((row) => row.slice(0, s)));
+
   return new RootDatum(r, cr, { rank: s });
 }
+
 /**
  * CHEVIE-style alias for derivedDatum; computes the derived subgroup with integral lattice data.
  */
@@ -322,21 +368,36 @@ export function intermediateGroup(
   g: RootDatum,
   ...indices: readonly (number | readonly number[])[]
 ): RootDatum {
-  if (g.rank !== g.semisimpleRank)
+  if (g.rank !== g.semisimpleRank) {
     throw new RangeError('Intermediate groups require semisimple root data');
+  }
+
   const n = g.semisimpleRank,
     cInv = inverse(fractions(g.cartan));
   const generators = fractions(identity(n));
+
   for (const entry of indices) {
-    const list = typeof entry === 'number' ? [entry] : entry;
+    let list: readonly number[];
+
+    if (typeof entry === 'number') {
+      list = [entry];
+    } else {
+      list = entry;
+    }
+
     let row = Array.from({ length: n }, () => new Rational(0));
+
     for (const i of list) {
-      if (!Number.isSafeInteger(i) || i < 0 || i >= n)
+      if (!Number.isSafeInteger(i) || i < 0 || i >= n) {
         throw new RangeError('Coweight index out of range');
+      }
+
       row = row.map((x, j) => x.add(cInv[i][j]));
     }
+
     generators.push(row);
   }
+
   const d = generators.flat().reduce((d, x) => lcm(d, x.denominator), 1n);
   const h = rowHermite(
     generators.map((row) => row.map((x) => safeNumber(x.mul(d).toBigInt()))),
@@ -347,8 +408,10 @@ export function intermediateGroup(
     row.map((x) => safeNumber(x.toBigInt())),
   );
   const cr = inverse(basis).map((row) => row.map((x) => safeNumber(x.toBigInt())));
+
   return new RootDatum(r, cr);
 }
+
 /**
  * CHEVIE-style alias for intermediateGroup, with zero-based fundamental-coweight indices.
  */

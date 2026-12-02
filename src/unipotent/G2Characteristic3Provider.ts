@@ -28,12 +28,15 @@ const X = [
   [zero, zero, zero, zero, zero, q, q.mul(zeta3), q.mul(zeta3.conjugate()), zero],
   [zero, zero, zero, zero, zero, q, q.mul(zeta3.conjugate()), q.mul(zeta3), zero],
 ];
+
 function combination(weights: readonly number[], column: number): CyclotomicLaurentPolynomial {
   return weights.reduce((sum, weight, i) => sum.add(X[i][column].mul(weight)), zero);
 }
+
 function rows<T>(data: readonly (readonly T[])[]): readonly (readonly T[])[] {
   return Object.freeze(data.map((row) => Object.freeze([...row])));
 }
+
 const green = rows([
   ...Array.from({ length: 6 }, (_, j) =>
     Array.from({ length: 9 }, (_, c) =>
@@ -146,21 +149,31 @@ export class G2Characteristic3UnipotentFamily
   constructor() {
     Object.freeze(this);
   }
+
   table(kind: 'green' | 'unipotent') {
-    return kind === 'green' ? green : unipotent;
+    if (kind === 'green') {
+      return green;
+    } else {
+      return unipotent;
+    }
   }
+
   /** Retain the cyclotomic table capability; rationalValues rejects scalar loss separately. */
   valueProvider(): this {
     return this;
   }
+
   rationalValues(): never {
     throw new RangeError(CYCLOTOMIC_G2_MESSAGE);
   }
+
   residue(): undefined {
     return undefined;
   }
+
   validateField(field: FiniteField): void {
-    if (field.characteristic !== 3)
+    if (field.characteristic !== 3) {
       throw new RangeError('G2 characteristic-3 tables require a field of characteristic 3');
+    }
   }
 }

@@ -7,9 +7,13 @@ export function validateTypeDTwist(
   characteristic: number,
   coset: RootDatumCoset,
 ): void {
-  if (characteristic === 2)
+  if (characteristic === 2) {
     throw new RangeError('Twisted type D class metadata currently requires odd characteristic');
+  }
+
   const indices = group.components[0].indices;
-  if (!indices.every((root, i) => coset.phi[root] === indices[i < 2 ? 1 - i : i]))
+
+  if (!indices.every((root, i) => coset.phi[root] === indices[i < 2 ? 1 - i : i])) {
     throw new RangeError('Type D class metadata supports only the order-two diagram twist');
+  }
 }

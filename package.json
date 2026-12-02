@@ -51,7 +51,7 @@
     "coverage": "vitest run --coverage",
     "test:package": "node scripts/test-package.mjs",
     "test:parity": "node scripts/test-parity.mjs",
-    "check": "npm run build && npm test && npm run test:package && npm run test:fixtures && npm run test:docs",
+    "check": "npm run build && npm run test:quality && npm test && npm run test:package && npm run test:fixtures && npm run test:docs",
     "prepare": "npm run build",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -61,7 +61,8 @@
     "fixtures:classes": "node scripts/generate-class-fixtures.mjs",
     "fixtures:classical-metadata": "node scripts/generate-classical-metadata-fixtures.mjs",
     "fixtures:orthogonal": "node scripts/generate-orthogonal-fixtures.mjs",
-    "fixtures:spin": "node scripts/generate-spin-fixtures.mjs"
+    "fixtures:spin": "node scripts/generate-spin-fixtures.mjs",
+    "test:quality": "node scripts/test-source-quality.mjs"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

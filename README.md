@@ -80,10 +80,16 @@ the shared Green solver and exact interpolation.
 git clone https://github.com/darkl/TsChevie.git
 cd TsChevie
 npm ci --ignore-scripts
-npm run check        # build, units, installed API, fixtures and documentation
+npm run check        # build, source quality, units, installed API, fixtures and docs
 npm run coverage
 npm run format:check
 ```
+
+Source uses braced control flow, with conditional expressions reserved for short
+lambdas. Named functions have explicit parameter types; public APIs also have
+explicit return types. Private helpers and contextual callbacks use clear
+inference. `npm run test:quality` checks these conventions and precise types in
+source and emitted declarations.
 
 CI checks Node 22 and 24. Ordinary tests run on Node.js using committed exact
 fixtures. Documentation examples and public declaration comments are checked

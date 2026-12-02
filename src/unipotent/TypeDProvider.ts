@@ -11,9 +11,11 @@ import { isSpecialOrthogonal, spinIsogeny } from './OrthogonalIsogeny.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import { ClassicalUnipotentFamily, bipartitionName } from './ClassicalFamily.js';
 import { typeDSpringerData } from './TypeDSpringer.js';
+import type { ClassicalSpringerSeries } from './ClassicalSpringer.js';
 import { typeDSymbols, bipartitions, evenSignedParameters } from './ClassicalSymbols.js';
 import { evenSignedCharacterData } from './EvenSignedCharacters.js';
 import { signedCharacterData } from './SignedCharacters.js';
+
 /**
  * Rank-general D metadata: split in every characteristic, order-two twists in odd characteristic.
  * Split principal series use even signed Weyl characters, retaining both degenerate
@@ -32,6 +34,21 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
     const rank = group.semisimpleRank,
       connectedCenter = group.rootLattice.quotient.torsion.length === 0,
       specialOrthogonal = isSpecialOrthogonal(group);
+    let relativeFrobenius: ((series: ClassicalSpringerSeries) => readonly number[]) | undefined;
+    let valueError: string | undefined;
+
+    if (coset) {
+      relativeFrobenius = (ss) =>
+        Array.from({ length: ss.relativeRank }, (_, i) => (ss.defect === 0 && i < 2 ? 1 - i : i));
+      valueError = 'Green tables currently require a split root datum';
+    }
+
+    let centralGenerators = 1;
+
+    if (rank % 2 === 0) {
+      centralGenerators = 2;
+    }
+
     super(
       group,
       characteristic,
@@ -46,17 +63,24 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
           series: springer.series.map((ss) => {
             if (ss.defect === 0) {
               const params = evenSignedParameters(rank).classes;
+
               return {
                 weyl: evenSignedCharacterData(rank),
                 positiveRoots: rank * (rank - 1),
                 rowBipartitions: params.map((p) => p.partitions),
                 rowDegeneracies: params.map((p) => p.degeneracy ?? null),
-                rowNames: params.map(
-                  (p) =>
-                    `D${rank}:${bipartitionName(p.partitions)}${p.degeneracy === undefined ? '' : '#' + p.degeneracy}`,
-                ),
+                rowNames: params.map((p) => {
+                  let label = `D${rank}:${bipartitionName(p.partitions)}`;
+
+                  if (p.degeneracy !== undefined) {
+                    label += '#' + p.degeneracy;
+                  }
+
+                  return label;
+                }),
               };
             }
+
             return {
               weyl: signedCharacterData(ss.relativeRank),
               positiveRoots: ss.relativeRank ** 2,
@@ -73,23 +97,34 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
           group,
           characteristic,
           data,
+          (ss) => {
+            if (ss.relativeRank === 0) {
+              return [];
+            } else {
+              let type = 'B';
+
+              if (ss.defect === 0) {
+                type = 'D';
+              }
+
+              return cartanmat(type, ss.relativeRank);
+            }
+          },
           (ss) =>
-            ss.relativeRank === 0 ? [] : cartanmat(ss.defect === 0 ? 'D' : 'B', ss.relativeRank),
-          (ss) =>
-            Array.from({ length: rank % 2 === 0 ? 2 : 1 }, (_, i) => {
+            Array.from({ length: centralGenerators }, (_, i) => {
               const negative =
                 characteristic !== 2 && i === 0 && (rank - ss.relativeRank) % 4 !== 0;
-              return { order: negative ? 2 : 1, exponent: negative ? 1 : 0 };
+
+              if (negative) {
+                return { order: 2, exponent: 1 };
+              } else {
+                return { order: 1, exponent: 0 };
+              }
             }),
-          coset
-            ? (ss) =>
-                Array.from({ length: ss.relativeRank }, (_, i) =>
-                  ss.defect === 0 && i < 2 ? 1 - i : i,
-                )
-            : undefined,
+          relativeFrobenius,
         ),
       specialOrthogonal,
-      coset ? 'Green tables currently require a split root datum' : undefined,
+      valueError,
     );
   }
 }
@@ -100,9 +135,17 @@ export function typeDProvider(
   characteristic: number,
   coset?: RootDatumCoset,
 ): UnipotentFamily {
-  if (coset) validateTypeDTwist(group, characteristic, coset);
-  const form = characteristic === 2 ? undefined : spinIsogeny(group);
-  return form
-    ? new SpinUnipotentFamily(group, form, coset)
-    : new TypeDUnipotentFamily(group, characteristic, coset);
+  if (coset) {
+    validateTypeDTwist(group, characteristic, coset);
+  }
+
+  if (characteristic !== 2) {
+    const form = spinIsogeny(group);
+
+    if (form) {
+      return new SpinUnipotentFamily(group, form, coset);
+    }
+  }
+
+  return new TypeDUnipotentFamily(group, characteristic, coset);
 }

@@ -7,6 +7,7 @@ import {
   evenSignedParameters,
   symbolFromBipartition,
   comparePartitions,
+  type Bipartition,
 } from './ClassicalSymbols.js';
 import {
   springerSymbols,
@@ -15,9 +16,17 @@ import {
   type ClassicalClass,
 } from './ClassicalSpringer.js';
 import { classicalClassParameter } from './ClassicalClassParameters.js';
+
+interface RelativeCharacterParameter {
+  readonly partitions: Bipartition;
+  readonly degeneracy?: 0 | 1 | undefined;
+}
+
 const cache = new Map<string, ClassicalSpringerData>();
+
 const bits = (n: number, length: number) =>
   Array.from({ length }, (_, i) => Math.floor(n / 2 ** (length - i - 1)) % 2 === 1);
+
 /**
  * Enumerate type D classes and their generalized Springer correspondence. In odd
  * characteristic retain defects divisible by four for a connected center; in characteristic
@@ -29,31 +38,45 @@ const bits = (n: number, length: number) =>
  */
 export function typeDSpringerData(
   rank: number,
-  characteristic = 0,
-  connectedCenter = true,
-  twisted = false,
+  characteristic: number = 0,
+  connectedCenter: boolean = true,
+  twisted: boolean = false,
 ): ClassicalSpringerData {
   const key = `${rank}:${characteristic === 2}:${connectedCenter}:${twisted}`,
     prior = cache.get(key);
-  if (prior) return prior;
+
+  if (prior) {
+    return prior;
+  }
+
   // Preferred extensions for the order-two coset use the signed-bipartition
   // order with the first defect-zero beta set lexicographically larger.
   // This is not the order obtained by deleting degenerate split characters.
-  const parameters = twisted
-    ? bipartitions(rank)
-        .filter((pair) => {
-          const rows = symbolFromBipartition(pair, 0);
-          return comparePartitions(rows[0], rows[1]) > 0;
-        })
-        .map((partitions) => ({ partitions, degeneracy: undefined }))
-    : evenSignedParameters(rank).characters;
+  let parameters: readonly RelativeCharacterParameter[];
+
+  if (twisted) {
+    parameters = bipartitions(rank)
+      .filter((pair) => {
+        const rows = symbolFromBipartition(pair, 0);
+
+        return comparePartitions(rows[0], rows[1]) > 0;
+      })
+      .map((partitions) => ({ partitions, degeneracy: undefined }));
+  } else {
+    parameters = evenSignedParameters(rank).characters;
+  }
+
   const series = new Map<
     number,
     { relativeRank: number; defect: number; localSystems: [number, number][] }
   >();
   const classes: ClassicalClass[] = [];
+
   for (const all of springerSymbols('D', rank, characteristic)) {
-    if (twisted && all[0].degeneracy !== undefined) continue;
+    if (twisted && all[0].degeneracy !== undefined) {
+      continue;
+    }
+
     // SO retains every even defect. Descent to a connected center retains defects
     // divisible by four; the center is characteristic-primary in characteristic two.
     const retained = all.filter(
@@ -65,7 +88,11 @@ export function typeDSpringerData(
     const basis = componentBasis(retained.map((ls) => ls.Au)),
       a = basis.length,
       order = 2 ** a;
-    if (!Number.isSafeInteger(order)) throw new RangeError('Component group exceeds safe indexing');
+
+    if (!Number.isSafeInteger(order)) {
+      throw new RangeError('Component group exceeds safe indexing');
+    }
+
     const flags = Array.from({ length: order }, (_, i) => bits(order - 1 - i, a));
     const componentCharacters = Object.freeze(
       flags.map((flag) =>
@@ -80,44 +107,78 @@ export function typeDSpringerData(
       { partition, name } = parameter,
       dimBu = all[0].dimBu;
     const componentClassNames = Object.freeze(
-      Array.from({ length: order }, (_, i) =>
-        a === 0
-          ? ''
-          : bits(i, a)
-              .map((x) => (x ? '2' : '11'))
-              .join(','),
-      ),
+      Array.from({ length: order }, (_, i) => {
+        if (a === 0) {
+          return '';
+        } else {
+          return bits(i, a)
+            .map((x) => (x ? '2' : '11'))
+            .join(',');
+        }
+      }),
     );
     const degenerate = all[0].degeneracy !== undefined;
-    for (const copy of degenerate ? [0, 1] : [0]) {
+    const copies = [0];
+
+    if (degenerate) {
+      copies.push(1);
+    }
+
+    for (const copy of copies) {
       const c = classes.length;
+      let className = name;
+
+      if (degenerate) {
+        if (copy === 0) {
+          className += '+';
+        } else {
+          className += '-';
+        }
+      }
+
+      let componentCharacterNames = componentClassNames;
+
+      if (a === 0) {
+        componentCharacterNames = Object.freeze(['Id']);
+      }
+
       classes.push(
         Object.freeze({
           ...parameter,
-          name: name + (degenerate ? (copy === 0 ? '+' : '-') : ''),
+          name: className,
           dimBu,
           dimension: 2 * rank * (rank - 1) - 2 * dimBu,
           componentGroupOrder: order,
-          componentGroupInvariantFactors: Object.freeze(Array(a).fill(2)),
+          componentGroupInvariantFactors: Object.freeze(Array<number>(a).fill(2)),
           componentCharacters,
           componentClassNames,
-          componentCharacterNames: a === 0 ? Object.freeze(['Id']) : componentClassNames,
+          componentCharacterNames,
         }),
       );
+
       for (const ls of retained) {
         const d = ls.symbol[0].length - ls.symbol[1].length,
           m = ls.sp.flat().reduce((s, x) => s + x, 0);
-        const params =
-          d === 0
-            ? parameters
-            : bipartitions(m).map((partitions) => ({ partitions, degeneracy: undefined }));
-        if (!series.has(d))
+        let params = parameters;
+
+        if (d !== 0) {
+          params = bipartitions(m).map((partitions) => ({ partitions, degeneracy: undefined }));
+        }
+
+        if (!series.has(d)) {
           series.set(d, {
             relativeRank: m,
             defect: d,
             localSystems: Array<[number, number]>(params.length),
           });
-        const index = degenerate ? (1 - (Math.floor(rank / 2) % 2)) ^ copy : undefined;
+        }
+
+        let index: number | undefined;
+
+        if (degenerate) {
+          index = (1 - (Math.floor(rank / 2) % 2)) ^ copy;
+        }
+
         const pos = params.findIndex(
           (p) =>
             (JSON.stringify(p.partitions) === JSON.stringify(ls.sp) ||
@@ -140,19 +201,34 @@ export function typeDSpringerData(
               part % 2 === 0 ||
               (partition.indexOf(part) === i && partition.lastIndexOf(part) === i),
           );
-        if (spinQuotient && a === 2) flag = [flag[0] !== flag[1], flag[0]];
+
+        if (spinQuotient && a === 2) {
+          flag = [flag[0] !== flag[1], flag[0]];
+        }
+
         let character = flags.findIndex((f) => f.every((v, i) => v === flag[i]));
-        if (spinQuotient && a === 3 && character >= 0)
+
+        if (spinQuotient && a === 3 && character >= 0) {
           character = [2, 6, 4, 1, 5, 0, 3, 7][character];
-        if (pos < 0 || character < 0) throw new Error('Missing type D Springer parameter');
+        }
+
+        if (pos < 0 || character < 0) {
+          throw new Error('Missing type D Springer parameter');
+        }
+
         series.get(d)!.localSystems[pos] = [c, character];
       }
     }
   }
+
   const sorted = [...series.values()].sort((a, b) => a.defect - b.defect);
-  for (const ss of sorted)
-    if (Object.keys(ss.localSystems).length !== ss.localSystems.length)
+
+  for (const ss of sorted) {
+    if (Object.keys(ss.localSystems).length !== ss.localSystems.length) {
       throw new Error('Incomplete type D Springer series');
+    }
+  }
+
   const result = Object.freeze({
     classes: Object.freeze(classes),
     series: Object.freeze(
@@ -165,5 +241,6 @@ export function typeDSpringerData(
     ),
   });
   cache.set(key, result);
+
   return result;
 }

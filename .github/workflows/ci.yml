@@ -19,6 +19,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run format:check
       - run: npm run build
+      - run: npm run test:quality
       - run: npm run coverage
       - run: npm run test:package
       - run: npm run test:fixtures

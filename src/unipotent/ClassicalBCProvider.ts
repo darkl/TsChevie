@@ -10,6 +10,7 @@ import { ClassicalUnipotentFamily, bipartitionName } from './ClassicalFamily.js'
 import { classicalSpringerData } from './ClassicalSpringer.js';
 import { bipartitions, classicalSymbols } from './ClassicalSymbols.js';
 import { signedCharacterData } from './SignedCharacters.js';
+
 /**
  * Rank-general split B/C metadata in every characteristic; values remain odd-characteristic.
  * B and C share signed Weyl characters and odd-defect unipotent symbols; their Jordan
@@ -24,7 +25,12 @@ export class ClassicalBCUnipotentFamily extends ClassicalUnipotentFamily {
     const rank = group.semisimpleRank,
       component = group.components[0];
     // Rank-two C is represented by the B component with reversed simple roots.
-    const type = component.type === 'C' || (rank === 2 && component.indices[0] === 1) ? 'C' : 'B';
+    let type: 'B' | 'C' = 'B';
+
+    if (component.type === 'C' || (rank === 2 && component.indices[0] === 1)) {
+      type = 'C';
+    }
+
     super(
       group,
       characteristic,
@@ -58,14 +64,13 @@ export class ClassicalBCUnipotentFamily extends ClassicalUnipotentFamily {
           characteristic,
           data,
           (ss) => (ss.relativeRank === 0 ? [] : cartanmat('C', ss.relativeRank)),
-          (ss) => [
-            {
-              order:
-                characteristic !== 2 && type === 'C' && (rank - ss.relativeRank) % 2 !== 0 ? 2 : 1,
-              exponent:
-                characteristic !== 2 && type === 'C' && (rank - ss.relativeRank) % 2 !== 0 ? 1 : 0,
-            },
-          ],
+          (ss) => {
+            if (characteristic !== 2 && type === 'C' && (rank - ss.relativeRank) % 2 !== 0) {
+              return [{ order: 2, exponent: 1 }];
+            } else {
+              return [{ order: 1, exponent: 0 }];
+            }
+          },
         ),
       type === 'C',
     );
@@ -74,8 +79,13 @@ export class ClassicalBCUnipotentFamily extends ClassicalUnipotentFamily {
 
 /** Select metadata-only Spin or the complete checked B/C class provider once per datum. */
 export function classicalBCProvider(group: RootDatum, characteristic: number): UnipotentFamily {
-  const form = characteristic === 2 ? undefined : spinIsogeny(group);
-  return form
-    ? new SpinUnipotentFamily(group, form)
-    : new ClassicalBCUnipotentFamily(group, characteristic);
+  if (characteristic !== 2) {
+    const form = spinIsogeny(group);
+
+    if (form) {
+      return new SpinUnipotentFamily(group, form);
+    }
+  }
+
+  return new ClassicalBCUnipotentFamily(group, characteristic);
 }
