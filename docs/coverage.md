@@ -20,19 +20,20 @@ In particular, legacy root datum support is incomplete.
 
 ## Implemented and verified
 
-| Area                       | Public behavior                                                                                                                       | Verification                                                                                                                                                              |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Green and unipotent values | Split type A of semisimple ranks 1–7 with a connected center; symbolic q and exact finite-field values; GL2–GL8/PGL2–PGL8 class sizes | 112 live symbolic/numeric cases and 1,008 installed comparisons against Chevie.jl                                                                                         |
-| Package                    | ESM root, `coxeter`, and `rootdata` exports; declarations and source maps                                                             | Install an npm tarball in a separate consumer; execute Node imports and compile strict TypeScript consumers; verify the README Git installation from the pushed milestone |
-| Finite Coxeter groups      | A, B, C, D, E6–E8, F4, G2; rectangular root data; reducible finite Cartan matrices                                                    | Exact roots, coroots, Cartan matrices, generators, and degrees against Chevie.jl                                                                                          |
-| Element operations         | Zero-based words, full root permutations, compact elements, matrices, longest element, bounded enumeration, Bruhat order              | All A3 elements and all Bruhat pairs by the independent subword criterion; matrix conversion checks for A3 and B2                                                         |
-| Lattices                   | Full integral character/cocharacter embeddings; Smith quotients, Hermite bases, membership, saturation, integral kernels              | Independent integer identities, deterministic rectangular samples, large exact torsion, and saturated-kernel regressions                                                  |
-| Root data                  | Adjoint and simply connected forms, named classical and exceptional forms, intermediate isogenies, products, derived data             | 173 live Chevie.jl cases, including the complete ambient roots/coroots, both lattices, and a large integer embedding                                                      |
-| Central tori               | Rectangular and empty root matrices, saturated central character/cocharacter lattices, coupled central directions                     | GL3, even GPin, CE6/CE7, products, and nontrivial pure torus actions                                                                                                      |
-| Frobenius                  | Positive-chamber normalization, full ambient action, paired cocharacter action, inverse root permutation                              | Triality, unitary groups, twisted classical/exceptional forms, central actions, and finite-order tori                                                                     |
+| Area                       | Public behavior                                                                                                                                                    | Verification                                                                                                                                                              |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Green and unipotent values | Split type A of semisimple ranks 1–7 with a connected center; symbolic q and exact finite-field values; GL2–GL8/PGL2–PGL8 class sizes                              | 112 live symbolic/numeric cases and 1,008 installed comparisons against Chevie.jl                                                                                         |
+| Split G₂ values            | Good characteristic p > 3 and q ≡ 1 (mod 3); complete 7×7 Green and 10×7 unipotent tables, S₃ rational class expansion, exact rational polynomials and class sizes | 16 live symbolic/numeric cases, 128 installed comparisons and 2,016 exact entries against Chevie.jl                                                                       |
+| Package                    | ESM root, `coxeter`, `rootdata`, and `unipotent` exports; declarations and source maps                                                                             | Install an npm tarball in a separate consumer; execute Node imports and compile strict TypeScript consumers; verify the README Git installation from the pushed milestone |
+| Finite Coxeter groups      | A, B, C, D, E6–E8, F4, G2; rectangular root data; reducible finite Cartan matrices                                                                                 | Exact roots, coroots, Cartan matrices, generators, and degrees against Chevie.jl                                                                                          |
+| Element operations         | Zero-based words, full root permutations, compact elements, matrices, longest element, bounded enumeration, Bruhat order                                           | All A3 elements and all Bruhat pairs by the independent subword criterion; matrix conversion checks for A3 and B2                                                         |
+| Lattices                   | Full integral character/cocharacter embeddings; Smith quotients, Hermite bases, membership, saturation, integral kernels                                           | Independent integer identities, deterministic rectangular samples, large exact torsion, and saturated-kernel regressions                                                  |
+| Root data                  | Adjoint and simply connected forms, named classical and exceptional forms, intermediate isogenies, products, derived data                                          | 173 live Chevie.jl cases, including the complete ambient roots/coroots, both lattices, and a large integer embedding                                                      |
+| Central tori               | Rectangular and empty root matrices, saturated central character/cocharacter lattices, coupled central directions                                                  | GL3, even GPin, CE6/CE7, products, and nontrivial pure torus actions                                                                                                      |
+| Frobenius                  | Positive-chamber normalization, full ambient action, paired cocharacter action, inverse root permutation                                                           | Triality, unitary groups, twisted classical/exceptional forms, central actions, and finite-order tori                                                                     |
 
-The unit suite has 89 tests. V8 coverage includes every implementation module:
-**94.01% lines, 93.14% statements, 94.53% functions, 86.98% branches**.
+The unit suite has 104 tests. V8 coverage includes every implementation module:
+**94.68% lines, 93.90% statements, 95.15% functions, 88.18% branches**.
 CI enforces minimums of 90/85/85/80 percent respectively. Live oracle checks
 are separate from these unit coverage figures.
 
@@ -104,15 +105,25 @@ The oracle was run with Julia 1.11.7. `JULIA` selects a different executable.
 For a warm Julia process, execute `scripts/oracles/chevie.jl` once and redirect
 its output to a temporary NDJSON file, then run
 `node scripts/compare-parity.mjs <temporary-oracle-file>`. The comparison still
-installs and tests the real package. Ordinary tests need only Node; no existing
+installs and tests the real package. The fixed Green drivers are
+`scripts/oracles/green.jl` and `scripts/oracles/g2.jl`, with installed consumers
+`scripts/compare-green-parity.mjs` and `scripts/compare-g2-parity.mjs`; the latter
+checks every entry in all 16 G₂ cases. `scripts/oracles/all.jl` batches all three
+drivers in one loaded Julia process. Ordinary tests need only Node; no existing
 fixture collection, Julia installation, or GAP installation is required.
 
 ## Remaining gaps
 
-Character and Hecke tables, Green/unipotent values outside the split connected-center
-type A entry point, KL polynomials and cells, arbitrary reflection subgroups,
+Character and Hecke tables, Green/unipotent values outside the supported split
+type A and G₂ ranges, KL polynomials and cells, arbitrary reflection subgroups,
 and complex reflection groups remain deferred. The legacy code and fixture collections have
 not been transplanted; see [provenance.md](provenance.md).
+
+G₂ characteristics 2 and 3 change component groups and Springer series;
+characteristic 3 also changes the geometric classes and requires cyclotomic values. For good
+characteristic with q ≡ −1 (mod 3), the cuspidal Green sign and corresponding
+unipotent normalization remain deferred. All these G₂ numeric inputs fail
+explicitly. No Ree or twisted G₂ Green/value API is implemented.
 
 Noncrystallographic and affine groups require additional arithmetic and group
 representations. Suzuki/Ree `2B2`, `2G2`, `2F4`, and general `2I2` data require

@@ -1,19 +1,17 @@
 import { Coxeter } from '../coxeter/coxeter.js';
 import { RootDatum } from '../rootdata/datum.js';
 import { freezeMatrix, type Matrix } from '../algebra/matrix.js';
-import { type LaurentPolynomial } from '../algebra/polynomial.js';
+import type { ValuePolynomial } from '../algebra/rational-polynomial.js';
 import { finiteField, validateCharacteristic } from './field.js';
-import { TypeAUnipotentFamily, type UnipotentFamily } from './type-a.js';
+import { TypeAUnipotentFamily } from './type-a.js';
+import { G2UnipotentFamily } from './g2.js';
+import type { UnipotentFamily, UnipotentClass } from './family.js';
+export type { UnipotentClass } from './family.js';
 
-export interface UnipotentClass {
-  readonly partition: readonly number[];
-  readonly name: string;
-  readonly dimension: number;
-  readonly dimBu: number;
-  readonly componentGroupOrder: 1;
-}
-const families: ReadonlyMap<string, (group: RootDatum) => UnipotentFamily> = new Map([
+type FamilyConstructor = (group: RootDatum, characteristic: number) => UnipotentFamily;
+const families: ReadonlyMap<string, FamilyConstructor> = new Map<string, FamilyConstructor>([
   ['A', (group) => new TypeAUnipotentFamily(group)],
+  ['G', (_group, characteristic) => new G2UnipotentFamily(characteristic)],
 ]);
 const providers = new WeakMap<UnipotentClasses, UnipotentFamily>();
 export class UnipotentClasses {
@@ -28,22 +26,12 @@ export class UnipotentClasses {
     const component = group.components[0],
       create = component && families.get(component.type);
     if (group.components.length !== 1 || !create)
-      throw new RangeError('Green tables currently support split type A');
-    const provider = create(group);
+      throw new RangeError('Green tables currently support split type A and G2');
+    const provider = create(group, characteristic);
     providers.set(this, provider);
     this.group = group;
     this.characteristic = characteristic;
-    this.classes = Object.freeze(
-      provider.classPartitions.map((partition, i) =>
-        Object.freeze({
-          partition: Object.freeze([...partition]),
-          name: partition.join(''),
-          dimension: provider.classDimensions[i],
-          dimBu: provider.dimBu[i],
-          componentGroupOrder: 1 as const,
-        }),
-      ),
-    );
+    this.classes = provider.geometricClasses;
     Object.freeze(this);
   }
 }
@@ -66,6 +54,8 @@ export function unipotentClasses(group: RootDatum | Coxeter, characteristic = 0)
 interface ValueTableLabels {
   readonly kind: 'green' | 'unipotent';
   readonly uc: UnipotentClasses;
+  readonly rowNames: readonly string[];
+  readonly columnNames: readonly string[];
   readonly rowPartitions: Matrix;
   readonly columnPartitions: Matrix;
   /** Zero-based [geometric class, component-group class] pairs. */
@@ -79,8 +69,8 @@ export interface NumericValueTable extends ValueTableLabels {
   readonly frobeniusPower: number;
 }
 export interface SymbolicValueTable extends ValueTableLabels {
-  readonly scalar: readonly (readonly LaurentPolynomial[])[];
-  readonly cardClass: readonly LaurentPolynomial[];
+  readonly scalar: readonly (readonly ValuePolynomial[])[];
+  readonly cardClass: readonly ValuePolynomial[];
   specialize(fieldSize: number | bigint): NumericValueTable;
 }
 function freezeRows<T>(rows: readonly (readonly T[])[]): readonly (readonly T[])[] {
@@ -88,9 +78,12 @@ function freezeRows<T>(rows: readonly (readonly T[])[]): readonly (readonly T[])
 }
 function specialize(table: SymbolicValueTable, fieldSize: number | bigint): NumericValueTable {
   const field = finiteField(fieldSize, table.uc.characteristic);
+  providers.get(table.uc)!.validateField(field);
   return Object.freeze({
     kind: table.kind,
     uc: table.uc,
+    rowNames: table.rowNames,
+    columnNames: table.columnNames,
     rowPartitions: table.rowPartitions,
     columnPartitions: table.columnPartitions,
     classes: table.classes,
@@ -107,9 +100,13 @@ function symbolic(input: ValueInput, kind: 'green' | 'unipotent'): SymbolicValue
   const table: SymbolicValueTable = {
     kind,
     uc,
+    rowNames: Object.freeze([...(kind === 'green' ? f.greenRowNames : f.unipotentRowNames)]),
+    columnNames: Object.freeze([...f.columnNames]),
     rowPartitions: freezeMatrix(kind === 'green' ? f.torusPartitions : f.characterPartitions),
     columnPartitions: freezeMatrix(f.classPartitions),
-    classes: Object.freeze(f.classPartitions.map((_, i) => Object.freeze([i, 0] as const))),
+    classes: Object.freeze(
+      f.rationalClasses.map((pair) => Object.freeze([...pair] as [number, number])),
+    ),
     scalar: freezeRows(kind === 'green' ? f.green : f.unipotent),
     cardClass: Object.freeze([...f.classSizes]),
     specialize: (fieldSize) => specialize(table, fieldSize),

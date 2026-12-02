@@ -9,10 +9,12 @@ export function isPrime(n: number): boolean {
 export function validateCharacteristic(p: number): void {
   if (p !== 0 && !isPrime(p)) throw new RangeError('Characteristic must be zero or a prime');
 }
-export function finiteField(
-  value: number | bigint,
-  characteristic: number,
-): { q: bigint; characteristic: number; exponent: number } {
+export interface FiniteField {
+  readonly q: bigint;
+  readonly characteristic: number;
+  readonly exponent: number;
+}
+export function finiteField(value: number | bigint, characteristic: number): FiniteField {
   const q = integer(value),
     n = safeNumber(q);
   if (n < 2) throw new RangeError('Field size must be a prime power at least two');

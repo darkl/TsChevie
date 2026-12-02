@@ -14,3 +14,6 @@ export type {
   SymbolicValueTable,
 } from './values.js';
 export { LaurentPolynomial, q } from '../algebra/polynomial.js';
+
+export { RationalLaurentPolynomial } from '../algebra/rational-polynomial.js';
+export type { ValuePolynomial } from '../algebra/rational-polynomial.js';

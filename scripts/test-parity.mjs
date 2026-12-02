@@ -3,6 +3,7 @@ import { join, resolve } from 'node:path';
 import { repository, run } from './package-consumer.mjs';
 import { compareOracle } from './compare-parity.mjs';
 import { compareGreenOracle } from './compare-green-parity.mjs';
+import { compareG2Oracle } from './compare-g2-parity.mjs';
 const project = process.env.CHEVIE_JULIA_PROJECT;
 if (!project)
   throw new Error(
@@ -19,3 +20,4 @@ const output = run(
 if (process.env.CHEVIE_PARITY_OUTPUT) await writeFile(process.env.CHEVIE_PARITY_OUTPUT, output);
 await compareOracle(output);
 await compareGreenOracle(output);
+await compareG2Oracle(output);

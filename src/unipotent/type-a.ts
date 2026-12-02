@@ -5,18 +5,15 @@ import type { Matrix } from '../algebra/matrix.js';
 import type { RootDatum } from '../rootdata/datum.js';
 import { MAX_TYPE_A_DEGREE, integerPartitions, partitionStatistic } from './symmetric.js';
 import { typeAValueData } from './type-a-kernel.js';
+import type { UnipotentFamily, UnipotentClass } from './family.js';
+import type { FiniteField } from './field.js';
 
-export interface UnipotentFamily {
-  readonly classPartitions: Matrix;
-  readonly characterPartitions: Matrix;
-  readonly torusPartitions: Matrix;
-  readonly dimBu: readonly number[];
-  readonly classDimensions: readonly number[];
-  readonly green: readonly (readonly LaurentPolynomial[])[];
-  readonly unipotent: readonly (readonly LaurentPolynomial[])[];
-  readonly classSizes: readonly LaurentPolynomial[];
-}
 export class TypeAUnipotentFamily implements UnipotentFamily {
+  readonly geometricClasses: readonly UnipotentClass[];
+  readonly rationalClasses: readonly (readonly [number, number])[];
+  readonly columnNames: readonly string[];
+  readonly greenRowNames: readonly string[];
+  readonly unipotentRowNames: readonly string[];
   readonly classPartitions: Matrix;
   readonly characterPartitions: Matrix;
   readonly torusPartitions: Matrix;
@@ -37,10 +34,29 @@ export class TypeAUnipotentFamily implements UnipotentFamily {
     this.classPartitions = this.characterPartitions = this.torusPartitions = integerPartitions(n);
     this.dimBu = Object.freeze(this.classPartitions.map(partitionStatistic));
     this.classDimensions = Object.freeze(this.dimBu.map((b) => n * (n - 1) - 2 * b));
+    this.geometricClasses = Object.freeze(
+      this.classPartitions.map((partition, i) =>
+        Object.freeze({
+          partition,
+          name: partition.join(''),
+          dimension: this.classDimensions[i],
+          dimBu: this.dimBu[i],
+          componentGroupOrder: 1,
+        }),
+      ),
+    );
+    this.rationalClasses = Object.freeze(
+      this.classPartitions.map((_, i) => Object.freeze([i, 0] as const)),
+    );
+    this.columnNames =
+      this.greenRowNames =
+      this.unipotentRowNames =
+        Object.freeze(this.classPartitions.map((p) => p.join('')));
     const data = typeAValueData(n);
     this.green = data.green;
     this.unipotent = data.unipotent;
     this.classSizes = data.classSizes;
     Object.freeze(this);
   }
+  validateField(_field: FiniteField): void {}
 }

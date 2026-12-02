@@ -5,6 +5,9 @@ Root datum constructors and Green/unipotent conventions follow Chevie.jl,
 Copyright (c) 2025 Jean Michel <jean.michel@imj-prg.fr> and contributors,
 under the MIT license reproduced in LICENSES/Chevie.jl.txt.
 Individual upstream notices are retained with the relevant adaptations.
+Chevie.jl credits the G2 data in src/tbl/weylg2.jl to Meinolf Geck and Jean Michel;
+the G2 character-sheaf tables and S3 Fourier matrix follow src/Ucl.jl and
+src/Families.jl respectively.
 
 The legacy PyCox-derived implementation is not bundled.
 PyCox is Copyright (C) 2011-2014 Meinolf Geck, GPL-3.0-or-later.
