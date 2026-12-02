@@ -3,6 +3,7 @@
 // src/tbl/weylbc.jl. Copyright (c) 2025 Jean Michel and contributors; see LICENSES.
 import {
   bipartitions,
+  comparePartitions,
   symbolFromBipartition,
   type Bipartition,
   type SymbolRows,
@@ -14,8 +15,9 @@ export interface SpringerLocalSystem {
   readonly dimBu: number;
   readonly Au: readonly boolean[];
   readonly sp: Bipartition;
+  readonly degeneracy?: 0;
 }
-function compareKeys(a: number[][], b: number[][]): number {
+function compareKeys(a: readonly (readonly number[])[], b: readonly (readonly number[])[]): number {
   for (let r = 0; r < a.length; r++) {
     for (let i = 0; i < Math.min(a[r].length, b[r].length); i++)
       if (a[r][i] !== b[r][i]) return a[r][i] - b[r][i];
@@ -28,7 +30,7 @@ function defect(s: SymbolRows): number {
 }
 /** X^(2-s,s) symbols in odd characteristic, grouped by unipotent support. */
 export function springerSymbols(
-  type: 'B' | 'C',
+  type: 'B' | 'C' | 'D',
   rank: number,
 ): readonly (readonly SpringerLocalSystem[])[] {
   // Validate rank and use the same tuple enumeration for every relative rank.
@@ -36,14 +38,21 @@ export function springerSymbols(
   const s = type === 'C' ? 1 : 0,
     groups = new Map<string, SymbolRows[]>();
   for (const direction of s ? [1, -1] : [1]) {
-    for (let d = direction; ; d += 2 * direction) {
+    for (let d = type === 'D' ? 0 : direction; ; d += 2 * direction) {
       const bd = BigInt(d),
         base = 2n * ((bd * bd) / 4n) - (BigInt(s) * (bd - 1n)) / 2n;
       if (base > BigInt(rank)) break;
+      const batch: SymbolRows[] = [];
       for (const pair of bipartitions(rank - safeNumber(base))) {
-        const symbol = symbolFromBipartition(pair, d).map((row, i) =>
+        let symbol = symbolFromBipartition(pair, d).map((row, i) =>
           row.map((x, j) => safeNumber(BigInt(x) + BigInt(j + s * i))),
         ) as unknown as SymbolRows;
+        if (d === 0 && comparePartitions(symbol[0], symbol[1]) > 0) symbol = [symbol[1], symbol[0]];
+        if (d !== 0 || !batch.some((x) => JSON.stringify(x) === JSON.stringify(symbol)))
+          batch.push(symbol);
+      }
+      if (d === 0) batch.sort((a, b) => compareKeys(a, b));
+      for (const symbol of batch) {
         const union = [...new Set(symbol.flat())].sort((a, b) => a - b),
           intersection = symbol[0].filter((x) => symbol[1].includes(x));
         const key = JSON.stringify([union, intersection]);
@@ -88,17 +97,20 @@ export function springerSymbols(
                 .filter((x) => x !== 0)
                 .reverse(),
             ) as unknown as Bipartition;
-            if (defect(symbol) < 0) sp = [sp[1], sp[0]];
+            if (defect(symbol) < 0 || (defect(symbol) === 0 && comparePartitions(sp[0], sp[1]) > 0))
+              sp = [sp[1], sp[0]];
+            const degenerate = defect(symbol) === 0 && comparePartitions(sp[0], sp[1]) === 0;
             let Au = active.map((interval) =>
               interval.some((x) => symbol[0].includes(x) !== dist[0].includes(x)),
             );
-            if (s === 0) {
+            if (s === 0 && comparePartitions(symbol[0], symbol[1]) !== 0) {
               if (Au.at(-1)) Au = Au.map((x) => !x);
               Au = Au.slice(0, -1);
             }
             return Object.freeze({
               symbol: Object.freeze(symbol.map((r) => Object.freeze(r))) as unknown as SymbolRows,
               dimBu,
+              ...(degenerate ? { degeneracy: 0 as const } : {}),
               Au: Object.freeze(Au),
               sp: Object.freeze(sp.map((p) => Object.freeze(p))) as unknown as Bipartition,
             });
@@ -107,7 +119,7 @@ export function springerSymbols(
       }),
   );
 }
-function jordanPartition(symbol: SymbolRows, type: 'B' | 'C'): readonly number[] {
+export function jordanPartition(symbol: SymbolRows, type: 'B' | 'C' | 'D'): readonly number[] {
   const c = symbol.flat().sort((a, b) => a - b),
     result: number[] = [];
   for (let i = 0; i < c.length; ) {
@@ -140,7 +152,7 @@ const cache = new Map<string, ClassicalSpringerData>();
 const bits = (n: number, length: number) =>
   Array.from({ length }, (_, i) => Math.floor(n / 2 ** (length - i - 1)) % 2 === 1);
 /** Quotient a binary component group by the common kernel of the retained characters. */
-function componentBasis(characters: readonly (readonly boolean[])[]): number[] {
+export function componentBasis(characters: readonly (readonly boolean[])[]): number[] {
   const vectors = new Map<number, boolean[]>(),
     basis: number[] = [];
   for (let j = 0; j < (characters[0]?.length ?? 0); j++) {

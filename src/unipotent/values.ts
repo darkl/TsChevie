@@ -6,6 +6,7 @@ import type { Cyclotomic3 } from '../algebra/cyclotomic3.js';
 import { CyclotomicLaurentPolynomial } from '../algebra/cyclotomic-polynomial.js';
 import { finiteField, validateCharacteristic, type FiniteField } from './field.js';
 import { ClassicalBCUnipotentFamily } from './classical-bc.js';
+import { TypeDUnipotentFamily } from './type-d.js';
 import { TypeAUnipotentFamily } from './type-a.js';
 import { G2UnipotentFamily } from './g2.js';
 import { G2Characteristic2UnipotentFamily } from './g2-characteristic2.js';
@@ -23,6 +24,7 @@ const families: ReadonlyMap<string, FamilyConstructor> = new Map<string, FamilyC
   ['A', (group) => new TypeAUnipotentFamily(group)],
   ['B', (group, characteristic) => new ClassicalBCUnipotentFamily(group, characteristic)],
   ['C', (group, characteristic) => new ClassicalBCUnipotentFamily(group, characteristic)],
+  ['D', (group, characteristic) => new TypeDUnipotentFamily(group, characteristic)],
   [
     'G',
     (_group, characteristic) =>
@@ -42,7 +44,7 @@ export class UnipotentClasses {
     const component = group.components[0],
       create = component && families.get(component.type);
     if (group.components.length !== 1 || !create)
-      throw new RangeError('Green tables currently support split types A, B/C and G2');
+      throw new RangeError('Green tables currently support split types A, B/C, D and G2');
     const provider = create(group, characteristic);
     providers.set(this, provider);
     this.group = group;
@@ -118,6 +120,7 @@ function numericLabels(
     uc: table.uc,
     ...(table.rowSymbols ? { rowSymbols: table.rowSymbols } : {}),
     ...(table.rowBipartitions ? { rowBipartitions: table.rowBipartitions } : {}),
+    ...(table.rowDegeneracies ? { rowDegeneracies: table.rowDegeneracies } : {}),
     rowNames: table.rowNames,
     columnNames: table.columnNames,
     rowPartitions: table.rowPartitions,

@@ -96,7 +96,10 @@ export function rimHooks(
 }
 
 /** Murnaghan–Nakayama from border strips, independently of stored character tables. */
-function symmetricCharacter(partition: readonly number[], cycles: readonly number[]): bigint {
+export function symmetricCharacter(
+  partition: readonly number[],
+  cycles: readonly number[],
+): bigint {
   if (!cycles.length) return partition.length ? 0n : 1n;
   const key = `${partition.join(',')}|${cycles.join(',')}`,
     cached = characterCache.get(key);

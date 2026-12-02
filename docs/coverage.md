@@ -24,6 +24,7 @@ In particular, legacy root datum support is incomplete.
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Green and unipotent values | Rank-generic split type A with a connected center; symbolic q, exact finite-field values and class sizes                                                                       | 112 baseline cases plus six GL9/PGL10 cases; 1,062 installed comparisons, including 16,200 higher-degree entries                                                          |
 | Split B/C values           | Rank-generic split B/C, connected center, odd characteristic; signed partitions, Springer symbols, nonprincipal series, rational classes and class sizes                       | B₂–B₅, C₂–C₆ and conformal symplectic cases: 55 full symbolic/numeric cases, 748 installed comparisons, 95,465 exact entries; committed coefficient fixtures              |
+| Split D values             | Rank-generic split D, connected center, odd characteristic; degenerate symbols, very-even classes and nonprincipal Springer data                                               | D₄–D₈ and CSO₈/CSO₁₀: 42 complete symbolic/numeric cases; 34,424 polynomial and 224,059 exact coefficient comparisons through the installed API                           |
 | Split G₂ values            | Good characteristic p > 3, both residues q ≡ ±1 (mod 3); complete 7×7 Green and 10×7 unipotent tables, S₃ rational class expansion, exact rational polynomials and class sizes | 32 live symbolic/numeric cases, 384 installed comparisons and 4,032 exact entries against Chevie.jl with its documented Frobenius normalization                           |
 | Characteristic-2 G₂ values | Complete 8×8 Green and 10×8 unipotent tables; five geometric and eight rational classes; exact rational coefficients, both q residues and integer values                       | 14 live generic/numeric cases, 288 installed comparisons, 2,128 exact entries and 1,824 independent specializations                                                       |
 | Characteristic-3 G₂ values | Complete 9×9 Green and 10×9 unipotent tables over Q(ζ₃); six geometric and nine rational classes; integer class sizes                                                          | Eight live generic/numeric cases, 137 installed comparisons and 1,440 exact entries; 1,260 independent specialization checks                                              |
@@ -36,8 +37,8 @@ In particular, legacy root datum support is incomplete.
 | Central tori               | Rectangular and empty root matrices, saturated central character/cocharacter lattices, coupled central directions                                                              | GL3, even GPin, CE6/CE7, products, and nontrivial pure torus actions                                                                                                      |
 | Frobenius                  | Positive-chamber normalization, full ambient action, paired cocharacter action, inverse root permutation                                                                       | Triality, unitary groups, twisted classical/exceptional forms, central actions, and finite-order tori                                                                     |
 
-The unit suite has 432 tests. V8 coverage includes every implementation module:
-**96.20% lines, 95.28% statements, 96.91% functions, 89.84% branches**.
+The unit suite has 489 tests. V8 coverage includes every implementation module:
+**96.61% lines, 95.71% statements, 97.61% functions, 90.68% branches**.
 CI enforces minimums of 90/85/85/80 percent respectively. Live oracle checks
 are separate from these unit coverage figures.
 
@@ -69,10 +70,11 @@ passes the same fixture checks after installation in a separate consumer.
 | G₂, good characteristic and both q residues        |    32 |              8 |
 | G₂, characteristic 2 and both q residues           |    14 |              2 |
 | G₂, characteristic 3                               |     8 |              1 |
-| Total                                              |   227 |             38 |
+| Split D, D₄–D₈ and conformal orthogonal cases      |    42 |              7 |
+| Total                                              |   269 |             45 |
 
-All 172 earlier value cases are retained exactly; B/C adds 55. The installed
-fixture check performs 30,292 symbolic polynomial comparisons and 149,089
+All 227 earlier value cases are retained exactly; D adds 42. The installed
+fixture check performs 64,716 symbolic polynomial comparisons and 373,148
 nonzero exact coefficient comparisons, including class-size polynomials.
 Every file records the pinned upstream revision, case parameters and row/column
 conventions. Rational signs and denominators are normalized; exponents are
@@ -107,8 +109,8 @@ with pinned Chevie.jl; numeric q=3,5,27,49 supplement the coefficient checks.
 The q=49 cases are outside the interpolation samples. Rank-two q=3 matrices,
 exact signed-character and Fourier orthogonality, independent Steinberg and
 trivial-character identities, flag counts, and total unipotent counts are
-regression tests. Higher ranks, characteristic 2, disconnected centers,
-type D and twisted values remain outside measured coverage.
+regression tests. Higher B/C ranks, characteristic 2, disconnected centers
+and twisted values remain outside measured coverage.
 
 The 55 B/C cases are committed in `test/fixtures/oracles/classical-bc.json`.
 The unit suite and an isolated installed-package consumer compare 19,319
@@ -118,6 +120,30 @@ records upstream revision, input parameters and row/column conventions.
 The sparse schema also supports exact Q(ζ₃) coordinates; its normalization
 regressions cover equivalent reordered expressions and negative exponents.
 See [fixture generation](../test/fixtures/README.md) for the separate Julia step.
+
+## Rank-generic split D
+
+The type D provider supplies even signed Weyl characters, periodic symbols and
+even-defect Springer data to the same classical assembly and exact Green kernel.
+No separate solver or rank-specific value tables are used. Connected-center
+forms retain the Springer series of defect divisible by four and quotient the
+component groups accordingly. Very-even classes retain separate +/− labels;
+periodic character symbols and split Weyl classes retain indices 0 and 1.
+
+All coefficients, Laurent exponents, class sizes and rational labels agree with
+pinned Chevie.jl for PSO₈–PSO₁₆ (D₄–D₈) and CSO₈/CSO₁₀. The committed oracle
+has seven symbolic cases plus q=3,5,27,49,125 for each group: 42 cases and
+203,484 matrix entries. The q=125 values are held out from interpolation.
+D₈ exercises the first nonprincipal Springer series and the Spin component
+quotient convention. Independent regressions cover exact Weyl-character and
+Fourier orthogonality, the complete Springer correspondence, Steinberg and
+trivial values, flag counts and the total unipotent count.
+
+Higher ranks are algorithmic but have not been checked against upstream.
+Characteristic 2, disconnected centers and type D twists remain deferred.
+The explicit driver is `scripts/oracles/classical-d.jl`; run its saved output
+through `node scripts/compare-type-d-parity.mjs <file>` to check the actual
+installed API. Routine tests and CI read the committed fixtures without Julia.
 
 ## Split G₂ in characteristic 2
 
@@ -240,7 +266,7 @@ For characteristic 2, use `scripts/oracles/g2-characteristic2.jl` and
 ## Remaining gaps
 
 Character and Hecke tables, Green/unipotent values outside the supported split
-type A, B/C and G₂ ranges, KL polynomials and cells, arbitrary reflection subgroups,
+type A, B/C/D and G₂ ranges, KL polynomials and cells, arbitrary reflection subgroups,
 and complex reflection groups remain deferred. The legacy code and unverified fixture collections have
 not been transplanted; see [provenance.md](provenance.md).
 

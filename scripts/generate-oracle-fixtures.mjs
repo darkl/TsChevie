@@ -9,6 +9,7 @@ const jobs = [
   ['TSCHEVIE_GREEN ', 'type-a.json', 112, 'Q'],
   ['TSCHEVIE_A_FAMILY ', 'type-a-higher.json', 6, 'Q'],
   ['TSCHEVIE_BC ', 'classical-bc.json', 55, 'Q'],
+  ['TSCHEVIE_D ', 'classical-d.json', 42, 'Q'],
   ['TSCHEVIE_G2 ', 'g2-good.json', 32, 'Q'],
   ['TSCHEVIE_G2_P2 ', 'g2-characteristic2.json', 14, 'Q'],
   ['TSCHEVIE_G2_P3 ', 'g2-characteristic3.json', 8, 'Q(zeta3)'],
@@ -20,6 +21,8 @@ const conventions = {
     'Same type A conventions; complete higher-degree GL9 and PGL10 tables, with no degree cap in the implementation.',
   'classical-bc.json':
     'Split B/C with connected center, odd characteristic. Green rows concatenate generalized Springer series in increasing absolute defect, positive before negative, then signed-cycle bipartitions in the upstream order. Unipotent rows are the upstream two-row symbols. Columns are zero-based (geometric class, component-group conjugacy class); Jordan partitions are normalized decreasingly. Component groups are expanded in upstream generator order, including the Spin quotient convention. Split central tori do not change these values.',
+  'classical-d.json':
+    'Split type D with connected center, odd characteristic. Green rows: principal type D signed-cycle order, with split indices 0,1, followed by relative type B series in increasing defect. Unipotent rows: defect 0 modulo 4 symbols, with separate periodic indices 0,1. Very-even geometric classes have distinct + and - labels; the + class corresponds to Springer index 1-(rank/2 mod 2). Columns use zero-based upstream class/component indices. Jordan partitions are decreasing. Split central tori leave values unchanged.',
   'g2-good.json':
     'Split G2, p>3. Green rows: six Weyl classes then the cuspidal series. Unipotent rows: upstream ten-character Harish-Chandra order. Columns: upstream class/component pairs. For q congruent to -1 mod 3, the documented negative cuspidal Frobenius trace is applied before Fourier transformation.',
   'g2-characteristic2.json':
@@ -72,7 +75,9 @@ export async function writeOracleFixtures(output, { only } = {}) {
         url: `https://github.com/jmichel7/Chevie.jl/tree/${revision}`,
         license: 'MIT',
         notice:
-          'Copyright (c) 2025 Jean Michel and contributors. B/C source: Jean Michel & Goetz Pfeiffer (C) 1994-2012. G2 source credits Meinolf Geck and Jean Michel.',
+          file === 'classical-d.json'
+            ? 'Copyright (c) 2025 Jean Michel and contributors. Type D source: (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.'
+            : 'Copyright (c) 2025 Jean Michel and contributors. B/C source: Jean Michel & Goetz Pfeiffer (C) 1994-2012. G2 source credits Meinolf Geck and Jean Michel.',
       },
       generator: 'scripts/oracles/fixtures.jl',
       coefficientDomain: domain,

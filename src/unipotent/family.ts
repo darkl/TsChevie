@@ -27,6 +27,8 @@ export abstract class RationalValueProvider implements RationalTableProvider {
 export interface ValueRowParameters {
   readonly rowSymbols?: readonly ClassicalSymbol[];
   readonly rowBipartitions?: readonly Bipartition[];
+  /** Type D Weyl-class split indices; null for a signed-cycle parameter that does not split. */
+  readonly rowDegeneracies?: readonly (0 | 1 | null)[];
 }
 export interface UnipotentFamily<P = ValuePolynomial> {
   readonly geometricClasses: readonly UnipotentClass[];

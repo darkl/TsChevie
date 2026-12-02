@@ -75,7 +75,7 @@ function partition(row: readonly number[]): number[] {
     .reverse()
     .filter((x) => x !== 0);
 }
-function compare(a: readonly number[], b: readonly number[]): number {
+export function comparePartitions(a: readonly number[], b: readonly number[]): number {
   for (let i = 0; i < Math.min(a.length, b.length); i++) if (a[i] !== b[i]) return a[i] - b[i];
   return a.length - b.length;
 }
@@ -103,7 +103,9 @@ export class ClassicalSymbol {
   readonly rows: SymbolRows;
   readonly rank: number;
   readonly defect: number;
-  constructor(input: SymbolRows) {
+  /** The two constituents of a degenerate type D symbol, in upstream order. */
+  readonly degeneracy?: 0 | 1;
+  constructor(input: SymbolRows, degeneracy?: 0 | 1) {
     if (!Array.isArray(input) || input.length !== 2)
       throw new RangeError('A classical symbol requires two beta sets');
     let rows = input.map((row) => [...row]);
@@ -118,9 +120,15 @@ export class ClassicalSymbol {
       rows = rows.map((row) => row.slice(1).map((x) => x - 1));
     if (
       rows[0].length < rows[1].length ||
-      (rows[0].length === rows[1].length && compare(partition(rows[0]), partition(rows[1])) > 0)
+      (rows[0].length === rows[1].length &&
+        comparePartitions(partition(rows[0]), partition(rows[1])) > 0)
     )
       rows.reverse();
+    if (degeneracy !== undefined) {
+      if ((degeneracy !== 0 && degeneracy !== 1) || comparePartitions(rows[0], rows[1]) !== 0)
+        throw new RangeError('A degenerate symbol requires equal beta sets and index 0 or 1');
+      this.degeneracy = degeneracy;
+    }
     this.rows = Object.freeze(rows.map((row) => Object.freeze(row))) as unknown as SymbolRows;
     const count = BigInt(rows[0].length + rows[1].length);
     const total = rows.flat().reduce((s, x) => s + BigInt(x), 0n);
@@ -135,7 +143,7 @@ export class ClassicalSymbol {
     return this.toString() === other.toString();
   }
   toString(): string {
-    return `(${this.rows[0].join(',')}|${this.rows[1].join(',')})`;
+    return `(${this.rows[0].join(',')}|${this.rows[1].join(',')})${this.degeneracy === undefined ? '' : '#' + this.degeneracy}`;
   }
   toJSON(): number[][] {
     return this.rows.map((row) => [...row]);
@@ -177,7 +185,8 @@ export function classicalFourier(
     if (parity === 1 && subset.size % 2 === 1)
       subset = new Set(singles.filter((x) => !subset.has(x)));
     return {
-      key: JSON.stringify(entries),
+      key:
+        JSON.stringify(entries) + (symbol.degeneracy === undefined ? '' : '#' + symbol.degeneracy),
       subset,
       denominator: 2n ** BigInt(Math.trunc((singles.length - 1) / 2)),
     };
@@ -193,4 +202,57 @@ export function classicalFourier(
       ),
     ),
   );
+}
+
+/** A type D character or signed cycle parameter; split constituents have an index. */
+export interface EvenSignedParameter {
+  readonly partitions: Bipartition;
+  readonly degeneracy?: 0 | 1;
+}
+const evenCache = new Map<
+  number,
+  { characters: readonly EvenSignedParameter[]; classes: readonly EvenSignedParameter[] }
+>();
+/** Restrict signed permutations to an even number of negative cycles. */
+export function evenSignedParameters(rank: number) {
+  checkRank(rank);
+  if (rank < 2) throw new RangeError('Type D Weyl rank must be at least two');
+  const prior = evenCache.get(rank);
+  if (prior) return prior;
+  const characters: EvenSignedParameter[] = [],
+    classes: EvenSignedParameter[] = [];
+  for (const pair of bipartitions(rank)) {
+    const cmp = comparePartitions(pair[0], pair[1]);
+    if (cmp < 0) characters.push(Object.freeze({ partitions: pair }));
+    else if (cmp === 0)
+      for (const degeneracy of [0, 1] as const)
+        characters.push(Object.freeze({ partitions: pair, degeneracy }));
+    if (pair[1].length % 2 === 0) {
+      if (pair[1].length === 0 && pair[0].every((x) => x % 2 === 0))
+        for (const degeneracy of [0, 1] as const)
+          classes.push(Object.freeze({ partitions: pair, degeneracy }));
+      else classes.push(Object.freeze({ partitions: pair }));
+    }
+  }
+  const result = Object.freeze({
+    characters: Object.freeze(characters),
+    classes: Object.freeze(classes),
+  });
+  evenCache.set(rank, result);
+  return result;
+}
+const typeDCache = new Map<number, readonly ClassicalSymbol[]>();
+/** Split type D unipotent symbols: defects 0 modulo 4, retaining both periodic symbols. */
+export function typeDSymbols(rank: number): readonly ClassicalSymbol[] {
+  const prior = typeDCache.get(rank);
+  if (prior) return prior;
+  const result = evenSignedParameters(rank).characters.map(
+    (p) => new ClassicalSymbol(symbolFromBipartition(p.partitions, 0), p.degeneracy),
+  );
+  for (let d = 4; BigInt(d) ** 2n / 4n <= BigInt(rank); d += 4)
+    for (const pair of bipartitions(rank - safeNumber(BigInt(d) ** 2n / 4n)))
+      result.push(ClassicalSymbol.fromBipartition(pair, d));
+  const frozen = Object.freeze(result);
+  typeDCache.set(rank, frozen);
+  return frozen;
 }

@@ -2,7 +2,7 @@
 
 The public path is `rootdatum` → `unipotentClasses` → `greenTable` or
 `unipotentValues`. The supported range is split type A with a connected center in arbitrary
-semisimple rank, including GLn and PGLn, split B/C with connected center in odd
+semisimple rank, including GLn and PGLn, split B/C/D with connected center in odd
 characteristic, and split G₂ in characteristics 2 and 3 or good characteristic
 p > 3. Characteristic 2 and good-characteristic tables support both q ≡ ±1 (mod 3). Characteristic 3 uses the explicit
 `cyclotomicGreenTable` and `cyclotomicUnipotentValues` entry points. Characteristic and field-size validation are
@@ -63,11 +63,32 @@ are zero based. Multi-digit Jordan partitions use parentheses and commas.
 The complete measured range is B₂–B₅ and C₂–C₆, with C₆ and conformal symplectic
 central-torus cases included. B/C has no fixed rank cap. Complete tables grow
 with the number of bipartitions and symbols; larger ranks have not been checked
-against upstream. Even characteristic, disconnected centers, type D and twists
+against upstream. Even characteristic, disconnected centers and twists
 are deferred. Recorded odd characteristics and numeric field sizes are checked
 by the same public boundary as type A.
 
-Type A and B/C share one Green kernel. Providers supply the Weyl pairing,
+Split type D uses the same classical table assembly and Green kernel, with
+rank-generic even signed Weyl characters, even-defect Springer data and symbols
+of defect 0 modulo 4. `rootdatum('pso', 2*n)` and `rootdatum('cso', 2*n)` are
+supported for type D rank `n >= 4`; extra split central tori preserve the values.
+There is no fixed rank cap. Full measured parity covers D₄–D₈ and CSO₈/CSO₁₀,
+including D₈'s nonprincipal Springer series. Higher ranks remain unverified.
+
+Periodic symbols occur twice. Their `ClassicalSymbol.degeneracy` is `0` or `1`,
+and their string forms end in `#0` or `#1`; equality distinguishes them.
+`rows` and `toJSON()` retain the existing beta-set pair format, so retain the
+separate `degeneracy` field when serializing a labeled symbol. Type D Green rows
+carry `rowBipartitions` and `rowDegeneracies` (0, 1, or null). The latter labels
+the two Weyl classes over a positive all-even cycle partition; null denotes a
+parameter without that split. These indices follow the pinned CHEVIE convention.
+Very-even Jordan partitions give two geometric classes named with `+` and `-`;
+their `columnPartitions` coincide, but class indices and column names are distinct.
+The `+` class's Springer constituent is `1 - (n/2 mod 2)`. Component-group
+quotients retain the upstream generator ordering. Odd characteristic and a
+connected center are required; characteristic 2, disconnected centers and
+non-split forms are deferred.
+
+Type A, B/C and D share one Green kernel. Providers supply the Weyl pairing,
 Springer dimensions and labels. The kernel factors `M = X Y transpose(X)` with
 blocks in decreasing Springer dimension and diagonal `q^dimBu`. It interpolates
 finite-field factorizations at exact integer samples, reconstructs rational
@@ -76,11 +97,11 @@ The certificate clears denominators and evaluates at an integer greater than
 twice a proven coefficient-height bound, so a false polynomial identity cannot
 pass. Every modular product is a safe exact integer; its bound is checked before
 each prime is used. The degree bound
-is `N + relativeRank - rank + N(relative Weyl group)` for B/C and `2N` for A;
+is `N + relativeRank - rank + N(relative Weyl group)` for B/C/D and `2N` for A;
 the cuspidal character-sheaf factor is `q^((rank-relativeRank)/2)`.
 Singular samples are skipped; invalid degree or normalization assumptions fail
 explicitly. Held-out q=49 values are checked against upstream for every B/C
-fixture group. G₂ retains its attributed sparse character-sheaf inputs and the
+fixture group; q=125 is held out for every type D fixture group. G₂ retains its attributed sparse character-sheaf inputs and the
 existing exact Fourier conventions.
 
 `Cyclotomic3` and `CyclotomicLaurentPolynomial` provide separate exact arithmetic

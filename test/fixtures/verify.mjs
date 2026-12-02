@@ -3,6 +3,7 @@ import { canonicalPolynomial, canonicalCoefficient } from './canonical.mjs';
 export const revision = '00aacd4d90da277a3ea1567802c254d94c052cc9';
 export const fixtureManifest = {
   'classical-bc.json': { cases: 55, symbolic: 11 },
+  'classical-d.json': { cases: 42, symbolic: 7 },
   'type-a.json': { cases: 112, symbolic: 14 },
   'type-a-higher.json': { cases: 6, symbolic: 2 },
   'g2-good.json': { cases: 32, symbolic: 8 },
@@ -93,6 +94,15 @@ export function verifyFixtureCase(api, fixture, e) {
         e.rationalClasses
           ? e.rationalClasses.map(([c]) => e.classPartitions[c])
           : e.classPartitions,
+      );
+    if (kind === 'green' && e.torusDegeneracies) {
+      assert.deepEqual(actual.rowBipartitions, e.torusBipartitions);
+      assert.deepEqual(actual.rowDegeneracies, e.torusDegeneracies);
+    }
+    if (kind === 'unipotent' && e.symbolDegeneracies)
+      assert.deepEqual(
+        actual.rowSymbols.map((s) => s.degeneracy ?? null),
+        e.symbolDegeneracies,
       );
     if (e.torusPartitions)
       assert.deepEqual(

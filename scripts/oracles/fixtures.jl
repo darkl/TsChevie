@@ -9,6 +9,7 @@ try
     ("green.jl",:green_poly,:green_cases),
     ("type-a-family.jl",:af_poly,:af_cases),
     ("classical-bc.jl",:bc_poly,:bc_cases),
+    ("classical-d.jl",:d_poly,:d_cases),
     ("g2.jl",:g2_poly,:g2_cases),
     ("g2-characteristic2.jl",:g2p2_poly,:g2p2_cases),
     ("g2-characteristic3.jl",:g2p3_poly,:g2p3_cases)]
