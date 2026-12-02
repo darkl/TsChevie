@@ -3,8 +3,11 @@ import { readFileSync } from 'node:fs';
 import { rootdatum, greenTable, unipotentValues, unipotentClasses } from 'tschevie';
 const records = JSON.parse(readFileSync(process.argv[2], 'utf8'));
 let checks = 0;
+const groups = new Map();
 for (const expected of records) {
-  const G = rootdatum(expected.family, expected.dimension);
+  const key = `${expected.family}:${expected.dimension}`;
+  if (!groups.has(key)) groups.set(key, rootdatum(expected.family, expected.dimension));
+  const G = groups.get(key);
   const uc = unipotentClasses(G);
   const symbolic = expected.fieldSize === 'symbolic';
   const green = symbolic ? greenTable(uc) : greenTable(uc, BigInt(expected.fieldSize));

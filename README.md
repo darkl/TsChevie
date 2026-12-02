@@ -1,9 +1,9 @@
 # TsChevie
 
 Green functions, unipotent character values, and typed root data for a modern
-[CHEVIE](https://github.com/jmichel7/Chevie.jl) implementation. The first
-end-to-end value case is split GL2/PGL2. Node.js 22.18 or newer; no runtime
-dependencies.
+[CHEVIE](https://github.com/jmichel7/Chevie.jl) implementation. The value API
+supports split type A with a connected center, including GL2–GL8 and PGL2–PGL8.
+Node.js 22.18 or newer; no runtime dependencies.
 
 ```sh
 npm install git+https://github.com/darkl/TsChevie.git

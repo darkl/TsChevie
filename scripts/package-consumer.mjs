@@ -29,6 +29,7 @@ export async function withInstalledPackage(action) {
       'LICENSE',
       'NOTICE',
       'LICENSES/Chevie.jl.txt',
+      'LICENSES/GenLinearAlgebra.jl.txt',
     ]) {
       assert(
         pack.files.some((x) => x.path === file),
@@ -36,8 +37,12 @@ export async function withInstalledPackage(action) {
       );
     }
     assert(
-      pack.files.every((x) => !/(node_modules|test\/|Part[1-4]|PartUnipotent|PyCox)/.test(x.path)),
-      'Unexpected reference or development files in package',
+      pack.files.every((x) =>
+        /^(dist\/|src\/|LICENSES\/|docs\/(coverage|provenance|green-values)\.md$|package\.json$|README\.md$|LICENSE$|NOTICE$)/.test(
+          x.path,
+        ),
+      ),
+      'Unexpected file outside the package allowlist',
     );
     await writeFile(
       join(consumer, 'package.json'),

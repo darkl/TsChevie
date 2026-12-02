@@ -48,8 +48,20 @@ export class UnipotentClasses {
   }
 }
 export type ValueInput = RootDatum | Coxeter | UnipotentClasses;
+const classCache = new WeakMap<RootDatum, Map<number, UnipotentClasses>>();
 export function unipotentClasses(group: RootDatum | Coxeter, characteristic = 0): UnipotentClasses {
-  return new UnipotentClasses(group instanceof Coxeter ? group.datum : group, characteristic);
+  const datum = group instanceof Coxeter ? group.datum : group;
+  let records = classCache.get(datum);
+  if (!records) {
+    records = new Map();
+    classCache.set(datum, records);
+  }
+  let result = records.get(characteristic);
+  if (!result) {
+    result = new UnipotentClasses(datum, characteristic);
+    records.set(characteristic, result);
+  }
+  return result;
 }
 interface ValueTableLabels {
   readonly kind: 'green' | 'unipotent';

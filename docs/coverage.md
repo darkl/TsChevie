@@ -20,19 +20,19 @@ In particular, legacy root datum support is incomplete.
 
 ## Implemented and verified
 
-| Area                       | Public behavior                                                                                                           | Verification                                                                                                                                                              |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Green and unipotent values | Split type A1 with a connected center; symbolic q and exact finite-field values; GL2/PGL2 class sizes                     | 16 live symbolic/numeric cases and 144 installed comparisons against Chevie.jl                                                                                            |
-| Package                    | ESM root, `coxeter`, and `rootdata` exports; declarations and source maps                                                 | Install an npm tarball in a separate consumer; execute Node imports and compile strict TypeScript consumers; verify the README Git installation from the pushed milestone |
-| Finite Coxeter groups      | A, B, C, D, E6–E8, F4, G2; rectangular root data; reducible finite Cartan matrices                                        | Exact roots, coroots, Cartan matrices, generators, and degrees against Chevie.jl                                                                                          |
-| Element operations         | Zero-based words, full root permutations, compact elements, matrices, longest element, bounded enumeration, Bruhat order  | All A3 elements and all Bruhat pairs by the independent subword criterion; matrix conversion checks for A3 and B2                                                         |
-| Lattices                   | Full integral character/cocharacter embeddings; Smith quotients, Hermite bases, membership, saturation, integral kernels  | Independent integer identities, deterministic rectangular samples, large exact torsion, and saturated-kernel regressions                                                  |
-| Root data                  | Adjoint and simply connected forms, named classical and exceptional forms, intermediate isogenies, products, derived data | 173 live Chevie.jl cases, including the complete ambient roots/coroots, both lattices, and a large integer embedding                                                      |
-| Central tori               | Rectangular and empty root matrices, saturated central character/cocharacter lattices, coupled central directions         | GL3, even GPin, CE6/CE7, products, and nontrivial pure torus actions                                                                                                      |
-| Frobenius                  | Positive-chamber normalization, full ambient action, paired cocharacter action, inverse root permutation                  | Triality, unitary groups, twisted classical/exceptional forms, central actions, and finite-order tori                                                                     |
+| Area                       | Public behavior                                                                                                                       | Verification                                                                                                                                                              |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Green and unipotent values | Split type A of semisimple ranks 1–7 with a connected center; symbolic q and exact finite-field values; GL2–GL8/PGL2–PGL8 class sizes | 112 live symbolic/numeric cases and 1,008 installed comparisons against Chevie.jl                                                                                         |
+| Package                    | ESM root, `coxeter`, and `rootdata` exports; declarations and source maps                                                             | Install an npm tarball in a separate consumer; execute Node imports and compile strict TypeScript consumers; verify the README Git installation from the pushed milestone |
+| Finite Coxeter groups      | A, B, C, D, E6–E8, F4, G2; rectangular root data; reducible finite Cartan matrices                                                    | Exact roots, coroots, Cartan matrices, generators, and degrees against Chevie.jl                                                                                          |
+| Element operations         | Zero-based words, full root permutations, compact elements, matrices, longest element, bounded enumeration, Bruhat order              | All A3 elements and all Bruhat pairs by the independent subword criterion; matrix conversion checks for A3 and B2                                                         |
+| Lattices                   | Full integral character/cocharacter embeddings; Smith quotients, Hermite bases, membership, saturation, integral kernels              | Independent integer identities, deterministic rectangular samples, large exact torsion, and saturated-kernel regressions                                                  |
+| Root data                  | Adjoint and simply connected forms, named classical and exceptional forms, intermediate isogenies, products, derived data             | 173 live Chevie.jl cases, including the complete ambient roots/coroots, both lattices, and a large integer embedding                                                      |
+| Central tori               | Rectangular and empty root matrices, saturated central character/cocharacter lattices, coupled central directions                     | GL3, even GPin, CE6/CE7, products, and nontrivial pure torus actions                                                                                                      |
+| Frobenius                  | Positive-chamber normalization, full ambient action, paired cocharacter action, inverse root permutation                              | Triality, unitary groups, twisted classical/exceptional forms, central actions, and finite-order tori                                                                     |
 
-The unit suite has 70 tests. V8 coverage includes every implementation module:
-**93.07% lines, 91.97% statements, 94.06% functions, 85.14% branches**.
+The unit suite has 89 tests. V8 coverage includes every implementation module:
+**94.01% lines, 93.14% statements, 94.53% functions, 86.98% branches**.
 CI enforces minimums of 90/85/85/80 percent respectively. Live oracle checks
 are separate from these unit coverage figures.
 
@@ -45,7 +45,8 @@ integral change of ambient basis preserving the paired roots and coroots.
 
 The compatibility facade was also compared with the legacy implementation on
 11 type/rank cases, 44 words, full roots, compact elements, and longest
-permutations. A live GAP3/CHEVIE G2 smoke check agreed on the Cartan matrix and
+permutations. Green/unipotent values also match the existing entry point in
+28 GL2–GL8/PGL2–PGL8 field cases. A live GAP3/CHEVIE G2 smoke check agreed on the Cartan matrix and
 complete root ordering. The full root datum specification is Chevie.jl.
 
 ## Root datum conventions and names
@@ -108,8 +109,8 @@ fixture collection, Julia installation, or GAP installation is required.
 
 ## Remaining gaps
 
-Character and Hecke tables, Green/unipotent values beyond the initial split
-type A1 entry point, KL polynomials and cells, arbitrary reflection subgroups,
+Character and Hecke tables, Green/unipotent values outside the split connected-center
+type A entry point, KL polynomials and cells, arbitrary reflection subgroups,
 and complex reflection groups remain deferred. The legacy code and fixture collections have
 not been transplanted; see [provenance.md](provenance.md).
 

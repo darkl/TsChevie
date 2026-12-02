@@ -14,7 +14,7 @@ console.log('Running live Chevie.jl root datum and Green/value oracle...');
 const output = run(
   julia,
   [...flags, `--project=${resolve(project)}`, join(repository, 'scripts/oracles/all.jl')],
-  { timeout: 600_000, maxBuffer: 64 * 1024 * 1024 },
+  { timeout: 1_200_000, maxBuffer: 64 * 1024 * 1024 },
 );
 if (process.env.CHEVIE_PARITY_OUTPUT) await writeFile(process.env.CHEVIE_PARITY_OUTPUT, output);
 await compareOracle(output);

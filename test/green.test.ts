@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { rootdatum, greenTable, unipotentValues, unipotentClasses } from '../src/index.js';
+import {
+  rootdatum,
+  greenTable,
+  unipotentValues,
+  unipotentClasses,
+  LaurentPolynomial,
+  torus,
+} from '../src/index.js';
 
 describe('Green and unipotent value API: split type A1', () => {
   it('computes GL2(2) with torus rows and geometric class columns', () => {
@@ -57,4 +64,52 @@ it('specializes large finite fields to exact bigint values', () => {
   expect(table.frobeniusPower).toBe(40);
   expect(table.characteristic).toBe(2);
   expect(table.cardClass).toEqual([1n, 2n ** 80n - 1n]);
+});
+
+it('computes GL3(2) Green and unipotent values end to end', () => {
+  const G = rootdatum('gl', 3);
+  expect(greenTable(G, 2).scalar).toEqual([
+    [21n, 5n, 1n],
+    [-7n, 1n, 1n],
+    [3n, -1n, 1n],
+  ]);
+  expect(unipotentValues(G, 2).scalar).toEqual([
+    [8n, 0n, 0n],
+    [6n, 2n, 0n],
+    [1n, 1n, 1n],
+  ]);
+  expect(greenTable(G, 2).cardClass).toEqual([1n, 21n, 42n]);
+});
+
+it.each([2, 3, 4, 5, 6, 7, 8])('checks type A invariants for GL%d', (n) => {
+  const G = rootdatum('gl', n),
+    values = unipotentValues(G),
+    green = greenTable(G);
+  const N = (n * (n - 1)) / 2;
+  expect(values.scalar[0][0].equals(new LaurentPolynomial([1n], N))).toBe(true);
+  expect(values.scalar[0].slice(1).every((p) => p.isZero)).toBe(true);
+  expect(values.scalar.at(-1)!.every((p) => p.equals(1))).toBe(true);
+  expect(
+    [...values.scalar.flat(), ...green.scalar.flat()].every((p) => p.isZero || p.valuation >= 0),
+  ).toBe(true);
+  const count = values.cardClass.reduce((sum, p) => sum.add(p), new LaurentPolynomial([]));
+  expect(count.equals(new LaurentPolynomial([1n], n * (n - 1)))).toBe(true);
+  let flags = 1n;
+  for (let i = 1; i <= n; i++) flags *= 2n ** BigInt(i) - 1n;
+  expect(green.specialize(2).scalar[0][0]).toBe(flags);
+  expect(green.scalar.every((row) => row.at(-1)!.equals(1))).toBe(true);
+});
+
+it('uses semisimple rank while retaining a connected central torus', () => {
+  const G = rootdatum('gl', 3).product(torus(2));
+  expect(G.rank).toBe(5);
+  expect(greenTable(G, 2).scalar).toEqual(greenTable(rootdatum('pgl', 3), 2).scalar);
+  expect(unipotentValues(G, 2).cardClass).toEqual([1n, 21n, 42n]);
+});
+
+it('rejects unsupported ranks, products, and malformed finite fields', () => {
+  expect(() => greenTable(rootdatum('gl', 9), 2)).toThrow(/2 through 8/);
+  expect(() => greenTable(rootdatum('gl', 2).product(rootdatum('gl', 2)), 2)).toThrow();
+  expect(() => unipotentClasses(rootdatum('gl', 2), 4)).toThrow(/prime/);
+  for (const q of [0, 1, 6, 12, 2.5]) expect(() => greenTable(rootdatum('gl', 2), q)).toThrow();
 });

@@ -14,7 +14,7 @@ green_value(x::Number,q)=BigInt(x)
 green_poly(x::Pol)=iszero(x) ? green_poly(0) : Dict("coefficients"=>string.(BigInt.(coefficients(x))),"valuation"=>valuation(x))
 
 function green_cases()
-  for family in [:gl,:pgl], n in [2]
+  for family in [:gl,:pgl], n in 2:8
     W=rootdatum(family,n)
     uc=UnipotentClasses(W)
     g=GreenTable(uc;q=Mvp(:q),classes=true)

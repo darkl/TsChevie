@@ -9,7 +9,8 @@ export async function compareGreenOracle(output) {
     .split(/\r?\n/)
     .filter((line) => line.startsWith(prefix))
     .map((line) => JSON.parse(line.slice(prefix.length)));
-  if (!records.length) throw new Error('Missing Green/unipotent oracle output');
+  if (records.length !== 112)
+    throw new Error(`Expected 112 Green/value oracle cases, received ${records.length}`);
   await withInstalledPackage(async (consumer) => {
     await writeFile(join(consumer, 'green-oracle.json'), JSON.stringify(records));
     await writeFile(
