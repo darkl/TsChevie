@@ -1,6 +1,8 @@
 // Type D data follow MIT Chevie.jl Symbols.jl, Families.jl and tbl/weyld.jl.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import { cartanmat } from '../coxeter/CartanFamilies.js';
+import { classicalMetadata } from './ClassicalMetadata.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import { ClassicalUnipotentFamily, bipartitionName } from './ClassicalFamily.js';
 import { typeDSpringerData } from './TypeDSpringer.js';
@@ -8,7 +10,7 @@ import { typeDSymbols, bipartitions, evenSignedParameters } from './ClassicalSym
 import { evenSignedCharacterData } from './EvenSignedCharacters.js';
 import { signedCharacterData } from './SignedCharacters.js';
 /**
- * Rank-general split D data for the shared classical assembly in odd characteristic.
+ * Rank-general split D metadata in every characteristic; values remain odd-characteristic.
  * The principal series uses even signed Weyl characters, retaining both degenerate
  * constituents and split Weyl classes. Nonprincipal series use signed relative Weyl groups;
  * no separate factorization or rank-specific value tables are required.
@@ -25,7 +27,7 @@ export class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
       group,
       characteristic,
       'D',
-      () => typeDSpringerData(rank),
+      () => typeDSpringerData(rank, characteristic),
       (springer) => {
         return {
           rank,
@@ -57,6 +59,15 @@ export class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
           }),
         };
       },
+      (data) =>
+        classicalMetadata(
+          group,
+          characteristic,
+          data,
+          (ss) =>
+            ss.relativeRank === 0 ? [] : cartanmat(ss.defect === 0 ? 'D' : 'B', ss.relativeRank),
+          () => Array.from({ length: rank % 2 === 0 ? 2 : 1 }, () => ({ order: 1, exponent: 0 })),
+        ),
     );
   }
 }

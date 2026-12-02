@@ -24,3 +24,11 @@ it('enumerates classical classes independently of value-table computation', () =
   ])
     expect(unipotentClasses(group).classes.length).toBeGreaterThan(1);
 });
+
+it('constructs characteristic-two class and Springer metadata without Weyl matrices', () => {
+  for (const group of [rootdatum('spin', 13), rootdatum('sp', 12), rootdatum('halfspin', 16)]) {
+    const uc = unipotentClasses(group, 2);
+    expect(uc.springerSeries.length).toBeGreaterThan(1);
+    expect(uc.closureCovers.length).toBe(uc.classes.length);
+  }
+});

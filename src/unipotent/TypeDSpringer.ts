@@ -4,22 +4,24 @@
 import { bipartitions, evenSignedParameters } from './ClassicalSymbols.js';
 import {
   springerSymbols,
-  jordanPartition,
   componentBasis,
   type ClassicalSpringerData,
   type ClassicalClass,
 } from './ClassicalSpringer.js';
-const cache = new Map<number, ClassicalSpringerData>();
+import { classicalClassParameter } from './ClassicalClassParameters.js';
+const cache = new Map<string, ClassicalSpringerData>();
 const bits = (n: number, length: number) =>
   Array.from({ length }, (_, i) => Math.floor(n / 2 ** (length - i - 1)) % 2 === 1);
 /**
- * Enumerate connected-center type D classes and their generalized Springer correspondence.
- * Retain even symbols of defect divisible by four, quotient component characters, and
+ * Enumerate type D classes and their generalized Springer correspondence. In odd
+ * characteristic retain defects divisible by four for a connected center; in characteristic
+ * two retain every even defect for every isogeny. Quotient component characters and
  * order each series by its relative Weyl characters. Very-even partitions yield two
  * classes; their +/- labels and periodic-symbol indices follow the pinned CHEVIE convention.
  */
-export function typeDSpringerData(rank: number): ClassicalSpringerData {
-  const prior = cache.get(rank);
+export function typeDSpringerData(rank: number, characteristic = 0): ClassicalSpringerData {
+  const key = `${rank}:${characteristic === 2}`,
+    prior = cache.get(key);
   if (prior) return prior;
   const parameters = evenSignedParameters(rank).characters;
   const series = new Map<
@@ -27,9 +29,12 @@ export function typeDSpringerData(rank: number): ClassicalSpringerData {
     { relativeRank: number; defect: number; localSystems: [number, number][] }
   >();
   const classes: ClassicalClass[] = [];
-  for (const all of springerSymbols('D', rank)) {
-    // The connected-center quotient retains exactly defects divisible by four.
-    const retained = all.filter((ls) => (ls.symbol[0].length - ls.symbol[1].length) % 4 === 0);
+  for (const all of springerSymbols('D', rank, characteristic)) {
+    // Odd-characteristic central descent retains exactly defects divisible by four;
+    // the center is characteristic-primary in characteristic two.
+    const retained = all.filter(
+      (ls) => characteristic === 2 || (ls.symbol[0].length - ls.symbol[1].length) % 4 === 0,
+    );
     const basis = componentBasis(retained.map((ls) => ls.Au)),
       a = basis.length,
       order = 2 ** a;
@@ -44,29 +49,31 @@ export function typeDSpringerData(rank: number): ClassicalSpringerData {
         ),
       ),
     );
-    const partition = jordanPartition(all[0].symbol, 'D'),
+    const parameter = classicalClassParameter(all[0].symbol, 'D', characteristic),
+      { partition, name } = parameter,
       dimBu = all[0].dimBu;
-    const name = partition.some((x) => x >= 10) ? `(${partition.join(',')})` : partition.join('');
+    const componentClassNames = Object.freeze(
+      Array.from({ length: order }, (_, i) =>
+        a === 0
+          ? ''
+          : bits(i, a)
+              .map((x) => (x ? '2' : '11'))
+              .join(','),
+      ),
+    );
     const degenerate = all[0].degeneracy !== undefined;
     for (const copy of degenerate ? [0, 1] : [0]) {
       const c = classes.length;
       classes.push(
         Object.freeze({
-          partition,
+          ...parameter,
           name: name + (degenerate ? (copy === 0 ? '+' : '-') : ''),
           dimBu,
           dimension: 2 * rank * (rank - 1) - 2 * dimBu,
           componentGroupOrder: order,
           componentCharacters,
-          componentClassNames: Object.freeze(
-            Array.from({ length: order }, (_, i) =>
-              a === 0
-                ? '.'
-                : bits(i, a)
-                    .map((x) => (x ? '2' : '11'))
-                    .join(','),
-            ),
-          ),
+          componentClassNames,
+          componentCharacterNames: a === 0 ? Object.freeze(['Id']) : componentClassNames,
         }),
       );
       for (const ls of retained) {
@@ -90,6 +97,7 @@ export function typeDSpringerData(rank: number): ClassicalSpringerData {
         // The Spin A1 x B2 quotient uses product/first generators when
         // the four odd Jordan blocks are distinct and the quotient is C2^2.
         if (
+          characteristic !== 2 &&
           a === 2 &&
           partition.every(
             (part, i) =>
@@ -119,6 +127,6 @@ export function typeDSpringerData(rank: number): ClassicalSpringerData {
       ),
     ),
   });
-  cache.set(rank, result);
+  cache.set(key, result);
   return result;
 }

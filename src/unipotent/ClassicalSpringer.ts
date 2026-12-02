@@ -9,6 +9,7 @@ import {
   type SymbolRows,
 } from './ClassicalSymbols.js';
 import { safeNumber } from '../algebra/Rational.js';
+import { classicalClassParameter } from './ClassicalClassParameters.js';
 import type { UnipotentClass } from './UnipotentFamily.js';
 export interface SpringerLocalSystem {
   readonly symbol: SymbolRows;
@@ -28,24 +29,28 @@ function compareKeys(a: readonly (readonly number[])[], b: readonly (readonly nu
 function defect(s: SymbolRows): number {
   return s[0].length - s[1].length;
 }
-/** X^(2-s,s) symbols in odd characteristic, grouped by unipotent support. */
+/** Lusztig–Spaltenstein X^(rho-s,s) symbols, grouped by unipotent support. */
 export function springerSymbols(
   type: 'B' | 'C' | 'D',
   rank: number,
+  characteristic = 0,
 ): readonly (readonly SpringerLocalSystem[])[] {
   // Validate rank and use the same tuple enumeration for every relative rank.
   bipartitions(rank);
-  const s = type === 'C' ? 1 : 0,
+  // XSP(2,0), XSP(2,1) describe odd-characteristic orthogonal/symplectic
+  // groups. Characteristic two uses XSP(4,2) for B/C and XSP(4,0) for D.
+  const rho = characteristic === 2 ? 4 : 2,
+    s = characteristic === 2 && type !== 'D' ? 2 : type === 'C' ? 1 : 0,
     groups = new Map<string, SymbolRows[]>();
   for (const direction of s ? [1, -1] : [1]) {
     for (let d = type === 'D' ? 0 : direction; ; d += 2 * direction) {
       const bd = BigInt(d),
-        base = 2n * ((bd * bd) / 4n) - (BigInt(s) * (bd - 1n)) / 2n;
+        base = BigInt(rho) * ((bd * bd) / 4n) - (BigInt(s) * (bd - 1n)) / 2n;
       if (base > BigInt(rank)) break;
       const batch: SymbolRows[] = [];
       for (const pair of bipartitions(rank - safeNumber(base))) {
         let symbol = symbolFromBipartition(pair, d).map((row, i) =>
-          row.map((x, j) => safeNumber(BigInt(x) + BigInt(j + s * i))),
+          row.map((x, j) => safeNumber(BigInt(x) + BigInt(j * (rho - 1) + s * i))),
         ) as unknown as SymbolRows;
         if (d === 0 && comparePartitions(symbol[0], symbol[1]) > 0) symbol = [symbol[1], symbol[0]];
         if (d !== 0 || !batch.some((x) => JSON.stringify(x) === JSON.stringify(symbol)))
@@ -71,7 +76,7 @@ export function springerSymbols(
           .sort((a, b) => a - b);
         const intervals: number[][] = [];
         for (const x of singles) {
-          if (!intervals.length || x - intervals.at(-1)!.at(-1)! >= 2) intervals.push([x]);
+          if (!intervals.length || x - intervals.at(-1)!.at(-1)! >= rho) intervals.push([x]);
           else intervals.at(-1)!.push(x);
         }
         const active = intervals.filter((i) => i[0] >= s);
@@ -86,14 +91,14 @@ export function springerSymbols(
           d = BigInt(defect(dist));
         const dimBu = safeNumber(
           all.reduce((v, x, i) => v + BigInt(x) * BigInt(i), 0n) -
-            (2n * m * (m - 1n) * (4n * m - 5n + 6n * d)) / 6n -
+            (BigInt(rho) * m * (m - 1n) * (4n * m - 5n + 6n * d)) / 6n -
             BigInt(s) * m * (m + d - 1n),
         );
         return Object.freeze(
           f.map((symbol) => {
             let sp = symbol.map((row, i) =>
               row
-                .map((x, j) => x - 2 * j - s * i)
+                .map((x, j) => x - rho * j - s * i)
                 .filter((x) => x !== 0)
                 .reverse(),
             ) as unknown as Bipartition;
@@ -119,24 +124,10 @@ export function springerSymbols(
       }),
   );
 }
-export function jordanPartition(symbol: SymbolRows, type: 'B' | 'C' | 'D'): readonly number[] {
-  const c = symbol.flat().sort((a, b) => a - b),
-    result: number[] = [];
-  for (let i = 0; i < c.length; ) {
-    const l = 2 * (c[i] - i) - (type === 'C' ? 1 : 0);
-    if (i + 1 === c.length || c[i + 1] > c[i]) {
-      result.push(l + 1);
-      i++;
-    } else {
-      result.push(l, l);
-      i += 2;
-    }
-  }
-  return Object.freeze(result.filter((x) => x !== 0).sort((a, b) => b - a));
-}
 export interface ClassicalClass extends UnipotentClass {
   readonly componentCharacters: readonly (readonly bigint[])[];
   readonly componentClassNames: readonly string[];
+  readonly componentCharacterNames: readonly string[];
 }
 export interface ClassicalSpringerSeries {
   readonly relativeRank: number;
@@ -172,7 +163,7 @@ export function componentBasis(characters: readonly (readonly boolean[])[]): num
   return basis;
 }
 /**
- * Enumerate odd-characteristic B/C classes and Springer systems.
+ * Enumerate B/C classes and Springer systems using characteristic-specific symbols.
  * With connected center, retain only local systems trivial on the simply connected center.
  * Type C without that quotient keeps all symbols, giving the larger Sp component groups.
  */
@@ -180,22 +171,25 @@ export function classicalSpringerData(
   type: 'B' | 'C',
   rank: number,
   connectedCenter = true,
+  characteristic = 0,
 ): ClassicalSpringerData {
-  const key = `${type}:${rank}:${connectedCenter}`,
+  const key = `${type}:${rank}:${connectedCenter}:${characteristic === 2}`,
     cached = cache.get(key);
   if (cached) return cached;
   const series = new Map<
     number,
     { relativeRank: number; defect: number; localSystems: [number, number][] }
   >();
-  const classes = springerSymbols(type, rank).map((all, c) => {
+  const classes = springerSymbols(type, rank, characteristic).map((all, c) => {
     const retained = all.filter(
       (ls) =>
+        characteristic === 2 ||
         !connectedCenter ||
         type === 'B' ||
         (rank - ls.sp.flat().reduce((s, x) => s + x, 0)) % 2 === 0,
     );
-    const basis = componentBasis(retained.map((ls) => ls.Au)),
+    const parameter = classicalClassParameter(all[0].symbol, type, characteristic),
+      basis = componentBasis(retained.map((ls) => ls.Au)),
       a = basis.length,
       order = 2 ** a;
     if (!Number.isSafeInteger(order)) throw new RangeError('Component group exceeds safe indexing');
@@ -222,8 +216,9 @@ export function classicalSpringerData(
       // Chevie's quotient of the Spin component group D8 uses generators
       // lifting the product of the two SO generators, then the first one.
       // This applies to three distinct odd Jordan blocks, in every rank.
-      const jordan = jordanPartition(all[0].symbol, type);
+      const jordan = parameter.partition;
       if (
+        characteristic !== 2 &&
         type === 'B' &&
         a === 2 &&
         jordan.every(
@@ -236,24 +231,24 @@ export function classicalSpringerData(
       if (pos < 0 || character < 0) throw new Error('Missing generalized Springer parameter');
       ss.localSystems[pos] = [c, character];
     }
-    const partition = jordanPartition(all[0].symbol, type),
-      dimBu = all[0].dimBu;
+    const dimBu = all[0].dimBu;
+    const componentClassNames = Object.freeze(
+      Array.from({ length: order }, (_, i) =>
+        a === 0
+          ? ''
+          : bits(i, a)
+              .map((x) => (x ? '2' : '11'))
+              .join(','),
+      ),
+    );
     return Object.freeze({
-      partition,
-      name: partition.some((part) => part >= 10) ? `(${partition.join(',')})` : partition.join(''),
+      ...parameter,
       dimBu,
       dimension: 2 * rank * rank - 2 * dimBu,
       componentGroupOrder: order,
       componentCharacters: Object.freeze(componentCharacters),
-      componentClassNames: Object.freeze(
-        Array.from({ length: order }, (_, i) =>
-          a === 0
-            ? '.'
-            : bits(i, a)
-                .map((x) => (x ? '2' : '11'))
-                .join(','),
-        ),
-      ),
+      componentClassNames,
+      componentCharacterNames: a === 0 ? Object.freeze(['Id']) : componentClassNames,
     });
   });
   const sorted = [...series.values()].sort(

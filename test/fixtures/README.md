@@ -80,3 +80,30 @@ polynomial coefficients. Regenerate explicitly with
 `scripts/oracles/unipotent-classes.jl` in a warm reference and import the saved
 output with `npm run fixtures:classes -- --from /path/to/output`. Routine fixture
 tests check both class and value data through the installed package.
+
+`classical-class-metadata.json` records 58 cases from that same fork: 38
+characteristic-two cases across B₂/B₃/B₆, C₂/C₃/C₆, D₄/D₅/D₈ and their
+isogenies, plus 20 generic odd-characteristic cases. It compares 1,476 class
+records, 2,235 local systems and 2,358 closure covers through source and installed
+APIs. The schema `chevie-classical-class-metadata-v1` retains CHEVIE class and
+relative Weyl-character order, zero-based indices, epsilon-zero multiplicities,
+and exact central roots of unity as minimal `(order,exponent)` pairs.
+
+```sh
+CHEVIE_JULIA_PROJECT=/path/to/pinned-fork npm run fixtures:classical-metadata
+```
+
+For a warm reference, include `scripts/oracles/classical-class-metadata.jl`, save
+its output and import it with `npm run fixtures:classical-metadata -- --from
+/path/to/output`. Ordinary tests never execute this exporter.
+
+`twisted-spin-classes.json` is explicitly **reference-only**. It preserves all
+class, Springer and rational-class labels for Spin⁻₁₀ in characteristic 3 at
+q=3 and q=9. The effective component groups and retained central characters
+differ; TypeScript rejects these inputs until the Frobenius and quotient
+algorithms are implemented. This fixture is checked for its recorded contrast,
+not counted as public API parity. Regenerate by including
+`scripts/oracles/twisted-spin-classes.jl` in the pinned reference and running
+`node scripts/generate-spin-contrast-fixtures.mjs --from /path/to/output`.
+The generator also accepts `CHEVIE_JULIA_PROJECT` for a separate explicit Julia
+run. Its exact phase encoding is the same as the split metadata exporter.

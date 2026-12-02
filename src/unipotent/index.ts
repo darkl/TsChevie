@@ -11,6 +11,8 @@ export {
 } from './UnipotentValues.js';
 export type {
   UnipotentClass,
+  SpringerSeries,
+  CentralCharacterValue,
   ValueInput,
   ValueTableOptions,
   NumericValueTable,

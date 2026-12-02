@@ -28,6 +28,8 @@ it('keeps value-table limitations explicit for newly supported class records', (
     expect(() => api.unipotentValues(uc, 3)).toThrow(/connected center/);
     expect(() => api.cyclotomicGreenTable(uc)).toThrow(/connected center/);
   }
-  expect(() => api.unipotentClasses(api.rootdatum('sp', 6), 2)).toThrow(/odd characteristic/);
+  expect(() => api.greenTable(api.unipotentClasses(api.rootdatum('sp', 6), 2))).toThrow(
+    /odd characteristic/,
+  );
   expect(() => api.unipotentClasses(api.rootdatum('so', 8))).toThrow(/connected center/);
 });

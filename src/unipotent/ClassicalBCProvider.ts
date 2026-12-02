@@ -1,12 +1,14 @@
 // Jean Michel & Goetz Pfeiffer (C) 1994-2012 (upstream weylbc notice).
 // B/C data follow MIT Chevie.jl. Copyright (c) 2025 Jean Michel and contributors.
+import { cartanmat } from '../coxeter/CartanFamilies.js';
+import { classicalMetadata } from './ClassicalMetadata.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import { ClassicalUnipotentFamily, bipartitionName } from './ClassicalFamily.js';
 import { classicalSpringerData } from './ClassicalSpringer.js';
 import { bipartitions, classicalSymbols } from './ClassicalSymbols.js';
 import { signedCharacterData } from './SignedCharacters.js';
 /**
- * Rank-general split B/C data for the shared classical assembly in odd characteristic.
+ * Rank-general split B/C metadata in every characteristic; values remain odd-characteristic.
  * B and C share signed Weyl characters and odd-defect unipotent symbols; their Jordan
  * partitions and Springer correspondences differ. Relative Weyl groups are signed groups.
  */
@@ -24,7 +26,13 @@ export class ClassicalBCUnipotentFamily extends ClassicalUnipotentFamily {
       group,
       characteristic,
       'B/C',
-      () => classicalSpringerData(type, rank, group.rootLattice.quotient.torsion.length === 0),
+      () =>
+        classicalSpringerData(
+          type,
+          rank,
+          group.rootLattice.quotient.torsion.length === 0,
+          characteristic,
+        ),
       (springer) => {
         return {
           rank,
@@ -41,6 +49,21 @@ export class ClassicalBCUnipotentFamily extends ClassicalUnipotentFamily {
           })),
         };
       },
+      (data) =>
+        classicalMetadata(
+          group,
+          characteristic,
+          data,
+          (ss) => (ss.relativeRank === 0 ? [] : cartanmat('C', ss.relativeRank)),
+          (ss) => [
+            {
+              order:
+                characteristic !== 2 && type === 'C' && (rank - ss.relativeRank) % 2 !== 0 ? 2 : 1,
+              exponent:
+                characteristic !== 2 && type === 'C' && (rank - ss.relativeRank) % 2 !== 0 ? 1 : 0,
+            },
+          ],
+        ),
       type === 'C',
     );
   }

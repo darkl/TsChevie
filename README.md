@@ -58,6 +58,8 @@ products with several semisimple factors remain outside this API.
 
 Geometric class records additionally distinguish all split type A isogenies and
 Sp/PSp/CSp in odd characteristic, independently of value-table availability.
+Split B/C/D expose generalized Springer series and closure covers; characteristic-two
+metadata includes all isogenies, checked through B₆/C₆/D₈ in 58 exact cases.
 The [unipotent data coverage matrix](docs/unipotent-data.md) records the remaining
 class, character and ICC dependencies, including GSpin and disconnected Pin gaps.
 

@@ -57,7 +57,8 @@
     "test:fixtures": "node scripts/test-fixtures.mjs",
     "fixtures:generate": "node scripts/generate-oracle-fixtures.mjs",
     "test:docs": "node scripts/test-documentation.mjs",
-    "fixtures:classes": "node scripts/generate-class-fixtures.mjs"
+    "fixtures:classes": "node scripts/generate-class-fixtures.mjs",
+    "fixtures:classical-metadata": "node scripts/generate-classical-metadata-fixtures.mjs"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

@@ -31,7 +31,7 @@ it('retains nonprincipal Springer rows in B4 and split central tori', () => {
 });
 it('rejects even characteristic and disconnected centers explicitly', () => {
   expect(() => greenTable(rootdatum('psp', 4), 4)).toThrow(/odd characteristic/);
-  expect(() => unipotentClasses(rootdatum('pso', 5), 2)).toThrow(/odd characteristic/);
+  expect(() => greenTable(unipotentClasses(rootdatum('pso', 5), 2))).toThrow(/odd characteristic/);
   expect(() => greenTable(rootdatum('sp', 4), 3)).toThrow(/connected center/);
 });
 

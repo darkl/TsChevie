@@ -56,6 +56,13 @@ and Sp/PSp/CSp in odd characteristic. Its 102 separate committed oracle cases
 compare 2,427 complete geometric records through the installed API, including distinct
 component-group orders and type A prime-to-characteristic centers. Multi-digit
 Jordan labels follow CHEVIE, for example `(10)` for the regular GL₁₀ class.
+An additional 58 exact cases compare 1,476 B/C/D class records, 2,235 local systems
+and 2,358 closure covers. They include characteristic-two B₂/B₃/B₆, C₂/C₃/C₆ and
+D₄/D₅/D₈ across adjoint, simply connected and conformal forms, plus half-spin
+D₄/D₈. Odd-characteristic cases check central-character descent and relative
+Weyl conventions separately. Public `springerSeries` and `closureCovers` expose
+these data without a value calculation. Two reference-only Spin⁻₁₀ fixtures
+record the unsupported q=3 versus q=9 branch; they do not count as API parity.
 Class queries defer Weyl characters and Green computation. See the
 [form-by-form coverage matrix and dependency order](unipotent-data.md) for the
 partial `UnipotentClasses` record and the pending character and ICC APIs.
@@ -142,8 +149,10 @@ unipotent values for B₃, C₄ and D₅ at q=2, where the original pinned refer
 reports “not implemented.” All three fork tables have integral entries and
 class sizes summing to q^(2N), with N the number of positive roots. These probes
 establish an oracle for future work; they are **not TypeScript support** or
-committed parity fixtures. Characteristic-dependent Springer and component-group
-data remain necessary before those cases can enter the public value API.
+committed value-parity fixtures. Characteristic-two class and Springer metadata
+are now checked separately. Green normalization, Harish-Chandra/Fourier assembly
+and rational values still need complete symbolic fixtures before those cases
+can enter the public value API.
 
 ## Rank-generic split D
 

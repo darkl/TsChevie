@@ -11,8 +11,13 @@ import { TypeAUnipotentFamily } from './TypeAProvider.js';
 import { G2UnipotentFamily } from './G2Provider.js';
 import { G2Characteristic2UnipotentFamily } from './G2Characteristic2Provider.js';
 import { G2Characteristic3UnipotentFamily } from './G2Characteristic3Provider.js';
-import type { UnipotentFamily, UnipotentClass, ValueRowParameters } from './UnipotentFamily.js';
-export type { UnipotentClass } from './UnipotentFamily.js';
+import type {
+  UnipotentFamily,
+  UnipotentClass,
+  SpringerSeries,
+  ValueRowParameters,
+} from './UnipotentFamily.js';
+export type { UnipotentClass, SpringerSeries, CentralCharacterValue } from './UnipotentFamily.js';
 
 type Family = UnipotentFamily<ValuePolynomial | CyclotomicLaurentPolynomial>;
 type FamilyConstructor = (group: RootDatum, characteristic: number) => Family;
@@ -35,9 +40,10 @@ const providers = new WeakMap<UnipotentClasses, Family>();
 /**
  * Geometric unipotent classes for one supported split root datum and a fixed characteristic.
  * Classical class metadata is computed independently of Green or unipotent value matrices.
- * Split A includes all isogenies; split C includes Sp, PSp and CSp in odd characteristic.
- * Other supported families retain their documented value-domain restrictions.
- * Rational classes, local systems and centralizer types are not yet public class-record fields.
+ * Split A includes all isogenies. Split B/C/D also expose closure covers and Springer
+ * series for their supported forms, including all isogenies in characteristic two.
+ * Odd-characteristic B/D retain the connected-center restriction; C includes Sp/PSp/CSp.
+ * Reductive centralizers, component actions and twisted rational classes are not yet exposed.
  * Use unipotentClasses to reuse cached records.
  */
 export class UnipotentClasses {
@@ -76,6 +82,31 @@ export class UnipotentClasses {
     this.characteristic = characteristic;
     this.classes = provider.geometricClasses;
     Object.freeze(this);
+  }
+  /**
+   * Generalized Springer correspondence for supported split B/C/D forms.
+   * Each series lists its relative Cartan matrix, cuspidal Levi, central character and
+   * local systems in relative Weyl-character order. All indices are zero based.
+   * This metadata does not require value-table support or a Green factorization.
+   * @throws RangeError when the family has no checked Springer metadata yet.
+   * @example unipotentClasses(rootdatum("sp", 4), 2).springerSeries.length; // 2
+   */
+  get springerSeries(): readonly SpringerSeries[] {
+    const metadata = providers.get(this)!.classMetadata;
+    if (!metadata) throw new RangeError('Springer metadata is not yet available for this family');
+    return metadata.springerSeries;
+  }
+  /**
+   * Immediate closure inclusions: closureCovers[i] lists classes whose closures
+   * immediately contain class i. Indices refer to classes, and each row is sorted.
+   * Characteristic-two epsilon parameters and distinct very-even classes are retained.
+   * @throws RangeError when the family has no checked closure metadata yet.
+   * @example unipotentClasses(rootdatum("sp", 4), 2).closureCovers.length; // 5
+   */
+  get closureCovers(): readonly (readonly number[])[] {
+    const metadata = providers.get(this)!.classMetadata;
+    if (!metadata) throw new RangeError('Closure metadata is not yet available for this family');
+    return metadata.closureCovers;
   }
 }
 /**

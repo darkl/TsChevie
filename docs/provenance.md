@@ -88,3 +88,14 @@ Geometric type A/C isogeny data follow the fork's attributed MIT `src/Ucl.jl`,
 source pin and notices. Type A uses the prime-to-characteristic center formula;
 type C retains or quotients central characters in the existing rank-general
 Springer algorithm. No form-specific value table is inferred from these records.
+
+Classical characteristic-two metadata follows the same public fork's MIT
+`src/Symbols.jl`, `src/tbl/weylbc.jl`, `src/tbl/weyld.jl` and `src/Ucl.jl`.
+The rank-general implementation uses Lusztig–Spaltenstein symbols, partition
+inversion and Spaltenstein's closure criterion; both B/C and D source notices
+are retained. The 58-case exporter records exact component labels, central
+phases, Levi indices, Springer correspondence and closure covers. A separate
+two-case Spin⁻₁₀ reference fixture documents pending Frobenius-dependent
+descent without asserting implementation parity or component-group structure.
+Both fixtures retain the fork revision, license, parameters and conventions,
+and neither is an implementation input or part of the runtime package.

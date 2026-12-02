@@ -12,6 +12,7 @@ import {
   RationalValueProvider,
   type UnipotentFamily,
   type ValueRowParameters,
+  type UnipotentClassMetadata,
 } from './UnipotentFamily.js';
 import type { FiniteField } from './FiniteField.js';
 import type { ClassicalSpringerData, ClassicalClass } from './ClassicalSpringer.js';
@@ -152,7 +153,7 @@ function polynomialShift(p: ValuePolynomial, monomial: LaurentPolynomial): Value
 }
 export const bipartitionName = (pair: Bipartition) => `${pair[0].join(',')}|${pair[1].join(',')}`;
 /**
- * Common odd-characteristic B/C/D boundary, separating geometric metadata from value assembly.
+ * Common B/C/D boundary, separating characteristic-specific metadata from value assembly.
  * Subclasses supply partitions, symbols, Springer series and relative Weyl data; this class
  * assembles connected-center tables through the shared Green kernel and adds rational-class labels.
  * Weyl characters, Fourier data and the Green factorization are deferred until a table is requested.
@@ -162,6 +163,7 @@ export abstract class ClassicalUnipotentFamily
   implements UnipotentFamily
 {
   readonly geometricClasses: readonly ClassicalClass[];
+  readonly classMetadata: UnipotentClassMetadata;
   readonly rationalClasses: readonly (readonly [number, number])[];
   readonly columnNames: readonly string[];
   readonly classPartitions: Matrix;
@@ -174,17 +176,16 @@ export abstract class ClassicalUnipotentFamily
    */
   constructor(
     group: RootDatum,
-    characteristic: number,
+    private readonly characteristic: number,
     private readonly familyName: string,
     createSpringer: () => ClassicalSpringerData,
     createData: (springer: ClassicalSpringerData) => ClassicalFamilyData,
+    createMetadata: (springer: ClassicalSpringerData) => UnipotentClassMetadata,
     allowDisconnectedClasses = false,
   ) {
     super();
-    if (characteristic === 2)
-      throw new RangeError(`Split ${familyName} Green tables currently require odd characteristic`);
     this.connectedCenter = group.rootLattice.quotient.torsion.length === 0;
-    if (!this.connectedCenter && !allowDisconnectedClasses)
+    if (characteristic !== 2 && !this.connectedCenter && !allowDisconnectedClasses)
       throw new RangeError('Green tables currently require a connected center');
     // Store a memoized closure: instances stay frozen while class-only queries avoid
     // constructing relative Weyl character matrices and polynomial factorizations.
@@ -192,6 +193,7 @@ export abstract class ClassicalUnipotentFamily
     let input: ClassicalFamilyData | undefined;
     this.familyData = () => (input ??= createData(data));
     this.geometricClasses = data.classes;
+    this.classMetadata = createMetadata(data);
     this.rationalClasses = Object.freeze(
       data.classes.flatMap((c, i) =>
         Array.from({ length: c.componentGroupOrder }, (_, j) => Object.freeze([i, j] as const)),
@@ -210,6 +212,10 @@ export abstract class ClassicalUnipotentFamily
     Object.freeze(this);
   }
   private requireValues(): void {
+    if (this.characteristic === 2)
+      throw new RangeError(
+        `Split ${this.familyName} Green tables currently require odd characteristic`,
+      );
     if (!this.connectedCenter)
       throw new RangeError('Green tables currently require a connected center');
   }
