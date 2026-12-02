@@ -20,38 +20,43 @@ export class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
    * classes remain distinct through explicit indices and labels, even when their rows coincide.
    */
   constructor(group: RootDatum, characteristic: number) {
-    super(group, characteristic, 'D', () => {
-      const rank = group.semisimpleRank,
-        springer = typeDSpringerData(rank);
-      return {
-        rank,
-        positiveRoots: rank * (rank - 1),
-        springer,
-        symbols: typeDSymbols(rank),
-        series: springer.series.map((ss) => {
-          if (ss.defect === 0) {
-            const params = evenSignedParameters(rank).classes;
+    const rank = group.semisimpleRank;
+    super(
+      group,
+      characteristic,
+      'D',
+      () => typeDSpringerData(rank),
+      (springer) => {
+        return {
+          rank,
+          positiveRoots: rank * (rank - 1),
+          springer,
+          symbols: typeDSymbols(rank),
+          series: springer.series.map((ss) => {
+            if (ss.defect === 0) {
+              const params = evenSignedParameters(rank).classes;
+              return {
+                weyl: evenSignedCharacterData(rank),
+                positiveRoots: rank * (rank - 1),
+                rowBipartitions: params.map((p) => p.partitions),
+                rowDegeneracies: params.map((p) => p.degeneracy ?? null),
+                rowNames: params.map(
+                  (p) =>
+                    `D${rank}:${bipartitionName(p.partitions)}${p.degeneracy === undefined ? '' : '#' + p.degeneracy}`,
+                ),
+              };
+            }
             return {
-              weyl: evenSignedCharacterData(rank),
-              positiveRoots: rank * (rank - 1),
-              rowBipartitions: params.map((p) => p.partitions),
-              rowDegeneracies: params.map((p) => p.degeneracy ?? null),
-              rowNames: params.map(
-                (p) =>
-                  `D${rank}:${bipartitionName(p.partitions)}${p.degeneracy === undefined ? '' : '#' + p.degeneracy}`,
+              weyl: signedCharacterData(ss.relativeRank),
+              positiveRoots: ss.relativeRank ** 2,
+              rowBipartitions: bipartitions(ss.relativeRank),
+              rowNames: bipartitions(ss.relativeRank).map(
+                (p) => `B${ss.relativeRank}:${bipartitionName(p)}`,
               ),
             };
-          }
-          return {
-            weyl: signedCharacterData(ss.relativeRank),
-            positiveRoots: ss.relativeRank ** 2,
-            rowBipartitions: bipartitions(ss.relativeRank),
-            rowNames: bipartitions(ss.relativeRank).map(
-              (p) => `B${ss.relativeRank}:${bipartitionName(p)}`,
-            ),
-          };
-        }),
-      };
-    });
+          }),
+        };
+      },
+    );
   }
 }

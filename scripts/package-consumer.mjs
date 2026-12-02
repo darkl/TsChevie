@@ -29,6 +29,7 @@ export async function withInstalledPackage(action) {
       'LICENSE',
       'NOTICE',
       'docs/root-data.md',
+      'docs/unipotent-data.md',
       'docs/green-algorithm.md',
       'LICENSES/Chevie.jl.txt',
       'LICENSES/GenLinearAlgebra.jl.txt',
@@ -41,7 +42,7 @@ export async function withInstalledPackage(action) {
     }
     assert(
       pack.files.every((x) =>
-        /^(dist\/|src\/|LICENSES\/|docs\/(coverage|provenance|green-values|root-data|green-algorithm)\.md$|package\.json$|README\.md$|LICENSE$|NOTICE$)/.test(
+        /^(dist\/|src\/|LICENSES\/|docs\/(coverage|provenance|green-values|root-data|green-algorithm|unipotent-data)\.md$|package\.json$|README\.md$|LICENSE$|NOTICE$)/.test(
           x.path,
         ),
       ),

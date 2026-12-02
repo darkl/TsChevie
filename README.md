@@ -56,6 +56,11 @@ upstream fixtures are retained.
 Twisted value tables, disconnected centers, other exceptional families and
 products with several semisimple factors remain outside this API.
 
+Geometric class records additionally distinguish all split type A isogenies and
+Sp/PSp/CSp in odd characteristic, independently of value-table availability.
+The [unipotent data coverage matrix](docs/unipotent-data.md) records the remaining
+class, character and ICC dependencies, including GSpin and disconnected Pin gaps.
+
 Root data support finite crystallographic types, full character and cocharacter
 lattices, isogeny forms, central tori and finite-order Frobenius actions. This
 broader root-datum support does not imply corresponding Green-table support.

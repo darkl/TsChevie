@@ -152,9 +152,10 @@ function polynomialShift(p: ValuePolynomial, monomial: LaurentPolynomial): Value
 }
 export const bipartitionName = (pair: Bipartition) => `${pair[0].join(',')}|${pair[1].join(',')}`;
 /**
- * Common B/C/D provider boundary for split groups with connected center in odd characteristic.
+ * Common odd-characteristic B/C/D boundary, separating geometric metadata from value assembly.
  * Subclasses supply partitions, symbols, Springer series and relative Weyl data; this class
- * assembles tables through the shared Green kernel and adds rational-class labels.
+ * assembles connected-center tables through the shared Green kernel and adds rational-class labels.
+ * Weyl characters, Fourier data and the Green factorization are deferred until a table is requested.
  */
 export abstract class ClassicalUnipotentFamily
   extends RationalValueProvider
@@ -163,19 +164,11 @@ export abstract class ClassicalUnipotentFamily
   readonly geometricClasses: readonly ClassicalClass[];
   readonly rationalClasses: readonly (readonly [number, number])[];
   readonly columnNames: readonly string[];
-  readonly greenRowNames: readonly string[];
-  readonly unipotentRowNames: readonly string[];
   readonly classPartitions: Matrix;
-  readonly characterPartitions: Matrix;
-  readonly torusPartitions: Matrix;
-  readonly green: readonly (readonly ValuePolynomial[])[];
-  readonly unipotent: readonly (readonly ValuePolynomial[])[];
-  readonly classSizes: readonly ValuePolynomial[];
-  readonly symbols: readonly ClassicalSymbol[];
-  readonly torusBipartitions: readonly Bipartition[];
-  readonly torusDegeneracies?: readonly (0 | 1 | null)[];
+  private readonly familyData: () => ClassicalFamilyData;
+  private readonly connectedCenter: boolean;
   /**
-   * Validate the isogeny/characteristic assumptions, then assemble data from createData.
+   * Validate the class-data scope and retain a lazy factory for the more expensive value inputs.
    * A connected center means X/rootLattice has no torsion. Central torus rank is retained
    * in group but does not enter the semisimple Green normalization.
    */
@@ -183,15 +176,21 @@ export abstract class ClassicalUnipotentFamily
     group: RootDatum,
     characteristic: number,
     private readonly familyName: string,
-    createData: () => ClassicalFamilyData,
+    createSpringer: () => ClassicalSpringerData,
+    createData: (springer: ClassicalSpringerData) => ClassicalFamilyData,
+    allowDisconnectedClasses = false,
   ) {
     super();
     if (characteristic === 2)
       throw new RangeError(`Split ${familyName} Green tables currently require odd characteristic`);
-    if (group.rootLattice.quotient.torsion.length)
+    this.connectedCenter = group.rootLattice.quotient.torsion.length === 0;
+    if (!this.connectedCenter && !allowDisconnectedClasses)
       throw new RangeError('Green tables currently require a connected center');
-    const input = createData(),
-      data = input.springer;
+    // Store a memoized closure: instances stay frozen while class-only queries avoid
+    // constructing relative Weyl character matrices and polynomial factorizations.
+    const data = createSpringer();
+    let input: ClassicalFamilyData | undefined;
+    this.familyData = () => (input ??= createData(data));
     this.geometricClasses = data.classes;
     this.rationalClasses = Object.freeze(
       data.classes.flatMap((c, i) =>
@@ -208,28 +207,58 @@ export abstract class ClassicalUnipotentFamily
     this.classPartitions = Object.freeze(
       this.rationalClasses.map(([c]) => data.classes[c].partition),
     );
-    this.torusBipartitions = Object.freeze(input.series.flatMap((ss) => ss.rowBipartitions));
-    this.greenRowNames = Object.freeze(input.series.flatMap((ss) => ss.rowNames));
-    if (input.series.some((ss) => ss.rowDegeneracies))
-      this.torusDegeneracies = Object.freeze(
-        input.series.flatMap((ss) => ss.rowDegeneracies ?? ss.rowNames.map(() => null)),
-      );
-    this.symbols = input.symbols;
-    this.unipotentRowNames = Object.freeze(this.symbols.map(String));
-    this.characterPartitions = Object.freeze(this.symbols.map(() => Object.freeze([] as number[])));
-    this.torusPartitions = Object.freeze(
-      this.torusBipartitions.map(() => Object.freeze([] as number[])),
-    );
-    const values = valueData(input);
-    this.green = values.green;
-    this.unipotent = values.unipotent;
-    this.classSizes = values.classSizes;
     Object.freeze(this);
+  }
+  private requireValues(): void {
+    if (!this.connectedCenter)
+      throw new RangeError('Green tables currently require a connected center');
+  }
+  private values(): ClassicalValues {
+    this.requireValues();
+    return valueData(this.familyData());
+  }
+  get green(): readonly (readonly ValuePolynomial[])[] {
+    return this.values().green;
+  }
+  get unipotent(): readonly (readonly ValuePolynomial[])[] {
+    return this.values().unipotent;
+  }
+  get classSizes(): readonly ValuePolynomial[] {
+    return this.values().classSizes;
+  }
+  get torusBipartitions(): readonly Bipartition[] {
+    return Object.freeze(this.familyData().series.flatMap((ss) => ss.rowBipartitions));
+  }
+  get greenRowNames(): readonly string[] {
+    return Object.freeze(this.familyData().series.flatMap((ss) => ss.rowNames));
+  }
+  get torusDegeneracies(): readonly (0 | 1 | null)[] | undefined {
+    const series = this.familyData().series;
+    return series.some((ss) => ss.rowDegeneracies)
+      ? Object.freeze(series.flatMap((ss) => ss.rowDegeneracies ?? ss.rowNames.map(() => null)))
+      : undefined;
+  }
+  get symbols(): readonly ClassicalSymbol[] {
+    return this.familyData().symbols;
+  }
+  get unipotentRowNames(): readonly string[] {
+    return Object.freeze(this.symbols.map(String));
+  }
+  get characterPartitions(): Matrix {
+    return Object.freeze(this.symbols.map(() => Object.freeze([] as number[])));
+  }
+  get torusPartitions(): Matrix {
+    return Object.freeze(this.torusBipartitions.map(() => Object.freeze([] as number[])));
+  }
+  override rationalValues() {
+    this.requireValues();
+    return this;
   }
   table(kind: 'green' | 'unipotent'): readonly (readonly ValuePolynomial[])[] {
     return this[kind];
   }
   rowParameters(kind: 'green' | 'unipotent'): ValueRowParameters {
+    this.requireValues();
     return kind === 'green'
       ? {
           rowBipartitions: this.torusBipartitions,

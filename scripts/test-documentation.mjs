@@ -41,6 +41,7 @@ await withInstalledPackage(async (consumer) => {
     'docs/green-values.md',
     'docs/root-data.md',
     'docs/green-algorithm.md',
+    'docs/unipotent-data.md',
   ];
   const types = [];
   let examples = 0;

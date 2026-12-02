@@ -82,3 +82,9 @@ The fork retains the upstream MIT license and B/C source notices. Its revision,
 public source URL, exact coefficient basis and conventions are recorded in
 `classical-bc-higher.json`. The 269 original upstream cases retain their source
 pin and contents. No fork implementation code is transplanted in this increment.
+
+Geometric type A/C isogeny data follow the fork's attributed MIT `src/Ucl.jl`,
+`src/tbl/weyla.jl` and `src/tbl/weylbc.jl`. The class fixtures preserve the same
+source pin and notices. Type A uses the prime-to-characteristic center formula;
+type C retains or quotients central characters in the existing rank-general
+Springer algorithm. No form-specific value table is inferred from these records.

@@ -69,3 +69,14 @@ include that fixed script and save its output, then import it with
 The importer validates the recorded source pin and never relabels the original
 upstream fixtures as fork outputs. The two references use the same canonical
 coefficient schema and exact comparison code.
+
+`unipotent-classes.json` records 102 geometric-class cases from the same pinned
+public fork: GL/PGL/SL in degrees 2,4,6,9,10 and three intermediate isogenies in
+p=0,2,3, plus Sp/PSp/CSp in ranks 1–8 and p=0,3. It compares complete public
+class records, including isogeny- and characteristic-dependent component orders.
+These integer records use `chevie-geometric-classes-v1`; they contain no symbolic
+polynomial coefficients. Regenerate explicitly with
+`CHEVIE_JULIA_PROJECT=/path/to/pinned-fork npm run fixtures:classes`, or include
+`scripts/oracles/unipotent-classes.jl` in a warm reference and import the saved
+output with `npm run fixtures:classes -- --from /path/to/output`. Routine fixture
+tests check both class and value data through the installed package.

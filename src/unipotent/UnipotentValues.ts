@@ -21,7 +21,7 @@ const g2Families: ReadonlyMap<number, () => Family> = new Map<number, () => Fami
   [3, () => new G2Characteristic3UnipotentFamily()],
 ]);
 const families: ReadonlyMap<string, FamilyConstructor> = new Map<string, FamilyConstructor>([
-  ['A', (group) => new TypeAUnipotentFamily(group)],
+  ['A', (group, characteristic) => new TypeAUnipotentFamily(group, characteristic)],
   ['B', (group, characteristic) => new ClassicalBCUnipotentFamily(group, characteristic)],
   ['C', (group, characteristic) => new ClassicalBCUnipotentFamily(group, characteristic)],
   ['D', (group, characteristic) => new TypeDUnipotentFamily(group, characteristic)],
@@ -34,7 +34,10 @@ const families: ReadonlyMap<string, FamilyConstructor> = new Map<string, FamilyC
 const providers = new WeakMap<UnipotentClasses, Family>();
 /**
  * Geometric unipotent classes for one supported split root datum and a fixed characteristic.
- * The record also selects the family data used to produce rational classes and value tables.
+ * Classical class metadata is computed independently of Green or unipotent value matrices.
+ * Split A includes all isogenies; split C includes Sp, PSp and CSp in odd characteristic.
+ * Other supported families retain their documented value-domain restrictions.
+ * Rational classes, local systems and centralizer types are not yet public class-record fields.
  * Use unipotentClasses to reuse cached records.
  */
 export class UnipotentClasses {
@@ -55,6 +58,8 @@ export class UnipotentClasses {
    * Select the geometric classes of a split root datum.
    * characteristic is a prime, or 0 for the generic characteristic of the family.
    * In G2, specify 2 or 3 to select the corresponding bad-characteristic classes.
+   * Type A component groups use the prime-to-characteristic part of the center.
+   * A class record can exist even when its isogeny form has no supported value table.
    * @throws RangeError for unsupported families, isogeny forms, or characteristics.
    */
   constructor(group: RootDatum, characteristic = 0) {
@@ -81,8 +86,11 @@ const classCache = new WeakMap<RootDatum, Map<number, UnipotentClasses>>();
 /**
  * Return cached geometric unipotent classes for a supported split group.
  * A Coxeter input uses its adjoint root datum. characteristic is a prime or 0 for generic data.
+ * Component-group orders depend on the full isogeny form and, in type A, on characteristic.
+ * Classical class queries defer Green and unipotent computation until a table is requested.
  * @throws RangeError for unsupported families, isogeny forms, or characteristics.
  * @example unipotentClasses(rootdatum("G2"), 3).classes.length; // 6
+ * @example unipotentClasses(rootdatum("sl", 6), 2).classes.at(-1)?.componentGroupOrder; // 3
  */
 export function unipotentClasses(group: RootDatum | Coxeter, characteristic = 0): UnipotentClasses {
   const datum = group instanceof Coxeter ? group.datum : group;

@@ -171,8 +171,17 @@ export function componentBasis(characters: readonly (readonly boolean[])[]): num
   }
   return basis;
 }
-export function classicalSpringerData(type: 'B' | 'C', rank: number): ClassicalSpringerData {
-  const key = `${type}:${rank}`,
+/**
+ * Enumerate odd-characteristic B/C classes and Springer systems.
+ * With connected center, retain only local systems trivial on the simply connected center.
+ * Type C without that quotient keeps all symbols, giving the larger Sp component groups.
+ */
+export function classicalSpringerData(
+  type: 'B' | 'C',
+  rank: number,
+  connectedCenter = true,
+): ClassicalSpringerData {
+  const key = `${type}:${rank}:${connectedCenter}`,
     cached = cache.get(key);
   if (cached) return cached;
   const series = new Map<
@@ -181,7 +190,10 @@ export function classicalSpringerData(type: 'B' | 'C', rank: number): ClassicalS
   >();
   const classes = springerSymbols(type, rank).map((all, c) => {
     const retained = all.filter(
-      (ls) => type === 'B' || (rank - ls.sp.flat().reduce((s, x) => s + x, 0)) % 2 === 0,
+      (ls) =>
+        !connectedCenter ||
+        type === 'B' ||
+        (rank - ls.sp.flat().reduce((s, x) => s + x, 0)) % 2 === 0,
     );
     const basis = componentBasis(retained.map((ls) => ls.Au)),
       a = basis.length,

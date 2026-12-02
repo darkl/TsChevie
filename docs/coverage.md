@@ -28,8 +28,8 @@ Chevie.jl and are checked independently below.
 | Central tori               | Rectangular and empty root matrices, saturated central character/cocharacter lattices, coupled central directions                                                              | GL3, even GPin, CE6/CE7, products, and nontrivial pure torus actions                                                                                                      |
 | Frobenius                  | Positive-chamber normalization, full ambient action, paired cocharacter action, inverse root permutation                                                                       | Triality, unitary groups, twisted classical/exceptional forms, central actions, and finite-order tori                                                                     |
 
-The unit suite has 502 tests. V8 coverage includes every implementation module:
-**96.61% lines, 95.71% statements, 97.61% functions, 90.68% branches**.
+The unit suite has 609 tests. V8 coverage includes every implementation module:
+**96.82% lines, 95.89% statements, 97.80% functions, 91.11% branches**.
 CI enforces minimums of 90/85/85/80 percent respectively. Live oracle checks
 are separate from these unit coverage figures. The documentation gate follows
 all four package entry points and checks 178 declarations, including 141 public
@@ -48,6 +48,17 @@ The compatibility facade was also compared with the legacy implementation on
 permutations. Green/unipotent values also match the existing entry point in
 28 GL2–GL8/PGL2–PGL8 field cases. A live GAP3/CHEVIE G2 smoke check agreed on the Cartan matrix and
 complete root ordering. The full root datum specification is Chevie.jl.
+
+## Geometric class records
+
+The class API additionally supports split type A isogenies in all characteristics
+and Sp/PSp/CSp in odd characteristic. Its 102 separate committed oracle cases
+compare 2,427 complete geometric records through the installed API, including distinct
+component-group orders and type A prime-to-characteristic centers. Multi-digit
+Jordan labels follow CHEVIE, for example `(10)` for the regular GL₁₀ class.
+Class queries defer Weyl characters and Green computation. See the
+[form-by-form coverage matrix and dependency order](unipotent-data.md) for the
+partial `UnipotentClasses` record and the pending character and ICC APIs.
 
 ## Committed exact polynomial parity
 

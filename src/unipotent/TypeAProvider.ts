@@ -1,5 +1,6 @@
 // Type A Green and unipotent conventions follow Chevie.jl src/Ucl.jl and
 // src/tbl/weyla.jl (MIT), Copyright (c) 2025 Jean Michel and contributors.
+import { gcd, safeNumber } from '../algebra/Rational.js';
 import type { LaurentPolynomial } from '../algebra/LaurentPolynomial.js';
 import type { Matrix } from '../algebra/Matrix.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
@@ -13,8 +14,9 @@ import {
 import type { FiniteField } from './FiniteField.js';
 
 /**
- * Split type A with connected center: partitions of n=semisimpleRank+1 label all axes.
- * Each class has trivial component group, dimBu=sum_i i*partition[i], and dimension 2*(N-dimBu).
+ * Split type A: partitions of n=semisimpleRank+1 label geometric classes.
+ * dimBu=sum_i i*partition[i], dimension=2*(N-dimBu), and the component group
+ * is the prime-to-p part of gcd(partition, |torsion(X/Q)|). Values still require connected center.
  * The first character partition labels Steinberg and the last labels the trivial character.
  */
 export class TypeAUnipotentFamily extends RationalValueProvider implements UnipotentFamily {
@@ -28,18 +30,21 @@ export class TypeAUnipotentFamily extends RationalValueProvider implements Unipo
   readonly torusPartitions: Matrix;
   readonly dimBu: readonly number[];
   readonly classDimensions: readonly number[];
-  readonly green: readonly (readonly LaurentPolynomial[])[];
-  readonly unipotent: readonly (readonly LaurentPolynomial[])[];
-  readonly classSizes: readonly LaurentPolynomial[];
+  private readonly connectedCenter: boolean;
 
   /**
-   * Select partition labels and shared-kernel values; reject torsion in X/rootLattice.
-   * Changing a split central torus does not change the values or unipotent class sizes.
+   * Select geometric partitions and isogeny-dependent component groups without computing values.
+   * The torsion in X/rootLattice encodes the finite central character group. In characteristic p,
+   * only its prime-to-p part contributes to the reduced geometric component group.
    */
-  constructor(group: RootDatum) {
+  constructor(group: RootDatum, characteristic = 0) {
     super();
-    if (group.rootLattice.quotient.torsion.length)
-      throw new RangeError('Green tables currently require a connected center');
+    this.connectedCenter = group.rootLattice.quotient.torsion.length === 0;
+    let center = group.rootLattice.quotient.torsion.reduce((a, b) => a * b, 1n);
+    if (characteristic > 1) {
+      const p = BigInt(characteristic);
+      while (center % p === 0n) center /= p;
+    }
     const n = group.semisimpleRank + 1;
     this.classPartitions = this.characterPartitions = this.torusPartitions = integerPartitions(n);
     this.dimBu = Object.freeze(this.classPartitions.map(partitionStatistic));
@@ -48,10 +53,12 @@ export class TypeAUnipotentFamily extends RationalValueProvider implements Unipo
       this.classPartitions.map((partition, i) =>
         Object.freeze({
           partition,
-          name: partition.join(''),
+          name: partition.some((part) => part >= 10)
+            ? `(${partition.join(',')})`
+            : partition.join(''),
           dimension: this.classDimensions[i],
           dimBu: this.dimBu[i],
-          componentGroupOrder: 1,
+          componentGroupOrder: safeNumber(partition.reduce((a, b) => gcd(a, BigInt(b)), center)),
         }),
       ),
     );
@@ -62,11 +69,21 @@ export class TypeAUnipotentFamily extends RationalValueProvider implements Unipo
       this.greenRowNames =
       this.unipotentRowNames =
         Object.freeze(this.classPartitions.map((p) => p.join('')));
-    const data = typeAValueData(n);
-    this.green = data.green;
-    this.unipotent = data.unipotent;
-    this.classSizes = data.classSizes;
     Object.freeze(this);
+  }
+  private values() {
+    if (!this.connectedCenter)
+      throw new RangeError('Green tables currently require a connected center');
+    return typeAValueData(this.classPartitions[0].reduce((a, b) => a + b, 0));
+  }
+  get green(): readonly (readonly LaurentPolynomial[])[] {
+    return this.values().green;
+  }
+  get unipotent(): readonly (readonly LaurentPolynomial[])[] {
+    return this.values().unipotent;
+  }
+  get classSizes(): readonly LaurentPolynomial[] {
+    return this.values().classSizes;
   }
   table(kind: 'green' | 'unipotent'): readonly (readonly LaurentPolynomial[])[] {
     return this[kind];

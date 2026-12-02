@@ -22,7 +22,8 @@
     "docs/provenance.md",
     "docs/green-values.md",
     "docs/root-data.md",
-    "docs/green-algorithm.md"
+    "docs/green-algorithm.md",
+    "docs/unipotent-data.md"
   ],
   "exports": {
     ".": {
@@ -55,7 +56,8 @@
     "format:check": "prettier --check .",
     "test:fixtures": "node scripts/test-fixtures.mjs",
     "fixtures:generate": "node scripts/generate-oracle-fixtures.mjs",
-    "test:docs": "node scripts/test-documentation.mjs"
+    "test:docs": "node scripts/test-documentation.mjs",
+    "fixtures:classes": "node scripts/generate-class-fixtures.mjs"
   },
   "devDependencies": {
     "@types/node": "24.10.1",
