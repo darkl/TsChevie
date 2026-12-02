@@ -64,6 +64,11 @@ assert.equal(twisted.classes.length,16);assert.equal(twisted.rationalClasses.len
 assert.deepEqual(twisted.springerSeries[0].relativeFrobenius,[1,0,2,3,4]);
 assert.deepEqual(twisted.classes.find(c=>c.dimBu===0).componentGroupInvariantFactors,[2]);
 assert.throws(()=>values.greenTable(twisted),/split/);
+const spin=values.unipotentClasses(api.rootdatum('spin-',14),3);
+assert.deepEqual(spin.classes.find(c=>c.dimBu===0).componentGroupInvariantFactors,[4]);
+assert.equal(spin.classes.find(c=>c.dimBu===0).componentGroupIsAbelian,true);
+assert.throws(()=>spin.rationalClassNames,/Rational-class metadata/);
+assert.throws(()=>spin.springerSeries,/Springer metadata/);
 const G2=api.rootdatum('G2');
 assert.equal(api.RationalLaurentPolynomial,values.RationalLaurentPolynomial);
 assert.equal(api.Cyclotomic3,values.Cyclotomic3);
@@ -127,6 +132,7 @@ const twistedClasses=unipotentClasses(rootdatum('so-',10),3);
 const retainedCoset:RootDatumCoset|undefined=twistedClasses.coset;
 const rationalPairs:readonly (readonly [number,number])[]=twistedClasses.rationalClasses;
 const rationalNames:readonly string[]=twistedClasses.rationalClassNames;
+const componentAbelian:boolean|undefined=unipotentClasses(rootdatum('spin',14),3).classes[0].componentGroupIsAbelian;
 const componentFactors:readonly number[]|undefined=twistedClasses.classes[0].componentGroupInvariantFactors;
 const relativeF:readonly number[]|undefined=twistedClasses.springerSeries[0].relativeFrobenius;
 // @ts-expect-error Rational class pairs are immutable.

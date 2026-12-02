@@ -194,7 +194,6 @@ export abstract class ClassicalUnipotentFamily
     let input: ClassicalFamilyData | undefined;
     this.familyData = () => (input ??= createData(data));
     this.geometricClasses = data.classes;
-    this.classMetadata = createMetadata(data);
     this.rationalClasses = Object.freeze(
       data.classes.flatMap((c, i) =>
         Array.from({ length: c.componentGroupOrder }, (_, j) => Object.freeze([i, j] as const)),
@@ -207,6 +206,11 @@ export abstract class ClassicalUnipotentFamily
           : `${data.classes[c].name}(${data.classes[c].componentClassNames[j]})`,
       ),
     );
+    this.classMetadata = Object.freeze({
+      ...createMetadata(data),
+      rationalClasses: this.rationalClasses,
+      rationalClassNames: this.columnNames,
+    });
     this.classPartitions = Object.freeze(
       this.rationalClasses.map(([c]) => data.classes[c].partition),
     );

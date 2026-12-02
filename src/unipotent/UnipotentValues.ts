@@ -6,8 +6,8 @@ import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
 import type { Cyclotomic3 } from '../algebra/Cyclotomic3.js';
 import { CyclotomicLaurentPolynomial } from '../algebra/CyclotomicLaurentPolynomial.js';
 import { finiteField, validateCharacteristic, type FiniteField } from './FiniteField.js';
-import { ClassicalBCUnipotentFamily } from './ClassicalBCProvider.js';
-import { TypeDUnipotentFamily } from './TypeDProvider.js';
+import { classicalBCProvider } from './ClassicalBCProvider.js';
+import { typeDProvider } from './TypeDProvider.js';
 import { TypeAUnipotentFamily } from './TypeAProvider.js';
 import { G2UnipotentFamily } from './G2Provider.js';
 import { G2Characteristic2UnipotentFamily } from './G2Characteristic2Provider.js';
@@ -32,27 +32,26 @@ const g2Families: ReadonlyMap<number, () => Family> = new Map<number, () => Fami
 ]);
 const families: ReadonlyMap<string, FamilyConstructor> = new Map<string, FamilyConstructor>([
   ['A', (group, characteristic) => new TypeAUnipotentFamily(group, characteristic)],
-  ['B', (group, characteristic) => new ClassicalBCUnipotentFamily(group, characteristic)],
-  ['C', (group, characteristic) => new ClassicalBCUnipotentFamily(group, characteristic)],
-  ['D', (group, characteristic) => new TypeDUnipotentFamily(group, characteristic)],
+  ['B', classicalBCProvider],
+  ['C', classicalBCProvider],
+  ['D', typeDProvider],
   [
     'G',
     (_group, characteristic) =>
       g2Families.get(characteristic)?.() ?? new G2UnipotentFamily(characteristic),
   ],
 ]);
-const twistedFamilies: ReadonlyMap<string, FamilyConstructor> = new Map([
-  ['D', (group, characteristic, coset) => new TypeDUnipotentFamily(group, characteristic, coset)],
-]);
+const twistedFamilies: ReadonlyMap<string, FamilyConstructor> = new Map([['D', typeDProvider]]);
 const providers = new WeakMap<UnipotentClasses, Family>();
 /**
  * Unipotent classes for one supported root datum and a fixed characteristic.
  * Split A includes all isogenies. B/C/D expose Springer, closure and rational-class
  * metadata for their supported forms, including every isogeny in characteristic two.
- * In odd characteristic, C includes Sp/PSp/CSp, B requires connected center, and D
- * includes connected-center forms and SO. Order-two D twists have stable class metadata
- * for those same odd-characteristic forms. Spin, half-spin and q-dependent descent remain
- * unsupported there. Class queries do not construct Green or unipotent value matrices.
+ * In odd characteristic, C includes Sp/PSp/CSp, B includes connected-center forms,
+ * and D includes connected-center forms and SO. Semisimple Spin and half-spin also
+ * expose geometric records and closures, but no Springer or rational-class labels yet.
+ * Order-two D twists retain stable geometric classes. Class queries do not construct
+ * Green or unipotent value matrices.
  * Use unipotentClasses to reuse cached records.
  */
 export class UnipotentClasses {
@@ -108,7 +107,8 @@ export class UnipotentClasses {
    */
   get springerSeries(): readonly SpringerSeries[] {
     const metadata = providers.get(this)!.classMetadata;
-    if (!metadata) throw new RangeError('Springer metadata is not yet available for this family');
+    if (!metadata?.springerSeries)
+      throw new RangeError('Springer metadata is not yet available for this family');
     return metadata.springerSeries;
   }
   /**
@@ -131,9 +131,9 @@ export class UnipotentClasses {
    */
   get rationalClasses(): readonly (readonly [number, number])[] {
     const provider = providers.get(this)!;
-    if (!provider.classMetadata)
+    if (!provider.classMetadata?.rationalClasses)
       throw new RangeError('Rational-class metadata is not yet available for this family');
-    return provider.rationalClasses;
+    return provider.classMetadata.rationalClasses;
   }
   /**
    * Labels parallel to rationalClasses: a geometric name with its nontrivial component-class suffix.
@@ -142,9 +142,9 @@ export class UnipotentClasses {
    */
   get rationalClassNames(): readonly string[] {
     const provider = providers.get(this)!;
-    if (!provider.classMetadata)
+    if (!provider.classMetadata?.rationalClassNames)
       throw new RangeError('Rational-class metadata is not yet available for this family');
-    return provider.columnNames;
+    return provider.classMetadata.rationalClassNames;
   }
 }
 /**

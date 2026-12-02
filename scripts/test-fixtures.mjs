@@ -10,6 +10,8 @@ await withInstalledPackage(async (consumer) => {
     'verify-classes.mjs',
     'verify-classical-metadata.mjs',
     'verify-orthogonal.mjs',
+    'verify-spin.mjs',
+    'oracles/spin-class-records.json',
     'oracles/odd-orthogonal-classes.json',
     'oracles/classical-class-metadata.json',
     'oracles/unipotent-classes.json',
@@ -28,6 +30,10 @@ import {fixtureFiles,verifyFixtureCase,verifyFixtureInventory} from './fixtures/
 import {verifyClassCase,verifyClassInventory} from './fixtures/verify-classes.mjs';
 import {verifyClassicalMetadataCase,verifyClassicalMetadataInventory} from './fixtures/verify-classical-metadata.mjs';
 import {verifyOrthogonalCase,verifyOrthogonalInventory} from './fixtures/verify-orthogonal.mjs';
+import {verifySpinCase,verifySpinInventory} from './fixtures/verify-spin.mjs';
+const spin=JSON.parse(readFileSync(new URL('./fixtures/oracles/spin-class-records.json',import.meta.url),'utf8'));verifySpinInventory(spin);
+let spinClasses=0,spinCovers=0;for(const e of spin.cases){const n=verifySpinCase(api,e);spinClasses+=n.classes;spinCovers+=n.covers;}
+console.log('Installed geometric Spin metadata passed: '+spin.cases.length+' cases, '+spinClasses+' classes, '+spinCovers+' closure covers');
 let cases=0,symbolic=0,polynomials=0,coefficients=0,entries=0;
 for(const file of fixtureFiles){const fixture=JSON.parse(readFileSync(new URL('./fixtures/oracles/'+file,import.meta.url),'utf8'));verifyFixtureInventory(file,fixture);
  for(const expected of fixture.cases){const count=verifyFixtureCase(api,fixture,expected);cases++;if(expected.fieldSize==='symbolic')symbolic++;polynomials+=count.polynomials;coefficients+=count.coefficients;entries+=count.entries;}}

@@ -9,7 +9,8 @@ it('distinguishes SO from half-spin using the integral weight-lattice image', ()
   expect(so.rootLattice.quotient.torsion).toEqual([2n]);
   expect(halfspin.rootLattice.quotient.torsion).toEqual([2n]);
   expect(unipotentClasses(so, 3).classes).toHaveLength(31);
-  expect(() => unipotentClasses(halfspin, 3)).toThrow(/connected center/);
+  expect(unipotentClasses(halfspin, 3).classes).toHaveLength(31);
+  expect(() => unipotentClasses(halfspin, 3).springerSeries).toThrow(/Springer metadata/);
   // Apply the unimodular shear x1 <- x1+x0 and its inverse dual to Y.
   const changed = new RootDatum(
     so.simpleroots.map((r) => r.map((x, i) => (i === 1 ? x + r[0] : x))),
@@ -81,7 +82,9 @@ it('keeps the full odd Spin and half-spin inventory separate from implementation
         (x) => x.componentElementOrders.reduce((s, [, n]) => s + n, 0) === x.componentGroupOrder,
       ),
     ).toBe(true);
-    expect(() => unipotentClasses(rootdatum(c.family, c.dimension), 3)).toThrow(/connected center/);
+    expect(() => unipotentClasses(rootdatum(c.family, c.dimension), 3).springerSeries).toThrow(
+      /Springer metadata/,
+    );
   }
 });
 

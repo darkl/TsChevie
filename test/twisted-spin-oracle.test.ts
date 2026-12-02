@@ -5,7 +5,7 @@ import { forkRevision, forkUrl } from './fixtures/verify.mjs';
 const fixture = JSON.parse(
   readFileSync(new URL('./fixtures/oracles/twisted-spin-classes.json', import.meta.url), 'utf8'),
 );
-it('records the exact Spin-minus field contrast without claiming an implemented API', () => {
+it('records the exact Spin-minus field contrast without claiming implemented rational descent', () => {
   expect(fixture.schema).toBe('chevie-twisted-spin-class-contrast-v1');
   expect(fixture.status).toBe('reference-only');
   expect(fixture.source).toMatchObject({ revision: forkRevision, url: forkUrl, license: 'MIT' });
@@ -38,5 +38,8 @@ it('records the exact Spin-minus field contrast without claiming an implemented 
       c.rationalClasses.filter((x) => x.geometricClass === regular).map((x) => x.componentLabel),
     ).toEqual(c.fieldSize === 3 ? ['11,11', '11,2', '2,11', '2,2'] : ['11', '2']);
   }
-  expect(() => unipotentClasses(rootdatum('spin-', 10), 3)).toThrow(/connected center/);
+  expect(unipotentClasses(rootdatum('spin-', 10), 3).classes).toHaveLength(16);
+  expect(() => unipotentClasses(rootdatum('spin-', 10), 3).rationalClasses).toThrow(
+    /Rational-class metadata/,
+  );
 });

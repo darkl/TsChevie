@@ -1,10 +1,12 @@
 // Type D data follow MIT Chevie.jl Symbols.jl, Families.jl and tbl/weyld.jl.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import { SpinUnipotentFamily, validateTypeDTwist } from './SpinProvider.js';
+import type { UnipotentFamily } from './UnipotentFamily.js';
 import { cartanmat } from '../coxeter/CartanFamilies.js';
 import { classicalMetadata } from './ClassicalMetadata.js';
 import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
-import { isSpecialOrthogonal } from './OrthogonalIsogeny.js';
+import { isSpecialOrthogonal, spinIsogeny } from './OrthogonalIsogeny.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import { ClassicalUnipotentFamily, bipartitionName } from './ClassicalFamily.js';
 import { typeDSpringerData } from './TypeDSpringer.js';
@@ -28,13 +30,7 @@ export class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
     const rank = group.semisimpleRank,
       connectedCenter = group.rootLattice.quotient.torsion.length === 0,
       specialOrthogonal = isSpecialOrthogonal(group);
-    if (coset) {
-      const indices = group.components[0].indices;
-      if (characteristic === 2)
-        throw new RangeError('Twisted type D class metadata currently requires odd characteristic');
-      if (!indices.every((root, i) => coset.phi[root] === indices[i < 2 ? 1 - i : i]))
-        throw new RangeError('Type D class metadata supports only the order-two diagram twist');
-    }
+    if (coset) validateTypeDTwist(group, characteristic, coset);
     super(
       group,
       characteristic,
@@ -95,4 +91,17 @@ export class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
       coset ? 'Green tables currently require a split root datum' : undefined,
     );
   }
+}
+
+/** Select geometric Spin/half-spin data without changing the common value-table boundary. */
+export function typeDProvider(
+  group: RootDatum,
+  characteristic: number,
+  coset?: RootDatumCoset,
+): UnipotentFamily {
+  if (coset) validateTypeDTwist(group, characteristic, coset);
+  const form = characteristic === 2 ? undefined : spinIsogeny(group);
+  return form
+    ? new SpinUnipotentFamily(group, form, coset)
+    : new TypeDUnipotentFamily(group, characteristic, coset);
 }

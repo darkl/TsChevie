@@ -62,7 +62,8 @@ Split B/C/D expose generalized Springer series and closure covers; characteristi
 metadata includes all isogenies, checked through B₆/C₆/D₈ in 58 exact cases.
 Odd-characteristic SO and order-two D twists additionally expose rational-class
 labels and component invariants, checked in 55 cases through rank eight.
-Odd Spin and half-spin remain explicit gaps; their oracle inventory is separate.
+Odd-characteristic Spin and half-spin now expose geometric records and closures,
+checked in 51 cases. Their Springer series and rational labels remain gaps.
 The [unipotent data coverage matrix](docs/unipotent-data.md) records the remaining
 class, character and ICC dependencies, including GSpin and disconnected Pin gaps.
 

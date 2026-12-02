@@ -28,8 +28,8 @@ Chevie.jl and are checked independently below.
 | Central tori               | Rectangular and empty root matrices, saturated central character/cocharacter lattices, coupled central directions                                                              | GL3, even GPin, CE6/CE7, products, and nontrivial pure torus actions                                                                                                      |
 | Frobenius                  | Positive-chamber normalization, full ambient action, paired cocharacter action, inverse root permutation                                                                       | Triality, unitary groups, twisted classical/exceptional forms, central actions, and finite-order tori                                                                     |
 
-The unit suite has 738 tests. V8 coverage includes every implementation module:
-**98.14% lines, 97.21% statements, 98.94% functions, 92.40% branches**.
+The unit suite has 795 tests. V8 coverage includes every implementation module:
+**97.78% lines, 96.92% statements, 98.06% functions, 92.57% branches**.
 CI enforces minimums of 90/85/85/80 percent respectively. Live oracle checks
 are separate from these unit coverage figures. The documentation gate follows
 all four package entry points and checks 184 declarations, including 145 public
@@ -66,8 +66,13 @@ record the unsupported q=3 versus q=9 branch; they do not count as API parity.
 A further 55 odd-characteristic cases compare full root/coroot and Frobenius
 matrices, 1,402 class records, 2,573 local systems, 2,050 closure covers and
 2,573 rational labels across SO, order-two D twists and B/C controls.
-Ten Spin/half-spin inventory cases remain reference-only. The Spin10 regular
-component is independently C₄; the source A₁×A₁ model is an explicit oracle gap.
+Another 51 cases check 1,686 odd-characteristic Spin/half-spin geometric records
+and 2,589 closure covers, including stable classes for order-two D twists.
+Twelve regular Spin₁₀/Spin₁₂/Spin₁₄ field contrasts remain reference-only, as
+does the earlier ten-case inventory. Integral-lattice and Clifford tests identify
+regular Spin₁₀/Spin₁₄ components as C₄; the oracle uses C₂ × C₂ and gives the
+wrong split regular rational count at q=3. Spin Springer and rational labels
+remain unavailable; geometric records do not infer them.
 Class queries defer Weyl characters and Green computation. See the
 [form-by-form coverage matrix and dependency order](unipotent-data.md) for the
 partial `UnipotentClasses` record and the pending character and ICC APIs.

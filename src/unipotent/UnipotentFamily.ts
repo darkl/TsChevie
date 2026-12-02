@@ -27,13 +27,15 @@ export interface UnipotentClass {
    * Order of the component group A(u)=C_G(u)/C_G(u)^0 for this isogeny form.
    */
   readonly componentGroupOrder: number;
-  /** Cyclic invariant factors of an abelian component group; available for B/C/D. Empty means trivial. */
+  /** Whether the geometric component group is abelian; explicitly recorded for odd-characteristic Spin and half-spin. */
+  readonly componentGroupIsAbelian?: boolean;
+  /** Cyclic invariant factors of an abelian component group; absent for nonabelian Spin groups. Empty means trivial. */
   readonly componentGroupInvariantFactors?: readonly number[];
   /** Even Jordan blocks with epsilon=0 in characteristic-two B/C/D, one entry per paired block; absent otherwise. */
   readonly epsilonZeroParts?: readonly number[];
-  /** CHEVIE component conjugacy-class labels; present for B/C/D metadata. The trivial label is empty. */
+  /** CHEVIE component conjugacy-class labels; present for B/C/D forms with verified Springer metadata. The trivial label is empty. */
   readonly componentClassNames?: readonly string[];
-  /** CHEVIE irreducible component-character labels, indexing Springer local systems; present for B/C/D. */
+  /** CHEVIE irreducible component-character labels, indexing Springer local systems; absent for odd-characteristic Spin and half-spin. */
   readonly componentCharacterNames?: readonly string[];
 }
 /** An exact root of unity exp(2*pi*i*exponent/order), with minimal positive order. */
@@ -64,7 +66,9 @@ export interface SpringerSeries {
 }
 /** Class metadata independent of Green factorization and value-table support. */
 export interface UnipotentClassMetadata {
-  readonly springerSeries: readonly SpringerSeries[];
+  readonly springerSeries?: readonly SpringerSeries[];
+  readonly rationalClasses?: readonly (readonly [number, number])[];
+  readonly rationalClassNames?: readonly string[];
   readonly closureCovers: readonly (readonly number[])[];
 }
 export interface RationalTableProvider {

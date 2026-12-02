@@ -1,5 +1,8 @@
 // Jean Michel & Goetz Pfeiffer (C) 1994-2012 (upstream weylbc notice).
 // B/C data follow MIT Chevie.jl. Copyright (c) 2025 Jean Michel and contributors.
+import { spinIsogeny } from './OrthogonalIsogeny.js';
+import { SpinUnipotentFamily } from './SpinProvider.js';
+import type { UnipotentFamily } from './UnipotentFamily.js';
 import { cartanmat } from '../coxeter/CartanFamilies.js';
 import { classicalMetadata } from './ClassicalMetadata.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
@@ -67,4 +70,12 @@ export class ClassicalBCUnipotentFamily extends ClassicalUnipotentFamily {
       type === 'C',
     );
   }
+}
+
+/** Select metadata-only Spin or the complete checked B/C class provider once per datum. */
+export function classicalBCProvider(group: RootDatum, characteristic: number): UnipotentFamily {
+  const form = characteristic === 2 ? undefined : spinIsogeny(group);
+  return form
+    ? new SpinUnipotentFamily(group, form)
+    : new ClassicalBCUnipotentFamily(group, characteristic);
 }

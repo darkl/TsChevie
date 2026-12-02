@@ -21,6 +21,9 @@ it('enumerates classical classes independently of value-table computation', () =
     rootdatum('psp', 16),
     rootdatum('pso', 13),
     rootdatum('pso', 16),
+    rootdatum('spin', 15),
+    rootdatum('halfspin', 16),
+    rootdatum('spin-', 14),
   ])
     expect(unipotentClasses(group).classes.length).toBeGreaterThan(1);
 });

@@ -112,3 +112,15 @@ relations and the published regular-centralizer theorem cited in
 [unipotent data](unipotent-data.md#independent-spin-component-check). No text or
 tables from that paper are reproduced, and its mathematical statement does
 not license or validate the discrepant source component model.
+
+Odd-characteristic Spin and half-spin geometric records reuse those MIT
+partition and closure algorithms. Their central-cover computation is implemented
+from the Clifford relations and the mathematical support criterion in Lusztig,
+_Character sheaves on disconnected groups, II_, §14.1, cited in
+[unipotent data](unipotent-data.md#independent-spin-component-check).
+No text or code from that paper is reproduced. The 51 field-parity records and
+12 reference-only field contrasts are generated explicitly from the same pinned
+public MIT fork by `scripts/oracles/spin-class-records.jl`. Raw component models
+remain unchanged, including their documented disagreement with independent
+cyclic-order-four calculations; unverified Springer and rational labels are not
+published as implemented API data.

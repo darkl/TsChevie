@@ -100,8 +100,9 @@ its output and import it with `npm run fixtures:classical-metadata -- --from
 `twisted-spin-classes.json` is explicitly **reference-only**. It preserves all
 class, Springer and rational-class labels for Spin⁻₁₀ in characteristic 3 at
 q=3 and q=9. The effective component groups and retained central characters
-differ; TypeScript rejects these inputs until the Frobenius and quotient
-algorithms are implemented. This fixture is checked for its recorded contrast,
+differ; TypeScript exposes their geometric records and closures, while rational
+labels and Springer series await verified Frobenius and quotient algorithms.
+This fixture is checked for its recorded contrast,
 not counted as public API parity. Regenerate by including
 `scripts/oracles/twisted-spin-classes.jl` in the pinned reference and running
 `node scripts/generate-spin-contrast-fixtures.mjs --from /path/to/output`.
@@ -134,3 +135,28 @@ To reuse one warm process, include `scripts/oracles/odd-orthogonal-classes.jl`
 once, save its output, then run `npm run fixtures:orthogonal -- --from
 /path/to/output`. The importer checks the source pin and complete case counts.
 It neither rewrites source discrepancies nor runs Julia in routine tests.
+
+`spin-class-records.json` contains 51 **field-parity** cases in
+`chevie-spin-class-records-v1`: semisimple Spin B₃/B₄/B₆/B₇, Spin D₄–D₈,
+half-spin D₄/D₆/D₈, and order-two Spin D₄–D₈ twists, all in p=0,3,5.
+The whitelist in `parityFields` covers exact input lattices and Frobenius,
+partitions, names, dimensions, geometric component orders and closure covers.
+Full source Springer series and component labels are retained as reference-only
+fields. `untwistedComponents` records the underlying geometric datum;
+`sourceComponents` records the actual result after Frobenius filtering.
+
+`spin-field-contrast.json` contains twelve **reference-only** split/twisted
+Spin₁₀/Spin₁₂/Spin₁₄ cases at q=3,9 in p=3. The accompanying tests derive
+regular geometric components and rational counts independently from Clifford
+relations and the integral Frobenius. The raw oracle's odd-rank C₂ × C₂ model
+is never relabelled C₄. Literal exceptional supports in `verify-spin.mjs`
+check the corrected public invariant factors through the installed API.
+
+```sh
+CHEVIE_JULIA_PROJECT=/path/to/pinned-fork npm run fixtures:spin
+```
+
+With a warm reference, include `scripts/oracles/spin-class-records.jl`, save
+its output and run `npm run fixtures:spin -- --from /path/to/output`. The source
+pin is the same public MIT fork as the classical metadata fixtures. Existing
+Spin inventory and contrast fixtures remain unchanged.
