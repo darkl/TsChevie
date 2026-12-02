@@ -1,10 +1,10 @@
 # TsChevie
 
-TsChevie computes exact Green functions and unipotent character values for
-finite groups of Lie type. It also provides finite Coxeter groups and integral
-root data, including isogenies and Frobenius actions. It is a TypeScript
-implementation of selected [CHEVIE](https://github.com/jmichel7/Chevie.jl)
-functionality, with no runtime dependencies.
+TsChevie is a TypeScript library for computational Lie theory, inspired by
+[CHEVIE](https://github.com/jmichel7/Chevie.jl). It provides finite Coxeter groups
+and integral root data, including isogenies and Frobenius actions. Its computations
+include exact Green functions and unipotent character values for finite groups
+of Lie type. The package has no runtime dependencies.
 
 ## Install and run
 
@@ -46,17 +46,16 @@ normalization, scalar types and characteristic-dependent branches.
 
 | Entry point                                         | What it returns                                                           | Current scope                                                                                                             |
 | --------------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `Coxeter`, `allwords`, `bruhat`                     | Coxeter groups, roots, elements and Bruhat comparisons                    | Finite crystallographic types and reducible Cartan matrices                                                               |
 | `rootdatum`, `RootDatum`, `spets`                   | Paired integral lattices and Frobenius actions                            | Finite crystallographic types, named isogenies, products and central tori                                                 |
 | `unipotentClasses`                                  | Geometric classes and available class metadata                            | Split A/B/C/D/G₂ and supported order-two D forms; metadata varies by isogeny and characteristic                           |
 | `greenTable`, `unipotentValues`                     | Symbolic tables or exact finite-field values, with labels and class sizes | Split A with connected center; split B/C/D with connected center in odd characteristic; split G₂ outside characteristic 3 |
 | `cyclotomicGreenTable`, `cyclotomicUnipotentValues` | Exact tables over Q(ζ₃)                                                   | Characteristic-3 split G₂; also accepts the supported rational families                                                   |
 
-Root-data support does not imply class or value-table support. For example,
-odd-characteristic Spin and half-spin have geometric records and closures,
-while their Springer series, rational labels and value tables remain unavailable.
-`UnipotentCharacters` and `ICCTable` are not public APIs yet.
+For odd-characteristic Spin and half-spin, use `unipotentClasses` to obtain
+geometric records and closure relations.
 
-Classical algorithms have no fixed rank cap; full tables grow rapidly with rank.
+Classical algorithms are rank-general; full tables grow rapidly with rank.
 The [coverage inventory](docs/coverage.md) records tested ranks and exact oracle
 evidence. The [class metadata matrix](docs/unipotent-data.md#coverage-matrix)
 distinguishes forms, characteristics and remaining dependencies. See
@@ -86,9 +85,9 @@ npm run coverage
 npm run format:check
 ```
 
-CI checks Node 22 and 24. Ordinary tests use committed exact fixtures and do
-not need Julia. Documentation examples and public declaration comments are
-checked through an installed package. [Oracle methodology and regeneration](docs/oracles.md)
+CI checks Node 22 and 24. Ordinary tests run on Node.js using committed exact
+fixtures. Documentation examples and public declaration comments are checked
+through an installed package. [Oracle methodology and regeneration](docs/oracles.md)
 describe the separate, explicit Julia step and pinned sources.
 
 ## Credits and license

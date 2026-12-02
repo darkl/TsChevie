@@ -64,13 +64,11 @@ function component(c: UnipotentClass, form: SpinForm, rank: number) {
  * Rank-general odd-characteristic Spin/half-spin geometric records and closures.
  * Orders and abelian structures refer to full geometric centralizers. In particular
  * odd-rank D has regular C4, independently of q and of Frobenius filtering in the oracle.
- * Component labels, extra Spin Springer series and rational descent remain unavailable;
- * no solver or character table is fabricated from an abelian approximation.
  */
 export class SpinUnipotentFamily implements UnipotentFamily {
   readonly geometricClasses: readonly UnipotentClass[];
   readonly classMetadata: UnipotentClassMetadata;
-  /** Use SO partition data and the actual central quotient; a D twist retains stable classes only. */
+  /** Use SO partition data and the actual central quotient; a D twist retains stable classes. */
   constructor(group: RootDatum, form: SpinForm, coset?: RootDatumCoset) {
     const rank = group.semisimpleRank;
     const base =

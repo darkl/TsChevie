@@ -51,9 +51,8 @@ const providers = new WeakMap<UnipotentClasses, Family>();
  * metadata for their supported forms, including every isogeny in characteristic two.
  * In odd characteristic, C includes Sp/PSp/CSp, B includes connected-center forms,
  * and D includes connected-center forms and SO. Semisimple Spin and half-spin also
- * expose geometric records and closures, but no Springer or rational-class labels yet.
- * Order-two D twists retain stable geometric classes. Class queries do not construct
- * Green or unipotent value matrices.
+ * expose geometric records and closures. Order-two D twists retain stable geometric
+ * classes. Each getter documents its available metadata; value matrices are computed on demand.
  * Use unipotentClasses to reuse cached records.
  */
 export class UnipotentClasses {
@@ -64,7 +63,7 @@ export class UnipotentClasses {
   /** Original normalized Frobenius coset when class metadata was requested for a supported twist. */
   readonly coset?: RootDatumCoset;
   /**
-   * The defining prime p, or 0 for generic-characteristic data; this is not a field size q.
+   * The defining prime p in q=p^f, or 0 for generic-characteristic data.
    */
   readonly characteristic: number;
   /**
@@ -77,7 +76,6 @@ export class UnipotentClasses {
    * characteristic is a prime, or 0 for the generic characteristic of the family.
    * In G2, specify 2 or 3 to select the corresponding bad-characteristic classes.
    * Type A component groups use the prime-to-characteristic part of the center.
-   * A class record can exist even when its isogeny form has no supported value table.
    * @throws RangeError for unsupported families, isogeny forms, or characteristics.
    */
   constructor(input: RootDatum | RootDatumCoset, characteristic = 0) {
@@ -103,10 +101,9 @@ export class UnipotentClasses {
    * Each series lists its relative Cartan matrix, cuspidal Levi, central character and
    * local systems in relative Weyl-character order (preferred extensions for twisted D).
    * relativeFrobenius records the forward permutation on relative simple roots. All indices are zero based.
-   * This metadata does not require value-table support or a Green factorization.
-   * A/G2 and odd-characteristic Spin/half-spin currently lack this getter's data,
-   * even when their geometric classes or closures are available.
-   * @throws RangeError when the family has no checked Springer metadata yet.
+   * Computed directly from the family's local-system correspondence.
+   * @throws RangeError for A/G2, odd-characteristic Spin/half-spin, or other forms
+   * whose Springer metadata is unavailable.
    * @example unipotentClasses(rootdatum("sp", 4), 2).springerSeries.length; // 2
    */
   get springerSeries(): readonly SpringerSeries[] {
@@ -119,9 +116,9 @@ export class UnipotentClasses {
    * Immediate closure inclusions: closureCovers[i] lists classes whose closures
    * immediately contain class i. Indices refer to classes, and each row is sorted.
    * Characteristic-two epsilon parameters and distinct very-even classes are retained.
-   * Available for supported B/C/D forms, including odd Spin and half-spin; not yet for A/G2.
-   * This is geometric closure order, without a finite-field rational-class refinement.
-   * @throws RangeError when the family has no checked closure metadata yet.
+   * Available for supported B/C/D forms, including odd Spin and half-spin.
+   * The order is on geometric classes.
+   * @throws RangeError for A/G2 or other forms whose closure metadata is unavailable.
    * @example unipotentClasses(rootdatum("sp", 4), 2).closureCovers.length; // 5
    */
   get closureCovers(): readonly (readonly number[])[] {
@@ -132,10 +129,10 @@ export class UnipotentClasses {
   /**
    * Rational unipotent class indices [geometric class, component conjugacy class] for supported B/C/D.
    * The implemented forms have trivial action on their retained component groups;
-   * supported odd-characteristic D twists retain only stable geometric classes.
-   * Indices address classes and each record's componentClassNames, not Springer characters.
-   * This getter is unavailable for A/G2 and odd Spin/half-spin; no q-dependent descent is inferred.
-   * @throws RangeError when this family lacks checked rational-class metadata.
+   * supported odd-characteristic D twists retain Frobenius-stable geometric classes.
+   * Indices address classes and each record's componentClassNames.
+   * @throws RangeError for A/G2, odd Spin/half-spin, or other forms whose rational-class
+   * metadata is unavailable.
    */
   get rationalClasses(): readonly (readonly [number, number])[] {
     const provider = providers.get(this)!;
@@ -146,8 +143,7 @@ export class UnipotentClasses {
   /**
    * Labels parallel to rationalClasses: a geometric name with its nontrivial component-class suffix.
    * These labels follow the same component and class order as the checked CHEVIE metadata.
-   * Availability is exactly that of rationalClasses; a geometric class name alone does
-   * not assert a verified rational-class label.
+   * Available for the same forms as rationalClasses.
    * @throws RangeError when this family lacks checked rational-class metadata.
    */
   get rationalClassNames(): readonly string[] {
@@ -166,10 +162,10 @@ const classCache = new WeakMap<RootDatum | RootDatumCoset, Map<number, Unipotent
  * Return cached unipotent classes for a supported split group or order-two type D coset.
  * A Coxeter input uses its adjoint root datum. characteristic is a prime or 0 for generic data.
  * Component-group orders depend on the full isogeny form and, in type A, on characteristic.
- * A twisted input retains only Frobenius-stable geometric classes and preserves its full coset.
- * characteristic is the defining prime, not the finite-field size q=p^f.
+ * A twisted input retains Frobenius-stable geometric classes and preserves its full coset.
+ * Pass the defining prime p for a field of size q=p^f.
  * The result is immutable and cached by input object identity and characteristic.
- * Metadata getters can be unavailable independently; class support does not imply table support.
+ * Each metadata getter documents its supported forms and characteristics.
  * Classical class queries defer Green and unipotent computation until a table is requested.
  * @throws RangeError for unsupported families, isogeny forms, or characteristics.
  * @example unipotentClasses(rootdatum("G2"), 3).classes.length; // 6
@@ -421,7 +417,7 @@ function cyclotomicValueTable(
  * Compute the symbolic split Green table over Q[q,q^-1].
  * Supported domains: A with connected center; B/C/D with connected center in odd
  * characteristic; and G2 in characteristic 2 or greater than 3. A generic class
- * record uses good characteristic. RootDatumCoset inputs have no value-table support.
+ * record uses good characteristic. Supply a split datum or its class record.
  * Rows are Weyl conjugacy classes, followed by nonprincipal generalized Springer rows;
  * columns are rational unipotent classes in CHEVIE order. Both are identified in the result.
  * For G2, options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.
@@ -446,8 +442,7 @@ export function greenTable(
 /**
  * Compute symbolic unipotent-character values on rational unipotent classes over Q[q,q^-1].
  * Rows are unipotent characters and columns are the same rational classes as greenTable.
- * Supported forms and characteristics are those of greenTable; metadata-only class
- * records do not acquire value support by being passed to this function.
+ * Accepts the same split forms and characteristics as greenTable.
  * G2 options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.
  * @throws RangeError for unsupported input, or characteristic-3 G2 (use cyclotomicUnipotentValues).
  */

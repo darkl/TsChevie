@@ -2,10 +2,9 @@
 
 `UnipotentValues.ts` selects a family once for the root datum and characteristic.
 Its class capability supplies geometric records and independently available
-Springer, closure and rational-class metadata. Only value entry points request
-`valueProvider()`, which returns the full table capability or rejects an
-unsupported case. Class enumeration does not build Weyl character matrices or
-invoke the polynomial solver.
+Springer, closure and rational-class metadata. Value entry points request
+`valueProvider()` to obtain table operations and validate their supported domain.
+Weyl character matrices and the polynomial solver are evaluated on demand.
 
 | Provider                                     | Class capability                                                   | Table capability                                           |
 | -------------------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------- |
@@ -15,18 +14,16 @@ invoke the polynomial solver.
 | G₂ providers                                 | Characteristic-specific geometric records                          | Rational or Q(ζ₃) values, with the required residue branch |
 
 The [class metadata matrix](unipotent-data.md#coverage-matrix) gives the precise
-isogeny and twist domains. Optional metadata is checked field by field: a closure
-implementation does not imply Springer or rational-class data. `TypeDTwist.ts`
-validates the shared order-two diagram convention before selecting the D provider.
+isogeny and twist domains. Each metadata field has its own availability check.
+`TypeDTwist.ts` validates the shared order-two diagram convention before selecting the D provider.
 
 `GreenKernel.ts` contains the exact pairing, block factorization and interpolation
-used by split A/B/C/D, with no root-system dispatch. Family providers supply
-partitions or symbols, Springer correspondences, relative Weyl data and labels.
+shared by split A/B/C/D. Family providers supply partitions or symbols, Springer
+correspondences, relative Weyl data and labels.
 `ClassicalFamily.ts` assembles B/C/D local-system values into rational classes
-and performs row transforms. The table capability carries scalar-domain and
-finite-field operations, keeping concrete-family checks out of the public table
-functions. G₂ retains its attributed small character-sheaf inputs and Fourier
-transforms without a second factorization algorithm.
+and performs row transforms. The table capability supplies scalar-domain and
+finite-field operations to the public table functions. G₂ providers supply
+attributed character-sheaf inputs and Fourier transforms.
 
 The normalization follows the MIT
 [Chevie.jl Ucl module](https://github.com/jmichel7/Chevie.jl/blob/00aacd4d90da277a3ea1567802c254d94c052cc9/src/Ucl.jl)
@@ -60,9 +57,9 @@ factorization; the solver restores the caller's ordering before returning.
 The provider supplies a degree bound D for **both X and Y** and assumes their
 entries have no negative powers under this normalization. Type A uses
 `E=N`, `D=2N`, where N is its number of positive roots. B/C/D use
-`E=N+relativeRank-rank` and `D=E+N(relative W)`. These are semisimple ranks;
-central-torus directions do not enter E. An incorrect bound or normalization
-must fail certification, not silently produce a table.
+`E=N+relativeRank-rank` and `D=E+N(relative W)`. Use semisimple ranks in these
+formulas. The exact certificate checks the resulting factorization against
+the pairing.
 
 ## Exact interpolation shortcut
 
@@ -84,10 +81,9 @@ The kernel instead performs the same block elimination at finite-field nodes:
    primes until it certifies, or raise a bounded failure with the degree and
    normalization assumptions identified.
 
-Singular nodes and unusable primes do not alter the requested polynomial
-normalization. The bounds on nodes, unusable primes and CRT precision prevent
-an invalid input from being accepted or looping indefinitely. All operations
-are exact; floating-point approximation is not used for interpolation.
+The same polynomial normalization is retained across interpolation samples.
+Bounds on nodes, unusable primes and CRT precision give a finite stopping rule.
+Interpolation and reconstruction use exact arithmetic throughout.
 
 ## Why one large evaluation proves the identity
 
@@ -104,8 +100,7 @@ coefficients therefore give a computable bound H on every coefficient of F.
 At a positive integer T greater than `2H+1`, the leading nonzero term of any
 entry of F dominates the sum of all its lower terms. Consequently `F(T)=0`
 implies F is the zero polynomial. The kernel evaluates at `T=2H+3` with
-bigint arithmetic. This is a deterministic certificate, not a probabilistic
-spot check or agreement at the interpolation nodes.
+bigint arithmetic, giving a deterministic certificate for the full identity.
 
 ## From local systems to table columns
 
@@ -140,6 +135,5 @@ counts, singular samples and incorrect degree assumptions.
 
 The exact certificate verifies the solver's polynomial identity; upstream
 fixtures and independent identities verify the family input and normalization.
-Neither replaces the other. See [coverage.md](coverage.md) for the checked
-ranks and [fixture regeneration](oracles.md) for the explicit
-Julia step. Ordinary tests and CI never start Julia.
+See [coverage.md](coverage.md) for the checked ranks and
+[fixture regeneration](oracles.md) for the explicit Julia step. Ordinary tests and CI never start Julia.

@@ -199,7 +199,6 @@ export function longestperm(W: Coxeter): number[] {
  * Enumerate one reduced word for each element, breadth first with the identity first.
  * @defaultValue maximumElements = 100000
  * @throws RangeError if the size guard is invalid or the group exceeds it.
- * This enumerates elements, not every possible reduced expression.
  */
 export function allwords(W: Coxeter, maximumElements = 100_000): number[][] {
   if (
@@ -226,7 +225,7 @@ export function allwords(W: Coxeter, maximumElements = 100_000): number[][] {
 
 /**
  * Test y <= w in Bruhat order by the lifting property.
- * Both arguments are compact simple-root-image elements, not generator words.
+ * Both arguments are compact simple-root-image elements; convert words with W.wordtocoxelm.
  * @throws RangeError if either compact element is invalid.
  * @example
  * const W = new Coxeter("A", 2);

@@ -1,10 +1,8 @@
 # Integral root data and Frobenius
 
-A root datum remembers both lattices: characters X and cocharacters Y, in
-chosen dual integral bases. A Cartan matrix describes the root-system type
-but does not by itself determine an isogeny form or a central torus.
-`RootDatum` retains this information in rectangular simple-root and
-simple-coroot matrices.
+A root datum records characters X and cocharacters Y in chosen dual integral
+bases. `RootDatum` uses rectangular simple-root and simple-coroot matrices to
+specify the root-system type, isogeny form and central torus.
 
 ## Row conventions and named forms
 
@@ -19,9 +17,9 @@ x acted on by w = x * matrix(w)
 ```
 
 `RootDatum.rank` is r, including central directions. `semisimpleRank` is s.
-For compatibility, `Coxeter.rank` is an array of generator indices, not a
-number. Positive roots are ordered by height, then reverse lexicographic
-simple-root coefficients; all negative roots follow in the same order.
+For compatibility, `Coxeter.rank` lists generator indices; use its `.length`
+for the number of generators. Positive roots are ordered by height, then reverse
+lexicographic simple-root coefficients; all negative roots follow in the same order.
 `rootdec` gives these coefficients, while `roots` and `coroots` give the
 actual ambient lattice vectors. A root and its paired coroot have the same index.
 
@@ -52,8 +50,7 @@ console.log(torus(2).rank, torus(2).semisimpleRank);
 
 The derived datum is SL₃, so its character/root quotient has order three.
 This construction saturates the coroot span inside Y and changes to the dual
-character basis before removing central directions. Deleting columns from
-GL₃'s matrices would lose the isogeny information.
+character basis before removing central directions, preserving the isogeny form.
 
 ## Lattices, weights and isogenies
 
@@ -67,8 +64,8 @@ intersected with the ambient integer lattice.
 characters of G/G_der. `centralCocharacters` is the saturated kernel of the
 root pairing, giving cocharacters of the connected center. The torsion of
 X/rootLattice detects a disconnected center under the current value API's
-integral criterion. Split central tori can be coupled to the derived group;
-they are not assumed to be a direct product in the chosen bases.
+integral criterion. The paired matrices retain any coupling between split
+central tori and the derived group.
 
 Fundamental `weights` and `coweights` are exact rational rows in the rational
 root and coroot spans:
@@ -89,7 +86,7 @@ generator. With no indices it returns the simply connected form.
 ## Frobenius conventions
 
 `RootDatumCoset` stores a root datum W and the **unscaled finite-order part**
-F of Frobenius. Do not multiply its matrix by q. `spets(W, action)` accepts
+F of Frobenius. Supply this unscaled matrix to `spets(W, action)`, which accepts
 a full ambient character matrix or a permutation of the simple roots; the
 latter extends by the identity on central directions. It normalizes the
 result into the positive chamber by Weyl reflections and checks paired roots,
@@ -120,9 +117,9 @@ true
 ```
 
 Named twisted constructors return `RootDatumCoset`; the documented low-rank
-`2A(1)` and `psu(2)` cases return split `RootDatum`. The root-data API does
-not yet extend Frobenius to characters or conjugacy classes, and the value
-API currently accepts only split data.
+`2A(1)` and `psu(2)` cases return split `RootDatum`. These cosets support root
+and ambient-lattice actions. For Green and unipotent values, use the split forms
+listed in the [value-table guide](green-values.md).
 
 ## Exactness and resource bounds
 

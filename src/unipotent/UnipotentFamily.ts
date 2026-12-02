@@ -109,8 +109,8 @@ export interface ValueRowParameters {
 }
 /**
  * Geometric class capability selected once for a root datum and characteristic.
- * Class queries never request valueProvider. Optional class metadata is checked
- * field by field; a closure implementation does not imply Springer or rational data.
+ * Class metadata has a separate availability check for each field.
+ * Value entry points request table operations through valueProvider.
  */
 export interface UnipotentFamily<P = ValuePolynomial> {
   readonly geometricClasses: readonly UnipotentClass[];

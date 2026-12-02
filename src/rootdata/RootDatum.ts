@@ -44,7 +44,7 @@ export interface RootDatumOptions {
 /**
  * Immutable finite crystallographic root datum with separate paired integral lattices.
  * Rows are characters/cocharacters, matrices act on the right, and indices are zero based.
- * A Cartan matrix alone does not determine the central torus or isogeny form.
+ * The paired simple-root matrices specify the isogeny form and central torus.
  */
 export class RootDatum {
   /**
@@ -297,7 +297,7 @@ export function coxgroup(
 /**
  * Return the root datum of the derived subgroup, removing connected central directions.
  * The coroot span is saturated inside Y before choosing its dual character basis;
- * this preserves the isogeny form rather than merely deleting zero columns.
+ * the induced paired bases preserve the isogeny form.
  */
 export function derivedDatum(g: RootDatum): RootDatum {
   const v = smithNormalForm(g.simplecoroots, g.rank).right,

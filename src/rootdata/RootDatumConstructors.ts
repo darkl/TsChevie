@@ -20,7 +20,7 @@ import { RootDatumCoset, spets } from './RootDatumCoset.js';
 type SplitFactory = (...args: number[]) => RootDatum;
 type TwistedFactory = (...args: number[]) => RootDatum | RootDatumCoset;
 /**
- * Names of supported split isogeny forms; classical parameters are matrix dimensions, not ranks.
+ * Names of supported split isogeny forms; classical parameters are natural-module dimensions.
  */
 export type SplitRootDatumName =
   | 'gl'
@@ -47,7 +47,7 @@ export type SplitRootDatumName =
   | 'F4'
   | 'G2';
 /**
- * Names of supported root data with Frobenius; value tables for these twists remain deferred.
+ * Names of supported root data with Frobenius actions on roots and ambient lattices.
  */
 export type TwistedRootDatumName =
   | 'u'

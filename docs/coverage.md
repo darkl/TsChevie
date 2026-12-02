@@ -275,18 +275,14 @@ describes the separate live Julia jobs, saved-output consumers and source pins.
 
 ## Remaining gaps
 
-Character and Hecke tables, Green/unipotent values outside the supported split
-type A, B/C/D and G₂ ranges, KL polynomials and cells, arbitrary reflection subgroups,
-and complex reflection groups remain deferred. The legacy code and unverified fixture collections have
-not been transplanted; see [provenance.md](provenance.md).
+| Area                             | Remaining scope or dependencies                                                                                                                                                                            |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Green and unipotent value tables | Disconnected centers, characteristic-two B/C/D, twists including Ree groups, exceptional families beyond G₂, pure tori, products with several semisimple factors, and two-variable Green functions         |
+| Arithmetic and group models      | Arbitrary cyclotomic conductors; arithmetic and representations for noncrystallographic and affine groups; nonintegral symmetrizations for Suzuki/Ree `2B2`, `2G2`, `2F4` and general `2I2`                |
+| Root data and Frobenius          | Fundamental groups as permutations of the extended Dynkin diagram, minuscule-weight metadata, subtorus complements, centralizers, arbitrary finite-field specializations and downstream Frobenius dispatch |
+| Further computations             | Character and Hecke tables, KL polynomials and cells, arbitrary reflection subgroups and complex reflection groups                                                                                         |
 
-Split G₂ characteristics 2 and 3 are implemented with their distinct class and
-Springer data. Characteristic 3 uses Q(ζ₃); arbitrary cyclotomic conductors remain deferred. No Ree or twisted G₂ Green/value API is implemented.
-
-Noncrystallographic and affine groups require additional arithmetic and group
-representations. Suzuki/Ree `2B2`, `2G2`, `2F4`, and general `2I2` data require
-nonintegral symmetrizations and are not exposed. Fundamental groups as
-permutations of the extended Dynkin diagram, minuscule-weight metadata,
-subtorus complements, centralizers, arbitrary finite-field specializations,
-and downstream Frobenius dispatch remain unimplemented. No claim of complete
-CHEVIE or complete legacy-port parity is made.
+The [class metadata matrix](unipotent-data.md#coverage-matrix) tracks
+`UnipotentClasses`, `UnipotentCharacters` and `ICCTable` separately by form,
+characteristic and twist. Implementation sources and licensing are recorded
+in [provenance](provenance.md).

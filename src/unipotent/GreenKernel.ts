@@ -217,7 +217,7 @@ function parts(p: ValuePolynomial): [LaurentPolynomial, bigint] {
  * Prove M=P*Y*transpose(P) by exact integer evaluation after clearing denominators.
  * A coefficient-height bound H covers each polynomial in the difference. Evaluation at
  * B>2*H+1 cannot vanish for a nonzero difference: its leading term dominates its tail.
- * This is a deterministic identity certificate, not a check at a small random sample.
+ * The height bound makes this a deterministic certificate for the full polynomial identity.
  */
 function certify(
   matrix: readonly (readonly LaurentPolynomial[])[],

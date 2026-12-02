@@ -4,11 +4,11 @@
 or exceptional label, class dimension, Springer-fiber dimension `dimBu`, and the
 order of the geometric centralizer component group. Supported B/C/D forms
 also expose `springerSeries`, `closureCovers`, `rationalClasses` and
-`rationalClassNames`; odd-characteristic Spin and half-spin currently expose
-only geometric records and `closureCovers`. Order-two type D cosets retain
-Frobenius-stable classes. These computations do not build
-Weyl character matrices or Green tables; a form can have class metadata before
-its value tables are available.
+`rationalClassNames`. For odd-characteristic Spin and half-spin, use the geometric
+records and `closureCovers`. Order-two type D cosets retain Frobenius-stable classes.
+Classical metadata is computed directly from partitions and Springer symbols;
+value-table calculations are deferred until requested. The [coverage matrix](#coverage-matrix)
+lists available metadata by form and characteristic.
 
 ```js
 import { rootdatum, unipotentClasses } from 'tschevie';
@@ -33,7 +33,7 @@ the corresponding component groups. In type A, the component order is the
 prime-to-characteristic part of `gcd(gcd(partition), |torsion(X/Q)|)`, where Q is
 the root lattice. Thus regular SL₆ has component order 6 in generic characteristic,
 3 in characteristic 2, and 2 in characteristic 3. The characteristic argument is
-a prime or 0 for generic data. Value tables still require torsion-free X/Q.
+a prime or 0 for generic data. For value tables, choose a form with torsion-free X/Q.
 
 ## Class and Springer conventions
 
@@ -68,7 +68,7 @@ All class, component-character, Levi and series indices are zero based.
 - `rationalClasses` lists `[geometricClassIndex, componentClassIndex]` pairs.
   `rationalClassNames` appends the nontrivial component class in parentheses.
   The supported split and twisted forms have trivial action on their retained
-  elementary abelian component groups. No q-dependent Spin descent is inferred.
+  elementary abelian component groups.
 - Levi indices refer to the input root datum, including its simple-root ordering.
   Central-character values are on CHEVIE's fixed simply-connected central
   generators, before isogeny descent. An exact `{order, exponent}` represents
@@ -77,13 +77,13 @@ All class, component-character, Levi and series indices are zero based.
   in increasing index order. The graph includes the distinct very-even D classes.
 - B/C/D class records with verified Springer data contain `componentClassNames` and
   `componentCharacterNames`. The trivial group has class label `''` and character
-  label `'Id'`. These labels index component data; they do not specify multiplication
-  or a Frobenius action. `componentGroupInvariantFactors` supplies the cyclic
+  label `'Id'`. Use these labels to index component classes and characters.
+  `componentGroupInvariantFactors` supplies the cyclic
   factors of the supported abelian groups; an empty list denotes the trivial group.
   Odd-characteristic Spin and half-spin additionally report `componentGroupIsAbelian`.
-  Nonabelian groups have no invariant-factor array; their order does not identify
-  their isomorphism type. Component class and character labels remain absent for
-  these forms until their character data and Frobenius conventions are verified.
+  For nonabelian groups, use `componentGroupOrder` and `componentGroupIsAbelian`;
+  the invariant-factor array is absent. The coverage matrix tracks component
+  character data and Frobenius conventions for each form.
 - In characteristic two, `epsilonZeroParts` is a sorted list with one entry per
   equal symbol pair marking an even Jordan block with epsilon=0. Multiplicities
   match CHEVIE. Such blocks are parenthesized in class names. Type B uses the
@@ -98,12 +98,11 @@ binary component groups for the supported odd-characteristic forms. In
 characteristic two every isogeny retains the same symbols because its central
 kernel is characteristic-primary. Closure uses partition dominance in odd
 characteristic and Spaltenstein's epsilon-refined truncated-column criterion
-in characteristic two. The shared Green solver is not involved in this step.
+in characteristic two.
 
-`springerSeries`, `closureCovers` and the rational-class getters currently throw
-for A/G₂; their geometric records remain available. Reductive centralizers,
-component-group actions and q-dependent central descent remain unimplemented.
-`UnipotentCharacters` and `ICCTable` are not public APIs yet.
+For A/G₂, access geometric records through `classes`; the additional metadata
+getters raise `RangeError`. The coverage matrix records each API's status and
+remaining dependencies.
 
 ```js
 import { rootdatum, unipotentClasses } from 'tschevie';
@@ -153,15 +152,15 @@ Near-term oracle entries remain separate for each nonsplit family and API:
 | ²B₂ (Suzuki)   | Pending          | Pending             | Pending  | Defining characteristic and small-field boundaries need distinct fixtures           |
 | ³D₄ (triality) | Pending          | Pending             | Pending  | Root-datum coset exists; each API needs separate oracle checks                      |
 
-Split comparisons do not count for twisted counterparts. The classical milestone
-remains open while any requested isogeny, disconnected form, characteristic or
-Frobenius branch is unresolved in any of the three APIs. F₄, E₆, E₇, E₈ and all
+Each twisted family has its own oracle coverage. Completing the classical milestone
+requires verification of every requested isogeny, disconnected form, characteristic
+and Frobenius branch across all three APIs. F₄, E₆, E₇, E₈ and all
 their twists, including ²F₄ and ²E₆, are long-term backlog after that milestone.
 
 The existing `gpin` constructor follows CHEVIE's paired matrices. In even
 dimension it has two central directions (ambient rank 6 in dimension 8). The
-new fixtures preserve that rank and its class data; they do not identify it
-with GSpin or disconnected Pin. Those require their own lattice and component action.
+fixtures preserve that rank and its class data. GSpin and disconnected Pin have
+separate entries in the matrix for their lattice and component-action requirements.
 
 ## Exact oracle coverage and next dependencies
 
@@ -196,7 +195,7 @@ The full integral Frobenius determines the regular rational count as the order
 of X/(Q+(qσ−1)X), equivalently H¹(F,Z(G)). For odd n, σ acts as −1 for the
 graph twist; for even n it exchanges the two spin central characters.
 
-The twelve new field cases give the following exact comparison. Entries with
+The twelve field cases give the following exact comparison. Entries with
 slashes are q=3 / q=9; **oracle groups** are the actual returned component models,
 which can already be reduced by Frobenius filtering.
 
@@ -241,18 +240,17 @@ for (const n of [10, 12, 14]) {
 14 4
 ```
 
-No fixture is silently corrected. Component labels, extra Spin Springer series,
-nonabelian character tables and field-dependent descent remain unverified and
-are not public metadata for these forms. Agreement in class counts alone does
-not establish any of them.
+The fixtures retain the raw oracle output alongside independent component-group
+regressions. Component labels, extra Spin Springer series, nonabelian character
+tables and field-dependent descent are tracked as separate dependencies in the
+coverage matrix.
 
 SO is selected by the image of X in the simply connected weight lattice:
 index two and containing the vector highest weight. This distinguishes it
 from half-spin even when both root quotients have torsion C₂, and is invariant
 under a paired unimodular change of ambient basis. Twists use the same provider
 and symbol algorithm, remove very-even classes exchanged by Frobenius, and
-order nondegenerate principal characters by the preferred extensions. No new
-Green solver or fixed-rank class table is used.
+order nondegenerate principal characters by the preferred extensions.
 
 Remaining stages proceed in dependency order:
 

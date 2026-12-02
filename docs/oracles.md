@@ -21,7 +21,6 @@ and positive denominator. Zero coefficients are omitted. The zero polynomial
 is `[]`. Negative Laurent exponents are retained. The same canonical serializer
 normalizes actual and expected coefficients before exact comparison; equivalent
 term orders, padding, fractions and cyclotomic representations are regressions.
-No unrelated display pretty-printers are compared.
 
 `npm test`, `npm run coverage` and `npm run test:fixtures` use committed data
 without Julia or network access. The last command tests a separately installed
@@ -198,7 +197,6 @@ Frobenius normalization. `cyclotomic3.jl` and `compare-cyclotomic3-parity.mjs`
 check exact scalar and Laurent arithmetic, including conjugation, norms,
 inverses and division. The family drivers follow the same saved-output workflow.
 
-A successful live probe does not by itself add public API support. The coverage
-inventory distinguishes committed parity, reference-only data and unresolved
-oracle discrepancies. See [coverage](coverage.md) and the
+The coverage inventory distinguishes implemented API parity, reference-only
+oracle observations and unresolved discrepancies. See [coverage](coverage.md) and the
 [class metadata matrix](unipotent-data.md#coverage-matrix).

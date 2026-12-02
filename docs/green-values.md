@@ -50,7 +50,7 @@ exactly those orders. `classes[column]` is a zero-based pair
 `[geometricClassIndex, componentGroupClassIndex]`; `uc` retains the input class
 record. Green rows are Weyl conjugacy classes, followed by nonprincipal
 Springer-series rows where present. Unipotent rows are unipotent characters.
-Do not infer a row index from the order used by another family.
+Use the returned row labels to select characters in each family's ordering.
 
 For type A, all axes use increasing lexicographic partition order. Columns
 are Jordan partitions; Green rows are cycle types; character rows label the
@@ -103,7 +103,7 @@ arrays are empty for G₂.
 
 The default symbolic table selects `qMod3: 1`. Set `{qMod3: 2}` for q ≡ −1
 (mod 3). A symbolic table rejects specialization into the other branch;
-numeric calls select from the full field size, not just its characteristic.
+numeric calls select the branch from the full field size q.
 The negative branch changes the subregular cuspidal Frobenius trace before
 the Fourier transform, following the pinned
 [CHEVIE convention](https://github.com/jmichel7/Chevie.jl/blob/00aacd4d90da277a3ea1567802c254d94c052cc9/src/Ucl.jl#L1465).
@@ -158,8 +158,8 @@ console.log(greenTable(classes, { qMod3: 2 }).specialize(8).scalar[7][6].toStrin
 
 Use `cyclotomicGreenTable` and `cyclotomicUnipotentValues`. Numeric group calls
 select characteristic 3 automatically; symbolic calls require
-`unipotentClasses(G, 3)`. The existing rational entry points reject this case
-and direct callers to the cyclotomic API.
+`unipotentClasses(G, 3)`. These entry points retain the exact Q(ζ₃) coefficients
+required by the regular component group.
 
 The six geometric classes are `1, A1, ~A1, G2(a1), G2, (~A1)_3`, with Springer
 dimensions `6,3,2,1,0,3`. The subregular component group is C₂ and the regular
@@ -197,9 +197,8 @@ integer powers, conjugation and norms. `CyclotomicLaurentPolynomial` supports
 negative valuations, exact division, coefficient conjugation and evaluation.
 Its `of` method lifts integer/rational polynomials. `toRational()` and
 `toBigInt()` reject values outside the requested domain. Number inputs must be
-safe integers; fractions use `Rational`. Arbitrary cyclotomic conductors are
-deferred. Class sizes remain rational polynomials symbolically and bigint
-integers numerically. The cyclotomic entry points also lift all supported
+safe integers; fractions use `Rational`. Class sizes are rational polynomials
+symbolically and bigint integers numerically. The cyclotomic entry points also lift all supported
 rational-family tables exactly.
 
 ## Algorithms and limits
@@ -210,8 +209,6 @@ character-sheaf and Fourier data. All ordinary tests read committed exact
 Chevie.jl fixtures; [regeneration](oracles.md) is explicit.
 [coverage.md](coverage.md) records the checked ranks and fields.
 
-Disconnected centers, twists (including Ree groups), exceptional families
-other than G₂, pure tori, products with several semisimple factors and
-two-variable Green functions are outside the value API. Unsupported cases
-raise errors. Root-datum constructors may cover forms whose value tables are
-not yet implemented.
+The [coverage inventory](coverage.md#remaining-gaps) lists remaining value-table
+cases, including disconnected centers, twists, products and exceptional families.
+Calls outside the supported forms and characteristics raise `RangeError`.

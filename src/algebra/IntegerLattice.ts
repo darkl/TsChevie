@@ -190,7 +190,7 @@ export class IntegerLattice {
   }
 
   /**
-   * Test integral membership using Smith coordinates, not just rational span membership.
+   * Test membership in the integral lattice using Smith coordinates.
    * @throws RangeError if vector has the wrong ambient length or nonintegral entries.
    */
   contains(vector: readonly number[]): boolean {
@@ -203,7 +203,7 @@ export class IntegerLattice {
 
   /**
    * Return (Q*L) intersect Z^ambientRank, preserving the ambient embedding.
-   * This removes the finite-index obstruction in the rational span; it does not fill missing dimensions.
+   * The saturated lattice has the same rank and rational span as this lattice.
    */
   saturation(): IntegerLattice {
     const basis = bigInverse(this.#smith.right).slice(0, this.rank);
