@@ -10,25 +10,111 @@ the checked-in dependency lockfile, `--run --maxWorkers=2 --reporter=dot`.
   which is absent from the supplied checkout.
 - The A3 and A6 almost-character cases exceeded their
   existing 5-second timeout on this shared computer. This is not a measured
-  mathematical disagreement.
+  mathematical disagreement. Both cases passed in an isolated targeted recheck
+  with a 30-second timeout (493 ms combined test execution).
 - Duration: 384.63 seconds. The first run's JSON report failed with `ENOSPC`;
   the repeat used this task's workspace volume and preserved the above result.
 
 The baseline records existing behavior; it does not specify correct root data.
 In particular, legacy root datum support is incomplete.
 
-## First milestone scope
+## Implemented and verified
 
-Work in progress: a typed ESM package with installed-consumer checks; finite
-crystallographic Coxeter foundations; complete integral root/coroot embeddings;
-and CHEVIE root datum constructors and Frobenius conventions, using Chevie.jl
-as the primary reference. Final checks and measured coverage will be recorded
-here with the implementation milestone.
+| Area                  | Public behavior                                                                                                           | Verification                                                                                                                                                              |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Package               | ESM root, `coxeter`, and `rootdata` exports; declarations and source maps                                                 | Install an npm tarball in a separate consumer; execute Node imports and compile strict TypeScript consumers; verify the README Git installation from the pushed milestone |
+| Finite Coxeter groups | A, B, C, D, E6–E8, F4, G2; rectangular root data; reducible finite Cartan matrices                                        | Exact roots, coroots, Cartan matrices, generators, and degrees against Chevie.jl                                                                                          |
+| Element operations    | Zero-based words, full root permutations, compact elements, matrices, longest element, bounded enumeration, Bruhat order  | All A3 elements and all Bruhat pairs by the independent subword criterion; matrix conversion checks for A3 and B2                                                         |
+| Lattices              | Full integral character/cocharacter embeddings; Smith quotients, Hermite bases, membership, saturation, integral kernels  | Independent integer identities, deterministic rectangular samples, large exact torsion, and saturated-kernel regressions                                                  |
+| Root data             | Adjoint and simply connected forms, named classical and exceptional forms, intermediate isogenies, products, derived data | 172 live Chevie.jl cases, including the complete ambient roots/coroots and both lattices                                                                                  |
+| Central tori          | Rectangular and empty root matrices, saturated central character/cocharacter lattices, coupled central directions         | GL3, even GPin, CE6/CE7, products, and nontrivial pure torus actions                                                                                                      |
+| Frobenius             | Positive-chamber normalization, full ambient action, paired cocharacter action, inverse root permutation                  | Triality, unitary groups, twisted classical/exceptional forms, central actions, and finite-order tori                                                                     |
 
-## Deferred capabilities
+The unit suite has 60 tests. V8 coverage includes every implementation module:
+**92.11% lines, 91.49% statements, 93.22% functions, 84.55% branches**.
+CI enforces minimums of 90/85/85/80 percent respectively. Live oracle checks
+are separate from these unit coverage figures.
 
-No claim of parity with the entire legacy port is made. Character and Hecke
-tables, unipotent characters/classes/values, Green functions, KL polynomials
-and cells, arbitrary reflection subgroups, complex reflection groups, and
-noncrystallographic/affine systems remain deferred. The legacy code and fixture
-collections have not been transplanted; see [provenance.md](provenance.md).
+The installed public API passed **172 full root datum cases and 3,266 comparison
+checks** against [Chevie.jl at the pinned revision](https://github.com/jmichel7/Chevie.jl/tree/00aacd4d90da277a3ea1567802c254d94c052cc9).
+The comparisons cover literal root/coroot matrices and all roots, fundamental
+weights and coweights, both lattice quotient groups, saturated central lattices,
+and full Frobenius matrices and actions. Derived data are compared up to an
+integral change of ambient basis preserving the paired roots and coroots.
+
+The compatibility facade was also compared with the legacy implementation on
+11 type/rank cases, 44 words, full roots, compact elements, and longest
+permutations. A live GAP3/CHEVIE G2 smoke check agreed on the Cartan matrix and
+complete root ordering. The full root datum specification is Chevie.jl.
+
+## Root datum conventions and names
+
+`RootDatum.rank` is the full rank of the character lattice; `semisimpleRank`
+is the number of independent simple roots. `Coxeter.rank` retains the existing
+array of zero-based generator indices. The two interfaces have distinct types.
+Simple roots are rows in X and simple coroots are rows in its dual Y, so
+`cartan = simplecoroots * transpose(simpleroots)`. Adjoint data use `(I, C)`;
+simply connected data use `(transpose(C), I)`.
+
+Supported split names are `gl, sl, pgl, sp, csp, psp, so, pso, spin, gpin, cso,
+halfspin, tgl, slmod, E6, E7, E8, E6sc, E7sc, CE6, CE7, F4, G2`. Twisted names
+are `u, su, psu, 2A, 2D, so-, pso-, spin-, gpin-, 3gpin8, 3D4, triality,
+3D4sc, 2E6, 2E6sc, 2CE6`. All 39 names are exercised by the live oracle.
+CHEVIE returns a split datum for `2A` of rank 1 and `psu` of dimension 2;
+the corresponding TypeScript overloads retain these return kinds.
+
+`spets(W, F0)` normalizes to the positive chamber. Its `.F` is the unscaled
+finite-order part on row vectors in X; `.phi` is its forward root permutation.
+`actCharacter(x)` is `x*F`, `actCocharacter(y)` is `y*F^-T`, and
+`Frobenius(WF)(i)` uses the **inverse** of `.phi`. The Frobenius helper currently
+acts on root indices; character and conjugacy-class dispatch is deferred.
+
+Inputs and matrix outputs use safe integer numbers. Lattice arithmetic and
+quotient torsion use bigint; fundamental weights use exact `Rational` values.
+`orderBigInt` retains large group orders; `.order` rejects unsafe number
+conversion. Enumeration defaults to 100,000 elements, root generation has a
+100,000-positive-root bound, and finite-order ambient actions are bounded by
+1,024. An integral transformation outside safe matrix precision raises an error.
+
+Symplectic dimensions must be even. SO, Spin, and GPin dimensions start at 3;
+halfspin dimensions start at 8 and are divisible by 4. `slmod(n,q)` follows
+CHEVIE's coweight-index convention for divisors `q<n`; its `q=n` endpoint is
+not implemented upstream and raises an index error here as well. Other
+low-dimensional aliases outside these domains remain gaps.
+
+## Reproduce the checks
+
+```sh
+npm ci --ignore-scripts
+npm run format:check
+npm run build
+npm run coverage
+npm run test:package
+
+git clone https://github.com/jmichel7/Chevie.jl.git .upstream-chevie
+git -C .upstream-chevie checkout --detach 00aacd4d90da277a3ea1567802c254d94c052cc9
+julia --project=.upstream-chevie -e 'using Pkg; Pkg.instantiate()'
+CHEVIE_JULIA_PROJECT=.upstream-chevie npm run test:parity
+```
+
+The oracle was run with Julia 1.11.7. `JULIA` selects a different executable.
+For a warm Julia process, execute `scripts/oracles/chevie.jl` once and redirect
+its output to a temporary NDJSON file, then run
+`node scripts/compare-parity.mjs <temporary-oracle-file>`. The comparison still
+installs and tests the real package. Ordinary tests need only Node; no existing
+fixture collection, Julia installation, or GAP installation is required.
+
+## Remaining gaps
+
+Character and Hecke tables, unipotent characters/classes/values, Green
+functions, KL polynomials and cells, arbitrary reflection subgroups, and complex
+reflection groups remain deferred. The legacy code and fixture collections have
+not been transplanted; see [provenance.md](provenance.md).
+
+Noncrystallographic and affine groups require additional arithmetic and group
+representations. Suzuki/Ree `2B2`, `2G2`, `2F4`, and general `2I2` data require
+nonintegral symmetrizations and are not exposed. Fundamental groups as
+permutations of the extended Dynkin diagram, minuscule-weight metadata,
+subtorus complements, centralizers, arbitrary finite-field specializations,
+and downstream Frobenius dispatch remain unimplemented. No claim of complete
+CHEVIE or complete legacy-port parity is made.

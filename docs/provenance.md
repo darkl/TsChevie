@@ -4,15 +4,15 @@ The target MIT license and Elad Zelingher's copyright notice are preserved.
 Only original code and attributed MIT adaptations are included. GPL-covered
 translations and material without established per-file provenance are excluded.
 
-| Material | Evidence | Decision |
-| --- | --- | --- |
-| Original package, tests, CI, and integer algorithms in this repository | Written for this milestone from mathematical definitions | MIT under the target license |
-| Named root datum constructions and CHEVIE conventions | [Chevie.jl](https://github.com/jmichel7/Chevie.jl/tree/00aacd4d90da277a3ea1567802c254d94c052cc9), root MIT license, source notices | Adapt with upstream MIT license and individual credits retained |
-| PyCox translations | [Upstream PyCox](https://github.com/geckmf/PyCox/blob/main/chv1r6180.py) carries GPL-3.0-or-later | No transplant into this MIT package |
-| Legacy extensions, generated tables, and fixture collections | Mixed upstream origins without established per-file licensing | Deferred pending per-file provenance; none bundled |
-| GAP3/CHEVIE | [gap3-jm](https://github.com/jmichel7/gap3-jm/tree/64365f30757f5374c86511b377d7d98eb15c1e02) | Run externally for comparison; no source or tables bundled |
-| New regression expectations | Small mathematical identities and hand-specified examples | Original tests; no existing fixture collections copied |
-| Live oracle outputs | Generated only in temporary test processes | Compared in memory; not shipped as fixture tables |
+| Material                                                               | Evidence                                                                                                                           | Decision                                                        |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Original package, tests, CI, and integer algorithms in this repository | Written for this milestone from mathematical definitions                                                                           | MIT under the target license                                    |
+| Named root datum constructions and CHEVIE conventions                  | [Chevie.jl](https://github.com/jmichel7/Chevie.jl/tree/00aacd4d90da277a3ea1567802c254d94c052cc9), root MIT license, source notices | Adapt with upstream MIT license and individual credits retained |
+| PyCox translations                                                     | [Upstream PyCox](https://github.com/geckmf/PyCox/blob/main/chv1r6180.py) carries GPL-3.0-or-later                                  | No transplant into this MIT package                             |
+| Legacy extensions, generated tables, and fixture collections           | Mixed upstream origins without established per-file licensing                                                                      | Deferred pending per-file provenance; none bundled              |
+| GAP3/CHEVIE                                                            | [gap3-jm](https://github.com/jmichel7/gap3-jm/tree/64365f30757f5374c86511b377d7d98eb15c1e02)                                       | Run externally for comparison; no source or tables bundled      |
+| New regression expectations                                            | Small mathematical identities and hand-specified examples                                                                          | Original tests; no existing fixture collections copied          |
+| Live oracle outputs                                                    | Generated only in temporary test processes                                                                                         | Compared in memory; not shipped as fixture tables               |
 
 Chevie.jl's MIT license is reproduced in `LICENSES/Chevie.jl.txt`. The adapted
 constructors are based on `src/Cosets.jl`; lattice conventions and formulas on
