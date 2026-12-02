@@ -1,0 +1,41 @@
+// Jean Michel & Goetz Pfeiffer (C) 1994-2012 (upstream weylbc notice).
+// B/C data follow MIT Chevie.jl. Copyright (c) 2025 Jean Michel and contributors.
+import type { RootDatum } from '../rootdata/RootDatum.js';
+import { ClassicalUnipotentFamily, bipartitionName } from './ClassicalFamily.js';
+import { classicalSpringerData } from './ClassicalSpringer.js';
+import { bipartitions, classicalSymbols } from './ClassicalSymbols.js';
+import { signedCharacterData } from './SignedCharacters.js';
+/**
+ * Rank-general split B/C data for the shared classical assembly in odd characteristic.
+ * B and C share signed Weyl characters and odd-defect unipotent symbols; their Jordan
+ * partitions and Springer correspondences differ. Relative Weyl groups are signed groups.
+ */
+export class ClassicalBCUnipotentFamily extends ClassicalUnipotentFamily {
+  /**
+   * Supply B/C-specific Springer data and signed-cycle row labels to the common provider.
+   * The component's orientation distinguishes the two rank-two Cartan conventions.
+   */
+  constructor(group: RootDatum, characteristic: number) {
+    super(group, characteristic, 'B/C', () => {
+      const rank = group.semisimpleRank,
+        component = group.components[0];
+      // Rank-two C is represented by the B component with reversed simple roots.
+      const type = component.type === 'C' || (rank === 2 && component.indices[0] === 1) ? 'C' : 'B';
+      const springer = classicalSpringerData(type, rank);
+      return {
+        rank,
+        positiveRoots: rank * rank,
+        springer,
+        symbols: classicalSymbols(rank),
+        series: springer.series.map((ss) => ({
+          weyl: signedCharacterData(ss.relativeRank),
+          positiveRoots: ss.relativeRank ** 2,
+          rowBipartitions: bipartitions(ss.relativeRank),
+          rowNames: bipartitions(ss.relativeRank).map(
+            (pair) => `${type}${ss.relativeRank}:${bipartitionName(pair)}`,
+          ),
+        })),
+      };
+    });
+  }
+}

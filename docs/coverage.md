@@ -1,22 +1,13 @@
 # Coverage inventory
 
-## Read-only reference baseline
+## Original-port baseline
 
-The complete existing suite was run from an isolated copy with Node 24.22.3,
-the checked-in dependency lockfile, `--run --maxWorkers=2 --reporter=dot`.
-
-- 116 of 119 files passed; 5,226 tests passed, 72 skipped, 2 timed out.
-- Two UI integration suites cannot load an external formatting module,
-  which is absent from the supplied checkout.
-- The A3 and A6 almost-character cases exceeded their
-  existing 5-second timeout on this shared computer. This is not a measured
-  mathematical disagreement. Both cases passed in an isolated targeted recheck
-  with a 30-second timeout (493 ms combined test execution).
-- Duration: 384.63 seconds. The first run's JSON report failed with `ENOSPC`;
-  the repeat used this task's workspace volume and preserved the above result.
-
-The baseline records existing behavior; it does not specify correct root data.
-In particular, legacy root datum support is incomplete.
+The original-port inventory recorded 5,226 passing tests, 72 skipped tests,
+two timeout cases and two UI suites blocked by an unavailable dependency.
+Both timeout cases passed a targeted recheck with an increased timeout.
+This inventory characterized existing behavior; incomplete root-datum behavior
+was not used as the specification. Mathematical conventions follow pinned
+Chevie.jl and are checked independently below.
 
 ## Implemented and verified
 
@@ -40,7 +31,10 @@ In particular, legacy root datum support is incomplete.
 The unit suite has 489 tests. V8 coverage includes every implementation module:
 **96.61% lines, 95.71% statements, 97.61% functions, 90.68% branches**.
 CI enforces minimums of 90/85/85/80 percent respectively. Live oracle checks
-are separate from these unit coverage figures.
+are separate from these unit coverage figures. The documentation gate follows
+all four package entry points and checks 178 declarations, including 141 public
+callable declarations, in source and installed editor-hover metadata. README,
+focused guide and JSDoc examples are executed and type-checked.
 
 The installed public API passed **173 full root datum cases and 3,284 comparison
 checks** against [Chevie.jl at the pinned revision](https://github.com/jmichel7/Chevie.jl/tree/00aacd4d90da277a3ea1567802c254d94c052cc9).
@@ -232,6 +226,7 @@ npm run build
 npm run coverage
 npm run test:package
 npm run test:fixtures
+npm run test:docs
 ```
 
 The separate live oracle requires the pinned Julia environment:

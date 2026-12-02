@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { greenFactorization } from '../src/unipotent/green-kernel.js';
-import { q, ONE, ZERO } from '../src/algebra/polynomial.js';
+import { greenFactorization } from '../src/unipotent/GreenKernel.js';
+import { q, ONE, ZERO } from '../src/algebra/LaurentPolynomial.js';
 it('interpolates a block factorization with rational coefficients exactly', () => {
   const m = [
     [q.pow(4).mul(2), ZERO, q.pow(2).mul(2)],

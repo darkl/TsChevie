@@ -6,9 +6,9 @@ import {
   bipartitions,
   classicalSymbols,
   classicalFourier,
-} from '../src/unipotent/classical-symbols.js';
-import { signedCharacterData } from '../src/unipotent/signed-characters.js';
-import { Rational } from '../src/algebra/rational.js';
+} from '../src/unipotent/ClassicalSymbols.js';
+import { signedCharacterData } from '../src/unipotent/SignedCharacters.js';
+import { Rational } from '../src/algebra/Rational.js';
 
 describe('rank-generic classical symbols and signed partitions', () => {
   it('uses the signed-cycle partition order in rank two', () => {

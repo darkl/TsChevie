@@ -20,7 +20,9 @@
     "README.md",
     "docs/coverage.md",
     "docs/provenance.md",
-    "docs/green-values.md"
+    "docs/green-values.md",
+    "docs/root-data.md",
+    "docs/green-algorithm.md"
   ],
   "exports": {
     ".": {
@@ -41,18 +43,19 @@
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "node scripts/build.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
     "test:package": "node scripts/test-package.mjs",
     "test:parity": "node scripts/test-parity.mjs",
-    "check": "npm run build && npm test && npm run test:package && npm run test:fixtures",
+    "check": "npm run build && npm test && npm run test:package && npm run test:fixtures && npm run test:docs",
     "prepare": "npm run build",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:fixtures": "node scripts/test-fixtures.mjs",
-    "fixtures:generate": "node scripts/generate-oracle-fixtures.mjs"
+    "fixtures:generate": "node scripts/generate-oracle-fixtures.mjs",
+    "test:docs": "node scripts/test-documentation.mjs"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

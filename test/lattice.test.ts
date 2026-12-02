@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { IntegerLattice, Rational } from '../src/index.js';
-import { integerKernel, rowHermite, smithNormalForm } from '../src/algebra/lattice.js';
+import { integerKernel, rowHermite, smithNormalForm } from '../src/algebra/IntegerLattice.js';
 import {
   bigMultiply,
   fractions,
@@ -8,7 +8,7 @@ import {
   inverse,
   multiply,
   toBig,
-} from '../src/algebra/matrix.js';
+} from '../src/algebra/Matrix.js';
 
 describe('exact integer lattices', () => {
   it('computes saturated kernels, including vectors lost by clearing denominators one basis vector at a time', () => {

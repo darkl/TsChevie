@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { RationalLaurentPolynomial } from '../src/algebra/rational-polynomial.js';
-import { LaurentPolynomial, q } from '../src/algebra/polynomial.js';
+import { RationalLaurentPolynomial } from '../src/algebra/RationalLaurentPolynomial.js';
+import { LaurentPolynomial, q } from '../src/algebra/LaurentPolynomial.js';
 
 describe('rational coefficients for exceptional unipotent values', () => {
   it('normalizes common factors and signs without rounding', () => {

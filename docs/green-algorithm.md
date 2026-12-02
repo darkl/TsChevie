@@ -1,0 +1,127 @@
+# The shared Green computation
+
+`GreenKernel.ts` contains the exact pairing, block factorization and
+interpolation used by split A/B/C/D. It has no root-system dispatch.
+`TypeAProvider.ts`, `ClassicalBCProvider.ts` and `TypeDProvider.ts` supply
+partitions or symbols, Springer correspondences, relative Weyl groups and
+labels. `ClassicalFamily.ts` assembles B/C/D local-system values into rational
+classes and performs row transforms. `UnipotentValues.ts` selects a provider
+once and handles scalar-domain and finite-field validation polymorphically.
+G₂ providers retain their attributed small character-sheaf inputs and Fourier
+transforms; they do not duplicate the factorization algorithm.
+
+The normalization follows the MIT
+[Chevie.jl Ucl module](https://github.com/jmichel7/Chevie.jl/blob/00aacd4d90da277a3ea1567802c254d94c052cc9/src/Ucl.jl)
+and its block decomposition. Interpolation, reconstruction and the exact
+certificate are implemented in the common kernel.
+
+## Pairing and normalization
+
+Let W be a relative Weyl group, d its reflection degrees, c a conjugacy class
+with representative w_c, and χ_i its real integral irreducible characters.
+The family supplies character rows, class sizes and the graded-regular values
+in the same column order:
+
+```text
+R_c(q)   = product_d (q^d - 1) / det(q*I - w_c)
+M_ij(q)  = q^E / |W| * sum_c |c| * χ_i(c) * χ_j(c) * R_c(q)
+M        = X * Y * transpose(X)
+```
+
+This definition of R already includes the determinant-twist convention;
+no additional determinant sign is inserted in `greenPairing`. In type A,
+R on cycle partition λ is `product_(i=1..n)(q^i-1) / product_j(q^λ_j-1)`.
+The kernel uses exact polynomial division, so a nonintegral pairing is an error.
+
+Local systems label both axes. Write b_i for the dimension of the Borel
+variety containing their support class. Sort by decreasing b_i, stably within
+each equal-dimension block. X is block lower triangular with diagonal blocks
+`diag(q^b_i)`. Y vanishes outside equal-b blocks. This normalization fixes the
+factorization; the solver restores the caller's ordering before returning.
+
+The provider supplies a degree bound D for **both X and Y** and assumes their
+entries have no negative powers under this normalization. Type A uses
+`E=N`, `D=2N`, where N is its number of positive roots. B/C/D use
+`E=N+relativeRank-rank` and `D=E+N(relative W)`. These are semisimple ranks;
+central-torus directions do not enter E. An incorrect bound or normalization
+must fail certification, not silently produce a table.
+
+## Exact interpolation shortcut
+
+Direct rational-function elimination produces large intermediate expressions.
+The kernel instead performs the same block elimination at finite-field nodes:
+
+1. Choose a prime p for which every modular product and sum fits an exact
+   JavaScript safe integer. Reduce before the next operation. Bigint is used
+   for coefficients, CRT and the final certificate.
+2. Evaluate M at the distinct nodes `2,-2,3,-3,...` modulo p, avoiding 0 and ±1.
+   Factor the evaluated matrix by Schur complements in the prescribed blocks.
+   Discard nodes with singular pivots; collect D+1 valid samples.
+3. Compute Newton divided differences and convert the Newton basis to monomials.
+   The same nodes and basis serve all entries of X and Y.
+4. Combine coefficients across primes by the Chinese remainder theorem.
+   Try balanced integer representatives first, then Euclidean rational
+   reconstruction with numerator/denominator within the uniqueness bounds.
+5. Certify the reconstructed polynomial identity exactly. Continue with more
+   primes until it certifies, or raise a bounded failure with the degree and
+   normalization assumptions identified.
+
+Singular nodes and unusable primes do not alter the requested polynomial
+normalization. The bounds on nodes, unusable primes and CRT precision prevent
+an invalid input from being accepted or looping indefinitely. All operations
+are exact; floating-point approximation is not used for interpolation.
+
+## Why one large evaluation proves the identity
+
+Clear the common positive denominators d_X and d_Y of the candidate factors,
+obtaining integral polynomial matrices A=d_X*X and B=d_Y*Y. The difference is
+
+```text
+F(q) = A(q)*B(q)*transpose(A(q)) - d_X^2*d_Y*M(q).
+```
+
+For matrix size n and factor degree at most D, a coefficient of the triple
+product has at most `n^2*(D+1)^2` summands. The maximum absolute input
+coefficients therefore give a computable bound H on every coefficient of F.
+At a positive integer T greater than `2H+1`, the leading nonzero term of any
+entry of F dominates the sum of all its lower terms. Consequently `F(T)=0`
+implies F is the zero polynomial. The kernel evaluates at `T=2H+3` with
+bigint arithmetic. This is a deterministic certificate, not a probabilistic
+spot check or agreement at the interpolation nodes.
+
+## From local systems to table columns
+
+Each family supplies the support class and component-group character of a
+local system. To pass from support-local-system columns to a rational class
+`(u,a)`, multiply by the component character value χ(a) and sum over systems
+supported on u. B/C/D also apply the cuspidal character-sheaf normalization
+`q^((rank-relativeRank)/2)` to X.
+
+Relative Weyl characters transform these rows into Green rows for each
+Springer series. The classical Fourier matrix transforms principal-series
+almost characters into every unipotent-character row, including nonprincipal
+symbols. Class sizes are recovered from Y by the inverse component-character
+transform on the trivial-local-system row. Type A component groups are
+trivial, so Y's diagonal gives the class sizes directly.
+
+B/C Springer data distinguish symplectic and odd orthogonal partitions,
+although the signed Weyl characters coincide. Type D uses even signed
+characters, retains both periodic symbols and very-even classes, and supplies
+its connected-center component-group quotients. These are provider inputs;
+the solver is unchanged across these families.
+
+## Verification boundary
+
+Committed Chevie.jl fixtures compare complete symbolic coefficient arrays,
+including Laurent exponents, reduced rational signs/denominators and Q(ζ₃)
+coordinates where used. Numeric specializations additionally check finite-field
+selection and the installed scalar API. B/C q=49 and D q=125 are held out
+from the interpolation samples. Independent tests check character/Fourier
+orthogonality, Steinberg and trivial characters, flag counts, total unipotent
+counts, singular samples and incorrect degree assumptions.
+
+The exact certificate verifies the solver's polynomial identity; upstream
+fixtures and independent identities verify the family input and normalization.
+Neither replaces the other. See [coverage.md](coverage.md) for the checked
+ranks and [fixture regeneration](../test/fixtures/README.md) for the explicit
+Julia step. Ordinary tests and CI never start Julia.
