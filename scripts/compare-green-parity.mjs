@@ -3,14 +3,18 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { repository, run, withInstalledPackage } from './package-consumer.mjs';
 
-export async function compareGreenOracle(output) {
-  const prefix = 'TSCHEVIE_GREEN ';
+export async function compareGreenOracle(
+  output,
+  { prefix = 'TSCHEVIE_GREEN ', expectedCases = 112 } = {},
+) {
   const records = output
     .split(/\r?\n/)
     .filter((line) => line.startsWith(prefix))
     .map((line) => JSON.parse(line.slice(prefix.length)));
-  if (records.length !== 112)
-    throw new Error(`Expected 112 Green/value oracle cases, received ${records.length}`);
+  if (records.length !== expectedCases)
+    throw new Error(
+      `Expected ${expectedCases} Green/value oracle cases, received ${records.length}`,
+    );
   await withInstalledPackage(async (consumer) => {
     await writeFile(join(consumer, 'green-oracle.json'), JSON.stringify(records));
     await writeFile(

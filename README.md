@@ -2,7 +2,7 @@
 
 Green functions, unipotent character values, and typed root data for a modern
 [CHEVIE](https://github.com/jmichel7/Chevie.jl) implementation. The value API
-supports split type A with a connected center, including GL2–GL8 and PGL2–PGL8,
+supports rank-generic split type A with a connected center, including GLn and PGLn,
 and split G₂ in characteristic 2, characteristic 3, and good characteristic p > 3.
 Node.js 22.18 or newer; no runtime dependencies.
 
@@ -17,6 +17,7 @@ const G = rootdatum('gl', 2);
 greenTable(G, 2).scalar; // [[3n, 1n], [-1n, 1n]]
 unipotentValues(G, 2).scalar; // [[2n, 0n], [1n, 1n]]
 greenTable(G).scalar[0][0].toString(); // 'q + 1'
+unipotentValues(rootdatum('pgl', 9), 2).scalar[0][0]; // 2n ** 36n
 
 const G2 = rootdatum('G2');
 unipotentValues(G2, 7).scalar[2]; // [5719n, -112n, 7n, 28n, -14n, 14n, 0n]

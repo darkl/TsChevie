@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { rootdatum, greenTable, unipotentValues, unipotentClasses } from 'tschevie';
 const records = JSON.parse(readFileSync(process.argv[2], 'utf8'));
-let checks = 0;
+let checks = 0,
+  entries = 0;
 const groups = new Map();
 for (const expected of records) {
   const key = `${expected.family}:${expected.dimension}`;
@@ -30,13 +31,15 @@ for (const expected of records) {
     );
     assert.deepEqual(table.cardClass.map(convert), expected.classSizes);
     checks += 4;
+    entries += table.scalar.flat().length;
   }
   assert.deepEqual(
     uc.classes.map((x) => x.dimBu),
     expected.dimBu,
   );
   checks++;
+  entries += green.cardClass.length;
 }
 console.log(
-  `Chevie.jl Green/unipotent parity passed: ${records.length} tables, ${checks} comparisons through the installed package`,
+  `Chevie.jl Green/unipotent parity passed: ${records.length} tables, ${checks} comparisons, ${entries} exact entries through the installed package`,
 );

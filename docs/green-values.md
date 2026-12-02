@@ -1,8 +1,8 @@
 # Green functions and unipotent values
 
 The public path is `rootdatum` → `unipotentClasses` → `greenTable` or
-`unipotentValues`. The supported range is split type A with a connected center and semisimple
-rank 1–7, including GL2–GL8 and PGL2–PGL8, and split G₂ in characteristics 2 and 3 or good characteristic
+`unipotentValues`. The supported range is split type A with a connected center in arbitrary
+semisimple rank, including GLn and PGLn, and split G₂ in characteristics 2 and 3 or good characteristic
 p > 3. Characteristic 2 and good-characteristic tables support both q ≡ ±1 (mod 3). Characteristic 3 uses the explicit
 `cyclotomicGreenTable` and `cyclotomicUnipotentValues` entry points. Characteristic and field-size validation are
 part of the public entry point. The current center condition is a torsion-free
@@ -38,6 +38,14 @@ Polynomial coefficients and all intermediate arithmetic are exact.
 access. Type A still returns integer polynomials. Rational polynomial JSON
 coefficients are reduced fraction strings such as `"1/3"`; `numerator` and
 `denominator` retain the exact common-denominator representation.
+
+Type A uses rank-generic partition, character, and factorization algorithms with
+no fixed degree cap. Full tables grow with the partition number of the degree;
+computation and storage grow accordingly. The installed API is checked through
+degree 10: the original GL2–GL8/PGL2–PGL8 cases plus all generic coefficients
+and q=2,3 values for GL9 and PGL10. The higher-degree batch checks six cases,
+54 comparisons and 16,200 exact entries. The original field-size and center
+restrictions still apply.
 
 `Cyclotomic3` and `CyclotomicLaurentPolynomial` provide separate exact arithmetic
 over Q(ζ₃). A scalar stores rational coordinates `a + b*ζ3`, reduced by
@@ -218,7 +226,7 @@ and row/column labels: 112 table cases and 1,008 installed comparisons. The
 existing Green/value entry point also agrees on 28 cases at q = 2 and q = 4. It runs in the same pinned Julia process as the root datum oracle.
 `npm run test:parity` tests these results through an installed package.
 
-Type A ranks above 7, disconnected centers, twisted groups, families other than
+Disconnected centers, twisted groups, families other than
 A and G₂, pure tori, products with several semisimple factors, two-variable Green
 functions, and Springer series beyond those described above are outside this
 Green/value entry point. A split central torus is retained and does not change the value tables.

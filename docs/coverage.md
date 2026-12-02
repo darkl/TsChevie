@@ -22,7 +22,7 @@ In particular, legacy root datum support is incomplete.
 
 | Area                       | Public behavior                                                                                                                                                                | Verification                                                                                                                                                              |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Green and unipotent values | Split type A of semisimple ranks 1–7 with a connected center; symbolic q and exact finite-field values; GL2–GL8/PGL2–PGL8 class sizes                                          | 112 live symbolic/numeric cases and 1,008 installed comparisons against Chevie.jl                                                                                         |
+| Green and unipotent values | Rank-generic split type A with a connected center; symbolic q, exact finite-field values and class sizes                                                                       | 112 baseline cases plus six GL9/PGL10 cases; 1,062 installed comparisons, including 16,200 higher-degree entries                                                          |
 | Split G₂ values            | Good characteristic p > 3, both residues q ≡ ±1 (mod 3); complete 7×7 Green and 10×7 unipotent tables, S₃ rational class expansion, exact rational polynomials and class sizes | 32 live symbolic/numeric cases, 384 installed comparisons and 4,032 exact entries against Chevie.jl with its documented Frobenius normalization                           |
 | Characteristic-2 G₂ values | Complete 8×8 Green and 10×8 unipotent tables; five geometric and eight rational classes; exact rational coefficients, both q residues and integer values                       | 14 live generic/numeric cases, 288 installed comparisons, 2,128 exact entries and 1,824 independent specializations                                                       |
 | Characteristic-3 G₂ values | Complete 9×9 Green and 10×9 unipotent tables over Q(ζ₃); six geometric and nine rational classes; integer class sizes                                                          | Eight live generic/numeric cases, 137 installed comparisons and 1,440 exact entries; 1,260 independent specialization checks                                              |
@@ -35,8 +35,8 @@ In particular, legacy root datum support is incomplete.
 | Central tori               | Rectangular and empty root matrices, saturated central character/cocharacter lattices, coupled central directions                                                              | GL3, even GPin, CE6/CE7, products, and nontrivial pure torus actions                                                                                                      |
 | Frobenius                  | Positive-chamber normalization, full ambient action, paired cocharacter action, inverse root permutation                                                                       | Triality, unitary groups, twisted classical/exceptional forms, central actions, and finite-order tori                                                                     |
 
-The unit suite has 155 tests. V8 coverage includes every implementation module:
-**95.61% lines, 94.83% statements, 96.06% functions, 89.85% branches**.
+The unit suite has 158 tests. V8 coverage includes every implementation module:
+**95.68% lines, 94.88% statements, 96.25% functions, 89.81% branches**.
 CI enforces minimums of 90/85/85/80 percent respectively. Live oracle checks
 are separate from these unit coverage figures.
 
@@ -52,6 +52,20 @@ The compatibility facade was also compared with the legacy implementation on
 permutations. Green/unipotent values also match the existing entry point in
 28 GL2–GL8/PGL2–PGL8 field cases. A live GAP3/CHEVIE G2 smoke check agreed on the Cartan matrix and
 complete root ordering. The full root datum specification is Chevie.jl.
+
+## Rank-generic type A
+
+The type A solver has no fixed degree cap. Partition enumeration and the exact
+Murnaghan–Nakayama/Lusztig–Shoji computation use the degree as data. The connected
+center and safe field-size requirements are unchanged; complete table costs
+grow with the partition number. The measured live range extends through degree
+10, with full generic and q=2,3 tables for GL9 and PGL10: six extra cases,
+54 comparisons and 16,200 exact entries. S9 character orthogonality and the full
+PGL9 table's independent invariants are unit regressions.
+
+The fixed driver is `scripts/oracles/type-a-family.jl`, compared through an
+installed package with `node scripts/compare-type-a-family-parity.mjs <file>`.
+It runs in the same loaded reference process as the original type A checks.
 
 ## Split G₂ in characteristic 2
 

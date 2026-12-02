@@ -1,12 +1,11 @@
 import { freezeMatrix, type Matrix } from '../algebra/matrix.js';
 
-export const MAX_TYPE_A_DEGREE = 8;
 const partitionCache = new Map<number, Matrix>();
 
 /** CHEVIE's increasing lexicographic partition order: identity cycle type first. */
 export function integerPartitions(n: number): Matrix {
-  if (!Number.isSafeInteger(n) || n < 0 || n > MAX_TYPE_A_DEGREE)
-    throw new RangeError(`Type A degree must be an integer between 0 and ${MAX_TYPE_A_DEGREE}`);
+  if (!Number.isSafeInteger(n) || n < 0)
+    throw new RangeError('Partition size must be a nonnegative safe integer');
   const cached = partitionCache.get(n);
   if (cached) return cached;
   const result: number[][] = [];
