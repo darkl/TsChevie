@@ -26,16 +26,16 @@ In particular, legacy root datum support is incomplete.
 | Finite Coxeter groups | A, B, C, D, E6–E8, F4, G2; rectangular root data; reducible finite Cartan matrices                                        | Exact roots, coroots, Cartan matrices, generators, and degrees against Chevie.jl                                                                                          |
 | Element operations    | Zero-based words, full root permutations, compact elements, matrices, longest element, bounded enumeration, Bruhat order  | All A3 elements and all Bruhat pairs by the independent subword criterion; matrix conversion checks for A3 and B2                                                         |
 | Lattices              | Full integral character/cocharacter embeddings; Smith quotients, Hermite bases, membership, saturation, integral kernels  | Independent integer identities, deterministic rectangular samples, large exact torsion, and saturated-kernel regressions                                                  |
-| Root data             | Adjoint and simply connected forms, named classical and exceptional forms, intermediate isogenies, products, derived data | 172 live Chevie.jl cases, including the complete ambient roots/coroots and both lattices                                                                                  |
+| Root data             | Adjoint and simply connected forms, named classical and exceptional forms, intermediate isogenies, products, derived data | 173 live Chevie.jl cases, including the complete ambient roots/coroots, both lattices, and a large integer embedding                                                      |
 | Central tori          | Rectangular and empty root matrices, saturated central character/cocharacter lattices, coupled central directions         | GL3, even GPin, CE6/CE7, products, and nontrivial pure torus actions                                                                                                      |
 | Frobenius             | Positive-chamber normalization, full ambient action, paired cocharacter action, inverse root permutation                  | Triality, unitary groups, twisted classical/exceptional forms, central actions, and finite-order tori                                                                     |
 
-The unit suite has 60 tests. V8 coverage includes every implementation module:
-**92.11% lines, 91.49% statements, 93.22% functions, 84.55% branches**.
+The unit suite has 61 tests. V8 coverage includes every implementation module:
+**92.15% lines, 91.55% statements, 93.33% functions, 84.55% branches**.
 CI enforces minimums of 90/85/85/80 percent respectively. Live oracle checks
 are separate from these unit coverage figures.
 
-The installed public API passed **172 full root datum cases and 3,266 comparison
+The installed public API passed **173 full root datum cases and 3,284 comparison
 checks** against [Chevie.jl at the pinned revision](https://github.com/jmichel7/Chevie.jl/tree/00aacd4d90da277a3ea1567802c254d94c052cc9).
 The comparisons cover literal root/coroot matrices and all roots, fundamental
 weights and coweights, both lattice quotient groups, saturated central lattices,
@@ -74,7 +74,8 @@ quotient torsion use bigint; fundamental weights use exact `Rational` values.
 `orderBigInt` retains large group orders; `.order` rejects unsafe number
 conversion. Enumeration defaults to 100,000 elements, root generation has a
 100,000-positive-root bound, and finite-order ambient actions are bounded by
-1,024. An integral transformation outside safe matrix precision raises an error.
+1,024. A final matrix outside safe number precision raises an error; intermediate
+integer transformations and coroot pairings remain in bigint.
 
 Symplectic dimensions must be even. SO, Spin, and GPin dimensions start at 3;
 halfspin dimensions start at 8 and are divisible by 4. `slmod(n,q)` follows

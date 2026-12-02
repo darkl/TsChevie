@@ -208,3 +208,37 @@ it('constructs adjoint data from a Cartan matrix and empty data with an explicit
   expect(rootdatum([], [], { rank: 3 }).centralCocharacters.rank).toBe(3);
   expect(derived_datum(torus(3)).rank).toBe(0);
 });
+
+it('keeps large integral embeddings exact through coroot reflection and kernel reduction', () => {
+  const a = 70_000_001;
+  const R = [
+    [a, a - 1, a, a - 1],
+    [a, a + 1, 87_500_002, 52_500_002],
+  ];
+  const CR = [
+    [a, a, -a + 2, -a - 2],
+    [-2, 2, 0, 0],
+  ];
+  const G = new RootDatum(R, CR);
+  expect(G.cartan).toEqual([
+    [2, -1],
+    [-2, 2],
+  ]);
+  // The cross pairing is -1; floating point summation incorrectly gives zero.
+  expect(G.coroots.slice(0, G.N)).toEqual([
+    CR[0],
+    CR[1],
+    CR[0].map((x, i) => 2 * x + CR[1][i]),
+    CR[0].map((x, i) => x + CR[1][i]),
+  ]);
+  expect(G.centralCocharacters.rank).toBe(2);
+  expect(G.centralCocharacters.quotient.torsion).toEqual([]);
+  expect(G.corootLattice.saturation().quotient.torsion).toEqual([]);
+  const D = derived_datum(G);
+  expect(D.cartan).toEqual(G.cartan);
+  expect(D.rank).toBe(2);
+  for (const vector of G.centralCocharacters.basis) {
+    for (const root of R)
+      expect(root.reduce((s, x, i) => s + BigInt(x) * BigInt(vector[i]), 0n)).toBe(0n);
+  }
+});

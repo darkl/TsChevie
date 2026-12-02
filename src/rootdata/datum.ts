@@ -6,7 +6,9 @@ import {
   fractions,
   freezeMatrix,
   identity,
-  integerInverse,
+  bigInverse,
+  bigMultiply,
+  toBig,
   inverse,
   multiply,
   rationalMultiply,
@@ -154,10 +156,10 @@ function generateRoots(
       if (positions.has(key)) continue;
       if (positive.length >= 100_000)
         throw new RangeError('Root system exceeds the supported resource limit');
-      const cp = simpleRoots[i].reduce((sum, x, j) => sum + x * coroot[j], 0);
+      const cp = simpleRoots[i].reduce((sum, x, j) => sum + BigInt(x) * BigInt(coroot[j]), 0n);
       positions.set(key, positive.length);
       positive.push(next);
-      paired.push(coroot.map((x, j) => x - cp * simpleCoroots[i][j]));
+      paired.push(coroot.map((x, j) => safeNumber(BigInt(x) - cp * BigInt(simpleCoroots[i][j]))));
     }
   }
   const order = positive
@@ -191,11 +193,11 @@ export function coxgroup(
 
 /** Saturate the coroot span inside Y before taking the derived datum. */
 export function derivedDatum(g: RootDatum): RootDatum {
-  const v = toNumbers(smithNormalForm(g.simplecoroots, g.rank).right),
+  const v = smithNormalForm(g.simplecoroots, g.rank).right,
     s = g.semisimpleRank;
-  const dual = transpose(integerInverse(v));
-  const r = multiply(g.simpleroots, dual).map((row) => row.slice(0, s));
-  const cr = multiply(g.simplecoroots, v).map((row) => row.slice(0, s));
+  const dual = transpose(bigInverse(v));
+  const r = toNumbers(bigMultiply(toBig(g.simpleroots), dual).map((row) => row.slice(0, s)));
+  const cr = toNumbers(bigMultiply(toBig(g.simplecoroots), v).map((row) => row.slice(0, s)));
   return new RootDatum(r, cr, { rank: s });
 }
 export const derived_datum = derivedDatum;

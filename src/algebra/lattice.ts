@@ -2,7 +2,7 @@ import {
   bigIdentity,
   bigMultiply,
   freezeMatrix,
-  integerInverse,
+  bigInverse,
   toBig,
   toNumbers,
   transpose,
@@ -107,7 +107,11 @@ function abs(x: bigint): bigint {
 /** Canonical row Hermite basis, with positive pivots and reduced entries above. */
 export function rowHermite(matrix: Matrix, columns = matrix[0]?.length ?? 0): number[][] {
   validateMatrix(matrix, columns);
-  const a = toBig(matrix);
+  return toNumbers(bigRowHermite(toBig(matrix), columns));
+}
+
+function bigRowHermite(matrix: readonly (readonly bigint[])[], columns: number): BigMatrix {
+  const a = matrix.map((row) => [...row]);
   let k = 0;
   for (let col = 0; col < columns && k < a.length; col++) {
     const p = a.findIndex((row, i) => i >= k && row[col] !== 0n);
@@ -122,7 +126,7 @@ export function rowHermite(matrix: Matrix, columns = matrix[0]?.length ?? 0): nu
     for (let i = 0; i < k; i++) addRow(a, i, k, -floorDiv(a[i][col], a[k][col]));
     k++;
   }
-  return toNumbers(a.slice(0, k));
+  return a.slice(0, k);
 }
 
 export interface LatticeQuotient {
@@ -166,13 +170,14 @@ export class IntegerLattice {
   }
 
   saturation(): IntegerLattice {
-    const inverse = integerInverse(toNumbers(this.#smith.right));
-    return new IntegerLattice(inverse.slice(0, this.rank), this.ambientRank);
+    const basis = bigInverse(this.#smith.right).slice(0, this.rank);
+    return new IntegerLattice(toNumbers(bigRowHermite(basis, this.ambientRank)), this.ambientRank);
   }
 }
 
 /** Full saturated integral kernel, rather than independently clearing denominators. */
 export function integerKernel(matrix: Matrix, columns = matrix[0]?.length ?? 0): IntegerLattice {
   const s = smithNormalForm(matrix, columns);
-  return new IntegerLattice(transpose(toNumbers(s.right)).slice(s.rank), columns);
+  const basis = bigRowHermite(transpose(s.right).slice(s.rank), columns);
+  return new IntegerLattice(toNumbers(basis), columns);
 }

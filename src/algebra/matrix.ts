@@ -76,8 +76,13 @@ export function inverse(m: RationalMatrix): Rational[][] {
   }
   return a.map((row) => row.slice(n));
 }
+export function bigInverse(m: readonly (readonly bigint[])[]): BigMatrix {
+  return inverse(m.map((row) => row.map((x) => new Rational(x)))).map((row) =>
+    row.map((x) => x.toBigInt()),
+  );
+}
 export function integerInverse(m: Matrix): number[][] {
-  return inverse(fractions(m)).map((row) => row.map((x) => safeNumber(x.toBigInt())));
+  return toNumbers(bigInverse(toBig(m)));
 }
 export function blockDiagonal(
   a: Matrix,

@@ -72,6 +72,10 @@ function emit_cases()
   end
   R=[-1 1 0;0 -1 1]
   record("negative GL3 basis",["matrix",[collect(row) for row in eachrow(R)],[collect(row) for row in eachrow(R)]],rootdatum(R,R))
+  a=BigInt(70000001)
+  R=[a a-1 a a-1;a a+1 87500002 52500002]
+  CR=[a a -a+2 -a-2;-2 2 0 0]
+  record("large integral C2 embedding",["matrix",[collect(row) for row in eachrow(R)],[collect(row) for row in eachrow(CR)]],rootdatum(R,CR))
   W=rootdatum(:sl,2)*rootdatum(:gl,3)*torus(1)
   record("SL2 x GL3 x T1",["product",["rootdatum","sl",2],["rootdatum","gl",3],["torus",1]],W)
   for i in 1:3

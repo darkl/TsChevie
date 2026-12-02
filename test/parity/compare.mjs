@@ -37,7 +37,7 @@ const rationalMultiply = (a, b) =>
   );
 const transpose = (m) =>
   Array.from({ length: m[0]?.length ?? 0 }, (_, j) => m.map((row) => row[j]));
-const integers = (m) => m.map((row) => row.map((x) => Number(Rational.of(x).toBigInt())));
+const integers = (m) => m.map((row) => row.map((x) => Rational.of(x).toBigInt()));
 function checkDerived(actual, expected) {
   assert.deepEqual(actual.cartan, expected.cartan);
   assert.equal(actual.rank, expected.rank);
@@ -65,10 +65,15 @@ function checkDerived(actual, expected) {
       actual.simpleroots,
     ),
   );
-  assert.deepEqual(new IntegerLattice(basisChange).quotient, { freeRank: 0, torsion: [] });
+  assert.deepEqual(
+    strings(rationalMultiply(basisChange, inverseChange)),
+    Array.from({ length: actual.rank }, (_, i) =>
+      Array.from({ length: actual.rank }, (_, j) => (i === j ? '1' : '0')),
+    ),
+  );
   assert.deepEqual(
     integers(rationalMultiply(actual.simplecoroots, transpose(inverseChange))),
-    expected.simplecoroots,
+    expected.simplecoroots.map((row) => row.map(BigInt)),
   );
 }
 let checks = 0;

@@ -1,7 +1,7 @@
 # TsChevie
 
 Typed foundations for a modern [CHEVIE](https://github.com/jmichel7/Chevie.jl)
-implementation. This first milestone provides finite crystallographic Coxeter
+implementation. The package provides finite crystallographic Coxeter
 operations and integral root data. Node.js 22.18 or newer; no runtime dependencies.
 
 ```sh
