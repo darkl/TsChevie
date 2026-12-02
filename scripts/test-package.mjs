@@ -14,6 +14,8 @@ import * as values from 'tschevie/unipotent';
 assert.equal(api.Coxeter,core.Coxeter);
 assert.equal(api.RootDatum,data.RootDatum);
 assert.equal(api.greenTable,values.greenTable);
+assert.equal(api.cyclotomicGreenTable,values.cyclotomicGreenTable);
+assert.equal(api.cyclotomicUnipotentValues,values.cyclotomicUnipotentValues);
 const W=new api.Coxeter('B',3);
 assert.equal(W.order,48);
 assert.equal(api.allwords(W).length,48);
@@ -48,9 +50,18 @@ assert.equal(api.greenTable(G2,125).qMod3,2);
 assert.equal(api.greenTable(G2,25).qMod3,1);
 assert.deepEqual(values.unipotentvalues(legacyG2,{qMod3:2}).specialize(5).scalar,api.unipotentValues(G2,5).scalar);
 assert.throws(()=>api.greenTable(G2,{qMod3:2}).specialize(7),/residue branch/);
-assert.throws(()=>api.greenTable(G2,3),/characteristic 3 requires cyclotomic value-table support/);
-assert.throws(()=>api.unipotentValues(G2,9),/characteristic 3 requires cyclotomic value-table support/);
-assert.throws(()=>values.unipotentclasses(legacyG2,3),/characteristic 3 requires cyclotomic value-table support/);
+const p3classes=values.unipotentclasses(legacyG2,3);
+assert.equal(p3classes.classes.length,6);
+const p3g=values.cyclotomicGreenTable(p3classes);
+assert.equal(p3g.scalar.length,9);
+assert.equal(p3g.columnNames[6],'G2_(zeta3)');
+assert.deepEqual(p3g.specialize(3).scalar[7][6].toJSON(),{a:'0',b:'3'});
+assert.deepEqual(api.cyclotomicUnipotentValues(G2,3).scalar[8][6].toJSON(),{a:'-2',b:'-3'});
+assert.deepEqual(api.cyclotomicUnipotentValues(p3classes).specialize(9).scalar,values.cyclotomicUnipotentValues(legacyG2,9).scalar);
+assert.equal(p3g.specialize(3n**30n).cardClass.reduce((s,x)=>s+x,0n),(3n**30n)**12n);
+assert.throws(()=>api.greenTable(G2,3),/cyclotomicGreenTable/);
+assert.throws(()=>api.unipotentValues(p3classes,9),/cyclotomicUnipotentValues/);
+assert.throws(()=>p3g.specialize(5),/characteristic/);
 await assert.rejects(import('tschevie/dist/index.js'),{code:'ERR_PACKAGE_PATH_NOT_EXPORTED'});
 console.log('Installed ESM root and subpath imports passed');
 `,
@@ -61,7 +72,7 @@ console.log('Installed ESM root and subpath imports passed');
 import { Coxeter, rootdatum, Rational, type Matrix } from 'tschevie';
 import { cartanmat } from 'tschevie/coxeter';
 import { RootDatum, type RootDatumCoset } from 'tschevie/rootdata';
-import { greenTable, unipotentValues, type ValuePolynomial, type ValueTableOptions, type SymbolicValueTable, Cyclotomic3, CyclotomicLaurentPolynomial, zeta3 } from 'tschevie/unipotent';
+import { greenTable, unipotentValues, type ValuePolynomial, type ValueTableOptions, type SymbolicValueTable, Cyclotomic3, CyclotomicLaurentPolynomial, zeta3, unipotentClasses, cyclotomicGreenTable, cyclotomicUnipotentValues, type CyclotomicNumericValueTable, type CyclotomicSymbolicValueTable } from 'tschevie/unipotent';
 const W:Coxeter=new Coxeter('A',3);
 const G:RootDatum=rootdatum('gl',3);
 const WF:RootDatumCoset=rootdatum('3D4');
@@ -82,6 +93,17 @@ const cyclotomic:Cyclotomic3=zeta3.div(2).add(new Rational(1,3));
 const lifted:CyclotomicLaurentPolynomial=CyclotomicLaurentPolynomial.of(symbolicValue);
 const exact:Cyclotomic3=lifted.evaluate(3).mul(cyclotomic);
 const json:{a:string;b:string}=exact.toJSON();
+const p3classes=unipotentClasses(rootdatum('G2'),3);
+const p3generic:CyclotomicSymbolicValueTable=cyclotomicGreenTable(p3classes);
+const p3table:CyclotomicNumericValueTable=cyclotomicUnipotentValues(rootdatum('G2'),3);
+const p3value:Cyclotomic3=p3table.scalar[8][6];
+const p3polynomial:CyclotomicLaurentPolynomial=p3generic.scalar[7][6];
+const p3size:bigint=p3table.cardClass[6];
+const p3specialized:CyclotomicNumericValueTable=p3generic.specialize(9);
+// @ts-expect-error Cyclotomic table values require an explicit checked conversion.
+const bigintOnly:bigint=p3value;
+// @ts-expect-error Cyclotomic symbolic coefficients are not rational polynomials.
+const polynomialOnly:ValuePolynomial=p3polynomial;
 // @ts-expect-error Cyclotomic values require an explicit checked rational conversion.
 const rationalOnly:Rational=cyclotomic;
 // @ts-expect-error G2 symbolic branches must be 1 or 2 modulo 3.

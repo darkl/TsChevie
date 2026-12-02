@@ -19,7 +19,7 @@ const X: readonly (readonly LaurentPolynomial[])[] = [
   [q.pow(4).add(q.pow(2)), q.pow(2), q.pow(2), ZERO, ZERO, ZERO, ZERO],
   [ZERO, ZERO, ZERO, q.pow(2), q.pow(2).neg(), q.pow(2), ZERO],
 ];
-const weylCharacters = [
+export const weylCharacters = [
   [1, 1, 1, 1, 1, 1],
   [1, -1, -1, 1, 1, 1],
   [1, 1, -1, -1, 1, -1],
@@ -39,7 +39,7 @@ const s3Fourier = [
   [2, 0, -2, -2, 2, 0, -2, 4],
 ];
 const familyIndices = [4, 5, 3, 2, 7, 6, 8, 9];
-const fourier = Array.from({ length: 10 }, () => Array<number>(10).fill(0));
+export const fourier = Array.from({ length: 10 }, () => Array<number>(10).fill(0));
 fourier[0][0] = fourier[1][1] = 6;
 for (let i = 0; i < 8; i++)
   for (let j = 0; j < 8; j++) fourier[familyIndices[i]][familyIndices[j]] = s3Fourier[i][j];
@@ -109,11 +109,11 @@ const geometricClasses = Object.freeze(
   ),
 );
 
+export const CYCLOTOMIC_G2_MESSAGE =
+  'G2 characteristic 3 has non-rational values; use cyclotomicGreenTable or cyclotomicUnipotentValues';
+
 function requireSupportedCharacteristic(p: number): void {
-  if (p === 3)
-    throw new RangeError(
-      'G2 characteristic 3 requires cyclotomic value-table support and characteristic-specific class data; value tables currently require good characteristic (p > 3)',
-    );
+  if (p === 3) throw new RangeError(CYCLOTOMIC_G2_MESSAGE);
   if (p === 2)
     throw new RangeError('G2 value tables currently require good characteristic (p > 3)');
 }
@@ -141,18 +141,7 @@ export class G2UnipotentFamily implements UnipotentFamily {
     'G2',
   ]);
   readonly greenRowNames = Object.freeze(['A0', '~A1', 'A1', 'G2', 'A2', 'A1+~A1', 'cuspidal']);
-  readonly unipotentRowNames = Object.freeze([
-    'phi1,0',
-    'phi1,6',
-    "phi1,3'",
-    "phi1,3''",
-    'phi2,1',
-    'phi2,2',
-    'G2[-1]',
-    'G2[1]',
-    'G2[zeta3]',
-    'G2[zeta3^2]',
-  ]);
+  readonly unipotentRowNames = unipotentRowNames;
   readonly classPartitions: Matrix = Object.freeze([]);
   readonly characterPartitions: Matrix = Object.freeze([]);
   readonly torusPartitions: Matrix = Object.freeze([]);
@@ -174,3 +163,16 @@ export class G2UnipotentFamily implements UnipotentFamily {
       throw new RangeError('Field size conflicts with the selected G2 residue branch');
   }
 }
+
+export const unipotentRowNames = Object.freeze([
+  'phi1,0',
+  'phi1,6',
+  "phi1,3'",
+  "phi1,3''",
+  'phi2,1',
+  'phi2,2',
+  'G2[-1]',
+  'G2[1]',
+  'G2[zeta3]',
+  'G2[zeta3^2]',
+]);

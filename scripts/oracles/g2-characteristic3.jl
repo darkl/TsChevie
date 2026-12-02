@@ -1,4 +1,4 @@
-# Exact characteristic-3 reference inventory; this does not implement TypeScript values.
+# Exact split characteristic-3 G2 oracle; generic coefficients and finite-field values.
 using Chevie
 
 g2p3_escape(s)=replace(replace(replace(s,"\\"=>"\\\\"),"\""=>"\\\""),"\n"=>"\\n")

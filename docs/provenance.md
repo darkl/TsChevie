@@ -32,11 +32,13 @@ cuspidal Springer row through upstream metadata and applies its documented sign
 before the upstream Fourier contribution. Both residues retain upstream rational
 class labels; generated oracle outputs remain temporary comparison artifacts.
 
-The characteristic-3 G2 checkpoint runs the same pinned MIT Chevie.jl externally.
-Its exact reference coordinates, class labels, and Springer metadata are exported
-only to temporary comparison artifacts. The small regression identities follow
-`src/Ucl.jl` and `src/tbl/weylg2.jl`, with the existing license and source credits
-retained. No characteristic-3 runtime table collection is transplanted.
+The characteristic-3 G2 provider adapts the small sparse character-sheaf data,
+class data, and Springer conventions of the same pinned MIT Chevie.jl. It derives
+the full Green and unipotent tables with the shared Weyl characters and Fourier
+matrix. The source C₃ generator and Harish-Chandra ordering are preserved. Its
+notice and complete upstream MIT license are retained. The small q=3 regression
+matrices follow `src/Ucl.jl` and `src/tbl/weylg2.jl`. Full live reference outputs
+remain temporary comparison artifacts; no generated fixture collection is bundled.
 
 The Q(ζ₃) scalar and Laurent arithmetic is an original implementation of the
 relation ζ₃²+ζ₃+1=0, using the existing exact rational type. Its live oracle runs

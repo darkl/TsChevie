@@ -3,7 +3,8 @@
 Green functions, unipotent character values, and typed root data for a modern
 [CHEVIE](https://github.com/jmichel7/Chevie.jl) implementation. The value API
 supports split type A with a connected center, including GL2–GL8 and PGL2–PGL8,
-and split G₂ in good characteristic p > 3 for both field-size residues modulo 3.
+and split G₂ in characteristic 3 and in good characteristic p > 3 for both
+field-size residues modulo 3.
 Node.js 22.18 or newer; no runtime dependencies.
 
 ```sh
@@ -25,16 +26,17 @@ greenTable(G2, { qMod3: 2 }).scalar[6][3].toString(); // '-q^2'
 ```
 
 [Green/value conventions and scope](docs/green-values.md) describe labels,
-characteristics, exact arithmetic, and current limits. Exact Q(ζ₃) scalar and
-Laurent arithmetic is available; characteristic-3 G₂ tables still require a
-scalar-aware table API and family implementation. The package also provides
-finite crystallographic Coxeter operations and full integral root data.
+characteristics, exact arithmetic, and current limits. Characteristic-3 G₂ uses
+explicit Q(ζ₃) table entry points, with exact Laurent coefficients and scalar
+values. Existing rational and bigint table APIs retain their types. The package
+also provides finite crystallographic Coxeter operations and full integral root data.
 
 ```ts
-import { CyclotomicLaurentPolynomial, zeta3, q } from 'tschevie';
+import { unipotentClasses, cyclotomicGreenTable, cyclotomicUnipotentValues } from 'tschevie';
 
-zeta3.pow(3).toBigInt(); // 1n
-CyclotomicLaurentPolynomial.of(q).sub(zeta3).evaluate(3).toJSON(); // { a: '3', b: '-1' }
+const classes3 = unipotentClasses(G2, 3);
+cyclotomicGreenTable(classes3).specialize(3).scalar[7][6].toJSON(); // { a: '0', b: '3' }
+cyclotomicUnipotentValues(G2, 3).scalar[8][6].toJSON(); // { a: '-2', b: '-3' }
 ```
 
 Import from `tschevie`, `tschevie/coxeter`, `tschevie/rootdata`, or `tschevie/unipotent`. All root,

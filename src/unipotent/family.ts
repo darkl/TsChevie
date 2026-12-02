@@ -10,7 +10,7 @@ export interface UnipotentClass {
   readonly dimBu: number;
   readonly componentGroupOrder: number;
 }
-export interface UnipotentFamily {
+export interface UnipotentFamily<P = ValuePolynomial> {
   readonly geometricClasses: readonly UnipotentClass[];
   readonly rationalClasses: readonly (readonly [number, number])[];
   readonly columnNames: readonly string[];
@@ -19,7 +19,7 @@ export interface UnipotentFamily {
   readonly classPartitions: Matrix;
   readonly characterPartitions: Matrix;
   readonly torusPartitions: Matrix;
-  table(kind: 'green' | 'unipotent', qMod3?: 1 | 2): readonly (readonly ValuePolynomial[])[];
+  table(kind: 'green' | 'unipotent', qMod3?: 1 | 2): readonly (readonly P[])[];
   residue(field?: FiniteField): 1 | 2 | undefined;
   readonly classSizes: readonly ValuePolynomial[];
   validateField(field: FiniteField, qMod3?: 1 | 2): void;

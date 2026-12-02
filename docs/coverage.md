@@ -24,6 +24,7 @@ In particular, legacy root datum support is incomplete.
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Green and unipotent values | Split type A of semisimple ranks 1–7 with a connected center; symbolic q and exact finite-field values; GL2–GL8/PGL2–PGL8 class sizes                                          | 112 live symbolic/numeric cases and 1,008 installed comparisons against Chevie.jl                                                                                         |
 | Split G₂ values            | Good characteristic p > 3, both residues q ≡ ±1 (mod 3); complete 7×7 Green and 10×7 unipotent tables, S₃ rational class expansion, exact rational polynomials and class sizes | 32 live symbolic/numeric cases, 384 installed comparisons and 4,032 exact entries against Chevie.jl with its documented Frobenius normalization                           |
+| Characteristic-3 G₂ values | Complete 9×9 Green and 10×9 unipotent tables over Q(ζ₃); six geometric and nine rational classes; integer class sizes                                                          | Eight live generic/numeric cases, 137 installed comparisons and 1,440 exact entries; 1,260 independent specialization checks                                              |
 | Cyclotomic arithmetic      | Exact Q(ζ₃) field operations and Laurent coefficients; checked rational conversions, negative valuations, exact division, canonical serialization                              | 72 live arithmetic cases and 552 exact operations; all 180 generic G₂ reference entries and 1,260 specializations through the new arithmetic                              |
 | Package                    | ESM root, `coxeter`, `rootdata`, and `unipotent` exports; declarations and source maps                                                                                         | Install an npm tarball in a separate consumer; execute Node imports and compile strict TypeScript consumers; verify the README Git installation from the pushed milestone |
 | Finite Coxeter groups      | A, B, C, D, E6–E8, F4, G2; rectangular root data; reducible finite Cartan matrices                                                                                             | Exact roots, coroots, Cartan matrices, generators, and degrees against Chevie.jl                                                                                          |
@@ -33,8 +34,8 @@ In particular, legacy root datum support is incomplete.
 | Central tori               | Rectangular and empty root matrices, saturated central character/cocharacter lattices, coupled central directions                                                              | GL3, even GPin, CE6/CE7, products, and nontrivial pure torus actions                                                                                                      |
 | Frobenius                  | Positive-chamber normalization, full ambient action, paired cocharacter action, inverse root permutation                                                                       | Triality, unitary groups, twisted classical/exceptional forms, central actions, and finite-order tori                                                                     |
 
-The unit suite has 134 tests. V8 coverage includes every implementation module:
-**95.41% lines, 94.60% statements, 95.66% functions, 89.62% branches**.
+The unit suite has 140 tests. V8 coverage includes every implementation module:
+**95.55% lines, 94.75% statements, 95.90% functions, 89.74% branches**.
 CI enforces minimums of 90/85/85/80 percent respectively. Live oracle checks
 are separate from these unit coverage figures.
 
@@ -51,33 +52,30 @@ permutations. Green/unipotent values also match the existing entry point in
 28 GL2–GL8/PGL2–PGL8 field cases. A live GAP3/CHEVIE G2 smoke check agreed on the Cartan matrix and
 complete root ordering. The full root datum specification is Chevie.jl.
 
-## Characteristic-3 G₂ reference checkpoint
+## Split G₂ in characteristic 3
 
-This is reference characterization; the TypeScript characteristic-3 value API
-remains unimplemented. The pinned Chevie.jl process gives six geometric classes,
-nine rational classes, a 9×9 Green table, a 10×9 unipotent table, and four Springer
-series with relative ranks 2, 0, 0, 0. The subregular component group becomes C₂,
-the regular component group becomes C₃, and the geometric class `(~A1)_3` appears.
-Rational columns are `1, A1, ~A1, G2(a1), G2(a1)_(2), G2, G2_(ζ3),
-G2_(ζ3²), (~A1)_3`.
+The public `cyclotomicGreenTable` and `cyclotomicUnipotentValues` APIs implement
+the checked characteristic-3 tables. They use six geometric classes, nine
+rational classes, a 9×9 Green table, a 10×9 unipotent table, and four Springer
+series of relative ranks 2, 0, 0, 0. The subregular component group is C₂, the
+regular component group is C₃, and the geometric class `(~A1)_3` appears.
+The rational class labels and generator convention match the pinned upstream,
+with ASCII names described in [green-values.md](green-values.md#split-g₂-in-characteristic-3).
 
-The coefficient field is Q(ζ₃), where ζ₃² + ζ₃ + 1 = 0. At q=3 the reference
-contains the Green value 3ζ₃ and the unipotent value −2−3ζ₃. The standalone
-`Cyclotomic3` and `CyclotomicLaurentPolynomial` types now
-represent these entries exactly. The existing numeric table contract still
-returns bigint; characteristic-3 table support requires a compatible scalar-aware
-table API and the characteristic-specific class and Springer family. Public
-entry points report this remaining dependency explicitly.
+Entries use exact Q(ζ₃) coefficients with ζ₃²+ζ₃+1=0. At q=3 the Green table
+contains 3ζ₃ and the unipotent table contains −2−3ζ₃. The numeric tables expose
+`Cyclotomic3` values and bigint class sizes; symbolic tables expose
+`CyclotomicLaurentPolynomial` values and rational class-size polynomials.
+The existing bigint and rational APIs retain their types.
 
-`scripts/oracles/g2-characteristic3.jl` exports exact coordinates `a + b*ζ3`
-for the generic tables and q=3,9,27,81,243,729,3³⁰. The installed inventory
-checker verifies all rational class labels, geometric and Springer metadata,
-class sizes and 1,440 exact reference entries. All 180 generic table entries
-round-trip through the cyclotomic Laurent type, and all 1,260 numeric
-specializations match both its evaluations and independent rational-coordinate
-arithmetic. It also checks the public API's explicit unsupported-case diagnostic.
-These checks validate the arithmetic prerequisite; characteristic-3 TypeScript
-table parity remains unimplemented. No generated reference collection is bundled.
+`scripts/oracles/g2-characteristic3.jl` exports the generic tables and
+q=3,9,27,81,243,729,3³⁰. The installed consumer checks 137 comparisons across
+all eight cases: every entry, rational class label, class size, direct numeric
+call, and symbolic specialization. All 1,440 exact entries match the pinned
+Chevie.jl. Independent rational-coordinate arithmetic checks all 1,260 numeric
+specializations. Geometric and Springer metadata are also characterized against
+the source. Unit regressions check the complete q=3 matrices and API boundaries.
+No generated reference fixture collection is bundled.
 
 ## Root datum conventions and names
 
@@ -140,14 +138,14 @@ installs and tests the real package. The fixed Green drivers are
 checks every entry and rational class label in all 32 G₂ cases, including the
 documented negative-residue cuspidal Frobenius sign before the Fourier transform.
 `scripts/oracles/all.jl` batches these parity drivers and the characteristic-3
-reference inventory plus `scripts/oracles/cyclotomic3.jl` in one loaded Julia
+table oracle plus `scripts/oracles/cyclotomic3.jl` in one loaded Julia
 process. The latter compares 64 scalar and eight Laurent cases with
 `node scripts/compare-cyclotomic3-parity.mjs <file>`: 552 exact operations,
 including conjugation, norms, inverses, Laurent division, and large evaluations.
 Ordinary tests need only Node; no existing
 fixture collection, Julia installation, or GAP installation is required. For the
-characteristic-3 reference checkpoint, redirect the fixed driver output to a
-temporary file and run `node scripts/inspect-g2-characteristic3.mjs <file>`.
+characteristic-3 tables, redirect the fixed driver output to a
+temporary file and run `node scripts/compare-g2-characteristic3-parity.mjs <file>`.
 
 ## Remaining gaps
 
@@ -156,12 +154,9 @@ type A and G₂ ranges, KL polynomials and cells, arbitrary reflection subgroups
 and complex reflection groups remain deferred. The legacy code and fixture collections have
 not been transplanted; see [provenance.md](provenance.md).
 
-G₂ characteristics 2 and 3 change component groups and Springer series;
-characteristic 3 also changes the geometric classes and requires a scalar-aware
-value-table API and family implementation. Q(ζ₃) arithmetic is implemented;
-arbitrary cyclotomic conductors remain deferred.
-These bad-characteristic G₂ numeric inputs fail explicitly. No Ree or twisted G₂
-Green/value API is implemented.
+G₂ characteristic 2 changes the component groups and Springer series and remains
+unsupported. Characteristic 3 is implemented over Q(ζ₃); arbitrary cyclotomic
+conductors remain deferred. No Ree or twisted G₂ Green/value API is implemented.
 
 Noncrystallographic and affine groups require additional arithmetic and group
 representations. Suzuki/Ree `2B2`, `2G2`, `2F4`, and general `2I2` data require

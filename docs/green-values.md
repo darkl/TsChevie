@@ -2,8 +2,9 @@
 
 The public path is `rootdatum` → `unipotentClasses` → `greenTable` or
 `unipotentValues`. The supported range is split type A with a connected center and semisimple
-rank 1–7, including GL2–GL8 and PGL2–PGL8, and split G₂ in good characteristic
-p > 3 for both q ≡ ±1 (mod 3). Characteristic and field-size validation are
+rank 1–7, including GL2–GL8 and PGL2–PGL8, and split G₂ in characteristic 3 or good characteristic
+p > 3 for both q ≡ ±1 (mod 3). Characteristic 3 uses the explicit
+`cyclotomicGreenTable` and `cyclotomicUnipotentValues` entry points. Characteristic and field-size validation are
 part of the public entry point. The current center condition is a torsion-free
 character/root lattice; characteristic-dependent isogeny forms are deferred.
 
@@ -70,7 +71,7 @@ the conventions
 of the MIT [Chevie.jl Ucl module](https://github.com/jmichel7/Chevie.jl/blob/00aacd4d90da277a3ea1567802c254d94c052cc9/src/Ucl.jl).
 No oracle-generated fixture collection is included.
 
-For G₂, the five geometric classes are `1, A1, ~A1, G2(a1), G2` with
+In good characteristic, the five G₂ geometric classes are `1, A1, ~A1, G2(a1), G2` with
 Springer dimensions `6, 3, 2, 1, 0`. The subregular class has component group
 S₃. Its three rational classes, in cycle-type order `111, 21, 3`, give seven
 columns in total. `classes` indexes these component-group conjugacy classes;
@@ -112,17 +113,58 @@ q ≡ −1 at q = 5, 11, 17, 23, 125, 1331, 5²¹. Recorded characteristics 5, 7
 11, and 17 are included: 32 cases, 384 installed comparisons, and 4,032 exact
 entries, including class sizes and rational class labels.
 
-Characteristics 2 and 3 change the class/Springer data and remain rejected.
-The characteristic-3 reference has non-real Q(ζ₃) entries, including 3ζ₃ and
-−2−3ζ₃ at q=3. The exact scalar and Laurent arithmetic is available through
-the separate cyclotomic types. A compatible numeric value-table contract and the
-characteristic-specific family implementation remain prerequisites. Its six
-geometric
-and nine rational classes and complete reference tables are characterized in
-[the coverage inventory](coverage.md#characteristic-3-g₂-reference-checkpoint).
-The installed API reports the missing dependency; this reference inventory does
-not provide characteristic-3 table support. The characteristic-zero symbolic
-tables describe the stated good-characteristic range.
+## Split G₂ in characteristic 3
+
+`cyclotomicGreenTable` and `cyclotomicUnipotentValues` return
+`CyclotomicNumericValueTable` objects for numeric q, with `Cyclotomic3` scalar
+entries and bigint class sizes. Symbolic calls return
+`CyclotomicSymbolicValueTable` objects with `CyclotomicLaurentPolynomial` entries,
+rational class-size polynomials, and `specialize(q)`. Numeric calls on a root
+datum or Coxeter group select the family from the field characteristic.
+For symbolic characteristic-3 data, supply `unipotentClasses(G, 3)` explicitly.
+A class record fixes its family, including during specialization.
+
+```ts
+import { unipotentClasses, cyclotomicGreenTable, cyclotomicUnipotentValues } from 'tschevie';
+
+const classes3 = unipotentClasses(rootdatum('G2'), 3);
+const green3 = cyclotomicGreenTable(classes3);
+green3.specialize(3).scalar[7][6].toJSON(); // { a: '0', b: '3' }
+cyclotomicUnipotentValues(rootdatum('G2'), 3).scalar[8][6].toJSON(); // { a: '-2', b: '-3' }
+green3.specialize(9).cardClass.reduce((sum, n) => sum + n, 0n); // 9n ** 12n
+```
+
+The six geometric classes are `1, A1, ~A1, G2(a1), G2, (~A1)_3`. Their
+Springer dimensions are `6, 3, 2, 1, 0, 3`. The subregular component group is C₂
+and the regular component group is C₃. Rational columns are
+`1, A1, ~A1, G2(a1), G2(a1)_(2), G2, G2_(zeta3), G2_(zeta3^2), (~A1)_3`.
+The 9×9 Green table has six Weyl rows followed by the three rank-zero Springer
+series, labeled `cuspidal`, `cuspidal[zeta3]`, and `cuspidal[zeta3^2]`.
+The 10×9 unipotent table retains the good-characteristic character order.
+The two C₃ rows and columns use the pinned upstream generator convention;
+complex conjugation exchanges ζ₃ and ζ₃². The implementation combines the small
+character-sheaf table with Weyl characters and the existing Fourier matrix.
+
+Characteristic-3 tables have no `qMod3` branch; specifying one raises an error.
+Only powers of 3 specialize these class data. All nine class sizes are integers
+at valid q and sum to q¹². Split central tori retain the input root datum and
+leave the values and class sizes unchanged.
+
+The cyclotomic entry points also lift the supported rational tables into Q(ζ₃),
+including both good-characteristic G₂ residue branches. `greenTable`,
+`unipotentValues`, and their lowercase aliases retain their existing rational
+polynomial and bigint contracts. They direct characteristic-3 callers to the
+cyclotomic entry points. Checked `toRational()` and `toBigInt()` conversions
+remain available for representable scalar entries.
+
+The installed API matches all generic coefficients and exact values against the
+pinned Chevie.jl for symbolic q and q = 3, 9, 27, 81, 243, 729, 3³⁰: eight
+cases and 1,440 exact entries, including class sizes and rational class labels.
+Each numeric case is checked by direct calls and symbolic specialization;
+independent rational-coordinate evaluation checks all 1,260 specializations.
+The source's generic characteristic-3 normalization is used directly.
+Characteristic 2 and Ree groups remain outside the value API. Characteristic-zero
+symbolic G₂ tables continue to describe the stated good-characteristic range.
 
 The live oracle compares both symbolic coefficients and specializations for
 GL2–GL8 and PGL2–PGL8 at q = 2, 3, 4, 5, 7, 8, 9, including class sizes

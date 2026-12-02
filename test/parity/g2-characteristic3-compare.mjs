@@ -9,6 +9,8 @@ import {
   rootdatum,
   greenTable,
   unipotentValues,
+  cyclotomicGreenTable,
+  cyclotomicUnipotentValues,
   unipotentClasses,
 } from 'tschevie';
 
@@ -89,6 +91,29 @@ for (let j = 0; j < 9; j++) assert.deepEqual(lifted.classSizes[j].toJSON(), gene
 let entries = 0,
   specializations = 0;
 const G = rootdatum('G2');
+const uc = unipotentClasses(G, 3);
+const canonical = (name) =>
+  name
+    .replaceAll('\\tilde ', '~')
+    .replace(/([A-Za-z])_(?=[0-9{])/g, '$1')
+    .replaceAll('{', '')
+    .replaceAll('}', '')
+    .replaceAll('\\zeta', 'zeta');
+let comparisons = 0;
+assert.deepEqual(
+  uc.classes.map(({ name, dimension, dimBu, componentGroupOrder }) => ({
+    name,
+    dimension,
+    dimBu,
+    componentGroupOrder,
+  })),
+  generic.geometricClasses.map((c) => ({ ...c, name: canonical(c.name) })),
+);
+comparisons++;
+const symbolicTables = {
+  green: cyclotomicGreenTable(uc),
+  unipotent: cyclotomicUnipotentValues(uc),
+};
 for (const row of records) {
   assert.equal(row.characteristic, 3);
   assert.deepEqual(row.basis, ['1', 'zeta3']);
@@ -129,7 +154,40 @@ for (const row of records) {
   }
   assert.equal(row.classSizes.length, 9);
   entries += 9;
-  if (row.fieldSize === 'symbolic') continue;
+  const symbolic = row.fieldSize === 'symbolic';
+  for (const [kind, entryPoint] of [
+    ['green', cyclotomicGreenTable],
+    ['unipotent', cyclotomicUnipotentValues],
+  ]) {
+    const table = symbolic ? symbolicTables[kind] : entryPoint(G, BigInt(row.fieldSize));
+    assert.deepEqual(table.classes, row.classes, `${kind}: rational class indices`);
+    assert.deepEqual(
+      table.columnNames,
+      row.columnNames.map(canonical),
+      `${kind}: rational class labels`,
+    );
+    assert.deepEqual(
+      table.scalar.map((r) => r.map((p) => p.toJSON())),
+      row[kind],
+      `${kind}, q=${row.fieldSize}: all entries`,
+    );
+    const sizes = symbolic
+      ? table.cardClass.map((p) => CyclotomicLaurentPolynomial.of(p).toJSON())
+      : table.cardClass.map((n) => ({ a: String(n), b: '0' }));
+    assert.deepEqual(sizes, row.classSizes, `${kind}: class sizes`);
+    assert.equal(table.qMod3, undefined);
+    comparisons += 5;
+    if (!symbolic) {
+      const direct = entryPoint(uc, BigInt(row.fieldSize));
+      const specialized = symbolicTables[kind].specialize(BigInt(row.fieldSize));
+      assert.deepEqual(direct, table);
+      assert.deepEqual(specialized, table);
+      assert.equal(table.characteristic, 3);
+      assert.equal(table.fieldSize, BigInt(row.fieldSize));
+      comparisons += 4;
+    }
+  }
+  if (symbolic) continue;
   const q = BigInt(row.fieldSize);
   for (const kind of ['green', 'unipotent']) {
     for (let i = 0; i < row[kind].length; i++)
@@ -173,12 +231,10 @@ for (const row of records) {
   assert.deepEqual(row.unipotent[8][6], { a: String((-2n * q) / 3n), b: String(-q) });
   assert.deepEqual(row.unipotent[8][7], { a: String(q / 3n), b: String(q) });
   for (const table of [greenTable, unipotentValues])
-    assert.throws(() => table(G, q), /characteristic 3 requires cyclotomic value-table support/);
+    assert.throws(() => table(G, q), /cyclotomicGreenTable.*cyclotomicUnipotentValues/);
 }
-assert.throws(
-  () => unipotentClasses(G, 3),
-  /characteristic 3 requires cyclotomic value-table support/,
-);
+assert.throws(() => greenTable(uc), /cyclotomicGreenTable/);
+assert.throws(() => unipotentValues(uc), /cyclotomicUnipotentValues/);
 console.log(
-  `Characteristic-3 G2 reference inventory verified: ${records.length} cases, ${entries} exact reference entries, ${specializations} independent specialization checks; cyclotomic polynomial arithmetic matches every reference specialization; installed API reports the remaining value-table dependency. Characteristic-3 value support remains unimplemented.`,
+  `Chevie.jl characteristic-3 G2 parity passed: ${records.length} cases, ${comparisons} installed comparisons, ${entries} exact entries, ${specializations} independent specialization checks; all generic and numeric tables and rational class labels match through the installed package.`,
 );

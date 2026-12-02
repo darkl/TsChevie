@@ -2,18 +2,28 @@ import { Coxeter } from '../coxeter/coxeter.js';
 import { RootDatum } from '../rootdata/datum.js';
 import { freezeMatrix, type Matrix } from '../algebra/matrix.js';
 import type { ValuePolynomial } from '../algebra/rational-polynomial.js';
+import type { Cyclotomic3 } from '../algebra/cyclotomic3.js';
+import { CyclotomicLaurentPolynomial } from '../algebra/cyclotomic-polynomial.js';
 import { finiteField, validateCharacteristic, type FiniteField } from './field.js';
 import { TypeAUnipotentFamily } from './type-a.js';
-import { G2UnipotentFamily } from './g2.js';
+import { G2UnipotentFamily, CYCLOTOMIC_G2_MESSAGE } from './g2.js';
+import { G2Characteristic3UnipotentFamily } from './g2-characteristic3.js';
 import type { UnipotentFamily, UnipotentClass } from './family.js';
 export type { UnipotentClass } from './family.js';
 
-type FamilyConstructor = (group: RootDatum, characteristic: number) => UnipotentFamily;
+type Family = UnipotentFamily | G2Characteristic3UnipotentFamily;
+type FamilyConstructor = (group: RootDatum, characteristic: number) => Family;
 const families: ReadonlyMap<string, FamilyConstructor> = new Map<string, FamilyConstructor>([
   ['A', (group) => new TypeAUnipotentFamily(group)],
-  ['G', (_group, characteristic) => new G2UnipotentFamily(characteristic)],
+  [
+    'G',
+    (_group, characteristic) =>
+      characteristic === 3
+        ? new G2Characteristic3UnipotentFamily()
+        : new G2UnipotentFamily(characteristic),
+  ],
 ]);
-const providers = new WeakMap<UnipotentClasses, UnipotentFamily>();
+const providers = new WeakMap<UnipotentClasses, Family>();
 export class UnipotentClasses {
   readonly group: RootDatum;
   readonly characteristic: number;
@@ -52,12 +62,12 @@ export function unipotentClasses(group: RootDatum | Coxeter, characteristic = 0)
   return result;
 }
 export interface ValueTableOptions {
-  /** Fix the symbolic G2 field-size residue; the default is 1. */
+  /** Fix the symbolic good-characteristic G2 field-size residue; the default is 1. */
   readonly qMod3?: 1 | 2;
 }
 interface ValueTableLabels {
   readonly kind: 'green' | 'unipotent';
-  /** The selected G2 residue branch; absent for type A. */
+  /** The selected good-characteristic G2 residue branch; absent otherwise. */
   readonly qMod3?: 1 | 2;
   readonly uc: UnipotentClasses;
   readonly rowNames: readonly string[];
@@ -79,12 +89,24 @@ export interface SymbolicValueTable extends ValueTableLabels {
   readonly cardClass: readonly ValuePolynomial[];
   specialize(fieldSize: number | bigint): NumericValueTable;
 }
+/** Exact values over Q(zeta3); class cardinalities remain integers. */
+export interface CyclotomicNumericValueTable extends Omit<NumericValueTable, 'scalar'> {
+  readonly scalar: readonly (readonly Cyclotomic3[])[];
+}
+export interface CyclotomicSymbolicValueTable
+  extends Omit<SymbolicValueTable, 'scalar' | 'specialize'> {
+  readonly scalar: readonly (readonly CyclotomicLaurentPolynomial[])[];
+  specialize(fieldSize: number | bigint): CyclotomicNumericValueTable;
+}
 function freezeRows<T>(rows: readonly (readonly T[])[]): readonly (readonly T[])[] {
   return Object.freeze(rows.map((row) => Object.freeze([...row])));
 }
-function specialize(table: SymbolicValueTable, field: FiniteField): NumericValueTable {
+function numericLabels(
+  table: ValueTableLabels & { readonly cardClass: readonly ValuePolynomial[] },
+  field: FiniteField,
+) {
   providers.get(table.uc)!.validateField(field, table.qMod3);
-  return Object.freeze({
+  return {
     kind: table.kind,
     ...(table.qMod3 === undefined ? {} : { qMod3: table.qMod3 }),
     uc: table.uc,
@@ -93,25 +115,41 @@ function specialize(table: SymbolicValueTable, field: FiniteField): NumericValue
     rowPartitions: table.rowPartitions,
     columnPartitions: table.columnPartitions,
     classes: table.classes,
-    scalar: freezeRows(table.scalar.map((row) => row.map((x) => x.evaluate(field.q).toBigInt()))),
     cardClass: Object.freeze(table.cardClass.map((x) => x.evaluate(field.q).toBigInt())),
     fieldSize: field.q,
     characteristic: field.characteristic,
     frobeniusPower: field.exponent,
+  };
+}
+function specialize(table: SymbolicValueTable, field: FiniteField): NumericValueTable {
+  return Object.freeze({
+    ...numericLabels(table, field),
+    scalar: freezeRows(table.scalar.map((row) => row.map((x) => x.evaluate(field.q).toBigInt()))),
   });
 }
-function symbolic(
+function specializeCyclotomic(
+  table: CyclotomicSymbolicValueTable,
+  field: FiniteField,
+): CyclotomicNumericValueTable {
+  return Object.freeze({
+    ...numericLabels(table, field),
+    scalar: freezeRows(table.scalar.map((row) => row.map((x) => x.evaluate(field.q)))),
+  });
+}
+function labels(
   uc: UnipotentClasses,
   kind: 'green' | 'unipotent',
   requested?: 1 | 2,
-): SymbolicValueTable {
+): ValueTableLabels {
   const f = providers.get(uc)!;
   if (requested !== undefined && requested !== 1 && requested !== 2)
     throw new RangeError('qMod3 must be 1 or 2');
   if (requested !== undefined && f.residue() === undefined)
-    throw new RangeError('Symbolic qMod3 branches are only supported for G2');
+    throw new RangeError(
+      'Symbolic qMod3 residue branches are only supported for G2 in good characteristic',
+    );
   const residue = requested ?? f.residue();
-  const table: SymbolicValueTable = {
+  return {
     kind,
     ...(residue === undefined ? {} : { qMod3: residue }),
     uc,
@@ -122,9 +160,38 @@ function symbolic(
     classes: Object.freeze(
       f.rationalClasses.map((pair) => Object.freeze([...pair] as [number, number])),
     ),
-    scalar: freezeRows(f.table(kind, residue)),
+  };
+}
+function symbolic(
+  uc: UnipotentClasses,
+  kind: 'green' | 'unipotent',
+  requested?: 1 | 2,
+): SymbolicValueTable {
+  const f = providers.get(uc)!;
+  if (f instanceof G2Characteristic3UnipotentFamily) throw new RangeError(CYCLOTOMIC_G2_MESSAGE);
+  const metadata = labels(uc, kind, requested);
+  const table: SymbolicValueTable = {
+    ...metadata,
+    scalar: freezeRows(f.table(kind, metadata.qMod3)),
     cardClass: Object.freeze([...f.classSizes]),
     specialize: (size) => specialize(table, finiteField(size, uc.characteristic)),
+  };
+  return Object.freeze(table);
+}
+function symbolicCyclotomic(
+  uc: UnipotentClasses,
+  kind: 'green' | 'unipotent',
+  requested?: 1 | 2,
+): CyclotomicSymbolicValueTable {
+  const f = providers.get(uc)!,
+    metadata = labels(uc, kind, requested);
+  const table: CyclotomicSymbolicValueTable = {
+    ...metadata,
+    scalar: freezeRows(
+      f.table(kind, metadata.qMod3).map((row) => row.map(CyclotomicLaurentPolynomial.of)),
+    ),
+    cardClass: Object.freeze([...f.classSizes]),
+    specialize: (size) => specializeCyclotomic(table, finiteField(size, uc.characteristic)),
   };
   return Object.freeze(table);
 }
@@ -138,6 +205,26 @@ function valueTable(
     return symbolic(uc, kind, parameter?.qMod3);
   const field = finiteField(parameter, uc.characteristic);
   return specialize(symbolic(uc, kind, providers.get(uc)!.residue(field)), field);
+}
+function cyclotomicValueTable(
+  input: ValueInput,
+  kind: 'green' | 'unipotent',
+  parameter?: number | bigint | ValueTableOptions,
+): CyclotomicSymbolicValueTable | CyclotomicNumericValueTable {
+  if (parameter === undefined || typeof parameter === 'object') {
+    const uc = input instanceof UnipotentClasses ? input : unipotentClasses(input);
+    return symbolicCyclotomic(uc, kind, parameter?.qMod3);
+  }
+  const field = finiteField(
+    parameter,
+    input instanceof UnipotentClasses ? input.characteristic : 0,
+  );
+  const uc =
+    input instanceof UnipotentClasses ? input : unipotentClasses(input, field.characteristic);
+  return specializeCyclotomic(
+    symbolicCyclotomic(uc, kind, providers.get(uc)!.residue(field)),
+    field,
+  );
 }
 export function greenTable(input: ValueInput, options?: ValueTableOptions): SymbolicValueTable;
 export function greenTable(input: ValueInput, fieldSize: number | bigint): NumericValueTable;
@@ -154,6 +241,34 @@ export function unipotentValues(
   parameter?: number | bigint | ValueTableOptions,
 ): SymbolicValueTable | NumericValueTable {
   return valueTable(input, 'unipotent', parameter);
+}
+export function cyclotomicGreenTable(
+  input: ValueInput,
+  options?: ValueTableOptions,
+): CyclotomicSymbolicValueTable;
+export function cyclotomicGreenTable(
+  input: ValueInput,
+  fieldSize: number | bigint,
+): CyclotomicNumericValueTable;
+export function cyclotomicGreenTable(
+  input: ValueInput,
+  parameter?: number | bigint | ValueTableOptions,
+): CyclotomicSymbolicValueTable | CyclotomicNumericValueTable {
+  return cyclotomicValueTable(input, 'green', parameter);
+}
+export function cyclotomicUnipotentValues(
+  input: ValueInput,
+  options?: ValueTableOptions,
+): CyclotomicSymbolicValueTable;
+export function cyclotomicUnipotentValues(
+  input: ValueInput,
+  fieldSize: number | bigint,
+): CyclotomicNumericValueTable;
+export function cyclotomicUnipotentValues(
+  input: ValueInput,
+  parameter?: number | bigint | ValueTableOptions,
+): CyclotomicSymbolicValueTable | CyclotomicNumericValueTable {
+  return cyclotomicValueTable(input, 'unipotent', parameter);
 }
 export const greentable = greenTable;
 export const unipotentvalues = unipotentValues;

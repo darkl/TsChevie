@@ -3,6 +3,8 @@ export {
   unipotentClasses,
   greenTable,
   unipotentValues,
+  cyclotomicGreenTable,
+  cyclotomicUnipotentValues,
   unipotentclasses,
   greentable,
   unipotentvalues,
@@ -13,6 +15,8 @@ export type {
   ValueTableOptions,
   NumericValueTable,
   SymbolicValueTable,
+  CyclotomicNumericValueTable,
+  CyclotomicSymbolicValueTable,
 } from './values.js';
 export { LaurentPolynomial, q } from '../algebra/polynomial.js';
 
