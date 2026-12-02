@@ -7,20 +7,23 @@ import { CyclotomicLaurentPolynomial } from '../algebra/cyclotomic-polynomial.js
 import { finiteField, validateCharacteristic, type FiniteField } from './field.js';
 import { TypeAUnipotentFamily } from './type-a.js';
 import { G2UnipotentFamily, CYCLOTOMIC_G2_MESSAGE } from './g2.js';
+import { G2Characteristic2UnipotentFamily } from './g2-characteristic2.js';
 import { G2Characteristic3UnipotentFamily } from './g2-characteristic3.js';
 import type { UnipotentFamily, UnipotentClass } from './family.js';
 export type { UnipotentClass } from './family.js';
 
 type Family = UnipotentFamily | G2Characteristic3UnipotentFamily;
 type FamilyConstructor = (group: RootDatum, characteristic: number) => Family;
+const g2Families: ReadonlyMap<number, () => Family> = new Map<number, () => Family>([
+  [2, () => new G2Characteristic2UnipotentFamily()],
+  [3, () => new G2Characteristic3UnipotentFamily()],
+]);
 const families: ReadonlyMap<string, FamilyConstructor> = new Map<string, FamilyConstructor>([
   ['A', (group) => new TypeAUnipotentFamily(group)],
   [
     'G',
     (_group, characteristic) =>
-      characteristic === 3
-        ? new G2Characteristic3UnipotentFamily()
-        : new G2UnipotentFamily(characteristic),
+      g2Families.get(characteristic)?.() ?? new G2UnipotentFamily(characteristic),
   ],
 ]);
 const providers = new WeakMap<UnipotentClasses, Family>();
@@ -62,12 +65,12 @@ export function unipotentClasses(group: RootDatum | Coxeter, characteristic = 0)
   return result;
 }
 export interface ValueTableOptions {
-  /** Fix the symbolic good-characteristic G2 field-size residue; the default is 1. */
+  /** Fix the symbolic G2 field-size residue in characteristic 2 or p > 3; the default is 1. */
   readonly qMod3?: 1 | 2;
 }
 interface ValueTableLabels {
   readonly kind: 'green' | 'unipotent';
-  /** The selected good-characteristic G2 residue branch; absent otherwise. */
+  /** The selected G2 residue branch in characteristic 2 or p > 3; absent otherwise. */
   readonly qMod3?: 1 | 2;
   readonly uc: UnipotentClasses;
   readonly rowNames: readonly string[];
@@ -146,7 +149,7 @@ function labels(
     throw new RangeError('qMod3 must be 1 or 2');
   if (requested !== undefined && f.residue() === undefined)
     throw new RangeError(
-      'Symbolic qMod3 residue branches are only supported for G2 in good characteristic',
+      'Symbolic qMod3 residue branches are only supported for G2 in characteristic 2 or p > 3',
     );
   const residue = requested ?? f.residue();
   return {
@@ -200,10 +203,18 @@ function valueTable(
   kind: 'green' | 'unipotent',
   parameter?: number | bigint | ValueTableOptions,
 ): SymbolicValueTable | NumericValueTable {
-  const uc = input instanceof UnipotentClasses ? input : unipotentClasses(input);
+  let uc = input instanceof UnipotentClasses ? input : unipotentClasses(input);
   if (parameter === undefined || typeof parameter === 'object')
     return symbolic(uc, kind, parameter?.qMod3);
   const field = finiteField(parameter, uc.characteristic);
+  // Numeric characteristic-2 G2 calls need the regular C2 class expansion.
+  // Explicit class records and previously supported families retain their data.
+  if (
+    !(input instanceof UnipotentClasses) &&
+    field.characteristic === 2 &&
+    providers.get(uc) instanceof G2UnipotentFamily
+  )
+    uc = unipotentClasses(input, 2);
   return specialize(symbolic(uc, kind, providers.get(uc)!.residue(field)), field);
 }
 function cyclotomicValueTable(

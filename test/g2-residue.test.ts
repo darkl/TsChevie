@@ -121,7 +121,7 @@ describe('split G2 at q congruent to -1 modulo 3', () => {
       expect(() => greenTable(G, { qMod3 } as never)).toThrow(/qMod3/);
     expect(() => greenTable(rootdatum('gl', 2), { qMod3: 2 })).toThrow(/only.*G2/);
     expect(greenTable(rootdatum('gl', 2), 3).qMod3).toBeUndefined();
-    for (const field of [2, 4]) expect(() => greenTable(G, field)).toThrow(/good characteristic/);
+    expect(() => greenTable(G, { qMod3: 2 }).specialize(2)).toThrow(/unipotentClasses.*2/);
     for (const field of [3, 9]) expect(() => greenTable(G, field)).toThrow(/cyclotomicGreenTable/);
     expect(() => unipotentValues(unipotentClasses(G, 5), 11)).toThrow(/characteristic/);
   });

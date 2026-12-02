@@ -32,6 +32,14 @@ cuspidal Springer row through upstream metadata and applies its documented sign
 before the upstream Fourier contribution. Both residues retain upstream rational
 class labels; generated oracle outputs remain temporary comparison artifacts.
 
+The characteristic-2 G2 provider reuses the attributed character-sheaf data and
+adds the regular C₂ class expansion and cuspidal row from the pinned MIT source.
+Its Springer series select the source Fourier rows for G2[1] and G2[-1]. The
+subregular negative-residue trace follows `src/Ucl.jl`; the live comparison applies
+that trace before the upstream Fourier contribution and retains the regular C₂
+normalization. Complete small q=2,4 regression tables are attributed to the same
+MIT source. Generated oracle output remains outside the repository.
+
 The characteristic-3 G2 provider adapts the small sparse character-sheaf data,
 class data, and Springer conventions of the same pinned MIT Chevie.jl. It derives
 the full Green and unipotent tables with the shared Weyl characters and Fourier

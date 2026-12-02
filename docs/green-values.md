@@ -2,8 +2,8 @@
 
 The public path is `rootdatum` → `unipotentClasses` → `greenTable` or
 `unipotentValues`. The supported range is split type A with a connected center and semisimple
-rank 1–7, including GL2–GL8 and PGL2–PGL8, and split G₂ in characteristic 3 or good characteristic
-p > 3 for both q ≡ ±1 (mod 3). Characteristic 3 uses the explicit
+rank 1–7, including GL2–GL8 and PGL2–PGL8, and split G₂ in characteristics 2 and 3 or good characteristic
+p > 3. Characteristic 2 and good-characteristic tables support both q ≡ ±1 (mod 3). Characteristic 3 uses the explicit
 `cyclotomicGreenTable` and `cyclotomicUnipotentValues` entry points. Characteristic and field-size validation are
 part of the public entry point. The current center condition is a torsion-free
 character/root lattice; characteristic-dependent isogeny forms are deferred.
@@ -113,6 +113,52 @@ q ≡ −1 at q = 5, 11, 17, 23, 125, 1331, 5²¹. Recorded characteristics 5, 7
 11, and 17 are included: 32 cases, 384 installed comparisons, and 4,032 exact
 entries, including class sizes and rational class labels.
 
+## Split G₂ in characteristic 2
+
+`greenTable(G, q)` and `unipotentValues(G, q)` select characteristic-2 class data
+for a root datum or Coxeter group when q is a power of 2. For symbolic tables,
+use `unipotentClasses(G, 2)`. The values use the existing rational Laurent
+polynomial and bigint contracts. The cyclotomic entry points also lift these
+tables into Q(ζ₃).
+
+```ts
+import { rootdatum, unipotentClasses, greenTable, unipotentValues } from 'tschevie';
+
+const G2 = rootdatum('G2');
+unipotentValues(G2, 2).scalar[4]; // [21n, 5n, 3n, 1n, 1n, -1n, 1n, -1n]
+greenTable(G2, 4).columnNames[7]; // 'G2_(2)'
+const classes2 = unipotentClasses(G2, 2);
+greenTable(classes2, { qMod3: 2 }).specialize(8).scalar[7][6]; // 8n
+```
+
+The five geometric classes have the same dimensions as in good characteristic.
+The subregular component group remains S₃; the regular component group becomes
+C₂. The eight rational columns are
+`1, A1, ~A1, G2(a1), G2(a1)_(21), G2(a1)_(3), G2, G2_(2)`.
+The 8×8 Green table has the six Weyl rows, the subregular `cuspidal` row, and
+one regular `cuspidal[G2]` row. The latter takes values q and −q on the two
+regular classes. The 10×8 unipotent table uses the existing character order;
+its regular columns include q/2 and −q/2. All values and class sizes are
+integers at powers of 2, including q=2, and class sizes sum to q¹².
+
+Symbolic characteristic-2 tables default to `qMod3: 1` and specialize only at
+even powers of 2. Select `{ qMod3: 2 }` for odd powers. Numeric calls select the
+branch from the full field size. The documented negative Frobenius trace for
+q ≡ −1 (mod 3) applies to the subregular S₃ row before the Fourier transform;
+the regular C₂ row keeps its generic trace in both branches. The live oracle
+makes the same documented adjustment to the source row and its upstream Fourier
+contribution, retaining the source rational class order.
+
+A class record fixes its characteristic-specific family. The characteristic-zero
+symbolic G₂ table keeps the good-characteristic classes and directs callers
+specializing at powers of 2 to `unipotentClasses(G, 2)`. Split central tori retain
+the input datum without changing these tables.
+
+The installed API matches 14 pinned Chevie.jl cases: two generic residue branches
+and q = 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2⁴⁰, 2⁴¹. All 2,128 exact
+entries and rational class labels agree in direct calls and symbolic
+specialization, with 1,824 independent rational-polynomial evaluations.
+
 ## Split G₂ in characteristic 3
 
 `cyclotomicGreenTable` and `cyclotomicUnipotentValues` return
@@ -163,7 +209,7 @@ cases and 1,440 exact entries, including class sizes and rational class labels.
 Each numeric case is checked by direct calls and symbolic specialization;
 independent rational-coordinate evaluation checks all 1,260 specializations.
 The source's generic characteristic-3 normalization is used directly.
-Characteristic 2 and Ree groups remain outside the value API. Characteristic-zero
+Ree groups remain outside the value API. Characteristic-zero
 symbolic G₂ tables continue to describe the stated good-characteristic range.
 
 The live oracle compares both symbolic coefficients and specializations for

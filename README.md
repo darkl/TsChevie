@@ -3,8 +3,7 @@
 Green functions, unipotent character values, and typed root data for a modern
 [CHEVIE](https://github.com/jmichel7/Chevie.jl) implementation. The value API
 supports split type A with a connected center, including GL2–GL8 and PGL2–PGL8,
-and split G₂ in characteristic 3 and in good characteristic p > 3 for both
-field-size residues modulo 3.
+and split G₂ in characteristic 2, characteristic 3, and good characteristic p > 3.
 Node.js 22.18 or newer; no runtime dependencies.
 
 ```sh
@@ -23,6 +22,7 @@ const G2 = rootdatum('G2');
 unipotentValues(G2, 7).scalar[2]; // [5719n, -112n, 7n, 28n, -14n, 14n, 0n]
 greenTable(G2, 5).scalar[6]; // [0n, 0n, 0n, -25n, 25n, -25n, 0n]
 greenTable(G2, { qMod3: 2 }).scalar[6][3].toString(); // '-q^2'
+unipotentValues(G2, 2).scalar[4]; // [21n, 5n, 3n, 1n, 1n, -1n, 1n, -1n]
 ```
 
 [Green/value conventions and scope](docs/green-values.md) describe labels,

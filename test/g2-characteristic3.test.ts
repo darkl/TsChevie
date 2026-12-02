@@ -212,7 +212,7 @@ describe('split G2 Green and unipotent tables in characteristic 3', () => {
       expect(() => call(G, 6)).toThrow(/prime power/);
       expect(() => call(uc, { qMod3: 1 })).toThrow(/residue branches/);
       expect(() => call(uc, { qMod3: 2 })).toThrow(/residue branches/);
-      expect(() => call(G, 2)).toThrow(/good characteristic/);
+      expect(() => call(uc, 2)).toThrow(/characteristic/);
     }
     expect(() => table.specialize(7)).toThrow(/characteristic/);
     expect(() => cyclotomicGreenTable(G, { qMod3: 2 }).specialize(7)).toThrow(/residue branch/);

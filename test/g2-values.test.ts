@@ -170,8 +170,7 @@ describe('split G2 Green and unipotent values in good characteristic', () => {
   });
 
   it('enforces upstream generic normalization and characteristic boundaries', () => {
-    expect(() => unipotentClasses(G, 2)).toThrow(/good characteristic/);
-    for (const field of [2, 4]) expect(() => greenTable(G, field)).toThrow(/good characteristic/);
+    expect(() => greenTable(G).specialize(4)).toThrow(/unipotentClasses.*2/);
     const uc = unipotentClasses(G, 5);
     expect(unipotentValues(uc, 25).characteristic).toBe(5);
     expect(() => unipotentValues(uc, 7)).toThrow(/characteristic/);

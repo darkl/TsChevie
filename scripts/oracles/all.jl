@@ -2,5 +2,6 @@
 include(joinpath(@__DIR__, "chevie.jl"))
 include(joinpath(@__DIR__, "green.jl"))
 include(joinpath(@__DIR__, "g2.jl"))
+include(joinpath(@__DIR__, "g2-characteristic2.jl"))
 include(joinpath(@__DIR__, "g2-characteristic3.jl"))
 include(joinpath(@__DIR__, "cyclotomic3.jl"))

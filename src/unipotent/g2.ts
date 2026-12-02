@@ -10,7 +10,7 @@ import type { UnipotentClass, UnipotentFamily } from './family.js';
 
 // The first six rows are the principal Springer series; the seventh is cuspidal.
 // Columns expand the subregular S3 local systems using its character table.
-const X: readonly (readonly LaurentPolynomial[])[] = [
+export const characterSheaves: readonly (readonly LaurentPolynomial[])[] = [
   [ONE, ONE, ONE, ONE, ONE, ONE, ONE],
   [q.pow(6), ZERO, ZERO, ZERO, ZERO, ZERO, ZERO],
   [q.pow(3), ZERO, q, q.mul(2), ZERO, q.neg(), ZERO],
@@ -45,7 +45,7 @@ for (let i = 0; i < 8; i++)
   for (let j = 0; j < 8; j++) fourier[familyIndices[i]][familyIndices[j]] = s3Fourier[i][j];
 
 function combination(weights: readonly number[], column: number): LaurentPolynomial {
-  return weights.reduce((sum, weight, i) => sum.add(X[i][column].mul(weight)), ZERO);
+  return weights.reduce((sum, weight, i) => sum.add(characterSheaves[i][column].mul(weight)), ZERO);
 }
 const principalGreen = Object.freeze(
   Array.from({ length: 6 }, (_, j) =>
@@ -62,7 +62,7 @@ const principalGreen = Object.freeze(
 function valueData(cuspidalSign: 1 | -1) {
   const green = Object.freeze([
     ...principalGreen,
-    Object.freeze(X[6].map((p) => p.mul(cuspidalSign))),
+    Object.freeze(characterSheaves[6].map((p) => p.mul(cuspidalSign))),
   ]);
   // Ucl.jl documents the negative cuspidal Frobenius trace for q == -1 mod 3.
   // Apply it to the character-sheaf row before the same Fourier transform.
@@ -115,7 +115,9 @@ export const CYCLOTOMIC_G2_MESSAGE =
 function requireSupportedCharacteristic(p: number): void {
   if (p === 3) throw new RangeError(CYCLOTOMIC_G2_MESSAGE);
   if (p === 2)
-    throw new RangeError('G2 value tables currently require good characteristic (p > 3)');
+    throw new RangeError(
+      'G2 characteristic 2 requires characteristic-specific classes; use unipotentClasses(group, 2)',
+    );
 }
 
 export class G2UnipotentFamily implements UnipotentFamily {

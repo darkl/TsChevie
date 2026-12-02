@@ -4,6 +4,7 @@ import { repository, run } from './package-consumer.mjs';
 import { compareOracle } from './compare-parity.mjs';
 import { compareGreenOracle } from './compare-green-parity.mjs';
 import { compareG2Oracle } from './compare-g2-parity.mjs';
+import { compareCharacteristic2Oracle } from './compare-g2-characteristic2-parity.mjs';
 import { compareCharacteristic3Oracle } from './compare-g2-characteristic3-parity.mjs';
 import { compareCyclotomicOracle } from './compare-cyclotomic3-parity.mjs';
 const project = process.env.CHEVIE_JULIA_PROJECT;
@@ -23,5 +24,6 @@ if (process.env.CHEVIE_PARITY_OUTPUT) await writeFile(process.env.CHEVIE_PARITY_
 await compareOracle(output);
 await compareGreenOracle(output);
 await compareG2Oracle(output);
+await compareCharacteristic2Oracle(output);
 await compareCharacteristic3Oracle(output);
 await compareCyclotomicOracle(output);
