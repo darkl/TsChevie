@@ -1,18 +1,18 @@
 # Initial inventory
 
-The target at `c626974` contained only its MIT LICENSE; it had no package,
+The initial public checkout contained only its MIT LICENSE; it had no package,
 public entry point, tests, CI, or runtime code.
 
-The read-only reference at `8fa3445f34c594f1db74fa43669b6c6f18e56a43` contains:
+The supplied legacy port was inventoried without modification:
 
 | Area | Runtime modules | Test files | TypeScript lines including tests |
 | --- | ---: | ---: | ---: |
-| Part1: algebra and combinatorics | 8 | 3 | 4,603 |
-| Part2: reflection groups | 12 | 8 | 11,017 |
-| Part3: characters and Hecke algebras | 13 | 13 | 20,096 |
-| Part4: Kazhdan–Lusztig theory | 1 | 1 | 1,446 |
-| PartUnipotent | 38 | 94 | 93,886 |
-| DynamicOperators | 1 | 0 | separate root module |
+| Algebra and combinatorics | 8 | 3 | 4,603 |
+| Reflection groups | 12 | 8 | 11,017 |
+| Characters and Hecke algebras | 13 | 13 | 20,096 |
+| Kazhdan–Lusztig theory | 1 | 1 | 1,446 |
+| Unipotent theory | 38 | 94 | 93,886 |
+| Arithmetic dispatch | 1 | 0 | separate root module |
 
 There are 107 JSON fixtures beneath these areas, plus root-level JSON files.
 The reference has a Vitest 4 lockfile but no root license, TypeScript build,

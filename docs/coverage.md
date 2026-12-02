@@ -2,22 +2,20 @@
 
 ## Read-only reference baseline
 
-Reference commit: `8fa3445f34c594f1db74fa43669b6c6f18e56a43`.
 The complete existing suite was run from an isolated copy with Node 24.22.3,
 the checked-in dependency lockfile, `--run --maxWorkers=2 --reporter=dot`.
 
 - 116 of 119 files passed; 5,226 tests passed, 72 skipped, 2 timed out.
-- `CentralizerFormatting.test.ts` and `UnipotentClasses.ui.test.ts` cannot load
-  the external UI module `components/FiniteGroupsLieType/LieTypeFormSetup`,
+- Two UI integration suites cannot load an external formatting module,
   which is absent from the supplied checkout.
-- `UniChars.test.ts`: the A3 and A6 `almostCharacter` cases exceeded their
+- The A3 and A6 almost-character cases exceeded their
   existing 5-second timeout on this shared computer. This is not a measured
   mathematical disagreement.
 - Duration: 384.63 seconds. The first run's JSON report failed with `ENOSPC`;
   the repeat used this task's workspace volume and preserved the above result.
 
 The baseline records existing behavior; it does not specify correct root data.
-In particular, existing TypeScript/Python root datum support is incomplete.
+In particular, legacy root datum support is incomplete.
 
 ## First milestone scope
 

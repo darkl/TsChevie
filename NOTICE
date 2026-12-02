@@ -6,7 +6,7 @@ Copyright (c) 2025 Jean Michel <jean.michel@imj-prg.fr> and contributors,
 under the MIT license reproduced in LICENSES/Chevie.jl.txt.
 Individual upstream notices are retained with the relevant adaptations.
 
-The private coxeter-ts reference and its PyCox-derived core are not bundled.
+The legacy PyCox-derived implementation is not bundled.
 PyCox is Copyright (C) 2011-2014 Meinolf Geck, GPL-3.0-or-later.
 It is used only as a local behavioral comparison; this notice grants no
 permission to relicense or transplant that implementation.
