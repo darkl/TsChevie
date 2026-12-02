@@ -18,7 +18,7 @@ export class LaurentPolynomial {
     this.coefficients = Object.freeze(c.slice(first, last));
     this.valuation = first === last ? 0 : valuation + first;
     if (
-      (!this.isZero && !Number.isSafeInteger(this.valuation + this.coefficients.length - 1)) ||
+      (!this.isZero && !Number.isSafeInteger(this.valuation + (this.coefficients.length - 1))) ||
       !Number.isSafeInteger(this.valuation)
     )
       throw new RangeError('Polynomial valuation exceeds safe precision');
@@ -32,7 +32,7 @@ export class LaurentPolynomial {
     return this.coefficients.length === 0;
   }
   get degree(): number {
-    return this.isZero ? -Infinity : this.valuation + this.coefficients.length - 1;
+    return this.isZero ? -Infinity : this.valuation + (this.coefficients.length - 1);
   }
   coefficient(exponent: number): bigint {
     return this.coefficients[exponent - this.valuation] ?? 0n;

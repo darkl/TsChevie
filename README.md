@@ -25,10 +25,17 @@ greenTable(G2, { qMod3: 2 }).scalar[6][3].toString(); // '-q^2'
 ```
 
 [Green/value conventions and scope](docs/green-values.md) describe labels,
-characteristics, exact arithmetic, and current limits. Characteristic-3 G₂ remains
-unsupported; its exact coefficient requirements are recorded in the coverage
-inventory. The package also provides
+characteristics, exact arithmetic, and current limits. Exact Q(ζ₃) scalar and
+Laurent arithmetic is available; characteristic-3 G₂ tables still require a
+scalar-aware table API and family implementation. The package also provides
 finite crystallographic Coxeter operations and full integral root data.
+
+```ts
+import { CyclotomicLaurentPolynomial, zeta3, q } from 'tschevie';
+
+zeta3.pow(3).toBigInt(); // 1n
+CyclotomicLaurentPolynomial.of(q).sub(zeta3).evaluate(3).toJSON(); // { a: '3', b: '-1' }
+```
 
 Import from `tschevie`, `tschevie/coxeter`, `tschevie/rootdata`, or `tschevie/unipotent`. All root,
 word, generator, and coweight indices are **zero based**. Matrices act on row

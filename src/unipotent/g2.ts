@@ -112,7 +112,7 @@ const geometricClasses = Object.freeze(
 function requireSupportedCharacteristic(p: number): void {
   if (p === 3)
     throw new RangeError(
-      'G2 characteristic 3 requires exact Q(zeta3) scalars and Laurent polynomials; value tables currently require good characteristic (p > 3)',
+      'G2 characteristic 3 requires cyclotomic value-table support and characteristic-specific class data; value tables currently require good characteristic (p > 3)',
     );
   if (p === 2)
     throw new RangeError('G2 value tables currently require good characteristic (p > 3)');

@@ -5,6 +5,7 @@ import { compareOracle } from './compare-parity.mjs';
 import { compareGreenOracle } from './compare-green-parity.mjs';
 import { compareG2Oracle } from './compare-g2-parity.mjs';
 import { inspectCharacteristic3Oracle } from './inspect-g2-characteristic3.mjs';
+import { compareCyclotomicOracle } from './compare-cyclotomic3-parity.mjs';
 const project = process.env.CHEVIE_JULIA_PROJECT;
 if (!project)
   throw new Error(
@@ -23,3 +24,4 @@ await compareOracle(output);
 await compareGreenOracle(output);
 await compareG2Oracle(output);
 await inspectCharacteristic3Oracle(output);
+await compareCyclotomicOracle(output);

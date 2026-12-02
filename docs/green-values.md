@@ -38,6 +38,28 @@ access. Type A still returns integer polynomials. Rational polynomial JSON
 coefficients are reduced fraction strings such as `"1/3"`; `numerator` and
 `denominator` retain the exact common-denominator representation.
 
+`Cyclotomic3` and `CyclotomicLaurentPolynomial` provide separate exact arithmetic
+over Q(ζ₃). A scalar stores rational coordinates `a + b*ζ3`, reduced by
+ζ₃²+ζ₃+1=0, and supports addition, multiplication, division, integer powers,
+conjugation, and norms. The Laurent type supports exact polynomial division,
+negative valuations, coefficient conjugation, and exact evaluation. Its `of`
+constructor lifts the existing integer and rational Laurent polynomials. JSON
+uses canonical rational strings in `{ a, b }` coordinates.
+
+```ts
+import { Cyclotomic3, CyclotomicLaurentPolynomial, Rational } from 'tschevie';
+
+const p = new CyclotomicLaurentPolynomial([new Cyclotomic3(new Rational(-2, 3), -1)], 1);
+p.evaluate(3).toJSON(); // { a: '-2', b: '-3' }
+```
+
+Scalar `toRational()` and `toBigInt()` check representability and reject non-rational or
+nonintegral results. Number inputs must be safe integers; fractions use
+`Rational`. All arithmetic uses bigint fractions without floating-point
+approximations. The existing `Rational`, `ValuePolynomial`, and bigint numeric
+table contracts are unchanged. The new arithmetic covers Q(ζ₃). Arbitrary
+cyclotomic conductors remain deferred.
+
 The existing dependency path was traced through the unipotent dispatcher,
 intersection-cohomology tables, tensor products and fake degrees, the Green
 algorithm, character data, and Laurent arithmetic. The PyCox-derived Green
@@ -92,8 +114,10 @@ entries, including class sizes and rational class labels.
 
 Characteristics 2 and 3 change the class/Springer data and remain rejected.
 The characteristic-3 reference has non-real Q(ζ₃) entries, including 3ζ₃ and
-−2−3ζ₃ at q=3. Exact cyclotomic scalars, Laurent coefficients, and a compatible
-numeric value type are prerequisites for that implementation. Its six geometric
+−2−3ζ₃ at q=3. The exact scalar and Laurent arithmetic is available through
+the separate cyclotomic types. A compatible numeric value-table contract and the
+characteristic-specific family implementation remain prerequisites. Its six
+geometric
 and nine rational classes and complete reference tables are characterized in
 [the coverage inventory](coverage.md#characteristic-3-g₂-reference-checkpoint).
 The installed API reports the missing dependency; this reference inventory does

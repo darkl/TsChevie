@@ -39,5 +39,6 @@ describe('exact Laurent arithmetic needed by Green tables', () => {
     expect(q.pow(0).equals(1)).toBe(true);
     expect(() => q.pow(-1)).toThrow();
     expect(() => new LaurentPolynomial([1], 0.5)).toThrow();
+    expect(() => new LaurentPolynomial([1, 1], Number.MAX_SAFE_INTEGER)).toThrow(/precision/);
   });
 });

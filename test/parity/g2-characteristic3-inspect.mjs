@@ -2,7 +2,15 @@
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Rational, rootdatum, greenTable, unipotentValues, unipotentClasses } from 'tschevie';
+import {
+  Rational,
+  Cyclotomic3,
+  CyclotomicLaurentPolynomial,
+  rootdatum,
+  greenTable,
+  unipotentValues,
+  unipotentClasses,
+} from 'tschevie';
 
 const records = JSON.parse(readFileSync(process.argv[2], 'utf8'));
 const generic = records.find((row) => row.fieldSize === 'symbolic');
@@ -45,7 +53,7 @@ function fraction(value) {
   return result;
 }
 // Verify each coordinate's specialization independently with public rational arithmetic.
-// A pair here is an oracle interchange format, not a public cyclotomic scalar type.
+// The coordinate calculation is independent of the cyclotomic polynomial evaluation.
 function evaluate(poly, q) {
   assert(Number.isSafeInteger(poly.valuation));
   let a = new Rational(0),
@@ -64,6 +72,20 @@ function evaluate(poly, q) {
   }
   return { a: a.toString(), b: b.toString() };
 }
+const lift = (p) =>
+  new CyclotomicLaurentPolynomial(
+    p.coefficients.map((c) => new Cyclotomic3(fraction(c.a), fraction(c.b))),
+    p.valuation,
+  );
+const lifted = {
+  green: generic.green.map((row) => row.map(lift)),
+  unipotent: generic.unipotent.map((row) => row.map(lift)),
+  classSizes: generic.classSizes.map(lift),
+};
+for (const kind of ['green', 'unipotent'])
+  for (let i = 0; i < generic[kind].length; i++)
+    for (let j = 0; j < 9; j++) assert.deepEqual(lifted[kind][i][j].toJSON(), generic[kind][i][j]);
+for (let j = 0; j < 9; j++) assert.deepEqual(lifted.classSizes[j].toJSON(), generic.classSizes[j]);
 let entries = 0,
   specializations = 0;
 const G = rootdatum('G2');
@@ -117,11 +139,13 @@ for (const row of records) {
           evaluate(generic[kind][i][j], q),
           `q=${q}: ${kind}[${i},${j}]`,
         );
+        assert.deepEqual(lifted[kind][i][j].evaluate(q).toJSON(), row[kind][i][j]);
         specializations++;
       }
   }
   for (let j = 0; j < 9; j++) {
     assert.deepEqual(row.classSizes[j], evaluate(generic.classSizes[j], q));
+    assert.deepEqual(lifted.classSizes[j].evaluate(q).toJSON(), row.classSizes[j]);
     specializations++;
   }
   const order = q ** 6n * (q ** 6n - 1n) * (q ** 2n - 1n);
@@ -149,12 +173,12 @@ for (const row of records) {
   assert.deepEqual(row.unipotent[8][6], { a: String((-2n * q) / 3n), b: String(-q) });
   assert.deepEqual(row.unipotent[8][7], { a: String(q / 3n), b: String(q) });
   for (const table of [greenTable, unipotentValues])
-    assert.throws(
-      () => table(G, q),
-      /characteristic 3 requires exact Q\(zeta3\) scalars and Laurent polynomials/,
-    );
+    assert.throws(() => table(G, q), /characteristic 3 requires cyclotomic value-table support/);
 }
-assert.throws(() => unipotentClasses(G, 3), /characteristic 3 requires exact Q\(zeta3\)/);
+assert.throws(
+  () => unipotentClasses(G, 3),
+  /characteristic 3 requires cyclotomic value-table support/,
+);
 console.log(
-  `Characteristic-3 G2 reference inventory verified: ${records.length} cases, ${entries} exact reference entries, ${specializations} independent specialization checks; installed API reports the missing Q(zeta3) dependency. Characteristic-3 value support remains unimplemented.`,
+  `Characteristic-3 G2 reference inventory verified: ${records.length} cases, ${entries} exact reference entries, ${specializations} independent specialization checks; cyclotomic polynomial arithmetic matches every reference specialization; installed API reports the remaining value-table dependency. Characteristic-3 value support remains unimplemented.`,
 );

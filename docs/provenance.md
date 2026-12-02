@@ -37,3 +37,11 @@ Its exact reference coordinates, class labels, and Springer metadata are exporte
 only to temporary comparison artifacts. The small regression identities follow
 `src/Ucl.jl` and `src/tbl/weylg2.jl`, with the existing license and source credits
 retained. No characteristic-3 runtime table collection is transplanted.
+
+The Q(ζ₃) scalar and Laurent arithmetic is an original implementation of the
+relation ζ₃²+ζ₃+1=0, using the existing exact rational type. Its live oracle runs
+[CyclotomicNumbers.jl](https://github.com/jmichel7/CyclotomicNumbers.jl) and
+[LaurentPolynomials.jl](https://github.com/jmichel7/LaurentPolynomials.jl) through the pinned public
+Chevie.jl environment; no implementation source from those libraries is
+transplanted. The characteristic-3 reference coordinates verify the coefficient
+representation and all checked specializations.
