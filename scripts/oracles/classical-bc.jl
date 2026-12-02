@@ -15,8 +15,8 @@ bc_poly(x::Mvp)=bc_poly(Pol(x))
 bc_poly(x::Pol)=iszero(x) ? bc_poly(0) : Dict("coefficients"=>bc_coeff.(coefficients(x)),"valuation"=>valuation(x))
 bc_value(x::Mvp,q)=BigInt(scalar(x(q=BigInt(q))))
 bc_value(x::Number,q)=BigInt(x)
-function bc_cases()
-  for (family,n) in [(:pso,5),(:psp,4),(:pso,7),(:psp,6),(:pso,9),(:psp,8),(:pso,11),(:psp,10),(:psp,12),(:csp,4),(:csp,6)]
+function bc_cases(groups=[(:pso,5),(:psp,4),(:pso,7),(:psp,6),(:pso,9),(:psp,8),(:pso,11),(:psp,10),(:psp,12),(:csp,4),(:csp,6)]; prefix="TSCHEVIE_BC ", fields=[3,5,27,49])
+  for (family,n) in groups
     W=rootdatum(family,n);uc=UnipotentClasses(W)
     g=GreenTable(uc;q=Mvp(:q),classes=true);u=UnipotentValues(uc;q=Mvp(:q),classes=true)
     common=Dict("family"=>string(family),"dimension"=>n,
@@ -29,10 +29,10 @@ function bc_cases()
       "torusBipartitions"=>[classinfo(ss[:relgroup]).classparams for ss in uc.springerseries],
       "greenRows"=>size(g.scalar,1),"unipotentRows"=>size(u.scalar,1))
     row=copy(common);row["fieldSize"]="symbolic";row["green"]=bc_poly.(g.scalar);row["unipotent"]=bc_poly.(u.scalar);row["classSizes"]=bc_poly.(g.cardClass)
-    println("TSCHEVIE_BC "*bc_json(row));flush(stdout)
-    for q in [3,5,27,49]
+    println(prefix*bc_json(row));flush(stdout)
+    for q in fields
       row=copy(common);row["fieldSize"]=string(q);row["green"]=string.(bc_value.(g.scalar,Ref(q)));row["unipotent"]=string.(bc_value.(u.scalar,Ref(q)));row["classSizes"]=string.(bc_value.(g.cardClass,Ref(q)))
-      println("TSCHEVIE_BC "*bc_json(row));flush(stdout)
+      println(prefix*bc_json(row));flush(stdout)
     end
   end
 end

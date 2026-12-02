@@ -29,3 +29,24 @@ it('uses the specified Q(zeta3) basis and exact Laurent exponents', () => {
     ]),
   ).toEqual([]);
 });
+
+it('rejects assigning fork provenance to an upstream fixture', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { verifyFixtureInventory, forkRevision, forkUrl } = await import('./fixtures/verify.mjs');
+  const fixture = JSON.parse(
+    readFileSync(new URL('./fixtures/oracles/classical-bc.json', import.meta.url), 'utf8'),
+  );
+  fixture.source.revision = forkRevision;
+  fixture.source.url = forkUrl;
+  expect(() => verifyFixtureInventory('classical-bc.json', fixture)).toThrow();
+});
+
+it('rejects an unrelated source URL even when the fixture revision is recognized', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { verifyFixtureInventory } = await import('./fixtures/verify.mjs');
+  const fixture = JSON.parse(
+    readFileSync(new URL('./fixtures/oracles/classical-bc.json', import.meta.url), 'utf8'),
+  );
+  fixture.source.url = 'https://example.invalid/unverified';
+  expect(() => verifyFixtureInventory('classical-bc.json', fixture)).toThrow();
+});

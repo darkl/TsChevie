@@ -28,7 +28,7 @@ Chevie.jl and are checked independently below.
 | Central tori               | Rectangular and empty root matrices, saturated central character/cocharacter lattices, coupled central directions                                                              | GL3, even GPin, CE6/CE7, products, and nontrivial pure torus actions                                                                                                      |
 | Frobenius                  | Positive-chamber normalization, full ambient action, paired cocharacter action, inverse root permutation                                                                       | Triality, unitary groups, twisted classical/exceptional forms, central actions, and finite-order tori                                                                     |
 
-The unit suite has 489 tests. V8 coverage includes every implementation module:
+The unit suite has 502 tests. V8 coverage includes every implementation module:
 **96.61% lines, 95.71% statements, 97.61% functions, 90.68% branches**.
 CI enforces minimums of 90/85/85/80 percent respectively. Live oracle checks
 are separate from these unit coverage figures. The documentation gate follows
@@ -65,11 +65,14 @@ passes the same fixture checks after installation in a separate consumer.
 | G₂, characteristic 2 and both q residues           |    14 |              2 |
 | G₂, characteristic 3                               |     8 |              1 |
 | Split D, D₄–D₈ and conformal orthogonal cases      |    42 |              7 |
-| Total                                              |   269 |             45 |
+| Higher B/C from the public fork, B₆/C₇             |    10 |              2 |
+| Total                                              |   279 |             47 |
 
-All 227 earlier value cases are retained exactly; D adds 42. The installed
-fixture check performs 64,716 symbolic polynomial comparisons and 373,148
-nonzero exact coefficient comparisons, including class-size polynomials.
+All 269 original upstream cases are retained exactly; the fork adds ten.
+The installed fixture check performs 105,120 symbolic polynomial comparisons
+and 619,928 nonzero exact coefficient comparisons, including class-size
+polynomials. The original upstream cases account for 64,716 polynomial and
+373,148 coefficient comparisons.
 Every file records the pinned upstream revision, case parameters and row/column
 conventions. Rational signs and denominators are normalized; exponents are
 sorted and zeros omitted. Q(ζ₃) coefficients use the declared exact basis and
@@ -95,16 +98,16 @@ It runs in the same loaded reference process as the original type A checks.
 
 B/C providers supply signed Weyl characters, Springer data, component character
 expansions and classical Fourier families to the shared Green kernel. There is
-no fixed-rank provider or table ladder. The measured scope includes B₂–B₅,
-C₂–C₆, and CSP₄/CSP₆ with split central tori. B₄ and B₅ exercise nonprincipal
+no fixed-rank provider or table ladder. The measured scope includes B₂–B₆,
+C₂–C₇, and CSP₄/CSP₆ with split central tori. B₄ and B₅ exercise nonprincipal
 Springer series of relative ranks zero and one; C₆ exercises a nonprincipal
 series. Complete symbolic matrices, rational class indices and sizes agree
 with pinned Chevie.jl; numeric q=3,5,27,49 supplement the coefficient checks.
 The q=49 cases are outside the interpolation samples. Rank-two q=3 matrices,
 exact signed-character and Fourier orthogonality, independent Steinberg and
 trivial-character identities, flag counts, and total unipotent counts are
-regression tests. Higher B/C ranks, characteristic 2, disconnected centers
-and twisted values remain outside measured coverage.
+regression tests. Ranks beyond B₆/C₇, characteristic 2, disconnected centers
+and twisted values remain outside measured TypeScript coverage.
 
 The 55 B/C cases are committed in `test/fixtures/oracles/classical-bc.json`.
 The unit suite and an isolated installed-package consumer compare 19,319
@@ -114,6 +117,22 @@ records upstream revision, input parameters and row/column conventions.
 The sparse schema also supports exact Q(ζ₃) coordinates; its normalization
 regressions cover equivalent reordered expressions and negative exponents.
 See [fixture generation](../test/fixtures/README.md) for the separate Julia step.
+
+The additional B₆/C₇ file uses the public MIT
+[Chevie.jl fork at a0a6890](https://github.com/darkl/Chevie.jl/tree/a0a6890387c924be4e12cf6857c9ede87456be10).
+It contains complete symbolic tables and q=3,5,27,125 for PSO₁₃ and PSp₁₄,
+with 40,404 polynomial and 246,780 exact coefficient comparisons. The q=125
+values are held out from interpolation. These ranks extend the measured range;
+no odd-characteristic rank cap was removed from the TypeScript implementation.
+
+The fork also supplies Harish-Chandra indices for nonprincipal classical
+Springer series in characteristic 2. A live reference probe computes complete
+unipotent values for B₃, C₄ and D₅ at q=2, where the original pinned reference
+reports “not implemented.” All three fork tables have integral entries and
+class sizes summing to q^(2N), with N the number of positive roots. These probes
+establish an oracle for future work; they are **not TypeScript support** or
+committed parity fixtures. Characteristic-dependent Springer and component-group
+data remain necessary before those cases can enter the public value API.
 
 ## Rank-generic split D
 

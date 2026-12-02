@@ -43,14 +43,16 @@ entry points. See [table conventions and examples](docs/green-values.md).
 | Value family | Implemented domain                                   | Complete symbolic tables checked against Chevie.jl |
 | ------------ | ---------------------------------------------------- | -------------------------------------------------- |
 | Split A      | Arbitrary rank, connected center                     | GL₂–GL₉, PGL₂–PGL₈ and PGL₁₀                       |
-| Split B/C    | Arbitrary rank, odd characteristic, connected center | B₂–B₅, C₂–C₆, CSP₄/CSP₆                            |
+| Split B/C    | Arbitrary rank, odd characteristic, connected center | B₂–B₆, C₂–C₇, CSP₄/CSP₆                            |
 | Split D      | Arbitrary rank, odd characteristic, connected center | D₄–D₈, CSO₈/CSO₁₀                                  |
 | Split G₂     | Characteristics 2, 3 and p > 3                       | All supported characteristic and q-mod-3 branches  |
 
 Classical families have no fixed rank cap; larger full tables cost more and
 ranks beyond the measured range remain unverified. Committed oracle fixtures
-cover 269 cases, including 45 symbolic cases. Tests compare exact coefficients,
+cover 279 cases, including 47 symbolic cases. Tests compare exact coefficients,
 Laurent exponents, class sizes and labels; numeric evaluations are supplemental.
+B₆/C₇ fixtures use a separately pinned public Chevie.jl fork; the original
+upstream fixtures are retained.
 Twisted value tables, disconnected centers, other exceptional families and
 products with several semisimple factors remain outside this API.
 

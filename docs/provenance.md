@@ -74,3 +74,11 @@ It supplies data to the existing shared Green factorization and classical table
 assembly. The complete D4–D8 and conformal orthogonal oracle fixtures are generated
 by the explicit `scripts/oracles/classical-d.jl` job; they are excluded from
 the runtime package. No fixed-rank character or value tables are implementation inputs.
+
+The higher B₆/C₇ fixtures are generated separately by
+`scripts/oracles/classical-bc-higher.jl` from the public
+[darkl/Chevie.jl fork at a0a6890387c924be4e12cf6857c9ede87456be10](https://github.com/darkl/Chevie.jl/tree/a0a6890387c924be4e12cf6857c9ede87456be10).
+The fork retains the upstream MIT license and B/C source notices. Its revision,
+public source URL, exact coefficient basis and conventions are recorded in
+`classical-bc-higher.json`. The 269 original upstream cases retain their source
+pin and contents. No fork implementation code is transplanted in this increment.

@@ -4,17 +4,21 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { repository, run } from './package-consumer.mjs';
 import { canonicalPolynomial } from '../test/fixtures/canonical.mjs';
-import { revision } from '../test/fixtures/verify.mjs';
+import { revision, forkRevision, forkUrl } from '../test/fixtures/verify.mjs';
 const jobs = [
   ['TSCHEVIE_GREEN ', 'type-a.json', 112, 'Q'],
   ['TSCHEVIE_A_FAMILY ', 'type-a-higher.json', 6, 'Q'],
   ['TSCHEVIE_BC ', 'classical-bc.json', 55, 'Q'],
+  ['TSCHEVIE_BC_HIGHER ', 'classical-bc-higher.json', 10, 'Q'],
   ['TSCHEVIE_D ', 'classical-d.json', 42, 'Q'],
   ['TSCHEVIE_G2 ', 'g2-good.json', 32, 'Q'],
   ['TSCHEVIE_G2_P2 ', 'g2-characteristic2.json', 14, 'Q'],
   ['TSCHEVIE_G2_P3 ', 'g2-characteristic3.json', 8, 'Q(zeta3)'],
 ];
+const referenceFor = (file) => (file === 'classical-bc-higher.json' ? forkRevision : revision);
 const conventions = {
+  'classical-bc-higher.json':
+    'Split connected-center B6 and C7 in odd characteristic, from the pinned public MIT fork. The B/C row, Springer, symbol, component-group and rational-class conventions are unchanged. Complete symbolic matrices are primary; q=3,5,27,125 specialize them, with q=125 held out from interpolation.',
   'type-a.json':
     'Split connected-center type A. Rows: symmetric-group partitions in increasing lexicographic order; Green rows are torus cycle types. Columns: geometric Jordan partitions. All indices zero based.',
   'type-a-higher.json':
@@ -46,15 +50,14 @@ export async function writeOracleFixtures(output, { only } = {}) {
   const provenance = output
     .split(/\r?\n/)
     .find((line) => line.startsWith('TSCHEVIE_FIXTURE_SOURCE '));
-  if (
-    !provenance ||
-    JSON.parse(provenance.slice('TSCHEVIE_FIXTURE_SOURCE '.length)).revision !== revision
-  )
-    throw new Error('Fixture output lacks the pinned upstream provenance header');
+  const reference =
+    provenance && JSON.parse(provenance.slice('TSCHEVIE_FIXTURE_SOURCE '.length)).revision;
+  if (![revision, forkRevision].includes(reference) || (only && referenceFor(only) !== reference))
+    throw new Error('Fixture output lacks the required pinned reference provenance header');
   const directory = join(repository, 'test/fixtures/oracles');
   await mkdir(directory, { recursive: true });
   for (const [prefix, file, count, domain] of jobs) {
-    if (only && file !== only) continue;
+    if (referenceFor(file) !== reference || (only && file !== only)) continue;
     const cases = output
       .split(/\r?\n/)
       .filter((line) => line.startsWith(prefix))
@@ -71,15 +74,21 @@ export async function writeOracleFixtures(output, { only } = {}) {
       schema: 'chevie-exact-laurent-v1',
       source: {
         project: 'Chevie.jl',
-        revision,
-        url: `https://github.com/jmichel7/Chevie.jl/tree/${revision}`,
+        revision: reference,
+        url:
+          reference === forkRevision
+            ? forkUrl
+            : `https://github.com/jmichel7/Chevie.jl/tree/${revision}`,
         license: 'MIT',
         notice:
           file === 'classical-d.json'
             ? 'Copyright (c) 2025 Jean Michel and contributors. Type D source: (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.'
             : 'Copyright (c) 2025 Jean Michel and contributors. B/C source: Jean Michel & Goetz Pfeiffer (C) 1994-2012. G2 source credits Meinolf Geck and Jean Michel.',
       },
-      generator: 'scripts/oracles/fixtures.jl',
+      generator:
+        reference === forkRevision
+          ? 'scripts/oracles/classical-bc-higher.jl'
+          : 'scripts/oracles/fixtures.jl',
       coefficientDomain: domain,
       basis: ['1', 'zeta3'],
       relation: 'zeta3^2+zeta3+1=0',
@@ -100,6 +109,8 @@ export async function writeOracleFixtures(output, { only } = {}) {
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const from = process.argv.indexOf('--from'),
     onlyIndex = process.argv.indexOf('--only');
+  const only = onlyIndex >= 0 ? process.argv[onlyIndex + 1] : undefined;
+  const expectedRevision = referenceFor(only);
   let output;
   if (from >= 0) output = await readFile(process.argv[from + 1], 'utf8');
   else {
@@ -109,18 +120,24 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
         'Set CHEVIE_JULIA_PROJECT to the pinned instantiated Chevie.jl checkout, or use --from <exported-output>',
       );
     const actual = run('git', ['rev-parse', 'HEAD'], { cwd: project }).trim();
-    if (actual !== revision) throw new Error(`Expected upstream ${revision}; received ${actual}`);
+    if (actual !== expectedRevision)
+      throw new Error(`Expected reference ${expectedRevision}; received ${actual}`);
     output = run(
       process.env.JULIA ?? 'julia',
       [
         '--startup-file=no',
         `--project=${resolve(project)}`,
-        join(repository, 'scripts/oracles/fixtures.jl'),
+        join(
+          repository,
+          expectedRevision === forkRevision
+            ? 'scripts/oracles/classical-bc-higher.jl'
+            : 'scripts/oracles/fixtures.jl',
+        ),
       ],
       { timeout: 1_200_000, maxBuffer: 128 * 1024 * 1024 },
     );
   }
   await writeOracleFixtures(output, {
-    only: onlyIndex >= 0 ? process.argv[onlyIndex + 1] : undefined,
+    only,
   });
 }

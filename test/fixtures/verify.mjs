@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import { canonicalPolynomial, canonicalCoefficient } from './canonical.mjs';
 export const revision = '00aacd4d90da277a3ea1567802c254d94c052cc9';
+export const forkRevision = 'a0a6890387c924be4e12cf6857c9ede87456be10';
+export const forkUrl = `https://github.com/darkl/Chevie.jl/tree/${forkRevision}`;
 export const fixtureManifest = {
   'classical-bc.json': { cases: 55, symbolic: 11 },
+  'classical-bc-higher.json': { cases: 10, symbolic: 2, revision: forkRevision, url: forkUrl },
   'classical-d.json': { cases: 42, symbolic: 7 },
   'type-a.json': { cases: 112, symbolic: 14 },
   'type-a-higher.json': { cases: 6, symbolic: 2 },
@@ -12,6 +15,13 @@ export const fixtureManifest = {
 };
 export const fixtureFiles = Object.keys(fixtureManifest);
 export function verifyFixtureInventory(file, fixture) {
+  const expected = fixtureManifest[file];
+  assert.equal(fixture.source.revision, expected.revision ?? revision);
+  assert.equal(
+    fixture.source.url,
+    expected.url ?? `https://github.com/jmichel7/Chevie.jl/tree/${revision}`,
+  );
+  assert.equal(fixture.source.license, 'MIT');
   assert.equal(fixture.cases.length, fixtureManifest[file].cases);
   assert.equal(
     fixture.cases.filter((e) => e.fieldSize === 'symbolic').length,
@@ -31,7 +41,13 @@ function comparePolynomial(actual, expected, label) {
   assert.deepEqual(canonicalPolynomial(actual), canonical, label);
 }
 export function verifyFixtureCase(api, fixture, e) {
-  assert.equal(fixture.source.revision, revision);
+  const reference = fixture.source.revision;
+  assert([revision, forkRevision].includes(reference), 'Unrecognized fixture reference revision');
+  assert.equal(
+    fixture.source.url,
+    reference === forkRevision ? forkUrl : `https://github.com/jmichel7/Chevie.jl/tree/${revision}`,
+  );
+  assert.equal(fixture.source.license, 'MIT');
   assert.equal(fixture.schema, 'chevie-exact-laurent-v1');
   const G = e.family ? api.rootdatum(e.family, e.dimension) : api.rootdatum('G2');
   const uc = api.unipotentClasses(G, e.characteristic ?? 0),

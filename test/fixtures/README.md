@@ -6,7 +6,11 @@ Chevie.jl is MIT licensed; its copyright and license are preserved in
 [LICENSES/Chevie.jl.txt](../../LICENSES/Chevie.jl.txt). B/C source retains
 Jean Michel & Goetz Pfeiffer (C) 1994-2012; the G₂ data credit Meinolf Geck
 and Jean Michel. Type D retains (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer
-1994-2001. All 269 value cases are retained across seven files, including 45 symbolic cases.
+1994-2001. All 269 original value cases are retained across seven files.
+The separate `classical-bc-higher.json` adds ten cases from the public MIT
+[Chevie.jl fork at a0a6890387c924be4e12cf6857c9ede87456be10](https://github.com/darkl/Chevie.jl/tree/a0a6890387c924be4e12cf6857c9ede87456be10),
+whose license and B/C source notices are unchanged. Together the eight files
+contain 279 cases, including 47 symbolic cases.
 Each file records source revision, case parameters, coefficient
 domain, and row/column and Frobenius conventions.
 
@@ -49,3 +53,19 @@ cases and q=3,5,27,49,125 for each group. The q=125 specialization is outside
 the interpolation sample range. Periodic symbol indices, split Weyl class
 indices, very-even +/− classes, component labels and full Springer correspondence
 are explicit metadata. The D8 case exercises a nonprincipal Springer series.
+
+`classical-bc-higher.json` contains complete PSO₁₃ (B₆) and PSp₁₄ (C₇)
+tables: two symbolic cases and q=3,5,27,125 for each group. The q=125 cases
+are held out from interpolation. Generate only this file using an instantiated
+checkout of the separately pinned fork:
+
+```sh
+CHEVIE_JULIA_PROJECT=/path/to/pinned-fork npm run fixtures:generate -- --only classical-bc-higher.json
+```
+
+This runs `scripts/oracles/classical-bc-higher.jl`. To reuse a warm Julia process,
+include that fixed script and save its output, then import it with
+`npm run fixtures:generate -- --from /path/to/output --only classical-bc-higher.json`.
+The importer validates the recorded source pin and never relabels the original
+upstream fixtures as fork outputs. The two references use the same canonical
+coefficient schema and exact comparison code.
