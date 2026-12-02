@@ -1,7 +1,7 @@
 {
   "name": "tschevie",
   "version": "0.1.0",
-  "description": "Green functions, unipotent values, and typed root data for CHEVIE",
+  "description": "A TypeScript library for computational Lie theory, inspired by CHEVIE",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -62,6 +62,7 @@
     "fixtures:classical-metadata": "node scripts/generate-classical-metadata-fixtures.mjs",
     "fixtures:orthogonal": "node scripts/generate-orthogonal-fixtures.mjs",
     "fixtures:spin": "node scripts/generate-spin-fixtures.mjs",
+    "fixtures:spin-descent": "node scripts/generate-spin-descent-fixtures.mjs",
     "test:quality": "node scripts/test-source-quality.mjs"
   },
   "devDependencies": {

@@ -124,3 +124,11 @@ public MIT fork by `scripts/oracles/spin-class-records.jl`. Raw component models
 remain unchanged, including their documented disagreement with independent
 cyclic-order-four calculations; unverified Springer and rational labels are not
 published as implemented API data.
+
+The component-center and rational-count extension is independently implemented
+from the same Clifford relations and the F-twisted conjugacy definition. Its
+64 exact field cases are generated from the pinned public MIT fork by
+`scripts/oracles/spin-descent.jl`. The source center and count discrepancies
+remain intact. Natural Clifford multiplication and full integral center
+quotients provide separate regression expectations; reference labels and
+unverified character tables remain outside the public class metadata.

@@ -160,6 +160,32 @@ its output and run `npm run fixtures:spin -- --from /path/to/output`. The source
 pin is the same public MIT fork as the classical metadata fixtures. Existing
 Spin inventory and contrast fixtures remain unchanged.
 
+`spin-descent.json` adds 64 **field-parity** cases in `chevie-spin-descent-v1`:
+split Spin₇/Spin₉/Spin₁₀/Spin₁₂/Spin₁₄/Spin₁₆/Spin₁₈, half-spin₈/half-spin₁₂/
+half-spin₁₆, and order-two Spin₈–Spin₁₈ twists, at q=3,9,5,25. Exact integer
+histograms store sorted `[element order, multiplicity]` pairs. Geometric
+component groups are taken from the underlying split datum before Frobenius
+filtering; the field-selected groups and rational labels are retained separately.
+
+`verify-spin-descent.mjs` compares full input matrices, partitions, names,
+geometric component orders, center histograms and rational counts through the
+installed API. Its literal exception list identifies the cyclic centers that
+the source models as C₂ × C₂, including the nonabelian Spin₁₈ support (9,5,3,1).
+The 200 center contrasts and 25 split q=3 count contrasts have independent
+Clifford expectations; all other values in the comparison fields must match.
+The raw source labels and whole-group element-order histograms are reference
+fields. Matching centers and counts does not validate a group isomorphism or
+rational-label correspondence.
+
+```sh
+CHEVIE_JULIA_PROJECT=/path/to/pinned-fork npm run fixtures:spin-descent
+```
+
+To reuse a warm process, include `scripts/oracles/spin-descent.jl`, save its
+output and run `npm run fixtures:spin-descent -- --from /path/to/output`.
+The importer verifies the revision, schema and complete 64-case matrix size.
+The ordinary tests and CI consume the committed JSON.
+
 ## Fixture status and independent checks
 
 A `parity` fixture checks the public fields described by its schema. A

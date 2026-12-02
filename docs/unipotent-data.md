@@ -5,7 +5,8 @@ or exceptional label, class dimension, Springer-fiber dimension `dimBu`, and the
 order of the geometric centralizer component group. Supported B/C/D forms
 also expose `springerSeries`, `closureCovers`, `rationalClasses` and
 `rationalClassNames`. For odd-characteristic Spin and half-spin, use the geometric
-records and `closureCovers`. Order-two type D cosets retain Frobenius-stable classes.
+records, `closureCovers` and `rationalClassCounts(q)`. Order-two type D cosets
+retain Frobenius-stable classes.
 Classical metadata is computed directly from partitions and Springer symbols;
 value-table calculations are deferred until requested. The [coverage matrix](#coverage-matrix)
 lists available metadata by form and characteristic.
@@ -81,8 +82,9 @@ All class, component-character, Levi and series indices are zero based.
   `componentGroupInvariantFactors` supplies the cyclic
   factors of the supported abelian groups; an empty list denotes the trivial group.
   Odd-characteristic Spin and half-spin additionally report `componentGroupIsAbelian`.
-  For nonabelian groups, use `componentGroupOrder` and `componentGroupIsAbelian`;
-  the invariant-factor array is absent. The coverage matrix tracks component
+  `componentGroupCenterInvariantFactors` describes the center even when the whole
+  component group is nonabelian. For an abelian component it equals
+  `componentGroupInvariantFactors`. The coverage matrix tracks component
   character data and Frobenius conventions for each form.
 - In characteristic two, `epsilonZeroParts` is a sorted list with one entry per
   equal symbol pair marking an even Jordan block with epsilon=0. Multiplicities
@@ -126,23 +128,23 @@ value coverage is recorded separately in [coverage.md](coverage.md). Small
 accidental types represented as A or products retain those families' metadata
 limitations; B/C metadata starts at rank 2, and D metadata at rank 4.
 
-| Family or form                                                      | UnipotentClasses                                                                          | UnipotentCharacters | ICCTable | Exact reference evidence and remaining dependency                                                                                        |
-| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Split A: GL, PGL, SL and intermediate isogenies                     | Geometric records implemented in all characteristics; Springer and closure pending        | Pending             | Pending  | Geometric-record fixtures include degrees 2,4,6,9,10 and intermediate forms in p=0,2,3; local-system and central-character metadata next |
-| Split C: Sp, PSp, CSp, odd characteristic                           | Records, Springer and closure implemented separately by form                              | Pending             | Pending  | Record ranks 1–8 in p=0,3; full metadata and rational labels at ranks 2,3,6 in p=0,3, including Sp central characters                    |
-| Split B with connected center, odd characteristic                   | Records, Springer and closure implemented                                                 | Pending             | Pending  | Full metadata B₂/B₃/B₄/B₆; SO₉ and the named gpin₉ datum retain their own ambient lattices                                               |
-| Spin in type B, odd characteristic                                  | Geometric records and closures implemented; Springer and rational labels pending          | Pending             | Pending  | Semisimple forms; exact B₃/B₄/B₆/B₇ fields in p=0,3,5. Nonabelian orders known, character tables still required                          |
-| Split D with connected center, odd characteristic                   | Records, Springer and closure implemented                                                 | Pending             | Pending  | Full metadata D₄/D₅/D₈, CSO₈ and the named gpin₈ datum; degenerate symbols and split classes retained                                    |
-| SO in type D, odd characteristic                                    | Records, Springer, closure and rational labels implemented                                | Pending             | Pending  | Full exact data at ranks 4,5,6,8 in p=0,3,5; SO detected from its integral weight-lattice image                                          |
-| Spin and half-spin in type D, odd characteristic                    | Geometric records and closures implemented; Springer and rational labels pending          | Pending             | Pending  | Semisimple Spin D₄–D₈ and half-spin D₄/D₆/D₈ in p=0,3,5; corrected cyclic components, both half-spin lattice orientations tested         |
-| Split B/C, characteristic 2, all isogenies                          | Records, Springer and closure implemented                                                 | Pending             | Pending  | B₂/B₃/B₆ across PSO/SO/Spin/gpin; C₂/C₃/C₆ across Sp/PSp/CSp; all class and nonprincipal Springer metadata compared                      |
-| Split D, characteristic 2, all isogenies                            | Records, Springer and closure implemented                                                 | Pending             | Pending  | D₄/D₅/D₈ across PSO/SO/Spin/CSO/gpin, half-spin D₄/D₈; epsilon markings, degenerate classes and nonprincipal series compared             |
-| GSpin                                                               | No named constructor or class API                                                         | Pending             | Pending  | Pinned oracle has no `gspin` name; establish the paired lattice and central quotient before comparison                                   |
-| Pin, as a disconnected group                                        | No disconnected-group model                                                               | Pending             | Pending  | Pinned oracle has no `pin` name; connected root data and Frobenius cosets do not specify this group                                      |
-| Order-two D: SO, PSO and connected-center forms, odd characteristic | Stable classes, Springer, closure and rational labels implemented                         | Pending             | Pending  | SO/PSO ranks 4,5,6,8 in p=0,3,5; full gpin-minus lattices at ranks 4,5; SO-minus10 q=3/9 labels agree                                    |
-| Order-two D: Spin, odd characteristic                               | Stable geometric records and closures implemented; Springer and rational labels pending   | Pending             | Pending  | D₄–D₈ in p=0,3,5. Spin₁₀/Spin₁₂/Spin₁₄ q=3/9 contrasts remain reference-only                                                             |
-| Other twisted classical groups                                      | Pending                                                                                   | Pending             | Pending  | Separate Frobenius and rational-label oracles required                                                                                   |
-| Split G₂                                                            | Geometric records implemented in all characteristics; public Springer and closure pending | Pending             | Pending  | Existing value fixtures cover good characteristic and p=2,3, including exact Q(ζ₃) coefficients                                          |
+| Family or form                                                      | UnipotentClasses                                                                                         | UnipotentCharacters | ICCTable | Exact reference evidence and remaining dependency                                                                                           |
+| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Split A: GL, PGL, SL and intermediate isogenies                     | Geometric records implemented in all characteristics; Springer and closure pending                       | Pending             | Pending  | Geometric-record fixtures include degrees 2,4,6,9,10 and intermediate forms in p=0,2,3; local-system and central-character metadata next    |
+| Split C: Sp, PSp, CSp, odd characteristic                           | Records, Springer and closure implemented separately by form                                             | Pending             | Pending  | Record ranks 1–8 in p=0,3; full metadata and rational labels at ranks 2,3,6 in p=0,3, including Sp central characters                       |
+| Split B with connected center, odd characteristic                   | Records, Springer and closure implemented                                                                | Pending             | Pending  | Full metadata B₂/B₃/B₄/B₆; SO₉ and the named gpin₉ datum retain their own ambient lattices                                                  |
+| Spin in type B, odd characteristic                                  | Records, component centers, closures and rational counts implemented; Springer and labels pending        | Pending             | Pending  | Geometric B₃/B₄/B₆/B₇ fields in p=0,3,5; B₃/B₄ centers and rational counts at q=3,9,5,25. Nonabelian character tables pending               |
+| Split D with connected center, odd characteristic                   | Records, Springer and closure implemented                                                                | Pending             | Pending  | Full metadata D₄/D₅/D₈, CSO₈ and the named gpin₈ datum; degenerate symbols and split classes retained                                       |
+| SO in type D, odd characteristic                                    | Records, Springer, closure and rational labels implemented                                               | Pending             | Pending  | Full exact data at ranks 4,5,6,8 in p=0,3,5; SO detected from its integral weight-lattice image                                             |
+| Spin and half-spin in type D, odd characteristic                    | Records, component centers, closures and rational counts implemented; Springer and labels pending        | Pending             | Pending  | Geometric Spin D₄–D₈ in p=0,3,5; centers and counts for Spin D₅–D₉ and half-spin D₄/D₆/D₈ at q=3,9,5,25; both half-spin orientations tested |
+| Split B/C, characteristic 2, all isogenies                          | Records, Springer and closure implemented                                                                | Pending             | Pending  | B₂/B₃/B₆ across PSO/SO/Spin/gpin; C₂/C₃/C₆ across Sp/PSp/CSp; all class and nonprincipal Springer metadata compared                         |
+| Split D, characteristic 2, all isogenies                            | Records, Springer and closure implemented                                                                | Pending             | Pending  | D₄/D₅/D₈ across PSO/SO/Spin/CSO/gpin, half-spin D₄/D₈; epsilon markings, degenerate classes and nonprincipal series compared                |
+| GSpin                                                               | No named constructor or class API                                                                        | Pending             | Pending  | Pinned oracle has no `gspin` name; establish the paired lattice and central quotient before comparison                                      |
+| Pin, as a disconnected group                                        | No disconnected-group model                                                                              | Pending             | Pending  | Pinned oracle has no `pin` name; connected root data and Frobenius cosets do not specify this group                                         |
+| Order-two D: SO, PSO and connected-center forms, odd characteristic | Stable classes, Springer, closure and rational labels implemented                                        | Pending             | Pending  | SO/PSO ranks 4,5,6,8 in p=0,3,5; full gpin-minus lattices at ranks 4,5; SO-minus10 q=3/9 labels agree                                       |
+| Order-two D: Spin, odd characteristic                               | Stable records, component centers, closures and rational counts implemented; Springer and labels pending | Pending             | Pending  | Geometric D₄–D₈ in p=0,3,5; centers and counts D₄–D₉ at q=3,9,5,25. Raw component models and labels remain separate reference fields        |
+| Other twisted classical groups                                      | Pending                                                                                                  | Pending             | Pending  | Separate Frobenius and rational-label oracles required                                                                                      |
+| Split G₂                                                            | Geometric records implemented in all characteristics; public Springer and closure pending                | Pending             | Pending  | Existing value fixtures cover good characteristic and p=2,3, including exact Q(ζ₃) coefficients                                             |
 
 Near-term oracle entries remain separate for each nonsplit family and API:
 
@@ -240,10 +242,80 @@ for (const n of [10, 12, 14]) {
 14 4
 ```
 
-The fixtures retain the raw oracle output alongside independent component-group
-regressions. Component labels, extra Spin Springer series, nonabelian character
-tables and field-dependent descent are tracked as separate dependencies in the
-coverage matrix.
+### Component centers and rational descent
+
+For the two nonabelian order-16 controls, comparing orders alone misses a
+structural difference:
+
+| Group and partition | Center from Clifford multiplication | Oracle geometric center | Split rational counts q=3 / q=9 | Oracle counts |
+| ------------------- | ----------------------------------- | ----------------------- | ------------------------------- | ------------- |
+| Spin₁₆, (7,5,3,1)   | C₂ × C₂                             | C₂ × C₂                 | 10 / 10                         | 10 / 10       |
+| Spin₁₈, (9,5,3,1)   | C₄                                  | C₂ × C₂                 | 8 / 10                          | 10 / 10       |
+
+The order-two twists have counts 8 / 8 and 10 / 8 respectively, agreeing with
+the oracle. Its field-selected component model can be a quotient: for the
+Spin₁₆ twist it returns C₂³ of order eight, while the geometric component still
+has order sixteen. Counts, geometric centers and field-selected source groups
+are therefore checked as separate fields.
+
+Let k > 0 be the number of distinct odd Jordan blocks, with no repeated odd block.
+The even subsets of these blocks form a vector space over F₂. Its Clifford
+commutator pairing has zero radical for odd k, and the full-volume radical for
+even k. The center of the Spin component is consequently C₂ for odd k; for even
+k it is C₂ × C₂ or C₄ according to the square of the volume. In dimension 2n
+that square is (−1)ⁿ. A half-spin quotient removes a volume lift and leaves
+center C₂ on the nonabelian supports. Repeated odd blocks kill the covering
+kernel and give the elementary abelian determinant-sign component instead.
+
+Rational classes correspond to F-twisted conjugacy classes in A(u). Frobenius
+fixes the determinant signs, so it acts on Clifford lifts by a sign character.
+Inner sign characters give the ordinary class count: |A| for an abelian group,
+and (|A|+|Z(A)|)/2 otherwise, since each noncentral class is {x,−x}. For even k,
+the remaining outer sign character negates the full volume and gives |A|/2
+classes. The q-power action on the center, composed with the graph twist,
+determines which case occurs. The half-spin quotient has no remaining outer
+sign character. These computations use exact integer and bigint arithmetic.
+
+```js
+import { rootdatum, unipotentClasses } from 'tschevie';
+
+for (const { dimension, partition } of [
+  { dimension: 16, partition: '7,5,3,1' },
+  { dimension: 18, partition: '9,5,3,1' },
+]) {
+  const uc = unipotentClasses(rootdatum('spin', dimension), 3);
+  const i = uc.classes.findIndex((c) => c.partition.join(',') === partition);
+  console.log(
+    dimension,
+    uc.classes[i].componentGroupCenterInvariantFactors?.join(' x '),
+    uc.rationalClassCounts(3)[i],
+    uc.rationalClassCounts(9)[i],
+  );
+}
+```
+
+```text
+16 2 x 2 10 10
+18 4 8 10
+```
+
+`rationalClassCounts(q)` returns an immutable array parallel to `classes` for
+odd-characteristic Spin and half-spin. The field is an odd prime power within
+the safe integer range and must match the recorded characteristic; generic
+records with characteristic zero accept every such odd field. The provider
+selects the full isogeny and the graph action before counting.
+
+The 64-case descent fixture checks 2,680 class records at q=3,9,5,25. Tests
+compare 2,480 reliable geometric-center histograms and 2,655 reliable rational
+counts, and check the remaining 200 center and 25 count discrepancies against
+independent expectations. Natural-representation Clifford enumeration verifies
+every surviving cover in the fixture ranks. Regular counts are also checked
+against X/(Q+(qσ−1)X), including held-out fields q=27,81,125,625.
+
+The raw oracle's rational labels and component models are preserved. Component
+labels, extra Spin Springer series and nonabelian character tables remain
+separate dependencies in the coverage matrix; matching counts do not establish
+a correspondence of labels or character tables.
 
 SO is selected by the image of X in the simply connected weight lattice:
 index two and containing the vector highest weight. This distinguishes it
@@ -255,7 +327,7 @@ order nondegenerate principal characters by the preferred extensions.
 Remaining stages proceed in dependency order:
 
 1. Finish A and odd-characteristic Spin/half-spin Springer metadata, reductive
-   centralizers, component actions and twisted q-dependent descent. Resolve GSpin
+   centralizers, component-character actions and rational labels. Resolve GSpin
    and disconnected Pin against their actual data.
 2. Add `UnipotentCharacters` metadata and exact generic degrees, including
    Harish-Chandra series, Fourier families and degenerate symbol indices.

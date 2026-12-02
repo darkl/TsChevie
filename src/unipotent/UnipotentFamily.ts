@@ -34,6 +34,11 @@ export interface UnipotentClass {
    * absent means unavailable, including nonabelian Spin groups and current A/G2 records.
    */
   readonly componentGroupInvariantFactors?: readonly number[];
+  /**
+   * Cyclic invariant factors of Z(A(u)), including nonabelian component groups.
+   * Recorded for odd-characteristic Spin and half-spin; empty means trivial.
+   */
+  readonly componentGroupCenterInvariantFactors?: readonly number[];
   /** Even Jordan blocks with epsilon=0 in characteristic-two B/C/D, one entry per paired block; absent otherwise. */
   readonly epsilonZeroParts?: readonly number[];
   /** CHEVIE component conjugacy-class labels; present for B/C/D forms with verified Springer metadata. The trivial label is empty. */
@@ -121,6 +126,8 @@ export interface UnipotentFamily<P = ValuePolynomial> {
   readonly classMetadata?: UnipotentClassMetadata;
   /** Return table operations or reject a form whose value data are not implemented. */
   valueProvider(): UnipotentValueProvider<P>;
+  /** Count rational classes over the field, parallel to geometricClasses, when descent is implemented. */
+  rationalClassCounts?(field: FiniteField): readonly number[];
   /** Select different geometric data when a numeric field requires a characteristic branch. */
   specializationCharacteristic?(field: FiniteField): number | undefined;
 }

@@ -52,8 +52,8 @@ const providers = new WeakMap<UnipotentClasses, Family>();
  * metadata for their supported forms, including every isogeny in characteristic two.
  * In odd characteristic, C includes Sp/PSp/CSp, B includes connected-center forms,
  * and D includes connected-center forms and SO. Semisimple Spin and half-spin also
- * expose geometric records and closures. Order-two D twists retain stable geometric
- * classes. Each getter documents its available metadata; value matrices are computed on demand.
+ * expose geometric records, component centers, closures and field-dependent rational counts.
+ * Order-two D twists retain stable geometric classes. Each getter documents its available metadata; value matrices are computed on demand.
  * Use unipotentClasses to reuse cached records.
  */
 export class UnipotentClasses {
@@ -174,6 +174,30 @@ export class UnipotentClasses {
     }
 
     return provider.classMetadata.rationalClasses;
+  }
+
+  /**
+   * Number of rational unipotent classes over F_q in each geometric class.
+   * Available for odd-characteristic Spin and half-spin, including order-two
+   * Spin twists. The result is parallel to classes and counts F-twisted
+   * conjugacy classes in the full geometric component groups.
+   * q must be an odd prime power within the safe integer range, compatible
+   * with the recorded characteristic. Generic records (characteristic=0) accept
+   * any such odd prime power.
+   * @throws RangeError for invalid fields or a provider without this capability.
+   * @example
+   * const uc = unipotentClasses(rootdatum("spin", 10), 3);
+   * uc.rationalClassCounts(3)[uc.classes.findIndex(c => c.dimBu === 0)]; // 2
+   */
+  rationalClassCounts(q: number | bigint): readonly number[] {
+    const field = finiteField(q, this.characteristic);
+    const provider = providers.get(this)!;
+
+    if (!provider.rationalClassCounts) {
+      throw new RangeError('Field-dependent rational-class counts are unavailable for this family');
+    }
+
+    return provider.rationalClassCounts(field);
   }
 
   /**

@@ -53,7 +53,8 @@ normalization, scalar types and characteristic-dependent branches.
 | `cyclotomicGreenTable`, `cyclotomicUnipotentValues` | Exact tables over Q(ζ₃)                                                   | Characteristic-3 split G₂; also accepts the supported rational families                                                   |
 
 For odd-characteristic Spin and half-spin, use `unipotentClasses` to obtain
-geometric records and closure relations.
+geometric records, component centers, closure relations and field-dependent
+rational-class counts via `rationalClassCounts(q)`.
 
 Classical algorithms are rank-general; full tables grow rapidly with rank.
 The [coverage inventory](docs/coverage.md) records tested ranks and exact oracle

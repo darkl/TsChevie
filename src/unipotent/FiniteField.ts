@@ -40,14 +40,14 @@ export function finiteField(value: number | bigint, characteristic: number): Fin
 
   let p = 2;
 
-  if (n % 2) {
+  if (n % 2 !== 0) {
     p = 3;
 
-    while (p * p <= n && n % p) {
+    while (p * p <= n && n % p !== 0) {
       p += 2;
     }
 
-    if (n % p) {
+    if (n % p !== 0) {
       p = n;
     }
   }
@@ -64,7 +64,7 @@ export function finiteField(value: number | bigint, characteristic: number): Fin
     throw new RangeError('Field size must be a prime power');
   }
 
-  if (characteristic && characteristic !== p) {
+  if (characteristic !== 0 && characteristic !== p) {
     throw new RangeError('Field size conflicts with the recorded characteristic');
   }
 

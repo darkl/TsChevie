@@ -2,6 +2,7 @@
 // Jean Michel & Goetz Pfeiffer (C) 1994-2012.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import type { FiniteField } from './FiniteField.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
 import { classicalSpringerData, type ClassicalSpringerData } from './ClassicalSpringer.js';
@@ -15,7 +16,10 @@ interface ComponentStructure {
   readonly componentGroupOrder: number;
   readonly componentGroupIsAbelian: boolean;
   readonly componentGroupInvariantFactors?: readonly number[];
+  readonly componentGroupCenterInvariantFactors: readonly number[];
 }
+
+type SpinClass = UnipotentClass & ComponentStructure;
 
 /**
  * Geometric component order and abelian invariant factors, before Frobenius descent.
@@ -82,10 +86,27 @@ function component(c: UnipotentClass, form: SpinForm, rank: number): ComponentSt
       factors = Array.from({ length: Math.log2(order) }, () => 2);
     }
 
-    return { ...structure, componentGroupInvariantFactors: Object.freeze(factors) };
+    return {
+      ...structure,
+      componentGroupInvariantFactors: Object.freeze(factors),
+      componentGroupCenterInvariantFactors: Object.freeze(factors),
+    };
   }
 
-  return structure;
+  // The commutator pairing on even subsets has radical <full volume> for an
+  // even number of odd blocks, and zero radical for an odd number. The central
+  // extension always contains -1. Half-spin kills a volume lift, leaving <-1>.
+  let center = [2];
+
+  if (form === 'spin' && sizes.length % 2 === 0) {
+    if (rank % 2 === 0) {
+      center = [2, 2];
+    } else {
+      center = [4];
+    }
+  }
+
+  return { ...structure, componentGroupCenterInvariantFactors: Object.freeze(center) };
 }
 
 /**
@@ -94,12 +115,18 @@ function component(c: UnipotentClass, form: SpinForm, rank: number): ComponentSt
  * odd-rank D has regular C4, independently of q and of Frobenius filtering in the oracle.
  */
 export class SpinUnipotentFamily implements UnipotentFamily {
-  readonly geometricClasses: readonly UnipotentClass[];
+  readonly geometricClasses: readonly SpinClass[];
   readonly classMetadata: UnipotentClassMetadata;
+  private readonly form: SpinForm;
+  private readonly rank: number;
+  private readonly twisted: boolean;
 
   /** Use SO partition data and the actual central quotient; a D twist retains stable classes. */
   constructor(group: RootDatum, form: SpinForm, coset?: RootDatumCoset) {
     const rank = group.semisimpleRank;
+    this.form = form;
+    this.rank = rank;
+    this.twisted = coset !== undefined;
     let base: ClassicalSpringerData;
 
     if (group.components[0].type === 'B') {
@@ -125,10 +152,52 @@ export class SpinUnipotentFamily implements UnipotentFamily {
     Object.freeze(this);
   }
 
+  /**
+   * Count F-twisted conjugacy classes in each full geometric component group.
+   * Frobenius fixes the odd-block determinant signs. When the Spin kernel
+   * survives, its remaining action is a sign character on even Clifford words.
+   * Inner sign characters leave the ordinary class count unchanged. The one
+   * possible outer character negates the full volume, pairing every class lift.
+   * In even natural dimension that volume transforms by q, composed with
+   * inversion for the graph twist. Half-spin has a nondegenerate commutator
+   * pairing after quotienting the volume, so its remaining action is inner.
+   */
+  rationalClassCounts(field: FiniteField): readonly number[] {
+    if (field.characteristic === 2) {
+      throw new RangeError('Spin component descent requires odd characteristic');
+    }
+
+    return Object.freeze(
+      this.geometricClasses.map((c) => {
+        const odd = c.partition.filter((part) => part % 2 !== 0);
+        const distinct = new Set(odd).size === odd.length;
+        const fieldInvertsVolume = this.rank % 2 !== 0 && field.q % 4n === 3n;
+        const outer =
+          this.form === 'spin' &&
+          distinct &&
+          odd.length !== 0 &&
+          odd.length % 2 === 0 &&
+          fieldInvertsVolume !== this.twisted;
+
+        if (outer) {
+          return c.componentGroupOrder / 2;
+        }
+
+        if (c.componentGroupIsAbelian) {
+          return c.componentGroupOrder;
+        }
+
+        // Every noncentral Clifford word has the two conjugates x and -x.
+        const centerOrder = c.componentGroupCenterInvariantFactors.reduce((a, b) => a * b, 1);
+        return (c.componentGroupOrder + centerOrder) / 2;
+      }),
+    );
+  }
+
   /** Reject table requests while keeping geometric records and closures available. */
   valueProvider(): never {
     throw new RangeError(
-      'Spin value tables currently require a connected center; Springer and rational descent are not yet implemented',
+      'Spin value tables currently require a connected center; Springer value data are not yet implemented',
     );
   }
 }

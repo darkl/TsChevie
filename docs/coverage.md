@@ -25,11 +25,11 @@ for exact comparison rules, pinned sources and regeneration.
 | Central tori               | Rectangular and empty root matrices, saturated central character/cocharacter lattices, coupled central directions                                                              | GL3, even GPin, CE6/CE7, products, and nontrivial pure torus actions                                                                                                      |
 | Frobenius                  | Positive-chamber normalization, full ambient action, paired cocharacter action, inverse root permutation                                                                       | Triality, unitary groups, twisted classical/exceptional forms, central actions, and finite-order tori                                                                     |
 
-The unit suite has 795 tests. V8 coverage includes every implementation module:
-**96.43% lines, 96.88% statements, 98.96% functions, 92.50% branches**.
+The unit suite has 868 tests. V8 coverage includes every implementation module:
+**96.47% lines, 96.91% statements, 98.97% functions, 92.61% branches**.
 CI enforces minimums of 90/85/85/80 percent respectively. Live oracle checks
 are separate from these unit coverage figures. The documentation gate follows
-all four package entry points and checks 184 declarations, including 145 public
+all four package entry points and checks 185 declarations, including 146 public
 callable declarations, in source and installed editor-hover metadata. README,
 focused guide and JSDoc examples are executed and type-checked. The source-quality
 gate checks braced control flow, explicit public signatures and precise source
@@ -55,7 +55,7 @@ D₄/D₅/D₈ across adjoint, simply connected and conformal forms, plus half-s
 D₄/D₈. Odd-characteristic cases check central-character descent and relative
 Weyl conventions separately. Public `springerSeries` and `closureCovers` expose
 these data without a value calculation. Two reference-only Spin⁻₁₀ fixtures
-record the unsupported q=3 versus q=9 branch; they do not count as API parity.
+record full q=3 versus q=9 source metadata; they remain reference-only.
 A further 55 odd-characteristic cases compare full root/coroot and Frobenius
 matrices, 1,402 class records, 2,573 local systems, 2,050 closure covers and
 2,573 rational labels across SO, order-two D twists and B/C controls.
@@ -64,8 +64,15 @@ and 2,589 closure covers, including stable classes for order-two D twists.
 Twelve regular Spin₁₀/Spin₁₂/Spin₁₄ field contrasts remain reference-only, as
 does the earlier ten-case inventory. Integral-lattice and Clifford tests identify
 regular Spin₁₀/Spin₁₄ components as C₄; the oracle uses C₂ × C₂ and gives the
-wrong split regular rational count at q=3. Spin Springer and rational labels
-remain unavailable; geometric records do not infer them.
+wrong split regular rational count at q=3. The new `rationalClassCounts(q)`
+operation counts F-twisted conjugacy classes in the full geometric Spin/half-spin
+component, including order-two Spin twists. A separate 64-case fixture checks
+2,680 class records at q=3,9,5,25: 2,480 reliable center histograms and 2,655
+reliable rational counts, plus 200 center and 25 count contrasts verified
+independently. The order-16 Spin₁₈ support (9,5,3,1) has center C₄, while the
+Spin₁₆ support (7,5,3,1) has center C₂ × C₂. The source gives C₂ × C₂ for both.
+Spin Springer metadata, rational labels and nonabelian character tables remain
+pending; the coverage matrix tracks them separately.
 Class queries defer Weyl characters and Green computation. See the
 [form-by-form coverage matrix and dependency order](unipotent-data.md) for the
 partial `UnipotentClasses` record and the pending character and ICC APIs.

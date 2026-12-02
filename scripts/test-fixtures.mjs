@@ -11,6 +11,8 @@ await withInstalledPackage(async (consumer) => {
     'verify-classical-metadata.mjs',
     'verify-orthogonal.mjs',
     'verify-spin.mjs',
+    'verify-spin-descent.mjs',
+    'oracles/spin-descent.json',
     'oracles/spin-class-records.json',
     'oracles/odd-orthogonal-classes.json',
     'oracles/classical-class-metadata.json',
@@ -31,6 +33,10 @@ import {verifyClassCase,verifyClassInventory} from './fixtures/verify-classes.mj
 import {verifyClassicalMetadataCase,verifyClassicalMetadataInventory} from './fixtures/verify-classical-metadata.mjs';
 import {verifyOrthogonalCase,verifyOrthogonalInventory} from './fixtures/verify-orthogonal.mjs';
 import {verifySpinCase,verifySpinInventory} from './fixtures/verify-spin.mjs';
+import {verifySpinDescentCase,verifySpinDescentInventory} from './fixtures/verify-spin-descent.mjs';
+const descent=JSON.parse(readFileSync(new URL('./fixtures/oracles/spin-descent.json',import.meta.url),'utf8'));verifySpinDescentInventory(descent);
+let dc=0,dz=0,dq=0;for(const e of descent.cases){const n=verifySpinDescentCase(api,e);dc+=n.classes;dz+=n.centerContrasts;dq+=n.countContrasts;}
+console.log('Installed Spin descent passed: '+descent.cases.length+' cases, '+dc+' classes, '+dz+' center contrasts, '+dq+' rational-count contrasts');
 const spin=JSON.parse(readFileSync(new URL('./fixtures/oracles/spin-class-records.json',import.meta.url),'utf8'));verifySpinInventory(spin);
 let spinClasses=0,spinCovers=0;for(const e of spin.cases){const n=verifySpinCase(api,e);spinClasses+=n.classes;spinCovers+=n.covers;}
 console.log('Installed geometric Spin metadata passed: '+spin.cases.length+' cases, '+spinClasses+' classes, '+spinCovers+' closure covers');
