@@ -144,6 +144,14 @@ corrected component characters and reference-only raw diagnostics separately;
 see [Spin reconstruction](oracles.md#spin-value-reconstruction). Its labels and
 coefficients are generated explicitly by the committed exporter.
 
+Odd-dimensional Spin B uses the same shared Green computation, with faithful
+Springer inputs following MIT `tbl/weylbc.jl` and the same Lusztig partition map.
+The B/C Fourier inputs are shared with the existing SO provider. New fixtures
+retain the full literal source value comparison after component-character
+alignment, while raw component element orders remain separate diagnostics.
+Independent Clifford regressions check Q₈ versus D₈ and inner Frobenius descent;
+see [odd-dimensional Spin values](oracles.md#odd-dimensional-spin-values).
+
 Split type A character degrees use an independent exact implementation of the
 partition hook formula. Character labels, a/A-values, Harish–Chandra conventions
 and singleton Fourier-family metadata follow the MIT Chevie.jl `Uch.jl`,

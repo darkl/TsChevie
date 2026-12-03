@@ -6,6 +6,8 @@ await withInstalledPackage(async (consumer) => {
   await mkdir(join(consumer, 'fixtures/oracles'), { recursive: true });
   for (const file of [
     'canonical.mjs',
+    'verify-spin-b-values.mjs',
+    'oracles/spin-b-values.json',
     'verify-spin-values.mjs',
     'oracles/spin-values.json',
     'verify-even-twisted-d-values.mjs',
@@ -62,6 +64,19 @@ import {verifyClassicalP2Inventory,verifyClassicalP2Case} from './fixtures/verif
 import {verifySp4Two} from './fixtures/sp4-two.mjs';
 import {verifyTwistedDInventory,verifyTwistedDCase,verifyTwistedDLiterature} from './fixtures/verify-twisted-d-values.mjs';
 import {verifyTrialityInventory,verifyTrialityCase,verifyTrialityLiterature,verifyTrialityControls} from './fixtures/verify-triality-values.mjs';
+import {verifySpinBValueInventory,verifySpinBValueCase} from './fixtures/verify-spin-b-values.mjs';
+const spinBValues = JSON.parse(readFileSync(new URL('./fixtures/oracles/spin-b-values.json', import.meta.url), 'utf8'));
+verifySpinBValueInventory(spinBValues);
+let spinBPolynomials = 0, spinBCoefficients = 0, spinBNumeric = 0;
+for (const entry of spinBValues.cases) {
+  for (const kind of ['green', 'unipotent']) {
+    const counts = verifySpinBValueCase(api, entry, kind);
+    spinBPolynomials += counts.polynomials;
+    spinBCoefficients += counts.coefficients;
+    spinBNumeric += counts.numericEntries;
+  }
+}
+console.log('Installed Spin B values passed: ' + spinBValues.cases.length + ' cases, ' + spinBPolynomials + ' polynomials, ' + spinBCoefficients + ' exact coefficients, ' + spinBNumeric + ' numeric entries; both column conventions, SO fusion and regular center checks passed');
 const spinValues = JSON.parse(readFileSync(new URL('./fixtures/oracles/spin-values.json', import.meta.url), 'utf8'));
 verifySpinValueInventory(spinValues);
 for (const component of spinValues.componentCases) {

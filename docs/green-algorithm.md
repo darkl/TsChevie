@@ -12,7 +12,7 @@ Weyl character matrices and the polynomial solver are evaluated on demand.
 | `UnitaryProvider.ts`                         | Geometric type-A records retaining the actual isogeny                                 | Unitary values with field-dependent cyclic-component descent                                                                                                                                                                       |
 | `ClassicalBCProvider.ts`, `TypeDProvider.ts` | Checked B/C/D Springer, closure and rational-class data                               | Split B/C/D across isogenies in characteristic 2; connected-center and Sp values in odd characteristic; order-two D Green in characteristic 2, unipotent values at ranks 4/5, and SO/connected-center values in odd characteristic |
 | `TrialityProvider.ts`                        | Stable D₄ classes, Springer, closure and rational labels for supported triality forms | Both value APIs in odd and even characteristic; characteristic-two rank-zero cuspidal series retained                                                                                                                              |
-| `SpinProvider.ts`                            | Odd-characteristic semisimple Spin/half-spin geometry and closures                    | Split/order-two Spin D via `SpinValues.ts`, using field-selected Clifford components and faithful Springer series                                                                                                                  |
+| `SpinProvider.ts`                            | Odd-characteristic semisimple Spin/half-spin geometry and closures                    | Split Spin B and split/order-two Spin D via `SpinValues.ts`, using field-selected Clifford components and faithful Springer series                                                                                                 |
 | G₂ providers                                 | Characteristic-specific geometric records                                             | Rational or Q(ζ₃) values, with the required residue branch                                                                                                                                                                         |
 
 At the A₁=C₁ boundary, `TypeARankOneValues.ts` uses the C₁ Springer input for
@@ -33,9 +33,10 @@ correspondences, relative Weyl data and labels.
 between equivalent Springer series. It leaves the cuspidal-Levi half-power
 shift for the provider’s exact scalar domain. `ClassicalFamily.ts` assembles
 B/C/D local-system values into rational classes and performs row transforms.
-`TypeDData.ts` supplies the common SO/Spin Fourier and signed-cycle conventions.
-`SpinComponents.ts` supplies Clifford characters and field descent, while
-`SpinSpringer.ts` enumerates faithful bipartitions. `SpinValues.ts` combines
+`ClassicalBCData.ts` and `TypeDData.ts` supply the SO/Spin Fourier and signed-cycle
+conventions. `SpinData.ts` supplies family operations to the common Spin assembly;
+`SpinBComponents.ts` and `SpinComponents.ts` provide Clifford characters and field
+descent, while `SpinSpringer.ts` enumerates faithful bipartitions. `SpinValues.ts` combines
 these inputs through the same kernel and preserves the geometric class record.
 The table capability supplies scalar-domain and finite-field operations to the public table functions. G₂ providers supply
 attributed character-sheaf inputs and Fourier transforms.

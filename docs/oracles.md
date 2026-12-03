@@ -530,6 +530,53 @@ isolated stream. Import saved output with
 read the committed fixtures without starting Julia. Public class-record
 Springer/rational-label getters retain a separate metadata milestone.
 
+## Odd-dimensional Spin values
+
+`spin-b-values.json` pins the same public MIT fork and uses the canonical
+`chevie-cyclotomic-half-laurent-v1` format with coefficients in `(1,i)` and v²=q.
+Its imaginary coordinates vanish. Eight records contain complete Green and
+unipotent matrices in rational-class and local-system conventions: Spin₅,
+Spin₇, Spin₉, Spin₁₁, Spin₁₃ and Spin₁₅ in generic odd characteristic, plus
+Spin₇ in p=3 and Spin₉ in p=5. Literal source tables match coefficient by
+coefficient after aligning their entire component-character columns. Extra q=9
+exports check the same symbolic branch at B₂, B₄ and B₇.
+
+The component involution z survives exactly when odd Jordan parts are distinct.
+For k odd blocks there are 2^(k−1) SO-linear characters and one faithful
+character of degree 2^((k−1)/2), with values ±degree on 1,z and zero elsewhere.
+Every other component class is a size-two lift of an SO point. Frobenius fixes
+z; its determinant-sign action is inner on the even Clifford words. The
+normalized basis therefore has the same columns over every odd field.
+Independent tests enumerate all Clifford sign actions and identify their full
+twisted-class partitions with ordinary conjugacy after untwisting.
+
+[Lusztig, §§14.1–14.5](https://arxiv.org/abs/math/0307268) supplies the faithful
+partition correspondence. The cuspidal charge d gives rank 4d²−3d, relative
+rank (r−4d²+3d)/2, and the common Green normalization q^(Levi rank/2). B₇
+exercises its first faithful rank-zero series. Every unipotent value and every
+kernel-trivial Green block descends from SO; exact ordinary Green recomposition,
+weighted component orthogonality, regular center values and class-size fusion
+are checked before export. Public API tests invert the component character
+transform and compare the full local-system matrices as well as the rational
+class matrices. Field specialization is supplemental.
+
+Raw element-order histograms are retained independently from value parity.
+The component on Spin₁₅ partition (9,5,1) is Q₈ by natural Clifford multiplication;
+the source uses D₈. These groups have the same ordinary character table but
+different element-order histograms, so this geometric discrepancy does not
+invalidate the full value comparison. The first order-32 component occurs at
+Spin₂₅ partition (9,7,5,3,1). The pinned source rejects it with
+`Au non-commutative of order 32 not implemented`. That exact oracle gap is
+recorded separately; independent component and faithful-Springer completeness
+checks reach rank 12 without claiming complete higher-rank table parity.
+
+Generate explicitly with `npm run fixtures:spin-b-values`. For an existing warm
+process, set `spin_b_values_definitions_only=true`, include
+`scripts/oracles/spin-b-values.jl`, and call `spin_b_values_export(io)` with an
+isolated stream. Import saved output with
+`npm run fixtures:spin-b-values -- --from output.ndjson`. Ordinary tests and CI
+consume the committed fixtures without starting Julia.
+
 ## Triality
 
 `triality-values.json` records 17 complete ³D₄ cases from the public MIT

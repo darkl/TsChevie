@@ -4,7 +4,7 @@ Use `rootdatum` → `unipotentClasses` → `greenTable` or `unipotentValues`.
 The class-record step is optional for both symbolic and numeric calls. The API supports split A
 with connected center, unitary A across isogenies, split B/C/D across isogenies in
 characteristic 2, connected-center B/C/D and split Sp/SL₂ in odd characteristic,
-odd-characteristic split/order-two Spin D and ²D with connected center or SO, characteristic-two ²D₄/²D₅ across isogenies,
+odd-characteristic Spin B, split/order-two Spin D and ²D with connected center or SO, characteristic-two ²D₄/²D₅ across isogenies,
 ³D₄ and ³D₄sc,
 and split G₂ in every characteristic, using the cyclotomic entry points in
 characteristic 3. The center condition is that the integral
@@ -241,6 +241,35 @@ for exact recomposition and the separate rank-four table comparison. The
 and the separate Spin field branches.
 
 ## Spin groups in odd characteristic
+
+For semisimple Spin₂ᵣ₊₁, `greenTable` retains faithful Springer rows and
+`unipotentValues` uses the restrictions descending from SO. Request
+`{exact: true}` for Green half-powers; unipotent values use rational
+q-polynomials. Rank-one Spin₃ uses the existing SL₂ computation.
+
+```js
+import { rootdatum, greenTable, unipotentValues } from 'tschevie';
+
+const G = rootdatum('spin', 9);
+const green = greenTable(G, { exact: true });
+const values = unipotentValues(G);
+console.log(green.rowNames.length, values.rowNames.length, green.columnNames.length);
+const regular = green.uc.classes.findIndex((c) => c.dimBu === 0);
+console.log(green.columnNames.filter((_, j) => green.classes[j][0] === regular).join(', '));
+```
+
+```text
+26 25 26
+9(1), 9(z)
+```
+
+The Spin B center C₂ is fixed over every odd field. Component representatives
+are `1`, `z` and the noncentral `lift(<SO label>)` classes. The faithful central
+character has scalar `z=-1`, recorded in Green labels as `spin[-1]:B<rank>:<bipartition>`.
+Its coefficients are real; half-integral q powers occur, for example, in B₅.
+Every unipotent row has equal values on classes fusing over SO. The
+[coverage inventory](coverage.md#odd-characteristic-spin-values) distinguishes
+complete B₂–B₇ tables from higher-rank component and Springer checks.
 
 For semisimple Spin₂ₙ with n ≥ 4, split and order-two twisted data use the
 same rank-general component and Springer algorithms. Select a representative

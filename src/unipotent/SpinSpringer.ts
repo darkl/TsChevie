@@ -1,4 +1,5 @@
-// Faithful Spin correspondence follows MIT Chevie.jl weyld.jl, LuSpin.
+// Faithful Spin correspondence follows MIT Chevie.jl weylbc.jl/weyld.jl, LuSpin.
+// Jean Michel & Goetz Pfeiffer (C) 1994-2012.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 // Mathematical formula: Lusztig, Character sheaves on disconnected groups, II, Sections 14.1-14.5.
@@ -170,6 +171,91 @@ export function spinSpringerSeries(
           }),
         );
       }
+    }
+  }
+
+  return Object.freeze(result);
+}
+
+/**
+ * Enumerate the faithful Spin B Springer series by signed cuspidal charge d.
+ * The cuspidal rank is 4d^2-3d and the relative Weyl rank is (rank-4d^2+3d)/2.
+ * Each surviving Clifford component has one faithful character; z acts as -1.
+ * Lusztig's partition bijection supplies its signed relative character parameter.
+ * The order is d=0,+1,-1,+2,-2,..., retaining integral nonnegative relative ranks.
+ */
+export function spinBSpringerSeries(
+  so: ClassicalSpringerData,
+  rank: number,
+  components: readonly SpinComponent[],
+): readonly SpinSpringerSeries[] {
+  const pairs = so.classes.map((c, i) => {
+    if (components[i].covered) {
+      return spinBipartition(c.partition);
+    }
+
+    return undefined;
+  });
+  const result: SpinSpringerSeries[] = [];
+
+  for (let d = 0; 4 * d * d - 3 * d <= rank; d++) {
+    if ((rank - d) % 2 !== 0) {
+      continue;
+    }
+
+    const charges = [d];
+
+    if (d !== 0) {
+      charges.push(-d);
+    }
+
+    for (const charge of charges) {
+      const cusp = 4 * charge * charge - 3 * charge;
+
+      if (cusp > rank) {
+        continue;
+      }
+
+      const relativeRank = (rank - cusp) / 2;
+      const parameters = bipartitions(relativeRank);
+      const levi = Array.from({ length: cusp }, (_, i) => i);
+      const systems = Array<readonly [number, number]>(parameters.length);
+
+      for (let i = cusp + 1; i < rank; i += 2) {
+        levi.push(i);
+      }
+
+      for (const [c, pair] of pairs.entries()) {
+        if (pair === undefined || pair.flat().reduce((a, b) => a + b, 0) !== relativeRank) {
+          continue;
+        }
+
+        const index = parameters.findIndex((p) => JSON.stringify(p) === JSON.stringify(pair));
+
+        if (index < 0) {
+          throw new Error('Missing faithful Spin B bipartition');
+        }
+
+        if (systems[index] !== undefined) {
+          throw new Error('Duplicate faithful Spin B bipartition');
+        }
+
+        systems[index] = Object.freeze([c, components[c].soOrder]);
+      }
+
+      if (Object.keys(systems).length !== systems.length) {
+        throw new Error('Incomplete faithful Spin B Springer series');
+      }
+
+      result.push(
+        Object.freeze({
+          relativeRank,
+          phase: '-1',
+          levi: Object.freeze(levi),
+          localSystems: Object.freeze(systems),
+          parameters,
+        }),
+      );
     }
   }
 

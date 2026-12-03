@@ -884,12 +884,15 @@ export function greenTable(
  * For unitary isogenies and odd-characteristic split/order-two Spin D, fieldSize selects
  * the central-character branch while leaving q formal. Spin coefficients use Q(i);
  * regular columns reflect the full integral center and its q times diagram action.
+ * Split odd-dimensional Spin has a fixed C2 center over every odd field; its faithful
+ * Green rows retain real half-powers and its unipotent values descend from SO.
  * Each scalar's toCanonical(order) returns sparse integer exponents in v=sqrt(q),
  * with rational coordinates in the chosen Phi_order power basis. The order must
  * be a multiple of every represented coefficient order.
  * @throws RangeError for unsupported forms, invalid fields or incompatible characteristic.
  * @example greenTable(rootdatum("su", 6), {exact:true, fieldSize:5}).columnNames.length; // 20
  * @example greenTable(rootdatum("spin-", 10), {exact:true, fieldSize:3}).columnNames.length; // 34
+ * @example greenTable(rootdatum("spin", 9), {exact:true}).columnNames.length; // 26
  */
 export function greenTable(
   input: ValueInput,

@@ -47,7 +47,7 @@ it('distinguishes half-spin quotients through the actual paired lattice and very
   expect(Object.isFrozen(a.classes[0])).toBe(true);
   expect(Object.isFrozen(a.classes[0].componentGroupInvariantFactors)).toBe(true);
 });
-it('separates field-selected Spin D values from public Springer and half-spin gaps', () => {
+it('separates Spin B/D value support from public Springer and half-spin gaps', () => {
   for (const name of ['spin', 'halfspin'] as const) {
     const uc = api.unipotentClasses(api.rootdatum(name, 12), 3);
     expect(() => uc.springerSeries).toThrow(/Springer metadata/);
@@ -57,20 +57,31 @@ it('separates field-selected Spin D values from public Springer and half-spin ga
     );
   }
 
-  for (const [name, dimension] of [
-    ['halfspin', 12],
-    ['spin', 9],
-  ] as const) {
-    const uc = api.unipotentClasses(api.rootdatum(name, dimension), 3);
+  const halfspin = api.unipotentClasses(api.rootdatum('halfspin', 12), 3);
 
-    for (const table of [
-      api.greenTable,
-      api.unipotentValues,
-      api.cyclotomicGreenTable,
-      api.cyclotomicUnipotentValues,
-    ]) {
-      expect(() => table(uc)).toThrow(/additional Springer data/);
-    }
+  for (const table of [
+    api.greenTable,
+    api.unipotentValues,
+    api.cyclotomicGreenTable,
+    api.cyclotomicUnipotentValues,
+  ]) {
+    expect(() => table(halfspin)).toThrow(/Half-spin values/);
+  }
+
+  const spinB = api.unipotentClasses(api.rootdatum('spin', 9), 3);
+  expect(() => spinB.springerSeries).toThrow(/Springer metadata/);
+  expect(() => spinB.rationalClasses).toThrow(/Rational-class metadata/);
+
+  for (const [table, rows] of [
+    [api.greenTable, 26],
+    [api.unipotentValues, 25],
+    [api.cyclotomicGreenTable, 26],
+    [api.cyclotomicUnipotentValues, 25],
+  ] as const) {
+    const values = table(spinB);
+    expect(values.uc).toBe(spinB);
+    expect(values.scalar.length).toBe(rows);
+    expect(values.columnNames.length).toBe(26);
   }
 
   expect(api.unipotentClasses(api.rootdatum('spin-', 12), 2).springerSeries.length).toBeGreaterThan(

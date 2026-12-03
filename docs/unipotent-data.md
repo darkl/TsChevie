@@ -5,7 +5,7 @@ or exceptional label, class dimension, Springer-fiber dimension `dimBu`, and the
 order of the geometric centralizer component group. Supported B/C/D forms
 also expose `springerSeries`, `closureCovers`, `rationalClasses` and
 `rationalClassNames`. For split/order-two odd-characteristic Spin and half-spin, use the geometric
-records, `closureCovers` and `rationalClassCounts(q)`. Spin D value tables also
+records, `closureCovers` and `rationalClassCounts(q)`. Spin B/D value tables also
 provide their field-selected columns and participating Springer row labels; see
 [Spin values](green-values.md#spin-groups-in-odd-characteristic). The class-record
 Springer and rational-label getters have their own coverage milestone. Order-two type D cosets
@@ -140,7 +140,7 @@ limitations; B/C metadata starts at rank 2, and D metadata at rank 4.
 | Unitary A: U, SU, PSU and intermediate quotients                    | Geometric type-A records; public Springer, closure and rational-class metadata pending                   | Pending                                                                  | Pending  | Green/unipotent tables are verified separately in 68 branch records; table columns use the F-fixed component quotient, while class records retain geometric component orders                                 |
 | Split C: Sp, PSp, CSp, odd characteristic                           | Records, Springer and closure implemented separately by form                                             | Pending                                                                  | Pending  | Record ranks 1–8 in p=0,3; full metadata and rational labels at ranks 2,3,6 in p=0,3, including Sp central characters                                                                                        |
 | Split B with connected center, odd characteristic                   | Records, Springer and closure implemented                                                                | Pending                                                                  | Pending  | Full metadata B₂/B₃/B₄/B₆; SO₉ and the named gpin₉ datum retain their own ambient lattices                                                                                                                   |
-| Spin in type B, odd characteristic                                  | Records, component centers, closures and rational counts implemented; Springer and labels pending        | Pending                                                                  | Pending  | Geometric B₃/B₄/B₆/B₇ fields in p=0,3,5; B₃/B₄ centers and rational counts at q=3,9,5,25. Nonabelian character tables pending                                                                                |
+| Spin in type B, odd characteristic                                  | Records, component centers, closures and rational counts implemented; Springer and labels pending        | Pending                                                                  | Pending  | Geometric B₃/B₄/B₆/B₇ fields in p=0,3,5; separate complete B₂–B₇ value fixtures include full Clifford character tables and field-stable table labels; class-record Springer/label getters remain pending     |
 | Split D with connected center, odd characteristic                   | Records, Springer and closure implemented                                                                | Pending                                                                  | Pending  | Full metadata D₄/D₅/D₈, CSO₈ and the named gpin₈ datum; degenerate symbols and split classes retained                                                                                                        |
 | SO in type D, odd characteristic                                    | Records, Springer, closure and rational labels implemented                                               | Pending                                                                  | Pending  | Full exact data at ranks 4,5,6,8 in p=0,3,5; SO detected from its integral weight-lattice image                                                                                                              |
 | Spin and half-spin in type D, odd characteristic                    | Records, component centers, closures and rational counts implemented; Springer and labels pending        | Pending                                                                  | Pending  | Geometric Spin D₄–D₈ in p=0,3,5; centers/counts through D₉ and both half-spin orientations. Separate complete Spin D value fixtures cover split D₄–D₈; field-selected table labels are implemented           |
@@ -335,9 +335,9 @@ against X/(Q+(qσ−1)X), including held-out fields q=27,81,125,625.
 The raw oracle’s rational labels and component models remain preserved in these
 metadata fixtures. A separate [Spin value reconstruction](oracles.md#spin-value-reconstruction)
 checks full component characters, faithful Springer series and labeled tables
-for split/order-two Spin D. That value provider exposes its field-selected
-columns; the public class-record Springer/rational-label getters, Spin B and
-half-spin values remain separate dependencies in the matrix.
+for Spin B and split/order-two Spin D. These value providers expose their
+field-selected columns; public class-record Springer/rational-label getters and
+half-spin values retain separate entries in the matrix.
 
 SO is selected by the image of X in the simply connected weight lattice:
 index two and containing the vector highest weight. This distinguishes it

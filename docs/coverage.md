@@ -16,6 +16,7 @@ sources and fixture regeneration.
 | Split Sp values                  | Rank-general type C, rank ≥ 2, odd characteristic; exact half-power generalized Green functions and rational unipotent values; disconnected center retained                         | 15 complete oracle cases: Sp₄/Sp₆/Sp₈/Sp₁₂ with PSp/CSp controls, generic and p=3,5 records; rational-class and local-system columns, q=3,5,9,25,27,125 specializations   |
 | Rank-one Sp₂/SL₂ values          | Odd-characteristic A₁ with disconnected center; exact cuspidal half-power row and type-A unipotent ordering                                                                         | 18 complete symbolic records for Sp₂/SL₂, PSp₂/PGL₂ and CSp₂/GL₂ in p=0,3,5; both column modes and direct q=3,5,9,25,27,125 specializations                               |
 | Split D values                   | Rank-generic split D, connected center, odd characteristic; degenerate symbols, very-even classes and nonprincipal Springer data                                                    | D₄–D₈ and CSO₈/CSO₁₀: 42 complete symbolic/numeric cases; 34,424 polynomial and 224,059 exact coefficient comparisons through the installed API                           |
+| Odd-characteristic Spin B values | Rank-general odd-dimensional semisimple Spin; faithful Springer series, real half-power Green values and rational unipotent values with exact Clifford class expansion              | Eight complete labeled fixtures through B₂–B₇ in both column modes, p=0,3,5; independent Q₈/D₈ descent and order-32 B₁₂ component/Springer controls                       |
 | Odd-characteristic Spin D values | Rank-general split/order-two Spin D with integral-center field descent; exact Q(i) half-power Green tables and rational unipotent values                                            | 13 complete labeled fixtures: split D₄–D₈ and twisted D₄–D₇, both column modes and q=3/9 branches; separate nonabelian D₈/D₉ component controls                           |
 | Characteristic-2 B/C/D values    | Rank-general split B/C/D across central isogenies; every Springer series contributes, with exact integral q powers                                                                  | 41 full labeled records through B₆/C₆ and D₆, both column modes, q=2,4,8; independent Sp₄(2)≅S₆ values and D₈ q=2 flag count                                              |
 | Order-two D values               | Rank-general ²D, rank ≥ 4: SO and connected-center Green/unipotent values in odd characteristic; Green values across isogenies in characteristic two; unipotent values at ranks 4/5 | 28 full labeled records, both column modes: odd ranks 4,5,6,8 and characteristic-two ranks 4,5,6; exact preferred characters and Fourier bases through rank 9             |
@@ -95,9 +96,9 @@ component, including order-two Spin twists. A separate 64-case fixture checks
 reliable rational counts, plus 200 center and 25 count contrasts verified
 independently. The order-16 Spin₁₈ support (9,5,3,1) has center C₄, while the
 Spin₁₆ support (7,5,3,1) has center C₂ × C₂. The source gives C₂ × C₂ for both.
-Odd-characteristic Spin D value tables now use checked component characters and
+Odd-characteristic Spin B/D value tables use checked component characters and
 field-selected labels, described below. Public class-record Springer and rational
-label getters, Spin B values and half-spin values retain separate matrix entries.
+label getters and half-spin values retain separate matrix entries.
 Class queries defer Weyl characters and Green computation. See the
 [form-by-form coverage matrix and dependency order](unipotent-data.md) for the
 partial `UnipotentClasses` record and the pending character and ICC APIs.
@@ -240,6 +241,22 @@ installed API. Routine tests and CI read the committed fixtures without Julia.
 
 ## Odd-characteristic Spin values
 
+Odd-dimensional Spin₂ᵣ₊₁ uses rank-general Clifford characters and faithful
+Springer series of relative rank (r−4d²+3d)/2, for the admissible signed charges d.
+Eight full labeled `spin-b-values.json` records cover B₂–B₇ and additional p=3/5
+branches, with rational-class and local-system coefficients, SO descent and
+regular C₂ checks. The component basis is stable over every odd field. Rank one
+continues through the existing type-A boundary.
+
+Independent natural Clifford enumeration distinguishes the Q₈ component on
+Spin₁₅ partition (9,5,1) from the source D₈ model. Their complete ordinary
+character tables agree, so the full labeled value comparisons remain valid.
+The first five-distinct-odd-block case, Spin₂₅ partition (9,7,5,3,1), has a
+component of order 32 with 17 classes and a faithful character of degree four.
+Component and faithful-Springer completeness tests reach B₁₂; the pinned oracle
+rejects that component, so full table parity is verified through B₇. See the
+[Spin B methodology](oracles.md#odd-dimensional-spin-values) for exact scope.
+
 Split and order-two Spin D use rank-general Clifford component characters,
 faithful Springer bipartitions and the shared Green kernel. The integral
 quotient X/(Q+(qF−1)X) selects the field branch. Paired lattice shears and
@@ -262,9 +279,9 @@ component coverage here, not complete value-table parity. Ranks beyond the
 full fixtures use the algorithm without a complete checked oracle table.
 
 Field-selected value columns preserve the full geometric Spin component in
-`table.uc`. Class-record Springer/rational-label getters, odd-characteristic
-Spin B values and half-spin values remain separate work. No general central
-torus extension of Spin D is claimed by this provider.
+`table.uc`. The coverage matrix tracks
+class-record Springer/rational-label getters, half-spin values and Spin central
+torus extensions separately.
 
 ## Order-two D twists
 
@@ -420,12 +437,12 @@ describes the separate live Julia jobs, saved-output consumers and source pins.
 
 ## Remaining gaps
 
-| Area                             | Remaining scope or dependencies                                                                                                                                                                                                                                                                      |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Green and unipotent value tables | Odd-characteristic Spin B, half-spin and split SO, Spin D central torus extensions, characteristic-two ²D unipotent values above rank five; other twists including Ree groups, exceptional families beyond G₂, pure tori, products with several semisimple factors, and two-variable Green functions |
-| Arithmetic and group models      | Multiradical field arithmetic; representations for noncrystallographic and affine groups; nonintegral symmetrizations for Suzuki/Ree `2B2`, `2G2`, `2F4` and general `2I2`                                                                                                                           |
-| Root data and Frobenius          | Fundamental groups as permutations of the extended Dynkin diagram, minuscule-weight metadata, subtorus complements, centralizers, arbitrary finite-field specializations and downstream Frobenius dispatch                                                                                           |
-| Further computations             | Character and Hecke tables, KL polynomials and cells, arbitrary reflection subgroups and complex reflection groups                                                                                                                                                                                   |
+| Area                             | Remaining scope or dependencies                                                                                                                                                                                                                                                            |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Green and unipotent value tables | Odd-characteristic half-spin and split SO, Spin central torus extensions, characteristic-two ²D unipotent values above rank five; other twists including Ree groups, exceptional families beyond G₂, pure tori, products with several semisimple factors, and two-variable Green functions |
+| Arithmetic and group models      | Multiradical field arithmetic; representations for noncrystallographic and affine groups; nonintegral symmetrizations for Suzuki/Ree `2B2`, `2G2`, `2F4` and general `2I2`                                                                                                                 |
+| Root data and Frobenius          | Fundamental groups as permutations of the extended Dynkin diagram, minuscule-weight metadata, subtorus complements, centralizers, arbitrary finite-field specializations and downstream Frobenius dispatch                                                                                 |
+| Further computations             | Character and Hecke tables, KL polynomials and cells, arbitrary reflection subgroups and complex reflection groups                                                                                                                                                                         |
 
 The [class metadata matrix](unipotent-data.md#coverage-matrix) tracks
 `UnipotentClasses`, `UnipotentCharacters` and `ICCTable` separately by form,

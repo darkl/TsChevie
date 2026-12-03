@@ -9,7 +9,7 @@ import type { RootDatum } from '../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
 import type { ClassicalSpringerData } from './ClassicalSpringer.js';
 
-/** Value of a kernel-faithful central character on the global volume omega. */
+/** Value of the faithful central character on z (type B) or the volume omega (type D). */
 export type SpinPhase = '1' | '-1' | 'i' | '-i';
 
 const phases: ReadonlyMap<SpinPhase, CyclotomicNumber> = new Map<SpinPhase, CyclotomicNumber>([

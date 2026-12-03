@@ -1,0 +1,57 @@
+// Classical correspondence inputs follow MIT Chevie.jl weylbc.jl/weyld.jl.
+// Jean Michel & Goetz Pfeiffer (C) 1994-2012.
+// (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
+// Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import type { RootDatum } from '../rootdata/RootDatum.js';
+import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
+import { classicalBCFamilyData } from './ClassicalBCData.js';
+import { classicalSpringerData } from './ClassicalSpringer.js';
+import { typeDFamilyData } from './TypeDData.js';
+import { typeDSpringerData } from './TypeDSpringer.js';
+import { spinBComponents } from './SpinBComponents.js';
+import { spinComponents, spinFaithfulFixed } from './SpinComponents.js';
+import { spinBSpringerSeries, spinSpringerSeries } from './SpinSpringer.js';
+import type { SpinValueFamily } from './SpinValues.js';
+
+/**
+ * Supply odd-dimensional Spin inputs to the common table assembly.
+ * Its center C2 is fixed over every odd field; the same faithful blocks apply
+ * at every field size, using the actual semisimple simply connected lattice.
+ */
+export function spinBValueFamily(group: RootDatum): SpinValueFamily {
+  const rank = group.semisimpleRank;
+  const springer = classicalSpringerData('B', rank, true, 0);
+  const center = group.rootLattice.quotient;
+
+  if (center.freeRank !== 0 || center.torsion.length !== 1 || center.torsion[0] !== 2n) {
+    throw new RangeError('Spin B values require the full semisimple simply connected datum');
+  }
+
+  return {
+    springer,
+    base: () => classicalBCFamilyData('B', rank, 0, springer),
+    components: () => spinBComponents(springer),
+    extraSeries: (components) => spinBSpringerSeries(springer, rank, components),
+    faithfulFixed: (q) => {
+      if (q % 2n === 0n) {
+        throw new RangeError('Spin component descent requires odd characteristic');
+      }
+
+      return true;
+    },
+  };
+}
+
+/** Supply Spin D inputs with its integral-center q*diagram Frobenius action. */
+export function spinDValueFamily(group: RootDatum, coset?: RootDatumCoset): SpinValueFamily {
+  const rank = group.semisimpleRank;
+  const springer = typeDSpringerData(rank, 0, false, coset !== undefined);
+
+  return {
+    springer,
+    base: () => typeDFamilyData(rank, 0, springer, coset !== undefined),
+    components: (faithful) => spinComponents(springer, rank, faithful),
+    extraSeries: (components, faithful) => spinSpringerSeries(springer, rank, components, faithful),
+    faithfulFixed: (q) => spinFaithfulFixed(group, coset, q),
+  };
+}

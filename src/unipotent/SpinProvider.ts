@@ -2,7 +2,8 @@
 // Jean Michel & Goetz Pfeiffer (C) 1994-2012.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
-import { SpinValues } from './SpinValues.js';
+import { SpinValues, type SpinValueFamily } from './SpinValues.js';
+import { spinBValueFamily, spinDValueFamily } from './SpinData.js';
 import type { FiniteField } from './FiniteField.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
@@ -126,13 +127,10 @@ export class SpinUnipotentFamily implements UnipotentFamily {
   private readonly form: SpinForm;
   private readonly rank: number;
   private readonly twisted: boolean;
+  private readonly valueFamily: () => SpinValueFamily;
 
   /** Use SO partition data and the actual central quotient; a D twist retains stable classes. */
-  constructor(
-    private readonly group: RootDatum,
-    form: SpinForm,
-    private readonly coset?: RootDatumCoset,
-  ) {
+  constructor(group: RootDatum, form: SpinForm, coset?: RootDatumCoset) {
     const rank = group.semisimpleRank;
     this.form = form;
     this.rank = rank;
@@ -141,8 +139,10 @@ export class SpinUnipotentFamily implements UnipotentFamily {
 
     if (group.components[0].type === 'B') {
       base = classicalSpringerData('B', rank, true, 0);
+      this.valueFamily = () => spinBValueFamily(group);
     } else {
       base = typeDSpringerData(rank, 0, false, coset !== undefined);
+      this.valueFamily = () => spinDValueFamily(group, coset);
     }
 
     this.geometricClasses = Object.freeze(
@@ -205,17 +205,15 @@ export class SpinUnipotentFamily implements UnipotentFamily {
   }
 
   /**
-   * Select rank-general Spin D values with the field's actual central-character action.
+   * Select rank-general Spin B/D values with the field's actual central-character action.
    * Geometric metadata stays independent of this field-selected table capability.
-   * @throws RangeError for odd-dimensional Spin and half-spin value inputs.
+   * @throws RangeError for half-spin value inputs.
    */
   valueProvider(field?: FiniteField): UnipotentValueProvider {
-    if (this.form !== 'spin' || this.group.components[0].type !== 'D') {
-      throw new RangeError(
-        'Spin B and half-spin values await additional Springer data; connected-center forms have separate value support',
-      );
+    if (this.form !== 'spin') {
+      throw new RangeError('Half-spin values await quotient component-character and Springer data');
     }
 
-    return new SpinValues(this.group, this.coset, field);
+    return new SpinValues(this.valueFamily(), field);
   }
 }

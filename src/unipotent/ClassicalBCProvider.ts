@@ -6,10 +6,9 @@ import type { UnipotentFamily } from './UnipotentFamily.js';
 import { cartanmat } from '../coxeter/CartanFamilies.js';
 import { classicalMetadata } from './ClassicalMetadata.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
-import { ClassicalUnipotentFamily, bipartitionName } from './ClassicalFamily.js';
+import { ClassicalUnipotentFamily } from './ClassicalFamily.js';
+import { classicalBCFamilyData } from './ClassicalBCData.js';
 import { classicalSpringerData } from './ClassicalSpringer.js';
-import { bipartitions, classicalSymbols } from './ClassicalSymbols.js';
-import { signedCharacterData } from './SignedCharacters.js';
 
 /**
  * Rank-general split B/C metadata and values with characteristic-specific Springer inputs.
@@ -46,38 +45,7 @@ export class ClassicalBCUnipotentFamily extends ClassicalUnipotentFamily {
           group.rootLattice.quotient.torsion.length === 0,
           characteristic,
         ),
-      (springer) => {
-        const symbols = classicalSymbols(rank);
-
-        return {
-          rank,
-          positiveRoots: rank * rank,
-          springer,
-          symbols,
-          series: springer.series.map((ss) => ({
-            weyl: signedCharacterData(ss.relativeRank),
-            positiveRoots: ss.relativeRank ** 2,
-            // XSP(4,2) defect d corresponds to unipotent-symbol defect |2d-1|.
-            // Both use the same relative bipartition order. In odd characteristic
-            // only the principal Springer series has a nonzero restriction.
-            almostCharacterRows: symbols.flatMap((symbol, i) => {
-              if (characteristic === 2 && symbol.defect === Math.abs(2 * ss.defect - 1)) {
-                return [i];
-              }
-
-              if (characteristic !== 2 && ss.defect === 1 && symbol.defect === 1) {
-                return [i];
-              }
-
-              return [];
-            }),
-            rowBipartitions: bipartitions(ss.relativeRank),
-            rowNames: bipartitions(ss.relativeRank).map(
-              (pair) => `${type}${ss.relativeRank}:${bipartitionName(pair)}`,
-            ),
-          })),
-        };
-      },
+      (springer) => classicalBCFamilyData(type, rank, characteristic, springer),
       (data) =>
         classicalMetadata(
           group,
@@ -97,7 +65,7 @@ export class ClassicalBCUnipotentFamily extends ClassicalUnipotentFamily {
   }
 }
 
-/** Select metadata-only Spin or the complete checked B/C class provider once per datum. */
+/** Select the Spin or B/C provider once per integral root datum. */
 export function classicalBCProvider(group: RootDatum, characteristic: number): UnipotentFamily {
   if (characteristic !== 2) {
     const form = spinIsogeny(group);

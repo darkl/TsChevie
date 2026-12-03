@@ -1,4 +1,5 @@
-// Spin correspondence inputs follow MIT Chevie.jl weyld.jl/Ucl.jl.
+// Spin correspondence inputs follow MIT Chevie.jl weylbc.jl/weyld.jl/Ucl.jl.
+// Jean Michel & Goetz Pfeiffer (C) 1994-2012.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { CyclotomicHalfPolynomial } from '../algebra/CyclotomicHalfPolynomial.js';
@@ -6,15 +7,15 @@ import { Rational } from '../algebra/Rational.js';
 import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
 import type { SquareRootLaurentPolynomial } from '../algebra/SquareRootLaurentPolynomial.js';
 import type { Matrix } from '../algebra/Matrix.js';
-import type { RootDatum } from '../rootdata/RootDatum.js';
-import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
-import { classicalValueData, bipartitionName } from './ClassicalFamily.js';
+import {
+  classicalValueData,
+  bipartitionName,
+  type ClassicalFamilyData,
+} from './ClassicalFamily.js';
 import { polynomialCombination } from './GreenKernel.js';
-import { typeDFamilyData } from './TypeDData.js';
-import { typeDSpringerData } from './TypeDSpringer.js';
 import type { ClassicalSpringerData } from './ClassicalSpringer.js';
-import { spinComponents, spinFaithfulFixed } from './SpinComponents.js';
-import { spinSpringerSeries } from './SpinSpringer.js';
+import type { SpinComponent } from './SpinComponents.js';
+import type { SpinSpringerSeries } from './SpinSpringer.js';
 import { springerGreenBlock } from './SpringerGreen.js';
 import { signedCharacterData } from './SignedCharacters.js';
 import type { FiniteField } from './FiniteField.js';
@@ -24,15 +25,33 @@ import {
   type ValueRowParameters,
 } from './UnipotentFamily.js';
 
+/** Family operations supplying SO data and Clifford inputs to one Spin table assembly. */
+export interface SpinValueFamily {
+  readonly springer: ClassicalSpringerData;
+  /** Lazy SO Fourier and Weyl data in the same Springer-series order. */
+  readonly base: () => ClassicalFamilyData;
+  /** Full geometric characters with the selected stable classes and character rows. */
+  readonly components: (faithful: boolean) => readonly SpinComponent[];
+  /** Kernel-faithful Springer blocks, after the component Frobenius selection. */
+  readonly extraSeries: (
+    components: readonly SpinComponent[],
+    faithful: boolean,
+  ) => readonly SpinSpringerSeries[];
+  /** Whether the field fixes the faithful central characters. */
+  readonly faithfulFixed: (q: bigint) => boolean;
+}
+
 type ExactMatrix = readonly (readonly CyclotomicHalfPolynomial[])[];
 const zero = new CyclotomicHalfPolynomial([]);
 
 // Only the component-character action depends on the selected field branch.
 // All q-polynomials remain formal and share the SO factors and faithful blocks.
-function createData(so: ClassicalSpringerData, rank: number, twisted: boolean, faithful: boolean) {
-  const base = typeDFamilyData(rank, 0, so, twisted);
-  const components = spinComponents(so, rank, faithful);
-  const extra = spinSpringerSeries(so, rank, components, faithful);
+function createData(family: SpinValueFamily, faithful: boolean) {
+  const so = family.springer;
+  const base = family.base();
+  const rank = base.rank;
+  const components = family.components(faithful);
+  const extra = family.extraSeries(components, faithful);
   const rationalClasses = Object.freeze(
     components.flatMap((component, c) =>
       component.retainedClasses.map((a) => Object.freeze([c, a] as const)),
@@ -98,7 +117,7 @@ function createData(so: ClassicalSpringerData, rank: number, twisted: boolean, f
     const blocks = extra.flatMap((ss) => {
       const local = springerGreenBlock({
         rank,
-        positiveRoots: rank * (rank - 1),
+        positiveRoots: base.positiveRoots,
         relativeRank: ss.relativeRank,
         relativePositiveRoots: ss.relativeRank ** 2,
         weyl: signedCharacterData(ss.relativeRank),
@@ -186,7 +205,7 @@ function createData(so: ClassicalSpringerData, rank: number, twisted: boolean, f
 type SpinData = ReturnType<typeof createData>;
 const cache = new WeakMap<ClassicalSpringerData, Map<boolean, SpinData>>();
 
-/** Field-selected Spin D table operations, preserving the full geometric class record. */
+/** Field-selected Spin B/D table operations, preserving the full geometric class record. */
 export class SpinValues extends RationalValueProvider implements UnipotentValueProvider {
   readonly fieldBranch?: bigint;
   readonly rationalClasses: readonly (readonly [number, number])[];
@@ -199,15 +218,13 @@ export class SpinValues extends RationalValueProvider implements UnipotentValueP
   private readonly data: SpinData;
   private readonly faithful: boolean;
 
-  /** Select the q*diagram branch; an omitted field uses q=1 with q remaining formal. */
+  /** Select the supplied family's Frobenius branch; omitted field means q=1, still formal. */
   constructor(
-    private readonly group: RootDatum,
-    private readonly coset?: RootDatumCoset,
+    private readonly family: SpinValueFamily,
     field?: FiniteField,
   ) {
     super();
-    const rank = group.semisimpleRank;
-    const so = typeDSpringerData(rank, 0, false, coset !== undefined);
+    const so = family.springer;
     let q = 1n;
 
     if (field !== undefined) {
@@ -215,7 +232,7 @@ export class SpinValues extends RationalValueProvider implements UnipotentValueP
       this.fieldBranch = q;
     }
 
-    this.faithful = spinFaithfulFixed(group, coset, q);
+    this.faithful = family.faithfulFixed(q);
     let branches = cache.get(so);
 
     if (branches === undefined) {
@@ -226,7 +243,7 @@ export class SpinValues extends RationalValueProvider implements UnipotentValueP
     let data = branches.get(this.faithful);
 
     if (data === undefined) {
-      data = createData(so, rank, coset !== undefined, this.faithful);
+      data = createData(family, this.faithful);
       branches.set(this.faithful, data);
     }
 
@@ -285,14 +302,14 @@ export class SpinValues extends RationalValueProvider implements UnipotentValueP
     return { rowSymbols: this.data.symbols };
   }
 
-  /** Type D has no q-mod-3 residue selector. */
+  /** Spin B/D tables have no q-mod-3 residue selector. */
   residue(): undefined {
     return undefined;
   }
 
   /** Require the same stable central characters when specializing a formal field branch. */
   validateField(field: FiniteField): void {
-    if (spinFaithfulFixed(this.group, this.coset, field.q) !== this.faithful) {
+    if (this.family.faithfulFixed(field.q) !== this.faithful) {
       throw new RangeError(
         'Field selects a different Spin central-character branch; request fieldSize for that branch',
       );
