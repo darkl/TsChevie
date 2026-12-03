@@ -47,7 +47,7 @@ it('distinguishes half-spin quotients through the actual paired lattice and very
   expect(Object.isFrozen(a.classes[0])).toBe(true);
   expect(Object.isFrozen(a.classes[0].componentGroupInvariantFactors)).toBe(true);
 });
-it('separates Spin B/D value support from public Springer and half-spin gaps', () => {
+it('separates Spin and half-spin value support from public class-record metadata', () => {
   for (const name of ['spin', 'halfspin'] as const) {
     const uc = api.unipotentClasses(api.rootdatum(name, 12), 3);
     expect(() => uc.springerSeries).toThrow(/Springer metadata/);
@@ -59,14 +59,10 @@ it('separates Spin B/D value support from public Springer and half-spin gaps', (
 
   const halfspin = api.unipotentClasses(api.rootdatum('halfspin', 12), 3);
 
-  for (const table of [
-    api.greenTable,
-    api.unipotentValues,
-    api.cyclotomicGreenTable,
-    api.cyclotomicUnipotentValues,
-  ]) {
-    expect(() => table(halfspin)).toThrow(/Half-spin values/);
-  }
+  expect(api.greenTable(halfspin, { exact: true }).scalar.length).toBeGreaterThan(0);
+  expect(api.greenTable(halfspin, { squareRoots: true }).scalar.length).toBeGreaterThan(0);
+  expect(api.unipotentValues(halfspin).scalar.length).toBeGreaterThan(0);
+  expect(api.cyclotomicUnipotentValues(halfspin).scalar.length).toBeGreaterThan(0);
 
   const spinB = api.unipotentClasses(api.rootdatum('spin', 9), 3);
   expect(() => spinB.springerSeries).toThrow(/Springer metadata/);

@@ -6,6 +6,8 @@ await withInstalledPackage(async (consumer) => {
   await mkdir(join(consumer, 'fixtures/oracles'), { recursive: true });
   for (const file of [
     'canonical.mjs',
+    'verify-half-spin-values.mjs',
+    'oracles/half-spin-values.json',
     'verify-spin-b-values.mjs',
     'oracles/spin-b-values.json',
     'verify-spin-values.mjs',
@@ -65,6 +67,19 @@ import {verifySp4Two} from './fixtures/sp4-two.mjs';
 import {verifyTwistedDInventory,verifyTwistedDCase,verifyTwistedDLiterature} from './fixtures/verify-twisted-d-values.mjs';
 import {verifyTrialityInventory,verifyTrialityCase,verifyTrialityLiterature,verifyTrialityControls} from './fixtures/verify-triality-values.mjs';
 import {verifySpinBValueInventory,verifySpinBValueCase} from './fixtures/verify-spin-b-values.mjs';
+import {verifyHalfSpinInventory,verifyHalfSpinValueCase} from './fixtures/verify-half-spin-values.mjs';
+const halfSpinValues = JSON.parse(readFileSync(new URL('./fixtures/oracles/half-spin-values.json', import.meta.url), 'utf8'));
+verifyHalfSpinInventory(halfSpinValues);
+let halfSpinPolynomials = 0, halfSpinCoefficients = 0, halfSpinNumeric = 0;
+for (const entry of halfSpinValues.cases) {
+  for (const kind of ['green', 'unipotent']) {
+    const counts = verifyHalfSpinValueCase(api, entry, kind);
+    halfSpinPolynomials += counts.polynomials;
+    halfSpinCoefficients += counts.coefficients;
+    halfSpinNumeric += counts.numericEntries;
+  }
+}
+console.log('Installed half-spin values passed: ' + halfSpinValues.cases.length + ' cases, ' + halfSpinPolynomials + ' polynomials, ' + halfSpinCoefficients + ' exact coefficients, ' + halfSpinNumeric + ' numeric entries; both column conventions, root transport and adjoint fusion passed');
 const spinBValues = JSON.parse(readFileSync(new URL('./fixtures/oracles/spin-b-values.json', import.meta.url), 'utf8'));
 verifySpinBValueInventory(spinBValues);
 let spinBPolynomials = 0, spinBCoefficients = 0, spinBNumeric = 0;

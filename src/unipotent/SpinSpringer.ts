@@ -73,13 +73,15 @@ export function spinBipartition(partition: readonly number[]): Bipartition {
  * Enumerate all kernel-faithful Spin D Springer series from signed cuspidal charges.
  * Charge d has relative rank (rank-4d^2+d)/2. Each fixed central character uses
  * the partition bijection above, with the two very-even supports assigned to
- * their distinct central characters by the component model. No fixed-rank tables enter.
+ * their distinct central characters by the component model. retainedPhases restricts
+ * this enumeration to the characters of a central quotient. No fixed-rank tables enter.
  */
 export function spinSpringerSeries(
   so: ClassicalSpringerData,
   rank: number,
   components: readonly SpinComponent[],
   faithfulFixed: boolean,
+  retainedPhases?: readonly SpinPhase[],
 ): readonly SpinSpringerSeries[] {
   if (!faithfulFixed) {
     return Object.freeze([]);
@@ -97,6 +99,10 @@ export function spinSpringerSeries(
 
   if (rank % 2 !== 0) {
     phases = ['i', '-i'];
+  }
+
+  if (retainedPhases !== undefined) {
+    phases = retainedPhases;
   }
 
   for (let d = 0; 4 * d * d - d <= rank; d++) {
@@ -120,14 +126,14 @@ export function spinSpringerSeries(
       const relativeRank = (rank - cusp) / 2;
       const parameters = bipartitions(relativeRank);
 
-      for (const [phaseIndex, phase] of phases.entries()) {
+      for (const phase of phases) {
         const levi: number[] = Array.from({ length: cusp }, (_, i) => i);
 
         for (let i = cusp + 1; i < rank; i += 2) {
           levi.push(i);
         }
 
-        if (charge === 0 && phaseIndex === 1) {
+        if (charge === 0 && phase === '1') {
           levi.splice(0, levi.length, 0);
 
           for (let i = 3; i < rank; i += 2) {
@@ -154,7 +160,7 @@ export function spinSpringerSeries(
             throw new Error('Missing faithful Spin bipartition');
           }
 
-          systems[index] = Object.freeze([c, components[c].soOrder + phasePosition]);
+          systems[index] = Object.freeze([c, components[c].baseOrder + phasePosition]);
         }
 
         if (Object.keys(systems).length !== systems.length) {
@@ -240,7 +246,7 @@ export function spinBSpringerSeries(
           throw new Error('Duplicate faithful Spin B bipartition');
         }
 
-        systems[index] = Object.freeze([c, components[c].soOrder]);
+        systems[index] = Object.freeze([c, components[c].baseOrder]);
       }
 
       if (Object.keys(systems).length !== systems.length) {

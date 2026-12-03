@@ -28,6 +28,8 @@ export function spinBValueFamily(group: RootDatum): SpinValueFamily {
   }
 
   return {
+    key: 'spin',
+    geometricClasses: springer.classes,
     springer,
     base: () => classicalBCFamilyData('B', rank, 0, springer),
     components: () => spinBComponents(springer),
@@ -48,6 +50,8 @@ export function spinDValueFamily(group: RootDatum, coset?: RootDatumCoset): Spin
   const springer = typeDSpringerData(rank, 0, false, coset !== undefined);
 
   return {
+    key: 'spin',
+    geometricClasses: springer.classes,
     springer,
     base: () => typeDFamilyData(rank, 0, springer, coset !== undefined),
     components: (faithful) => spinComponents(springer, rank, faithful),

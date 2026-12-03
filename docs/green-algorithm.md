@@ -12,7 +12,7 @@ Weyl character matrices and the polynomial solver are evaluated on demand.
 | `UnitaryProvider.ts`                         | Geometric type-A records retaining the actual isogeny                                 | Unitary values with field-dependent cyclic-component descent                                                                                                                                                                       |
 | `ClassicalBCProvider.ts`, `TypeDProvider.ts` | Checked B/C/D Springer, closure and rational-class data                               | Split B/C/D across isogenies in characteristic 2; connected-center and Sp values in odd characteristic; order-two D Green in characteristic 2, unipotent values at ranks 4/5, and SO/connected-center values in odd characteristic |
 | `TrialityProvider.ts`                        | Stable D₄ classes, Springer, closure and rational labels for supported triality forms | Both value APIs in odd and even characteristic; characteristic-two rank-zero cuspidal series retained                                                                                                                              |
-| `SpinProvider.ts`                            | Odd-characteristic semisimple Spin/half-spin geometry and closures                    | Split Spin B and split/order-two Spin D via `SpinValues.ts`, using field-selected Clifford components and faithful Springer series                                                                                                 |
+| `SpinProvider.ts`                            | Odd-characteristic semisimple Spin/half-spin geometry and closures                    | Split Spin B, split/order-two Spin D, and half-spin via `SpinValues.ts`, using field-selected Clifford components and faithful Springer series                                                                                     |
 | G₂ providers                                 | Characteristic-specific geometric records                                             | Rational or Q(ζ₃) values, with the required residue branch                                                                                                                                                                         |
 
 At the A₁=C₁ boundary, `TypeARankOneValues.ts` uses the C₁ Springer input for
@@ -23,8 +23,11 @@ torsion in the integral root quotient; geometric class queries remain lazy.
 
 The [class metadata matrix](unipotent-data.md#coverage-matrix) gives the precise
 isogeny and twist domains. Each metadata field has its own availability check.
-`TypeDTwist.ts` validates the order-two or triality diagram action before selecting
-the provider, using the actual simple-root indices.
+`TypeDProvider.ts` selects kernel-preserving half-spin actions before
+`TypeDTwist.ts` validates canonical order-two and triality actions, using the
+actual simple-root indices. `HalfSpinData.ts` supplies integral-kernel selection
+and paired-root transport; `CliffordComponents.ts` supplies the shared
+nondegenerate component-character formula.
 
 `GreenKernel.ts` contains the exact pairing, block factorization and interpolation
 shared by split A/B/C/D and supported A/D twists. Family providers supply partitions or symbols, Springer

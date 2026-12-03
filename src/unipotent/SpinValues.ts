@@ -13,6 +13,7 @@ import {
   type ClassicalFamilyData,
 } from './ClassicalFamily.js';
 import { polynomialCombination } from './GreenKernel.js';
+import type { UnipotentClass } from './UnipotentFamily.js';
 import type { ClassicalSpringerData } from './ClassicalSpringer.js';
 import type { SpinComponent } from './SpinComponents.js';
 import type { SpinSpringerSeries } from './SpinSpringer.js';
@@ -25,10 +26,14 @@ import {
   type ValueRowParameters,
 } from './UnipotentFamily.js';
 
-/** Family operations supplying SO data and Clifford inputs to one Spin table assembly. */
+/** Family operations supplying central-quotient data and Clifford inputs to one Spin table assembly. */
 export interface SpinValueFamily {
+  /** Central quotient discriminator: both half-spin forms share adjoint Springer data. */
+  readonly key: 'spin' | 'halfspin0' | 'halfspin1';
+  /** SO-cover geometric records in the same support order as springer. */
+  readonly geometricClasses: readonly UnipotentClass[];
   readonly springer: ClassicalSpringerData;
-  /** Lazy SO Fourier and Weyl data in the same Springer-series order. */
+  /** Lazy quotient Fourier and Weyl data in the same Springer-series order. */
   readonly base: () => ClassicalFamilyData;
   /** Full geometric characters with the selected stable classes and character rows. */
   readonly components: (faithful: boolean) => readonly SpinComponent[];
@@ -45,9 +50,9 @@ type ExactMatrix = readonly (readonly CyclotomicHalfPolynomial[])[];
 const zero = new CyclotomicHalfPolynomial([]);
 
 // Only the component-character action depends on the selected field branch.
-// All q-polynomials remain formal and share the SO factors and faithful blocks.
+// All q-polynomials remain formal and share the quotient factors and faithful blocks.
 function createData(family: SpinValueFamily, faithful: boolean) {
-  const so = family.springer;
+  const springer = family.springer;
   const base = family.base();
   const rank = base.rank;
   const components = family.components(faithful);
@@ -62,10 +67,10 @@ function createData(family: SpinValueFamily, faithful: boolean) {
 
   for (const component of components) {
     offsets.push(offset);
-    offset += component.soOrder;
+    offset += component.baseOrder;
   }
 
-  const soColumns = rationalClasses.map(([c, a]) => offsets[c] + components[c].soPoints[a]);
+  const baseColumns = rationalClasses.map(([c, a]) => offsets[c] + components[c].basePoints[a]);
   const greenRowNames = Object.freeze([
     ...base.series.flatMap((ss) => ss.rowNames),
     ...extra.flatMap((ss) =>
@@ -82,7 +87,7 @@ function createData(family: SpinValueFamily, faithful: boolean) {
   ]);
   const columnNames = Object.freeze(
     rationalClasses.map(([c, a]) => {
-      const name = so.classes[c].name;
+      const name = springer.classes[c].name;
 
       if (components[c].classNames.length === 1) {
         return name;
@@ -92,9 +97,10 @@ function createData(family: SpinValueFamily, faithful: boolean) {
     }),
   );
   const systems = new Set(
-    [...so.series.flatMap((ss) => ss.localSystems), ...extra.flatMap((ss) => ss.localSystems)].map(
-      ([c, chi]) => `${c}:${chi}`,
-    ),
+    [
+      ...springer.series.flatMap((ss) => ss.localSystems),
+      ...extra.flatMap((ss) => ss.localSystems),
+    ].map(([c, chi]) => `${c}:${chi}`),
   );
 
   for (const [c, component] of components.entries()) {
@@ -109,10 +115,10 @@ function createData(family: SpinValueFamily, faithful: boolean) {
       return greenCache;
     }
 
-    // Kernel-trivial local systems inflate from SO. Their Green blocks are
+    // Kernel-trivial local systems inflate from the quotient. Their Green blocks are
     // unchanged; the component descent only repeats or fuses class columns.
     const initial = classicalValueData(base).green.map((row) =>
-      Object.freeze(soColumns.map((j) => CyclotomicHalfPolynomial.of(row[j]))),
+      Object.freeze(baseColumns.map((j) => CyclotomicHalfPolynomial.of(row[j]))),
     );
     const blocks = extra.flatMap((ss) => {
       const local = springerGreenBlock({
@@ -121,7 +127,7 @@ function createData(family: SpinValueFamily, faithful: boolean) {
         relativeRank: ss.relativeRank,
         relativePositiveRoots: ss.relativeRank ** 2,
         weyl: signedCharacterData(ss.relativeRank),
-        dimensions: ss.localSystems.map(([c]) => so.classes[c].dimBu),
+        dimensions: ss.localSystems.map(([c]) => springer.classes[c].dimBu),
       });
 
       return local.green.map((row) =>
@@ -153,11 +159,11 @@ function createData(family: SpinValueFamily, faithful: boolean) {
   const unipotent = (): readonly (readonly ValuePolynomial[])[] => {
     if (unipotentCache === undefined) {
       // Odd-characteristic kernel-faithful Springer series have hc=0. The
-      // principal Fourier transform is already supplied by the shared SO data.
+      // principal Fourier transform is already supplied by the shared quotient data.
       unipotentCache = Object.freeze(
         classicalValueData(base)
           .unipotent()
-          .map((row) => Object.freeze(soColumns.map((j) => row[j]))),
+          .map((row) => Object.freeze(baseColumns.map((j) => row[j]))),
       );
     }
 
@@ -172,15 +178,15 @@ function createData(family: SpinValueFamily, faithful: boolean) {
       sizesCache = Object.freeze(
         rationalClasses.map(([c, a], j) => {
           if (components[c].covered && faithful) {
-            // Central classes split in two above SO; noncentral classes {x,zx}
-            // retain their SO size. Outer Frobenius branches have one class per
-            // SO point, including the fused central lifts.
+            // Central classes split in two above the quotient; noncentral classes {x,zx}
+            // retain their quotient size. Outer Frobenius branches have one class per
+            // quotient point, including the fused central lifts.
             return polynomialCombination([
-              [sizes[soColumns[j]], new Rational(components[c].classSizes[a], 2)],
+              [sizes[baseColumns[j]], new Rational(components[c].classSizes[a], 2)],
             ]);
           }
 
-          return sizes[soColumns[j]];
+          return sizes[baseColumns[j]];
         }),
       );
     }
@@ -198,14 +204,15 @@ function createData(family: SpinValueFamily, faithful: boolean) {
     green,
     unipotent,
     classSizes,
-    classPartitions: Object.freeze(rationalClasses.map(([c]) => so.classes[c].partition)),
+    classPartitions: Object.freeze(rationalClasses.map(([c]) => springer.classes[c].partition)),
   });
 }
 
 type SpinData = ReturnType<typeof createData>;
-const cache = new WeakMap<ClassicalSpringerData, Map<boolean, SpinData>>();
+type SpinBranch = `${SpinValueFamily['key']}:${boolean}`;
+const cache = new WeakMap<ClassicalSpringerData, Map<SpinBranch, SpinData>>();
 
-/** Field-selected Spin B/D table operations, preserving the full geometric class record. */
+/** Field-selected Spin and half-spin table operations, preserving the full geometric class record. */
 export class SpinValues extends RationalValueProvider implements UnipotentValueProvider {
   readonly fieldBranch?: bigint;
   readonly rationalClasses: readonly (readonly [number, number])[];
@@ -224,7 +231,7 @@ export class SpinValues extends RationalValueProvider implements UnipotentValueP
     field?: FiniteField,
   ) {
     super();
-    const so = family.springer;
+    const springer = family.springer;
     let q = 1n;
 
     if (field !== undefined) {
@@ -233,18 +240,21 @@ export class SpinValues extends RationalValueProvider implements UnipotentValueP
     }
 
     this.faithful = family.faithfulFixed(q);
-    let branches = cache.get(so);
+    let branches = cache.get(springer);
 
     if (branches === undefined) {
-      branches = new Map<boolean, SpinData>();
-      cache.set(so, branches);
+      branches = new Map<SpinBranch, SpinData>();
+      cache.set(springer, branches);
     }
 
-    let data = branches.get(this.faithful);
+    // The two half-spin orientations share the split PSO Springer cache but
+    // retain different faithful phases and very-even supports.
+    const key: SpinBranch = `${family.key}:${this.faithful}`;
+    let data = branches.get(key);
 
     if (data === undefined) {
       data = createData(family, this.faithful);
-      branches.set(this.faithful, data);
+      branches.set(key, data);
     }
 
     this.data = data;
@@ -302,7 +312,7 @@ export class SpinValues extends RationalValueProvider implements UnipotentValueP
     return { rowSymbols: this.data.symbols };
   }
 
-  /** Spin B/D tables have no q-mod-3 residue selector. */
+  /** Spin and half-spin tables have no q-mod-3 residue selector. */
   residue(): undefined {
     return undefined;
   }

@@ -577,6 +577,54 @@ isolated stream. Import saved output with
 `npm run fixtures:spin-b-values -- --from output.ndjson`. Ordinary tests and CI
 consume the committed fixtures without starting Julia.
 
+## Half-spin values
+
+`half-spin-values.json` uses `chevie-half-spin-values-v1`, pinned to the public
+MIT [Chevie.jl fork at a0a6890](https://github.com/darkl/Chevie.jl/tree/a0a6890387c924be4e12cf6857c9ede87456be10).
+Twelve complete records cover both split half-spin orientations at ranks
+4, 6 and 8, explicit p=3/5 cases, and kernel-preserving D₄ involutions. Both
+Julia column conventions, all axes and symbols, class sizes, actual root/coroot
+matrices and Frobenius are retained. Coefficients use the same canonical
+`chevie-cyclotomic-half-laurent-v1` schema: sorted sparse integer exponents
+in v=√q and reduced rational coordinates in `(1,i)`, omitting zero terms.
+The public API returns rational-class columns. Tests invert their exact
+component-character transform to compare the complete local-system fixtures.
+
+The integral image of X in the simply connected weight lattice annihilates
+exactly one of omega or z\*omega, where omega is the second spin coweight and z
+the vector coweight. This selects the unique faithful central character of the
+quotient. All PSO characters inflate. On a covered support the additional
+character has values `degree,-degree,0,...` on `1,z` and the noncentral lifts,
+with degree² equal to the adjoint component order. The exporter compares full
+literal source tables after matching entire character columns, then checks PSO
+fusion, class sizes and ordinary Green recomposition. Generic split ranks 4/6
+also have q=9 branch controls.
+
+For each preserving D₄ involution, a simultaneous relabeling of roots and
+coroots gives canonical SO⁻₈ with the **identical ambient F matrix**. This is an
+exact root-datum isomorphism. Weighted Dynkin diagrams pull its classes back to
+the original half-spin labels, including stable very-even classes. The direct
+noncanonical oracle path fails with missing Springer supports in both APIs and
+both column modes; all four errors are retained as reference observations.
+Six additional controls show that the usual spin-node swap is nonintegral on
+both half-spin lattices at ranks 4/6/8, even after scaling by q=3,5,9.
+
+Two rank-14 component/Springer controls are distinct from complete table parity.
+Natural Clifford multiplication identifies the component on (13,9,5,1) as Q₈,
+where the source encodes D₈. Their ordinary character tables agree, and the
+faithful cuspidal support agrees. The fixture preserves the raw element-order
+histogram as a discrepancy. Independent tests enumerate both central quotients,
+check inner Frobenius descent on full twisted-class partitions, and reject
+sign actions exchanging the killed volume lifts. A synthetic six-odd-block
+control checks order 32, center C₂ and faithful degree 4 without computing a
+full higher-rank value table.
+
+Generate explicitly with `npm run fixtures:half-spin-values`. In a warm Julia
+session set `half_spin_values_definitions_only=true`, include
+`scripts/oracles/half-spin-values.jl`, and call `half_spin_values_export(io)`.
+Import saved output with `npm run fixtures:half-spin-values -- --from output.ndjson`.
+Ordinary tests and CI use the committed fixtures and do not start Julia.
+
 ## Triality
 
 `triality-values.json` records 17 complete ³D₄ cases from the public MIT

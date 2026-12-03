@@ -28,10 +28,10 @@ export function spinPhaseValue(phase: SpinPhase): CyclotomicNumber {
 export interface SpinComponent {
   readonly covered: boolean;
   readonly order: number;
-  readonly soOrder: number;
+  readonly baseOrder: number;
   readonly phases: readonly SpinPhase[];
-  /** Image in the SO component of each full geometric Spin conjugacy class. */
-  readonly soPoints: readonly number[];
+  /** Image in the quotient component of each full geometric Spin conjugacy class. */
+  readonly basePoints: readonly number[];
   readonly classNames: readonly string[];
   readonly classSizes: readonly number[];
   /** Indices of Frobenius-class representatives in the full class list. */
@@ -129,8 +129,8 @@ export function spinComponents(
     so.classes.map((c, index) => {
       const odd = c.partition.filter((part) => part % 2 !== 0);
       const covered = new Set(odd).size === odd.length;
-      const soOrder = c.componentGroupOrder;
-      const volume = Array.from({ length: soOrder }, (_, j) => j).find((j) =>
+      const baseOrder = c.componentGroupOrder;
+      const volume = Array.from({ length: baseOrder }, (_, j) => j).find((j) =>
         c.componentCharacters.every((row, chi) => row[j] === centralSigns[index][chi]),
       );
 
@@ -162,7 +162,7 @@ export function spinComponents(
 
       const points: SpinComponentPoint[] = [];
 
-      for (let point = 0; point < soOrder; point++) {
+      for (let point = 0; point < baseOrder; point++) {
         const lifts: (0 | 1)[] = [0];
 
         if (covered && (point === 0 || point === volume)) {
@@ -173,7 +173,7 @@ export function spinComponents(
           let name = c.componentClassNames[point];
           let size = 1;
 
-          if (soOrder === 1) {
+          if (baseOrder === 1) {
             name = 'Id';
           }
 
@@ -240,13 +240,13 @@ export function spinComponents(
 
         return [];
       });
-      const activeCharacters = Array.from({ length: soOrder }, (_, i) => i);
+      const activeCharacters = Array.from({ length: baseOrder }, (_, i) => i);
 
       if (faithfulFixed) {
-        activeCharacters.push(...centralPhases.map((_, i) => soOrder + i));
+        activeCharacters.push(...centralPhases.map((_, i) => baseOrder + i));
       }
 
-      let order = soOrder;
+      let order = baseOrder;
 
       if (covered) {
         order *= 2;
@@ -254,7 +254,7 @@ export function spinComponents(
 
       const weights = retainedClasses.map((i) => {
         if (covered && !faithfulFixed) {
-          return new Rational(1, soOrder);
+          return new Rational(1, baseOrder);
         }
 
         return new Rational(points[i].size, order);
@@ -271,9 +271,9 @@ export function spinComponents(
       return Object.freeze({
         covered,
         order,
-        soOrder,
+        baseOrder,
         phases: Object.freeze(centralPhases),
-        soPoints: Object.freeze(points.map(({ point }) => point)),
+        basePoints: Object.freeze(points.map(({ point }) => point)),
         classNames: Object.freeze(points.map(({ name }) => name)),
         classSizes: Object.freeze(points.map(({ size }) => size)),
         retainedClasses: Object.freeze(retainedClasses),

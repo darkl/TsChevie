@@ -836,6 +836,8 @@ function exactGreenTable(
  * Rows concatenate relative Weyl conjugacy classes over the generalized Springer series.
  * Columns are rational unipotent classes; rowNames, columnNames and classes identify both axes.
  * options.fieldSize selects a unitary/Spin central-character branch without substituting q.
+ * Odd-characteristic half-spin values inflate from PSO, retaining the quotient
+ * rational-class splitting and any kernel-preserving D4 diagram action.
  * G2 options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.
  * @throws RangeError for half-integral Sp/SL2 entries (request squareRoots:true),
  * nonrational Spin Green entries (request exact:true), unsupported input,
@@ -886,6 +888,9 @@ export function greenTable(
  * regular columns reflect the full integral center and its q times diagram action.
  * Split odd-dimensional Spin has a fixed C2 center over every odd field; its faithful
  * Green rows retain real half-powers and its unipotent values descend from SO.
+ * Odd-characteristic half-spin in even D rank uses the actual central quotient, with real half-powers
+ * and unipotent values inflated from PSO. D4 also accepts the involution preserving
+ * its half-spin kernel; the spin-node interchange must preserve the integral lattice.
  * Each scalar's toCanonical(order) returns sparse integer exponents in v=sqrt(q),
  * with rational coordinates in the chosen Phi_order power basis. The order must
  * be a multiple of every represented coefficient order.
@@ -893,6 +898,7 @@ export function greenTable(
  * @example greenTable(rootdatum("su", 6), {exact:true, fieldSize:5}).columnNames.length; // 20
  * @example greenTable(rootdatum("spin-", 10), {exact:true, fieldSize:3}).columnNames.length; // 34
  * @example greenTable(rootdatum("spin", 9), {exact:true}).columnNames.length; // 26
+ * @example greenTable(rootdatum("halfspin", 8), {exact:true}).columnNames.length; // 18
  */
 export function greenTable(
   input: ValueInput,
@@ -960,6 +966,8 @@ export function greenTable(
  * integral q exponents even when the corresponding Green table requires half-powers.
  * For unitary and odd Spin D inputs, options.fieldSize selects a central-character branch
  * while q stays formal; specialization preserves that branch.
+ * Odd-characteristic half-spin values inflate from PSO, retaining the quotient
+ * rational-class splitting and any kernel-preserving D4 diagram action.
  * G2 options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.
  * @throws RangeError for unsupported input, characteristic-two order-two D above rank five,
  * or characteristic-3 G2 (use cyclotomicUnipotentValues).

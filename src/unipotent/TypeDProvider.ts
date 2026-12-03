@@ -2,6 +2,7 @@
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { TrialityUnipotentFamily } from './TrialityProvider.js';
+import { preservesHalfSpinKernel } from './HalfSpinData.js';
 import { SpinUnipotentFamily } from './SpinProvider.js';
 import { validateTypeDTwist } from './TypeDTwist.js';
 import type { UnipotentFamily } from './UnipotentFamily.js';
@@ -107,16 +108,30 @@ export function typeDProvider(
   characteristic: number,
   coset?: RootDatumCoset,
 ): UnipotentFamily {
-  if (coset) {
+  if (coset?.order === 1) {
+    coset = undefined;
+  }
+
+  const form = spinIsogeny(group);
+
+  if (
+    characteristic !== 2 &&
+    form !== undefined &&
+    form !== 'spin' &&
+    coset !== undefined &&
+    preservesHalfSpinKernel(group, form, coset)
+  ) {
+    return new SpinUnipotentFamily(group, form, coset);
+  }
+
+  if (coset !== undefined) {
     if (validateTypeDTwist(group, coset) === 3) {
       return new TrialityUnipotentFamily(group, characteristic, coset);
     }
   }
 
   if (characteristic !== 2) {
-    const form = spinIsogeny(group);
-
-    if (form) {
+    if (form !== undefined) {
       return new SpinUnipotentFamily(group, form, coset);
     }
   }

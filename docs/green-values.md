@@ -4,7 +4,7 @@ Use `rootdatum` → `unipotentClasses` → `greenTable` or `unipotentValues`.
 The class-record step is optional for both symbolic and numeric calls. The API supports split A
 with connected center, unitary A across isogenies, split B/C/D across isogenies in
 characteristic 2, connected-center B/C/D and split Sp/SL₂ in odd characteristic,
-odd-characteristic Spin B, split/order-two Spin D and ²D with connected center or SO, characteristic-two ²D₄/²D₅ across isogenies,
+odd-characteristic Spin B, split/order-two Spin D, half-spin and ²D with connected center or SO, characteristic-two ²D₄/²D₅ across isogenies,
 ³D₄ and ³D₄sc,
 and split G₂ in every characteristic, using the cyclotomic entry points in
 characteristic 3. The center condition is that the integral
@@ -326,6 +326,47 @@ rows. Public `UnipotentClasses.springerSeries` and `.rationalClasses` for odd
 Spin retain their separate metadata milestone; use table labels for values.
 The [coverage inventory](coverage.md#odd-characteristic-spin-values) separates
 complete table checks, component-only controls and pending forms.
+
+## Half-spin quotients
+
+`rootdatum('halfspin', 2 * rank)` selects a semisimple half-spin form in even
+D rank. Use `exact:true` or `squareRoots:true` for Green tables, and the rational
+entry point for unipotent values:
+
+```js
+import { rootdatum, greenTable, unipotentValues, spets } from 'tschevie';
+
+const H = rootdatum('halfspin', 8);
+console.log(greenTable(H, { exact: true }).columnNames.length); // 18
+console.log(unipotentValues(H).scalar.length); // 14
+
+// This D4 involution preserves the selected half-spin kernel.
+const twisted = spets(H, [0, 3, 2, 1]);
+console.log(greenTable(twisted, { exact: true }).columnNames.length); // 14
+console.log(unipotentValues(twisted).scalar.length); // 10
+```
+
+```text
+18
+14
+14
+10
+```
+
+The second quotient is obtained by interchanging simple roots 0 and 1 together
+with their paired coroots in `new RootDatum(roots, coroots)`. Its preserving
+D₄ involution is `[3,1,2,0]`. Swapping the two spin nodes exchanges the kernels;
+that permutation is nonintegral on either half-spin character lattice.
+
+Center-trivial rows inflate from PSO. Each surviving Clifford component adds
+one faithful Green character; its odd-characteristic Harish–Chandra association
+is zero before the unipotent Fourier transform. The two regular columns agree
+on all unipotent values and are distinguished by their faithful Green entries.
+The labels `spin[phase]:B...` record the upstairs Spin volume character selected
+by the actual quotient lattice. D₄ twist row parameters follow the transported
+canonical SO relative-Weyl convention, while geometric labels keep the original
+half-spin root order. [Coverage](coverage.md#half-spin-values) distinguishes
+full table parity from higher-rank component and Springer checks.
 
 ## Split classical groups in characteristic two
 

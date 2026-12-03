@@ -68,7 +68,7 @@ it('keeps Spin B coefficients invariant under paired integral ambient shears', (
   expect(table.columnNames).toEqual(entry.columnNames);
 });
 
-it('retains the checked Spin3/SL2 boundary and the separate half-spin value scope', () => {
+it('retains the checked Spin3/SL2 boundary and half-spin table dispatch', () => {
   const spin = api.rootdatum('spin', 3);
   const sl = api.rootdatum('sl', 2);
   expect(api.greenTable(spin, { exact: true })).toMatchObject({
@@ -77,6 +77,6 @@ it('retains the checked Spin3/SL2 boundary and the separate half-spin value scop
     columnNames: api.greenTable(sl, { exact: true }).columnNames,
   });
   expect(api.unipotentValues(spin).scalar).toEqual(api.unipotentValues(sl).scalar);
-  expect(() => api.greenTable(api.rootdatum('halfspin', 8), { exact: true })).toThrow(/Half-spin/);
-  expect(() => api.unipotentValues(api.rootdatum('halfspin', 8))).toThrow(/Half-spin/);
+  expect(api.greenTable(api.rootdatum('halfspin', 8), { exact: true }).scalar.length).toBe(18);
+  expect(api.unipotentValues(api.rootdatum('halfspin', 8)).scalar.length).toBe(14);
 });

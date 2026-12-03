@@ -4,11 +4,10 @@
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { SpinValues, type SpinValueFamily } from './SpinValues.js';
 import { spinBValueFamily, spinDValueFamily } from './SpinData.js';
+import { halfSpinValueFamily } from './HalfSpinData.js';
 import type { FiniteField } from './FiniteField.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
-import { classicalSpringerData, type ClassicalSpringerData } from './ClassicalSpringer.js';
-import { typeDSpringerData } from './TypeDSpringer.js';
 import { classicalClosureCovers } from './ClassicalClassParameters.js';
 import type {
   UnipotentClass,
@@ -127,7 +126,7 @@ export class SpinUnipotentFamily implements UnipotentFamily {
   private readonly form: SpinForm;
   private readonly rank: number;
   private readonly twisted: boolean;
-  private readonly valueFamily: () => SpinValueFamily;
+  private readonly valueFamily: SpinValueFamily;
 
   /** Use SO partition data and the actual central quotient; a D twist retains stable classes. */
   constructor(group: RootDatum, form: SpinForm, coset?: RootDatumCoset) {
@@ -135,18 +134,17 @@ export class SpinUnipotentFamily implements UnipotentFamily {
     this.form = form;
     this.rank = rank;
     this.twisted = coset !== undefined;
-    let base: ClassicalSpringerData;
 
     if (group.components[0].type === 'B') {
-      base = classicalSpringerData('B', rank, true, 0);
-      this.valueFamily = () => spinBValueFamily(group);
+      this.valueFamily = spinBValueFamily(group);
+    } else if (form === 'spin') {
+      this.valueFamily = spinDValueFamily(group, coset);
     } else {
-      base = typeDSpringerData(rank, 0, false, coset !== undefined);
-      this.valueFamily = () => spinDValueFamily(group, coset);
+      this.valueFamily = halfSpinValueFamily(group, form, coset);
     }
 
     this.geometricClasses = Object.freeze(
-      base.classes.map((c) =>
+      this.valueFamily.geometricClasses.map((c) =>
         Object.freeze({
           partition: c.partition,
           name: c.name,
@@ -205,15 +203,10 @@ export class SpinUnipotentFamily implements UnipotentFamily {
   }
 
   /**
-   * Select rank-general Spin B/D values with the field's actual central-character action.
+   * Select rank-general Spin and half-spin values with the field's actual central-character action.
    * Geometric metadata stays independent of this field-selected table capability.
-   * @throws RangeError for half-spin value inputs.
    */
   valueProvider(field?: FiniteField): UnipotentValueProvider {
-    if (this.form !== 'spin') {
-      throw new RangeError('Half-spin values await quotient component-character and Springer data');
-    }
-
-    return new SpinValues(this.valueFamily(), field);
+    return new SpinValues(this.valueFamily, field);
   }
 }

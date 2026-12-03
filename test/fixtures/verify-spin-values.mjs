@@ -30,7 +30,7 @@ function coefficient(api, coordinates) {
   );
 }
 
-function polynomial(api, terms) {
+export function polynomial(api, terms) {
   if (terms.length === 0) {
     return new api.CyclotomicHalfPolynomial([]);
   }
@@ -117,7 +117,7 @@ export function verifySpinComponent(api, entry) {
   }
 }
 
-function localColumns(api, table, entry) {
+export function localColumns(api, table, entry) {
   return table.scalar.map((row) =>
     entry.localSystems.map(([c, chi]) => {
       let value = new api.CyclotomicHalfPolynomial([]);
@@ -144,7 +144,7 @@ function regularCenterSize(api, group, F, q) {
   return Number(lattice.quotient.torsion.reduce((a, b) => a * b, 1n));
 }
 
-function verifyRegular(api, table, entry, kind) {
+export function verifyRegular(api, table, entry, kind) {
   const columns = entry.rationalClasses.flatMap(([c], j) => {
     if (c === entry.regularClass) {
       return [j];

@@ -246,7 +246,7 @@ it('keeps the first order-32 component and higher cuspidal charges rank general 
     const systems = extra.flatMap((s) => s.localSystems.map(([c, chi]) => `${c}:${chi}`));
     const expected = components.flatMap((c, i) => {
       if (c.covered) {
-        return [`${i}:${c.soOrder}`];
+        return [`${i}:${c.baseOrder}`];
       }
 
       return [];
