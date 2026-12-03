@@ -59,7 +59,9 @@ it('keeps Spin value and Springer gaps explicit without changing characteristic-
       0,
     );
   }
-  expect(() => api.unipotentClasses(api.rootdatum('spin-', 12), 2)).toThrow(/odd characteristic/);
+  expect(api.unipotentClasses(api.rootdatum('spin-', 12), 2).springerSeries.length).toBeGreaterThan(
+    0,
+  );
 });
 
 const contrast = JSON.parse(

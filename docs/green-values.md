@@ -175,6 +175,42 @@ actual Harish–Chandra labels from the partition's 2-core and 2-quotient, while
 almost Harish–Chandra series used in the value calculation. The U₁₀ cuspidal
 row `^2A9` has partition `(4,3,2,1)`.
 
+## Nonsplit even orthogonal groups
+
+For the order-two D twist, `greenTable` and `unipotentValues` support SO and
+connected-center forms in odd characteristic, with rank-general algorithms
+starting at D₄. The named `pso-`, `so-` and `gpin-` root data retain their
+integral lattices and full Frobenius action. CSO accepts the integral spin-node
+interchange through `spets`.
+
+```js
+import { rootdatum, greenTable, unipotentValues } from 'tschevie';
+
+const G = rootdatum('so-', 8);
+console.log(greenTable(G).scalar.length); // 14
+console.log(unipotentValues(G).scalar.length); // 10
+console.log(greenTable(rootdatum('pso-', 8), 4).scalar.length); // 10
+```
+
+```text
+14
+10
+10
+```
+
+Principal Green rows have labels `2D${rank}:positive|negative`: the negative
+partition has an odd number of parts. Nonprincipal relative Weyl groups use
+`B${relativeRank}:positive|negative`. Unipotent rows are symbols of defect
+2 modulo 4. Their almost-character basis has defects 0 modulo 4 and a distinct
+ordering; the provider supplies the Fourier map between those bases.
+
+In characteristic two, Green tables use characteristic-specific stable classes
+and all surviving Springer blocks, including the normalized cuspidal D₄ block.
+Construct `unipotentClasses(G, 2)` for a symbolic table, or pass an even field size
+to `greenTable(G, q)` for automatic selection. The
+[coverage table](coverage.md#order-two-d-twists) distinguishes this support from
+characteristic-two unipotent values and odd-characteristic Spin dependencies.
+
 ## Split classical groups in characteristic two
 
 Pass `unipotentClasses(G, 2)` for symbolic B/C/D tables. A numeric call such as

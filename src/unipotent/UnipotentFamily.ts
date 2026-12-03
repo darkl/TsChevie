@@ -69,7 +69,8 @@ export interface SpringerSeries {
   readonly defect: number;
   /** Values on CHEVIE's fixed simply-connected central generators, before isogeny descent. */
   readonly centralCharacter: readonly CentralCharacterValue[];
-  /** Index of the corresponding unipotent Harish-Chandra series, or null when there is none. */
+  /** Index of the corresponding almost Harish-Chandra series, or null when absent;
+   * the scalar comparison and value-table capability are verified separately. */
   readonly harishChandraSeries: number | null;
   /** Pairs [geometric class, component character], in relative Weyl-character order. */
   readonly localSystems: readonly (readonly [number, number])[];

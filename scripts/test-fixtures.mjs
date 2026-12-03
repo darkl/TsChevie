@@ -6,6 +6,8 @@ await withInstalledPackage(async (consumer) => {
   await mkdir(join(consumer, 'fixtures/oracles'), { recursive: true });
   for (const file of [
     'canonical.mjs',
+    'verify-twisted-d-values.mjs',
+    'oracles/twisted-d-values.json',
     'verify-classical-p2-values.mjs',
     'sp4-two.mjs',
     'oracles/classical-characteristic-two.json',
@@ -49,6 +51,12 @@ import {verifyRankOneInventory,verifyRankOneCase} from './fixtures/verify-rank-o
 import {verifyUnitaryInventory,verifyUnitaryCase} from './fixtures/verify-unitary-values.mjs';
 import {verifyClassicalP2Inventory,verifyClassicalP2Case} from './fixtures/verify-classical-p2-values.mjs';
 import {verifySp4Two} from './fixtures/sp4-two.mjs';
+import {verifyTwistedDInventory,verifyTwistedDCase,verifyTwistedDLiterature} from './fixtures/verify-twisted-d-values.mjs';
+const td=JSON.parse(readFileSync(new URL('./fixtures/oracles/twisted-d-values.json',import.meta.url),'utf8'));verifyTwistedDInventory(td);
+let tdPolynomials=0,tdCoefficients=0,tdNumeric=0;for(const e of td.cases){for(const kind of ['green','unipotent']){const n=verifyTwistedDCase(api,e,kind);tdPolynomials+=n.polynomials;tdCoefficients+=n.coefficients;tdNumeric+=n.numericEntries;}}
+verifyTwistedDLiterature(api);
+console.log('Installed twisted-D values passed: '+td.cases.length+' cases, '+tdPolynomials+' polynomials, '+tdCoefficients+' exact coefficients, '+tdNumeric+' numeric entries');
+
 const p2=JSON.parse(readFileSync(new URL('./fixtures/oracles/classical-characteristic-two.json',import.meta.url),'utf8'));verifyClassicalP2Inventory(p2);
 let p2Polynomials=0,p2Coefficients=0,p2Numeric=0;for(const e of p2.cases){for(const kind of ['green','unipotent']){const n=verifyClassicalP2Case(api,e,kind);p2Polynomials+=n.polynomials;p2Coefficients+=n.coefficients;p2Numeric+=n.numericEntries;}}
 verifySp4Two(api);

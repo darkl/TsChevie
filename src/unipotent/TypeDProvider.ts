@@ -1,6 +1,8 @@
 // Type D data follow MIT Chevie.jl Symbols.jl, Families.jl and tbl/weyld.jl.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import { twistedDCharacterData } from './TwistedDCharacters.js';
+import { twistedDSymbols } from './TwistedDSymbols.js';
 import { SpinUnipotentFamily } from './SpinProvider.js';
 import { validateTypeDTwist } from './TypeDTwist.js';
 import type { UnipotentFamily } from './UnipotentFamily.js';
@@ -17,10 +19,11 @@ import { evenSignedCharacterData } from './EvenSignedCharacters.js';
 import { signedCharacterData } from './SignedCharacters.js';
 
 /**
- * Rank-general D metadata: split in every characteristic, order-two twists in odd characteristic.
+ * Rank-general split and order-two D inputs for class metadata and the shared Green kernel.
  * Split principal series use even signed Weyl characters, retaining both degenerate
  * constituents and split Weyl classes. Nonprincipal series use signed relative Weyl groups;
- * no separate factorization or rank-specific value tables are required.
+ * twisted principal series use preferred extensions on odd signed-cycle classes.
+ * Unipotent values for the twist use distinct actual and almost symbol bases in odd characteristic.
  */
 class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
   /**
@@ -35,12 +38,16 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
       connectedCenter = group.rootLattice.quotient.torsion.length === 0,
       specialOrthogonal = isSpecialOrthogonal(group);
     let relativeFrobenius: ((series: ClassicalSpringerSeries) => readonly number[]) | undefined;
-    let valueError: string | undefined;
 
     if (coset) {
       relativeFrobenius = (ss) =>
         Array.from({ length: ss.relativeRank }, (_, i) => (ss.defect === 0 && i < 2 ? 1 - i : i));
-      valueError = 'Green tables currently require a split root datum';
+    }
+
+    let unipotentRestriction: string | undefined;
+
+    if (coset !== undefined && characteristic === 2) {
+      unipotentRestriction = 'Twisted type D unipotent values currently require odd characteristic';
     }
 
     let centralGenerators = 1;
@@ -55,6 +62,41 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
       'D',
       () => typeDSpringerData(rank, characteristic, connectedCenter, coset !== undefined),
       (springer) => {
+        if (coset) {
+          const symbolData = twistedDSymbols(rank);
+
+          return {
+            rank,
+            positiveRoots: rank * (rank - 1),
+            springer,
+            symbols: symbolData.symbols,
+            fourier: symbolData.fourier,
+            series: springer.series.map((ss) => {
+              if (ss.defect === 0) {
+                const weyl = twistedDCharacterData(rank);
+
+                return {
+                  almostCharacterRows: symbolData.almostSeries[0],
+                  weyl,
+                  positiveRoots: rank * (rank - 1),
+                  rowBipartitions: weyl.classParameters,
+                  rowNames: weyl.classParameters.map((p) => `2D${rank}:${bipartitionName(p)}`),
+                };
+              }
+
+              return {
+                almostCharacterRows: [],
+                weyl: signedCharacterData(ss.relativeRank),
+                positiveRoots: ss.relativeRank ** 2,
+                rowBipartitions: bipartitions(ss.relativeRank),
+                rowNames: bipartitions(ss.relativeRank).map(
+                  (p) => `B${ss.relativeRank}:${bipartitionName(p)}`,
+                ),
+              };
+            }),
+          };
+        }
+
         const symbols = typeDSymbols(rank);
 
         return {
@@ -141,7 +183,11 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
             }),
           relativeFrobenius,
         ),
-      { allowDisconnectedClasses: specialOrthogonal, valueRestriction: valueError },
+      {
+        allowDisconnectedClasses: specialOrthogonal,
+        allowDisconnectedValues: coset !== undefined && specialOrthogonal,
+        unipotentRestriction,
+      },
     );
   }
 }
@@ -153,7 +199,7 @@ export function typeDProvider(
   coset?: RootDatumCoset,
 ): UnipotentFamily {
   if (coset) {
-    validateTypeDTwist(group, characteristic, coset);
+    validateTypeDTwist(group, coset);
   }
 
   if (characteristic !== 2) {

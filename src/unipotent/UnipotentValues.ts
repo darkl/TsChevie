@@ -63,7 +63,7 @@ const providers = new WeakMap<UnipotentClasses, Family>();
  * In odd characteristic, C includes Sp/PSp/CSp, B includes connected-center forms,
  * and D includes connected-center forms and SO. Semisimple Spin and half-spin also
  * expose geometric records, component centers, closures and field-dependent rational counts.
- * Order-two D twists retain stable geometric classes. Each getter documents its available metadata; value matrices are computed on demand.
+ * Order-two D twists retain stable geometric classes and include characteristic-two Springer data. Each getter documents its available metadata; value matrices are computed on demand.
  * Use unipotentClasses to reuse cached records.
  */
 export class UnipotentClasses {
@@ -806,7 +806,8 @@ function exactGreenTable(
  * Compute a symbolic Green table with rational Laurent coefficients.
  * Supported domains include split A with connected center, rational unitary branches,
  * split B/C/D across isogenies in characteristic two, connected-center B/C/D in odd
- * characteristic, and G2 in characteristic 2 or greater than 3. A generic class
+ * characteristic, order-two D across isogenies in characteristic two and for SO/connected
+ * center in odd characteristic, and G2 in characteristic 2 or greater than 3. A generic class
  * record uses good characteristic. Use unipotentClasses(G, 2) for symbolic classical
  * characteristic-two tables, retaining all Springer blocks with integral q powers.
  * Rows are Weyl conjugacy classes, followed by nonprincipal generalized Springer rows;
@@ -920,13 +921,15 @@ export function greenTable(
 /**
  * Compute symbolic unipotent-character values on rational unipotent classes over Q[q,q^-1].
  * Rows are unipotent characters and columns are the same rational classes as greenTable.
- * Includes unitary A across isogenies and split Sp in odd characteristic, including Sp2=SL2, as well as the
- * rational forms supported by greenTable. In classical characteristic two every Springer
+ * Includes unitary A across isogenies, split Sp in odd characteristic (including Sp2=SL2),
+ * and odd-characteristic order-two D for SO and connected-center forms.
+ * In split classical characteristic two every Springer
  * block contributes with its integral cuspidal-Levi q shift. In odd characteristic,
  * hc=0 blocks contribute zero before the Fourier transform, retaining integral Sp q powers.
  * Unitary options.fieldSize selects a central-character branch while q stays formal.
  * G2 options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.
- * @throws RangeError for unsupported input, or characteristic-3 G2 (use cyclotomicUnipotentValues).
+ * @throws RangeError for unsupported input, characteristic-two order-two D, or
+ * characteristic-3 G2 (use cyclotomicUnipotentValues).
  */
 export function unipotentValues(input: ValueInput, options?: ValueTableOptions): SymbolicValueTable;
 

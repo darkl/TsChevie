@@ -20,7 +20,9 @@ export interface GreenFactorization {
 }
 /**
  * Exact Weyl character data, with character rows and conjugacy-class columns aligned.
- * gradedRegular[c] is prod(q^d-1)/det(q*I-w_c), using the reflection degrees d.
+ * gradedRegular[c] is prod(q^d-epsilon_d)/det(q*I-w_c*F), using generalized
+ * degrees (d,epsilon_d). Split groups have F=1 and epsilon_d=1. Coset characters
+ * are preferred extensions, with class sizes and order taken in the underlying Weyl group.
  * This convention already includes the determinant twist used in the Green pairing.
  */
 export interface WeylCharacterData {

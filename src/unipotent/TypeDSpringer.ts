@@ -2,19 +2,14 @@
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Twisted preferred extensions: tbl/weyl2d.jl, (C) Frank Luebeck 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
-import {
-  bipartitions,
-  evenSignedParameters,
-  symbolFromBipartition,
-  comparePartitions,
-  type Bipartition,
-} from './ClassicalSymbols.js';
+import { bipartitions, evenSignedParameters, type Bipartition } from './ClassicalSymbols.js';
 import {
   springerSymbols,
   componentBasis,
   type ClassicalSpringerData,
   type ClassicalClass,
 } from './ClassicalSpringer.js';
+import { twistedDCharacterParameters } from './TwistedDCharacters.js';
 import { classicalClassParameter } from './ClassicalClassParameters.js';
 
 interface RelativeCharacterParameter {
@@ -57,13 +52,10 @@ export function typeDSpringerData(
   let parameters: readonly RelativeCharacterParameter[];
 
   if (twisted) {
-    parameters = bipartitions(rank)
-      .filter((pair) => {
-        const rows = symbolFromBipartition(pair, 0);
-
-        return comparePartitions(rows[0], rows[1]) > 0;
-      })
-      .map((partitions) => ({ partitions, degeneracy: undefined }));
+    parameters = twistedDCharacterParameters(rank).map((partitions) => ({
+      partitions,
+      degeneracy: undefined,
+    }));
   } else {
     parameters = evenSignedParameters(rank).characters;
   }

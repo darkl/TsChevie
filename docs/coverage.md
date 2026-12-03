@@ -18,6 +18,7 @@ for exact comparison rules, pinned sources and regeneration.
 | Rank-one Sp₂/SL₂ values       | Odd-characteristic A₁ with disconnected center; exact cuspidal half-power row and type-A unipotent ordering                                                                      | 18 complete symbolic records for Sp₂/SL₂, PSp₂/PGL₂ and CSp₂/GL₂ in p=0,3,5; both column modes and direct q=3,5,9,25,27,125 specializations                               |
 | Split D values                | Rank-generic split D, connected center, odd characteristic; degenerate symbols, very-even classes and nonprincipal Springer data                                                 | D₄–D₈ and CSO₈/CSO₁₀: 42 complete symbolic/numeric cases; 34,424 polynomial and 224,059 exact coefficient comparisons through the installed API                           |
 | Characteristic-2 B/C/D values | Rank-general split B/C/D across central isogenies; every Springer series contributes, with exact integral q powers                                                               | 41 full labeled records through B₆/C₆ and D₆, both column modes, q=2,4,8; independent Sp₄(2)≅S₆ values and D₈ q=2 flag count                                              |
+| Order-two D values            | Rank-general ²D, rank ≥ 4: SO and connected-center Green/unipotent values in odd characteristic; Green values across isogenies in characteristic two                             | 28 full labeled records, both column modes: odd ranks 4,5,6,8 and characteristic-two ranks 4,5,6; exact preferred characters and Fourier bases through rank 9             |
 | Split G₂ values               | Good characteristic p > 3, both residues q ≡ ±1 (mod 3); complete 7×7 Green and 10×7 unipotent tables, S₃ rational class expansion, exact rational polynomials and class sizes   | 32 live symbolic/numeric cases, 384 installed comparisons and 4,032 exact entries against Chevie.jl with its documented Frobenius normalization                           |
 | Characteristic-2 G₂ values    | Complete 8×8 Green and 10×8 unipotent tables; five geometric and eight rational classes; exact rational coefficients, both q residues and integer values                         | 14 live generic/numeric cases, 288 installed comparisons, 2,128 exact entries and 1,824 independent specializations                                                       |
 | Characteristic-3 G₂ values    | Complete 9×9 Green and 10×9 unipotent tables over Q(ζ₃); six geometric and nine rational classes; integer class sizes                                                            | Eight live generic/numeric cases, 137 installed comparisons and 1,440 exact entries; 1,260 independent specialization checks                                              |
@@ -31,12 +32,11 @@ for exact comparison rules, pinned sources and regeneration.
 | Central tori                  | Rectangular and empty root matrices, saturated central character/cocharacter lattices, coupled central directions                                                                | GL3, even GPin, CE6/CE7, products, and nontrivial pure torus actions                                                                                                      |
 | Frobenius                     | Positive-chamber normalization, full ambient action, paired cocharacter action, inverse root permutation                                                                         | Triality, unitary groups, twisted classical/exceptional forms, central actions, and finite-order tori                                                                     |
 
-The unit suite has 905 tests. V8 coverage includes every implementation module:
-**96.62% lines, 97.04% statements, 99.09% functions, 92.80% branches**.
-CI enforces minimums of 90/85/85/80 percent respectively. Live oracle checks
-are separate from these unit coverage figures. The documentation gate follows
-all four package entry points and checks 194 declarations, including 148 public
-callable declarations, in source and installed editor-hover metadata. README,
+The unit suite covers every implementation module. CI enforces V8 minimums
+of 90% lines, 85% statements, 85% functions and 80% branches. Live oracle
+checks are separate from unit coverage. The documentation gate follows all
+four package entry points and verifies public declarations and callable
+editor-hover metadata. README,
 focused guide and JSDoc examples are executed and type-checked. The source-quality
 gate checks braced control flow, explicit public signatures and precise source
 and declaration types, including inferred results from library calls.
@@ -228,11 +228,33 @@ Fourier orthogonality, the complete Springer correspondence, Steinberg and
 trivial values, flag counts and the total unipotent count.
 
 Higher ranks are algorithmic but have not been checked against upstream.
-Characteristic 2, disconnected centers and type D twists remain deferred for
-value tables. Their class metadata has the separate coverage described above.
+The split characteristic-two and order-two-twist inventories are recorded
+separately below. Odd-characteristic split SO/Spin values remain open.
 The explicit driver is `scripts/oracles/classical-d.jl`; run its saved output
 through `node scripts/compare-type-d-parity.mjs <file>` to check the actual
 installed API. Routine tests and CI read the committed fixtures without Julia.
+
+## Order-two D twists
+
+The ²D provider uses preferred Weyl-coset extensions and distinct actual/almost
+symbol bases with the shared exact Green solver. It retains stable unipotent
+supports and each form's rational-class splitting.
+
+| Forms and characteristic                                             | GreenTable                                                    | UnipotentValues                                 | Exact full-table fixture scope                                                                             |
+| -------------------------------------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| PSO⁻, SO⁻, CSO with integral graph action, gpin⁻; odd characteristic | Implemented                                                   | Implemented                                     | Ranks 4,5,6,8; both column modes; formal coefficients and q=3,5,9                                          |
+| PSO⁻, SO⁻, Spin⁻, gpin⁻; characteristic 2                            | Implemented                                                   | Pending independent almost-character comparison | Ranks 4,5,6; both Green column modes; formal coefficients and q=2,4,8; separate unipotent oracle rejection |
+| Spin⁻; odd characteristic                                            | Component-character descent and extra Springer series pending | Pending                                         | Component centers/counts retain their separate class inventory; raw value probes are reference-only        |
+| Half-spin with spin-node interchange                                 | Requires an integral datum automorphism                       | Same prerequisite                               | The standard half-spin lattice is not preserved by the single graph interchange                            |
+
+The 28 complete records are in `twisted-d-values.json`. Additional exact data
+check preferred characters, signed-cycle classes and actual/almost Fourier
+bases at ranks 4,5,6,8,9, including the first defect-six symbols and CHEVIE's
+sixteen-character family sign convention. These basis checks are separate from
+full value-table parity. Independent tests derive twisted flag counts and the
+total unipotent count at q=2,4,7,11, and the characteristic-two cuspidal D₄ Green
+entries ±q². The D₅ relative rank-one rows also recover the two exact
+nonuniform functions in Hetz’s appendix. See [oracle details](oracles.md#order-two-orthogonal-twists).
 
 ## Split G₂ in characteristic 2
 
@@ -330,12 +352,12 @@ describes the separate live Julia jobs, saved-output consumers and source pins.
 
 ## Remaining gaps
 
-| Area                             | Remaining scope or dependencies                                                                                                                                                                              |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Green and unipotent value tables | Other odd-characteristic disconnected-center forms; other twists including Ree groups, exceptional families beyond G₂, pure tori, products with several semisimple factors, and two-variable Green functions |
-| Arithmetic and group models      | Multiradical field arithmetic; representations for noncrystallographic and affine groups; nonintegral symmetrizations for Suzuki/Ree `2B2`, `2G2`, `2F4` and general `2I2`                                   |
-| Root data and Frobenius          | Fundamental groups as permutations of the extended Dynkin diagram, minuscule-weight metadata, subtorus complements, centralizers, arbitrary finite-field specializations and downstream Frobenius dispatch   |
-| Further computations             | Character and Hecke tables, KL polynomials and cells, arbitrary reflection subgroups and complex reflection groups                                                                                           |
+| Area                             | Remaining scope or dependencies                                                                                                                                                                                                        |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Green and unipotent value tables | Odd-characteristic Spin and split SO, characteristic-two ²D unipotent values; other twists including Ree groups, exceptional families beyond G₂, pure tori, products with several semisimple factors, and two-variable Green functions |
+| Arithmetic and group models      | Multiradical field arithmetic; representations for noncrystallographic and affine groups; nonintegral symmetrizations for Suzuki/Ree `2B2`, `2G2`, `2F4` and general `2I2`                                                             |
+| Root data and Frobenius          | Fundamental groups as permutations of the extended Dynkin diagram, minuscule-weight metadata, subtorus complements, centralizers, arbitrary finite-field specializations and downstream Frobenius dispatch                             |
+| Further computations             | Character and Hecke tables, KL polynomials and cells, arbitrary reflection subgroups and complex reflection groups                                                                                                                     |
 
 The [class metadata matrix](unipotent-data.md#coverage-matrix) tracks
 `UnipotentClasses`, `UnipotentCharacters` and `ICCTable` separately by form,

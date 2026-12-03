@@ -388,3 +388,50 @@ npm run fixtures:classical-p2 -- --from /path/to/saved-output
 To reuse a warm reference, include `scripts/oracles/classical-characteristic-two.jl`
 and save its output before importing. The exporter collects garbage between
 cases; generation remains an explicit Julia step, separate from ordinary CI.
+
+## Order-two orthogonal twists
+
+`twisted-d-values.json` records complete ²D tables with literal row and column
+labels in both Julia column modes. The exporter uses the pinned MIT source and
+canonical sparse coefficients in `v`, where `q=v²`. Odd-characteristic records
+cover PSO, SO, CSO with an integral graph action, and `gpin-`. Characteristic-two
+records probe `GreenTable` and `UnipotentValues` separately: the latter raises
+`unipotent values for 2D require odd characteristic` in both column modes and
+at each sampled field size. Those errors describe an oracle gap, not parity
+with split D values.
+
+The principal relative group is the nontrivial D coset in the signed permutation
+group. Preferred extensions, odd signed-cycle classes, and actual versus almost
+unipotent symbols are retained explicitly. Nonprincipal Green blocks keep their
+cuspidal-Levi normalization. In odd characteristic their unipotent restriction
+vanishes before the Fourier transform.
+
+[Shoji, _Generalized Green functions II_, Theorem 4.3 and Corollary 4.4](https://arxiv.org/abs/math/0611415)
+provide an independent normalization check for nonsplit SO, including
+characteristic two: the principal block uses preferred extensions and the
+local-system comparison scalar is one. Tests also derive the identity Green
+entry from the twisted flag-count product and check the total number of
+unipotent elements. These checks support Green functions; a complete
+characteristic-two unipotent-character comparison still needs independently
+verified Springer-to-almost-character scalars and labeled values. Additional
+exact checks use [Geck, Proposition 3.9 and Hetz's Appendix Table 3](https://arxiv.org/abs/2403.02434v2):
+the D₄ cuspidal function has regular values ±q²; half the sum and difference
+of the D₅ relative rank-one Green rows give functions with values
+(±q², ±q³) and (0, ±q⁴) on the two regular and two `6211` classes, and zero
+elsewhere. These bounded nonuniform checks do not certify a rank-general
+unipotent-character transform.
+
+Odd-characteristic Spin retains its separate component-group and rational-count
+coverage. In Spin⁻₁₀ at q=3 the reference uses C₂ × C₂ labels for the regular
+component, while its geometric group is C₄; at q=9 only two rational classes
+remain. The additional Spin Springer series and component-character descent
+must be checked together before these tables can supply value parity.
+A spin-node interchange on a half-spin datum also has to preserve the integral
+character lattice. A rational diagram action alone is insufficient.
+
+To regenerate explicitly, set `CHEVIE_JULIA_PROJECT` to the pinned checkout and
+run `npm run fixtures:twisted-d`. To reuse a warm process, set
+`td_values_definitions_only=true`, include `scripts/oracles/twisted-d-values.jl`,
+and call `td_export_values(io)` with a dedicated output stream. Import the saved
+output with `npm run fixtures:twisted-d -- --from output.ndjson`. Ordinary tests
+and CI read the committed fixtures without starting Julia.

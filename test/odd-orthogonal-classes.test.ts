@@ -7,12 +7,12 @@ const fixture = JSON.parse(
 );
 it('retains the complete odd-characteristic oracle matrix', () =>
   verifyOrthogonalInventory(fixture));
-for (const c of fixture.cases)
+for (const c of fixture.cases) {
   it(`odd classes ${c.family}${c.dimension} p=${c.characteristic} q=${c.fieldSize}`, () =>
     verifyOrthogonalCase(api, c));
-it('does not infer value support from orthogonal isogeny or twisted class metadata', () => {
-  for (const f of ['so', 'so-', 'pso-'] as const) {
-    const uc = api.unipotentClasses(api.rootdatum(f, 10), 3);
-    expect(() => api.greenTable(uc)).toThrow(/connected center|split/);
-  }
+}
+
+it('keeps split SO value scope separate from the verified twist', () => {
+  const uc = api.unipotentClasses(api.rootdatum('so', 10), 3);
+  expect(() => api.greenTable(uc)).toThrow(/connected center/);
 });

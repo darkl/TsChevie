@@ -1,0 +1,290 @@
+import assert from 'node:assert/strict';
+import { forkRevision, forkUrl } from './verify.mjs';
+import {
+  canonicalHalfPolynomial,
+  canonicalQuadratic,
+  localColumns,
+} from './verify-symplectic-values.mjs';
+
+export function twistedDCases() {
+  const cases = [];
+
+  for (const dimension of [8, 10, 12, 16]) {
+    for (const family of ['pso-', 'so-', 'cso-', 'gpin-']) {
+      cases.push([family, dimension, 0]);
+    }
+  }
+
+  for (const dimension of [8, 10, 12]) {
+    for (const family of ['pso-', 'so-', 'spin-', 'gpin-']) {
+      cases.push([family, dimension, 2]);
+    }
+  }
+
+  return cases;
+}
+
+export function twistedDGroup(api, entry) {
+  if (entry.family === 'cso-') {
+    return api.spets(
+      api.rootdatum('cso', entry.dimension),
+      Array.from({ length: entry.rank }, (_, i) => (i < 2 ? 1 - i : i)),
+    );
+  }
+
+  return api.rootdatum(entry.family, entry.dimension);
+}
+
+export function verifyTwistedDInventory(fixture) {
+  assert.equal(fixture.schema, 'chevie-twisted-d-values-v1');
+  assert.equal(fixture.source.revision, forkRevision);
+  assert.equal(fixture.source.url, forkUrl);
+  assert.equal(fixture.source.license, 'MIT');
+  assert.equal(fixture.polynomialSchema, 'chevie-exact-half-laurent-v1');
+  assert.equal(fixture.fieldSizeRelation, 'q=v^2');
+  assert.deepEqual(
+    fixture.symbolCases.map((e) => e.rank),
+    [4, 5, 6, 8, 9],
+  );
+  assert.deepEqual(fixture.coefficientBasis, ['1', 'zeta3']);
+  assert.deepEqual(
+    fixture.cases.map((e) => [e.family, e.dimension, e.characteristic]),
+    twistedDCases(),
+  );
+
+  for (const entry of fixture.cases) {
+    const keys = ['green', 'localGreen'];
+    let fields = ['2', '4', '8'];
+
+    if (entry.characteristic === 2) {
+      assert.deepEqual(
+        entry.unipotentErrors,
+        Array(2).fill('unipotent values for 2D require odd characteristic'),
+      );
+      assert.equal(entry.unipotent, undefined);
+
+      for (const sample of entry.specializations) {
+        assert.equal(sample.unipotentError, 'unipotent values for 2D require odd characteristic');
+      }
+    } else {
+      keys.push('unipotent', 'localUnipotent');
+      fields = ['3', '5', '9'];
+    }
+
+    assert.deepEqual(
+      entry.specializations.map((s) => s.fieldSize),
+      fields,
+    );
+
+    for (const key of keys) {
+      for (const row of entry[key]) {
+        for (const polynomial of row) {
+          assert.deepEqual(polynomial, canonicalHalfPolynomial(polynomial));
+          assert(polynomial.every(([e, , b]) => e % 2 === 0 && b === '0'));
+        }
+      }
+    }
+  }
+}
+
+export function verifyTwistedDCase(api, entry, kind) {
+  const coset = twistedDGroup(api, entry);
+  const uc = api.unipotentClasses(coset, entry.characteristic);
+  assert.deepEqual(coset.F, entry.frobenius);
+  assert.equal(coset.W.rank, entry.rootRank);
+  assert.deepEqual(coset.W.simpleroots, entry.simpleRoots);
+  assert.deepEqual(coset.W.simplecoroots, entry.simpleCoroots);
+  assert.deepEqual(
+    uc.classes.map((c) => c.name),
+    entry.geometricClasses.map((c) => c.name),
+  );
+  assert.deepEqual(
+    uc.classes.map((c) => c.dimBu),
+    entry.geometricClasses.map((c) => c.dimBu),
+  );
+  assert.deepEqual(
+    uc.classes.map((c) => c.epsilonZeroParts ?? []),
+    entry.geometricClasses.map((c) => c.epsilonZeroParts),
+  );
+  assert.deepEqual(
+    uc.springerSeries.map((s) => s.localSystems),
+    entry.springerSeries.map((s) => s.localSystems),
+  );
+  assert.deepEqual(
+    uc.springerSeries.map((s) => s.levi),
+    entry.springerSeries.map((s) => s.levi),
+  );
+  assert.deepEqual(
+    uc.classes.map((c) => c.componentGroupOrder),
+    entry.geometricClasses.map((c) => c.componentCharacters.length),
+  );
+  assert.deepEqual(
+    uc.springerSeries.map((s) => s.harishChandraSeries),
+    entry.springerSeries.map((s) => {
+      if (s.hc === 0) {
+        return null;
+      }
+      return s.hc - 1;
+    }),
+  );
+  let method = api.unipotentValues;
+
+  if (kind === 'green') {
+    method = api.greenTable;
+  }
+
+  if (entry.characteristic === 2 && kind === 'unipotent') {
+    assert.throws(() => method(uc), /unipotent.*odd characteristic/i);
+
+    for (const sample of entry.specializations) {
+      assert.throws(
+        () => method(coset, BigInt(sample.fieldSize)),
+        /unipotent.*odd characteristic/i,
+      );
+    }
+
+    return { polynomials: 0, coefficients: 0, numericEntries: 0 };
+  }
+
+  const table = method(uc);
+  assert.equal(table.uc, uc);
+  assert.deepEqual(table.classes, entry.rationalClasses);
+  assert.deepEqual(table.columnNames, entry.columnNames);
+  assert.deepEqual(table.rowNames, entry[kind + 'RowNames']);
+  assert.deepEqual(
+    table.columnPartitions,
+    entry.rationalClasses.map(([c]) => entry.geometricClasses[c].partition),
+  );
+
+  if (kind === 'green') {
+    assert.deepEqual(table.rowBipartitions, entry.rowBipartitions);
+  } else {
+    assert.deepEqual(
+      table.rowSymbols.map((s) => s.toJSON()),
+      entry.unipotentSymbols,
+    );
+  }
+
+  let polynomials = 0,
+    coefficients = 0,
+    numericEntries = 0;
+  const compare = (actual, expected, location) => {
+    assert.deepEqual(expected, canonicalHalfPolynomial(expected), 'Noncanonical oracle terms');
+    assert.deepEqual(canonicalHalfPolynomial(actual), expected, location);
+    polynomials++;
+    coefficients += expected.length;
+  };
+
+  assert.equal(table.scalar.length, entry[kind].length);
+
+  for (let i = 0; i < table.scalar.length; i++) {
+    assert.equal(table.scalar[i].length, entry[kind][i].length);
+
+    for (let j = 0; j < table.scalar[i].length; j++) {
+      compare(table.scalar[i][j], entry[kind][i][j], `${kind}[${i},${j}]`);
+    }
+  }
+
+  table.cardClass.forEach((p, j) => compare(p, entry.classSizes[j], `class size ${j}`));
+  const local = localColumns(api, table, entry);
+  let expectedLocal = entry.localUnipotent;
+
+  if (kind === 'green') {
+    expectedLocal = entry.localGreen;
+  }
+
+  assert.deepEqual(
+    local,
+    expectedLocal.map((row) => row.map(canonicalHalfPolynomial)),
+  );
+  polynomials += local.flat().length;
+  coefficients += expectedLocal.flat().reduce((s, p) => s + p.length, 0);
+  assert.deepEqual(
+    entry.localSystemNames,
+    entry.localSystems.map(
+      ([c, chi]) =>
+        `${uc.classes[c].name}^(${entry.geometricClasses[c].componentCharacterNames[chi]})`,
+    ),
+  );
+
+  for (const sample of entry.specializations) {
+    const q = BigInt(sample.fieldSize);
+
+    for (const numeric of [method(uc, q), method(coset, q), table.specialize(q)]) {
+      assert.equal(numeric.fieldSize, q);
+      assert.equal(numeric.characteristic, sample.characteristic);
+      assert.equal(numeric.frobeniusPower, sample.frobeniusPower);
+      assert.deepEqual(numeric.rowNames, table.rowNames);
+      assert.deepEqual(numeric.columnNames, table.columnNames);
+      assert.deepEqual(
+        numeric.scalar.map((row) => row.map(canonicalQuadratic)),
+        sample[kind],
+      );
+      assert.deepEqual(numeric.cardClass.map(String), sample.classSizes);
+      numericEntries += numeric.scalar.flat().length;
+    }
+  }
+
+  return { polynomials, coefficients, numericEntries };
+}
+
+/** Geck, arXiv:2403.02434v2, Prop. 3.9; Hetz's appendix, Table 3.
+ * These exact nonuniform functions check the cuspidal Green normalization,
+ * separately from a complete unipotent-character table in characteristic two.
+ */
+export function verifyTwistedDLiterature(api) {
+  const d4 = api.greenTable(api.unipotentClasses(api.rootdatum('pso-', 8), 2));
+  const row = d4.scalar[d4.rowNames.indexOf('B0:|')];
+  assert.deepEqual(
+    row.map(canonicalHalfPolynomial),
+    d4.columnNames.map((name) => {
+      if (name === '62(11)') {
+        return [[4, '1', '0']];
+      }
+      if (name === '62(2)') {
+        return [[4, '-1', '0']];
+      }
+      return [];
+    }),
+  );
+
+  const d5 = api.greenTable(api.unipotentClasses(api.rootdatum('pso-', 10), 2));
+  const positive = d5.scalar[d5.rowNames.indexOf('B1:1|')];
+  const negative = d5.scalar[d5.rowNames.indexOf('B1:|1')];
+  const halfSum = (a, b, sign) => {
+    const terms = [];
+    for (let power = 0; power <= Math.max(a.degree, b.degree); power++) {
+      const coefficient = api.Rational.of(a.coefficient(power))
+        .add(api.Rational.of(b.coefficient(power)).mul(sign))
+        .div(2);
+      terms.push([2 * power, coefficient.toString(), '0']);
+    }
+    return canonicalHalfPolynomial(terms);
+  };
+  const first = positive.map((p, i) => halfSum(p, negative[i], 1));
+  const second = positive.map((p, i) => halfSum(p, negative[i], -1));
+  const expected = (name, regularPower, otherPower) => {
+    let power;
+    if (name.startsWith('82(')) {
+      power = regularPower;
+    } else if (name.startsWith('6211(')) {
+      power = otherPower;
+    }
+    if (power === undefined) {
+      return [];
+    }
+    let sign = '1';
+    if (name.endsWith('(2)')) {
+      sign = '-1';
+    }
+    return [[2 * power, sign, '0']];
+  };
+  assert.deepEqual(
+    first,
+    d5.columnNames.map((name) => expected(name, 2, 3)),
+  );
+  assert.deepEqual(
+    second,
+    d5.columnNames.map((name) => expected(name, undefined, 4)),
+  );
+}

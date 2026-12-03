@@ -23,13 +23,13 @@ import {
 } from './GreenKernel.js';
 interface ClassicalValues {
   readonly green: readonly (readonly SquareRootLaurentPolynomial[])[];
-  readonly unipotent: readonly (readonly ValuePolynomial[])[];
+  readonly unipotent: () => readonly (readonly ValuePolynomial[])[];
   readonly classSizes: readonly ValuePolynomial[];
 }
 /**
  * Inputs for the shared B/C/D assembly, with one relative Weyl datum per Springer series.
  * springer.series, series and their local-system/character orders must agree. symbols lists
- * all unipotent characters; each contributing series supplies its almost-character row indices.
+ * all unipotent characters; each contributing series supplies indices in the almost-character basis.
  * Ranks and positive-root counts are semisimple, excluding any split central torus.
  */
 export interface ClassicalFamilyData {
@@ -37,10 +37,12 @@ export interface ClassicalFamilyData {
   readonly positiveRoots: number;
   readonly springer: ClassicalSpringerData;
   readonly symbols: readonly ClassicalSymbol[];
+  /** Actual-character rows and almost-character columns; defaults to the split classical pairing. */
+  readonly fourier?: readonly (readonly Rational[])[];
   readonly series: readonly {
     readonly weyl: WeylCharacterData;
     readonly positiveRoots: number;
-    /** Fourier row for each relative Weyl character; empty for a vanishing restriction. */
+    /** Almost-character column for each relative Weyl character; empty for a vanishing restriction. */
     readonly almostCharacterRows: readonly number[];
     readonly rowNames: readonly string[];
     readonly rowBipartitions: readonly Bipartition[];
@@ -148,36 +150,47 @@ function valueData(input: ClassicalFamilyData): ClassicalValues {
       }),
     );
   });
-  const symbols = input.symbols,
-    fourier = classicalFourier(symbols);
-  // In characteristic two every Springer series restricts nontrivially to
-  // unipotent elements. In odd characteristic the providers select only the
-  // principal series. The contributing cuspidal-Levi shifts are integral;
-  // retain their q-powers before applying the same Fourier transform.
-  const almostRows: number[] = [];
-  const almostValues = pieces.flatMap((piece, seriesIndex) => {
-    const rows = input.series[seriesIndex].almostCharacterRows;
-
-    if (rows.length === 0) {
-      return [];
+  // Green-only capabilities need no unipotent Fourier comparison. Defer that
+  // transform until the provider has validated the requested API.
+  let unipotentCache: readonly (readonly ValuePolynomial[])[] | undefined;
+  const unipotent = (): readonly (readonly ValuePolynomial[])[] => {
+    if (unipotentCache) {
+      return unipotentCache;
     }
 
-    if (rows.length !== piece.X.length) {
-      throw new Error('Springer and almost-character series have different sizes');
-    }
+    const symbols = input.symbols,
+      fourier = input.fourier ?? classicalFourier(symbols);
+    // In the supported split characteristic-two tables every Springer series
+    // restricts nontrivially to unipotent elements. In odd characteristic the
+    // providers select only the principal series. Cuspidal-Levi shifts are integral;
+    // retain their q-powers before applying the same Fourier transform.
+    const almostRows: number[] = [];
+    const almostValues = pieces.flatMap((piece, seriesIndex) => {
+      const rows = input.series[seriesIndex].almostCharacterRows;
 
-    almostRows.push(...rows);
+      if (rows.length === 0) {
+        return [];
+      }
 
-    const shift = (rank - piece.ss.relativeRank) / 2;
+      if (rows.length !== piece.X.length) {
+        throw new Error('Springer and almost-character series have different sizes');
+      }
 
-    return piece.X.map((row) =>
-      row.map((p) => SquareRootLaurentPolynomial.of(p).shift(shift).toRationalPolynomial()),
+      almostRows.push(...rows);
+
+      const shift = (rank - piece.ss.relativeRank) / 2;
+
+      return piece.X.map((row) =>
+        row.map((p) => SquareRootLaurentPolynomial.of(p).shift(shift).toRationalPolynomial()),
+      );
+    });
+    unipotentCache = transformGreenRows(
+      almostValues,
+      symbols.map((_, j) => almostRows.map((i) => fourier[j][i])),
     );
-  });
-  const unipotent = transformGreenRows(
-    almostValues,
-    symbols.map((_, j) => almostRows.map((i) => fourier[i][j])),
-  );
+
+    return unipotentCache;
+  };
   const result = Object.freeze({
     green: Object.freeze(pieces.flatMap((p) => p.green)),
     unipotent,
@@ -193,7 +206,7 @@ function valueData(input: ClassicalFamilyData): ClassicalValues {
 interface ClassicalCapabilities {
   readonly allowDisconnectedClasses?: boolean;
   readonly allowDisconnectedValues?: boolean;
-  readonly valueRestriction?: string | undefined;
+  readonly unipotentRestriction?: string | undefined;
 }
 
 export const bipartitionName = (pair: Bipartition) => `${pair[0].join(',')}|${pair[1].join(',')}`;
@@ -201,7 +214,7 @@ export const bipartitionName = (pair: Bipartition) => `${pair[0].join(',')}|${pa
 /**
  * Common B/C/D boundary, separating characteristic-specific metadata from value assembly.
  * Subclasses supply partitions, symbols, Springer series and relative Weyl data; this class
- * assembles supported split tables through the shared Green kernel and adds rational-class labels.
+ * assembles supported tables through the shared Green kernel and adds rational-class labels.
  * Weyl characters, Fourier data and the Green factorization are deferred until a table is requested.
  */
 export abstract class ClassicalUnipotentFamily
@@ -269,9 +282,9 @@ export abstract class ClassicalUnipotentFamily
     Object.freeze(this);
   }
 
-  private requireValues(): void {
-    if (this.capabilities.valueRestriction) {
-      throw new RangeError(this.capabilities.valueRestriction);
+  private requireValues(kind?: 'green' | 'unipotent'): void {
+    if (kind === 'unipotent' && this.capabilities.unipotentRestriction !== undefined) {
+      throw new RangeError(this.capabilities.unipotentRestriction);
     }
 
     if (
@@ -296,7 +309,9 @@ export abstract class ClassicalUnipotentFamily
   }
 
   get unipotent(): readonly (readonly ValuePolynomial[])[] {
-    return this.values().unipotent;
+    this.requireValues('unipotent');
+
+    return this.values().unipotent();
   }
 
   get classSizes(): readonly ValuePolynomial[] {
@@ -360,7 +375,7 @@ export abstract class ClassicalUnipotentFamily
   }
 
   rowParameters(kind: 'green' | 'unipotent'): ValueRowParameters {
-    this.requireValues();
+    this.requireValues(kind);
 
     if (kind === 'green') {
       const rowBipartitions = this.torusBipartitions;
@@ -391,7 +406,7 @@ export abstract class ClassicalUnipotentFamily
   validateField(field: FiniteField): void {
     if ((field.characteristic === 2) !== (this.characteristic === 2)) {
       throw new RangeError(
-        `Split ${this.familyName} characteristic-two values require characteristic-two class data`,
+        `${this.familyName} characteristic-two values require characteristic-two class data`,
       );
     }
   }
