@@ -15,6 +15,7 @@ export default defineConfig({
       'test/half-spin-values.test.ts',
       'test/split-so-values.test.ts',
       'test/twisted-d-values.test.ts',
+      'test/even-twisted-d-higher.test.ts',
       'test/classical-characteristic-two.test.ts',
       'test/unitary-values.test.ts',
       'test/symplectic-values.test.ts',

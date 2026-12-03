@@ -1,4 +1,4 @@
-# Exact rank-six normalization certificate, independent of TsChevie.
+# Exact comparison-sign certificates from the shared affine Green reduction.
 # MIT Chevie.jl inputs: (C) Frank Luebeck 1994-2001.
 # Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 # The character-sheaf comparison is reduced to signs using Shoji, 0712.2296,
@@ -12,8 +12,8 @@ etd_definitions_only=false
 # Work in q, but serialize into the common v=sqrt(q) coefficient schema.
 higher_polynomial(x)=[[2e,a,b] for (e,a,b) in fixture_polynomial(x)]
 
-function etd_higher_record()
-  r=6;W=rootdatum("pso-",2r);uc=UnipotentClasses(W,2);q=Mvp(:q)
+function etd_higher_record(r=6)
+  W=rootdatum("pso-",2r);uc=UnipotentClasses(W,2);q=Mvp(:q)
   uw=UnipotentCharacters(W);symbols=[only(s).S for s in uw.charSymbols]
   ordinary=Rational{BigInt}.(dlCharTable(W));principal=size(ordinary,1)
   indices=charnumbers(uw.almostHarishChandra[2])
@@ -33,14 +33,15 @@ function etd_higher_record()
   transpose(relative)*localFunctions==gl.scalar[principal+1:end,:] || error("Nonprincipal local Green recomposition failed")
   all(iszero,extra*uniform) || error("Uniform reduction has a nonuniform part")
 
-  # All 36 actual characters are in the principal Harish-Chandra series.
-  # Its real, split Hecke algebra has parameters q^2,q,q,q,q on B5.
+  # The certificate applies when all actual characters are in the real
+  # principal B_(r-1) Hecke series, with parameters q^2,q,...,q.
   actualHC=only(uw.harishChandra)
-  actualHC[:parameterExponents]==[2,1,1,1,1] || error("Unexpected Hecke parameters")
-  actualHC[:charNumbers]==collect(1:36) || error("Unexpected principal character order")
-  R=coxgroup(:B,5);parameters=[only(p) for p in charinfo(R).charparams]
+  parametersExponents=vcat([2],fill(1,r-2))
+  actualHC[:parameterExponents]==parametersExponents || error("Unexpected Hecke parameters")
+  actualHC[:charNumbers]==collect(1:size(ordinary,2)) || error("Unexpected principal character order")
+  R=coxgroup(:B,r-1);parameters=[only(p) for p in charinfo(R).charparams]
   [Symbol_partition_tuple(p,2) for p in parameters]==only.(uw.charSymbols) || error("Hecke bipartition/symbol association differs")
-  H=hecke(R,[q^2,q,q,q,q]);ht=CharTable(H).irr
+  H=hecke(R,[q^e for e in parametersExponents]);ht=CharTable(H).irr
   words=classinfo(R).classwords
   trivial=findfirst(i->all(ht[i,j]==q^(length(words[j])+count(==(1),words[j])) for j in axes(ht,2)),axes(ht,1))
   trivial===nothing && error("Missing trivial Hecke character")
@@ -50,7 +51,7 @@ function etd_higher_record()
   evaluate2(values)=map(x->convert(Rational{BigInt},x(;q=2)),values)
   base2=evaluate2(base);weights2=evaluate2(weights);functions2=evaluate2(functions)
   witnesses=Dict[]
-  for mask in 1:30
+  for mask in 1:2^length(indices)-2
     signs=[iszero(mask & (1<<(i-1))) ? 1 : -1 for i in eachindex(indices)]
     numeric=base2+weights2*Diagonal(signs)*functions2
     witness=nothing
@@ -69,16 +70,16 @@ function etd_higher_record()
     push!(witnesses,witness)
   end
   # The remaining global minus gives zero on the canonical regular Bruhat cell.
-  # The product of all six simple root elements meets that cell (Hetz 7.6's
+  # The product of all simple root elements meets that cell (Hetz 7.6's
   # Bruhat criterion); its projection to the standard D4 Levi is the positive
   # representative of Geck Proposition 3.9. This fixes the component label (11).
-  coxeter=findfirst(==([1,2,3,4,5]),words)
+  coxeter=findfirst(==(collect(1:r-1)),words)
   coxeter===nothing && error("Missing folded Coxeter word")
   regular=findfirst(c->c.dimBu==0,uc.classes)
   positive=findfirst(==([regular,1]),g.classes)
   plus=base[coxeter,positive]+sum(weights[coxeter,i]*functions[i,positive] for i in eachindex(indices))
   minus=base[coxeter,positive]-sum(weights[coxeter,i]*functions[i,positive] for i in eachindex(indices))
-  plus==2q^6 && iszero(minus) || error("Regular-cell sign separation failed")
+  plus==2q^r && iszero(minus) || error("Regular-cell sign separation failed")
   values=uniform+free*functions;localValues=localUniform+free*localFunctions
   ordinary*values==g.scalar[1:principal,:] || error("Rational ordinary recomposition failed")
   ordinary*localValues==gl.scalar[1:principal,:] || error("Local ordinary recomposition failed")
@@ -95,15 +96,15 @@ function etd_higher_record()
     end
   end
   controls=map(["pso-","so-","spin-","cso-","gpin-"]) do family
-    C=td_group(family,12);G=Group(C);cc=UnipotentClasses(C,2)
+    C=td_group(family,2r);G=Group(C);cc=UnipotentClasses(C,2)
     cg=GreenTable(cc;q,classes=true);cl=GreenTable(cc;q,classes=false)
     cg.scalar==g.scalar && cl.scalar==gl.scalar || error("Isogeny changed Green coefficients")
     cg.classes==g.classes && cl.locsys==gl.locsys || error("Isogeny changed columns")
     cg.cardClass==g.cardClass || error("Isogeny changed class sizes")
-    Dict("family"=>family,"dimension"=>12,"rootRank"=>Chevie.rank(G),
+    Dict("family"=>family,"dimension"=>2r,"rootRank"=>Chevie.rank(G),
       "simpleRoots"=>simpleroots(G),"simpleCoroots"=>simplecoroots(G),"frobenius"=>Int.(C.F))
   end
-  Dict("rank"=>r,"dimension"=>12,"characteristic"=>2,"family"=>"pso-","controls"=>controls,
+  Dict("rank"=>r,"dimension"=>2r,"characteristic"=>2,"family"=>"pso-","controls"=>controls,
     "columnNames"=>[uc.classes[c].name*(order(uc.classes[c].Au)==1 ? "" : "("*classnames(uc.classes[c].Au)[a]*")") for (c,a) in g.classes],
     "rationalClasses"=>[p.-1 for p in g.classes],"localSystems"=>[p.-1 for p in gl.locsys],
     "localSystemNames"=>[uc.classes[c].name*"^("*charnames(uc.classes[c].Au)[a]*")" for (c,a) in gl.locsys],
@@ -116,17 +117,24 @@ function etd_higher_record()
     "uniformUnipotent"=>higher_polynomial.(uniform),"localUniformUnipotent"=>higher_polynomial.(localUniform),
     "nonuniform"=>higher_polynomial.(functions),"localNonuniform"=>higher_polynomial.(localFunctions),
     "unipotent"=>higher_polynomial.(values),"localUnipotent"=>higher_polynomial.(localValues),
-    "sourceErrors"=>sourceErrors,"heckeParameters"=>[2,1,1,1,1],"heckeCharacterParameters"=>parameters,"heckeWords"=>[w.-1 for w in words],
+    "sourceErrors"=>sourceErrors,"heckeParameters"=>parametersExponents,"heckeCharacterParameters"=>parameters,"heckeWords"=>[w.-1 for w in words],
     "heckeCharacters"=>higher_polynomial.(ht),"negativeWitnesses"=>witnesses,
     "canonicalRegularCell"=>Dict("heckeClass"=>coxeter-1,"rationalClass"=>positive-1,
-      "foldedWord"=>[0,1,2,3,4],"expandedWord"=>[0,1,2,3,4,5],
+      "foldedWord"=>collect(0:r-2),"expandedWord"=>collect(0:r-1),
       "positive"=>higher_polynomial(plus),"negative"=>higher_polynomial(minus)))
 end
 
 function etd_higher_export(io=stdout)
   println(io,"TSCHEVIE_EVEN_TD_HIGHER_SOURCE {\"revision\":\""*metadata_revision*"\",\"schema\":\"chevie-even-twisted-d-higher-v1\"}");flush(io)
-  println(io,"TSCHEVIE_EVEN_TD_HIGHER "*meta_json(etd_higher_record()));flush(io)
-  if io!==stdout println("EVEN_TD_HIGHER_CERTIFICATE_DONE");flush(stdout) end
+  for r in [6,7]
+    println(io,"TSCHEVIE_EVEN_TD_HIGHER "*meta_json(etd_higher_record(r)));flush(io)
+    if r>6
+      println(io,"TSCHEVIE_EVEN_TD_HIGHER_GREEN "*meta_json(td_value_record("pso-",2r,2)));flush(io)
+      println(io,"TSCHEVIE_EVEN_TD_HIGHER_SYMBOLS "*meta_json(td_symbol_record(r)));flush(io)
+    end
+    if io!==stdout println("EVEN_TD_HIGHER_CERTIFICATE_DONE rank=",r);flush(stdout) end
+    GC.gc()
+  end
 end
 if !isdefined(Main,:etd_higher_definitions_only) || !etd_higher_definitions_only
   etd_higher_export()

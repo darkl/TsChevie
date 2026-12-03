@@ -15,7 +15,11 @@ import { verifyUnitaryCase } from './verify-unitary-values.mjs';
 import { verifyClassicalP2Case } from './verify-classical-p2-values.mjs';
 import { verifyTwistedDCase } from './verify-twisted-d-values.mjs';
 import { verifyEvenTwistedDCase } from './verify-even-twisted-d-values.mjs';
-import { verifyHigherCertificate } from './verify-even-twisted-d-higher.mjs';
+import {
+  verifyHigherCertificate,
+  verifyHigherInventory,
+  higherGreenFixture,
+} from './verify-even-twisted-d-higher.mjs';
 import { verifyTrialityCase } from './verify-triality-values.mjs';
 import { verifySpinValueCase } from './verify-spin-values.mjs';
 import { verifySpinBValueCase } from './verify-spin-b-values.mjs';
@@ -132,9 +136,16 @@ export function verifyRepresentativeFixtures(api) {
   for (const entry of fixture('even-twisted-d-values.json').cases) {
     record('even-twisted-d-values.json', verifyEvenTwistedDCase(api, entry, td, entry.controls[0]));
   }
-  for (const entry of fixture('even-twisted-d-higher.json').cases) {
+  const higher = fixture('even-twisted-d-higher.json');
+  verifyHigherInventory(higher, td);
+  const higherGreen = higherGreenFixture(higher, td);
+
+  for (const entry of higher.cases) {
     verifyHigherCertificate(entry);
-    record('even-twisted-d-higher.json', verifyEvenTwistedDCase(api, entry, td, entry.controls[0]));
+    record(
+      'even-twisted-d-higher.json',
+      verifyEvenTwistedDCase(api, entry, higherGreen, entry.controls[0]),
+    );
   }
   assert.equal(
     Object.keys(result.suites).length,

@@ -50,8 +50,8 @@ export function typeDFamilyData(
           // twistedDSymbols orders these series by defect/4. Retaining
           // this block gives Geck's f0 / Hetz's f1,f2 at ranks four/five,
           // with the cuspidal-Levi q shift applied by the common assembly.
-          // At rank six an independent Hecke/Bruhat polynomial certificate
-          // fixes all five comparison signs; see docs/even-twisted-d-normalization.md.
+          // At ranks six and seven, the shared affine Hecke/Bruhat certificate
+          // fixes all five or ten comparison signs; see docs/even-twisted-d-normalization.md.
           // Higher ranks remain gated by the provider until separately certified.
           almostCharacterRows = symbolData.almostSeries[ss.defect / 2];
 

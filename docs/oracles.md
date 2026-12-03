@@ -453,13 +453,18 @@ separately using their full integral root data. The exporter verifies that their
 Green matrices agree in both column modes. Tests compare all unipotent
 coefficients and labels, independently recompose the Green and nonuniform rows,
 and supplement them with q=2,4,8,16 specializations through the public API.
-Rank-six values use the separate [symbolic normalization certificate](even-twisted-d-normalization.md).
-Its fixture `even-twisted-d-higher.json` contains the full ordinary reduction,
-five nonuniform combinations, both complete expected tables, real B₅ Hecke
-characters and 30 exact negative-polynomial witnesses. The remaining global
-sign is fixed by the regular root-product cell. Expected coefficients are
-generated independently in Julia without calling its unsupported unipotent API.
-Ranks seven and higher retain an explicit normalization coverage error.
+Rank-six/seven values use the [shared symbolic normalization certificate](even-twisted-d-normalization.md).
+Its fixture `even-twisted-d-higher.json` contains the full ordinary reductions,
+five or ten nonuniform combinations, both complete expected tables, and the
+real principal B₅/B₆ Hecke characters. The same exporter checks all 30 or 1,022
+mixed-sign exclusions as exact negative-polynomial witnesses; a canonical
+regular root-product cell fixes the global sign. The verifier caches affine
+trace forms shared by many witnesses. Rank-seven Green inputs and its complete
+preferred-symbol/Fourier record accompany the certificate. Expected coefficients
+are generated independently in Julia without calling its unsupported unipotent
+API. Ranks eight and higher retain an explicit normalization coverage error.
+Use `npm run fixtures:even-twisted-d-higher` for these records, or its `--from`
+option to import saved output from the warm reference.
 
 Generate explicitly with `npm run fixtures:even-twisted-d`. For a warm process,
 set `etd_definitions_only=true`, include

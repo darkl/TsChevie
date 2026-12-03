@@ -4,7 +4,7 @@ Use `rootdatum` → `unipotentClasses` → `greenTable` or `unipotentValues`.
 The class-record step is optional for both symbolic and numeric calls. The API supports split A
 with connected center, unitary A across isogenies, split B/C/D across isogenies in
 characteristic 2, connected-center B/C/D and split Sp/SL₂ in odd characteristic,
-odd-characteristic split SO, Spin B, split/order-two Spin D, half-spin and ²D with connected center or SO, characteristic-two ²D₄/²D₅/²D₆ across isogenies,
+odd-characteristic split SO, Spin B, split/order-two Spin D, half-spin and ²D with connected center or SO, characteristic-two ²D₄/²D₅/²D₆/²D₇ across isogenies,
 ³D₄ and ³D₄sc,
 and split G₂ in every characteristic, using the cyclotomic entry points in
 characteristic 3. The center condition is that the integral
@@ -245,10 +245,10 @@ ordering; the provider supplies the Fourier map between those bases.
 
 In characteristic two, Green tables use characteristic-specific stable classes
 and all surviving Springer blocks, including the normalized cuspidal D₄ block.
-In ranks four through six, `unipotentValues` also retains the nonprincipal block.
-Ranks four/five use published nonuniform character combinations. At rank six,
-an [independent Hecke/Bruhat certificate](even-twisted-d-normalization.md)
-fixes all five comparison signs and verifies the complete 36×36 table.
+In ranks four through seven, `unipotentValues` also retains the nonprincipal block.
+Ranks four/five use published nonuniform character combinations. At ranks six and seven,
+the [shared Hecke/Bruhat certificate](even-twisted-d-normalization.md)
+fixes all five or ten comparison signs and verifies complete 36×36 and 65×65 tables.
 The isogeny forms PSO⁻, SO⁻, Spin⁻, CSO with an integral graph action, and gpin⁻
 have the same characteristic-two values while retaining their integral root data.
 Construct `unipotentClasses(G, 2)` for symbolic tables, or pass an even field size

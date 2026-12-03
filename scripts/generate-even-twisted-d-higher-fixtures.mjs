@@ -47,6 +47,11 @@ const fixture = {
   },
   mathematicalSources: [
     {
+      url: 'https://arxiv.org/pdf/2105.00722#page=21',
+      result:
+        'Geck, Remark 4.12(a): the Hecke trace is the Borel index times the Bruhat intersection divided by the conjugacy-class size; at u=w=1 it is the flag count',
+    },
+    {
       url: 'https://arxiv.org/abs/0712.2296',
       result:
         'Shoji, Theorem 1.5: almost-character/character-sheaf comparison up to unit scalars; the split assumption in Theorem 6.2 is not applied to nonsplit groups',
@@ -68,8 +73,10 @@ const fixture = {
   fieldSizeRelation: 'q=v^2',
   coefficientBasis: ['1', 'zeta3'],
   conventions:
-    'Sorted sparse [v exponent, reduced rational coordinate of 1, reduced rational coordinate of zeta3] terms; zero terms omitted. Indices are zero based. The variable v satisfies q=v^2; every exponent is even and every zeta3 coordinate is zero. Actual characters use literal defect-two symbols; nonuniform combinations are Fourier rows associated with the five oriented defect-four almost symbols, in the source relative B2 character order. All 36 actual characters are in the real principal B5 Hecke series with parameters q^2,q,q,q,q. Unit comparison scalars are therefore signs. The ordinary 31-row decomposition and the five nonuniform rows form an exact square system. Thirty mixed sign choices have a strictly negative Hecke/Bruhat polynomial for every q>=2, certified by nonpositive coefficients after q=t+2 and a negative constant. The remaining global minus vanishes on the regular root-product Bruhat cell; that cell meets the canonical representative [10]2(11), fixing the global plus. No rank-four/five sign rule is extrapolated and no source UnipotentValues output is used. Rational and local-system tables are independently recomposed. Integral isogeny controls preserve both Green column bases.',
+    'Sorted sparse [v exponent, reduced rational coordinate of 1, reduced rational coordinate of zeta3] terms; zero terms omitted. Indices are zero based. The variable v satisfies q=v^2; every exponent is even and every zeta3 coordinate is zero. Actual characters use literal defect-two symbols; nonuniform combinations are Fourier rows associated with the oriented defect-four almost symbols, in the source relative B_(rank-4) character order. All actual characters in these cases belong to the real principal B_(rank-1) Hecke series with parameters q^2,q,...,q. Unit comparison scalars are therefore signs. The ordinary decomposition and nonuniform rows form an exact square system. Every mixed sign choice has a strictly negative Hecke/Bruhat polynomial for every q>=2, certified by nonpositive coefficients after q=t+2 and a negative constant. The same rank-parameterized affine reduction constructs both certificates; the verifier caches each Hecke-word/class trace form across sign choices. The remaining global minus vanishes on the regular root-product Bruhat cell, while the global plus gives 2q^rank. Its positive standard D4 Levi projection fixes the rational-class label. No lower-rank sign rule is extrapolated and no source UnipotentValues output is used. Rational and local-system tables are independently recomposed. Integral isogeny controls preserve both Green column bases.',
   cases: records(''),
+  greenInputs: records('_GREEN'),
+  symbolInputs: records('_SYMBOLS'),
 };
 const green = JSON.parse(
   await readFile(join(repository, 'test/fixtures/oracles/twisted-d-values.json'), 'utf8'),
@@ -78,9 +85,11 @@ verifyHigherInventory(fixture, green);
 for (const entry of fixture.cases) {
   verifyHigherCertificate(entry);
 }
-const { cases, ...metadata } = fixture;
+const { cases, greenInputs, symbolInputs, ...metadata } = fixture;
 await writeFile(
   join(repository, 'test/fixtures/oracles/even-twisted-d-higher.json'),
-  `${JSON.stringify(metadata, null, 2).slice(0, -2)},\n  "cases": [\n${cases.map((c) => '    ' + JSON.stringify(c)).join(',\n')}\n  ]\n}\n`,
+  `${JSON.stringify(metadata, null, 2).slice(0, -2)},\n  "cases": [\n${cases.map((c) => '    ' + JSON.stringify(c)).join(',\n')}\n  ],\n  "greenInputs": [\n${greenInputs.map((c) => '    ' + JSON.stringify(c)).join(',\n')}\n  ],\n  "symbolInputs": [\n${symbolInputs.map((c) => '    ' + JSON.stringify(c)).join(',\n')}\n  ]\n}\n`,
 );
-console.log('Wrote the complete rank-six value tables and symbolic normalization certificate');
+console.log(
+  'Wrote complete rank-six/seven value tables and shared symbolic normalization certificates',
+);

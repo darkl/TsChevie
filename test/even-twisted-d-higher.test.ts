@@ -1,46 +1,76 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
+import { twistedDCharacterData } from '../src/unipotent/TwistedDCharacters.js';
+import { twistedDSymbols } from '../src/unipotent/TwistedDSymbols.js';
 import {
   verifyHigherInventory,
   verifyHigherCertificate,
+  higherGreenFixture,
 } from './fixtures/verify-even-twisted-d-higher.mjs';
 import { verifyEvenTwistedDCase } from './fixtures/verify-even-twisted-d-values.mjs';
 const fixture = JSON.parse(
   readFileSync(new URL('./fixtures/oracles/even-twisted-d-higher.json', import.meta.url), 'utf8'),
 );
 
-const green = JSON.parse(
+const originalGreen = JSON.parse(
   readFileSync(new URL('./fixtures/oracles/twisted-d-values.json', import.meta.url), 'utf8'),
 );
 
-it('pins the full rank-six exact reconstruction in both column conventions', () => {
-  verifyHigherInventory(fixture, green);
-  const entry = fixture.cases[0];
-  expect(
-    entry.heckeCharacterParameters.map((pair: api.Bipartition) =>
-      api.ClassicalSymbol.fromBipartition(pair, 2).toJSON(),
-    ),
-  ).toEqual(entry.unipotentSymbols);
-});
+const green = higherGreenFixture(fixture, originalGreen);
 
-it('fixes all five nonuniform signs independently by exact Hecke/Bruhat certificates', () => {
-  expect(verifyHigherCertificate(fixture.cases[0]).normalization).toEqual([1, 1, 1, 1, 1]);
+it('pins complete exact reconstructions and Hecke row associations at ranks six and seven', () => {
+  verifyHigherInventory(fixture, originalGreen);
+
+  for (const entry of fixture.cases) {
+    expect(
+      entry.heckeCharacterParameters.map((pair: api.Bipartition) =>
+        api.ClassicalSymbol.fromBipartition(pair, 2).toJSON(),
+      ),
+    ).toEqual(entry.unipotentSymbols);
+  }
+}, 120000);
+
+it('matches the complete rank-seven preferred extensions and actual/almost Fourier bases', () => {
+  const expected = fixture.symbolInputs[0];
+  const weyl = twistedDCharacterData(7);
+  const symbols = twistedDSymbols(7);
+  expect(weyl.classParameters).toEqual(expected.weylClassParameters);
+  expect(weyl.characterParameters).toEqual(expected.weylCharacterParameters);
+  expect(weyl.characters.map((row) => row.map(String))).toEqual(expected.weylCharacters);
+  expect(weyl.classSizes.map(String)).toEqual(expected.weylClassSizes);
+  expect(symbols.symbols.map((s) => s.toJSON())).toEqual(expected.symbols);
+  expect(symbols.almostSymbols).toEqual(expected.almostSymbols);
+  expect(symbols.almostSeries).toEqual(expected.almostSeries);
+  expect(symbols.fourier.map((row) => row.map(String))).toEqual(expected.fourier);
 });
 
 for (const entry of fixture.cases) {
+  it(`certifies all ${entry.nonuniform.length} rank-${entry.rank} signs with the shared affine trace reduction`, () => {
+    const result = verifyHigherCertificate(entry);
+    expect(result.normalization).toEqual(Array(entry.nonuniform.length).fill(1));
+    expect(result.excluded).toBe(2 ** entry.nonuniform.length - 2);
+    expect(result.traceForms).toBeLessThan(result.excluded);
+  });
+
   for (const control of entry.controls) {
     it(`${control.family}${control.dimension} p=2: complete public unipotent coefficients, both column bases and recomposition`, () => {
       verifyEvenTwistedDCase(api, entry, green, control);
-    });
+    }, 120000);
   }
 }
 
+it('rejects a corrupted rank-seven symbolic witness', () => {
+  const entry = structuredClone(fixture.cases[1]);
+  entry.negativeWitnesses[0].polynomial = [];
+  expect(() => verifyHigherCertificate(entry)).toThrow();
+});
+
 it('keeps uncertified higher nonuniform blocks explicit', () => {
-  const group = api.rootdatum('pso-', 14);
+  const group = api.rootdatum('pso-', 16);
   const classes = api.unipotentClasses(group, 2);
-  expect(classes.springerSeries[1].relativeRank).toBe(3);
-  expect(classes.springerSeries[1].localSystems).toHaveLength(10);
-  expect(() => api.unipotentValues(classes)).toThrow(/verified in ranks 4 through 6/);
-  expect(() => api.unipotentValues(group, 4)).toThrow(/verified in ranks 4 through 6/);
+  expect(classes.springerSeries[1].relativeRank).toBe(4);
+  expect(classes.springerSeries[1].localSystems).toHaveLength(20);
+  expect(() => api.unipotentValues(classes)).toThrow(/verified in ranks 4 through/);
+  expect(() => api.unipotentValues(group, 4)).toThrow(/verified in ranks 4 through/);
 });

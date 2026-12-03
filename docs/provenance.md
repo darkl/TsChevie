@@ -219,9 +219,9 @@ discrepancies and direct noncanonical-path errors remain separate observations.
 No runtime value tables are stored. The [half-spin methodology](oracles.md#half-spin-values)
 records exact coefficient conventions, source alignment and verified scope.
 
-The characteristic-two ²D₆ fixture is an independent symbolic normalization
-construction using only the pinned MIT Green, Fourier and real Hecke inputs.
-Its exporter `scripts/oracles/even-twisted-d-higher.jl` uses the comparison-up-to-unit
+The characteristic-two ²D₆/²D₇ certificate fixture is an independent symbolic
+normalization construction using only the pinned MIT Green, Fourier and real Hecke inputs.
+Its rank-parameterized exporter `scripts/oracles/even-twisted-d-higher.jl` uses the comparison-up-to-unit
 result and the Hecke/Bruhat identity, with exact polynomial exclusion witnesses
 and a canonical regular-class condition. It never uses unsupported Julia
 unipotent values and contains no external ordinary-character-table data.

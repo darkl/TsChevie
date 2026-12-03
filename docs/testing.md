@@ -24,8 +24,12 @@ manifest, and list the sweep file in the fast configuration exclusions.
 After changing a provider, run its exact regression file as well. For example:
 
 ```sh
-npm test -- test/half-spin-values.test.ts
+npm test -- test/even-twisted-d-higher.test.ts
 ```
+
+The twisted-D file checks all five forms at ranks six and seven. The fast
+manifest uses one form at each rank and verifies both complete symbolic sign
+certificates; the full sweep retains every coefficient comparison.
 
 Run the complete suite, full coverage thresholds, and every installed oracle
 comparison with:

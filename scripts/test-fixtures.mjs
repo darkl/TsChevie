@@ -38,10 +38,11 @@ for (const entry of splitSO.cases) {
 }
 verifySplitSOLiterature(api);
 console.log('Installed split SO values passed: ' + splitSO.cases.length + ' cases, ' + soPolynomials + ' polynomials, ' + soCoefficients + ' exact coefficients, ' + soNumeric + ' numeric entries; both column bases, adjoint fusion and independent class-size/Green norms passed');
-import {verifyHigherInventory,verifyHigherCertificate} from './fixtures/verify-even-twisted-d-higher.mjs';
+import {verifyHigherInventory,verifyHigherCertificate,higherGreenFixture} from './fixtures/verify-even-twisted-d-higher.mjs';
 const higherEvenD = JSON.parse(readFileSync(new URL('./fixtures/oracles/even-twisted-d-higher.json', import.meta.url), 'utf8'));
-const higherEvenGreen = JSON.parse(readFileSync(new URL('./fixtures/oracles/twisted-d-values.json', import.meta.url), 'utf8'));
-verifyHigherInventory(higherEvenD, higherEvenGreen);
+const higherEvenOriginalGreen = JSON.parse(readFileSync(new URL('./fixtures/oracles/twisted-d-values.json', import.meta.url), 'utf8'));
+verifyHigherInventory(higherEvenD, higherEvenOriginalGreen);
+const higherEvenGreen = higherGreenFixture(higherEvenD, higherEvenOriginalGreen);
 let higherChecks=0,higherPolynomials=0,higherCoefficients=0;
 for (const entry of higherEvenD.cases) {
   verifyHigherCertificate(entry);
@@ -52,7 +53,7 @@ for (const entry of higherEvenD.cases) {
     higherCoefficients+=counts.coefficients;
   }
 }
-console.log('Installed rank-six even twisted-D values passed: '+higherChecks+' isogenies, '+higherPolynomials+' polynomials, '+higherCoefficients+' exact coefficients; independent Hecke/Bruhat certificate passed');
+console.log('Installed rank-six/seven even twisted-D values passed: '+higherChecks+' isogenies, '+higherPolynomials+' polynomials, '+higherCoefficients+' exact coefficients; independent Hecke/Bruhat certificate passed');
 const halfSpinValues = JSON.parse(readFileSync(new URL('./fixtures/oracles/half-spin-values.json', import.meta.url), 'utf8'));
 verifyHalfSpinInventory(halfSpinValues);
 let halfSpinPolynomials = 0, halfSpinCoefficients = 0, halfSpinNumeric = 0;
