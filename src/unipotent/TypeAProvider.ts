@@ -1,5 +1,6 @@
 // Type A Green and unipotent conventions follow Chevie.jl src/Ucl.jl and
 // src/tbl/weyla.jl (MIT), Copyright (c) 2025 Jean Michel and contributors.
+import { partitionName } from './PartitionNames.js';
 import { gcd, safeNumber } from '../algebra/Rational.js';
 import type { LaurentPolynomial } from '../algebra/LaurentPolynomial.js';
 import type { Matrix } from '../algebra/Matrix.js';
@@ -56,21 +57,15 @@ export class TypeAUnipotentFamily extends RationalValueProvider implements Unipo
     this.dimBu = Object.freeze(this.classPartitions.map(partitionStatistic));
     this.classDimensions = Object.freeze(this.dimBu.map((b) => n * (n - 1) - 2 * b));
     this.geometricClasses = Object.freeze(
-      this.classPartitions.map((partition, i) => {
-        let name = partition.join('');
-
-        if (partition.some((part) => part >= 10)) {
-          name = `(${partition.join(',')})`;
-        }
-
-        return Object.freeze({
+      this.classPartitions.map((partition, i) =>
+        Object.freeze({
           partition,
-          name,
+          name: partitionName(partition),
           dimension: this.classDimensions[i],
           dimBu: this.dimBu[i],
           componentGroupOrder: safeNumber(partition.reduce((a, b) => gcd(a, BigInt(b)), center)),
-        });
-      }),
+        }),
+      ),
     );
     this.rationalClasses = Object.freeze(
       this.classPartitions.map((_, i) => Object.freeze([i, 0] as const)),

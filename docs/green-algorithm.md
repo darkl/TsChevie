@@ -10,7 +10,7 @@ Weyl character matrices and the polynomial solver are evaluated on demand.
 | -------------------------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `TypeAProvider.ts`                           | Geometric records for split isogenies                                                 | Connected-center split values; disconnected-center A₁ via the C₁ adapter                                                                                                                                                           |
 | `UnitaryProvider.ts`                         | Geometric type-A records retaining the actual isogeny                                 | Unitary values with field-dependent cyclic-component descent                                                                                                                                                                       |
-| `ClassicalBCProvider.ts`, `TypeDProvider.ts` | Checked B/C/D Springer, closure and rational-class data                               | Split B/C/D across isogenies in characteristic 2; connected-center and Sp values in odd characteristic; order-two D Green in characteristic 2, unipotent values at ranks 4/5, and SO/connected-center values in odd characteristic |
+| `ClassicalBCProvider.ts`, `TypeDProvider.ts` | Checked B/C/D Springer, closure and rational-class data                               | Split B/C/D across isogenies in characteristic 2; connected-center and Sp values in odd characteristic; order-two D Green in characteristic 2, unipotent values at ranks 4–8, and SO/connected-center values in odd characteristic |
 | `TrialityProvider.ts`                        | Stable D₄ classes, Springer, closure and rational labels for supported triality forms | Both value APIs in odd and even characteristic; characteristic-two rank-zero cuspidal series retained                                                                                                                              |
 | `SpinProvider.ts`                            | Odd-characteristic semisimple Spin/half-spin geometry and closures                    | Split Spin B, split/order-two Spin D, and half-spin via `SpinValues.ts`, using field-selected Clifford components and faithful Springer series                                                                                     |
 | G₂ providers                                 | Characteristic-specific geometric records                                             | Rational or Q(ζ₃) values, with the required residue branch                                                                                                                                                                         |
@@ -36,6 +36,12 @@ correspondences, relative Weyl data and labels.
 between equivalent Springer series. It leaves the cuspidal-Levi half-power
 shift for the provider’s exact scalar domain. `ClassicalFamily.ts` assembles
 B/C/D local-system values into rational classes and performs row transforms.
+It memoizes one immutable rational-column enumeration from the Frobenius-effective
+Springer data. Labels, partitions, component-character expansion and class sizes
+use that same order. Full geometric component records remain available separately,
+notably for simply connected triality. Green and almost-character rows reuse
+`SpringerGreenBlock.shift`; the unipotent Fourier transform stays deferred until
+unipotent values are requested.
 `ClassicalBCData.ts` and `TypeDData.ts` supply the SO/Spin Fourier and signed-cycle
 conventions. `SpinData.ts` supplies family operations to the common Spin assembly;
 `SpinBComponents.ts` and `SpinComponents.ts` provide Clifford characters and field
@@ -65,6 +71,12 @@ M        = X * Y * transpose(X)
 This definition of R already includes the determinant-twist convention;
 no additional determinant sign is inserted in `greenPairing`. In type A,
 R on cycle partition λ is `product_(i=1..n)(q^i-1) / product_j(q^λ_j-1)`.
+`TypeAProducts.ts` caches the common numerator for these graded-regular values
+and the hook-formula character degrees; cycle and hook denominators retain their
+respective definitions. `PartitionNames.ts` supplies the common compact partition
+formatter for geometric and character labels. Type-A table axes retain their
+existing unpunctuated labels, and characteristic-two epsilon markings use their
+own class-label convention.
 The kernel uses exact polynomial division, so a nonintegral pairing is an error.
 For a Weyl coset, replace the numerator by `product_i(q^d_i-epsilon_i)` and
 use `det(q*I-w_c*F)` in the denominator. In ²D the degree-rank factor is

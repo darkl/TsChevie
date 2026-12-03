@@ -2,6 +2,7 @@
 // Jean Michel & Goetz Pfeiffer (C) 1994-2012.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import { partitionName } from './PartitionNames.js';
 import type { SymbolRows } from './ClassicalSymbols.js';
 import type { UnipotentClass } from './UnipotentFamily.js';
 
@@ -65,13 +66,7 @@ export function classicalClassParameter(
   const partition = Object.freeze(parts.filter((x) => x !== 0).sort((a, b) => b - a));
 
   if (characteristic !== 2) {
-    let name = partition.join('');
-
-    if (partition.some((x) => x >= 10)) {
-      name = `(${partition.join(',')})`;
-    }
-
-    return { partition, name };
+    return { partition, name: partitionName(partition) };
   }
 
   const epsilonZeroParts = Object.freeze(marked.sort((a, b) => a - b));

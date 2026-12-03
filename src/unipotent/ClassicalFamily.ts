@@ -48,6 +48,27 @@ export interface ClassicalFamilyData {
   }[];
 }
 const cache = new WeakMap<ClassicalSpringerData, ClassicalValues>();
+const rationalColumnCache = new WeakMap<
+  ClassicalSpringerData,
+  readonly (readonly [number, number])[]
+>();
+
+// Springer inputs already encode the Frobenius-effective component quotient.
+// Enumerate it once for metadata and values; full geometric components can be larger.
+function effectiveRationalColumns(data: ClassicalSpringerData) {
+  let columns = rationalColumnCache.get(data);
+
+  if (columns === undefined) {
+    columns = Object.freeze(
+      data.classes.flatMap((c, i) =>
+        Array.from({ length: c.componentGroupOrder }, (_, j) => Object.freeze([i, j] as const)),
+      ),
+    );
+    rationalColumnCache.set(data, columns);
+  }
+
+  return columns;
+}
 
 /**
  * Assemble character-sheaf, Green and unipotent values from family-supplied Springer data.
@@ -64,9 +85,7 @@ export function classicalValueData(input: ClassicalFamilyData): ClassicalValues 
     return cached;
   }
 
-  const rationalClasses = data.classes.flatMap((c, i) =>
-    Array.from({ length: c.componentGroupOrder }, (_, j) => [i, j] as const),
-  );
+  const rationalClasses = effectiveRationalColumns(data);
   const pieces = data.series.map((ss, seriesIndex) => {
     const factors = springerGreenBlock({
       rank,
@@ -173,10 +192,10 @@ export function classicalValueData(input: ClassicalFamilyData): ClassicalValues 
 
       almostRows.push(...rows);
 
-      const shift = (rank - piece.ss.relativeRank) / 2;
-
       return piece.X.map((row) =>
-        row.map((p) => SquareRootLaurentPolynomial.of(p).shift(shift).toRationalPolynomial()),
+        row.map((p) =>
+          SquareRootLaurentPolynomial.of(p).shift(piece.factors.shift).toRationalPolynomial(),
+        ),
       );
     });
     unipotentCache = transformGreenRows(
@@ -254,11 +273,7 @@ export abstract class ClassicalUnipotentFamily
 
     this.familyData = () => (input ??= createData(data));
     this.geometricClasses = capabilities.geometricClasses ?? data.classes;
-    this.rationalClasses = Object.freeze(
-      data.classes.flatMap((c, i) =>
-        Array.from({ length: c.componentGroupOrder }, (_, j) => Object.freeze([i, j] as const)),
-      ),
-    );
+    this.rationalClasses = effectiveRationalColumns(data);
     this.columnNames = Object.freeze(
       this.rationalClasses.map(([c, j]) => {
         if (data.classes[c].componentGroupOrder === 1) {

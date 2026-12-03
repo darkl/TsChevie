@@ -1,6 +1,7 @@
 // Unitary Springer conventions follow MIT Chevie.jl Ucl.jl and weyl2a.jl.
 // Frank Luebeck & Jean Michel (C) 1992--2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import { partitionName } from './PartitionNames.js';
 import { CyclotomicNumber } from '../algebra/CyclotomicNumber.js';
 import { CyclotomicHalfPolynomial } from '../algebra/CyclotomicHalfPolynomial.js';
 import { LaurentPolynomial } from '../algebra/LaurentPolynomial.js';
@@ -36,14 +37,6 @@ function ennola(p: LaurentPolynomial): LaurentPolynomial {
     p.coefficients.map((c, i) => c * paritySign(p.valuation + i)),
     p.valuation,
   );
-}
-
-function partitionName(parts: readonly number[]): string {
-  if (parts.some((x) => x >= 10)) {
-    return `(${parts.join(',')})`;
-  }
-
-  return parts.join('');
 }
 
 function phaseName(order: number, exponent: number): string {

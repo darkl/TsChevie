@@ -2,6 +2,8 @@
 // Families.jl and weyla.jl. Jean Michel & Goetz Pfeiffer (C) 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 // Generic degrees are computed independently from the type A hook formula.
+import { partitionName } from './PartitionNames.js';
+import { typeAOrderProduct } from './TypeAProducts.js';
 import { ONE, q } from '../algebra/LaurentPolynomial.js';
 import { freezeMatrix } from '../algebra/Matrix.js';
 import { Rational } from '../algebra/Rational.js';
@@ -33,11 +35,7 @@ function characterData(n: number): UnipotentCharacterProvider {
     return cached;
   }
 
-  let numerator = ONE;
-
-  for (let i = 1; i <= n; i++) {
-    numerator = numerator.mul(q.pow(i).sub(1));
-  }
+  const numerator = typeAOrderProduct(n);
 
   const characters = Object.freeze(
     integerPartitions(n).map((parts): UnipotentCharacter => {
@@ -60,12 +58,10 @@ function characterData(n: number): UnipotentCharacterProvider {
       const a = partitionStatistic(parts);
       const degree = numerator.divExact(denominator).mul(q.pow(a));
       const A = (n * (n - 1)) / 2 - parts.reduce((sum, part) => sum + (part * (part - 1)) / 2, 0);
-      let name = parts.join('');
+      let name = partitionName(parts);
 
       if (n === 1) {
         name = 'Id';
-      } else if (parts.some((part) => part >= 10)) {
-        name = `(${parts.join(',')})`;
       }
 
       return Object.freeze({

@@ -1,6 +1,7 @@
 // Lusztig–Shoji factorization follows the MIT Chevie.jl ICCTable construction
 // and GenLinearAlgebra.jl bigcell_decomposition. Copyright (c) 2025 Jean Michel
 // and contributors; see LICENSES. The type A character data are computed independently.
+import { typeAOrderProduct } from './TypeAProducts.js';
 import { ONE, q, type LaurentPolynomial } from '../algebra/LaurentPolynomial.js';
 import {
   RationalLaurentPolynomial,
@@ -39,11 +40,7 @@ export function typeAValueData(n: number): TypeAValueData {
     partitions = data.partitions;
   const b = partitions.map(partitionStatistic),
     N = (n * (n - 1)) / 2;
-  let numerator = ONE;
-
-  for (let i = 1; i <= n; i++) {
-    numerator = numerator.mul(q.pow(i).sub(1));
-  }
+  const numerator = typeAOrderProduct(n);
 
   const regularCharacters = partitions.map((partition) =>
     numerator.divExact(partition.reduce((p, part) => p.mul(q.pow(part).sub(1)), ONE)),
