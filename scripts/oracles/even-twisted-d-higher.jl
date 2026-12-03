@@ -12,7 +12,9 @@ etd_definitions_only=false
 # Work in q, but serialize into the common v=sqrt(q) coefficient schema.
 higher_polynomial(x)=[[2e,a,b] for (e,a,b) in fixture_polynomial(x)]
 
-function etd_higher_record(r=6)
+include(joinpath(@__DIR__,"affine-sign-chain.jl"))
+
+function etd_higher_data(r)
   W=rootdatum("pso-",2r);uc=UnipotentClasses(W,2);q=Mvp(:q)
   uw=UnipotentCharacters(W);symbols=[only(s).S for s in uw.charSymbols]
   ordinary=Rational{BigInt}.(dlCharTable(W));principal=size(ordinary,1)
@@ -48,26 +50,36 @@ function etd_higher_record(r=6)
   schur=CycPol.(Pol.(schur_elements(H)))
   [schur[trivial]/s for s in schur]==[gendeg(only(s)) for s in uw.charSymbols] || error("Hecke and unipotent character degrees differ")
   base=transpose(ht)*uniform;weights=transpose(ht)*free
-  evaluate2(values)=map(x->convert(Rational{BigInt},x(;q=2)),values)
-  base2=evaluate2(base);weights2=evaluate2(weights);functions2=evaluate2(functions)
-  witnesses=Dict[]
-  for mask in 1:2^length(indices)-2
-    signs=[iszero(mask & (1<<(i-1))) ? 1 : -1 for i in eachindex(indices)]
-    numeric=base2+weights2*Diagonal(signs)*functions2
-    witness=nothing
-    for point in sortperm(vec(numeric))
-      numeric[point]<0 || break
-      a,b=Tuple(CartesianIndices(numeric)[point])
-      polynomial=base[a,b]+sum(signs[i]*weights[a,i]*functions[i,b] for i in eachindex(indices))
-      shifted=Pol(polynomial(;q=q+2))
-      if all(c->c<=0,coefficients(shifted)) && shifted(0)<0
-        witness=Dict("mask"=>mask,"signs"=>signs,"heckeClass"=>a-1,"rationalClass"=>b-1,
-          "polynomial"=>higher_polynomial(polynomial),"shiftedPolynomial"=>higher_polynomial(shifted))
-        break
+  (;r,W,uc,q,uw,symbols,ordinary,principal,indices,extra,inverse,free,g,gl,x,xl,uniform,localUniform,functions,localFunctions,relative,actualHC,parametersExponents,R,parameters,H,ht,words,base,weights)
+end
+
+function etd_higher_record(r=6;compact=r>=8,data=etd_higher_data(r))
+  data.r==r || error("Affine input rank differs")
+  (;r,W,uc,q,uw,symbols,ordinary,principal,indices,extra,inverse,free,g,gl,x,xl,uniform,localUniform,functions,localFunctions,relative,actualHC,parametersExponents,R,parameters,H,ht,words,base,weights)=data
+  if compact
+    certificate=etd_affine_sign_chain(data)
+  else
+    evaluate2(values)=map(x->convert(Rational{BigInt},x(;q=2)),values)
+    base2=evaluate2(base);weights2=evaluate2(weights);functions2=evaluate2(functions)
+    witnesses=Dict[]
+    for mask in 1:2^length(indices)-2
+      signs=[iszero(mask & (1<<(i-1))) ? 1 : -1 for i in eachindex(indices)]
+      numeric=base2+weights2*Diagonal(signs)*functions2
+      witness=nothing
+      for point in sortperm(vec(numeric))
+        numeric[point]<0 || break
+        a,b=Tuple(CartesianIndices(numeric)[point])
+        polynomial=base[a,b]+sum(signs[i]*weights[a,i]*functions[i,b] for i in eachindex(indices))
+        shifted=Pol(polynomial(;q=q+2))
+        if all(c->c<=0,coefficients(shifted)) && shifted(0)<0
+          witness=Dict("mask"=>mask,"signs"=>signs,"heckeClass"=>a-1,"rationalClass"=>b-1,
+            "polynomial"=>higher_polynomial(polynomial),"shiftedPolynomial"=>higher_polynomial(shifted))
+          break
+        end
       end
+      witness===nothing && error("Missing exact negative witness")
+      push!(witnesses,witness)
     end
-    witness===nothing && error("Missing exact negative witness")
-    push!(witnesses,witness)
   end
   # The remaining global minus gives zero on the canonical regular Bruhat cell.
   # The product of all simple root elements meets that cell (Hetz 7.6's
@@ -104,7 +116,7 @@ function etd_higher_record(r=6)
     Dict("family"=>family,"dimension"=>2r,"rootRank"=>Chevie.rank(G),
       "simpleRoots"=>simpleroots(G),"simpleCoroots"=>simplecoroots(G),"frobenius"=>Int.(C.F))
   end
-  Dict("rank"=>r,"dimension"=>2r,"characteristic"=>2,"family"=>"pso-","controls"=>controls,
+  record=Dict("rank"=>r,"dimension"=>2r,"characteristic"=>2,"family"=>"pso-","controls"=>controls,
     "columnNames"=>[uc.classes[c].name*(order(uc.classes[c].Au)==1 ? "" : "("*classnames(uc.classes[c].Au)[a]*")") for (c,a) in g.classes],
     "rationalClasses"=>[p.-1 for p in g.classes],"localSystems"=>[p.-1 for p in gl.locsys],
     "localSystemNames"=>[uc.classes[c].name*"^("*charnames(uc.classes[c].Au)[a]*")" for (c,a) in gl.locsys],
@@ -118,18 +130,26 @@ function etd_higher_record(r=6)
     "nonuniform"=>higher_polynomial.(functions),"localNonuniform"=>higher_polynomial.(localFunctions),
     "unipotent"=>higher_polynomial.(values),"localUnipotent"=>higher_polynomial.(localValues),
     "sourceErrors"=>sourceErrors,"heckeParameters"=>parametersExponents,"heckeCharacterParameters"=>parameters,"heckeWords"=>[w.-1 for w in words],
-    "heckeCharacters"=>higher_polynomial.(ht),"negativeWitnesses"=>witnesses,
+    "heckeCharacters"=>higher_polynomial.(ht),
     "canonicalRegularCell"=>Dict("heckeClass"=>coxeter-1,"rationalClass"=>positive-1,
       "foldedWord"=>collect(0:r-2),"expandedWord"=>collect(0:r-1),
       "positive"=>higher_polynomial(plus),"negative"=>higher_polynomial(minus)))
+  if compact
+    record["comparisonCertificate"]=certificate
+  else
+    record["negativeWitnesses"]=witnesses
+  end
+  record
 end
 
-function etd_higher_export(io=stdout)
+function etd_higher_export(io=stdout;ranks=[6,7],symbolRanks=[7])
   println(io,"TSCHEVIE_EVEN_TD_HIGHER_SOURCE {\"revision\":\""*metadata_revision*"\",\"schema\":\"chevie-even-twisted-d-higher-v1\"}");flush(io)
-  for r in [6,7]
+  for r in ranks
     println(io,"TSCHEVIE_EVEN_TD_HIGHER "*meta_json(etd_higher_record(r)));flush(io)
     if r>6
       println(io,"TSCHEVIE_EVEN_TD_HIGHER_GREEN "*meta_json(td_value_record("pso-",2r,2)));flush(io)
+    end
+    if r in symbolRanks
       println(io,"TSCHEVIE_EVEN_TD_HIGHER_SYMBOLS "*meta_json(td_symbol_record(r)));flush(io)
     end
     if io!==stdout println("EVEN_TD_HIGHER_CERTIFICATE_DONE rank=",r);flush(stdout) end

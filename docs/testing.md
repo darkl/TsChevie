@@ -27,9 +27,14 @@ After changing a provider, run its exact regression file as well. For example:
 npm test -- test/even-twisted-d-higher.test.ts
 ```
 
-The twisted-D file checks all five forms at ranks six and seven. The fast
+The twisted-D file checks all five forms at ranks six and seven.
+`test/even-twisted-d-rank-eight.test.ts` retains the complete rank-eight sweep
+for all five forms. The fast
 manifest uses one form at each rank and verifies both complete symbolic sign
-certificates; the full sweep retains every coefficient comparison.
+certificates; the full sweep retains every coefficient comparison. The fast
+`test/affine-sign-chain.test.ts` also verifies the complete compact rank-eight
+certificate and forty-sign regressions, while the installed package smoke test
+checks the newly enabled rank-eight entry point.
 
 Run the complete suite, full coverage thresholds, and every installed oracle
 comparison with:

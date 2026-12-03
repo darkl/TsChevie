@@ -263,6 +263,10 @@ export function verifyEvenTwistedDCase(api, entry, greenFixture, control) {
   );
   verifyRecomposition(entry, green, rational, local);
   const greenTable = api.greenTable(uc);
+  assert.deepEqual(greenTable.rowNames, green.greenRowNames);
+  assert.deepEqual(greenTable.rowBipartitions, green.rowBipartitions);
+  assert.deepEqual(greenTable.columnNames, green.columnNames);
+  assert.deepEqual(greenTable.classes, green.rationalClasses);
   assert.deepEqual(
     greenTable.scalar.map((row) => row.map(canonicalHalfPolynomial)),
     green.green,

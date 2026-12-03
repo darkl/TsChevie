@@ -22,7 +22,7 @@ import type { ClassicalSpringerSeries } from './ClassicalSpringer.js';
  * constituents and split Weyl classes. Nonprincipal series use signed relative Weyl groups;
  * twisted principal series use preferred extensions on odd signed-cycle classes.
  * Twisted unipotent values use distinct actual and almost symbol bases. In characteristic two,
- * the verified rank-four through rank-seven tables retain the nonprincipal almost characters as well.
+ * the verified rank-four through rank-eight tables retain the nonprincipal almost characters as well.
  */
 class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
   /**
@@ -47,9 +47,9 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
 
     let unipotentRestriction: string | undefined;
 
-    if (coset !== undefined && characteristic === 2 && rank > 7) {
+    if (coset !== undefined && characteristic === 2 && rank > 8) {
       unipotentRestriction =
-        'Characteristic-two twisted D unipotent values are verified in ranks 4 through 7';
+        'Characteristic-two twisted D unipotent values are verified in ranks 4 through 8';
     }
 
     let centralGenerators = 1;

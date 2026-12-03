@@ -67,10 +67,10 @@ it('rejects a corrupted rank-seven symbolic witness', () => {
 });
 
 it('keeps uncertified higher nonuniform blocks explicit', () => {
-  const group = api.rootdatum('pso-', 16);
+  const group = api.rootdatum('pso-', 18);
   const classes = api.unipotentClasses(group, 2);
-  expect(classes.springerSeries[1].relativeRank).toBe(4);
-  expect(classes.springerSeries[1].localSystems).toHaveLength(20);
+  expect(classes.springerSeries[1].relativeRank).toBe(5);
+  expect(classes.springerSeries[1].localSystems).toHaveLength(36);
   expect(() => api.unipotentValues(classes)).toThrow(/verified in ranks 4 through/);
   expect(() => api.unipotentValues(group, 4)).toThrow(/verified in ranks 4 through/);
 });

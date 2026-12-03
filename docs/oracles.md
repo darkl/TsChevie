@@ -462,9 +462,23 @@ regular root-product cell fixes the global sign. The verifier caches affine
 trace forms shared by many witnesses. Rank-seven Green inputs and its complete
 preferred-symbol/Fourier record accompany the certificate. Expected coefficients
 are generated independently in Julia without calling its unsupported unipotent
-API. Ranks eight and higher retain an explicit normalization coverage error.
+API. Ranks nine and higher retain an explicit normalization coverage error.
 Use `npm run fixtures:even-twisted-d-higher` for these records, or its `--from`
 option to import saved output from the warm reference.
+
+The separate `even-twisted-d-rank-eight.json` profile uses the same affine inputs
+and a compact certificate: twenty sign variables, ten opposite trace pairs and
+nineteen polynomial upper bounds. Each bound is stored in t=q−2 using the same
+canonical sparse format with doubled exponents. Global sign reversal exchanges
+the checked inequalities in each pair. With a positive anchor, each fresh
+negative sign contradicts an upper bound whose coefficients are nonpositive and
+whose constant is negative. The regular cell fixes the final global orientation.
+No per-vector witness table is generated. The verifier recomputes all bound
+coefficients and has an independent forty-sign regression. Complete matrices,
+labels, root data and recomposition remain exact in both column conventions.
+Generate this profile with `npm run fixtures:even-twisted-d-rank-eight`, or use
+`--from` to import its saved warm-reference output. Routine tests never start
+Julia.
 
 Generate explicitly with `npm run fixtures:even-twisted-d`. For a warm process,
 set `etd_definitions_only=true`, include

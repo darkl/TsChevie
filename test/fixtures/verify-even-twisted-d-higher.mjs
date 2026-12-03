@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { forkRevision, forkUrl } from './verify.mjs';
+import { sum, product, shiftAtTwo, trace } from './affine-traces.mjs';
+import { verifyAffineSignChain } from './verify-affine-sign-chain.mjs';
 import { canonicalHalfPolynomial } from './verify-symplectic-values.mjs';
 import {
   evenTwistedDGreenCase,
@@ -7,86 +9,13 @@ import {
   verifyRecomposition,
 } from './verify-even-twisted-d-values.mjs';
 
-function scaled(coefficient, weight) {
-  const [a, b = '1'] = coefficient.split('/');
-  const [c, d = '1'] = String(weight).split('/');
-  return `${BigInt(a) * BigInt(c)}/${BigInt(b) * BigInt(d)}`;
-}
-
-function sum(polynomials) {
-  return canonicalHalfPolynomial(polynomials.flat());
-}
-
-function scale(polynomial, weight) {
-  return canonicalHalfPolynomial(
-    polynomial.map(([e, a, b]) => [e, scaled(a, weight), scaled(b, weight)]),
-  );
-}
-
-function product(left, right) {
-  return canonicalHalfPolynomial(
-    left.flatMap(([e, a, b]) => {
-      assert.equal(b, '0');
-      return right.map(([f, c, d]) => {
-        assert.equal(d, '0');
-        return [e + f, scaled(a, c), '0'];
-      });
-    }),
-  );
-}
-
-// v exponents are twice q exponents. The shifted variable is t=q-2.
-function shiftAtTwo(terms) {
-  const output = [];
-  for (const [e, a, b] of terms) {
-    assert.equal(b, '0');
-    assert(e >= 0 && e % 2 === 0);
-    const n = e / 2;
-    let binomial = 1n;
-    for (let k = 0; k <= n; k++) {
-      output.push([2 * k, scaled(a, String(binomial * 2n ** BigInt(n - k))), '0']);
-      binomial = (binomial * BigInt(n - k)) / BigInt(k + 1);
-    }
-  }
-  return canonicalHalfPolynomial(output);
-}
-
 function signs(mask, count) {
   return Array.from({ length: count }, (_, i) => {
-    if ((mask & (1 << i)) === 0) {
+    if (((BigInt(mask) >> BigInt(i)) & 1n) === 0n) {
       return 1;
     }
     return -1;
   });
-}
-
-// Factor the affine trace once for each Hecke-word/class pair. Many sign
-// choices use the same pair, so the verifier reuses exact polynomial forms.
-function trace(entry, mask, h, column, cache) {
-  const key = `${h}:${column}`;
-  let formula = cache.get(key);
-
-  if (formula === undefined) {
-    const base = sum(
-      entry.uniformUnipotent.map((row, i) => product(entry.heckeCharacters[i][h], row[column])),
-    );
-    const coefficients = entry.nonuniform.map((row, k) =>
-      product(
-        sum(
-          entry.heckeCharacters.map((values, i) => scale(values[h], entry.freeCoefficients[i][k])),
-        ),
-        row[column],
-      ),
-    );
-    formula = { base, coefficients };
-    cache.set(key, formula);
-  }
-
-  const choices = signs(mask, entry.nonuniform.length);
-  return sum([
-    formula.base,
-    ...formula.coefficients.map((coefficient, k) => scale(coefficient, String(choices[k]))),
-  ]);
 }
 
 /** Merge new complete Green inputs with the existing pinned fixture catalog. */
@@ -98,7 +27,11 @@ export function higherGreenFixture(fixture, greenFixture) {
   };
 }
 
-export function verifyHigherInventory(fixture, greenFixture) {
+export function verifyHigherInventory(
+  fixture,
+  greenFixture,
+  profile = { ranks: [6, 7], greenRanks: [7], symbolRanks: [7] },
+) {
   assert.equal(fixture.schema, 'chevie-even-twisted-d-higher-v1');
   assert.equal(fixture.status, 'independent-symbolic-normalization-certificate');
   assert.equal(fixture.greenSource.revision, forkRevision);
@@ -107,17 +40,23 @@ export function verifyHigherInventory(fixture, greenFixture) {
   assert.equal(fixture.polynomialSchema, 'chevie-exact-half-laurent-v1');
   assert.equal(fixture.fieldSizeRelation, 'q=v^2');
   assert.deepEqual(fixture.coefficientBasis, ['1', 'zeta3']);
+
+  if (fixture.cases.some((entry) => entry.comparisonCertificate !== undefined)) {
+    assert.equal(fixture.certificateVariable, 't');
+    assert.equal(fixture.certificateRelation, 't=q-2');
+  }
+
   assert.deepEqual(
     fixture.cases.map((entry) => entry.rank),
-    [6, 7],
+    profile.ranks,
   );
   assert.deepEqual(
     fixture.greenInputs.map((entry) => entry.rank),
-    [7],
+    profile.greenRanks,
   );
   assert.deepEqual(
     fixture.symbolInputs.map((entry) => entry.rank),
-    [7],
+    profile.symbolRanks,
   );
   const completeGreen = higherGreenFixture(fixture, greenFixture);
 
@@ -231,25 +170,43 @@ export function verifyHigherInventory(fixture, greenFixture) {
 /** Eliminate every mixed sign for all q>=2, then fix the global sign by the regular cell. */
 export function verifyHigherCertificate(entry) {
   const count = entry.nonuniform.length;
-  const globalMinus = 2 ** count - 1;
   const cache = new Map();
-  assert.deepEqual(
-    entry.negativeWitnesses.map((w) => w.mask),
-    Array.from({ length: globalMinus - 1 }, (_, i) => i + 1),
-  );
-  for (const witness of entry.negativeWitnesses) {
-    assert.deepEqual(witness.signs, signs(witness.mask, count));
-    const actual = trace(entry, witness.mask, witness.heckeClass, witness.rationalClass, cache);
-    assert.deepEqual(actual, witness.polynomial);
-    assert.deepEqual(shiftAtTwo(actual), witness.shiftedPolynomial);
-    // Every term in p(t+2) is nonpositive and its constant is strictly negative.
-    // Hence the Bruhat count would be negative for every real q>=2.
-    assert(
-      witness.shiftedPolynomial.every(([, a, b]) => BigInt(a.split('/')[0]) <= 0n && b === '0'),
-    );
-    const constant = witness.shiftedPolynomial.find(([e]) => e === 0);
-    assert(constant !== undefined && BigInt(constant[1].split('/')[0]) < 0n);
+  let comparison;
+
+  if (entry.comparisonCertificate !== undefined) {
+    comparison = verifyAffineSignChain(entry);
+  } else {
+    const globalMinus = 2n ** BigInt(count) - 1n;
+    assert.equal(BigInt(entry.negativeWitnesses.length), globalMinus - 1n);
+
+    for (let i = 0; i < entry.negativeWitnesses.length; i++) {
+      const witness = entry.negativeWitnesses[i];
+      assert.equal(BigInt(witness.mask), BigInt(i + 1));
+      assert.deepEqual(witness.signs, signs(witness.mask, count));
+      const actual = trace(
+        entry,
+        signs(witness.mask, count),
+        witness.heckeClass,
+        witness.rationalClass,
+        cache,
+      );
+      assert.deepEqual(actual, witness.polynomial);
+      assert.deepEqual(shiftAtTwo(actual), witness.shiftedPolynomial);
+      // Every term in p(t+2) is nonpositive and its constant is negative.
+      assert(
+        witness.shiftedPolynomial.every(([, a, b]) => BigInt(a.split('/')[0]) <= 0n && b === '0'),
+      );
+      const constant = witness.shiftedPolynomial.find(([e]) => e === 0);
+      assert(constant !== undefined && BigInt(constant[1].split('/')[0]) < 0n);
+    }
+
+    comparison = {
+      excluded: entry.negativeWitnesses.length,
+      normalization: Array(count).fill(1),
+      traceForms: 0,
+    };
   }
+
   // At u=w=1 the trace is the number of rational Borel subgroups:
   // the p-prime group order divided by (q-1)^(rank-1)(q+1).
   const identityWord = entry.heckeWords.findIndex((word) => word.length === 0);
@@ -267,7 +224,7 @@ export function verifyHigherCertificate(entry) {
     );
   }
 
-  assert.deepEqual(trace(entry, 0, identityWord, identityColumn, cache), flags);
+  assert.deepEqual(trace(entry, Array(count).fill(1), identityWord, identityColumn, cache), flags);
 
   const cell = entry.canonicalRegularCell;
   assert.deepEqual(
@@ -280,16 +237,18 @@ export function verifyHigherCertificate(entry) {
   );
   assert.deepEqual(entry.heckeWords[cell.heckeClass], cell.foldedWord);
   assert.equal(entry.columnNames[cell.rationalClass], `[${2 * entry.rank - 2}]2(11)`);
-  assert.deepEqual(trace(entry, 0, cell.heckeClass, cell.rationalClass, cache), [
+  assert.deepEqual(trace(entry, Array(count).fill(1), cell.heckeClass, cell.rationalClass, cache), [
     [2 * entry.rank, '2', '0'],
   ]);
-  assert.deepEqual(trace(entry, globalMinus, cell.heckeClass, cell.rationalClass, cache), []);
+  assert.deepEqual(
+    trace(entry, Array(count).fill(-1), cell.heckeClass, cell.rationalClass, cache),
+    [],
+  );
   assert.deepEqual(cell.positive, [[2 * entry.rank, '2', '0']]);
   assert.deepEqual(cell.negative, []);
   return {
-    excluded: globalMinus - 1,
-    normalization: Array(count).fill(1),
+    ...comparison,
     fieldRange: 'q>=2',
-    traceForms: cache.size,
+    traceForms: cache.size + comparison.traceForms,
   };
 }

@@ -54,6 +54,20 @@ for (const entry of higherEvenD.cases) {
   }
 }
 console.log('Installed rank-six/seven even twisted-D values passed: '+higherChecks+' isogenies, '+higherPolynomials+' polynomials, '+higherCoefficients+' exact coefficients; independent Hecke/Bruhat certificate passed');
+const rankEightD = JSON.parse(readFileSync(new URL('./fixtures/oracles/even-twisted-d-rank-eight.json', import.meta.url), 'utf8'));
+verifyHigherInventory(rankEightD, higherEvenOriginalGreen, {ranks:[8],greenRanks:[8],symbolRanks:[]});
+const rankEightGreen = higherGreenFixture(rankEightD, higherEvenOriginalGreen);
+let rankEightChecks=0,rankEightPolynomials=0,rankEightCoefficients=0;
+for (const entry of rankEightD.cases) {
+  verifyHigherCertificate(entry);
+  for (const control of entry.controls) {
+    const counts=verifyEvenTwistedDCase(api,entry,rankEightGreen,control);
+    rankEightChecks++;
+    rankEightPolynomials+=counts.polynomials;
+    rankEightCoefficients+=counts.coefficients;
+  }
+}
+console.log('Installed rank-eight even twisted-D values passed: '+rankEightChecks+' isogenies, '+rankEightPolynomials+' polynomials, '+rankEightCoefficients+' exact coefficients; compact twenty-sign certificate passed');
 const halfSpinValues = JSON.parse(readFileSync(new URL('./fixtures/oracles/half-spin-values.json', import.meta.url), 'utf8'));
 verifyHalfSpinInventory(halfSpinValues);
 let halfSpinPolynomials = 0, halfSpinCoefficients = 0, halfSpinNumeric = 0;

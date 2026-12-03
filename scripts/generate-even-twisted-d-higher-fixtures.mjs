@@ -7,6 +7,15 @@ import {
   verifyHigherInventory,
   verifyHigherCertificate,
 } from '../test/fixtures/verify-even-twisted-d-higher.mjs';
+const rankEight = process.argv.includes('--rank-eight');
+let profile = { ranks: [6, 7], greenRanks: [7], symbolRanks: [7] };
+let outputFile = 'even-twisted-d-higher.json';
+
+if (rankEight) {
+  profile = { ranks: [8], greenRanks: [8], symbolRanks: [] };
+  outputFile = 'even-twisted-d-rank-eight.json';
+}
+
 const from = process.argv.indexOf('--from');
 let output;
 if (from >= 0) {
@@ -16,15 +25,23 @@ if (from >= 0) {
   if (!project || run('git', ['rev-parse', 'HEAD'], { cwd: project }).trim() !== forkRevision) {
     throw new Error('Set CHEVIE_JULIA_PROJECT to the pinned source, or use --from');
   }
-  output = run(
-    process.env.JULIA ?? 'julia',
-    [
-      '--startup-file=no',
-      `--project=${resolve(project)}`,
-      join(repository, 'scripts/oracles/even-twisted-d-higher.jl'),
-    ],
-    { timeout: 1200000, maxBuffer: 32 * 1024 * 1024 },
-  );
+  const driver = join(repository, 'scripts/oracles/even-twisted-d-higher.jl');
+  const args = ['--startup-file=no', `--project=${resolve(project)}`];
+
+  if (rankEight) {
+    args.push(
+      '-e',
+      'etd_higher_definitions_only=true; include(ARGS[1]); etd_higher_export(stdout;ranks=[8],symbolRanks=[])',
+      driver,
+    );
+  } else {
+    args.push(driver);
+  }
+
+  output = run(process.env.JULIA ?? 'julia', args, {
+    timeout: 1200000,
+    maxBuffer: 128 * 1024 * 1024,
+  });
 }
 const lines = output.split(/\r?\n/);
 const records = (suffix) =>
@@ -81,15 +98,20 @@ const fixture = {
 const green = JSON.parse(
   await readFile(join(repository, 'test/fixtures/oracles/twisted-d-values.json'), 'utf8'),
 );
-verifyHigherInventory(fixture, green);
+if (rankEight) {
+  fixture.certificateVariable = 't';
+  fixture.certificateRelation = 't=q-2';
+  fixture.conventions =
+    'Matrices use canonical sorted sparse [v exponent, reduced rational coordinate of 1, reduced rational coordinate of zeta3] terms with q=v^2, even exponents and zero zeta3 coordinates. Indices are zero based. The same sparse format encodes each shifted bound in t=q-2 by doubling its t exponent. Literal actual-character symbols and oriented almost symbols fix row order. The compact certificate has twenty sign variables, ten opposite trace pairs and nineteen forcing steps. Equal bases and opposite coefficient vectors make simultaneous sign reversal a symmetry, so one anchor can be positive. At each step, assuming a fresh sign is negative gives a polynomial upper bound for every remaining assignment: after q=t+2, unassigned coefficients contribute coefficientwise absolute values. Nonpositive coefficients and a negative constant contradict Bruhat positivity for every q>=2. The regular root-product cell separates global plus from global minus. No mask table or machine-word sign encoding is used. Exact ordinary and nonuniform recomposition is checked in both column conventions.';
+}
+
+verifyHigherInventory(fixture, green, profile);
 for (const entry of fixture.cases) {
   verifyHigherCertificate(entry);
 }
 const { cases, greenInputs, symbolInputs, ...metadata } = fixture;
 await writeFile(
-  join(repository, 'test/fixtures/oracles/even-twisted-d-higher.json'),
+  join(repository, 'test/fixtures/oracles', outputFile),
   `${JSON.stringify(metadata, null, 2).slice(0, -2)},\n  "cases": [\n${cases.map((c) => '    ' + JSON.stringify(c)).join(',\n')}\n  ],\n  "greenInputs": [\n${greenInputs.map((c) => '    ' + JSON.stringify(c)).join(',\n')}\n  ],\n  "symbolInputs": [\n${symbolInputs.map((c) => '    ' + JSON.stringify(c)).join(',\n')}\n  ]\n}\n`,
 );
-console.log(
-  'Wrote complete rank-six/seven value tables and shared symbolic normalization certificates',
-);
+console.log('Wrote exact tables and symbolic certificates to ' + outputFile);
