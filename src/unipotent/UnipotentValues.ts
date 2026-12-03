@@ -284,10 +284,10 @@ export function unipotentClasses(
 }
 
 /**
- * Options for a symbolic table; choose unitary field branches and G2 residues before specialization.
+ * Options for a symbolic table; select central-character branches and G2 residues before specialization.
  */
 export interface ValueTableOptions {
-  /** Select a unitary central-character branch using a representative prime power; q remains formal. */
+  /** Select a unitary or odd-characteristic Spin D central-character branch; q remains formal. */
   readonly fieldSize?: number | bigint;
   /** Retain the existing rational scalar contract; exact:true selects cyclotomic half-powers. */
   readonly exact?: false;
@@ -298,7 +298,7 @@ export interface ValueTableOptions {
 }
 /** Request exact half-integral q powers for generalized Green tables, including odd-characteristic Sp. */
 export interface SquareRootValueTableOptions {
-  /** Select a unitary field branch without substituting its size into the polynomial. */
+  /** Select a unitary or Spin D field branch without substituting into the polynomial. */
   readonly fieldSize?: number | bigint;
   /** Use exact:true instead when coefficients require a cyclotomic field. */
   readonly exact?: false;
@@ -314,7 +314,7 @@ export interface ExactValueTableOptions {
   readonly exact: true;
   /** This scalar mode includes square roots; use one scalar option at a time. */
   readonly squareRoots?: false;
-  /** Representative prime power selecting the unitary central-character branch; q remains formal. */
+  /** Representative prime power selecting a unitary or Spin D central-character branch; q remains formal. */
   readonly fieldSize?: number | bigint;
   /** Select a G2 residue branch when lifting existing G2 tables. */
   readonly qMod3?: 1 | 2;
@@ -324,7 +324,7 @@ export interface ExactValueTableOptions {
  * Shared row and column metadata, in the same order as the scalar matrix.
  */
 interface ValueTableLabels extends ValueRowParameters {
-  /** Representative prime power used to select a symbolic unitary branch; specialization must preserve that branch. */
+  /** Representative prime power selecting a symbolic central-character branch; specialization must preserve that branch. */
   readonly fieldBranch?: bigint;
   readonly kind: 'green' | 'unipotent';
   /** The selected G2 residue branch in characteristic 2 or p > 3; absent otherwise. */
@@ -347,7 +347,10 @@ interface ValueTableLabels extends ValueRowParameters {
    * Jordan partition of each rational class in classical types; empty for G2.
    */
   readonly columnPartitions: Matrix;
-  /** Zero-based [geometric class, component representative] pairs; twisted forms use F-twisted classes. */
+  /**
+   * Zero-based [geometric class, component representative] pairs; twisted forms use F-twisted classes.
+   * Spin D retains indices in the full geometric component, so a field branch can select 0 and 2.
+   */
   readonly classes: readonly (readonly [number, number])[];
 }
 /**
@@ -809,14 +812,16 @@ function exactGreenTable(
  * Compute a symbolic Green table with rational Laurent coefficients.
  * Supported domains include split A with connected center, rational unitary branches,
  * split B/C/D across isogenies in characteristic two, connected-center B/C/D in odd
- * characteristic, order-two D across isogenies in characteristic two and for SO/connected
- * center in odd characteristic, adjoint/simply connected triality in every characteristic,
+ * characteristic, split/order-two Spin D in odd characteristic, order-two D across isogenies
+ * in characteristic two and for SO/connected center in odd characteristic,
+ * adjoint/simply connected triality in every characteristic,
  * and G2 in characteristic 2 or greater than 3. A generic class record uses good characteristic. Use unipotentClasses(G, 2) for symbolic classical
  * characteristic-two tables, retaining all Springer blocks with integral q powers.
  * Rows are Weyl conjugacy classes, followed by nonprincipal generalized Springer rows;
  * columns are rational unipotent classes in CHEVIE order. Both are identified in the result.
  * For G2, options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.
- * @throws RangeError for half-integral Sp/SL2 entries (request squareRoots:true), unsupported input,
+ * @throws RangeError for half-integral Sp/SL2 entries (request squareRoots:true),
+ * nonrational Spin Green entries (request exact:true), unsupported input,
  * or characteristic-3 G2 (use cyclotomicGreenTable).
  * @example greenTable(rootdatum("gl", 2)).scalar[0][0].toString(); // "q + 1"
  */
@@ -858,7 +863,9 @@ export function greenTable(
 
 /**
  * Compute generalized Green functions with arbitrary cyclotomic coefficients and half-integral q powers.
- * For unitary isogenies, fieldSize selects the central-character branch while leaving q formal.
+ * For unitary isogenies and odd-characteristic split/order-two Spin D, fieldSize selects
+ * the central-character branch while leaving q formal. Spin coefficients use Q(i);
+ * regular columns reflect the full integral center and its q times diagram action.
  * Each scalar's toCanonical(order) returns sparse integer exponents in v=sqrt(q),
  * with rational coordinates in the chosen Phi_order power basis. The order must
  * be a multiple of every represented coefficient order.
@@ -925,12 +932,13 @@ export function greenTable(
  * Compute symbolic unipotent-character values on rational unipotent classes over Q[q,q^-1].
  * Rows are unipotent characters and columns are the same rational classes as greenTable.
  * Includes unitary A across isogenies, split Sp in odd characteristic (including Sp2=SL2),
- * odd-characteristic order-two D for SO and connected-center forms, characteristic-two
+ * odd-characteristic split/order-two Spin D, order-two D for SO and connected-center forms, characteristic-two
  * order-two D in ranks four/five across isogenies, and adjoint/simply connected triality
  * in every characteristic. In supported classical and triality characteristic two,
  * every Springer block contributes with its integral cuspidal-Levi q shift. In odd characteristic,
  * hc=0 blocks contribute zero before the Fourier transform, retaining integral Sp q powers.
- * Unitary options.fieldSize selects a central-character branch while q stays formal.
+ * For unitary and odd-characteristic Spin D inputs, options.fieldSize selects a
+ * central-character branch while q stays formal; specialization preserves that branch.
  * G2 options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.
  * @throws RangeError for unsupported input, characteristic-two order-two D above rank five,
  * or characteristic-3 G2 (use cyclotomicUnipotentValues).

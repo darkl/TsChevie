@@ -2,13 +2,19 @@
 // Jean Michel & Goetz Pfeiffer (C) 1994-2012.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import { SpinValues } from './SpinValues.js';
 import type { FiniteField } from './FiniteField.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
 import { classicalSpringerData, type ClassicalSpringerData } from './ClassicalSpringer.js';
 import { typeDSpringerData } from './TypeDSpringer.js';
 import { classicalClosureCovers } from './ClassicalClassParameters.js';
-import type { UnipotentClass, UnipotentClassMetadata, UnipotentFamily } from './UnipotentFamily.js';
+import type {
+  UnipotentClass,
+  UnipotentClassMetadata,
+  UnipotentFamily,
+  UnipotentValueProvider,
+} from './UnipotentFamily.js';
 
 type SpinForm = 'spin' | 'halfspin0' | 'halfspin1';
 
@@ -26,7 +32,7 @@ type SpinClass = UnipotentClass & ComponentStructure;
  * For an SO partition, odd block multiplicities give factors O(m); even blocks give
  * connected symplectic factors. A repeated odd block puts the covering kernel -1 in
  * the identity component. Otherwise the even Clifford products give a double cover
- * of the SO component group (Lusztig, Character sheaves II, §14.1).
+ * of the SO component group (Lusztig, Character sheaves on disconnected groups, II, §14.1).
  */
 function component(c: UnipotentClass, form: SpinForm, rank: number): ComponentStructure {
   const odd = c.partition.filter((x) => x % 2 !== 0),
@@ -122,7 +128,11 @@ export class SpinUnipotentFamily implements UnipotentFamily {
   private readonly twisted: boolean;
 
   /** Use SO partition data and the actual central quotient; a D twist retains stable classes. */
-  constructor(group: RootDatum, form: SpinForm, coset?: RootDatumCoset) {
+  constructor(
+    private readonly group: RootDatum,
+    form: SpinForm,
+    private readonly coset?: RootDatumCoset,
+  ) {
     const rank = group.semisimpleRank;
     this.form = form;
     this.rank = rank;
@@ -194,10 +204,18 @@ export class SpinUnipotentFamily implements UnipotentFamily {
     );
   }
 
-  /** Reject table requests while keeping geometric records and closures available. */
-  valueProvider(): never {
-    throw new RangeError(
-      'Spin value tables currently require a connected center; Springer value data are not yet implemented',
-    );
+  /**
+   * Select rank-general Spin D values with the field's actual central-character action.
+   * Geometric metadata stays independent of this field-selected table capability.
+   * @throws RangeError for odd-dimensional Spin and half-spin value inputs.
+   */
+  valueProvider(field?: FiniteField): UnipotentValueProvider {
+    if (this.form !== 'spin' || this.group.components[0].type !== 'D') {
+      throw new RangeError(
+        'Spin B and half-spin values await additional Springer data; connected-center forms have separate value support',
+      );
+    }
+
+    return new SpinValues(this.group, this.coset, field);
   }
 }

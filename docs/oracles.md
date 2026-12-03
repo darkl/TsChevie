@@ -464,11 +464,10 @@ stream. Import the saved output with
 ordinary tests validate the canonical coefficient schema and full recomposition;
 ordinary tests and CI never start Julia.
 
-Odd-characteristic Spin retains its separate component-group and rational-count
-coverage. In Spin⁻₁₀ at q=3 the reference uses C₂ × C₂ labels for the regular
-component, while its geometric group is C₄; at q=9 only two rational classes
-remain. The additional Spin Springer series and component-character descent
-must be checked together before these tables can supply value parity.
+Odd-characteristic Spin D has separate center-corrected value fixtures,
+[described below](#spin-value-reconstruction), alongside the raw component/count
+inventory. In Spin⁻₁₀ at q=3 the reference uses C₂ × C₂ labels for the regular
+component, whose geometric group is C₄; at q=9 two rational classes remain.
 A spin-node interchange on a half-spin datum also has to preserve the integral
 character lattice. A rational diagram action alone is insufficient.
 
@@ -478,6 +477,58 @@ run `npm run fixtures:twisted-d`. To reuse a warm process, set
 and call `td_export_values(io)` with a dedicated output stream. Import the saved
 output with `npm run fixtures:twisted-d -- --from output.ndjson`. Ordinary tests
 and CI read the committed fixtures without starting Julia.
+
+## Spin value reconstruction
+
+`spin-values.json` pins the public MIT
+[Chevie.jl fork at a0a6890](https://github.com/darkl/Chevie.jl/tree/a0a6890387c924be4e12cf6857c9ede87456be10).
+Its status is `center-corrected-reconstruction`: local Green kernels and
+Springer supports come from the pinned source, while the component character
+tables are independently reconstructed from the Clifford extension above SO.
+The raw source regular-component order, element-order histogram and class
+count remain separate reference fields. They are never used as the corrected
+component expectation.
+
+[Springer, Theorem 4.11](https://www.numdam.org/article/PMIHES_1966__30__115_0.pdf)
+identifies the regular component with the center.
+[Lusztig, §§14.1–14.5](https://arxiv.org/abs/math/0307268) supplies the faithful
+Spin correspondence and partition algorithm. With distinct odd Jordan blocks,
+the covering kernel survives; linear characters inflate from SO and faithful
+characters vanish off the center. The volume relation omega²=(-1)ⁿ distinguishes
+C₄ from C₂ × C₂. Frobenius selects stable characters using q times the full
+integral diagram action, without changing the geometric component group.
+
+The exporter uses an explicit identity coset for split inputs. At this pin,
+that path applies q-power central-character filtering; a direct split group
+input omits this filtering for type D. This corrects the split q=3/9 series
+selection separately from the source’s C₄ component-model discrepancy.
+
+The schema `chevie-spin-values-v1` stores all labeled matrices in both column
+conventions. Its `chevie-cyclotomic-half-laurent-v1` coefficients are sorted
+sparse `[vExponent, [rational1, rationalI]]` terms, with v²=q and Φ₄=X²+1.
+Rationals have reduced positive denominators; zeros are omitted. Degenerate
+unipotent symbols retain their constituent index. This is the same canonical
+format used to serialize actual TypeScript polynomials before comparison.
+
+Thirteen complete cases check split D₄–D₈ and twisted D₄–D₇, including both
+rank-five and rank-seven field branches. Nine cases also match the literal
+source Green and unipotent matrices after their entire component character
+table aligns. Four cases require the independent C₄ correction. Every case
+checks weighted component orthogonality, the regular Green central character
+and Levi shift, SO descent, ordinary Deligne–Lusztig recomposition and adjoint
+fusion. Public API tests invert the component transform to check local-system
+columns and compare full coefficient arrays, labels and class-size polynomials.
+Field evaluations supplement these comparisons with flag/count and regular
+class-size identities. Four nonabelian component-only controls distinguish
+the Spin₁₆ and Spin₁₈ centers; they do not constitute a full Spin₁₈ table check.
+
+Generate explicitly with `npm run fixtures:spin-values`. To reuse a warm
+process, set `spin_values_definitions_only=true`, include
+`scripts/oracles/spin-values.jl`, and call `spin_values_export(io)` on an
+isolated stream. Import saved output with
+`npm run fixtures:spin-values -- --from output.ndjson`. Ordinary tests and CI
+read the committed fixtures without starting Julia. Public class-record
+Springer/rational-label getters retain a separate metadata milestone.
 
 ## Triality
 

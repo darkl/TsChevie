@@ -94,13 +94,18 @@ it('retains the normalized characteristic-two D4 cuspidal Green block', () => {
   ]);
 });
 
-it('requires an integral half-spin action and keeps unresolved Spin values explicit', () => {
+it('requires an integral half-spin action and retains the full regular Spin component', () => {
   expect(() => api.spets(api.rootdatum('halfspin', 8), [1, 0, 2, 3])).toThrow(/integer/);
 
   for (const q of [3, 9]) {
     const group = api.rootdatum('spin-', 10);
-    expect(() => api.greenTable(group, q)).toThrow(/connected center/);
-    expect(() => api.unipotentValues(group, q)).toThrow(/connected center/);
+    const classes = api.unipotentClasses(group, 3);
+    const regular = classes.classes.findIndex((c) => c.dimBu === 0);
+    const values = api.unipotentValues(classes, q);
+    expect(classes.classes[regular].componentGroupInvariantFactors).toEqual([4]);
+    expect(values.classes.filter(([c]) => c === regular)).toHaveLength(
+      classes.rationalClassCounts(q)[regular],
+    );
   }
 });
 

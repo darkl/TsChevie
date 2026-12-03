@@ -6,14 +6,14 @@ Springer, closure and rational-class metadata. Value entry points request
 `valueProvider()` to obtain table operations and validate their supported domain.
 Weyl character matrices and the polynomial solver are evaluated on demand.
 
-| Provider                                     | Class capability                                                                      | Table capability                                                                                                                                                                                                       |
-| -------------------------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `TypeAProvider.ts`                           | Geometric records for split isogenies                                                 | Connected-center split values; disconnected-center A₁ via the C₁ adapter                                                                                                                                               |
-| `UnitaryProvider.ts`                         | Geometric type-A records retaining the actual isogeny                                 | Unitary values with field-dependent cyclic-component descent                                                                                                                                                           |
-| `ClassicalBCProvider.ts`, `TypeDProvider.ts` | Checked B/C/D Springer, closure and rational-class data                               | Split B/C/D across isogenies in characteristic 2; connected-center and Sp values in odd characteristic; order-two D Green in characteristic 2 and SO/connected-center Green and unipotent values in odd characteristic |
-| `TrialityProvider.ts`                        | Stable D₄ classes, Springer, closure and rational labels for supported triality forms | Both value APIs in odd and even characteristic; characteristic-two rank-zero cuspidal series retained                                                                                                                  |
-| `SpinProvider.ts`                            | Odd-characteristic semisimple Spin/half-spin geometry and closures                    | Unavailable; one rejection at the capability boundary                                                                                                                                                                  |
-| G₂ providers                                 | Characteristic-specific geometric records                                             | Rational or Q(ζ₃) values, with the required residue branch                                                                                                                                                             |
+| Provider                                     | Class capability                                                                      | Table capability                                                                                                                                                                                                                   |
+| -------------------------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TypeAProvider.ts`                           | Geometric records for split isogenies                                                 | Connected-center split values; disconnected-center A₁ via the C₁ adapter                                                                                                                                                           |
+| `UnitaryProvider.ts`                         | Geometric type-A records retaining the actual isogeny                                 | Unitary values with field-dependent cyclic-component descent                                                                                                                                                                       |
+| `ClassicalBCProvider.ts`, `TypeDProvider.ts` | Checked B/C/D Springer, closure and rational-class data                               | Split B/C/D across isogenies in characteristic 2; connected-center and Sp values in odd characteristic; order-two D Green in characteristic 2, unipotent values at ranks 4/5, and SO/connected-center values in odd characteristic |
+| `TrialityProvider.ts`                        | Stable D₄ classes, Springer, closure and rational labels for supported triality forms | Both value APIs in odd and even characteristic; characteristic-two rank-zero cuspidal series retained                                                                                                                              |
+| `SpinProvider.ts`                            | Odd-characteristic semisimple Spin/half-spin geometry and closures                    | Split/order-two Spin D via `SpinValues.ts`, using field-selected Clifford components and faithful Springer series                                                                                                                  |
+| G₂ providers                                 | Characteristic-specific geometric records                                             | Rational or Q(ζ₃) values, with the required residue branch                                                                                                                                                                         |
 
 At the A₁=C₁ boundary, `TypeARankOneValues.ts` uses the C₁ Springer input for
 generalized Green rows and the existing type-A computation for unipotent rows.
@@ -29,9 +29,15 @@ the provider, using the actual simple-root indices.
 `GreenKernel.ts` contains the exact pairing, block factorization and interpolation
 shared by split A/B/C/D and supported A/D twists. Family providers supply partitions or symbols, Springer
 correspondences, relative Weyl data and labels.
-`ClassicalFamily.ts` assembles B/C/D local-system values into rational classes
-and performs row transforms. The table capability supplies scalar-domain and
-finite-field operations to the public table functions. G₂ providers supply
+`SpringerGreen.ts` wraps one relative Weyl block, sharing immutable factors
+between equivalent Springer series. It leaves the cuspidal-Levi half-power
+shift for the provider’s exact scalar domain. `ClassicalFamily.ts` assembles
+B/C/D local-system values into rational classes and performs row transforms.
+`TypeDData.ts` supplies the common SO/Spin Fourier and signed-cycle conventions.
+`SpinComponents.ts` supplies Clifford characters and field descent, while
+`SpinSpringer.ts` enumerates faithful bipartitions. `SpinValues.ts` combines
+these inputs through the same kernel and preserves the geometric class record.
+The table capability supplies scalar-domain and finite-field operations to the public table functions. G₂ providers supply
 attributed character-sheaf inputs and Fourier transforms.
 
 The normalization follows the MIT

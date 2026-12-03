@@ -39,26 +39,40 @@ it('distinguishes half-spin quotients through the actual paired lattice and very
     if (/[+-]$/.test(c.name)) {
       expect(c.componentGroupOrder).toBe(c.name.endsWith('+') ? 2 : 1);
       expect(b.classes[i].componentGroupOrder).toBe(c.name.endsWith('+') ? 1 : 2);
-    } else expect(b.classes[i]).toEqual(c);
+    } else {
+      expect(b.classes[i]).toEqual(c);
+    }
   }
   expect(Object.isFrozen(a.classes)).toBe(true);
   expect(Object.isFrozen(a.classes[0])).toBe(true);
   expect(Object.isFrozen(a.classes[0].componentGroupInvariantFactors)).toBe(true);
 });
-it('keeps Spin value and Springer gaps explicit without changing characteristic-two metadata', () => {
+it('separates field-selected Spin D values from public Springer and half-spin gaps', () => {
   for (const name of ['spin', 'halfspin'] as const) {
     const uc = api.unipotentClasses(api.rootdatum(name, 12), 3);
+    expect(() => uc.springerSeries).toThrow(/Springer metadata/);
+    expect(() => uc.rationalClasses).toThrow(/Rational-class metadata/);
+    expect(api.unipotentClasses(api.rootdatum(name, 12), 2).springerSeries.length).toBeGreaterThan(
+      0,
+    );
+  }
+
+  for (const [name, dimension] of [
+    ['halfspin', 12],
+    ['spin', 9],
+  ] as const) {
+    const uc = api.unipotentClasses(api.rootdatum(name, dimension), 3);
+
     for (const table of [
       api.greenTable,
       api.unipotentValues,
       api.cyclotomicGreenTable,
       api.cyclotomicUnipotentValues,
-    ])
-      expect(() => table(uc)).toThrow(/connected center/);
-    expect(api.unipotentClasses(api.rootdatum(name, 12), 2).springerSeries.length).toBeGreaterThan(
-      0,
-    );
+    ]) {
+      expect(() => table(uc)).toThrow(/additional Springer data/);
+    }
   }
+
   expect(api.unipotentClasses(api.rootdatum('spin-', 12), 2).springerSeries.length).toBeGreaterThan(
     0,
   );

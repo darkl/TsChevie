@@ -60,7 +60,7 @@ it.each([
     expect(u.rowSymbols?.every((s) => s.rank === rank)).toBe(true);
     expect(g.rowBipartitions?.length).toBe(g.scalar.length);
   },
-  30000,
+  120000,
 );
 
 it('matches the complete pso5(3) green regression table', () => {

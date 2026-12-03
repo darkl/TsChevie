@@ -15,13 +15,9 @@ import type { FiniteField } from './FiniteField.js';
 import type { ClassicalSpringerData, ClassicalClass } from './ClassicalSpringer.js';
 import { classicalFourier, type Bipartition, type ClassicalSymbol } from './ClassicalSymbols.js';
 import type { WeylCharacterData } from './GreenKernel.js';
-import {
-  greenPairing,
-  greenFactorization,
-  polynomialCombination,
-  transformGreenRows,
-} from './GreenKernel.js';
-interface ClassicalValues {
+import { springerGreenBlock } from './SpringerGreen.js';
+import { polynomialCombination, transformGreenRows } from './GreenKernel.js';
+export interface ClassicalValues {
   readonly green: readonly (readonly SquareRootLaurentPolynomial[])[];
   readonly unipotent: () => readonly (readonly ValuePolynomial[])[];
   readonly classSizes: readonly ValuePolynomial[];
@@ -57,7 +53,7 @@ const cache = new WeakMap<ClassicalSpringerData, ClassicalValues>();
  * The shared kernel works on local systems; component characters expand them into rational
  * classes, while relative Weyl characters and the classical Fourier matrix transform rows.
  */
-function valueData(input: ClassicalFamilyData): ClassicalValues {
+export function classicalValueData(input: ClassicalFamilyData): ClassicalValues {
   const data = input.springer,
     rank = input.rank,
     N = input.positiveRoots,
@@ -71,16 +67,15 @@ function valueData(input: ClassicalFamilyData): ClassicalValues {
     Array.from({ length: c.componentGroupOrder }, (_, j) => [i, j] as const),
   );
   const pieces = data.series.map((ss, seriesIndex) => {
-    const weyl = input.series[seriesIndex].weyl,
-      dimensions = ss.localSystems.map(([c]) => data.classes[c].dimBu),
-      exponent = N + ss.relativeRank - rank;
-    const pairing = greenPairing(weyl, exponent);
-    const factors = greenFactorization(
-      pairing,
-      dimensions,
-      exponent + input.series[seriesIndex].positiveRoots,
-    );
-    const sheafShift = (rank - ss.relativeRank) / 2;
+    const factors = springerGreenBlock({
+      rank,
+      positiveRoots: N,
+      relativeRank: ss.relativeRank,
+      relativePositiveRoots: input.series[seriesIndex].positiveRoots,
+      weyl: input.series[seriesIndex].weyl,
+      dimensions: ss.localSystems.map(([c]) => data.classes[c].dimBu),
+    });
+    const sheafShift = factors.shift;
 
     // A local system chi on geometric class c becomes its component character
     // chi(a) on each rational class (c,a); systems on other supports contribute zero.
@@ -101,10 +96,7 @@ function valueData(input: ClassicalFamilyData): ClassicalValues {
     // q^((rank-relativeRank)/2) is the cuspidal character-sheaf normalization.
     // The factorization stays in Q[q]. Apply the possibly half-integral shift
     // after the relative Weyl transform, which commutes with this scalar factor.
-    const transformed = transformGreenRows(
-      X,
-      weyl.characters.map((_, c) => weyl.characters.map((row) => row[c])),
-    );
+    const transformed = factors.green.map(expand);
 
     return {
       ss,
@@ -303,7 +295,7 @@ export abstract class ClassicalUnipotentFamily
   private values(): ClassicalValues {
     this.requireValues();
 
-    return valueData(this.familyData());
+    return classicalValueData(this.familyData());
   }
 
   get green(): readonly (readonly ValuePolynomial[])[] {

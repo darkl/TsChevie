@@ -131,6 +131,18 @@ assert.equal(spin.rationalClassCounts(3)[spin.classes.findIndex(c=>c.dimBu===0)]
 assert.equal(spin.rationalClassCounts(9n)[spin.classes.findIndex(c=>c.dimBu===0)],2);
 assert.throws(()=>spin.rationalClassNames,/Rational-class metadata/);
 assert.throws(()=>spin.springerSeries,/Springer metadata/);
+const spinMinus10 = api.rootdatum('spin-',10);
+const spinExact = values.greenTable(spinMinus10,{exact:true,fieldSize:3});
+const spinRegular = spinExact.uc.classes.findIndex(c=>c.dimBu===0);
+assert.deepEqual(spinExact.uc.classes[spinRegular].componentGroupInvariantFactors,[4]);
+assert.equal(spinExact.classes.filter(([c])=>c===spinRegular).length,4);
+assert.equal(values.unipotentValues(spinMinus10,{fieldSize:9}).classes.filter(([c])=>c===spinRegular).length,2);
+assert.throws(()=>spinExact.specialize(9),/different Spin central-character branch/);
+for (const [q,count] of [[3,2],[9,4]]) {
+  const table = values.unipotentValues(api.rootdatum('spin',14),{fieldSize:q});
+  const regular = table.uc.classes.findIndex(c=>c.dimBu===0);
+  assert.equal(table.classes.filter(([c])=>c===regular).length,count);
+}
 const G2=api.rootdatum('G2');
 assert.equal(api.RationalLaurentPolynomial,values.RationalLaurentPolynomial);
 assert.equal(api.Cyclotomic3,values.Cyclotomic3);
@@ -185,6 +197,11 @@ import { Coxeter, rootdatum, Rational, type Matrix } from 'tschevie';
 import { cartanmat } from 'tschevie/coxeter';
 import { RootDatum, type RootDatumCoset } from 'tschevie/rootdata';
 import { greenTable, unipotentValues, type SpringerSeries, type CentralCharacterValue, type ValuePolynomial, type ValueTableOptions, type SymbolicValueTable, Cyclotomic3, CyclotomicLaurentPolynomial, zeta3, unipotentClasses, cyclotomicGreenTable, cyclotomicUnipotentValues, type CyclotomicNumericValueTable, type CyclotomicSymbolicValueTable } from 'tschevie/unipotent';
+const spinOptions:import('tschevie/unipotent').ExactValueTableOptions={exact:true,fieldSize:3};
+const spinTable:import('tschevie/unipotent').ExactSymbolicValueTable=greenTable(rootdatum('spin-',10),spinOptions);
+const spinPolynomial:import('tschevie').CyclotomicHalfPolynomial=spinTable.scalar[0][0];
+const spinValues:SymbolicValueTable=unipotentValues(rootdatum('spin-',10),{fieldSize:9});
+const spinFinite:bigint=unipotentValues(rootdatum('spin',14),3).scalar[0][0];
 const unitaryOptions:import('tschevie/unipotent').ExactValueTableOptions={exact:true,fieldSize:5};
 const unitaryTable:import('tschevie/unipotent').ExactSymbolicValueTable=greenTable(rootdatum('su',6),unitaryOptions);
 const unitaryEntry:import('tschevie').CyclotomicHalfPolynomial=unitaryTable.scalar[0][0];

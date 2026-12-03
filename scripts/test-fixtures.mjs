@@ -6,6 +6,8 @@ await withInstalledPackage(async (consumer) => {
   await mkdir(join(consumer, 'fixtures/oracles'), { recursive: true });
   for (const file of [
     'canonical.mjs',
+    'verify-spin-values.mjs',
+    'oracles/spin-values.json',
     'verify-even-twisted-d-values.mjs',
     'oracles/even-twisted-d-values.json',
     'verify-triality-values.mjs',
@@ -35,11 +37,13 @@ await withInstalledPackage(async (consumer) => {
     'oracles/classical-class-metadata.json',
     'oracles/unipotent-classes.json',
     ...fixtureFiles.map((file) => 'oracles/' + file),
-  ])
+  ]) {
     await writeFile(
       join(consumer, 'fixtures', file),
       await readFile(join(repository, 'test/fixtures', file)),
     );
+  }
+
   await writeFile(
     join(consumer, 'check.mjs'),
     `
@@ -50,6 +54,7 @@ import {verifyClassCase,verifyClassInventory} from './fixtures/verify-classes.mj
 import {verifyClassicalMetadataCase,verifyClassicalMetadataInventory} from './fixtures/verify-classical-metadata.mjs';
 import {verifyOrthogonalCase,verifyOrthogonalInventory} from './fixtures/verify-orthogonal.mjs';
 import {verifySpinCase,verifySpinInventory} from './fixtures/verify-spin.mjs';
+import {verifySpinValueInventory,verifySpinValueCase,verifySpinComponent} from './fixtures/verify-spin-values.mjs';
 import {verifySymplecticCase,verifySymplecticInventory} from './fixtures/verify-symplectic-values.mjs';
 import {verifyRankOneInventory,verifyRankOneCase} from './fixtures/verify-rank-one-values.mjs';
 import {verifyUnitaryInventory,verifyUnitaryCase} from './fixtures/verify-unitary-values.mjs';
@@ -57,6 +62,22 @@ import {verifyClassicalP2Inventory,verifyClassicalP2Case} from './fixtures/verif
 import {verifySp4Two} from './fixtures/sp4-two.mjs';
 import {verifyTwistedDInventory,verifyTwistedDCase,verifyTwistedDLiterature} from './fixtures/verify-twisted-d-values.mjs';
 import {verifyTrialityInventory,verifyTrialityCase,verifyTrialityLiterature,verifyTrialityControls} from './fixtures/verify-triality-values.mjs';
+const spinValues = JSON.parse(readFileSync(new URL('./fixtures/oracles/spin-values.json', import.meta.url), 'utf8'));
+verifySpinValueInventory(spinValues);
+for (const component of spinValues.componentCases) {
+  verifySpinComponent(api, component);
+}
+let spinValuePolynomials = 0, spinValueCoefficients = 0, spinValueNumeric = 0;
+for (const entry of spinValues.cases) {
+  for (const kind of ['green', 'unipotent']) {
+    const counts = verifySpinValueCase(api, entry, kind);
+    spinValuePolynomials += counts.polynomials;
+    spinValueCoefficients += counts.coefficients;
+    spinValueNumeric += counts.numericEntries;
+  }
+}
+console.log('Installed Spin D values passed: ' + spinValues.cases.length + ' cases, ' + spinValuePolynomials + ' polynomials, ' + spinValueCoefficients + ' exact coefficients, ' + spinValueNumeric + ' numeric entries; center descent, component inversion and adjoint fusion passed');
+
 const triality = JSON.parse(readFileSync(new URL('./fixtures/oracles/triality-values.json', import.meta.url), 'utf8'));
 verifyTrialityInventory(triality);
 verifyTrialityControls(api, triality);

@@ -133,6 +133,17 @@ remain intact. Natural Clifford multiplication and full integral center
 quotients provide separate regression expectations; reference labels and
 unverified character tables remain outside the public class metadata.
 
+Odd-characteristic Spin D values combine the existing MIT SO algorithms with
+faithful Springer inputs following Chevie.jl `tbl/weyld.jl` (`LuSpin`) and
+`Ucl.jl`; their notices are retained in the new modules and exporter. Component
+character tables are implemented from Clifford relations and Lusztig §§14.1–14.5.
+The regular component and Frobenius checks use the published theorem and the
+actual integral center. No text, scans or tables from those papers are copied.
+The exact value fixture records the pinned MIT local kernels, independently
+corrected component characters and reference-only raw diagnostics separately;
+see [Spin reconstruction](oracles.md#spin-value-reconstruction). Its labels and
+coefficients are generated explicitly by the committed exporter.
+
 Split type A character degrees use an independent exact implementation of the
 partition hook formula. Character labels, a/A-values, Harish–Chandra conventions
 and singleton Fourier-family metadata follow the MIT Chevie.jl `Uch.jl`,

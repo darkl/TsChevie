@@ -4,7 +4,7 @@ Use `rootdatum` → `unipotentClasses` → `greenTable` or `unipotentValues`.
 The class-record step is optional for both symbolic and numeric calls. The API supports split A
 with connected center, unitary A across isogenies, split B/C/D across isogenies in
 characteristic 2, connected-center B/C/D and split Sp/SL₂ in odd characteristic,
-odd-characteristic ²D with connected center or SO, characteristic-two ²D₄/²D₅ across isogenies,
+odd-characteristic split/order-two Spin D and ²D with connected center or SO, characteristic-two ²D₄/²D₅ across isogenies,
 ³D₄ and ³D₄sc,
 and split G₂ in every characteristic, using the cyclotomic entry points in
 characteristic 3. The center condition is that the integral
@@ -70,7 +70,7 @@ console.log(z.add(2).pow(-3).mul(z.add(2).pow(3)).toBigInt().toString());
 `toJSON()` retains the stored order and coordinates. `Cyclotomic3` provides the
 compact `(a,b)` representation of a+bζ₃ used by characteristic-3 G₂, with its
 existing `{a,b}` serialization. `CyclotomicHalfPolynomial` uses general
-cyclotomic coefficients for unitary Green values and retains half-integral q
+cyclotomic coefficients for unitary and Spin Green values and retains half-integral q
 powers; its canonical exponents are integers in v=√q.
 
 ## Table axes and labels
@@ -238,7 +238,65 @@ Local-system columns use the inverse component-character transform described
 above. See the [oracle methodology](oracles.md#independent-characteristic-two-unipotent-values)
 for exact recomposition and the separate rank-four table comparison. The
 [coverage table](coverage.md#order-two-d-twists) records higher-rank normalization
-and odd-characteristic Spin dependencies.
+and the separate Spin field branches.
+
+## Spin groups in odd characteristic
+
+For semisimple Spin₂ₙ with n ≥ 4, split and order-two twisted data use the
+same rank-general component and Springer algorithms. Select a representative
+odd field Q with `{fieldSize: Q}`; the variable q stays formal. Green tables
+use `{exact: true}` to retain Q(i) coefficients and half-integral q powers.
+Unipotent values retain rational polynomials and bigint specialization.
+
+```js
+import { rootdatum, greenTable, unipotentValues } from 'tschevie';
+
+const G = rootdatum('spin-', 10);
+const green = greenTable(G, { exact: true, fieldSize: 3 });
+const regular = green.uc.classes.findIndex((c) => c.dimBu === 0);
+console.log(JSON.stringify(green.uc.classes[regular].componentGroupInvariantFactors));
+console.log(green.classes.filter(([c]) => c === regular).length);
+console.log(unipotentValues(G, { fieldSize: 9 }).classes.filter(([c]) => c === regular).length);
+const split = rootdatum('spin', 14);
+console.log(
+  [3, 9]
+    .map((q) => {
+      const table = unipotentValues(split, { fieldSize: q });
+      const r = table.uc.classes.findIndex((c) => c.dimBu === 0);
+      return table.classes.filter(([c]) => c === r).length;
+    })
+    .join(', '),
+);
+```
+
+```text
+[4]
+4
+2
+2, 4
+```
+
+The regular component is the geometric center: C₄ in odd rank and C₂ × C₂
+in even rank. Frobenius acts by q times the diagram action. Thus Spin⁻₁₀
+has four regular rational columns for Q ≡ 3 mod 4 and two for Q ≡ 1 mod 4;
+split Spin₁₄ has the reverse branches. `specialize(Q)` requires the selected
+branch. Numeric calls select it automatically; an omitted symbolic field uses
+Q=1. The full geometric component in `table.uc` is preserved in every branch.
+
+Central component representatives are `1`, `z`, `omega`, `z*omega`, where
+z is the Spin covering kernel and omega²=(-1)ⁿ. Other representatives use
+`lift(<SO label>)`. `classes` indexes these full geometric representatives;
+a branch can retain indices such as 0 and 2 rather than a dense pair.
+Green rows inflated from SO retain their signed-cycle labels. Faithful rows
+have labels `spin[<phase>]:B<rank>:<bipartition>`, with the phase recording the
+central character on omega. Their coefficients are canonical in the basis
+`(1,i)` modulo Φ₄, using integer exponents of v=√q.
+
+The value tables expose field-selected columns and all participating Springer
+rows. Public `UnipotentClasses.springerSeries` and `.rationalClasses` for odd
+Spin retain their separate metadata milestone; use table labels for values.
+The [coverage inventory](coverage.md#odd-characteristic-spin-values) separates
+complete table checks, component-only controls and pending forms.
 
 ## Split classical groups in characteristic two
 
