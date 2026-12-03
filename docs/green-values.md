@@ -2,7 +2,7 @@
 
 Use `rootdatum` → `unipotentClasses` → `greenTable` or `unipotentValues`.
 The class-record step is optional for both symbolic and numeric calls. The API supports split A
-with connected center, split B/C/D with connected center and split Sp/SL₂ in odd characteristic,
+with connected center, unitary A across isogenies, split B/C/D with connected center and split Sp/SL₂ in odd characteristic,
 and split G₂ in every characteristic, using the cyclotomic entry points in
 characteristic 3. The center condition is that the integral
 quotient X/rootLattice has no torsion. A split central torus is retained in the
@@ -52,7 +52,7 @@ record. Green rows are Weyl conjugacy classes, followed by nonprincipal
 Springer-series rows where present. Unipotent rows are unipotent characters.
 Use the returned row labels to select characters in each family's ordering.
 
-For type A, all axes use increasing lexicographic partition order. Columns
+For split type A, all axes use increasing lexicographic partition order. Columns
 are Jordan partitions; Green rows are cycle types; character rows label the
 symmetric-group characters. The first character is Steinberg and the last is
 trivial. `rowPartitions` and `columnPartitions` carry the actual arrays.
@@ -91,6 +91,60 @@ console.log(greenTable(rootdatum('pso', 8), 3).columnNames.includes('2222+'));
 false
 true
 ```
+
+## Unitary groups and field branches
+
+Use `rootdatum('u', n)`, `rootdatum('su', n)` or `rootdatum('psu', n)` for
+unitary forms. The algorithms cover arbitrary n ≥ 2. Intermediate quotients
+use the existing `slmod` integral datum with a unitary Frobenius coset.
+The [coverage inventory](coverage.md) lists the checked dimensions and forms.
+
+For SU and its quotients, `{fieldSize: Q}` selects the central-character branch
+while leaving the polynomial variable q formal. A cyclic central character of
+order d survives when d divides Q+1; the actual integral root quotient determines
+which orders occur. At Q=2,3,4,5, SU₆ has 15,14,11,20 rational columns, respectively;
+U₆ has 11 in every branch. Unipotent values agree on the constituents that fuse
+under the central quotient, and their class sizes add under fusion.
+
+```js
+import { rootdatum, greenTable, unipotentValues } from 'tschevie';
+
+const G = rootdatum('su', 6);
+const green = greenTable(G, { exact: true, fieldSize: 5 });
+const row = green.rowNames.indexOf('order6^1:cuspidal');
+const column = green.columnNames.indexOf('6(1)');
+console.log(green.columnNames.length);
+console.log(JSON.stringify(green.scalar[row][column].toCanonical(6)));
+console.log(unipotentValues(G, { fieldSize: 2 }).columnNames.length);
+```
+
+```text
+20
+[[5,["1","0"]]]
+15
+```
+
+The displayed term is q^(5/2): the exponent 5 refers to v=√q, and `["1","0"]`
+is the coefficient in the basis `(1, ζ₆)`. In the same SU₆ branch, the
+order-two series has a q^(3/2) Levi shift. `{exact: true}` returns
+`CyclotomicHalfPolynomial` entries; `toCanonical(N)` reduces coefficients in
+the declared power basis modulo Φ_N. At a field size, entries are exact
+`CyclotomicRadicalValue` expressions a+b√d with cyclotomic a,b and a positive
+square root. Rational callers retain their existing scalar types.
+
+`green.specialize(Q)` preserves the selected central-character branch and
+rejects a field that changes it. A numeric call such as
+`greenTable(G, 5, {exact: true})` selects the branch automatically. An explicit
+`UnipotentClasses` record also enforces its recorded characteristic. Without a
+representative field size, symbolic SU tables use CHEVIE's generic Q=1 branch.
+
+Green rows retain the relative Weyl partition labels; later series use
+`order<d>^<k>:<partition>` to distinguish their central characters. Empty
+relative Weyl partitions are labeled `cuspidal`. Unipotent rows retain CHEVIE's
+actual Harish–Chandra labels from the partition's 2-core and 2-quotient, while
+`rowPartitions` records the underlying partition. These labels differ from the
+almost Harish–Chandra series used in the value calculation. The U₁₀ cuspidal
+row `^2A9` has partition `(4,3,2,1)`.
 
 ## Split symplectic groups
 

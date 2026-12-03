@@ -154,3 +154,11 @@ The Sp₂/SL₂ boundary reuses the attributed C₁ Springer kernel and type-A v
 computation. Its class and row conventions are checked against the same pinned
 MIT fork in `rank-one-values.json`, with full Sp₂/SL₂, PSp₂/PGL₂ and CSp₂/GL₂
 controls in both column modes. No rank-one value table is stored in production.
+
+Unitary value conventions follow the same pinned MIT fork's `src/Ucl.jl`,
+`src/tbl/weyla.jl`, `src/tbl/weyl2a.jl` and `src/tbl/util.jl`. The latter data
+retain Frank Luebeck & Jean Michel (C) 1992–2001 attribution. The implementation
+reuses the existing type-A kernel, computes 2-core/2-quotient labels, and expands
+cyclic component characters. General cyclotomic coefficients use the defining
+identity x^n−1=∏\_{d|n}Φ_d(x) and exact polynomial reduction. Full source outputs
+are recorded in `unitary-values.json`; production contains no unitary value tables.

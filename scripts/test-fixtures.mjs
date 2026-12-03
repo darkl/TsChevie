@@ -6,6 +6,8 @@ await withInstalledPackage(async (consumer) => {
   await mkdir(join(consumer, 'fixtures/oracles'), { recursive: true });
   for (const file of [
     'canonical.mjs',
+    'verify-unitary-values.mjs',
+    'oracles/unitary-values.json',
     'verify-symplectic-values.mjs',
     'verify-rank-one-values.mjs',
     'oracles/rank-one-values.json',
@@ -41,6 +43,11 @@ import {verifyOrthogonalCase,verifyOrthogonalInventory} from './fixtures/verify-
 import {verifySpinCase,verifySpinInventory} from './fixtures/verify-spin.mjs';
 import {verifySymplecticCase,verifySymplecticInventory} from './fixtures/verify-symplectic-values.mjs';
 import {verifyRankOneInventory,verifyRankOneCase} from './fixtures/verify-rank-one-values.mjs';
+import {verifyUnitaryInventory,verifyUnitaryCase} from './fixtures/verify-unitary-values.mjs';
+const unitary=JSON.parse(readFileSync(new URL('./fixtures/oracles/unitary-values.json',import.meta.url),'utf8'));verifyUnitaryInventory(unitary);
+let uPolynomials=0,uCoefficients=0,uNumeric=0;for(const e of unitary.cases){for(const kind of ['green','unipotent']){const n=verifyUnitaryCase(api,e,kind);uPolynomials+=n.polynomials;uCoefficients+=n.coefficients;uNumeric+=n.numericEntries;}}
+console.log('Installed unitary values passed: '+unitary.cases.length+' cases, '+uPolynomials+' polynomials, '+uCoefficients+' exact coefficients, '+uNumeric+' numeric entries');
+
 const rankOne=JSON.parse(readFileSync(new URL('./fixtures/oracles/rank-one-values.json',import.meta.url),'utf8'));verifyRankOneInventory(rankOne);
 let rPolynomials=0,rCoefficients=0,rNumeric=0;for(const e of rankOne.cases){for(const kind of ['green','unipotent']){const n=verifyRankOneCase(api,e,kind);rPolynomials+=n.polynomials;rCoefficients+=n.coefficients;rNumeric+=n.numericEntries;}}
 console.log('Installed rank-one values passed: '+rankOne.cases.length+' cases, '+rPolynomials+' polynomials, '+rCoefficients+' exact coefficients, '+rNumeric+' numeric entries');

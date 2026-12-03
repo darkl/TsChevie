@@ -1,3 +1,8 @@
+import {
+  CyclotomicHalfPolynomial,
+  type CyclotomicRadicalValue,
+} from '../algebra/CyclotomicHalfPolynomial.js';
+import { unitaryProvider } from './UnitaryProvider.js';
 import { Coxeter } from '../coxeter/Coxeter.js';
 import { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
 import { RootDatum } from '../rootdata/RootDatum.js';
@@ -45,12 +50,15 @@ const families: ReadonlyMap<string, FamilyConstructor> = new Map<string, FamilyC
       g2Families.get(characteristic)?.() ?? new G2UnipotentFamily(characteristic),
   ],
 ]);
-const twistedFamilies: ReadonlyMap<string, FamilyConstructor> = new Map([['D', typeDProvider]]);
+const twistedFamilies: ReadonlyMap<string, FamilyConstructor> = new Map([
+  ['A', unitaryProvider],
+  ['D', typeDProvider],
+]);
 const providers = new WeakMap<UnipotentClasses, Family>();
 
 /**
  * Unipotent classes for one supported root datum and a fixed characteristic.
- * Split A includes all isogenies. B/C/D expose Springer, closure and rational-class
+ * Split and unitary A include all isogenies. B/C/D expose Springer, closure and rational-class
  * metadata for their supported forms, including every isogeny in characteristic two.
  * In odd characteristic, C includes Sp/PSp/CSp, B includes connected-center forms,
  * and D includes connected-center forms and SO. Semisimple Spin and half-spin also
@@ -75,7 +83,7 @@ export class UnipotentClasses {
   readonly classes: readonly UnipotentClass[];
 
   /**
-   * Select geometric classes of a split datum, or stable classes of a supported type D coset.
+   * Select geometric classes of a split datum or a supported unitary/type-D coset.
    * characteristic is a prime, or 0 for the generic characteristic of the family.
    * In G2, specify 2 or 3 to select the corresponding bad-characteristic classes.
    * Type A component groups use the prime-to-characteristic part of the center.
@@ -105,7 +113,9 @@ export class UnipotentClasses {
     const create = component && registry.get(component.type);
 
     if (group.components.length !== 1 || !create) {
-      throw new RangeError('Class metadata supports split A, B/C, D, G2 and order-two D twists');
+      throw new RangeError(
+        'Class metadata supports split A, B/C, D, G2, unitary A and order-two D twists',
+      );
     }
 
     const provider = create(group, characteristic, coset);
@@ -220,13 +230,13 @@ export class UnipotentClasses {
 }
 
 /**
- * A split root datum, a Coxeter group's adjoint datum, or classes with a fixed characteristic.
+ * A root datum, a supported Frobenius coset, a Coxeter group's adjoint datum, or classes with a fixed characteristic.
  */
-export type ValueInput = RootDatum | Coxeter | UnipotentClasses;
+export type ValueInput = RootDatum | RootDatumCoset | Coxeter | UnipotentClasses;
 const classCache = new WeakMap<RootDatum | RootDatumCoset, Map<number, UnipotentClasses>>();
 
 /**
- * Return cached unipotent classes for a supported split group or order-two type D coset.
+ * Return cached unipotent classes for a supported split group, unitary group or order-two type D coset.
  * A Coxeter input uses its adjoint root datum. characteristic is a prime or 0 for generic data.
  * Component-group orders depend on the full isogeny form and, in type A, on characteristic.
  * A twisted input retains Frobenius-stable geometric classes and preserves its full coset.
@@ -269,9 +279,13 @@ export function unipotentClasses(
 }
 
 /**
- * Options for a symbolic table; G2 residue branches must be chosen before specialization.
+ * Options for a symbolic table; choose unitary field branches and G2 residues before specialization.
  */
 export interface ValueTableOptions {
+  /** Select a unitary central-character branch using a representative prime power; q remains formal. */
+  readonly fieldSize?: number | bigint;
+  /** Retain the existing rational scalar contract; exact:true selects cyclotomic half-powers. */
+  readonly exact?: false;
   /** Retain the rational polynomial and bigint scalar types of the default entry points. */
   readonly squareRoots?: false;
   /** Fix the symbolic G2 field-size residue in characteristic 2 or p > 3; the default is 1. */
@@ -279,9 +293,25 @@ export interface ValueTableOptions {
 }
 /** Request exact half-integral q powers for generalized Green tables, including odd-characteristic Sp. */
 export interface SquareRootValueTableOptions {
+  /** Select a unitary field branch without substituting its size into the polynomial. */
+  readonly fieldSize?: number | bigint;
+  /** Use exact:true instead when coefficients require a cyclotomic field. */
+  readonly exact?: false;
   /** Store values as polynomials in v=sqrt(q), with exact quadratic specialization. */
   readonly squareRoots: true;
   /** Select a symbolic G2 residue branch when lifting rational G2 tables. */
+  readonly qMod3?: 1 | 2;
+}
+
+/** Request arbitrary cyclotomic coefficients and half-integral q powers for generalized Green tables. */
+export interface ExactValueTableOptions {
+  /** Retain exact roots of unity and sqrt(q) terms. */
+  readonly exact: true;
+  /** This scalar mode includes square roots; use one scalar option at a time. */
+  readonly squareRoots?: false;
+  /** Representative prime power selecting the unitary central-character branch; q remains formal. */
+  readonly fieldSize?: number | bigint;
+  /** Select a G2 residue branch when lifting existing G2 tables. */
   readonly qMod3?: 1 | 2;
 }
 
@@ -289,6 +319,8 @@ export interface SquareRootValueTableOptions {
  * Shared row and column metadata, in the same order as the scalar matrix.
  */
 interface ValueTableLabels extends ValueRowParameters {
+  /** Representative prime power used to select a symbolic unitary branch; specialization must preserve that branch. */
+  readonly fieldBranch?: bigint;
   readonly kind: 'green' | 'unipotent';
   /** The selected G2 residue branch in characteristic 2 or p > 3; absent otherwise. */
   readonly qMod3?: 1 | 2;
@@ -361,6 +393,18 @@ export interface SquareRootSymbolicValueTable
   specialize(fieldSize: number | bigint): SquareRootNumericValueTable;
 }
 
+/** Generalized Green values with cyclotomic coefficients and exact positive real radicals. */
+export interface ExactNumericValueTable extends Omit<NumericValueTable, 'scalar'> {
+  readonly scalar: readonly (readonly CyclotomicRadicalValue[])[];
+}
+
+/** Exact cyclotomic Laurent polynomials in sqrt(q), with rational class-size polynomials. */
+export interface ExactSymbolicValueTable extends Omit<SymbolicValueTable, 'scalar' | 'specialize'> {
+  readonly scalar: readonly (readonly CyclotomicHalfPolynomial[])[];
+  /** Evaluate at a prime power in this table's characteristic and central-character branch; incompatible fields raise RangeError. */
+  specialize(fieldSize: number | bigint): ExactNumericValueTable;
+}
+
 /** Exact values over Q(zeta3); class cardinalities remain integers. */
 export interface CyclotomicNumericValueTable extends Omit<NumericValueTable, 'scalar'> {
   readonly scalar: readonly (readonly Cyclotomic3[])[];
@@ -385,19 +429,32 @@ function freezeRows<T>(rows: readonly (readonly T[])[]): readonly (readonly T[])
 }
 
 /** Request the table capability only at a value entry point, never during class enumeration. */
-function valueProvider(uc: UnipotentClasses): UnipotentValueProvider<ScalarPolynomial> {
-  return providers.get(uc)!.valueProvider();
+function valueProvider(
+  uc: UnipotentClasses,
+  fieldSize?: number | bigint,
+): UnipotentValueProvider<ScalarPolynomial> {
+  if (fieldSize === undefined) {
+    return providers.get(uc)!.valueProvider();
+  }
+  return providers.get(uc)!.valueProvider(finiteField(fieldSize, uc.characteristic));
 }
 
 type RowParameterFields = {
   -readonly [K in keyof ValueRowParameters]: ValueRowParameters[K];
 };
 
+function branchLabels(fieldBranch?: bigint): Pick<ValueTableLabels, 'fieldBranch'> {
+  if (fieldBranch === undefined) {
+    return {};
+  }
+  return { fieldBranch };
+}
+
 function numericLabels(
   table: ValueTableLabels & { readonly cardClass: readonly ValuePolynomial[] },
   field: FiniteField,
 ): Omit<NumericValueTable, 'scalar'> {
-  valueProvider(table.uc).validateField(field, table.qMod3);
+  valueProvider(table.uc, table.fieldBranch).validateField(field, table.qMod3);
   let residueLabels: Pick<ValueTableLabels, 'qMod3'> = {};
 
   if (table.qMod3 !== undefined) {
@@ -422,6 +479,7 @@ function numericLabels(
     kind: table.kind,
     ...residueLabels,
     uc: table.uc,
+    ...branchLabels(table.fieldBranch),
     ...rowParameters,
     rowNames: table.rowNames,
     columnNames: table.columnNames,
@@ -497,6 +555,7 @@ function labels(
     kind,
     ...rowParameters,
     ...residueLabels,
+    ...branchLabels(f.fieldBranch),
     uc,
     rowNames,
     columnNames,
@@ -512,8 +571,9 @@ function symbolic(
   uc: UnipotentClasses,
   kind: 'green' | 'unipotent',
   requested?: 1 | 2,
+  fieldSize?: number | bigint,
 ): SymbolicValueTable {
-  const provider = valueProvider(uc),
+  const provider = valueProvider(uc, fieldSize),
     f = provider.rationalValues();
   const metadata = labels(uc, provider, kind, requested);
   const table: SymbolicValueTable = {
@@ -537,8 +597,12 @@ function specializeSquareRoot(
   });
 }
 
-function symbolicSquareRoot(uc: UnipotentClasses, requested?: 1 | 2): SquareRootSymbolicValueTable {
-  const provider = valueProvider(uc);
+function symbolicSquareRoot(
+  uc: UnipotentClasses,
+  requested?: 1 | 2,
+  fieldSize?: number | bigint,
+): SquareRootSymbolicValueTable {
+  const provider = valueProvider(uc, fieldSize);
   const metadata = labels(uc, provider, 'green', requested);
   let scalar: readonly (readonly SquareRootLaurentPolynomial[])[];
 
@@ -569,7 +633,7 @@ function squareRootGreenTable(
   let uc = classRecord(input);
 
   if (parameter === undefined || typeof parameter === 'object') {
-    return symbolicSquareRoot(uc, parameter?.qMod3);
+    return symbolicSquareRoot(uc, parameter?.qMod3, parameter?.fieldSize);
   }
 
   const field = finiteField(parameter, uc.characteristic);
@@ -579,15 +643,19 @@ function squareRootGreenTable(
     uc = unipotentClasses(input, recorded);
   }
 
-  return specializeSquareRoot(symbolicSquareRoot(uc, valueProvider(uc).residue(field)), field);
+  return specializeSquareRoot(
+    symbolicSquareRoot(uc, valueProvider(uc, field.q).residue(field), field.q),
+    field,
+  );
 }
 
 function symbolicCyclotomic(
   uc: UnipotentClasses,
   kind: 'green' | 'unipotent',
   requested?: 1 | 2,
+  fieldSize?: number | bigint,
 ): CyclotomicSymbolicValueTable {
-  const f = valueProvider(uc),
+  const f = valueProvider(uc, fieldSize),
     metadata = labels(uc, f, kind, requested);
   const table: CyclotomicSymbolicValueTable = {
     ...metadata,
@@ -619,7 +687,7 @@ function valueTable(
   let uc = classRecord(input);
 
   if (parameter === undefined || typeof parameter === 'object') {
-    return symbolic(uc, kind, parameter?.qMod3);
+    return symbolic(uc, kind, parameter?.qMod3, parameter?.fieldSize);
   }
 
   const field = finiteField(parameter, uc.characteristic);
@@ -629,7 +697,7 @@ function valueTable(
     uc = unipotentClasses(input, recorded);
   }
 
-  return specialize(symbolic(uc, kind, valueProvider(uc).residue(field)), field);
+  return specialize(symbolic(uc, kind, valueProvider(uc, field.q).residue(field), field.q), field);
 }
 
 function cyclotomicValueTable(
@@ -640,7 +708,7 @@ function cyclotomicValueTable(
   if (parameter === undefined || typeof parameter === 'object') {
     const uc = classRecord(input);
 
-    return symbolicCyclotomic(uc, kind, parameter?.qMod3);
+    return symbolicCyclotomic(uc, kind, parameter?.qMod3, parameter?.fieldSize);
   }
 
   let characteristic = 0;
@@ -653,16 +721,71 @@ function cyclotomicValueTable(
   const uc = classRecord(input, field.characteristic);
 
   return specializeCyclotomic(
-    symbolicCyclotomic(uc, kind, valueProvider(uc).residue(field)),
+    symbolicCyclotomic(uc, kind, valueProvider(uc, field.q).residue(field), field.q),
     field,
   );
 }
 
+function specializeExact(
+  table: ExactSymbolicValueTable,
+  field: FiniteField,
+): ExactNumericValueTable {
+  return Object.freeze({
+    ...numericLabels(table, field),
+    scalar: freezeRows(table.scalar.map((row) => row.map((p) => p.evaluate(field.q)))),
+  });
+}
+
+function symbolicExact(
+  uc: UnipotentClasses,
+  options: ExactValueTableOptions,
+): ExactSymbolicValueTable {
+  const provider = valueProvider(uc, options.fieldSize);
+  const metadata = labels(uc, provider, 'green', options.qMod3);
+  let scalar: readonly (readonly CyclotomicHalfPolynomial[])[];
+  if (provider.exactTable) {
+    scalar = provider.exactTable('green', metadata.qMod3);
+  } else {
+    scalar = provider
+      .table('green', metadata.qMod3)
+      .map((row) => row.map(CyclotomicHalfPolynomial.of));
+  }
+  const table: ExactSymbolicValueTable = {
+    ...metadata,
+    scalar: freezeRows(scalar),
+    cardClass: Object.freeze([...provider.classSizes]),
+    specialize: (size: number | bigint): ExactNumericValueTable =>
+      specializeExact(table, finiteField(size, uc.characteristic)),
+  };
+  return Object.freeze(table);
+}
+
+function exactGreenTable(
+  input: ValueInput,
+  parameter: number | bigint | ExactValueTableOptions,
+): ExactSymbolicValueTable | ExactNumericValueTable {
+  if (typeof parameter === 'object') {
+    return symbolicExact(classRecord(input), parameter);
+  }
+  let uc = classRecord(input);
+  const field = finiteField(parameter, uc.characteristic);
+  const recorded = providers.get(uc)!.specializationCharacteristic?.(field);
+  if (!(input instanceof UnipotentClasses) && recorded !== undefined) {
+    uc = unipotentClasses(input, recorded);
+  }
+  const options: ExactValueTableOptions = { exact: true, fieldSize: field.q };
+  const residue = valueProvider(uc, field.q).residue(field);
+  if (residue !== undefined) {
+    return specializeExact(symbolicExact(uc, { ...options, qMod3: residue }), field);
+  }
+  return specializeExact(symbolicExact(uc, options), field);
+}
+
 /**
- * Compute the symbolic split Green table over Q[q,q^-1].
- * Supported domains: A with connected center; B/C/D with connected center in odd
+ * Compute a symbolic Green table with rational Laurent coefficients.
+ * Supported domains include split A with connected center, rational unitary branches, and B/C/D with connected center in odd
  * characteristic; and G2 in characteristic 2 or greater than 3. A generic class
- * record uses good characteristic. Supply a split datum or its class record.
+ * record uses good characteristic. Supply a supported datum, Frobenius coset or class record.
  * Rows are Weyl conjugacy classes, followed by nonprincipal generalized Springer rows;
  * columns are rational unipotent classes in CHEVIE order. Both are identified in the result.
  * For G2, options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.
@@ -673,7 +796,7 @@ function cyclotomicValueTable(
 export function greenTable(input: ValueInput, options?: ValueTableOptions): SymbolicValueTable;
 
 /**
- * Compute the split Green table at the prime power fieldSize=p^f, returning bigint entries.
+ * Compute a supported rational Green table at the prime power fieldSize=p^f, returning bigint entries.
  * A group input selects its characteristic from fieldSize; a UnipotentClasses input retains
  * its recorded characteristic. Row and rational-class column conventions match the symbolic table.
  * @throws RangeError for an invalid field size, incompatible characteristic, unsupported form,
@@ -706,15 +829,47 @@ export function greenTable(
   options: SquareRootValueTableOptions,
 ): SquareRootNumericValueTable;
 
+/**
+ * Compute generalized Green functions with arbitrary cyclotomic coefficients and half-integral q powers.
+ * For unitary isogenies, fieldSize selects the central-character branch while leaving q formal.
+ * The exact coefficient basis can be fixed with each scalar's toCanonical(order) method.
+ * @throws RangeError for unsupported forms, invalid fields or incompatible characteristic.
+ * @example greenTable(rootdatum("su", 6), {exact:true, fieldSize:5}).columnNames.length; // 20
+ */
 export function greenTable(
   input: ValueInput,
-  parameter?: number | bigint | ValueTableOptions | SquareRootValueTableOptions,
-  options?: SquareRootValueTableOptions,
+  options: ExactValueTableOptions,
+): ExactSymbolicValueTable;
+
+/** Evaluate generalized Green values exactly as cyclotomic a+b*sqrt(d), retaining rational class sizes and branch labels. */
+export function greenTable(
+  input: ValueInput,
+  fieldSize: number | bigint,
+  options: ExactValueTableOptions,
+): ExactNumericValueTable;
+
+export function greenTable(
+  input: ValueInput,
+  parameter?:
+    | number
+    | bigint
+    | ValueTableOptions
+    | SquareRootValueTableOptions
+    | ExactValueTableOptions,
+  options?: SquareRootValueTableOptions | ExactValueTableOptions,
 ):
   | SymbolicValueTable
   | NumericValueTable
   | SquareRootSymbolicValueTable
-  | SquareRootNumericValueTable {
+  | SquareRootNumericValueTable
+  | ExactSymbolicValueTable
+  | ExactNumericValueTable {
+  if (typeof parameter === 'object' && parameter.exact === true) {
+    return exactGreenTable(input, parameter);
+  }
+  if (options?.exact === true && (typeof parameter === 'number' || typeof parameter === 'bigint')) {
+    return exactGreenTable(input, parameter);
+  }
   if (typeof parameter === 'object' && parameter.squareRoots === true) {
     return squareRootGreenTable(input, parameter);
   }
@@ -732,16 +887,17 @@ export function greenTable(
 /**
  * Compute symbolic unipotent-character values on rational unipotent classes over Q[q,q^-1].
  * Rows are unipotent characters and columns are the same rational classes as greenTable.
- * Includes split Sp in odd characteristic, including Sp2=SL2, as well as the
+ * Includes unitary A across isogenies and split Sp in odd characteristic, including Sp2=SL2, as well as the
  * rational forms supported by greenTable. Springer series with hc=0 contribute zero
  * before the Fourier transform, so these Sp values have integral q powers.
+ * Unitary options.fieldSize selects a central-character branch while q stays formal.
  * G2 options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.
  * @throws RangeError for unsupported input, or characteristic-3 G2 (use cyclotomicUnipotentValues).
  */
 export function unipotentValues(input: ValueInput, options?: ValueTableOptions): SymbolicValueTable;
 
 /**
- * Evaluate split unipotent-character values at the prime power fieldSize=p^f, as bigint entries.
+ * Evaluate supported unipotent-character values at the prime power fieldSize=p^f, as bigint entries.
  * A group input selects its characteristic from fieldSize; an explicit class record keeps its
  * selected characteristic. Labels follow the symbolic table, including nonuniform characters.
  * @throws RangeError for an invalid field size, incompatible characteristic, unsupported form,

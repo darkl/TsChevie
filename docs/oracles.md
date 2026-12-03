@@ -314,3 +314,36 @@ npm run fixtures:rank-one -- --from /path/to/saved-output
 The exporter `scripts/oracles/rank-one-values.jl` reuses the canonical and
 numeric serializers from the symplectic fixture job. Routine tests consume
 the committed output and never start Julia.
+
+## Unitary branch fixtures
+
+`unitary-values.json` contains 68 complete records from the pinned public MIT
+fork, using `scripts/oracles/unitary-values.jl`. It covers U/SU/PSU in dimensions
+2,3,4,5,6,8,10 and intermediate quotients in dimensions 6 and 8. The branch
+fields include q=2,3,4,5,7,9, with their defining characteristics. Both column
+modes, actual paired lattices, Frobenius matrices, relative Springer data and
+literal source labels are retained. The complete SU₆ branch contrast and
+order-two/order-six half-powers are explicit regressions.
+
+The schema `chevie-cyclotomic-half-laurent-v1` stores sorted sparse terms
+`[vExponent, rationalCoordinates]`, with v=√q. Each case declares N and the
+monic polynomial Φ_N; coordinates use `(1,ζ_N,…,ζ_N^(φ(N)−1))`. The Julia
+exporter reduces its internal representation into that power basis. Tests
+reduce actual coefficients to the same basis, normalize rational signs and
+denominators, combine duplicate exponents, and omit zero terms. This supports
+SU₄ and SU₈ coefficients beyond Q(ζ₃).
+
+The public rational-class tables are checked coefficient by coefficient. The
+inverse complex component-character transform also checks every local-system
+column. Direct numeric Julia tables are compared with symbolic specialization
+using arbitrary-precision square roots; installed TypeScript tests supplement
+the coefficient comparisons with exact specialization of every record.
+
+Before production changes, the public tests had 132 intended missing-behavior
+failures and eight passing control/convention tests. Fixture generation remains
+an explicit Julia step; ordinary tests and CI read the committed file.
+
+```sh
+CHEVIE_JULIA_PROJECT=/path/to/pinned-fork npm run fixtures:unitary
+npm run fixtures:unitary -- --from /path/to/saved-output
+```

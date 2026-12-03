@@ -15,6 +15,9 @@ export type {
   CentralCharacterValue,
   ValueInput,
   ValueTableOptions,
+  ExactValueTableOptions,
+  ExactNumericValueTable,
+  ExactSymbolicValueTable,
   SquareRootValueTableOptions,
   SquareRootNumericValueTable,
   SquareRootSymbolicValueTable,
@@ -50,3 +53,14 @@ export { QuadraticNumber } from '../algebra/QuadraticNumber.js';
 export type { QuadraticInput } from '../algebra/QuadraticNumber.js';
 export { SquareRootLaurentPolynomial } from '../algebra/SquareRootLaurentPolynomial.js';
 export type { SquareRootPolynomialInput } from '../algebra/SquareRootLaurentPolynomial.js';
+
+export { CyclotomicNumber } from '../algebra/CyclotomicNumber.js';
+export type { CyclotomicNumberInput } from '../algebra/CyclotomicNumber.js';
+export {
+  CyclotomicHalfPolynomial,
+  CyclotomicRadicalValue,
+} from '../algebra/CyclotomicHalfPolynomial.js';
+export type {
+  CanonicalCyclotomicTerm,
+  CyclotomicHalfInput,
+} from '../algebra/CyclotomicHalfPolynomial.js';

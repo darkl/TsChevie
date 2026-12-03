@@ -1,3 +1,4 @@
+import { CyclotomicHalfPolynomial } from '../algebra/CyclotomicHalfPolynomial.js';
 import type { Matrix } from '../algebra/Matrix.js';
 import { SquareRootLaurentPolynomial } from '../algebra/SquareRootLaurentPolynomial.js';
 import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
@@ -103,6 +104,14 @@ export abstract class RationalValueProvider implements RationalTableProvider {
     return this.table(kind, qMod3).map((row) => row.map(SquareRootLaurentPolynomial.of));
   }
 
+  /** Lift exact half-power operations into a general cyclotomic coefficient field. */
+  exactTable(
+    kind: 'green' | 'unipotent',
+    qMod3?: 1 | 2,
+  ): readonly (readonly CyclotomicHalfPolynomial[])[] {
+    return this.squareRootTable(kind, qMod3).map((row) => row.map(CyclotomicHalfPolynomial.of));
+  }
+
   /** Return this provider's table operations without constructing a value matrix. */
   valueProvider(): this {
     return this;
@@ -133,8 +142,8 @@ export interface ValueRowParameters {
 export interface UnipotentFamily<P = ValuePolynomial> {
   readonly geometricClasses: readonly UnipotentClass[];
   readonly classMetadata?: UnipotentClassMetadata;
-  /** Return table operations or reject a form whose value data are not implemented. */
-  valueProvider(): UnipotentValueProvider<P>;
+  /** Select table operations, optionally fixing a finite-field branch while keeping the polynomial variable formal. */
+  valueProvider(field?: FiniteField): UnipotentValueProvider<P>;
   /** Count rational classes over the field, parallel to geometricClasses, when descent is implemented. */
   rationalClassCounts?(field: FiniteField): readonly number[];
   /** Select different geometric data when a numeric field requires a characteristic branch. */
@@ -146,6 +155,13 @@ export interface UnipotentFamily<P = ValuePolynomial> {
  * B/C/D providers supply data to the shared Green kernel and Fourier assembly.
  */
 export interface UnipotentValueProvider<P = ValuePolynomial> {
+  /** Representative field size selecting the symbolic central-character branch, when specified. */
+  readonly fieldBranch?: bigint;
+  /** Return exact cyclotomic half-powers for generalized Green or unipotent values. */
+  exactTable?(
+    kind: 'green' | 'unipotent',
+    qMod3?: 1 | 2,
+  ): readonly (readonly CyclotomicHalfPolynomial[])[];
   readonly rationalClasses: readonly (readonly [number, number])[];
   readonly columnNames: readonly string[];
   readonly greenRowNames: readonly string[];

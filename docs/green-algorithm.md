@@ -9,6 +9,7 @@ Weyl character matrices and the polynomial solver are evaluated on demand.
 | Provider                                     | Class capability                                                   | Table capability                                                         |
 | -------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------ |
 | `TypeAProvider.ts`                           | Geometric records for split isogenies                              | Connected-center split values; disconnected-center A₁ via the C₁ adapter |
+| `UnitaryProvider.ts`                         | Geometric type-A records retaining the actual isogeny              | Unitary values with field-dependent cyclic-component descent             |
 | `ClassicalBCProvider.ts`, `TypeDProvider.ts` | Checked B/C/D Springer, closure and rational-class data            | Split connected-center and type C Sp values in odd characteristic        |
 | `SpinProvider.ts`                            | Odd-characteristic semisimple Spin/half-spin geometry and closures | Unavailable; one rejection at the capability boundary                    |
 | G₂ providers                                 | Characteristic-specific geometric records                          | Rational or Q(ζ₃) values, with the required residue branch               |
@@ -151,3 +152,33 @@ The exact certificate verifies the solver's polynomial identity; upstream
 fixtures and independent identities verify the family input and normalization.
 See [coverage.md](coverage.md) for the checked ranks and
 [fixture regeneration](oracles.md) for the explicit Julia step. Ordinary tests and CI never start Julia.
+
+## Unitary type A
+
+`UnitaryProvider.ts` reuses `typeAValueData` and therefore the same shared
+factorization and interpolation kernel. The principal unitary Green matrix
+for n ≥ 3 is the split type-A matrix with q replaced by −q. The n=2 boundary
+has trivial A₁ diagram action and uses the split matrix. For the unipotent row labeled
+by a partition λ, the multiplier is (−1)^A(λ), where
+A(λ)=n(n−1)/2−Σᵢ λᵢ(λᵢ−1)/2. This gives the positive generic degree under
+Ennola substitution, including the U₁₀ cuspidal partition `(4,3,2,1)`.
+
+For a central character of order d, put m=n/d. The local-system supports are
+the partitions dμ. The relative type-A Green entry is multiplied by
+q^((d−1)b(μ)+(n−m)/2), where b(μ)=Σᵢ(i−1)μᵢ. The first part rescales the
+Springer fiber dimension; the second is the independent cuspidal-Levi shift.
+A relative A₁ has trivial diagram action, so its split matrix is used. Larger
+relative groups use the unitary matrix. This treats order-two and order-six
+SU₆ series separately without storing fixed-rank value tables.
+
+The integral root quotient and the −Q action select central-character orders
+for the branch field Q. Cyclic character tables expand local systems to
+rational classes; the C₂ character order is sign first, as in CHEVIE.
+Nonprincipal Springer series have hc=0, so unipotent values repeat the
+principal values on the rational constituents. Their equal class sizes divide
+the connected-center class-size polynomial by the retained component order.
+
+Character labels use the two runners of a beta set to compute the 2-core and
+2-quotient. CHEVIE's A₁ and relative C₂-to-B₂ label normalizations are retained.
+The full symbolic fixtures test these conventions independently of numeric
+specialization.

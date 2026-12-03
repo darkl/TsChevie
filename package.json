@@ -67,7 +67,8 @@
     "fixtures:spin-descent": "node scripts/generate-spin-descent-fixtures.mjs",
     "test:quality": "node scripts/test-source-quality.mjs",
     "fixtures:sp": "node scripts/generate-sp-fixtures.mjs",
-    "fixtures:rank-one": "node scripts/generate-rank-one-fixtures.mjs"
+    "fixtures:rank-one": "node scripts/generate-rank-one-fixtures.mjs",
+    "fixtures:unitary": "node scripts/generate-unitary-fixtures.mjs"
   },
   "devDependencies": {
     "@types/node": "24.10.1",
