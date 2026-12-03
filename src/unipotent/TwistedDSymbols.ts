@@ -15,8 +15,10 @@ interface TwistedDSymbolData {
   /** Oriented almost-character beta sets, indexed in the actual-character order. */
   readonly almostSymbols: readonly SymbolRows[];
   readonly almostSeries: readonly (readonly number[])[];
-  /** Actual-character rows and almost-character columns. */
+  /** Almost-character rows and actual-character columns, as in CHEVIE's decomposition. */
   readonly fourier: readonly (readonly Rational[])[];
+  /** Actual-character rows and almost-character columns: transpose of the real orthogonal matrix. */
+  readonly inverseFourier: readonly (readonly Rational[])[];
 }
 
 const cache = new Map<number, TwistedDSymbolData>();
@@ -157,6 +159,9 @@ export function twistedDSymbols(rank: number): TwistedDSymbolData {
     almostSymbols: Object.freeze(almostSymbols),
     almostSeries: Object.freeze(almostSeries.map((row) => Object.freeze(row))),
     fourier: Object.freeze(fourier.map((row) => Object.freeze(row))),
+    inverseFourier: Object.freeze(
+      symbols.map((_, actual) => Object.freeze(fourier.map((row) => row[actual]))),
+    ),
   });
   cache.set(rank, result);
 

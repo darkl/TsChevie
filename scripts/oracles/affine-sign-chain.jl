@@ -5,15 +5,21 @@
 # so global sign reversal permits a positive anchor without loss.
 
 function etd_rational_shift(p,q)
-  s=Pol(p(;q=q+2))
+  s=Pol(p(;q=big(1)*q+big(2)))
   Pol(Rational{BigInt}.(coefficients(s)),valuation(s))
 end
 
-function etd_affine_sign_chain(data)
+# Promote the substituted value before exponentiation; converting its result
+# afterward cannot repair machine-integer overflow.
+etd_at_two(values)=map(p->convert(Rational{BigInt},p(;q=big(2))),values)
+
+# This is a finite exact search, not a completeness theorem. It returns the
+# unresolved indices if no coefficientwise bound forces another sign. Both
+# rejected signs are tried; no all-positive answer is supplied to the search.
+function etd_affine_sign_search(data)
   (;q,base,weights,functions,uniform,g,indices)=data
   width=length(indices);columns=size(functions,2)
-  evaluate2(a)=map(p->convert(Rational{BigInt},p(;q=2)),a)
-  a2=evaluate2(base);w2=evaluate2(weights);x2=evaluate2(functions)
+  a2=etd_at_two(base);w2=etd_at_two(weights);x2=etd_at_two(functions)
   points=[]
   for c in 1:columns,d in c+1:columns
     g.classes[c][1]==g.classes[d][1] || continue
@@ -76,20 +82,44 @@ function etd_affine_sign_chain(data)
     found=false
     for i in eachindex(state)
       iszero(state[i]) || continue
-      trial=copy(state);trial[i]=-1;w=witness(trial)
-      w===nothing && continue
-      pair=findfirst(==(w.j),selected)
-      if pair===nothing
-        push!(selected,w.j)
-        pair=length(selected)
+      for rejectedSign in [-1,1]
+        trial=copy(state);trial[i]=rejectedSign;w=witness(trial)
+        w===nothing && continue
+        pair=findfirst(==(w.j),selected)
+        if pair===nothing
+          push!(selected,w.j)
+          pair=length(selected)
+        end
+        push!(steps,Dict("index"=>i-1,"rejectedSign"=>rejectedSign,"tracePair"=>pair-1,
+          "orientation"=>w.orientation,"shiftedBound"=>higher_polynomial(w.upper)))
+        state[i]=-rejectedSign;found=true
+        println("ETD_AFFINE_FORCED ",i-1," sign=",state[i]," pairs=",length(selected));flush(stdout)
+        witness(state)===nothing || error("The forced constraints are inconsistent")
+        break
       end
-      push!(steps,Dict("index"=>i-1,"tracePair"=>pair-1,"orientation"=>w.orientation,"shiftedBound"=>higher_polynomial(w.upper)))
-      state[i]=1;found=true
-      println("ETD_AFFINE_FORCED ",i-1," pairs=",length(selected));flush(stdout)
-      break
+      found && break
     end
-    found || error("No compact forced-sign step found")
+    found || break
   end
   pairs=[Dict("heckeClass"=>points[j].h-1,"columns"=>[points[j].c-1,points[j].d-1]) for j in selected]
-  Dict("kind"=>"chevie-affine-sign-chain-v1","width"=>width,"anchor"=>0,"tracePairs"=>pairs,"steps"=>steps)
+  unresolved=findall(iszero,state).-1
+  if isempty(unresolved)
+    status="complete"
+  else
+    status="incomplete"
+  end
+  Dict("kind"=>"chevie-affine-sign-search-v2","width"=>width,"anchor"=>0,
+    "tracePairs"=>pairs,"steps"=>steps,"status"=>status,"unresolved"=>unresolved,
+    "relativeSigns"=>state,"candidatePairs"=>length(points))
+end
+
+# The published rank-eight profile uses the original complete all-equal chain
+# schema. Preserve it only after the general search has proved every step.
+function etd_affine_sign_chain(data)
+  result=etd_affine_sign_search(data)
+  result["status"]=="complete" || error("Incomplete comparison search; unresolved indices: "*join(result["unresolved"],","))
+  all(==(1),result["relativeSigns"]) || error("The legacy profile requires all-equal relative signs")
+  steps=[Dict(k=>v for (k,v) in step if k!="rejectedSign") for step in result["steps"]]
+  Dict("kind"=>"chevie-affine-sign-chain-v1","width"=>result["width"],
+    "anchor"=>result["anchor"],"tracePairs"=>result["tracePairs"],"steps"=>steps)
 end

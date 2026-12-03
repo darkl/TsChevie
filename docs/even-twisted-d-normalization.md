@@ -1,10 +1,17 @@
 # Characteristic-two twisted D normalization
 
-The shared construction computes complete unipotent tables at ranks six, seven
-and eight, including their nonuniform almost characters. It uses the existing
-Green kernel and Fourier assembly. An explicit Julia step produces exact normalization
-certificates and both complete column bases; routine tests verify their
-coefficients from the committed fixture.
+The normalization method uses one exact affine reduction for the ordinary
+Green data, Fourier coefficients and Hecke traces. It reuses the shared Green
+kernel and concatenates every nonprincipal Springer block. Complete unipotent
+values are certified at ranks 4 through 8. The rank-nine regression tests the
+first additional actual Harish–Chandra series and records the first unresolved
+condition in the automatic sign search.
+
+An explicit Julia step generates the exact inputs and certificates. Routine
+tests use committed data, compare coefficients and verify each implication.
+A sound certificate verifier establishes the consequences of a supplied
+certificate; a separate argument is needed to prove that a search will find
+such a certificate at every rank.
 
 | Rank | Ordinary rows | Actual characters | Nonuniform functions | Certificate                                      |
 | ---- | ------------- | ----------------- | -------------------- | ------------------------------------------------ |
@@ -17,12 +24,16 @@ coefficients from the committed fixture.
 Let D be the ordinary Deligne–Lusztig decomposition matrix, G its ordinary
 Green values, and N the nonuniform Fourier rows in actual unipotent-character
 order. The oriented almost symbols and Springer correspondence identify the
-normalized characteristic functions X. These are the relative-B\_(rank−4) block
-before the Weyl-character transform, including its cuspidal-Levi factor q².
+normalized characteristic functions X. Concatenate all nonprincipal almost
+Harish–Chandra series in their source order and apply the matching block-diagonal
+relative Weyl-character transform. Each block retains its cuspidal-Levi q shift.
+At ranks 4 through 9 the extra block has relative type B\_(rank−4) and factor q²;
+the reduction selects blocks from their data rather than this rank pattern.
 
 The inputs satisfy `D Nᵀ = 0` and `N Nᵀ = I`. Stacking D and N gives an
 invertible square matrix C. With t ordinary rows, write
-`U₀ = C⁻¹[:, :t] G` and `J = Nᵀ`. Every possible comparison has the form
+`U₀ = C⁻¹[:, :t] G` and `J = Nᵀ`. Once the reality conditions below reduce
+the unit comparison scalars to signs, every possible comparison has the form
 
 ```text
 Uε = U₀ + J diag(ε) X.
@@ -37,15 +48,53 @@ Hecke word h and rational class c, its trace factors as
 
 ```text
 a(h,c) + sum_k ε_k b(h,k) X(k,c),
-a = Hᵀ U₀,  b = Hᵀ J.
+a = Hᵀ (P U₀),  b = Hᵀ (P J).
 ```
 
-Here H contains the principal Hecke character values. The verifier caches each
-exact affine polynomial form for the many sign choices that reuse h and c.
+Here H contains the principal Hecke character values, and P selects the actual
+characters in that Harish–Chandra series. The verifier caches each exact affine
+polynomial form for the many sign choices that reuse h and c.
 The rank-seven record uses eight Hecke-word/class points for its 1,022 mixed
 choices. The rank-eight record uses a compact forcing chain. This reduction
 separates the reusable computation from the rank's Springer, Fourier and Hecke
 inputs. Runtime tables use the existing shared Green solver.
+
+## Principal Hecke projection
+
+Let S list the actual characters in the principal Harish–Chandra series and
+P select those rows. Flag traces use
+
+```text
+a = Hᵀ (P U₀),  b = Hᵀ (P J).
+```
+
+Actual characters outside S have zero Hecke coefficient; the Fourier
+reconstruction retains every actual row. At rank nine there are 185 principal
+characters, one cuspidal character and 36 nonuniform functions. The omitted
+row v of J has six coefficients ±1/4. Since JᵀJ=I,
+
+```text
+(PJ)ᵀ(PJ) = I − vᵀv,   |v|² = 3/8,   det(I − vᵀv) = 5/8.
+```
+
+Thus every nonuniform direction remains visible. Tests compare the omitted
+row with the pinned Fourier fixture and check its exact orthogonality and
+norm. This proves visibility for this regression. It supplies neither a
+positivity witness nor a comparison sign.
+
+The source Fourier matrix has almost-character rows and actual-character
+columns. Reconstruction uses its transpose. Rank nine contains the first
+nonsymmetric family in this regression inventory, so an explicit full-matrix
+test checks the provider's inverse transform. Earlier symmetric matrices
+could conceal a transposition error.
+
+More generally, a reality reduction needs each column of PJ to be nonzero,
+not full column rank of PJ. If the X rows are independent, a right inverse of
+X isolates each comparison scalar in `PJ diag(ζ) X`. Real principal-series
+characters then force every visible unit scalar to be real, hence ±1. The
+exporter checks individual visibility, the real Hecke association and its
+generic degrees. This conditional reduction does not establish every
+higher-rank visibility or normalization assertion.
 
 ## Independent comparison signs
 
@@ -53,8 +102,8 @@ inputs. Runtime tables use the existing shared Green solver.
 with corresponding character-sheaf functions up to unit scalars. The
 split-element normalization of the geometric inputs is covered by
 [Lübeck–Shoji, Theorem 3.2](https://arxiv.org/abs/2408.16960).
-In these cases all actual characters belong to the real, split B\_(rank−1)
-principal Hecke series with parameters `(q²,q,…,q)`. The Hecke characters and
+At ranks six through eight, all actual characters belong to the real, split
+B\_(rank−1) principal Hecke series with parameters `(q²,q,…,q)`. The Hecke characters and
 corresponding group characters are real, and the geometric functions are
 rational polynomials. Thus the unknown unit scalars are signs. The exporter
 checks the Hecke/unipotent association by literal bipartition-to-symbol maps
@@ -112,9 +161,45 @@ It checks global reversal symmetry, fresh indices and completeness of the chain.
 Sign assignments use arrays, and counts use exact integers. Tests include forty
 signs, indices above 31, and a bound that is negative at q=2 but positive later.
 
+## Automatic search and its current boundary
+
+`etd_affine_sign_search` generates opposite trace pairs from the supplied
+standard Hecke class-representative words and rational columns in the same
+geometric class. It checks equal uniform parts and opposite X columns, then
+tries both signs of each fresh variable. Exact q=2 evaluations filter candidate
+contradictions; the full shifted polynomial proves every accepted step for all
+q ≥ 2. Numeric and polynomial substitutions are promoted to arbitrary-precision
+integers before exponentiation. Converting an already evaluated result to an
+exact fraction cannot repair overflow. A q⁷⁰ regression compares its exact
+q=2 value and all 71 shifted coefficients with the committed Julia output.
+Sign arrays have arbitrary width.
+
+The `chevie-affine-sign-search-v2` record contains the relative anchor, the
+rejected sign and exact bound of each successful step, and the unresolved
+indices. It can certify negative relative signs. An incomplete record retains
+zeros for unresolved signs and supplies no unipotent value table. The legacy
+rank-eight complete-chain format remains a supported regression.
+
+At rank nine the automatic system generates **4,469 opposite trace pairs** for
+36 variables. With the first sign anchored at +1, neither trial sign of any of
+the remaining 35 variables has a strictly negative coefficientwise upper bound.
+The search therefore stops before its first forcing step. This is the first
+unresolved condition: the generated single-trace bounds do not produce a
+relative-sign implication from that partial assignment. It does not prove that
+the complete inequality system admits multiple sign vectors; combinations of
+inequalities or another general construction may be stronger.
+
+A general normalization algorithm still needs a proof that its automatic
+construction determines every relative sign, together with an absolute
+normalization for each cuspidal source. Shoji's split-type Theorem 6.2 does not
+supply that argument for these nonsplit groups. No higher-rank sign is inferred
+from the rank-six through rank-eight answers, and rank nine remains a reduction
+regression rather than enabled unipotent-value coverage.
+
 ## Canonical global sign
 
-Two global sign vectors remain. Use the folded Coxeter word
+At certified ranks six through eight, two global sign vectors remain after the
+relative-sign certificate. Use the folded Coxeter word
 `(0,1,…,rank−2)`, which expands to all simple generators in D. The regular root
 product u₀ has one root element of parameter 1 for each simple root. Its two
 spin-root factors commute, so u₀ is F-fixed. An F-fixed lift of the longest Weyl
@@ -152,10 +237,10 @@ the five nonuniform combinations. This finite-field check is separate from the
 symbolic certificates. The raw ordinary table and its export are excluded from
 the repository.
 
-| Remaining case                  | Required verification                                                                                                                              |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Characteristic-two ²D, rank ≥ 9 | A comparison construction covering additional actual Harish–Chandra series; the single-principal-series precondition used here stops at rank eight |
-| Split D₈, characteristic two    | Complete symbolic fixture; its existing flag-count check remains separate                                                                          |
+| Remaining case                  | Required verification                                                                                                                                                                          |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Characteristic-two ²D, rank ≥ 9 | A general forcing construction and absolute normalization for every cuspidal source; the rank-nine projected system is exact, but its automatic single-trace bounds stop at the initial anchor |
+| Split D₈, characteristic two    | Complete symbolic fixture; its existing flag-count check remains separate                                                                                                                      |
 
 Generate ranks six/seven with `npm run fixtures:even-twisted-d-higher` and
 rank eight with `npm run fixtures:even-twisted-d-rank-eight`. A warm Julia process
@@ -165,3 +250,11 @@ can set `etd_higher_definitions_only=true`, include
 rank-eight profile. Import saved output with
 `npm run fixtures:even-twisted-d-rank-eight -- --from output.ndjson`.
 The [oracle guide](oracles.md) records the canonical scalar schema and source pin.
+
+Generate the separate reduction regression with
+`npm run fixtures:twisted-d-reduction`. In a warm pinned Julia process, reuse
+exact X tables through `etd_higher_data(r; tables=(x=x, xl=xl))`, then call
+`etd_reduction_export(io; r=r, data=data)`. Import saved output with
+`npm run fixtures:twisted-d-reduction -- --from output.ndjson`. This profile
+stores complete rational decomposition matrices, row inventories and partial
+search status; its status remains distinct from a normalized value oracle.

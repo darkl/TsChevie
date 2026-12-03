@@ -52,13 +52,45 @@ export function traceFormula(entry, h, column, cache) {
   let formula = cache.get(key);
 
   if (formula === undefined) {
+    // Actual characters outside this Harish-Chandra series have zero Hecke
+    // coefficient. Their Fourier rows stay in the complete reconstruction.
+    if (entry.harishChandraCharacterNumbers === undefined) {
+      assert.equal(
+        entry.heckeCharacters.length,
+        entry.uniformUnipotent.length,
+        'Missing principal row projection',
+      );
+      assert.equal(
+        entry.freeCoefficients.length,
+        entry.uniformUnipotent.length,
+        'Invalid principal row projection',
+      );
+    }
+
+    const rows = entry.harishChandraCharacterNumbers ?? entry.heckeCharacters.map((_, i) => i);
+    assert.equal(rows.length, entry.heckeCharacters.length, 'Invalid principal row projection');
+    assert.equal(new Set(rows).size, rows.length, 'Repeated principal row projection');
+    assert(
+      rows.every(
+        (i) =>
+          Number.isSafeInteger(i) &&
+          i >= 0 &&
+          i < entry.uniformUnipotent.length &&
+          i < entry.freeCoefficients.length,
+      ),
+      'Invalid principal row projection',
+    );
     const base = sum(
-      entry.uniformUnipotent.map((row, i) => product(entry.heckeCharacters[i][h], row[column])),
+      rows.map((actual, i) =>
+        product(entry.heckeCharacters[i][h], entry.uniformUnipotent[actual][column]),
+      ),
     );
     const coefficients = entry.nonuniform.map((row, k) =>
       product(
         sum(
-          entry.heckeCharacters.map((values, i) => scale(values[h], entry.freeCoefficients[i][k])),
+          entry.heckeCharacters.map((values, i) =>
+            scale(values[h], entry.freeCoefficients[rows[i]][k]),
+          ),
         ),
         row[column],
       ),

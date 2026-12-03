@@ -34,7 +34,10 @@ manifest uses one form at each rank and verifies both complete symbolic sign
 certificates; the full sweep retains every coefficient comparison. The fast
 `test/affine-sign-chain.test.ts` also verifies the complete compact rank-eight
 certificate and forty-sign regressions, while the installed package smoke test
-checks the newly enabled rank-eight entry point.
+checks the newly enabled rank-eight entry point. The projected-Hecke regression
+compares the complete exact rank-nine decomposition matrices and the provider's
+inverse Fourier orientation. Partial-search tests preserve unresolved signs,
+accept either proved relative sign, and reject a false completeness claim.
 
 Run the complete suite, full coverage thresholds, and every installed oracle
 comparison with:

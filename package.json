@@ -75,6 +75,7 @@
     "fixtures:twisted-d": "node scripts/generate-twisted-d-fixtures.mjs",
     "fixtures:triality": "node scripts/generate-triality-fixtures.mjs",
     "fixtures:even-twisted-d": "node scripts/generate-even-twisted-d-fixtures.mjs",
+    "fixtures:twisted-d-reduction": "node scripts/generate-twisted-d-reduction-fixtures.mjs",
     "fixtures:even-twisted-d-higher": "node scripts/generate-even-twisted-d-higher-fixtures.mjs",
     "fixtures:even-twisted-d-rank-eight": "node scripts/generate-even-twisted-d-higher-fixtures.mjs --rank-eight",
     "fixtures:spin-values": "node scripts/generate-spin-value-fixtures.mjs",

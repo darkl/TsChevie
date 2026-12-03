@@ -749,3 +749,20 @@ after aligning labels. The two full lattices, ambient Frobenius matrix and
 geometric component groups remain distinct in the public record. The reference
 was restored with its dependencies in a separate owner environment; all eleven
 original records were reproduced exactly before extending the fixture.
+
+## Twisted D normalization reduction
+
+`twisted-d-reduction.json` records the exact ordinary and nonuniform
+character-decomposition matrices for the rank-nine characteristic-two regression,
+with all actual and almost Harish–Chandra row inventories. Its first extra actual
+series is cuspidal: 185 rows enter the Hecke trace and all 186 enter Fourier
+reconstruction. Rational coefficients use reduced fraction strings. The q⁷⁰
+arithmetic regression uses the common exact half-Laurent schema and checks
+promotion before evaluation and polynomial substitution. The same pinned source
+and notices apply. `npm run fixtures:twisted-d-reduction` generates
+this checkpoint explicitly; `--from output.ndjson` imports a saved stream from
+`etd_reduction_export`. The recorded incomplete sign search is diagnostic data,
+not expected unipotent values. The
+[normalization guide](even-twisted-d-normalization.md#automatic-search-and-its-current-boundary)
+states the unresolved implication and separates certificate soundness from
+search completeness.

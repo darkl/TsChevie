@@ -14,43 +14,107 @@ higher_polynomial(x)=[[2e,a,b] for (e,a,b) in fixture_polynomial(x)]
 
 include(joinpath(@__DIR__,"affine-sign-chain.jl"))
 
-function etd_higher_data(r)
+# GreenTable is the relative Weyl-character transform of XTable (Ucl.jl).
+# Reuse each normalized X table for both outputs instead of factoring it twice.
+function etd_green_from_x(x)
+  g=GreenTable(copy(x.prop))
+  g.scalar=cat(map(R->transpose(CharTable(R).irr),g.relgroups)...;dims=(1,2))*x.scalar
+  g.indices=Vector{Int}[]
+  offset=0
+  for R in g.relgroups
+    count=size(CharTable(R).irr,2)
+    push!(g.indices,collect(offset+1:offset+count))
+    offset+=count
+  end
+  g
+end
+
+function etd_higher_data(r;tables=nothing)
   W=rootdatum("pso-",2r);uc=UnipotentClasses(W,2);q=Mvp(:q)
   uw=UnipotentCharacters(W);symbols=[only(s).S for s in uw.charSymbols]
   ordinary=Rational{BigInt}.(dlCharTable(W));principal=size(ordinary,1)
-  indices=charnumbers(uw.almostHarishChandra[2])
+  # Retain every nonprincipal almost series. A later cuspidal Levi adds a
+  # block to this same reduction, rather than changing the solver.
+  indices=reduce(vcat,charnumbers.(uw.almostHarishChandra[2:end]);init=Int[])
   extra=Rational{BigInt}.(fourier(uw))[indices,:]
   all(iszero,ordinary*transpose(extra)) || error("Nonuniform basis meets the ordinary span")
   extra*transpose(extra)==Matrix{Rational{BigInt}}(I,length(indices),length(indices)) || error("Nonuniform basis is not orthonormal")
   inverse=inv(vcat(ordinary,extra));free=inverse[:,principal+1:end]
   free==transpose(extra) || error("Nonuniform dual basis differs")
-  g=GreenTable(uc;q,classes=true);gl=GreenTable(uc;q,classes=false)
-  x=XTable(uc;q,classes=true);xl=XTable(uc;q,classes=false)
+  if tables===nothing
+    x=XTable(uc;q,classes=true);xl=XTable(uc;q,classes=false)
+  else
+    x=tables.x;xl=tables.xl
+    x.class && !xl.class || error("Cached X column modes differ")
+    for table in (x,xl)
+      table.q==q && table.uc.p==uc.p || error("Cached X parameters differ")
+      [(c.name,c.dimBu) for c in table.uc.classes]==[(c.name,c.dimBu) for c in uc.classes] || error("Cached X supports differ")
+      getindex.(table.uc.springerseries,:locsys)==getindex.(uc.springerseries,:locsys) || error("Cached X local systems differ")
+    end
+  end
+  g=etd_green_from_x(x);gl=etd_green_from_x(xl)
   uniform=inverse[:,1:principal]*g.scalar[1:principal,:]
   localUniform=inverse[:,1:principal]*gl.scalar[1:principal,:]
   functions=x.scalar[principal+1:end,:];localFunctions=xl.scalar[principal+1:end,:]
   ordinary*uniform==g.scalar[1:principal,:] || error("Uniform Green reduction failed")
-  relative=CharTable(uc.springerseries[2][:relgroup]).irr
+  nonprincipal=uc.springerseries[2:end]
+  springerRows=reduce(vcat,[charnumbers(uw.almostHarishChandra[s[:hc]]) for s in nonprincipal];init=Int[])
+  springerRows==indices || error("Springer and almost-series row orders differ")
+  relative=cat([CharTable(s[:relgroup]).irr for s in nonprincipal]...;dims=(1,2))
   transpose(relative)*functions==g.scalar[principal+1:end,:] || error("Nonprincipal rational Green recomposition failed")
   transpose(relative)*localFunctions==gl.scalar[principal+1:end,:] || error("Nonprincipal local Green recomposition failed")
   all(iszero,extra*uniform) || error("Uniform reduction has a nonuniform part")
 
-  # The certificate applies when all actual characters are in the real
-  # principal B_(r-1) Hecke series, with parameters q^2,q,...,q.
-  actualHC=only(uw.harishChandra)
+  # Only the principal actual series occurs in a Borel Hecke trace. Keep
+  # all actual rows in the Fourier reconstruction, including cuspidal rows.
+  actualHC=only(filter(s->isempty(s[:levi]),uw.harishChandra))
+  heckeRows=charnumbers(actualHC)
   parametersExponents=vcat([2],fill(1,r-2))
   actualHC[:parameterExponents]==parametersExponents || error("Unexpected Hecke parameters")
-  actualHC[:charNumbers]==collect(1:size(ordinary,2)) || error("Unexpected principal character order")
+  length(unique(heckeRows))==length(heckeRows) && all(i->i in axes(ordinary,2),heckeRows) || error("Invalid principal row projection")
   R=coxgroup(:B,r-1);parameters=[only(p) for p in charinfo(R).charparams]
-  [Symbol_partition_tuple(p,2) for p in parameters]==only.(uw.charSymbols) || error("Hecke bipartition/symbol association differs")
+  [Symbol_partition_tuple(p,2) for p in parameters]==only.(uw.charSymbols[heckeRows]) || error("Hecke bipartition/symbol association differs")
   H=hecke(R,[q^e for e in parametersExponents]);ht=CharTable(H).irr
   words=classinfo(R).classwords
   trivial=findfirst(i->all(ht[i,j]==q^(length(words[j])+count(==(1),words[j])) for j in axes(ht,2)),axes(ht,1))
   trivial===nothing && error("Missing trivial Hecke character")
   schur=CycPol.(Pol.(schur_elements(H)))
-  [schur[trivial]/s for s in schur]==[gendeg(only(s)) for s in uw.charSymbols] || error("Hecke and unipotent character degrees differ")
-  base=transpose(ht)*uniform;weights=transpose(ht)*free
+  [schur[trivial]/s for s in schur]==[gendeg(only(s)) for s in uw.charSymbols[heckeRows]] || error("Hecke and unipotent character degrees differ")
+  # Individual visibility suffices for the reality reduction: the X rows
+  # are independent, so a right inverse separates their comparison scalars.
+  all(k->any(!iszero,free[heckeRows,k]),axes(free,2)) || error("A nonuniform comparison is invisible to principal Hecke traces")
+  base=transpose(ht)*uniform[heckeRows,:];weights=transpose(ht)*free[heckeRows,:]
   (;r,W,uc,q,uw,symbols,ordinary,principal,indices,extra,inverse,free,g,gl,x,xl,uniform,localUniform,functions,localFunctions,relative,actualHC,parametersExponents,R,parameters,H,ht,words,base,weights)
+end
+
+# A reduction checkpoint stores exact linear inputs and a partial search, not
+# unipotent values with unproved comparison constants. Actual/almost row order
+# is explicit even when either inventory has additional Harish-Chandra series.
+function etd_reduction_record(data)
+  (;r,uw,ordinary,indices,extra,actualHC)=data
+  allIndices=reduce(vcat,charnumbers.(uw.almostHarishChandra[2:end]);init=Int[])
+  indices==allIndices || error("Incomplete nonprincipal almost-series inventory")
+  rows=charnumbers(actualHC)
+  ordinary*transpose(extra)==zeros(Rational{BigInt},size(ordinary,1),length(indices)) || error("Ordinary and nonuniform rows meet")
+  Dict("family"=>"pso-","rank"=>r,"dimension"=>2r,"characteristic"=>2,
+    "unipotentSymbols"=>[only(s).S for s in uw.charSymbols],
+    "harishChandraSeries"=>[charnumbers(s).-1 for s in uw.harishChandra],
+    "almostSeries"=>[charnumbers(s).-1 for s in uw.almostHarishChandra],
+    "harishChandraCharacterNumbers"=>rows.-1,
+    "omittedRows"=>setdiff(axes(ordinary,2),rows).-1,
+    "nonuniformIndices"=>indices.-1,
+    "ordinaryDecomposition"=>fixture_fraction.(ordinary),
+    "nonuniformDecomposition"=>fixture_fraction.(extra),
+    "arithmeticRegression"=>Dict("polynomial"=>higher_polynomial(data.q^70),
+      "atTwo"=>fixture_fraction(only(etd_at_two([data.q^70]))),
+      "shiftedPolynomial"=>higher_polynomial(etd_rational_shift(data.q^70,data.q))),
+    "comparisonSearch"=>etd_affine_sign_search(data))
+end
+
+function etd_reduction_export(io=stdout;r=9,data=etd_higher_data(r))
+  data.r==r || error("Reduction input rank differs")
+  println(io,"TSCHEVIE_TD_REDUCTION_SOURCE {\"revision\":\""*metadata_revision*"\",\"schema\":\"chevie-twisted-d-reduction-v1\"}")
+  println(io,"TSCHEVIE_TD_REDUCTION "*meta_json(etd_reduction_record(data)));flush(io)
 end
 
 function etd_higher_record(r=6;compact=r>=8,data=etd_higher_data(r))
@@ -59,8 +123,7 @@ function etd_higher_record(r=6;compact=r>=8,data=etd_higher_data(r))
   if compact
     certificate=etd_affine_sign_chain(data)
   else
-    evaluate2(values)=map(x->convert(Rational{BigInt},x(;q=2)),values)
-    base2=evaluate2(base);weights2=evaluate2(weights);functions2=evaluate2(functions)
+    base2=etd_at_two(base);weights2=etd_at_two(weights);functions2=etd_at_two(functions)
     witnesses=Dict[]
     for mask in 1:2^length(indices)-2
       signs=[iszero(mask & (1<<(i-1))) ? 1 : -1 for i in eachindex(indices)]
@@ -70,7 +133,7 @@ function etd_higher_record(r=6;compact=r>=8,data=etd_higher_data(r))
         numeric[point]<0 || break
         a,b=Tuple(CartesianIndices(numeric)[point])
         polynomial=base[a,b]+sum(signs[i]*weights[a,i]*functions[i,b] for i in eachindex(indices))
-        shifted=Pol(polynomial(;q=q+2))
+        shifted=etd_rational_shift(polynomial,q)
         if all(c->c<=0,coefficients(shifted)) && shifted(0)<0
           witness=Dict("mask"=>mask,"signs"=>signs,"heckeClass"=>a-1,"rationalClass"=>b-1,
             "polynomial"=>higher_polynomial(polynomial),"shiftedPolynomial"=>higher_polynomial(shifted))

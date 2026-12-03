@@ -29,7 +29,9 @@ export function typeDFamilyData(
       positiveRoots: rank * (rank - 1),
       springer,
       symbols: symbolData.symbols,
-      fourier: symbolData.fourier,
+      // Reconstruction inverts the almost-to-actual decomposition. The first
+      // nonsymmetric family appears at rank nine, so retain this orientation explicitly.
+      fourier: symbolData.inverseFourier,
       series: springer.series.map((ss) => {
         if (ss.defect === 0) {
           const weyl = twistedDCharacterData(rank);

@@ -83,7 +83,11 @@ use `det(q*I-w_c*F)` in the denominator. In ²D the degree-rank factor is
 `q^rank+1`; the other factors are `q^(2i)-1`. `TwistedDCharacters.ts` supplies
 preferred signed-group extensions on the odd negative-cycle classes.
 `TwistedDSymbols.ts` supplies actual symbols of defect 2 modulo 4, oriented
-almost symbols of defect 0 modulo 4, and their Fourier matrix. This changes
+almost symbols of defect 0 modulo 4, and their Fourier matrix. Its `fourier`
+field has almost-character rows and actual-character columns; `inverseFourier`
+is the exact transpose used for reconstruction. The first nonsymmetric
+six-single family appears at rank nine, so `TypeDData.ts` supplies the inverse
+explicitly to the shared assembly. This changes
 the provider data while retaining the pairing, factorization and certificate.
 
 Local systems label both axes. Write b_i for the dimension of the Borel

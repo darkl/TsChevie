@@ -340,6 +340,13 @@ supports and each form's rational-class splitting.
 | Half-spin D₄ with kernel-preserving involution; characteristic 2                     | Pending                                              | Pending                                    | The odd-characteristic root transport is verified separately; complete characteristic-two twisted tables remain unverified                                           |
 | Half-spin with spin-node interchange                                                 | Requires an integral datum automorphism              | Same prerequisite                          | The standard half-spin lattice is not preserved by the single graph interchange                                                                                      |
 
+The separate `twisted-d-reduction.json` checkpoint compares the complete exact
+rank-nine decomposition matrices and the projection onto the principal actual
+Harish–Chandra series. Its automatic sign search remains incomplete, so it adds
+reduction coverage while the value-table scope in the table remains unchanged.
+The [normalization guide](even-twisted-d-normalization.md#automatic-search-and-its-current-boundary)
+records the first unresolved implication and the general algorithm's conditions.
+
 The 28 complete records are in `twisted-d-values.json`. Additional exact data
 check preferred characters, signed-cycle classes and actual/almost Fourier
 bases at ranks 4,5,6,7,8,9, including the first defect-six symbols and CHEVIE's

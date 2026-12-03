@@ -114,3 +114,64 @@ it('checks the committed compact rank-eight certificate without a mask sweep', (
   expect(result.steps).toBe(19);
   expect(result.tracePairs).toBe(10);
 }, 120000);
+
+// A separate unconstrained sign must remain unresolved. Evidence for the first
+// pair proves its implication, without proving this generated system complete.
+function partialExample() {
+  const entry = example(3);
+  entry.heckeCharacters = [[constant(1)], [constant(-1)], [constant(0)]];
+
+  return {
+    ...entry,
+    comparisonCertificate: {
+      kind: 'chevie-affine-sign-search-v2',
+      width: 3,
+      anchor: 0,
+      status: 'incomplete',
+      unresolved: [2],
+      tracePairs: [{ heckeClass: 0, columns: [0, 1] }],
+      steps: [
+        { index: 1, rejectedSign: -1, tracePair: 0, orientation: -1, shiftedBound: constant(-2) },
+      ],
+    },
+  };
+}
+
+it('preserves unresolved signs instead of calling a partial forcing chain a normalization', () => {
+  const result = verifyAffineSignChain(partialExample());
+  expect(result.status).toBe('incomplete');
+  expect(result.normalization).toEqual([1, 1, 0]);
+  expect(result.unresolved).toEqual([2]);
+});
+
+it('can certify a negative relative sign without assuming every forced sign is positive', () => {
+  const entry = example(2);
+  entry.nonuniform[1] = [constant(-1), constant(1)];
+  const result = verifyAffineSignChain({
+    ...entry,
+    comparisonCertificate: {
+      ...entry.comparisonCertificate,
+      kind: 'chevie-affine-sign-search-v2',
+      status: 'complete',
+      unresolved: [],
+      steps: [{ ...entry.comparisonCertificate.steps[0], rejectedSign: 1 }],
+    },
+  });
+  expect(result.status).toBe('complete');
+  expect(result.normalization).toEqual([1, -1]);
+});
+
+it('rejects a completeness claim while a sign remains unresolved', () => {
+  const entry = partialExample();
+  entry.comparisonCertificate.status = 'complete';
+  expect(() => verifyAffineSignChain(entry)).toThrow(/incomplete/);
+});
+
+it('checks the exact unresolved indices and the rejected sign of a partial chain', () => {
+  const entry = partialExample();
+  entry.comparisonCertificate.unresolved = [1];
+  expect(() => verifyAffineSignChain(entry)).toThrow();
+  entry.comparisonCertificate.unresolved = [2];
+  entry.comparisonCertificate.steps[0].rejectedSign = 1;
+  expect(() => verifyAffineSignChain(entry)).toThrow();
+});
