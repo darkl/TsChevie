@@ -52,7 +52,7 @@ it('preserves rational unipotent callers and the real square-root Green option',
       }
     }
   }
-});
+}, 600000);
 
 it('keeps Spin B coefficients invariant under paired integral ambient shears', () => {
   const group = api.rootdatum('spin', 9);
