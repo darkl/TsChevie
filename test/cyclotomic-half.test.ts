@@ -50,7 +50,7 @@ describe('exact cyclotomic half-power coefficients', () => {
   });
   it('rejects invalid exponents and preserves frozen exact coefficients', () => {
     expect(() => new CyclotomicNumber(0, [1])).toThrow(/positive/);
-    expect(() => CyclotomicNumber.rootOfUnity(3).pow(-1)).toThrow(/nonnegative/);
+    expect(() => CyclotomicNumber.rootOfUnity(3).pow(0.5)).toThrow(/safe integer/);
     expect(() => new CyclotomicHalfPolynomial([1], 0.1)).toThrow(/half-integer/);
     expect(() => new CyclotomicHalfPolynomial([1], 0.5).toRationalPolynomial()).toThrow(/exact/);
     const p = new CyclotomicHalfPolynomial([0, 1, 0], -1);

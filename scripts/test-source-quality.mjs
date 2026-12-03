@@ -99,6 +99,40 @@ try {
      }`,
   );
   assert.deepEqual(publicTypeIssues(consumer), []);
+  await writeFile(
+    join(consumer, 'src/Value.ts'),
+    `export class Value {
+       check(n: number, b: bigint, ready: boolean): boolean {
+         if (n) { return true; }
+         while (b) { b--; }
+         for (; n; n--) { break; }
+         do { n--; } while (n % 2);
+         if (ready && n) { return true; }
+         if (n || ready) { return true; }
+         return !b;
+       }
+     }`,
+  );
+  assert.equal(
+    publicTypeIssues(consumer).filter((issue) => issue.rule === 'explicit numeric comparison')
+      .length,
+    7,
+  );
+  await writeFile(
+    join(consumer, 'src/Value.ts'),
+    `export class Value {
+       check(n: number, b: bigint, ready: boolean): boolean {
+         if (n !== 0) { return true; }
+         while (b !== 0n) { b--; }
+         for (; n !== 0; n--) { break; }
+         do { n--; } while (n % 2 !== 0);
+         if (ready && n !== 0) { return true; }
+         if (n !== 0 || ready) { return true; }
+         return b === 0n;
+       }
+     }`,
+  );
+  assert.deepEqual(publicTypeIssues(consumer), []);
 } finally {
   await rm(consumer, { recursive: true, force: true });
 }
@@ -106,5 +140,5 @@ try {
 const repository = fileURLToPath(new URL('../', import.meta.url));
 const result = auditSourceQuality(repository);
 console.log(
-  `Source quality passed: ${result.sources} source files, ${result.declarations} declaration files; public types, precise type regressions and control-flow conventions verified`,
+  `Source quality passed: ${result.sources} source files, ${result.declarations} declaration files; public types, precise type regressions, explicit numeric comparisons and control-flow conventions verified`,
 );

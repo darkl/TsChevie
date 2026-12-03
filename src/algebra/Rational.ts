@@ -150,7 +150,7 @@ export function gcd(a: bigint, b: bigint): bigint {
     b = -b;
   }
 
-  while (b) {
+  while (b !== 0n) {
     [a, b] = [b, a % b];
   }
 

@@ -372,9 +372,13 @@ A separate D₈ q=2 probe finds that the reference narrows `XTable` entries to
 `Int64` before the Weyl-character row transform. The PSO₁₆ identity entry is
 reported as `-5794825296738953491`; the independent flag-count product gives
 `12651918776970598125`, a difference of 2⁶⁴. This observation is recorded in
-`oracleLimitations`. Full D₈ characteristic-two tables are outside this fixture
-inventory. The TypeScript bigint regression checks the correct q=2 flag count
-and total unipotent class size for PSO, Spin and half-spin.
+`oracleLimitations`. A full symbolic D₈ export was also attempted, but the
+reference process terminated with exit code 137 before producing D₈ records.
+Complete coefficient parity for GreenTable and UnipotentValues in both column
+modes therefore remains unverified for D₈ in characteristic two; the numeric
+overflow observation is a separate limitation. The TypeScript bigint regression
+checks the correct q=2 flag count and total unipotent class size for PSO, Spin
+and half-spin.
 
 ```sh
 CHEVIE_JULIA_PROJECT=/path/to/pinned-fork npm run fixtures:classical-p2

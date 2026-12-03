@@ -6,7 +6,7 @@ import { LaurentPolynomial } from './LaurentPolynomial.js';
 import { RationalLaurentPolynomial, type ValuePolynomial } from './RationalLaurentPolynomial.js';
 import { Rational, integer, lcm } from './Rational.js';
 
-/** Sparse [integer exponent of sqrt(q), rational power-basis coordinates] terms. */
+/** One sparse [integer exponent of v=sqrt(q), rational power-basis coordinates] term. */
 export type CanonicalCyclotomicTerm = readonly [number, readonly string[]];
 /** Existing exact table polynomials that can be embedded without approximation. */
 export type CyclotomicHalfInput =
@@ -30,15 +30,18 @@ export class CyclotomicRadicalValue {
     let constant = CyclotomicNumber.of(a),
       coefficient = CyclotomicNumber.of(b);
     const root = new QuadraticNumber(0, 1, radicand);
+
     constant = constant.add(coefficient.mul(root.a));
     coefficient = coefficient.mul(root.b);
     this.a = constant;
     this.b = coefficient;
+
     if (coefficient.isZero) {
       this.radicand = 1n;
     } else {
       this.radicand = root.radicand;
     }
+
     Object.freeze(this);
   }
 
@@ -49,6 +52,7 @@ export class CyclotomicRadicalValue {
         'A radical coordinate remains; the value is not represented as an integer',
       );
     }
+
     return this.a.toBigInt();
   }
 
@@ -66,6 +70,7 @@ export class CyclotomicRadicalValue {
     if (this.b.isZero) {
       return this.a.toString();
     }
+
     return `(${this.a}) + (${this.b})*sqrt(${this.radicand})`;
   }
 }
@@ -75,32 +80,44 @@ export class CyclotomicHalfPolynomial {
   readonly coefficients: readonly CyclotomicNumber[];
   readonly valuation: number;
 
-  /** Create sum(coefficients[i]*q^(valuation+i/2)); trim outer zeros and require a safe half-integer valuation. */
+  /**
+   * Create sum(coefficients[i]*q^(valuation+i/2)) in ascending half-integral q powers.
+   * Coordinates embed in their exact cyclotomic fields; outer zero terms are removed.
+   * The zero polynomial has an empty coefficient array and valuation zero.
+   * @throws RangeError if twice any stored exponent is not a safe integer.
+   */
   constructor(coefficients: readonly CyclotomicNumberInput[], valuation: number = 0) {
     if (!Number.isSafeInteger(2 * valuation)) {
       throw new RangeError('Polynomial valuation must be a safe half-integer');
     }
+
     const a = coefficients.map(CyclotomicNumber.of);
     let first = 0,
       last = a.length;
+
     while (first < last && a[first].isZero) {
       first++;
     }
+
     while (last > first && a[last - 1].isZero) {
       last--;
     }
+
     this.coefficients = Object.freeze(a.slice(first, last));
+
     if (first === last) {
       this.valuation = 0;
     } else {
       this.valuation = valuation + first / 2;
     }
+
     if (
       !Number.isSafeInteger(2 * this.valuation) ||
       !Number.isSafeInteger(2 * this.valuation + this.coefficients.length)
     ) {
       throw new RangeError('Polynomial exponents exceed safe precision');
     }
+
     Object.freeze(this);
   }
 
@@ -109,22 +126,29 @@ export class CyclotomicHalfPolynomial {
     if (value instanceof CyclotomicHalfPolynomial) {
       return value;
     }
+
     if (value instanceof SquareRootLaurentPolynomial) {
       return new CyclotomicHalfPolynomial(value.coefficients, value.valuation);
     }
+
     let coefficients: readonly CyclotomicNumber[];
+
     if (value instanceof CyclotomicLaurentPolynomial) {
       coefficients = value.coefficients.map((c) => new CyclotomicNumber(3, [c.a, c.b]));
     } else {
       coefficients = value.coefficients.map(CyclotomicNumber.of);
     }
+
     const expanded: CyclotomicNumber[] = [];
+
     for (const c of coefficients) {
       if (expanded.length !== 0) {
         expanded.push(CyclotomicNumber.of(0));
       }
+
       expanded.push(c);
     }
+
     return new CyclotomicHalfPolynomial(expanded, value.valuation);
   }
 
@@ -143,14 +167,17 @@ export class CyclotomicHalfPolynomial {
     if (this.isZero) {
       return other;
     }
+
     if (other.isZero) {
       return this;
     }
+
     const first = Math.min(this.valuation, other.valuation);
     const last = Math.max(
       2 * this.valuation + this.coefficients.length,
       2 * other.valuation + other.coefficients.length,
     );
+
     return new CyclotomicHalfPolynomial(
       Array.from({ length: last - 2 * first }, (_, i) =>
         this.coefficient(first + i / 2).add(other.coefficient(first + i / 2)),
@@ -177,6 +204,7 @@ export class CyclotomicHalfPolynomial {
     if (this.isZero) {
       return new LaurentPolynomial([]);
     }
+
     if (
       this.coefficients.some(
         (c, i) => !c.isZero && (!c.isRational || (2 * this.valuation + i) % 2 !== 0),
@@ -184,15 +212,18 @@ export class CyclotomicHalfPolynomial {
     ) {
       throw new RangeError('These Green values require { exact: true }');
     }
+
     const coefficients = this.coefficients.filter((_, i) => i % 2 === 0).map((c) => c.toRational());
     const denominator = coefficients.reduce((d, c) => lcm(d, c.denominator), 1n);
     const numerator = new LaurentPolynomial(
       coefficients.map((c) => c.numerator * (denominator / c.denominator)),
       this.valuation,
     );
+
     if (denominator === 1n) {
       return numerator;
     }
+
     return new RationalLaurentPolynomial(numerator, denominator);
   }
 
@@ -201,6 +232,7 @@ export class CyclotomicHalfPolynomial {
     if (this.coefficients.some((c) => !c.isRational)) {
       throw new RangeError('Cyclotomic Green coefficients require { exact: true }');
     }
+
     return new SquareRootLaurentPolynomial(
       this.coefficients.map((c) => c.toRational()),
       this.valuation,
@@ -210,41 +242,58 @@ export class CyclotomicHalfPolynomial {
   /** Evaluate at positive integer q as exact cyclotomic a+b*sqrt(d), including negative Laurent powers. */
   evaluate(value: number | bigint): CyclotomicRadicalValue {
     const q = integer(value);
+
     if (q <= 0n) {
       throw new RangeError('Half-power specialization requires a positive integer');
     }
+
     let a = CyclotomicNumber.of(0),
       b = CyclotomicNumber.of(0);
+
     for (let i = 0; i < this.coefficients.length; i++) {
       const exponent = 2 * this.valuation + i,
         power = Math.floor(exponent / 2);
       let scale: Rational;
+
       if (power < 0) {
         scale = new Rational(1n, q ** BigInt(-power));
       } else {
         scale = new Rational(q ** BigInt(power));
       }
+
       const term = this.coefficients[i].mul(scale);
+
       if (exponent % 2 === 0) {
         a = a.add(term);
       } else {
         b = b.add(term);
       }
     }
+
     return new CyclotomicRadicalValue(a, b, q);
   }
 
-  /** Canonical sparse v terms in the specified Phi_order power basis, with reduced rational strings and no zeros. */
+  /**
+   * Return sparse terms sorted by integer exponent of v=sqrt(q), omitting zeros.
+   * Each coefficient uses the same Phi_order power basis with reduced rational
+   * strings and positive denominators. The zero polynomial returns an empty array.
+   * @throws RangeError if a nonzero coefficient cannot embed into the requested order.
+   */
   toCanonical(order: number): readonly CanonicalCyclotomicTerm[] {
     return this.coefficients.flatMap((c, i) => {
       if (c.isZero) {
         return [];
       }
+
       return [[2 * this.valuation + i, c.toCanonical(order)] as const];
     });
   }
 
-  /** Serialize dense cyclotomic coefficients with an integer v valuation and exponent denominator two. */
+  /**
+   * Serialize dense cyclotomic coordinates in ascending powers of v=sqrt(q).
+   * The serialized valuation is twice the public q valuation; exponentDenominator
+   * is two. Coefficients retain their own represented cyclotomic orders.
+   */
   toJSON(): {
     coefficients: readonly ReturnType<CyclotomicNumber['toJSON']>[];
     valuation: number;

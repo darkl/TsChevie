@@ -337,7 +337,7 @@ export function classicalFourier(
           const intersection = [...a.subset].filter((x) => b.subset.has(x)).length;
           let sign = 1n;
 
-          if (intersection % 2) {
+          if (intersection % 2 !== 0) {
             sign = -1n;
           }
 

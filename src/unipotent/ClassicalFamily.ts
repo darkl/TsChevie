@@ -105,7 +105,6 @@ function valueData(input: ClassicalFamilyData): ClassicalValues {
 
     return {
       ss,
-      weyl,
       factors,
       X,
       green: Object.freeze(
@@ -168,6 +167,7 @@ function valueData(input: ClassicalFamilyData): ClassicalValues {
     }
 
     almostRows.push(...rows);
+
     const shift = (rank - piece.ss.relativeRank) / 2;
 
     return piece.X.map((row) =>
@@ -183,6 +183,7 @@ function valueData(input: ClassicalFamilyData): ClassicalValues {
     unipotent,
     classSizes: Object.freeze(classSizes),
   });
+
   cache.set(data, result);
 
   return result;
@@ -240,6 +241,7 @@ export abstract class ClassicalUnipotentFamily
     // constructing relative Weyl character matrices and polynomial factorizations.
     const data = createSpringer();
     let input: ClassicalFamilyData | undefined;
+
     this.familyData = () => (input ??= createData(data));
     this.geometricClasses = data.classes;
     this.rationalClasses = Object.freeze(

@@ -82,7 +82,7 @@ function ribbonHeight(outer: readonly number[], inner: readonly number[]): numbe
     }
   }
 
-  if (!cells.size) {
+  if (cells.size === 0) {
     return undefined;
   }
 
@@ -171,8 +171,8 @@ export function symmetricCharacter(
   partition: readonly number[],
   cycles: readonly number[],
 ): bigint {
-  if (!cycles.length) {
-    if (partition.length) {
+  if (cycles.length === 0) {
+    if (partition.length !== 0) {
       return 0n;
     } else {
       return 1n;
@@ -191,7 +191,7 @@ export function symmetricCharacter(
   for (const { inner, height } of rimHooks(partition, cycles[0])) {
     let sign = -1n;
 
-    if (height % 2) {
+    if (height % 2 !== 0) {
       sign = 1n;
     }
 

@@ -152,7 +152,7 @@ export class RootDatum {
     this.rootdec = freezeMatrix(decompositions);
     let roots: Matrix = [];
 
-    if (decompositions.length) {
+    if (decompositions.length !== 0) {
       roots = multiply(decompositions, simpleRoots);
     }
 
@@ -296,7 +296,7 @@ function generateRoots(
       const height =
         positive[i].reduce((a, b) => a + b, 0) - positive[j].reduce((a, b) => a + b, 0);
 
-      if (height) {
+      if (height !== 0) {
         return height;
       }
 

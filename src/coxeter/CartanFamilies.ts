@@ -311,7 +311,7 @@ export function identifyComponents(m: Matrix): CartanComponent[] {
 
       for (const i of indices) {
         for (let j = 0; j < m.length; j++) {
-          if (i !== j && m[i][j] && !seen.has(j)) {
+          if (i !== j && m[i][j] !== 0 && !seen.has(j)) {
             seen.add(j);
             indices.push(j);
           }

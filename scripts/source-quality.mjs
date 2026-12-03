@@ -119,7 +119,7 @@ export function sourceIssues(file, text, checkStyle = true) {
     if (
       (ts.isCallExpression(node) || ts.isNewExpression(node)) &&
       node.expression.getText() === 'Array' &&
-      !node.typeArguments?.length
+      (node.typeArguments?.length ?? 0) === 0
     ) {
       report(node, 'typed array construction');
     }
@@ -156,7 +156,7 @@ export function sourceIssues(file, text, checkStyle = true) {
   return issues;
 }
 
-/** Audit re-exported public signatures and inferred call results throughout the source tree. */
+/** Audit public signatures, inferred types and typed control flow throughout the source tree. */
 export function publicTypeIssues(root) {
   const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
   const entries = Object.values(manifest.exports).map((target) =>
@@ -215,7 +215,7 @@ export function publicTypeIssues(root) {
     for (const exported of checker.getExportsOfModule(module)) {
       let symbol = exported;
 
-      if (symbol.flags & ts.SymbolFlags.Alias) {
+      if ((symbol.flags & ts.SymbolFlags.Alias) !== 0) {
         symbol = checker.getAliasedSymbol(symbol);
       }
 
@@ -252,7 +252,7 @@ export function publicTypeIssues(root) {
 
     seenTypes.add(type);
 
-    if (type.flags & ts.TypeFlags.Any) {
+    if ((type.flags & ts.TypeFlags.Any) !== 0) {
       return true;
     }
 
@@ -260,13 +260,51 @@ export function publicTypeIssues(root) {
       return type.types.some((part) => containsAny(part, seenTypes));
     }
 
-    if (type.flags & ts.TypeFlags.Object && type.objectFlags & ts.ObjectFlags.Reference) {
+    if (
+      (type.flags & ts.TypeFlags.Object) !== 0 &&
+      (type.objectFlags & ts.ObjectFlags.Reference) !== 0
+    ) {
       return checker.getTypeArguments(type).some((part) => containsAny(part, seenTypes));
     }
 
     return false;
   };
+  // Boolean contexts must state which numeric value they test. Resolve the type
+  // so predicates, optional objects and string presence checks stay distinct.
+  const numericCondition = (node) => {
+    const type = checker.getTypeAtLocation(node);
+
+    if ((type.flags & (ts.TypeFlags.NumberLike | ts.TypeFlags.BigIntLike)) !== 0) {
+      report(node, 'explicit numeric comparison');
+    }
+
+    if (ts.isParenthesizedExpression(node)) {
+      numericCondition(node.expression);
+    }
+
+    if (
+      ts.isBinaryExpression(node) &&
+      [ts.SyntaxKind.AmpersandAmpersandToken, ts.SyntaxKind.BarBarToken].includes(
+        node.operatorToken.kind,
+      )
+    ) {
+      numericCondition(node.left);
+      numericCondition(node.right);
+    }
+  };
   const inferredResults = (node) => {
+    if (ts.isIfStatement(node) || ts.isWhileStatement(node) || ts.isDoStatement(node)) {
+      numericCondition(node.expression);
+    }
+
+    if ((ts.isForStatement(node) || ts.isConditionalExpression(node)) && node.condition) {
+      numericCondition(node.condition);
+    }
+
+    if (ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.ExclamationToken) {
+      numericCondition(node.operand);
+    }
+
     if (
       (ts.isCallExpression(node) || ts.isNewExpression(node)) &&
       containsAny(checker.getTypeAtLocation(node))
@@ -311,7 +349,7 @@ export function auditSourceQuality(root) {
 
   issues.push(...publicTypeIssues(root));
 
-  if (issues.length) {
+  if (issues.length !== 0) {
     throw new Error(issues.map(({ file, line, rule }) => `${file}:${line}: ${rule}`).join('\n'));
   }
 

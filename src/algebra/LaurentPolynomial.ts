@@ -170,14 +170,14 @@ export class LaurentPolynomial {
       b: LaurentPolynomial = this,
       result = ONE;
 
-    while (n) {
-      if (n % 2) {
+    while (n !== 0) {
+      if (n % 2 !== 0) {
         result = result.mul(b);
       }
 
       n = Math.floor(n / 2);
 
-      if (n) {
+      if (n !== 0) {
         b = b.mul(b);
       }
     }
@@ -210,7 +210,7 @@ export class LaurentPolynomial {
     for (let i = length - 1; i >= 0; i--) {
       const c = rest[i + b.coefficients.length - 1];
 
-      if (c % lead) {
+      if (c % lead !== 0n) {
         throw new RangeError('Polynomial quotient has a nonintegral coefficient');
       }
 
@@ -281,7 +281,7 @@ export class LaurentPolynomial {
       const c = this.coefficients[i],
         exponent = i + this.valuation;
 
-      if (!c) {
+      if (c === 0n) {
         continue;
       }
 
@@ -292,10 +292,10 @@ export class LaurentPolynomial {
         absolute = -c;
         separator = '-';
 
-        if (terms.length) {
+        if (terms.length !== 0) {
           separator = ' - ';
         }
-      } else if (terms.length) {
+      } else if (terms.length !== 0) {
         separator = ' + ';
       }
 

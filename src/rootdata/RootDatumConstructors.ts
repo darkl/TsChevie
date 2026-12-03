@@ -80,7 +80,7 @@ function dimension(n: number, min: number = 1): number {
 function even(n: number, min: number = 2): number {
   dimension(n, min);
 
-  if (n % 2) {
+  if (n % 2 !== 0) {
     throw new RangeError('This root datum requires an even dimension');
   }
 
@@ -160,7 +160,7 @@ const split: Record<SplitRootDatumName, SplitFactory> = {
       r = lowerDifferences(d),
       cr = r.map((row) => [...row]);
 
-    if (n % 2) {
+    if (n % 2 !== 0) {
       cr[0][0] = 2;
     } else {
       r[0][1] = 1;
@@ -174,7 +174,7 @@ const split: Record<SplitRootDatumName, SplitFactory> = {
     dimension(n, 3);
     let type = 'D';
 
-    if (n % 2) {
+    if (n % 2 !== 0) {
       type = 'B';
     }
 
@@ -185,7 +185,7 @@ const split: Record<SplitRootDatumName, SplitFactory> = {
     dimension(n, 3);
     let type = 'D';
 
-    if (n % 2) {
+    if (n % 2 !== 0) {
       type = 'C';
     }
 
@@ -215,7 +215,7 @@ const split: Record<SplitRootDatumName, SplitFactory> = {
     let r = differences(d + 1),
       cr = r.map((row) => [...row]);
 
-    if (n % 2) {
+    if (n % 2 !== 0) {
       r[0][0] = 0;
       cr[0][1] = -2;
     } else {
@@ -232,7 +232,7 @@ const split: Record<SplitRootDatumName, SplitFactory> = {
   halfspin: (n) => {
     dimension(n, 8);
 
-    if (n % 4) {
+    if (n % 4 !== 0) {
       throw new RangeError('Halfspin dimension must be divisible by four');
     }
 
@@ -272,7 +272,7 @@ const split: Record<SplitRootDatumName, SplitFactory> = {
     dimension(n, 2);
     dimension(q);
 
-    if (n % q) {
+    if (n % q !== 0) {
       throw new RangeError('slmod parameter must divide the dimension');
     }
 

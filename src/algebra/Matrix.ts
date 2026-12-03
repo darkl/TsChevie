@@ -169,7 +169,7 @@ export function matrixPower(m: Matrix, exponent: number): number[][] {
 
     n = Math.floor(n / 2);
 
-    if (n) {
+    if (n !== 0) {
       base = multiply(base, base);
     }
   }

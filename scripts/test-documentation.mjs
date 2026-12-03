@@ -43,11 +43,17 @@ await withInstalledPackage(async (consumer) => {
   for (const file of files) {
     const markdown = await readFile(join(installed, file), 'utf8');
     for (const match of markdown.matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)) {
-      if (/^[a-z]+:/i.test(match[1])) continue;
+      if (/^[a-z]+:/i.test(match[1])) {
+        continue;
+      }
+
       const [path, fragment] = match[1].split('#');
-      const target = path
-        ? resolve(installed, dirname(file), decodeURIComponent(path))
-        : join(installed, file);
+      let target = join(installed, file);
+
+      if (path) {
+        target = resolve(installed, dirname(file), decodeURIComponent(path));
+      }
+
       const contents = await readFile(target, 'utf8');
       if (fragment) {
         const slug = (heading) =>
@@ -71,7 +77,10 @@ await withInstalledPackage(async (consumer) => {
     const fences = [...markdown.matchAll(/^```(\w*)\n([\s\S]*?)^```/gm)];
     for (let index = 0; index < fences.length; index++) {
       const [, language, code] = fences[index];
-      if (language !== 'js') continue;
+      if (language !== 'js') {
+        continue;
+      }
+
       const expected = fences[index + 1];
       assert.equal(
         expected?.[1],
@@ -93,7 +102,7 @@ await withInstalledPackage(async (consumer) => {
   // Each @example finishes with an expression and its expected value after //.
   // The preceding lines may declare local variables. Both expressions use the installed API.
   const imports =
-    'Rational, QuadraticNumber, LaurentPolynomial, Coxeter, bruhat, rootdatum, Frobenius, greenTable, unipotentClasses, unipotentCharacters, cyclotomicUnipotentValues';
+    'Rational, QuadraticNumber, CyclotomicNumber, LaurentPolynomial, Coxeter, bruhat, rootdatum, Frobenius, greenTable, unipotentClasses, unipotentCharacters, cyclotomicUnipotentValues';
   const assertions = [];
   for (const record of source.documentation) {
     for (const example of record.examples) {

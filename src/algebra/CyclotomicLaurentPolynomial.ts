@@ -186,14 +186,14 @@ export class CyclotomicLaurentPolynomial {
       base: CyclotomicLaurentPolynomial = this,
       result = ONE;
 
-    while (n) {
-      if (n % 2) {
+    while (n !== 0) {
+      if (n % 2 !== 0) {
         result = result.mul(base);
       }
 
       n = Math.floor(n / 2);
 
-      if (n) {
+      if (n !== 0) {
         base = base.mul(base);
       }
     }
@@ -317,10 +317,10 @@ export class CyclotomicLaurentPolynomial {
           absolute = c.a.neg();
           separator = '-';
 
-          if (terms.length) {
+          if (terms.length !== 0) {
             separator = ' - ';
           }
-        } else if (terms.length) {
+        } else if (terms.length !== 0) {
           separator = ' + ';
         }
 
@@ -340,13 +340,13 @@ export class CyclotomicLaurentPolynomial {
 
         if (monomial) {
           term = `(${c})*${monomial}`;
-        } else if (terms.length) {
+        } else if (terms.length !== 0) {
           term = `(${c})`;
         } else {
           term = String(c);
         }
 
-        if (terms.length) {
+        if (terms.length !== 0) {
           terms.push(` + ${term}`);
         } else {
           terms.push(term);

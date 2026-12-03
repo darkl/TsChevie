@@ -128,14 +128,14 @@ export class Cyclotomic3 {
 
     let result = ONE;
 
-    while (n) {
-      if (n % 2) {
+    while (n !== 0) {
+      if (n % 2 !== 0) {
         result = result.mul(base);
       }
 
       n = Math.floor(n / 2);
 
-      if (n) {
+      if (n !== 0) {
         base = base.mul(base);
       }
     }

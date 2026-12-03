@@ -146,8 +146,12 @@ export function verifyUnitaryCase(api, entry, kind) {
   );
   const canon = (x) => canonicalUnitaryPolynomial(api, x, entry);
   const actual = table.scalar.map((row) => row.map(canon));
-  assert.deepEqual(actual, entry[kind]);
-  assert.deepEqual(table.cardClass.map(canon), entry.classSizes);
+  const expectedTable = entry[kind].map((row) => row.map(canon));
+  const expectedSizes = entry.classSizes.map(canon);
+  assert.deepEqual(entry[kind], expectedTable, 'Noncanonical oracle table terms');
+  assert.deepEqual(entry.classSizes, expectedSizes, 'Noncanonical oracle class sizes');
+  assert.deepEqual(actual, expectedTable);
+  assert.deepEqual(table.cardClass.map(canon), expectedSizes);
   // Inverse character transform checks every local-system column, including
   // complex cyclic characters and the sign-first C2 convention.
   const local = actual.map((row) =>
@@ -173,7 +177,9 @@ export function verifyUnitaryCase(api, entry, kind) {
   if (kind === 'green') {
     expected = entry.localGreen;
   }
-  assert.deepEqual(local, expected);
+  const expectedLocal = expected.map((row) => row.map(canon));
+  assert.deepEqual(expected, expectedLocal, 'Noncanonical oracle local-system terms');
+  assert.deepEqual(local, expectedLocal);
   assert.deepEqual(
     entry.localSystemNames,
     entry.localSystems.map(

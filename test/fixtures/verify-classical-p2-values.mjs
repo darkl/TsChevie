@@ -142,7 +142,9 @@ export function verifyClassicalP2Case(api, entry, kind) {
     coefficients = 0,
     numericEntries = 0;
   const compare = (actual, expected) => {
-    assert.deepEqual(canonicalHalfPolynomial(actual), expected);
+    const canonical = canonicalHalfPolynomial(expected);
+    assert.deepEqual(expected, canonical, 'Noncanonical oracle terms');
+    assert.deepEqual(canonicalHalfPolynomial(actual), canonical);
     polynomials++;
     coefficients += expected.length;
   };
@@ -162,7 +164,9 @@ export function verifyClassicalP2Case(api, entry, kind) {
     expectedLocal = entry.localGreen;
   }
 
-  assert.deepEqual(local, expectedLocal);
+  const canonicalLocal = expectedLocal.map((row) => row.map(canonicalHalfPolynomial));
+  assert.deepEqual(expectedLocal, canonicalLocal, 'Noncanonical oracle local-system terms');
+  assert.deepEqual(local, canonicalLocal);
   polynomials += local.flat().length;
   coefficients += expectedLocal.flat().reduce((s, p) => s + p.length, 0);
   assert.deepEqual(

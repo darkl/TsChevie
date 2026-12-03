@@ -103,6 +103,7 @@ export class UnipotentClasses {
     }
 
     validateCharacteristic(characteristic);
+
     let registry = families;
 
     if (coset) {
@@ -119,6 +120,7 @@ export class UnipotentClasses {
     }
 
     const provider = create(group, characteristic, coset);
+
     providers.set(this, provider);
     this.group = group;
 
@@ -373,7 +375,7 @@ export interface SymbolicValueTable extends ValueTableLabels {
    * Evaluate every entry and rational class size at the prime power q=p^f.
    * Return bigint values and retain the row/column labels of this symbolic table.
    * @throws RangeError for a non-prime-power or unsafe field size, incompatible characteristic,
-   * or a G2 residue that disagrees with this table's qMod3 branch.
+   * or a unitary central-character/G2 residue branch incompatible with this table.
    */
   specialize(fieldSize: number | bigint): NumericValueTable;
 }
@@ -436,6 +438,7 @@ function valueProvider(
   if (fieldSize === undefined) {
     return providers.get(uc)!.valueProvider();
   }
+
   return providers.get(uc)!.valueProvider(finiteField(fieldSize, uc.characteristic));
 }
 
@@ -447,6 +450,7 @@ function branchLabels(fieldBranch?: bigint): Pick<ValueTableLabels, 'fieldBranch
   if (fieldBranch === undefined) {
     return {};
   }
+
   return { fieldBranch };
 }
 
@@ -455,6 +459,7 @@ function numericLabels(
   field: FiniteField,
 ): Omit<NumericValueTable, 'scalar'> {
   valueProvider(table.uc, table.fieldBranch).validateField(field, table.qMod3);
+
   let residueLabels: Pick<ValueTableLabels, 'qMod3'> = {};
 
   if (table.qMod3 !== undefined) {
@@ -757,6 +762,7 @@ function symbolicExact(
   const provider = valueProvider(uc, options.fieldSize);
   const metadata = labels(uc, provider, 'green', options.qMod3);
   let scalar: readonly (readonly CyclotomicHalfPolynomial[])[];
+
   if (provider.exactTable) {
     scalar = provider.exactTable('green', metadata.qMod3);
   } else {
@@ -764,6 +770,7 @@ function symbolicExact(
       .table('green', metadata.qMod3)
       .map((row) => row.map(CyclotomicHalfPolynomial.of));
   }
+
   const table: ExactSymbolicValueTable = {
     ...metadata,
     scalar: freezeRows(scalar),
@@ -771,6 +778,7 @@ function symbolicExact(
     specialize: (size: number | bigint): ExactNumericValueTable =>
       specializeExact(table, finiteField(size, uc.characteristic)),
   };
+
   return Object.freeze(table);
 }
 
@@ -781,13 +789,16 @@ function exactGreenTable(
   if (typeof parameter === 'object') {
     return symbolicExact(classRecord(input), parameter);
   }
+
   const field = inputField(input, parameter);
   const uc = numericClassRecord(input, field);
   const options: ExactValueTableOptions = { exact: true, fieldSize: field.q };
   const residue = valueProvider(uc, field.q).residue(field);
+
   if (residue !== undefined) {
     return specializeExact(symbolicExact(uc, { ...options, qMod3: residue }), field);
   }
+
   return specializeExact(symbolicExact(uc, options), field);
 }
 
@@ -844,7 +855,9 @@ export function greenTable(
 /**
  * Compute generalized Green functions with arbitrary cyclotomic coefficients and half-integral q powers.
  * For unitary isogenies, fieldSize selects the central-character branch while leaving q formal.
- * The exact coefficient basis can be fixed with each scalar's toCanonical(order) method.
+ * Each scalar's toCanonical(order) returns sparse integer exponents in v=sqrt(q),
+ * with rational coordinates in the chosen Phi_order power basis. The order must
+ * be a multiple of every represented coefficient order.
  * @throws RangeError for unsupported forms, invalid fields or incompatible characteristic.
  * @example greenTable(rootdatum("su", 6), {exact:true, fieldSize:5}).columnNames.length; // 20
  */
@@ -853,7 +866,13 @@ export function greenTable(
   options: ExactValueTableOptions,
 ): ExactSymbolicValueTable;
 
-/** Evaluate generalized Green values exactly as cyclotomic a+b*sqrt(d), retaining rational class sizes and branch labels. */
+/**
+ * Evaluate generalized Green functions at the prime power fieldSize=p^f as exact
+ * cyclotomic a+b*sqrt(d), with the positive real square root and bigint class sizes.
+ * A group input selects its characteristic from the field; a supplied class record
+ * retains its characteristic. Row, rational-class and branch labels are preserved.
+ * @throws RangeError for an invalid field, incompatible characteristic or unsupported form.
+ */
 export function greenTable(
   input: ValueInput,
   fieldSize: number | bigint,
@@ -879,9 +898,11 @@ export function greenTable(
   if (typeof parameter === 'object' && parameter.exact === true) {
     return exactGreenTable(input, parameter);
   }
+
   if (options?.exact === true && (typeof parameter === 'number' || typeof parameter === 'bigint')) {
     return exactGreenTable(input, parameter);
   }
+
   if (typeof parameter === 'object' && parameter.squareRoots === true) {
     return squareRootGreenTable(input, parameter);
   }

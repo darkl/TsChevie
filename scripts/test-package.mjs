@@ -57,6 +57,16 @@ assert.equal(values.unipotentValues(api.rootdatum('u',6),2).columnNames.length,1
 assert.equal(values.unipotentValues(api.rootdatum('su',6),2).columnNames.length,15);
 assert.equal(api.CyclotomicNumber,values.CyclotomicNumber);
 assert.equal(api.CyclotomicHalfPolynomial,values.CyclotomicHalfPolynomial);
+const z5 = values.CyclotomicNumber.rootOfUnity(5);
+assert.deepEqual(api.CyclotomicNumber.of(1).div(z5.add(1)).toCanonical(5), ['0', '-1', '0', '-1']);
+assert.equal(z5.add(2).pow(-3).mul(z5.add(2).pow(3)).toBigInt(), 1n);
+assert.deepEqual(
+  values.CyclotomicNumber.rootOfUnity(3).div(api.CyclotomicNumber.rootOfUnity(4)).toJSON(),
+  { order: 12, coefficients: ['0', '1', '0', '0'] },
+);
+assert.throws(() => z5.div(new api.CyclotomicNumber(5, [1, 1, 1, 1, 1])), /division by zero/);
+assert.throws(() => api.CyclotomicNumber.of(0).pow(-1), /division by zero/);
+
 const BC=api.greenTable(api.rootdatum('psp',4),3);
 assert.deepEqual(BC.scalar[0],[10n,4n,160n,16n,1n]);
 assert.equal(BC.cardClass.reduce((s,x)=>s+x,0n),3n**8n);
@@ -159,6 +169,12 @@ const unitaryEntry:import('tschevie').CyclotomicHalfPolynomial=unitaryTable.scal
 const unitaryNumeric:import('tschevie/unipotent').ExactNumericValueTable=greenTable(rootdatum('su',6),5,{exact:true});
 const unitaryExactValue:import('tschevie').CyclotomicRadicalValue=unitaryNumeric.scalar[0][0];
 const coefficient:import('tschevie').CyclotomicNumber=unitaryExactValue.a;
+const cyclotomicQuotient: import('tschevie/unipotent').CyclotomicNumber = coefficient.div(new Rational(2, 3));
+const negativePower: import('tschevie').CyclotomicNumber = cyclotomicQuotient.pow(-2);
+// @ts-expect-error Divisors must be exact scalars, not strings.
+coefficient.div('2/3');
+// @ts-expect-error Integer exponents use the safe-number contract.
+coefficient.pow(-2n);
 const unitaryBranch:bigint|undefined=unitaryTable.fieldBranch;
 const unitaryRational:SymbolicValueTable=unipotentValues(rootdatum('su',6),{fieldSize:2});
 // @ts-expect-error The exact scalar mode preserves cyclotomic/radical values.

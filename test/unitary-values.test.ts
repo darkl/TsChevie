@@ -79,6 +79,30 @@ it('canonicalizes rational signs and duplicate Laurent terms independently of or
   ).toEqual([[2, ['1']]]);
 });
 
+it('uses the same exact basis for equivalent cyclotomic fields and negative Laurent powers', () => {
+  const entry = fixture.cases.find(
+    (e) => e.family === 'su' && e.dimension === 6 && e.fieldBranch === 5,
+  );
+  const polynomial = new api.CyclotomicHalfPolynomial(
+    [new api.CyclotomicNumber(3, [0, 0, 1]), 0, api.CyclotomicNumber.rootOfUnity(6)],
+    -0.5,
+  );
+  const reordered = [
+    [1, ['0', '-2/-4']],
+    [-1, ['0', '-2/2']],
+    [1, ['0', '1/2']],
+    [0, ['0', '0/7']],
+  ];
+
+  expect(canonicalUnitaryPolynomial(api, polynomial, entry)).toEqual(
+    canonicalUnitaryPolynomial(api, reordered, entry),
+  );
+  expect(canonicalUnitaryPolynomial(api, polynomial, entry)).toEqual([
+    [-1, ['0', '-1']],
+    [1, ['0', '1']],
+  ]);
+});
+
 it('keeps unitary branches symbolic and checks specialization compatibility', () => {
   const group = api.rootdatum('su', 6);
   const table = api.greenTable(group, { exact: true, fieldSize: 2 });

@@ -43,6 +43,34 @@ strings are for reading; oracle parity uses the
 The lowercase `greentable`, `unipotentvalues` and `unipotentclasses` aliases
 have the same behavior and overloads as their camel-case names.
 
+## Exact cyclotomic scalars
+
+`CyclotomicNumber` represents Q(ζₙ) in the power basis modulo the cyclotomic
+polynomial Φₙ, with exact rational coordinates. `add`, `sub`, `mul` and `div`
+embed mixed orders into their least common multiple; `pow` accepts safe integer
+exponents, including negative ones. Dividing by zero or raising zero to a
+negative power raises `RangeError`. Use `Rational` for fractional inputs.
+
+```js
+import { CyclotomicNumber } from 'tschevie';
+
+const z = CyclotomicNumber.rootOfUnity(5);
+console.log(CyclotomicNumber.of(1).div(z.add(1)).toCanonical(5).join(', '));
+console.log(z.add(2).pow(-3).mul(z.add(2).pow(3)).toBigInt().toString());
+```
+
+```text
+0, -1, 0, -1
+1
+```
+
+`toCanonical(order)` uses a common declared basis for exact comparisons;
+`toJSON()` retains the stored order and coordinates. `Cyclotomic3` provides the
+compact `(a,b)` representation of a+bζ₃ used by characteristic-3 G₂, with its
+existing `{a,b}` serialization. `CyclotomicHalfPolynomial` uses general
+cyclotomic coefficients for unitary Green values and retains half-integral q
+powers; its canonical exponents are integers in v=√q.
+
 ## Table axes and labels
 
 `scalar[row][column]` is the value, and `cardClass[column]` is the rational

@@ -79,8 +79,8 @@ class PrimeField {
   pow(a: number, n: number): number {
     let r = 1;
 
-    while (n) {
-      if (n % 2) {
+    while (n !== 0) {
+      if (n % 2 !== 0) {
         r = this.mul(r, a);
       }
 
@@ -116,7 +116,7 @@ function inverse(a: bigint, m: bigint): bigint {
     v = 0n;
   a = ((a % m) + m) % m;
 
-  while (b) {
+  while (b !== 0n) {
     const t = a / b;
     [a, b] = [b, a - t * b];
     [u, v] = [v, u - t * v];
@@ -268,7 +268,7 @@ function interpolate(nodes: number[], values: number[][], f: PrimeField): number
 
   for (let j = 0; j < count; j++) {
     for (let k = 0; k < width; k++) {
-      if (dd[j][k]) {
+      if (dd[j][k] !== 0) {
         for (let e = 0; e < basis.length; e++) {
           result[k][e] = f.add(result[k][e], f.mul(dd[j][k], basis[e]));
         }
@@ -419,7 +419,7 @@ export function greenFactorization(
     throw new RangeError('Green degree bound must include every diagonal normalization');
   }
 
-  if (!n) {
+  if (n === 0) {
     return Object.freeze({ X: Object.freeze([]), Y: Object.freeze([]) });
   }
 
