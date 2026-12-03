@@ -103,7 +103,12 @@ assert.deepEqual(twisted.classes.find(c=>c.dimBu===0).componentGroupInvariantFac
 assert.equal(values.greenTable(twisted).scalar.length,28);
 assert.equal(values.unipotentValues(twisted).scalar.length,20);
 assert.equal(values.greenTable(api.rootdatum('pso-',8),4).scalar.length,10);
-assert.throws(()=>values.unipotentValues(api.rootdatum('pso-',8),4),/unipotent.*odd characteristic/i);
+const evenTwisted = values.unipotentValues(api.rootdatum('pso-',8),4);
+assert.equal(evenTwisted.scalar.length,10);
+const evenCuspidal = evenTwisted.rowNames.indexOf('(1,2,3|0)');
+assert.deepEqual(['62(11)','62(2)'].map(name=>evenTwisted.scalar[evenCuspidal][evenTwisted.columnNames.indexOf(name)]),[8n,-8n]);
+assert.equal(values.unipotentValues(api.rootdatum('spin-',10),2).scalar.length,20);
+assert.throws(()=>values.unipotentValues(api.rootdatum('pso-',12),4),/verified in ranks 4 and 5/);
 const triality=api.rootdatum('3D4');
 assert.equal(values.greenTable(triality,3).scalar.length,7);
 const trialityGreen=values.greenTable(triality,2);

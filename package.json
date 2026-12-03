@@ -71,7 +71,8 @@
     "fixtures:unitary": "node scripts/generate-unitary-fixtures.mjs",
     "fixtures:classical-p2": "node scripts/generate-classical-p2-fixtures.mjs",
     "fixtures:twisted-d": "node scripts/generate-twisted-d-fixtures.mjs",
-    "fixtures:triality": "node scripts/generate-triality-fixtures.mjs"
+    "fixtures:triality": "node scripts/generate-triality-fixtures.mjs",
+    "fixtures:even-twisted-d": "node scripts/generate-even-twisted-d-fixtures.mjs"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

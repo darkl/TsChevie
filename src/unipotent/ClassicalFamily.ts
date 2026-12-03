@@ -161,9 +161,10 @@ function valueData(input: ClassicalFamilyData): ClassicalValues {
 
     const symbols = input.symbols,
       fourier = input.fourier ?? classicalFourier(symbols);
-    // In the supported split characteristic-two tables every Springer series
-    // restricts nontrivially to unipotent elements. In odd characteristic the
-    // providers select only the principal series. Cuspidal-Levi shifts are integral;
+    // In the supported characteristic-two tables every Springer series
+    // restricts nontrivially to unipotent elements, including the verified
+    // order-two D twists. In odd characteristic the providers select only the
+    // principal series. Cuspidal-Levi shifts are integral;
     // retain their q-powers before applying the same Fourier transform.
     const almostRows: number[] = [];
     const almostValues = pieces.flatMap((piece, seriesIndex) => {

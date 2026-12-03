@@ -22,12 +22,22 @@ it('pins full labeled twisted-D tables and separate characteristic-two API resul
 for (const entry of fixture.cases) {
   for (const kind of ['green', 'unipotent'] as const) {
     if (kind === 'unipotent' && entry.characteristic === 2) {
-      it(`${entry.family}${entry.dimension} keeps the characteristic-two unipotent gap explicit`, () => {
+      it(`${entry.family}${entry.dimension} distinguishes the Julia diagnostic from independently verified support`, () => {
         const coset = twistedDGroup(api, entry);
-        expect(() => api.unipotentValues(api.unipotentClasses(coset, 2))).toThrow(
-          /unipotent.*odd characteristic/i,
+        expect(entry.unipotentErrors).toEqual(
+          Array(2).fill('unipotent values for 2D require odd characteristic'),
         );
-        expect(() => api.unipotentValues(coset, 4)).toThrow(/unipotent.*odd characteristic/i);
+
+        if (entry.rank <= 5) {
+          expect(api.unipotentValues(api.unipotentClasses(coset, 2)).rowNames).toEqual(
+            entry.unipotentRowNames,
+          );
+        } else {
+          expect(() => api.unipotentValues(api.unipotentClasses(coset, 2))).toThrow(
+            /verified in ranks 4 and 5/,
+          );
+          expect(() => api.unipotentValues(coset, 4)).toThrow(/verified in ranks 4 and 5/);
+        }
       });
     } else {
       it(`${entry.family}${entry.dimension} p=${entry.characteristic} ${kind}: exact full tables in both column conventions`, () => {

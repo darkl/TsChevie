@@ -925,15 +925,16 @@ export function greenTable(
  * Compute symbolic unipotent-character values on rational unipotent classes over Q[q,q^-1].
  * Rows are unipotent characters and columns are the same rational classes as greenTable.
  * Includes unitary A across isogenies, split Sp in odd characteristic (including Sp2=SL2),
- * odd-characteristic order-two D for SO and connected-center forms, and triality
- * including the adjoint and simply connected forms in every characteristic.
- * In split classical and triality characteristic two every Springer block contributes
- * with its integral cuspidal-Levi q shift. In odd characteristic,
+ * odd-characteristic order-two D for SO and connected-center forms, characteristic-two
+ * order-two D in ranks four/five across isogenies, and adjoint/simply connected triality
+ * in every characteristic. In supported classical and triality characteristic two,
+ * every Springer block contributes with its integral cuspidal-Levi q shift. In odd characteristic,
  * hc=0 blocks contribute zero before the Fourier transform, retaining integral Sp q powers.
  * Unitary options.fieldSize selects a central-character branch while q stays formal.
  * G2 options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.
- * @throws RangeError for unsupported input, characteristic-two order-two D, or
- * characteristic-3 G2 (use cyclotomicUnipotentValues).
+ * @throws RangeError for unsupported input, characteristic-two order-two D above rank five,
+ * or characteristic-3 G2 (use cyclotomicUnipotentValues).
+ * @example unipotentValues(rootdatum("pso-", 8), 2).scalar.length; // 10
  */
 export function unipotentValues(input: ValueInput, options?: ValueTableOptions): SymbolicValueTable;
 

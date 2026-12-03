@@ -6,6 +6,8 @@ await withInstalledPackage(async (consumer) => {
   await mkdir(join(consumer, 'fixtures/oracles'), { recursive: true });
   for (const file of [
     'canonical.mjs',
+    'verify-even-twisted-d-values.mjs',
+    'oracles/even-twisted-d-values.json',
     'verify-triality-values.mjs',
     'oracles/triality-values.json',
     'verify-twisted-d-values.mjs',
@@ -75,6 +77,13 @@ const td=JSON.parse(readFileSync(new URL('./fixtures/oracles/twisted-d-values.js
 let tdPolynomials=0,tdCoefficients=0,tdNumeric=0;for(const e of td.cases){for(const kind of ['green','unipotent']){const n=verifyTwistedDCase(api,e,kind);tdPolynomials+=n.polynomials;tdCoefficients+=n.coefficients;tdNumeric+=n.numericEntries;}}
 verifyTwistedDLiterature(api);
 console.log('Installed twisted-D values passed: '+td.cases.length+' cases, '+tdPolynomials+' polynomials, '+tdCoefficients+' exact coefficients, '+tdNumeric+' numeric entries');
+import {verifyEvenTwistedDInventory,verifyEvenTwistedDCase} from './fixtures/verify-even-twisted-d-values.mjs';
+const evenTd=JSON.parse(readFileSync(new URL('./fixtures/oracles/even-twisted-d-values.json',import.meta.url),'utf8'));
+verifyEvenTwistedDInventory(evenTd,td);
+let etdCases=0,etdPolynomials=0,etdCoefficients=0,etdNumeric=0;
+for(const entry of evenTd.cases){for(const control of entry.controls){const counts=verifyEvenTwistedDCase(api,entry,td,control);etdCases++;etdPolynomials+=counts.polynomials;etdCoefficients+=counts.coefficients;etdNumeric+=counts.numericEntries;}}
+console.log('Installed independently reconstructed even twisted-D values passed: '+etdCases+' isogeny cases, '+etdPolynomials+' polynomials, '+etdCoefficients+' exact coefficients, '+etdNumeric+' numeric entries; full ordinary and nonuniform recomposition passed');
+
 
 const p2=JSON.parse(readFileSync(new URL('./fixtures/oracles/classical-characteristic-two.json',import.meta.url),'utf8'));verifyClassicalP2Inventory(p2);
 let p2Polynomials=0,p2Coefficients=0,p2Numeric=0;for(const e of p2.cases){for(const kind of ['green','unipotent']){const n=verifyClassicalP2Case(api,e,kind);p2Polynomials+=n.polynomials;p2Coefficients+=n.coefficients;p2Numeric+=n.numericEntries;}}
@@ -117,10 +126,9 @@ console.log('Installed geometric classes passed: '+classes.cases.length+' cases,
 console.log('Installed exact fixtures passed: '+cases+' cases, '+symbolic+' symbolic cases, '+polynomials+' polynomial comparisons, '+coefficients+' nonzero exact coefficient comparisons, '+entries+' matrix entries');
 `,
   );
-  console.log(
-    run(process.execPath, [join(consumer, 'check.mjs')], {
-      cwd: consumer,
-      maxBuffer: 8 * 1024 * 1024,
-    }).trim(),
-  );
+  run(process.execPath, [join(consumer, 'check.mjs')], {
+    cwd: consumer,
+    maxBuffer: 8 * 1024 * 1024,
+    stdio: 'inherit',
+  });
 });

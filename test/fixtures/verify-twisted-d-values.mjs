@@ -134,13 +134,16 @@ export function verifyTwistedDCase(api, entry, kind) {
   }
 
   if (entry.characteristic === 2 && kind === 'unipotent') {
-    assert.throws(() => method(uc), /unipotent.*odd characteristic/i);
+    // Preserve the Julia diagnostic as source evidence. Ranks four/five are
+    // checked independently by verify-even-twisted-d-values.mjs.
+    if (entry.rank <= 5) {
+      return { polynomials: 0, coefficients: 0, numericEntries: 0 };
+    }
+
+    assert.throws(() => method(uc), /verified in ranks 4 and 5/);
 
     for (const sample of entry.specializations) {
-      assert.throws(
-        () => method(coset, BigInt(sample.fieldSize)),
-        /unipotent.*odd characteristic/i,
-      );
+      assert.throws(() => method(coset, BigInt(sample.fieldSize)), /verified in ranks 4 and 5/);
     }
 
     return { polynomials: 0, coefficients: 0, numericEntries: 0 };

@@ -24,7 +24,8 @@ import { signedCharacterData } from './SignedCharacters.js';
  * Split principal series use even signed Weyl characters, retaining both degenerate
  * constituents and split Weyl classes. Nonprincipal series use signed relative Weyl groups;
  * twisted principal series use preferred extensions on odd signed-cycle classes.
- * Unipotent values for the twist use distinct actual and almost symbol bases in odd characteristic.
+ * Twisted unipotent values use distinct actual and almost symbol bases. In characteristic two,
+ * the verified rank-four/five tables retain the nonprincipal almost characters as well.
  */
 class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
   /**
@@ -47,8 +48,9 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
 
     let unipotentRestriction: string | undefined;
 
-    if (coset !== undefined && characteristic === 2) {
-      unipotentRestriction = 'Twisted type D unipotent values currently require odd characteristic';
+    if (coset !== undefined && characteristic === 2 && rank > 5) {
+      unipotentRestriction =
+        'Characteristic-two twisted D unipotent values are verified in ranks 4 and 5';
     }
 
     let centralGenerators = 1;
@@ -85,8 +87,25 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
                 };
               }
 
+              let almostCharacterRows: readonly number[] = [];
+
+              if (characteristic === 2) {
+                // XSP(4,0) defect d corresponds to an almost-symbol of defect 2d.
+                // twistedDSymbols orders these series by defect/4. Retaining
+                // this block gives Geck's f0 / Hetz's f1,f2 at ranks four/five,
+                // with the cuspidal-Levi q shift applied by the common assembly.
+                almostCharacterRows = symbolData.almostSeries[ss.defect / 2];
+
+                // The exported almost-series inventory uses CHEVIE's A1 order
+                // in relative rank one. The solver uses B1 bipartition order,
+                // so reverse the two indices together with that convention.
+                if (ss.relativeRank === 1) {
+                  almostCharacterRows = [...almostCharacterRows].reverse();
+                }
+              }
+
               return {
-                almostCharacterRows: [],
+                almostCharacterRows,
                 weyl: signedCharacterData(ss.relativeRank),
                 positiveRoots: ss.relativeRank ** 2,
                 rowBipartitions: bipartitions(ss.relativeRank),

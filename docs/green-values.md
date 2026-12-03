@@ -4,7 +4,8 @@ Use `rootdatum` → `unipotentClasses` → `greenTable` or `unipotentValues`.
 The class-record step is optional for both symbolic and numeric calls. The API supports split A
 with connected center, unitary A across isogenies, split B/C/D across isogenies in
 characteristic 2, connected-center B/C/D and split Sp/SL₂ in odd characteristic,
-odd-characteristic ²D with connected center or SO, ³D₄ and ³D₄sc,
+odd-characteristic ²D with connected center or SO, characteristic-two ²D₄/²D₅ across isogenies,
+³D₄ and ³D₄sc,
 and split G₂ in every characteristic, using the cyclotomic entry points in
 characteristic 3. The center condition is that the integral
 quotient X/rootLattice has no torsion. A split central torus is retained in the
@@ -207,10 +208,37 @@ ordering; the provider supplies the Fourier map between those bases.
 
 In characteristic two, Green tables use characteristic-specific stable classes
 and all surviving Springer blocks, including the normalized cuspidal D₄ block.
-Construct `unipotentClasses(G, 2)` for a symbolic table, or pass an even field size
-to `greenTable(G, q)` for automatic selection. The
-[coverage table](coverage.md#order-two-d-twists) distinguishes this support from
-characteristic-two unipotent values and odd-characteristic Spin dependencies.
+In ranks four and five, `unipotentValues` also retains the nonprincipal block.
+These complete tables are checked against independent reconstructions from
+ordinary Green functions and the published nonuniform character combinations.
+The isogeny forms PSO⁻, SO⁻, Spin⁻, CSO with an integral graph action, and gpin⁻
+have the same characteristic-two values while retaining their integral root data.
+Construct `unipotentClasses(G, 2)` for symbolic tables, or pass an even field size
+for automatic selection:
+
+```js
+import { rootdatum, unipotentClasses, unipotentValues } from 'tschevie';
+
+const classes = unipotentClasses(rootdatum('spin-', 8), 2);
+const values = unipotentValues(classes);
+const regular = ['62(11)', '62(2)'].map((name) => values.columnNames.indexOf(name));
+const cuspidal = values.rowNames.indexOf('(1,2,3|0)');
+console.log(regular.map((column) => values.scalar[cuspidal][column].toString()).join(', '));
+console.log(unipotentValues(rootdatum('pso-', 10), 2).scalar.length);
+```
+
+```text
+(q^2)/2, (-q^2)/2
+20
+```
+
+The regular class labeled `(11)` is the canonical positive representative in
+Geck's Proposition 3.9 / Hetz's Appendix 7.6; `(2)` is its other rational class.
+Local-system columns use the inverse component-character transform described
+above. See the [oracle methodology](oracles.md#independent-characteristic-two-unipotent-values)
+for exact recomposition and the separate rank-four table comparison. The
+[coverage table](coverage.md#order-two-d-twists) records higher-rank normalization
+and odd-characteristic Spin dependencies.
 
 ## Split classical groups in characteristic two
 

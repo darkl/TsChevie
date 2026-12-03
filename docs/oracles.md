@@ -411,15 +411,58 @@ provide an independent normalization check for nonsplit SO, including
 characteristic two: the principal block uses preferred extensions and the
 local-system comparison scalar is one. Tests also derive the identity Green
 entry from the twisted flag-count product and check the total number of
-unipotent elements. These checks support Green functions; a complete
-characteristic-two unipotent-character comparison still needs independently
-verified Springer-to-almost-character scalars and labeled values. Additional
-exact checks use [Geck, Proposition 3.9 and Hetz's Appendix Table 3](https://arxiv.org/abs/2403.02434v2):
-the D₄ cuspidal function has regular values ±q²; half the sum and difference
-of the D₅ relative rank-one Green rows give functions with values
-(±q², ±q³) and (0, ±q⁴) on the two regular and two `6211` classes, and zero
-elsewhere. These bounded nonuniform checks do not certify a rank-general
-unipotent-character transform.
+unipotent elements. The complete characteristic-two unipotent tables at ranks four and five use
+independent reconstruction as described below. Higher ranks retain a separate
+nonuniform normalization gap.
+
+### Independent characteristic-two unipotent values
+
+`even-twisted-d-values.json` contains full labeled ²D₄ and ²D₅ unipotent tables
+in both column conventions. The inputs are the pinned MIT ordinary Green values
+and `dlCharTable` decompositions, together with the mathematical formulas in
+[Geck, §3.8(b) and Proposition 3.9; Hetz, Appendix §7.1(b), §7.2, §7.6 and Table 3](https://arxiv.org/abs/2403.02434v2).
+The generator appends the published nonuniform character combinations to the
+ordinary Deligne–Lusztig decomposition matrix and solves the resulting exact
+square system. Every ordinary Green row and every published nonuniform row
+recomposes exactly in each column convention. The source's rejected
+`UnipotentValues` call remains recorded in `twisted-d-values.json` as an oracle
+gap; it supplies no expected unipotent coefficients.
+
+For ²D₄, the extra function f₀ is +q² on `62(11)`, −q² on `62(2)` and zero
+elsewhere. For ²D₅, f₁ takes ±q² on `82` and ±q³ on `6211`; f₂ takes ±q⁴
+on `6211` and vanishes elsewhere. Positive signs define the canonical
+representatives in the cited propositions, labeled `(11)`; `(2)` denotes the
+other component class. Both character and class labels are literal, including
+the nontrivial local systems. For C₂, `(11)` is the identity component class,
+whereas the local-system label `^(11)` denotes its nontrivial character;
+`^(2)` is the trivial character. The provider maps XSP defect d to almost-symbol
+defect 2d and restores B₁ character order from the exported A₁ convention.
+The common assembly supplies the cuspidal-Levi shift and Fourier transform.
+
+A separate exact comparison with F. Lübeck's
+[OSCAR `uni2D4.0` at revision 8723173](https://github.com/oscar-system/GenericCharacterTables.jl/blob/87231738271ed548f62e7f1c98ff2bbfc1ed30d3/data/Tables/2D4/uni2D4.0.jl)
+matches all 100 unipotent entries by character symbol. Its unipotent column order
+becomes `11111111`, `(22)1111`, `221111`, `2222`, `3311(2)`, `3311(11)`,
+`4211`, `44`, `62(2)`, `62(11)`, so both split pairs require explicit alignment.
+That GPL-licensed table is used for comparison; its data and code are excluded
+from the MIT fixtures, which are generated solely from the cited formulas and
+MIT CHEVIE inputs.
+
+PSO⁻, SO⁻, Spin⁻, CSO with an integral graph action and gpin⁻ are checked
+separately using their full integral root data. The exporter verifies that their
+Green matrices agree in both column modes. Tests compare all unipotent
+coefficients and labels, independently recompose the Green and nonuniform rows,
+and supplement them with q=2,4,8,16 specializations through the public API.
+Higher-rank nonuniform scalar comparisons remain unresolved, so unipotent values
+above rank five retain an explicit coverage error.
+
+Generate explicitly with `npm run fixtures:even-twisted-d`. For a warm process,
+set `etd_definitions_only=true`, include
+`scripts/oracles/even-twisted-d-values.jl`, and call `etd_export(io)` on a dedicated
+stream. Import the saved output with
+`npm run fixtures:even-twisted-d -- --from output.ndjson`. The generator and
+ordinary tests validate the canonical coefficient schema and full recomposition;
+ordinary tests and CI never start Julia.
 
 Odd-characteristic Spin retains its separate component-group and rational-count
 coverage. In Spin⁻₁₀ at q=3 the reference uses C₂ × C₂ labels for the regular
