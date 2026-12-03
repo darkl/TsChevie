@@ -76,9 +76,8 @@ rank-general; complete tables grow rapidly with rank.
 git clone https://github.com/darkl/TsChevie.git
 cd TsChevie
 npm ci --ignore-scripts
-npm run check        # build, source quality, units, installed API, fixtures and docs
-npm run coverage
-npm run format:check
+npm run check:fast   # default push and pull-request checks
+npm run check:full   # all tests, full coverage and exhaustive installed fixtures
 ```
 
 Source uses braced control flow, explicit numeric comparisons and clear spacing.
@@ -86,6 +85,9 @@ Named functions have explicit parameter types; public APIs also have explicit
 return types. Private helpers and contextual callbacks use clear local inference.
 `npm run test:quality` checks source and emitted declarations. CI checks Node 22
 and 24, executes the documentation examples and tests an installed package.
+Default CI uses representative complete exact tables; the exhaustive suite is
+available through `workflow_dispatch` and `npm run check:full`. See the
+[testing guide](docs/testing.md) for targeted provider tests and both entry points.
 
 Ordinary tests compare exact coefficients against committed fixtures without
 starting Julia. See the [shared Green algorithm](docs/green-algorithm.md) for

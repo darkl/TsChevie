@@ -35,7 +35,8 @@ sources and fixture regeneration.
 | Central tori                        | Rectangular and empty root matrices, saturated central character/cocharacter lattices, coupled central directions                                                                   | GL3, even GPin, CE6/CE7, products, and nontrivial pure torus actions                                                                                                                                       |
 | Frobenius                           | Positive-chamber normalization, full ambient action, paired cocharacter action, inverse root permutation                                                                            | Triality, unitary groups, twisted classical/exceptional forms, central actions, and finite-order tori                                                                                                      |
 
-The unit suite covers every implementation module. CI enforces V8 minimums
+Default push and pull-request CI runs the [fast checks](testing.md). The full
+unit suite covers every implementation module; the exhaustive workflow enforces V8 minimums
 of 90% lines, 85% statements, 85% functions and 80% branches. Live oracle
 checks are separate from unit coverage. The documentation gate follows all
 four package entry points and verifies public declarations and callable

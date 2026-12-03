@@ -1,0 +1,25 @@
+import { configDefaults, defineConfig } from 'vitest/config';
+import full from './vitest.config.js';
+
+// Full provider sweeps remain in npm test and check:full. The fast path uses
+// their same exact oracle helpers on the representative manifest instead.
+export default defineConfig({
+  ...full,
+  test: {
+    ...full.test,
+    exclude: [
+      ...configDefaults.exclude,
+      'test/oracle-fixtures.test.ts',
+      'test/spin-values.test.ts',
+      'test/spin-b-values.test.ts',
+      'test/half-spin-values.test.ts',
+      'test/twisted-d-values.test.ts',
+      'test/classical-characteristic-two.test.ts',
+      'test/unitary-values.test.ts',
+      'test/symplectic-values.test.ts',
+      'test/classical-values.test.ts',
+      'test/type-d.test.ts',
+      'test/classical-class-metadata.test.ts',
+    ],
+  },
+});

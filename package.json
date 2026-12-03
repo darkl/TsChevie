@@ -25,7 +25,8 @@
     "docs/green-algorithm.md",
     "docs/unipotent-data.md",
     "docs/unipotent-characters.md",
-    "docs/oracles.md"
+    "docs/oracles.md",
+    "docs/testing.md"
   ],
   "exports": {
     ".": {
@@ -75,7 +76,11 @@
     "fixtures:even-twisted-d": "node scripts/generate-even-twisted-d-fixtures.mjs",
     "fixtures:spin-values": "node scripts/generate-spin-value-fixtures.mjs",
     "fixtures:spin-b-values": "node scripts/generate-spin-b-value-fixtures.mjs",
-    "fixtures:half-spin-values": "node scripts/generate-half-spin-value-fixtures.mjs"
+    "fixtures:half-spin-values": "node scripts/generate-half-spin-value-fixtures.mjs",
+    "test:fast": "vitest run --config vitest.fast.config.ts",
+    "test:fixtures:fast": "node scripts/test-representative-fixtures.mjs",
+    "check:fast": "npm run format:check && npm run build && npm run test:quality && npm run test:fast && npm run test:package && npm run test:fixtures:fast && npm run test:docs",
+    "check:full": "npm run format:check && npm run build && npm run test:quality && npm run coverage && npm run test:package && npm run test:fixtures && npm run test:docs"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

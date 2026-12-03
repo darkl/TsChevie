@@ -1,53 +1,9 @@
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { repository, run, withInstalledPackage } from './package-consumer.mjs';
-import { fixtureFiles } from '../test/fixtures/verify.mjs';
-await withInstalledPackage(async (consumer) => {
-  await mkdir(join(consumer, 'fixtures/oracles'), { recursive: true });
-  for (const file of [
-    'canonical.mjs',
-    'verify-half-spin-values.mjs',
-    'oracles/half-spin-values.json',
-    'verify-spin-b-values.mjs',
-    'oracles/spin-b-values.json',
-    'verify-spin-values.mjs',
-    'oracles/spin-values.json',
-    'verify-even-twisted-d-values.mjs',
-    'oracles/even-twisted-d-values.json',
-    'verify-triality-values.mjs',
-    'oracles/triality-values.json',
-    'verify-twisted-d-values.mjs',
-    'oracles/twisted-d-values.json',
-    'verify-classical-p2-values.mjs',
-    'sp4-two.mjs',
-    'oracles/classical-characteristic-two.json',
-    'verify-unitary-values.mjs',
-    'oracles/unitary-values.json',
-    'verify-symplectic-values.mjs',
-    'verify-rank-one-values.mjs',
-    'oracles/rank-one-values.json',
-    'oracles/classical-sp.json',
-    'verify.mjs',
-    'verify-classes.mjs',
-    'verify-classical-metadata.mjs',
-    'verify-orthogonal.mjs',
-    'verify-spin.mjs',
-    'verify-spin-descent.mjs',
-    'verify-unipotent-characters.mjs',
-    'oracles/unipotent-characters-a.json',
-    'oracles/spin-descent.json',
-    'oracles/spin-class-records.json',
-    'oracles/odd-orthogonal-classes.json',
-    'oracles/classical-class-metadata.json',
-    'oracles/unipotent-classes.json',
-    ...fixtureFiles.map((file) => 'oracles/' + file),
-  ]) {
-    await writeFile(
-      join(consumer, 'fixtures', file),
-      await readFile(join(repository, 'test/fixtures', file)),
-    );
-  }
+import { run } from './package-consumer.mjs';
+import { withInstalledFixtures } from './fixture-consumer.mjs';
 
+await withInstalledFixtures(async (consumer) => {
   await writeFile(
     join(consumer, 'check.mjs'),
     `

@@ -1,0 +1,16 @@
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { run } from './package-consumer.mjs';
+import { withInstalledFixtures } from './fixture-consumer.mjs';
+
+await withInstalledFixtures(async (consumer) => {
+  const entry = join(consumer, 'representative.mjs');
+  await writeFile(
+    entry,
+    `import * as api from 'tschevie';
+import { verifyRepresentativeFixtures } from './fixtures/representative.mjs';
+console.log('Installed representative exact fixtures passed: ' + JSON.stringify(verifyRepresentativeFixtures(api)));
+`,
+  );
+  run(process.execPath, [entry], { cwd: consumer, stdio: 'inherit' });
+});

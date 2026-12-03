@@ -1,0 +1,48 @@
+# Testing
+
+From a repository checkout, run the default push and pull-request checks locally:
+
+```sh
+npm run check:fast
+```
+
+This builds the package, audits source and declaration types, runs fast unit
+tests, compares representative complete exact matrices, installs the package
+in a separate consumer, and executes the README and guide examples. CI runs
+this command on Node 22 and 24. Routine tests use committed oracle fixtures;
+Julia is used by the explicit fixture-generation scripts.
+
+The representative manifest in `test/fixtures/representative.mjs` reuses the
+full sweep's comparison helpers. It covers every current value family,
+rational and local-system columns, cyclotomic and half-power coefficients,
+isogeny controls, defining-characteristic branches, and unitary field branches.
+`vitest.fast.config.ts` selects the ordinary unit tests and omits the large
+provider sweeps. The full test configuration retains every test and fixture. When adding a large
+provider sweep, retain it in the full suite, add bounded cases to the representative
+manifest, and list the sweep file in the fast configuration exclusions.
+
+After changing a provider, run its exact regression file as well. For example:
+
+```sh
+npm test -- test/half-spin-values.test.ts
+```
+
+Run the complete suite, full coverage thresholds, and every installed oracle
+comparison with:
+
+```sh
+npm run check:full
+```
+
+This is the exhaustive CI entry point. Once this workflow configuration is on
+the default branch, choose **CI**, **Run workflow**, and the **exhaustive** suite
+in GitHub Actions. A manual **fast** suite is also available. GitHub documents
+[manual workflow dispatch](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch),
+including ref selection. Full validation is useful periodically and before a release;
+its higher-rank symbolic tables take substantially longer than the default checks.
+
+Individual commands remain available: `npm test` runs all unit tests,
+`npm run coverage` adds full coverage, `npm run test:fixtures` replays every
+installed fixture, and `npm run test:fixtures:fast` replays the representative
+selection against an installed package. [Oracle methodology](oracles.md)
+records source pins, exact coefficient schemas and explicit regeneration.
