@@ -6,6 +6,8 @@ await withInstalledPackage(async (consumer) => {
   await mkdir(join(consumer, 'fixtures/oracles'), { recursive: true });
   for (const file of [
     'canonical.mjs',
+    'verify-triality-values.mjs',
+    'oracles/triality-values.json',
     'verify-twisted-d-values.mjs',
     'oracles/twisted-d-values.json',
     'verify-classical-p2-values.mjs',
@@ -52,6 +54,22 @@ import {verifyUnitaryInventory,verifyUnitaryCase} from './fixtures/verify-unitar
 import {verifyClassicalP2Inventory,verifyClassicalP2Case} from './fixtures/verify-classical-p2-values.mjs';
 import {verifySp4Two} from './fixtures/sp4-two.mjs';
 import {verifyTwistedDInventory,verifyTwistedDCase,verifyTwistedDLiterature} from './fixtures/verify-twisted-d-values.mjs';
+import {verifyTrialityInventory,verifyTrialityCase,verifyTrialityLiterature} from './fixtures/verify-triality-values.mjs';
+const triality = JSON.parse(readFileSync(new URL('./fixtures/oracles/triality-values.json', import.meta.url), 'utf8'));
+verifyTrialityInventory(triality);
+let trialityPolynomials = 0, trialityCoefficients = 0, trialityNumeric = 0;
+for (const entry of triality.cases) {
+  for (const kind of ['green', 'unipotent']) {
+    const counts = verifyTrialityCase(api, entry, kind);
+    trialityPolynomials += counts.polynomials;
+    trialityCoefficients += counts.coefficients;
+    trialityNumeric += counts.numericEntries;
+  }
+}
+const trialityClasses = api.unipotentClasses(api.rootdatum('3D4'), 2);
+verifyTrialityLiterature(api.greenTable(trialityClasses), api.unipotentValues(trialityClasses));
+console.log('Installed triality values passed: ' + triality.cases.length + ' cases, ' + trialityPolynomials + ' polynomials, ' + trialityCoefficients + ' exact coefficients, ' + trialityNumeric + ' numeric entries; independent Spaltenstein checks passed');
+
 const td=JSON.parse(readFileSync(new URL('./fixtures/oracles/twisted-d-values.json',import.meta.url),'utf8'));verifyTwistedDInventory(td);
 let tdPolynomials=0,tdCoefficients=0,tdNumeric=0;for(const e of td.cases){for(const kind of ['green','unipotent']){const n=verifyTwistedDCase(api,e,kind);tdPolynomials+=n.polynomials;tdCoefficients+=n.coefficients;tdNumeric+=n.numericEntries;}}
 verifyTwistedDLiterature(api);

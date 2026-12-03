@@ -152,11 +152,11 @@ limitations; B/C metadata starts at rank 2, and D metadata at rank 4.
 
 Near-term oracle entries remain separate for each nonsplit family and API:
 
-| Family         | UnipotentClasses | UnipotentCharacters | ICCTable | Oracle status                                                                       |
-| -------------- | ---------------- | ------------------- | -------- | ----------------------------------------------------------------------------------- |
-| ²G₂ (Ree)      | Pending          | Pending             | Pending  | Defining characteristic, smallest fields and Springer series need distinct fixtures |
-| ²B₂ (Suzuki)   | Pending          | Pending             | Pending  | Defining characteristic and small-field boundaries need distinct fixtures           |
-| ³D₄ (triality) | Pending          | Pending             | Pending  | Root-datum coset exists; each API needs separate oracle checks                      |
+| Family         | UnipotentClasses                                                                                                   | UnipotentCharacters | ICCTable | Oracle status                                                                                                                                                 |
+| -------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ²G₂ (Ree)      | Pending                                                                                                            | Pending             | Pending  | Defining characteristic, smallest fields and Springer series need distinct fixtures                                                                           |
+| ²B₂ (Suzuki)   | Pending                                                                                                            | Pending             | Pending  | Defining characteristic and small-field boundaries need distinct fixtures                                                                                     |
+| ³D₄ (triality) | Stable records, Springer, closure and rational labels for connected-center forms; also ³D₄sc in characteristic two | Pending             | Pending  | 11 complete class/value records in p=0,2,3,5, both triality orientations and both column modes; odd-characteristic simply connected component descent pending |
 
 Each twisted family has its own oracle coverage. Completing the classical milestone
 requires verification of every requested isogeny, disconnected form, characteristic

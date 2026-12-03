@@ -31,3 +31,7 @@ MIT Chevie.jl reference and retain the source revision and conventions.
 
 Twisted type D preferred-extension conventions follow src/tbl/weyl2d.jl,
 retaining (C) Frank Luebeck 1994-2001 under the same Chevie.jl MIT license.
+
+Triality preferred Weyl characters, fake degrees, Fourier families and Springer
+restrictions follow src/tbl/weyl3d4.jl, retaining (C) The Chevie Team 1994-2001,
+Frank Luebeck and Jean Michel, under the same Chevie.jl MIT license.

@@ -4,6 +4,7 @@ Use `rootdatum` → `unipotentClasses` → `greenTable` or `unipotentValues`.
 The class-record step is optional for both symbolic and numeric calls. The API supports split A
 with connected center, unitary A across isogenies, split B/C/D across isogenies in
 characteristic 2, connected-center B/C/D and split Sp/SL₂ in odd characteristic,
+odd-characteristic ²D with connected center or SO, ³D₄ with connected center,
 and split G₂ in every characteristic, using the cyclotomic entry points in
 characteristic 3. The center condition is that the integral
 quotient X/rootLattice has no torsion. A split central torus is retained in the
@@ -87,7 +88,7 @@ symmetric-group characters. The first character is Steinberg and the last is
 trivial. `rowPartitions` and `columnPartitions` carry the actual arrays.
 GL₂'s columns `[1,1]` and `[2]` explain the example above.
 
-For B/C/D, Green rows use `rowBipartitions` (positive and negative signed cycles)
+For split B/C/D and order-two D twists, Green rows use `rowBipartitions` (positive and negative signed cycles)
 and unipotent rows use `rowSymbols`. A `ClassicalSymbol` has normalized beta sets,
 rank and defect. Column partitions are decreasing Jordan partitions, repeated
 for every rational class above a geometric class. Component-group suffixes
@@ -251,6 +252,47 @@ For Sp₂=SL₂, the characteristic-two table has two rows and columns labeled
 table uses odd-characteristic data; construct the explicit characteristic-two
 class record before specializing that branch. Twisted classical coverage is
 listed separately in the [capability inventory](coverage.md).
+
+## Triality
+
+Use `rootdatum('3D4')` (also named `triality`) or `rootdatum('3gpin8')` for
+triality values in odd or even characteristic. Green rows retain the seven
+CHEVIE Weyl-coset labels; unipotent rows have eight named character labels.
+Select rows by `rowNames`. These named rows have empty `rowPartitions` and
+no `rowSymbols` or `rowBipartitions`.
+
+In odd characteristic the tables have seven rational columns. In characteristic
+two the regular class splits into `62(11)` and `62(2)`, and the Green table gains
+a `cuspidal` row. Its values on those columns are q² and −q². This Springer
+series also contributes to `unipotentValues` through the Fourier transform.
+
+```js
+import { rootdatum, unipotentClasses, greenTable, unipotentValues } from 'tschevie';
+
+const classes = unipotentClasses(rootdatum('3D4'), 2);
+const green = greenTable(classes);
+const values = unipotentValues(classes);
+const columns = ['62(11)', '62(2)'].map((name) => green.columnNames.indexOf(name));
+console.log(
+  columns.map((c) => green.scalar[green.rowNames.indexOf('cuspidal')][c].toString()).join(', '),
+);
+console.log(
+  columns.map((c) => values.scalar[values.rowNames.indexOf('phi2,1')][c].toString()).join(', '),
+);
+console.log(unipotentValues(rootdatum('3D4'), 2).scalar.length);
+```
+
+```text
+q^2, -q^2
+(q^2)/2, (-q^2)/2
+8
+```
+
+Both orientations of the order-three diagram action are checked. The
+simply connected `3D4sc` datum is also supported in characteristic two;
+odd-characteristic component descent for that datum is tracked in the
+[coverage inventory](coverage.md#triality). Input root lattices and the full
+ambient Frobenius action, including the central directions of `3gpin8`, are retained.
 
 ## Split symplectic groups
 

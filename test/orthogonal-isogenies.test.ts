@@ -44,7 +44,7 @@ it('keeps the complete twisted ambient datum and only the stable geometric class
 
 it('leaves unchecked twists and component metadata explicit', () => {
   expect(unipotentClasses(rootdatum('so-', 8), 2).classes).toHaveLength(8);
-  expect(() => unipotentClasses(rootdatum('3D4'), 3)).toThrow(/order-two diagram twist/);
+  expect(unipotentClasses(rootdatum('3D4'), 3).classes).toHaveLength(6);
   expect(unipotentClasses(rootdatum('su', 4), 3).classes).toHaveLength(5);
   for (const group of [rootdatum('gl', 3), rootdatum('su', 4), rootdatum('G2')]) {
     const uc = unipotentClasses(group, 3);

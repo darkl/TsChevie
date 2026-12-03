@@ -1,6 +1,7 @@
 // Type D data follow MIT Chevie.jl Symbols.jl, Families.jl and tbl/weyld.jl.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import { TrialityUnipotentFamily } from './TrialityProvider.js';
 import { twistedDCharacterData } from './TwistedDCharacters.js';
 import { twistedDSymbols } from './TwistedDSymbols.js';
 import { SpinUnipotentFamily } from './SpinProvider.js';
@@ -199,7 +200,9 @@ export function typeDProvider(
   coset?: RootDatumCoset,
 ): UnipotentFamily {
   if (coset) {
-    validateTypeDTwist(group, coset);
+    if (validateTypeDTwist(group, coset) === 3) {
+      return new TrialityUnipotentFamily(group, characteristic, coset);
+    }
   }
 
   if (characteristic !== 2) {

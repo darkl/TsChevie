@@ -29,7 +29,8 @@ interface ClassicalValues {
 /**
  * Inputs for the shared B/C/D assembly, with one relative Weyl datum per Springer series.
  * springer.series, series and their local-system/character orders must agree. symbols lists
- * all unipotent characters; each contributing series supplies indices in the almost-character basis.
+ * classical unipotent parameters. Named triality rows use an empty symbol list and explicit Fourier data.
+ * Each contributing series supplies indices in the almost-character basis.
  * Ranks and positive-root counts are semisimple, excluding any split central torus.
  */
 export interface ClassicalFamilyData {
@@ -186,7 +187,7 @@ function valueData(input: ClassicalFamilyData): ClassicalValues {
     });
     unipotentCache = transformGreenRows(
       almostValues,
-      symbols.map((_, j) => almostRows.map((i) => fourier[j][i])),
+      fourier.map((row) => almostRows.map((i) => row[i])),
     );
 
     return unipotentCache;

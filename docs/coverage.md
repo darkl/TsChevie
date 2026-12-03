@@ -19,6 +19,7 @@ for exact comparison rules, pinned sources and regeneration.
 | Split D values                | Rank-generic split D, connected center, odd characteristic; degenerate symbols, very-even classes and nonprincipal Springer data                                                 | D₄–D₈ and CSO₈/CSO₁₀: 42 complete symbolic/numeric cases; 34,424 polynomial and 224,059 exact coefficient comparisons through the installed API                           |
 | Characteristic-2 B/C/D values | Rank-general split B/C/D across central isogenies; every Springer series contributes, with exact integral q powers                                                               | 41 full labeled records through B₆/C₆ and D₆, both column modes, q=2,4,8; independent Sp₄(2)≅S₆ values and D₈ q=2 flag count                                              |
 | Order-two D values            | Rank-general ²D, rank ≥ 4: SO and connected-center Green/unipotent values in odd characteristic; Green values across isogenies in characteristic two                             | 28 full labeled records, both column modes: odd ranks 4,5,6,8 and characteristic-two ranks 4,5,6; exact preferred characters and Fourier bases through rank 9             |
+| Triality D₄ values            | ³D₄ and the named ³gpin₈ datum in every characteristic; ³D₄sc in characteristic two; preferred Weyl-coset rows and the cuspidal contribution                                     | 11 complete exact records in both column modes, p=0,2,3,5 and both triality orientations; independent Spaltenstein regular-column contrasts                               |
 | Split G₂ values               | Good characteristic p > 3, both residues q ≡ ±1 (mod 3); complete 7×7 Green and 10×7 unipotent tables, S₃ rational class expansion, exact rational polynomials and class sizes   | 32 live symbolic/numeric cases, 384 installed comparisons and 4,032 exact entries against Chevie.jl with its documented Frobenius normalization                           |
 | Characteristic-2 G₂ values    | Complete 8×8 Green and 10×8 unipotent tables; five geometric and eight rational classes; exact rational coefficients, both q residues and integer values                         | 14 live generic/numeric cases, 288 installed comparisons, 2,128 exact entries and 1,824 independent specializations                                                       |
 | Characteristic-3 G₂ values    | Complete 9×9 Green and 10×9 unipotent tables over Q(ζ₃); six geometric and nine rational classes; integer class sizes                                                            | Eight live generic/numeric cases, 137 installed comparisons and 1,440 exact entries; 1,260 independent specialization checks                                              |
@@ -128,6 +129,8 @@ The additional `classical-sp.json` contains 15 paired Green/unipotent records,
 with complete symbolic tables in both column modes and exact radical
 specializations; its scope is listed above. `rank-one-values.json` adds 18
 records for the A₁ boundary and its isogeny controls.
+`triality-values.json` adds 11 complete records in both column modes, including
+the preferred Weyl basis, Fourier matrix and class metadata.
 `unitary-values.json` adds 68 complete branch records in a declared cyclotomic
 power basis, with exact half-integral exponents and full row/column labels.
 Every file records the pinned upstream revision, case parameters and row/column
@@ -256,6 +259,30 @@ total unipotent count at q=2,4,7,11, and the characteristic-two cuspidal D₄ Gr
 entries ±q². The D₅ relative rank-one rows also recover the two exact
 nonuniform functions in Hetz’s appendix. See [oracle details](oracles.md#order-two-orthogonal-twists).
 
+## Triality
+
+The triality provider restricts the split D₄ Springer correspondence to the
+stable characters and supports, then supplies preferred Weyl extensions and
+Fourier data to the shared Green kernel. The seven principal rows have literal
+CHEVIE Weyl-coset labels; eight actual characters have named rows. In characteristic
+two the rank-zero cuspidal series contributes to both public value APIs.
+
+| Forms and characteristic                           | GreenTable                          | UnipotentValues   | Exact full-table fixture scope                                                |
+| -------------------------------------------------- | ----------------------------------- | ----------------- | ----------------------------------------------------------------------------- |
+| ³D₄ and the named ³gpin₈ datum, odd characteristic | Implemented                         | Implemented       | p=0,3,5; 7×7 Green and 8×7 unipotent tables; both column modes; q=3,5,9,25,27 |
+| ³D₄, ³gpin₈ and ³D₄sc, characteristic 2            | Implemented                         | Implemented       | 8×8 tables in both column modes; q=2,4,8                                      |
+| Inverse triality on the adjoint datum              | Implemented                         | Implemented       | p=0,2; complete coefficients and the actual Frobenius action                  |
+| ³D₄sc, odd characteristic                          | Component-character descent pending | Same prerequisite | Geometric component groups require their own order-three Frobenius descent    |
+
+The 11 records retain complete paired root data, six stable geometric classes,
+closure covers, component characters, rational labels and Springer metadata.
+The preferred-character and Fourier bases are checked separately. Independent
+regressions use Spaltenstein §1/Table 2: the seven ordinary Green rows agree on
+the two regular columns, the extra Green row has values ±q², and the four
+specified unipotent rows have differences +q², −q², +q², −q². Character degrees
+fix the label alignment. Flag counts, total unipotent counts and the torus
+determinant identity provide additional checks. See the [oracle methodology](oracles.md#triality).
+
 ## Split G₂ in characteristic 2
 
 `greenTable` and `unipotentValues` implement characteristic 2 with the existing
@@ -352,12 +379,12 @@ describes the separate live Julia jobs, saved-output consumers and source pins.
 
 ## Remaining gaps
 
-| Area                             | Remaining scope or dependencies                                                                                                                                                                                                        |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Green and unipotent value tables | Odd-characteristic Spin and split SO, characteristic-two ²D unipotent values; other twists including Ree groups, exceptional families beyond G₂, pure tori, products with several semisimple factors, and two-variable Green functions |
-| Arithmetic and group models      | Multiradical field arithmetic; representations for noncrystallographic and affine groups; nonintegral symmetrizations for Suzuki/Ree `2B2`, `2G2`, `2F4` and general `2I2`                                                             |
-| Root data and Frobenius          | Fundamental groups as permutations of the extended Dynkin diagram, minuscule-weight metadata, subtorus complements, centralizers, arbitrary finite-field specializations and downstream Frobenius dispatch                             |
-| Further computations             | Character and Hecke tables, KL polynomials and cells, arbitrary reflection subgroups and complex reflection groups                                                                                                                     |
+| Area                             | Remaining scope or dependencies                                                                                                                                                                                                                          |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Green and unipotent value tables | Odd-characteristic Spin (including ³D₄sc) and split SO, characteristic-two ²D unipotent values; other twists including Ree groups, exceptional families beyond G₂, pure tori, products with several semisimple factors, and two-variable Green functions |
+| Arithmetic and group models      | Multiradical field arithmetic; representations for noncrystallographic and affine groups; nonintegral symmetrizations for Suzuki/Ree `2B2`, `2G2`, `2F4` and general `2I2`                                                                               |
+| Root data and Frobenius          | Fundamental groups as permutations of the extended Dynkin diagram, minuscule-weight metadata, subtorus complements, centralizers, arbitrary finite-field specializations and downstream Frobenius dispatch                                               |
+| Further computations             | Character and Hecke tables, KL polynomials and cells, arbitrary reflection subgroups and complex reflection groups                                                                                                                                       |
 
 The [class metadata matrix](unipotent-data.md#coverage-matrix) tracks
 `UnipotentClasses`, `UnipotentCharacters` and `ICCTable` separately by form,

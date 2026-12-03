@@ -63,7 +63,9 @@ const providers = new WeakMap<UnipotentClasses, Family>();
  * In odd characteristic, C includes Sp/PSp/CSp, B includes connected-center forms,
  * and D includes connected-center forms and SO. Semisimple Spin and half-spin also
  * expose geometric records, component centers, closures and field-dependent rational counts.
- * Order-two D twists retain stable geometric classes and include characteristic-two Springer data. Each getter documents its available metadata; value matrices are computed on demand.
+ * Order-two and triality D twists retain stable geometric classes and include
+ * characteristic-two Springer data. Each getter documents its available metadata;
+ * value matrices are computed on demand.
  * Use unipotentClasses to reuse cached records.
  */
 export class UnipotentClasses {
@@ -115,7 +117,7 @@ export class UnipotentClasses {
 
     if (group.components.length !== 1 || !create) {
       throw new RangeError(
-        'Class metadata supports split A, B/C, D, G2, unitary A and order-two D twists',
+        'Class metadata supports split A, B/C, D, G2, unitary A and supported D twists',
       );
     }
 
@@ -134,7 +136,7 @@ export class UnipotentClasses {
   }
 
   /**
-   * Generalized Springer correspondence for supported B/C/D forms and order-two D twists.
+   * Generalized Springer correspondence for supported B/C/D forms, order-two D and triality twists.
    * Each series lists its relative Cartan matrix, cuspidal Levi, central character and
    * local systems in relative Weyl-character order (preferred extensions for twisted D).
    * relativeFrobenius records the forward permutation on relative simple roots. All indices are zero based.
@@ -238,7 +240,7 @@ export type ValueInput = RootDatum | RootDatumCoset | Coxeter | UnipotentClasses
 const classCache = new WeakMap<RootDatum | RootDatumCoset, Map<number, UnipotentClasses>>();
 
 /**
- * Return cached unipotent classes for a supported split group, unitary group or order-two type D coset.
+ * Return cached unipotent classes for a supported split group, unitary group or type D coset.
  * A Coxeter input uses its adjoint root datum. characteristic is a prime or 0 for generic data.
  * Component-group orders depend on the full isogeny form and, in type A, on characteristic.
  * A twisted input retains Frobenius-stable geometric classes and preserves its full coset.
@@ -807,8 +809,9 @@ function exactGreenTable(
  * Supported domains include split A with connected center, rational unitary branches,
  * split B/C/D across isogenies in characteristic two, connected-center B/C/D in odd
  * characteristic, order-two D across isogenies in characteristic two and for SO/connected
- * center in odd characteristic, and G2 in characteristic 2 or greater than 3. A generic class
- * record uses good characteristic. Use unipotentClasses(G, 2) for symbolic classical
+ * center in odd characteristic, triality with connected center in every characteristic,
+ * and G2 in characteristic 2 or greater than 3. Triality also includes the simply connected
+ * form in characteristic two. A generic class record uses good characteristic. Use unipotentClasses(G, 2) for symbolic classical
  * characteristic-two tables, retaining all Springer blocks with integral q powers.
  * Rows are Weyl conjugacy classes, followed by nonprincipal generalized Springer rows;
  * columns are rational unipotent classes in CHEVIE order. Both are identified in the result.
@@ -922,9 +925,10 @@ export function greenTable(
  * Compute symbolic unipotent-character values on rational unipotent classes over Q[q,q^-1].
  * Rows are unipotent characters and columns are the same rational classes as greenTable.
  * Includes unitary A across isogenies, split Sp in odd characteristic (including Sp2=SL2),
- * and odd-characteristic order-two D for SO and connected-center forms.
- * In split classical characteristic two every Springer
- * block contributes with its integral cuspidal-Levi q shift. In odd characteristic,
+ * odd-characteristic order-two D for SO and connected-center forms, and triality
+ * with connected center in every characteristic (also simply connected in characteristic two).
+ * In split classical and triality characteristic two every Springer block contributes
+ * with its integral cuspidal-Levi q shift. In odd characteristic,
  * hc=0 blocks contribute zero before the Fourier transform, retaining integral Sp q powers.
  * Unitary options.fieldSize selects a central-character branch while q stays formal.
  * G2 options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.

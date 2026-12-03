@@ -435,3 +435,46 @@ run `npm run fixtures:twisted-d`. To reuse a warm process, set
 and call `td_export_values(io)` with a dedicated output stream. Import the saved
 output with `npm run fixtures:twisted-d -- --from output.ndjson`. Ordinary tests
 and CI read the committed fixtures without starting Julia.
+
+## Triality
+
+`triality-values.json` records 11 complete ³D₄ cases from the public MIT
+[Chevie.jl fork at a0a6890](https://github.com/darkl/Chevie.jl/tree/a0a6890387c924be4e12cf6857c9ede87456be10).
+The schema `chevie-triality-values-v1` uses the same canonical sparse
+`chevie-exact-half-laurent-v1` coefficients as the classical fixtures: exponents
+are in v=√q, with reduced rational coordinates in `(1,ζ₃)`. Every exponent in
+these tables is even and every ζ₃ coordinate is zero. Both Julia column modes,
+full labels, root/coroot matrices, ambient Frobenius, class sizes and Springer
+metadata are retained. Direct finite-field calls also agree with symbolic
+specialization in both modes.
+
+Principal Green labels are literal CHEVIE Weyl-coset names. The extra rank-zero
+row is named `cuspidal`; `sourceGreenClassNames` also preserves the source's
+empty relative label. Unipotent labels remain literal source character names.
+The fixture contains preferred Weyl characters, fake degrees, graded regular
+values and the Fourier matrix separately. The exporter verifies
+`gradedRegular[c] * det(q*I-wF) = genericOrder/q^12` exactly, including the
+preferred sign-character factor when reconstructing the graded values.
+
+Independent tests use [Spaltenstein, _Caractères unipotents de ³D₄(Fq)_,
+§1 and Table 2](https://www.e-periodica.ch/cntmng?pid=com-001%3A1982%3A57%3A%3A42).
+His ρ₁ and ρ₂ are `phi2,1` and `phi2,2`, identified by the degrees
+`q³(q³+1)²/2` and `q³(q+1)²(q⁴−q²+1)/2`. In characteristic two his split and
+twisted regular columns are `62(11)` and `62(2)`. The seven ordinary Green rows
+are one on both. The additional cuspidal row is +q² and −q². The differences
+between those columns in `phi2,1`, `phi2,2`, `^3D4[-1]`, `^3D4[1]` are
++q², −q², +q², −q², respectively; all other row differences vanish.
+Consequently the combination ρ₁−ρ₂+³D₄[−1]−³D₄[1] is +2q² and −2q² on
+the regular columns and zero elsewhere. The regression checks the whole
+combination, together with the degree alignment, flag counts, total unipotent
+counts and torus orders. These mathematical checks supplement the source
+fixtures; the article's scans and text are not distributed.
+
+For explicit regeneration set `CHEVIE_JULIA_PROJECT` to the pinned checkout
+and run `npm run fixtures:triality`. With a warm process, set
+`triality_definitions_only=true`, include `scripts/oracles/triality-values.jl`,
+and call `triality_export(io)` with a dedicated stream. Import the result with
+`npm run fixtures:triality -- --from output.ndjson`. Routine tests and CI use
+the committed fixtures without Julia. Odd-characteristic `3D4sc` component
+descent remains a separate isogeny gap; its geometric components are not
+replaced by adjoint data.
