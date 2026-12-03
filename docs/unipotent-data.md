@@ -4,7 +4,7 @@
 or exceptional label, class dimension, Springer-fiber dimension `dimBu`, and the
 order of the geometric centralizer component group. Supported B/C/D forms
 also expose `springerSeries`, `closureCovers`, `rationalClasses` and
-`rationalClassNames`. For odd-characteristic Spin and half-spin, use the geometric
+`rationalClassNames`. For split/order-two odd-characteristic Spin and half-spin, use the geometric
 records, `closureCovers` and `rationalClassCounts(q)`. Order-two type D cosets
 retain Frobenius-stable classes.
 Classical metadata is computed directly from partitions and Springer symbols;
@@ -67,10 +67,11 @@ All class, component-character, Levi and series indices are zero based.
 - For an order-two D coset, principal local systems use CHEVIE preferred-extension
   order, and `relativeFrobenius` gives the forward relative simple-root permutation.
   `coset` preserves the original full ambient Frobenius; `group` is its underlying datum.
-- `rationalClasses` lists `[geometricClassIndex, componentClassIndex]` pairs.
-  `rationalClassNames` appends the nontrivial component class in parentheses.
-  The supported split and twisted forms have trivial action on their retained
-  elementary abelian component groups.
+- `rationalClasses` lists `[geometricClassIndex, componentRepresentativeIndex]` pairs.
+  `rationalClassNames` adds component suffixes when they distinguish retained classes.
+  For simply connected triality the representatives index F-twisted component
+  classes: a geometric C₂×C₂ can have a single rational column. Springer indices
+  still refer to characters of the full geometric group.
 - Levi indices refer to the input root datum, including its simple-root ordering.
   Central-character values are on CHEVIE's fixed simply-connected central
   generators, before isogeny descent. An exact `{order, exponent}` represents
@@ -152,11 +153,11 @@ limitations; B/C metadata starts at rank 2, and D metadata at rank 4.
 
 Near-term oracle entries remain separate for each nonsplit family and API:
 
-| Family         | UnipotentClasses                                                                                                   | UnipotentCharacters | ICCTable | Oracle status                                                                                                                                                 |
-| -------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ²G₂ (Ree)      | Pending                                                                                                            | Pending             | Pending  | Defining characteristic, smallest fields and Springer series need distinct fixtures                                                                           |
-| ²B₂ (Suzuki)   | Pending                                                                                                            | Pending             | Pending  | Defining characteristic and small-field boundaries need distinct fixtures                                                                                     |
-| ³D₄ (triality) | Stable records, Springer, closure and rational labels for connected-center forms; also ³D₄sc in characteristic two | Pending             | Pending  | 11 complete class/value records in p=0,2,3,5, both triality orientations and both column modes; odd-characteristic simply connected component descent pending |
+| Family         | UnipotentClasses                                                                                              | UnipotentCharacters | ICCTable | Oracle status                                                                                                                                                        |
+| -------------- | ------------------------------------------------------------------------------------------------------------- | ------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ²G₂ (Ree)      | Pending                                                                                                       | Pending             | Pending  | Defining characteristic, smallest fields and Springer series need distinct fixtures                                                                                  |
+| ²B₂ (Suzuki)   | Pending                                                                                                       | Pending             | Pending  | Defining characteristic and small-field boundaries need distinct fixtures                                                                                            |
+| ³D₄ (triality) | Stable records, Springer, closure, rational labels and counts; simply connected geometric components retained | Pending             | Pending  | 17 complete class/value records in p=0,2,3,5, both triality orientations and both column modes; full C₂×C₂ geometric groups and F-twisted descent checked separately |
 
 Each twisted family has its own oracle coverage. Completing the classical milestone
 requires verification of every requested isogeny, disconnected form, characteristic
@@ -316,7 +317,10 @@ for (const { dimension, partition } of [
 odd-characteristic Spin and half-spin. The field is an odd prime power within
 the safe integer range and must match the recorded characteristic; generic
 records with characteristic zero accept every such odd field. The provider
-selects the full isogeny and the graph action before counting.
+selects the full isogeny and the graph action before counting. Triality also
+provides this operation, retaining its chosen odd- or characteristic-two branch;
+its simply connected geometric components and rational counts are checked by the
+[triality fixtures](oracles.md#triality).
 
 The 64-case descent fixture checks 2,680 class records at q=3,9,5,25. Tests
 compare 2,480 reliable geometric-center histograms and 2,655 reliable rational

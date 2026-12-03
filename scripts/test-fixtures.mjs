@@ -54,9 +54,10 @@ import {verifyUnitaryInventory,verifyUnitaryCase} from './fixtures/verify-unitar
 import {verifyClassicalP2Inventory,verifyClassicalP2Case} from './fixtures/verify-classical-p2-values.mjs';
 import {verifySp4Two} from './fixtures/sp4-two.mjs';
 import {verifyTwistedDInventory,verifyTwistedDCase,verifyTwistedDLiterature} from './fixtures/verify-twisted-d-values.mjs';
-import {verifyTrialityInventory,verifyTrialityCase,verifyTrialityLiterature} from './fixtures/verify-triality-values.mjs';
+import {verifyTrialityInventory,verifyTrialityCase,verifyTrialityLiterature,verifyTrialityControls} from './fixtures/verify-triality-values.mjs';
 const triality = JSON.parse(readFileSync(new URL('./fixtures/oracles/triality-values.json', import.meta.url), 'utf8'));
 verifyTrialityInventory(triality);
+verifyTrialityControls(api, triality);
 let trialityPolynomials = 0, trialityCoefficients = 0, trialityNumeric = 0;
 for (const entry of triality.cases) {
   for (const kind of ['green', 'unipotent']) {

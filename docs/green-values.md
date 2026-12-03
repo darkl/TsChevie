@@ -4,7 +4,7 @@ Use `rootdatum` → `unipotentClasses` → `greenTable` or `unipotentValues`.
 The class-record step is optional for both symbolic and numeric calls. The API supports split A
 with connected center, unitary A across isogenies, split B/C/D across isogenies in
 characteristic 2, connected-center B/C/D and split Sp/SL₂ in odd characteristic,
-odd-characteristic ²D with connected center or SO, ³D₄ with connected center,
+odd-characteristic ²D with connected center or SO, ³D₄ and ³D₄sc,
 and split G₂ in every characteristic, using the cyclotomic entry points in
 characteristic 3. The center condition is that the integral
 quotient X/rootLattice has no torsion. A split central torus is retained in the
@@ -255,7 +255,8 @@ listed separately in the [capability inventory](coverage.md).
 
 ## Triality
 
-Use `rootdatum('3D4')` (also named `triality`) or `rootdatum('3gpin8')` for
+Use `rootdatum('3D4')` (also named `triality`), `rootdatum('3D4sc')` or
+`rootdatum('3gpin8')` for
 triality values in odd or even characteristic. Green rows retain the seven
 CHEVIE Weyl-coset labels; unipotent rows have eight named character labels.
 Select rows by `rowNames`. These named rows have empty `rowPartitions` and
@@ -288,11 +289,37 @@ q^2, -q^2
 8
 ```
 
-Both orientations of the order-three diagram action are checked. The
-simply connected `3D4sc` datum is also supported in characteristic two;
-odd-characteristic component descent for that datum is tracked in the
-[coverage inventory](coverage.md#triality). Input root lattices and the full
-ambient Frobenius action, including the central directions of `3gpin8`, are retained.
+Both orientations of the order-three diagram action are checked. In odd
+characteristic, the simply connected geometric components on `3221`, `71` and
+`53` are C₂×C₂. Triality cycles their three nontrivial characters, leaving one
+rational class on each support. `unipotentClasses` retains the full component
+groups and indexes Springer characters in those groups. Its `rationalClasses`
+select representatives of F-twisted component classes; the column label `71`
+therefore has no component suffix. Green and unipotent values agree with the
+adjoint datum after aligning labels, including the two rational `3311` classes.
+
+```js
+import { rootdatum, unipotentClasses, greenTable, unipotentValues } from 'tschevie';
+
+const G = rootdatum('3D4sc');
+const classes = unipotentClasses(G, 3);
+const regular = classes.classes.findIndex((c) => c.name === '71');
+console.log(JSON.stringify(classes.classes[regular].componentGroupInvariantFactors));
+console.log(classes.rationalClassCounts(3)[regular]);
+console.log(greenTable(classes).columnNames.length);
+console.log(unipotentValues(G, 3).scalar.length);
+```
+
+```text
+[2,2]
+1
+7
+8
+```
+
+Input root lattices and the full ambient Frobenius action, including the central
+directions of `3gpin8`, are retained. See the [coverage inventory](coverage.md#triality)
+for exact cases.
 
 ## Split symplectic groups
 

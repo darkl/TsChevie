@@ -205,6 +205,8 @@ function valueData(input: ClassicalFamilyData): ClassicalValues {
 
 /** Forms whose verified class or value data include a disconnected center. */
 interface ClassicalCapabilities {
+  /** Full geometric records when value inputs use a Frobenius-effective quotient. */
+  readonly geometricClasses?: readonly ClassicalClass[] | undefined;
   readonly allowDisconnectedClasses?: boolean;
   readonly allowDisconnectedValues?: boolean;
   readonly unipotentRestriction?: string | undefined;
@@ -257,7 +259,7 @@ export abstract class ClassicalUnipotentFamily
     let input: ClassicalFamilyData | undefined;
 
     this.familyData = () => (input ??= createData(data));
-    this.geometricClasses = data.classes;
+    this.geometricClasses = capabilities.geometricClasses ?? data.classes;
     this.rationalClasses = Object.freeze(
       data.classes.flatMap((c, i) =>
         Array.from({ length: c.componentGroupOrder }, (_, j) => Object.freeze([i, j] as const)),

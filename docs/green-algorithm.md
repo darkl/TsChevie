@@ -168,6 +168,16 @@ normalization exactly. Actual rows are indexed by the Fourier matrix, allowing
 named triality characters alongside classical symbol labels. The pairing,
 block solver and interpolation code are shared unchanged.
 
+`TrialityDescent.ts` checks odd-characteristic simply connected descent on the
+actual integral lattice: the root lattice and the rows of `F-I` must generate X.
+Since q is odd, it acts trivially on the center C₂×C₂; triality leaves only the
+trivial central character. The existing Spin geometry supplies the full
+components. The class capability retains those records and lifts Springer
+indices from the effective quotient to the full component characters. Value
+inputs use the verified effective quotient and the same Green computation.
+This distinction preserves geometric component orders while producing the
+F-twisted rational columns.
+
 ## Verification boundary
 
 Committed Chevie.jl fixtures compare complete symbolic coefficient arrays,

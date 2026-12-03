@@ -2,6 +2,8 @@
 // Copyright (C) 1994-2001 The Chevie Team; Frank Luebeck and Jean Michel.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { Coxeter } from '../coxeter/Coxeter.js';
+import type { FiniteField } from './FiniteField.js';
+import { liftTrialityMetadata, trialityGeometricClasses } from './TrialityDescent.js';
 import type { Matrix } from '../algebra/Matrix.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
@@ -83,6 +85,12 @@ export class TrialityUnipotentFamily extends ClassicalUnipotentFamily {
   constructor(group: RootDatum, characteristic: number, coset: RootDatumCoset) {
     const indices = group.components[0].indices;
     const relativeFrobenius = indices.map((root) => indices.indexOf(coset.phi[root]));
+    const geometricClasses = trialityGeometricClasses(
+      group,
+      characteristic,
+      coset,
+      trialitySpringerData(characteristic),
+    );
     super(
       group,
       characteristic,
@@ -116,29 +124,52 @@ export class TrialityUnipotentFamily extends ClassicalUnipotentFamily {
         }),
       }),
       (springer) =>
-        classicalMetadata(
-          group,
-          characteristic,
+        liftTrialityMetadata(
+          classicalMetadata(
+            group,
+            characteristic,
+            springer,
+            (ss) => {
+              if (ss.relativeRank === 0) {
+                return [];
+              }
+
+              return new Coxeter('D', 4).cartan;
+            },
+            () => [
+              { order: 1, exponent: 0 },
+              { order: 1, exponent: 0 },
+            ],
+            (ss) => {
+              if (ss.relativeRank === 0) {
+                return [];
+              }
+
+              return relativeFrobenius;
+            },
+          ),
           springer,
-          (ss) => {
-            if (ss.relativeRank === 0) {
-              return [];
-            }
-
-            return new Coxeter('D', 4).cartan;
-          },
-          () => [
-            { order: 1, exponent: 0 },
-            { order: 1, exponent: 0 },
-          ],
-          (ss) => {
-            if (ss.relativeRank === 0) {
-              return [];
-            }
-
-            return relativeFrobenius;
-          },
+          geometricClasses,
         ),
+      {
+        geometricClasses,
+        allowDisconnectedClasses: geometricClasses !== undefined,
+        allowDisconnectedValues: geometricClasses !== undefined,
+      },
+    );
+  }
+
+  /**
+   * Count rational classes in the recorded characteristic, parallel to geometricClasses.
+   * For odd simply connected triality, each geometric V4 has one F-twisted class;
+   * the stable C2 on 3311 keeps two. The effective component indices already
+   * encode these verified orbits. Incompatible field characteristics raise RangeError.
+   */
+  rationalClassCounts(field: FiniteField): readonly number[] {
+    this.validateField(field);
+
+    return Object.freeze(
+      this.geometricClasses.map((_, i) => this.rationalClasses.filter(([c]) => c === i).length),
     );
   }
 

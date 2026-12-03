@@ -141,7 +141,7 @@ export class UnipotentClasses {
    * local systems in relative Weyl-character order (preferred extensions for twisted D).
    * relativeFrobenius records the forward permutation on relative simple roots. All indices are zero based.
    * Computed directly from the family's local-system correspondence.
-   * @throws RangeError for A/G2, odd-characteristic Spin/half-spin, or other forms
+   * @throws RangeError for A/G2, odd-characteristic split/order-two Spin/half-spin, or other forms
    * whose Springer metadata is unavailable.
    * @example unipotentClasses(rootdatum("sp", 4), 2).springerSeries.length; // 2
    */
@@ -176,10 +176,11 @@ export class UnipotentClasses {
 
   /**
    * Rational unipotent class indices [geometric class, component conjugacy class] for supported B/C/D.
-   * The implemented forms have trivial action on their retained component groups;
-   * supported odd-characteristic D twists retain Frobenius-stable geometric classes.
-   * Indices address classes and each record's componentClassNames.
-   * @throws RangeError for A/G2, odd Spin/half-spin, or other forms whose rational-class
+   * Twisted inputs retain Frobenius-stable geometric supports. When Frobenius acts
+   * nontrivially on a component group, as in odd simply connected triality, the
+   * second index selects a representative of an F-twisted component class.
+   * Indices address classes and each record's ordinary componentClassNames.
+   * @throws RangeError for A/G2, split/order-two odd Spin/half-spin, or other forms whose rational-class
    * metadata is unavailable.
    */
   get rationalClasses(): readonly (readonly [number, number])[] {
@@ -194,12 +195,12 @@ export class UnipotentClasses {
 
   /**
    * Number of rational unipotent classes over F_q in each geometric class.
-   * Available for odd-characteristic Spin and half-spin, including order-two
+   * Available for triality and odd-characteristic Spin/half-spin, including order-two
    * Spin twists. The result is parallel to classes and counts F-twisted
    * conjugacy classes in the full geometric component groups.
-   * q must be an odd prime power within the safe integer range, compatible
-   * with the recorded characteristic. Generic records (characteristic=0) accept
-   * any such odd prime power.
+   * q is a prime power within the safe integer range, compatible with the recorded
+   * characteristic. Spin/half-spin requires odd q; triality retains its selected
+   * odd- or characteristic-two branch. Generic triality records use odd characteristic.
    * @throws RangeError for invalid fields or a provider without this capability.
    * @example
    * const uc = unipotentClasses(rootdatum("spin", 10), 3);
@@ -217,7 +218,7 @@ export class UnipotentClasses {
   }
 
   /**
-   * Labels parallel to rationalClasses: a geometric name with its nontrivial component-class suffix.
+   * Labels parallel to rationalClasses, with component suffixes distinguishing the retained rational classes.
    * These labels follow the same component and class order as the checked CHEVIE metadata.
    * Available for the same forms as rationalClasses.
    * @throws RangeError when this family lacks checked rational-class metadata.
@@ -346,7 +347,7 @@ interface ValueTableLabels extends ValueRowParameters {
    * Jordan partition of each rational class in classical types; empty for G2.
    */
   readonly columnPartitions: Matrix;
-  /** Zero-based [geometric class, component-group class] pairs. */
+  /** Zero-based [geometric class, component representative] pairs; twisted forms use F-twisted classes. */
   readonly classes: readonly (readonly [number, number])[];
 }
 /**
@@ -809,9 +810,8 @@ function exactGreenTable(
  * Supported domains include split A with connected center, rational unitary branches,
  * split B/C/D across isogenies in characteristic two, connected-center B/C/D in odd
  * characteristic, order-two D across isogenies in characteristic two and for SO/connected
- * center in odd characteristic, triality with connected center in every characteristic,
- * and G2 in characteristic 2 or greater than 3. Triality also includes the simply connected
- * form in characteristic two. A generic class record uses good characteristic. Use unipotentClasses(G, 2) for symbolic classical
+ * center in odd characteristic, adjoint/simply connected triality in every characteristic,
+ * and G2 in characteristic 2 or greater than 3. A generic class record uses good characteristic. Use unipotentClasses(G, 2) for symbolic classical
  * characteristic-two tables, retaining all Springer blocks with integral q powers.
  * Rows are Weyl conjugacy classes, followed by nonprincipal generalized Springer rows;
  * columns are rational unipotent classes in CHEVIE order. Both are identified in the result.
@@ -926,7 +926,7 @@ export function greenTable(
  * Rows are unipotent characters and columns are the same rational classes as greenTable.
  * Includes unitary A across isogenies, split Sp in odd characteristic (including Sp2=SL2),
  * odd-characteristic order-two D for SO and connected-center forms, and triality
- * with connected center in every characteristic (also simply connected in characteristic two).
+ * including the adjoint and simply connected forms in every characteristic.
  * In split classical and triality characteristic two every Springer block contributes
  * with its integral cuspidal-Levi q shift. In odd characteristic,
  * hc=0 blocks contribute zero before the Fourier transform, retaining integral Sp q powers.

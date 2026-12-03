@@ -13,12 +13,21 @@ export function trialityCases() {
       cases.push([family, characteristic]);
     }
   }
-  return [...cases, ['3D4-inverse', 0], ['3D4-inverse', 2], ['3D4sc', 2]];
+  cases.push(['3D4-inverse', 0], ['3D4-inverse', 2], ['3D4sc', 2]);
+  for (const family of ['3D4sc', '3D4sc-inverse']) {
+    for (const characteristic of [0, 3, 5]) {
+      cases.push([family, characteristic]);
+    }
+  }
+  return cases;
 }
 
 export function trialityGroup(api, entry) {
   if (entry.family === '3D4-inverse') {
     return api.spets(api.rootdatum('3D4').W, [3, 0, 2, 1]);
+  }
+  if (entry.family === '3D4sc-inverse') {
+    return api.spets(api.rootdatum('3D4sc').W, [3, 0, 2, 1]);
   }
   return api.rootdatum(entry.family);
 }
@@ -100,6 +109,107 @@ export function verifyTrialityLiterature(green, unipotent) {
   }
 }
 
+/** Independent F-twisted conjugacy enumeration in the elementary abelian components. */
+function verifyComponentDescent(entry) {
+  const descent = entry.componentDescent;
+  assert.deepEqual(
+    descent.classes.map((c) => c.name),
+    entry.geometricClasses.map((c) => c.name),
+  );
+  assert.deepEqual(
+    descent.classes.map((c) => c.componentGroupOrder),
+    [1, 1, 2, 4, 4, 4],
+  );
+  for (let c = 0; c < descent.classes.length; c++) {
+    const full = descent.classes[c];
+    const table = full.componentCharacters;
+    const n = table.length;
+    const classes = full.componentClassFrobenius;
+    const chars = full.componentCharacterFrobenius;
+    assert.deepEqual(
+      [...classes].sort((a, b) => a - b),
+      Array.from({ length: n }, (_, i) => i),
+    );
+    assert.deepEqual(
+      [...chars].sort((a, b) => a - b),
+      Array.from({ length: n }, (_, i) => i),
+    );
+    assert(classes.every((_, i) => classes[classes[classes[i]]] === i));
+    assert(chars.every((_, i) => chars[chars[chars[i]]] === i));
+    assert.deepEqual(
+      full.retainedCharacters,
+      chars.flatMap((image, i) => (image === i ? [i] : [])),
+    );
+    const multiply = (a, b) => {
+      const result = table[0].findIndex((_, k) => table.every((row) => row[k] === row[a] * row[b]));
+      assert(result >= 0);
+      return result;
+    };
+    const unseen = new Set(Array.from({ length: n }, (_, i) => i));
+    let rationalClasses = 0;
+    while (unseen.size !== 0) {
+      const a = unseen.values().next().value;
+      for (let g = 0; g < n; g++) {
+        // Every element here is its own inverse.
+        unseen.delete(multiply(multiply(g, a), classes[g]));
+      }
+      rationalClasses++;
+    }
+    assert.equal(rationalClasses, full.retainedCharacters.length);
+    assert.equal(
+      rationalClasses,
+      entry.rationalClasses.filter(([support]) => support === c).length,
+    );
+    for (let i = 0; i < n; i++) {
+      for (let a = 0; a < n; a++) {
+        assert.equal(table[i][classes[a]], table[chars[i]][a]);
+      }
+    }
+    assert.deepEqual(
+      full.effectiveCharacterLifts.map((i) =>
+        full.rationalClassRepresentatives.map((a) => table[i][a]),
+      ),
+      entry.geometricClasses[c].componentCharacters,
+    );
+    assert(full.effectiveCharacterLifts.every((i) => chars[i] === i));
+  }
+}
+
+/** Align literal row/column labels before comparing exact coefficients across isogenies. */
+export function verifyTrialityControls(api, fixture) {
+  for (const entry of fixture.cases.filter((e) => e.componentDescent)) {
+    const sc = api.unipotentClasses(trialityGroup(api, entry), entry.characteristic);
+    for (const family of ['3D4', '3gpin8']) {
+      const control = api.unipotentClasses(api.rootdatum(family), entry.characteristic);
+      for (const method of [api.greenTable, api.unipotentValues]) {
+        const actual = method(sc);
+        const expected = method(control);
+        const rows = new Map(expected.rowNames.map((name, i) => [name, i]));
+        const columns = new Map(expected.columnNames.map((name, i) => [name, i]));
+        assert.equal(actual.scalar.length, expected.scalar.length);
+        assert.equal(actual.columnNames.length, expected.columnNames.length);
+        for (let i = 0; i < actual.scalar.length; i++) {
+          for (let j = 0; j < actual.columnNames.length; j++) {
+            const row = rows.get(actual.rowNames[i]);
+            const column = columns.get(actual.columnNames[j]);
+            assert(row !== undefined && column !== undefined);
+            assert.deepEqual(
+              canonicalHalfPolynomial(actual.scalar[i][j]),
+              canonicalHalfPolynomial(expected.scalar[row][column]),
+            );
+          }
+        }
+        assert.deepEqual(
+          actual.cardClass.map(canonicalHalfPolynomial),
+          actual.columnNames.map((name) =>
+            canonicalHalfPolynomial(expected.cardClass[columns.get(name)]),
+          ),
+        );
+      }
+    }
+  }
+}
+
 export function verifyTrialityInventory(fixture) {
   assert.equal(fixture.schema, 'chevie-triality-values-v1');
   assert.equal(fixture.status, 'parity');
@@ -116,6 +226,9 @@ export function verifyTrialityInventory(fixture) {
   assert.equal(fixture.basis.weylOrder, '192');
   assert.deepEqual(fixture.basis.almostSeries, [[0, 1, 2, 3, 4, 5, 6], [7]]);
   for (const entry of fixture.cases) {
+    if (entry.componentDescent) {
+      verifyComponentDescent(entry);
+    }
     const fields = new Map([
       [0, ['3', '5', '9']],
       [2, ['2', '4', '8']],
@@ -174,9 +287,10 @@ export function verifyTrialityCase(api, entry, kind) {
     uc.classes.map((c) => c.dimension),
     entry.geometricClasses.map((c) => c.dimension),
   );
+  const components = entry.componentDescent?.classes ?? entry.geometricClasses;
   assert.deepEqual(
     uc.classes.map((c) => c.componentGroupOrder),
-    entry.geometricClasses.map((c) => c.componentCharacters.length),
+    components.map((c) => c.componentCharacters.length),
   );
   assert.deepEqual(
     uc.classes.map((c) => c.epsilonZeroParts ?? []),
@@ -185,13 +299,23 @@ export function verifyTrialityCase(api, entry, kind) {
   for (const key of ['partition', 'componentClassNames', 'componentCharacterNames']) {
     assert.deepEqual(
       uc.classes.map((c) => c[key]),
-      entry.geometricClasses.map((c) => c[key]),
+      entry.geometricClasses.map((c, i) => components[i][key] ?? c[key]),
       key,
     );
   }
   assert.deepEqual(uc.rationalClasses, entry.rationalClasses);
   assert.deepEqual(uc.rationalClassNames, entry.columnNames);
   assert.deepEqual(uc.closureCovers, entry.closureCovers);
+  if (entry.componentDescent) {
+    for (const sample of entry.specializations) {
+      assert.deepEqual(
+        uc.rationalClassCounts(BigInt(sample.fieldSize)),
+        entry.geometricClasses.map(
+          (_, c) => entry.rationalClasses.filter(([support]) => support === c).length,
+        ),
+      );
+    }
+  }
   for (const key of [
     'localSystems',
     'relativeRank',
@@ -202,7 +326,12 @@ export function verifyTrialityCase(api, entry, kind) {
   ]) {
     assert.deepEqual(
       uc.springerSeries.map((s) => s[key]),
-      entry.springerSeries.map((s) => s[key]),
+      entry.springerSeries.map((s) => {
+        if (key === 'localSystems' && entry.componentDescent) {
+          return s.localSystems.map(([c, chi]) => [c, components[c].effectiveCharacterLifts[chi]]);
+        }
+        return s[key];
+      }),
       key,
     );
   }

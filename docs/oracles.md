@@ -438,7 +438,7 @@ and CI read the committed fixtures without starting Julia.
 
 ## Triality
 
-`triality-values.json` records 11 complete ³D₄ cases from the public MIT
+`triality-values.json` records 17 complete ³D₄ cases from the public MIT
 [Chevie.jl fork at a0a6890](https://github.com/darkl/Chevie.jl/tree/a0a6890387c924be4e12cf6857c9ede87456be10).
 The schema `chevie-triality-values-v1` uses the same canonical sparse
 `chevie-exact-half-laurent-v1` coefficients as the classical fixtures: exponents
@@ -475,6 +475,23 @@ and run `npm run fixtures:triality`. With a warm process, set
 `triality_definitions_only=true`, include `scripts/oracles/triality-values.jl`,
 and call `triality_export(io)` with a dedicated stream. Import the result with
 `npm run fixtures:triality -- --from output.ndjson`. Routine tests and CI use
-the committed fixtures without Julia. Odd-characteristic `3D4sc` component
-descent remains a separate isogeny gap; its geometric components are not
-replaced by adjoint data.
+the committed fixtures without Julia.
+
+For the six added odd-characteristic `3D4sc` records, `componentDescent`
+contains the full split-geometric component character tables and their induced
+Frobenius action. `geometricClasses` keeps the source's effective quotient used
+by value columns; `effectiveCharacterLifts` maps its characters back to geometric
+indices. The public API compares against the full geometric records and lifted
+Springer indices. In particular `3221`, `71` and `53` have geometric C₂×C₂,
+character action `(0,1,2)` and fixed trivial character 3 in the forward orientation;
+the inverse orientation reverses that cycle. The effective quotient is trivial.
+Independent F-twisted conjugacy enumeration checks the class counts directly.
+
+On the actual simply connected character lattice, the root lattice together
+with `(F-I)X` spans X. Thus the center has trivial fixed group and trivial
+F-coinvariants in odd characteristic. This also explains the finite-group
+isomorphism in Spaltenstein §0.6 and the exact agreement with adjoint values
+after aligning labels. The two full lattices, ambient Frobenius matrix and
+geometric component groups remain distinct in the public record. The reference
+was restored with its dependencies in a separate owner environment; all eleven
+original records were reproduced exactly before extending the fixture.

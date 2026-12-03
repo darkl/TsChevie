@@ -7,6 +7,7 @@ import {
   verifyTrialityCase,
   verifyTrialityInventory,
   verifyTrialityLiterature,
+  verifyTrialityControls,
 } from './fixtures/verify-triality-values.mjs';
 
 const fixture = JSON.parse(
@@ -85,7 +86,45 @@ it('checks the exact torus determinant identity and preferred-character orthogon
   }
 });
 
-it('keeps odd-characteristic simply connected triality descent explicit', () => {
-  expect(() => api.greenTable(api.rootdatum('3D4sc'), 3)).toThrow(/connected center/);
-  expect(() => api.unipotentValues(api.rootdatum('3D4sc'), 3)).toThrow(/connected center/);
+it('aligns exact simply connected values and class sizes with adjoint and gpin controls', () => {
+  verifyTrialityControls(api, fixture);
+});
+
+it('preserves geometric V4 components while triality has one twisted class above each', () => {
+  const group = api.rootdatum('3D4sc');
+  const uc = api.unipotentClasses(group);
+  expect(group.W.rootLattice.quotient.torsion).toEqual([2n, 2n]);
+  expect(uc.classes.map((c) => c.componentGroupOrder)).toEqual([1, 1, 2, 4, 4, 4]);
+  for (const name of ['3221', '71', '53']) {
+    const i = uc.classes.findIndex((c) => c.name === name);
+    expect(uc.classes[i].componentGroupInvariantFactors).toEqual([2, 2]);
+    expect(uc.classes[i].componentGroupCenterInvariantFactors).toEqual([2, 2]);
+    expect(uc.springerSeries[0].localSystems.filter(([support]) => support === i)).toEqual([
+      [i, 3],
+    ]);
+  }
+  for (const q of [3, 5, 9, 25, 27, 125]) {
+    expect(uc.rationalClassCounts(q)).toEqual([1, 1, 2, 1, 1, 1]);
+  }
+  expect(() => api.unipotentClasses(group, 3).rationalClassCounts(5)).toThrow(/characteristic/);
+  expect(() => api.greenTable(uc).specialize(2)).toThrow(/characteristic-two/);
+});
+
+it('keeps simply connected descent under an integral ambient basis change', () => {
+  const G = api.rootdatum('3D4sc');
+  const W = new api.RootDatum(
+    G.W.simpleroots.map((row) => row.map((x, i) => (i === 1 ? x + row[0] : x))),
+    G.W.simplecoroots.map((row) => row.map((x, i) => (i === 0 ? x - row[1] : x))),
+  );
+  const changed = api.spets(W, [1, 3, 2, 0]);
+  const actual = api.unipotentClasses(changed, 3);
+  expect(actual.group).toBe(W);
+  expect(actual.coset).toBe(changed);
+  expect(actual.rationalClassCounts(3)).toEqual([1, 1, 2, 1, 1, 1]);
+  expect(api.greenTable(actual).scalar.map((row) => row.map(canonicalHalfPolynomial))).toEqual(
+    api
+      .greenTable(api.unipotentClasses(G, 3))
+      .scalar.map((row) => row.map(canonicalHalfPolynomial)),
+  );
+  expect(api.unipotentValues(actual, 3).scalar).toEqual(api.unipotentValues(G, 3).scalar);
 });

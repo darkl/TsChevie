@@ -45,7 +45,7 @@ export interface UnipotentClass {
   readonly epsilonZeroParts?: readonly number[];
   /** CHEVIE component conjugacy-class labels; present for B/C/D forms with verified Springer metadata. The trivial label is empty. */
   readonly componentClassNames?: readonly string[];
-  /** CHEVIE irreducible component-character labels, indexing Springer local systems; absent for odd-characteristic Spin and half-spin. */
+  /** CHEVIE irreducible component-character labels, indexing Springer local systems; absent for current split/order-two odd-characteristic Spin and half-spin. */
   readonly componentCharacterNames?: readonly string[];
 }
 /** An exact root of unity exp(2*pi*i*exponent/order), with minimal positive order. */
@@ -79,7 +79,7 @@ export interface SpringerSeries {
 export interface UnipotentClassMetadata {
   /** Verified local-system correspondence; absence must not be replaced by an empty series list. */
   readonly springerSeries?: readonly SpringerSeries[];
-  /** Verified zero-based [geometric class, component class] indices, independent of table availability. */
+  /** Verified zero-based [geometric class, component representative] indices, using F-twisted classes when needed. */
   readonly rationalClasses?: readonly (readonly [number, number])[];
   /** Labels parallel to rationalClasses. */
   readonly rationalClassNames?: readonly string[];

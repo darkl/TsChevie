@@ -56,12 +56,12 @@ const fixture = {
   fieldSizeRelation: 'q=v^2',
   coefficientBasis: ['1', 'zeta3'],
   conventions:
-    'Sorted sparse [v exponent, rational coordinate of 1, rational coordinate of zeta3] terms. All powers are even and zeta3 coordinates vanish. Principal Green rows retain literal CHEVIE Weyl-coset class names; the unique rank-zero row is named cuspidal. sourceGreenClassNames retains the raw relative labels. Unipotent rows retain literal CHEVIE character names. Both rational-class and local-system column conventions are retained. Indices are zero based; hc is the source one-based almost-Harish-Chandra index. Complete ambient root/coroot lattices and Frobenius matrices are recorded. Source direct numeric tables are checked against symbolic specialization in both column modes.',
+    'Sorted sparse [v exponent, rational coordinate of 1, rational coordinate of zeta3] terms. All powers are even and zeta3 coordinates vanish. Principal Green rows retain literal CHEVIE Weyl-coset class names; the unique rank-zero row is named cuspidal. sourceGreenClassNames retains the raw relative labels. Unipotent rows retain literal CHEVIE character names. Both rational-class and local-system column conventions are retained. Indices are zero based; hc is the source one-based almost-Harish-Chandra index. Complete ambient root/coroot lattices and Frobenius matrices are recorded. Source direct numeric tables are checked against symbolic specialization in both column modes. For odd simply connected cases, componentDescent separately records full split-geometric components, the induced Frobenius action, and effective-character lifts; geometricClasses retains the oracle effective quotient used by table columns.',
   independentReference: {
     title:
       'N. Spaltenstein, Caractères unipotents de 3D4(Fq), Comment. Math. Helv. 57 (1982), 676–691',
     url: 'https://www.e-periodica.ch/cntmng?pid=com-001%3A1982%3A57%3A%3A42',
-    sections: '§1 and Table 2, pp. 681–682, 688',
+    sections: '§0.6, §1 and Table 2, pp. 677, 681–682, 688',
     rowAlignment: { rho1: 'phi2,1', rho2: 'phi2,2' },
     regularColumns: { split: '62(11)', twisted: '62(2)' },
   },
