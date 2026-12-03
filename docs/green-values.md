@@ -4,7 +4,7 @@ Use `rootdatum` → `unipotentClasses` → `greenTable` or `unipotentValues`.
 The class-record step is optional for both symbolic and numeric calls. The API supports split A
 with connected center, unitary A across isogenies, split B/C/D across isogenies in
 characteristic 2, connected-center B/C/D and split Sp/SL₂ in odd characteristic,
-odd-characteristic Spin B, split/order-two Spin D, half-spin and ²D with connected center or SO, characteristic-two ²D₄/²D₅ across isogenies,
+odd-characteristic split SO, Spin B, split/order-two Spin D, half-spin and ²D with connected center or SO, characteristic-two ²D₄/²D₅ across isogenies,
 ³D₄ and ³D₄sc,
 and split G₂ in every characteristic, using the cyclotomic entry points in
 characteristic 3. The center condition is that the integral
@@ -176,6 +176,43 @@ actual Harish–Chandra labels from the partition's 2-core and 2-quotient, while
 `rowPartitions` records the underlying partition. These labels differ from the
 almost Harish–Chandra series used in the value calculation. The U₁₀ cuspidal
 row `^2A9` has partition `(4,3,2,1)`.
+
+## Split even special orthogonal groups
+
+For split SO₂ᵣ in odd characteristic, with rank r ≥ 4, both value APIs retain
+SO's rational classes and component groups. The provider supplies all even-defect
+Springer series to the existing classical assembly and shared Green kernel.
+Use the default rational scalar mode:
+
+```js
+import { rootdatum, greenTable, unipotentValues } from 'tschevie';
+
+const G = rootdatum('so', 8);
+console.log(greenTable(G).columnNames.length);
+console.log(greenTable(G).scalar.length);
+console.log(unipotentValues(G).scalar.length);
+```
+
+```text
+18
+18
+14
+```
+
+Principal Green rows use `D${rank}:positive|negative`, with explicit indices
+for split Weyl classes. Nonprincipal rows use `B${relativeRank}:positive|negative`.
+In SO₈, the five relative-B₂ rows have regular values +q and −q on `71(11)`
+and `71(2)`. Their opposite signs distinguish these two rational classes.
+The unipotent values inflate from the adjoint table: five SO₈ pairs fuse into
+13 adjoint columns, while SO retains all 18 labeled columns and their sizes.
+The two columns `3311(11)` and `3311(2)` have unequal sizes and unipotent values;
+they remain distinct in the adjoint group. The very-even +/− classes also
+remain distinct.
+
+Tests compare complete SO₈/SO₁₀/SO₁₂/SO₁₆ tables in both column bases, as well
+as explicit characteristic-3/5 SO₈ cases. The [oracle guide](oracles.md#split-so-values)
+describes independent centralizer, identity-value and nonprincipal-block norm
+checks and the separate fixture-generation command.
 
 ## Nonsplit even orthogonal groups
 

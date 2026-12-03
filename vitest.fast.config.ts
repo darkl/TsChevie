@@ -13,6 +13,7 @@ export default defineConfig({
       'test/spin-values.test.ts',
       'test/spin-b-values.test.ts',
       'test/half-spin-values.test.ts',
+      'test/split-so-values.test.ts',
       'test/twisted-d-values.test.ts',
       'test/classical-characteristic-two.test.ts',
       'test/unitary-values.test.ts',

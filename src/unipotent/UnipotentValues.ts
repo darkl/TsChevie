@@ -834,6 +834,8 @@ function exactGreenTable(
  * Use unipotentClasses(G, 2)
  * for symbolic characteristic-two classical tables; generic records use good characteristic.
  * Rows concatenate relative Weyl conjugacy classes over the generalized Springer series.
+ * Odd-characteristic split SO in type D retains its component-group columns and
+ * nonprincipal series; its unipotent values inflate along the adjoint class fusion.
  * Columns are rational unipotent classes; rowNames, columnNames and classes identify both axes.
  * options.fieldSize selects a unitary/Spin central-character branch without substituting q.
  * Odd-characteristic half-spin values inflate from PSO, retaining the quotient
@@ -843,6 +845,7 @@ function exactGreenTable(
  * nonrational Spin Green entries (request exact:true), unsupported input,
  * or characteristic-3 G2 (use cyclotomicGreenTable).
  * @example greenTable(rootdatum("gl", 2)).scalar[0][0].toString(); // "q + 1"
+ * @example greenTable(rootdatum("so", 8)).columnNames.length; // 18
  */
 export function greenTable(input: ValueInput, options?: ValueTableOptions): SymbolicValueTable;
 
@@ -966,12 +969,15 @@ export function greenTable(
  * integral q exponents even when the corresponding Green table requires half-powers.
  * For unitary and odd Spin D inputs, options.fieldSize selects a central-character branch
  * while q stays formal; specialization preserves that branch.
+ * Split SO in odd characteristic retains all of its component-group columns;
+ * its unipotent values inflate from PSO along the labeled adjoint class fusion.
  * Odd-characteristic half-spin values inflate from PSO, retaining the quotient
  * rational-class splitting and any kernel-preserving D4 diagram action.
  * G2 options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.
  * @throws RangeError for unsupported input, characteristic-two order-two D above rank five,
  * or characteristic-3 G2 (use cyclotomicUnipotentValues).
  * @example unipotentValues(rootdatum("pso-", 8), 2).scalar.length; // 10
+ * @example unipotentValues(rootdatum("so", 8)).columnNames.length; // 18
  */
 export function unipotentValues(input: ValueInput, options?: ValueTableOptions): SymbolicValueTable;
 

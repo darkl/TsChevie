@@ -24,6 +24,20 @@ import {verifyTwistedDInventory,verifyTwistedDCase,verifyTwistedDLiterature} fro
 import {verifyTrialityInventory,verifyTrialityCase,verifyTrialityLiterature,verifyTrialityControls} from './fixtures/verify-triality-values.mjs';
 import {verifySpinBValueInventory,verifySpinBValueCase} from './fixtures/verify-spin-b-values.mjs';
 import {verifyHalfSpinInventory,verifyHalfSpinValueCase} from './fixtures/verify-half-spin-values.mjs';
+import {verifySplitSOInventory,verifySplitSOCase,verifySplitSOLiterature} from './fixtures/verify-split-so-values.mjs';
+const splitSO = JSON.parse(readFileSync(new URL('./fixtures/oracles/split-so-values.json', import.meta.url), 'utf8'));
+verifySplitSOInventory(api, splitSO);
+let soPolynomials = 0, soCoefficients = 0, soNumeric = 0;
+for (const entry of splitSO.cases) {
+  for (const kind of ['green', 'unipotent']) {
+    const counts = verifySplitSOCase(api, entry, kind);
+    soPolynomials += counts.polynomials;
+    soCoefficients += counts.coefficients;
+    soNumeric += counts.numericEntries;
+  }
+}
+verifySplitSOLiterature(api);
+console.log('Installed split SO values passed: ' + splitSO.cases.length + ' cases, ' + soPolynomials + ' polynomials, ' + soCoefficients + ' exact coefficients, ' + soNumeric + ' numeric entries; both column bases, adjoint fusion and independent class-size/Green norms passed');
 const halfSpinValues = JSON.parse(readFileSync(new URL('./fixtures/oracles/half-spin-values.json', import.meta.url), 'utf8'));
 verifyHalfSpinInventory(halfSpinValues);
 let halfSpinPolynomials = 0, halfSpinCoefficients = 0, halfSpinNumeric = 0;

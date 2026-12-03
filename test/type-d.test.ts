@@ -75,9 +75,11 @@ it('keeps D4 very-even class labels and split torus labels distinct', () => {
   expect(greenTable(rootdatum('cso', 8), 3).scalar).toEqual(g.scalar);
   expect(greenTable(G.product(torus(1)), 3).scalar).toEqual(g.scalar);
 });
-it('selects characteristic-two D data and supports odd Spin while retaining the SO boundary', () => {
+it('selects characteristic-two D data and retains the distinct odd SO and Spin centers', () => {
   expect(greenTable(rootdatum('pso', 8), 4).characteristic).toBe(2);
-  expect(() => greenTable(rootdatum('so', 8), 3)).toThrow(/connected center/);
+  const so = greenTable(rootdatum('so', 8), 3);
+  expect(so.columnNames).toHaveLength(18);
+  expect(so.scalar).toHaveLength(18);
   const spin = greenTable(rootdatum('spin', 8), 3);
   const regular = spin.uc.classes.findIndex((c) => c.dimBu === 0);
   expect(spin.scalar).toHaveLength(28);

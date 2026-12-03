@@ -12,7 +12,9 @@ for (const c of fixture.cases) {
     verifyOrthogonalCase(api, c));
 }
 
-it('keeps split SO value scope separate from the verified twist', () => {
+it('uses split SO class records directly for value tables', () => {
   const uc = api.unipotentClasses(api.rootdatum('so', 10), 3);
-  expect(() => api.greenTable(uc)).toThrow(/connected center/);
+  expect(api.greenTable(uc).uc).toBe(uc);
+  expect(api.greenTable(uc).columnNames).toHaveLength(28);
+  expect(api.unipotentValues(uc).columnNames).toEqual(uc.rationalClassNames);
 });

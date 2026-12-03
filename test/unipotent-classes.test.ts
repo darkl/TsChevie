@@ -21,13 +21,12 @@ it('removes only the characteristic-primary part of type A component groups', ()
   const regular = (p: number) => api.unipotentClasses(G, p).classes.at(-1)!.componentGroupOrder;
   expect([regular(0), regular(2), regular(3), regular(5)]).toEqual([6, 3, 2, 6]);
 });
-it('keeps value-table limitations explicit for newly supported class records', () => {
-  for (const G of [api.rootdatum('sl', 4), api.rootdatum('so', 8)]) {
-    const uc = api.unipotentClasses(G, 3);
-    expect(() => api.greenTable(uc)).toThrow(/connected center/);
-    expect(() => api.unipotentValues(uc, 3)).toThrow(/connected center/);
-    expect(() => api.cyclotomicGreenTable(uc)).toThrow(/connected center/);
-  }
+it('keeps type A and symplectic scalar requirements explicit for class records', () => {
+  const uc = api.unipotentClasses(api.rootdatum('sl', 4), 3);
+  expect(() => api.greenTable(uc)).toThrow(/connected center/);
+  expect(() => api.unipotentValues(uc, 3)).toThrow(/connected center/);
+  expect(() => api.cyclotomicGreenTable(uc)).toThrow(/connected center/);
+
   const sp = api.unipotentClasses(api.rootdatum('sp', 4), 3);
   expect(() => api.greenTable(sp)).toThrow(/squareRoots/);
   expect(() => api.cyclotomicGreenTable(sp)).toThrow(/squareRoots/);

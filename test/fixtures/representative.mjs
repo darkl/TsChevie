@@ -19,6 +19,7 @@ import { verifyTrialityCase } from './verify-triality-values.mjs';
 import { verifySpinValueCase } from './verify-spin-values.mjs';
 import { verifySpinBValueCase } from './verify-spin-b-values.mjs';
 import { verifyHalfSpinValueCase } from './verify-half-spin-values.mjs';
+import { verifySplitSOCase, verifySplitSOLiterature } from './verify-split-so-values.mjs';
 
 const baseline = new Map([
   ['type-a.json', (c) => c.dimension === 3],
@@ -105,6 +106,12 @@ export function verifyRepresentativeFixtures(api) {
     verifySpinBValueCase,
   );
   paired(
+    'split-so-values.json',
+    (c) => c.dimension === 8 && c.characteristic === 0,
+    verifySplitSOCase,
+  );
+  verifySplitSOLiterature(api);
+  paired(
     'half-spin-values.json',
     (c) => c.characteristic === 0 && (c.rank === 4 || (c.rank === 6 && c.orientation === 0)),
     verifyHalfSpinValueCase,
@@ -126,7 +133,7 @@ export function verifyRepresentativeFixtures(api) {
   }
   assert.equal(
     Object.keys(result.suites).length,
-    16,
+    17,
     'Every supported value fixture family is represented',
   );
   assert(Number.isSafeInteger(result.polynomials));

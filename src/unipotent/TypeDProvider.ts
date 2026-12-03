@@ -28,7 +28,9 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
   /**
    * Supply even-defect Springer data, type D symbols and rational-class conventions.
    * The factory has already validated the characteristic and diagram action.
-   * SO retains all even defects; connected-center data retain defects divisible by 4.
+   * Split and twisted SO value tables retain all even defects, using the same
+   * assembly as the SO quotient in the Spin provider. Connected-center data retain
+   * defects divisible by 4.
    * Twists retain stable classes and use preferred extensions in the principal series. Periodic symbols and very-even
    * classes remain distinct through explicit indices and labels, even when their rows coincide.
    */
@@ -95,7 +97,7 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
         ),
       {
         allowDisconnectedClasses: specialOrthogonal,
-        allowDisconnectedValues: coset !== undefined && specialOrthogonal,
+        allowDisconnectedValues: specialOrthogonal,
         unipotentRestriction,
       },
     );

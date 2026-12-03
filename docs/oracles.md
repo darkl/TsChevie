@@ -577,6 +577,47 @@ isolated stream. Import saved output with
 `npm run fixtures:spin-b-values -- --from output.ndjson`. Ordinary tests and CI
 consume the committed fixtures without starting Julia.
 
+## Split SO values
+
+`split-so-values.json` contains six complete odd-characteristic split SO
+records from the public MIT [Chevie.jl fork at a0a6890](https://github.com/darkl/Chevie.jl/tree/a0a6890387c924be4e12cf6857c9ede87456be10).
+The generic cases are SO₈/SO₁₀/SO₁₂/SO₁₆; SO₈ also has characteristic-3/5
+records. All Green and unipotent coefficients, both Julia column modes, labels,
+class sizes, Springer supports, root/coroot matrices and identity Frobenius are
+retained. The rank-eight case exercises both center-trivial and nontrivial
+nonprincipal series. The scalar schema is `chevie-cyclotomic-half-laurent-v1`,
+with sorted integer v=√q exponents and reduced rational coordinates in `(1,i)`.
+Every exponent is even and every imaginary coordinate is zero.
+
+The public API returns rational-class columns. Tests invert the full exact
+component-character transform to compare every local-system column. Adjoint
+fusion matches complete component-character columns; every center-trivial
+Green block and every unipotent row is compared after inflation. The exporter
+also verifies ordinary Green recomposition and direct q=3,5,9,25 specializations
+as applicable to the recorded characteristic.
+
+Independent regressions derive all 18 SO₈ sizes from [Gonshaw–Liebeck–O’Brien,
+Table 5](https://www.math.auckland.ac.nz/~obrien/research/unipotent.pdf#page=18).
+The 3311 centralizers are `2q⁸(q−1)²` and `2q⁸(q+1)²`; both columns stay distinct,
+while the 311111, 3221, 5111, 53 and 71 pairs fuse in the adjoint group.
+[Malle–Rotilio §2.1 equation (1)](https://arxiv.org/abs/2003.14231) independently
+checks every ordinary identity-column value using signed-cycle torus orders.
+The trivial and Steinberg rows provide further representative values.
+[Lübeck §2.2 equation (3)](https://arxiv.org/abs/2004.01686) supplies an independent
+norm and orthogonality check for all five nonprincipal relative-B₂ rows. In the
+CHEVIE normalization, the factor q from the rank-two derived Levi cancels q⁻²
+in the geometric squared norm. Tests cross-multiply by the torus order and
+compare complete polynomial coefficients, using the independent Table 5 class
+sizes. Regular entries +q/−q fix the block's central-character normalization.
+These independent identities supplement complete entrywise Julia parity.
+
+Generate explicitly with `npm run fixtures:split-so-values`. For a warm Julia
+session, set `split_so_definitions_only=true`, include
+`scripts/oracles/split-so-values.jl`, and call `split_so_export(io)` with an
+isolated stream. Import saved output with
+`npm run fixtures:split-so-values -- --from output.ndjson`.
+Routine tests and CI use the committed fixtures without Julia or network access.
+
 ## Half-spin values
 
 `half-spin-values.json` uses `chevie-half-spin-values-v1`, pinned to the public
