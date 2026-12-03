@@ -44,19 +44,19 @@ normalization, scalar types and characteristic-dependent branches.
 
 ## API and coverage
 
-| Entry point                                         | What it returns                                                             | Current scope                                                                                                                                                          |
-| --------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Coxeter`, `allwords`, `bruhat`                     | Coxeter groups, roots, elements and Bruhat comparisons                      | Finite crystallographic types and reducible Cartan matrices                                                                                                            |
-| `rootdatum`, `RootDatum`, `spets`                   | Paired integral lattices and Frobenius actions                              | Finite crystallographic types, named isogenies, products and central tori                                                                                              |
-| `unipotentClasses`                                  | Geometric classes and available class metadata                              | Split A/B/C/D/G₂, unitary A and supported order-two D forms; metadata varies by isogeny and characteristic                                                             |
-| `unipotentCharacters`, `UnipotentCharacters`        | Exact character degrees, labels, Harish–Chandra series and Fourier families | Split type A across isogenies and central extensions; split tori                                                                                                       |
-| `greenTable`, `unipotentValues`                     | Symbolic tables or exact finite-field values, with labels and class sizes   | Split A with connected center; unitary A across isogenies; split B/C/D with connected center and split Sp/SL₂ in odd characteristic; split G₂ outside characteristic 3 |
-| `cyclotomicGreenTable`, `cyclotomicUnipotentValues` | Exact tables over Q(ζ₃)                                                     | Characteristic-3 split G₂; also accepts the supported rational families                                                                                                |
+| Entry point                                         | What it returns                                                             | Current scope                                                                                                                                                                                           |
+| --------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Coxeter`, `allwords`, `bruhat`                     | Coxeter groups, roots, elements and Bruhat comparisons                      | Finite crystallographic types and reducible Cartan matrices                                                                                                                                             |
+| `rootdatum`, `RootDatum`, `spets`                   | Paired integral lattices and Frobenius actions                              | Finite crystallographic types, named isogenies, products and central tori                                                                                                                               |
+| `unipotentClasses`                                  | Geometric classes and available class metadata                              | Split A/B/C/D/G₂, unitary A and supported order-two D forms; metadata varies by isogeny and characteristic                                                                                              |
+| `unipotentCharacters`, `UnipotentCharacters`        | Exact character degrees, labels, Harish–Chandra series and Fourier families | Split type A across isogenies and central extensions; split tori                                                                                                                                        |
+| `greenTable`, `unipotentValues`                     | Symbolic tables or exact finite-field values, with labels and class sizes   | Split A with connected center; unitary A across isogenies; split B/C/D across isogenies in characteristic 2; connected-center B/C/D and Sp/SL₂ in odd characteristic; split G₂ outside characteristic 3 |
+| `cyclotomicGreenTable`, `cyclotomicUnipotentValues` | Exact tables over Q(ζ₃)                                                     | Characteristic-3 split G₂; also accepts the supported rational families                                                                                                                                 |
 
 See [character metadata and conventions](docs/unipotent-characters.md) for a working
 character-degree example.
 
-For split Sp, request `greenTable(G, {squareRoots: true})` to retain exact half-powers
+For split Sp in odd characteristic, request `greenTable(G, {squareRoots: true})` to retain exact half-powers
 of q. `unipotentValues(G)` retains rational polynomials and bigint specialization.
 See the [symplectic example](docs/green-values.md#split-symplectic-groups).
 

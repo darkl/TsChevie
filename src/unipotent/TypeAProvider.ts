@@ -129,6 +129,13 @@ export function typeAProvider(group: RootDatum, characteristic: number): Unipote
 
   return Object.freeze({
     geometricClasses: family.geometricClasses,
+    specializationCharacteristic: (field: FiniteField): number | undefined => {
+      if (field.characteristic === 2) {
+        return 2;
+      }
+
+      return undefined;
+    },
     valueProvider: () =>
       (values ??= new TypeARankOneValues(group, characteristic, family.characterPartitions)),
   });

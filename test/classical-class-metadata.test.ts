@@ -16,12 +16,12 @@ it('retains the complete classical metadata oracle inventory', () =>
 for (const e of fixture.cases)
   it(`classical metadata ${e.family}${e.dimension} p=${e.characteristic}`, () =>
     verifyClassicalMetadataCase(api, e));
-it('keeps class metadata available independently of characteristic-two value support', () => {
+it('uses the same characteristic-two class metadata in value tables', () => {
   const uc = api.unipotentClasses(api.rootdatum('sp', 12), 2);
   expect(uc.classes.length).toBeGreaterThan(1);
   expect(uc.springerSeries.length).toBeGreaterThan(1);
-  expect(() => api.greenTable(uc)).toThrow(/odd characteristic/);
-});
+  expect(api.greenTable(uc).uc).toBe(uc);
+}, 120000);
 
 it('retains epsilon multiplicities and separates classes with identical Jordan blocks', () => {
   const uc = api.unipotentClasses(api.rootdatum('psp', 12), 2);

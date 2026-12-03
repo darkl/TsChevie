@@ -73,7 +73,7 @@ export class TypeARankOneValues extends RationalValueProvider implements Unipote
     return this.classical.classSizes;
   }
 
-  /** Enforce the odd-characteristic C1 value scope before returning rational operations. */
+  /** Validate the characteristic-specific C1 input before returning rational operations. */
   override rationalValues(): this {
     this.classical.rationalValues();
 
@@ -106,12 +106,12 @@ export class TypeARankOneValues extends RationalValueProvider implements Unipote
     return super.squareRootTable(kind);
   }
 
-  /** Rank-one split values use the same symbolic branch for every odd prime power. */
+  /** Rank-one split values have no additional residue choice within a characteristic. */
   residue(): undefined {
     return undefined;
   }
 
-  /** Reject characteristic two while retaining the inherited prime-power conventions. */
+  /** Check that the field matches the characteristic-specific C1 class data. */
   validateField(field: FiniteField): void {
     this.classical.validateField(field);
   }

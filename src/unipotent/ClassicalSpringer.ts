@@ -66,7 +66,7 @@ export function springerSymbols(
   const groups = new Map<string, { key: SymbolRows; symbols: SymbolRows[] }>();
   const directions = [1];
 
-  if (s) {
+  if (s !== 0) {
     directions.push(-1);
   }
 
@@ -132,7 +132,7 @@ export function springerSymbols(
         const intervals: number[][] = [];
 
         for (const x of singles) {
-          if (!intervals.length || x - intervals.at(-1)!.at(-1)! >= rho) {
+          if (intervals.length === 0 || x - intervals.at(-1)!.at(-1)! >= rho) {
             intervals.push([x]);
           } else {
             intervals.at(-1)!.push(x);
@@ -273,7 +273,9 @@ export function classicalSpringerData(
   connectedCenter: boolean = true,
   characteristic: number = 0,
 ): ClassicalSpringerData {
-  const key = `${type}:${rank}:${connectedCenter}:${characteristic === 2}`,
+  // In characteristic two all central isogenies retain the same local systems.
+  const centralQuotient = connectedCenter || characteristic === 2;
+  const key = `${type}:${rank}:${centralQuotient}:${characteristic === 2}`,
     cached = cache.get(key);
 
   if (cached) {

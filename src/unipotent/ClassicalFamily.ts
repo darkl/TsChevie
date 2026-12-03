@@ -29,7 +29,7 @@ interface ClassicalValues {
 /**
  * Inputs for the shared B/C/D assembly, with one relative Weyl datum per Springer series.
  * springer.series, series and their local-system/character orders must agree. symbols lists
- * all unipotent characters; the principal-series symbols come first for the Fourier transform.
+ * all unipotent characters; each contributing series supplies its almost-character row indices.
  * Ranks and positive-root counts are semisimple, excluding any split central torus.
  */
 export interface ClassicalFamilyData {
@@ -40,6 +40,8 @@ export interface ClassicalFamilyData {
   readonly series: readonly {
     readonly weyl: WeylCharacterData;
     readonly positiveRoots: number;
+    /** Fourier row for each relative Weyl character; empty for a vanishing restriction. */
+    readonly almostCharacterRows: readonly number[];
     readonly rowNames: readonly string[];
     readonly rowBipartitions: readonly Bipartition[];
     readonly rowDegeneracies?: readonly (0 | 1 | null)[];
@@ -148,13 +150,33 @@ function valueData(input: ClassicalFamilyData): ClassicalValues {
     );
   });
   const symbols = input.symbols,
-    fourier = classicalFourier(symbols),
-    principal = pieces[0];
-  // Split Frobenius: only principal-series almost characters contribute here.
-  // Fourier columns still run over all unipotent symbols, including nonprincipal ones.
+    fourier = classicalFourier(symbols);
+  // In characteristic two every Springer series restricts nontrivially to
+  // unipotent elements. In odd characteristic the providers select only the
+  // principal series. The contributing cuspidal-Levi shifts are integral;
+  // retain their q-powers before applying the same Fourier transform.
+  const almostRows: number[] = [];
+  const almostValues = pieces.flatMap((piece, seriesIndex) => {
+    const rows = input.series[seriesIndex].almostCharacterRows;
+
+    if (rows.length === 0) {
+      return [];
+    }
+
+    if (rows.length !== piece.X.length) {
+      throw new Error('Springer and almost-character series have different sizes');
+    }
+
+    almostRows.push(...rows);
+    const shift = (rank - piece.ss.relativeRank) / 2;
+
+    return piece.X.map((row) =>
+      row.map((p) => SquareRootLaurentPolynomial.of(p).shift(shift).toRationalPolynomial()),
+    );
+  });
   const unipotent = transformGreenRows(
-    principal.X,
-    symbols.map((_, j) => principal.X.map((_, i) => fourier[i][j])),
+    almostValues,
+    symbols.map((_, j) => almostRows.map((i) => fourier[i][j])),
   );
   const result = Object.freeze({
     green: Object.freeze(pieces.flatMap((p) => p.green)),
@@ -250,13 +272,11 @@ export abstract class ClassicalUnipotentFamily
       throw new RangeError(this.capabilities.valueRestriction);
     }
 
-    if (this.characteristic === 2) {
-      throw new RangeError(
-        `Split ${this.familyName} Green tables currently require odd characteristic`,
-      );
-    }
-
-    if (!this.connectedCenter && !this.capabilities.allowDisconnectedValues) {
+    if (
+      this.characteristic !== 2 &&
+      !this.connectedCenter &&
+      !this.capabilities.allowDisconnectedValues
+    ) {
       throw new RangeError('Green tables currently require a connected center');
     }
   }
@@ -357,10 +377,19 @@ export abstract class ClassicalUnipotentFamily
     return undefined;
   }
 
-  validateField(field: FiniteField): void {
+  /** Numeric characteristic-two requests select the full characteristic-two Springer input. */
+  specializationCharacteristic(field: FiniteField): number | undefined {
     if (field.characteristic === 2) {
+      return 2;
+    }
+
+    return undefined;
+  }
+
+  validateField(field: FiniteField): void {
+    if ((field.characteristic === 2) !== (this.characteristic === 2)) {
       throw new RangeError(
-        `Split ${this.familyName} Green tables currently require odd characteristic`,
+        `Split ${this.familyName} characteristic-two values require characteristic-two class data`,
       );
     }
   }

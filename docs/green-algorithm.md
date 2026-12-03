@@ -6,13 +6,13 @@ Springer, closure and rational-class metadata. Value entry points request
 `valueProvider()` to obtain table operations and validate their supported domain.
 Weyl character matrices and the polynomial solver are evaluated on demand.
 
-| Provider                                     | Class capability                                                   | Table capability                                                         |
-| -------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------ |
-| `TypeAProvider.ts`                           | Geometric records for split isogenies                              | Connected-center split values; disconnected-center A₁ via the C₁ adapter |
-| `UnitaryProvider.ts`                         | Geometric type-A records retaining the actual isogeny              | Unitary values with field-dependent cyclic-component descent             |
-| `ClassicalBCProvider.ts`, `TypeDProvider.ts` | Checked B/C/D Springer, closure and rational-class data            | Split connected-center and type C Sp values in odd characteristic        |
-| `SpinProvider.ts`                            | Odd-characteristic semisimple Spin/half-spin geometry and closures | Unavailable; one rejection at the capability boundary                    |
-| G₂ providers                                 | Characteristic-specific geometric records                          | Rational or Q(ζ₃) values, with the required residue branch               |
+| Provider                                     | Class capability                                                   | Table capability                                                                                       |
+| -------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `TypeAProvider.ts`                           | Geometric records for split isogenies                              | Connected-center split values; disconnected-center A₁ via the C₁ adapter                               |
+| `UnitaryProvider.ts`                         | Geometric type-A records retaining the actual isogeny              | Unitary values with field-dependent cyclic-component descent                                           |
+| `ClassicalBCProvider.ts`, `TypeDProvider.ts` | Checked B/C/D Springer, closure and rational-class data            | Split B/C/D across isogenies in characteristic 2; connected-center and Sp values in odd characteristic |
+| `SpinProvider.ts`                            | Odd-characteristic semisimple Spin/half-spin geometry and closures | Unavailable; one rejection at the capability boundary                                                  |
+| G₂ providers                                 | Characteristic-specific geometric records                          | Rational or Q(ζ₃) values, with the required residue branch                                             |
 
 At the A₁=C₁ boundary, `TypeARankOneValues.ts` uses the C₁ Springer input for
 generalized Green rows and the existing type-A computation for unipotent rows.
@@ -124,11 +124,15 @@ to `greenTable(..., {squareRoots:true})`; rational entry points retain their
 existing scalar contract.
 
 Relative Weyl characters transform these rows into Green rows for each
-Springer series. The classical Fourier matrix transforms principal-series
-almost characters into every unipotent-character row, including nonprincipal
-symbols. For these split classical forms, series with `hc=0` contribute zero
-before that transform; Sp unipotent values consequently retain integral q
-exponents even when its generalized Green rows have half-powers. Class sizes are recovered from Y by the inverse component-character
+Springer series. Each provider supplies the almost-character Fourier row indices
+for every contributing series. In odd characteristic, `hc=0` series contribute
+zero; Sp unipotent values consequently retain integral q exponents even when
+its generalized Green rows have half-powers. In characteristic two every series
+contributes, with its cuspidal-Levi normalization applied before the same Fourier
+transform. XSP(4,2) defect d maps to B/C unipotent-symbol defect |2d−1|;
+XSP(4,0) defect d maps to type D symbol defect 2d. Relative character order,
+including degenerate D constituents, is retained. These shifts are integral:
+the first Sp₄ and D₄ cuspidal blocks carry q and q², respectively. Class sizes are recovered from Y by the inverse component-character
 transform on the trivial-local-system row. In the supported connected-center type A value cases, component groups are
 trivial, so Y's diagonal gives the class sizes directly.
 

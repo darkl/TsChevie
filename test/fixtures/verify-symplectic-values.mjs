@@ -87,7 +87,7 @@ function rational(api, text) {
 
 // For an elementary abelian component group, invert its character table with
 // weight 1/|A(u)|. This checks the second Julia column mode through public values.
-function localColumns(api, table, entry) {
+export function localColumns(api, table, entry) {
   return table.scalar.map((row) =>
     entry.localSystems.map(([c, chi]) => {
       const component = entry.geometricClasses[c].componentCharacters;

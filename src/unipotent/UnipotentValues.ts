@@ -630,18 +630,12 @@ function squareRootGreenTable(
   input: ValueInput,
   parameter?: number | bigint | SquareRootValueTableOptions,
 ): SquareRootSymbolicValueTable | SquareRootNumericValueTable {
-  let uc = classRecord(input);
-
   if (parameter === undefined || typeof parameter === 'object') {
-    return symbolicSquareRoot(uc, parameter?.qMod3, parameter?.fieldSize);
+    return symbolicSquareRoot(classRecord(input), parameter?.qMod3, parameter?.fieldSize);
   }
 
-  const field = finiteField(parameter, uc.characteristic);
-  const recorded = providers.get(uc)!.specializationCharacteristic?.(field);
-
-  if (!(input instanceof UnipotentClasses) && recorded !== undefined) {
-    uc = unipotentClasses(input, recorded);
-  }
+  const field = inputField(input, parameter);
+  const uc = numericClassRecord(input, field);
 
   return specializeSquareRoot(
     symbolicSquareRoot(uc, valueProvider(uc, field.q).residue(field), field.q),
@@ -679,23 +673,49 @@ function classRecord(input: ValueInput, characteristic: number = 0): UnipotentCl
   }
 }
 
+/** Resolve the field before choosing a provider; an explicit class record keeps its branch. */
+function inputField(input: ValueInput, size: number | bigint): FiniteField {
+  let characteristic = 0;
+
+  if (input instanceof UnipotentClasses) {
+    characteristic = input.characteristic;
+  }
+
+  return finiteField(size, characteristic);
+}
+
+/** Ask a characteristic-specific provider for its numeric branch before requesting values. */
+function numericClassRecord(input: ValueInput, field: FiniteField): UnipotentClasses {
+  if (input instanceof UnipotentClasses) {
+    return input;
+  }
+
+  let candidateCharacteristic = 0;
+
+  if (field.characteristic === 2) {
+    candidateCharacteristic = 2;
+  }
+
+  // This candidate avoids constructing odd-characteristic Spin metadata for a
+  // characteristic-two request. Providers retain generic records when their
+  // values are characteristic-independent, preserving the existing type-A API.
+  const candidate = classRecord(input, candidateCharacteristic);
+  const characteristic = providers.get(candidate)!.specializationCharacteristic?.(field) ?? 0;
+
+  return classRecord(input, characteristic);
+}
+
 function valueTable(
   input: ValueInput,
   kind: 'green' | 'unipotent',
   parameter?: number | bigint | ValueTableOptions,
 ): SymbolicValueTable | NumericValueTable {
-  let uc = classRecord(input);
-
   if (parameter === undefined || typeof parameter === 'object') {
-    return symbolic(uc, kind, parameter?.qMod3, parameter?.fieldSize);
+    return symbolic(classRecord(input), kind, parameter?.qMod3, parameter?.fieldSize);
   }
 
-  const field = finiteField(parameter, uc.characteristic);
-  const recorded = providers.get(uc)!.specializationCharacteristic?.(field);
-
-  if (!(input instanceof UnipotentClasses) && recorded !== undefined) {
-    uc = unipotentClasses(input, recorded);
-  }
+  const field = inputField(input, parameter);
+  const uc = numericClassRecord(input, field);
 
   return specialize(symbolic(uc, kind, valueProvider(uc, field.q).residue(field), field.q), field);
 }
@@ -711,13 +731,7 @@ function cyclotomicValueTable(
     return symbolicCyclotomic(uc, kind, parameter?.qMod3, parameter?.fieldSize);
   }
 
-  let characteristic = 0;
-
-  if (input instanceof UnipotentClasses) {
-    characteristic = input.characteristic;
-  }
-
-  const field = finiteField(parameter, characteristic);
+  const field = inputField(input, parameter);
   const uc = classRecord(input, field.characteristic);
 
   return specializeCyclotomic(
@@ -767,12 +781,8 @@ function exactGreenTable(
   if (typeof parameter === 'object') {
     return symbolicExact(classRecord(input), parameter);
   }
-  let uc = classRecord(input);
-  const field = finiteField(parameter, uc.characteristic);
-  const recorded = providers.get(uc)!.specializationCharacteristic?.(field);
-  if (!(input instanceof UnipotentClasses) && recorded !== undefined) {
-    uc = unipotentClasses(input, recorded);
-  }
+  const field = inputField(input, parameter);
+  const uc = numericClassRecord(input, field);
   const options: ExactValueTableOptions = { exact: true, fieldSize: field.q };
   const residue = valueProvider(uc, field.q).residue(field);
   if (residue !== undefined) {
@@ -783,9 +793,11 @@ function exactGreenTable(
 
 /**
  * Compute a symbolic Green table with rational Laurent coefficients.
- * Supported domains include split A with connected center, rational unitary branches, and B/C/D with connected center in odd
- * characteristic; and G2 in characteristic 2 or greater than 3. A generic class
- * record uses good characteristic. Supply a supported datum, Frobenius coset or class record.
+ * Supported domains include split A with connected center, rational unitary branches,
+ * split B/C/D across isogenies in characteristic two, connected-center B/C/D in odd
+ * characteristic, and G2 in characteristic 2 or greater than 3. A generic class
+ * record uses good characteristic. Use unipotentClasses(G, 2) for symbolic classical
+ * characteristic-two tables, retaining all Springer blocks with integral q powers.
  * Rows are Weyl conjugacy classes, followed by nonprincipal generalized Springer rows;
  * columns are rational unipotent classes in CHEVIE order. Both are identified in the result.
  * For G2, options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.
@@ -888,8 +900,9 @@ export function greenTable(
  * Compute symbolic unipotent-character values on rational unipotent classes over Q[q,q^-1].
  * Rows are unipotent characters and columns are the same rational classes as greenTable.
  * Includes unitary A across isogenies and split Sp in odd characteristic, including Sp2=SL2, as well as the
- * rational forms supported by greenTable. Springer series with hc=0 contribute zero
- * before the Fourier transform, so these Sp values have integral q powers.
+ * rational forms supported by greenTable. In classical characteristic two every Springer
+ * block contributes with its integral cuspidal-Levi q shift. In odd characteristic,
+ * hc=0 blocks contribute zero before the Fourier transform, retaining integral Sp q powers.
  * Unitary options.fieldSize selects a central-character branch while q stays formal.
  * G2 options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.
  * @throws RangeError for unsupported input, or characteristic-3 G2 (use cyclotomicUnipotentValues).

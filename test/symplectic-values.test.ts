@@ -107,7 +107,10 @@ it('keeps the radical option compatible with rational families and validates fie
   expect(api.greenTable(sp.product(api.torus(1)), 3, { squareRoots: true }).scalar).toEqual(
     api.greenTable(sp, 3, { squareRoots: true }).scalar,
   );
-  expect(() => api.greenTable(sp, 4, { squareRoots: true })).toThrow(/odd characteristic/);
+  expect(api.greenTable(sp, 4, { squareRoots: true }).columnNames).toHaveLength(6);
+  expect(() => api.greenTable(sp, { squareRoots: true }).specialize(4)).toThrow(
+    /characteristic-two class data/,
+  );
   expect(() => api.greenTable(api.unipotentClasses(sp, 3), 5, { squareRoots: true })).toThrow(
     /characteristic/,
   );

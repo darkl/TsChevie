@@ -42,7 +42,9 @@ export function typeDSpringerData(
   connectedCenter: boolean = true,
   twisted: boolean = false,
 ): ClassicalSpringerData {
-  const key = `${rank}:${characteristic === 2}:${connectedCenter}:${twisted}`,
+  // Characteristic-two central kernels do not remove Springer local systems.
+  const centralQuotient = connectedCenter || characteristic === 2;
+  const key = `${rank}:${characteristic === 2}:${centralQuotient}:${twisted}`,
     prior = cache.get(key);
 
   if (prior) {

@@ -75,8 +75,8 @@ it('keeps D4 very-even class labels and split torus labels distinct', () => {
   expect(greenTable(rootdatum('cso', 8), 3).scalar).toEqual(g.scalar);
   expect(greenTable(G.product(torus(1)), 3).scalar).toEqual(g.scalar);
 });
-it('rejects type D even characteristic and disconnected centers', () => {
-  expect(() => greenTable(rootdatum('pso', 8), 4)).toThrow(/odd characteristic/);
+it('selects characteristic-two D data and retains odd-characteristic isogeny restrictions', () => {
+  expect(greenTable(rootdatum('pso', 8), 4).characteristic).toBe(2);
   expect(() => greenTable(rootdatum('so', 8), 3)).toThrow(/connected center/);
   expect(() => greenTable(rootdatum('spin', 8), 3)).toThrow(/connected center/);
 });

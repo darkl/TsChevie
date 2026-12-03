@@ -94,8 +94,11 @@ it('keeps rational callers and characteristic restrictions explicit at rank one'
     api.cyclotomicUnipotentValues(sl, 3).scalar.map((row) => row.map((x) => x.toBigInt())),
   ).toEqual(api.unipotentValues(sl, 3).scalar);
   for (const input of [sl, api.unipotentClasses(sl, 2)]) {
-    expect(() => api.greenTable(input, 4, { squareRoots: true })).toThrow(/odd characteristic/);
-    expect(() => api.unipotentValues(input, 4)).toThrow(/odd characteristic/);
+    expect(api.greenTable(input, 4, { squareRoots: true }).columnNames).toEqual(['11', '2']);
+    expect(api.unipotentValues(input, 4).scalar).toEqual([
+      [4n, 0n],
+      [1n, 1n],
+    ]);
   }
   expect(() => api.greenTable(api.unipotentClasses(sl, 3), 5, { squareRoots: true })).toThrow(
     /characteristic/,

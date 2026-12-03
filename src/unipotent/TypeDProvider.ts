@@ -55,16 +55,33 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
       'D',
       () => typeDSpringerData(rank, characteristic, connectedCenter, coset !== undefined),
       (springer) => {
+        const symbols = typeDSymbols(rank);
+
         return {
           rank,
           positiveRoots: rank * (rank - 1),
           springer,
-          symbols: typeDSymbols(rank),
+          symbols,
           series: springer.series.map((ss) => {
+            // XSP(4,0) defect d gives unipotent-symbol defect 2d, with the
+            // same relative character order, including both degenerate rows.
+            const almostCharacterRows = symbols.flatMap((symbol, i) => {
+              if (characteristic === 2 && symbol.defect === 2 * ss.defect) {
+                return [i];
+              }
+
+              if (characteristic !== 2 && ss.defect === 0 && symbol.defect === 0) {
+                return [i];
+              }
+
+              return [];
+            });
+
             if (ss.defect === 0) {
               const params = evenSignedParameters(rank).classes;
 
               return {
+                almostCharacterRows,
                 weyl: evenSignedCharacterData(rank),
                 positiveRoots: rank * (rank - 1),
                 rowBipartitions: params.map((p) => p.partitions),
@@ -82,6 +99,7 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
             }
 
             return {
+              almostCharacterRows,
               weyl: signedCharacterData(ss.relativeRank),
               positiveRoots: ss.relativeRank ** 2,
               rowBipartitions: bipartitions(ss.relativeRank),

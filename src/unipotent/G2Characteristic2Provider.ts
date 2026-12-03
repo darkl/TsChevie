@@ -115,6 +115,11 @@ export class G2Characteristic2UnipotentFamily
     }
   }
 
+  /** Keep the characteristic-two class branch when numeric inputs select this provider. */
+  specializationCharacteristic(_field: FiniteField): number {
+    return 2;
+  }
+
   validateField(field: FiniteField, qMod3?: 1 | 2): void {
     if (field.characteristic !== 2) {
       throw new RangeError('G2 characteristic-2 tables require a field of characteristic 2');

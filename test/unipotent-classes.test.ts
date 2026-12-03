@@ -32,7 +32,5 @@ it('keeps value-table limitations explicit for newly supported class records', (
   expect(() => api.greenTable(sp)).toThrow(/squareRoots/);
   expect(() => api.cyclotomicGreenTable(sp)).toThrow(/squareRoots/);
   expect(api.unipotentValues(sp, 3).scalar).toHaveLength(6);
-  expect(() => api.greenTable(api.unipotentClasses(api.rootdatum('sp', 6), 2))).toThrow(
-    /odd characteristic/,
-  );
+  expect(api.greenTable(api.unipotentClasses(api.rootdatum('sp', 6), 2)).uc.characteristic).toBe(2);
 });

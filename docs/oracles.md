@@ -347,3 +347,40 @@ an explicit Julia step; ordinary tests and CI read the committed file.
 CHEVIE_JULIA_PROJECT=/path/to/pinned-fork npm run fixtures:unitary
 npm run fixtures:unitary -- --from /path/to/saved-output
 ```
+
+## Classical values in characteristic two
+
+`classical-characteristic-two.json` records 41 split B/C/D and rank-one control
+cases from the pinned public MIT fork. It covers B₂/B₃/B₄/B₆, C₂/C₃/C₄/C₆,
+D₄/D₅/D₆ and the Sp₂/SL₂ boundary across the named central isogenies. The
+schema is `chevie-classical-p2-values-v1`. Both complete column modes use the
+existing canonical `[v exponent, a, b]` format with q=v² and basis `(1,ζ₃)`;
+every exponent is even and every b coordinate is zero. All polynomials,
+class sizes, literal source labels, paired integral lattices, epsilon parameters,
+Springer local systems, Levi indices and almost-character row indices are retained.
+
+The exporter checks direct q=2,4,8 values against symbolic specialization in
+both column modes, then stores exact decimal integers for the rational-class
+samples. Ordinary tests compare coefficients first, and also verify the field
+selection and specialization paths through a separately installed package.
+The independent Sp₄(2) regression constructs the six-form permutation action
+and derives S₆ characters from Young permutation characters, with no oracle
+table as input. Its cuspidal row, in cycle order (1⁶),(2,1⁴),(2³),(2²,1²),
+(4,1²),(4,2), is `[1,-1,-1,1,-1,1]`.
+
+A separate D₈ q=2 probe finds that the reference narrows `XTable` entries to
+`Int64` before the Weyl-character row transform. The PSO₁₆ identity entry is
+reported as `-5794825296738953491`; the independent flag-count product gives
+`12651918776970598125`, a difference of 2⁶⁴. This observation is recorded in
+`oracleLimitations`. Full D₈ characteristic-two tables are outside this fixture
+inventory. The TypeScript bigint regression checks the correct q=2 flag count
+and total unipotent class size for PSO, Spin and half-spin.
+
+```sh
+CHEVIE_JULIA_PROJECT=/path/to/pinned-fork npm run fixtures:classical-p2
+npm run fixtures:classical-p2 -- --from /path/to/saved-output
+```
+
+To reuse a warm reference, include `scripts/oracles/classical-characteristic-two.jl`
+and save its output before importing. The exporter collects garbage between
+cases; generation remains an explicit Julia step, separate from ordinary CI.

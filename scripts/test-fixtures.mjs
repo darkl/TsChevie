@@ -6,6 +6,9 @@ await withInstalledPackage(async (consumer) => {
   await mkdir(join(consumer, 'fixtures/oracles'), { recursive: true });
   for (const file of [
     'canonical.mjs',
+    'verify-classical-p2-values.mjs',
+    'sp4-two.mjs',
+    'oracles/classical-characteristic-two.json',
     'verify-unitary-values.mjs',
     'oracles/unitary-values.json',
     'verify-symplectic-values.mjs',
@@ -44,6 +47,12 @@ import {verifySpinCase,verifySpinInventory} from './fixtures/verify-spin.mjs';
 import {verifySymplecticCase,verifySymplecticInventory} from './fixtures/verify-symplectic-values.mjs';
 import {verifyRankOneInventory,verifyRankOneCase} from './fixtures/verify-rank-one-values.mjs';
 import {verifyUnitaryInventory,verifyUnitaryCase} from './fixtures/verify-unitary-values.mjs';
+import {verifyClassicalP2Inventory,verifyClassicalP2Case} from './fixtures/verify-classical-p2-values.mjs';
+import {verifySp4Two} from './fixtures/sp4-two.mjs';
+const p2=JSON.parse(readFileSync(new URL('./fixtures/oracles/classical-characteristic-two.json',import.meta.url),'utf8'));verifyClassicalP2Inventory(p2);
+let p2Polynomials=0,p2Coefficients=0,p2Numeric=0;for(const e of p2.cases){for(const kind of ['green','unipotent']){const n=verifyClassicalP2Case(api,e,kind);p2Polynomials+=n.polynomials;p2Coefficients+=n.coefficients;p2Numeric+=n.numericEntries;}}
+verifySp4Two(api);
+console.log('Installed characteristic-two classical values passed: '+p2.cases.length+' cases, '+p2Polynomials+' polynomials, '+p2Coefficients+' exact coefficients, '+p2Numeric+' numeric entries; independent Sp4(2) action and characters passed');
 const unitary=JSON.parse(readFileSync(new URL('./fixtures/oracles/unitary-values.json',import.meta.url),'utf8'));verifyUnitaryInventory(unitary);
 let uPolynomials=0,uCoefficients=0,uNumeric=0;for(const e of unitary.cases){for(const kind of ['green','unipotent']){const n=verifyUnitaryCase(api,e,kind);uPolynomials+=n.polynomials;uCoefficients+=n.coefficients;uNumeric+=n.numericEntries;}}
 console.log('Installed unitary values passed: '+unitary.cases.length+' cases, '+uPolynomials+' polynomials, '+uCoefficients+' exact coefficients, '+uNumeric+' numeric entries');

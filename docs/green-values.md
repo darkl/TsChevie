@@ -2,7 +2,8 @@
 
 Use `rootdatum` → `unipotentClasses` → `greenTable` or `unipotentValues`.
 The class-record step is optional for both symbolic and numeric calls. The API supports split A
-with connected center, unitary A across isogenies, split B/C/D with connected center and split Sp/SL₂ in odd characteristic,
+with connected center, unitary A across isogenies, split B/C/D across isogenies in
+characteristic 2, connected-center B/C/D and split Sp/SL₂ in odd characteristic,
 and split G₂ in every characteristic, using the cyclotomic entry points in
 characteristic 3. The center condition is that the integral
 quotient X/rootLattice has no torsion. A split central torus is retained in the
@@ -146,6 +147,47 @@ actual Harish–Chandra labels from the partition's 2-core and 2-quotient, while
 almost Harish–Chandra series used in the value calculation. The U₁₀ cuspidal
 row `^2A9` has partition `(4,3,2,1)`.
 
+## Split classical groups in characteristic two
+
+Pass `unipotentClasses(G, 2)` for symbolic B/C/D tables. A numeric call such as
+`unipotentValues(G, 4)` selects characteristic two automatically. These
+rank-general algorithms cover B/C of rank ≥ 2, D of rank ≥ 4, and the
+rank-one Sp/SL boundary, using the named split Sp/PSp/CSp, SO/PSO/Spin, CSO,
+gpin and half-spin data. The integral root and coroot lattices are retained;
+the central isogenies have the same reduced component data in characteristic two.
+
+```js
+import { rootdatum, unipotentClasses, greenTable, unipotentValues } from 'tschevie';
+
+const uc = unipotentClasses(rootdatum('sp', 4), 2);
+const green = greenTable(uc);
+console.log(green.columnNames.join(', '));
+const row = green.rowNames.indexOf('C0:|');
+console.log(green.scalar[row].map(String).join(', '));
+const values = unipotentValues(uc, 2);
+const cuspidal = values.rowSymbols?.findIndex((symbol) => symbol.defect === 3) ?? -1;
+console.log(values.scalar[cuspidal].join(', '));
+```
+
+```text
+1111, 22, (22), 211, 4(11), 4(2)
+0, 0, 0, 0, q, -q
+1, 1, -1, -1, 1, -1
+```
+
+Every characteristic-two Springer series contributes to the unipotent Fourier
+transform. The Sp₄ cuspidal Green block has regular entries ±q, and D₄ has a
+distinct rank-zero relative series with entries ±q². All resulting exponents
+of q are integral, so the rational entry points suffice. In type B the partition
+labels use CHEVIE's symplectic convention; parentheses mark epsilon-zero parts,
+and type D also retains the two degenerate classes and symbols.
+
+For Sp₂=SL₂, the characteristic-two table has two rows and columns labeled
+`11,2`, agreeing with its PSp/PGL/CSp/GL controls. A generic symbolic classical
+table uses odd-characteristic data; construct the explicit characteristic-two
+class record before specializing that branch. Twisted classical coverage is
+listed separately in the [capability inventory](coverage.md).
+
 ## Split symplectic groups
 
 Use `{squareRoots: true}` for the generalized Green table of Sp₂ₙ in odd
@@ -222,7 +264,7 @@ console.log(
 The cuspidal Green row is `(0, √q, −√q)`. The two regular columns have equal
 unipotent values and fuse to one in PSp₂/PGL₂ and CSp₂/GL₂. Their class sizes
 add under this fusion. Selection uses the integral root quotient, including
-for derived data and split central tori. The Sp₂/SL₂ extension uses odd
+for derived data and split central tori. This three-column Sp₂/SL₂ branch uses odd
 characteristic; connected-center controls retain their existing type-A behavior.
 
 ## Split G₂ in good characteristic
