@@ -974,10 +974,11 @@ export function greenTable(
  * Odd-characteristic half-spin values inflate from PSO, retaining the quotient
  * rational-class splitting and any kernel-preserving D4 diagram action.
  * G2 options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.
- * @throws RangeError for unsupported input, characteristic-two order-two D above rank five,
+ * @throws RangeError for unsupported input, characteristic-two order-two D above rank six,
  * or characteristic-3 G2 (use cyclotomicUnipotentValues).
  * @example unipotentValues(rootdatum("pso-", 8), 2).scalar.length; // 10
  * @example unipotentValues(rootdatum("so", 8)).columnNames.length; // 18
+ * @example unipotentValues(rootdatum("pso-", 12), 2).scalar.length; // 36
  */
 export function unipotentValues(input: ValueInput, options?: ValueTableOptions): SymbolicValueTable;
 

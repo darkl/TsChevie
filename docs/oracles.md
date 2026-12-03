@@ -453,8 +453,13 @@ separately using their full integral root data. The exporter verifies that their
 Green matrices agree in both column modes. Tests compare all unipotent
 coefficients and labels, independently recompose the Green and nonuniform rows,
 and supplement them with q=2,4,8,16 specializations through the public API.
-Higher-rank nonuniform scalar comparisons remain unresolved, so unipotent values
-above rank five retain an explicit coverage error.
+Rank-six values use the separate [symbolic normalization certificate](even-twisted-d-normalization.md).
+Its fixture `even-twisted-d-higher.json` contains the full ordinary reduction,
+five nonuniform combinations, both complete expected tables, real B₅ Hecke
+characters and 30 exact negative-polynomial witnesses. The remaining global
+sign is fixed by the regular root-product cell. Expected coefficients are
+generated independently in Julia without calling its unsupported unipotent API.
+Ranks seven and higher retain an explicit normalization coverage error.
 
 Generate explicitly with `npm run fixtures:even-twisted-d`. For a warm process,
 set `etd_definitions_only=true`, include

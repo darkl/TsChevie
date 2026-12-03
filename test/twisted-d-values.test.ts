@@ -28,15 +28,15 @@ for (const entry of fixture.cases) {
           Array(2).fill('unipotent values for 2D require odd characteristic'),
         );
 
-        if (entry.rank <= 5) {
+        if (entry.rank <= 6) {
           expect(api.unipotentValues(api.unipotentClasses(coset, 2)).rowNames).toEqual(
             entry.unipotentRowNames,
           );
         } else {
           expect(() => api.unipotentValues(api.unipotentClasses(coset, 2))).toThrow(
-            /verified in ranks 4 and 5/,
+            /verified in ranks 4 through 6/,
           );
-          expect(() => api.unipotentValues(coset, 4)).toThrow(/verified in ranks 4 and 5/);
+          expect(() => api.unipotentValues(coset, 4)).toThrow(/verified in ranks 4 through 6/);
         }
       });
     } else {

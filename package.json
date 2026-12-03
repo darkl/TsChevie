@@ -26,7 +26,8 @@
     "docs/unipotent-data.md",
     "docs/unipotent-characters.md",
     "docs/oracles.md",
-    "docs/testing.md"
+    "docs/testing.md",
+    "docs/even-twisted-d-normalization.md"
   ],
   "exports": {
     ".": {
@@ -74,6 +75,7 @@
     "fixtures:twisted-d": "node scripts/generate-twisted-d-fixtures.mjs",
     "fixtures:triality": "node scripts/generate-triality-fixtures.mjs",
     "fixtures:even-twisted-d": "node scripts/generate-even-twisted-d-fixtures.mjs",
+    "fixtures:even-twisted-d-higher": "node scripts/generate-even-twisted-d-higher-fixtures.mjs",
     "fixtures:spin-values": "node scripts/generate-spin-value-fixtures.mjs",
     "fixtures:spin-b-values": "node scripts/generate-spin-b-value-fixtures.mjs",
     "fixtures:half-spin-values": "node scripts/generate-half-spin-value-fixtures.mjs",

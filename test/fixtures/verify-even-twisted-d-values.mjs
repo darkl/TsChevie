@@ -24,7 +24,7 @@ function combine(rows, weights) {
   );
 }
 
-function multiply(coefficients, values) {
+export function multiply(coefficients, values) {
   return coefficients.map((weights) => combine(values, weights));
 }
 
@@ -194,7 +194,7 @@ export function verifyEvenTwistedDInventory(fixture, greenFixture) {
   }
 }
 
-function verifyRecomposition(entry, green, rational, local) {
+export function verifyRecomposition(entry, green, rational, local) {
   const ordinary = entry.ordinaryDecomposition.length;
   assert.deepEqual(multiply(entry.ordinaryDecomposition, rational), green.green.slice(0, ordinary));
   assert.deepEqual(
