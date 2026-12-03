@@ -48,6 +48,7 @@ export interface UnipotentClass {
   /** CHEVIE irreducible component-character labels, indexing Springer local systems; absent for current split/order-two odd-characteristic Spin and half-spin. */
   readonly componentCharacterNames?: readonly string[];
 }
+
 /** An exact root of unity exp(2*pi*i*exponent/order), with minimal positive order. */
 export interface CentralCharacterValue {
   /** Multiplicative order of the root of unity. */
@@ -55,6 +56,7 @@ export interface CentralCharacterValue {
   /** Reduced exponent, between zero and order-1. */
   readonly exponent: number;
 }
+
 /** One generalized Springer series in CHEVIE order; all indices are zero based. */
 export interface SpringerSeries {
   /** Semisimple rank of the relative Weyl group. */
@@ -73,8 +75,9 @@ export interface SpringerSeries {
    * the scalar comparison and value-table capability are verified separately. */
   readonly harishChandraSeries: number | null;
   /** Pairs [geometric class, component character], in relative Weyl-character order. */
-  readonly localSystems: readonly (readonly [number, number])[];
+  readonly localSystems: readonly (readonly [geometricClass: number, componentCharacter: number])[];
 }
+
 /** Class metadata independent of Green factorization and value-table support. */
 export interface UnipotentClassMetadata {
   /** Verified local-system correspondence; absence must not be replaced by an empty series list. */
@@ -86,6 +89,7 @@ export interface UnipotentClassMetadata {
   /** Immediate geometric closure containments, indexed by the provider's geometricClasses. */
   readonly closureCovers: readonly (readonly number[])[];
 }
+
 export interface RationalTableProvider {
   table(kind: 'green' | 'unipotent', qMod3?: 1 | 2): readonly (readonly ValuePolynomial[])[];
 }
@@ -135,6 +139,7 @@ export interface ValueRowParameters {
   /** Type D Weyl-class split indices; null for a signed-cycle parameter that does not split. */
   readonly rowDegeneracies?: readonly (0 | 1 | null)[];
 }
+
 /**
  * Geometric class capability selected once for a root datum and characteristic.
  * Class metadata has a separate availability check for each field.
@@ -150,6 +155,7 @@ export interface UnipotentFamily<P = ValuePolynomial> {
   /** Select different geometric data when a numeric field requires a characteristic branch. */
   specializationCharacteristic?(field: FiniteField): number | undefined;
 }
+
 /**
  * Complete table capability: scalar domain, labels, finite-field rules and values.
  * The public boundary uses these operations without concrete-family type checks.

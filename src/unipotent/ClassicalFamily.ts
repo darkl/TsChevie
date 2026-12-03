@@ -17,6 +17,7 @@ import { classicalFourier, type Bipartition, type ClassicalSymbol } from './Clas
 import type { WeylCharacterData } from './GreenKernel.js';
 import { springerGreenBlock } from './SpringerGreen.js';
 import { polynomialCombination, transformGreenRows } from './GreenKernel.js';
+
 export interface ClassicalValues {
   readonly green: readonly (readonly SquareRootLaurentPolynomial[])[];
   readonly unipotent: () => readonly (readonly ValuePolynomial[])[];

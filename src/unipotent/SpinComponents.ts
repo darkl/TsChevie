@@ -9,7 +9,9 @@ import type { RootDatum } from '../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
 import type { ClassicalSpringerData } from './ClassicalSpringer.js';
 
+/** Value of a kernel-faithful central character on the global volume omega. */
 export type SpinPhase = '1' | '-1' | 'i' | '-i';
+
 const phases: ReadonlyMap<SpinPhase, CyclotomicNumber> = new Map<SpinPhase, CyclotomicNumber>([
   ['1', CyclotomicNumber.of(1)],
   ['-1', CyclotomicNumber.of(-1)],
@@ -28,14 +30,27 @@ export interface SpinComponent {
   readonly order: number;
   readonly soOrder: number;
   readonly phases: readonly SpinPhase[];
+  /** Image in the SO component of each full geometric Spin conjugacy class. */
   readonly soPoints: readonly number[];
   readonly classNames: readonly string[];
   readonly classSizes: readonly number[];
+  /** Indices of Frobenius-class representatives in the full class list. */
   readonly retainedClasses: readonly number[];
   readonly characterNames: readonly string[];
+  /** Frobenius-fixed irreducible row indices in characters. */
   readonly activeCharacters: readonly number[];
+  /** Ordinary character table: full geometric character rows and conjugacy-class columns. */
   readonly characters: readonly (readonly CyclotomicNumber[])[];
+  /** Frobenius-class size divided by component order, parallel to retainedClasses. */
   readonly weights: readonly Rational[];
+}
+
+/** One full Spin component class, recording its image and lift above SO. */
+interface SpinComponentPoint {
+  readonly point: number;
+  readonly lift: 0 | 1;
+  readonly name: string;
+  readonly size: number;
 }
 
 /**
@@ -145,12 +160,7 @@ export function spinComponents(
         }
       }
 
-      const points: {
-        readonly point: number;
-        readonly lift: 0 | 1;
-        readonly name: string;
-        readonly size: number;
-      }[] = [];
+      const points: SpinComponentPoint[] = [];
 
       for (let point = 0; point < soOrder; point++) {
         const lifts: (0 | 1)[] = [0];

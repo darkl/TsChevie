@@ -110,7 +110,11 @@ export class CyclotomicNumber {
     Object.freeze(this);
   }
 
-  /** Lift a rational scalar, retaining an existing immutable cyclotomic value. */
+  /**
+   * Lift an exact rational scalar, retaining an existing immutable cyclotomic value.
+   * Number inputs are safe integers; use Rational for fractional values.
+   * @throws RangeError for an unsafe or nonintegral number input.
+   */
   static of(value: CyclotomicNumberInput): CyclotomicNumber {
     if (value instanceof CyclotomicNumber) {
       return value;
@@ -119,7 +123,11 @@ export class CyclotomicNumber {
     return new CyclotomicNumber(1, [value]);
   }
 
-  /** Return exp(2*pi*i*exponent/order) exactly; exponents may be negative safe integers. */
+  /**
+   * Return exp(2*pi*i*exponent/order) exactly, reducing the exponent modulo order.
+   * Negative safe integer exponents select inverse roots in the same complex embedding.
+   * @throws RangeError for a nonpositive/unsafe order or a nonintegral/unsafe exponent.
+   */
   static rootOfUnity(order: number, exponent: number = 1): CyclotomicNumber {
     validateOrder(order);
 

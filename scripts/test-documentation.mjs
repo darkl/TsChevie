@@ -102,7 +102,7 @@ await withInstalledPackage(async (consumer) => {
   // Each @example finishes with an expression and its expected value after //.
   // The preceding lines may declare local variables. Both expressions use the installed API.
   const imports =
-    'Rational, QuadraticNumber, CyclotomicNumber, LaurentPolynomial, Coxeter, bruhat, rootdatum, Frobenius, greenTable, unipotentValues, unipotentClasses, unipotentCharacters, cyclotomicUnipotentValues';
+    'Rational, QuadraticNumber, CyclotomicNumber, CyclotomicHalfPolynomial, CyclotomicRadicalValue, LaurentPolynomial, Coxeter, bruhat, rootdatum, Frobenius, greenTable, unipotentValues, unipotentClasses, unipotentCharacters, cyclotomicUnipotentValues';
   const assertions = [];
   for (const record of source.documentation) {
     for (const example of record.examples) {

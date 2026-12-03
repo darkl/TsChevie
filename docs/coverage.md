@@ -1,11 +1,10 @@
 # Coverage inventory
 
-Root data, geometric classes, character metadata and value tables have separate
-support boundaries.
-The tables below record verified scope; the
-[class metadata matrix](unipotent-data.md#coverage-matrix) distinguishes individual
-isogenies and the remaining character and ICC work. See [oracle methodology](oracles.md)
-for exact comparison rules, pinned sources and regeneration.
+Use the tables below to select a family, isogeny, characteristic and scalar
+domain for a computation. The [class metadata matrix](unipotent-data.md#coverage-matrix)
+tracks geometric classes, character records and ICC data separately by form.
+See [oracle methodology](oracles.md) for exact coefficient comparisons, pinned
+sources and fixture regeneration.
 
 ## Implemented and verified
 

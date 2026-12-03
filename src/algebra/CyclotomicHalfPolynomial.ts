@@ -7,7 +7,10 @@ import { RationalLaurentPolynomial, type ValuePolynomial } from './RationalLaure
 import { Rational, integer, lcm } from './Rational.js';
 
 /** One sparse [integer exponent of v=sqrt(q), rational power-basis coordinates] term. */
-export type CanonicalCyclotomicTerm = readonly [number, readonly string[]];
+export type CanonicalCyclotomicTerm = readonly [
+  vExponent: number,
+  powerBasisCoordinates: readonly string[],
+];
 /** Existing exact table polynomials that can be embedded without approximation. */
 export type CyclotomicHalfInput =
   | CyclotomicHalfPolynomial
@@ -17,11 +20,20 @@ export type CyclotomicHalfInput =
 
 /** Exact a+b*sqrt(d), with cyclotomic a,b and the positive real square root of squarefree d. */
 export class CyclotomicRadicalValue {
+  /** Constant coordinate in its represented cyclotomic field. */
   readonly a: CyclotomicNumber;
+  /** Coefficient of the positive square root of radicand. */
   readonly b: CyclotomicNumber;
+  /** Positive squarefree radicand; rational representations use one. */
   readonly radicand: bigint;
 
-  /** Extract square factors from a positive integer radicand; collapse perfect squares into a. */
+  /**
+   * Create a+b*sqrt(radicand) from exact cyclotomic or rational coordinates.
+   * Extract integer square factors into b and absorb a perfect square into a.
+   * Number inputs must be safe integers; use Rational for fractional coordinates.
+   * @throws RangeError for a nonpositive radicand or an unsafe number input.
+   * @example new CyclotomicRadicalValue(0, 1, 12).b.toBigInt(); // 2n
+   */
   constructor(
     a: CyclotomicNumberInput,
     b: CyclotomicNumberInput = 0,
@@ -45,7 +57,10 @@ export class CyclotomicRadicalValue {
     Object.freeze(this);
   }
 
-  /** Recover an integer when the radical coordinate vanishes and a is integral; otherwise reject. */
+  /**
+   * Recover an integer from a representation with b=0 and an integral rational a.
+   * @throws RangeError if a radical coordinate or a nonintegral/nonrational a remains.
+   */
   toBigInt(): bigint {
     if (!this.b.isZero) {
       throw new RangeError(
@@ -77,14 +92,17 @@ export class CyclotomicRadicalValue {
 
 /** Immutable Laurent polynomials in v=sqrt(q) with exact cyclotomic coefficients. */
 export class CyclotomicHalfPolynomial {
+  /** Dense coefficients of q^(valuation+i/2), equivalently consecutive powers of v=sqrt(q). */
   readonly coefficients: readonly CyclotomicNumber[];
+  /** Lowest exponent of q, a multiple of 1/2; the zero polynomial uses zero. */
   readonly valuation: number;
 
   /**
    * Create sum(coefficients[i]*q^(valuation+i/2)) in ascending half-integral q powers.
    * Coordinates embed in their exact cyclotomic fields; outer zero terms are removed.
    * The zero polynomial has an empty coefficient array and valuation zero.
-   * @throws RangeError if twice any stored exponent is not a safe integer.
+   * @throws RangeError for exponents outside the safe half-integer grid or unsafe number coefficients.
+   * @example new CyclotomicHalfPolynomial([1, 2], -0.5).toCanonical(1); // [[-1,["1"]],[0,["2"]]]
    */
   constructor(coefficients: readonly CyclotomicNumberInput[], valuation: number = 0) {
     if (!Number.isSafeInteger(2 * valuation)) {
@@ -157,7 +175,10 @@ export class CyclotomicHalfPolynomial {
     return this.coefficients.length === 0;
   }
 
-  /** Return the exact coefficient at a half-integral q exponent, or zero outside its support. */
+  /**
+   * Return the coefficient of q^exponent. Exponents off the half-integer grid
+   * or outside the polynomial's support have coefficient zero.
+   */
   coefficient(exponent: number): CyclotomicNumber {
     return this.coefficients[2 * (exponent - this.valuation)] ?? CyclotomicNumber.of(0);
   }
@@ -194,12 +215,19 @@ export class CyclotomicHalfPolynomial {
     );
   }
 
-  /** Multiply by q^exponent for a safe half-integer exponent. */
+  /**
+   * Multiply by q^exponent, retaining exact coefficients and half-integer q units.
+   * @throws RangeError if exponent is off the half-integer grid or the shifted exponents are unsafe.
+   */
   shift(exponent: number): CyclotomicHalfPolynomial {
     return new CyclotomicHalfPolynomial(this.coefficients, this.valuation + exponent);
   }
 
-  /** Recover Q[q,q^-1] when all terms have rational coefficients and integral powers; reject other exact domains. */
+  /**
+   * Recover a Laurent polynomial with rational coefficients and integral q exponents.
+   * Integer coefficients retain LaurentPolynomial; denominators use RationalLaurentPolynomial.
+   * @throws RangeError for a nonrational coefficient or a nonzero term with a nonintegral q exponent.
+   */
   toRationalPolynomial(): ValuePolynomial {
     if (this.isZero) {
       return new LaurentPolynomial([]);
@@ -227,7 +255,10 @@ export class CyclotomicHalfPolynomial {
     return new RationalLaurentPolynomial(numerator, denominator);
   }
 
-  /** Recover rational half-powers for squareRoots callers; reject nonrational coefficient fields. */
+  /**
+   * Recover a rational-coefficient polynomial in v=sqrt(q), retaining its q valuation.
+   * @throws RangeError if any coefficient is outside Q.
+   */
   toSquareRootPolynomial(): SquareRootLaurentPolynomial {
     if (this.coefficients.some((c) => !c.isRational)) {
       throw new RangeError('Cyclotomic Green coefficients require { exact: true }');
@@ -239,7 +270,13 @@ export class CyclotomicHalfPolynomial {
     );
   }
 
-  /** Evaluate at positive integer q as exact cyclotomic a+b*sqrt(d), including negative Laurent powers. */
+  /**
+   * Evaluate at a positive integer q using the positive square root, including negative powers.
+   * Return exact cyclotomic coordinates a+b*sqrt(d) with squarefree d. This scalar
+   * operation accepts every positive integer; value-table specialize additionally checks fields.
+   * @throws RangeError for a nonpositive q or an unsafe number input.
+   * @example new CyclotomicHalfPolynomial([1], 0.5).evaluate(9).toBigInt(); // 3n
+   */
   evaluate(value: number | bigint): CyclotomicRadicalValue {
     const q = integer(value);
 

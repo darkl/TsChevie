@@ -183,7 +183,10 @@ export class UnipotentClasses {
    * @throws RangeError for A/G2, split/order-two odd Spin/half-spin, or other forms whose rational-class
    * metadata is unavailable.
    */
-  get rationalClasses(): readonly (readonly [number, number])[] {
+  get rationalClasses(): readonly (readonly [
+    geometricClass: number,
+    componentRepresentative: number,
+  ])[] {
     const provider = providers.get(this)!;
 
     if (!provider.classMetadata?.rationalClasses) {
@@ -287,7 +290,10 @@ export function unipotentClasses(
  * Options for a symbolic table; select central-character branches and G2 residues before specialization.
  */
 export interface ValueTableOptions {
-  /** Select a unitary or odd-characteristic Spin D central-character branch; q remains formal. */
+  /**
+   * Representative prime power Q selecting a unitary or odd Spin D central-character branch.
+   * The variable q stays formal; omission uses the generic Q=1 branch.
+   */
   readonly fieldSize?: number | bigint;
   /** Retain the existing rational scalar contract; exact:true selects cyclotomic half-powers. */
   readonly exact?: false;
@@ -296,9 +302,10 @@ export interface ValueTableOptions {
   /** Fix the symbolic G2 field-size residue in characteristic 2 or p > 3; the default is 1. */
   readonly qMod3?: 1 | 2;
 }
+
 /** Request exact half-integral q powers for generalized Green tables, including odd-characteristic Sp. */
 export interface SquareRootValueTableOptions {
-  /** Select a unitary or Spin D field branch without substituting into the polynomial. */
+  /** Representative prime power selecting the central-character branch while q stays formal; omission uses generic Q=1. */
   readonly fieldSize?: number | bigint;
   /** Use exact:true instead when coefficients require a cyclotomic field. */
   readonly exact?: false;
@@ -314,7 +321,7 @@ export interface ExactValueTableOptions {
   readonly exact: true;
   /** This scalar mode includes square roots; use one scalar option at a time. */
   readonly squareRoots?: false;
-  /** Representative prime power selecting a unitary or Spin D central-character branch; q remains formal. */
+  /** Representative prime power selecting a unitary or odd Spin D central-character branch; q remains formal and omission uses generic Q=1. */
   readonly fieldSize?: number | bigint;
   /** Select a G2 residue branch when lifting existing G2 tables. */
   readonly qMod3?: 1 | 2;
@@ -329,6 +336,7 @@ interface ValueTableLabels extends ValueRowParameters {
   readonly kind: 'green' | 'unipotent';
   /** The selected G2 residue branch in characteristic 2 or p > 3; absent otherwise. */
   readonly qMod3?: 1 | 2;
+  /** Geometric class record, preserving the input isogeny; field-selected columns are listed in classes. */
   readonly uc: UnipotentClasses;
   /**
    * Green: Weyl-class labels, followed by nonprincipal Springer rows where present.
@@ -351,11 +359,14 @@ interface ValueTableLabels extends ValueRowParameters {
    * Zero-based [geometric class, component representative] pairs; twisted forms use F-twisted classes.
    * Spin D retains indices in the full geometric component, so a field branch can select 0 and 2.
    */
-  readonly classes: readonly (readonly [number, number])[];
+  readonly classes: readonly (readonly [geometricClass: number, componentRepresentative: number])[];
 }
+
 /**
  * An exact integer matrix at q=p^f, together with rational class sizes and labels.
  * scalar[row][column] and cardClass[column] use the displayed row and column orders.
+ * Input field sizes are safe integer prime powers, including bigint inputs;
+ * output values and class sizes have unrestricted bigint precision.
  */
 export interface NumericValueTable extends ValueTableLabels {
   readonly scalar: readonly (readonly bigint[])[];
@@ -370,6 +381,7 @@ export interface NumericValueTable extends ValueTableLabels {
    */
   readonly frobeniusPower: number;
 }
+
 /**
  * A matrix of exact rational Laurent polynomials in the formal field size q.
  * Integer-coefficient entries retain LaurentPolynomial; denominators use RationalLaurentPolynomial.
@@ -381,10 +393,11 @@ export interface SymbolicValueTable extends ValueTableLabels {
    * Evaluate every entry and rational class size at the prime power q=p^f.
    * Return bigint values and retain the row/column labels of this symbolic table.
    * @throws RangeError for a non-prime-power or unsafe field size, incompatible characteristic,
-   * or a unitary central-character/G2 residue branch incompatible with this table.
+   * or a central-character/G2 residue branch incompatible with this table.
    */
   specialize(fieldSize: number | bigint): NumericValueTable;
 }
+
 /** Exact values a+b*sqrt(d) at q=p^f, with squarefree d and integer class sizes. */
 export interface SquareRootNumericValueTable extends Omit<NumericValueTable, 'scalar'> {
   readonly scalar: readonly (readonly QuadraticNumber[])[];
@@ -396,7 +409,8 @@ export interface SquareRootSymbolicValueTable
   readonly scalar: readonly (readonly SquareRootLaurentPolynomial[])[];
   /**
    * Specialize at q=p^f using the positive real square root, retaining exact quadratic coordinates.
-   * @throws RangeError for an invalid field size, incompatible characteristic, or residue branch.
+   * @throws RangeError for an unsafe/non-prime-power field, incompatible characteristic,
+   * or a central-character/residue branch incompatible with this table.
    */
   specialize(fieldSize: number | bigint): SquareRootNumericValueTable;
 }
@@ -409,7 +423,11 @@ export interface ExactNumericValueTable extends Omit<NumericValueTable, 'scalar'
 /** Exact cyclotomic Laurent polynomials in sqrt(q), with rational class-size polynomials. */
 export interface ExactSymbolicValueTable extends Omit<SymbolicValueTable, 'scalar' | 'specialize'> {
   readonly scalar: readonly (readonly CyclotomicHalfPolynomial[])[];
-  /** Evaluate at a prime power in this table's characteristic and central-character branch; incompatible fields raise RangeError. */
+  /**
+   * Evaluate every entry and class size at a safe integer prime power, preserving labels.
+   * Cyclotomic coefficients remain exact and radicals use the positive real square root.
+   * @throws RangeError for an invalid field, incompatible characteristic or central-character branch.
+   */
   specialize(fieldSize: number | bigint): ExactNumericValueTable;
 }
 
@@ -417,6 +435,7 @@ export interface ExactSymbolicValueTable extends Omit<SymbolicValueTable, 'scala
 export interface CyclotomicNumericValueTable extends Omit<NumericValueTable, 'scalar'> {
   readonly scalar: readonly (readonly Cyclotomic3[])[];
 }
+
 /**
  * A symbolic value matrix over Q(zeta3)[q,q^-1], with rational class-size polynomials.
  * Each coefficient is exact in the basis (1, zeta3), where zeta3^2+zeta3+1=0.
@@ -809,17 +828,15 @@ function exactGreenTable(
 }
 
 /**
- * Compute a symbolic Green table with rational Laurent coefficients.
- * Supported domains include split A with connected center, rational unitary branches,
- * split B/C/D across isogenies in characteristic two, connected-center B/C/D in odd
- * characteristic, split/order-two Spin D in odd characteristic, order-two D across isogenies
- * in characteristic two and for SO/connected center in odd characteristic,
- * adjoint/simply connected triality in every characteristic,
- * and G2 in characteristic 2 or greater than 3. A generic class record uses good characteristic. Use unipotentClasses(G, 2) for symbolic classical
- * characteristic-two tables, retaining all Springer blocks with integral q powers.
- * Rows are Weyl conjugacy classes, followed by nonprincipal generalized Springer rows;
- * columns are rational unipotent classes in CHEVIE order. Both are identified in the result.
- * For G2, options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.
+ * Compute generalized Green functions as exact rational Laurent polynomials in q.
+ * A root datum selects the isogeny; a coset also selects Frobenius. A Coxeter input
+ * uses its adjoint datum. An explicit UnipotentClasses record fixes the characteristic.
+ * Use unipotentClasses(G, 2)
+ * for symbolic characteristic-two classical tables; generic records use good characteristic.
+ * Rows concatenate relative Weyl conjugacy classes over the generalized Springer series.
+ * Columns are rational unipotent classes; rowNames, columnNames and classes identify both axes.
+ * options.fieldSize selects a unitary/Spin central-character branch without substituting q.
+ * G2 options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.
  * @throws RangeError for half-integral Sp/SL2 entries (request squareRoots:true),
  * nonrational Spin Green entries (request exact:true), unsupported input,
  * or characteristic-3 G2 (use cyclotomicGreenTable).
@@ -831,6 +848,7 @@ export function greenTable(input: ValueInput, options?: ValueTableOptions): Symb
  * Compute a supported rational Green table at the prime power fieldSize=p^f, returning bigint entries.
  * A group input selects its characteristic from fieldSize; a UnipotentClasses input retains
  * its recorded characteristic. Row and rational-class column conventions match the symbolic table.
+ * Field sizes are safe integer prime powers, including bigint inputs.
  * @throws RangeError for an invalid field size, incompatible characteristic, unsupported form,
  * or characteristic-3 G2 (use cyclotomicGreenTable).
  */
@@ -871,6 +889,7 @@ export function greenTable(
  * be a multiple of every represented coefficient order.
  * @throws RangeError for unsupported forms, invalid fields or incompatible characteristic.
  * @example greenTable(rootdatum("su", 6), {exact:true, fieldSize:5}).columnNames.length; // 20
+ * @example greenTable(rootdatum("spin-", 10), {exact:true, fieldSize:3}).columnNames.length; // 34
  */
 export function greenTable(
   input: ValueInput,
@@ -929,16 +948,15 @@ export function greenTable(
 }
 
 /**
- * Compute symbolic unipotent-character values on rational unipotent classes over Q[q,q^-1].
- * Rows are unipotent characters and columns are the same rational classes as greenTable.
- * Includes unitary A across isogenies, split Sp in odd characteristic (including Sp2=SL2),
- * odd-characteristic split/order-two Spin D, order-two D for SO and connected-center forms, characteristic-two
- * order-two D in ranks four/five across isogenies, and adjoint/simply connected triality
- * in every characteristic. In supported classical and triality characteristic two,
- * every Springer block contributes with its integral cuspidal-Levi q shift. In odd characteristic,
- * hc=0 blocks contribute zero before the Fourier transform, retaining integral Sp q powers.
- * For unitary and odd-characteristic Spin D inputs, options.fieldSize selects a
- * central-character branch while q stays formal; specialization preserves that branch.
+ * Compute unipotent-character values as exact rational Laurent polynomials in q.
+ * Rows are unipotent characters; columns and class sizes use the same rational classes as greenTable.
+ * A root datum retains its isogeny, a coset retains Frobenius, and UnipotentClasses fixes
+ * the characteristic. A Coxeter input uses its adjoint datum. Select rows by rowNames
+ * or the supplied partition/symbol parameters. Supported characteristic-two classical and
+ * triality tables retain their nonprincipal Springer contributions. Unipotent values have
+ * integral q exponents even when the corresponding Green table requires half-powers.
+ * For unitary and odd Spin D inputs, options.fieldSize selects a central-character branch
+ * while q stays formal; specialization preserves that branch.
  * G2 options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.
  * @throws RangeError for unsupported input, characteristic-two order-two D above rank five,
  * or characteristic-3 G2 (use cyclotomicUnipotentValues).
@@ -950,6 +968,7 @@ export function unipotentValues(input: ValueInput, options?: ValueTableOptions):
  * Evaluate supported unipotent-character values at the prime power fieldSize=p^f, as bigint entries.
  * A group input selects its characteristic from fieldSize; an explicit class record keeps its
  * selected characteristic. Labels follow the symbolic table, including nonuniform characters.
+ * Field sizes are safe integer prime powers, including bigint inputs.
  * @throws RangeError for an invalid field size, incompatible characteristic, unsupported form,
  * or characteristic-3 G2 (use cyclotomicUnipotentValues).
  */

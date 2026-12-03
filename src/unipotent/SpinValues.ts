@@ -129,6 +129,7 @@ function createData(so: ClassicalSpringerData, rank: number, twisted: boolean, f
 
     return greenCache;
   };
+
   let unipotentCache: readonly (readonly ValuePolynomial[])[] | undefined;
   const unipotent = (): readonly (readonly ValuePolynomial[])[] => {
     if (unipotentCache === undefined) {
@@ -143,6 +144,7 @@ function createData(so: ClassicalSpringerData, rank: number, twisted: boolean, f
 
     return unipotentCache;
   };
+
   let sizesCache: readonly ValuePolynomial[] | undefined;
   const classSizes = (): readonly ValuePolynomial[] => {
     if (sizesCache === undefined) {
@@ -168,8 +170,6 @@ function createData(so: ClassicalSpringerData, rank: number, twisted: boolean, f
   };
 
   return Object.freeze({
-    components,
-    extra,
     rationalClasses,
     columnNames,
     greenRowNames,
