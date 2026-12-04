@@ -94,13 +94,6 @@ export function iccDInput(api, entry) {
 }
 
 export function verifyICCDInventory(fixture) {
-  assert.equal(fixture.schema, 'chevie-icc-d-v1');
-  assert.equal(fixture.status, 'parity');
-  assert.equal(fixture.source.revision, forkRevision);
-  assert.equal(fixture.source.url, forkUrl);
-  assert.equal(fixture.source.license, 'MIT');
-  assert.equal(fixture.polynomialSchema, 'chevie-exact-laurent-v1');
-  assert.deepEqual(fixture.coefficientBasis, ['1', 'zeta3']);
   assert.deepEqual(
     fixture.cases.map((c) => [
       c.family,
@@ -112,6 +105,18 @@ export function verifyICCDInventory(fixture) {
     ]),
     iccDCases(),
   );
+  verifyICCDFamilyInventory(fixture, 'chevie-icc-d-v1');
+}
+
+// The split and graph-twisted D inventories share exact matrix and index invariants.
+export function verifyICCDFamilyInventory(fixture, schema) {
+  assert.equal(fixture.schema, schema);
+  assert.equal(fixture.status, 'parity');
+  assert.equal(fixture.source.revision, forkRevision);
+  assert.equal(fixture.source.url, forkUrl);
+  assert.equal(fixture.source.license, 'MIT');
+  assert.equal(fixture.polynomialSchema, 'chevie-exact-laurent-v1');
+  assert.deepEqual(fixture.coefficientBasis, ['1', 'zeta3']);
   // The inventory repeats the same coefficient strings across isogenies and
   // conjugate series. Cache normalization by literal content for this pass;
   // every matrix cell still asserts its entire canonical polynomial.
@@ -189,6 +194,11 @@ export function verifyICCDInventory(fixture) {
 }
 
 export function verifyICCDSeries(api, entry, series) {
+  return verifyICCClassicalSeries(api, entry, series, iccDInput(api, entry));
+}
+
+// Exact comparisons use one schema for split and twisted classical Springer blocks.
+export function verifyICCClassicalSeries(api, entry, series, input, relativeFrobenius) {
   const normalized = { ...entry, ...series, levi: [...series.levi].sort((a, b) => a - b) };
   const fields = ['partition', 'name', 'dimension', 'dimBu', 'componentGroupOrder'];
   if (entry.characteristic === 2) {
@@ -198,7 +208,6 @@ export function verifyICCDSeries(api, entry, series) {
   if (entry.fieldBranch !== null) {
     options.fieldSize = entry.fieldBranch;
   }
-  const input = iccDInput(api, entry);
   const counts = verifyICCACase(api, normalized, input, options, fields);
   const uc = api.unipotentClasses(input, entry.characteristic);
   const t = api.iccTable(uc, series.series, options);
@@ -206,11 +215,15 @@ export function verifyICCDSeries(api, entry, series) {
   assert.deepEqual(t.centralCharacter, series.centralCharacter);
   assert(Object.isFrozen(t.centralCharacter) && t.centralCharacter.every(Object.isFrozen));
   assert.equal(t.fieldBranch, entry.fieldBranch === null ? undefined : BigInt(entry.fieldBranch));
-  assert.equal(t.relativeFrobenius, undefined);
+  assert.deepEqual(t.relativeFrobenius, relativeFrobenius);
+  if (relativeFrobenius !== undefined) {
+    assert(Object.isFrozen(t.relativeFrobenius));
+  }
   for (const sample of series.specializations) {
     const numeric = t.specialize(sample.fieldSize);
     assert.equal(numeric.seriesCount, t.seriesCount);
     assert.equal(numeric.centralCharacter, t.centralCharacter);
+    assert.equal(numeric.relativeFrobenius, t.relativeFrobenius);
     assert(!Object.hasOwn(numeric, 'validateField'));
   }
   return counts;

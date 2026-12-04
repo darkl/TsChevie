@@ -2,6 +2,12 @@ import { runInstalledFixtureBatches } from './fixture-consumer.mjs';
 
 await runInstalledFixtureBatches([
   {
+    name: 'icc-twisted-d',
+    source: `import * as api from 'tschevie';
+import { verifyICCTwistedDFixtures } from './fixtures/verify-icc-twisted-d.mjs';
+console.log('Installed order-two D ICC passed: ' + JSON.stringify(verifyICCTwistedDFixtures(api, true)));`,
+  },
+  {
     name: 'icc-d',
     source: `import * as api from 'tschevie';
 import { verifyICCDFixtures } from './fixtures/verify-icc-d.mjs';

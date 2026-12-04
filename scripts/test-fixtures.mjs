@@ -84,6 +84,11 @@ import {
 
 const checks = [
   {
+    name: 'icc-twisted-d',
+    source: `import { verifyICCTwistedDFixtures } from './fixtures/verify-icc-twisted-d.mjs';
+console.log('Installed order-two D ICC passed: ' + JSON.stringify(verifyICCTwistedDFixtures(api)));`,
+  },
+  {
     name: 'icc-d',
     source: `import { verifyICCDFixtures } from './fixtures/verify-icc-d.mjs';
 console.log('Installed split D ICC passed: ' + JSON.stringify(verifyICCDFixtures(api)));`,

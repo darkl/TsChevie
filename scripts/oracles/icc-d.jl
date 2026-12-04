@@ -160,7 +160,7 @@ function icc_d_classes(context,p)
   end
 end
 
-function icc_d_series(context,i,cache,p,Q,classes,q)
+function icc_d_series(context,i,cache,p,Q,classes,q;faithfulResidue=1)
   (;W,G,uc,geometric,models,sourceSystems)=context
   s=uc.springerseries[i];R=s[:relgroup];data=icc_center_matrices!(cache,G,uc,i,q)
   mapped=sourceSystems[i];systems=mapped.systems
@@ -179,7 +179,7 @@ function icc_d_series(context,i,cache,p,Q,classes,q)
   end
   if context.spin && p!=2 && isodd(semisimplerank(G))
     if mapped.faithful
-      fields=filter(x->mod(x,4)==1,fields)
+      fields=filter(x->mod(x,4)==faithfulResidue,fields)
     end
     if Q!=1
       fields=filter(x->mod(x,4)==mod(Q,4),fields)
