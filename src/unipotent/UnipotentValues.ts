@@ -34,16 +34,15 @@ export type { UnipotentClass, SpringerSeries, CentralCharacterValue } from './Un
 
 type ScalarPolynomial = ValuePolynomial | CyclotomicLaurentPolynomial;
 type Family = UnipotentFamily<ScalarPolynomial>;
-type FamilyConstructor = (
-  group: RootDatum,
-  characteristic: number,
-  coset?: RootDatumCoset,
-) => Family;
-const g2Families: ReadonlyMap<number, () => Family> = new Map<number, () => Family>([
+type FamilyFactory = (group: RootDatum, characteristic: number, coset?: RootDatumCoset) => Family;
+
+const g2Factories: ReadonlyMap<number, () => Family> = new Map<number, () => Family>([
   [2, () => new G2Characteristic2UnipotentFamily()],
   [3, () => new G2Characteristic3UnipotentFamily()],
 ]);
-const families: ReadonlyMap<string, FamilyConstructor> = new Map<string, FamilyConstructor>([
+
+// Select a family capability once; class-only construction leaves its value matrices lazy.
+const splitFamilyFactories: ReadonlyMap<string, FamilyFactory> = new Map<string, FamilyFactory>([
   ['A', typeAProvider],
   ['torus', torusProvider],
   ['B', classicalBCProvider],
@@ -53,14 +52,17 @@ const families: ReadonlyMap<string, FamilyConstructor> = new Map<string, FamilyC
   [
     'G',
     (_group, characteristic) =>
-      g2Families.get(characteristic)?.() ?? new G2UnipotentFamily(characteristic),
+      g2Factories.get(characteristic)?.() ?? new G2UnipotentFamily(characteristic),
   ],
 ]);
-const twistedFamilies: ReadonlyMap<string, FamilyConstructor> = new Map([
+
+// A Frobenius coset has its own supported families, even when its diagram action is trivial.
+const cosetFamilyFactories: ReadonlyMap<string, FamilyFactory> = new Map([
   ['A', unitaryProvider],
   ['torus', torusProvider],
   ['D', typeDProvider],
 ]);
+
 const providers = new WeakMap<UnipotentClasses, Family>();
 
 /**
@@ -71,15 +73,15 @@ const providers = new WeakMap<UnipotentClasses, Family>();
  * metadata for their supported forms, including every isogeny in characteristic two.
  * In odd characteristic, C includes Sp/PSp/CSp, B includes connected-center forms,
  * and D includes connected-center forms and SO. Semisimple Spin and half-spin also
- * expose geometric records, component centers, closures and field-dependent rational counts.
+ * expose Springer series, geometric records, component centers, closures and field-aware rational labels.
  * Type D central torus extensions use their connected central quotient for these capabilities;
  * the full input datum and ambient Frobenius remain on this class record.
  * Order-two and triality D twists retain stable geometric classes and include
  * characteristic-two Springer data. Each getter documents its available metadata.
  * Split F4 supplies characteristic-specific named classes, component groups, closures
- * and its principal and cuspidal Springer series. Value-table support is a separate capability.
- * Value matrices are computed on demand.
- * Use unipotentClasses to reuse cached records.
+ * and all generalized Springer series, including relative B2 in characteristic two.
+ * Use unipotentClasses to reuse cached records; class queries use the family
+ * correspondence independently of value-table construction.
  */
 export class UnipotentClasses {
   /**
@@ -120,22 +122,22 @@ export class UnipotentClasses {
 
     validateCharacteristic(characteristic);
 
-    let registry = families;
+    let registry = splitFamilyFactories;
 
     if (coset) {
-      registry = twistedFamilies;
+      registry = cosetFamilyFactories;
     }
 
     const component = group.components[0];
-    const create = registry.get(component?.type ?? 'torus');
+    const createFamily = registry.get(component?.type ?? 'torus');
 
-    if (group.components.length > 1 || create === undefined) {
+    if (group.components.length > 1 || createFamily === undefined) {
       throw new RangeError(
         'Class metadata supports split A, B/C, D, F4, G2, unitary A, supported D twists and tori',
       );
     }
 
-    const provider = create(group, characteristic, coset);
+    const provider = createFamily(group, characteristic, coset);
 
     providers.set(this, provider);
     this.group = group;
@@ -377,6 +379,7 @@ const classCache = new WeakMap<RootDatum | RootDatumCoset, Map<number, Unipotent
  * @example unipotentClasses(rootdatum("G2"), 3).classes.length; // 6
  * @example unipotentClasses(rootdatum("F4"), 5).rationalClassNames.length; // 26
  * @example unipotentClasses(rootdatum("F4"), 3).rationalClassNames.length; // 28
+ * @example unipotentClasses(rootdatum("F4"), 2).rationalClassNamesAt(4).length; // 35
  * @example unipotentClasses(rootdatum("spin", 14), 3).classes.find(c => c.dimBu === 0)?.componentGroupInvariantFactors; // [4]
  * @example unipotentClasses(rootdatum("sl", 6), 2).classes.at(-1)?.componentGroupOrder; // 3
  */

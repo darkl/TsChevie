@@ -4,21 +4,20 @@
 or exceptional label, class dimension, Springer-fiber dimension `dimBu`, and the
 order of the geometric centralizer component group. Split/unitary A, supported B/C/D forms
 and split F₄ also expose `springerSeries`, `closureCovers`, `rationalClasses` and
-`rationalClassNames`. Split/unitary A and odd-characteristic Spin/half-spin
-also provide `springerSeriesAt(q)`, `rationalClassesAt(q)` and
-`rationalClassNamesAt(q)` for field-selected descent. Triality exposes the same
-field methods in its declared component basis. Split F₄ has
-characteristic-specific geometry and exposes these methods within each defining characteristic. Spin geometric component
-groups and their character/class indices remain full while Frobenius selects
-stable series and rational representatives.
+`rationalClassNames`. The field-aware methods `springerSeriesAt(q)`,
+`rationalClassesAt(q)` and `rationalClassNamesAt(q)` select descent for split/unitary A,
+odd-characteristic Spin/half-spin, triality and split F₄. F₄ first selects its
+geometry by defining characteristic; split fields then fix its declared component
+basis. Spin retains its full geometric component groups and character/class
+indices while Frobenius selects stable series and rational representatives.
 Spin value tables expose their participating Springer row labels and field-selected
 columns; see [Spin values](green-values.md#spin-groups-in-odd-characteristic).
 Order-two type D cosets retain Frobenius-stable classes.
 Classical metadata is computed directly from partitions and Springer symbols;
 value-table calculations are deferred until requested. The [ICC guide](icc.md)
 explains the independently available transition and pairing matrices for
-split/unitary A isogenies and tori, retaining geometric local-system indices
-and field-selected stable central series. The [coverage matrix](#coverage-matrix)
+supported classical isogenies, central tori and type D twists, retaining geometric
+local-system indices and field-selected stable central series. The [coverage matrix](#coverage-matrix)
 lists available metadata by form and characteristic.
 
 ```js

@@ -64,23 +64,21 @@ console.log(icc.specialize(9).scalar[0][1]);
 ```
 
 The record contains the transition matrix `scalar` and pairing matrices `L` and
-`omega`, with `omega = scalarᵀ L scalar`. The entry `scalar[y][x]` is the
-coefficient of Y_y in X_x. `fieldSize` selects the stable series catalog;
-`specialize` evaluates the polynomials. The [ICC guide](docs/icc.md) explains
-indexing and normalization; the [coverage table](docs/coverage.md#intersection-cohomology-matrices)
-records supported forms and characteristics.
+`omega`. `fieldSize` selects the stable Springer series; `specialize` evaluates
+the polynomials. The [ICC guide](docs/icc.md) explains indexing and normalization.
 
 ## Public namespaces
 
 Import the complete API from `tschevie`, or choose a subpath. Each namespace
 includes ESM exports and TypeScript declarations with editor documentation.
 
-| Namespace            | Representative exports                                                                             | Purpose                                                          |
-| -------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `tschevie`           | All exports below                                                                                  | Complete public API                                              |
-| `tschevie/coxeter`   | `Coxeter`, `bruhat`                                                                                | Finite Coxeter groups, roots and words                           |
-| `tschevie/rootdata`  | `rootdatum`, `spets`, `torus`                                                                      | Paired lattices, isogenies and Frobenius                         |
-| `tschevie/unipotent` | `unipotentClasses`, `unipotentCharacters`, `iccTable`, `ICCTable`, `greenTable`, `unipotentValues` | Class and character records, ICC matrices and exact value tables |
+| Namespace            | Main APIs and computations                                                            |
+| -------------------- | ------------------------------------------------------------------------------------- |
+| `tschevie`           | Complete public API                                                                   |
+| `tschevie/coxeter`   | `Coxeter`, `bruhat`: finite Coxeter groups, roots and words                           |
+| `tschevie/rootdata`  | `rootdatum`, `spets`, `torus`: paired lattices, isogenies and Frobenius               |
+| `tschevie/unipotent` | `unipotentClasses`, `unipotentCharacters`: geometric, Springer and character metadata |
+| `tschevie/unipotent` | `iccTable`, `greenTable`, `unipotentValues`: exact ICC matrices and value tables      |
 
 ## Coverage and conventions
 
@@ -90,6 +88,26 @@ The [class metadata matrix](docs/unipotent-data.md#coverage-matrix) distinguishe
 class records, character records and ICC data. Classical family algorithms
 are rank-general; the tables distinguish supported APIs and checked ranks.
 Complete value tables grow rapidly with rank.
+
+Split F₄ provides class and generalized Springer metadata in every characteristic.
+Pass the defining prime to select its characteristic-specific components and classes:
+
+```js
+import { rootdatum, unipotentClasses } from 'tschevie';
+
+const classes = unipotentClasses(rootdatum('F4'), 2);
+console.log(classes.classes.length, classes.rationalClassNamesAt(4).length);
+console.log(classes.springerSeries.map((s) => s.localSystems.length).join(', '));
+```
+
+```text
+20 35
+25, 1, 5, 1, 1, 1, 1
+```
+
+The [class guide](docs/unipotent-data.md#split-f₄-in-characteristics-two-and-three)
+explains component bases and row labels; the coverage tables distinguish this
+metadata from each family's character, ICC and value-table support.
 
 - [Unipotent classes](docs/unipotent-data.md): geometric records, Springer metadata,
   closure covers and field-aware rational labels.

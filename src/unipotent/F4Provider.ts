@@ -181,7 +181,7 @@ const principalCharacterNames = Object.freeze([
 // Alvis-Carter rows retain the long/short orientation of the paired Cartan
 // frame: 2_1 lies on F4(a2), 2_3 on F4(a1), both with the nontrivial C2 system.
 // The missing S4 sign character (1111) on F4(a3) is the cuspidal singleton.
-const principalSystems: readonly (readonly [number, number])[] = Object.freeze(
+const goodPrincipalSystems: readonly (readonly [number, number])[] = Object.freeze(
   [
     [15, 0],
     [5, 0],
@@ -211,7 +211,7 @@ const principalSystems: readonly (readonly [number, number])[] = Object.freeze(
   ].map(([c, a]) => Object.freeze([c, a] as const)),
 );
 
-const principalSystemsTwo: SpringerSeries['localSystems'] = Object.freeze(
+const characteristicTwoPrincipalSystems: SpringerSeries['localSystems'] = Object.freeze(
   [
     [15, 0],
     [5, 0],
@@ -244,6 +244,7 @@ const principalSystemsTwo: SpringerSeries['localSystems'] = Object.freeze(
 interface SeriesDefinition {
   readonly relativeCartan: Matrix;
   readonly characterNames: readonly string[];
+  // Canonical F4 simple-root indices; transport to the caller frame once in the provider.
   readonly levi: readonly number[];
   readonly harishChandraSeries: number;
   readonly localSystems: SpringerSeries['localSystems'];
@@ -259,19 +260,23 @@ function principalSeries(localSystems: SpringerSeries['localSystems']): SeriesDe
   });
 }
 
-function singleton(classIndex: number, character: number, hc: number): SeriesDefinition {
+function cuspidalSeries(
+  classIndex: number,
+  componentCharacter: number,
+  harishChandraSeries: number,
+): SeriesDefinition {
   return Object.freeze({
     relativeCartan: Object.freeze([]),
     characterNames: Object.freeze(['Id']),
     levi: Object.freeze([0, 1, 2, 3]),
-    harishChandraSeries: hc,
-    localSystems: Object.freeze([Object.freeze([classIndex, character] as const)]),
+    harishChandraSeries,
+    localSystems: Object.freeze([Object.freeze([classIndex, componentCharacter] as const)]),
   });
 }
 
-const ordinaryPrincipal = principalSeries(principalSystems);
-const signSingleton = singleton(10, 0, 8);
-const characteristicTwoRelative: SeriesDefinition = Object.freeze({
+const goodPrincipal = principalSeries(goodPrincipalSystems);
+const f4a3SignSeries = cuspidalSeries(10, 0, 8);
+const characteristicTwoB2Series: SeriesDefinition = Object.freeze({
   relativeCartan: freezeMatrix(cartanmat('B', 2)),
   characterNames: Object.freeze(['11.', '1.1', '.11', '2.', '.2']),
   levi: Object.freeze([1, 2]),
@@ -294,7 +299,7 @@ interface CharacteristicData {
 
 const goodData: CharacteristicData = Object.freeze({
   classes: classDefinitions,
-  series: Object.freeze([ordinaryPrincipal, signSingleton]),
+  series: Object.freeze([goodPrincipal, f4a3SignSeries]),
 });
 
 const characteristicData: ReadonlyMap<number, CharacteristicData> = new Map([
@@ -303,10 +308,10 @@ const characteristicData: ReadonlyMap<number, CharacteristicData> = new Map([
     Object.freeze({
       classes: characteristicThreeClasses,
       series: Object.freeze([
-        ordinaryPrincipal,
-        signSingleton,
-        singleton(15, 1, 5),
-        singleton(15, 2, 6),
+        goodPrincipal,
+        f4a3SignSeries,
+        cuspidalSeries(15, 1, 5),
+        cuspidalSeries(15, 2, 6),
       ]),
     }),
   ],
@@ -317,13 +322,13 @@ const characteristicData: ReadonlyMap<number, CharacteristicData> = new Map([
       // The F4(a3) sign remains a singleton when S4 becomes S3. Retaining it
       // gives all 35 local systems and rational columns (Geck 2023, section 4.1).
       series: Object.freeze([
-        principalSeries(principalSystemsTwo),
-        signSingleton,
-        characteristicTwoRelative,
-        singleton(15, 1, 4),
-        singleton(15, 3, 3),
-        singleton(14, 0, 2),
-        singleton(13, 2, 7),
+        principalSeries(characteristicTwoPrincipalSystems),
+        f4a3SignSeries,
+        characteristicTwoB2Series,
+        cuspidalSeries(15, 1, 4),
+        cuspidalSeries(15, 3, 3),
+        cuspidalSeries(14, 0, 2),
+        cuspidalSeries(13, 2, 7),
       ]),
     }),
   ],
@@ -368,6 +373,7 @@ function geometricClass(group: RootDatum, definition: ClassDefinition): Unipoten
   } else {
     dimBu = springerFiberDimension(group, fiber);
   }
+
   const record: UnipotentClass = {
     partition: Object.freeze([]),
     name,
@@ -396,7 +402,9 @@ function geometricClass(group: RootDatum, definition: ClassDefinition): Unipoten
  * Alvis-Carter/Kondo order, independently of the defining characteristic.
  */
 export class F4UnipotentFamily implements UnipotentFamily {
+  /** Named geometric classes in native CHEVIE order, including characteristic-two refinements. */
   readonly geometricClasses: readonly UnipotentClass[];
+  /** Frozen component labels, geometric closure covers and generalized Springer correspondence. */
   readonly classMetadata: UnipotentClassMetadata;
   readonly #counts: readonly number[];
   readonly #characteristic: number;
@@ -410,6 +418,7 @@ export class F4UnipotentFamily implements UnipotentFamily {
   constructor(group: RootDatum, characteristic: number) {
     validateCharacteristic(characteristic);
     this.#characteristic = characteristic;
+
     const component = group.components[0];
 
     if (
@@ -424,6 +433,7 @@ export class F4UnipotentFamily implements UnipotentFamily {
 
     this.geometricClasses = Object.freeze(data.classes.map((c) => geometricClass(group, c)));
     this.#counts = Object.freeze(this.geometricClasses.map((c) => c.componentClassNames!.length));
+
     const rationalClasses: (readonly [number, number])[] = [];
     const rationalClassNames: string[] = [];
 
@@ -487,7 +497,11 @@ export class F4UnipotentFamily implements UnipotentFamily {
     return this.classMetadata;
   }
 
-  /** Count ordinary component classes over a compatible field, parallel to geometricClasses. */
+  /**
+   * Count ordinary component classes over a compatible field, parallel to geometricClasses.
+   * Split Frobenius fixes the declared component basis, including C3/C4 in bad characteristic.
+   * @throws RangeError when the field conflicts with this record's characteristic branch.
+   */
   rationalClassCounts(field: FiniteField): readonly number[] {
     this.classMetadataAt(field);
     return this.#counts;
