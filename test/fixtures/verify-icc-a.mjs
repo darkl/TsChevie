@@ -114,15 +114,15 @@ export function verifyICCAInventory(fixture) {
   }
 }
 
-export function verifyICCACase(api, entry, input = iccAInput(api, entry)) {
+export function verifyICCACase(api, entry, input = iccAInput(api, entry), options = {}) {
   assert.equal(typeof api.iccTable, 'function', 'ICC entry point is unavailable');
   const uc = api.unipotentClasses(input, entry.characteristic);
-  const t = api.iccTable(uc, entry.series);
+  const t = api.iccTable(uc, entry.series, options);
   assert(t instanceof api.ICCTable);
   assert.equal(t.uc, uc);
   assert.equal(t.group, uc.group);
   assert.equal(t.coset, uc.coset);
-  assert.equal(t, api.iccTable(uc, entry.series));
+  assert.equal(t, api.iccTable(uc, entry.series, options));
   assert.equal(t.series, entry.series);
   assert.equal(t.characteristic, entry.characteristic);
   assert.equal(t.group.rank, entry.rootRank);
