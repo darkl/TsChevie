@@ -87,7 +87,16 @@ export function trialityGeometricClasses(
       }
 
       if (geometric.componentGroupOrder === c.componentGroupOrder) {
-        return Object.freeze({ ...c, ...geometric });
+        // The equal-order triality basis is already the declared public basis.
+        // Spin geometry contributes structural invariants, while its newly
+        // available Clifford labels can use a different identity convention.
+        return Object.freeze({
+          ...c,
+          ...geometric,
+          componentClassNames: c.componentClassNames,
+          componentCharacterNames: c.componentCharacterNames,
+          componentCharacters: c.componentCharacters,
+        });
       }
 
       // On these three supports the center maps onto the geometric V4. Triality

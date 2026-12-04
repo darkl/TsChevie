@@ -641,7 +641,52 @@ process, set `spin_values_definitions_only=true`, include
 isolated stream. Import saved output with
 `npm run fixtures:spin-values -- --from output.ndjson`. Ordinary tests and CI
 read the committed fixtures without starting Julia. Public class-record
-Springer/rational-label getters retain a separate metadata milestone.
+Springer/rational-label getters have their separate [metadata inventory](#spin-d-and-half-spin-class-metadata).
+
+## Spin D and half-spin class metadata
+
+`spin-d-class-metadata.json` uses `chevie-spin-d-class-metadata-v1` at the same
+public MIT source pin. Its 32 inputs compare 1,002 geometric records, 94 formal
+series and 104 field branches. Complete cases cover split/order-two Spin D₄–D₉,
+both half-spin orientations at D₄/D₆/D₈, and both kernel-preserving D₄
+involutions, with generic odd characteristic and p=3/5 controls. Fields
+q=3,5,9,25 select both C₄ descent branches. Source and installed tests compare
+all labels, Cartan matrices, relative Frobenius, Levi indices, symbol defects,
+central phases, local systems, closure covers and rational representatives.
+
+The exporter reuses the ICC quotient pullback and Clifford normalization.
+Component character coordinates are exact integer strings in the basis `(1,i)`;
+all field-selected character rows satisfy exact weighted Hermitian
+orthogonality. Full geometric indices remain unchanged when Frobenius removes
+faithful series or identifies component lifts. The formal catalog uses q=1.
+`referenceDiagnostics` preserves native element orders and labels separately:
+the C₄ and nonabelian-center corrections are justified by the independent
+Clifford controls described in [unipotent data](unipotent-data.md#independent-spin-component-check).
+The two half-spin twists use the same paired-root/ambient-Frobenius transport
+and central-generator transport as the [ICC fixtures](#kernel-preserving-half-spin-icc).
+Their faithful series retains the source SO symbol defect two.
+
+Independent mathematical regressions cite
+[Graham–Precup–Russell, Example 5.38 and Table 3](https://arxiv.org/html/2611.05629v2).
+They verify the (7,3) singleton faithful series at split q=9/nonsplit q=3,
+and use fundamental-weight pairings and the eight half-spin weights to align
+the two very-even quotient orientations. The tests derive their expected data from these mathematical constructions.
+
+Generate explicitly with `npm run fixtures:spin-d-class-metadata`. In a warm
+pinned process, set `spin_d_class_definitions_only=true`, include
+`scripts/oracles/spin-d-class-metadata.jl`, and call `spin_d_class_export(io)`
+into an isolated stream. Import with
+`npm run fixtures:spin-d-class-metadata -- --from output.ndjson`.
+Metadata export suppresses the optional native value diagnostics in the
+half-spin helper; its default behavior for existing value exporters is preserved.
+Ordinary tests and CI use committed metadata without starting Julia.
+
+The existing 24-case `icc-triality.json` inventory also supplies exact metadata
+checks for field getters on all three triality forms, both graph orientations
+and p=0,2,3,5. Component descent records fix full geometric indices. Odd fields
+act trivially on component 2-groups; the chosen characteristic-two branch has
+its separately recorded catalog. These checks retain the triality basis when
+Spin supplies geometric component invariants, including its empty trivial label.
 
 ## Spin B class metadata
 

@@ -2,6 +2,8 @@
 // Jean Michel & Goetz Pfeiffer (C) 1994-2012.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import { spinClassData } from './SpinClassMetadata.js';
+import { spinDConventions } from './TypeDConventions.js';
 import { spinBClassData } from './SpinBClassMetadata.js';
 import { spinBICCSeries } from './SpinBICC.js';
 import { spinDICCSeries } from './TypeDICC.js';
@@ -37,7 +39,7 @@ export function spinBValueFamily(group: RootDatum): SpinValueFamily {
     base: () => classicalBCFamilyData('B', rank, 0, springer),
     components: () => spinBComponents(springer),
     extraSeries: (components) => spinBSpringerSeries(springer, rank, components),
-    classData: () => spinBClassData(group, family),
+    classData: (field) => spinBClassData(group, family, field),
     iccSeries: (index, field) => spinBICCSeries(group, family, index, field),
     faithfulFixed: (q) => {
       if (q % 2n === 0n) {
@@ -63,6 +65,8 @@ export function spinDValueFamily(group: RootDatum, coset?: RootDatumCoset): Spin
     base: () => typeDFamilyData(rank, 0, springer, coset !== undefined),
     components: (faithful) => spinComponents(springer, rank, faithful),
     extraSeries: (components, faithful) => spinSpringerSeries(springer, rank, components, faithful),
+    classData: (field) =>
+      spinClassData(group, family, spinDConventions(coset !== undefined), field),
     faithfulFixed: (q) => spinFaithfulFixed(group, coset, q),
   };
 

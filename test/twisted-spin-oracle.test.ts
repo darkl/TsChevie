@@ -5,7 +5,7 @@ import { forkRevision, forkUrl } from './fixtures/verify.mjs';
 const fixture = JSON.parse(
   readFileSync(new URL('./fixtures/oracles/twisted-spin-classes.json', import.meta.url), 'utf8'),
 );
-it('records the exact Spin-minus field contrast without claiming implemented rational descent', () => {
+it('records the native Spin-minus contrast separately from normalized geometric descent', () => {
   expect(fixture.schema).toBe('chevie-twisted-spin-class-contrast-v1');
   expect(fixture.status).toBe('reference-only');
   expect(fixture.source).toMatchObject({ revision: forkRevision, url: forkUrl, license: 'MIT' });
@@ -38,8 +38,10 @@ it('records the exact Spin-minus field contrast without claiming implemented rat
       c.rationalClasses.filter((x) => x.geometricClass === regular).map((x) => x.componentLabel),
     ).toEqual(c.fieldSize === 3 ? ['11,11', '11,2', '2,11', '2,2'] : ['11', '2']);
   }
-  expect(unipotentClasses(rootdatum('spin-', 10), 3).classes).toHaveLength(16);
-  expect(() => unipotentClasses(rootdatum('spin-', 10), 3).rationalClasses).toThrow(
-    /Rational-class metadata/,
-  );
+  const uc = unipotentClasses(rootdatum('spin-', 10), 3);
+  expect(uc.classes).toHaveLength(16);
+  expect(uc.classes.find((c) => c.name === '91')?.componentGroupInvariantFactors).toEqual([4]);
+  expect([uc.springerSeriesAt(3).length, uc.springerSeriesAt(9).length]).toEqual([6, 2]);
+  expect(uc.rationalClassesAt(3)).toHaveLength(34);
+  expect(uc.rationalClassesAt(9)).toHaveLength(28);
 });

@@ -20,7 +20,7 @@ import {
   trialityUnipotentNames,
 } from './TrialityCharacters.js';
 import { typeDSpringerData } from './TypeDSpringer.js';
-import type { ValueRowParameters } from './UnipotentFamily.js';
+import type { ValueRowParameters, UnipotentClassMetadata } from './UnipotentFamily.js';
 
 const springerCache = new Map<boolean, ClassicalSpringerData>();
 
@@ -195,6 +195,20 @@ export class TrialityUnipotentFamily extends ClassicalUnipotentFamily {
       characters,
       this.geometricClasses,
     );
+  }
+
+  /**
+   * Return field-stable triality class metadata in its original geometric basis.
+   * Odd q fixes the component 2-groups, so the order-three graph action alone
+   * selects the stable characters and rational representatives. The defining-
+   * characteristic branch also has field-independent component conventions.
+   * Metadata is read directly, independently of ICC and value construction.
+   * @throws RangeError when the field changes the recorded odd/characteristic-two branch.
+   */
+  classMetadataAt(field: FiniteField): UnipotentClassMetadata {
+    this.validateField(field);
+
+    return this.classMetadata;
   }
 
   /**

@@ -152,7 +152,9 @@ it('descends stable Spin central characters while retaining the full geometric C
       expectedPhases = [0, 1, 2, 3];
     }
     expect([...phases].sort()).toEqual(expectedPhases);
-    expect(() => uc.springerSeries).toThrow(/Springer/);
+    expect(uc.springerSeriesAt(5).length).toBe(q5.seriesCount);
+    expect(uc.springerSeriesAt(3).length).toBe(q3.seriesCount);
+    expect(uc.springerSeriesAt(5)[series].localSystems).toEqual(q5.localSystems);
   }
   const spin12 = api.rootdatum('spin', 12);
   expect(

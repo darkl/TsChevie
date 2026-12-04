@@ -401,3 +401,13 @@ The faithful correspondence follows Lusztig, _Character sheaves on disconnected
 groups, II_, §§14.1–14.5. The [metadata inventory](oracles.md#spin-b-class-metadata)
 records exact character-column alignment, native group diagnostics and the
 order-32 oracle gap separately from independent Clifford controls.
+
+Spin D/half-spin class metadata reuses the MIT `Ucl.jl`, `weyld.jl` and
+`weyl2d.jl` source conventions, retaining the 1994–2001 Michel/Luebeck/Pfeiffer
+notice and the 2025 contributor notice. Clifford component corrections share
+the existing independently verified value/ICC basis. Tests derive the Spin₁₀
+singleton and Spin₈ very-even orientation controls mathematically, with a
+citation to [Graham–Precup–Russell](https://arxiv.org/abs/2611.05629v2);
+no paper text, images or raw table is transplanted. The
+[metadata inventory](oracles.md#spin-d-and-half-spin-class-metadata) records
+reliable source fields, normalized coordinates and raw diagnostics separately.

@@ -10,6 +10,8 @@ import type { SpinComponent, SpinPhase } from './SpinComponents.js';
 export interface SpinSpringerSeries {
   readonly relativeRank: number;
   readonly phase: SpinPhase;
+  /** Attached quotient-symbol defect for a transported series; absent for the faithful Spin partition map. */
+  readonly defect?: number;
   readonly levi: readonly number[];
   /** Signed B character order, including B1 rather than the source A1 order. */
   readonly localSystems: readonly (readonly [number, number])[];

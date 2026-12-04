@@ -156,15 +156,20 @@ export class UnipotentClasses {
   }
 
   /**
-   * Frobenius-stable generalized Springer series over F_q for split/unitary A and odd-characteristic Spin B.
+   * Frobenius-stable generalized Springer series over F_q for split/unitary A, odd-characteristic Spin/half-spin and triality.
    * The full geometric record and component-character indices are retained;
    * a central character of order d survives when d divides q-1 (split) or q+1 (unitary).
    * q is a prime power compatible with this record's defining characteristic.
-   * Spin B fixes its central C2 and uses the same full geometric catalog over every odd field.
+   * Spin B fixes its central C2 over every odd field. Spin D combines q with the
+   * diagram action on its center: primitive C4 characters survive at q=1 mod 4
+   * in split odd rank and q=3 mod 4 for the order-two twist. Supported half-spin
+   * twists preserve the chosen central kernel. Triality keeps its declared
+   * component basis and recorded odd/characteristic-two branch.
    * Construction uses the family correspondence independently of Green and ICC matrices.
    * @throws RangeError for invalid fields or a family without field-aware metadata.
    * @example unipotentClasses(rootdatum("sl", 4), 3).springerSeriesAt(3).length; // 2
    * @example unipotentClasses(rootdatum("su", 6), 5).springerSeriesAt(25).length; // 2
+   * @example unipotentClasses(rootdatum("spin-", 10), 3).springerSeriesAt(3).filter(s => s.relativeRank === 0).length; // 2
    */
   springerSeriesAt(q: number | bigint): readonly SpringerSeries[] {
     const series = this.fieldMetadata(q).springerSeries;
@@ -178,8 +183,9 @@ export class UnipotentClasses {
 
   /**
    * Rational classes over F_q as [geometric class, component representative].
-   * Split/unitary A uses generator powers; odd-characteristic Spin B uses full
-   * ordinary Clifford component-class indices, fixed over every odd field.
+   * Split/unitary A uses generator powers; odd-characteristic Spin/half-spin uses full
+   * ordinary Clifford component-class indices. Spin D uses F-twisted
+   * representatives in the same full geometric list when its center action is outer.
    * For C_a use d=gcd(a,q-1) in split A and d=gcd(a,q+1) in unitary A.
    * Powers 0 through d-1 represent the Frobenius quotient; stable character
    * exponents are multiples of a/d. The geometric groups stay unchanged on classes.
@@ -203,11 +209,13 @@ export class UnipotentClasses {
   }
 
   /**
-   * Rational-class labels over F_q for split/unitary A and odd-characteristic Spin B, parallel to rationalClassesAt(q).
+   * Rational-class labels over F_q for split/unitary A, odd-characteristic Spin/half-spin and triality, parallel to rationalClassesAt(q).
    * Suffixes label the effective cyclic Frobenius quotient; geometric
    * componentClassNames continue to label the full C_a. For an effective C2,
    * (11) labels the identity coset and (2) its nonidentity coset.
-   * Spin B uses 1,z for the central lifts and lift(...) for noncentral classes.
+   * Spin and half-spin use normalized Clifford labels 1,z and lift(...);
+   * Spin D also records omega,z*omega. For an outer C4 action the retained
+   * representatives 1,omega have full class indices 0,2.
    * q is a prime power compatible with the recorded characteristic.
    * @throws RangeError for invalid fields or a family without field-aware metadata.
    * @example unipotentClasses(rootdatum("spin", 5), 3).rationalClassNamesAt(9).slice(-2); // ["5(1)","5(z)"]
@@ -233,8 +241,7 @@ export class UnipotentClasses {
    * Split A includes all reduced geometric central characters. Unitary A uses the formal
    * q=1 graph-fixed catalog. springerSeriesAt(q) selects finite-field stable characters.
    * Computed directly from the family's local-system correspondence.
-   * @throws RangeError for G2, odd-characteristic split/order-two Spin D/half-spin, or other forms
-   * whose Springer metadata is unavailable.
+   * @throws RangeError for G2 or other forms whose Springer metadata is unavailable.
    * @example unipotentClasses(rootdatum("sp", 4), 2).springerSeries.length; // 2
    */
   get springerSeries(): readonly SpringerSeries[] {
@@ -273,10 +280,10 @@ export class UnipotentClasses {
    * Twisted inputs retain Frobenius-stable geometric supports. When Frobenius acts
    * nontrivially on a component group, as in odd simply connected triality, the
    * second index selects a representative of an F-twisted component class.
-   * Spin B retains full ordinary Clifford component indices at every odd field.
+   * Spin/half-spin providers retain full geometric Clifford component indices at every odd field.
    * B/C/D indices address classes and their ordinary componentClassNames; type-A quotient
    * labels are supplied by rationalClassNames.
-   * @throws RangeError for G2, split/order-two odd Spin D/half-spin, or other forms whose rational-class
+   * @throws RangeError for G2 or other forms whose rational-class
    * metadata is unavailable.
    */
   get rationalClasses(): readonly (readonly [

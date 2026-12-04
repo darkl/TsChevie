@@ -52,14 +52,9 @@ export function verifySpinCase(api, e) {
       source = e.untwistedComponents[i];
     assert.equal(c.componentGroupOrder, source.order);
     assert.equal(c.componentGroupIsAbelian, source.invariantFactors !== null);
-    if (e.dimension % 2 !== 0) {
-      // The separate Spin B fixture verifies the normalized Clifford basis exactly.
-      assert(c.componentClassNames.length > 0);
-      assert.equal(c.componentCharacterNames.length, c.componentClassNames.length);
-    } else {
-      assert.equal(c.componentClassNames, undefined);
-      assert.equal(c.componentCharacterNames, undefined);
-    }
+    // Normalized component indices are checked by the separate Spin B/D fixtures.
+    assert(c.componentClassNames.length > 0);
+    assert.equal(c.componentCharacterNames.length, c.componentClassNames.length);
     // Literal exceptional supports, checked independently by Clifford multiplication.
     let cyclicSupports = [];
     if (e.dimension === 10) {
@@ -76,24 +71,20 @@ export function verifySpinCase(api, e) {
     assert.deepEqual(c.componentGroupInvariantFactors, invariantFactors);
   }
 
-  if (e.dimension % 2 !== 0) {
-    assert(uc.springerSeries.length > 1);
-    assert.equal(uc.rationalClasses.length, uc.rationalClassNames.length);
-    let fieldSize = 3;
+  assert(uc.springerSeries.length > 1);
+  assert.equal(uc.rationalClasses.length, uc.rationalClassNames.length);
+  let formalField = 9;
 
-    if (e.characteristic !== 0) {
-      fieldSize = e.characteristic;
-    }
-
-    assert.equal(
-      uc.rationalClasses.length,
-      uc.rationalClassCounts(fieldSize).reduce((a, b) => a + b, 0),
-    );
-  } else {
-    assert.throws(() => uc.springerSeries, /Springer metadata/);
-    assert.throws(() => uc.rationalClasses, /Rational-class metadata/);
-    assert.throws(() => uc.rationalClassNames, /Rational-class metadata/);
+  if (e.characteristic !== 0) {
+    formalField = e.characteristic ** 2;
   }
+
+  assert.deepEqual(uc.rationalClasses, uc.rationalClassesAt(formalField));
+  assert.deepEqual(uc.rationalClassNames, uc.rationalClassNamesAt(formalField));
+  assert.equal(
+    uc.rationalClasses.length,
+    uc.rationalClassCounts(formalField).reduce((a, b) => a + b, 0),
+  );
 
   return {
     classes: uc.classes.length,

@@ -44,9 +44,9 @@ export interface UnipotentClass {
   readonly componentGroupCenterInvariantFactors?: readonly number[];
   /** Even Jordan blocks with epsilon=0 in characteristic-two B/C/D, one entry per paired block; absent otherwise. */
   readonly epsilonZeroParts?: readonly number[];
-  /** Component conjugacy-class labels in the verified provider basis, including normalized Clifford lifts for Spin B. The trivial-group label is empty. */
+  /** Component conjugacy-class labels in the verified provider basis, including normalized Clifford lifts for Spin. A trivial component uses the empty label or Id according to the family basis. */
   readonly componentClassNames?: readonly string[];
-  /** Irreducible component-character labels, indexing Springer local systems. Spin B inflates SO characters and appends z=-1; odd-characteristic Spin D/half-spin labels remain unverified. */
+  /** Irreducible component-character labels, indexing full geometric Springer local systems. Spin inflates SO/PSO characters and appends faithful z=-1 or omega-phase labels; field descent retains these original indices. */
   readonly componentCharacterNames?: readonly string[];
 }
 
@@ -149,7 +149,7 @@ export interface ValueRowParameters {
 export interface UnipotentFamily<P = ValuePolynomial> {
   readonly geometricClasses: readonly UnipotentClass[];
   readonly classMetadata?: UnipotentClassMetadata;
-  /** Field-aware metadata preserving full geometric indices; implemented for split/unitary A and odd-characteristic Spin B. */
+  /** Field-aware metadata preserving full geometric indices; implemented for split/unitary A, odd-characteristic Spin/half-spin forms and triality. */
   classMetadataAt?(field: FiniteField): UnipotentClassMetadata;
   /** Select table operations, optionally fixing a finite-field branch while keeping the polynomial variable formal. */
   valueProvider(field?: FiniteField): UnipotentValueProvider<P>;

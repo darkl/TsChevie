@@ -2,7 +2,7 @@
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { classicalICCSeries, signedICCCharacters } from './ClassicalICC.js';
-import { splitDICCCharacters, twistedDICCCharacters } from './TypeDICC.js';
+import { splitDICCCharacters, twistedDICCCharacters } from './TypeDConventions.js';
 import type { ICCSeriesData } from './ICCTypes.js';
 import type { FiniteField } from './FiniteField.js';
 import { centralTorusQuotient } from './CentralTorusQuotient.js';

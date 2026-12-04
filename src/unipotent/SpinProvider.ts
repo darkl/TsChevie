@@ -118,7 +118,7 @@ function component(c: UnipotentClass, form: SpinForm, rank: number): ComponentSt
 
 /**
  * Rank-general odd-characteristic Spin/half-spin geometric records and closures.
- * Split Spin B also supplies pure Springer series and field-aware rational labels.
+ * Pure Springer series and field-aware rational labels retain full geometric component indices for split and supported graph-twisted forms.
  * Orders and abelian structures refer to full geometric centralizers. In particular
  * odd-rank D has regular C4, independently of q and of Frobenius filtering in the oracle.
  */
@@ -185,8 +185,9 @@ export class SpinUnipotentFamily implements UnipotentFamily {
 
   /**
    * Select verified odd-field class metadata while retaining full geometric indices.
-   * Split Spin B has inner component Frobenius action over every odd field;
-   * its Springer catalog and labeled rational representatives are field invariant.
+   * Spin B and half-spin components have inner odd-field action. Spin D uses
+   * q times the actual diagram action on its integral center; nonfixed faithful
+   * characters are removed and rational labels retain full component indices.
    * @throws RangeError for even fields or a form without verified labeled metadata.
    */
   classMetadataAt(field: FiniteField): UnipotentClassMetadata {
@@ -194,9 +195,7 @@ export class SpinUnipotentFamily implements UnipotentFamily {
       throw new RangeError('Field-dependent class metadata is unavailable for this Spin form');
     }
 
-    this.valueFamily.faithfulFixed(field.q);
-
-    return this.classMetadata;
+    return this.valueFamily.classData(field).metadata;
   }
 
   /**

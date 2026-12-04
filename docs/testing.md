@@ -251,3 +251,16 @@ and the Spin₁₅ quaternion/source-dihedral distinction. Both installed fixtur
 runners replay the complete metadata inventory in a separate process. Shared
 Spin catalog or rational-column changes also require the exact Spin B/D and
 half-spin ICC/value regressions in both column modes.
+
+`test/spin-d-class-metadata.test.ts` compares all 32 Spin D/half-spin metadata
+fixtures and their 104 field branches in fast CI. It blocks Weyl tables, Green
+and ICC factors, and value construction during metadata queries. Independent
+Spin₁₀ singleton and Spin₈ half-spin weight computations check conventions
+where raw source component data require correction. Both installed fixture
+runners replay the complete inventory. Existing Spin D/half-spin ICC and value
+sweeps preserve all coefficient comparisons in both column modes.
+
+`test/icc-triality.test.ts` and both installed fixture runners check the field
+metadata getters against all 24 existing triality ICC/component fixtures.
+The test blocks Green factors and value construction, and retains the existing
+rational labels for both graph orientations and characteristic branches.

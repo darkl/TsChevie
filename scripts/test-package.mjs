@@ -42,6 +42,13 @@ assert.deepEqual(spinClasses.rationalClassesAt(3).slice(-2), [[3, 0], [3, 1]]);
 assert.deepEqual(spinClasses.rationalClassNamesAt(9).slice(-2), ['5(1)', '5(z)']);
 assert.deepEqual(spinClasses.classes[3].componentCharacterNames, ['so:Id', 'z=-1']);
 
+const spinDClasses = values.unipotentClasses(api.rootdatum('spin-', 10), 3);
+const support73 = spinDClasses.classes.findIndex(c => c.name === '73');
+assert.deepEqual(spinDClasses.springerSeriesAt(3).filter(s => s.relativeRank === 0).map(s => s.localSystems), [[[support73, 2]], [[support73, 3]]]);
+assert.deepEqual(spinDClasses.rationalClassesAt(9).filter(([c]) => c === support73), [[support73, 0], [support73, 2]]);
+assert.deepEqual(spinDClasses.classes[support73].componentGroupInvariantFactors, [4]);
+
+
 const icc=values.iccTable(api.rootdatum('gl',4));
 assert(icc instanceof api.ICCTable);
 assert.equal(icc.scalar[0][1].toString(),'q^2 + q + 1');
@@ -284,8 +291,9 @@ assert.equal(spin.classes.find(c=>c.dimBu===0).componentGroupIsAbelian,true);
 assert.deepEqual(spin.classes.find(c=>c.dimBu===0).componentGroupCenterInvariantFactors,[4]);
 assert.equal(spin.rationalClassCounts(3)[spin.classes.findIndex(c=>c.dimBu===0)],4);
 assert.equal(spin.rationalClassCounts(9n)[spin.classes.findIndex(c=>c.dimBu===0)],2);
-assert.throws(()=>spin.rationalClassNames,/Rational-class metadata/);
-assert.throws(()=>spin.springerSeries,/Springer metadata/);
+assert.deepEqual(spin.rationalClassNames, spin.rationalClassNamesAt(9n));
+assert.equal(spin.springerSeries.length, 2);
+assert.equal(spin.springerSeriesAt(3).length, 6);
 const spinMinus10 = api.rootdatum('spin-',10);
 const spinExact = values.greenTable(spinMinus10,{exact:true,fieldSize:3});
 const spinRegular = spinExact.uc.classes.findIndex(c=>c.dimBu===0);

@@ -50,7 +50,7 @@ export interface SpinValueFamily {
     faithful: boolean,
   ) => readonly SpinSpringerSeries[];
   /** Optional pure class operation, independently verified from value-table support. */
-  readonly classData?: () => SpinClassData;
+  readonly classData?: (field?: FiniteField) => SpinClassData;
   /** Optional standalone ICC operation for a verified split family. */
   readonly iccSeries?: (index: number, field?: FiniteField) => ICCSeriesData;
   /** Whether the field fixes the faithful central characters. */

@@ -165,6 +165,16 @@ geometric records, 46 formal series and 48 odd-field branches at ranks
 Clifford enumeration checks nonabelian component centers/counts and the
 order-32 B₁₂ case, where the pinned native metadata oracle rejects the group.
 
+Odd-characteristic Spin D and half-spin add their full Springer catalog and
+field-aware rational labels through the same pure indexing used by ICC. The
+[32-case metadata fixture](oracles.md#spin-d-and-half-spin-class-metadata)
+compares 1,002 geometric records, 94 formal series and 104 field branches:
+Spin D₄–D₉ split and order two, both split half-spin orientations at D₄/D₆/D₈,
+and both kernel-preserving D₄ involutions, with p=3/5 controls. Independent
+Clifford normalization retains C₄ and the nonabelian centers where native
+component data disagree. Separate representation-weight and singleton-series
+checks fix the Spin₈ orientation and Spin₁₀ (7,3) conventions.
+
 The class API additionally supports split type A isogenies in all characteristics
 and Sp/PSp/CSp in odd characteristic. Its 102 separate committed oracle cases
 compare 2,427 complete geometric records through the installed API, including distinct
@@ -194,8 +204,8 @@ independently. The order-16 Spin₁₈ support (9,5,3,1) has center C₄, while 
 Spin₁₆ support (7,5,3,1) has center C₂ × C₂. The source gives C₂ × C₂ for both.
 Odd-characteristic Spin B/D value tables use checked component characters and
 field-selected labels, described below. Spin B class-record getters share the
-verified normalized component basis; Spin D/half-spin class metadata gaps retain
-separate matrix entries. Half-spin value coverage is listed below.
+verified normalized component bases. Their class metadata and full value-table
+parity retain separate matrix entries. Half-spin value coverage is listed below.
 Class queries defer Weyl characters and Green computation. See the
 [form-by-form coverage matrix and dependency order](unipotent-data.md) for the
 partial `UnipotentClasses` record and the separate character and ICC APIs.

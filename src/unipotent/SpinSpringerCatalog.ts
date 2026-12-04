@@ -95,7 +95,7 @@ export function spinSpringerCatalog(
       ...conventions.faithful(base.rank, s),
       faithful: true,
       relativeRank: s.relativeRank,
-      defect: 0,
+      defect: s.defect ?? 0,
       localSystems: s.localSystems,
       levi: Object.freeze(s.levi.map((i) => roots[i]).sort((a, b) => a - b)),
     });

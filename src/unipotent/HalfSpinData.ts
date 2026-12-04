@@ -2,6 +2,8 @@
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 // Faithful local systems: Lusztig, Character sheaves on disconnected groups, II, §14.
+import { spinClassData } from './SpinClassMetadata.js';
+import { halfSpinTwistedConventions, spinDConventions } from './TypeDConventions.js';
 import { halfSpinTwistedICCSeries, spinDICCSeries } from './TypeDICC.js';
 import { fractions, inverse, transpose } from '../algebra/Matrix.js';
 import { Rational } from '../algebra/Rational.js';
@@ -240,6 +242,7 @@ export function halfSpinValueFamily(
         .springer.series.filter((ss) => ss.defect !== 0)
         .map((ss) => ({
           phase,
+          defect: ss.defect,
           relativeRank: ss.relativeRank,
           levi: Object.freeze(permutation.slice(0, 2).sort((a, b) => a - b)),
           parameters: bipartitions(ss.relativeRank),
@@ -247,6 +250,15 @@ export function halfSpinValueFamily(
             ss.localSystems.map(([c]) => Object.freeze([c, components[c].baseOrder] as const)),
           ),
         }));
+    },
+    classData: (field) => {
+      let conventions = spinDConventions(false);
+
+      if (coset !== undefined) {
+        conventions = halfSpinTwistedConventions;
+      }
+
+      return spinClassData(group, family, conventions, field);
     },
     faithfulFixed: (q) => {
       if (q % 2n === 0n) {

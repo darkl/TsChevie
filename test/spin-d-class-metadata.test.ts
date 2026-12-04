@@ -101,6 +101,55 @@ function centralPhase(pairing: api.Rational): api.CentralCharacterValue {
   return { order: Number(n), exponent: Number(((pairing.numerator % n) + n) % n) };
 }
 
+// The two eight-dimensional half-spin representations have weights
+// (±e1±e2±e3±e4)/2, with even/odd minus-sign parity. Recover their Jordan
+// blocks from the sl2 spectrum independently of the Springer/component code.
+function spin8Jordan(
+  partition: readonly number[],
+  negative: boolean,
+  orientation: number,
+): number[] {
+  const spectrum = partition.flatMap((part) =>
+    Array.from({ length: part }, (_, i) => 1 - part + 2 * i),
+  );
+  spectrum.sort((a, b) => a - b);
+  const x = spectrum.slice(4);
+  if (negative) {
+    x[0] = -x[0];
+  }
+  const weights = new Map<number, number>();
+  for (let mask = 0; mask < 16; mask++) {
+    let parity = 0;
+    let weight = 0;
+    for (let i = 0; i < 4; i++) {
+      let sign = 1;
+      if ((mask & (1 << i)) !== 0) {
+        sign = -1;
+        parity++;
+      }
+      weight += sign * x[i];
+    }
+    if (parity % 2 === orientation) {
+      weights.set(weight / 2, (weights.get(weight / 2) ?? 0) + 1);
+    }
+  }
+  const result: number[] = [];
+  while (weights.size !== 0) {
+    const highest = Math.max(...weights.keys());
+    result.push(highest + 1);
+    for (let h = highest; h >= -highest; h -= 2) {
+      const count = weights.get(h)!;
+      expect(count).toBeGreaterThan(0);
+      if (count === 1) {
+        weights.delete(h);
+      } else {
+        weights.set(h, count - 1);
+      }
+    }
+  }
+  return result;
+}
+
 // Table 3 of Graham–Precup–Russell uses Bourbaki chi_3 and chi_4.
 // Reversing the natural coordinates sends CHEVIE roots (0,1,2,3) to
 // Bourbaki (4,3,2,1). Pair fundamental weights with omega=lambda_2 and
@@ -158,6 +207,18 @@ it('checks both Spin8 very-even half-spin orientations by fundamental-weight cen
       }
       expect(half.rationalClassCounts(3)[plus]).toBe(plusCount);
       expect(half.rationalClassCounts(3)[minus]).toBe(minusCount);
+      for (const [index, negative] of [
+        [plus, false],
+        [minus, true],
+      ] as const) {
+        const jordan = spin8Jordan(spin.classes[index].partition, negative, orientation);
+        const distinctOdd = new Set(jordan.filter((part) => part % 2 !== 0)).size;
+        let orthogonalComponentOrder = 1;
+        if (distinctOdd !== 0) {
+          orthogonalComponentOrder = 2 ** (distinctOdd - 1);
+        }
+        expect(half.classes[index].componentGroupOrder).toBe(orthogonalComponentOrder);
+      }
       expect(half.springerSeries[1].localSystems.some(([c]) => c === plus)).toBe(contains4);
       expect(half.springerSeries[1].localSystems.some(([c]) => c === minus)).toBe(contains3);
     }
@@ -177,6 +238,6 @@ it('distinguishes kernel-preserving half-spin twists from the nonintegral kernel
     ]);
     expect(uc.springerSeries[1].defect).toBe(2);
     expect(uc.springerSeriesAt(3)).toEqual(uc.springerSeriesAt(9));
-    expect(() => api.spets(input.W, [1, 0, 2, 3])).toThrow(/integral|lattice/);
+    expect(() => api.spets(input.W, [1, 0, 2, 3])).toThrow(/integer|integral|lattice/);
   }
 });

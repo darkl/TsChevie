@@ -51,8 +51,10 @@ it('distinguishes half-spin quotients through the actual paired lattice and very
 it('separates Spin and half-spin value support from public class-record metadata', () => {
   for (const name of ['spin', 'halfspin'] as const) {
     const uc = api.unipotentClasses(api.rootdatum(name, 12), 3);
-    expect(() => uc.springerSeries).toThrow(/Springer metadata/);
-    expect(() => uc.rationalClasses).toThrow(/Rational-class metadata/);
+    expect(uc.springerSeriesAt(3).length).toBeGreaterThan(1);
+    expect(uc.rationalClassesAt(3).length).toBe(
+      uc.rationalClassCounts(3).reduce((a, b) => a + b, 0),
+    );
     expect(api.unipotentClasses(api.rootdatum(name, 12), 2).springerSeries.length).toBeGreaterThan(
       0,
     );
