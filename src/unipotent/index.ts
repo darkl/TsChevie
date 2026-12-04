@@ -71,6 +71,7 @@ export type { UnipotentCharacterInput } from './UnipotentCharacters.js';
 
 export { ICCTable, iccTable } from './ICCTable.js';
 export type {
+  ICCTableOptions,
   ICCIndexing,
   ICCPolynomialMatrix,
   ICCNumericMatrix,

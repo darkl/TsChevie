@@ -3,6 +3,7 @@ import type { Matrix } from '../algebra/Matrix.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
 import type { UnipotentClasses } from './UnipotentValues.js';
+import type { FiniteField } from './FiniteField.js';
 import type { CentralCharacterValue } from './UnipotentFamily.js';
 
 /** Immutable exact rational Laurent-polynomial matrix in q. */
@@ -10,6 +11,16 @@ export type ICCPolynomialMatrix = readonly (readonly ValuePolynomial[])[];
 
 /** Immutable integral matrix obtained by exact finite-field specialization. */
 export type ICCNumericMatrix = readonly (readonly bigint[])[];
+
+/** Select the Frobenius-stable Springer-series catalog at a finite field. */
+export interface ICCTableOptions {
+  /**
+   * Prime-power q used to select stable central characters: d divides q-1 in
+   * split A and q+1 in unitary A. Matrices remain symbolic in q. Omission uses
+   * CHEVIE's formal q=1 catalog, including every geometric series in split A.
+   */
+  readonly fieldSize?: number | bigint;
+}
 
 /** Indexing shared by the transition matrix and the two ICC pairings. */
 export interface ICCIndexing {
@@ -21,8 +32,10 @@ export interface ICCIndexing {
   readonly coset?: RootDatumCoset;
   /** Zero-based generalized Springer-series index; the principal series is 0. */
   readonly series: number;
-  /** Number of geometric Springer series for the input isogeny and characteristic. */
+  /** Number of Springer series in the selected Frobenius-stable catalog. */
   readonly seriesCount: number;
+  /** Constructor field selecting the stable-series catalog; absent for formal q=1. */
+  readonly fieldBranch?: bigint;
   /** Values on the fixed simply connected central generators; empty for a torus. */
   readonly centralCharacter: readonly CentralCharacterValue[];
   /** Local systems [geometric class, component character], in relative Weyl-character order. */
@@ -41,6 +54,8 @@ export interface ICCIndexing {
   readonly relativeRank: number;
   /** Relative Cartan matrix in its simple-root order. */
   readonly relativeCartan: Matrix;
+  /** Permutation of the relative simple roots; omission denotes the identity. */
+  readonly relativeFrobenius?: readonly number[];
   /** Cuspidal Levi subset in increasing input-root indices; empty for the principal series. */
   readonly levi: readonly number[];
 }
@@ -55,7 +70,7 @@ export interface NumericICCTable extends ICCIndexing {
   readonly frobeniusPower: number;
   /** P[y][x], the coefficient of Y_y in X_x. */
   readonly scalar: ICCNumericMatrix;
-  /** Stored CHEVIE local-system pairing; the principal split-A diagonal contains class sizes. */
+  /** Stored CHEVIE local-system pairing; the principal type-A diagonal contains class sizes. */
   readonly L: ICCNumericMatrix;
   /** Stored X-pairing P^T*L*P, with the relative-series q-power normalization. */
   readonly omega: ICCNumericMatrix;
@@ -64,6 +79,9 @@ export interface NumericICCTable extends ICCIndexing {
 /** Family data before the public boundary attaches the original input record. */
 export interface ICCSeriesData {
   readonly seriesCount: number;
+  readonly fieldBranch?: bigint;
+  /** Validate specialization against the family's central action and selected catalog. */
+  readonly validateField: (field: FiniteField) => void;
   readonly centralCharacter: readonly CentralCharacterValue[];
   readonly localSystems: ICCIndexing['localSystems'];
   readonly dimBu: readonly number[];
@@ -73,6 +91,7 @@ export interface ICCSeriesData {
   readonly classPartitions: Matrix;
   readonly relativeRank: number;
   readonly relativeCartan: Matrix;
+  readonly relativeFrobenius?: readonly number[];
   readonly levi: readonly number[];
   readonly scalar: ICCPolynomialMatrix;
   readonly L: ICCPolynomialMatrix;

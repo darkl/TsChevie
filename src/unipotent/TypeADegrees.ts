@@ -25,8 +25,9 @@ export function typeADegreeBounds(partition: readonly number[]): TypeADegreeBoun
 }
 
 /**
- * Apply (-1)^signExponent times P(-q) to an integral type-A degree or Green
- * polynomial. The sign exponent is an integer a/A-value; q stays formal.
+ * Apply (-1)^signExponent times P(-q) to an integral type-A degree, Green or ICC
+ * polynomial. Callers supply the relevant a/A-value or preferred-extension
+ * b-value as an integer sign exponent; q stays formal.
  * Shared value and character callers supply integral coefficients, including
  * rational-domain polynomials with denominator one.
  * @throws RangeError if a coefficient is not integral.

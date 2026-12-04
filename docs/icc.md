@@ -2,10 +2,10 @@
 
 `iccTable` returns the transition between local-system functions Y and
 intersection-cohomology functions X in one generalized Springer series, together
-with CHEVIE's stored pairing matrices. Split type A includes GL/PGL, SL and
-intermediate isogenies in every characteristic, plus equivalent integral root
-data and central-torus extensions. The record retains the full input lattice,
-ambient Frobenius and defining-characteristic choice.
+with CHEVIE's stored pairing matrices. Split and unitary type A include
+GL/PGL/SL and U/PSU/SU, intermediate isogenies in every characteristic,
+equivalent integral root data and central-torus extensions. The record retains
+the full input lattice, ambient Frobenius and defining-characteristic choice.
 
 Import `iccTable` from `tschevie` or `tschevie/unipotent`, and root data from
 `tschevie` or `tschevie/rootdata`. This installed example uses the root namespace:
@@ -37,34 +37,37 @@ Every matrix axis uses relative Weyl-character order. The parallel
 geometric class. `relativeRank`, `relativeCartan` and the sorted input-root subset
 `levi` describe the Springer series. The principal cuspidal Levi has an empty list.
 
-| Field              | Meaning                                                                               |
-| ------------------ | ------------------------------------------------------------------------------------- |
-| `series`           | Zero-based Springer-series index; principal is 0                                      |
-| `seriesCount`      | Number of geometric series for this isogeny and characteristic                        |
-| `centralCharacter` | Exact values on CHEVIE's simply connected central generators; empty for a torus       |
-| `scalar[y][x]`     | P[y,x], the coefficient of Y_y in X_x                                                 |
-| `rowNames`         | Local-system labels: scalar rows and both L axes                                      |
-| `columnNames`      | Relative Weyl-character labels: scalar columns and both omega axes                    |
-| `L`                | Stored CHEVIE pairing in the selected relative-series normalization                   |
-| `omega`            | Stored X-pairing, equal to transpose(P) L P                                           |
-| `dimBu[i]`         | Springer-fiber dimension on local system i's support                                  |
-| `blocks`           | Equal-dimBu index blocks, sorted by decreasing dimension and stable within each block |
+| Field               | Meaning                                                                               |
+| ------------------- | ------------------------------------------------------------------------------------- |
+| `series`            | Zero-based Springer-series index; principal is 0                                      |
+| `seriesCount`       | Number of series in the selected Frobenius-stable catalog                             |
+| `fieldBranch`       | Constructor field as bigint, absent for the formal q=1 catalog                        |
+| `relativeFrobenius` | Relative simple-root permutation; omission means identity                             |
+| `centralCharacter`  | Exact values on CHEVIE's simply connected central generators; empty for a torus       |
+| `scalar[y][x]`      | P[y,x], the coefficient of Y_y in X_x                                                 |
+| `rowNames`          | Local-system labels: scalar rows and both L axes                                      |
+| `columnNames`       | Relative Weyl-character labels: scalar columns and both omega axes                    |
+| `L`                 | Stored CHEVIE pairing in the selected relative-series normalization                   |
+| `omega`             | Stored X-pairing, equal to transpose(P) L P                                           |
+| `dimBu[i]`          | Springer-fiber dimension on local system i's support                                  |
+| `blocks`            | Equal-dimBu index blocks, sorted by decreasing dimension and stable within each block |
 
 Thus `X_x = sum_y scalar[y][x] Y_y`. This is CHEVIE's **stored** matrix;
 its formatted display transposes and sorts the transition matrix. Indices remain
 in the original character order when `dimBu` is not monotone or several classes
-share a dimension. Split-A transitions have unit diagonal and integral
+share a dimension. Type-A transitions have unit diagonal and integral
 coefficients; all symbolic entries use the shared exact `ValuePolynomial` type.
 Records, matrices, labels and index arrays are immutable.
 
-For the principal split-A series, L is diagonal with the conjugacy-class sizes.
+For the principal type-A series, L is diagonal with the conjugacy-class sizes.
 For GL₄, `L[4][4] = q³(q²−1)(q³−1)(q⁴−1)` on the regular class. Nonprincipal
 series retain the active Chevie.jl implementation's **relative-group
 normalization**. If n is the natural degree, d the central-character order and
 m=n/d, the full-group pairing of the usual component-character functions is
 
 ```text
-Gamma(q) * L,    Gamma(q) = product_(j=m+1..n)(q^j-1).
+Gamma(q) * L,    Gamma(q) = product_(j=m+1..n)(q^j-epsilon^j),
+epsilon = 1 for split A, -1 for unitary A.
 ```
 
 Gamma is 1 in the principal series. This factor matters when interpreting the
@@ -73,8 +76,8 @@ nonprincipal SL₄/μ₂ series below, the stored L is `diag(q, q³(q²−1))`;
 multiplication by `(q³−1)(q⁴−1)` recovers the full-group class-size pairing.
 An exact regression checks both supported classes against the principal pairing.
 
-With N the number of positive roots, r the semisimple rank of G, s the relative
-rank and b_i=`dimBu[i]`, the stored X-pairing is
+For split A, with N the number of positive roots, r the semisimple rank of G,
+s the relative rank and b_i=`dimBu[i]`, the stored X-pairing is
 
 ```text
 omega[i,j] = q^(N+s-r-b_i-b_j) FakeDegree(chi_i * chi_j * determinant).
@@ -152,11 +155,11 @@ tracks those APIs separately.
 
 ## Inputs and finite fields
 
-Pass a root datum, a Coxeter group (using its adjoint datum), a Frobenius coset
-fixing every root, or an existing `UnipotentClasses` record. `iccTable(input, i)`
+Pass a root datum, a Coxeter group (using its adjoint datum), a split or unitary
+Frobenius coset, or an existing `UnipotentClasses` record. `iccTable(input, i)`
 and `new ICCTable(input, i)` expose the same API; the factory also caches the
-complete record by class-record identity and series index. Equivalent forms
-share mathematical factors and retain their own labels and integral inputs.
+complete record by class-record identity, series index and constructor field.
+Equivalent forms share mathematical factors and retain their own labels and integral inputs.
 
 ```js
 import { rootdatum, unipotentClasses, iccTable } from 'tschevie';
@@ -177,8 +180,10 @@ true
 
 `specialize(q)` validates a prime power and returns immutable `bigint` matrices.
 A fixed class-record characteristic must agree with the field. The selected
-central character must be Frobenius-stable: its order divides q−1. Specialization
-retains the original geometric class record and indices. Pass the defining prime
+central character must be Frobenius-stable: its order divides q−1 in split A
+and q+1 in unitary A. With an explicit constructor field, the complete stable
+catalog must also agree, so a change in gcd(center,q−epsilon) raises
+`RangeError`. Specialization retains the original geometric class record and indices. Pass the defining prime
 when constructing that record to use its characteristic-specific components.
 Invalid series indices, incompatible fields and unsupported graph actions raise
 `RangeError`.
@@ -186,8 +191,56 @@ Invalid series indices, incompatible fields and unsupported graph actions raise
 Central-torus extensions, paired integral basis changes and central finite-order
 Frobenius actions are included. A pure torus, including GL₁, has the single
 identity class, empty class partition, relative character `Id`, and
-`scalar = L = omega = [[1]]`. Unitary A and other families have their own ICC
-coverage entries in the matrix.
+`scalar = L = omega = [[1]]`. The coverage matrix tracks the other families
+separately.
+
+## Unitary Frobenius and field branches
+
+`iccTable(input, i, { fieldSize: q })` selects the Frobenius-stable catalog while
+retaining symbolic polynomials in q. First remove the defining-prime part from
+the geometric center c; the selected cyclic order is gcd(c,q+1) in unitary A
+and gcd(c,q−1) in split A. Omission uses CHEVIE's formal q=1 convention: all
+split-A series, and unitary central characters of order dividing 2. Series
+indices always refer to the selected catalog, in prime-power divisor order.
+
+```js
+import { rootdatum, iccTable } from 'tschevie';
+
+const G = rootdatum('su', 6);
+const t = iccTable(G, 1, { fieldSize: 3 });
+console.log(t.seriesCount, t.fieldBranch);
+console.log(t.relativeFrobenius?.join(', '));
+console.log(t.rowNames.join(', '));
+console.log(t.scalar[0][1].toString(), t.scalar[0][2].toString());
+console.log(t.specialize(9).scalar[0][1]);
+console.log(iccTable(G, 1, { fieldSize: 2 }).centralCharacter[0].order);
+```
+
+```text
+2 3n
+1, 0
+222^(11), 42^(11), 6^(-1)
+-q^3 + q^2 q^3
+-648n
+3
+```
+
+The q=3 branch has an order-two nonprincipal A₂ series; the q=2 branch instead
+selects two primitive order-three A₁ series. An explicit constructor field
+fixes that catalog, and `specialize` accepts other fields with the same catalog
+and compatible characteristic. Default records validate the selected central
+character individually. Specialization preserves `fieldBranch` as the original
+constructor field and reports the actual evaluation field in `fieldSize`.
+
+`uc` and `localSystems` retain the **geometric** component groups. Julia filters
+series by replacing each component group with its Frobenius-effective cyclic
+quotient. The public indices pull characters back through the quotient map.
+For SU₆ at q=3 the regular geometric component still has order 6, and its
+order-two character is index 3, labeled `6^(-1)`; the reference's effective
+order-two component calls it index 0, labeled `6^(11)`. Both conventions are
+stored in the fixture. Specifying characteristic 3 first changes the geometric
+component itself to order 2. The caller's lattices and full ambient Frobenius
+are retained, including central actions and integral basis changes.
 
 ## Shared computation and verification
 
@@ -203,6 +256,13 @@ L_d = q^c D^-1 L_m D^-1
 omega_d = q^c D^-1 omega_m D^-1.
 ```
 
+For unitary A, substitute −q in the **reduced normalized** P_m, L_m and
+omega_m before these support shifts. In the cached raw X_m and pairing this
+requires preferred-extension factors (−1)^b_x and (−1)^(b_i+b_j), respectively.
+The L_m substitution has no extra sign. These are the Springer b-signs; generic
+unipotent-character degree signs follow their separate convention. Substituting
+after the support shifts would incorrectly negate SU₆'s positive q³ entry.
+
 Actual support dimensions are d\*b(mu). The Green assembly also includes the
 cuspidal-Levi half-power `(n−m)/2`; its column shift is
 `(d−1)b(mu)+(n−m)/2`. ICC reads the factors directly and keeps its own polynomial
@@ -210,9 +270,10 @@ normalization. Both request orders reuse the same solve, and value-row
 transforms remain lazy. The [algorithm guide](green-algorithm.md) describes the
 shared interpolation certificate.
 
-The committed [oracle inventories](oracles.md#split-type-a-cyclic-center-icc)
+The committed [split](oracles.md#split-type-a-cyclic-center-icc) and
+[unitary oracle inventories](oracles.md#unitary-type-a-icc-matrices)
 compare full transition and pairing coefficients, labels, component indices and
 support blocks. They include SL₃, the nonprincipal SL₄/μ₂ A₁ block,
 characteristics dividing the center, higher ranks, intermediate quotients,
-paired lattices and reordered simple roots. Ordinary tests and CI use the
-fixtures without starting Julia.
+paired lattices, reordered simple roots and unitary field catalogs. Ordinary
+tests and CI use the fixtures without starting Julia.

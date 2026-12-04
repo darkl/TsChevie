@@ -33,6 +33,18 @@ assert.equal(cyclicICC.scalar[0][1].toString(),'q');
 assert.equal(cyclicICC.L[0][0].toString(),'q');
 assert.equal(cyclicICC.specialize(5).L[1][1],3000n);
 assert.equal(values.iccTable(api.unipotentClasses(api.rootdatum('sl',3),3)).seriesCount,1);
+const unitaryICC=values.iccTable(api.rootdatum('su',6),1,{fieldSize:3});
+assert.equal(unitaryICC.seriesCount,2);
+assert.equal(unitaryICC.fieldBranch,3n);
+assert.deepEqual(unitaryICC.relativeFrobenius,[1,0]);
+assert.deepEqual(unitaryICC.localSystems,[[3,0],[8,0],[10,3]]);
+assert.deepEqual(unitaryICC.rowNames,['222^(11)','42^(11)','6^(-1)']);
+assert.equal(unitaryICC.scalar[0][1].toString(),'-q^3 + q^2');
+assert.equal(unitaryICC.scalar[0][2].toString(),'q^3');
+assert.equal(unitaryICC.specialize(9).scalar[0][1],-648n);
+assert.equal(unitaryICC.specialize(9).fieldBranch,3n);
+assert.throws(()=>unitaryICC.specialize(5),/branch/);
+
 const characters=values.unipotentCharacters(api.rootdatum('sl',3));
 assert.deepEqual(characters.characters.map(c=>c.name),['111','21','3']);
 assert.deepEqual(characters.characters.map(c=>c.degree.evaluate(2).toBigInt()),[8n,6n,1n]);
@@ -331,6 +343,18 @@ const iccCoset:RootDatumCoset|undefined=iccIndexing.coset;
 const iccSeriesCount:number=iccIndexing.seriesCount;
 const iccCentral:readonly import('tschevie').CentralCharacterValue[]=iccIndexing.centralCharacter;
 const iccNumericCentral:readonly import('tschevie/unipotent').CentralCharacterValue[]=iccNumeric.centralCharacter;
+const iccOptions:import('tschevie/unipotent').ICCTableOptions={fieldSize:3n};
+const unitaryICC:import('tschevie').ICCTable=new iccClass(rootdatum('su',6),1,iccOptions);
+const unitaryCached=iccFactory(rootdatum('su',6),1,iccOptions);
+const iccBranch:bigint|undefined=unitaryICC.fieldBranch;
+const iccRelativePhi:readonly number[]|undefined=unitaryCached.relativeFrobenius;
+const iccNumericPhi:readonly number[]|undefined=unitaryICC.specialize(9).relativeFrobenius;
+// @ts-expect-error Constructor field sizes are exact integers.
+iccFactory(rootdatum('su',3),0,{fieldSize:'2'});
+// @ts-expect-error The relative Frobenius permutation is immutable.
+iccRelativePhi?.push(0);
+// @ts-expect-error Field branches retain the bigint representation.
+const iccWrongBranch:number=iccBranch;
 // @ts-expect-error Central-character values are immutable.
 iccCentral[0].exponent=1;
 // @ts-expect-error The selected central-character list is immutable.

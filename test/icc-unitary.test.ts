@@ -179,3 +179,23 @@ it('removes defining-prime components and validates fields before using a cached
     expect(() => api.iccTable(G, series, { fieldSize: 2 })).toThrow(/series index/);
   }
 });
+
+it('snapshots mutable constructor options and shares only immutable mathematical factors', () => {
+  const G = api.rootdatum('su', 6);
+  const options = { fieldSize: 3 };
+  const t = api.iccTable(G, 1, options);
+  options.fieldSize = 5;
+  expect(t.specialize(9).fieldBranch).toBe(3n);
+  expect(() => t.specialize(5)).toThrow(/branch/);
+  const changed = api.iccTable(G, 1, options);
+  expect(changed.seriesCount).toBe(6);
+  expect(changed).not.toBe(t);
+  expect(changed.scalar).toBe(t.scalar);
+  const split = api.iccTable(api.rootdatum('sl', 6), 1, { fieldSize: 7 });
+  expect(split.seriesCount).toBe(6);
+  expect(() => split.specialize(3)).toThrow(/branch/);
+  expect(split.specialize(13).fieldBranch).toBe(7n);
+  const torus = api.iccTable(api.torus(2), 0, { fieldSize: 3 });
+  expect(torus.specialize(2).scalar).toEqual([[1n]]);
+  expect(torus.relativeFrobenius).toBeUndefined();
+});

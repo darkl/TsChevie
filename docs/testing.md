@@ -154,3 +154,15 @@ invalid specializations and retain the chosen geometric class record.
 The targeted companions are the complete split/unitary/rank-one value files,
 class records and value-assembly tests. Fast CI and both installed fixture
 runners retain the complete ICC inventory.
+
+`test/icc-unitary.test.ts` compares all unitary ICC fixtures coefficient by
+coefficient, including the principal and every selected nonprincipal block.
+U₃ fixes the preferred-extension signs, and SU₆ fixes the support shifts,
+nontrivial relative Frobenius and geometric component-character pullback.
+Separate constructor-field branches exercise catalog-dependent indexing and
+cache keys. Characteristics dividing the center, intermediate quotients,
+central actions, reordered roots and paired lattices retain exact metadata.
+The first construction blocks both value-row paths, then checks shared factors
+in both ICC-first and Green-first order. Fast CI and both installed runners
+retain the whole inventory in a separate default-heap process; the installed
+unitary guide example and strict declarations check both public namespaces.

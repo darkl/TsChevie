@@ -66,7 +66,7 @@ class records, character records and ICC data. Implemented family algorithms
 are rank-general; the tables distinguish supported APIs and checked ranks.
 Complete value tables grow rapidly with rank.
 
-- [Intersection-cohomology matrices](docs/icc.md): split-A isogenies, central
+- [Intersection-cohomology matrices](docs/icc.md): split/unitary A isogenies, stable central
   characters, exact transitions, pairings and indexing.
 - [Root data](docs/root-data.md): lattice conventions, named forms including GSpin,
   and Frobenius.

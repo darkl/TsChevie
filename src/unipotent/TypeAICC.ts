@@ -1,11 +1,14 @@
-// Stored ICC conventions follow MIT Chevie.jl src/Ucl.jl and tbl/weyla.jl.
+// Stored ICC conventions follow MIT Chevie.jl src/Ucl.jl and tbl/weyla.jl / tbl/weyl2a.jl.
 // Frank Luebeck & Jean Michel (C) 1992--2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { freezeMatrix } from '../algebra/Matrix.js';
-import { safeNumber } from '../algebra/Rational.js';
+import type { LaurentPolynomial } from '../algebra/LaurentPolynomial.js';
+import { gcd, safeNumber } from '../algebra/Rational.js';
 import { cartanmat } from '../coxeter/CartanFamilies.js';
 import { cyclicPhaseName, cyclicTypeACenter, cyclicTypeASeries } from './CyclicTypeAData.js';
-import type { ICCSeriesData } from './ICCTypes.js';
+import type { ICCSeriesData, ICCTableOptions } from './ICCTypes.js';
+import { finiteField, type FiniteField } from './FiniteField.js';
+import { typeAEnnola } from './TypeADegrees.js';
 import { partitionName } from './PartitionNames.js';
 import { freezeTypeAMatrix, typeAFactorization } from './TypeAFactorization.js';
 import type { UnipotentClasses } from './UnipotentValues.js';
@@ -13,12 +16,48 @@ import type { CentralCharacterValue } from './UnipotentFamily.js';
 
 type TypeAICCMatrixData = Omit<
   ICCSeriesData,
-  'classPartitions' | 'rowNames' | 'localSystems' | 'levi' | 'seriesCount' | 'centralCharacter'
+  | 'classPartitions'
+  | 'rowNames'
+  | 'localSystems'
+  | 'levi'
+  | 'seriesCount'
+  | 'centralCharacter'
+  | 'fieldBranch'
+  | 'validateField'
 >;
 const cache = new Map<string, TypeAICCMatrixData>();
 
-function typeAICCData(n: number, d: number) {
-  const key = `${n}:${d}`;
+interface TypeAICCConventions {
+  readonly frobeniusScalar: 1 | -1;
+  readonly transform: (value: LaurentPolynomial, signExponent: number) => LaurentPolynomial;
+}
+
+const splitConventions: TypeAICCConventions = Object.freeze({
+  frobeniusScalar: 1,
+  transform: (value: LaurentPolynomial, _signExponent: number): LaurentPolynomial => value,
+});
+const unitaryConventions: TypeAICCConventions = Object.freeze({
+  frobeniusScalar: -1,
+  transform: typeAEnnola,
+});
+
+function typeAICCConventions(uc: UnipotentClasses): TypeAICCConventions {
+  const simpleRoots = uc.group.components[0]?.indices ?? [];
+  const phi = uc.coset?.phi;
+
+  if (phi === undefined || simpleRoots.every((root) => phi[root] === root)) {
+    return splitConventions;
+  }
+
+  if (simpleRoots.every((root, i) => phi[root] === simpleRoots[simpleRoots.length - 1 - i])) {
+    return unitaryConventions;
+  }
+
+  throw new RangeError('Type-A ICC tables require a split or unitary root Frobenius');
+}
+
+function typeAICCData(n: number, d: number, conventions: TypeAICCConventions) {
+  const key = `${n}:${d}:${conventions.frobeniusScalar}`;
   const cached = cache.get(key);
 
   if (cached !== undefined) {
@@ -34,14 +73,24 @@ function typeAICCData(n: number, d: number) {
   // The actual support dimensions are d*b. If D=diag(q^((d-1)*b)),
   // P_d=D*P_m*D^-1 and L_d=q^shift*D^-1*L_m*D^-1.
   // X_m=diag(q^b)*P_m^T supplies P_m without a second factorization.
+  // For unitary A, first replace the reduced normalized matrices by
+  // P'_m=P_m(-q), L'_m=L_m(-q), omega'_m=omega_m(-q).
+  // Raw X and pairing require the b-signs to undo their q^b factors.
+  // These b-signs are the preferred Weyl extensions. Applying Ennola after
+  // the support shifts would change signs, e.g. the positive q^3 in SU6.
+  const transform = conventions.transform;
   const scalar = freezeTypeAMatrix(
-    X.map((_, y) => X.map((row, x) => row[y].shift((d - 1) * b[y] - d * b[x]))),
+    X.map((_, y) => X.map((row, x) => transform(row[y], b[x]).shift((d - 1) * b[y] - d * b[x]))),
   );
   const L = freezeTypeAMatrix(
-    Y.map((row, y) => row.map((value, z) => value.shift(shift - (d - 1) * (b[y] + b[z])))),
+    Y.map((row, y) =>
+      row.map((value, z) => transform(value, 0).shift(shift - (d - 1) * (b[y] + b[z]))),
+    ),
   );
   const omega = freezeTypeAMatrix(
-    pairing.map((row, i) => row.map((value, j) => value.shift(shift - d * (b[i] + b[j])))),
+    pairing.map((row, i) =>
+      row.map((value, j) => transform(value, b[i] + b[j]).shift(shift - d * (b[i] + b[j]))),
+    ),
   );
   const dimBu = Object.freeze(b.map((value) => d * value));
   const dimensions = [...new Set(dimBu)].sort((a, b) => b - a);
@@ -54,7 +103,7 @@ function typeAICCData(n: number, d: number) {
     columnNames = ['Id'];
   }
 
-  const result = Object.freeze({
+  let result: TypeAICCMatrixData = Object.freeze({
     scalar,
     L,
     omega,
@@ -64,32 +113,52 @@ function typeAICCData(n: number, d: number) {
     relativeRank: m - 1,
     relativeCartan: freezeMatrix(cartanmat('A', m - 1)),
   });
+
+  if (conventions.frobeniusScalar === -1 && m > 2) {
+    result = Object.freeze({
+      ...result,
+      relativeFrobenius: Object.freeze(Array.from({ length: m - 1 }, (_, i) => m - 2 - i)),
+    });
+  }
+
   cache.set(key, result);
 
   return result;
 }
 
 /**
- * Split-A ICC series for the actual prime-to-p center. Primitive characters of
- * order d have support partitions d*mu and relative Weyl group S_(n/d).
- * Isogeny and characteristic select the series and component-character indices;
- * phase-independent matrices reuse the cached relative Green factorization.
+ * Split/unitary A ICC series for the actual prime-to-p geometric center.
+ * Primitive characters of order d have supports d*mu and relative group S_(n/d).
+ * Frobenius selects stable characters; local systems stay on geometric components
+ * through the generator-preserving cyclic quotient. Preferred-extension signs
+ * and support shifts reuse the split relative Green factorization.
  */
-export function typeAICCProvider(uc: UnipotentClasses, index: number): ICCSeriesData {
-  if (uc.coset?.phi.some((image, i) => image !== i)) {
-    throw new RangeError('Type-A ICC tables require Frobenius to fix the roots');
+export function typeAICCProvider(
+  uc: UnipotentClasses,
+  index: number,
+  options: ICCTableOptions,
+): ICCSeriesData {
+  const conventions = typeAICCConventions(uc);
+  const epsilon = BigInt(conventions.frobeniusScalar);
+  const n = uc.group.semisimpleRank + 1;
+  const center = cyclicTypeACenter(uc.group, uc.characteristic);
+  let Q = 1n;
+
+  if (options.fieldSize !== undefined) {
+    Q = finiteField(options.fieldSize, uc.characteristic).q;
   }
 
-  const n = uc.group.semisimpleRank + 1;
-  const series = cyclicTypeASeries(n, safeNumber(cyclicTypeACenter(uc.group, uc.characteristic)));
+  const explicitField = options.fieldSize !== undefined;
+  const effectiveCenter = gcd(center, Q - epsilon);
+  const series = cyclicTypeASeries(n, safeNumber(effectiveCenter));
   const selected = series[index];
 
   if (selected === undefined) {
-    throw new RangeError(`Split type A has ICC series 0 through ${series.length - 1}`);
+    throw new RangeError(`Type A has ICC series 0 through ${series.length - 1}`);
   }
 
   const { order: d, exponent: k } = selected;
-  const data = typeAICCData(n, d);
+  const data = typeAICCData(n, d, conventions);
   const classPartitions = Object.freeze(uc.classes.map((c) => c.partition));
   const classesByPartition = new Map(classPartitions.map((parts, i) => [parts.join(','), i]));
   const localSystems: Array<readonly [number, number]> = [];
@@ -145,8 +214,18 @@ export function typeAICCProvider(uc: UnipotentClasses, index: number): ICCSeries
     centralCharacter.push(Object.freeze({ order: d, exponent: k }));
   }
 
-  return Object.freeze({
+  const validateField = (field: FiniteField): void => {
+    if ((field.q - epsilon) % BigInt(d) !== 0n) {
+      throw new RangeError('The ICC central character must be Frobenius-stable at this field');
+    }
+
+    if (explicitField && gcd(center, field.q - epsilon) !== effectiveCenter) {
+      throw new RangeError('Field size changes the selected ICC Springer-series branch');
+    }
+  };
+  let result: ICCSeriesData = Object.freeze({
     ...data,
+    validateField,
     classPartitions,
     localSystems: Object.freeze(localSystems),
     rowNames: Object.freeze(rowNames),
@@ -154,4 +233,10 @@ export function typeAICCProvider(uc: UnipotentClasses, index: number): ICCSeries
     centralCharacter: Object.freeze(centralCharacter),
     seriesCount: series.length,
   });
+
+  if (options.fieldSize !== undefined) {
+    result = Object.freeze({ ...result, fieldBranch: Q });
+  }
+
+  return result;
 }

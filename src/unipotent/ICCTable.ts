@@ -2,19 +2,24 @@ import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
 import type { Matrix } from '../algebra/Matrix.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
-import { finiteField } from './FiniteField.js';
+import { finiteField, type FiniteField } from './FiniteField.js';
 import type { CentralCharacterValue } from './UnipotentFamily.js';
 import type {
   ICCIndexing,
   ICCNumericMatrix,
   ICCPolynomialMatrix,
   ICCSeriesData,
+  ICCTableOptions,
   NumericICCTable,
 } from './ICCTypes.js';
 import { typeAICCProvider } from './TypeAICC.js';
 import { UnipotentClasses, unipotentClasses, type ValueInput } from './UnipotentValues.js';
 
-type ICCProvider = (uc: UnipotentClasses, series: number) => ICCSeriesData;
+type ICCProvider = (
+  uc: UnipotentClasses,
+  series: number,
+  options: ICCTableOptions,
+) => ICCSeriesData;
 const providers: ReadonlyMap<string, ICCProvider> = new Map([
   ['A', typeAICCProvider],
   ['torus', typeAICCProvider],
@@ -28,6 +33,12 @@ function classRecord(input: ValueInput): UnipotentClasses {
   return unipotentClasses(input);
 }
 
+function validateSeries(series: number): void {
+  if (!Number.isSafeInteger(series) || series < 0) {
+    throw new RangeError('ICC series index must be a nonnegative safe integer');
+  }
+}
+
 function numericMatrix(matrix: ICCPolynomialMatrix, q: bigint): ICCNumericMatrix {
   return Object.freeze(
     matrix.map((row) =>
@@ -38,12 +49,12 @@ function numericMatrix(matrix: ICCPolynomialMatrix, q: bigint): ICCNumericMatrix
 
 /**
  * Intersection-cohomology transition and pairing matrices for one Springer series.
- * Split type A includes every isogeny and its prime-to-characteristic central series;
+ * Split and unitary type A include every isogeny and its stable central series;
  * tori have the principal series 0.
  * The stored orientation is P[y][x]: the coefficient of Y_y in X_x. Both axes
  * retain relative Weyl-character order; CHEVIE's formatted display transposes P.
  * L retains CHEVIE's relative-series pairing and omega=P^T*L*P. Its principal
- * split-A diagonal gives the class sizes. Construction shares the
+ * type-A diagonal gives the class sizes. Construction shares the
  * Green factorization, independently of Green and unipotent row transforms.
  */
 export class ICCTable implements ICCIndexing {
@@ -55,15 +66,17 @@ export class ICCTable implements ICCIndexing {
   readonly coset?: RootDatumCoset;
   /** Zero-based Springer-series index; the principal series is 0. */
   readonly series: number;
-  /** Number of geometric Springer series for this isogeny and defining characteristic. */
+  /** Number of Springer series in the selected Frobenius-stable catalog. */
   readonly seriesCount: number;
+  /** Constructor field selecting the stable catalog; absent for formal q=1. */
+  readonly fieldBranch?: bigint;
   /** Exact values on the fixed simply connected central generators; empty for a torus. */
   readonly centralCharacter: readonly CentralCharacterValue[];
   /** Defining prime from uc, or 0 for generic-characteristic data. */
   readonly characteristic: number;
-  /** P[y][x], the coefficient of Y_y in X_x, with unit diagonal in split A. */
+  /** P[y][x], the coefficient of Y_y in X_x, with unit diagonal in type A. */
   readonly scalar: ICCPolynomialMatrix;
-  /** Stored CHEVIE local-system pairing; the principal split-A diagonal gives class sizes. */
+  /** Stored CHEVIE local-system pairing; the principal type-A diagonal gives class sizes. */
   readonly L: ICCPolynomialMatrix;
   /** Stored X-pairing P^T*L*P; includes q^(N+relativeRank-semisimpleRank) in split A. */
   readonly omega: ICCPolynomialMatrix;
@@ -83,33 +96,38 @@ export class ICCTable implements ICCIndexing {
   readonly relativeRank: number;
   /** Relative Cartan matrix in its simple-root order. */
   readonly relativeCartan: Matrix;
+  /** Relative simple-root permutation; omission denotes the identity. */
+  readonly relativeFrobenius?: readonly number[];
   /** Cuspidal Levi subset in increasing input-root indices; empty for the principal series. */
   readonly levi: readonly number[];
+
+  readonly #validateField: (field: FiniteField) => void;
 
   /**
    * Select an ICC series from a root datum, Coxeter group's adjoint datum or class record.
    * Pass unipotentClasses(group,p) to retain a defining-characteristic choice.
-   * Split A includes GL/PGL, SL and intermediate isogenies, equivalent integral
-   * lattices and central tori whose Frobenius fixes every root. Primitive central
-   * characters use prime-power divisor order, then increasing primitive exponent,
-   * after removing the defining-prime part.
+   * Split/unitary A includes GL/PGL/SL and U/PSU/SU, intermediate isogenies,
+   * integral basis changes and central tori. options.fieldSize selects stable
+   * central characters using q-1 or q+1; omission uses the formal q=1 catalog.
+   * Primitive central characters use prime-power divisor order, then increasing
+   * primitive exponent, after removing the defining-prime part.
    * Relative Green factors are cached by reduced degree, and normalized matrices
-   * are shared by central-character order. Use iccTable to cache the whole immutable record.
-   * @throws RangeError for an invalid series index, graph twist or unsupported family.
+   * are shared by central-character order and root Frobenius. Use iccTable to
+   * cache the whole immutable record.
+   * @throws RangeError for an invalid index/field, unsupported root action or family.
    */
-  constructor(input: ValueInput, series: number = 0) {
-    if (!Number.isSafeInteger(series) || series < 0) {
-      throw new RangeError('ICC series index must be a nonnegative safe integer');
-    }
+  constructor(input: ValueInput, series: number = 0, options: ICCTableOptions = {}) {
+    validateSeries(series);
 
     const uc = classRecord(input);
     const create = providers.get(uc.group.components[0]?.type ?? 'torus');
 
     if (uc.group.components.length > 1 || create === undefined) {
-      throw new RangeError('ICC tables support split type A and tori');
+      throw new RangeError('ICC tables support split and unitary type A and tori');
     }
 
-    const data = create(uc, series);
+    const data = create(uc, series, options);
+    this.#validateField = data.validateField;
     this.uc = uc;
     this.group = uc.group;
 
@@ -119,6 +137,15 @@ export class ICCTable implements ICCIndexing {
 
     this.series = series;
     this.seriesCount = data.seriesCount;
+
+    if (data.fieldBranch !== undefined) {
+      this.fieldBranch = data.fieldBranch;
+    }
+
+    if (data.relativeFrobenius !== undefined) {
+      this.relativeFrobenius = data.relativeFrobenius;
+    }
+
     this.centralCharacter = data.centralCharacter;
     this.characteristic = uc.characteristic;
     this.scalar = data.scalar;
@@ -139,7 +166,9 @@ export class ICCTable implements ICCIndexing {
   /**
    * Substitute a prime power q exactly, returning immutable bigint matrices and the same indexing.
    * The field characteristic must match uc.characteristic when that prime was fixed.
-   * The selected central character must be Frobenius-stable, so its order divides q-1.
+   * The selected central character must be Frobenius-stable, so its order divides q-1
+   * in split A or q+1 in unitary A. An explicit constructor field also fixes the
+   * full stable-series catalog; specialization must stay in that branch.
    * Indexing and the original class record are retained; use a class record with p
    * to request its characteristic-dependent component groups before specialization.
    * This evaluates the cached polynomials and performs no factorization or row transform.
@@ -149,15 +178,9 @@ export class ICCTable implements ICCIndexing {
   specialize(q: number | bigint): NumericICCTable {
     const field = finiteField(q, this.characteristic);
 
-    for (const character of this.centralCharacter) {
-      if ((field.q - 1n) % BigInt(character.order) !== 0n) {
-        throw new RangeError(
-          'The ICC central character must be Frobenius-stable: its order must divide q-1',
-        );
-      }
-    }
+    this.#validateField(field);
 
-    const { coset, ...indexing } = this;
+    const { coset, fieldBranch, relativeFrobenius, ...indexing } = this;
     let result: NumericICCTable = {
       ...indexing,
       fieldSize: field.q,
@@ -172,39 +195,62 @@ export class ICCTable implements ICCIndexing {
       result = { ...result, coset };
     }
 
+    if (fieldBranch !== undefined) {
+      result = { ...result, fieldBranch };
+    }
+
+    if (relativeFrobenius !== undefined) {
+      result = { ...result, relativeFrobenius };
+    }
+
     return Object.freeze(result);
   }
 }
 
-const cache = new WeakMap<UnipotentClasses, Map<number, ICCTable>>();
+const cache = new WeakMap<UnipotentClasses, Map<string, ICCTable>>();
 
 /**
- * Return cached ICC transition and pairing matrices for every split type-A isogeny or a torus.
+ * Return cached ICC transition and pairing matrices for every split/unitary type-A isogeny or a torus.
  * series is zero based and defaults to the principal series 0; seriesCount gives its range.
  * scalar[y][x]
  * expands X_x in the Y basis; L retains CHEVIE's relative-series normalization, and
  * omega=transpose(scalar)*L*scalar. Use localSystems to find the geometric support
  * of each row. centralCharacter distinguishes primitive central phases.
- * Pass a class record to select its characteristic explicitly.
+ * Pass a class record to select its characteristic explicitly. options.fieldSize
+ * selects the stable central-character catalog, while coefficients remain symbolic.
+ * Without this option, the formal q=1 catalog selects all split-A series and the
+ * unitary series whose central order divides 2. localSystems retains geometric indices.
  * Equivalent forms share their mathematical factors while retaining the input datum and Frobenius.
- * @throws RangeError for unsupported forms, graph twists or series indices.
+ * @throws RangeError for unsupported root actions/families, invalid indices or fields.
  * @example iccTable(rootdatum("gl",4)).scalar[0][1].toString(); // "q^2 + q + 1"
  * @example iccTable(rootdatum("slmod",4,2),1).scalar[0][1].toString(); // "q"
  */
-export function iccTable(input: ValueInput, series: number = 0): ICCTable {
+export function iccTable(
+  input: ValueInput,
+  series: number = 0,
+  options: ICCTableOptions = {},
+): ICCTable {
+  validateSeries(series);
   const uc = classRecord(input);
+  let field = 'formal';
+
+  if (options.fieldSize !== undefined) {
+    field = finiteField(options.fieldSize, uc.characteristic).q.toString();
+  }
+
+  const key = `${series}:${field}`;
   let tables = cache.get(uc);
-  let result = tables?.get(series);
+  let result = tables?.get(key);
 
   if (result === undefined) {
-    result = new ICCTable(uc, series);
+    result = new ICCTable(uc, series, options);
 
     if (tables === undefined) {
-      tables = new Map<number, ICCTable>();
+      tables = new Map<string, ICCTable>();
       cache.set(uc, tables);
     }
 
-    tables.set(series, result);
+    tables.set(key, result);
   }
 
   return result;

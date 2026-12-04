@@ -62,7 +62,7 @@ const cache = new Map<string, readonly CyclicTypeASeries[]>();
 /**
  * Enumerate prime-power divisors d of the cyclic center, then primitive exponents
  * k in increasing order. The relative characters are partitions of degree/d.
- * Geometric ICC uses the prime-to-p center; Green values use its F-fixed quotient.
+ * ICC selects the geometric or F-stable center; Green values use the F-fixed quotient.
  * Both consumers therefore share the same relative type-A factorization.
  */
 export function cyclicTypeASeries(degree: number, center: number): readonly CyclicTypeASeries[] {

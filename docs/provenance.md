@@ -315,3 +315,13 @@ center and partition enumeration. Fixtures retain the source series ordering
 and raw nonprincipal L normalization; the [ICC guide](icc.md) states the
 full-group recovery factor explicitly. No fixed-rank production tables are
 introduced.
+
+Unitary ICC conventions follow MIT `Ucl.jl` and `tbl/weyl2a.jl` at the same
+public pin, retaining Frank Luebeck and Jean Michel's 1992–2001 notices. The
+provider applies preferred-extension Ennola signs to cached reduced Green
+factors before support shifts. It selects stable central characters and pulls
+back their component indices to the original geometric groups; it stores no
+production tables. The explicit Julia exporter records both effective source
+indices and geometric pullbacks through literal character tables, plus raw and
+transported relative Frobenius. The [unitary ICC inventory](oracles.md#unitary-type-a-icc-matrices)
+records the exact fixture scope and regeneration command.

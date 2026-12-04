@@ -1167,3 +1167,50 @@ The importer validates the pin, exact schema and complete case/series inventory.
 Ordinary and installed tests read the committed coefficients without Julia.
 Both installed runners give the full central-series inventory its own process;
 fast CI also keeps all of these bounded ICC comparisons.
+
+## Unitary type-A ICC matrices
+
+`test/fixtures/oracles/icc-unitary-a.json` contains 67 inputs and 172 complete
+Springer-series records from the same public MIT
+[Chevie.jl pin](https://github.com/darkl/Chevie.jl/tree/a0a6890387c924be4e12cf6857c9ede87456be10).
+There are 35,316 exact P/L/omega polynomial entries and 252,595 nonzero
+canonical coefficients. The exporter reads the active ICC implementation and independently reconstructs omega by the
+preferred determinant-twisted Weyl-character sum. P^T L P must agree before
+serialization, and floating-point coefficients are rejected.
+
+Full catalogs cover U/SU/PSU in degrees 2,3,4,6,8 and SU₉, including the
+SU₆ q=2,3,4,5 branches and SU₉ q=8 order-nine cuspidal characters. Nonprincipal
+controls continue through degrees 10 and 12. Defining primes 2,3,5,7,
+intermediate quotients at degrees 4,6,8,9,12, integral shears, two reordered-root
+inputs and central-torus
+actions preserve their actual lattices and full ambient F. The four rank-zero/one
+aliases are boundary controls; the other 63 inputs have a genuine graph twist.
+
+The reference filters Springer series by quotienting each component group by
+its qF−1 image. The fixture records its literal effective orders, character
+names, local systems and row labels alongside the original geometric classes.
+A generator-preserving pullback, computed from literal source character tables,
+gives the public geometric local-system indices and labels. SU₆ at q=3 pins the
+distinction: the regular geometric C₆ character −1 is index 3, while the
+effective C₂ source calls it sign character 0. The class record retains C₆.
+Specifying p=3 first removes the prime part and instead gives geometric C₂.
+
+The source's relative root basis is transported to canonical A-chain order;
+raw Cartan matrices, Frobenius permutations and the basis permutation remain in
+the fixture. Levi subsets compare after sorting in input-root indices. The
+constructor field 1 records the formal default; explicit field branches select
+gcd(c,q+1), with c the prime-to-p geometric center. All Laurent coefficients use
+the shared canonical exact schema; finite-field substitutions supplement full
+coefficient comparisons. The stored nonprincipal pairing and its unitary
+full-group recovery factor are explained in the [ICC guide](icc.md).
+
+```sh
+CHEVIE_JULIA_PROJECT=/path/to/pinned/Chevie.jl npm run fixtures:icc-unitary
+npm run fixtures:icc-unitary -- --from /path/to/icc-unitary-a.ndjson
+npm test -- test/icc-unitary.test.ts
+```
+
+A warm process can include `scripts/oracles/icc-unitary-a.jl` and capture its
+output for the explicit importer. Normal tests, fast CI and both installed
+fixture runners use the committed file, in an isolated default-heap process,
+without starting Julia.
