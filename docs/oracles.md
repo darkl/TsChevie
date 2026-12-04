@@ -1327,5 +1327,40 @@ The explicit exporter reuses the warm reference and cached ICC blocks; normal
 tests require Node.js. Fast CI selects complete rank-four forms and all rank-five
 Spin branches. The full targeted test and installed-fixture entry point retain
 all higher-rank assertions, in an isolated default-heap process. Even-characteristic
-order-two D, half-spin graph actions and triality ICC have separate pending
+order-two D and half-spin graph ICC have separate pending
 coverage entries.
+
+## Triality ICC matrices
+
+`test/fixtures/oracles/icc-triality.json` records literal `ICCTable` output from
+MIT Chevie.jl at the same public pin `a0a6890387c924be4e12cf6857c9ede87456be10`.
+All three forms (adjoint, simply connected, ³gpin₈), both graph orientations
+and p=0,2,3,5 are checked separately: 24 inputs, 30 series, 3,546 polynomials,
+5,826 canonical Laurent coefficients and 8,856 supplemental numeric entries.
+Every transition, L and omega coefficient, preferred label, local-system index,
+Levi, block, Cartan and relative Frobenius is retained. A fresh source cache
+per input ensures that each orientation calls ICCTable independently; an exact
+determinant-twisted fake-degree sum reconstructs omega and checks PᵀLP.
+
+The exporter reuses the existing triality component-descent calculation:
+full split-geometric character tables and the center action certify the
+Frobenius-fixed characters and effective-to-geometric lifts. In odd simply
+connected triality, the three geometric V₄ groups retain trivial character
+index 3. `sourceLocalSystems`, `sourceRowNames` and source effective component
+orders remain separate diagnostics. The shared Green solver and ICC
+normalization are unchanged. Tests independently check the odd
+trivial/reflection Ω polynomials and the even cuspidal P=1,L=omega=q⁸,
+separately from the Green q² shift. The [ICC guide](icc.md#triality-series)
+explains the indexing and field selection.
+
+```sh
+CHEVIE_JULIA_PROJECT=/path/to/pinned/Chevie.jl npm run fixtures:icc-triality
+npm run fixtures:icc-triality -- --from /path/to/icc-triality.ndjson
+npm test -- test/icc-triality.test.ts
+```
+
+The complete inventory is small enough for fast CI and both installed-fixture
+entry points. Ordinary tests use the checked-in exact fixtures with Node.js;
+Julia is used only for explicit fixture generation. Cache/laziness controls
+block Green and value transforms during ICC requests, then verify that both
+request orders reuse the same factors.

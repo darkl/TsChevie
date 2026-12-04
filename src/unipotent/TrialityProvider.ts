@@ -1,6 +1,8 @@
 // Triality Springer restrictions follow MIT Chevie.jl tbl/weyl3d4.jl and Ucl.jl.
 // Copyright (C) 1994-2001 The Chevie Team; Frank Luebeck and Jean Michel.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import { classicalICCSeries, type ICCCharacterLabels } from './ClassicalICC.js';
+import type { ICCSeriesData } from './ICCTypes.js';
 import { Coxeter } from '../coxeter/Coxeter.js';
 import type { FiniteField } from './FiniteField.js';
 import { liftTrialityMetadata, trialityGeometricClasses } from './TrialityDescent.js';
@@ -156,6 +158,42 @@ export class TrialityUnipotentFamily extends ClassicalUnipotentFamily {
         allowDisconnectedClasses: geometricClasses !== undefined,
         allowDisconnectedValues: geometricClasses !== undefined,
       },
+    );
+  }
+
+  /**
+   * Normalize a triality ICC series with the same cached factors as Green tables.
+   * Principal axes retain the seven preferred bipartition labels and the oriented
+   * graph action. In characteristic two, series 1 is rank zero with L=omega=q^8;
+   * the Green q^2 shift is separate. Lifted component characters retain the full
+   * geometric V4 indices for simply connected odd-characteristic input.
+   * @throws RangeError for an invalid series or incompatible field characteristic.
+   */
+  iccSeries(index: number, field?: FiniteField): ICCSeriesData {
+    const metadata = this.classMetadata.springerSeries;
+
+    if (metadata === undefined) {
+      throw new RangeError('Triality ICC requires Springer metadata');
+    }
+
+    let characters: ICCCharacterLabels | undefined;
+
+    if (index === 0) {
+      const weyl = trialityCharacterData();
+      characters = Object.freeze({
+        order: Object.freeze(weyl.characterNames.map((_, i) => i)),
+        names: weyl.characterNames,
+      });
+    }
+
+    return classicalICCSeries(
+      this.familyData(),
+      metadata,
+      index,
+      (sample) => this.validateField(sample),
+      field,
+      characters,
+      this.geometricClasses,
     );
   }
 

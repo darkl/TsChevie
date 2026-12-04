@@ -192,12 +192,11 @@ it('uses the actual central-torus quotient while retaining the original ambient 
   }
 });
 
-it('validates odd-characteristic ICC branches and keeps even order-two and triality ICC explicit', () => {
+it('validates odd-characteristic ICC branches and keeps even order-two ICC explicit', () => {
   const input = api.rootdatum('so-', 8);
   const t = api.iccTable(api.unipotentClasses(input, 3), 1, { fieldSize: 9 });
   expect(t.specialize(3).characteristic).toBe(3);
   expect(() => t.specialize(5)).toThrow(/characteristic/);
   expect(() => api.iccTable(input, 0, { fieldSize: 4 })).toThrow(/characteristic/);
   expect(() => api.iccTable(api.unipotentClasses(input, 2))).toThrow(/odd|characteristic|split/i);
-  expect(() => api.iccTable(api.rootdatum('3D4'))).toThrow(/available|ICC|split/i);
 });

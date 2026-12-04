@@ -23,7 +23,9 @@ export interface ICCTableOptions {
    * Split Spin D with geometric center C4 selects its fixed phases by q modulo
    * four. Order-two Spin D composes q with the graph action: odd-rank faithful
    * phases are fixed at q=3 mod 4, and formal q=1 keeps the graph-fixed phases.
-   * Other split-D forms keep a fixed catalog in each characteristic branch.
+   * Other split-D forms and triality D4 keep a fixed catalog in each
+   * characteristic branch; triality has one odd-characteristic series and two
+   * characteristic-two series. Select the latter with a class record at p=2.
    */
   readonly fieldSize?: number | bigint;
 }

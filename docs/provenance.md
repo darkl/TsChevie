@@ -356,3 +356,12 @@ Exact fixtures retain literal matrices and raw source component diagnostics,
 while the existing Lusztig/Clifford model and independent central-action checks
 supply geometric Spin pullbacks. See the [order-two ICC inventory](oracles.md#order-two-d-icc-matrices)
 for source scope, canonical coefficients and regeneration.
+
+Triality ICC data follow MIT `src/Ucl.jl` and `src/tbl/weyl3d4.jl` at the same
+public pin, retaining The Chevie Team, Frank Luebeck and Jean Michel's
+1994–2001 notice. The provider reads the existing shared Green factors;
+preferred relative-character names come from the existing bipartition data.
+Full geometric component tables supply lifted Y-function labels, with the
+previously checked center action fixing their indices. The
+[triality ICC inventory](oracles.md#triality-icc-matrices) records independent
+orientation exports, canonical exact coefficients and numerical controls.

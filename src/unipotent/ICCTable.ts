@@ -63,6 +63,8 @@ function numericMatrix(matrix: ICCPolynomialMatrix, q: bigint): ICCNumericMatrix
  * Split D includes PSO/SO/Spin, both half-spin forms and central-torus extensions.
  * Odd-characteristic order-two D includes SO/PSO/Spin and central-torus forms,
  * with preferred extensions and the combined q*graph action on the geometric center.
+ * Triality D4 includes adjoint, simply connected and 3gpin8 forms, both graph
+ * orientations, odd characteristic and characteristic two.
  * The stored orientation is P[y][x]: the coefficient of Y_y in X_x. Both axes
  * retain relative Weyl-character order; CHEVIE's formatted display transposes P.
  * L retains CHEVIE's relative-series pairing and omega=P^T*L*P. Its principal
@@ -127,7 +129,9 @@ export class ICCTable implements ICCIndexing {
    * PSO/SO/Spin, half-spin and central-torus forms through their actual quotient;
    * degenerate Weyl labels and original geometric component indices are retained.
    * Odd-characteristic order-two D uses preferred extensions and its relative
-   * graph action for SO/PSO/Spin and central-torus forms.
+   * graph action for SO/PSO/Spin and central-torus forms. Triality retains the
+   * seven preferred D4-coset characters and full geometric component indices;
+   * characteristic two also has the rank-zero series 1.
    * In type A, options.fieldSize selects stable central characters using q-1 or
    * q+1; omission uses the formal q=1 catalog. B/C validates the chosen field
    * against its fixed characteristic branch. Odd-rank Spin D selects its C4
@@ -148,7 +152,7 @@ export class ICCTable implements ICCIndexing {
 
     if (uc.group.components.length > 1 || create === undefined) {
       throw new RangeError(
-        'ICC tables support split and unitary type A, split B/C/D, odd-characteristic order-two D, and tori',
+        'ICC tables support split and unitary type A, split B/C/D, odd-characteristic order-two D, triality D4, and tori',
       );
     }
 
@@ -246,6 +250,8 @@ const cache = new WeakMap<UnipotentClasses, Map<string, ICCTable>>();
  * and the characteristic-two catalog selected by unipotentClasses(group,2).
  * Split D adds degenerate characters, SO/Spin/half-spin isogenies and central tori.
  * Odd-characteristic order-two D adds preferred extensions and relative Frobenius.
+ * Triality D4 includes both graph orientations and its characteristic-two
+ * cuspidal series, with the simply connected geometric V4 indices retained.
  * Odd-rank Spin retains its geometric C4 component while selecting stable phases.
  * series is zero based and defaults to the principal series 0; seriesCount gives its range.
  * scalar[y][x] expands X_x in the Y basis; L retains CHEVIE's relative-series
@@ -261,6 +267,7 @@ const cache = new WeakMap<UnipotentClasses, Map<string, ICCTable>>();
  * Formal q=1 keeps graph-fixed phases. localSystems retains geometric indices.
  * Equivalent forms share their mathematical factors while retaining the input datum and Frobenius.
  * @throws RangeError for unsupported root actions/families, invalid indices or fields.
+ * @example iccTable(unipotentClasses(rootdatum("3D4"),2),1).L[0][0].toString(); // "q^8"
  * @example iccTable(rootdatum("spin-",10),0,{fieldSize:3}).seriesCount; // 6
  * @example iccTable(rootdatum("spin",10),0,{fieldSize:3}).seriesCount; // 2
  * @example iccTable(rootdatum("sp",4),1).L[1][1].toString(); // "q^4 - q^2"

@@ -43,13 +43,7 @@ if (source?.revision !== forkRevision || source?.schema !== 'chevie-icc-triality
 const prefix = 'TSCHEVIE_ICC_TRIALITY ';
 const cases = lines
   .filter((line) => line.startsWith(prefix))
-  .map((line) => {
-    const record = JSON.parse(line.slice(prefix.length));
-    if (record.rootTransport === null) {
-      delete record.rootTransport;
-    }
-    return record;
-  });
+  .map((line) => JSON.parse(line.slice(prefix.length)));
 const fixture = {
   schema: source.schema,
   status: 'parity',

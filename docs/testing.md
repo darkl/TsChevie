@@ -206,3 +206,11 @@ standalone ICC requests block Green and value transforms. Full and fast installe
 replays use the same verifier in isolated default-heap processes; fixture
 generation remains an explicit pinned Julia step. The shared D inventory checker
 preserves every exact assertion for split and twisted fixtures.
+
+`test/icc-triality.test.ts` retains every exact ICC comparison across adjoint,
+simply connected and ³gpin₈ data, both graph orientations and both characteristic
+branches. It also checks the independent odd trivial/reflection Ω polynomials,
+even cuspidal normalization, full V₄ component indices, integral basis changes
+and shared-factor laziness. The complete small inventory runs in fast CI and
+in its own default-heap installed-package batch. The source exporter uses a
+fresh ICC cache for each input to check both orientations independently.

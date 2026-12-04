@@ -4,7 +4,8 @@
 import type { ClassicalFamilyData } from './ClassicalFamily.js';
 import type { ICCSeriesData } from './ICCTypes.js';
 import type { FiniteField } from './FiniteField.js';
-import type { SpringerSeries, UnipotentClass } from './UnipotentFamily.js';
+import type { ClassicalClass } from './ClassicalSpringer.js';
+import type { SpringerSeries } from './UnipotentFamily.js';
 import { bipartitions } from './ClassicalSymbols.js';
 import { partitionName } from './PartitionNames.js';
 import { springerICCBlock } from './SpringerICC.js';
@@ -71,7 +72,9 @@ export function iccRelativeFrobenius(
  * The metadata uses public relative-character order while raw Springer dimensions
  * use the kernel order. characters supplies both axes and labels for a D principal
  * series; omission uses signed B/C order, including source A1 conventions.
- * Component characters retain their geometric class indices.
+ * Component characters retain their geometric class indices. geometricClasses
+ * supplies their full character tables when Frobenius has reduced the kernel
+ * input to effective components; its support order and dimensions are unchanged.
  */
 export function classicalICCSeries(
   data: ClassicalFamilyData,
@@ -80,6 +83,7 @@ export function classicalICCSeries(
   validateField: (field: FiniteField) => void,
   field?: FiniteField,
   characters?: ICCCharacterLabels,
+  geometricClasses: readonly ClassicalClass[] = data.springer.classes,
 ): ICCSeriesData {
   const series = data.springer.series[index];
   const labels = metadata[index];
@@ -105,7 +109,7 @@ export function classicalICCSeries(
   );
   const rowNames = Object.freeze(
     labels.localSystems.map(([c, a]) => {
-      const support = data.springer.classes[c];
+      const support = geometricClasses[c];
       const character = support.componentCharacters[a];
 
       if (character.every((x) => x === 1n)) {
@@ -124,7 +128,7 @@ export function classicalICCSeries(
       localSystems: labels.localSystems,
       rowNames,
       columnNames: characters?.names ?? signedICCNames(series.relativeRank),
-      classPartitions: Object.freeze(data.springer.classes.map((c: UnipotentClass) => c.partition)),
+      classPartitions: Object.freeze(geometricClasses.map((c) => c.partition)),
       relativeRank: series.relativeRank,
       relativeCartan: labels.relativeCartan,
       ...iccRelativeFrobenius(labels.relativeFrobenius),

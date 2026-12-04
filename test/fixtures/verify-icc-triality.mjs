@@ -16,10 +16,20 @@ export function verifyICCTrialityInventory(fixture) {
   );
   verifyICCDFamilyInventory(fixture, 'chevie-icc-triality-v1');
   for (const c of fixture.cases) {
-    assert.equal(c.seriesCount, c.characteristic === 2 ? 2 : 1);
+    let seriesCount = 1;
+    if (c.characteristic === 2) {
+      seriesCount = 2;
+    }
+    assert.equal(c.seriesCount, seriesCount);
     for (const s of c.series) {
-      assert.deepEqual(s.relativeFrobenius, s.series === 0 ? c.simplePermutation : []);
-      assert.equal(s.localSystems.length, s.series === 0 ? 7 : 1);
+      let frobenius = [];
+      let size = 1;
+      if (s.series === 0) {
+        frobenius = c.simplePermutation;
+        size = 7;
+      }
+      assert.deepEqual(s.relativeFrobenius, frobenius);
+      assert.equal(s.localSystems.length, size);
     }
     if (c.componentDescent !== undefined) {
       assert.equal(c.family, '3D4sc');

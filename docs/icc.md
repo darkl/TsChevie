@@ -9,7 +9,9 @@ PSO/SO/Spin and Sp/PSp/CSp, with every generalized Springer series in odd
 characteristic and characteristic two. Split D includes PSO/SO/Spin, both half-spin
 forms and central-torus extensions through their actual connected central quotient.
 Odd-characteristic order-two D includes SO⁻/PSO⁻/Spin⁻ and central-torus forms,
-using preferred extensions and Frobenius-stable central series. The record retains
+using preferred extensions and Frobenius-stable central series. Triality ³D₄
+includes adjoint, simply connected and ³gpin₈ forms in odd characteristic and
+characteristic two, with both graph orientations. The record retains
 the full input lattice, ambient Frobenius and defining-characteristic choice.
 
 Import `iccTable` from `tschevie` or `tschevie/unipotent`, and root data from
@@ -332,8 +334,51 @@ central-torus quotients select SO⁻ for standard GSpin, PSO⁻ for CSO and CHEV
 Frobenius are preserved, including central inversion. The
 [exact oracle inventory](oracles.md#order-two-d-icc-matrices) separates full
 rank-4–6 fixtures from higher-rank nonprincipal checks. Characteristic-two
-order-two D, kernel-preserving half-spin graph actions and triality ICC remain
+order-two D and kernel-preserving half-spin graph actions remain
 separate entries in the [coverage matrix](unipotent-data.md#coverage-matrix).
+
+## Triality series
+
+Triality uses the full rank-four D₄ Weyl coset with seven preferred relative
+characters, in labels `.4`, `.1111`, `.22`, `11.2`, `1.3`, `1.111`, `1.21`.
+Use `columnNames` to select these characters and `localSystems` to find each
+geometric Y-support. `relativeFrobenius` retains the oriented three-cycle on
+the fork roots; both graph orientations have independently checked fixtures.
+
+```js
+import { rootdatum, unipotentClasses, iccTable } from 'tschevie';
+
+const principal = iccTable(rootdatum('3D4sc'));
+console.log(principal.relativeRank);
+console.log(principal.columnNames.join(', '));
+console.log(principal.omega[0][0].toString());
+const cuspidal = iccTable(unipotentClasses(rootdatum('3D4'), 2), 1);
+console.log(cuspidal.rowNames.join(', '));
+console.log(cuspidal.L[0][0].toString(), cuspidal.specialize(2).L[0][0]);
+```
+
+```text
+4
+.4, .1111, .22, 11.2, 1.3, 1.111, 1.21
+q^24
+62^(11)
+q^8 256n
+```
+
+Odd characteristic has one principal series. In characteristic two, series 1
+is cuspidal with relative rank zero, P=1 and L=omega=q⁸. The Green q² shift
+is separate from ICC normalization. A defining-characteristic class record
+selects this branch; `fieldSize` validates it while q remains symbolic.
+
+For simply connected odd-characteristic input, the three stable geometric V₄
+components retain all four character indices. Triality cycles the three
+nontrivial characters, and the fixed trivial character has geometric index 3.
+The original class record and component groups remain intact. Adjoint and
+³gpin₈ use their own component pullbacks and keep their full root data and
+ambient Frobenius. An independent principal-pairing regression checks the
+`.4` and `1.3` rows: Ω diagonals q²⁴ and −q¹⁴+2q¹⁶−q¹⁸+q²², with cross term
+q¹⁸−q²⁰+q²². See the [triality ICC inventory](oracles.md#triality-icc-matrices)
+for exact labels, component transport and source scope.
 
 ## Inputs and finite fields
 
@@ -439,7 +484,9 @@ coefficient checks, characteristic branches and independent Spin control.
 The [split-D inventory](oracles.md#split-d-icc-matrices) adds degenerate labels,
 central quotients and Frobenius-stable C₄ characters. The
 [order-two D inventory](oracles.md#order-two-d-icc-matrices) checks preferred
-extensions and q\*graph descent using the same factor cache.
+extensions and q\*graph descent using the same factor cache. Triality reads
+that cache through its existing provider, with full geometric component tables
+for the lifted Y-functions and preferred bipartition labels.
 
 `TypeAFrobenius.ts` shares split/unitary root-action selection with standalone
 character providers; identity A₁ action is taken first. Rank-one unitary value

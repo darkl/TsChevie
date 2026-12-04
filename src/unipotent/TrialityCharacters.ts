@@ -2,12 +2,14 @@
 // Copyright (C) 1994-2001 The Chevie Team; Frank Luebeck and Jean Michel.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { ONE, ZERO, q, type LaurentPolynomial } from '../algebra/LaurentPolynomial.js';
+import { partitionName } from './PartitionNames.js';
 import { Rational } from '../algebra/Rational.js';
 import type { Bipartition } from './ClassicalSymbols.js';
 import type { WeylCharacterData } from './GreenKernel.js';
 
 interface TrialityCharacterData extends WeylCharacterData {
   readonly classNames: readonly string[];
+  readonly characterNames: readonly string[];
   readonly characterParameters: readonly Bipartition[];
   readonly fakeDegrees: readonly LaurentPolynomial[];
 }
@@ -61,6 +63,9 @@ export function trialityCharacterData(): TrialityCharacterData {
 
   characterData = Object.freeze({
     classNames: names,
+    characterNames: Object.freeze(
+      parameters.map((pair) => `${partitionName(pair[0])}.${partitionName(pair[1])}`),
+    ),
     characterParameters: parameters,
     fakeDegrees,
     characters,
