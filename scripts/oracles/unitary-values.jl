@@ -34,12 +34,16 @@ function unitary_group(family,n,quotient)
   end
   rootdatum(family,n)
 end
-function unitary_record(family,n,Q,quotient=1)
+function unitary_record(family,n,Q,quotient=1;W=unitary_group(family,n,quotient),reuse_icc=false)
   p=first(first(factor(Q)))
-  W=unitary_group(family,n,quotient);G=W isa Spets ? Group(W) : W
+  G=W isa Spets ? Group(W) : W
   uc=UnipotentClasses(W,p;q=Q);v=Mvp(:v)
-  g=GreenTable(uc;q=v^2,classes=true);u=UnipotentValues(uc;q=v^2,classes=true)
-  gl=GreenTable(uc;q=v^2,classes=false);ul=UnipotentValues(uc;q=v^2,classes=false)
+  kwargs=NamedTuple()
+  if reuse_icc
+    kwargs=(icc=[ICCTable(uc,i) for i in eachindex(uc.springerseries)],)
+  end
+  g=GreenTable(uc;q=v^2,classes=true,kwargs...);u=UnipotentValues(uc;q=v^2,classes=true,kwargs...)
+  gl=GreenTable(uc;q=v^2,classes=false,kwargs...);ul=UnipotentValues(uc;q=v^2,classes=false,kwargs...)
   N=n
   poly(x)=unitary_polynomial(x,N)
   classes=map(uc.classes) do c
@@ -66,8 +70,8 @@ function unitary_record(family,n,Q,quotient=1)
       i==1 ? label : "order"*string(phase["order"])*"^"*string(phase["exponent"])*":"*label
     end
   end)
-  for (symbolic,direct) in [(g,GreenTable(uc;q=Q,classes=true)),(u,UnipotentValues(uc;q=Q,classes=true)),
-      (gl,GreenTable(uc;q=Q,classes=false)),(ul,UnipotentValues(uc;q=Q,classes=false))]
+  for (symbolic,direct) in [(g,GreenTable(uc;q=Q,classes=true,kwargs...)),(u,UnipotentValues(uc;q=Q,classes=true,kwargs...)),
+      (gl,GreenTable(uc;q=Q,classes=false,kwargs...)),(ul,UnipotentValues(uc;q=Q,classes=false,kwargs...))]
     map(symbolic.scalar,direct.scalar) do x,y
       Pol(x)(root(big(Q)))==y || error("Symbolic and direct exact unitary values disagree")
     end
@@ -84,14 +88,19 @@ function unitary_record(family,n,Q,quotient=1)
     "green"=>poly.(g.scalar),"unipotent"=>poly.(u.scalar),
     "localGreen"=>poly.(gl.scalar),"localUnipotent"=>poly.(ul.scalar),"classSizes"=>poly.(g.cardClass))
 end
-println("TSCHEVIE_UNITARY_SOURCE {\"revision\":\""*metadata_revision*"\",\"schema\":\"chevie-unitary-values-v1\"}");flush(stdout)
+function unitary_values_export(io=stdout)
+println(io,"TSCHEVIE_UNITARY_SOURCE {\"revision\":\""*metadata_revision*"\",\"schema\":\"chevie-unitary-values-v1\"}");flush(io)
 for (n,fields) in [(2,[2,3]),(3,[2,3,4,5]),(4,[2,3,4,5]),(5,[4,9]),(6,[2,3,4,5]),(8,[3,7]),(10,[9])],family in [:u,:su,:psu],Q in fields
-  println("TSCHEVIE_UNITARY "*meta_json(unitary_record(family,n,Q)));flush(stdout)
+  println(io,"TSCHEVIE_UNITARY "*meta_json(unitary_record(family,n,Q)));flush(io)
 end
-println("TSCHEVIE_UNITARY "*meta_json(unitary_record(:u,10,3)));flush(stdout)
+println(io,"TSCHEVIE_UNITARY "*meta_json(unitary_record(:u,10,3)));flush(io)
 for quotient in [2,3],Q in [2,3,4,5]
-  println("TSCHEVIE_UNITARY "*meta_json(unitary_record(:sumod,6,Q,quotient)));flush(stdout)
+  println(io,"TSCHEVIE_UNITARY "*meta_json(unitary_record(:sumod,6,Q,quotient)));flush(io)
 end
 for Q in [3,7]
-  println("TSCHEVIE_UNITARY "*meta_json(unitary_record(:sumod,8,Q,2)));flush(stdout)
+  println(io,"TSCHEVIE_UNITARY "*meta_json(unitary_record(:sumod,8,Q,2)));flush(io)
+end
+end
+if !isdefined(Main,:unitary_values_definitions_only) || !unitary_values_definitions_only
+  unitary_values_export()
 end

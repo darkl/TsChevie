@@ -1,5 +1,6 @@
 // Type A Green and unipotent conventions follow Chevie.jl src/Ucl.jl and
 // src/tbl/weyla.jl (MIT), Copyright (c) 2025 Jean Michel and contributors.
+import { cyclicTypeAFamily, type CyclicTypeAConventions } from './CyclicTypeAValues.js';
 import { partitionName } from './PartitionNames.js';
 import { gcd, safeNumber } from '../algebra/Rational.js';
 import type { LaurentPolynomial } from '../algebra/LaurentPolynomial.js';
@@ -18,7 +19,8 @@ import type { FiniteField } from './FiniteField.js';
 /**
  * Split type A: partitions of n=semisimpleRank+1 label geometric classes.
  * dimBu=sum_i i*partition[i], dimension=2*(N-dimBu), and the component group
- * is the prime-to-p part of gcd(partition, |torsion(X/Q)|). Values still require connected center.
+ * is the prime-to-p part of gcd(partition, |torsion(X/Q)|). Field-selected values
+ * for disconnected centers use the shared cyclic type-A capability.
  * The first character partition labels Steinberg and the last labels the trivial character.
  */
 export class TypeAUnipotentFamily extends RationalValueProvider implements UnipotentFamily {
@@ -108,16 +110,32 @@ export class TypeAUnipotentFamily extends RationalValueProvider implements Unipo
   validateField(_field: FiniteField): void {}
 }
 
+const splitConventions: CyclicTypeAConventions = Object.freeze({
+  familyName: 'split type A',
+  frobeniusScalar: 1,
+  transformPolynomial: (value: LaurentPolynomial): LaurentPolynomial => value,
+  unipotentRowTransform:
+    () =>
+    (value: LaurentPolynomial): LaurentPolynomial =>
+      value,
+  characterName: partitionName,
+});
+
 /**
- * Keep type-A geometric records and select the C1 value adapter for a disconnected
- * rank-one center. Selection uses the integral root quotient, so central tori and
- * basis changes retain the same isogeny behavior. Class-only queries stay lazy.
+ * Keep type-A geometric records and select field-dependent cyclic values for a disconnected center.
+ * The rank-one C1 adapter retains its published row labels and scalar requirements.
+ * Selection uses the integral root quotient, so central tori and basis changes retain
+ * the same isogeny behavior. Class-only queries stay lazy.
  */
 export function typeAProvider(group: RootDatum, characteristic: number): UnipotentFamily {
   const family = new TypeAUnipotentFamily(group, characteristic);
 
-  if (group.semisimpleRank !== 1 || group.rootLattice.quotient.torsion.length === 0) {
+  if (group.rootLattice.quotient.torsion.length === 0) {
     return family;
+  }
+
+  if (group.semisimpleRank !== 1) {
+    return cyclicTypeAFamily(group, characteristic, family.geometricClasses, splitConventions);
   }
 
   let values: TypeARankOneValues | undefined;

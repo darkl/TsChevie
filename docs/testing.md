@@ -15,7 +15,7 @@ Julia is used by the explicit fixture-generation scripts.
 The representative manifest in `test/fixtures/representative.mjs` reuses the
 full sweep's comparison helpers. It covers every current value family,
 rational and local-system columns, cyclotomic and half-power coefficients,
-isogeny controls, defining-characteristic branches, and unitary field branches.
+isogeny controls, defining-characteristic branches, and split/unitary field branches.
 `vitest.fast.config.ts` selects the ordinary unit tests and omits the large
 provider sweeps. The full test configuration retains every test and fixture. When adding a large
 provider sweep, retain it in the full suite, add bounded cases to the representative
@@ -32,6 +32,13 @@ Spin × Gm records in both column modes. `test/central-torus.test.ts` keeps
 bounded exact quotient, paired-basis and central-inversion controls in fast CI.
 The complete installed replay runs GSpin and Spin × Gm in separate processes,
 releasing their fixture data and caches between sweeps.
+
+`test/split-a-values.test.ts` replays the complete disconnected-center type-A
+inventory through both APIs and column modes. The fast
+`test/split-a-center.test.ts` checks SL₃(F₇), SL₄/μ₂ fusion, defining-characteristic
+descent, exact scalar requirements, paired basis changes and central tori.
+The representative manifest retains bounded complete matrices from these cases;
+the full installed runner gives the entire split-A inventory its own process.
 
 The twisted-D file checks all five forms at ranks six and seven.
 `test/even-twisted-d-rank-eight.test.ts` retains the complete rank-eight sweep

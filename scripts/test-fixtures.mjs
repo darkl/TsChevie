@@ -73,6 +73,7 @@ import {
   verifySpinDescentInventory,
 } from './fixtures/verify-spin-descent.mjs';
 import {verifyGSpinFixtures,verifySpinTorusFixtures} from './fixtures/verify-gspin-values.mjs';
+import {verifySplitTypeAFixtures} from './fixtures/verify-split-a-values.mjs';
 import {
   verifyCharacterCase,
   verifyCharacterInventory,
@@ -80,6 +81,10 @@ import {
 `;
 
 const checks = [
+  {
+    name: 'split-a-center-values',
+    source: `console.log('Installed split type A exact values passed: ' + JSON.stringify(verifySplitTypeAFixtures(api)));`,
+  },
   {
     name: 'gspin-values',
     source: `console.log('Installed GSpin exact values passed: ' + JSON.stringify(verifyGSpinFixtures(api)));`,

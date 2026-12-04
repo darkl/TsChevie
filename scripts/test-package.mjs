@@ -50,6 +50,15 @@ assert.deepEqual(sl2.rowNames,['11','2','cuspidal']);
 assert.deepEqual(sl2.columnNames,['11','2(11)','2(2)']);
 assert.deepEqual(sl2.specialize(3).scalar[2][1].toJSON(),{a:'0',b:'1',radicand:'3'});
 assert.deepEqual(values.unipotentValues(api.rootdatum('sp',2),3).scalar,[[3n,0n,0n],[1n,1n,1n]]);
+const sl3 = data.rootdatum('sl', 3);
+const sl3Green = values.greenTable(sl3, {exact:true,fieldSize:7});
+assert.deepEqual(sl3Green.columnNames, ['111','21','3(1)','3(E3)','3(E3^2)']);
+assert.deepEqual(values.unipotentValues(sl3,7).scalar, [[343n,0n,0n,0n,0n],[56n,7n,0n,0n,0n],[1n,1n,1n,1n,1n]]);
+assert.equal(sl3Green.uc.group, sl3);
+assert.equal(sl3Green.specialize(4).columnNames.length,5);
+assert.throws(()=>sl3Green.specialize(2),/branch/);
+const quotientA = values.unipotentValues(data.rootdatum('slmod',4,2),5);
+assert.deepEqual(quotientA.uc.classes.map((_,c)=>quotientA.classes.filter(([i])=>i===c).length),[1,1,2,1,2]);
 const su6=values.greenTable(api.rootdatum('su',6),{exact:true,fieldSize:5});
 assert.equal(su6.columnNames.length,20);
 assert.equal(su6.scalar.at(-1).at(-1).toCanonical(6)[0][0],5);
@@ -235,6 +244,10 @@ coefficient.div('2/3');
 // @ts-expect-error Integer exponents use the safe-number contract.
 coefficient.pow(-2n);
 const unitaryBranch:bigint|undefined=unitaryTable.fieldBranch;
+const splitAOptions:import('tschevie').ExactValueTableOptions={exact:true,fieldSize:7};
+const splitAGreen:import('tschevie/unipotent').ExactSymbolicValueTable=greenTable(rootdatum('sl',3),splitAOptions);
+const splitAValue:import('tschevie').CyclotomicHalfPolynomial=splitAGreen.scalar[0][0];
+const quotientA:SymbolicValueTable=unipotentValues(rootdatum('slmod',4,2),{fieldSize:5});
 const unitaryRational:SymbolicValueTable=unipotentValues(rootdatum('su',6),{fieldSize:2});
 // @ts-expect-error The exact scalar mode preserves cyclotomic/radical values.
 const wrongExact:bigint=unitaryExactValue;

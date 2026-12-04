@@ -123,7 +123,11 @@ function product(api, left, right, entry) {
 }
 
 export function verifyUnitaryCase(api, entry, kind) {
-  const input = unitaryInput(api, entry);
+  return verifyCyclicTypeACase(api, entry, kind, unitaryInput(api, entry));
+}
+
+/** Complete cyclic type-A comparison in one canonical coefficient basis and both column modes. */
+export function verifyCyclicTypeACase(api, entry, kind, input) {
   const group = input.W ?? input;
   assert.deepEqual(group.simpleroots, entry.simpleRoots);
   assert.deepEqual(group.simplecoroots, entry.simpleCoroots);

@@ -21,6 +21,7 @@ export default defineConfig({
       'test/even-twisted-d-rank-eight.test.ts',
       'test/classical-characteristic-two.test.ts',
       'test/unitary-values.test.ts',
+      'test/split-a-values.test.ts',
       'test/symplectic-values.test.ts',
       'test/classical-values.test.ts',
       'test/type-d.test.ts',

@@ -348,6 +348,36 @@ CHEVIE_JULIA_PROJECT=/path/to/pinned-fork npm run fixtures:unitary
 npm run fixtures:unitary -- --from /path/to/saved-output
 ```
 
+## Split type A cyclic-center values
+
+`split-a-center-values.json` uses the same exact power-basis schema and the
+same rational/local-system comparison helper as the unitary fixtures. Its
+pinned MIT source and exact-X overlay digest are recorded in the fixture.
+`scripts/oracles/split-a-values.jl` reuses the common exporter definitions and
+ICC blocks; re-exporting the earlier complete SU₆(q=5) record is a required
+unchanged control. The [coverage table](coverage.md) lists the checked ranks.
+
+The inventory includes SL₃(F₇), SL₄/μ₂ at q=5, SL₆ field branches q=2,3,4,5,7,
+SL₈ and SL₁₀, degree-six intermediate coweight indices, and GL/PGL controls.
+Every record retains complete labeled Green and unipotent matrices in both
+column conventions, full root/coroot/Frobenius matrices, cyclic component
+characters, class sizes and primitive-character Springer-series parameters.
+The source component orders are Frobenius-effective; public geometric component
+orders separately retain the full prime-to-p center. Numeric specializations
+supplement the coefficient comparisons.
+
+Before production changes, the full public-API regression had 61 intended
+failures at the disconnected-center guard and 25 passing controls. The focused
+SL₃(F₇) regular-splitting test was also run and failed before implementation.
+Fixture generation is explicit; routine tests and CI read committed JSON.
+Live export expects a disposable pinned checkout with the recorded exact-X/ICC
+overlay applied. Importing a saved stream requires no Julia process.
+
+```sh
+CHEVIE_JULIA_PROJECT=/path/to/pinned-fork npm run fixtures:split-a
+npm run fixtures:split-a -- --from /path/to/saved-output
+```
+
 ## Classical values in characteristic two
 
 `classical-characteristic-two.json` records 41 split B/C/D and rank-one control

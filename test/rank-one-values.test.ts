@@ -77,7 +77,10 @@ it('selects the rank-one value capability from integral root data and retains cl
     expect(table.cardClass.reduce((sum, size) => sum + size, 0n)).toBe(9n);
   }
   expect(() => api.unipotentClasses(sl, 3).springerSeries).toThrow(/Springer metadata/);
-  expect(() => api.unipotentValues(api.rootdatum('sl', 3), 3)).toThrow(/connected center/);
+  const sl3 = api.unipotentValues(api.rootdatum('sl', 3), 3);
+  expect(sl3.columnNames).toEqual(['111', '21', '3']);
+  expect(sl3.uc.classes.at(-1)?.componentGroupOrder).toBe(1);
+  expect(sl3.cardClass.reduce((sum, size) => sum + size, 0n)).toBe(3n ** 6n);
 });
 
 it('keeps rational callers and characteristic restrictions explicit at rank one', () => {

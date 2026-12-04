@@ -12,6 +12,7 @@ import {
 import { verifySymplecticCase } from './verify-symplectic-values.mjs';
 import { verifyRankOneCase } from './verify-rank-one-values.mjs';
 import { verifyUnitaryCase } from './verify-unitary-values.mjs';
+import { verifySplitTypeACase } from './verify-split-a-values.mjs';
 import { verifyClassicalP2Case } from './verify-classical-p2-values.mjs';
 import { verifyTwistedDCase } from './verify-twisted-d-values.mjs';
 import { verifyEvenTwistedDCase } from './verify-even-twisted-d-values.mjs';
@@ -99,6 +100,15 @@ export function verifyRepresentativeFixtures(api) {
     verifyUnitaryCase,
   );
   paired(
+    'split-a-center-values.json',
+    (c) =>
+      (c.family === 'sl' &&
+        ((c.dimension === 3 && c.fieldBranch === 7) ||
+          (c.dimension === 6 && [3, 4].includes(c.fieldBranch)))) ||
+      (c.family === 'slmod' && c.dimension === 4 && c.fieldBranch === 5),
+    verifySplitTypeACase,
+  );
+  paired(
     'classical-characteristic-two.json',
     (c) =>
       (c.family === 'sp' && c.dimension === 4) ||
@@ -171,7 +181,7 @@ export function verifyRepresentativeFixtures(api) {
   }
   assert.equal(
     Object.keys(result.suites).length,
-    19,
+    20,
     'Every supported value fixture family is represented',
   );
   assert(Number.isSafeInteger(result.polynomials));

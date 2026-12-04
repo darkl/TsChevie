@@ -1,13 +1,13 @@
 # Green functions and unipotent values
 
 Use `rootdatum` → `unipotentClasses` → `greenTable` or `unipotentValues`.
-The class-record step is optional for both symbolic and numeric calls. The API supports split A
-with connected center, unitary A across isogenies, split B/C/D across isogenies in
+The class-record step is optional for both symbolic and numeric calls. The API supports split and
+unitary A across isogenies, split B/C/D across isogenies in
 characteristic 2, connected-center B/C/D and split Sp/SL₂ in odd characteristic,
 odd-characteristic split SO, Spin B, split/order-two Spin D, half-spin and ²D with connected center or SO, characteristic-two ²D₄/²D₅/²D₆/²D₇/²D₈ across isogenies,
 ³D₄ and ³D₄sc,
 and split G₂ in every characteristic, using the cyclotomic entry points in
-characteristic 3. The center condition is that the integral
+characteristic 3. A connected center means that the integral
 quotient X/rootLattice has no torsion. Type-D central torus extensions, including standard even GSpin,
 retain their full input datum and use the connected central quotient for values
 and class sizes; its [quotient conventions](#central-torus-extensions-of-type-d)
@@ -112,9 +112,11 @@ record. Green rows are Weyl conjugacy classes, followed by nonprincipal
 Springer-series rows where present. Unipotent rows are unipotent characters.
 Use the returned row labels to select characters in each family's ordering.
 
-For split type A, all axes use increasing lexicographic partition order. Columns
-are Jordan partitions; Green rows are cycle types; character rows label the
-symmetric-group characters. The first character is Steinberg and the last is
+For split type A, the principal axes use increasing lexicographic partition order.
+Columns are Jordan partitions repeated over their rational constituents; principal
+Green rows are cycle types and character rows label symmetric-group characters.
+Nonprincipal Green blocks follow in central-character order, with labels such as
+`order2^1:11`. The first character is Steinberg and the last is
 trivial. `rowPartitions` and `columnPartitions` carry the actual arrays.
 GL₂'s columns `[1,1]` and `[2]` explain the example above.
 
@@ -151,6 +153,50 @@ console.log(greenTable(rootdatum('pso', 8), 3).columnNames.includes('2222+'));
 false
 true
 ```
+
+## Split type A and disconnected centers
+
+Use `rootdatum('sl', n)` or the intermediate-isogeny constructor
+`rootdatum('slmod', n, k)`. The latter uses CHEVIE's coweight-index parameter k;
+`rootdatum('slmod', 4, 2)` is SL₄/μ₂. The integral root quotient determines
+the center, including after paired basis changes or adding a split central torus.
+
+If m is the prime-to-characteristic part of the center order, a branch Q retains
+gcd(m,Q−1) central characters. For partition λ the number of rational columns is
+gcd(λ₁,λ₂,…,m,Q−1). `{fieldSize: Q}` selects this descent while q stays formal;
+omitting it uses Q=1 and retains the full prime-to-characteristic center.
+Specialization must preserve the selected branch. Numeric group inputs select
+the defining characteristic; an explicit class record fixes it.
+
+```js
+import { rootdatum, greenTable, unipotentValues } from 'tschevie';
+
+const G = rootdatum('sl', 3);
+const green = greenTable(G, { exact: true, fieldSize: 7 });
+console.log(green.columnNames.join(', '));
+console.log(unipotentValues(G, 7).scalar[0].join(', '));
+const quotient = unipotentValues(rootdatum('slmod', 4, 2), 5);
+console.log(
+  quotient.uc.classes.map((_, c) => quotient.classes.filter(([i]) => i === c).length).join(', '),
+);
+```
+
+```text
+111, 21, 3(1), 3(E3), 3(E3^2)
+343, 0, 0, 0, 0
+1, 1, 2, 1, 2
+```
+
+`{exact: true}` retains roots of unity and half-powers in generalized Green
+functions. Rational or square-root scalar modes work when the selected entries
+belong to those domains. Unipotent values repeat the principal GL values on
+rational constituents: nonprincipal cyclic Springer blocks have hc=0. In
+SL₄/μ₂ the regular SL₄ classes fuse in pairs while both `(2,2)` classes survive;
+the nonprincipal A₁ Green block remains. Class sizes add under fusion.
+
+The class record retains full geometric component orders; the table axes carry
+the Frobenius-effective quotient. Public type-A class Springer and rational-label
+getters have separate coverage in the [metadata matrix](unipotent-data.md#coverage-matrix).
 
 ## Unitary groups and field branches
 

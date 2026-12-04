@@ -249,3 +249,10 @@ record must match the earlier unpatched fixture in full; no existing oracle
 record is replaced. The numeric flag product and machine-word wrap are
 independent integer checks. See the
 [D₈ oracle methodology](oracles.md#split-d₈-characteristic-two-oracle-repair).
+
+Split type-A disconnected-center values reuse the same attributed MIT
+`Ucl.jl`/`tbl/weyla.jl` conventions and common cyclic-component computation
+as unitary A. The production code contains rank-general partition and character
+formulas; the complete exact oracle matrices remain under `test/fixtures`.
+The fixture records the public fork pin, exact-X overlay digest, notices and
+literal label conventions; its shared exporter preserves the earlier SU₆ control.

@@ -293,7 +293,7 @@ export function unipotentClasses(
  */
 export interface ValueTableOptions {
   /**
-   * Representative prime power Q selecting a unitary or odd Spin D central-character branch.
+   * Representative prime power Q selecting a split/unitary type A or odd Spin D central-character branch.
    * The variable q stays formal; omission uses the generic Q=1 branch.
    */
   readonly fieldSize?: number | bigint;
@@ -323,7 +323,7 @@ export interface ExactValueTableOptions {
   readonly exact: true;
   /** This scalar mode includes square roots; use one scalar option at a time. */
   readonly squareRoots?: false;
-  /** Representative prime power selecting a unitary or odd Spin D central-character branch; q remains formal and omission uses generic Q=1. */
+  /** Representative prime power selecting a split/unitary type A or odd Spin D central-character branch; q remains formal and omission uses generic Q=1. */
   readonly fieldSize?: number | bigint;
   /** Select a G2 residue branch when lifting existing G2 tables. */
   readonly qMod3?: 1 | 2;
@@ -839,12 +839,12 @@ function exactGreenTable(
  * Odd-characteristic split SO in type D retains its component-group columns and
  * nonprincipal series; its unipotent values inflate along the adjoint class fusion.
  * Columns are rational unipotent classes; rowNames, columnNames and classes identify both axes.
- * options.fieldSize selects a unitary/Spin central-character branch without substituting q.
+ * options.fieldSize selects a type A/Spin central-character branch without substituting q.
  * Odd-characteristic half-spin values inflate from PSO, retaining the quotient
  * rational-class splitting and any kernel-preserving D4 diagram action.
  * G2 options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.
  * @throws RangeError for half-integral Sp/SL2 entries (request squareRoots:true),
- * nonrational Spin Green entries (request exact:true), unsupported input,
+ * nonrational type A/Spin Green entries (request exact:true), unsupported input,
  * or characteristic-3 G2 (use cyclotomicGreenTable).
  * @example greenTable(rootdatum("gl", 2)).scalar[0][0].toString(); // "q + 1"
  * @example greenTable(rootdatum("so", 8)).columnNames.length; // 18
@@ -888,9 +888,11 @@ export function greenTable(
 
 /**
  * Compute generalized Green functions with arbitrary cyclotomic coefficients and half-integral q powers.
- * For unitary isogenies and odd-characteristic split/order-two Spin D, fieldSize selects
+ * For split/unitary type A isogenies and odd-characteristic split/order-two Spin D, fieldSize selects
  * the central-character branch while leaving q formal. Spin coefficients use Q(i);
  * regular columns reflect the full integral center and its q times diagram action.
+ * Split type A selects the prime-to-characteristic center fixed by q; unitary A uses -q.
+ * A primitive character of order d uses a relative A_(n/d-1) block and its exact cuspidal shift.
  * Split odd-dimensional Spin has a fixed C2 center over every odd field; its faithful
  * Green rows retain real half-powers and its unipotent values descend from SO.
  * Odd-characteristic half-spin in even D rank uses the actual central quotient, with real half-powers
@@ -900,6 +902,7 @@ export function greenTable(
  * with rational coordinates in the chosen Phi_order power basis. The order must
  * be a multiple of every represented coefficient order.
  * @throws RangeError for unsupported forms, invalid fields or incompatible characteristic.
+ * @example greenTable(rootdatum("sl", 3), {exact:true, fieldSize:7}).columnNames.length; // 5
  * @example greenTable(rootdatum("su", 6), {exact:true, fieldSize:5}).columnNames.length; // 20
  * @example greenTable(rootdatum("spin-", 10), {exact:true, fieldSize:3}).columnNames.length; // 34
  * @example greenTable(rootdatum("spin", 9), {exact:true}).columnNames.length; // 26
@@ -969,12 +972,14 @@ export function greenTable(
  * or the supplied partition/symbol parameters. Supported characteristic-two classical and
  * triality tables retain their nonprincipal Springer contributions. Unipotent values have
  * integral q exponents even when the corresponding Green table requires half-powers.
- * For unitary and odd Spin D inputs, options.fieldSize selects a central-character branch
+ * For split/unitary type A and odd Spin D inputs, options.fieldSize selects a central-character branch
  * while q stays formal; specialization preserves that branch.
  * Split SO in odd characteristic retains all of its component-group columns;
  * its unipotent values inflate from PSO along the labeled adjoint class fusion.
  * Odd-characteristic half-spin values inflate from PSO, retaining the quotient
  * rational-class splitting and any kernel-preserving D4 diagram action.
+ * Split type A unipotent rows repeat the principal values on each rational constituent;
+ * nonprincipal cyclic Springer blocks have hc=0 and contribute zero to these restrictions.
  * G2 options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.
  * @throws RangeError for unsupported input, characteristic-two order-two D above rank eight,
  * or characteristic-3 G2 (use cyclotomicUnipotentValues).

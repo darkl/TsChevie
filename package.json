@@ -70,6 +70,7 @@
     "test:quality": "node scripts/test-source-quality.mjs",
     "fixtures:sp": "node scripts/generate-sp-fixtures.mjs",
     "fixtures:rank-one": "node scripts/generate-rank-one-fixtures.mjs",
+    "fixtures:split-a": "node scripts/generate-split-a-fixtures.mjs",
     "fixtures:unitary": "node scripts/generate-unitary-fixtures.mjs",
     "fixtures:classical-p2": "node scripts/generate-classical-p2-fixtures.mjs",
     "fixtures:d-eight-p2": "node scripts/generate-d-eight-p2-fixtures.mjs",

@@ -23,9 +23,10 @@ it('removes only the characteristic-primary part of type A component groups', ()
 });
 it('keeps type A and symplectic scalar requirements explicit for class records', () => {
   const uc = api.unipotentClasses(api.rootdatum('sl', 4), 3);
-  expect(() => api.greenTable(uc)).toThrow(/connected center/);
-  expect(() => api.unipotentValues(uc, 3)).toThrow(/connected center/);
-  expect(() => api.cyclotomicGreenTable(uc)).toThrow(/connected center/);
+  expect(() => api.greenTable(uc)).toThrow(/exact/);
+  expect(api.unipotentValues(uc, 3).columnNames).toHaveLength(7);
+  expect(uc.classes.at(-1)?.componentGroupOrder).toBe(4);
+  expect(() => api.cyclotomicGreenTable(uc)).toThrow(/exact/);
 
   const sp = api.unipotentClasses(api.rootdatum('sp', 4), 3);
   expect(() => api.greenTable(sp)).toThrow(/squareRoots/);
