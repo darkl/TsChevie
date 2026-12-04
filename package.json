@@ -65,6 +65,7 @@
     "fixtures:classical-metadata": "node scripts/generate-classical-metadata-fixtures.mjs",
     "fixtures:orthogonal": "node scripts/generate-orthogonal-fixtures.mjs",
     "fixtures:spin": "node scripts/generate-spin-fixtures.mjs",
+    "fixtures:triality-characters": "node scripts/generate-triality-character-fixtures.mjs",
     "fixtures:twisted-d-characters": "node scripts/generate-twisted-d-character-fixtures.mjs",
     "fixtures:d-characters": "node scripts/generate-d-character-fixtures.mjs",
     "fixtures:bc-characters": "node scripts/generate-bc-character-fixtures.mjs",

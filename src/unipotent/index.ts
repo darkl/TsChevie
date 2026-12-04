@@ -44,6 +44,7 @@ export type {
   RootOfUnity,
   PartitionCharacterParameter,
   SymbolCharacterParameter,
+  HarishChandraCharacterParameter,
   UnipotentCharacterParameter,
   UnipotentCharacter,
   UnipotentHarishChandraSeries,

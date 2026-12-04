@@ -160,7 +160,7 @@ metadata uses A₁ partitions; D class metadata starts at rank 4.
 
 Type-A table columns retain field-selected cyclic components even while
 class-record Springer, closure and rational-label getters remain pending.
-Standalone split A/B/C/D, unitary A and order-two D character records are computed directly
+Standalone split A/B/C/D, unitary A, order-two D and triality character records are computed directly
 from partitions or symbols and have their own actual/almost series. For even GSpin and
 Spin × Gm, class metadata inherits the availability of the actual connected
 central quotient: SO, PSO or Spin. The value-table API and the retained input
@@ -169,11 +169,11 @@ lattice/Frobenius have separate coverage. See the
 
 Near-term oracle entries remain separate for each nonsplit family and API:
 
-| Family         | UnipotentClasses                                                                                              | UnipotentCharacters | ICCTable | Oracle status                                                                                                                                                        |
-| -------------- | ------------------------------------------------------------------------------------------------------------- | ------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ²G₂ (Ree)      | Pending                                                                                                       | Pending             | Pending  | Defining characteristic, smallest fields and Springer series need distinct fixtures                                                                                  |
-| ²B₂ (Suzuki)   | Pending                                                                                                       | Pending             | Pending  | Defining characteristic and small-field boundaries need distinct fixtures                                                                                            |
-| ³D₄ (triality) | Stable records, Springer, closure, rational labels and counts; simply connected geometric components retained | Pending             | Pending  | 17 complete class/value records in p=0,2,3,5, both triality orientations and both column modes; full C₂×C₂ geometric groups and F-twisted descent checked separately |
+| Family         | UnipotentClasses                                                                                              | UnipotentCharacters                                                  | ICCTable | Oracle status                                                                                                                                                                                                                                                                          |
+| -------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ²G₂ (Ree)      | Pending                                                                                                       | Pending                                                              | Pending  | Defining characteristic, smallest fields and Springer series need distinct fixtures                                                                                                                                                                                                    |
+| ²B₂ (Suzuki)   | Pending                                                                                                       | Pending                                                              | Pending  | Defining characteristic and small-field boundaries need distinct fixtures                                                                                                                                                                                                              |
+| ³D₄ (triality) | Stable records, Springer, closure, rational labels and counts; simply connected geometric components retained | Exact records, actual/almost series and Fourier families implemented | Pending  | 17 complete class/value records in p=0,2,3,5, both triality orientations and both column modes; full C₂×C₂ geometric groups and F-twisted descent checked separately; six standalone character fixtures cover all three forms and both graph orientations, with q=2,3,4,5,8,9 controls |
 
 Each twisted family has its own oracle coverage. Completing the classical milestone
 requires verification of every requested isogeny, disconnected form, characteristic
@@ -372,7 +372,7 @@ coverage in the stages below.
    still needs its actual disconnected-group model.
 2. Extend `UnipotentCharacters` to the remaining classical twists and products,
    with their actual/almost Harish–Chandra series, preferred Frobenius actions
-   and Fourier families. Split A/B/C/D, unitary A and order-two D records are implemented.
+   and Fourier families. Split A/B/C/D, unitary A, order-two D and triality records are implemented.
 3. Expose `ICCTable` through the shared Green kernel, with exact transition and
    scalar-product matrices, local-system ordering and normalization fixtures.
 4. Extend values after each form's rational-class and Frobenius data have full

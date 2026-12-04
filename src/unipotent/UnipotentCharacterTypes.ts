@@ -28,8 +28,21 @@ export interface SymbolCharacterParameter {
   readonly symbol: ClassicalSymbol;
 }
 
-/** Discriminated global parameter; narrow kind before reading partition or symbol data. */
-export type UnipotentCharacterParameter = PartitionCharacterParameter | SymbolCharacterParameter;
+/** Actual Harish–Chandra parameter for a triality character in CHEVIE's relative-group order. */
+export interface HarishChandraCharacterParameter {
+  /** Discriminant selecting an inducing cuspidal character and a relative Weyl character. */
+  readonly kind: 'harishChandra';
+  /** Inducing label, matching harishChandraSeries; Id normalizes CHEVIE's empty principal label. */
+  readonly cuspidalName: string;
+  /** Relative G2 label [dimension, b] or [dimension, b, primeIndex]; a rank-zero character uses [1]. */
+  readonly relativeParameter: readonly number[];
+}
+
+/** Discriminated global parameter; narrow kind before reading family-specific parameter fields. */
+export type UnipotentCharacterParameter =
+  | PartitionCharacterParameter
+  | SymbolCharacterParameter
+  | HarishChandraCharacterParameter;
 
 /** One unipotent character in CHEVIE order, with exact generic degree data. */
 export interface UnipotentCharacter<

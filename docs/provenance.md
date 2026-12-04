@@ -288,3 +288,12 @@ generic degrees use the common transposed family transform. Complete exact
 oracle records, including oriented almost symbols and all integral inputs,
 remain attributed test fixtures. Production code contains rank-general
 constructions rather than fixed-rank character tables.
+
+Standalone triality character metadata follows MIT `Uch.jl`, `Families.jl`
+and `tbl/weyl3d4.jl` at the same pinned revision, retaining Copyright (C)
+1994-2001 The Chevie Team; Frank Luebeck and Jean Michel. It reuses the
+existing triality preferred fake degrees, character labels and Fourier matrix,
+then applies the shared exact family transform. Actual G₂ induction parameters
+and both cuspidal labels follow the source metadata. Exact generated records,
+raw source parameters and complete integral inputs remain attributed fixtures
+under `test/`; normal tests read these files without running Julia.

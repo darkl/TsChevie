@@ -1,7 +1,7 @@
 # Unipotent character metadata
 
 `unipotentCharacters` returns exact character metadata for split A/B/C/D, unitary
-A and order-two D, across isogenies and central-torus extensions. Split B forms use PSO/SO/Spin
+A, order-two D and triality, across isogenies and central-torus extensions. Split B forms use PSO/SO/Spin
 of odd dimension; split C forms use Sp/PSp/CSp of even dimension. Split D uses
 even-dimensional PSO/SO/Spin, half-spin and central-torus forms. Use `rootdatum('u', n)`,
 `rootdatum('su', n)` or `rootdatum('psu', n)` for unitary forms; intermediate
@@ -36,18 +36,18 @@ character degree.
 
 ## Records and conventions
 
-| Property                    | Data and convention                                                                                                             |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `characters`                | CHEVIE-ordered names, partition or symbol parameters, generic and fake degree polynomials, a/A-values and Frobenius eigenvalues |
-| `harishChandraSeries`       | Relative Cartan matrix and rank, cuspidal Levi/name/eigenvalue, Hecke parameter exponents and global character indices          |
-| `almostHarishChandraSeries` | Almost-character series with their relative simple-root Frobenius; identity is implicit when `relativeFrobenius` is absent      |
-| `families`                  | Lusztig family names, local labels, exact rational Fourier blocks, global character indices and special/cospecial indices       |
-| `coset`                     | Original supplied Frobenius coset, including its ambient central action                                                         |
-| `group`                     | Full input root datum, including its integral lattices and central directions                                                   |
+| Property                    | Data and convention                                                                                                                             |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `characters`                | CHEVIE-ordered names, partition, symbol or Harish–Chandra parameters, generic and fake degree polynomials, a/A-values and Frobenius eigenvalues |
+| `harishChandraSeries`       | Relative Cartan matrix and rank, cuspidal Levi/name/eigenvalue, Hecke parameter exponents and global character indices                          |
+| `almostHarishChandraSeries` | Almost-character series with their relative simple-root Frobenius; identity is implicit when `relativeFrobenius` is absent                      |
+| `families`                  | Lusztig family names, local labels, exact rational Fourier blocks, global character indices and special/cospecial indices                       |
+| `coset`                     | Original supplied Frobenius coset, including its ambient central action                                                                         |
+| `group`                     | Full input root datum, including its integral lattices and central directions                                                                   |
 
 All arrays and records are immutable. Indices are zero based. A family's
 `specialCharacter` and `cospecialCharacter` address the global `characters`
-array. Families are ordered by their first global character index. A family's
+array. Families are ordered by their least global character index. A family's
 `fourier` rows and columns follow `characterIndices`; entries are
 `Rational` values. Relative Cartan matrices use the relative group's canonical
 numbering, while `levi` refers to the input simple roots.
@@ -312,6 +312,63 @@ fixtures check the full polynomials and odd-field specializations at q=3,5,9.
 Class and value coverage, including characteristic-two normalization limits,
 remains recorded separately in the [API matrix](unipotent-data.md#coverage-matrix).
 
+## Triality characters
+
+```js
+import { rootdatum, unipotentCharacters } from 'tschevie';
+
+const uc = unipotentCharacters(rootdatum('3D4sc'));
+console.log(uc.harishChandraSeries.map((s) => s.characterIndices.length).join(', '));
+console.log(uc.almostHarishChandraSeries.map((s) => s.characterIndices.length).join(', '));
+const cuspidal = uc.characters[7];
+console.log(cuspidal.name, cuspidal.degree.evaluate(2).toString());
+if (cuspidal.parameter.kind === 'harishChandra') {
+  console.log(cuspidal.parameter.relativeParameter.join(', '));
+}
+```
+
+```text
+6, 1, 1
+7, 1
+^3D4[-1] 196
+1
+```
+
+Use `rootdatum('3D4')`, `rootdatum('3D4sc')` or `rootdatum('3gpin8')` for the
+adjoint, simply connected and connected-central-torus forms. Compatible
+triality cosets supplied through `spets` retain the caller's paired lattices
+and full ambient Frobenius. The fixtures cover both graph orientations by
+squaring the full Frobenius matrix, including its central action on ³gpin₈.
+
+Triality uses `HarishChandraCharacterParameter`, selected by
+`parameter.kind === 'harishChandra'`. Its `cuspidalName` matches an actual
+Harish–Chandra series: the principal label is `Id`, and cuspidal labels retain
+CHEVIE's TeX spelling, such as `{}^3D_4[-1]`. `relativeParameter` is the
+relative Weyl-character label: G₂ uses `[dimension,b]` with an optional prime
+index, and a rank-zero character uses `[1]`. The fixture also retains the raw
+source pairs, whose empty principal label is normalized to `Id` by this API.
+Partition and symbol parameter conventions stay as described above; narrow
+`parameter.kind` before reading its corresponding fields.
+
+The actual principal series has relative G₂ with Hecke exponents `[1,3]` and
+global indices `[0,1,4,5,6,2]`. The two cuspidal series are `^3D4[1]` at index
+3, with eigenvalue +1, and `^3D4[-1]` at index 7, with eigenvalue −1. The
+principal almost series instead has seven members `[0,1,2,3,4,5,6]`, with a
+triality D₄ relative group. The remaining almost series is induced from the
+split cuspidal `D_4`. Thus `^3D4[1]` has the nonzero signed fake degree
+`−q⁴+2q⁶−q⁸`, while `^3D4[-1]` has fake degree zero.
+
+Four singleton Fourier families and the C₂ double family use the existing
+triality pairing. Its local member order is `[6,3,2,7]`, preserved inside the
+block; its least global index 2 determines its place in the `families` array.
+Generic degrees use the shared exact transform `D=Sᵀf`. The original ambient
+Frobenius stays in `coset`; the relative almost-series Frobenius has canonical
+orientation `[1,3,2,0]` for both ambient graph orientations. Cuspidal Levi
+indices follow the input-root frame: inverse triality uses `[0,3,2,1]` in the
+named datum. Standalone construction reads the existing preferred fake degrees
+and Fourier data directly, with Weyl, Springer and Green-table access blocked
+in its first-construction test.
+
 ## Coverage and oracle checks
 
 The [coverage inventory](coverage.md) records verified ranks and comparison
@@ -322,12 +379,13 @@ metadata covers PSO/SO/Spin and Sp/PSp/CSp, with exact oracle cases at ranks
 1,2,3,4,6,7,8, including the defect-five cuspidal series. Split D has complete
 character fixtures at ranks 4–9 and a rank-ten standalone fake-degree check.
 Order-two D has complete fixtures at ranks 4–9 and a rank-ten standalone
-check. Other twists and multiple semisimple components have separate matrix entries.
+check. Triality has complete adjoint, simply connected and ³gpin₈ fixtures in
+both orientations. Other twists and multiple semisimple components have separate matrix entries.
 
 The committed Julia fixtures compare both generic and fake polynomials in the
 same canonical exact coefficient format as the value-table fixtures. Names,
 parameters, a/A-values, eigenvalues, actual/almost series and Fourier blocks are
-compared directly. Numeric evaluation is supplemental: q=2 for split/unitary fixtures and q=3,5,9 for order-two D. Independent tests
+compared directly. Numeric evaluation is supplemental: q=2 for split/unitary fixtures and q=3,5,9 for order-two D, and q=2,3,4,5,8,9 for triality. Independent tests
 check agreement with existing value degrees, the q=1 symmetric-group degree
 identity and a higher-rank computation with Green and Weyl-table calls blocked.
 See [oracle methodology](oracles.md) for the pinned source and explicit fixture

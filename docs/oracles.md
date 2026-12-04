@@ -1034,3 +1034,41 @@ To reuse a warm Julia process, include
 `npm run fixtures:twisted-d-characters -- --from /path/to/output`. The importer
 checks the source pin, schema and all 50 cases. Routine tests and installed
 fixture runners read committed data without starting Julia.
+
+## Standalone triality characters
+
+`unipotent-characters-triality.json` has six complete records from the same
+pinned public MIT fork: adjoint ³D₄, simply connected ³D₄sc and ³gpin₈, each
+with both graph orientations. Orientation one squares the complete named
+Frobenius matrix. Integral root/coroot matrices, ambient Frobenius and forward
+simple-root action identify the forms, including ³gpin₈'s two central directions.
+
+The schema `chevie-unipotent-characters-triality-v1` preserves exact generic
+and fake polynomials, names, a/A, eigenvalues, actual/almost Harish–Chandra
+series and complete Fourier families. The `harishChandra` parameter copies
+the source relative Weyl-character vector and inducing cuspidal name,
+normalizing the empty principal name to `Id`. `sourceCharacterParameters`
+retains the literal source pairs; the rank-zero relative character is `[1]`.
+Family blocks are ordered by their least global index, preserving each
+block's source member order. In particular C₂ keeps `[6,3,2,7]`, its literal
+local labels and special/cospecial index 6. `sourceFamilyOrder` records the
+unmodified source grouping.
+
+All 96 generic/fake polynomials use the common canonical exact Laurent schema
+and compare 234 nonzero coefficients. Numeric controls q=2,3,4,5,8,9 explicitly
+cover characteristic two and odd fields; source symbolic and numeric degrees
+must agree before export. Metadata itself has no defining-prime argument.
+The exporter calls the character API directly and builds no Green table.
+Separate earlier triality value fixtures check the exact identity degrees in
+p=0,2,3,5. The first standalone construction runs with Weyl, Springer and
+Green-table access blocked, before the metadata cache is populated.
+
+```sh
+CHEVIE_JULIA_PROJECT=/path/to/pinned-fork npm run fixtures:triality-characters
+```
+
+For a warm reference process, include
+`scripts/oracles/unipotent-characters-triality.jl`, save its output and import
+with `npm run fixtures:triality-characters -- --from /path/to/output`. The
+importer checks the pin, schema and all six cases. Normal tests and both
+installed-fixture runners consume the committed coefficients without Julia.

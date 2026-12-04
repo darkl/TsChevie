@@ -47,7 +47,7 @@ export function verifyCharacterCase(api, expected) {
   return verifyCharacterData(api, expected, group);
 }
 
-/** Full metadata and canonical coefficient comparisons, shared by split A/B/C/D, unitary A and order-two D. */
+/** Full metadata and canonical coefficient comparisons, shared by all standalone character providers. */
 export function verifyCharacterData(api, expected, input) {
   const group = input.W ?? input;
   const uc = api.unipotentCharacters(input);
@@ -77,7 +77,12 @@ export function verifyCharacterData(api, expected, input) {
       assert.deepEqual({ ...metadata, parameter }, expectedMetadata);
     } else {
       assert.deepEqual(metadata, expectedMetadata);
-      assert(Object.isFrozen(actual.parameter.parts));
+      if (actual.parameter.kind === 'partition') {
+        assert(Object.isFrozen(actual.parameter.parts));
+      } else {
+        assert.equal(actual.parameter.kind, 'harishChandra');
+        assert(Object.isFrozen(actual.parameter.relativeParameter));
+      }
     }
     assert(Object.isFrozen(actual) && Object.isFrozen(actual.parameter));
     assert(Object.isFrozen(actual.frobeniusEigenvalue));

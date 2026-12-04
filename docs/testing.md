@@ -122,3 +122,14 @@ and global Fourier expansion. Both installed runners replay the complete
 50-case inventory in a default-heap child process. Changes to the shared
 symbol basis also require targeted twisted-D value and projected-Hecke
 regressions to preserve the existing matrix orientation and both column modes.
+
+`test/triality-characters.test.ts` compares every complete standalone triality
+fixture in fast CI: all three forms, both ambient graph orientations, exact
+coefficients, phases, family member order and both series structures. Its first
+construction blocks Weyl, Springer and Green-table access before the metadata
+cache is filled. Additional checks preserve the full central action under an
+integral ambient basis change and compare exact identity degrees with all
+earlier even/odd triality value fixtures. The targeted companion is
+`test/triality-values.test.ts`, which preserves full tables, both column modes,
+preferred Weyl traces and the independent Spaltenstein regressions. Both
+installed fixture runners replay all six metadata cases in their own process.

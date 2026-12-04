@@ -42,26 +42,41 @@ const fakeDegrees = Object.freeze([
   q.pow(7).sub(q.pow(9)).add(q.pow(11)),
   q.pow(3).add(q.pow(9)),
 ]);
-const characterData: TrialityCharacterData = Object.freeze({
-  classNames: names,
-  characterParameters: parameters,
-  fakeDegrees,
-  characters,
-  classSizes: Object.freeze([48n, 16n, 16n, 48n, 48n, 8n, 8n]),
-  order: 192n,
-  // Fake degrees are graded Frobenius traces. Multiplication by the sign
-  // character changes det(1-q*wF) to the kernel's det(q-wF) convention.
-  gradedRegular: Object.freeze(
-    names.map((_, c) =>
-      fakeDegrees
-        .reduce((sum, f, i) => sum.add(f.mul(characters[i][c])), ZERO)
-        .mul(characters[1][c]),
-    ),
-  ),
-});
+let characterData: TrialityCharacterData | undefined;
+
+/**
+ * Preferred graded Frobenius traces for the seven principal almost characters.
+ * Standalone metadata reads these exact polynomials directly; its eighth,
+ * nonprincipal almost-character slot has fake degree zero.
+ */
+export function trialityFakeDegrees(): readonly LaurentPolynomial[] {
+  return fakeDegrees;
+}
 
 /** Preferred extensions on the seven triality Weyl-coset classes, in CHEVIE order. */
 export function trialityCharacterData(): TrialityCharacterData {
+  if (characterData !== undefined) {
+    return characterData;
+  }
+
+  characterData = Object.freeze({
+    classNames: names,
+    characterParameters: parameters,
+    fakeDegrees,
+    characters,
+    classSizes: Object.freeze([48n, 16n, 16n, 48n, 48n, 8n, 8n]),
+    order: 192n,
+    // Fake degrees are graded Frobenius traces. Multiplication by the sign
+    // character changes det(1-q*wF) to the kernel's det(q-wF) convention.
+    gradedRegular: Object.freeze(
+      names.map((_, c) =>
+        fakeDegrees
+          .reduce((sum, f, i) => sum.add(f.mul(characters[i][c])), ZERO)
+          .mul(characters[1][c]),
+      ),
+    ),
+  });
+
   return characterData;
 }
 

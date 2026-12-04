@@ -20,6 +20,14 @@ const characters=values.unipotentCharacters(api.rootdatum('sl',3));
 assert.deepEqual(characters.characters.map(c=>c.name),['111','21','3']);
 assert.deepEqual(characters.characters.map(c=>c.degree.evaluate(2).toBigInt()),[8n,6n,1n]);
 assert.equal(characters.families[1].fourier[0][0].toString(),'1');
+const trialityInput=api.rootdatum('3D4sc');
+const trialityCharacters=values.unipotentCharacters(trialityInput);
+assert.equal(trialityCharacters.coset,trialityInput);
+assert.equal(trialityCharacters.group,trialityInput.W);
+assert.deepEqual(trialityCharacters.harishChandraSeries.map(s=>s.characterIndices.length),[6,1,1]);
+assert.deepEqual(trialityCharacters.almostHarishChandraSeries.map(s=>s.characterIndices.length),[7,1]);
+assert.deepEqual(trialityCharacters.characters[7].parameter,{kind:'harishChandra',cuspidalName:'{}^3D_4[-1]',relativeParameter:[1]});
+assert.equal(trialityCharacters.characters[7].degree.evaluate(2).toBigInt(),196n);
 assert.equal(api.cyclotomicGreenTable,values.cyclotomicGreenTable);
 assert.equal(api.cyclotomicUnipotentValues,values.cyclotomicUnipotentValues);
 const W=new api.Coxeter('B',3);
@@ -301,7 +309,7 @@ if(parameter.kind==='partition') {
   const parts:readonly number[]=partition.parts;
   // @ts-expect-error Character parameters are immutable.
   partition.parts.push(1);
-} else {
+} else if(parameter.kind==='symbol') {
   const symbolParameter:import('tschevie/unipotent').SymbolCharacterParameter=parameter;
   const normalizedSymbol:import('tschevie').ClassicalSymbol=symbolParameter.symbol;
   const constituent:0|1|undefined=normalizedSymbol.degeneracy;
@@ -309,6 +317,17 @@ if(parameter.kind==='partition') {
   normalizedSymbol.degeneracy=1;
   // @ts-expect-error Symbol parameters have rows rather than partition parts.
   symbolParameter.parts;
+} else {
+  const induction:import('tschevie').HarishChandraCharacterParameter=parameter;
+  const exportedInduction:import('tschevie/unipotent').HarishChandraCharacterParameter=induction;
+  const relativeParameter:readonly number[]=exportedInduction.relativeParameter;
+  const cuspidalName:string=induction.cuspidalName;
+  // @ts-expect-error Relative Weyl-character parameters are immutable.
+  induction.relativeParameter.push(1);
+  // @ts-expect-error Harish-Chandra parameters carry a relative label rather than symbol rows.
+  induction.symbol;
+  // @ts-expect-error Harish-Chandra parameters carry a relative label rather than partition parts.
+  induction.parts;
 }
 const bcCharacter:import('tschevie').UnipotentCharacter<import('tschevie').SymbolCharacterParameter> = {
   ...character,

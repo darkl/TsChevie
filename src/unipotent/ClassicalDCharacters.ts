@@ -14,10 +14,12 @@ import {
   symbolEigenvalue,
   symbolFamilyDegrees,
 } from './ClassicalCharacterData.js';
+import { TrialityUnipotentCharacterProvider } from './TrialityUnipotentCharacters.js';
 import { TwistedDUnipotentCharacterProvider } from './TwistedDUnipotentCharacters.js';
 import { partitionName } from './PartitionNames.js';
 import type {
   SymbolCharacterParameter,
+  HarishChandraCharacterParameter,
   UnipotentCharacter,
   UnipotentCharacterFamily,
   UnipotentCharacterProvider,
@@ -169,22 +171,22 @@ export class ClassicalDCharacterProvider
 }
 
 /**
- * Select split or order-two D characters across central isogenies. Diagram
+ * Select split, order-two and triality D characters across central isogenies. Diagram
  * numbering is transported once; the public record retains the full ambient
  * Frobenius, including its independent action on the central torus.
  */
 export function classicalDCharacterProvider(
   group: RootDatum,
   coset?: RootDatumCoset,
-): UnipotentCharacterProvider<SymbolCharacterParameter> {
+): UnipotentCharacterProvider<SymbolCharacterParameter | HarishChandraCharacterParameter> {
   const indices = group.components[0].indices;
 
   if (coset === undefined || indices.every((root) => coset.phi[root] === root)) {
     return new ClassicalDCharacterProvider(group);
   }
 
-  // Canonical D_n swaps its two fork nodes. D4 also has conjugate arm
-  // transpositions; list the moved arms first to transport the cuspidal Levi.
+  // D4 arm frames normalize its involutions and both triality orientations.
+  // Retain the chosen frame to transport the cuspidal Levi to the input roots.
   const orders = [indices];
 
   if (indices.length === 4) {
@@ -200,7 +202,19 @@ export function classicalDCharacterProvider(
     ) {
       return new TwistedDUnipotentCharacterProvider(group, order);
     }
+
+    if (
+      order.length === 4 &&
+      coset.phi[order[0]] === order[1] &&
+      coset.phi[order[1]] === order[3] &&
+      coset.phi[order[3]] === order[0] &&
+      coset.phi[order[2]] === order[2]
+    ) {
+      return new TrialityUnipotentCharacterProvider(group, order);
+    }
   }
 
-  throw new RangeError('D character metadata supports split and order-two diagram actions');
+  throw new RangeError(
+    'D character metadata supports split, order-two and triality diagram actions',
+  );
 }

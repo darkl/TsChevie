@@ -58,7 +58,7 @@ integral change of ambient basis preserving the paired roots and coroots.
 ## Unipotent character records
 
 `unipotentCharacters` and `UnipotentCharacters` expose rank-general split A/B/C/D,
-unitary A and order-two D records: character labels, partition/symbol parameters, exact generic
+unitary A, order-two D and triality records: character labels, family parameters, exact generic
 and fake degrees, a/A-values, Frobenius eigenvalues, actual/almost
 Harish–Chandra series and exact Fourier families. Unitary singleton families retain
 their Fourier signs; B/C/D uses nontrivial symbol-family blocks. All isogenies and
@@ -99,6 +99,14 @@ checks the first actual cuspidal series (185/1), the distinct almost series
 (150/36) and a nonsymmetric 16-character Fourier family. Rank-ten metadata is
 computed with Green, Weyl-table and global Fourier expansion blocked. See
 [order-two D character conventions](unipotent-characters.md#order-two-d-characters).
+Triality has six complete character cases: adjoint ³D₄, simply connected ³D₄sc
+and ³gpin₈, each with both graph orientations. They compare 48 character
+records, 96 generic/fake polynomials and 234 nonzero exact coefficients, plus
+degree specializations at q=2,3,4,5,8,9. The six-character G₂ principal series
+and both actual cuspidal series retain their distinct almost-series indices.
+Ambient-basis changes and the earlier even/odd value fixtures check retained
+lattices, Frobenius and exact identity degrees. See
+[triality character conventions](unipotent-characters.md#triality-characters).
 Other classical twists and products retain separate matrix entries;
 ICCTable remains a separate API stage.
 

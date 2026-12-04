@@ -2,6 +2,13 @@ import { runInstalledFixtureBatches } from './fixture-consumer.mjs';
 
 await runInstalledFixtureBatches([
   {
+    name: 'triality-characters',
+    source: `import * as api from 'tschevie';
+import {verifyTrialityCharacterFixtures} from './fixtures/verify-triality-characters.mjs';
+console.log('Installed triality characters passed: ' + JSON.stringify(verifyTrialityCharacterFixtures(api)));
+`,
+  },
+  {
     name: 'twisted-d-characters',
     source: `import * as api from 'tschevie';
 import {verifyTwistedDCharacterFixtures} from './fixtures/verify-twisted-d-characters.mjs';

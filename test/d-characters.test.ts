@@ -213,10 +213,7 @@ it('agrees coefficient by coefficient with the checked identity value column', (
   );
 });
 
-it('keeps split D Coxeter inputs cached and triality character metadata explicit', () => {
+it('keeps split D Coxeter inputs cached', () => {
   const W = new api.Coxeter('D', 4);
   expect(api.unipotentCharacters(W)).toBe(api.unipotentCharacters(W.datum));
-  expect(() => api.unipotentCharacters(api.rootdatum('3D4'))).toThrow(
-    /split and order-two diagram actions/,
-  );
 });
