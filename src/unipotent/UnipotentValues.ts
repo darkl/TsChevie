@@ -25,6 +25,7 @@ import type {
   UnipotentFamily,
   UnipotentValueProvider,
   UnipotentClass,
+  UnipotentClassMetadata,
   SpringerSeries,
   ValueRowParameters,
 } from './UnipotentFamily.js';
@@ -63,7 +64,8 @@ const providers = new WeakMap<UnipotentClasses, Family>();
 /**
  * Unipotent classes for one supported root datum and a fixed characteristic.
  * A torus has the single identity class with empty partition and dimension zero.
- * Split and unitary A include all isogenies. B/C/D expose Springer, closure and rational-class
+ * Split A exposes Springer, closure and field-aware rational-class metadata across isogenies.
+ * Unitary A includes geometric records across isogenies. B/C/D expose Springer, closure and rational-class
  * metadata for their supported forms, including every isogeny in characteristic two.
  * In odd characteristic, C includes Sp/PSp/CSp, B includes connected-center forms,
  * and D includes connected-center forms and SO. Semisimple Spin and half-spin also
@@ -142,13 +144,88 @@ export class UnipotentClasses {
     Object.freeze(this);
   }
 
+  private fieldMetadata(size: number | bigint): UnipotentClassMetadata {
+    const field = finiteField(size, this.characteristic);
+    const provider = providers.get(this)!;
+
+    if (provider.classMetadataAt === undefined) {
+      throw new RangeError('Field-dependent class metadata is unavailable for this family');
+    }
+
+    return provider.classMetadataAt(field);
+  }
+
   /**
-   * Generalized Springer correspondence for supported B/C/D forms, order-two D and triality twists.
+   * Frobenius-stable generalized Springer series over F_q for split type A.
+   * The full geometric record and component-character indices are retained;
+   * a central character of order d survives precisely when d divides q-1.
+   * q is a prime power compatible with this record's defining characteristic.
+   * Construction uses the cyclic correspondence independently of Green and ICC matrices.
+   * @throws RangeError for invalid fields or a family without field-aware metadata.
+   * @example unipotentClasses(rootdatum("sl", 4), 3).springerSeriesAt(3).length; // 2
+   */
+  springerSeriesAt(q: number | bigint): readonly SpringerSeries[] {
+    const series = this.fieldMetadata(q).springerSeries;
+
+    if (series === undefined) {
+      throw new RangeError('Field-dependent Springer metadata is unavailable for this family');
+    }
+
+    return series;
+  }
+
+  /**
+   * Rational classes over F_q for split type A, as [geometric class, generator power].
+   * For a geometric cyclic group C_a, powers 0 through gcd(a,q-1)-1 represent
+   * C_a/(q-1)C_a. They differ from the stable character exponents, which are
+   * multiples of a/gcd(a,q-1). The geometric groups stay unchanged on classes.
+   * q is a prime power compatible with the recorded characteristic.
+   * @throws RangeError for invalid fields or a family without field-aware metadata.
+   * @example unipotentClasses(rootdatum("sl", 4), 3).rationalClassesAt(3).slice(-2); // [[4,0],[4,1]]
+   */
+  rationalClassesAt(
+    q: number | bigint,
+  ): readonly (readonly [geometricClass: number, componentRepresentative: number])[] {
+    const classes = this.fieldMetadata(q).rationalClasses;
+
+    if (classes === undefined) {
+      throw new RangeError(
+        'Field-dependent rational-class metadata is unavailable for this family',
+      );
+    }
+
+    return classes;
+  }
+
+  /**
+   * CHEVIE rational-class labels over F_q for split type A, parallel to rationalClassesAt(q).
+   * Suffixes label the effective cyclic quotient C_a/(q-1)C_a; geometric
+   * componentClassNames continue to label the full C_a. For an effective C2,
+   * (11) labels the identity coset and (2) its nonidentity coset.
+   * q is a prime power compatible with the recorded characteristic.
+   * @throws RangeError for invalid fields or a family without field-aware metadata.
+   * @example unipotentClasses(rootdatum("sl", 3), 7).rationalClassNamesAt(7).slice(-3); // ["3(1)","3(E3)","3(E3^2)"]
+   */
+  rationalClassNamesAt(q: number | bigint): readonly string[] {
+    const names = this.fieldMetadata(q).rationalClassNames;
+
+    if (names === undefined) {
+      throw new RangeError(
+        'Field-dependent rational-class metadata is unavailable for this family',
+      );
+    }
+
+    return names;
+  }
+
+  /**
+   * Geometric generalized Springer correspondence for split A, supported B/C/D forms and D twists.
    * Each series lists its relative Cartan matrix, cuspidal Levi, central character and
    * local systems in relative Weyl-character order (preferred extensions for twisted D).
    * relativeFrobenius records the forward permutation on relative simple roots. All indices are zero based.
+   * Split A includes all reduced geometric central characters; springerSeriesAt(q) selects stable ones.
    * Computed directly from the family's local-system correspondence.
-   * @throws RangeError for A/G2, odd-characteristic split/order-two Spin/half-spin, or other forms
+   * @throws RangeError for unitary A/G2, odd-characteristic split/order-two Spin/half-spin, or other forms
    * whose Springer metadata is unavailable.
    * @example unipotentClasses(rootdatum("sp", 4), 2).springerSeries.length; // 2
    */
@@ -166,9 +243,9 @@ export class UnipotentClasses {
    * Immediate closure inclusions: closureCovers[i] lists classes whose closures
    * immediately contain class i. Indices refer to classes, and each row is sorted.
    * Characteristic-two epsilon parameters and distinct very-even classes are retained.
-   * Available for supported B/C/D forms, including odd Spin and half-spin.
+   * Available for split A and supported B/C/D forms, including odd Spin and half-spin.
    * The order is on geometric classes.
-   * @throws RangeError for A/G2 or other forms whose closure metadata is unavailable.
+   * @throws RangeError for unitary A/G2 or other forms whose closure metadata is unavailable.
    * @example unipotentClasses(rootdatum("sp", 4), 2).closureCovers.length; // 5
    */
   get closureCovers(): readonly (readonly number[])[] {
@@ -182,12 +259,13 @@ export class UnipotentClasses {
   }
 
   /**
-   * Rational unipotent class indices [geometric class, component conjugacy class] for supported B/C/D.
+   * Rational unipotent class indices [geometric class, component representative] for split A and supported B/C/D.
+   * Split A uses formal q=1; rationalClassesAt(q) selects a finite-field quotient.
    * Twisted inputs retain Frobenius-stable geometric supports. When Frobenius acts
    * nontrivially on a component group, as in odd simply connected triality, the
    * second index selects a representative of an F-twisted component class.
    * Indices address classes and each record's ordinary componentClassNames.
-   * @throws RangeError for A/G2, split/order-two odd Spin/half-spin, or other forms whose rational-class
+   * @throws RangeError for unitary A/G2, split/order-two odd Spin/half-spin, or other forms whose rational-class
    * metadata is unavailable.
    */
   get rationalClasses(): readonly (readonly [
@@ -205,7 +283,7 @@ export class UnipotentClasses {
 
   /**
    * Number of rational unipotent classes over F_q in each geometric class.
-   * Available for triality and odd-characteristic Spin/half-spin, including order-two
+   * Available for split type A, triality and odd-characteristic Spin/half-spin, including order-two
    * Spin twists. The result is parallel to classes and counts F-twisted
    * conjugacy classes in the full geometric component groups.
    * q is a prime power within the safe integer range, compatible with the recorded
@@ -230,6 +308,7 @@ export class UnipotentClasses {
   /**
    * Labels parallel to rationalClasses, with component suffixes distinguishing the retained rational classes.
    * These labels follow the same component and class order as the checked CHEVIE metadata.
+   * Split A uses formal q=1; rationalClassNamesAt(q) selects quotient labels at a finite field.
    * Available for the same forms as rationalClasses.
    * @throws RangeError when this family lacks checked rational-class metadata.
    */

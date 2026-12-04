@@ -374,3 +374,12 @@ reuses the supported twisted half-spin Green inputs and generic Spin ICC
 normalization. Jean Michel, Frank Luebeck and Goetz Pfeiffer's 1994–2001 notice
 is preserved. The [oracle inventory](oracles.md#kernel-preserving-half-spin-icc)
 records the normalized source path and its native diagnostic separately.
+
+Split type-A class metadata follows MIT `Ucl.jl` and `tbl/weyla.jl` at public
+revision `a0a6890387c924be4e12cf6857c9ede87456be10`, retaining Frank Luebeck and
+Jean Michel's 1992–2001 notice and the 2025 contributor notice. Partition
+dominance uses the shared classical closure routine. Springer supports and
+Levi transport share the pure cyclic type-A correspondence used by ICC;
+field descent uses the cyclic quotient C_a/(q−1)C_a. The
+[exact metadata inventory](oracles.md#split-type-a-class-metadata) records
+literal source labels and exact generator-value character pullbacks.

@@ -237,7 +237,7 @@ it('validates fields, preserves geometric data and freezes descent results', () 
 
   expect(() => unipotentClasses(group, 3).rationalClassCounts(5)).toThrow(/characteristic/);
   expect(() => unipotentClasses(group, 2).rationalClassCounts(2)).toThrow(/unavailable/);
-  expect(() => unipotentClasses(rootdatum('gl', 3)).rationalClassCounts(3)).toThrow(/unavailable/);
+  expect(unipotentClasses(rootdatum('gl', 3)).rationalClassCounts(3)).toEqual([1, 1, 1]);
 });
 
 it('checks regular descent against the full integral root lattice at held-out fields', () => {

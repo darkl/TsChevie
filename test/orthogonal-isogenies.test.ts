@@ -46,7 +46,14 @@ it('leaves unchecked twists and component metadata explicit', () => {
   expect(unipotentClasses(rootdatum('so-', 8), 2).classes).toHaveLength(8);
   expect(unipotentClasses(rootdatum('3D4'), 3).classes).toHaveLength(6);
   expect(unipotentClasses(rootdatum('su', 4), 3).classes).toHaveLength(5);
-  for (const group of [rootdatum('gl', 3), rootdatum('su', 4), rootdatum('G2')]) {
+  const splitA = unipotentClasses(rootdatum('gl', 3), 3);
+  expect(splitA.rationalClasses).toEqual([
+    [0, 0],
+    [1, 0],
+    [2, 0],
+  ]);
+  expect(splitA.rationalClassNames).toEqual(['111', '21', '3']);
+  for (const group of [rootdatum('su', 4), rootdatum('G2')]) {
     const uc = unipotentClasses(group, 3);
     expect(() => uc.rationalClasses).toThrow(/Rational-class metadata/);
     expect(() => uc.rationalClassNames).toThrow(/Rational-class metadata/);

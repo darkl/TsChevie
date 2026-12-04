@@ -5,7 +5,13 @@ import { freezeMatrix } from '../algebra/Matrix.js';
 import type { LaurentPolynomial } from '../algebra/LaurentPolynomial.js';
 import { gcd, safeNumber } from '../algebra/Rational.js';
 import { cartanmat } from '../coxeter/CartanFamilies.js';
-import { cyclicPhaseName, cyclicTypeACenter, cyclicTypeASeries } from './CyclicTypeAData.js';
+import {
+  cyclicTypeAComponentNames,
+  cyclicTypeACenter,
+  cyclicTypeALevi,
+  cyclicTypeALocalSystems,
+  cyclicTypeASeries,
+} from './CyclicTypeAData.js';
 import type { ICCSeriesData, ICCTableOptions } from './ICCTypes.js';
 import { finiteField, type FiniteField } from './FiniteField.js';
 import { typeAEnnola } from './TypeADegrees.js';
@@ -160,54 +166,25 @@ export function typeAICCProvider(
   const { order: d, exponent: k } = selected;
   const data = typeAICCData(n, d, conventions);
   const classPartitions = Object.freeze(uc.classes.map((c) => c.partition));
-  const classesByPartition = new Map(classPartitions.map((parts, i) => [parts.join(','), i]));
-  const localSystems: Array<readonly [number, number]> = [];
-  const rowNames: string[] = [];
+  const localSystems = cyclicTypeALocalSystems(uc.classes, selected);
+  const rowNames = Object.freeze(
+    localSystems.map(([c, a], i) => {
+      const support = uc.classes[c];
 
-  for (let i = 0; i < selected.partitions.length; i++) {
-    let geometricClass = 0;
-
-    if (n > 1) {
-      const partition = selected.partitions[i].map((part) => d * part);
-      const support = classesByPartition.get(partition.join(','));
-
-      if (support === undefined) {
-        throw new Error('Type-A ICC support is absent from the geometric classes');
+      if (support.dimBu !== data.dimBu[i]) {
+        throw new Error('Type-A ICC support has a different Springer dimension');
       }
 
-      geometricClass = support;
-    }
+      let name = support.name;
 
-    const support = uc.classes[geometricClass];
+      if (d > 1) {
+        name += `^(${cyclicTypeAComponentNames(support.componentGroupOrder).characters[a]})`;
+      }
 
-    if (support.dimBu !== data.dimBu[i]) {
-      throw new Error('Type-A ICC support has a different Springer dimension');
-    }
-
-    const componentOrder = support.componentGroupOrder;
-    const phase = (componentOrder / d) * k;
-    let componentCharacter = phase;
-    let characterName = cyclicPhaseName(componentOrder, phase);
-
-    // CHEVIE represents the order-two component as W(A1): sign precedes
-    // trivial. Larger cyclic components use phase exponents starting at zero.
-    if (componentOrder === 2) {
-      componentCharacter = 1 - phase;
-      characterName = '11';
-    }
-
-    let name = support.name;
-
-    if (phase !== 0) {
-      name += `^(${characterName})`;
-    }
-
-    localSystems.push(Object.freeze([geometricClass, componentCharacter] as const));
-    rowNames.push(name);
-  }
-
-  const simpleRoots = uc.group.components[0]?.indices ?? [];
-  const levi = Object.freeze(simpleRoots.filter((_, i) => (i + 1) % d !== 0).sort((a, b) => a - b));
+      return name;
+    }),
+  );
+  const levi = cyclicTypeALevi(uc.group, d);
   const centralCharacter: CentralCharacterValue[] = [];
 
   if (n > 1) {

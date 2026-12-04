@@ -2,6 +2,12 @@ import { runInstalledFixtureBatches } from './fixture-consumer.mjs';
 
 await runInstalledFixtureBatches([
   {
+    name: 'a-class-metadata',
+    source: `import * as aClassAPI from 'tschevie';
+import { verifyAClassFixtures } from './fixtures/verify-a-class-metadata.mjs';
+console.log('Installed split A class metadata passed: ' + JSON.stringify(verifyAClassFixtures(aClassAPI)));`,
+  },
+  {
     name: 'icc-half-spin-twisted',
     source: `import * as api from 'tschevie';
 import { verifyICCHalfSpinTwistedFixtures } from './fixtures/verify-icc-half-spin-twisted.mjs';

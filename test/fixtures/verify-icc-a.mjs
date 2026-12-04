@@ -135,8 +135,15 @@ export function verifyICCACase(
   assert.deepEqual(t.group.simpleroots, entry.simpleRoots);
   assert.deepEqual(t.group.simplecoroots, entry.simpleCoroots);
   assert.deepEqual(t.coset?.F ?? identity(t.group.rank), entry.F);
+  assert.equal(t.uc.classes.length, entry.geometricClasses.length);
   if (classFields === undefined) {
-    assert.deepEqual(t.uc.classes, entry.geometricClasses);
+    // Earlier ICC inventories record the geometric fields available at export.
+    // Compare every recorded field; later component labels have their own
+    // complete class-metadata oracle inventory.
+    const recorded = t.uc.classes.map((c, i) =>
+      Object.fromEntries(Object.keys(entry.geometricClasses[i]).map((key) => [key, c[key]])),
+    );
+    assert.deepEqual(recorded, entry.geometricClasses);
   } else {
     const project = (c) => Object.fromEntries(classFields.map((key) => [key, c[key]]));
     assert.deepEqual(t.uc.classes.map(project), entry.geometricClasses.map(project));

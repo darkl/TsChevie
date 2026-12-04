@@ -1402,3 +1402,37 @@ isolated default-heap processes. Ordinary tests are Julia-free; the explicit
 exporter reuses a warm reference process and a fresh ICC cache per input.
 See the [ICC guide](icc.md#kernel-preserving-half-spin-involutions) for relative
 frames, caller indices and field selection.
+
+## Split type-A class metadata
+
+`split-a-class-metadata.json` records 92 inputs through degree 12: GL/PGL/SL,
+eight intermediate quotients, a coupled central extension, direct central tori,
+central inversion, integral basis changes and reordered simple roots. The
+pinned MIT Chevie.jl revision is
+`a0a6890387c924be4e12cf6857c9ede87456be10`. Its 1,815 geometric records, 230
+formal Springer series and 314 finite-field branches retain literal class and
+component names, closure covers, relative Cartan matrices, cuspidal Levis,
+central phases and local-system indices. The defining prime is removed from
+the geometric center before the correspondence is selected.
+
+The explicit exporter requests `UnipotentClasses` and component character
+tables, independently of Green and ICC matrices. Field-specific component
+characters are inflated to the geometric group by comparing their exact values
+on a generator. Rational representatives are generator powers in
+C_a/(q−1)C_a, rather than character exponents. Effective quotient labels are
+retained. SL₄(F₃) distinguishes the stable geometric character at exponent 2
+from the nonidentity rational coset represented by power 1; SL₃(F₇) and
+SL₄/μ₂ at q=5 pin the regular splitting and surviving nonprincipal A₁ series.
+The type-A symbol defect is represented by zero and a missing almost
+Harish–Chandra correspondence by null. All indices are zero based.
+
+```sh
+CHEVIE_JULIA_PROJECT=/path/to/pinned/Chevie.jl npm run fixtures:a-class-metadata
+npm run fixtures:a-class-metadata -- --from /path/to/classes.ndjson
+npm test -- test/a-class-metadata.test.ts
+```
+
+Routine tests and both installed-fixture runners replay the complete inventory
+without Julia. The field-aware class API retains the original root datum and
+ambient Frobenius. The coverage matrix tracks unitary and torus metadata
+separately.

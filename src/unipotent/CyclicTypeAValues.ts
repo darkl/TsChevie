@@ -3,7 +3,7 @@
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { partitionName } from './PartitionNames.js';
 import {
-  cyclicPhaseName,
+  cyclicTypeAComponentNames,
   cyclicTypeACenter,
   cyclicTypeASeries,
   type CyclicTypeASeries,
@@ -114,15 +114,7 @@ export class CyclicTypeAValues extends RationalValueProvider implements Unipoten
           return name;
         }
 
-        if (order === 2) {
-          if (a === 0) {
-            return `${name}(11)`;
-          }
-
-          return `${name}(2)`;
-        }
-
-        return `${name}(${cyclicPhaseName(order, a)})`;
+        return `${name}(${cyclicTypeAComponentNames(order).classes[a]})`;
       }),
     );
 

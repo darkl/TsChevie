@@ -91,6 +91,8 @@ class records, character records and ICC data. Implemented family algorithms
 are rank-general; the tables distinguish supported APIs and checked ranks.
 Complete value tables grow rapidly with rank.
 
+- [Unipotent classes](docs/unipotent-data.md): geometric records, Springer metadata,
+  closure covers and field-aware rational labels.
 - [Intersection-cohomology matrices](docs/icc.md): classical isogenies and supported twists,
   stable Springer series, exact transitions, pairings and indexing.
 - [Root data](docs/root-data.md): lattice conventions, named forms including GSpin,

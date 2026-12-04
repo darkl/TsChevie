@@ -44,7 +44,7 @@ export interface UnipotentClass {
   readonly componentGroupCenterInvariantFactors?: readonly number[];
   /** Even Jordan blocks with epsilon=0 in characteristic-two B/C/D, one entry per paired block; absent otherwise. */
   readonly epsilonZeroParts?: readonly number[];
-  /** CHEVIE component conjugacy-class labels; present for B/C/D forms with verified Springer metadata. The trivial label is empty. */
+  /** CHEVIE component conjugacy-class labels; present for type A and B/C/D forms with verified component metadata. The trivial label is empty. */
   readonly componentClassNames?: readonly string[];
   /** CHEVIE irreducible component-character labels, indexing Springer local systems; absent for current split/order-two odd-characteristic Spin and half-spin. */
   readonly componentCharacterNames?: readonly string[];
@@ -68,7 +68,7 @@ export interface SpringerSeries {
   readonly relativeFrobenius?: readonly number[];
   /** Simple-root indices of the cuspidal Levi, in the input root datum. */
   readonly levi: readonly number[];
-  /** Difference of row lengths in the Lusztig–Spaltenstein symbol. */
+  /** Difference of row lengths in the Lusztig–Spaltenstein symbol; zero for type A. */
   readonly defect: number;
   /** Values on CHEVIE's fixed simply-connected central generators, before isogeny descent. */
   readonly centralCharacter: readonly CentralCharacterValue[];
@@ -149,6 +149,8 @@ export interface ValueRowParameters {
 export interface UnipotentFamily<P = ValuePolynomial> {
   readonly geometricClasses: readonly UnipotentClass[];
   readonly classMetadata?: UnipotentClassMetadata;
+  /** Field-aware metadata preserving full geometric indices; implemented for split type A. */
+  classMetadataAt?(field: FiniteField): UnipotentClassMetadata;
   /** Select table operations, optionally fixing a finite-field branch while keeping the polynomial variable formal. */
   valueProvider(field?: FiniteField): UnipotentValueProvider<P>;
   /** Construct one ICC series from cached factors without constructing value tables. */

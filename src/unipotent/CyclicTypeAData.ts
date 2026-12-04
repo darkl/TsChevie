@@ -1,6 +1,7 @@
 // Cyclic Springer conventions follow MIT Chevie.jl tbl/weyla.jl and weyl2a.jl.
 // Frank Luebeck & Jean Michel (C) 1992--2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import type { UnipotentClass } from './UnipotentFamily.js';
 import type { Matrix } from '../algebra/Matrix.js';
 import { gcd } from '../algebra/Rational.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
@@ -127,4 +128,92 @@ export function cyclicPhaseName(order: number, exponent: number): string {
   }
 
   return `E${n}^${k}`;
+}
+
+/** Ordinary cyclic-component conjugacy classes and irreducible characters. */
+export interface CyclicTypeAComponentNames {
+  readonly classes: readonly string[];
+  readonly characters: readonly string[];
+}
+
+const componentNames = new Map<number, CyclicTypeAComponentNames>();
+
+/**
+ * CHEVIE labels for C_a. C1 has an empty class name and character Id;
+ * C2 uses A1 class order (identity, reflection) and character order (sign, trivial).
+ * Larger cyclic groups use generator powers and character exponents starting at zero.
+ */
+export function cyclicTypeAComponentNames(order: number): CyclicTypeAComponentNames {
+  const cached = componentNames.get(order);
+
+  if (cached !== undefined) {
+    return cached;
+  }
+
+  let classes: string[];
+  let characters: string[];
+
+  if (order === 1) {
+    classes = [''];
+    characters = ['Id'];
+  } else if (order === 2) {
+    classes = ['11', '2'];
+    characters = ['11', '2'];
+  } else {
+    classes = Array.from({ length: order }, (_, k) => cyclicPhaseName(order, k));
+    characters = [...classes];
+  }
+
+  const result = Object.freeze({
+    classes: Object.freeze(classes),
+    characters: Object.freeze(characters),
+  });
+  componentNames.set(order, result);
+
+  return result;
+}
+
+/**
+ * Inflate a primitive central character onto its geometric component supports d*mu.
+ * Local-system indices use the full geometric C_a character table, including
+ * C2's sign/trivial reversal. These are character indices, not rational class powers.
+ * The returned pairs follow partitions of the relative degree n/d.
+ */
+export function cyclicTypeALocalSystems(
+  classes: readonly UnipotentClass[],
+  series: CyclicTypeASeries,
+): readonly (readonly [number, number])[] {
+  const byPartition = new Map(classes.map((c, i) => [c.partition.join(','), i]));
+
+  return Object.freeze(
+    series.partitions.map((partition) => {
+      let support = 0;
+
+      if (series.degree * series.order !== 1) {
+        const found = byPartition.get(partition.map((part) => series.order * part).join(','));
+
+        if (found === undefined) {
+          throw new Error('Type-A Springer support is absent from the geometric classes');
+        }
+
+        support = found;
+      }
+
+      const order = classes[support].componentGroupOrder;
+      let character = (order / series.order) * series.exponent;
+
+      if (order === 2) {
+        character = 1 - character;
+      }
+
+      return Object.freeze([support, character] as const);
+    }),
+  );
+}
+
+/** Cuspidal A_(d-1) blocks, transported to sorted simple-root indices of the input datum. */
+export function cyclicTypeALevi(group: RootDatum, order: number): readonly number[] {
+  const roots = group.components[0]?.indices ?? [];
+
+  return Object.freeze(roots.filter((_, i) => (i + 1) % order !== 0).sort((a, b) => a - b));
 }

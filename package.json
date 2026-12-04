@@ -62,6 +62,7 @@
     "test:fixtures": "node scripts/test-fixtures.mjs",
     "fixtures:generate": "node scripts/generate-oracle-fixtures.mjs",
     "test:docs": "node scripts/test-documentation.mjs",
+    "fixtures:a-class-metadata": "node scripts/generate-a-class-metadata-fixtures.mjs",
     "fixtures:classes": "node scripts/generate-class-fixtures.mjs",
     "fixtures:classical-metadata": "node scripts/generate-classical-metadata-fixtures.mjs",
     "fixtures:orthogonal": "node scripts/generate-orthogonal-fixtures.mjs",

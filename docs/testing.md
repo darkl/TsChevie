@@ -223,3 +223,12 @@ relative B₂ from the split C₂ convention, retain geometric component indices
 validate stable odd-field catalogs, and check paired basis changes, central
 tori and cache/laziness behavior in both request orders. The complete small
 inventory runs in fast CI and both installed-fixture entry points without Julia.
+
+`test/a-class-metadata.test.ts` replays the complete split-A metadata inventory
+through `unipotentClasses`, including every formal series, closure cover,
+component label and finite-field branch. The first metadata construction blocks
+Green, value and ICC factorization. Independent SL₄(F₃) coset checks distinguish
+rational generator powers from inflated character exponents. Both installed
+runners use the same exact checks in an isolated default-heap process; normal
+tests never start Julia. Existing type-A ICC and value fixtures retain all
+coefficient comparisons after sharing the pure support and Levi mapping.
