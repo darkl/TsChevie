@@ -115,8 +115,8 @@ Ambient-basis changes and the earlier even/odd value fixtures check retained
 lattices, Frobenius and exact identity degrees. See
 [triality character conventions](unipotent-characters.md#triality-characters).
 Other classical twists and products retain separate matrix entries.
-Split/unitary A and split B/C also provide ICC transition and pairing matrices;
-see the [ICC guide](icc.md).
+Standalone ICC support is recorded separately below and in the
+[ICC guide](icc.md).
 
 ## Intersection-cohomology matrices
 
@@ -128,14 +128,16 @@ adds SO⁻/PSO⁻/Spin⁻ and central-torus extensions with preferred Weyl exten
 Triality ³D₄ includes adjoint, simply connected and ³gpin₈ in both characteristic
 branches and graph orientations, retaining full geometric component indices.
 Kernel-preserving D₄ half-spin involutions include the faithful B₂ series in
-odd characteristic, with the original lattice and geometric indices retained. A defining-characteristic class record removes the central prime
-part in type A. B/C/D uses its odd-characteristic or characteristic-two Springer
-catalog, with source A₁ ordering and geometric component indices. A constructor
-field selects or validates the Frobenius-stable series catalog, including
-odd-rank Spin's C₄ q\*graph action, while
-coefficients remain symbolic. Geometric component indices, the input lattice
-and ambient Frobenius are retained. The [ICC guide](icc.md) explains formal-default
-catalogs, relative Frobenius, matrix orientation and the nonprincipal pairing scale.
+odd characteristic. All records retain the input lattice, ambient Frobenius and
+geometric component-character indices, including full Spin groups when the
+reference uses an effective quotient.
+
+A defining-characteristic class record selects the characteristic branch and
+removes the central prime part in type A. A constructor field selects or
+validates the Frobenius-stable series catalog, including odd-rank Spin's C₄
+q\*graph action, while coefficients remain symbolic. The [ICC guide](icc.md)
+explains formal-default catalogs, source A₁ and preferred-extension row order,
+relative Frobenius, matrix orientation and the nonprincipal pairing scale.
 Character and class metadata have their own rows in the
 [API matrix](unipotent-data.md#coverage-matrix).
 
@@ -173,7 +175,7 @@ field-selected labels, described below. Public class-record Springer and rationa
 label getters retain separate matrix entries; half-spin value coverage is listed below.
 Class queries defer Weyl characters and Green computation. See the
 [form-by-form coverage matrix and dependency order](unipotent-data.md) for the
-partial `UnipotentClasses` record and the pending character and ICC APIs.
+partial `UnipotentClasses` record and the separate character and ICC APIs.
 
 ## Committed exact polynomial parity
 
@@ -589,13 +591,13 @@ describes the separate live Julia jobs, saved-output consumers and source pins.
 
 ## Remaining gaps
 
-| Area                             | Remaining scope or dependencies                                                                                                                                                                                                                                                                                         |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Green and unipotent value tables | Characteristic-two ²D unipotent values above rank eight; other twists including Ree groups, exceptional families beyond G₂, pure tori, products with several semisimple factors, and two-variable Green functions                                                                                                       |
-| ICC matrices                     | Families beyond split/unitary A, split B/C/D, odd-characteristic order-two D including kernel-preserving D₄ half-spin, triality D₄ and tori; characteristic-two order-two D and kernel-preserving half-spin ICC; products with several semisimple factors; tracked separately from available character and value tables |
-| Arithmetic and group models      | Multiradical field arithmetic; representations for noncrystallographic and affine groups; nonintegral symmetrizations for Suzuki/Ree `2B2`, `2G2`, `2F4` and general `2I2`                                                                                                                                              |
-| Root data and Frobenius          | Fundamental groups as permutations of the extended Dynkin diagram, minuscule-weight metadata, subtorus complements, centralizers, arbitrary finite-field specializations and downstream Frobenius dispatch                                                                                                              |
-| Further computations             | Character and Hecke tables, KL polynomials and cells, arbitrary reflection subgroups and complex reflection groups                                                                                                                                                                                                      |
+| Area                             | Remaining scope or dependencies                                                                                                                                                                                                                           |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Green and unipotent value tables | Characteristic-two ²D unipotent values above rank eight; other twists including Ree groups, exceptional families beyond G₂, pure tori, products with several semisimple factors, and two-variable Green functions                                         |
+| ICC matrices                     | Characteristic-two order-two D, including kernel-preserving D₄ half-spin; remaining families and twists beyond the supported A/B/C/D and torus cases; products with several semisimple factors. Character, class and value coverage is tracked separately |
+| Arithmetic and group models      | Multiradical field arithmetic; representations for noncrystallographic and affine groups; nonintegral symmetrizations for Suzuki/Ree `2B2`, `2G2`, `2F4` and general `2I2`                                                                                |
+| Root data and Frobenius          | Fundamental groups as permutations of the extended Dynkin diagram, minuscule-weight metadata, subtorus complements, centralizers, arbitrary finite-field specializations and downstream Frobenius dispatch                                                |
+| Further computations             | Character and Hecke tables, KL polynomials and cells, arbitrary reflection subgroups and complex reflection groups                                                                                                                                        |
 
 The [class metadata matrix](unipotent-data.md#coverage-matrix) tracks
 `UnipotentClasses`, `UnipotentCharacters` and `ICCTable` separately by form,

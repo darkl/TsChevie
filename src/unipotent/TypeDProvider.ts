@@ -1,7 +1,7 @@
 // Type D data follow MIT Chevie.jl Symbols.jl, Families.jl and tbl/weyld.jl.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
-import { classicalICCSeries, signedICCNames, signedICCOrder } from './ClassicalICC.js';
+import { classicalICCSeries, signedICCCharacters } from './ClassicalICC.js';
 import { splitDICCCharacters, twistedDICCCharacters } from './TypeDICC.js';
 import type { ICCSeriesData } from './ICCTypes.js';
 import type { FiniteField } from './FiniteField.js';
@@ -137,10 +137,7 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
       );
     }
 
-    let characters = Object.freeze({
-      order: signedICCOrder(series.relativeRank),
-      names: signedICCNames(series.relativeRank),
-    });
+    let characters = signedICCCharacters(series.relativeRank);
 
     if (series.defect === 0) {
       characters = splitDICCCharacters(data.rank);

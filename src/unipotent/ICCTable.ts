@@ -57,22 +57,19 @@ function numericMatrix(matrix: ICCPolynomialMatrix, q: bigint): ICCNumericMatrix
 
 /**
  * Intersection-cohomology transition and pairing matrices for one Springer series.
- * Split and unitary type A include every isogeny and its stable central series;
- * tori have the principal series 0. Split B/C includes PSO/SO/Spin and Sp/PSp/CSp
- * in odd characteristic and characteristic two, with every Springer series.
- * Split D includes PSO/SO/Spin, both half-spin forms and central-torus extensions.
- * Odd-characteristic order-two D includes SO/PSO/Spin and central-torus forms,
- * with preferred extensions and the combined q*graph action on the geometric center.
- * Kernel-preserving D4 half-spin involutions use canonical relative D4/B2 frames
- * with caller-frame Levi indices, central characters and geometric supports.
- * Triality D4 includes adjoint, simply connected and 3gpin8 forms, both graph
- * orientations, odd characteristic and characteristic two.
+ * Split/unitary A, split B/C/D and tori support their stable Springer series.
+ * Supported D twists include odd-characteristic order-two forms (including
+ * kernel-preserving D4 half-spin involutions) and triality in odd characteristic
+ * and characteristic two.
+ * The record preserves the input lattice, ambient Frobenius and geometric
+ * component indices. Preferred relative frames and Levi indices come from the
+ * selected family provider.
  * The stored orientation is P[y][x]: the coefficient of Y_y in X_x. Both axes
  * retain relative Weyl-character order; CHEVIE's formatted display transposes P.
  * L retains CHEVIE's relative-series pairing and omega=P^T*L*P. Its principal
  * type-A diagonal gives the class sizes. B/C retains its component-character
- * pairing and uses the same relative-series q-power convention. Construction shares the
- * Green factorization, independently of Green and unipotent row transforms.
+ * pairing and uses the same relative-series q-power convention. Construction
+ * shares the Green factorization independently of Green and unipotent row transforms.
  */
 export class ICCTable implements ICCIndexing {
   /** Input geometric class record and its defining-characteristic selection. */
@@ -123,19 +120,10 @@ export class ICCTable implements ICCIndexing {
   /**
    * Select an ICC series from a root datum, Coxeter group's adjoint datum or class record.
    * Pass unipotentClasses(group,p) to retain a defining-characteristic choice.
-   * Split/unitary A includes GL/PGL/SL and U/PSU/SU, intermediate isogenies,
-   * integral basis changes and central tori. Split B/C includes connected-center
-   * forms and semisimple Spin, every nonprincipal series and characteristic-two
-   * component refinements. Spin B uses inflated SO characters followed by the
-   * faithful Clifford character z=-1 on covered supports. Split D includes
-   * PSO/SO/Spin, half-spin and central-torus forms through their actual quotient;
-   * degenerate Weyl labels and original geometric component indices are retained.
-   * Odd-characteristic order-two D uses preferred extensions and its relative
-   * graph action for SO/PSO/Spin and central-torus forms. Triality retains the
-   * seven preferred D4-coset characters and full geometric component indices;
-   * characteristic two also has the rank-zero series 1. Odd-characteristic
-   * kernel-preserving D4 half-spin uses its certified paired-root transport,
-   * with a faithful relative B2 series after the principal series.
+   * The principal series is 0; later indices follow the selected family's
+   * stable catalog. Matrix axes use relative Weyl-character order. localSystems
+   * maps those axes to the original geometric class and component-character
+   * indices, independently of the field's rational-class splitting.
    * In type A, options.fieldSize selects stable central characters using q-1 or
    * q+1; omission uses the formal q=1 catalog. B/C validates the chosen field
    * against its fixed characteristic branch. Odd-rank Spin D selects its C4

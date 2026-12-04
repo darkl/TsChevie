@@ -11,7 +11,7 @@ import type { ICCSeriesData } from './ICCTypes.js';
 import type { SpinValueFamily } from './SpinValues.js';
 import type { ClassicalFamilyData } from './ClassicalFamily.js';
 import type { SpinSpringerSeries } from './SpinSpringer.js';
-import { signedICCNames, signedICCOrder } from './ClassicalICC.js';
+import { signedICCCharacters } from './ClassicalICC.js';
 import { spinICCSeries, type SpinICCLabels, type SpinICCConventions } from './SpinICC.js';
 
 const conventions: SpinICCConventions = Object.freeze({
@@ -25,7 +25,7 @@ const conventions: SpinICCConventions = Object.freeze({
 
     return Object.freeze({
       relativeCartan: cartan,
-      characters: Object.freeze({ order: signedICCOrder(rank), names: signedICCNames(rank) }),
+      characters: signedICCCharacters(rank),
       centralCharacter: Object.freeze([Object.freeze({ order: 1, exponent: 0 })]),
     });
   },
@@ -38,10 +38,7 @@ const conventions: SpinICCConventions = Object.freeze({
 
     return Object.freeze({
       relativeCartan: cartan,
-      characters: Object.freeze({
-        order: signedICCOrder(series.relativeRank),
-        names: signedICCNames(series.relativeRank),
-      }),
+      characters: signedICCCharacters(series.relativeRank),
       centralCharacter: Object.freeze([Object.freeze({ order: 2, exponent: 1 })]),
     });
   },

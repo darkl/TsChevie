@@ -63,23 +63,24 @@ console.log(icc.specialize(9).scalar[0][1]);
 -648n
 ```
 
-`scalar[y][x]` is the coefficient of Y_y in X_x. `fieldSize` selects the stable
-series catalog; `specialize` evaluates the polynomials. See the
-[ICC guide](docs/icc.md) for indexing, pairing normalization and isogenies,
-including split B/C/D in both characteristic branches, odd-characteristic order-two D,
-kernel-preserving D₄ half-spin involutions, and triality ³D₄.
+The record contains the transition matrix `scalar` and pairing matrices `L` and
+`omega`, with `omega = scalarᵀ L scalar`. The entry `scalar[y][x]` is the
+coefficient of Y_y in X_x. `fieldSize` selects the stable series catalog;
+`specialize` evaluates the polynomials. The [ICC guide](docs/icc.md) explains
+indexing and normalization; the [coverage table](docs/coverage.md#intersection-cohomology-matrices)
+records supported forms and characteristics.
 
 ## Public namespaces
 
 Import the complete API from `tschevie`, or choose a subpath. Each namespace
 includes ESM exports and TypeScript declarations with editor documentation.
 
-| Namespace            | Main exports                                                                           | Purpose                                                                   |
-| -------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `tschevie`           | All exports below                                                                      | Complete public API                                                       |
-| `tschevie/coxeter`   | `Coxeter`, `bruhat`                                                                    | Finite Coxeter groups, roots and words                                    |
-| `tschevie/rootdata`  | `rootdatum`, `spets`, `torus`                                                          | Paired lattices, isogenies and Frobenius                                  |
-| `tschevie/unipotent` | `unipotentClasses`, `unipotentCharacters`, `iccTable`, `greenTable`, `unipotentValues` | Class and character records, ICC matrices, exact value tables and scalars |
+| Namespace            | Representative exports                                                                             | Purpose                                                          |
+| -------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `tschevie`           | All exports below                                                                                  | Complete public API                                              |
+| `tschevie/coxeter`   | `Coxeter`, `bruhat`                                                                                | Finite Coxeter groups, roots and words                           |
+| `tschevie/rootdata`  | `rootdatum`, `spets`, `torus`                                                                      | Paired lattices, isogenies and Frobenius                         |
+| `tschevie/unipotent` | `unipotentClasses`, `unipotentCharacters`, `iccTable`, `ICCTable`, `greenTable`, `unipotentValues` | Class and character records, ICC matrices and exact value tables |
 
 ## Coverage and conventions
 

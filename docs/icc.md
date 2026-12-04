@@ -525,10 +525,12 @@ are retained, including central actions and integral basis changes.
 Green row transform until it is requested. With D=diag(q^b),
 `SpringerICC.ts` reads P[y,x]=q^(-b_x) X[x,y], L=Y and omega=D⁻¹ M D⁻¹.
 It restores source A₁ order on both axes and groups equal support dimensions.
-`ClassicalICC.ts`, `TypeDICC.ts` and the shared `SpinICC.ts` assembly supply
-metadata and field rules through the
-selected family provider. ICC-first and Green-first requests reuse the same
-solve; standalone ICC constructs neither Green rows nor unipotent values.
+`ClassicalICC.ts` selects signed relative-character axes and names together,
+including the rank-zero Id label and reversed source A₁ order. `TypeDICC.ts`
+keeps split degenerate labels and twisted preferred extensions in their own
+orders. The shared `SpinICC.ts` assembly attaches geometric component pullbacks
+and field rules through the selected family provider. ICC-first and Green-first
+requests reuse the same solve; standalone ICC reads the cached factors directly.
 The [B/C oracle inventory](oracles.md#split-bc-icc-matrices) records its full
 coefficient checks, characteristic branches and independent Spin control.
 The [split-D inventory](oracles.md#split-d-icc-matrices) adds degenerate labels,

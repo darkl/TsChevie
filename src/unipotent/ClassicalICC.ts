@@ -16,30 +16,29 @@ export interface ICCCharacterLabels {
   readonly names: readonly string[];
 }
 
-/** Source A1 order is sign, trivial, opposite to the signed-B1 order. */
-export function signedICCOrder(rank: number): readonly number[] {
-  const order = bipartitions(rank).map((_, i) => i);
+/**
+ * Signed B/C relative characters with source A1 axes and labels selected together.
+ * At rank one the kernel's signed-B order is reversed to sign, trivial (11, 2).
+ * Rank zero has the single label Id; higher ranks retain bipartition order.
+ */
+export function signedICCCharacters(rank: number): ICCCharacterLabels {
+  const parameters = bipartitions(rank);
+  const order = parameters.map((_, i) => i);
+  let names: string[];
 
-  if (rank === 1) {
-    order.reverse();
-  }
-
-  return Object.freeze(order);
-}
-
-/** Relative character labels in the source A1 or bipartition convention. */
-export function signedICCNames(rank: number): readonly string[] {
   if (rank === 0) {
-    return Object.freeze(['Id']);
+    names = ['Id'];
+  } else if (rank === 1) {
+    order.reverse();
+    names = ['11', '2'];
+  } else {
+    names = parameters.map((pair) => `${partitionName(pair[0])}.${partitionName(pair[1])}`);
   }
 
-  if (rank === 1) {
-    return Object.freeze(['11', '2']);
-  }
-
-  return Object.freeze(
-    bipartitions(rank).map((pair) => `${partitionName(pair[0])}.${partitionName(pair[1])}`),
-  );
+  return Object.freeze({
+    order: Object.freeze(order),
+    names: Object.freeze(names),
+  });
 }
 
 /** Add an optional constructor field to an immutable, branch-independent catalog. */
@@ -95,7 +94,7 @@ export function classicalICCSeries(
   }
 
   const relative = data.series[index];
-  const order = characters?.order ?? signedICCOrder(series.relativeRank);
+  const axes = characters ?? signedICCCharacters(series.relativeRank);
   const block = springerICCBlock(
     {
       rank: data.rank,
@@ -105,7 +104,7 @@ export function classicalICCSeries(
       weyl: relative.weyl,
       dimensions: series.localSystems.map(([c]) => data.springer.classes[c].dimBu),
     },
-    order,
+    axes.order,
   );
   const rowNames = Object.freeze(
     labels.localSystems.map(([c, a]) => {
@@ -127,7 +126,7 @@ export function classicalICCSeries(
       centralCharacter: labels.centralCharacter,
       localSystems: labels.localSystems,
       rowNames,
-      columnNames: characters?.names ?? signedICCNames(series.relativeRank),
+      columnNames: axes.names,
       classPartitions: Object.freeze(geometricClasses.map((c) => c.partition)),
       relativeRank: series.relativeRank,
       relativeCartan: labels.relativeCartan,

@@ -16,8 +16,7 @@ import { twistedDCharacterParameters } from './TwistedDCharacters.js';
 import { partitionName } from './PartitionNames.js';
 import {
   iccRelativeFrobenius,
-  signedICCNames,
-  signedICCOrder,
+  signedICCCharacters,
   type ICCCharacterLabels,
 } from './ClassicalICC.js';
 import { spinICCSeries, type SpinICCLabels, type SpinICCConventions } from './SpinICC.js';
@@ -101,10 +100,7 @@ function spinDConventions(twisted: boolean): SpinICCConventions {
   return Object.freeze({
     base: (data: ClassicalFamilyData, index: number): SpinICCLabels => {
       const s = data.springer.series[index];
-      let characters: ICCCharacterLabels = Object.freeze({
-        order: signedICCOrder(s.relativeRank),
-        names: signedICCNames(s.relativeRank),
-      });
+      let characters = signedICCCharacters(s.relativeRank);
       let type: 'B' | 'D' = 'B';
       let phase: SpinPhase = '1';
       let relativeFrobenius: readonly number[] | undefined;
@@ -143,10 +139,7 @@ function spinDConventions(twisted: boolean): SpinICCConventions {
 
       return Object.freeze({
         relativeCartan: relativeCartan(type, s.relativeRank),
-        characters: Object.freeze({
-          order: signedICCOrder(s.relativeRank),
-          names: signedICCNames(s.relativeRank),
-        }),
+        characters: signedICCCharacters(s.relativeRank),
         centralCharacter: centralCharacter(rank, s.phase, true),
       });
     },
@@ -191,8 +184,9 @@ export function halfSpinTwistedICCSeries(
  * SO/PSO local systems inflate before kernel-faithful rows. Even rank records
  * (omega,z); odd rank records the C4 volume omega, with phases +/-i stable
  * at q=1 mod 4 in the split form and q=3 mod 4 for the graph twist.
- * twisted selects preferred extensions and the fork-root permutation. Matrices share the generic Spin ICC and Green caches;
- * geometric component indices stay independent of Frobenius-effective quotients.
+ * twisted selects preferred extensions and the fork-root permutation. Matrices
+ * share the generic Spin ICC and Green caches; geometric component indices stay
+ * independent of Frobenius-effective quotients.
  */
 export function spinDICCSeries(
   group: RootDatum,
