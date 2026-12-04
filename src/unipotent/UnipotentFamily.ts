@@ -64,7 +64,7 @@ export interface SpringerSeries {
   readonly relativeRank: number;
   /** Cartan matrix of the relative Weyl group, retaining its B/C orientation. */
   readonly relativeCartan: Matrix;
-  /** Unscaled Frobenius permutation of relative simple roots for a twisted series; absent for split input. */
+  /** Unscaled Frobenius permutation of relative simple roots; omitted for identity action. */
   readonly relativeFrobenius?: readonly number[];
   /** Simple-root indices of the cuspidal Levi, in the input root datum. */
   readonly levi: readonly number[];
@@ -149,7 +149,7 @@ export interface ValueRowParameters {
 export interface UnipotentFamily<P = ValuePolynomial> {
   readonly geometricClasses: readonly UnipotentClass[];
   readonly classMetadata?: UnipotentClassMetadata;
-  /** Field-aware metadata preserving full geometric indices; implemented for split type A. */
+  /** Field-aware metadata preserving full geometric indices; implemented for split and unitary type A. */
   classMetadataAt?(field: FiniteField): UnipotentClassMetadata;
   /** Select table operations, optionally fixing a finite-field branch while keeping the polynomial variable formal. */
   valueProvider(field?: FiniteField): UnipotentValueProvider<P>;

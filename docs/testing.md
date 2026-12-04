@@ -232,3 +232,13 @@ rational generator powers from inflated character exponents. Both installed
 runners use the same exact checks in an isolated default-heap process; normal
 tests never start Julia. Existing type-A ICC and value fixtures retain all
 coefficient comparisons after sharing the pure support and Levi mapping.
+
+`test/unitary-class-metadata.test.ts` checks every unitary metadata field and
+relative-frame certificate against the committed exact oracle. Its first
+construction blocks Green, value and ICC factorization. Independent cyclic
+coset checks distinguish SU₄(q=5) character exponents from class powers; SU₆
+at q=5/25 exercises distinct stable catalogs and rational splitting. The split-A
+metadata tests remain unchanged apart from their obsolete unsupported-unitary
+boundary assertion. Both installed runners replay all 94 unitary inputs in a
+fresh default-heap process. Targeted existing unitary values and ICC tests keep
+every exact coefficient and both column conventions; no ordinary test starts Julia.

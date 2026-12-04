@@ -14,6 +14,7 @@ sources and fixture regeneration.
 | Split A ICC matrices                | Rank-general split A across isogenies and central tori, every characteristic; geometric/stable Springer catalogs, exact P/L/omega and central-character metadata                                     | 30 connected-center cases plus 50 central-series cases (157 series) through degree 12; full coefficient fixtures, A₁ shifts, defining-characteristic branches, paired lattices, reordered roots and ambient Frobenius                               |
 | Connected-center A values           | Rank-general split GL/PGL and connected-center extensions; symbolic q, exact finite-field values and class sizes                                                                                     | 112 baseline cases plus six GL9/PGL10 cases; 1,062 installed comparisons, including 16,200 higher-degree entries                                                                                                                                    |
 | Disconnected-center A values        | Rank-general split SL and intermediate isogenies; cyclic Frobenius descent, exact cyclotomic half-power Green tables and rational unipotent values                                                   | 40 full symbolic records through degree 10 with GL/PGL controls, both column modes and defining-characteristic branches; SL₃(F₇) splitting, SL₄/μ₂ fusion, paired basis changes and central tori                                                    |
+| Unitary A class metadata            | Rank-general U/SU/PSU and intermediate quotients, all characteristics; formal graph-fixed and finite-field Springer catalogs, dominance covers and exact cyclic rational labels                      | 94 inputs through degree 12, 1,841 geometric records, 129 formal series and 420 field branches; SU₄(q=5), SU₆(q=5,25), defining-prime removal, preferred relative root frames, paired bases, central tori and reordered roots                       |
 | Unitary A ICC matrices              | Rank-general U/SU/PSU and intermediate isogenies in every characteristic, with central tori; stable central series, exact P/L/omega, geometric component pullbacks and relative Frobenius            | 67 inputs/172 series through degree 12; complete matrices through degree 9, nonprincipal higher-degree blocks, defining-prime and field branches, paired lattices, reordered roots and ambient Frobenius                                            |
 | Unitary A values                    | Arbitrary-rank U, SU, PSU and intermediate central quotients, including defining-characteristic branches; exact cyclotomic half-power Green tables and rational unipotent values                     | 68 full symbolic records through dimension 10, both column modes, paired lattices and Frobenius; SU₆ branches q=2,3,4,5 and SU₈ eighth roots of unity                                                                                               |
 | Split B/C ICC matrices              | Rank-general split PSO/SO/Spin and Sp/PSp/CSp; all Springer series in odd characteristic and characteristic two, exact P/L/omega and geometric local-system indices                                  | 70 inputs/122 series: complete matrices at ranks 2–4, all nonprincipal blocks at ranks 5–6 and selected rank-7 controls; 61,215 polynomials/172,690 coefficients, source A₁ order, paired bases, central tori and independent Spin Clifford control |
@@ -144,13 +145,17 @@ Character and class metadata have their own rows in the
 
 ## Geometric class records
 
-Split type A additionally supplies `springerSeries`, dominance `closureCovers`
-and formal rational-class getters. `springerSeriesAt(q)`, `rationalClassesAt(q)`
+Split and unitary A supply `springerSeries`, dominance `closureCovers`
+and formal rational-class getters. Unitary formal q=1 selects graph-fixed series.
+`springerSeriesAt(q)`, `rationalClassesAt(q)`
 and `rationalClassNamesAt(q)` select finite-field metadata while retaining the
 full geometric components. The [class guide](unipotent-data.md#split-type-a-class-metadata)
 explains the different coordinates for component characters and rational classes.
 Its 92 exact metadata fixtures cover GL/SL/PGL and intermediate isogenies through
 degree 12, characteristic-primary centers and integral root-frame controls.
+The separate [unitary inventory](oracles.md#unitary-type-a-class-metadata) checks
+94 inputs and 420 field branches through degree 12, retaining geometric C₄/C₆
+components while their Frobenius-effective quotients and stable characters change.
 
 The class API additionally supports split type A isogenies in all characteristics
 and Sp/PSp/CSp in odd characteristic. Its 102 separate committed oracle cases

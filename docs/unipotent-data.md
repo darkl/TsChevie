@@ -2,7 +2,7 @@
 
 `unipotentClasses` returns immutable geometric class records: a Jordan partition
 or exceptional label, class dimension, Springer-fiber dimension `dimBu`, and the
-order of the geometric centralizer component group. Split A and supported B/C/D forms
+order of the geometric centralizer component group. Split/unitary A and supported B/C/D forms
 also expose `springerSeries`, `closureCovers`, `rationalClasses` and
 `rationalClassNames`. For split/order-two odd-characteristic Spin and half-spin, use the geometric
 records, `closureCovers` and `rationalClassCounts(q)`. Spin B/D value tables also
@@ -86,7 +86,7 @@ All class, component-character, Levi and series indices are zero based.
   exp(2πi·exponent/order), with minimal order and a reduced nonnegative exponent.
 - `closureCovers[i]` lists classes whose closures immediately contain class i,
   in increasing index order. The graph includes the distinct very-even D classes.
-- Split A and B/C/D class records with verified Springer data contain `componentClassNames` and
+- Type-A and B/C/D class records with verified Springer data contain `componentClassNames` and
   `componentCharacterNames`. The trivial group has class label `''` and character
   label `'Id'`. Use these labels to index component classes and characters.
   `componentGroupInvariantFactors` supplies the cyclic
@@ -112,8 +112,8 @@ kernel is characteristic-primary. Closure uses partition dominance in odd
 characteristic and Spaltenstein's epsilon-refined truncated-column criterion
 in characteristic two.
 
-Unitary A and G₂ provide geometric records through `classes`. The coverage
-matrix records their additional metadata dependencies separately.
+G₂ provides geometric records through `classes`. The coverage matrix records
+its additional metadata dependencies separately.
 
 ```js
 import { rootdatum, unipotentClasses } from 'tschevie';
@@ -183,6 +183,59 @@ cyclic characters, independently of Green and ICC factorization. The
 [oracle inventory](oracles.md#split-type-a-class-metadata) describes the exact
 field branches, central quotients and input-frame controls.
 
+## Unitary type-A class metadata
+
+U, SU, PSU and intermediate quotients share the partition and cyclic-component
+algorithms with split A. Unitary Frobenius acts by −q on C_a: rational classes
+form C_a/(q+1)C_a, and central characters of order d are stable when d divides
+q+1. The getters `springerSeries`, `rationalClasses` and `rationalClassNames`
+use the formal q=1 graph-fixed catalog. Their `At(q)` methods select the
+finite-field catalog while the geometric groups on `classes` remain unchanged.
+
+```js
+import { rootdatum, unipotentClasses } from 'tschevie';
+
+const uc = unipotentClasses(rootdatum('su', 6), 5);
+console.log(uc.classes[10].componentGroupOrder);
+console.log(
+  uc.springerSeries.length,
+  uc.springerSeriesAt(5).length,
+  uc.springerSeriesAt(25).length,
+);
+console.log(uc.rationalClassesAt(5).length, uc.rationalClassesAt(25).length);
+console.log(uc.springerSeriesAt(25)[1].localSystems.at(-1)?.join(':'));
+console.log(
+  uc
+    .rationalClassesAt(25)
+    .slice(-2)
+    .map((pair) => pair.join(':'))
+    .join(', '),
+);
+```
+
+```text
+6
+2 6 2
+20 14
+10:3
+10:0, 10:1
+```
+
+Relative Cartan matrices and `relativeFrobenius` use the preferred canonical
+A-chain frame, with a reversed chain for a nontrivial graph action. Rank zero
+and A₁ omit the identity permutation. Cuspidal Levi indices remain in the
+caller's simple-root frame; local-system indices remain in the full geometric
+component-character tables. Closure covers are the same geometric partition
+dominance relation as in split A.
+
+SU₄ at q=5 illustrates the class/character distinction: its regular C₄ has
+stable nontrivial character exponent 2, while the nonidentity rational coset
+has generator power 1. The quotient labels are `4(11)` and `4(2)`; the full
+geometric component retains its four ordinary class and character labels.
+The [unitary metadata oracle inventory](oracles.md#unitary-type-a-class-metadata)
+checks these coordinates, relative frames, defining-prime branches and central
+quotients directly, independently of Green and ICC matrices.
+
 ## Coverage matrix
 
 Algorithms are rank-general; the tested ranks are validation ranges. Existing
@@ -194,9 +247,9 @@ metadata uses A₁ partitions; D class metadata starts at rank 4.
 
 | Family or form                                                      | UnipotentClasses                                                                                                                                               | UnipotentCharacters                                                                 | ICCTable                                                                         | Exact reference evidence and remaining dependency                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tori, including GL₁                                                 | Single identity geometric record implemented; Springer, closure and rational-label getters pending                                                             | Single character Id implemented                                                     | Rank-zero principal series implemented                                           | Exact identity matrices for split and central-inversion tori; empty class partition and relative character Id                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Tori, including GL₁/U₁                                              | Single identity geometric record implemented; Springer, closure and rational-label getters pending                                                             | Single character Id implemented                                                     | Rank-zero principal series implemented                                           | Exact identity matrices for split and central-inversion tori; empty class partition and relative character Id                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | Split A: GL, PGL, SL and intermediate isogenies                     | Geometric records, Springer series, closure covers and field-aware rational labels implemented in every characteristic                                         | Labels, exact degrees, principal series and Fourier families implemented            | All geometric Springer series, exact transitions and stored pairings implemented | ICC: 30 connected-center cases plus 50 cases/157 series through degree 12; primitive phases, defining-prime removal, nonprincipal A₁ shifts, paired lattices and ambient Frobenius; class fixtures in p=0,2,3; character fixtures GL/SL/PGL through A₁₁, intermediate quotients and central extensions; separate exact disconnected-center value fixtures through degree 10; class metadata: 92 inputs, 1,815 geometric records, 230 formal series and 314 field branches through degree 12, with exact geometric character pullbacks and rational generator-power representatives |
-| Unitary A: U, SU, PSU and intermediate quotients                    | Geometric type-A records; public Springer, closure and rational-class metadata pending                                                                         | Labels, degrees, actual/almost series and Fourier signs implemented                 | Stable-series transitions and stored pairings implemented                        | ICC: 67 inputs/172 series through degree 12, including nonprincipal and defining-prime branches, geometric pullbacks and ambient Frobenius; 29 complete character cases through degree 12 and five intermediate quotients; separate 68-record Green/value fixtures retain F-fixed table columns while class records retain geometric component orders                                                                                                                                                                                                                              |
+| Unitary A: U, SU, PSU and intermediate quotients                    | Geometric records, preferred Springer series, closure covers and field-aware rational labels implemented                                                       | Labels, degrees, actual/almost series and Fourier signs implemented                 | Stable-series transitions and stored pairings implemented                        | ICC: 67 inputs/172 series through degree 12, including nonprincipal and defining-prime branches, geometric pullbacks and ambient Frobenius; 29 complete character cases through degree 12 and five intermediate quotients; separate 68-record Green/value fixtures retain F-fixed table columns; class metadata adds 94 inputs, 1,841 geometric records, 129 formal series and 420 field branches through degree 12, with preferred relative frames and full geometric character indices                                                                                           |
 | Split C: Sp, PSp, CSp, odd characteristic                           | Records, Springer and closure implemented separately by form                                                                                                   | Labels, symbol degrees, series and Fourier families implemented                     | All Springer-series transitions and pairings implemented                         | ICC: complete ranks 2–4, all nonprincipal blocks at ranks 5–6 and selected rank-7 controls; record ranks 1–8 in p=0,3; full metadata and rational labels at ranks 2,3,6 in p=0,3, including Sp central characters; complete character fixtures at ranks 1,2,3,4,6,7,8 across PSO/SO/Spin and Sp/PSp/CSp                                                                                                                                                                                                                                                                            |
 | Split B with connected center, odd characteristic                   | Records, Springer and closure implemented                                                                                                                      | Labels, symbol degrees, series and Fourier families implemented                     | All Springer-series transitions and pairings implemented                         | ICC: complete ranks 2–4, all nonprincipal blocks at ranks 5–6 and selected rank-7 controls; full metadata B₂/B₃/B₄/B₆; SO₉ and the named gpin₉ datum retain their own ambient lattices; complete character fixtures at ranks 1,2,3,4,6,7,8 across PSO/SO/Spin and Sp/PSp/CSp                                                                                                                                                                                                                                                                                                       |
 | Spin in type B, odd characteristic                                  | Records, component centers, closures and rational counts implemented; Springer and labels pending                                                              | Labels, symbol degrees, series and Fourier families implemented                     | All Springer series with Clifford component pullbacks implemented                | ICC: complete B₂–B₄, nonprincipal B₅–B₇, source indices plus independent Q₈/D₈ control; geometric B₃/B₄/B₆/B₇ fields in p=0,3,5; separate complete B₂–B₇ value fixtures include full Clifford character tables and field-stable table labels; class-record Springer/label getters remain pending; complete character fixtures at ranks 1,2,3,4,6,7,8 across PSO/SO/Spin and Sp/PSp/CSp                                                                                                                                                                                             |
@@ -214,9 +267,9 @@ metadata uses A₁ partitions; D class metadata starts at rank 4.
 | Other twisted classical groups                                      | Pending                                                                                                                                                        | Pending                                                                             | Pending                                                                          | Separate Frobenius and rational-label oracles required                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | Split G₂                                                            | Geometric records implemented in all characteristics; public Springer and closure pending                                                                      | Pending                                                                             | Pending                                                                          | Existing value fixtures cover good characteristic and p=2,3, including exact Q(ζ₃) coefficients                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
-Split type-A class metadata and value-table columns share the same cyclic
-center and partition data. Unitary class metadata retains its separate coverage
-row while its value tables already provide field-selected columns.
+Split and unitary type-A class metadata and value-table columns share cyclic
+center, partition and relative-frame data. Class records retain the full geometric
+components; finite-field methods select the Frobenius-effective quotients.
 Standalone split A/B/C/D, unitary A, order-two D and triality character records are computed directly
 from partitions or symbols and have their own actual/almost series. For even GSpin and
 Spin × Gm, class metadata inherits the availability of the actual connected
@@ -423,7 +476,7 @@ Remaining stages proceed in dependency order:
 Class metadata, values, standalone character records and ICC data have distinct
 coverage in the stages below.
 
-1. Finish unitary A and odd-characteristic Spin/half-spin Springer metadata, reductive
+1. Finish odd-characteristic Spin/half-spin Springer metadata, reductive
    centralizers, component-character actions and rational labels. The type-D
    connected-central quotient handles even GSpin extensions; disconnected Pin
    still needs its actual disconnected-group model.

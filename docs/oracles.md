@@ -1436,3 +1436,39 @@ Routine tests and both installed-fixture runners replay the complete inventory
 without Julia. The field-aware class API retains the original root datum and
 ambient Frobenius. The coverage matrix tracks unitary and torus metadata
 separately.
+
+## Unitary type-A class metadata
+
+`unitary-class-metadata.json` records 94 inputs through degree 12 at the public
+MIT Chevie.jl pin `a0a6890387c924be4e12cf6857c9ede87456be10`: U/SU/PSU,
+eight intermediate quotients, central tori with both central actions, integral
+basis changes and reordered simple roots. The full inventory contains 1,841
+geometric records, 129 formal graph-fixed Springer series and 420 finite-field
+branches. Geometry comes from the underlying split datum, while native unitary
+records provide the formal and finite-field catalogs and closure covers.
+
+The exporter inflates effective component characters by their exact generator
+values. Rational representatives are powers in C_a/(q+1)C_a, with effective
+quotient labels and full geometric component indices. SU₄ at q=5 keeps the
+stable character at geometric exponent 2 and uses power 1 for the nonidentity
+rational class. SU₆ has 20 rational columns and six series at q=5, versus 14
+columns and two series at q=25, with its full regular C₆ retained. Defining-prime
+factors are removed before descent.
+
+`relativeRootFrames` certifies each preferred relative A-chain frame against
+the literal source Cartan matrix, root permutation and Frobenius. Metadata
+uses that preferred frame and sorted caller-frame Levi indices; local systems
+index the original geometric component characters. Identity relative actions
+are omitted. PSU₂'s ordinary A₁ datum is exported with the identity coset.
+The explicit job requests class/component data without constructing Green or
+ICC matrices; it reuses the existing input builders and metadata serializers.
+
+```sh
+CHEVIE_JULIA_PROJECT=/path/to/pinned/Chevie.jl npm run fixtures:unitary-class-metadata
+npm run fixtures:unitary-class-metadata -- --from /path/to/unitary-classes.ndjson
+npm test -- test/unitary-class-metadata.test.ts
+```
+
+The complete inventory runs in fast CI and in both installed-fixture entry
+points without Julia. The [class guide](unipotent-data.md#unitary-type-a-class-metadata)
+explains formal catalogs, field selection and class/character coordinates.

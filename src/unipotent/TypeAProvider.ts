@@ -45,10 +45,12 @@ export class TypeAUnipotentFamily extends RationalValueProvider implements Unipo
    * Select geometric partitions and isogeny-dependent component groups without computing values.
    * The torsion in X/rootLattice encodes the finite central character group. In characteristic p,
    * only its prime-to-p part contributes to the reduced geometric component group.
+   * metadataFrobenius selects split or unitary descent without changing the geometry.
    */
   constructor(
     private readonly group: RootDatum,
     characteristic: number = 0,
+    private readonly metadataFrobenius: 1 | -1 = 1,
   ) {
     super();
     this.connectedCenter = group.rootLattice.quotient.torsion.length === 0;
@@ -91,32 +93,43 @@ export class TypeAUnipotentFamily extends RationalValueProvider implements Unipo
     if (result === undefined) {
       let covers: UnipotentClassMetadata['closureCovers'] | undefined;
 
-      if (center !== this.center) {
-        covers = this.classMetadata.closureCovers;
+      // Closures depend on the geometry, so the first computed field branch
+      // supplies them to later branches without constructing another catalog.
+      for (const previous of this.metadataCache.values()) {
+        covers = previous.closureCovers;
+        break;
       }
 
-      result = typeAClassMetadata(this.group, this.geometricClasses, center, covers);
+      result = typeAClassMetadata(
+        this.group,
+        this.geometricClasses,
+        center,
+        covers,
+        this.metadataFrobenius,
+      );
       this.metadataCache.set(center, result);
     }
 
     return result;
   }
 
-  /** Geometric Springer series, dominance covers and formal q=1 rational labels; no value factors. */
+  /** Formal q=1 Springer catalog, dominance covers and rational labels; geometry stays unchanged. */
   get classMetadata(): UnipotentClassMetadata {
-    return this.metadata(this.center);
+    return this.metadata(safeNumber(gcd(BigInt(this.center), 1n - BigInt(this.metadataFrobenius))));
   }
 
   /** Select F-fixed central characters and rational quotient labels, preserving geometric indices. */
   classMetadataAt(field: FiniteField): UnipotentClassMetadata {
-    return this.metadata(safeNumber(gcd(BigInt(this.center), field.q - 1n)));
+    return this.metadata(
+      safeNumber(gcd(BigInt(this.center), field.q - BigInt(this.metadataFrobenius))),
+    );
   }
 
-  /** Count C_a/(q-1)C_a in each full geometric cyclic component group. */
+  /** Count C_a/(q-epsilon)C_a in each full geometric group, with split/unitary epsilon=1/-1. */
   rationalClassCounts(field: FiniteField): readonly number[] {
     return Object.freeze(
       this.geometricClasses.map((c) =>
-        safeNumber(gcd(BigInt(c.componentGroupOrder), field.q - 1n)),
+        safeNumber(gcd(BigInt(c.componentGroupOrder), field.q - BigInt(this.metadataFrobenius))),
       ),
     );
   }
@@ -163,10 +176,15 @@ const splitConventions: CyclicTypeAConventions = Object.freeze({
   characterName: partitionName,
 });
 
-// Value adapters select their own scalar and finite-field branches. Keep the
-// geometric metadata capability on the same immutable family without reading
-// its lazy metadata getter while the adapter is selected.
-function withTypeAMetadata(family: TypeAUnipotentFamily, values: UnipotentFamily): UnipotentFamily {
+/**
+ * Attach pure type-A class metadata to a scalar/field-specific value adapter.
+ * Metadata remains lazy; selecting a value capability reads neither the
+ * Springer catalog nor closure covers. Both capabilities share geometric records.
+ */
+export function withTypeAMetadata(
+  family: TypeAUnipotentFamily,
+  values: UnipotentFamily,
+): UnipotentFamily {
   return Object.freeze({
     ...values,
     get classMetadata(): UnipotentClassMetadata {

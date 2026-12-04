@@ -1,4 +1,4 @@
-// Split type-A Springer and closure conventions follow MIT Chevie.jl Ucl.jl/weyla.jl.
+// Type-A Springer and closure conventions follow MIT Chevie.jl Ucl.jl/weyla.jl/weyl2a.jl.
 // Frank Luebeck & Jean Michel (C) 1992--2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { freezeMatrix } from '../algebra/Matrix.js';
@@ -10,15 +10,17 @@ import {
   cyclicTypeAComponentNames,
   cyclicTypeALevi,
   cyclicTypeALocalSystems,
+  cyclicTypeARelativeFrobenius,
   cyclicTypeASeries,
 } from './CyclicTypeAData.js';
 import type { SpringerSeries, UnipotentClass, UnipotentClassMetadata } from './UnipotentFamily.js';
 
 /**
- * Split-A metadata for a geometric center or its Frobenius-effective quotient.
+ * Split/unitary A metadata for a Frobenius-effective quotient of the geometric center.
  * Primitive characters of order d have support d*mu and relative group A_(n/d-1).
  * The geometry and component-character indices stay on the caller's full reduced
  * cyclic groups. effectiveCenter selects stable series and rational quotient labels.
+ * frobeniusScalar selects split (1) or unitary (-1) relative root action.
  * Closure covers are geometric partition dominance and can be shared across fields.
  */
 export function typeAClassMetadata(
@@ -26,6 +28,7 @@ export function typeAClassMetadata(
   classes: readonly UnipotentClass[],
   effectiveCenter: number,
   closureCovers: UnipotentClassMetadata['closureCovers'] = classicalClosureCovers(classes),
+  frobeniusScalar: 1 | -1 = 1,
 ): UnipotentClassMetadata {
   const series = cyclicTypeASeries(group.semisimpleRank + 1, effectiveCenter);
   const springerSeries: readonly SpringerSeries[] = Object.freeze(
@@ -39,6 +42,7 @@ export function typeAClassMetadata(
       return Object.freeze({
         relativeRank: s.degree - 1,
         relativeCartan: freezeMatrix(cartanmat('A', s.degree - 1)),
+        ...cyclicTypeARelativeFrobenius(s.degree, frobeniusScalar),
         levi: cyclicTypeALevi(group, s.order),
         defect: 0,
         centralCharacter: Object.freeze([Object.freeze({ order: s.order, exponent: s.exponent })]),
@@ -54,7 +58,8 @@ export function typeAClassMetadata(
     const order = safeNumber(gcd(BigInt(support.componentGroupOrder), BigInt(effectiveCenter)));
     const names = cyclicTypeAComponentNames(order).classes;
 
-    // F acts by q on C_a. Its twisted classes are the cosets of (q-1)C_a,
+    // F acts by epsilon*q on C_a. Its twisted classes are the cosets of
+    // (q-epsilon)C_a, with epsilon=1 for split A and -1 for unitary A,
     // represented by consecutive powers of the geometric generator. Character
     // inflation instead multiplies exponents by a/order; using that multiplier
     // here would collapse SL4(F3)'s nonidentity coset to the identity coset.

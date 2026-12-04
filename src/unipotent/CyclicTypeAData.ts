@@ -1,7 +1,7 @@
 // Cyclic Springer conventions follow MIT Chevie.jl tbl/weyla.jl and weyl2a.jl.
 // Frank Luebeck & Jean Michel (C) 1992--2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
-import type { UnipotentClass } from './UnipotentFamily.js';
+import type { SpringerSeries, UnipotentClass } from './UnipotentFamily.js';
 import type { Matrix } from '../algebra/Matrix.js';
 import { gcd } from '../algebra/Rational.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
@@ -216,4 +216,22 @@ export function cyclicTypeALevi(group: RootDatum, order: number): readonly numbe
   const roots = group.components[0]?.indices ?? [];
 
   return Object.freeze(roots.filter((_, i) => (i + 1) % order !== 0).sort((a, b) => a - b));
+}
+
+/**
+ * Unscaled relative A_(m-1) graph action in the canonical chain frame.
+ * A unitary group reverses that chain; rank zero and A1 have identity action.
+ * Identity permutations are omitted, matching class and ICC metadata conventions.
+ */
+export function cyclicTypeARelativeFrobenius(
+  degree: number,
+  frobeniusScalar: 1 | -1,
+): Pick<SpringerSeries, 'relativeFrobenius'> {
+  if (frobeniusScalar !== -1 || degree < 3) {
+    return Object.freeze({});
+  }
+
+  return Object.freeze({
+    relativeFrobenius: Object.freeze(Array.from({ length: degree - 1 }, (_, i) => degree - 2 - i)),
+  });
 }

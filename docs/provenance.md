@@ -383,3 +383,12 @@ Levi transport share the pure cyclic type-A correspondence used by ICC;
 field descent uses the cyclic quotient C_a/(q−1)C_a. The
 [exact metadata inventory](oracles.md#split-type-a-class-metadata) records
 literal source labels and exact generator-value character pullbacks.
+
+Unitary class metadata extends those pure type-A routines using MIT `Ucl.jl`
+and `tbl/weyl2a.jl` at the same public pin, retaining Frank Luebeck and Jean
+Michel's 1992–2001 notice and the 2025 contributor notice. Exact component
+characters inflate from the native field-selected quotient, and literal
+relative-root frames certify preferred Frobenius indexing. Class and ICC data
+share the relative graph-action helper; no value solver is added. The
+[unitary metadata inventory](oracles.md#unitary-type-a-class-metadata) records
+all geometric and finite-field evidence and the explicit regeneration step.

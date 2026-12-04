@@ -68,11 +68,14 @@ it('retains the intermediate SL4/mu2 nonprincipal A1 series and its two (2,2) cl
   ]);
 });
 
-it('validates prime-power fields and keeps unitary class metadata a separate capability', () => {
+it('validates prime-power fields for split and unitary class metadata', () => {
   const uc = api.unipotentClasses(api.rootdatum('sl', 4), 3);
   expect(() => uc.rationalClassesAt(6)).toThrow(RangeError);
   expect(() => uc.springerSeriesAt(5)).toThrow(RangeError);
-  expect(() => api.unipotentClasses(api.rootdatum('su', 4)).springerSeries).toThrow(RangeError);
+  const unitary = api.unipotentClasses(api.rootdatum('su', 4), 3);
+  expect(unitary.springerSeries).toHaveLength(2);
+  expect(unitary.springerSeriesAt(3)).toHaveLength(4);
+  expect(() => unitary.springerSeriesAt(5)).toThrow(RangeError);
 });
 
 for (const entry of fixture.cases) {

@@ -64,8 +64,8 @@ const providers = new WeakMap<UnipotentClasses, Family>();
 /**
  * Unipotent classes for one supported root datum and a fixed characteristic.
  * A torus has the single identity class with empty partition and dimension zero.
- * Split A exposes Springer, closure and field-aware rational-class metadata across isogenies.
- * Unitary A includes geometric records across isogenies. B/C/D expose Springer, closure and rational-class
+ * Split and unitary A expose Springer, closure and field-aware rational-class metadata across isogenies.
+ * B/C/D expose Springer, closure and rational-class
  * metadata for their supported forms, including every isogeny in characteristic two.
  * In odd characteristic, C includes Sp/PSp/CSp, B includes connected-center forms,
  * and D includes connected-center forms and SO. Semisimple Spin and half-spin also
@@ -156,13 +156,14 @@ export class UnipotentClasses {
   }
 
   /**
-   * Frobenius-stable generalized Springer series over F_q for split type A.
+   * Frobenius-stable generalized Springer series over F_q for split and unitary type A.
    * The full geometric record and component-character indices are retained;
-   * a central character of order d survives precisely when d divides q-1.
+   * a central character of order d survives when d divides q-1 (split) or q+1 (unitary).
    * q is a prime power compatible with this record's defining characteristic.
    * Construction uses the cyclic correspondence independently of Green and ICC matrices.
    * @throws RangeError for invalid fields or a family without field-aware metadata.
    * @example unipotentClasses(rootdatum("sl", 4), 3).springerSeriesAt(3).length; // 2
+   * @example unipotentClasses(rootdatum("su", 6), 5).springerSeriesAt(25).length; // 2
    */
   springerSeriesAt(q: number | bigint): readonly SpringerSeries[] {
     const series = this.fieldMetadata(q).springerSeries;
@@ -175,13 +176,14 @@ export class UnipotentClasses {
   }
 
   /**
-   * Rational classes over F_q for split type A, as [geometric class, generator power].
-   * For a geometric cyclic group C_a, powers 0 through gcd(a,q-1)-1 represent
-   * C_a/(q-1)C_a. They differ from the stable character exponents, which are
-   * multiples of a/gcd(a,q-1). The geometric groups stay unchanged on classes.
+   * Rational classes over F_q for split/unitary A, as [geometric class, generator power].
+   * For C_a use d=gcd(a,q-1) in split A and d=gcd(a,q+1) in unitary A.
+   * Powers 0 through d-1 represent the Frobenius quotient; stable character
+   * exponents are multiples of a/d. The geometric groups stay unchanged on classes.
    * q is a prime power compatible with the recorded characteristic.
    * @throws RangeError for invalid fields or a family without field-aware metadata.
    * @example unipotentClasses(rootdatum("sl", 4), 3).rationalClassesAt(3).slice(-2); // [[4,0],[4,1]]
+   * @example unipotentClasses(rootdatum("su", 4), 5).rationalClassesAt(5).slice(-2); // [[4,0],[4,1]]
    */
   rationalClassesAt(
     q: number | bigint,
@@ -198,8 +200,8 @@ export class UnipotentClasses {
   }
 
   /**
-   * CHEVIE rational-class labels over F_q for split type A, parallel to rationalClassesAt(q).
-   * Suffixes label the effective cyclic quotient C_a/(q-1)C_a; geometric
+   * CHEVIE rational-class labels over F_q for split/unitary A, parallel to rationalClassesAt(q).
+   * Suffixes label the effective cyclic Frobenius quotient; geometric
    * componentClassNames continue to label the full C_a. For an effective C2,
    * (11) labels the identity coset and (2) its nonidentity coset.
    * q is a prime power compatible with the recorded characteristic.
@@ -219,13 +221,14 @@ export class UnipotentClasses {
   }
 
   /**
-   * Geometric generalized Springer correspondence for split A, supported B/C/D forms and D twists.
+   * Generalized Springer catalog for split/unitary A, supported B/C/D forms and D twists.
    * Each series lists its relative Cartan matrix, cuspidal Levi, central character and
    * local systems in relative Weyl-character order (preferred extensions for twisted D).
    * relativeFrobenius records the forward permutation on relative simple roots. All indices are zero based.
-   * Split A includes all reduced geometric central characters; springerSeriesAt(q) selects stable ones.
+   * Split A includes all reduced geometric central characters. Unitary A uses the formal
+   * q=1 graph-fixed catalog. springerSeriesAt(q) selects finite-field stable characters.
    * Computed directly from the family's local-system correspondence.
-   * @throws RangeError for unitary A/G2, odd-characteristic split/order-two Spin/half-spin, or other forms
+   * @throws RangeError for G2, odd-characteristic split/order-two Spin/half-spin, or other forms
    * whose Springer metadata is unavailable.
    * @example unipotentClasses(rootdatum("sp", 4), 2).springerSeries.length; // 2
    */
@@ -243,9 +246,9 @@ export class UnipotentClasses {
    * Immediate closure inclusions: closureCovers[i] lists classes whose closures
    * immediately contain class i. Indices refer to classes, and each row is sorted.
    * Characteristic-two epsilon parameters and distinct very-even classes are retained.
-   * Available for split A and supported B/C/D forms, including odd Spin and half-spin.
+   * Available for split/unitary A and supported B/C/D forms, including odd Spin and half-spin.
    * The order is on geometric classes.
-   * @throws RangeError for unitary A/G2 or other forms whose closure metadata is unavailable.
+   * @throws RangeError for G2 or other forms whose closure metadata is unavailable.
    * @example unipotentClasses(rootdatum("sp", 4), 2).closureCovers.length; // 5
    */
   get closureCovers(): readonly (readonly number[])[] {
@@ -259,13 +262,15 @@ export class UnipotentClasses {
   }
 
   /**
-   * Rational unipotent class indices [geometric class, component representative] for split A and supported B/C/D.
-   * Split A uses formal q=1; rationalClassesAt(q) selects a finite-field quotient.
+   * Rational class indices [geometric class, component representative] for split/unitary A and supported B/C/D.
+   * Type A uses formal q=1; rationalClassesAt(q) selects a finite-field quotient.
+   * Unitary representatives are powers in C_a/2C_a, retaining the full geometric C_a.
    * Twisted inputs retain Frobenius-stable geometric supports. When Frobenius acts
    * nontrivially on a component group, as in odd simply connected triality, the
    * second index selects a representative of an F-twisted component class.
-   * Indices address classes and each record's ordinary componentClassNames.
-   * @throws RangeError for unitary A/G2, split/order-two odd Spin/half-spin, or other forms whose rational-class
+   * B/C/D indices address classes and their ordinary componentClassNames; type-A quotient
+   * labels are supplied by rationalClassNames.
+   * @throws RangeError for G2, split/order-two odd Spin/half-spin, or other forms whose rational-class
    * metadata is unavailable.
    */
   get rationalClasses(): readonly (readonly [
@@ -283,7 +288,7 @@ export class UnipotentClasses {
 
   /**
    * Number of rational unipotent classes over F_q in each geometric class.
-   * Available for split type A, triality and odd-characteristic Spin/half-spin, including order-two
+   * Available for split/unitary type A, triality and odd-characteristic Spin/half-spin, including order-two
    * Spin twists. The result is parallel to classes and counts F-twisted
    * conjugacy classes in the full geometric component groups.
    * q is a prime power within the safe integer range, compatible with the recorded
@@ -308,7 +313,7 @@ export class UnipotentClasses {
   /**
    * Labels parallel to rationalClasses, with component suffixes distinguishing the retained rational classes.
    * These labels follow the same component and class order as the checked CHEVIE metadata.
-   * Split A uses formal q=1; rationalClassNamesAt(q) selects quotient labels at a finite field.
+   * Split/unitary A uses formal q=1; rationalClassNamesAt(q) selects finite-field quotient labels.
    * Available for the same forms as rationalClasses.
    * @throws RangeError when this family lacks checked rational-class metadata.
    */

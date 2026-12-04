@@ -84,6 +84,12 @@ import {
 
 const checks = [
   {
+    name: 'unitary-class-metadata',
+    source: `import * as unitaryClassAPI from 'tschevie';
+import { verifyUnitaryClassFixtures } from './fixtures/verify-unitary-class-metadata.mjs';
+console.log('Installed unitary class metadata passed: ' + JSON.stringify(verifyUnitaryClassFixtures(unitaryClassAPI)));`,
+  },
+  {
     name: 'a-class-metadata',
     source: `import * as aClassAPI from 'tschevie';
 import { verifyAClassFixtures } from './fixtures/verify-a-class-metadata.mjs';

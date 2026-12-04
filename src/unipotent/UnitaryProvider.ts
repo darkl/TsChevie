@@ -7,7 +7,7 @@ import type { LaurentPolynomial } from '../algebra/LaurentPolynomial.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
 import type { UnipotentFamily } from './UnipotentFamily.js';
-import { TypeAUnipotentFamily, typeAProvider } from './TypeAProvider.js';
+import { TypeAUnipotentFamily, typeAProvider, withTypeAMetadata } from './TypeAProvider.js';
 import { cyclicTypeAFamily, type CyclicTypeAConventions } from './CyclicTypeAValues.js';
 
 const unitaryConventions: CyclicTypeAConventions = Object.freeze({
@@ -54,7 +54,10 @@ export function unitaryProvider(
     throw new RangeError('Type-A values require the split or unitary diagram action');
   }
 
-  const geometricClasses = new TypeAUnipotentFamily(group, characteristic).geometricClasses;
+  const family = new TypeAUnipotentFamily(group, characteristic, -1);
 
-  return cyclicTypeAFamily(group, characteristic, geometricClasses, unitaryConventions);
+  return withTypeAMetadata(
+    family,
+    cyclicTypeAFamily(group, characteristic, family.geometricClasses, unitaryConventions),
+  );
 }

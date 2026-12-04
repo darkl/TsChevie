@@ -10,6 +10,7 @@ import {
   cyclicTypeACenter,
   cyclicTypeALevi,
   cyclicTypeALocalSystems,
+  cyclicTypeARelativeFrobenius,
   cyclicTypeASeries,
 } from './CyclicTypeAData.js';
 import type { ICCSeriesData, ICCTableOptions } from './ICCTypes.js';
@@ -109,7 +110,7 @@ function typeAICCData(n: number, d: number, conventions: TypeAICCConventions) {
     columnNames = ['Id'];
   }
 
-  let result: TypeAICCMatrixData = Object.freeze({
+  const result: TypeAICCMatrixData = Object.freeze({
     scalar,
     L,
     omega,
@@ -118,14 +119,8 @@ function typeAICCData(n: number, d: number, conventions: TypeAICCConventions) {
     columnNames: Object.freeze(columnNames),
     relativeRank: m - 1,
     relativeCartan: freezeMatrix(cartanmat('A', m - 1)),
+    ...cyclicTypeARelativeFrobenius(m, conventions.frobeniusScalar),
   });
-
-  if (conventions.frobeniusScalar === -1 && m > 2) {
-    result = Object.freeze({
-      ...result,
-      relativeFrobenius: Object.freeze(Array.from({ length: m - 1 }, (_, i) => m - 2 - i)),
-    });
-  }
 
   cache.set(key, result);
 
