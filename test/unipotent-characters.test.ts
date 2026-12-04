@@ -95,7 +95,6 @@ it('retains exact large degrees, canonical multidigit labels and immutable metad
 
 it('keeps unsupported character families and Frobenius inputs explicit', () => {
   for (const group of [
-    api.rootdatum('pso', 8),
     api.rootdatum('G2'),
     api.rootdatum('sl', 2).product(api.rootdatum('sl', 2)),
   ]) {

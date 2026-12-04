@@ -1,6 +1,7 @@
 import { Coxeter } from '../coxeter/Coxeter.js';
 import { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
 import { classicalBCCharacterProvider } from './ClassicalBCCharacters.js';
+import { classicalDCharacterProvider } from './ClassicalDCharacters.js';
 import { typeACharacterProvider } from './UnitaryCharacters.js';
 import { RootDatum } from '../rootdata/RootDatum.js';
 import { TypeACharacterProvider } from './TypeACharacters.js';
@@ -22,11 +23,12 @@ const providers: ReadonlyMap<string, CharacterProviderFactory> = new Map([
   ['A', typeACharacterProvider],
   ['B', classicalBCCharacterProvider],
   ['C', classicalBCCharacterProvider],
+  ['D', classicalDCharacterProvider],
   ['torus', typeA],
 ]);
 
 /**
- * Exact unipotent character metadata for split A/B/C, unitary A and tori.
+ * Exact unipotent character metadata for split A/B/C/D, unitary A and tori.
  * All isogenies and central-torus extensions with one supported component are included.
  * Characters follow CHEVIE order; split A starts with Steinberg and ends with the
  * trivial character. Degree polynomials are generic in q and require no defining prime.
@@ -49,7 +51,7 @@ export class UnipotentCharacters {
   /**
    * Construct character metadata from a split datum, a unitary Frobenius coset or a Coxeter group's adjoint datum.
    * Tori have the single character Id with degree one. Type A uses partitions of
-   * semisimpleRank+1; split B/C uses normalized odd-defect two-row symbols.
+   * semisimpleRank+1; split B/C/D uses normalized two-row symbols, including D constituent indices.
    * The input lattices and the ambient Frobenius action are retained.
    * @throws RangeError for other families, multiple semisimple components or unsupported Frobenius actions.
    */
@@ -75,7 +77,7 @@ export class UnipotentCharacters {
 
     if (group.components.length > 1 || create === undefined) {
       throw new RangeError(
-        'Unipotent character metadata supports split type A, unitary type A, split B/C and tori',
+        'Unipotent character metadata supports split type A, unitary type A, split B/C/D and tori',
       );
     }
 
@@ -92,14 +94,14 @@ export class UnipotentCharacters {
 const cache = new WeakMap<RootDatum | RootDatumCoset, UnipotentCharacters>();
 
 /**
- * Return immutable, cached split A/B/C or unitary A characters for a datum, coset or Coxeter group.
+ * Return immutable, cached split A/B/C/D or unitary A characters for a datum, coset or Coxeter group.
  * Exact degree polynomials can be evaluated at any integer with degree.evaluate(q).
  * Character and series-member indices are zero based in CHEVIE character order.
  * Families are ordered by first global character index, preserving each Fourier block.
  * harishChandraSeries and almostHarishChandraSeries are distinct structures.
  * Unitary generic and fake degrees use (-1)^A D(-q) and (-1)^a D(-q), respectively,
  * where D is the split hook polynomial; fake degrees use the preferred Frobenius extension.
- * Split B/C uses symbol families and hook fake degrees. Narrow parameter.kind before
+ * Split B/C/D uses symbol families and hook fake degrees. Narrow parameter.kind before
  * reading partition parts or symbol rows. Construction is independent of class
  * and Green-table computation.
  * @throws RangeError for other families, multiple semisimple components or unsupported Frobenius actions.

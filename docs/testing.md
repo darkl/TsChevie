@@ -16,7 +16,7 @@ The representative manifest in `test/fixtures/representative.mjs` reuses the
 full sweep's comparison helpers. Fast and exhaustive installed replays share
 `scripts/fixture-consumer.mjs`: one package installation, serial default-heap
 Node processes, and cache release at each process exit. Fast value comparisons
-and standalone B/C and unitary character comparisons use separate processes. It covers every current value family,
+and standalone B/C, D and unitary character comparisons use separate processes. It covers every current value family,
 rational and local-system columns, cyclotomic and half-power coefficients,
 isogeny controls, defining-characteristic branches, and split/unitary field branches.
 `vitest.fast.config.ts` selects the ordinary unit tests and omits the large
@@ -102,3 +102,12 @@ with Green/Weyl-table builders blocked. Both installed fixture runners replay
 all 42 cases in a separate process. Shared symbol Fourier changes also require
 the existing classical value regressions in rational-class and local-system
 coordinates; those comparisons retain every exact coefficient assertion.
+
+`test/d-characters.test.ts` compares the complete split-D metadata inventory
+in fast CI. It keeps the two degenerate constituents and singleton families
+separate, checks nonprincipal series, central-isogeny invariance, central
+Frobenius and root-permuted Levi indices, and computes rank-ten fake degrees
+with Green/Weyl-table construction blocked. Both installed fixture runners
+replay all 50 records in their own default-heap process. The B/C character
+fixtures check the shared exact family and fake-degree arithmetic after the
+D restriction formula is added.

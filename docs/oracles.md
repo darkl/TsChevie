@@ -963,3 +963,37 @@ the source pin, schema and complete case inventory. The exporter shares the
 canonical coefficient and series serializers with the unitary-character job.
 Ordinary tests and both installed-fixture entry points read committed data
 without Julia.
+
+## Standalone split D characters
+
+`unipotent-characters-d.json` records 50 complete cases from the same public
+MIT fork: ranks 4–9 for PSO/SO/Spin, CSO, CHEVIE gpin, standard GSpin and
+Spin × Gm; both half-spin orientations at ranks 4,6,8; and central-inversion
+controls on standard GSpin at ranks 4,6. Full paired root matrices and ambient
+Frobenius matrices distinguish the inputs. Standard GSpin is dual CSO; the
+direct product appends a paired central coordinate.
+
+The schema `chevie-unipotent-characters-d-v1` retains character labels,
+normalized symbol rows, an explicit `degeneracy` index for periodic pairs,
+a/A-values, eigenvalues, actual/almost Harish–Chandra series and complete
+Fourier blocks. The source's constituent number is copied literally: 0 gives
+`+`, and 1 gives `-`. The public API stores it at `parameter.symbol.degeneracy`.
+Family blocks use the same canonical first-character ordering as B/C;
+`sourceFamilyOrder` preserves the literal source grouping. Periodic pairs have
+distinct singleton blocks even when the display names coincide.
+
+All 7,074 generic/fake polynomials use the common `chevie-exact-laurent-v1`
+coefficient schema, with 148,210 nonzero exact coefficients. q=2 degree checks
+are supplemental. The exporter calls the character metadata and degree APIs
+directly, sharing the canonical coefficient and series serializers with the
+unitary job. It constructs no Green tables.
+
+```sh
+CHEVIE_JULIA_PROJECT=/path/to/pinned-fork npm run fixtures:d-characters
+```
+
+For a warm process, include `scripts/oracles/unipotent-characters-d.jl`, save
+its output and import it with
+`npm run fixtures:d-characters -- --from /path/to/output`. The importer checks
+the source pin, schema and all 50 cases. Unit tests and both installed fixture
+runners compare the committed records without Julia.

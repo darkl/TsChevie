@@ -57,11 +57,11 @@ integral change of ambient basis preserving the paired roots and coroots.
 
 ## Unipotent character records
 
-`unipotentCharacters` and `UnipotentCharacters` expose rank-general split A/B/C and
+`unipotentCharacters` and `UnipotentCharacters` expose rank-general split A/B/C/D and
 unitary A records: character labels, partition/symbol parameters, exact generic
 and fake degrees, a/A-values, Frobenius eigenvalues, actual/almost
 Harish–Chandra series and exact Fourier families. Unitary singleton families retain
-their Fourier signs; B/C uses nontrivial symbol-family blocks. All isogenies and
+their Fourier signs; B/C/D uses nontrivial symbol-family blocks. All isogenies and
 central-torus extensions with one supported component are included; tori provide the trivial-character boundary.
 
 Thirty committed Julia cases compare 635 character records, 1,270 polynomials
@@ -82,7 +82,15 @@ blocks are compared through the installed package. Rank six includes the
 first defect-five cuspidal series; rank-nine independence tests block Green
 and Weyl-table construction. Central-isogeny, C₂ Levi-orientation, paired-lattice
 and central-Frobenius controls preserve the input conventions.
-Type D character providers, other classical twists and products retain separate matrix entries;
+The split D fixture adds 50 cases at ranks 4–9: PSO/SO/Spin, CSO, CHEVIE gpin,
+standard GSpin, Spin × Gm, both half-spin orientations at even ranks, and two
+central-inversion controls. It compares 3,537 complete characters, 7,074
+polynomials and 148,210 exact coefficients. Degenerate `+`/`-` characters keep
+their separate singleton families and global indices. Rank-ten fake degrees
+satisfy the D Weyl-order identity with Green and Weyl-table builders blocked.
+Paired ambient changes and input-root permutations check retained lattices,
+central Frobenius and cuspidal Levi transport.
+Other classical twists and products retain separate matrix entries;
 ICCTable remains a separate API stage.
 
 ## Geometric class records

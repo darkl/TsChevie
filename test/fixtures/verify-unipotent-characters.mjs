@@ -47,7 +47,7 @@ export function verifyCharacterCase(api, expected) {
   return verifyCharacterData(api, expected, group);
 }
 
-/** Full metadata and canonical coefficient comparisons, shared by split A/B/C and unitary A. */
+/** Full metadata and canonical coefficient comparisons, shared by split A/B/C/D and unitary A. */
 export function verifyCharacterData(api, expected, input) {
   const group = input.W ?? input;
   const uc = api.unipotentCharacters(input);
@@ -70,10 +70,11 @@ export function verifyCharacterData(api, expected, input) {
       assert(symbol instanceof api.ClassicalSymbol);
       assert(Object.isFrozen(symbol) && Object.isFrozen(symbol.rows));
       assert(symbol.rows.every(Object.isFrozen));
-      assert.deepEqual(
-        { ...metadata, parameter: { kind: 'symbol', symbol: symbol.toJSON() } },
-        expectedMetadata,
-      );
+      const parameter = { kind: 'symbol', symbol: symbol.toJSON() };
+      if (symbol.degeneracy !== undefined) {
+        parameter.degeneracy = symbol.degeneracy;
+      }
+      assert.deepEqual({ ...metadata, parameter }, expectedMetadata);
     } else {
       assert.deepEqual(metadata, expectedMetadata);
       assert(Object.isFrozen(actual.parameter.parts));

@@ -270,3 +270,11 @@ Jean Michel & Goetz Pfeiffer (C) 1994-2012. Its bipartition hook fake degrees
 and exact family Fourier transform use rank-general formulas. The explicit
 exporter retains the source labels and indices, with a documented canonical
 family-block order. Complete exact generated records remain under `test/`.
+
+Standalone split D character metadata follows MIT `Uch.jl`, `Symbols.jl`,
+`Families.jl` and `tbl/weyld.jl` at the same pinned revision, retaining
+(C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001. Signed-bipartition
+fake degrees restrict through the exact `(1+q^rank)` coinvariant factor;
+symbol Fourier blocks and the M-sharp family data are shared with B/C.
+The committed test profile records periodic constituent indices, central
+isogenies and full ambient Frobenius explicitly.

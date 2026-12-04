@@ -73,6 +73,12 @@ assert(bcCharacters.characters[5].parameter.symbol instanceof api.ClassicalSymbo
 assert.equal(bcCharacters.characters[5].fakeDegree.isZero,true);
 assert.deepEqual(bcCharacters.characters,values.unipotentCharacters(data.rootdatum('spin',5)).characters);
 assert.deepEqual(values.unipotentCharacters(data.rootdatum('pso',13)).harishChandraSeries.map(s=>s.relativeRank),[6,4,0]);
+const dCharacters=values.unipotentCharacters(data.rootdatum('halfspin',8));
+assert.deepEqual(dCharacters.characters.filter(c=>c.parameter.symbol.degeneracy!==undefined).map(c=>c.name),['11+','11-','2+','2-']);
+assert.deepEqual(dCharacters.harishChandraSeries.map(s=>s.characterIndices.length),[13,1]);
+assert.equal(dCharacters.characters.at(-1).name,'D4');
+assert.equal(dCharacters.characters.at(-1).fakeDegree.isZero,true);
+assert.deepEqual(dCharacters.characters,api.unipotentCharacters(data.rootdatum('spin',8)).characters);
 const su6=values.greenTable(api.rootdatum('su',6),{exact:true,fieldSize:5});
 assert.equal(su6.columnNames.length,20);
 assert.equal(su6.scalar.at(-1).at(-1).toCanonical(6)[0][0],5);
@@ -298,6 +304,9 @@ if(parameter.kind==='partition') {
 } else {
   const symbolParameter:import('tschevie/unipotent').SymbolCharacterParameter=parameter;
   const normalizedSymbol:import('tschevie').ClassicalSymbol=symbolParameter.symbol;
+  const constituent:0|1|undefined=normalizedSymbol.degeneracy;
+  // @ts-expect-error Constituent indices are immutable.
+  normalizedSymbol.degeneracy=1;
   // @ts-expect-error Symbol parameters have rows rather than partition parts.
   symbolParameter.parts;
 }

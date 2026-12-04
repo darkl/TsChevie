@@ -1,0 +1,180 @@
+// Split D characters follow MIT Chevie.jl Uch.jl, Symbols.jl,
+// Families.jl and tbl/weyld.jl.
+// (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
+// Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import { ZERO } from '../algebra/LaurentPolynomial.js';
+import { freezeMatrix } from '../algebra/Matrix.js';
+import { cartanmat } from '../coxeter/CartanFamilies.js';
+import type { RootDatum } from '../rootdata/RootDatum.js';
+import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
+import { bipartitions, evenSignedParameters, typeDSymbols } from './ClassicalSymbols.js';
+import {
+  evenSignedFakeDegrees,
+  mapSeriesLevi,
+  symbolEigenvalue,
+  symbolFamilyDegrees,
+} from './ClassicalCharacterData.js';
+import { partitionName } from './PartitionNames.js';
+import type {
+  SymbolCharacterParameter,
+  UnipotentCharacter,
+  UnipotentCharacterFamily,
+  UnipotentCharacterProvider,
+  UnipotentHarishChandraSeries,
+} from './UnipotentCharacterTypes.js';
+
+const cache = new Map<number, UnipotentCharacterProvider<SymbolCharacterParameter>>();
+
+function characterData(rank: number): UnipotentCharacterProvider<SymbolCharacterParameter> {
+  const prior = cache.get(rank);
+
+  if (prior !== undefined) {
+    return prior;
+  }
+
+  const principal = evenSignedParameters(rank).characters;
+  const symbols = typeDSymbols(rank);
+  const fake = evenSignedFakeDegrees(rank);
+  const { degrees, families } = symbolFamilyDegrees(symbols, fake);
+  const names = principal.map((p) => {
+    if (p.degeneracy !== undefined) {
+      let suffix = '+';
+
+      if (p.degeneracy === 1) {
+        suffix = '-';
+      }
+
+      return partitionName(p.partitions[0]) + suffix;
+    }
+
+    return p.partitions.map(partitionName).join('.');
+  });
+  const series: UnipotentHarishChandraSeries[] = [
+    Object.freeze({
+      relativeRank: rank,
+      relativeCartan: freezeMatrix(cartanmat('D', rank)),
+      levi: Object.freeze([] as number[]),
+      characterIndices: Object.freeze(principal.map((_, i) => i)),
+      parameterExponents: Object.freeze(Array<number>(rank).fill(1)),
+      cuspidalName: 'Id',
+      frobeniusEigenvalue: symbolEigenvalue(0),
+    }),
+  ];
+  let offset = principal.length;
+
+  // Defect d=4k induces from the cuspidal D_(d^2/4) Levi. All remaining
+  // parameters are bipartitions for the relative B_(rank-d^2/4) series.
+  for (let defect = 4; BigInt(defect) ** 2n / 4n <= BigInt(rank); defect += 4) {
+    const base = (defect * defect) / 4;
+    const relativeRank = rank - base;
+    const pairs = bipartitions(relativeRank);
+    const indices = pairs.map((_, i) => offset + i);
+
+    if (relativeRank === 1) {
+      indices.reverse();
+    }
+
+    let type: 'A' | 'B' = 'B';
+
+    if (relativeRank <= 1) {
+      type = 'A';
+    }
+
+    let subscript = String(base);
+
+    if (base >= 10) {
+      subscript = `{${subscript}}`;
+    }
+
+    for (const [i, index] of indices.entries()) {
+      let relative = pairs[i].map(partitionName).join('.');
+
+      if (relativeRank === 0) {
+        names[index] = `D${base}`;
+      } else {
+        if (relativeRank === 1) {
+          if (i === 0) {
+            relative = '11';
+          } else {
+            relative = '2';
+          }
+        }
+
+        names[index] = `D${base}:` + relative;
+      }
+    }
+
+    series.push(
+      Object.freeze({
+        relativeRank,
+        relativeCartan: freezeMatrix(cartanmat(type, relativeRank)),
+        levi: Object.freeze(Array.from({ length: base }, (_, i) => i)),
+        characterIndices: Object.freeze(indices),
+        parameterExponents: Object.freeze([
+          defect,
+          ...Array<number>(Math.max(0, relativeRank - 1)).fill(1),
+        ]),
+        cuspidalName: `D_${subscript}`,
+        frobeniusEigenvalue: symbolEigenvalue(defect),
+      }),
+    );
+    offset += pairs.length;
+  }
+
+  const characters: readonly UnipotentCharacter<SymbolCharacterParameter>[] = Object.freeze(
+    symbols.map((symbol, i) =>
+      Object.freeze({
+        name: names[i],
+        parameter: Object.freeze({ kind: 'symbol' as const, symbol }),
+        degree: degrees[i],
+        fakeDegree: fake[i] ?? ZERO,
+        a: degrees[i].valuation,
+        A: degrees[i].degree,
+        frobeniusEigenvalue: symbolEigenvalue(symbol.defect),
+      }),
+    ),
+  );
+  const result = Object.freeze({
+    characters,
+    harishChandraSeries: Object.freeze(series),
+    almostHarishChandraSeries: Object.freeze(
+      series.map((s) => Object.freeze({ ...s, parameterExponents: Object.freeze([] as number[]) })),
+    ),
+    families,
+  });
+  cache.set(rank, result);
+
+  return result;
+}
+
+/** Split D character metadata from periodic symbols and exact family Fourier blocks. */
+export class ClassicalDCharacterProvider
+  implements UnipotentCharacterProvider<SymbolCharacterParameter>
+{
+  readonly characters: readonly UnipotentCharacter<SymbolCharacterParameter>[];
+  readonly harishChandraSeries: readonly UnipotentHarishChandraSeries[];
+  readonly almostHarishChandraSeries: readonly UnipotentHarishChandraSeries[];
+  readonly families: readonly UnipotentCharacterFamily[];
+
+  /** Retain canonical characters while transporting cuspidal Levi indices to the input roots. */
+  constructor(group: RootDatum) {
+    const data = characterData(group.semisimpleRank);
+    this.characters = data.characters;
+    this.harishChandraSeries = mapSeriesLevi(data.harishChandraSeries, group);
+    this.almostHarishChandraSeries = mapSeriesLevi(data.almostHarishChandraSeries, group);
+    this.families = data.families;
+    Object.freeze(this);
+  }
+}
+
+/** Select split D metadata for every central isogeny; central-torus Frobenius is retained. */
+export function classicalDCharacterProvider(
+  group: RootDatum,
+  coset?: RootDatumCoset,
+): UnipotentCharacterProvider<SymbolCharacterParameter> {
+  if (coset !== undefined && !group.components[0].indices.every((i) => coset.phi[i] === i)) {
+    throw new RangeError('D character metadata requires the split diagram action');
+  }
+
+  return new ClassicalDCharacterProvider(group);
+}

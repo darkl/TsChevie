@@ -2,6 +2,13 @@ import { runInstalledFixtureBatches } from './fixture-consumer.mjs';
 
 await runInstalledFixtureBatches([
   {
+    name: 'd-characters',
+    source: `import * as api from 'tschevie';
+import {verifyDCharacterFixtures} from './fixtures/verify-d-characters.mjs';
+console.log('Installed split D characters passed: ' + JSON.stringify(verifyDCharacterFixtures(api)));
+`,
+  },
+  {
     name: 'bc-characters',
     source: `import * as api from 'tschevie';
 import { verifyBCCharacterFixtures } from './fixtures/verify-bc-characters.mjs';

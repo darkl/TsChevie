@@ -23,7 +23,8 @@ export interface PartitionCharacterParameter {
 export interface SymbolCharacterParameter {
   /** Discriminant selecting the normalized classical-symbol convention. */
   readonly kind: 'symbol';
-  /** Immutable increasing rows, normalized by removing their common leading zero. */
+  /** Immutable increasing rows, normalized by simultaneous shifts.
+   * A periodic D pair has symbol.degeneracy 0 or 1; row-only toJSON() omits that index. */
   readonly symbol: ClassicalSymbol;
 }
 
@@ -73,7 +74,8 @@ export interface UnipotentHarishChandraSeries {
 
 /** A Lusztig family and its exact rational Fourier block. */
 export interface UnipotentCharacterFamily {
-  /** CHEVIE family identifier, such as C_1 or C'_1 for a signed singleton. */
+  /** CHEVIE family display name. Periodic D singleton families can share it;
+   * characterIndices distinguish those families. */
   readonly name: string;
   /** Global zero-based character indices specifying the Fourier row and column order. */
   readonly characterIndices: readonly number[];

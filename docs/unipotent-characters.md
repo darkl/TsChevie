@@ -1,8 +1,9 @@
 # Unipotent character metadata
 
-`unipotentCharacters` returns exact character metadata for split A/B/C and unitary
+`unipotentCharacters` returns exact character metadata for split A/B/C/D and unitary
 A, across isogenies and central-torus extensions. Split B forms use PSO/SO/Spin
-of odd dimension; split C forms use Sp/PSp/CSp of even dimension. Use `rootdatum('u', n)`,
+of odd dimension; split C forms use Sp/PSp/CSp of even dimension. Split D uses
+even-dimensional PSO/SO/Spin, half-spin and central-torus forms. Use `rootdatum('u', n)`,
 `rootdatum('su', n)` or `rootdatum('psu', n)` for unitary forms; intermediate
 quotients use the existing `slmod` datum with a unitary Frobenius coset.
 Tori have the single character `Id` of degree one. A `Coxeter` input uses its
@@ -192,8 +193,9 @@ Nonprincipal fake degrees are zero. Within each Lusztig family, the exact
 Fourier block transforms this fake-degree vector into generic degrees by
 `D = Sᵀ f`. Families group symbols with the same entry multiset; their local
 sign labels and special indices use the same single-entry parity convention
-as the value providers. `ClassicalBCCharacters.ts` reuses the symbol/family
-algorithms and the hook product from `TypeADegrees.ts`. Tests compute rank-nine
+as the value providers. `ClassicalBCCharacters.ts` and `ClassicalDCharacters.ts` share exact fake
+degrees, Fourier families and Levi transport through `ClassicalCharacterData.ts`,
+using the hook product from `TypeADegrees.ts`. Tests compute rank-nine
 metadata with Green and Weyl character-table construction blocked, and check
 the independent identity Σf(1)² = 2ʳr!. An additional B₆/C₆ regression uses
 [Vinroot, equation (3.7) and Theorem 4.1](https://arxiv.org/abs/1708.07176):
@@ -202,6 +204,61 @@ the series have sizes 65/20/1, and the family with normalized entries
 generating function gives degree sum 333131711710567624 at q=3; the direct
 symbol formula gives cuspidal degree 3186350419824.
 
+## Split D and degenerate pairs
+
+```js
+import { rootdatum, unipotentCharacters } from 'tschevie';
+
+const uc = unipotentCharacters(rootdatum('spin', 8));
+console.log(
+  uc.characters
+    .filter((c) => c.parameter.kind === 'symbol' && c.parameter.symbol.degeneracy !== undefined)
+    .map((c) => c.name)
+    .join(', '),
+);
+console.log(uc.harishChandraSeries.map((s) => s.characterIndices.length).join(', '));
+console.log(uc.characters.at(-1)?.name);
+```
+
+```text
+11+, 11-, 2+, 2-
+13, 1
+D4
+```
+
+Split D has symbols of defect 0,4,8,… in CHEVIE order. A symbol with equal rows
+gives two characters: `symbol.degeneracy` is 0 for `+` and 1 for `-`. These
+characters have equal degrees and fake degrees and belong to separate singleton
+families. Their family display names can coincide; use `characterIndices`
+to identify the blocks. `symbol.toString()` retains the constituent index.
+The row-only `symbol.toJSON()` format is accompanied by `symbol.degeneracy`
+when serializing a complete character parameter.
+
+The principal Harish–Chandra series has relative type D. Positive defect d
+induces from a cuspidal D\_(d²/4) Levi, with relative B rank r−d²/4, Hecke
+exponents `[d,1,…,1]` and eigenvalue (−1)^(d/4). A relative A₁ uses its
+sign-first order, so the rank-five nonprincipal series indexes `D4:11` before
+`D4:2` while retaining the global symbol order. Actual cuspidal rank-zero
+series keep the source parameter `[d]`. Almost series have the same member
+indices and empty parameter-exponent data. Levi indices always refer to the
+caller's simple roots.
+
+Write f_B(λ,μ) for the signed-bipartition fake degree above. Restriction of the
+B_r coinvariant algebra gives `(1+q^r)` times the D_r algebra. For unequal
+partitions the D fake degree is
+`(f_B(λ,μ)+f_B(μ,λ))/(1+q^r)`; each of the two equal-partition constituents
+has fake degree `f_B(λ,λ)/(1+q^r)`. Division is exact in Z[q]. Nonprincipal
+fake degrees are zero, and the shared family transform `D=Sᵀf` computes every
+generic degree with exact rational coefficients.
+
+PSO, SO, Spin, both half-spin orientations, CSO, CHEVIE gpin, standard GSpin
+and Spin × Gm share these character records. The public result retains their
+actual paired lattices and a supplied central Frobenius. Standard GSpin can
+be constructed as `rootdatum('cso', dimension).dual()`; a direct product uses
+`rootdatum('spin', dimension).product(torus(1))`. The fixtures distinguish all
+these integral data and include inversion on the central torus. Class and
+value APIs retain their separate isogeny-dependent data.
+
 ## Coverage and oracle checks
 
 The [coverage inventory](coverage.md) records verified ranks and comparison
@@ -209,9 +266,10 @@ counts; the [API matrix](unipotent-data.md#coverage-matrix) tracks each family
 and isogeny separately. Type A character metadata covers split GL/SL/PGL and
 unitary U/SU/PSU, intermediate quotients and central extensions. Split B/C
 metadata covers PSO/SO/Spin and Sp/PSp/CSp, with exact oracle cases at ranks
-1,2,3,4,6,7,8, including the defect-five cuspidal series. Type D, classical
-twists other than unitary A, and multiple semisimple components have separate
-matrix entries.
+1,2,3,4,6,7,8, including the defect-five cuspidal series. Split D has complete
+character fixtures at ranks 4–9 and a rank-ten standalone fake-degree check.
+Classical twists beyond unitary A and multiple semisimple components have
+separate matrix entries.
 
 The committed Julia fixtures compare both generic and fake polynomials in the
 same canonical exact coefficient format as the value-table fixtures. Names,
