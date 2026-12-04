@@ -12,7 +12,7 @@ f4_class_json(::Nothing)="null"
 f4_class_json(x::AbstractVector)="["*join(f4_class_json.(x),",")*"]"
 f4_class_json(x::AbstractMatrix)=f4_class_json([collect(row) for row in eachrow(x)])
 f4_class_json(x::Dict)="{"*join([f4_class_json(string(k))*":"*f4_class_json(x[k]) for k in sort(collect(keys(x)))],",")*"}"
-f4_class_name(s)=replace(replace(replace(replace(string(s),"\\tilde "=>"~"),r"([A-Za-z])_(?=[0-9{])"=>s"\1"),"{"=>""),"}"=>"")
+f4_class_name(s)=replace(replace(replace(replace(string(s),"\\tilde "=>"~"),"_"=>""),"{"=>""),"}"=>"")
 
 function f4_class_group(frame,permutation)
   W=coxgroup(:F,4;sc=frame=="simply-connected")
@@ -47,34 +47,65 @@ function f4_class_metadata(uc)
     "rationalClassCounts"=>[nconjugacy_classes(c.Au) for c in uc.classes])
 end
 
-function f4_class_record(frame,permutation,p)
+# All component groups here have cyclic centers. Check that from exact class
+# sizes/orders rather than inferring the center from the group order alone.
+function f4_component_structure(c)
+  A=c.Au;componentOrder=Int(order(A));info=classinfo(A)
+  abelian=componentOrder==nconjugacy_classes(A)
+  centerOrders=Int.(info.orders[findall(==(1),info.classes)])
+  centerOrder=length(centerOrders)
+  maximum(centerOrders)==centerOrder || error("Noncyclic component center needs another schema")
+  centerFactors=Int[]
+  if centerOrder>1 centerFactors=[centerOrder] end
+  record=Dict{String,Any}("componentGroupOrder"=>componentOrder,
+    "componentClassNames"=>classnames(A),"componentCharacterNames"=>charnames(A),
+    "componentGroupIsAbelian"=>abelian,"componentGroupCenterInvariantFactors"=>centerFactors)
+  if abelian
+    maximum(info.orders)==componentOrder || error("Noncyclic abelian component needs another schema")
+    factors=Int[]
+    if componentOrder>1 factors=[componentOrder] end
+    record["componentGroupInvariantFactors"]=factors
+  end
+  record
+end
+
+function f4_component_record(c,coefficient,diagnostics)
+  A=c.Au
+  record=Dict{String,Any}("characters"=>coefficient.(CharTable(A).irr),
+    "classSizes"=>Int.(classinfo(A).classes),"identityClass"=>position_class(A,one(A))-1,
+    "trivialCharacter"=>charinfo(A).positionId-1)
+  if diagnostics
+    orders=Int.(classinfo(A).orders);sizes=Int.(classinfo(A).classes)
+    record["elementOrderCounts"]=[[n,sum(sizes[findall(==(n),orders)])] for n in sort(unique(orders))]
+    if Int(order(A))==nconjugacy_classes(A) && !isempty(gens(A))
+      g=first(gens(A))
+      Int(order(g))==Int(order(A)) || error("Declared cyclic generator differs")
+      record["generatorPowers"]=[position_class(A,g^k)-1 for k in 0:Int(order(A))-1]
+    end
+  end
+  record
+end
+
+function f4_class_record(frame,permutation,p;coefficient=string,fields=nothing,diagnostics=false)
   W=f4_class_group(frame,permutation);uc=UnipotentClasses(W,p)
   canonical=only(refltype(W)).indices
   classes=map(uc.classes) do c
-    componentOrder=Int(order(c.Au))
-    factors=Int[]
-    if componentOrder==2 factors=[2] end
-    record=Dict{String,Any}("partition"=>Int[],"name"=>f4_class_name(c.name),"dimension"=>2*(nref(W)-c.dimBu),
-      "dimBu"=>c.dimBu,"componentGroupOrder"=>componentOrder,
-      "componentClassNames"=>classnames(c.Au),"componentCharacterNames"=>charnames(c.Au),
-      "componentGroupIsAbelian"=>componentOrder==nconjugacy_classes(c.Au),
-      "componentGroupCenterInvariantFactors"=>factors)
-    if componentOrder!=24 record["componentGroupInvariantFactors"]=factors end
+    record=f4_component_structure(c)
+    merge!(record,Dict("partition"=>Int[],"name"=>f4_class_name(c.name),"dimension"=>2*(nref(W)-c.dimBu),
+      "dimBu"=>c.dimBu))
     record
   end
-  components=[Dict("characters"=>string.(CharTable(c.Au).irr),
-    "classSizes"=>Int.(classinfo(c.Au).classes),"identityClass"=>position_class(c.Au,one(c.Au))-1,
-    "trivialCharacter"=>charinfo(c.Au).positionId-1) for c in uc.classes]
+  components=[f4_component_record(c,coefficient,diagnostics) for c in uc.classes]
   info=charinfo(W);table=CharTable(W).irr
   columns=[position_class(W,g) for g in gens(W)]
   weyl=[Dict("kondo"=>info.kondo[i],"carter"=>charnames(W)[i],
     "degree"=>Int(table[i,position_class(W,one(W))]),"simpleReflectionTraces"=>string.(table[i,columns])) for i in axes(table,1)]
-  fields=p==0 ? [5,7,25,49] : [p,p^2]
+  if fields===nothing fields=p==0 ? [5,7,25,49] : [p,p^2] end
   Dict("frame"=>frame,"permutation"=>permutation.-1,"characteristic"=>p,
     "simpleRoots"=>Int.(simpleroots(W)),"simpleCoroots"=>Int.(simplecoroots(W)),
     "canonicalRoots"=>canonical.-1,"rootRank"=>rank(W),"semisimpleRank"=>semisimplerank(W),
     "classes"=>classes,"components"=>components,"sourceClassNames"=>[c.name for c in uc.classes],
-    "weightedDynkin"=>[Int.(c.dynkin) for c in uc.classes],"weylCharacters"=>weyl,
+    "weightedDynkin"=>[haskey(c,:dynkin) ? Int.(c.dynkin) : nothing for c in uc.classes],"weylCharacters"=>weyl,
     "metadata"=>f4_class_metadata(uc),
     "fields"=>[Dict("fieldSize"=>Q,"metadata"=>f4_class_metadata(UnipotentClasses(W,p;q=Q))) for Q in fields])
 end
