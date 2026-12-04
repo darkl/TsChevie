@@ -997,3 +997,40 @@ its output and import it with
 `npm run fixtures:d-characters -- --from /path/to/output`. The importer checks
 the source pin, schema and all 50 cases. Unit tests and both installed fixture
 runners compare the committed records without Julia.
+
+## Standalone order-two D characters
+
+`unipotent-characters-twisted-d.json` contains 50 complete cases from the same
+pinned public MIT fork. Ranks 4–9 cover SO⁻, PSO⁻, Spin⁻, CSO with a diagram
+involution, CHEVIE gpin-minus, standard GSpin-minus and Spin × Gm. Additional
+controls check central inversion on standard GSpin at ranks 4,6, both other
+D₄ arm involutions on PSO/Spin, and both kernel-preserving half-spin D₄
+orientations. Full paired integral root matrices, ambient Frobenius and the
+forward simple-root permutation identify every input.
+
+The schema `chevie-unipotent-characters-twisted-d-v1` preserves literal names,
+actual symbols, exact generic/fake polynomials, a/A, eigenvalues, actual and
+almost Harish–Chandra series, and complete family Fourier blocks. The
+`sourceAlmostSymbols` field retains the oriented beta sets that are indexed
+in the actual-character order. Family-block order is canonical by first global
+index; `sourceFamilyOrder` preserves the source dictionary order. Local labels,
+member order, special/cospecial indices and the nonsymmetric rank-nine block
+remain literal source outputs.
+
+All 6,190 polynomials use `chevie-exact-laurent-v1`: sorted Laurent exponents,
+normalized exact rationals in the basis `(1,zeta3)`, omitted zero terms.
+The 132,736 nonzero coefficients are compared directly. Supplemental degree
+specializations at q=3,5,9 are checked against source numeric degrees before
+export. Actual cuspidal phases are +1; actual series at rank nine have sizes
+185/1 while almost series have sizes 150/36. The exporter uses character
+metadata and degrees directly, without Green-table construction.
+
+```sh
+CHEVIE_JULIA_PROJECT=/path/to/pinned-fork npm run fixtures:twisted-d-characters
+```
+
+To reuse a warm Julia process, include
+`scripts/oracles/unipotent-characters-twisted-d.jl`, save its output, then run
+`npm run fixtures:twisted-d-characters -- --from /path/to/output`. The importer
+checks the source pin, schema and all 50 cases. Routine tests and installed
+fixture runners read committed data without starting Julia.

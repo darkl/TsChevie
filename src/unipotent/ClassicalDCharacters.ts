@@ -14,6 +14,7 @@ import {
   symbolEigenvalue,
   symbolFamilyDegrees,
 } from './ClassicalCharacterData.js';
+import { TwistedDUnipotentCharacterProvider } from './TwistedDUnipotentCharacters.js';
 import { partitionName } from './PartitionNames.js';
 import type {
   SymbolCharacterParameter,
@@ -167,14 +168,39 @@ export class ClassicalDCharacterProvider
   }
 }
 
-/** Select split D metadata for every central isogeny; central-torus Frobenius is retained. */
+/**
+ * Select split or order-two D characters across central isogenies. Diagram
+ * numbering is transported once; the public record retains the full ambient
+ * Frobenius, including its independent action on the central torus.
+ */
 export function classicalDCharacterProvider(
   group: RootDatum,
   coset?: RootDatumCoset,
 ): UnipotentCharacterProvider<SymbolCharacterParameter> {
-  if (coset !== undefined && !group.components[0].indices.every((i) => coset.phi[i] === i)) {
-    throw new RangeError('D character metadata requires the split diagram action');
+  const indices = group.components[0].indices;
+
+  if (coset === undefined || indices.every((root) => coset.phi[root] === root)) {
+    return new ClassicalDCharacterProvider(group);
   }
 
-  return new ClassicalDCharacterProvider(group);
+  // Canonical D_n swaps its two fork nodes. D4 also has conjugate arm
+  // transpositions; list the moved arms first to transport the cuspidal Levi.
+  const orders = [indices];
+
+  if (indices.length === 4) {
+    orders.push([indices[0], indices[3], indices[2], indices[1]]);
+    orders.push([indices[1], indices[3], indices[2], indices[0]]);
+  }
+
+  for (const order of orders) {
+    if (
+      coset.phi[order[0]] === order[1] &&
+      coset.phi[order[1]] === order[0] &&
+      order.slice(2).every((root) => coset.phi[root] === root)
+    ) {
+      return new TwistedDUnipotentCharacterProvider(group, order);
+    }
+  }
+
+  throw new RangeError('D character metadata supports split and order-two diagram actions');
 }

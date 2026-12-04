@@ -81,7 +81,9 @@ export interface UnipotentCharacterFamily {
   readonly characterIndices: readonly number[];
   /** Family-local character labels, parallel to characterIndices. */
   readonly labels: readonly string[];
-  /** Fourier matrix over Q, with exact Rational entries. */
+  /** Fourier matrix over Q, with exact Rational entries in literal CHEVIE orientation.
+   * With fake degrees in almost-character slots, generic degrees use D=S^T f;
+   * order-two D blocks need not be symmetric. */
   readonly fourier: readonly (readonly Rational[])[];
   /** Global index of the special character, not its position within this family. */
   readonly specialCharacter: number;

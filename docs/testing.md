@@ -111,3 +111,14 @@ with Green/Weyl-table construction blocked. Both installed fixture runners
 replay all 50 records in their own default-heap process. The B/C character
 fixtures check the shared exact family and fake-degree arithmetic after the
 D restriction formula is added.
+
+`test/twisted-d-characters.test.ts` replays all order-two D metadata fixtures
+in fast CI, including the rank-nine distinction between actual and almost
+series and the nonsymmetric Fourier family. It checks preferred fake degrees
+coefficient by coefficient, oriented almost symbols, full ambient Frobenius,
+conjugate D₄ involutions, input-root transport and agreement with the identity
+value column. The rank-ten standalone test blocks Green/Weyl-table builders
+and global Fourier expansion. Both installed runners replay the complete
+50-case inventory in a default-heap child process. Changes to the shared
+symbol basis also require targeted twisted-D value and projected-Hecke
+regressions to preserve the existing matrix orientation and both column modes.

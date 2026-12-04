@@ -47,7 +47,7 @@ export function verifyCharacterCase(api, expected) {
   return verifyCharacterData(api, expected, group);
 }
 
-/** Full metadata and canonical coefficient comparisons, shared by split A/B/C/D and unitary A. */
+/** Full metadata and canonical coefficient comparisons, shared by split A/B/C/D, unitary A and order-two D. */
 export function verifyCharacterData(api, expected, input) {
   const group = input.W ?? input;
   const uc = api.unipotentCharacters(input);
@@ -99,7 +99,16 @@ export function verifyCharacterData(api, expected, input) {
       coefficients += terms.length;
     }
 
-    assert.equal(degree.evaluate(2).toString(), expected.degreesAt2[i]);
+    if (expected.degreeSpecializations !== undefined) {
+      for (const specialization of expected.degreeSpecializations) {
+        assert.equal(
+          degree.evaluate(specialization.fieldSize).toString(),
+          specialization.degrees[i],
+        );
+      }
+    } else {
+      assert.equal(degree.evaluate(2).toString(), expected.degreesAt2[i]);
+    }
   }
 
   assert.deepEqual(uc.harishChandraSeries, expected.harishChandraSeries);

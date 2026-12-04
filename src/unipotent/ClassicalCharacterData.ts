@@ -1,5 +1,5 @@
 // Classical character degrees and families follow MIT Chevie.jl Symbols.jl,
-// Families.jl, tbl/weylbc.jl and tbl/weyld.jl.
+// Families.jl, tbl/weylbc.jl, tbl/weyld.jl and tbl/weyl2d.jl.
 // Jean Michel & Goetz Pfeiffer (C) 1994-2012.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
@@ -12,7 +12,8 @@ import {
   evenSignedParameters,
   symbolFamilyData,
 } from './ClassicalSymbols.js';
-import type { ClassicalSymbol, SymbolFamilyData } from './ClassicalSymbols.js';
+import type { ClassicalSymbol } from './ClassicalSymbols.js';
+import { twistedDCharacterParameters } from './TwistedDCharacters.js';
 import { polynomialCombination } from './GreenKernel.js';
 import { partitionName } from './PartitionNames.js';
 import { partitionStatistic } from './SymmetricCharacters.js';
@@ -95,11 +96,39 @@ export function evenSignedFakeDegrees(rank: number): readonly LaurentPolynomial[
   );
 }
 
-// Tail parities of M-sharp give Lusztig's symplectic coordinates: even
-// positions are the first sign word, and adjacent differences of odd
-// positions give the second. A final zero completes the odd-single boundary.
-function familyLabel(data: SymbolFamilyData): string {
-  const v = data.singles.map((z) => data.selectedSingles.filter((x) => x >= z).length % 2);
+/**
+ * Preferred-extension fake degrees on the nontrivial D_n coset. The signed
+ * coinvariant restriction has factor 1-q^n on this coset, so subtract the
+ * swapped-bipartition fake degree and divide exactly in Z[q]. These signed
+ * polynomials follow twistedDCharacterParameters, without a Weyl table.
+ */
+export function twistedEvenSignedFakeDegrees(rank: number): readonly LaurentPolynomial[] {
+  const signed = signedFakeDegrees(rank);
+  const byPair = new Map<string, LaurentPolynomial>(
+    bipartitions(rank).map((pair, i) => [JSON.stringify(pair), signed[i]]),
+  );
+  const divisor = ONE.sub(q.pow(rank));
+
+  return Object.freeze(
+    twistedDCharacterParameters(rank).map((pair) =>
+      byPair
+        .get(JSON.stringify(pair))!
+        .sub(byPair.get(JSON.stringify([pair[1], pair[0]]))!)
+        .divExact(divisor),
+    ),
+  );
+}
+
+/**
+ * Lusztig sign coordinates from increasing single entries and a selected subset.
+ * Tail parities give the two sign words; the subset is supplied by the family's
+ * split or twisted convention, while this coordinate conversion is shared.
+ */
+export function symbolFamilyLabel(
+  singles: readonly number[],
+  selectedSingles: readonly number[],
+): string {
+  const v = singles.map((z) => selectedSingles.filter((x) => x >= z).length % 2);
   const odd = v.length % 2;
   const first = v.filter((_, i) => i % 2 === 1);
   const second = v.filter((_, i) => i > 0 && i % 2 === 0);
@@ -138,7 +167,6 @@ export function symbolFamilyDegrees(
   symbols: readonly ClassicalSymbol[],
   fake: readonly LaurentPolynomial[],
 ): SymbolFamilyDegrees {
-  const generic: ValuePolynomial[] = Array<ValuePolynomial>(symbols.length).fill(ZERO);
   const groups = new Map<string, number[]>();
   const parameters = symbols.map(symbolFamilyData);
 
@@ -160,25 +188,15 @@ export function symbolFamilyDegrees(
       let labels: readonly string[] = [''];
 
       if (members.length > 1) {
-        labels = members.map((i) => familyLabel(parameters[i]));
+        labels = members.map((i) =>
+          symbolFamilyLabel(parameters[i].singles, parameters[i].selectedSingles),
+        );
       }
 
       const special = labels.findIndex((label) => [...label].every((x) => x === '+' || x === ','));
 
       if (special < 0) {
         throw new Error('A classical Fourier family has no special character');
-      }
-
-      for (let j = 0; j < members.length; j++) {
-        generic[members[j]] = polynomialCombination(
-          members.flatMap((global, i) => {
-            if (global >= fake.length) {
-              return [];
-            }
-
-            return [[fake[global], fourier[i][j]] as const];
-          }),
-        );
       }
 
       return Object.freeze({
@@ -192,16 +210,50 @@ export function symbolFamilyDegrees(
     }),
   );
 
-  return Object.freeze({ degrees: Object.freeze(generic), families });
+  return Object.freeze({ degrees: fourierFamilyDegrees(families, fake, symbols.length), families });
 }
 
-/** Map canonical cuspidal Levi indices to the caller's simple-root numbering. */
+/**
+ * Apply D=S^T f to family blocks in their literal row/column order. Fake-degree
+ * slots use the almost basis; omitted nonprincipal slots are zero. Keeping the
+ * transpose explicit also handles the nonsymmetric order-two D families.
+ */
+export function fourierFamilyDegrees(
+  families: readonly UnipotentCharacterFamily[],
+  fake: readonly LaurentPolynomial[],
+  characterCount: number,
+): readonly ValuePolynomial[] {
+  const degrees = Array<ValuePolynomial>(characterCount).fill(ZERO);
+
+  for (const family of families) {
+    const members = family.characterIndices;
+
+    for (const [j, globalColumn] of members.entries()) {
+      degrees[globalColumn] = polynomialCombination(
+        members.flatMap((globalRow, i) => {
+          if (globalRow >= fake.length) {
+            return [];
+          }
+
+          return [[fake[globalRow], family.fourier[i][j]] as const];
+        }),
+      );
+    }
+  }
+
+  return Object.freeze(degrees);
+}
+
+/**
+ * Map canonical cuspidal Levi indices to the caller's simple-root numbering.
+ * An explicit root order transports a conjugate diagram action, such as a D4
+ * arm involution; the default uses the component's canonical root order.
+ */
 export function mapSeriesLevi(
   series: readonly UnipotentHarishChandraSeries[],
   group: RootDatum,
+  indices: readonly number[] = group.components[0].indices,
 ): readonly UnipotentHarishChandraSeries[] {
-  const indices = group.components[0].indices;
-
   return Object.freeze(
     series.map((s) => Object.freeze({ ...s, levi: Object.freeze(s.levi.map((i) => indices[i])) })),
   );

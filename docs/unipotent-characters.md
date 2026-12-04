@@ -1,7 +1,7 @@
 # Unipotent character metadata
 
-`unipotentCharacters` returns exact character metadata for split A/B/C/D and unitary
-A, across isogenies and central-torus extensions. Split B forms use PSO/SO/Spin
+`unipotentCharacters` returns exact character metadata for split A/B/C/D, unitary
+A and order-two D, across isogenies and central-torus extensions. Split B forms use PSO/SO/Spin
 of odd dimension; split C forms use Sp/PSp/CSp of even dimension. Split D uses
 even-dimensional PSO/SO/Spin, half-spin and central-torus forms. Use `rootdatum('u', n)`,
 `rootdatum('su', n)` or `rootdatum('psu', n)` for unitary forms; intermediate
@@ -9,7 +9,7 @@ quotients use the existing `slmod` datum with a unitary Frobenius coset.
 Tori have the single character `Id` of degree one. A `Coxeter` input uses its
 adjoint root datum. The result retains the full underlying datum as `group`
 and a supplied Frobenius coset as `coset`. Records are cached by input identity,
-so split and unitary actions on the same datum stay distinct.
+so different Frobenius actions on the same datum stay distinct.
 
 ```js
 import { rootdatum, unipotentCharacters } from 'tschevie';
@@ -259,6 +259,59 @@ be constructed as `rootdatum('cso', dimension).dual()`; a direct product uses
 these integral data and include inversion on the central torus. Class and
 value APIs retain their separate isogeny-dependent data.
 
+## Order-two D characters
+
+```js
+import { rootdatum, unipotentCharacters } from 'tschevie';
+
+const uc = unipotentCharacters(rootdatum('spin-', 18));
+console.log(uc.harishChandraSeries.map((s) => s.characterIndices.length).join(', '));
+console.log(uc.almostHarishChandraSeries.map((s) => s.characterIndices.length).join(', '));
+console.log(uc.characters.at(-1)?.name);
+console.log(uc.characters.at(-1)?.frobeniusEigenvalue.order);
+```
+
+```text
+185, 1
+150, 36
+^2D9
+1
+```
+
+Use `rootdatum('so-', 2*r)`, `rootdatum('pso-', 2*r)` or
+`rootdatum('spin-', 2*r)` for the order-two D forms. Standard GSpin uses
+`rootdatum('gspin-', 2*r)`; `gpin-` retains its distinct central-torus lattice.
+A compatible diagram or full ambient action can be supplied with `spets` on
+CSO, Spin × Gm or another central isogeny. The returned `group` and `coset`
+retain that input, including independent inversion on the central torus.
+At D₄, conjugate arm involutions transport the cuspidal Levi to the input
+roots; both half-spin kernel-preserving actions are checked.
+
+Actual symbols have defect d=2,6,10,… and relative B rank r−d²/4, with Hecke
+exponents `[d,1,…,1]`. The defect-two series has empty Levi and cuspidal label
+`Id`; later series induce from a cuspidal ²D\_(d²/4) Levi. Every actual
+normalized Frobenius eigenvalue is +1, including `^2D9`. Almost symbols
+instead have defect 0,4,8,… with alternating row orientation. Their principal
+relative group is order-two D_r; later relative groups are split B, with
+A₁'s sign-first order at rank one. Almost-series parameter data are empty;
+the defect-four inducing eigenvalue is −1.
+
+Write f_B for the signed-bipartition fake degree above. For each preferred
+extension (λ,μ), the twisted fake degree is
+`(f_B(λ,μ)−f_B(μ,λ))/(1−q^r)`. Division is exact in Z[q]. These signed
+polynomials occupy the principal **almost**-series slots; the other almost
+slots are zero. The actual principal series has different memberships.
+`TwistedDSymbols.ts` supplies the common actual/almost basis and sparse family
+blocks. The shared transform `D=Sᵀf` produces generic degrees. At rank nine,
+the 16-character family is nonsymmetric, so its row/column orientation matters.
+Standalone construction works directly with these sparse blocks; value
+providers expand a global matrix from the same data when needed.
+
+The generic records are independent of a defining-prime argument. Exact
+fixtures check the full polynomials and odd-field specializations at q=3,5,9.
+Class and value coverage, including characteristic-two normalization limits,
+remains recorded separately in the [API matrix](unipotent-data.md#coverage-matrix).
+
 ## Coverage and oracle checks
 
 The [coverage inventory](coverage.md) records verified ranks and comparison
@@ -268,13 +321,13 @@ unitary U/SU/PSU, intermediate quotients and central extensions. Split B/C
 metadata covers PSO/SO/Spin and Sp/PSp/CSp, with exact oracle cases at ranks
 1,2,3,4,6,7,8, including the defect-five cuspidal series. Split D has complete
 character fixtures at ranks 4–9 and a rank-ten standalone fake-degree check.
-Classical twists beyond unitary A and multiple semisimple components have
-separate matrix entries.
+Order-two D has complete fixtures at ranks 4–9 and a rank-ten standalone
+check. Other twists and multiple semisimple components have separate matrix entries.
 
 The committed Julia fixtures compare both generic and fake polynomials in the
 same canonical exact coefficient format as the value-table fixtures. Names,
 parameters, a/A-values, eigenvalues, actual/almost series and Fourier blocks are
-compared directly. Numeric evaluation at q=2 is supplemental. Independent tests
+compared directly. Numeric evaluation is supplemental: q=2 for split/unitary fixtures and q=3,5,9 for order-two D. Independent tests
 check agreement with existing value degrees, the q=1 symmetric-group degree
 identity and a higher-rank computation with Green and Weyl-table calls blocked.
 See [oracle methodology](oracles.md) for the pinned source and explicit fixture

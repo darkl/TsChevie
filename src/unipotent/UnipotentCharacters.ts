@@ -28,7 +28,7 @@ const providers: ReadonlyMap<string, CharacterProviderFactory> = new Map([
 ]);
 
 /**
- * Exact unipotent character metadata for split A/B/C/D, unitary A and tori.
+ * Exact unipotent character metadata for split A/B/C/D, unitary A, order-two D and tori.
  * All isogenies and central-torus extensions with one supported component are included.
  * Characters follow CHEVIE order; split A starts with Steinberg and ends with the
  * trivial character. Degree polynomials are generic in q and require no defining prime.
@@ -49,9 +49,9 @@ export class UnipotentCharacters {
   readonly families: readonly UnipotentCharacterFamily[];
 
   /**
-   * Construct character metadata from a split datum, a unitary Frobenius coset or a Coxeter group's adjoint datum.
+   * Construct metadata from a split datum, a unitary/order-two D Frobenius coset or a Coxeter group's adjoint datum.
    * Tori have the single character Id with degree one. Type A uses partitions of
-   * semisimpleRank+1; split B/C/D uses normalized two-row symbols, including D constituent indices.
+   * semisimpleRank+1; B/C/D uses normalized two-row symbols, including split-D constituent indices.
    * The input lattices and the ambient Frobenius action are retained.
    * @throws RangeError for other families, multiple semisimple components or unsupported Frobenius actions.
    */
@@ -77,7 +77,7 @@ export class UnipotentCharacters {
 
     if (group.components.length > 1 || create === undefined) {
       throw new RangeError(
-        'Unipotent character metadata supports split type A, unitary type A, split B/C/D and tori',
+        'Unipotent character metadata supports split type A, unitary type A, split B/C/D, order-two D and tori',
       );
     }
 
@@ -94,17 +94,20 @@ export class UnipotentCharacters {
 const cache = new WeakMap<RootDatum | RootDatumCoset, UnipotentCharacters>();
 
 /**
- * Return immutable, cached split A/B/C/D or unitary A characters for a datum, coset or Coxeter group.
+ * Return immutable, cached split A/B/C/D, unitary A or order-two D characters for a datum, coset or Coxeter group.
  * Exact degree polynomials can be evaluated at any integer with degree.evaluate(q).
  * Character and series-member indices are zero based in CHEVIE character order.
  * Families are ordered by first global character index, preserving each Fourier block.
  * harishChandraSeries and almostHarishChandraSeries are distinct structures.
  * Unitary generic and fake degrees use (-1)^A D(-q) and (-1)^a D(-q), respectively,
  * where D is the split hook polynomial; fake degrees use the preferred Frobenius extension.
- * Split B/C/D uses symbol families and hook fake degrees. Narrow parameter.kind before
- * reading partition parts or symbol rows. Construction is independent of class
+ * B/C/D uses symbol families and hook fake degrees. Order-two D has actual defects
+ * 2 modulo 4, almost defects 0 modulo 4 and preferred-extension signed fake degrees.
+ * Its Fourier blocks retain the source orientation; generic degrees use D=S^T f.
+ * Narrow parameter.kind before reading partition parts or symbol rows. Construction is independent of class
  * and Green-table computation.
  * @throws RangeError for other families, multiple semisimple components or unsupported Frobenius actions.
+ * @example unipotentCharacters(rootdatum("spin-", 18)).harishChandraSeries.map(s => s.characterIndices.length); // [185,1]
  * @example unipotentCharacters(rootdatum("u", 10)).harishChandraSeries.map(s => s.characterIndices.length); // [36,5,1]
  * @example unipotentCharacters(rootdatum("sp", 12)).harishChandraSeries.map(s => s.relativeRank); // [6,4,0]
  * @example unipotentCharacters(rootdatum("gl", 3)).characters[1].degree.toString(); // "q^2 + q"

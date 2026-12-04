@@ -2,6 +2,13 @@ import { runInstalledFixtureBatches } from './fixture-consumer.mjs';
 
 await runInstalledFixtureBatches([
   {
+    name: 'twisted-d-characters',
+    source: `import * as api from 'tschevie';
+import {verifyTwistedDCharacterFixtures} from './fixtures/verify-twisted-d-characters.mjs';
+console.log('Installed order-two D characters passed: ' + JSON.stringify(verifyTwistedDCharacterFixtures(api)));
+`,
+  },
+  {
     name: 'd-characters',
     source: `import * as api from 'tschevie';
 import {verifyDCharacterFixtures} from './fixtures/verify-d-characters.mjs';

@@ -278,3 +278,13 @@ fake degrees restrict through the exact `(1+q^rank)` coinvariant factor;
 symbol Fourier blocks and the M-sharp family data are shared with B/C.
 The committed test profile records periodic constituent indices, central
 isogenies and full ambient Frobenius explicitly.
+
+Standalone order-two D character metadata follows MIT `Uch.jl`, `Symbols.jl`,
+`Families.jl` and `tbl/weyl2d.jl` at the same pinned revision, retaining
+(C) Frank Luebeck 1994-2001. It reuses the established actual/almost symbols
+and Fourier signs as sparse family blocks. Preferred fake degrees use exact
+signed-bipartition subtraction through the `(1-q^rank)` coinvariant factor;
+generic degrees use the common transposed family transform. Complete exact
+oracle records, including oriented almost symbols and all integral inputs,
+remain attributed test fixtures. Production code contains rank-general
+constructions rather than fixed-rank character tables.

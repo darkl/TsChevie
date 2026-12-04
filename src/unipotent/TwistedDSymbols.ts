@@ -10,18 +10,32 @@ import {
 } from './ClassicalSymbols.js';
 import { twistedDCharacterParameters } from './TwistedDCharacters.js';
 
-interface TwistedDSymbolData {
+/** One similarity family, retaining the established actual/almost Fourier order. */
+export interface TwistedDCharacterFamily {
+  readonly entries: readonly number[];
+  readonly singles: readonly number[];
+  readonly characterIndices: readonly number[];
+  readonly fourier: readonly (readonly Rational[])[];
+}
+
+/** Sparse symbol data shared by standalone characters and the value-table provider. */
+export interface TwistedDCharacterBasis {
   readonly symbols: readonly ClassicalSymbol[];
   /** Oriented almost-character beta sets, indexed in the actual-character order. */
   readonly almostSymbols: readonly SymbolRows[];
   readonly almostSeries: readonly (readonly number[])[];
-  /** Almost-character rows and actual-character columns, as in CHEVIE's decomposition. */
+  readonly families: readonly TwistedDCharacterFamily[];
+}
+
+interface TwistedDSymbolData extends TwistedDCharacterBasis {
+  /** Literal CHEVIE decomposition in the common global index order; its two bases differ. */
   readonly fourier: readonly (readonly Rational[])[];
-  /** Actual-character rows and almost-character columns: transpose of the real orthogonal matrix. */
+  /** Transpose used for actual-by-almost value reconstruction. */
   readonly inverseFourier: readonly (readonly Rational[])[];
 }
 
-const cache = new Map<number, TwistedDSymbolData>();
+const basisCache = new Map<number, TwistedDCharacterBasis>();
+const denseCache = new Map<number, TwistedDSymbolData>();
 
 /** Move the least unpaired entry between rows, then normalize the resulting actual symbol. */
 function actualSymbol(rows: SymbolRows): ClassicalSymbol {
@@ -47,16 +61,16 @@ function actualSymbol(rows: SymbolRows): ClassicalSymbol {
  * CHEVIE fixes the last vector's sign in a sixteen-character family in both
  * bases; this family convention is independent of the ambient rank.
  */
-export function twistedDSymbols(rank: number): TwistedDSymbolData {
-  const prior = cache.get(rank);
+export function twistedDCharacterBasis(rank: number): TwistedDCharacterBasis {
+  const prior = basisCache.get(rank);
 
-  if (prior) {
+  if (prior !== undefined) {
     return prior;
   }
 
   const symbols: ClassicalSymbol[] = [];
 
-  for (let defect = 2; (defect * defect) / 4 <= rank; defect += 4) {
+  for (let defect = 2; BigInt(defect) ** 2n / 4n <= BigInt(rank); defect += 4) {
     for (const pair of bipartitions(rank - (defect * defect) / 4)) {
       symbols.push(ClassicalSymbol.fromBipartition(pair, defect));
     }
@@ -66,7 +80,7 @@ export function twistedDSymbols(rank: number): TwistedDSymbolData {
   const almostSymbols = Array<SymbolRows>(symbols.length);
   const almostSeries: number[][] = [];
 
-  for (let defect = 0; (defect * defect) / 4 <= rank; defect += 4) {
+  for (let defect = 0; BigInt(defect) ** 2n / 4n <= BigInt(rank); defect += 4) {
     let parameters = bipartitions(rank - (defect * defect) / 4);
 
     if (defect === 0) {
@@ -117,53 +131,95 @@ export function twistedDSymbols(rank: number): TwistedDSymbolData {
 
     return new Set(singles.filter((x, i) => lower.has(x) !== (i % 2 === 0)));
   };
-  const fourier = symbols.map(() => symbols.map(() => new Rational(0)));
+  const blocks: readonly TwistedDCharacterFamily[] = Object.freeze(
+    [...families.values()].map((members) => {
+      const representative = symbols[members[0]].rows;
+      const entries = representative.flat().sort((a, b) => a - b);
+      const singles = entries.filter(
+        (x) => !representative[0].includes(x) || !representative[1].includes(x),
+      );
+      const denominator = 2n ** BigInt(Math.floor((singles.length - 1) / 2));
+      const fourier = members.map((i) => {
+        const actual = sharp(symbols[i].rows, singles);
 
-  for (const members of families.values()) {
-    const representative = symbols[members[0]].rows;
-    const singles = representative
-      .flat()
-      .filter((x) => !representative[0].includes(x) || !representative[1].includes(x))
-      .sort((a, b) => a - b);
-    const denominator = 2n ** BigInt(Math.floor((singles.length - 1) / 2));
+        return Object.freeze(
+          members.map((j) => {
+            const almost = sharp(almostSymbols[j], singles);
+            const intersection = [...actual].filter((x) => almost.has(x)).length;
+            let sign = 1;
 
-    for (const i of members) {
-      const actual = sharp(symbols[i].rows, singles);
+            if (intersection % 2 !== 0) {
+              sign = -sign;
+            }
 
-      for (const j of members) {
-        const almost = sharp(almostSymbols[j], singles);
-        const intersection = [...actual].filter((x) => almost.has(x)).length;
-        let sign = 1;
+            if (members.length === 16) {
+              if (i === members.at(-1)) {
+                sign = -sign;
+              }
 
-        if (intersection % 2 !== 0) {
-          sign = -sign;
-        }
+              if (j === members.at(-1)) {
+                sign = -sign;
+              }
+            }
 
-        if (members.length === 16) {
-          if (i === members.at(-1)) {
-            sign = -sign;
-          }
+            return new Rational(sign, denominator);
+          }),
+        );
+      });
 
-          if (j === members.at(-1)) {
-            sign = -sign;
-          }
-        }
-
-        fourier[i][j] = new Rational(sign, denominator);
-      }
-    }
-  }
+      return Object.freeze({
+        entries: Object.freeze(entries),
+        singles: Object.freeze(singles),
+        characterIndices: Object.freeze(members),
+        fourier: Object.freeze(fourier),
+      });
+    }),
+  );
 
   const result = Object.freeze({
     symbols: Object.freeze(symbols),
     almostSymbols: Object.freeze(almostSymbols),
     almostSeries: Object.freeze(almostSeries.map((row) => Object.freeze(row))),
+    families: blocks,
+  });
+  basisCache.set(rank, result);
+
+  return result;
+}
+
+/**
+ * Expand the shared sparse Fourier families only when value reconstruction needs
+ * a global matrix. Standalone character metadata uses twistedDCharacterBasis
+ * directly; the stored matrix and its transpose keep the existing value convention.
+ */
+export function twistedDSymbols(rank: number): TwistedDSymbolData {
+  const prior = denseCache.get(rank);
+
+  if (prior !== undefined) {
+    return prior;
+  }
+
+  const basis = twistedDCharacterBasis(rank);
+  const fourier = basis.symbols.map(() =>
+    Array<Rational>(basis.symbols.length).fill(new Rational(0)),
+  );
+
+  for (const family of basis.families) {
+    for (const [i, globalRow] of family.characterIndices.entries()) {
+      for (const [j, globalColumn] of family.characterIndices.entries()) {
+        fourier[globalRow][globalColumn] = family.fourier[i][j];
+      }
+    }
+  }
+
+  const result = Object.freeze({
+    ...basis,
     fourier: Object.freeze(fourier.map((row) => Object.freeze(row))),
     inverseFourier: Object.freeze(
-      symbols.map((_, actual) => Object.freeze(fourier.map((row) => row[actual]))),
+      basis.symbols.map((_, actual) => Object.freeze(fourier.map((row) => row[actual]))),
     ),
   });
-  cache.set(rank, result);
+  denseCache.set(rank, result);
 
   return result;
 }

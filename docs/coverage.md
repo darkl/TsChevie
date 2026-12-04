@@ -57,8 +57,8 @@ integral change of ambient basis preserving the paired roots and coroots.
 
 ## Unipotent character records
 
-`unipotentCharacters` and `UnipotentCharacters` expose rank-general split A/B/C/D and
-unitary A records: character labels, partition/symbol parameters, exact generic
+`unipotentCharacters` and `UnipotentCharacters` expose rank-general split A/B/C/D,
+unitary A and order-two D records: character labels, partition/symbol parameters, exact generic
 and fake degrees, a/A-values, Frobenius eigenvalues, actual/almost
 Harish–Chandra series and exact Fourier families. Unitary singleton families retain
 their Fourier signs; B/C/D uses nontrivial symbol-family blocks. All isogenies and
@@ -90,6 +90,15 @@ their separate singleton families and global indices. Rank-ten fake degrees
 satisfy the D Weyl-order identity with Green and Weyl-table builders blocked.
 Paired ambient changes and input-root permutations check retained lattices,
 central Frobenius and cuspidal Levi transport.
+The order-two D fixture adds 50 complete cases at ranks 4–9: SO⁻, PSO⁻,
+Spin⁻, twisted CSO/gpin, standard GSpin and Spin × Gm; central inversion,
+conjugate D₄ involutions and both kernel-preserving half-spin orientations are
+included. It compares 3,095 characters, 6,190 polynomials and 132,736 nonzero
+exact coefficients, with supplemental odd-field checks at q=3,5,9. Rank nine
+checks the first actual cuspidal series (185/1), the distinct almost series
+(150/36) and a nonsymmetric 16-character Fourier family. Rank-ten metadata is
+computed with Green, Weyl-table and global Fourier expansion blocked. See
+[order-two D character conventions](unipotent-characters.md#order-two-d-characters).
 Other classical twists and products retain separate matrix entries;
 ICCTable remains a separate API stage.
 

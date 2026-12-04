@@ -70,6 +70,7 @@ import {
   verifySpinDescentInventory,
 } from './fixtures/verify-spin-descent.mjs';
 import {verifyGSpinFixtures,verifySpinTorusFixtures} from './fixtures/verify-gspin-values.mjs';
+import {verifyTwistedDCharacterFixtures} from './fixtures/verify-twisted-d-characters.mjs';
 import {verifyDCharacterFixtures} from './fixtures/verify-d-characters.mjs';
 import {verifyBCCharacterFixtures} from './fixtures/verify-bc-characters.mjs';
 import {verifyUnitaryCharacterFixtures} from './fixtures/verify-unitary-characters.mjs';
@@ -81,6 +82,10 @@ import {
 `;
 
 const checks = [
+  {
+    name: 'twisted-d-characters',
+    source: `console.log('Installed order-two D characters passed: ' + JSON.stringify(verifyTwistedDCharacterFixtures(api)));`,
+  },
   {
     name: 'd-characters',
     source: `console.log('Installed split D characters passed: ' + JSON.stringify(verifyDCharacterFixtures(api)));`,
