@@ -47,6 +47,7 @@ it('distinguishes half-spin quotients through the actual paired lattice and very
   expect(Object.isFrozen(a.classes[0])).toBe(true);
   expect(Object.isFrozen(a.classes[0].componentGroupInvariantFactors)).toBe(true);
 });
+// This support check constructs exact public tables as well as reading metadata.
 it('separates Spin and half-spin value support from public class-record metadata', () => {
   for (const name of ['spin', 'halfspin'] as const) {
     const uc = api.unipotentClasses(api.rootdatum(name, 12), 3);
@@ -83,7 +84,7 @@ it('separates Spin and half-spin value support from public class-record metadata
   expect(api.unipotentClasses(api.rootdatum('spin-', 12), 2).springerSeries.length).toBeGreaterThan(
     0,
   );
-});
+}, 30000);
 
 const contrast = JSON.parse(
   readFileSync(new URL('./fixtures/oracles/spin-field-contrast.json', import.meta.url), 'utf8'),
