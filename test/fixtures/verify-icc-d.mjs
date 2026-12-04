@@ -1,0 +1,208 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { forkRevision, forkUrl } from './verify.mjs';
+import { canonicalPolynomial } from './canonical.mjs';
+import { verifyICCACase } from './verify-icc-a.mjs';
+
+export function iccDCases() {
+  const cases = [];
+  for (const r of [4, 5, 6]) {
+    for (const f of ['pso', 'so', 'spin', 'cso', 'gpin', 'gspin']) {
+      for (const p of [0, 2]) {
+        cases.push([f, r, 0, p, 1, 'all']);
+      }
+    }
+  }
+  for (const r of [4, 6]) {
+    for (const o of [0, 1]) {
+      for (const p of [0, 2]) {
+        cases.push(['halfspin', r, o, p, 1, 'all']);
+      }
+    }
+  }
+  for (const r of [7, 8]) {
+    for (const f of ['pso', 'so', 'spin', 'cso', 'gpin', 'gspin']) {
+      for (const p of [0, 2]) {
+        cases.push([f, r, 0, p, 1, 'nonprincipal']);
+      }
+    }
+  }
+  for (const o of [0, 1]) {
+    for (const p of [0, 2]) {
+      cases.push(['halfspin', 8, o, p, 1, 'nonprincipal']);
+    }
+  }
+  cases.push(...[3, 5, 9].map((q) => ['spin', 5, 0, 0, q, 'all']));
+  cases.push(...[3, 5].map((q) => ['spin', 7, 0, 0, q, 'nonprincipal']));
+  cases.push(...[0, 2].map((p) => ['gspin-inverse', 4, 0, p, 1, 'all']));
+  cases.push(...[0, 2].map((p) => ['spin-torus', 4, 0, p, 1, 'all']));
+  cases.push(...[3, 5].map((q) => ['spin-torus', 5, 0, 0, q, 'all']));
+  cases.push(...[0, 1].map((o) => ['halfspin-torus', 4, o, 0, 1, 'all']));
+  return [
+    ...cases,
+    ['so-reordered', 4, 0, 0, 1, 'all'],
+    ['cso-shear', 6, 0, 2, 1, 'all'],
+    ['spin', 6, 0, 3, 1, 'all'],
+    ['halfspin', 6, 0, 5, 1, 'all'],
+  ];
+}
+
+const identity = (n) =>
+  Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => Number(i === j)));
+export function iccDInput(api, entry) {
+  const { family, rank: r, orientation: o } = entry;
+  let group;
+  if (family === 'gspin-inverse') {
+    group = api.rootdatum('gspin', 2 * r);
+    const F = identity(group.rank);
+    F[0].fill(-1);
+    return api.spets(group, F);
+  }
+  if (family === 'halfspin' || family === 'halfspin-torus') {
+    group = api.rootdatum('halfspin', 2 * r);
+    if (o === 1) {
+      const perm = [1, 0, ...Array.from({ length: r - 2 }, (_, i) => i + 2)];
+      group = new api.RootDatum(
+        perm.map((i) => group.simpleroots[i]),
+        perm.map((i) => group.simplecoroots[i]),
+      );
+    }
+    if (family === 'halfspin-torus') {
+      return group.product(api.torus(1));
+    }
+    return group;
+  }
+  if (family === 'spin-torus') {
+    return api.rootdatum('spin', 2 * r).product(api.torus(1));
+  }
+  if (family === 'so-reordered') {
+    group = api.rootdatum('so', 2 * r);
+    const perm = [2, 0, 3, 1];
+    return new api.RootDatum(
+      perm.map((i) => group.simpleroots[i]),
+      perm.map((i) => group.simplecoroots[i]),
+    );
+  }
+  if (family === 'cso-shear') {
+    group = api.rootdatum('cso', 2 * r);
+    return new api.RootDatum(
+      group.simpleroots.map((row) => row.map((x, i) => (i === 1 ? x + row[0] : x))),
+      group.simplecoroots.map((row) => row.map((x, i) => (i === 0 ? x - row[1] : x))),
+    );
+  }
+  return api.rootdatum(family, 2 * r);
+}
+
+export function verifyICCDInventory(fixture) {
+  assert.equal(fixture.schema, 'chevie-icc-d-v1');
+  assert.equal(fixture.status, 'parity');
+  assert.equal(fixture.source.revision, forkRevision);
+  assert.equal(fixture.source.url, forkUrl);
+  assert.equal(fixture.source.license, 'MIT');
+  assert.equal(fixture.polynomialSchema, 'chevie-exact-laurent-v1');
+  assert.deepEqual(fixture.coefficientBasis, ['1', 'zeta3']);
+  assert.deepEqual(
+    fixture.cases.map((c) => [
+      c.family,
+      c.rank,
+      c.orientation,
+      c.characteristic,
+      c.constructorField,
+      c.selection,
+    ]),
+    iccDCases(),
+  );
+  for (const c of fixture.cases) {
+    const indices = Array.from({ length: c.seriesCount }, (_, i) => i);
+    if (c.selection === 'nonprincipal') {
+      indices.shift();
+    }
+    assert.deepEqual(
+      c.series.map((s) => s.series),
+      indices,
+    );
+    for (const s of c.series) {
+      const n = s.localSystems.length;
+      assert.equal(s.seriesCount, c.seriesCount);
+      assert.equal(s.columnNames.length, n);
+      assert.deepEqual(
+        s.dimBu,
+        s.localSystems.map(([i]) => c.geometricClasses[i].dimBu),
+      );
+      assert.deepEqual(
+        [...s.blocks.flat()].sort((a, b) => a - b),
+        Array.from({ length: n }, (_, i) => i),
+      );
+      for (const [i, a] of s.localSystems) {
+        assert(a >= 0 && a < c.geometricClasses[i].componentCharacterNames.length);
+      }
+      for (const matrix of [s.scalar, s.L, s.omega]) {
+        assert.equal(matrix.length, n);
+        assert(matrix.every((row) => row.length === n));
+        for (const polynomial of matrix.flat()) {
+          assert.deepEqual(polynomial, canonicalPolynomial(polynomial));
+        }
+      }
+    }
+  }
+}
+
+export function verifyICCDSeries(api, entry, series) {
+  const normalized = { ...entry, ...series, levi: [...series.levi].sort((a, b) => a - b) };
+  const fields = ['partition', 'name', 'dimension', 'dimBu', 'componentGroupOrder'];
+  if (entry.characteristic === 2) {
+    fields.push('epsilonZeroParts');
+  }
+  const options = {};
+  if (entry.fieldBranch !== null) {
+    options.fieldSize = entry.fieldBranch;
+  }
+  const input = iccDInput(api, entry);
+  const counts = verifyICCACase(api, normalized, input, options, fields);
+  const uc = api.unipotentClasses(input, entry.characteristic);
+  const t = api.iccTable(uc, series.series, options);
+  assert.equal(t.seriesCount, entry.seriesCount);
+  assert.deepEqual(t.centralCharacter, series.centralCharacter);
+  assert(Object.isFrozen(t.centralCharacter) && t.centralCharacter.every(Object.isFrozen));
+  assert.equal(t.fieldBranch, entry.fieldBranch === null ? undefined : BigInt(entry.fieldBranch));
+  assert.equal(t.relativeFrobenius, undefined);
+  for (const sample of series.specializations) {
+    const numeric = t.specialize(sample.fieldSize);
+    assert.equal(numeric.seriesCount, t.seriesCount);
+    assert.equal(numeric.centralCharacter, t.centralCharacter);
+    assert(!Object.hasOwn(numeric, 'validateField'));
+  }
+  return counts;
+}
+
+export function representativeICCDCases(cases) {
+  return cases.filter(
+    (c) =>
+      c.rank === 4 ||
+      (c.family === 'spin' && c.rank === 5) ||
+      (c.family === 'so' && c.rank === 5 && c.characteristic === 2),
+  );
+}
+
+export function verifyICCDFixtures(api, representative = false) {
+  const fixture = JSON.parse(
+    readFileSync(new URL('./oracles/icc-d.json', import.meta.url), 'utf8'),
+  );
+  verifyICCDInventory(fixture);
+  let cases = fixture.cases;
+  if (representative) {
+    cases = representativeICCDCases(cases);
+  }
+  const counts = { cases: 0, series: 0, polynomials: 0, coefficients: 0, numericEntries: 0 };
+  for (const c of cases) {
+    counts.cases++;
+    for (const s of c.series) {
+      const result = verifyICCDSeries(api, c, s);
+      counts.series++;
+      for (const key of ['polynomials', 'coefficients', 'numericEntries']) {
+        counts[key] += result[key];
+      }
+    }
+  }
+  return counts;
+}
