@@ -23,8 +23,9 @@ export function isSpecialOrthogonal(group: RootDatum): boolean {
 }
 
 /** Identify semisimple Spin and the two half-spin quotients by their image in P.
- * A central torus can change descent even when this image is P, so coupled torus
- * extensions are deliberately excluded. Indices 0 and 1 are the D spin weights.
+ * The type-D provider first removes the connected central torus integrally.
+ * Restricting the full ambient X to P alone would confuse distinct torus extensions.
+ * Indices 0 and 1 are the D spin weights.
  */
 export function spinIsogeny(group: RootDatum): 'spin' | 'halfspin0' | 'halfspin1' | undefined {
   if (group.rank !== group.semisimpleRank) {

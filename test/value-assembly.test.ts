@@ -15,19 +15,21 @@ it('keeps geometric and rational-class queries independent of Weyl tables and Gr
     const spin = api.unipotentClasses(api.rootdatum('spin-', 10), 3);
     const halfSpin = api.unipotentClasses(api.rootdatum('halfspin', 8), 3);
     const linear = api.unipotentClasses(api.rootdatum('gl', 3), 3);
+    const gspin = api.unipotentClasses(api.rootdatum('gspin-', 10), 3);
+    const spinTorus = api.unipotentClasses(api.rootdatum('spin', 10).product(api.torus(1)), 3);
 
-    for (const classes of [symplectic, triality, spin, halfSpin, linear]) {
+    for (const classes of [symplectic, triality, spin, halfSpin, linear, gspin, spinTorus]) {
       expect(Object.isFrozen(classes)).toBe(true);
       expect(Object.isFrozen(classes.classes)).toBe(true);
       expect(classes.classes.length).toBeGreaterThan(0);
     }
 
-    for (const classes of [symplectic, triality]) {
+    for (const classes of [symplectic, triality, gspin]) {
       expect(classes.rationalClasses.length).toBe(classes.rationalClassNames.length);
       expect(classes.springerSeries.length).toBeGreaterThan(0);
     }
 
-    for (const classes of [symplectic, triality, spin, halfSpin]) {
+    for (const classes of [symplectic, triality, spin, halfSpin, gspin, spinTorus]) {
       expect(classes.closureCovers).toHaveLength(classes.classes.length);
     }
 

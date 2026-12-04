@@ -29,6 +29,17 @@ actual simple-root indices. `HalfSpinData.ts` supplies integral-kernel selection
 and paired-root transport; `CliffordComponents.ts` supplies the shared
 nondegenerate component-character formula.
 
+`CentralTorusQuotient.ts` supplies the type-D family input G/T for the maximal
+central torus T. Finite group-scheme centers remain in the quotient datum.
+If R is the simple-root matrix and R·V has zero trailing columns after a
+Smith basis change, the first s rows of V⁻¹ span X∩span_Q(R). The quotient
+roots are the first s columns of R·V, and its coroots are the first s columns
+of R∨·V⁻ᵀ. Frobenius becomes the leading block of V⁻¹·F·V. This saturated
+integral construction distinguishes SO, PSO and Spin quotients and preserves
+coupled ambient bases. The public class record keeps the original group and
+full Frobenius. Each semisimple quotient uses its existing lazy class
+provider and the shared Green solver.
+
 `GreenKernel.ts` contains the exact pairing, block factorization and interpolation
 shared by split A/B/C/D and supported A/D twists. Family providers supply partitions or symbols, Springer
 correspondences, relative Weyl data and labels.

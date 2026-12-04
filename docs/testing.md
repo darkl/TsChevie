@@ -27,6 +27,12 @@ After changing a provider, run its exact regression file as well. For example:
 npm test -- test/even-twisted-d-higher.test.ts
 ```
 
+`test/gspin-values.test.ts` checks every new GSpin record and all corrected
+Spin × Gm records in both column modes. `test/central-torus.test.ts` keeps
+bounded exact quotient, paired-basis and central-inversion controls in fast CI.
+The complete installed replay runs GSpin and Spin × Gm in separate processes,
+releasing their fixture data and caches between sweeps.
+
 The twisted-D file checks all five forms at ranks six and seven.
 `test/even-twisted-d-rank-eight.test.ts` retains the complete rank-eight sweep
 for all five forms. The fast

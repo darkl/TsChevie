@@ -72,6 +72,7 @@ import {
   verifySpinDescentCase,
   verifySpinDescentInventory,
 } from './fixtures/verify-spin-descent.mjs';
+import {verifyGSpinFixtures,verifySpinTorusFixtures} from './fixtures/verify-gspin-values.mjs';
 import {
   verifyCharacterCase,
   verifyCharacterInventory,
@@ -79,6 +80,14 @@ import {
 `;
 
 const checks = [
+  {
+    name: 'gspin-values',
+    source: `console.log('Installed GSpin exact values passed: ' + JSON.stringify(verifyGSpinFixtures(api)));`,
+  },
+  {
+    name: 'spin-torus-values',
+    source: `console.log('Installed Spin torus exact values passed: ' + JSON.stringify(verifySpinTorusFixtures(api)));`,
+  },
   {
     name: 'elliptic-comparison',
     source: `

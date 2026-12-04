@@ -8,8 +8,37 @@ odd-characteristic split SO, Spin B, split/order-two Spin D, half-spin and ²D w
 ³D₄ and ³D₄sc,
 and split G₂ in every characteristic, using the cyclotomic entry points in
 characteristic 3. The center condition is that the integral
-quotient X/rootLattice has no torsion. A split central torus is retained in the
-input datum and does not change these values or class sizes.
+quotient X/rootLattice has no torsion. Type-D central torus extensions, including standard even GSpin,
+retain their full input datum and use the connected central quotient for values
+and class sizes; its [quotient conventions](#central-torus-extensions-of-type-d)
+also cover nontrivial central Frobenius.
+
+## Central torus extensions of type D
+
+The type-D provider computes G/T, where T is the maximal central torus,
+from the saturated root span in the actual character lattice. Finite
+group-scheme centers remain in the quotient datum, including in characteristic two. Standard GSpin uses SO, the even CHEVIE `gpin`
+datum uses PSO, and Spin × Gm uses Spin. Each quotient supplies its existing
+Springer data to the shared Green kernel. The result retains the caller's
+`table.uc.group` and `table.uc.coset`, including all ambient Frobenius coordinates.
+
+A connected central torus has trivial first Frobenius cohomology by Lang's
+theorem. The quotient therefore preserves rational unipotent classes and their
+sizes. The same torus factor multiplies both the finite group order and its
+centralizer orders. Green functions and unipotent restrictions descend along
+this quotient, retaining its local systems and field-selected central characters.
+This applies to split and supported twisted type-D forms. Characteristic-two
+order-two unipotent values retain the quotient's verified rank-four through
+rank-eight range; higher-rank Green functions remain available.
+
+The rank-four central inversion τ fixes eᵢ for i≥1 and sends
+e₀ to −e₀−Σeᵢ. It fixes the roots and changes the central torus from split to
+nonsplit. At q=3 all class sizes and both value tables agree with split GSpin₈,
+while each regular centralizer has order 648 instead of 324. This control
+checks the retained ambient action independently of the descended table.
+The [root-data guide](root-data.md#even-gspin-and-central-quotients) gives the
+paired lattices, and the [oracle guide](oracles.md#even-gspin-and-connected-central-quotients)
+records exact coverage and the characteristic-two oracle gap.
 
 ## Symbolic and numeric calls
 

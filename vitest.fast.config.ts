@@ -12,6 +12,7 @@ export default defineConfig({
       'test/oracle-fixtures.test.ts',
       'test/d-eight-values.test.ts',
       'test/spin-values.test.ts',
+      'test/gspin-values.test.ts',
       'test/spin-b-values.test.ts',
       'test/half-spin-values.test.ts',
       'test/split-so-values.test.ts',

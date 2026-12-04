@@ -1,6 +1,7 @@
 // Type D data follow MIT Chevie.jl Symbols.jl, Families.jl and tbl/weyld.jl.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import { centralTorusQuotient } from './CentralTorusQuotient.js';
 import { TrialityUnipotentFamily } from './TrialityProvider.js';
 import { preservesHalfSpinKernel } from './HalfSpinData.js';
 import { SpinUnipotentFamily } from './SpinProvider.js';
@@ -104,12 +105,23 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
   }
 }
 
-/** Select geometric Spin/half-spin data without changing the common value-table boundary. */
+/**
+ * Select type-D data from the integral isogeny and root action.
+ * A central torus extension uses G/T, for the maximal central torus T, as its family input.
+ * Standard GSpin descends to SO, CHEVIE gpin to PSO, and Spin × Gm to Spin.
+ * The public class record retains the original group and full ambient Frobenius.
+ */
 export function typeDProvider(
   group: RootDatum,
   characteristic: number,
   coset?: RootDatumCoset,
 ): UnipotentFamily {
+  if (group.rank !== group.semisimpleRank) {
+    const quotient = centralTorusQuotient(group, coset);
+
+    return typeDProvider(quotient.group, characteristic, quotient.coset);
+  }
+
   if (coset?.order === 1) {
     coset = undefined;
   }

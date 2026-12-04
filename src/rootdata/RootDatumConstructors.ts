@@ -34,6 +34,7 @@ export type SplitRootDatumName =
   | 'so'
   | 'pso'
   | 'spin'
+  | 'gspin'
   | 'gpin'
   | 'cso'
   | 'halfspin'
@@ -60,6 +61,7 @@ export type TwistedRootDatumName =
   | 'so-'
   | 'pso-'
   | 'spin-'
+  | 'gspin-'
   | 'gpin-'
   | '3gpin8'
   | '3D4'
@@ -208,6 +210,10 @@ const split: Record<SplitRootDatumName, SplitFactory> = {
 
     return new RootDatum(r, cr);
   },
+
+  // Standard even GSpin is dual to CSO: its connected central quotient is SO.
+  // CHEVIE's separate gpin construction has two central directions and quotient PSO.
+  gspin: (n) => split.cso(n).dual(),
 
   gpin: (n) => {
     dimension(n, 3);
@@ -393,6 +399,12 @@ const twisted: Record<TwistedRootDatumName, TwistedFactory> = {
     return spets(w, swap(w.semisimpleRank, 0, 1));
   },
 
+  'gspin-': (n) => {
+    const w = split.gspin(n);
+
+    return spets(w, swap(w.semisimpleRank, 0, 1));
+  },
+
   'gpin-': (n) => {
     const d = even(n, 4),
       f = identity(d + 2);
@@ -449,9 +461,12 @@ export const supportedRootData = Object.freeze([...Object.keys(split), ...Object
 /**
  * Construct a named split root datum with its full integral lattices.
  * Classical names use the natural matrix dimension: gl(3) has rank 3 and semisimple rank 2.
+ * Even gspin is the dual CSO datum, with one central direction and connected central quotient SO.
+ * The CHEVIE gpin name retains its distinct two-dimensional connected center in even dimension.
  * Exceptional names such as G2 take no numeric parameter; slmod and tgl take two.
  * @throws RangeError for an unknown name, invalid dimensions or incorrect parameter count.
  * @example rootdatum("gl", 3).centralCocharacters.basis; // [[1,1,1]]
+ * @example rootdatum("gspin", 8).rank; // 5
  */
 export function rootdatum(name: SplitRootDatumName, ...parameters: number[]): RootDatum;
 
@@ -474,6 +489,7 @@ export function rootdatum(name: '2A' | 'psu', parameter: number): RootDatum | Ro
 /**
  * Construct a supported twisted form with its normalized finite-order Frobenius action.
  * Classical dimensions must satisfy the named family's parity restrictions.
+ * gspin- swaps the two D spin nodes and fixes the central character subspace.
  * @throws RangeError for unsupported names, dimensions or parameter counts.
  */
 export function rootdatum(

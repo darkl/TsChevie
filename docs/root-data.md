@@ -52,6 +52,49 @@ The derived datum is SL₃, so its character/root quotient has order three.
 This construction saturates the coroot span inside Y and changes to the dual
 character basis before removing central directions, preserving the isogeny form.
 
+## Even GSpin and central quotients
+
+`rootdatum('gspin', 2*n)` constructs standard even GSpin as the dual of the
+CSO paired datum. Its character basis is e₀,e₁,…,eₙ. The first simple root is
+−e₁−e₂ with coroot e₀∨−e₁∨−e₂∨; the remaining pairs are
+(eᵢ−eᵢ₊₁, eᵢ∨−eᵢ₊₁∨). `gspin-` exchanges the first two simple roots
+and fixes the central character subspace. The names accept even dimensions
+starting at four; type-D value coverage starts at n=4.
+
+| Datum                                      | Connected central torus dimension | Quotient by that torus |
+| ------------------------------------------ | --------------------------------- | ---------------------- |
+| Standard `gspin`                           | 1                                 | SO₂ₙ                   |
+| CHEVIE `gpin` in even dimension            | 2                                 | PSO₂ₙ                  |
+| `rootdatum('spin', 2*n).product(torus(1))` | 1                                 | Spin₂ₙ                 |
+
+The [CHEVIE manual](https://webusers.imj-prg.fr/~jean.michel/gap3/htm/chap086.htm#SECT002)
+records the two-dimensional center of its even `gpin` datum. The standard
+GSpin extension has kernel Gm in its map to SO; see the
+[Clifford-algebra description](https://mathoverflow.net/a/256012).
+These paired lattices distinguish the three groups even though each has a
+simply connected derived subgroup.
+
+```js
+import { rootdatum, torus, unipotentClasses } from 'tschevie';
+
+const groups = [
+  rootdatum('gspin', 8),
+  rootdatum('gpin', 8),
+  rootdatum('spin', 8).product(torus(1)),
+];
+console.log(groups.map((G) => G.rank).join(', '));
+console.log(
+  groups
+    .map((G) => unipotentClasses(G, 3).classes.find((c) => c.dimBu === 0)?.componentGroupOrder)
+    .join(', '),
+);
+```
+
+```text
+5, 6, 5
+2, 1, 4
+```
+
 ## Lattices, weights and isogenies
 
 `rootLattice` and `corootLattice` are integral sublattices of X and Y.

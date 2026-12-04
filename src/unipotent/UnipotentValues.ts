@@ -63,6 +63,8 @@ const providers = new WeakMap<UnipotentClasses, Family>();
  * In odd characteristic, C includes Sp/PSp/CSp, B includes connected-center forms,
  * and D includes connected-center forms and SO. Semisimple Spin and half-spin also
  * expose geometric records, component centers, closures and field-dependent rational counts.
+ * Type D central torus extensions use their connected central quotient for these capabilities;
+ * the full input datum and ambient Frobenius remain on this class record.
  * Order-two and triality D twists retain stable geometric classes and include
  * characteristic-two Springer data. Each getter documents its available metadata;
  * value matrices are computed on demand.

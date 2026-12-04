@@ -838,3 +838,43 @@ canonical half-Laurent format; `--from output.ndjson` imports a saved
 all-rank success question and public value-table coverage separate. The
 [elliptic construction](even-twisted-d-normalization.md#automatically-generated-elliptic-constraints)
 gives the geometric hypotheses and the dimension-subset rules.
+
+## Even GSpin and connected central quotients
+
+`gspin-values.json` contains nine complete labeled records from the pinned
+MIT Chevie.jl fork, using the dual CSO paired matrices for standard GSpin.
+It covers split and order-two ranks 4,5,6 in generic odd characteristic,
+rank-four characteristic-two Green functions in both forms, split
+characteristic-two unipotent values, and the rank-four central-inversion control.
+Every symbolic coefficient and label is retained in rational-class and
+local-system column order, using sparse exact triples in v=√q. Numeric
+q=3,5,9 or q=2,4 values supplement the coefficient comparisons.
+
+All records agree coefficient by coefficient with the corresponding existing
+SO fixtures. The central-inversion record has identical full matrices and
+class-size polynomials to split GSpin₈. At q=3 the source regular centralizers
+are 324 and 648, respectively; an independent integral center coinvariant
+calculation checks these orders. Paired ambient shears test the quotient and
+Frobenius basis changes. The existing 13 corrected Spin fixtures separately
+check Spin × Gm, including both odd-rank q=3/9 branches and the independently
+reconstructed component-coset labels.
+
+The pinned oracle rejects characteristic-two twisted-D `UnipotentValues`.
+Its rejection is retained in the GSpin fixture. The implemented rank-four
+GSpin values are instead checked against the existing independent Geck/Lübeck/Hetz
+reconstruction, including ordinary and nonuniform recomposition in both
+column modes. Higher-rank characteristic-two twisted values inherit the
+quotient's verified range and its remaining normalization gap.
+
+Generation is an explicit Julia step through `scripts/oracles/gspin-values.jl`,
+using the same exact-X/ICC-cache overlay recorded for the D₈ repair. Symbolic
+Green/value row transforms and both column modes reuse each ICC block. Numeric
+specializations that reselect their class record construct compatible blocks.
+A saved complete stream is imported with:
+
+```sh
+npm run fixtures:gspin -- --from gspin-values.ndjson
+```
+
+The importer verifies all complete SO controls and both centralizer orders
+before writing the fixture. Routine tests and CI load the committed result.

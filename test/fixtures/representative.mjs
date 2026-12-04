@@ -24,6 +24,11 @@ import { verifyTrialityCase } from './verify-triality-values.mjs';
 import { verifySpinValueCase } from './verify-spin-values.mjs';
 import { verifySpinBValueCase } from './verify-spin-b-values.mjs';
 import { verifyHalfSpinValueCase } from './verify-half-spin-values.mjs';
+import {
+  verifyGSpinCase,
+  verifySpinTorusCase,
+  verifyEvenTwistedGSpinCase,
+} from './verify-gspin-values.mjs';
 import { verifySplitSOCase, verifySplitSOLiterature } from './verify-split-so-values.mjs';
 
 const baseline = new Map([
@@ -126,6 +131,23 @@ export function verifyRepresentativeFixtures(api) {
     (c) => c.family === '3D4sc' && [0, 2].includes(c.characteristic),
     verifyTrialityCase,
   );
+  const gspin = fixture('gspin-values.json');
+  for (const entry of gspin.cases.slice(0, 2)) {
+    for (const kind of ['green', 'unipotent']) {
+      record('gspin-values.json', verifyGSpinCase(api, entry, kind));
+    }
+  }
+  const evenGSpin = gspin.cases.find((entry) => entry.characteristic === 2 && entry.twisted);
+  record(
+    'gspin-values.json',
+    verifyEvenTwistedGSpinCase(api, evenGSpin, fixture('even-twisted-d-values.json').cases[0]),
+  );
+  const spinTorus = fixture('spin-values.json').cases.find(
+    (entry) => entry.dimension === 8 && entry.family === 'spin',
+  );
+  for (const kind of ['green', 'unipotent']) {
+    record('spin-values.json', verifySpinTorusCase(api, spinTorus, kind));
+  }
   const td = fixture('twisted-d-values.json');
   for (const entry of td.cases.filter((c) => c.rank === 4 && ['pso-', 'so-'].includes(c.family))) {
     record('twisted-d-values.json', verifyTwistedDCase(api, entry, 'green'));
@@ -149,7 +171,7 @@ export function verifyRepresentativeFixtures(api) {
   }
   assert.equal(
     Object.keys(result.suites).length,
-    18,
+    19,
     'Every supported value fixture family is represented',
   );
   assert(Number.isSafeInteger(result.polynomials));
