@@ -766,3 +766,16 @@ not expected unipotent values. The
 [normalization guide](even-twisted-d-normalization.md#automatic-search-and-its-current-boundary)
 states the unresolved implication and separates certificate soundness from
 search completeness.
+
+`twisted-d-elliptic.json` supplements that reduction with automatically selected
+absolute elliptic minima, rational centralizers and all affine trace coefficients.
+Its 1,966 equations have an exact rank-35 minor on 36 comparison signs. The
+independent verifier recomputes ordinary Q[q] remainders by a companion
+recurrence, checks every row, and verifies the minor inverse and row span. The
+regular-cell anchor separates the two common signs symbolically. The producer
+`npm run fixtures:elliptic-comparison` uses the same pinned MIT source and
+canonical half-Laurent format; `--from output.ndjson` imports a saved
+`etd_elliptic_export` stream. This certifies the supplied input and keeps the
+all-rank success question and public value-table coverage separate. The
+[elliptic construction](even-twisted-d-normalization.md#automatically-generated-elliptic-constraints)
+gives the geometric hypotheses and the dimension-subset rules.

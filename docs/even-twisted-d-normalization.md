@@ -4,8 +4,9 @@ The normalization method uses one exact affine reduction for the ordinary
 Green data, Fourier coefficients and Hecke traces. It reuses the shared Green
 kernel and concatenates every nonprincipal Springer block. Complete unipotent
 values are certified at ranks 4 through 8. The rank-nine regression tests the
-first additional actual Harish–Chandra series and records the first unresolved
-condition in the automatic sign search.
+first additional actual Harish–Chandra series. An automatically generated
+elliptic comparison system determines its relative signs; the all-rank success
+condition and runtime Hecke inputs remain explicit prerequisites.
 
 An explicit Julia step generates the exact inputs and certificates. Routine
 tests use committed data, compare coefficients and verify each implication.
@@ -189,17 +190,73 @@ relative-sign implication from that partial assignment. It does not prove that
 the complete inequality system admits multiple sign vectors; combinations of
 inequalities or another general construction may be stronger.
 
-A general normalization algorithm still needs a proof that its automatic
-construction determines every relative sign, together with an absolute
-normalization for each cuspidal source. Shoji's split-type Theorem 6.2 does not
-supply that argument for these nonsplit groups. No higher-rank sign is inferred
-from the rank-six through rank-eight answers, and rank nine remains a reduction
-regression rather than enabled unipotent-value coverage.
+The following elliptic construction combines exact linear constraints and
+resolves the relative signs for this regression. The unsuccessful single-trace
+search remains recorded as diagnostic data.
+
+## Automatically generated elliptic constraints
+
+For each standard Hecke representative, the exporter lifts the relative B word
+to an F-fixed signed permutation in the absolute D root system. It selects
+elliptic lifts and checks that their expanded word length equals the absolute
+root length and the minimum in their absolute conjugacy class. For negative
+cycle partition ν with σ parts this minimum is
+`n − σ + 2 sum_i (i−1)ν_i`. The boundary Φ(C) has partition 2ν and every even
+refinement ε equal to 1. Selection uses these rules for every source word;
+it contains no rank-specific list of witnesses.
+
+[Lusztig–Xue, Theorem 1.3](https://arxiv.org/abs/1103.5172) requires any geometric
+class meeting this cell to have Φ(C) in its closure.
+[Lusztig, Theorem 0.2](https://arxiv.org/abs/1007.5040) makes the boundary pair
+variety a single G-orbit. Its pair stabilizer is trivial: by
+[Lusztig, Theorem 5.2](https://arxiv.org/abs/1003.0412), its order divides the
+prime-to-characteristic part of `det(1−w)=2^σ`, which is 1 in characteristic two.
+Lang's theorem then gives a single rational pair orbit. Its projection meets
+exactly one rational boundary class, whose flag trace equals its centralizer
+order; the other rational boundary traces vanish.
+
+Let L be the checked minimum length and Z_c(q) the rational centralizer
+polynomial. The exporter uses the following dimension-certified constraints:
+
+- If `deg Z_c > L`, the class is too small for its closure to contain Φ(C),
+  so its trace vanishes.
+- If `deg Z_c = L`, the class is Φ(C) or a different orbit of equal dimension.
+  Its trace is therefore either Z_c or zero, and its remainder modulo Z_c
+  vanishes.
+- Classes with `deg Z_c < L` contribute no constraint in this construction.
+
+Ordinary division in Q[q] retains the centralizer's q-adic factor. Laurent
+division would invert that factor and discard valid equations. Expanding each
+affine trace or remainder coefficient gives exact rational equations `Aε=b`.
+The Julia producer performs long division. The Julia-free verifier instead
+uses the companion recurrence for powers of q modulo Z_c, checks every emitted
+coefficient row, verifies an inverse pivot minor, and recomposes all rows from
+that basis. This proves the rank of the emitted system exactly.
+
+The rank-nine regression
+`[2,3,4,5,−1,7,−6,−8,−9]` has length 19 and boundary partition `(10,4,2,2)`
+with every ε equal to 1. Its equations have rank **23 of 36**. Using all
+**ten** automatically selected elliptic minima gives **1,966 equations**
+of rank **35 of 36**, with homogeneous right-hand side and kernel spanned
+by the all-equal vector. All 36 comparison signs therefore agree. The regular
+anchor below selects global plus: the two candidate traces are `2q⁹` and zero.
+The source representative for the displayed regression is its inverse, in the
+same absolute conjugacy class. Public class tests check the boundary and the
+regular label `[16]2(11)`.
+
+This is a rank-parameterized construction and a sound verifier for supplied
+exact inputs. Its first unresolved general condition is a proof that the
+generated matrix has the required one-dimensional kernel at every rank,
+especially when further cuspidal sources occur. A runtime implementation also
+needs rank-general exact Hecke trace inputs and integration of the certified
+normalization. Incomplete systems retain their row space and return no guessed
+comparison vector. The rank-nine record certifies this symbolic input; public
+UnipotentValues coverage remains ranks 4 through 8.
 
 ## Canonical global sign
 
-At certified ranks six through eight, two global sign vectors remain after the
-relative-sign certificate. Use the folded Coxeter word
+For the checked rank-six through rank-nine comparison systems, two global
+sign vectors remain after the relative-sign certificate. Use the folded Coxeter word
 `(0,1,…,rank−2)`, which expands to all simple generators in D. The regular root
 product u₀ has one root element of parameter 1 for each simple root. Its two
 spin-root factors commute, so u₀ is F-fixed. An F-fixed lift of the longest Weyl
@@ -207,9 +264,9 @@ element conjugates it into the negative simple-root product. That product lies
 in the Bruhat cell of the displayed reduced word, so the intersection is
 nonempty. This is the root-product criterion used in Hetz's Appendix 7.6.
 
-The positive regular labels are `[10]2(11)`, `[12]2(11)` and `[14]2(11)` at
-ranks six, seven and eight. Projecting the representative to the standard D₄
-Levi gives the positive regular root product of [Geck, Proposition 3.9](https://arxiv.org/abs/2403.02434v2).
+The positive regular labels are `[10]2(11)`, `[12]2(11)`, `[14]2(11)` and
+`[16]2(11)` at ranks six through nine. Projecting the representative to the
+standard D₄ Levi gives the positive regular root product of [Geck, Proposition 3.9](https://arxiv.org/abs/2403.02434v2).
 A regular unipotent element fixes one parabolic of the prescribed type, so
 induction of that positive D₄ function has value +q². This agrees with the
 positive regular Green column and fixes a single component representative for
@@ -217,7 +274,8 @@ all characters.
 
 The exact trace is **2q^rank** for global plus and **0** for global minus.
 Nonemptiness selects plus. The comparisons therefore fix all five, ten or
-twenty signs symbolically. Rank-four/five formulas and the unchanged rank-six
+twenty signs symbolically, and all 36 signs in the separate rank-nine input
+certificate. Rank-four/five formulas and the unchanged rank-six
 record remain separate regressions; their signs are not extrapolated to the later ranks.
 
 ## Verified scope
@@ -237,10 +295,10 @@ the five nonuniform combinations. This finite-field check is separate from the
 symbolic certificates. The raw ordinary table and its export are excluded from
 the repository.
 
-| Remaining case                  | Required verification                                                                                                                                                                          |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Characteristic-two ²D, rank ≥ 9 | A general forcing construction and absolute normalization for every cuspidal source; the rank-nine projected system is exact, but its automatic single-trace bounds stop at the initial anchor |
-| Split D₈, characteristic two    | Complete symbolic fixture; its existing flag-count check remains separate                                                                                                                      |
+| Remaining case                  | Required verification                                                                                                                                                                                   |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Characteristic-two ²D, rank ≥ 9 | All-rank success proof for the generated elliptic constraints, normalization of later cuspidal sources, and exact runtime Hecke inputs; the rank-nine symbolic comparison input is certified separately |
+| Split D₈, characteristic two    | Complete symbolic fixture; its existing flag-count check remains separate                                                                                                                               |
 
 Generate ranks six/seven with `npm run fixtures:even-twisted-d-higher` and
 rank eight with `npm run fixtures:even-twisted-d-rank-eight`. A warm Julia process
@@ -258,3 +316,14 @@ exact X tables through `etd_higher_data(r; tables=(x=x, xl=xl))`, then call
 `npm run fixtures:twisted-d-reduction -- --from output.ndjson`. This profile
 stores complete rational decomposition matrices, row inventories and partial
 search status; its status remains distinct from a normalized value oracle.
+
+Generate the elliptic comparison profile with `npm run fixtures:elliptic-comparison`.
+A pinned warm process can include `scripts/oracles/elliptic-comparison.jl` with
+`etd_elliptic_definitions_only=true`, then call
+`etd_elliptic_comparison_record(data)` for any supplied higher-rank reduction.
+`etd_elliptic_export(io; data=data, regression=nothing)` writes an isolated
+stream. Import the saved rank-nine profile with
+`npm run fixtures:elliptic-comparison -- --from output.ndjson`. The committed
+`twisted-d-elliptic.json` contains every coefficient equation, centralizer,
+word, affine frame, exact rank minor, and the regular anchor. Routine tests
+verify it without starting Julia.

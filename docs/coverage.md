@@ -342,10 +342,14 @@ supports and each form's rational-class splitting.
 
 The separate `twisted-d-reduction.json` checkpoint compares the complete exact
 rank-nine decomposition matrices and the projection onto the principal actual
-Harish–Chandra series. Its automatic sign search remains incomplete, so it adds
-reduction coverage while the value-table scope in the table remains unchanged.
+Harish–Chandra series. The companion
+`twisted-d-elliptic.json` checks an automatically generated comparison system:
+ten absolute elliptic minima give 1,966 equations of rank 35 on 36 signs,
+and the regular anchor selects their common positive orientation. These are
+exact reduction and certificate regressions; the value-table scope in the table
+remains unchanged.
 The [normalization guide](even-twisted-d-normalization.md#automatic-search-and-its-current-boundary)
-records the first unresolved implication and the general algorithm's conditions.
+records the all-rank success condition and the runtime Hecke-input prerequisite.
 
 The 28 complete records are in `twisted-d-values.json`. Additional exact data
 check preferred characters, signed-cycle classes and actual/almost Fourier

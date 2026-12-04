@@ -38,6 +38,12 @@ checks the newly enabled rank-eight entry point. The projected-Hecke regression
 compares the complete exact rank-nine decomposition matrices and the provider's
 inverse Fourier orientation. Partial-search tests preserve unresolved signs,
 accept either proved relative sign, and reject a false completeness claim.
+`test/elliptic-comparison.test.ts` verifies the automatically generated exact
+linear system, the full coefficient equations and regular anchor. It checks
+absolute minimality, a 40-variable control, incomplete row spaces, corrupted
+coefficients and a forged rank minor. The rank-nine class labels are also
+checked through the public API and an installed consumer; value-table coverage
+remains explicit.
 
 Run the complete suite, full coverage thresholds, and every installed oracle
 comparison with:

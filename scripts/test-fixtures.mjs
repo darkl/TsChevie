@@ -8,7 +8,17 @@ await withInstalledFixtures(async (consumer) => {
     join(consumer, 'check.mjs'),
     `
 import * as api from 'tschevie';
+import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {verifyEllipticComparison} from './fixtures/verify-elliptic-comparison.mjs';
+const elliptic = JSON.parse(readFileSync(new URL('./fixtures/oracles/twisted-d-elliptic.json', import.meta.url), 'utf8'));
+for (const entry of elliptic.cases) {
+  verifyEllipticComparison(entry);
+  const classes = api.unipotentClasses(api.rootdatum(entry.family, entry.dimension), entry.characteristic);
+  assert.deepEqual(classes.rationalClasses, entry.rationalClasses);
+  assert.equal(classes.rationalClassNames[entry.regularAnchor.positiveColumn], '[16]2(11)');
+}
+console.log('Installed elliptic comparison certificate and public rational-class labels passed');
 import {fixtureFiles,verifyFixtureCase,verifyFixtureInventory} from './fixtures/verify.mjs';
 import {verifyClassCase,verifyClassInventory} from './fixtures/verify-classes.mjs';
 import {verifyClassicalMetadataCase,verifyClassicalMetadataInventory} from './fixtures/verify-classical-metadata.mjs';
