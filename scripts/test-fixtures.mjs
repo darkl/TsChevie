@@ -1,43 +1,112 @@
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { fixtureFiles } from '../test/fixtures/verify.mjs';
 import { run } from './package-consumer.mjs';
 import { withInstalledFixtures } from './fixture-consumer.mjs';
 
-await withInstalledFixtures(async (consumer) => {
-  await writeFile(
-    join(consumer, 'check.mjs'),
-    `
+// Each consumer imports the installed package and the copied oracle helpers.
+const imports = `
 import * as api from 'tschevie';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {verifyEllipticComparison} from './fixtures/verify-elliptic-comparison.mjs';
-const elliptic = JSON.parse(readFileSync(new URL('./fixtures/oracles/twisted-d-elliptic.json', import.meta.url), 'utf8'));
+import { readFileSync } from 'node:fs';
+import { verifyEllipticComparison } from './fixtures/verify-elliptic-comparison.mjs';
+import { verifyFixtureCase, verifyFixtureInventory } from './fixtures/verify.mjs';
+import { verifyClassCase, verifyClassInventory } from './fixtures/verify-classes.mjs';
+import {
+  verifyClassicalMetadataCase,
+  verifyClassicalMetadataInventory,
+} from './fixtures/verify-classical-metadata.mjs';
+import { verifyOrthogonalCase, verifyOrthogonalInventory } from './fixtures/verify-orthogonal.mjs';
+import { verifySpinCase, verifySpinInventory } from './fixtures/verify-spin.mjs';
+import {
+  verifySpinValueInventory,
+  verifySpinValueCase,
+  verifySpinComponent,
+} from './fixtures/verify-spin-values.mjs';
+import {
+  verifySymplecticCase,
+  verifySymplecticInventory,
+} from './fixtures/verify-symplectic-values.mjs';
+import { verifyRankOneInventory, verifyRankOneCase } from './fixtures/verify-rank-one-values.mjs';
+import { verifyUnitaryInventory, verifyUnitaryCase } from './fixtures/verify-unitary-values.mjs';
+import {
+  verifyClassicalP2Inventory,
+  verifyClassicalP2Case,
+} from './fixtures/verify-classical-p2-values.mjs';
+import { verifySp4Two } from './fixtures/sp4-two.mjs';
+import {
+  verifyTwistedDInventory,
+  verifyTwistedDCase,
+  verifyTwistedDLiterature,
+} from './fixtures/verify-twisted-d-values.mjs';
+import {
+  verifyTrialityInventory,
+  verifyTrialityCase,
+  verifyTrialityLiterature,
+  verifyTrialityControls,
+} from './fixtures/verify-triality-values.mjs';
+import {
+  verifySpinBValueInventory,
+  verifySpinBValueCase,
+} from './fixtures/verify-spin-b-values.mjs';
+import {
+  verifyHalfSpinInventory,
+  verifyHalfSpinValueCase,
+} from './fixtures/verify-half-spin-values.mjs';
+import {
+  verifySplitSOInventory,
+  verifySplitSOCase,
+  verifySplitSOLiterature,
+} from './fixtures/verify-split-so-values.mjs';
+import {
+  verifyHigherInventory,
+  verifyHigherCertificate,
+  higherGreenFixture,
+} from './fixtures/verify-even-twisted-d-higher.mjs';
+import {
+  verifyEvenTwistedDInventory,
+  verifyEvenTwistedDCase,
+} from './fixtures/verify-even-twisted-d-values.mjs';
+import { verifyDEightP2Inventory } from './fixtures/verify-d-eight-p2.mjs';
+import {
+  verifySpinDescentCase,
+  verifySpinDescentInventory,
+} from './fixtures/verify-spin-descent.mjs';
+import {
+  verifyCharacterCase,
+  verifyCharacterInventory,
+} from './fixtures/verify-unipotent-characters.mjs';
+`;
+
+const checks = [
+  {
+    name: 'elliptic-comparison',
+    source: `
+const elliptic = JSON.parse(
+  readFileSync(new URL('./fixtures/oracles/twisted-d-elliptic.json', import.meta.url), 'utf8'),
+);
 for (const entry of elliptic.cases) {
   verifyEllipticComparison(entry);
-  const classes = api.unipotentClasses(api.rootdatum(entry.family, entry.dimension), entry.characteristic);
+  const classes = api.unipotentClasses(
+    api.rootdatum(entry.family, entry.dimension),
+    entry.characteristic,
+  );
   assert.deepEqual(classes.rationalClasses, entry.rationalClasses);
   assert.equal(classes.rationalClassNames[entry.regularAnchor.positiveColumn], '[16]2(11)');
 }
 console.log('Installed elliptic comparison certificate and public rational-class labels passed');
-import {fixtureFiles,verifyFixtureCase,verifyFixtureInventory} from './fixtures/verify.mjs';
-import {verifyClassCase,verifyClassInventory} from './fixtures/verify-classes.mjs';
-import {verifyClassicalMetadataCase,verifyClassicalMetadataInventory} from './fixtures/verify-classical-metadata.mjs';
-import {verifyOrthogonalCase,verifyOrthogonalInventory} from './fixtures/verify-orthogonal.mjs';
-import {verifySpinCase,verifySpinInventory} from './fixtures/verify-spin.mjs';
-import {verifySpinValueInventory,verifySpinValueCase,verifySpinComponent} from './fixtures/verify-spin-values.mjs';
-import {verifySymplecticCase,verifySymplecticInventory} from './fixtures/verify-symplectic-values.mjs';
-import {verifyRankOneInventory,verifyRankOneCase} from './fixtures/verify-rank-one-values.mjs';
-import {verifyUnitaryInventory,verifyUnitaryCase} from './fixtures/verify-unitary-values.mjs';
-import {verifyClassicalP2Inventory,verifyClassicalP2Case} from './fixtures/verify-classical-p2-values.mjs';
-import {verifySp4Two} from './fixtures/sp4-two.mjs';
-import {verifyTwistedDInventory,verifyTwistedDCase,verifyTwistedDLiterature} from './fixtures/verify-twisted-d-values.mjs';
-import {verifyTrialityInventory,verifyTrialityCase,verifyTrialityLiterature,verifyTrialityControls} from './fixtures/verify-triality-values.mjs';
-import {verifySpinBValueInventory,verifySpinBValueCase} from './fixtures/verify-spin-b-values.mjs';
-import {verifyHalfSpinInventory,verifyHalfSpinValueCase} from './fixtures/verify-half-spin-values.mjs';
-import {verifySplitSOInventory,verifySplitSOCase,verifySplitSOLiterature} from './fixtures/verify-split-so-values.mjs';
-const splitSO = JSON.parse(readFileSync(new URL('./fixtures/oracles/split-so-values.json', import.meta.url), 'utf8'));
+`,
+  },
+  {
+    name: 'split-so',
+    source: `
+const splitSO = JSON.parse(
+  readFileSync(new URL('./fixtures/oracles/split-so-values.json', import.meta.url), 'utf8'),
+);
 verifySplitSOInventory(api, splitSO);
-let soPolynomials = 0, soCoefficients = 0, soNumeric = 0;
+let soPolynomials = 0,
+  soCoefficients = 0,
+  soNumeric = 0;
 for (const entry of splitSO.cases) {
   for (const kind of ['green', 'unipotent']) {
     const counts = verifySplitSOCase(api, entry, kind);
@@ -47,40 +116,104 @@ for (const entry of splitSO.cases) {
   }
 }
 verifySplitSOLiterature(api);
-console.log('Installed split SO values passed: ' + splitSO.cases.length + ' cases, ' + soPolynomials + ' polynomials, ' + soCoefficients + ' exact coefficients, ' + soNumeric + ' numeric entries; both column bases, adjoint fusion and independent class-size/Green norms passed');
-import {verifyHigherInventory,verifyHigherCertificate,higherGreenFixture} from './fixtures/verify-even-twisted-d-higher.mjs';
-const higherEvenD = JSON.parse(readFileSync(new URL('./fixtures/oracles/even-twisted-d-higher.json', import.meta.url), 'utf8'));
-const higherEvenOriginalGreen = JSON.parse(readFileSync(new URL('./fixtures/oracles/twisted-d-values.json', import.meta.url), 'utf8'));
+console.log(
+  'Installed split SO values passed: ' +
+    splitSO.cases.length +
+    ' cases, ' +
+    soPolynomials +
+    ' polynomials, ' +
+    soCoefficients +
+    ' exact coefficients, ' +
+    soNumeric +
+    ' numeric entries; both column bases, adjoint fusion and independent class-size/Green norms passed',
+);
+`,
+  },
+  {
+    name: 'even-twisted-d-higher',
+    source: `
+const higherEvenD = JSON.parse(
+  readFileSync(new URL('./fixtures/oracles/even-twisted-d-higher.json', import.meta.url), 'utf8'),
+);
+const higherEvenOriginalGreen = JSON.parse(
+  readFileSync(new URL('./fixtures/oracles/twisted-d-values.json', import.meta.url), 'utf8'),
+);
 verifyHigherInventory(higherEvenD, higherEvenOriginalGreen);
 const higherEvenGreen = higherGreenFixture(higherEvenD, higherEvenOriginalGreen);
-let higherChecks=0,higherPolynomials=0,higherCoefficients=0;
+let higherChecks = 0,
+  higherPolynomials = 0,
+  higherCoefficients = 0;
 for (const entry of higherEvenD.cases) {
   verifyHigherCertificate(entry);
   for (const control of entry.controls) {
-    const counts=verifyEvenTwistedDCase(api,entry,higherEvenGreen,control);
+    const counts = verifyEvenTwistedDCase(api, entry, higherEvenGreen, control);
     higherChecks++;
-    higherPolynomials+=counts.polynomials;
-    higherCoefficients+=counts.coefficients;
+    higherPolynomials += counts.polynomials;
+    higherCoefficients += counts.coefficients;
   }
 }
-console.log('Installed rank-six/seven even twisted-D values passed: '+higherChecks+' isogenies, '+higherPolynomials+' polynomials, '+higherCoefficients+' exact coefficients; independent Hecke/Bruhat certificate passed');
-const rankEightD = JSON.parse(readFileSync(new URL('./fixtures/oracles/even-twisted-d-rank-eight.json', import.meta.url), 'utf8'));
-verifyHigherInventory(rankEightD, higherEvenOriginalGreen, {ranks:[8],greenRanks:[8],symbolRanks:[]});
+console.log(
+  'Installed rank-six/seven even twisted-D values passed: ' +
+    higherChecks +
+    ' isogenies, ' +
+    higherPolynomials +
+    ' polynomials, ' +
+    higherCoefficients +
+    ' exact coefficients; independent Hecke/Bruhat certificate passed',
+);
+`,
+  },
+  {
+    name: 'even-twisted-d-rank-eight',
+    source: `
+const higherEvenOriginalGreen = JSON.parse(
+  readFileSync(new URL('./fixtures/oracles/twisted-d-values.json', import.meta.url), 'utf8'),
+);
+const rankEightD = JSON.parse(
+  readFileSync(
+    new URL('./fixtures/oracles/even-twisted-d-rank-eight.json', import.meta.url),
+    'utf8',
+  ),
+);
+verifyHigherInventory(rankEightD, higherEvenOriginalGreen, {
+  ranks: [8],
+  greenRanks: [8],
+  symbolRanks: [],
+});
 const rankEightGreen = higherGreenFixture(rankEightD, higherEvenOriginalGreen);
-let rankEightChecks=0,rankEightPolynomials=0,rankEightCoefficients=0;
+let rankEightChecks = 0,
+  rankEightPolynomials = 0,
+  rankEightCoefficients = 0;
 for (const entry of rankEightD.cases) {
   verifyHigherCertificate(entry);
   for (const control of entry.controls) {
-    const counts=verifyEvenTwistedDCase(api,entry,rankEightGreen,control);
+    const counts = verifyEvenTwistedDCase(api, entry, rankEightGreen, control);
     rankEightChecks++;
-    rankEightPolynomials+=counts.polynomials;
-    rankEightCoefficients+=counts.coefficients;
+    rankEightPolynomials += counts.polynomials;
+    rankEightCoefficients += counts.coefficients;
   }
 }
-console.log('Installed rank-eight even twisted-D values passed: '+rankEightChecks+' isogenies, '+rankEightPolynomials+' polynomials, '+rankEightCoefficients+' exact coefficients; compact twenty-sign certificate passed');
-const halfSpinValues = JSON.parse(readFileSync(new URL('./fixtures/oracles/half-spin-values.json', import.meta.url), 'utf8'));
+console.log(
+  'Installed rank-eight even twisted-D values passed: ' +
+    rankEightChecks +
+    ' isogenies, ' +
+    rankEightPolynomials +
+    ' polynomials, ' +
+    rankEightCoefficients +
+    ' exact coefficients; compact twenty-sign certificate passed',
+);
+`,
+  },
+  {
+    name: 'half-spin',
+    source: `
+const halfSpinValues = JSON.parse(
+  readFileSync(new URL('./fixtures/oracles/half-spin-values.json', import.meta.url), 'utf8'),
+);
 verifyHalfSpinInventory(halfSpinValues);
-let halfSpinPolynomials = 0, halfSpinCoefficients = 0, halfSpinNumeric = 0;
+let halfSpinPolynomials = 0,
+  halfSpinCoefficients = 0,
+  halfSpinNumeric = 0;
 for (const entry of halfSpinValues.cases) {
   for (const kind of ['green', 'unipotent']) {
     const counts = verifyHalfSpinValueCase(api, entry, kind);
@@ -89,10 +222,29 @@ for (const entry of halfSpinValues.cases) {
     halfSpinNumeric += counts.numericEntries;
   }
 }
-console.log('Installed half-spin values passed: ' + halfSpinValues.cases.length + ' cases, ' + halfSpinPolynomials + ' polynomials, ' + halfSpinCoefficients + ' exact coefficients, ' + halfSpinNumeric + ' numeric entries; both column conventions, root transport and adjoint fusion passed');
-const spinBValues = JSON.parse(readFileSync(new URL('./fixtures/oracles/spin-b-values.json', import.meta.url), 'utf8'));
+console.log(
+  'Installed half-spin values passed: ' +
+    halfSpinValues.cases.length +
+    ' cases, ' +
+    halfSpinPolynomials +
+    ' polynomials, ' +
+    halfSpinCoefficients +
+    ' exact coefficients, ' +
+    halfSpinNumeric +
+    ' numeric entries; both column conventions, root transport and adjoint fusion passed',
+);
+`,
+  },
+  {
+    name: 'spin-b',
+    source: `
+const spinBValues = JSON.parse(
+  readFileSync(new URL('./fixtures/oracles/spin-b-values.json', import.meta.url), 'utf8'),
+);
 verifySpinBValueInventory(spinBValues);
-let spinBPolynomials = 0, spinBCoefficients = 0, spinBNumeric = 0;
+let spinBPolynomials = 0,
+  spinBCoefficients = 0,
+  spinBNumeric = 0;
 for (const entry of spinBValues.cases) {
   for (const kind of ['green', 'unipotent']) {
     const counts = verifySpinBValueCase(api, entry, kind);
@@ -101,13 +253,32 @@ for (const entry of spinBValues.cases) {
     spinBNumeric += counts.numericEntries;
   }
 }
-console.log('Installed Spin B values passed: ' + spinBValues.cases.length + ' cases, ' + spinBPolynomials + ' polynomials, ' + spinBCoefficients + ' exact coefficients, ' + spinBNumeric + ' numeric entries; both column conventions, SO fusion and regular center checks passed');
-const spinValues = JSON.parse(readFileSync(new URL('./fixtures/oracles/spin-values.json', import.meta.url), 'utf8'));
+console.log(
+  'Installed Spin B values passed: ' +
+    spinBValues.cases.length +
+    ' cases, ' +
+    spinBPolynomials +
+    ' polynomials, ' +
+    spinBCoefficients +
+    ' exact coefficients, ' +
+    spinBNumeric +
+    ' numeric entries; both column conventions, SO fusion and regular center checks passed',
+);
+`,
+  },
+  {
+    name: 'spin-d',
+    source: `
+const spinValues = JSON.parse(
+  readFileSync(new URL('./fixtures/oracles/spin-values.json', import.meta.url), 'utf8'),
+);
 verifySpinValueInventory(spinValues);
 for (const component of spinValues.componentCases) {
   verifySpinComponent(api, component);
 }
-let spinValuePolynomials = 0, spinValueCoefficients = 0, spinValueNumeric = 0;
+let spinValuePolynomials = 0,
+  spinValueCoefficients = 0,
+  spinValueNumeric = 0;
 for (const entry of spinValues.cases) {
   for (const kind of ['green', 'unipotent']) {
     const counts = verifySpinValueCase(api, entry, kind);
@@ -116,12 +287,30 @@ for (const entry of spinValues.cases) {
     spinValueNumeric += counts.numericEntries;
   }
 }
-console.log('Installed Spin D values passed: ' + spinValues.cases.length + ' cases, ' + spinValuePolynomials + ' polynomials, ' + spinValueCoefficients + ' exact coefficients, ' + spinValueNumeric + ' numeric entries; center descent, component inversion and adjoint fusion passed');
-
-const triality = JSON.parse(readFileSync(new URL('./fixtures/oracles/triality-values.json', import.meta.url), 'utf8'));
+console.log(
+  'Installed Spin D values passed: ' +
+    spinValues.cases.length +
+    ' cases, ' +
+    spinValuePolynomials +
+    ' polynomials, ' +
+    spinValueCoefficients +
+    ' exact coefficients, ' +
+    spinValueNumeric +
+    ' numeric entries; center descent, component inversion and adjoint fusion passed',
+);
+`,
+  },
+  {
+    name: 'triality',
+    source: `
+const triality = JSON.parse(
+  readFileSync(new URL('./fixtures/oracles/triality-values.json', import.meta.url), 'utf8'),
+);
 verifyTrialityInventory(triality);
 verifyTrialityControls(api, triality);
-let trialityPolynomials = 0, trialityCoefficients = 0, trialityNumeric = 0;
+let trialityPolynomials = 0,
+  trialityCoefficients = 0,
+  trialityNumeric = 0;
 for (const entry of triality.cases) {
   for (const kind of ['green', 'unipotent']) {
     const counts = verifyTrialityCase(api, entry, kind);
@@ -132,74 +321,474 @@ for (const entry of triality.cases) {
 }
 const trialityClasses = api.unipotentClasses(api.rootdatum('3D4'), 2);
 verifyTrialityLiterature(api.greenTable(trialityClasses), api.unipotentValues(trialityClasses));
-console.log('Installed triality values passed: ' + triality.cases.length + ' cases, ' + trialityPolynomials + ' polynomials, ' + trialityCoefficients + ' exact coefficients, ' + trialityNumeric + ' numeric entries; independent Spaltenstein checks passed');
-
-const td=JSON.parse(readFileSync(new URL('./fixtures/oracles/twisted-d-values.json',import.meta.url),'utf8'));verifyTwistedDInventory(td);
-let tdPolynomials=0,tdCoefficients=0,tdNumeric=0;for(const e of td.cases){for(const kind of ['green','unipotent']){const n=verifyTwistedDCase(api,e,kind);tdPolynomials+=n.polynomials;tdCoefficients+=n.coefficients;tdNumeric+=n.numericEntries;}}
-verifyTwistedDLiterature(api);
-console.log('Installed twisted-D values passed: '+td.cases.length+' cases, '+tdPolynomials+' polynomials, '+tdCoefficients+' exact coefficients, '+tdNumeric+' numeric entries');
-import {verifyEvenTwistedDInventory,verifyEvenTwistedDCase} from './fixtures/verify-even-twisted-d-values.mjs';
-const evenTd=JSON.parse(readFileSync(new URL('./fixtures/oracles/even-twisted-d-values.json',import.meta.url),'utf8'));
-verifyEvenTwistedDInventory(evenTd,td);
-let etdCases=0,etdPolynomials=0,etdCoefficients=0,etdNumeric=0;
-for(const entry of evenTd.cases){for(const control of entry.controls){const counts=verifyEvenTwistedDCase(api,entry,td,control);etdCases++;etdPolynomials+=counts.polynomials;etdCoefficients+=counts.coefficients;etdNumeric+=counts.numericEntries;}}
-console.log('Installed independently reconstructed even twisted-D values passed: '+etdCases+' isogeny cases, '+etdPolynomials+' polynomials, '+etdCoefficients+' exact coefficients, '+etdNumeric+' numeric entries; full ordinary and nonuniform recomposition passed');
-
-
-const p2=JSON.parse(readFileSync(new URL('./fixtures/oracles/classical-characteristic-two.json',import.meta.url),'utf8'));verifyClassicalP2Inventory(p2);
-import {verifyDEightP2Inventory} from './fixtures/verify-d-eight-p2.mjs';
-const d8p2=JSON.parse(readFileSync(new URL('./fixtures/oracles/classical-d-eight-p2.json',import.meta.url),'utf8'));
-verifyDEightP2Inventory(d8p2,p2);
-let d8Polynomials=0,d8Coefficients=0,d8Numeric=0;
-for(const entry of d8p2.cases){for(const kind of ['green','unipotent']){
-  const counts=verifyClassicalP2Case(api,entry,kind);
-  d8Polynomials+=counts.polynomials;d8Coefficients+=counts.coefficients;d8Numeric+=counts.numericEntries;
-}}
-console.log('Installed split D8 characteristic-two fixtures passed: '+d8p2.cases.length+' forms, '+d8Polynomials+' polynomials, '+d8Coefficients+' exact coefficients, '+d8Numeric+' numeric entries; full D6 control and source promotion patch pinned');
-
-let p2Polynomials=0,p2Coefficients=0,p2Numeric=0;for(const e of p2.cases){for(const kind of ['green','unipotent']){const n=verifyClassicalP2Case(api,e,kind);p2Polynomials+=n.polynomials;p2Coefficients+=n.coefficients;p2Numeric+=n.numericEntries;}}
-verifySp4Two(api);
-console.log('Installed characteristic-two classical values passed: '+p2.cases.length+' cases, '+p2Polynomials+' polynomials, '+p2Coefficients+' exact coefficients, '+p2Numeric+' numeric entries; independent Sp4(2) action and characters passed');
-const unitary=JSON.parse(readFileSync(new URL('./fixtures/oracles/unitary-values.json',import.meta.url),'utf8'));verifyUnitaryInventory(unitary);
-let uPolynomials=0,uCoefficients=0,uNumeric=0;for(const e of unitary.cases){for(const kind of ['green','unipotent']){const n=verifyUnitaryCase(api,e,kind);uPolynomials+=n.polynomials;uCoefficients+=n.coefficients;uNumeric+=n.numericEntries;}}
-console.log('Installed unitary values passed: '+unitary.cases.length+' cases, '+uPolynomials+' polynomials, '+uCoefficients+' exact coefficients, '+uNumeric+' numeric entries');
-
-const rankOne=JSON.parse(readFileSync(new URL('./fixtures/oracles/rank-one-values.json',import.meta.url),'utf8'));verifyRankOneInventory(rankOne);
-let rPolynomials=0,rCoefficients=0,rNumeric=0;for(const e of rankOne.cases){for(const kind of ['green','unipotent']){const n=verifyRankOneCase(api,e,kind);rPolynomials+=n.polynomials;rCoefficients+=n.coefficients;rNumeric+=n.numericEntries;}}
-console.log('Installed rank-one values passed: '+rankOne.cases.length+' cases, '+rPolynomials+' polynomials, '+rCoefficients+' exact coefficients, '+rNumeric+' numeric entries');
-const symplectic=JSON.parse(readFileSync(new URL('./fixtures/oracles/classical-sp.json',import.meta.url),'utf8'));verifySymplecticInventory(symplectic);
-let spPolynomials=0,spCoefficients=0,spNumeric=0;for(const e of symplectic.cases){for(const kind of ['green','unipotent']){const n=verifySymplecticCase(api,e,kind);spPolynomials+=n.polynomials;spCoefficients+=n.coefficients;spNumeric+=n.numericEntries;}}
-console.log('Installed symplectic values passed: '+symplectic.cases.length+' cases, '+spPolynomials+' polynomials, '+spCoefficients+' exact coefficients, '+spNumeric+' numeric entries');
-import {verifySpinDescentCase,verifySpinDescentInventory} from './fixtures/verify-spin-descent.mjs';
-const descent=JSON.parse(readFileSync(new URL('./fixtures/oracles/spin-descent.json',import.meta.url),'utf8'));verifySpinDescentInventory(descent);
-let dc=0,dz=0,dq=0;for(const e of descent.cases){const n=verifySpinDescentCase(api,e);dc+=n.classes;dz+=n.centerContrasts;dq+=n.countContrasts;}
-console.log('Installed Spin descent passed: '+descent.cases.length+' cases, '+dc+' classes, '+dz+' center contrasts, '+dq+' rational-count contrasts');
-import {verifyCharacterCase,verifyCharacterInventory} from './fixtures/verify-unipotent-characters.mjs';
-const characters=JSON.parse(readFileSync(new URL('./fixtures/oracles/unipotent-characters-a.json',import.meta.url),'utf8'));verifyCharacterInventory(characters);
-let uc=0,up=0,ut=0;for(const e of characters.cases){const n=verifyCharacterCase(api,e);uc+=n.characters;up+=n.polynomials;ut+=n.coefficients;}
-console.log('Installed unipotent characters passed: '+characters.cases.length+' cases, '+uc+' characters, '+up+' polynomial comparisons, '+ut+' exact coefficient comparisons');
-const spin=JSON.parse(readFileSync(new URL('./fixtures/oracles/spin-class-records.json',import.meta.url),'utf8'));verifySpinInventory(spin);
-let spinClasses=0,spinCovers=0;for(const e of spin.cases){const n=verifySpinCase(api,e);spinClasses+=n.classes;spinCovers+=n.covers;}
-console.log('Installed geometric Spin metadata passed: '+spin.cases.length+' cases, '+spinClasses+' classes, '+spinCovers+' closure covers');
-let cases=0,symbolic=0,polynomials=0,coefficients=0,entries=0;
-for(const file of fixtureFiles){const fixture=JSON.parse(readFileSync(new URL('./fixtures/oracles/'+file,import.meta.url),'utf8'));verifyFixtureInventory(file,fixture);
- for(const expected of fixture.cases){const count=verifyFixtureCase(api,fixture,expected);cases++;if(expected.fieldSize==='symbolic')symbolic++;polynomials+=count.polynomials;coefficients+=count.coefficients;entries+=count.entries;}}
-const classes=JSON.parse(readFileSync(new URL('./fixtures/oracles/unipotent-classes.json',import.meta.url),'utf8'));
-verifyClassInventory(classes);let classRecords=0;for(const e of classes.cases)classRecords+=verifyClassCase(api,e);
-const metadata=JSON.parse(readFileSync(new URL('./fixtures/oracles/classical-class-metadata.json',import.meta.url),'utf8'));
-verifyClassicalMetadataInventory(metadata);let records=0,systems=0,covers=0;
-for(const e of metadata.cases){const n=verifyClassicalMetadataCase(api,e);records+=n.classes;systems+=n.localSystems;covers+=n.covers;}
-const orthogonal=JSON.parse(readFileSync(new URL('./fixtures/oracles/odd-orthogonal-classes.json',import.meta.url),'utf8'));verifyOrthogonalInventory(orthogonal);
-let oc=0,os=0,orr=0;for(const e of orthogonal.cases){const n=verifyOrthogonalCase(api,e);oc+=n.classes;os+=n.systems;orr+=n.rational;}
-console.log('Installed odd orthogonal metadata passed: '+orthogonal.cases.length+' cases, '+oc+' classes, '+os+' local systems, '+orr+' rational classes');
-console.log('Installed classical metadata passed: '+metadata.cases.length+' cases, '+records+' classes, '+systems+' local systems, '+covers+' closure covers');
-console.log('Installed geometric classes passed: '+classes.cases.length+' cases, '+classRecords+' complete records');
-console.log('Installed exact fixtures passed: '+cases+' cases, '+symbolic+' symbolic cases, '+polynomials+' polynomial comparisons, '+coefficients+' nonzero exact coefficient comparisons, '+entries+' matrix entries');
+console.log(
+  'Installed triality values passed: ' +
+    triality.cases.length +
+    ' cases, ' +
+    trialityPolynomials +
+    ' polynomials, ' +
+    trialityCoefficients +
+    ' exact coefficients, ' +
+    trialityNumeric +
+    ' numeric entries; independent Spaltenstein checks passed',
+);
 `,
+  },
+  {
+    name: 'twisted-d',
+    source: `
+const td = JSON.parse(
+  readFileSync(new URL('./fixtures/oracles/twisted-d-values.json', import.meta.url), 'utf8'),
+);
+verifyTwistedDInventory(td);
+let tdPolynomials = 0,
+  tdCoefficients = 0,
+  tdNumeric = 0;
+for (const e of td.cases) {
+  for (const kind of ['green', 'unipotent']) {
+    const n = verifyTwistedDCase(api, e, kind);
+    tdPolynomials += n.polynomials;
+    tdCoefficients += n.coefficients;
+    tdNumeric += n.numericEntries;
+  }
+}
+verifyTwistedDLiterature(api);
+console.log(
+  'Installed twisted-D values passed: ' +
+    td.cases.length +
+    ' cases, ' +
+    tdPolynomials +
+    ' polynomials, ' +
+    tdCoefficients +
+    ' exact coefficients, ' +
+    tdNumeric +
+    ' numeric entries',
+);
+`,
+  },
+  {
+    name: 'even-twisted-d',
+    source: `
+const td = JSON.parse(
+  readFileSync(new URL('./fixtures/oracles/twisted-d-values.json', import.meta.url), 'utf8'),
+);
+const evenTd = JSON.parse(
+  readFileSync(new URL('./fixtures/oracles/even-twisted-d-values.json', import.meta.url), 'utf8'),
+);
+verifyEvenTwistedDInventory(evenTd, td);
+let etdCases = 0,
+  etdPolynomials = 0,
+  etdCoefficients = 0,
+  etdNumeric = 0;
+for (const entry of evenTd.cases) {
+  for (const control of entry.controls) {
+    const counts = verifyEvenTwistedDCase(api, entry, td, control);
+    etdCases++;
+    etdPolynomials += counts.polynomials;
+    etdCoefficients += counts.coefficients;
+    etdNumeric += counts.numericEntries;
+  }
+}
+console.log(
+  'Installed independently reconstructed even twisted-D values passed: ' +
+    etdCases +
+    ' isogeny cases, ' +
+    etdPolynomials +
+    ' polynomials, ' +
+    etdCoefficients +
+    ' exact coefficients, ' +
+    etdNumeric +
+    ' numeric entries; full ordinary and nonuniform recomposition passed',
+);
+`,
+  },
+  {
+    name: 'split-d-eight-p2',
+    source: `
+const p2 = JSON.parse(
+  readFileSync(
+    new URL('./fixtures/oracles/classical-characteristic-two.json', import.meta.url),
+    'utf8',
+  ),
+);
+verifyClassicalP2Inventory(p2);
+const d8p2 = JSON.parse(
+  readFileSync(new URL('./fixtures/oracles/classical-d-eight-p2.json', import.meta.url), 'utf8'),
+);
+verifyDEightP2Inventory(d8p2, p2);
+let d8Polynomials = 0,
+  d8Coefficients = 0,
+  d8Numeric = 0;
+for (const entry of d8p2.cases) {
+  for (const kind of ['green', 'unipotent']) {
+    const counts = verifyClassicalP2Case(api, entry, kind);
+    d8Polynomials += counts.polynomials;
+    d8Coefficients += counts.coefficients;
+    d8Numeric += counts.numericEntries;
+  }
+}
+console.log(
+  'Installed split D8 characteristic-two fixtures passed: ' +
+    d8p2.cases.length +
+    ' forms, ' +
+    d8Polynomials +
+    ' polynomials, ' +
+    d8Coefficients +
+    ' exact coefficients, ' +
+    d8Numeric +
+    ' numeric entries; full D6 control and source promotion patch pinned',
+);
+`,
+  },
+  {
+    name: 'classical-p2',
+    source: `
+const p2 = JSON.parse(
+  readFileSync(
+    new URL('./fixtures/oracles/classical-characteristic-two.json', import.meta.url),
+    'utf8',
+  ),
+);
+let p2Polynomials = 0,
+  p2Coefficients = 0,
+  p2Numeric = 0;
+for (const e of p2.cases) {
+  for (const kind of ['green', 'unipotent']) {
+    const n = verifyClassicalP2Case(api, e, kind);
+    p2Polynomials += n.polynomials;
+    p2Coefficients += n.coefficients;
+    p2Numeric += n.numericEntries;
+  }
+}
+verifySp4Two(api);
+console.log(
+  'Installed characteristic-two classical values passed: ' +
+    p2.cases.length +
+    ' cases, ' +
+    p2Polynomials +
+    ' polynomials, ' +
+    p2Coefficients +
+    ' exact coefficients, ' +
+    p2Numeric +
+    ' numeric entries; independent Sp4(2) action and characters passed',
+);
+`,
+  },
+  {
+    name: 'unitary',
+    source: `
+const unitary = JSON.parse(
+  readFileSync(new URL('./fixtures/oracles/unitary-values.json', import.meta.url), 'utf8'),
+);
+verifyUnitaryInventory(unitary);
+let uPolynomials = 0,
+  uCoefficients = 0,
+  uNumeric = 0;
+for (const e of unitary.cases) {
+  for (const kind of ['green', 'unipotent']) {
+    const n = verifyUnitaryCase(api, e, kind);
+    uPolynomials += n.polynomials;
+    uCoefficients += n.coefficients;
+    uNumeric += n.numericEntries;
+  }
+}
+console.log(
+  'Installed unitary values passed: ' +
+    unitary.cases.length +
+    ' cases, ' +
+    uPolynomials +
+    ' polynomials, ' +
+    uCoefficients +
+    ' exact coefficients, ' +
+    uNumeric +
+    ' numeric entries',
+);
+`,
+  },
+  {
+    name: 'rank-one',
+    source: `
+const rankOne = JSON.parse(
+  readFileSync(new URL('./fixtures/oracles/rank-one-values.json', import.meta.url), 'utf8'),
+);
+verifyRankOneInventory(rankOne);
+let rPolynomials = 0,
+  rCoefficients = 0,
+  rNumeric = 0;
+for (const e of rankOne.cases) {
+  for (const kind of ['green', 'unipotent']) {
+    const n = verifyRankOneCase(api, e, kind);
+    rPolynomials += n.polynomials;
+    rCoefficients += n.coefficients;
+    rNumeric += n.numericEntries;
+  }
+}
+console.log(
+  'Installed rank-one values passed: ' +
+    rankOne.cases.length +
+    ' cases, ' +
+    rPolynomials +
+    ' polynomials, ' +
+    rCoefficients +
+    ' exact coefficients, ' +
+    rNumeric +
+    ' numeric entries',
+);
+`,
+  },
+  {
+    name: 'symplectic',
+    source: `
+const symplectic = JSON.parse(
+  readFileSync(new URL('./fixtures/oracles/classical-sp.json', import.meta.url), 'utf8'),
+);
+verifySymplecticInventory(symplectic);
+let spPolynomials = 0,
+  spCoefficients = 0,
+  spNumeric = 0;
+for (const e of symplectic.cases) {
+  for (const kind of ['green', 'unipotent']) {
+    const n = verifySymplecticCase(api, e, kind);
+    spPolynomials += n.polynomials;
+    spCoefficients += n.coefficients;
+    spNumeric += n.numericEntries;
+  }
+}
+console.log(
+  'Installed symplectic values passed: ' +
+    symplectic.cases.length +
+    ' cases, ' +
+    spPolynomials +
+    ' polynomials, ' +
+    spCoefficients +
+    ' exact coefficients, ' +
+    spNumeric +
+    ' numeric entries',
+);
+`,
+  },
+  {
+    name: 'spin-descent',
+    source: `
+const descent = JSON.parse(
+  readFileSync(new URL('./fixtures/oracles/spin-descent.json', import.meta.url), 'utf8'),
+);
+verifySpinDescentInventory(descent);
+let dc = 0,
+  dz = 0,
+  dq = 0;
+for (const e of descent.cases) {
+  const n = verifySpinDescentCase(api, e);
+  dc += n.classes;
+  dz += n.centerContrasts;
+  dq += n.countContrasts;
+}
+console.log(
+  'Installed Spin descent passed: ' +
+    descent.cases.length +
+    ' cases, ' +
+    dc +
+    ' classes, ' +
+    dz +
+    ' center contrasts, ' +
+    dq +
+    ' rational-count contrasts',
+);
+`,
+  },
+  {
+    name: 'unipotent-characters',
+    source: `
+const characters = JSON.parse(
+  readFileSync(new URL('./fixtures/oracles/unipotent-characters-a.json', import.meta.url), 'utf8'),
+);
+verifyCharacterInventory(characters);
+let uc = 0,
+  up = 0,
+  ut = 0;
+for (const e of characters.cases) {
+  const n = verifyCharacterCase(api, e);
+  uc += n.characters;
+  up += n.polynomials;
+  ut += n.coefficients;
+}
+console.log(
+  'Installed unipotent characters passed: ' +
+    characters.cases.length +
+    ' cases, ' +
+    uc +
+    ' characters, ' +
+    up +
+    ' polynomial comparisons, ' +
+    ut +
+    ' exact coefficient comparisons',
+);
+`,
+  },
+  {
+    name: 'spin-metadata',
+    source: `
+const spin = JSON.parse(
+  readFileSync(new URL('./fixtures/oracles/spin-class-records.json', import.meta.url), 'utf8'),
+);
+verifySpinInventory(spin);
+let spinClasses = 0,
+  spinCovers = 0;
+for (const e of spin.cases) {
+  const n = verifySpinCase(api, e);
+  spinClasses += n.classes;
+  spinCovers += n.covers;
+}
+console.log(
+  'Installed geometric Spin metadata passed: ' +
+    spin.cases.length +
+    ' cases, ' +
+    spinClasses +
+    ' classes, ' +
+    spinCovers +
+    ' closure covers',
+);
+`,
+  },
+  {
+    name: 'classes',
+    source: `
+const classes = JSON.parse(
+  readFileSync(new URL('./fixtures/oracles/unipotent-classes.json', import.meta.url), 'utf8'),
+);
+verifyClassInventory(classes);
+let classRecords = 0;
+for (const e of classes.cases) {
+  classRecords += verifyClassCase(api, e);
+}
+console.log(
+  'Installed geometric classes passed: ' +
+    classes.cases.length +
+    ' cases, ' +
+    classRecords +
+    ' complete records',
+);
+`,
+  },
+  {
+    name: 'classical-metadata',
+    source: `
+const metadata = JSON.parse(
+  readFileSync(
+    new URL('./fixtures/oracles/classical-class-metadata.json', import.meta.url),
+    'utf8',
+  ),
+);
+verifyClassicalMetadataInventory(metadata);
+let records = 0,
+  systems = 0,
+  covers = 0;
+for (const e of metadata.cases) {
+  const n = verifyClassicalMetadataCase(api, e);
+  records += n.classes;
+  systems += n.localSystems;
+  covers += n.covers;
+}
+console.log(
+  'Installed classical metadata passed: ' +
+    metadata.cases.length +
+    ' cases, ' +
+    records +
+    ' classes, ' +
+    systems +
+    ' local systems, ' +
+    covers +
+    ' closure covers',
+);
+`,
+  },
+  {
+    name: 'orthogonal-metadata',
+    source: `
+const orthogonal = JSON.parse(
+  readFileSync(new URL('./fixtures/oracles/odd-orthogonal-classes.json', import.meta.url), 'utf8'),
+);
+verifyOrthogonalInventory(orthogonal);
+let oc = 0,
+  os = 0,
+  orr = 0;
+for (const e of orthogonal.cases) {
+  const n = verifyOrthogonalCase(api, e);
+  oc += n.classes;
+  os += n.systems;
+  orr += n.rational;
+}
+console.log(
+  'Installed odd orthogonal metadata passed: ' +
+    orthogonal.cases.length +
+    ' cases, ' +
+    oc +
+    ' classes, ' +
+    os +
+    ' local systems, ' +
+    orr +
+    ' rational classes',
+);
+`,
+  },
+  ...fixtureFiles.map((file) => ({
+    name: file.slice(0, -'.json'.length),
+    source: `
+let cases = 0,
+  symbolic = 0,
+  polynomials = 0,
+  coefficients = 0,
+  entries = 0;
+const file = ${JSON.stringify(file)};
+{
+  const fixture = JSON.parse(
+    readFileSync(new URL('./fixtures/oracles/' + file, import.meta.url), 'utf8'),
   );
-  run(process.execPath, [join(consumer, 'check.mjs')], {
-    cwd: consumer,
-    maxBuffer: 8 * 1024 * 1024,
-    stdio: 'inherit',
-  });
+  verifyFixtureInventory(file, fixture);
+  for (const expected of fixture.cases) {
+    const count = verifyFixtureCase(api, fixture, expected);
+    cases++;
+    if (expected.fieldSize === 'symbolic') {
+      symbolic++;
+    }
+    polynomials += count.polynomials;
+    coefficients += count.coefficients;
+    entries += count.entries;
+  }
+}
+console.log(
+  'Installed exact fixtures passed (' +
+    file +
+    '): ' +
+    cases +
+    ' cases, ' +
+    symbolic +
+    ' symbolic cases, ' +
+    polynomials +
+    ' polynomial comparisons, ' +
+    coefficients +
+    ' nonzero exact coefficient comparisons, ' +
+    entries +
+    ' matrix entries',
+);
+`,
+  })),
+];
+
+await withInstalledFixtures(async (consumer) => {
+  // Keep one package installation, but let process exit release every parsed
+  // fixture and memoized mathematical object before the next complete sweep.
+  // Each child uses Node's default heap and the complete oracle inventory.
+  for (const { name, source } of checks) {
+    const entry = join(consumer, `check-${name}.mjs`);
+    await writeFile(entry, imports + source);
+    console.log(`Checking installed fixtures: ${name}`);
+    run(process.execPath, [entry], {
+      cwd: consumer,
+      maxBuffer: 8 * 1024 * 1024,
+      stdio: 'inherit',
+    });
+  }
+
+  console.log(`All ${checks.length} installed fixture batches passed`);
 });
