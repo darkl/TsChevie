@@ -6,6 +6,7 @@ import * as classical from '../src/unipotent/ClassicalFamily.js';
 import { canonicalPolynomial } from './fixtures/canonical.mjs';
 import { trialityCharacterInput } from './fixtures/verify-triality-characters.mjs';
 import {
+  verifyTrialityClassFields,
   verifyICCTrialityInventory,
   verifyICCTrialitySeries,
 } from './fixtures/verify-icc-triality.mjs';
@@ -152,4 +153,22 @@ it('preserves paired integral basis changes and validates ICC series and field b
   expect(() => t.specialize(5)).toThrow(/characteristic/);
   expect(() => api.iccTable(uc, 0, { fieldSize: 4 })).toThrow(/characteristic/);
   expect(() => api.iccTable(api.unipotentClasses(source, 2), 2)).toThrow(/series/);
+});
+
+it('reads triality field metadata from exact fixtures without constructing values or factors', () => {
+  const factors = vi.spyOn(kernel, 'greenFactorization').mockImplementation(() => {
+    throw new Error('Factors blocked');
+  });
+  const values = vi.spyOn(classical, 'classicalValueData').mockImplementation(() => {
+    throw new Error('Values blocked');
+  });
+  try {
+    for (const entry of fixture.cases) {
+      verifyTrialityClassFields(api, entry);
+    }
+    expect(factors).not.toHaveBeenCalled();
+    expect(values).not.toHaveBeenCalled();
+  } finally {
+    vi.restoreAllMocks();
+  }
 });

@@ -61,7 +61,61 @@ export function verifyICCTrialityInventory(fixture) {
   }
 }
 
+// q acts trivially on odd-field component 2-groups; the fixed graph action
+// and the recorded characteristic-two branch therefore retain these exact indices.
+export function verifyTrialityClassFields(api, entry) {
+  const uc = api.unipotentClasses(trialityCharacterInput(api, entry), entry.characteristic);
+  let fields = [3, 5, 9, 25];
+  if (entry.characteristic !== 0) {
+    fields = [entry.characteristic, entry.characteristic ** 2];
+  }
+  const rational = [];
+  const names = [];
+  for (const [c, cl] of entry.geometricClasses.entries()) {
+    let representatives = Array.from({ length: cl.componentGroupOrder }, (_, a) => a);
+    if (entry.componentDescent !== undefined) {
+      representatives = entry.componentDescent.classes[c].rationalClassRepresentatives;
+    }
+    for (const a of representatives) {
+      rational.push([c, a]);
+      let label = cl.name;
+      if (representatives.length > 1) {
+        label += `(${cl.componentCharacterNames[a]})`;
+      }
+      names.push(label);
+    }
+  }
+  for (const q of fields) {
+    const series = uc.springerSeriesAt(q);
+    assert.equal(series.length, entry.series.length);
+    for (const [i, expected] of entry.series.entries()) {
+      const actual = series[i];
+      for (const key of [
+        'relativeRank',
+        'relativeCartan',
+        'levi',
+        'centralCharacter',
+        'localSystems',
+      ]) {
+        assert.deepEqual(actual[key], expected[key]);
+      }
+      assert.deepEqual(
+        actual.relativeFrobenius ?? Array.from({ length: actual.relativeRank }, (_, j) => j),
+        expected.relativeFrobenius,
+      );
+    }
+    assert.deepEqual(uc.rationalClassesAt(q), rational);
+    assert.deepEqual(uc.rationalClassNamesAt(q), names);
+    assert(Object.isFrozen(uc.rationalClassesAt(q)));
+    assert(Object.isFrozen(series));
+  }
+}
+
 export function verifyICCTrialitySeries(api, entry, series) {
+  if (series.series === 0) {
+    verifyTrialityClassFields(api, entry);
+  }
+
   let phi;
   if (series.relativeFrobenius.some((x, i) => x !== i)) {
     phi = series.relativeFrobenius;
