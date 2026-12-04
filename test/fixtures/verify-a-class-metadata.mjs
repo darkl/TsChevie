@@ -97,9 +97,8 @@ export function verifyAClassInventory(fixture) {
   }
 }
 
-export function verifyAClassCase(api, entry) {
-  const input = aClassInput(api, entry),
-    group = input.W ?? input;
+export function verifyAClassCase(api, entry, input = aClassInput(api, entry)) {
+  const group = input.W ?? input;
   const uc = api.unipotentClasses(input, entry.characteristic);
   // This capability must be present independently of ICC and value construction.
   assert.deepEqual(uc.springerSeries, entry.formal.springerSeries);
