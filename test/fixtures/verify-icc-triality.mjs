@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { trialityCharacterInput } from './verify-triality-characters.mjs';
+import { verifyICCDFamilyInventory, verifyICCClassicalSeries } from './verify-icc-d.mjs';
+
+export function iccTrialityCases() {
+  return ['3D4', '3D4sc', '3gpin8'].flatMap((family) =>
+    [0, 1].flatMap((orientation) => [0, 2, 3, 5].map((p) => [family, orientation, p])),
+  );
+}
+
+export function verifyICCTrialityInventory(fixture) {
+  assert.deepEqual(
+    fixture.cases.map((c) => [c.family, c.orientation, c.characteristic]),
+    iccTrialityCases(),
+  );
+  verifyICCDFamilyInventory(fixture, 'chevie-icc-triality-v1');
+  for (const c of fixture.cases) {
+    assert.equal(c.seriesCount, c.characteristic === 2 ? 2 : 1);
+    for (const s of c.series) {
+      assert.deepEqual(s.relativeFrobenius, s.series === 0 ? c.simplePermutation : []);
+      assert.equal(s.localSystems.length, s.series === 0 ? 7 : 1);
+    }
+    if (c.componentDescent !== undefined) {
+      assert.equal(c.family, '3D4sc');
+      assert.notEqual(c.characteristic, 2);
+      const descent = c.componentDescent.classes;
+      assert.deepEqual(
+        descent.map((d) => d.componentGroupOrder),
+        [1, 1, 2, 4, 4, 4],
+      );
+      assert.deepEqual(
+        c.geometricClasses.map((d) => d.componentGroupOrder),
+        descent.map((d) => d.componentGroupOrder),
+      );
+      for (const s of c.series) {
+        assert.deepEqual(
+          s.localSystems,
+          s.sourceLocalSystems.map(([i, a]) => [i, descent[i].effectiveCharacterLifts[a]]),
+        );
+      }
+      for (const d of descent.filter((d) => d.componentGroupOrder === 4)) {
+        assert.deepEqual(d.retainedCharacters, [3]);
+        assert.deepEqual(d.effectiveCharacterLifts, [3]);
+        assert(d.componentCharacters[3].every((x) => x === 1));
+        const phi = d.componentCharacterFrobenius;
+        assert(phi.every((_, i) => phi[phi[phi[i]]] === i));
+        assert.equal(phi.filter((image, i) => image === i).length, 1);
+      }
+    }
+  }
+}
+
+export function verifyICCTrialitySeries(api, entry, series) {
+  let phi;
+  if (series.relativeFrobenius.some((x, i) => x !== i)) {
+    phi = series.relativeFrobenius;
+  }
+  return verifyICCClassicalSeries(api, entry, series, trialityCharacterInput(api, entry), phi);
+}
+
+export function verifyICCTrialityFixtures(api) {
+  const fixture = JSON.parse(
+    readFileSync(new URL('./oracles/icc-triality.json', import.meta.url), 'utf8'),
+  );
+  verifyICCTrialityInventory(fixture);
+  const counts = { cases: 0, series: 0, polynomials: 0, coefficients: 0, numericEntries: 0 };
+  for (const c of fixture.cases) {
+    counts.cases++;
+    for (const s of c.series) {
+      const result = verifyICCTrialitySeries(api, c, s);
+      counts.series++;
+      for (const key of ['polynomials', 'coefficients', 'numericEntries']) {
+        counts[key] += result[key];
+      }
+    }
+  }
+  return counts;
+}

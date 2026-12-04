@@ -2,6 +2,12 @@ import { runInstalledFixtureBatches } from './fixture-consumer.mjs';
 
 await runInstalledFixtureBatches([
   {
+    name: 'icc-triality',
+    source: `import * as api from 'tschevie';
+import { verifyICCTrialityFixtures } from './fixtures/verify-icc-triality.mjs';
+console.log('Installed triality ICC passed: ' + JSON.stringify(verifyICCTrialityFixtures(api)));`,
+  },
+  {
     name: 'icc-twisted-d',
     source: `import * as api from 'tschevie';
 import { verifyICCTwistedDFixtures } from './fixtures/verify-icc-twisted-d.mjs';

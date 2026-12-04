@@ -84,6 +84,11 @@ import {
 
 const checks = [
   {
+    name: 'icc-triality',
+    source: `import { verifyICCTrialityFixtures } from './fixtures/verify-icc-triality.mjs';
+console.log('Installed triality ICC passed: ' + JSON.stringify(verifyICCTrialityFixtures(api)));`,
+  },
+  {
     name: 'icc-twisted-d',
     source: `import { verifyICCTwistedDFixtures } from './fixtures/verify-icc-twisted-d.mjs';
 console.log('Installed order-two D ICC passed: ' + JSON.stringify(verifyICCTwistedDFixtures(api)));`,
