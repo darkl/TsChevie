@@ -79,3 +79,76 @@ it('pins GL4 stored orientation and unnormalized regular-class pairing independe
     t.L[4][4].equals(q.pow(3).mul(q.pow(2).sub(1)).mul(q.pow(3).sub(1)).mul(q.pow(4).sub(1))),
   ).toBe(true);
 });
+
+it('recomposes the exact X-pairing and preserves equal-dimension blocks', () => {
+  const t = api.iccTable(api.rootdatum('pgl', 6));
+  expect(t.blocks.some((block) => block.length > 1)).toBe(true);
+  const integral = (value: api.ValuePolynomial): api.LaurentPolynomial => {
+    if (value instanceof api.RationalLaurentPolynomial) {
+      expect(value.denominator).toBe(1n);
+      return value.numerator;
+    }
+    return value;
+  };
+  const P = t.scalar.map((row) => row.map(integral));
+  const L = t.L.map((row) => row.map(integral));
+  const omega = P.map((_, i) =>
+    P.map((_, j) => {
+      let sum = api.LaurentPolynomial.of(0);
+      for (let a = 0; a < P.length; a++) {
+        for (let b = 0; b < P.length; b++) {
+          sum = sum.add(P[a][i].mul(L[a][b]).mul(P[b][j]));
+        }
+      }
+      return sum;
+    }),
+  );
+  expect(omega.map((row) => row.map(canonicalPolynomial))).toEqual(
+    t.omega.map((row) => row.map(canonicalPolynomial)),
+  );
+});
+
+it('accepts Coxeter and explicit class records and validates ICC indices and fields', () => {
+  const datum = new api.Coxeter('A', 2);
+  const t = api.iccTable(datum);
+  expect(t.group).toBe(datum.datum);
+  expect(t).toBe(api.iccTable(datum.datum));
+  expect(new api.ICCTable(datum).scalar).toBe(t.scalar);
+  const uc = api.unipotentClasses(api.rootdatum('gl', 4), 3);
+  const fixed = api.iccTable(uc);
+  expect(fixed.uc).toBe(uc);
+  expect(fixed.characteristic).toBe(3);
+  const nine = fixed.specialize(9n);
+  expect(nine.characteristic).toBe(3);
+  expect(nine.frobeniusPower).toBe(2);
+  expect(nine.localSystems).toBe(fixed.localSystems);
+  expect(nine.blocks).toBe(fixed.blocks);
+  expect(() => fixed.specialize(4)).toThrow(/characteristic/);
+  for (const q of [0, 1, -3, 6, 12, 2.5, Number.MAX_SAFE_INTEGER + 1]) {
+    expect(() => t.specialize(q)).toThrow(RangeError);
+  }
+  for (const series of [-1, 0.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
+    expect(() => api.iccTable(datum, series)).toThrow(/series index/);
+  }
+  expect(() => api.iccTable(datum, 1)).toThrow(/series 0/);
+});
+
+it('keeps unsupported ICC forms explicit without constructing value tables', () => {
+  for (const p of [0, 2, 3]) {
+    expect(() => api.iccTable(api.unipotentClasses(api.rootdatum('sl', 4), p))).toThrow(
+      /torsion-free/,
+    );
+  }
+  expect(() => api.iccTable(api.rootdatum('slmod', 4, 2))).toThrow(/torsion-free/);
+  expect(() => api.iccTable(api.rootdatum('u', 4))).toThrow(/fix the roots/);
+  expect(() => api.iccTable(api.rootdatum('psp', 4))).toThrow(/connected-center split type A/);
+  expect(() => api.iccTable(api.rootdatum('gl', 2).product(api.rootdatum('gl', 2)))).toThrow(
+    /Class metadata/,
+  );
+  const torus = api.unipotentClasses(api.torus(2));
+  expect(torus.classes).toEqual([
+    { partition: [], name: '1', dimension: 0, dimBu: 0, componentGroupOrder: 1 },
+  ]);
+  expect(api.iccTable(torus).columnNames).toEqual(['Id']);
+  expect(() => api.greenTable(torus)).toThrow(/pure torus/);
+});

@@ -43,6 +43,13 @@ provider and the shared Green solver.
 `GreenKernel.ts` contains the exact pairing, block factorization and interpolation
 shared by split A/B/C/D and supported A/D twists. Family providers supply partitions or symbols, Springer
 correspondences, relative Weyl data and labels.
+`TypeAFactorization.ts` caches one split-A mathematical decomposition per natural
+representation degree. `TypeAValues.ts` applies its Green transform lazily and
+shares X and class sizes with existing value consumers. `TypeAICC.ts` obtains
+the stored transition P by transposing X and removing its q^dimBu row shifts;
+L is Y and omega removes the corresponding shifts from M. The [ICC API](icc.md)
+retains the same factors independently of either value-row transform.
+
 `SpringerGreen.ts` wraps one relative Weyl block, sharing immutable factors
 between equivalent Springer series. It leaves the cuspidal-Levi half-power
 shift for the provider’s exact scalar domain. `ClassicalFamily.ts` assembles

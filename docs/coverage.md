@@ -10,6 +10,7 @@ sources and fixture regeneration.
 
 | Area                                | Public behavior                                                                                                                                                                           | Verification                                                                                                                                                                                                         |
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Split A ICC matrices                | Rank-general principal series for GL/PGL and torsion-free integral root quotients, including central tori; stored P, unnormalized L and X-pairing omega                                   | 30 complete exact cases through degree 9, GL₄ orientation and normalization, all characteristics via p=0/2/3 controls, paired basis changes, central Frobenius and the torus boundary                                |
 | Connected-center A values           | Rank-general split GL/PGL and connected-center extensions; symbolic q, exact finite-field values and class sizes                                                                          | 112 baseline cases plus six GL9/PGL10 cases; 1,062 installed comparisons, including 16,200 higher-degree entries                                                                                                     |
 | Disconnected-center A values        | Rank-general split SL and intermediate isogenies; cyclic Frobenius descent, exact cyclotomic half-power Green tables and rational unipotent values                                        | 40 full symbolic records through degree 10 with GL/PGL controls, both column modes and defining-characteristic branches; SL₃(F₇) splitting, SL₄/μ₂ fusion, paired basis changes and central tori                     |
 | Unitary A values                    | Arbitrary-rank U, SU, PSU and intermediate central quotients, including defining-characteristic branches; exact cyclotomic half-power Green tables and rational unipotent values          | 68 full symbolic records through dimension 10, both column modes, paired lattices and Frobenius; SU₆ branches q=2,3,4,5 and SU₈ eighth roots of unity                                                                |
@@ -107,8 +108,9 @@ and both actual cuspidal series retain their distinct almost-series indices.
 Ambient-basis changes and the earlier even/odd value fixtures check retained
 lattices, Frobenius and exact identity degrees. See
 [triality character conventions](unipotent-characters.md#triality-characters).
-Other classical twists and products retain separate matrix entries;
-ICCTable remains a separate API stage.
+Other classical twists and products retain separate matrix entries.
+Connected-center split A also provides ICC transition and pairing matrices;
+see the [ICC guide](icc.md).
 
 ## Geometric class records
 

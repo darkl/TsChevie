@@ -68,3 +68,11 @@ export type {
 } from '../algebra/CyclotomicHalfPolynomial.js';
 
 export type { UnipotentCharacterInput } from './UnipotentCharacters.js';
+
+export { ICCTable, iccTable } from './ICCTable.js';
+export type {
+  ICCIndexing,
+  ICCPolynomialMatrix,
+  ICCNumericMatrix,
+  NumericICCTable,
+} from './ICCTypes.js';

@@ -16,6 +16,14 @@ assert.equal(api.RootDatum,data.RootDatum);
 assert.equal(api.greenTable,values.greenTable);
 assert.equal(api.unipotentCharacters,values.unipotentCharacters);
 assert.equal(api.UnipotentCharacters,values.UnipotentCharacters);
+assert.equal(api.iccTable,values.iccTable);
+assert.equal(api.ICCTable,values.ICCTable);
+const icc=values.iccTable(api.rootdatum('gl',4));
+assert(icc instanceof api.ICCTable);
+assert.equal(icc.scalar[0][1].toString(),'q^2 + q + 1');
+assert.equal(icc.scalar[1][0].isZero,true);
+assert.equal(icc.L[0][0].toString(),'1');
+assert.equal(icc.specialize(3).scalar[0][1],13n);
 const characters=values.unipotentCharacters(api.rootdatum('sl',3));
 assert.deepEqual(characters.characters.map(c=>c.name),['111','21','3']);
 assert.deepEqual(characters.characters.map(c=>c.degree.evaluate(2).toBigInt()),[8n,6n,1n]);
@@ -299,6 +307,26 @@ const integral:bigint=unipotentValues(rootdatum('sp',4),3).scalar[0][0];
 const badIntegral:bigint=radical;
 // @ts-expect-error Exact table rows are immutable.
 halfNumeric.scalar[0].push(radical);
+const iccFactory:typeof import('tschevie').iccTable=(await import('tschevie/unipotent')).iccTable;
+const iccClass:typeof import('tschevie').ICCTable=(await import('tschevie/unipotent')).ICCTable;
+const iccRecord:import('tschevie').ICCTable=new iccClass(rootdatum('gl',4));
+const iccCached:import('tschevie/unipotent').ICCTable=iccFactory(unipotentClasses(rootdatum('pgl',4),3),0);
+const iccIndexing:import('tschevie').ICCIndexing=iccCached;
+const iccMatrix:import('tschevie/unipotent').ICCPolynomialMatrix=iccRecord.scalar;
+const iccPolynomial:ValuePolynomial=iccMatrix[0][1];
+const iccNumeric:import('tschevie/unipotent').NumericICCTable=iccRecord.specialize(9n);
+const iccNumericMatrix:import('tschevie').ICCNumericMatrix=iccNumeric.omega;
+const iccInteger:bigint=iccNumericMatrix[0][0];
+const iccLocal:readonly [geometricClass:number,componentCharacter:number]=iccIndexing.localSystems[0];
+const iccCoset:RootDatumCoset|undefined=iccIndexing.coset;
+// @ts-expect-error Polynomial and numeric ICC scalars remain distinct.
+const iccBad:bigint=iccPolynomial;
+// @ts-expect-error ICC matrix rows are immutable.
+iccNumeric.L[0].push(1n);
+// @ts-expect-error Local-system pairs are immutable.
+iccIndexing.localSystems[0][0]=1;
+// @ts-expect-error ICC series indices are numbers.
+iccFactory(rootdatum('gl',4),'principal');
 const characterData= new (await import('tschevie')).UnipotentCharacters(rootdatum('gl',3));
 const character:import('tschevie/unipotent').UnipotentCharacter=characterData.characters[0];
 const characterDegree:ValuePolynomial=character.degree;

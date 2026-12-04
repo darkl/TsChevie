@@ -10,7 +10,7 @@ import type { FiniteField } from './FiniteField.js';
  */
 export interface UnipotentClass {
   /**
-   * Jordan partition in classical types; empty for G2, whose classes have named labels.
+   * Jordan partition in classical types; empty for tori and named G2 classes.
    */
   readonly partition: readonly number[];
   /**

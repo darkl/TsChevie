@@ -2,6 +2,12 @@ import { runInstalledFixtureBatches } from './fixture-consumer.mjs';
 
 await runInstalledFixtureBatches([
   {
+    name: 'icc-a',
+    source: `import * as api from 'tschevie';
+import { verifyICCAFixtures } from './fixtures/verify-icc-a.mjs';
+console.log('Installed split A ICC passed: ' + JSON.stringify(verifyICCAFixtures(api)));`,
+  },
+  {
     name: 'triality-characters',
     source: `import * as api from 'tschevie';
 import {verifyTrialityCharacterFixtures} from './fixtures/verify-triality-characters.mjs';

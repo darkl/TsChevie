@@ -297,3 +297,12 @@ then applies the shared exact family transform. Actual G₂ induction parameters
 and both cuspidal labels follow the source metadata. Exact generated records,
 raw source parameters and complete integral inputs remain attributed fixtures
 under `test/`; normal tests read these files without running Julia.
+
+Split type-A ICC normalization follows MIT `Ucl.jl` at the same public
+[Chevie.jl pin](https://github.com/darkl/Chevie.jl/tree/a0a6890387c924be4e12cf6857c9ede87456be10).
+The TypeScript provider derives its transition and pairings from the existing
+shared Green factors; it adds no stored production tables. Exact fixtures retain
+the source's raw matrix orientation and notices, and an independent Weyl-character
+sum checks the source pairing. The [ICC guide](icc.md) and
+[oracle inventory](oracles.md#split-type-a-icc-matrices) record indexing,
+normalization and explicit fixture regeneration.

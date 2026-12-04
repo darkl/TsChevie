@@ -50,12 +50,12 @@ are exact polynomials in q; specialization returns `bigint` values.
 Import the complete API from `tschevie`, or choose a subpath. Each namespace
 includes ESM exports and TypeScript declarations with editor documentation.
 
-| Namespace            | Contents                                                             |
-| -------------------- | -------------------------------------------------------------------- |
-| `tschevie`           | Complete public API                                                  |
-| `tschevie/coxeter`   | Finite Coxeter groups, roots, words and Bruhat order                 |
-| `tschevie/rootdata`  | Paired integral lattices, isogenies and Frobenius actions            |
-| `tschevie/unipotent` | Geometric classes, character records, value tables and exact scalars |
+| Namespace            | Contents                                                                  |
+| -------------------- | ------------------------------------------------------------------------- |
+| `tschevie`           | Complete public API                                                       |
+| `tschevie/coxeter`   | Finite Coxeter groups, roots, words and Bruhat order                      |
+| `tschevie/rootdata`  | Paired integral lattices, isogenies and Frobenius actions                 |
+| `tschevie/unipotent` | Class and character records, ICC matrices, value tables and exact scalars |
 
 ## Coverage and conventions
 
@@ -66,6 +66,8 @@ class records, character records and ICC data. Implemented family algorithms
 are rank-general; the tables distinguish supported APIs and checked ranks.
 Complete value tables grow rapidly with rank.
 
+- [Intersection-cohomology matrices](docs/icc.md): exact transition and pairings,
+  indexing and shared factorization.
 - [Root data](docs/root-data.md): lattice conventions, named forms including GSpin,
   and Frobenius.
 - [Green functions and unipotent values](docs/green-values.md): split SL quotients,

@@ -1,75 +1,56 @@
-// Lusztig–Shoji factorization follows the MIT Chevie.jl ICCTable construction
-// and GenLinearAlgebra.jl bigcell_decomposition. Copyright (c) 2025 Jean Michel
-// and contributors; see LICENSES. The type A character data are computed independently.
-import { typeAOrderProduct } from './TypeAProducts.js';
-import { ONE, q, type LaurentPolynomial } from '../algebra/LaurentPolynomial.js';
+import type { LaurentPolynomial } from '../algebra/LaurentPolynomial.js';
+import { transformGreenRows } from './GreenKernel.js';
 import {
-  RationalLaurentPolynomial,
-  type ValuePolynomial,
-} from '../algebra/RationalLaurentPolynomial.js';
-import { greenFactorization, greenPairing, transformGreenRows } from './GreenKernel.js';
-import { partitionStatistic, symmetricCharacterData } from './SymmetricCharacters.js';
+  freezeTypeAMatrix,
+  integralTypeAPolynomial,
+  typeAFactorization,
+  type TypeAPolynomialMatrix,
+} from './TypeAFactorization.js';
 
 export interface TypeAValueData {
-  readonly green: readonly (readonly LaurentPolynomial[])[];
-  readonly unipotent: readonly (readonly LaurentPolynomial[])[];
+  readonly green: TypeAPolynomialMatrix;
+  readonly unipotent: TypeAPolynomialMatrix;
   readonly classSizes: readonly LaurentPolynomial[];
-}
-
-function freezeRows(rows: LaurentPolynomial[][]): readonly (readonly LaurentPolynomial[])[] {
-  return Object.freeze(rows.map((row) => Object.freeze(row)));
 }
 
 const cache = new Map<number, TypeAValueData>();
 
 /**
- * Compute all type A values for degree n using symmetric-group characters and the shared kernel.
- * The graded-regular value on cycle type lambda is prod_{i=1}^n(q^i-1)/prod_j(q^lambda_j-1).
- * Thus Omega requires no stored fake-degree table. Set N=n*(n-1)/2, pairing exponent N,
- * and degree bound 2*N. Trivial component groups make Y diagonal with the class sizes;
- * X gives unipotent values, and the transposed Weyl character table gives Green rows.
+ * Expose split type-A values lazily. The common factorization supplies X as the
+ * unipotent values and diagonal Y as class sizes. Green rows additionally apply
+ * the transposed Weyl character table. Each transform is cached independently,
+ * so an ICC request can reuse the factors without constructing either table.
  */
 export function typeAValueData(n: number): TypeAValueData {
+  if (!Number.isSafeInteger(n) || n < 0) {
+    throw new RangeError('Type-A degree must be a nonnegative safe integer');
+  }
+
   const cached = cache.get(n);
 
-  if (cached) {
+  if (cached !== undefined) {
     return cached;
   }
 
-  const data = symmetricCharacterData(n),
-    partitions = data.partitions;
-  const b = partitions.map(partitionStatistic),
-    N = (n * (n - 1)) / 2;
-  const numerator = typeAOrderProduct(n);
-
-  const regularCharacters = partitions.map((partition) =>
-    numerator.divExact(partition.reduce((p, part) => p.mul(q.pow(part).sub(1)), ONE)),
-  );
-  const pairing = greenPairing({ ...data, gradedRegular: regularCharacters }, N);
-  const factors = greenFactorization(pairing, b, 2 * N);
-
-  const integral = (p: ValuePolynomial): LaurentPolynomial => {
-    if (p instanceof RationalLaurentPolynomial) {
-      if (p.denominator !== 1n) {
-        throw new Error('Nonintegral type A coefficient');
+  let green: TypeAPolynomialMatrix | undefined;
+  const result = Object.freeze({
+    get green(): TypeAPolynomialMatrix {
+      if (green === undefined) {
+        const { weyl, X } = typeAFactorization(n);
+        const characters = weyl.partitions.map((_, c) => weyl.characters.map((row) => row[c]));
+        green = freezeTypeAMatrix(
+          transformGreenRows(X, characters).map((row) => row.map(integralTypeAPolynomial)),
+        );
       }
 
-      return p.numerator;
-    }
-
-    return p;
-  };
-
-  const unipotent = factors.X.map((row) => row.map(integral));
-  const green = transformGreenRows(
-    unipotent,
-    partitions.map((_, c) => data.characters.map((row) => row[c])),
-  ).map((row) => row.map(integral));
-  const classSizes = partitions.map((_, i) => integral(factors.Y[i][i]));
-  const result = Object.freeze({
-    green: freezeRows(green),
-    unipotent: freezeRows(unipotent),
-    classSizes: Object.freeze(classSizes),
+      return green;
+    },
+    get unipotent(): TypeAPolynomialMatrix {
+      return typeAFactorization(n).X;
+    },
+    get classSizes(): readonly LaurentPolynomial[] {
+      return typeAFactorization(n).classSizes;
+    },
   });
   cache.set(n, result);
 

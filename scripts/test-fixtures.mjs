@@ -84,6 +84,11 @@ import {
 
 const checks = [
   {
+    name: 'icc-a',
+    source: `import { verifyICCAFixtures } from './fixtures/verify-icc-a.mjs';
+console.log('Installed split A ICC passed: ' + JSON.stringify(verifyICCAFixtures(api)));`,
+  },
+  {
     name: 'triality-characters',
     source: `console.log('Installed triality characters passed: ' + JSON.stringify(verifyTrialityCharacterFixtures(api)));`,
   },

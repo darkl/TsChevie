@@ -1072,3 +1072,45 @@ For a warm reference process, include
 with `npm run fixtures:triality-characters -- --from /path/to/output`. The
 importer checks the pin, schema and all six cases. Normal tests and both
 installed-fixture runners consume the committed coefficients without Julia.
+
+## Split type-A ICC matrices
+
+`test/fixtures/oracles/icc-a.json` stores full exact transition P, local-system
+pairing L and X-pairing omega matrices from the public MIT
+[Chevie.jl pin](https://github.com/darkl/Chevie.jl/tree/a0a6890387c924be4e12cf6857c9ede87456be10).
+The fixture retains the stored `ICCTable.scalar` orientation, with `P[y][x]`
+the coefficient of Y_y in X_x. L is unnormalized. The exporter independently
+computes omega from determinant-twisted Weyl-character fake degrees and checks
+`transpose(P)*L*P == omega` before serialization. It calls ICCTable once per
+case; numeric controls substitute in those same matrices. No GreenTable or
+UnipotentValues transform participates in this oracle.
+
+The 30 cases include GL/PGL in degrees 2,3,4,5,6,8,9, p=2/3 degree-four
+controls, two intertwined central lattices, the adjoint `slmod(4,1)` datum,
+products with tori, central inversions, a paired GL₄ shear, GL₁ and rank-zero/two
+tori. Full root/coroot matrices and ambient F preserve the actual isogeny and
+central action. Both axes, all local-system pairs and dimension blocks are
+recorded; indices are converted to zero based. The source's formatted ICC
+display uses a transposed/sorted view and is not the serialized matrix.
+
+All 10,473 polynomial entries and 86,413 coefficients use the common
+`chevie-exact-laurent-v1` schema: sorted Laurent exponents, normalized rational
+coordinates in the basis (1,ζ₃), and zero terms omitted. The type-A coefficients
+have zero ζ₃ coordinate. Tests compare canonical coefficients directly and keep
+finite-field substitutions as supplemental controls. GL₄ additionally pins the
+regular-class pairing q³(q²−1)(q³−1)(q⁴−1), and a coefficient identity checks
+P^T L P in a degree with repeated Springer dimensions.
+
+Regenerate explicitly from the pinned Julia checkout, or import the matching
+bounded warm-worker export:
+
+```sh
+CHEVIE_JULIA_PROJECT=/path/to/pinned/Chevie.jl npm run fixtures:icc-a
+npm run fixtures:icc-a -- --from /path/to/icc-a.ndjson
+npm test -- test/icc-a.test.ts
+```
+
+The live source pin and MIT notices are checked before import. The ordinary and
+installed tests use the committed file without starting Julia. Fast CI includes
+this bounded full ICC inventory; the exhaustive installed runner retains its
+own isolated ICC process as well.

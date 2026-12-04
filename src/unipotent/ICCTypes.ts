@@ -1,0 +1,73 @@
+import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
+import type { Matrix } from '../algebra/Matrix.js';
+import type { RootDatum } from '../rootdata/RootDatum.js';
+import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
+import type { UnipotentClasses } from './UnipotentValues.js';
+
+/** Immutable exact rational Laurent-polynomial matrix in q. */
+export type ICCPolynomialMatrix = readonly (readonly ValuePolynomial[])[];
+
+/** Immutable integral matrix obtained by exact finite-field specialization. */
+export type ICCNumericMatrix = readonly (readonly bigint[])[];
+
+/** Indexing shared by the transition matrix and the two ICC pairings. */
+export interface ICCIndexing {
+  /** Input class record, retaining the defining-characteristic selection. */
+  readonly uc: UnipotentClasses;
+  /** Original integral root datum, including all central directions. */
+  readonly group: RootDatum;
+  /** Original ambient Frobenius coset, when supplied. */
+  readonly coset?: RootDatumCoset;
+  /** Zero-based generalized Springer-series index; split A uses 0. */
+  readonly series: number;
+  /** Local systems [geometric class, component character], in relative Weyl-character order. */
+  readonly localSystems: readonly (readonly [geometricClass: number, componentCharacter: number])[];
+  /** Dimensions of Springer fibers, parallel to localSystems. */
+  readonly dimBu: readonly number[];
+  /** Equal-dimBu index blocks, in decreasing dimension and stable within each block. */
+  readonly blocks: readonly (readonly number[])[];
+  /** Y-function class labels, indexing scalar rows and both L axes. */
+  readonly rowNames: readonly string[];
+  /** Relative Weyl-character labels, indexing scalar columns and both omega axes. */
+  readonly columnNames: readonly string[];
+  /** Geometric class partitions, indexed by uc.classes rather than rational columns. */
+  readonly classPartitions: Matrix;
+  /** Semisimple rank of the relative Weyl group. */
+  readonly relativeRank: number;
+  /** Relative Cartan matrix in its simple-root order. */
+  readonly relativeCartan: Matrix;
+  /** Input simple-root indices of the cuspidal Levi; empty for the principal series. */
+  readonly levi: readonly number[];
+}
+
+/** Exact numerical ICC matrices, preserving the symbolic record's indexing and input. */
+export interface NumericICCTable extends ICCIndexing {
+  /** Prime-power field size q, stored as bigint. */
+  readonly fieldSize: bigint;
+  /** Defining prime p of this specialization. */
+  readonly characteristic: number;
+  /** Positive exponent f in q=p^f. */
+  readonly frobeniusPower: number;
+  /** P[y][x], the coefficient of Y_y in X_x. */
+  readonly scalar: ICCNumericMatrix;
+  /** Unnormalized Y-function pairing, summed over all group elements. */
+  readonly L: ICCNumericMatrix;
+  /** X-function pairing P^T*L*P, including the q^N normalization. */
+  readonly omega: ICCNumericMatrix;
+}
+
+/** Family data before the public boundary attaches the original input record. */
+export interface ICCSeriesData {
+  readonly localSystems: ICCIndexing['localSystems'];
+  readonly dimBu: readonly number[];
+  readonly blocks: ICCIndexing['blocks'];
+  readonly rowNames: readonly string[];
+  readonly columnNames: readonly string[];
+  readonly classPartitions: Matrix;
+  readonly relativeRank: number;
+  readonly relativeCartan: Matrix;
+  readonly levi: readonly number[];
+  readonly scalar: ICCPolynomialMatrix;
+  readonly L: ICCPolynomialMatrix;
+  readonly omega: ICCPolynomialMatrix;
+}

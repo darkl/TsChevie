@@ -1,3 +1,4 @@
+import { torusProvider } from './TorusProvider.js';
 import {
   CyclotomicHalfPolynomial,
   type CyclotomicRadicalValue,
@@ -41,6 +42,7 @@ const g2Families: ReadonlyMap<number, () => Family> = new Map<number, () => Fami
 ]);
 const families: ReadonlyMap<string, FamilyConstructor> = new Map<string, FamilyConstructor>([
   ['A', typeAProvider],
+  ['torus', torusProvider],
   ['B', classicalBCProvider],
   ['C', classicalBCProvider],
   ['D', typeDProvider],
@@ -52,12 +54,14 @@ const families: ReadonlyMap<string, FamilyConstructor> = new Map<string, FamilyC
 ]);
 const twistedFamilies: ReadonlyMap<string, FamilyConstructor> = new Map([
   ['A', unitaryProvider],
+  ['torus', torusProvider],
   ['D', typeDProvider],
 ]);
 const providers = new WeakMap<UnipotentClasses, Family>();
 
 /**
  * Unipotent classes for one supported root datum and a fixed characteristic.
+ * A torus has the single identity class with empty partition and dimension zero.
  * Split and unitary A include all isogenies. B/C/D expose Springer, closure and rational-class
  * metadata for their supported forms, including every isogeny in characteristic two.
  * In odd characteristic, C includes Sp/PSp/CSp, B includes connected-center forms,
@@ -115,11 +119,11 @@ export class UnipotentClasses {
     }
 
     const component = group.components[0];
-    const create = component && registry.get(component.type);
+    const create = registry.get(component?.type ?? 'torus');
 
-    if (group.components.length !== 1 || !create) {
+    if (group.components.length > 1 || create === undefined) {
       throw new RangeError(
-        'Class metadata supports split A, B/C, D, G2, unitary A and supported D twists',
+        'Class metadata supports split A, B/C, D, G2, unitary A, supported D twists and tori',
       );
     }
 
@@ -246,7 +250,7 @@ export type ValueInput = RootDatum | RootDatumCoset | Coxeter | UnipotentClasses
 const classCache = new WeakMap<RootDatum | RootDatumCoset, Map<number, UnipotentClasses>>();
 
 /**
- * Return cached unipotent classes for a supported split group, unitary group or type D coset.
+ * Return cached unipotent classes for a supported split group, unitary group, type D coset or torus.
  * A Coxeter input uses its adjoint root datum. characteristic is a prime or 0 for generic data.
  * Component-group orders depend on the full isogeny form and, in type A, on characteristic.
  * A twisted input retains Frobenius-stable geometric classes and preserves its full coset.

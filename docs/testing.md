@@ -133,3 +133,12 @@ earlier even/odd triality value fixtures. The targeted companion is
 `test/triality-values.test.ts`, which preserves full tables, both column modes,
 preferred Weyl traces and the independent Spaltenstein regressions. Both
 installed fixture runners replay all six metadata cases in their own process.
+
+`test/icc-a.test.ts` compares all connected-center split-A ICC fixtures in the
+fast suite, including the full stored transition and both pairings. It checks
+GL₄ orientation, exact coefficient recomposition, repeated dimension blocks,
+tori and central actions, field/index errors, and both factor-cache request
+orders. The cache test blocks Green row transforms and value-table construction
+while requesting ICC. Installed fast and exhaustive replays each give this
+inventory a separate default-heap process. The installed [ICC examples](icc.md)
+and declaration smoke tests cover the root and unipotent entry points.
