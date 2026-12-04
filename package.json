@@ -62,6 +62,7 @@
     "test:fixtures": "node scripts/test-fixtures.mjs",
     "fixtures:generate": "node scripts/generate-oracle-fixtures.mjs",
     "test:docs": "node scripts/test-documentation.mjs",
+    "fixtures:spin-d-class-metadata": "node scripts/generate-spin-d-class-metadata-fixtures.mjs",
     "fixtures:spin-b-class-metadata": "node scripts/generate-spin-b-class-metadata-fixtures.mjs",
     "fixtures:unitary-class-metadata": "node scripts/generate-unitary-class-metadata-fixtures.mjs",
     "fixtures:a-class-metadata": "node scripts/generate-a-class-metadata-fixtures.mjs",

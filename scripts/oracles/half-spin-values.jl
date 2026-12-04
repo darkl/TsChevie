@@ -60,7 +60,7 @@ function half_spin_components(original,base,r,phase)
   end
 end
 
-function half_spin_context(r,orientation,p,Q,twisted)
+function half_spin_context(r,orientation,p,Q,twisted;observe_values=true)
   G=half_spin_group(r,orientation);kernel=half_spin_kernel(G)
   original=UnipotentClasses(rootdatum(:so,2r),p;q=Q)
   permutation=collect(1:r);rootPermutation=collect(1:r)
@@ -81,7 +81,7 @@ function half_spin_context(r,orientation,p,Q,twisted)
     transport=Dict("rootPermutation"=>rootPermutation.-1,
       "normalizedRoots"=>simpleroots(normalized),"normalizedCoroots"=>simplecoroots(normalized),
       "frobenius"=>Int.(W.F),"certificate"=>"paired simple-root relabeling with identical ambient Frobenius")
-    for (name,operation) in [("GreenTable",GreenTable),("UnipotentValues",UnipotentValues)],mode in [false,true]
+    for (name,operation) in (observe_values ? [("GreenTable",GreenTable),("UnipotentValues",UnipotentValues)] : []),mode in [false,true]
       try
         raw=operation(UnipotentClasses(native,p;q=Q);q=Mvp(:v)^2,classes=mode)
         push!(observations,Dict("api"=>name,"classes"=>mode,"status"=>"reference-only","shape"=>collect(size(raw.scalar))))

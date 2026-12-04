@@ -1,0 +1,182 @@
+import { readFileSync } from 'node:fs';
+import { expect, it, vi } from 'vitest';
+import * as api from '../src/index.js';
+import * as data from '../src/unipotent/TypeDData.js';
+import * as weyl from '../src/unipotent/SignedCharacters.js';
+import * as green from '../src/unipotent/SpringerGreen.js';
+import * as icc from '../src/unipotent/SpinICC.js';
+import { SpinUnipotentFamily } from '../src/unipotent/SpinProvider.js';
+import { inverse, fractions, transpose } from '../src/algebra/Matrix.js';
+import { IntegerLattice } from '../src/algebra/IntegerLattice.js';
+import { cartanmat } from '../src/coxeter/CartanFamilies.js';
+import { halfSpinGroup } from './fixtures/verify-half-spin-values.mjs';
+import {
+  spinDClassInput,
+  verifySpinDClassCase,
+  verifySpinDClassInventory,
+} from './fixtures/verify-spin-d-class-metadata.mjs';
+
+const fixture = JSON.parse(
+  readFileSync(new URL('./fixtures/oracles/spin-d-class-metadata.json', import.meta.url), 'utf8'),
+);
+
+it('pins exact full geometric and field-selected Spin D/half-spin metadata with separate source diagnostics', () =>
+  verifySpinDClassInventory(fixture));
+for (const entry of fixture.cases) {
+  it(`${entry.family} D${entry.rank} o=${entry.orientation} p=${entry.characteristic}: exact Springer, closure and rational labels`, () =>
+    verifySpinDClassCase(api, entry));
+}
+
+it('computes class metadata independently of Weyl tables, Green/ICC factors and value construction', () => {
+  const blocked = (): never => {
+    throw new Error('Table computation blocked');
+  };
+  const boundaries = [
+    vi.spyOn(data, 'typeDFamilyData').mockImplementation(blocked),
+    vi.spyOn(weyl, 'signedCharacterData').mockImplementation(blocked),
+    vi.spyOn(green, 'springerGreenBlock').mockImplementation(blocked),
+    vi.spyOn(icc, 'spinICCSeries').mockImplementation(blocked),
+    vi.spyOn(SpinUnipotentFamily.prototype, 'valueProvider').mockImplementation(blocked),
+  ];
+  try {
+    for (const entry of fixture.cases.filter(
+      (c) => c.characteristic === 0 && (c.rank === 9 || c.family.startsWith('halfspin')),
+    )) {
+      verifySpinDClassCase(api, entry);
+    }
+    for (const boundary of boundaries) {
+      expect(boundary).not.toHaveBeenCalled();
+    }
+  } finally {
+    vi.restoreAllMocks();
+  }
+});
+
+// Graham–Precup–Russell, arXiv:2611.05629v2, Example 5.38:
+// (7,3) has d=-2 and Levi D5=G for each kernel-faithful central character.
+// The Clifford volume in dimension ten squares to -1, so these are the two
+// primitive C4 characters; q and graph inversion determine which are fixed.
+it('retains the Spin10 (7,3) singleton faithful series at split q=9 and nonsplit q=3', () => {
+  for (const [family, fixed, exchanged] of [
+    ['spin', 9, 3],
+    ['spin-', 3, 9],
+  ] as const) {
+    const uc = api.unipotentClasses(api.rootdatum(family, 10), 3);
+    const c = uc.classes.findIndex((cl) => cl.partition.join(',') === '7,3');
+    expect(uc.classes[c].componentGroupInvariantFactors).toEqual([4]);
+    const faithful = uc.springerSeriesAt(fixed).filter((s) => s.relativeRank === 0);
+    expect(faithful.map((s) => s.centralCharacter)).toEqual([
+      [{ order: 4, exponent: 1 }],
+      [{ order: 4, exponent: 3 }],
+    ]);
+    expect(faithful.map((s) => s.localSystems)).toEqual([[[c, 2]], [[c, 3]]]);
+    expect(faithful.map((s) => s.levi)).toEqual([
+      [0, 1, 2, 3, 4],
+      [0, 1, 2, 3, 4],
+    ]);
+    expect(faithful.every((s) => s.relativeCartan.length === 0)).toBe(true);
+    expect(uc.springerSeriesAt(exchanged).every((s) => s.centralCharacter[0].order <= 2)).toBe(
+      true,
+    );
+    expect(uc.rationalClassesAt(fixed).filter(([i]) => i === c)).toEqual([
+      [c, 0],
+      [c, 1],
+      [c, 2],
+      [c, 3],
+    ]);
+    expect(uc.rationalClassesAt(exchanged).filter(([i]) => i === c)).toEqual([
+      [c, 0],
+      [c, 2],
+    ]);
+    expect(
+      uc
+        .rationalClassNamesAt(exchanged)
+        .filter((_, j) => uc.rationalClassesAt(exchanged)[j][0] === c),
+    ).toEqual(['73(1)', '73(omega)']);
+  }
+});
+
+function centralPhase(pairing: api.Rational): api.CentralCharacterValue {
+  const n = pairing.denominator;
+  return { order: Number(n), exponent: Number(((pairing.numerator % n) + n) % n) };
+}
+
+// Table 3 of Graham–Precup–Russell uses Bourbaki chi_3 and chi_4.
+// Reversing the natural coordinates sends CHEVIE roots (0,1,2,3) to
+// Bourbaki (4,3,2,1). Pair fundamental weights with omega=lambda_2 and
+// z=lambda_4; the resulting exact phases fix the correspondence between
+// the paper's signs and the package's weighted-Dynkin signs.
+it('checks both Spin8 very-even half-spin orientations by fundamental-weight central characters', () => {
+  const C = cartanmat('D', 4);
+  const dual = inverse(fractions(C));
+  const chi3 = [centralPhase(dual[1][1]), centralPhase(dual[1][3])];
+  const chi4 = [centralPhase(dual[0][1]), centralPhase(dual[0][3])];
+  expect(chi3).toEqual([
+    { order: 1, exponent: 0 },
+    { order: 2, exponent: 1 },
+  ]);
+  expect(chi4).toEqual([
+    { order: 2, exponent: 1 },
+    { order: 2, exponent: 1 },
+  ]);
+  const spin = api.unipotentClasses(api.rootdatum('spin', 8), 3);
+  const series3 = spin.springerSeries.find(
+    (s) => JSON.stringify(s.centralCharacter) === JSON.stringify(chi3),
+  )!;
+  const series4 = spin.springerSeries.find(
+    (s) => JSON.stringify(s.centralCharacter) === JSON.stringify(chi4),
+  )!;
+  for (const orientation of [0, 1]) {
+    const group = halfSpinGroup(api, { dimension: 8, rank: 4, orientation });
+    const X = new IntegerLattice(transpose(group.simplecoroots), 4);
+    const contains3 = X.contains([0, 1, 0, 0]);
+    const contains4 = X.contains([1, 0, 0, 0]);
+    expect(contains3).toBe(orientation === 1);
+    expect(contains4).toBe(orientation === 0);
+    const half = api.unipotentClasses(group, 3);
+    let retainedCharacter = chi4;
+    if (contains3) {
+      retainedCharacter = chi3;
+    }
+    expect(half.springerSeries[1].centralCharacter).toEqual(retainedCharacter);
+    for (const partition of ['4,4', '2,2,2,2']) {
+      const plus = spin.classes.findIndex(
+        (c) => c.partition.join(',') === partition && c.name.endsWith('+'),
+      );
+      const minus = spin.classes.findIndex(
+        (c) => c.partition.join(',') === partition && c.name.endsWith('-'),
+      );
+      expect(series3.localSystems).toContainEqual([minus, 1]);
+      expect(series4.localSystems).toContainEqual([plus, 1]);
+      let plusCount = 1;
+      let minusCount = 1;
+      if (contains4) {
+        plusCount = 2;
+      }
+      if (contains3) {
+        minusCount = 2;
+      }
+      expect(half.rationalClassCounts(3)[plus]).toBe(plusCount);
+      expect(half.rationalClassCounts(3)[minus]).toBe(minusCount);
+      expect(half.springerSeries[1].localSystems.some(([c]) => c === plus)).toBe(contains4);
+      expect(half.springerSeries[1].localSystems.some(([c]) => c === minus)).toBe(contains3);
+    }
+  }
+});
+
+it('distinguishes kernel-preserving half-spin twists from the nonintegral kernel swap', () => {
+  for (const entry of fixture.cases.filter(
+    (c) => c.family === 'halfspin-twist' && c.characteristic === 0,
+  )) {
+    const input = spinDClassInput(api, entry);
+    const uc = api.unipotentClasses(input, 3);
+    expect(uc.springerSeries[0].relativeFrobenius).toEqual([1, 0, 2, 3]);
+    expect(uc.springerSeries[1].relativeCartan).toEqual([
+      [2, -2],
+      [-1, 2],
+    ]);
+    expect(uc.springerSeries[1].defect).toBe(2);
+    expect(uc.springerSeriesAt(3)).toEqual(uc.springerSeriesAt(9));
+    expect(() => api.spets(input.W, [1, 0, 2, 3])).toThrow(/integral|lattice/);
+  }
+});

@@ -23,8 +23,8 @@ function icc_half_center_transport(permutation)
   Dict("cartan"=>C,"twiceCoweights"=>[Int.(2g) for g in generators],"inputGeneratorWords"=>words)
 end
 
-function icc_half_twist_context(o,p,Q)
-  half=half_spin_context(4,o,p,Q,true)
+function icc_half_twist_context(o,p,Q;observe_values=true)
+  half=half_spin_context(4,o,p,Q,true;observe_values)
   uc=half["uc"];base=half["base"];models=half["models"];toTarget=half["sourceToTarget"]
   sourceSystems=map(enumerate(uc.springerseries)) do (i,s)
     faithful=i>1

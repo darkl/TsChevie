@@ -2,6 +2,12 @@ import { runInstalledFixtureBatches } from './fixture-consumer.mjs';
 
 await runInstalledFixtureBatches([
   {
+    name: 'spin-d-class-metadata',
+    source: `import * as spinDClassAPI from 'tschevie';
+import { verifySpinDClassFixtures } from './fixtures/verify-spin-d-class-metadata.mjs';
+console.log('Installed Spin D class metadata passed: ' + JSON.stringify(verifySpinDClassFixtures(spinDClassAPI)));`,
+  },
+  {
     name: 'spin-b-class-metadata',
     source: `import * as spinClassAPI from 'tschevie';
 import { verifySpinBClassFixtures } from './fixtures/verify-spin-b-class-metadata.mjs';
