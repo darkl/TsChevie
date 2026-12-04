@@ -2,7 +2,7 @@
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { classicalICCSeries, signedICCNames, signedICCOrder } from './ClassicalICC.js';
-import { splitDICCCharacters } from './TypeDICC.js';
+import { splitDICCCharacters, twistedDICCCharacters } from './TypeDICC.js';
 import type { ICCSeriesData } from './ICCTypes.js';
 import type { FiniteField } from './FiniteField.js';
 import { centralTorusQuotient } from './CentralTorusQuotient.js';
@@ -109,16 +109,23 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
   }
 
   /**
-   * Normalize one split-D Springer block using cached Green factors.
+   * Normalize one split or odd-characteristic order-two D block using cached Green factors.
    * Principal axes retain degenerate D labels; other series use signed B axes,
    * including source A1 order. Geometric component indices and input-root Levi
-   * subsets are retained; graph twists require their own ICC conventions.
+   * subsets are retained. Twisted principal axes keep preferred extensions and
+   * the relative fork-root swap; nonprincipal relative Frobenius is trivial.
    */
   iccSeries(index: number, field?: FiniteField): ICCSeriesData {
     const metadata = this.classMetadata.springerSeries;
 
-    if (metadata === undefined || metadata[0].relativeFrobenius !== undefined) {
-      throw new RangeError('Split type-D ICC requires a trivial root Frobenius action');
+    if (metadata === undefined) {
+      throw new RangeError('Type D ICC requires Springer metadata');
+    }
+
+    const twisted = metadata[0].relativeFrobenius !== undefined;
+
+    if (twisted && this.characteristic === 2) {
+      throw new RangeError('Order-two type D ICC is verified in odd characteristic');
     }
 
     const data = this.familyData();
@@ -137,6 +144,10 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
 
     if (series.defect === 0) {
       characters = splitDICCCharacters(data.rank);
+
+      if (twisted) {
+        characters = twistedDICCCharacters(data.rank);
+      }
     }
 
     return classicalICCSeries(

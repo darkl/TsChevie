@@ -347,3 +347,12 @@ paired-root and integral-basis certificate is included with the fixture.
 Production algorithms remain rank-general. The
 [split-D ICC inventory](oracles.md#split-d-icc-matrices) documents exact scope,
 normalization and explicit fixture regeneration; required notices are preserved.
+
+Order-two D ICC metadata follows MIT `src/Ucl.jl` and `src/tbl/weyl2d.jl` at
+the same pinned public Chevie.jl revision, retaining Frank Luebeck's 1994–2001
+notice. `TypeDICC.ts` supplies preferred-extension labels and graph metadata;
+the shared factorization, normalization and Spin assembly remain unchanged.
+Exact fixtures retain literal matrices and raw source component diagnostics,
+while the existing Lusztig/Clifford model and independent central-action checks
+supply geometric Spin pullbacks. See the [order-two ICC inventory](oracles.md#order-two-d-icc-matrices)
+for source scope, canonical coefficients and regeneration.

@@ -7,7 +7,9 @@ GL/PGL/SL and U/PSU/SU, intermediate isogenies in every characteristic,
 equivalent integral root data and central-torus extensions. Split B/C includes
 PSO/SO/Spin and Sp/PSp/CSp, with every generalized Springer series in odd
 characteristic and characteristic two. Split D includes PSO/SO/Spin, both half-spin
-forms and central-torus extensions through their actual connected central quotient. The record retains
+forms and central-torus extensions through their actual connected central quotient.
+Odd-characteristic order-two D includes SO⁻/PSO⁻/Spin⁻ and central-torus forms,
+using preferred extensions and Frobenius-stable central series. The record retains
 the full input lattice, ambient Frobenius and defining-characteristic choice.
 
 Import `iccTable` from `tschevie` or `tschevie/unipotent`, and root data from
@@ -281,6 +283,58 @@ to align that frame with the Julia source; roots, coroots and the original
 input are checked exactly. Native differently framed source labels remain
 reference-only metadata. The [root-data guide](root-data.md) describes the paired lattices.
 
+## Order-two D series
+
+Odd-characteristic order-two D reuses the cached twisted Green factors. Its
+principal axes follow preferred Weyl-character extensions, with
+`relativeFrobenius = [1,0,2,...]` on the fork roots. The first four D₄ labels are
+`1111.`, `111.1`, `211.` and `11.2`. Split degenerate constituents are exchanged
+by Frobenius and are absent on this coset. Nonprincipal relative groups retain
+the signed B/C labels and source A₁ order, with trivial relative Frobenius.
+
+```js
+import { rootdatum, unipotentClasses, iccTable } from 'tschevie';
+
+const uc = unipotentClasses(rootdatum('spin-', 10), 3);
+console.log(iccTable(uc, 0).relativeFrobenius?.join(', '));
+console.log(
+  iccTable(uc, 0, { fieldSize: 3 }).seriesCount,
+  iccTable(uc, 0, { fieldSize: 9 }).seriesCount,
+);
+const t = iccTable(uc, 2, { fieldSize: 3 });
+console.log(t.rowNames.join(', '));
+console.log(t.scalar[0][1].toString(), t.L[0][0].toString());
+console.log(t.specialize(3).L[0][0]);
+console.log(uc.classes.find((c) => c.dimBu === 0)?.componentGroupOrder);
+```
+
+```text
+1, 0, 2, 3, 4
+6 2
+5221^(omega=i), 91^(omega=i)
+q^3 q^9
+19683n
+4
+```
+
+For odd rank the graph inverts the C₄ volume. Its composition with q fixes
+faithful phases precisely when −q≡1 mod 4, so the q=3 and q=9 catalogs have
+six and two series in Spin⁻₁₀. Formal q=1 selects the graph-fixed catalog.
+In even rank the graph exchanges the two faithful characters of C₂×C₂,
+leaving the SO-inflated series for every odd q. The geometric components and
+local-system indices retain their full order in both branches. The pinned
+source's V₄/effective-C₂ regular models remain diagnostics in the fixtures;
+the Clifford center and q\*graph action independently determine these indices.
+
+SO⁻, PSO⁻ and Spin⁻ retain their distinct component pullbacks. Connected
+central-torus quotients select SO⁻ for standard GSpin, PSO⁻ for CSO and CHEVIE
+`gpin`, and Spin⁻ for Spin × Gm. The caller's paired lattice and full ambient
+Frobenius are preserved, including central inversion. The
+[exact oracle inventory](oracles.md#order-two-d-icc-matrices) separates full
+rank-4–6 fixtures from higher-rank nonprincipal checks. Characteristic-two
+order-two D, kernel-preserving half-spin graph actions and triality ICC remain
+separate entries in the [coverage matrix](unipotent-data.md#coverage-matrix).
+
 ## Inputs and finite fields
 
 Pass a root datum, a Coxeter group (using its adjoint datum), a supported type-A
@@ -372,7 +426,7 @@ are retained, including central actions and integral basis changes.
 
 ## Shared computation and verification
 
-`SpringerGreen.ts` caches the raw B/C decomposition M=X Y Xᵀ and defers the
+`SpringerGreen.ts` caches the raw B/C/D decomposition M=X Y Xᵀ and defers the
 Green row transform until it is requested. With D=diag(q^b),
 `SpringerICC.ts` reads P[y,x]=q^(-b_x) X[x,y], L=Y and omega=D⁻¹ M D⁻¹.
 It restores source A₁ order on both axes and groups equal support dimensions.
@@ -383,7 +437,9 @@ solve; standalone ICC constructs neither Green rows nor unipotent values.
 The [B/C oracle inventory](oracles.md#split-bc-icc-matrices) records its full
 coefficient checks, characteristic branches and independent Spin control.
 The [split-D inventory](oracles.md#split-d-icc-matrices) adds degenerate labels,
-central quotients and Frobenius-stable C₄ characters.
+central quotients and Frobenius-stable C₄ characters. The
+[order-two D inventory](oracles.md#order-two-d-icc-matrices) checks preferred
+extensions and q\*graph descent using the same factor cache.
 
 `TypeAFrobenius.ts` shares split/unitary root-action selection with standalone
 character providers; identity A₁ action is taken first. Rank-one unitary value

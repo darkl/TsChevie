@@ -1289,3 +1289,43 @@ A warm process can capture the exporter output for the explicit importer.
 Ordinary tests and CI use committed fixtures without Julia. The full installed
 entry point retains every exact comparison; fast CI uses bounded complete
 matrices and the same verifier in a separate default-heap process.
+
+## Order-two D ICC matrices
+
+`test/fixtures/oracles/icc-twisted-d.json` pins literal odd-characteristic
+Chevie.jl ICC transitions and pairings at the same public MIT revision
+`a0a6890387c924be4e12cf6857c9ede87456be10`. Its 44 inputs/78 series cover
+SO⁻, PSO⁻, Spin⁻, CSO, standard GSpin, CHEVIE gpin and Spin × Gm:
+complete matrices at ranks 4–6 and every nonprincipal block at ranks 7–8.
+Additional records select Spin⁻₁₀ and its direct central-torus extension at
+q=3/9, fixed p=3 branches, a p=5 SO control, and central inversion on GSpin
+at ranks 4/6. Every one of 114,654 polynomials and 487,939 Laurent coefficients
+is compared exactly; 437,994 numerical entries are supplemental.
+
+The source axes use preferred extensions for the principal D coset and source
+A₁ order for rank-one relative groups. Fixtures retain relative Cartan and
+Frobenius data, actual Levi subsets, support dimensions, equal-dimension blocks,
+central characters, geometric local systems and full ambient lattices/Frobenius.
+`icc_center_matrices!` caches literal ICC blocks and independently reconstructs
+omega from determinant-twisted fake degrees, asserting PᵀLP before export.
+
+Spin indices use SO pullback and the Clifford component model described in
+[the ICC guide](icc.md#order-two-d-series). Raw source indices, names and
+component element orders remain separate diagnostics. In particular the regular
+Spin⁻₁₀ component is geometric C₄; source V₄/effective-C₂ models do not replace
+it. The graph inverts the volume, so q=3 fixes ±i and q=9 exchanges them.
+Independent regressions check this action, even-rank C₂×C₂ descent, the relative
+A₁ pairing and cuspidal q¹³ normalization without a Green half-power.
+
+```sh
+CHEVIE_JULIA_PROJECT=/path/to/pinned/Chevie.jl npm run fixtures:icc-twisted-d
+npm run fixtures:icc-twisted-d -- --from /path/to/icc-twisted-d.ndjson
+npm test -- test/icc-twisted-d.test.ts test/icc-twisted-d-controls.test.ts
+```
+
+The explicit exporter reuses the warm reference and cached ICC blocks; normal
+tests require Node.js. Fast CI selects complete rank-four forms and all rank-five
+Spin branches. The full targeted test and installed-fixture entry point retain
+all higher-rank assertions, in an isolated default-heap process. Even-characteristic
+order-two D, half-spin graph actions and triality ICC have separate pending
+coverage entries.

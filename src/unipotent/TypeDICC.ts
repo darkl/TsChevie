@@ -1,4 +1,4 @@
-// Type D ICC conventions follow MIT Chevie.jl Ucl.jl and tbl/weyld.jl.
+// Type D ICC conventions follow MIT Chevie.jl Ucl.jl and tbl/weyld.jl/weyl2d.jl.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { freezeMatrix, type Matrix } from '../algebra/Matrix.js';
@@ -12,8 +12,14 @@ import type { SpinSpringerSeries } from './SpinSpringer.js';
 import type { CentralCharacterValue } from './UnipotentFamily.js';
 import type { SpinPhase } from './SpinComponents.js';
 import { evenSignedParameters } from './ClassicalSymbols.js';
+import { twistedDCharacterParameters } from './TwistedDCharacters.js';
 import { partitionName } from './PartitionNames.js';
-import { signedICCNames, signedICCOrder, type ICCCharacterLabels } from './ClassicalICC.js';
+import {
+  iccRelativeFrobenius,
+  signedICCNames,
+  signedICCOrder,
+  type ICCCharacterLabels,
+} from './ClassicalICC.js';
 import { spinICCSeries, type SpinICCLabels, type SpinICCConventions } from './SpinICC.js';
 
 /** Source split-D Weyl-character order, retaining both periodic + and - constituents. */
@@ -36,6 +42,20 @@ export function splitDICCCharacters(rank: number): ICCCharacterLabels {
   return Object.freeze({
     order: Object.freeze(parameters.map((_, i) => i)),
     names: Object.freeze(names),
+  });
+}
+
+/**
+ * Order-two D labels in preferred-extension order, parallel to the twisted kernel.
+ * The smallest unpaired beta entry lies in the second symbol row. Periodic
+ * split-D constituents are exchanged by the graph and do not occur on this coset.
+ */
+export function twistedDICCCharacters(rank: number): ICCCharacterLabels {
+  const parameters = twistedDCharacterParameters(rank);
+
+  return Object.freeze({
+    order: Object.freeze(parameters.map((_, i) => i)),
+    names: Object.freeze(parameters.map((p) => `${partitionName(p[0])}.${partitionName(p[1])}`)),
   });
 }
 
@@ -77,56 +97,71 @@ function relativeCartan(type: 'B' | 'C' | 'D', rank: number): Matrix {
   return freezeMatrix(cartanmat(type, rank));
 }
 
-const conventions: SpinICCConventions = Object.freeze({
-  base: (data: ClassicalFamilyData, index: number): SpinICCLabels => {
-    const s = data.springer.series[index];
-    let characters: ICCCharacterLabels = Object.freeze({
-      order: signedICCOrder(s.relativeRank),
-      names: signedICCNames(s.relativeRank),
-    });
-    let type: 'B' | 'D' = 'B';
-    let phase: SpinPhase = '1';
-
-    if (s.defect === 0) {
-      characters = splitDICCCharacters(data.rank);
-      type = 'D';
-    }
-
-    if ((data.rank - s.relativeRank) % 4 !== 0) {
-      phase = '-1';
-    }
-
-    return Object.freeze({
-      relativeCartan: relativeCartan(type, s.relativeRank),
-      characters,
-      centralCharacter: centralCharacter(data.rank, phase, false),
-    });
-  },
-  faithful: (rank: number, s: SpinSpringerSeries): SpinICCLabels => {
-    // A paired-A1 Levi retains relative C roots. A cuspidal component
-    // containing both fork nodes gives the B orientation of relative_coset.
-    let type: 'B' | 'C' = 'C';
-
-    if (s.levi.includes(0) && s.levi.includes(1)) {
-      type = 'B';
-    }
-
-    return Object.freeze({
-      relativeCartan: relativeCartan(type, s.relativeRank),
-      characters: Object.freeze({
+function spinDConventions(twisted: boolean): SpinICCConventions {
+  return Object.freeze({
+    base: (data: ClassicalFamilyData, index: number): SpinICCLabels => {
+      const s = data.springer.series[index];
+      let characters: ICCCharacterLabels = Object.freeze({
         order: signedICCOrder(s.relativeRank),
         names: signedICCNames(s.relativeRank),
-      }),
-      centralCharacter: centralCharacter(rank, s.phase, true),
-    });
-  },
-});
+      });
+      let type: 'B' | 'D' = 'B';
+      let phase: SpinPhase = '1';
+      let relativeFrobenius: readonly number[] | undefined;
+
+      if (s.defect === 0) {
+        characters = splitDICCCharacters(data.rank);
+        type = 'D';
+
+        if (twisted) {
+          characters = twistedDICCCharacters(data.rank);
+          relativeFrobenius = Object.freeze(
+            Array.from({ length: data.rank }, (_, i) => (i < 2 ? 1 - i : i)),
+          );
+        }
+      }
+
+      if ((data.rank - s.relativeRank) % 4 !== 0) {
+        phase = '-1';
+      }
+
+      return Object.freeze({
+        relativeCartan: relativeCartan(type, s.relativeRank),
+        ...iccRelativeFrobenius(relativeFrobenius),
+        characters,
+        centralCharacter: centralCharacter(data.rank, phase, false),
+      });
+    },
+    faithful: (rank: number, s: SpinSpringerSeries): SpinICCLabels => {
+      // A paired-A1 Levi retains relative C roots. A cuspidal component
+      // containing both fork nodes gives the B orientation of relative_coset.
+      let type: 'B' | 'C' = 'C';
+
+      if (s.levi.includes(0) && s.levi.includes(1)) {
+        type = 'B';
+      }
+
+      return Object.freeze({
+        relativeCartan: relativeCartan(type, s.relativeRank),
+        characters: Object.freeze({
+          order: signedICCOrder(s.relativeRank),
+          names: signedICCNames(s.relativeRank),
+        }),
+        centralCharacter: centralCharacter(rank, s.phase, true),
+      });
+    },
+  });
+}
+
+const splitConventions = spinDConventions(false);
+const twistedConventions = spinDConventions(true);
 
 /**
- * Split Spin D and half-spin ICC series with their actual central characters.
+ * Spin D (split or order two) and split half-spin ICC series with actual central characters.
  * SO/PSO local systems inflate before kernel-faithful rows. Even rank records
  * (omega,z); odd rank records the C4 volume omega, with phases +/-i stable
- * precisely at q=1 mod 4. Matrices share the generic Spin ICC and Green caches;
+ * at q=1 mod 4 in the split form and q=3 mod 4 for the graph twist.
+ * twisted selects preferred extensions and the fork-root permutation. Matrices share the generic Spin ICC and Green caches;
  * geometric component indices stay independent of Frobenius-effective quotients.
  */
 export function spinDICCSeries(
@@ -134,6 +169,13 @@ export function spinDICCSeries(
   family: SpinValueFamily,
   index: number,
   field?: FiniteField,
+  twisted: boolean = false,
 ): ICCSeriesData {
+  let conventions = splitConventions;
+
+  if (twisted) {
+    conventions = twistedConventions;
+  }
+
   return spinICCSeries(group, family, conventions, index, field);
 }

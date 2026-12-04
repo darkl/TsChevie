@@ -17,6 +17,7 @@ sources and fixture regeneration.
 | Unitary A values                    | Arbitrary-rank U, SU, PSU and intermediate central quotients, including defining-characteristic branches; exact cyclotomic half-power Green tables and rational unipotent values                | 68 full symbolic records through dimension 10, both column modes, paired lattices and Frobenius; SU₆ branches q=2,3,4,5 and SU₈ eighth roots of unity                                                                                               |
 | Split B/C ICC matrices              | Rank-general split PSO/SO/Spin and Sp/PSp/CSp; all Springer series in odd characteristic and characteristic two, exact P/L/omega and geometric local-system indices                             | 70 inputs/122 series: complete matrices at ranks 2–4, all nonprincipal blocks at ranks 5–6 and selected rank-7 controls; 61,215 polynomials/172,690 coefficients, source A₁ order, paired bases, central tori and independent Spin Clifford control |
 | Split D ICC matrices                | Rank-general split PSO/SO/Spin, half-spin and central-torus forms in odd characteristic and characteristic two; degenerate labels, all stable Springer series and geometric component pullbacks | 89 inputs/175 series: complete ranks 4–6, nonprincipal ranks 7–8; 191,502 polynomials and 763,695 coefficients; C₄ q=3/5/9 branches, both half-spin orientations, actual root/coroot lattices and certified D₄ root-frame transport                 |
+| Order-two D ICC matrices            | Rank-general odd-characteristic SO⁻/PSO⁻/Spin⁻ and central-torus forms; preferred extensions, stable Springer series and geometric component indices                                            | 44 inputs/78 series: complete ranks 4–6, nonprincipal ranks 7–8; 114,654 polynomials/487,939 coefficients; Spin⁻₁₀ q=3/9 branches, nonprincipal A₁ and cuspidal shifts, central inversion                                                           |
 | Split B/C values                    | Rank-generic split B/C, connected center, odd characteristic; signed partitions, Springer symbols, nonprincipal series, rational classes and class sizes                                        | B₂–B₅, C₂–C₆ and conformal symplectic cases: 55 full symbolic/numeric cases, 748 installed comparisons, 95,465 exact entries; committed coefficient fixtures                                                                                        |
 | Split Sp values                     | Rank-general type C, rank ≥ 2, odd characteristic; exact half-power generalized Green functions and rational unipotent values; disconnected center retained                                     | 15 complete oracle cases: Sp₄/Sp₆/Sp₈/Sp₁₂ with PSp/CSp controls, generic and p=3,5 records; rational-class and local-system columns, q=3,5,9,25,27,125 specializations                                                                             |
 | Rank-one Sp₂/SL₂ values             | Odd-characteristic A₁ with disconnected center; exact cuspidal half-power row and type-A unipotent ordering                                                                                     | 18 complete symbolic records for Sp₂/SL₂, PSp₂/PGL₂ and CSp₂/GL₂ in p=0,3,5; both column modes and direct q=3,5,9,25,27,125 specializations                                                                                                         |
@@ -120,11 +121,12 @@ see the [ICC guide](icc.md).
 `iccTable` and `ICCTable` provide all three stored matrices P, L and omega for
 split/unitary type A and tori, including disconnected centers and intermediate
 isogenies, split B/C across PSO/SO/Spin and Sp/PSp/CSp, and split D across
-PSO/SO/Spin, half-spin and central-torus forms. A defining-characteristic class record removes the central prime
+PSO/SO/Spin, half-spin and central-torus forms. Odd-characteristic order-two D
+adds SO⁻/PSO⁻/Spin⁻ and central-torus extensions with preferred Weyl extensions. A defining-characteristic class record removes the central prime
 part in type A. B/C/D uses its odd-characteristic or characteristic-two Springer
 catalog, with source A₁ ordering and geometric component indices. A constructor
 field selects or validates the Frobenius-stable series catalog, including
-odd-rank Spin's C₄ q-action, while
+odd-rank Spin's C₄ q\*graph action, while
 coefficients remain symbolic. Geometric component indices, the input lattice
 and ambient Frobenius are retained. The [ICC guide](icc.md) explains formal-default
 catalogs, relative Frobenius, matrix orientation and the nonprincipal pairing scale.
@@ -581,13 +583,13 @@ describes the separate live Julia jobs, saved-output consumers and source pins.
 
 ## Remaining gaps
 
-| Area                             | Remaining scope or dependencies                                                                                                                                                                                   |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Green and unipotent value tables | Characteristic-two ²D unipotent values above rank eight; other twists including Ree groups, exceptional families beyond G₂, pure tori, products with several semisimple factors, and two-variable Green functions |
-| ICC matrices                     | Families beyond split/unitary A, split B/C/D and tori; graph-twisted D ICC; products with several semisimple factors; tracked separately from available character and value tables                                |
-| Arithmetic and group models      | Multiradical field arithmetic; representations for noncrystallographic and affine groups; nonintegral symmetrizations for Suzuki/Ree `2B2`, `2G2`, `2F4` and general `2I2`                                        |
-| Root data and Frobenius          | Fundamental groups as permutations of the extended Dynkin diagram, minuscule-weight metadata, subtorus complements, centralizers, arbitrary finite-field specializations and downstream Frobenius dispatch        |
-| Further computations             | Character and Hecke tables, KL polynomials and cells, arbitrary reflection subgroups and complex reflection groups                                                                                                |
+| Area                             | Remaining scope or dependencies                                                                                                                                                                                                                           |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Green and unipotent value tables | Characteristic-two ²D unipotent values above rank eight; other twists including Ree groups, exceptional families beyond G₂, pure tori, products with several semisimple factors, and two-variable Green functions                                         |
+| ICC matrices                     | Families beyond split/unitary A, split B/C/D, odd-characteristic order-two D and tori; even order-two D, half-spin graph actions and triality ICC; products with several semisimple factors; tracked separately from available character and value tables |
+| Arithmetic and group models      | Multiradical field arithmetic; representations for noncrystallographic and affine groups; nonintegral symmetrizations for Suzuki/Ree `2B2`, `2G2`, `2F4` and general `2I2`                                                                                |
+| Root data and Frobenius          | Fundamental groups as permutations of the extended Dynkin diagram, minuscule-weight metadata, subtorus complements, centralizers, arbitrary finite-field specializations and downstream Frobenius dispatch                                                |
+| Further computations             | Character and Hecke tables, KL polynomials and cells, arbitrary reflection subgroups and complex reflection groups                                                                                                                                        |
 
 The [class metadata matrix](unipotent-data.md#coverage-matrix) tracks
 `UnipotentClasses`, `UnipotentCharacters` and `ICCTable` separately by form,

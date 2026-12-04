@@ -60,8 +60,9 @@ function numericMatrix(matrix: ICCPolynomialMatrix, q: bigint): ICCNumericMatrix
  * Split and unitary type A include every isogeny and its stable central series;
  * tori have the principal series 0. Split B/C includes PSO/SO/Spin and Sp/PSp/CSp
  * in odd characteristic and characteristic two, with every Springer series.
- * Split D includes PSO/SO/Spin, both half-spin forms and central-torus extensions;
- * odd-rank Spin catalogs descend according to q on their geometric C4 center.
+ * Split D includes PSO/SO/Spin, both half-spin forms and central-torus extensions.
+ * Odd-characteristic order-two D includes SO/PSO/Spin and central-torus forms,
+ * with preferred extensions and the combined q*graph action on the geometric center.
  * The stored orientation is P[y][x]: the coefficient of Y_y in X_x. Both axes
  * retain relative Weyl-character order; CHEVIE's formatted display transposes P.
  * L retains CHEVIE's relative-series pairing and omega=P^T*L*P. Its principal
@@ -125,10 +126,13 @@ export class ICCTable implements ICCIndexing {
    * faithful Clifford character z=-1 on covered supports. Split D includes
    * PSO/SO/Spin, half-spin and central-torus forms through their actual quotient;
    * degenerate Weyl labels and original geometric component indices are retained.
+   * Odd-characteristic order-two D uses preferred extensions and its relative
+   * graph action for SO/PSO/Spin and central-torus forms.
    * In type A, options.fieldSize selects stable central characters using q-1 or
    * q+1; omission uses the formal q=1 catalog. B/C validates the chosen field
    * against its fixed characteristic branch. Odd-rank Spin D selects its C4
-   * central characters by q modulo 4; all split central characters occur formally.
+   * central characters by q modulo 4 composed with its graph action. Formal q=1
+   * keeps all split phases and the graph-fixed phases in the twisted form.
    * Type-A primitive central characters use prime-power divisor order, then increasing
    * primitive exponent, after removing the defining-prime part.
    * Type-A Green factors are cached by reduced degree. B/C/D shares Springer
@@ -143,7 +147,9 @@ export class ICCTable implements ICCIndexing {
     const create = providers.get(uc.group.components[0]?.type ?? 'torus');
 
     if (uc.group.components.length > 1 || create === undefined) {
-      throw new RangeError('ICC tables support split and unitary type A, split B/C/D, and tori');
+      throw new RangeError(
+        'ICC tables support split and unitary type A, split B/C/D, odd-characteristic order-two D, and tori',
+      );
     }
 
     const data = create(uc, series, options);
@@ -235,10 +241,11 @@ export class ICCTable implements ICCIndexing {
 const cache = new WeakMap<UnipotentClasses, Map<string, ICCTable>>();
 
 /**
- * Return cached ICC transition and pairing matrices for split/unitary A, split B/C/D or a torus.
+ * Return cached ICC transition and pairing matrices for the supported classical forms or a torus.
  * B/C includes PSO/SO/Spin and Sp/PSp/CSp, every nonprincipal Springer series,
  * and the characteristic-two catalog selected by unipotentClasses(group,2).
  * Split D adds degenerate characters, SO/Spin/half-spin isogenies and central tori.
+ * Odd-characteristic order-two D adds preferred extensions and relative Frobenius.
  * Odd-rank Spin retains its geometric C4 component while selecting stable phases.
  * series is zero based and defaults to the principal series 0; seriesCount gives its range.
  * scalar[y][x] expands X_x in the Y basis; L retains CHEVIE's relative-series
@@ -250,9 +257,11 @@ const cache = new WeakMap<UnipotentClasses, Map<string, ICCTable>>();
  * Without this option, the formal q=1 catalog selects all split-A series and the
  * unitary series whose central order divides 2. B/C catalogs are stable within
  * their characteristic branch. Split Spin D additionally selects faithful phases
- * by q modulo 4; formal q=1 retains them all. localSystems retains geometric indices.
+ * by q modulo 4; the order-two graph action composes this with inversion on C4 characters.
+ * Formal q=1 keeps graph-fixed phases. localSystems retains geometric indices.
  * Equivalent forms share their mathematical factors while retaining the input datum and Frobenius.
  * @throws RangeError for unsupported root actions/families, invalid indices or fields.
+ * @example iccTable(rootdatum("spin-",10),0,{fieldSize:3}).seriesCount; // 6
  * @example iccTable(rootdatum("spin",10),0,{fieldSize:3}).seriesCount; // 2
  * @example iccTable(rootdatum("sp",4),1).L[1][1].toString(); // "q^4 - q^2"
  * @example iccTable(rootdatum("gl",4)).scalar[0][1].toString(); // "q^2 + q + 1"

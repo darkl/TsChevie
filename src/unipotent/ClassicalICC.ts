@@ -41,7 +41,7 @@ export function signedICCNames(rank: number): readonly string[] {
   );
 }
 
-/** Add an optional constructor field to an immutable, branch-independent split catalog. */
+/** Add an optional constructor field to an immutable, branch-independent catalog. */
 export function iccFieldBranch(data: ICCSeriesData, field?: FiniteField): ICCSeriesData {
   if (field === undefined) {
     return data;
@@ -53,7 +53,21 @@ export function iccFieldBranch(data: ICCSeriesData, field?: FiniteField): ICCSer
 }
 
 /**
- * Supply one split classical Springer series to the common cached ICC normalization.
+ * Retain a nonidentity relative simple-root action; identity is represented by omission.
+ * The returned property and permutation are immutable, matching ICCIndexing conventions.
+ */
+export function iccRelativeFrobenius(
+  action?: readonly number[],
+): Pick<ICCSeriesData, 'relativeFrobenius'> {
+  if (action === undefined || action.every((image, i) => image === i)) {
+    return Object.freeze({});
+  }
+
+  return Object.freeze({ relativeFrobenius: Object.freeze([...action]) });
+}
+
+/**
+ * Supply one classical Springer series to the common cached ICC normalization.
  * The metadata uses public relative-character order while raw Springer dimensions
  * use the kernel order. characters supplies both axes and labels for a D principal
  * series; omission uses signed B/C order, including source A1 conventions.
@@ -113,6 +127,7 @@ export function classicalICCSeries(
       classPartitions: Object.freeze(data.springer.classes.map((c: UnipotentClass) => c.partition)),
       relativeRank: series.relativeRank,
       relativeCartan: labels.relativeCartan,
+      ...iccRelativeFrobenius(labels.relativeFrobenius),
       levi: Object.freeze([...labels.levi].sort((a, b) => a - b)),
       validateField,
     }),

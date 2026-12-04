@@ -14,12 +14,14 @@ import type { CentralCharacterValue } from './UnipotentFamily.js';
 import type { WeylCharacterData } from './GreenKernel.js';
 import type { ClassicalFamilyData } from './ClassicalFamily.js';
 import { signedCharacterData } from './SignedCharacters.js';
-import { iccFieldBranch, type ICCCharacterLabels } from './ClassicalICC.js';
+import { iccFieldBranch, iccRelativeFrobenius, type ICCCharacterLabels } from './ClassicalICC.js';
 import { springerICCBlock } from './SpringerICC.js';
 
 /** Relative character conventions and central phases for one geometric Spin series. */
 export interface SpinICCLabels {
   readonly relativeCartan: Matrix;
+  /** Nonidentity relative simple-root action; omission denotes the identity. */
+  readonly relativeFrobenius?: readonly number[];
   readonly characters: ICCCharacterLabels;
   readonly centralCharacter: readonly CentralCharacterValue[];
 }
@@ -107,7 +109,7 @@ function spinCatalog(
 /**
  * Normalize one Frobenius-stable Spin or half-spin ICC series using cached Green factors.
  * Quotient character rows inflate first; faithful rows use the full geometric
- * Clifford component basis. The formal q=1 catalog keeps every central character.
+ * Clifford component basis. The formal q=1 catalog selects the characters fixed by the graph action.
  * A constructor field fixes the stable catalog; specialization checks both central
  * stability and that explicit branch. The original class record is attached at
  * the public boundary, including its integral datum and ambient Frobenius.
@@ -176,6 +178,7 @@ export function spinICCSeries(
       classPartitions: Object.freeze(family.geometricClasses.map((c) => c.partition)),
       relativeRank: series.relativeRank,
       relativeCartan: series.relativeCartan,
+      ...iccRelativeFrobenius(series.relativeFrobenius),
       levi: series.levi,
       validateField,
     }),

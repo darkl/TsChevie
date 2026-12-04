@@ -196,3 +196,13 @@ for noncanonical fractions and zero terms. It has a local 60-second timeout;
 the global timeout is unchanged. The complete installed replay keeps all higher
 nonprincipal cases; fast installed replay uses the bounded selection. Both run
 in isolated default-heap processes and never start Julia.
+
+`test/icc-twisted-d.test.ts` compares every committed odd-characteristic
+order-two D ICC coefficient, preferred-extension label and geometric component
+index. The fast control file selects complete rank-four forms and every
+rank-five Spin field branch, with independent C₄/C₂×C₂ descent, nonprincipal
+normalization, original ambient Frobenius and factor-reuse controls. Its
+standalone ICC requests block Green and value transforms. Full and fast installed
+replays use the same verifier in isolated default-heap processes; fixture
+generation remains an explicit pinned Julia step. The shared D inventory checker
+preserves every exact assertion for split and twisted fixtures.

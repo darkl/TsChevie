@@ -21,7 +21,9 @@ export interface ICCTableOptions {
    * Split B/C catalogs are fixed within their characteristic branch; a constructor
    * field is validated against that branch while the matrices remain symbolic.
    * Split Spin D with geometric center C4 selects its fixed phases by q modulo
-   * four. Other split-D forms keep a fixed catalog in each characteristic branch.
+   * four. Order-two Spin D composes q with the graph action: odd-rank faithful
+   * phases are fixed at q=3 mod 4, and formal q=1 keeps the graph-fixed phases.
+   * Other split-D forms keep a fixed catalog in each characteristic branch.
    */
   readonly fieldSize?: number | bigint;
 }

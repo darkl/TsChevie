@@ -64,9 +64,8 @@ export function spinDValueFamily(group: RootDatum, coset?: RootDatumCoset): Spin
     faithfulFixed: (q) => spinFaithfulFixed(group, coset, q),
   };
 
-  if (coset === undefined) {
-    return { ...family, iccSeries: (index, field) => spinDICCSeries(group, family, index, field) };
-  }
-
-  return family;
+  return {
+    ...family,
+    iccSeries: (index, field) => spinDICCSeries(group, family, index, field, coset !== undefined),
+  };
 }

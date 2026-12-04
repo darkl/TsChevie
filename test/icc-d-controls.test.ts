@@ -194,14 +194,18 @@ it('distinguishes half-spin central kernels and the SO, PSO and Spin central-tor
   );
 });
 
-it('validates characteristic catalogs and leaves graph-twisted ICC for its own provider stage', () => {
+it('validates split characteristic catalogs and rejects unverified even graph-twisted ICC', () => {
   const group = api.rootdatum('so', 8);
   expect(() => api.iccTable(group, 1, { fieldSize: 4 })).toThrow(/characteristic.two/);
   const even = api.iccTable(api.unipotentClasses(group, 2), 1, { fieldSize: 4 });
   expect(even.fieldBranch).toBe(4n);
   expect(() => even.specialize(3)).toThrow(/characteristic/);
-  expect(() => api.iccTable(api.rootdatum('so-', 8))).toThrow(/split|available/i);
-  expect(() => api.iccTable(api.rootdatum('spin-', 10))).toThrow(/split|available/i);
+  expect(() => api.iccTable(api.unipotentClasses(api.rootdatum('so-', 8), 2))).toThrow(
+    /odd|characteristic/i,
+  );
+  expect(() => api.iccTable(api.unipotentClasses(api.rootdatum('spin-', 10), 2))).toThrow(
+    /odd|characteristic/i,
+  );
   expect(() => api.iccTable(group, 100)).toThrow(/series/);
   expect(() => api.iccTable(group, -1)).toThrow(/index/);
 });

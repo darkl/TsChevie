@@ -252,7 +252,7 @@ export abstract class ClassicalUnipotentFamily
    */
   constructor(
     group: RootDatum,
-    private readonly characteristic: number,
+    protected readonly characteristic: number,
     private readonly familyName: string,
     createSpringer: () => ClassicalSpringerData,
     createData: (springer: ClassicalSpringerData) => ClassicalFamilyData,

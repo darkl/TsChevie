@@ -172,13 +172,23 @@ it('uses the actual central-torus quotient while retaining the original ambient 
     } else {
       input = api.rootdatum(name, 8);
     }
-    const t = api.iccTable(input, 1);
+    let series = 0;
+
+    if (name === 'gspin-') {
+      series = 1;
+    }
+
+    const t = api.iccTable(input, series);
     expect(t.group).toBe(input.W);
     expect(t.coset).toBe(input);
     expect(canonicalMatrix(t.scalar)).toEqual(
-      canonicalMatrix(api.iccTable(api.rootdatum(quotient, 8), 1).scalar),
+      canonicalMatrix(api.iccTable(api.rootdatum(quotient, 8), series).scalar),
     );
-    expect(t.relativeFrobenius).toBeUndefined();
+    if (series === 0) {
+      expect(t.relativeFrobenius).toEqual([1, 0, 2, 3]);
+    } else {
+      expect(t.relativeFrobenius).toBeUndefined();
+    }
   }
 });
 

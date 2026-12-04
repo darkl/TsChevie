@@ -66,7 +66,7 @@ console.log(icc.specialize(9).scalar[0][1]);
 `scalar[y][x]` is the coefficient of Y_y in X_x. `fieldSize` selects the stable
 series catalog; `specialize` evaluates the polynomials. See the
 [ICC guide](docs/icc.md) for indexing, pairing normalization and isogenies,
-including split B/C/D Springer series in both characteristic branches.
+including split B/C/D in both characteristic branches and odd-characteristic order-two D.
 
 ## Public namespaces
 
@@ -89,8 +89,8 @@ class records, character records and ICC data. Implemented family algorithms
 are rank-general; the tables distinguish supported APIs and checked ranks.
 Complete value tables grow rapidly with rank.
 
-- [Intersection-cohomology matrices](docs/icc.md): split/unitary A isogenies, stable central
-  characters, exact transitions, pairings and indexing.
+- [Intersection-cohomology matrices](docs/icc.md): classical isogenies and supported twists,
+  stable Springer series, exact transitions, pairings and indexing.
 - [Root data](docs/root-data.md): lattice conventions, named forms including GSpin,
   and Frobenius.
 - [Green functions and unipotent values](docs/green-values.md): split SL quotients,
