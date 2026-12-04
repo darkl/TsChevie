@@ -327,3 +327,25 @@ it('checks every surviving Clifford cover in the fixture ranks independently', (
     }
   }
 });
+
+it('labels Spin B rational classes using the independent Clifford conjugacy counts', () => {
+  for (const partition of [
+    [5, 3, 1],
+    [9, 5, 1],
+    [9, 7, 5, 3, 1],
+  ]) {
+    const dimension = partition.reduce((a, b) => a + b, 0);
+    const direct = cliffordControl(partition, false, false);
+    const uc = unipotentClasses(rootdatum('spin', dimension), 3);
+    const i = uc.classes.findIndex((c) => c.partition.join(',') === partition.join(','));
+    expect(uc.classes[i].componentGroupOrder).toBe(direct.order);
+    expect(direct.centerOrders).toEqual([1, 2]);
+    for (const q of [3, 9, 27]) {
+      expect(uc.rationalClassesAt(q).filter(([c]) => c === i)).toHaveLength(direct.classes);
+      expect(
+        uc.rationalClassNamesAt(q).filter((_, j) => uc.rationalClassesAt(q)[j][0] === i),
+      ).toHaveLength(direct.classes);
+    }
+    expect(cliffordControl(partition, false, true).classes).toBe(direct.classes);
+  }
+});
