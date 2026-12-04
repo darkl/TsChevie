@@ -3,15 +3,16 @@
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 // Generic degrees are computed independently from the type A hook formula.
 import { partitionName } from './PartitionNames.js';
-import { typeADegreeBounds } from './TypeADegrees.js';
+import { typeADegreeBounds, typeAHookProduct } from './TypeADegrees.js';
 import { typeAOrderProduct } from './TypeAProducts.js';
-import { ONE, q } from '../algebra/LaurentPolynomial.js';
+import { q } from '../algebra/LaurentPolynomial.js';
 import { freezeMatrix } from '../algebra/Matrix.js';
 import { Rational } from '../algebra/Rational.js';
 import { cartanmat } from '../coxeter/CartanFamilies.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import { integerPartitions } from './SymmetricCharacters.js';
 import type {
+  PartitionCharacterParameter,
   RootOfUnity,
   UnipotentCharacter,
   UnipotentCharacterFamily,
@@ -21,7 +22,7 @@ import type {
 
 const eigenvalue: RootOfUnity = Object.freeze({ order: 1, exponent: 0 });
 const singletonFourier = Object.freeze([Object.freeze([new Rational(1)])]);
-const cache = new Map<number, UnipotentCharacterProvider>();
+const cache = new Map<number, UnipotentCharacterProvider<PartitionCharacterParameter>>();
 
 /**
  * The hook formula q^n(lambda) prod_{i=1}^n(q^i-1)/prod_cells(q^hook-1)
@@ -29,7 +30,7 @@ const cache = new Map<number, UnipotentCharacterProvider>();
  * division before shifting by n(lambda), so q=1 introduces no numerical limit.
  * The same immutable records serve every isogeny and central-torus extension.
  */
-function characterData(n: number): UnipotentCharacterProvider {
+function characterData(n: number): UnipotentCharacterProvider<PartitionCharacterParameter> {
   const cached = cache.get(n);
 
   if (cached) {
@@ -39,22 +40,8 @@ function characterData(n: number): UnipotentCharacterProvider {
   const numerator = typeAOrderProduct(n);
 
   const characters = Object.freeze(
-    integerPartitions(n).map((parts): UnipotentCharacter => {
-      let denominator = ONE;
-
-      for (let i = 0; i < parts.length; i++) {
-        for (let j = 0; j < parts[i]; j++) {
-          let hook = parts[i] - j;
-
-          for (let row = i + 1; row < parts.length; row++) {
-            if (parts[row] > j) {
-              hook++;
-            }
-          }
-
-          denominator = denominator.mul(q.pow(hook).sub(1));
-        }
-      }
+    integerPartitions(n).map((parts): UnipotentCharacter<PartitionCharacterParameter> => {
+      const denominator = typeAHookProduct(parts);
 
       const { a, A } = typeADegreeBounds(parts);
       const degree = numerator.divExact(denominator).mul(q.pow(a));
@@ -116,8 +103,10 @@ function characterData(n: number): UnipotentCharacterProvider {
 }
 
 /** Rank-general split type A character provider, including the trivial-character torus boundary. */
-export class TypeACharacterProvider implements UnipotentCharacterProvider {
-  readonly characters: readonly UnipotentCharacter[];
+export class TypeACharacterProvider
+  implements UnipotentCharacterProvider<PartitionCharacterParameter>
+{
+  readonly characters: readonly UnipotentCharacter<PartitionCharacterParameter>[];
   readonly harishChandraSeries: readonly UnipotentHarishChandraSeries[];
   readonly families: readonly UnipotentCharacterFamily[];
   readonly almostHarishChandraSeries: readonly UnipotentHarishChandraSeries[];

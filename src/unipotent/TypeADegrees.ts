@@ -1,7 +1,7 @@
 // Type-A degree and Ennola conventions follow MIT Chevie.jl tbl/weyla.jl and tbl/weyl2a.jl.
 // Frank Luebeck & Jean Michel (C) 1992--2001; Jean Michel & Goetz Pfeiffer (C) 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
-import { LaurentPolynomial } from '../algebra/LaurentPolynomial.js';
+import { LaurentPolynomial, ONE, q } from '../algebra/LaurentPolynomial.js';
 import { Rational } from '../algebra/Rational.js';
 import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
 import { partitionStatistic } from './SymmetricCharacters.js';
@@ -44,4 +44,31 @@ export function typeAEnnola(value: ValuePolynomial, signExponent: number = 0): L
     }),
     value.valuation,
   );
+}
+
+/**
+ * Return the exact product of (q^(step*h)-1) over hooks h of a decreasing partition.
+ * step=1 supplies split type-A degrees; step=2 supplies signed-partition fake degrees.
+ */
+export function typeAHookProduct(
+  partition: readonly number[],
+  step: number = 1,
+): LaurentPolynomial {
+  let result = ONE;
+
+  for (let i = 0; i < partition.length; i++) {
+    for (let j = 0; j < partition[i]; j++) {
+      let hook = partition[i] - j;
+
+      for (let row = i + 1; row < partition.length; row++) {
+        if (partition[row] > j) {
+          hook++;
+        }
+      }
+
+      result = result.mul(q.pow(step * hook).sub(1));
+    }
+  }
+
+  return result;
 }

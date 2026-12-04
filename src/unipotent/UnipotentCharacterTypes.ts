@@ -1,3 +1,4 @@
+import type { ClassicalSymbol } from './ClassicalSymbols.js';
 import type { Matrix } from '../algebra/Matrix.js';
 import type { Rational } from '../algebra/Rational.js';
 import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
@@ -18,15 +19,25 @@ export interface PartitionCharacterParameter {
   readonly parts: readonly number[];
 }
 
-/** Family parameter attached to a character; this stage implements partition parameters. */
-export type UnipotentCharacterParameter = PartitionCharacterParameter;
+/** Two-row symbol parameter for a classical unipotent character, normalized by ClassicalSymbol. */
+export interface SymbolCharacterParameter {
+  /** Discriminant selecting the normalized classical-symbol convention. */
+  readonly kind: 'symbol';
+  /** Immutable increasing rows, normalized by removing their common leading zero. */
+  readonly symbol: ClassicalSymbol;
+}
+
+/** Discriminated global parameter; narrow kind before reading partition or symbol data. */
+export type UnipotentCharacterParameter = PartitionCharacterParameter | SymbolCharacterParameter;
 
 /** One unipotent character in CHEVIE order, with exact generic degree data. */
-export interface UnipotentCharacter {
+export interface UnipotentCharacter<
+  Parameter extends UnipotentCharacterParameter = UnipotentCharacterParameter,
+> {
   /** CHEVIE character label; multidigit partition parts use parentheses, for example (10,1). */
   readonly name: string;
   /** Family parameter in the convention selected by kind. */
-  readonly parameter: UnipotentCharacterParameter;
+  readonly parameter: Parameter;
   /** Generic character degree in q, retaining exact rational coefficients. */
   readonly degree: ValuePolynomial;
   /** Signed fake-degree polynomial in CHEVIE's almost-character indexing and preferred Frobenius extension. */
@@ -51,7 +62,8 @@ export interface UnipotentHarishChandraSeries {
   readonly levi: readonly number[];
   /** Global zero-based character indices, in relative Weyl-character order. */
   readonly characterIndices: readonly number[];
-  /** Exponents a_s of relative Hecke parameters q^a_s; empty when the almost series has no parameter data. */
+  /** Exponents a_s of relative Hecke parameters q^a_s; empty for an almost series without parameter data.
+   * CHEVIE's stored cuspidal [defect] parameter is retained even at relative rank zero. */
   readonly parameterExponents: readonly number[];
   /** Name of the inducing cuspidal character; Id for the principal series. */
   readonly cuspidalName: string;
@@ -76,8 +88,10 @@ export interface UnipotentCharacterFamily {
 }
 
 /** Family-specific character data, independent of class and Green-table capabilities. */
-export interface UnipotentCharacterProvider {
-  readonly characters: readonly UnipotentCharacter[];
+export interface UnipotentCharacterProvider<
+  Parameter extends UnipotentCharacterParameter = UnipotentCharacterParameter,
+> {
+  readonly characters: readonly UnipotentCharacter<Parameter>[];
   readonly harishChandraSeries: readonly UnipotentHarishChandraSeries[];
   readonly almostHarishChandraSeries: readonly UnipotentHarishChandraSeries[];
   readonly families: readonly UnipotentCharacterFamily[];

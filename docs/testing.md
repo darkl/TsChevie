@@ -16,7 +16,7 @@ The representative manifest in `test/fixtures/representative.mjs` reuses the
 full sweep's comparison helpers. Fast and exhaustive installed replays share
 `scripts/fixture-consumer.mjs`: one package installation, serial default-heap
 Node processes, and cache release at each process exit. Fast value comparisons
-and standalone unitary character comparisons use separate processes. It covers every current value family,
+and standalone B/C and unitary character comparisons use separate processes. It covers every current value family,
 rational and local-system columns, cyclotomic and half-power coefficients,
 isogeny controls, defining-characteristic branches, and split/unitary field branches.
 `vitest.fast.config.ts` selects the ordinary unit tests and omits the large
@@ -93,3 +93,12 @@ records and the retained input coset. The installed fast consumer replays the
 same complete metadata/coefficient inventory; the exhaustive runner also gives
 it a separate process. `test/unitary-values.test.ts` preserves every earlier
 unitary value-table comparison after partition-label code is shared.
+
+`test/bc-characters.test.ts` compares every split B/C character fixture in the
+fast suite, including the first defect-five cuspidal series at rank six. It
+also checks exact central-isogeny invariance with the source labels, C₂ Levi
+orientation, paired lattices, central Frobenius and standalone construction
+with Green/Weyl-table builders blocked. Both installed fixture runners replay
+all 42 cases in a separate process. Shared symbol Fourier changes also require
+the existing classical value regressions in rational-class and local-system
+coordinates; those comparisons retain every exact coefficient assertion.

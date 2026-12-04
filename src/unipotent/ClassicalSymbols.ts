@@ -295,36 +295,53 @@ function symmetricDifference(a: Set<number>, b: Set<number>): Set<number> {
   return new Set([...a].filter((x) => !b.has(x)).concat([...b].filter((x) => !a.has(x))));
 }
 
+/** Exact similarity-family data shared by Fourier blocks and character metadata. */
+export interface SymbolFamilyData {
+  readonly key: string;
+  readonly entries: readonly number[];
+  readonly singles: readonly number[];
+  readonly selectedSingles: readonly number[];
+  readonly denominator: bigint;
+}
+
+/**
+ * Compute Lusztig's M-sharp subset from a normalized two-row symbol.
+ * Similarity is determined by the entry multiset; periodic D constituents keep separate keys.
+ */
+export function symbolFamilyData(symbol: ClassicalSymbol): SymbolFamilyData {
+  const entries = symbol.rows.flat().sort((a, b) => a - b);
+  const singles = entries.filter((x) => entries.filter((y) => x === y).length === 1);
+  const parity = singles.length % 2,
+    lower = new Set(symbol.rows[1]);
+  let subset = symmetricDifference(
+    new Set(singles.filter((x) => !lower.has(x))),
+    new Set(singles.filter((_, i) => i < singles.length - 1 && i % 2 === parity)),
+  );
+
+  if (parity === 1 && subset.size % 2 === 1) {
+    subset = new Set(singles.filter((x) => !subset.has(x)));
+  }
+
+  let key = JSON.stringify(entries);
+
+  if (symbol.degeneracy !== undefined) {
+    key += '#' + symbol.degeneracy;
+  }
+
+  return Object.freeze({
+    key,
+    entries: Object.freeze(entries),
+    singles: Object.freeze(singles),
+    selectedSingles: Object.freeze([...subset].sort((a, b) => a - b)),
+    denominator: 2n ** BigInt(Math.trunc((singles.length - 1) / 2)),
+  });
+}
+
 /** Fourier pairing on the similarity families of classical symbols. */
 export function classicalFourier(
   symbols: readonly ClassicalSymbol[],
 ): readonly (readonly Rational[])[] {
-  const data = symbols.map((symbol) => {
-    const entries = symbol.rows.flat().sort((a, b) => a - b);
-    const singles = entries.filter((x) => entries.filter((y) => x === y).length === 1);
-    const parity = singles.length % 2,
-      lower = new Set(symbol.rows[1]);
-    let subset = symmetricDifference(
-      new Set(singles.filter((x) => !lower.has(x))),
-      new Set(singles.filter((_, i) => i < singles.length - 1 && i % 2 === parity)),
-    );
-
-    if (parity === 1 && subset.size % 2 === 1) {
-      subset = new Set(singles.filter((x) => !subset.has(x)));
-    }
-
-    let key = JSON.stringify(entries);
-
-    if (symbol.degeneracy !== undefined) {
-      key += '#' + symbol.degeneracy;
-    }
-
-    return {
-      key,
-      subset,
-      denominator: 2n ** BigInt(Math.trunc((singles.length - 1) / 2)),
-    };
-  });
+  const data = symbols.map(symbolFamilyData);
 
   return Object.freeze(
     data.map((a) =>
@@ -334,7 +351,9 @@ export function classicalFourier(
             return new Rational(0);
           }
 
-          const intersection = [...a.subset].filter((x) => b.subset.has(x)).length;
+          const intersection = a.selectedSingles.filter((x) =>
+            b.selectedSingles.includes(x),
+          ).length;
           let sign = 1n;
 
           if (intersection % 2 !== 0) {

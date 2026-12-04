@@ -64,6 +64,15 @@ assert.deepEqual(unitaryCharacters.harishChandraSeries.map(s=>s.characterIndices
 assert.equal(unitaryCharacters.almostHarishChandraSeries[0].relativeRank,9);
 assert.equal(unitaryCharacters.characters.find(c=>c.name==='^2A9').frobeniusEigenvalue.order,2);
 assert.equal(unitaryCharacters.coset.W,unitaryCharacters.group);
+const bcCharacters=values.unipotentCharacters(data.rootdatum('sp',4));
+assert.deepEqual(bcCharacters.characters.map(c=>c.name),['11.','1.1','.11','2.','.2','B2']);
+assert.deepEqual(bcCharacters.harishChandraSeries.map(s=>s.characterIndices.length),[5,1]);
+assert.deepEqual(bcCharacters.harishChandraSeries[1].levi,[1,0]);
+assert.equal(bcCharacters.characters[5].parameter.kind,'symbol');
+assert(bcCharacters.characters[5].parameter.symbol instanceof api.ClassicalSymbol);
+assert.equal(bcCharacters.characters[5].fakeDegree.isZero,true);
+assert.deepEqual(bcCharacters.characters,values.unipotentCharacters(data.rootdatum('spin',5)).characters);
+assert.deepEqual(values.unipotentCharacters(data.rootdatum('pso',13)).harishChandraSeries.map(s=>s.relativeRank),[6,4,0]);
 const su6=values.greenTable(api.rootdatum('su',6),{exact:true,fieldSize:5});
 assert.equal(su6.columnNames.length,20);
 assert.equal(su6.scalar.at(-1).at(-1).toCanonical(6)[0][0],5);
@@ -281,12 +290,24 @@ const character:import('tschevie/unipotent').UnipotentCharacter=characterData.ch
 const characterDegree:ValuePolynomial=character.degree;
 const eigenvalue:import('tschevie/unipotent').RootOfUnity=character.frobeniusEigenvalue;
 const parameter:import('tschevie/unipotent').UnipotentCharacterParameter=character.parameter;
-const partition:import('tschevie/unipotent').PartitionCharacterParameter=parameter;
+if(parameter.kind==='partition') {
+  const partition:import('tschevie/unipotent').PartitionCharacterParameter=parameter;
+  const parts:readonly number[]=partition.parts;
+  // @ts-expect-error Character parameters are immutable.
+  partition.parts.push(1);
+} else {
+  const symbolParameter:import('tschevie/unipotent').SymbolCharacterParameter=parameter;
+  const normalizedSymbol:import('tschevie').ClassicalSymbol=symbolParameter.symbol;
+  // @ts-expect-error Symbol parameters have rows rather than partition parts.
+  symbolParameter.parts;
+}
+const bcCharacter:import('tschevie').UnipotentCharacter<import('tschevie').SymbolCharacterParameter> = {
+  ...character,
+  parameter:{kind:'symbol',symbol:new (await import('tschevie')).ClassicalSymbol([[0,1],[1]])},
+};
 const family:import('tschevie/unipotent').UnipotentCharacterFamily=characterData.families[0];
 const hc:import('tschevie/unipotent').UnipotentHarishChandraSeries=characterData.harishChandraSeries[0];
 const fourier:Rational=family.fourier[0][0];
-// @ts-expect-error Character parameters are immutable.
-partition.parts.push(1);
 // @ts-expect-error Fourier blocks are immutable.
 family.fourier[0][0]=new Rational(0);
 const series: readonly SpringerSeries[] = unipotentClasses(rootdatum('sp',4),2).springerSeries;

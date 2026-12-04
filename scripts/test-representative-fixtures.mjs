@@ -2,6 +2,13 @@ import { runInstalledFixtureBatches } from './fixture-consumer.mjs';
 
 await runInstalledFixtureBatches([
   {
+    name: 'bc-characters',
+    source: `import * as api from 'tschevie';
+import { verifyBCCharacterFixtures } from './fixtures/verify-bc-characters.mjs';
+console.log('Installed split B/C characters passed: ' + JSON.stringify(verifyBCCharacterFixtures(api)));
+`,
+  },
+  {
     name: 'representative-values',
     source: `import * as api from 'tschevie';
 import { verifyRepresentativeFixtures } from './fixtures/representative.mjs';

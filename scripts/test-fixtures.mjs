@@ -70,6 +70,7 @@ import {
   verifySpinDescentInventory,
 } from './fixtures/verify-spin-descent.mjs';
 import {verifyGSpinFixtures,verifySpinTorusFixtures} from './fixtures/verify-gspin-values.mjs';
+import {verifyBCCharacterFixtures} from './fixtures/verify-bc-characters.mjs';
 import {verifyUnitaryCharacterFixtures} from './fixtures/verify-unitary-characters.mjs';
 import {verifySplitTypeAFixtures} from './fixtures/verify-split-a-values.mjs';
 import {
@@ -79,6 +80,10 @@ import {
 `;
 
 const checks = [
+  {
+    name: 'bc-characters',
+    source: `console.log('Installed split B/C characters passed: ' + JSON.stringify(verifyBCCharacterFixtures(api)));`,
+  },
   {
     name: 'unitary-characters',
     source: `console.log('Installed unitary characters passed: ' + JSON.stringify(verifyUnitaryCharacterFixtures(api)));`,

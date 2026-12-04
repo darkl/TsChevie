@@ -7,6 +7,14 @@ import {
   verifyUnitaryCharacterCase,
   verifyUnitaryCharacterInventory,
 } from './fixtures/verify-unitary-characters.mjs';
+function partitionParts(character: api.UnipotentCharacter): readonly number[] {
+  if (character.parameter.kind !== 'partition') {
+    throw new Error('Expected a type A partition parameter');
+  }
+
+  return character.parameter.parts;
+}
+
 const fixture = JSON.parse(
   readFileSync(
     new URL('./fixtures/oracles/unipotent-characters-unitary.json', import.meta.url),
@@ -23,7 +31,7 @@ for (const entry of fixture.cases) {
 
 it('retains the U10 cuspidal Ennola sign and the 36,5,1 actual series', () => {
   const characters = api.unipotentCharacters(api.rootdatum('u', 10));
-  const index = characters.characters.findIndex((c) => c.parameter.parts.join(',') === '4,3,2,1');
+  const index = characters.characters.findIndex((c) => partitionParts(c).join(',') === '4,3,2,1');
   const cuspidal = characters.characters[index];
   const split = api.unipotentCharacters(api.rootdatum('gl', 10)).characters[index];
   expect(cuspidal.name).toBe('^2A9');

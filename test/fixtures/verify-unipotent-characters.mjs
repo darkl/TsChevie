@@ -47,7 +47,7 @@ export function verifyCharacterCase(api, expected) {
   return verifyCharacterData(api, expected, group);
 }
 
-/** Full metadata and canonical coefficient comparisons, shared by split and twisted A. */
+/** Full metadata and canonical coefficient comparisons, shared by split A/B/C and unitary A. */
 export function verifyCharacterData(api, expected, input) {
   const group = input.W ?? input;
   const uc = api.unipotentCharacters(input);
@@ -65,12 +65,20 @@ export function verifyCharacterData(api, expected, input) {
     const source = expected.characters[i];
     const { degree, fakeDegree, ...metadata } = actual;
     const { degree: expectedDegree, fakeDegree: expectedFake, ...expectedMetadata } = source;
-    assert.deepEqual(metadata, expectedMetadata);
-    assert(
-      Object.isFrozen(actual) &&
-        Object.isFrozen(actual.parameter) &&
-        Object.isFrozen(actual.parameter.parts),
-    );
+    if (actual.parameter.kind === 'symbol') {
+      const symbol = actual.parameter.symbol;
+      assert(symbol instanceof api.ClassicalSymbol);
+      assert(Object.isFrozen(symbol) && Object.isFrozen(symbol.rows));
+      assert(symbol.rows.every(Object.isFrozen));
+      assert.deepEqual(
+        { ...metadata, parameter: { kind: 'symbol', symbol: symbol.toJSON() } },
+        expectedMetadata,
+      );
+    } else {
+      assert.deepEqual(metadata, expectedMetadata);
+      assert(Object.isFrozen(actual.parameter.parts));
+    }
+    assert(Object.isFrozen(actual) && Object.isFrozen(actual.parameter));
     assert(Object.isFrozen(actual.frobeniusEigenvalue));
 
     for (const [polynomial, terms] of [

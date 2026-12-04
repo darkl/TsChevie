@@ -7,6 +7,14 @@ import {
   verifyCharacterInventory,
 } from './fixtures/verify-unipotent-characters.mjs';
 
+function partitionParts(character: api.UnipotentCharacter): readonly number[] {
+  if (character.parameter.kind !== 'partition') {
+    throw new Error('Expected a type A partition parameter');
+  }
+
+  return character.parameter.parts;
+}
+
 const fixture = JSON.parse(
   readFileSync(new URL('./fixtures/oracles/unipotent-characters-a.json', import.meta.url), 'utf8'),
 );
@@ -35,7 +43,7 @@ it('agrees with existing type A value degrees at the identity', () => {
     const G = api.rootdatum('gl', n);
     const uc = api.unipotentCharacters(G);
     const table = api.unipotentValues(G);
-    expect(uc.characters.map((c) => c.parameter.parts)).toEqual(table.rowPartitions);
+    expect(uc.characters.map((c) => partitionParts(c))).toEqual(table.rowPartitions);
 
     for (let i = 0; i < uc.characters.length; i++) {
       expect(canonicalPolynomial(uc.characters[i].degree)).toEqual(
@@ -66,7 +74,7 @@ it('retains exact large degrees, canonical multidigit labels and immutable metad
   const uc = api.unipotentCharacters(api.rootdatum('gl', 12));
   expect(uc.characters[0].degree.evaluate(2).toBigInt()).toBe(2n ** 66n);
   expect(uc.characters.at(-1)?.name).toBe('(12)');
-  expect(uc.characters.find((c) => c.parameter.parts.join(',') === '10,2')?.name).toBe('(10,2)');
+  expect(uc.characters.find((c) => partitionParts(c).join(',') === '10,2')?.name).toBe('(10,2)');
   const series = uc.harishChandraSeries[0];
 
   for (const value of [
@@ -82,13 +90,11 @@ it('retains exact large degrees, canonical multidigit labels and immutable metad
   }
 
   expect(Reflect.set(uc.characters[0], 'a', 0)).toBe(false);
-  expect(Reflect.set(uc.characters[0].parameter.parts, '0', 12)).toBe(false);
+  expect(Reflect.set(partitionParts(uc.characters[0]), '0', 12)).toBe(false);
 });
 
 it('keeps unsupported character families and Frobenius inputs explicit', () => {
   for (const group of [
-    api.rootdatum('pso', 7),
-    api.rootdatum('sp', 6),
     api.rootdatum('pso', 8),
     api.rootdatum('G2'),
     api.rootdatum('sl', 2).product(api.rootdatum('sl', 2)),

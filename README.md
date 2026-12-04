@@ -70,7 +70,7 @@ Complete value tables grow rapidly with rank.
   and Frobenius.
 - [Green functions and unipotent values](docs/green-values.md): split SL quotients,
   central-torus descent, field branches and exact scalar domains.
-- [Unipotent character records](docs/unipotent-characters.md): split/unitary type A,
+- [Unipotent character records](docs/unipotent-characters.md): split A/B/C and unitary A,
   generic and fake degrees, actual/almost Harish–Chandra series and Fourier families.
 
 ## Develop and verify

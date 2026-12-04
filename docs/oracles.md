@@ -931,3 +931,35 @@ and CI consume the committed records without Julia.
 CHEVIE_JULIA_PROJECT=/path/to/pinned-fork npm run fixtures:unitary-characters
 npm run fixtures:unitary-characters -- --from /path/to/saved-output
 ```
+
+## Standalone split B/C characters
+
+`unipotent-characters-bc.json` records 42 complete cases from the pinned public
+MIT fork: ranks 1,2,3,4,6,7,8 for each of PSO/SO/Spin in dimension 2r+1 and
+Sp/PSp/CSp in dimension 2r. Each retains the full integral root/coroot matrices.
+There are 3,204 characters and 6,408 generic/fake polynomials in the canonical
+`chevie-exact-laurent-v1` schema, with 105,948 nonzero exact coefficients.
+The metadata schema is `chevie-unipotent-characters-bc-v1`.
+
+The exporter calls `UnipotentCharacters`, `degrees`, `fakedegrees`, `charnames`
+and `eigen` directly. It records normalized two-row symbols, a/A-values,
+actual/almost Harish–Chandra series, relative Cartan matrices and complete
+Fourier blocks. The accidental rank-one A₁ boundary uses partition parameters.
+Series and family member indices are zero based; special/cospecial indices
+are global. A family keeps its literal member order, labels and Fourier axes.
+Blocks are ordered by first global character index; `sourceFamilyOrder`
+separately records Julia's incidental dictionary order. Degree evaluation at
+q=2 is checked against the symbolic source before export and supplements the
+coefficient comparisons.
+
+```sh
+CHEVIE_JULIA_PROJECT=/path/to/pinned-fork npm run fixtures:bc-characters
+```
+
+To reuse a warm reference, include `scripts/oracles/unipotent-characters-bc.jl`,
+save its output and import it with
+`npm run fixtures:bc-characters -- --from /path/to/output`. The importer checks
+the source pin, schema and complete case inventory. The exporter shares the
+canonical coefficient and series serializers with the unitary-character job.
+Ordinary tests and both installed-fixture entry points read committed data
+without Julia.

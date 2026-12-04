@@ -43,6 +43,7 @@ export { UnipotentCharacters, unipotentCharacters } from './UnipotentCharacters.
 export type {
   RootOfUnity,
   PartitionCharacterParameter,
+  SymbolCharacterParameter,
   UnipotentCharacterParameter,
   UnipotentCharacter,
   UnipotentHarishChandraSeries,

@@ -11,6 +11,7 @@ import { typeAEnnola } from './TypeADegrees.js';
 import { TypeACharacterProvider } from './TypeACharacters.js';
 import { unitaryCharacterName, unitaryPartitionData } from './UnitaryPartitions.js';
 import type {
+  PartitionCharacterParameter,
   RootOfUnity,
   UnipotentCharacter,
   UnipotentCharacterFamily,
@@ -18,7 +19,7 @@ import type {
   UnipotentHarishChandraSeries,
 } from './UnipotentCharacterTypes.js';
 
-const cache = new Map<number, UnipotentCharacterProvider>();
+const cache = new Map<number, UnipotentCharacterProvider<PartitionCharacterParameter>>();
 
 // A staircase core carries the inducing cuspidal Frobenius phase.
 // BigInt preserves the parity of its quartic exponent at every rank.
@@ -37,7 +38,7 @@ function pairKey(pair: Bipartition): string {
   return pair.map((partition) => partition.join(',')).join('|');
 }
 
-function unitaryData(group: RootDatum): UnipotentCharacterProvider {
+function unitaryData(group: RootDatum): UnipotentCharacterProvider<PartitionCharacterParameter> {
   const n = group.semisimpleRank + 1;
   const cached = cache.get(n);
 
@@ -47,7 +48,7 @@ function unitaryData(group: RootDatum): UnipotentCharacterProvider {
 
   const split = new TypeACharacterProvider(group);
   const parameters = split.characters.map((c) => unitaryPartitionData(c.parameter.parts));
-  const characters: readonly UnipotentCharacter[] = Object.freeze(
+  const characters: readonly UnipotentCharacter<PartitionCharacterParameter>[] = Object.freeze(
     split.characters.map((c, i) =>
       Object.freeze({
         ...c,
@@ -168,8 +169,10 @@ function unitaryData(group: RootDatum): UnipotentCharacterProvider {
 }
 
 /** Standalone unitary type A characters from hook degrees, 2-cores and 2-quotients. */
-export class UnitaryCharacterProvider implements UnipotentCharacterProvider {
-  readonly characters: readonly UnipotentCharacter[];
+export class UnitaryCharacterProvider
+  implements UnipotentCharacterProvider<PartitionCharacterParameter>
+{
+  readonly characters: readonly UnipotentCharacter<PartitionCharacterParameter>[];
   readonly harishChandraSeries: readonly UnipotentHarishChandraSeries[];
   readonly almostHarishChandraSeries: readonly UnipotentHarishChandraSeries[];
   readonly families: readonly UnipotentCharacterFamily[];
@@ -198,7 +201,7 @@ export class UnitaryCharacterProvider implements UnipotentCharacterProvider {
 export function typeACharacterProvider(
   group: RootDatum,
   coset?: RootDatumCoset,
-): UnipotentCharacterProvider {
+): UnipotentCharacterProvider<PartitionCharacterParameter> {
   const indices = group.components[0].indices;
 
   if (coset === undefined || indices.every((r) => coset.phi[r] === r)) {

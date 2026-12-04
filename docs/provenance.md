@@ -263,3 +263,10 @@ Frank Luebeck, Jean Michel and Goetz Pfeiffer notices. Generic/fake degrees
 reuse the existing exact hook polynomials under Ennola substitution; 2-core
 and 2-quotient algorithms determine series and labels. Complete attributed
 oracle data remain test fixtures; production stores no fixed-rank tables.
+
+Standalone split B/C character metadata follows the same pinned MIT
+`Uch.jl`, `Symbols.jl`, `Families.jl` and `tbl/weylbc.jl` conventions, retaining
+Jean Michel & Goetz Pfeiffer (C) 1994-2012. Its bipartition hook fake degrees
+and exact family Fourier transform use rank-general formulas. The explicit
+exporter retains the source labels and indices, with a documented canonical
+family-block order. Complete exact generated records remain under `test/`.

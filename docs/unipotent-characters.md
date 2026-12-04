@@ -1,7 +1,8 @@
 # Unipotent character metadata
 
-`unipotentCharacters` returns exact character metadata for split and unitary
-type A, across isogenies and central-torus extensions. Use `rootdatum('u', n)`,
+`unipotentCharacters` returns exact character metadata for split A/B/C and unitary
+A, across isogenies and central-torus extensions. Split B forms use PSO/SO/Spin
+of odd dimension; split C forms use Sp/PSp/CSp of even dimension. Use `rootdatum('u', n)`,
 `rootdatum('su', n)` or `rootdatum('psu', n)` for unitary forms; intermediate
 quotients use the existing `slmod` datum with a unitary Frobenius coset.
 Tori have the single character `Id` of degree one. A `Coxeter` input uses its
@@ -34,18 +35,19 @@ character degree.
 
 ## Records and conventions
 
-| Property                    | Data and convention                                                                                                        |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `characters`                | CHEVIE-ordered names, partition parameters, generic and fake degree polynomials, a/A-values and Frobenius eigenvalues      |
-| `harishChandraSeries`       | Relative Cartan matrix and rank, cuspidal Levi/name/eigenvalue, Hecke parameter exponents and global character indices     |
-| `almostHarishChandraSeries` | Almost-character series with their relative simple-root Frobenius; identity is implicit when `relativeFrobenius` is absent |
-| `families`                  | Lusztig family names, local labels, exact rational Fourier blocks, global character indices and special/cospecial indices  |
-| `coset`                     | Original supplied Frobenius coset, including its ambient central action                                                    |
-| `group`                     | Full input root datum, including its integral lattices and central directions                                              |
+| Property                    | Data and convention                                                                                                             |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `characters`                | CHEVIE-ordered names, partition or symbol parameters, generic and fake degree polynomials, a/A-values and Frobenius eigenvalues |
+| `harishChandraSeries`       | Relative Cartan matrix and rank, cuspidal Levi/name/eigenvalue, Hecke parameter exponents and global character indices          |
+| `almostHarishChandraSeries` | Almost-character series with their relative simple-root Frobenius; identity is implicit when `relativeFrobenius` is absent      |
+| `families`                  | Lusztig family names, local labels, exact rational Fourier blocks, global character indices and special/cospecial indices       |
+| `coset`                     | Original supplied Frobenius coset, including its ambient central action                                                         |
+| `group`                     | Full input root datum, including its integral lattices and central directions                                                   |
 
 All arrays and records are immutable. Indices are zero based. A family's
 `specialCharacter` and `cospecialCharacter` address the global `characters`
-array. Its `fourier` rows and columns follow `characterIndices`; entries are
+array. Families are ordered by their first global character index. A family's
+`fourier` rows and columns follow `characterIndices`; entries are
 `Rational` values. Relative Cartan matrices use the relative group's canonical
 numbering, while `levi` refers to the input simple roots.
 
@@ -134,13 +136,82 @@ exact signed Ennola substitution for character and value computation. The standa
 character-table or Green-table computation; tests block those value dependencies
 while computing U₁₆.
 
+## Split B/C symbols and degrees
+
+```js
+import { rootdatum, unipotentCharacters } from 'tschevie';
+
+const uc = unipotentCharacters(rootdatum('sp', 4));
+console.log(uc.characters.map((c) => c.name).join(', '));
+console.log(uc.characters.at(-1)?.parameter.kind);
+console.log(
+  unipotentCharacters(rootdatum('sp', 12))
+    .harishChandraSeries.map((s) => s.relativeRank)
+    .join(', '),
+);
+```
+
+```text
+11., 1.1, .11, 2., .2, B2
+symbol
+6, 4, 0
+```
+
+For rank at least two, B/C characters have
+`parameter: { kind: 'symbol', symbol: ClassicalSymbol }`. Its two increasing
+rows use the existing normalized symbol convention; `symbol.toJSON()` returns
+the rows. TypeScript callers narrow `parameter.kind` to select `.parts` or
+`.symbol`. Rank-one B/C data use their accidental A₁ partition parameters.
+
+Characters are ordered by increasing positive odd defect d, then by the
+bipartition of rank r−(d²−1)/4. Each defect gives an actual Harish–Chandra series
+with a cuspidal Levi of rank (d²−1)/4. Its relative group uses B-type Cartan
+conventions even for C inputs, and A₁ uses sign-first relative character order.
+Hecke exponents are `[d,1,…,1]`; CHEVIE's stored `[d]` parameter is retained
+at relative rank zero. Almost series use the same global character indices
+with empty parameter-exponent data. The phase is
+(−1)^floor((d+1)/4). Character labels record the inducing cuspidal character,
+for example `B2:11`; symbol parameters identify the global order.
+
+Central isogenies preserve these character records. The result keeps the
+caller's integral root datum, central torus and Frobenius. Levi indices refer
+to that datum: the C₂ cuspidal Levi is `[1,0]`, matching its canonical input-root
+orientation, whereas B₂ uses `[0,1]`. Align value-table rows by `rowSymbols`
+rather than by a display name. Class and Springer metadata have separate
+isogeny-dependent coverage in the [API matrix](unipotent-data.md#coverage-matrix).
+
+The principal defect-one symbols correspond to bipartitions (λ,μ). Their fake
+degrees are the signed-permutation hook formula:
+
+```text
+f_(λ,μ)(q) = q^(2n(λ)+2n(μ)+|μ|) × ∏_{i=1}^r (q^(2i)−1)
+             / (∏_{h in λ} (q^(2h)−1) × ∏_{h in μ} (q^(2h)−1)).
+```
+
+Nonprincipal fake degrees are zero. Within each Lusztig family, the exact
+Fourier block transforms this fake-degree vector into generic degrees by
+`D = Sᵀ f`. Families group symbols with the same entry multiset; their local
+sign labels and special indices use the same single-entry parity convention
+as the value providers. `ClassicalBCCharacters.ts` reuses the symbol/family
+algorithms and the hook product from `TypeADegrees.ts`. Tests compute rank-nine
+metadata with Green and Weyl character-table construction blocked, and check
+the independent identity Σf(1)² = 2ʳr!. An additional B₆/C₆ regression uses
+[Vinroot, equation (3.7) and Theorem 4.1](https://arxiv.org/abs/1708.07176):
+the series have sizes 65/20/1, and the family with normalized entries
+`{0,1,2,3,4}` meets them in 10/5/1 characters. Exact rational expansion of the
+generating function gives degree sum 333131711710567624 at q=3; the direct
+symbol formula gives cuspidal degree 3186350419824.
+
 ## Coverage and oracle checks
 
 The [coverage inventory](coverage.md) records verified ranks and comparison
 counts; the [API matrix](unipotent-data.md#coverage-matrix) tracks each family
 and isogeny separately. Type A character metadata covers split GL/SL/PGL and
-unitary U/SU/PSU, intermediate quotients and central extensions. Other classical
-providers and multiple semisimple components have separate matrix entries.
+unitary U/SU/PSU, intermediate quotients and central extensions. Split B/C
+metadata covers PSO/SO/Spin and Sp/PSp/CSp, with exact oracle cases at ranks
+1,2,3,4,6,7,8, including the defect-five cuspidal series. Type D, classical
+twists other than unitary A, and multiple semisimple components have separate
+matrix entries.
 
 The committed Julia fixtures compare both generic and fake polynomials in the
 same canonical exact coefficient format as the value-table fixtures. Names,

@@ -57,12 +57,12 @@ integral change of ambient basis preserving the paired roots and coroots.
 
 ## Unipotent character records
 
-`unipotentCharacters` and `UnipotentCharacters` expose rank-general split and
-unitary type A records: character labels, partition parameters, exact generic
+`unipotentCharacters` and `UnipotentCharacters` expose rank-general split A/B/C and
+unitary A records: character labels, partition/symbol parameters, exact generic
 and fake degrees, a/A-values, Frobenius eigenvalues, actual/almost
-Harish–Chandra series and singleton Fourier families. Unitary families retain
-their exact Fourier signs. All isogenies and central-torus extensions with one
-type A component are supported; tori provide the trivial-character boundary.
+Harish–Chandra series and exact Fourier families. Unitary singleton families retain
+their Fourier signs; B/C uses nontrivial symbol-family blocks. All isogenies and
+central-torus extensions with one supported component are included; tori provide the trivial-character boundary.
 
 Thirty committed Julia cases compare 635 character records, 1,270 polynomials
 and 28,536 nonzero exact coefficients through the installed API. The input
@@ -75,7 +75,14 @@ normalizations, actual/almost series and Fourier signs. U₁₀'s cuspidal degre
 and 36/5/1 series sizes are explicit regressions. U₁₆ is computed with Green
 and Weyl character-table dependencies blocked; paired-basis and central-Frobenius
 controls retain the full input coset. See [character conventions](unipotent-characters.md).
-Other classical character providers and products remain separate matrix entries;
+The split B/C fixture has 42 complete PSO/SO/Spin and Sp/PSp/CSp cases at ranks
+1,2,3,4,6,7,8: 3,204 characters, 6,408 polynomials and 105,948 exact nonzero
+coefficients. Labels, eigenvalues, actual/almost series and complete Fourier
+blocks are compared through the installed package. Rank six includes the
+first defect-five cuspidal series; rank-nine independence tests block Green
+and Weyl-table construction. Central-isogeny, C₂ Levi-orientation, paired-lattice
+and central-Frobenius controls preserve the input conventions.
+Type D character providers, other classical twists and products retain separate matrix entries;
 ICCTable remains a separate API stage.
 
 ## Geometric class records
