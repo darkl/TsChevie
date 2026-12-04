@@ -1551,3 +1551,40 @@ npm test -- test/unitary-class-metadata.test.ts
 The complete inventory runs in fast CI and in both installed-fixture entry
 points without Julia. The [class guide](unipotent-data.md#unitary-type-a-class-metadata)
 explains formal catalogs, field selection and class/character coordinates.
+
+## Split F₄ class metadata
+
+`f4-class-metadata.json` uses the public MIT Chevie.jl revision
+`a0a6890387c924be4e12cf6857c9ede87456be10`. Nine complete inputs cover
+p=0,5,7,11, reordered paired roots, the simply connected lattice, a central torus
+and an integral ambient shear. Each record has 16 geometric classes, 26 rational
+columns and Springer blocks of sizes 25 and 1. The full inventory has 144 class
+records and 20 field branches. The exporter requests class/component data and
+Weyl reflection traces independently of Green, ICC and value matrices.
+
+The schema retains full component class/character labels, exact integer character
+values, class sizes, weighted Dynkin diagrams, closure covers, relative Cartan
+matrices, caller-frame Levi roots, almost Harish–Chandra indices and local systems.
+`characterNames` pin the Alvis–Carter/Kondo row order. Component and reflection
+coefficients use canonical decimal integer strings. Zero symbol defect records
+that these exceptional series have no attached classical symbol. Rational labels
+leave the identity component class unsuffixed and append `_(...)` to the others.
+Good split fields fix the component basis; the native finite-field metadata are
+compared in full to the formal record.
+
+Independent tests enumerate S₄ to derive its five character rows, derive the
+Springer-fiber dimensions from weighted roots, and construct both two-dimensional
+S₃-quotient representations of W(F₄). These distinguish `2_1` and `2_3` by long/short
+traces and match their nontrivial C₂ systems on F₄(a₂) and F₄(a₁), respectively.
+All 24 paired-root reorderings preserve these conventions. The source matching
+is discussed in [Geck–Hetz, Example 5.1](https://link.springer.com/article/10.1007/s13366-024-00738-x).
+
+```sh
+CHEVIE_JULIA_PROJECT=/path/to/pinned/Chevie.jl npm run fixtures:f4-class-metadata
+npm run fixtures:f4-class-metadata -- --from /path/to/f4-classes.ndjson
+npm test -- test/f4-class-metadata.test.ts
+```
+
+Fast CI and both installed-fixture runners use the complete committed inventory
+without Julia. Bad-characteristic F₄, its twists and its character/ICC/value APIs
+are separate entries in the [class metadata matrix](unipotent-data.md#coverage-matrix).

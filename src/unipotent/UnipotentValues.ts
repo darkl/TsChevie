@@ -19,6 +19,7 @@ import { classicalBCProvider } from './ClassicalBCProvider.js';
 import { typeDProvider } from './TypeDProvider.js';
 import { typeAProvider } from './TypeAProvider.js';
 import { G2UnipotentFamily } from './G2Provider.js';
+import { F4UnipotentFamily } from './F4Provider.js';
 import { G2Characteristic2UnipotentFamily } from './G2Characteristic2Provider.js';
 import { G2Characteristic3UnipotentFamily } from './G2Characteristic3Provider.js';
 import type {
@@ -48,6 +49,7 @@ const families: ReadonlyMap<string, FamilyConstructor> = new Map<string, FamilyC
   ['B', classicalBCProvider],
   ['C', classicalBCProvider],
   ['D', typeDProvider],
+  ['F', (group, characteristic) => new F4UnipotentFamily(group, characteristic)],
   [
     'G',
     (_group, characteristic) =>
@@ -73,8 +75,10 @@ const providers = new WeakMap<UnipotentClasses, Family>();
  * Type D central torus extensions use their connected central quotient for these capabilities;
  * the full input datum and ambient Frobenius remain on this class record.
  * Order-two and triality D twists retain stable geometric classes and include
- * characteristic-two Springer data. Each getter documents its available metadata;
- * value matrices are computed on demand.
+ * characteristic-two Springer data. Each getter documents its available metadata.
+ * Split F4 in good characteristic supplies named classes, component groups, closures
+ * and its principal and cuspidal Springer series. Value-table support is a separate capability.
+ * Value matrices are computed on demand.
  * Use unipotentClasses to reuse cached records.
  */
 export class UnipotentClasses {
@@ -97,6 +101,7 @@ export class UnipotentClasses {
    * Select geometric classes of a split datum or a supported unitary/type-D coset.
    * characteristic is a prime, or 0 for the generic characteristic of the family.
    * In G2, specify 2 or 3 to select the corresponding bad-characteristic classes.
+   * F4 supports generic data (0) and good defining primes p > 3.
    * Type A component groups use the prime-to-characteristic part of the center.
    * @throws RangeError for unsupported families, isogeny forms, or characteristics.
    */
@@ -126,7 +131,7 @@ export class UnipotentClasses {
 
     if (group.components.length > 1 || create === undefined) {
       throw new RangeError(
-        'Class metadata supports split A, B/C, D, G2, unitary A, supported D twists and tori',
+        'Class metadata supports split A, B/C, D, F4, G2, unitary A, supported D twists and tori',
       );
     }
 
@@ -156,7 +161,7 @@ export class UnipotentClasses {
   }
 
   /**
-   * Frobenius-stable generalized Springer series over F_q for split/unitary A, odd-characteristic Spin/half-spin and triality.
+   * Frobenius-stable generalized Springer series over F_q for split/unitary A, odd-characteristic Spin/half-spin, triality and good-characteristic F4.
    * The full geometric record and component-character indices are retained;
    * a central character of order d survives when d divides q-1 (split) or q+1 (unitary).
    * q is a prime power compatible with this record's defining characteristic.
@@ -165,6 +170,7 @@ export class UnipotentClasses {
    * in split odd rank and q=3 mod 4 for the order-two twist. Supported half-spin
    * twists preserve the chosen central kernel. Triality keeps its declared
    * component basis and recorded odd/characteristic-two branch.
+   * Split good-characteristic F4 has trivial component Frobenius and the same 25+1 series at every field.
    * Construction uses the family correspondence independently of Green and ICC matrices.
    * @throws RangeError for invalid fields or a family without field-aware metadata.
    * @example unipotentClasses(rootdatum("sl", 4), 3).springerSeriesAt(3).length; // 2
@@ -189,6 +195,7 @@ export class UnipotentClasses {
    * For C_a use d=gcd(a,q-1) in split A and d=gcd(a,q+1) in unitary A.
    * Powers 0 through d-1 represent the Frobenius quotient; stable character
    * exponents are multiples of a/d. The geometric groups stay unchanged on classes.
+   * Split good-characteristic F4 uses the full ordinary component-class indices.
    * q is a prime power compatible with the recorded characteristic.
    * @throws RangeError for invalid fields or a family without field-aware metadata.
    * @example unipotentClasses(rootdatum("sl", 4), 3).rationalClassesAt(3).slice(-2); // [[4,0],[4,1]]
@@ -209,13 +216,14 @@ export class UnipotentClasses {
   }
 
   /**
-   * Rational-class labels over F_q for split/unitary A, odd-characteristic Spin/half-spin and triality, parallel to rationalClassesAt(q).
-   * Suffixes label the effective cyclic Frobenius quotient; geometric
+   * Rational-class labels over F_q for split/unitary A, odd-characteristic Spin/half-spin, triality and good-characteristic F4, parallel to rationalClassesAt(q).
+   * Type-A suffixes label the effective cyclic Frobenius quotient; geometric
    * componentClassNames continue to label the full C_a. For an effective C2,
    * (11) labels the identity coset and (2) its nonidentity coset.
    * Spin and half-spin use normalized Clifford labels 1,z and lift(...);
    * Spin D also records omega,z*omega. For an outer C4 action the retained
    * representatives 1,omega have full class indices 0,2.
+   * F4 leaves the identity component class unsuffixed and uses _(...) for its other cycle classes.
    * q is a prime power compatible with the recorded characteristic.
    * @throws RangeError for invalid fields or a family without field-aware metadata.
    * @example unipotentClasses(rootdatum("spin", 5), 3).rationalClassNamesAt(9).slice(-2); // ["5(1)","5(z)"]
@@ -234,15 +242,19 @@ export class UnipotentClasses {
   }
 
   /**
-   * Generalized Springer catalog for split/unitary A, supported B/C/D forms and D twists.
+   * Generalized Springer catalog for split/unitary A, supported B/C/D forms, D twists and good-characteristic F4.
    * Each series lists its relative Cartan matrix, cuspidal Levi, central character and
    * local systems in relative Weyl-character order (preferred extensions for twisted D).
    * relativeFrobenius records the forward permutation on relative simple roots. All indices are zero based.
    * Split A includes all reduced geometric central characters. Unitary A uses the formal
    * q=1 graph-fixed catalog. springerSeriesAt(q) selects finite-field stable characters.
+   * F4 supplies explicit Alvis-Carter characterNames: 2_1 selects the nontrivial C2
+   * local system on F4(a2), and 2_3 selects it on F4(a1). Its cuspidal singleton
+   * is the S4 sign local system on F4(a3).
    * Computed directly from the family's local-system correspondence.
    * @throws RangeError for G2 or other forms whose Springer metadata is unavailable.
    * @example unipotentClasses(rootdatum("sp", 4), 2).springerSeries.length; // 2
+   * @example unipotentClasses(rootdatum("F4"), 5).springerSeries.map(s => s.localSystems.length); // [25,1]
    */
   get springerSeries(): readonly SpringerSeries[] {
     const metadata = providers.get(this)!.classMetadata;
@@ -258,7 +270,8 @@ export class UnipotentClasses {
    * Immediate closure inclusions: closureCovers[i] lists classes whose closures
    * immediately contain class i. Indices refer to classes, and each row is sorted.
    * Characteristic-two epsilon parameters and distinct very-even classes are retained.
-   * Available for split/unitary A and supported B/C/D forms, including odd Spin and half-spin.
+   * Available for split/unitary A and supported B/C/D forms, including odd Spin and half-spin,
+   * and for split good-characteristic F4.
    * The order is on geometric classes.
    * @throws RangeError for G2 or other forms whose closure metadata is unavailable.
    * @example unipotentClasses(rootdatum("sp", 4), 2).closureCovers.length; // 5
@@ -274,7 +287,7 @@ export class UnipotentClasses {
   }
 
   /**
-   * Rational class indices [geometric class, component representative] for split/unitary A and supported B/C/D.
+   * Rational class indices [geometric class, component representative] for split/unitary A, supported B/C/D and good-characteristic F4.
    * Type A uses formal q=1; rationalClassesAt(q) selects a finite-field quotient.
    * Unitary representatives are powers in C_a/2C_a, retaining the full geometric C_a.
    * Twisted inputs retain Frobenius-stable geometric supports. When Frobenius acts
@@ -282,7 +295,8 @@ export class UnipotentClasses {
    * second index selects a representative of an F-twisted component class.
    * Spin/half-spin providers retain full geometric Clifford component indices at every odd field.
    * B/C/D indices address classes and their ordinary componentClassNames; type-A quotient
-   * labels are supplied by rationalClassNames.
+   * labels are supplied by rationalClassNames. F4 uses cycle-partition component labels,
+   * with the identity component class unsuffixed.
    * @throws RangeError for G2 or other forms whose rational-class
    * metadata is unavailable.
    */
@@ -302,7 +316,7 @@ export class UnipotentClasses {
   /**
    * Number of rational unipotent classes over F_q in each geometric class.
    * Available for split/unitary type A, triality and odd-characteristic Spin/half-spin, including order-two
-   * Spin twists. The result is parallel to classes and counts F-twisted
+   * Spin twists, and split good-characteristic F4. The result is parallel to classes and counts F-twisted
    * conjugacy classes in the full geometric component groups.
    * q is a prime power within the safe integer range, compatible with the recorded
    * characteristic. Spin/half-spin requires odd q; triality retains its selected
@@ -355,9 +369,10 @@ const classCache = new WeakMap<RootDatum | RootDatumCoset, Map<number, Unipotent
  * Pass the defining prime p for a field of size q=p^f.
  * The result is immutable and cached by input object identity and characteristic.
  * Each metadata getter documents its supported forms and characteristics.
- * Classical class queries defer Green and unipotent computation until a table is requested.
+ * Class queries obtain metadata independently of Green and unipotent table construction.
  * @throws RangeError for unsupported families, isogeny forms, or characteristics.
  * @example unipotentClasses(rootdatum("G2"), 3).classes.length; // 6
+ * @example unipotentClasses(rootdatum("F4"), 5).rationalClassNames.length; // 26
  * @example unipotentClasses(rootdatum("spin", 14), 3).classes.find(c => c.dimBu === 0)?.componentGroupInvariantFactors; // [4]
  * @example unipotentClasses(rootdatum("sl", 6), 2).classes.at(-1)?.componentGroupOrder; // 3
  */

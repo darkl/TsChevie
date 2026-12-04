@@ -87,7 +87,7 @@ includes ESM exports and TypeScript declarations with editor documentation.
 The [coverage table](docs/coverage.md#implemented-and-verified) records specific
 families, isogenies, characteristics, tested ranks and scalar domains.
 The [class metadata matrix](docs/unipotent-data.md#coverage-matrix) distinguishes
-class records, character records and ICC data. Implemented family algorithms
+class records, character records and ICC data. Classical family algorithms
 are rank-general; the tables distinguish supported APIs and checked ranks.
 Complete value tables grow rapidly with rank.
 

@@ -411,3 +411,15 @@ citation to [Graham–Precup–Russell](https://arxiv.org/abs/2611.05629v2);
 no paper text, images or raw table is transplanted. The
 [metadata inventory](oracles.md#spin-d-and-half-spin-class-metadata) records
 reliable source fields, normalized coordinates and raw diagnostics separately.
+
+Split good-characteristic F₄ class and Springer metadata follows MIT
+[`src/tbl/weylf4.jl`](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weylf4.jl)
+and `src/Ucl.jl` at the same public pin. The adaptation retains Meinolf Geck and
+Jean Michel's attribution, The Chevie Team's 1994–2012 notice and the 2025
+contributor notice. Weighted Dynkin diagrams supply dimensions and the paired
+Cartan frame fixes the Alvis–Carter Springer row convention. Independent tests
+derive S₄ characters and the two S₃-quotient reflection traces; the
+[Geck–Hetz article](https://link.springer.com/article/10.1007/s13366-024-00738-x)
+is cited for the convention, with no paper text or table transplanted. The
+[exact fixture inventory](oracles.md#split-f₄-class-metadata) records the complete
+metadata and its explicit generation step.

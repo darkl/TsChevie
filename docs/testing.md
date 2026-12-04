@@ -264,3 +264,13 @@ sweeps preserve all coefficient comparisons in both column modes.
 metadata getters against all 24 existing triality ICC/component fixtures.
 The test blocks Green factors and value construction, and retains the existing
 rational labels for both graph orientations and characteristic branches.
+
+`test/f4-class-metadata.test.ts` replays all nine complete good-characteristic
+F₄ fixtures and their 20 field branches through the public class API. It checks
+frozen records, labels, Springer series and closure covers. Independent S₄
+permutation characters, weighted-Dynkin dimensions and S₃-quotient reflection
+matrices pin the component and Alvis–Carter conventions; all 24 paired-root
+reorderings preserve the assignments. Class-only queries block Weyl, Green and
+ICC builders. Both installed-fixture runners replay the same assertions in a
+fresh default-heap process. Ordinary tests never start Julia; fixture regeneration
+is the explicit step documented in [oracle methodology](oracles.md#split-f₄-class-metadata).

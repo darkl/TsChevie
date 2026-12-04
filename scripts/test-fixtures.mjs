@@ -84,6 +84,12 @@ import {
 
 const checks = [
   {
+    name: 'f4-class-metadata',
+    source: `import * as f4ClassAPI from 'tschevie';
+import { verifyF4ClassFixtures } from './fixtures/verify-f4-class-metadata.mjs';
+console.log('Installed F4 class metadata passed: ' + JSON.stringify(verifyF4ClassFixtures(f4ClassAPI)));`,
+  },
+  {
     name: 'spin-d-class-metadata',
     source: `import * as spinDClassAPI from 'tschevie';
 import { verifySpinDClassFixtures } from './fixtures/verify-spin-d-class-metadata.mjs';

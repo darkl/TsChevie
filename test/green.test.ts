@@ -107,9 +107,11 @@ it('uses semisimple rank while retaining a connected central torus', () => {
   expect(unipotentValues(G, 2).cardClass).toEqual([1n, 21n, 42n]);
 });
 
-it('rejects unsupported groups, products, and malformed finite fields', () => {
-  expect(() => greenTable(rootdatum('F4'), 3)).toThrow(/support/);
+it('rejects unsupported value families, products, and malformed finite fields', () => {
+  expect(() => greenTable(rootdatum('F4'), 3)).toThrow(/F4 value tables/);
   expect(() => greenTable(rootdatum('gl', 2).product(rootdatum('gl', 2)), 2)).toThrow();
   expect(() => unipotentClasses(rootdatum('gl', 2), 4)).toThrow(/prime/);
-  for (const q of [0, 1, 6, 12, 2.5]) expect(() => greenTable(rootdatum('gl', 2), q)).toThrow();
+  for (const q of [0, 1, 6, 12, 2.5]) {
+    expect(() => greenTable(rootdatum('gl', 2), q)).toThrow();
+  }
 });

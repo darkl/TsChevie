@@ -11,7 +11,7 @@ import type { FiniteField } from './FiniteField.js';
  */
 export interface UnipotentClass {
   /**
-   * Jordan partition in classical types; empty for tori and named G2 classes.
+   * Jordan partition in classical types; empty for tori and named exceptional classes.
    */
   readonly partition: readonly number[];
   /**
@@ -30,7 +30,7 @@ export interface UnipotentClass {
    * Order of the component group A(u)=C_G(u)/C_G(u)^0 for this isogeny form.
    */
   readonly componentGroupOrder: number;
-  /** Whether the geometric component group is abelian; explicitly recorded for odd-characteristic Spin and half-spin. */
+  /** Whether the geometric component group is abelian; explicitly recorded for odd-characteristic Spin/half-spin and good-characteristic F4. */
   readonly componentGroupIsAbelian?: boolean;
   /**
    * Cyclic invariant factors when an abelian structure is implemented. Empty means trivial;
@@ -39,7 +39,7 @@ export interface UnipotentClass {
   readonly componentGroupInvariantFactors?: readonly number[];
   /**
    * Cyclic invariant factors of Z(A(u)), including nonabelian component groups.
-   * Recorded for odd-characteristic Spin and half-spin; empty means trivial.
+   * Recorded for odd-characteristic Spin/half-spin and good-characteristic F4; empty means trivial.
    */
   readonly componentGroupCenterInvariantFactors?: readonly number[];
   /** Even Jordan blocks with epsilon=0 in characteristic-two B/C/D, one entry per paired block; absent otherwise. */
@@ -62,13 +62,17 @@ export interface CentralCharacterValue {
 export interface SpringerSeries {
   /** Semisimple rank of the relative Weyl group. */
   readonly relativeRank: number;
-  /** Cartan matrix of the relative Weyl group, retaining its B/C orientation. */
+  /** Cartan matrix of the relative Weyl group, retaining its B/C and exceptional long/short orientation. */
   readonly relativeCartan: Matrix;
+  /** Relative Weyl-character labels parallel to localSystems when the provider supplies names.
+   * F4 uses Alvis-Carter/Kondo labels (2_1 has long/short reflection traces 2/0);
+   * its rank-zero singleton is Id. Other providers retain their documented parameter order. */
+  readonly characterNames?: readonly string[];
   /** Unscaled Frobenius permutation of relative simple roots; omitted for identity action. */
   readonly relativeFrobenius?: readonly number[];
   /** Simple-root indices of the cuspidal Levi, in the input root datum. */
   readonly levi: readonly number[];
-  /** Difference of row lengths in the Lusztig–Spaltenstein symbol; zero for type A and faithful Spin series without an attached symbol defect. */
+  /** Difference of row lengths in the Lusztig–Spaltenstein symbol; zero for type A, exceptional types and faithful Spin series without an attached symbol defect. */
   readonly defect: number;
   /** Values on CHEVIE's fixed simply-connected central generators, before isogeny descent. */
   readonly centralCharacter: readonly CentralCharacterValue[];
@@ -149,7 +153,7 @@ export interface ValueRowParameters {
 export interface UnipotentFamily<P = ValuePolynomial> {
   readonly geometricClasses: readonly UnipotentClass[];
   readonly classMetadata?: UnipotentClassMetadata;
-  /** Field-aware metadata preserving full geometric indices; implemented for split/unitary A, odd-characteristic Spin/half-spin forms and triality. */
+  /** Field-aware metadata preserving full geometric indices; implemented for split/unitary A, odd-characteristic Spin/half-spin forms, triality and good-characteristic F4. */
   classMetadataAt?(field: FiniteField): UnipotentClassMetadata;
   /** Select table operations, optionally fixing a finite-field branch while keeping the polynomial variable formal. */
   valueProvider(field?: FiniteField): UnipotentValueProvider<P>;

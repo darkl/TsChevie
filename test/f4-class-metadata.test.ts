@@ -5,6 +5,7 @@ import { identity, multiply, type Matrix } from '../src/algebra/Matrix.js';
 import * as weyl from '../src/unipotent/SignedCharacters.js';
 import * as green from '../src/unipotent/SpringerGreen.js';
 import * as icc from '../src/unipotent/SpinICC.js';
+import { F4UnipotentFamily } from '../src/unipotent/F4Provider.js';
 import { verifyF4ClassCase, verifyF4ClassInventory } from './fixtures/verify-f4-class-metadata.mjs';
 
 const fixture = JSON.parse(
@@ -31,7 +32,7 @@ function permutations(values: readonly number[]): number[][] {
   );
 }
 
-it('identifies the subregular component S4 by independent permutation characters', () => {
+it('identifies the F4(a3) component S4 by independent permutation characters', () => {
   const entry = fixture.cases[0];
   const classes = entry.classes[10].componentClassNames;
   const sizes = Array<number>(5).fill(0);
@@ -204,6 +205,7 @@ it('serves class-only metadata without Weyl tables, Green factors, ICC or values
     vi.spyOn(weyl, 'signedCharacterData').mockImplementation(blocked),
     vi.spyOn(green, 'springerGreenBlock').mockImplementation(blocked),
     vi.spyOn(icc, 'spinICCSeries').mockImplementation(blocked),
+    vi.spyOn(F4UnipotentFamily.prototype, 'valueProvider').mockImplementation(blocked),
   ];
 
   try {

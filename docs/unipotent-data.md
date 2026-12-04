@@ -2,12 +2,13 @@
 
 `unipotentClasses` returns immutable geometric class records: a Jordan partition
 or exceptional label, class dimension, Springer-fiber dimension `dimBu`, and the
-order of the geometric centralizer component group. Split/unitary A and supported B/C/D forms
-also expose `springerSeries`, `closureCovers`, `rationalClasses` and
+order of the geometric centralizer component group. Split/unitary A, supported B/C/D forms
+and split good-characteristic F₄ also expose `springerSeries`, `closureCovers`, `rationalClasses` and
 `rationalClassNames`. Split/unitary A and odd-characteristic Spin/half-spin
 also provide `springerSeriesAt(q)`, `rationalClassesAt(q)` and
 `rationalClassNamesAt(q)` for field-selected descent. Triality exposes the same
-field methods in its declared component basis. Spin geometric component
+field methods in its declared component basis. Split good-characteristic F₄ has
+field-independent component actions and exposes these methods over every good field. Spin geometric component
 groups and their character/class indices remain full while Frobenius selects
 stable series and rational representatives.
 Spin value tables expose their participating Springer row labels and field-selected
@@ -72,7 +73,8 @@ All class, component-character, Levi and series indices are zero based.
   and Cartan matrix, symbol defect, cuspidal Levi, central character,
   `harishChandraSeries` index in the almost-character series, and `localSystems`. Each local-system pair is
   `[geometricClassIndex, componentCharacterIndex]`, in relative Weyl-character
-  order. The rank-one relative group uses CHEVIE's A₁ order. A null
+  order. Optional `characterNames` label those rows; F₄ uses the Alvis–Carter/Kondo
+  convention. The rank-one relative group uses CHEVIE's A₁ order. A null
   Harish-Chandra index means no almost-character correspondence; it is not index zero.
   The index identifies a series; its scalar comparison and the table API have separate coverage.
 - For an order-two D coset, principal local systems use CHEVIE preferred-extension
@@ -239,9 +241,50 @@ The [unitary metadata oracle inventory](oracles.md#unitary-type-a-class-metadata
 checks these coordinates, relative frames, defining-prime branches and central
 quotients directly, independently of Green and ICC matrices.
 
+## Split F₄ in good characteristic
+
+Use characteristic 0 for generic data or a defining prime p > 3. The provider
+supplies the geometric records, Springer correspondence, closure covers and
+rational labels directly from the class data.
+
+```js
+import { rootdatum, unipotentClasses } from 'tschevie';
+
+const uc = unipotentClasses(rootdatum('F4'), 5);
+console.log(uc.classes.length, uc.rationalClassesAt(25).length);
+console.log(uc.springerSeries.map((s) => s.localSystems.length).join(', '));
+console.log(uc.springerSeries[0].characterNames?.[4]);
+const [c, a] = uc.springerSeries[0].localSystems[4];
+console.log(uc.classes[c].name, uc.classes[c].componentCharacterNames?.[a]);
+```
+
+```text
+16 26
+25, 1
+2_1
+F4(a2) 11
+```
+
+The principal relative Cartan frame has two long simple roots followed by two
+short ones. Its `characterNames` follow Alvis–Carter/Kondo order: `2_1` has
+long/short reflection traces 2/0 and selects the nontrivial C₂ local system on
+F₄(a₂); `2_3` has traces 0/2 and selects the one on F₄(a₁). This convention agrees
+with [Geck–Hetz, Example 5.1](https://link.springer.com/article/10.1007/s13366-024-00738-x).
+Paired root/coroot reorderings preserve this relative frame and row order;
+Levi indices always refer to the caller's input roots.
+
+F₄(a₃) has component group S₄. Its cycle-class and character labels are the
+partitions `1111, 211, 22, 31, 4`. These are separate bases: `1111` is the
+identity conjugacy class and the sign character. The cuspidal singleton uses
+that sign local system. For C₂, `11` similarly denotes the identity component
+class and the nontrivial character, while character `2` is trivial. Split good
+fields fix every component class and character, so `springerSeriesAt(q)` and
+rational labels agree with the formal metadata. The complete supported scope
+and separate value/character/ICC capabilities appear in the tables below.
+
 ## Coverage matrix
 
-Algorithms are rank-general; the tested ranks are validation ranges. Existing
+Classical algorithms are rank-general; their tested ranks are validation ranges. Existing
 value coverage is recorded separately in [coverage.md](coverage.md), including
 odd-characteristic Sp Green and unipotent tables with exact half-power normalization. Small
 accidental types represented as A or products retain those families' metadata
@@ -269,6 +312,8 @@ metadata uses A₁ partitions; D class metadata starts at rank 4.
 | Order-two D, characteristic 2                                       | Stable records, Springer, closure and rational labels implemented                                                                                              | Generic character records implemented; even-field specialization unchecked          | Pending                                                                          | PSO/SO/Spin/gpin ranks 4,5,6,7,8 have complete Green fixtures in both column modes. Full unipotent values at ranks 4/5 use published formulas; ranks 6/7/8, including CSO, use independent affine Hecke/Bruhat certificates, with a compact twenty-sign chain at rank 8; rank ≥ 9 remains open.                                                                                                                                                                                                                                                                                                                                                                |
 | Other twisted classical groups                                      | Pending                                                                                                                                                        | Pending                                                                             | Pending                                                                          | Separate Frobenius and rational-label oracles required                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | Split G₂                                                            | Geometric records implemented in all characteristics; public Springer and closure pending                                                                      | Pending                                                                             | Pending                                                                          | Existing value fixtures cover good characteristic and p=2,3, including exact Q(ζ₃) coefficients                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| Split F₄, good characteristic                                       | Named records, component groups, Springer series, closure covers and field-aware rational labels implemented                                                   | Pending                                                                             | Pending                                                                          | Nine complete exact inputs at p=0,5,7,11; 16 classes, 26 rational columns, S₄ on F₄(a₃), Springer blocks 25+1; paired-root reorderings, simply connected lattice, central torus and integral ambient shear. Independent S₄ characters, weighted-Dynkin dimensions and Alvis–Carter 2₁/2₃ controls.                                                                                                                                                                                                                                                                                                                                                             |
+| Split F₄, p=2,3                                                     | Pending                                                                                                                                                        | Pending                                                                             | Pending                                                                          | Characteristic-specific class and Springer fixtures remain separate from good-characteristic coverage.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
 Split and unitary type-A class metadata and value-table columns share cyclic
 center, partition and relative-frame data. Class records retain the full geometric
@@ -290,8 +335,10 @@ Near-term oracle entries remain separate for each nonsplit family and API:
 
 Each twisted family has its own oracle coverage. Completing the classical milestone
 requires verification of every requested isogeny, disconnected form, characteristic
-and Frobenius branch across all three APIs. F₄, E₆, E₇, E₈ and all
-their twists, including ²F₄ and ²E₆, are long-term backlog after that milestone.
+and Frobenius branch across all three APIs. Split good-characteristic F₄ class
+metadata is recorded separately above. Further exceptional coverage, including
+F₄ value/character/ICC data, its bad-characteristic branches, E₆, E₇, E₈ and their
+twists such as ²F₄ and ²E₆, remains long-term backlog after the classical milestone.
 
 The existing `gpin` constructor follows CHEVIE's paired matrices. In even
 dimension it has two central directions (ambient rank 6 in dimension 8). The
