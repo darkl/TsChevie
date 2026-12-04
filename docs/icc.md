@@ -9,7 +9,8 @@ PSO/SO/Spin and Sp/PSp/CSp, with every generalized Springer series in odd
 characteristic and characteristic two. Split D includes PSO/SO/Spin, both half-spin
 forms and central-torus extensions through their actual connected central quotient.
 Odd-characteristic order-two D includes SO⁻/PSO⁻/Spin⁻ and central-torus forms,
-using preferred extensions and Frobenius-stable central series. Triality ³D₄
+using preferred extensions and Frobenius-stable central series. Kernel-preserving
+D₄ half-spin involutions include their faithful B₂ series in odd characteristic. Triality ³D₄
 includes adjoint, simply connected and ³gpin₈ forms in odd characteristic and
 characteristic two, with both graph orientations. The record retains
 the full input lattice, ambient Frobenius and defining-characteristic choice.
@@ -334,8 +335,57 @@ central-torus quotients select SO⁻ for standard GSpin, PSO⁻ for CSO and CHEV
 Frobenius are preserved, including central inversion. The
 [exact oracle inventory](oracles.md#order-two-d-icc-matrices) separates full
 rank-4–6 fixtures from higher-rank nonprincipal checks. Characteristic-two
-order-two D and kernel-preserving half-spin graph actions remain
-separate entries in the [coverage matrix](unipotent-data.md#coverage-matrix).
+order-two D, including kernel-preserving half-spin involutions, has a separate
+entry in the [coverage matrix](unipotent-data.md#coverage-matrix).
+
+## Kernel-preserving half-spin involutions
+
+Both half-spin D₄ orientations support ICC in odd characteristic. A paired-root
+relabeling identifies the input with the canonical order-two D₄ frame while
+keeping the full ambient Frobenius unchanged. Preferred relative-character
+labels and `relativeFrobenius = [1,0,2,3]` use that canonical frame. Levi indices,
+central characters and geometric supports refer to the caller's original datum.
+
+The faithful series has relative B₂, with Cartan `[[2,-2],[-1,2]]`, inherited
+from the transported SO defect-two correspondence. Its five character labels
+are `11.`, `1.1`, `.11`, `2.`, `.2`. Split paired-A₁ half-spin series retain their
+relative C₂ convention. The [root-data guide](root-data.md) describes the paired lattices.
+
+```js
+import { rootdatum, spets, iccTable } from 'tschevie';
+
+const input = spets(rootdatum('halfspin', 8), [0, 3, 2, 1]);
+const t = iccTable(input, 1);
+console.log(t.columnNames.join(', '));
+console.log(t.levi.join(', '));
+console.log(t.centralCharacter.map((z) => `${z.order}:${z.exponent}`).join(', '));
+console.log(t.scalar[2][3].toString(), t.specialize(3).scalar[2][3]);
+```
+
+```text
+11., 1.1, .11, 2., .2
+1, 3
+2:1, 2:1
+q^2 9n
+```
+
+The two orientations are determined by their actual integral lattice. Here
+omega is the second spin coweight and z the vector coweight; indices are zero based.
+The second orientation exchanges the first two paired simple roots before
+constructing its coset.
+
+| Orientation             | Killed central subgroup | Input diagram action | Canonical-root relabeling | Faithful Levi | Faithful (omega,z) values |
+| ----------------------- | ----------------------- | -------------------- | ------------------------- | ------------- | ------------------------- |
+| Standard                | ⟨omega\*z⟩              | `[0,3,2,1]`          | `[3,1,2,0]`               | `[1,3]`       | `(-1,-1)`                 |
+| Paired-root interchange | ⟨omega⟩                 | `[3,1,2,0]`          | `[0,3,2,1]`               | `[0,3]`       | `(1,-1)`                  |
+
+PSO component characters inflate first; the unique faithful Clifford character
+is named `z=-1` and keeps its full geometric index. The regular component is C₂.
+Both series are stable at every odd field, so `fieldSize:3` also specializes at
+q=9. Kernel-swapping permutations fail the integral root-datum validation.
+The [exact oracle inventory](oracles.md#kernel-preserving-half-spin-icc) records
+paired-root, weighted-Dynkin and central-coweight certificates. These ICC local
+systems are available independently of the broader class-record Springer getter.
 
 ## Triality series
 

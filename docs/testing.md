@@ -214,3 +214,12 @@ even cuspidal normalization, full V₄ component indices, integral basis changes
 and shared-factor laziness. The complete small inventory runs in fast CI and
 in its own default-heap installed-package batch. The source exporter uses a
 fresh ICC cache for each input to check both orientations independently.
+
+`test/icc-half-spin-twisted.test.ts` compares every coefficient and label for
+both kernel-preserving D₄ half-spin orientations in odd characteristic.
+Independent integral checks certify paired roots/coroots, ambient Frobenius,
+weighted-Dynkin supports and center-generator transport. Controls distinguish
+relative B₂ from the split C₂ convention, retain geometric component indices,
+validate stable odd-field catalogs, and check paired basis changes, central
+tori and cache/laziness behavior in both request orders. The complete small
+inventory runs in fast CI and both installed-fixture entry points without Julia.

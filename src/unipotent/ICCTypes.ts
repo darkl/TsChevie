@@ -26,6 +26,8 @@ export interface ICCTableOptions {
    * Other split-D forms and triality D4 keep a fixed catalog in each
    * characteristic branch; triality has one odd-characteristic series and two
    * characteristic-two series. Select the latter with a class record at p=2.
+   * Kernel-preserving D4 half-spin has two stable series at every odd field;
+   * its constructor field can specialize across odd q congruence classes.
    */
   readonly fieldSize?: number | bigint;
 }

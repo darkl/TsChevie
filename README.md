@@ -67,7 +67,7 @@ console.log(icc.specialize(9).scalar[0][1]);
 series catalog; `specialize` evaluates the polynomials. See the
 [ICC guide](docs/icc.md) for indexing, pairing normalization and isogenies,
 including split B/C/D in both characteristic branches, odd-characteristic order-two D,
-and triality ³D₄.
+kernel-preserving D₄ half-spin involutions, and triality ³D₄.
 
 ## Public namespaces
 

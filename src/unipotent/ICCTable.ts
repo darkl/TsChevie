@@ -63,6 +63,8 @@ function numericMatrix(matrix: ICCPolynomialMatrix, q: bigint): ICCNumericMatrix
  * Split D includes PSO/SO/Spin, both half-spin forms and central-torus extensions.
  * Odd-characteristic order-two D includes SO/PSO/Spin and central-torus forms,
  * with preferred extensions and the combined q*graph action on the geometric center.
+ * Kernel-preserving D4 half-spin involutions use canonical relative D4/B2 frames
+ * with caller-frame Levi indices, central characters and geometric supports.
  * Triality D4 includes adjoint, simply connected and 3gpin8 forms, both graph
  * orientations, odd characteristic and characteristic two.
  * The stored orientation is P[y][x]: the coefficient of Y_y in X_x. Both axes
@@ -131,7 +133,9 @@ export class ICCTable implements ICCIndexing {
    * Odd-characteristic order-two D uses preferred extensions and its relative
    * graph action for SO/PSO/Spin and central-torus forms. Triality retains the
    * seven preferred D4-coset characters and full geometric component indices;
-   * characteristic two also has the rank-zero series 1.
+   * characteristic two also has the rank-zero series 1. Odd-characteristic
+   * kernel-preserving D4 half-spin uses its certified paired-root transport,
+   * with a faithful relative B2 series after the principal series.
    * In type A, options.fieldSize selects stable central characters using q-1 or
    * q+1; omission uses the formal q=1 catalog. B/C validates the chosen field
    * against its fixed characteristic branch. Odd-rank Spin D selects its C4
@@ -252,6 +256,8 @@ const cache = new WeakMap<UnipotentClasses, Map<string, ICCTable>>();
  * Odd-characteristic order-two D adds preferred extensions and relative Frobenius.
  * Triality D4 includes both graph orientations and its characteristic-two
  * cuspidal series, with the simply connected geometric V4 indices retained.
+ * Kernel-preserving D4 half-spin involutions include their faithful B2 series
+ * and retain caller-frame geometric indices and central characters.
  * Odd-rank Spin retains its geometric C4 component while selecting stable phases.
  * series is zero based and defaults to the principal series 0; seriesCount gives its range.
  * scalar[y][x] expands X_x in the Y basis; L retains CHEVIE's relative-series
@@ -267,6 +273,7 @@ const cache = new WeakMap<UnipotentClasses, Map<string, ICCTable>>();
  * Formal q=1 keeps graph-fixed phases. localSystems retains geometric indices.
  * Equivalent forms share their mathematical factors while retaining the input datum and Frobenius.
  * @throws RangeError for unsupported root actions/families, invalid indices or fields.
+ * @example iccTable(spets(rootdatum("halfspin",8),[0,3,2,1]),1).relativeRank; // 2
  * @example iccTable(unipotentClasses(rootdatum("3D4"),2),1).L[0][0].toString(); // "q^8"
  * @example iccTable(rootdatum("spin-",10),0,{fieldSize:3}).seriesCount; // 6
  * @example iccTable(rootdatum("spin",10),0,{fieldSize:3}).seriesCount; // 2

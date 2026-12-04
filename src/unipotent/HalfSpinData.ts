@@ -2,7 +2,7 @@
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 // Faithful local systems: Lusztig, Character sheaves on disconnected groups, II, §14.
-import { spinDICCSeries } from './TypeDICC.js';
+import { halfSpinTwistedICCSeries, spinDICCSeries } from './TypeDICC.js';
 import { fractions, inverse, transpose } from '../algebra/Matrix.js';
 import { Rational } from '../algebra/Rational.js';
 import { cartanmat } from '../coxeter/CartanFamilies.js';
@@ -175,7 +175,9 @@ function transportedD4(form: HalfSpinForm, adjoint: boolean): TransportedSpringe
  * Adjoint local systems inflate from PSO; a covered Clifford component contributes
  * the unique faithful character selected by X. Split ranks are arbitrary even D
  * ranks. Kernel-preserving D4 twists transport canonical SO Springer data by an
- * exact root isomorphism, retaining original geometric class labels.
+ * exact root isomorphism, retaining original geometric class labels. ICC keeps
+ * its canonical relative D4/B2 frame while Levi indices and central characters
+ * refer to the caller's roots and integral lattice.
  */
 export function halfSpinValueFamily(
   group: RootDatum,
@@ -259,5 +261,8 @@ export function halfSpinValueFamily(
     return { ...family, iccSeries: (index, field) => spinDICCSeries(group, family, index, field) };
   }
 
-  return family;
+  return {
+    ...family,
+    iccSeries: (index, field) => halfSpinTwistedICCSeries(group, family, index, field),
+  };
 }

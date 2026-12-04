@@ -365,3 +365,12 @@ Full geometric component tables supply lifted Y-function labels, with the
 previously checked center action fixing their indices. The
 [triality ICC inventory](oracles.md#triality-icc-matrices) records independent
 orientation exports, canonical exact coefficients and numerical controls.
+
+Kernel-preserving half-spin ICC follows the existing MIT `Ucl.jl`, `weyld.jl`
+and `weyl2d.jl` conventions at the same public pin. Exact paired-root and
+coroot transport preserves ambient Frobenius; weighted Dynkin diagrams and
+coweight classes certify support and central-character transport. The provider
+reuses the supported twisted half-spin Green inputs and generic Spin ICC
+normalization. Jean Michel, Frank Luebeck and Goetz Pfeiffer's 1994–2001 notice
+is preserved. The [oracle inventory](oracles.md#kernel-preserving-half-spin-icc)
+records the normalized source path and its native diagnostic separately.

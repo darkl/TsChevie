@@ -1326,9 +1326,8 @@ npm test -- test/icc-twisted-d.test.ts test/icc-twisted-d-controls.test.ts
 The explicit exporter reuses the warm reference and cached ICC blocks; normal
 tests require Node.js. Fast CI selects complete rank-four forms and all rank-five
 Spin branches. The full targeted test and installed-fixture entry point retain
-all higher-rank assertions, in an isolated default-heap process. Even-characteristic
-order-two D and half-spin graph ICC have separate pending
-coverage entries.
+all higher-rank assertions, in an isolated default-heap process. Characteristic-two order-two D, including kernel-preserving half-spin
+involutions, has separate pending coverage.
 
 ## Triality ICC matrices
 
@@ -1364,3 +1363,42 @@ entry points. Ordinary tests use the checked-in exact fixtures with Node.js;
 Julia is used only for explicit fixture generation. Cache/laziness controls
 block Green and value transforms during ICC requests, then verify that both
 request orders reuse the same factors.
+
+## Kernel-preserving half-spin ICC
+
+`test/fixtures/oracles/icc-half-spin-twisted.json` records ten complete inputs
+and twenty ICC series for both half-spin D₄ orientations, p=0,3,5, and q=3/9
+constructor controls. The same public MIT pin
+`a0a6890387c924be4e12cf6857c9ede87456be10` supplies literal P/L matrices;
+an exact determinant-twisted fake-degree sum independently reconstructs omega
+and checks PᵀLP. All 3,180 polynomials and 4,270 canonical Laurent coefficients
+are compared directly; 10,176 numerical entries are supplemental.
+
+The pinned native ICC enumeration fails with an invalid local-system index.
+The existing Green/value root transport supplies the reference path: relabel
+paired roots and coroots into the canonical order-two D₄ frame, with identical
+ambient Frobenius. Weighted Dynkin diagrams align geometric supports and their
+original labels. Coweight coordinates modulo the coroot lattice express input
+omega,z in the source center basis; input central characters are transported
+exactly, while `sourceCentralCharacter` retains raw source values. The native
+failure remains a reference-only diagnostic. The complete paired lattices and
+transport certificates are committed with the fixture.
+
+The faithful relative group is B₂ in that transported SO frame; split half-spin
+paired-A₁ series keep C₂. PSO local systems inflate before the faithful Clifford
+character, preserving the caller's geometric indices. Tests also compare the
+complete factors with the normalized SO datum, distinguish the killed central
+kernels, and check integral ambient basis changes and a direct central torus.
+The shared Green solver and ICC normalization remain unchanged.
+
+```sh
+CHEVIE_JULIA_PROJECT=/path/to/pinned/Chevie.jl npm run fixtures:icc-half-spin-twisted
+npm run fixtures:icc-half-spin-twisted -- --from /path/to/icc-half-spin-twisted.ndjson
+npm test -- test/icc-half-spin-twisted.test.ts
+```
+
+All cases run in fast CI and in both installed-fixture entry points through
+isolated default-heap processes. Ordinary tests are Julia-free; the explicit
+exporter reuses a warm reference process and a fresh ICC cache per input.
+See the [ICC guide](icc.md#kernel-preserving-half-spin-involutions) for relative
+frames, caller indices and field selection.

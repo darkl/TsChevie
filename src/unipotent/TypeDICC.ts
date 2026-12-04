@@ -156,6 +156,36 @@ function spinDConventions(twisted: boolean): SpinICCConventions {
 const splitConventions = spinDConventions(false);
 const twistedConventions = spinDConventions(true);
 
+const halfSpinTwistedConventions: SpinICCConventions = Object.freeze({
+  base: twistedConventions.base,
+  faithful: (rank: number, series: SpinSpringerSeries): SpinICCLabels =>
+    Object.freeze({
+      ...twistedConventions.faithful(rank, series),
+      // The paired-root isomorphism transports the canonical SO defect-two
+      // series. Its relative B roots retain that frame after the Levi is
+      // expressed in the caller's half-spin roots.
+      relativeCartan: relativeCartan('B', series.relativeRank),
+    }),
+});
+
+/**
+ * ICC for a validated kernel-preserving D4 half-spin involution.
+ * Preferred principal axes and relative Frobenius use the canonical order-two
+ * D4 frame. The faithful series uses its transported SO relative B2 frame;
+ * the family already expresses Levi roots and geometric local systems in the
+ * caller's frame. Central characters evaluate the caller's omega,z generators.
+ * The matrices share the generic Spin ICC and Green factors.
+ * @throws RangeError for an invalid series or incompatible field characteristic.
+ */
+export function halfSpinTwistedICCSeries(
+  group: RootDatum,
+  family: SpinValueFamily,
+  index: number,
+  field?: FiniteField,
+): ICCSeriesData {
+  return spinICCSeries(group, family, halfSpinTwistedConventions, index, field);
+}
+
 /**
  * Spin D (split or order two) and split half-spin ICC series with actual central characters.
  * SO/PSO local systems inflate before kernel-faithful rows. Even rank records
