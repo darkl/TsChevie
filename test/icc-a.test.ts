@@ -133,15 +133,19 @@ it('accepts Coxeter and explicit class records and validates ICC indices and fie
   expect(() => api.iccTable(datum, 1)).toThrow(/series 0/);
 });
 
-it('keeps unsupported ICC forms explicit without constructing value tables', () => {
+it('selects split-A central series and keeps unsupported twists and families explicit', () => {
   for (const p of [0, 2, 3]) {
-    expect(() => api.iccTable(api.unipotentClasses(api.rootdatum('sl', 4), p))).toThrow(
-      /torsion-free/,
-    );
+    const table = api.iccTable(api.unipotentClasses(api.rootdatum('sl', 4), p));
+    if (p === 2) {
+      expect(table.seriesCount).toBe(1);
+    } else {
+      expect(table.seriesCount).toBe(4);
+    }
+    expect(table.centralCharacter).toEqual([{ order: 1, exponent: 0 }]);
   }
-  expect(() => api.iccTable(api.rootdatum('slmod', 4, 2))).toThrow(/torsion-free/);
+  expect(api.iccTable(api.rootdatum('slmod', 4, 2)).seriesCount).toBe(2);
   expect(() => api.iccTable(api.rootdatum('u', 4))).toThrow(/fix the roots/);
-  expect(() => api.iccTable(api.rootdatum('psp', 4))).toThrow(/connected-center split type A/);
+  expect(() => api.iccTable(api.rootdatum('psp', 4))).toThrow(/split type A/);
   expect(() => api.iccTable(api.rootdatum('gl', 2).product(api.rootdatum('gl', 2)))).toThrow(
     /Class metadata/,
   );

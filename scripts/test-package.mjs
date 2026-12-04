@@ -24,6 +24,15 @@ assert.equal(icc.scalar[0][1].toString(),'q^2 + q + 1');
 assert.equal(icc.scalar[1][0].isZero,true);
 assert.equal(icc.L[0][0].toString(),'1');
 assert.equal(icc.specialize(3).scalar[0][1],13n);
+const cyclicICC=values.iccTable(api.rootdatum('slmod',4,2),1);
+assert.equal(cyclicICC.seriesCount,2);
+assert.deepEqual(cyclicICC.centralCharacter,[{order:2,exponent:1}]);
+assert.deepEqual(cyclicICC.rowNames,['22^(11)','4^(11)']);
+assert.deepEqual(cyclicICC.localSystems,[[2,0],[4,0]]);
+assert.equal(cyclicICC.scalar[0][1].toString(),'q');
+assert.equal(cyclicICC.L[0][0].toString(),'q');
+assert.equal(cyclicICC.specialize(5).L[1][1],3000n);
+assert.equal(values.iccTable(api.unipotentClasses(api.rootdatum('sl',3),3)).seriesCount,1);
 const characters=values.unipotentCharacters(api.rootdatum('sl',3));
 assert.deepEqual(characters.characters.map(c=>c.name),['111','21','3']);
 assert.deepEqual(characters.characters.map(c=>c.degree.evaluate(2).toBigInt()),[8n,6n,1n]);
@@ -319,6 +328,13 @@ const iccNumericMatrix:import('tschevie').ICCNumericMatrix=iccNumeric.omega;
 const iccInteger:bigint=iccNumericMatrix[0][0];
 const iccLocal:readonly [geometricClass:number,componentCharacter:number]=iccIndexing.localSystems[0];
 const iccCoset:RootDatumCoset|undefined=iccIndexing.coset;
+const iccSeriesCount:number=iccIndexing.seriesCount;
+const iccCentral:readonly import('tschevie').CentralCharacterValue[]=iccIndexing.centralCharacter;
+const iccNumericCentral:readonly import('tschevie/unipotent').CentralCharacterValue[]=iccNumeric.centralCharacter;
+// @ts-expect-error Central-character values are immutable.
+iccCentral[0].exponent=1;
+// @ts-expect-error The selected central-character list is immutable.
+iccNumeric.centralCharacter.push({order:1,exponent:0});
 // @ts-expect-error Polynomial and numeric ICC scalars remain distinct.
 const iccBad:bigint=iccPolynomial;
 // @ts-expect-error ICC matrix rows are immutable.

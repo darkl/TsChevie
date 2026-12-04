@@ -3,6 +3,7 @@ import type { Matrix } from '../algebra/Matrix.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
 import type { UnipotentClasses } from './UnipotentValues.js';
+import type { CentralCharacterValue } from './UnipotentFamily.js';
 
 /** Immutable exact rational Laurent-polynomial matrix in q. */
 export type ICCPolynomialMatrix = readonly (readonly ValuePolynomial[])[];
@@ -18,8 +19,12 @@ export interface ICCIndexing {
   readonly group: RootDatum;
   /** Original ambient Frobenius coset, when supplied. */
   readonly coset?: RootDatumCoset;
-  /** Zero-based generalized Springer-series index; split A uses 0. */
+  /** Zero-based generalized Springer-series index; the principal series is 0. */
   readonly series: number;
+  /** Number of geometric Springer series for the input isogeny and characteristic. */
+  readonly seriesCount: number;
+  /** Values on the fixed simply connected central generators; empty for a torus. */
+  readonly centralCharacter: readonly CentralCharacterValue[];
   /** Local systems [geometric class, component character], in relative Weyl-character order. */
   readonly localSystems: readonly (readonly [geometricClass: number, componentCharacter: number])[];
   /** Dimensions of Springer fibers, parallel to localSystems. */
@@ -36,7 +41,7 @@ export interface ICCIndexing {
   readonly relativeRank: number;
   /** Relative Cartan matrix in its simple-root order. */
   readonly relativeCartan: Matrix;
-  /** Input simple-root indices of the cuspidal Levi; empty for the principal series. */
+  /** Cuspidal Levi subset in increasing input-root indices; empty for the principal series. */
   readonly levi: readonly number[];
 }
 
@@ -50,14 +55,16 @@ export interface NumericICCTable extends ICCIndexing {
   readonly frobeniusPower: number;
   /** P[y][x], the coefficient of Y_y in X_x. */
   readonly scalar: ICCNumericMatrix;
-  /** Unnormalized Y-function pairing, summed over all group elements. */
+  /** Stored CHEVIE local-system pairing; the principal split-A diagonal contains class sizes. */
   readonly L: ICCNumericMatrix;
-  /** X-function pairing P^T*L*P, including the q^N normalization. */
+  /** Stored X-pairing P^T*L*P, with the relative-series q-power normalization. */
   readonly omega: ICCNumericMatrix;
 }
 
 /** Family data before the public boundary attaches the original input record. */
 export interface ICCSeriesData {
+  readonly seriesCount: number;
+  readonly centralCharacter: readonly CentralCharacterValue[];
   readonly localSystems: ICCIndexing['localSystems'];
   readonly dimBu: readonly number[];
   readonly blocks: ICCIndexing['blocks'];

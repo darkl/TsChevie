@@ -2,6 +2,12 @@
 // Frank Luebeck & Jean Michel (C) 1992--2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { partitionName } from './PartitionNames.js';
+import {
+  cyclicPhaseName,
+  cyclicTypeACenter,
+  cyclicTypeASeries,
+  type CyclicTypeASeries,
+} from './CyclicTypeAData.js';
 import { CyclotomicNumber } from '../algebra/CyclotomicNumber.js';
 import { CyclotomicHalfPolynomial } from '../algebra/CyclotomicHalfPolynomial.js';
 import type { LaurentPolynomial } from '../algebra/LaurentPolynomial.js';
@@ -36,33 +42,6 @@ export interface CyclicTypeAConventions {
     degree: number,
   ) => (value: LaurentPolynomial) => LaurentPolynomial;
   readonly characterName: (partition: readonly number[]) => string;
-}
-
-function phaseName(order: number, exponent: number): string {
-  const d = Number(gcd(BigInt(order), BigInt(exponent)));
-  const n = order / d,
-    k = exponent / d;
-
-  if (n === 1) {
-    return '1';
-  }
-
-  if (n === 2) {
-    return '-1';
-  }
-
-  if (k === 1) {
-    return `E${n}`;
-  }
-
-  return `E${n}^${k}`;
-}
-
-interface CyclicTypeASeries {
-  readonly order: number;
-  readonly exponent: number;
-  readonly degree: number;
-  readonly partitions: Matrix;
 }
 
 /**
@@ -100,13 +79,7 @@ export class CyclicTypeAValues extends RationalValueProvider implements Unipoten
     super();
     this.degree = group.semisimpleRank + 1;
 
-    let center = group.rootLattice.quotient.torsion.reduce((a, b) => a * b, 1n);
-
-    if (characteristic > 1) {
-      while (center % BigInt(characteristic) === 0n) {
-        center /= BigInt(characteristic);
-      }
-    }
+    const center = cyclicTypeACenter(group, characteristic);
 
     this.center = safeNumber(center);
 
@@ -149,32 +122,22 @@ export class CyclicTypeAValues extends RationalValueProvider implements Unipoten
           return `${name}(2)`;
         }
 
-        return `${name}(${phaseName(order, a)})`;
+        return `${name}(${cyclicPhaseName(order, a)})`;
       }),
     );
 
-    const series: CyclicTypeASeries[] = [];
-
-    for (let d = 1; d <= this.effectiveCenter; d++) {
-      if (this.effectiveCenter % d !== 0) {
-        continue;
-      }
-
-      for (let k = 0; k < d; k++) {
-        if (gcd(BigInt(k), BigInt(d)) !== 1n) {
-          continue;
+    // Keep the published value-row order. ICC series independently retain
+    // CHEVIE's prime-power divisor order, which first differs at center 12.
+    const series = Object.freeze(
+      [...cyclicTypeASeries(this.degree, this.effectiveCenter)].sort((a, b) => {
+        if (a.order !== b.order) {
+          return a.order - b.order;
         }
 
-        series.push({
-          order: d,
-          exponent: k,
-          degree: this.degree / d,
-          partitions: integerPartitions(this.degree / d),
-        });
-      }
-    }
-
-    this.series = Object.freeze(series.map((s) => Object.freeze(s)));
+        return a.exponent - b.exponent;
+      }),
+    );
+    this.series = series;
     this.torusPartitions = freezeMatrix(
       series.flatMap((s) =>
         s.partitions.map((p) => {

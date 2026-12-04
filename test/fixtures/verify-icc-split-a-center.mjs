@@ -141,6 +141,13 @@ export function verifyICCCenterInventory(fixture) {
       }
       for (const sample of s.specializations) {
         assert.equal((sample.fieldSize - 1) % s.centralCharacterOrder, 0);
+        if (c.characteristic !== 0) {
+          let rest = sample.fieldSize;
+          while (rest % c.characteristic === 0) {
+            rest /= c.characteristic;
+          }
+          assert.equal(rest, 1, 'Sample must have the requested defining prime');
+        }
       }
     }
   }

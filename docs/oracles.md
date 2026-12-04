@@ -1114,3 +1114,56 @@ The live source pin and MIT notices are checked before import. The ordinary and
 installed tests use the committed file without starting Julia. Fast CI includes
 this bounded full ICC inventory; the exhaustive installed runner retains its
 own isolated ICC process as well.
+
+## Split type-A cyclic-center ICC
+
+`test/fixtures/oracles/icc-split-a-center.json` contains 50 inputs and 157 complete
+source Springer-series records. The MIT source pin is the same public
+[Chevie.jl revision](https://github.com/darkl/Chevie.jl/tree/a0a6890387c924be4e12cf6857c9ede87456be10).
+There are 35,226 exact P/L/omega polynomial entries and 275,950 nonzero canonical
+coefficients. Every series is included for the small/intermediate inputs;
+explicit higher-degree controls select all nonprincipal series. SL₁₀/SL₁₂ and
+three degree-twelve quotients therefore exercise their reduced blocks without
+requiring an additional large principal source solve.
+
+The inventory includes SL₂/SL₃/SL₄/SL₅/SL₆/SL₈/SL₉, characteristic-two/three
+center branches, the defining characteristic 5 control for SL₅, intermediate
+quotients at degrees 4,6,8,9,12, and GL/PGL controls. Paired shears, central tori,
+a central inversion and reordered simple roots retain their full integral
+matrices and ambient F. `slmod` uses the coweight-index parameter. Literal
+component-character names and local-system labels pin quotient reindexing,
+including the sign/trivial reversal for order two.
+
+The source's raw Levi order is retained in the fixture; comparison to the public
+Levi subset sorts its input-root indices. Other matrix labels, local systems and
+support blocks retain source order with indices converted to zero based.
+Series follow prime-power divisors: center 12 has orders 1,2,4,3,6,12 before
+primitive phases are expanded. The library preserves the existing Green-row
+ordering separately.
+
+The exporter caches literal Julia ICC matrices only when ambient N/rank,
+relative Cartan/character order and support dimensions coincide. All input and
+series metadata is read from the current source record. An independent
+Weyl-character sum with rational BigInt weights verifies P^T L P and rejects
+floating coefficient types. Stored L and omega include the source factor
+q^(N+relativeRank−semisimpleRank); the [ICC guide](icc.md#indexing-and-normalization)
+explains the nonprincipal normalization and the full-group pairing recovery
+factor. A separate class-size regression checks that distinction.
+
+`sourceCharacteristic` records Julia's normalization of an ordinary good prime
+to zero. The requested prime stays in `characteristic`, and numeric samples
+respect that request as well as central-character Frobenius stability. Numeric
+substitutions are supplemental; full canonical coefficients are the primary
+assertions. The higher-order monomial cuspidal pairings also have independent
+specialization regressions at cyclic orders 5,9,10.
+
+```sh
+CHEVIE_JULIA_PROJECT=/path/to/pinned/Chevie.jl npm run fixtures:icc-split-a-center
+npm run fixtures:icc-split-a-center -- --from /path/to/icc-split-a-center.ndjson
+npm test -- test/icc-split-a-center.test.ts test/icc-a.test.ts
+```
+
+The importer validates the pin, exact schema and complete case/series inventory.
+Ordinary and installed tests read the committed coefficients without Julia.
+Both installed runners give the full central-series inventory its own process;
+fast CI also keeps all of these bounded ICC comparisons.

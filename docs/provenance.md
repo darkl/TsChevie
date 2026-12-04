@@ -306,3 +306,12 @@ the source's raw matrix orientation and notices, and an independent Weyl-charact
 sum checks the source pairing. The [ICC guide](icc.md) and
 [oracle inventory](oracles.md#split-type-a-icc-matrices) record indexing,
 normalization and explicit fixture regeneration.
+
+Disconnected-center split-A ICC data follow MIT `Ucl.jl` and `tbl/weyla.jl` at
+the same source pin. Primitive central phases, component-character indices and
+Levi supports retain those conventions. The provider uses exact diagonal shifts
+of cached relative Green factors, and the cyclic value assembly shares their
+center and partition enumeration. Fixtures retain the source series ordering
+and raw nonprincipal L normalization; the [ICC guide](icc.md) states the
+full-group recovery factor explicitly. No fixed-rank production tables are
+introduced.

@@ -2,6 +2,7 @@
 // src/tbl/weyla.jl (MIT), Copyright (c) 2025 Jean Michel and contributors.
 import { cyclicTypeAFamily, type CyclicTypeAConventions } from './CyclicTypeAValues.js';
 import { partitionName } from './PartitionNames.js';
+import { cyclicTypeACenter } from './CyclicTypeAData.js';
 import { gcd, safeNumber } from '../algebra/Rational.js';
 import type { LaurentPolynomial } from '../algebra/LaurentPolynomial.js';
 import type { Matrix } from '../algebra/Matrix.js';
@@ -44,15 +45,7 @@ export class TypeAUnipotentFamily extends RationalValueProvider implements Unipo
   constructor(group: RootDatum, characteristic: number = 0) {
     super();
     this.connectedCenter = group.rootLattice.quotient.torsion.length === 0;
-    let center = group.rootLattice.quotient.torsion.reduce((a, b) => a * b, 1n);
-
-    if (characteristic > 1) {
-      const p = BigInt(characteristic);
-
-      while (center % p === 0n) {
-        center /= p;
-      }
-    }
+    const center = cyclicTypeACenter(group, characteristic);
 
     const n = group.semisimpleRank + 1;
     this.classPartitions = this.characterPartitions = this.torusPartitions = integerPartitions(n);

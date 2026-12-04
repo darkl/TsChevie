@@ -118,10 +118,10 @@ function icc_center_matrices!(cache,W,uc,i,q)
   result
 end
 
-function icc_center_series(W,uc,i,q,cache)
+function icc_center_series(W,uc,i,q,cache,p)
   s=uc.springerseries[i];R=s[:relgroup];data=icc_center_matrices!(cache,W,uc,i,q)
   d=s[:typeAOrder]
-  fields=[Q for Q in [2,3,4,5,7,9,13,17,25,49] if (Q-1)%d==0 && (uc.p==0 || first(first(factor(Q)))==uc.p)]
+  fields=[Q for Q in [2,3,4,5,7,9,13,17,25,49] if (Q-1)%d==0 && (p==0 || first(first(factor(Q)))==p)]
   numeric=map(fields) do Q
     Dict("fieldSize"=>Q,"scalar"=>[string(BigInt(x(big(Q)))) for x in data.scalar],
       "L"=>[string(BigInt(x(big(Q)))) for x in data.L],
@@ -152,7 +152,7 @@ function icc_center_record(family,args,p,selection,cache)
     "rootRank"=>rank(W),"simpleRoots"=>Int.(simpleroots(W)),"simpleCoroots"=>Int.(simplecoroots(W)),
     "F"=>icc_a_frobenius(WF,W),"geometricClasses"=>classes,"classPartitions"=>[c["partition"] for c in classes],
     "componentCharacterNames"=>[charnames(c.Au) for c in uc.classes],
-    "seriesCount"=>length(uc.springerseries),"series"=>[icc_center_series(W,uc,i,q,cache) for i in indices])
+    "sourceCharacteristic"=>uc.p,"seriesCount"=>length(uc.springerseries),"series"=>[icc_center_series(W,uc,i,q,cache,p) for i in indices])
 end
 
 function icc_center_export(io=stdout)

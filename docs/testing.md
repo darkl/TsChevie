@@ -142,3 +142,15 @@ orders. The cache test blocks Green row transforms and value-table construction
 while requesting ICC. Installed fast and exhaustive replays each give this
 inventory a separate default-heap process. The installed [ICC examples](icc.md)
 and declaration smoke tests cover the root and unipotent entry points.
+
+`test/icc-split-a-center.test.ts` checks every new ICC series and all of its
+canonical P/L/omega coefficients. It covers central-character phases, defining
+primes, local-system labels, Levi subsets and actual support dimensions. Cache
+checks block value construction during ICC and verify relative-factor reuse
+before and after cyclic Green requests. Composite center 12 pins the source
+series enumeration and preserves existing Green-row labels without constructing
+those value matrices. Field tests distinguish stable central characters from
+invalid specializations and retain the chosen geometric class record.
+The targeted companions are the complete split/unitary/rank-one value files,
+class records and value-assembly tests. Fast CI and both installed fixture
+runners retain the complete ICC inventory.

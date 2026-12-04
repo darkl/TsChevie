@@ -84,6 +84,11 @@ import {
 
 const checks = [
   {
+    name: 'icc-split-a-center',
+    source: `import { verifyICCCenterFixtures } from './fixtures/verify-icc-split-a-center.mjs';
+console.log('Installed split A central-series ICC passed: ' + JSON.stringify(verifyICCCenterFixtures(api)));`,
+  },
+  {
     name: 'icc-a',
     source: `import { verifyICCAFixtures } from './fixtures/verify-icc-a.mjs';
 console.log('Installed split A ICC passed: ' + JSON.stringify(verifyICCAFixtures(api)));`,

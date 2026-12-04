@@ -46,9 +46,18 @@ correspondences, relative Weyl data and labels.
 `TypeAFactorization.ts` caches one split-A mathematical decomposition per natural
 representation degree. `TypeAValues.ts` applies its Green transform lazily and
 shares X and class sizes with existing value consumers. `TypeAICC.ts` obtains
-the stored transition P by transposing X and removing its q^dimBu row shifts;
-L is Y and omega removes the corresponding shifts from M. The [ICC API](icc.md)
-retains the same factors independently of either value-row transform.
+the stored transition P by transposing X and removing its row shifts. Cyclic
+series of order d use the reduced degree m=n/d, actual support dimensions d\*b(mu)
+and diagonal conjugation by q^((d−1)b(mu)). Their stored L/omega retain CHEVIE's
+relative normalization q^(N_n−N_m+m−n). The [ICC API](icc.md) describes the
+full-group pairing recovery factor. ICC retains the same mathematical factors
+independently of either value-row transform.
+
+`CyclicTypeAData.ts` shares the prime-to-p center, primitive phases and reduced
+partitions with `CyclicTypeAValues.ts`. ICC series use source prime-power divisor
+order; existing Green rows retain increasing central order. Component characters
+of order two retain CHEVIE's sign-before-trivial indexing. Both assemblies use
+the same relative factorization and preserve class-only laziness.
 
 `SpringerGreen.ts` wraps one relative Weyl block, sharing immutable factors
 between equivalent Springer series. It leaves the cuspidal-Levi half-power
