@@ -68,6 +68,16 @@ export function signedFakeDegrees(rank: number): readonly LaurentPolynomial[] {
   return result;
 }
 
+// Pair keys and fake degrees must use the same bipartition enumeration in
+// both split and twisted restrictions; their sum/difference formulas stay separate.
+function signedFakeDegreesByPair(rank: number): ReadonlyMap<string, LaurentPolynomial> {
+  const fake = signedFakeDegrees(rank);
+
+  return new Map<string, LaurentPolynomial>(
+    bipartitions(rank).map((pair, i) => [JSON.stringify(pair), fake[i]]),
+  );
+}
+
 /**
  * W(D_n) fake degrees from restriction of signed bipartitions. The restricted
  * B_n coinvariant algebra is (1+q^n) times the D_n algebra. Unequal pairs add
@@ -76,10 +86,7 @@ export function signedFakeDegrees(rank: number): readonly LaurentPolynomial[] {
  */
 export function evenSignedFakeDegrees(rank: number): readonly LaurentPolynomial[] {
   const parameters = evenSignedParameters(rank).characters;
-  const signed = signedFakeDegrees(rank);
-  const byPair = new Map<string, LaurentPolynomial>(
-    bipartitions(rank).map((pair, i) => [JSON.stringify(pair), signed[i]]),
-  );
+  const byPair = signedFakeDegreesByPair(rank);
   const divisor = ONE.add(q.pow(rank));
 
   return Object.freeze(
@@ -103,10 +110,7 @@ export function evenSignedFakeDegrees(rank: number): readonly LaurentPolynomial[
  * polynomials follow twistedDCharacterParameters, without a Weyl table.
  */
 export function twistedEvenSignedFakeDegrees(rank: number): readonly LaurentPolynomial[] {
-  const signed = signedFakeDegrees(rank);
-  const byPair = new Map<string, LaurentPolynomial>(
-    bipartitions(rank).map((pair, i) => [JSON.stringify(pair), signed[i]]),
-  );
+  const byPair = signedFakeDegreesByPair(rank);
   const divisor = ONE.sub(q.pow(rank));
 
   return Object.freeze(

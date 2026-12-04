@@ -9,6 +9,7 @@ import { cyclicPhaseName, cyclicTypeACenter, cyclicTypeASeries } from './CyclicT
 import type { ICCSeriesData, ICCTableOptions } from './ICCTypes.js';
 import { finiteField, type FiniteField } from './FiniteField.js';
 import { typeAEnnola } from './TypeADegrees.js';
+import { typeAFrobeniusAction } from './TypeAFrobenius.js';
 import { partitionName } from './PartitionNames.js';
 import { freezeTypeAMatrix, typeAFactorization } from './TypeAFactorization.js';
 import type { UnipotentClasses } from './UnipotentValues.js';
@@ -42,14 +43,13 @@ const unitaryConventions: TypeAICCConventions = Object.freeze({
 });
 
 function typeAICCConventions(uc: UnipotentClasses): TypeAICCConventions {
-  const simpleRoots = uc.group.components[0]?.indices ?? [];
-  const phi = uc.coset?.phi;
+  const action = typeAFrobeniusAction(uc.group, uc.coset);
 
-  if (phi === undefined || simpleRoots.every((root) => phi[root] === root)) {
+  if (action === 'split') {
     return splitConventions;
   }
 
-  if (simpleRoots.every((root, i) => phi[root] === simpleRoots[simpleRoots.length - 1 - i])) {
+  if (action === 'unitary') {
     return unitaryConventions;
   }
 

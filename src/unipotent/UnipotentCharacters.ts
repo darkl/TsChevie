@@ -43,7 +43,10 @@ export class UnipotentCharacters {
   readonly characters: readonly UnipotentCharacter[];
   /** Harish–Chandra series in CHEVIE order, with global zero-based character indices. */
   readonly harishChandraSeries: readonly UnipotentHarishChandraSeries[];
-  /** Almost-character series, carrying the relative Frobenius separately from actual induction series. */
+  /**
+   * Almost-character series in the fake-degree basis, with their relative Frobenius.
+   * Their members and relative groups can differ from actual induction series.
+   */
   readonly almostHarishChandraSeries: readonly UnipotentHarishChandraSeries[];
   /** Lusztig families and exact Fourier blocks, ordered by least global character index. */
   readonly families: readonly UnipotentCharacterFamily[];
@@ -111,6 +114,7 @@ const cache = new WeakMap<RootDatum | RootDatumCoset, UnipotentCharacters>();
  * @throws RangeError for other families, multiple semisimple components or unsupported Frobenius actions.
  * @example unipotentCharacters(rootdatum("3D4")).harishChandraSeries.map(s => s.characterIndices.length); // [6,1,1]
  * @example unipotentCharacters(rootdatum("spin-", 18)).harishChandraSeries.map(s => s.characterIndices.length); // [185,1]
+ * @example unipotentCharacters(rootdatum("u", 6)).almostHarishChandraSeries.map(s => s.characterIndices.length); // [11]
  * @example unipotentCharacters(rootdatum("u", 10)).harishChandraSeries.map(s => s.characterIndices.length); // [36,5,1]
  * @example unipotentCharacters(rootdatum("sp", 12)).harishChandraSeries.map(s => s.relativeRank); // [6,4,0]
  * @example unipotentCharacters(rootdatum("gl", 3)).characters[1].degree.toString(); // "q^2 + q"

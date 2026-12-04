@@ -9,6 +9,7 @@ import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
 import { bipartitions, type Bipartition } from './ClassicalSymbols.js';
 import { typeAEnnola } from './TypeADegrees.js';
 import { TypeACharacterProvider } from './TypeACharacters.js';
+import { typeAFrobeniusAction } from './TypeAFrobenius.js';
 import { unitaryCharacterName, unitaryPartitionData } from './UnitaryPartitions.js';
 import type {
   PartitionCharacterParameter,
@@ -202,13 +203,13 @@ export function typeACharacterProvider(
   group: RootDatum,
   coset?: RootDatumCoset,
 ): UnipotentCharacterProvider<PartitionCharacterParameter> {
-  const indices = group.components[0].indices;
+  const action = typeAFrobeniusAction(group, coset);
 
-  if (coset === undefined || indices.every((r) => coset.phi[r] === r)) {
+  if (action === 'split') {
     return new TypeACharacterProvider(group);
   }
 
-  if (!indices.every((r, i) => coset.phi[r] === indices[indices.length - 1 - i])) {
+  if (action !== 'unitary') {
     throw new RangeError('Type A characters require a split or unitary diagram action');
   }
 

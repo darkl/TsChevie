@@ -212,8 +212,8 @@ const cache = new WeakMap<UnipotentClasses, Map<string, ICCTable>>();
 /**
  * Return cached ICC transition and pairing matrices for every split/unitary type-A isogeny or a torus.
  * series is zero based and defaults to the principal series 0; seriesCount gives its range.
- * scalar[y][x]
- * expands X_x in the Y basis; L retains CHEVIE's relative-series normalization, and
+ * scalar[y][x] expands X_x in the Y basis; L retains CHEVIE's relative-series
+ * normalization, and
  * omega=transpose(scalar)*L*scalar. Use localSystems to find the geometric support
  * of each row. centralCharacter distinguishes primitive central phases.
  * Pass a class record to select its characteristic explicitly. options.fieldSize
@@ -224,6 +224,7 @@ const cache = new WeakMap<UnipotentClasses, Map<string, ICCTable>>();
  * @throws RangeError for unsupported root actions/families, invalid indices or fields.
  * @example iccTable(rootdatum("gl",4)).scalar[0][1].toString(); // "q^2 + q + 1"
  * @example iccTable(rootdatum("slmod",4,2),1).scalar[0][1].toString(); // "q"
+ * @example iccTable(rootdatum("su",6),1,{fieldSize:3}).scalar[0][1].toString(); // "-q^3 + q^2"
  */
 export function iccTable(
   input: ValueInput,

@@ -3,9 +3,9 @@
 TsChevie is a TypeScript library for computational Lie theory, inspired by
 [CHEVIE](https://github.com/jmichel7/Chevie.jl). Finite Coxeter groups and
 integral root data provide the foundations, including isogenies and Frobenius
-actions. Computations include unipotent class and character records, exact
-Green functions and character values for finite groups of Lie type. The package
-has no runtime dependencies.
+actions. Computations include unipotent class and character records,
+intersection-cohomology matrices, exact Green functions and character values
+for finite groups of Lie type. The package has no runtime dependencies.
 
 ## Quick start
 
@@ -45,17 +45,39 @@ and regular unipotent classes. The first Green row corresponds to the split
 torus; the first unipotent-character row is Steinberg. These symbolic entries
 are exact polynomials in q; specialization returns `bigint` values.
 
+ICC matrices express intersection-cohomology functions in the local-system basis.
+Select a Springer series and its finite-field branch while keeping q symbolic:
+
+```js
+import { rootdatum, iccTable } from 'tschevie';
+
+const icc = iccTable(rootdatum('su', 6), 1, { fieldSize: 3 });
+console.log(icc.rowNames.join(', '));
+console.log(icc.scalar[0][1].toString());
+console.log(icc.specialize(9).scalar[0][1]);
+```
+
+```text
+222^(11), 42^(11), 6^(-1)
+-q^3 + q^2
+-648n
+```
+
+`scalar[y][x]` is the coefficient of Y_y in X_x. `fieldSize` selects the stable
+series catalog; `specialize` evaluates the polynomials. See the
+[ICC guide](docs/icc.md) for indexing, pairing normalization and isogenies.
+
 ## Public namespaces
 
 Import the complete API from `tschevie`, or choose a subpath. Each namespace
 includes ESM exports and TypeScript declarations with editor documentation.
 
-| Namespace            | Contents                                                                  |
-| -------------------- | ------------------------------------------------------------------------- |
-| `tschevie`           | Complete public API                                                       |
-| `tschevie/coxeter`   | Finite Coxeter groups, roots, words and Bruhat order                      |
-| `tschevie/rootdata`  | Paired integral lattices, isogenies and Frobenius actions                 |
-| `tschevie/unipotent` | Class and character records, ICC matrices, value tables and exact scalars |
+| Namespace            | Main exports                                                                           | Purpose                                                                   |
+| -------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `tschevie`           | All exports below                                                                      | Complete public API                                                       |
+| `tschevie/coxeter`   | `Coxeter`, `bruhat`                                                                    | Finite Coxeter groups, roots and words                                    |
+| `tschevie/rootdata`  | `rootdatum`, `spets`, `torus`                                                          | Paired lattices, isogenies and Frobenius                                  |
+| `tschevie/unipotent` | `unipotentClasses`, `unipotentCharacters`, `iccTable`, `greenTable`, `unipotentValues` | Class and character records, ICC matrices, exact value tables and scalars |
 
 ## Coverage and conventions
 

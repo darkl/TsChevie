@@ -10,7 +10,7 @@ sources and fixture regeneration.
 
 | Area                                | Public behavior                                                                                                                                                                           | Verification                                                                                                                                                                                                          |
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Split A ICC matrices                | Rank-general GL/PGL, SL and intermediate isogenies in every characteristic, with central-torus extensions; all geometric Springer series, exact P/L/omega and central-character metadata  | 30 connected-center cases plus 50 central-series cases (157 series) through degree 12; full coefficient fixtures, A₁ shifts, defining-characteristic branches, paired lattices, reordered roots and ambient Frobenius |
+| Split A ICC matrices                | Rank-general split A across isogenies and central tori, every characteristic; geometric/stable Springer catalogs, exact P/L/omega and central-character metadata                          | 30 connected-center cases plus 50 central-series cases (157 series) through degree 12; full coefficient fixtures, A₁ shifts, defining-characteristic branches, paired lattices, reordered roots and ambient Frobenius |
 | Connected-center A values           | Rank-general split GL/PGL and connected-center extensions; symbolic q, exact finite-field values and class sizes                                                                          | 112 baseline cases plus six GL9/PGL10 cases; 1,062 installed comparisons, including 16,200 higher-degree entries                                                                                                      |
 | Disconnected-center A values        | Rank-general split SL and intermediate isogenies; cyclic Frobenius descent, exact cyclotomic half-power Green tables and rational unipotent values                                        | 40 full symbolic records through degree 10 with GL/PGL controls, both column modes and defining-characteristic branches; SL₃(F₇) splitting, SL₄/μ₂ fusion, paired basis changes and central tori                      |
 | Unitary A ICC matrices              | Rank-general U/SU/PSU and intermediate isogenies in every characteristic, with central tori; stable central series, exact P/L/omega, geometric component pullbacks and relative Frobenius | 67 inputs/172 series through degree 12; complete matrices through degree 9, nonprincipal higher-degree blocks, defining-prime and field branches, paired lattices, reordered roots and ambient Frobenius              |
@@ -112,6 +112,18 @@ lattices, Frobenius and exact identity degrees. See
 Other classical twists and products retain separate matrix entries.
 Every split/unitary A isogeny also provides ICC transition and pairing matrices;
 see the [ICC guide](icc.md).
+
+## Intersection-cohomology matrices
+
+`iccTable` and `ICCTable` provide all three stored matrices P, L and omega for
+split/unitary type A and tori, including disconnected centers and intermediate
+isogenies. A defining-characteristic class record removes the central prime
+part. A constructor field selects the Frobenius-stable series catalog, while
+coefficients remain symbolic. Geometric component indices, the input lattice
+and ambient Frobenius are retained. The [ICC guide](icc.md) explains formal-default
+catalogs, relative Frobenius, matrix orientation and the nonprincipal pairing scale.
+Character and class metadata have their own rows in the
+[API matrix](unipotent-data.md#coverage-matrix).
 
 ## Geometric class records
 
@@ -566,6 +578,7 @@ describes the separate live Julia jobs, saved-output consumers and source pins.
 | Area                             | Remaining scope or dependencies                                                                                                                                                                                   |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Green and unipotent value tables | Characteristic-two ²D unipotent values above rank eight; other twists including Ree groups, exceptional families beyond G₂, pure tori, products with several semisimple factors, and two-variable Green functions |
+| ICC matrices                     | Families beyond split/unitary A and tori, and products with several semisimple factors; tracked separately from available character and value tables                                                              |
 | Arithmetic and group models      | Multiradical field arithmetic; representations for noncrystallographic and affine groups; nonintegral symmetrizations for Suzuki/Ree `2B2`, `2G2`, `2F4` and general `2I2`                                        |
 | Root data and Frobenius          | Fundamental groups as permutations of the extended Dynkin diagram, minuscule-weight metadata, subtorus complements, centralizers, arbitrary finite-field specializations and downstream Frobenius dispatch        |
 | Further computations             | Character and Hecke tables, KL polynomials and cells, arbitrary reflection subgroups and complex reflection groups                                                                                                |

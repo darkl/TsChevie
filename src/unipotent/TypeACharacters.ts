@@ -33,7 +33,7 @@ const cache = new Map<number, UnipotentCharacterProvider<PartitionCharacterParam
 function characterData(n: number): UnipotentCharacterProvider<PartitionCharacterParameter> {
   const cached = cache.get(n);
 
-  if (cached) {
+  if (cached !== undefined) {
     return cached;
   }
 

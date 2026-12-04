@@ -38,12 +38,14 @@ export function unitaryProvider(
   characteristic: number,
   coset?: RootDatumCoset,
 ): UnipotentFamily {
-  if (!coset) {
+  if (coset === undefined) {
     throw new RangeError('A unitary provider requires a Frobenius coset');
   }
 
   const indices = group.components[0].indices;
 
+  // At A1 the graph action is trivial, but value tables retain the unitary
+  // q+1 field branch. Test reversal first, unlike character and ICC selection.
   if (!indices.every((r, i) => coset.phi[r] === indices[indices.length - 1 - i])) {
     if (indices.every((r) => coset.phi[r] === r)) {
       return typeAProvider(group, characteristic);

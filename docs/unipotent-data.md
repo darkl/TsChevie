@@ -13,7 +13,8 @@ retain Frobenius-stable classes.
 Classical metadata is computed directly from partitions and Springer symbols;
 value-table calculations are deferred until requested. The [ICC guide](icc.md)
 explains the independently available transition and pairing matrices for
-all split-A isogenies and tori. The [coverage matrix](#coverage-matrix)
+split/unitary A isogenies and tori, retaining geometric local-system indices
+and field-selected stable central series. The [coverage matrix](#coverage-matrix)
 lists available metadata by form and characteristic.
 
 ```js

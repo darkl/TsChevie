@@ -15,8 +15,9 @@ Julia is used by the explicit fixture-generation scripts.
 The representative manifest in `test/fixtures/representative.mjs` reuses the
 full sweep's comparison helpers. Fast and exhaustive installed replays share
 `scripts/fixture-consumer.mjs`: one package installation, serial default-heap
-Node processes, and cache release at each process exit. Fast value comparisons
-and standalone B/C, D and unitary character comparisons use separate processes. It covers every current value family,
+Node processes, and cache release at each process exit. Fast value comparisons,
+standalone character records and each complete type-A ICC inventory use
+separate processes. The manifest covers every current value family,
 rational and local-system columns, cyclotomic and half-power coefficients,
 isogeny controls, defining-characteristic branches, and split/unitary field branches.
 `vitest.fast.config.ts` selects the ordinary unit tests and omits the large

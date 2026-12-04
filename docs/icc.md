@@ -244,6 +244,10 @@ are retained, including central actions and integral basis changes.
 
 ## Shared computation and verification
 
+`TypeAFrobenius.ts` shares split/unitary root-action selection with standalone
+character providers; identity A₁ action is taken first. Rank-one unitary value
+tables retain their separate q+1 field convention.
+
 `CyclicTypeAData.ts` supplies the center and primitive-character enumeration to
 both ICC and cyclic Green assembly. `TypeAFactorization.ts` caches the Green
 solve once per reduced degree m. If P_m and L_m are the reduced principal ICC

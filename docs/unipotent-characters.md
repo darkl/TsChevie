@@ -115,6 +115,9 @@ and its Frobenius eigenvalue and singleton Fourier entry are both −1.
 A singleton family is `C_1` with Fourier entry 1 or `C'_1` with entry −1,
 according to the parity of a+A.
 
+ICC uses its own Springer b-signs before support shifts; see
+[ICC normalization](icc.md#shared-computation-and-verification).
+
 The triangular 2-core `(d,d−1,…,1)` selects an actual Harish–Chandra series.
 Its relative rank is r=(n−d(d+1)/2)/2, with Hecke exponents
 `[2d+1,2,…,2]` before the canonical C₂-to-B₂ normalization. The 2-quotient
