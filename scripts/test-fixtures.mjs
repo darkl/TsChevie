@@ -73,6 +73,7 @@ import {
   verifySpinDescentInventory,
 } from './fixtures/verify-spin-descent.mjs';
 import {verifyGSpinFixtures,verifySpinTorusFixtures} from './fixtures/verify-gspin-values.mjs';
+import {verifyUnitaryCharacterFixtures} from './fixtures/verify-unitary-characters.mjs';
 import {verifySplitTypeAFixtures} from './fixtures/verify-split-a-values.mjs';
 import {
   verifyCharacterCase,
@@ -81,6 +82,10 @@ import {
 `;
 
 const checks = [
+  {
+    name: 'unitary-characters',
+    source: `console.log('Installed unitary characters passed: ' + JSON.stringify(verifyUnitaryCharacterFixtures(api)));`,
+  },
   {
     name: 'split-a-center-values',
     source: `console.log('Installed split type A exact values passed: ' + JSON.stringify(verifySplitTypeAFixtures(api)));`,

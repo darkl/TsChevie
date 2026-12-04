@@ -57,10 +57,10 @@ integral change of ambient basis preserving the paired roots and coroots.
 
 ## Unipotent character records
 
-`unipotentCharacters` and `UnipotentCharacters` expose rank-general split type A
+`unipotentCharacters` and `UnipotentCharacters` expose rank-general split and unitary type A
 character labels and partition parameters, exact generic/fake degrees,
-a/A-values, Frobenius eigenvalues, principal Harish–Chandra series and singleton
-Fourier families. All isogenies and central-torus extensions with one type A
+a/A-values, Frobenius eigenvalues, actual/almost Harish–Chandra series and singleton
+Fourier families. Unitary families retain their exact Fourier signs. All isogenies and central-torus extensions with one type A
 component are supported; split tori provide the trivial-character boundary.
 
 Thirty committed Julia cases compare 635 character records, 1,270 polynomials
@@ -68,8 +68,13 @@ and 28,536 nonzero exact coefficients through the installed API. The input
 lattices cover GL/SL/PGL through A₁₁, four intermediate quotients, two coupled
 central extensions and tori. Independent A₁₆ tests check the q=1 degree identity
 and exact large values while Green and Weyl-table computation is blocked.
-See [character conventions](unipotent-characters.md). Other classical character
-providers, twisted inputs and products remain separate matrix entries;
+A separate 29-case unitary oracle compares 633 complete characters in U/SU/PSU
+through degree 12 and five intermediate isogenies, including both degree
+normalizations, actual/almost series and Fourier signs. U₁₀'s cuspidal degree
+and 36/5/1 series sizes are explicit regressions. U₁₆ is computed with Green
+and Weyl character-table dependencies blocked; paired-basis and central-Frobenius
+controls retain the full input coset. See [character conventions](unipotent-characters.md).
+Other classical character providers and products remain separate matrix entries;
 ICCTable remains a separate API stage.
 
 ## Geometric class records

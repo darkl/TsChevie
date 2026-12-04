@@ -83,3 +83,11 @@ Individual commands remain available: `npm test` runs all unit tests,
 installed fixture, and `npm run test:fixtures:fast` replays the representative
 selection against an installed package. [Oracle methodology](oracles.md)
 records source pins, exact coefficient schemas and explicit regeneration.
+
+`test/unitary-characters.test.ts` compares every standalone unitary character
+fixture in the fast suite. It checks actual/almost Harish–Chandra structures,
+U₁₀'s cuspidal sign, higher-rank independence from Green computation, immutable
+records and the retained input coset. The installed fast consumer replays the
+same complete metadata/coefficient inventory; the exhaustive runner also gives
+it a separate process. `test/unitary-values.test.ts` preserves every earlier
+unitary value-table comparison after partition-label code is shared.

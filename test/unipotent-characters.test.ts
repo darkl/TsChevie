@@ -96,7 +96,7 @@ it('keeps unsupported character families and Frobenius inputs explicit', () => {
     expect(() => api.unipotentCharacters(group)).toThrow(/split type A/);
   }
 
-  expect(() => Reflect.apply(api.unipotentCharacters, undefined, [api.rootdatum('2A', 3)])).toThrow(
-    /split root datum/,
-  );
+  const unitary = api.rootdatum('2A', 3);
+  expect(api.unipotentCharacters(unitary).coset).toBe(unitary);
+  expect(api.unipotentCharacters(unitary).characters).toHaveLength(5);
 });

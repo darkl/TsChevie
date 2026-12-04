@@ -10,7 +10,7 @@ export interface RootOfUnity {
   readonly exponent: number;
 }
 
-/** Partition parameter for a split type A character, including [1] for a torus. */
+/** Partition parameter for a split or unitary type A character, including [1] for a torus. */
 export interface PartitionCharacterParameter {
   /** Discriminant identifying the family parameter convention. */
   readonly kind: 'partition';
@@ -45,11 +45,13 @@ export interface UnipotentHarishChandraSeries {
   readonly relativeRank: number;
   /** Cartan matrix in the relative group's canonical numbering. */
   readonly relativeCartan: Matrix;
+  /** Nonidentity Frobenius permutation of relative simple roots; omission means the identity. */
+  readonly relativeFrobenius?: readonly number[];
   /** Zero-based simple-root indices of the cuspidal Levi in the input datum. */
   readonly levi: readonly number[];
   /** Global zero-based character indices, in relative Weyl-character order. */
   readonly characterIndices: readonly number[];
-  /** Exponents a_s of the relative Hecke parameters q^a_s, in relative simple-root order. */
+  /** Exponents a_s of relative Hecke parameters q^a_s; empty when the almost series has no parameter data. */
   readonly parameterExponents: readonly number[];
   /** Name of the inducing cuspidal character; Id for the principal series. */
   readonly cuspidalName: string;
@@ -77,5 +79,6 @@ export interface UnipotentCharacterFamily {
 export interface UnipotentCharacterProvider {
   readonly characters: readonly UnipotentCharacter[];
   readonly harishChandraSeries: readonly UnipotentHarishChandraSeries[];
+  readonly almostHarishChandraSeries: readonly UnipotentHarishChandraSeries[];
   readonly families: readonly UnipotentCharacterFamily[];
 }

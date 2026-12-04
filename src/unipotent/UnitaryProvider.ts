@@ -1,7 +1,7 @@
 // Unitary Springer conventions follow MIT Chevie.jl Ucl.jl and weyl2a.jl.
 // Frank Luebeck & Jean Michel (C) 1992--2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
-import { partitionName } from './PartitionNames.js';
+import { unitaryCharacterName } from './UnitaryPartitions.js';
 import { LaurentPolynomial } from '../algebra/LaurentPolynomial.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
@@ -22,80 +22,6 @@ function ennola(p: LaurentPolynomial): LaurentPolynomial {
     p.coefficients.map((c, i) => c * paritySign(p.valuation + i)),
     p.valuation,
   );
-}
-
-// Split a beta set of even length into its even/odd runners. Removing each
-// runner's staircase gives the 2-quotient; the charge gives the triangular core.
-function unitaryCharacterName(partition: readonly number[]): string {
-  const n = partition.reduce((a, b) => a + b, 0);
-
-  if (n <= 2) {
-    return partitionName(partition);
-  }
-
-  let length = partition.length;
-
-  if (length % 2 !== 0) {
-    length++;
-  }
-
-  const runners: number[][] = [[], []];
-
-  for (let i = 0; i < length; i++) {
-    const value = (partition[i] ?? 0) + length - i - 1;
-
-    runners[value % 2].push(Math.floor(value / 2));
-  }
-
-  const charge = runners[0].length - runners[1].length;
-  let core = -charge;
-
-  if (charge > 0) {
-    core = charge - 1;
-  }
-
-  const quotient = runners.map((r) => r.map((x, i) => x - r.length + i + 1).filter((x) => x !== 0));
-
-  if (core % 2 === 0) {
-    quotient.reverse();
-  }
-
-  const size = (core * (core + 1)) / 2,
-    rank = (n - size) / 2;
-
-  // CHEVIE normalizes the C2 relative root orientation to B2. Its root
-  // interchange swaps the two corresponding linear character labels.
-  if (core === 0 && rank === 2) {
-    if (quotient[0].length === 2) {
-      quotient[0] = [];
-      quotient[1] = [2];
-    } else if (quotient[0].length === 0 && quotient[1][0] === 2) {
-      quotient[0] = [1, 1];
-      quotient[1] = [];
-    }
-  }
-
-  let relative = quotient.map(partitionName).join('.');
-
-  if (rank === 1) {
-    if (quotient[0].length === 0) {
-      relative = '11';
-    } else {
-      relative = '2';
-    }
-  }
-
-  if (size <= 1) {
-    return relative;
-  }
-
-  const cuspidal = `^2A${size - 1}`;
-
-  if (rank === 0) {
-    return cuspidal;
-  }
-
-  return `${cuspidal}:${relative}`;
 }
 
 const unitaryConventions: CyclicTypeAConventions = Object.freeze({

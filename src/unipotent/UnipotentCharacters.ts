@@ -1,4 +1,6 @@
 import { Coxeter } from '../coxeter/Coxeter.js';
+import { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
+import { typeACharacterProvider } from './UnitaryCharacters.js';
 import { RootDatum } from '../rootdata/RootDatum.js';
 import { TypeACharacterProvider } from './TypeACharacters.js';
 import type {
@@ -8,15 +10,20 @@ import type {
   UnipotentHarishChandraSeries,
 } from './UnipotentCharacterTypes.js';
 
-type CharacterProviderFactory = (group: RootDatum) => UnipotentCharacterProvider;
+/** Supported input for standalone split or unitary character metadata. */
+export type UnipotentCharacterInput = RootDatum | RootDatumCoset | Coxeter;
+type CharacterProviderFactory = (
+  group: RootDatum,
+  coset?: RootDatumCoset,
+) => UnipotentCharacterProvider;
 const typeA: CharacterProviderFactory = (group) => new TypeACharacterProvider(group);
 const providers: ReadonlyMap<string, CharacterProviderFactory> = new Map([
-  ['A', typeA],
+  ['A', typeACharacterProvider],
   ['torus', typeA],
 ]);
 
 /**
- * Exact unipotent character metadata for split type A and split tori.
+ * Exact unipotent character metadata for split/unitary type A and tori.
  * All isogenies and central-torus extensions with one type A component are supported.
  * Characters follow CHEVIE order; type A starts with Steinberg and ends with the
  * trivial character. Degree polynomials are generic in q and require no defining prime.
@@ -25,58 +32,71 @@ const providers: ReadonlyMap<string, CharacterProviderFactory> = new Map([
 export class UnipotentCharacters {
   /** Input root datum, retaining its full character/cocharacter lattices and central torus. */
   readonly group: RootDatum;
+  /** Original Frobenius coset, including the full ambient central action, when supplied. */
+  readonly coset?: RootDatumCoset;
   /** Character labels, parameters, exact degrees, a/A-values and Frobenius eigenvalues. */
   readonly characters: readonly UnipotentCharacter[];
   /** Harish–Chandra series in CHEVIE order, with global zero-based character indices. */
   readonly harishChandraSeries: readonly UnipotentHarishChandraSeries[];
+  /** Almost-character series, carrying the relative Frobenius separately from actual induction series. */
+  readonly almostHarishChandraSeries: readonly UnipotentHarishChandraSeries[];
   /** Lusztig families and their exact Fourier blocks, independent of Green computation. */
   readonly families: readonly UnipotentCharacterFamily[];
 
   /**
-   * Construct character metadata from a split root datum or a Coxeter group's adjoint datum.
+   * Construct character metadata from a split datum, a unitary Frobenius coset or a Coxeter group's adjoint datum.
    * Split tori have the single character Id with degree one; a single type A component
    * uses partitions of semisimpleRank+1 for every isogeny and central-torus extension.
-   * @throws RangeError for other families, multiple semisimple components or Frobenius cosets.
+   * @throws RangeError for other families, multiple semisimple components or unsupported Frobenius actions.
    */
-  constructor(input: RootDatum | Coxeter) {
+  constructor(input: UnipotentCharacterInput) {
     let group: RootDatum;
 
     if (input instanceof Coxeter) {
       group = input.datum;
+    } else if (input instanceof RootDatumCoset) {
+      group = input.W;
+      this.coset = input;
     } else {
       group = input;
     }
 
     if (!(group instanceof RootDatum)) {
-      throw new RangeError('Unipotent characters require a supported split root datum');
+      throw new RangeError(
+        'Unipotent characters require a supported root datum or Frobenius coset',
+      );
     }
 
     const create = providers.get(group.components[0]?.type ?? 'torus');
 
     if (group.components.length > 1 || create === undefined) {
-      throw new RangeError('Unipotent character metadata supports split type A and split tori');
+      throw new RangeError(
+        'Unipotent character metadata supports split type A, unitary type A and tori',
+      );
     }
 
-    const provider = create(group);
+    const provider = create(group, this.coset);
     this.group = group;
     this.characters = provider.characters;
     this.harishChandraSeries = provider.harishChandraSeries;
+    this.almostHarishChandraSeries = provider.almostHarishChandraSeries;
     this.families = provider.families;
     Object.freeze(this);
   }
 }
 
-const cache = new WeakMap<RootDatum, UnipotentCharacters>();
+const cache = new WeakMap<RootDatum | RootDatumCoset, UnipotentCharacters>();
 
 /**
- * Return immutable, cached split type A character metadata for a root datum or Coxeter group.
+ * Return immutable, cached split/unitary type A characters for a root datum, Frobenius coset or Coxeter group.
  * Exact degree polynomials can be evaluated at any integer with degree.evaluate(q).
  * Character, family and Harish–Chandra indices are zero based in CHEVIE order.
- * @throws RangeError for unsupported families, products or Frobenius cosets.
+ * @throws RangeError for other families, multiple semisimple components or unsupported Frobenius actions.
+ * @example unipotentCharacters(rootdatum("u", 10)).harishChandraSeries.map(s => s.characterIndices.length); // [36,5,1]
  * @example unipotentCharacters(rootdatum("gl", 3)).characters[1].degree.toString(); // "q^2 + q"
  */
-export function unipotentCharacters(input: RootDatum | Coxeter): UnipotentCharacters {
-  let group: RootDatum;
+export function unipotentCharacters(input: UnipotentCharacterInput): UnipotentCharacters {
+  let group: RootDatum | RootDatumCoset;
 
   if (input instanceof Coxeter) {
     group = input.datum;

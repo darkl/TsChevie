@@ -44,12 +44,18 @@ export function verifyCharacterCase(api, expected) {
     group = api.rootdatum(expected.family, ...expected.parameters);
   }
 
-  const uc = api.unipotentCharacters(group);
+  return verifyCharacterData(api, expected, group);
+}
+
+/** Full metadata and canonical coefficient comparisons, shared by split and twisted A. */
+export function verifyCharacterData(api, expected, input) {
+  const group = input.W ?? input;
+  const uc = api.unipotentCharacters(input);
   assert.equal(uc.group, group);
   assert.equal(group.rank, expected.rootRank);
   assert.deepEqual(group.simpleroots, expected.simpleRoots);
   assert.deepEqual(group.simplecoroots, expected.simpleCoroots);
-  assert.equal(uc, api.unipotentCharacters(group));
+  assert.equal(uc, api.unipotentCharacters(input));
   assert(Object.isFrozen(uc) && Object.isFrozen(uc.characters));
   assert.equal(uc.characters.length, expected.characters.length);
   let coefficients = 0;
@@ -88,6 +94,10 @@ export function verifyCharacterCase(api, expected) {
   }
 
   assert.deepEqual(uc.harishChandraSeries, expected.harishChandraSeries);
+  if (expected.almostHarishChandraSeries !== undefined) {
+    assert.deepEqual(uc.almostHarishChandraSeries, expected.almostHarishChandraSeries);
+    assert(Object.isFrozen(uc.almostHarishChandraSeries));
+  }
   assert(Object.isFrozen(uc.harishChandraSeries));
   assert.deepEqual(
     uc.families.map((family) => ({

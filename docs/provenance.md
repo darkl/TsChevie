@@ -256,3 +256,10 @@ as unitary A. The production code contains rank-general partition and character
 formulas; the complete exact oracle matrices remain under `test/fixtures`.
 The fixture records the public fork pin, exact-X overlay digest, notices and
 literal label conventions; its shared exporter preserves the earlier SU₆ control.
+
+Standalone unitary character metadata follows the pinned MIT fork's
+`Uch.jl`, `tbl/weyl2a.jl`, `tbl/util.jl`, `Families.jl` and `Symbols.jl`, retaining
+Frank Luebeck, Jean Michel and Goetz Pfeiffer notices. Generic/fake degrees
+reuse the existing exact hook polynomials under Ennola substitution; 2-core
+and 2-quotient algorithms determine series and labels. Complete attributed
+oracle data remain test fixtures; production stores no fixed-rank tables.

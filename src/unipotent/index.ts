@@ -64,3 +64,5 @@ export type {
   CanonicalCyclotomicTerm,
   CyclotomicHalfInput,
 } from '../algebra/CyclotomicHalfPolynomial.js';
+
+export type { UnipotentCharacterInput } from './UnipotentCharacters.js';

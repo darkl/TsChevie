@@ -59,6 +59,11 @@ assert.equal(sl3Green.specialize(4).columnNames.length,5);
 assert.throws(()=>sl3Green.specialize(2),/branch/);
 const quotientA = values.unipotentValues(data.rootdatum('slmod',4,2),5);
 assert.deepEqual(quotientA.uc.classes.map((_,c)=>quotientA.classes.filter(([i])=>i===c).length),[1,1,2,1,2]);
+const unitaryCharacters = values.unipotentCharacters(data.rootdatum('su',10));
+assert.deepEqual(unitaryCharacters.harishChandraSeries.map(s=>s.characterIndices.length),[36,5,1]);
+assert.equal(unitaryCharacters.almostHarishChandraSeries[0].relativeRank,9);
+assert.equal(unitaryCharacters.characters.find(c=>c.name==='^2A9').frobeniusEigenvalue.order,2);
+assert.equal(unitaryCharacters.coset.W,unitaryCharacters.group);
 const su6=values.greenTable(api.rootdatum('su',6),{exact:true,fieldSize:5});
 assert.equal(su6.columnNames.length,20);
 assert.equal(su6.scalar.at(-1).at(-1).toCanonical(6)[0][0],5);
@@ -244,6 +249,13 @@ coefficient.div('2/3');
 // @ts-expect-error Integer exponents use the safe-number contract.
 coefficient.pow(-2n);
 const unitaryBranch:bigint|undefined=unitaryTable.fieldBranch;
+const characterInput:import('tschevie').UnipotentCharacterInput=rootdatum('su',10);
+const unitaryCharacters:import('tschevie').UnipotentCharacters=(await import('tschevie')).unipotentCharacters(characterInput);
+const characterCoset:RootDatumCoset|undefined=unitaryCharacters.coset;
+const almostSeries:readonly import('tschevie').UnipotentHarishChandraSeries[]=unitaryCharacters.almostHarishChandraSeries;
+const relativeAction:readonly number[]|undefined=almostSeries[0].relativeFrobenius;
+// @ts-expect-error Relative Frobenius permutations are immutable.
+almostSeries[0].relativeFrobenius?.push(0);
 const splitAOptions:import('tschevie').ExactValueTableOptions={exact:true,fieldSize:7};
 const splitAGreen:import('tschevie/unipotent').ExactSymbolicValueTable=greenTable(rootdatum('sl',3),splitAOptions);
 const splitAValue:import('tschevie').CyclotomicHalfPolynomial=splitAGreen.scalar[0][0];

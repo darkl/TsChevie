@@ -908,3 +908,26 @@ npm run fixtures:gspin -- --from gspin-values.ndjson
 
 The importer verifies all complete SO controls and both centralizer orders
 before writing the fixture. Routine tests and CI load the committed result.
+
+## Standalone unitary character metadata
+
+`unipotent-characters-unitary.json` is generated explicitly by
+`scripts/oracles/unipotent-characters-unitary.jl` from the pinned public MIT
+fork. It preserves exact generic/fake Laurent coefficients in the common
+`chevie-exact-laurent-v1` schema, partition symbols, literal character names,
+a/A-values, eigenvalues, actual and almost Harish–Chandra series, and signed
+Fourier families. Relative Cartan matrices, original paired root matrices and
+full Frobenius matrices are also checked. Nonidentity `relativeFrobenius`
+permutations use zero-based simple-root indices; omission means identity.
+
+The [coverage inventory](coverage.md#unipotent-character-records) lists the
+reference dimensions and quotient forms. The fixtures distinguish U₁₀'s
+36/5/1 actual series from its single twisted A₉ almost series, and the cuspidal
+partition `(4,3,2,1)` generic/fake signs. Before production changes, the new
+public tests had 31 failures and one passing inventory test. Routine tests
+and CI consume the committed records without Julia.
+
+```sh
+CHEVIE_JULIA_PROJECT=/path/to/pinned-fork npm run fixtures:unitary-characters
+npm run fixtures:unitary-characters -- --from /path/to/saved-output
+```

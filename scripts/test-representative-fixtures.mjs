@@ -9,7 +9,9 @@ await withInstalledFixtures(async (consumer) => {
     entry,
     `import * as api from 'tschevie';
 import { verifyRepresentativeFixtures } from './fixtures/representative.mjs';
+import { verifyUnitaryCharacterFixtures } from './fixtures/verify-unitary-characters.mjs';
 console.log('Installed representative exact fixtures passed: ' + JSON.stringify(verifyRepresentativeFixtures(api)));
+console.log('Installed unitary characters passed: ' + JSON.stringify(verifyUnitaryCharacterFixtures(api)));
 `,
   );
   run(process.execPath, [entry], { cwd: consumer, stdio: 'inherit' });

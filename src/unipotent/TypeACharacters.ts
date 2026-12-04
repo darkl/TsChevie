@@ -99,7 +99,17 @@ function characterData(n: number): UnipotentCharacterProvider {
       }),
     ),
   );
-  const data = Object.freeze({ characters, harishChandraSeries, families });
+  const almostHarishChandraSeries = Object.freeze(
+    harishChandraSeries.map((series) =>
+      Object.freeze({ ...series, parameterExponents: Object.freeze([] as number[]) }),
+    ),
+  );
+  const data = Object.freeze({
+    characters,
+    harishChandraSeries,
+    almostHarishChandraSeries,
+    families,
+  });
   cache.set(n, data);
 
   return data;
@@ -110,6 +120,7 @@ export class TypeACharacterProvider implements UnipotentCharacterProvider {
   readonly characters: readonly UnipotentCharacter[];
   readonly harishChandraSeries: readonly UnipotentHarishChandraSeries[];
   readonly families: readonly UnipotentCharacterFamily[];
+  readonly almostHarishChandraSeries: readonly UnipotentHarishChandraSeries[];
 
   /** Read the semisimple rank; isogenies and central directions preserve these character data. */
   constructor(group: RootDatum) {
@@ -117,6 +128,7 @@ export class TypeACharacterProvider implements UnipotentCharacterProvider {
     this.characters = data.characters;
     this.harishChandraSeries = data.harishChandraSeries;
     this.families = data.families;
+    this.almostHarishChandraSeries = data.almostHarishChandraSeries;
     Object.freeze(this);
   }
 }
