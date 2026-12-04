@@ -107,7 +107,8 @@
     "fixtures:icc-bc": "node scripts/generate-icc-bc-fixtures.mjs",
     "fixtures:icc-a": "node scripts/generate-icc-a-fixtures.mjs",
     "fixtures:icc-split-a-center": "node scripts/generate-icc-split-a-center-fixtures.mjs",
-    "fixtures:icc-unitary": "node scripts/generate-icc-unitary-fixtures.mjs"
+    "fixtures:icc-unitary": "node scripts/generate-icc-unitary-fixtures.mjs",
+    "fixtures:f4-class-metadata": "node scripts/generate-f4-class-metadata-fixtures.mjs"
   },
   "devDependencies": {
     "@types/node": "24.10.1",
