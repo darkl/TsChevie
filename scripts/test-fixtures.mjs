@@ -84,6 +84,11 @@ import {
 
 const checks = [
   {
+    name: 'icc-half-spin-twisted',
+    source: `import { verifyICCHalfSpinTwistedFixtures } from './fixtures/verify-icc-half-spin-twisted.mjs';
+console.log('Installed kernel-preserving half-spin ICC passed: ' + JSON.stringify(verifyICCHalfSpinTwistedFixtures(api)));`,
+  },
+  {
     name: 'icc-triality',
     source: `import { verifyICCTrialityFixtures } from './fixtures/verify-icc-triality.mjs';
 console.log('Installed triality ICC passed: ' + JSON.stringify(verifyICCTrialityFixtures(api)));`,
