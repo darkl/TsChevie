@@ -84,6 +84,12 @@ import {
 
 const checks = [
   {
+    name: 'spin-b-class-metadata',
+    source: `import * as spinClassAPI from 'tschevie';
+import { verifySpinBClassFixtures } from './fixtures/verify-spin-b-class-metadata.mjs';
+console.log('Installed Spin B class metadata passed: ' + JSON.stringify(verifySpinBClassFixtures(spinClassAPI)));`,
+  },
+  {
     name: 'unitary-class-metadata',
     source: `import * as unitaryClassAPI from 'tschevie';
 import { verifyUnitaryClassFixtures } from './fixtures/verify-unitary-class-metadata.mjs';

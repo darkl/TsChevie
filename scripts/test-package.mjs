@@ -34,6 +34,14 @@ assert.equal(suClasses.rationalClassesAt(5).length,20);
 assert.equal(suClasses.rationalClassesAt(25).length,14);
 assert.deepEqual(suClasses.springerSeriesAt(25)[1].localSystems.at(-1),[10,3]);
 assert.deepEqual(suClasses.rationalClassesAt(25).slice(-2),[[10,0],[10,1]]);
+
+const spinClasses = values.unipotentClasses(api.rootdatum('spin', 5), 3);
+assert.deepEqual(spinClasses.springerSeriesAt(9).map(s => s.relativeRank), [2, 1]);
+assert.deepEqual(spinClasses.springerSeries[1].localSystems, [[2, 1], [3, 1]]);
+assert.deepEqual(spinClasses.rationalClassesAt(3).slice(-2), [[3, 0], [3, 1]]);
+assert.deepEqual(spinClasses.rationalClassNamesAt(9).slice(-2), ['5(1)', '5(z)']);
+assert.deepEqual(spinClasses.classes[3].componentCharacterNames, ['so:Id', 'z=-1']);
+
 const icc=values.iccTable(api.rootdatum('gl',4));
 assert(icc instanceof api.ICCTable);
 assert.equal(icc.scalar[0][1].toString(),'q^2 + q + 1');

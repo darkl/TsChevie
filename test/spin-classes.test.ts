@@ -66,8 +66,8 @@ it('separates Spin and half-spin value support from public class-record metadata
   expect(api.cyclotomicUnipotentValues(halfspin).scalar.length).toBeGreaterThan(0);
 
   const spinB = api.unipotentClasses(api.rootdatum('spin', 9), 3);
-  expect(() => spinB.springerSeries).toThrow(/Springer metadata/);
-  expect(() => spinB.rationalClasses).toThrow(/Rational-class metadata/);
+  expect(spinB.springerSeries).toHaveLength(3);
+  expect(spinB.rationalClasses).toHaveLength(26);
 
   for (const [table, rows] of [
     [api.greenTable, 26],

@@ -44,9 +44,9 @@ export interface UnipotentClass {
   readonly componentGroupCenterInvariantFactors?: readonly number[];
   /** Even Jordan blocks with epsilon=0 in characteristic-two B/C/D, one entry per paired block; absent otherwise. */
   readonly epsilonZeroParts?: readonly number[];
-  /** CHEVIE component conjugacy-class labels; present for type A and B/C/D forms with verified component metadata. The trivial label is empty. */
+  /** Component conjugacy-class labels in the verified provider basis, including normalized Clifford lifts for Spin B. The trivial-group label is empty. */
   readonly componentClassNames?: readonly string[];
-  /** CHEVIE irreducible component-character labels, indexing Springer local systems; absent for current split/order-two odd-characteristic Spin and half-spin. */
+  /** Irreducible component-character labels, indexing Springer local systems. Spin B inflates SO characters and appends z=-1; odd-characteristic Spin D/half-spin labels remain unverified. */
   readonly componentCharacterNames?: readonly string[];
 }
 
@@ -68,7 +68,7 @@ export interface SpringerSeries {
   readonly relativeFrobenius?: readonly number[];
   /** Simple-root indices of the cuspidal Levi, in the input root datum. */
   readonly levi: readonly number[];
-  /** Difference of row lengths in the Lusztig–Spaltenstein symbol; zero for type A. */
+  /** Difference of row lengths in the Lusztig–Spaltenstein symbol; zero for type A and faithful Spin series without an attached symbol defect. */
   readonly defect: number;
   /** Values on CHEVIE's fixed simply-connected central generators, before isogeny descent. */
   readonly centralCharacter: readonly CentralCharacterValue[];
@@ -149,7 +149,7 @@ export interface ValueRowParameters {
 export interface UnipotentFamily<P = ValuePolynomial> {
   readonly geometricClasses: readonly UnipotentClass[];
   readonly classMetadata?: UnipotentClassMetadata;
-  /** Field-aware metadata preserving full geometric indices; implemented for split and unitary type A. */
+  /** Field-aware metadata preserving full geometric indices; implemented for split/unitary A and odd-characteristic Spin B. */
   classMetadataAt?(field: FiniteField): UnipotentClassMetadata;
   /** Select table operations, optionally fixing a finite-field branch while keeping the polynomial variable formal. */
   valueProvider(field?: FiniteField): UnipotentValueProvider<P>;

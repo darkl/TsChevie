@@ -392,3 +392,12 @@ relative-root frames certify preferred Frobenius indexing. Class and ICC data
 share the relative graph-action helper; no value solver is added. The
 [unitary metadata inventory](oracles.md#unitary-type-a-class-metadata) records
 all geometric and finite-field evidence and the explicit regeneration step.
+
+Odd-characteristic Spin B class metadata shares the existing MIT `weylbc.jl`
+and `Ucl.jl` conventions at the same public pin, retaining Jean Michel and
+Goetz Pfeiffer's 1994–2012 notice and the 2025 contributor notice. The pure
+Springer catalog and Clifford component basis are shared with ICC and values.
+The faithful correspondence follows Lusztig, _Character sheaves on disconnected
+groups, II_, §§14.1–14.5. The [metadata inventory](oracles.md#spin-b-class-metadata)
+records exact character-column alignment, native group diagnostics and the
+order-32 oracle gap separately from independent Clifford controls.

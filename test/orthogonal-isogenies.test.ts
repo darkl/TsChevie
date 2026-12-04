@@ -92,9 +92,16 @@ it('keeps the full odd Spin and half-spin inventory separate from implementation
         (x) => x.componentElementOrders.reduce((s, [, n]) => s + n, 0) === x.componentGroupOrder,
       ),
     ).toBe(true);
-    expect(() => unipotentClasses(rootdatum(c.family, c.dimension), 3).springerSeries).toThrow(
-      /Springer metadata/,
-    );
+    const uc = unipotentClasses(rootdatum(c.family, c.dimension), 3);
+    if (c.dimension % 2 !== 0) {
+      // The separate Spin B oracle pins the normalized full correspondence.
+      expect(uc.springerSeries.length).toBeGreaterThan(1);
+      expect(uc.rationalClassesAt(3).length).toBe(
+        uc.rationalClassCounts(3).reduce((a, b) => a + b, 0),
+      );
+    } else {
+      expect(() => uc.springerSeries).toThrow(/Springer metadata/);
+    }
   }
 });
 

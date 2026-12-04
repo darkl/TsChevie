@@ -50,7 +50,11 @@ it('gives an acyclic closure graph increasing geometric dimension', () => {
   }
 });
 it('makes unavailable family metadata explicit', () => {
-  for (const g of [api.rootdatum('gl', 3), api.rootdatum('G2')]) {
+  const split = api.unipotentClasses(api.rootdatum('gl', 3));
+  expect(split.springerSeries[0].localSystems).toHaveLength(3);
+  expect(split.closureCovers).toEqual([[1], [2], []]);
+
+  for (const g of [api.rootdatum('G2')]) {
     const uc = api.unipotentClasses(g);
     expect(() => uc.springerSeries).toThrow(/Springer metadata is not yet available/);
     expect(() => uc.closureCovers).toThrow(/Closure metadata is not yet available/);

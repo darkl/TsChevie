@@ -140,7 +140,11 @@ it('retains Clifford Spin components independently of the source element-order m
   expect(canonicalMatrix(base.L)).toEqual(canonicalMatrix(inflated.L));
   expect(inflated.localSystems).toEqual([[c, 1]]);
   expect(inflated.rowNames).toEqual(['531^(so:11,2)']);
-  expect(() => t.uc.springerSeries).toThrow(/Springer/);
+  expect(t.uc.springerSeries[2].localSystems).toEqual(t.localSystems);
+  expect(t.uc.springerSeries[2].relativeCartan).toEqual(t.relativeCartan);
+  expect(t.uc.springerSeries[2].levi).toEqual(t.levi);
+  expect(t.uc.springerSeries[2].centralCharacter).toEqual(t.centralCharacter);
+  expect(t.uc.springerSeries[1].localSystems).toEqual(inflated.localSystems);
 });
 
 it('separates the quaternion Spin15 geometric control from literal dihedral source diagnostics', () => {

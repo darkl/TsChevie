@@ -118,6 +118,7 @@ function component(c: UnipotentClass, form: SpinForm, rank: number): ComponentSt
 
 /**
  * Rank-general odd-characteristic Spin/half-spin geometric records and closures.
+ * Split Spin B also supplies pure Springer series and field-aware rational labels.
  * Orders and abelian structures refer to full geometric centralizers. In particular
  * odd-rank D has regular C4, independently of q and of Frobenius filtering in the oracle.
  */
@@ -129,7 +130,10 @@ export class SpinUnipotentFamily implements UnipotentFamily {
   private readonly twisted: boolean;
   private readonly valueFamily: SpinValueFamily;
 
-  /** Use SO partition data and the actual central quotient; a D twist retains stable classes. */
+  /**
+   * Use SO partitions and the actual central quotient. Verified class capabilities
+   * add full component labels independently of tables; a D twist retains stable classes.
+   */
   constructor(group: RootDatum, form: SpinForm, coset?: RootDatumCoset) {
     const rank = group.semisimpleRank;
     this.form = form;
@@ -144,21 +148,55 @@ export class SpinUnipotentFamily implements UnipotentFamily {
       this.valueFamily = halfSpinValueFamily(group, form, coset);
     }
 
+    const classData = this.valueFamily.classData?.();
+
     this.geometricClasses = Object.freeze(
-      this.valueFamily.geometricClasses.map((c) =>
-        Object.freeze({
+      this.valueFamily.geometricClasses.map((c, i) => {
+        const record = {
           partition: c.partition,
           name: c.name,
           dimension: c.dimension,
           dimBu: c.dimBu,
           ...component(c, form, rank),
-        }),
-      ),
+        };
+
+        if (classData === undefined) {
+          return Object.freeze(record);
+        }
+
+        return Object.freeze({
+          ...record,
+          componentClassNames: classData.components[i].classNames,
+          componentCharacterNames: classData.components[i].characterNames,
+        });
+      }),
     );
-    this.classMetadata = Object.freeze({
-      closureCovers: classicalClosureCovers(this.geometricClasses),
-    });
+
+    if (classData === undefined) {
+      this.classMetadata = Object.freeze({
+        closureCovers: classicalClosureCovers(this.geometricClasses),
+      });
+    } else {
+      this.classMetadata = classData.metadata;
+    }
+
     Object.freeze(this);
+  }
+
+  /**
+   * Select verified odd-field class metadata while retaining full geometric indices.
+   * Split Spin B has inner component Frobenius action over every odd field;
+   * its Springer catalog and labeled rational representatives are field invariant.
+   * @throws RangeError for even fields or a form without verified labeled metadata.
+   */
+  classMetadataAt(field: FiniteField): UnipotentClassMetadata {
+    if (this.valueFamily.classData === undefined) {
+      throw new RangeError('Field-dependent class metadata is unavailable for this Spin form');
+    }
+
+    this.valueFamily.faithfulFixed(field.q);
+
+    return this.classMetadata;
   }
 
   /**

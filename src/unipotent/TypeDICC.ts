@@ -7,7 +7,7 @@ import type { RootDatum } from '../rootdata/RootDatum.js';
 import type { FiniteField } from './FiniteField.js';
 import type { ICCSeriesData } from './ICCTypes.js';
 import type { SpinValueFamily } from './SpinValues.js';
-import type { ClassicalFamilyData } from './ClassicalFamily.js';
+import type { SpinSpringerInput } from './SpinSpringerCatalog.js';
 import type { SpinSpringerSeries } from './SpinSpringer.js';
 import type { CentralCharacterValue } from './UnipotentFamily.js';
 import type { SpinPhase } from './SpinComponents.js';
@@ -98,7 +98,7 @@ function relativeCartan(type: 'B' | 'C' | 'D', rank: number): Matrix {
 
 function spinDConventions(twisted: boolean): SpinICCConventions {
   return Object.freeze({
-    base: (data: ClassicalFamilyData, index: number): SpinICCLabels => {
+    base: (data: SpinSpringerInput, index: number): SpinICCLabels => {
       const s = data.springer.series[index];
       let characters = signedICCCharacters(s.relativeRank);
       let type: 'B' | 'D' = 'B';

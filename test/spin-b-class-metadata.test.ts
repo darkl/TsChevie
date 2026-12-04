@@ -46,6 +46,10 @@ it('reads high-rank Spin B metadata without constructing Weyl, Green, ICC or val
     expect(uc.rationalClassNamesAt(9)).toEqual(uc.rationalClassNames);
     expect(uc.springerSeries.flatMap((s) => s.localSystems)).toContainEqual([c, 16]);
     expect(uc.classes[c].componentCharacterNames![16]).toBe('z=-1');
+    const allPairs = uc.springerSeries.flatMap((s) => s.localSystems);
+    expect([...allPairs].sort(([c, a], [d, b]) => c - d || a - b)).toEqual(
+      uc.classes.flatMap((support, i) => support.componentCharacterNames!.map((_, a) => [i, a])),
+    );
     for (const boundary of boundaries) {
       expect(boundary).not.toHaveBeenCalled();
     }

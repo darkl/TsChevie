@@ -14,9 +14,9 @@ import {
   type ClassicalFamilyData,
 } from './ClassicalFamily.js';
 import { polynomialCombination } from './GreenKernel.js';
-import type { UnipotentClass } from './UnipotentFamily.js';
+import type { UnipotentClass, UnipotentClassMetadata } from './UnipotentFamily.js';
 import type { ClassicalSpringerData } from './ClassicalSpringer.js';
-import type { SpinComponent } from './SpinComponents.js';
+import { spinRationalColumns, type SpinComponent } from './SpinComponents.js';
 import type { SpinSpringerSeries } from './SpinSpringer.js';
 import { springerGreenBlock } from './SpringerGreen.js';
 import { signedCharacterData } from './SignedCharacters.js';
@@ -26,6 +26,12 @@ import {
   type UnipotentValueProvider,
   type ValueRowParameters,
 } from './UnipotentFamily.js';
+
+/** Verified geometric component labels and pure class metadata for one Spin family. */
+export interface SpinClassData {
+  readonly components: readonly SpinComponent[];
+  readonly metadata: UnipotentClassMetadata;
+}
 
 /** Family operations supplying central-quotient data and Clifford inputs to one Spin table assembly. */
 export interface SpinValueFamily {
@@ -43,6 +49,8 @@ export interface SpinValueFamily {
     components: readonly SpinComponent[],
     faithful: boolean,
   ) => readonly SpinSpringerSeries[];
+  /** Optional pure class operation, independently verified from value-table support. */
+  readonly classData?: () => SpinClassData;
   /** Optional standalone ICC operation for a verified split family. */
   readonly iccSeries?: (index: number, field?: FiniteField) => ICCSeriesData;
   /** Whether the field fixes the faithful central characters. */
@@ -60,11 +68,7 @@ function createData(family: SpinValueFamily, faithful: boolean) {
   const rank = base.rank;
   const components = family.components(faithful);
   const extra = family.extraSeries(components, faithful);
-  const rationalClasses = Object.freeze(
-    components.flatMap((component, c) =>
-      component.retainedClasses.map((a) => Object.freeze([c, a] as const)),
-    ),
-  );
+  const { rationalClasses, columnNames } = spinRationalColumns(springer.classes, components);
   const offsets: number[] = [];
   let offset = 0;
 
@@ -88,17 +92,7 @@ function createData(family: SpinValueFamily, faithful: boolean) {
     ...base.series.flatMap((ss) => ss.rowDegeneracies ?? ss.rowNames.map(() => null)),
     ...extra.flatMap((ss) => ss.parameters.map(() => null)),
   ]);
-  const columnNames = Object.freeze(
-    rationalClasses.map(([c, a]) => {
-      const name = springer.classes[c].name;
 
-      if (components[c].classNames.length === 1) {
-        return name;
-      }
-
-      return `${name}(${components[c].classNames[a]})`;
-    }),
-  );
   const systems = new Set(
     [
       ...springer.series.flatMap((ss) => ss.localSystems),

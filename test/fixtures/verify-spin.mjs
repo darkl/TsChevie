@@ -11,13 +11,19 @@ export function verifySpinInventory(f) {
     ['spin', [7, 9, 13, 15, 8, 10, 12, 14, 16]],
     ['halfspin', [8, 12, 16]],
     ['spin-', [8, 10, 12, 14, 16]],
-  ])
-    for (const n of dimensions) for (const p of [0, 3, 5]) expected.push(`${family}:${n}:${p}:1`);
+  ]) {
+    for (const n of dimensions) {
+      for (const p of [0, 3, 5]) {
+        expected.push(`${family}:${n}:${p}:1`);
+      }
+    }
+  }
   assert.deepEqual(
     f.cases.map((c) => `${c.family}:${c.dimension}:${c.characteristic}:${c.fieldSize}`).sort(),
     expected.sort(),
   );
 }
+
 export function verifySpinCase(api, e) {
   const input = api.rootdatum(e.family, e.dimension),
     g = input.W ?? input;
@@ -30,7 +36,9 @@ export function verifySpinCase(api, e) {
   if (e.frobenius) {
     assert.equal(uc.coset, input);
     assert.deepEqual(input.F, e.frobenius);
-  } else assert.equal(uc.coset, undefined);
+  } else {
+    assert.equal(uc.coset, undefined);
+  }
   const geometric = (c) => ({
     partition: c.partition,
     name: c.name,
@@ -44,27 +52,49 @@ export function verifySpinCase(api, e) {
       source = e.untwistedComponents[i];
     assert.equal(c.componentGroupOrder, source.order);
     assert.equal(c.componentGroupIsAbelian, source.invariantFactors !== null);
-    // Component labels and Springer indices are withheld until independently verified.
-    assert.equal(c.componentClassNames, undefined);
-    assert.equal(c.componentCharacterNames, undefined);
+    if (e.dimension % 2 !== 0) {
+      // The separate Spin B fixture verifies the normalized Clifford basis exactly.
+      assert(c.componentClassNames.length > 0);
+      assert.equal(c.componentCharacterNames.length, c.componentClassNames.length);
+    } else {
+      assert.equal(c.componentClassNames, undefined);
+      assert.equal(c.componentCharacterNames, undefined);
+    }
     // Literal exceptional supports, checked independently by Clifford multiplication.
-    const cyclic =
-      e.family.startsWith('spin') &&
-      (e.dimension === 10
-        ? ['5221', '91', '73']
-        : e.dimension === 14
-          ? ['(13,1)', '(11,3)', '95', '9221', '7322', '5441', '522221']
-          : []
-      ).includes(c.name);
-    assert.deepEqual(
-      c.componentGroupInvariantFactors,
-      cyclic ? [4] : (source.invariantFactors ?? undefined),
-    );
-    if (cyclic) assert.deepEqual(source.invariantFactors, [2, 2]);
+    let cyclicSupports = [];
+    if (e.dimension === 10) {
+      cyclicSupports = ['5221', '91', '73'];
+    } else if (e.dimension === 14) {
+      cyclicSupports = ['(13,1)', '(11,3)', '95', '9221', '7322', '5441', '522221'];
+    }
+    const cyclic = e.family.startsWith('spin') && cyclicSupports.includes(c.name);
+    let invariantFactors = source.invariantFactors ?? undefined;
+    if (cyclic) {
+      invariantFactors = [4];
+      assert.deepEqual(source.invariantFactors, [2, 2]);
+    }
+    assert.deepEqual(c.componentGroupInvariantFactors, invariantFactors);
   }
-  assert.throws(() => uc.springerSeries, /Springer metadata/);
-  assert.throws(() => uc.rationalClasses, /Rational-class metadata/);
-  assert.throws(() => uc.rationalClassNames, /Rational-class metadata/);
+
+  if (e.dimension % 2 !== 0) {
+    assert(uc.springerSeries.length > 1);
+    assert.equal(uc.rationalClasses.length, uc.rationalClassNames.length);
+    let fieldSize = 3;
+
+    if (e.characteristic !== 0) {
+      fieldSize = e.characteristic;
+    }
+
+    assert.equal(
+      uc.rationalClasses.length,
+      uc.rationalClassCounts(fieldSize).reduce((a, b) => a + b, 0),
+    );
+  } else {
+    assert.throws(() => uc.springerSeries, /Springer metadata/);
+    assert.throws(() => uc.rationalClasses, /Rational-class metadata/);
+    assert.throws(() => uc.rationalClassNames, /Rational-class metadata/);
+  }
+
   return {
     classes: uc.classes.length,
     covers: uc.closureCovers.reduce((n, row) => n + row.length, 0),

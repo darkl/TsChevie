@@ -349,3 +349,41 @@ it('labels Spin B rational classes using the independent Clifford conjugacy coun
     expect(cliffordControl(partition, false, true).classes).toBe(direct.classes);
   }
 });
+
+it('keeps the Spin15 quaternion component distinct from the source dihedral diagnostic', () => {
+  let offset = 0n;
+  const volumes = [9, 5, 1].map((size) => {
+    const volume = (((1n << BigInt(size)) - 1n) << offset) << 1n;
+    offset += BigInt(size);
+    return volume;
+  });
+
+  // All three noncentral even products square to the scalar -1. With their
+  // negatives these are six elements of order four: Q8, rather than D8.
+  for (const [i, j] of [
+    [0, 1],
+    [0, 2],
+    [1, 2],
+  ]) {
+    const word = cliffordMultiply(volumes[i], volumes[j]);
+    expect(cliffordMultiply(word, word)).toBe(1n);
+    expect(cliffordMultiply(word ^ 1n, word ^ 1n)).toBe(1n);
+  }
+
+  const metadata = JSON.parse(
+    readFileSync(new URL('./fixtures/oracles/spin-b-class-metadata.json', import.meta.url), 'utf8'),
+  );
+  const entry = metadata.cases.find(
+    (c) => c.family === 'spin' && c.dimension === 15 && c.characteristic === 0,
+  );
+  const support = entry.classes.findIndex((c) => c.partition.join(',') === '9,5,1');
+  expect(entry.referenceDiagnostics[support].elementOrders).toEqual([
+    [1, 1],
+    [2, 5],
+    [4, 2],
+  ]);
+  const uc = unipotentClasses(rootdatum('spin', 15), 3);
+  expect(uc.classes[support].componentGroupCenterInvariantFactors).toEqual([2]);
+  expect(uc.classes[support].componentCharacterNames?.at(-1)).toBe('z=-1');
+  expect(uc.rationalClassesAt(9).filter(([c]) => c === support)).toHaveLength(5);
+});

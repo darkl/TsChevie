@@ -7,6 +7,7 @@ import { IntegerLattice } from '../algebra/IntegerLattice.js';
 import { Rational } from '../algebra/Rational.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
+import type { UnipotentClass } from './UnipotentFamily.js';
 import type { ClassicalSpringerData } from './ClassicalSpringer.js';
 
 /** Value of the faithful central character on z (type B) or the volume omega (type D). */
@@ -43,6 +44,41 @@ export interface SpinComponent {
   readonly characters: readonly (readonly CyclotomicNumber[])[];
   /** Frobenius-class size divided by component order, parallel to retainedClasses. */
   readonly weights: readonly Rational[];
+}
+
+/** One enumeration of stable component representatives and their public labels. */
+export interface SpinRationalColumns {
+  readonly rationalClasses: readonly (readonly [number, number])[];
+  readonly columnNames: readonly string[];
+}
+
+/**
+ * Label Frobenius-effective Spin columns using full geometric component indices.
+ * The same enumeration serves class metadata and value tables. A suffix is
+ * present exactly when the full component has more than one ordinary class.
+ */
+export function spinRationalColumns(
+  classes: readonly UnipotentClass[],
+  components: readonly SpinComponent[],
+): SpinRationalColumns {
+  const rationalClasses = Object.freeze(
+    components.flatMap((component, c) =>
+      component.retainedClasses.map((a) => Object.freeze([c, a] as const)),
+    ),
+  );
+  const columnNames = Object.freeze(
+    rationalClasses.map(([c, a]) => {
+      let name = classes[c].name;
+
+      if (components[c].classNames.length > 1) {
+        name += `(${components[c].classNames[a]})`;
+      }
+
+      return name;
+    }),
+  );
+
+  return Object.freeze({ rationalClasses, columnNames });
 }
 
 /** One full Spin component class, recording its image and lift above SO. */

@@ -242,3 +242,12 @@ metadata tests remain unchanged apart from their obsolete unsupported-unitary
 boundary assertion. Both installed runners replay all 94 unitary inputs in a
 fresh default-heap process. Targeted existing unitary values and ICC tests keep
 every exact coefficient and both column conventions; no ordinary test starts Julia.
+
+`test/spin-b-class-metadata.test.ts` compares all 14 committed Spin B metadata
+inputs and their odd-field branches in fast CI. It blocks quotient/Weyl, Green,
+ICC and value builders while querying rank-twelve metadata. The independent
+Clifford tests in `test/spin-descent.test.ts` verify centers, rational counts
+and the Spin₁₅ quaternion/source-dihedral distinction. Both installed fixture
+runners replay the complete metadata inventory in a separate process. Shared
+Spin catalog or rational-column changes also require the exact Spin B/D and
+half-spin ICC/value regressions in both column modes.

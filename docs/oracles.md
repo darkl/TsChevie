@@ -643,6 +643,40 @@ isolated stream. Import saved output with
 read the committed fixtures without starting Julia. Public class-record
 Springer/rational-label getters retain a separate metadata milestone.
 
+## Spin B class metadata
+
+`spin-b-class-metadata.json` pins complete odd-characteristic Spin B metadata in
+`chevie-spin-b-class-metadata-v1`: ranks 2–7,9–11 in generic odd characteristic,
+B₄ in p=3, B₇ in p=5, a paired ambient shear and two reordered root frames.
+Its 14 inputs contain 897 geometric records and 46 formal Springer series;
+48 field branches check q=3,5,9,25 as allowed by the defining characteristic.
+B₇ and B₁₀ exercise faithful cuspidal series. Every recorded class, closure,
+relative Cartan matrix, cuspidal Levi, central phase, series/local-system index
+and rational label is compared through the source and installed public API.
+
+The exporter uses native Spin class order and SO component-character inflation.
+For a surviving Clifford cover it normalizes classes to `1,z,lift(...)` and
+appends the faithful character `z=-1`. Every source component-column permutation
+is matched by all exact character values and checked to be bijective. Integer
+character entries are decimal strings; ordinary orthogonality is verified
+exactly. The preferred relative A₁ order is sign, trivial. Missing faithful
+symbol defect is represented by zero and absent Harish–Chandra correspondence
+by null. Metadata generation constructs no Green or ICC matrices.
+
+`referenceDiagnostics` retains native element-order histograms separately.
+For example Spin₁₅ partition (9,5,1) has Q₈ by Clifford multiplication while
+the source uses D₈; these groups share the same ordinary character table.
+The native order-32 B₁₂ failure is recorded in `oracleGaps`. Independent Clifford
+center and twisted-class enumeration, plus faithful local-system completeness,
+check that boundary without counting it as complete native metadata parity.
+
+Generate explicitly with `npm run fixtures:spin-b-class-metadata`. To reuse a
+warm pinned Julia process, set `spin_b_class_definitions_only=true`, include
+`scripts/oracles/spin-b-class-metadata.jl`, then call `spin_b_class_export(io)`
+into an isolated output stream. Import with
+`npm run fixtures:spin-b-class-metadata -- --from output.ndjson`.
+Routine tests and CI read committed fixtures without starting Julia.
+
 ## Odd-dimensional Spin values
 
 `spin-b-values.json` pins the same public MIT fork and uses the canonical

@@ -2,6 +2,7 @@
 // Jean Michel & Goetz Pfeiffer (C) 1994-2012.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import { spinBClassData } from './SpinBClassMetadata.js';
 import { spinBICCSeries } from './SpinBICC.js';
 import { spinDICCSeries } from './TypeDICC.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
@@ -36,6 +37,7 @@ export function spinBValueFamily(group: RootDatum): SpinValueFamily {
     base: () => classicalBCFamilyData('B', rank, 0, springer),
     components: () => spinBComponents(springer),
     extraSeries: (components) => spinBSpringerSeries(springer, rank, components),
+    classData: () => spinBClassData(group, family),
     iccSeries: (index, field) => spinBICCSeries(group, family, index, field),
     faithfulFixed: (q) => {
       if (q % 2n === 0n) {

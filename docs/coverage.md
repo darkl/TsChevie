@@ -157,6 +157,14 @@ The separate [unitary inventory](oracles.md#unitary-type-a-class-metadata) check
 94 inputs and 420 field branches through degree 12, retaining geometric C₄/C₆
 components while their Frobenius-effective quotients and stable characters change.
 
+Odd-characteristic split Spin B adds full class-record Springer series and
+field-aware rational labels independently of value-table construction. The
+[metadata fixture](oracles.md#spin-b-class-metadata) checks 14 inputs, 897
+geometric records, 46 formal series and 48 odd-field branches at ranks
+2–7,9–11, with both faithful cuspidal series and root-frame controls. Natural
+Clifford enumeration checks nonabelian component centers/counts and the
+order-32 B₁₂ case, where the pinned native metadata oracle rejects the group.
+
 The class API additionally supports split type A isogenies in all characteristics
 and Sp/PSp/CSp in odd characteristic. Its 102 separate committed oracle cases
 compare 2,427 complete geometric records through the installed API, including distinct
@@ -185,8 +193,9 @@ reliable rational counts, plus 200 center and 25 count contrasts verified
 independently. The order-16 Spin₁₈ support (9,5,3,1) has center C₄, while the
 Spin₁₆ support (7,5,3,1) has center C₂ × C₂. The source gives C₂ × C₂ for both.
 Odd-characteristic Spin B/D value tables use checked component characters and
-field-selected labels, described below. Public class-record Springer and rational
-label getters retain separate matrix entries; half-spin value coverage is listed below.
+field-selected labels, described below. Spin B class-record getters share the
+verified normalized component basis; Spin D/half-spin class metadata gaps retain
+separate matrix entries. Half-spin value coverage is listed below.
 Class queries defer Weyl characters and Green computation. See the
 [form-by-form coverage matrix and dependency order](unipotent-data.md) for the
 partial `UnipotentClasses` record and the separate character and ICC APIs.
