@@ -1,6 +1,10 @@
 // Type D data follow MIT Chevie.jl Symbols.jl, Families.jl and tbl/weyld.jl.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import { classicalICCSeries, signedICCNames, signedICCOrder } from './ClassicalICC.js';
+import { splitDICCCharacters } from './TypeDICC.js';
+import type { ICCSeriesData } from './ICCTypes.js';
+import type { FiniteField } from './FiniteField.js';
 import { centralTorusQuotient } from './CentralTorusQuotient.js';
 import { TrialityUnipotentFamily } from './TrialityProvider.js';
 import { preservesHalfSpinKernel } from './HalfSpinData.js';
@@ -101,6 +105,47 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
         allowDisconnectedValues: specialOrthogonal,
         unipotentRestriction,
       },
+    );
+  }
+
+  /**
+   * Normalize one split-D Springer block using cached Green factors.
+   * Principal axes retain degenerate D labels; other series use signed B axes,
+   * including source A1 order. Geometric component indices and input-root Levi
+   * subsets are retained; graph twists require their own ICC conventions.
+   */
+  iccSeries(index: number, field?: FiniteField): ICCSeriesData {
+    const metadata = this.classMetadata.springerSeries;
+
+    if (metadata === undefined || metadata[0].relativeFrobenius !== undefined) {
+      throw new RangeError('Split type-D ICC requires a trivial root Frobenius action');
+    }
+
+    const data = this.familyData();
+    const series = data.springer.series[index];
+
+    if (series === undefined) {
+      throw new RangeError(
+        `Type D ICC series range is 0 through ${data.springer.series.length - 1}`,
+      );
+    }
+
+    let characters = Object.freeze({
+      order: signedICCOrder(series.relativeRank),
+      names: signedICCNames(series.relativeRank),
+    });
+
+    if (series.defect === 0) {
+      characters = splitDICCCharacters(data.rank);
+    }
+
+    return classicalICCSeries(
+      data,
+      metadata,
+      index,
+      (q) => this.validateField(q),
+      field,
+      characters,
     );
   }
 }

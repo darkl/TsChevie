@@ -184,3 +184,15 @@ requests. The independent Clifford control keeps Spin₁₅ Q₈ geometry separa
 from the source's D₈ diagnostic. Fast installed replay uses bounded complete
 rank-2/3/4 cases; the full installed entry point retains every higher-rank
 nonprincipal comparison in its own default-heap process.
+
+`test/icc-d.test.ts` retains the complete split-D coefficient sweep. The fast
+`test/icc-d-controls.test.ts` uses the same exact verifier on bounded complete
+cases and checks degenerate labels, nonprincipal shifts, C₄ Frobenius descent,
+both half-spin kernels and central-torus quotients. Its cache test blocks both
+value transforms and checks factor reuse in both request orders. The large
+inventory normalizes repeated coefficient strings through a pass-local cache;
+every cell still checks its full canonical polynomial, with mutation regressions
+for noncanonical fractions and zero terms. It has a local 60-second timeout;
+the global timeout is unchanged. The complete installed replay keeps all higher
+nonprincipal cases; fast installed replay uses the bounded selection. Both run
+in isolated default-heap processes and never start Julia.

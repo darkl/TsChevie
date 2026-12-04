@@ -6,7 +6,8 @@ with CHEVIE's stored pairing matrices. Split and unitary type A include
 GL/PGL/SL and U/PSU/SU, intermediate isogenies in every characteristic,
 equivalent integral root data and central-torus extensions. Split B/C includes
 PSO/SO/Spin and Sp/PSp/CSp, with every generalized Springer series in odd
-characteristic and characteristic two. The record retains
+characteristic and characteristic two. Split D includes PSO/SO/Spin, both half-spin
+forms and central-torus extensions through their actual connected central quotient. The record retains
 the full input lattice, ambient Frobenius and defining-characteristic choice.
 
 Import `iccTable` from `tschevie` or `tschevie/unipotent`, and root data from
@@ -209,10 +210,81 @@ indices and labels alongside the Clifford pullback used by ICC; raw element
 orders remain reference diagnostics. The cuspidal block has dimension 3,
 P=1 and L=omega=q³⁶.
 
+## Split D series and central quotients
+
+Split D uses the same cached factorization and normalized P/L/omega convention.
+The principal relative group keeps both degenerate Weyl characters, for example
+`11+` and `11-` in D₄. Their very-even geometric supports remain separate, even
+when their dimensions coincide. An independent SO₈ signed-permutation regression
+checks equal class-size pairings but different diagonal and cross omega entries
+on the two `(4,4)` supports, without relying on their ± labels.
+Nonprincipal relative groups retain CHEVIE's B/C
+Cartan orientation and A₁ character order; actual support dimensions fix the shifts.
+
+```js
+import { rootdatum, unipotentClasses, iccTable } from 'tschevie';
+
+const uc = unipotentClasses(rootdatum('spin', 10));
+console.log(iccTable(uc, 0, { fieldSize: 3 }).seriesCount);
+console.log(iccTable(uc, 0, { fieldSize: 5 }).seriesCount);
+const t = iccTable(uc, 2, { fieldSize: 5 });
+console.log(t.centralCharacter.map((z) => `${z.order}:${z.exponent}`).join(', '));
+console.log(t.dimBu.join(', '));
+console.log(t.scalar[0][1].toString(), t.L[0][0].toString());
+console.log(uc.classes.find((c) => c.dimBu === 0)?.componentGroupOrder);
+```
+
+```text
+2
+6
+4:1
+4, 0
+q^3 q^9
+4
+```
+
+The odd-rank Spin center is geometric C₄, with q acting on its characters by
+multiplication modulo four. At q≡3 mod 4 the two faithful phases ±i are exchanged;
+at q≡1 they are fixed. The formal q=1 catalog includes all phases. A formal
+ICC series can specialize whenever its own central character is fixed. An
+explicit constructor field fixes the whole catalog, so `fieldSize:3` permits
+q=7 but rejects q=5. Geometric component groups and character indices remain
+unchanged across these catalogs. Even-rank Spin has C₂×C₂ center and all its
+central characters are fixed in odd characteristic.
+
+Spin D local systems first inflate SO character rows, followed by the surviving
+volume phases, named `omega=<phase>`. For a regular odd-rank C₄ component this
+basis has phase order `−1,1,i,−i`. Half-spin inflates PSO rows and appends the
+single faithful Clifford character selected by its integral central kernel,
+named `z=-1`. The [oracle inventory](oracles.md#split-d-icc-matrices) retains
+literal source indices and labels alongside these geometric pullbacks. The
+pinned source's effective Spin component models are reference diagnostics;
+independent center and q-action checks fix the descent used here.
+
+Central-torus forms keep their full input root datum and ambient Frobenius.
+The quotient by the maximal connected central torus selects the ICC inputs:
+standard GSpin uses SO, CHEVIE's even `gpin` uses PSO, and Spin × Gm uses Spin.
+Thus the matrices share those quotient factors while `group` and `coset`
+retain the caller's objects. A central inversion changes the ambient F and
+centralizer orders, with the same ICC matrices.
+
+Use a class record with p=2 for characteristic-two data in every split D
+isogeny. In D₄ the extra cuspidal series has P=1 and L=omega=q⁸. The Green
+cuspidal-Levi shift is q² and remains separate from ICC normalization.
+The [coverage matrix](unipotent-data.md#coverage-matrix) distinguishes the ICC
+catalog from the broader class Springer and rational-label getters.
+
+Root indices use the datum's canonical D frame. In D₄ a triality relabeling can
+change the Jordan labels attached to an isogeny form. The reordered-root fixture
+uses an explicit paired-root permutation and unimodular ambient basis change
+to align that frame with the Julia source; roots, coroots and the original
+input are checked exactly. Native differently framed source labels remain
+reference-only metadata. The [root-data guide](root-data.md) describes the paired lattices.
+
 ## Inputs and finite fields
 
 Pass a root datum, a Coxeter group (using its adjoint datum), a supported type-A
-or torus Frobenius coset, or an existing `UnipotentClasses` record. `iccTable(input, i)`
+or torus Frobenius coset, a type-D coset with split root action, or an existing `UnipotentClasses` record. `iccTable(input, i)`
 and `new ICCTable(input, i)` expose the same API; the factory also caches the
 complete record by class-record identity, series index and constructor field.
 Equivalent forms share mathematical factors and retain their own labels and integral inputs.
@@ -304,11 +376,14 @@ are retained, including central actions and integral basis changes.
 Green row transform until it is requested. With D=diag(q^b),
 `SpringerICC.ts` reads P[y,x]=q^(-b_x) X[x,y], L=Y and omega=D⁻¹ M D⁻¹.
 It restores source A₁ order on both axes and groups equal support dimensions.
-`ClassicalICC.ts` and `SpinBICC.ts` supply metadata and field rules through the
+`ClassicalICC.ts`, `TypeDICC.ts` and the shared `SpinICC.ts` assembly supply
+metadata and field rules through the
 selected family provider. ICC-first and Green-first requests reuse the same
 solve; standalone ICC constructs neither Green rows nor unipotent values.
 The [B/C oracle inventory](oracles.md#split-bc-icc-matrices) records its full
 coefficient checks, characteristic branches and independent Spin control.
+The [split-D inventory](oracles.md#split-d-icc-matrices) adds degenerate labels,
+central quotients and Frobenius-stable C₄ characters.
 
 `TypeAFrobenius.ts` shares split/unitary root-action selection with standalone
 character providers; identity A₁ action is taken first. Rank-one unitary value

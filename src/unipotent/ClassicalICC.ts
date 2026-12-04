@@ -9,6 +9,12 @@ import { bipartitions } from './ClassicalSymbols.js';
 import { partitionName } from './PartitionNames.js';
 import { springerICCBlock } from './SpringerICC.js';
 
+/** Permutation from kernel axes to public relative-character axes and their labels. */
+export interface ICCCharacterLabels {
+  readonly order: readonly number[];
+  readonly names: readonly string[];
+}
+
 /** Source A1 order is sign, trivial, opposite to the signed-B1 order. */
 export function signedICCOrder(rank: number): readonly number[] {
   const order = bipartitions(rank).map((_, i) => i);
@@ -49,7 +55,9 @@ export function iccFieldBranch(data: ICCSeriesData, field?: FiniteField): ICCSer
 /**
  * Supply one split classical Springer series to the common cached ICC normalization.
  * The metadata uses public relative-character order while raw Springer dimensions
- * use the signed order. Component characters retain their geometric class indices.
+ * use the kernel order. characters supplies both axes and labels for a D principal
+ * series; omission uses signed B/C order, including source A1 conventions.
+ * Component characters retain their geometric class indices.
  */
 export function classicalICCSeries(
   data: ClassicalFamilyData,
@@ -57,6 +65,7 @@ export function classicalICCSeries(
   index: number,
   validateField: (field: FiniteField) => void,
   field?: FiniteField,
+  characters?: ICCCharacterLabels,
 ): ICCSeriesData {
   const series = data.springer.series[index];
   const labels = metadata[index];
@@ -68,7 +77,7 @@ export function classicalICCSeries(
   }
 
   const relative = data.series[index];
-  const order = signedICCOrder(series.relativeRank);
+  const order = characters?.order ?? signedICCOrder(series.relativeRank);
   const block = springerICCBlock(
     {
       rank: data.rank,
@@ -100,7 +109,7 @@ export function classicalICCSeries(
       centralCharacter: labels.centralCharacter,
       localSystems: labels.localSystems,
       rowNames,
-      columnNames: signedICCNames(series.relativeRank),
+      columnNames: characters?.names ?? signedICCNames(series.relativeRank),
       classPartitions: Object.freeze(data.springer.classes.map((c: UnipotentClass) => c.partition)),
       relativeRank: series.relativeRank,
       relativeCartan: labels.relativeCartan,

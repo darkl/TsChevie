@@ -336,3 +336,14 @@ Spin₁₅ Q₈ control checks the anticommuting-volume formula, while exact sou
 ICC matrices check the shared ordinary-character normalization. Notices and
 MIT license text remain in `LICENSES/Chevie.jl.txt`; the
 [B/C ICC oracle inventory](oracles.md#split-bc-icc-matrices) documents regeneration.
+
+Split-D ICC metadata follows MIT `src/Ucl.jl` and `tbl/weyld.jl` at the same
+pinned public Chevie.jl revision. `TypeDICC.ts` supplies character labels,
+relative Cartan conventions and central phases to the common cached Springer
+normalization and `SpinICC.ts` assembly. The existing Lusztig/Clifford component
+models provide geometric Spin and half-spin indices; source-effective groups
+and native differently framed D₄ labels remain reference diagnostics. The
+paired-root and integral-basis certificate is included with the fixture.
+Production algorithms remain rank-general. The
+[split-D ICC inventory](oracles.md#split-d-icc-matrices) documents exact scope,
+normalization and explicit fixture regeneration; required notices are preserved.

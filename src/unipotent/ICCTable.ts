@@ -30,6 +30,7 @@ const providers: ReadonlyMap<string, ICCProvider> = new Map([
   ['torus', typeAICCProvider],
   ['B', familyICCProvider],
   ['C', familyICCProvider],
+  ['D', familyICCProvider],
 ]);
 
 function classRecord(input: ValueInput): UnipotentClasses {
@@ -59,6 +60,8 @@ function numericMatrix(matrix: ICCPolynomialMatrix, q: bigint): ICCNumericMatrix
  * Split and unitary type A include every isogeny and its stable central series;
  * tori have the principal series 0. Split B/C includes PSO/SO/Spin and Sp/PSp/CSp
  * in odd characteristic and characteristic two, with every Springer series.
+ * Split D includes PSO/SO/Spin, both half-spin forms and central-torus extensions;
+ * odd-rank Spin catalogs descend according to q on their geometric C4 center.
  * The stored orientation is P[y][x]: the coefficient of Y_y in X_x. Both axes
  * retain relative Weyl-character order; CHEVIE's formatted display transposes P.
  * L retains CHEVIE's relative-series pairing and omega=P^T*L*P. Its principal
@@ -83,7 +86,7 @@ export class ICCTable implements ICCIndexing {
   readonly centralCharacter: readonly CentralCharacterValue[];
   /** Defining prime from uc, or 0 for generic-characteristic data. */
   readonly characteristic: number;
-  /** P[y][x], the coefficient of Y_y in X_x, with unit diagonal in supported split families. */
+  /** P[y][x], the coefficient of Y_y in X_x, with unit diagonal. */
   readonly scalar: ICCPolynomialMatrix;
   /** Stored CHEVIE local-system pairing; the principal type-A diagonal gives class sizes. */
   readonly L: ICCPolynomialMatrix;
@@ -119,13 +122,16 @@ export class ICCTable implements ICCIndexing {
    * integral basis changes and central tori. Split B/C includes connected-center
    * forms and semisimple Spin, every nonprincipal series and characteristic-two
    * component refinements. Spin B uses inflated SO characters followed by the
-   * faithful Clifford character z=-1 on covered supports.
+   * faithful Clifford character z=-1 on covered supports. Split D includes
+   * PSO/SO/Spin, half-spin and central-torus forms through their actual quotient;
+   * degenerate Weyl labels and original geometric component indices are retained.
    * In type A, options.fieldSize selects stable central characters using q-1 or
    * q+1; omission uses the formal q=1 catalog. B/C validates the chosen field
-   * against its fixed characteristic branch.
+   * against its fixed characteristic branch. Odd-rank Spin D selects its C4
+   * central characters by q modulo 4; all split central characters occur formally.
    * Type-A primitive central characters use prime-power divisor order, then increasing
    * primitive exponent, after removing the defining-prime part.
-   * Type-A Green factors are cached by reduced degree. B/C shares Springer
+   * Type-A Green factors are cached by reduced degree. B/C/D shares Springer
    * factors by relative Weyl data and support dimensions. Use iccTable to
    * cache the whole immutable record.
    * @throws RangeError for an invalid index/field, unsupported root action or family.
@@ -137,7 +143,7 @@ export class ICCTable implements ICCIndexing {
     const create = providers.get(uc.group.components[0]?.type ?? 'torus');
 
     if (uc.group.components.length > 1 || create === undefined) {
-      throw new RangeError('ICC tables support split B/C, split and unitary type A, and tori');
+      throw new RangeError('ICC tables support split and unitary type A, split B/C/D, and tori');
     }
 
     const data = create(uc, series, options);
@@ -184,7 +190,10 @@ export class ICCTable implements ICCIndexing {
    * in split A or q+1 in unitary A. An explicit constructor field also fixes the
    * full stable-series catalog; specialization must stay in that branch. B/C
    * uses its characteristic-specific class record: p=0 denotes the odd branch,
-   * while a class record with p=2 selects the even branch.
+   * while a class record with p=2 selects the even branch. The same characteristic
+   * distinction applies to D. Its formal Spin catalog permits specializations
+   * fixing the selected character; an explicit constructor field also fixes
+   * whether the faithful C4 characters belong to the full catalog.
    * Indexing and the original class record are retained; use a class record with p
    * to request its characteristic-dependent component groups before specialization.
    * This evaluates the cached polynomials and performs no factorization or row transform.
@@ -226,9 +235,11 @@ export class ICCTable implements ICCIndexing {
 const cache = new WeakMap<UnipotentClasses, Map<string, ICCTable>>();
 
 /**
- * Return cached ICC transition and pairing matrices for split/unitary A, split B/C or a torus.
+ * Return cached ICC transition and pairing matrices for split/unitary A, split B/C/D or a torus.
  * B/C includes PSO/SO/Spin and Sp/PSp/CSp, every nonprincipal Springer series,
  * and the characteristic-two catalog selected by unipotentClasses(group,2).
+ * Split D adds degenerate characters, SO/Spin/half-spin isogenies and central tori.
+ * Odd-rank Spin retains its geometric C4 component while selecting stable phases.
  * series is zero based and defaults to the principal series 0; seriesCount gives its range.
  * scalar[y][x] expands X_x in the Y basis; L retains CHEVIE's relative-series
  * normalization, and
@@ -238,9 +249,11 @@ const cache = new WeakMap<UnipotentClasses, Map<string, ICCTable>>();
  * selects the stable central-character catalog, while coefficients remain symbolic.
  * Without this option, the formal q=1 catalog selects all split-A series and the
  * unitary series whose central order divides 2. B/C catalogs are stable within
- * their characteristic branch. localSystems retains geometric component indices.
+ * their characteristic branch. Split Spin D additionally selects faithful phases
+ * by q modulo 4; formal q=1 retains them all. localSystems retains geometric indices.
  * Equivalent forms share their mathematical factors while retaining the input datum and Frobenius.
  * @throws RangeError for unsupported root actions/families, invalid indices or fields.
+ * @example iccTable(rootdatum("spin",10),0,{fieldSize:3}).seriesCount; // 2
  * @example iccTable(rootdatum("sp",4),1).L[1][1].toString(); // "q^4 - q^2"
  * @example iccTable(rootdatum("gl",4)).scalar[0][1].toString(); // "q^2 + q + 1"
  * @example iccTable(rootdatum("slmod",4,2),1).scalar[0][1].toString(); // "q"

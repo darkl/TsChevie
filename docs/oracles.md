@@ -1249,3 +1249,43 @@ npm test -- test/icc-bc.test.ts
 The exporter reuses identical source ICC blocks across isogenies. A warm Julia
 process can include `scripts/oracles/icc-bc.jl` and capture its output for the
 explicit importer. Routine tests and CI read the committed fixture without Julia.
+
+## Split D ICC matrices
+
+`test/fixtures/oracles/icc-d.json` records complete P/L/omega coefficients and
+indexing from the pinned public MIT Chevie.jl source. Its 89 inputs/175 series
+cover PSO/SO/Spin, CSO, gpin, standard GSpin, both half-spin orientations and
+central-torus products. Complete tables cover ranks 4–6; higher-rank records
+explicitly retain all nonprincipal series at ranks 7–8. The independent exact
+fake-degree sum verifies Pᵀ L P=omega in the source normalization.
+
+Both odd characteristic and p=2 retain their actual support dimensions,
+local-system indices, central characters, cuspidal Levi and equal-dimension
+blocks. Degenerate D characters keep their distinct `+`/`−` labels. Spin₁₀
+q=3/5/9 catalogs and Spin₁₄ q=3/5 nonprincipal controls test C₄ descent:
+q≡3 exchanges faithful phases ±i, while the geometric component stays C₄.
+Independent center actions and Clifford characters provide the geometric
+pullback; raw effective component orders, element orders and source indices
+remain diagnostic fields. Odd-rank cuspidal and relative A₁ blocks pin shifts
+independently of Green half-powers. Finite-field samples supplement every
+symbolic coefficient comparison.
+
+The reordered SO₈ datum involves D₄ triality in its declared canonical root
+frame. A recorded paired simple-root permutation and an integral unimodular
+ambient basis change align a canonical half-spin source with that frame.
+Both roots and coroots, the integer inverse and input-root Levi indices are
+checked. Native differently framed Julia labels remain reference-only metadata.
+No production table or mathematical comparison is derived from those diagnostics.
+Central-torus and central-inversion controls keep the original lattices and
+ambient F while sharing the actual SO, PSO, Spin or half-spin quotient factors.
+
+```sh
+CHEVIE_JULIA_PROJECT=/path/to/pinned/Chevie.jl npm run fixtures:icc-d
+npm run fixtures:icc-d -- --from /path/to/icc-d.ndjson
+npm test -- test/icc-d.test.ts test/icc-d-controls.test.ts
+```
+
+A warm process can capture the exporter output for the explicit importer.
+Ordinary tests and CI use committed fixtures without Julia. The full installed
+entry point retains every exact comparison; fast CI uses bounded complete
+matrices and the same verifier in a separate default-heap process.

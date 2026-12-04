@@ -2,6 +2,7 @@
 # (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 # Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 # Spin central quotients: Lusztig, Character sheaves on disconnected groups, II, Section 14.
+using LinearAlgebra: det
 icc_bc_definitions_only=true
 half_spin_values_definitions_only=true
 gspin_values_definitions_only=true
@@ -59,17 +60,47 @@ function icc_d_group(family,r,o)
 end
 
 function icc_d_context(family,r,o,p,Q)
-  W=icc_d_group(family,r,o);G=Group(W);uc=UnipotentClasses(W,p;q=Q)
+  W=icc_d_group(family,r,o);G=Group(W);sourceToInputRoot=collect(1:r)
+  sourceW=W;transport=nothing
+  if family=="so-reordered"
+    # D4 has three outer nodes. The public canonical frame places the
+    # input roots in order (2,3,1,4), a triality relabeling of this SO datum.
+    # Its weight-lattice image is the second half-spin form. Certify the
+    # reference with both the paired-root permutation and an ambient
+    # unimodular basis change; Jordan labels then use that declared frame.
+    canonical=half_spin_group(r,1);sourceToInputRoot=[2,3,1,4]
+    targetRoots=simpleroots(G)[sourceToInputRoot,:]
+    targetCoroots=simplecoroots(G)[sourceToInputRoot,:]
+    basis=inv(Rational{BigInt}.(simpleroots(canonical)))*targetRoots
+    all(isinteger,basis) && abs(det(basis))==1 || error("Nonintegral D4 root-frame isomorphism")
+    inverseBasis=inv(basis)
+    simpleroots(canonical)*basis==targetRoots || error("Root-frame transport differs")
+    simplecoroots(canonical)*transpose(inverseBasis)==targetCoroots || error("Coroot-frame transport differs")
+    sourceW=spets(canonical)
+    raw=UnipotentClasses(W,p;q=Q)
+    transport=Dict("status"=>"canonical-root-and-lattice-isomorphism",
+      "basis"=>Int.(basis),"inverseBasis"=>Int.(inverseBasis),
+      "sourceSimpleRoots"=>simpleroots(canonical),"sourceSimpleCoroots"=>simplecoroots(canonical),
+      "sourceToInputRoots"=>sourceToInputRoot.-1,
+      "referenceOnlyNative"=>Dict("status"=>"reference-only",
+        "componentGroupOrders"=>[Int(order(c.Au)) for c in raw.classes],
+        "series"=>[Dict("centralCharacter"=>meta_phase.(s[:Z]),"relativeCartan"=>icc_center_cartan(s[:relgroup]),"localSystems"=>[x.-1 for x in s[:locsys]]) for s in raw.springerseries]))
+  end
+  uc=UnipotentClasses(sourceW,p;q=Q)
   geometric=uc.classes;models=nothing;quotient=nothing;phase=nothing
   toGeometric=collect(eachindex(uc.classes));spin=family in ["spin","spin-torus"]
-  half=family in ["halfspin","halfspin-torus"]
+  half=family in ["halfspin","halfspin-torus","so-reordered"]
   if p!=2 && spin
     quotient=UnipotentClasses(spets(rootdatum(:so,2r)),p;q=Q)
     [c.name for c in quotient.classes]==[c.name for c in uc.classes] || error("Spin/SO support order differs")
     geometric=quotient.classes
     models=spin_component_models(quotient,r,isodd(r) && mod(Q,4)==3)
   elseif p!=2 && half
-    context=half_spin_context(r,o,p,Q,false)
+    halfOrientation=o
+    if family=="so-reordered"
+      halfOrientation=1
+    end
+    context=half_spin_context(r,halfOrientation,p,Q,false)
     quotient=context["base"];geometric=context["originalClasses"];models=context["models"]
     toGeometric=context["sourceToTarget"];phase=context["kernel"]["phase"]
     rank(context["group"])==r || error("Half-spin rank differs")
@@ -100,7 +131,7 @@ function icc_d_context(family,r,o,p,Q)
     end
     (systems=systems,faithful=faithful)
   end
-  (;W,G,uc,geometric,models,toGeometric,sourceSystems,spin,half)
+  (;W,G,uc,geometric,models,toGeometric,sourceSystems,spin,half,sourceToInputRoot,transport)
 end
 
 function icc_d_classes(context,p)
@@ -160,7 +191,7 @@ function icc_d_series(context,i,cache,p,Q,classes,q)
   end
   Dict("series"=>i-1,"seriesCount"=>length(uc.springerseries),"faithful"=>mapped.faithful,
     "centralCharacter"=>meta_phase.(s[:Z]),"relativeRank"=>semisimplerank(R),
-    "relativeCartan"=>icc_center_cartan(R),"levi"=>s[:levi].-1,
+    "relativeCartan"=>icc_center_cartan(R),"levi"=>context.sourceToInputRoot[s[:levi]].-1,
     "sourceLocalSystems"=>[x.-1 for x in s[:locsys]],
     "sourceRowNames"=>[name(IOContext(stdout,:TeX=>false,:locsys=>a),uc.classes[c]) for (c,a) in s[:locsys]],
     "localSystems"=>[x.-1 for x in systems],"dimBu"=>[geometric[c].dimBu for (c,a) in systems],
@@ -180,7 +211,7 @@ function icc_d_record(family,r,o,p,Q,selection,cache)
     "constructorField"=>Q,"fieldBranch"=>Q==1 ? nothing : Q,"selection"=>selection,
     "rootRank"=>rank(G),"simpleRoots"=>Int.(simpleroots(G)),"simpleCoroots"=>Int.(simplecoroots(G)),
     "F"=>Int.(W.F),"classPartitions"=>[c["partition"] for c in classes],"geometricClasses"=>classes,
-    "seriesCount"=>length(uc.springerseries),"sourceCharacteristic"=>uc.p,
+    "seriesCount"=>length(uc.springerseries),"sourceCharacteristic"=>uc.p,"rootTransport"=>context.transport,
     "series"=>[icc_d_series(context,i,cache,p,Q,classes,q) for i in indices])
 end
 

@@ -2,6 +2,12 @@ import { runInstalledFixtureBatches } from './fixture-consumer.mjs';
 
 await runInstalledFixtureBatches([
   {
+    name: 'icc-d',
+    source: `import * as api from 'tschevie';
+import { verifyICCDFixtures } from './fixtures/verify-icc-d.mjs';
+console.log('Installed split D ICC passed: ' + JSON.stringify(verifyICCDFixtures(api, true)));`,
+  },
+  {
     name: 'icc-bc',
     source: `import * as api from 'tschevie';
 import { verifyICCBCFixtures } from './fixtures/verify-icc-bc.mjs';

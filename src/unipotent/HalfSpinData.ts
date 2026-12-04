@@ -2,6 +2,7 @@
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 // Faithful local systems: Lusztig, Character sheaves on disconnected groups, II, §14.
+import { spinDICCSeries } from './TypeDICC.js';
 import { fractions, inverse, transpose } from '../algebra/Matrix.js';
 import { Rational } from '../algebra/Rational.js';
 import { cartanmat } from '../coxeter/CartanFamilies.js';
@@ -221,7 +222,7 @@ export function halfSpinValueFamily(
     return new Set(odd).size === odd.length;
   });
 
-  return {
+  const family: SpinValueFamily = {
     key: form,
     springer,
     geometricClasses,
@@ -253,4 +254,10 @@ export function halfSpinValueFamily(
       return true;
     },
   };
+
+  if (coset === undefined) {
+    return { ...family, iccSeries: (index, field) => spinDICCSeries(group, family, index, field) };
+  }
+
+  return family;
 }

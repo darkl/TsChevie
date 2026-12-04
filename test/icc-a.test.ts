@@ -147,7 +147,7 @@ it('selects split-A central series and keeps unsupported families explicit', () 
   expect(
     api.iccTable(api.rootdatum('u', 4)).scalar[0][1].equals(api.q.pow(2).sub(api.q).add(1)),
   ).toBe(true);
-  expect(() => api.iccTable(api.rootdatum('pso', 8))).toThrow(/type A/);
+  expect(() => api.iccTable(api.rootdatum('G2'))).toThrow(/type A/);
   expect(() => api.iccTable(api.rootdatum('gl', 2).product(api.rootdatum('gl', 2)))).toThrow(
     /Class metadata/,
   );

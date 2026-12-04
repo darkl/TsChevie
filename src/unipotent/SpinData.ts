@@ -3,6 +3,7 @@
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { spinBICCSeries } from './SpinBICC.js';
+import { spinDICCSeries } from './TypeDICC.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
 import { classicalBCFamilyData } from './ClassicalBCData.js';
@@ -53,7 +54,7 @@ export function spinDValueFamily(group: RootDatum, coset?: RootDatumCoset): Spin
   const rank = group.semisimpleRank;
   const springer = typeDSpringerData(rank, 0, false, coset !== undefined);
 
-  return {
+  const family: SpinValueFamily = {
     key: 'spin',
     geometricClasses: springer.classes,
     springer,
@@ -62,4 +63,10 @@ export function spinDValueFamily(group: RootDatum, coset?: RootDatumCoset): Spin
     extraSeries: (components, faithful) => spinSpringerSeries(springer, rank, components, faithful),
     faithfulFixed: (q) => spinFaithfulFixed(group, coset, q),
   };
+
+  if (coset === undefined) {
+    return { ...family, iccSeries: (index, field) => spinDICCSeries(group, family, index, field) };
+  }
+
+  return family;
 }

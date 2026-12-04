@@ -20,6 +20,8 @@ export interface ICCTableOptions {
    * CHEVIE's formal q=1 catalog, including every geometric series in split A.
    * Split B/C catalogs are fixed within their characteristic branch; a constructor
    * field is validated against that branch while the matrices remain symbolic.
+   * Split Spin D with geometric center C4 selects its fixed phases by q modulo
+   * four. Other split-D forms keep a fixed catalog in each characteristic branch.
    */
   readonly fieldSize?: number | bigint;
 }

@@ -5,7 +5,11 @@ import * as kernel from '../src/unipotent/GreenKernel.js';
 import * as classical from '../src/unipotent/ClassicalFamily.js';
 import { SpinValues } from '../src/unipotent/SpinValues.js';
 import { canonicalPolynomial } from './fixtures/canonical.mjs';
-import { representativeICCDCases, verifyICCDSeries } from './fixtures/verify-icc-d.mjs';
+import {
+  representativeICCDCases,
+  verifyICCDSeries,
+  verifyICCDInventory,
+} from './fixtures/verify-icc-d.mjs';
 const fixture = JSON.parse(
   readFileSync(new URL('./fixtures/oracles/icc-d.json', import.meta.url), 'utf8'),
 );
@@ -169,14 +173,14 @@ it('distinguishes half-spin central kernels and the SO, PSO and Spin central-tor
     b = api.iccTable(other, 1);
   expect(a.centralCharacter).not.toEqual(b.centralCharacter);
   expect(a.localSystems).not.toEqual(b.localSystems);
-  for (const [name, quotient] of [
-    ['gspin', 'so'],
-    ['gpin', 'pso'],
+  for (const [name, quotient, ambientRank] of [
+    ['gspin', 'so', 5],
+    ['gpin', 'pso', 6],
   ] as const) {
     const group = api.rootdatum(name, 8),
       t = api.iccTable(group);
     expect(t.group).toBe(group);
-    expect(t.group.rank).toBe(5);
+    expect(t.group.rank).toBe(ambientRank);
     expect(canonicalMatrix(t.scalar)).toEqual(
       canonicalMatrix(api.iccTable(api.rootdatum(quotient, 8)).scalar),
     );
@@ -196,8 +200,53 @@ it('validates characteristic catalogs and leaves graph-twisted ICC for its own p
   const even = api.iccTable(api.unipotentClasses(group, 2), 1, { fieldSize: 4 });
   expect(even.fieldBranch).toBe(4n);
   expect(() => even.specialize(3)).toThrow(/characteristic/);
-  expect(() => api.iccTable(api.rootdatum('so-', 8))).toThrow(/split|available/);
-  expect(() => api.iccTable(api.rootdatum('spin-', 10))).toThrow(/split|available/);
+  expect(() => api.iccTable(api.rootdatum('so-', 8))).toThrow(/split|available/i);
+  expect(() => api.iccTable(api.rootdatum('spin-', 10))).toThrow(/split|available/i);
   expect(() => api.iccTable(group, 100)).toThrow(/series/);
   expect(() => api.iccTable(group, -1)).toThrow(/index/);
+});
+
+it('retains canonical coefficient assertions when repeated inventory cells use normalization caching', () => {
+  const row = fixture.cases[0].series[0].scalar[0];
+  const original = row[0];
+  try {
+    row[0] = [[0, '2/2', '0']];
+    expect(() => verifyICCDInventory(fixture)).toThrow();
+    row[0] = [
+      [0, '1', '0'],
+      [3, '0', '0'],
+    ];
+    expect(() => verifyICCDInventory(fixture)).toThrow();
+  } finally {
+    row[0] = original;
+  }
+});
+
+it('distinguishes the SO8 very-even pair by signed-permutation pairing coefficients independently of +/- names', () => {
+  const t = api.iccTable(api.rootdatum('so', 8));
+  const pair = t.localSystems.flatMap(([c], i) =>
+    t.classPartitions[c].join(',') === '4,4' ? [i] : [],
+  );
+  expect(pair).toHaveLength(2);
+  const [a, b] = pair,
+    q = api.q;
+  const size = q.pow(6).mul(q.pow(4).sub(1).pow(2)).mul(q.pow(6).sub(1));
+  // The determinant-twisted signed-permutation sum has different diagonal
+  // and cross terms on the two constituents, despite their equal class sizes.
+  const diagonal = q
+    .pow(2)
+    .add(q.pow(4).mul(2))
+    .add(q.pow(6).mul(2))
+    .add(q.pow(8).mul(2))
+    .add(q.pow(10))
+    .add(q.pow(12))
+    .shift(8);
+  const cross = q.pow(4).mul(2).add(q.pow(6).mul(3)).add(q.pow(8).mul(3)).add(q.pow(10)).shift(8);
+  expect(t.L[a][a].equals(size)).toBe(true);
+  expect(t.L[b][b].equals(size)).toBe(true);
+  expect(t.omega[a][a].equals(diagonal)).toBe(true);
+  expect(t.omega[b][b].equals(diagonal)).toBe(true);
+  expect(t.omega[a][b].equals(cross)).toBe(true);
+  expect(t.omega[b][a].equals(cross)).toBe(true);
+  expect(diagonal.equals(cross)).toBe(false);
 });

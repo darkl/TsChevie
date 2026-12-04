@@ -43,7 +43,13 @@ if (source?.revision !== forkRevision || source?.schema !== 'chevie-icc-d-v1') {
 const prefix = 'TSCHEVIE_ICC_D ';
 const cases = lines
   .filter((line) => line.startsWith(prefix))
-  .map((line) => JSON.parse(line.slice(prefix.length)));
+  .map((line) => {
+    const record = JSON.parse(line.slice(prefix.length));
+    if (record.rootTransport === null) {
+      delete record.rootTransport;
+    }
+    return record;
+  });
 const fixture = {
   schema: source.schema,
   status: 'parity',
@@ -59,7 +65,7 @@ const fixture = {
   polynomialSchema: 'chevie-exact-laurent-v1',
   coefficientBasis: ['1', 'zeta3'],
   conventions:
-    'Complete split type-D ICC P, L and omega in source Springer-series and relative-character order. All indices are zero based. P[y,x] is the coefficient of Y_y in X_x. Degenerate Weyl labels retain both + and - entries; relative A1 axes use source order 11,2. The source transition and pairings are literal ICCTable matrices; an independent exact determinant-twisted fake-degree sum verifies transpose(P)*L*P=omega with q^(N+relativeRank-semisimpleRank-b_i-b_j). Geometric Spin and half-spin indices use independently reconstructed Clifford component characters and quotient pullbacks. sourceLocalSystems/sourceRowNames and source component element orders preserve raw Julia diagnostics; they are not geometric component-group claims. Formal constructorField=1 records the full geometric catalog; explicit fields select Frobenius-stable central characters. Split odd-rank Spin has C4 center, giving two versus six series at q=3 versus q=5 in rank five, while the input geometric component stays C4. The original roots/coroots and ambient F, central-torus quotient, defining characteristic, all blocks and actual support dimensions are retained. Higher-rank records explicitly select nonprincipal series. Every Laurent coefficient is canonical exact rational data in basis (1,zeta3), with sorted exponents and no zero terms. Numeric samples supplement full coefficient parity and respect the constructor branch. Routine tests never run Julia.',
+    'Complete split type-D ICC P, L and omega in source Springer-series and relative-character order. All indices are zero based. P[y,x] is the coefficient of Y_y in X_x. Degenerate Weyl labels retain both + and - entries; relative A1 axes use source order 11,2. The source transition and pairings are literal ICCTable matrices; an independent exact determinant-twisted fake-degree sum verifies transpose(P)*L*P=omega with q^(N+relativeRank-semisimpleRank-b_i-b_j). Geometric Spin and half-spin indices use independently reconstructed Clifford component characters and quotient pullbacks. sourceLocalSystems/sourceRowNames and source component element orders preserve raw Julia diagnostics; they are not geometric component-group claims. Formal constructorField=1 records the full geometric catalog; explicit fields select Frobenius-stable central characters. Split odd-rank Spin has C4 center, giving two versus six series at q=3 versus q=5 in rank five, while the input geometric component stays C4. The reordered D4 SO control uses a declared triality root frame and a certified integral root/coroot isomorphism; the native differently framed Jordan labels remain reference-only metadata. The original roots/coroots and ambient F, central-torus quotient, defining characteristic, all blocks and actual support dimensions are retained. Higher-rank records explicitly select nonprincipal series. Every Laurent coefficient is canonical exact rational data in basis (1,zeta3), with sorted exponents and no zero terms. Numeric samples supplement full coefficient parity and respect the constructor branch. Routine tests never run Julia.',
   cases,
 };
 verifyICCDInventory(fixture);

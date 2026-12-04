@@ -112,7 +112,42 @@ export function verifyICCDInventory(fixture) {
     ]),
     iccDCases(),
   );
+  // The inventory repeats the same coefficient strings across isogenies and
+  // conjugate series. Cache normalization by literal content for this pass;
+  // every matrix cell still asserts its entire canonical polynomial.
+  const canonical = new Map();
   for (const c of fixture.cases) {
+    if (c.rootTransport !== undefined) {
+      const transport = c.rootTransport;
+      assert.equal(transport.status, 'canonical-root-and-lattice-isomorphism');
+      const inputToSource = Array(c.rank);
+      for (const [source, input] of transport.sourceToInputRoots.entries()) {
+        inputToSource[input] = source;
+      }
+      const multiply = (row, matrix) =>
+        matrix[0].map((_, j) => row.reduce((sum, x, i) => sum + x * matrix[i][j], 0));
+      assert.deepEqual(
+        c.simpleRoots,
+        inputToSource.map((i) => multiply(transport.sourceSimpleRoots[i], transport.basis)),
+      );
+      assert.deepEqual(
+        transport.basis.map((row) => multiply(row, transport.inverseBasis)),
+        identity(c.rank),
+      );
+      const dual = transport.inverseBasis[0].map((_, j) =>
+        transport.inverseBasis.map((row) => row[j]),
+      );
+      assert.deepEqual(
+        c.simpleCoroots,
+        inputToSource.map((i) => multiply(transport.sourceSimpleCoroots[i], dual)),
+      );
+      assert.equal(transport.referenceOnlyNative.status, 'reference-only');
+      assert.notDeepEqual(
+        transport.referenceOnlyNative.componentGroupOrders,
+        c.geometricClasses.map((x) => x.componentGroupOrder),
+      );
+    }
+
     const indices = Array.from({ length: c.seriesCount }, (_, i) => i);
     if (c.selection === 'nonprincipal') {
       indices.shift();
@@ -140,7 +175,13 @@ export function verifyICCDInventory(fixture) {
         assert.equal(matrix.length, n);
         assert(matrix.every((row) => row.length === n));
         for (const polynomial of matrix.flat()) {
-          assert.deepEqual(polynomial, canonicalPolynomial(polynomial));
+          const key = JSON.stringify(polynomial);
+          let normalized = canonical.get(key);
+          if (normalized === undefined) {
+            normalized = canonicalPolynomial(polynomial);
+            canonical.set(key, normalized);
+          }
+          assert.deepEqual(polynomial, normalized);
         }
       }
     }

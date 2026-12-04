@@ -84,6 +84,11 @@ import {
 
 const checks = [
   {
+    name: 'icc-d',
+    source: `import { verifyICCDFixtures } from './fixtures/verify-icc-d.mjs';
+console.log('Installed split D ICC passed: ' + JSON.stringify(verifyICCDFixtures(api)));`,
+  },
+  {
     name: 'icc-bc',
     source: `import { verifyICCBCFixtures } from './fixtures/verify-icc-bc.mjs';
 console.log('Installed split B/C ICC passed: ' + JSON.stringify(verifyICCBCFixtures(api)));`,
