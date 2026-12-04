@@ -1,2 +1,4 @@
+* text=auto eol=lf
+
 # Unified diff context prefixes on blank source lines are significant spaces.
 scripts/oracles/patches/*.patch whitespace=-blank-at-eol
