@@ -3,9 +3,10 @@
 // Copyright (C) 1994-2012 The Chevie Team.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 // Character labels use the Alvis-Carter convention; see Geck-Hetz (2024), Example 5.1.
-import { freezeMatrix } from '../algebra/Matrix.js';
+import { freezeMatrix, type Matrix } from '../algebra/Matrix.js';
+import { cartanmat } from '../coxeter/CartanFamilies.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
-import type { FiniteField } from './FiniteField.js';
+import { validateCharacteristic, type FiniteField } from './FiniteField.js';
 import type {
   SpringerSeries,
   UnipotentClass,
@@ -13,7 +14,7 @@ import type {
   UnipotentFamily,
 } from './UnipotentFamily.js';
 
-type ComponentType = 'trivial' | 'C2' | 'S4';
+type ComponentType = 'trivial' | 'C2' | 'C3' | 'C4' | 'S3' | 'S4' | 'D8';
 
 interface ComponentData {
   readonly order: number;
@@ -41,6 +42,36 @@ const componentData: Readonly<Record<ComponentType, ComponentData>> = Object.fre
     classNames: Object.freeze(['11', '2']),
     characterNames: Object.freeze(['11', '2']),
   }),
+  C3: Object.freeze({
+    order: 3,
+    abelian: true,
+    factors: Object.freeze([3]),
+    centerFactors: Object.freeze([3]),
+    classNames: Object.freeze(['1', 'E3', 'E3^2']),
+    characterNames: Object.freeze(['1', 'E3', 'E3^2']),
+  }),
+  C4: Object.freeze({
+    order: 4,
+    abelian: true,
+    factors: Object.freeze([4]),
+    centerFactors: Object.freeze([4]),
+    classNames: Object.freeze(['1', 'E4', '-1', 'E4^3']),
+    characterNames: Object.freeze(['1', 'E4', '-1', 'E4^3']),
+  }),
+  S3: Object.freeze({
+    order: 6,
+    abelian: false,
+    centerFactors: Object.freeze([]),
+    classNames: Object.freeze(['111', '21', '3']),
+    characterNames: Object.freeze(['111', '21', '3']),
+  }),
+  D8: Object.freeze({
+    order: 8,
+    abelian: false,
+    centerFactors: Object.freeze([2]),
+    classNames: Object.freeze(['11.', '1.1', '.11', '2.', '.2']),
+    characterNames: Object.freeze(['11.', '1.1', '.11', '2.', '.2']),
+  }),
   S4: Object.freeze({
     order: 24,
     abelian: false,
@@ -50,9 +81,13 @@ const componentData: Readonly<Record<ComponentType, ComponentData>> = Object.fre
   }),
 });
 
+// An array is a canonical weighted Dynkin diagram. A scalar is the explicit
+// dimBu supplied for a characteristic-two class without a weighted diagram.
+type SpringerFiber = readonly number[] | number;
+
 type ClassDefinition = readonly [
   name: string,
-  weightedDynkin: readonly number[],
+  fiber: SpringerFiber,
   component: ComponentType,
   closureCovers: readonly number[],
 ];
@@ -77,6 +112,43 @@ const classDefinitions: readonly ClassDefinition[] = [
   ['F4(a1)', [2, 2, 0, 2], 'C2', [15]],
   ['F4', [2, 2, 2, 2], 'trivial', []],
 ];
+
+function replaceClasses(
+  replacements: ReadonlyMap<number, ClassDefinition>,
+  extra: readonly ClassDefinition[] = [],
+): readonly ClassDefinition[] {
+  return Object.freeze([
+    ...classDefinitions.map((definition, index) => replacements.get(index) ?? definition),
+    ...extra,
+  ]);
+}
+
+const characteristicThreeClasses = replaceClasses(new Map([[15, ['F4', [2, 2, 2, 2], 'C3', []]]]));
+
+// Bad-characteristic refinements retain native class order. In particular the
+// four added classes follow the regular class, rather than being sorted by dimBu.
+const characteristicTwoClasses = replaceClasses(
+  new Map([
+    [0, ['1', [0, 0, 0, 0], 'trivial', [1, 16]]],
+    [2, ['~A1', 13, 'trivial', [3]]],
+    [3, ['A1+~A1', [0, 1, 0, 0], 'trivial', [4, 5, 17]]],
+    [4, ['~A2', 9, 'C2', [18]]],
+    [7, ['~A2+A1', 6, 'trivial', [9]]],
+    [8, ['B2', 6, 'trivial', [9]]],
+    [9, ['C3(a1)', 5, 'trivial', [10]]],
+    [10, ['F4(a3)', [0, 2, 0, 0], 'S3', [11, 12]]],
+    [11, ['C3', [1, 0, 1, 2], 'C2', [13]]],
+    [12, ['B3', [2, 2, 0, 0], 'C2', [13]]],
+    [13, ['F4(a2)', [0, 2, 0, 2], 'D8', [14]]],
+    [15, ['F4', [2, 2, 2, 2], 'C4', []]],
+  ]),
+  [
+    ['(~A1)2', 16, 'trivial', [2]],
+    ['(B2)2', 8, 'C2', [8, 19]],
+    ['(~A2+A1)2', 7, 'trivial', [7, 19]],
+    ['C3(a1)2', 6, 'trivial', [9]],
+  ],
+);
 
 const principalCharacterNames = Object.freeze([
   '1_1',
@@ -139,13 +211,123 @@ const principalSystems: readonly (readonly [number, number])[] = Object.freeze(
   ].map(([c, a]) => Object.freeze([c, a] as const)),
 );
 
-function requireGoodCharacteristic(characteristic: number): void {
-  if (characteristic === 2 || characteristic === 3) {
-    throw new RangeError(
-      'F4 class metadata is supported in good characteristic (p > 3) or characteristic zero',
-    );
-  }
+const principalSystemsTwo: SpringerSeries['localSystems'] = Object.freeze(
+  [
+    [15, 0],
+    [5, 0],
+    [4, 0],
+    [0, 0],
+    [13, 0],
+    [16, 0],
+    [13, 4],
+    [1, 0],
+    [17, 1],
+    [13, 3],
+    [8, 0],
+    [19, 0],
+    [3, 0],
+    [7, 0],
+    [10, 1],
+    [10, 2],
+    [14, 1],
+    [6, 0],
+    [18, 0],
+    [2, 0],
+    [12, 1],
+    [4, 1],
+    [11, 1],
+    [5, 1],
+    [9, 0],
+  ].map(([c, a]) => Object.freeze([c, a] as const)),
+);
+
+interface SeriesDefinition {
+  readonly relativeCartan: Matrix;
+  readonly characterNames: readonly string[];
+  readonly levi: readonly number[];
+  readonly harishChandraSeries: number;
+  readonly localSystems: SpringerSeries['localSystems'];
 }
+
+function principalSeries(localSystems: SpringerSeries['localSystems']): SeriesDefinition {
+  return Object.freeze({
+    relativeCartan: freezeMatrix(cartanmat('F', 4)),
+    characterNames: principalCharacterNames,
+    levi: Object.freeze([]),
+    harishChandraSeries: 0,
+    localSystems,
+  });
+}
+
+function singleton(classIndex: number, character: number, hc: number): SeriesDefinition {
+  return Object.freeze({
+    relativeCartan: Object.freeze([]),
+    characterNames: Object.freeze(['Id']),
+    levi: Object.freeze([0, 1, 2, 3]),
+    harishChandraSeries: hc,
+    localSystems: Object.freeze([Object.freeze([classIndex, character] as const)]),
+  });
+}
+
+const ordinaryPrincipal = principalSeries(principalSystems);
+const signSingleton = singleton(10, 0, 8);
+const characteristicTwoRelative: SeriesDefinition = Object.freeze({
+  relativeCartan: freezeMatrix(cartanmat('B', 2)),
+  characterNames: Object.freeze(['11.', '1.1', '.11', '2.', '.2']),
+  levi: Object.freeze([1, 2]),
+  harishChandraSeries: 1,
+  localSystems: Object.freeze(
+    [
+      [11, 0],
+      [13, 1],
+      [17, 0],
+      [15, 2],
+      [12, 0],
+    ].map(([c, a]) => Object.freeze([c, a] as const)),
+  ),
+});
+
+interface CharacteristicData {
+  readonly classes: readonly ClassDefinition[];
+  readonly series: readonly SeriesDefinition[];
+}
+
+const goodData: CharacteristicData = Object.freeze({
+  classes: classDefinitions,
+  series: Object.freeze([ordinaryPrincipal, signSingleton]),
+});
+
+const characteristicData: ReadonlyMap<number, CharacteristicData> = new Map([
+  [
+    3,
+    Object.freeze({
+      classes: characteristicThreeClasses,
+      series: Object.freeze([
+        ordinaryPrincipal,
+        signSingleton,
+        singleton(15, 1, 5),
+        singleton(15, 2, 6),
+      ]),
+    }),
+  ],
+  [
+    2,
+    Object.freeze({
+      classes: characteristicTwoClasses,
+      // The F4(a3) sign remains a singleton when S4 becomes S3. Retaining it
+      // gives all 35 local systems and rational columns (Geck 2023, section 4.1).
+      series: Object.freeze([
+        principalSeries(principalSystemsTwo),
+        signSingleton,
+        characteristicTwoRelative,
+        singleton(15, 1, 4),
+        singleton(15, 3, 3),
+        singleton(14, 0, 2),
+        singleton(13, 2, 7),
+      ]),
+    }),
+  ],
+]);
 
 /**
  * A weighted Dynkin diagram grades the positive roots. The Springer fiber
@@ -177,9 +359,15 @@ function springerFiberDimension(group: RootDatum, canonicalWeights: readonly num
 }
 
 function geometricClass(group: RootDatum, definition: ClassDefinition): UnipotentClass {
-  const [name, weights, kind] = definition;
+  const [name, fiber, kind] = definition;
   const component = componentData[kind];
-  const dimBu = springerFiberDimension(group, weights);
+  let dimBu: number;
+
+  if (typeof fiber === 'number') {
+    dimBu = fiber;
+  } else {
+    dimBu = springerFiberDimension(group, fiber);
+  }
   const record: UnipotentClass = {
     partition: Object.freeze([]),
     name,
@@ -200,25 +388,28 @@ function geometricClass(group: RootDatum, definition: ClassDefinition): Unipoten
 }
 
 /**
- * Split F4 geometric classes and generalized Springer metadata for p > 3.
- * All split component actions are trivial in good characteristic, so every
- * field uses the same 26 rational representatives. Component labels use cycle
- * partitions for C2 and S4. The principal series is in the Alvis-Carter/Kondo
- * order; the singleton uses the S4 sign local system on F4(a3).
+ * Split F4 geometric classes and generalized Springer metadata in every characteristic.
+ * Characteristic 0 selects generic good data. Explicit p=3 and p=2 select the
+ * regular C3/C4 components and their cuspidal systems; p=2 also retains the
+ * refined classes, relative B2 series, S3 component on F4(a3) and D8 on F4(a2).
+ * Split fields fix the chosen component basis. Principal rows retain the
+ * Alvis-Carter/Kondo order, independently of the defining characteristic.
  */
 export class F4UnipotentFamily implements UnipotentFamily {
   readonly geometricClasses: readonly UnipotentClass[];
   readonly classMetadata: UnipotentClassMetadata;
   readonly #counts: readonly number[];
+  readonly #characteristic: number;
 
   /**
-   * Read the 16 class records in an integral paired F4 root frame.
+   * Read 16 class records, or 20 in characteristic two, in an integral paired F4 root frame.
    * Root and coroot reorderings are identified together; a central torus is
    * retained on the caller's datum while the unipotent metadata is unchanged.
-   * @throws RangeError for another root system or a bad defining characteristic.
+   * @throws RangeError for another root system or a characteristic other than zero or a prime.
    */
   constructor(group: RootDatum, characteristic: number) {
-    requireGoodCharacteristic(characteristic);
+    validateCharacteristic(characteristic);
+    this.#characteristic = characteristic;
     const component = group.components[0];
 
     if (
@@ -229,7 +420,9 @@ export class F4UnipotentFamily implements UnipotentFamily {
       throw new RangeError('F4 class metadata requires one F4 component');
     }
 
-    this.geometricClasses = Object.freeze(classDefinitions.map((c) => geometricClass(group, c)));
+    const data = characteristicData.get(characteristic) ?? goodData;
+
+    this.geometricClasses = Object.freeze(data.classes.map((c) => geometricClass(group, c)));
     this.#counts = Object.freeze(this.geometricClasses.map((c) => c.componentClassNames!.length));
     const rationalClasses: (readonly [number, number])[] = [];
     const rationalClassNames: string[] = [];
@@ -248,33 +441,25 @@ export class F4UnipotentFamily implements UnipotentFamily {
     }
 
     const indices = component.indices;
-    const series: readonly SpringerSeries[] = Object.freeze([
-      Object.freeze({
-        relativeRank: 4,
-        relativeCartan: freezeMatrix(indices.map((i) => indices.map((j) => group.cartan[i][j]))),
-        characterNames: principalCharacterNames,
-        levi: Object.freeze([]),
-        defect: 0,
-        centralCharacter: Object.freeze([]),
-        harishChandraSeries: 0,
-        localSystems: principalSystems,
-      }),
-      Object.freeze({
-        relativeRank: 0,
-        relativeCartan: Object.freeze([]),
-        characterNames: Object.freeze(['Id']),
-        levi: Object.freeze([...indices].sort((a, b) => a - b)),
-        defect: 0,
-        centralCharacter: Object.freeze([]),
-        harishChandraSeries: 8,
-        localSystems: Object.freeze([Object.freeze([10, 0] as const)]),
-      }),
-    ]);
+    const series: readonly SpringerSeries[] = Object.freeze(
+      data.series.map((definition) =>
+        Object.freeze({
+          relativeRank: definition.relativeCartan.length,
+          relativeCartan: definition.relativeCartan,
+          characterNames: definition.characterNames,
+          levi: Object.freeze(definition.levi.map((root) => indices[root]).sort((a, b) => a - b)),
+          defect: 0,
+          centralCharacter: Object.freeze([]),
+          harishChandraSeries: definition.harishChandraSeries,
+          localSystems: definition.localSystems,
+        }),
+      ),
+    );
 
     this.classMetadata = Object.freeze({
       springerSeries: series,
       closureCovers: Object.freeze(
-        classDefinitions.map(([, , , covers]) => Object.freeze([...covers])),
+        data.classes.map(([, , , covers]) => Object.freeze([...covers])),
       ),
       rationalClasses: Object.freeze(rationalClasses),
       rationalClassNames: Object.freeze(rationalClassNames),
@@ -282,13 +467,27 @@ export class F4UnipotentFamily implements UnipotentFamily {
     Object.freeze(this);
   }
 
-  /** Return the same split component and Springer basis over any compatible good field. */
+  /**
+   * Return the split component and Springer basis over a compatible finite field.
+   * A generic record uses good characteristic; explicit p=2 or p=3 selects its
+   * characteristic-specific geometry before any field-aware query.
+   * @throws RangeError when a field requires another characteristic branch.
+   */
   classMetadataAt(field: FiniteField): UnipotentClassMetadata {
-    requireGoodCharacteristic(field.characteristic);
+    if (this.#characteristic === 0 && (field.characteristic === 2 || field.characteristic === 3)) {
+      throw new RangeError(
+        'F4 generic metadata uses good characteristic; specify the defining prime for characteristic-specific classes',
+      );
+    }
+
+    if (this.#characteristic !== 0 && field.characteristic !== this.#characteristic) {
+      throw new RangeError('Field size conflicts with the recorded characteristic');
+    }
+
     return this.classMetadata;
   }
 
-  /** Count ordinary component classes over a good field, parallel to geometricClasses. */
+  /** Count ordinary component classes over a compatible field, parallel to geometricClasses. */
   rationalClassCounts(field: FiniteField): readonly number[] {
     this.classMetadataAt(field);
     return this.#counts;

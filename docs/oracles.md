@@ -1586,5 +1586,40 @@ npm test -- test/f4-class-metadata.test.ts
 ```
 
 Fast CI and both installed-fixture runners use the complete committed inventory
-without Julia. Bad-characteristic F₄, its twists and its character/ICC/value APIs
-are separate entries in the [class metadata matrix](unipotent-data.md#coverage-matrix).
+without Julia. Bad-characteristic F₄ metadata is recorded below; twists and
+character/ICC/value APIs remain separate entries in the [class metadata matrix](unipotent-data.md#coverage-matrix).
+
+## Split F₄ class metadata in bad characteristic
+
+`f4-bad-class-metadata.json` adds twelve exact inputs at p=2,3 under the same
+public MIT Chevie.jl pin. The 216 geometric records and 36 field branches cover
+adjoint and simply connected lattices, reordered paired roots, a central torus
+and an integral ambient shear. Characteristic three has 16 geometric classes,
+28 rational columns and blocks 25+1+1+1. Characteristic two has 20 geometric
+classes, 35 rational columns and native blocks 25+1+5+1+1+1+1. Every geometric
+component character occurs in exactly one Springer local system.
+
+The schema declares a two-dimensional power basis (1,ζ_N), N=3 or 4, with its
+cyclotomic modulus in ascending powers. Every component character is serialized
+as two reduced rational strings. The Julia exporter derives those coordinates
+algebraically using complex conjugation; test comparisons normalize into the
+same exact basis. Ordinary tests check Hermitian orthogonality coefficient by
+coefficient and independently reconstruct both regular cyclic character tables.
+Element-order counts distinguish D₈ from a quaternion component. Explicit bad
+Springer-fiber dimensions are retained where the source omits a weighted diagram.
+
+The S₃ sign singleton on F₄(a₃) is retained in characteristic two. The resulting
+35 rational classes agree with [Geck, §4.1](https://link.springer.com/article/10.1007/s00013-023-01879-6),
+which cites Shinoda's classification. Source-order row/column indices and all
+finite-field labels are compared in full. Both characteristic branches retain
+their distinct regular C₃/C₄ components. Good-characteristic fixtures remain
+byte-identical after sharing the exporter helpers.
+
+```sh
+CHEVIE_JULIA_PROJECT=/path/to/pinned/Chevie.jl npm run fixtures:f4-bad-class-metadata
+npm run fixtures:f4-bad-class-metadata -- --from /path/to/f4-bad-classes.ndjson
+npm test -- test/f4-bad-class-metadata.test.ts test/f4-class-metadata.test.ts
+```
+
+Fast CI and both installed-fixture entry points compare all committed metadata
+without Julia. Fixture generation remains a separate explicit step.

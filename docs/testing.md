@@ -274,3 +274,15 @@ reorderings preserve the assignments. Class-only queries block Weyl, Green and
 ICC builders. Both installed-fixture runners replay the same assertions in a
 fresh default-heap process. Ordinary tests never start Julia; fixture regeneration
 is the explicit step documented in [oracle methodology](oracles.md#split-f₄-class-metadata).
+
+`test/f4-bad-class-metadata.test.ts` compares every characteristic-two and
+characteristic-three F₄ fixture and finite-field branch through the public API.
+It checks exact cyclic coefficients in the declared cyclotomic basis, Hermitian
+orthogonality, the regular-class series, S₃/D₈ structure and the complete
+35-local-system characteristic-two catalog. All paired-root permutations retain
+source character order and transport the relative B₂ Levi. Explicit bad
+Springer-fiber dimensions and available weighted diagrams are checked separately.
+Generic records reject fields that require another characteristic branch.
+Both installed runners use the same exact assertions in a fresh process;
+class-only tests block Weyl, Green, ICC and value builders. Existing F₄ good
+fixtures and their Alvis–Carter controls are retained.

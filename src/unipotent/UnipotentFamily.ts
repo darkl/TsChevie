@@ -30,7 +30,7 @@ export interface UnipotentClass {
    * Order of the component group A(u)=C_G(u)/C_G(u)^0 for this isogeny form.
    */
   readonly componentGroupOrder: number;
-  /** Whether the geometric component group is abelian; explicitly recorded for odd-characteristic Spin/half-spin and good-characteristic F4. */
+  /** Whether the geometric component group is abelian; explicitly recorded for odd-characteristic Spin/half-spin and split F4. */
   readonly componentGroupIsAbelian?: boolean;
   /**
    * Cyclic invariant factors when an abelian structure is implemented. Empty means trivial;
@@ -39,7 +39,7 @@ export interface UnipotentClass {
   readonly componentGroupInvariantFactors?: readonly number[];
   /**
    * Cyclic invariant factors of Z(A(u)), including nonabelian component groups.
-   * Recorded for odd-characteristic Spin/half-spin and good-characteristic F4; empty means trivial.
+   * Recorded for odd-characteristic Spin/half-spin and split F4; empty means trivial.
    */
   readonly componentGroupCenterInvariantFactors?: readonly number[];
   /** Even Jordan blocks with epsilon=0 in characteristic-two B/C/D, one entry per paired block; absent otherwise. */
@@ -153,7 +153,7 @@ export interface ValueRowParameters {
 export interface UnipotentFamily<P = ValuePolynomial> {
   readonly geometricClasses: readonly UnipotentClass[];
   readonly classMetadata?: UnipotentClassMetadata;
-  /** Field-aware metadata preserving full geometric indices; implemented for split/unitary A, odd-characteristic Spin/half-spin forms, triality and good-characteristic F4. */
+  /** Field-aware metadata preserving full geometric indices; implemented for split/unitary A, odd-characteristic Spin/half-spin forms, triality and split F4. */
   classMetadataAt?(field: FiniteField): UnipotentClassMetadata;
   /** Select table operations, optionally fixing a finite-field branch while keeping the polynomial variable formal. */
   valueProvider(field?: FiniteField): UnipotentValueProvider<P>;

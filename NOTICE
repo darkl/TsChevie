@@ -36,6 +36,6 @@ Triality preferred Weyl characters, fake degrees, Fourier families and Springer
 restrictions follow src/tbl/weyl3d4.jl, retaining (C) The Chevie Team 1994-2001,
 Frank Luebeck and Jean Michel, under the same Chevie.jl MIT license.
 
-Split good-characteristic F4 class data and the Springer correspondence follow
+Split F4 class data and the Springer correspondence follow
 src/tbl/weylf4.jl and src/Ucl.jl, attributed to Meinolf Geck and Jean Michel,
 Copyright (C) 1994-2012 The Chevie Team, under the same Chevie.jl MIT license.

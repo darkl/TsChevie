@@ -223,11 +223,18 @@ it('serves class-only metadata without Weyl tables, Green factors, ICC or values
   }
 });
 
-it('validates good defining characteristics and compatible prime-power fields', () => {
+it('selects defining-characteristic data and validates compatible prime-power fields', () => {
   const generic = api.unipotentClasses(api.rootdatum('F4'));
 
   for (const p of [2, 3]) {
-    expect(() => api.unipotentClasses(api.rootdatum('F4'), p)).toThrow(/good characteristic/);
+    const bad = api.unipotentClasses(api.rootdatum('F4'), p);
+    let expected = 28;
+
+    if (p === 2) {
+      expected = 35;
+    }
+
+    expect(bad.rationalClassCounts(p).reduce((sum, n) => sum + n, 0)).toBe(expected);
   }
 
   for (const q of [4, 9]) {

@@ -84,6 +84,12 @@ import {
 
 const checks = [
   {
+    name: 'f4-bad-class-metadata',
+    source: `import * as f4BadAPI from 'tschevie';
+import { verifyF4BadClassFixtures } from './fixtures/verify-f4-bad-class-metadata.mjs';
+console.log('Installed bad-characteristic F4 class metadata passed: ' + JSON.stringify(verifyF4BadClassFixtures(f4BadAPI)));`,
+  },
+  {
     name: 'f4-class-metadata',
     source: `import * as f4ClassAPI from 'tschevie';
 import { verifyF4ClassFixtures } from './fixtures/verify-f4-class-metadata.mjs';

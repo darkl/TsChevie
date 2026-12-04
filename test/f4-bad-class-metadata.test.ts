@@ -161,11 +161,35 @@ it('derives the S3 component characters from permutations and distinguishes the 
   expect(entry.components[a3].classSizes).toEqual(sizes);
   expect(entry.components[a3].characters).toEqual(values.map((row) => row.map((x) => [x, '0'])));
   const a2 = entry.classes.findIndex((c) => c.name === 'F4(a2)');
-  expect(entry.components[a2].elementOrderCounts).toEqual([
-    [1, 1],
-    [2, 5],
-    [4, 2],
-  ]);
+  const square = [];
+
+  for (let rotation = 0; rotation < 4; rotation++) {
+    for (const direction of [-1, 1]) {
+      square.push(Array.from({ length: 4 }, (_, i) => (rotation + direction * i + 4) % 4));
+    }
+  }
+
+  const compose = (left: readonly number[], right: readonly number[]): number[] =>
+    left.map((i) => right[i]);
+  const orders = new Map<number, number>();
+  const central = square.filter((g) =>
+    square.every((h) => compose(g, h).every((value, i) => value === compose(h, g)[i])),
+  );
+
+  for (const g of square) {
+    let power = [0, 1, 2, 3];
+    let order = 0;
+
+    do {
+      power = compose(power, g);
+      order++;
+    } while (power.some((value, i) => value !== i));
+
+    orders.set(order, (orders.get(order) ?? 0) + 1);
+  }
+
+  expect(central).toHaveLength(2);
+  expect(entry.components[a2].elementOrderCounts).toEqual([...orders].sort(([a], [b]) => a - b));
 });
 
 it('retains source-provided bad-characteristic dimensions and weighted-diagram dimensions where available', () => {
@@ -245,4 +269,30 @@ it('reads bad-characteristic metadata independently of Weyl, Green, ICC and valu
   } finally {
     vi.restoreAllMocks();
   }
+});
+
+it('requires the defining characteristic before field descent and rejects incompatible fields', () => {
+  const group = api.rootdatum('F4');
+  const generic = api.unipotentClasses(group);
+  expect(generic.classes).toHaveLength(16);
+
+  for (const p of [2, 3]) {
+    expect(() => generic.springerSeriesAt(p)).toThrow(/characteristic-specific/);
+    expect(() => generic.rationalClassesAt(p ** 2)).toThrow(/characteristic-specific/);
+    const uc = api.unipotentClasses(group, p);
+    let other = 2;
+
+    if (p === 2) {
+      other = 3;
+    }
+
+    expect(() => uc.springerSeriesAt(other)).toThrow(/recorded characteristic/);
+    expect(() => uc.rationalClassNamesAt(other ** 2)).toThrow(/recorded characteristic/);
+    expect(() => uc.rationalClassesAt(6)).toThrow(/prime power/);
+    expect(() => api.greenTable(uc)).toThrow(/F4 value tables/);
+    expect(() => api.unipotentValues(uc)).toThrow(/F4 value tables/);
+    expect(() => api.iccTable(uc)).toThrow(/ICC/);
+  }
+
+  expect(() => api.unipotentClasses(group, 4)).toThrow(/prime/);
 });

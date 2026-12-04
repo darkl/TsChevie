@@ -423,3 +423,13 @@ derive S₄ characters and the two S₃-quotient reflection traces; the
 is cited for the convention, with no paper text or table transplanted. The
 [exact fixture inventory](oracles.md#split-f₄-class-metadata) records the complete
 metadata and its explicit generation step.
+
+The characteristic-two and characteristic-three F₄ metadata use those same MIT
+`weylf4.jl`/`Ucl.jl` sources and notices. Shared exporter helpers retain geometric
+indices and derive cyclic centers from exact source class sizes and element
+orders. Component coefficients are serialized algebraically in the declared
+Q(ζ₃) or Q(i) power basis. The characteristic-two rational count 35 is also
+verified by [Geck, §4.1](https://link.springer.com/article/10.1007/s00013-023-01879-6),
+citing Shinoda's Theorem 2.1. No paper table or code is transplanted. The
+[bad-characteristic inventory](oracles.md#split-f₄-class-metadata-in-bad-characteristic)
+tracks exact native output and independent cyclic/component controls.
