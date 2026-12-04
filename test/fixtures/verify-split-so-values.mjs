@@ -30,6 +30,11 @@ export function verifySplitSOInventory(api, fixture) {
     splitSOValueCases,
   );
 
+  // The four views repeat literal polynomials in the fixed (1,i) basis.
+  // Reuse exact normalization within this pass, while comparing every cell.
+  // A new pass rebuilds the cache so subsequent fixture mutations are rechecked.
+  const normalized = new Map();
+
   for (const entry of fixture.cases) {
     assert.equal(entry.family, 'so');
     assert.equal(entry.cyclotomicOrder, 4);
@@ -46,7 +51,15 @@ export function verifySplitSOInventory(api, fixture) {
     for (const key of ['green', 'unipotent', 'localGreen', 'localUnipotent']) {
       for (const row of entry[key]) {
         for (const terms of row) {
-          assert.deepEqual(terms, canonicalUnitaryPolynomial(api, terms, entry));
+          const polynomialKey = JSON.stringify(terms);
+          let canonical = normalized.get(polynomialKey);
+
+          if (canonical === undefined) {
+            canonical = canonicalUnitaryPolynomial(api, terms, entry);
+            normalized.set(polynomialKey, canonical);
+          }
+
+          assert.deepEqual(terms, canonical);
           assert(terms.every(([e, c]) => e % 2 === 0 && c[1] === '0'));
         }
       }

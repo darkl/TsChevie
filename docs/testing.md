@@ -167,3 +167,11 @@ The first construction blocks both value-row paths, then checks shared factors
 in both ICC-first and Green-first order. Fast CI and both installed runners
 retain the whole inventory in a separate default-heap process; the installed
 unitary guide example and strict declarations check both public namespaces.
+
+The split-SO inventory validates canonical coefficients in all four stored
+table views. Its normalization cache is local to one validation call and keyed by literal
+polynomial content; every cell still checks canonical coefficients, even
+exponents in v=√q and a zero imaginary coordinate. Mutation regressions
+exercise noncanonical fractions, odd exponents and imaginary coefficients.
+The large inventory test has an explicit 60-second timeout for coverage runs;
+the global test timeout and default fast selection are unchanged.

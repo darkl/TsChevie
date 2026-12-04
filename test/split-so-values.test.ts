@@ -13,6 +13,32 @@ const fixture = JSON.parse(
 
 it('pins full split SO tables and canonical exact coefficient conventions', () => {
   verifySplitSOInventory(api, fixture);
+}, 60000);
+
+it('rechecks repeated terms and rejects noncanonical fractions, half powers and imaginary coefficients', () => {
+  const terms: Array<[number, [string, string]]> = [[0, ['1', '0']]];
+  const repeated = {
+    ...fixture,
+    cases: fixture.cases.map((entry) => ({
+      ...entry,
+      green: [[terms, terms]],
+      unipotent: [[terms]],
+      localGreen: [[terms]],
+      localUnipotent: [[terms]],
+    })),
+  };
+
+  verifySplitSOInventory(api, repeated);
+  terms[0][1][0] = '2/2';
+  expect(() => verifySplitSOInventory(api, repeated)).toThrow();
+
+  terms[0][1][0] = '1';
+  terms[0][0] = 1;
+  expect(() => verifySplitSOInventory(api, repeated)).toThrow();
+
+  terms[0][0] = 0;
+  terms[0][1][1] = '1';
+  expect(() => verifySplitSOInventory(api, repeated)).toThrow();
 });
 
 for (const entry of fixture.cases) {
