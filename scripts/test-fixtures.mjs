@@ -1,8 +1,5 @@
-import { writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import { fixtureFiles } from '../test/fixtures/verify.mjs';
-import { run } from './package-consumer.mjs';
-import { withInstalledFixtures } from './fixture-consumer.mjs';
+import { runInstalledFixtureBatches } from './fixture-consumer.mjs';
 
 // Each consumer imports the installed package and the copied oracle helpers.
 const imports = `
@@ -794,20 +791,4 @@ console.log(
   })),
 ];
 
-await withInstalledFixtures(async (consumer) => {
-  // Keep one package installation, but let process exit release every parsed
-  // fixture and memoized mathematical object before the next complete sweep.
-  // Each child uses Node's default heap and the complete oracle inventory.
-  for (const { name, source } of checks) {
-    const entry = join(consumer, `check-${name}.mjs`);
-    await writeFile(entry, imports + source);
-    console.log(`Checking installed fixtures: ${name}`);
-    run(process.execPath, [entry], {
-      cwd: consumer,
-      maxBuffer: 8 * 1024 * 1024,
-      stdio: 'inherit',
-    });
-  }
-
-  console.log(`All ${checks.length} installed fixture batches passed`);
-});
+await runInstalledFixtureBatches(checks, imports);

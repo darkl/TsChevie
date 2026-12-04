@@ -13,7 +13,10 @@ this command on Node 22 and 24. Routine tests use committed oracle fixtures;
 Julia is used by the explicit fixture-generation scripts.
 
 The representative manifest in `test/fixtures/representative.mjs` reuses the
-full sweep's comparison helpers. It covers every current value family,
+full sweep's comparison helpers. Fast and exhaustive installed replays share
+`scripts/fixture-consumer.mjs`: one package installation, serial default-heap
+Node processes, and cache release at each process exit. Fast value comparisons
+and standalone unitary character comparisons use separate processes. It covers every current value family,
 rational and local-system columns, cyclotomic and half-power coefficients,
 isogeny controls, defining-characteristic branches, and split/unitary field branches.
 `vitest.fast.config.ts` selects the ordinary unit tests and omits the large
@@ -71,9 +74,8 @@ comparison with:
 npm run check:full
 ```
 
-This is the exhaustive CI entry point. Once this workflow configuration is on
-the default branch, choose **CI**, **Run workflow**, and the **exhaustive** suite
-in GitHub Actions. A manual **fast** suite is also available. GitHub documents
+This is the exhaustive CI entry point. In GitHub Actions choose **CI**,
+**Run workflow**, and the **exhaustive** suite. A manual **fast** suite is also available. GitHub documents
 [manual workflow dispatch](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch),
 including ref selection. Full validation is useful periodically and before a release;
 its higher-rank symbolic tables take substantially longer than the default checks.

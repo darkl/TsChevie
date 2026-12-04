@@ -1,0 +1,47 @@
+// Type-A degree and Ennola conventions follow MIT Chevie.jl tbl/weyla.jl and tbl/weyl2a.jl.
+// Frank Luebeck & Jean Michel (C) 1992--2001; Jean Michel & Goetz Pfeiffer (C) 1994-2001.
+// Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import { LaurentPolynomial } from '../algebra/LaurentPolynomial.js';
+import { Rational } from '../algebra/Rational.js';
+import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
+import { partitionStatistic } from './SymmetricCharacters.js';
+
+/** The smallest and largest exponents of the type-A hook-degree polynomial. */
+export interface TypeADegreeBounds {
+  readonly a: number;
+  readonly A: number;
+}
+
+/**
+ * Compute a=n(lambda) and A=n(n-1)/2-sum binomial(lambda_i,2) for a decreasing
+ * partition lambda of n. These bounds also fix the two unitary Ennola signs.
+ */
+export function typeADegreeBounds(partition: readonly number[]): TypeADegreeBounds {
+  const n = partition.reduce((sum, part) => sum + part, 0);
+  const a = partitionStatistic(partition);
+  const A = (n * (n - 1)) / 2 - partition.reduce((sum, part) => sum + (part * (part - 1)) / 2, 0);
+
+  return Object.freeze({ a, A });
+}
+
+/**
+ * Apply (-1)^signExponent times P(-q) to an integral type-A degree or Green
+ * polynomial. The sign exponent is an integer a/A-value; q stays formal.
+ * Shared value and character callers supply integral coefficients, including
+ * rational-domain polynomials with denominator one.
+ * @throws RangeError if a coefficient is not integral.
+ */
+export function typeAEnnola(value: ValuePolynomial, signExponent: number = 0): LaurentPolynomial {
+  return new LaurentPolynomial(
+    value.coefficients.map((coefficient, i) => {
+      const c = Rational.of(coefficient).toBigInt();
+
+      if ((value.valuation + i + signExponent) % 2 === 0) {
+        return c;
+      }
+
+      return -c;
+    }),
+    value.valuation,
+  );
+}

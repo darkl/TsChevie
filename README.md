@@ -3,8 +3,9 @@
 TsChevie is a TypeScript library for computational Lie theory, inspired by
 [CHEVIE](https://github.com/jmichel7/Chevie.jl). Finite Coxeter groups and
 integral root data provide the foundations, including isogenies and Frobenius
-actions. Computations include exact Green functions and unipotent character
-values for finite groups of Lie type. The package has no runtime dependencies.
+actions. Computations include unipotent class and character records, exact
+Green functions and character values for finite groups of Lie type. The package
+has no runtime dependencies.
 
 ## Quick start
 
@@ -49,26 +50,28 @@ are exact polynomials in q; specialization returns `bigint` values.
 Import the complete API from `tschevie`, or choose a subpath. Each namespace
 includes ESM exports and TypeScript declarations with editor documentation.
 
-| Namespace            | Contents                                                             | Selected exports                                                           |
-| -------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `tschevie`           | Complete public API                                                  | All exports below                                                          |
-| `tschevie/coxeter`   | Finite Coxeter groups, roots, words and Bruhat order                 | `Coxeter`, `cartanmat`, `allwords`, `bruhat`                               |
-| `tschevie/rootdata`  | Paired integral lattices, isogenies and Frobenius actions            | `rootdatum`, `RootDatum`, `spets`, `IntegerLattice`                        |
-| `tschevie/unipotent` | Geometric classes, character records, value tables and exact scalars | `unipotentClasses`, `unipotentCharacters`, `greenTable`, `unipotentValues` |
+| Namespace            | Contents                                                             |
+| -------------------- | -------------------------------------------------------------------- |
+| `tschevie`           | Complete public API                                                  |
+| `tschevie/coxeter`   | Finite Coxeter groups, roots, words and Bruhat order                 |
+| `tschevie/rootdata`  | Paired integral lattices, isogenies and Frobenius actions            |
+| `tschevie/unipotent` | Geometric classes, character records, value tables and exact scalars |
 
 ## Coverage and conventions
 
 The [coverage table](docs/coverage.md#implemented-and-verified) records specific
 families, isogenies, characteristics, tested ranks and scalar domains.
 The [class metadata matrix](docs/unipotent-data.md#coverage-matrix) distinguishes
-class records, character records and ICC data. Classical algorithms are
-rank-general; complete tables grow rapidly with rank.
+class records, character records and ICC data. Implemented family algorithms
+are rank-general; the tables distinguish supported APIs and checked ranks.
+Complete value tables grow rapidly with rank.
 
-- [Root data](docs/root-data.md): lattice conventions, named forms and Frobenius.
-- [Green functions and unipotent values](docs/green-values.md): table axes,
-  field branches, rational scalars, half-powers and cyclotomic coefficients.
-- [Unipotent character records](docs/unipotent-characters.md): labels, degrees,
-  Harish–Chandra series and Fourier families.
+- [Root data](docs/root-data.md): lattice conventions, named forms including GSpin,
+  and Frobenius.
+- [Green functions and unipotent values](docs/green-values.md): split SL quotients,
+  central-torus descent, field branches and exact scalar domains.
+- [Unipotent character records](docs/unipotent-characters.md): split/unitary type A,
+  generic and fake degrees, actual/almost Harish–Chandra series and Fourier families.
 
 ## Develop and verify
 

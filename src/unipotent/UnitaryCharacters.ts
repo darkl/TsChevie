@@ -1,14 +1,13 @@
 // MIT Chevie.jl Uch.jl, Families.jl and tbl/weyl2a.jl conventions.
 // Frank Luebeck & Jean Michel (C) 1992--2001; Jean Michel & Goetz Pfeiffer (C) 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
-import { LaurentPolynomial } from '../algebra/LaurentPolynomial.js';
 import { freezeMatrix } from '../algebra/Matrix.js';
 import { Rational } from '../algebra/Rational.js';
-import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
 import { cartanmat } from '../coxeter/CartanFamilies.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
 import { bipartitions, type Bipartition } from './ClassicalSymbols.js';
+import { typeAEnnola } from './TypeADegrees.js';
 import { TypeACharacterProvider } from './TypeACharacters.js';
 import { unitaryCharacterName, unitaryPartitionData } from './UnitaryPartitions.js';
 import type {
@@ -21,23 +20,8 @@ import type {
 
 const cache = new Map<number, UnipotentCharacterProvider>();
 
-// The split hook degrees have integral coefficients. Ennola substitution and
-// a preferred-extension sign therefore stay in Z[q], without evaluating q.
-function signedEnnola(value: ValuePolynomial, signExponent: number): LaurentPolynomial {
-  return new LaurentPolynomial(
-    value.coefficients.map((coefficient, i) => {
-      const c = Rational.of(coefficient).toBigInt();
-
-      if ((value.valuation + i + signExponent) % 2 === 0) {
-        return c;
-      }
-
-      return -c;
-    }),
-    value.valuation,
-  );
-}
-
+// A staircase core carries the inducing cuspidal Frobenius phase.
+// BigInt preserves the parity of its quartic exponent at every rank.
 function coreEigenvalue(core: number): RootOfUnity {
   const d = BigInt(core);
   const exponent = ((d - 1n) * d * (d + 1n) * (d + 2n)) / 8n;
@@ -68,13 +52,15 @@ function unitaryData(group: RootDatum): UnipotentCharacterProvider {
       Object.freeze({
         ...c,
         name: unitaryCharacterName(c.parameter.parts),
-        degree: signedEnnola(c.degree, c.A),
-        fakeDegree: signedEnnola(c.fakeDegree, c.a),
+        degree: typeAEnnola(c.degree, c.A),
+        fakeDegree: typeAEnnola(c.fakeDegree, c.a),
         frobeniusEigenvalue: coreEigenvalue(parameters[i].core),
       }),
     ),
   );
 
+  // The 2-core selects actual induction series; the normalized quotient
+  // supplies relative Weyl-character order within each series.
   const cores = [...new Set(parameters.map((p) => p.core))].sort((a, b) => a - b);
   const harishChandraSeries: readonly UnipotentHarishChandraSeries[] = Object.freeze(
     cores.map((core) => {

@@ -40,6 +40,7 @@ character degree.
 | `harishChandraSeries`       | Relative Cartan matrix and rank, cuspidal Levi/name/eigenvalue, Hecke parameter exponents and global character indices     |
 | `almostHarishChandraSeries` | Almost-character series with their relative simple-root Frobenius; identity is implicit when `relativeFrobenius` is absent |
 | `families`                  | Lusztig family names, local labels, exact rational Fourier blocks, global character indices and special/cospecial indices  |
+| `coset`                     | Original supplied Frobenius coset, including its ambient central action                                                    |
 | `group`                     | Full input root datum, including its integral lattices and central directions                                              |
 
 All arrays and records are immutable. Indices are zero based. A family's
@@ -128,7 +129,8 @@ immutable.
 
 `UnitaryPartitions.ts` shares the 2-core/2-quotient label conventions with the
 unitary value provider. `UnitaryCharacters.ts` uses the exact split hook
-polynomials directly. The standalone constructor performs no class, Weyl
+polynomials directly. `TypeADegrees.ts` supplies the common a/A statistics and
+exact signed Ennola substitution for character and value computation. The standalone constructor performs no class, Weyl
 character-table or Green-table computation; tests block those value dependencies
 while computing U₁₆.
 

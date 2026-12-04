@@ -3,13 +3,14 @@
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 // Generic degrees are computed independently from the type A hook formula.
 import { partitionName } from './PartitionNames.js';
+import { typeADegreeBounds } from './TypeADegrees.js';
 import { typeAOrderProduct } from './TypeAProducts.js';
 import { ONE, q } from '../algebra/LaurentPolynomial.js';
 import { freezeMatrix } from '../algebra/Matrix.js';
 import { Rational } from '../algebra/Rational.js';
 import { cartanmat } from '../coxeter/CartanFamilies.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
-import { integerPartitions, partitionStatistic } from './SymmetricCharacters.js';
+import { integerPartitions } from './SymmetricCharacters.js';
 import type {
   RootOfUnity,
   UnipotentCharacter,
@@ -55,9 +56,8 @@ function characterData(n: number): UnipotentCharacterProvider {
         }
       }
 
-      const a = partitionStatistic(parts);
+      const { a, A } = typeADegreeBounds(parts);
       const degree = numerator.divExact(denominator).mul(q.pow(a));
-      const A = (n * (n - 1)) / 2 - parts.reduce((sum, part) => sum + (part * (part - 1)) / 2, 0);
       let name = partitionName(parts);
 
       if (n === 1) {

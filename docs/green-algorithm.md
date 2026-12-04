@@ -246,6 +246,9 @@ has trivial A₁ diagram action and uses the split matrix. For the unipotent row
 by a partition λ, the multiplier is (−1)^A(λ), where
 A(λ)=n(n−1)/2−Σᵢ λᵢ(λᵢ−1)/2. This gives the positive generic degree under
 Ennola substitution, including the U₁₀ cuspidal partition `(4,3,2,1)`.
+`TypeADegrees.ts` provides these a/A statistics and the exact signed
+substitution for both the value provider and standalone character records.
+Their different generic/fake signs remain explicit at the call sites.
 
 For either convention and a central character of order d, put m=n/d. The local-system supports are
 the partitions dμ. The relative type-A Green entry is multiplied by

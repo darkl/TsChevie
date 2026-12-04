@@ -840,6 +840,8 @@ function exactGreenTable(
  * nonprincipal series; its unipotent values inflate along the adjoint class fusion.
  * Columns are rational unipotent classes; rowNames, columnNames and classes identify both axes.
  * options.fieldSize selects a type A/Spin central-character branch without substituting q.
+ * Type-D central-torus extensions use the connected-central quotient for table values
+ * and class sizes; uc retains the original root datum and full Frobenius coset.
  * Odd-characteristic half-spin values inflate from PSO, retaining the quotient
  * rational-class splitting and any kernel-preserving D4 diagram action.
  * G2 options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.
@@ -978,6 +980,8 @@ export function greenTable(
  * its unipotent values inflate from PSO along the labeled adjoint class fusion.
  * Odd-characteristic half-spin values inflate from PSO, retaining the quotient
  * rational-class splitting and any kernel-preserving D4 diagram action.
+ * Type-D central-torus extensions inherit the connected-central quotient's table,
+ * retaining the caller's root datum and ambient Frobenius in uc.
  * Split type A unipotent rows repeat the principal values on each rational constituent;
  * nonprincipal cyclic Springer blocks have hc=0 and contribute zero to these restrictions.
  * G2 options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.

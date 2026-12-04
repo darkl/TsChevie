@@ -57,11 +57,12 @@ integral change of ambient basis preserving the paired roots and coroots.
 
 ## Unipotent character records
 
-`unipotentCharacters` and `UnipotentCharacters` expose rank-general split and unitary type A
-character labels and partition parameters, exact generic/fake degrees,
-a/A-values, Frobenius eigenvalues, actual/almost Harish–Chandra series and singleton
-Fourier families. Unitary families retain their exact Fourier signs. All isogenies and central-torus extensions with one type A
-component are supported; split tori provide the trivial-character boundary.
+`unipotentCharacters` and `UnipotentCharacters` expose rank-general split and
+unitary type A records: character labels, partition parameters, exact generic
+and fake degrees, a/A-values, Frobenius eigenvalues, actual/almost
+Harish–Chandra series and singleton Fourier families. Unitary families retain
+their exact Fourier signs. All isogenies and central-torus extensions with one
+type A component are supported; tori provide the trivial-character boundary.
 
 Thirty committed Julia cases compare 635 character records, 1,270 polynomials
 and 28,536 nonzero exact coefficients through the installed API. The input
@@ -145,6 +146,10 @@ records for the A₁ boundary and its isogeny controls.
 the preferred Weyl basis, Fourier matrix and class metadata.
 `unitary-values.json` adds 68 complete branch records in a declared cyclotomic
 power basis, with exact half-integral exponents and full row/column labels.
+The split SL and intermediate-isogeny tables use `split-a-center-values.json`;
+`gspin-values.json` checks the actual connected-central quotients. Their
+[oracle sections](oracles.md) record exact generation and comparison methods.
+Standalone character fixtures have their own inventory above.
 Every file records the pinned upstream revision, case parameters and row/column
 conventions. Rational signs and denominators are normalized; exponents are
 sorted and zeros omitted. Q(ζ₃) coefficients use the declared exact basis and
@@ -154,23 +159,33 @@ not start Julia. See [fixture instructions](oracles.md).
 
 ## Rank-generic type A
 
-The type A solver has no fixed degree cap. Partition enumeration and the exact
-Murnaghan–Nakayama/Lusztig–Shoji computation use the degree as data. The connected
-center and safe field-size requirements are unchanged; complete table costs
-grow with the partition number. The measured live range extends through degree
-10, with full generic and q=2,3 tables for GL9 and PGL10: six extra cases,
-54 comparisons and 16,200 exact entries. S9 character orthogonality and the full
-PGL9 table's independent invariants are unit regressions.
+The type A solver uses the natural representation degree as data. Partition
+enumeration and the exact Murnaghan–Nakayama/Lusztig–Shoji computation have
+no fixed degree cap; complete table costs grow with the partition number.
+GL/PGL and connected-center extensions have one column per Jordan partition.
+SL and intermediate quotients retain their cyclic rational-class splitting,
+selected by the integral root quotient and q−1. The value guide explains
+[field branches and geometric components](green-values.md#split-type-a-and-disconnected-centers).
 
-The fixed driver is `scripts/oracles/type-a-family.jl`, compared through an
-installed package with `node scripts/compare-type-a-family-parity.mjs <file>`.
-It runs in the same loaded reference process as the original type A checks.
+The original higher-degree controls cover generic and q=2,3 tables for GL₉
+and PGL₁₀: six cases, 54 comparisons and 16,200 exact entries. S₉ character
+orthogonality and the PGL₉ table's independent invariants remain regressions.
+The split-SL fixtures extend exact labeled comparisons through degree 10,
+including defining characteristics dividing the center and surviving
+nonprincipal blocks in intermediate quotients. Unitary value and standalone
+character records have separate capability rows and oracle inventories.
+
+`scripts/oracles/type-a-family.jl` generates the original GL/PGL controls;
+`node scripts/compare-type-a-family-parity.mjs <file>` checks a saved stream
+through the installed package. The [oracle guide](oracles.md) records the
+other explicit type-A fixture commands. Ordinary tests use committed data.
 
 ## Rank-generic split B/C
 
 B/C providers supply signed Weyl characters, Springer data, component character
-expansions and classical Fourier families to the shared Green kernel. There is
-no fixed-rank provider or table ladder. The measured scope includes B₂–B₆,
+expansions and classical Fourier families to the shared Green kernel. The
+following measurements concern connected-center odd-characteristic B/C.
+The measured scope includes B₂–B₆,
 C₂–C₇, and CSP₄/CSP₆ with split central tori. B₄ and B₅ exercise nonprincipal
 Springer series of relative ranks zero and one; C₆ exercises a nonprincipal
 series. Complete symbolic matrices, rational class indices and sizes agree
@@ -178,8 +193,9 @@ with pinned Chevie.jl; numeric q=3,5,27,49 supplement the coefficient checks.
 The q=49 cases are outside the interpolation samples. Rank-two q=3 matrices,
 exact signed-character and Fourier orthogonality, independent Steinberg and
 trivial-character identities, flag counts, and total unipotent counts are
-regression tests. Ranks beyond B₆/C₇, characteristic 2, other disconnected centers
-and twisted values remain outside measured TypeScript coverage.
+regression tests. Sp, Spin and characteristic-two values have separate
+capability rows and fixture inventories; these measurements concern the
+connected-center split case.
 
 The 55 B/C cases are committed in `test/fixtures/oracles/classical-bc.json`.
 The unit suite and an isolated installed-package consumer compare 19,319
@@ -475,8 +491,9 @@ the corresponding TypeScript overloads retain these return kinds.
 `spets(W, F0)` normalizes to the positive chamber. Its `.F` is the unscaled
 finite-order part on row vectors in X; `.phi` is its forward root permutation.
 `actCharacter(x)` is `x*F`, `actCocharacter(y)` is `y*F^-T`, and
-`Frobenius(WF)(i)` uses the **inverse** of `.phi`. The Frobenius helper currently
-acts on root indices; character and conjugacy-class dispatch is deferred.
+`Frobenius(WF)(i)` uses the **inverse** of `.phi` on root indices. Supported
+value and character providers read the full coset directly; each API's
+Frobenius coverage is recorded in its capability table.
 
 Inputs and matrix outputs use safe integer numbers. Lattice arithmetic and
 quotient torsion use bigint; fundamental weights use exact `Rational` values.

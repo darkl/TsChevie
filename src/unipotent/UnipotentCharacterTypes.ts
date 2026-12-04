@@ -29,7 +29,7 @@ export interface UnipotentCharacter {
   readonly parameter: UnipotentCharacterParameter;
   /** Generic character degree in q, retaining exact rational coefficients. */
   readonly degree: ValuePolynomial;
-  /** Degree of the corresponding almost character, in CHEVIE's fake-degree indexing. */
+  /** Signed fake-degree polynomial in CHEVIE's almost-character indexing and preferred Frobenius extension. */
   readonly fakeDegree: ValuePolynomial;
   /** Lowest exponent of the nonzero generic degree, Lusztig's a-value. */
   readonly a: number;
@@ -61,7 +61,7 @@ export interface UnipotentHarishChandraSeries {
 
 /** A Lusztig family and its exact rational Fourier block. */
 export interface UnipotentCharacterFamily {
-  /** CHEVIE family identifier, such as C_1 for a singleton. */
+  /** CHEVIE family identifier, such as C_1 or C'_1 for a signed singleton. */
   readonly name: string;
   /** Global zero-based character indices specifying the Fourier row and column order. */
   readonly characterIndices: readonly number[];

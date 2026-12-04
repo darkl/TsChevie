@@ -1,11 +1,33 @@
-import { cp } from 'node:fs/promises';
+import { cp, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { repository, withInstalledPackage } from './package-consumer.mjs';
+import { repository, run, withInstalledPackage } from './package-consumer.mjs';
 
 /** Install the package and copy its complete independent test oracle directory. */
 export async function withInstalledFixtures(action) {
   await withInstalledPackage(async (consumer) => {
     await cp(join(repository, 'test/fixtures'), join(consumer, 'fixtures'), { recursive: true });
     await action(consumer);
+  });
+}
+
+/**
+ * Run named exact-fixture programs serially against one installed package.
+ * Each fresh Node process uses the default heap and releases every parsed fixture
+ * and mathematical cache at exit. A common import prefix can serve full sweeps.
+ */
+export async function runInstalledFixtureBatches(checks, imports = '') {
+  await withInstalledFixtures(async (consumer) => {
+    for (const { name, source } of checks) {
+      const entry = join(consumer, `check-${name}.mjs`);
+      await writeFile(entry, imports + source);
+      console.log(`Checking installed fixtures: ${name}`);
+      run(process.execPath, [entry], {
+        cwd: consumer,
+        maxBuffer: 8 * 1024 * 1024,
+        stdio: 'inherit',
+      });
+    }
+
+    console.log(`All ${checks.length} installed fixture batches passed`);
   });
 }

@@ -1,17 +1,15 @@
 # Green functions and unipotent values
 
 Use `rootdatum` → `unipotentClasses` → `greenTable` or `unipotentValues`.
-The class-record step is optional for both symbolic and numeric calls. The API supports split and
-unitary A across isogenies, split B/C/D across isogenies in
-characteristic 2, connected-center B/C/D and split Sp/SL₂ in odd characteristic,
-odd-characteristic split SO, Spin B, split/order-two Spin D, half-spin and ²D with connected center or SO, characteristic-two ²D₄/²D₅/²D₆/²D₇/²D₈ across isogenies,
-³D₄ and ³D₄sc,
-and split G₂ in every characteristic, using the cyclotomic entry points in
-characteristic 3. A connected center means that the integral
-quotient X/rootLattice has no torsion. Type-D central torus extensions, including standard even GSpin,
-retain their full input datum and use the connected central quotient for values
-and class sizes; its [quotient conventions](#central-torus-extensions-of-type-d)
-also cover nontrivial central Frobenius.
+Both table functions also accept the group or Frobenius coset directly. The
+[coverage table](coverage.md#implemented-and-verified) distinguishes families,
+isogenies, characteristics and exact scalar domains for each API.
+
+This guide explains table axes, symbolic field branches and scalar choices.
+Its family sections cover [split SL quotients](#split-type-a-and-disconnected-centers),
+[unitary groups](#unitary-groups-and-field-branches) and the connected-central
+descent used by even GSpin. Class-record metadata and standalone character
+records have their own [API matrix](unipotent-data.md#coverage-matrix).
 
 ## Central torus extensions of type D
 

@@ -91,6 +91,10 @@ const cache = new WeakMap<RootDatum | RootDatumCoset, UnipotentCharacters>();
  * Return immutable, cached split/unitary type A characters for a root datum, Frobenius coset or Coxeter group.
  * Exact degree polynomials can be evaluated at any integer with degree.evaluate(q).
  * Character, family and Harish–Chandra indices are zero based in CHEVIE order.
+ * harishChandraSeries and almostHarishChandraSeries are distinct structures.
+ * Unitary generic and fake degrees use (-1)^A D(-q) and (-1)^a D(-q), respectively,
+ * where D is the split hook polynomial; fake degrees use the preferred Frobenius extension.
+ * Construction uses partition data independently of class and Green-table computation.
  * @throws RangeError for other families, multiple semisimple components or unsupported Frobenius actions.
  * @example unipotentCharacters(rootdatum("u", 10)).harishChandraSeries.map(s => s.characterIndices.length); // [36,5,1]
  * @example unipotentCharacters(rootdatum("gl", 3)).characters[1].degree.toString(); // "q^2 + q"
