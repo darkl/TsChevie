@@ -114,7 +114,13 @@ export function verifyICCAInventory(fixture) {
   }
 }
 
-export function verifyICCACase(api, entry, input = iccAInput(api, entry), options = {}) {
+export function verifyICCACase(
+  api,
+  entry,
+  input = iccAInput(api, entry),
+  options = {},
+  classFields,
+) {
   assert.equal(typeof api.iccTable, 'function', 'ICC entry point is unavailable');
   const uc = api.unipotentClasses(input, entry.characteristic);
   const t = api.iccTable(uc, entry.series, options);
@@ -129,7 +135,12 @@ export function verifyICCACase(api, entry, input = iccAInput(api, entry), option
   assert.deepEqual(t.group.simpleroots, entry.simpleRoots);
   assert.deepEqual(t.group.simplecoroots, entry.simpleCoroots);
   assert.deepEqual(t.coset?.F ?? identity(t.group.rank), entry.F);
-  assert.deepEqual(t.uc.classes, entry.geometricClasses);
+  if (classFields === undefined) {
+    assert.deepEqual(t.uc.classes, entry.geometricClasses);
+  } else {
+    const project = (c) => Object.fromEntries(classFields.map((key) => [key, c[key]]));
+    assert.deepEqual(t.uc.classes.map(project), entry.geometricClasses.map(project));
+  }
   for (const key of [
     'classPartitions',
     'relativeRank',
