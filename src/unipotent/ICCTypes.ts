@@ -18,6 +18,8 @@ export interface ICCTableOptions {
    * Prime-power q used to select stable central characters: d divides q-1 in
    * split A and q+1 in unitary A. Matrices remain symbolic in q. Omission uses
    * CHEVIE's formal q=1 catalog, including every geometric series in split A.
+   * Split B/C catalogs are fixed within their characteristic branch; a constructor
+   * field is validated against that branch while the matrices remain symbolic.
    */
   readonly fieldSize?: number | bigint;
 }

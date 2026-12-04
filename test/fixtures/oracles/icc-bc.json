@@ -6,7 +6,7 @@
     "revision": "a0a6890387c924be4e12cf6857c9ede87456be10",
     "url": "https://github.com/darkl/Chevie.jl/tree/a0a6890387c924be4e12cf6857c9ede87456be10",
     "license": "MIT",
-    "notice": "Copyright (c) 2025 Jean Michel and contributors. Frank Luebeck & Jean Michel (C) 1992-2001."
+    "notice": "Copyright (c) 2025 Jean Michel and contributors. Jean Michel & Goetz Pfeiffer (C) 1994-2012."
   },
   "generator": "scripts/oracles/icc-bc.jl",
   "polynomialSchema": "chevie-exact-laurent-v1",

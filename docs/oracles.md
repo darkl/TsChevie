@@ -1214,3 +1214,38 @@ A warm process can include `scripts/oracles/icc-unitary-a.jl` and capture its
 output for the explicit importer. Normal tests, fast CI and both installed
 fixture runners use the committed file, in an isolated default-heap process,
 without starting Julia.
+
+## Split B/C ICC matrices
+
+`test/fixtures/oracles/icc-bc.json` records literal `ICCTable` output from the
+pinned public MIT Chevie.jl revision for PSO/SO/Spin and Sp/PSp/CSp. All three
+matrices P, L and omega are compared coefficient by coefficient in the shared
+canonical Laurent schema. Each record retains the integral roots/coroots,
+characteristic, support dimensions, local systems, relative Cartan matrix,
+Levi subset, equal-dimension blocks and literal row/column labels.
+The exporter independently recomputes the determinant-twisted fake-degree sum
+and checks `transpose(P)*L*P == omega` over exact polynomials.
+
+The [coverage inventory](coverage.md#intersection-cohomology-matrices) gives
+the checked ranks and matrix totals. Higher-rank selections explicitly include
+every nonprincipal series. Both odd and even characteristic are represented,
+including a defining-prime control, a central-torus product, a paired integral
+shear and reordered simple roots. Finite-field specializations supplement the
+full coefficient assertions.
+
+For odd Spin B, nonfaithful local systems pull back from SO; the unique faithful
+Clifford row is appended on covered supports. Both those geometric indices and
+the source's original indices and labels are stored. The `(9,5,1)` Spin₁₅ control
+has geometric Q₈ while the source gives D₈ element orders. These ordinary
+character tables agree; the [ICC guide](icc.md#split-bc-series) states the
+verified coefficient and component conventions separately.
+
+```sh
+CHEVIE_JULIA_PROJECT=/path/to/pinned/Chevie.jl npm run fixtures:icc-bc
+npm run fixtures:icc-bc -- --from /path/to/icc-bc.ndjson
+npm test -- test/icc-bc.test.ts
+```
+
+The exporter reuses identical source ICC blocks across isogenies. A warm Julia
+process can include `scripts/oracles/icc-bc.jl` and capture its output for the
+explicit importer. Routine tests and CI read the committed fixture without Julia.

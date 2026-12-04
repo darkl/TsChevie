@@ -13,7 +13,12 @@ import type {
   NumericICCTable,
 } from './ICCTypes.js';
 import { typeAICCProvider } from './TypeAICC.js';
-import { UnipotentClasses, unipotentClasses, type ValueInput } from './UnipotentValues.js';
+import {
+  familyICCProvider,
+  UnipotentClasses,
+  unipotentClasses,
+  type ValueInput,
+} from './UnipotentValues.js';
 
 type ICCProvider = (
   uc: UnipotentClasses,
@@ -23,6 +28,8 @@ type ICCProvider = (
 const providers: ReadonlyMap<string, ICCProvider> = new Map([
   ['A', typeAICCProvider],
   ['torus', typeAICCProvider],
+  ['B', familyICCProvider],
+  ['C', familyICCProvider],
 ]);
 
 function classRecord(input: ValueInput): UnipotentClasses {
@@ -50,11 +57,13 @@ function numericMatrix(matrix: ICCPolynomialMatrix, q: bigint): ICCNumericMatrix
 /**
  * Intersection-cohomology transition and pairing matrices for one Springer series.
  * Split and unitary type A include every isogeny and its stable central series;
- * tori have the principal series 0.
+ * tori have the principal series 0. Split B/C includes PSO/SO/Spin and Sp/PSp/CSp
+ * in odd characteristic and characteristic two, with every Springer series.
  * The stored orientation is P[y][x]: the coefficient of Y_y in X_x. Both axes
  * retain relative Weyl-character order; CHEVIE's formatted display transposes P.
  * L retains CHEVIE's relative-series pairing and omega=P^T*L*P. Its principal
- * type-A diagonal gives the class sizes. Construction shares the
+ * type-A diagonal gives the class sizes. B/C retains its component-character
+ * pairing and uses the same relative-series q-power convention. Construction shares the
  * Green factorization, independently of Green and unipotent row transforms.
  */
 export class ICCTable implements ICCIndexing {
@@ -74,11 +83,11 @@ export class ICCTable implements ICCIndexing {
   readonly centralCharacter: readonly CentralCharacterValue[];
   /** Defining prime from uc, or 0 for generic-characteristic data. */
   readonly characteristic: number;
-  /** P[y][x], the coefficient of Y_y in X_x, with unit diagonal in type A. */
+  /** P[y][x], the coefficient of Y_y in X_x, with unit diagonal in supported split families. */
   readonly scalar: ICCPolynomialMatrix;
   /** Stored CHEVIE local-system pairing; the principal type-A diagonal gives class sizes. */
   readonly L: ICCPolynomialMatrix;
-  /** Stored X-pairing P^T*L*P; includes q^(N+relativeRank-semisimpleRank) in split A. */
+  /** Stored X-pairing P^T*L*P; includes q^(N+relativeRank-semisimpleRank) for split families. */
   readonly omega: ICCPolynomialMatrix;
   /** Pairs [geometric class, component character], in relative Weyl-character order. */
   readonly localSystems: ICCIndexing['localSystems'];
@@ -107,12 +116,17 @@ export class ICCTable implements ICCIndexing {
    * Select an ICC series from a root datum, Coxeter group's adjoint datum or class record.
    * Pass unipotentClasses(group,p) to retain a defining-characteristic choice.
    * Split/unitary A includes GL/PGL/SL and U/PSU/SU, intermediate isogenies,
-   * integral basis changes and central tori. options.fieldSize selects stable
-   * central characters using q-1 or q+1; omission uses the formal q=1 catalog.
-   * Primitive central characters use prime-power divisor order, then increasing
+   * integral basis changes and central tori. Split B/C includes connected-center
+   * forms and semisimple Spin, every nonprincipal series and characteristic-two
+   * component refinements. Spin B uses inflated SO characters followed by the
+   * faithful Clifford character z=-1 on covered supports.
+   * In type A, options.fieldSize selects stable central characters using q-1 or
+   * q+1; omission uses the formal q=1 catalog. B/C validates the chosen field
+   * against its fixed characteristic branch.
+   * Type-A primitive central characters use prime-power divisor order, then increasing
    * primitive exponent, after removing the defining-prime part.
-   * Relative Green factors are cached by reduced degree, and normalized matrices
-   * are shared by central-character order and root Frobenius. Use iccTable to
+   * Type-A Green factors are cached by reduced degree. B/C shares Springer
+   * factors by relative Weyl data and support dimensions. Use iccTable to
    * cache the whole immutable record.
    * @throws RangeError for an invalid index/field, unsupported root action or family.
    */
@@ -123,7 +137,7 @@ export class ICCTable implements ICCIndexing {
     const create = providers.get(uc.group.components[0]?.type ?? 'torus');
 
     if (uc.group.components.length > 1 || create === undefined) {
-      throw new RangeError('ICC tables support split and unitary type A and tori');
+      throw new RangeError('ICC tables support split B/C, split and unitary type A, and tori');
     }
 
     const data = create(uc, series, options);
@@ -168,7 +182,9 @@ export class ICCTable implements ICCIndexing {
    * The field characteristic must match uc.characteristic when that prime was fixed.
    * The selected central character must be Frobenius-stable, so its order divides q-1
    * in split A or q+1 in unitary A. An explicit constructor field also fixes the
-   * full stable-series catalog; specialization must stay in that branch.
+   * full stable-series catalog; specialization must stay in that branch. B/C
+   * uses its characteristic-specific class record: p=0 denotes the odd branch,
+   * while a class record with p=2 selects the even branch.
    * Indexing and the original class record are retained; use a class record with p
    * to request its characteristic-dependent component groups before specialization.
    * This evaluates the cached polynomials and performs no factorization or row transform.
@@ -210,7 +226,9 @@ export class ICCTable implements ICCIndexing {
 const cache = new WeakMap<UnipotentClasses, Map<string, ICCTable>>();
 
 /**
- * Return cached ICC transition and pairing matrices for every split/unitary type-A isogeny or a torus.
+ * Return cached ICC transition and pairing matrices for split/unitary A, split B/C or a torus.
+ * B/C includes PSO/SO/Spin and Sp/PSp/CSp, every nonprincipal Springer series,
+ * and the characteristic-two catalog selected by unipotentClasses(group,2).
  * series is zero based and defaults to the principal series 0; seriesCount gives its range.
  * scalar[y][x] expands X_x in the Y basis; L retains CHEVIE's relative-series
  * normalization, and
@@ -219,9 +237,11 @@ const cache = new WeakMap<UnipotentClasses, Map<string, ICCTable>>();
  * Pass a class record to select its characteristic explicitly. options.fieldSize
  * selects the stable central-character catalog, while coefficients remain symbolic.
  * Without this option, the formal q=1 catalog selects all split-A series and the
- * unitary series whose central order divides 2. localSystems retains geometric indices.
+ * unitary series whose central order divides 2. B/C catalogs are stable within
+ * their characteristic branch. localSystems retains geometric component indices.
  * Equivalent forms share their mathematical factors while retaining the input datum and Frobenius.
  * @throws RangeError for unsupported root actions/families, invalid indices or fields.
+ * @example iccTable(rootdatum("sp",4),1).L[1][1].toString(); // "q^4 - q^2"
  * @example iccTable(rootdatum("gl",4)).scalar[0][1].toString(); // "q^2 + q + 1"
  * @example iccTable(rootdatum("slmod",4,2),1).scalar[0][1].toString(); // "q"
  * @example iccTable(rootdatum("su",6),1,{fieldSize:3}).scalar[0][1].toString(); // "-q^3 + q^2"

@@ -53,7 +53,7 @@ const fixture = {
     url: forkUrl,
     license: 'MIT',
     notice:
-      'Copyright (c) 2025 Jean Michel and contributors. Frank Luebeck & Jean Michel (C) 1992-2001.',
+      'Copyright (c) 2025 Jean Michel and contributors. Jean Michel & Goetz Pfeiffer (C) 1994-2012.',
   },
   generator: 'scripts/oracles/icc-bc.jl',
   polynomialSchema: 'chevie-exact-laurent-v1',

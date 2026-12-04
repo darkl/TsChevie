@@ -15,6 +15,20 @@ const canonicalMatrix = (matrix: readonly (readonly api.ValuePolynomial[])[]) =>
 it('pins complete B/C ICC coefficients and independently pulled-back Spin indices', () =>
   verifyICCBCInventory(fixture));
 
+it('keeps class-only requests independent of ICC and Green factorization', () => {
+  const solve = vi.spyOn(kernel, 'greenFactorization').mockImplementation(() => {
+    throw new Error('Factorization blocked');
+  });
+  try {
+    const uc = api.unipotentClasses(api.rootdatum('sp', 10).product(api.torus(1)), 2);
+    expect(uc.classes.length).toBeGreaterThan(0);
+    expect(uc.springerSeries.length).toBeGreaterThan(1);
+    expect(solve).not.toHaveBeenCalled();
+  } finally {
+    solve.mockRestore();
+  }
+});
+
 // Run before this file populates the factor caches: ICC needs the shared
 // factorization, but neither the Green row transform nor unipotent Fourier rows.
 it('reuses B/C and faithful Spin Green factors while keeping row transforms lazy', () => {
@@ -124,9 +138,75 @@ it('retains Clifford Spin components independently of the source element-order m
   const inflated = api.iccTable(t.uc, 1);
   expect(canonicalMatrix(base.scalar)).toEqual(canonicalMatrix(inflated.scalar));
   expect(canonicalMatrix(base.L)).toEqual(canonicalMatrix(inflated.L));
-  expect(inflated.localSystems).toEqual([[c, 0]]);
-  expect(inflated.rowNames).toEqual(['531^(so:11,11)']);
+  expect(inflated.localSystems).toEqual([[c, 1]]);
+  expect(inflated.rowNames).toEqual(['531^(so:11,2)']);
   expect(() => t.uc.springerSeries).toThrow(/Springer/);
+});
+
+it('separates the quaternion Spin15 geometric control from literal dihedral source diagnostics', () => {
+  const entry = fixture.cases.find(
+    (c: { family: string; dimension: number }) => c.family === 'spin' && c.dimension === 15,
+  );
+  const support = entry.geometricClasses.findIndex(
+    (c: { partition: number[] }) => c.partition.join(',') === '9,5,1',
+  );
+  expect(entry.geometricClasses[support].sourceElementOrders).toEqual([
+    [1, 1],
+    [2, 5],
+    [4, 2],
+  ]);
+
+  // Odd-block volume generators anticommute and have squares
+  // (-1)^((d-1)/2). For 9,5,1 their squares are all 1, so each of the
+  // three even products squares to z: upstairs this is Q8 (six elements
+  // of order four), although the source records D8. Their ordinary
+  // character tables and hence the ICC coefficient normalization agree.
+  const squares = [
+    [9, 5],
+    [9, 1],
+    [5, 1],
+  ].map(([a, b]) => (-1) ** (1 + (a - 1) / 2 + (b - 1) / 2));
+  expect(squares).toEqual([-1, -1, -1]);
+  const t = api.iccTable(api.rootdatum('spin', 15), 3);
+  expect(t.uc.classes[support].componentGroupOrder).toBe(8);
+  expect(t.uc.classes[support].componentGroupCenterInvariantFactors).toEqual([2]);
+  expect(t.localSystems).toEqual([[support, 4]]);
+  expect(t.rowNames).toEqual(['951^(z=-1)']);
+  expect(t.dimBu).toEqual([3]);
+  expect(t.scalar[0][0].equals(1)).toBe(true);
+  expect(t.L[0][0].equals(api.q.pow(36))).toBe(true);
+  expect(t.omega[0][0].equals(api.q.pow(36))).toBe(true);
+});
+
+it('recomposes the normalized pairings exactly on principal and nonprincipal series', () => {
+  for (const [family, n, p, index] of [
+    ['sp', 4, 0, 0],
+    ['sp', 4, 0, 1],
+    ['sp', 6, 2, 1],
+    ['spin', 9, 0, 2],
+  ] as const) {
+    const t = api.iccTable(api.unipotentClasses(api.rootdatum(family, n), p), index);
+    for (let i = 0; i < t.scalar.length; i++) {
+      for (let j = 0; j < t.scalar.length; j++) {
+        const integral = (p: api.ValuePolynomial): api.LaurentPolynomial => {
+          if (p instanceof api.RationalLaurentPolynomial) {
+            return p.numerator.divExact(p.denominator);
+          }
+
+          return p;
+        };
+        let value = api.LaurentPolynomial.of(0);
+        for (let y = 0; y < t.L.length; y++) {
+          for (let z = 0; z < t.L.length; z++) {
+            value = value.add(
+              integral(t.scalar[y][i]).mul(integral(t.L[y][z])).mul(integral(t.scalar[z][j])),
+            );
+          }
+        }
+        expect(value.equals(integral(t.omega[i][j]))).toBe(true);
+      }
+    }
+  }
 });
 
 it('validates characteristic branches and series without changing the input root datum', () => {

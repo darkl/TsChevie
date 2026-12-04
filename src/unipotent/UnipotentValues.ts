@@ -1,3 +1,4 @@
+import type { ICCSeriesData, ICCTableOptions } from './ICCTypes.js';
 import { torusProvider } from './TorusProvider.js';
 import {
   CyclotomicHalfPolynomial,
@@ -459,6 +460,27 @@ export interface CyclotomicSymbolicValueTable
 
 function freezeRows<T>(rows: readonly (readonly T[])[]): readonly (readonly T[])[] {
   return Object.freeze(rows.map((row) => Object.freeze([...row])));
+}
+
+/** Delegate ICC to the selected family without evaluating Green or unipotent rows. */
+export function familyICCProvider(
+  uc: UnipotentClasses,
+  index: number,
+  options: ICCTableOptions,
+): ICCSeriesData {
+  const family = providers.get(uc)!;
+
+  if (family.iccSeries === undefined) {
+    throw new RangeError('ICC series are not available for this family');
+  }
+
+  let field: FiniteField | undefined;
+
+  if (options.fieldSize !== undefined) {
+    field = finiteField(options.fieldSize, uc.characteristic);
+  }
+
+  return family.iccSeries(index, field);
 }
 
 /** Request the table capability only at a value entry point, never during class enumeration. */

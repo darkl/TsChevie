@@ -242,7 +242,7 @@ export abstract class ClassicalUnipotentFamily
   readonly rationalClasses: readonly (readonly [number, number])[];
   readonly columnNames: readonly string[];
   readonly classPartitions: Matrix;
-  private readonly familyData: () => ClassicalFamilyData;
+  protected readonly familyData: () => ClassicalFamilyData;
   private readonly connectedCenter: boolean;
 
   /**

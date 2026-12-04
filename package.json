@@ -96,6 +96,7 @@
     "test:fixtures:fast": "node scripts/test-representative-fixtures.mjs",
     "check:fast": "npm run format:check && npm run build && npm run test:quality && npm run test:fast && npm run test:package && npm run test:fixtures:fast && npm run test:docs",
     "check:full": "npm run format:check && npm run build && npm run test:quality && npm run coverage && npm run test:package && npm run test:fixtures && npm run test:docs",
+    "fixtures:icc-bc": "node scripts/generate-icc-bc-fixtures.mjs",
     "fixtures:icc-a": "node scripts/generate-icc-a-fixtures.mjs",
     "fixtures:icc-split-a-center": "node scripts/generate-icc-split-a-center-fixtures.mjs",
     "fixtures:icc-unitary": "node scripts/generate-icc-unitary-fixtures.mjs"

@@ -325,3 +325,14 @@ production tables. The explicit Julia exporter records both effective source
 indices and geometric pullbacks through literal character tables, plus raw and
 transported relative Frobenius. The [unitary ICC inventory](oracles.md#unitary-type-a-icc-matrices)
 records the exact fixture scope and regeneration command.
+
+Split B/C ICC conventions follow MIT `src/Ucl.jl` and `tbl/weylbc.jl` at the
+same pinned public Chevie.jl revision. `SpringerICC.ts` derives normalized
+matrices from the existing cached Springer Green factors; production contains
+no fixed-rank tables. Spin B reuses the existing Lusztig partition correspondence
+and Clifford component character model. Literal source indices and element-order
+diagnostics remain distinct from the geometric pullback. The independent
+Spin₁₅ Q₈ control checks the anticommuting-volume formula, while exact source
+ICC matrices check the shared ordinary-character normalization. Notices and
+MIT license text remain in `LICENSES/Chevie.jl.txt`; the
+[B/C ICC oracle inventory](oracles.md#split-bc-icc-matrices) documents regeneration.

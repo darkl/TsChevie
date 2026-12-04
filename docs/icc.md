@@ -4,7 +4,9 @@
 intersection-cohomology functions X in one generalized Springer series, together
 with CHEVIE's stored pairing matrices. Split and unitary type A include
 GL/PGL/SL and U/PSU/SU, intermediate isogenies in every characteristic,
-equivalent integral root data and central-torus extensions. The record retains
+equivalent integral root data and central-torus extensions. Split B/C includes
+PSO/SO/Spin and Sp/PSp/CSp, with every generalized Springer series in odd
+characteristic and characteristic two. The record retains
 the full input lattice, ambient Frobenius and defining-characteristic choice.
 
 Import `iccTable` from `tschevie` or `tschevie/unipotent`, and root data from
@@ -55,8 +57,7 @@ geometric class. `relativeRank`, `relativeCartan` and the sorted input-root subs
 Thus `X_x = sum_y scalar[y][x] Y_y`. This is CHEVIE's **stored** matrix;
 its formatted display transposes and sorts the transition matrix. Indices remain
 in the original character order when `dimBu` is not monotone or several classes
-share a dimension. Type-A transitions have unit diagonal and integral
-coefficients; all symbolic entries use the shared exact `ValuePolynomial` type.
+share a dimension. Supported split transitions have unit diagonal; all symbolic entries use the shared exact `ValuePolynomial` type.
 Records, matrices, labels and index arrays are immutable.
 
 For the principal type-A series, L is diagonal with the conjugacy-class sizes.
@@ -76,7 +77,7 @@ nonprincipal SL₄/μ₂ series below, the stored L is `diag(q, q³(q²−1))`;
 multiplication by `(q³−1)(q⁴−1)` recovers the full-group class-size pairing.
 An exact regression checks both supported classes against the principal pairing.
 
-For split A, with N the number of positive roots, r the semisimple rank of G,
+For split families, with N the number of positive roots, r the semisimple rank of G,
 s the relative rank and b_i=`dimBu[i]`, the stored X-pairing is
 
 ```text
@@ -153,10 +154,65 @@ ICC's local-system metadata is available independently of the class record's
 broader Springer and closure getters; the [coverage matrix](unipotent-data.md#coverage-matrix)
 tracks those APIs separately.
 
+## Split B/C series
+
+Use `unipotentClasses(G, 2)` for characteristic-two data. Generic characteristic
+0 selects the odd-characteristic branch. PSO/SO/Spin and Sp/PSp/CSp retain their
+actual geometric component groups, local systems and characteristic-dependent
+Springer catalogs. Within each branch all split series are Frobenius-stable;
+a constructor `fieldSize` records and validates the chosen field.
+
+```js
+import { rootdatum, unipotentClasses, iccTable } from 'tschevie';
+
+const G = rootdatum('sp', 4);
+const odd = iccTable(G, 1);
+console.log(odd.rowNames.join(', '));
+console.log(odd.columnNames.join(', '));
+console.log(odd.scalar[0][1].toString(), odd.L[1][1].toString());
+console.log(odd.specialize(3).L[1][1]);
+const even = iccTable(unipotentClasses(G, 2), 1);
+console.log(even.rowNames.join(', '), even.L[0][0].toString());
+console.log(even.specialize(2).L[0][0]);
+```
+
+```text
+211^(11), 4^(11)
+11, 2
+q q^4 - q^2
+72n
+4^(11) q^2
+4n
+```
+
+Odd-characteristic Sp₄ has a nonprincipal relative A₁ series with dimensions
+`[2,0]`, P=`[[1,q],[0,1]]` and L=`diag(1,q⁴−q²)`. Its Green block also has
+a cuspidal-Levi √q factor; ICC uses the normalized factors shown above.
+In characteristic two the nonprincipal series is cuspidal, with P=1 and L=q².
+Relative A₁ axes follow CHEVIE's character order `11,2`; higher signed groups
+use bipartition labels such as `11.`, `1.1`, `.11`, `2.`, `.2`.
+
+Spin B uses the same quotient Springer factors for nonfaithful local systems
+and the existing faithful partition correspondence for the remaining series.
+On a surviving Clifford cover the indices first list the inflated SO characters,
+then the unique faithful character at index `|A_SO(u)|`, named `z=-1`.
+Nontrivial inflated characters have the prefix `so:` in `rowNames`; the trivial
+character has its suffix suppressed. The full geometric Spin class record is
+retained, including its component order and center. ICC's local-system catalog
+is available separately from the class record's broader Springer getter;
+[the API matrix](unipotent-data.md#coverage-matrix) tracks each capability.
+
+The Spin₁₅ support `(9,5,1)` is an independent quaternion control: anticommuting
+odd-block volumes give Q₈, while the pinned source records D₈ element orders.
+Their ordinary character tables agree. Fixtures retain the literal source
+indices and labels alongside the Clifford pullback used by ICC; raw element
+orders remain reference diagnostics. The cuspidal block has dimension 3,
+P=1 and L=omega=q³⁶.
+
 ## Inputs and finite fields
 
-Pass a root datum, a Coxeter group (using its adjoint datum), a split or unitary
-Frobenius coset, or an existing `UnipotentClasses` record. `iccTable(input, i)`
+Pass a root datum, a Coxeter group (using its adjoint datum), a supported type-A
+or torus Frobenius coset, or an existing `UnipotentClasses` record. `iccTable(input, i)`
 and `new ICCTable(input, i)` expose the same API; the factory also caches the
 complete record by class-record identity, series index and constructor field.
 Equivalent forms share mathematical factors and retain their own labels and integral inputs.
@@ -243,6 +299,16 @@ component itself to order 2. The caller's lattices and full ambient Frobenius
 are retained, including central actions and integral basis changes.
 
 ## Shared computation and verification
+
+`SpringerGreen.ts` caches the raw B/C decomposition M=X Y Xᵀ and defers the
+Green row transform until it is requested. With D=diag(q^b),
+`SpringerICC.ts` reads P[y,x]=q^(-b_x) X[x,y], L=Y and omega=D⁻¹ M D⁻¹.
+It restores source A₁ order on both axes and groups equal support dimensions.
+`ClassicalICC.ts` and `SpinBICC.ts` supply metadata and field rules through the
+selected family provider. ICC-first and Green-first requests reuse the same
+solve; standalone ICC constructs neither Green rows nor unipotent values.
+The [B/C oracle inventory](oracles.md#split-bc-icc-matrices) records its full
+coefficient checks, characteristic branches and independent Spin control.
 
 `TypeAFrobenius.ts` shares split/unitary root-action selection with standalone
 character providers; identity A₁ action is taken first. Rank-one unitary value

@@ -1,5 +1,8 @@
 // Jean Michel & Goetz Pfeiffer (C) 1994-2012 (upstream weylbc notice).
 // B/C data follow MIT Chevie.jl. Copyright (c) 2025 Jean Michel and contributors.
+import { classicalICCSeries } from './ClassicalICC.js';
+import type { ICCSeriesData } from './ICCTypes.js';
+import type { FiniteField } from './FiniteField.js';
 import { spinIsogeny } from './OrthogonalIsogeny.js';
 import { SpinUnipotentFamily } from './SpinProvider.js';
 import type { UnipotentFamily } from './UnipotentFamily.js';
@@ -61,6 +64,27 @@ export class ClassicalBCUnipotentFamily extends ClassicalUnipotentFamily {
           },
         ),
       { allowDisconnectedClasses: type === 'C', allowDisconnectedValues: type === 'C' },
+    );
+  }
+
+  /**
+   * Normalize one verified Springer series using the same cached factors as Green tables.
+   * Relative A1 axes follow the public metadata order. ICC construction leaves
+   * Green row transforms and the unipotent Fourier transform unevaluated.
+   */
+  iccSeries(index: number, field?: FiniteField): ICCSeriesData {
+    const metadata = this.classMetadata.springerSeries;
+
+    if (metadata === undefined) {
+      throw new RangeError('ICC requires verified Springer-series metadata');
+    }
+
+    return classicalICCSeries(
+      this.familyData(),
+      metadata,
+      index,
+      (q) => this.validateField(q),
+      field,
     );
   }
 }

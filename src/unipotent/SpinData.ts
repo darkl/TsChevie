@@ -2,6 +2,7 @@
 // Jean Michel & Goetz Pfeiffer (C) 1994-2012.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import { spinBICCSeries } from './SpinBICC.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
 import { classicalBCFamilyData } from './ClassicalBCData.js';
@@ -27,13 +28,14 @@ export function spinBValueFamily(group: RootDatum): SpinValueFamily {
     throw new RangeError('Spin B values require the full semisimple simply connected datum');
   }
 
-  return {
+  const family: SpinValueFamily = {
     key: 'spin',
     geometricClasses: springer.classes,
     springer,
     base: () => classicalBCFamilyData('B', rank, 0, springer),
     components: () => spinBComponents(springer),
     extraSeries: (components) => spinBSpringerSeries(springer, rank, components),
+    iccSeries: (index, field) => spinBICCSeries(group, family, index, field),
     faithfulFixed: (q) => {
       if (q % 2n === 0n) {
         throw new RangeError('Spin component descent requires odd characteristic');
@@ -42,6 +44,8 @@ export function spinBValueFamily(group: RootDatum): SpinValueFamily {
       return true;
     },
   };
+
+  return family;
 }
 
 /** Supply Spin D inputs with its integral-center q*diagram Frobenius action. */

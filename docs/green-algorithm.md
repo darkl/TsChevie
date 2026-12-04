@@ -60,8 +60,11 @@ of order two retain CHEVIE's sign-before-trivial indexing. Both assemblies use
 the same relative factorization and preserve class-only laziness.
 
 `SpringerGreen.ts` wraps one relative Weyl block, sharing immutable factors
-between equivalent Springer series. It leaves the cuspidal-Levi half-power
-shift for the provider’s exact scalar domain. `ClassicalFamily.ts` assembles
+between equivalent Springer series. It retains the raw pairing M and computes
+Green rows lazily. `SpringerICC.ts` reads these same factors as
+P[y,x]=q^(-b_x)X[x,y], L=Y and omega[i,j]=q^(-b_i-b_j)M[i,j], restoring
+source A₁ order on both axes. It leaves the cuspidal-Levi half-power
+shift for the provider’s Green scalar domain. `ClassicalFamily.ts` assembles
 B/C/D local-system values into rational classes and performs row transforms.
 It memoizes one immutable rational-column enumeration from the Frobenius-effective
 Springer data. Labels, partitions, component-character expansion and class sizes

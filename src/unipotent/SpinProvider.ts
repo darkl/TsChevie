@@ -2,6 +2,7 @@
 // Jean Michel & Goetz Pfeiffer (C) 1994-2012.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import type { ICCSeriesData } from './ICCTypes.js';
 import { SpinValues, type SpinValueFamily } from './SpinValues.js';
 import { spinBValueFamily, spinDValueFamily } from './SpinData.js';
 import { halfSpinValueFamily } from './HalfSpinData.js';
@@ -158,6 +159,19 @@ export class SpinUnipotentFamily implements UnipotentFamily {
       closureCovers: classicalClosureCovers(this.geometricClasses),
     });
     Object.freeze(this);
+  }
+
+  /**
+   * Construct a verified standalone ICC series with the geometric Spin component basis.
+   * The selected family supplies its local systems and reuses the Green factor cache.
+   * @throws RangeError when ICC metadata has not been verified for the form.
+   */
+  iccSeries(index: number, field?: FiniteField): ICCSeriesData {
+    if (this.valueFamily.iccSeries === undefined) {
+      throw new RangeError('ICC series are not yet available for this Spin form');
+    }
+
+    return this.valueFamily.iccSeries(index, field);
   }
 
   /**

@@ -16,7 +16,7 @@ The representative manifest in `test/fixtures/representative.mjs` reuses the
 full sweep's comparison helpers. Fast and exhaustive installed replays share
 `scripts/fixture-consumer.mjs`: one package installation, serial default-heap
 Node processes, and cache release at each process exit. Fast value comparisons,
-standalone character records and each complete type-A ICC inventory use
+standalone character records and ICC inventories use
 separate processes. The manifest covers every current value family,
 rational and local-system columns, cyclotomic and half-power coefficients,
 isogeny controls, defining-characteristic branches, and split/unitary field branches.
@@ -175,3 +175,12 @@ exponents in v=√q and a zero imaginary coordinate. Mutation regressions
 exercise noncanonical fractions, odd exponents and imaginary coefficients.
 The large inventory test has an explicit 60-second timeout for coverage runs;
 the global test timeout and default fast selection are unchanged.
+
+`test/icc-bc.test.ts` compares every committed B/C ICC series through the public
+API, including full transition/pairing coefficients, support blocks, local-system
+indices and nonprincipal shifts. Exact recomposition verifies Pᵀ L P=omega;
+cache tests block value construction and check both ICC-first and Green-first
+requests. The independent Clifford control keeps Spin₁₅ Q₈ geometry separate
+from the source's D₈ diagnostic. Fast installed replay uses bounded complete
+rank-2/3/4 cases; the full installed entry point retains every higher-rank
+nonprincipal comparison in its own default-heap process.

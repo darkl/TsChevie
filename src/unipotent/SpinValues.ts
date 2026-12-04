@@ -2,6 +2,7 @@
 // Jean Michel & Goetz Pfeiffer (C) 1994-2012.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import type { ICCSeriesData } from './ICCTypes.js';
 import { CyclotomicHalfPolynomial } from '../algebra/CyclotomicHalfPolynomial.js';
 import { Rational } from '../algebra/Rational.js';
 import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
@@ -42,6 +43,8 @@ export interface SpinValueFamily {
     components: readonly SpinComponent[],
     faithful: boolean,
   ) => readonly SpinSpringerSeries[];
+  /** Optional standalone ICC operation for a verified split family. */
+  readonly iccSeries?: (index: number, field?: FiniteField) => ICCSeriesData;
   /** Whether the field fixes the faithful central characters. */
   readonly faithfulFixed: (q: bigint) => boolean;
 }

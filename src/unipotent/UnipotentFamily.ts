@@ -1,3 +1,4 @@
+import type { ICCSeriesData } from './ICCTypes.js';
 import { CyclotomicHalfPolynomial } from '../algebra/CyclotomicHalfPolynomial.js';
 import type { Matrix } from '../algebra/Matrix.js';
 import { SquareRootLaurentPolynomial } from '../algebra/SquareRootLaurentPolynomial.js';
@@ -150,6 +151,8 @@ export interface UnipotentFamily<P = ValuePolynomial> {
   readonly classMetadata?: UnipotentClassMetadata;
   /** Select table operations, optionally fixing a finite-field branch while keeping the polynomial variable formal. */
   valueProvider(field?: FiniteField): UnipotentValueProvider<P>;
+  /** Construct one ICC series from cached factors without constructing value tables. */
+  iccSeries?(index: number, field?: FiniteField): ICCSeriesData;
   /** Count rational classes over the field, parallel to geometricClasses, when descent is implemented. */
   rationalClassCounts?(field: FiniteField): readonly number[];
   /** Select different geometric data when a numeric field requires a characteristic branch. */
