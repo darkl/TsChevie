@@ -372,22 +372,81 @@ A separate D₈ q=2 probe finds that the reference narrows `XTable` entries to
 `Int64` before the Weyl-character row transform. The PSO₁₆ identity entry is
 reported as `-5794825296738953491`; the independent flag-count product gives
 `12651918776970598125`, a difference of 2⁶⁴. This observation is recorded in
-`oracleLimitations`. A full symbolic D₈ export was also attempted, but the
-reference process terminated with exit code 137 before producing D₈ records.
-Complete coefficient parity for GreenTable and UnipotentValues in both column
-modes therefore remains unverified for D₈ in characteristic two; the numeric
-overflow observation is a separate limitation. The TypeScript bigint regression
-checks the correct q=2 flag count and total unipotent class size for PSO, Spin
-and half-spin.
+`oracleLimitations` as an observation about the unpatched pin. An earlier full
+symbolic export terminated with exit code 137. The separate patched profile
+below now supplies complete D₈ coefficient checks, while preserving all 41
+original records and the historical overflow observation. The independent
+TypeScript bigint regression also checks the q=2 flag count and total unipotent
+class size for PSO, Spin and half-spin.
 
 ```sh
-CHEVIE_JULIA_PROJECT=/path/to/pinned-fork npm run fixtures:classical-p2
+CHEVIE_JULIA_PROJECT=/path/to/patched-reference npm run fixtures:classical-p2
 npm run fixtures:classical-p2 -- --from /path/to/saved-output
 ```
 
 To reuse a warm reference, include `scripts/oracles/classical-characteristic-two.jl`
 and save its output before importing. The exporter collects garbage between
 cases; generation remains an explicit Julia step, separate from ordinary CI.
+
+## Split D₈ characteristic-two oracle repair
+
+`classical-d-eight-p2.json` records complete 120×120 Green and unipotent
+matrices for PSO₁₆, SO₁₆, Spin₁₆, CSO₁₆, the named gpin datum and the
+canonical half-spin datum. Both rational-class and local-system columns retain
+literal labels, paired integral roots, Springer metadata and exact coefficients.
+Direct q=2,4,8 tables supplement every symbolic case. The full D₆ PSO₁₂ record,
+including all four symbolic matrices, labels and finite-field samples, must
+match the original fixture exactly before import.
+
+The patch `scripts/oracles/patches/chevie-jl-exact-x-table.patch` applies to the
+pinned MIT Chevie.jl revision recorded above. In an isolated source copy it
+keeps numeric X scalars in arbitrary-precision integer, rational or cyclotomic
+arithmetic before the Green and Fourier row multiplications. The PSO₁₆ q=2
+identity entry then agrees with the independent reflection-degree flag product
+`12651918776970598125`. The recorded legacy regression explicitly reenacts the
+old narrowed-X row transform and gives `−5794825296738953491`; the difference
+is exactly 2⁶⁴. Live before/after controls also preserve exact radical and
+cyclotomic X entries for Sp₄ in characteristic three and G₂ in characteristic
+three, including a rational q input.
+
+The same patch accepts optional `icc` blocks from the supplied class record,
+in series order. The explicit exporter computes its two ICC blocks once per
+group, rather than repeating each factorization for four outputs at symbolic
+q and three finite fields. `reused-classical-p2.jl` obtains Green and unipotent
+values by their source row transforms of the same X tables in both column
+modes. It preserves the source Fourier orientation, Springer comparison
+scalars and cuspidal-Levi powers. These are row and column transforms of the
+original ICC output; the shared TypeScript Green solver is unchanged.
+
+Use Julia 1.11.7 with a separate copy of the pinned source and an environment
+that loads that copy. Apply the patch to the copy; retain the upstream checkout
+unchanged. For example, from a TsChevie checkout:
+
+```sh
+git -C /path/to/reference-copy checkout a0a6890387c924be4e12cf6857c9ede87456be10
+git -C /path/to/reference-copy apply /path/to/TsChevie/scripts/oracles/patches/chevie-jl-exact-x-table.patch
+CHEVIE_JULIA_SOURCE=/path/to/reference-copy CHEVIE_JULIA_PROJECT=/path/to/oracle-env npm run fixtures:d-eight-p2
+```
+
+The default profile exports PSO₁₆. Set `CHEVIE_D8_FORM` to `so`, `spin`,
+`cso`, `gpin` or `halfspin` for a separate group. A warm process can set
+`p2_d8_definitions_only=true`, include `scripts/oracles/split-d-eight-p2.jl`,
+and call `p2_d8_export(io; family=:spin, data=cachedGroup, control=cachedD6)`
+on an isolated stream. Cached groups contain `family`, `n`, `W`, `uc` and
+`pieces=[ICCTable(uc,i) for i in eachindex(uc.springerseries)]`. Release each
+group's working data after its export. Saved streams can be combined with:
+
+```sh
+npm run fixtures:d-eight-p2 -- --from pso16.ndjson spin16.ndjson
+```
+
+The importer checks the pinned revision, patch digest, patched source digest,
+complete D₆ equality, canonical coefficient schema and independent flag count.
+Routine tests and installed-package sweeps read committed fixtures without
+starting Julia. Large D₈ comparisons run in the exhaustive suite; fast tests
+check their provenance, canonical data and overflow regression. The original
+`fixtures:classical-p2` exporter also uses the ICC cache patch and records its
+provenance for newly generated streams.
 
 ## Order-two orthogonal twists
 

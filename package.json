@@ -72,6 +72,7 @@
     "fixtures:rank-one": "node scripts/generate-rank-one-fixtures.mjs",
     "fixtures:unitary": "node scripts/generate-unitary-fixtures.mjs",
     "fixtures:classical-p2": "node scripts/generate-classical-p2-fixtures.mjs",
+    "fixtures:d-eight-p2": "node scripts/generate-d-eight-p2-fixtures.mjs",
     "fixtures:twisted-d": "node scripts/generate-twisted-d-fixtures.mjs",
     "fixtures:triality": "node scripts/generate-triality-fixtures.mjs",
     "fixtures:even-twisted-d": "node scripts/generate-even-twisted-d-fixtures.mjs",

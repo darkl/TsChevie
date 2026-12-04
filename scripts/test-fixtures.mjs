@@ -147,6 +147,16 @@ console.log('Installed independently reconstructed even twisted-D values passed:
 
 
 const p2=JSON.parse(readFileSync(new URL('./fixtures/oracles/classical-characteristic-two.json',import.meta.url),'utf8'));verifyClassicalP2Inventory(p2);
+import {verifyDEightP2Inventory} from './fixtures/verify-d-eight-p2.mjs';
+const d8p2=JSON.parse(readFileSync(new URL('./fixtures/oracles/classical-d-eight-p2.json',import.meta.url),'utf8'));
+verifyDEightP2Inventory(d8p2,p2);
+let d8Polynomials=0,d8Coefficients=0,d8Numeric=0;
+for(const entry of d8p2.cases){for(const kind of ['green','unipotent']){
+  const counts=verifyClassicalP2Case(api,entry,kind);
+  d8Polynomials+=counts.polynomials;d8Coefficients+=counts.coefficients;d8Numeric+=counts.numericEntries;
+}}
+console.log('Installed split D8 characteristic-two fixtures passed: '+d8p2.cases.length+' forms, '+d8Polynomials+' polynomials, '+d8Coefficients+' exact coefficients, '+d8Numeric+' numeric entries; full D6 control and source promotion patch pinned');
+
 let p2Polynomials=0,p2Coefficients=0,p2Numeric=0;for(const e of p2.cases){for(const kind of ['green','unipotent']){const n=verifyClassicalP2Case(api,e,kind);p2Polynomials+=n.polynomials;p2Coefficients+=n.coefficients;p2Numeric+=n.numericEntries;}}
 verifySp4Two(api);
 console.log('Installed characteristic-two classical values passed: '+p2.cases.length+' cases, '+p2Polynomials+' polynomials, '+p2Coefficients+' exact coefficients, '+p2Numeric+' numeric entries; independent Sp4(2) action and characters passed');

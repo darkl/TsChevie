@@ -298,7 +298,6 @@ the repository.
 | Remaining case                  | Required verification                                                                                                                                                                                   |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Characteristic-two ²D, rank ≥ 9 | All-rank success proof for the generated elliptic constraints, normalization of later cuspidal sources, and exact runtime Hecke inputs; the rank-nine symbolic comparison input is certified separately |
-| Split D₈, characteristic two    | Complete symbolic fixture; its existing flag-count check remains separate                                                                                                                               |
 
 Generate ranks six/seven with `npm run fixtures:even-twisted-d-higher` and
 rank eight with `npm run fixtures:even-twisted-d-rank-eight`. A warm Julia process

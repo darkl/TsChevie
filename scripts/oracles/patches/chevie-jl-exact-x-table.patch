@@ -1,0 +1,89 @@
+--- a/src/Ucl.jl
++++ b/src/Ucl.jl
+@@ -1354,7 +1354,7 @@
+ @GapObj struct XTable end
+ 
+ """
+-`XTable(uc;q=Mvp(:q),classes=false)`
++`XTable(uc;q=Mvp(:q),classes=false,icc=nothing)`
+ 
+ This  function presents  in a  different way  the information obtained from
+ `ICCTable`. Let ``X̃_{u,ϕ}=q^{1/2(codim C-dim Z(𝐋 ))}X_{u,ϕ}`` where `C` is
+@@ -1368,6 +1368,10 @@
+ classes,  available in `t.cardClass`; in this case displaying `t` will show
+ the  cardinal  of  the  centralizers  of  unipotent  elements, available in
+ `t.centClass`.
++
++The optional `icc` vector reuses `ICCTable(uc,i)` blocks from the same class
++record for repeated column and row transforms. Blocks from a different record
++are rejected. Numeric scalars retain arbitrary precision before row transforms.
+ 
+ For an integer `q`, choose a compatible record using
+ `UnipotentClasses(W,p;q)`. Incompatible field branches are rejected, including
+@@ -1444,7 +1448,7 @@
+ └────────┴────────────────────────────────────────────┘
+ ```
+ """
+-function XTable(uc::UnipotentClasses;q=Mvp(:q),classes=false)
++function XTable(uc::UnipotentClasses;q=Mvp(:q),classes=false,icc=nothing)
+   q=q*big(1)
+   if q isa Union{Integer,Rational,Cyc} && isinteger(q) &&
+      q!=get(uc.prop,:fieldSize,1)
+@@ -1455,7 +1459,12 @@
+       error("incompatible field branch; use UnipotentClasses(W,p;q) for this q")
+     end
+   end
+-  pieces=map(i->ICCTable(uc,i),eachindex(uc.springerseries))
++  pieces=icc
++  if isnothing(pieces)
++    pieces=map(i->ICCTable(uc,i),eachindex(uc.springerseries))
++  elseif length(pieces)!=length(uc.springerseries) || any(i->pieces[i].uc!==uc || pieces[i].series!=i,eachindex(pieces))
++    error("cached ICC blocks must belong to the supplied class record in series order")
++  end
+ # Note that c_ι=βᵤ+(rkss L_\CI)/2
+   greenpieces=map(pieces,uc.springerseries)do x,y
+     r=length(y[:levi])
+@@ -1501,7 +1510,13 @@
+       res.classes[b]=[[i,j] for j in eachindex(b)]
+       res.centClass[b]=generic_order(uc.spets)(q).//res.cardClass[b]
+     end
+-    res.scalar=improve_type(res.scalar)
++    # A later Green/Fourier row sum can exceed Int64 even when each X entry fits.
++    # Keep exact numeric integers, rationals and cyclotomics wide at that boundary.
++    if q isa Union{Integer,Rational,Cyc}
++      res.scalar=map(x->x*big(1),res.scalar)
++    else
++      res.scalar=improve_type(res.scalar)
++    end
+   else
+     res.locsys=invpermute(l,p)
+   end
+@@ -1613,8 +1628,8 @@
+ └────────┴──────────────────────────────────────────────────────────────────┘
+ ```
+ """
+-function GreenTable(uc::UnipotentClasses;q=Mvp(:q),classes=false)
+-  t=GreenTable(XTable(uc;classes,q).prop)
++function GreenTable(uc::UnipotentClasses;q=Mvp(:q),classes=false,icc=nothing)
++  t=GreenTable(XTable(uc;classes,q,icc).prop)
+   m=cat(map(g->transpose(CharTable(g).irr),t.relgroups)...;dims=(1,2))
+   t.scalar=m*t.scalar
+   t.indices=Vector{Int}[]
+@@ -1736,7 +1751,7 @@
+ └───────┴─────────────────────────┘
+ ```
+ """
+-function UnipotentValues(uc;q=Mvp(:q),classes=false)
++function UnipotentValues(uc;q=Mvp(:q),classes=false,icc=nothing)
+   rp=ree_prime(uc.spets)
+   if rp!=0 && q isa Union{Integer,Rational,Cyc}
+     # Brunat, math/0610476, §1: q²=p^(2m+1), m≥0, for Suzuki/Ree.
+@@ -1782,7 +1797,7 @@
+       end
+     end
+   end
+-  t=ValuesTable(XTable(uc;classes,q).prop)
++  t=ValuesTable(XTable(uc;classes,q,icc).prop)
+   uw=UnipotentCharacters(uc.spets)
+   f=toL(fourier(uw))
+   m=Vector[]

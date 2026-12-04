@@ -1,5 +1,6 @@
 // Explicit Julia export/import; ordinary tests consume the committed exact fixtures.
 import { readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { join, resolve } from 'node:path';
 import { repository, run } from './package-consumer.mjs';
 import { forkRevision, forkUrl } from '../test/fixtures/verify.mjs';
@@ -54,7 +55,7 @@ const fixture = {
   fieldSizeRelation: 'q=v^2',
   coefficientBasis: ['1', 'zeta3'],
   conventions:
-    'Sorted sparse [v exponent, exact rational coordinate of 1, exact rational coordinate of zeta3] terms with q=v^2; all exponents are even and zeta3 coordinates vanish. Both column modes and literal source labels are retained. Class/local-system pairs and almost-character row indices are zero based; hc retains the source one-based series index. Characteristic-two nonprincipal Springer blocks survive the Fourier transform with their cuspidal-Levi normalization. Numeric integer tables at q=2,4,8 are computed directly and checked against exact symbolic specialization in both modes. Full tables cover ranks through B6/C6 and D6. A separate D8 q=2 observation records overflow in the source Int64 row transform; its flag count is checked independently. Type B uses its symplectic partition convention in characteristic two; epsilon-zero parts distinguish equal Jordan partitions. D symbols and Weyl parameters retain degenerate indices. Rank-one isomorphisms retain type-A labels.',
+    'Sorted sparse [v exponent, exact rational coordinate of 1, exact rational coordinate of zeta3] terms with q=v^2; all exponents are even and zeta3 coordinates vanish. Both column modes and literal source labels are retained. Class/local-system pairs and almost-character row indices are zero based; hc retains the source one-based series index. Characteristic-two nonprincipal Springer blocks survive the Fourier transform with their cuspidal-Levi normalization. Numeric integer tables at q=2,4,8 are computed directly and checked against exact symbolic specialization in both modes. Full tables in this baseline inventory cover ranks through B6/C6 and D6. The separate patched D8 profile retains its complete tables. A historical D8 q=2 observation records overflow at the unpatched source pin; its flag count is checked independently. Type B uses its symplectic partition convention in characteristic two; epsilon-zero parts distinguish equal Jordan partitions. D symbols and Weyl parameters retain degenerate indices. Rank-one isomorphisms retain type-A labels.',
   oracleLimitations: [
     {
       family: 'D',
@@ -65,15 +66,26 @@ const fixture = {
       observedForm: 'pso16',
       observedEntry: 'identity Weyl class on the identity unipotent class',
       sourceScalarType: 'Int64',
+      scope: 'unpatched pinned source',
       actual: '-5794825296738953491',
       expected: '12651918776970598125',
       difference: '18446744073709551616',
       reason:
-        'The direct reference narrows XTable entries to Int64 before its Weyl-character row transform; their sum overflows. Full D8 tables are outside this fixture inventory. The q=2 flag count is checked independently.',
+        'At the unpatched source pin, XTable entries narrow to Int64 before the Weyl-character row transform; their sum overflows. Full D8 tables are outside this fixture inventory. The q=2 flag count is checked independently.',
     },
   ],
   cases,
 };
+if (source.patchSha256 !== undefined) {
+  const file = 'scripts/oracles/patches/chevie-jl-exact-x-table.patch';
+  const digest = createHash('sha256')
+    .update(await readFile(join(repository, file)))
+    .digest('hex');
+  if (source.patchSha256 !== digest) {
+    throw new Error('Source ICC-cache patch differs');
+  }
+  fixture.source.patch = { file, sha256: digest, patchedSourceSha256: source.patchedSourceSha256 };
+}
 verifyClassicalP2Inventory(fixture);
 const { cases: records, ...metadata } = fixture;
 await writeFile(

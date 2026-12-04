@@ -45,6 +45,12 @@ coefficients and a forged rank minor. The rank-nine class labels are also
 checked through the public API and an installed consumer; value-table coverage
 remains explicit.
 
+The separate `test/d-eight-oracle.test.ts` checks the patched reference digest,
+complete D₆ control, canonical coefficient schema and exact overflow regression.
+`test/d-eight-values.test.ts` retains the full D₈ tables for all six named forms,
+with both public APIs, both column modes and three finite fields. It runs in
+the exhaustive entry point and the installed full fixture replay.
+
 Run the complete suite, full coverage thresholds, and every installed oracle
 comparison with:
 

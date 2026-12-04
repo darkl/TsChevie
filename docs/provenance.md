@@ -240,3 +240,12 @@ arXiv:1007.5040, Theorem 0.2, and arXiv:1003.0412, Sections 2.3, 4.4(b), 5.2.
 No text or implementation from those papers is transplanted. The fixture
 records the citations and exact input pin; its coefficient and rank verifier
 uses independent BigInt arithmetic.
+
+The split D₈ characteristic-two oracle profile applies the attributed
+`chevie-jl-exact-x-table.patch` to a separate copy of the pinned MIT source.
+The fixture records the patch and patched-source digests. Its row-transform
+helper adapts `Ucl.jl` with the source notices retained. The regenerated D₆
+record must match the earlier unpatched fixture in full; no existing oracle
+record is replaced. The numeric flag product and machine-word wrap are
+independent integer checks. See the
+[D₈ oracle methodology](oracles.md#split-d₈-characteristic-two-oracle-repair).

@@ -5,6 +5,7 @@
 sp_values_definitions_only=true
 include(joinpath(@__DIR__,"classical-sp.jl"))
 sp_values_definitions_only=false
+include(joinpath(@__DIR__,"reused-classical-p2.jl"))
 
 function p2_value_cases()
   cases=Tuple{Symbol,Int}[]
@@ -26,10 +27,17 @@ function p2_numeric_matrix(symbolic,numeric,Q,p,f)
   string.(BigInt.(numeric))
 end
 
-function p2_value_record(family,n)
-  W=rootdatum(family,n);r=semisimplerank(W);uc=UnipotentClasses(W,2)
-  v=Mvp(:v);g=GreenTable(uc;q=v^2,classes=true);u=UnipotentValues(uc;q=v^2,classes=true)
-  gl=GreenTable(uc;q=v^2,classes=false);ul=UnipotentValues(uc;q=v^2,classes=false)
+function p2_value_record(family,n;data=nothing)
+  p2_require_cache_api()
+  if isnothing(data)
+    W=rootdatum(family,n);uc=UnipotentClasses(W,2)
+    icc=[ICCTable(uc,i) for i in eachindex(uc.springerseries)]
+  else
+    data.family==family && data.n==n || error("Cached group parameters differ")
+    W=data.W;uc=data.uc;icc=data.pieces
+  end
+  r=semisimplerank(W);v=Mvp(:v);transforms=p2_row_transforms(uc)
+  (;g,u,gl,ul)=p2_reused_tables(uc,v^2;icc,transforms)
   uw=UnipotentCharacters(W)
   type=family in [:sp,:psp,:csp] ? "C" : "B"
   if iseven(n) && !(family in [:sp,:psp,:csp,:sl,:gl,:pgl]) type="D" end
@@ -88,10 +96,13 @@ function p2_value_record(family,n)
   powers=[1,2,3]
   specializations=map(powers) do f
     Q=big(2)^f;field=UnipotentClasses(W,2;q=Q)
-    gq=GreenTable(field;q=Q,classes=true);uq=UnipotentValues(field;q=Q,classes=true)
+    getindex.(field.springerseries,:locsys)==getindex.(uc.springerseries,:locsys) || error("Field-dependent Springer rows")
+    getindex.(field.springerseries,:Z)==getindex.(uc.springerseries,:Z) || error("Field-dependent central characters")
+    numeric=p2_reused_tables(uc,Q;icc,transforms)
+    gq=numeric.g;uq=numeric.u
     gq.classes==g.classes || error("Characteristic-two rational labels depend on the field")
-    sp_numeric_matrix(gl.scalar,GreenTable(field;q=Q,classes=false).scalar,Q,2,f)
-    sp_numeric_matrix(ul.scalar,UnipotentValues(field;q=Q,classes=false).scalar,Q,2,f)
+    sp_numeric_matrix(gl.scalar,numeric.gl.scalar,Q,2,f)
+    sp_numeric_matrix(ul.scalar,numeric.ul.scalar,Q,2,f)
     Dict("fieldSize"=>string(Q),"characteristic"=>2,"frobeniusPower"=>f,
       "green"=>p2_numeric_matrix(g.scalar,gq.scalar,Q,2,f),
       "unipotent"=>p2_numeric_matrix(u.scalar,uq.scalar,Q,2,f),
@@ -112,7 +123,7 @@ function p2_value_record(family,n)
 end
 
 function p2_export_values()
-  println("TSCHEVIE_CLASSICAL_P2_SOURCE {\"revision\":\""*metadata_revision*"\",\"schema\":\"chevie-classical-p2-values-v1\"}");flush(stdout)
+  println("TSCHEVIE_CLASSICAL_P2_SOURCE "*meta_json(p2_source_provenance("chevie-classical-p2-values-v1")));flush(stdout)
   for (family,n) in p2_value_cases()
     println("TSCHEVIE_CLASSICAL_P2 "*meta_json(p2_value_record(family,n)));flush(stdout)
     GC.gc()

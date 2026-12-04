@@ -20,7 +20,7 @@ sources and fixture regeneration.
 | Odd-characteristic Spin B values    | Rank-general odd-dimensional semisimple Spin; faithful Springer series, real half-power Green values and rational unipotent values with exact Clifford class expansion                    | Eight complete labeled fixtures through B₂–B₇ in both column modes, p=0,3,5; independent Q₈/D₈ descent and order-32 B₁₂ component/Springer controls                                                        |
 | Odd-characteristic Spin D values    | Rank-general split/order-two Spin D with integral-center field descent; exact Q(i) half-power Green tables and rational unipotent values                                                  | 13 complete labeled fixtures: split D₄–D₈ and twisted D₄–D₇, both column modes and q=3/9 branches; separate nonabelian D₈/D₉ component controls                                                            |
 | Odd-characteristic half-spin values | Rank-general split half-spin in even D rank, both central quotients; kernel-preserving D₄ involutions; real half-power Green values and rational unipotent values inflated from PSO       | Twelve complete labeled fixtures: split D₄/D₆/D₈ in both orientations and preserving D₄ twists, p=0,3,5; both column modes, independent Clifford/Frobenius controls and rank-14 faithful cuspidal metadata |
-| Characteristic-2 B/C/D values       | Rank-general split B/C/D across central isogenies; every Springer series contributes, with exact integral q powers                                                                        | 41 full labeled records through B₆/C₆ and D₆, both column modes, q=2,4,8; independent Sp₄(2)≅S₆ values and D₈ q=2 flag count                                                                               |
+| Characteristic-2 B/C/D values       | Rank-general split B/C/D across central isogenies; every Springer series contributes, with exact integral q powers                                                                        | 41 original records through B₆/C₆ and D₆, plus six complete D₈ forms; both column modes and q=2,4,8; independent Sp₄(2)≅S₆ values and D₈ flag count                                                        |
 | Order-two D values                  | Rank-general ²D, rank ≥ 4: SO and connected-center Green/unipotent values in odd characteristic; Green values across isogenies in characteristic two; unipotent values at ranks 4/5/6/7/8 | 28 full labeled records, both column modes: odd ranks 4,5,6,8 and characteristic-two ranks 4,5,6; exact preferred characters and Fourier bases through rank 9                                              |
 | Triality D₄ values                  | ³D₄, ³D₄sc and the named ³gpin₈ datum in every characteristic; preferred Weyl-coset rows and the cuspidal contribution                                                                    | 17 complete exact records in both column modes, p=0,2,3,5 and both triality orientations; independent Spaltenstein regular-column contrasts                                                                |
 | Split G₂ values                     | Good characteristic p > 3, both residues q ≡ ±1 (mod 3); complete 7×7 Green and 10×7 unipotent tables, S₃ rational class expansion, exact rational polynomials and class sizes            | 32 live symbolic/numeric cases, 384 installed comparisons and 4,032 exact entries against Chevie.jl with its documented Frobenius normalization                                                            |
@@ -210,12 +210,15 @@ Independent tests construct Sp₄(2)'s faithful action on six odd quadratic form
 then derive its six unipotent rows from ordinary S₆ characters. They check the
 cuspidal sign row and all class sizes. The regular cuspidal Green entries are
 ±q in Sp₄ and ±q² for the distinct D₄ series. A D₈ q=2 flag-count regression
-uses the reflection-degree product for PSO, Spin and half-spin; full D₈
-characteristic-two tables remain outside this fixture inventory: their full symbolic export
-terminated with exit code 137 before producing D₈ records. The pinned
-Julia direct q=2 Green computation overflows Int64 in its identity entry;
-[oracle notes](oracles.md#classical-values-in-characteristic-two) record the
-observed and independently expected integers.
+uses the reflection-degree product for PSO, Spin and half-spin. The separate
+`classical-d-eight-p2.json` profile now verifies complete 120×120 Green and
+unipotent matrices for PSO, SO, Spin, CSO, the named gpin datum and canonical
+half-spin at rank eight, in both column modes with q=2,4,8 samples. Its local
+reference patch preserves arbitrary precision through the X row transforms and
+reuses two ICC blocks per group. Every regenerated D₆ coefficient and label
+matches the original oracle. The historical unpatched Int64 overflow and exit-137
+observations are retained separately in the
+[oracle notes](oracles.md#split-d₈-characteristic-two-oracle-repair).
 
 ## Rank-generic split D
 

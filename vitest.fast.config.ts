@@ -10,6 +10,7 @@ export default defineConfig({
     exclude: [
       ...configDefaults.exclude,
       'test/oracle-fixtures.test.ts',
+      'test/d-eight-values.test.ts',
       'test/spin-values.test.ts',
       'test/spin-b-values.test.ts',
       'test/half-spin-values.test.ts',
