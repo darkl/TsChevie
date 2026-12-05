@@ -108,19 +108,9 @@ function exactMatrix(actual, expected, order) {
   }
 }
 
-export function verifyF4BadGreenCase(api, entry) {
-  const uc = f4GreenInput(api, entry);
-  const table = api.greenTable(uc, { exact: true });
-  assert.equal(table.uc, uc);
-  assert.deepEqual(table.rowNames, entry.rowNames);
-  assert.deepEqual(table.columnNames, entry.columnNames);
-  assert.deepEqual(table.classes, entry.rationalClasses);
-  assert.deepEqual(uc.classes, entry.classes);
-  assert.deepEqual(uc.springerSeries, entry.springerSeries);
-  exactMatrix(table.scalar, entry.green, entry.coefficientOrder);
-  // Character orthogonality inverts the rational-class expansion, using the
-  // full nonabelian conjugacy-class weights and conjugate cyclic coefficients.
-  const local = table.scalar.map((row) =>
+/** Invert the exact ordinary component-character expansion, retaining full geometric indices. */
+export function f4ExactLocalValues(api, entry, scalar) {
+  return scalar.map((row) =>
     entry.localSystems.map(([c, a]) => {
       const component = entry.components[c];
       let sum = api.CyclotomicHalfPolynomial.of(new api.LaurentPolynomial([]));
@@ -144,6 +134,21 @@ export function verifyF4BadGreenCase(api, entry) {
       return sum;
     }),
   );
+}
+
+export function verifyF4BadGreenCase(api, entry) {
+  const uc = f4GreenInput(api, entry);
+  const table = api.greenTable(uc, { exact: true });
+  assert.equal(table.uc, uc);
+  assert.deepEqual(table.rowNames, entry.rowNames);
+  assert.deepEqual(table.columnNames, entry.columnNames);
+  assert.deepEqual(table.classes, entry.rationalClasses);
+  assert.deepEqual(uc.classes, entry.classes);
+  assert.deepEqual(uc.springerSeries, entry.springerSeries);
+  exactMatrix(table.scalar, entry.green, entry.coefficientOrder);
+  // Character orthogonality inverts the rational-class expansion, using the
+  // full nonabelian conjugacy-class weights and conjugate cyclic coefficients.
+  const local = f4ExactLocalValues(api, entry, table.scalar);
   exactMatrix(local, entry.localGreen, entry.coefficientOrder);
   assert.deepEqual(
     table.cardClass.map(canonicalPolynomial),

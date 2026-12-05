@@ -53,20 +53,20 @@ function f4_unipotent_character_record(frame,permutation)
     "families"=>families,"sourceFamilyOrder"=>sourceFamilyOrder,"degreeSpecializations"=>samples)
 end
 
-function f4_unipotent_value_record(frame,permutation,p)
+function f4_unipotent_value_record(frame,permutation,p;polynomial=fixture_polynomial,componentCoefficient=string,numericValues=f4_green_numeric,numericLocalValues=(matrix,Q)->[fixture_fraction(f4_green_eval(x,Q)) for x in matrix],fields=nothing)
   W=f4_class_group(frame,permutation);uc=UnipotentClasses(W,p)
   q=Pol([big(0),big(1)]);pieces=[ICCTable(uc,i;q) for i in eachindex(uc.springerseries)]
   values=UnipotentValues(uc;q=Mvp(:q),classes=true,icc=pieces)
   localValues=UnipotentValues(uc;q=Mvp(:q),classes=false,icc=pieces)
-  fields=p==0 ? [5,7,25,49] : [p,p^2]
-  source=f4_class_record(frame,permutation,p;fields)
+  if fields===nothing fields=p==0 ? [5,7,25,49] : [p,p^2] end
+  source=f4_class_record(frame,permutation,p;coefficient=componentCoefficient,fields)
   u=UnipotentCharacters(W)
   samples=map(fields) do Q
     numeric=UnipotentValues(uc;q=big(Q),classes=true,icc=pieces)
     numericLocal=UnipotentValues(uc;q=big(Q),classes=false,icc=pieces)
-    symbolic=f4_green_numeric(values.scalar,Q);symbolicLocal=[fixture_fraction(f4_green_eval(x,Q)) for x in localValues.scalar]
-    symbolic==string.(BigInt.(numeric.scalar)) || error("F4 actual numeric values differ")
-    symbolicLocal==fixture_fraction.(numericLocal.scalar) || error("F4 local numeric values differ")
+    symbolic=numericValues(values.scalar,Q);symbolicLocal=numericLocalValues(localValues.scalar,Q)
+    symbolic==numericValues(numeric.scalar,Q) || error("F4 actual numeric values differ")
+    symbolicLocal==numericLocalValues(numericLocal.scalar,Q) || error("F4 local numeric values differ")
     Dict("fieldSize"=>Q,"unipotent"=>symbolic,"localUnipotent"=>symbolicLocal,
       "classSizes"=>f4_green_numeric(values.cardClass,Q))
   end
@@ -78,8 +78,8 @@ function f4_unipotent_value_record(frame,permutation,p)
     "rowNames"=>charnames(u),"columnNames"=>source["metadata"]["rationalClassNames"],
     "rationalClasses"=>[x.-1 for x in values.classes],"localSystems"=>[x.-1 for x in localValues.locsys],
     "springerAlmostCharacterRows"=>[Int.(u.almostHarishChandra[get(s,:hc,i==1 ? 1 : 0)][:charNumbers]).-1 for (i,s) in enumerate(uc.springerseries)],
-    "unipotent"=>fixture_polynomial.(values.scalar),"localUnipotent"=>fixture_polynomial.(localValues.scalar),
-    "classSizes"=>fixture_polynomial.(values.cardClass),"specializations"=>samples)
+    "unipotent"=>polynomial.(values.scalar),"localUnipotent"=>polynomial.(localValues.scalar),
+    "classSizes"=>polynomial.(values.cardClass),"specializations"=>samples)
 end
 
 function f4_unipotent_export(io=stdout)
