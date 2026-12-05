@@ -286,3 +286,15 @@ Generic records reject fields that require another characteristic branch.
 Both installed runners use the same exact assertions in a fresh process;
 class-only tests block Weyl, Green, ICC and value builders. Existing F₄ good
 fixtures and their Alvis–Carter controls are retained.
+
+## Split F₄ Green and ICC
+
+`npx vitest run test/f4-green-icc.test.ts` compares all committed Green and ICC
+coefficients, labels and component indices for the nine good-characteristic
+inputs. It verifies the inverse S₄/C₂ component transform against local-system
+fixtures, exact class sizes, the q⁶ sign row, q¹² cuspidal ICC pairing and the
+independent identity flag polynomial. ICC-first tests block Green row transforms
+and value-provider selection, then check that later Green requests reuse the
+two factorizations. Both installed-fixture entry points replay every case.
+The explicit [Lübeck comparison](oracles.md#split-f₄-green-and-icc-tables) is
+separate from Julia-free routine tests.

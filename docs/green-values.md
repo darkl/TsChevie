@@ -789,3 +789,24 @@ Chevie.jl fixtures; [regeneration](oracles.md) is explicit.
 The [coverage inventory](coverage.md#remaining-gaps) lists remaining value-table
 cases, including disconnected centers, twists, products and exceptional families.
 Calls outside the supported forms and characteristics raise `RangeError`.
+
+## Split F₄ in good characteristic
+
+`greenTable(rootdatum('F4'))` returns 26 generalized Green rows: the 25 ordinary
+W(F₄) conjugacy classes in Carter order, then the rank-zero class in the
+F₄(a₃) cuspidal series. The last row retains CHEVIE's empty relative class name.
+Its values on that support are q⁶ times the S₄ sign character, in cycle order
+`1111,211,22,31,4`; it vanishes on the other geometric classes.
+
+Columns use the same 26 rational labels and component indices as the class
+provider. The exact class sizes use S₄ conjugacy-class weights
+`1,6,3,8,6` divided by 24. Paired-root reorderings, simply connected lattices,
+split central tori and integral ambient basis changes preserve these tables
+and retain the caller's full datum in `uc`. Use generic characteristic 0 or
+an explicit defining prime p > 3.
+
+The [oracle inventory](oracles.md#split-f₄-green-and-icc-tables) compares complete
+rational-class tables and their inverse component-character transforms to both
+Julia column conventions. The [ICC guide](icc.md#split-f₄-in-good-characteristic)
+explains the shared two-block factors. Actual F₄ unipotent-character values and
+bad-characteristic Green/ICC data have separate entries in the coverage matrix.

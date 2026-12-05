@@ -1586,8 +1586,9 @@ npm test -- test/f4-class-metadata.test.ts
 ```
 
 Fast CI and both installed-fixture runners use the complete committed inventory
-without Julia. Bad-characteristic F₄ metadata is recorded below; twists and
-character/ICC/value APIs remain separate entries in the [class metadata matrix](unipotent-data.md#coverage-matrix).
+without Julia. Bad-characteristic F₄ metadata is recorded below.
+[Green and ICC data](#split-f₄-green-and-icc-tables), character APIs and twists
+have separate entries in the [class metadata matrix](unipotent-data.md#coverage-matrix).
 
 ## Split F₄ class metadata in bad characteristic
 
@@ -1623,3 +1624,56 @@ npm test -- test/f4-bad-class-metadata.test.ts test/f4-class-metadata.test.ts
 
 Fast CI and both installed-fixture entry points compare all committed metadata
 without Julia. Fixture generation remains a separate explicit step.
+
+## Split F₄ Green and ICC tables
+
+`f4-green-icc.json` pins public MIT Chevie.jl revision
+`a0a6890387c924be4e12cf6857c9ede87456be10`. Its nine good-characteristic inputs
+cover p=0,5,7,11, two reordered paired frames, the simply connected lattice,
+a split central torus and an integral ambient shear. Each input has both full
+26-by-26 Green column conventions and complete ICC P/L/omega for the 25+1
+Springer blocks: 29,304 polynomials and 110,286 exact coefficients. Numeric
+q=5,7,11,25,49,121 checks supplement these coefficient comparisons.
+
+The sparse schema `chevie-exact-laurent-v1` stores sorted
+`[exponent, rational 1-coordinate, rational zeta3-coordinate]` terms, omits zeros
+and normalizes fractions; every zeta3 coordinate here is zero. ICC P[y,x]
+expands X_x in the Y basis. Its `phi` column labels and the metadata's Kondo
+labels use the same Alvis–Carter row order. Local-system columns retain full
+geometric component-character indices. Class columns are aligned by component
+cycle type; S₄ weights are `1,6,3,8,6`, and its sign singleton has P=1,
+L=omega=q¹². Its Green shift gives q⁶ times the sign character.
+
+Regenerate explicitly with `npm run fixtures:f4-green-icc -- --from export.ndjson`
+after running `scripts/oracles/f4-green-icc.jl` in the pinned Julia environment.
+Apply `scripts/oracles/patches/chevie-jl-exact-x-table.patch` to that separate
+reference checkout first. The fixture records its SHA256
+`c8c1a3fe1406bf73c625729df5473f3493b2b228b24f9b7d4e010aeed256e678` and
+the patched `Ucl.jl` SHA256 in `sourceOverlay`. This overlay supplies exact
+numeric widening and reuse of the literal ICC blocks.
+Both Green transforms reuse the source ICC blocks, while the production APIs
+reuse the shared exact Green kernel and interpolation certificate. Routine
+tests and CI read the committed fixture without Julia.
+
+An independent coefficient comparison uses
+[Lübeck's GreenF4good.g](https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/Green/GreenF4good.g),
+whose declared convention is good characteristic and `1 mod 6`. The checked
+file has SHA256 `53a6dc0bf36357f6892bc50f31849bf2fd222ba99294067dc06805ccd9323794`.
+All 650 ordinary entries, 26 cuspidal entries and 26 class-size polynomials
+agree after Bala–Carter and component cycle-type alignment. In particular,
+S₄ transpositions and 4-cycles are distinguished by their cycle labels, even
+though their conjugacy-class sizes both equal 6. This comparison is confined
+to the matching split-element convention. The raw file is retained outside
+the repository; its coefficients are not republished as fixtures.
+
+Download that file separately, build, then run:
+
+```sh
+npm run build
+node scripts/check-f4-green-reference.mjs path/to/GreenF4good.g
+```
+
+The script parses only inert nested lists and exact rational literals and
+checks the built API's complete output. The committed mathematical fixtures
+come from the licensed Julia source. Actual F₄ character values and
+bad-characteristic Green/ICC normalization remain separate coverage.

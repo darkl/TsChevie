@@ -7,6 +7,8 @@ import { freezeMatrix, type Matrix } from '../algebra/Matrix.js';
 import { cartanmat } from '../coxeter/CartanFamilies.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import { validateCharacteristic, type FiniteField } from './FiniteField.js';
+import { F4GreenProvider } from './F4Green.js';
+import type { ICCSeriesData } from './ICCTypes.js';
 import type {
   SpringerSeries,
   UnipotentClass,
@@ -408,6 +410,8 @@ export class F4UnipotentFamily implements UnipotentFamily {
   readonly classMetadata: UnipotentClassMetadata;
   readonly #counts: readonly number[];
   readonly #characteristic: number;
+  readonly #group: RootDatum;
+  #tables: F4GreenProvider | undefined;
 
   /**
    * Read 16 class records, or 20 in characteristic two, in an integral paired F4 root frame.
@@ -418,6 +422,7 @@ export class F4UnipotentFamily implements UnipotentFamily {
   constructor(group: RootDatum, characteristic: number) {
     validateCharacteristic(characteristic);
     this.#characteristic = characteristic;
+    this.#group = group;
 
     const component = group.components[0];
 
@@ -507,11 +512,42 @@ export class F4UnipotentFamily implements UnipotentFamily {
     return this.#counts;
   }
 
+  private tables(field?: FiniteField): F4GreenProvider {
+    if (this.#characteristic === 2 || this.#characteristic === 3) {
+      throw new RangeError('F4 value tables and ICC currently require good characteristic (p > 3)');
+    }
+
+    if (field !== undefined) {
+      this.classMetadataAt(field);
+    }
+
+    this.#tables ??= new F4GreenProvider(
+      this.#group,
+      this.geometricClasses,
+      this.classMetadata,
+      (value) => {
+        this.classMetadataAt(value);
+      },
+    );
+
+    return this.#tables;
+  }
+
   /**
-   * Report the independent value-table capability at its provider boundary.
-   * @throws RangeError because F4 Green and unipotent value tables are not implemented.
+   * Select split good-characteristic Green operations on the original geometric indices.
+   * Polynomial factors and row transforms remain lazy until requested.
+   * @throws RangeError for bad characteristic or an incompatible constructor field.
    */
-  valueProvider(): never {
-    throw new RangeError('F4 value tables are not yet available');
+  valueProvider(field?: FiniteField): F4GreenProvider {
+    return this.tables(field);
+  }
+
+  /**
+   * Return the principal or F4(a3) sign ICC series from the shared cached factors.
+   * Levi indices retain the caller frame; relative Weyl-character order stays canonical.
+   * @throws RangeError for bad characteristic, an invalid series or an incompatible field.
+   */
+  iccSeries(index: number, field?: FiniteField): ICCSeriesData {
+    return this.tables(field).iccSeries(index, field);
   }
 }

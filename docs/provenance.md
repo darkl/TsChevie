@@ -433,3 +433,14 @@ verified by [Geck, §4.1](https://link.springer.com/article/10.1007/s00013-023-0
 citing Shinoda's Theorem 2.1. No paper table or code is transplanted. The
 [bad-characteristic inventory](oracles.md#split-f₄-class-metadata-in-bad-characteristic)
 tracks exact native output and independent cyclic/component controls.
+
+Split good-characteristic F₄ Green and ICC use the same MIT `weylf4.jl`/`Ucl.jl`
+notices. `F4Characters.ts` contains exact Weyl characters and sparse fake-degree
+inputs; tables are computed through the existing shared Green kernel.
+Ordinary C₂/S₄ characters supply component expansion with their conjugacy-class
+weights. `scripts/oracles/f4-green-icc.jl` explicitly exports the licensed
+source's two Green conventions and both stored ICC blocks. The independent
+[Lübeck comparison](oracles.md#split-f₄-green-and-icc-tables) uses a separately
+supplied public data file without copying that file or its table into the
+repository. This round adds Green and ICC capabilities; actual unipotent
+character restrictions retain their separate coverage entry.

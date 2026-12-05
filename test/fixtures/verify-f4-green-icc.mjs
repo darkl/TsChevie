@@ -9,8 +9,24 @@ export function verifyF4GreenInventory(fixture) {
   assert.equal(fixture.source.url, forkUrl);
   assert.equal(fixture.source.license, 'MIT');
   assert.equal(fixture.polynomialSchema, 'chevie-exact-laurent-v1');
+  assert.deepEqual(fixture.sourceOverlay, {
+    path: 'scripts/oracles/patches/chevie-jl-exact-x-table.patch',
+    sha256: 'c8c1a3fe1406bf73c625729df5473f3493b2b228b24f9b7d4e010aeed256e678',
+    uclSha256: '618b8fe2489509541b5476664c4d406044bfc7d95ab584fa0dc87a99e155c2bf',
+  });
   assert.deepEqual(fixture.coefficientBasis, ['1', 'zeta3']);
-  assert.equal(fixture.cases.length, 9);
+  const cases = [0, 5, 7, 11].map((p) => `adjoint:0,1,2,3:${p}`);
+  cases.push(
+    'adjoint:3,1,0,2:5',
+    'adjoint:3,2,1,0:5',
+    'simply-connected:0,1,2,3:5',
+    'central-torus:1,0,3,2:7',
+    'shear:2,0,3,1:11',
+  );
+  assert.deepEqual(
+    fixture.cases.map((c) => `${c.frame}:${c.permutation.join(',')}:${c.characteristic}`),
+    cases,
+  );
   const weyl = fixture.weyl;
   assert.equal(weyl.order, '1152');
   assert.equal(weyl.characters.length, 25);

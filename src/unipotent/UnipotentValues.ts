@@ -983,6 +983,8 @@ function exactGreenTable(
  * Rows concatenate relative Weyl conjugacy classes over the generalized Springer series.
  * Odd-characteristic split SO in type D retains its component-group columns and
  * nonprincipal series; its unipotent values inflate along the adjoint class fusion.
+ * Good-characteristic split F4 has 25 ordinary rows and the F4(a3) S4 sign
+ * row, which is q^6 times that component character. Its ICC factors are shared.
  * Columns are rational unipotent classes; rowNames, columnNames and classes identify both axes.
  * options.fieldSize selects a type A/Spin central-character branch without substituting q.
  * Type-D central-torus extensions use the connected-central quotient for table values
@@ -995,6 +997,7 @@ function exactGreenTable(
  * or characteristic-3 G2 (use cyclotomicGreenTable).
  * @example greenTable(rootdatum("gl", 2)).scalar[0][0].toString(); // "q + 1"
  * @example greenTable(rootdatum("so", 8)).columnNames.length; // 18
+ * @example greenTable(rootdatum("F4")).scalar.length; // 26
  */
 export function greenTable(input: ValueInput, options?: ValueTableOptions): SymbolicValueTable;
 

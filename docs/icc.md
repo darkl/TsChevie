@@ -12,7 +12,8 @@ Odd-characteristic order-two D includes SO⁻/PSO⁻/Spin⁻ and central-torus f
 using preferred extensions and Frobenius-stable central series. Kernel-preserving
 D₄ half-spin involutions include their faithful B₂ series in odd characteristic. Triality ³D₄
 includes adjoint, simply connected and ³gpin₈ forms in odd characteristic and
-characteristic two, with both graph orientations. The record retains
+characteristic two, with both graph orientations. Split F₄ in good characteristic
+provides the principal series and the F₄(a₃) sign singleton. The record retains
 the full input lattice, ambient Frobenius and defining-characteristic choice.
 
 Import `iccTable` from `tschevie` or `tschevie/unipotent`, and root data from
@@ -577,3 +578,35 @@ support blocks. They include SL₃, the nonprincipal SL₄/μ₂ A₁ block,
 characteristics dividing the center, higher ranks, intermediate quotients,
 paired lattices, reordered simple roots and unitary field catalogs. Ordinary
 tests and CI use the fixtures without starting Julia.
+
+## Split F₄ in good characteristic
+
+The two Springer blocks have sizes 25 and 1. The principal columns use CHEVIE's
+`phi` labels in Alvis–Carter order; the class metadata exposes parallel Kondo
+names. Relative Cartan axes stay long,long,short,short under paired-root
+reordering, while `levi` always refers to the caller's simple roots.
+
+```js
+import { rootdatum, iccTable } from 'tschevie';
+
+const group = rootdatum('F4');
+const principal = iccTable(group);
+const cuspidal = iccTable(group, 1);
+console.log(principal.scalar.length, cuspidal.scalar.length);
+console.log(cuspidal.rowNames[0]);
+console.log(cuspidal.scalar[0][0].toString(), cuspidal.L[0][0].toString());
+```
+
+```text
+25 1
+F4(a3)^(1111)
+1 q^12
+```
+
+The singleton uses the sign character `1111` of S₄, with full geometric index
+`[10,0]`. Its stored `omega` also equals q¹². The q² cuspidal-Levi shift belongs
+to Green rows and is separate from ICC normalization. `iccTable` reuses the
+same cached factors as `greenTable` without constructing those row transforms.
+Use characteristic 0 for generic good data or a defining prime p > 3; finite
+fields are validated against that selection. See the
+[F₄ oracle inventory](oracles.md#split-f₄-green-and-icc-tables) for exact scope.

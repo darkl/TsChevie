@@ -90,6 +90,12 @@ import { verifyF4BadClassFixtures } from './fixtures/verify-f4-bad-class-metadat
 console.log('Installed bad-characteristic F4 class metadata passed: ' + JSON.stringify(verifyF4BadClassFixtures(f4BadAPI)));`,
   },
   {
+    name: 'f4-green-icc',
+    source: `import * as api from 'tschevie';
+import { verifyF4GreenICCFixtures } from './fixtures/verify-f4-green-icc.mjs';
+console.log('Installed F4 Green and ICC passed: ' + JSON.stringify(verifyF4GreenICCFixtures(api)));`,
+  },
+  {
     name: 'f4-class-metadata',
     source: `import * as f4ClassAPI from 'tschevie';
 import { verifyF4ClassFixtures } from './fixtures/verify-f4-class-metadata.mjs';

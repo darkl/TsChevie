@@ -31,6 +31,7 @@ const providers: ReadonlyMap<string, ICCProvider> = new Map([
   ['B', familyICCProvider],
   ['C', familyICCProvider],
   ['D', familyICCProvider],
+  ['F', familyICCProvider],
 ]);
 
 function classRecord(input: ValueInput): UnipotentClasses {
@@ -60,7 +61,8 @@ function numericMatrix(matrix: ICCPolynomialMatrix, q: bigint): ICCNumericMatrix
  * Split/unitary A, split B/C/D and tori support their stable Springer series.
  * Supported D twists include odd-characteristic order-two forms (including
  * kernel-preserving D4 half-spin involutions) and triality in odd characteristic
- * and characteristic two.
+ * and characteristic two. Split F4 in good characteristic supplies its principal
+ * series and the S4 sign singleton on F4(a3).
  * The record preserves the input lattice, ambient Frobenius and geometric
  * component indices. Preferred relative frames and Levi indices come from the
  * selected family provider.
@@ -144,7 +146,7 @@ export class ICCTable implements ICCIndexing {
 
     if (uc.group.components.length > 1 || create === undefined) {
       throw new RangeError(
-        'ICC tables support split and unitary type A, split B/C/D, odd-characteristic order-two D, triality D4, and tori',
+        'ICC tables support split and unitary type A, split B/C/D, odd-characteristic order-two D, triality D4, good-characteristic split F4, and tori',
       );
     }
 
@@ -200,6 +202,7 @@ export class ICCTable implements ICCIndexing {
    * to request its characteristic-dependent component groups before specialization.
    * This evaluates the cached polynomials and performs no factorization or row transform.
    * @throws RangeError for a non-prime-power field size, characteristic mismatch, nonstable central character or nonintegral entry.
+   * @example iccTable(rootdatum("F4"),1).specialize(5).L[0][0]; // 244140625n
    * @example iccTable(rootdatum("gl",4)).specialize(2).scalar[0][1]; // 7n
    */
   specialize(q: number | bigint): NumericICCTable {
@@ -247,6 +250,8 @@ const cache = new WeakMap<UnipotentClasses, Map<string, ICCTable>>();
  * Kernel-preserving D4 half-spin involutions include their faithful B2 series
  * and retain caller-frame geometric indices and central characters.
  * Odd-rank Spin retains its geometric C4 component while selecting stable phases.
+ * Split F4 in good characteristic has a 25-character principal series and the
+ * F4(a3) sign singleton with scalar 1 and L=omega=q^12.
  * series is zero based and defaults to the principal series 0; seriesCount gives its range.
  * scalar[y][x] expands X_x in the Y basis; L retains CHEVIE's relative-series
  * normalization, and
@@ -266,6 +271,7 @@ const cache = new WeakMap<UnipotentClasses, Map<string, ICCTable>>();
  * @example iccTable(rootdatum("spin-",10),0,{fieldSize:3}).seriesCount; // 6
  * @example iccTable(rootdatum("spin",10),0,{fieldSize:3}).seriesCount; // 2
  * @example iccTable(rootdatum("sp",4),1).L[1][1].toString(); // "q^4 - q^2"
+ * @example iccTable(rootdatum("F4"),1).L[0][0].toString(); // "q^12"
  * @example iccTable(rootdatum("gl",4)).scalar[0][1].toString(); // "q^2 + q + 1"
  * @example iccTable(rootdatum("slmod",4,2),1).scalar[0][1].toString(); // "q"
  * @example iccTable(rootdatum("su",6),1,{fieldSize:3}).scalar[0][1].toString(); // "-q^3 + q^2"

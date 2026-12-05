@@ -48,6 +48,7 @@ const fixture = {
   coefficientBasis: ['1', 'zeta3'],
   conventions:
     'Sparse exact Laurent terms [q exponent, rational 1-coordinate, rational zeta3-coordinate], sorted by exponent with reduced fractions and zero terms omitted; all coefficients here are rational. All indices zero based. Good characteristic p>3 or generic0. Green rows concatenate the25 principal Weyl classes in Carter order and the rank-zero class with empty name. Rational columns use the existing F4 component-class order; localGreen uses lexicographic geometric class/component-character indices. ICC P[y,x] is the coefficient of Y_y in X_x; L is the stored pairing and omega=P^T L P. Principal ICC columns use CHEVIE phi labels in Alvis-Carter/Kondo order; the cuspidal singleton is Id on the S4 sign system F4(a3)^(1111). Levi indices use the caller paired-root frame; relative Cartan/character axes stay canonical. The two Green transforms share the literal source ICC blocks. Actual unipotent character values are not generated.',
+  sourceOverlay: source.sourceOverlay,
   weyl: source.weyl,
   cases: lines
     .filter((line) => line.startsWith('TSCHEVIE_F4_GREEN '))

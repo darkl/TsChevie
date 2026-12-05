@@ -6,6 +6,7 @@ f4_class_definitions_only=true
 include(joinpath(@__DIR__,"f4-class-metadata.jl"))
 include(joinpath(@__DIR__,"canonical.jl"))
 using LinearAlgebra: transpose
+using SHA
 
 f4_green_eval(x,Q)=x
 f4_green_eval(x::Pol,Q)=x(big(Q))
@@ -56,9 +57,15 @@ function f4_green_case(frame,permutation,p)
 end
 
 function f4_green_export(io=stdout)
+  overlay=joinpath(@__DIR__,"patches","chevie-jl-exact-x-table.patch")
+  overlayDigest=bytes2hex(sha256(read(overlay)))
+  sourceDigest=bytes2hex(sha256(read(joinpath(dirname(pathof(Chevie)),"Ucl.jl"))))
+  overlayDigest=="c8c1a3fe1406bf73c625729df5473f3493b2b228b24f9b7d4e010aeed256e678" || error("Exact XTable overlay digest differs")
+  sourceDigest=="618b8fe2489509541b5476664c4d406044bfc7d95ab584fa0dc87a99e155c2bf" || error("Apply the documented exact XTable overlay to the pinned reference before exporting")
+  sourceOverlay=Dict("path"=>"scripts/oracles/patches/chevie-jl-exact-x-table.patch", "sha256"=>overlayDigest,"uclSha256"=>sourceDigest)
   q=Pol([big(0),big(1)])
   println(io,"TSCHEVIE_F4_GREEN_SOURCE "*f4_class_json(Dict("revision"=>f4_class_revision,
-    "schema"=>"chevie-f4-green-icc-v1","weyl"=>f4_green_weyl(coxgroup(:F,4),q))));flush(io)
+    "schema"=>"chevie-f4-green-icc-v1","sourceOverlay"=>sourceOverlay,"weyl"=>f4_green_weyl(coxgroup(:F,4),q))));flush(io)
   cases=[("adjoint",[1,2,3,4],p) for p in [0,5,7,11]]
   append!(cases,[("adjoint",[4,2,1,3],5),("adjoint",[4,3,2,1],5),
     ("simply-connected",[1,2,3,4],5),("central-torus",[2,1,4,3],7),("shear",[3,1,4,2],11)])
