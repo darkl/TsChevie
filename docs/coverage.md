@@ -16,13 +16,18 @@ field descent, integral basis changes and rejection of coupled quotients and
 factor permutations. The [product guide](products.md) records the precise
 certificate, indices and whole-oracle metadata/normalization gaps.
 
-## Harish–Chandra maps
+## Levi character maps
 
 Split type-A standard Levis have exact rank-general induction and adjoint
 restriction, with original isogeny lattices and root frames retained. Sixteen
 complete symbolic coefficient fixtures cover GL, SL, PGL, an intermediate
 quotient and a central extension; independent checks include multiplicities,
-transitivity and held-out Pieri. See the [API and oracle scope](harish-chandra.md).
+transitivity and held-out Pieri. Lusztig induction extends this to arbitrary
+Frobenius cycles of equal blocks in split type A, with signed coefficients and
+actual integral Levi cosets. Twenty-one complete exact fixtures cover torus and
+non-torus rational Levis through GL₁₀, central isogenies and reordered roots;
+independent controls include split-Levi agreement, direct power-sum calculations
+and a degree-12 Levi. See the [API and oracle scope](harish-chandra.md).
 
 ## Implemented and verified
 

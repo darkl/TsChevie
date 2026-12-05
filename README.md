@@ -76,18 +76,19 @@ see the [product guide](docs/products.md) for indexing and a tested SL₂×SL₂
 Import the complete API from `tschevie`, or choose a subpath. Each namespace
 includes ESM exports and TypeScript declarations with editor documentation.
 
-| Namespace            | Main APIs and computations                                                               |
-| -------------------- | ---------------------------------------------------------------------------------------- |
-| `tschevie`           | Complete public API                                                                      |
-| `tschevie/coxeter`   | `Coxeter`, `bruhat`: finite Coxeter groups, roots and words                              |
-| `tschevie/rootdata`  | `rootdatum`, `directProduct`, `spets`, `ReeFrobenius`: paired lattices and Frobenius     |
-| `tschevie/unipotent` | `unipotentClasses`, `unipotentCharacters`: geometric, Springer and character metadata    |
-| `tschevie/unipotent` | `iccTable`, `greenTable`, `unipotentValues`: exact ICC matrices and value tables         |
-| `tschevie/unipotent` | `harishChandraInduction`, `harishChandraRestriction`: exact standard-Levi character maps |
+| Namespace            | Main APIs and computations                                                                      |
+| -------------------- | ----------------------------------------------------------------------------------------------- |
+| `tschevie`           | Complete public API                                                                             |
+| `tschevie/coxeter`   | `Coxeter`, `bruhat`: finite Coxeter groups, roots and words                                     |
+| `tschevie/rootdata`  | `rootdatum`, `directProduct`, `spets`, `ReeFrobenius`: paired lattices and Frobenius            |
+| `tschevie/unipotent` | `unipotentClasses`, `unipotentCharacters`: geometric, Springer and character metadata           |
+| `tschevie/unipotent` | `iccTable`, `greenTable`, `unipotentValues`: exact ICC matrices and value tables                |
+| `tschevie/unipotent` | `harishChandraInduction`, `lusztigInduction` and adjoint restriction: exact Levi character maps |
 
-Harish–Chandra induction and adjoint restriction compute exact character
-multiplicities for split type-A standard Levis. The [Harish–Chandra guide](docs/harish-chandra.md)
-includes the GL₂×GL₁→GL₃ example, matrix orientation and isogeny conventions.
+Levi induction and adjoint restriction compute exact character maps in split
+type A. Harish–Chandra maps cover split Levis; Lusztig maps also cover rational
+Levis with nonsplit Frobenius and signed coefficients. The [Levi guide](docs/harish-chandra.md)
+includes tested split and nonsplit examples, indexing and isogeny conventions.
 
 ## Coverage and conventions
 

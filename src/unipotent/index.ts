@@ -105,3 +105,12 @@ export type {
   HarishChandraMatrix,
   HarishChandraCharacter,
 } from './HarishChandraTypes.js';
+
+export { LusztigTable, lusztigInduction, lusztigRestriction } from './Lusztig.js';
+export type {
+  LusztigInput,
+  LusztigDirection,
+  LusztigMatrix,
+  LusztigCharacter,
+  RationalLeviFactor,
+} from './LusztigTypes.js';

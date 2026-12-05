@@ -27,6 +27,16 @@ assert.deepEqual(hc.apply([0,1]),[0n,1n,1n]);
 assert.deepEqual(values.harishChandraRestriction(hc.group,[0]).apply([0,1,0]),[1n,1n]);
 assert.equal(hc.levi.rank,hc.group.rank);
 assert.equal(hc.parabolicIndex.toString(),'q^2 + q + 1');
+assert.equal(api.lusztigInduction,values.lusztigInduction);
+assert.equal(api.lusztigRestriction,values.lusztigRestriction);
+assert.equal(api.LusztigTable,values.LusztigTable);
+const lusztigMap=values.lusztigInduction(api.rootdatum('gl',3),[],[0]);
+assert.deepEqual(lusztigMap.scalar,[[-1n,0n,1n]]);
+assert.deepEqual(lusztigMap.apply([1]),[-1n,0n,1n]);
+assert.deepEqual(values.lusztigRestriction(lusztigMap.group,[],[0]).apply([1,0,0]),[-1n]);
+assert.equal(lusztigMap.levi.rank,3);
+assert.deepEqual(lusztigMap.factors,[{blocks:[0,1],size:1,extensionDegree:2},{blocks:[2],size:1,extensionDegree:1}]);
+
 assert.equal(api.directProduct,data.directProduct);
 assert.equal(api.RootDatumProduct,data.RootDatumProduct);
 assert.equal(api.ProductUnipotentCharacters,values.ProductUnipotentCharacters);
@@ -623,6 +633,25 @@ iccNumeric.L[0].push(1n);
 iccIndexing.localSystems[0][0]=1;
 // @ts-expect-error ICC series indices are numbers.
 iccFactory(rootdatum('gl',4),'principal');
+const lusztigFactory:typeof import('tschevie/unipotent').lusztigInduction=(await import('tschevie')).lusztigInduction;
+const lusztigMap:import('tschevie').LusztigTable=lusztigFactory(rootdatum('gl',3),[],[0]);
+const lusztigMatrix:import('tschevie/unipotent').LusztigMatrix=lusztigMap.scalar;
+const lusztigCoefficient:bigint=lusztigMatrix[0][0];
+const lusztigImage:readonly bigint[]=lusztigMap.apply([1]);
+const lusztigCharacter:import('tschevie').LusztigCharacter=lusztigMap.sourceCharacters[0];
+const lusztigInput:import('tschevie').LusztigInput=lusztigMap.sourceGroup;
+const lusztigDirection:import('tschevie').LusztigDirection=lusztigMap.kind;
+const lusztigFactor:import('tschevie/unipotent').RationalLeviFactor=lusztigMap.factors[0];
+const lusztigIndex:ValuePolynomial=lusztigMap.degreeIndex;
+const lusztigFrobenius:RootDatumCoset=lusztigMap.leviCoset;
+// @ts-expect-error Signed coefficients remain exact and immutable.
+lusztigMatrix[0].push(1n);
+// @ts-expect-error Cycle indices preserve the frozen factor convention.
+lusztigFactor.blocks.push(0);
+// @ts-expect-error Reflection words use integer indices.
+lusztigFactory(rootdatum('gl',3),[],['0']);
+// @ts-expect-error Virtual-character coefficients require safe integer scalars.
+lusztigMap.apply([new Rational(1,2)]);
 const hcFactory:typeof import('tschevie/unipotent').harishChandraInduction=(await import('tschevie')).harishChandraInduction;
 const hcTableMap:import('tschevie').HarishChandraTable=hcFactory(rootdatum('gl',3),[0]);
 const hcMatrix:import('tschevie').HarishChandraMatrix=hcTableMap.scalar;

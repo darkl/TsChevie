@@ -84,6 +84,12 @@ import {
 
 const checks = [
   {
+    name: 'lusztig-a',
+    source: `import * as lusztigAPI from 'tschevie';
+import { verifyLusztigFixtures } from './fixtures/verify-lusztig-a.mjs';
+console.log('Installed exact Lusztig maps passed: ' + JSON.stringify(verifyLusztigFixtures(lusztigAPI)));`,
+  },
+  {
     name: 'harish-chandra-a',
     source: `import * as hcAPI from 'tschevie';
 import { verifyHarishChandraFixtures } from './fixtures/verify-harish-chandra-a.mjs';

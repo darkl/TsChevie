@@ -526,3 +526,12 @@ GAP CTblLib's full Q=2 restriction comparison are independent controls. The
 GAP certificate stores indices, power-map facts and a canonical digest;
 raw character-table rows and the paper remain outside Git. See the
 [actual-value oracle inventory](oracles.md#ree-f4-actual-values).
+
+Split type-A Levi character maps follow the public MIT `Lusztig.jl`, `Uch.jl`,
+`Cosets.jl` and `tbl/weyla.jl` conventions, retaining Jean Michel & Goetz Pfeiffer
+(C) 1994–2001 and the 2025 contributor notice. Littlewood–Richardson tableaux
+and the symmetric-function Frobenius characteristic/Adams formulas are implemented
+from their mathematical definitions. Exact generated Harish–Chandra and Lusztig
+fixtures pin source files, lattice frames, Frobenius and partition indexing;
+both map directions and full degree polynomials are checked. See the
+[Levi guide](harish-chandra.md) for normalization and regeneration.

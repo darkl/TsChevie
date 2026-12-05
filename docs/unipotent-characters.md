@@ -506,7 +506,9 @@ identity and a higher-rank computation with Green and Weyl-table calls blocked.
 See [oracle methodology](oracles.md) for the pinned source and explicit fixture
 regeneration. Routine tests and CI read the committed fixtures without Julia.
 
-## Harish–Chandra maps
+## Levi character maps
 
-The [Harish–Chandra guide](harish-chandra.md) describes split type-A standard-Levi
-induction and adjoint restriction, their product character indexing and exact fixtures.
+The [Levi guide](harish-chandra.md) describes Harish–Chandra maps for split Levis
+and Lusztig induction and adjoint restriction for rational Levis in split type A.
+It records exact signed coefficients, Frobenius-cycle partition indexing, actual
+Levi lattices, source pins and explicit fixture regeneration.

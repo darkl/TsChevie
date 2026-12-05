@@ -4,8 +4,7 @@
 // Multiplicities use the Littlewood-Richardson tableau rule independently of stored tables.
 import { CyclotomicHalfPolynomial } from '../algebra/CyclotomicHalfPolynomial.js';
 import { ONE } from '../algebra/LaurentPolynomial.js';
-import { freezeMatrix } from '../algebra/Matrix.js';
-import { RootDatum } from '../rootdata/RootDatum.js';
+import type { RootDatum } from '../rootdata/RootDatum.js';
 import { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
 import { directProduct } from '../rootdata/RootDatumProduct.js';
 import { rootdatum } from '../rootdata/RootDatumConstructors.js';
@@ -13,33 +12,9 @@ import type { HarishChandraData } from './HarishChandraTypes.js';
 import { schurProduct } from './LittlewoodRichardson.js';
 import { typeAFrobeniusAction } from './TypeAFrobenius.js';
 import { typeAOrderProduct } from './TypeAProducts.js';
+import { typeAStandardLevi } from './TypeALevi.js';
 import { unipotentCharacters } from './UnipotentCharacters.js';
 import type { PartitionCharacterParameter, UnipotentCharacter } from './UnipotentCharacterTypes.js';
-
-function chainOrder(group: RootDatum): readonly number[] {
-  const n = group.semisimpleRank;
-
-  if (n <= 1) {
-    return Object.freeze(Array.from({ length: n }, (_, i) => i));
-  }
-
-  const neighbors = (i: number): readonly number[] =>
-    group.cartan[i].flatMap((v, j) => {
-      if (i !== j && v !== 0) {
-        return [j];
-      }
-
-      return [];
-    });
-  const endpoints = group.cartan.flatMap((_, i) => (neighbors(i).length === 1 ? [i] : []));
-  const result = [Math.min(...endpoints)];
-
-  while (result.length < n) {
-    result.push(neighbors(result[result.length - 1]).find((i) => !result.includes(i))!);
-  }
-
-  return Object.freeze(result);
-}
 
 /**
  * Type-A standard Levi data in the caller's paired lattice and simple-root frame.
@@ -56,33 +31,7 @@ export function typeAHarishChandraData(
     throw new RangeError('Harish-Chandra tables currently require split type-A root Frobenius');
   }
 
-  const chain = chainOrder(group);
-  const selected = new Set(indices);
-  const sizes: number[] = [];
-  const roots: number[][] = [];
-  let size = 1;
-  let block: number[] = [];
-
-  for (const root of chain) {
-    if (selected.has(root)) {
-      size++;
-      block.push(root);
-    } else {
-      sizes.push(size);
-      roots.push(block);
-      size = 1;
-      block = [];
-    }
-  }
-
-  sizes.push(size);
-  roots.push(block);
-
-  const levi = new RootDatum(
-    indices.map((i) => group.simpleroots[i]),
-    indices.map((i) => group.simplecoroots[i]),
-    { rank: group.rank },
-  );
+  const { levi, chain, blockSizes: sizes, blockRoots: roots } = typeAStandardLevi(group, indices);
   const basis = unipotentCharacters(directProduct(...sizes.map((n) => rootdatum('gl', n))));
   const leviCharacters = Object.freeze(
     basis.characters.map((c) =>
@@ -132,8 +81,8 @@ export function typeAHarishChandraData(
     levi,
     leviSimpleRoots: indices,
     chain,
-    blockSizes: Object.freeze(sizes),
-    blockRoots: freezeMatrix(roots),
+    blockSizes: sizes,
+    blockRoots: roots,
     leviCharacters,
     groupCharacters,
     scalar,

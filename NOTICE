@@ -45,3 +45,7 @@ Ree F4 and relative Suzuki coset data follow Chevie.jl src/tbl/weyl2f4.jl,
 src/tbl/cox2i.jl, src/Ucl.jl, src/Uch.jl and src/Families.jl, attributed to Meinolf Geck and Jean Michel.
 Copyright (C) 1998-2001 and 1992-2001 The Chevie Team, under the same
 Chevie.jl MIT license reproduced in LICENSES/Chevie.jl.txt.
+
+Split type-A Levi and unipotent-character induction conventions follow
+Chevie.jl src/Lusztig.jl, src/Uch.jl, src/Cosets.jl and src/tbl/weyla.jl,
+retaining Jean Michel & Goetz Pfeiffer (C) 1994-2001 under the same MIT license.

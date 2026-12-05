@@ -1,4 +1,3 @@
-import { integer } from '../algebra/Rational.js';
 import { transpose, type Matrix } from '../algebra/Matrix.js';
 import type { LaurentPolynomial } from '../algebra/LaurentPolynomial.js';
 import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
@@ -13,6 +12,7 @@ import type {
   HarishChandraData,
 } from './HarishChandraTypes.js';
 import { typeAHarishChandraData } from './TypeAHarishChandra.js';
+import { applyCharacterMap } from './CharacterMap.js';
 
 const providers: ReadonlyMap<string, typeof typeAHarishChandraData> = new Map<
   string,
@@ -189,18 +189,7 @@ export class HarishChandraTable {
    * @example harishChandraInduction(rootdatum('gl',3),[0]).apply([0,1]); // [0n,1n,1n]
    */
   apply(coefficients: readonly (number | bigint)[]): readonly bigint[] {
-    if (coefficients.length !== this.sourceCharacters.length) {
-      throw new RangeError(
-        'Harish-Chandra coefficient vector must match the source character basis',
-      );
-    }
-
-    const values = Array.from(coefficients, integer);
-    return Object.freeze(
-      this.targetCharacters.map((_, j) =>
-        values.reduce((n, v, i) => n + v * this.scalar[i][j], 0n),
-      ),
-    );
+    return applyCharacterMap(this.scalar, coefficients, 'Harish-Chandra');
   }
 }
 

@@ -1,0 +1,54 @@
+import type { Matrix } from '../algebra/Matrix.js';
+import type { LaurentPolynomial } from '../algebra/LaurentPolynomial.js';
+import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
+import type { RootDatum } from '../rootdata/RootDatum.js';
+import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
+import type {
+  HarishChandraInput,
+  HarishChandraDirection,
+  HarishChandraMatrix,
+  HarishChandraCharacter,
+} from './HarishChandraTypes.js';
+import type {
+  PartitionCharacterParameter,
+  ProductCharacterParameter,
+  UnipotentCharacter,
+} from './UnipotentCharacterTypes.js';
+
+/** Split type-A datum, root-trivial ordinary Frobenius coset or Coxeter datum. */
+export type LusztigInput = HarishChandraInput;
+/** Direction in the orthonormal unipotent-character bases; restriction is the exact adjoint. */
+export type LusztigDirection = HarishChandraDirection;
+/** Immutable signed integer coefficients with source rows and target columns. */
+export type LusztigMatrix = HarishChandraMatrix;
+/** Ambient partition or rational-Levi product partition, with degrees in the original q. */
+export type LusztigCharacter = HarishChandraCharacter;
+
+/** One rational GL_m(q^d) character factor arising from a Frobenius cycle of geometric blocks. */
+export interface RationalLeviFactor {
+  /** Zero-based geometric block indices, starting at the lowest and following the forward row action. */
+  readonly blocks: readonly number[];
+  /** Common geometric block size m; a singleton block contributes an Id character. */
+  readonly size: number;
+  /** Cycle length d; generic degrees in this factor are evaluated at q^d. */
+  readonly extensionDegree: number;
+}
+
+/** Cached family data for both Lusztig adjoint directions, independent of value-table construction. */
+export interface LusztigData {
+  readonly group: RootDatum;
+  readonly coset?: RootDatumCoset;
+  readonly levi: RootDatum;
+  readonly leviCoset: RootDatumCoset;
+  readonly leviSimpleRoots: readonly number[];
+  readonly twistWord: readonly number[];
+  readonly chain: readonly number[];
+  readonly blockSizes: readonly number[];
+  readonly blockRoots: Matrix;
+  readonly factors: readonly RationalLeviFactor[];
+  readonly leviCharacters: readonly UnipotentCharacter<ProductCharacterParameter>[];
+  readonly groupCharacters: readonly UnipotentCharacter<PartitionCharacterParameter>[];
+  readonly scalar: LusztigMatrix;
+  readonly degreeIndex: LaurentPolynomial;
+  readonly inducedDegrees: readonly ValuePolynomial[];
+}
