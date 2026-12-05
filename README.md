@@ -1,13 +1,27 @@
 # TsChevie
 
 TsChevie is a TypeScript library for computational Lie theory, inspired by
-[CHEVIE](https://github.com/jmichel7/Chevie.jl). Finite Coxeter groups and
-integral root data provide the foundations, including isogenies and Frobenius
-actions. Computations include unipotent class and character records,
-intersection-cohomology matrices, exact Green functions and character values
-for finite groups of Lie type. The package has no runtime dependencies.
+[CHEVIE](https://github.com/jmichel7/Chevie.jl). It provides finite Coxeter
+groups, integral root data, isogenies and Frobenius actions, together with
+unipotent class and character records, Green functions, character values,
+intersection-cohomology matrices and Levi induction.
 
-## Quick start
+Computations use exact integers, rationals, cyclotomic numbers and polynomials.
+The library has no runtime dependencies.
+
+## Public namespaces
+
+The package provides ES modules and TypeScript declarations with editor documentation.
+Import the complete API or choose a namespace:
+
+| Import               | Main APIs                                                                             |
+| -------------------- | ------------------------------------------------------------------------------------- |
+| `tschevie`           | Complete public API                                                                   |
+| `tschevie/coxeter`   | `Coxeter`, `allwords`, `bruhat`: roots, words and Bruhat order                        |
+| `tschevie/rootdata`  | `rootdatum`, `spets`, `directProduct`: paired lattices, forms, Frobenius and products |
+| `tschevie/unipotent` | Class and character records; Green, value and ICC tables; induction and restriction   |
+
+## Install and run
 
 Use Node.js 22.18 or newer. Install from GitHub:
 
@@ -15,14 +29,41 @@ Use Node.js 22.18 or newer. Install from GitHub:
 npm install git+https://github.com/darkl/TsChevie.git
 ```
 
-Save this as `example.mjs` and run `node example.mjs`. The `.mjs` extension
-selects ES modules.
+Save the following as `example.mjs` and run `node example.mjs`:
 
 ```js
-import { Coxeter, rootdatum, greenTable, unipotentValues } from 'tschevie';
+import { Coxeter, rootdatum, unipotentCharacters } from 'tschevie';
 
 const W = new Coxeter('A', 2);
 console.log(W.order);
+
+const G = rootdatum('gl', 3);
+console.log(G.rank, G.semisimpleRank);
+
+const characters = unipotentCharacters(G).characters;
+console.log(characters.map((character) => character.name).join(', '));
+console.log(characters.map((character) => character.degree.toString()).join('; '));
+```
+
+```text
+6
+3 2
+111, 21, 3
+q^3; q^2 + q; 1
+```
+
+The A₂ Coxeter group has order six. The GL₃ datum has ambient rank three and
+semisimple rank two. Its unipotent characters are indexed by partitions of
+three; the displayed generic degrees are polynomials in q.
+
+## Exact tables
+
+Green functions retain their symbolic coefficients and can be specialized at a
+field size. For GL₂, the columns below are the identity and regular unipotent
+classes; the first row belongs to the split torus:
+
+```js
+import { rootdatum, greenTable, unipotentValues } from 'tschevie';
 
 const G = rootdatum('gl', 2);
 const green = greenTable(G);
@@ -33,57 +74,23 @@ console.log(unipotentValues(G, 2).scalar[0].join(', '));
 ```
 
 ```text
-6
 11, 2
 q + 1
 3, 1
 2, 0
 ```
 
-The Coxeter group of type A₂ has order six. For GL₂, the columns are the identity
-and regular unipotent classes. The first Green row corresponds to the split
-torus; the first unipotent-character row is Steinberg. These symbolic entries
-are exact polynomials in q; specialization returns `bigint` values.
+The last line gives the Steinberg character's values at q=2. These specialized
+entries are `bigint` values. The [table guide](docs/green-values.md) explains
+column conventions, field branches and exact radical or cyclotomic scalars.
+The [ICC guide](docs/icc.md) covers transition and pairing matrices for Springer series.
 
-## Public namespaces
+## Levi induction and restriction
 
-Import the complete API from `tschevie`, or choose a subpath. Each namespace
-includes ESM exports and TypeScript declarations with editor documentation.
-
-| Namespace            | Main APIs and computations                                                           |
-| -------------------- | ------------------------------------------------------------------------------------ |
-| `tschevie`           | Complete public API                                                                  |
-| `tschevie/coxeter`   | `Coxeter`, `bruhat`: finite Coxeter groups, roots and words                          |
-| `tschevie/rootdata`  | `rootdatum`, `directProduct`, `spets`, `ReeFrobenius`: paired lattices and Frobenius |
-| `tschevie/unipotent` | `unipotentClasses`, `unipotentCharacters`: metadata, tables and Levi maps            |
-
-## Products and Levi maps
-
-Products compose the supported factor APIs and retain each factor's root datum
-and Frobenius. For example, the split-torus Green row of GL₂×GL₂ has identity
-value (q+1)²:
-
-```js
-import { rootdatum, directProduct, greenTable } from 'tschevie';
-
-const G = directProduct(rootdatum('gl', 2), rootdatum('gl', 2));
-const green = greenTable(G, { exact: true });
-console.log(green.scalar[0][0].toRationalPolynomial().toString());
-console.log(green.specialize(3).scalar[0][0].toBigInt().toString());
-```
-
-```text
-q^2 + 2q + 1
-16
-```
-
-The [product guide](docs/products.md) explains row/column order, nonprincipal
-blocks, exact scalars and the integral-factor certificate.
-
-Harish–Chandra induction computes character multiplicities for Frobenius-stable
-standard Levis in split types A/B/C/D and unitary type A. Lusztig induction
-handles rational Levis in split A/B/C/D and unitary A, including nonsplit
-Frobenius and signed coefficients. Here both outputs use GL₃ partition order `111, 21, 3`:
+Harish–Chandra induction handles Frobenius-stable standard Levis; Lusztig
+induction also handles rational Levis specified by an ambient Weyl word.
+Both APIs retain the actual Levi lattices and Frobenius. For GL₃, the target
+partition order is `111, 21, 3`:
 
 ```js
 import { rootdatum, harishChandraInduction, lusztigInduction } from 'tschevie';
@@ -98,97 +105,43 @@ console.log(lusztigInduction(G, [], [0]).apply([1]).join(', '));
 -1, 0, 1
 ```
 
-The first map induces the trivial GL₂×GL₁ character; the second induces from
-the (2,1)-torus. The [Levi guide](docs/harish-chandra.md) covers actual lattices,
-Frobenius words and the adjoint `harishChandraRestriction` and
-`lusztigRestriction` maps. Its [unitary examples](docs/harish-chandra.md#unitary-ambient-groups)
-include U₃'s rational-parabolic torus and a non-torus SU₆ Levi. The
-[split B/C examples](docs/harish-chandra.md#split-types-b-and-c) include a
-nonprincipal symplectic series and elliptic tori with cuspidal coefficients.
-The [split D examples](docs/harish-chandra.md#split-type-d) distinguish the two
-end-node Levis, retain degenerate character pairs, and include nonsplit tori
-and twisted orthogonal source factors.
-[ICC examples](docs/icc.md) show how to compute transition and pairing matrices
-for a selected Springer series.
+The first map induces the trivial GL₂×GL₁ character. The second induces from
+the (2,1)-torus and has signed coefficients. `harishChandraRestriction` and
+`lusztigRestriction` are the respective adjoints. See the
+[Levi guide](docs/harish-chandra.md) for split A/B/C/D and unitary examples,
+root numbering, character order and nonsplit source factors.
 
-## Coverage and conventions
+## Coverage and guides
 
-The [coverage table](docs/coverage.md#implemented-and-verified) records specific
-families, isogenies, characteristics, tested ranks and scalar domains.
-The [class metadata matrix](docs/unipotent-data.md#coverage-matrix) distinguishes
-class records, character records and ICC data. Classical family algorithms
-are rank-general; the tables distinguish supported APIs and checked ranks.
-Complete value tables grow rapidly with rank.
+The [coverage inventory](docs/coverage.md#implemented-and-verified) records
+supported families, isogenies, characteristics and checked ranks for each API.
+The [metadata matrix](docs/unipotent-data.md#coverage-matrix) tracks class,
+character and ICC support separately. Detailed conventions and examples are in:
 
-Split F₄ supports class and character metadata, Green and ICC tables, and
-actual unipotent values in every characteristic. Its [class guide](docs/unipotent-data.md#split-f₄-in-characteristics-two-and-three)
-and [value guide](docs/green-values.md) explain characteristic branches and scalar modes.
+- [Root data](docs/root-data.md): integral lattices, named forms, central tori and Frobenius.
+- [Unipotent classes](docs/unipotent-data.md) and [characters](docs/unipotent-characters.md): labels, Springer metadata, degrees, families and series.
+- [Products](docs/products.md): factor APIs, tensor order and integral product certification.
+- [Green computation](docs/green-algorithm.md) and [oracle methodology](docs/oracles.md): shared algorithms, exact coefficient fixtures and regeneration.
 
-Ree F₄ provides an integral Frobenius isogeny, stable Springer metadata,
-standalone character records, ICC matrices, generalized Green functions and actual
-unipotent values for field sizes Q=2^(2m+1). For example, compute the
-identity flag count at Q=8:
-
-```js
-import { rootdatum, greenTable } from 'tschevie';
-
-const Q = 8;
-const green = greenTable(rootdatum('2F4'), { exact: true });
-console.log(green.scalar.length, green.columnNames.length);
-console.log(green.specialize(Q).scalar[0][0].toBigInt().toString());
-```
-
-```text
-19 19
-78671025225
-```
-
-The public API takes the field size Q; CHEVIE's Ree table parameter is v=√Q.
-`exact: true` retains square-root and cyclotomic coefficients. See the
-[Ree Green guide](docs/green-values.md#ree-f4-ordinary-green-functions),
-[ICC guide](docs/icc.md#ree-f4), [character guide](docs/unipotent-characters.md#ree-f4)
-and [actual-value guide](docs/green-values.md#ree-f4-unipotent-values) for
-row conventions, phases and the full-group Q=2 boundary.
-
-- [Unipotent classes](docs/unipotent-data.md): geometric records, Springer metadata,
-  closure covers and field-aware rational labels.
-- [Intersection-cohomology matrices](docs/icc.md): classical isogenies and supported twists,
-  stable Springer series, exact transitions, pairings and indexing.
-- [Root data](docs/root-data.md): lattice conventions, named forms including GSpin,
-  and Frobenius.
-- [Green functions and unipotent values](docs/green-values.md): split SL quotients,
-  central-torus descent, field branches and exact scalar domains.
-- [Unipotent character records](docs/unipotent-characters.md): classical families, split F₄ and supported twists,
-  generic and fake degrees, actual/almost Harish–Chandra series and Fourier families.
-
-## Develop and verify
+## Development
 
 ```sh
 git clone https://github.com/darkl/TsChevie.git
 cd TsChevie
 npm ci --ignore-scripts
-npm run check:fast   # default push and pull-request checks
-npm run check:full   # all tests, full coverage and exhaustive installed fixtures
+npm run check:fast
 ```
 
-Source uses braced control flow, explicit numeric comparisons and clear spacing.
-Named functions have explicit parameter types; public APIs also have explicit
-return types. Private helpers and contextual callbacks use clear local inference.
-`npm run test:quality` checks source and emitted declarations. CI checks Node 22
-and 24, executes the documentation examples and tests an installed package.
-Default CI uses representative complete exact tables. Main pushes that cross a
-six-commit first-parent boundary also run the exhaustive suite, available anytime
-through `workflow_dispatch` and `npm run check:full`. See the
-[testing guide](docs/testing.md) for targeted provider tests and both entry points.
-
-Ordinary tests compare exact coefficients against committed fixtures without
-starting Julia. See the [shared Green algorithm](docs/green-algorithm.md) for
-providers and interpolation, and [oracle methodology](docs/oracles.md) for
-source pins and explicit fixture regeneration.
+Fast checks build the package, audit public types and JSDoc, run representative
+exact tests, and verify installed imports and documentation examples. CI runs
+on Node 22 and 24. `npm run check:full` runs the exhaustive suite and coverage;
+see the [testing guide](docs/testing.md) for focused checks and CI scheduling.
+Ordinary tests use committed exact fixtures and run independently of Julia.
 
 ## Credits and license
 
-MIT; see [LICENSE](LICENSE), [NOTICE](NOTICE) and [provenance](docs/provenance.md).
-Credit to Elad Zelingher for the original TypeScript work, Jean Michel and the
-CHEVIE team for CHEVIE, and Meinolf Geck for PyCox behavioral comparisons.
-Chevie.jl adaptations retain their source notices and MIT license.
+TsChevie is MIT-licensed; see [LICENSE](LICENSE), [NOTICE](NOTICE) and
+[provenance](docs/provenance.md). Credit to Elad Zelingher for the original
+TypeScript work, Jean Michel and the CHEVIE team for CHEVIE, and Meinolf Geck
+for PyCox behavioral comparisons. Chevie.jl adaptations retain their upstream
+notices and MIT license.

@@ -2,10 +2,9 @@
 // Lusztig.jl, Uch.jl, Symbols.jl and tbl/weylbc.jl.
 // Jean Michel & Goetz Pfeiffer (C) 1994-2012.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
-import { identity, multiply } from '../algebra/Matrix.js';
 import { ONE, q, type LaurentPolynomial } from '../algebra/LaurentPolynomial.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
-import { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
+import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
 import type { Bipartition } from './ClassicalSymbols.js';
 import { classicalBCCharacterProvider } from './ClassicalBCCharacters.js';
 import { classicalStandardLevi } from './ClassicalLevi.js';
@@ -13,7 +12,7 @@ import {
   classicalRelativeCharacter,
   type ClassicalRelativeCharacter,
 } from './ClassicalLeviCharacters.js';
-import { standardLeviDatum } from './LeviInput.js';
+import { rationalLeviCoset, standardLeviDatum } from './LeviInput.js';
 import { fourierLeviMap } from './LeviFourier.js';
 import {
   inducedCharacterDegrees,
@@ -105,17 +104,7 @@ export function classicalLusztigData(
     frame.blockSizes,
   );
   const forms = factors.map(typeALeviFactorForm);
-  let action = identity(group.rank);
-
-  for (const root of word) {
-    action = multiply(action, group.reflectionMatrices[root]);
-  }
-
-  if (coset !== undefined) {
-    action = multiply(action, coset.F);
-  }
-
-  const leviCoset = new RootDatumCoset(frame.levi, action);
+  const leviCoset = rationalLeviCoset(group, frame.levi, word, coset);
   const models = factors.map((f, i) => forms[i].factorInput(f.size));
   const powers = factors.map((f) => f.extensionDegree);
   let offset = 0;

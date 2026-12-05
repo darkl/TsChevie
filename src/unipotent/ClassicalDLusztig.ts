@@ -2,15 +2,15 @@
 // Lusztig.jl, Uch.jl, Symbols.jl and tbl/weyld.jl / tbl/weyl2d.jl.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
-import { identity, multiply } from '../algebra/Matrix.js';
 import { ONE, q, type LaurentPolynomial } from '../algebra/LaurentPolynomial.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
-import { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
+import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
 import { ClassicalDCharacterProvider } from './ClassicalDCharacters.js';
 import { classicalDStandardLevi } from './ClassicalDLevi.js';
 import { classicalDRationalLevi } from './ClassicalDRationalLevi.js';
 import { symbolBipartition } from './ClassicalLeviCharacters.js';
 import { evenSignedCosetInduction } from './EvenSignedInduction.js';
+import { rationalLeviCoset } from './LeviInput.js';
 import { fourierLeviMap } from './LeviFourier.js';
 import {
   inducedCharacterDegrees,
@@ -112,17 +112,7 @@ export function classicalDLusztigData(
   }
 
   const frame = classicalDStandardLevi(group, indices);
-  let action = identity(group.rank);
-
-  for (const root of word) {
-    action = multiply(action, group.reflectionMatrices[root]);
-  }
-
-  if (coset !== undefined) {
-    action = multiply(action, coset.F);
-  }
-
-  const leviCoset = new RootDatumCoset(frame.levi, action);
+  const leviCoset = rationalLeviCoset(group, frame.levi, word, coset);
   const rational = classicalDRationalLevi(group, frame, leviCoset, indices);
   const leviCharacters = rationalLeviCharacterBasis(rational.models, rational.powers);
   const catalog = new ClassicalDCharacterProvider(group);

@@ -2,15 +2,16 @@
 // Frank Luebeck & Jean Michel (C) 1992--2001; Jean Michel & Goetz Pfeiffer (C) 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 // Signed coefficients use the symmetric-function Frobenius characteristic formula.
-import { identity, multiply } from '../algebra/Matrix.js';
 import { ONE } from '../algebra/LaurentPolynomial.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
-import { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
+import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
 import type { LusztigData, RationalLeviFactor } from './LusztigTypes.js';
+import { rationalLeviBlockCycles } from './RationalLeviFactors.js';
 import { rationalLeviSchurProduct } from './SchurAdams.js';
 import { typeADegreeBounds } from './TypeADegrees.js';
 import { typeALeviForm, typeALeviFactorForm, type TypeALeviForm } from './TypeALeviForms.js';
 import { typeAStandardLevi } from './TypeALevi.js';
+import { rationalLeviCoset } from './LeviInput.js';
 import { typeAPartitionCharacters } from './TypeALeviCharacters.js';
 import {
   inducedCharacterDegrees,
@@ -24,7 +25,7 @@ import {
  * central singleton factors invisible in the Levi root system.
  * Each orbit contributes one unipotent partition, rather than one per geometric component.
  */
-function rationalFactors(
+function typeARationalLeviFactors(
   chain: readonly number[],
   sizes: readonly number[],
   word: readonly number[],
@@ -71,37 +72,7 @@ function rationalFactors(
     );
   }
 
-  const seen = new Set<number>();
-  const result: RationalLeviFactor[] = [];
-
-  for (let first = 0; first < blocks.length; first++) {
-    if (seen.has(first)) {
-      continue;
-    }
-
-    const cycle: number[] = [];
-    let current = first;
-
-    do {
-      seen.add(current);
-      cycle.push(current);
-      current = action[current];
-    } while (current !== first);
-
-    let factor: RationalLeviFactor = {
-      blocks: Object.freeze(cycle),
-      size: sizes[first],
-      extensionDegree: cycle.length,
-    };
-
-    if (form.orbitForm(cycle.length).unitary) {
-      factor = { ...factor, unitary: true };
-    }
-
-    result.push(Object.freeze(factor));
-  }
-
-  return Object.freeze(result);
+  return rationalLeviBlockCycles(sizes, action, (cycle) => form.orbitForm(cycle.length).unitary);
 }
 
 /**
@@ -119,23 +90,12 @@ export function typeALusztigData(
 ): LusztigData {
   const form = typeALeviForm(group, coset);
   const frame = typeAStandardLevi(group, indices);
-  const factors = rationalFactors(frame.chain, frame.blockSizes, word, form);
+  const factors = typeARationalLeviFactors(frame.chain, frame.blockSizes, word, form);
   const factorForms = factors.map(typeALeviFactorForm);
-  let action = identity(group.rank);
-
-  for (const root of word) {
-    action = multiply(action, group.reflectionMatrices[root]);
-  }
-
-  if (coset !== undefined) {
-    action = multiply(action, coset.F);
-  }
-
-  // Ordinary paired-root, integral lattice and finite-order validation stays in force.
-  const leviCoset = new RootDatumCoset(frame.levi, action);
-  const factorGroups = factors.map((factor, i) => factorForms[i].factorInput(factor.size));
+  const leviCoset = rationalLeviCoset(group, frame.levi, word, coset);
+  const factorModels = factors.map((factor, i) => factorForms[i].factorInput(factor.size));
   const leviCharacters = rationalLeviCharacterBasis(
-    factorGroups,
+    factorModels,
     factors.map((f) => f.extensionDegree),
   );
   const groupCharacters = typeAPartitionCharacters(coset ?? group);

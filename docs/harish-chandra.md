@@ -65,6 +65,12 @@ and coroot rows in the full ambient lattices. `sourceGroup` and `targetGroup`
 follow the map direction. Root-trivial ordinary Frobenius cosets are supported;
 `coset` and `leviCoset` retain their complete central actions.
 
+Rational Levi maps assemble wF in the ambient lattice and normalize it through
+ordinary paired-root coset validation. The full central action is retained.
+Whole-block Frobenius cycles use the forward row action and increasing first-block
+order; family data determines whether each orbit gives GL_m(q^d) or U_m(q^d).
+This shared ordering supplies the rational factors in the Levi character tuple.
+
 A central quotient can couple the Levi's semisimple components. Its unipotent
 partition basis still follows the ordered GL-block character catalogs. The
 implementation reuses the [product character API](products.md) for these labels

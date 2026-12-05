@@ -1,3 +1,7 @@
+// Levi Frobenius conventions follow MIT Chevie.jl Lusztig.jl and Cosets.jl.
+// Jean Michel & Goetz Pfeiffer (C) 1994-2012.
+// Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import { identity, multiply } from '../algebra/Matrix.js';
 import { Coxeter } from '../coxeter/Coxeter.js';
 import { RootDatum } from '../rootdata/RootDatum.js';
 import { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
@@ -40,4 +44,30 @@ export function standardLeviDatum(group: RootDatum, indices: readonly number[]):
     indices.map((i) => group.simplecoroots[i]),
     { rank: group.rank },
   );
+}
+
+/**
+ * Form wF on the actual integral Levi. Multiply the written ambient simple
+ * reflections on character rows, then the full ambient Frobenius, including
+ * its central action. Ordinary coset construction normalizes the chamber and
+ * validates the caller's paired lattices and retains every central direction.
+ * @throws RangeError if wF fails the paired-root, integral-lattice or finite-order conditions.
+ */
+export function rationalLeviCoset(
+  group: RootDatum,
+  levi: RootDatum,
+  word: readonly number[],
+  coset?: RootDatumCoset,
+): RootDatumCoset {
+  let action = identity(group.rank);
+
+  for (const root of word) {
+    action = multiply(action, group.reflectionMatrices[root]);
+  }
+
+  if (coset !== undefined) {
+    action = multiply(action, coset.F);
+  }
+
+  return new RootDatumCoset(levi, action);
 }

@@ -17,9 +17,15 @@ import { applyCharacterMap } from './CharacterMap.js';
 import { leviAmbient, normalizedLeviInput } from './LeviInput.js';
 import type { RationalLeviFactor } from './LusztigTypes.js';
 
-const providers: ReadonlyMap<string, typeof typeAHarishChandraData> = new Map<
+type HarishChandraProvider = (
+  group: RootDatum,
+  indices: readonly number[],
+  coset?: RootDatumCoset,
+) => HarishChandraData;
+
+const providers: ReadonlyMap<string, HarishChandraProvider> = new Map<
   string,
-  typeof typeAHarishChandraData
+  HarishChandraProvider
 >([
   ['A', typeAHarishChandraData],
   ['B', classicalHarishChandraData],
@@ -74,7 +80,8 @@ function familyData(
  * Supported targets have one split type-A/B/C/D or unitary type-A component, including central isogenies
  * and extensions. scalar[source][target] contains bigint multiplicities. Induction
  * sources use Levi factor parameters in tensor order; restriction reverses the axes.
- * The actual Levi paired lattice is retained independently of that character indexing.
+ * The actual Levi retains the ambient character and cocharacter lattices,
+ * independently of the product models used to index its characters.
  */
 export class HarishChandraTable {
   /** Direction of the map; restriction is adjoint in the orthonormal irreducible bases. */
@@ -123,12 +130,14 @@ export class HarishChandraTable {
   readonly inducedDegrees: readonly ValuePolynomial[];
 
   /**
-   * Select a Frobenius-stable standard Levi by input simple-root indices; omission selects the rational-parabolic torus.
+   * Select a Frobenius-stable standard Levi by distinct zero-based simple-root indices.
+   * Omission selects the torus in a Frobenius-stable Borel; all simple roots give the identity map.
    * Inputs include split A/B/C/D, unitary A and their central isogenies and extensions.
    * Reordered paired roots preserve the caller's frame. In a unitary group,
    * exchanged geometric blocks contribute one GL factor and a fixed block contributes a unitary factor.
    * B/C/D cuspidal series induce relative signed partitions. D principal coefficients retain both degenerate constituents through the actual Weyl embedding.
-   * Multiplicities use rank-general Schur calculations independently of value tables.
+   * Multiplicities use exact Weyl-character inner products and Schur rules.
+   * scalar[source][target] follows the exposed rowNames and columnNames; restriction transposes induction.
    * @throws RangeError for invalid/duplicate indices, a Levi not stable under Frobenius or unsupported input.
    */
   constructor(
@@ -213,18 +222,18 @@ function cached(
   roots: readonly number[],
   direction: HarishChandraDirection,
 ): HarishChandraTable {
-  const group = normalizedLeviInput(input, 'Harish-Chandra');
-  const data = familyData(group, roots);
+  const normalizedInput = normalizedLeviInput(input, 'Harish-Chandra');
+  const data = familyData(normalizedInput, roots);
   const key = `${direction}:${data.leviSimpleRoots.join(',')}`;
-  let records = tableCache.get(group);
+  let records = tableCache.get(normalizedInput);
   let table = records?.get(key);
 
   if (table === undefined) {
-    table = new HarishChandraTable(group, roots, direction);
+    table = new HarishChandraTable(normalizedInput, roots, direction);
 
     if (records === undefined) {
       records = new Map<string, HarishChandraTable>();
-      tableCache.set(group, records);
+      tableCache.set(normalizedInput, records);
     }
 
     records.set(key, table);
@@ -237,7 +246,8 @@ function cached(
  * Return cached exact Harish–Chandra induction from a Frobenius-stable standard Levi in split A/B/C/D or unitary A.
  * Rows are rational Levi factor tuples (last factor fastest), columns ambient characters in CHEVIE order.
  * The actual integral Levi is retained even when its central quotient couples its components.
- * Omitted Levi indices select the maximal torus; all simple roots select the identity map.
+ * Omitted Levi indices select the Borel torus; all simple roots select the identity map.
+ * apply takes a virtual character in rowNames order and returns coefficients in columnNames order.
  * @throws RangeError for invalid indices, a Levi not stable under Frobenius or an unsupported target.
  * @example harishChandraInduction(rootdatum('gl',3),[0]).scalar; // [[1n,1n,0n],[0n,1n,1n]]
  * @example harishChandraInduction(rootdatum('u',3)).scalar; // [[1n,0n,1n]]

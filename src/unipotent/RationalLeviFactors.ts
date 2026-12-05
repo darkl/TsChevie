@@ -38,22 +38,38 @@ export function rationalLeviFactors(
     throw new RangeError('Lusztig twist must permute whole equal-sized GL blocks');
   }
 
+  return rationalLeviBlockCycles(
+    sizes,
+    action,
+    (cycle) => cycle.reduce((sign, block) => sign * signs[block], 1) < 0,
+  );
+}
+
+/**
+ * Enumerate a validated whole-block permutation in increasing first-block
+ * order. Follow the forward row action, retain singleton cycles, and freeze
+ * the resulting rational factors. The caller supplies its split/unitary form
+ * rule, independently of how its root system represents the block action.
+ */
+export function rationalLeviBlockCycles(
+  sizes: readonly number[],
+  action: readonly number[],
+  isUnitary: (cycle: readonly number[]) => boolean,
+): readonly RationalLeviFactor[] {
   const seen = new Set<number>();
   const factors: RationalLeviFactor[] = [];
 
-  for (let first = 0; first < blocks.length; first++) {
+  for (let first = 0; first < sizes.length; first++) {
     if (seen.has(first)) {
       continue;
     }
 
     const cycle: number[] = [];
     let current = first;
-    let sign = 1;
 
     do {
       seen.add(current);
       cycle.push(current);
-      sign *= signs[current];
       current = action[current];
     } while (current !== first);
 
@@ -63,7 +79,7 @@ export function rationalLeviFactors(
       extensionDegree: cycle.length,
     };
 
-    if (sign < 0) {
+    if (isUnitary(factor.blocks)) {
       factor = { ...factor, unitary: true };
     }
 
