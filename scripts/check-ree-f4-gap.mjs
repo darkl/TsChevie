@@ -12,5 +12,5 @@ const fixture = JSON.parse(
 const result = reeGAPCertificate(api, fixture, await readFile(process.argv[from + 1], 'utf8'));
 assert.deepEqual(result, fixture.gapControl);
 console.log(
-  'GAP full-table orthogonality and all399 Ree restrictions passed with the recorded common column alignment',
+  'GAP full-table orthogonality and all 399 Ree restrictions passed with the recorded common column alignment',
 );

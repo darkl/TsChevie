@@ -91,7 +91,7 @@ export interface SpringerSeries {
   readonly relativeFrobeniusPullback?: Matrix;
   /** Preferred-extension comparison signs parallel to localSystems, before component expansion. */
   readonly greenSigns?: readonly (1 | -1)[];
-  /** Exact Frobenius comparison roots of unity parallel to localSystems; separate from actual-value normalization. */
+  /** Exact Frobenius comparison roots of unity parallel to localSystems, multiplying X rows before the almost-to-actual Fourier transform; distinct from greenSigns on Y columns. */
   readonly frobeniusScalars?: readonly CentralCharacterValue[];
   /** Simple-root indices of the cuspidal Levi, in the input root datum. */
   readonly levi: readonly number[];

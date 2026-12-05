@@ -117,7 +117,9 @@
     "fixtures:ree-f4-classes": "node scripts/generate-ree-f4-class-fixtures.mjs",
     "fixtures:ree-f4-green": "node scripts/generate-ree-f4-green-fixtures.mjs",
     "fixtures:ree-f4-icc": "node scripts/generate-ree-f4-icc-fixtures.mjs",
-    "fixtures:ree-f4-characters": "node scripts/generate-ree-f4-character-fixtures.mjs"
+    "fixtures:ree-f4-characters": "node scripts/generate-ree-f4-character-fixtures.mjs",
+    "fixtures:ree-f4-values": "node scripts/generate-ree-f4-value-fixtures.mjs",
+    "check:ree-f4-gap": "node scripts/check-ree-f4-gap.mjs"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

@@ -215,7 +215,14 @@ assert.equal(reeICC.relativeRank,2);
 assert.deepEqual(reeICC.scalar[2][0].toCanonical(8),[[1,['-1','0','0','0']]]);
 assert.equal(reeICC.specialize(8).scalar[2][0].toString(),'(0) + (-2)*sqrt(2)');
 assert.throws(()=>values.iccTable(reeClasses,2),/exact/);
-assert.throws(()=>values.unipotentValues(reeClasses,{exact:true}),/Ree F4/);
+const reeActual=values.unipotentValues(reeClasses,{exact:true});
+assert.equal(reeActual.scalar.length,21);
+assert.deepEqual(reeActual.rowNames,reeCatalog.characters.map(c=>c.name));
+const reeActualAtTwo=reeActual.specialize(2);
+assert.equal(reeActualAtTwo.scalar[10][17].toBigInt(),-1n);
+assert.deepEqual(reeActualAtTwo.scalar[9][17].a.toCanonical(8),['0','0','-16','0']);
+assert.deepEqual(reeActualAtTwo.scalar[12][17].a.toCanonical(8),['0','0','16','0']);
+assert.throws(()=>values.unipotentValues(reeClasses),/exact/);
 assert.throws(()=>data.spets(ree.W,ree.J));
 assert.throws(()=>reeClasses.rationalClassNamesAt(4),/Ree F4/);
 assert.throws(()=>values.greenTable(reeClasses),/Ree F4/);
@@ -452,6 +459,13 @@ new (await import('tschevie')).UnipotentCharacters(ree);
 const reeClasses:import('tschevie/unipotent').UnipotentClasses=unipotentClasses(ree);
 const reeComponent:import('tschevie').ComponentFrobenius|undefined=reeClasses.classes[6].componentFrobenius;
 const reeExact:import('tschevie').ExactSymbolicValueTable=greenTable(reeClasses,{exact:true});
+const reeActual:import('tschevie/unipotent').ExactSymbolicValueTable=unipotentValues(ree,{exact:true});
+const reeActualPolynomial:import('tschevie').CyclotomicHalfPolynomial=reeActual.scalar[0][0];
+const reeActualNumeric:import('tschevie').ExactNumericValueTable=unipotentValues(ree,2,{exact:true});
+const reeActualValue:import('tschevie').CyclotomicRadicalValue=reeActualNumeric.scalar[9][17];
+// @ts-expect-error Actual Ree values retain their exact cyclotomic scalar type.
+const reeActualInteger:bigint=reeActualValue;
+
 const reeWords:readonly(readonly number[])[]|undefined=reeExact.rowWords;
 const reeRowSeries:readonly number[]|undefined=reeExact.rowSeries;
 // @ts-expect-error Springer block indices are immutable.

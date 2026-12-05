@@ -165,7 +165,7 @@ export function verifyReeF4Classes(api, entry) {
   );
   assert(Object.isFrozen(uc.springerSeries));
   assert.throws(() => api.greenTable(uc), /Ree F4/);
-  assert.throws(() => api.unipotentValues(uc, { exact: true }), /Ree F4/);
+  assert.throws(() => api.unipotentValues(uc), /exact/);
   return { classes: 10, rationalColumns: 19, fields: entry.fields.length };
 }
 

@@ -1274,10 +1274,14 @@ export function unipotentValues(input: ValueInput, fieldSize: number | bigint): 
  * Rows retain character names and columns retain the rational-class/component labels.
  * F4 uses Q(i) in characteristic 2 and Q(zeta3) in characteristic 3; specify the
  * defining prime on unipotentClasses for a symbolic bad-characteristic record.
+ * Ree F4 supplies all 21 actual-character rows on nineteen rational classes,
+ * using the standalone catalog and cached generalized Springer factors. It retains
+ * sqrt(Q), sqrt(2) and order-four component phases exactly; pass field size Q=2^(2m+1).
  * Each scalar is a CyclotomicHalfPolynomial; toCanonical(order) uses integer
- * exponents of v=sqrt(q), even for the integral q powers of actual values.
+ * exponents of v=sqrt(q); Ree actual values can have odd v exponents.
  * The default overload retains its rational scalar contract.
  * @throws RangeError for unsupported forms, incompatible fields or field-selected branches.
+ * @example unipotentValues(rootdatum("2F4"),{exact:true}).scalar.length; // 21
  * @example unipotentValues(unipotentClasses(rootdatum("F4"),2),{exact:true}).columnNames.length; // 35
  * @example unipotentValues(unipotentClasses(rootdatum("F4"),3),{exact:true}).scalar.length; // 37
  */

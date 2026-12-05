@@ -84,6 +84,12 @@ import {
 
 const checks = [
   {
+    name: 'ree-f4-values',
+    source: `import * as reeValueAPI from 'tschevie';
+import { verifyReeValueFixtures } from './fixtures/verify-ree-f4-values.mjs';
+console.log('Installed Ree actual values passed: ' + JSON.stringify(verifyReeValueFixtures(reeValueAPI)));`,
+  },
+  {
     name: 'ree-f4-characters',
     source: `import * as reeCharacterAPI from 'tschevie';
 import { verifyReeCharacterFixtures } from './fixtures/verify-ree-f4-characters.mjs';

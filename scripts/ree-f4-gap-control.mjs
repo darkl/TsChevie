@@ -308,6 +308,6 @@ export function reeGAPCertificate(api, fixture, text) {
     comparedEntries: 399,
     comparedMatrixSha256: hash(JSON.stringify(aligned)),
     conventions:
-      'Zero-based full GAP indices; one shared column permutation for every row, preserving centralizers and square power maps. The21 row map is injective. Both degree300 restrictions agree, so their individual ordinary labels are not distinguished here. All29 full ordinary rows pass exact weighted orthogonality; raw table is not committed.',
+      'Zero-based full GAP indices; one shared column permutation for every row, matching centralizers; square power maps are recorded in the aligned column coordinates. The 21 row map is injective. Both degree 300 restrictions agree, so their individual ordinary labels are not distinguished here. All 29 full ordinary rows pass exact weighted orthogonality; raw table is not committed.',
   };
 }

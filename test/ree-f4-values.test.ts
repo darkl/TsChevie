@@ -15,12 +15,12 @@ const fixture = JSON.parse(
 it('pins complete Ree actual restrictions, source provenance, geometric indices and the independent GAP certificate', () =>
   verifyReeValueInventory(fixture));
 for (const entry of fixture.cases) {
-  it(`Ree actual values ${entry.frame} roots=${entry.permutation}: all21 rows and both exact column conventions`, () =>
+  it(`Ree actual values ${entry.frame} roots=${entry.permutation}: all 21 rows and both exact column conventions`, () =>
     verifyReeValueCase(api, entry));
 }
 it('matches Himstedt Table A.1 using consistent Suzuki-series phases', () =>
   verifyReeHimstedt(api));
-it('matches all399 GAP restrictions, the index-two sign and the outer order-four degree1728 phases', () =>
+it('matches all 399 GAP restrictions, the index-two sign and the outer order-four degree 1728 phases', () =>
   verifyReeGAPBoundary(api, fixture));
 it('reuses cached ICC factors and computes actual restrictions independently of Green row transforms', () => {
   const solve = vi.spyOn(kernel, 'greenFactorization');

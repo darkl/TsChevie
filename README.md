@@ -97,7 +97,8 @@ characteristics 2 and 3. The [class guide](docs/unipotent-data.md#split-f₄-in-
 explains its component bases and Springer labels.
 
 Ree F₄ provides an integral Frobenius isogeny, stable Springer metadata,
-standalone character records, ICC matrices and generalized Green functions for field sizes Q=2^(2m+1). For example, compute the
+standalone character records, ICC matrices, generalized Green functions and actual
+unipotent values for field sizes Q=2^(2m+1). For example, compute the
 identity flag count at Q=8:
 
 ```js
@@ -123,6 +124,9 @@ explains row words, specialization and the full-group boundary at Q=2; the
 [class guides](docs/unipotent-data.md#ree-f4-classes) describe its Frobenius and
 component indices. The [Ree character guide](docs/unipotent-characters.md#ree-f4)
 explains the 21-character catalog and its actual Harish–Chandra series.
+Use `unipotentValues(rootdatum('2F4'), { exact: true })` for all 21 actual-character
+rows; the [value guide](docs/green-values.md#ree-f4-unipotent-values) explains its phases
+and the full-group Q=2 boundary.
 
 - [Unipotent classes](docs/unipotent-data.md): geometric records, Springer metadata,
   closure covers and field-aware rational labels.

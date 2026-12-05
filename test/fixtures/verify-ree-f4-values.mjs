@@ -147,7 +147,7 @@ export function verifyReeValueCase(api, entry) {
 // Himstedt arXiv:0910.1991v1, Table A.1: q there is v=sqrt(Q).
 // Set epsilon4=-i on the preferred c1,11 and c1,3 representatives;
 // inverse representatives give the conjugate choice. The two series must
-// use the same epsilon4 in both formulas, including the degree1728 pair.
+// use the same epsilon4 in both formulas, including the degree 1728 pair.
 export function verifyReeHimstedt(api) {
   const input = api.rootdatum('2F4');
   const table = api.unipotentValues(input, { exact: true });

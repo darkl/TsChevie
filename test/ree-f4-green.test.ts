@@ -85,10 +85,11 @@ it('reads every stable Springer block without constructing Green or ICC factors'
   }
 });
 
-it('exposes the stable ICC catalog while keeping actual values as a separate capability', () => {
+it('shares the stable ICC catalog while distinguishing Green and actual character rows', () => {
   const uc = api.unipotentClasses(api.rootdatum('2F4'));
   expect(api.iccTable(uc).seriesCount).toBe(7);
-  expect(() => api.unipotentValues(uc, { exact: true })).toThrow(/Ree/);
+  expect(api.unipotentValues(uc, { exact: true }).scalar).toHaveLength(21);
+  expect(api.greenTable(uc, { exact: true }).scalar).toHaveLength(19);
 });
 
 it('canonicalizes equivalent half-Laurent terms and exact Phi8 coordinates', () => {

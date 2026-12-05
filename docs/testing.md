@@ -417,9 +417,24 @@ Weyl-table and Green construction is disabled. A reordered-term regression
 checks canonical rational signs, denominator reduction, cancellation and
 half-integral exponents in the shared Φ₁₆ schema.
 
-All21 degree specializations at Q=2,8,32,128 are supplemental exact checks.
+All 21 degree specializations at Q=2,8,32,128 are supplemental exact checks.
 The Q=2 degree multiset is compared to the full GAP ordinary table with
 multiplicities, including the second linear character. Both installed-fixture
 entry points run the same complete catalog helper. Regeneration is a separate
 [explicit Julia step](oracles.md#ree-f4-character-catalog); normal tests remain
 Julia-free.
+
+## Ree F4 actual values
+
+`npx vitest run test/ree-f4-values.test.ts` compares the full 21-by-19 symbolic
+matrix in each paired frame and the inverse component-character convention.
+It checks every exact exponent/coefficient, both axes and geometric indices,
+identity degrees, all four field controls and scalar-domain/field validation.
+ICC-first tests block Green row transforms and verify factor reuse.
+
+Independent regressions check Himstedt Table A.1's Suzuki-series phases,
+the full Q=2 restriction certificate, the index-two linear character and the
+outer order-four degree 1728 values ±16i. The standalone GAP recheck is an
+[explicit source step](oracles.md#ree-f4-actual-values). Both installed-fixture
+runners reuse the same coefficient assertions; normal tests start no Julia
+or GAP process.

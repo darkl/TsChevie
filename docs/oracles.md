@@ -1788,7 +1788,7 @@ batch from an existing worker can instead be imported with
 The exporter checks both the source pin and overlay digests. Character records
 apply in every characteristic; actual-value fixtures in this section use
 generic good characteristic 0 or p=5,7,11. The following section records
-actual restrictions in characteristics 2 and 3. The Ree twist's actual values remain a separate coverage gap.
+actual restrictions in characteristics 2 and 3. The Ree twist's [actual restrictions](#ree-f4-actual-values) have their own exact fixture and phase checks.
 
 ## Split F₄ actual values in bad characteristic
 
@@ -2049,7 +2049,7 @@ separate capability entries in the coverage matrix.
 ## Ree F4 character catalog
 
 `test/fixtures/oracles/ree-f4-characters.json` contains five complete paired-root
-catalogs of all21 Ree characters. The public MIT source is Chevie.jl revision
+catalogs of all 21 Ree characters. The public MIT source is Chevie.jl revision
 `a0a6890387c924be4e12cf6857c9ede87456be10`, specifically
 [`src/tbl/weyl2f4.jl`](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyl2f4.jl),
 `Uch.jl` and `Families.jl`; each source digest and its formal notice is recorded.
@@ -2085,3 +2085,52 @@ npm run fixtures:ree-f4-characters -- --from ree-f4-characters.ndjson --gap-from
 
 Normal tests and both installed-fixture runners consume the committed exact
 catalog; no Julia process or network access is required.
+
+## Ree F4 actual values
+
+`test/fixtures/oracles/ree-f4-values.json` pins the same public MIT Chevie.jl
+revision `a0a6890387c924be4e12cf6857c9ede87456be10` and exact-XTable overlay.
+It records `Ucl.jl`, `Uch.jl`, `Families.jl` and `weyl2f4.jl` digests and their
+formal source notices. Five paired-root inputs retain all 21 character labels,
+nineteen rational classes, full geometric local-system indices and both complete
+column conventions. Every coefficient is compared in the canonical Φ₈
+half-Laurent schema, independently of display printers. Q=2,8,32,128 checks
+supplement the symbolic comparisons; identity entries agree with the catalog's
+generic degrees.
+
+The Julia exporter computes each ICC block once and reuses it for both column
+transforms and all numeric controls. Actual restrictions use the recorded
+Springer-to-almost indices and row comparison scalars before the literal
+transpose Fourier transform. Preferred Green/Y column signs and Levi shifts
+are retained separately. Tests block Green row transforms and verify that
+ICC matrix objects are reused.
+
+[Himstedt, arXiv:0910.1991v1, Table A.1](https://arxiv.org/abs/0910.1991v1)
+independently pins the low/high Suzuki-series phases, using the same ε₄=−i
+on the preferred c₁,₁₁/c₁,₃ representatives. In field variable Q and v=√Q,
+the formulas are −v/√2±ε₄v² and ±ε₄v⁹/√2. Inverse representatives conjugate
+the phases. The paper and raw ordinary table remain outside Git.
+
+The explicit GAP check reads public CTblLib1.3.11's full
+[`2F4(2)'.2` table](https://sources.debian.org/src/gap-ctbllib/1.3.11-1/data/ctotwis1.tbl/),
+checks weighted orthogonality of all 29 ordinary rows with exact cyclotomic
+arithmetic, and aligns all 399 unipotent restrictions with one common column
+permutation. It matches centralizers, records the induced square power map and uses an
+injective degree-compatible row map. The two degree 300 restrictions agree
+on unipotent classes, so that comparison leaves their individual ordinary
+labels unordered. The committed certificate retains indices, source SHA256,
+power-map facts and the canonical comparison digest. Raw GAP rows are not
+copied into Git. Normal tests recompute the exact Q=2 digest and separately
+assert the index-two linear sign and the ±16i values of the degree 1728 pair
+on the outer order-four classes with centralizer 1280.
+
+Generate or recheck explicitly after building the package:
+
+```sh
+npm run fixtures:ree-f4-values -- --from ree-f4-values.ndjson --gap-from ctotwis1.tbl
+npm run check:ree-f4-gap -- --from ctotwis1.tbl
+```
+
+The first command imports a completed pinned Julia batch; omitting `--from`
+uses `CHEVIE_JULIA_PROJECT` for the separate explicit exporter step. Ordinary
+tests and CI use committed exact fixtures and require neither Julia nor GAP.

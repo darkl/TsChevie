@@ -981,3 +981,61 @@ share these factors without requesting a Green row transform. Actual unipotent
 values retain their separate entry in the [coverage matrix](unipotent-data.md#coverage-matrix).
 The [shared-solver guide](green-algorithm.md#ree-principal-normalization)
 explains integral interpolation and the restoration of native normalizations.
+
+## Ree F4 unipotent values
+
+```js
+import { rootdatum, unipotentValues } from 'tschevie';
+
+const table = unipotentValues(rootdatum('2F4'), { exact: true });
+console.log(table.scalar.length, table.columnNames.length);
+const atTwo = table.specialize(2);
+const sign = table.rowNames.indexOf('^2F4^3[-1]');
+const first = table.rowNames.indexOf('^2B2[1,3]:11');
+const second = table.rowNames.indexOf('^2B2[1,5]:11');
+const outer = table.columnNames.indexOf('(B2)2');
+console.log(atTwo.scalar[sign][outer].toBigInt());
+console.log(atTwo.scalar[first][outer].a.toCanonical(8).join(', '));
+console.log(atTwo.scalar[second][outer].a.toCanonical(8).join(', '));
+```
+
+```text
+21 19
+-1n
+0, 0, -16, 0
+0, 0, 16, 0
+```
+
+Rows retain the standalone catalog's 21 actual character labels. The nineteen
+columns retain the class provider's rational representatives, including its
+preferred D₈ coset and regular C₄ component phases. The `classes` pairs and
+`columnNames` identify that convention. As for Ree Green and ICC records,
+pass the field size Q=2^(2m+1); CHEVIE's parameter is v=√Q. Symbolic entries
+are `CyclotomicHalfPolynomial` values with exact Φ₈ coordinates and integer
+v exponents in `toCanonical(8)`. Numeric entries retain exact cyclotomic and
+radical coordinates, using the positive square root.
+
+The seven Springer blocks supply nineteen almost restrictions through their
+recorded `harishChandraSeries` indices. Their comparison phases multiply X
+rows, separately from the preferred Green/Y column signs. The source
+normalization is restored before component expansion, including the
+cuspidal-Levi v shift. The catalog's literal Fourier transform then produces
+all 21 actual restrictions. The construction shares cached Green/ICC factors
+and computes no Green row transforms. Actual, almost and stable Springer
+series keep their distinct orders and memberships.
+
+Himstedt's Table A.1 labels the two Suzuki pairs by a,b. Here a is
+`^2B2[1,3]` and b is `^2B2[1,5]`; suffix `2` selects the low pair and `11`
+the high pair. In the preferred
+`F4(a2)_(1)` and `(B2)2` columns choose ε₄=−i; inverse representatives use +i.
+The low pair has values −v/√2±ε₄v², and the high pair has ±ε₄v⁹/√2. This
+uses the same phase choice across both series. At Q=2 the high pair has degree
+1728 and values −16i,+16i on the two outer order-four columns, in opposite
+order for its conjugate. Their centralizer order is 1280.
+
+At Q=2 the record describes the full Ree group of order 35,942,400. Its second
+linear character `^2F4^3[-1]` is the index-two sign, including value −1 on
+those outer columns. The Tits subgroup has a separate table. Full symbolic
+coefficients in both rational-class and component-character conventions,
+Q=2,8,32,128 controls, and the independent GAP comparison are recorded in the
+[oracle inventory](oracles.md#ree-f4-actual-values).

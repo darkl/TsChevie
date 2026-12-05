@@ -13,6 +13,8 @@ import type { FiniteField } from './FiniteField.js';
 import { transformGreenRows } from './GreenKernel.js';
 import type { ExactICCSeriesData, ExactICCPolynomialMatrix, ICCSeriesData } from './ICCTypes.js';
 import { reeF4CharacterData } from './ReeF4Characters.js';
+import { reeF4UnipotentCharacterProvider } from './ReeF4UnipotentCharacters.js';
+import type { ExactUnipotentCharacterProvider } from './ExactCharacterTypes.js';
 import {
   springerGreenBlock,
   type SpringerGreenInput,
@@ -30,7 +32,7 @@ import {
 type ExactRows = readonly (readonly CyclotomicHalfPolynomial[])[];
 
 /**
- * Ree F4 ICC and generalized Green functions from the shared kernel in t=2^m.
+ * Ree F4 ICC, generalized Green functions and actual values from the shared kernel in t=2^m.
  * All seven stable series retain full geometric local-system indices. Output
  * uses field size Q=2t² and CHEVIE's v=sqrt(Q), with exact Phi8 coefficients.
  */
@@ -41,6 +43,8 @@ export class ReeF4GreenProvider extends RationalValueProvider {
   readonly #exactICC = new Map<number, ExactICCSeriesData>();
   readonly #rationalICC = new Map<number, ICCSeriesData>();
   #green: ExactRows | undefined;
+  #unipotent: ExactRows | undefined;
+  #characters: ExactUnipotentCharacterProvider | undefined;
   #sizes: readonly ValuePolynomial[] | undefined;
 
   /** Retain the caller's paired datum, stable geometric indices and compatible Ree-field validator. */
@@ -52,6 +56,12 @@ export class ReeF4GreenProvider extends RationalValueProvider {
   ) {
     super();
     Object.freeze(this);
+  }
+
+  private characterData(): ExactUnipotentCharacterProvider {
+    this.#characters ??= reeF4UnipotentCharacterProvider(this.frobenius.W);
+
+    return this.#characters;
   }
 
   private series(index: number): SpringerSeries {
@@ -213,12 +223,9 @@ export class ReeF4GreenProvider extends RationalValueProvider {
     );
   }
 
-  /**
-   * Request the separately tracked actual-character capability.
-   * @throws RangeError because Ree actual unipotent values have separate coverage.
-   */
+  /** All 21 actual CHEVIE labels, with the two Suzuki pairs and ten cuspidal characters. */
   get unipotentRowNames(): readonly string[] {
-    throw new RangeError('Ree F4 actual unipotent values are not yet available');
+    return Object.freeze(this.characterData().characters.map((c) => c.name));
   }
 
   /** Empty Jordan parameters for the named exceptional rational classes. */
@@ -231,9 +238,9 @@ export class ReeF4GreenProvider extends RationalValueProvider {
     return Object.freeze(this.greenRowNames.map(() => Object.freeze([] as number[])));
   }
 
-  /** Empty character parameters; actual values remain a separate capability. */
+  /** Named Ree characters have empty partitions; standalone records retain their inducing parameters. */
   get characterPartitions(): Matrix {
-    return Object.freeze([]);
+    return Object.freeze(this.unipotentRowNames.map(() => Object.freeze([] as number[])));
   }
 
   /** The Ree family has one compatible-field catalog and no q-mod3 branch. */
@@ -249,11 +256,11 @@ export class ReeF4GreenProvider extends RationalValueProvider {
   /**
    * Identify each relative coset row by its Springer block and zero-based word.
    * Principal words use caller-root indices; nonprincipal words index relative generators.
-   * @throws RangeError for the separately deferred actual values.
+   * Actual-character rows use their catalog names and empty partition parameters.
    */
   rowParameters(kind: 'green' | 'unipotent'): ValueRowParameters {
-    if (kind !== 'green') {
-      throw new RangeError('Ree F4 actual unipotent values are not yet available');
+    if (kind === 'unipotent') {
+      return Object.freeze({});
     }
 
     const indices = this.frobenius.W.components[0].indices;
@@ -279,14 +286,14 @@ export class ReeF4GreenProvider extends RationalValueProvider {
   }
 
   /**
-   * Expand all nineteen generalized Green rows on the nineteen rational classes.
+   * Return nineteen generalized Green or 21 actual-character rows on nineteen rational classes.
    * Phi8 coefficients retain the Suzuki extension and regular C4 phases; sqrt(2)
-   * and sqrt(Q) use positive real embeddings. Ordinary coefficients stay in the first block.
-   * @throws RangeError for the separately deferred actual unipotent values.
+   * and sqrt(Q) use positive real embeddings. The first eleven Green rows are ordinary.
+   * Actual rows use the distinct almost-character comparison phases and the catalog Fourier families.
    */
   override exactTable(kind: 'green' | 'unipotent'): ExactRows {
-    if (kind !== 'green') {
-      throw new RangeError('Ree F4 actual unipotent values are not yet available');
+    if (kind === 'unipotent') {
+      return this.unipotentTable();
     }
 
     this.#green ??= Object.freeze(
@@ -302,14 +309,85 @@ export class ReeF4GreenProvider extends RationalValueProvider {
 
   /**
    * Select the exact scalar API for formal sqrt(Q) and cyclotomic terms.
-   * @throws RangeError directing Green callers to exact:true; actual values have separate coverage.
+   * @throws RangeError directing Green and actual-value callers to exact:true.
    */
   table(kind: 'green' | 'unipotent'): readonly (readonly ValuePolynomial[])[] {
-    if (kind !== 'green') {
-      throw new RangeError('Ree F4 actual unipotent values are not yet available');
+    throw new RangeError(`Ree F4 ${kind} coefficients require { exact: true }`);
+  }
+
+  private unipotentTable(): ExactRows {
+    if (this.#unipotent !== undefined) {
+      return this.#unipotent;
     }
 
-    throw new RangeError('Ree F4 Green coefficients require { exact: true }');
+    const data = this.characterData();
+    const zero = new CyclotomicHalfPolynomial([]);
+    const almost: ExactRows[number][] = Array.from({ length: data.characters.length }, () =>
+      Object.freeze(this.rationalClasses.map(() => zero)),
+    );
+    const root2 = CyclotomicNumber.rootOfUnity(8).add(CyclotomicNumber.rootOfUnity(8, -1));
+
+    for (const [index, series] of this.metadata.springerSeries!.entries()) {
+      const hc = series.harishChandraSeries;
+
+      if (hc === null) {
+        throw new Error('Missing Ree Springer/almost-character correspondence');
+      }
+
+      const rows = data.almostHarishChandraSeries[hc].characterIndices;
+      const block = this.block(index);
+      const weyl = reeF4CharacterData(series.relativeRank);
+
+      if (rows.length !== block.X.length) {
+        throw new Error('Ree Springer/almost-character row counts differ');
+      }
+
+      for (const [i, global] of rows.entries()) {
+        const phase = series.frobeniusScalars?.[i];
+        let scale = CyclotomicNumber.of(1);
+
+        if (weyl.characterNorms[i] === 2n) {
+          scale = root2;
+        }
+
+        if (phase !== undefined) {
+          scale = scale.mul(CyclotomicNumber.rootOfUnity(phase.order, phase.exponent));
+        }
+
+        // chi=A*C and kappa_j=(sqrt(2))^b_j/a_j give native X=A*X0*kappa.
+        // Preferred Green/Y signs multiply columns; comparison phases multiply
+        // rows before Fourier reconstruction. The Levi shift uses v, not Q.
+        const local = block.X[i].map((value, j) =>
+          this.toFieldPolynomial(value)
+            .scale(scale.mul(this.greenScale(index, j)))
+            .shift(block.shift / 2),
+        );
+        almost[global] = Object.freeze(
+          this.rationalClasses.map(([c, a]) => this.expand(local, index, c, a)),
+        );
+      }
+    }
+
+    // The literal Fourier matrix has almost rows and actual columns. Its
+    // transpose assembles all 21 restrictions; absent almost slots stay zero.
+    const result: ExactRows[number][] = [];
+
+    for (const family of data.families) {
+      for (const [j, global] of family.characterIndices.entries()) {
+        result[global] = Object.freeze(
+          this.rationalClasses.map((_, c) =>
+            family.characterIndices.reduce(
+              (sum, other, i) => sum.add(almost[other][c].scale(family.fourier[i][j])),
+              zero,
+            ),
+          ),
+        );
+      }
+    }
+
+    this.#unipotent = Object.freeze(result);
+
+    return this.#unipotent;
   }
 
   /**
