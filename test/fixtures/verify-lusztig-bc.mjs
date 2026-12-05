@@ -48,13 +48,20 @@ function canonicalMatrix(actual, expected, label) {
 }
 function parameter(value) {
   if (value.kind === 'symbol') {
-    return { kind: 'symbol', symbol: value.symbol.toJSON() };
+    const result = { kind: 'symbol', symbol: value.symbol.toJSON() };
+    if (value.symbol.degeneracy !== undefined) {
+      result.degeneracy = value.symbol.degeneracy;
+    }
+    return result;
+  }
+  if (value.kind === 'product') {
+    return { kind: 'product', factors: value.factors.map(parameter) };
   }
   assert.equal(value.kind, 'partition');
   return { kind: 'partition', parts: value.parts };
 }
 
-export function verifyBCLusztigCase(api, c) {
+export function verifyRationalLeviCase(api, c) {
   const group = new api.RootDatum(c.simpleRoots, c.simpleCoroots, { rank: c.rank });
   const induction = api.lusztigInduction(group, c.leviSimpleRoots, c.twistWord);
   const restriction = api.lusztigRestriction(group, c.leviSimpleRoots, c.twistWord);
@@ -164,6 +171,10 @@ export function verifyBCLusztigCase(api, c) {
     coefficients: 2 * induction.scalar.length * induction.columnNames.length,
     polynomials: induction.sourceCharacters.length * 3 + induction.targetCharacters.length * 2 + 1,
   };
+}
+
+export function verifyBCLusztigCase(api, c) {
+  return verifyRationalLeviCase(api, c);
 }
 
 export function verifyBCLusztigFixtures(api) {
