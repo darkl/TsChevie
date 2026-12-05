@@ -506,3 +506,13 @@ The relative Suzuki character profile also follows public MIT
 attributed to Meinolf Geck and Jean Michel, Copyright (C) 1992–2001 The Chevie Team.
 Its notice is retained in the profile, exporter, fixture metadata and NOTICE.
 The three source-file digests are recorded alongside the exact-XTable overlay.
+
+Ree F₄ standalone characters use `Uch.jl`, `Families.jl` and `weyl2f4.jl` at
+that same public MIT pin. Source notices accompany the fake-degree inputs,
+literal Fourier blocks and explicit character-only exporter. Generic degrees
+are reconstructed by the exact Fourier transform. Five paired-frame fixtures
+record the source-file digests and compare all21 complete records in a shared
+Φ₁₆ half-Laurent schema. Independent GAP checks retain mathematical degree
+multiplicities for the full Q=2 group, including both linear characters; the
+raw ordinary character table remains outside Git. See the
+[character oracle inventory](oracles.md#ree-f4-character-catalog).

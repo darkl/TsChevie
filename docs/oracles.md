@@ -2045,3 +2045,43 @@ npm run fixtures:ree-f4-icc -- --from ree-f4-icc.ndjson
 Routine tests and both CI entry points read the committed fixture; they never
 start Julia. Standalone Ree characters and actual unipotent values retain
 separate capability entries in the coverage matrix.
+
+## Ree F4 character catalog
+
+`test/fixtures/oracles/ree-f4-characters.json` contains five complete paired-root
+catalogs of all21 Ree characters. The public MIT source is Chevie.jl revision
+`a0a6890387c924be4e12cf6857c9ede87456be10`, specifically
+[`src/tbl/weyl2f4.jl`](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyl2f4.jl),
+`Uch.jl` and `Families.jl`; each source digest and its formal notice is recorded.
+This character-only exporter constructs no classes, Green tables or ICC blocks.
+
+Generic and fake degrees are compared coefficientwise in the canonical
+`chevie-cyclotomic-half-laurent-v1` schema: sorted nonzero integer v=√Q
+exponents and exact rational coordinates in (1,ζ₁₆,…,ζ₁₆⁷), with Φ₁₆=X⁸+1.
+Fourier and relative Cartan entries use the same basis. Source a/A v-exponents
+are divided by two to give the public Q-exponent convention. Hecke parameter
+exponents retain their native v units, separately documented in the exact
+series type. Literal character/family order, eigenvalues, actual and almost
+series, and transported cuspidal Levis are compared as well. Tests independently
+reconstruct `D=Sᵀf` and block class, Weyl-table and Green dependencies.
+
+The actual induction sizes are 7+2+2+ten singletons, while almost induction
+has 11+3+seven singletons. Neither is identified with the seven stable Springer
+blocks. Numeric degree checks at Q=2,8,32,128 supplement the symbolic checks.
+The complete 21-degree Q=2 multiset is contained, with its multiplicities, in
+GAP CTblLib1.3.11's 29 ordinary degrees for the full group
+[`2F4(2)'.2`](https://sources.debian.org/src/gap-ctbllib/1.3.11-1/data/ctotwis1.tbl/).
+Both degree-one characters are retained. The full ordinary degree list passes
+the sum-of-squares group-order check 35,942,400; degrees alone do not identify
+characters of equal degree. Raw GAP table data stays outside Git; the fixture
+retains its public URL, SHA256 and the mathematical degree control.
+
+Explicit regeneration uses the pinned project and a separately downloaded
+public CTblLib file, or imports a completed warm batch:
+
+```sh
+npm run fixtures:ree-f4-characters -- --from ree-f4-characters.ndjson --gap-from ctotwis1.tbl
+```
+
+Normal tests and both installed-fixture runners consume the committed exact
+catalog; no Julia process or network access is required.

@@ -41,6 +41,12 @@ export { ClassicalSymbol } from './ClassicalSymbols.js';
 export type { Bipartition, SymbolRows } from './ClassicalSymbols.js';
 
 export { UnipotentCharacters, unipotentCharacters } from './UnipotentCharacters.js';
+export { ExactUnipotentCharacters } from './ExactUnipotentCharacters.js';
+export type {
+  ExactUnipotentCharacter,
+  ExactUnipotentCharacterFamily,
+  ExactUnipotentHarishChandraSeries,
+} from './ExactCharacterTypes.js';
 export type {
   RootOfUnity,
   PartitionCharacterParameter,

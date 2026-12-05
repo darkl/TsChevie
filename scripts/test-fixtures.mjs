@@ -84,6 +84,12 @@ import {
 
 const checks = [
   {
+    name: 'ree-f4-characters',
+    source: `import * as reeCharacterAPI from 'tschevie';
+import { verifyReeCharacterFixtures } from './fixtures/verify-ree-f4-characters.mjs';
+console.log('Installed standalone Ree characters passed: ' + JSON.stringify(verifyReeCharacterFixtures(reeCharacterAPI)));`,
+  },
+  {
     name: 'ree-f4-icc',
     source: `import * as reeICCAPI from 'tschevie';
 import { verifyReeICCFixtures } from './fixtures/verify-ree-f4-icc.mjs';

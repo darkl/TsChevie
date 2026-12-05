@@ -405,3 +405,21 @@ Suzuki radicals and ICC-first/Green-factor reuse have separate regressions.
 `check:fast` and the installed fixture stages include the same complete Ree
 comparison. Fixture generation is an explicit [Julia step](oracles.md#ree-f4-generalized-green-and-icc);
 routine tests use committed coefficients and require no reference process.
+
+## Ree F4 character catalog
+
+`npx vitest run test/ree-f4-characters.test.ts` compares every generic and fake
+degree coefficient, label, parameter, a/A-value, eigenvalue, actual/almost
+Harish–Chandra series and Fourier block against five exact Julia catalogs.
+Paired-root permutations and an ambient shear check retained lattices and Levi
+transport. Dependency-blocking tests exercise the standalone API while class,
+Weyl-table and Green construction is disabled. A reordered-term regression
+checks canonical rational signs, denominator reduction, cancellation and
+half-integral exponents in the shared Φ₁₆ schema.
+
+All21 degree specializations at Q=2,8,32,128 are supplemental exact checks.
+The Q=2 degree multiset is compared to the full GAP ordinary table with
+multiplicities, including the second linear character. Both installed-fixture
+entry points run the same complete catalog helper. Regeneration is a separate
+[explicit Julia step](oracles.md#ree-f4-character-catalog); normal tests remain
+Julia-free.

@@ -35,6 +35,7 @@ it('constructs the standalone catalog independently of class metadata, Weyl tabl
     const data = api.unipotentCharacters(input);
     expect(data.characters).toHaveLength(21);
     expect(data.group).toBe(input.W);
+    expect(new api.ExactUnipotentCharacters(input).characters).toBe(data.characters);
     expect(data.frobeniusIsogeny).toBe(input);
     expect(data.harishChandraSeries.map((s) => s.characterIndices.length)).toEqual([
       7,

@@ -181,6 +181,16 @@ const ree=data.rootdatum('2F4');
 assert(ree instanceof api.ReeFrobenius);
 assert.equal(ree.groupOrder(2),35942400n);
 assert.equal(ree.pullback(2n**201n)[0][3],2n**101n);
+const reeCatalog=values.unipotentCharacters(ree);
+assert(reeCatalog instanceof api.ExactUnipotentCharacters);
+assert.equal(api.ExactUnipotentCharacters,values.ExactUnipotentCharacters);
+assert.equal(reeCatalog.frobeniusIsogeny,ree);
+assert.equal(reeCatalog.group,ree.W);
+assert.equal(reeCatalog.characters.length,21);
+assert.equal(reeCatalog.characters[10].degree.evaluate(2).toBigInt(),1n);
+assert.deepEqual(reeCatalog.harishChandraSeries.map(s=>s.characterIndices.length),[7,2,2,1,1,1,1,1,1,1,1,1,1]);
+assert.equal(new values.ExactUnipotentCharacters(ree).characters,reeCatalog.characters);
+assert.throws(()=>new values.ExactUnipotentCharacters(ree.W),/Ree F4/);
 const reeClasses=values.unipotentClasses(ree);
 assert.equal(reeClasses.frobeniusIsogeny,ree);
 assert.equal(reeClasses.characteristic,2);
@@ -422,6 +432,23 @@ import { greenTable, unipotentValues, type SpringerSeries, type CentralCharacter
 const ree:import('tschevie/rootdata').ReeFrobenius=rootdatum('2F4');
 const reePullback:import('tschevie').ReePullbackMatrix=ree.pullback(2n**201n);
 const reeInteger:bigint=reePullback[0][3];
+const reeCatalog:import('tschevie').ExactUnipotentCharacters=(await import('tschevie/unipotent')).unipotentCharacters(ree);
+const reeCharacter:import('tschevie').ExactUnipotentCharacter=reeCatalog.characters[0];
+const reeDegree:import('tschevie/unipotent').CyclotomicHalfPolynomial=reeCharacter.degree;
+const reeFamily:import('tschevie').ExactUnipotentCharacterFamily=reeCatalog.families[0];
+const reeFourier:import('tschevie').CyclotomicNumber=reeFamily.fourier[0][0];
+const reeSeries:import('tschevie').ExactUnipotentHarishChandraSeries=reeCatalog.harishChandraSeries[0];
+const reeCartan:import('tschevie').CyclotomicNumber=reeSeries.relativeCartan[0][0];
+const reeIsogeny:import('tschevie').ReeFrobenius=reeCatalog.frobeniusIsogeny;
+const reeCatalogConstructor:import('tschevie').ExactUnipotentCharacters=new (await import('tschevie')).ExactUnipotentCharacters(ree);
+// @ts-expect-error Exact catalog polynomials retain cyclotomic coefficients and half-integral powers.
+const reeRationalDegree:ValuePolynomial=reeDegree;
+// @ts-expect-error Fourier coordinates are exact scalars rather than number approximations.
+const reeApproximateFourier:number=reeFourier;
+// @ts-expect-error Exact relative Cartan rows are immutable.
+reeSeries.relativeCartan[0].push(reeFourier);
+// @ts-expect-error The rational catalog constructor accepts ordinary data; Ree uses the exact constructor or factory.
+new (await import('tschevie')).UnipotentCharacters(ree);
 const reeClasses:import('tschevie/unipotent').UnipotentClasses=unipotentClasses(ree);
 const reeComponent:import('tschevie').ComponentFrobenius|undefined=reeClasses.classes[6].componentFrobenius;
 const reeExact:import('tschevie').ExactSymbolicValueTable=greenTable(reeClasses,{exact:true});

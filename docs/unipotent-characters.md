@@ -1,7 +1,8 @@
 # Unipotent character metadata
 
 `unipotentCharacters` returns exact character metadata for split A/B/C/D, unitary
-A, order-two D, triality and split F₄, across isogenies and central-torus extensions. Split B forms use PSO/SO/Spin
+A, order-two D, triality and split F₄, across isogenies and central-torus extensions.
+Ree F₄ has an exact cyclotomic catalog retaining its exceptional Frobenius isogeny. Split B forms use PSO/SO/Spin
 of odd dimension; split C forms use Sp/PSp/CSp of even dimension. Split D uses
 even-dimensional PSO/SO/Spin, half-spin and central-torus forms. Use `rootdatum('u', n)`,
 `rootdatum('su', n)` or `rootdatum('psu', n)` for unitary forms; intermediate
@@ -41,7 +42,7 @@ character degree.
 | `characters`                | CHEVIE-ordered names, partition, symbol or Harish–Chandra parameters, generic and fake degree polynomials, a/A-values and Frobenius eigenvalues |
 | `harishChandraSeries`       | Relative Cartan matrix and rank, cuspidal Levi/name/eigenvalue, Hecke parameter exponents and global character indices                          |
 | `almostHarishChandraSeries` | Almost-character series with their relative simple-root Frobenius; identity is implicit when `relativeFrobenius` is absent                      |
-| `families`                  | Lusztig family names, local labels, exact rational Fourier blocks, global character indices and special/cospecial indices                       |
+| `families`                  | Lusztig family names, local labels, exact rational or cyclotomic Fourier blocks, global character indices and special/cospecial indices         |
 | `coset`                     | Original supplied Frobenius coset, including its ambient central action                                                                         |
 | `group`                     | Full input root datum, including its integral lattices and central directions                                                                   |
 
@@ -49,7 +50,7 @@ All arrays and records are immutable. Indices are zero based. A family's
 `specialCharacter` and `cospecialCharacter` address the global `characters`
 array. Families are ordered by their least global character index. A family's
 `fourier` rows and columns follow `characterIndices`; entries are
-`Rational` values. Relative Cartan matrices use the relative group's canonical
+`Rational` values for ordinary data and `CyclotomicNumber` values for Ree data. Relative Cartan matrices use the relative group's canonical
 numbering, while `levi` refers to the input simple roots.
 
 A type A character has `parameter: { kind: 'partition', parts: [...] }`, with
@@ -419,6 +420,67 @@ selected characteristic, with [exact cyclotomic scalars in p=2,3](green-values.m
 [oracle inventory](oracles.md#split-f₄-character-records-and-actual-values)
 records both capabilities separately.
 
+## Ree F4
+
+```js
+import { rootdatum, unipotentCharacters } from 'tschevie';
+
+const input = rootdatum('2F4');
+const uc = unipotentCharacters(input);
+console.log(uc.characters.length);
+console.log(uc.harishChandraSeries.map((s) => s.characterIndices.length).join(', '));
+console.log(
+  uc.characters
+    .filter((c) => c.degree.evaluate(2).toBigInt() === 1n)
+    .map((c) => c.name)
+    .join(', '),
+);
+console.log(uc.characters[2].degree.evaluate(8).toBigInt().toString());
+```
+
+```text
+21
+7, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+phi1,0, ^2F4^3[-1]
+201301200
+```
+
+The factory returns `ExactUnipotentCharacters`, also available as an explicit
+constructor. It retains `input.W` as `group` and `input` as `frobeniusIsogeny`.
+Both the cached factory and constructor build the catalog independently of
+class metadata, Weyl-character tables, Green tables and ICC factors.
+
+The public field size is Q=2^(2m+1), including Q=2 for the full Ree group.
+CHEVIE's polynomial variable is v=√Q. Generic and signed fake degrees use
+`CyclotomicHalfPolynomial` in Q with half-integral exponents and exact
+cyclotomic coefficients. `degree.toCanonical(16)` returns sparse integer
+v-exponents and eight rational coordinates in the Φ₁₆ power basis. The a/A
+values are lowest/highest Q exponents, so they are half the native source
+v-exponents. Evaluation uses the positive square root; at valid Ree fields,
+`degree.evaluate(Q).toBigInt()` returns an exact integer.
+
+Actual Harish–Chandra induction consists of seven principal characters with
+relative group I₂(8), two Suzuki pairs with relative group A₁, and ten cuspidal
+singletons. Their Hecke exponents retain the native v convention: `[2,4]`
+means Q,Q², and `[12]` means Q⁶. Exact relative Cartan entries preserve the
+source I₂(8) frame `[[2,-1],[-2-√2,2]]`. Cuspidal Levi indices refer to the
+caller's simple roots, including reordered paired frames.
+
+Almost-character induction has sizes 11+3+seven singletons, with symmetric
+F₄ and B₂ relative frames and their reversing Frobenius permutations. The
+seven stable Springer blocks have sizes 11+1+3+1+1+1+1 and describe geometric
+local systems. Each catalog retains its own order and indices.
+
+The seven Fourier families have sizes 1,1,13,1,1,2,2 in least-member order.
+Their exact `CyclotomicNumber` entries include √2; the 13-member block is
+nonsymmetric, and generic degrees use `D=Sᵀf` with fake degrees in the almost
+slots. Named parameters retain CHEVIE's actual inducing cuspidal label and
+numeric relative parameter. All21 characters remain present at Q=2, including
+`^2F4^3[-1]`, the second linear character of the full Ree group. The Tits
+subgroup has a separate character table. See the
+[exact oracle inventory](oracles.md#ree-f4-character-catalog) for the full
+coefficient and independent GAP degree checks.
+
 ## Coverage and oracle checks
 
 The [coverage inventory](coverage.md) records verified ranks and comparison
@@ -432,7 +494,8 @@ Order-two D has complete fixtures at ranks 4–9 and a rank-ten standalone
 check. Triality has complete adjoint, simply connected and ³gpin₈ fixtures in
 both orientations. Split F₄ has six complete paired-frame and central-torus
 character inputs, including all 37 records and Fourier families. Other twists
-and multiple semisimple components have separate matrix entries.
+and multiple semisimple components have separate matrix entries. Ree F₄ has
+five paired-frame fixtures for all21 exact character records and their induction/Fourier data.
 
 The committed Julia fixtures compare both generic and fake polynomials in the
 same canonical exact coefficient format as the value-table fixtures. Names,

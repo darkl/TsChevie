@@ -34,7 +34,8 @@ export interface HarishChandraCharacterParameter {
   readonly kind: 'harishChandra';
   /** Inducing label, matching harishChandraSeries; Id normalizes CHEVIE's empty principal label. */
   readonly cuspidalName: string;
-  /** Relative F4/G2 label [dimension, b] or [dimension, b, primeIndex]; a rank-zero character uses [1]. */
+  /** Relative exceptional/dihedral label [dimension, b] or [dimension, b, primeIndex];
+   * an A1 series uses its partition and a rank-zero character uses [1]. */
   readonly relativeParameter: readonly number[];
 }
 

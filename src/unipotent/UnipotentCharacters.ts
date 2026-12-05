@@ -1,3 +1,5 @@
+import { ExactUnipotentCharacters } from './ExactUnipotentCharacters.js';
+import { ReeFrobenius } from '../rootdata/ReeFrobenius.js';
 import { f4UnipotentCharacterProvider } from './F4UnipotentCharacters.js';
 import { Coxeter } from '../coxeter/Coxeter.js';
 import { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
@@ -13,7 +15,7 @@ import type {
   UnipotentHarishChandraSeries,
 } from './UnipotentCharacterTypes.js';
 
-/** Input datum, Frobenius coset or Coxeter group for standalone character metadata. */
+/** Ordinary datum, Frobenius coset or Coxeter input for rational-coefficient standalone character metadata. */
 export type UnipotentCharacterInput = RootDatum | RootDatumCoset | Coxeter;
 type CharacterProviderFactory = (
   group: RootDatum,
@@ -99,6 +101,7 @@ export class UnipotentCharacters {
 }
 
 const cache = new WeakMap<RootDatum | RootDatumCoset, UnipotentCharacters>();
+const exactCache = new WeakMap<ReeFrobenius, ExactUnipotentCharacters>();
 
 /**
  * Return immutable, cached split A/B/C/D, unitary A, order-two D, triality or split F4 characters for a datum, coset or Coxeter group.
@@ -125,7 +128,35 @@ const cache = new WeakMap<RootDatum | RootDatumCoset, UnipotentCharacters>();
  * @example unipotentCharacters(rootdatum("sp", 12)).harishChandraSeries.map(s => s.relativeRank); // [6,4,0]
  * @example unipotentCharacters(rootdatum("gl", 3)).characters[1].degree.toString(); // "q^2 + q"
  */
-export function unipotentCharacters(input: UnipotentCharacterInput): UnipotentCharacters {
+export function unipotentCharacters(input: UnipotentCharacterInput): UnipotentCharacters;
+/**
+ * Return the cached standalone Ree F4 catalog of all21 characters in exact cyclotomic half-powers.
+ * Actual Harish–Chandra induction has sizes7+2+2+ten singletons; almost induction
+ * has sizes11+3+seven singletons. Stable Springer blocks are a separate catalog.
+ * Pass the field size Q to degree.evaluate(Q), using its exact positive square root.
+ * The full Q=2 group retains both linear characters. No value tables are built.
+ * @example unipotentCharacters(rootdatum('2F4')).characters[10].degree.evaluate(2).toBigInt(); // 1n
+ */
+export function unipotentCharacters(input: ReeFrobenius): ExactUnipotentCharacters;
+/** Return the corresponding rational or cyclotomic catalog for a supported input, retaining its scalar type. */
+export function unipotentCharacters(
+  input: UnipotentCharacterInput | ReeFrobenius,
+): UnipotentCharacters | ExactUnipotentCharacters;
+/** Select the exact exceptional-isogeny boundary once, then reuse the input's cached catalog. */
+export function unipotentCharacters(
+  input: UnipotentCharacterInput | ReeFrobenius,
+): UnipotentCharacters | ExactUnipotentCharacters {
+  if (input instanceof ReeFrobenius) {
+    let result = exactCache.get(input);
+
+    if (result === undefined) {
+      result = new ExactUnipotentCharacters(input);
+      exactCache.set(input, result);
+    }
+
+    return result;
+  }
+
   let group: RootDatum | RootDatumCoset;
 
   if (input instanceof Coxeter) {
