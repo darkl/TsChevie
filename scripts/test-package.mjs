@@ -43,6 +43,15 @@ assert.equal(unitaryHcMap.parabolicIndex.toString(),'q^3 + 1');
 assert.deepEqual(unitaryHcMap.factors,[{blocks:[0,2],size:1,extensionDegree:2},{blocks:[1],size:1,extensionDegree:1,unitary:true}]);
 assert.deepEqual(values.lusztigInduction(unitaryLeviInput,[],[0]).scalar,[[-1n,-1n,1n]]);
 assert.deepEqual(values.lusztigRestriction(unitaryLeviInput,[],[0]).apply([1,0,0]),[-1n]);
+const bcHc=values.harishChandraInduction(data.rootdatum('sp',6),[0,1]);
+assert.equal(bcHc.classicalRank,2);
+assert.deepEqual(bcHc.classicalRoots,[0,1]);
+assert.deepEqual(bcHc.scalar[0],[0n,0n,0n,0n,0n,1n,0n,1n,0n,1n,0n,0n]);
+const bcCuspidal=bcHc.rowNames.findIndex(name=>name.startsWith('B2'));
+assert.deepEqual(bcHc.columnNames.filter((_,j)=>bcHc.scalar[bcCuspidal][j]!==0n),['B2:2','B2:11']);
+assert.deepEqual(bcHc.scalar[bcCuspidal].filter(x=>x!==0n),[1n,1n]);
+assert.equal(bcHc.levi.rank,3);
+
 
 assert.deepEqual(lusztigMap.factors,[{blocks:[0,1],size:1,extensionDegree:2},{blocks:[2],size:1,extensionDegree:1}]);
 
@@ -677,6 +686,18 @@ const hcCharacter:import('tschevie').HarishChandraCharacter=hcTableMap.sourceCha
 const hcInput:import('tschevie').HarishChandraInput=hcTableMap.sourceGroup;
 const hcDirection:import('tschevie').HarishChandraDirection=hcTableMap.kind;
 const hcIndex:ValuePolynomial=hcTableMap.parabolicIndex;
+const bcHcMap:import('tschevie').HarishChandraTable=hcFactory(rootdatum('sp',6),[0,1]);
+const bcHcRank:number|undefined=bcHcMap.classicalRank;
+const bcHcRoots:readonly number[]|undefined=bcHcMap.classicalRoots;
+// @ts-expect-error Classical Levi roots are immutable.
+bcHcRoots?.push(0);
+const bcHcCharacter:import('tschevie/unipotent').HarishChandraCharacter=bcHcMap.targetCharacters[0];
+if(bcHcCharacter.parameter.kind==='symbol') {
+  const hcSymbol:import('tschevie').ClassicalSymbol=bcHcCharacter.parameter.symbol;
+  // @ts-expect-error A symbol parameter has beta sets rather than partition parts.
+  bcHcCharacter.parameter.parts;
+}
+
 // @ts-expect-error Exact multiplicity matrices are immutable.
 hcMatrix[0][0]=0n;
 // @ts-expect-error Scalar multiplication is exact over integer virtual characters.

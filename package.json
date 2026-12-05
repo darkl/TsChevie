@@ -125,7 +125,8 @@
     "fixtures:products": "node scripts/generate-product-fixtures.mjs",
     "fixtures:harish-chandra-a": "node scripts/generate-harish-chandra-a-fixtures.mjs",
     "fixtures:lusztig-a": "node scripts/generate-lusztig-a-fixtures.mjs",
-    "fixtures:unitary-levi": "node scripts/generate-unitary-levi-fixtures.mjs"
+    "fixtures:unitary-levi": "node scripts/generate-unitary-levi-fixtures.mjs",
+    "fixtures:harish-chandra-bc": "node scripts/generate-harish-chandra-bc-fixtures.mjs"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

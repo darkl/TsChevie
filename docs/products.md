@@ -132,7 +132,7 @@ reference overlay.
 
 ## Levi character maps
 
-Levis in one split or unitary type-A ambient component use product partition bases for their
+Levis in split A/B/C or unitary A ambient components use tensor parameter bases for their
 unipotent characters while retaining the actual integral Levi lattice. The
 [Levi guide](harish-chandra.md) includes `harishChandraInduction` for Frobenius-stable standard Levis,
 `lusztigInduction` for rational Levis with nonsplit Frobenius, and both adjoint

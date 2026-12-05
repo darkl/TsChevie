@@ -53,6 +53,14 @@ function bc_hc_record(family,n,I;permutation=nothing)
   native=hc_induction_table(L,W).scalar
   all(>=(0),native) || error("Negative Harish-Chandra multiplicity")
   induction=permutedims(native)
+  # Principal Harish-Chandra induction equals ordinary Weyl-group induction.
+  # Use the actual subgroup embedding as an independent root-frame control;
+  # the pinned HC helper loses a C2 source transport inside larger C groups.
+  weyl=induction_table(L,W).scalar
+  principal_source=charnumbers(first(uL.harishChandra))
+  principal_target=charnumbers(first(uG.harishChandra))
+  size(weyl)==(length(principal_target),length(principal_source)) || error("Principal Weyl axes differ")
+  principal_agrees=native[principal_target,principal_source]==weyl
   for j in unique([1,size(native,2)])
     hc_induce(W,unichar(L,j)).v==native[:,j] || error("Induction wrapper differs")
   end
@@ -73,12 +81,14 @@ function bc_hc_record(family,n,I;permutation=nothing)
     "induction"=>fixture_polynomial.(BigInt.(induction)),"restriction"=>fixture_polynomial.(BigInt.(native)),
     "leviDegrees"=>fixture_polynomial.(degrees(uL,q)),"leviFakeDegrees"=>fixture_polynomial.(fakedegrees(uL,q)),
     "inducedDegrees"=>fixture_polynomial.(induced),"parabolicIndex"=>fixture_polynomial(index),
-    "restrictionWrapperError"=>wrapper_error)
+    "principalSourceIndices"=>principal_source.-1,"principalTargetIndices"=>principal_target.-1,
+    "principalWeylInduction"=>fixture_polynomial.(BigInt.(permutedims(weyl))),
+    "nativePrincipalAgrees"=>Int(principal_agrees),"restrictionWrapperError"=>wrapper_error)
 end
 function bc_hc_export(io=stdout)
   dir=dirname(pathof(Chevie));revision=readchomp(`git -C $(dirname(dir)) rev-parse HEAD`)
   revision=="a0a6890387c924be4e12cf6857c9ede87456be10" || error("Reference pin differs")
-  files=[Dict("path"=>"src/"*p,"sha256"=>bytes2hex(sha256(read(joinpath(dir,p))))) for p in ["Lusztig.jl","Uch.jl","tbl/weylbc.jl","Symbols.jl"]]
+  files=[Dict("path"=>"src/"*p,"sha256"=>bytes2hex(sha256(read(joinpath(dir,p))))) for p in ["Lusztig.jl","Uch.jl","tbl/weylbc.jl","Symbols.jl","Chars.jl"]]
   println(io,"TSCHEVIE_HC_BC_SOURCE "*hc_a_json(Dict("revision"=>revision,"schema"=>"chevie-harish-chandra-bc-v1","sourceFiles"=>files)));flush(io)
   for (family,n) in [(:so,5),(:spin,5),(:sp,4),(:psp,4),(:csp,4)]
     for I in [[1],[2]]

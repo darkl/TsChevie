@@ -32,6 +32,12 @@ with preferred-extension signs and split/unitary rational factors. Twenty-six
 full fixtures through U₉ cover HC and nonsplit Lusztig maps for U, SU, PSU,
 intermediate quotients and reordered roots; independent controls include
 Hermitian flags and a held-out U₁₀ Levi with its U₆ cuspidal source.
+
+Split B/C standard-Levi maps use the shared Schur rule on relative
+bipartitions, including nonprincipal series. Twenty-three complete fixtures
+through rank seven cover SO/PSO/Spin and Sp/PSp/CSp, with exact ordinary Weyl
+principal controls for the paired C₂ frame. Independent checks include split
+flags, the published Sp₆ cuspidal row and a held-out rank-eight Levi.
 See the [API and oracle scope](harish-chandra.md).
 
 ## Implemented and verified

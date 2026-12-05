@@ -13,7 +13,7 @@ export function verifyBCHarishChandraInventory(fixture) {
   assert.equal(fixture.cases.length, 23);
   assert.deepEqual(
     fixture.sourceFiles.map((f) => f.path),
-    ['src/Lusztig.jl', 'src/Uch.jl', 'src/tbl/weylbc.jl', 'src/Symbols.jl'],
+    ['src/Lusztig.jl', 'src/Uch.jl', 'src/tbl/weylbc.jl', 'src/Symbols.jl', 'src/Chars.jl'],
   );
   assert.equal(
     fixture.sourceFiles[0].sha256,
@@ -30,6 +30,17 @@ export function verifyBCHarishChandraInventory(fixture) {
   assert(fixture.cases.some((c) => c.classicalRank === 6));
   assert.equal(fixture.cases.filter((c) => c.permutation !== null).length, 2);
   assert.match(fixture.cases[0].restrictionWrapperError, /DimensionMismatch/);
+  assert.deepEqual(
+    fixture.cases
+      .filter((c) => c.nativePrincipalAgrees === 0)
+      .map((c) => [c.family, c.parameters[0], c.permutation]),
+    [
+      ['sp', 8, null],
+      ['psp', 8, null],
+      ['csp', 8, null],
+      ['sp', 8, [2, 0, 3, 1]],
+    ],
+  );
 }
 
 function canonicalMatrix(actual, expected, label) {
@@ -61,16 +72,30 @@ export function verifyBCHarishChandraCase(api, c) {
   );
   assert(order.every((i) => i >= 0));
   assert.equal(new Set(order).size, order.length);
+  const expected = c.induction.map((row) => [...row]);
+  for (const [i, source] of c.principalSourceIndices.entries()) {
+    for (const [j, target] of c.principalTargetIndices.entries()) {
+      expected[source][target] = c.principalWeylInduction[i][j];
+    }
+  }
   canonicalMatrix(
     induction.scalar,
-    order.map((i) => c.induction[i]),
+    order.map((i) => expected[i]),
     'induction',
   );
   canonicalMatrix(
     restriction.scalar,
-    c.restriction.map((row) => order.map((i) => row[i])),
+    c.restriction.map((_, j) => order.map((i) => expected[i][j])),
     'restriction',
   );
+  const rawAgrees = c.principalSourceIndices.every((source, i) =>
+    c.principalTargetIndices.every(
+      (target, j) =>
+        JSON.stringify(c.induction[source][target]) ===
+        JSON.stringify(c.principalWeylInduction[i][j]),
+    ),
+  );
+  assert.equal(Number(rawAgrees), c.nativePrincipalAgrees);
   assert.equal(induction.group, group);
   assert.equal(restriction.group, group);
   assert.equal(induction.levi, restriction.levi);

@@ -544,3 +544,12 @@ cycles to the common Adams/Schur kernel. Exact fixtures retain the actual
 paired Levi matrices, Frobenius, literal labels and full coefficient records;
 Julia's actual generic orders independently normalize the degree index.
 See the [unitary Levi guide](harish-chandra.md#unitary-ambient-groups).
+
+Split B/C Harish–Chandra maps use the same MIT `Lusztig.jl`/`Uch.jl` sources
+and `tbl/weylbc.jl` conventions, retaining Jean Michel & Goetz Pfeiffer
+(C) 1994–2012. The two-alphabet Schur calculation implements the mathematical
+wreath-product characteristic map with the existing exact tableau rule.
+Fixtures retain raw HC matrices and independent ordinary Weyl principal
+coefficients, documenting the pinned C₂ frame discrepancy. The nonprincipal
+Sp₆ regression follows [An–Hiss, §6 Case 5](https://www.math.rwth-aachen.de/homes/Gerhard.Hiss/Preprints/restunipotI.pdf#page=27).
+See the [B/C Levi guide](harish-chandra.md#split-types-b-and-c).

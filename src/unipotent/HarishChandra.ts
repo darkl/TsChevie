@@ -11,6 +11,7 @@ import type {
   HarishChandraData,
 } from './HarishChandraTypes.js';
 import { typeAHarishChandraData } from './TypeAHarishChandra.js';
+import { classicalHarishChandraData } from './ClassicalHarishChandra.js';
 import { applyCharacterMap } from './CharacterMap.js';
 import { leviAmbient, normalizedLeviInput } from './LeviInput.js';
 import type { RationalLeviFactor } from './LusztigTypes.js';
@@ -20,6 +21,8 @@ const providers: ReadonlyMap<string, typeof typeAHarishChandraData> = new Map<
   typeof typeAHarishChandraData
 >([
   ['A', typeAHarishChandraData],
+  ['B', classicalHarishChandraData],
+  ['C', classicalHarishChandraData],
   ['torus', typeAHarishChandraData],
 ]);
 const dataCache = new WeakMap<RootDatum | RootDatumCoset, Map<string, HarishChandraData>>();
@@ -33,7 +36,7 @@ function familyData(
   const provider = providers.get(group.components[0]?.type ?? 'torus');
   if (group.components.length > 1 || provider === undefined) {
     throw new RangeError(
-      'Harish-Chandra tables support standard Levis in one split or unitary type-A component or a torus',
+      'Harish-Chandra tables support standard Levis in one split type-A/B/C or unitary type-A component or a torus',
     );
   }
 
@@ -66,9 +69,9 @@ function familyData(
 
 /**
  * Exact Harish–Chandra induction or adjoint restriction in unipotent-character bases.
- * Supported targets have one split or unitary type-A component, including central isogenies
+ * Supported targets have one split type-A/B/C or unitary type-A component, including central isogenies
  * and extensions. scalar[source][target] contains bigint multiplicities. Induction
- * sources use rational-factor Levi partition tuples; restriction reverses the axes.
+ * sources use Levi factor parameters in tensor order; restriction reverses the axes.
  * The actual Levi paired lattice is retained independently of that character indexing.
  */
 export class HarishChandraTable {
@@ -84,19 +87,23 @@ export class HarishChandraTable {
   readonly leviCoset?: RootDatumCoset;
   /** Sorted zero-based simple roots of the Levi, in the input numbering. */
   readonly leviSimpleRoots: readonly number[];
-  /** A-chain starting at the lower-numbered endpoint, fixing factor order under root reordering. */
+  /** Canonical chain: lower-numbered endpoint for A, multiple-edge tip for B/C. */
   readonly chain: readonly number[];
-  /** Ordered GL block sizes, including singleton factors; their sum is semisimpleRank+1. */
+  /** Ordered GL block sizes, including singletons: sum semisimpleRank+1 in A, semisimpleRank-classicalRank in B/C. */
   readonly blockSizes: readonly number[];
   /** Input simple-root indices within each ordered block; singleton blocks have empty rows. */
   readonly blockRoots: Matrix;
+  /** Rank of the initial B/C Levi factor; zero means all Levi factors are GL, omission identifies type A. */
+  readonly classicalRank?: number;
+  /** Caller simple roots of that B/C factor in canonical chain order; empty at rank zero, omitted in A. */
+  readonly classicalRoots?: readonly number[];
   /** Rational factor cycles for unitary Levis; split Levis use the existing geometric block tuple. */
   readonly factors?: readonly RationalLeviFactor[];
   /** Actual root datum at the source of this direction. */
   readonly sourceGroup: RootDatum;
   /** Actual root datum at the target of this direction. */
   readonly targetGroup: RootDatum;
-  /** Irreducibles in source order; Levi product partitions follow geometric split blocks or unitary rational factors. */
+  /** Irreducibles in source order; Levi tuples place a B/C factor first, then the ordered GL/unitary factors. */
   readonly sourceCharacters: readonly HarishChandraCharacter[];
   /** Irreducibles in target order, with exact generic degree polynomials. */
   readonly targetCharacters: readonly HarishChandraCharacter[];
@@ -106,16 +113,17 @@ export class HarishChandraTable {
   readonly columnNames: readonly string[];
   /** Exact multiplicities with source rows and target columns; restriction transposes induction. */
   readonly scalar: HarishChandraMatrix;
-  /** Rational parabolic flag index [G^F:P^F]; split groups give a q-multinomial, independently of isogeny. */
+  /** Rational parabolic flag index [G^F:P^F]; split type A gives a q-multinomial, independently of isogeny. */
   readonly parabolicIndex: LaurentPolynomial;
   /** Generic degrees of induced Levi irreducibles, always in Levi product order for either direction. */
   readonly inducedDegrees: readonly ValuePolynomial[];
 
   /**
    * Select a Frobenius-stable standard Levi by input simple-root indices; omission selects the rational-parabolic torus.
-   * Inputs include split/unitary type A and its central isogenies and extensions.
+   * Inputs include split A/B/C, unitary A and their central isogenies and extensions.
    * Reordered paired roots preserve the caller's frame. In a unitary group,
    * exchanged geometric blocks contribute one GL factor and a fixed block contributes a unitary factor.
+   * B/C induction preserves cuspidal symbol defect and induces relative signed partitions.
    * Multiplicities use rank-general Schur calculations independently of value tables.
    * @throws RangeError for invalid/duplicate indices, a Levi not stable under Frobenius or unsupported input.
    */
@@ -136,6 +144,14 @@ export class HarishChandraTable {
     this.chain = data.chain;
     this.blockSizes = data.blockSizes;
     this.blockRoots = data.blockRoots;
+
+    if (data.classicalRank !== undefined) {
+      this.classicalRank = data.classicalRank;
+    }
+
+    if (data.classicalRoots !== undefined) {
+      this.classicalRoots = data.classicalRoots;
+    }
 
     if (data.factors !== undefined) {
       this.factors = data.factors;
@@ -210,8 +226,8 @@ function cached(
 }
 
 /**
- * Return cached exact Harish–Chandra induction from a Frobenius-stable standard Levi in split/unitary type A.
- * Rows are rational Levi partition tuples (last factor fastest), columns ambient characters in CHEVIE partition order.
+ * Return cached exact Harish–Chandra induction from a Frobenius-stable standard Levi in split A/B/C or unitary A.
+ * Rows are rational Levi factor tuples (last factor fastest), columns ambient characters in CHEVIE order.
  * The actual integral Levi is retained even when its central quotient couples its components.
  * Omitted Levi indices select the maximal torus; all simple roots select the identity map.
  * @throws RangeError for invalid indices, a Levi not stable under Frobenius or an unsupported target.

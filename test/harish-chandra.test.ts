@@ -118,7 +118,7 @@ it('validates standard Levi roots, scalar inputs and virtual-character vector di
     expect(() => api.harishChandraInduction(G, indices)).toThrow(/Levi indices/);
   }
   for (const input of [
-    api.rootdatum('sp', 4),
+    api.rootdatum('so', 8),
     api.rootdatum('sl', 2).product(api.rootdatum('sl', 2)),
   ]) {
     expect(() => api.harishChandraInduction(input)).toThrow(/type-A/);

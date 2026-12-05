@@ -18,7 +18,7 @@ export function normalizedLeviInput(
   }
 
   if (!(input instanceof RootDatum || input instanceof RootDatumCoset)) {
-    throw new RangeError(`${name} tables require a supported type-A root datum or Frobenius coset`);
+    throw new RangeError(`${name} tables require a supported root datum or Frobenius coset`);
   }
 
   return input;
@@ -31,4 +31,13 @@ export function leviAmbient(input: RootDatum | RootDatumCoset): LeviAmbient {
   }
 
   return { group: input };
+}
+
+/** Select paired simple rows without changing the ambient character or cocharacter lattice. */
+export function standardLeviDatum(group: RootDatum, indices: readonly number[]): RootDatum {
+  return new RootDatum(
+    indices.map((i) => group.simpleroots[i]),
+    indices.map((i) => group.simplecoroots[i]),
+    { rank: group.rank },
+  );
 }

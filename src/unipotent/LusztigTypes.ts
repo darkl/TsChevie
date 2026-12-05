@@ -7,7 +7,6 @@ import type {
   HarishChandraInput,
   HarishChandraDirection,
   HarishChandraMatrix,
-  HarishChandraCharacter,
 } from './HarishChandraTypes.js';
 import type {
   PartitionCharacterParameter,
@@ -22,7 +21,9 @@ export type LusztigDirection = HarishChandraDirection;
 /** Immutable signed integer coefficients with source rows and target columns. */
 export type LusztigMatrix = HarishChandraMatrix;
 /** Ambient partition or rational-Levi product partition, with degrees in the original q. */
-export type LusztigCharacter = HarishChandraCharacter;
+export type LusztigCharacter = UnipotentCharacter<
+  PartitionCharacterParameter | ProductCharacterParameter
+>;
 
 /** One rational GL_m(q^d) or U_m(q^d) character factor arising from a Frobenius cycle of geometric blocks. */
 export interface RationalLeviFactor {

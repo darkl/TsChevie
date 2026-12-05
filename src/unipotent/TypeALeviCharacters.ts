@@ -3,7 +3,7 @@
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
-import { directProduct } from '../rootdata/RootDatumProduct.js';
+import { leviCharacterBasis } from './LeviCharacters.js';
 import type { ExactUnipotentCharacter } from './ExactCharacterTypes.js';
 import { unipotentCharacters } from './UnipotentCharacters.js';
 import type {
@@ -37,5 +37,5 @@ export function typeAPartitionCharacters(
 export function typeALeviCharacterBasis(
   blocks: readonly (RootDatum | RootDatumCoset)[],
 ): readonly ExactUnipotentCharacter<ProductCharacterParameter>[] {
-  return unipotentCharacters(directProduct(...blocks)).characters;
+  return leviCharacterBasis(blocks);
 }

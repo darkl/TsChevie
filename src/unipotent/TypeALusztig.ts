@@ -16,6 +16,7 @@ import { typeALeviForm, typeALeviFactorForm, type TypeALeviForm } from './TypeAL
 import { typeAStandardLevi } from './TypeALevi.js';
 import { typeALeviCharacterBasis, typeAPartitionCharacters } from './TypeALeviCharacters.js';
 import { unipotentCharacters } from './UnipotentCharacters.js';
+import { inducedCharacterDegrees } from './LeviCharacters.js';
 
 function substitutePower(polynomial: ValuePolynomial, degree: number): LaurentPolynomial {
   if (polynomial.isZero) {
@@ -221,11 +222,7 @@ export function typeALusztigData(
     degreeIndex = degreeIndex.neg();
   }
 
-  const inducedDegrees = Object.freeze(
-    leviCharacters.map((character) =>
-      CyclotomicHalfPolynomial.of(character.degree).mul(degreeIndex).toRationalPolynomial(),
-    ),
-  );
+  const inducedDegrees = inducedCharacterDegrees(leviCharacters, degreeIndex);
   let data: LusztigData = {
     group,
     ...frame,

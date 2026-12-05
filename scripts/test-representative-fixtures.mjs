@@ -2,6 +2,12 @@ import { runInstalledFixtureBatches } from './fixture-consumer.mjs';
 
 await runInstalledFixtureBatches([
   {
+    name: 'harish-chandra-bc',
+    source: `import * as bcHcAPI from 'tschevie';
+import { verifyBCHarishChandraFixtures } from './fixtures/verify-harish-chandra-bc.mjs';
+console.log('Installed exact B/C HC maps passed: ' + JSON.stringify(verifyBCHarishChandraFixtures(bcHcAPI)));`,
+  },
+  {
     name: 'unitary-levi',
     source: `import * as unitaryLeviAPI from 'tschevie';
 import { verifyUnitaryLeviFixtures } from './fixtures/verify-unitary-levi.mjs';

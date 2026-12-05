@@ -2,7 +2,8 @@
 // Jean Michel & Goetz Pfeiffer (C) 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { freezeMatrix, type Matrix } from '../algebra/Matrix.js';
-import { RootDatum } from '../rootdata/RootDatum.js';
+import type { RootDatum } from '../rootdata/RootDatum.js';
+import { standardLeviDatum } from './LeviInput.js';
 
 /** Standard type-A blocks in the caller's paired lattice and simple-root frame. */
 export interface TypeAStandardLevi {
@@ -66,11 +67,7 @@ export function typeAStandardLevi(group: RootDatum, indices: readonly number[]):
   sizes.push(size);
   roots.push(block);
 
-  const levi = new RootDatum(
-    indices.map((i) => group.simpleroots[i]),
-    indices.map((i) => group.simplecoroots[i]),
-    { rank: group.rank },
-  );
+  const levi = standardLeviDatum(group, indices);
 
   return Object.freeze({
     levi,

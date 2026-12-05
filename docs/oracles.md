@@ -2142,7 +2142,7 @@ certification, factor-preserving Frobenius, indices and oracle evidence.
 
 ## Levi character maps
 
-The [Levi guide](harish-chandra.md) describes Harish–Chandra maps for Frobenius-stable standard Levis
+The [Levi guide](harish-chandra.md) describes Harish–Chandra maps for Frobenius-stable standard Levis in split A/B/C and unitary A
 and Lusztig induction and adjoint restriction for rational Levis in split and unitary type A.
 It records exact signed coefficients, Frobenius-cycle partition indexing, actual
 Levi lattices, source pins and explicit fixture regeneration.

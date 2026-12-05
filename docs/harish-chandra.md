@@ -1,10 +1,10 @@
 # Levi induction and restriction
 
 `harishChandraInduction` computes exact unipotent-character multiplicities for
-Frobenius-stable standard Levis of a split or unitary type-A group.
+Frobenius-stable standard Levis in split types A/B/C and unitary type A.
 `harishChandraRestriction` gives the
 adjoint map. `lusztigInduction` and `lusztigRestriction` extend these maps to
-rational Levis with nonsplit Frobenius, retaining signed integer coefficients.
+rational type-A Levis with nonsplit Frobenius, retaining signed integer coefficients.
 GL, SL, PGL, intermediate central quotients and central-torus
 extensions use the same partition rule while retaining their actual root data.
 
@@ -266,6 +266,94 @@ on the datum. The same index is `parabolicIndex` for an F-stable HC Levi.
 Every fixture checks it independently using the actual Julia generic orders
 and generic signs, and recomposes the full induced-degree polynomials.
 
+## Split types B and C
+
+Harish–Chandra induction and adjoint restriction support split SO, PSO and
+Spin of odd natural dimension, and Sp, PSp and CSp. Select the standard Levi
+by zero-based caller simple roots. Its source characters are tensor products:
+the B/C factor comes first when present, followed by GL factors along the
+canonical chain, with the last factor varying fastest.
+
+The chain starts at the multiple-edge tip. `classicalRank` and
+`classicalRoots` identify its initial selected segment; `blockSizes` and
+`blockRoots` describe the remaining GL blocks, including singleton torus
+factors. Rank one uses A₁ partition labels. The original ambient lattice rank
+and selected paired rows remain in `levi`, including central quotients that
+couple the factors. A root-trivial central Frobenius is retained in
+`leviCoset`; the model factor product supplies character indexing.
+
+For the line Levi of Sp₆, the cuspidal Sp₄ character induces to two
+nonprincipal characters, each once:
+
+```js
+import { rootdatum, harishChandraInduction, harishChandraRestriction } from 'tschevie';
+
+const G = rootdatum('sp', 6);
+const induction = harishChandraInduction(G, [0, 1]);
+const cuspidal = induction.rowNames.findIndex((name) => name.startsWith('B2'));
+console.log(
+  induction.columnNames.filter((_, j) => induction.scalar[cuspidal][j] !== 0n).join(', '),
+);
+console.log(induction.scalar[cuspidal].filter((n) => n !== 0n).join(', '));
+console.log(induction.levi.rank, induction.classicalRank, induction.blockSizes.join(', '));
+console.log(harishChandraRestriction(G, [0, 1]).scalar.length);
+```
+
+```text
+B2:2, B2:11
+1, 1
+3 2 1
+12
+```
+
+For odd q, the two generic degrees are q(q−1)(q³−1)/2 and
+q⁴(q−1)(q³−1)/2. Tests compare every coefficient against these published
+formulas, independently of the Julia oracle, following
+[An–Hiss, §6 Case 5](https://www.math.rwth-aachen.de/homes/Gerhard.Hiss/Preprints/restunipotI.pdf#page=27).
+
+### Relative signed-partition algorithm
+
+An odd-defect symbol of defect d belongs to the cuspidal rank
+(d²−1)/4 and has a relative B bipartition. Harish–Chandra induction preserves
+d and induces that relative character with the GL partition characters.
+Under the wreath-product characteristic map, a GL factor s₍λ₎ contributes
+s₍λ₎(x+y)=sum₍μ,ν₎ c^λ₍μ,ν₎s₍μ₎(x)s₍ν₎(y). Multiplication in each alphabet
+uses the same exact Littlewood–Richardson kernel as split type A. No Green,
+ICC or actual-value table is constructed.
+
+The parabolic index is the quotient of Weyl Poincaré polynomials. Multiplying
+it by each source degree gives `inducedDegrees` in source tensor order.
+Restriction transposes the exact integer matrix in the orthonormal character
+bases. Both directions share cached family data.
+
+### Paired C₂ frames and oracle evidence
+
+Canonical B₂ identification reverses the two simple roots of a C₂ factor.
+Its embedding in a larger C group therefore exchanges two principal source
+characters before the signed Schur calculation. The implementation determines
+this permutation from dimension and the two reflection traces; cuspidal
+characters retain their symbols. The resulting maps satisfy transitivity
+through C₂ inside C₃.
+
+The pinned Julia `hc_induction_table` loses this source transport in four
+fixture cases with a mixed C₂ Levi. The fixture retains its complete raw matrices and
+records the disagreement. An independent Julia `induction_table` for the
+actual Weyl subgroup supplies the principal block, using the equality of
+principal Harish–Chandra and Weyl induction. Nonprincipal blocks use the
+pinned HC output. All 23 fixtures compare the full resulting matrices in both
+adjoint directions, labels, original Levi rows and exact degree polynomials.
+They include both B₂/C₂ Levi embeddings, the six isogeny forms, higher-rank
+series, central directions and reordered roots. Further independent tests
+check split flag counts, the published Sp₆ nonprincipal case and a
+held-out rank-eight Levi with the rank-six cuspidal source.
+
+Generate these fixtures explicitly:
+
+```sh
+julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/harish-chandra-bc.jl > harish-chandra-bc.txt
+npm run fixtures:harish-chandra-bc -- --from harish-chandra-bc.txt
+```
+
 ## Coverage and oracle evidence
 
 | Case                               | Verified scope                                                                                                                                                                           |
@@ -279,6 +367,8 @@ and generic signs, and recomposes the full induced-degree polynomials.
 | Rational-Levi independent controls | Split-Levi agreement on all 16 Harish–Chandra fixtures, direct mixed power-sum inner products, actual central Frobenius and a held-out degree-12 computation                             |
 | Unitary HC and Lusztig maps        | Rank-general split/unitary factor operations; 26 full exact fixtures through U₉ for U/SU/PSU and intermediate quotients, including cuspidal sources, odd/even cycles and reordered roots |
 | Unitary independent controls       | Hermitian flag counts, 2-core series preservation at a held-out U₁₀ Levi with the U₆ cuspidal source, and a full central-torus Frobenius control                                         |
+| Split B/C standard Levis           | Rank-general signed Schur algorithm; 23 full exact fixtures through rank seven across SO/PSO/Spin and Sp/PSp/CSp, with a held-out rank-eight cuspidal control                            |
+| B/C root-frame controls            | Actual Weyl induction for every principal block, paired C₂ transport and C₂→C₃ transitivity; full raw HC records retained                                                                |
 | Other targets                      | Other families and multi-component ambient groups have separate future providers                                                                                                         |
 
 The committed fixture records pin the public MIT Chevie.jl source revision and
@@ -290,7 +380,7 @@ committed fixtures without starting Julia.
 
 In the pinned reference, `hc_restrict` has a vector/matrix dimension error on
 nontrivial inputs. The oracle therefore records the adjoint of the verified
-induction matrix and retains the wrapper error separately. Levi degree parity
+induction matrix and retains the wrapper error separately. Split type-A Levi degree parity
 uses the canonical GL-block catalogs and the flag-index identity; native
 subgroup degree output is retained as informational metadata.
 

@@ -7,19 +7,20 @@ import type { LaurentPolynomial } from '../algebra/LaurentPolynomial.js';
 import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
 import type {
   PartitionCharacterParameter,
+  SymbolCharacterParameter,
   ProductCharacterParameter,
   UnipotentCharacter,
 } from './UnipotentCharacterTypes.js';
 
-/** Split/unitary type-A datum or Frobenius coset, including central directions, or a Coxeter adjoint datum. */
+/** Split A/B/C or unitary A datum/coset, including central directions, or a Coxeter adjoint datum. */
 export type HarishChandraInput = RootDatum | RootDatumCoset | Coxeter;
 /** Direction of the exact adjoint maps between the Levi and ambient irreducible bases. */
 export type HarishChandraDirection = 'induction' | 'restriction';
 /** Immutable integral multiplicities with source-character rows and target-character columns. */
 export type HarishChandraMatrix = readonly (readonly bigint[])[];
-/** A type-A irreducible basis label, either an ambient partition or a Levi partition tuple. */
+/** An ambient partition/symbol or a Levi tensor parameter, with exact rational degrees. */
 export type HarishChandraCharacter = UnipotentCharacter<
-  PartitionCharacterParameter | ProductCharacterParameter
+  PartitionCharacterParameter | SymbolCharacterParameter | ProductCharacterParameter
 >;
 
 /** Family data shared by both adjoint table directions; no value tables are involved. */
@@ -32,9 +33,13 @@ export interface HarishChandraData {
   readonly chain: readonly number[];
   readonly blockSizes: readonly number[];
   readonly blockRoots: Matrix;
+  readonly classicalRank?: number;
+  readonly classicalRoots?: readonly number[];
   readonly factors?: readonly RationalLeviFactor[];
   readonly leviCharacters: readonly UnipotentCharacter<ProductCharacterParameter>[];
-  readonly groupCharacters: readonly UnipotentCharacter<PartitionCharacterParameter>[];
+  readonly groupCharacters: readonly UnipotentCharacter<
+    PartitionCharacterParameter | SymbolCharacterParameter
+  >[];
   readonly scalar: HarishChandraMatrix;
   readonly parabolicIndex: LaurentPolynomial;
   readonly inducedDegrees: readonly ValuePolynomial[];
