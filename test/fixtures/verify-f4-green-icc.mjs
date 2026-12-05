@@ -110,7 +110,7 @@ function fraction(api, text) {
 }
 
 // Inverse ordinary component-character transform. Class-size weights matter for S4.
-function localGreen(api, entry, table) {
+export function f4LocalValues(api, entry, table) {
   return table.scalar.map((row) =>
     entry.localSystems.map(([c, a]) => {
       const component = entry.components[c];
@@ -147,7 +147,7 @@ export function verifyF4GreenCase(api, entry) {
   assert.deepEqual(uc.classes, entry.classes);
   assert.deepEqual(uc.springerSeries, entry.springerSeries);
   exactMatrix(table.scalar, entry.green);
-  exactMatrix(localGreen(api, entry, table), entry.localGreen);
+  exactMatrix(f4LocalValues(api, entry, table), entry.localGreen);
   assert.deepEqual(
     table.cardClass.map(canonicalPolynomial),
     entry.classSizes.map(canonicalPolynomial),

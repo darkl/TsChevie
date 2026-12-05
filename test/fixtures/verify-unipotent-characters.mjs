@@ -80,7 +80,12 @@ export function verifyCharacterData(api, expected, input) {
       if (actual.parameter.kind === 'partition') {
         assert(Object.isFrozen(actual.parameter.parts));
       } else {
-        assert.equal(actual.parameter.kind, 'harishChandra');
+        if (actual.parameter.kind === 'harishChandraBipartition') {
+          assert.equal(actual.parameter.relativeParameter.length, 2);
+          assert(actual.parameter.relativeParameter.every(Object.isFrozen));
+        } else {
+          assert.equal(actual.parameter.kind, 'harishChandra');
+        }
         assert(Object.isFrozen(actual.parameter.relativeParameter));
       }
     }
