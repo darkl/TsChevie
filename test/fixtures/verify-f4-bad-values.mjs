@@ -177,6 +177,47 @@ export function verifyF4BadPhases(api, entry) {
   }
 }
 
+// Marcelo-Shinoda Table6.B, pp329-333: all regular entries reduce to
+// these seven rows. Remark4.5 identifies all25 other columns with p>3.
+export function verifyF4ThreeLiterature(api, entry) {
+  assert.equal(entry.characteristic, 3);
+  const table = api.unipotentValues(f4GreenInput(api, entry), { exact: true });
+  const good = api.unipotentValues(table.uc.group);
+  const regular = entry.regularComponentColumns;
+  assert.deepEqual(regular, [25, 26, 27]);
+  let shared = 0;
+  for (const [j, [support]] of table.classes.entries()) {
+    if (table.uc.classes[support].name === 'F4') {
+      continue;
+    }
+    const k = good.columnNames.indexOf(table.columnNames[j]);
+    assert(k >= 0, table.columnNames[j]);
+    for (const [i, row] of table.scalar.entries()) {
+      assert.deepEqual(canonicalF4Exact(row[j], 3), canonicalPolynomial(good.scalar[i][k]));
+      shared++;
+    }
+  }
+  assert.equal(shared, 37 * 25);
+  for (const [i, name] of table.rowNames.entries()) {
+    let expected = [[], [], []];
+    if (name === 'phi1,0') {
+      expected = [[[0, '1', '0']], [[0, '1', '0']], [[0, '1', '0']]];
+    } else if (name === "phi6,6'" || name === "phi6,6''") {
+      expected = [[[2, '-2/3', '0']], [[2, '1/3', '0']], [[2, '1/3', '0']]];
+    } else if (name === 'phi12,4' || name === 'F4^2[1]') {
+      expected = [[[2, '2/3', '0']], [[2, '-1/3', '0']], [[2, '-1/3', '0']]];
+    } else if (name === 'F4[E3]') {
+      expected = [[[2, '1/3', '0']], [[2, '1/3', '1']], [[2, '-2/3', '-1']]];
+    } else if (name === 'F4[E3^2]') {
+      expected = [[[2, '1/3', '0']], [[2, '-2/3', '-1']], [[2, '1/3', '1']]];
+    }
+    assert.deepEqual(
+      regular.map((j) => canonicalF4Exact(table.scalar[i][j], 3)),
+      expected,
+    );
+  }
+}
+
 export function verifyF4ThreeScalarAPI(api, entry) {
   assert.equal(entry.characteristic, 3);
   const uc = f4GreenInput(api, entry);
@@ -214,6 +255,7 @@ export function verifyF4BadValueFixtures(api) {
     verifyF4BadPhases(api, entry);
     if (entry.characteristic === 3) {
       verifyF4ThreeScalarAPI(api, entry);
+      verifyF4ThreeLiterature(api, entry);
     }
     counts.cases++;
     counts.polynomials += r.polynomials;

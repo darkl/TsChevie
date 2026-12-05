@@ -464,3 +464,12 @@ Springer factors. Exact generated fixtures retain source revision, overlay,
 row/column conventions and explicit regeneration instructions. Independent
 mathematical checks use Geck, arXiv:2105.00722, §§7.8–7.9 and Table 7.1;
 no paper text or complete published character table is transplanted.
+
+Characteristic-two and characteristic-three F₄ actual restrictions extend
+the same licensed sources. Production reconstructs all 37 rows from cached
+Green factors and existing rational Fourier families over exact Q(i)/Q(ζ₃)
+coefficients; it contains no stored actual-value table. Generated oracle
+fixtures retain the MIT source notices and canonical coefficient basis.
+The [independent comparison inventory](oracles.md#split-f₄-actual-values-in-bad-characteristic)
+records the electronic Marcelo–Shinoda source hash, label translations and
+regular phase identities and the direct Table 6.B/Remark 4.5 controls. No external paper or electronic character table is transplanted.

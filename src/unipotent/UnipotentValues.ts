@@ -441,7 +441,7 @@ export interface SquareRootValueTableOptions {
   readonly qMod3?: 1 | 2;
 }
 
-/** Request arbitrary cyclotomic coefficients and half-integral q powers for generalized Green tables. */
+/** Request arbitrary cyclotomic coefficients and half-integral q powers for Green or actual-value tables. */
 export interface ExactValueTableOptions {
   /** Retain exact roots of unity and sqrt(q) terms. */
   readonly exact: true;
@@ -541,7 +541,7 @@ export interface SquareRootSymbolicValueTable
   specialize(fieldSize: number | bigint): SquareRootNumericValueTable;
 }
 
-/** Generalized Green values with cyclotomic coefficients and exact positive real radicals. */
+/** Green or actual values with cyclotomic coefficients and exact positive real radicals. */
 export interface ExactNumericValueTable extends Omit<NumericValueTable, 'scalar'> {
   readonly scalar: readonly (readonly CyclotomicRadicalValue[])[];
 }
@@ -828,11 +828,17 @@ function symbolicCyclotomic(
 ): CyclotomicSymbolicValueTable {
   const f = valueProvider(uc, fieldSize),
     metadata = labels(uc, f, kind, requested);
+  let scalar: readonly (readonly CyclotomicLaurentPolynomial[])[];
+
+  if (f.cyclotomicTable !== undefined) {
+    scalar = f.cyclotomicTable(kind, metadata.qMod3);
+  } else {
+    scalar = f.table(kind, metadata.qMod3).map((row) => row.map(CyclotomicLaurentPolynomial.of));
+  }
+
   const table: CyclotomicSymbolicValueTable = {
     ...metadata,
-    scalar: freezeRows(
-      f.table(kind, metadata.qMod3).map((row) => row.map(CyclotomicLaurentPolynomial.of)),
-    ),
+    scalar: freezeRows(scalar),
     cardClass: Object.freeze([...f.classSizes]),
 
     specialize: (size) => specializeCyclotomic(table, finiteField(size, uc.characteristic)),
@@ -929,17 +935,18 @@ function specializeExact(
 
 function symbolicExact(
   uc: UnipotentClasses,
+  kind: 'green' | 'unipotent',
   options: ExactValueTableOptions,
 ): ExactSymbolicValueTable {
   const provider = valueProvider(uc, options.fieldSize);
-  const metadata = labels(uc, provider, 'green', options.qMod3);
+  const metadata = labels(uc, provider, kind, options.qMod3);
   let scalar: readonly (readonly CyclotomicHalfPolynomial[])[];
 
   if (provider.exactTable) {
-    scalar = provider.exactTable('green', metadata.qMod3);
+    scalar = provider.exactTable(kind, metadata.qMod3);
   } else {
     scalar = provider
-      .table('green', metadata.qMod3)
+      .table(kind, metadata.qMod3)
       .map((row) => row.map(CyclotomicHalfPolynomial.of));
   }
 
@@ -954,12 +961,13 @@ function symbolicExact(
   return Object.freeze(table);
 }
 
-function exactGreenTable(
+function exactValueTable(
   input: ValueInput,
+  kind: 'green' | 'unipotent',
   parameter: number | bigint | ExactValueTableOptions,
 ): ExactSymbolicValueTable | ExactNumericValueTable {
   if (typeof parameter === 'object') {
-    return symbolicExact(classRecord(input), parameter);
+    return symbolicExact(classRecord(input), kind, parameter);
   }
 
   const field = inputField(input, parameter);
@@ -968,10 +976,10 @@ function exactGreenTable(
   const residue = valueProvider(uc, field.q).residue(field);
 
   if (residue !== undefined) {
-    return specializeExact(symbolicExact(uc, { ...options, qMod3: residue }), field);
+    return specializeExact(symbolicExact(uc, kind, { ...options, qMod3: residue }), field);
   }
 
-  return specializeExact(symbolicExact(uc, options), field);
+  return specializeExact(symbolicExact(uc, kind, options), field);
 }
 
 /**
@@ -1101,11 +1109,11 @@ export function greenTable(
   | ExactSymbolicValueTable
   | ExactNumericValueTable {
   if (typeof parameter === 'object' && parameter.exact === true) {
-    return exactGreenTable(input, parameter);
+    return exactValueTable(input, 'green', parameter);
   }
 
   if (options?.exact === true && (typeof parameter === 'number' || typeof parameter === 'bigint')) {
-    return exactGreenTable(input, parameter);
+    return exactValueTable(input, 'green', parameter);
   }
 
   if (typeof parameter === 'object' && parameter.squareRoots === true) {
@@ -1165,10 +1173,50 @@ export function unipotentValues(input: ValueInput, options?: ValueTableOptions):
  */
 export function unipotentValues(input: ValueInput, fieldSize: number | bigint): NumericValueTable;
 
+/**
+ * Compute actual unipotent-character values with arbitrary exact cyclotomic coefficients.
+ * Rows retain character names and columns retain the rational-class/component labels.
+ * F4 uses Q(i) in characteristic 2 and Q(zeta3) in characteristic 3; specify the
+ * defining prime on unipotentClasses for a symbolic bad-characteristic record.
+ * Each scalar is a CyclotomicHalfPolynomial; toCanonical(order) uses integer
+ * exponents of v=sqrt(q), even for the integral q powers of actual values.
+ * The default overload retains its rational scalar contract.
+ * @throws RangeError for unsupported forms, incompatible fields or field-selected branches.
+ * @example unipotentValues(unipotentClasses(rootdatum("F4"),2),{exact:true}).columnNames.length; // 35
+ * @example unipotentValues(unipotentClasses(rootdatum("F4"),3),{exact:true}).scalar.length; // 37
+ */
 export function unipotentValues(
   input: ValueInput,
-  parameter?: number | bigint | ValueTableOptions,
-): SymbolicValueTable | NumericValueTable {
+  options: ExactValueTableOptions,
+): ExactSymbolicValueTable;
+
+/**
+ * Evaluate actual unipotent-character values at fieldSize=p^f with exact cyclotomic scalars.
+ * Each entry is a CyclotomicRadicalValue; F4 values have b=0 and radicand 1,
+ * with the exact cyclotomic coefficient in a. A group input selects its defining
+ * characteristic automatically; an explicit class record keeps its characteristic.
+ * Labels, class sizes and field branches follow the corresponding symbolic table.
+ * @throws RangeError for an invalid field, incompatible branch or unsupported form.
+ */
+export function unipotentValues(
+  input: ValueInput,
+  fieldSize: number | bigint,
+  options: ExactValueTableOptions,
+): ExactNumericValueTable;
+
+export function unipotentValues(
+  input: ValueInput,
+  parameter?: number | bigint | ValueTableOptions | ExactValueTableOptions,
+  options?: ExactValueTableOptions,
+): SymbolicValueTable | NumericValueTable | ExactSymbolicValueTable | ExactNumericValueTable {
+  if (typeof parameter === 'object' && parameter.exact === true) {
+    return exactValueTable(input, 'unipotent', parameter);
+  }
+
+  if (options?.exact === true && (typeof parameter === 'number' || typeof parameter === 'bigint')) {
+    return exactValueTable(input, 'unipotent', parameter);
+  }
+
   return valueTable(input, 'unipotent', parameter);
 }
 
@@ -1203,7 +1251,8 @@ export function cyclotomicGreenTable(
 
 /**
  * Compute unipotent-character values with exact Q(zeta3) Laurent coefficients.
- * Use unipotentClasses(group, 3) for characteristic-3 G2; rational families are lifted exactly.
+ * Use unipotentClasses(group, 3) for characteristic-three G2 or F4; rational families are lifted exactly.
+ * Characteristic-two F4 requires unipotentValues with exact:true for Q(i).
  * Rows are unipotent characters; columns and coefficient basis match cyclotomicGreenTable.
  * @throws RangeError for unsupported groups, characteristics, or residue options.
  */

@@ -6,13 +6,15 @@ import type { Matrix } from '../algebra/Matrix.js';
 import { Rational } from '../algebra/Rational.js';
 import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
 import { CyclotomicHalfPolynomial } from '../algebra/CyclotomicHalfPolynomial.js';
+import { Cyclotomic3 } from '../algebra/Cyclotomic3.js';
+import { CyclotomicLaurentPolynomial } from '../algebra/CyclotomicLaurentPolynomial.js';
 import { CyclotomicNumber } from '../algebra/CyclotomicNumber.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import { iccFieldBranch } from './ClassicalICC.js';
 import { f4CharacterData } from './F4Characters.js';
 import { f4UnipotentCharacterData } from './F4UnipotentCharacters.js';
 import type { FiniteField } from './FiniteField.js';
-import { transformGreenRows, type WeylCharacterData } from './GreenKernel.js';
+import { transformRows, type WeylCharacterData } from './GreenKernel.js';
 import { partitionName } from './PartitionNames.js';
 import type { ICCSeriesData } from './ICCTypes.js';
 import { signedCharacterData } from './SignedCharacters.js';
@@ -134,7 +136,7 @@ function componentCharacters(support: UnipotentClass): ComponentCharacters {
 }
 
 /**
- * Split F4 Green, ICC and good-characteristic unipotent values on the class provider's full geometric indices.
+ * Split F4 Green, ICC and unipotent values on the class provider's full geometric indices.
  * Every series reuses the shared exact Springer factors. The F4(a3) sign uses
  * S4 in good characteristic/p=3 and S3 in p=2; its q^2 Levi shift gives q^6.
  * Nonabelian component expansion uses ordinary characters and conjugacy-class sizes.
@@ -148,6 +150,10 @@ export class F4GreenProvider extends RationalValueProvider {
   #exactUnipotent: readonly (readonly CyclotomicHalfPolynomial[])[] | undefined;
   #exactGreen: readonly (readonly CyclotomicHalfPolynomial[])[] | undefined;
   #sizes: readonly ValuePolynomial[] | undefined;
+  readonly #cyclotomic = new Map<
+    'green' | 'unipotent',
+    readonly (readonly CyclotomicLaurentPolynomial[])[]
+  >();
 
   /** Retain the caller's datum, geometric correspondence and compatible-field validator. */
   constructor(
@@ -237,15 +243,8 @@ export class F4GreenProvider extends RationalValueProvider {
     return Object.freeze(this.greenRowNames.map(() => Object.freeze([] as number[])));
   }
 
-  private requireUnipotentValues(): void {
-    if (this.characteristic === 2 || this.characteristic === 3) {
-      throw new RangeError('F4 unipotent values currently require good characteristic (p > 3)');
-    }
-  }
-
   /** CHEVIE's 37 actual character names, including the B2 induction and seven cuspidal labels. */
   get unipotentRowNames(): readonly string[] {
-    this.requireUnipotentValues();
     return Object.freeze(f4UnipotentCharacterData().characters.map((c) => c.name));
   }
 
@@ -288,17 +287,13 @@ export class F4GreenProvider extends RationalValueProvider {
    * Expand every cached Green block in Q(zeta_N)[sqrt(q),sqrt(q)^-1].
    * The characteristic-three C3 and characteristic-two C4 phases stay exact;
    * all F4 Levi shifts are integral powers of q.
-   * Good-characteristic actual values use the same exact scalar boundary.
-   * @throws RangeError for actual values in characteristic 2 or 3.
+   * Actual values use the same exact scalar boundary in every characteristic.
    */
   override exactTable(
     kind: 'green' | 'unipotent',
   ): readonly (readonly CyclotomicHalfPolynomial[])[] {
     if (kind === 'unipotent') {
-      this.#exactUnipotent ??= Object.freeze(
-        this.unipotentTable().map((row) => Object.freeze(row.map(CyclotomicHalfPolynomial.of))),
-      );
-      return this.#exactUnipotent;
+      return this.exactUnipotentTable();
     }
 
     if (this.#exactGreen === undefined) {
@@ -321,12 +316,17 @@ export class F4GreenProvider extends RationalValueProvider {
   }
 
   /**
-   * Return rational Green or good-characteristic actual values when every coefficient lies in Q.
+   * Return rational Green or actual values when every coefficient lies in Q.
    * @throws RangeError directing bad-characteristic callers to exact:true for C3/C4 phases.
    */
   table(kind: 'green' | 'unipotent'): readonly (readonly ValuePolynomial[])[] {
     if (kind === 'unipotent') {
-      return this.unipotentTable();
+      this.#unipotent ??= Object.freeze(
+        this.exactUnipotentTable().map((row) =>
+          Object.freeze(row.map((value) => value.toRationalPolynomial())),
+        ),
+      );
+      return this.#unipotent;
     }
 
     if (this.#green === undefined) {
@@ -340,22 +340,21 @@ export class F4GreenProvider extends RationalValueProvider {
     return this.#green;
   }
 
-  private unipotentTable(): readonly (readonly ValuePolynomial[])[] {
-    this.requireUnipotentValues();
-
-    if (this.#unipotent !== undefined) {
-      return this.#unipotent;
+  private exactUnipotentTable(): readonly (readonly CyclotomicHalfPolynomial[])[] {
+    if (this.#exactUnipotent !== undefined) {
+      return this.#exactUnipotent;
     }
 
     const characters = f4UnipotentCharacterData();
-    const almost: (readonly ValuePolynomial[])[] = Array.from(
+    const almost: (readonly CyclotomicHalfPolynomial[])[] = Array.from(
       { length: characters.characters.length },
-      () => Object.freeze(this.rationalClasses.map(() => ZERO)),
+      () => Object.freeze(this.rationalClasses.map(() => CyclotomicHalfPolynomial.of(ZERO))),
     );
 
     // Springer rows index almost Harish-Chandra series, not actual induction.
-    // In good F4 the principal 25 and slot 36 occur. All other almost restrictions
-    // vanish. Slot 36 is +(q^2)(q^4)*sgn on F4(a3): keep the cached X normalization
+    // All recorded blocks contribute in their characteristic, including the B2
+    // series at p=2 and regular cyclic phases at p=2,3. In good characteristic
+    // only the principal 25 and slot 36 occur. Keep the cached X normalization
     // and its separate Levi shift, as in Geck §§7.8–7.9 (arXiv:2105.00722).
     for (const [index, series] of this.metadata.springerSeries!.entries()) {
       const hc = series.harishChandraSeries;
@@ -374,23 +373,26 @@ export class F4GreenProvider extends RationalValueProvider {
       for (const [i, global] of rows.entries()) {
         almost[global] = Object.freeze(
           this.rationalClasses.map(([c, a]) =>
-            this.expand(block.X[i], series.localSystems, c, a)
-              .shift(block.shift)
-              .toRationalPolynomial(),
+            this.expand(block.X[i], series.localSystems, c, a).shift(block.shift),
           ),
         );
       }
     }
 
-    const result: (readonly ValuePolynomial[])[] = [];
+    const result: (readonly CyclotomicHalfPolynomial[])[] = [];
 
     for (const family of characters.families) {
       const members = family.characterIndices;
       // Actual values use S^T times the almost restrictions in literal family
       // order, the same orientation that recovers generic degrees from fakes.
-      const values = transformGreenRows(
+      const values = transformRows(
         members.map((i) => almost[i]),
         members.map((_, j) => family.fourier.map((row) => row[j])),
+        (terms) =>
+          terms.reduce(
+            (sum, [value, weight]) => sum.add(value.scale(weight)),
+            CyclotomicHalfPolynomial.of(ZERO),
+          ),
       );
 
       for (const [i, global] of members.entries()) {
@@ -398,8 +400,57 @@ export class F4GreenProvider extends RationalValueProvider {
       }
     }
 
-    this.#unipotent = Object.freeze(result);
-    return this.#unipotent;
+    this.#exactUnipotent = Object.freeze(result);
+    return this.#exactUnipotent;
+  }
+
+  /**
+   * Project good-characteristic and characteristic-three tables to the existing
+   * Q(zeta3) polynomial API. Integral q exponents and exact rational coordinates
+   * are retained. Characteristic two requires the general exact:true mode for i.
+   * @throws RangeError when a coefficient lies outside the represented Q(zeta3) domain.
+   */
+  cyclotomicTable(
+    kind: 'green' | 'unipotent',
+  ): readonly (readonly CyclotomicLaurentPolynomial[])[] {
+    if (this.characteristic === 2) {
+      throw new RangeError(
+        'F4 characteristic-two coefficients require { exact: true } rather than Q(zeta3)',
+      );
+    }
+
+    let table = this.#cyclotomic.get(kind);
+
+    if (table === undefined) {
+      table = Object.freeze(
+        this.exactTable(kind).map((row) =>
+          Object.freeze(
+            row.map((value) => {
+              if (
+                !Number.isInteger(value.valuation) ||
+                value.coefficients.some((c, i) => i % 2 !== 0 && !c.isZero)
+              ) {
+                throw new RangeError('F4 cyclotomic values require integral q exponents');
+              }
+
+              const coefficients = value.coefficients
+                .filter((_, i) => i % 2 === 0)
+                .map((c) => {
+                  if (c.order !== 1 && c.order !== 3) {
+                    throw new RangeError('These F4 coefficients require { exact: true }');
+                  }
+
+                  return new Cyclotomic3(c.coefficients[0], c.coefficients[1] ?? 0);
+                });
+              return new CyclotomicLaurentPolynomial(coefficients, value.valuation);
+            }),
+          ),
+        ),
+      );
+      this.#cyclotomic.set(kind, table);
+    }
+
+    return table;
   }
 
   /**

@@ -845,12 +845,14 @@ q⁴(q²−1)/4+q⁴ on `4`. F₄[−i] has the same unipotent restriction.
 The generic degree is the identity column, and the
 [standalone catalog](unipotent-characters.md#split-f₄-characters) retains the
 corresponding labels, parameters, eigenvalues and series.
-The Ree twist and actual restrictions in p=2,3 have separate coverage entries.
+The Ree twist has a separate coverage entry.
 
 ## Split F₄ in characteristics two and three
 
 Select the defining prime before symbolic computation and pass `{ exact: true }`.
-The characteristic-three table has 28 rows and columns; characteristic two has 35. The first 25 rows are ordinary Green functions with rational coefficients.
+The generalized Green table has 28 rows and columns in characteristic three,
+and 35 in characteristic two. The first 25 rows are ordinary Green functions
+with rational coefficients.
 The remaining generalized rows retain primitive roots of unity in Q(ζ₃) or Q(i).
 All q exponents are integral, while the common exact API records exponents in
 v=√q and supports the full coefficient field.
@@ -881,5 +883,49 @@ record retains its selected geometry under specialization.
 
 The [oracle inventory](oracles.md#split-f₄-green-and-icc-in-bad-characteristic)
 records every generalized block, the ordinary comparison against Lübeck, and
-the D₈ column alignment. Actual unipotent-character values remain a separate
-capability in the coverage table.
+the D₈ column alignment.
+
+`unipotentValues(uc, { exact: true })` has all 37 actual character rows and
+preserves the same 28 or 35 rational columns. Every recorded almost-character
+Springer block contributes before the transpose Fourier transform, including
+the relative B₂ block in characteristic two. The shared factors retain their
+Levi shifts and cached ICC normalization.
+
+```js
+import { rootdatum, unipotentClasses, unipotentValues } from 'tschevie';
+
+const uc = unipotentClasses(rootdatum('F4'), 2);
+const table = unipotentValues(uc, { exact: true });
+const i = table.rowNames.indexOf('F4[I]');
+const minusI = table.rowNames.indexOf('F4[-I]');
+const regular = table.columnNames.indexOf('F4_(E4)');
+const difference = table.scalar[i][regular].add(table.scalar[minusI][regular].scale(-1));
+console.log(table.scalar.length, table.columnNames.length);
+console.log(difference.coefficient(2).toCanonical(4).join(', '));
+console.log(table.specialize(4).scalar[i][regular].constructor.name);
+```
+
+```text
+37 35
+0, 2
+CyclotomicRadicalValue
+```
+
+The difference in the example is 2iq². In the declared C₄ phase order
+`1,i,−1,−i`, F₄[i]−F₄[−i] is `(0,2iq²,0,−2iq²)`. In characteristic three,
+the C₃ phase order is `1,θ,θ²`, with θ²+θ+1=0; F₄[θ]−F₄[θ²] is
+`(0,q²(1+2θ),−q²(1+2θ))`. Literal row labels are `F4[E3]` and `F4[E3^2]`,
+and the regular columns are `F4`, `F4_(E3)`, `F4_(E3^2)`.
+
+Exact symbolic entries are `CyclotomicHalfPolynomial`, whose `toCanonical(N)`
+exponents are powers of v=√q. All these actual values have even v exponents.
+Numeric entries are `CyclotomicRadicalValue`, with the cyclotomic value in
+`a`, `b=0` and `radicand=1`. The existing `cyclotomicUnipotentValues` API
+also returns characteristic-three F₄ values as `CyclotomicLaurentPolynomial`
+and numeric `Cyclotomic3` scalars in the `(1,θ)` basis. Rational callers keep
+their existing default types; a table containing nonrational phases requires
+one of these explicit scalar modes.
+
+The [bad-characteristic value inventory](oracles.md#split-f₄-actual-values-in-bad-characteristic)
+records complete exact fixtures, source-label translations and the scope of
+the independent Marcelo–Shinoda checks.

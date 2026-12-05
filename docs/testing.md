@@ -323,3 +323,22 @@ computed, with no ordinary Green row transform. The same complete fixture
 assertions run through an installed package in both fixture entry points.
 [Regeneration and normalization](oracles.md#split-f₄-character-records-and-actual-values)
 are explicit Julia steps; routine tests need no Julia process.
+
+## Split F₄ actual values in characteristics two and three
+
+`npx vitest run test/f4-bad-values.test.ts` compares every actual-value
+coefficient in both rational-class and inverse component-character conventions
+against twelve complete committed Julia cases. It checks literal labels,
+class sizes, concrete cyclotomic scalar types, regular C₃/C₄ phase differences,
+all Table 6.B regular entries and its Remark 4.5 reduction,
+paired-root transport and reuse of every cached ICC block. Exact finite-field
+samples are supplemental. Characteristic three also checks the existing
+`Cyclotomic3` API; rational controls retain their default types.
+
+The test-first checkpoint passed its fixture inventory and failed 32 checks
+for the missing bad-characteristic actual values and exact public overload.
+The same assertions pass after the shared Fourier assembly is extended to
+cyclotomic coefficients. Both installed-fixture entry points run the complete
+new fixture, with no Julia dependency. See the
+[oracle inventory](oracles.md#split-f₄-actual-values-in-bad-characteristic)
+for independent comparison scope and explicit fixture generation.

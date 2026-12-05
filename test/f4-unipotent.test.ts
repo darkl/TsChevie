@@ -57,7 +57,7 @@ it('shares cached Green/ICC factors while building actual values independently o
   const solve = vi.spyOn(kernel, 'greenFactorization');
   const original = api.rootdatum('F4');
   const input = new api.RootDatum(original.simpleroots, original.simplecoroots);
-  const transforms = vi.spyOn(kernel, 'transformGreenRows');
+  const transforms = vi.spyOn(kernel, 'transformRows');
   const principal = api.iccTable(input);
   const sign = api.iccTable(input, 1);
   const count = solve.mock.calls.length;
@@ -81,11 +81,17 @@ it('shares cached Green/ICC factors while building actual values independently o
   }
 });
 
-it('keeps characteristic-two and characteristic-three actual restrictions explicit', () => {
+it('retains explicit scalar domains for characteristic-two and characteristic-three actual restrictions', () => {
   for (const p of [2, 3]) {
     const uc = api.unipotentClasses(api.rootdatum('F4'), p);
-    expect(() => api.unipotentValues(uc)).toThrow(/good characteristic/);
-    expect(() => api.cyclotomicUnipotentValues(uc)).toThrow(/good characteristic/);
-    expect(() => api.unipotentValues(api.rootdatum('F4'), p)).toThrow(/good characteristic/);
+    expect(() => api.unipotentValues(uc)).toThrow(/exact/);
+    expect(() => api.unipotentValues(api.rootdatum('F4'), p)).toThrow(/exact/);
+    expect(api.unipotentValues(uc, { exact: true }).scalar).toHaveLength(37);
+
+    if (p === 3) {
+      expect(api.cyclotomicUnipotentValues(uc).scalar).toHaveLength(37);
+    } else {
+      expect(() => api.cyclotomicUnipotentValues(uc)).toThrow(/exact/);
+    }
   }
 });

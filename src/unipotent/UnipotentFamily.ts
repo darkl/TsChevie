@@ -1,3 +1,4 @@
+import type { CyclotomicLaurentPolynomial } from '../algebra/CyclotomicLaurentPolynomial.js';
 import type { ICCSeriesData } from './ICCTypes.js';
 import { CyclotomicHalfPolynomial } from '../algebra/CyclotomicHalfPolynomial.js';
 import type { Matrix } from '../algebra/Matrix.js';
@@ -178,6 +179,11 @@ export interface UnipotentValueProvider<P = ValuePolynomial> {
     kind: 'green' | 'unipotent',
     qMod3?: 1 | 2,
   ): readonly (readonly CyclotomicHalfPolynomial[])[];
+  /** Optional exact projection to the existing Q(zeta3) scalar API, rejecting larger fields. */
+  cyclotomicTable?(
+    kind: 'green' | 'unipotent',
+    qMod3?: 1 | 2,
+  ): readonly (readonly CyclotomicLaurentPolynomial[])[];
   readonly rationalClasses: readonly (readonly [number, number])[];
   readonly columnNames: readonly string[];
   readonly greenRowNames: readonly string[];

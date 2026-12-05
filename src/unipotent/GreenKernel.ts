@@ -619,11 +619,23 @@ export function transformGreenRows(
   X: readonly (readonly ValuePolynomial[])[],
   weights: readonly (readonly (Rational | bigint | number)[])[],
 ): readonly (readonly ValuePolynomial[])[] {
+  return transformRows(X, weights, polynomialCombination);
+}
+
+/**
+ * Apply exact scalar weights to a matrix in a caller-supplied coefficient domain.
+ * Each weight row has one entry per input row; the combiner evaluates its finite
+ * weighted sum without approximations. This shares the row/column convention
+ * between rational Green transforms and cyclotomic Fourier reconstruction.
+ */
+export function transformRows<Scalar>(
+  X: readonly (readonly Scalar[])[],
+  weights: readonly (readonly (Rational | bigint | number)[])[],
+  combine: (terms: readonly (readonly [Scalar, Rational | bigint | number])[]) => Scalar,
+): readonly (readonly Scalar[])[] {
   return Object.freeze(
     weights.map((row) =>
-      Object.freeze(
-        (X[0] ?? []).map((_, c) => polynomialCombination(row.map((w, i) => [X[i][c], w] as const))),
-      ),
+      Object.freeze((X[0] ?? []).map((_, c) => combine(row.map((w, i) => [X[i][c], w] as const)))),
     ),
   );
 }

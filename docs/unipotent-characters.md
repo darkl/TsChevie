@@ -414,8 +414,8 @@ Paired-root reorderings transport the cuspidal Levi embeddings while preserving
 the character and family order. Simply connected lattices, split central tori
 and integral ambient basis changes retain the caller's original datum.
 Character metadata applies in every defining characteristic. The
-[actual value tables](green-values.md#split-f₄-in-good-characteristic) currently
-use the good-characteristic class records; the
+[actual value tables](green-values.md#split-f₄-in-good-characteristic) use the
+selected characteristic, with [exact cyclotomic scalars in p=2,3](green-values.md#split-f₄-in-characteristics-two-and-three); the
 [oracle inventory](oracles.md#split-f₄-character-records-and-actual-values)
 records both capabilities separately.
 

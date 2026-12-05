@@ -238,7 +238,7 @@ export class CyclotomicHalfPolynomial {
         (c, i) => !c.isZero && (!c.isRational || (2 * this.valuation + i) % 2 !== 0),
       )
     ) {
-      throw new RangeError('These Green values require { exact: true }');
+      throw new RangeError('These values require { exact: true }');
     }
 
     const coefficients = this.coefficients.filter((_, i) => i % 2 === 0).map((c) => c.toRational());

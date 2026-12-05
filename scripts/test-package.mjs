@@ -186,6 +186,23 @@ const f4Values=values.unipotentValues(f4Characters.group,5);
 assert.deepEqual(f4Values.rowNames,f4Characters.characters.map(c=>c.name));
 assert.equal(f4Values.columnNames.length,26);
 assert(f4Values.scalar[0].every(x=>x===1n));
+for (const [p,order,count,first,second,phase] of [[2,4,35,'F4[I]','F4[-I]','F4_(E4)'],[3,3,28,'F4[E3]','F4[E3^2]','F4_(E3)']]) {
+  const uc=values.unipotentClasses(api.rootdatum('F4'),p);
+  const table=values.unipotentValues(uc,{exact:true});
+  assert.equal(table.scalar.length,37);
+  assert.equal(table.columnNames.length,count);
+  const column=table.columnNames.indexOf(phase);
+  const difference=table.scalar[table.rowNames.indexOf(first)][column].add(table.scalar[table.rowNames.indexOf(second)][column].scale(-1));
+  let expected=[[4,['1','2']]];
+  if (order===4) {
+    expected=[[4,['0','2']]];
+  }
+  assert.deepEqual(difference.toCanonical(order),expected);
+  const numeric=api.unipotentValues(uc.group,p,{exact:true});
+  assert(numeric.scalar[0][0] instanceof values.CyclotomicRadicalValue);
+  assert(numeric.scalar[0][0].a instanceof values.CyclotomicNumber);
+}
+
 const bcCharacters=values.unipotentCharacters(data.rootdatum('sp',4));
 assert.deepEqual(bcCharacters.characters.map(c=>c.name),['11.','1.1','.11','2.','.2','B2']);
 assert.deepEqual(bcCharacters.harishChandraSeries.map(s=>s.characterIndices.length),[5,1]);
@@ -369,6 +386,20 @@ import { Coxeter, rootdatum, Rational, type Matrix } from 'tschevie';
 import { cartanmat } from 'tschevie/coxeter';
 import { RootDatum, type RootDatumCoset } from 'tschevie/rootdata';
 import { greenTable, unipotentValues, type SpringerSeries, type CentralCharacterValue, type ValuePolynomial, type ValueTableOptions, type SymbolicValueTable, Cyclotomic3, CyclotomicLaurentPolynomial, zeta3, unipotentClasses, cyclotomicGreenTable, cyclotomicUnipotentValues, type CyclotomicNumericValueTable, type CyclotomicSymbolicValueTable } from 'tschevie/unipotent';
+
+const f4Options:import('tschevie').ExactValueTableOptions={exact:true};
+const f4Actual:import('tschevie/unipotent').ExactSymbolicValueTable=unipotentValues(unipotentClasses(rootdatum('F4'),2),f4Options);
+const f4Polynomial:import('tschevie').CyclotomicHalfPolynomial=f4Actual.scalar[0][0];
+const f4Numeric:import('tschevie/unipotent').ExactNumericValueTable=unipotentValues(rootdatum('F4'),2,{exact:true});
+const f4Scalar:import('tschevie').CyclotomicRadicalValue=f4Numeric.scalar[0][0];
+const f4Legacy:import('tschevie').CyclotomicSymbolicValueTable=cyclotomicUnipotentValues(unipotentClasses(rootdatum('F4'),3));
+const f4Rational:SymbolicValueTable=unipotentValues(rootdatum('F4'));
+// @ts-expect-error The explicit exact mode retains its cyclotomic polynomial type.
+const wrongF4Scalar:ValuePolynomial=f4Polynomial;
+// @ts-expect-error Exact actual-value rows are immutable.
+f4Numeric.scalar[0].push(f4Scalar);
+// @ts-expect-error Select a supported scalar mode for actual values.
+unipotentValues(rootdatum('F4'),{exact:true,squareRoots:true});
 const spinOptions:import('tschevie/unipotent').ExactValueTableOptions={exact:true,fieldSize:3};
 const spinTable:import('tschevie/unipotent').ExactSymbolicValueTable=greenTable(rootdatum('spin-',10),spinOptions);
 const spinPolynomial:import('tschevie').CyclotomicHalfPolynomial=spinTable.scalar[0][0];

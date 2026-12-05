@@ -8,6 +8,7 @@ import {
   verifyF4BadValueCase,
   verifyF4BadPhases,
   verifyF4ThreeScalarAPI,
+  verifyF4ThreeLiterature,
 } from './fixtures/verify-f4-bad-values.mjs';
 
 const fixture = JSON.parse(
@@ -24,6 +25,8 @@ for (const entry of fixture.cases) {
   if (entry.characteristic === 3) {
     it(`F4 characteristic-three scalar API ${label}: exact legacy zeta3 types and coefficients`, () =>
       verifyF4ThreeScalarAPI(api, entry));
+    it(`F4 characteristic-three Table6.B ${label}: every regular value and Remark4.5`, () =>
+      verifyF4ThreeLiterature(api, entry));
   }
 }
 

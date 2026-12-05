@@ -84,6 +84,12 @@ import {
 
 const checks = [
   {
+    name: 'f4-bad-values',
+    source: `import * as f4ValueAPI from 'tschevie';
+import { verifyF4BadValueFixtures } from './fixtures/verify-f4-bad-values.mjs';
+console.log('Installed bad-characteristic F4 actual values passed: ' + JSON.stringify(verifyF4BadValueFixtures(f4ValueAPI)));`,
+  },
+  {
     name: 'f4-unipotent',
     source: `import * as f4API from 'tschevie';
 import { verifyF4UnipotentFixtures } from './fixtures/verify-f4-unipotent.mjs';
@@ -97,15 +103,15 @@ console.log('Installed bad-characteristic F4 class metadata passed: ' + JSON.str
   },
   {
     name: 'f4-bad-green-icc',
-    source: `import * as api from 'tschevie';
+    source: `import * as f4BadGreenAPI from 'tschevie';
 import { verifyF4BadGreenICCFixtures } from './fixtures/verify-f4-bad-green-icc.mjs';
-console.log('Installed bad-characteristic F4 Green and ICC passed: ' + JSON.stringify(verifyF4BadGreenICCFixtures(api)));`,
+console.log('Installed bad-characteristic F4 Green and ICC passed: ' + JSON.stringify(verifyF4BadGreenICCFixtures(f4BadGreenAPI)));`,
   },
   {
     name: 'f4-green-icc',
-    source: `import * as api from 'tschevie';
+    source: `import * as f4GreenAPI from 'tschevie';
 import { verifyF4GreenICCFixtures } from './fixtures/verify-f4-green-icc.mjs';
-console.log('Installed F4 Green and ICC passed: ' + JSON.stringify(verifyF4GreenICCFixtures(api)));`,
+console.log('Installed F4 Green and ICC passed: ' + JSON.stringify(verifyF4GreenICCFixtures(f4GreenAPI)));`,
   },
   {
     name: 'f4-class-metadata',

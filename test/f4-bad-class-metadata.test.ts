@@ -290,7 +290,8 @@ it('requires the defining characteristic before field descent and rejects incomp
     expect(() => uc.rationalClassNamesAt(other ** 2)).toThrow(/recorded characteristic/);
     expect(() => uc.rationalClassesAt(6)).toThrow(/prime power/);
     expect(() => api.greenTable(uc)).toThrow(/exact/);
-    expect(() => api.unipotentValues(uc)).toThrow(/F4 unipotent values/);
+    expect(() => api.unipotentValues(uc)).toThrow(/exact/);
+    expect(api.unipotentValues(uc, { exact: true }).scalar).toHaveLength(37);
     expect(api.greenTable(uc, { exact: true }).columnNames).toHaveLength(
       uc.rationalClassNames.length,
     );

@@ -2,6 +2,12 @@ import { runInstalledFixtureBatches } from './fixture-consumer.mjs';
 
 await runInstalledFixtureBatches([
   {
+    name: 'f4-bad-values',
+    source: `import * as api from 'tschevie';
+import { verifyF4BadValueFixtures } from './fixtures/verify-f4-bad-values.mjs';
+console.log('Installed bad-characteristic F4 actual values passed: ' + JSON.stringify(verifyF4BadValueFixtures(api)));`,
+  },
+  {
     name: 'f4-unipotent',
     source: `import * as f4API from 'tschevie';
 import { verifyF4UnipotentFixtures } from './fixtures/verify-f4-unipotent.mjs';

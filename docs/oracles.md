@@ -1786,6 +1786,79 @@ Set `CHEVIE_JULIA_PROJECT` as in the earlier oracle instructions. A serialized
 batch from an existing worker can instead be imported with
 `npm run fixtures:f4-unipotent -- --from f4-unipotent.ndjson`.
 The exporter checks both the source pin and overlay digests. Character records
-apply in every characteristic; actual-value fixtures here use generic good
-characteristic 0 or p=5,7,11. Actual restrictions in characteristics 2 and 3
-and the Ree twist remain separate coverage gaps.
+apply in every characteristic; actual-value fixtures in this section use
+generic good characteristic 0 or p=5,7,11. The following section records
+actual restrictions in characteristics 2 and 3. The Ree twist remains a
+separate coverage gap.
+
+## Split F₄ actual values in bad characteristic
+
+`test/fixtures/oracles/f4-bad-unipotent-values.json` uses the same public MIT
+Chevie.jl revision `a0a6890387c924be4e12cf6857c9ede87456be10` and exact-XTable
+overlay as the preceding fixtures. It records twelve full inputs: six paired
+root/lattice/central-torus/ambient frames in each of characteristics 3 and 2.
+Every case retains all 37 literal actual-character labels and all 28 or 35
+rational columns, component characters, class sizes and characteristic-specific
+Springer/almost-character indices. Each export computes its ICC blocks once
+and reuses them for Fourier reconstruction, both column conventions and the
+supplemental fields p,p²,p³. The generalized common exporter also reproduces
+all six character inputs and nine good-characteristic value inputs unchanged.
+
+The 28,350 value/class-size polynomials have 52,374 nonzero coefficients.
+Expected and actual values use the same canonical
+`chevie-exact-cyclotomic-laurent-v1` triples `[q exponent,a,b]`, with exact reduced
+rational coordinates in `(1,ζ_N)`. The declared modulus is Φ₃=1+x+x² for p=3
+and Φ₄=1+x² for p=2; exponents are sorted and zero terms omitted. The inverse
+component-character transform includes complex conjugation and conjugacy-class
+size weights. Tests compare every coefficient in both conventions and assert
+the concrete symbolic/numeric scalar types through the public API. Ordinary
+tests and both installed-package runners read these committed fixtures without
+starting Julia.
+
+Independent checks refer to [Marcelo–Shinoda, Tables 6.A and 6.B](https://doi.org/10.3836/tjm/1270043466).
+The characteristic-two comparison uses the
+[electronic `uniuniF4p2` table](https://github.com/oscar-system/GenericCharacterTables.jl/blob/87231738271ed548f62e7f1c98ff2bbfc1ed30d3/data/Tables/F4/uniuniF4p2.jl)
+at revision `87231738271ed548f62e7f1c98ff2bbfc1ed30d3`, SHA-256
+`3a96d42518987e023ee1e99d933446d3c102eceef992b9e5197016c51d676198`.
+All 1,295 entries and 35 class sizes agree as exact polynomials under one
+shared column permutation. With zero-based indices, Shinoda x0,…,x34 map to
+CHEVIE columns
+`[0,30,1,2,3,6,7,4,5,31,32,8,33,10,34,9,11,12,13,14,17,18,15,16,19,20,21,22,23,24,25,26,27,28,29]`.
+Electronic B₂ bipartition labels `11.` and `.2` correspond respectively to
+CHEVIE `.2` and `11.`; other actual rows align by literal Alvis–Carter/cuspidal
+labels. In particular x31,x32,x33,x34 correspond to regular phases 1,i,−1,−i.
+The external table is read as inert polynomial data, with no evaluation of
+its source program, and is neither copied nor regenerated into this repository.
+
+Independent regular-column regressions fix both phase conventions:
+F₄[i]−F₄[−i] is `(0,2iq²,0,−2iq²)` on C₄ phases 1,i,−1,−i; and
+F₄[θ]−F₄[θ²] is `(0,q²(1+2θ),−q²(1+2θ))` on C₃ phases 1,θ,θ².
+They distinguish characters and class phases even though the identity degrees
+coincide. Direct inspection of Table 6.A, pp.324–328, also checks the regular
+phase labels and the surviving nonuniform q and iq² terms.
+
+Table 6.B, pp.329–333, supplies an independent exact regression for all 111
+regular entries in characteristic three. Besides the trivial character, its
+only nonzero regular rows are `[6_1]`, `[6_2]`, `[12_1]`, F₄ᴵᴵ[1], F₄[θ]
+and F₄[θ²]. The two `[6_j]` rows restrict to
+q²·`(−2,1,1)/3`; the `[12_1]` row and F₄ᴵᴵ[1] have its negative.
+The θ row is q²·`(1/3,1/3+θ,1/3+θ²)` and the θ² row is its conjugate.
+Literal CHEVIE labels are `phi6,6'`, `phi6,6''`, `phi12,4`, `F4^2[1]`,
+`F4[E3]` and `F4[E3^2]`. Remark 4.5 identifies the other 25 columns with the
+good-characteristic table: tests align those labels and check all 925 entries
+coefficientwise, independently of the complete Julia fixture. These checks run
+in all six paired frames and through the installed package. The
+paper and its page images remain outside the repository; the committed oracle
+table continues to be generated solely from the licensed Julia source.
+[Geck §7.12](https://arxiv.org/pdf/2105.00722#page=45) discusses the
+Marcelo–Shinoda normalization in both bad characteristics.
+
+Generate the fixture explicitly with the pinned, patched project:
+
+```sh
+npm run fixtures:f4-bad-values
+```
+
+Set `CHEVIE_JULIA_PROJECT` as in the preceding section, or import an isolated
+completed export with
+`npm run fixtures:f4-bad-values -- --from f4-bad-values.ndjson`.
