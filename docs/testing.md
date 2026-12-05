@@ -438,3 +438,15 @@ outer order-four degree 1728 values ±16i. The standalone GAP recheck is an
 [explicit source step](oracles.md#ree-f4-actual-values). Both installed-fixture
 runners reuse the same coefficient assertions; normal tests start no Julia
 or GAP process.
+
+## Rational type-D Levi maps
+
+`npx vitest run test/lusztig-d.test.ts test/lusztig-bc.test.ts test/harish-chandra-d.test.ts`
+compares complete exact rational type-D maps, source/target labels and generic,
+fake and induced degree coefficients, as well as the shared B/C and standard-D
+paths. The tests retain constituent indices, actual Levi lattices, normalized
+Frobenius and adjunction. Independent checks include degenerate D₄ torus
+differences, signed-word round trips and a held-out D₉ torus with Green/ICC
+construction disabled. Both installed-fixture entry points execute every D
+coefficient comparison in their own default-heap process. Fixture regeneration
+is a separate explicit [Julia step](oracles.md#rational-levis-in-split-d).

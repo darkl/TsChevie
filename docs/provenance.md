@@ -571,3 +571,13 @@ formula from its mathematical definition; nonprincipal series reuse the exact
 signed-Schur kernel. Exact oracle exports preserve raw native tables and
 explicit Cartan-frame character transports, with full paired lattice and
 coefficient records. See the [D HC oracle inventory](oracles.md#split-type-d-harishchandra-maps).
+
+Rational type-D Levi maps extend the same public MIT sources with
+`tbl/weyl2d.jl` (Frank Luebeck (C) 1994–2001) for preferred extensions and
+oriented almost symbols. Exact signed coset class inner products implement
+the mathematical character formula and share the split-D solver. GL block
+cycles reuse the B/C helper; nonprincipal series reuse signed Schur/Adams and
+Fourier assembly. Complete fixtures retain raw native matrices, explicit
+character transport, paired lattices and normalized Frobenius, and check
+whole-Levi degrees and symbolic recomposition during export. See the
+[rational-D oracle inventory](oracles.md#rational-levis-in-split-d).

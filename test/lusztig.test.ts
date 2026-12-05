@@ -202,7 +202,7 @@ it('rejects invalid or nonnormalizing twists, unsupported ambient groups and uns
   expect(() => api.lusztigInduction(G, [0, 2], [1])).toThrow(/normalize/);
 
   for (const input of [
-    api.rootdatum('pso', 8),
+    new api.Coxeter('F', 4).datum,
     api.rootdatum('sl', 2).product(api.rootdatum('sl', 2)),
   ]) {
     expect(() => api.lusztigInduction(input)).toThrow(/split A\/B\/C/);

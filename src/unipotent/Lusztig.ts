@@ -13,6 +13,7 @@ import type {
   LusztigData,
   RationalLeviFactor,
 } from './LusztigTypes.js';
+import { classicalDLusztigData } from './ClassicalDLusztig.js';
 import { classicalLusztigData } from './ClassicalLusztig.js';
 import { typeALusztigData } from './TypeALusztig.js';
 
@@ -23,6 +24,7 @@ const providers: ReadonlyMap<string, typeof typeALusztigData> = new Map<
   ['A', typeALusztigData],
   ['B', classicalLusztigData],
   ['C', classicalLusztigData],
+  ['D', classicalDLusztigData],
   ['torus', typeALusztigData],
 ]);
 const dataCache = new WeakMap<RootDatum | RootDatumCoset, Map<string, LusztigData>>();
@@ -38,7 +40,7 @@ function familyData(
 
   if (group.components.length > 1 || provider === undefined) {
     throw new RangeError(
-      'Lusztig tables support rational Levis in one split A/B/C or unitary A component or a torus',
+      'Lusztig tables support rational Levis in one split A/B/C/D or unitary A component or a torus',
     );
   }
 
@@ -76,9 +78,10 @@ function familyData(
 }
 
 /**
- * Exact Lusztig induction or adjoint restriction for rational Levis in split A/B/C or unitary A.
+ * Exact Lusztig induction or adjoint restriction for rational Levis in split A/B/C/D or unitary A.
  * Signed bigint scalar[source][target] coefficients use orthonormal irreducible
- * bases. Signed Frobenius cycles of GL blocks give partition factors, following an initial B/C symbol factor when present.
+ * bases. Signed Frobenius cycles of GL blocks give partition factors, following
+ * an initial classical factor when present. D2 and D3 use A1 x A1 and A3 parameters.
  * The actual integral Levi and its full normalized Frobenius stay on the result.
  */
 export class LusztigTable {
@@ -96,13 +99,13 @@ export class LusztigTable {
   readonly leviSimpleRoots: readonly number[];
   /** Ambient simple reflections, in written multiplication order on character rows. */
   readonly twistWord: readonly number[];
-  /** Oriented simple-root chain; A starts at the lower-numbered endpoint and B/C at its multiple-edge tip. */
+  /** Oriented simple-root chain; A starts at the lower-numbered endpoint, B/C at its multiple-edge tip; D lists both fork ends first. */
   readonly chain: readonly number[];
-  /** Rank of the initial B/C Levi segment; omitted for an ambient type-A component. */
+  /** Rank of the initial B/C/D Levi segment; omitted for an ambient type-A component. */
   readonly classicalRank?: number;
-  /** Canonical initial B/C segment in the caller's simple-root numbering, when present. */
+  /** Initial classical support, when present, in the caller's numbering; D uses sorted input order. */
   readonly classicalRoots?: readonly number[];
-  /** Geometric GL block sizes after the initial B/C segment, including singletons. */
+  /** Geometric GL block sizes after the initial B/C/D segment, including singletons. */
   readonly blockSizes: readonly number[];
   /** Selected input simple-root indices for each geometric block; singleton rows are empty. */
   readonly blockRoots: Matrix;
@@ -114,7 +117,7 @@ export class LusztigTable {
   readonly targetGroup: RootDatum;
   /** Irreducibles in source order; rational Levi degrees use q^d for each length-d cycle. */
   readonly sourceCharacters: readonly LusztigCharacter[];
-  /** Irreducibles in target order; tensor factors put B/C first when present, then rational GL/U factors, last varying fastest. */
+  /** Irreducibles in target order; tensor factors put the classical factor first when present, then rational GL/U factors, last varying fastest. */
   readonly targetCharacters: readonly LusztigCharacter[];
   /** Source character labels, parallel to scalar rows. */
   readonly rowNames: readonly string[];
@@ -131,7 +134,7 @@ export class LusztigTable {
    * Select a geometric standard Levi by zero-based simple roots and its rational form by an ambient Weyl word.
    * The word composed with ambient Frobenius must normalize the root subsystem; within-Levi factors normalize away.
    * Omitted roots select a maximal torus. An empty word on a Frobenius-stable Levi gives Harish–Chandra induction.
-   * Signed coefficients use exact Adams/Schur operations and the B/C Fourier families, including nonprincipal series.
+   * Signed coefficients use exact Adams/Schur operations and the classical Fourier families, including nonprincipal series.
    * @throws RangeError for invalid roots/word, a nonnormalizing twist, unsupported target or direction.
    */
   constructor(
@@ -230,7 +233,7 @@ function cached(
 }
 
 /**
- * Return cached exact Lusztig induction from a rational Levi in one split A/B/C or unitary A component.
+ * Return cached exact Lusztig induction from a rational Levi in one split A/B/C/D or unitary A component.
  * The second argument selects geometric simple roots; the third is an ambient reflection word w with wF normalizing the Levi.
  * Rows are rational Levi tensor parameters and columns ambient characters in CHEVIE order; coefficients may be negative.
  * An empty twist on a Frobenius-stable Levi agrees with harishChandraInduction; actual lattices and full Frobenius are retained.

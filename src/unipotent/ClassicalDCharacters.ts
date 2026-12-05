@@ -170,6 +170,19 @@ export class ClassicalDCharacterProvider
   }
 }
 
+/** Canonical fork frames realizing the conjugate D4 arm actions, with the caller's paired-root indices. */
+export function classicalDGraphFrames(group: RootDatum): readonly (readonly number[])[] {
+  const indices = group.components[0].indices;
+  const orders = [indices];
+
+  if (indices.length === 4) {
+    orders.push([indices[0], indices[3], indices[2], indices[1]]);
+    orders.push([indices[1], indices[3], indices[2], indices[0]]);
+  }
+
+  return orders;
+}
+
 /**
  * Select split, order-two and triality D characters across central isogenies. Diagram
  * numbering is transported once; the public record retains the full ambient
@@ -187,14 +200,7 @@ export function classicalDCharacterProvider(
 
   // D4 arm frames normalize its involutions and both triality orientations.
   // Retain the chosen frame to transport the cuspidal Levi to the input roots.
-  const orders = [indices];
-
-  if (indices.length === 4) {
-    orders.push([indices[0], indices[3], indices[2], indices[1]]);
-    orders.push([indices[1], indices[3], indices[2], indices[0]]);
-  }
-
-  for (const order of orders) {
+  for (const order of classicalDGraphFrames(group)) {
     if (
       coset.phi[order[0]] === order[1] &&
       coset.phi[order[1]] === order[0] &&

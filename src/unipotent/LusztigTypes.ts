@@ -15,7 +15,7 @@ import type {
   UnipotentCharacter,
 } from './UnipotentCharacterTypes.js';
 
-/** Split A/B/C or unitary A datum or ordinary Frobenius coset, including central directions, or a Coxeter datum. */
+/** Split A/B/C/D or unitary A datum or ordinary Frobenius coset, including central directions, or a Coxeter datum. */
 export type LusztigInput = HarishChandraInput;
 /** Direction in the orthonormal unipotent-character bases; restriction is the exact adjoint. */
 export type LusztigDirection = HarishChandraDirection;
@@ -34,7 +34,7 @@ export interface RationalLeviFactor {
   readonly size: number;
   /** Cycle length d; generic degrees in this factor are evaluated at q^d. */
   readonly extensionDegree: number;
-  /** True for U_m(q^d), from a negative B/C block cycle or odd unitary-A cycle; omission means split GL_m(q^d). */
+  /** True for U_m(q^d), from a negative classical block cycle or odd unitary-A cycle; omission means split GL_m(q^d). */
   readonly unitary?: true;
 }
 

@@ -63,6 +63,11 @@ export function evenSignedClassWord(parameter: EvenSignedParameter): readonly nu
  * positive permutations meet the second-end parabolic, hence have index 1.
  */
 export function evenSignedWordClass(rank: number, word: readonly number[]): EvenSignedParameter {
+  return evenSignedImageClass(evenSignedWordImage(rank, word));
+}
+
+/** Apply a zero-based D-fork word to signed natural coordinates, in row multiplication order. */
+export function evenSignedWordImage(rank: number, word: readonly number[]): readonly number[] {
   let image = Array.from({ length: rank }, (_, i) => i + 1);
 
   for (const root of word) {
@@ -89,6 +94,15 @@ export function evenSignedWordClass(rank: number, word: readonly number[]): Even
     });
   }
 
+  return image;
+}
+
+/**
+ * Recover the positive/negative cycle partitions and the split-class parity
+ * of a signed coordinate image. Ordinary positive even cycles have index 1.
+ */
+export function evenSignedImageClass(image: readonly number[]): EvenSignedParameter {
+  const rank = image.length;
   const positive: number[] = [];
   const negative: number[] = [];
   const seen = new Set<number>();
@@ -137,4 +151,80 @@ export function evenSignedWordClass(rank: number, word: readonly number[]): Even
   }
 
   return result;
+}
+
+/**
+ * Reduce an even signed coordinate permutation to a D-fork word. Fix rightmost
+ * positions successively using B generators, then move the sign generator to
+ * the right; conjugating s1 by it gives s0. Even parity leaves no outer factor.
+ * @throws RangeError when the image is not an even signed permutation.
+ */
+export function evenSignedImageWord(image: readonly number[]): readonly number[] {
+  if (
+    new Set(image.map(Math.abs)).size !== image.length ||
+    Array.from(image).some(
+      (x) => !Number.isSafeInteger(x) || Math.abs(x) < 1 || Math.abs(x) > image.length,
+    ) ||
+    image.filter((x) => x < 0).length % 2 !== 0
+  ) {
+    throw new RangeError('Expected an even signed coordinate permutation');
+  }
+
+  let current = [...image];
+  const reduction: number[] = [];
+  const apply = (root: number): void => {
+    reduction.push(root);
+    current = current.map((value) => {
+      const index = Math.abs(value);
+      const sign = Math.sign(value);
+
+      if (root === 0 && index === 1) {
+        return -value;
+      }
+
+      if (root > 0 && index === root) {
+        return sign * (root + 1);
+      }
+
+      if (root > 0 && index === root + 1) {
+        return sign * root;
+      }
+
+      return value;
+    });
+  };
+
+  for (let i = current.length; i > 0; i--) {
+    const value = current[i - 1];
+
+    if (value < 0) {
+      for (let j = Math.abs(value) - 1; j >= 1; j--) {
+        apply(j);
+      }
+
+      apply(0);
+
+      for (let j = 1; j < i; j++) {
+        apply(j);
+      }
+    } else {
+      for (let j = value; j < i; j++) {
+        apply(j);
+      }
+    }
+  }
+
+  let pending = false;
+  const word: number[] = [];
+  for (const root of reduction.reverse()) {
+    if (root === 0) {
+      pending = !pending;
+    } else if (root === 1 && pending) {
+      word.push(0);
+    } else {
+      word.push(root);
+    }
+  }
+
+  return Object.freeze(word);
 }

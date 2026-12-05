@@ -4,7 +4,7 @@
 Frobenius-stable standard Levis in split types A/B/C/D and unitary type A.
 `harishChandraRestriction` gives the
 adjoint map. `lusztigInduction` and `lusztigRestriction` extend these maps to
-rational Levis in split A/B/C and unitary A with nonsplit Frobenius, retaining signed integer coefficients.
+rational Levis in split A/B/C/D and unitary A with nonsplit Frobenius, retaining signed integer coefficients.
 GL, SL, PGL, intermediate central quotients and central-torus
 extensions use the same partition rule while retaining their actual root data.
 
@@ -501,6 +501,66 @@ julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/harish
 npm run fixtures:harish-chandra-d -- --from harish-chandra-d.txt
 ```
 
+### Rational type-D Levis
+
+`lusztigInduction` and `lusztigRestriction` support rank-general rational Levis
+in a split D ambient group. A written ambient reflection word specifies wF;
+the result retains the actual integral Levi and its full normalized Frobenius.
+Equal GL blocks form positive or negative cycles, yielding GL_m(q^d) or
+U_m(q^d). The initial D_b factor can acquire the order-two graph action.
+Twisted D₂ has one partition factor for A₁(q²), and twisted D₃ has the unitary
+A₃ partition catalog. These indexing models leave the caller's lattice intact.
+
+For example, the Coxeter torus in Spin₈ has order (q+1)(q³+1). Its signed
+Deligne–Lusztig decomposition includes the nonprincipal D₄ character:
+
+```js
+import { rootdatum, lusztigInduction } from 'tschevie';
+
+const table = lusztigInduction(rootdatum('spin', 8), [], [0, 1, 2, 3]);
+console.log(table.columnNames.filter((_, j) => table.scalar[0][j] !== 0n).join(', '));
+console.log(table.scalar[0].filter((value) => value !== 0n).join(', '));
+console.log(table.levi.rank, table.classicalRank);
+```
+
+```text
+1.111, .1111, 11.2, 1.3, .4, D4
+-1, 1, 1, -1, 1, 1
+4 0
+```
+
+The principal almost-character calculation sums exact Weyl-coset class inner
+products. Representatives include the normalized Frobenius before their signed
+cycle classification, preserving both split class parities and degenerate
+character labels. A negative GL orbit includes the type-A longest-element
+correction; its preferred extension and unitary Fourier signs combine to
+(-1)^A. Only conjugacy classes are enumerated.
+
+For a defect d=4k almost series, the relative B alphabets are exchanged when
+k is odd. Twisted source almost symbols already carry that orientation.
+The shared signed Schur/Adams rule then supplies the cuspidal comparison phase
+of a negative GL block cycle. Source and target Fourier families recover the
+actual-character matrix; restriction is its transpose. The signed degree ratio
+uses (q^b±1) times prod(q^(2i)-1), 1≤i<b, for the classical factor, with the
+plus sign for the graph twist. Common ambient central factors cancel.
+
+The complete exact fixtures cover ranks four through eight, SO/PSO/Spin,
+both half-spin frames, CSO/gpin controls, nonsplit tori, non-torus rational Levis,
+D₂/D₃ boundaries, nonprincipal D₄ series, reordered roots and within-Levi
+normalization. Independent controls orient the D₄ ((2),(2)) pair by the ordinary
+GL₄ end's trivial source: the constituent differences on permutation tori
+(4) and (2,2) are 2 and 4, and change sign under one-coordinate sign conjugacy.
+All checked split standard Levis agree with Harish–Chandra induction. A held-out
+D₉ torus checks the class-centralizer norm and formal degree index while Green
+and ICC construction is blocked.
+
+Regenerate explicitly:
+
+```sh
+julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/lusztig-d.jl > lusztig-d.txt
+npm run fixtures:lusztig-d -- --from lusztig-d.txt
+```
+
 ## Coverage and oracle evidence
 
 | Case                               | Verified scope                                                                                                                                                                           |
@@ -519,6 +579,8 @@ npm run fixtures:harish-chandra-d -- --from harish-chandra-d.txt
 | B/C rational independent controls  | Sp₄ elliptic tori, direct signed power-sum inner products, all 23 split-Levi agreements, full central Frobenius and a held-out rank-eight torus                                          |
 | B/C root-frame controls            | Actual Weyl induction for every principal block, paired C₂ transport and C₂→C₃ transitivity; full raw HC records retained                                                                |
 | Split D standard Levis             | Rank-general Weyl class and relative Schur algorithms; 62 full exact fixtures through D₈, both end-node Levis, degenerate pairs, D₂/D₃ boundaries, half-spin and root-frame transport    |
+| Rational Levis in split D          | Rank-general Weyl-coset inner products and signed Schur/Adams/Fourier; 53 full exact fixtures through D₈, nonsplit tori, split/twisted classical sources and actual Frobenius            |
+| D rational independent controls    | Degenerate D₄ torus differences, all 62 split-Levi agreements, exact signed-word round trips, central Frobenius and a held-out D₉ torus                                                  |
 | D independent controls             | D₆ end restrictions oriented by the trivial source, split-class word round trips through rank eight, central Frobenius and a held-out D₉ cuspidal Levi                                   |
 | Other targets                      | Other families and multi-component ambient groups have separate future providers                                                                                                         |
 
@@ -546,8 +608,10 @@ See the [oracle methodology](oracles.md) and the
 [pinned implementation](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/Lusztig.jl)
 for source conventions and provenance.
 
-Rational-Levi fixtures additionally check both native `lusztig_induce` and
-`lusztig_restrict` wrappers against the complete matrices. Their row order is
+The type-A and B/C rational-Levi exporters additionally check both native
+`lusztig_induce` and `lusztig_restrict` wrappers against the complete matrices.
+The D exporter checks native induction and records the exact matrix transpose
+for adjoint restriction. Their row order is
 transported by explicit partition tuples, and normalized Levi Frobenius matrices
 are compared in the actual input lattices. Regenerate them explicitly with:
 

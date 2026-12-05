@@ -53,7 +53,12 @@ controls, both end-node Levis, degenerate pairs, D₂/D₃ source boundaries and
 explicit native-to-public root-frame transport. Independent checks include
 the D₆ spin-end restriction and a held-out D₉ cuspidal Levi. Source models
 index characters while the actual integral Levi and full central Frobenius
-are retained on the map.
+are retained on the map. Rational D Levis extend the same Weyl class kernel
+to cosets and reuse signed Schur/Adams and Fourier assembly for nonprincipal
+series. Fifty-three full coefficient fixtures through D₈ cover nonsplit tori,
+SO/Spin and both half-spin frames, twisted classical sources, D₂/D₃ boundaries
+and paired-root transport. Independent controls preserve the D₄ degenerate
+torus differences and test a held-out D₉ torus; all 62 split-Levi fixtures agree.
 See the [API and oracle scope](harish-chandra.md).
 
 ## Implemented and verified

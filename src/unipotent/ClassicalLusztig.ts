@@ -27,7 +27,8 @@ import {
 } from './SignedSchur.js';
 import { typeADegreeBounds } from './TypeADegrees.js';
 import { typeALeviFactorForm } from './TypeALeviForms.js';
-import type { LusztigData, RationalLeviFactor } from './LusztigTypes.js';
+import { rationalLeviFactors } from './RationalLeviFactors.js';
+import type { LusztigData } from './LusztigTypes.js';
 import { unipotentCharacters } from './UnipotentCharacters.js';
 import type { UnipotentCharacterFamily } from './UnipotentCharacterTypes.js';
 
@@ -58,71 +59,6 @@ function signedImage(chain: readonly number[], word: readonly number[]): readonl
   }
 
   return image;
-}
-
-function rationalFactors(
-  image: readonly number[],
-  classicalRank: number,
-  sizes: readonly number[],
-): readonly RationalLeviFactor[] {
-  if (image.slice(0, classicalRank).some((v) => Math.abs(v) > classicalRank)) {
-    throw new RangeError('Lusztig twist must preserve the classical Levi segment');
-  }
-
-  let offset = classicalRank;
-  const blocks = sizes.map((size) => {
-    const block = Array.from({ length: size }, (_, i) => offset + i + 1);
-    offset += size;
-    return block;
-  });
-  const keys = blocks.map((block) => block.join(','));
-  const signs = blocks.map((block) => Math.sign(image[block[0] - 1]));
-  const action = blocks.map((block, i) => {
-    if (block.some((j) => Math.sign(image[j - 1]) !== signs[i])) {
-      throw new RangeError('Lusztig twist must map each GL block with a uniform sign');
-    }
-
-    const images = block.map((j) => Math.abs(image[j - 1])).sort((a, b) => a - b);
-    return keys.indexOf(images.join(','));
-  });
-
-  if (action.some((i) => i < 0)) {
-    throw new RangeError('Lusztig twist must permute whole equal-sized GL blocks');
-  }
-
-  const seen = new Set<number>();
-  const factors: RationalLeviFactor[] = [];
-
-  for (let first = 0; first < blocks.length; first++) {
-    if (seen.has(first)) {
-      continue;
-    }
-
-    const cycle: number[] = [];
-    let current = first;
-    let sign = 1;
-
-    do {
-      seen.add(current);
-      cycle.push(current);
-      sign *= signs[current];
-      current = action[current];
-    } while (current !== first);
-
-    let factor: RationalLeviFactor = {
-      blocks: Object.freeze(cycle),
-      size: sizes[first],
-      extensionDegree: cycle.length,
-    };
-
-    if (sign < 0) {
-      factor = { ...factor, unitary: true };
-    }
-
-    factors.push(Object.freeze(factor));
-  }
-
-  return Object.freeze(factors);
 }
 
 /** The preferred signed defect is 1 modulo 4; negative defects interchange the two alphabets. */
@@ -163,7 +99,7 @@ export function classicalLusztigData(
   }
 
   const frame = classicalStandardLevi(group, indices);
-  const factors = rationalFactors(
+  const factors = rationalLeviFactors(
     signedImage(frame.chain, word),
     frame.classicalRank,
     frame.blockSizes,

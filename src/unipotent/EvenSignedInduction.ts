@@ -6,7 +6,11 @@ import type { RootDatum } from '../rootdata/RootDatum.js';
 import type { CartanComponent } from '../coxeter/CartanFamilies.js';
 import { evenSignedParameters, type EvenSignedParameter } from './ClassicalSymbols.js';
 import { evenSignedCharacterValue } from './EvenSignedCharacters.js';
-import { evenSignedClassWord, evenSignedWordClass } from './EvenSignedWords.js';
+import {
+  evenSignedClassWord,
+  evenSignedImageClass,
+  evenSignedWordImage,
+} from './EvenSignedWords.js';
 import {
   factorial,
   integerPartitions,
@@ -28,13 +32,13 @@ export interface WeylLeviFactor {
   readonly characters: readonly UnipotentCharacter[];
 }
 
-interface WeylClass {
+export interface WeylClass {
   readonly word: readonly number[];
   readonly size: bigint;
   readonly values: readonly bigint[];
 }
 
-interface WeylClasses {
+export interface WeylClasses {
   readonly order: bigint;
   readonly classes: readonly WeylClass[];
 }
@@ -128,7 +132,8 @@ const componentClasses: ReadonlyMap<string, ComponentClasses> = new Map([
   ['D', evenClasses],
 ]);
 
-function factorClasses(factor: WeylLeviFactor): WeylClasses {
+/** Enumerate exact A/D Weyl classes in a factor catalog and its actual simple-root support. */
+export function weylFactorClasses(factor: WeylLeviFactor): WeylClasses {
   if (factor.group.components.length === 0) {
     return {
       order: 1n,
@@ -186,15 +191,37 @@ export function evenSignedParabolicInduction(
   factors: readonly WeylLeviFactor[],
   targets: readonly UnipotentCharacter<SymbolCharacterParameter>[],
 ): bigint[][] {
-  const data = factors.map(factorClasses);
+  return evenSignedCosetInduction(
+    chain,
+    factors.map(weylFactorClasses),
+    Array.from({ length: chain.length }, (_, i) => i + 1),
+    targets,
+  );
+}
+
+/**
+ * Principal almost-character induction by exact Weyl-coset class inner products.
+ * Each source class carries a Weyl-subgroup word and its preferred-extension
+ * values. Compose that word with the normalized ambient signed Frobenius,
+ * retaining split D class parity and thus both degenerate constituents.
+ */
+export function evenSignedCosetInduction(
+  chain: readonly number[],
+  data: readonly WeylClasses[],
+  frobenius: readonly number[],
+  targets: readonly UnipotentCharacter<SymbolCharacterParameter>[],
+): bigint[][] {
   const order = data.reduce((n, d) => n * d.order, 1n);
-  const sources = productIndices(factors.map((f) => f.characters.length));
+  const sources = productIndices(data.map((d) => d.classes[0].values.length));
   const scalar = sources.map(() => Array<bigint>(targets.length).fill(0n));
 
   for (const tuple of productIndices(data.map((d) => d.classes.length))) {
     const classes = tuple.map((j, i) => data[i].classes[j]);
     const word = classes.flatMap((c) => c.word.map((root) => chain.indexOf(root)));
-    const cycle = evenSignedWordClass(chain.length, word);
+    const image = evenSignedWordImage(chain.length, word).map(
+      (value) => Math.sign(value) * frobenius[Math.abs(value) - 1],
+    );
+    const cycle = evenSignedImageClass(image);
     const size = classes.reduce((n, c) => n * c.size, 1n);
     const values = targets.map((target) => {
       if (target.parameter.symbol.defect !== 0) {
@@ -220,7 +247,7 @@ export function evenSignedParabolicInduction(
   return scalar.map((row) =>
     row.map((value) => {
       if (value % order !== 0n) {
-        throw new Error('Nonintegral orthogonal parabolic Weyl multiplicity');
+        throw new Error('Nonintegral orthogonal Weyl-coset multiplicity');
       }
 
       return value / order;

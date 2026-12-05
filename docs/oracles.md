@@ -2143,7 +2143,7 @@ certification, factor-preserving Frobenius, indices and oracle evidence.
 ## Levi character maps
 
 The [Levi guide](harish-chandra.md) describes Harish–Chandra maps for Frobenius-stable standard Levis in split A/B/C/D and unitary A
-and Lusztig induction and adjoint restriction for rational Levis in split A/B/C and unitary A.
+and Lusztig induction and adjoint restriction for rational Levis in split A/B/C/D and unitary A.
 It records exact signed coefficients, Frobenius-cycle partition indexing, actual
 Levi lattices, source pins and explicit fixture regeneration.
 
@@ -2207,3 +2207,29 @@ adding recursive D₂ product parameters and periodic-symbol indices. Independen
 checks include both D₆ spin ends, split Weyl-class words through rank eight,
 full central Frobenius and a D₉ nonprincipal Levi without Green/ICC construction.
 See the [D Levi guide](harish-chandra.md#split-type-d) for conventions.
+
+### Rational Levis in split D
+
+`test/fixtures/oracles/lusztig-d.json` contains 53 full exact induction and
+adjoint-restriction matrices at the pinned public MIT revision. Source hashes
+cover `Lusztig.jl`, `Uch.jl`, `Cosets.jl`, `Chars.jl`, `Symbols.jl`, `tbl/weyld.jl`,
+`tbl/weyl2d.jl` and `tbl/weyl2a.jl`. Generate with `scripts/oracles/lusztig-d.jl`
+and import with `npm run fixtures:lusztig-d -- --from lusztig-d.txt`.
+
+The exporter retains the literal native matrix, target character transport,
+source parameters before and after split-D frame transport, full paired Levi
+rows and normalized Frobenius. Signed coordinate images are independently
+recovered from paired reflection matrices. Both complete matrix directions,
+generic/fake/induced degree polynomials, signed degree indices, labels, a/A
+and eigenvalues are compared in the canonical exact coefficient schema.
+Native induction wrappers, whole-Levi generic/fake degrees and full symbolic
+degree recomposition are checked before serialization.
+
+Cases cover ranks four through eight, SO/PSO/Spin, both half-spin frames,
+CSO/gpin controls, split and twisted classical factors, rational GL/U block
+cycles, nonprincipal series, D₂/D₃ boundaries, reordered paired roots and
+within-Levi normalization. The nonprincipal comparison scalars are retained
+as exact signed strings, separately from actual characters. Ordinary tests
+and both installed-fixture runners use these committed records without Julia.
+The [D rational-Levi guide](harish-chandra.md#rational-type-d-levis) explains
+the preferred alphabets and independent torus controls.
