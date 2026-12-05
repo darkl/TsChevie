@@ -371,3 +371,23 @@ entry points run the same exact assertions; public root and unipotent
 subpaths verify the isogeny type and readonly bigint declarations.
 [Fixture regeneration](oracles.md#ree-f4-isogeny-and-class-metadata) is an
 explicit pinned Julia step; routine checks need no Julia.
+
+## Ree F4 stable Springer and ordinary Green
+
+`npx vitest run test/ree-f4-green.test.ts test/ree-f4-classes.test.ts` checks
+all seven stable Springer blocks and every coefficient of the eleven ordinary
+coset rows on nineteen columns. Rational-class and inverse local-system columns
+use the same exact Phi₈ schema on both sides. Tests align rows by generator
+words, distinguish the repeated `8a` labels, verify paired relative pullbacks
+and expand det(I−t·wJ) independently. The identity flag polynomial and all Q=2
+centralizers provide independent normalization controls. GAP parabolic induction
+also checks nine signed Green values on the identity and both involutions,
+including the mean of the two source Suzuki torus rows. Characteristic-two
+split F₄ and existing cyclotomic tests cover the reused component basis and
+exact numeric specialization.
+
+The entire five-frame fixture runs in its own installed-consumer batch in both
+fast and exhaustive replay. Public declaration checks retain readonly words,
+relative pullbacks and exact comparison metadata. Class-only tests block the
+shared solver, preserving metadata laziness. [Fixture generation](oracles.md#ree-f4-springer-and-ordinary-green)
+is an explicit Julia step; routine tests use the committed fixture.

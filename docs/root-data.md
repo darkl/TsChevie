@@ -226,3 +226,9 @@ record the full group and its index-two subgroup independently.
 The [class API](unipotent-data.md#ree-f4-classes) uses the same Q field size.
 Its field-aware queries retain the library's safe-integer field-size contract;
 the root-lattice pullback and group-order operations support arbitrary bigint Q.
+
+Ree Springer records also retain integral relative Cartan frames and their
+separate `relativeFrobeniusPullback` matrices. Their normalized permutations
+and base isogenies are described in the [class guide](unipotent-data.md#ree-f4-classes).
+The [ordinary Green API](green-values.md#ree-f4-ordinary-green-functions)
+uses the same field parameter Q and preserves the input paired frame.

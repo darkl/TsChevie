@@ -50,8 +50,12 @@ function ree_green_series(uc,indices)
       "localSystems"=>[pair.-1 for pair in s[:locsys]])
     if n>0
       D=Diagonal(vcat(ones(Int,div(n,2)),fill(root(2),div(n,2))))
+      if n==2
+        # The existing relative B2 convention has short,long simple roots.
+        D=Diagonal([root(2),1])
+      end
       B=simpleroots(Group(R))
-      record["relativeCartan"]=Int.(inv(D)*cartan(Group(R))*D)
+      record["relativeCartan"]=Int.(D*cartan(Group(R))*inv(D))
       record["relativeFrobenius"]=collect(n-1:-1:0)
       record["relativeFrobeniusPullback"]=Int.(inv(D)*(root(2)*B*R.F*inv(B))*D)
     end
@@ -67,7 +71,7 @@ function ree_green_components(uc)
     rows=collect(1:nconjugacy_classes(A))
     if haskey(info,:charRestrictions) rows=info.charRestrictions end
     Dict("geometricCharacterIndices"=>rows.-1,"characters"=>ree_green_coordinates.(CharTable(A).irr),
-      "classSizes"=>Int.(classinfo(A).classes),"order"=>Int(order(A)),
+      "classSizes"=>Int.(classinfo(A).classes),"order"=>Int(length(A)),
       "trivialCharacter"=>rows[info.positionId]-1)
   end
 end
@@ -89,7 +93,7 @@ function ree_f4_green_export(io=stdout)
   weyl=Dict("classNames"=>classnames(R),"classWords"=>[w.-1 for w in words],
     "classSizes"=>string.(classinfo(R).classes),"characterNames"=>charinfo(R).kondo,
     "characters"=>ree_green_coordinates.(CharTable(R).irr),"restrictions"=>charinfo(R).charRestrictions.-1,
-    "order"=>string(order(R)),"dimBu"=>[uc.classes[c].dimBu for (c,a) in uc.springerseries[1][:locsys]],"fakeDegrees"=>ree_green_polynomial.(fakedegrees(R)),
+    "order"=>string(length(R)),"dimBu"=>[uc.classes[c].dimBu for (c,a) in uc.springerseries[1][:locsys]],"fakeDegrees"=>ree_green_polynomial.(fakedegrees(R)),
     "torusDeterminants"=>fixture_polynomial.(determinants))
   source=Dict("revision"=>f4_class_revision,"schema"=>"chevie-ree-f4-green-v1","weyl"=>weyl,
     "sourceOverlay"=>Dict("path"=>"scripts/oracles/patches/chevie-jl-exact-x-table.patch","sha256"=>digest,"uclSha256"=>sourceDigest))

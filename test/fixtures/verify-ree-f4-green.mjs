@@ -23,6 +23,12 @@ export function verifyReeGreenInventory(fixture) {
   assert.equal(fixture.polynomialSchema, 'chevie-cyclotomic-half-laurent-v1');
   assert.equal(fixture.cyclotomicOrder, 8);
   assert.deepEqual(fixture.cyclotomicModulus, coefficientField.cyclotomicModulus);
+  assert.equal(fixture.weyl.order, '1152');
+  assert.equal(
+    fixture.weyl.classSizes.map(BigInt).reduce((sum, value) => sum + value, 0n),
+    1152n,
+  );
+  assert.equal(fixture.weyl.dimBu.length, 11);
   assert.equal(fixture.weyl.classWords.length, 11);
   assert.equal(new Set(fixture.weyl.classWords.map(String)).size, 11);
   assert.equal(fixture.weyl.classNames.filter((name) => name === '8a').length, 2);
@@ -38,6 +44,13 @@ export function verifyReeGreenInventory(fixture) {
   );
   for (const entry of fixture.cases) {
     assert.equal(entry.characteristic, 2);
+    for (const component of entry.components) {
+      assert.equal(
+        component.classSizes.reduce((sum, value) => sum + value, 0),
+        component.order,
+      );
+      assert.equal(component.characters.length, component.geometricCharacterIndices.length);
+    }
     assert.deepEqual(
       entry.springerSeries.map((series) => series.localSystems.length),
       [11, 1, 3, 1, 1, 1, 1],
@@ -245,11 +258,48 @@ export function verifyReeIdentityFlag(api, entry) {
   );
 }
 
+/** GAP parabolic induction controls for signed Deligne-Lusztig rows at Q=2. */
+export function verifyReeParabolicControl(api) {
+  // CTblLib1.3.11 ctomisc1.tbl: both maximal parabolics and their full-group fusions.
+  // Source words are one based; public simple-root indices below are zero based.
+  const frobenius = api.rootdatum('2F4');
+  const table = api.greenTable(frobenius, 2, { exact: true });
+  const rows = [[], [0], [1], [1, 2, 1]].map((word) => {
+    const index = table.rowWords.findIndex((candidate) => String(candidate) === String(word));
+    assert(index >= 0);
+    return index;
+  });
+  const order = frobenius.groupOrder(2);
+  const centralizers = table.cardClass.map((size) => order / size);
+  const controls = [
+    [35942400n, [8775n, -2925n, -5265n], [1755n, 2925n]],
+    [20480n, [135n, -45n, 47n], [91n, 45n]],
+    [3072n, [87n, 35n, -33n], [27n, 61n]],
+  ];
+  for (const [centralizer, expected, induced] of controls) {
+    const columns = centralizers.flatMap((value, i) => {
+      if (value === centralizer) {
+        return [i];
+      }
+      return [];
+    });
+    assert.equal(columns.length, 1);
+    const c = columns[0];
+    const values = rows.map((row) => table.scalar[row][c].toBigInt());
+    assert.equal((values[2] + values[3]) % 2n, 0n);
+    const mean = (values[2] + values[3]) / 2n;
+    assert.deepEqual([values[0], values[1], mean], expected);
+    // G_empty+mean=2*Ind_P1(1), G_empty+G_[1]=2*Ind_P2(1).
+    assert.deepEqual([(values[0] + mean) / 2n, (values[0] + values[1]) / 2n], induced);
+  }
+}
+
 export function verifyReeGreenFixtures(api) {
   const fixture = JSON.parse(
     readFileSync(new URL('./oracles/ree-f4-green.json', import.meta.url), 'utf8'),
   );
   verifyReeGreenInventory(fixture);
+  verifyReeParabolicControl(api);
   const counts = { cases: 0, polynomials: 0, coefficients: 0 };
   for (const entry of fixture.cases) {
     verifyReeSpringerCase(api, entry);

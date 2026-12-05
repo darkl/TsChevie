@@ -159,7 +159,11 @@ export function verifyReeF4Classes(api, entry) {
     assert.throws(() => uc.rationalClassNamesAt(Q), RangeError);
   }
   assert.throws(() => api.unipotentClasses(f, 3), RangeError);
-  assert.throws(() => uc.springerSeries, /Springer/);
+  assert.deepEqual(
+    uc.springerSeries.map((series) => series.localSystems.length),
+    [11, 1, 3, 1, 1, 1, 1],
+  );
+  assert(Object.isFrozen(uc.springerSeries));
   assert.throws(() => api.greenTable(uc), /Ree F4/);
   assert.throws(() => api.unipotentValues(uc, { exact: true }), /Ree F4/);
   return { classes: 10, rationalColumns: 19, fields: entry.fields.length };

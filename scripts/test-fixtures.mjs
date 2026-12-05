@@ -84,6 +84,12 @@ import {
 
 const checks = [
   {
+    name: 'ree-f4-green',
+    source: `import * as reeGreenAPI from 'tschevie';
+import { verifyReeGreenFixtures } from './fixtures/verify-ree-f4-green.mjs';
+console.log('Installed Ree F4 Springer and ordinary Green passed: ' + JSON.stringify(verifyReeGreenFixtures(reeGreenAPI)));`,
+  },
+  {
     name: 'ree-f4-classes',
     source: `import * as reeAPI from 'tschevie';
 import { verifyReeF4Fixtures } from './fixtures/verify-ree-f4-classes.mjs';

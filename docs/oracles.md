@@ -1916,9 +1916,10 @@ This independently checks the class count and normalization; the class API
 retains its metadata scope and does not expose these as computed centralizer
 orders. The raw ordinary character table is kept out of the repository.
 
-Public Springer metadata requires a separate exact symmetric relative-Cartan
-boundary; the current fixture verifies class/closure/component descent.
-Green, ICC, character and actual-value APIs retain separate coverage entries.
+This class-only fixture verifies class/closure/component descent. The following
+Springer and ordinary Green fixture records integral relative frames with a
+separate exceptional pullback; generalized ICC, character and actual-value
+APIs retain separate coverage entries.
 Class-only tests block Green factorization, and ordinary/installed tests read
 the committed exact fixture without starting Julia. The test-first checkpoint
 passed fixture integrity and strict ordinary coset validation and failed 12
@@ -1932,3 +1933,68 @@ npm run fixtures:ree-f4-classes -- --from ree-f4-class-metadata.ndjson
 
 Set `CHEVIE_JULIA_PROJECT` as for the other metadata exporters to run the
 pinned Julia generation step directly.
+
+## Ree F4 Springer and ordinary Green
+
+`test/fixtures/oracles/ree-f4-green.json` uses public MIT Chevie.jl revision
+`a0a6890387c924be4e12cf6857c9ede87456be10`, `src/Ucl.jl` and
+[`tbl/weyl2f4.jl`](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weyl2f4.jl).
+The explicit exporter reuses all seven source ICC blocks across both column
+conventions and records the eleven ordinary principal rows. Five paired frames
+contain 2,185 complete Green/local/class-size polynomials with
+7,960 exact nonzero coefficients, 35 stable Springer records and twenty
+numeric field controls at Q=2,8,32,128. The coefficient matrix is invariant under
+the declared paired-frame transport; generator words and Levi roots are mapped
+to the caller's simple-root indices.
+
+The canonical schema is `chevie-cyclotomic-half-laurent-v1`: sparse terms
+`[e,[c0,c1,c2,c3]]` use integer exponents of v=√Q and rational coordinates in
+(1,ζ₈,ζ₈²,ζ₈³), modulo Φ₈=X⁴+1. Julia obtains these coordinates by exact Galois
+traces; TypeScript uses the existing canonical serializer. Both sides normalize
+rational signs/denominators, sort exponents and omit zeros. Equivalent-expression
+regressions include negative Laurent exponents and reordered/split terms.
+Class sizes use the existing rational Q-Laurent schema.
+
+The principal coset has eleven distinct class words but a repeated printed
+`8a` name. Every Green comparison aligns rows by words. Its character rows
+retain CHEVIE's preferred extensions; `greenSigns` is
+`1,1,1,1,-1,1,-1,1,1,1,-1`. The seven stable Springer blocks have sizes
+11+1+3+1+1+1+1, with full geometric local-system indices and exact comparison
+phases. On F₄(a₂), fixed geometric characters 1,2,3 have preferred coset row
+order 3,2,1; the inverse transform uses twisted class sizes 4,2,2.
+
+Integral relative Cartan matrices use the coroot-first convention. The
+symmetric source frame is transported as C=D·C_sym·D⁻¹ and
+J=D⁻¹(√2·F_root)D. For principal F₄, D=diag(1,1,√2,√2); for the existing
+short,long B₂ frame, D=diag(√2,1). Each relative J squares to 2I and reverses
+its paired reflections. Group cardinalities use `length(coset)` in Julia;
+`order(coset)` instead denotes its Frobenius order. The source XTable overlay
+and its digests remain the same as in the split F₄ sections.
+
+Independent checks expand all 55 paired-frame determinants det(I−t·wJ)
+coefficientwise, and verify the empty-word identity value
+(1+Q)(1+Q²)(1+Q³+Q⁶+Q⁹). At Q=2, the public class sizes reproduce all nineteen
+[GAP full-group centralizers](https://sources.debian.org/src/gap-ctbllib/1.3.11-1/data/ctotwis1.tbl/#L3074)
+and sum to 2²⁴. All ordinary Green specializations are exact integers.
+
+The [GAP parabolic tables and fusion maps](https://sources.debian.org/src/gap-ctbllib/1.3.11-1/data/ctomisc1.tbl/)
+provide independent signed-row checks at Q=2. Aligning columns by centralizer
+order 35,942,400, 20,480 and 3,072 gives
+`(G_empty,G_[1],mean(G_[2],G_[2,3,2]))` equal to
+(8775,−2925,−5265), (135,−45,47) and (87,35,−33), respectively; these words use
+CHEVIE's one-based source indices. Exact parabolic induction gives values
+(1755,91,27) for the order-20,480 parabolic and (2925,45,61) for the
+order-12,288 parabolic. They satisfy `G_empty+mean=2·Ind_P1(1)` and
+`G_empty+G_[1]=2·Ind_P2(1)`. The induction calculation uses
+`|C_G(u)|·sum(1/|C_P(x)|)` over parabolic classes fused to u. Tests retain the
+nine signed Green values and these mathematical controls; raw tables stay
+outside Git. The class catalog, ordinary Green block, generalized ICC and
+actual-value capabilities remain separately tracked.
+
+Generate explicitly with the pinned project, or import a completed warm batch:
+
+```sh
+npm run fixtures:ree-f4-green -- --from ree-f4-green.ndjson
+```
+
+Normal tests and CI consume committed coefficients and never start Julia.

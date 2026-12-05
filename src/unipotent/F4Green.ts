@@ -8,10 +8,10 @@ import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
 import { CyclotomicHalfPolynomial } from '../algebra/CyclotomicHalfPolynomial.js';
 import { Cyclotomic3 } from '../algebra/Cyclotomic3.js';
 import { CyclotomicLaurentPolynomial } from '../algebra/CyclotomicLaurentPolynomial.js';
-import { CyclotomicNumber } from '../algebra/CyclotomicNumber.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import { iccFieldBranch } from './ClassicalICC.js';
 import { f4CharacterData } from './F4Characters.js';
+import { f4ComponentCharacters } from './F4Components.js';
 import { f4UnipotentCharacterData } from './F4UnipotentCharacters.js';
 import type { FiniteField } from './FiniteField.js';
 import { transformRows, type WeylCharacterData } from './GreenKernel.js';
@@ -26,114 +26,6 @@ import {
   type UnipotentClassMetadata,
   type SpringerSeries,
 } from './UnipotentFamily.js';
-
-interface IntegralComponentCharacters {
-  readonly classSizes: readonly bigint[];
-  readonly characters: readonly (readonly bigint[])[];
-}
-
-// Ordinary component characters in the class provider's declared bases.
-// C2 rows are sign,trivial; S3 rows are sign,standard,trivial.
-// D8 uses signed-cycle order 11.,1.1,.11,2.,.2; S4 uses 1111,211,22,31,4.
-const integralComponents: ReadonlyMap<number, IntegralComponentCharacters> = new Map([
-  [
-    1,
-    Object.freeze({
-      classSizes: Object.freeze([1n]),
-      characters: Object.freeze([Object.freeze([1n])]),
-    }),
-  ],
-  [
-    2,
-    Object.freeze({
-      classSizes: Object.freeze([1n, 1n]),
-      characters: Object.freeze([Object.freeze([1n, -1n]), Object.freeze([1n, 1n])]),
-    }),
-  ],
-  [
-    6,
-    Object.freeze({
-      classSizes: Object.freeze([1n, 3n, 2n]),
-      characters: Object.freeze([
-        Object.freeze([1n, -1n, 1n]),
-        Object.freeze([2n, 0n, -1n]),
-        Object.freeze([1n, 1n, 1n]),
-      ]),
-    }),
-  ],
-  [
-    8,
-    Object.freeze({
-      classSizes: Object.freeze([1n, 2n, 1n, 2n, 2n]),
-      characters: Object.freeze([
-        Object.freeze([1n, 1n, 1n, -1n, -1n]),
-        Object.freeze([2n, 0n, -2n, 0n, 0n]),
-        Object.freeze([1n, -1n, 1n, -1n, 1n]),
-        Object.freeze([1n, 1n, 1n, 1n, 1n]),
-        Object.freeze([1n, -1n, 1n, 1n, -1n]),
-      ]),
-    }),
-  ],
-  [
-    24,
-    Object.freeze({
-      classSizes: Object.freeze([1n, 6n, 3n, 8n, 6n]),
-      characters: Object.freeze([
-        Object.freeze([1n, -1n, 1n, 1n, -1n]),
-        Object.freeze([3n, -1n, -1n, 0n, 1n]),
-        Object.freeze([2n, 0n, 2n, -1n, 0n]),
-        Object.freeze([3n, 1n, -1n, 0n, -1n]),
-        Object.freeze([1n, 1n, 1n, 1n, 1n]),
-      ]),
-    }),
-  ],
-]);
-
-interface ComponentCharacters {
-  readonly classSizes: readonly bigint[];
-  readonly characters: readonly (readonly CyclotomicNumber[])[];
-}
-
-const componentCache = new Map<number, ComponentCharacters>();
-
-function componentCharacters(support: UnipotentClass): ComponentCharacters {
-  const order = support.componentGroupOrder;
-  let result = componentCache.get(order);
-
-  if (result === undefined) {
-    const integral = integralComponents.get(order);
-
-    if (integral !== undefined) {
-      result = Object.freeze({
-        classSizes: integral.classSizes,
-        characters: Object.freeze(
-          integral.characters.map((row) => Object.freeze(row.map(CyclotomicNumber.of))),
-        ),
-      });
-    } else {
-      if (order !== 3 && order !== 4) {
-        throw new RangeError('Unsupported F4 component character table');
-      }
-
-      // These bad-characteristic cyclic bases put the trivial character first;
-      // unlike C2 above, both axes are literal powers of the declared generator.
-      result = Object.freeze({
-        classSizes: Object.freeze(Array<bigint>(order).fill(1n)),
-        characters: Object.freeze(
-          Array.from({ length: order }, (_, a) =>
-            Object.freeze(
-              Array.from({ length: order }, (_, b) => CyclotomicNumber.rootOfUnity(order, a * b)),
-            ),
-          ),
-        ),
-      });
-    }
-
-    componentCache.set(order, result);
-  }
-
-  return result;
-}
 
 /**
  * Split F4 Green, ICC and unipotent values on the class provider's full geometric indices.
@@ -269,7 +161,7 @@ export class F4GreenProvider extends RationalValueProvider {
     support: number,
     representative: number,
   ): CyclotomicHalfPolynomial {
-    const characters = componentCharacters(this.geometry[support]).characters;
+    const characters = f4ComponentCharacters(this.geometry[support]).characters;
     let value = CyclotomicHalfPolynomial.of(ZERO);
 
     for (const [i, [c, chi]] of systems.entries()) {
@@ -465,7 +357,7 @@ export class F4GreenProvider extends RationalValueProvider {
       this.#sizes = Object.freeze(
         this.rationalClasses.map(([c, a]) => {
           const support = this.geometry[c];
-          const component = componentCharacters(support);
+          const component = f4ComponentCharacters(support);
           const trivial = component.characters.findIndex((row) => row.every((x) => x.equals(1)));
           const row = series.localSystems.findIndex(([s, chi]) => s === c && chi === trivial);
 
@@ -512,7 +404,7 @@ export class F4GreenProvider extends RationalValueProvider {
         rowNames: Object.freeze(
           series.localSystems.map(([c, a]) => {
             const support = this.geometry[c];
-            const character = componentCharacters(support).characters[a];
+            const character = f4ComponentCharacters(support).characters[a];
 
             if (character.every((x) => x.equals(1))) {
               return support.name;

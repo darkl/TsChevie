@@ -85,8 +85,14 @@ export interface SpringerSeries {
    * F4 uses Alvis-Carter/Kondo labels (2_1 has long/short reflection traces 2/0);
    * its rank-zero singleton is Id. Other providers retain their documented parameter order. */
   readonly characterNames?: readonly string[];
-  /** Unscaled Frobenius permutation of relative simple roots; omitted for identity action. */
+  /** Normalized Frobenius permutation of relative simple roots; exceptional root multipliers are retained in relativeFrobeniusPullback. Omitted for identity action. */
   readonly relativeFrobenius?: readonly number[];
+  /** Integral exceptional base pullback J on relative simple-root rows; full Frobenius is tJ at Q=2t². Ordinary cosets omit this field. */
+  readonly relativeFrobeniusPullback?: Matrix;
+  /** Preferred-extension comparison signs parallel to localSystems, before component expansion. */
+  readonly greenSigns?: readonly (1 | -1)[];
+  /** Exact Frobenius comparison roots of unity parallel to localSystems; separate from actual-value normalization. */
+  readonly frobeniusScalars?: readonly CentralCharacterValue[];
   /** Simple-root indices of the cuspidal Levi, in the input root datum. */
   readonly levi: readonly number[];
   /** Difference of row lengths in the Lusztig–Spaltenstein symbol; zero for type A, exceptional types and faithful Spin series without an attached symbol defect. */
@@ -150,6 +156,8 @@ export abstract class RationalValueProvider implements RationalTableProvider {
 }
 
 export interface ValueRowParameters {
+  /** Zero-based simple-reflection words for Green coset rows, in the caller's root frame. These disambiguate repeated printed class names. */
+  readonly rowWords?: Matrix;
   /**
    * Classical symbols for unipotent-character rows; degenerate type D symbols keep their index.
    */

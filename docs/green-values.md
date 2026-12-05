@@ -929,3 +929,42 @@ one of these explicit scalar modes.
 The [bad-characteristic value inventory](oracles.md#split-f₄-actual-values-in-bad-characteristic)
 records complete exact fixtures, source-label translations and the scope of
 the independent Marcelo–Shinoda checks.
+
+## Ree F4 ordinary Green functions
+
+```js
+import { rootdatum, unipotentClasses, greenTable } from 'tschevie';
+
+const uc = unipotentClasses(rootdatum('2F4'));
+const green = greenTable(uc, { exact: true });
+console.log(uc.springerSeries.map((s) => s.localSystems.length).join(', '));
+console.log(green.scalar.length, green.columnNames.length);
+console.log(green.specialize(2).scalar[0][0].toBigInt().toString());
+```
+
+```text
+11, 1, 3, 1, 1, 1, 1
+11 19
+8775
+```
+
+Here Q=2t², t=2^m and m≥0. The eleven rows are the ordinary principal
+coset classes in CHEVIE order, and the nineteen columns are rational unipotent
+classes. `rowWords` records zero-based simple-reflection words in the caller's
+root frame. Use these words to identify rows: the printed name `8a` occurs twice.
+The first row has empty word and identity value
+(1+Q)(1+Q²)(1+Q³+Q⁶+Q⁹). At Q=2 the API retains the full group ²F₄(2),
+including its nineteen unipotent classes.
+
+`exact: true` retains the formal √(2Q) terms in
+`CyclotomicHalfPolynomial`, using the Phi₈ basis and v=√Q. All coefficients
+stay exact; valid Ree specializations return integers through `toBigInt()`.
+Class-size polynomials use rational coefficients in the field-size variable Q and
+retain `bigint` values after specialization. Field-aware calls accept Q=2,8,32,…;
+`specialize` validates the defining characteristic and odd Frobenius exponent.
+
+The class API exposes all seven Frobenius-stable Springer series, including
+the relative Suzuki B₂ series and singleton local systems. Generalized Ree
+Green blocks, ICC matrices and actual unipotent values have separate entries
+in the [coverage matrix](unipotent-data.md#coverage-matrix). The ordinary block
+uses the [shared solver](green-algorithm.md#ree-principal-normalization).

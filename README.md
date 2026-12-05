@@ -108,11 +108,12 @@ console.log(classes.springerSeries.map((s) => s.localSystems.length).join(', '))
 25, 1, 5, 1, 1, 1, 1
 ```
 
-Ree F₄ provides an exact integral Frobenius isogeny and unipotent class
-metadata for Q=2^(2m+1), including the full group at Q=2. Its
-[root-data guide](docs/root-data.md#ree-f4-isogeny) and
-[class guide](docs/unipotent-data.md#ree-f4-classes) explain the field parameter
-and twisted component indices.
+Ree F₄ provides an exact integral Frobenius isogeny, stable Springer metadata
+and ordinary Green functions for Q=2^(2m+1), including the full group at Q=2.
+The [root-data](docs/root-data.md#ree-f4-isogeny),
+[class](docs/unipotent-data.md#ree-f4-classes) and
+[Green guides](docs/green-values.md#ree-f4-ordinary-green-functions) explain
+field parameters, component indices and exact scalar choices.
 
 The [class guide](docs/unipotent-data.md#split-f₄-in-characteristics-two-and-three)
 explains component bases and row labels; the coverage tables distinguish this

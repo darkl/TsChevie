@@ -89,7 +89,7 @@ const providers = new WeakMap<UnipotentClasses, Family>();
  * the full input datum and ambient Frobenius remain on this class record.
  * Order-two and triality D twists retain stable geometric classes and include
  * characteristic-two Springer data. Each getter documents its available metadata.
- * Ree F4 supplies ten stable geometric classes and nineteen rational classes through a separate integral isogeny.
+ * Ree F4 supplies ten stable geometric classes, nineteen rational classes and seven stable Springer series through a separate integral isogeny.
  * Split F4 supplies characteristic-specific named classes, component groups, closures
  * and all generalized Springer series, including relative B2 in characteristic two.
  * Use unipotentClasses to reuse cached records; class queries use the family
@@ -293,6 +293,8 @@ export class UnipotentClasses {
    * 2_1 selects the nontrivial C2 system on F4(a2), and 2_3 the one on F4(a1).
    * Characteristic two has its own principal assignments and relative B2 series;
    * the F4(a3) sign singleton is retained when its component changes from S4 to S3.
+   * Ree F4 retains seven Frobenius-stable series, with integral relative Cartan frames,
+   * separate exceptional pullbacks, comparison signs and full geometric component indices.
    * Computed directly from the family's local-system correspondence.
    * @throws RangeError for G2 or other forms whose Springer metadata is unavailable.
    * @example unipotentClasses(rootdatum("sp", 4), 2).springerSeries.length; // 2
@@ -526,7 +528,7 @@ interface ValueTableLabels extends ValueRowParameters {
    */
   readonly rowPartitions: Matrix;
   /**
-   * Jordan partition of each rational class in classical types; empty for G2.
+   * Jordan partition of each rational class in classical types; empty for named exceptional classes.
    */
   readonly columnPartitions: Matrix;
   /**
@@ -688,6 +690,10 @@ function numericLabels(
   }
 
   const rowParameters: RowParameterFields = {};
+
+  if (table.rowWords !== undefined) {
+    rowParameters.rowWords = table.rowWords;
+  }
 
   if (table.rowSymbols) {
     rowParameters.rowSymbols = table.rowSymbols;
@@ -1043,6 +1049,9 @@ function exactValueTable(
  * Good-characteristic split F4 has 25 ordinary rows and the F4(a3) S4 sign
  * row, which is q^6 times that component character. Its ICC factors are shared.
  * Characteristic2/3 F4 Green tables use exact:true to retain C4/C3 component phases.
+ * Ree F4 returns the eleven ordinary principal coset rows with exact:true,
+ * retaining sqrt(2Q) coefficients at field size Q=2^(2m+1); rowWords distinguishes
+ * repeated printed class names and uses the caller's simple-root indices.
  * Columns are rational unipotent classes; rowNames, columnNames and classes identify both axes.
  * options.fieldSize selects a type A/Spin central-character branch without substituting q.
  * Type-D central-torus extensions use the connected-central quotient for table values

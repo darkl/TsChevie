@@ -57,4 +57,17 @@ describe('exact cyclotomic half-power coefficients', () => {
     expect(p.valuation).toBe(-0.5);
     expect(Object.isFrozen(p.coefficients)).toBe(true);
   });
+
+  it('absorbs positive sqrt(2) already represented by an eighth-root coefficient field', () => {
+    const root2 = CyclotomicNumber.rootOfUnity(8).add(CyclotomicNumber.rootOfUnity(8, -1));
+    expect(new CyclotomicRadicalValue(3, root2.mul(5), 2).toBigInt()).toBe(13n);
+    expect(new CyclotomicRadicalValue(root2.neg(), 1, 2).toBigInt()).toBe(0n);
+    const mixed = new CyclotomicRadicalValue(0, root2.add(CyclotomicNumber.rootOfUnity(3)), 2);
+    expect(mixed.radicand).toBe(1n);
+    expect(mixed.b.isZero).toBe(true);
+    expect(mixed.a.equals(root2.mul(CyclotomicNumber.rootOfUnity(3)).add(2))).toBe(true);
+    const separate = new CyclotomicRadicalValue(0, CyclotomicNumber.rootOfUnity(4), 2);
+    expect(separate.radicand).toBe(2n);
+    expect(separate.b.equals(CyclotomicNumber.rootOfUnity(4))).toBe(true);
+  });
 });

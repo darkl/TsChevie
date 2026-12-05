@@ -1,14 +1,19 @@
 // Ree F4 metadata follows MIT Chevie.jl src/Ucl.jl and tbl/weyl2f4.jl.
 // Meinolf Geck, Jean Michel; Copyright (C) 1998-2001 The Chevie Team.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import { freezeMatrix, integerInverse, multiply } from '../algebra/Matrix.js';
 import type { ReeFrobenius } from '../rootdata/ReeFrobenius.js';
 import { F4UnipotentFamily } from './F4Provider.js';
+import { reeF4CharacterNames, reeF4Restrictions } from './ReeF4Characters.js';
+import { ReeF4GreenProvider } from './ReeF4Green.js';
 import type { FiniteField } from './FiniteField.js';
 import type {
   ComponentFrobenius,
   UnipotentClass,
   UnipotentClassMetadata,
   UnipotentFamily,
+  SpringerSeries,
+  CentralCharacterValue,
 } from './UnipotentFamily.js';
 
 // The outer automorphism exchanges the two D8 reflections. Its twisted
@@ -83,6 +88,8 @@ export class ReeF4UnipotentFamily implements UnipotentFamily {
   /** Induced geometric closures and F-twisted rational-class labels. */
   readonly classMetadata: UnipotentClassMetadata;
   readonly #counts: readonly number[];
+  readonly #frobenius: ReeFrobenius;
+  #values: ReeF4GreenProvider | undefined;
 
   /**
    * Reuse characteristic-two F4 geometry and retain its ten Ree-stable classes.
@@ -90,6 +97,7 @@ export class ReeF4UnipotentFamily implements UnipotentFamily {
    * @throws RangeError if the paired split geometry is inconsistent with the Ree correspondence.
    */
   constructor(frobenius: ReeFrobenius) {
+    this.#frobenius = frobenius;
     const split = new F4UnipotentFamily(frobenius.W, 2);
     const keep = stableNames.map((name) =>
       split.geometricClasses.findIndex((c) => c.name === name),
@@ -131,8 +139,87 @@ export class ReeF4UnipotentFamily implements UnipotentFamily {
       }
     }
 
+    const basis = frobenius.W.components[0].indices.map((i) => frobenius.W.simpleroots[i]);
+    const principalPullback = freezeMatrix(
+      multiply(multiply(basis, frobenius.J), integerInverse(basis)),
+    );
+    const scalars: readonly CentralCharacterValue[] = Object.freeze([
+      Object.freeze({ order: 1, exponent: 0 }),
+      Object.freeze({ order: 1, exponent: 0 }),
+      Object.freeze({ order: 4, exponent: 1 }),
+      Object.freeze({ order: 8, exponent: 7 }),
+      Object.freeze({ order: 8, exponent: 1 }),
+      Object.freeze({ order: 1, exponent: 0 }),
+      Object.freeze({ order: 1, exponent: 0 }),
+    ]);
+    const springerSeries: readonly SpringerSeries[] = Object.freeze(
+      split.classMetadata.springerSeries!.map((series, i) => {
+        let rows = series.localSystems.map((_, j) => j);
+        let characterNames = series.characterNames!;
+        let twist: Pick<
+          SpringerSeries,
+          'relativeFrobenius' | 'relativeFrobeniusPullback' | 'greenSigns' | 'frobeniusScalars'
+        >;
+
+        if (i === 0) {
+          rows = [...reeF4Restrictions];
+          characterNames = reeF4CharacterNames;
+          twist = {
+            relativeFrobenius: Object.freeze([3, 2, 1, 0]),
+            relativeFrobeniusPullback: principalPullback,
+            greenSigns: Object.freeze(
+              rows.map((j): 1 | -1 => {
+                const [c, a] = series.localSystems[j];
+                // Preferred extensions are negative on A1+~A1 (3), C3(a1) (9),
+                // and the standard S3 character (a=1) on F4(a3) (10).
+                if (c === 3 || c === 9 || (c === 10 && a === 1)) {
+                  return -1;
+                }
+
+                return 1;
+              }),
+            ),
+          };
+        } else {
+          if (i === 2) {
+            rows = [3, 2, 1];
+            characterNames = Object.freeze(rows.map((j) => series.characterNames![j]));
+            twist = {
+              relativeFrobenius: Object.freeze([1, 0]),
+              relativeFrobeniusPullback: freezeMatrix([
+                [0, 1],
+                [2, 0],
+              ]),
+            };
+          } else {
+            twist = {};
+          }
+
+          twist = { ...twist, frobeniusScalars: Object.freeze(rows.map(() => scalars[i])) };
+        }
+
+        return Object.freeze({
+          ...series,
+          ...twist,
+          characterNames,
+          localSystems: Object.freeze(
+            rows.map((j) => {
+              const [c, a] = series.localSystems[j];
+              const support = keep.indexOf(c);
+              if (support < 0) {
+                throw new Error('Ree Springer support is not Frobenius-stable');
+              }
+
+              return Object.freeze([support, a] as const);
+            }),
+          ),
+        });
+      }),
+    );
+
     this.#counts = Object.freeze(counts);
     this.classMetadata = Object.freeze({
+      springerSeries,
       closureCovers: inducedCovers(split.classMetadata.closureCovers, keep),
       rationalClasses: Object.freeze(rationalClasses),
       rationalClassNames: Object.freeze(rationalClassNames),
@@ -166,12 +253,24 @@ export class ReeF4UnipotentFamily implements UnipotentFamily {
   }
 
   /**
-   * Report the value-table capability separately from the implemented Ree class metadata.
-   * @throws RangeError because Ree F4 Green and actual-value matrices are not implemented.
+   * Select ordinary Green operations while retaining separate generalized ICC and actual-value coverage.
+   * Construction is lazy; Springer metadata never requests a Green factorization.
+   * @throws RangeError for a supplied field outside the Ree characteristic-two branch.
    */
-  valueProvider(): never {
-    throw new RangeError(
-      'Ree F4 value tables are not yet available; class metadata is implemented',
+  valueProvider(field?: FiniteField): ReeF4GreenProvider {
+    if (field !== undefined) {
+      this.classMetadataAt(field);
+    }
+
+    this.#values ??= new ReeF4GreenProvider(
+      this.#frobenius,
+      this.geometricClasses,
+      this.classMetadata,
+      (value) => {
+        this.classMetadataAt(value);
+      },
     );
+
+    return this.#values;
   }
 }

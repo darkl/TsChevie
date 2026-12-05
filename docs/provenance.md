@@ -484,3 +484,13 @@ integer/basis conventions. Independent checks enumerate the D₈ outer-action
 orbits and compare selected mathematical fusion facts from Himstedt–Huang;
 no paper or raw parabolic/ordinary character table is transplanted. See the
 [Ree oracle inventory](oracles.md#ree-f4-isogeny-and-class-metadata).
+
+Ree F₄ ordinary Green inputs and preferred extensions follow the same public
+MIT `weyl2f4.jl`/`Ucl.jl` pin. The source notices accompany the normalized coset
+characters and reused component bases. The t-normalization, integral trace
+identities and conversion to the exact Phi₈ boundary are implemented from the
+stated algebraic identities; all block factorization remains in the existing
+shared Green kernel. The Julia exporter records complete source coefficients,
+its overlay and exact frame conventions. Independent Q=2 centralizer facts
+remain mathematical controls; the raw GAP table is kept outside Git. See the
+[ordinary Ree oracle inventory](oracles.md#ree-f4-springer-and-ordinary-green).

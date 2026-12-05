@@ -290,3 +290,38 @@ Character labels use the two runners of a beta set to compute the 2-core and
 2-quotient. CHEVIE's A₁ and relative C₂-to-B₂ label normalizations are retained.
 The full symbolic fixtures test these conventions independently of numeric
 specialization.
+
+## Ree principal normalization
+
+Ree F₄ uses Q=2t² and v=√Q=√2·t. Its preferred coset characters satisfy
+χᵢ=aᵢCᵢ, where Cᵢ is integral and aᵢ² is 1 or 2. The last three preferred
+rows have aᵢ=√2. For these rows the Springer dimension bᵢ is odd; it is even
+for the other rows. With A=diag(aᵢ), the family supplies the exact polynomial
+pairing M₀=A⁻¹MA⁻¹ in t to the existing shared solver. The input includes
+the factor 2¹² from v²⁴=2¹²t²⁴. No factorization or interpolation algorithm
+is duplicated for Ree groups. The interpolation bound is 48 in t: the
+normalized pairing has degree at most 24+24, and every Springer dimension
+is at most 24. The shared exact reconstruction certificate remains mandatory.
+
+The kernel normalizes X₀ diagonally by t^bᵢ. Recover the ordinary Green row
+transform with weights aᵢ²Cᵢ, then restore column i by
+(√2)^bᵢ/aᵢ=2^floor(bᵢ/2) and its preferred-extension comparison sign.
+For class sizes, restore both axes of Y₀ by the reciprocal column scales
+before expanding the trivial component row. Component-coset characters use
+full geometric row indices and F-twisted class weights. The D₈ packet has
+weights 1/2,1/4,1/4; the regular C₄ packet has four weights 1/4.
+
+Integral paired reflections compute det(I−t·wJ) by Newton identities for each
+CHEVIE class word. Tests independently expand these determinants and compare
+every coefficient with the pinned source. Reversing the determinant polynomial
+and scaling its kth coefficient by 4/2^k gives det(vI−wF), where F=J/√2.
+The graded regular factor divides the product of generalized degree factors
+(v²−1)(v⁶+1)(v⁸−1)(v¹²+1) exactly. The empty-word identity flag polynomial
+provides a separate normalization control.
+
+At the public boundary, replace t by √Q/√2 in every coefficient. Exact
+Phi₈ coordinates retain √2=ζ₈−ζ₈³ and half-integral Q exponents. Numeric
+specialization absorbs positive √2 into an existing eighth-root coefficient
+field, so the ordinary values are represented as integers at valid Ree fields.
+The [oracle guide](oracles.md#ree-f4-springer-and-ordinary-green) records
+fixtures, preferred row words and source-basis transport.
