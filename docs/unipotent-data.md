@@ -2,19 +2,22 @@
 
 `unipotentClasses` returns immutable geometric class records: a Jordan partition
 or exceptional label, class dimension, Springer-fiber dimension `dimBu`, and the
-order of the geometric centralizer component group. Split/unitary A, supported B/C/D forms
-and split F₄ also expose `springerSeries`, `closureCovers`, `rationalClasses` and
-`rationalClassNames`. The field-aware methods `springerSeriesAt(q)`,
-`rationalClassesAt(q)` and `rationalClassNamesAt(q)` select descent for split/unitary A,
-odd-characteristic Spin/half-spin, triality and split F₄. F₄ first selects its
-geometry by defining characteristic; split fields then fix its declared component
-basis. Spin retains its full geometric component groups and character/class
-indices while Frobenius selects stable series and rational representatives.
+order of the geometric centralizer component group. Split/unitary A, supported B/C/D forms,
+split F₄ and Ree F₄ also expose `springerSeries`, `closureCovers`, `rationalClasses`
+and `rationalClassNames`. The field-aware methods `springerSeriesAt(q)`,
+`rationalClassesAt(q)` and `rationalClassNamesAt(q)` select compatible Frobenius
+descent. Split F₄ first selects its geometry by defining characteristic; split
+fields then fix its declared component basis. Ree F₄ selects characteristic-two
+geometry and accepts field sizes Q=2^(2m+1). Spin retains its full geometric
+component groups and character/class indices while Frobenius selects stable
+series and rational representatives.
 Spin value tables expose their participating Springer row labels and field-selected
 columns; see [Spin values](green-values.md#spin-groups-in-odd-characteristic).
 Order-two type D cosets retain Frobenius-stable classes.
 Classical metadata is computed directly from partitions and Springer symbols;
-value-table calculations are deferred until requested. The [ICC guide](icc.md)
+exceptional providers supply their declared class and Springer bases.
+Split and Ree F₄ class queries read these records and component labels without
+constructing component character tables, Green factors or ICC matrices. The [ICC guide](icc.md)
 explains the independently available transition and pairing matrices for
 supported classical isogenies, central tori and type D twists, retaining geometric
 local-system indices and field-selected stable central series. The [coverage matrix](#coverage-matrix)
@@ -351,7 +354,8 @@ A Ree input selects characteristic two automatically. The ten stable geometric
 records reuse split characteristic-two F₄ data; the closure covers are induced
 on those stable classes. The record retains the original integral root datum
 in `group` and the exceptional isogeny in `frobeniusIsogeny`. Field-aware
-queries accept Q=2^(2m+1), including Q=2 for the full Ree group.
+queries take the field size Q=2^(2m+1), including Q=2 for the full Ree group.
+CHEVIE's Ree table parameter is v=√Q; pass Q to the public field-aware methods.
 
 F₄(a₂) retains its full geometric component D₈ and all five ordinary component
 class/character labels. Its outer Frobenius swaps the two reflections, giving

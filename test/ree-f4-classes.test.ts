@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
 import * as kernel from '../src/unipotent/GreenKernel.js';
+import { F4UnipotentFamily } from '../src/unipotent/F4Provider.js';
+import { ReeF4UnipotentFamily } from '../src/unipotent/ReeF4Provider.js';
 import {
   verifyReeF4Inventory,
   verifyReeF4Frobenius,
@@ -25,16 +27,28 @@ it('keeps ordinary root-datum coset validation strict', () => {
 });
 it('matches the independent Ree parabolic fusion packets and full-group Q=2 boundary', () =>
   verifyReeF4Fusion(api));
-it('reads Ree class metadata without building Green or ICC matrices', () => {
-  const solve = vi.spyOn(kernel, 'greenFactorization').mockImplementation(() => {
-    throw new Error('Unexpected Green factorization');
-  });
+it('reads frozen Ree class metadata without requesting split or twisted value providers', () => {
+  const blocked = (): never => {
+    throw new Error('Unexpected table construction');
+  };
+  const boundaries = [
+    vi.spyOn(kernel, 'greenFactorization').mockImplementation(blocked),
+    vi.spyOn(F4UnipotentFamily.prototype, 'valueProvider').mockImplementation(blocked),
+    vi.spyOn(ReeF4UnipotentFamily.prototype, 'valueProvider').mockImplementation(blocked),
+  ];
+
   try {
     const uc = new api.UnipotentClasses(api.rootdatum('2F4'));
     expect(uc.classes).toHaveLength(10);
     expect(uc.rationalClassNamesAt(8)).toHaveLength(19);
     expect(uc.closureCovers).toHaveLength(10);
-    expect(solve).not.toHaveBeenCalled();
+    expect(Object.isFrozen(uc.rationalClasses)).toBe(true);
+    expect(uc.rationalClasses.every(Object.isFrozen)).toBe(true);
+    expect(Object.isFrozen(uc.rationalClassNames)).toBe(true);
+
+    for (const boundary of boundaries) {
+      expect(boundary).not.toHaveBeenCalled();
+    }
   } finally {
     vi.restoreAllMocks();
   }

@@ -12,7 +12,7 @@ interface ReeF4CharacterData extends WeylCharacterData {
   readonly classWords: Matrix;
   readonly characterNames: readonly string[];
   readonly restrictions: readonly number[];
-  /** Squared factors a_i in chi_i=a_i*C_i; these are 1 or 2. */
+  /** Values a_i² for chi_i=a_i*C_i; each squared normalization factor is 1 or 2. */
   readonly characterNorms: readonly bigint[];
   readonly torusDeterminants: readonly LaurentPolynomial[];
 }

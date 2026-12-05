@@ -948,10 +948,11 @@ console.log(green.specialize(2).scalar[0][0].toBigInt().toString());
 8775
 ```
 
-Here Q=2t², t=2^m and m≥0. The eleven rows are the ordinary principal
-coset classes in CHEVIE order, and the nineteen columns are rational unipotent
-classes. `rowWords` records zero-based simple-reflection words in the caller's
-root frame. Use these words to identify rows: the printed name `8a` occurs twice.
+The public field parameter is Q=2^(2m+1), m≥0; CHEVIE's Ree table parameter
+is v=√Q. The shared solver uses the integral parameter t=2^m with Q=2t²
+internally. The eleven rows are the ordinary principal coset classes in CHEVIE
+order, and the nineteen columns are rational unipotent classes. `rowWords`
+records zero-based simple-reflection words in the caller's root frame. Use these words to identify rows: the printed name `8a` occurs twice.
 The first row has empty word and identity value
 (1+Q)(1+Q²)(1+Q³+Q⁶+Q⁹). At Q=2 the API retains the full group ²F₄(2),
 including its nineteen unipotent classes.

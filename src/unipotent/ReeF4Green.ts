@@ -7,7 +7,7 @@ import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
 import { CyclotomicHalfPolynomial } from '../algebra/CyclotomicHalfPolynomial.js';
 import { CyclotomicNumber } from '../algebra/CyclotomicNumber.js';
 import type { ReeFrobenius } from '../rootdata/ReeFrobenius.js';
-import { f4ComponentCharacters } from './F4Components.js';
+import { f4ComponentCharacters, f4ComponentTerms } from './F4Components.js';
 import type { FiniteField } from './FiniteField.js';
 import { polynomialCombination, transformGreenRows } from './GreenKernel.js';
 import { reeF4CharacterData } from './ReeF4Characters.js';
@@ -90,23 +90,17 @@ export class ReeF4GreenProvider extends RationalValueProvider {
     support: number,
     representative: number,
   ): ValuePolynomial {
-    const component = f4ComponentCharacters(this.geometry[support]);
     const terms: (readonly [ValuePolynomial, Rational])[] = [];
 
-    for (const [i, [c, a]] of this.metadata.springerSeries![0].localSystems.entries()) {
-      if (c !== support) {
-        continue;
-      }
-
-      const index = component.geometricCharacterIndices.indexOf(a);
-      if (index < 0) {
-        throw new Error('Ree principal component character is not Frobenius-stable');
-      }
-
+    for (const [i, weight] of f4ComponentTerms(
+      this.geometry[support],
+      this.metadata.springerSeries![0].localSystems,
+      support,
+      representative,
+    )) {
       // Only integral component characters occur in the principal block.
       // The D8 two-dimensional extension belongs to the deferred B2 block.
-      const weight = component.characters[index][representative].toRational();
-      terms.push([row[i], weight]);
+      terms.push([row[i], weight.toRational()]);
     }
 
     return polynomialCombination(terms);

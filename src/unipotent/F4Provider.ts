@@ -7,6 +7,7 @@ import { freezeMatrix, type Matrix } from '../algebra/Matrix.js';
 import { cartanmat } from '../coxeter/CartanFamilies.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import { validateCharacteristic, type FiniteField } from './FiniteField.js';
+import { f4RationalClassData } from './F4Components.js';
 import { F4GreenProvider } from './F4Green.js';
 import type { ICCSeriesData } from './ICCTypes.js';
 import type {
@@ -437,23 +438,8 @@ export class F4UnipotentFamily implements UnipotentFamily {
     const data = characteristicData.get(characteristic) ?? goodData;
 
     this.geometricClasses = Object.freeze(data.classes.map((c) => geometricClass(group, c)));
-    this.#counts = Object.freeze(this.geometricClasses.map((c) => c.componentClassNames!.length));
-
-    const rationalClasses: (readonly [number, number])[] = [];
-    const rationalClassNames: string[] = [];
-
-    for (const [c, record] of this.geometricClasses.entries()) {
-      for (const [a, label] of record.componentClassNames!.entries()) {
-        rationalClasses.push(Object.freeze([c, a] as const));
-        let name = record.name;
-
-        if (a !== 0) {
-          name += `_(${label})`;
-        }
-
-        rationalClassNames.push(name);
-      }
-    }
+    const rational = f4RationalClassData(this.geometricClasses);
+    this.#counts = rational.counts;
 
     const indices = component.indices;
     const series: readonly SpringerSeries[] = Object.freeze(
@@ -476,8 +462,8 @@ export class F4UnipotentFamily implements UnipotentFamily {
       closureCovers: Object.freeze(
         data.classes.map(([, , , covers]) => Object.freeze([...covers])),
       ),
-      rationalClasses: Object.freeze(rationalClasses),
-      rationalClassNames: Object.freeze(rationalClassNames),
+      rationalClasses: rational.rationalClasses,
+      rationalClassNames: rational.rationalClassNames,
     });
     Object.freeze(this);
   }

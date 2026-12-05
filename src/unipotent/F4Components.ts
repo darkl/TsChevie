@@ -2,7 +2,7 @@
 // Meinolf Geck, Jean Michel; Copyright (C) 1994-2012 The Chevie Team.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { CyclotomicNumber } from '../algebra/CyclotomicNumber.js';
-import type { UnipotentClass } from './UnipotentFamily.js';
+import type { SpringerSeries, UnipotentClass } from './UnipotentFamily.js';
 
 interface IntegralComponentCharacters {
   readonly classSizes: readonly bigint[];
@@ -68,9 +68,92 @@ const integralComponents: ReadonlyMap<number, IntegralComponentCharacters> = new
 
 /** Exact component or component-coset characters in their declared geometric row basis. */
 export interface F4ComponentCharacters {
+  /** Ordinary or F-twisted component-class sizes, summing to |A(u)|. */
   readonly classSizes: readonly bigint[];
+  /** Rows follow geometricCharacterIndices; columns follow the declared component-class labels. */
   readonly characters: readonly (readonly CyclotomicNumber[])[];
+  /** Full geometric local-system indices, including the preferred Ree D8 order 3,2,1. */
   readonly geometricCharacterIndices: readonly number[];
+}
+
+/** Frozen component-column data shared by split and Ree F4 class providers. */
+export interface F4RationalClassData {
+  /** Number of rational columns for each geometric class. */
+  readonly counts: readonly number[];
+  /** Geometric class index and component-class index for every rational column. */
+  readonly rationalClasses: readonly (readonly [number, number])[];
+  /** Bala-Carter labels, with a component suffix after the first representative. */
+  readonly rationalClassNames: readonly string[];
+}
+
+/**
+ * Enumerate split or F-twisted component columns in geometric-class order.
+ * The first representative keeps the geometric name; subsequent names append
+ * the declared component label. Reads labels alone, leaving character tables
+ * and Green/ICC factors lazy. Every returned array and index pair is frozen.
+ */
+export function f4RationalClassData(geometry: readonly UnipotentClass[]): F4RationalClassData {
+  const counts: number[] = [];
+  const rationalClasses: (readonly [number, number])[] = [];
+  const rationalClassNames: string[] = [];
+
+  for (const [c, record] of geometry.entries()) {
+    const names = record.componentFrobenius?.twistedClassNames ?? record.componentClassNames!;
+    counts.push(names.length);
+
+    for (const [a, label] of names.entries()) {
+      rationalClasses.push(Object.freeze([c, a] as const));
+      let name = record.name;
+
+      if (a !== 0) {
+        name += `_(${label})`;
+      }
+
+      rationalClassNames.push(name);
+    }
+  }
+
+  return Object.freeze({
+    counts: Object.freeze(counts),
+    rationalClasses: Object.freeze(rationalClasses),
+    rationalClassNames: Object.freeze(rationalClassNames),
+  });
+}
+
+/** A local-system row index paired with its value on one component representative. */
+export type F4ComponentTerm = readonly [localSystemIndex: number, characterValue: CyclotomicNumber];
+
+/**
+ * Select the local systems supported on one geometric class and evaluate their
+ * component characters at representative. The input pairs retain full geometric
+ * character indices; a twisted component uses its preferred-extension row order.
+ * Returned row indices address the supplied Springer localSystems array.
+ * @throws RangeError when a requested geometric character is not Frobenius-stable.
+ */
+export function f4ComponentTerms(
+  support: UnipotentClass,
+  localSystems: SpringerSeries['localSystems'],
+  geometricClassIndex: number,
+  representative: number,
+): readonly F4ComponentTerm[] {
+  const component = f4ComponentCharacters(support);
+  const terms: F4ComponentTerm[] = [];
+
+  for (const [i, [c, a]] of localSystems.entries()) {
+    if (c !== geometricClassIndex) {
+      continue;
+    }
+
+    const row = component.geometricCharacterIndices.indexOf(a);
+
+    if (row < 0) {
+      throw new RangeError('F4 component character is not Frobenius-stable');
+    }
+
+    terms.push(Object.freeze([i, component.characters[row][representative]] as const));
+  }
+
+  return Object.freeze(terms);
 }
 
 const componentCache = new Map<number, F4ComponentCharacters>();

@@ -91,33 +91,35 @@ Complete value tables grow rapidly with rank.
 
 Split F₄ provides class metadata, standalone character records, generalized
 Green functions, ICC tables and actual unipotent values in every characteristic.
-Green and actual-value tables in characteristics 2 and 3 use
-`{ exact: true }` for their roots of unity. Pass the defining prime to select
-the characteristic-specific components and classes:
+Pass the defining prime to `unipotentClasses` to select characteristic-specific
+geometry, and use `{ exact: true }` for Green and actual-value tables in
+characteristics 2 and 3. The [class guide](docs/unipotent-data.md#split-f₄-in-characteristics-two-and-three)
+explains its component bases and Springer labels.
+
+Ree F₄ provides an integral Frobenius isogeny, stable Springer metadata and
+ordinary Green functions for field sizes Q=2^(2m+1). For example, compute the
+identity flag count at Q=8:
 
 ```js
-import { rootdatum, unipotentClasses } from 'tschevie';
+import { rootdatum, greenTable } from 'tschevie';
 
-const classes = unipotentClasses(rootdatum('F4'), 2);
-console.log(classes.classes.length, classes.rationalClassNamesAt(4).length);
-console.log(classes.springerSeries.map((s) => s.localSystems.length).join(', '));
+const Q = 8;
+const green = greenTable(rootdatum('2F4'), { exact: true });
+console.log(green.scalar.length, green.columnNames.length);
+console.log(green.specialize(Q).scalar[0][0].toBigInt().toString());
 ```
 
 ```text
-20 35
-25, 1, 5, 1, 1, 1, 1
+11 19
+78671025225
 ```
 
-Ree F₄ provides an exact integral Frobenius isogeny, stable Springer metadata
-and ordinary Green functions for Q=2^(2m+1), including the full group at Q=2.
-The [root-data](docs/root-data.md#ree-f4-isogeny),
-[class](docs/unipotent-data.md#ree-f4-classes) and
-[Green guides](docs/green-values.md#ree-f4-ordinary-green-functions) explain
-field parameters, component indices and exact scalar choices.
-
-The [class guide](docs/unipotent-data.md#split-f₄-in-characteristics-two-and-three)
-explains component bases and row labels; the coverage tables distinguish this
-metadata from each family's character, ICC and value-table support.
+The public API takes the field size Q; CHEVIE's Ree table parameter is v=√Q.
+`exact: true` retains the formal square-root coefficients. The [Ree Green guide](docs/green-values.md#ree-f4-ordinary-green-functions)
+explains row words, specialization and the full-group boundary at Q=2; the
+[root-data](docs/root-data.md#ree-f4-isogeny) and
+[class guides](docs/unipotent-data.md#ree-f4-classes) describe its Frobenius and
+component indices.
 
 - [Unipotent classes](docs/unipotent-data.md): geometric records, Springer metadata,
   closure covers and field-aware rational labels.

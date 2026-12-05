@@ -6,14 +6,22 @@ Springer, closure and rational-class metadata. Value entry points request
 `valueProvider()` to obtain table operations and validate their supported domain.
 Weyl character matrices and the polynomial solver are evaluated on demand.
 
-| Provider                                     | Class capability                                                                      | Table capability                                                                                                                                                                                                                   |
-| -------------------------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `TypeAProvider.ts`                           | Geometric records for split isogenies                                                 | Split values across isogenies via the common cyclic-component assembly; A₁ retains the C₁ adapter                                                                                                                                  |
-| `UnitaryProvider.ts`                         | Geometric type-A records retaining the actual isogeny                                 | Unitary conventions for the common cyclic-component assembly                                                                                                                                                                       |
-| `ClassicalBCProvider.ts`, `TypeDProvider.ts` | Checked B/C/D Springer, closure and rational-class data                               | Split B/C/D across isogenies in characteristic 2; connected-center and Sp values in odd characteristic; order-two D Green in characteristic 2, unipotent values at ranks 4–8, and SO/connected-center values in odd characteristic |
-| `TrialityProvider.ts`                        | Stable D₄ classes, Springer, closure and rational labels for supported triality forms | Both value APIs in odd and even characteristic; characteristic-two rank-zero cuspidal series retained                                                                                                                              |
-| `SpinProvider.ts`                            | Odd-characteristic semisimple Spin/half-spin geometry and closures                    | Split Spin B, split/order-two Spin D, and half-spin via `SpinValues.ts`, using field-selected Clifford components and faithful Springer series                                                                                     |
-| G₂ providers                                 | Characteristic-specific geometric records                                             | Rational or Q(ζ₃) values, with the required residue branch                                                                                                                                                                         |
+| Provider                                     | Class capability                                                                          | Table capability                                                                                                                                                                                                                   |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TypeAProvider.ts`                           | Geometric records for split isogenies                                                     | Split values across isogenies via the common cyclic-component assembly; A₁ retains the C₁ adapter                                                                                                                                  |
+| `UnitaryProvider.ts`                         | Geometric type-A records retaining the actual isogeny                                     | Unitary conventions for the common cyclic-component assembly                                                                                                                                                                       |
+| `ClassicalBCProvider.ts`, `TypeDProvider.ts` | Checked B/C/D Springer, closure and rational-class data                                   | Split B/C/D across isogenies in characteristic 2; connected-center and Sp values in odd characteristic; order-two D Green in characteristic 2, unipotent values at ranks 4–8, and SO/connected-center values in odd characteristic |
+| `TrialityProvider.ts`                        | Stable D₄ classes, Springer, closure and rational labels for supported triality forms     | Both value APIs in odd and even characteristic; characteristic-two rank-zero cuspidal series retained                                                                                                                              |
+| `SpinProvider.ts`                            | Odd-characteristic semisimple Spin/half-spin geometry and closures                        | Split Spin B, split/order-two Spin D, and half-spin via `SpinValues.ts`, using field-selected Clifford components and faithful Springer series                                                                                     |
+| `F4Provider.ts`                              | Characteristic-specific geometric classes, Springer series, closures and component labels | Generalized Green, ICC and actual values through `F4Green.ts`, retaining exact C₃/C₄ phases in bad characteristic                                                                                                                  |
+| `ReeF4Provider.ts`                           | Ree-stable characteristic-two classes, component descent and Springer series              | Ordinary principal Green functions through `ReeF4Green.ts`, with integral interpolation in t=2^m and field size Q=2t²                                                                                                              |
+| G₂ providers                                 | Characteristic-specific geometric records                                                 | Rational or Q(ζ₃) values, with the required residue branch                                                                                                                                                                         |
+
+`F4Components.ts` enumerates rational columns once from ordinary or twisted
+component labels. Both F₄ class providers use its frozen names, index pairs and
+counts without constructing component characters. Green assembly separately
+uses the same geometric-character indexing, including Ree D₈ preferred extensions;
+split cyclotomic and Ree integral-parameter arithmetic remain in their providers.
 
 At the A₁=C₁ boundary, `TypeARankOneValues.ts` uses the C₁ Springer input for
 generalized Green rows and the existing type-A computation for unipotent rows.
@@ -41,8 +49,9 @@ full Frobenius. Each semisimple quotient uses its existing lazy class
 provider and the shared Green solver.
 
 `GreenKernel.ts` contains the exact pairing, block factorization and interpolation
-shared by split A/B/C/D and supported A/D twists. Family providers supply partitions or symbols, Springer
-correspondences, relative Weyl data and labels.
+shared by split A/B/C/D/F₄, supported A/D twists and the ordinary Ree F₄ block.
+Family providers supply partitions or symbols, Springer correspondences,
+relative Weyl data and labels.
 `TypeAFactorization.ts` caches one split-A mathematical decomposition per natural
 representation degree. `TypeAValues.ts` applies its Green transform lazily and
 shares X and class sizes with existing value consumers. `TypeAICC.ts` obtains

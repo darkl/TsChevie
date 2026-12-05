@@ -11,7 +11,7 @@ import { CyclotomicLaurentPolynomial } from '../algebra/CyclotomicLaurentPolynom
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import { iccFieldBranch } from './ClassicalICC.js';
 import { f4CharacterData } from './F4Characters.js';
-import { f4ComponentCharacters } from './F4Components.js';
+import { f4ComponentCharacters, f4ComponentTerms } from './F4Components.js';
 import { f4UnipotentCharacterData } from './F4UnipotentCharacters.js';
 import type { FiniteField } from './FiniteField.js';
 import { transformRows, type WeylCharacterData } from './GreenKernel.js';
@@ -161,15 +161,15 @@ export class F4GreenProvider extends RationalValueProvider {
     support: number,
     representative: number,
   ): CyclotomicHalfPolynomial {
-    const characters = f4ComponentCharacters(this.geometry[support]).characters;
     let value = CyclotomicHalfPolynomial.of(ZERO);
 
-    for (const [i, [c, chi]] of systems.entries()) {
-      if (c === support) {
-        value = value.add(
-          CyclotomicHalfPolynomial.of(row[i]).scale(characters[chi][representative]),
-        );
-      }
+    for (const [i, weight] of f4ComponentTerms(
+      this.geometry[support],
+      systems,
+      support,
+      representative,
+    )) {
+      value = value.add(CyclotomicHalfPolynomial.of(row[i]).scale(weight));
     }
 
     return value;

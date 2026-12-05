@@ -3,6 +3,7 @@
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { freezeMatrix, integerInverse, multiply } from '../algebra/Matrix.js';
 import type { ReeFrobenius } from '../rootdata/ReeFrobenius.js';
+import { f4RationalClassData } from './F4Components.js';
 import { F4UnipotentFamily } from './F4Provider.js';
 import { reeF4CharacterNames, reeF4Restrictions } from './ReeF4Characters.js';
 import { ReeF4GreenProvider } from './ReeF4Green.js';
@@ -119,25 +120,7 @@ export class ReeF4UnipotentFamily implements UnipotentFamily {
       }),
     );
 
-    const rationalClasses: (readonly [number, number])[] = [];
-    const rationalClassNames: string[] = [];
-    const counts: number[] = [];
-
-    for (const [i, c] of this.geometricClasses.entries()) {
-      const names = c.componentFrobenius?.twistedClassNames ?? c.componentClassNames!;
-      counts.push(names.length);
-
-      for (const [a, label] of names.entries()) {
-        rationalClasses.push(Object.freeze([i, a] as const));
-        let name = c.name;
-
-        if (a !== 0) {
-          name += `_(${label})`;
-        }
-
-        rationalClassNames.push(name);
-      }
-    }
+    const rational = f4RationalClassData(this.geometricClasses);
 
     const basis = frobenius.W.components[0].indices.map((i) => frobenius.W.simpleroots[i]);
     const principalPullback = freezeMatrix(
@@ -217,12 +200,12 @@ export class ReeF4UnipotentFamily implements UnipotentFamily {
       }),
     );
 
-    this.#counts = Object.freeze(counts);
+    this.#counts = rational.counts;
     this.classMetadata = Object.freeze({
       springerSeries,
       closureCovers: inducedCovers(split.classMetadata.closureCovers, keep),
-      rationalClasses: Object.freeze(rationalClasses),
-      rationalClassNames: Object.freeze(rationalClassNames),
+      rationalClasses: rational.rationalClasses,
+      rationalClassNames: rational.rationalClassNames,
     });
     Object.freeze(this);
   }

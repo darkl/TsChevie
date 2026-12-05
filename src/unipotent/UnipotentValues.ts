@@ -201,7 +201,8 @@ export class UnipotentClasses {
   }
 
   /**
-   * Frobenius-stable generalized Springer series over F_q for split/unitary A, odd-characteristic Spin/half-spin, triality and split F4.
+   * Frobenius-stable generalized Springer series over a compatible finite field.
+   * Supports split/unitary A, odd-characteristic Spin/half-spin, triality and split/Ree F4.
    * The full geometric record and component-character indices are retained;
    * a central character of order d survives when d divides q-1 (split) or q+1 (unitary).
    * q is a prime power compatible with this record's defining characteristic.
@@ -212,6 +213,8 @@ export class UnipotentClasses {
    * component basis and recorded odd/characteristic-two branch.
    * Split F4 keeps a fixed component basis within each recorded defining characteristic;
    * its generic record uses good data and its p=2,3 records include the extra Springer series.
+   * Ree F4 retains all seven stable series and takes the field size Q=2^(2m+1),
+   * rather than CHEVIE's square-root parameter, for this method's q argument.
    * Construction uses the family correspondence independently of Green and ICC matrices.
    * @throws RangeError for invalid fields or a family without field-aware metadata.
    * @example unipotentClasses(rootdatum("sl", 4), 3).springerSeriesAt(3).length; // 2
@@ -236,8 +239,9 @@ export class UnipotentClasses {
    * For C_a use d=gcd(a,q-1) in split A and d=gcd(a,q+1) in unitary A.
    * Powers 0 through d-1 represent the Frobenius quotient; stable character
    * exponents are multiples of a/d. The geometric groups stay unchanged on classes.
-   * Split F4 uses the full ordinary component-class indices.
-   * q is a prime power compatible with the recorded characteristic.
+   * Split F4 uses the full ordinary component-class indices. Ree F4 uses its
+   * declared F-twisted component indices, distinct from full geometric character indices.
+   * q is a prime power compatible with the recorded characteristic; Ree F4 takes Q=2^(2m+1).
    * @throws RangeError for invalid fields or a family without field-aware metadata.
    * @example unipotentClasses(rootdatum("sl", 4), 3).rationalClassesAt(3).slice(-2); // [[4,0],[4,1]]
    * @example unipotentClasses(rootdatum("su", 4), 5).rationalClassesAt(5).slice(-2); // [[4,0],[4,1]]
@@ -257,15 +261,17 @@ export class UnipotentClasses {
   }
 
   /**
-   * Rational-class labels over F_q for split/unitary A, odd-characteristic Spin/half-spin, triality and split F4, parallel to rationalClassesAt(q).
+   * Rational-class labels over F_q, parallel to rationalClassesAt(q).
+   * Supports split/unitary A, odd-characteristic Spin/half-spin, triality and split/Ree F4.
    * Type-A suffixes label the effective cyclic Frobenius quotient; geometric
    * componentClassNames continue to label the full C_a. For an effective C2,
    * (11) labels the identity coset and (2) its nonidentity coset.
    * Spin and half-spin use normalized Clifford labels 1,z and lift(...);
    * Spin D also records omega,z*omega. For an outer C4 action the retained
    * representatives 1,omega have full class indices 0,2.
-   * F4 leaves the identity component class unsuffixed and uses _(...) with its other declared component labels.
-   * q is a prime power compatible with the recorded characteristic.
+   * F4 leaves the first component representative unsuffixed and appends _(...)
+   * for the other declared ordinary or Ree-twisted component labels.
+   * q is a prime power compatible with the recorded characteristic; Ree F4 takes Q=2^(2m+1).
    * @throws RangeError for invalid fields or a family without field-aware metadata.
    * @example unipotentClasses(rootdatum("spin", 5), 3).rationalClassNamesAt(9).slice(-2); // ["5(1)","5(z)"]
    * @example unipotentClasses(rootdatum("sl", 3), 7).rationalClassNamesAt(7).slice(-3); // ["3(1)","3(E3)","3(E3^2)"]
@@ -283,7 +289,7 @@ export class UnipotentClasses {
   }
 
   /**
-   * Generalized Springer catalog for split/unitary A, supported B/C/D forms, D twists and split F4.
+   * Generalized Springer catalog for split/unitary A, supported B/C/D forms, D twists and split/Ree F4.
    * Each series lists its relative Cartan matrix, cuspidal Levi, central character and
    * local systems in relative Weyl-character order (preferred extensions for twisted D).
    * relativeFrobenius records the forward permutation on relative simple roots. All indices are zero based.
@@ -316,7 +322,7 @@ export class UnipotentClasses {
    * immediately contain class i. Indices refer to classes, and each row is sorted.
    * Characteristic-two epsilon parameters and distinct very-even classes are retained.
    * Available for split/unitary A and supported B/C/D forms, including odd Spin and half-spin,
-   * and for split F4.
+   * and for split/Ree F4. Ree covers are induced on Frobenius-stable geometric classes.
    * The order is on geometric classes.
    * @throws RangeError for G2 or other forms whose closure metadata is unavailable.
    * @example unipotentClasses(rootdatum("sp", 4), 2).closureCovers.length; // 5
@@ -1038,7 +1044,9 @@ function exactValueTable(
 }
 
 /**
- * Compute generalized Green functions as exact rational Laurent polynomials in q.
+ * Compute generalized Green functions as exact Laurent polynomials in the field-size variable.
+ * The default overload has rational coefficients and integral q powers; squareRoots:true
+ * retains half-powers and exact:true also retains cyclotomic coefficients.
  * A root datum selects the isogeny; a coset also selects Frobenius. A Coxeter input
  * uses its adjoint datum. An explicit UnipotentClasses record fixes the characteristic.
  * Use unipotentClasses(G, 2)
@@ -1058,9 +1066,6 @@ function exactValueTable(
  * and class sizes; uc retains the original root datum and full Frobenius coset.
  * Odd-characteristic half-spin values inflate from PSO, retaining the quotient
  * rational-class splitting and any kernel-preserving D4 diagram action.
- * Split F4 in good characteristic has 37 character rows and 26 rational columns.
- * Its nonuniform S4 sign on F4(a3) survives the transpose Fourier transform;
- * select those named rows by rowNames or use standalone character parameters.
  * G2 options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.
  * @throws RangeError for half-integral Sp/SL2 entries (request squareRoots:true),
  * nonrational type A/Spin Green entries (request exact:true), unsupported input,
@@ -1120,6 +1125,9 @@ export function greenTable(
  * its half-spin kernel; the spin-node interchange must preserve the integral lattice.
  * Split F4 uses the defining-characteristic record: C3 regular phases in p=3
  * and C4 phases with the additional relative B2 series in p=2.
+ * Ree F4 returns eleven ordinary rows on nineteen rational classes; fieldSize
+ * and specialize take Q=2^(2m+1), while coefficients use v=sqrt(Q) in Phi_8.
+ * rowWords gives the zero-based coset words, distinguishing duplicate printed names.
  * Each scalar's toCanonical(order) returns sparse integer exponents in v=sqrt(q),
  * with rational coordinates in the chosen Phi_order power basis. The order must
  * be a multiple of every represented coefficient order.
@@ -1131,6 +1139,7 @@ export function greenTable(
  * @example greenTable(rootdatum("spin-", 10), {exact:true, fieldSize:3}).columnNames.length; // 34
  * @example greenTable(rootdatum("spin", 9), {exact:true}).columnNames.length; // 26
  * @example greenTable(rootdatum("halfspin", 8), {exact:true}).columnNames.length; // 18
+ * @example greenTable(rootdatum("2F4"), {exact:true}).specialize(8).scalar[0][0].toBigInt(); // 78671025225n
  */
 export function greenTable(
   input: ValueInput,
