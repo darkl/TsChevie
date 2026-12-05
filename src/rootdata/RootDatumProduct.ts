@@ -10,7 +10,6 @@ export type RootDatumFactor = RootDatum | RootDatumCoset | ReeFrobenius;
 /**
  * An explicit product of integral root data with factor-preserving Frobenius.
  * Each ordinary factor has pullback qF; a Ree factor has its own integral tJ.
- * This keeps mixed exceptional/ordinary products separate from ordinary finite-order cosets.
  */
 export class RootDatumProduct {
   /** Ordered, flattened factors; their character lattices form an integral direct sum. */
@@ -55,9 +54,10 @@ export class RootDatumProduct {
   }
 
   /**
-   * Return the block-diagonal integral character-row pullback at positive integer q.
-   * Ree factors additionally require q=2^(2m+1); other field restrictions belong to their APIs.
-   * @throws RangeError for nonpositive/unsafe q or a Ree-incompatible field size.
+   * Return the block-diagonal character-row pullback at a positive integer field size q.
+   * Ordinary factors contribute qF and Ree factors contribute tJ for q=2t², t=2^m.
+   * Entries remain exact bigint values; each factor API checks its additional field conditions.
+   * @throws RangeError for a nonpositive/unsafe q or a Ree-incompatible field size.
    */
   pullback(fieldSize: number | bigint): ReePullbackMatrix {
     const q = integer(fieldSize);
@@ -107,7 +107,10 @@ export class RootDatumProduct {
 
 /**
  * Form an explicit direct product in factor order, preserving each integral lattice and Frobenius.
- * All unipotent APIs compose the corresponding supported factor capabilities.
+ * Nested explicit products flatten in order. Class, character, Green, value and ICC APIs
+ * compose the supported factor operations, with the last factor varying fastest.
+ * Tables accept exact:true for cyclotomic coefficients and half-integral q powers.
+ * @throws RangeError for an empty product or an input without a supported root-data Frobenius.
  * @example directProduct(rootdatum('sl',2),rootdatum('sl',2)).W.semisimpleRank; // 2
  */
 export function directProduct(

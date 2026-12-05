@@ -6,21 +6,19 @@ import { CyclotomicHalfPolynomial } from '../algebra/CyclotomicHalfPolynomial.js
 import { ONE } from '../algebra/LaurentPolynomial.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
-import { directProduct } from '../rootdata/RootDatumProduct.js';
 import { rootdatum } from '../rootdata/RootDatumConstructors.js';
 import type { HarishChandraData } from './HarishChandraTypes.js';
 import { schurProduct } from './LittlewoodRichardson.js';
 import { typeAFrobeniusAction } from './TypeAFrobenius.js';
 import { typeAOrderProduct } from './TypeAProducts.js';
 import { typeAStandardLevi } from './TypeALevi.js';
-import { unipotentCharacters } from './UnipotentCharacters.js';
-import type { PartitionCharacterParameter, UnipotentCharacter } from './UnipotentCharacterTypes.js';
+import { typeALeviCharacterBasis, typeAPartitionCharacters } from './TypeALeviCharacters.js';
 
 /**
  * Type-A standard Levi data in the caller's paired lattice and simple-root frame.
  * Central isogenies preserve this unipotent partition basis. The product API
- * supplies its character records; it does not identify a coupled Levi lattice
- * with a direct product of root data. Actual Levi roots/coroots stay on the result.
+ * supplies its character basis. The result retains the actual paired Levi lattice,
+ * including any central quotient coupling its components.
  */
 export function typeAHarishChandraData(
   group: RootDatum,
@@ -32,9 +30,9 @@ export function typeAHarishChandraData(
   }
 
   const { levi, chain, blockSizes: sizes, blockRoots: roots } = typeAStandardLevi(group, indices);
-  const basis = unipotentCharacters(directProduct(...sizes.map((n) => rootdatum('gl', n))));
+  const basis = typeALeviCharacterBasis(sizes.map((n) => rootdatum('gl', n)));
   const leviCharacters = Object.freeze(
-    basis.characters.map((c) =>
+    basis.map((c) =>
       Object.freeze({
         ...c,
         degree: c.degree.toRationalPolynomial(),
@@ -42,16 +40,7 @@ export function typeAHarishChandraData(
       }),
     ),
   );
-  const ambient = unipotentCharacters(coset ?? group);
-  const groupCharacters = Object.freeze(
-    ambient.characters.map((c): UnipotentCharacter<PartitionCharacterParameter> => {
-      if (c.parameter.kind !== 'partition') {
-        throw new Error('Split type-A character parameters must be partitions');
-      }
-
-      return Object.freeze({ ...c, parameter: c.parameter });
-    }),
-  );
+  const groupCharacters = typeAPartitionCharacters(coset ?? group);
   const scalar = Object.freeze(
     leviCharacters.map((c) => {
       const factors = c.parameter.factors.map((p) => {

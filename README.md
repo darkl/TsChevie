@@ -45,50 +45,64 @@ and regular unipotent classes. The first Green row corresponds to the split
 torus; the first unipotent-character row is Steinberg. These symbolic entries
 are exact polynomials in q; specialization returns `bigint` values.
 
-ICC matrices express intersection-cohomology functions in the local-system basis.
-Select a Springer series and its finite-field branch while keeping q symbolic:
-
-```js
-import { rootdatum, iccTable } from 'tschevie';
-
-const icc = iccTable(rootdatum('su', 6), 1, { fieldSize: 3 });
-console.log(icc.rowNames.join(', '));
-console.log(icc.scalar[0][1].toString());
-console.log(icc.specialize(9).scalar[0][1]);
-```
-
-```text
-222^(11), 42^(11), 6^(-1)
--q^3 + q^2
--648n
-```
-
-The record contains the transition matrix `scalar` and pairing matrices `L` and
-`omega`. `fieldSize` selects the stable Springer series; `specialize` evaluates
-the polynomials. The [ICC guide](docs/icc.md) explains indexing and normalization.
-
-Supported direct products reuse factor APIs with exact tensor coefficients and
-factorwise Frobenius descent. `directProduct` retains each original factor;
-see the [product guide](docs/products.md) for indexing and a tested SL₂×SL₂ example.
-
 ## Public namespaces
 
 Import the complete API from `tschevie`, or choose a subpath. Each namespace
 includes ESM exports and TypeScript declarations with editor documentation.
 
-| Namespace            | Main APIs and computations                                                                      |
-| -------------------- | ----------------------------------------------------------------------------------------------- |
-| `tschevie`           | Complete public API                                                                             |
-| `tschevie/coxeter`   | `Coxeter`, `bruhat`: finite Coxeter groups, roots and words                                     |
-| `tschevie/rootdata`  | `rootdatum`, `directProduct`, `spets`, `ReeFrobenius`: paired lattices and Frobenius            |
-| `tschevie/unipotent` | `unipotentClasses`, `unipotentCharacters`: geometric, Springer and character metadata           |
-| `tschevie/unipotent` | `iccTable`, `greenTable`, `unipotentValues`: exact ICC matrices and value tables                |
-| `tschevie/unipotent` | `harishChandraInduction`, `lusztigInduction` and adjoint restriction: exact Levi character maps |
+| Namespace            | Main APIs and computations                                                           |
+| -------------------- | ------------------------------------------------------------------------------------ |
+| `tschevie`           | Complete public API                                                                  |
+| `tschevie/coxeter`   | `Coxeter`, `bruhat`: finite Coxeter groups, roots and words                          |
+| `tschevie/rootdata`  | `rootdatum`, `directProduct`, `spets`, `ReeFrobenius`: paired lattices and Frobenius |
+| `tschevie/unipotent` | `unipotentClasses`, `unipotentCharacters`: metadata, tables and Levi maps            |
 
-Levi induction and adjoint restriction compute exact character maps in split
-type A. Harish–Chandra maps cover split Levis; Lusztig maps also cover rational
-Levis with nonsplit Frobenius and signed coefficients. The [Levi guide](docs/harish-chandra.md)
-includes tested split and nonsplit examples, indexing and isogeny conventions.
+## Products and Levi maps
+
+Products compose the supported factor APIs and retain each factor's root datum
+and Frobenius. For example, the split-torus Green row of GL₂×GL₂ has identity
+value (q+1)²:
+
+```js
+import { rootdatum, directProduct, greenTable } from 'tschevie';
+
+const G = directProduct(rootdatum('gl', 2), rootdatum('gl', 2));
+const green = greenTable(G, { exact: true });
+console.log(green.scalar[0][0].toRationalPolynomial().toString());
+console.log(green.specialize(3).scalar[0][0].toBigInt().toString());
+```
+
+```text
+q^2 + 2q + 1
+16
+```
+
+The [product guide](docs/products.md) explains row/column order, nonprincipal
+blocks, exact scalars and the integral-factor certificate.
+
+In split type A, Harish–Chandra induction computes character multiplicities
+for split Levis.
+Lusztig induction also handles rational Levis with nonsplit Frobenius and
+signed coefficients. Here both outputs use GL₃ partition order `111, 21, 3`:
+
+```js
+import { rootdatum, harishChandraInduction, lusztigInduction } from 'tschevie';
+
+const G = rootdatum('gl', 3);
+console.log(harishChandraInduction(G, [0]).apply([0, 1]).join(', '));
+console.log(lusztigInduction(G, [], [0]).apply([1]).join(', '));
+```
+
+```text
+0, 1, 1
+-1, 0, 1
+```
+
+The first map induces the trivial GL₂×GL₁ character; the second induces from
+the (2,1)-torus. The [Levi guide](docs/harish-chandra.md) covers actual lattices,
+Frobenius words and the adjoint `harishChandraRestriction` and
+`lusztigRestriction` maps. [ICC examples](docs/icc.md) show how to compute
+transition and pairing matrices for a selected Springer series.
 
 ## Coverage and conventions
 
@@ -99,12 +113,9 @@ class records, character records and ICC data. Classical family algorithms
 are rank-general; the tables distinguish supported APIs and checked ranks.
 Complete value tables grow rapidly with rank.
 
-Split F₄ provides class metadata, standalone character records, generalized
-Green functions, ICC tables and actual unipotent values in every characteristic.
-Pass the defining prime to `unipotentClasses` to select characteristic-specific
-geometry, and use `{ exact: true }` for Green and actual-value tables in
-characteristics 2 and 3. The [class guide](docs/unipotent-data.md#split-f₄-in-characteristics-two-and-three)
-explains its component bases and Springer labels.
+Split F₄ supports class and character metadata, Green and ICC tables, and
+actual unipotent values in every characteristic. Its [class guide](docs/unipotent-data.md#split-f₄-in-characteristics-two-and-three)
+and [value guide](docs/green-values.md) explain characteristic branches and scalar modes.
 
 Ree F₄ provides an integral Frobenius isogeny, stable Springer metadata,
 standalone character records, ICC matrices, generalized Green functions and actual
@@ -126,17 +137,11 @@ console.log(green.specialize(Q).scalar[0][0].toBigInt().toString());
 ```
 
 The public API takes the field size Q; CHEVIE's Ree table parameter is v=√Q.
-`exact: true` retains square-root and cyclotomic coefficients in Green and ICC
-matrices. The [Ree ICC guide](docs/icc.md#ree-f4) includes a √Q transition example;
-the [Ree Green guide](docs/green-values.md#ree-f4-ordinary-green-functions)
-explains row words, specialization and the full-group boundary at Q=2; the
-[root-data](docs/root-data.md#ree-f4-isogeny) and
-[class guides](docs/unipotent-data.md#ree-f4-classes) describe its Frobenius and
-component indices. The [Ree character guide](docs/unipotent-characters.md#ree-f4)
-explains the 21-character catalog and its actual Harish–Chandra series.
-Use `unipotentValues(rootdatum('2F4'), { exact: true })` for all 21 actual-character
-rows; the [value guide](docs/green-values.md#ree-f4-unipotent-values) explains its phases
-and the full-group Q=2 boundary.
+`exact: true` retains square-root and cyclotomic coefficients. See the
+[Ree Green guide](docs/green-values.md#ree-f4-ordinary-green-functions),
+[ICC guide](docs/icc.md#ree-f4), [character guide](docs/unipotent-characters.md#ree-f4)
+and [actual-value guide](docs/green-values.md#ree-f4-unipotent-values) for
+row conventions, phases and the full-group Q=2 boundary.
 
 - [Unipotent classes](docs/unipotent-data.md): geometric records, Springer metadata,
   closure covers and field-aware rational labels.

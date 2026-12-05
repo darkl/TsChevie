@@ -54,10 +54,10 @@ column order when an earlier factor class splits. Product component indices
 use mixed-radix coordinates in the full factor component bases, including
 field-descended representatives. A stable geometric character and a rational
 representative can have different indices: on a C₄ descending to C₂, the
-stable exponent is 2 and the nonidentity representative is a generator power
-
-1. `springerSeriesAt(q)` and `rationalClassesAt(q)` retain that distinction.
-   Immediate closure covers change one factor along an immediate cover.
+stable exponent is 2 and the nonidentity representative is an odd generator
+power, for example `1`. `springerSeriesAt(q)` and `rationalClassesAt(q)` retain
+that distinction. Immediate closure covers change one factor along an
+immediate cover.
 
 Pass `{ exact: true }` to retain arbitrary cyclotomic coefficients and
 half-integral q powers. The rational and `squareRoots: true` Green interfaces
@@ -130,7 +130,11 @@ Routine tests and CI read the committed fixtures and never start Julia. The
 [oracle guide](oracles.md) describes the exact canonical coefficient schema and
 reference overlay.
 
-## Harish–Chandra maps
+## Levi character maps
 
-The [Harish–Chandra guide](harish-chandra.md) describes split type-A standard-Levi
-induction and adjoint restriction, their product character indexing and exact fixtures.
+Levis in one split type-A ambient component use product partition bases for their
+unipotent characters while retaining the actual integral Levi lattice. The
+[Levi guide](harish-chandra.md) includes `harishChandraInduction` for split Levis,
+`lusztigInduction` for rational Levis with nonsplit Frobenius, and both adjoint
+restriction maps. Frobenius cycles index the rational-Levi character factors;
+product tables use the factor-preserving Frobenius certificate described above.

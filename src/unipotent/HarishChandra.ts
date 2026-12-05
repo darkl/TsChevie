@@ -1,9 +1,8 @@
 import { transpose, type Matrix } from '../algebra/Matrix.js';
 import type { LaurentPolynomial } from '../algebra/LaurentPolynomial.js';
 import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
-import { Coxeter } from '../coxeter/Coxeter.js';
-import { RootDatum } from '../rootdata/RootDatum.js';
-import { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
+import type { RootDatum } from '../rootdata/RootDatum.js';
+import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
 import type {
   HarishChandraInput,
   HarishChandraDirection,
@@ -13,6 +12,7 @@ import type {
 } from './HarishChandraTypes.js';
 import { typeAHarishChandraData } from './TypeAHarishChandra.js';
 import { applyCharacterMap } from './CharacterMap.js';
+import { leviAmbient, normalizedLeviInput } from './LeviInput.js';
 
 const providers: ReadonlyMap<string, typeof typeAHarishChandraData> = new Map<
   string,
@@ -23,31 +23,11 @@ const providers: ReadonlyMap<string, typeof typeAHarishChandraData> = new Map<
 ]);
 const dataCache = new WeakMap<RootDatum | RootDatumCoset, Map<string, HarishChandraData>>();
 
-function normalizedInput(input: HarishChandraInput): RootDatum | RootDatumCoset {
-  if (input instanceof Coxeter) {
-    return input.datum;
-  }
-
-  if (!(input instanceof RootDatum || input instanceof RootDatumCoset)) {
-    throw new RangeError('Harish-Chandra tables require a supported split root datum');
-  }
-
-  return input;
-}
-
 function familyData(
   input: RootDatum | RootDatumCoset,
   roots: readonly number[],
 ): HarishChandraData {
-  let group: RootDatum;
-  let coset: RootDatumCoset | undefined;
-
-  if (input instanceof RootDatumCoset) {
-    group = input.W;
-    coset = input;
-  } else {
-    group = input;
-  }
+  const { group, coset } = leviAmbient(input);
 
   const provider = providers.get(group.components[0]?.type ?? 'torus');
   if (group.components.length > 1 || provider === undefined) {
@@ -144,7 +124,7 @@ export class HarishChandraTable {
       throw new RangeError('Harish-Chandra direction must be induction or restriction');
     }
 
-    const data = familyData(normalizedInput(input), leviSimpleRoots);
+    const data = familyData(normalizedLeviInput(input, 'Harish-Chandra'), leviSimpleRoots);
     this.kind = direction;
     this.group = data.group;
     this.levi = data.levi;
@@ -200,7 +180,7 @@ function cached(
   roots: readonly number[],
   direction: HarishChandraDirection,
 ): HarishChandraTable {
-  const group = normalizedInput(input);
+  const group = normalizedLeviInput(input, 'Harish-Chandra');
   const data = familyData(group, roots);
   const key = `${direction}:${data.leviSimpleRoots.join(',')}`;
   let records = tableCache.get(group);

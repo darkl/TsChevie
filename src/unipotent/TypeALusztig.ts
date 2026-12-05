@@ -10,14 +10,13 @@ import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
 import { rootdatum } from '../rootdata/RootDatumConstructors.js';
-import { directProduct } from '../rootdata/RootDatumProduct.js';
 import type { LusztigData, RationalLeviFactor } from './LusztigTypes.js';
 import { rationalLeviSchurProduct } from './SchurAdams.js';
 import { typeAFrobeniusAction } from './TypeAFrobenius.js';
 import { typeAStandardLevi } from './TypeALevi.js';
+import { typeALeviCharacterBasis, typeAPartitionCharacters } from './TypeALeviCharacters.js';
 import { typeAOrderProduct } from './TypeAProducts.js';
 import { unipotentCharacters } from './UnipotentCharacters.js';
-import type { PartitionCharacterParameter, UnipotentCharacter } from './UnipotentCharacterTypes.js';
 
 function substitutePower(polynomial: ValuePolynomial, degree: number): LaurentPolynomial {
   if (polynomial.isZero) {
@@ -141,9 +140,9 @@ export function typeALusztigData(
   const leviCoset = new RootDatumCoset(frame.levi, action);
   const factorGroups = factors.map((factor) => rootdatum('gl', factor.size));
   const catalogs = factorGroups.map((factor) => unipotentCharacters(factor).characters);
-  const basis = unipotentCharacters(directProduct(...factorGroups));
+  const basis = typeALeviCharacterBasis(factorGroups);
   const leviCharacters = Object.freeze(
-    basis.characters.map((character) => {
+    basis.map((character) => {
       let degree = ONE;
       let a = 0;
       let A = 0;
@@ -167,17 +166,7 @@ export function typeALusztigData(
       return Object.freeze({ ...character, degree, fakeDegree: degree, a, A });
     }),
   );
-  const groupCharacters = Object.freeze(
-    unipotentCharacters(coset ?? group).characters.map(
-      (character): UnipotentCharacter<PartitionCharacterParameter> => {
-        if (character.parameter.kind !== 'partition') {
-          throw new Error('Split type-A character parameters must be partitions');
-        }
-
-        return Object.freeze({ ...character, parameter: character.parameter });
-      },
-    ),
-  );
+  const groupCharacters = typeAPartitionCharacters(coset ?? group);
   const scalar = Object.freeze(
     leviCharacters.map((character) => {
       const tuple = character.parameter.factors.map((parameter, i) => {

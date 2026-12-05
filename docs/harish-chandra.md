@@ -54,8 +54,10 @@ reading a partition or a Levi product tuple.
 Multiplicities are immutable `bigint` matrices. `apply` accepts a source vector
 of safe integer numbers or `bigint` values and returns target coefficients.
 Negative entries represent virtual characters. An incompatible vector length
-or a nonintegral/unsafe number raises `RangeError`. Both the family data and
-the direction-specific table are cached by the original input and Levi set.
+or a nonintegral/unsafe number raises `RangeError`. For Harish–Chandra maps,
+the family data and direction-specific table are cached by the original input
+and Levi set. Lusztig maps also include the
+normalizing twist word in that key.
 
 `group` retains the ambient datum and `levi` retains the actual selected root
 and coroot rows in the full ambient lattices. `sourceGroup` and `targetGroup`
@@ -66,8 +68,9 @@ A central quotient can couple the Levi's semisimple components. Its unipotent
 partition basis still follows the ordered GL-block character catalogs. The
 implementation reuses the [product character API](products.md) for these labels
 and exact generic degrees, independently of structural product decomposition.
-The table's actual Levi lattice remains unchanged. This preserves the product
-API's guards against misidentifying coupled quotients.
+The table retains the actual Levi lattice alongside this character basis.
+The [product certificate](products.md#integral-factor-certificate-and-scope)
+checks independent integral factors when a direct-product table is requested.
 
 ## Rank-general algorithm
 

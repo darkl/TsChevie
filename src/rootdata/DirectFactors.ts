@@ -10,7 +10,7 @@ import {
   type Matrix,
 } from '../algebra/Matrix.js';
 import { safeNumber } from '../algebra/Rational.js';
-import type { RootDatumFactor } from './RootDatumProduct.js';
+import type { RootDatumFactor, RootDatumProduct } from './RootDatumProduct.js';
 import { RootDatum } from './RootDatum.js';
 import { RootDatumCoset } from './RootDatumCoset.js';
 
@@ -18,6 +18,31 @@ import { RootDatumCoset } from './RootDatumCoset.js';
 export interface DirectFactor {
   readonly input: RootDatumFactor;
   readonly rootIndices: readonly number[];
+}
+
+/** Retain explicit factor inputs and map their simple roots into the ordered product frame. */
+export function explicitFactors(input: RootDatumProduct): readonly DirectFactor[] {
+  // Root indices count simple generators; central lattice directions contribute no offset.
+  let offset = 0;
+
+  return Object.freeze(
+    input.factors.map((factor) => {
+      let group: RootDatum;
+
+      if ('W' in factor) {
+        group = factor.W;
+      } else {
+        group = factor;
+      }
+
+      const rootIndices = Object.freeze(
+        Array.from({ length: group.semisimpleRank }, (_, i) => offset + i),
+      );
+      offset += group.semisimpleRank;
+
+      return Object.freeze({ input: factor, rootIndices });
+    }),
+  );
 }
 
 // Coordinate support uses both paired lattices: disjoint root supports alone

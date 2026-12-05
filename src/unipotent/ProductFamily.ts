@@ -3,7 +3,6 @@
 import { CyclotomicHalfPolynomial } from '../algebra/CyclotomicHalfPolynomial.js';
 import { CyclotomicLaurentPolynomial } from '../algebra/CyclotomicLaurentPolynomial.js';
 import { Cyclotomic3 } from '../algebra/Cyclotomic3.js';
-import { RootDatumProduct } from '../rootdata/RootDatumProduct.js';
 import { IntegerLattice } from '../algebra/IntegerLattice.js';
 import { safeNumber, Rational } from '../algebra/Rational.js';
 import { freezeMatrix, type Matrix } from '../algebra/Matrix.js';
@@ -47,28 +46,6 @@ function fieldOption(field?: FiniteField): { readonly fieldSize?: bigint } {
   }
 
   return { fieldSize: field.q };
-}
-
-/** Certified direct sums supplied explicitly, retaining each original factor Frobenius. */
-export function explicitFactors(input: RootDatumProduct): readonly DirectFactor[] {
-  let offset = 0;
-  return Object.freeze(
-    input.factors.map((factor) => {
-      let group: RootDatum;
-
-      if ('W' in factor) {
-        group = factor.W;
-      } else {
-        group = factor;
-      }
-
-      const rootIndices = Object.freeze(
-        Array.from({ length: group.semisimpleRank }, (_, i) => offset + i),
-      );
-      offset += group.semisimpleRank;
-      return Object.freeze({ input: factor, rootIndices });
-    }),
-  );
 }
 
 type Pairs = readonly (readonly [number, number])[];

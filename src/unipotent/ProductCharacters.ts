@@ -5,13 +5,12 @@ import { CyclotomicNumber } from '../algebra/CyclotomicNumber.js';
 import { safeNumber } from '../algebra/Rational.js';
 import { ReeFrobenius } from '../rootdata/ReeFrobenius.js';
 import { RootDatumProduct } from '../rootdata/RootDatumProduct.js';
-import { explicitFactors } from './ProductFamily.js';
 import type {
   ExactUnipotentCharacterProvider,
   ExactUnipotentHarishChandraSeries,
   ExactUnipotentCharacterFamily,
 } from './ExactCharacterTypes.js';
-import { directFactors, type DirectFactor } from '../rootdata/DirectFactors.js';
+import { directFactors, explicitFactors, type DirectFactor } from '../rootdata/DirectFactors.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
 import {
@@ -267,8 +266,10 @@ export class ProductUnipotentCharacters
   readonly families: readonly ExactUnipotentCharacterFamily[];
 
   /**
-   * Tensor standalone factor catalogs without constructing classes, Green or ICC tables.
-   * The last factor varies fastest. Every parameter retains its factor's convention.
+   * Tensor standalone factor character catalogs in Cartesian order, last factor fastest.
+   * Degree/fake-degree scalars use exact cyclotomic half-powers; Fourier entries are exact cyclotomics.
+   * Every parameter retains its factor's convention, and Hecke exponents use v=sqrt(q).
+   * The input's actual integral direct sum and each original factor Frobenius are retained.
    * @throws RangeError if a factor has no supported standalone character catalog.
    */
   constructor(input: RootDatumProduct) {

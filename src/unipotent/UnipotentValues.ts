@@ -1,6 +1,7 @@
 import type { ExactICCSeriesData, ICCSeriesData, ICCTableOptions } from './ICCTypes.js';
 import { RootDatumProduct } from '../rootdata/RootDatumProduct.js';
-import { productProvider, ProductUnipotentFamily, explicitFactors } from './ProductFamily.js';
+import { productProvider, ProductUnipotentFamily } from './ProductFamily.js';
+import { explicitFactors } from '../rootdata/DirectFactors.js';
 import { torusProvider } from './TorusProvider.js';
 import {
   CyclotomicHalfPolynomial,

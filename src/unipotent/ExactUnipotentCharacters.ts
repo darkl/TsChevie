@@ -13,7 +13,7 @@ export class ExactUnipotentCharacters {
   readonly group: RootDatum;
   /** Original exceptional Frobenius isogeny; public field sizes are Q=2^(2m+1). */
   readonly frobeniusIsogeny: ReeFrobenius;
-  /** All21 CHEVIE character records, with degrees/fake degrees in v=sqrt(Q). */
+  /** All 21 CHEVIE character records, with degrees/fake degrees in v=sqrt(Q). */
   readonly characters: readonly ExactUnipotentCharacter[];
   /** Actual induction: seven principal characters, two Suzuki pairs and ten cuspidal singletons. */
   readonly harishChandraSeries: readonly ExactUnipotentHarishChandraSeries[];
@@ -24,7 +24,7 @@ export class ExactUnipotentCharacters {
   readonly families: readonly ExactUnipotentCharacterFamily[];
 
   /**
-   * Construct all21 Ree F4 characters without class, Weyl-table, Green or ICC computation.
+   * Construct all 21 Ree F4 records from standalone character and Fourier data.
    * Retain the input isogeny and transport Levi indices to its paired root frame.
    * Degrees use the positive square root of Q, a/A use half-integral Q exponents,
    * and relative Hecke exponents retain CHEVIE's native v=sqrt(Q) convention.

@@ -141,15 +141,23 @@ const exactCache = new WeakMap<ReeFrobenius, ExactUnipotentCharacters>();
  */
 export function unipotentCharacters(input: UnipotentCharacterInput): UnipotentCharacters;
 /**
- * Return the cached standalone Ree F4 catalog of all21 characters in exact cyclotomic half-powers.
- * Actual Harish–Chandra induction has sizes7+2+2+ten singletons; almost induction
- * has sizes11+3+seven singletons. Stable Springer blocks are a separate catalog.
+ * Return the cached standalone Ree F4 catalog of all 21 characters in exact cyclotomic half-powers.
+ * Actual Harish–Chandra induction has sizes 7+2+2+ten singletons; almost induction
+ * has sizes 11+3+seven singletons. Stable Springer blocks are a separate catalog.
  * Pass the field size Q to degree.evaluate(Q), using its exact positive square root.
  * The full Q=2 group retains both linear characters. No value tables are built.
  * @example unipotentCharacters(rootdatum('2F4')).characters[10].degree.evaluate(2).toBigInt(); // 1n
  */
 export function unipotentCharacters(input: ReeFrobenius): ExactUnipotentCharacters;
-/** Return an exact standalone tensor catalog, preserving every explicit factor Frobenius. */
+/**
+ * Return the cached standalone tensor catalog for an explicit direct product.
+ * Characters and series use Cartesian factor order, with the last factor varying fastest.
+ * Generic/fake degrees retain exact cyclotomic half-powers; Fourier blocks retain exact
+ * cyclotomic coefficients. Hecke exponents use v=sqrt(q), including ordinary factors.
+ * The result retains the actual integral direct sum and each original factor Frobenius.
+ * @throws RangeError if a factor has no supported standalone character catalog.
+ * @example unipotentCharacters(directProduct(rootdatum('gl',2),rootdatum('gl',2))).characters[0].degree.evaluate(3).toBigInt(); // 9n
+ */
 export function unipotentCharacters(input: RootDatumProduct): ProductUnipotentCharacters;
 /** Return the corresponding rational or cyclotomic catalog for a supported input, retaining its scalar type. */
 export function unipotentCharacters(

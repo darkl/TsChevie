@@ -117,7 +117,7 @@ export class ReeFrobenius {
 
   /**
    * Return the full character-row pullback tJ for Q=2t², t=2^m and m≥0.
-   * Q denotes the field size, rather than the symmetric CHEVIE parameter sqrt(Q).
+   * Pass the field size Q=2^(2m+1). CHEVIE's symmetric table parameter is v=sqrt(Q).
    * Every entry is an exact bigint, including fields beyond Number's safe range.
    * @throws RangeError unless Q is an odd positive power of 2, or a number input is unsafe.
    */

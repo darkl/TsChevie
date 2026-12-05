@@ -1,10 +1,10 @@
 import { transpose, type Matrix } from '../algebra/Matrix.js';
 import type { LaurentPolynomial } from '../algebra/LaurentPolynomial.js';
 import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
-import { Coxeter } from '../coxeter/Coxeter.js';
-import { RootDatum } from '../rootdata/RootDatum.js';
-import { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
+import type { RootDatum } from '../rootdata/RootDatum.js';
+import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
 import { applyCharacterMap } from './CharacterMap.js';
+import { leviAmbient, normalizedLeviInput } from './LeviInput.js';
 import type {
   LusztigInput,
   LusztigDirection,
@@ -24,32 +24,12 @@ const providers: ReadonlyMap<string, typeof typeALusztigData> = new Map<
 ]);
 const dataCache = new WeakMap<RootDatum | RootDatumCoset, Map<string, LusztigData>>();
 
-function normalizedInput(input: LusztigInput): RootDatum | RootDatumCoset {
-  if (input instanceof Coxeter) {
-    return input.datum;
-  }
-
-  if (!(input instanceof RootDatum || input instanceof RootDatumCoset)) {
-    throw new RangeError('Lusztig tables require a supported split root datum');
-  }
-
-  return input;
-}
-
 function familyData(
   input: RootDatum | RootDatumCoset,
   roots: readonly number[],
   word: readonly number[],
 ): LusztigData {
-  let group: RootDatum;
-  let coset: RootDatumCoset | undefined;
-
-  if (input instanceof RootDatumCoset) {
-    group = input.W;
-    coset = input;
-  } else {
-    group = input;
-  }
+  const { group, coset } = leviAmbient(input);
 
   const provider = providers.get(group.components[0]?.type ?? 'torus');
 
@@ -157,7 +137,7 @@ export class LusztigTable {
       throw new RangeError('Lusztig direction must be induction or restriction');
     }
 
-    const data = familyData(normalizedInput(input), leviSimpleRoots, twistWord);
+    const data = familyData(normalizedLeviInput(input, 'Lusztig'), leviSimpleRoots, twistWord);
     this.kind = direction;
     this.group = data.group;
     this.levi = data.levi;
@@ -213,7 +193,7 @@ function cached(
   word: readonly number[],
   direction: LusztigDirection,
 ): LusztigTable {
-  const group = normalizedInput(input);
+  const group = normalizedLeviInput(input, 'Lusztig');
   const data = familyData(group, roots, word);
   const key = `${direction}:${data.leviSimpleRoots}|${data.twistWord}`;
   let records = tableCache.get(group);

@@ -352,10 +352,10 @@ function transportSeries(
 }
 
 /**
- * Return all21 Ree F4 characters with exact cyclotomic Fourier degrees, actual
- * I2(8)/Suzuki/cuspidal induction and distinct almost series. Transport only the
- * cuspidal Levi embeddings to the caller's paired root frame. No class metadata,
- * Weyl tables, Green or ICC factors are constructed.
+ * Return all 21 Ree F4 characters with exact cyclotomic Fourier degrees, actual
+ * I2(8)/Suzuki/cuspidal induction and distinct almost series. Transport the
+ * cuspidal Levi embeddings to the caller's paired root frame. Standalone
+ * character and Fourier inputs keep this path independent of value-table factors.
  */
 export function reeF4UnipotentCharacterProvider(group: RootDatum): ExactUnipotentCharacterProvider {
   const data = catalog();
