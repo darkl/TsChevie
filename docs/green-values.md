@@ -938,7 +938,7 @@ import { rootdatum, unipotentClasses, greenTable } from 'tschevie';
 const uc = unipotentClasses(rootdatum('2F4'));
 const green = greenTable(uc, { exact: true });
 console.log(uc.springerSeries.map((s) => s.localSystems.length).join(', '));
-console.log(green.scalar.length, green.columnNames.length);
+console.log(green.rowSeries?.filter((s) => s === 0).length, green.columnNames.length);
 console.log(green.specialize(2).scalar[0][0].toBigInt().toString());
 ```
 
@@ -950,22 +950,34 @@ console.log(green.specialize(2).scalar[0][0].toBigInt().toString());
 
 The public field parameter is Q=2^(2m+1), m≥0; CHEVIE's Ree table parameter
 is v=√Q. The shared solver uses the integral parameter t=2^m with Q=2t²
-internally. The eleven rows are the ordinary principal coset classes in CHEVIE
-order, and the nineteen columns are rational unipotent classes. `rowWords`
-records zero-based simple-reflection words in the caller's root frame. Use these words to identify rows: the printed name `8a` occurs twice.
+internally. The first eleven rows are ordinary principal coset classes in CHEVIE
+order, and the nineteen columns are rational unipotent classes. `rowSeries=0`
+selects this block. Its `rowWords` use zero-based simple-reflection words in
+the caller's root frame. Use these words to identify rows: the printed name `8a` occurs twice.
 The first row has empty word and identity value
 (1+Q)(1+Q²)(1+Q³+Q⁶+Q⁹). At Q=2 the API retains the full group ²F₄(2),
 including its nineteen unipotent classes.
 
 `exact: true` retains the formal √(2Q) terms in
 `CyclotomicHalfPolynomial`, using the Phi₈ basis and v=√Q. All coefficients
-stay exact; valid Ree specializations return integers through `toBigInt()`.
+stay exact; ordinary Green specializations return integers through `toBigInt()`.
+Nonprincipal rows retain their cyclotomic/radical coordinates.
 Class-size polynomials use rational coefficients in the field-size variable Q and
 retain `bigint` values after specialization. Field-aware calls accept Q=2,8,32,…;
 `specialize` validates the defining characteristic and odd Frobenius exponent.
 
-The class API exposes all seven Frobenius-stable Springer series, including
-the relative Suzuki B₂ series and singleton local systems. Generalized Ree
-Green blocks, ICC matrices and actual unipotent values have separate entries
-in the [coverage matrix](unipotent-data.md#coverage-matrix). The ordinary block
-uses the [shared solver](green-algorithm.md#ree-principal-normalization).
+The class API exposes all seven Frobenius-stable Springer series. Green tables
+now concatenate their nineteen rows: eleven ordinary principal rows, three
+relative Suzuki B₂ rows and five singleton rows. `rowSeries` identifies each
+block; nonprincipal `rowWords` use relative-generator indices. The native block
+sizes are 11+1+3+1+1+1+1. Singleton names can repeat, so retain the block metadata
+when aligning rows. All prior ordinary coefficients and class sizes are preserved.
+
+The nonprincipal rows retain exact D₈ preferred extensions and regular C₄
+component phases. Both rational-class and local-system column conventions are
+compared coefficientwise with the pinned oracle, using the exact inverse
+component-character transform for the latter. [ICC matrices](icc.md#ree-f4)
+share these factors without requesting a Green row transform. Actual unipotent
+values retain their separate entry in the [coverage matrix](unipotent-data.md#coverage-matrix).
+The [shared-solver guide](green-algorithm.md#ree-principal-normalization)
+explains integral interpolation and the restoration of native normalizations.

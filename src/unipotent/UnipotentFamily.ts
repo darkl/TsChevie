@@ -1,5 +1,5 @@
 import type { CyclotomicLaurentPolynomial } from '../algebra/CyclotomicLaurentPolynomial.js';
-import type { ICCSeriesData } from './ICCTypes.js';
+import type { ExactICCSeriesData, ICCSeriesData } from './ICCTypes.js';
 import { CyclotomicHalfPolynomial } from '../algebra/CyclotomicHalfPolynomial.js';
 import type { Matrix } from '../algebra/Matrix.js';
 import { SquareRootLaurentPolynomial } from '../algebra/SquareRootLaurentPolynomial.js';
@@ -156,8 +156,10 @@ export abstract class RationalValueProvider implements RationalTableProvider {
 }
 
 export interface ValueRowParameters {
-  /** Zero-based simple-reflection words for Green coset rows, in the caller's root frame. These disambiguate repeated printed class names. */
+  /** Zero-based simple-reflection words for Green coset rows. Principal words use the caller's root frame; nonprincipal words use their relative generators, identified by rowSeries. */
   readonly rowWords?: Matrix;
+  /** Springer-series index parallel to each Green row, disambiguating relative class words and singleton labels. */
+  readonly rowSeries?: readonly number[];
   /**
    * Classical symbols for unipotent-character rows; degenerate type D symbols keep their index.
    */
@@ -184,6 +186,8 @@ export interface UnipotentFamily<P = ValuePolynomial> {
   valueProvider(field?: FiniteField): UnipotentValueProvider<P>;
   /** Construct one ICC series from cached factors without constructing value tables. */
   iccSeries?(index: number, field?: FiniteField): ICCSeriesData;
+  /** Exact ICC factors in cyclotomic half-powers, independent of Green row transforms. */
+  exactICCSeries?(index: number, field?: FiniteField): ExactICCSeriesData;
   /** Count rational classes over the field, parallel to geometricClasses, when descent is implemented. */
   rationalClassCounts?(field: FiniteField): readonly number[];
   /** Select different geometric data when a numeric field requires a characteristic branch. */

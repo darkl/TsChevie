@@ -107,8 +107,16 @@ export function reeLocalValues(api, entry, table) {
 
 /** Match exact coset rows by generator words; the printed name 8a occurs twice. */
 export function alignReeRows(table, entry) {
-  assert.equal(table.rowWords.length, 11);
-  const positions = new Map(table.rowWords.map((word, i) => [String(word), i]));
+  assert.equal(table.rowWords.length, table.scalar.length);
+  assert.equal(table.rowSeries.length, table.scalar.length);
+  const positions = new Map(
+    table.rowWords.flatMap((word, i) => {
+      if (table.rowSeries[i] !== 0) {
+        return [];
+      }
+      return [[String(word), i]];
+    }),
+  );
   assert.equal(positions.size, 11);
   return entry.rowWords.map((word, i) => {
     const index = positions.get(String(word));
@@ -155,7 +163,10 @@ export function verifyReeGreenCase(api, entry) {
   assert.equal(table.uc, uc);
   assert.deepEqual(table.columnNames, entry.columnNames);
   assert.deepEqual(table.classes, entry.rationalClasses);
-  assert.deepEqual(table.rowWords, entry.rowWords);
+  assert.deepEqual(
+    table.rowWords.filter((_, i) => table.rowSeries[i] === 0),
+    entry.rowWords,
+  );
   assert(Object.isFrozen(table.rowWords) && table.rowWords.every(Object.isFrozen));
   const rows = alignReeRows(table, entry);
   exactMatrix(api, rows, entry.green);
@@ -169,18 +180,24 @@ export function verifyReeGreenCase(api, entry) {
   );
   for (const sample of entry.specializations) {
     const numeric = table.specialize(sample.fieldSize);
-    assert.deepEqual(numeric.rowWords, entry.rowWords);
     assert.deepEqual(
-      numeric.scalar.map((row) => row.map((value) => String(value.toBigInt()))),
+      numeric.rowWords.filter((_, i) => numeric.rowSeries[i] === 0),
+      entry.rowWords,
+    );
+    assert.deepEqual(
+      alignReeRows(numeric, entry).map((row) => row.map((value) => String(value.toBigInt()))),
       sample.green,
     );
     assert.deepEqual(numeric.cardClass.map(String), sample.classSizes);
     const direct = api.greenTable(frobenius, sample.fieldSize, { exact: true });
     assert.deepEqual(
-      direct.scalar.map((row) => row.map((value) => String(value.toBigInt()))),
+      alignReeRows(direct, entry).map((row) => row.map((value) => String(value.toBigInt()))),
       sample.green,
     );
-    assert.deepEqual(direct.rowWords, entry.rowWords);
+    assert.deepEqual(
+      direct.rowWords.filter((_, i) => direct.rowSeries[i] === 0),
+      entry.rowWords,
+    );
   }
   assert.throws(() => table.specialize(4), /Ree/);
   assert.throws(() => api.greenTable(uc), /exact/);

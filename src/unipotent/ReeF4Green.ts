@@ -7,23 +7,40 @@ import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
 import { CyclotomicHalfPolynomial } from '../algebra/CyclotomicHalfPolynomial.js';
 import { CyclotomicNumber } from '../algebra/CyclotomicNumber.js';
 import type { ReeFrobenius } from '../rootdata/ReeFrobenius.js';
+import { iccFieldBranch, iccRelativeFrobenius } from './ClassicalICC.js';
 import { f4ComponentCharacters, f4ComponentTerms } from './F4Components.js';
 import type { FiniteField } from './FiniteField.js';
-import { polynomialCombination, transformGreenRows } from './GreenKernel.js';
+import { transformGreenRows } from './GreenKernel.js';
+import type { ExactICCSeriesData, ExactICCPolynomialMatrix, ICCSeriesData } from './ICCTypes.js';
 import { reeF4CharacterData } from './ReeF4Characters.js';
-import { springerGreenBlock, type SpringerGreenBlock } from './SpringerGreen.js';
+import {
+  springerGreenBlock,
+  type SpringerGreenInput,
+  type SpringerGreenBlock,
+} from './SpringerGreen.js';
+import { springerICCBlock } from './SpringerICC.js';
 import {
   RationalValueProvider,
   type UnipotentClass,
   type UnipotentClassMetadata,
+  type SpringerSeries,
   type ValueRowParameters,
 } from './UnipotentFamily.js';
 
-/** Ordinary Ree F4 values, using the shared exact kernel in the rational parameter t=2^m. */
+type ExactRows = readonly (readonly CyclotomicHalfPolynomial[])[];
+
+/**
+ * Ree F4 ICC and generalized Green functions from the shared kernel in t=2^m.
+ * All seven stable series retain full geometric local-system indices. Output
+ * uses field size Q=2t² and CHEVIE's v=sqrt(Q), with exact Phi8 coefficients.
+ */
 export class ReeF4GreenProvider extends RationalValueProvider {
-  #block: SpringerGreenBlock | undefined;
-  #localGreen: readonly (readonly ValuePolynomial[])[] | undefined;
-  #green: readonly (readonly CyclotomicHalfPolynomial[])[] | undefined;
+  readonly #inputs = new Map<number, SpringerGreenInput>();
+  readonly #scales = new Map<number, readonly CyclotomicNumber[]>();
+  readonly #localGreen = new Map<number, ExactRows>();
+  readonly #exactICC = new Map<number, ExactICCSeriesData>();
+  readonly #rationalICC = new Map<number, ICCSeriesData>();
+  #green: ExactRows | undefined;
   #sizes: readonly ValuePolynomial[] | undefined;
 
   /** Retain the caller's paired datum, stable geometric indices and compatible Ree-field validator. */
@@ -37,85 +54,143 @@ export class ReeF4GreenProvider extends RationalValueProvider {
     Object.freeze(this);
   }
 
-  private block(): SpringerGreenBlock {
-    if (this.#block === undefined) {
-      const series = this.metadata.springerSeries![0];
-      this.#block = springerGreenBlock({
-        rank: 4,
-        positiveRoots: 24,
-        relativeRank: 4,
-        relativePositiveRoots: 24,
-        weyl: reeF4CharacterData(),
-        dimensions: series.localSystems.map(([c]) => this.geometry[c].dimBu),
-      });
+  private series(index: number): SpringerSeries {
+    const series = this.metadata.springerSeries?.[index];
+
+    if (series === undefined) {
+      throw new RangeError('Ree F4 ICC series range is 0 through 6');
     }
 
-    return this.#block;
+    return series;
   }
 
-  private columnScale(index: number): bigint {
-    const series = this.metadata.springerSeries![0];
-    const [c] = series.localSystems[index];
+  private input(index: number): SpringerGreenInput {
+    let input = this.#inputs.get(index);
 
-    return BigInt(series.greenSigns![index]) * 2n ** BigInt(Math.floor(this.geometry[c].dimBu / 2));
+    if (input === undefined) {
+      const series = this.series(index);
+      const weyl = reeF4CharacterData(series.relativeRank);
+      input = Object.freeze({
+        rank: 4,
+        positiveRoots: 24,
+        relativeRank: series.relativeRank,
+        relativePositiveRoots: weyl.relativePositiveRoots,
+        weyl,
+        dimensions: Object.freeze(series.localSystems.map(([c]) => this.geometry[c].dimBu)),
+      });
+      this.#inputs.set(index, input);
+    }
+
+    return input;
   }
 
-  private localGreen(): readonly (readonly ValuePolynomial[])[] {
-    if (this.#localGreen === undefined) {
-      const data = reeF4CharacterData();
-      // If chi_i=a_i*C_i, the rationalized pairing factors as
-      // A^-1*M*A^-1 = X0*Y0*X0^T. Recover the Green transform with a_i²*C_i,
-      // then restore the local-system columns by (sqrt(2))^dimBu/a_i.
-      // Here a_i² is 1 or 2 according to dimBu parity, so this final scale is integral.
+  private block(index: number): SpringerGreenBlock {
+    return springerGreenBlock(this.input(index));
+  }
+
+  private scales(index: number): readonly CyclotomicNumber[] {
+    let scales = this.#scales.get(index);
+
+    if (scales === undefined) {
+      const series = this.series(index);
+      const data = reeF4CharacterData(series.relativeRank);
+      const root2 = CyclotomicNumber.rootOfUnity(8).sub(CyclotomicNumber.rootOfUnity(8, 3));
+      scales = Object.freeze(
+        series.localSystems.map(([c], i) => {
+          let exponent = this.geometry[c].dimBu;
+
+          if (data.characterNorms[i] === 2n) {
+            exponent--;
+          }
+
+          return root2.pow(exponent);
+        }),
+      );
+      this.#scales.set(index, scales);
+    }
+
+    return scales;
+  }
+
+  private greenScale(index: number, column: number): CyclotomicNumber {
+    const sign = this.series(index).greenSigns?.[column] ?? 1;
+
+    return this.scales(index)[column].mul(sign);
+  }
+
+  private localGreen(index: number): ExactRows {
+    let result = this.#localGreen.get(index);
+
+    if (result === undefined) {
+      const series = this.series(index);
+      const data = reeF4CharacterData(series.relativeRank);
+      const factors = this.block(index);
+      // chi=A*C, kappa_i=(sqrt(2))^b_i/a_i. The kernel factors M0 with
+      // diagonal t^b, so chi^T*X_native=C^T*A²*X0*kappa. Restore each
+      // column before component expansion. The Levi shift is v^shift,
+      // hence Q^(shift/2); preferred-extension signs belong to Green/Y only.
       const green = transformGreenRows(
-        this.block().X,
+        factors.X,
         data.classWords.map((_, c) =>
           data.characters.map((row, i) => row[c] * data.characterNorms[i]),
         ),
       );
-      this.#localGreen = Object.freeze(
+      result = Object.freeze(
         green.map((row) =>
           Object.freeze(
-            row.map((value, i) => polynomialCombination([[value, this.columnScale(i)]])),
+            row.map((value, i) =>
+              this.toFieldPolynomial(value)
+                .scale(this.greenScale(index, i))
+                .shift(factors.shift / 2),
+            ),
           ),
         ),
       );
+      this.#localGreen.set(index, result);
     }
 
-    return this.#localGreen;
+    return result;
   }
 
-  private componentTerms(
-    row: readonly ValuePolynomial[],
+  private expand(
+    row: readonly CyclotomicHalfPolynomial[],
+    index: number,
     support: number,
     representative: number,
-  ): ValuePolynomial {
-    const terms: (readonly [ValuePolynomial, Rational])[] = [];
+  ): CyclotomicHalfPolynomial {
+    let value = new CyclotomicHalfPolynomial([]);
 
     for (const [i, weight] of f4ComponentTerms(
       this.geometry[support],
-      this.metadata.springerSeries![0].localSystems,
+      this.series(index).localSystems,
       support,
       representative,
     )) {
-      // Only integral component characters occur in the principal block.
-      // The D8 two-dimensional extension belongs to the deferred B2 block.
-      terms.push([row[i], weight.toRational()]);
+      value = value.add(row[i].scale(weight));
     }
 
-    return polynomialCombination(terms);
+    return value;
   }
 
   private toFieldPolynomial(value: ValuePolynomial): CyclotomicHalfPolynomial {
-    const root2 = CyclotomicNumber.rootOfUnity(8).add(CyclotomicNumber.rootOfUnity(8, -1));
+    const root2 = CyclotomicNumber.rootOfUnity(8).sub(CyclotomicNumber.rootOfUnity(8, 3));
 
     return new CyclotomicHalfPolynomial(
-      value.coefficients.map((coefficient, i) => {
-        const exponent = value.valuation + i;
-
-        return CyclotomicNumber.of(coefficient).mul(root2.pow(-exponent));
-      }),
+      value.coefficients.map((coefficient, i) =>
+        CyclotomicNumber.of(coefficient).mul(root2.pow(-value.valuation - i)),
+      ),
       value.valuation / 2,
+    );
+  }
+
+  private fieldMatrix(
+    matrix: readonly (readonly ValuePolynomial[])[],
+    scale: (i: number, j: number) => CyclotomicNumber,
+  ): ExactICCPolynomialMatrix {
+    return Object.freeze(
+      matrix.map((row, i) =>
+        Object.freeze(row.map((value, j) => this.toFieldPolynomial(value).scale(scale(i, j)))),
+      ),
     );
   }
 
@@ -129,14 +204,18 @@ export class ReeF4GreenProvider extends RationalValueProvider {
     return this.metadata.rationalClassNames!;
   }
 
-  /** Eleven principal coset labels; rowParameters supplies words for the duplicate 8a names. */
+  /** Relative coset class labels for all seven blocks; rowSeries and rowWords identify repeated names. */
   get greenRowNames(): readonly string[] {
-    return reeF4CharacterData().classNames;
+    return Object.freeze(
+      this.metadata.springerSeries!.flatMap(
+        (series) => reeF4CharacterData(series.relativeRank).classNames,
+      ),
+    );
   }
 
   /**
    * Request the separately tracked actual-character capability.
-   * @throws RangeError because Ree actual values are outside ordinary Green coverage.
+   * @throws RangeError because Ree actual unipotent values have separate coverage.
    */
   get unipotentRowNames(): readonly string[] {
     throw new RangeError('Ree F4 actual unipotent values are not yet available');
@@ -147,7 +226,7 @@ export class ReeF4GreenProvider extends RationalValueProvider {
     return Object.freeze(this.rationalClasses.map(([c]) => this.geometry[c].partition));
   }
 
-  /** Empty partition parameters for the eleven named Weyl coset classes. */
+  /** Empty partition parameters for the nineteen named relative coset classes. */
   get torusPartitions(): Matrix {
     return Object.freeze(this.greenRowNames.map(() => Object.freeze([] as number[])));
   }
@@ -162,47 +241,58 @@ export class ReeF4GreenProvider extends RationalValueProvider {
     return undefined;
   }
 
-  /** Validate Q=2^(2m+1) against the characteristic-two class record. */
+  /** Validate field size Q=2^(2m+1) against the characteristic-two class record. */
   validateField(field: FiniteField): void {
     this.validate(field);
   }
 
-  /** Zero-based CHEVIE class words, transported to the caller's simple-root indices. */
+  /**
+   * Identify each relative coset row by its Springer block and zero-based word.
+   * Principal words use caller-root indices; nonprincipal words index relative generators.
+   * @throws RangeError for the separately deferred actual values.
+   */
   rowParameters(kind: 'green' | 'unipotent'): ValueRowParameters {
     if (kind !== 'green') {
       throw new RangeError('Ree F4 actual unipotent values are not yet available');
     }
 
     const indices = this.frobenius.W.components[0].indices;
+    const words: number[][] = [];
+    const rowSeries: number[] = [];
+
+    for (const [i, series] of this.metadata.springerSeries!.entries()) {
+      for (const word of reeF4CharacterData(series.relativeRank).classWords) {
+        rowSeries.push(i);
+
+        if (i === 0) {
+          words.push(word.map((generator) => indices[generator]));
+        } else {
+          words.push([...word]);
+        }
+      }
+    }
 
     return Object.freeze({
-      rowWords: Object.freeze(
-        reeF4CharacterData().classWords.map((word) =>
-          Object.freeze(word.map((generator) => indices[generator])),
-        ),
-      ),
+      rowWords: Object.freeze(words.map((word) => Object.freeze(word))),
+      rowSeries: Object.freeze(rowSeries),
     });
   }
 
   /**
-   * Expand the shared principal Green block on all nineteen F-twisted rational classes.
-   * Output uses exact Phi8 coefficients and half-integral powers of the field size Q;
-   * sqrt(2)=zeta8-zeta8^3 and sqrt(Q) use their positive real embeddings.
+   * Expand all nineteen generalized Green rows on the nineteen rational classes.
+   * Phi8 coefficients retain the Suzuki extension and regular C4 phases; sqrt(2)
+   * and sqrt(Q) use positive real embeddings. Ordinary coefficients stay in the first block.
    * @throws RangeError for the separately deferred actual unipotent values.
    */
-  override exactTable(
-    kind: 'green' | 'unipotent',
-  ): readonly (readonly CyclotomicHalfPolynomial[])[] {
+  override exactTable(kind: 'green' | 'unipotent'): ExactRows {
     if (kind !== 'green') {
       throw new RangeError('Ree F4 actual unipotent values are not yet available');
     }
 
     this.#green ??= Object.freeze(
-      this.localGreen().map((row) =>
-        Object.freeze(
-          this.rationalClasses.map(([c, a]) =>
-            this.toFieldPolynomial(this.componentTerms(row, c, a)),
-          ),
+      this.metadata.springerSeries!.flatMap((_, index) =>
+        this.localGreen(index).map((row) =>
+          Object.freeze(this.rationalClasses.map(([c, a]) => this.expand(row, index, c, a))),
         ),
       ),
     );
@@ -211,7 +301,7 @@ export class ReeF4GreenProvider extends RationalValueProvider {
   }
 
   /**
-   * Select the exact scalar API for the formal sqrt(2Q) terms.
+   * Select the exact scalar API for formal sqrt(Q) and cyclotomic terms.
    * @throws RangeError directing Green callers to exact:true; actual values have separate coverage.
    */
   table(kind: 'green' | 'unipotent'): readonly (readonly ValuePolynomial[])[] {
@@ -223,14 +313,14 @@ export class ReeF4GreenProvider extends RationalValueProvider {
   }
 
   /**
-   * Compute rational class sizes from the trivial component row of the shared Y pairing.
-   * Restore both local-system column scales and use F-twisted class sizes/|A(u)|;
-   * the D8 packet has weights 1/2,1/4,1/4 and the regular C4 packet has four weights 1/4.
+   * Recover rational class sizes from the shared principal Y pairing.
+   * Restore both signed column scales and use twisted class sizes/|A(u)|;
+   * the D8 packet has weights 1/2,1/4,1/4 and regular C4 has four weights 1/4.
    */
   get classSizes(): readonly ValuePolynomial[] {
     if (this.#sizes === undefined) {
-      const series = this.metadata.springerSeries![0];
-      const pairing = this.block().Y;
+      const series = this.series(0);
+      const pairing = this.block(0).Y;
       this.#sizes = Object.freeze(
         this.rationalClasses.map(([c, a]) => {
           const support = this.geometry[c];
@@ -248,22 +338,103 @@ export class ReeF4GreenProvider extends RationalValueProvider {
           }
 
           const row = pairing[index].map((value, j) =>
-            polynomialCombination([
-              [value, new Rational(1n, this.columnScale(index) * this.columnScale(j))],
-            ]),
+            this.toFieldPolynomial(value).scale(
+              CyclotomicNumber.of(1).div(this.greenScale(0, index).mul(this.greenScale(0, j))),
+            ),
           );
-          const size = polynomialCombination([
-            [
-              this.componentTerms(row, c, a),
-              new Rational(component.classSizes[a], support.componentGroupOrder),
-            ],
-          ]);
 
-          return this.toFieldPolynomial(size).toRationalPolynomial();
+          return this.expand(row, 0, c, a)
+            .scale(new Rational(component.classSizes[a], support.componentGroupOrder))
+            .toRationalPolynomial();
         }),
       );
     }
 
     return this.#sizes;
+  }
+
+  /**
+   * Normalize cached factors as exact P[y,x], L and omega in v=sqrt(Q).
+   * For kappa_i=(sqrt(2))^b_i/a_i, P=kappa*P0*kappa^-1 and both
+   * pairings are kappa^-1*(pairing0)*kappa^-1 after t=v/sqrt(2).
+   * Green signs and cuspidal-Levi shifts are separate and never enter these matrices.
+   * @throws RangeError for an invalid series or an incompatible Ree field.
+   */
+  exactICCSeries(index: number, field?: FiniteField): ExactICCSeriesData {
+    let result = this.#exactICC.get(index);
+
+    if (result === undefined) {
+      const series = this.series(index);
+      const data = reeF4CharacterData(series.relativeRank);
+      const factors = springerICCBlock(
+        this.input(index),
+        series.localSystems.map((_, i) => i),
+      );
+      const scales = this.scales(index);
+      const pairingScale = (i: number, j: number): CyclotomicNumber =>
+        CyclotomicNumber.of(1).div(scales[i].mul(scales[j]));
+      result = Object.freeze({
+        ...factors,
+        scalar: this.fieldMatrix(factors.scalar, (i, j) => scales[i].div(scales[j])),
+        L: this.fieldMatrix(factors.L, pairingScale),
+        omega: this.fieldMatrix(factors.omega, pairingScale),
+        ...iccRelativeFrobenius(series.relativeFrobenius),
+        seriesCount: this.metadata.springerSeries!.length,
+        centralCharacter: series.centralCharacter,
+        localSystems: series.localSystems,
+        rowNames: Object.freeze(
+          series.localSystems.map(([c, a]) => {
+            const support = this.geometry[c];
+            const component = f4ComponentCharacters(support);
+            const character = component.characters[component.geometricCharacterIndices.indexOf(a)];
+
+            if (character === undefined) {
+              throw new RangeError('Ree ICC local system is not Frobenius-stable');
+            }
+
+            if (character.every((value) => value.equals(1))) {
+              return support.name;
+            }
+
+            return `${support.name}^(${support.componentCharacterNames![a]})`;
+          }),
+        ),
+        columnNames: data.iccCharacterNames,
+        classPartitions: Object.freeze(this.geometry.map((c) => c.partition)),
+        relativeRank: series.relativeRank,
+        relativeCartan: series.relativeCartan,
+        levi: series.levi,
+        validateField: (value: FiniteField): void => this.validateField(value),
+      });
+      this.#exactICC.set(index, result);
+    }
+
+    return iccFieldBranch(result, field);
+  }
+
+  /**
+   * Return ICC matrices with rational coefficients and integral Q exponents.
+   * Principal and singleton blocks keep the existing rational API contract.
+   * @throws RangeError requesting exact:true for the genuine Suzuki B2 half-powers.
+   */
+  iccSeries(index: number, field?: FiniteField): ICCSeriesData {
+    let result = this.#rationalICC.get(index);
+
+    if (result === undefined) {
+      const exact = this.exactICCSeries(index);
+      const rational = (matrix: ExactICCPolynomialMatrix): ICCSeriesData['scalar'] =>
+        Object.freeze(
+          matrix.map((row) => Object.freeze(row.map((value) => value.toRationalPolynomial()))),
+        );
+      result = Object.freeze({
+        ...exact,
+        scalar: rational(exact.scalar),
+        L: rational(exact.L),
+        omega: rational(exact.omega),
+      });
+      this.#rationalICC.set(index, result);
+    }
+
+    return iccFieldBranch(result, field);
   }
 }

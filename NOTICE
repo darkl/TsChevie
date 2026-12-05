@@ -40,3 +40,8 @@ Split F4 class data, Springer correspondence, Weyl inputs, unipotent characters,
 Fourier families, Green, ICC and actual-value conventions follow src/tbl/weylf4.jl,
 src/Ucl.jl, src/Uch.jl and src/Families.jl, attributed to Meinolf Geck and Jean Michel,
 Copyright (C) 1994-2012 The Chevie Team, under the same Chevie.jl MIT license.
+
+Ree F4 and relative Suzuki coset data follow Chevie.jl src/tbl/weyl2f4.jl,
+src/tbl/cox2i.jl and src/Ucl.jl, attributed to Meinolf Geck and Jean Michel.
+Copyright (C) 1998-2001 and 1992-2001 The Chevie Team, under the same
+Chevie.jl MIT license reproduced in LICENSES/Chevie.jl.txt.

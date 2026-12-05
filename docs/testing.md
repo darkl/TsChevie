@@ -391,3 +391,17 @@ fast and exhaustive replay. Public declaration checks retain readonly words,
 relative pullbacks and exact comparison metadata. Class-only tests block the
 shared solver, preserving metadata laziness. [Fixture generation](oracles.md#ree-f4-springer-and-ordinary-green)
 is an explicit Julia step; routine tests use the committed fixture.
+
+## Ree F4 generalized Green and ICC
+
+`npx vitest run test/ree-f4-icc.test.ts test/ree-f4-green.test.ts test/ree-f4-classes.test.ts`
+compares all seven stable blocks and every exact P/L/Ω/Green coefficient in
+five paired frames, together with PᵀLP=Ω, local-system labels, coset norms and
+torus determinants. Both Green column conventions and four field sizes remain
+covered. The old ordinary fixture is unchanged and checked as a subset by
+Springer-series index and class word. Exact/rational cache separation, genuine
+Suzuki radicals and ICC-first/Green-factor reuse have separate regressions.
+
+`check:fast` and the installed fixture stages include the same complete Ree
+comparison. Fixture generation is an explicit [Julia step](oracles.md#ree-f4-generalized-green-and-icc);
+routine tests use committed coefficients and require no reference process.

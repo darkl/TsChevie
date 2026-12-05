@@ -1,3 +1,7 @@
+import type {
+  CyclotomicHalfPolynomial,
+  CyclotomicRadicalValue,
+} from '../algebra/CyclotomicHalfPolynomial.js';
 import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
 import type { Matrix } from '../algebra/Matrix.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
@@ -14,6 +18,8 @@ export type ICCNumericMatrix = readonly (readonly bigint[])[];
 
 /** Select the Frobenius-stable Springer-series catalog at a finite field. */
 export interface ICCTableOptions {
+  /** Keep rational coefficients and integral q powers; use exact:true for cyclotomic half-powers. */
+  readonly exact?: false;
   /**
    * Prime-power q used to select stable central characters: d divides q-1 in
    * split A and q+1 in unitary A. Matrices remain symbolic in q. Omission uses
@@ -29,7 +35,8 @@ export interface ICCTableOptions {
    * Kernel-preserving D4 half-spin has two stable series at every odd field;
    * its constructor field can specialize across odd q congruence classes.
    * Split F4 has a fixed catalog within each defining characteristic; use an
-   * explicit p=2 or p=3 class record for its additional series.
+   * explicit p=2 or p=3 class record for its additional series. Ree F4 has
+   * seven stable blocks and takes field size Q=2^(2m+1), with Q left symbolic.
    */
   readonly fieldSize?: number | bigint;
 }
@@ -108,4 +115,58 @@ export interface ICCSeriesData {
   readonly scalar: ICCPolynomialMatrix;
   readonly L: ICCPolynomialMatrix;
   readonly omega: ICCPolynomialMatrix;
+}
+
+/** Select exact cyclotomic Laurent half-powers while retaining ICC indexing conventions. */
+export interface ExactICCTableOptions extends Omit<ICCTableOptions, 'exact'> {
+  /** Store coefficients exactly in roots of unity and sqrt(field size). */
+  readonly exact: true;
+}
+
+/** Immutable ICC matrix in sqrt(q), with exact cyclotomic power-basis coefficients. */
+export type ExactICCPolynomialMatrix = readonly (readonly CyclotomicHalfPolynomial[])[];
+
+/** Immutable finite-field ICC matrix with exact cyclotomic and positive-radical coordinates. */
+export type ExactICCNumericMatrix = readonly (readonly CyclotomicRadicalValue[])[];
+
+/** Exact ICC transition and pairing matrices, sharing the rational API's geometric indexing. */
+export interface ExactSymbolicICCTable extends ICCIndexing {
+  /** Defining prime from uc; zero denotes generic data. */
+  readonly characteristic: number;
+  /** P[y,x], the coefficient of Y_y in X_x, in exact half-integral q powers. */
+  readonly scalar: ExactICCPolynomialMatrix;
+  /** Stored CHEVIE pairing in the declared local-system basis. */
+  readonly L: ExactICCPolynomialMatrix;
+  /** Exact X-pairing transpose(P)*L*P. */
+  readonly omega: ExactICCPolynomialMatrix;
+  /**
+   * Evaluate at a compatible prime-power field size using exact positive radicals.
+   * Ree F4 takes Q=2^(2m+1); its coefficients use CHEVIE's v=sqrt(Q).
+   * Retains the input and all geometric indices, without another factorization.
+   * @throws RangeError for invalid fields, incompatible characteristic or central descent.
+   */
+  specialize(fieldSize: number | bigint): ExactNumericICCTable;
+}
+
+/** Exact numerical ICC matrices in the same basis as their symbolic record. */
+export interface ExactNumericICCTable extends ICCIndexing {
+  /** Prime-power field size, stored as bigint. */
+  readonly fieldSize: bigint;
+  /** Defining prime of this specialization. */
+  readonly characteristic: number;
+  /** Positive exponent f in fieldSize=p^f. */
+  readonly frobeniusPower: number;
+  /** Exact P[y,x] values. */
+  readonly scalar: ExactICCNumericMatrix;
+  /** Exact local-system pairings. */
+  readonly L: ExactICCNumericMatrix;
+  /** Exact transpose(P)*L*P values. */
+  readonly omega: ExactICCNumericMatrix;
+}
+
+/** Family-supplied ICC data with exact half-powers, before attaching the original input. */
+export interface ExactICCSeriesData extends Omit<ICCSeriesData, 'scalar' | 'L' | 'omega'> {
+  readonly scalar: ExactICCPolynomialMatrix;
+  readonly L: ExactICCPolynomialMatrix;
+  readonly omega: ExactICCPolynomialMatrix;
 }

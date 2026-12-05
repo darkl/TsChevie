@@ -115,7 +115,8 @@
     "fixtures:f4-unipotent": "node scripts/generate-f4-unipotent-fixtures.mjs",
     "fixtures:f4-bad-values": "node scripts/generate-f4-bad-value-fixtures.mjs",
     "fixtures:ree-f4-classes": "node scripts/generate-ree-f4-class-fixtures.mjs",
-    "fixtures:ree-f4-green": "node scripts/generate-ree-f4-green-fixtures.mjs"
+    "fixtures:ree-f4-green": "node scripts/generate-ree-f4-green-fixtures.mjs",
+    "fixtures:ree-f4-icc": "node scripts/generate-ree-f4-icc-fixtures.mjs"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

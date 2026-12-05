@@ -14,7 +14,7 @@ Weyl character matrices and the polynomial solver are evaluated on demand.
 | `TrialityProvider.ts`                        | Stable D₄ classes, Springer, closure and rational labels for supported triality forms     | Both value APIs in odd and even characteristic; characteristic-two rank-zero cuspidal series retained                                                                                                                              |
 | `SpinProvider.ts`                            | Odd-characteristic semisimple Spin/half-spin geometry and closures                        | Split Spin B, split/order-two Spin D, and half-spin via `SpinValues.ts`, using field-selected Clifford components and faithful Springer series                                                                                     |
 | `F4Provider.ts`                              | Characteristic-specific geometric classes, Springer series, closures and component labels | Generalized Green, ICC and actual values through `F4Green.ts`, retaining exact C₃/C₄ phases in bad characteristic                                                                                                                  |
-| `ReeF4Provider.ts`                           | Ree-stable characteristic-two classes, component descent and Springer series              | Ordinary principal Green functions through `ReeF4Green.ts`, with integral interpolation in t=2^m and field size Q=2t²                                                                                                              |
+| `ReeF4Provider.ts`                           | Ree-stable characteristic-two classes, component descent and Springer series              | All seven generalized Green and ICC blocks through `ReeF4Green.ts`, with integral interpolation in t=2^m and field size Q=2t²                                                                                                      |
 | G₂ providers                                 | Characteristic-specific geometric records                                                 | Rational or Q(ζ₃) values, with the required residue branch                                                                                                                                                                         |
 
 `F4Components.ts` enumerates rational columns once from ordinary or twisted
@@ -49,7 +49,7 @@ full Frobenius. Each semisimple quotient uses its existing lazy class
 provider and the shared Green solver.
 
 `GreenKernel.ts` contains the exact pairing, block factorization and interpolation
-shared by split A/B/C/D/F₄, supported A/D twists and the ordinary Ree F₄ block.
+shared by split A/B/C/D/F₄, supported A/D twists and the seven stable Ree F₄ blocks.
 Family providers supply partitions or symbols, Springer correspondences,
 relative Weyl data and labels.
 `TypeAFactorization.ts` caches one split-A mathematical decomposition per natural
@@ -334,3 +334,40 @@ specialization absorbs positive √2 into an existing eighth-root coefficient
 field, so the ordinary values are represented as integers at valid Ree fields.
 The [oracle guide](oracles.md#ree-f4-springer-and-ordinary-green) records
 fixtures, preferred row words and source-basis transport.
+
+### Stable nonprincipal Ree blocks
+
+The same construction handles relative ranks r=4,2,0. Its native pairing
+exponent is e=24+r−4. The integral profile contains 2^(e/2) from
+v^e=(√2t)^e, and the shared interpolation bounds are e+N_relative:
+48 for F₄, 26 for Suzuki B₂ and 20 for a singleton. The relative B₂ frame is
+short,long with coroot-first Cartan `[[2,-2],[-1,2]]` and integral pullback
+`[[0,1],[2,0]]`. Its preferred character norms aᵢ² are 1,1,2.
+
+Put κᵢ=(√2)^bᵢ/aᵢ. After substituting t=v/√2, the native matrices are
+
+```text
+X = A X0 κ
+L = κ^-1 L0 κ^-1
+P = κ P0 κ^-1
+Ω = κ^-1 Ω0 κ^-1.
+```
+
+Here κ and A are diagonal; P₀,L₀,Ω₀ come from the existing cached
+`springerICCBlock`. These formulas preserve PᵀLP=Ω exactly. In the Suzuki
+block, the two-dimensional extension has b=2 and a=√2, so κ=√2 remains
+cyclotomic. Its native P has genuine odd powers of v, including −v on the
+F₄(a₂) local system of dimension two in the regular order-two character column.
+The exact ICC boundary retains these as half-integral powers of Q; principal
+and singleton matrices also convert to the existing rational domain.
+
+Generalized Green rows use CᵀA²X₀κ and the separate cuspidal-Levi factor
+v^((4−r)/2)=Q^((4−r)/4). Preferred-extension signs enter the Green columns and
+both axes of the class-size pairing, separately from ICC. Component expansion
+uses full geometric character indices and includes the D₈ extension and C₄
+phases. All seven blocks share the same kernel and exact coefficient certificate;
+ICC construction never requests their Green row transforms.
+
+[Complete Ree fixtures](oracles.md#ree-f4-generalized-green-and-icc) compare
+all transitions, pairings and Green values, with Ω independently reconstructed
+from fake-degree tensor multiplicities in the pinned oracle.

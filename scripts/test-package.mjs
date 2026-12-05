@@ -190,13 +190,21 @@ assert.deepEqual(reeClasses.classes[6].componentFrobenius.twistedClassSizes,[4,2
 assert.equal(values.unipotentClasses(ree,2),reeClasses);
 assert.deepEqual(reeClasses.springerSeries.map(s=>s.localSystems.length),[11,1,3,1,1,1,1]);
 const reeGreen=values.greenTable(reeClasses,{exact:true});
-assert.equal(reeGreen.scalar.length,11);
+assert.equal(reeGreen.scalar.length,19);
+assert.equal(reeGreen.rowSeries.filter(series=>series===0).length,11);
+assert.deepEqual(reeGreen.rowSeries,[0,0,0,0,0,0,0,0,0,0,0,1,2,2,2,3,4,5,6]);
 assert.equal(reeGreen.columnNames.length,19);
 assert.deepEqual(reeGreen.rowWords[0],[]);
 assert.equal(reeGreen.rowNames.filter(name=>name==='8a').length,2);
 assert.equal(reeGreen.specialize(2).scalar[0][0].toBigInt(),8775n);
 assert.deepEqual(reeClasses.springerSeries[2].relativeFrobeniusPullback,[[0,1],[2,0]]);
-assert.throws(()=>values.iccTable(reeClasses));
+assert.equal(values.iccTable(reeClasses).seriesCount,7);
+const reeICC=values.iccTable(reeClasses,2,{exact:true});
+assert.equal(reeICC.uc,reeClasses);
+assert.equal(reeICC.relativeRank,2);
+assert.deepEqual(reeICC.scalar[2][0].toCanonical(8),[[1,['-1','0','0','0']]]);
+assert.equal(reeICC.specialize(8).scalar[2][0].toString(),'(0) + (-2)*sqrt(2)');
+assert.throws(()=>values.iccTable(reeClasses,2),/exact/);
 assert.throws(()=>values.unipotentValues(reeClasses,{exact:true}),/Ree F4/);
 assert.throws(()=>data.spets(ree.W,ree.J));
 assert.throws(()=>reeClasses.rationalClassNamesAt(4),/Ree F4/);
@@ -418,6 +426,9 @@ const reeClasses:import('tschevie/unipotent').UnipotentClasses=unipotentClasses(
 const reeComponent:import('tschevie').ComponentFrobenius|undefined=reeClasses.classes[6].componentFrobenius;
 const reeExact:import('tschevie').ExactSymbolicValueTable=greenTable(reeClasses,{exact:true});
 const reeWords:readonly(readonly number[])[]|undefined=reeExact.rowWords;
+const reeRowSeries:readonly number[]|undefined=reeExact.rowSeries;
+// @ts-expect-error Springer block indices are immutable.
+reeRowSeries?.push(0);
 const reeRelativePullback:readonly(readonly number[])[]|undefined=reeClasses.springerSeries[2].relativeFrobeniusPullback;
 const reeGreenSigns:readonly(1|-1)[]|undefined=reeClasses.springerSeries[0].greenSigns;
 const reeScalars:readonly import('tschevie').CentralCharacterValue[]|undefined=reeClasses.springerSeries[2].frobeniusScalars;
@@ -505,6 +516,20 @@ const iccSeriesCount:number=iccIndexing.seriesCount;
 const iccCentral:readonly import('tschevie').CentralCharacterValue[]=iccIndexing.centralCharacter;
 const iccNumericCentral:readonly import('tschevie/unipotent').CentralCharacterValue[]=iccNumeric.centralCharacter;
 const iccOptions:import('tschevie/unipotent').ICCTableOptions={fieldSize:3n};
+const reeICCOptions:import('tschevie/unipotent').ExactICCTableOptions={exact:true,fieldSize:8};
+const reeICC:import('tschevie').ExactSymbolicICCTable=iccFactory(reeClasses,2,reeICCOptions);
+const reeICCMatrix:import('tschevie/unipotent').ExactICCPolynomialMatrix=reeICC.scalar;
+const reeICCPolynomial:import('tschevie').CyclotomicHalfPolynomial=reeICCMatrix[2][0];
+const reeICCNumeric:import('tschevie/unipotent').ExactNumericICCTable=reeICC.specialize(8);
+const reeICCNumericMatrix:import('tschevie').ExactICCNumericMatrix=reeICCNumeric.omega;
+const reeICCScalar:import('tschevie').CyclotomicRadicalValue=reeICCNumericMatrix[0][0];
+// @ts-expect-error The exact ICC mode retains cyclotomic half-powers.
+const wrongRationalICC:ValuePolynomial=reeICCPolynomial;
+// @ts-expect-error Exact numeric ICC scalars require a checked integer conversion.
+const wrongIntegerICC:bigint=reeICCScalar;
+// @ts-expect-error Exact ICC matrix rows are immutable.
+reeICCNumeric.scalar[0].push(reeICCScalar);
+
 const unitaryICC:import('tschevie').ICCTable=new iccClass(rootdatum('su',6),1,iccOptions);
 const unitaryCached=iccFactory(rootdatum('su',6),1,iccOptions);
 const iccBranch:bigint|undefined=unitaryICC.fieldBranch;

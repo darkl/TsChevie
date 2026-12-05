@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
 import * as kernel from '../src/unipotent/GreenKernel.js';
+import { reeF4CharacterData } from '../src/unipotent/ReeF4Characters.js';
+import { canonicalPolynomial } from './fixtures/canonical.mjs';
 import { ReeF4GreenProvider } from '../src/unipotent/ReeF4Green.js';
 import {
   exactReeICCMatrix,
@@ -113,4 +115,34 @@ it('validates Ree fields and series while retaining the same seven-block catalog
   for (const Q of [4, 16, 3]) {
     expect(() => api.iccTable(G, 0, { exact: true, fieldSize: Q })).toThrow(RangeError);
   }
+});
+
+it('matches each relative coset character norm and integral torus determinant to the pinned oracle', () => {
+  const root2 = api.CyclotomicNumber.rootOfUnity(8).sub(api.CyclotomicNumber.rootOfUnity(8, 3));
+  for (const expected of fixture.weyl) {
+    const actual = reeF4CharacterData(expected.rank);
+    expect(String(actual.order)).toBe(expected.order);
+    expect(actual.classWords).toEqual(expected.classWords);
+    expect(actual.iccCharacterNames).toEqual(expected.characterNames);
+    expect(actual.classSizes.map(String)).toEqual(expected.classSizes);
+    expect(actual.torusDeterminants.map(canonicalPolynomial)).toEqual(expected.torusDeterminants);
+    for (const [i, row] of actual.characters.entries()) {
+      let scale = api.CyclotomicNumber.of(1);
+      if (actual.characterNorms[i] === 2n) {
+        scale = root2;
+      }
+      expect(row.map((value) => scale.mul(value).toCanonical(8))).toEqual(expected.characters[i]);
+      for (const [j, other] of actual.characters.entries()) {
+        const inner =
+          row.reduce((sum, value, c) => sum + value * other[c] * actual.classSizes[c], 0n) *
+          actual.characterNorms[i];
+        let norm = 0n;
+        if (i === j) {
+          norm = actual.order;
+        }
+        expect(inner).toBe(norm);
+      }
+    }
+  }
+  expect(() => reeF4CharacterData(1)).toThrow(RangeError);
 });

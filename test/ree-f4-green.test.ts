@@ -47,6 +47,7 @@ it('uses class words to distinguish the duplicate 8a labels and survive row reor
   const reverse = {
     ...table,
     rowWords: [...table.rowWords!].reverse(),
+    rowSeries: [...table.rowSeries!].reverse(),
     rowNames: [...table.rowNames].reverse(),
     scalar: [...table.scalar].reverse(),
   };
@@ -84,9 +85,9 @@ it('reads every stable Springer block without constructing Green or ICC factors'
   }
 });
 
-it('keeps generalized ICC and actual values as separate capabilities', () => {
+it('exposes the stable ICC catalog while keeping actual values as a separate capability', () => {
   const uc = api.unipotentClasses(api.rootdatum('2F4'));
-  expect(() => api.iccTable(uc)).toThrow(RangeError);
+  expect(api.iccTable(uc).seriesCount).toBe(7);
   expect(() => api.unipotentValues(uc, { exact: true })).toThrow(/Ree/);
 });
 

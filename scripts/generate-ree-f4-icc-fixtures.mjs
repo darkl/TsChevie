@@ -42,13 +42,14 @@ const fixture = {
     url: forkUrl,
     license: 'MIT',
     notice:
-      'Meinolf Geck, Jean Michel; Copyright (C) 1998-2001 The Chevie Team. Copyright (c) 2025 Jean Michel and contributors.',
+      'Meinolf Geck, Jean Michel; Copyright (C) 1998-2001 The Chevie Team; relative Suzuki coset Copyright (C) 1992-2001 The Chevie Team. Copyright (c) 2025 Jean Michel and contributors.',
   },
   generator: 'scripts/oracles/ree-f4-icc.jl',
   polynomialSchema: 'chevie-cyclotomic-half-laurent-v1',
   cyclotomicOrder: 8,
   cyclotomicModulus: ['1', '0', '0', '0', '1'],
   sourceOverlay: source.sourceOverlay,
+  sourceFiles: source.sourceFiles,
   conventions:
     'All indices are zero based. Field size Q=2^(2m+1); CHEVIE parameter v=sqrt(Q), and internal integral interpolation parameter t=2^m satisfy Q=2t^2. Polynomials are sorted nonzero [integer v exponent, four exact rational coordinates] in (1,zeta8,zeta8^2,zeta8^3). Numeric samples use the same Phi8 coefficient coordinates. The native seven Springer blocks have sizes11+1+3+1+1+1+1; localSystems retain full geometric character indices, including D8 order3,2,1. Green rows concatenate relative coset classes, identified by rowSeries and rowWords; principal words use caller-root indices and other words use relative-generator indices. Both rational-class and local-system column modes are literal source outputs. ICC P[y,x] expands X_x in Y_y; omega is computed independently from fake-degree tensor multiplicities and checked against transpose(P)*L*P in Julia. The Suzuki B2 block has genuine odd v exponents in P/omega; its component extension and all singleton phases remain exact. One source factorization per series is reused across both Green column transforms. Five paired frames retain the caller lattice, Levi transport and exceptional Frobenius. All prior ordinary Green coefficients and class sizes are checked unchanged. Routine tests never run Julia.',
   weyl: source.weyl,

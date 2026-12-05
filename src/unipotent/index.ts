@@ -78,4 +78,9 @@ export type {
   ICCPolynomialMatrix,
   ICCNumericMatrix,
   NumericICCTable,
+  ExactICCTableOptions,
+  ExactICCPolynomialMatrix,
+  ExactICCNumericMatrix,
+  ExactSymbolicICCTable,
+  ExactNumericICCTable,
 } from './ICCTypes.js';

@@ -7,6 +7,7 @@ import { f4RationalClassData } from './F4Components.js';
 import { F4UnipotentFamily } from './F4Provider.js';
 import { reeF4CharacterNames, reeF4Restrictions } from './ReeF4Characters.js';
 import { ReeF4GreenProvider } from './ReeF4Green.js';
+import type { ExactICCSeriesData, ICCSeriesData } from './ICCTypes.js';
 import type { FiniteField } from './FiniteField.js';
 import type {
   ComponentFrobenius,
@@ -236,7 +237,23 @@ export class ReeF4UnipotentFamily implements UnipotentFamily {
   }
 
   /**
-   * Select ordinary Green operations while retaining separate generalized ICC and actual-value coverage.
+   * Return rational principal/singleton ICC factors, retaining full geometric indices.
+   * @throws RangeError for an invalid series/field or a Suzuki block requiring exact:true.
+   */
+  iccSeries(index: number, field?: FiniteField): ICCSeriesData {
+    return this.valueProvider(field).iccSeries(index, field);
+  }
+
+  /**
+   * Return exact ICC factors for all seven stable blocks, independently of Green row transforms.
+   * @throws RangeError for an invalid series or incompatible Ree field.
+   */
+  exactICCSeries(index: number, field?: FiniteField): ExactICCSeriesData {
+    return this.valueProvider(field).exactICCSeries(index, field);
+  }
+
+  /**
+   * Select generalized Green and ICC operations for the seven stable Springer series.
    * Construction is lazy; Springer metadata never requests a Green factorization.
    * @throws RangeError for a supplied field outside the Ree characteristic-two branch.
    */

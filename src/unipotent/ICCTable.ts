@@ -11,10 +11,14 @@ import type {
   ICCSeriesData,
   ICCTableOptions,
   NumericICCTable,
+  ExactICCTableOptions,
+  ExactSymbolicICCTable,
 } from './ICCTypes.js';
+import { exactICCRecord, liftICCData } from './ExactICC.js';
 import { typeAICCProvider } from './TypeAICC.js';
 import {
   familyICCProvider,
+  familyExactICCProvider,
   UnipotentClasses,
   unipotentClasses,
   type ValueInput,
@@ -33,6 +37,18 @@ const providers: ReadonlyMap<string, ICCProvider> = new Map([
   ['D', familyICCProvider],
   ['F', familyICCProvider],
 ]);
+
+function seriesData(uc: UnipotentClasses, series: number, options: ICCTableOptions): ICCSeriesData {
+  const create = providers.get(uc.group.components[0]?.type ?? 'torus');
+
+  if (uc.group.components.length > 1 || create === undefined) {
+    throw new RangeError(
+      'ICC tables support split and unitary type A, split B/C/D, odd-characteristic order-two D, triality D4, split/Ree F4, and tori',
+    );
+  }
+
+  return create(uc, series, options);
+}
 
 function classRecord(input: ValueInput): UnipotentClasses {
   if (input instanceof UnipotentClasses) {
@@ -63,6 +79,8 @@ function numericMatrix(matrix: ICCPolynomialMatrix, q: bigint): ICCNumericMatrix
  * kernel-preserving D4 half-spin involutions) and triality in odd characteristic
  * and characteristic two. Split F4 supplies every characteristic-specific
  * Springer series, including the S3 sign singleton and relative B2 block in p=2.
+ * Ree F4 principal and singleton matrices use this rational API; iccTable with
+ * exact:true retains the relative Suzuki B2 sqrt(Q) transitions and pairings.
  * The record preserves the input lattice, ambient Frobenius and geometric
  * component indices. Preferred relative frames and Levi indices come from the
  * selected family provider.
@@ -136,21 +154,14 @@ export class ICCTable implements ICCIndexing {
    * Type-A Green factors are cached by reduced degree. B/C/D shares Springer
    * factors by relative Weyl data and support dimensions. Use iccTable to
    * cache the whole immutable record.
-   * @throws RangeError for an invalid index/field, unsupported root action or family.
+   * @throws RangeError for an invalid index/field, unsupported root action or family,
+   * or nonrational/half-power coefficients (use iccTable with exact:true).
    */
   constructor(input: ValueInput, series: number = 0, options: ICCTableOptions = {}) {
     validateSeries(series);
 
     const uc = classRecord(input);
-    const create = providers.get(uc.group.components[0]?.type ?? 'torus');
-
-    if (uc.group.components.length > 1 || create === undefined) {
-      throw new RangeError(
-        'ICC tables support split and unitary type A, split B/C/D, odd-characteristic order-two D, triality D4, split F4, and tori',
-      );
-    }
-
-    const data = create(uc, series, options);
+    const data = seriesData(uc, series, options);
     this.#validateField = data.validateField;
     this.uc = uc;
     this.group = uc.group;
@@ -238,6 +249,7 @@ export class ICCTable implements ICCIndexing {
 }
 
 const cache = new WeakMap<UnipotentClasses, Map<string, ICCTable>>();
+const exactCache = new WeakMap<UnipotentClasses, Map<string, ExactSymbolicICCTable>>();
 
 /**
  * Return cached ICC transition and pairing matrices for the supported classical forms or a torus.
@@ -252,7 +264,8 @@ const cache = new WeakMap<UnipotentClasses, Map<string, ICCTable>>();
  * Odd-rank Spin retains its geometric C4 component while selecting stable phases.
  * Split F4 has its full characteristic-specific catalog: 25+1 in good characteristic,
  * 25+1+1+1 in p=3 and 25+1+5+1+1+1+1 in p=2. The F4(a3) sign singleton
- * has scalar1 and L=omega=q^12 in each branch.
+ * has scalar1 and L=omega=q^12 in each branch. Ree F4 adds its principal and
+ * singleton ICC matrices; exact:true also includes its Suzuki B2 half-powers.
  * series is zero based and defaults to the principal series 0; seriesCount gives its range.
  * scalar[y][x] expands X_x in the Y basis; L retains CHEVIE's relative-series
  * normalization, and
@@ -278,11 +291,28 @@ const cache = new WeakMap<UnipotentClasses, Map<string, ICCTable>>();
  * @example iccTable(rootdatum("slmod",4,2),1).scalar[0][1].toString(); // "q"
  * @example iccTable(rootdatum("su",6),1,{fieldSize:3}).scalar[0][1].toString(); // "-q^3 + q^2"
  */
+export function iccTable(input: ValueInput, series?: number, options?: ICCTableOptions): ICCTable;
+
+/**
+ * Return ICC matrices with exact cyclotomic coefficients and half-integral field-size powers.
+ * The same local-system indices, P[y,x] orientation and P^T*L*P normalization apply.
+ * Ree F4 includes all seven stable series; its Suzuki B2 block has genuine sqrt(Q) entries.
+ * fieldSize selects a compatible branch while Q remains symbolic; specialize takes Q.
+ * Rational family factors are embedded exactly, with their existing caches and indexing.
+ * @throws RangeError for unsupported families, invalid series or incompatible fields.
+ * @example iccTable(rootdatum("2F4"),2,{exact:true}).scalar[2][0].toCanonical(8); // [[1,["-1","0","0","0"]]]
+ */
+export function iccTable(
+  input: ValueInput,
+  series: number | undefined,
+  options: ExactICCTableOptions,
+): ExactSymbolicICCTable;
+
 export function iccTable(
   input: ValueInput,
   series: number = 0,
-  options: ICCTableOptions = {},
-): ICCTable {
+  options: ICCTableOptions | ExactICCTableOptions = {},
+): ICCTable | ExactSymbolicICCTable {
   validateSeries(series);
   const uc = classRecord(input);
   let field = 'formal';
@@ -292,6 +322,29 @@ export function iccTable(
   }
 
   const key = `${series}:${field}`;
+
+  if (options.exact === true) {
+    let tables = exactCache.get(uc);
+    let result = tables?.get(key);
+
+    if (result === undefined) {
+      const rationalOptions: ICCTableOptions = { ...options, exact: false };
+      const data =
+        familyExactICCProvider(uc, series, rationalOptions) ??
+        liftICCData(seriesData(uc, series, rationalOptions));
+      result = exactICCRecord(uc, series, data);
+
+      if (tables === undefined) {
+        tables = new Map<string, ExactSymbolicICCTable>();
+        exactCache.set(uc, tables);
+      }
+
+      tables.set(key, result);
+    }
+
+    return result;
+  }
+
   let tables = cache.get(uc);
   let result = tables?.get(key);
 

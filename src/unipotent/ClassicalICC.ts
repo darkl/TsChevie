@@ -42,7 +42,10 @@ export function signedICCCharacters(rank: number): ICCCharacterLabels {
 }
 
 /** Add an optional constructor field to an immutable, branch-independent catalog. */
-export function iccFieldBranch(data: ICCSeriesData, field?: FiniteField): ICCSeriesData {
+export function iccFieldBranch<T extends Pick<ICCSeriesData, 'validateField' | 'fieldBranch'>>(
+  data: T,
+  field?: FiniteField,
+): T {
   if (field === undefined) {
     return data;
   }

@@ -494,3 +494,15 @@ shared Green kernel. The Julia exporter records complete source coefficients,
 its overlay and exact frame conventions. Independent Q=2 centralizer facts
 remain mathematical controls; the raw GAP table is kept outside Git. See the
 [ordinary Ree oracle inventory](oracles.md#ree-f4-springer-and-ordinary-green).
+
+Ree F₄ generalized Green and ICC inputs use the same public MIT Chevie.jl pin
+and exact source overlay as its ordinary rows. The source notice is retained in
+`ReeF4Characters.ts`, `ReeF4Green.ts` and the explicit exporter. Full polynomial
+coefficients, local-system labels and independent fake-degree Ω checks are
+recorded in the [Ree ICC inventory](oracles.md#ree-f4-generalized-green-and-icc).
+
+The relative Suzuki character profile also follows public MIT
+[`src/tbl/cox2i.jl`](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/cox2i.jl),
+attributed to Meinolf Geck and Jean Michel, Copyright (C) 1992–2001 The Chevie Team.
+Its notice is retained in the profile, exporter, fixture metadata and NOTICE.
+The three source-file digests are recorded alongside the exact-XTable overlay.

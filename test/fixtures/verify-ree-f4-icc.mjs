@@ -12,6 +12,20 @@ export function verifyReeICCInventory(fixture) {
   assert.equal(fixture.source.license, 'MIT');
   assert.equal(fixture.polynomialSchema, 'chevie-cyclotomic-half-laurent-v1');
   assert.equal(fixture.cyclotomicOrder, 8);
+  assert.deepEqual(fixture.sourceFiles, [
+    {
+      path: 'src/Ucl.jl',
+      sha256: '618b8fe2489509541b5476664c4d406044bfc7d95ab584fa0dc87a99e155c2bf',
+    },
+    {
+      path: 'src/tbl/weyl2f4.jl',
+      sha256: 'cf215602577afa04b7b284ff285fe1d78202db235f372324ee57296748294aa0',
+    },
+    {
+      path: 'src/tbl/cox2i.jl',
+      sha256: 'ba41c0d740df5a21c25f0749f8035dfd7bf374e5a135495d0f0853686c70e5da',
+    },
+  ]);
   assert.deepEqual(fixture.cyclotomicModulus, ['1', '0', '0', '0', '1']);
   assert.deepEqual(
     fixture.weyl.map((s) => s.rank),
@@ -90,10 +104,31 @@ function numericMatrix(api, matrix) {
   return matrix.map((row) => row.map((value) => reeNumericCoordinates(api, value)));
 }
 
+// Independent dense coefficient convolution; the public table scalar needs
+// addition/scaling for assembly, so do not assume it exposes polynomial multiplication.
+function polynomialProduct(api, a, b) {
+  if (a.isZero || b.isZero) {
+    return new api.CyclotomicHalfPolynomial([]);
+  }
+  const coefficients = Array.from(
+    { length: a.coefficients.length + b.coefficients.length - 1 },
+    () => api.CyclotomicNumber.of(0),
+  );
+  for (const [i, x] of a.coefficients.entries()) {
+    for (const [j, y] of b.coefficients.entries()) {
+      coefficients[i + j] = coefficients[i + j].add(x.mul(y));
+    }
+  }
+  return new api.CyclotomicHalfPolynomial(coefficients, a.valuation + b.valuation);
+}
+
 export function reeICCProduct(api, a, b) {
   return a.map((row) =>
     b[0].map((_, j) =>
-      row.reduce((sum, x, k) => sum.add(x.mul(b[k][j])), new api.CyclotomicHalfPolynomial([])),
+      row.reduce(
+        (sum, x, k) => sum.add(polynomialProduct(api, x, b[k][j])),
+        new api.CyclotomicHalfPolynomial([]),
+      ),
     ),
   );
 }

@@ -13,7 +13,8 @@ using preferred extensions and Frobenius-stable central series. Kernel-preservin
 D₄ half-spin involutions include their faithful B₂ series in odd characteristic. Triality ³D₄
 includes adjoint, simply connected and ³gpin₈ forms in odd characteristic and
 characteristic two, with both graph orientations. Split F₄ provides every
-characteristic-specific Springer series. The record retains
+characteristic-specific Springer series. Ree F₄ provides its seven stable blocks,
+with `{ exact: true }` retaining the relative Suzuki B₂ half-powers. The record retains
 the full input lattice, ambient Frobenius and defining-characteristic choice.
 
 Import `iccTable` from `tschevie` or `tschevie/unipotent`, and root data from
@@ -626,3 +627,47 @@ local systems keep the geometric component-character indices, including C₃/C�
 phases. Every Levi subset uses the caller's paired-root order. ICC-first
 construction reuses the same cached shared factors while deferring all Green
 row transforms. See the [exact inventory](oracles.md#split-f₄-green-and-icc-in-bad-characteristic).
+
+## Ree F4
+
+`iccTable(rootdatum('2F4'), series, { exact: true })` returns all seven stable
+Springer blocks in native order: 11+1+3+1+1+1+1. The principal block is index0,
+the relative Suzuki B₂ block is index2, and the other five blocks are singletons.
+Find supports by `localSystems`: component-character indices refer to the full
+geometric group, including D₈ indices3,2,1 in preferred coset order. Rational
+column representatives have their separate twisted-class indices.
+
+```js
+import { rootdatum, iccTable } from 'tschevie';
+
+const t = iccTable(rootdatum('2F4'), 2, { exact: true });
+console.log(t.seriesCount, t.relativeRank);
+console.log(t.rowNames.join(', '));
+console.log(JSON.stringify(t.scalar[2][0].toCanonical(8)));
+console.log(t.specialize(8).scalar[2][0].toString());
+```
+
+```text
+7 2
+F4^(-1), (B2)2^(11), F4(a2)^(1.1)
+[[1,["-1","0","0","0"]]]
+(0) + (-2)*sqrt(2)
+```
+
+Here P[Y_(F₄(a₂),1.1), X_(F₄,−1)]=−√Q. The field argument is Q=2^(2m+1),
+so Q=8 gives −2√2. CHEVIE's table parameter is v=√Q; canonical serialization
+uses integer v exponents and exact coefficients in (1,ζ₈,ζ₈²,ζ₈³).
+The returned `CyclotomicHalfPolynomial` entries specialize to
+`CyclotomicRadicalValue`, retaining genuine radicals and component phases.
+
+The rational API remains available for the principal and singleton blocks.
+For the F₄(a₃) S₃ sign singleton, P=1 and L=Ω=Q⁶. The other singleton pairings
+are Q¹⁰, Q¹⁰, Q⁹ and Q⁸ in source order. Green signs, comparison scalars and
+cuspidal-Levi shifts are separate from these ICC matrices. `uc` retains the
+original paired datum and exceptional Frobenius, and `relativeFrobenius` and
+`levi` keep the preferred relative and caller-root indices.
+
+ICC construction reads the same cached factors as generalized Green functions,
+independently of their row transforms. All P, L and Ω coefficients, PᵀLP=Ω,
+full geometric indices and valid-field specializations are checked in the
+[Ree ICC oracle inventory](oracles.md#ree-f4-generalized-green-and-icc).

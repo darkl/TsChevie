@@ -1998,3 +1998,50 @@ npm run fixtures:ree-f4-green -- --from ree-f4-green.ndjson
 ```
 
 Normal tests and CI consume committed coefficients and never start Julia.
+
+## Ree F4 generalized Green and ICC
+
+`test/fixtures/oracles/ree-f4-icc.json` uses the same public MIT Chevie.jl
+revision `a0a6890387c924be4e12cf6857c9ede87456be10` and exact-XTable overlay
+as the ordinary Ree fixture above, together with the relative Suzuki data in
+[`src/tbl/cox2i.jl`](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/cox2i.jl).
+The fixture records all three source-file digests and their notices. Its five paired frames contain all seven
+stable blocks in native order 11+1+3+1+1+1+1: 35 ICC records and 5,730 complete
+symbolic polynomials with 13,780 nonzero coefficients. Every P, L, Ω and Green
+coefficient is compared in the same canonical Phi₈ half-Laurent schema.
+The earlier ordinary fixture remains byte-identical, and the new inventory
+compares all of its Green/local values and class sizes before testing the new API.
+
+The explicit Julia exporter computes each ICC factorization once and reuses it
+for both rational-class and local-system Green conventions. Ω is independently
+formed from the preferred relative fake degrees and tensor multiplicities,
+then checked against transpose(P)*L*P inside Julia. Tests independently convolve
+the returned exact TypeScript coefficients to verify that identity again.
+Numeric controls at Q=2,8,32,128 use exact coordinates in (1,ζ₈,ζ₈²,ζ₈³),
+including genuine √Q values and nonreal regular C₄ phases.
+
+ICC axes retain relative Weyl-character order; `localSystems` keeps full
+geometric component-character indices. In particular, the Suzuki block has
+supports F₄ with character −1, (B₂)₂ with character11, and F₄(a₂) with its
+2-dimensional character1.1. The entry P[Y_(F₄(a₂),1.1),X_(F₄,−1)]=−v
+pins the exact half-power normalization. Its P and Ω have odd v exponents,
+while principal ICC matrices have even exponents. The sign singleton on
+F₄(a₃) has P=1 and L=Ω=Q⁶; the remaining singleton pairings are Q¹⁰,Q¹⁰,Q⁹,Q⁸.
+
+Green rows concatenate all nineteen relative coset classes. `rowSeries` selects
+the stable block, and `rowWords` identifies its class; principal words are
+transported to the caller's simple roots and other words index relative generators.
+The first eleven ordinary rows keep their exact determinant, flag-count and GAP
+parabolic controls. Class-only queries stay lazy, ICC-first tests block all Green
+transforms, and Green construction reuses the same cached factors.
+
+Generate explicitly from the pinned project with the documented overlay, or
+import a serialized batch from the warm pinned reference:
+
+```sh
+npm run fixtures:ree-f4-icc -- --from ree-f4-icc.ndjson
+```
+
+Routine tests and both CI entry points read the committed fixture; they never
+start Julia. Standalone Ree characters and actual unipotent values retain
+separate capability entries in the coverage matrix.

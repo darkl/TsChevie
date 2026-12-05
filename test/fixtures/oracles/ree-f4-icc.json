@@ -5,7 +5,7 @@
     "revision": "a0a6890387c924be4e12cf6857c9ede87456be10",
     "url": "https://github.com/darkl/Chevie.jl/tree/a0a6890387c924be4e12cf6857c9ede87456be10",
     "license": "MIT",
-    "notice": "Meinolf Geck, Jean Michel; Copyright (C) 1998-2001 The Chevie Team. Copyright (c) 2025 Jean Michel and contributors."
+    "notice": "Meinolf Geck, Jean Michel; Copyright (C) 1998-2001 The Chevie Team; relative Suzuki coset Copyright (C) 1992-2001 The Chevie Team. Copyright (c) 2025 Jean Michel and contributors."
   },
   "generator": "scripts/oracles/ree-f4-icc.jl",
   "polynomialSchema": "chevie-cyclotomic-half-laurent-v1",
@@ -22,6 +22,20 @@
     "sha256": "c8c1a3fe1406bf73c625729df5473f3493b2b228b24f9b7d4e010aeed256e678",
     "uclSha256": "618b8fe2489509541b5476664c4d406044bfc7d95ab584fa0dc87a99e155c2bf"
   },
+  "sourceFiles": [
+    {
+      "path": "src/Ucl.jl",
+      "sha256": "618b8fe2489509541b5476664c4d406044bfc7d95ab584fa0dc87a99e155c2bf"
+    },
+    {
+      "path": "src/tbl/weyl2f4.jl",
+      "sha256": "cf215602577afa04b7b284ff285fe1d78202db235f372324ee57296748294aa0"
+    },
+    {
+      "path": "src/tbl/cox2i.jl",
+      "sha256": "ba41c0d740df5a21c25f0749f8035dfd7bf374e5a135495d0f0853686c70e5da"
+    }
+  ],
   "conventions": "All indices are zero based. Field size Q=2^(2m+1); CHEVIE parameter v=sqrt(Q), and internal integral interpolation parameter t=2^m satisfy Q=2t^2. Polynomials are sorted nonzero [integer v exponent, four exact rational coordinates] in (1,zeta8,zeta8^2,zeta8^3). Numeric samples use the same Phi8 coefficient coordinates. The native seven Springer blocks have sizes11+1+3+1+1+1+1; localSystems retain full geometric character indices, including D8 order3,2,1. Green rows concatenate relative coset classes, identified by rowSeries and rowWords; principal words use caller-root indices and other words use relative-generator indices. Both rational-class and local-system column modes are literal source outputs. ICC P[y,x] expands X_x in Y_y; omega is computed independently from fake-degree tensor multiplicities and checked against transpose(P)*L*P in Julia. The Suzuki B2 block has genuine odd v exponents in P/omega; its component extension and all singleton phases remain exact. One source factorization per series is reused across both Green column transforms. Five paired frames retain the caller lattice, Levi transport and exceptional Frobenius. All prior ordinary Green coefficients and class sizes are checked unchanged. Routine tests never run Julia.",
   "weyl": [
     {

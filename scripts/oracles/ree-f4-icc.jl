@@ -1,6 +1,8 @@
 # Exact Ree F4 ICC and generalized Green data from MIT Chevie.jl Ucl.jl.
 # Meinolf Geck, Jean Michel; Copyright (C) 1998-2001 The Chevie Team.
 # Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+# Relative Suzuki coset: tbl/cox2i.jl, Meinolf Geck and Jean Michel.
+# Copyright (C) 1992-2001 The Chevie Team, under the same MIT license.
 # Explicit export only; reuse one set of ICC blocks for both Green conventions.
 ree_f4_green_definitions_only=true
 include(joinpath(@__DIR__,"ree-f4-green.jl"))
@@ -52,7 +54,10 @@ function ree_f4_icc_export(io=stdout)
       "fakeDegrees"=>ree_green_polynomial.(fakedegrees(R)),
       "torusDeterminants"=>fixture_polynomial.([ree_icc_determinant(Matrix{Int}(I,n,n)-root(2)*t*reflrep(R,w)) for w in classreps(R)]))
   end
-  source=Dict("revision"=>f4_class_revision,"schema"=>"chevie-ree-f4-icc-v1","weyl"=>weyl,
+  sourceDirectory=dirname(pathof(Chevie))
+  sourceFiles=[Dict("path"=>"src/"*p,"sha256"=>bytes2hex(sha256(read(joinpath(sourceDirectory,p)))))
+    for p in ["Ucl.jl","tbl/weyl2f4.jl","tbl/cox2i.jl"]]
+  source=Dict("revision"=>f4_class_revision,"schema"=>"chevie-ree-f4-icc-v1","weyl"=>weyl,"sourceFiles"=>sourceFiles,
     "sourceOverlay"=>Dict("path"=>"scripts/oracles/patches/chevie-jl-exact-x-table.patch","sha256"=>digest,"uclSha256"=>sourceDigest))
   println(io,"TSCHEVIE_REE_F4_ICC_SOURCE "*f4_class_json(source));flush(io)
   numeric=[Dict("fieldSize"=>Q,"green"=>ree_icc_numeric(g.scalar,Q),

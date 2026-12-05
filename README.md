@@ -96,8 +96,8 @@ geometry, and use `{ exact: true }` for Green and actual-value tables in
 characteristics 2 and 3. The [class guide](docs/unipotent-data.md#split-f₄-in-characteristics-two-and-three)
 explains its component bases and Springer labels.
 
-Ree F₄ provides an integral Frobenius isogeny, stable Springer metadata and
-ordinary Green functions for field sizes Q=2^(2m+1). For example, compute the
+Ree F₄ provides an integral Frobenius isogeny, stable Springer metadata,
+ICC matrices and generalized Green functions for field sizes Q=2^(2m+1). For example, compute the
 identity flag count at Q=8:
 
 ```js
@@ -110,12 +110,14 @@ console.log(green.specialize(Q).scalar[0][0].toBigInt().toString());
 ```
 
 ```text
-11 19
+19 19
 78671025225
 ```
 
 The public API takes the field size Q; CHEVIE's Ree table parameter is v=√Q.
-`exact: true` retains the formal square-root coefficients. The [Ree Green guide](docs/green-values.md#ree-f4-ordinary-green-functions)
+`exact: true` retains square-root and cyclotomic coefficients in Green and ICC
+matrices. The [Ree ICC guide](docs/icc.md#ree-f4) includes a √Q transition example;
+the [Ree Green guide](docs/green-values.md#ree-f4-ordinary-green-functions)
 explains row words, specialization and the full-group boundary at Q=2; the
 [root-data](docs/root-data.md#ree-f4-isogeny) and
 [class guides](docs/unipotent-data.md#ree-f4-classes) describe its Frobenius and

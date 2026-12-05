@@ -2,6 +2,12 @@ import { runInstalledFixtureBatches } from './fixture-consumer.mjs';
 
 await runInstalledFixtureBatches([
   {
+    name: 'ree-f4-icc',
+    source: `import * as reeICCAPI from 'tschevie';
+import { verifyReeICCFixtures } from './fixtures/verify-ree-f4-icc.mjs';
+console.log('Installed Ree ICC and generalized Green passed: ' + JSON.stringify(verifyReeICCFixtures(reeICCAPI)));`,
+  },
+  {
     name: 'ree-f4-green',
     source: `import * as reeGreenAPI from 'tschevie';
 import { verifyReeGreenFixtures } from './fixtures/verify-ree-f4-green.mjs';

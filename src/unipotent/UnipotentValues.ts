@@ -1,4 +1,4 @@
-import type { ICCSeriesData, ICCTableOptions } from './ICCTypes.js';
+import type { ExactICCSeriesData, ICCSeriesData, ICCTableOptions } from './ICCTypes.js';
 import { torusProvider } from './TorusProvider.js';
 import {
   CyclotomicHalfPolynomial,
@@ -659,6 +659,30 @@ export function familyICCProvider(
   return family.iccSeries(index, field);
 }
 
+/**
+ * Request a family's exact ICC factors independently of either value-row transform.
+ * Returns undefined to let the ICC boundary request the family's rational factors.
+ */
+export function familyExactICCProvider(
+  uc: UnipotentClasses,
+  index: number,
+  options: ICCTableOptions,
+): ExactICCSeriesData | undefined {
+  const family = providers.get(uc)!;
+
+  if (family.exactICCSeries === undefined) {
+    return undefined;
+  }
+
+  let field: FiniteField | undefined;
+
+  if (options.fieldSize !== undefined) {
+    field = finiteField(options.fieldSize, uc.characteristic);
+  }
+
+  return family.exactICCSeries(index, field);
+}
+
 /** Request the table capability only at a value entry point, never during class enumeration. */
 function valueProvider(
   uc: UnipotentClasses,
@@ -699,6 +723,10 @@ function numericLabels(
 
   if (table.rowWords !== undefined) {
     rowParameters.rowWords = table.rowWords;
+  }
+
+  if (table.rowSeries !== undefined) {
+    rowParameters.rowSeries = table.rowSeries;
   }
 
   if (table.rowSymbols) {
@@ -1057,9 +1085,9 @@ function exactValueTable(
  * Good-characteristic split F4 has 25 ordinary rows and the F4(a3) S4 sign
  * row, which is q^6 times that component character. Its ICC factors are shared.
  * Characteristic2/3 F4 Green tables use exact:true to retain C4/C3 component phases.
- * Ree F4 returns the eleven ordinary principal coset rows with exact:true,
- * retaining sqrt(2Q) coefficients at field size Q=2^(2m+1); rowWords distinguishes
- * repeated printed class names and uses the caller's simple-root indices.
+ * Ree F4 returns nineteen rows from all seven stable blocks with exact:true,
+ * retaining Phi8 half-powers at field size Q=2^(2m+1). The first eleven are ordinary;
+ * rowSeries identifies blocks and rowWords distinguishes repeated relative class names.
  * Columns are rational unipotent classes; rowNames, columnNames and classes identify both axes.
  * options.fieldSize selects a type A/Spin central-character branch without substituting q.
  * Type-D central-torus extensions use the connected-central quotient for table values
@@ -1125,9 +1153,10 @@ export function greenTable(
  * its half-spin kernel; the spin-node interchange must preserve the integral lattice.
  * Split F4 uses the defining-characteristic record: C3 regular phases in p=3
  * and C4 phases with the additional relative B2 series in p=2.
- * Ree F4 returns eleven ordinary rows on nineteen rational classes; fieldSize
+ * Ree F4 returns nineteen generalized rows on nineteen rational classes; fieldSize
  * and specialize take Q=2^(2m+1), while coefficients use v=sqrt(Q) in Phi_8.
- * rowWords gives the zero-based coset words, distinguishing duplicate printed names.
+ * rowSeries identifies the seven blocks; principal rowWords use caller-root indices
+ * and nonprincipal words use their relative generators, distinguishing repeated names.
  * Each scalar's toCanonical(order) returns sparse integer exponents in v=sqrt(q),
  * with rational coordinates in the chosen Phi_order power basis. The order must
  * be a multiple of every represented coefficient order.
