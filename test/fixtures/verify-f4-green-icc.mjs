@@ -179,7 +179,7 @@ export function verifyF4ICCSeries(api, entry, expected) {
   const table = api.iccTable(uc, expected.series);
   assert.equal(table.uc, uc);
   assert.equal(table.group, uc.group);
-  assert.equal(table.seriesCount, 2);
+  assert.equal(table.seriesCount, entry.icc.length);
   for (const key of [
     'localSystems',
     'dimBu',

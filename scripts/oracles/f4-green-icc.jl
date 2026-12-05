@@ -22,14 +22,14 @@ function f4_green_weyl(W,q)
     "determinantIndex"=>charinfo(R).positionDet-1,"order"=>string(order(R)))
 end
 
-function f4_green_case(frame,permutation,p)
+function f4_green_case(frame,permutation,p;polynomial=fixture_polynomial,componentCoefficient=string,numericGreen=f4_green_numeric,fields=nothing)
   W=f4_class_group(frame,permutation);uc=UnipotentClasses(W,p)
   q=Pol([big(0),big(1)])
   pieces=[ICCTable(uc,i;q) for i in eachindex(uc.springerseries)]
   g=GreenTable(uc;q=Mvp(:q),classes=true,icc=pieces)
   localGreen=GreenTable(uc;q=Mvp(:q),classes=false,icc=pieces)
-  source=f4_class_record(frame,permutation,p)
-  fields=p==0 ? [5,7,25,49] : [p,p^2]
+  if fields===nothing fields=p==0 ? [5,7,25,49] : [p,p^2] end
+  source=f4_class_record(frame,permutation,p;coefficient=componentCoefficient,fields)
   rowNames=vcat([f4_class_name.(classnames(s[:relgroup])) for s in uc.springerseries]...)
   series=map(enumerate(pieces)) do (i,t)
     R=uc.springerseries[i][:relgroup]
@@ -38,8 +38,8 @@ function f4_green_case(frame,permutation,p)
       "levi"=>sort(collect(uc.springerseries[i][:levi]).-1),"centralCharacter"=>Int[],
       "localSystems"=>[x.-1 for x in t.locsys],"dimBu"=>t.dimBu,"blocks"=>[x.-1 for x in t.blocks],
       "rowNames"=>[f4_class_name(name(IOContext(stdout,:TeX=>false,:locsys=>a),uc.classes[c])) for (c,a) in t.locsys],
-      "columnNames"=>charnames(R),"scalar"=>fixture_polynomial.(t.scalar),
-      "L"=>fixture_polynomial.(t.L),"omega"=>fixture_polynomial.(omega),
+      "columnNames"=>charnames(R),"scalar"=>polynomial.(t.scalar),
+      "L"=>polynomial.(t.L),"omega"=>polynomial.(omega),
       "specializations"=>[Dict("fieldSize"=>Q,"scalar"=>f4_green_numeric(t.scalar,Q),
         "L"=>f4_green_numeric(t.L,Q),"omega"=>f4_green_numeric(omega,Q)) for Q in fields])
   end
@@ -50,9 +50,9 @@ function f4_green_case(frame,permutation,p)
     "springerSeries"=>source["metadata"]["springerSeries"],"rowNames"=>rowNames,
     "columnNames"=>source["metadata"]["rationalClassNames"],"rationalClasses"=>[x.-1 for x in g.classes],
     "localSystems"=>[x.-1 for x in localGreen.locsys],
-    "green"=>fixture_polynomial.(g.scalar),"localGreen"=>fixture_polynomial.(localGreen.scalar),
-    "classSizes"=>fixture_polynomial.(g.cardClass),"icc"=>series,
-    "specializations"=>[Dict("fieldSize"=>Q,"green"=>f4_green_numeric(g.scalar,Q),
+    "green"=>polynomial.(g.scalar),"localGreen"=>polynomial.(localGreen.scalar),
+    "classSizes"=>polynomial.(g.cardClass),"icc"=>series,
+    "specializations"=>[Dict("fieldSize"=>Q,"green"=>numericGreen(g.scalar,Q),
       "classSizes"=>f4_green_numeric(g.cardClass,Q)) for Q in fields])
 end
 
