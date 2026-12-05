@@ -16,6 +16,14 @@ field descent, integral basis changes and rejection of coupled quotients and
 factor permutations. The [product guide](products.md) records the precise
 certificate, indices and whole-oracle metadata/normalization gaps.
 
+## Harish–Chandra maps
+
+Split type-A standard Levis have exact rank-general induction and adjoint
+restriction, with original isogeny lattices and root frames retained. Sixteen
+complete symbolic coefficient fixtures cover GL, SL, PGL, an intermediate
+quotient and a central extension; independent checks include multiplicities,
+transitivity and held-out Pieri. See the [API and oracle scope](harish-chandra.md).
+
 ## Implemented and verified
 
 | Area                                | Public behavior                                                                                                                                                                                      | Verification                                                                                                                                                                                                                                                                              |

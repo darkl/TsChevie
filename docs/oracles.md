@@ -2139,3 +2139,8 @@ tests and CI use committed exact fixtures and require neither Julia nor GAP.
 
 See the [product guide](products.md) for exact tensor composition, integral-lattice
 certification, factor-preserving Frobenius, indices and oracle evidence.
+
+## Harish–Chandra maps
+
+The [Harish–Chandra guide](harish-chandra.md) describes split type-A standard-Levi
+induction and adjoint restriction, their product character indexing and exact fixtures.

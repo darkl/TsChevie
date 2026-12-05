@@ -14,7 +14,9 @@ if (source?.revision !== forkRevision || source.schema !== 'chevie-harish-chandr
 const cases = lines
   .filter((line) => line.startsWith('TSCHEVIE_HC_A '))
   .map((line) => JSON.parse(line.slice('TSCHEVIE_HC_A '.length)));
-if (cases.length !== 16) throw new Error('Incomplete induction export');
+if (cases.length !== 16) {
+  throw new Error('Incomplete induction export');
+}
 const fixture = {
   schema: source.schema,
   source: {

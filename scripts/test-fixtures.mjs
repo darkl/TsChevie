@@ -84,6 +84,12 @@ import {
 
 const checks = [
   {
+    name: 'harish-chandra-a',
+    source: `import * as hcAPI from 'tschevie';
+import { verifyHarishChandraFixtures } from './fixtures/verify-harish-chandra-a.mjs';
+console.log('Installed exact Harish-Chandra maps passed: ' + JSON.stringify(verifyHarishChandraFixtures(hcAPI)));`,
+  },
+  {
     name: 'products',
     source: `import * as productAPI from 'tschevie';
 import { verifyProductFixtures } from './fixtures/verify-products.mjs';

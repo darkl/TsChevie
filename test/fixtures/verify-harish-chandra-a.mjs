@@ -101,10 +101,11 @@ export function verifyHarishChandraCase(api, c) {
   );
   for (const [i, row] of induction.scalar.entries()) {
     let degree = api.CyclotomicHalfPolynomial.of(new api.LaurentPolynomial([]));
-    for (const [j, multiplicity] of row.entries())
+    for (const [j, multiplicity] of row.entries()) {
       degree = degree.add(
         api.CyclotomicHalfPolynomial.of(induction.targetCharacters[j].degree).scale(multiplicity),
       );
+    }
     assert.deepEqual(
       canonicalPolynomial(degree.toRationalPolynomial()),
       c.inducedDegrees[order[i]],

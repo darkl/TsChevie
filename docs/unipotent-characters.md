@@ -505,3 +505,8 @@ check agreement with existing value degrees, the q=1 symmetric-group degree
 identity and a higher-rank computation with Green and Weyl-table calls blocked.
 See [oracle methodology](oracles.md) for the pinned source and explicit fixture
 regeneration. Routine tests and CI read the committed fixtures without Julia.
+
+## Harish–Chandra maps
+
+The [Harish–Chandra guide](harish-chandra.md) describes split type-A standard-Levi
+induction and adjoint restriction, their product character indexing and exact fixtures.

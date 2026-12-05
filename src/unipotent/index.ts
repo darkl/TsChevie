@@ -93,3 +93,15 @@ export type {
 } from './ICCTypes.js';
 
 export { ProductUnipotentCharacters } from './ProductCharacters.js';
+
+export {
+  HarishChandraTable,
+  harishChandraInduction,
+  harishChandraRestriction,
+} from './HarishChandra.js';
+export type {
+  HarishChandraInput,
+  HarishChandraDirection,
+  HarishChandraMatrix,
+  HarishChandraCharacter,
+} from './HarishChandraTypes.js';

@@ -29,7 +29,8 @@
     "docs/testing.md",
     "docs/even-twisted-d-normalization.md",
     "docs/icc.md",
-    "docs/products.md"
+    "docs/products.md",
+    "docs/harish-chandra.md"
   ],
   "exports": {
     ".": {
@@ -121,7 +122,8 @@
     "fixtures:ree-f4-characters": "node scripts/generate-ree-f4-character-fixtures.mjs",
     "fixtures:ree-f4-values": "node scripts/generate-ree-f4-value-fixtures.mjs",
     "check:ree-f4-gap": "node scripts/check-ree-f4-gap.mjs",
-    "fixtures:products": "node scripts/generate-product-fixtures.mjs"
+    "fixtures:products": "node scripts/generate-product-fixtures.mjs",
+    "fixtures:harish-chandra-a": "node scripts/generate-harish-chandra-a-fixtures.mjs"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

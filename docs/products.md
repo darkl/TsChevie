@@ -129,3 +129,8 @@ npm run fixtures:products -- --from products.txt
 Routine tests and CI read the committed fixtures and never start Julia. The
 [oracle guide](oracles.md) describes the exact canonical coefficient schema and
 reference overlay.
+
+## Harish–Chandra maps
+
+The [Harish–Chandra guide](harish-chandra.md) describes split type-A standard-Levi
+induction and adjoint restriction, their product character indexing and exact fixtures.

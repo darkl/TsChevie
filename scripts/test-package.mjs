@@ -18,6 +18,15 @@ assert.equal(api.unipotentCharacters,values.unipotentCharacters);
 assert.equal(api.UnipotentCharacters,values.UnipotentCharacters);
 assert.equal(api.iccTable,values.iccTable);
 assert.equal(api.ICCTable,values.ICCTable);
+assert.equal(api.harishChandraInduction,values.harishChandraInduction);
+assert.equal(api.harishChandraRestriction,values.harishChandraRestriction);
+assert.equal(api.HarishChandraTable,values.HarishChandraTable);
+const hc=values.harishChandraInduction(api.rootdatum('gl',3),[0]);
+assert.deepEqual(hc.scalar,[[1n,1n,0n],[0n,1n,1n]]);
+assert.deepEqual(hc.apply([0,1]),[0n,1n,1n]);
+assert.deepEqual(values.harishChandraRestriction(hc.group,[0]).apply([0,1,0]),[1n,1n]);
+assert.equal(hc.levi.rank,hc.group.rank);
+assert.equal(hc.parabolicIndex.toString(),'q^2 + q + 1');
 assert.equal(api.directProduct,data.directProduct);
 assert.equal(api.RootDatumProduct,data.RootDatumProduct);
 assert.equal(api.ProductUnipotentCharacters,values.ProductUnipotentCharacters);
@@ -614,6 +623,21 @@ iccNumeric.L[0].push(1n);
 iccIndexing.localSystems[0][0]=1;
 // @ts-expect-error ICC series indices are numbers.
 iccFactory(rootdatum('gl',4),'principal');
+const hcFactory:typeof import('tschevie/unipotent').harishChandraInduction=(await import('tschevie')).harishChandraInduction;
+const hcTableMap:import('tschevie').HarishChandraTable=hcFactory(rootdatum('gl',3),[0]);
+const hcMatrix:import('tschevie').HarishChandraMatrix=hcTableMap.scalar;
+const hcMultiplicity:bigint=hcMatrix[0][0];
+const hcImage:readonly bigint[]=hcTableMap.apply([0,1]);
+const hcCharacter:import('tschevie').HarishChandraCharacter=hcTableMap.sourceCharacters[0];
+const hcInput:import('tschevie').HarishChandraInput=hcTableMap.sourceGroup;
+const hcDirection:import('tschevie').HarishChandraDirection=hcTableMap.kind;
+const hcIndex:ValuePolynomial=hcTableMap.parabolicIndex;
+// @ts-expect-error Exact multiplicity matrices are immutable.
+hcMatrix[0][0]=0n;
+// @ts-expect-error Scalar multiplication is exact over integer virtual characters.
+hcTableMap.apply([new Rational(1,2),0]);
+// @ts-expect-error Standard Levi indices are numeric root indices.
+hcFactory(rootdatum('gl',3),['0']);
 const characterData= new (await import('tschevie')).UnipotentCharacters(rootdatum('gl',3));
 const character:import('tschevie/unipotent').UnipotentCharacter=characterData.characters[0];
 const characterDegree:ValuePolynomial=character.degree;

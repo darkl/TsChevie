@@ -1,0 +1,39 @@
+import type { Coxeter } from '../coxeter/Coxeter.js';
+import type { RootDatum } from '../rootdata/RootDatum.js';
+import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
+import type { Matrix } from '../algebra/Matrix.js';
+import type { LaurentPolynomial } from '../algebra/LaurentPolynomial.js';
+import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
+import type {
+  PartitionCharacterParameter,
+  ProductCharacterParameter,
+  UnipotentCharacter,
+} from './UnipotentCharacterTypes.js';
+
+/** Split root datum, root-trivial Frobenius coset, or Coxeter group's adjoint datum. */
+export type HarishChandraInput = RootDatum | RootDatumCoset | Coxeter;
+/** Direction of the exact adjoint maps between the Levi and ambient irreducible bases. */
+export type HarishChandraDirection = 'induction' | 'restriction';
+/** Immutable integral multiplicities with source-character rows and target-character columns. */
+export type HarishChandraMatrix = readonly (readonly bigint[])[];
+/** A type-A irreducible basis label, either an ambient partition or a Levi partition tuple. */
+export type HarishChandraCharacter = UnipotentCharacter<
+  PartitionCharacterParameter | ProductCharacterParameter
+>;
+
+/** Family data shared by both adjoint table directions; no value tables are involved. */
+export interface HarishChandraData {
+  readonly group: RootDatum;
+  readonly coset?: RootDatumCoset;
+  readonly levi: RootDatum;
+  readonly leviCoset?: RootDatumCoset;
+  readonly leviSimpleRoots: readonly number[];
+  readonly chain: readonly number[];
+  readonly blockSizes: readonly number[];
+  readonly blockRoots: Matrix;
+  readonly leviCharacters: readonly UnipotentCharacter<ProductCharacterParameter>[];
+  readonly groupCharacters: readonly UnipotentCharacter<PartitionCharacterParameter>[];
+  readonly scalar: HarishChandraMatrix;
+  readonly parabolicIndex: LaurentPolynomial;
+  readonly inducedDegrees: readonly ValuePolynomial[];
+}
