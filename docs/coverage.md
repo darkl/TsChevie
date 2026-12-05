@@ -27,7 +27,12 @@ Frobenius cycles of equal blocks in split type A, with signed coefficients and
 actual integral Levi cosets. Twenty-one complete exact fixtures cover torus and
 non-torus rational Levis through GL₁₀, central isogenies and reordered roots;
 independent controls include split-Levi agreement, direct power-sum calculations
-and a degree-12 Levi. See the [API and oracle scope](harish-chandra.md).
+and a degree-12 Levi. Unitary ambient groups use the same rank-general kernel
+with preferred-extension signs and split/unitary rational factors. Twenty-six
+full fixtures through U₉ cover HC and nonsplit Lusztig maps for U, SU, PSU,
+intermediate quotients and reordered roots; independent controls include
+Hermitian flags and a held-out U₁₀ Levi with its U₆ cuspidal source.
+See the [API and oracle scope](harish-chandra.md).
 
 ## Implemented and verified
 

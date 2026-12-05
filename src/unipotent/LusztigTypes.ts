@@ -15,7 +15,7 @@ import type {
   UnipotentCharacter,
 } from './UnipotentCharacterTypes.js';
 
-/** Split type-A datum, root-trivial ordinary Frobenius coset or Coxeter datum. */
+/** Split/unitary type-A datum or ordinary Frobenius coset, including central directions, or a Coxeter datum. */
 export type LusztigInput = HarishChandraInput;
 /** Direction in the orthonormal unipotent-character bases; restriction is the exact adjoint. */
 export type LusztigDirection = HarishChandraDirection;
@@ -24,7 +24,7 @@ export type LusztigMatrix = HarishChandraMatrix;
 /** Ambient partition or rational-Levi product partition, with degrees in the original q. */
 export type LusztigCharacter = HarishChandraCharacter;
 
-/** One rational GL_m(q^d) character factor arising from a Frobenius cycle of geometric blocks. */
+/** One rational GL_m(q^d) or U_m(q^d) character factor arising from a Frobenius cycle of geometric blocks. */
 export interface RationalLeviFactor {
   /** Zero-based geometric block indices, starting at the lowest and following the forward row action. */
   readonly blocks: readonly number[];
@@ -32,6 +32,8 @@ export interface RationalLeviFactor {
   readonly size: number;
   /** Cycle length d; generic degrees in this factor are evaluated at q^d. */
   readonly extensionDegree: number;
+  /** True for U_m(q^d), arising from an odd unitary Frobenius cycle; omission means split GL_m(q^d). */
+  readonly unitary?: true;
 }
 
 /** Cached family data for both Lusztig adjoint directions, independent of value-table construction. */

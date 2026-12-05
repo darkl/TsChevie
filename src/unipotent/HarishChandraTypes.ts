@@ -1,3 +1,4 @@
+import type { RationalLeviFactor } from './LusztigTypes.js';
 import type { Coxeter } from '../coxeter/Coxeter.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
@@ -10,7 +11,7 @@ import type {
   UnipotentCharacter,
 } from './UnipotentCharacterTypes.js';
 
-/** Split root datum, root-trivial Frobenius coset, or Coxeter group's adjoint datum. */
+/** Split/unitary type-A datum or Frobenius coset, including central directions, or a Coxeter adjoint datum. */
 export type HarishChandraInput = RootDatum | RootDatumCoset | Coxeter;
 /** Direction of the exact adjoint maps between the Levi and ambient irreducible bases. */
 export type HarishChandraDirection = 'induction' | 'restriction';
@@ -31,6 +32,7 @@ export interface HarishChandraData {
   readonly chain: readonly number[];
   readonly blockSizes: readonly number[];
   readonly blockRoots: Matrix;
+  readonly factors?: readonly RationalLeviFactor[];
   readonly leviCharacters: readonly UnipotentCharacter<ProductCharacterParameter>[];
   readonly groupCharacters: readonly UnipotentCharacter<PartitionCharacterParameter>[];
   readonly scalar: HarishChandraMatrix;

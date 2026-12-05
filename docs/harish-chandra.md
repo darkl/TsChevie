@@ -1,7 +1,8 @@
 # Levi induction and restriction
 
 `harishChandraInduction` computes exact unipotent-character multiplicities for
-standard Levis of a split type-A group. `harishChandraRestriction` gives the
+Frobenius-stable standard Levis of a split or unitary type-A group.
+`harishChandraRestriction` gives the
 adjoint map. `lusztigInduction` and `lusztigRestriction` extend these maps to
 rational Levis with nonsplit Frobenius, retaining signed integer coefficients.
 GL, SL, PGL, intermediate central quotients and central-torus
@@ -94,7 +95,8 @@ character data and needs no Green, ICC or actual-value tables.
 
 Pass a third argument to select a rational Levi form: a word in zero-based
 ambient simple reflections, multiplied in written order on character rows.
-The word must normalize the selected Levi root subsystem. For the maximal
+The word composed with ambient Frobenius must normalize the selected Levi root
+subsystem. For the maximal
 torus of GL₃, the word `[0]` gives cycle type (2,1):
 
 ```js
@@ -159,13 +161,14 @@ quotients, independently of the structural direct-product API.
 
 An empty twist agrees with Harish–Chandra induction. Invalid roots or word
 indices, a word that does not normalize the Levi, unsupported ambient root
-Frobenius and invalid coefficient vectors raise `RangeError`. The supported
-ambient action fixes each simple root; its central action is retained.
+Frobenius and invalid coefficient vectors raise `RangeError`. Supported ambient actions fix each simple root or reverse the type-A chain;
+the complete central action is retained.
 Cached tables use the original input, Levi set, twist word and direction.
 
 ### Signed symmetric-function algorithm
 
-For rational factors GLₘᵢ(qᵈⁱ) with partitions λᵢ, the signed induction
+For rational factors GLₘᵢ(qᵈⁱ) in a split ambient group, with partitions λᵢ,
+the signed induction
 coefficients are the Schur coefficients of prodᵢ ψ₍dᵢ₎(s₍λᵢ₎), where
 ψ₍d₎(pᵣ)=p₍dr₎. The Frobenius characteristic formula expands
 s₍λ₎=sum₍ρ₎ χ₍λ₎(ρ)p₍ρ₎/z₍ρ₎. Murnaghan–Nakayama computes the character
@@ -182,18 +185,101 @@ degree by this exact polynomial and stays in Levi order for both map directions.
 Fixtures also recompose every induced degree from the signed matrix and ambient
 degrees. Construction uses standalone character data and no Green or ICC factors.
 
+## Unitary ambient groups
+
+Unitary Harish–Chandra induction uses a standard Levi whose selected simple
+roots are stable under the ambient diagram reversal. Reversal pairs equal
+outer geometric blocks; each pair contributes a split GL factor over q².
+A fixed central block contributes a unitary factor. `factors` records these
+rational character factors on a unitary Harish–Chandra table. The actual
+`levi` and `leviCoset` retain the caller's full paired lattices and Frobenius.
+
+For U₃ the rational-parabolic Levi is a torus, and its trivial character
+induces to the two principal characters. The remaining character is cuspidal:
+
+```js
+import { rootdatum, harishChandraInduction, lusztigInduction, lusztigRestriction } from 'tschevie';
+
+const G = rootdatum('u', 3);
+const hc = harishChandraInduction(G);
+console.log(hc.columnNames.join(', '));
+console.log(hc.apply([1]).join(', '));
+console.log(hc.parabolicIndex.toString());
+console.log(lusztigInduction(G, [], [0]).apply([1]).join(', '));
+console.log(lusztigRestriction(G, [], [0]).apply([1, 0, 0]).join(', '));
+```
+
+```text
+11, ^2A2, 2
+1, 0, 1
+q^3 + 1
+-1, -1, 1
+-1
+```
+
+Here `11` and `2` are CHEVIE's unitary principal labels; `^2A2` is the
+cuspidal label. The nonsplit torus has Frobenius order six on the full
+character lattice. The degree q³+1 of the parabolic row also counts isotropic
+lines in a three-dimensional Hermitian space.
+
+For Lusztig induction, wF can normalize a Levi even when F alone does not.
+Its permutation on geometric blocks is the reflection word followed by
+natural coordinate reversal. A length-d cycle gives GLₘ(qᵈ) for even d and
+Uₘ(qᵈ) for odd d. `unitary: true` marks the latter in `factors`; omission
+retains the split-factor representation. Factor models specify the character
+basis; the actual central quotient and torus action remain in `leviCoset`.
+Rank-one root-trivial actions retain their existing split-root conventions.
+
+For example, a Weyl twist changes the exchanged A₂ components of SU₆ into two
+unitary rational factors. The cuspidal source pair has multiplicity −2 on
+the ambient cuspidal character:
+
+```js
+import { rootdatum, lusztigInduction } from 'tschevie';
+
+const t = lusztigInduction(rootdatum('su', 6), [0, 1, 3, 4], [2, 1, 0, 3, 2, 1, 4, 3, 2]);
+console.log(t.levi.rank, t.factors.map((f) => f.unitary).join(', '));
+console.log(t.rowNames[4], t.columnNames[5]);
+console.log(t.scalar[4][5].toString());
+```
+
+```text
+5 true, true
+^2A2\otimes ^2A2 ^2A5
+-2
+```
+
+The shared Adams/Schur kernel computes the coefficients of
+prodᵢ ψ₍dᵢ₎(s₍λᵢ₎), then multiplies by σ₍ν₎ prodᵢ σ₍λᵢ₎.
+For each split slot σ=1; for a unitary slot σ=(−1)^A, where A is the
+highest split hook-degree exponent. This is the product of CHEVIE's
+preferred-extension sign (−1)^a and its Fourier sign (−1)^(a+A).
+The factor catalog supplies the actual unitary generic and signed fake
+degrees; both substitute qᵈ before taking products.
+
+For a unitary factor the prime-to-characteristic order product is
+prod₍j=1…m₎(qʲ−(−1)ʲ), and its split rank is floor(m/2).
+For a split factor those quantities are prod₍j=1…m₎(qʲ−1) and m.
+`degreeIndex` uses these order products and the parity of the split-rank
+difference. Common central factors cancel while the actual Frobenius stays
+on the datum. The same index is `parabolicIndex` for an F-stable HC Levi.
+Every fixture checks it independently using the actual Julia generic orders
+and generic signs, and recomposes the full induced-degree polynomials.
+
 ## Coverage and oracle evidence
 
-| Case                               | Verified scope                                                                                                                                                    |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Split A standard Levis             | Rank-general tableau algorithm; 16 complete exact coefficient fixtures through GL₁₀                                                                               |
-| Isogenies and central directions   | GL, SL, PGL, SL₆/μ₂ and a nontrivial central extension; actual paired Levi lattices retained                                                                      |
-| Degenerate Levi boundaries         | Maximal torus, full-group identity, singleton blocks and the rank-zero torus                                                                                      |
-| Root frames and Frobenius          | Reordered paired roots with reversed native Levi factor order; root-trivial ambient central Frobenius                                                             |
-| Independent controls               | GL₃ decompositions, GL₃×GL₃ multiplicity two, symmetric-character inner products, induction transitivity and held-out GL₁₂ Pieri                                  |
-| Rational Levis in split A          | Rank-general Adams/Schur algorithm; 21 complete signed coefficient fixtures through GL₁₀, including GL₃(q²), GL₂(q³), mixed cycles, isogenies and reordered roots |
-| Rational-Levi independent controls | Split-Levi agreement on all 16 Harish–Chandra fixtures, direct mixed power-sum inner products, actual central Frobenius and a held-out degree-12 computation      |
-| Other targets                      | Other families, nontrivial ambient root twists and multi-component ambient groups have separate future providers                                                  |
+| Case                               | Verified scope                                                                                                                                                                           |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Split A standard Levis             | Rank-general tableau algorithm; 16 complete exact coefficient fixtures through GL₁₀                                                                                                      |
+| Isogenies and central directions   | GL, SL, PGL, SL₆/μ₂ and a nontrivial central extension; actual paired Levi lattices retained                                                                                             |
+| Degenerate Levi boundaries         | Maximal torus, full-group identity, singleton blocks and the rank-zero torus                                                                                                             |
+| Root frames and Frobenius          | Reordered paired roots with reversed native Levi factor order; root-trivial ambient central Frobenius                                                                                    |
+| Independent controls               | GL₃ decompositions, GL₃×GL₃ multiplicity two, symmetric-character inner products, induction transitivity and held-out GL₁₂ Pieri                                                         |
+| Rational Levis in split A          | Rank-general Adams/Schur algorithm; 21 complete signed coefficient fixtures through GL₁₀, including GL₃(q²), GL₂(q³), mixed cycles, isogenies and reordered roots                        |
+| Rational-Levi independent controls | Split-Levi agreement on all 16 Harish–Chandra fixtures, direct mixed power-sum inner products, actual central Frobenius and a held-out degree-12 computation                             |
+| Unitary HC and Lusztig maps        | Rank-general split/unitary factor operations; 26 full exact fixtures through U₉ for U/SU/PSU and intermediate quotients, including cuspidal sources, odd/even cycles and reordered roots |
+| Unitary independent controls       | Hermitian flag counts, 2-core series preservation at a held-out U₁₀ Levi with the U₆ cuspidal source, and a full central-torus Frobenius control                                         |
+| Other targets                      | Other families and multi-component ambient groups have separate future providers                                                                                                         |
 
 The committed fixture records pin the public MIT Chevie.jl source revision and
 file hashes. Native `hc_induction_table` has ambient rows and Levi columns; the
@@ -228,3 +314,17 @@ are compared in the actual input lattices. Regenerate them explicitly with:
 julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/lusztig-a.jl > lusztig-a.txt
 npm run fixtures:lusztig-a -- --from lusztig-a.txt
 ```
+
+Unitary fixture regeneration uses the same canonical coefficient format:
+
+```sh
+julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/unitary-levi.jl > unitary-levi.txt
+npm run fixtures:unitary-levi -- --from unitary-levi.txt
+```
+
+The exporter records both literal whole-Levi labels and explicit partition
+tuples. Tests transport native rows to tensor labels from the factor catalogs.
+Twelve F-stable cases check equality of native HC and Lusztig induction;
+all 26 cases check the full matrices and their adjoints. The native HC
+restriction wrapper's dimension error remains separate from these checked
+adjoint matrices. Ordinary tests and CI require no Julia.

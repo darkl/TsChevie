@@ -11,6 +11,7 @@ import type { HarishChandraData } from './HarishChandraTypes.js';
 import { schurProduct } from './LittlewoodRichardson.js';
 import { typeAFrobeniusAction } from './TypeAFrobenius.js';
 import { typeAOrderProduct } from './TypeAProducts.js';
+import { typeALusztigData } from './TypeALusztig.js';
 import { typeAStandardLevi } from './TypeALevi.js';
 import { typeALeviCharacterBasis, typeAPartitionCharacters } from './TypeALeviCharacters.js';
 
@@ -20,15 +21,11 @@ import { typeALeviCharacterBasis, typeAPartitionCharacters } from './TypeALeviCh
  * supplies its character basis. The result retains the actual paired Levi lattice,
  * including any central quotient coupling its components.
  */
-export function typeAHarishChandraData(
+function splitHarishChandraData(
   group: RootDatum,
   indices: readonly number[],
   coset?: RootDatumCoset,
 ): HarishChandraData {
-  if (typeAFrobeniusAction(group, coset) !== 'split') {
-    throw new RangeError('Harish-Chandra tables currently require split type-A root Frobenius');
-  }
-
   const { levi, chain, blockSizes: sizes, blockRoots: roots } = typeAStandardLevi(group, indices);
   const basis = typeALeviCharacterBasis(sizes.map((n) => rootdatum('gl', n)));
   const leviCharacters = Object.freeze(
@@ -84,4 +81,39 @@ export function typeAHarishChandraData(
   }
 
   return Object.freeze(data);
+}
+
+function unitaryHarishChandraData(
+  group: RootDatum,
+  indices: readonly number[],
+  coset?: RootDatumCoset,
+): HarishChandraData {
+  const selected = new Set(indices);
+
+  if (coset === undefined || indices.some((i) => !selected.has(coset.phi[i]))) {
+    throw new RangeError('Harish-Chandra induction requires a Frobenius-stable standard Levi');
+  }
+
+  const data = typeALusztigData(group, indices, [], coset);
+  return Object.freeze({ ...data, parabolicIndex: data.degreeIndex });
+}
+
+const forms: ReadonlyMap<string, typeof splitHarishChandraData> = new Map([
+  ['split', splitHarishChandraData],
+  ['unitary', unitaryHarishChandraData],
+]);
+
+/** Select split or unitary Harish–Chandra data, preserving the actual Frobenius-stable Levi lattice. */
+export function typeAHarishChandraData(
+  group: RootDatum,
+  indices: readonly number[],
+  coset?: RootDatumCoset,
+): HarishChandraData {
+  const create = forms.get(typeAFrobeniusAction(group, coset) ?? '');
+
+  if (create === undefined) {
+    throw new RangeError('Harish-Chandra tables require split or unitary type-A root Frobenius');
+  }
+
+  return create(group, indices, coset);
 }

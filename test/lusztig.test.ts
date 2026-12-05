@@ -199,14 +199,13 @@ it('rejects invalid or nonnormalizing twists, unsupported ambient groups and uns
 
   for (const input of [
     api.rootdatum('sp', 4),
-    api.rootdatum('u', 3),
     api.rootdatum('sl', 2).product(api.rootdatum('sl', 2)),
   ]) {
-    expect(() => api.lusztigInduction(input)).toThrow(/split type-A/);
+    expect(() => api.lusztigInduction(input)).toThrow(/type-A/);
   }
 
   expect(() => Reflect.construct(api.LusztigTable, [api.rootdatum('2F4')])).toThrow(
-    /supported split root datum/,
+    /supported .*root datum/,
   );
   expect(() => Reflect.construct(api.LusztigTable, [G, [], [], 'bad'])).toThrow(/direction/);
   const t = api.lusztigInduction(G, [0, 2], blockSwapWord(2));

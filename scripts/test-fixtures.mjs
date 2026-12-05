@@ -84,6 +84,12 @@ import {
 
 const checks = [
   {
+    name: 'unitary-levi',
+    source: `import * as unitaryLeviAPI from 'tschevie';
+import { verifyUnitaryLeviFixtures } from './fixtures/verify-unitary-levi.mjs';
+console.log('Installed exact unitary Levi maps passed: ' + JSON.stringify(verifyUnitaryLeviFixtures(unitaryLeviAPI)));`,
+  },
+  {
     name: 'lusztig-a',
     source: `import * as lusztigAPI from 'tschevie';
 import { verifyLusztigFixtures } from './fixtures/verify-lusztig-a.mjs';

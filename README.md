@@ -80,9 +80,9 @@ q^2 + 2q + 1
 The [product guide](docs/products.md) explains row/column order, nonprincipal
 blocks, exact scalars and the integral-factor certificate.
 
-In split type A, Harish–Chandra induction computes character multiplicities
-for split Levis.
-Lusztig induction also handles rational Levis with nonsplit Frobenius and
+In split or unitary type A, Harish–Chandra induction computes character
+multiplicities for Frobenius-stable standard Levis. Lusztig induction also
+handles rational Levis with nonsplit Frobenius and
 signed coefficients. Here both outputs use GL₃ partition order `111, 21, 3`:
 
 ```js
@@ -101,8 +101,10 @@ console.log(lusztigInduction(G, [], [0]).apply([1]).join(', '));
 The first map induces the trivial GL₂×GL₁ character; the second induces from
 the (2,1)-torus. The [Levi guide](docs/harish-chandra.md) covers actual lattices,
 Frobenius words and the adjoint `harishChandraRestriction` and
-`lusztigRestriction` maps. [ICC examples](docs/icc.md) show how to compute
-transition and pairing matrices for a selected Springer series.
+`lusztigRestriction` maps. Its [unitary examples](docs/harish-chandra.md#unitary-ambient-groups)
+include U₃'s rational-parabolic torus and a non-torus SU₆ Levi.
+[ICC examples](docs/icc.md) show how to compute transition and pairing matrices
+for a selected Springer series.
 
 ## Coverage and conventions
 

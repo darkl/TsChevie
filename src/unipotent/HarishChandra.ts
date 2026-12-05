@@ -13,6 +13,7 @@ import type {
 import { typeAHarishChandraData } from './TypeAHarishChandra.js';
 import { applyCharacterMap } from './CharacterMap.js';
 import { leviAmbient, normalizedLeviInput } from './LeviInput.js';
+import type { RationalLeviFactor } from './LusztigTypes.js';
 
 const providers: ReadonlyMap<string, typeof typeAHarishChandraData> = new Map<
   string,
@@ -32,7 +33,7 @@ function familyData(
   const provider = providers.get(group.components[0]?.type ?? 'torus');
   if (group.components.length > 1 || provider === undefined) {
     throw new RangeError(
-      'Harish-Chandra tables support standard Levis in one split type-A component or a torus',
+      'Harish-Chandra tables support standard Levis in one split or unitary type-A component or a torus',
     );
   }
 
@@ -65,9 +66,9 @@ function familyData(
 
 /**
  * Exact Harish–Chandra induction or adjoint restriction in unipotent-character bases.
- * Supported targets have one split type-A component, including central isogenies
+ * Supported targets have one split or unitary type-A component, including central isogenies
  * and extensions. scalar[source][target] contains bigint multiplicities. Induction
- * sources use Cartesian Levi partition tuples; restriction reverses the axes.
+ * sources use rational-factor Levi partition tuples; restriction reverses the axes.
  * The actual Levi paired lattice is retained independently of that character indexing.
  */
 export class HarishChandraTable {
@@ -75,7 +76,7 @@ export class HarishChandraTable {
   readonly kind: HarishChandraDirection;
   /** Original ambient datum, including its integral isogeny and central directions. */
   readonly group: RootDatum;
-  /** Original root-trivial Frobenius coset when supplied. */
+  /** Original split/unitary Frobenius coset, retaining its full ambient central action, when supplied. */
   readonly coset?: RootDatumCoset;
   /** Standard Levi in the same ambient character/cocharacter lattices as group. */
   readonly levi: RootDatum;
@@ -89,11 +90,13 @@ export class HarishChandraTable {
   readonly blockSizes: readonly number[];
   /** Input simple-root indices within each ordered block; singleton blocks have empty rows. */
   readonly blockRoots: Matrix;
+  /** Rational factor cycles for unitary Levis; split Levis use the existing geometric block tuple. */
+  readonly factors?: readonly RationalLeviFactor[];
   /** Actual root datum at the source of this direction. */
   readonly sourceGroup: RootDatum;
   /** Actual root datum at the target of this direction. */
   readonly targetGroup: RootDatum;
-  /** Irreducibles in source order; Levi characters retain product partition parameters. */
+  /** Irreducibles in source order; Levi product partitions follow geometric split blocks or unitary rational factors. */
   readonly sourceCharacters: readonly HarishChandraCharacter[];
   /** Irreducibles in target order, with exact generic degree polynomials. */
   readonly targetCharacters: readonly HarishChandraCharacter[];
@@ -103,17 +106,18 @@ export class HarishChandraTable {
   readonly columnNames: readonly string[];
   /** Exact multiplicities with source rows and target columns; restriction transposes induction. */
   readonly scalar: HarishChandraMatrix;
-  /** Flag index [G^F:P^F] as a q-multinomial, independent of central isogeny. */
+  /** Rational parabolic flag index [G^F:P^F]; split groups give a q-multinomial, independently of isogeny. */
   readonly parabolicIndex: LaurentPolynomial;
   /** Generic degrees of induced Levi irreducibles, always in Levi product order for either direction. */
   readonly inducedDegrees: readonly ValuePolynomial[];
 
   /**
-   * Select a standard Levi by input simple-root indices; omission selects a maximal torus.
-   * The input may be GL/SL/PGL, an intermediate type-A quotient, a central extension
-   * or a coset fixing every simple root. Reordered paired roots preserve the caller's frame.
-   * Multiplicities use rank-general Littlewood–Richardson tableaux and no value tables.
-   * @throws RangeError for invalid/duplicate indices, unsupported families or nontrivial root Frobenius.
+   * Select a Frobenius-stable standard Levi by input simple-root indices; omission selects the rational-parabolic torus.
+   * Inputs include split/unitary type A and its central isogenies and extensions.
+   * Reordered paired roots preserve the caller's frame. In a unitary group,
+   * exchanged geometric blocks contribute one GL factor and a fixed block contributes a unitary factor.
+   * Multiplicities use rank-general Schur calculations independently of value tables.
+   * @throws RangeError for invalid/duplicate indices, a Levi not stable under Frobenius or unsupported input.
    */
   constructor(
     input: HarishChandraInput,
@@ -132,6 +136,11 @@ export class HarishChandraTable {
     this.chain = data.chain;
     this.blockSizes = data.blockSizes;
     this.blockRoots = data.blockRoots;
+
+    if (data.factors !== undefined) {
+      this.factors = data.factors;
+    }
+
     this.parabolicIndex = data.parabolicIndex;
     this.inducedDegrees = data.inducedDegrees;
 
@@ -201,12 +210,13 @@ function cached(
 }
 
 /**
- * Return cached exact Harish–Chandra induction from a split type-A standard Levi to its ambient group.
- * Rows are Levi partition tuples in product order (last factor fastest), columns ambient partitions.
+ * Return cached exact Harish–Chandra induction from a Frobenius-stable standard Levi in split/unitary type A.
+ * Rows are rational Levi partition tuples (last factor fastest), columns ambient characters in CHEVIE partition order.
  * The actual integral Levi is retained even when its central quotient couples its components.
  * Omitted Levi indices select the maximal torus; all simple roots select the identity map.
- * @throws RangeError for invalid indices, unsupported target families or non-split root Frobenius.
+ * @throws RangeError for invalid indices, a Levi not stable under Frobenius or an unsupported target.
  * @example harishChandraInduction(rootdatum('gl',3),[0]).scalar; // [[1n,1n,0n],[0n,1n,1n]]
+ * @example harishChandraInduction(rootdatum('u',3)).scalar; // [[1n,0n,1n]]
  */
 export function harishChandraInduction(
   input: HarishChandraInput,
@@ -219,7 +229,7 @@ export function harishChandraInduction(
  * Return cached exact restriction adjoint to Harish–Chandra induction for the selected standard Levi.
  * Source rows are ambient irreducibles, target columns are Levi product irreducibles.
  * In the orthonormal unipotent-character bases its scalar matrix is the induction transpose.
- * @throws RangeError for invalid indices, unsupported target families or non-split root Frobenius.
+ * @throws RangeError for invalid indices, a Levi not stable under Frobenius or an unsupported target.
  * @example harishChandraRestriction(rootdatum('gl',3),[0]).apply([0,1,0]); // [1n,1n]
  */
 export function harishChandraRestriction(

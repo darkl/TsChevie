@@ -119,13 +119,12 @@ it('validates standard Levi roots, scalar inputs and virtual-character vector di
   }
   for (const input of [
     api.rootdatum('sp', 4),
-    api.rootdatum('u', 3),
     api.rootdatum('sl', 2).product(api.rootdatum('sl', 2)),
   ]) {
-    expect(() => api.harishChandraInduction(input)).toThrow(/split type-A/);
+    expect(() => api.harishChandraInduction(input)).toThrow(/type-A/);
   }
   expect(() => Reflect.construct(api.HarishChandraTable, [api.rootdatum('2F4')])).toThrow(
-    /supported split root datum/,
+    /supported .*root datum/,
   );
   expect(() => Reflect.construct(api.HarishChandraTable, [G, [], 'bad'])).toThrow(/direction/);
   const t = api.harishChandraInduction(G, [0, 2]);

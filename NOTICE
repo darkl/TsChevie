@@ -49,3 +49,7 @@ Chevie.jl MIT license reproduced in LICENSES/Chevie.jl.txt.
 Split type-A Levi and unipotent-character induction conventions follow
 Chevie.jl src/Lusztig.jl, src/Uch.jl, src/Cosets.jl and src/tbl/weyla.jl,
 retaining Jean Michel & Goetz Pfeiffer (C) 1994-2001 under the same MIT license.
+
+Unitary type-A preferred extensions and Levi induction also follow
+Chevie.jl src/tbl/weyl2a.jl, retaining Frank Luebeck & Jean Michel
+(C) 1992--2001 under the same MIT license.

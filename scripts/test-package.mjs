@@ -35,6 +35,15 @@ assert.deepEqual(lusztigMap.scalar,[[-1n,0n,1n]]);
 assert.deepEqual(lusztigMap.apply([1]),[-1n,0n,1n]);
 assert.deepEqual(values.lusztigRestriction(lusztigMap.group,[],[0]).apply([1,0,0]),[-1n]);
 assert.equal(lusztigMap.levi.rank,3);
+const unitaryLeviInput=api.rootdatum('u',3);
+const unitaryHcMap=values.harishChandraInduction(unitaryLeviInput);
+assert.equal(unitaryHcMap.coset,unitaryLeviInput);
+assert.deepEqual(unitaryHcMap.scalar,[[1n,0n,1n]]);
+assert.equal(unitaryHcMap.parabolicIndex.toString(),'q^3 + 1');
+assert.deepEqual(unitaryHcMap.factors,[{blocks:[0,2],size:1,extensionDegree:2},{blocks:[1],size:1,extensionDegree:1,unitary:true}]);
+assert.deepEqual(values.lusztigInduction(unitaryLeviInput,[],[0]).scalar,[[-1n,-1n,1n]]);
+assert.deepEqual(values.lusztigRestriction(unitaryLeviInput,[],[0]).apply([1,0,0]),[-1n]);
+
 assert.deepEqual(lusztigMap.factors,[{blocks:[0,1],size:1,extensionDegree:2},{blocks:[2],size:1,extensionDegree:1}]);
 
 assert.equal(api.directProduct,data.directProduct);
@@ -633,6 +642,13 @@ iccNumeric.L[0].push(1n);
 iccIndexing.localSystems[0][0]=1;
 // @ts-expect-error ICC series indices are numbers.
 iccFactory(rootdatum('gl',4),'principal');
+const unitaryHcTable:import('tschevie').HarishChandraTable=(await import('tschevie')).harishChandraInduction(rootdatum('u',3));
+const unitaryHcFactors:readonly import('tschevie').RationalLeviFactor[]|undefined=unitaryHcTable.factors;
+const unitaryFactorMarker:true|undefined=unitaryHcFactors?.[1].unitary;
+// @ts-expect-error A unitary marker is a precise optional literal.
+const wrongUnitaryFactorMarker:false=unitaryFactorMarker;
+// @ts-expect-error Factor metadata stays immutable.
+unitaryHcFactors?.[0].blocks.push(0);
 const lusztigFactory:typeof import('tschevie/unipotent').lusztigInduction=(await import('tschevie')).lusztigInduction;
 const lusztigMap:import('tschevie').LusztigTable=lusztigFactory(rootdatum('gl',3),[],[0]);
 const lusztigMatrix:import('tschevie/unipotent').LusztigMatrix=lusztigMap.scalar;

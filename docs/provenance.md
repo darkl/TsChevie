@@ -535,3 +535,12 @@ from their mathematical definitions. Exact generated Harish–Chandra and Luszti
 fixtures pin source files, lattice frames, Frobenius and partition indexing;
 both map directions and full degree polynomials are checked. See the
 [Levi guide](harish-chandra.md) for normalization and regeneration.
+
+Unitary Levi maps extend those same MIT sources with `tbl/weyl2a.jl`, retaining
+Frank Luebeck & Jean Michel (C) 1992–2001. The normalized preferred extension
+and Fourier signs give (−1)^A in each unitary character slot. Split and
+unitary form operations supply order products, split ranks and Frobenius
+cycles to the common Adams/Schur kernel. Exact fixtures retain the actual
+paired Levi matrices, Frobenius, literal labels and full coefficient records;
+Julia's actual generic orders independently normalize the degree index.
+See the [unitary Levi guide](harish-chandra.md#unitary-ambient-groups).

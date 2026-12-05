@@ -18,7 +18,7 @@ export function normalizedLeviInput(
   }
 
   if (!(input instanceof RootDatum || input instanceof RootDatumCoset)) {
-    throw new RangeError(`${name} tables require a supported split root datum`);
+    throw new RangeError(`${name} tables require a supported type-A root datum or Frobenius coset`);
   }
 
   return input;
