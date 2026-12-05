@@ -12,8 +12,8 @@ Odd-characteristic order-two D includes SO⁻/PSO⁻/Spin⁻ and central-torus f
 using preferred extensions and Frobenius-stable central series. Kernel-preserving
 D₄ half-spin involutions include their faithful B₂ series in odd characteristic. Triality ³D₄
 includes adjoint, simply connected and ³gpin₈ forms in odd characteristic and
-characteristic two, with both graph orientations. Split F₄ in good characteristic
-provides the principal series and the F₄(a₃) sign singleton. The record retains
+characteristic two, with both graph orientations. Split F₄ provides every
+characteristic-specific Springer series. The record retains
 the full input lattice, ambient Frobenius and defining-characteristic choice.
 
 Import `iccTable` from `tschevie` or `tschevie/unipotent`, and root data from
@@ -610,3 +610,19 @@ same cached factors as `greenTable` without constructing those row transforms.
 Use characteristic 0 for generic good data or a defining prime p > 3; finite
 fields are validated against that selection. See the
 [F₄ oracle inventory](oracles.md#split-f₄-green-and-icc-tables) for exact scope.
+
+## Split F₄ in characteristics two and three
+
+Pass `unipotentClasses(rootdatum('F4'), p)` to `iccTable` for p=2 or3. All
+transition and pairing matrices remain rational, independently of the cyclotomic
+coefficients in generalized Green functions. The characteristic-three catalog is
+`25,1,1,1`. Characteristic two retains native series order `25,1,5,1,1,1,1`:
+the F₄(a₃) S₃ sign singleton is index1 and the relative B₂ series is index2.
+The sign singleton has P=1 and L=omega=q¹² in both characteristics. Its q²
+cuspidal-Levi shift contributes to Green rows, separately from ICC normalization.
+
+Relative Cartan matrices and Weyl labels use their preferred F₄/B₂ frames;
+local systems keep the geometric component-character indices, including C₃/C₄
+phases. Every Levi subset uses the caller's paired-root order. ICC-first
+construction reuses the same cached shared factors while deferring all Green
+row transforms. See the [exact inventory](oracles.md#split-f₄-green-and-icc-in-bad-characteristic).

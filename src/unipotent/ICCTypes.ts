@@ -28,8 +28,8 @@ export interface ICCTableOptions {
    * characteristic-two series. Select the latter with a class record at p=2.
    * Kernel-preserving D4 half-spin has two stable series at every odd field;
    * its constructor field can specialize across odd q congruence classes.
-   * Good-characteristic split F4 has a fixed principal/sign catalog; a field
-   * is validated against p>3 and the explicit class record characteristic.
+   * Split F4 has a fixed catalog within each defining characteristic; use an
+   * explicit p=2 or p=3 class record for its additional series.
    */
   readonly fieldSize?: number | bigint;
 }

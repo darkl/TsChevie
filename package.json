@@ -110,7 +110,8 @@
     "fixtures:icc-unitary": "node scripts/generate-icc-unitary-fixtures.mjs",
     "fixtures:f4-class-metadata": "node scripts/generate-f4-class-metadata-fixtures.mjs",
     "fixtures:f4-bad-class-metadata": "node scripts/generate-f4-bad-class-metadata-fixtures.mjs",
-    "fixtures:f4-green-icc": "node scripts/generate-f4-green-icc-fixtures.mjs"
+    "fixtures:f4-green-icc": "node scripts/generate-f4-green-icc-fixtures.mjs",
+    "fixtures:f4-bad-green-icc": "node scripts/generate-f4-bad-green-icc-fixtures.mjs"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

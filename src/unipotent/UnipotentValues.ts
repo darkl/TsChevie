@@ -985,6 +985,7 @@ function exactGreenTable(
  * nonprincipal series; its unipotent values inflate along the adjoint class fusion.
  * Good-characteristic split F4 has 25 ordinary rows and the F4(a3) S4 sign
  * row, which is q^6 times that component character. Its ICC factors are shared.
+ * Characteristic2/3 F4 Green tables use exact:true to retain C4/C3 component phases.
  * Columns are rational unipotent classes; rowNames, columnNames and classes identify both axes.
  * options.fieldSize selects a type A/Spin central-character branch without substituting q.
  * Type-D central-torus extensions use the connected-central quotient for table values
@@ -1048,10 +1049,14 @@ export function greenTable(
  * Odd-characteristic half-spin in even D rank uses the actual central quotient, with real half-powers
  * and unipotent values inflated from PSO. D4 also accepts the involution preserving
  * its half-spin kernel; the spin-node interchange must preserve the integral lattice.
+ * Split F4 uses the defining-characteristic record: C3 regular phases in p=3
+ * and C4 phases with the additional relative B2 series in p=2.
  * Each scalar's toCanonical(order) returns sparse integer exponents in v=sqrt(q),
  * with rational coordinates in the chosen Phi_order power basis. The order must
  * be a multiple of every represented coefficient order.
  * @throws RangeError for unsupported forms, invalid fields or incompatible characteristic.
+ * @example greenTable(unipotentClasses(rootdatum("F4"),2),{exact:true}).scalar.length; // 35
+ * @example greenTable(unipotentClasses(rootdatum("F4"),3),{exact:true}).columnNames.length; // 28
  * @example greenTable(rootdatum("sl", 3), {exact:true, fieldSize:7}).columnNames.length; // 5
  * @example greenTable(rootdatum("su", 6), {exact:true, fieldSize:5}).columnNames.length; // 20
  * @example greenTable(rootdatum("spin-", 10), {exact:true, fieldSize:3}).columnNames.length; // 34

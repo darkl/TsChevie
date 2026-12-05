@@ -809,4 +809,41 @@ The [oracle inventory](oracles.md#split-f₄-green-and-icc-tables) compares comp
 rational-class tables and their inverse component-character transforms to both
 Julia column conventions. The [ICC guide](icc.md#split-f₄-in-good-characteristic)
 explains the shared two-block factors. Actual F₄ unipotent-character values and
-bad-characteristic Green/ICC data have separate entries in the coverage matrix.
+the Ree twist have separate entries in the coverage matrix.
+
+## Split F₄ in characteristics two and three
+
+Select the defining prime before symbolic computation and pass `{ exact: true }`.
+The characteristic-three table has 28 rows and columns; characteristic two has 35. The first 25 rows are ordinary Green functions with rational coefficients.
+The remaining generalized rows retain primitive roots of unity in Q(ζ₃) or Q(i).
+All q exponents are integral, while the common exact API records exponents in
+v=√q and supports the full coefficient field.
+
+```js
+import { rootdatum, unipotentClasses, greenTable, iccTable } from 'tschevie';
+
+const uc = unipotentClasses(rootdatum('F4'), 2);
+const green = greenTable(uc, { exact: true });
+console.log(green.scalar.length, green.columnNames.length);
+console.log(iccTable(uc, 2).relativeRank, iccTable(uc, 2).scalar.length);
+const regular = green.classes.findIndex(([c, a]) => c === 15 && a === 1);
+console.log(green.scalar[31][regular].coefficient(2).toCanonical(4).join(', '));
+```
+
+```text
+35 35
+2 5
+0, 1
+```
+
+The last line is the coefficient i of q² on a regular C₄ component class. Its
+conjugate series retains −i. Split Frobenius fixes the declared component basis;
+q does not act by powering these bad-characteristic component representatives.
+A direct numeric call such as `greenTable(rootdatum('F4'), 2, { exact: true })`
+selects its defining-characteristic geometry automatically. An explicit class
+record retains its selected geometry under specialization.
+
+The [oracle inventory](oracles.md#split-f₄-green-and-icc-in-bad-characteristic)
+records every generalized block, the ordinary comparison against Lübeck, and
+the D₈ column alignment. Actual unipotent-character values remain a separate
+capability in the coverage table.

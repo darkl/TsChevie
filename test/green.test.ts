@@ -108,7 +108,7 @@ it('uses semisimple rank while retaining a connected central torus', () => {
 });
 
 it('rejects unsupported value families, products, and malformed finite fields', () => {
-  expect(() => greenTable(rootdatum('F4'), 3)).toThrow(/good characteristic/);
+  expect(() => greenTable(rootdatum('F4'), 3)).toThrow(/exact/);
   expect(() => greenTable(rootdatum('gl', 2).product(rootdatum('gl', 2)), 2)).toThrow();
   expect(() => unipotentClasses(rootdatum('gl', 2), 4)).toThrow(/prime/);
   for (const q of [0, 1, 6, 12, 2.5]) {

@@ -444,3 +444,13 @@ source's two Green conventions and both stored ICC blocks. The independent
 supplied public data file without copying that file or its table into the
 repository. This round adds Green and ICC capabilities; actual unipotent
 character restrictions retain their separate coverage entry.
+
+Characteristic-two and characteristic-three F₄ Green and ICC extend the same
+licensed sources and cached factorization. Ordinary S₃/D₈ component characters
+retain the declared native order, while cyclic C₃/C₄ characters are constructed
+from exact powers of their specified roots of unity. The shared explicit
+exporter records the pinned source and exact-XTable overlay. The
+[bad-characteristic inventory](oracles.md#split-f₄-green-and-icc-in-bad-characteristic)
+documents the independent ordinary comparisons and the D₈ top-Springer-trace
+alignment. The external raw tables are separately supplied comparison inputs;
+the complete generalized fixtures are generated from MIT Chevie.jl.

@@ -1675,5 +1675,61 @@ node scripts/check-f4-green-reference.mjs path/to/GreenF4good.g
 
 The script parses only inert nested lists and exact rational literals and
 checks the built API's complete output. The committed mathematical fixtures
-come from the licensed Julia source. Actual F₄ character values and
-bad-characteristic Green/ICC normalization remain separate coverage.
+come from the licensed Julia source. Actual F₄ character values remain separate coverage;
+characteristic-specific Green/ICC fixtures are recorded below.
+
+## Split F₄ Green and ICC in bad characteristic
+
+`f4-bad-green-icc.json` records twelve complete inputs at p=3 and p=2 from the
+same public MIT pin and exact-XTable overlay as the good-characteristic fixture.
+It covers both reordered paired frames, the simply connected lattice, central
+torus and ambient shear: 66 ICC series, 47,580 polynomials and155,940 exact
+coefficients. Both full Green column conventions are primary comparisons;
+q=2,3,4,8,9,27 specialization checks are supplemental. Both installed-fixture
+entry points replay every case without Julia.
+
+Each case declares N=`coefficientOrder` and the ascending cyclotomic polynomial
+`coefficientModulus`. Sparse `[q exponent,a,b]` terms encode a+bζ_N with normalized
+rational coordinates in the same canonical basis on both sides, sorted exponents
+and zero terms omitted. N=3 uses Φ₃=1+x+x², and N=4 uses Φ₄=1+x². Equivalent
+dense and sparse cyclotomic presentations with negative Laurent exponents have
+a canonicalization regression. All F₄ Green q exponents in these fixtures are integral.
+
+Characteristic three has blocks `25,1,1,1` and28 rational columns. Characteristic
+two has native blocks `25,1,5,1,1,1,1` and35 columns. Its S₃ sign singleton on
+F₄(a₃) stays at index1, with Green q⁶ times sign and ICC P=1,L=omega=q¹². The
+relative B₂ series is index2. Additional C₃/C₄ generalized phases use the pinned
+Julia oracle; full local-system indices and caller-frame Levi roots are retained.
+
+Independent comparisons use Lübeck's
+[GreenF4char3.g](https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/Green/GreenF4char3.g)
+and [GreenF4char2.g](https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/Green/GreenF4char2.g).
+All 700/875 ordinary entries and28/35 class-size polynomials agree coefficientwise
+under one shared column permutation per table. The checked SHA256 values are
+`78b670178639dfc865a2926cbdeb04b433dea1610d73143953a959088aebbd2b` (p=3) and
+`a3a2d19ede6652e1ea67cea53590a34f3607e03da7c9c379d2e3a2b35d3d8177` (p=2).
+
+For F₄(a₂) at p=2, Lübeck's five D₈ counters correspond to signed-cycle labels
+`11.,2.,1.1,.2,.11`, while the class provider uses `11.,1.1,.11,2.,.2`. The
+q^dimBu coefficients on the identity, long-reflection and short-reflection Weyl
+classes are `(13,5,5),(9,1,5),(9,5,1),(5,1,1),(13,5,5)` in published counter
+order. These are the top Springer traces Σφ_i(w)η_i(a), fixing the three
+noncentral columns independently of the lower coefficients being compared.
+Identity and the central involution have equal ordinary restrictions; that swap,
+and cyclic generator phases invisible to ordinary rows, retain the declared
+pinned-Julia basis. The independent comparison certifies the ordinary rows;
+all generalized rows are checked against the exact Julia fixture.
+
+Regenerate explicitly with `scripts/oracles/f4-bad-green-icc.jl`, then
+`npm run fixtures:f4-bad-green-icc -- --from export.ndjson`. The shared exporter
+uses one set of source ICC blocks for both Green column conventions. Download
+the external files separately and compare the built API with:
+
+```sh
+node scripts/check-f4-green-reference.mjs path/to/GreenF4char3.g 3
+node scripts/check-f4-green-reference.mjs path/to/GreenF4char2.g 2
+```
+
+The external data remain separate from the repository; committed fixtures come
+from the licensed Julia source. The production solver and interpolation kernel
+are shared with all existing families.

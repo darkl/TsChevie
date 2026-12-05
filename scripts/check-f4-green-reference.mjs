@@ -1,4 +1,4 @@
-// Explicit external comparison. Supply a locally downloaded GreenF4good.g;
+// Explicit external comparison. Supply a locally downloaded F4 Green file;
 // the upstream file is read as inert data and is never evaluated or republished.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -9,9 +9,11 @@ import { canonicalPolynomial } from '../test/fixtures/canonical.mjs';
 const path = process.argv[2];
 if (path === undefined) {
   throw new Error(
-    'Usage: node scripts/check-f4-green-reference.mjs /path/to/GreenF4good.g (after npm run build)',
+    'Usage: node scripts/check-f4-green-reference.mjs path/to/GreenF4file.g [0|2|3] (after npm run build)',
   );
 }
+const characteristic = Number(process.argv[3] ?? 0);
+assert([0, 2, 3].includes(characteristic), 'Characteristic must be 0,2 or3');
 const text = await readFile(path, 'utf8');
 
 // Parse only nested lists, quoted strings and rational literals from one record field.
@@ -89,13 +91,27 @@ const polynomial = ([coefficients, valuation]) =>
   canonicalPolynomial(
     coefficients.map((coefficient, i) => [Number(valuation) + i, coefficient, '0']),
   );
-const uc = api.unipotentClasses(api.rootdatum('F4'));
-const table = api.greenTable(uc);
+const uc = api.unipotentClasses(api.rootdatum('F4'), characteristic);
+let table;
+if (characteristic === 0) {
+  table = api.greenTable(uc);
+} else {
+  table = api.greenTable(uc, { exact: true });
+}
 // Published rational counters in the component cycle-type bases; the repeated
 // S4 class size6 alone would not distinguish a transposition from a4-cycle.
+// For D8, the published counters are 11.,2.,1.1,.2,.11 in signed-cycle notation.
+// The q^dimBu coefficients on identity,long,short Weyl classes are respectively
+// (13,5,5),(9,1,5),(9,5,1),(5,1,1),(13,5,5). The three noncentral
+// columns are distinguished by top Springer characters; identity and central
+// involution have equal ordinary restrictions. Generalized phases use the Julia oracle.
 const cycles = new Map([
   [1, ['']],
   [2, ['11', '2']],
+  [3, ['1', 'E3', 'E3^2']],
+  [4, ['1', 'E4', '-1', 'E4^3']],
+  [6, ['111', '21', '3']],
+  [8, ['11.', '2.', '1.1', '.2', '.11']],
   [24, ['1111', '211', '22', '31', '4']],
 ]);
 const columns = field('classInfo').map(([label, counter]) => {
@@ -121,15 +137,19 @@ const rows = field('charInfo').map(([levi, name]) => {
   assert(row >= 0, name);
   return row;
 });
-assert.equal(new Set(columns).size, 26);
-assert.equal(new Set(rows).size, 26);
+assert.equal(new Set(columns).size, table.classes.length);
+let rowCount = 25;
+if (characteristic === 0) {
+  rowCount = 26;
+}
+assert.equal(new Set(rows).size, rowCount);
 for (const [i, row] of field('table').entries()) {
   for (const [j, expected] of row.entries()) {
-    assert.deepEqual(
-      canonicalPolynomial(table.scalar[rows[i]][columns[j]]),
-      polynomial(expected),
-      `Green ${i},${j}`,
-    );
+    let actual = table.scalar[rows[i]][columns[j]];
+    if (characteristic !== 0) {
+      actual = actual.toRationalPolynomial();
+    }
+    assert.deepEqual(canonicalPolynomial(actual), polynomial(expected), `Green ${i},${j}`);
   }
 }
 for (const [j, expected] of field('classLengths').entries()) {
@@ -139,13 +159,18 @@ for (const [j, expected] of field('classLengths').entries()) {
     `Class size ${j}`,
   );
 }
+let suffix = 'good';
+if (characteristic !== 0) {
+  suffix = 'char' + characteristic;
+}
 console.log(
   JSON.stringify({
-    source: 'https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/Green/GreenF4good.g',
+    source: `https://www.math.rwth-aachen.de/~Frank.Luebeck/chev/Green/GreenF4${suffix}.g`,
     sha256: createHash('sha256').update(text).digest('hex'),
-    ordinaryEntries: 650,
-    cuspidalEntries: 26,
-    classSizes: 26,
+    characteristic,
+    ordinaryEntries: 25 * columns.length,
+    cuspidalEntries: (rowCount - 25) * columns.length,
+    classSizes: columns.length,
     rowPermutation: rows,
     columnPermutation: columns,
     status: 'exact coefficient parity',

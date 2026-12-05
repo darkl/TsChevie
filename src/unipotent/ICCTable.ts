@@ -61,8 +61,8 @@ function numericMatrix(matrix: ICCPolynomialMatrix, q: bigint): ICCNumericMatrix
  * Split/unitary A, split B/C/D and tori support their stable Springer series.
  * Supported D twists include odd-characteristic order-two forms (including
  * kernel-preserving D4 half-spin involutions) and triality in odd characteristic
- * and characteristic two. Split F4 in good characteristic supplies its principal
- * series and the S4 sign singleton on F4(a3).
+ * and characteristic two. Split F4 supplies every characteristic-specific
+ * Springer series, including the S3 sign singleton and relative B2 block in p=2.
  * The record preserves the input lattice, ambient Frobenius and geometric
  * component indices. Preferred relative frames and Levi indices come from the
  * selected family provider.
@@ -146,7 +146,7 @@ export class ICCTable implements ICCIndexing {
 
     if (uc.group.components.length > 1 || create === undefined) {
       throw new RangeError(
-        'ICC tables support split and unitary type A, split B/C/D, odd-characteristic order-two D, triality D4, good-characteristic split F4, and tori',
+        'ICC tables support split and unitary type A, split B/C/D, odd-characteristic order-two D, triality D4, split F4, and tori',
       );
     }
 
@@ -250,8 +250,9 @@ const cache = new WeakMap<UnipotentClasses, Map<string, ICCTable>>();
  * Kernel-preserving D4 half-spin involutions include their faithful B2 series
  * and retain caller-frame geometric indices and central characters.
  * Odd-rank Spin retains its geometric C4 component while selecting stable phases.
- * Split F4 in good characteristic has a 25-character principal series and the
- * F4(a3) sign singleton with scalar 1 and L=omega=q^12.
+ * Split F4 has its full characteristic-specific catalog: 25+1 in good characteristic,
+ * 25+1+1+1 in p=3 and 25+1+5+1+1+1+1 in p=2. The F4(a3) sign singleton
+ * has scalar1 and L=omega=q^12 in each branch.
  * series is zero based and defaults to the principal series 0; seriesCount gives its range.
  * scalar[y][x] expands X_x in the Y basis; L retains CHEVIE's relative-series
  * normalization, and
@@ -272,6 +273,7 @@ const cache = new WeakMap<UnipotentClasses, Map<string, ICCTable>>();
  * @example iccTable(rootdatum("spin",10),0,{fieldSize:3}).seriesCount; // 2
  * @example iccTable(rootdatum("sp",4),1).L[1][1].toString(); // "q^4 - q^2"
  * @example iccTable(rootdatum("F4"),1).L[0][0].toString(); // "q^12"
+ * @example iccTable(unipotentClasses(rootdatum("F4"),2),2).relativeRank; // 2
  * @example iccTable(rootdatum("gl",4)).scalar[0][1].toString(); // "q^2 + q + 1"
  * @example iccTable(rootdatum("slmod",4,2),1).scalar[0][1].toString(); // "q"
  * @example iccTable(rootdatum("su",6),1,{fieldSize:3}).scalar[0][1].toString(); // "-q^3 + q^2"

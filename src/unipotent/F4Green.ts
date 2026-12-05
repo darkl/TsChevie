@@ -1,15 +1,18 @@
 // Green and ICC assembly follows MIT Chevie.jl src/Ucl.jl and tbl/weylf4.jl.
 // Meinolf Geck, Jean Michel; Copyright (C) 1994-2012 The Chevie Team.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import { ZERO } from '../algebra/LaurentPolynomial.js';
 import type { Matrix } from '../algebra/Matrix.js';
 import { Rational } from '../algebra/Rational.js';
 import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
-import { SquareRootLaurentPolynomial } from '../algebra/SquareRootLaurentPolynomial.js';
+import { CyclotomicHalfPolynomial } from '../algebra/CyclotomicHalfPolynomial.js';
+import { CyclotomicNumber } from '../algebra/CyclotomicNumber.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import { iccFieldBranch } from './ClassicalICC.js';
 import { f4CharacterData } from './F4Characters.js';
 import type { FiniteField } from './FiniteField.js';
-import { polynomialCombination, type WeylCharacterData } from './GreenKernel.js';
+import type { WeylCharacterData } from './GreenKernel.js';
+import { partitionName } from './PartitionNames.js';
 import type { ICCSeriesData } from './ICCTypes.js';
 import { signedCharacterData } from './SignedCharacters.js';
 import { springerGreenBlock, type SpringerGreenInput } from './SpringerGreen.js';
@@ -18,16 +21,18 @@ import {
   RationalValueProvider,
   type UnipotentClass,
   type UnipotentClassMetadata,
+  type SpringerSeries,
 } from './UnipotentFamily.js';
 
-interface ComponentCharacters {
+interface IntegralComponentCharacters {
   readonly classSizes: readonly bigint[];
   readonly characters: readonly (readonly bigint[])[];
 }
 
 // Ordinary component characters in the class provider's declared bases.
-// C2 rows are sign,trivial; S4 rows are 1111,211,22,31,4, with trivial last.
-const components: ReadonlyMap<number, ComponentCharacters> = new Map([
+// C2 rows are sign,trivial; S3 rows are sign,standard,trivial.
+// D8 uses signed-cycle order 11.,1.1,.11,2.,.2; S4 uses 1111,211,22,31,4.
+const integralComponents: ReadonlyMap<number, IntegralComponentCharacters> = new Map([
   [
     1,
     Object.freeze({
@@ -40,6 +45,30 @@ const components: ReadonlyMap<number, ComponentCharacters> = new Map([
     Object.freeze({
       classSizes: Object.freeze([1n, 1n]),
       characters: Object.freeze([Object.freeze([1n, -1n]), Object.freeze([1n, 1n])]),
+    }),
+  ],
+  [
+    6,
+    Object.freeze({
+      classSizes: Object.freeze([1n, 3n, 2n]),
+      characters: Object.freeze([
+        Object.freeze([1n, -1n, 1n]),
+        Object.freeze([2n, 0n, -1n]),
+        Object.freeze([1n, 1n, 1n]),
+      ]),
+    }),
+  ],
+  [
+    8,
+    Object.freeze({
+      classSizes: Object.freeze([1n, 2n, 1n, 2n, 2n]),
+      characters: Object.freeze([
+        Object.freeze([1n, 1n, 1n, -1n, -1n]),
+        Object.freeze([2n, 0n, -2n, 0n, 0n]),
+        Object.freeze([1n, -1n, 1n, -1n, 1n]),
+        Object.freeze([1n, 1n, 1n, 1n, 1n]),
+        Object.freeze([1n, -1n, 1n, 1n, -1n]),
+      ]),
     }),
   ],
   [
@@ -57,26 +86,64 @@ const components: ReadonlyMap<number, ComponentCharacters> = new Map([
   ],
 ]);
 
+interface ComponentCharacters {
+  readonly classSizes: readonly bigint[];
+  readonly characters: readonly (readonly CyclotomicNumber[])[];
+}
+
+const componentCache = new Map<number, ComponentCharacters>();
+
 function componentCharacters(support: UnipotentClass): ComponentCharacters {
-  const result = components.get(support.componentGroupOrder);
+  const order = support.componentGroupOrder;
+  let result = componentCache.get(order);
 
   if (result === undefined) {
-    throw new RangeError('F4 Green component characters require good-characteristic geometry');
+    const integral = integralComponents.get(order);
+
+    if (integral !== undefined) {
+      result = Object.freeze({
+        classSizes: integral.classSizes,
+        characters: Object.freeze(
+          integral.characters.map((row) => Object.freeze(row.map(CyclotomicNumber.of))),
+        ),
+      });
+    } else {
+      if (order !== 3 && order !== 4) {
+        throw new RangeError('Unsupported F4 component character table');
+      }
+
+      // These bad-characteristic cyclic bases put the trivial character first;
+      // unlike C2 above, both axes are literal powers of the declared generator.
+      result = Object.freeze({
+        classSizes: Object.freeze(Array<bigint>(order).fill(1n)),
+        characters: Object.freeze(
+          Array.from({ length: order }, (_, a) =>
+            Object.freeze(
+              Array.from({ length: order }, (_, b) => CyclotomicNumber.rootOfUnity(order, a * b)),
+            ),
+          ),
+        ),
+      });
+    }
+
+    componentCache.set(order, result);
   }
 
   return result;
 }
 
 /**
- * Good-characteristic F4 Green and ICC capabilities on the class provider's full geometric indices.
- * Both series reuse the shared exact Springer factors. The rank-zero series is
- * the S4 sign local system on F4(a3); its q^2 Levi shift turns q^dimBu into q^6.
+ * Split F4 Green and ICC capabilities in every characteristic on the class provider's full geometric indices.
+ * Every series reuses the shared exact Springer factors. The F4(a3) sign uses
+ * S4 in good characteristic/p=3 and S3 in p=2; its q^2 Levi shift gives q^6.
  * Nonabelian component expansion uses ordinary characters and conjugacy-class sizes.
+ * C3/C4 regular components retain exact roots of unity in the general cyclotomic API.
  */
 export class F4GreenProvider extends RationalValueProvider {
   readonly #inputs = new Map<number, SpringerGreenInput>();
   readonly #icc = new Map<number, ICCSeriesData>();
   #green: readonly (readonly ValuePolynomial[])[] | undefined;
+  #exactGreen: readonly (readonly CyclotomicHalfPolynomial[])[] | undefined;
   #sizes: readonly ValuePolynomial[] | undefined;
 
   /** Retain the caller's datum, geometric correspondence and compatible-field validator. */
@@ -94,18 +161,23 @@ export class F4GreenProvider extends RationalValueProvider {
     const series = this.metadata.springerSeries?.[index];
 
     if (series === undefined) {
-      throw new RangeError('F4 ICC series range is 0 through 1');
+      throw new RangeError(
+        `F4 ICC series range is 0 through ${this.metadata.springerSeries!.length - 1}`,
+      );
     }
 
     let input = this.#inputs.get(index);
 
     if (input === undefined) {
-      let weyl: WeylCharacterData = signedCharacterData(0);
-      let relativePositiveRoots = 0;
+      let weyl: WeylCharacterData;
+      let relativePositiveRoots: number;
 
       if (index === 0) {
         weyl = f4CharacterData();
         relativePositiveRoots = 24;
+      } else {
+        weyl = signedCharacterData(series.relativeRank);
+        relativePositiveRoots = series.relativeRank ** 2;
       }
 
       input = Object.freeze({
@@ -132,9 +204,23 @@ export class F4GreenProvider extends RationalValueProvider {
     return this.metadata.rationalClassNames!;
   }
 
-  /** Carter Weyl classes followed by the source's empty rank-zero class label. */
+  /** Carter principal classes, then the literal class labels of each relative Weyl group. */
   get greenRowNames(): readonly string[] {
-    return Object.freeze([...f4CharacterData().classNames, '']);
+    return Object.freeze(
+      this.metadata.springerSeries!.flatMap((series, index) => {
+        if (index === 0) {
+          return f4CharacterData().classNames;
+        }
+
+        if (series.relativeRank === 0) {
+          return [''];
+        }
+
+        return signedCharacterData(series.relativeRank).partitions.map(
+          ([a, b]) => `${partitionName(a)}.${partitionName(b)}`,
+        );
+      }),
+    );
   }
 
   /** Named exceptional rational columns use empty partition parameters. */
@@ -157,19 +243,71 @@ export class F4GreenProvider extends RationalValueProvider {
     throw new RangeError('F4 unipotent values are not yet available');
   }
 
-  /** Split good-characteristic F4 has a single symbolic field branch. */
+  /** The split F4 catalog is fixed within its recorded defining characteristic. */
   residue(): undefined {
     return undefined;
   }
 
-  /** Reject a bad defining prime or a field conflicting with the class record. */
+  /** Validate specialization against the defining-characteristic class record. */
   validateField(field: FiniteField): void {
     this.validate(field);
   }
 
+  private expand(
+    row: readonly ValuePolynomial[],
+    systems: SpringerSeries['localSystems'],
+    support: number,
+    representative: number,
+  ): CyclotomicHalfPolynomial {
+    const characters = componentCharacters(this.geometry[support]).characters;
+    let value = CyclotomicHalfPolynomial.of(ZERO);
+
+    for (const [i, [c, chi]] of systems.entries()) {
+      if (c === support) {
+        value = value.add(
+          CyclotomicHalfPolynomial.of(row[i]).scale(characters[chi][representative]),
+        );
+      }
+    }
+
+    return value;
+  }
+
   /**
-   * Expand both cached Green blocks to rational classes, including the cuspidal q^6 sign row.
-   * @throws RangeError for unipotent-character values, whose Fourier comparison is separate.
+   * Expand every cached Green block in Q(zeta_N)[sqrt(q),sqrt(q)^-1].
+   * The characteristic-three C3 and characteristic-two C4 phases stay exact;
+   * all F4 Levi shifts are integral powers of q.
+   * @throws RangeError for actual unipotent-character values, a separate capability.
+   */
+  override exactTable(
+    kind: 'green' | 'unipotent',
+  ): readonly (readonly CyclotomicHalfPolynomial[])[] {
+    if (kind === 'unipotent') {
+      throw new RangeError('F4 unipotent values are not yet available');
+    }
+
+    if (this.#exactGreen === undefined) {
+      this.#exactGreen = Object.freeze(
+        this.metadata.springerSeries!.flatMap((series, index) => {
+          const block = springerGreenBlock(this.input(index));
+
+          return block.green.map((row) =>
+            Object.freeze(
+              this.rationalClasses.map(([c, a]) =>
+                this.expand(row, series.localSystems, c, a).shift(block.shift),
+              ),
+            ),
+          );
+        }),
+      );
+    }
+
+    return this.#exactGreen;
+  }
+
+  /**
+   * Return the rational Green API when every coefficient lies in Q.
+   * @throws RangeError directing bad-characteristic callers to exact:true for C3/C4 phases.
    */
   table(kind: 'green' | 'unipotent'): readonly (readonly ValuePolynomial[])[] {
     if (kind === 'unipotent') {
@@ -178,30 +316,9 @@ export class F4GreenProvider extends RationalValueProvider {
 
     if (this.#green === undefined) {
       this.#green = Object.freeze(
-        this.metadata.springerSeries!.flatMap((series, index) => {
-          const block = springerGreenBlock(this.input(index));
-
-          return block.green.map((row) =>
-            Object.freeze(
-              this.rationalClasses.map(([c, a]) => {
-                const characters = componentCharacters(this.geometry[c]).characters;
-                const value = polynomialCombination(
-                  series.localSystems.flatMap(([support, chi], i) => {
-                    if (support === c) {
-                      return [[row[i], characters[chi][a]] as const];
-                    }
-
-                    return [];
-                  }),
-                );
-
-                return SquareRootLaurentPolynomial.of(value)
-                  .shift(block.shift)
-                  .toRationalPolynomial();
-              }),
-            ),
-          );
-        }),
+        this.exactTable(kind).map((row) =>
+          Object.freeze(row.map((value) => value.toRationalPolynomial())),
+        ),
       );
     }
 
@@ -210,8 +327,8 @@ export class F4GreenProvider extends RationalValueProvider {
 
   /**
    * Rational-class cardinalities from the trivial local-system Y pairing.
-   * Weight an S4 column by its conjugacy-class size divided by 24; equal weights
-   * would give incorrect class sizes even though the Green character expansion agrees.
+   * Weight each component column by its conjugacy-class size divided by |A(u)|,
+   * retaining the nonuniform S3, S4 and D8 class weights.
    */
   get classSizes(): readonly ValuePolynomial[] {
     if (this.#sizes === undefined) {
@@ -221,30 +338,16 @@ export class F4GreenProvider extends RationalValueProvider {
         this.rationalClasses.map(([c, a]) => {
           const support = this.geometry[c];
           const component = componentCharacters(support);
-          const trivial = component.characters.findIndex((row) => row.every((x) => x === 1n));
+          const trivial = component.characters.findIndex((row) => row.every((x) => x.equals(1)));
           const row = series.localSystems.findIndex(([s, chi]) => s === c && chi === trivial);
 
           if (row < 0) {
             throw new Error('Missing trivial F4 component local system');
           }
 
-          return polynomialCombination(
-            series.localSystems.flatMap(([s, chi], i) => {
-              if (s === c) {
-                return [
-                  [
-                    factors.Y[row][i],
-                    new Rational(
-                      component.characters[chi][a] * component.classSizes[a],
-                      BigInt(support.componentGroupOrder),
-                    ),
-                  ] as const,
-                ];
-              }
-
-              return [];
-            }),
-          );
+          return this.expand(factors.Y[row], series.localSystems, c, a)
+            .scale(new Rational(component.classSizes[a], BigInt(support.componentGroupOrder)))
+            .toRationalPolynomial();
         }),
       );
     }
@@ -256,7 +359,7 @@ export class F4GreenProvider extends RationalValueProvider {
    * Normalize one cached ICC block without evaluating a Green row transform.
    * Principal columns use literal CHEVIE phi labels in Alvis-Carter order;
    * the sign singleton has P=1 and L=omega=q^12, with its q^2 Green shift separate.
-   * @throws RangeError for an index outside 0,1 or an incompatible constructor field.
+   * @throws RangeError for an index outside the recorded catalog or an incompatible field.
    */
   iccSeries(index: number, field?: FiniteField): ICCSeriesData {
     const input = this.input(index);
@@ -264,7 +367,7 @@ export class F4GreenProvider extends RationalValueProvider {
 
     if (result === undefined) {
       const series = this.metadata.springerSeries![index];
-      let columnNames: readonly string[] = Object.freeze(['Id']);
+      let columnNames: readonly string[] = series.characterNames!;
 
       if (index === 0) {
         columnNames = f4CharacterData().characterNames;
@@ -275,7 +378,7 @@ export class F4GreenProvider extends RationalValueProvider {
           input,
           series.localSystems.map((_, i) => i),
         ),
-        seriesCount: 2,
+        seriesCount: this.metadata.springerSeries!.length,
         centralCharacter: series.centralCharacter,
         localSystems: series.localSystems,
         rowNames: Object.freeze(
@@ -283,7 +386,7 @@ export class F4GreenProvider extends RationalValueProvider {
             const support = this.geometry[c];
             const character = componentCharacters(support).characters[a];
 
-            if (character.every((x) => x === 1n)) {
+            if (character.every((x) => x.equals(1))) {
               return support.name;
             }
 

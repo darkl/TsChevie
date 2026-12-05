@@ -289,9 +289,12 @@ it('requires the defining characteristic before field descent and rejects incomp
     expect(() => uc.springerSeriesAt(other)).toThrow(/recorded characteristic/);
     expect(() => uc.rationalClassNamesAt(other ** 2)).toThrow(/recorded characteristic/);
     expect(() => uc.rationalClassesAt(6)).toThrow(/prime power/);
-    expect(() => api.greenTable(uc)).toThrow(/F4 value tables/);
-    expect(() => api.unipotentValues(uc)).toThrow(/F4 value tables/);
-    expect(() => api.iccTable(uc)).toThrow(/ICC/);
+    expect(() => api.greenTable(uc)).toThrow(/exact/);
+    expect(() => api.unipotentValues(uc)).toThrow(/F4 unipotent values/);
+    expect(api.greenTable(uc, { exact: true }).columnNames).toHaveLength(
+      uc.rationalClassNames.length,
+    );
+    expect(api.iccTable(uc).scalar).toHaveLength(25);
   }
 
   expect(() => api.unipotentClasses(group, 4)).toThrow(/prime/);

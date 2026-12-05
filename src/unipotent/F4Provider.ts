@@ -512,11 +512,16 @@ export class F4UnipotentFamily implements UnipotentFamily {
     return this.#counts;
   }
 
-  private tables(field?: FiniteField): F4GreenProvider {
-    if (this.#characteristic === 2 || this.#characteristic === 3) {
-      throw new RangeError('F4 value tables and ICC currently require good characteristic (p > 3)');
+  /** Select characteristic-specific geometry for direct numeric Green requests. */
+  specializationCharacteristic(field: FiniteField): number | undefined {
+    if (field.characteristic === 2 || field.characteristic === 3) {
+      return field.characteristic;
     }
 
+    return undefined;
+  }
+
+  private tables(field?: FiniteField): F4GreenProvider {
     if (field !== undefined) {
       this.classMetadataAt(field);
     }
@@ -534,18 +539,19 @@ export class F4UnipotentFamily implements UnipotentFamily {
   }
 
   /**
-   * Select split good-characteristic Green operations on the original geometric indices.
+   * Select split Green operations on the original geometric indices.
+   * Characteristic2/3 uses exact:true for primitive C4/C3 component phases.
    * Polynomial factors and row transforms remain lazy until requested.
-   * @throws RangeError for bad characteristic or an incompatible constructor field.
+   * @throws RangeError for an incompatible constructor field.
    */
   valueProvider(field?: FiniteField): F4GreenProvider {
     return this.tables(field);
   }
 
   /**
-   * Return the principal or F4(a3) sign ICC series from the shared cached factors.
+   * Return any recorded Springer ICC series from the shared cached factors.
    * Levi indices retain the caller frame; relative Weyl-character order stays canonical.
-   * @throws RangeError for bad characteristic, an invalid series or an incompatible field.
+   * @throws RangeError for an invalid series or an incompatible field.
    */
   iccSeries(index: number, field?: FiniteField): ICCSeriesData {
     return this.tables(field).iccSeries(index, field);

@@ -89,9 +89,10 @@ class records, character records and ICC data. Classical family algorithms
 are rank-general; the tables distinguish supported APIs and checked ranks.
 Complete value tables grow rapidly with rank.
 
-Split F₄ provides class and generalized Springer metadata in every characteristic,
-and exact Green and ICC tables in good characteristic. Pass the defining prime
-to select its characteristic-specific components and classes:
+Split F₄ provides class and generalized Springer metadata, Green functions and
+ICC tables in every characteristic. Green tables in characteristics 2 and 3 use
+`{ exact: true }` for their roots of unity. Pass the defining prime to select
+the characteristic-specific components and classes:
 
 ```js
 import { rootdatum, unipotentClasses } from 'tschevie';

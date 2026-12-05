@@ -298,3 +298,12 @@ and value-provider selection, then check that later Green requests reuse the
 two factorizations. Both installed-fixture entry points replay every case.
 The explicit [Lübeck comparison](oracles.md#split-f₄-green-and-icc-tables) is
 separate from Julia-free routine tests.
+
+The bad-characteristic extension uses `test/f4-bad-green-icc.test.ts`. Its complete
+coefficient fixtures cover all12 inputs/66 Springer series, exact C₃/C₄ powers,
+full rational and inverse local-system Green transforms, class sizes and ICC
+P/L/omega. It retains the characteristic-two S₃ sign singleton and B₂ block,
+checks direct numeric characteristic selection, and blocks Green row/value
+construction during ICC queries. Normal CI uses the committed fixtures;
+[explicit external comparisons](oracles.md#split-f₄-green-and-icc-in-bad-characteristic)
+require separately downloaded Lübeck files.
