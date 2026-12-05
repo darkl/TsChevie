@@ -191,6 +191,32 @@ export class CyclotomicHalfPolynomial {
     return this.coefficients[2 * (exponent - this.valuation)] ?? CyclotomicNumber.of(0);
   }
 
+  /**
+   * Multiply exactly by convolution in v=sqrt(q), adding Laurent valuations.
+   * Coefficient fields embed in their common cyclotomic field; zero stays normalized.
+   * @throws RangeError if the resulting exponents exceed safe half-integer precision.
+   */
+  mul(value: CyclotomicHalfInput): CyclotomicHalfPolynomial {
+    const other = CyclotomicHalfPolynomial.of(value);
+
+    if (this.isZero || other.isZero) {
+      return new CyclotomicHalfPolynomial([]);
+    }
+
+    const coefficients = Array.from(
+      { length: this.coefficients.length + other.coefficients.length - 1 },
+      () => CyclotomicNumber.of(0),
+    );
+
+    for (const [i, a] of this.coefficients.entries()) {
+      for (const [j, b] of other.coefficients.entries()) {
+        coefficients[i + j] = coefficients[i + j].add(a.mul(b));
+      }
+    }
+
+    return new CyclotomicHalfPolynomial(coefficients, this.valuation + other.valuation);
+  }
+
   /** Add after aligning half-integral exponents and embedding coefficient fields. */
   add(other: CyclotomicHalfPolynomial): CyclotomicHalfPolynomial {
     if (this.isZero) {
