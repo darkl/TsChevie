@@ -25,6 +25,8 @@ export interface ComponentFrobenius {
  * One geometric unipotent class before splitting into rational classes over a finite field.
  */
 export interface UnipotentClass {
+  /** Factor geometric indices for a certified direct product, last factor varying fastest. */
+  readonly factorClassIndices?: readonly number[];
   /**
    * Jordan partition in classical types; empty for tori and named exceptional classes.
    */
@@ -77,6 +79,8 @@ export interface CentralCharacterValue {
 
 /** One generalized Springer series in CHEVIE order; all indices are zero based. */
 export interface SpringerSeries {
+  /** Factor series indices for a direct product in Cartesian order. */
+  readonly factorSeriesIndices?: readonly number[];
   /** Semisimple rank of the relative Weyl group. */
   readonly relativeRank: number;
   /** Cartan matrix of the relative Weyl group, retaining its B/C and exceptional long/short orientation. */
@@ -156,6 +160,8 @@ export abstract class RationalValueProvider implements RationalTableProvider {
 }
 
 export interface ValueRowParameters {
+  /** Factor row indices for a direct-product table; rowSeries identifies its Green block. */
+  readonly factorRows?: Matrix;
   /** Zero-based simple-reflection words for Green coset rows. Principal words use the caller's root frame; nonprincipal words use their relative generators, identified by rowSeries. */
   readonly rowWords?: Matrix;
   /** Springer-series index parallel to each Green row, disambiguating relative class words and singleton labels. */
@@ -215,6 +221,9 @@ export interface UnipotentValueProvider<P = ValuePolynomial> {
   readonly rationalClasses: readonly (readonly [number, number])[];
   readonly columnNames: readonly string[];
   readonly greenRowNames: readonly string[];
+  /** Row counts of the concatenated generalized Springer blocks when full class metadata is pending.
+   * Product composition uses these pure counts; ordinary table labels remain unchanged. */
+  readonly greenSeriesRowCounts?: readonly number[];
   readonly unipotentRowNames: readonly string[];
   readonly classPartitions: Matrix;
   readonly characterPartitions: Matrix;

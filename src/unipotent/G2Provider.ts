@@ -148,6 +148,7 @@ function requireSupportedCharacteristic(p: number): void {
  * changes the subregular cuspidal trace before the Fourier transform.
  */
 export class G2UnipotentFamily extends RationalValueProvider implements UnipotentFamily {
+  readonly greenSeriesRowCounts = Object.freeze([6, 1]);
   readonly geometricClasses: readonly UnipotentClass[] = geometricClasses;
   readonly rationalClasses = Object.freeze(
     [

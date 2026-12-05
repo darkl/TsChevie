@@ -13,6 +13,7 @@ import type {
   NumericICCTable,
   ExactICCTableOptions,
   ExactSymbolicICCTable,
+  ExactICCSeriesData,
 } from './ICCTypes.js';
 import { exactICCRecord, liftICCData } from './ExactICC.js';
 import { typeAICCProvider } from './TypeAICC.js';
@@ -30,6 +31,7 @@ type ICCProvider = (
   options: ICCTableOptions,
 ) => ICCSeriesData;
 const providers: ReadonlyMap<string, ICCProvider> = new Map([
+  ['product', familyICCProvider],
   ['A', typeAICCProvider],
   ['torus', typeAICCProvider],
   ['B', familyICCProvider],
@@ -39,15 +41,32 @@ const providers: ReadonlyMap<string, ICCProvider> = new Map([
 ]);
 
 function seriesData(uc: UnipotentClasses, series: number, options: ICCTableOptions): ICCSeriesData {
-  const create = providers.get(uc.group.components[0]?.type ?? 'torus');
+  let key: string = uc.group.components[0]?.type ?? 'torus';
 
-  if (uc.group.components.length > 1 || create === undefined) {
+  if (uc.group.components.length > 1 || uc.productFrobenius !== undefined) {
+    key = 'product';
+  }
+
+  const create = providers.get(key);
+
+  if (create === undefined) {
     throw new RangeError(
       'ICC tables support split and unitary type A, split B/C/D, odd-characteristic order-two D, triality D4, split/Ree F4, and tori',
     );
   }
 
   return create(uc, series, options);
+}
+
+/** Reuse exact family factors and their validator without constructing or evaluating a public table. */
+export function exactICCSeriesData(
+  uc: UnipotentClasses,
+  series: number,
+  options: ICCTableOptions,
+): ExactICCSeriesData {
+  return (
+    familyExactICCProvider(uc, series, options) ?? liftICCData(seriesData(uc, series, options))
+  );
 }
 
 function classRecord(input: ValueInput): UnipotentClasses {
@@ -90,6 +109,8 @@ function numericMatrix(matrix: ICCPolynomialMatrix, q: bigint): ICCNumericMatrix
  * type-A diagonal gives the class sizes. B/C retains its component-character
  * pairing and uses the same relative-series q-power convention. Construction
  * shares the Green factorization independently of Green and unipotent row transforms.
+ * Certified products tensor cached P, L and omega within each Cartesian series tuple;
+ * localSystems keeps tensor geometric component indices, and shifts add factorwise.
  */
 export class ICCTable implements ICCIndexing {
   /** Input geometric class record and its defining-characteristic selection. */
@@ -329,9 +350,7 @@ export function iccTable(
 
     if (result === undefined) {
       const rationalOptions: ICCTableOptions = { ...options, exact: false };
-      const data =
-        familyExactICCProvider(uc, series, rationalOptions) ??
-        liftICCData(seriesData(uc, series, rationalOptions));
+      const data = exactICCSeriesData(uc, series, rationalOptions);
       result = exactICCRecord(uc, series, data);
 
       if (tables === undefined) {

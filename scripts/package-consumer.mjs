@@ -32,6 +32,7 @@ export async function withInstalledPackage(action) {
       'docs/unipotent-data.md',
       'docs/unipotent-characters.md',
       'docs/icc.md',
+      'docs/products.md',
       'docs/oracles.md',
       'docs/green-algorithm.md',
       'LICENSES/Chevie.jl.txt',
@@ -45,7 +46,7 @@ export async function withInstalledPackage(action) {
     }
     assert(
       pack.files.every((x) =>
-        /^(dist\/|src\/|LICENSES\/|docs\/(coverage|provenance|green-values|root-data|green-algorithm|unipotent-data|unipotent-characters|icc|oracles|testing|even-twisted-d-normalization)\.md$|package\.json$|README\.md$|LICENSE$|NOTICE$)/.test(
+        /^(dist\/|src\/|LICENSES\/|docs\/(coverage|provenance|green-values|root-data|green-algorithm|unipotent-data|unipotent-characters|icc|products|oracles|testing|even-twisted-d-normalization)\.md$|package\.json$|README\.md$|LICENSE$|NOTICE$)/.test(
           x.path,
         ),
       ),

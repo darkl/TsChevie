@@ -94,12 +94,14 @@ it('retains exact large degrees, canonical multidigit labels and immutable metad
 });
 
 it('keeps unsupported character families and Frobenius inputs explicit', () => {
-  for (const group of [
-    api.rootdatum('G2'),
-    api.rootdatum('sl', 2).product(api.rootdatum('sl', 2)),
-  ]) {
+  for (const group of [api.rootdatum('G2')]) {
     expect(() => api.unipotentCharacters(group)).toThrow(/split type A/);
   }
+
+  expect(
+    api.unipotentCharacters(api.rootdatum('sl', 2).product(api.rootdatum('sl', 2))).characters,
+  ).toHaveLength(4);
+  expect(() => api.unipotentCharacters(api.rootdatum('so', 4))).toThrow(/integral lattice factors/);
 
   const unitary = api.rootdatum('2A', 3);
   expect(api.unipotentCharacters(unitary).coset).toBe(unitary);

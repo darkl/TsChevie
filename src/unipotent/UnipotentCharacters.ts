@@ -1,3 +1,5 @@
+import { RootDatumProduct } from '../rootdata/RootDatumProduct.js';
+import { productCharacterProvider, ProductUnipotentCharacters } from './ProductCharacters.js';
 import { ExactUnipotentCharacters } from './ExactUnipotentCharacters.js';
 import { ReeFrobenius } from '../rootdata/ReeFrobenius.js';
 import { f4UnipotentCharacterProvider } from './F4UnipotentCharacters.js';
@@ -23,6 +25,7 @@ type CharacterProviderFactory = (
 ) => UnipotentCharacterProvider;
 const typeA: CharacterProviderFactory = (group) => new TypeACharacterProvider(group);
 const providers: ReadonlyMap<string, CharacterProviderFactory> = new Map([
+  ['product', productCharacterProvider],
   ['A', typeACharacterProvider],
   ['B', classicalBCCharacterProvider],
   ['C', classicalBCCharacterProvider],
@@ -34,6 +37,7 @@ const providers: ReadonlyMap<string, CharacterProviderFactory> = new Map([
 /**
  * Exact unipotent character metadata for split A/B/C/D, unitary A, order-two D, triality D4, split F4 and tori.
  * All isogenies and central-torus extensions with one supported component are included.
+ * Certified integral products tensor the standalone factor catalogs in Cartesian order.
  * Characters follow CHEVIE order; split A starts with Steinberg and ends with the
  * trivial character. Degree polynomials are generic in q and require no defining prime.
  * Use unipotentCharacters to reuse a cached record for the same input datum.
@@ -62,7 +66,7 @@ export class UnipotentCharacters {
    * Triality and split F4 use an inducing cuspidal label and a relative Weyl-character parameter;
    * F4 B2 induction retains a signed-partition pair.
    * The input lattices and the ambient Frobenius action are retained.
-   * @throws RangeError for other families, multiple semisimple components or unsupported Frobenius actions.
+   * @throws RangeError for unsupported factor APIs, coupled central quotients or factor-permuting Frobenius.
    */
   constructor(input: UnipotentCharacterInput) {
     let group: RootDatum;
@@ -82,9 +86,15 @@ export class UnipotentCharacters {
       );
     }
 
-    const create = providers.get(group.components[0]?.type ?? 'torus');
+    let key: string = group.components[0]?.type ?? 'torus';
 
-    if (group.components.length > 1 || create === undefined) {
+    if (group.components.length > 1) {
+      key = 'product';
+    }
+
+    const create = providers.get(key);
+
+    if (create === undefined) {
       throw new RangeError(
         'Unipotent character metadata supports split type A, unitary type A, split B/C/D, order-two D, triality D4, split F4 and tori',
       );
@@ -101,6 +111,7 @@ export class UnipotentCharacters {
 }
 
 const cache = new WeakMap<RootDatum | RootDatumCoset, UnipotentCharacters>();
+const productCache = new WeakMap<RootDatumProduct, ProductUnipotentCharacters>();
 const exactCache = new WeakMap<ReeFrobenius, ExactUnipotentCharacters>();
 
 /**
@@ -119,7 +130,7 @@ const exactCache = new WeakMap<ReeFrobenius, ExactUnipotentCharacters>();
  * narrow harishChandraBipartition before reading its two relative partition rows.
  * Narrow parameter.kind before reading partition parts, symbol rows or relative parameters.
  * Construction is independent of class and Green-table computation.
- * @throws RangeError for other families, multiple semisimple components or unsupported Frobenius actions.
+ * @throws RangeError for unsupported factor APIs, coupled central quotients or factor-permuting Frobenius.
  * @example unipotentCharacters(rootdatum("F4")).harishChandraSeries.map(s => s.characterIndices.length); // [25,5,1,1,1,1,1,1,1]
  * @example unipotentCharacters(rootdatum("3D4")).harishChandraSeries.map(s => s.characterIndices.length); // [6,1,1]
  * @example unipotentCharacters(rootdatum("spin-", 18)).harishChandraSeries.map(s => s.characterIndices.length); // [185,1]
@@ -138,14 +149,27 @@ export function unipotentCharacters(input: UnipotentCharacterInput): UnipotentCh
  * @example unipotentCharacters(rootdatum('2F4')).characters[10].degree.evaluate(2).toBigInt(); // 1n
  */
 export function unipotentCharacters(input: ReeFrobenius): ExactUnipotentCharacters;
+/** Return an exact standalone tensor catalog, preserving every explicit factor Frobenius. */
+export function unipotentCharacters(input: RootDatumProduct): ProductUnipotentCharacters;
 /** Return the corresponding rational or cyclotomic catalog for a supported input, retaining its scalar type. */
 export function unipotentCharacters(
-  input: UnipotentCharacterInput | ReeFrobenius,
-): UnipotentCharacters | ExactUnipotentCharacters;
+  input: UnipotentCharacterInput | ReeFrobenius | RootDatumProduct,
+): UnipotentCharacters | ExactUnipotentCharacters | ProductUnipotentCharacters;
 /** Select the exact exceptional-isogeny boundary once, then reuse the input's cached catalog. */
 export function unipotentCharacters(
-  input: UnipotentCharacterInput | ReeFrobenius,
-): UnipotentCharacters | ExactUnipotentCharacters {
+  input: UnipotentCharacterInput | ReeFrobenius | RootDatumProduct,
+): UnipotentCharacters | ExactUnipotentCharacters | ProductUnipotentCharacters {
+  if (input instanceof RootDatumProduct) {
+    let result = productCache.get(input);
+
+    if (result === undefined) {
+      result = new ProductUnipotentCharacters(input);
+      productCache.set(input, result);
+    }
+
+    return result;
+  }
+
   if (input instanceof ReeFrobenius) {
     let result = exactCache.get(input);
 

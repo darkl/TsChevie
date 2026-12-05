@@ -104,6 +104,7 @@ const geometricClasses = Object.freeze(
 export class G2Characteristic3UnipotentFamily
   implements UnipotentFamily<CyclotomicLaurentPolynomial>
 {
+  readonly greenSeriesRowCounts = Object.freeze([6, 1, 1, 1]);
   readonly geometricClasses = geometricClasses;
   readonly rationalClasses = Object.freeze(
     [

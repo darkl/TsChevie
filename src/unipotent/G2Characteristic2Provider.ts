@@ -85,6 +85,7 @@ export class G2Characteristic2UnipotentFamily
   extends RationalValueProvider
   implements UnipotentFamily
 {
+  readonly greenSeriesRowCounts = Object.freeze([6, 1, 1]);
   readonly geometricClasses = geometricClasses;
   readonly rationalClasses = Object.freeze([
     ...good.rationalClasses,

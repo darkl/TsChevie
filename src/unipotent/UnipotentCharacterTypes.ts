@@ -49,8 +49,17 @@ export interface HarishChandraBipartitionCharacterParameter {
   readonly relativeParameter: Bipartition;
 }
 
+/** Factor character parameters of a certified direct product, in factor order. */
+export interface ProductCharacterParameter {
+  /** Discriminant selecting the tensor parameter convention. */
+  readonly kind: 'product';
+  /** Each factor retains its original partition, symbol or induction parameter. */
+  readonly factors: readonly UnipotentCharacterParameter[];
+}
+
 /** Discriminated global parameter; narrow kind before reading family-specific parameter fields. */
 export type UnipotentCharacterParameter =
+  | ProductCharacterParameter
   | PartitionCharacterParameter
   | SymbolCharacterParameter
   | HarishChandraCharacterParameter

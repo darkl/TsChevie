@@ -232,3 +232,8 @@ separate `relativeFrobeniusPullback` matrices. Their normalized permutations
 and base isogenies are described in the [class guide](unipotent-data.md#ree-f4-classes).
 The [ordinary Green API](green-values.md#ree-f4-ordinary-green-functions)
 uses the same field parameter Q and preserves the input paired frame.
+
+## Direct products
+
+See the [product guide](products.md) for exact tensor composition, integral-lattice
+certification, factor-preserving Frobenius, indices and oracle evidence.

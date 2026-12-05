@@ -28,7 +28,8 @@
     "docs/oracles.md",
     "docs/testing.md",
     "docs/even-twisted-d-normalization.md",
-    "docs/icc.md"
+    "docs/icc.md",
+    "docs/products.md"
   ],
   "exports": {
     ".": {
@@ -119,7 +120,8 @@
     "fixtures:ree-f4-icc": "node scripts/generate-ree-f4-icc-fixtures.mjs",
     "fixtures:ree-f4-characters": "node scripts/generate-ree-f4-character-fixtures.mjs",
     "fixtures:ree-f4-values": "node scripts/generate-ree-f4-value-fixtures.mjs",
-    "check:ree-f4-gap": "node scripts/check-ree-f4-gap.mjs"
+    "check:ree-f4-gap": "node scripts/check-ree-f4-gap.mjs",
+    "fixtures:products": "node scripts/generate-product-fixtures.mjs"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

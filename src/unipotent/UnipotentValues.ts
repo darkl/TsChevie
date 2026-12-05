@@ -1,4 +1,6 @@
 import type { ExactICCSeriesData, ICCSeriesData, ICCTableOptions } from './ICCTypes.js';
+import { RootDatumProduct } from '../rootdata/RootDatumProduct.js';
+import { productProvider, ProductUnipotentFamily, explicitFactors } from './ProductFamily.js';
 import { torusProvider } from './TorusProvider.js';
 import {
   CyclotomicHalfPolynomial,
@@ -50,6 +52,7 @@ const g2Factories: ReadonlyMap<number, () => Family> = new Map<number, () => Fam
 
 // Select a family capability once; class-only construction leaves its value matrices lazy.
 const splitFamilyFactories: ReadonlyMap<string, FamilyFactory> = new Map<string, FamilyFactory>([
+  ['product', productProvider],
   ['A', typeAProvider],
   ['torus', torusProvider],
   ['B', classicalBCProvider],
@@ -65,6 +68,7 @@ const splitFamilyFactories: ReadonlyMap<string, FamilyFactory> = new Map<string,
 
 // A Frobenius coset has its own supported families, even when its diagram action is trivial.
 const cosetFamilyFactories: ReadonlyMap<string, FamilyFactory> = new Map([
+  ['product', productProvider],
   ['A', unitaryProvider],
   ['torus', torusProvider],
   ['D', typeDProvider],
@@ -92,6 +96,9 @@ const providers = new WeakMap<UnipotentClasses, Family>();
  * Ree F4 supplies ten stable geometric classes, nineteen rational classes and seven stable Springer series through a separate integral isogeny.
  * Split F4 supplies characteristic-specific named classes, component groups, closures
  * and all generalized Springer series, including relative B2 in characteristic two.
+ * Certified direct products take Cartesian geometric classes, tensor component indices
+ * and factorwise Frobenius descent. Coupled central quotients and factor permutations
+ * require separate providers and are rejected by this product path.
  * Use unipotentClasses to reuse cached records; class queries use the family
  * correspondence independently of value-table construction.
  */
@@ -100,6 +107,8 @@ export class UnipotentClasses {
    * The full root datum, including its character lattice and central torus.
    */
   readonly group: RootDatum;
+  /** Original explicit factor-preserving product, including any exceptional isogenies. */
+  readonly productFrobenius?: RootDatumProduct;
   /** Original normalized Frobenius coset when class metadata was requested for a supported twist. */
   readonly coset?: RootDatumCoset;
   /** Original exceptional Ree isogeny; its full integral pullback is separate from ordinary cosets. */
@@ -122,12 +131,26 @@ export class UnipotentClasses {
    * Type A component groups use the prime-to-characteristic part of the center.
    * @throws RangeError for unsupported families, isogeny forms, or characteristics.
    */
-  constructor(input: RootDatum | RootDatumCoset | ReeFrobenius, characteristic: number = 0) {
+  constructor(
+    input: RootDatum | RootDatumCoset | ReeFrobenius | RootDatumProduct,
+    characteristic: number = 0,
+  ) {
     let coset: RootDatumCoset | undefined;
     let ree: ReeFrobenius | undefined;
+    let product: RootDatumProduct | undefined;
     let group = input;
 
-    if (input instanceof RootDatumCoset) {
+    if (input instanceof RootDatumProduct) {
+      product = input;
+      group = input.W;
+
+      if (input.factors.some((f) => f instanceof ReeFrobenius)) {
+        if (characteristic !== 0 && characteristic !== 2) {
+          throw new RangeError('A product with a Ree factor requires characteristic two');
+        }
+        characteristic = 2;
+      }
+    } else if (input instanceof RootDatumCoset) {
       coset = input;
       group = input.W;
     } else if (input instanceof ReeFrobenius) {
@@ -155,9 +178,15 @@ export class UnipotentClasses {
     }
 
     const component = group.components[0];
-    const createFamily = registry.get(component?.type ?? 'torus');
+    let familyKey: string = component?.type ?? 'torus';
 
-    if (group.components.length > 1 || createFamily === undefined) {
+    if (group.components.length > 1) {
+      familyKey = 'product';
+    }
+
+    const createFamily = registry.get(familyKey);
+
+    if (createFamily === undefined) {
       throw new RangeError(
         'Class metadata supports split A, B/C, D, F4, G2, unitary A, supported D twists and tori',
       );
@@ -165,7 +194,15 @@ export class UnipotentClasses {
 
     let provider: Family;
 
-    if (ree !== undefined) {
+    if (product !== undefined) {
+      provider = new ProductUnipotentFamily(
+        group,
+        characteristic,
+        undefined,
+        explicitFactors(product),
+      );
+      this.productFrobenius = product;
+    } else if (ree !== undefined) {
       const create = reeFamilyFactories.get(component.type);
       if (create === undefined) {
         throw new RangeError('Ree class metadata requires a supported exceptional isogeny');
@@ -411,9 +448,15 @@ export class UnipotentClasses {
 /**
  * A root datum, supported Frobenius coset or Ree isogeny, Coxeter group datum, or fixed-characteristic classes.
  */
-export type ValueInput = RootDatum | RootDatumCoset | ReeFrobenius | Coxeter | UnipotentClasses;
+export type ValueInput =
+  | RootDatum
+  | RootDatumCoset
+  | ReeFrobenius
+  | RootDatumProduct
+  | Coxeter
+  | UnipotentClasses;
 const classCache = new WeakMap<
-  RootDatum | RootDatumCoset | ReeFrobenius,
+  RootDatum | RootDatumCoset | ReeFrobenius | RootDatumProduct,
   Map<number, UnipotentClasses>
 >();
 
@@ -436,10 +479,10 @@ const classCache = new WeakMap<
  * @example unipotentClasses(rootdatum("sl", 6), 2).classes.at(-1)?.componentGroupOrder; // 3
  */
 export function unipotentClasses(
-  group: RootDatum | RootDatumCoset | ReeFrobenius | Coxeter,
+  group: RootDatum | RootDatumCoset | ReeFrobenius | RootDatumProduct | Coxeter,
   characteristic: number = 0,
 ): UnipotentClasses {
-  let datum: RootDatum | RootDatumCoset | ReeFrobenius;
+  let datum: RootDatum | RootDatumCoset | ReeFrobenius | RootDatumProduct;
 
   if (group instanceof Coxeter) {
     datum = group.datum;
@@ -447,7 +490,11 @@ export function unipotentClasses(
     datum = group;
   }
 
-  if (datum instanceof ReeFrobenius && characteristic === 0) {
+  if (
+    characteristic === 0 &&
+    (datum instanceof ReeFrobenius ||
+      (datum instanceof RootDatumProduct && datum.factors.some((f) => f instanceof ReeFrobenius)))
+  ) {
     characteristic = 2;
   }
 
@@ -638,6 +685,32 @@ function freezeRows<T>(rows: readonly (readonly T[])[]): readonly (readonly T[])
   return Object.freeze(rows.map((row) => Object.freeze([...row])));
 }
 
+/** Return pure family metadata, using the field-specific capability when implemented. */
+export function familyClassMetadata(
+  uc: UnipotentClasses,
+  field?: FiniteField,
+): UnipotentClassMetadata | undefined {
+  const family = providers.get(uc)!;
+
+  if (field !== undefined) {
+    finiteField(field.q, uc.characteristic);
+
+    if (family.classMetadataAt !== undefined) {
+      return family.classMetadataAt(field);
+    }
+
+    const characteristic = family.specializationCharacteristic?.(field);
+
+    if (characteristic !== undefined && characteristic !== uc.characteristic) {
+      throw new RangeError(
+        'Product field metadata requires compatible characteristic-specific factor records',
+      );
+    }
+  }
+
+  return family.classMetadata;
+}
+
 /** Delegate ICC to the selected family without evaluating Green or unipotent rows. */
 export function familyICCProvider(
   uc: UnipotentClasses,
@@ -684,7 +757,7 @@ export function familyExactICCProvider(
 }
 
 /** Request the table capability only at a value entry point, never during class enumeration. */
-function valueProvider(
+export function familyValueProvider(
   uc: UnipotentClasses,
   fieldSize?: number | bigint,
 ): UnipotentValueProvider<ScalarPolynomial> {
@@ -711,7 +784,7 @@ function numericLabels(
   table: ValueTableLabels & { readonly cardClass: readonly ValuePolynomial[] },
   field: FiniteField,
 ): Omit<NumericValueTable, 'scalar'> {
-  valueProvider(table.uc, table.fieldBranch).validateField(field, table.qMod3);
+  familyValueProvider(table.uc, table.fieldBranch).validateField(field, table.qMod3);
 
   let residueLabels: Pick<ValueTableLabels, 'qMod3'> = {};
 
@@ -720,6 +793,10 @@ function numericLabels(
   }
 
   const rowParameters: RowParameterFields = {};
+
+  if (table.factorRows !== undefined) {
+    rowParameters.factorRows = table.factorRows;
+  }
 
   if (table.rowWords !== undefined) {
     rowParameters.rowWords = table.rowWords;
@@ -839,7 +916,7 @@ function symbolic(
   requested?: 1 | 2,
   fieldSize?: number | bigint,
 ): SymbolicValueTable {
-  const provider = valueProvider(uc, fieldSize),
+  const provider = familyValueProvider(uc, fieldSize),
     f = provider.rationalValues();
   const metadata = labels(uc, provider, kind, requested);
   const table: SymbolicValueTable = {
@@ -868,7 +945,7 @@ function symbolicSquareRoot(
   requested?: 1 | 2,
   fieldSize?: number | bigint,
 ): SquareRootSymbolicValueTable {
-  const provider = valueProvider(uc, fieldSize);
+  const provider = familyValueProvider(uc, fieldSize);
   const metadata = labels(uc, provider, 'green', requested);
   let scalar: readonly (readonly SquareRootLaurentPolynomial[])[];
 
@@ -904,7 +981,7 @@ function squareRootGreenTable(
   const uc = numericClassRecord(input, field);
 
   return specializeSquareRoot(
-    symbolicSquareRoot(uc, valueProvider(uc, field.q).residue(field), field.q),
+    symbolicSquareRoot(uc, familyValueProvider(uc, field.q).residue(field), field.q),
     field,
   );
 }
@@ -915,7 +992,7 @@ function symbolicCyclotomic(
   requested?: 1 | 2,
   fieldSize?: number | bigint,
 ): CyclotomicSymbolicValueTable {
-  const f = valueProvider(uc, fieldSize),
+  const f = familyValueProvider(uc, fieldSize),
     metadata = labels(uc, f, kind, requested);
   let scalar: readonly (readonly CyclotomicLaurentPolynomial[])[];
 
@@ -989,7 +1066,10 @@ function valueTable(
   const field = inputField(input, parameter);
   const uc = numericClassRecord(input, field);
 
-  return specialize(symbolic(uc, kind, valueProvider(uc, field.q).residue(field), field.q), field);
+  return specialize(
+    symbolic(uc, kind, familyValueProvider(uc, field.q).residue(field), field.q),
+    field,
+  );
 }
 
 function cyclotomicValueTable(
@@ -1007,7 +1087,7 @@ function cyclotomicValueTable(
   const uc = classRecord(input, field.characteristic);
 
   return specializeCyclotomic(
-    symbolicCyclotomic(uc, kind, valueProvider(uc, field.q).residue(field), field.q),
+    symbolicCyclotomic(uc, kind, familyValueProvider(uc, field.q).residue(field), field.q),
     field,
   );
 }
@@ -1027,7 +1107,7 @@ function symbolicExact(
   kind: 'green' | 'unipotent',
   options: ExactValueTableOptions,
 ): ExactSymbolicValueTable {
-  const provider = valueProvider(uc, options.fieldSize);
+  const provider = familyValueProvider(uc, options.fieldSize);
   const metadata = labels(uc, provider, kind, options.qMod3);
   let scalar: readonly (readonly CyclotomicHalfPolynomial[])[];
 
@@ -1062,7 +1142,7 @@ function exactValueTable(
   const field = inputField(input, parameter);
   const uc = numericClassRecord(input, field);
   const options: ExactValueTableOptions = { exact: true, fieldSize: field.q };
-  const residue = valueProvider(uc, field.q).residue(field);
+  const residue = familyValueProvider(uc, field.q).residue(field);
 
   if (residue !== undefined) {
     return specializeExact(symbolicExact(uc, kind, { ...options, qMod3: residue }), field);
@@ -1080,6 +1160,9 @@ function exactValueTable(
  * Use unipotentClasses(G, 2)
  * for symbolic characteristic-two classical tables; generic records use good characteristic.
  * Rows concatenate relative Weyl conjugacy classes over the generalized Springer series.
+ * Direct products tensor factor rows within each Cartesian series tuple; rational
+ * columns group by geometric class and then component tuple. factorRows preserves
+ * the exact factor row indices, and rowSeries identifies each product Green block.
  * Odd-characteristic split SO in type D retains its component-group columns and
  * nonprincipal series; its unipotent values inflate along the adjoint class fusion.
  * Good-characteristic split F4 has 25 ordinary rows and the F4(a3) S4 sign

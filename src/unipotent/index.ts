@@ -49,6 +49,7 @@ export type {
 } from './ExactCharacterTypes.js';
 export type {
   RootOfUnity,
+  ProductCharacterParameter,
   PartitionCharacterParameter,
   SymbolCharacterParameter,
   HarishChandraCharacterParameter,
@@ -90,3 +91,5 @@ export type {
   ExactSymbolicICCTable,
   ExactNumericICCTable,
 } from './ICCTypes.js';
+
+export { ProductUnipotentCharacters } from './ProductCharacters.js';

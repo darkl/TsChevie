@@ -671,3 +671,8 @@ ICC construction reads the same cached factors as generalized Green functions,
 independently of their row transforms. All P, L and Ω coefficients, PᵀLP=Ω,
 full geometric indices and valid-field specializations are checked in the
 [Ree ICC oracle inventory](oracles.md#ree-f4-generalized-green-and-icc).
+
+## Direct products
+
+See the [product guide](products.md) for exact tensor composition, integral-lattice
+certification, factor-preserving Frobenius, indices and oracle evidence.

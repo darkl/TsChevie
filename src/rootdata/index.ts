@@ -17,3 +17,6 @@ export type { Matrix, RationalMatrix } from '../algebra/Matrix.js';
 
 export { ReeFrobenius } from './ReeFrobenius.js';
 export type { ReePullbackMatrix } from './ReeFrobenius.js';
+
+export { RootDatumProduct, directProduct } from './RootDatumProduct.js';
+export type { RootDatumFactor } from './RootDatumProduct.js';

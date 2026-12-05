@@ -6,6 +6,16 @@ tracks geometric classes, character records and ICC data separately by form.
 See [oracle methodology](oracles.md) for exact coefficient comparisons, pinned
 sources and fixture regeneration.
 
+## Direct products
+
+Certified products compose the available factor class, character, Green, value
+and ICC APIs. Five whole split symbolic oracle cases and one unitary factor
+control compare exact coefficients, both column modes and all ICC blocks.
+Mixed Sp₄ products cover nonprincipal series; additional checks cover Ree×SL₂,
+field descent, integral basis changes and rejection of coupled quotients and
+factor permutations. The [product guide](products.md) records the precise
+certificate, indices and whole-oracle metadata/normalization gaps.
+
 ## Implemented and verified
 
 | Area                                | Public behavior                                                                                                                                                                                      | Verification                                                                                                                                                                                                                                                                              |
@@ -127,7 +137,7 @@ and both actual cuspidal series retain their distinct almost-series indices.
 Ambient-basis changes and the earlier even/odd value fixtures check retained
 lattices, Frobenius and exact identity degrees. See
 [triality character conventions](unipotent-characters.md#triality-characters).
-Other classical twists and products retain separate matrix entries.
+Other classical twists retain separate matrix entries; certified products inherit each factor API.
 Standalone ICC support is recorded separately below and in the
 [ICC guide](icc.md).
 
@@ -637,13 +647,13 @@ describes the separate live Julia jobs, saved-output consumers and source pins.
 
 ## Remaining gaps
 
-| Area                             | Remaining scope or dependencies                                                                                                                                                                                                                           |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Green and unipotent value tables | Characteristic-two ²D unipotent values above rank eight; other Suzuki/Ree twists, exceptional families beyond split G₂/F₄ and Ree F₄, pure tori, products with several semisimple factors, and two-variable Green functions                               |
-| ICC matrices                     | Characteristic-two order-two D, including kernel-preserving D₄ half-spin; remaining families and twists beyond the supported A/B/C/D and torus cases; products with several semisimple factors. Character, class and value coverage is tracked separately |
-| Arithmetic and group models      | Multiradical field arithmetic; representations for noncrystallographic and affine groups; general nonintegral symmetrizations for Suzuki/Ree `2B2`, `2G2`, `2F4` and general `2I2`; the separate integral Ree F₄ isogeny is covered above                 |
-| Root data and Frobenius          | Fundamental groups as permutations of the extended Dynkin diagram, minuscule-weight metadata, subtorus complements, centralizers, arbitrary finite-field specializations and downstream Frobenius dispatch                                                |
-| Further computations             | Character and Hecke tables, KL polynomials and cells, arbitrary reflection subgroups and complex reflection groups                                                                                                                                        |
+| Area                             | Remaining scope or dependencies                                                                                                                                                                                                                                           |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Green and unipotent value tables | Characteristic-two ²D unipotent values above rank eight; other Suzuki/Ree twists, exceptional families beyond split G₂/F₄ and Ree F₄, pure tori, products with several semisimple factors, and two-variable Green functions                                               |
+| ICC matrices                     | Characteristic-two order-two D, including kernel-preserving D₄ half-spin; remaining families and twists beyond the supported A/B/C/D and torus cases; coupled central quotients and factor-permuting Frobenius. Character, class and value coverage is tracked separately |
+| Arithmetic and group models      | Multiradical field arithmetic; representations for noncrystallographic and affine groups; general nonintegral symmetrizations for Suzuki/Ree `2B2`, `2G2`, `2F4` and general `2I2`; the separate integral Ree F₄ isogeny is covered above                                 |
+| Root data and Frobenius          | Fundamental groups as permutations of the extended Dynkin diagram, minuscule-weight metadata, subtorus complements, centralizers, arbitrary finite-field specializations and downstream Frobenius dispatch                                                                |
+| Further computations             | Character and Hecke tables, KL polynomials and cells, arbitrary reflection subgroups and complex reflection groups                                                                                                                                                        |
 
 The [class metadata matrix](unipotent-data.md#coverage-matrix) tracks
 `UnipotentClasses`, `UnipotentCharacters` and `ICCTable` separately by form,

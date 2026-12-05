@@ -148,9 +148,10 @@ it('selects split-A central series and keeps unsupported families explicit', () 
     api.iccTable(api.rootdatum('u', 4)).scalar[0][1].equals(api.q.pow(2).sub(api.q).add(1)),
   ).toBe(true);
   expect(() => api.iccTable(api.rootdatum('G2'))).toThrow(/type A/);
-  expect(() => api.iccTable(api.rootdatum('gl', 2).product(api.rootdatum('gl', 2)))).toThrow(
-    /Class metadata/,
+  expect(api.iccTable(api.rootdatum('gl', 2).product(api.rootdatum('gl', 2))).scalar).toHaveLength(
+    4,
   );
+  expect(() => api.iccTable(api.rootdatum('so', 4))).toThrow(/integral lattice factors/);
   const torus = api.unipotentClasses(api.torus(2));
   expect(torus.classes).toEqual([
     { partition: [], name: '1', dimension: 0, dimBu: 0, componentGroupOrder: 1 },

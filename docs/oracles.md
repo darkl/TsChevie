@@ -2134,3 +2134,8 @@ npm run check:ree-f4-gap -- --from ctotwis1.tbl
 The first command imports a completed pinned Julia batch; omitting `--from`
 uses `CHEVIE_JULIA_PROJECT` for the separate explicit exporter step. Ordinary
 tests and CI use committed exact fixtures and require neither Julia nor GAP.
+
+## Direct products
+
+See the [product guide](products.md) for exact tensor composition, integral-lattice
+certification, factor-preserving Frobenius, indices and oracle evidence.

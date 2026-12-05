@@ -67,6 +67,10 @@ The record contains the transition matrix `scalar` and pairing matrices `L` and
 `omega`. `fieldSize` selects the stable Springer series; `specialize` evaluates
 the polynomials. The [ICC guide](docs/icc.md) explains indexing and normalization.
 
+Supported direct products reuse factor APIs with exact tensor coefficients and
+factorwise Frobenius descent. `directProduct` retains each original factor;
+see the [product guide](docs/products.md) for indexing and a tested SL₂×SL₂ example.
+
 ## Public namespaces
 
 Import the complete API from `tschevie`, or choose a subpath. Each namespace
@@ -76,7 +80,7 @@ includes ESM exports and TypeScript declarations with editor documentation.
 | -------------------- | ------------------------------------------------------------------------------------- |
 | `tschevie`           | Complete public API                                                                   |
 | `tschevie/coxeter`   | `Coxeter`, `bruhat`: finite Coxeter groups, roots and words                           |
-| `tschevie/rootdata`  | `rootdatum`, `spets`, `torus`, `ReeFrobenius`: paired lattices and Frobenius          |
+| `tschevie/rootdata`  | `rootdatum`, `directProduct`, `spets`, `ReeFrobenius`: paired lattices and Frobenius  |
 | `tschevie/unipotent` | `unipotentClasses`, `unipotentCharacters`: geometric, Springer and character metadata |
 | `tschevie/unipotent` | `iccTable`, `greenTable`, `unipotentValues`: exact ICC matrices and value tables      |
 

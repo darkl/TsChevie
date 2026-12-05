@@ -18,6 +18,26 @@ assert.equal(api.unipotentCharacters,values.unipotentCharacters);
 assert.equal(api.UnipotentCharacters,values.UnipotentCharacters);
 assert.equal(api.iccTable,values.iccTable);
 assert.equal(api.ICCTable,values.ICCTable);
+assert.equal(api.directProduct,data.directProduct);
+assert.equal(api.RootDatumProduct,data.RootDatumProduct);
+assert.equal(api.ProductUnipotentCharacters,values.ProductUnipotentCharacters);
+const productInput=data.directProduct(data.rootdatum('sl',2),data.rootdatum('sl',2));
+const productGreen=values.greenTable(productInput,{exact:true,fieldSize:3});
+assert.equal(productGreen.uc.productFrobenius,productInput);
+assert.equal(productGreen.uc.group,productInput.W);
+assert.deepEqual(productGreen.scalar.slice(0,4).map(row=>row[0].toCanonical(1)),[
+ [[0,['1']],[2,['2']],[4,['1']]], [[0,['1']],[4,['-1']]],
+ [[0,['1']],[4,['-1']]], [[0,['1']],[2,['-2']],[4,['1']]],
+]);
+assert.equal(productGreen.scalar.length,9);
+assert.equal(productGreen.columnNames.length,9);
+assert.equal(values.iccTable(productInput,3,{fieldSize:3}).relativeRank,0);
+const productCatalog=values.unipotentCharacters(productInput);
+assert(productCatalog instanceof values.ProductUnipotentCharacters);
+assert.equal(productCatalog.characters[0].parameter.kind,'product');
+assert.equal(productCatalog.characters[0].degree.evaluate(3).toBigInt(),9n);
+assert.equal(values.unipotentValues(productInput,3).scalar[0][0],9n);
+
 const slClasses=values.unipotentClasses(api.rootdatum('sl',4),3);
 assert.equal(slClasses.classes[4].componentGroupOrder,4);
 assert.deepEqual(slClasses.rationalClassesAt(3).slice(-2),[[4,0],[4,1]]);
@@ -623,7 +643,7 @@ if(parameter.kind==='partition') {
   induction.symbol;
   // @ts-expect-error Harish-Chandra parameters carry a relative label rather than partition parts.
   induction.parts;
-} else {
+} else if(parameter.kind==='harishChandraBipartition') {
   const bipartitionInduction:import('tschevie').HarishChandraBipartitionCharacterParameter=parameter;
   const exportedBipartition:import('tschevie/unipotent').HarishChandraBipartitionCharacterParameter=bipartitionInduction;
   const relativeBipartition:import('tschevie').Bipartition=exportedBipartition.relativeParameter;
@@ -634,7 +654,24 @@ if(parameter.kind==='partition') {
   relativeBipartition[1]=[2];
   // @ts-expect-error A relative bipartition preserves its two rows rather than a flat numeric label.
   const flatRelative:readonly number[]=exportedBipartition.relativeParameter;
+} else {
+  const productParameter:import('tschevie').ProductCharacterParameter=parameter;
+  const factors:readonly import('tschevie').UnipotentCharacterParameter[]=productParameter.factors;
+  // @ts-expect-error Product parameter factors are immutable.
+  factors.push(parameter);
+  // @ts-expect-error A product parameter retains separate factor parameters.
+  productParameter.parts;
 }
+const productInput:import('tschevie/rootdata').RootDatumProduct=(await import('tschevie')).directProduct(rootdatum('sl',2),rootdatum('sl',2));
+const productCatalog:import('tschevie').ProductUnipotentCharacters=(await import('tschevie')).unipotentCharacters(productInput);
+const exactProductDegree:import('tschevie').CyclotomicHalfPolynomial=productCatalog.characters[0].degree;
+const productParameter:import('tschevie').ProductCharacterParameter=productCatalog.characters[0].parameter;
+const productFactors:readonly import('tschevie/rootdata').RootDatumFactor[]=productInput.factors;
+// @ts-expect-error Explicit exact catalog degrees require a checked rational projection.
+const rationalProductDegree:ValuePolynomial=exactProductDegree;
+// @ts-expect-error Explicit factor lists are immutable.
+productFactors.push(rootdatum('sl',2));
+
 const bcCharacter:import('tschevie').UnipotentCharacter<import('tschevie').SymbolCharacterParameter> = {
   ...character,
   parameter:{kind:'symbol',symbol:new (await import('tschevie')).ClassicalSymbol([[0,1],[1]])},

@@ -1039,3 +1039,8 @@ those outer columns. The Tits subgroup has a separate table. Full symbolic
 coefficients in both rational-class and component-character conventions,
 Q=2,8,32,128 controls, and the independent GAP comparison are recorded in the
 [oracle inventory](oracles.md#ree-f4-actual-values).
+
+## Direct products
+
+See the [product guide](products.md) for exact tensor composition, integral-lattice
+certification, factor-preserving Frobenius, indices and oracle evidence.

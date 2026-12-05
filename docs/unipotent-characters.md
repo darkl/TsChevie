@@ -493,8 +493,8 @@ character fixtures at ranks 4–9 and a rank-ten standalone fake-degree check.
 Order-two D has complete fixtures at ranks 4–9 and a rank-ten standalone
 check. Triality has complete adjoint, simply connected and ³gpin₈ fixtures in
 both orientations. Split F₄ has six complete paired-frame and central-torus
-character inputs, including all 37 records and Fourier families. Other twists
-and multiple semisimple components have separate matrix entries. Ree F₄ has
+character inputs, including all 37 records and Fourier families. [Certified products](products.md) tensor the supported standalone catalogs;
+other twists have separate matrix entries. Ree F₄ has
 five paired-frame fixtures for all21 exact character records and their induction/Fourier data.
 
 The committed Julia fixtures compare both generic and fake polynomials in the

@@ -3,13 +3,15 @@ import type { CyclotomicNumber } from '../algebra/CyclotomicNumber.js';
 import type {
   HarishChandraCharacterParameter,
   UnipotentCharacter,
+  UnipotentCharacterParameter,
   UnipotentCharacterFamily,
   UnipotentHarishChandraSeries,
 } from './UnipotentCharacterTypes.js';
 
 /** Character record with cyclotomic coefficients and half-integral field-size powers. */
-export interface ExactUnipotentCharacter
-  extends Omit<UnipotentCharacter<HarishChandraCharacterParameter>, 'degree' | 'fakeDegree'> {
+export interface ExactUnipotentCharacter<
+  Parameter extends UnipotentCharacterParameter = HarishChandraCharacterParameter,
+> extends Omit<UnipotentCharacter<Parameter>, 'degree' | 'fakeDegree'> {
   /** Generic degree in the field size Q, represented exactly in v=sqrt(Q).
    * a/A remain the lowest/highest Q exponents, so they can be half integers. */
   readonly degree: CyclotomicHalfPolynomial;
@@ -36,8 +38,10 @@ export interface ExactUnipotentCharacterFamily extends Omit<UnipotentCharacterFa
 }
 
 /** Family data shared by exact catalogs, independent of class, Green and ICC construction. */
-export interface ExactUnipotentCharacterProvider {
-  readonly characters: readonly ExactUnipotentCharacter[];
+export interface ExactUnipotentCharacterProvider<
+  Parameter extends UnipotentCharacterParameter = HarishChandraCharacterParameter,
+> {
+  readonly characters: readonly ExactUnipotentCharacter<Parameter>[];
   readonly harishChandraSeries: readonly ExactUnipotentHarishChandraSeries[];
   readonly almostHarishChandraSeries: readonly ExactUnipotentHarishChandraSeries[];
   readonly families: readonly ExactUnipotentCharacterFamily[];

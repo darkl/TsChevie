@@ -84,6 +84,12 @@ import {
 
 const checks = [
   {
+    name: 'products',
+    source: `import * as productAPI from 'tschevie';
+import { verifyProductFixtures } from './fixtures/verify-products.mjs';
+console.log('Installed exact direct products passed: ' + JSON.stringify(verifyProductFixtures(productAPI)));`,
+  },
+  {
     name: 'ree-f4-values',
     source: `import * as reeValueAPI from 'tschevie';
 import { verifyReeValueFixtures } from './fixtures/verify-ree-f4-values.mjs';
