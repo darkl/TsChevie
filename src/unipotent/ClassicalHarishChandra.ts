@@ -5,7 +5,8 @@
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
 import { rootdatum } from '../rootdata/RootDatumConstructors.js';
-import type { Bipartition, ClassicalSymbol } from './ClassicalSymbols.js';
+import type { Bipartition } from './ClassicalSymbols.js';
+import { classicalRelativeCharacter, symbolBipartition } from './ClassicalLeviCharacters.js';
 import { classicalBCCharacterProvider } from './ClassicalBCCharacters.js';
 import { classicalStandardLevi } from './ClassicalLevi.js';
 import { standardLeviDatum } from './LeviInput.js';
@@ -16,38 +17,6 @@ import {
 } from './LeviCharacters.js';
 import { signedLeviSchurProduct, bipartitionKey, exchangeB2Generators } from './SignedSchur.js';
 import type { HarishChandraData } from './HarishChandraTypes.js';
-import type { UnipotentCharacterParameter } from './UnipotentCharacterTypes.js';
-
-function symbolPair(symbol: ClassicalSymbol): Bipartition {
-  const partition = (row: readonly number[]): readonly number[] =>
-    row
-      .map((x, i) => x - i)
-      .reverse()
-      .filter((x) => x > 0);
-
-  return [partition(symbol.rows[0]), partition(symbol.rows[1])];
-}
-
-function relativeCharacter(parameter: UnipotentCharacterParameter): {
-  readonly defect: number;
-  readonly pair: Bipartition;
-} {
-  if (parameter.kind === 'symbol') {
-    return { defect: parameter.symbol.defect, pair: symbolPair(parameter.symbol) };
-  }
-
-  // A one-node classical factor is stored as A1. Partition (2) is the
-  // trivial B1 character; (1,1) is its negative-color character.
-  if (parameter.kind === 'partition' && parameter.parts.length === 1 && parameter.parts[0] === 2) {
-    return { defect: 1, pair: [[1], []] };
-  }
-
-  if (parameter.kind === 'partition' && parameter.parts.join(',') === '1,1') {
-    return { defect: 1, pair: [[], [1]] };
-  }
-
-  throw new Error('A classical Levi factor requires a symbol or an A1 partition');
-}
 
 /**
  * Assemble split B/C Harish-Chandra maps without class records or value tables.
@@ -84,14 +53,14 @@ export function classicalHarishChandraData(
   const groupCharacters = classicalBCCharacterProvider(group, coset).characters;
   const targets = groupCharacters.map((target) => ({
     defect: target.parameter.symbol.defect,
-    key: bipartitionKey(symbolPair(target.parameter.symbol)),
+    key: bipartitionKey(symbolBipartition(target.parameter.symbol)),
   }));
   const scalar = Object.freeze(
     leviCharacters.map((source) => {
       let relative = { defect: 1, pair: [[], []] as Bipartition };
 
       if (frame.classicalRank > 0) {
-        relative = relativeCharacter(source.parameter.factors[0]);
+        relative = classicalRelativeCharacter(source.parameter.factors[0]);
       }
 
       if (exchangeClassicalFrame && relative.defect === 1) {

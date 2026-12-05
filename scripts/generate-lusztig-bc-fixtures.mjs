@@ -15,7 +15,7 @@ if (source?.revision !== forkRevision || source.schema !== 'chevie-lusztig-bc-v1
 const cases = lines
   .filter((line) => line.startsWith('TSCHEVIE_LUSZTIG_BC '))
   .map((line) => JSON.parse(line.slice('TSCHEVIE_LUSZTIG_BC '.length)));
-if (cases.length !== 45) {
+if (cases.length !== 48) {
   throw new Error('Incomplete B/C rational-Levi export');
 }
 const fixture = {
@@ -33,7 +33,7 @@ const fixture = {
   polynomialSchema: 'chevie-exact-laurent-v1',
   coefficientDomain: 'Q',
   conventions:
-    'Split B/C ambient root data. Caller simple roots and written reflection words are zero based. Signed images are one-based signed coordinate images, independently recovered from the paired reflection matrix in the canonical B/C chain. The initial selected segment supplies the classical factor, first in the character tensor tuple. Remaining GL blocks are grouped into Frobenius cycles; a negative sign product gives U_m(q^d), marked unitary:true, and a positive product gives GL_m(q^d). Last rational factor varies fastest. Full actual Levi rows, ambient lattice rank and normalized Frobenius are retained. Native Lusztig scalar has ambient rows and Levi columns; public induction transposes it and adjoint restriction reverses the axes. Literal native names and factor partition/symbol parameters transport row order. Full coefficient matrices, generic/fake/induced degrees and signed degree index use sorted nonzero Laurent terms and reduced rationals in basis (1,zeta3), with zero second coordinate. Comparison scalars are exact signed integer strings for the almost Harish-Chandra pieces. Native induction/restriction wrappers, whole-Levi generic/fake degrees, actual generic orders/signs and complete symbolic induced-degree recomposition are checked during export. Ordinary tests use fixtures without Julia.',
+    'Split B/C ambient root data. Caller simple roots and written reflection words are zero based. Signed images are one-based signed coordinate images, independently recovered from the paired reflection matrix in the canonical B/C chain. The initial selected segment supplies the classical factor, first in the character tensor tuple. Remaining GL blocks are grouped into Frobenius cycles; a negative sign product gives U_m(q^d), marked unitary:true, and a positive product gives GL_m(q^d). Last rational factor varies fastest. Full actual Levi rows, ambient lattice rank and normalized Frobenius are retained. Native Lusztig scalar has ambient rows and Levi columns; public induction transposes it and adjoint restriction reverses the axes. Literal native names and factor partition/symbol parameters transport row order. Full source/target a/A and normalized eigenvalue metadata accompany the literal parameters. Full coefficient matrices, generic/fake/induced degrees and signed degree index use sorted nonzero Laurent terms and reduced rationals in basis (1,zeta3), with zero second coordinate. Comparison scalars are exact signed integer strings for the almost Harish-Chandra pieces. Native induction/restriction wrappers, whole-Levi generic/fake degrees, actual generic orders/signs and complete symbolic induced-degree recomposition are checked during export. Ordinary tests use fixtures without Julia.',
 };
 await writeFile(
   new URL('../test/fixtures/oracles/lusztig-bc.json', import.meta.url),

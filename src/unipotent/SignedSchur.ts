@@ -1,5 +1,6 @@
 import { bipartitions, type Bipartition } from './ClassicalSymbols.js';
 import { littlewoodRichardson, schurProduct } from './LittlewoodRichardson.js';
+import { adamsSchur } from './SchurAdams.js';
 import { signedCharacter } from './SignedCharacters.js';
 
 const cache = new Map<string, ReadonlyMap<string, bigint>>();
@@ -49,15 +50,7 @@ export function signedLeviSchurProduct(
         continue;
       }
 
-      const positive = schurProduct([relative[0], pair[0]]);
-      const negative = schurProduct([relative[1], pair[1]]);
-
-      for (const [left, a] of positive) {
-        for (const [right, b] of negative) {
-          const target = `${left}|${right}`;
-          result.set(target, (result.get(target) ?? 0n) + coefficient * a * b);
-        }
-      }
+      addPairProduct(result, relative, pair, coefficient);
     }
   }
 
@@ -88,4 +81,101 @@ export function exchangeB2Generators(pair: Bipartition): Bipartition {
   }
 
   return matches[0];
+}
+
+/** One signed GL block cycle in the two-alphabet characteristic map. */
+export interface SignedLeviSchurFactor {
+  readonly parts: readonly number[];
+  readonly extensionDegree: number;
+  readonly negative: boolean;
+}
+
+function addPairProduct(
+  result: Map<string, bigint>,
+  left: Bipartition,
+  right: Bipartition,
+  coefficient: bigint,
+): void {
+  for (const [positive, a] of schurProduct([left[0], right[0]])) {
+    for (const [negative, b] of schurProduct([left[1], right[1]])) {
+      const key = `${positive}|${negative}`;
+      const value = (result.get(key) ?? 0n) + coefficient * a * b;
+
+      if (value === 0n) {
+        result.delete(key);
+      } else {
+        result.set(key, value);
+      }
+    }
+  }
+}
+
+const rationalCache = new Map<string, ReadonlyMap<string, bigint>>();
+
+/**
+ * Rational signed-Weyl induction in the Schur basis. A length-d block cycle
+ * of sign epsilon sends p_k to p_(dk)(x) + epsilon^k p_(dk)(y).
+ * Expand s_lambda(x+epsilon*y) by Littlewood-Richardson, then apply psi_d
+ * to each alphabet. The sign is taken before Adams substitution, so negative
+ * even cycles retain their sign. All intermediate multiplicities are integers.
+ */
+export function rationalSignedLeviSchurProduct(
+  relative: Bipartition,
+  factors: readonly SignedLeviSchurFactor[],
+): ReadonlyMap<string, bigint> {
+  if (factors.every((f) => f.extensionDegree === 1 && !f.negative)) {
+    return signedLeviSchurProduct(
+      relative,
+      factors.map((f) => f.parts),
+    );
+  }
+
+  const key = `${bipartitionKey(relative)}//${JSON.stringify(factors)}`;
+  const previous = rationalCache.get(key);
+
+  if (previous !== undefined) {
+    return previous;
+  }
+
+  let terms = new Map<string, bigint>([[bipartitionKey(relative), 1n]]);
+
+  for (const factor of factors) {
+    const contribution = new Map<string, bigint>();
+    const size = factor.parts.reduce((sum, part) => sum + part, 0);
+
+    for (const pair of bipartitions(size)) {
+      let coefficient = littlewoodRichardson(factor.parts, pair[0], pair[1]);
+
+      if (factor.negative && pair[1].reduce((sum, part) => sum + part, 0) % 2 !== 0) {
+        coefficient = -coefficient;
+      }
+
+      if (coefficient === 0n) {
+        continue;
+      }
+
+      for (const [left, a] of adamsSchur(pair[0], factor.extensionDegree)) {
+        for (const [right, b] of adamsSchur(pair[1], factor.extensionDegree)) {
+          const target = `${left}|${right}`;
+          contribution.set(target, (contribution.get(target) ?? 0n) + coefficient * a * b);
+        }
+      }
+    }
+
+    const next = new Map<string, bigint>();
+
+    for (const [left, a] of terms) {
+      const initial = left.split('|').map(partitionKey);
+
+      for (const [right, b] of contribution) {
+        const pair = right.split('|').map(partitionKey);
+        addPairProduct(next, [initial[0], initial[1]], [pair[0], pair[1]], a * b);
+      }
+    }
+
+    terms = next;
+  }
+
+  rationalCache.set(key, terms);
+  return terms;
 }

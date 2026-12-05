@@ -61,6 +61,14 @@ function bc_lusztig_factors(image,b,sizes)
   end
   factors
 end
+function bc_lusztig_metadata(u)
+  phases=eigen(u)
+  map(eachindex(phases)) do i
+    phases[i] in [1,-1] || error("Unexpected B/C rational-Levi phase")
+    phase=phases[i]==1 ? Dict("order"=>1,"exponent"=>0) : Dict("order"=>2,"exponent"=>1)
+    Dict("a"=>u.a[i],"A"=>u.A[i],"frobeniusEigenvalue"=>phase)
+  end
+end
 function bc_lusztig_record(family,n,selected,image;permutation=nothing,within=false)
   W=rootdatum(family,n);chain=Int.(only(refltype(W)).indices)
   I=chain[selected.+1];word=chain[bc_lusztig_word(image).+1]
@@ -115,6 +123,7 @@ function bc_lusztig_record(family,n,selected,image;permutation=nothing,within=fa
     "factors"=>factors,"factorCharacters"=>catalogs,"leviParameters"=>parameters,
     "leviRoots"=>Int.(simpleroots(W)[I,:]),"leviCoroots"=>Int.(simplecoroots(W)[I,:]),"leviFrobenius"=>Int.(L.F),
     "groupCharacters"=>bc_hc_characters(W,q),"nativeLeviNames"=>charnames(uL),
+    "leviMetadata"=>bc_lusztig_metadata(uL),"groupMetadata"=>bc_lusztig_metadata(uG),
     "induction"=>fixture_polynomial.(BigInt.(induction)),"restriction"=>fixture_polynomial.(BigInt.(native)),
     "leviDegrees"=>fixture_polynomial.(source_degrees),"leviFakeDegrees"=>fixture_polynomial.(source_fake),
     "inducedDegrees"=>fixture_polynomial.(induced),"degreeIndex"=>fixture_polynomial(index),
@@ -145,7 +154,8 @@ function bc_lusztig_export(io=stdout)
     (:sp,12,[0,1,2,3,5],[1,2,3,4,-6,-5]),(:sp,14,collect(0:5),[1,2,3,4,5,6,-7]),
     (:sp,4,[0,1],[2,-1]),
     (:sp,8,[0,1],[1,2,4,3]),(:sp,8,[0,1],[1,2,4,-3]),
-    (:sp,8,[0,1,3],[1,2,-4,-3])])
+    (:sp,8,[0,1,3],[1,2,-4,-3]),
+    (:pso,9,[1,3],[3,4,-2,-1]),(:sp,4,[0],[1,-2]),(:so,5,[0],[1,-2])])
   for (family,n,I,image) in specs
     println(io,"TSCHEVIE_LUSZTIG_BC "*hc_a_json(bc_lusztig_record(family,n,I,image)));flush(io);GC.gc()
   end

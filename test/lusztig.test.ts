@@ -35,6 +35,10 @@ function factorParts(character: api.LusztigCharacter): readonly (readonly number
     return [character.parameter.parts];
   }
 
+  if (character.parameter.kind !== 'product') {
+    throw new Error('Expected a type-A tensor parameter');
+  }
+
   return character.parameter.factors.map((parameter) => {
     if (parameter.kind !== 'partition') {
       throw new Error('Expected a type-A partition factor');
@@ -198,10 +202,10 @@ it('rejects invalid or nonnormalizing twists, unsupported ambient groups and uns
   expect(() => api.lusztigInduction(G, [0, 2], [1])).toThrow(/normalize/);
 
   for (const input of [
-    api.rootdatum('sp', 4),
+    api.rootdatum('pso', 8),
     api.rootdatum('sl', 2).product(api.rootdatum('sl', 2)),
   ]) {
-    expect(() => api.lusztigInduction(input)).toThrow(/type-A/);
+    expect(() => api.lusztigInduction(input)).toThrow(/split A\/B\/C/);
   }
 
   expect(() => Reflect.construct(api.LusztigTable, [api.rootdatum('2F4')])).toThrow(

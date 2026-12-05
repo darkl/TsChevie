@@ -38,6 +38,14 @@ bipartitions, including nonprincipal series. Twenty-three complete fixtures
 through rank seven cover SO/PSO/Spin and Sp/PSp/CSp, with exact ordinary Weyl
 principal controls for the paired C₂ frame. Independent checks include split
 flags, the published Sp₆ cuspidal row and a held-out rank-eight Levi.
+Rational B/C Levis use signed block cycles and the source/target Fourier
+families, with GL_m(q^d), U_m(q^d) and an initial classical factor. Forty-eight
+complete exact fixtures through rank seven cover nonsplit tori, non-torus
+Levis, all six isogeny forms, preferred comparison phases and paired-root
+transport. Independent controls include both Sp₄ elliptic torus rows, direct
+power-sum inner products, agreement with every split-Levi fixture and a
+held-out rank-eight elliptic torus. The original lattices and full ambient
+central Frobenius remain on both adjoint maps.
 See the [API and oracle scope](harish-chandra.md).
 
 ## Implemented and verified

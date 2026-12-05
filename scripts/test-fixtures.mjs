@@ -84,6 +84,12 @@ import {
 
 const checks = [
   {
+    name: 'lusztig-bc',
+    source: `import * as bcLusztigAPI from 'tschevie';
+import { verifyBCLusztigFixtures } from './fixtures/verify-lusztig-bc.mjs';
+console.log('Installed exact B/C Lusztig maps passed: ' + JSON.stringify(verifyBCLusztigFixtures(bcLusztigAPI)));`,
+  },
+  {
     name: 'harish-chandra-bc',
     source: `import * as bcHcAPI from 'tschevie';
 import { verifyBCHarishChandraFixtures } from './fixtures/verify-harish-chandra-bc.mjs';

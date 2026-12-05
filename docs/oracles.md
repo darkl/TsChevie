@@ -2143,6 +2143,34 @@ certification, factor-preserving Frobenius, indices and oracle evidence.
 ## Levi character maps
 
 The [Levi guide](harish-chandra.md) describes Harish–Chandra maps for Frobenius-stable standard Levis in split A/B/C and unitary A
-and Lusztig induction and adjoint restriction for rational Levis in split and unitary type A.
+and Lusztig induction and adjoint restriction for rational Levis in split A/B/C and unitary A.
 It records exact signed coefficients, Frobenius-cycle partition indexing, actual
 Levi lattices, source pins and explicit fixture regeneration.
+
+### Rational Levis in split B/C
+
+`test/fixtures/oracles/lusztig-bc.json` records 48 complete exact induction and
+adjoint restriction matrices at the pinned public MIT revision. The source
+hashes cover `Lusztig.jl`, `Uch.jl`, `Cosets.jl`, `Chars.jl`, `Symbols.jl`,
+`tbl/weylbc.jl` and `tbl/weyl2a.jl`. The separate explicit exporter is
+`scripts/oracles/lusztig-bc.jl`; import its completed output with
+`npm run fixtures:lusztig-bc -- --from lusztig-bc.txt`.
+
+Each case retains paired roots/coroots, actual ambient rank, selected Levi
+roots, written Weyl word, normalized Levi Frobenius and a signed coordinate
+image independently recovered from paired reflection matrices. Literal
+native labels and factor partition/symbol parameters align source tensor
+order. Complete a/A and normalized eigenvalue metadata accompany the source and
+target characters. Generic/fake/induced degree polynomials and degree indices
+use the same canonical exact coefficient schema as the integer map entries.
+The exporter checks both native wrapper directions, whole-Levi degrees,
+generic orders/signs and symbolic degree recomposition before serializing.
+
+The inventory covers torus classes in ranks two and three, mixed classical
+and GL/U Levis through rank seven, negative even block cycles, U₃(q²),
+central isogenies, a rank-six classical source with three series, reordered
+roots and within-Levi normalization. Native almost-series comparison scalars
+are retained separately; defect-three and defect-five controls distinguish
+the preferred signed-defect phases. Both package entry points run every
+coefficient assertion without Julia. The [Levi guide](harish-chandra.md#rational-bc-levis)
+records the formulas and independent controls.

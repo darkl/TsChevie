@@ -13,6 +13,7 @@ import type {
   LusztigData,
   RationalLeviFactor,
 } from './LusztigTypes.js';
+import { classicalLusztigData } from './ClassicalLusztig.js';
 import { typeALusztigData } from './TypeALusztig.js';
 
 const providers: ReadonlyMap<string, typeof typeALusztigData> = new Map<
@@ -20,6 +21,8 @@ const providers: ReadonlyMap<string, typeof typeALusztigData> = new Map<
   typeof typeALusztigData
 >([
   ['A', typeALusztigData],
+  ['B', classicalLusztigData],
+  ['C', classicalLusztigData],
   ['torus', typeALusztigData],
 ]);
 const dataCache = new WeakMap<RootDatum | RootDatumCoset, Map<string, LusztigData>>();
@@ -35,7 +38,7 @@ function familyData(
 
   if (group.components.length > 1 || provider === undefined) {
     throw new RangeError(
-      'Lusztig tables support rational Levis in one split or unitary type-A component or a torus',
+      'Lusztig tables support rational Levis in one split A/B/C or unitary A component or a torus',
     );
   }
 
@@ -73,9 +76,9 @@ function familyData(
 }
 
 /**
- * Exact Lusztig induction or adjoint restriction for rational Levis in split or unitary type A.
+ * Exact Lusztig induction or adjoint restriction for rational Levis in split A/B/C or unitary A.
  * Signed bigint scalar[source][target] coefficients use orthonormal irreducible
- * bases. Frobenius cycles of equal GL blocks give the source partition factors.
+ * bases. Signed Frobenius cycles of GL blocks give partition factors, following an initial B/C symbol factor when present.
  * The actual integral Levi and its full normalized Frobenius stay on the result.
  */
 export class LusztigTable {
@@ -83,7 +86,7 @@ export class LusztigTable {
   readonly kind: LusztigDirection;
   /** Original ambient paired root datum, including its isogeny and central lattice. */
   readonly group: RootDatum;
-  /** Original split/unitary ambient Frobenius coset, including its full central action, when supplied. */
+  /** Original ambient Frobenius coset, including its full central action, when supplied. */
   readonly coset?: RootDatumCoset;
   /** Selected standard Levi in the unchanged ambient character and cocharacter lattices. */
   readonly levi: RootDatum;
@@ -93,9 +96,13 @@ export class LusztigTable {
   readonly leviSimpleRoots: readonly number[];
   /** Ambient simple reflections, in written multiplication order on character rows. */
   readonly twistWord: readonly number[];
-  /** Oriented A-chain, starting at the lower-numbered endpoint in the input root frame. */
+  /** Oriented simple-root chain; A starts at the lower-numbered endpoint and B/C at its multiple-edge tip. */
   readonly chain: readonly number[];
-  /** Geometric GL block sizes, including singletons, before Frobenius descent. */
+  /** Rank of the initial B/C Levi segment; omitted for an ambient type-A component. */
+  readonly classicalRank?: number;
+  /** Canonical initial B/C segment in the caller's simple-root numbering, when present. */
+  readonly classicalRoots?: readonly number[];
+  /** Geometric GL block sizes after the initial B/C segment, including singletons. */
   readonly blockSizes: readonly number[];
   /** Selected input simple-root indices for each geometric block; singleton rows are empty. */
   readonly blockRoots: Matrix;
@@ -107,7 +114,7 @@ export class LusztigTable {
   readonly targetGroup: RootDatum;
   /** Irreducibles in source order; rational Levi degrees use q^d for each length-d cycle. */
   readonly sourceCharacters: readonly LusztigCharacter[];
-  /** Irreducibles in target order; partition tuple factors follow factors, last varying fastest. */
+  /** Irreducibles in target order; tensor factors put B/C first when present, then rational GL/U factors, last varying fastest. */
   readonly targetCharacters: readonly LusztigCharacter[];
   /** Source character labels, parallel to scalar rows. */
   readonly rowNames: readonly string[];
@@ -124,7 +131,7 @@ export class LusztigTable {
    * Select a geometric standard Levi by zero-based simple roots and its rational form by an ambient Weyl word.
    * The word composed with ambient Frobenius must normalize the root subsystem; within-Levi factors normalize away.
    * Omitted roots select a maximal torus. An empty word on a Frobenius-stable Levi gives Harish–Chandra induction.
-   * Signed coefficients are computed by exact Adams operations and Littlewood–Richardson products.
+   * Signed coefficients use exact Adams/Schur operations and the B/C Fourier families, including nonprincipal series.
    * @throws RangeError for invalid roots/word, a nonnormalizing twist, unsupported target or direction.
    */
   constructor(
@@ -145,6 +152,15 @@ export class LusztigTable {
     this.leviSimpleRoots = data.leviSimpleRoots;
     this.twistWord = data.twistWord;
     this.chain = data.chain;
+
+    if (data.classicalRank !== undefined) {
+      this.classicalRank = data.classicalRank;
+    }
+
+    if (data.classicalRoots !== undefined) {
+      this.classicalRoots = data.classicalRoots;
+    }
+
     this.blockSizes = data.blockSizes;
     this.blockRoots = data.blockRoots;
     this.factors = data.factors;
@@ -214,13 +230,14 @@ function cached(
 }
 
 /**
- * Return cached exact Lusztig induction from a rational Levi in one split or unitary type-A component.
+ * Return cached exact Lusztig induction from a rational Levi in one split A/B/C or unitary A component.
  * The second argument selects geometric simple roots; the third is an ambient reflection word w with wF normalizing the Levi.
- * Rows are rational Levi partition tuples and columns ambient characters in CHEVIE partition order; coefficients may be negative.
+ * Rows are rational Levi tensor parameters and columns ambient characters in CHEVIE order; coefficients may be negative.
  * An empty twist on a Frobenius-stable Levi agrees with harishChandraInduction; actual lattices and full Frobenius are retained.
  * @throws RangeError for invalid indices/word, a nonnormalizing twist or unsupported ambient root Frobenius.
  * @example lusztigInduction(rootdatum('gl',3),[],[0]).scalar; // [[-1n,0n,1n]]
  * @example lusztigInduction(rootdatum('u',3),[],[0]).scalar; // [[-1n,-1n,1n]]
+ * @example lusztigInduction(rootdatum('sp',4),[],[0,1]).scalar; // [[0n,-1n,1n,1n,0n,1n]]
  */
 export function lusztigInduction(
   input: LusztigInput,
@@ -232,7 +249,7 @@ export function lusztigInduction(
 
 /**
  * Return exact restriction adjoint to lusztigInduction for the same geometric Levi and rational twist.
- * Rows are ambient characters and columns rational Levi partition tuples. The scalar matrix is the
+ * Rows are ambient characters and columns rational Levi tensor parameters. The scalar matrix is the
  * induction transpose, so the signed virtual-character maps satisfy exact inner-product adjunction.
  * @throws RangeError for invalid indices/word, a nonnormalizing twist or unsupported target.
  * @example lusztigRestriction(rootdatum('gl',3),[],[0]).apply([1,0,0]); // [-1n]

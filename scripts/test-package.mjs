@@ -43,6 +43,12 @@ assert.equal(unitaryHcMap.parabolicIndex.toString(),'q^3 + 1');
 assert.deepEqual(unitaryHcMap.factors,[{blocks:[0,2],size:1,extensionDegree:2},{blocks:[1],size:1,extensionDegree:1,unitary:true}]);
 assert.deepEqual(values.lusztigInduction(unitaryLeviInput,[],[0]).scalar,[[-1n,-1n,1n]]);
 assert.deepEqual(values.lusztigRestriction(unitaryLeviInput,[],[0]).apply([1,0,0]),[-1n]);
+const bcLusztig=values.lusztigInduction(api.rootdatum('sp',4),[],[0,1]);
+assert.deepEqual(bcLusztig.scalar,[[0n,-1n,1n,1n,0n,1n]]);
+assert.deepEqual(values.lusztigRestriction(bcLusztig.group,[],[0,1]).apply([0,0,0,0,0,1]),[1n]);
+assert.equal(bcLusztig.classicalRank,0);
+assert.deepEqual(bcLusztig.classicalRoots,[]);
+assert.deepEqual(bcLusztig.factors,[{blocks:[0,1],size:1,extensionDegree:2,unitary:true}]);
 const bcHc=values.harishChandraInduction(data.rootdatum('sp',6),[0,1]);
 assert.equal(bcHc.classicalRank,2);
 assert.deepEqual(bcHc.classicalRoots,[0,1]);
@@ -664,6 +670,17 @@ const lusztigMatrix:import('tschevie/unipotent').LusztigMatrix=lusztigMap.scalar
 const lusztigCoefficient:bigint=lusztigMatrix[0][0];
 const lusztigImage:readonly bigint[]=lusztigMap.apply([1]);
 const lusztigCharacter:import('tschevie').LusztigCharacter=lusztigMap.sourceCharacters[0];
+const bcLusztigMap=lusztigFactory(rootdatum('sp',6),[0,1],[2,1,0,1,2]);
+const classicalLeviRank:number|undefined=bcLusztigMap.classicalRank;
+const classicalLeviRoots:readonly number[]|undefined=bcLusztigMap.classicalRoots;
+const bcLusztigCharacter:import('tschevie').LusztigCharacter=bcLusztigMap.targetCharacters[0];
+if(bcLusztigCharacter.parameter.kind==='symbol') {
+ const lusztigSymbol:import('tschevie').ClassicalSymbol=bcLusztigCharacter.parameter.symbol;
+ // @ts-expect-error Symbol parameters do not carry partition parts.
+ bcLusztigCharacter.parameter.parts;
+}
+// @ts-expect-error Classical root indices are frozen.
+classicalLeviRoots?.push(0);
 const lusztigInput:import('tschevie').LusztigInput=lusztigMap.sourceGroup;
 const lusztigDirection:import('tschevie').LusztigDirection=lusztigMap.kind;
 const lusztigFactor:import('tschevie/unipotent').RationalLeviFactor=lusztigMap.factors[0];

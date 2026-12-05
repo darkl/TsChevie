@@ -4,7 +4,7 @@
 Frobenius-stable standard Levis in split types A/B/C and unitary type A.
 `harishChandraRestriction` gives the
 adjoint map. `lusztigInduction` and `lusztigRestriction` extend these maps to
-rational type-A Levis with nonsplit Frobenius, retaining signed integer coefficients.
+rational Levis in these families with nonsplit Frobenius, retaining signed integer coefficients.
 GL, SL, PGL, intermediate central quotients and central-torus
 extensions use the same partition rule while retaining their actual root data.
 
@@ -354,6 +354,77 @@ julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/harish
 npm run fixtures:harish-chandra-bc -- --from harish-chandra-bc.txt
 ```
 
+### Rational B/C Levis
+
+`lusztigInduction` and `lusztigRestriction` also accept rational standard
+Levis in split B/C. The reflection word acts on signed natural coordinates,
+with the multiple-edge tip first in `chain`. It preserves the initial
+classical segment and permutes the remaining whole GL blocks. A positive
+cycle of d equal blocks gives GL_m(q^d); a negative cycle gives U_m(q^d),
+marked `unitary: true` in `factors`. The classical factor comes first in
+source tensor parameters when present. The actual Levi keeps the original
+integral lattice, and `leviCoset` keeps its full normalized Frobenius.
+
+For Sp₄ the Coxeter torus has order q²+1. Its signed Deligne–Lusztig
+character includes the cuspidal B₂ character with coefficient one:
+
+```js
+import { rootdatum, lusztigInduction } from 'tschevie';
+
+const induction = lusztigInduction(rootdatum('sp', 4), [], [0, 1]);
+console.log(induction.columnNames.join(', '));
+console.log(induction.apply([1]).join(', '));
+console.log(induction.factors[0].extensionDegree, induction.factors[0].unitary);
+```
+
+```text
+11., 1.1, .11, 2., .2, B2
+0, -1, 1, 1, 0, 1
+2 true
+```
+
+The central Weyl torus of order (q+1)² instead has cuspidal coefficient −2.
+The independent Sp₄ regressions distinguish these signs without choosing an
+order for the two equal-degree characters.
+
+The computation first induces **almost characters**. A signed length-d GL
+cycle sends each power sum `p_k` to `p_(dk)(x)+ε^k p_(dk)(y)`, where ε is its
+cycle sign. Expand a Schur factor by the same Littlewood–Richardson
+coproduct as above, then apply Adams operations separately in both alphabets.
+The sign is applied before multiplying the power-sum indices by d; this
+preserves negative even cycles. Unitary source slots carry their existing
+preferred-extension factor (−1)^A.
+
+The stored B/C symbols have positive odd defect. For this characteristic map,
+orient the signed defect to 1 modulo 4, interchanging the alphabets for
+defect 3 modulo 4. This is the signed symbol convention in
+[Wang, §§2.4–2.5](https://arxiv.org/html/2406.17514v1#S2.SS4).
+Exchanging both source and target alphabets leaves positive block induction
+unchanged. A negative size-m GL cycle acquires (−1)^m. Thus defect-three and
+defect-five series can have different comparison phases even when their
+normalized Frobenius eigenvalues agree. The oracle records and checks these
+phases separately.
+
+With source rows and target columns, the final matrix is S_Lᵀ A S_G,
+where A is almost-character induction and S_L, S_G are the exact Fourier
+blocks. This step produces the cuspidal coefficients of elliptic tori.
+Restriction transposes the resulting integral matrix. Generic degrees satisfy
+the signed degree-index identity, checked as full formal polynomials.
+All these operations use standalone character data; Green and ICC tables
+remain lazy.
+
+The exact fixtures include Sp/SO/PSO/Spin/PSp/CSp torus and non-torus controls,
+positive and negative even cycles, U₃(q²), a rank-six classical source with
+three almost Harish–Chandra series, reordered paired roots, and internal
+Levi words that normalize away. Native whole-Levi generic/fake degrees,
+induction/restriction wrappers and symbolic induced-degree recomposition are
+checked before importing the fixtures. Regenerate explicitly:
+
+```sh
+julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/lusztig-bc.jl > lusztig-bc.txt
+npm run fixtures:lusztig-bc -- --from lusztig-bc.txt
+```
+
 ## Coverage and oracle evidence
 
 | Case                               | Verified scope                                                                                                                                                                           |
@@ -368,6 +439,8 @@ npm run fixtures:harish-chandra-bc -- --from harish-chandra-bc.txt
 | Unitary HC and Lusztig maps        | Rank-general split/unitary factor operations; 26 full exact fixtures through U₉ for U/SU/PSU and intermediate quotients, including cuspidal sources, odd/even cycles and reordered roots |
 | Unitary independent controls       | Hermitian flag counts, 2-core series preservation at a held-out U₁₀ Levi with the U₆ cuspidal source, and a full central-torus Frobenius control                                         |
 | Split B/C standard Levis           | Rank-general signed Schur algorithm; 23 full exact fixtures through rank seven across SO/PSO/Spin and Sp/PSp/CSp, with a held-out rank-eight cuspidal control                            |
+| Rational Levis in split B/C        | Rank-general signed Adams/Schur and Fourier algorithm; 48 full exact fixtures through rank seven, nonsplit GL/U block cycles, all isogenies, source phases and actual Frobenius          |
+| B/C rational independent controls  | Sp₄ elliptic tori, direct signed power-sum inner products, all 23 split-Levi agreements, full central Frobenius and a held-out rank-eight torus                                          |
 | B/C root-frame controls            | Actual Weyl induction for every principal block, paired C₂ transport and C₂→C₃ transitivity; full raw HC records retained                                                                |
 | Other targets                      | Other families and multi-component ambient groups have separate future providers                                                                                                         |
 

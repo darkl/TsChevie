@@ -10,19 +10,20 @@ import type {
 } from './HarishChandraTypes.js';
 import type {
   PartitionCharacterParameter,
+  SymbolCharacterParameter,
   ProductCharacterParameter,
   UnipotentCharacter,
 } from './UnipotentCharacterTypes.js';
 
-/** Split/unitary type-A datum or ordinary Frobenius coset, including central directions, or a Coxeter datum. */
+/** Split A/B/C or unitary A datum or ordinary Frobenius coset, including central directions, or a Coxeter datum. */
 export type LusztigInput = HarishChandraInput;
 /** Direction in the orthonormal unipotent-character bases; restriction is the exact adjoint. */
 export type LusztigDirection = HarishChandraDirection;
 /** Immutable signed integer coefficients with source rows and target columns. */
 export type LusztigMatrix = HarishChandraMatrix;
-/** Ambient partition or rational-Levi product partition, with degrees in the original q. */
+/** Ambient partition/symbol or rational-Levi tensor parameter, with degrees in the original q. */
 export type LusztigCharacter = UnipotentCharacter<
-  PartitionCharacterParameter | ProductCharacterParameter
+  PartitionCharacterParameter | SymbolCharacterParameter | ProductCharacterParameter
 >;
 
 /** One rational GL_m(q^d) or U_m(q^d) character factor arising from a Frobenius cycle of geometric blocks. */
@@ -33,7 +34,7 @@ export interface RationalLeviFactor {
   readonly size: number;
   /** Cycle length d; generic degrees in this factor are evaluated at q^d. */
   readonly extensionDegree: number;
-  /** True for U_m(q^d), arising from an odd unitary Frobenius cycle; omission means split GL_m(q^d). */
+  /** True for U_m(q^d), from a negative B/C block cycle or odd unitary-A cycle; omission means split GL_m(q^d). */
   readonly unitary?: true;
 }
 
@@ -46,11 +47,15 @@ export interface LusztigData {
   readonly leviSimpleRoots: readonly number[];
   readonly twistWord: readonly number[];
   readonly chain: readonly number[];
+  readonly classicalRank?: number;
+  readonly classicalRoots?: readonly number[];
   readonly blockSizes: readonly number[];
   readonly blockRoots: Matrix;
   readonly factors: readonly RationalLeviFactor[];
   readonly leviCharacters: readonly UnipotentCharacter<ProductCharacterParameter>[];
-  readonly groupCharacters: readonly UnipotentCharacter<PartitionCharacterParameter>[];
+  readonly groupCharacters: readonly UnipotentCharacter<
+    PartitionCharacterParameter | SymbolCharacterParameter
+  >[];
   readonly scalar: LusztigMatrix;
   readonly degreeIndex: LaurentPolynomial;
   readonly inducedDegrees: readonly ValuePolynomial[];

@@ -10,7 +10,7 @@ export function verifyBCLusztigInventory(fixture) {
   assert.equal(fixture.source.url, forkUrl);
   assert.equal(fixture.source.license, 'MIT');
   assert.equal(fixture.polynomialSchema, 'chevie-exact-laurent-v1');
-  assert.equal(fixture.cases.length, 45);
+  assert.equal(fixture.cases.length, 48);
   assert.deepEqual(
     fixture.sourceFiles.map((f) => f.path),
     [
@@ -125,6 +125,12 @@ export function verifyBCLusztigCase(api, c) {
       c.groupCharacters.map((x) => x[field]),
     );
   }
+  const metadata = (x) => ({ a: x.a, A: x.A, frobeniusEigenvalue: x.frobeniusEigenvalue });
+  assert.deepEqual(
+    induction.sourceCharacters.map(metadata),
+    order.map((i) => c.leviMetadata[i]),
+  );
+  assert.deepEqual(induction.targetCharacters.map(metadata), c.groupMetadata);
   assert.deepEqual(canonicalPolynomial(induction.degreeIndex), c.degreeIndex);
   assert.deepEqual(
     induction.inducedDegrees.map(canonicalPolynomial),

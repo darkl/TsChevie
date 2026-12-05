@@ -553,3 +553,12 @@ Fixtures retain raw HC matrices and independent ordinary Weyl principal
 coefficients, documenting the pinned C₂ frame discrepancy. The nonprincipal
 Sp₆ regression follows [An–Hiss, §6 Case 5](https://www.math.rwth-aachen.de/homes/Gerhard.Hiss/Preprints/restunipotI.pdf#page=27).
 See the [B/C Levi guide](harish-chandra.md#split-types-b-and-c).
+
+Rational B/C Levi maps extend those same MIT sources with signed Frobenius
+block cycles and the existing exact source/target Fourier families. The
+power-sum substitution and signed-defect transport are implemented from their
+mathematical definitions; [Wang, §§2.4–2.5](https://arxiv.org/html/2406.17514v1#S2.SS4)
+records the signed symbol convention. The pinned Julia exporter retains
+complete signed matrices, source comparison scalars and actual lattice/Frobenius
+data, checking both native adjoint wrappers and full degree recomposition.
+See the [rational B/C oracle inventory](oracles.md#rational-levis-in-split-bc).

@@ -2,11 +2,8 @@
 // Frank Luebeck & Jean Michel (C) 1992--2001; Jean Michel & Goetz Pfeiffer (C) 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 // Signed coefficients use the symmetric-function Frobenius characteristic formula.
-import { CyclotomicHalfPolynomial } from '../algebra/CyclotomicHalfPolynomial.js';
 import { identity, multiply } from '../algebra/Matrix.js';
-import { LaurentPolynomial, ONE } from '../algebra/LaurentPolynomial.js';
-import { Rational } from '../algebra/Rational.js';
-import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
+import { ONE } from '../algebra/LaurentPolynomial.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
 import type { LusztigData, RationalLeviFactor } from './LusztigTypes.js';
@@ -14,23 +11,12 @@ import { rationalLeviSchurProduct } from './SchurAdams.js';
 import { typeADegreeBounds } from './TypeADegrees.js';
 import { typeALeviForm, typeALeviFactorForm, type TypeALeviForm } from './TypeALeviForms.js';
 import { typeAStandardLevi } from './TypeALevi.js';
-import { typeALeviCharacterBasis, typeAPartitionCharacters } from './TypeALeviCharacters.js';
-import { unipotentCharacters } from './UnipotentCharacters.js';
-import { inducedCharacterDegrees } from './LeviCharacters.js';
-
-function substitutePower(polynomial: ValuePolynomial, degree: number): LaurentPolynomial {
-  if (polynomial.isZero) {
-    return new LaurentPolynomial([]);
-  }
-
-  const result = Array<bigint>((polynomial.coefficients.length - 1) * degree + 1).fill(0n);
-
-  for (const [i, coefficient] of polynomial.coefficients.entries()) {
-    result[i * degree] = Rational.of(coefficient).toBigInt();
-  }
-
-  return new LaurentPolynomial(result, degree * polynomial.valuation);
-}
+import { typeAPartitionCharacters } from './TypeALeviCharacters.js';
+import {
+  inducedCharacterDegrees,
+  integralLeviPolynomialPower,
+  rationalLeviCharacterBasis,
+} from './LeviCharacters.js';
 
 /**
  * Read wF as a permutation of equal-sized geometric blocks. In the unitary form,
@@ -148,34 +134,9 @@ export function typeALusztigData(
   // Ordinary paired-root, integral lattice and finite-order validation stays in force.
   const leviCoset = new RootDatumCoset(frame.levi, action);
   const factorGroups = factors.map((factor, i) => factorForms[i].factorInput(factor.size));
-  const catalogs = factorGroups.map((factor) => unipotentCharacters(factor).characters);
-  const basis = typeALeviCharacterBasis(factorGroups);
-  const leviCharacters = Object.freeze(
-    basis.map((character) => {
-      let degree = ONE;
-      let fakeDegree = ONE;
-      let a = 0;
-      let A = 0;
-
-      for (const [i, parameter] of character.parameter.factors.entries()) {
-        if (parameter.kind !== 'partition') {
-          throw new Error('Rational type-A Levi factors must have partition parameters');
-        }
-
-        const factor = factors[i];
-        const record = catalogs[i].find(
-          (c) =>
-            c.parameter.kind === 'partition' &&
-            c.parameter.parts.join(',') === parameter.parts.join(','),
-        )!;
-        degree = degree.mul(substitutePower(record.degree, factor.extensionDegree));
-        fakeDegree = fakeDegree.mul(substitutePower(record.fakeDegree, factor.extensionDegree));
-        a += record.a * factor.extensionDegree;
-        A += record.A * factor.extensionDegree;
-      }
-
-      return Object.freeze({ ...character, degree, fakeDegree, a, A });
-    }),
+  const leviCharacters = rationalLeviCharacterBasis(
+    factorGroups,
+    factors.map((f) => f.extensionDegree),
   );
   const groupCharacters = typeAPartitionCharacters(coset ?? group);
   const scalar = Object.freeze(
@@ -206,7 +167,10 @@ export function typeALusztigData(
   const denominator = factors.reduce(
     (polynomial, factor, i) =>
       polynomial.mul(
-        substitutePower(factorForms[i].orderProduct(factor.size), factor.extensionDegree),
+        integralLeviPolynomialPower(
+          factorForms[i].orderProduct(factor.size),
+          factor.extensionDegree,
+        ),
       ),
     ONE,
   );
