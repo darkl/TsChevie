@@ -2142,7 +2142,7 @@ certification, factor-preserving Frobenius, indices and oracle evidence.
 
 ## Levi character maps
 
-The [Levi guide](harish-chandra.md) describes Harish–Chandra maps for Frobenius-stable standard Levis in split A/B/C and unitary A
+The [Levi guide](harish-chandra.md) describes Harish–Chandra maps for Frobenius-stable standard Levis in split A/B/C/D and unitary A
 and Lusztig induction and adjoint restriction for rational Levis in split A/B/C and unitary A.
 It records exact signed coefficients, Frobenius-cycle partition indexing, actual
 Levi lattices, source pins and explicit fixture regeneration.
@@ -2174,3 +2174,36 @@ are retained separately; defect-three and defect-five controls distinguish
 the preferred signed-defect phases. Both package entry points run every
 coefficient assertion without Julia. The [Levi guide](harish-chandra.md#rational-bc-levis)
 records the formulas and independent controls.
+
+### Split type-D Harish–Chandra maps
+
+`test/fixtures/oracles/harish-chandra-d.json` contains 62 complete exact
+induction/adjoint matrices through D₈ at the pinned public MIT revision.
+`Lusztig.jl`, `Uch.jl`, `Symbols.jl`, `tbl/weyld.jl`, `Chars.jl` and `Cosets.jl` hashes
+record the reference inputs. The explicit exporter is
+`scripts/oracles/harish-chandra-d.jl`; import its completed output with
+`npm run fixtures:harish-chandra-d -- --from harish-chandra-d.txt`.
+
+The cases include SO, PSO, Spin, both half-spin orientations and CSO/gpin
+controls; both end-node Levis, degenerate source/target pairs, D₂/D₃ factors,
+nonprincipal D₄ series and higher-rank classical factors. Eight reordered-root
+controls include cyclic D₄ diagram frames. Both complete coefficient matrices,
+generic/fake/induced degree polynomials, a/A metadata, full paired Levi matrices
+and the parabolic flag index are compared without q substitution.
+
+Native HC principal coefficients agree with induction from the actual Weyl
+subgroup in every case. Reordered-root fixtures explicitly retain the native
+canonical chain, source/target character permutations and literal raw HC
+matrix. The public canonical Cartan frame and aligned matrices are recorded
+separately. Diagram actions use Julia `on_unipotents` on standalone adjoint
+Cartan models with matching native character order; this avoids asking a Levi
+diagram automorphism to preserve the parent root system. Full degree and
+fake-degree invariance and symbolic induced-degree recomposition are verified
+before export. The known HC restriction wrapper dimension error is retained
+separately from the exact adjoint matrix.
+
+The shared classical fixture helper keeps all B/C coefficient assertions while
+adding recursive D₂ product parameters and periodic-symbol indices. Independent
+checks include both D₆ spin ends, split Weyl-class words through rank eight,
+full central Frobenius and a D₉ nonprincipal Levi without Green/ICC construction.
+See the [D Levi guide](harish-chandra.md#split-type-d) for conventions.

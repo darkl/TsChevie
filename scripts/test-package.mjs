@@ -43,6 +43,14 @@ assert.equal(unitaryHcMap.parabolicIndex.toString(),'q^3 + 1');
 assert.deepEqual(unitaryHcMap.factors,[{blocks:[0,2],size:1,extensionDegree:2},{blocks:[1],size:1,extensionDegree:1,unitary:true}]);
 assert.deepEqual(values.lusztigInduction(unitaryLeviInput,[],[0]).scalar,[[-1n,-1n,1n]]);
 assert.deepEqual(values.lusztigRestriction(unitaryLeviInput,[],[0]).apply([1,0,0]),[-1n]);
+const dHc=values.harishChandraInduction(api.rootdatum('spin',10),[0,1,2,3]);
+assert.equal(dHc.classicalRank,4);
+assert.equal(dHc.forkOrientation,0);
+assert.deepEqual(dHc.classicalRoots,[0,1,2,3]);
+const dCusp=dHc.rowNames.findIndex(name=>name.startsWith('D4'));
+assert.deepEqual(dHc.columnNames.filter((_,j)=>dHc.scalar[dCusp][j]!==0n),['D4:2','D4:11']);
+assert.equal(dHc.levi.rank,5);
+assert.deepEqual(values.harishChandraRestriction(dHc.group,[0,1,2,3]).scalar[dHc.columnNames.indexOf('D4:2')],dHc.rowNames.map((_,i)=>BigInt(i===dCusp)));
 const bcLusztig=values.lusztigInduction(api.rootdatum('sp',4),[],[0,1]);
 assert.deepEqual(bcLusztig.scalar,[[0n,-1n,1n,1n,0n,1n]]);
 assert.deepEqual(values.lusztigRestriction(bcLusztig.group,[],[0,1]).apply([0,0,0,0,0,1]),[1n]);
@@ -694,6 +702,12 @@ lusztigFactor.blocks.push(0);
 lusztigFactory(rootdatum('gl',3),[],['0']);
 // @ts-expect-error Virtual-character coefficients require safe integer scalars.
 lusztigMap.apply([new Rational(1,2)]);
+const dHcMap=(await import('tschevie')).harishChandraInduction(rootdatum('spin',10),[0,1,2,3]);
+const dForkOrientation:0|1|undefined=dHcMap.forkOrientation;
+// @ts-expect-error Fork orientation is a precise optional literal.
+const wrongDFork:2=dForkOrientation;
+// @ts-expect-error Classifier metadata is immutable.
+dHcMap.forkOrientation=1;
 const hcFactory:typeof import('tschevie/unipotent').harishChandraInduction=(await import('tschevie')).harishChandraInduction;
 const hcTableMap:import('tschevie').HarishChandraTable=hcFactory(rootdatum('gl',3),[0]);
 const hcMatrix:import('tschevie').HarishChandraMatrix=hcTableMap.scalar;

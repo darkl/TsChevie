@@ -46,6 +46,14 @@ transport. Independent controls include both Sp₄ elliptic torus rows, direct
 power-sum inner products, agreement with every split-Levi fixture and a
 held-out rank-eight elliptic torus. The original lattices and full ambient
 central Frobenius remain on both adjoint maps.
+Split D standard-Levi maps use exact Weyl class induction for the principal
+series and the shared signed-Schur rule for cuspidal series. Sixty-two complete
+fixtures through D₈ cover SO/PSO/Spin, both half-spin orientations, CSO/gpin
+controls, both end-node Levis, degenerate pairs, D₂/D₃ source boundaries and
+explicit native-to-public root-frame transport. Independent checks include
+the D₆ spin-end restriction and a held-out D₉ cuspidal Levi. Source models
+index characters while the actual integral Levi and full central Frobenius
+are retained on the map.
 See the [API and oracle scope](harish-chandra.md).
 
 ## Implemented and verified

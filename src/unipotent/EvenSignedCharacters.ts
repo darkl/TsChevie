@@ -6,6 +6,44 @@ import { evenSignedParameters, type EvenSignedParameter } from './ClassicalSymbo
 import { signedCharacter } from './SignedCharacters.js';
 import { factorial, partitionCentralizer, symmetricCharacter } from './SymmetricCharacters.js';
 export { evenSignedParameters } from './ClassicalSymbols.js';
+/**
+ * Evaluate a W(D_n) irreducible on an even signed cycle type. Equal bipartitions
+ * retain their constituent index. On split all-even positive classes, the
+ * constituent difference is 2^(number of cycles) times the symmetric character
+ * at the halved cycle partition; matching indices choose its positive sign.
+ */
+export function evenSignedCharacterValue(
+  character: EvenSignedParameter,
+  cycle: EvenSignedParameter,
+): bigint {
+  const value = signedCharacter(character.partitions, cycle.partitions);
+
+  if (character.degeneracy === undefined) {
+    return value;
+  }
+
+  let difference = 0n;
+
+  if (cycle.degeneracy !== undefined) {
+    difference =
+      2n ** BigInt(cycle.partitions[0].length) *
+      symmetricCharacter(
+        character.partitions[0],
+        cycle.partitions[0].map((x) => x / 2),
+      );
+
+    if (character.degeneracy !== cycle.degeneracy) {
+      difference = -difference;
+    }
+  }
+
+  if ((value + difference) % 2n !== 0n) {
+    throw new Error('Nonintegral split Weyl character');
+  }
+
+  return (value + difference) / 2n;
+}
+
 export interface EvenSignedCharacterData {
   readonly characterParameters: readonly EvenSignedParameter[];
   readonly classParameters: readonly EvenSignedParameter[];
@@ -37,36 +75,7 @@ export function evenSignedCharacterData(rank: number): EvenSignedCharacterData {
     order,
     characters: Object.freeze(
       parameters.characters.map((character) =>
-        Object.freeze(
-          parameters.classes.map((c) => {
-            const value = signedCharacter(character.partitions, c.partitions);
-
-            if (character.degeneracy === undefined) {
-              return value;
-            }
-
-            let difference = 0n;
-
-            if (c.degeneracy !== undefined) {
-              difference =
-                2n ** BigInt(c.partitions[0].length) *
-                symmetricCharacter(
-                  character.partitions[0],
-                  c.partitions[0].map((x) => x / 2),
-                );
-
-              if (character.degeneracy !== c.degeneracy) {
-                difference = -difference;
-              }
-            }
-
-            if ((value + difference) % 2n !== 0n) {
-              throw new Error('Nonintegral split Weyl character');
-            }
-
-            return (value + difference) / 2n;
-          }),
-        ),
+        Object.freeze(parameters.classes.map((c) => evenSignedCharacterValue(character, c))),
       ),
     ),
     classSizes: Object.freeze(

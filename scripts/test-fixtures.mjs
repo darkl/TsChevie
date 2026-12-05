@@ -84,6 +84,12 @@ import {
 
 const checks = [
   {
+    name: 'harish-chandra-d',
+    source: `import * as dHcAPI from 'tschevie';
+import { verifyDHarishChandraFixtures } from './fixtures/verify-harish-chandra-d.mjs';
+console.log('Installed exact D HC maps passed: ' + JSON.stringify(verifyDHarishChandraFixtures(dHcAPI)));`,
+  },
+  {
     name: 'lusztig-bc',
     source: `import * as bcLusztigAPI from 'tschevie';
 import { verifyBCLusztigFixtures } from './fixtures/verify-lusztig-bc.mjs';

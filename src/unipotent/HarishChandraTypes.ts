@@ -12,7 +12,7 @@ import type {
   UnipotentCharacter,
 } from './UnipotentCharacterTypes.js';
 
-/** Split A/B/C or unitary A datum/coset, including central directions, or a Coxeter adjoint datum. */
+/** Split A/B/C/D or unitary A datum/coset, including central directions, or a Coxeter adjoint datum. */
 export type HarishChandraInput = RootDatum | RootDatumCoset | Coxeter;
 /** Direction of the exact adjoint maps between the Levi and ambient irreducible bases. */
 export type HarishChandraDirection = 'induction' | 'restriction';
@@ -35,6 +35,7 @@ export interface HarishChandraData {
   readonly blockRoots: Matrix;
   readonly classicalRank?: number;
   readonly classicalRoots?: readonly number[];
+  readonly forkOrientation?: 0 | 1;
   readonly factors?: readonly RationalLeviFactor[];
   readonly leviCharacters: readonly UnipotentCharacter<ProductCharacterParameter>[];
   readonly groupCharacters: readonly UnipotentCharacter<

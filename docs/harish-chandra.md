@@ -1,10 +1,10 @@
 # Levi induction and restriction
 
 `harishChandraInduction` computes exact unipotent-character multiplicities for
-Frobenius-stable standard Levis in split types A/B/C and unitary type A.
+Frobenius-stable standard Levis in split types A/B/C/D and unitary type A.
 `harishChandraRestriction` gives the
 adjoint map. `lusztigInduction` and `lusztigRestriction` extend these maps to
-rational Levis in these families with nonsplit Frobenius, retaining signed integer coefficients.
+rational Levis in split A/B/C and unitary A with nonsplit Frobenius, retaining signed integer coefficients.
 GL, SL, PGL, intermediate central quotients and central-torus
 extensions use the same partition rule while retaining their actual root data.
 
@@ -425,6 +425,82 @@ julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/luszti
 npm run fixtures:lusztig-bc -- --from lusztig-bc.txt
 ```
 
+## Split type D
+
+Harish–Chandra induction and adjoint restriction support one split Dₙ component
+(n≥4), including SO, PSO, Spin, half-spin and central-torus forms. The actual
+Levi remains in the original character and cocharacter lattices. A root-trivial
+ambient Frobenius, including its central action, remains on `leviCoset`.
+
+`chain` lists the canonical D fork: its two ends first, the common neighbor
+third, then the tail. Selecting both ends gives an initial D_b factor, followed
+by ordered GL blocks. Otherwise the selected end and tail form an A chain.
+`forkOrientation` records end 0 or 1 for that all-GL Levi; initial D segments
+use 0. This distinction changes induction into degenerate character pairs.
+`classicalRoots` lists the D support in sorted input order, fixing its source
+catalog frame independently of the ambient canonical order.
+
+The first tensor factor is the D_b character when present. The boundary
+D₂=A₁×A₁ has a nested product of two partition parameters; D₃=A₃ has a partition
+of four. Higher D factors have symbol parameters, retaining `symbol.degeneracy`
+for each periodic constituent. Remaining GL factors use partitions, with the
+last factor varying fastest. Narrow `parameter.kind` before reading a factor.
+
+For the line Levi in Spin₁₀, the D₄ cuspidal character induces to two
+nonprincipal characters, each once:
+
+```js
+import { rootdatum, harishChandraInduction } from 'tschevie';
+
+const table = harishChandraInduction(rootdatum('spin', 10), [0, 1, 2, 3]);
+const cuspidal = table.rowNames.findIndex((name) => name.startsWith('D4'));
+console.log(table.columnNames.filter((_, j) => table.scalar[cuspidal][j] !== 0n).join(', '));
+console.log(table.scalar[cuspidal].filter((value) => value !== 0n).join(', '));
+console.log(table.levi.rank, table.classicalRank, table.blockSizes.join(', '));
+```
+
+```text
+D4:2, D4:11
+1, 1
+5 4 1
+```
+
+Principal-series multiplicities are Weyl character inner products over the
+parabolic conjugacy classes. Source class words are embedded through the actual
+simple-root indices, then classified as even signed permutations in the ambient
+fork frame. All-even positive cycles have two classes: diagonal sign-conjugator
+parity distinguishes them. The two degenerate character values are their B-type
+restriction half-sum and half-difference, with the symmetric character on the
+halved cycle partition. Thus both pairs remain distinct without enumerating
+all Weyl-group elements.
+
+A nonprincipal symbol of positive defect d=4k has cuspidal rank d²/4. Its relative
+B bipartition induces by the existing exact two-alphabet Schur rule. The degree
+index is the Weyl Poincaré quotient; full symbolic induced degrees independently
+check the normalization. Both adjoint maps share cached data and construct
+standalone character catalogs rather than Green or ICC tables.
+
+The independent D₆ end-node regression orients the ((3),(3)) pair by which member
+receives the trivial S₆ source. Its restrictions are (6)+(4,2) and (5,1)+(3,3),
+and the other end swaps them. These are the symmetric/exterior-square Schur
+identities for (3); the test does not depend on literal ± names.
+
+Reordered roots retain the existing public canonical Cartan frame. Julia can
+choose a different geometric fork orientation. The oracle exporter records
+`nativeChain`, the exact native-to-public character actions and literal
+`nativeInduction`, alongside the aligned full matrices. It computes diagram
+actions on standalone adjoint Cartan models: an automorphism of a D₄ Levi need
+not extend to its parent root system. This transport preserves the public
+labels and source tensor parameters; it records a convention change rather
+than changing the raw oracle values.
+
+Regenerate the exact fixtures explicitly:
+
+```sh
+julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/harish-chandra-d.jl > harish-chandra-d.txt
+npm run fixtures:harish-chandra-d -- --from harish-chandra-d.txt
+```
+
 ## Coverage and oracle evidence
 
 | Case                               | Verified scope                                                                                                                                                                           |
@@ -442,6 +518,8 @@ npm run fixtures:lusztig-bc -- --from lusztig-bc.txt
 | Rational Levis in split B/C        | Rank-general signed Adams/Schur and Fourier algorithm; 48 full exact fixtures through rank seven, nonsplit GL/U block cycles, all isogenies, source phases and actual Frobenius          |
 | B/C rational independent controls  | Sp₄ elliptic tori, direct signed power-sum inner products, all 23 split-Levi agreements, full central Frobenius and a held-out rank-eight torus                                          |
 | B/C root-frame controls            | Actual Weyl induction for every principal block, paired C₂ transport and C₂→C₃ transitivity; full raw HC records retained                                                                |
+| Split D standard Levis             | Rank-general Weyl class and relative Schur algorithms; 62 full exact fixtures through D₈, both end-node Levis, degenerate pairs, D₂/D₃ boundaries, half-spin and root-frame transport    |
+| D independent controls             | D₆ end restrictions oriented by the trivial source, split-class word round trips through rank eight, central Frobenius and a held-out D₉ cuspidal Levi                                   |
 | Other targets                      | Other families and multi-component ambient groups have separate future providers                                                                                                         |
 
 The committed fixture records pin the public MIT Chevie.jl source revision and

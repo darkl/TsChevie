@@ -11,6 +11,7 @@ import type {
   HarishChandraData,
 } from './HarishChandraTypes.js';
 import { typeAHarishChandraData } from './TypeAHarishChandra.js';
+import { classicalDHarishChandraData } from './ClassicalDHarishChandra.js';
 import { classicalHarishChandraData } from './ClassicalHarishChandra.js';
 import { applyCharacterMap } from './CharacterMap.js';
 import { leviAmbient, normalizedLeviInput } from './LeviInput.js';
@@ -23,6 +24,7 @@ const providers: ReadonlyMap<string, typeof typeAHarishChandraData> = new Map<
   ['A', typeAHarishChandraData],
   ['B', classicalHarishChandraData],
   ['C', classicalHarishChandraData],
+  ['D', classicalDHarishChandraData],
   ['torus', typeAHarishChandraData],
 ]);
 const dataCache = new WeakMap<RootDatum | RootDatumCoset, Map<string, HarishChandraData>>();
@@ -36,7 +38,7 @@ function familyData(
   const provider = providers.get(group.components[0]?.type ?? 'torus');
   if (group.components.length > 1 || provider === undefined) {
     throw new RangeError(
-      'Harish-Chandra tables support standard Levis in one split type-A/B/C or unitary type-A component or a torus',
+      'Harish-Chandra tables support standard Levis in one split type-A/B/C/D or unitary type-A component or a torus',
     );
   }
 
@@ -69,7 +71,7 @@ function familyData(
 
 /**
  * Exact Harish–Chandra induction or adjoint restriction in unipotent-character bases.
- * Supported targets have one split type-A/B/C or unitary type-A component, including central isogenies
+ * Supported targets have one split type-A/B/C/D or unitary type-A component, including central isogenies
  * and extensions. scalar[source][target] contains bigint multiplicities. Induction
  * sources use Levi factor parameters in tensor order; restriction reverses the axes.
  * The actual Levi paired lattice is retained independently of that character indexing.
@@ -87,23 +89,25 @@ export class HarishChandraTable {
   readonly leviCoset?: RootDatumCoset;
   /** Sorted zero-based simple roots of the Levi, in the input numbering. */
   readonly leviSimpleRoots: readonly number[];
-  /** Canonical chain: lower-numbered endpoint for A, multiple-edge tip for B/C. */
+  /** Canonical root order: lower-numbered endpoint for A, multiple-edge tip for B/C, fork order for D. */
   readonly chain: readonly number[];
-  /** Ordered GL block sizes, including singletons: sum semisimpleRank+1 in A, semisimpleRank-classicalRank in B/C. */
+  /** Ordered GL block sizes, including singletons: sum semisimpleRank+1 in A, semisimpleRank-classicalRank in B/C/D. */
   readonly blockSizes: readonly number[];
   /** Input simple-root indices within each ordered block; singleton blocks have empty rows. */
   readonly blockRoots: Matrix;
-  /** Rank of the initial B/C Levi factor; zero means all Levi factors are GL, omission identifies type A. */
+  /** Rank of the initial B/C/D Levi factor; zero means all factors are GL. D2 and D3 use their A1 x A1 and A3 catalogs. */
   readonly classicalRank?: number;
-  /** Caller simple roots of that B/C factor in canonical chain order; empty at rank zero, omitted in A. */
+  /** Caller roots of the initial classical factor: B/C chain order or sorted input order for D. Empty at rank zero, omitted in A. */
   readonly classicalRoots?: readonly number[];
+  /** Chosen D fork end (0 or 1) for an all-GL Levi; D segments use 0 and other families omit it. */
+  readonly forkOrientation?: 0 | 1;
   /** Rational factor cycles for unitary Levis; split Levis use the existing geometric block tuple. */
   readonly factors?: readonly RationalLeviFactor[];
   /** Actual root datum at the source of this direction. */
   readonly sourceGroup: RootDatum;
   /** Actual root datum at the target of this direction. */
   readonly targetGroup: RootDatum;
-  /** Irreducibles in source order; Levi tuples place a B/C factor first, then the ordered GL/unitary factors. */
+  /** Irreducibles in source order; Levi tuples place a classical factor first, then GL/unitary factors. A D2 factor retains its nested A1 x A1 parameter. */
   readonly sourceCharacters: readonly HarishChandraCharacter[];
   /** Irreducibles in target order, with exact generic degree polynomials. */
   readonly targetCharacters: readonly HarishChandraCharacter[];
@@ -120,10 +124,10 @@ export class HarishChandraTable {
 
   /**
    * Select a Frobenius-stable standard Levi by input simple-root indices; omission selects the rational-parabolic torus.
-   * Inputs include split A/B/C, unitary A and their central isogenies and extensions.
+   * Inputs include split A/B/C/D, unitary A and their central isogenies and extensions.
    * Reordered paired roots preserve the caller's frame. In a unitary group,
    * exchanged geometric blocks contribute one GL factor and a fixed block contributes a unitary factor.
-   * B/C induction preserves cuspidal symbol defect and induces relative signed partitions.
+   * B/C/D cuspidal series induce relative signed partitions. D principal coefficients retain both degenerate constituents through the actual Weyl embedding.
    * Multiplicities use rank-general Schur calculations independently of value tables.
    * @throws RangeError for invalid/duplicate indices, a Levi not stable under Frobenius or unsupported input.
    */
@@ -151,6 +155,10 @@ export class HarishChandraTable {
 
     if (data.classicalRoots !== undefined) {
       this.classicalRoots = data.classicalRoots;
+    }
+
+    if (data.forkOrientation !== undefined) {
+      this.forkOrientation = data.forkOrientation;
     }
 
     if (data.factors !== undefined) {
@@ -226,7 +234,7 @@ function cached(
 }
 
 /**
- * Return cached exact Harish–Chandra induction from a Frobenius-stable standard Levi in split A/B/C or unitary A.
+ * Return cached exact Harish–Chandra induction from a Frobenius-stable standard Levi in split A/B/C/D or unitary A.
  * Rows are rational Levi factor tuples (last factor fastest), columns ambient characters in CHEVIE order.
  * The actual integral Levi is retained even when its central quotient couples its components.
  * Omitted Levi indices select the maximal torus; all simple roots select the identity map.

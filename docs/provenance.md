@@ -562,3 +562,12 @@ records the signed symbol convention. The pinned Julia exporter retains
 complete signed matrices, source comparison scalars and actual lattice/Frobenius
 data, checking both native adjoint wrappers and full degree recomposition.
 See the [rational B/C oracle inventory](oracles.md#rational-levis-in-split-bc).
+
+Split-D Harish–Chandra maps follow the same MIT `Lusztig.jl`, `Uch.jl`,
+`Symbols.jl` and `tbl/weyld.jl` sources, retaining (C) Jean Michel, Frank Luebeck,
+Goetz Pfeiffer 1994–2001. Minimal D class words and degenerate-character formulas
+retain that notice. Principal induction implements the character inner-product
+formula from its mathematical definition; nonprincipal series reuse the exact
+signed-Schur kernel. Exact oracle exports preserve raw native tables and
+explicit Cartan-frame character transports, with full paired lattice and
+coefficient records. See the [D HC oracle inventory](oracles.md#split-type-d-harishchandra-maps).

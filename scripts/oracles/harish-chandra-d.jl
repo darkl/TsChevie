@@ -6,6 +6,59 @@
 hc_a_definitions_only=true
 include(joinpath(@__DIR__,"harish-chandra-a.jl"))
 
+# Match the public canonical Cartan frame: breadth-first component order,
+# followed by the first matrix isomorphism. Native geometry can choose another fork end.
+function d_hc_public_frames(W)
+  C=cartan(W);seen=Set{Int}();frames=Vector{Int}[]
+  for start in axes(C,1)
+    if start in seen continue end
+    indices=[start];push!(seen,start);position=1
+    while position<=length(indices)
+      i=indices[position];position+=1
+      for j in axes(C,1)
+        if i!=j && C[i,j]!=0 && !(j in seen) push!(indices,j);push!(seen,j) end
+      end
+    end
+    sub=C[indices,indices];n=length(indices);found=nothing
+    for family in [:A,:D]
+      if family==:D && n<2 continue end
+      template=cartan(family,n);assigned=zeros(Int,n);used=Set{Int}()
+      options=[findall(j->sort(template[i,:])==sort(sub[j,:]),1:n) for i in 1:n]
+      function search(i)
+        if i>n return true end
+        for j in options[i]
+          if j in used continue end
+          if any(k->assigned[k]!=0 && (template[i,k]!=sub[j,assigned[k]] || template[k,i]!=sub[assigned[k],j]),1:n) continue end
+          assigned[i]=j;push!(used,j)
+          if search(i+1) return true end
+          assigned[i]=0;delete!(used,j)
+        end
+        false
+      end
+      if search(1) found=indices[assigned];break end
+    end
+    found===nothing && error("Unsupported oracle Cartan component")
+    push!(frames,found)
+  end
+  frames
+end
+function d_hc_frame_action(W,from,to)
+  images=collect(1:ngens(W));images[from]=to;p=Perm(images)
+  if isone(p) return collect(1:length(UnipotentCharacters(W))) end
+  # Subgroup reflection permutations act on all parent roots. A D4 diagram
+  # automorphism need not extend to that parent system. Compute its abstract
+  # character action on a standalone adjoint Cartan model instead.
+  n=ngens(W);S=rootdatum(Matrix{Int}(I,n,n),cartan(W))
+  charnames(UnipotentCharacters(S))==charnames(UnipotentCharacters(W)) || error("Standalone character order differs")
+  source=Int[];target=Int[]
+  for (actual,model) in zip(refltype(W),refltype(S))
+    positions=Int.(indexin(Int.(actual.indices.^p),Int.(actual.indices)))
+    append!(source,Int.(model.indices));append!(target,Int.(model.indices[positions]))
+  end
+  modelImages=collect(1:n);modelImages[source]=target
+  action=on_unipotents(S,spets(S,Perm(modelImages)).phi)
+  Int.(collect(1:length(UnipotentCharacters(W))).^action)
+end
 function d_hc_parameter(S)
   if length(S.S)==1
     return Dict("kind"=>"partition","parts"=>Int.(partβ(only(S.S))))
@@ -33,7 +86,7 @@ function d_hc_catalog(W,q)
     "a"=>u.a[i],"A"=>u.A[i]) for i in eachindex(d)]
 end
 function d_hc_frame(W,indices)
-  chain=Int.(only(refltype(W)).indices);b=0
+  chain=only(d_hc_public_frames(W));b=0
   if all(i->i in indices,chain[1:2])
     b=2
     while b<length(chain) && chain[b+1] in indices b+=1 end
@@ -70,7 +123,16 @@ function d_hc_record(family,n,selected;orientation=0,permutation=nothing)
   L=reflection_subgroup(W,indices);uL=UnipotentCharacters(L);uG=UnipotentCharacters(W)
   components=[inclusion(L,W,t.indices) for t in refltype(L)]
   positions=[[j for (j,r) in enumerate(components) if issubset(Set(r),Set(s))] for s in supports]
-  parameters=[[isempty(supports[k]) ? Dict("kind"=>"partition","parts"=>[1]) : d_hc_parameter_tuple(uL.charSymbols[i][positions[k]]) for k in eachindex(supports)] for i in eachindex(charnames(uL))]
+  from=Int[];to=Int[]
+  for (M,support) in zip(models,supports), frame in d_hc_public_frames(M)
+    desired=support[frame]
+    j=only(findall(r->Set(r)==Set(desired),components))
+    append!(from,Int.(refltype(L)[j].indices));append!(to,Int.(indexin(desired,indices)))
+  end
+  sourceAction=d_hc_frame_action(L,from,to);sourceInverse=invperm(sourceAction)
+  nativeChain=Int.(only(refltype(W)).indices)
+  targetAction=d_hc_frame_action(W,nativeChain,chain)
+  parameters=[[isempty(supports[k]) ? Dict("kind"=>"partition","parts"=>[1]) : d_hc_parameter_tuple(uL.charSymbols[sourceInverse[i]][positions[k]]) for k in eachindex(supports)] for i in eachindex(charnames(uL))]
   degree_for(tuple,field)=prod(begin
     j=only(findall(c->c["parameter"]==tuple[k],catalogs[k]))
     if field==:degree degrees(UnipotentCharacters(models[k]),q)[j]
@@ -90,7 +152,13 @@ function d_hc_record(family,n,selected;orientation=0,permutation=nothing)
   end
   flag,remainder=divrem(prod(q^d-1 for d in degrees(W)),prod(q^d-1 for d in degrees(L)))
   iszero(remainder) || error("Nonpolynomial flag index")
-  induction=permutedims(native)
+  # Labels are the public Cartan-frame labels. Retain literal native matrices
+  # and exact source/target character actions as the transport certificate.
+  rawInduction=permutedims(native)
+  induction=rawInduction[:,targetAction]
+  publicWeyl=weyl[Int.(indexin(targetAction[principal_target],principal_target)),:]
+  degrees(uG,q)[targetAction]==degrees(uG,q) || error("Target diagram changed degrees")
+  fakedegrees(uG,q)[targetAction]==fakedegrees(uG,q) || error("Target diagram changed fakes")
   induced=[sum(BigInt(induction[i,j])*degrees(uG,q)[j] for j in axes(induction,2)) for i in axes(induction,1)]
   induced==source.*flag || error("Symbolic degree recomposition differs")
   restriction_error=nothing
@@ -103,15 +171,18 @@ function d_hc_record(family,n,selected;orientation=0,permutation=nothing)
     "factorCharacters"=>catalogs,"leviParameters"=>parameters,"nativeLeviNames"=>charnames(uL),
     "groupCharacters"=>d_hc_catalog(W,q),"leviDegrees"=>fixture_polynomial.(source),"leviFakeDegrees"=>fixture_polynomial.(fake),
     "inducedDegrees"=>fixture_polynomial.(induced),"parabolicIndex"=>fixture_polynomial(flag),
-    "induction"=>fixture_polynomial.(BigInt.(induction)),"restriction"=>fixture_polynomial.(BigInt.(native)),
+    "induction"=>fixture_polynomial.(BigInt.(induction)),"restriction"=>fixture_polynomial.(BigInt.(permutedims(induction))),
+    "nativeInduction"=>fixture_polynomial.(BigInt.(rawInduction)),"nativeChain"=>nativeChain.-1,
+    "nativeTargetCharacterOrder"=>targetAction.-1,"nativeSourceCharacterAction"=>sourceAction.-1,
+    "nativeLeviParameters"=>[[isempty(supports[k]) ? Dict("kind"=>"partition","parts"=>[1]) : d_hc_parameter_tuple(uL.charSymbols[i][positions[k]]) for k in eachindex(supports)] for i in eachindex(charnames(uL))],
     "principalSourceIndices"=>principal_source.-1,"principalTargetIndices"=>principal_target.-1,
-    "principalWeylInduction"=>fixture_polynomial.(BigInt.(permutedims(weyl))),
+    "principalWeylInduction"=>fixture_polynomial.(BigInt.(permutedims(publicWeyl))),
     "nativePrincipalAgrees"=>Int(principal_agrees),"restrictionWrapperError"=>restriction_error)
 end
 function d_hc_export(io=stdout)
   dir=dirname(pathof(Chevie));revision=readchomp(`git -C $(dirname(dir)) rev-parse HEAD`)
   revision=="a0a6890387c924be4e12cf6857c9ede87456be10" || error("Reference pin differs")
-  files=[Dict("path"=>"src/"*p,"sha256"=>bytes2hex(sha256(read(joinpath(dir,p))))) for p in ["Lusztig.jl","Uch.jl","Symbols.jl","tbl/weyld.jl","Chars.jl"]]
+  files=[Dict("path"=>"src/"*p,"sha256"=>bytes2hex(sha256(read(joinpath(dir,p))))) for p in ["Lusztig.jl","Uch.jl","Symbols.jl","tbl/weyld.jl","Chars.jl","Cosets.jl"]]
   println(io,"TSCHEVIE_HC_D_SOURCE "*hc_a_json(Dict("revision"=>revision,"schema"=>"chevie-harish-chandra-d-v1","sourceFiles"=>files)));flush(io)
   emit(args...;kwargs...)=begin println(io,"TSCHEVIE_HC_D "*hc_a_json(d_hc_record(args...;kwargs...)));flush(io);GC.gc() end
   for (family,o) in [(:so,0),(:spin,0),(:pso,0),(:halfspin,0),(:halfspin,1)]
@@ -124,7 +195,10 @@ function d_hc_export(io=stdout)
   end
   for family in [:so,:spin] emit(family,14,[0,1,2,3,5,6]) end
   for (family,o) in [(:so,0),(:spin,0),(:halfspin,0),(:halfspin,1)] emit(family,16,[0,1,2,3,4,5,7];orientation=o) end
-  emit(:so,8,[0,2,3];permutation=[4,2,1,3])
+  emit(:so,8,[0,1,3];permutation=[4,2,1,3])
   emit(:spin,12,[0,1,2,3,5];permutation=[3,6,2,5,1,4])
+  for selected in [[0,2,3],[1,2,3]] emit(:so,8,selected;permutation=[4,2,1,3]) end
+  for selected in [[0,2,3,4,5],[1,2,3,4,5]] emit(:spin,12,selected;permutation=[3,6,2,5,1,4]) end
+  for selected in [[0,2,3],[1,2,3]] emit(:so,8,selected;permutation=[2,4,3,1]) end
 end
 if !isdefined(Main,:d_hc_definitions_only) || !d_hc_definitions_only d_hc_export() end

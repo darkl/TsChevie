@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { productTuples } from './verify-products.mjs';
 import { forkRevision, forkUrl } from './verify.mjs';
 import { verifyClassicalHarishChandraCase } from './verify-classical-harish-chandra.mjs';
 
@@ -9,11 +10,21 @@ export function verifyDHarishChandraInventory(fixture) {
   assert.equal(fixture.source.url, forkUrl);
   assert.equal(fixture.source.license, 'MIT');
   assert.equal(fixture.polynomialSchema, 'chevie-exact-laurent-v1');
-  assert.equal(fixture.cases.length, 56);
+  assert.equal(fixture.cases.length, 62);
   assert.deepEqual(
     fixture.sourceFiles.map((f) => f.path),
-    ['src/Lusztig.jl', 'src/Uch.jl', 'src/Symbols.jl', 'src/tbl/weyld.jl', 'src/Chars.jl'],
+    [
+      'src/Lusztig.jl',
+      'src/Uch.jl',
+      'src/Symbols.jl',
+      'src/tbl/weyld.jl',
+      'src/Chars.jl',
+      'src/Cosets.jl',
+    ],
   );
+  const identity = (c) =>
+    JSON.stringify([c.family, c.parameters, c.orientation, c.permutation, c.leviSimpleRoots]);
+  assert.equal(new Set(fixture.cases.map(identity)).size, fixture.cases.length);
   assert(fixture.cases.every((c) => c.nativePrincipalAgrees === 1));
   assert.deepEqual([...new Set(fixture.cases.map((c) => c.classicalRank))].sort(), [0, 2, 3, 4, 6]);
   assert.deepEqual([...new Set(fixture.cases.map((c) => c.family))].sort(), [
@@ -25,18 +36,37 @@ export function verifyDHarishChandraInventory(fixture) {
     'spin',
   ]);
   assert(fixture.cases.some((c) => c.forkOrientation === 1));
-  assert.equal(fixture.cases.filter((c) => c.permutation !== null).length, 2);
+  assert.equal(fixture.cases.filter((c) => c.permutation !== null).length, 8);
 }
 
 export function verifyDHarishChandraCase(api, c) {
-  const counts = verifyClassicalHarishChandraCase(api, c);
-  const group = new api.RootDatum(c.simpleRoots, c.simpleCoroots, { rank: c.rank });
-  const table = api.harishChandraInduction(group, c.leviSimpleRoots);
-  assert.equal(table.forkOrientation, c.forkOrientation);
   assert.deepEqual(
-    table.targetCharacters.map((x) => [x.a, x.A]),
-    c.groupCharacters.map((x) => [x.a, x.A]),
+    c.induction,
+    c.nativeInduction.map((row) => c.nativeTargetCharacterOrder.map((j) => row[j])),
   );
+  const sourceInverse = c.nativeSourceCharacterAction.map((_, i) =>
+    c.nativeSourceCharacterAction.indexOf(i),
+  );
+  assert.deepEqual(
+    c.leviParameters,
+    sourceInverse.map((i) => c.nativeLeviParameters[i]),
+  );
+  const counts = verifyClassicalHarishChandraCase(api, c, (table) => {
+    assert.equal(table.forkOrientation, c.forkOrientation);
+    const tuples = productTuples(c.factorCharacters.map((factor) => factor.length));
+    assert.deepEqual(
+      table.sourceCharacters.map((x) => [x.a, x.A]),
+      tuples.map((tuple) =>
+        ['a', 'A'].map((field) =>
+          tuple.reduce((sum, j, i) => sum + c.factorCharacters[i][j][field], 0),
+        ),
+      ),
+    );
+    assert.deepEqual(
+      table.targetCharacters.map((x) => [x.a, x.A]),
+      c.groupCharacters.map((x) => [x.a, x.A]),
+    );
+  });
   return counts;
 }
 

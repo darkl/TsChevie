@@ -27,7 +27,7 @@ function parameter(value) {
   return { kind: 'partition', parts: value.parts };
 }
 
-export function verifyClassicalHarishChandraCase(api, c) {
+export function verifyClassicalHarishChandraCase(api, c, inspect) {
   const group = new api.RootDatum(c.simpleRoots, c.simpleCoroots, { rank: c.rank });
   const induction = api.harishChandraInduction(group, c.leviSimpleRoots);
   const restriction = api.harishChandraRestriction(group, c.leviSimpleRoots);
@@ -141,6 +141,7 @@ export function verifyClassicalHarishChandraCase(api, c) {
   assert(Object.isFrozen(induction) && Object.isFrozen(induction.scalar));
   assert(induction.scalar.every(Object.isFrozen));
   assert(Object.isFrozen(induction.classicalRoots));
+  inspect?.(induction);
   return {
     coefficients: 2 * induction.scalar.length * induction.columnNames.length,
     polynomials: induction.sourceCharacters.length * 3 + induction.targetCharacters.length * 2 + 1,
