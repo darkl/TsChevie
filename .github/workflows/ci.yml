@@ -27,9 +27,30 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run check:fast
+  exhaustive_gate:
+    timeout-minutes: 2
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !github.event.deleted
+    runs-on: ubuntu-latest
+    outputs:
+      should_run: ${{ steps.cadence.outputs.should_run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: cadence
+        run: node scripts/exhaustive-ci-gate.mjs
   exhaustive:
     timeout-minutes: 120
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'exhaustive'
+    needs: exhaustive_gate
+    # Explicit status handling lets manual dispatch run when the push-only gate is skipped.
+    if: >-
+      ${{ !cancelled() &&
+          ((github.event_name == 'workflow_dispatch' && inputs.suite == 'exhaustive') ||
+           (github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+            needs.exhaustive_gate.outputs.should_run == 'true')) }}
     runs-on: ubuntu-latest
     strategy:
       matrix:

@@ -144,8 +144,9 @@ Named functions have explicit parameter types; public APIs also have explicit
 return types. Private helpers and contextual callbacks use clear local inference.
 `npm run test:quality` checks source and emitted declarations. CI checks Node 22
 and 24, executes the documentation examples and tests an installed package.
-Default CI uses representative complete exact tables; the exhaustive suite is
-available through `workflow_dispatch` and `npm run check:full`. See the
+Default CI uses representative complete exact tables. Main pushes that cross a
+six-commit first-parent boundary also run the exhaustive suite, available anytime
+through `workflow_dispatch` and `npm run check:full`. See the
 [testing guide](docs/testing.md) for targeted provider tests and both entry points.
 
 Ordinary tests compare exact coefficients against committed fixtures without

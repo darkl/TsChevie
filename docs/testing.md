@@ -75,11 +75,24 @@ comparison with:
 npm run check:full
 ```
 
-This is the exhaustive CI entry point. In GitHub Actions choose **CI**,
+This is the exhaustive CI entry point. Main pushes also run it automatically
+when the first-parent commit count crosses a multiple of six. The gate compares
+the counts at the push event’s `before` and `after` commits: for example,
+11 → 12 and 11 → 19 each start one exhaustive Node 22/24 matrix, while
+12 → 17 starts none. Merged side-branch commits do not increment this count.
+The full-history checkout prevents shallow-history truncation; unavailable
+commits or a non-forward update fail the gate visibly. Pull requests and other
+branches keep the fast checks, with no automatic exhaustive run.
+
+In GitHub Actions choose **CI**,
 **Run workflow**, and the **exhaustive** suite. A manual **fast** suite is also available. GitHub documents
 [manual workflow dispatch](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch),
 including ref selection. Full validation is useful periodically and before a release;
 its higher-rank symbolic tables take substantially longer than the default checks.
+`test/exhaustive-ci-gate.test.ts` exercises the gate in a synthetic Git history
+with merges, single and multiple boundary crossings, branch creation/deletion,
+non-main events and invalid/incomplete history. The gate needs only Node and
+Git; it installs no packages and launches no Julia process.
 
 Individual commands remain available: `npm test` runs all unit tests,
 `npm run coverage` adds full coverage, `npm run test:fixtures` replays every
