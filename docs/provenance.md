@@ -473,3 +473,14 @@ fixtures retain the MIT source notices and canonical coefficient basis.
 The [independent comparison inventory](oracles.md#split-f₄-actual-values-in-bad-characteristic)
 records the electronic Marcelo–Shinoda source hash, label translations and
 regular phase identities and the direct Table 6.B/Remark 4.5 controls. No external paper or electronic character table is transplanted.
+
+Ree F₄ isogeny and class metadata use the same public MIT Chevie.jl pin,
+with the 1998–2001 Chevie Team notice from `weyl2f4.jl` and the 2025
+contributor notice. The integral isogeny is transported algebraically from
+`Cosets.jl`'s symmetric frame. Stable classes and induced closures reuse the
+existing split characteristic-two data; D₈ component Frobenius follows
+`Ucl.jl`/`weyl2f4.jl`. Generated fixtures retain source revision and exact
+integer/basis conventions. Independent checks enumerate the D₈ outer-action
+orbits and compare selected mathematical fusion facts from Himstedt–Huang;
+no paper or raw parabolic/ordinary character table is transplanted. See the
+[Ree oracle inventory](oracles.md#ree-f4-isogeny-and-class-metadata).

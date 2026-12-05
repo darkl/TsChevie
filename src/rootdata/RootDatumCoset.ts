@@ -18,6 +18,7 @@ import {
 } from '../algebra/Matrix.js';
 import { safeNumber } from '../algebra/Rational.js';
 import { RootDatum } from './RootDatum.js';
+import type { ReeFrobenius } from './ReeFrobenius.js';
 
 /**
  * A root datum and the normalized unscaled finite-order part of Frobenius.
@@ -205,9 +206,12 @@ export const reflection_coset = spets;
 
 /**
  * Return a function (rootIndex, power=1) applying the inverse-root-permutation convention.
- * The result delegates to RootDatumCoset.frobeniusRoot and validates its indices and powers.
+ * The result delegates to the normalized root-index operation and validates its indices and powers.
+ * For a Ree isogeny, root multipliers are retained separately by pullback(Q).
  * @example Frobenius(rootdatum("3D4"))(0); // 3
  */
-export function Frobenius(WF: RootDatumCoset): (root: number, power?: number) => number {
+export function Frobenius(
+  WF: RootDatumCoset | ReeFrobenius,
+): (root: number, power?: number) => number {
   return (root, power: number = 1) => WF.frobeniusRoot(root, power);
 }

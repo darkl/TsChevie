@@ -1788,8 +1788,7 @@ batch from an existing worker can instead be imported with
 The exporter checks both the source pin and overlay digests. Character records
 apply in every characteristic; actual-value fixtures in this section use
 generic good characteristic 0 or p=5,7,11. The following section records
-actual restrictions in characteristics 2 and 3. The Ree twist remains a
-separate coverage gap.
+actual restrictions in characteristics 2 and 3. The Ree twist's actual values remain a separate coverage gap.
 
 ## Split F₄ actual values in bad characteristic
 
@@ -1862,3 +1861,74 @@ npm run fixtures:f4-bad-values
 Set `CHEVIE_JULIA_PROJECT` as in the preceding section, or import an isolated
 completed export with
 `npm run fixtures:f4-bad-values -- --from f4-bad-values.ndjson`.
+
+## Ree F4 isogeny and class metadata
+
+`test/fixtures/oracles/ree-f4-class-metadata.json` uses public MIT Chevie.jl
+revision `a0a6890387c924be4e12cf6857c9ede87456be10`, `src/Cosets.jl`,
+`src/Ucl.jl`, `tbl/weylf4.jl` and `tbl/weyl2f4.jl`. The explicit exporter
+constructs no Green, ICC or actual-value matrix. It converts the symmetric
+source Frobenius to the crystallographic long,long,short,short frame using
+D=diag(1,1,√2,√2), giving J=D⁻¹(√2 F)D. Every basis inverse is computed over
+BigInt rationals; exact integer strings serialize full tJ pullbacks and group
+orders. Numeric source order controls use sqrt(BigInt(Q)) to retain precision.
+
+Five inputs cover the canonical and two reordered adjoint frames, the simply
+connected frame and an integral ambient shear. They contain 50 stable class
+records, 95 rational columns and 20 field queries at Q=2,8,32,128. All 35 full
+pullback matrices, through m=100 and Q=2²⁰¹, are compared entrywise. Tests
+also verify their squares, all reflection reversals, paired root/coroot
+multipliers, normalized root permutations and immutability.
+
+The source retains ten stable geometric classes at split indices
+`[0,2,3,7,9,10,13,14,15,17]`, with rational counts
+`[1,1,1,1,1,3,3,2,4,2]`. D₈ on F₄(a₂) is preserved geometrically. Its class
+permutation is `[0,3,2,1,4]` and character permutation `[4,1,2,3,0]`;
+preferred fixed-character indices are `[3,2,1]`. The F-coset classes have
+labels `'',1,121` and sizes 4,2,2. Tests independently enumerate the twisted
+orbits of D₈ under the reflection-swapping automorphism.
+
+[Brunat §3.6](https://arxiv.org/abs/math/0610476) independently identifies
+exactly ten stable geometric classes, with Shinoda labels x₀,x₃,x₄,x₉,x₁₅,
+x₁₆,x₁₇,x₂₄,x₂₉,x₃₁. Its component action is trivial on C₂,S₃,C₄ and
+nontrivial on D₈, giving nineteen rational classes for nonnegative m.
+The component sizes and Springer-fiber dimensions are independent regressions.
+
+[Himstedt–Huang, Tables A.3 and A.7](https://doi.org/10.1112/S1461157008000478)
+provide independent rational-fusion controls at Q≥8. Their parameter q² is
+our Q. In Table A.7 the three parabolic types c₁,₂₅,c₁,₂₆,c₁,₂₇ fuse into
+three distinct ambient types c₁,₁₀,c₁,₁₁,c₁,₁₂, with centralizers 2Q⁴,4Q⁴,4Q⁴.
+The four regular types c₁,₄₆,…,c₁,₄₉ fuse into c₁,₁₅,c₁,₁₇,c₁,₁₆,c₁,₁₈,
+with centralizer 4Q². The tests compare these packets and centralizer factors;
+individual equal-size phase names retain CHEVIE's preferred convention.
+Paper text, page images and the parabolic tables are kept outside Git.
+
+Q=2 retains the full group of order 35,942,400, compared with the
+[GAP table library](https://www.math.rwth-aachen.de/~Thomas.Breuer/ctbllib/ctbltoc/data/2F4%282%29%27.2.html).
+Its index-two Tits subgroup has order 17,971,200. The Julia class fixture
+retains 19 rational unipotent columns at this boundary; this count is separate
+from the ordinary table's total 29 conjugacy classes.
+The [CTblLib1.3.11 ordinary table](https://sources.debian.org/src/gap-ctbllib/1.3.11-1/data/ctotwis1.tbl/#L3074)
+adds a small-field mass control: the nineteen 2-power-order centralizers are
+`16,16,16,16,16,16,32,64,64,128,128,192,256,384,1280,1280,3072,20480,35942400`.
+Using the public full-group order, the sum of their class sizes is exactly2²⁴.
+This independently checks the class count and normalization; the class API
+retains its metadata scope and does not expose these as computed centralizer
+orders. The raw ordinary character table is kept out of the repository.
+
+Public Springer metadata requires a separate exact symmetric relative-Cartan
+boundary; the current fixture verifies class/closure/component descent.
+Green, ICC, character and actual-value APIs retain separate coverage entries.
+Class-only tests block Green factorization, and ordinary/installed tests read
+the committed exact fixture without starting Julia. The test-first checkpoint
+passed fixture integrity and strict ordinary coset validation and failed 12
+checks for the missing Ree constructor/provider before production changes.
+
+Generate explicitly with the pinned project or import a completed warm export:
+
+```sh
+npm run fixtures:ree-f4-classes -- --from ree-f4-class-metadata.ndjson
+```
+
+Set `CHEVIE_JULIA_PROJECT` as for the other metadata exporters to run the
+pinned Julia generation step directly.

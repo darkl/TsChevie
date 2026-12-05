@@ -39,3 +39,47 @@ it('reads Ree class metadata without building Green or ICC matrices', () => {
     vi.restoreAllMocks();
   }
 });
+
+it('rejects incompatible Ree lattices and malformed named constructors', () => {
+  expect(() => new api.ReeFrobenius(api.rootdatum('G2'))).toThrow(RangeError);
+  const W = api.rootdatum('F4');
+  const central = new api.RootDatum(
+    W.simpleroots.map((r) => [...r, 0]),
+    W.simplecoroots.map((r) => [...r, 0]),
+  );
+  expect(() => new api.ReeFrobenius(central)).toThrow(RangeError);
+  expect(() => api.rootdatum('2F4', 1)).toThrow(/expects 0 parameters/);
+  expect(() => api.Frobenius(api.rootdatum('2F4'))(0, 0.5)).toThrow(RangeError);
+});
+
+it('derives the three D8 twisted orbits from the outer automorphism', () => {
+  type D8 = readonly [rotation: number, reflection: number];
+  const elements: D8[] = Array.from({ length: 8 }, (_, i) => [i % 4, Math.floor(i / 4)]);
+  const modulo = (n: number): number => ((n % 4) + 4) % 4;
+  function product([k, e]: D8, [l, f]: D8): D8 {
+    let direction = 1;
+    if (e !== 0) {
+      direction = -1;
+    }
+    return [modulo(k + direction * l), (e + f) % 2];
+  }
+  function inverse([k, e]: D8): D8 {
+    if (e === 0) {
+      return [modulo(-k), 0];
+    }
+    return [k, e];
+  }
+  const action = ([k, e]: D8): D8 => [modulo(-k - e), e];
+  const representatives: D8[] = [
+    [0, 0],
+    [0, 1],
+    [1, 1],
+  ];
+  const orbits = representatives.map(
+    (x) => new Set(elements.map((g) => product(product(g, x), inverse(action(g))).join(','))),
+  );
+  const uc = api.unipotentClasses(api.rootdatum('2F4'));
+  const data = uc.classes.find((c) => c.name === 'F4(a2)')!.componentFrobenius!;
+  expect(orbits.map((x) => x.size)).toEqual(data.twistedClassSizes);
+  expect(new Set(orbits.flatMap((x) => [...x])).size).toBe(8);
+});

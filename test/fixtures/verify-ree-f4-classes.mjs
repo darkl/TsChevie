@@ -102,6 +102,12 @@ export function verifyReeF4Frobenius(api, entry) {
       image,
       f.W.roots[f.phi[r]].map((x) => BigInt(x) * BigInt(f.rootMultipliers[r])),
     );
+    const dual = base[0].map((_, j) => base.map((row) => row[j]));
+    const corootImage = multiply([f.W.coroots[r].map(BigInt)], dual)[0];
+    assert.deepEqual(
+      corootImage,
+      f.W.coroots[f.phi[r]].map((x) => BigInt(x) * BigInt(f.rootMultipliers[f.phi[r]])),
+    );
     assert.equal(f.phi[f.phi[r]], r);
     assert.equal(f.rootMultipliers[r] * f.rootMultipliers[f.phi[r]], 2);
     assert.equal(api.Frobenius(f)(r), f.phi[r]);
@@ -165,6 +171,22 @@ export function verifyReeF4Classes(api, entry) {
 export function verifyReeF4Fusion(api) {
   const f = api.rootdatum('2F4');
   const uc = api.unipotentClasses(f);
+  // Brunat, math/0610476, Section3.6 and Table9, in native geometric order.
+  assert.deepEqual(
+    uc.classes.map((c) => [c.name, c.dimBu, c.componentGroupOrder]),
+    [
+      ['1', 24, 1],
+      ['~A1', 13, 1],
+      ['A1+~A1', 10, 1],
+      ['~A2+A1', 6, 1],
+      ['C3(a1)', 5, 1],
+      ['F4(a3)', 4, 6],
+      ['F4(a2)', 2, 8],
+      ['F4(a1)', 1, 2],
+      ['F4', 0, 4],
+      ['(B2)2', 8, 2],
+    ],
+  );
   const c = uc.classes.findIndex((c) => c.name === 'F4(a2)');
   const regular = uc.classes.findIndex((c) => c.name === 'F4');
   for (const Q of [8, 32, 128]) {
@@ -179,15 +201,27 @@ export function verifyReeF4Fusion(api) {
       centralizerFactors.map((n) => n * BigInt(Q) ** 4n),
       [2n, 4n, 4n].map((n) => n * BigInt(Q) ** 4n),
     );
+    const exponent = BigInt((f.W.rank + 2 * uc.classes[regular].dimBu) / 2);
     assert.equal(
-      BigInt(uc.classes[regular].componentGroupOrder) * BigInt(Q) ** 2n,
+      BigInt(uc.classes[regular].componentGroupOrder) * BigInt(Q) ** exponent,
       4n * BigInt(Q) ** 2n,
     );
   }
   // The full Ree group at Q=2 is the index-two extension of the Tits group.
   assert.equal(f.groupOrder(2), 35942400n);
   assert.notEqual(f.groupOrder(2), 17971200n);
-  assert.equal(uc.rationalClassNamesAt(2).length, 19);
+  // GAP CTblLib1.3.11, ctotwis1.tbl: full 2F4(2)'.2, 2-power-order columns.
+  // Use centralizer facts without importing the upstream character table.
+  const centralizers = [
+    16, 16, 16, 16, 16, 16, 32, 64, 64, 128, 128, 192, 256, 384, 1280, 1280, 3072, 20480, 35942400,
+  ].map(BigInt);
+  assert.equal(uc.rationalClassNamesAt(2).length, centralizers.length);
+  let unipotentCount = 0n;
+  for (const centralizer of centralizers) {
+    assert.equal(f.groupOrder(2) % centralizer, 0n);
+    unipotentCount += f.groupOrder(2) / centralizer;
+  }
+  assert.equal(unipotentCount, 2n ** 24n);
 }
 
 export function verifyReeF4Fixtures(api) {

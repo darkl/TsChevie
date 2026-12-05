@@ -20,6 +20,8 @@ import { typeDProvider } from './TypeDProvider.js';
 import { typeAProvider } from './TypeAProvider.js';
 import { G2UnipotentFamily } from './G2Provider.js';
 import { F4UnipotentFamily } from './F4Provider.js';
+import { ReeF4UnipotentFamily } from './ReeF4Provider.js';
+import { ReeFrobenius } from '../rootdata/ReeFrobenius.js';
 import { G2Characteristic2UnipotentFamily } from './G2Characteristic2Provider.js';
 import { G2Characteristic3UnipotentFamily } from './G2Characteristic3Provider.js';
 import type {
@@ -30,7 +32,12 @@ import type {
   SpringerSeries,
   ValueRowParameters,
 } from './UnipotentFamily.js';
-export type { UnipotentClass, SpringerSeries, CentralCharacterValue } from './UnipotentFamily.js';
+export type {
+  UnipotentClass,
+  SpringerSeries,
+  CentralCharacterValue,
+  ComponentFrobenius,
+} from './UnipotentFamily.js';
 
 type ScalarPolynomial = ValuePolynomial | CyclotomicLaurentPolynomial;
 type Family = UnipotentFamily<ScalarPolynomial>;
@@ -63,6 +70,10 @@ const cosetFamilyFactories: ReadonlyMap<string, FamilyFactory> = new Map([
   ['D', typeDProvider],
 ]);
 
+const reeFamilyFactories: ReadonlyMap<string, (frobenius: ReeFrobenius) => Family> = new Map([
+  ['F', (frobenius) => new ReeF4UnipotentFamily(frobenius)],
+]);
+
 const providers = new WeakMap<UnipotentClasses, Family>();
 
 /**
@@ -78,6 +89,7 @@ const providers = new WeakMap<UnipotentClasses, Family>();
  * the full input datum and ambient Frobenius remain on this class record.
  * Order-two and triality D twists retain stable geometric classes and include
  * characteristic-two Springer data. Each getter documents its available metadata.
+ * Ree F4 supplies ten stable geometric classes and nineteen rational classes through a separate integral isogeny.
  * Split F4 supplies characteristic-specific named classes, component groups, closures
  * and all generalized Springer series, including relative B2 in characteristic two.
  * Use unipotentClasses to reuse cached records; class queries use the family
@@ -90,6 +102,8 @@ export class UnipotentClasses {
   readonly group: RootDatum;
   /** Original normalized Frobenius coset when class metadata was requested for a supported twist. */
   readonly coset?: RootDatumCoset;
+  /** Original exceptional Ree isogeny; its full integral pullback is separate from ordinary cosets. */
+  readonly frobeniusIsogeny?: ReeFrobenius;
   /**
    * The defining prime p in q=p^f, or 0 for generic-characteristic data.
    */
@@ -104,20 +118,32 @@ export class UnipotentClasses {
    * characteristic is a prime, or 0 for the generic characteristic of the family.
    * In G2, specify 2 or 3 to select the corresponding bad-characteristic classes.
    * F4 uses generic good data at 0 and characteristic-specific classes and components at p=2,3.
+   * A Ree isogeny selects characteristic two automatically and retains its F-twisted components.
    * Type A component groups use the prime-to-characteristic part of the center.
    * @throws RangeError for unsupported families, isogeny forms, or characteristics.
    */
-  constructor(input: RootDatum | RootDatumCoset, characteristic: number = 0) {
+  constructor(input: RootDatum | RootDatumCoset | ReeFrobenius, characteristic: number = 0) {
     let coset: RootDatumCoset | undefined;
+    let ree: ReeFrobenius | undefined;
     let group = input;
 
     if (input instanceof RootDatumCoset) {
       coset = input;
       group = input.W;
+    } else if (input instanceof ReeFrobenius) {
+      if (characteristic !== 0 && characteristic !== 2) {
+        throw new RangeError('Ree F4 requires characteristic two');
+      }
+
+      characteristic = 2;
+      ree = input;
+      group = input.W;
     }
 
     if (!(group instanceof RootDatum)) {
-      throw new RangeError('Class metadata requires a root datum or supported Frobenius coset');
+      throw new RangeError(
+        'Class metadata requires a root datum, supported Frobenius coset or Ree isogeny',
+      );
     }
 
     validateCharacteristic(characteristic);
@@ -137,7 +163,19 @@ export class UnipotentClasses {
       );
     }
 
-    const provider = createFamily(group, characteristic, coset);
+    let provider: Family;
+
+    if (ree !== undefined) {
+      const create = reeFamilyFactories.get(component.type);
+      if (create === undefined) {
+        throw new RangeError('Ree class metadata requires a supported exceptional isogeny');
+      }
+
+      provider = create(ree);
+      this.frobeniusIsogeny = ree;
+    } else {
+      provider = createFamily(group, characteristic, coset);
+    }
 
     providers.set(this, provider);
     this.group = group;
@@ -292,7 +330,7 @@ export class UnipotentClasses {
   }
 
   /**
-   * Rational class indices [geometric class, component representative] for split/unitary A, supported B/C/D and split F4.
+   * Rational class indices [geometric class, component representative] for split/unitary A, supported B/C/D and split/Ree F4.
    * Type A uses formal q=1; rationalClassesAt(q) selects a finite-field quotient.
    * Unitary representatives are powers in C_a/2C_a, retaining the full geometric C_a.
    * Twisted inputs retain Frobenius-stable geometric supports. When Frobenius acts
@@ -300,8 +338,9 @@ export class UnipotentClasses {
    * second index selects a representative of an F-twisted component class.
    * Spin/half-spin providers retain full geometric Clifford component indices at every odd field.
    * B/C/D indices address classes and their ordinary componentClassNames; type-A quotient
-   * labels are supplied by rationalClassNames. F4 retains its declared component labels,
-   * with the identity component class unsuffixed.
+   * labels are supplied by rationalClassNames. Split F4 retains its declared ordinary component labels.
+   * Ree F4(a2) indices enumerate componentFrobenius.twistedClassNames while its geometric
+   * componentClassNames retains all five D8 classes. The first rational column is unsuffixed.
    * @throws RangeError for G2 or other forms whose rational-class
    * metadata is unavailable.
    */
@@ -321,7 +360,7 @@ export class UnipotentClasses {
   /**
    * Number of rational unipotent classes over F_q in each geometric class.
    * Available for split/unitary type A, triality and odd-characteristic Spin/half-spin, including order-two
-   * Spin twists, and split F4. The result is parallel to classes and counts F-twisted
+   * Spin twists, and split/Ree F4. The result is parallel to classes and counts F-twisted
    * conjugacy classes in the full geometric component groups.
    * q is a prime power within the safe integer range, compatible with the recorded
    * characteristic. Spin/half-spin requires odd q; triality retains its selected
@@ -346,6 +385,7 @@ export class UnipotentClasses {
    * Labels parallel to rationalClasses, with component suffixes distinguishing the retained rational classes.
    * These labels follow the same component and class order as the checked CHEVIE metadata.
    * Split/unitary A uses formal q=1; rationalClassNamesAt(q) selects finite-field quotient labels.
+   * Ree F4 uses preferred F-coset class names on D8; componentFrobenius retains the geometric indices.
    * Available for the same forms as rationalClasses.
    * @throws RangeError when this family lacks checked rational-class metadata.
    */
@@ -361,17 +401,20 @@ export class UnipotentClasses {
 }
 
 /**
- * A root datum, a supported Frobenius coset, a Coxeter group's adjoint datum, or classes with a fixed characteristic.
+ * A root datum, supported Frobenius coset or Ree isogeny, Coxeter group datum, or fixed-characteristic classes.
  */
-export type ValueInput = RootDatum | RootDatumCoset | Coxeter | UnipotentClasses;
-const classCache = new WeakMap<RootDatum | RootDatumCoset, Map<number, UnipotentClasses>>();
+export type ValueInput = RootDatum | RootDatumCoset | ReeFrobenius | Coxeter | UnipotentClasses;
+const classCache = new WeakMap<
+  RootDatum | RootDatumCoset | ReeFrobenius,
+  Map<number, UnipotentClasses>
+>();
 
 /**
- * Return cached unipotent classes for a supported split group, unitary group, type D coset or torus.
+ * Return cached classes for supported split, unitary, type D and Ree F4 inputs or a torus.
  * A Coxeter input uses its adjoint root datum. characteristic is a prime or 0 for generic data.
  * Component-group orders depend on the full isogeny form and, in type A, on characteristic.
  * A twisted input retains Frobenius-stable geometric classes and preserves its full coset.
- * Pass the defining prime p for a field of size q=p^f.
+ * Pass the defining prime p for a field of size q=p^f. Ree F4 fixes p=2 and uses field sizes Q=2^(2m+1).
  * The result is immutable and cached by input object identity and characteristic.
  * Each metadata getter documents its supported forms and characteristics.
  * Class queries obtain metadata independently of Green and unipotent table construction.
@@ -380,19 +423,24 @@ const classCache = new WeakMap<RootDatum | RootDatumCoset, Map<number, Unipotent
  * @example unipotentClasses(rootdatum("F4"), 5).rationalClassNames.length; // 26
  * @example unipotentClasses(rootdatum("F4"), 3).rationalClassNames.length; // 28
  * @example unipotentClasses(rootdatum("F4"), 2).rationalClassNamesAt(4).length; // 35
+ * @example unipotentClasses(rootdatum("2F4")).rationalClassNamesAt(8).length; // 19
  * @example unipotentClasses(rootdatum("spin", 14), 3).classes.find(c => c.dimBu === 0)?.componentGroupInvariantFactors; // [4]
  * @example unipotentClasses(rootdatum("sl", 6), 2).classes.at(-1)?.componentGroupOrder; // 3
  */
 export function unipotentClasses(
-  group: RootDatum | RootDatumCoset | Coxeter,
+  group: RootDatum | RootDatumCoset | ReeFrobenius | Coxeter,
   characteristic: number = 0,
 ): UnipotentClasses {
-  let datum: RootDatum | RootDatumCoset;
+  let datum: RootDatum | RootDatumCoset | ReeFrobenius;
 
   if (group instanceof Coxeter) {
     datum = group.datum;
   } else {
     datum = group;
+  }
+
+  if (datum instanceof ReeFrobenius && characteristic === 0) {
+    characteristic = 2;
   }
 
   let records = classCache.get(datum);
@@ -483,6 +531,7 @@ interface ValueTableLabels extends ValueRowParameters {
   readonly columnPartitions: Matrix;
   /**
    * Zero-based [geometric class, component representative] pairs; twisted forms use F-twisted classes.
+   * Ree component indices enumerate the coset classes in componentFrobenius.twistedClassNames.
    * Spin D retains indices in the full geometric component, so a field branch can select 0 and 2.
    */
   readonly classes: readonly (readonly [geometricClass: number, componentRepresentative: number])[];

@@ -14,3 +14,6 @@ export { IntegerLattice } from '../algebra/IntegerLattice.js';
 export type { LatticeQuotient } from '../algebra/IntegerLattice.js';
 export { Rational } from '../algebra/Rational.js';
 export type { Matrix, RationalMatrix } from '../algebra/Matrix.js';
+
+export { ReeFrobenius } from './ReeFrobenius.js';
+export type { ReePullbackMatrix } from './ReeFrobenius.js';

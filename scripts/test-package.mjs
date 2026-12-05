@@ -177,6 +177,20 @@ assert.deepEqual(unitaryCharacters.harishChandraSeries.map(s=>s.characterIndices
 assert.equal(unitaryCharacters.almostHarishChandraSeries[0].relativeRank,9);
 assert.equal(unitaryCharacters.characters.find(c=>c.name==='^2A9').frobeniusEigenvalue.order,2);
 assert.equal(unitaryCharacters.coset.W,unitaryCharacters.group);
+const ree=data.rootdatum('2F4');
+assert(ree instanceof api.ReeFrobenius);
+assert.equal(ree.groupOrder(2),35942400n);
+assert.equal(ree.pullback(2n**201n)[0][3],2n**101n);
+const reeClasses=values.unipotentClasses(ree);
+assert.equal(reeClasses.frobeniusIsogeny,ree);
+assert.equal(reeClasses.characteristic,2);
+assert.equal(reeClasses.classes.length,10);
+assert.equal(reeClasses.rationalClassNamesAt(8).length,19);
+assert.deepEqual(reeClasses.classes[6].componentFrobenius.twistedClassSizes,[4,2,2]);
+assert.equal(values.unipotentClasses(ree,2),reeClasses);
+assert.throws(()=>data.spets(ree.W,ree.J));
+assert.throws(()=>reeClasses.rationalClassNamesAt(4),/Ree F4/);
+assert.throws(()=>values.greenTable(reeClasses),/Ree F4/);
 const f4Characters=values.unipotentCharacters(new core.Coxeter('F',4));
 assert.equal(f4Characters.characters.length,37);
 assert.deepEqual(f4Characters.harishChandraSeries.map(s=>s.characterIndices.length),[25,5,1,1,1,1,1,1,1]);
@@ -387,6 +401,19 @@ import { cartanmat } from 'tschevie/coxeter';
 import { RootDatum, type RootDatumCoset } from 'tschevie/rootdata';
 import { greenTable, unipotentValues, type SpringerSeries, type CentralCharacterValue, type ValuePolynomial, type ValueTableOptions, type SymbolicValueTable, Cyclotomic3, CyclotomicLaurentPolynomial, zeta3, unipotentClasses, cyclotomicGreenTable, cyclotomicUnipotentValues, type CyclotomicNumericValueTable, type CyclotomicSymbolicValueTable } from 'tschevie/unipotent';
 
+const ree:import('tschevie/rootdata').ReeFrobenius=rootdatum('2F4');
+const reePullback:import('tschevie').ReePullbackMatrix=ree.pullback(2n**201n);
+const reeInteger:bigint=reePullback[0][3];
+const reeClasses:import('tschevie/unipotent').UnipotentClasses=unipotentClasses(ree);
+const reeComponent:import('tschevie').ComponentFrobenius|undefined=reeClasses.classes[6].componentFrobenius;
+const retainedRee:import('tschevie/rootdata').ReeFrobenius|undefined=reeClasses.frobeniusIsogeny;
+const ordinaryReeCoset:RootDatumCoset|undefined=reeClasses.coset;
+// @ts-expect-error A Ree isogeny has an integral pullback and a separate type from an ordinary automorphism coset.
+const wrongReeCoset:RootDatumCoset=ree;
+// @ts-expect-error Pullback entries retain bigint precision.
+const wrongReeNumber:number=reeInteger;
+// @ts-expect-error Exact pullback rows are immutable.
+reePullback[0].push(1n);
 const f4Options:import('tschevie').ExactValueTableOptions={exact:true};
 const f4Actual:import('tschevie/unipotent').ExactSymbolicValueTable=unipotentValues(unipotentClasses(rootdatum('F4'),2),f4Options);
 const f4Polynomial:import('tschevie').CyclotomicHalfPolynomial=f4Actual.scalar[0][0];

@@ -342,3 +342,19 @@ cyclotomic coefficients. Both installed-fixture entry points run the complete
 new fixture, with no Julia dependency. See the
 [oracle inventory](oracles.md#split-f₄-actual-values-in-bad-characteristic)
 for independent comparison scope and explicit fixture generation.
+
+## Ree F4 class metadata
+
+`npx vitest run test/ree-f4-classes.test.ts` checks five exact paired frames,
+field-aware geometry/labels, the full Q=2 group and arbitrary bigint
+isogeny pullbacks through m=100. Every pullback squares to QI and reverses
+reflections. All normalized root and paired-coroot images are checked.
+Independent D₈ enumeration and the Himstedt–Huang fusion packets distinguish
+three twisted component classes from five ordinary geometric classes.
+
+Ordinary coset rejection tests preserve its strict unimodular paired-root
+validation. Class-only tests block Green factorization. Both installed-fixture
+entry points run the same exact assertions; public root and unipotent
+subpaths verify the isogeny type and readonly bigint declarations.
+[Fixture regeneration](oracles.md#ree-f4-isogeny-and-class-metadata) is an
+explicit pinned Julia step; routine checks need no Julia.

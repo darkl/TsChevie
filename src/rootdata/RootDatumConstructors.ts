@@ -16,11 +16,12 @@ import { gcd, safeNumber } from '../algebra/Rational.js';
 import { cartanmat } from '../coxeter/CartanFamilies.js';
 import { RootDatum, coxgroup, intermediateGroup, type RootDatumOptions } from './RootDatum.js';
 import { RootDatumCoset, spets } from './RootDatumCoset.js';
+import { ReeFrobenius } from './ReeFrobenius.js';
 
 type RootDatumArgument = number | Matrix | RootDatumOptions | undefined;
 
 type SplitFactory = (...args: number[]) => RootDatum;
-type TwistedFactory = (...args: number[]) => RootDatum | RootDatumCoset;
+type TwistedFactory = (...args: number[]) => RootDatum | RootDatumCoset | ReeFrobenius;
 /**
  * Names of supported split isogeny forms; classical parameters are natural-module dimensions.
  */
@@ -69,7 +70,8 @@ export type TwistedRootDatumName =
   | '3D4sc'
   | '2E6'
   | '2E6sc'
-  | '2CE6';
+  | '2CE6'
+  | '2F4';
 
 function dimension(n: number, min: number = 1): number {
   if (!Number.isSafeInteger(n) || n < min) {
@@ -339,6 +341,7 @@ const reverse = (n: number) => Array.from({ length: n }, (_, i) => n - 1 - i);
 
 const e6Twist = [5, 1, 4, 3, 2, 0];
 const twisted: Record<TwistedRootDatumName, TwistedFactory> = {
+  '2F4': () => new ReeFrobenius(),
   u: (n) => {
     const w = split.gl(n);
 
@@ -487,13 +490,20 @@ export function rootdatum(name: 'psu', dimension: 2): RootDatum;
 export function rootdatum(name: '2A' | 'psu', parameter: number): RootDatum | RootDatumCoset;
 
 /**
+ * Construct the exceptional characteristic-two F4 Frobenius isogeny.
+ * Its pullback(Q) is integral for Q=2^(2m+1); groupOrder(2) retains the full Ree group.
+ * @example rootdatum("2F4").groupOrder(2); // 35942400n
+ */
+export function rootdatum(name: '2F4'): ReeFrobenius;
+
+/**
  * Construct a supported twisted form with its normalized finite-order Frobenius action.
  * Classical dimensions must satisfy the named family's parity restrictions.
  * gspin- swaps the two D spin nodes and fixes the central character subspace.
  * @throws RangeError for unsupported names, dimensions or parameter counts.
  */
 export function rootdatum(
-  name: Exclude<TwistedRootDatumName, '2A' | 'psu'>,
+  name: Exclude<TwistedRootDatumName, '2A' | 'psu' | '2F4'>,
   ...parameters: number[]
 ): RootDatumCoset;
 
@@ -502,7 +512,10 @@ export function rootdatum(
  * Use a literal supported name for a narrower return type.
  * @throws RangeError for an unknown name or invalid parameters.
  */
-export function rootdatum(name: string, ...parameters: number[]): RootDatum | RootDatumCoset;
+export function rootdatum(
+  name: string,
+  ...parameters: number[]
+): RootDatum | RootDatumCoset | ReeFrobenius;
 
 /**
  * Construct the adjoint root datum (I,C) from an integral finite Cartan matrix C.
@@ -525,7 +538,7 @@ export function rootdatum(
 export function rootdatum(
   first: string | Matrix,
   ...args: RootDatumArgument[]
-): RootDatum | RootDatumCoset {
+): RootDatum | RootDatumCoset | ReeFrobenius {
   if (typeof first !== 'string') {
     if (args.length === 0) {
       return new RootDatum(identity(first.length), first);

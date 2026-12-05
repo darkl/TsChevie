@@ -324,6 +324,48 @@ The rational count 35 is independently confirmed by
 Shinoda's Theorem 2.1. The [oracle inventory](oracles.md#split-f₄-class-metadata-in-bad-characteristic)
 records the exact component coefficients and every finite-field branch.
 
+## Ree F4 classes
+
+```js
+import { rootdatum, unipotentClasses } from 'tschevie';
+
+const ree = rootdatum('2F4');
+const uc = unipotentClasses(ree);
+const component = uc.classes.find((c) => c.name === 'F4(a2)');
+console.log(uc.characteristic, uc.classes.length, uc.rationalClassNamesAt(8).length);
+if (component?.componentFrobenius !== undefined) {
+  console.log(component.componentGroupOrder);
+  console.log(component.componentFrobenius.twistedClassNames.join(', '));
+  console.log(component.componentFrobenius.stableCharacterIndices.join(', '));
+}
+```
+
+```text
+2 10 19
+8
+, 1, 121
+3, 2, 1
+```
+
+A Ree input selects characteristic two automatically. The ten stable geometric
+records reuse split characteristic-two F₄ data; the closure covers are induced
+on those stable classes. The record retains the original integral root datum
+in `group` and the exceptional isogeny in `frobeniusIsogeny`. Field-aware
+queries accept Q=2^(2m+1), including Q=2 for the full Ree group.
+
+F₄(a₂) retains its full geometric component D₈ and all five ordinary component
+class/character labels. Its outer Frobenius swaps the two reflections, giving
+three twisted component classes of sizes 4,2,2. `componentFrobenius` records
+the ordinary class and character permutations, preferred fixed-character
+indices and twisted class labels. `rationalClasses` uses indices 0,1,2 in that
+coset list; these are separate from the five ordinary geometric indices.
+The regular component remains C₄ with four rational classes. In native class
+order the rational counts are `1,1,1,1,1,3,3,2,4,2`.
+
+The [oracle inventory](oracles.md#ree-f4-isogeny-and-class-metadata) records
+exact source conventions and the independent Himstedt–Huang fusion checks.
+The coverage matrix tracks Springer and table capabilities separately.
+
 ## Coverage matrix
 
 Classical algorithms are rank-general; their tested ranks are validation ranges. Existing
@@ -369,18 +411,19 @@ lattice/Frobenius have separate coverage. See the
 
 Near-term oracle entries remain separate for each nonsplit family and API:
 
-| Family         | UnipotentClasses                                                                                              | UnipotentCharacters                                                  | ICCTable                                                 | Oracle status                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| -------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ²G₂ (Ree)      | Pending                                                                                                       | Pending                                                              | Pending                                                  | Defining characteristic, smallest fields and Springer series need distinct fixtures                                                                                                                                                                                                                                                                                                                                                                         |
-| ²B₂ (Suzuki)   | Pending                                                                                                       | Pending                                                              | Pending                                                  | Defining characteristic and small-field boundaries need distinct fixtures                                                                                                                                                                                                                                                                                                                                                                                   |
-| ³D₄ (triality) | Stable records, Springer, closure, rational labels and counts; simply connected geometric components retained | Exact records, actual/almost series and Fourier families implemented | All Springer-series transitions and pairings implemented | ICC: 24 complete inputs/30 series, all three forms, both graph orientations and p=0,2,3,5; geometric V₄ pullbacks, independent principal Ω and cuspidal q⁸ controls; 17 complete class/value records in p=0,2,3,5, both triality orientations and both column modes; full C₂×C₂ geometric groups and F-twisted descent checked separately; six standalone character fixtures cover all three forms and both graph orientations, with q=2,3,4,5,8,9 controls |
+| Family         | UnipotentClasses                                                                                                                | UnipotentCharacters                                                  | ICCTable                                                 | Oracle status                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ²G₂ (Ree)      | Pending                                                                                                                         | Pending                                                              | Pending                                                  | Defining characteristic, smallest fields and Springer series need distinct fixtures                                                                                                                                                                                                                                                                                                                                                                         |
+| ²B₂ (Suzuki)   | Pending                                                                                                                         | Pending                                                              | Pending                                                  | Defining characteristic and small-field boundaries need distinct fixtures                                                                                                                                                                                                                                                                                                                                                                                   |
+| ²F₄ (Ree)      | Ten stable geometric records, induced closures and nineteen rational classes; geometric D₈ with three twisted component classes | Pending                                                              | Pending                                                  | Five exact paired frames and four Ree fields, integral bigint pullbacks through m=100, component-action enumeration, parabolic fusion packets and the full Q=2 group. Relative Springer metadata and value tables remain separate capabilities.                                                                                                                                                                                                             |
+| ³D₄ (triality) | Stable records, Springer, closure, rational labels and counts; simply connected geometric components retained                   | Exact records, actual/almost series and Fourier families implemented | All Springer-series transitions and pairings implemented | ICC: 24 complete inputs/30 series, all three forms, both graph orientations and p=0,2,3,5; geometric V₄ pullbacks, independent principal Ω and cuspidal q⁸ controls; 17 complete class/value records in p=0,2,3,5, both triality orientations and both column modes; full C₂×C₂ geometric groups and F-twisted descent checked separately; six standalone character fixtures cover all three forms and both graph orientations, with q=2,3,4,5,8,9 controls |
 
 Each twisted family has its own oracle coverage. Completing the classical milestone
 requires verification of every requested isogeny, disconnected form, characteristic
 and Frobenius branch across all three APIs. Split F₄ metadata, Green and ICC
 coverage is recorded separately above, together with its standalone character
-records and good-characteristic actual values. Its p=2,3 actual restrictions
-and Ree twist have separate pending entries. E₆, E₇, E₈ and
+records and actual values in all characteristics. Ree class metadata and its
+remaining Springer/character/table capabilities have separate entries. E₆, E₇, E₈ and
 their twists remain long-term backlog after the classical milestone.
 
 The existing `gpin` constructor follows CHEVIE's paired matrices. In even

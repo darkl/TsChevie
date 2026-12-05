@@ -84,6 +84,12 @@ import {
 
 const checks = [
   {
+    name: 'ree-f4-classes',
+    source: `import * as reeAPI from 'tschevie';
+import { verifyReeF4Fixtures } from './fixtures/verify-ree-f4-classes.mjs';
+console.log('Installed Ree F4 class metadata passed: ' + JSON.stringify(verifyReeF4Fixtures(reeAPI)));`,
+  },
+  {
     name: 'f4-bad-values',
     source: `import * as f4ValueAPI from 'tschevie';
 import { verifyF4BadValueFixtures } from './fixtures/verify-f4-bad-values.mjs';

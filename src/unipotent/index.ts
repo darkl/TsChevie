@@ -11,6 +11,7 @@ export {
 } from './UnipotentValues.js';
 export type {
   UnipotentClass,
+  ComponentFrobenius,
   SpringerSeries,
   CentralCharacterValue,
   ValueInput,

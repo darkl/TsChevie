@@ -15,6 +15,7 @@ sources and fixture regeneration.
 | Split F₄, bad Green/ICC             | Defining characteristic 3 or2; exact C₃/C₄ coefficients, all 4/7 Springer blocks, paired-root frames and split central tori                                                                          | Twelve complete inputs, 66 ICC series, 47,580 polynomials/155,940 coefficients in both Green conventions and P/L/omega; independent ordinary Green comparisons of 700/875 entries, with explicit D₈ cycle alignment                                                                       |
 | Split F₄ characters and good values | Standalone 37-character catalog in every characteristic; actual unipotent restrictions for p > 3 or generic 0, preserving all 26 rational columns and the nonuniform S₄ sign                         | Six full character inputs: 222 records, 444 degree/fake polynomials and 2,724 coefficients; nine full actual-value inputs: 17,550 polynomials and 33,714 coefficients in both column conventions. Geck §§7.8–7.9/Table 7.1 independently fixes the positive q⁶ sign and five F₄[i] values |
 | Split F₄, bad actual values         | All 37 actual rows in characteristic 3 or 2, with 28 or 35 rational columns, exact Q(ζ₃)/Q(i) coefficients and paired-frame transport                                                                | Twelve complete inputs, 28,350 polynomials/52,374 coefficients in both column conventions; independent characteristic-two electronic Marcelo–Shinoda comparison, all 111 regular Table 6.B entries and its Remark 4.5 reduction for the other 925, plus exact C₃/C₄ phase controls.       |
+| Ree F₄ isogeny and classes          | Integral pullback at Q=2^(2m+1), exact full-group order, paired frames and stable class/closure/component descent                                                                                    | Five Julia frames: 50 geometric records, 95 rational columns, 20 field branches and 35 bigint pullbacks through m=100; strict ordinary cosets, D₈ enumeration and independent parabolic fusion checks. See the oracle inventory for capability scope.                                     |
 | Split A class metadata              | Rank-general GL/PGL/SL, intermediate quotients and split-root central extensions, all characteristics; geometric and stable Springer series, dominance covers and field-aware cyclic rational labels | 92 inputs through degree 12, 1,815 geometric records, 230 formal series and 314 field branches; SL₃(F₇), SL₄/μ₂, SL₄(F₃) generator powers, defining-prime removal, paired lattices, reordered roots and central inversion                                                                 |
 | Split A ICC matrices                | Rank-general split A across isogenies and central tori, every characteristic; geometric/stable Springer catalogs, exact P/L/omega and central-character metadata                                     | 30 connected-center cases plus 50 central-series cases (157 series) through degree 12; full coefficient fixtures, A₁ shifts, defining-characteristic branches, paired lattices, reordered roots and ambient Frobenius                                                                     |
 | Connected-center A values           | Rank-general split GL/PGL and connected-center extensions; symbolic q, exact finite-field values and class sizes                                                                                     | 112 baseline cases plus six GL9/PGL10 cases; 1,062 installed comparisons, including 16,200 higher-degree entries                                                                                                                                                                          |
@@ -584,7 +585,8 @@ simply connected data use `(transpose(C), I)`.
 Supported split names are `gl, sl, pgl, sp, csp, psp, so, pso, spin, gspin, gpin, cso,
 halfspin, tgl, slmod, E6, E7, E8, E6sc, E7sc, CE6, CE7, F4, G2`. Twisted names
 are `u, su, psu, 2A, 2D, so-, pso-, spin-, gspin-, gpin-, 3gpin8, 3D4, triality,
-3D4sc, 2E6, 2E6sc, 2CE6`. Named CHEVIE data retain their live oracle coverage;
+3D4sc, 2E6, 2E6sc, 2CE6, 2F4`. The exceptional `2F4` constructor returns a
+`ReeFrobenius`; ordinary twists retain `RootDatumCoset`. Named CHEVIE data retain their live oracle coverage;
 `gspin` and `gspin-` have explicit paired-matrix oracles at the pinned revision.
 CHEVIE returns a split datum for `2A` of rank 1 and `psu` of dimension 2;
 the corresponding TypeScript overloads retain these return kinds.
@@ -596,7 +598,8 @@ finite-order part on row vectors in X; `.phi` is its forward root permutation.
 value and character providers read the full coset directly; each API's
 Frobenius coverage is recorded in its capability table.
 
-Inputs and matrix outputs use safe integer numbers. Lattice arithmetic and
+Ordinary root-data inputs and matrix outputs use safe integer numbers; Ree
+pullbacks use exact bigint rows. Lattice arithmetic and
 quotient torsion use bigint; fundamental weights use exact `Rational` values.
 `orderBigInt` retains large group orders; `.order` rejects unsafe number
 conversion. Enumeration defaults to 100,000 elements, root generation has a
@@ -631,9 +634,9 @@ describes the separate live Julia jobs, saved-output consumers and source pins.
 
 | Area                             | Remaining scope or dependencies                                                                                                                                                                                                                           |
 | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Green and unipotent value tables | Characteristic-two ²D unipotent values above rank eight; other twists including Ree groups, exceptional families beyond G₂, pure tori, products with several semisimple factors, and two-variable Green functions                                         |
+| Green and unipotent value tables | Characteristic-two ²D unipotent values above rank eight; other twists including Ree groups, exceptional families beyond split G₂/F₄, pure tori, products with several semisimple factors, and two-variable Green functions                                |
 | ICC matrices                     | Characteristic-two order-two D, including kernel-preserving D₄ half-spin; remaining families and twists beyond the supported A/B/C/D and torus cases; products with several semisimple factors. Character, class and value coverage is tracked separately |
-| Arithmetic and group models      | Multiradical field arithmetic; representations for noncrystallographic and affine groups; nonintegral symmetrizations for Suzuki/Ree `2B2`, `2G2`, `2F4` and general `2I2`                                                                                |
+| Arithmetic and group models      | Multiradical field arithmetic; representations for noncrystallographic and affine groups; general nonintegral symmetrizations for Suzuki/Ree `2B2`, `2G2`, `2F4` and general `2I2`; the separate integral Ree F₄ isogeny is covered above                 |
 | Root data and Frobenius          | Fundamental groups as permutations of the extended Dynkin diagram, minuscule-weight metadata, subtorus complements, centralizers, arbitrary finite-field specializations and downstream Frobenius dispatch                                                |
 | Further computations             | Character and Hecke tables, KL polynomials and cells, arbitrary reflection subgroups and complex reflection groups                                                                                                                                        |
 

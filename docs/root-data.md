@@ -159,7 +159,7 @@ true
 true
 ```
 
-Named twisted constructors return `RootDatumCoset`; the documented low-rank
+Ordinary named twisted constructors return `RootDatumCoset`; the documented low-rank
 `2A(1)` and `psu(2)` cases return split `RootDatum`. These cosets support root
 and ambient-lattice actions. For Green and unipotent values, use the split forms
 listed in the [value-table guide](green-values.md).
@@ -178,3 +178,51 @@ The implementation and conventions follow the MIT
 and [coset constructors](https://github.com/jmichel7/Chevie.jl/blob/00aacd4d90da277a3ea1567802c254d94c052cc9/src/Cosets.jl).
 See [coverage.md](coverage.md) for the checked paired lattices, Frobenius
 actions, source revisions and remaining gaps.
+
+## Ree F4 isogeny
+
+`rootdatum('2F4')` returns a `ReeFrobenius` with a semisimple integral F₄ datum
+in `W`. Its full character-row pullback is tJ at field size Q=2t², where t=2^m
+and m≥0. In the canonical simple-root basis ordered long,long,short,short,
+J is antidiagonal with row entries 2,2,1,1. Consequently J²=2I and
+(tJ)²=QI. Simple reflections are reversed, and positive root multipliers
+are retained alongside the normalized permutation `phi`.
+
+```js
+import { rootdatum, Frobenius } from 'tschevie/rootdata';
+
+const ree = rootdatum('2F4');
+console.log(
+  ree
+    .pullback(8)
+    .map((row) => row.join(' '))
+    .join('\n'),
+);
+console.log(Frobenius(ree)(0), ree.groupOrder(2).toString());
+```
+
+```text
+0 0 0 4
+0 0 4 0
+0 2 0 0
+2 0 0 0
+3 35942400
+```
+
+Pullback entries are immutable `bigint` rows, supporting arbitrary m when Q
+is supplied as a bigint. `J` itself is an integral safe-number matrix.
+`new ReeFrobenius(datum)` transports this matrix through reordered paired roots
+and integral ambient changes of basis. The initial model covers semisimple F₄.
+Ordinary `RootDatumCoset` retains its integral unimodular, paired-root and
+finite-order validation. The normalized `Frobenius` helper gives root directions;
+`pullback(Q)` gives the full inseparable character-lattice action.
+
+`groupOrder(Q)` computes Q¹²(Q⁶+1)(Q⁴−1)(Q³+1)(Q−1) exactly. At Q=2 it gives
+the full group ²F₄(2) of order 35,942,400, whose index-two derived Tits subgroup
+has order 17,971,200. Those are distinct group models. The
+[GAP table-library entries](https://www.math.rwth-aachen.de/~Thomas.Breuer/ctbllib/ctbltoc/data/2F4%282%29%27.2.html)
+record the full group and its index-two subgroup independently.
+
+The [class API](unipotent-data.md#ree-f4-classes) uses the same Q field size.
+Its field-aware queries retain the library's safe-integer field-size contract;
+the root-lattice pullback and group-order operations support arbitrary bigint Q.

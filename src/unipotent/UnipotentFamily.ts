@@ -7,6 +7,20 @@ import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
 import type { Bipartition, ClassicalSymbol } from './ClassicalSymbols.js';
 import type { FiniteField } from './FiniteField.js';
 
+/** Frobenius action on a full geometric component group and its twisted conjugacy classes. */
+export interface ComponentFrobenius {
+  /** Permutation of the full geometric conjugacy-class indices. */
+  readonly classPermutation: readonly number[];
+  /** Permutation of the full geometric irreducible-character indices. */
+  readonly characterPermutation: readonly number[];
+  /** Full geometric indices of fixed characters, in preferred coset-extension row order. */
+  readonly stableCharacterIndices: readonly number[];
+  /** F-twisted component-class names, indexing rational classes on this geometric support. */
+  readonly twistedClassNames: readonly string[];
+  /** F-twisted component-class sizes, summing to the full geometric component order. */
+  readonly twistedClassSizes: readonly number[];
+}
+
 /**
  * One geometric unipotent class before splitting into rational classes over a finite field.
  */
@@ -49,6 +63,8 @@ export interface UnipotentClass {
   readonly componentClassNames?: readonly string[];
   /** Irreducible component-character labels, indexing full geometric Springer local systems. Spin inflates SO/PSO characters and appends faithful z=-1 or omega-phase labels; field descent retains these original indices. */
   readonly componentCharacterNames?: readonly string[];
+  /** Implemented nontrivial component action; rational columns use its twistedClassNames rather than ordinary component classes. */
+  readonly componentFrobenius?: ComponentFrobenius;
 }
 
 /** An exact root of unity exp(2*pi*i*exponent/order), with minimal positive order. */
