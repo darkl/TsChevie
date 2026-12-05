@@ -1,7 +1,7 @@
 # Unipotent character metadata
 
 `unipotentCharacters` returns exact character metadata for split A/B/C/D, unitary
-A, order-two D and triality, across isogenies and central-torus extensions. Split B forms use PSO/SO/Spin
+A, order-two D, triality and split F₄, across isogenies and central-torus extensions. Split B forms use PSO/SO/Spin
 of odd dimension; split C forms use Sp/PSp/CSp of even dimension. Split D uses
 even-dimensional PSO/SO/Spin, half-spin and central-torus forms. Use `rootdatum('u', n)`,
 `rootdatum('su', n)` or `rootdatum('psu', n)` for unitary forms; intermediate
@@ -372,6 +372,53 @@ named datum. Standalone construction reads the existing preferred fake degrees
 and Fourier data directly, with Weyl, Springer and Green-table access blocked
 in its first-construction test.
 
+## Split F₄ characters
+
+```js
+import { rootdatum, unipotentCharacters } from 'tschevie';
+
+const uc = unipotentCharacters(rootdatum('F4'));
+console.log(uc.characters.length);
+console.log(uc.harishChandraSeries.map((s) => s.characterIndices.length).join(', '));
+const induced = uc.characters[25];
+if (induced.parameter.kind === 'harishChandraBipartition') {
+  console.log(induced.name, induced.parameter.relativeParameter.map((p) => p.join('')).join('.'));
+}
+console.log(uc.characters[32].frobeniusEigenvalue.order);
+```
+
+```text
+37
+25, 5, 1, 1, 1, 1, 1, 1, 1
+B2:.11 .11
+4
+```
+
+The principal 25 labels use Alvis–Carter order and numeric relative parameters
+`[dimension,b]` or `[dimension,b,primeIndex]`, with `kind: 'harishChandra'`.
+The five B₂-induced characters preserve positive/negative relative partitions
+under `kind: 'harishChandraBipartition'`; both variants carry `cuspidalName`
+and `relativeParameter`. The seven cuspidal singletons use relative parameter
+`[1]`. Literal CHEVIE labels use `F4[I]` and `F4[-I]` for the two order-four
+Frobenius phases and `F4[E3]`, `F4[E3^2]` for the order-three phases.
+
+The actual series have sizes 25+5+seven singletons. B₂ induction has relative
+Hecke exponents `[3,3]` and member order `[28,26,25,29,27]`. Almost series retain
+the same members with empty Hecke parameter data. Eight singleton families,
+two C₂ families and the 21-member D(S₄) family supply the exact rational Fourier
+blocks. The generic degrees are `D=Sᵀ f`, using the 25 coinvariant fake degrees
+and twelve zero nonprincipal slots. Character construction reads no class,
+Weyl-character table, Green or ICC factors.
+
+Paired-root reorderings transport the cuspidal Levi embeddings while preserving
+the character and family order. Simply connected lattices, split central tori
+and integral ambient basis changes retain the caller's original datum.
+Character metadata applies in every defining characteristic. The
+[actual value tables](green-values.md#split-f₄-in-good-characteristic) currently
+use the good-characteristic class records; the
+[oracle inventory](oracles.md#split-f₄-character-records-and-actual-values)
+records both capabilities separately.
+
 ## Coverage and oracle checks
 
 The [coverage inventory](coverage.md) records verified ranks and comparison
@@ -383,12 +430,14 @@ metadata covers PSO/SO/Spin and Sp/PSp/CSp, with exact oracle cases at ranks
 character fixtures at ranks 4–9 and a rank-ten standalone fake-degree check.
 Order-two D has complete fixtures at ranks 4–9 and a rank-ten standalone
 check. Triality has complete adjoint, simply connected and ³gpin₈ fixtures in
-both orientations. Other twists and multiple semisimple components have separate matrix entries.
+both orientations. Split F₄ has six complete paired-frame and central-torus
+character inputs, including all 37 records and Fourier families. Other twists
+and multiple semisimple components have separate matrix entries.
 
 The committed Julia fixtures compare both generic and fake polynomials in the
 same canonical exact coefficient format as the value-table fixtures. Names,
 parameters, a/A-values, eigenvalues, actual/almost series and Fourier blocks are
-compared directly. Numeric evaluation is supplemental: q=2 for split/unitary fixtures and q=3,5,9 for order-two D, and q=2,3,4,5,8,9 for triality. Independent tests
+compared directly. Numeric evaluation is supplemental: q=2 for split/unitary fixtures and q=3,5,9 for order-two D, and q=2,3,4,5,8,9 for triality and q=2,3,4,5,7,11,25 for F₄. Independent tests
 check agreement with existing value degrees, the q=1 symmetric-group degree
 identity and a higher-rank computation with Green and Weyl-table calls blocked.
 See [oracle methodology](oracles.md) for the pinned source and explicit fixture

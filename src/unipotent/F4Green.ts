@@ -10,8 +10,9 @@ import { CyclotomicNumber } from '../algebra/CyclotomicNumber.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import { iccFieldBranch } from './ClassicalICC.js';
 import { f4CharacterData } from './F4Characters.js';
+import { f4UnipotentCharacterData } from './F4UnipotentCharacters.js';
 import type { FiniteField } from './FiniteField.js';
-import type { WeylCharacterData } from './GreenKernel.js';
+import { transformGreenRows, type WeylCharacterData } from './GreenKernel.js';
 import { partitionName } from './PartitionNames.js';
 import type { ICCSeriesData } from './ICCTypes.js';
 import { signedCharacterData } from './SignedCharacters.js';
@@ -133,7 +134,7 @@ function componentCharacters(support: UnipotentClass): ComponentCharacters {
 }
 
 /**
- * Split F4 Green and ICC capabilities in every characteristic on the class provider's full geometric indices.
+ * Split F4 Green, ICC and good-characteristic unipotent values on the class provider's full geometric indices.
  * Every series reuses the shared exact Springer factors. The F4(a3) sign uses
  * S4 in good characteristic/p=3 and S3 in p=2; its q^2 Levi shift gives q^6.
  * Nonabelian component expansion uses ordinary characters and conjugacy-class sizes.
@@ -143,6 +144,8 @@ export class F4GreenProvider extends RationalValueProvider {
   readonly #inputs = new Map<number, SpringerGreenInput>();
   readonly #icc = new Map<number, ICCSeriesData>();
   #green: readonly (readonly ValuePolynomial[])[] | undefined;
+  #unipotent: readonly (readonly ValuePolynomial[])[] | undefined;
+  #exactUnipotent: readonly (readonly CyclotomicHalfPolynomial[])[] | undefined;
   #exactGreen: readonly (readonly CyclotomicHalfPolynomial[])[] | undefined;
   #sizes: readonly ValuePolynomial[] | undefined;
 
@@ -151,6 +154,7 @@ export class F4GreenProvider extends RationalValueProvider {
     private readonly group: RootDatum,
     private readonly geometry: readonly UnipotentClass[],
     private readonly metadata: UnipotentClassMetadata,
+    private readonly characteristic: number,
     private readonly validate: (field: FiniteField) => void,
   ) {
     super();
@@ -233,14 +237,21 @@ export class F4GreenProvider extends RationalValueProvider {
     return Object.freeze(this.greenRowNames.map(() => Object.freeze([] as number[])));
   }
 
-  /** @throws RangeError because actual F4 unipotent-character restrictions are a separate capability. */
-  get unipotentRowNames(): readonly string[] {
-    throw new RangeError('F4 unipotent values are not yet available');
+  private requireUnipotentValues(): void {
+    if (this.characteristic === 2 || this.characteristic === 3) {
+      throw new RangeError('F4 unipotent values currently require good characteristic (p > 3)');
+    }
   }
 
-  /** @throws RangeError because actual F4 unipotent-character restrictions are a separate capability. */
+  /** CHEVIE's 37 actual character names, including the B2 induction and seven cuspidal labels. */
+  get unipotentRowNames(): readonly string[] {
+    this.requireUnipotentValues();
+    return Object.freeze(f4UnipotentCharacterData().characters.map((c) => c.name));
+  }
+
+  /** Named F4 characters have empty partition parameters; their standalone records retain relative parameters. */
   get characterPartitions(): Matrix {
-    throw new RangeError('F4 unipotent values are not yet available');
+    return Object.freeze(this.unipotentRowNames.map(() => Object.freeze([] as number[])));
   }
 
   /** The split F4 catalog is fixed within its recorded defining characteristic. */
@@ -277,13 +288,17 @@ export class F4GreenProvider extends RationalValueProvider {
    * Expand every cached Green block in Q(zeta_N)[sqrt(q),sqrt(q)^-1].
    * The characteristic-three C3 and characteristic-two C4 phases stay exact;
    * all F4 Levi shifts are integral powers of q.
-   * @throws RangeError for actual unipotent-character values, a separate capability.
+   * Good-characteristic actual values use the same exact scalar boundary.
+   * @throws RangeError for actual values in characteristic 2 or 3.
    */
   override exactTable(
     kind: 'green' | 'unipotent',
   ): readonly (readonly CyclotomicHalfPolynomial[])[] {
     if (kind === 'unipotent') {
-      throw new RangeError('F4 unipotent values are not yet available');
+      this.#exactUnipotent ??= Object.freeze(
+        this.unipotentTable().map((row) => Object.freeze(row.map(CyclotomicHalfPolynomial.of))),
+      );
+      return this.#exactUnipotent;
     }
 
     if (this.#exactGreen === undefined) {
@@ -306,12 +321,12 @@ export class F4GreenProvider extends RationalValueProvider {
   }
 
   /**
-   * Return the rational Green API when every coefficient lies in Q.
+   * Return rational Green or good-characteristic actual values when every coefficient lies in Q.
    * @throws RangeError directing bad-characteristic callers to exact:true for C3/C4 phases.
    */
   table(kind: 'green' | 'unipotent'): readonly (readonly ValuePolynomial[])[] {
     if (kind === 'unipotent') {
-      throw new RangeError('F4 unipotent values are not yet available');
+      return this.unipotentTable();
     }
 
     if (this.#green === undefined) {
@@ -323,6 +338,68 @@ export class F4GreenProvider extends RationalValueProvider {
     }
 
     return this.#green;
+  }
+
+  private unipotentTable(): readonly (readonly ValuePolynomial[])[] {
+    this.requireUnipotentValues();
+
+    if (this.#unipotent !== undefined) {
+      return this.#unipotent;
+    }
+
+    const characters = f4UnipotentCharacterData();
+    const almost: (readonly ValuePolynomial[])[] = Array.from(
+      { length: characters.characters.length },
+      () => Object.freeze(this.rationalClasses.map(() => ZERO)),
+    );
+
+    // Springer rows index almost Harish-Chandra series, not actual induction.
+    // In good F4 the principal 25 and slot 36 occur. All other almost restrictions
+    // vanish. Slot 36 is +(q^2)(q^4)*sgn on F4(a3): keep the cached X normalization
+    // and its separate Levi shift, as in Geck §§7.8–7.9 (arXiv:2105.00722).
+    for (const [index, series] of this.metadata.springerSeries!.entries()) {
+      const hc = series.harishChandraSeries;
+
+      if (hc === null) {
+        throw new Error('Missing F4 Springer/almost-character correspondence');
+      }
+
+      const rows = characters.almostHarishChandraSeries[hc].characterIndices;
+      const block = springerGreenBlock(this.input(index));
+
+      if (rows.length !== block.X.length) {
+        throw new Error('F4 Springer/almost-character row counts differ');
+      }
+
+      for (const [i, global] of rows.entries()) {
+        almost[global] = Object.freeze(
+          this.rationalClasses.map(([c, a]) =>
+            this.expand(block.X[i], series.localSystems, c, a)
+              .shift(block.shift)
+              .toRationalPolynomial(),
+          ),
+        );
+      }
+    }
+
+    const result: (readonly ValuePolynomial[])[] = [];
+
+    for (const family of characters.families) {
+      const members = family.characterIndices;
+      // Actual values use S^T times the almost restrictions in literal family
+      // order, the same orientation that recovers generic degrees from fakes.
+      const values = transformGreenRows(
+        members.map((i) => almost[i]),
+        members.map((_, j) => family.fourier.map((row) => row[j])),
+      );
+
+      for (const [i, global] of members.entries()) {
+        result[global] = values[i];
+      }
+    }
+
+    this.#unipotent = Object.freeze(result);
+    return this.#unipotent;
   }
 
   /**

@@ -992,6 +992,9 @@ function exactGreenTable(
  * and class sizes; uc retains the original root datum and full Frobenius coset.
  * Odd-characteristic half-spin values inflate from PSO, retaining the quotient
  * rational-class splitting and any kernel-preserving D4 diagram action.
+ * Split F4 in good characteristic has 37 character rows and 26 rational columns.
+ * Its nonuniform S4 sign on F4(a3) survives the transpose Fourier transform;
+ * select those named rows by rowNames or use standalone character parameters.
  * G2 options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.
  * @throws RangeError for half-integral Sp/SL2 entries (request squareRoots:true),
  * nonrational type A/Spin Green entries (request exact:true), unsupported input,
@@ -1137,9 +1140,13 @@ export function greenTable(
  * retaining the caller's root datum and ambient Frobenius in uc.
  * Split type A unipotent rows repeat the principal values on each rational constituent;
  * nonprincipal cyclic Springer blocks have hc=0 and contribute zero to these restrictions.
+ * Split F4 in good characteristic has 37 character rows and 26 rational columns.
+ * Its nonuniform S4 sign on F4(a3) survives the transpose Fourier transform;
+ * select those named rows by rowNames or use standalone character parameters.
  * G2 options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.
  * @throws RangeError for unsupported input, characteristic-two order-two D above rank eight,
  * or characteristic-3 G2 (use cyclotomicUnipotentValues).
+ * @example unipotentValues(rootdatum("F4")).scalar.length; // 37
  * @example unipotentValues(rootdatum("pso-", 8), 2).scalar.length; // 10
  * @example unipotentValues(rootdatum("so", 8)).columnNames.length; // 18
  * @example unipotentValues(rootdatum("pso-", 12), 2).scalar.length; // 36

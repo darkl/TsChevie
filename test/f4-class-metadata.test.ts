@@ -248,10 +248,10 @@ it('selects defining-characteristic data and validates compatible prime-power fi
   expect(() => p5.springerSeriesAt(7)).toThrow(/recorded characteristic/);
 });
 
-it('selects good-characteristic Green and ICC capabilities independently of actual values', () => {
+it('selects good-characteristic Green, ICC and actual-value capabilities from the same classes', () => {
   const uc = api.unipotentClasses(api.rootdatum('F4'), 5);
   expect(api.greenTable(uc).scalar).toHaveLength(26);
   expect(api.iccTable(uc).scalar).toHaveLength(25);
   expect(api.iccTable(uc, 1).localSystems).toEqual([[10, 0]]);
-  expect(() => api.unipotentValues(uc)).toThrow(/F4 unipotent values/);
+  expect(api.unipotentValues(uc).scalar).toHaveLength(37);
 });

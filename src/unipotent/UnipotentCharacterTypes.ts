@@ -1,4 +1,4 @@
-import type { ClassicalSymbol } from './ClassicalSymbols.js';
+import type { Bipartition, ClassicalSymbol } from './ClassicalSymbols.js';
 import type { Matrix } from '../algebra/Matrix.js';
 import type { Rational } from '../algebra/Rational.js';
 import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
@@ -28,21 +28,32 @@ export interface SymbolCharacterParameter {
   readonly symbol: ClassicalSymbol;
 }
 
-/** Actual Harish–Chandra parameter for a triality character in CHEVIE's relative-group order. */
+/** Actual Harish–Chandra parameter for a named exceptional character in CHEVIE relative-group order. */
 export interface HarishChandraCharacterParameter {
   /** Discriminant selecting an inducing cuspidal character and a relative Weyl character. */
   readonly kind: 'harishChandra';
   /** Inducing label, matching harishChandraSeries; Id normalizes CHEVIE's empty principal label. */
   readonly cuspidalName: string;
-  /** Relative G2 label [dimension, b] or [dimension, b, primeIndex]; a rank-zero character uses [1]. */
+  /** Relative F4/G2 label [dimension, b] or [dimension, b, primeIndex]; a rank-zero character uses [1]. */
   readonly relativeParameter: readonly number[];
+}
+
+/** A character induced from a cuspidal Levi with a signed-permutation relative Weyl group. */
+export interface HarishChandraBipartitionCharacterParameter {
+  /** Discriminant retaining the two relative partitions independently of numeric Carter parameters. */
+  readonly kind: 'harishChandraBipartition';
+  /** Inducing cuspidal label, matching the actual Harish–Chandra series. */
+  readonly cuspidalName: string;
+  /** Positive and negative partitions in literal relative Weyl-character order; F4 uses B2. */
+  readonly relativeParameter: Bipartition;
 }
 
 /** Discriminated global parameter; narrow kind before reading family-specific parameter fields. */
 export type UnipotentCharacterParameter =
   | PartitionCharacterParameter
   | SymbolCharacterParameter
-  | HarishChandraCharacterParameter;
+  | HarishChandraCharacterParameter
+  | HarishChandraBipartitionCharacterParameter;
 
 /** One unipotent character in CHEVIE order, with exact generic degree data. */
 export interface UnipotentCharacter<

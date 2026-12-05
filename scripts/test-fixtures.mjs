@@ -84,6 +84,12 @@ import {
 
 const checks = [
   {
+    name: 'f4-unipotent',
+    source: `import * as f4API from 'tschevie';
+import { verifyF4UnipotentFixtures } from './fixtures/verify-f4-unipotent.mjs';
+console.log('Installed F4 character records and actual values passed: ' + JSON.stringify(verifyF4UnipotentFixtures(f4API)));`,
+  },
+  {
     name: 'f4-bad-class-metadata',
     source: `import * as f4BadAPI from 'tschevie';
 import { verifyF4BadClassFixtures } from './fixtures/verify-f4-bad-class-metadata.mjs';

@@ -55,7 +55,9 @@ it('matches Geck Table7.1 by S4 cycle type and retains the positive nonuniform s
 
 it('shares cached Green/ICC factors while building actual values independently of Green row transforms', () => {
   const solve = vi.spyOn(kernel, 'greenFactorization');
-  const input = api.rootdatum('F4');
+  const original = api.rootdatum('F4');
+  const input = new api.RootDatum(original.simpleroots, original.simplecoroots);
+  const transforms = vi.spyOn(kernel, 'transformGreenRows');
   const principal = api.iccTable(input);
   const sign = api.iccTable(input, 1);
   const count = solve.mock.calls.length;
@@ -65,12 +67,13 @@ it('shares cached Green/ICC factors while building actual values independently o
     expect(api.iccTable(input).scalar).toBe(principal.scalar);
     expect(api.iccTable(input, 1).scalar).toBe(sign.scalar);
     expect(solve).toHaveBeenCalledTimes(count);
-    const exact = api.unipotentValues(input, { exact: true });
+    expect(transforms.mock.calls.map(([matrix]) => matrix.length).sort((a, b) => a - b)).toEqual([
+      1, 1, 1, 1, 1, 1, 1, 1, 4, 4, 21,
+    ]);
+    const exact = api.cyclotomicUnipotentValues(input);
     for (const [i, row] of exact.scalar.entries()) {
       for (const [j, value] of row.entries()) {
-        expect(canonicalPolynomial(value.toRationalPolynomial())).toEqual(
-          canonicalPolynomial(table.scalar[i][j]),
-        );
+        expect(canonicalPolynomial(value)).toEqual(canonicalPolynomial(table.scalar[i][j]));
       }
     }
   } finally {
@@ -82,7 +85,7 @@ it('keeps characteristic-two and characteristic-three actual restrictions explic
   for (const p of [2, 3]) {
     const uc = api.unipotentClasses(api.rootdatum('F4'), p);
     expect(() => api.unipotentValues(uc)).toThrow(/good characteristic/);
-    expect(() => api.unipotentValues(uc, { exact: true })).toThrow(/good characteristic/);
+    expect(() => api.cyclotomicUnipotentValues(uc)).toThrow(/good characteristic/);
     expect(() => api.unipotentValues(api.rootdatum('F4'), p)).toThrow(/good characteristic/);
   }
 });

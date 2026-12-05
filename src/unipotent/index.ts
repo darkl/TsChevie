@@ -45,6 +45,7 @@ export type {
   PartitionCharacterParameter,
   SymbolCharacterParameter,
   HarishChandraCharacterParameter,
+  HarishChandraBipartitionCharacterParameter,
   UnipotentCharacterParameter,
   UnipotentCharacter,
   UnipotentHarishChandraSeries,

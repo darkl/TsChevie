@@ -177,6 +177,15 @@ assert.deepEqual(unitaryCharacters.harishChandraSeries.map(s=>s.characterIndices
 assert.equal(unitaryCharacters.almostHarishChandraSeries[0].relativeRank,9);
 assert.equal(unitaryCharacters.characters.find(c=>c.name==='^2A9').frobeniusEigenvalue.order,2);
 assert.equal(unitaryCharacters.coset.W,unitaryCharacters.group);
+const f4Characters=values.unipotentCharacters(new core.Coxeter('F',4));
+assert.equal(f4Characters.characters.length,37);
+assert.deepEqual(f4Characters.harishChandraSeries.map(s=>s.characterIndices.length),[25,5,1,1,1,1,1,1,1]);
+assert.equal(f4Characters.characters[25].parameter.kind,'harishChandraBipartition');
+assert.deepEqual(f4Characters.characters[25].parameter.relativeParameter,[[],[1,1]]);
+const f4Values=values.unipotentValues(f4Characters.group,5);
+assert.deepEqual(f4Values.rowNames,f4Characters.characters.map(c=>c.name));
+assert.equal(f4Values.columnNames.length,26);
+assert(f4Values.scalar[0].every(x=>x===1n));
 const bcCharacters=values.unipotentCharacters(data.rootdatum('sp',4));
 assert.deepEqual(bcCharacters.characters.map(c=>c.name),['11.','1.1','.11','2.','.2','B2']);
 assert.deepEqual(bcCharacters.harishChandraSeries.map(s=>s.characterIndices.length),[5,1]);
@@ -462,7 +471,7 @@ if(parameter.kind==='partition') {
   normalizedSymbol.degeneracy=1;
   // @ts-expect-error Symbol parameters have rows rather than partition parts.
   symbolParameter.parts;
-} else {
+} else if(parameter.kind==='harishChandra') {
   const induction:import('tschevie').HarishChandraCharacterParameter=parameter;
   const exportedInduction:import('tschevie/unipotent').HarishChandraCharacterParameter=induction;
   const relativeParameter:readonly number[]=exportedInduction.relativeParameter;
@@ -473,6 +482,17 @@ if(parameter.kind==='partition') {
   induction.symbol;
   // @ts-expect-error Harish-Chandra parameters carry a relative label rather than partition parts.
   induction.parts;
+} else {
+  const bipartitionInduction:import('tschevie').HarishChandraBipartitionCharacterParameter=parameter;
+  const exportedBipartition:import('tschevie/unipotent').HarishChandraBipartitionCharacterParameter=bipartitionInduction;
+  const relativeBipartition:import('tschevie').Bipartition=exportedBipartition.relativeParameter;
+  const positivePartition:readonly number[]=relativeBipartition[0];
+  // @ts-expect-error Both relative partition rows are immutable.
+  relativeBipartition[0].push(1);
+  // @ts-expect-error The relative bipartition is an immutable ordered pair.
+  relativeBipartition[1]=[2];
+  // @ts-expect-error A relative bipartition preserves its two rows rather than a flat numeric label.
+  const flatRelative:readonly number[]=exportedBipartition.relativeParameter;
 }
 const bcCharacter:import('tschevie').UnipotentCharacter<import('tschevie').SymbolCharacterParameter> = {
   ...character,

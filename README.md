@@ -89,8 +89,9 @@ class records, character records and ICC data. Classical family algorithms
 are rank-general; the tables distinguish supported APIs and checked ranks.
 Complete value tables grow rapidly with rank.
 
-Split F₄ provides class and generalized Springer metadata, Green functions and
-ICC tables in every characteristic. Green tables in characteristics 2 and 3 use
+Split F₄ provides standalone character records and good-characteristic unipotent
+values, alongside class metadata, generalized Green functions and ICC tables
+in every characteristic. Green tables in characteristics 2 and 3 use
 `{ exact: true }` for their roots of unity. Pass the defining prime to select
 the characteristic-specific components and classes:
 
@@ -119,7 +120,7 @@ metadata from each family's character, ICC and value-table support.
   and Frobenius.
 - [Green functions and unipotent values](docs/green-values.md): split SL quotients,
   central-torus descent, field branches and exact scalar domains.
-- [Unipotent character records](docs/unipotent-characters.md): classical families and supported twists,
+- [Unipotent character records](docs/unipotent-characters.md): classical families, split F₄ and supported twists,
   generic and fake degrees, actual/almost Harish–Chandra series and Fourier families.
 
 ## Develop and verify

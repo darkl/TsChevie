@@ -1733,3 +1733,59 @@ node scripts/check-f4-green-reference.mjs path/to/GreenF4char2.g 2
 The external data remain separate from the repository; committed fixtures come
 from the licensed Julia source. The production solver and interpolation kernel
 are shared with all existing families.
+
+## Split F₄ character records and actual values
+
+`test/fixtures/oracles/f4-unipotent.json` uses the public MIT Chevie.jl pin
+`a0a6890387c924be4e12cf6857c9ede87456be10` and the recorded exact-XTable overlay.
+The generator reads `Uch.jl`, `Families.jl`, `Ucl.jl` and `tbl/weylf4.jl` through
+active source APIs. It exports six complete character inputs and nine
+complete good-characteristic actual-value inputs. Paired-root permutations,
+the simply connected frame, a split central torus and an ambient integral
+shear exercise transport independently of display labels.
+
+Each character input records all 37 names, typed relative parameters, exact
+generic and fake degrees, a/A-values, minimal root-of-unity phases, both
+Harish–Chandra series structures and complete Fourier families. The B₂
+relative parameters retain two partitions. Actual induction has blocks
+25+5+seven singletons; almost series retain the same members with different
+Hecke parameter metadata. Family blocks are sorted by their least global
+member, preserving the literal internal matrix and label order.
+
+Each value input retains all 37×26 entries in both rational-class and
+local-system conventions, labels, component characters, class sizes and
+Springer/almost-character row indices. The source computes the two ICC blocks
+once and supplies them to both transforms and numeric controls. Fields 5,7,11,
+25,49,121 provide supplemental exact specializations; local-system evaluations
+are rational strings, since that basis need not give integral values.
+
+All polynomial comparisons serialize expected and actual values to the same
+sorted sparse `[q exponent,a,b]` schema in `(1,ζ₃)`, with reduced rational
+coordinates, positive denominators, zero terms omitted and no floating-point
+values. These particular polynomials have b=0. The fixture includes 444
+character polynomials with 2,724 coefficients and 17,550 value/class-size
+polynomials with 33,714 coefficients. Ordinary tests and both installed-package
+fixture runners use the committed data without starting Julia.
+
+[Geck §§7.8–7.9 and Table 7.1](https://arxiv.org/pdf/2105.00722#page=40)
+independently normalize the nonuniform contribution: the almost-character
+slot 36 restricts to +q⁶ times S₄ sign on F₄(a₃); the other eleven nonprincipal
+almost restrictions vanish. Tests reconstruct all 312 corresponding entries
+from actual values and Fourier blocks, and compare the five F₄[i] values
+by component cycle type `1111,211,22,31,4`. The conjugate F₄[−i] has the same
+unipotent restriction. This normalization uses the existing principal and
+sign ICC factors, preserving the separate q² Levi shift.
+
+Generate the fixture explicitly with the pinned, patched project:
+
+```sh
+npm run fixtures:f4-unipotent
+```
+
+Set `CHEVIE_JULIA_PROJECT` as in the earlier oracle instructions. A serialized
+batch from an existing worker can instead be imported with
+`npm run fixtures:f4-unipotent -- --from f4-unipotent.ndjson`.
+The exporter checks both the source pin and overlay digests. Character records
+apply in every characteristic; actual-value fixtures here use generic good
+characteristic 0 or p=5,7,11. Actual restrictions in characteristics 2 and 3
+and the Ree twist remain separate coverage gaps.

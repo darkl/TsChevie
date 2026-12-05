@@ -530,6 +530,7 @@ export class F4UnipotentFamily implements UnipotentFamily {
       this.#group,
       this.geometricClasses,
       this.classMetadata,
+      this.#characteristic,
       (value) => {
         this.classMetadataAt(value);
       },
@@ -539,7 +540,7 @@ export class F4UnipotentFamily implements UnipotentFamily {
   }
 
   /**
-   * Select split Green operations on the original geometric indices.
+   * Select split Green operations and good-characteristic actual values on the original geometric indices.
    * Characteristic2/3 uses exact:true for primitive C4/C3 component phases.
    * Polynomial factors and row transforms remain lazy until requested.
    * @throws RangeError for an incompatible constructor field.

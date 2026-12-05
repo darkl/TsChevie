@@ -307,3 +307,19 @@ checks direct numeric characteristic selection, and blocks Green row/value
 construction during ICC queries. Normal CI uses the committed fixtures;
 [explicit external comparisons](oracles.md#split-f₄-green-and-icc-in-bad-characteristic)
 require separately downloaded Lübeck files.
+
+## Split F₄ character records and actual values
+
+`npx vitest run test/f4-unipotent.test.ts` checks the complete committed
+character and good-characteristic actual-value fixtures. Each polynomial is
+compared coefficientwise in the canonical exact schema. Both column
+conventions, all character metadata and the Geck nonuniform normalization are
+checked. Supplemental numeric tests retain rational local-system values.
+
+The standalone test blocks Weyl character-table, class-metadata and Green
+access before constructing its first record. The value test confirms that
+cached ICC factors are reused and only the family Fourier transforms are
+computed, with no ordinary Green row transform. The same complete fixture
+assertions run through an installed package in both fixture entry points.
+[Regeneration and normalization](oracles.md#split-f₄-character-records-and-actual-values)
+are explicit Julia steps; routine tests need no Julia process.

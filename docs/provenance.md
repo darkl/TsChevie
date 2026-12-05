@@ -454,3 +454,13 @@ exporter records the pinned source and exact-XTable overlay. The
 documents the independent ordinary comparisons and the D₈ top-Springer-trace
 alignment. The external raw tables are separately supplied comparison inputs;
 the complete generalized fixtures are generated from MIT Chevie.jl.
+
+The split F₄ unipotent-character catalog uses the same MIT Chevie.jl pin and
+retained notices for `tbl/weylf4.jl`, `Uch.jl` and `Families.jl`. The literal
+C₁, C₂ and D(S₄) Fourier inputs compute generic degrees from existing fake
+degrees, with no stored actual-value table in production. Good-characteristic
+actual restrictions reuse the existing `Ucl.jl` normalization and cached
+Springer factors. Exact generated fixtures retain source revision, overlay,
+row/column conventions and explicit regeneration instructions. Independent
+mathematical checks use Geck, arXiv:2105.00722, §§7.8–7.9 and Table 7.1;
+no paper text or complete published character table is transplanted.

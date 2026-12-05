@@ -1,3 +1,4 @@
+import { f4UnipotentCharacterProvider } from './F4UnipotentCharacters.js';
 import { Coxeter } from '../coxeter/Coxeter.js';
 import { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
 import { classicalBCCharacterProvider } from './ClassicalBCCharacters.js';
@@ -24,11 +25,12 @@ const providers: ReadonlyMap<string, CharacterProviderFactory> = new Map([
   ['B', classicalBCCharacterProvider],
   ['C', classicalBCCharacterProvider],
   ['D', classicalDCharacterProvider],
+  ['F', f4UnipotentCharacterProvider],
   ['torus', typeA],
 ]);
 
 /**
- * Exact unipotent character metadata for split A/B/C/D, unitary A, order-two D, triality D4 and tori.
+ * Exact unipotent character metadata for split A/B/C/D, unitary A, order-two D, triality D4, split F4 and tori.
  * All isogenies and central-torus extensions with one supported component are included.
  * Characters follow CHEVIE order; split A starts with Steinberg and ends with the
  * trivial character. Degree polynomials are generic in q and require no defining prime.
@@ -55,7 +57,8 @@ export class UnipotentCharacters {
    * Construct metadata from a split datum, a unitary or D graph coset or a Coxeter group's adjoint datum.
    * Tori have the single character Id with degree one. Type A uses partitions of
    * semisimpleRank+1; split B/C/D and order-two D use normalized symbols, including split-D constituent indices.
-   * Triality uses an inducing cuspidal label and a relative Weyl-character parameter.
+   * Triality and split F4 use an inducing cuspidal label and a relative Weyl-character parameter;
+   * F4 B2 induction retains a signed-partition pair.
    * The input lattices and the ambient Frobenius action are retained.
    * @throws RangeError for other families, multiple semisimple components or unsupported Frobenius actions.
    */
@@ -81,7 +84,7 @@ export class UnipotentCharacters {
 
     if (group.components.length > 1 || create === undefined) {
       throw new RangeError(
-        'Unipotent character metadata supports split type A, unitary type A, split B/C/D, order-two D, triality D4 and tori',
+        'Unipotent character metadata supports split type A, unitary type A, split B/C/D, order-two D, triality D4, split F4 and tori',
       );
     }
 
@@ -98,7 +101,7 @@ export class UnipotentCharacters {
 const cache = new WeakMap<RootDatum | RootDatumCoset, UnipotentCharacters>();
 
 /**
- * Return immutable, cached split A/B/C/D, unitary A, order-two D or triality characters for a datum, coset or Coxeter group.
+ * Return immutable, cached split A/B/C/D, unitary A, order-two D, triality or split F4 characters for a datum, coset or Coxeter group.
  * Exact degree polynomials can be evaluated at any integer with degree.evaluate(q).
  * Character and series-member indices are zero based in CHEVIE character order.
  * Families are ordered by least global character index, preserving each Fourier block and its member order.
@@ -109,9 +112,12 @@ const cache = new WeakMap<RootDatum | RootDatumCoset, UnipotentCharacters>();
  * 2 modulo 4, almost defects 0 modulo 4 and preferred-extension signed fake degrees.
  * Its Fourier blocks retain the source orientation; generic degrees use D=S^T f.
  * Triality retains distinct actual and almost series, with harishChandra parameters.
+ * Split F4 has 25 principal characters, five B2-induced bipartitions and seven cuspidals;
+ * narrow harishChandraBipartition before reading its two relative partition rows.
  * Narrow parameter.kind before reading partition parts, symbol rows or relative parameters.
  * Construction is independent of class and Green-table computation.
  * @throws RangeError for other families, multiple semisimple components or unsupported Frobenius actions.
+ * @example unipotentCharacters(rootdatum("F4")).harishChandraSeries.map(s => s.characterIndices.length); // [25,5,1,1,1,1,1,1,1]
  * @example unipotentCharacters(rootdatum("3D4")).harishChandraSeries.map(s => s.characterIndices.length); // [6,1,1]
  * @example unipotentCharacters(rootdatum("spin-", 18)).harishChandraSeries.map(s => s.characterIndices.length); // [185,1]
  * @example unipotentCharacters(rootdatum("u", 6)).almostHarishChandraSeries.map(s => s.characterIndices.length); // [11]

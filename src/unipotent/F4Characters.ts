@@ -36,7 +36,8 @@ const classNames = Object.freeze([
   'A3+~A1',
   'B4',
 ]);
-const characterNames = Object.freeze([
+/** Alvis-Carter principal labels shared by Weyl and unipotent records, without constructing a table. */
+export const f4WeylCharacterNames = Object.freeze([
   'phi1,0',
   "phi1,12''",
   "phi1,12'",
@@ -927,6 +928,25 @@ const fakeDegreeTerms: readonly (readonly (readonly [number, bigint])[])[] = [
 ];
 
 let data: F4CharacterData | undefined;
+let fakeDegrees: readonly LaurentPolynomial[] | undefined;
+
+/**
+ * The 25 coinvariant fake degrees in Alvis-Carter order, computed directly from
+ * the stored sparse polynomials. Reading them constructs no Weyl character table
+ * or Springer factors, so standalone unipotent records remain independent.
+ */
+export function f4FakeDegrees(): readonly LaurentPolynomial[] {
+  fakeDegrees ??= Object.freeze(
+    fakeDegreeTerms.map((terms) =>
+      terms.reduce(
+        (sum, [exponent, coefficient]) => sum.add(q.pow(exponent).mul(coefficient)),
+        ZERO,
+      ),
+    ),
+  );
+
+  return fakeDegrees;
+}
 
 /**
  * Exact W(F4) characters and determinant-twisted graded-regular polynomials.
@@ -940,12 +960,10 @@ export function f4CharacterData(): F4CharacterData {
     return data;
   }
 
-  const fakeDegrees: readonly LaurentPolynomial[] = fakeDegreeTerms.map((terms) =>
-    terms.reduce((sum, [exponent, coefficient]) => sum.add(q.pow(exponent).mul(coefficient)), ZERO),
-  );
+  const fakeDegrees = f4FakeDegrees();
   data = Object.freeze({
     classNames,
-    characterNames,
+    characterNames: f4WeylCharacterNames,
     characters,
     classSizes,
     order: 1152n,

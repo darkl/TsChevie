@@ -808,8 +808,44 @@ an explicit defining prime p > 3.
 The [oracle inventory](oracles.md#split-f₄-green-and-icc-tables) compares complete
 rational-class tables and their inverse component-character transforms to both
 Julia column conventions. The [ICC guide](icc.md#split-f₄-in-good-characteristic)
-explains the shared two-block factors. Actual F₄ unipotent-character values and
-the Ree twist have separate entries in the coverage matrix.
+explains the shared two-block factors.
+
+`unipotentValues` returns 37 actual character rows on the same 26 columns.
+The cached principal X factors give the ordinary almost-character restrictions.
+The second Springer block supplies the surviving nonuniform restriction:
+positive q⁶ times the S₄ sign on F₄(a₃). Its almost-character slot is 36;
+the other eleven nonprincipal almost restrictions vanish. The transpose
+Fourier transform, in the standalone character families' literal order,
+recovers the actual rows without computing Green row transforms again.
+
+```js
+import { rootdatum, unipotentValues } from 'tschevie';
+
+const table = unipotentValues(rootdatum('F4'));
+const row = table.rowNames.indexOf('F4[I]');
+const columns = table.classes.flatMap(([c], j) => {
+  if (table.uc.classes[c].name === 'F4(a3)') {
+    return [j];
+  }
+  return [];
+});
+console.log(table.scalar.length, table.columnNames.length);
+console.log(columns.map((j) => table.scalar[row][j].evaluate(5).toBigInt()).join(', '));
+```
+
+```text
+37 26
+-3750, 3750, -3750, -3750, 4375
+```
+
+Those five columns have component cycle types `1111,211,22,31,4`.
+Their exact polynomials agree with [Geck §§7.8–7.9 and Table 7.1](https://arxiv.org/pdf/2105.00722#page=40):
+F₄[i] takes q⁴(1−q²)/4 on `1111,22,31`, q⁴(q²−1)/4 on `211`, and
+q⁴(q²−1)/4+q⁴ on `4`. F₄[−i] has the same unipotent restriction.
+The generic degree is the identity column, and the
+[standalone catalog](unipotent-characters.md#split-f₄-characters) retains the
+corresponding labels, parameters, eigenvalues and series.
+The Ree twist and actual restrictions in p=2,3 have separate coverage entries.
 
 ## Split F₄ in characteristics two and three
 
