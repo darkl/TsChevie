@@ -1,4 +1,4 @@
-import {checkedFixture, parseOracleHeader, parseOracleItem} from '../test/fixtures/FixtureIO.ts';
+import { checkedFixture, parseOracleHeader, parseOracleItem } from '../test/fixtures/FixtureIO.ts';
 // Explicit pinned Julia import; ordinary tests read committed exact coefficients.
 import { readFile, writeFile } from 'node:fs/promises';
 import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
@@ -9,14 +9,21 @@ if (from < 0) {
 }
 const lines = (await readFile(process.argv[from + 1], 'utf8')).split(/\r?\n/);
 const header = lines.find((line) => line.startsWith('TSCHEVIE_LUSZTIG_D_SOURCE '));
-if (header === undefined) { throw new Error('Missing Julia oracle header'); }
-const source = parseOracleHeader('lusztig-d.json', header.slice('TSCHEVIE_LUSZTIG_D_SOURCE '.length));
+if (header === undefined) {
+  throw new Error('Missing Julia oracle header');
+}
+const source = parseOracleHeader(
+  'lusztig-d.json',
+  header.slice('TSCHEVIE_LUSZTIG_D_SOURCE '.length),
+);
 if (source?.revision !== forkRevision || source.schema !== 'chevie-lusztig-d-v1') {
   throw new Error('Missing pinned D rational-Levi oracle provenance');
 }
 const cases = lines
   .filter((line) => line.startsWith('TSCHEVIE_LUSZTIG_D '))
-  .map((line) => parseOracleItem('lusztig-d.json', 'cases', line.slice('TSCHEVIE_LUSZTIG_D '.length)));
+  .map((line) =>
+    parseOracleItem('lusztig-d.json', 'cases', line.slice('TSCHEVIE_LUSZTIG_D '.length)),
+  );
 if (cases.length !== 53) {
   throw new Error('Incomplete D rational-Levi export');
 }

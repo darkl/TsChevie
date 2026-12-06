@@ -1,20 +1,23 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
-import * as kernel from '../src/unipotent/green/GreenKernel.js';
-import * as factors from '../src/unipotent/type-a/TypeAFactorization.js';
+import * as api from '../src/index.js';
 import {
   integerPartitions,
   partitionCentralizer,
   symmetricCharacter,
 } from '../src/unipotent/classical/characters/SymmetricCharacters.js';
-import * as api from '../src/index.js';
+import * as kernel from '../src/unipotent/green/GreenKernel.js';
+import * as factors from '../src/unipotent/type-a/TypeAFactorization.js';
+import { productFactors } from './fixtures/CharacterParameters.ts';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import {
   verifyHarishChandraCase,
   verifyHarishChandraInventory,
 } from './fixtures/verify-harish-chandra-a.ts';
 
-const fixture = readFixture('harish-chandra-a.json', new URL('./fixtures/oracles/harish-chandra-a.json', import.meta.url));
+const fixture = readFixture(
+  'harish-chandra-a.json',
+  new URL('./fixtures/oracles/harish-chandra-a.json', import.meta.url),
+);
 it('pins exact split-A induction, adjunction and the separate reference-helper discrepancies', () =>
   verifyHarishChandraInventory(fixture));
 for (const c of fixture.cases) {
@@ -37,7 +40,7 @@ function factorParts(character: api.HarishChandraCharacter): readonly (readonly 
   if (character.parameter.kind === 'partition') {
     return [character.parameter.parts];
   }
-  return character.parameter.factors.map((p) => {
+  return productFactors(character.parameter).map((p) => {
     if (p.kind !== 'partition') {
       throw new Error('Expected a type-A partition factor');
     }
@@ -122,10 +125,14 @@ it('validates standard Levi roots, scalar inputs and virtual-character vector di
   ]) {
     expect(() => api.harishChandraInduction(input)).toThrow(/type-A/);
   }
-  expect(() => Reflect.construct(api.HarishChandraTable, [api.rootdatum('2F4')])).toThrow(
-    /supported .*root datum/,
-  );
-  expect(() => Reflect.construct(api.HarishChandraTable, [G, [], 'bad'])).toThrow(/direction/);
+  expect(() => {
+    const constructed: unknown = Reflect.construct(api.HarishChandraTable, [api.rootdatum('2F4')]);
+    return constructed;
+  }).toThrow(/supported .*root datum/);
+  expect(() => {
+    const constructed: unknown = Reflect.construct(api.HarishChandraTable, [G, [], 'bad']);
+    return constructed;
+  }).toThrow(/direction/);
   const t = api.harishChandraInduction(G, [0, 2]);
   expect(() => t.apply([1])).toThrow(/source character basis/);
   for (const value of [0.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1]) {

@@ -1,9 +1,11 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { it } from 'vitest';
 import * as api from '../src/index.js';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { verifyICCDInventory, verifyICCDSeries } from './fixtures/verify-icc-d.ts';
-const fixture = readFixture('icc-d.json', new URL('./fixtures/oracles/icc-d.json', import.meta.url));
+const fixture = readFixture(
+  'icc-d.json',
+  new URL('./fixtures/oracles/icc-d.json', import.meta.url),
+);
 it('pins exact split-D ICC matrices, geometric pullbacks and literal source diagnostics', () =>
   verifyICCDInventory(fixture));
 for (const entry of fixture.cases) {

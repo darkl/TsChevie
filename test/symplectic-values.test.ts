@@ -1,6 +1,5 @@
 import { readFixture } from './fixtures/FixtureIO.ts';
 // Exact MIT Chevie.jl oracles; generation is an explicit step outside the test suite.
-import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
 import {
@@ -9,7 +8,10 @@ import {
   verifySymplecticInventory,
 } from './fixtures/verify-symplectic-values.ts';
 
-const fixture = readFixture('classical-sp.json', new URL('./fixtures/oracles/classical-sp.json', import.meta.url));
+const fixture = readFixture(
+  'classical-sp.json',
+  new URL('./fixtures/oracles/classical-sp.json', import.meta.url),
+);
 
 it('records the pinned complete symplectic oracle matrix', () => {
   verifySymplecticInventory(fixture);

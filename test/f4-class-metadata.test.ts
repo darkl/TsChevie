@@ -1,16 +1,17 @@
-import {requiredFixture} from './fixtures/FixtureIO.ts';
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
-import * as api from '../src/index.js';
 import { identity, multiply, type Matrix } from '../src/algebra/Matrix.js';
+import * as api from '../src/index.js';
 import * as weyl from '../src/unipotent/classical/characters/SignedCharacters.js';
-import * as green from '../src/unipotent/green/SpringerGreen.js';
 import * as icc from '../src/unipotent/classical/springer/SpinICC.js';
 import { F4UnipotentFamily } from '../src/unipotent/exceptional/F4Provider.js';
+import * as green from '../src/unipotent/green/SpringerGreen.js';
+import { readFixture, requiredFixture } from './fixtures/FixtureIO.ts';
 import { verifyF4ClassCase, verifyF4ClassInventory } from './fixtures/verify-f4-class-metadata.ts';
 
-const fixture = readFixture('f4-class-metadata.json', new URL('./fixtures/oracles/f4-class-metadata.json', import.meta.url));
+const fixture = readFixture(
+  'f4-class-metadata.json',
+  new URL('./fixtures/oracles/f4-class-metadata.json', import.meta.url),
+);
 
 it('pins complete exact good-characteristic F4 geometry, component and Springer metadata', () => {
   verifyF4ClassInventory(fixture);

@@ -1,8 +1,8 @@
 // Explicit external comparison. Supply a locally downloaded F4 Green file;
 // the upstream file is read as inert data and is never evaluated or republished.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import * as api from 'tschevie';
 import { canonicalPolynomial } from '../test/fixtures/canonical.ts';
 
@@ -18,7 +18,18 @@ const text = await readFile(path, 'utf8');
 
 // Parse only nested lists, quoted strings and rational literals from one record field.
 // Reject every other token, so GAP statements and calls can never execute here.
-function field(name: string) {
+type GapValue = string | GapValue[];
+
+function gapList(value: GapValue): GapValue[] {
+  assert(Array.isArray(value));
+  return value;
+}
+function gapText(value: GapValue): string {
+  assert(typeof value === 'string');
+  return value;
+}
+
+function field(name: string): GapValue[] {
   const match = new RegExp(String.raw`\b${name}\s*:=\s*\[`).exec(text);
   assert(match, `Missing ${name}`);
   const start = match.index + match[0].length - 1;
@@ -50,7 +61,7 @@ function field(name: string) {
   }
   assert(end !== undefined, `Unterminated ${name}`);
   const input = text.slice(start, end);
-  const tokens: unknown[] = [];
+  const tokens: string[] = [];
   const token = /\s*("(?:[^"\\]|\\.)*"|-?\d+(?:\/\d+)?|[\[\],])/y;
   let position = 0;
   while (position < input.length) {
@@ -61,10 +72,10 @@ function field(name: string) {
     position = token.lastIndex;
   }
   let index = 0;
-  function value() {
+  function value(): GapValue {
     const next = tokens[index++];
     if (next === '[') {
-      const values = [];
+      const values: GapValue[] = [];
       while (tokens[index] !== ']') {
         values.push(value());
         if (tokens[index] !== ']') {
@@ -76,23 +87,31 @@ function field(name: string) {
     }
     assert(next !== undefined);
     if (next.startsWith('"')) {
-      return JSON.parse(next);
+      const decoded: unknown = JSON.parse(next);
+      assert(typeof decoded === 'string');
+      return decoded;
     }
     assert(/^-?\d+(?:\/\d+)?$/.test(next));
     return next;
   }
   const result = value();
   assert.equal(index, tokens.length);
-  return result;
+  return gapList(result);
 }
 
 const normalize = (label: string) => label.replaceAll('_', '').replaceAll(' ', '');
-const polynomial = ([coefficients, valuation]) =>
-  canonicalPolynomial(
-    coefficients.map((coefficient, i) => [Number(valuation) + i, coefficient, '0']),
+function polynomial(input: GapValue): import('../test/fixtures/canonical.ts').CanonicalTerm[] {
+  const [coefficients, valuation] = gapList(input);
+  return canonicalPolynomial(
+    gapList(coefficients).map((coefficient, i): [number, string, string] => [
+      Number(gapText(valuation)) + i,
+      gapText(coefficient),
+      '0',
+    ]),
   );
+}
 const uc = api.unipotentClasses(api.rootdatum('F4'), characteristic);
-let table;
+let table: api.SymbolicValueTable | api.ExactSymbolicValueTable;
 if (characteristic === 0) {
   table = api.greenTable(uc);
 } else {
@@ -114,27 +133,30 @@ const cycles = new Map([
   [8, ['11.', '2.', '1.1', '.2', '.11']],
   [24, ['1111', '211', '22', '31', '4']],
 ]);
-const columns = field('classInfo').map(([label, counter]) => {
-  let name = normalize(label);
+const columns = field('classInfo').map((input) => {
+  const [label, counter] = gapList(input);
+  let name = normalize(gapText(label));
   if (name === 'A0') {
     name = '1';
   }
   const c = uc.classes.findIndex((support) => support.name === name);
   assert(c >= 0, name);
   const support = uc.classes[c];
-  const cycle = cycles.get(support.componentGroupOrder)?.[Number(counter) - 1];
+  const cycle = cycles.get(support.componentGroupOrder)?.[Number(gapText(counter)) - 1];
   assert(cycle !== undefined, `${name} component counter ${counter}`);
+  assert(support.componentClassNames !== undefined);
   const a = support.componentClassNames.indexOf(cycle);
   const column = table.classes.findIndex(([s, representative]) => s === c && representative === a);
   assert(column >= 0, `${name} cycle ${cycle}`);
   return column;
 });
-const rows = field('charInfo').map(([levi, name]) => {
-  if (normalize(levi) === 'L=F4') {
+const rows = field('charInfo').map((input) => {
+  const [levi, name] = gapList(input);
+  if (normalize(gapText(levi)) === 'L=F4') {
     return 25;
   }
-  const row = table.rowNames.indexOf(normalize(name));
-  assert(row >= 0, name);
+  const row = table.rowNames.indexOf(normalize(gapText(name)));
+  assert(row >= 0, gapText(name));
   return row;
 });
 assert.equal(new Set(columns).size, table.classes.length);
@@ -144,9 +166,10 @@ if (characteristic === 0) {
 }
 assert.equal(new Set(rows).size, rowCount);
 for (const [i, row] of field('table').entries()) {
-  for (const [j, expected] of row.entries()) {
-    let actual = table.scalar[rows[i]][columns[j]];
-    if (characteristic !== 0) {
+  for (const [j, expected] of gapList(row).entries()) {
+    let actual: api.ValuePolynomial | api.CyclotomicHalfPolynomial =
+      table.scalar[rows[i]][columns[j]];
+    if ('toRationalPolynomial' in actual) {
       actual = actual.toRationalPolynomial();
     }
     assert.deepEqual(canonicalPolynomial(actual), polynomial(expected), `Green ${i},${j}`);

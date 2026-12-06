@@ -1,14 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { IntegerLattice, Rational } from '../src/index.js';
 import { integerKernel, rowHermite, smithNormalForm } from '../src/algebra/IntegerLattice.js';
-import {
-  bigMultiply,
-  fractions,
-  identity,
-  inverse,
-  multiply,
-  toBig,
-} from '../src/algebra/Matrix.js';
+import { bigMultiply, fractions, inverse, toBig } from '../src/algebra/Matrix.js';
+import { IntegerLattice, Rational } from '../src/index.js';
 
 describe('exact integer lattices', () => {
   it('computes saturated kernels, including vectors lost by clearing denominators one basis vector at a time', () => {
@@ -54,16 +47,25 @@ describe('exact integer lattices', () => {
       const A = Array.from({ length: rows }, () => Array.from({ length: cols }, next));
       const S = smithNormalForm(A);
       expect(bigMultiply(bigMultiply(S.left, toBig(A)), S.right)).toEqual(S.diagonal);
-      for (let i = 0; i < rows; i++)
-        for (let j = 0; j < cols; j++) if (i !== j) expect(S.diagonal[i][j]).toBe(0n);
+      for (let i = 0; i < rows; i++) {
+        for (let j = 0; j < cols; j++) {
+          if (i !== j) {
+            expect(S.diagonal[i][j]).toBe(0n);
+          }
+        }
+      }
       for (let i = 0; i < S.rank; i++) {
         expect(S.diagonal[i][i] > 0n).toBe(true);
-        if (i > 0) expect(S.diagonal[i][i] % S.diagonal[i - 1][i - 1]).toBe(0n);
+        if (i > 0) {
+          expect(S.diagonal[i][i] % S.diagonal[i - 1][i - 1]).toBe(0n);
+        }
       }
       const H = rowHermite(A),
         L = new IntegerLattice(A, cols);
       expect(rowHermite(H)).toEqual(H);
-      for (const row of A) expect(L.contains(row)).toBe(true);
+      for (const row of A) {
+        expect(L.contains(row)).toBe(true);
+      }
     }
   });
   it('rejects nonintegral and incorrectly shaped lattice inputs', () => {

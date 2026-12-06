@@ -31,10 +31,15 @@ export function matchesJsonSchema(schema: JsonSchema, value: JsonValue): boolean
     case 'literal':
       return value === schema.value;
     case 'array':
-      return Array.isArray(value) && value.every((entry) => matchesJsonSchema(schema.element, entry));
+      return (
+        Array.isArray(value) && value.every((entry) => matchesJsonSchema(schema.element, entry))
+      );
     case 'tuple':
-      return Array.isArray(value) && value.length === schema.elements.length &&
-        schema.elements.every((element, index) => matchesJsonSchema(element, value[index]));
+      return (
+        Array.isArray(value) &&
+        value.length === schema.elements.length &&
+        schema.elements.every((element, index) => matchesJsonSchema(element, value[index]))
+      );
     case 'union':
       return schema.alternatives.some((alternative) => matchesJsonSchema(alternative, value));
     case 'record':

@@ -1,11 +1,11 @@
-import {checkedFixture, parseOracleHeader, parseOracleItem} from '../test/fixtures/FixtureIO.ts';
+import { oracleHeaders, oracleRecords } from '../test/fixtures/FixtureIO.ts';
 // Explicit reference generation; ordinary tests read the committed certificate.
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { repository, run } from './package-consumer.ts';
-import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
 import { verifyEllipticComparison } from '../test/fixtures/verify-elliptic-comparison.ts';
+import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
+import { repository, run } from './package-consumer.ts';
 
 const from = process.argv.indexOf('--from');
 let output: string;
@@ -27,18 +27,10 @@ if (from >= 0) {
   );
 }
 
-function records(suffix: string) {
-  const prefix = `TSCHEVIE_ELLIPTIC${suffix} `;
-  return output
-    .split(/\r?\n/)
-    .filter((line: string) => line.startsWith(prefix))
-    .map((line: string) => parseOracleItem('twisted-d-elliptic.json', 'cases', line.slice(prefix.length)));
-}
-
-const [source] = records('_SOURCE');
+const [source] = oracleHeaders('twisted-d-elliptic.json', output, 'TSCHEVIE_ELLIPTIC_SOURCE ');
 assert.equal(source?.revision, forkRevision, 'Missing pinned oracle provenance');
 assert.equal(source?.schema, 'chevie-elliptic-comparison-v1');
-const cases = records('');
+const cases = oracleRecords('twisted-d-elliptic.json', 'cases', output, 'TSCHEVIE_ELLIPTIC ');
 assert.deepEqual(
   cases.map((entry) => entry.rank),
   [9],

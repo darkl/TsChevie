@@ -1,12 +1,12 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import assert from 'node:assert/strict';
+import type { CanonicalPolynomialInput, CanonicalTerm } from './canonical.ts';
+import { canonicalPolynomial } from './canonical.ts';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { forkRevision, forkUrl } from './verify.ts';
-import { canonicalPolynomial } from './canonical.ts';
-import { verifyCharacterData } from './verify-unipotent-characters.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { f4GreenInput, f4LocalValues } from './verify-f4-green-icc.ts';
+import { verifyCharacterData } from './verify-unipotent-characters.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
 export function verifyF4UnipotentInventory(fixture: OracleFixtureMap['f4-unipotent.json']) {
   assert.equal(fixture.schema, 'chevie-f4-unipotent-v1');
@@ -55,7 +55,7 @@ export function verifyF4UnipotentInventory(fixture: OracleFixtureMap['f4-unipote
     assert.deepEqual(c.almostHarishChandraSeries[1].parameterExponents, []);
     assert.deepEqual(
       c.characters.slice(25, 30).map((x) => x.parameter.kind),
-      Array(5).fill('harishChandraBipartition'),
+      Array<string>(5).fill('harishChandraBipartition'),
     );
     assert.deepEqual(
       c.families.flatMap((f) => f.characterIndices).sort((a, b) => a - b),
@@ -87,15 +87,24 @@ export function verifyF4UnipotentInventory(fixture: OracleFixtureMap['f4-unipote
   }
 }
 
-export function f4CharacterInput(api: FixtureAPI, entry: OracleFixtureMap['f4-unipotent.json']['cases'][number]) {
+export function f4CharacterInput(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['f4-unipotent.json']['characters'][number],
+) {
   return new api.RootDatum(entry.simpleRoots, entry.simpleCoroots);
 }
 
-export function verifyF4CharacterCase(api: FixtureAPI, entry: OracleFixtureMap['f4-unipotent.json']['cases'][number]) {
+export function verifyF4CharacterCase(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['f4-unipotent.json']['characters'][number],
+) {
   return verifyCharacterData(api, entry, f4CharacterInput(api, entry));
 }
 
-function exactMatrix(actual: (readonly (readonly import('../../src/index.js').ValuePolynomial[])[]), expected) {
+function exactMatrix(
+  actual: readonly (readonly CanonicalPolynomialInput[])[],
+  expected: readonly (readonly CanonicalPolynomialInput[])[],
+) {
   assert.equal(actual.length, expected.length);
   for (const [i, row] of actual.entries()) {
     assert.equal(row.length, expected[i].length);
@@ -109,7 +118,10 @@ function exactMatrix(actual: (readonly (readonly import('../../src/index.js').Va
   }
 }
 
-export function verifyF4ValueCase(api: FixtureAPI, entry: OracleFixtureMap['f4-unipotent.json']['cases'][number]) {
+export function verifyF4ValueCase(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['f4-unipotent.json']['values'][number],
+) {
   const uc = f4GreenInput(api, entry);
   const table = api.unipotentValues(uc);
   assert.equal(table.uc, uc);
@@ -213,7 +225,7 @@ export function verifyF4Geck(api: FixtureAPI) {
         continue;
       }
       for (const [j, [c, a]] of table.classes.entries()) {
-        const sums = new Map();
+        const sums = new Map<number, import('../../src/index.js').Rational>();
         for (const [k, other] of family.characterIndices.entries()) {
           const weight = family.fourier[i][k];
           for (const [exponent, coefficient, b] of canonicalPolynomial(table.scalar[other][j])) {
@@ -223,7 +235,7 @@ export function verifyF4Geck(api: FixtureAPI) {
             sums.set(exponent, (sums.get(exponent) ?? new api.Rational(0)).add(value));
           }
         }
-        let expected = [];
+        let expected: CanonicalTerm[] = [];
         if (global === 36 && c === support) {
           expected = [[6, String([1, -1, 1, 1, -1][a]), '0']];
         }
@@ -237,7 +249,10 @@ export function verifyF4Geck(api: FixtureAPI) {
 }
 
 export function verifyF4UnipotentFixtures(api: FixtureAPI) {
-  const fixture = readFixture('f4-unipotent.json', new URL('./oracles/f4-unipotent.json', import.meta.url));
+  const fixture = readFixture(
+    'f4-unipotent.json',
+    new URL('./oracles/f4-unipotent.json', import.meta.url),
+  );
   verifyF4UnipotentInventory(fixture);
   const counts = { characters: 0, cases: 0, polynomials: 0, coefficients: 0 };
   for (const entry of fixture.characters) {

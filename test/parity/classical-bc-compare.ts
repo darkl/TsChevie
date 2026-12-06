@@ -1,19 +1,23 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { rootdatum, greenTable, unipotentValues, unipotentClasses } from 'tschevie';
-const records = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+import type { RootDatum } from 'tschevie';
+import { greenTable, rootdatum, unipotentClasses, unipotentValues } from 'tschevie';
+import { requiredFixture } from '../fixtures/FixtureIO.ts';
+import { printRational, readBCOracle } from './ParityInput.ts';
+const records = readBCOracle(process.argv[2]);
 let checks = 0,
   entries = 0;
-const groups = new Map();
+const groups = new Map<string, RootDatum>();
 for (const e of records) {
   const key = `${e.family}:${e.dimension}`;
-  if (!groups.has(key)) groups.set(key, rootdatum(e.family, e.dimension));
-  const G = groups.get(key),
+  if (!groups.has(key)) {
+    groups.set(key, rootdatum(e.family, e.dimension));
+  }
+  const G = requiredFixture(groups.get(key)),
     uc = unipotentClasses(G),
     symbolic = e.fieldSize === 'symbolic';
   const green = symbolic ? greenTable(uc) : greenTable(uc, BigInt(e.fieldSize)),
     values = symbolic ? unipotentValues(uc) : unipotentValues(uc, BigInt(e.fieldSize));
-  const convert = (x) => (symbolic ? x.toJSON() : String(x));
+  const convert = (x: import('tschevie').ValuePolynomial | bigint) => printRational(x, symbolic);
   for (const [name, table] of [
     ['green', green],
     ['unipotent', values],
@@ -45,7 +49,7 @@ for (const e of records) {
     e.componentGroupOrders,
   );
   assert.deepEqual(
-    values.rowSymbols.map((s) => s.toJSON()),
+    requiredFixture(values.rowSymbols).map((s) => s.toJSON()),
     e.unipotentSymbols,
   );
   checks += 4;

@@ -1,18 +1,23 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
 import { twistedDCharacterData } from '../src/unipotent/type-d/TwistedDCharacters.js';
 import { twistedDSymbols } from '../src/unipotent/type-d/TwistedDSymbols.js';
+import { readFixture, requiredFixture } from './fixtures/FixtureIO.ts';
 import {
-  verifyHigherInventory,
-  verifyHigherCertificate,
   higherGreenFixture,
+  verifyHigherCertificate,
+  verifyHigherInventory,
 } from './fixtures/verify-even-twisted-d-higher.ts';
 import { verifyEvenTwistedDCase } from './fixtures/verify-even-twisted-d-values.ts';
-const fixture = readFixture('even-twisted-d-higher.json', new URL('./fixtures/oracles/even-twisted-d-higher.json', import.meta.url));
+const fixture = readFixture(
+  'even-twisted-d-higher.json',
+  new URL('./fixtures/oracles/even-twisted-d-higher.json', import.meta.url),
+);
 
-const originalGreen = readFixture('twisted-d-values.json', new URL('./fixtures/oracles/twisted-d-values.json', import.meta.url));
+const originalGreen = readFixture(
+  'twisted-d-values.json',
+  new URL('./fixtures/oracles/twisted-d-values.json', import.meta.url),
+);
 
 const green = higherGreenFixture(fixture, originalGreen);
 
@@ -21,8 +26,8 @@ it('pins complete exact reconstructions and Hecke row associations at ranks six 
 
   for (const entry of fixture.cases) {
     expect(
-      entry.heckeCharacterParameters.map((pair: api.Bipartition) =>
-        api.ClassicalSymbol.fromBipartition(pair, 2).toJSON(),
+      entry.heckeCharacterParameters.map((pair) =>
+        api.ClassicalSymbol.fromBipartition([pair[0], pair[1]], 2).toJSON(),
       ),
     ).toEqual(entry.unipotentSymbols);
   }
@@ -45,9 +50,9 @@ it('matches the complete rank-seven preferred extensions and actual/almost Fouri
 for (const entry of fixture.cases) {
   it(`certifies all ${entry.nonuniform.length} rank-${entry.rank} signs with the shared affine trace reduction`, () => {
     const result = verifyHigherCertificate(entry);
-    expect(result.normalization).toEqual(Array(entry.nonuniform.length).fill(1));
+    expect(result.normalization).toEqual(Array<number>(entry.nonuniform.length).fill(1));
     expect(result.excluded).toBe(2 ** entry.nonuniform.length - 2);
-    expect(result.traceForms).toBeLessThan(result.excluded);
+    expect(result.traceForms).toBeLessThan(Number(requiredFixture(result.excluded)));
   });
 
   for (const control of entry.controls) {

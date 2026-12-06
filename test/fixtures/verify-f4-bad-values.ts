@@ -1,14 +1,16 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import assert from 'node:assert/strict';
+import type { CanonicalTerm } from './canonical.ts';
+import { canonicalPolynomial } from './canonical.ts';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { forkRevision, forkUrl } from './verify.ts';
-import { canonicalPolynomial } from './canonical.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { canonicalF4Exact, f4ExactLocalValues } from './verify-f4-bad-green-icc.ts';
 import { f4GreenInput } from './verify-f4-green-icc.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
-export function verifyF4BadValueInventory(fixture: OracleFixtureMap['f4-bad-unipotent-values.json']) {
+export function verifyF4BadValueInventory(
+  fixture: OracleFixtureMap['f4-bad-unipotent-values.json'],
+) {
   assert.equal(fixture.schema, 'chevie-f4-bad-unipotent-values-v1');
   assert.equal(fixture.source.revision, forkRevision);
   assert.equal(fixture.source.url, forkUrl);
@@ -39,7 +41,7 @@ export function verifyF4BadValueInventory(fixture: OracleFixtureMap['f4-bad-unip
     let count = 28;
     let order = 3;
     let blocks = [25, 1, 1, 1];
-    let modulus = ['1', '1', '1'] as const;
+    let modulus: string[] = ['1', '1', '1'];
     if (entry.characteristic === 2) {
       count = 35;
       order = 4;
@@ -74,7 +76,11 @@ export function verifyF4BadValueInventory(fixture: OracleFixtureMap['f4-bad-unip
   }
 }
 
-function exactMatrix(actual: (readonly (readonly import('../../src/index.js').CyclotomicHalfPolynomial[])[]), expected: ([number, string, string][][][]), order: (number)) {
+function exactMatrix(
+  actual: readonly (readonly import('../../src/index.js').CyclotomicHalfPolynomial[])[],
+  expected: [number, string, string][][][],
+  order: number,
+) {
   assert.equal(actual.length, expected.length);
   for (const [i, row] of actual.entries()) {
     assert.equal(row.length, expected[i].length);
@@ -88,7 +94,10 @@ function exactMatrix(actual: (readonly (readonly import('../../src/index.js').Cy
   }
 }
 
-export function verifyF4BadValueCase(api: FixtureAPI, entry: OracleFixtureMap['f4-bad-unipotent-values.json']['cases'][number]) {
+export function verifyF4BadValueCase(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['f4-bad-unipotent-values.json']['cases'][number],
+) {
   const uc = f4GreenInput(api, entry);
   const table = api.unipotentValues(uc, { exact: true });
   assert.equal(table.uc, uc);
@@ -155,12 +164,15 @@ export function verifyF4BadValueCase(api: FixtureAPI, entry: OracleFixtureMap['f
   };
 }
 
-export function verifyF4BadPhases(api: FixtureAPI, entry: OracleFixtureMap['f4-bad-unipotent-values.json']['cases'][number]) {
+export function verifyF4BadPhases(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['f4-bad-unipotent-values.json']['cases'][number],
+) {
   const table = api.unipotentValues(f4GreenInput(api, entry), { exact: true });
   let first = 'F4[E3]';
   let second = 'F4[E3^2]';
-  let expected = [[], [[2, '1', '2']], [[2, '-1', '-2']]] as const;
-  let labels = ['F4', 'F4_(E3)', 'F4_(E3^2)'] as const;
+  let expected: CanonicalTerm[][] = [[], [[2, '1', '2']], [[2, '-1', '-2']]];
+  let labels: string[] = ['F4', 'F4_(E3)', 'F4_(E3^2)'];
   if (entry.characteristic === 2) {
     first = 'F4[I]';
     second = 'F4[-I]';
@@ -182,7 +194,10 @@ export function verifyF4BadPhases(api: FixtureAPI, entry: OracleFixtureMap['f4-b
 
 // Marcelo-Shinoda Table6.B, pp329-333: all regular entries reduce to
 // these seven rows. Remark4.5 identifies all25 other columns with p>3.
-export function verifyF4ThreeLiterature(api: FixtureAPI, entry: OracleFixtureMap['f4-bad-unipotent-values.json']['cases'][number]) {
+export function verifyF4ThreeLiterature(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['f4-bad-unipotent-values.json']['cases'][number],
+) {
   assert.equal(entry.characteristic, 3);
   const table = api.unipotentValues(f4GreenInput(api, entry), { exact: true });
   const good = api.unipotentValues(table.uc.group);
@@ -202,7 +217,7 @@ export function verifyF4ThreeLiterature(api: FixtureAPI, entry: OracleFixtureMap
   }
   assert.equal(shared, 37 * 25);
   for (const [i, name] of table.rowNames.entries()) {
-    let expected = [[], [], []] as const;
+    let expected: CanonicalTerm[][] = [[], [], []];
     if (name === 'phi1,0') {
       expected = [[[0, '1', '0']], [[0, '1', '0']], [[0, '1', '0']]];
     } else if (name === "phi6,6'" || name === "phi6,6''") {
@@ -221,7 +236,10 @@ export function verifyF4ThreeLiterature(api: FixtureAPI, entry: OracleFixtureMap
   }
 }
 
-export function verifyF4ThreeScalarAPI(api: FixtureAPI, entry: OracleFixtureMap['f4-bad-unipotent-values.json']['cases'][number]) {
+export function verifyF4ThreeScalarAPI(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['f4-bad-unipotent-values.json']['cases'][number],
+) {
   assert.equal(entry.characteristic, 3);
   const uc = f4GreenInput(api, entry);
   const table = api.cyclotomicUnipotentValues(uc);
@@ -248,7 +266,10 @@ export function verifyF4ThreeScalarAPI(api: FixtureAPI, entry: OracleFixtureMap[
 }
 
 export function verifyF4BadValueFixtures(api: FixtureAPI) {
-  const fixture = readFixture('f4-bad-unipotent-values.json', new URL('./oracles/f4-bad-unipotent-values.json', import.meta.url));
+  const fixture = readFixture(
+    'f4-bad-unipotent-values.json',
+    new URL('./oracles/f4-bad-unipotent-values.json', import.meta.url),
+  );
   verifyF4BadValueInventory(fixture);
   const counts = { cases: 0, polynomials: 0, coefficients: 0 };
   for (const entry of fixture.cases) {

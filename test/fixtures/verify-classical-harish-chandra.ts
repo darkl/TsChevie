@@ -1,10 +1,16 @@
-import type {OracleFixtureMap} from './OracleFixtureTypes.ts';
-import type { FixtureAPI } from './FixtureAPI.ts';
 import assert from 'node:assert/strict';
+import type { HarishChandraTable } from '../../src/index.js';
 import { canonicalPolynomial } from './canonical.ts';
+import { canonicalParameter, productFactors } from './CharacterParameters.ts';
+import type { FixtureAPI } from './FixtureAPI.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { productTuples } from './verify-products.ts';
 
-function canonicalMatrix(actual: (import('../../src/index.js').HarishChandraMatrix), expected: ([number, string, string][][][]), label: ("induction") | ("restriction")) {
+function canonicalMatrix(
+  actual: import('../../src/index.js').HarishChandraMatrix,
+  expected: [number, string, string][][][],
+  label: 'induction' | 'restriction',
+) {
   assert.equal(actual.length, expected.length, label);
   for (const [i, row] of actual.entries()) {
     assert.equal(row.length, expected[i].length, label);
@@ -14,22 +20,11 @@ function canonicalMatrix(actual: (import('../../src/index.js').HarishChandraMatr
   }
 }
 
-function parameter(value: (import('../../src/index.js').ProductCharacterParameter | import('../../src/index.js').PartitionCharacterParameter | import('../../src/index.js').SymbolCharacterParameter | import('../../src/index.js').HarishChandraCharacterParameter)) {
-  if (value.kind === 'symbol') {
-    const result = { kind: 'symbol', symbol: value.symbol.toJSON() };
-    if (value.symbol.degeneracy !== undefined) {
-      result.degeneracy = value.symbol.degeneracy;
-    }
-    return result;
-  }
-  if (value.kind === 'product') {
-    return { kind: 'product', factors: value.factors.map(parameter) };
-  }
-  assert.equal(value.kind, 'partition');
-  return { kind: 'partition', parts: value.parts };
-}
-
-export function verifyClassicalHarishChandraCase(api: FixtureAPI, c: OracleFixtureMap['harish-chandra-bc.json']['cases'][number], inspect) {
+export function verifyClassicalHarishChandraCase(
+  api: FixtureAPI,
+  c: OracleFixtureMap['harish-chandra-bc.json' | 'harish-chandra-d.json']['cases'][number],
+  inspect: ((table: HarishChandraTable) => void) | undefined = undefined,
+) {
   const group = new api.RootDatum(c.simpleRoots, c.simpleCoroots, { rank: c.rank });
   const induction = api.harishChandraInduction(group, c.leviSimpleRoots);
   const restriction = api.harishChandraRestriction(group, c.leviSimpleRoots);
@@ -91,11 +86,11 @@ export function verifyClassicalHarishChandraCase(api: FixtureAPI, c: OracleFixtu
   assert.deepEqual(restriction.rowNames, induction.columnNames);
   assert.deepEqual(restriction.columnNames, induction.rowNames);
   assert.deepEqual(
-    induction.sourceCharacters.map((x) => x.parameter.factors.map(parameter)),
+    induction.sourceCharacters.map((x) => productFactors(x.parameter).map(canonicalParameter)),
     parameters,
   );
   assert.deepEqual(
-    induction.targetCharacters.map((x) => parameter(x.parameter)),
+    induction.targetCharacters.map((x) => canonicalParameter(x.parameter)),
     c.groupCharacters.map((x) => x.parameter),
   );
   assert.deepEqual(
@@ -137,7 +132,8 @@ export function verifyClassicalHarishChandraCase(api: FixtureAPI, c: OracleFixtu
   }
   const a = induction.sourceCharacters.map((_, i) => BigInt((i % 3) - 1));
   const b = induction.targetCharacters.map((_, i) => BigInt((i % 5) - 2));
-  const dot = (x, y) => x.reduce((sum, v, i) => sum + v * y[i], 0n);
+  const dot = (x: readonly bigint[], y: readonly bigint[]): bigint =>
+    x.reduce((sum, v, i) => sum + v * y[i], 0n);
   assert.equal(dot(induction.apply(a), b), dot(a, restriction.apply(b)));
   assert(induction.scalar.flat().every((x) => x >= 0n));
   assert(Object.isFrozen(induction) && Object.isFrozen(induction.scalar));

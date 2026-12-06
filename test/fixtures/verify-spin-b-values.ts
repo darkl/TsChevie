@@ -1,11 +1,13 @@
-import type {ValueKind} from './FixtureTypes.ts';
-import {requiredFixture} from './FixtureIO.ts';
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
-import type { FixtureAPI } from './FixtureAPI.ts';
 import assert from 'node:assert/strict';
-import { forkRevision, forkUrl } from './verify.ts';
-import { canonicalUnitaryPolynomial } from './verify-unitary-values.ts';
+import type { ExactNumericValueTable, NumericValueTable } from '../../src/index.js';
+import type { FixtureAPI } from './FixtureAPI.ts';
+import { requiredFixture } from './FixtureIO.ts';
+import type { ValueKind } from './FixtureTypes.ts';
+import { localValueKey, radicalJSON } from './FixtureTypes.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { verifySpinComponent } from './verify-spin-values.ts';
+import { canonicalUnitaryPolynomial } from './verify-unitary-values.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
 export const spinBValueCases = [
   [5, 0, 3],
@@ -18,24 +20,24 @@ export const spinBValueCases = [
   [9, 5, 5],
 ] as const;
 
-function rational(api: FixtureAPI, text: (string)) {
+function rational(api: FixtureAPI, text: string) {
   const [n, d = '1'] = text.split('/');
   return new api.Rational(BigInt(n), BigInt(d));
 }
 
-function coefficient(api: FixtureAPI, coordinates: (string[])) {
+function coefficient(api: FixtureAPI, coordinates: string[]) {
   return new api.CyclotomicNumber(
     4,
     coordinates.map((c) => rational(api, c)),
   );
 }
 
-function polynomial(api: FixtureAPI, terms: ([number, string[]][])) {
+function polynomial(api: FixtureAPI, terms: [number, string[]][]) {
   if (terms.length === 0) {
     return new api.CyclotomicHalfPolynomial([]);
   }
   const first = terms[0][0];
-  const last = terms.at(-1)[0];
+  const last = requiredFixture(terms.at(-1))[0];
   const values = Array.from({ length: last - first + 1 }, () => api.CyclotomicNumber.of(0));
   for (const [e, c] of terms) {
     values[e - first] = coefficient(api, c);
@@ -61,7 +63,7 @@ export function verifySpinBValueInventory(fixture: OracleFixtureMap['spin-b-valu
     assert.equal(entry.cyclotomicOrder, 4);
     assert.deepEqual(entry.cyclotomicModulus, ['1', '0', '1']);
     assert.equal(entry.sourceComparison, 'full-coefficient-parity-after-label-alignment');
-    let controls = [];
+    let controls: number[] = [];
     if (entry.characteristic === 0 && [2, 4, 7].includes(entry.rank)) {
       controls = [9];
     }
@@ -115,7 +117,9 @@ export function verifySpinBValueInventory(fixture: OracleFixtureMap['spin-b-valu
   }
   const cuspidal = requiredFixture(fixture.cases.find((entry) => entry.rank === 7));
   assert(cuspidal.springerSeries.some((s) => s.faithful && s.relativeRank === 0));
-  const quaternion = requiredFixture(cuspidal.geometricClasses.find((c) => c.partition.join(',') === '9,5,1'));
+  const quaternion = requiredFixture(
+    cuspidal.geometricClasses.find((c) => c.partition.join(',') === '9,5,1'),
+  );
   assert.equal(quaternion.componentOrder, 8);
   assert.deepEqual(quaternion.rawSourceElementOrders, [
     [1, 1],
@@ -129,7 +133,13 @@ export function verifySpinBValueInventory(fixture: OracleFixtureMap['spin-b-valu
   );
 }
 
-function localColumns(api: FixtureAPI, table: (import('../../src/index.js').SymbolicValueTable | import('../../src/index.js').ExactSymbolicValueTable), entry: OracleFixtureMap['spin-b-values.json']['cases'][number]) {
+function localColumns(
+  api: FixtureAPI,
+  table:
+    | import('../../src/index.js').SymbolicValueTable
+    | import('../../src/index.js').ExactSymbolicValueTable,
+  entry: OracleFixtureMap['spin-b-values.json']['cases'][number],
+) {
   return table.scalar.map((row) =>
     entry.localSystems.map(([c, chi]) => {
       let value = new api.CyclotomicHalfPolynomial([]);
@@ -149,7 +159,14 @@ function localColumns(api: FixtureAPI, table: (import('../../src/index.js').Symb
   );
 }
 
-function verifyRegular(api: FixtureAPI, table: (import('../../src/index.js').SymbolicValueTable | import('../../src/index.js').ExactSymbolicValueTable), entry: OracleFixtureMap['spin-b-values.json']['cases'][number], kind: ValueKind) {
+function verifyRegular(
+  api: FixtureAPI,
+  table:
+    | import('../../src/index.js').SymbolicValueTable
+    | import('../../src/index.js').ExactSymbolicValueTable,
+  entry: OracleFixtureMap['spin-b-values.json']['cases'][number],
+  kind: ValueKind,
+) {
   const columns = entry.rationalClasses.flatMap(([c], i) => (c === entry.regularClass ? [i] : []));
   const component = entry.geometricClasses[entry.regularClass];
   if (kind === 'unipotent') {
@@ -166,7 +183,7 @@ function verifyRegular(api: FixtureAPI, table: (import('../../src/index.js').Sym
     const pair = series.localSystems.find(([c]) => c === entry.regularClass);
     for (let i = first; i < first + series.rowNames.length; i++) {
       for (const j of columns) {
-        let expected = [];
+        let expected: import('./FixtureTypes.ts').CyclotomicTerm[] = [];
         if (pair !== undefined) {
           expected = [
             [
@@ -183,7 +200,11 @@ function verifyRegular(api: FixtureAPI, table: (import('../../src/index.js').Sym
 }
 
 /** Full Spin B coefficients, exact component inversion, SO fusion and finite-field controls. */
-export function verifySpinBValueCase(api: FixtureAPI, entry: OracleFixtureMap['spin-b-values.json']['cases'][number], kind: ValueKind) {
+export function verifySpinBValueCase(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['spin-b-values.json']['cases'][number],
+  kind: ValueKind,
+) {
   const group = api.rootdatum(entry.family, entry.dimension);
   const uc = api.unipotentClasses(group, entry.characteristic);
   assert.deepEqual(group.simpleroots, entry.simpleRoots);
@@ -219,7 +240,7 @@ export function verifySpinBValueCase(api: FixtureAPI, entry: OracleFixtureMap['s
     );
   } else {
     assert.deepEqual(
-      table.rowSymbols.map((s) => s.toJSON()),
+      requiredFixture(table.rowSymbols).map((s) => s.toJSON()),
       entry.unipotentSymbols,
     );
   }
@@ -227,10 +248,7 @@ export function verifySpinBValueCase(api: FixtureAPI, entry: OracleFixtureMap['s
     row.map((p) => canonicalUnitaryPolynomial(api, p, entry)),
   );
   assert.deepEqual(actual, entry[kind]);
-  assert.deepEqual(
-    localColumns(api, table, entry),
-    entry['local' + kind[0].toUpperCase() + kind.slice(1)],
-  );
+  assert.deepEqual(localColumns(api, table, entry), entry[localValueKey(kind)]);
   assert.deepEqual(
     table.cardClass.map((p) => canonicalUnitaryPolynomial(api, p, entry)),
     entry.classSizes,
@@ -267,7 +285,7 @@ export function verifySpinBValueCase(api: FixtureAPI, entry: OracleFixtureMap['s
     fields = [25, 625];
   }
   for (const q of fields) {
-    const numeric = table.specialize(q);
+    const numeric: ExactNumericValueTable | NumericValueTable = table.specialize(q);
     let direct;
     if (kind === 'green') {
       direct = api.greenTable(group, q, { exact: true });
@@ -297,8 +315,8 @@ export function verifySpinBValueCase(api: FixtureAPI, entry: OracleFixtureMap['s
       for (const [j, p] of row.entries()) {
         const value = p.evaluate(q);
         if (kind === 'green') {
-          assert.deepEqual(numeric.scalar[i][j].toJSON(), value.toJSON());
-          assert.deepEqual(direct.scalar[i][j].toJSON(), value.toJSON());
+          assert.deepEqual(radicalJSON(api, numeric.scalar[i][j]), value.toJSON());
+          assert.deepEqual(radicalJSON(api, direct.scalar[i][j]), value.toJSON());
         } else {
           assert.equal(numeric.scalar[i][j], value.toBigInt());
           assert.equal(direct.scalar[i][j], value.toBigInt());
@@ -307,7 +325,7 @@ export function verifySpinBValueCase(api: FixtureAPI, entry: OracleFixtureMap['s
       }
     }
   }
-  const local = entry['local' + kind[0].toUpperCase() + kind.slice(1)];
+  const local = entry[localValueKey(kind)];
   return {
     polynomials: entry[kind].flat().length + local.flat().length,
     coefficients: [...entry[kind], ...local].flat().reduce((sum, p) => sum + p.length, 0),

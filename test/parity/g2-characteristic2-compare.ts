@@ -1,13 +1,17 @@
+import { requiredFixture } from '../fixtures/FixtureIO.ts';
+import type { RawValue } from './ParityInput.ts';
+import { printRational, readG2Oracle, requirePolynomial } from './ParityInput.ts';
 // G2 expectations follow MIT Chevie.jl src/Ucl.jl and src/tbl/weylg2.jl.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { Rational, rootdatum, greenTable, unipotentValues, unipotentClasses } from 'tschevie';
+import { greenTable, Rational, rootdatum, unipotentClasses, unipotentValues } from 'tschevie';
 
-const records = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+const records = readG2Oracle(process.argv[2]);
 const G = rootdatum('G2'),
   uc = unipotentClasses(G, 2);
-const generic = new Map(records.filter((r: { fieldSize: string; }) => r.fieldSize === 'symbolic').map((r) => [r.qMod3, r]));
+const generic = new Map(
+  records.filter((r: { fieldSize: string }) => r.fieldSize === 'symbolic').map((r) => [r.qMod3, r]),
+);
 assert.equal(generic.size, 2);
 const canonical = (name: string) =>
   name
@@ -15,21 +19,23 @@ const canonical = (name: string) =>
     .replace(/_(?=[0-9{])/g, '')
     .replaceAll('{', '')
     .replaceAll('}', '');
-const fractions = (value) => {
+const fractions = (value: string) => {
   const [n, d = '1'] = value.split('/');
   return new Rational(BigInt(n), BigInt(d));
 };
-function evaluate(poly, q: (bigint)) {
+function evaluate(input: RawValue<string>, q: bigint) {
+  const poly = requirePolynomial(input);
   let value = new Rational(0);
-  for (let i = poly.coefficients.length - 1; i >= 0; i--)
+  for (let i = poly.coefficients.length - 1; i >= 0; i--) {
     value = value.mul(q).add(fractions(poly.coefficients[i]));
+  }
   return value
     .mul(q ** BigInt(poly.valuation))
     .toBigInt()
     .toString();
 }
 const symbolicTables = new Map(
-  [1, 2].map((qMod3) => [
+  ([1, 2] as const).map((qMod3) => [
     qMod3,
     {
       green: greenTable(uc, { qMod3 }),
@@ -69,12 +75,18 @@ for (const expected of records) {
       : 'documented negative subregular cuspidal Frobenius trace before Fourier transform',
   );
   const symbolic = expected.fieldSize === 'symbolic';
-  const green = symbolic
-    ? symbolicTables.get(expected.qMod3).green
-    : greenTable(G, BigInt(expected.fieldSize));
-  const values = symbolic
-    ? symbolicTables.get(expected.qMod3).unipotent
-    : unipotentValues(G, BigInt(expected.fieldSize));
+  let green;
+  if (symbolic) {
+    green = requiredFixture(symbolicTables.get(expected.qMod3)).green;
+  } else {
+    green = greenTable(G, BigInt(expected.fieldSize));
+  }
+  let values;
+  if (symbolic) {
+    values = requiredFixture(symbolicTables.get(expected.qMod3)).unipotent;
+  } else {
+    values = unipotentValues(G, BigInt(expected.fieldSize));
+  }
   assert.deepEqual(
     uc.classes.map(({ name, dimension, dimBu, componentGroupOrder }) => ({
       name,
@@ -82,7 +94,7 @@ for (const expected of records) {
       dimBu,
       componentGroupOrder,
     })),
-    expected.geometricClasses.map((c: { name: string; }) => ({ ...c, name: canonical(c.name) })),
+    expected.geometricClasses.map((c: { name: string }) => ({ ...c, name: canonical(c.name) })),
   );
   assert.deepEqual(green.rowNames.slice(0, 6), expected.weylClassNames.map(canonical));
   comparisons += 2;
@@ -97,7 +109,7 @@ for (const expected of records) {
       `${kind}: rational class labels`,
     );
     assert.equal(table.qMod3, expected.qMod3);
-    const convert = (p) => (symbolic ? p.toJSON() : String(p));
+    const convert = (p: import('tschevie').ValuePolynomial | bigint) => printRational(p, symbolic);
     assert.deepEqual(
       table.scalar.map((r) => r.map(convert)),
       expected[kind],
@@ -109,20 +121,30 @@ for (const expected of records) {
     if (!symbolic) {
       const q = BigInt(expected.fieldSize);
       assert.deepEqual(entryPoint(uc, q), table);
-      assert.deepEqual(symbolicTables.get(expected.qMod3)[kind].specialize(q), table);
+      assert.deepEqual(
+        requiredFixture(symbolicTables.get(expected.qMod3))[kind].specialize(q),
+        table,
+      );
+      assert('characteristic' in table);
       assert.equal(table.characteristic, 2);
       assert.equal(table.fieldSize, q);
       assert.equal(table.frobeniusPower, q.toString(2).length - 1);
       comparisons += 5;
-      for (let i = 0; i < table.scalar.length; i++)
+      for (let i = 0; i < table.scalar.length; i++) {
         for (let j = 0; j < 8; j++) {
-          assert.equal(expected[kind][i][j], evaluate(generic.get(expected.qMod3)[kind][i][j], q));
+          assert.equal(
+            expected[kind][i][j],
+            evaluate(requiredFixture(generic.get(expected.qMod3))[kind][i][j], q),
+          );
           specializations++;
         }
+      }
     }
   }
   entries += green.cardClass.length;
-  if (symbolic) continue;
+  if (symbolic) {
+    continue;
+  }
   const q = BigInt(expected.fieldSize),
     order = q ** 6n * (q ** 6n - 1n) * (q ** 2n - 1n);
   assert.deepEqual(green.cardClass, [
@@ -140,7 +162,10 @@ for (const expected of records) {
     q ** 12n,
   );
   for (let j = 0; j < 8; j++) {
-    assert.equal(expected.classSizes[j], evaluate(generic.get(expected.qMod3).classSizes[j], q));
+    assert.equal(
+      expected.classSizes[j],
+      evaluate(requiredFixture(generic.get(expected.qMod3)).classSizes[j], q),
+    );
     specializations++;
   }
 }

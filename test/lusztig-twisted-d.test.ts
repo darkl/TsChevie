@@ -1,20 +1,20 @@
-import {requiredFixture} from './fixtures/FixtureIO.ts';
-import type { OracleFixtureMap } from './fixtures/OracleFixtureTypes.ts';
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import { blockDiagonal, identity, multiply } from '../src/algebra/Matrix.js';
-import { evenSignedImageWord } from '../src/unipotent/type-d/EvenSignedWords.js';
+import * as api from '../src/index.js';
 import * as green from '../src/unipotent/green/GreenKernel.js';
 import * as icc from '../src/unipotent/green/ICCTable.js';
-import * as api from '../src/index.js';
+import { evenSignedImageWord } from '../src/unipotent/type-d/EvenSignedWords.js';
 import { canonicalPolynomial } from './fixtures/canonical.ts';
+import { readFixture, requiredFixture } from './fixtures/FixtureIO.ts';
 import {
   verifyTwistedDLusztigCase,
   verifyTwistedDLusztigInventory,
 } from './fixtures/verify-lusztig-twisted-d.ts';
 
-const fixture = readFixture('lusztig-twisted-d.json', new URL('./fixtures/oracles/lusztig-twisted-d.json', import.meta.url));
+const fixture = readFixture(
+  'lusztig-twisted-d.json',
+  new URL('./fixtures/oracles/lusztig-twisted-d.json', import.meta.url),
+);
 
 it('pins nonsplit tori, genuine non-torus Levis and compatible integral forms', () => {
   verifyTwistedDLusztigInventory(fixture);
@@ -26,7 +26,10 @@ for (const c of fixture.cases) {
   }, 20_000);
 }
 
-const parabolics = readFixture('harish-chandra-twisted-d.json', new URL('./fixtures/oracles/harish-chandra-twisted-d.json', import.meta.url));
+const parabolics = readFixture(
+  'harish-chandra-twisted-d.json',
+  new URL('./fixtures/oracles/harish-chandra-twisted-d.json', import.meta.url),
+);
 
 for (const c of parabolics.cases) {
   it(`agrees with the standard rational parabolic ${c.family}${c.parameters[0]} roots=${c.leviSimpleRoots} graph=${c.variant}/${c.orientation} frame=${c.permutation ?? 'standard'}`, () => {
@@ -126,9 +129,11 @@ it('rejects rational twists that do not preserve the selected root system', () =
 });
 
 it('retains the negative cuspidal D4 phase in a rational Levi tensor product', () => {
-  const c = requiredFixture(fixture.cases.find(
-    (entry) => entry.family === 'spin-' && entry.classicalRank === 4 && !entry.classicalTwisted,
-  ));
+  const c = requiredFixture(
+    fixture.cases.find(
+      (entry) => entry.family === 'spin-' && entry.classicalRank === 4 && !entry.classicalTwisted,
+    ),
+  );
   const group = new api.RootDatum(c.simpleRoots, c.simpleCoroots, { rank: c.rank });
   const table = api.lusztigInduction(
     new api.RootDatumCoset(group, c.F),

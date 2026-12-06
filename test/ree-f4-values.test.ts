@@ -1,16 +1,18 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
 import * as kernel from '../src/unipotent/green/GreenKernel.js';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import {
-  verifyReeValueInventory,
-  verifyReeValueCase,
-  verifyReeHimstedt,
   verifyReeGAPBoundary,
+  verifyReeHimstedt,
+  verifyReeValueCase,
+  verifyReeValueInventory,
 } from './fixtures/verify-ree-f4-values.ts';
 
-const fixture = readFixture('ree-f4-values.json', new URL('./fixtures/oracles/ree-f4-values.json', import.meta.url));
+const fixture = readFixture(
+  'ree-f4-values.json',
+  new URL('./fixtures/oracles/ree-f4-values.json', import.meta.url),
+);
 it('pins complete Ree actual restrictions, source provenance, geometric indices and the independent GAP certificate', () =>
   verifyReeValueInventory(fixture));
 for (const entry of fixture.cases) {

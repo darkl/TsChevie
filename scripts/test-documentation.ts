@@ -1,11 +1,11 @@
-import {readPackageManifest} from './PackageManifest.ts';
-import {requiredFixture} from '../test/fixtures/FixtureIO.ts';
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import ts from 'typescript';
+import { requiredFixture } from '../test/fixtures/FixtureIO.ts';
 import { auditDocumentation } from './documentation-audit.ts';
 import { repository, run, withInstalledPackage } from './package-consumer.ts';
+import { readPackageManifest } from './PackageManifest.ts';
 
 const source = auditDocumentation(repository, true);
 assert.deepEqual(auditDocumentation(repository), source, 'Build changed public JSDoc or exports');
@@ -23,10 +23,9 @@ await withInstalledPackage(async (consumer: string) => {
   const rational = join(installed, 'dist/algebra/Rational.d.ts');
   const original = await readFile(rational, 'utf8');
   const sf = ts.createSourceFile(rational, original, ts.ScriptTarget.Latest, true);
-  const constructor = requiredFixture(sf.statements
-    .find(ts.isClassDeclaration)
-    .members.find(ts.isConstructorDeclaration));
-  const doc = constructor.jsDoc.at(-1);
+  const declaration = requiredFixture(sf.statements.find(ts.isClassDeclaration));
+  const constructor = requiredFixture(declaration.members.find(ts.isConstructorDeclaration));
+  const doc = requiredFixture(ts.getJSDocCommentsAndTags(constructor).at(-1));
   try {
     await writeFile(rational, original.slice(0, doc.getStart()) + original.slice(doc.end));
     assert.throws(
@@ -94,7 +93,7 @@ await withInstalledPackage(async (consumer: string) => {
       await writeFile(name + '.mts', code);
       assert.equal(
         run(process.execPath, [name + '.mjs'], { cwd: consumer }).trim(),
-        expected[2].trim(),
+        requiredFixture(expected)[2].trim(),
         `${file}: example ${examples}`,
       );
       types.push(name + '.mts');
@@ -108,8 +107,8 @@ await withInstalledPackage(async (consumer: string) => {
   const assertions = [];
   for (const record of source.documentation) {
     for (const example of record.examples) {
-      const lines = example.trim().split('\n');
-      const last = lines.pop();
+      const lines = requiredFixture(example).trim().split('\n');
+      const last = requiredFixture(lines.pop());
       const match = /^(.*);\s*\/\/\s*(.+)$/.exec(last);
       assert(match, `${record.label}: @example must end with expression; // expectedValue`);
       assertions.push(

@@ -1,11 +1,11 @@
-import {datumOf} from './FixtureTypes.ts';
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import assert from 'node:assert/strict';
+import type { RootDatum, RootDatumCoset } from '../../src/index.js';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { forkRevision, forkUrl } from './verify.ts';
+import { datumOf } from './FixtureTypes.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { iccCenterInput } from './verify-icc-split-a-center.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
 export function aClassCases() {
   const cases = [];
@@ -60,7 +60,14 @@ export function aClassCases() {
   return cases;
 }
 
-export function aClassInput(api: FixtureAPI, entry: OracleFixtureMap['split-a-class-metadata.json']['cases'][number]) {
+export function aClassInput(
+  api: FixtureAPI,
+  entry: {
+    readonly family: string;
+    readonly parameters: readonly number[];
+    readonly F: import('../../src/index.js').Matrix;
+  },
+) {
   return iccCenterInput(api, entry);
 }
 
@@ -101,14 +108,20 @@ export function verifyAClassInventory(fixture: OracleFixtureMap['split-a-class-m
   }
 }
 
-export function verifyAClassCase(api: FixtureAPI, entry: OracleFixtureMap['split-a-class-metadata.json']['cases'][number], input = aClassInput(api, entry)) {
+export function verifyAClassCase(
+  api: FixtureAPI,
+  entry: OracleFixtureMap[
+    | 'split-a-class-metadata.json'
+    | 'unitary-class-metadata.json']['cases'][number],
+  input: RootDatum | RootDatumCoset = aClassInput(api, entry),
+) {
   const group = datumOf(input);
   const uc = api.unipotentClasses(input, entry.characteristic);
   // This capability must be present independently of ICC and value construction.
   assert.deepEqual(uc.springerSeries, entry.formal.springerSeries);
   assert.deepEqual(uc.closureCovers, entry.closureCovers);
   assert.equal(uc.group, group);
-  if (input.W) {
+  if ('W' in input) {
     assert.equal(uc.coset, input);
   }
   assert.equal(group.rank, entry.rootRank);
@@ -161,7 +174,10 @@ export function verifyAClassCase(api: FixtureAPI, entry: OracleFixtureMap['split
 }
 
 export function verifyAClassFixtures(api: FixtureAPI) {
-  const fixture = readFixture('split-a-class-metadata.json', new URL('./oracles/split-a-class-metadata.json', import.meta.url));
+  const fixture = readFixture(
+    'split-a-class-metadata.json',
+    new URL('./oracles/split-a-class-metadata.json', import.meta.url),
+  );
   verifyAClassInventory(fixture);
   for (const entry of fixture.cases) {
     verifyAClassCase(api, entry);

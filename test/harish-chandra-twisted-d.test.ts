@@ -1,18 +1,20 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
-import * as api from '../src/index.js';
 import { blockDiagonal } from '../src/algebra/Matrix.js';
-import { symbolBipartition } from '../src/unipotent/levi/shared/ClassicalLeviCharacters.js';
+import * as api from '../src/index.js';
 import { signedCharacter } from '../src/unipotent/classical/characters/SignedCharacters.js';
 import * as green from '../src/unipotent/green/GreenKernel.js';
 import * as icc from '../src/unipotent/green/ICCTable.js';
+import { symbolBipartition } from '../src/unipotent/levi/shared/ClassicalLeviCharacters.js';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import {
   verifyTwistedDHCCase,
   verifyTwistedDHCInventory,
 } from './fixtures/verify-harish-chandra-twisted-d.ts';
 
-const fixture = readFixture('harish-chandra-twisted-d.json', new URL('./fixtures/oracles/harish-chandra-twisted-d.json', import.meta.url));
+const fixture = readFixture(
+  'harish-chandra-twisted-d.json',
+  new URL('./fixtures/oracles/harish-chandra-twisted-d.json', import.meta.url),
+);
 
 it('pins swapped ends, fixed and mixed rational Levis through the first cuspidal series', () => {
   verifyTwistedDHCInventory(fixture);

@@ -1,15 +1,16 @@
-import {requiredFixture} from './fixtures/FixtureIO.ts';
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
-import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import * as classical from '../src/unipotent/classical/ClassicalFamily.js';
 import { SpinValues } from '../src/unipotent/classical/isogeny/SpinValues.js';
+import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import { canonicalPolynomial } from './fixtures/canonical.ts';
+import { readFixture, requiredFixture } from './fixtures/FixtureIO.ts';
 import { verifyICCBCInventory, verifyICCBCSeries } from './fixtures/verify-icc-bc.ts';
 
-const fixture = readFixture('icc-bc.json', new URL('./fixtures/oracles/icc-bc.json', import.meta.url));
+const fixture = readFixture(
+  'icc-bc.json',
+  new URL('./fixtures/oracles/icc-bc.json', import.meta.url),
+);
 const canonicalMatrix = (matrix: readonly (readonly api.ValuePolynomial[])[]) =>
   matrix.map((row) => row.map(canonicalPolynomial));
 it('pins complete B/C ICC coefficients and independently pulled-back Spin indices', () =>
@@ -148,9 +149,11 @@ it('retains Clifford Spin components independently of the source element-order m
 });
 
 it('separates the quaternion Spin15 geometric control from literal dihedral source diagnostics', () => {
-  const entry = requiredFixture(fixture.cases.find(
-    (c: { family: string; dimension: number }) => c.family === 'spin' && c.dimension === 15,
-  ));
+  const entry = requiredFixture(
+    fixture.cases.find(
+      (c: { family: string; dimension: number }) => c.family === 'spin' && c.dimension === 15,
+    ),
+  );
   const support = entry.geometricClasses.findIndex(
     (c: { partition: number[] }) => c.partition.join(',') === '9,5,1',
   );

@@ -1,11 +1,17 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { verifyDEightP2Inventory } from './fixtures/verify-d-eight-p2.ts';
 
-const fixture = readFixture('classical-d-eight-p2.json', new URL('./fixtures/oracles/classical-d-eight-p2.json', import.meta.url));
-const original = readFixture('classical-characteristic-two.json', new URL('./fixtures/oracles/classical-characteristic-two.json', import.meta.url));
+const fixture = readFixture(
+  'classical-d-eight-p2.json',
+  new URL('./fixtures/oracles/classical-d-eight-p2.json', import.meta.url),
+);
+const original = readFixture(
+  'classical-characteristic-two.json',
+  new URL('./fixtures/oracles/classical-characteristic-two.json', import.meta.url),
+);
 
 it('pins the applied source patch, complete D6 control and canonical D8 coefficients', () => {
   verifyDEightP2Inventory(fixture, original);

@@ -1,5 +1,5 @@
 import { configDefaults, defineConfig } from 'vitest/config';
-import full from './vitest.config.js';
+import full from './vitest.config.ts';
 
 // Full provider sweeps remain in npm test and check:full. The fast path uses
 // their same exact oracle helpers on the representative manifest instead.

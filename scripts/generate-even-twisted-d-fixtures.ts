@@ -1,10 +1,15 @@
-import {checkedFixture, parseOracleHeader, parseOracleItem} from '../test/fixtures/FixtureIO.ts';
+import {
+  checkedFixture,
+  parseOracleHeader,
+  parseOracleItem,
+  readFixture,
+} from '../test/fixtures/FixtureIO.ts';
 // Explicit independent reconstruction; normal tests never launch Julia.
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { repository, run } from './package-consumer.ts';
-import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
 import { verifyEvenTwistedDInventory } from '../test/fixtures/verify-even-twisted-d-values.ts';
+import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
+import { repository, run } from './package-consumer.ts';
 
 const from = process.argv.indexOf('--from');
 let output;
@@ -32,7 +37,9 @@ const lines = output.split(/\r?\n/);
 const prefix = 'TSCHEVIE_EVEN_TWISTED_D ';
 const headerPrefix = 'TSCHEVIE_EVEN_TWISTED_D_SOURCE ';
 const header = lines.find((line) => line.startsWith(headerPrefix));
-if (header === undefined) { throw new Error('Missing Julia oracle header'); }
+if (header === undefined) {
+  throw new Error('Missing Julia oracle header');
+}
 const source = parseOracleHeader('even-twisted-d-values.json', header.slice(headerPrefix.length));
 if (
   source?.revision !== forkRevision ||
@@ -71,10 +78,13 @@ const fixture = checkedFixture('even-twisted-d-values.json', {
     'Sorted sparse [v exponent, rational coordinate of 1, rational coordinate of zeta3] terms. Actual-character rows are literal CHEVIE symbols. ordinaryDecomposition has ordinary Deligne-Lusztig rows and actual-character columns in the orders of twisted-d-values.json. Append the published nonuniform combinations to obtain an invertible square matrix; solve it against ordinary Green rows and the published functions. Positive regular/6211 values define the canonical representatives of Proposition 3.9 / Appendix 7.6, labeled (11); (2) is the other component class. Local-system columns are the inverse component-character transform in literal CHEVIE order: for C2, ^(11) is the nontrivial character and ^(2) is trivial. Source UnipotentValues remains unsupported: these expected tables are independent reconstructions, not Julia UnipotentValues results. Integral isogeny controls have equal Green tables in both column modes. No external generic-character-table data or code is incorporated.',
   cases: lines
     .filter((line) => line.startsWith(prefix))
-    .map((line) => parseOracleItem('even-twisted-d-values.json', 'cases', line.slice(prefix.length))),
+    .map((line) =>
+      parseOracleItem('even-twisted-d-values.json', 'cases', line.slice(prefix.length)),
+    ),
 });
-const greenFixture = JSON.parse(
-  await readFile(join(repository, 'test/fixtures/oracles/twisted-d-values.json'), 'utf8'),
+const greenFixture = readFixture(
+  'twisted-d-values.json',
+  join(repository, 'test/fixtures/oracles/twisted-d-values.json'),
 );
 verifyEvenTwistedDInventory(fixture, greenFixture);
 const { cases, ...metadata } = fixture;

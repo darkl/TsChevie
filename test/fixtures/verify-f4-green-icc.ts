@@ -1,10 +1,10 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import assert from 'node:assert/strict';
+import type { CanonicalPolynomialInput } from './canonical.ts';
+import { canonicalPolynomial } from './canonical.ts';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { forkRevision, forkUrl } from './verify.ts';
-import { canonicalPolynomial } from './canonical.ts';
 
 export function verifyF4GreenInventory(fixture: OracleFixtureMap['f4-green-icc.json']) {
   assert.equal(fixture.schema, 'chevie-f4-green-icc-v1');
@@ -86,14 +86,23 @@ export function verifyF4GreenInventory(fixture: OracleFixtureMap['f4-green-icc.j
   }
 }
 
-export function f4GreenInput(api: FixtureAPI, entry: OracleFixtureMap['f4-green-icc.json']['cases'][number]) {
+export function f4GreenInput(
+  api: FixtureAPI,
+  entry: Pick<
+    OracleFixtureMap['f4-green-icc.json']['cases'][number],
+    'simpleRoots' | 'simpleCoroots' | 'characteristic'
+  >,
+) {
   return api.unipotentClasses(
     new api.RootDatum(entry.simpleRoots, entry.simpleCoroots),
     entry.characteristic,
   );
 }
 
-function exactMatrix(actual: (readonly (readonly import('../../src/index.js').ValuePolynomial[])[]), expected: ([number, string, string][][][])) {
+function exactMatrix(
+  actual: readonly (readonly CanonicalPolynomialInput[])[],
+  expected: [number, string, string][][][],
+) {
   assert.equal(actual.length, expected.length);
   for (const [i, row] of actual.entries()) {
     assert.equal(row.length, expected[i].length);
@@ -107,17 +116,24 @@ function exactMatrix(actual: (readonly (readonly import('../../src/index.js').Va
   }
 }
 
-function fraction(api: FixtureAPI, text: (string)) {
+function fraction(api: FixtureAPI, text: string) {
   const [n, d = '1'] = text.split('/');
   return new api.Rational(BigInt(n), BigInt(d));
 }
 
 // Inverse ordinary component-character transform. Class-size weights matter for S4.
-export function f4LocalValues(api: FixtureAPI, entry: OracleFixtureMap['f4-green-icc.json']['cases'][number], table: (import('../../src/index.js').SymbolicValueTable)) {
+export function f4LocalValues(
+  api: FixtureAPI,
+  entry: Pick<
+    OracleFixtureMap['f4-green-icc.json']['cases'][number],
+    'localSystems' | 'rationalClasses' | 'components' | 'classes'
+  >,
+  table: import('../../src/index.js').SymbolicValueTable,
+) {
   return table.scalar.map((row) =>
     entry.localSystems.map(([c, a]) => {
       const component = entry.components[c];
-      const sums = new Map();
+      const sums = new Map<number, import('../../src/index.js').Rational>();
       for (const [j, [support, representative]] of entry.rationalClasses.entries()) {
         if (support !== c) {
           continue;
@@ -140,7 +156,10 @@ export function f4LocalValues(api: FixtureAPI, entry: OracleFixtureMap['f4-green
   );
 }
 
-export function verifyF4GreenCase(api: FixtureAPI, entry: OracleFixtureMap['f4-green-icc.json']['cases'][number]) {
+export function verifyF4GreenCase(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['f4-green-icc.json']['cases'][number],
+) {
   const uc = f4GreenInput(api, entry);
   const table = api.greenTable(uc);
   assert.equal(table.uc, uc);
@@ -177,7 +196,79 @@ export function verifyF4GreenCase(api: FixtureAPI, entry: OracleFixtureMap['f4-g
   };
 }
 
-export function verifyF4ICCSeries(api: FixtureAPI, entry: OracleFixtureMap['f4-green-icc.json']['cases'][number], expected: ({ L: Array<Array<Array<[number, string, string]>>>; blocks: Array<Array<number>>; centralCharacter: Array<never>; columnNames: Array<string>; dimBu: Array<number>; levi: Array<number>; localSystems: Array<[number, number]>; omega: Array<Array<Array<[number, string, string]>>>; relativeCartan: Array<Array<number>>; relativeRank: number; rowNames: Array<string>; scalar: Array<Array<Array<[number, string, string]>>>; series: number; specializations: Array<{ "L": Array<Array<string>>; "fieldSize": number; "omega": Array<Array<string>>; "scalar": Array<Array<string>>; }>; } | { L: Array<Array<Array<[number, string, string]>>>; blocks: Array<Array<number>>; centralCharacter: Array<never>; columnNames: Array<string>; dimBu: Array<number>; levi: Array<number>; localSystems: Array<[number, number]>; omega: Array<Array<Array<[number, string, string]>>>; relativeCartan: Array<number>; relativeRank: number; rowNames: Array<string>; scalar: Array<Array<Array<[number, string, string]>>>; series: number; specializations: Array<{ "L": Array<Array<string>>; "fieldSize": number; "omega": Array<Array<string>>; "scalar": Array<Array<string>>; }>; }) | ({ L: Array<Array<Array<[number, string, string]>>>; blocks: Array<Array<number>>; centralCharacter: Array<never>; columnNames: Array<string>; dimBu: Array<number>; levi: Array<number>; localSystems: Array<[number, number]>; omega: Array<Array<Array<[number, string, string]>>>; relativeCartan: Array<Array<number>>; relativeRank: number; rowNames: Array<string>; scalar: Array<Array<Array<[number, string, string]>>>; series: number; specializations: Array<{ "L": Array<Array<string>>; "fieldSize": number; "omega": Array<Array<string>>; "scalar": Array<Array<string>>; }>; })) {
+export function verifyF4ICCSeries(
+  api: FixtureAPI,
+  entry: Pick<
+    OracleFixtureMap['f4-green-icc.json']['cases'][number],
+    'simpleRoots' | 'simpleCoroots' | 'characteristic'
+  > & { readonly icc: readonly { readonly series: number }[] },
+  expected:
+    | (
+        | {
+            L: Array<Array<Array<[number, string, string]>>>;
+            blocks: Array<Array<number>>;
+            centralCharacter: Array<never>;
+            columnNames: Array<string>;
+            dimBu: Array<number>;
+            levi: Array<number>;
+            localSystems: Array<[number, number]>;
+            omega: Array<Array<Array<[number, string, string]>>>;
+            relativeCartan: Array<Array<number>>;
+            relativeRank: number;
+            rowNames: Array<string>;
+            scalar: Array<Array<Array<[number, string, string]>>>;
+            series: number;
+            specializations: Array<{
+              L: Array<Array<string>>;
+              fieldSize: number;
+              omega: Array<Array<string>>;
+              scalar: Array<Array<string>>;
+            }>;
+          }
+        | {
+            L: Array<Array<Array<[number, string, string]>>>;
+            blocks: Array<Array<number>>;
+            centralCharacter: Array<never>;
+            columnNames: Array<string>;
+            dimBu: Array<number>;
+            levi: Array<number>;
+            localSystems: Array<[number, number]>;
+            omega: Array<Array<Array<[number, string, string]>>>;
+            relativeCartan: Array<number>;
+            relativeRank: number;
+            rowNames: Array<string>;
+            scalar: Array<Array<Array<[number, string, string]>>>;
+            series: number;
+            specializations: Array<{
+              L: Array<Array<string>>;
+              fieldSize: number;
+              omega: Array<Array<string>>;
+              scalar: Array<Array<string>>;
+            }>;
+          }
+      )
+    | {
+        L: Array<Array<Array<[number, string, string]>>>;
+        blocks: Array<Array<number>>;
+        centralCharacter: Array<never>;
+        columnNames: Array<string>;
+        dimBu: Array<number>;
+        levi: Array<number>;
+        localSystems: Array<[number, number]>;
+        omega: Array<Array<Array<[number, string, string]>>>;
+        relativeCartan: Array<Array<number>>;
+        relativeRank: number;
+        rowNames: Array<string>;
+        scalar: Array<Array<Array<[number, string, string]>>>;
+        series: number;
+        specializations: Array<{
+          L: Array<Array<string>>;
+          fieldSize: number;
+          omega: Array<Array<string>>;
+          scalar: Array<Array<string>>;
+        }>;
+      },
+) {
   const uc = f4GreenInput(api, entry);
   const table = api.iccTable(uc, expected.series);
   assert.equal(table.uc, uc);
@@ -222,7 +313,10 @@ export function verifyF4ICCSeries(api: FixtureAPI, entry: OracleFixtureMap['f4-g
 }
 
 export function verifyF4GreenICCFixtures(api: FixtureAPI) {
-  const fixture = readFixture('f4-green-icc.json', new URL('./oracles/f4-green-icc.json', import.meta.url));
+  const fixture = readFixture(
+    'f4-green-icc.json',
+    new URL('./oracles/f4-green-icc.json', import.meta.url),
+  );
   verifyF4GreenInventory(fixture);
   const counts = { cases: 0, series: 0, polynomials: 0, coefficients: 0 };
   for (const entry of fixture.cases) {

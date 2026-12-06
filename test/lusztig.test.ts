@@ -1,19 +1,21 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
-import * as kernel from '../src/unipotent/green/GreenKernel.js';
-import * as factors from '../src/unipotent/type-a/TypeAFactorization.js';
-import { identity, blockDiagonal, multiply } from '../src/algebra/Matrix.js';
+import { blockDiagonal, identity, multiply } from '../src/algebra/Matrix.js';
+import * as api from '../src/index.js';
 import {
   integerPartitions,
   partitionCentralizer,
   symmetricCharacter,
 } from '../src/unipotent/classical/characters/SymmetricCharacters.js';
+import * as kernel from '../src/unipotent/green/GreenKernel.js';
+import * as factors from '../src/unipotent/type-a/TypeAFactorization.js';
 import { canonicalPolynomial } from './fixtures/canonical.ts';
-import * as api from '../src/index.js';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { verifyLusztigCase, verifyLusztigInventory } from './fixtures/verify-lusztig-a.ts';
 
-const fixture = readFixture('lusztig-a.json', new URL('./fixtures/oracles/lusztig-a.json', import.meta.url));
+const fixture = readFixture(
+  'lusztig-a.json',
+  new URL('./fixtures/oracles/lusztig-a.json', import.meta.url),
+);
 it('pins exact rational-Levi Lusztig induction and adjoint restriction', () =>
   verifyLusztigInventory(fixture));
 for (const c of fixture.cases) {
@@ -54,7 +56,10 @@ function blockSwapWord(size: number): readonly number[] {
 }
 
 it('agrees with Harish-Chandra induction and restriction on every split-Levi oracle', () => {
-  const hc = readFixture('harish-chandra-a.json', new URL('./fixtures/oracles/harish-chandra-a.json', import.meta.url));
+  const hc = readFixture(
+    'harish-chandra-a.json',
+    new URL('./fixtures/oracles/harish-chandra-a.json', import.meta.url),
+  );
 
   for (const c of hc.cases) {
     const group = new api.RootDatum(c.simpleRoots, c.simpleCoroots, { rank: c.rank });
@@ -205,10 +210,14 @@ it('rejects invalid or nonnormalizing twists, unsupported ambient groups and uns
     expect(() => api.lusztigInduction(input)).toThrow(/split A\/B\/C/);
   }
 
-  expect(() => Reflect.construct(api.LusztigTable, [api.rootdatum('2F4')])).toThrow(
-    /supported .*root datum/,
-  );
-  expect(() => Reflect.construct(api.LusztigTable, [G, [], [], 'bad'])).toThrow(/direction/);
+  expect(() => {
+    const constructed: unknown = Reflect.construct(api.LusztigTable, [api.rootdatum('2F4')]);
+    return constructed;
+  }).toThrow(/supported .*root datum/);
+  expect(() => {
+    const constructed: unknown = Reflect.construct(api.LusztigTable, [G, [], [], 'bad']);
+    return constructed;
+  }).toThrow(/direction/);
   const t = api.lusztigInduction(G, [0, 2], blockSwapWord(2));
   expect(() => t.apply([1])).toThrow(/source character basis/);
 

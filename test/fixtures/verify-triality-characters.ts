@@ -1,10 +1,9 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import assert from 'node:assert/strict';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { forkRevision, forkUrl } from './verify.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { verifyCharacterData } from './verify-unipotent-characters.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
 export function trialityCharacterCases() {
   return ['3D4', '3D4sc', '3gpin8'].flatMap((family) =>
@@ -12,7 +11,13 @@ export function trialityCharacterCases() {
   );
 }
 
-export function trialityCharacterInput(api: FixtureAPI, entry: OracleFixtureMap['unipotent-characters-triality.json']['cases'][number]) {
+export function trialityCharacterInput(
+  api: FixtureAPI,
+  entry: Pick<
+    OracleFixtureMap['unipotent-characters-triality.json']['cases'][number],
+    'family' | 'orientation'
+  >,
+) {
   const coset = api.rootdatum(entry.family);
   if (entry.orientation === 0) {
     return coset;
@@ -23,7 +28,9 @@ export function trialityCharacterInput(api: FixtureAPI, entry: OracleFixtureMap[
   return api.spets(coset.W, inverse);
 }
 
-export function verifyTrialityCharacterInventory(fixture: OracleFixtureMap['unipotent-characters-triality.json']) {
+export function verifyTrialityCharacterInventory(
+  fixture: OracleFixtureMap['unipotent-characters-triality.json'],
+) {
   assert.equal(fixture.schema, 'chevie-unipotent-characters-triality-v1');
   assert.equal(fixture.status, 'parity');
   assert.equal(fixture.source.revision, forkRevision);
@@ -68,7 +75,10 @@ export function verifyTrialityCharacterInventory(fixture: OracleFixtureMap['unip
   }
 }
 
-export function verifyTrialityCharacterCase(api: FixtureAPI, entry: OracleFixtureMap['unipotent-characters-triality.json']['cases'][number]) {
+export function verifyTrialityCharacterCase(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['unipotent-characters-triality.json']['cases'][number],
+) {
   const input = trialityCharacterInput(api, entry);
   assert.deepEqual(input.F, entry.F);
   assert.deepEqual(input.phi.slice(0, 4), entry.simplePermutation);
@@ -94,7 +104,10 @@ export function verifyTrialityCharacterCase(api: FixtureAPI, entry: OracleFixtur
 }
 
 export function verifyTrialityCharacterFixtures(api: FixtureAPI) {
-  const fixture = readFixture('unipotent-characters-triality.json', new URL('./oracles/unipotent-characters-triality.json', import.meta.url));
+  const fixture = readFixture(
+    'unipotent-characters-triality.json',
+    new URL('./oracles/unipotent-characters-triality.json', import.meta.url),
+  );
   verifyTrialityCharacterInventory(fixture);
   const counts = { cases: 0, characters: 0, polynomials: 0, coefficients: 0 };
   for (const entry of fixture.cases) {

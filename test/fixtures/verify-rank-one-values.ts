@@ -1,9 +1,9 @@
-import type {ValueKind} from './FixtureTypes.ts';
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
-import type { FixtureAPI } from './FixtureAPI.ts';
 import assert from 'node:assert/strict';
-import { forkRevision, forkUrl } from './verify.ts';
+import type { FixtureAPI } from './FixtureAPI.ts';
+import type { ValueKind } from './FixtureTypes.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { verifySymplecticCase } from './verify-symplectic-values.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
 export function verifyRankOneInventory(fixture: OracleFixtureMap['rank-one-values.json']) {
   assert.equal(fixture.schema, 'chevie-rank-one-values-v1');
@@ -48,12 +48,21 @@ export function verifyRankOneInventory(fixture: OracleFixtureMap['rank-one-value
   }
 }
 
-export function verifyRankOneCase(api: FixtureAPI, entry: OracleFixtureMap['rank-one-values.json']['cases'][number], kind: ValueKind) {
+export function verifyRankOneCase(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['rank-one-values.json']['cases'][number],
+  kind: ValueKind,
+) {
   const uc = api.unipotentClasses(
     api.rootdatum(entry.family, entry.dimension),
     entry.characteristic,
   );
-  const fields = (c) => ({
+  const fields = (
+    c: Pick<
+      import('../../src/index.js').UnipotentClass,
+      'partition' | 'name' | 'dimension' | 'dimBu' | 'componentGroupOrder'
+    >,
+  ) => ({
     partition: c.partition,
     name: c.name,
     dimension: c.dimension,

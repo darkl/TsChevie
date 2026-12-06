@@ -1,15 +1,18 @@
+import { oracleHeaders, oracleRecords, readFixture } from '../test/fixtures/FixtureIO.ts';
+import type { HigherFixture } from '../test/fixtures/verify-even-twisted-d-higher.ts';
 // Explicit Julia generation. Normal tests and CI use the committed certificate.
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { repository, run } from './package-consumer.ts';
-import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
 import {
-  verifyHigherInventory,
   verifyHigherCertificate,
+  verifyHigherInventory,
 } from '../test/fixtures/verify-even-twisted-d-higher.ts';
+import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
+import { repository, run } from './package-consumer.ts';
 const rankEight = process.argv.includes('--rank-eight');
 let profile = { ranks: [6, 7], greenRanks: [7], symbolRanks: [7] };
-let outputFile = 'even-twisted-d-higher.json';
+let outputFile: 'even-twisted-d-higher.json' | 'even-twisted-d-rank-eight.json' =
+  'even-twisted-d-higher.json';
 
 if (rankEight) {
   profile = { ranks: [8], greenRanks: [8], symbolRanks: [] };
@@ -44,15 +47,12 @@ if (from >= 0) {
   });
 }
 const lines = output.split(/\r?\n/);
-const records = (suffix: string) =>
-  lines
-    .filter((line) => line.startsWith('TSCHEVIE_EVEN_TD_HIGHER' + suffix + ' '))
-    .map((line) => JSON.parse(line.slice(('TSCHEVIE_EVEN_TD_HIGHER' + suffix + ' ').length)));
-const [source] = records('_SOURCE');
+
+const [source] = oracleHeaders(outputFile, lines, 'TSCHEVIE_EVEN_TD_HIGHER_SOURCE ');
 if (source?.revision !== forkRevision || source?.schema !== 'chevie-even-twisted-d-higher-v1') {
   throw new Error('Missing pinned oracle provenance');
 }
-const fixture = {
+const fixture: HigherFixture = {
   schema: source.schema,
   status: 'independent-symbolic-normalization-certificate',
   greenSource: {
@@ -91,12 +91,18 @@ const fixture = {
   coefficientBasis: ['1', 'zeta3'],
   conventions:
     'Sorted sparse [v exponent, reduced rational coordinate of 1, reduced rational coordinate of zeta3] terms; zero terms omitted. Indices are zero based. The variable v satisfies q=v^2; every exponent is even and every zeta3 coordinate is zero. Actual characters use literal defect-two symbols; nonuniform combinations are Fourier rows associated with the oriented defect-four almost symbols, in the source relative B_(rank-4) character order. All actual characters in these cases belong to the real principal B_(rank-1) Hecke series with parameters q^2,q,...,q. Unit comparison scalars are therefore signs. The ordinary decomposition and nonuniform rows form an exact square system. Every mixed sign choice has a strictly negative Hecke/Bruhat polynomial for every q>=2, certified by nonpositive coefficients after q=t+2 and a negative constant. The same rank-parameterized affine reduction constructs both certificates; the verifier caches each Hecke-word/class trace form across sign choices. The remaining global minus vanishes on the regular root-product Bruhat cell, while the global plus gives 2q^rank. Its positive standard D4 Levi projection fixes the rational-class label. No lower-rank sign rule is extrapolated and no source UnipotentValues output is used. Rational and local-system tables are independently recomposed. Integral isogeny controls preserve both Green column bases.',
-  cases: records(''),
-  greenInputs: records('_GREEN'),
-  symbolInputs: records('_SYMBOLS'),
+  cases: oracleRecords(outputFile, 'cases', lines, 'TSCHEVIE_EVEN_TD_HIGHER '),
+  greenInputs: oracleRecords(outputFile, 'greenInputs', lines, 'TSCHEVIE_EVEN_TD_HIGHER_GREEN '),
+  symbolInputs: oracleRecords(
+    outputFile,
+    'symbolInputs',
+    lines,
+    'TSCHEVIE_EVEN_TD_HIGHER_SYMBOLS ',
+  ),
 };
-const green = JSON.parse(
-  await readFile(join(repository, 'test/fixtures/oracles/twisted-d-values.json'), 'utf8'),
+const green = readFixture(
+  'twisted-d-values.json',
+  join(repository, 'test/fixtures/oracles/twisted-d-values.json'),
 );
 if (rankEight) {
   fixture.certificateVariable = 't';

@@ -1,11 +1,11 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
-import type { FixtureAPI } from './FixtureAPI.ts';
-import { readFixture } from './FixtureIO.ts';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { forkRevision, forkUrl } from './verify.ts';
 import { canonicalPolynomial } from './canonical.ts';
+import { partitionParts, productFactors } from './CharacterParameters.ts';
+import type { FixtureAPI } from './FixtureAPI.ts';
+import { readFixture, requiredFixture } from './FixtureIO.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { productTuples } from './verify-products.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
 export function verifyUnitaryLeviInventory(fixture: OracleFixtureMap['unitary-levi.json']) {
   assert.equal(fixture.schema, 'chevie-unitary-levi-v1');
@@ -23,10 +23,14 @@ export function verifyUnitaryLeviInventory(fixture: OracleFixtureMap['unitary-le
     fixture.sourceFiles[0].sha256,
     '7881269011fa431f921469190d0e8e9e05665c6bbd224c84e1be9e9688ca846e',
   );
-  assert.match(fixture.cases[0].restrictionWrapperError, /DimensionMismatch/);
+  assert.match(requiredFixture(fixture.cases[0].restrictionWrapperError), /DimensionMismatch/);
 }
 
-function canonicalMatrix(actual: (import('../../src/index.js').HarishChandraMatrix), expected: ([number, string, string][][][]), label: ("induction") | ("restriction")) {
+function canonicalMatrix(
+  actual: import('../../src/index.js').HarishChandraMatrix,
+  expected: [number, string, string][][][],
+  label: 'induction' | 'restriction',
+) {
   assert.equal(actual.length, expected.length, label);
 
   for (const [i, row] of actual.entries()) {
@@ -38,7 +42,10 @@ function canonicalMatrix(actual: (import('../../src/index.js').HarishChandraMatr
   }
 }
 
-export function verifyUnitaryLeviCase(api: FixtureAPI, c: OracleFixtureMap['unitary-levi.json']['cases'][number]) {
+export function verifyUnitaryLeviCase(
+  api: FixtureAPI,
+  c: OracleFixtureMap['unitary-levi.json']['cases'][number],
+) {
   const group = new api.RootDatum(c.simpleRoots, c.simpleCoroots, { rank: c.rank });
   const input = new api.RootDatumCoset(group, c.F);
   let induction;
@@ -85,6 +92,7 @@ export function verifyUnitaryLeviCase(api: FixtureAPI, c: OracleFixtureMap['unit
   assert.equal(induction.levi.rank, c.rank);
   assert.deepEqual(induction.levi.simpleroots, c.leviRoots);
   assert.deepEqual(induction.levi.simplecoroots, c.leviCoroots);
+  assert(induction.leviCoset !== undefined);
   assert.equal(induction.leviCoset.W, induction.levi);
   assert.equal(restriction.leviCoset, induction.leviCoset);
   assert.deepEqual(induction.leviCoset.F, c.leviFrobenius);
@@ -104,11 +112,13 @@ export function verifyUnitaryLeviCase(api: FixtureAPI, c: OracleFixtureMap['unit
   assert.deepEqual(restriction.rowNames, induction.columnNames);
   assert.deepEqual(restriction.columnNames, induction.rowNames);
   assert.deepEqual(
-    induction.sourceCharacters.map((x) => x.parameter.factors.map((p) => p.parts)),
+    induction.sourceCharacters.map((x) =>
+      productFactors(x.parameter).map((p) => partitionParts(p)),
+    ),
     parameters,
   );
   assert.deepEqual(
-    induction.targetCharacters.map((x) => x.parameter.parts),
+    induction.targetCharacters.map((x) => partitionParts(x.parameter)),
     c.groupCharacters.map((x) => x.parts),
   );
   assert.deepEqual(
@@ -153,7 +163,8 @@ export function verifyUnitaryLeviCase(api: FixtureAPI, c: OracleFixtureMap['unit
 
   const a = induction.sourceCharacters.map((_, i) => BigInt((i % 3) - 1));
   const b = induction.targetCharacters.map((_, i) => BigInt((i % 5) - 2));
-  const dot = (x, y) => x.reduce((sum, v, i) => sum + v * y[i], 0n);
+  const dot = (x: readonly bigint[], y: readonly bigint[]): bigint =>
+    x.reduce((sum, v, i) => sum + v * y[i], 0n);
   assert.equal(dot(induction.apply(a), b), dot(a, restriction.apply(b)));
   assert(Object.isFrozen(induction) && Object.isFrozen(induction.scalar));
   assert(induction.scalar.every(Object.isFrozen));
@@ -165,7 +176,10 @@ export function verifyUnitaryLeviCase(api: FixtureAPI, c: OracleFixtureMap['unit
 }
 
 export function verifyUnitaryLeviFixtures(api: FixtureAPI) {
-  const fixture = readFixture('unitary-levi.json', new URL('./oracles/unitary-levi.json', import.meta.url));
+  const fixture = readFixture(
+    'unitary-levi.json',
+    new URL('./oracles/unitary-levi.json', import.meta.url),
+  );
   verifyUnitaryLeviInventory(fixture);
   const totals = { cases: 0, coefficients: 0, polynomials: 0 };
 

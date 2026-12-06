@@ -1,22 +1,24 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
-import * as kernel from '../src/unipotent/green/GreenKernel.js';
-import * as icc from '../src/unipotent/green/ICCTable.js';
 import { blockDiagonal, identity } from '../src/algebra/Matrix.js';
+import * as api from '../src/index.js';
 import { bipartitions } from '../src/unipotent/classical/characters/ClassicalSymbols.js';
 import {
   signedCharacter,
   signedCharacterData,
 } from '../src/unipotent/classical/characters/SignedCharacters.js';
+import * as kernel from '../src/unipotent/green/GreenKernel.js';
+import * as icc from '../src/unipotent/green/ICCTable.js';
 import { canonicalPolynomial } from './fixtures/canonical.ts';
-import * as api from '../src/index.js';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import {
   verifyBCHarishChandraCase,
   verifyBCHarishChandraInventory,
 } from './fixtures/verify-harish-chandra-bc.ts';
 
-const fixture = readFixture('harish-chandra-bc.json', new URL('./fixtures/oracles/harish-chandra-bc.json', import.meta.url));
+const fixture = readFixture(
+  'harish-chandra-bc.json',
+  new URL('./fixtures/oracles/harish-chandra-bc.json', import.meta.url),
+);
 it('pins exact B/C Harish-Chandra matrices, symbols and actual Levi lattices', () =>
   verifyBCHarishChandraInventory(fixture));
 for (const c of fixture.cases) {

@@ -1,17 +1,21 @@
-import type { OracleFixtureMap } from './fixtures/OracleFixtureTypes.ts';
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { it } from 'vitest';
 import * as api from '../src/index.js';
+import { readFixture, requiredFixture } from './fixtures/FixtureIO.ts';
 import {
-  verifyGSpinInventory,
-  verifyGSpinCase,
-  verifySpinTorusCase,
   verifyEvenTwistedGSpinCase,
+  verifyGSpinCase,
+  verifyGSpinInventory,
+  verifySpinTorusCase,
 } from './fixtures/verify-gspin-values.ts';
 
-const fixture = readFixture('gspin-values.json', new URL('./fixtures/oracles/gspin-values.json', import.meta.url));
-const spin = readFixture('spin-values.json', new URL('./fixtures/oracles/spin-values.json', import.meta.url));
+const fixture = readFixture(
+  'gspin-values.json',
+  new URL('./fixtures/oracles/gspin-values.json', import.meta.url),
+);
+const spin = readFixture(
+  'spin-values.json',
+  new URL('./fixtures/oracles/spin-values.json', import.meta.url),
+);
 
 it('pins complete GSpin coefficients, ambient Frobenius and both column conventions', () => {
   verifyGSpinInventory(fixture);
@@ -38,7 +42,10 @@ for (const entry of spin.cases) {
 }
 
 it('checks characteristic-two twisted GSpin values by independent ordinary/nonuniform recomposition', () => {
-  const independent = readFixture('even-twisted-d-values.json', new URL('./fixtures/oracles/even-twisted-d-values.json', import.meta.url));
+  const independent = readFixture(
+    'even-twisted-d-values.json',
+    new URL('./fixtures/oracles/even-twisted-d-values.json', import.meta.url),
+  );
   const green = fixture.cases.find((entry) => entry.characteristic === 2 && entry.twisted);
-  verifyEvenTwistedGSpinCase(api, green, independent.cases[0]);
+  verifyEvenTwistedGSpinCase(api, requiredFixture(green), independent.cases[0]);
 });

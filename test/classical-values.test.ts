@@ -2,7 +2,7 @@
 // Jean Michel & Goetz Pfeiffer (C) 1994-2012; Copyright (c) 2025 Jean Michel
 // and contributors. See LICENSES/Chevie.jl.txt.
 import { expect, it } from 'vitest';
-import { rootdatum, greenTable, unipotentValues, unipotentClasses, torus } from '../src/index.js';
+import { greenTable, rootdatum, torus, unipotentClasses, unipotentValues } from '../src/index.js';
 it.each([
   ['pso', 5],
   ['psp', 4],
@@ -55,7 +55,9 @@ it.each([
     ).toBe(true);
     expect(u.scalar.some((row) => row.every((x) => x === 1n))).toBe(true);
     let flag = 1n;
-    for (let i = 1; i <= rank; i++) flag *= (3n ** BigInt(2 * i) - 1n) / 2n;
+    for (let i = 1; i <= rank; i++) {
+      flag *= (3n ** BigInt(2 * i) - 1n) / 2n;
+    }
     expect(g.scalar[0][identity]).toBe(flag);
     expect(u.rowSymbols?.every((s) => s.rank === rank)).toBe(true);
     expect(g.rowBipartitions?.length).toBe(g.scalar.length);

@@ -1,9 +1,18 @@
-import type {CanonicalTerm} from './canonical.ts';
-export interface AffineEntry { readonly harishChandraCharacterNumbers?: readonly number[]; readonly heckeCharacters: readonly (readonly (readonly CanonicalTerm[])[])[]; readonly uniformUnipotent: readonly (readonly (readonly CanonicalTerm[])[])[]; readonly freeCoefficients: readonly (readonly string[])[]; readonly nonuniform: readonly (readonly (readonly CanonicalTerm[])[])[]; }
-export interface AffineTrace { readonly base: CanonicalTerm[]; readonly coefficients: CanonicalTerm[][]; }
-export type TraceCache = Map<string,AffineTrace>;
 import assert from 'node:assert/strict';
+import type { CanonicalTerm } from './canonical.ts';
 import { canonicalHalfPolynomial } from './verify-symplectic-values.ts';
+export interface AffineEntry {
+  readonly harishChandraCharacterNumbers?: readonly number[];
+  readonly heckeCharacters: readonly (readonly (readonly CanonicalTerm[])[])[];
+  readonly uniformUnipotent: readonly (readonly (readonly CanonicalTerm[])[])[];
+  readonly freeCoefficients: readonly (readonly string[])[];
+  readonly nonuniform: readonly (readonly (readonly CanonicalTerm[])[])[];
+}
+export interface AffineTrace {
+  readonly base: CanonicalTerm[];
+  readonly coefficients: CanonicalTerm[][];
+}
+export type TraceCache = Map<string, AffineTrace>;
 
 function scaled(coefficient: string, weight: string) {
   const [a, b = '1'] = coefficient.split('/');
@@ -21,7 +30,10 @@ export function scale(polynomial: readonly CanonicalTerm[], weight: string): Can
   );
 }
 
-export function product(left: readonly CanonicalTerm[], right: readonly CanonicalTerm[]): CanonicalTerm[] {
+export function product(
+  left: readonly CanonicalTerm[],
+  right: readonly CanonicalTerm[],
+): CanonicalTerm[] {
   return canonicalHalfPolynomial(
     left.flatMap(([e, a, b]) => {
       assert.equal(b, '0');
@@ -51,7 +63,12 @@ export function shiftAtTwo(terms: readonly CanonicalTerm[]): CanonicalTerm[] {
 
 // Factor the affine trace once for each Hecke-word/class pair. Many sign
 // choices use the same pair, so the verifier reuses exact polynomial forms.
-export function traceFormula(entry: AffineEntry, h: number, column: number, cache: TraceCache): AffineTrace {
+export function traceFormula(
+  entry: AffineEntry,
+  h: number,
+  column: number,
+  cache: TraceCache,
+): AffineTrace {
   const key = `${h}:${column}`;
   let formula = cache.get(key);
 
@@ -114,13 +131,23 @@ export function evaluateTrace(formula: AffineTrace, choices: readonly number[]):
   ]);
 }
 
-export function trace(entry: AffineEntry, choices: readonly number[], h: number, column: number, cache: TraceCache): CanonicalTerm[] {
+export function trace(
+  entry: AffineEntry,
+  choices: readonly number[],
+  h: number,
+  column: number,
+  cache: TraceCache,
+): CanonicalTerm[] {
   return evaluateTrace(traceFormula(entry, h, column, cache), choices);
 }
 
 // For t=q-2>=0, coefficientwise absolute values bound either sign of each
 // unassigned polynomial. A fixed sign contributes its exact shifted polynomial.
-export function shiftedUpperBound(formula: AffineTrace, assignment: readonly number[], orientation: number): CanonicalTerm[] {
+export function shiftedUpperBound(
+  formula: AffineTrace,
+  assignment: readonly number[],
+  orientation: number,
+): CanonicalTerm[] {
   assert.equal(formula.coefficients.length, assignment.length);
   assert(orientation === 1 || orientation === -1);
   return sum([
@@ -131,7 +158,7 @@ export function shiftedUpperBound(formula: AffineTrace, assignment: readonly num
       if (assignment[i] === 0) {
         return shifted.map(([exponent, coefficient, other]) => {
           assert.equal(other, '0');
-          return [exponent, coefficient.replace(/^-/, ''), '0'];
+          return [exponent, coefficient.replace(/^-/, ''), '0'] as CanonicalTerm;
         });
       }
 

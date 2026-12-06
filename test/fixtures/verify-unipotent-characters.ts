@@ -1,12 +1,22 @@
-import type {RootDatum, RootDatumCoset} from '../../src/index.js';
-import type {MergedOracleRecord} from './FixtureTypes.ts';
-type CharacterCase = MergedOracleRecord<OracleFixtureMap['unipotent-characters-a.json'|'unipotent-characters-bc.json'|'unipotent-characters-d.json'|'unipotent-characters-unitary.json'|'unipotent-characters-twisted-d.json'|'unipotent-characters-triality.json']['cases'][number]>;
-import {datumOf} from './FixtureTypes.ts';
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
-import type { FixtureAPI } from './FixtureAPI.ts';
 import assert from 'node:assert/strict';
-import { forkRevision, forkUrl } from './verify.ts';
+import type { RootDatum, RootDatumCoset } from '../../src/index.js';
 import { canonicalCoefficient, canonicalPolynomial } from './canonical.ts';
+import type { FixtureAPI } from './FixtureAPI.ts';
+import { requiredFixture } from './FixtureIO.ts';
+import type { MergedOracleRecord } from './FixtureTypes.ts';
+import { datumOf } from './FixtureTypes.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import { forkRevision, forkUrl } from './verify.ts';
+type CharacterCase = MergedOracleRecord<
+  | OracleFixtureMap['f4-unipotent.json']['characters'][number]
+  | OracleFixtureMap[
+      | 'unipotent-characters-a.json'
+      | 'unipotent-characters-bc.json'
+      | 'unipotent-characters-d.json'
+      | 'unipotent-characters-unitary.json'
+      | 'unipotent-characters-twisted-d.json'
+      | 'unipotent-characters-triality.json']['cases'][number]
+>;
 
 export function verifyCharacterInventory(fixture: OracleFixtureMap['unipotent-characters-a.json']) {
   assert.equal(fixture.schema, 'chevie-unipotent-characters-a-v1');
@@ -41,7 +51,10 @@ export function verifyCharacterInventory(fixture: OracleFixtureMap['unipotent-ch
   );
 }
 
-export function verifyCharacterCase(api: FixtureAPI, expected: OracleFixtureMap['unipotent-characters-a.json']['cases'][number]) {
+export function verifyCharacterCase(
+  api: FixtureAPI,
+  expected: OracleFixtureMap['unipotent-characters-a.json']['cases'][number],
+) {
   let group;
 
   if (expected.family === 'torus') {
@@ -55,7 +68,11 @@ export function verifyCharacterCase(api: FixtureAPI, expected: OracleFixtureMap[
 }
 
 /** Full metadata and canonical coefficient comparisons, shared by all standalone character providers. */
-export function verifyCharacterData(api: FixtureAPI, expected: CharacterCase, input: RootDatum | RootDatumCoset) {
+export function verifyCharacterData(
+  api: FixtureAPI,
+  expected: CharacterCase,
+  input: RootDatum | RootDatumCoset,
+) {
   const group = datumOf(input);
   const uc = api.unipotentCharacters(input);
   assert.equal(uc.group, group);
@@ -77,7 +94,10 @@ export function verifyCharacterData(api: FixtureAPI, expected: CharacterCase, in
       assert(symbol instanceof api.ClassicalSymbol);
       assert(Object.isFrozen(symbol) && Object.isFrozen(symbol.rows));
       assert(symbol.rows.every(Object.isFrozen));
-      const parameter: {kind:'symbol';symbol:number[][];degeneracy?:0|1} = { kind: 'symbol', symbol: symbol.toJSON() };
+      const parameter: { kind: 'symbol'; symbol: number[][]; degeneracy?: 0 | 1 } = {
+        kind: 'symbol',
+        symbol: symbol.toJSON(),
+      };
       if (symbol.degeneracy !== undefined) {
         parameter.degeneracy = symbol.degeneracy;
       }
@@ -124,7 +144,7 @@ export function verifyCharacterData(api: FixtureAPI, expected: CharacterCase, in
         );
       }
     } else {
-      assert.equal(degree.evaluate(2).toString(), expected.degreesAt2[i]);
+      assert.equal(degree.evaluate(2).toString(), requiredFixture(expected.degreesAt2)[i]);
     }
   }
 

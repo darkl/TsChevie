@@ -1,43 +1,42 @@
-import {readFixture, checkedFixture, requiredFixture} from './FixtureIO.ts';
-import type {OracleFixtureMap} from './OracleFixtureTypes.ts';
-import type {BaselineCase, BaselineFile} from './verify.ts';
-import type {ValueKind, ComparisonCounts} from './FixtureTypes.ts';
 import type { FixtureAPI } from './FixtureAPI.ts';
+import { checkedFixture, readFixture, requiredFixture } from './FixtureIO.ts';
+import type { ComparisonCounts, ValueKind } from './FixtureTypes.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import type { BaselineCase, BaselineFile } from './verify.ts';
 // A bounded exact sample for normal CI. Full inventories and every high-rank
 // coefficient comparison remain in npm test and test:fixtures.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { verifyClassicalP2Case } from './verify-classical-p2-values.ts';
+import {
+  higherGreenFixture,
+  verifyHigherCertificate,
+  verifyHigherInventory,
+} from './verify-even-twisted-d-higher.ts';
+import { verifyEvenTwistedDCase } from './verify-even-twisted-d-values.ts';
+import {
+  verifyEvenTwistedGSpinCase,
+  verifyGSpinCase,
+  verifySpinTorusCase,
+} from './verify-gspin-values.ts';
+import { verifyHalfSpinValueCase } from './verify-half-spin-values.ts';
+import { verifyRankOneCase } from './verify-rank-one-values.ts';
+import { verifySpinBValueCase } from './verify-spin-b-values.ts';
+import { verifySpinValueCase } from './verify-spin-values.ts';
+import { verifySplitTypeACase } from './verify-split-a-values.ts';
+import { verifySplitSOCase, verifySplitSOLiterature } from './verify-split-so-values.ts';
+import { verifySymplecticCase } from './verify-symplectic-values.ts';
+import { verifyTrialityCase } from './verify-triality-values.ts';
+import { verifyTwistedDCase } from './verify-twisted-d-values.ts';
+import { verifyUnitaryCase } from './verify-unitary-values.ts';
 import {
   fixtureFiles,
-  revision,
   forkRevision,
+  revision,
   verifyFixtureCase,
   verifyFixtureInventory,
 } from './verify.ts';
-import { verifySymplecticCase } from './verify-symplectic-values.ts';
-import { verifyRankOneCase } from './verify-rank-one-values.ts';
-import { verifyUnitaryCase } from './verify-unitary-values.ts';
-import { verifySplitTypeACase } from './verify-split-a-values.ts';
-import { verifyClassicalP2Case } from './verify-classical-p2-values.ts';
-import { verifyTwistedDCase } from './verify-twisted-d-values.ts';
-import { verifyEvenTwistedDCase } from './verify-even-twisted-d-values.ts';
-import {
-  verifyHigherCertificate,
-  verifyHigherInventory,
-  higherGreenFixture,
-} from './verify-even-twisted-d-higher.ts';
-import { verifyTrialityCase } from './verify-triality-values.ts';
-import { verifySpinValueCase } from './verify-spin-values.ts';
-import { verifySpinBValueCase } from './verify-spin-b-values.ts';
-import { verifyHalfSpinValueCase } from './verify-half-spin-values.ts';
-import {
-  verifyGSpinCase,
-  verifySpinTorusCase,
-  verifyEvenTwistedGSpinCase,
-} from './verify-gspin-values.ts';
-import { verifySplitSOCase, verifySplitSOLiterature } from './verify-split-so-values.ts';
 
-const baseline = new Map<BaselineFile,(c: BaselineCase)=>boolean>([
+const baseline = new Map<BaselineFile, (c: BaselineCase) => boolean>([
   ['type-a.json', (c) => c.dimension === 3],
   [
     'classical-bc.json',
@@ -53,17 +52,30 @@ const baseline = new Map<BaselineFile,(c: BaselineCase)=>boolean>([
 
 /** Exact selected matrices, including both column bases and supplemental specialization checks. */
 export function verifyRepresentativeFixtures(api: FixtureAPI) {
-  const loaded = new Map<keyof OracleFixtureMap,OracleFixtureMap[keyof OracleFixtureMap]>();
-  function fixture<K extends keyof OracleFixtureMap>(file:K):OracleFixtureMap[K] {
-    let value=loaded.get(file);
-    if(value===undefined){value=readFixture(file,new URL('./oracles/'+file,import.meta.url));loaded.set(file,value);}
-    const record=checkedFixture(file,value);
-    if('source' in record){assert.equal(record.source.license,'MIT');assert([revision,forkRevision].includes(record.source.revision));}
-    else if('greenSource' in record){assert.equal(record.greenSource.license,'MIT');assert([revision,forkRevision].includes(record.greenSource.revision));}
+  const loaded = new Map<keyof OracleFixtureMap, OracleFixtureMap[keyof OracleFixtureMap]>();
+  function fixture<K extends keyof OracleFixtureMap>(file: K): OracleFixtureMap[K] {
+    let value = loaded.get(file);
+    if (value === undefined) {
+      value = readFixture(file, new URL('./oracles/' + file, import.meta.url));
+      loaded.set(file, value);
+    }
+    const record = checkedFixture(file, value);
+    if ('source' in record) {
+      assert.equal(record.source.license, 'MIT');
+      assert([revision, forkRevision].includes(record.source.revision));
+    } else if ('greenSource' in record) {
+      assert.equal(record.greenSource.license, 'MIT');
+      assert([revision, forkRevision].includes(record.greenSource.revision));
+    }
     return record;
   }
-  const result: {cases:number;polynomials:number;coefficients:number;suites:Record<string,number>} = { cases: 0, polynomials: 0, coefficients: 0, suites: {} };
-  const record = (suite:string, counts:ComparisonCounts) => {
+  const result: {
+    cases: number;
+    polynomials: number;
+    coefficients: number;
+    suites: Record<string, number>;
+  } = { cases: 0, polynomials: 0, coefficients: 0, suites: {} };
+  const record = (suite: string, counts: ComparisonCounts) => {
     result.cases++;
     result.polynomials += counts.polynomials;
     result.coefficients += counts.coefficients;
@@ -82,15 +94,33 @@ export function verifyRepresentativeFixtures(api: FixtureAPI) {
       record(file, verifyFixtureCase(api, data, entry));
     }
   }
-  type PairedFile='classical-sp.json'|'rank-one-values.json'|'unitary-values.json'|'split-a-center-values.json'|'classical-characteristic-two.json'|'spin-values.json'|'spin-b-values.json'|'split-so-values.json'|'half-spin-values.json'|'triality-values.json';
+  type PairedFile =
+    | 'classical-sp.json'
+    | 'rank-one-values.json'
+    | 'unitary-values.json'
+    | 'split-a-center-values.json'
+    | 'classical-characteristic-two.json'
+    | 'spin-values.json'
+    | 'spin-b-values.json'
+    | 'split-so-values.json'
+    | 'half-spin-values.json'
+    | 'triality-values.json';
   type Case<K extends PairedFile> = OracleFixtureMap[K]['cases'][number];
-  function paired<K extends PairedFile>(file:K,predicate:(c:Case<K>)=>boolean,verify:(api:FixtureAPI,c:NoInfer<Case<K>>,kind:ValueKind)=>ComparisonCounts):void {
+  function paired<K extends PairedFile>(
+    file: K,
+    predicate: (c: Case<K>) => boolean,
+    verify: (api: FixtureAPI, c: NoInfer<Case<K>>, kind: ValueKind) => ComparisonCounts,
+  ): void {
     // The generic key preserves the correspondence between the case array and
     // its verifier. Every paired schema requires this array.
     const cases = fixture(file).cases as Case<K>[];
-    const selected=cases.filter(predicate);
+    const selected = cases.filter(predicate);
     assert(selected.length > 0, file + ': representative selection is empty');
-    for(const entry of selected){for(const kind of ['green','unipotent'] as const){record(file,verify(api,entry,kind));}}
+    for (const entry of selected) {
+      for (const kind of ['green', 'unipotent'] as const) {
+        record(file, verify(api, entry, kind));
+      }
+    }
   }
   paired(
     'classical-sp.json',
@@ -154,7 +184,11 @@ export function verifyRepresentativeFixtures(api: FixtureAPI) {
   const evenGSpin = gspin.cases.find((entry) => entry.characteristic === 2 && entry.twisted);
   record(
     'gspin-values.json',
-    verifyEvenTwistedGSpinCase(api, requiredFixture(evenGSpin), fixture('even-twisted-d-values.json').cases[0]),
+    verifyEvenTwistedGSpinCase(
+      api,
+      requiredFixture(evenGSpin),
+      fixture('even-twisted-d-values.json').cases[0],
+    ),
   );
   const spinTorus = fixture('spin-values.json').cases.find(
     (entry) => entry.dimension === 8 && entry.family === 'spin',

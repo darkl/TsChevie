@@ -1,10 +1,10 @@
-import {checkedFixture, parseOracleHeader, parseOracleItem} from '../test/fixtures/FixtureIO.ts';
+import { checkedFixture, parseOracleHeader, parseOracleItem } from '../test/fixtures/FixtureIO.ts';
 // Explicit Julia export/import; ordinary tests consume the committed exact fixtures.
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { repository, run } from './package-consumer.ts';
-import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
 import { verifySymplecticInventory } from '../test/fixtures/verify-symplectic-values.ts';
+import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
+import { repository, run } from './package-consumer.ts';
 const from = process.argv.indexOf('--from');
 let output;
 if (from >= 0) {
@@ -30,7 +30,9 @@ if (from >= 0) {
 const lines = output.split(/\r?\n/);
 const headerPrefix = 'TSCHEVIE_SP_VALUES_SOURCE ';
 const header = lines.find((line) => line.startsWith(headerPrefix));
-if (header === undefined) { throw new Error('Missing Julia oracle header'); }
+if (header === undefined) {
+  throw new Error('Missing Julia oracle header');
+}
 const source = parseOracleHeader('classical-sp.json', header.slice(headerPrefix.length));
 if (source?.revision !== forkRevision || source?.schema !== 'chevie-symplectic-values-v1') {
   throw new Error('Missing pinned oracle provenance');

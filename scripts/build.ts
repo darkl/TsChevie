@@ -1,5 +1,5 @@
-import { rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 // Remove generated output so a renamed module cannot leave a stale import target.
@@ -13,5 +13,7 @@ const result = spawnSync(
   ],
   { cwd: root, stdio: 'inherit' },
 );
-if (result.error) throw result.error;
+if (result.error) {
+  throw result.error;
+}
 process.exitCode = result.status ?? 1;

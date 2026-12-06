@@ -1,12 +1,13 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
-import type { FixtureAPI } from './FixtureAPI.ts';
-import { readFixture } from './FixtureIO.ts';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { forkRevision, forkUrl } from './verify.ts';
+import type { ExactSymbolicValueTable } from '../../src/index.js';
 import { canonicalPolynomial } from './canonical.ts';
-import { canonicalUnitaryPolynomial } from './verify-unitary-values.ts';
+import type { FixtureAPI } from './FixtureAPI.ts';
+import { readFixture, requiredFixture } from './FixtureIO.ts';
+import type { CyclotomicTerms, HalfPolynomial } from './FixtureTypes.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { reeF4Input } from './verify-ree-f4-classes.ts';
+import { canonicalUnitaryPolynomial } from './verify-unitary-values.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
 const coefficientField = Object.freeze({
   cyclotomicOrder: 8,
@@ -14,7 +15,7 @@ const coefficientField = Object.freeze({
 });
 
 /** Normalize both sides in the shared exact Phi8 basis and integer sqrt(Q) exponents. */
-export function canonicalReePolynomial(api: FixtureAPI, value: (import('../../src/index.js').CyclotomicHalfPolynomial) | (import('../../src/index.js').LaurentPolynomial) | ((number | string[])[][])) {
+export function canonicalReePolynomial(api: FixtureAPI, value: HalfPolynomial | CyclotomicTerms) {
   return canonicalUnitaryPolynomial(api, value, coefficientField);
 }
 
@@ -74,12 +75,12 @@ export function verifyReeGreenInventory(fixture: OracleFixtureMap['ree-f4-green.
   }
 }
 
-function fraction(api: FixtureAPI, value: (string)) {
+function fraction(api: FixtureAPI, value: string) {
   const [n, d = '1'] = String(value).split('/');
   return new api.Rational(BigInt(n), BigInt(d));
 }
 
-function componentValue(api: FixtureAPI, coordinates: (string[])) {
+function componentValue(api: FixtureAPI, coordinates: string[]) {
   return new api.CyclotomicNumber(
     8,
     coordinates.map((x) => fraction(api, x)),
@@ -87,7 +88,14 @@ function componentValue(api: FixtureAPI, coordinates: (string[])) {
 }
 
 /** Invert F-coset component characters, using their full geometric row indices and class weights. */
-export function reeLocalValues(api: FixtureAPI, entry: OracleFixtureMap['ree-f4-green.json']['cases'][number], table: (import('../../src/index.js').ExactSymbolicValueTable)) {
+export function reeLocalValues(
+  api: FixtureAPI,
+  entry: Pick<
+    OracleFixtureMap['ree-f4-green.json']['cases'][number],
+    'components' | 'localSystems' | 'rationalClasses'
+  >,
+  table: Pick<ExactSymbolicValueTable, 'scalar'>,
+) {
   return table.scalar.map((row) =>
     entry.localSystems.map(([c, a]) => {
       const component = entry.components[c];
@@ -109,27 +117,40 @@ export function reeLocalValues(api: FixtureAPI, entry: OracleFixtureMap['ree-f4-
 }
 
 /** Match exact coset rows by generator words; the printed name 8a occurs twice. */
-export function alignReeRows(table: (import('../../src/index.js').ExactSymbolicValueTable) | (import('../../src/index.js').ExactNumericValueTable) | ({ rowWords: (readonly number[])[]; rowSeries: number[]; rowNames: string[]; scalar: (readonly import('../../src/index.js').CyclotomicHalfPolynomial[])[]; specialize(fieldSize: number | bigint): import('../../src/index.js').ExactNumericValueTable; classes: readonly (readonly [geometricClass: number, componentRepresentative: number])[]; kind: "green" | "unipotent"; fieldBranch?: bigint; columnNames: readonly string[]; rowBipartitions?: readonly import('../../src/index.js').Bipartition[]; rowDegeneracies?: readonly (0 | 1 | null)[]; cardClass: readonly import('../../src/index.js').ValuePolynomial[]; qMod3?: 1 | 2; uc: import('../../src/index.js').UnipotentClasses; rowPartitions: import('../../src/index.js').Matrix; columnPartitions: import('../../src/index.js').Matrix; factorRows?: import('../../src/index.js').Matrix; rowSymbols?: readonly import('../../src/index.js').ClassicalSymbol[]; }), entry: OracleFixtureMap['ree-f4-green.json']['cases'][number]) {
+export function alignReeRows<T>(
+  table: {
+    readonly rowWords?: readonly (readonly number[])[];
+    readonly rowSeries?: readonly number[];
+    readonly rowNames: readonly string[];
+    readonly scalar: readonly T[];
+  },
+  entry: Pick<OracleFixtureMap['ree-f4-green.json']['cases'][number], 'rowWords' | 'rowNames'>,
+): T[] {
+  assert(table.rowWords !== undefined && table.rowSeries !== undefined);
   assert.equal(table.rowWords.length, table.scalar.length);
   assert.equal(table.rowSeries.length, table.scalar.length);
   const positions = new Map(
     table.rowWords.flatMap((word, i) => {
-      if (table.rowSeries[i] !== 0) {
+      if (requiredFixture(table.rowSeries)[i] !== 0) {
         return [];
       }
-      return [[String(word), i]];
+      return [[String(word), i] as [string, number]];
     }),
   );
   assert.equal(positions.size, 11);
   return entry.rowWords.map((word, i) => {
     const index = positions.get(String(word));
-    assert.notEqual(index, undefined, `Missing coset word ${word}`);
+    assert(index !== undefined, `Missing coset word ${word}`);
     assert.equal(table.rowNames[index], entry.rowNames[i]);
     return table.scalar[index];
   });
 }
 
-function exactMatrix(api: FixtureAPI, actual: (import("../../src/index.js").CyclotomicHalfPolynomial[][]), expected: ([number, string[]][][][])) {
+function exactMatrix(
+  api: FixtureAPI,
+  actual: readonly (readonly import('../../src/index.js').CyclotomicHalfPolynomial[])[],
+  expected: [number, string[]][][][],
+) {
   assert.equal(actual.length, expected.length);
   for (const [i, row] of actual.entries()) {
     assert.equal(row.length, expected[i].length);
@@ -143,7 +164,10 @@ function exactMatrix(api: FixtureAPI, actual: (import("../../src/index.js").Cycl
   }
 }
 
-export function verifyReeSpringerCase(api: FixtureAPI, entry: OracleFixtureMap['ree-f4-green.json']['cases'][number]) {
+export function verifyReeSpringerCase(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['ree-f4-green.json']['cases'][number],
+) {
   const frobenius = reeF4Input(api, entry);
   const uc = api.unipotentClasses(frobenius);
   assert.deepEqual(uc.springerSeries, entry.springerSeries);
@@ -159,7 +183,10 @@ export function verifyReeSpringerCase(api: FixtureAPI, entry: OracleFixtureMap['
   }
 }
 
-export function verifyReeGreenCase(api: FixtureAPI, entry: OracleFixtureMap['ree-f4-green.json']['cases'][number]) {
+export function verifyReeGreenCase(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['ree-f4-green.json']['cases'][number],
+) {
   const frobenius = reeF4Input(api, entry);
   const uc = api.unipotentClasses(frobenius);
   const table = api.greenTable(uc, { exact: true });
@@ -167,10 +194,10 @@ export function verifyReeGreenCase(api: FixtureAPI, entry: OracleFixtureMap['ree
   assert.deepEqual(table.columnNames, entry.columnNames);
   assert.deepEqual(table.classes, entry.rationalClasses);
   assert.deepEqual(
-    table.rowWords.filter((_, i) => table.rowSeries[i] === 0),
+    requiredFixture(table.rowWords).filter((_, i) => requiredFixture(table.rowSeries)[i] === 0),
     entry.rowWords,
   );
-  assert(Object.isFrozen(table.rowWords) && table.rowWords.every(Object.isFrozen));
+  assert(Object.isFrozen(table.rowWords) && requiredFixture(table.rowWords).every(Object.isFrozen));
   const rows = alignReeRows(table, entry);
   exactMatrix(api, rows, entry.green);
   exactMatrix(api, reeLocalValues(api, entry, { ...table, scalar: rows }), entry.localGreen);
@@ -184,7 +211,9 @@ export function verifyReeGreenCase(api: FixtureAPI, entry: OracleFixtureMap['ree
   for (const sample of entry.specializations) {
     const numeric = table.specialize(sample.fieldSize);
     assert.deepEqual(
-      numeric.rowWords.filter((_, i) => numeric.rowSeries[i] === 0),
+      requiredFixture(numeric.rowWords).filter(
+        (_, i) => requiredFixture(numeric.rowSeries)[i] === 0,
+      ),
       entry.rowWords,
     );
     assert.deepEqual(
@@ -198,7 +227,7 @@ export function verifyReeGreenCase(api: FixtureAPI, entry: OracleFixtureMap['ree
       sample.green,
     );
     assert.deepEqual(
-      direct.rowWords.filter((_, i) => direct.rowSeries[i] === 0),
+      requiredFixture(direct.rowWords).filter((_, i) => requiredFixture(direct.rowSeries)[i] === 0),
       entry.rowWords,
     );
   }
@@ -214,11 +243,11 @@ export function verifyReeGreenCase(api: FixtureAPI, entry: OracleFixtureMap['ree
   };
 }
 
-function matrixProduct(a: (bigint[][]), b: (bigint[][])) {
+function matrixProduct(a: bigint[][], b: bigint[][]) {
   return a.map((row) => b[0].map((_, j) => row.reduce((sum, x, k) => sum + x * b[k][j], 0n)));
 }
 
-function determinant(api: FixtureAPI, matrix: (import("../../src/index.js").LaurentPolynomial[][])) {
+function determinant(api: FixtureAPI, matrix: import('../../src/index.js').LaurentPolynomial[][]) {
   if (matrix.length === 1) {
     return matrix[0][0];
   }
@@ -239,7 +268,11 @@ function determinant(api: FixtureAPI, matrix: (import("../../src/index.js").Laur
 }
 
 /** Independent integral reflection enumeration of det(I-t*wJ), in the caller's paired frame. */
-export function verifyReeDeterminants(api: FixtureAPI, fixture: OracleFixtureMap['ree-f4-green.json'], entry: OracleFixtureMap['ree-f4-green.json']['cases'][number]) {
+export function verifyReeDeterminants(
+  api: FixtureAPI,
+  fixture: OracleFixtureMap['ree-f4-green.json'],
+  entry: OracleFixtureMap['ree-f4-green.json']['cases'][number],
+) {
   const frobenius = reeF4Input(api, entry);
   const identity = Array.from({ length: 4 }, (_, i) =>
     Array.from({ length: 4 }, (_, j) => BigInt(i === j)),
@@ -264,9 +297,12 @@ export function verifyReeDeterminants(api: FixtureAPI, fixture: OracleFixtureMap
   }
 }
 
-export function verifyReeIdentityFlag(api: FixtureAPI, entry: OracleFixtureMap['ree-f4-green.json']['cases'][number]) {
+export function verifyReeIdentityFlag(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['ree-f4-green.json']['cases'][number],
+) {
   const table = api.greenTable(reeF4Input(api, entry), { exact: true });
-  const index = table.rowWords.findIndex((word) => word.length === 0);
+  const index = requiredFixture(table.rowWords).findIndex((word) => word.length === 0);
   const q = new api.LaurentPolynomial([0, 1]);
   const expected = q
     .add(1)
@@ -285,7 +321,9 @@ export function verifyReeParabolicControl(api: FixtureAPI) {
   const frobenius = api.rootdatum('2F4');
   const table = api.greenTable(frobenius, 2, { exact: true });
   const rows = [[], [0], [1], [1, 2, 1]].map((word) => {
-    const index = table.rowWords.findIndex((candidate) => String(candidate) === String(word));
+    const index = requiredFixture(table.rowWords).findIndex(
+      (candidate) => String(candidate) === String(word),
+    );
     assert(index >= 0);
     return index;
   });
@@ -315,7 +353,10 @@ export function verifyReeParabolicControl(api: FixtureAPI) {
 }
 
 export function verifyReeGreenFixtures(api: FixtureAPI) {
-  const fixture = readFixture('ree-f4-green.json', new URL('./oracles/ree-f4-green.json', import.meta.url));
+  const fixture = readFixture(
+    'ree-f4-green.json',
+    new URL('./oracles/ree-f4-green.json', import.meta.url),
+  );
   verifyReeGreenInventory(fixture);
   verifyReeParabolicControl(api);
   const counts = { cases: 0, polynomials: 0, coefficients: 0 };

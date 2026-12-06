@@ -1,12 +1,12 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
 import { expect, it } from 'vitest';
-import { canonicalPolynomial } from './fixtures/canonical.ts';
 import {
+  CyclotomicLaurentPolynomial,
   LaurentPolynomial,
   RationalLaurentPolynomial,
-  CyclotomicLaurentPolynomial,
   zeta3,
 } from '../src/index.js';
+import { canonicalPolynomial } from './fixtures/canonical.ts';
+import { readFixture } from './fixtures/FixtureIO.ts';
 it('canonicalizes exact terms independently of order, padding and rational representation', () => {
   const terms = [
     { exponent: 2, coefficient: { a: '-2/-4', b: '0/7' } },
@@ -34,7 +34,10 @@ it('uses the specified Q(zeta3) basis and exact Laurent exponents', () => {
 it('rejects assigning fork provenance to an upstream fixture', async () => {
   const { readFileSync } = await import('node:fs');
   const { verifyFixtureInventory, forkRevision, forkUrl } = await import('./fixtures/verify.ts');
-  const fixture = readFixture('classical-bc.json', new URL('./fixtures/oracles/classical-bc.json', import.meta.url));
+  const fixture = readFixture(
+    'classical-bc.json',
+    new URL('./fixtures/oracles/classical-bc.json', import.meta.url),
+  );
   fixture.source.revision = forkRevision;
   fixture.source.url = forkUrl;
   expect(() => verifyFixtureInventory('classical-bc.json', fixture)).toThrow();
@@ -43,7 +46,10 @@ it('rejects assigning fork provenance to an upstream fixture', async () => {
 it('rejects an unrelated source URL even when the fixture revision is recognized', async () => {
   const { readFileSync } = await import('node:fs');
   const { verifyFixtureInventory } = await import('./fixtures/verify.ts');
-  const fixture = readFixture('classical-bc.json', new URL('./fixtures/oracles/classical-bc.json', import.meta.url));
+  const fixture = readFixture(
+    'classical-bc.json',
+    new URL('./fixtures/oracles/classical-bc.json', import.meta.url),
+  );
   fixture.source.url = 'https://example.invalid/unverified';
   expect(() => verifyFixtureInventory('classical-bc.json', fixture)).toThrow();
 });

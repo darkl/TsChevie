@@ -1,14 +1,13 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import assert from 'node:assert/strict';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { forkRevision, forkUrl } from './verify.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { reeF4Input } from './verify-ree-f4-classes.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
 const count = 21;
 const indices = Array.from({ length: count }, (_, i) => i);
-const sort = (values) => [...values].sort((a, b) => a - b);
+const sort = (values: readonly number[]): number[] => [...values].sort((a, b) => a - b);
 
 export function verifyReeCharacterInventory(fixture: OracleFixtureMap['ree-f4-characters.json']) {
   assert.equal(fixture.schema, 'chevie-ree-f4-characters-v1');
@@ -46,11 +45,11 @@ export function verifyReeCharacterInventory(fixture: OracleFixtureMap['ree-f4-ch
     assert.equal(c.characters.length, count);
     assert.deepEqual(
       c.harishChandraSeries.map((s) => s.characterIndices.length),
-      [7, 2, 2, ...Array(10).fill(1)],
+      [7, 2, 2, ...Array<number>(10).fill(1)],
     );
     assert.deepEqual(
       c.almostHarishChandraSeries.map((s) => s.characterIndices.length),
-      [11, 3, ...Array(7).fill(1)],
+      [11, 3, ...Array<number>(7).fill(1)],
     );
     for (const key of ['harishChandraSeries', 'almostHarishChandraSeries', 'families'] as const) {
       assert.deepEqual(sort(c[key].flatMap((s) => s.characterIndices)), indices);
@@ -83,7 +82,12 @@ export function verifyReeCharacterInventory(fixture: OracleFixtureMap['ree-f4-ch
 
 // Reconstruct expected terms in the same exact domain; canonicalization normalizes
 // signs/denominators, orders exponents, merges duplicate terms and removes zeros.
-export function canonicalReeCharacterPolynomial(api: FixtureAPI, value: (import('../../src/index.js').CyclotomicHalfPolynomial | [number, string[]][]) | (import('../../src/index.js').CyclotomicHalfPolynomial) | ((number | string[])[][])) {
+export function canonicalReeCharacterPolynomial(
+  api: FixtureAPI,
+  value:
+    | import('../../src/index.js').CyclotomicHalfPolynomial
+    | import('./FixtureTypes.ts').CyclotomicTerms,
+) {
   if (value instanceof api.CyclotomicHalfPolynomial) {
     return value.toCanonical(16);
   }
@@ -107,14 +111,19 @@ export function canonicalReeCharacterPolynomial(api: FixtureAPI, value: (import(
   return result.toCanonical(16);
 }
 
-function serializeSeries(series: (readonly import('../../src/index.js').ExactUnipotentHarishChandraSeries[])) {
+function serializeSeries(
+  series: readonly import('../../src/index.js').ExactUnipotentHarishChandraSeries[],
+) {
   return series.map(({ relativeCartan, ...metadata }) => ({
     ...metadata,
     relativeCartan: relativeCartan.map((row) => row.map((c) => c.toCanonical(16))),
   }));
 }
 
-export function verifyReeCharacterCase(api: FixtureAPI, entry: OracleFixtureMap['ree-f4-characters.json']['cases'][number]) {
+export function verifyReeCharacterCase(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['ree-f4-characters.json']['cases'][number],
+) {
   const input = reeF4Input(api, entry);
   const data = api.unipotentCharacters(input);
   assert.equal(data.group, input.W);
@@ -182,7 +191,10 @@ export function verifyReeCharacterCase(api: FixtureAPI, entry: OracleFixtureMap[
 }
 
 export function verifyReeCharacterFixtures(api: FixtureAPI) {
-  const fixture = readFixture('ree-f4-characters.json', new URL('./oracles/ree-f4-characters.json', import.meta.url));
+  const fixture = readFixture(
+    'ree-f4-characters.json',
+    new URL('./oracles/ree-f4-characters.json', import.meta.url),
+  );
   verifyReeCharacterInventory(fixture);
   const totals = { cases: 0, characters: 0, polynomials: 0, coefficients: 0 };
   for (const entry of fixture.cases) {

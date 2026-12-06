@@ -1,14 +1,14 @@
 // Classical-symbol expectations follow MIT Chevie.jl src/Symbols.jl and src/Uch.jl.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { describe, expect, it } from 'vitest';
+import { Rational } from '../src/algebra/Rational.js';
 import {
   ClassicalSymbol,
   bipartitions,
-  classicalSymbols,
   classicalFourier,
+  classicalSymbols,
 } from '../src/unipotent/classical/characters/ClassicalSymbols.js';
 import { signedCharacterData } from '../src/unipotent/classical/characters/SignedCharacters.js';
-import { Rational } from '../src/algebra/Rational.js';
 
 describe('rank-generic classical symbols and signed partitions', () => {
   it('uses the signed-cycle partition order in rank two', () => {
@@ -75,8 +75,8 @@ describe('rank-generic classical symbols and signed partitions', () => {
   });
   it.each([2, 3, 4, 5])('satisfies exact Fourier orthogonality in rank %s', (rank) => {
     const f = classicalFourier(classicalSymbols(rank));
-    for (let i = 0; i < f.length; i++)
-      for (let j = 0; j < f.length; j++)
+    for (let i = 0; i < f.length; i++) {
+      for (let j = 0; j < f.length; j++) {
         expect(
           f[i]
             .reduce(
@@ -85,6 +85,8 @@ describe('rank-generic classical symbols and signed partitions', () => {
             )
             .equals(i === j ? 1 : 0),
         ).toBe(true);
+      }
+    }
   });
   it('matches the B2 signed character table', () => {
     expect(signedCharacterData(2).characters).toEqual([
@@ -100,11 +102,13 @@ describe('rank-generic classical symbols and signed partitions', () => {
     (rank) => {
       const d = signedCharacterData(rank);
       expect(d.classSizes.reduce((s, x) => s + x, 0n)).toBe(d.order);
-      for (let i = 0; i < d.characters.length; i++)
-        for (let j = 0; j < d.characters.length; j++)
+      for (let i = 0; i < d.characters.length; i++) {
+        for (let j = 0; j < d.characters.length; j++) {
           expect(
             d.characters[i].reduce((s, x, k) => s + x * d.characters[j][k] * d.classSizes[k], 0n),
           ).toBe(i === j ? d.order : 0n);
+        }
+      }
     },
   );
 });

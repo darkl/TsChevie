@@ -1,11 +1,10 @@
-import type {ValueKind} from './FixtureTypes.ts';
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import assert from 'node:assert/strict';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { forkRevision, forkUrl } from './verify.ts';
+import type { ValueKind } from './FixtureTypes.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { verifyCyclicTypeACase } from './verify-unitary-values.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
 /** Expected literal oracle cases, including residual p-prime centers and intermediate forms. */
 export function splitTypeACases() {
@@ -81,7 +80,10 @@ export function verifySplitTypeAInventory(fixture: OracleFixtureMap['split-a-cen
 }
 
 /** Construct the actual integral quotient rather than substituting its adjoint root datum. */
-export function splitTypeAInput(api: FixtureAPI, entry: OracleFixtureMap['split-a-center-values.json']['cases'][number]) {
+export function splitTypeAInput(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['split-a-center-values.json']['cases'][number],
+) {
   if (entry.family === 'slmod') {
     return api.rootdatum('slmod', entry.dimension, entry.quotient);
   }
@@ -90,13 +92,20 @@ export function splitTypeAInput(api: FixtureAPI, entry: OracleFixtureMap['split-
 }
 
 /** Exercise the public API against complete rational and local-system oracle columns. */
-export function verifySplitTypeACase(api: FixtureAPI, entry: OracleFixtureMap['split-a-center-values.json']['cases'][number], kind: ValueKind) {
+export function verifySplitTypeACase(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['split-a-center-values.json']['cases'][number],
+  kind: ValueKind,
+) {
   return verifyCyclicTypeACase(api, entry, kind, splitTypeAInput(api, entry));
 }
 
 /** Complete installed sweep; ordinary execution reads fixtures and never starts Julia. */
 export function verifySplitTypeAFixtures(api: FixtureAPI) {
-  const fixture = readFixture('split-a-center-values.json', new URL('./oracles/split-a-center-values.json', import.meta.url));
+  const fixture = readFixture(
+    'split-a-center-values.json',
+    new URL('./oracles/split-a-center-values.json', import.meta.url),
+  );
   verifySplitTypeAInventory(fixture);
   const counts = { cases: 0, polynomials: 0, coefficients: 0, numericEntries: 0 };
 

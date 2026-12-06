@@ -1,15 +1,24 @@
-import type {ValueKind} from './FixtureTypes.ts';
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
-import type { FixtureAPI } from './FixtureAPI.ts';
 import assert from 'node:assert/strict';
-import { forkRevision, forkUrl } from './verify.ts';
-import { canonicalUnitaryPolynomial } from './verify-unitary-values.ts';
+import type {
+  ExactNumericValueTable,
+  NumericValueTable,
+  Rational,
+  RootDatum,
+  RootDatumCoset,
+} from '../../src/index.js';
+import type { FixtureAPI } from './FixtureAPI.ts';
+import { requiredFixture } from './FixtureIO.ts';
+import type { ValueKind } from './FixtureTypes.ts';
+import { localValueKey, radicalJSON } from './FixtureTypes.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import {
-  polynomial,
   localColumns,
+  polynomial,
   verifyRegular,
   verifySpinComponent,
 } from './verify-spin-values.ts';
+import { canonicalUnitaryPolynomial } from './verify-unitary-values.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
 export const halfSpinValueCases = [
   [4, 0, 0, false],
@@ -26,7 +35,13 @@ export const halfSpinValueCases = [
   [4, 1, 5, true],
 ] as const;
 
-export function halfSpinGroup(api: FixtureAPI, entry: OracleFixtureMap['half-spin-values.json']['cases'][number]) {
+export function halfSpinGroup(
+  api: FixtureAPI,
+  entry: Pick<
+    OracleFixtureMap['half-spin-values.json']['cases'][number],
+    'dimension' | 'rank' | 'orientation'
+  >,
+) {
   const standard = api.rootdatum('halfspin', entry.dimension);
   if (entry.orientation === 0) {
     return standard;
@@ -39,12 +54,46 @@ export function halfSpinGroup(api: FixtureAPI, entry: OracleFixtureMap['half-spi
   );
 }
 
-export function halfSpinInput(api: FixtureAPI, entry: OracleFixtureMap['half-spin-values.json']['cases'][number]) {
+export function halfSpinInput(
+  api: FixtureAPI,
+  entry: Pick<
+    OracleFixtureMap['half-spin-values.json']['cases'][number],
+    'dimension' | 'rank' | 'orientation' | 'twisted' | 'simplePermutation'
+  > & { twisted: true },
+): RootDatumCoset;
+export function halfSpinInput(
+  api: FixtureAPI,
+  entry: Pick<
+    OracleFixtureMap['half-spin-values.json']['cases'][number],
+    'dimension' | 'rank' | 'orientation' | 'twisted' | 'simplePermutation'
+  > & { twisted: false },
+): RootDatum;
+export function halfSpinInput(
+  api: FixtureAPI,
+  entry: Pick<
+    OracleFixtureMap['half-spin-values.json']['cases'][number],
+    'dimension' | 'rank' | 'orientation' | 'twisted' | 'simplePermutation'
+  >,
+): RootDatum | RootDatumCoset;
+export function halfSpinInput(
+  api: FixtureAPI,
+  entry: Pick<
+    OracleFixtureMap['half-spin-values.json']['cases'][number],
+    'dimension' | 'rank' | 'orientation' | 'twisted' | 'simplePermutation'
+  >,
+) {
   const group = halfSpinGroup(api, entry);
   if (entry.twisted) {
     return api.spets(group, entry.simplePermutation);
   }
   return group;
+}
+
+function fieldControls(characteristic: number, twisted: boolean, rank: number): number[] {
+  if (characteristic === 0 && !twisted && rank <= 6) {
+    return [9];
+  }
+  return [];
 }
 
 export function verifyHalfSpinInventory(fixture: OracleFixtureMap['half-spin-values.json']) {
@@ -79,10 +128,14 @@ export function verifyHalfSpinInventory(fixture: OracleFixtureMap['half-spin-val
   for (const entry of fixture.cases) {
     assert.equal(entry.cyclotomicOrder, 4);
     assert.deepEqual(entry.cyclotomicModulus, ['1', '0', '1']);
-    assert.equal(entry.centralKernel.phase, entry.centralKernel.word[1] === 0 ? 1 : -1);
+    let kernelPhase = -1;
+    if (entry.centralKernel.word[1] === 0) {
+      kernelPhase = 1;
+    }
+    assert.equal(entry.centralKernel.phase, kernelPhase);
     assert.deepEqual(
       entry.fieldControls,
-      entry.characteristic === 0 && !entry.twisted && entry.rank <= 6 ? [9] : [],
+      fieldControls(entry.characteristic, entry.twisted, entry.rank),
     );
     assert.deepEqual(
       entry.localSystems,
@@ -112,7 +165,7 @@ export function verifyHalfSpinInventory(fixture: OracleFixtureMap['half-spin-val
           (o) => o.status === 'error' && /invalid index: nothing/.test(o.error),
         ),
       );
-      assert.match(entry.transport.certificate, /identical ambient Frobenius/);
+      assert.match(requiredFixture(entry.transport).certificate, /identical ambient Frobenius/);
     } else {
       assert.equal(
         entry.sourceComparison,
@@ -124,7 +177,7 @@ export function verifyHalfSpinInventory(fixture: OracleFixtureMap['half-spin-val
       assert.equal(entry[kind].length, entry[`${kind}RowNames` as const].length);
       for (const [key, count] of [
         [kind, entry.rationalClasses.length],
-        ['local' + kind[0].toUpperCase() + kind.slice(1), entry.localSystems.length],
+        [localValueKey(kind), entry.localSystems.length],
       ] as const) {
         for (const row of entry[key]) {
           assert.equal(row.length, count);
@@ -147,20 +200,25 @@ export function verifyHalfSpinInventory(fixture: OracleFixtureMap['half-spin-val
   }
 }
 
-function fraction(api: FixtureAPI, text) {
+function fraction(api: FixtureAPI, text: string) {
   const [n, d = '1'] = text.split('/');
   return new api.Rational(BigInt(n), BigInt(d));
 }
 
 /** Full coefficient parity in the original root labeling, including quotient fusion. */
-export function verifyHalfSpinValueCase(api: FixtureAPI, entry: OracleFixtureMap['half-spin-values.json']['cases'][number], kind: ValueKind) {
+export function verifyHalfSpinValueCase(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['half-spin-values.json']['cases'][number],
+  kind: ValueKind,
+) {
   const group = halfSpinGroup(api, entry);
   const input = halfSpinInput(api, entry);
   assert.deepEqual(group.simpleroots, entry.simpleRoots);
   assert.deepEqual(group.simplecoroots, entry.simpleCoroots);
   if (entry.twisted) {
+    assert('F' in input);
     assert.deepEqual(input.F, entry.frobenius);
-    const permutation = entry.transport.rootPermutation;
+    const permutation = requiredFixture(entry.transport).rootPermutation;
     const normalized = new api.RootDatum(
       permutation.map((i) => group.simpleroots[i]),
       permutation.map((i) => group.simplecoroots[i]),
@@ -194,11 +252,11 @@ export function verifyHalfSpinValueCase(api: FixtureAPI, entry: OracleFixtureMap
   } else {
     table = api.unipotentValues(uc, { fieldSize: entry.fieldBranch });
     assert.deepEqual(
-      table.rowSymbols.map((s) => s.toJSON()),
+      requiredFixture(table.rowSymbols).map((s) => s.toJSON()),
       entry.unipotentSymbols,
     );
     assert.deepEqual(
-      table.rowSymbols.map((s) => s.degeneracy ?? null),
+      requiredFixture(table.rowSymbols).map((s) => s.degeneracy ?? null),
       entry.symbolDegeneracies,
     );
   }
@@ -214,7 +272,7 @@ export function verifyHalfSpinValueCase(api: FixtureAPI, entry: OracleFixtureMap
     row.map((p) => canonicalUnitaryPolynomial(api, p, entry)),
   );
   assert.deepEqual(actual, entry[kind]);
-  const localKey = 'local' + kind[0].toUpperCase() + kind.slice(1);
+  const localKey = localValueKey(kind);
   assert.deepEqual(localColumns(api, table, entry), entry[localKey]);
   assert.deepEqual(
     table.cardClass.map((p) => canonicalUnitaryPolynomial(api, p, entry)),
@@ -231,7 +289,12 @@ export function verifyHalfSpinValueCase(api: FixtureAPI, entry: OracleFixtureMap
       weights: component.weights,
     });
   }
-  const adjoint = api.rootdatum(entry.twisted ? 'pso-' : 'pso', entry.dimension);
+  let adjoint;
+  if (entry.twisted) {
+    adjoint = api.rootdatum('pso-', entry.dimension);
+  } else {
+    adjoint = api.rootdatum('pso', entry.dimension);
+  }
   let base;
   if (kind === 'green') {
     base = api.greenTable(adjoint);
@@ -246,17 +309,22 @@ export function verifyHalfSpinValueCase(api: FixtureAPI, entry: OracleFixtureMap
   if (kind === 'unipotent') {
     // Recompose in the same canonical coefficient schema. Cache exact rationals
     // and skip zero factors; no polynomial pretty-printer or q evaluation enters.
-    const fractions = new Map();
-    const exact = (text) => {
+    const fractions = new Map<string, Rational>();
+    const exact = (text: string): Rational => {
       if (!fractions.has(text)) {
         fractions.set(text, fraction(api, text));
       }
-      return fractions.get(text);
+      return requiredFixture(fractions.get(text));
     };
     const recomposed = entry.ordinaryDecomposition.map((row) => {
-      const factors = row.flatMap((value, i) => (value === '0' ? [] : [[i, exact(value)]]));
+      const factors = row.flatMap((value, i): [number, Rational][] => {
+        if (value === '0') {
+          return [];
+        }
+        return [[i, exact(value)]];
+      });
       return entry.rationalClasses.map((_, j) => {
-        const coefficients = new Map();
+        const coefficients = new Map<number, Rational[]>();
         for (const [i, factor] of factors) {
           for (const [exponent, coordinates] of actual[i][j]) {
             const previous = coefficients.get(exponent) ?? [exact('0'), exact('0')];
@@ -283,7 +351,7 @@ export function verifyHalfSpinValueCase(api: FixtureAPI, entry: OracleFixtureMap
   const expected = entry[kind].map((row) => row.map((terms) => polynomial(api, terms)));
   let numericEntries = 0;
   for (const q of fields) {
-    const numeric = table.specialize(q);
+    const numeric: ExactNumericValueTable | NumericValueTable = table.specialize(q);
     let direct;
     if (kind === 'green') {
       direct = api.greenTable(uc, q, { exact: true });
@@ -298,8 +366,10 @@ export function verifyHalfSpinValueCase(api: FixtureAPI, entry: OracleFixtureMap
     const differences = entry.frobenius.map((row, i) =>
       row.map((x, j) => field * BigInt(x) - BigInt(i === j)),
     );
-    const center = new api.IntegerLattice([...group.simpleroots, ...differences], group.rank)
-      .quotient;
+    const center: import('../../src/index.js').LatticeQuotient = new api.IntegerLattice(
+      [...group.simpleroots, ...differences],
+      group.rank,
+    ).quotient;
     assert.equal(center.freeRank, 0);
     assert.equal(
       center.torsion.reduce((a, b) => a * b, 1n),
@@ -328,8 +398,8 @@ export function verifyHalfSpinValueCase(api: FixtureAPI, entry: OracleFixtureMap
       for (const [j, p] of row.entries()) {
         const value = p.evaluate(q);
         if (kind === 'green') {
-          assert.deepEqual(numeric.scalar[i][j].toJSON(), value.toJSON());
-          assert.deepEqual(direct.scalar[i][j].toJSON(), value.toJSON());
+          assert.deepEqual(radicalJSON(api, numeric.scalar[i][j]), value.toJSON());
+          assert.deepEqual(radicalJSON(api, direct.scalar[i][j]), value.toJSON());
         } else {
           assert.equal(numeric.scalar[i][j], value.toBigInt());
           assert.equal(direct.scalar[i][j], value.toBigInt());

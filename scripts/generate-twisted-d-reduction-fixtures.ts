@@ -1,12 +1,12 @@
-import {checkedFixture, parseOracleHeader, parseOracleItem} from '../test/fixtures/FixtureIO.ts';
+import { checkedFixture, oracleHeaders, oracleRecords } from '../test/fixtures/FixtureIO.ts';
 // Explicit Julia generation of a normalization-reduction checkpoint.
 // Routine tests consume the committed exact matrices without starting Julia.
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { repository, run } from './package-consumer.ts';
-import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
 import { shiftAtTwo } from '../test/fixtures/affine-traces.ts';
+import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
+import { repository, run } from './package-consumer.ts';
 
 const from = process.argv.indexOf('--from');
 let output: string;
@@ -30,18 +30,10 @@ if (from >= 0) {
   );
 }
 
-function records(suffix: string) {
-  const prefix = `TSCHEVIE_TD_REDUCTION${suffix} `;
-  return output
-    .split(/\r?\n/)
-    .filter((line: string) => line.startsWith(prefix))
-    .map((line: string) => parseOracleItem('twisted-d-reduction.json', 'cases', line.slice(prefix.length)));
-}
-
-const [source] = records('_SOURCE');
+const [source] = oracleHeaders('twisted-d-reduction.json', output, 'TSCHEVIE_TD_REDUCTION_SOURCE ');
 assert.equal(source?.revision, forkRevision, 'Missing pinned oracle provenance');
 assert.equal(source?.schema, 'chevie-twisted-d-reduction-v1');
-const cases = records('');
+const cases = oracleRecords('twisted-d-reduction.json', 'cases', output, 'TSCHEVIE_TD_REDUCTION ');
 assert.deepEqual(
   cases.map((entry) => entry.rank),
   [9],

@@ -1,17 +1,19 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
-import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import * as weyl from '../src/unipotent/exceptional/ReeF4Characters.js';
 import { ReeF4UnipotentFamily } from '../src/unipotent/exceptional/ReeF4Provider.js';
+import * as kernel from '../src/unipotent/green/GreenKernel.js';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import {
   canonicalReeCharacterPolynomial,
-  verifyReeCharacterInventory,
   verifyReeCharacterCase,
+  verifyReeCharacterInventory,
 } from './fixtures/verify-ree-f4-characters.ts';
 
-const fixture = readFixture('ree-f4-characters.json', new URL('./fixtures/oracles/ree-f4-characters.json', import.meta.url));
+const fixture = readFixture(
+  'ree-f4-characters.json',
+  new URL('./fixtures/oracles/ree-f4-characters.json', import.meta.url),
+);
 
 it('pins all21 exact Ree records, actual versus almost induction, and the full-group GAP boundary', () =>
   verifyReeCharacterInventory(fixture));
@@ -40,12 +42,12 @@ it('constructs the standalone catalog independently of class metadata, Weyl tabl
       7,
       2,
       2,
-      ...Array(10).fill(1),
+      ...Array<number>(10).fill(1),
     ]);
     expect(data.almostHarishChandraSeries.map((s) => s.characterIndices.length)).toEqual([
       11,
       3,
-      ...Array(7).fill(1),
+      ...Array<number>(7).fill(1),
     ]);
   } finally {
     vi.restoreAllMocks();

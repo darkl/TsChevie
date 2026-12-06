@@ -1,7 +1,6 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import {
   halfSpinGroup,
   halfSpinInput,
@@ -9,7 +8,10 @@ import {
   verifyHalfSpinValueCase,
 } from './fixtures/verify-half-spin-values.ts';
 
-const fixture = readFixture('half-spin-values.json', new URL('./fixtures/oracles/half-spin-values.json', import.meta.url));
+const fixture = readFixture(
+  'half-spin-values.json',
+  new URL('./fixtures/oracles/half-spin-values.json', import.meta.url),
+);
 
 it('pins complete half-spin tables, transported D4 cosets, and separate quotient controls', () => {
   verifyHalfSpinInventory(fixture);
@@ -51,7 +53,11 @@ it('treats the identity half-spin coset as the split form', () => {
 
 it('retains the integral kernel-preserving D4 Frobenius action', () => {
   for (const entry of fixture.cases.filter((c) => c.twisted)) {
-    expect(halfSpinInput(api, entry).F).toEqual(entry.frobenius);
+    const input = halfSpinInput(api, entry);
+    if (!(input instanceof api.RootDatumCoset)) {
+      throw new Error('Expected twisted half-spin input');
+    }
+    expect(input.F).toEqual(entry.frobenius);
   }
 });
 

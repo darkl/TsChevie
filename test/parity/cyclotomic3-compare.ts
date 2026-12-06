@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { Cyclotomic3, CyclotomicLaurentPolynomial as P, Rational } from 'tschevie';
-const records = JSON.parse(readFileSync(process.argv[2], 'utf8'));
-const fraction = (s) => {
+import type { CubicCoordinate, RawPolynomial } from './ParityInput.ts';
+import { readCubicArithmetic } from './ParityInput.ts';
+const records = readCubicArithmetic(process.argv[2]);
+const fraction = (s: string) => {
   const [n, d = '1'] = s.split('/');
   return new Rational(BigInt(n), BigInt(d));
 };
-const scalar = (x) => new Cyclotomic3(fraction(x.a), fraction(x.b));
-const polynomial = (p) => new P(p.coefficients.map(scalar), p.valuation);
+const scalar = (x: CubicCoordinate) => new Cyclotomic3(fraction(x.a), fraction(x.b));
+const polynomial = (p: RawPolynomial<CubicCoordinate>) =>
+  new P(p.coefficients.map(scalar), p.valuation);
 let scalarCases = 0,
   polynomialCases = 0,
   checks = 0;

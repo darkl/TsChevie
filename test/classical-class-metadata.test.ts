@@ -1,17 +1,20 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
-import { it, expect } from 'vitest';
+import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import {
-  verifyClassicalMetadataInventory,
   verifyClassicalMetadataCase,
+  verifyClassicalMetadataInventory,
 } from './fixtures/verify-classical-metadata.ts';
-const fixture = readFixture('classical-class-metadata.json', new URL('./fixtures/oracles/classical-class-metadata.json', import.meta.url));
+const fixture = readFixture(
+  'classical-class-metadata.json',
+  new URL('./fixtures/oracles/classical-class-metadata.json', import.meta.url),
+);
 it('retains the complete classical metadata oracle inventory', () =>
   verifyClassicalMetadataInventory(fixture));
-for (const e of fixture.cases)
+for (const e of fixture.cases) {
   it(`classical metadata ${e.family}${e.dimension} p=${e.characteristic}`, () =>
     verifyClassicalMetadataCase(api, e));
+}
 it('uses the same characteristic-two class metadata in value tables', () => {
   const uc = api.unipotentClasses(api.rootdatum('sp', 12), 2);
   expect(uc.classes.length).toBeGreaterThan(1);
@@ -40,9 +43,11 @@ it('retains every component local system exactly once across Springer series', (
 it('gives an acyclic closure graph increasing geometric dimension', () => {
   for (const e of fixture.cases) {
     const uc = api.unipotentClasses(api.rootdatum(e.family, e.dimension), e.characteristic);
-    for (const [i, covers] of uc.closureCovers.entries())
-      for (const j of covers)
+    for (const [i, covers] of uc.closureCovers.entries()) {
+      for (const j of covers) {
         expect(uc.classes[j].dimension).toBeGreaterThan(uc.classes[i].dimension);
+      }
+    }
   }
 });
 it('makes unavailable family metadata explicit', () => {

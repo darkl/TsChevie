@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { rootdatum, greenTable, unipotentValues, unipotentClasses } from 'tschevie';
+import { greenTable, rootdatum, unipotentClasses, unipotentValues } from 'tschevie';
+import { printRational, readG2Oracle } from './ParityInput.ts';
 
-const records = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+const records = readG2Oracle(process.argv[2]);
 const G = rootdatum('G2');
 const canonical = (name: string) =>
   name
@@ -15,13 +15,19 @@ let checks = 0,
 for (const expected of records) {
   const uc = unipotentClasses(G, expected.characteristic);
   const symbolic = expected.fieldSize === 'symbolic';
-  const green = symbolic
-    ? greenTable(uc, { qMod3: expected.qMod3 })
-    : greenTable(uc, BigInt(expected.fieldSize));
-  const values = symbolic
-    ? unipotentValues(uc, { qMod3: expected.qMod3 })
-    : unipotentValues(uc, BigInt(expected.fieldSize));
-  const convert = (x) => (symbolic ? x.toJSON() : x.toString());
+  let green;
+  if (symbolic) {
+    green = greenTable(uc, { qMod3: expected.qMod3 });
+  } else {
+    green = greenTable(uc, BigInt(expected.fieldSize));
+  }
+  let values;
+  if (symbolic) {
+    values = unipotentValues(uc, { qMod3: expected.qMod3 });
+  } else {
+    values = unipotentValues(uc, BigInt(expected.fieldSize));
+  }
+  const convert = (x: import('tschevie').ValuePolynomial | bigint) => printRational(x, symbolic);
   assert.deepEqual(
     uc.classes.map(({ name, dimension, dimBu, componentGroupOrder }) => ({
       name,
@@ -29,7 +35,7 @@ for (const expected of records) {
       dimBu,
       componentGroupOrder,
     })),
-    expected.geometricClasses.map((c: { name: string; }) => ({ ...c, name: canonical(c.name) })),
+    expected.geometricClasses.map((c: { name: string }) => ({ ...c, name: canonical(c.name) })),
   );
   assert.deepEqual(green.rowNames.slice(0, 6), expected.weylClassNames.map(canonical));
   checks += 2;

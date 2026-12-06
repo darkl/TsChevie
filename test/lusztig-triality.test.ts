@@ -1,16 +1,18 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
-import * as api from '../src/index.js';
 import { blockDiagonal, identity, multiply, type Matrix } from '../src/algebra/Matrix.js';
+import * as api from '../src/index.js';
 import * as green from '../src/unipotent/green/GreenKernel.js';
 import * as icc from '../src/unipotent/green/ICCTable.js';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import {
   verifyTrialityLusztigCase,
   verifyTrialityLusztigInventory,
 } from './fixtures/verify-lusztig-triality.ts';
 
-const fixture = readFixture('lusztig-triality.json', new URL('./fixtures/oracles/lusztig-triality.json', import.meta.url));
+const fixture = readFixture(
+  'lusztig-triality.json',
+  new URL('./fixtures/oracles/lusztig-triality.json', import.meta.url),
+);
 
 it('pins every triality torus and both nonsplit proper Levi maps exactly', () => {
   verifyTrialityLusztigInventory(fixture);
@@ -45,7 +47,10 @@ it('distinguishes the signed central-node and arm-orbit inductions in both orien
 });
 
 it('agrees with every checked triality standard Harish-Chandra map', () => {
-  const hc = readFixture('harish-chandra-triality.json', new URL('./fixtures/oracles/harish-chandra-triality.json', import.meta.url));
+  const hc = readFixture(
+    'harish-chandra-triality.json',
+    new URL('./fixtures/oracles/harish-chandra-triality.json', import.meta.url),
+  );
 
   for (const c of hc.cases) {
     const group = new api.RootDatum(c.simpleRoots, c.simpleCoroots, { rank: c.rank });
@@ -128,7 +133,10 @@ it('keeps both full Frobenius orientations and actual Spin lattices independentl
     throw new Error('ICC blocked');
   });
 
-  const a2 = readFixture('lusztig-triality-a2.json', new URL('./fixtures/oracles/lusztig-triality-a2.json', import.meta.url));
+  const a2 = readFixture(
+    'lusztig-triality-a2.json',
+    new URL('./fixtures/oracles/lusztig-triality-a2.json', import.meta.url),
+  );
 
   try {
     for (const c of [...fixture.cases, ...a2.cases].filter(

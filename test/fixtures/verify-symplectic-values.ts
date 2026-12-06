@@ -1,18 +1,55 @@
-import type {ValueKind} from './FixtureTypes.ts';
-import type {OracleFixtureMap} from './OracleFixtureTypes.ts';
-import type { FixtureAPI } from './FixtureAPI.ts';
 import assert from 'node:assert/strict';
+import type { Rational, SquareRootLaurentPolynomial } from '../../src/index.js';
+import type { FixtureAPI } from './FixtureAPI.ts';
+import { requiredFixture } from './FixtureIO.ts';
+import type { MergedOracleRecord, ValueKind } from './FixtureTypes.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import type {
+  CanonicalPolynomialInput,
+  CanonicalTerm,
+  CoefficientInput,
+  PolynomialTerm,
+  RationalCoordinate,
+  SparseTerm,
+} from './canonical.ts';
 import { canonicalCoefficient, canonicalPolynomial } from './canonical.ts';
 import { forkRevision, forkUrl } from './verify.ts';
 
+/** Serialized q- or sqrt(q)-polynomial before exponent normalization. */
+export interface HalfPolynomialData {
+  readonly valuation: number;
+  readonly coefficients: readonly CoefficientInput[];
+  readonly exponentDenominator?: number;
+}
+
+export type HalfPolynomialInput =
+  | CanonicalPolynomialInput
+  | SquareRootLaurentPolynomial
+  | HalfPolynomialData;
+type HalfScalarData = {
+  readonly a: RationalCoordinate;
+  readonly b: RationalCoordinate;
+  readonly radicand: string | number | bigint;
+};
+export type QuadraticInput =
+  | CoefficientInput
+  | HalfScalarData
+  | { toJSON(): HalfScalarData | string };
+
 /** Sparse coefficients in v=sqrt(q); integer q exponents are doubled on entry. */
-export function canonicalHalfPolynomial(value: ((string | number)[][]) | (import('../../src/index.js').ValuePolynomial) | ([number, string, string][]) | ({ valuation: number; exponentDenominator: number; coefficients: string[]; }) | (import('../../src/index.js').RationalLaurentPolynomial)) {
-  const data = value?.toJSON?.() ?? value;
-  if (Array.isArray(data)) {
+export function canonicalHalfPolynomial(value: HalfPolynomialInput): CanonicalTerm[] {
+  let data = value;
+  if (typeof value === 'object' && 'toJSON' in value) {
+    data = value.toJSON();
+  }
+  if (isSparseInput(data)) {
     return canonicalPolynomial(data);
   }
-  if (data !== null && typeof data === 'object' && 'coefficients' in data) {
-    const denominator = data.exponentDenominator ?? 1;
+  if (typeof data === 'object' && 'coefficients' in data) {
+    let denominator = 1;
+    if ('exponentDenominator' in data && data.exponentDenominator !== undefined) {
+      denominator = data.exponentDenominator;
+    }
     assert([1, 2].includes(denominator));
     return canonicalPolynomial(
       data.coefficients.map((coefficient, i) => ({
@@ -24,10 +61,20 @@ export function canonicalHalfPolynomial(value: ((string | number)[][]) | (import
   return canonicalPolynomial(data);
 }
 
+function isSparseInput(
+  value: HalfPolynomialInput,
+): value is readonly (SparseTerm | PolynomialTerm)[] {
+  return Array.isArray(value);
+}
+
 /** Exact specialization in the basis (1,sqrt(d)), with d=1 for rational values. */
-export function canonicalQuadratic(value) {
-  const data = value?.toJSON?.() ?? value;
-  if (data !== null && typeof data === 'object' && 'radicand' in data) {
+export function canonicalQuadratic(value: QuadraticInput): {
+  a: string;
+  b: string;
+  radicand: string;
+} {
+  const data = quadraticData(value);
+  if (typeof data === 'object' && 'radicand' in data) {
     const coefficient = canonicalCoefficient(data);
     let radicand = '1';
     if (coefficient.b !== '0') {
@@ -37,6 +84,14 @@ export function canonicalQuadratic(value) {
     return { ...coefficient, radicand };
   }
   return { ...canonicalCoefficient(data), radicand: '1' };
+}
+
+export interface ElementaryComponentColumns {
+  readonly localSystems: readonly (readonly [number, number])[];
+  readonly rationalClasses: readonly (readonly [number, number])[];
+  readonly geometricClasses: readonly {
+    readonly componentCharacters: readonly (readonly number[])[];
+  }[];
 }
 
 export function verifySymplecticInventory(fixture: OracleFixtureMap['classical-sp.json']) {
@@ -83,18 +138,22 @@ export function verifySymplecticInventory(fixture: OracleFixtureMap['classical-s
   }
 }
 
-function rational(api: FixtureAPI, text: (string)) {
+function rational(api: FixtureAPI, text: string) {
   const [numerator, denominator = '1'] = text.split('/');
   return new api.Rational(BigInt(numerator), BigInt(denominator));
 }
 
 // For an elementary abelian component group, invert its character table with
 // weight 1/|A(u)|. This checks the second Julia column mode through public values.
-export function localColumns(api: FixtureAPI, table: (import('../../src/index.js').SymbolicValueTable | import('../../src/index.js').SquareRootSymbolicValueTable) | (import('../../src/index.js').SymbolicValueTable), entry) {
+export function localColumns(
+  api: FixtureAPI,
+  table: { readonly scalar: readonly (readonly HalfPolynomialInput[])[] },
+  entry: ElementaryComponentColumns,
+): CanonicalTerm[][][] {
   return table.scalar.map((row) =>
     entry.localSystems.map(([c, chi]) => {
       const component = entry.geometricClasses[c].componentCharacters;
-      const terms = new Map();
+      const terms = new Map<number, Rational>();
       for (let j = 0; j < entry.rationalClasses.length; j++) {
         const [support, conjugacyClass] = entry.rationalClasses[j];
         if (support !== c) {
@@ -114,7 +173,13 @@ export function localColumns(api: FixtureAPI, table: (import('../../src/index.js
   );
 }
 
-export function verifySymplecticCase(api: FixtureAPI, entry: OracleFixtureMap['classical-sp.json']['cases'][number], kind: ValueKind) {
+export function verifySymplecticCase(
+  api: FixtureAPI,
+  entry: MergedOracleRecord<
+    OracleFixtureMap['classical-sp.json' | 'rank-one-values.json']['cases'][number]
+  >,
+  kind: ValueKind,
+) {
   const group = api.rootdatum(entry.family, entry.dimension);
   const uc = api.unipotentClasses(group, entry.characteristic);
   assert.equal(group.rank, entry.rootRank);
@@ -148,14 +213,14 @@ export function verifySymplecticCase(api: FixtureAPI, entry: OracleFixtureMap['c
       assert.equal(table.rowSymbols, undefined);
     } else {
       assert.deepEqual(
-        table.rowSymbols.map((s) => s.toJSON()),
+        requiredFixture(table.rowSymbols).map((s) => s.toJSON()),
         entry.unipotentSymbols,
       );
     }
   }
   let polynomials = 0;
   let coefficients = 0;
-  const compare = (actual, expected, context) => {
+  const compare = (actual: HalfPolynomialInput, expected: CanonicalTerm[], context: string) => {
     assert.deepEqual(expected, canonicalHalfPolynomial(expected), 'Noncanonical oracle terms');
     assert(expected.every(([, , b]) => b === '0'));
     assert.deepEqual(canonicalHalfPolynomial(actual), expected, context);
@@ -229,4 +294,11 @@ export function verifySymplecticCase(api: FixtureAPI, entry: OracleFixtureMap['c
   }
   assert(Object.isFrozen(table));
   return { polynomials, coefficients, numericEntries };
+}
+
+function quadraticData(value: QuadraticInput): CoefficientInput | HalfScalarData {
+  if (typeof value === 'object' && 'toJSON' in value) {
+    return value.toJSON();
+  }
+  return value;
 }

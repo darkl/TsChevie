@@ -1,10 +1,10 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import assert from 'node:assert/strict';
+import type { RootDatum } from '../../src/index.js';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { forkRevision, forkUrl } from './verify.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { verifyCharacterData } from './verify-unipotent-characters.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
 export function dCharacterCases() {
   const cases = [];
@@ -24,9 +24,12 @@ export function dCharacterCases() {
   return cases;
 }
 
-export function dCharacterInput(api: FixtureAPI, entry: OracleFixtureMap['unipotent-characters-d.json']['cases'][number]) {
+export function dCharacterInput(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['unipotent-characters-d.json']['cases'][number],
+) {
   const n = entry.parameters[0];
-  let group;
+  let group: RootDatum;
   if (entry.family === 'gspin' || entry.family === 'gspin-inverse') {
     group = api.rootdatum('cso', n).dual();
   } else if (entry.family === 'spin-torus') {
@@ -47,7 +50,9 @@ export function dCharacterInput(api: FixtureAPI, entry: OracleFixtureMap['unipot
   return group;
 }
 
-export function verifyDCharacterInventory(fixture: OracleFixtureMap['unipotent-characters-d.json']) {
+export function verifyDCharacterInventory(
+  fixture: OracleFixtureMap['unipotent-characters-d.json'],
+) {
   assert.equal(fixture.schema, 'chevie-unipotent-characters-d-v1');
   assert.equal(fixture.status, 'parity');
   assert.equal(fixture.source.revision, forkRevision);
@@ -76,18 +81,25 @@ export function verifyDCharacterInventory(fixture: OracleFixtureMap['unipotent-c
   }
 }
 
-export function verifyDCharacterCase(api: FixtureAPI, entry: OracleFixtureMap['unipotent-characters-d.json']['cases'][number]) {
+export function verifyDCharacterCase(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['unipotent-characters-d.json']['cases'][number],
+) {
   const input = dCharacterInput(api, entry);
   const data = api.unipotentCharacters(input);
   if (entry.family === 'gspin-inverse') {
     assert.equal(data.coset, input);
+    assert('F' in input);
     assert.deepEqual(input.F, entry.F);
   }
   return verifyCharacterData(api, entry, input);
 }
 
 export function verifyDCharacterFixtures(api: FixtureAPI) {
-  const fixture = readFixture('unipotent-characters-d.json', new URL('./oracles/unipotent-characters-d.json', import.meta.url));
+  const fixture = readFixture(
+    'unipotent-characters-d.json',
+    new URL('./oracles/unipotent-characters-d.json', import.meta.url),
+  );
   verifyDCharacterInventory(fixture);
   const counts = { cases: 0, characters: 0, polynomials: 0, coefficients: 0 };
   for (const entry of fixture.cases) {

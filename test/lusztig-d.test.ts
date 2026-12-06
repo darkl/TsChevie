@@ -1,21 +1,22 @@
-import {requiredFixture} from './fixtures/FixtureIO.ts';
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
+import { blockDiagonal, identity, multiply } from '../src/algebra/Matrix.js';
+import * as api from '../src/index.js';
+import { evenSignedParameters } from '../src/unipotent/classical/characters/ClassicalSymbols.js';
 import * as green from '../src/unipotent/green/GreenKernel.js';
 import * as icc from '../src/unipotent/green/ICCTable.js';
-import { blockDiagonal, identity, multiply } from '../src/algebra/Matrix.js';
 import { symbolBipartition } from '../src/unipotent/levi/shared/ClassicalLeviCharacters.js';
-import { evenSignedParameters } from '../src/unipotent/classical/characters/ClassicalSymbols.js';
 import {
   evenSignedClassWord,
   evenSignedImageWord,
   evenSignedWordImage,
 } from '../src/unipotent/type-d/EvenSignedWords.js';
-import * as api from '../src/index.js';
+import { readFixture, requiredFixture } from './fixtures/FixtureIO.ts';
 import { verifyDLusztigCase, verifyDLusztigInventory } from './fixtures/verify-lusztig-d.ts';
 
-const fixture = readFixture('lusztig-d.json', new URL('./fixtures/oracles/lusztig-d.json', import.meta.url));
+const fixture = readFixture(
+  'lusztig-d.json',
+  new URL('./fixtures/oracles/lusztig-d.json', import.meta.url),
+);
 it('pins complete exact D rational-Levi maps and actual Frobenius data', () =>
   verifyDLusztigInventory(fixture));
 for (const c of fixture.cases) {
@@ -27,7 +28,10 @@ for (const c of fixture.cases) {
 }
 
 it('agrees with Harish-Chandra maps on every checked standard split D Levi', () => {
-  const hc = readFixture('harish-chandra-d.json', new URL('./fixtures/oracles/harish-chandra-d.json', import.meta.url));
+  const hc = readFixture(
+    'harish-chandra-d.json',
+    new URL('./fixtures/oracles/harish-chandra-d.json', import.meta.url),
+  );
   for (const c of hc.cases) {
     const group = new api.RootDatum(c.simpleRoots, c.simpleCoroots, { rank: c.rank });
     const actual = api.lusztigInduction(group, c.leviSimpleRoots);
@@ -96,9 +100,9 @@ it('round-trips every signed D class representative through rank eight', () => {
 });
 
 it('retains Spin lattices, full central Frobenius, normalization and cached identities', () => {
-  const c = requiredFixture(fixture.cases.find(
-    (c) => c.family === 'spin' && c.classicalTwisted && c.classicalRank === 4,
-  ));
+  const c = requiredFixture(
+    fixture.cases.find((c) => c.family === 'spin' && c.classicalTwisted && c.classicalRank === 4),
+  );
   const base = new api.RootDatum(c.simpleRoots, c.simpleCoroots, { rank: c.rank });
   const group = base.product(api.torus(2));
   const action = blockDiagonal(identity(base.rank), [

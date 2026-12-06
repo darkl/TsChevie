@@ -1,17 +1,19 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
-import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import * as classical from '../src/unipotent/classical/ClassicalFamily.js';
 import { SpinValues } from '../src/unipotent/classical/isogeny/SpinValues.js';
+import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import { canonicalPolynomial } from './fixtures/canonical.ts';
+import { readFixture, requiredFixture } from './fixtures/FixtureIO.ts';
 import { halfSpinGroup, halfSpinInput } from './fixtures/verify-half-spin-values.ts';
 import {
   verifyICCHalfSpinTwistedInventory,
   verifyICCHalfSpinTwistedSeries,
 } from './fixtures/verify-icc-half-spin-twisted.ts';
-const fixture = readFixture('icc-half-spin-twisted.json', new URL('./fixtures/oracles/icc-half-spin-twisted.json', import.meta.url));
+const fixture = readFixture(
+  'icc-half-spin-twisted.json',
+  new URL('./fixtures/oracles/icc-half-spin-twisted.json', import.meta.url),
+);
 const canonicalMatrix = (matrix: readonly (readonly api.ValuePolynomial[])[]) =>
   matrix.map((row) => row.map(canonicalPolynomial));
 
@@ -41,7 +43,9 @@ it('keeps class queries lazy and reuses transported half-spin Green factors in b
     const other = fixture.cases.find(
       (c) => c.orientation === 1 && c.characteristic === 0 && c.constructorField === 1,
     );
-    expect(api.iccTable(halfSpinInput(api, other), 1).scalar).toBe(faithful.scalar);
+    expect(api.iccTable(halfSpinInput(api, requiredFixture(other)), 1).scalar).toBe(
+      faithful.scalar,
+    );
     expect(solve).toHaveBeenCalledTimes(2);
     transform.mockRestore();
     values.mockRestore();
@@ -49,7 +53,7 @@ it('keeps class queries lazy and reuses transported half-spin Green factors in b
     api.greenTable(uc, { exact: true });
     api.unipotentValues(uc);
     expect(solve).toHaveBeenCalledTimes(2);
-    const next = api.unipotentClasses(halfSpinInput(api, other), 3);
+    const next = api.unipotentClasses(halfSpinInput(api, requiredFixture(other)), 3);
     api.greenTable(next, { exact: true });
     const before = solve.mock.calls.length;
     api.iccTable(next, 0);
@@ -158,7 +162,9 @@ it('preserves paired ambient basis changes and a direct central torus without ch
     const input = halfSpinInput(api, entry);
     const changed = new api.RootDatum(
       input.W.simpleroots.map((row) => row.map((x, i) => (i === 1 ? x + row[0] : x))),
-      input.W.simplecoroots.map((row: number[]) => row.map((x: number, i: number) => (i === 0 ? x - row[1] : x))),
+      input.W.simplecoroots.map((row: readonly number[]) =>
+        row.map((x: number, i: number) => (i === 0 ? x - row[1] : x)),
+      ),
     );
     const basis = api.spets(changed, entry.simplePermutation);
     const torus = api.spets(input.W.product(api.torus(1)), entry.simplePermutation);

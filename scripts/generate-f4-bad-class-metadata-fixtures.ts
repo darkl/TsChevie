@@ -1,10 +1,10 @@
-import {checkedFixture, parseOracleHeader, parseOracleItem} from '../test/fixtures/FixtureIO.ts';
+import { checkedFixture, parseOracleHeader, parseOracleItem } from '../test/fixtures/FixtureIO.ts';
 // Explicit Julia fixture step; ordinary tests use only the committed JSON.
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { repository, run } from './package-consumer.ts';
-import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
 import { verifyF4BadClassInventory } from '../test/fixtures/verify-f4-bad-class-metadata.ts';
+import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
+import { repository, run } from './package-consumer.ts';
 
 const from = process.argv.indexOf('--from');
 let output;
@@ -36,7 +36,9 @@ if (from >= 0) {
 const lines = output.split(/\r?\n/);
 const prefix = 'TSCHEVIE_F4_BAD_CLASS_SOURCE ';
 const header = lines.find((line) => line.startsWith(prefix));
-if (header === undefined) { throw new Error('Missing Julia oracle header'); }
+if (header === undefined) {
+  throw new Error('Missing Julia oracle header');
+}
 const source = parseOracleHeader('f4-bad-class-metadata.json', header.slice(prefix.length));
 
 if (source?.revision !== forkRevision || source?.schema !== 'chevie-f4-bad-class-metadata-v1') {
@@ -69,7 +71,13 @@ const fixture = checkedFixture('f4-bad-class-metadata.json', {
   ],
   cases: lines
     .filter((line) => line.startsWith('TSCHEVIE_F4_BAD_CLASS '))
-    .map((line) => parseOracleItem('f4-bad-class-metadata.json', 'cases', line.slice('TSCHEVIE_F4_BAD_CLASS '.length))),
+    .map((line) =>
+      parseOracleItem(
+        'f4-bad-class-metadata.json',
+        'cases',
+        line.slice('TSCHEVIE_F4_BAD_CLASS '.length),
+      ),
+    ),
 });
 
 verifyF4BadClassInventory(fixture);

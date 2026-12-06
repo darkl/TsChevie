@@ -1,13 +1,16 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { verifyClassCase, verifyClassInventory } from './fixtures/verify-classes.ts';
-const fixture = readFixture('unipotent-classes.json', new URL('./fixtures/oracles/unipotent-classes.json', import.meta.url));
+const fixture = readFixture(
+  'unipotent-classes.json',
+  new URL('./fixtures/oracles/unipotent-classes.json', import.meta.url),
+);
 it('retains the complete pinned geometric-class inventory', () => verifyClassInventory(fixture));
-for (const e of fixture.cases)
+for (const e of fixture.cases) {
   it(`geometric classes ${e.family}${e.parameters.join('/')} p=${e.characteristic}`, () =>
     verifyClassCase(api, e));
+}
 it('distinguishes symplectic component groups before requesting value tables', () => {
   const orders = (name: 'sp' | 'psp' | 'csp') =>
     api.unipotentClasses(api.rootdatum(name, 4)).classes.map((c) => c.componentGroupOrder);

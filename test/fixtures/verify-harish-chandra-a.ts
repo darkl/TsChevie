@@ -1,11 +1,11 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import assert from 'node:assert/strict';
+import { canonicalPolynomial } from './canonical.ts';
+import { partitionParts, productFactors } from './CharacterParameters.ts';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { forkRevision, forkUrl } from './verify.ts';
-import { canonicalPolynomial } from './canonical.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { productTuples } from './verify-products.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
 export function verifyHarishChandraInventory(fixture: OracleFixtureMap['harish-chandra-a.json']) {
   assert.equal(fixture.schema, 'chevie-harish-chandra-a-v1');
@@ -25,7 +25,11 @@ export function verifyHarishChandraInventory(fixture: OracleFixtureMap['harish-c
   assert.match(fixture.cases[0].restrictionWrapperError, /DimensionMismatch/);
 }
 
-function canonicalMatrix(actual: (import('../../src/index.js').HarishChandraMatrix), expected: ([number, string, string][][][]), label: ("induction") | ("restriction")) {
+function canonicalMatrix(
+  actual: import('../../src/index.js').HarishChandraMatrix,
+  expected: [number, string, string][][][],
+  label: 'induction' | 'restriction',
+) {
   assert.equal(actual.length, expected.length, label);
   for (const [i, row] of actual.entries()) {
     assert.equal(row.length, expected[i].length, label);
@@ -35,7 +39,10 @@ function canonicalMatrix(actual: (import('../../src/index.js').HarishChandraMatr
   }
 }
 
-export function verifyHarishChandraCase(api: FixtureAPI, c: OracleFixtureMap['harish-chandra-a.json']['cases'][number]) {
+export function verifyHarishChandraCase(
+  api: FixtureAPI,
+  c: OracleFixtureMap['harish-chandra-a.json']['cases'][number],
+) {
   const group = new api.RootDatum(c.simpleRoots, c.simpleCoroots, { rank: c.rank });
   const induction = api.harishChandraInduction(group, c.leviSimpleRoots);
   const restriction = api.harishChandraRestriction(group, c.leviSimpleRoots);
@@ -82,11 +89,13 @@ export function verifyHarishChandraCase(api: FixtureAPI, c: OracleFixtureMap['ha
   assert.deepEqual(restriction.rowNames, induction.columnNames);
   assert.deepEqual(restriction.columnNames, induction.rowNames);
   assert.deepEqual(
-    induction.sourceCharacters.map((x) => x.parameter.factors.map((p) => p.parts)),
+    induction.sourceCharacters.map((x) =>
+      productFactors(x.parameter).map((p) => partitionParts(p)),
+    ),
     parameters,
   );
   assert.deepEqual(
-    induction.targetCharacters.map((x) => x.parameter.parts),
+    induction.targetCharacters.map((x) => partitionParts(x.parameter)),
     c.groupCharacters.map((x) => x.parts),
   );
   assert.deepEqual(
@@ -121,7 +130,8 @@ export function verifyHarishChandraCase(api: FixtureAPI, c: OracleFixtureMap['ha
   // Exact adjunction on virtual characters in the orthonormal irreducible bases.
   const a = induction.sourceCharacters.map((_, i) => BigInt((i % 3) - 1));
   const b = induction.targetCharacters.map((_, i) => BigInt((i % 5) - 2));
-  const dot = (x, y) => x.reduce((s, v, i) => s + v * y[i], 0n);
+  const dot = (x: readonly bigint[], y: readonly bigint[]): bigint =>
+    x.reduce((s, v, i) => s + v * y[i], 0n);
   assert.equal(dot(induction.apply(a), b), dot(a, restriction.apply(b)));
   assert.equal(induction, api.harishChandraInduction(group, [...c.leviSimpleRoots].reverse()));
   assert(Object.isFrozen(induction) && Object.isFrozen(induction.scalar));
@@ -133,7 +143,10 @@ export function verifyHarishChandraCase(api: FixtureAPI, c: OracleFixtureMap['ha
 }
 
 export function verifyHarishChandraFixtures(api: FixtureAPI) {
-  const fixture = readFixture('harish-chandra-a.json', new URL('./oracles/harish-chandra-a.json', import.meta.url));
+  const fixture = readFixture(
+    'harish-chandra-a.json',
+    new URL('./oracles/harish-chandra-a.json', import.meta.url),
+  );
   verifyHarishChandraInventory(fixture);
   const totals = { cases: fixture.cases.length, coefficients: 0, polynomials: 0 };
   for (const c of fixture.cases) {

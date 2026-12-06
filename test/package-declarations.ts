@@ -1,0 +1,520 @@
+import { Coxeter, rootdatum, Rational, type Matrix } from 'tschevie';
+import { cartanmat } from 'tschevie/coxeter';
+import { RootDatum, type RootDatumCoset } from 'tschevie/rootdata';
+import {
+  greenTable,
+  unipotentValues,
+  type SpringerSeries,
+  type CentralCharacterValue,
+  type ValuePolynomial,
+  type ValueTableOptions,
+  type SymbolicValueTable,
+  Cyclotomic3,
+  CyclotomicLaurentPolynomial,
+  zeta3,
+  unipotentClasses,
+  cyclotomicGreenTable,
+  cyclotomicUnipotentValues,
+  type CyclotomicNumericValueTable,
+  type CyclotomicSymbolicValueTable,
+} from 'tschevie/unipotent';
+
+const ree: import('tschevie/rootdata').ReeFrobenius = rootdatum('2F4');
+const reePullback: import('tschevie').ReePullbackMatrix = ree.pullback(2n ** 201n);
+const reeInteger: bigint = reePullback[0][3];
+const reeCatalog: import('tschevie').ExactUnipotentCharacters = (
+  await import('tschevie/unipotent')
+).unipotentCharacters(ree);
+const reeCharacter: import('tschevie').ExactUnipotentCharacter = reeCatalog.characters[0];
+const reeDegree: import('tschevie/unipotent').CyclotomicHalfPolynomial = reeCharacter.degree;
+const reeFamily: import('tschevie').ExactUnipotentCharacterFamily = reeCatalog.families[0];
+const reeFourier: import('tschevie').CyclotomicNumber = reeFamily.fourier[0][0];
+const reeSeries: import('tschevie').ExactUnipotentHarishChandraSeries =
+  reeCatalog.harishChandraSeries[0];
+const reeCartan: import('tschevie').CyclotomicNumber = reeSeries.relativeCartan[0][0];
+const reeIsogeny: import('tschevie').ReeFrobenius = reeCatalog.frobeniusIsogeny;
+const reeCatalogConstructor: import('tschevie').ExactUnipotentCharacters = new (
+  await import('tschevie')
+).ExactUnipotentCharacters(ree);
+// @ts-expect-error Exact catalog polynomials retain cyclotomic coefficients and half-integral powers.
+const reeRationalDegree: ValuePolynomial = reeDegree;
+// @ts-expect-error Fourier coordinates are exact scalars rather than number approximations.
+const reeApproximateFourier: number = reeFourier;
+// @ts-expect-error Exact relative Cartan rows are immutable.
+reeSeries.relativeCartan[0].push(reeFourier);
+// @ts-expect-error The rational catalog constructor accepts ordinary data; Ree uses the exact constructor or factory.
+new (await import('tschevie')).UnipotentCharacters(ree);
+const reeClasses: import('tschevie/unipotent').UnipotentClasses = unipotentClasses(ree);
+const reeComponent: import('tschevie').ComponentFrobenius | undefined =
+  reeClasses.classes[6].componentFrobenius;
+const reeExact: import('tschevie').ExactSymbolicValueTable = greenTable(reeClasses, {
+  exact: true,
+});
+const reeActual: import('tschevie/unipotent').ExactSymbolicValueTable = unipotentValues(ree, {
+  exact: true,
+});
+const reeActualPolynomial: import('tschevie').CyclotomicHalfPolynomial = reeActual.scalar[0][0];
+const reeActualNumeric: import('tschevie').ExactNumericValueTable = unipotentValues(ree, 2, {
+  exact: true,
+});
+const reeActualValue: import('tschevie').CyclotomicRadicalValue = reeActualNumeric.scalar[9][17];
+// @ts-expect-error Actual Ree values retain their exact cyclotomic scalar type.
+const reeActualInteger: bigint = reeActualValue;
+
+const reeWords: readonly (readonly number[])[] | undefined = reeExact.rowWords;
+const reeRowSeries: readonly number[] | undefined = reeExact.rowSeries;
+// @ts-expect-error Springer block indices are immutable.
+reeRowSeries?.push(0);
+const reeRelativePullback: readonly (readonly number[])[] | undefined =
+  reeClasses.springerSeries[2].relativeFrobeniusPullback;
+const reeGreenSigns: readonly (1 | -1)[] | undefined = reeClasses.springerSeries[0].greenSigns;
+const reeScalars: readonly import('tschevie').CentralCharacterValue[] | undefined =
+  reeClasses.springerSeries[2].frobeniusScalars;
+// @ts-expect-error Coset words are immutable at the public table boundary.
+reeWords?.push([]);
+const retainedRee: import('tschevie/rootdata').ReeFrobenius | undefined =
+  reeClasses.frobeniusIsogeny;
+const ordinaryReeCoset: RootDatumCoset | undefined = reeClasses.coset;
+// @ts-expect-error A Ree isogeny has an integral pullback and a separate type from an ordinary automorphism coset.
+const wrongReeCoset: RootDatumCoset = ree;
+// @ts-expect-error Pullback entries retain bigint precision.
+const wrongReeNumber: number = reeInteger;
+// @ts-expect-error Exact pullback rows are immutable.
+reePullback[0].push(1n);
+const f4Options: import('tschevie').ExactValueTableOptions = { exact: true };
+const f4Actual: import('tschevie/unipotent').ExactSymbolicValueTable = unipotentValues(
+  unipotentClasses(rootdatum('F4'), 2),
+  f4Options,
+);
+const f4Polynomial: import('tschevie').CyclotomicHalfPolynomial = f4Actual.scalar[0][0];
+const f4Numeric: import('tschevie/unipotent').ExactNumericValueTable = unipotentValues(
+  rootdatum('F4'),
+  2,
+  { exact: true },
+);
+const f4Scalar: import('tschevie').CyclotomicRadicalValue = f4Numeric.scalar[0][0];
+const f4Legacy: import('tschevie').CyclotomicSymbolicValueTable = cyclotomicUnipotentValues(
+  unipotentClasses(rootdatum('F4'), 3),
+);
+const f4Rational: SymbolicValueTable = unipotentValues(rootdatum('F4'));
+// @ts-expect-error The explicit exact mode retains its cyclotomic polynomial type.
+const wrongF4Scalar: ValuePolynomial = f4Polynomial;
+// @ts-expect-error Exact actual-value rows are immutable.
+f4Numeric.scalar[0].push(f4Scalar);
+// @ts-expect-error Select a supported scalar mode for actual values.
+unipotentValues(rootdatum('F4'), { exact: true, squareRoots: true });
+const spinOptions: import('tschevie/unipotent').ExactValueTableOptions = {
+  exact: true,
+  fieldSize: 3,
+};
+const spinTable: import('tschevie/unipotent').ExactSymbolicValueTable = greenTable(
+  rootdatum('spin-', 10),
+  spinOptions,
+);
+const spinPolynomial: import('tschevie').CyclotomicHalfPolynomial = spinTable.scalar[0][0];
+const spinValues: SymbolicValueTable = unipotentValues(rootdatum('spin-', 10), { fieldSize: 9 });
+const spinFinite: bigint = unipotentValues(rootdatum('spin', 14), 3).scalar[0][0];
+const unitaryOptions: import('tschevie/unipotent').ExactValueTableOptions = {
+  exact: true,
+  fieldSize: 5,
+};
+const unitaryTable: import('tschevie/unipotent').ExactSymbolicValueTable = greenTable(
+  rootdatum('su', 6),
+  unitaryOptions,
+);
+const unitaryEntry: import('tschevie').CyclotomicHalfPolynomial = unitaryTable.scalar[0][0];
+const unitaryNumeric: import('tschevie/unipotent').ExactNumericValueTable = greenTable(
+  rootdatum('su', 6),
+  5,
+  { exact: true },
+);
+const unitaryExactValue: import('tschevie').CyclotomicRadicalValue = unitaryNumeric.scalar[0][0];
+const coefficient: import('tschevie').CyclotomicNumber = unitaryExactValue.a;
+const cyclotomicQuotient: import('tschevie/unipotent').CyclotomicNumber = coefficient.div(
+  new Rational(2, 3),
+);
+const negativePower: import('tschevie').CyclotomicNumber = cyclotomicQuotient.pow(-2);
+// @ts-expect-error Divisors must be exact scalars, not strings.
+coefficient.div('2/3');
+// @ts-expect-error Integer exponents use the safe-number contract.
+coefficient.pow(-2n);
+const unitaryBranch: bigint | undefined = unitaryTable.fieldBranch;
+const characterInput: import('tschevie').UnipotentCharacterInput = rootdatum('su', 10);
+const unitaryCharacters: import('tschevie').UnipotentCharacters = (
+  await import('tschevie')
+).unipotentCharacters(characterInput);
+const characterCoset: RootDatumCoset | undefined = unitaryCharacters.coset;
+const almostSeries: readonly import('tschevie').UnipotentHarishChandraSeries[] =
+  unitaryCharacters.almostHarishChandraSeries;
+const relativeAction: readonly number[] | undefined = almostSeries[0].relativeFrobenius;
+// @ts-expect-error Relative Frobenius permutations are immutable.
+almostSeries[0].relativeFrobenius?.push(0);
+const splitAOptions: import('tschevie').ExactValueTableOptions = { exact: true, fieldSize: 7 };
+const splitAGreen: import('tschevie/unipotent').ExactSymbolicValueTable = greenTable(
+  rootdatum('sl', 3),
+  splitAOptions,
+);
+const splitAValue: import('tschevie').CyclotomicHalfPolynomial = splitAGreen.scalar[0][0];
+const quotientA: SymbolicValueTable = unipotentValues(rootdatum('slmod', 4, 2), { fieldSize: 5 });
+const unitaryRational: SymbolicValueTable = unipotentValues(rootdatum('su', 6), { fieldSize: 2 });
+// @ts-expect-error The exact scalar mode preserves cyclotomic/radical values.
+const wrongExact: bigint = unitaryExactValue;
+// @ts-expect-error Select one scalar mode.
+greenTable(rootdatum('su', 6), { exact: true, squareRoots: true });
+const halfOptions: import('tschevie/unipotent').SquareRootValueTableOptions = { squareRoots: true };
+const halfTable: import('tschevie/unipotent').SquareRootSymbolicValueTable = greenTable(
+  rootdatum('sp', 4),
+  halfOptions,
+);
+const halfEntry: import('tschevie').SquareRootLaurentPolynomial = halfTable.scalar[0][0];
+const halfNumeric: import('tschevie/unipotent').SquareRootNumericValueTable = greenTable(
+  rootdatum('sp', 4),
+  3,
+  halfOptions,
+);
+const radical: import('tschevie').QuadraticNumber = halfNumeric.scalar[0][0];
+const rationalTable: SymbolicValueTable = greenTable(rootdatum('psp', 4));
+const integral: bigint = unipotentValues(rootdatum('sp', 4), 3).scalar[0][0];
+// @ts-expect-error Explicit radical results cannot be assigned to bigint.
+const badIntegral: bigint = radical;
+// @ts-expect-error Exact table rows are immutable.
+halfNumeric.scalar[0].push(radical);
+const iccFactory: typeof import('tschevie').iccTable = (await import('tschevie/unipotent'))
+  .iccTable;
+const iccClass: typeof import('tschevie').ICCTable = (await import('tschevie/unipotent')).ICCTable;
+const iccRecord: import('tschevie').ICCTable = new iccClass(rootdatum('gl', 4));
+const iccCached: import('tschevie/unipotent').ICCTable = iccFactory(
+  unipotentClasses(rootdatum('pgl', 4), 3),
+  0,
+);
+const iccIndexing: import('tschevie').ICCIndexing = iccCached;
+const iccMatrix: import('tschevie/unipotent').ICCPolynomialMatrix = iccRecord.scalar;
+const iccPolynomial: ValuePolynomial = iccMatrix[0][1];
+const iccNumeric: import('tschevie/unipotent').NumericICCTable = iccRecord.specialize(9n);
+const iccNumericMatrix: import('tschevie').ICCNumericMatrix = iccNumeric.omega;
+const iccInteger: bigint = iccNumericMatrix[0][0];
+const iccLocal: readonly [geometricClass: number, componentCharacter: number] =
+  iccIndexing.localSystems[0];
+const iccCoset: RootDatumCoset | undefined = iccIndexing.coset;
+const iccSeriesCount: number = iccIndexing.seriesCount;
+const iccCentral: readonly import('tschevie').CentralCharacterValue[] =
+  iccIndexing.centralCharacter;
+const iccNumericCentral: readonly import('tschevie/unipotent').CentralCharacterValue[] =
+  iccNumeric.centralCharacter;
+const iccOptions: import('tschevie/unipotent').ICCTableOptions = { fieldSize: 3n };
+const reeICCOptions: import('tschevie/unipotent').ExactICCTableOptions = {
+  exact: true,
+  fieldSize: 8,
+};
+const reeICC: import('tschevie').ExactSymbolicICCTable = iccFactory(reeClasses, 2, reeICCOptions);
+const reeICCMatrix: import('tschevie/unipotent').ExactICCPolynomialMatrix = reeICC.scalar;
+const reeICCPolynomial: import('tschevie').CyclotomicHalfPolynomial = reeICCMatrix[2][0];
+const reeICCNumeric: import('tschevie/unipotent').ExactNumericICCTable = reeICC.specialize(8);
+const reeICCNumericMatrix: import('tschevie').ExactICCNumericMatrix = reeICCNumeric.omega;
+const reeICCScalar: import('tschevie').CyclotomicRadicalValue = reeICCNumericMatrix[0][0];
+// @ts-expect-error The exact ICC mode retains cyclotomic half-powers.
+const wrongRationalICC: ValuePolynomial = reeICCPolynomial;
+// @ts-expect-error Exact numeric ICC scalars require a checked integer conversion.
+const wrongIntegerICC: bigint = reeICCScalar;
+// @ts-expect-error Exact ICC matrix rows are immutable.
+reeICCNumeric.scalar[0].push(reeICCScalar);
+
+const unitaryICC: import('tschevie').ICCTable = new iccClass(rootdatum('su', 6), 1, iccOptions);
+const unitaryCached = iccFactory(rootdatum('su', 6), 1, iccOptions);
+const iccBranch: bigint | undefined = unitaryICC.fieldBranch;
+const iccRelativePhi: readonly number[] | undefined = unitaryCached.relativeFrobenius;
+const iccNumericPhi: readonly number[] | undefined = unitaryICC.specialize(9).relativeFrobenius;
+// @ts-expect-error Constructor field sizes are exact integers.
+iccFactory(rootdatum('su', 3), 0, { fieldSize: '2' });
+// @ts-expect-error The relative Frobenius permutation is immutable.
+iccRelativePhi?.push(0);
+// @ts-expect-error Field branches retain the bigint representation.
+const iccWrongBranch: number = iccBranch;
+// @ts-expect-error Central-character values are immutable.
+iccCentral[0].exponent = 1;
+// @ts-expect-error The selected central-character list is immutable.
+iccNumeric.centralCharacter.push({ order: 1, exponent: 0 });
+// @ts-expect-error Polynomial and numeric ICC scalars remain distinct.
+const iccBad: bigint = iccPolynomial;
+// @ts-expect-error ICC matrix rows are immutable.
+iccNumeric.L[0].push(1n);
+// @ts-expect-error Local-system pairs are immutable.
+iccIndexing.localSystems[0][0] = 1;
+// @ts-expect-error ICC series indices are numbers.
+iccFactory(rootdatum('gl', 4), 'principal');
+const unitaryHcTable: import('tschevie').HarishChandraTable = (
+  await import('tschevie')
+).harishChandraInduction(rootdatum('u', 3));
+const unitaryHcFactors: readonly import('tschevie').RationalLeviFactor[] | undefined =
+  unitaryHcTable.factors;
+const unitaryFactorMarker: true | undefined = unitaryHcFactors?.[1].unitary;
+// @ts-expect-error A unitary marker is a precise optional literal.
+const wrongUnitaryFactorMarker: false = unitaryFactorMarker;
+// @ts-expect-error Factor metadata stays immutable.
+unitaryHcFactors?.[0].blocks.push(0);
+const lusztigFactory: typeof import('tschevie/unipotent').lusztigInduction = (
+  await import('tschevie')
+).lusztigInduction;
+const lusztigMap: import('tschevie').LusztigTable = lusztigFactory(rootdatum('gl', 3), [], [0]);
+const lusztigMatrix: import('tschevie/unipotent').LusztigMatrix = lusztigMap.scalar;
+const lusztigCoefficient: bigint = lusztigMatrix[0][0];
+const lusztigImage: readonly bigint[] = lusztigMap.apply([1]);
+const lusztigCharacter: import('tschevie').LusztigCharacter = lusztigMap.sourceCharacters[0];
+const bcLusztigMap = lusztigFactory(rootdatum('sp', 6), [0, 1], [2, 1, 0, 1, 2]);
+const classicalLeviRank: number | undefined = bcLusztigMap.classicalRank;
+const classicalLeviRoots: readonly number[] | undefined = bcLusztigMap.classicalRoots;
+const bcLusztigCharacter: import('tschevie').LusztigCharacter = bcLusztigMap.targetCharacters[0];
+if (bcLusztigCharacter.parameter.kind === 'symbol') {
+  const lusztigSymbol: import('tschevie').ClassicalSymbol = bcLusztigCharacter.parameter.symbol;
+  // @ts-expect-error Symbol parameters do not carry partition parts.
+  bcLusztigCharacter.parameter.parts;
+}
+// @ts-expect-error Classical root indices are frozen.
+classicalLeviRoots?.push(0);
+const lusztigInput: import('tschevie').LusztigInput = lusztigMap.sourceGroup;
+const lusztigDirection: import('tschevie').LusztigDirection = lusztigMap.kind;
+const lusztigFactor: import('tschevie/unipotent').RationalLeviFactor = lusztigMap.factors[0];
+const lusztigIndex: ValuePolynomial = lusztigMap.degreeIndex;
+const lusztigFrobenius: RootDatumCoset = lusztigMap.leviCoset;
+// @ts-expect-error Signed coefficients remain exact and immutable.
+lusztigMatrix[0].push(1n);
+// @ts-expect-error Cycle indices preserve the frozen factor convention.
+lusztigFactor.blocks.push(0);
+// @ts-expect-error Reflection words use integer indices.
+lusztigFactory(rootdatum('gl', 3), [], ['0']);
+// @ts-expect-error Virtual-character coefficients require safe integer scalars.
+lusztigMap.apply([new Rational(1, 2)]);
+const dHcMap = (await import('tschevie')).harishChandraInduction(
+  rootdatum('spin', 10),
+  [0, 1, 2, 3],
+);
+const dForkOrientation: 0 | 1 | undefined = dHcMap.forkOrientation;
+// @ts-expect-error Fork orientation is a precise optional literal.
+const wrongDFork: 2 = dForkOrientation;
+// @ts-expect-error Classifier metadata is immutable.
+dHcMap.forkOrientation = 1;
+const trialityHCMap = (await import('tschevie')).harishChandraInduction(rootdatum('3D4'), [2]);
+const trialityHCCharacter: import('tschevie/unipotent').HarishChandraCharacter =
+  trialityHCMap.targetCharacters[3];
+if (trialityHCCharacter.parameter.kind === 'harishChandra') {
+  const label: string = trialityHCCharacter.parameter.cuspidalName;
+  const relative: readonly number[] = trialityHCCharacter.parameter.relativeParameter;
+  // @ts-expect-error Actual relative parameters are immutable.
+  relative.push(1);
+  // @ts-expect-error Exceptional labels are not classical symbol parameters.
+  trialityHCCharacter.parameter.symbol;
+}
+const trialityLusztigMap = (await import('tschevie')).lusztigInduction(rootdatum('3D4'), [], [0]);
+const trialityLusztigCharacter: import('tschevie/unipotent').LusztigCharacter =
+  trialityLusztigMap.targetCharacters[3];
+if (trialityLusztigCharacter.parameter.kind === 'harishChandra') {
+  const label: string = trialityLusztigCharacter.parameter.cuspidalName;
+  const relative: readonly number[] = trialityLusztigCharacter.parameter.relativeParameter;
+  // @ts-expect-error Actual relative parameters are immutable.
+  relative.push(1);
+  // @ts-expect-error Actual HC labels are not classical symbol parameters.
+  trialityLusztigCharacter.parameter.symbol;
+}
+const twistedDHCMap = (await import('tschevie')).harishChandraInduction(
+  rootdatum('spin-', 8),
+  [0, 1],
+);
+const twistedDHCCharacter: import('tschevie/unipotent').HarishChandraCharacter =
+  twistedDHCMap.targetCharacters[0];
+if (twistedDHCCharacter.parameter.kind === 'symbol') {
+  const defect: number = twistedDHCCharacter.parameter.symbol.defect;
+  // @ts-expect-error Symbol parameters are not partition parameters.
+  twistedDHCCharacter.parameter.parts;
+}
+const hcFactory: typeof import('tschevie/unipotent').harishChandraInduction = (
+  await import('tschevie')
+).harishChandraInduction;
+const hcTableMap: import('tschevie').HarishChandraTable = hcFactory(rootdatum('gl', 3), [0]);
+const hcMatrix: import('tschevie').HarishChandraMatrix = hcTableMap.scalar;
+const hcMultiplicity: bigint = hcMatrix[0][0];
+const hcImage: readonly bigint[] = hcTableMap.apply([0, 1]);
+const hcCharacter: import('tschevie').HarishChandraCharacter = hcTableMap.sourceCharacters[0];
+const hcInput: import('tschevie').HarishChandraInput = hcTableMap.sourceGroup;
+const hcDirection: import('tschevie').HarishChandraDirection = hcTableMap.kind;
+const hcIndex: ValuePolynomial = hcTableMap.parabolicIndex;
+const bcHcMap: import('tschevie').HarishChandraTable = hcFactory(rootdatum('sp', 6), [0, 1]);
+const bcHcRank: number | undefined = bcHcMap.classicalRank;
+const bcHcRoots: readonly number[] | undefined = bcHcMap.classicalRoots;
+// @ts-expect-error Classical Levi roots are immutable.
+bcHcRoots?.push(0);
+const bcHcCharacter: import('tschevie/unipotent').HarishChandraCharacter =
+  bcHcMap.targetCharacters[0];
+if (bcHcCharacter.parameter.kind === 'symbol') {
+  const hcSymbol: import('tschevie').ClassicalSymbol = bcHcCharacter.parameter.symbol;
+  // @ts-expect-error A symbol parameter has beta sets rather than partition parts.
+  bcHcCharacter.parameter.parts;
+}
+
+// @ts-expect-error Exact multiplicity matrices are immutable.
+hcMatrix[0][0] = 0n;
+// @ts-expect-error Scalar multiplication is exact over integer virtual characters.
+hcTableMap.apply([new Rational(1, 2), 0]);
+// @ts-expect-error Standard Levi indices are numeric root indices.
+hcFactory(rootdatum('gl', 3), ['0']);
+const characterData = new (await import('tschevie')).UnipotentCharacters(rootdatum('gl', 3));
+const character: import('tschevie/unipotent').UnipotentCharacter = characterData.characters[0];
+const characterDegree: ValuePolynomial = character.degree;
+const eigenvalue: import('tschevie/unipotent').RootOfUnity = character.frobeniusEigenvalue;
+const parameter: import('tschevie/unipotent').UnipotentCharacterParameter = character.parameter;
+if (parameter.kind === 'partition') {
+  const partition: import('tschevie/unipotent').PartitionCharacterParameter = parameter;
+  const parts: readonly number[] = partition.parts;
+  // @ts-expect-error Character parameters are immutable.
+  partition.parts.push(1);
+} else if (parameter.kind === 'symbol') {
+  const symbolParameter: import('tschevie/unipotent').SymbolCharacterParameter = parameter;
+  const normalizedSymbol: import('tschevie').ClassicalSymbol = symbolParameter.symbol;
+  const constituent: 0 | 1 | undefined = normalizedSymbol.degeneracy;
+  // @ts-expect-error Constituent indices are immutable.
+  normalizedSymbol.degeneracy = 1;
+  // @ts-expect-error Symbol parameters have rows rather than partition parts.
+  symbolParameter.parts;
+} else if (parameter.kind === 'harishChandra') {
+  const induction: import('tschevie').HarishChandraCharacterParameter = parameter;
+  const exportedInduction: import('tschevie/unipotent').HarishChandraCharacterParameter = induction;
+  const relativeParameter: readonly number[] = exportedInduction.relativeParameter;
+  const cuspidalName: string = induction.cuspidalName;
+  // @ts-expect-error Relative Weyl-character parameters are immutable.
+  induction.relativeParameter.push(1);
+  // @ts-expect-error Harish-Chandra parameters carry a relative label rather than symbol rows.
+  induction.symbol;
+  // @ts-expect-error Harish-Chandra parameters carry a relative label rather than partition parts.
+  induction.parts;
+} else if (parameter.kind === 'harishChandraBipartition') {
+  const bipartitionInduction: import('tschevie').HarishChandraBipartitionCharacterParameter =
+    parameter;
+  const exportedBipartition: import('tschevie/unipotent').HarishChandraBipartitionCharacterParameter =
+    bipartitionInduction;
+  const relativeBipartition: import('tschevie').Bipartition = exportedBipartition.relativeParameter;
+  const positivePartition: readonly number[] = relativeBipartition[0];
+  // @ts-expect-error Both relative partition rows are immutable.
+  relativeBipartition[0].push(1);
+  // @ts-expect-error The relative bipartition is an immutable ordered pair.
+  relativeBipartition[1] = [2];
+  // @ts-expect-error A relative bipartition preserves its two rows rather than a flat numeric label.
+  const flatRelative: readonly number[] = exportedBipartition.relativeParameter;
+} else {
+  const productParameter: import('tschevie').ProductCharacterParameter = parameter;
+  const factors: readonly import('tschevie').UnipotentCharacterParameter[] =
+    productParameter.factors;
+  // @ts-expect-error Product parameter factors are immutable.
+  factors.push(parameter);
+  // @ts-expect-error A product parameter retains separate factor parameters.
+  productParameter.parts;
+}
+const productInput: import('tschevie/rootdata').RootDatumProduct = (
+  await import('tschevie')
+).directProduct(rootdatum('sl', 2), rootdatum('sl', 2));
+const productCatalog: import('tschevie').ProductUnipotentCharacters = (
+  await import('tschevie')
+).unipotentCharacters(productInput);
+const exactProductDegree: import('tschevie').CyclotomicHalfPolynomial =
+  productCatalog.characters[0].degree;
+const productParameter: import('tschevie').ProductCharacterParameter =
+  productCatalog.characters[0].parameter;
+const productFactors: readonly import('tschevie/rootdata').RootDatumFactor[] = productInput.factors;
+// @ts-expect-error Explicit exact catalog degrees require a checked rational projection.
+const rationalProductDegree: ValuePolynomial = exactProductDegree;
+// @ts-expect-error Explicit factor lists are immutable.
+productFactors.push(rootdatum('sl', 2));
+
+const bcCharacter: import('tschevie').UnipotentCharacter<
+  import('tschevie').SymbolCharacterParameter
+> = {
+  ...character,
+  parameter: {
+    kind: 'symbol',
+    symbol: new (await import('tschevie')).ClassicalSymbol([[0, 1], [1]]),
+  },
+};
+const family: import('tschevie/unipotent').UnipotentCharacterFamily = characterData.families[0];
+const hc: import('tschevie/unipotent').UnipotentHarishChandraSeries =
+  characterData.harishChandraSeries[0];
+const fourier: Rational = family.fourier[0][0];
+// @ts-expect-error Fourier blocks are immutable.
+family.fourier[0][0] = new Rational(0);
+const series: readonly SpringerSeries[] = unipotentClasses(rootdatum('sp', 4), 2).springerSeries;
+const center: readonly CentralCharacterValue[] = series[0].centralCharacter;
+const covers: readonly (readonly number[])[] = unipotentClasses(
+  rootdatum('sp', 4),
+  2,
+).closureCovers;
+// @ts-expect-error Springer metadata is immutable.
+series[0].levi.push(0);
+const twistedClasses = unipotentClasses(rootdatum('so-', 10), 3);
+const retainedCoset: RootDatumCoset | undefined = twistedClasses.coset;
+const rationalPairs: readonly (readonly [number, number])[] = twistedClasses.rationalClasses;
+const rationalNames: readonly string[] = twistedClasses.rationalClassNames;
+const componentAbelian: boolean | undefined = unipotentClasses(rootdatum('spin', 14), 3).classes[0]
+  .componentGroupIsAbelian;
+const componentFactors: readonly number[] | undefined =
+  twistedClasses.classes[0].componentGroupInvariantFactors;
+const relativeF: readonly number[] | undefined = twistedClasses.springerSeries[0].relativeFrobenius;
+// @ts-expect-error Rational class pairs are immutable.
+rationalPairs[0][0] = 1;
+const classical = unipotentValues(rootdatum('psp', 6));
+const symbol: import('tschevie/unipotent').ClassicalSymbol | undefined = classical.rowSymbols?.[0];
+const pair: import('tschevie/unipotent').Bipartition | undefined = greenTable(
+  rootdatum('psp', 6),
+  3,
+).rowBipartitions?.[0];
+const D = greenTable(rootdatum('pso', 8), 3);
+const degenerateIndex: 0 | 1 | null | undefined = D.rowDegeneracies?.[0];
+const degenerateSymbol: 0 | 1 | undefined = unipotentValues(rootdatum('pso', 8)).rowSymbols?.[0]
+  .degeneracy;
+const periodic = new (await import('tschevie')).ClassicalSymbol([[1], [1]], 1);
+// @ts-expect-error The split constituent index is either 0 or 1.
+new (await import('tschevie')).ClassicalSymbol([[1], [1]], 2);
+const W: Coxeter = new Coxeter('A', 3);
+const standardGSpin: RootDatum = rootdatum('gspin', 8);
+const twistedGSpin: RootDatumCoset = rootdatum('gspin-', 8);
+const gspinValues: SymbolicValueTable = unipotentValues(twistedGSpin);
+const G: RootDatum = rootdatum('gl', 3);
+const WF: RootDatumCoset = rootdatum('3D4');
+const R: Matrix = G.simpleroots;
+const rank: number = G.rank;
+const roots: readonly number[] = WF.phi;
+const q: Rational = G.weights[0][0];
+const numericValue: bigint = greenTable(rootdatum('gl', 2), 2).scalar[0][0];
+const symbolicValue: ValuePolynomial = unipotentValues(rootdatum('gl', 2)).scalar[0][0];
+const exceptionalValue: ValuePolynomial = unipotentValues(rootdatum('G2')).scalar[2][0];
+const exactValue: bigint = exceptionalValue.evaluate(7).toBigInt();
+const className: string = greenTable(rootdatum('G2')).columnNames[3];
+const branch: ValueTableOptions = { qMod3: 2 };
+const negative: SymbolicValueTable = greenTable(rootdatum('G2'), branch);
+const residue: 1 | 2 | undefined = negative.qMod3;
+const negativeValue: bigint = negative.specialize(5).scalar[6][3];
+const cyclotomic: Cyclotomic3 = zeta3.div(2).add(new Rational(1, 3));
+const lifted: CyclotomicLaurentPolynomial = CyclotomicLaurentPolynomial.of(symbolicValue);
+const exact: Cyclotomic3 = lifted.evaluate(3).mul(cyclotomic);
+const json: { a: string; b: string } = exact.toJSON();
+const p2classes = unipotentClasses(rootdatum('G2'), 2);
+const p2generic: SymbolicValueTable = greenTable(p2classes, { qMod3: 2 });
+const p2polynomial: ValuePolynomial = unipotentValues(p2classes).scalar[4][6];
+const p2value: bigint = unipotentValues(rootdatum('G2'), 2).scalar[4][6];
+const p2specialized: bigint = p2generic.specialize(8).scalar[7][6];
+const p3classes = unipotentClasses(rootdatum('G2'), 3);
+const p3generic: CyclotomicSymbolicValueTable = cyclotomicGreenTable(p3classes);
+const p3table: CyclotomicNumericValueTable = cyclotomicUnipotentValues(rootdatum('G2'), 3);
+const p3value: Cyclotomic3 = p3table.scalar[8][6];
+const p3polynomial: CyclotomicLaurentPolynomial = p3generic.scalar[7][6];
+const p3size: bigint = p3table.cardClass[6];
+const p3specialized: CyclotomicNumericValueTable = p3generic.specialize(9);
+// @ts-expect-error Cyclotomic table values require an explicit checked conversion.
+const bigintOnly: bigint = p3value;
+// @ts-expect-error Cyclotomic symbolic coefficients are not rational polynomials.
+const polynomialOnly: ValuePolynomial = p3polynomial;
+// @ts-expect-error Cyclotomic values require an explicit checked rational conversion.
+const rationalOnly: Rational = cyclotomic;
+// @ts-expect-error G2 symbolic branches must be 1 or 2 modulo 3.
+greenTable(rootdatum('G2'), { qMod3: 0 });
+cartanmat('B', 3);
+// @ts-expect-error The public lattice arrays are immutable.
+G.simpleroots[0][0] = 1;
+// @ts-expect-error Split data do not masquerade as Frobenius cosets.
+const coset: RootDatumCoset = G;

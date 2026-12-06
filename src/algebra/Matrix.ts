@@ -4,6 +4,8 @@ import { Rational, integer, safeNumber } from './Rational.js';
  * An immutable array of rows. Public integral matrix entries must be safe integers.
  */
 export type Matrix = readonly (readonly number[])[];
+/** Integral input rows; bigint entries are reduced exactly before safe numeric output. */
+export type IntegralMatrix = readonly (readonly (number | bigint)[])[];
 export type BigMatrix = bigint[][];
 /**
  * An immutable row matrix with exact Rational entries, used for weights and basis changes.
@@ -18,7 +20,7 @@ export function identity(n: number): number[][] {
   return Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => Number(i === j)));
 }
 
-export function validateMatrix(m: Matrix, columns: number = m[0]?.length ?? 0): void {
+export function validateMatrix(m: IntegralMatrix, columns: number = m[0]?.length ?? 0): void {
   if (!m.every((row) => row.length === columns)) {
     throw new RangeError('Matrix rows must have equal length');
   }
@@ -41,7 +43,7 @@ export function transpose<T>(
   return Array.from({ length: columns }, (_, j) => m.map((row) => row[j]));
 }
 
-export function toBig(m: Matrix): BigMatrix {
+export function toBig(m: IntegralMatrix): BigMatrix {
   return m.map((row) => row.map(integer));
 }
 

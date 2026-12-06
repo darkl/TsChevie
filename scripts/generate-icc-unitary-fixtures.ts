@@ -1,10 +1,10 @@
-import {checkedFixture, parseOracleHeader, parseOracleItem} from '../test/fixtures/FixtureIO.ts';
+import { checkedFixture, parseOracleHeader, parseOracleItem } from '../test/fixtures/FixtureIO.ts';
 // Explicit pinned Julia export/import; ordinary tests use committed exact coefficients.
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { repository, run } from './package-consumer.ts';
-import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
 import { verifyICCUnitaryInventory } from '../test/fixtures/verify-icc-unitary.ts';
+import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
+import { repository, run } from './package-consumer.ts';
 const from = process.argv.indexOf('--from');
 let output;
 
@@ -35,7 +35,9 @@ if (from >= 0) {
 const lines = output.split(/\r?\n/);
 const headerPrefix = 'TSCHEVIE_ICC_UNITARY_SOURCE ';
 const header = lines.find((line) => line.startsWith(headerPrefix));
-if (header === undefined) { throw new Error('Missing Julia oracle header'); }
+if (header === undefined) {
+  throw new Error('Missing Julia oracle header');
+}
 const source = parseOracleHeader('icc-unitary-a.json', header.slice(headerPrefix.length));
 
 if (source?.revision !== forkRevision || source?.schema !== 'chevie-icc-unitary-a-v1') {

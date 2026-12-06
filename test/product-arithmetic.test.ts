@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { CyclotomicHalfPolynomial as P, CyclotomicNumber as C, Rational } from '../src/index.js';
+import { CyclotomicNumber as C, CyclotomicHalfPolynomial as P, Rational } from '../src/index.js';
 
 it('multiplies exact half-Laurent polynomials across coefficient fields', () => {
   const a = new P([C.rootOfUnity(3), new Rational(1, 2)], -1.5);

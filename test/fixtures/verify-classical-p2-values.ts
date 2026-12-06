@@ -1,13 +1,16 @@
-import type {ValueKind} from './FixtureTypes.ts';
-import type {OracleFixtureMap} from './OracleFixtureTypes.ts';
-import type { FixtureAPI } from './FixtureAPI.ts';
 import assert from 'node:assert/strict';
-import { forkRevision, forkUrl } from './verify.ts';
+import type { CanonicalTerm } from './canonical.ts';
+import type { FixtureAPI } from './FixtureAPI.ts';
+import { requiredFixture } from './FixtureIO.ts';
+import type { ValueKind } from './FixtureTypes.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import type { HalfPolynomialInput } from './verify-symplectic-values.ts';
 import {
   canonicalHalfPolynomial,
   canonicalQuadratic,
   localColumns,
 } from './verify-symplectic-values.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
 export function classicalP2Cases() {
   const cases = ['sp', 'psp', 'csp', 'sl', 'pgl', 'gl'].map((f) => [f, 2]);
@@ -25,7 +28,9 @@ export function classicalP2Cases() {
   return cases;
 }
 
-export function verifyClassicalP2Inventory(fixture: OracleFixtureMap['classical-characteristic-two.json']) {
+export function verifyClassicalP2Inventory(
+  fixture: OracleFixtureMap['classical-characteristic-two.json'],
+) {
   assert.equal(fixture.schema, 'chevie-classical-p2-values-v1');
   assert.equal(fixture.source.revision, forkRevision);
   assert.equal(fixture.source.url, forkUrl);
@@ -63,7 +68,11 @@ export function verifyClassicalP2Inventory(fixture: OracleFixtureMap['classical-
   }
 }
 
-export function verifyClassicalP2Case(api: FixtureAPI, entry: OracleFixtureMap['classical-characteristic-two.json']['cases'][number], kind: ValueKind) {
+export function verifyClassicalP2Case(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['classical-characteristic-two.json']['cases'][number],
+  kind: ValueKind,
+) {
   const group = api.rootdatum(entry.family, entry.dimension);
   const uc = api.unipotentClasses(group, 2);
   assert.equal(group.rank, entry.rootRank);
@@ -81,7 +90,7 @@ export function verifyClassicalP2Case(api: FixtureAPI, entry: OracleFixtureMap['
     uc.classes.map((c) => c.componentGroupOrder),
     entry.geometricClasses.map((c) => c.componentCharacters.length),
   );
-  let method = api.unipotentValues;
+  let method: FixtureAPI['greenTable'] | FixtureAPI['unipotentValues'] = api.unipotentValues;
 
   if (kind === 'green') {
     method = api.greenTable;
@@ -101,7 +110,7 @@ export function verifyClassicalP2Case(api: FixtureAPI, entry: OracleFixtureMap['
     entry.geometricClasses.map((c) => c.epsilonZeroParts),
   );
   if (entry.rank === 1) {
-    let partitions = entry.unipotentPartitions;
+    let partitions: readonly (readonly (number | number[])[])[] = entry.unipotentPartitions;
 
     if (kind === 'green') {
       partitions = entry.rowParameters;
@@ -115,11 +124,11 @@ export function verifyClassicalP2Case(api: FixtureAPI, entry: OracleFixtureMap['
     }
   } else {
     assert.deepEqual(
-      table.rowSymbols.map((s) => s.toJSON()),
+      requiredFixture(table.rowSymbols).map((s) => s.toJSON()),
       entry.unipotentSymbols,
     );
     assert.deepEqual(
-      table.rowSymbols.map((s) => s.degeneracy ?? null),
+      requiredFixture(table.rowSymbols).map((s) => s.degeneracy ?? null),
       entry.symbolDegeneracies,
     );
   }
@@ -137,14 +146,14 @@ export function verifyClassicalP2Case(api: FixtureAPI, entry: OracleFixtureMap['
       entry.springerSeries.map((s) => s.localSystems),
     );
     assert.deepEqual(
-      uc.springerSeries.map((s) => s.harishChandraSeries + 1),
+      uc.springerSeries.map((s) => requiredFixture(s.harishChandraSeries) + 1),
       entry.springerSeries.map((s) => s.hc),
     );
   }
   let polynomials = 0,
     coefficients = 0,
     numericEntries = 0;
-  const compare = (actual, expected) => {
+  const compare = (actual: HalfPolynomialInput, expected: CanonicalTerm[]) => {
     const canonical = canonicalHalfPolynomial(expected);
     assert.deepEqual(expected, canonical, 'Noncanonical oracle terms');
     assert.deepEqual(canonicalHalfPolynomial(actual), canonical);

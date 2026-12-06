@@ -1,13 +1,22 @@
-import type {ValueKind} from './FixtureTypes.ts';
-import type {CyclotomicBasis, CyclotomicTerms, HalfPolynomial, GroupInput} from './FixtureTypes.ts';
-import type {Rational} from '../../src/index.js';
-import {datumOf} from './FixtureTypes.ts';
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
-import type { FixtureAPI } from './FixtureAPI.ts';
 import assert from 'node:assert/strict';
+import type { Rational } from '../../src/index.js';
+import type { RationalCoordinate } from './canonical.ts';
+import type { FixtureAPI } from './FixtureAPI.ts';
+import type {
+  CyclotomicBasis,
+  CyclotomicTerms,
+  GroupInput,
+  HalfPolynomial,
+  ValueKind,
+} from './FixtureTypes.ts';
+import { datumOf } from './FixtureTypes.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { forkRevision, forkUrl } from './verify.ts';
 
-export function unitaryInput(api: FixtureAPI, entry: OracleFixtureMap['unitary-values.json']['cases'][number]) {
+export function unitaryInput(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['unitary-values.json']['cases'][number],
+) {
   if (entry.family !== 'sumod') {
     return api.rootdatum(entry.family, entry.dimension);
   }
@@ -57,14 +66,18 @@ export function verifyUnitaryInventory(fixture: OracleFixtureMap['unitary-values
   );
 }
 
-function fraction(api: FixtureAPI, s: (string)) {
+function fraction(api: FixtureAPI, s: RationalCoordinate) {
   const [n, d = '1'] = String(s).split('/');
   return new api.Rational(BigInt(n), BigInt(d));
 }
 
 // The oracle declares Phi_N and its power basis. Reduce both inputs into that
 // same exact basis; normalize signs, term order and zero coefficients.
-export function canonicalUnitaryPolynomial(api: FixtureAPI, value: HalfPolynomial | CyclotomicTerms, entry: CyclotomicBasis) {
+export function canonicalUnitaryPolynomial(
+  api: FixtureAPI,
+  value: HalfPolynomial | CyclotomicTerms,
+  entry: CyclotomicBasis,
+) {
   const degree = entry.cyclotomicModulus.length - 1;
   let terms: CyclotomicTerms;
   if ('toCanonical' in value && typeof value.toCanonical === 'function') {
@@ -73,10 +86,14 @@ export function canonicalUnitaryPolynomial(api: FixtureAPI, value: HalfPolynomia
     terms = value;
   } else {
     const data = value.toJSON();
-    const step = 2 / (('exponentDenominator' in data ? data.exponentDenominator : 1));
+    let denominator = 1;
+    if ('exponentDenominator' in data) {
+      denominator = data.exponentDenominator;
+    }
+    const step = 2 / denominator;
     terms = data.coefficients.map((c, i): [number, string[]] => [
       (data.valuation + i) * step,
-      [String(c), ...Array(degree - 1).fill('0')],
+      [String(c), ...Array<string>(degree - 1).fill('0')],
     ]);
   }
   const result = new Map<number, Rational[]>();
@@ -92,10 +109,10 @@ export function canonicalUnitaryPolynomial(api: FixtureAPI, value: HalfPolynomia
   return [...result]
     .sort(([a], [b]) => a - b)
     .filter(([, c]) => c.some((x) => !x.equals(0)))
-    .map(([e, c]) => [e, c.map(String)]);
+    .map(([e, c]): [number, string[]] => [e, c.map(String)]);
 }
 
-function reduce(api: FixtureAPI, values: readonly string[], entry: OracleFixtureMap['unitary-values.json']['cases'][number]) {
+function reduce(api: FixtureAPI, values: readonly RationalCoordinate[], entry: CyclotomicBasis) {
   const a = values.map((x) => fraction(api, x));
   const f = entry.cyclotomicModulus.map((x) => fraction(api, x));
   while (a.length < f.length - 1) {
@@ -109,7 +126,7 @@ function reduce(api: FixtureAPI, values: readonly string[], entry: OracleFixture
   return a.slice(0, f.length - 1);
 }
 
-function conjugate(api: FixtureAPI, values: readonly string[], entry: OracleFixtureMap['unitary-values.json']['cases'][number]) {
+function conjugate(api: FixtureAPI, values: readonly RationalCoordinate[], entry: CyclotomicBasis) {
   const a = Array.from({ length: entry.cyclotomicOrder }, () => new api.Rational(0));
   for (let i = 0; i < values.length; i++) {
     const k = (entry.cyclotomicOrder - i) % entry.cyclotomicOrder;
@@ -118,22 +135,38 @@ function conjugate(api: FixtureAPI, values: readonly string[], entry: OracleFixt
   return reduce(api, a.map(String), entry);
 }
 
-function product(api: FixtureAPI, left: readonly string[], right: readonly string[], entry: OracleFixtureMap['unitary-values.json']['cases'][number]) {
+function product(
+  api: FixtureAPI,
+  left: readonly RationalCoordinate[],
+  right: readonly RationalCoordinate[],
+  entry: CyclotomicBasis,
+) {
   const a = Array.from({ length: left.length + right.length - 1 }, () => new api.Rational(0));
   for (let i = 0; i < left.length; i++) {
     for (let j = 0; j < right.length; j++) {
-      a[i + j] = a[i + j].add(fraction(api, left[i]).mul(right[j]));
+      a[i + j] = a[i + j].add(fraction(api, left[i]).mul(fraction(api, right[j])));
     }
   }
   return reduce(api, a.map(String), entry);
 }
 
-export function verifyUnitaryCase(api: FixtureAPI, entry: OracleFixtureMap['unitary-values.json']['cases'][number], kind: ValueKind) {
+export function verifyUnitaryCase(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['unitary-values.json']['cases'][number],
+  kind: ValueKind,
+) {
   return verifyCyclicTypeACase(api, entry, kind, unitaryInput(api, entry));
 }
 
 /** Complete cyclic type-A comparison in one canonical coefficient basis and both column modes. */
-export function verifyCyclicTypeACase(api: FixtureAPI, entry: OracleFixtureMap['unitary-values.json']['cases'][number] | OracleFixtureMap['split-a-center-values.json']['cases'][number], kind: ValueKind, input: GroupInput) {
+export function verifyCyclicTypeACase(
+  api: FixtureAPI,
+  entry:
+    | OracleFixtureMap['unitary-values.json']['cases'][number]
+    | OracleFixtureMap['split-a-center-values.json']['cases'][number],
+  kind: ValueKind,
+  input: GroupInput,
+) {
   const group = datumOf(input);
   assert.deepEqual(group.simpleroots, entry.simpleRoots);
   assert.deepEqual(group.simplecoroots, entry.simpleCoroots);
@@ -154,8 +187,8 @@ export function verifyCyclicTypeACase(api: FixtureAPI, entry: OracleFixtureMap['
     table.columnPartitions,
     entry.rationalClasses.map(([c]) => entry.geometricClasses[c].partition),
   );
-  const canon = (x) => canonicalUnitaryPolynomial(api, x, entry);
-  const actual = table.scalar.map((row) => row.map(canon));
+  const canon = (x: HalfPolynomial | CyclotomicTerms) => canonicalUnitaryPolynomial(api, x, entry);
+  const actual: CyclotomicTerms[][] = table.scalar.map((row) => row.map(canon));
   const expectedTable = entry[kind].map((row) => row.map(canon));
   const expectedSizes = entry.classSizes.map(canon);
   assert.deepEqual(entry[kind], expectedTable, 'Noncanonical oracle table terms');
@@ -167,7 +200,7 @@ export function verifyCyclicTypeACase(api: FixtureAPI, entry: OracleFixtureMap['
   const local = actual.map((row) =>
     entry.localSystems.map(([c, chi]) => {
       const component = entry.geometricClasses[c];
-      const terms = [];
+      const terms: [number, string[]][] = [];
       for (let j = 0; j < entry.rationalClasses.length; j++) {
         const [support, a] = entry.rationalClasses[j];
         if (support !== c) {
@@ -226,7 +259,11 @@ export function verifyCyclicTypeACase(api: FixtureAPI, entry: OracleFixtureMap['
   };
 }
 
-function expectedNumeric(api: FixtureAPI, terms: ([number, string[]][]), entry: OracleFixtureMap['unitary-values.json']['cases'][number]) {
+function expectedNumeric(
+  api: FixtureAPI,
+  terms: CyclotomicTerms,
+  entry: CyclotomicBasis & { fieldBranch: number; characteristic: number },
+) {
   const n = entry.cyclotomicModulus.length - 1;
   let a = Array.from({ length: n }, () => new api.Rational(0));
   let b = Array.from({ length: n }, () => new api.Rational(0));
@@ -269,9 +306,12 @@ function expectedNumeric(api: FixtureAPI, terms: ([number, string[]][]), entry: 
   return { a: a.map(String), b: b.map(String), radicand };
 }
 
-function actualNumeric(value: (bigint | import('../../src/index.js').CyclotomicRadicalValue), entry: OracleFixtureMap['unitary-values.json']['cases'][number]) {
+function actualNumeric(
+  value: bigint | import('../../src/index.js').CyclotomicRadicalValue,
+  entry: CyclotomicBasis,
+) {
   if (typeof value === 'bigint') {
-    const a = Array(entry.cyclotomicModulus.length - 1).fill('0');
+    const a = Array<string>(entry.cyclotomicModulus.length - 1).fill('0');
     a[0] = String(value);
     return { a, b: a.map(() => '0'), radicand: '1' };
   }
@@ -282,4 +322,6 @@ function actualNumeric(value: (bigint | import('../../src/index.js').CyclotomicR
   };
 }
 
-function isCyclotomicTerms(value: HalfPolynomial | CyclotomicTerms): value is CyclotomicTerms { return Array.isArray(value); }
+function isCyclotomicTerms(value: HalfPolynomial | CyclotomicTerms): value is CyclotomicTerms {
+  return Array.isArray(value);
+}

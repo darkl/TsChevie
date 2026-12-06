@@ -1,12 +1,12 @@
-import {checkedFixture, parseOracleHeader, parseOracleItem} from '../test/fixtures/FixtureIO.ts';
+import { checkedFixture, parseOracleHeader, parseOracleItem } from '../test/fixtures/FixtureIO.ts';
 // Explicit pinned Julia export/import; normal tests read committed exact coefficients.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { repository, run } from './package-consumer.ts';
-import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
 import { verifyReeCharacterInventory } from '../test/fixtures/verify-ree-f4-characters.ts';
+import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
+import { repository, run } from './package-consumer.ts';
 
 const from = process.argv.indexOf('--from');
 let output;
@@ -27,7 +27,9 @@ if (from >= 0) {
 const lines = output.split(/\r?\n/);
 const prefix = 'TSCHEVIE_REE_F4_CHARACTERS_SOURCE ';
 const header = lines.find((line) => line.startsWith(prefix));
-if (header === undefined) { throw new Error('Missing Julia oracle header'); }
+if (header === undefined) {
+  throw new Error('Missing Julia oracle header');
+}
 const source = parseOracleHeader('ree-f4-characters.json', header.slice(prefix.length));
 assert.equal(source?.revision, forkRevision);
 assert.equal(source?.schema, 'chevie-ree-f4-characters-v1');
@@ -109,7 +111,13 @@ const fixture = checkedFixture('ree-f4-characters.json', {
   },
   cases: lines
     .filter((line) => line.startsWith('TSCHEVIE_REE_F4_CHARACTERS '))
-    .map((line) => parseOracleItem('ree-f4-characters.json', 'cases', line.slice('TSCHEVIE_REE_F4_CHARACTERS '.length))),
+    .map((line) =>
+      parseOracleItem(
+        'ree-f4-characters.json',
+        'cases',
+        line.slice('TSCHEVIE_REE_F4_CHARACTERS '.length),
+      ),
+    ),
 });
 verifyReeCharacterInventory(fixture);
 const { cases, ...metadata } = fixture;

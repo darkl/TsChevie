@@ -1,17 +1,84 @@
-import type {OracleFixtureMap} from './OracleFixtureTypes.ts';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { forkRevision, forkUrl } from './verify.ts';
+import type { JsonValue } from './JsonValues.ts';
+import { isJsonObject } from './JsonValues.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { canonicalHalfPolynomial } from './verify-symplectic-values.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
 /** Stable exact oracle-record digest; arrays retain their mathematical order. */
-export function exactRecordDigest(record: ({ characteristic: number; classSizes: Array<Array<[number, string, string]>>; columnNames: Array<string>; dimension: number; family: "sp" | "psp" | "csp" | "sl" | "pgl" | "gl" | "pso" | "so" | "spin" | "gpin" | "cso" | "halfspin"; geometricClasses: Array<{ "componentCharacterNames": Array<string>; "componentCharacters": Array<Array<number>>; "componentClassNames": Array<string>; "dimBu": number; "epsilonZeroParts": Array<number>; "name": string; "partition": Array<number>; }>; green: Array<Array<Array<[number, string, string]>>>; greenRowNames: Array<string>; localGreen: Array<Array<Array<[number, string, string]>>>; localSystemNames: Array<string>; localSystems: Array<[number, number]>; localUnipotent: Array<Array<Array<[number, string, string]>>>; rank: number; rationalClasses: Array<[number, number]>; rootRank: number; rowDegeneracies: Array<null | number>; rowParameters: Array<Array<number | Array<number>>>; simpleCoroots: Array<Array<number>>; simpleRoots: Array<Array<number>>; sourceGreenClassNames: Array<Array<string>>; sourceUnipotentNames: Array<string>; specializations: Array<{ "characteristic": number; "classSizes": Array<string>; "fieldSize": string; "frobeniusPower": number; "green": Array<Array<string>>; "unipotent": Array<Array<string>>; }>; springerSeries: Array<{ "almostCharacterRows": Array<number>; "defect": null | number; "hc": number; "levi": Array<number>; "localSystems": Array<[number, number]>; "relativeRank": number; "scalars": Array<number>; }>; symbolDegeneracies: Array<null | number>; type: string; unipotent: Array<Array<Array<[number, string, string]>>>; unipotentPartitions: Array<Array<number>>; unipotentRowNames: Array<string>; unipotentSymbols: Array<Array<Array<number>>>; })) {
-  function normalize(value: ({ characteristic: number; classSizes: Array<Array<[number, string, string]>>; columnNames: Array<string>; dimension: number; family: "sp" | "psp" | "csp" | "sl" | "pgl" | "gl" | "pso" | "so" | "spin" | "gpin" | "cso" | "halfspin"; geometricClasses: Array<{ "componentCharacterNames": Array<string>; "componentCharacters": Array<Array<number>>; "componentClassNames": Array<string>; "dimBu": number; "epsilonZeroParts": Array<number>; "name": string; "partition": Array<number>; }>; green: Array<Array<Array<[number, string, string]>>>; greenRowNames: Array<string>; localGreen: Array<Array<Array<[number, string, string]>>>; localSystemNames: Array<string>; localSystems: Array<[number, number]>; localUnipotent: Array<Array<Array<[number, string, string]>>>; rank: number; rationalClasses: Array<[number, number]>; rootRank: number; rowDegeneracies: Array<null | number>; rowParameters: Array<Array<number | Array<number>>>; simpleCoroots: Array<Array<number>>; simpleRoots: Array<Array<number>>; sourceGreenClassNames: Array<Array<string>>; sourceUnipotentNames: Array<string>; specializations: Array<{ "characteristic": number; "classSizes": Array<string>; "fieldSize": string; "frobeniusPower": number; "green": Array<Array<string>>; "unipotent": Array<Array<string>>; }>; springerSeries: Array<{ "almostCharacterRows": Array<number>; "defect": null | number; "hc": number; "levi": Array<number>; "localSystems": Array<[number, number]>; "relativeRank": number; "scalars": Array<number>; }>; symbolDegeneracies: Array<null | number>; type: string; unipotent: Array<Array<Array<[number, string, string]>>>; unipotentPartitions: Array<Array<number>>; unipotentRowNames: Array<string>; unipotentSymbols: Array<Array<Array<number>>>; })) {
+export function exactRecordDigest(record: {
+  characteristic: number;
+  classSizes: Array<Array<[number, string, string]>>;
+  columnNames: Array<string>;
+  dimension: number;
+  family:
+    | 'sp'
+    | 'psp'
+    | 'csp'
+    | 'sl'
+    | 'pgl'
+    | 'gl'
+    | 'pso'
+    | 'so'
+    | 'spin'
+    | 'gpin'
+    | 'cso'
+    | 'halfspin';
+  geometricClasses: Array<{
+    componentCharacterNames: Array<string>;
+    componentCharacters: Array<Array<number>>;
+    componentClassNames: Array<string>;
+    dimBu: number;
+    epsilonZeroParts: Array<number>;
+    name: string;
+    partition: Array<number>;
+  }>;
+  green: Array<Array<Array<[number, string, string]>>>;
+  greenRowNames: Array<string>;
+  localGreen: Array<Array<Array<[number, string, string]>>>;
+  localSystemNames: Array<string>;
+  localSystems: Array<[number, number]>;
+  localUnipotent: Array<Array<Array<[number, string, string]>>>;
+  rank: number;
+  rationalClasses: Array<[number, number]>;
+  rootRank: number;
+  rowDegeneracies: Array<null | number>;
+  rowParameters: Array<Array<number | Array<number>>>;
+  simpleCoroots: Array<Array<number>>;
+  simpleRoots: Array<Array<number>>;
+  sourceGreenClassNames: Array<Array<string>>;
+  sourceUnipotentNames: Array<string>;
+  specializations: Array<{
+    characteristic: number;
+    classSizes: Array<string>;
+    fieldSize: string;
+    frobeniusPower: number;
+    green: Array<Array<string>>;
+    unipotent: Array<Array<string>>;
+  }>;
+  springerSeries: Array<{
+    almostCharacterRows: Array<number>;
+    defect: null | number;
+    hc: number;
+    levi: Array<number>;
+    localSystems: Array<[number, number]>;
+    relativeRank: number;
+    scalars: Array<number>;
+  }>;
+  symbolDegeneracies: Array<null | number>;
+  type: string;
+  unipotent: Array<Array<Array<[number, string, string]>>>;
+  unipotentPartitions: Array<Array<number>>;
+  unipotentRowNames: Array<string>;
+  unipotentSymbols: Array<Array<Array<number>>>;
+}) {
+  function normalize(value: JsonValue): JsonValue {
     if (Array.isArray(value)) {
       return value.map(normalize);
     }
 
-    if (value !== null && typeof value === 'object') {
+    if (isJsonObject(value)) {
       return Object.fromEntries(
         Object.keys(value)
           .sort()
@@ -28,7 +95,10 @@ export function exactRecordDigest(record: ({ characteristic: number; classSizes:
 }
 
 /** Check patched-source provenance, the complete D6 control and canonical D8 data. */
-export function verifyDEightP2Inventory(fixture: OracleFixtureMap['classical-d-eight-p2.json'], original: (import("./OracleFixtureTypes.js").ClassicalCharacteristicTwoFixture)) {
+export function verifyDEightP2Inventory(
+  fixture: OracleFixtureMap['classical-d-eight-p2.json'],
+  original: import('./OracleFixtureTypes.js').ClassicalCharacteristicTwoFixture,
+) {
   assert.equal(fixture.schema, 'chevie-split-d-eight-p2-v1');
   assert.equal(fixture.source.revision, forkRevision);
   assert.equal(fixture.source.url, forkUrl);

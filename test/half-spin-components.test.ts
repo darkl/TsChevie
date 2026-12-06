@@ -1,17 +1,19 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
+import { cliffordComponents } from '../src/unipotent/classical/isogeny/CliffordComponents.js';
 import {
   halfSpinPhase,
   halfSpinValueFamily,
   typeDWeightedDynkin,
 } from '../src/unipotent/classical/isogeny/HalfSpinData.js';
-import { cliffordComponents } from '../src/unipotent/classical/isogeny/CliffordComponents.js';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { halfSpinGroup, halfSpinInput } from './fixtures/verify-half-spin-values.ts';
 import { verifySpinComponent } from './fixtures/verify-spin-values.ts';
 
-const fixture = readFixture('half-spin-values.json', new URL('./fixtures/oracles/half-spin-values.json', import.meta.url));
+const fixture = readFixture(
+  'half-spin-values.json',
+  new URL('./fixtures/oracles/half-spin-values.json', import.meta.url),
+);
 
 // Independent natural Clifford algebra: e_i^2=1, e_i e_j=-e_j e_i.
 // Bit zero is the scalar sign; the remaining bits select orthogonal vectors.
@@ -120,8 +122,17 @@ it('checks the actual lattice kernel and every fixture component/Springer input'
   for (const entry of fixture.cases) {
     const group = halfSpinGroup(api, entry);
     const input = halfSpinInput(api, entry);
-    const form = entry.orientation === 0 ? 'halfspin0' : 'halfspin1';
-    const family = halfSpinValueFamily(group, form, input.W === undefined ? undefined : input);
+    let form: 'halfspin0' | 'halfspin1';
+    if (entry.orientation === 0) {
+      form = 'halfspin0';
+    } else {
+      form = 'halfspin1';
+    }
+    let coset;
+    if (input instanceof api.RootDatumCoset) {
+      coset = input;
+    }
+    const family = halfSpinValueFamily(group, form, coset);
     const components = family.components(true);
     expect(halfSpinPhase(group)).toBe(String(entry.centralKernel.phase));
     expect(

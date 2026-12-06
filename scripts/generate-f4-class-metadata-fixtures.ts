@@ -1,10 +1,10 @@
-import {checkedFixture, parseOracleHeader, parseOracleItem} from '../test/fixtures/FixtureIO.ts';
+import { checkedFixture, parseOracleHeader, parseOracleItem } from '../test/fixtures/FixtureIO.ts';
 // Explicit Julia export/import; ordinary tests use the committed exact fixtures.
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { repository, run } from './package-consumer.ts';
-import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
 import { verifyF4ClassInventory } from '../test/fixtures/verify-f4-class-metadata.ts';
+import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
+import { repository, run } from './package-consumer.ts';
 
 const from = process.argv.indexOf('--from');
 let output;
@@ -36,7 +36,9 @@ if (from >= 0) {
 const lines = output.split(/\r?\n/);
 const prefix = 'TSCHEVIE_F4_CLASS_SOURCE ';
 const header = lines.find((line) => line.startsWith(prefix));
-if (header === undefined) { throw new Error('Missing Julia oracle header'); }
+if (header === undefined) {
+  throw new Error('Missing Julia oracle header');
+}
 const source = parseOracleHeader('f4-class-metadata.json', header.slice(prefix.length));
 
 if (source?.revision !== forkRevision || source?.schema !== 'chevie-f4-class-metadata-v1') {
@@ -58,7 +60,9 @@ const fixture = checkedFixture('f4-class-metadata.json', {
     'All indices are zero based. Class names use ASCII Bala-Carter notation (~ for tilde, no TeX subscripts). Geometric classes, component conjugacy classes and irreducible characters retain source order. Rational labels leave the identity component class unsuffixed and use _(...) for other component classes. Exact component-character and simple-reflection traces are decimal integer strings. Springer local systems follow Alvis-Carter (Kondo) Weyl-character order, with long simple roots first in the canonical paired F4 Cartan frame. Relative Cartan matrices use this canonical frame; Levi roots and weighted Dynkin entries use the input frame. No symbol defect is attached to these exceptional series, so defect is zero. The cuspidal singleton has almost Harish-Chandra index eight. Split good-characteristic component actions and all metadata are field independent. No Green, ICC or value matrices are generated.',
   cases: lines
     .filter((line) => line.startsWith('TSCHEVIE_F4_CLASS '))
-    .map((line) => parseOracleItem('f4-class-metadata.json', 'cases', line.slice('TSCHEVIE_F4_CLASS '.length))),
+    .map((line) =>
+      parseOracleItem('f4-class-metadata.json', 'cases', line.slice('TSCHEVIE_F4_CLASS '.length)),
+    ),
 });
 
 verifyF4ClassInventory(fixture);

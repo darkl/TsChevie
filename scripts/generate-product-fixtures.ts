@@ -1,4 +1,4 @@
-import {checkedFixture, parseOracleHeader, parseOracleItem} from '../test/fixtures/FixtureIO.ts';
+import { checkedFixture, parseOracleHeader, parseOracleItem } from '../test/fixtures/FixtureIO.ts';
 // Explicit pinned Julia export/import. Normal tests read the committed exact fixture.
 import { readFile, writeFile } from 'node:fs/promises';
 import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
@@ -8,14 +8,18 @@ if (from < 0) {
 }
 const lines = (await readFile(process.argv[from + 1], 'utf8')).split(/\r?\n/);
 const header = lines.find((line) => line.startsWith('TSCHEVIE_PRODUCTS_SOURCE '));
-if (header === undefined) { throw new Error('Missing Julia oracle header'); }
+if (header === undefined) {
+  throw new Error('Missing Julia oracle header');
+}
 const source = parseOracleHeader('products.json', header.slice('TSCHEVIE_PRODUCTS_SOURCE '.length));
 if (source?.revision !== forkRevision || source.schema !== 'chevie-products-v1') {
   throw new Error('Missing pinned product oracle provenance');
 }
 const cases = lines
   .filter((line) => line.startsWith('TSCHEVIE_PRODUCTS '))
-  .map((line) => parseOracleItem('products.json', 'cases', line.slice('TSCHEVIE_PRODUCTS '.length)));
+  .map((line) =>
+    parseOracleItem('products.json', 'cases', line.slice('TSCHEVIE_PRODUCTS '.length)),
+  );
 if (cases.length !== 6) {
   throw new Error('Incomplete product export');
 }

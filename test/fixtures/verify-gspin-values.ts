@@ -1,19 +1,23 @@
-import type {ValueKind} from './FixtureTypes.ts';
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
-import type { FixtureAPI } from './FixtureAPI.ts';
-import { readFixture } from './FixtureIO.ts';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { forkRevision, forkUrl } from './verify.ts';
-import { canonicalHalfPolynomial, localColumns } from './verify-symplectic-values.ts';
-import { canonicalUnitaryPolynomial } from './verify-unitary-values.ts';
+import type { Matrix, RootDatum, RootDatumCoset } from '../../src/index.js';
+import type { FixtureAPI } from './FixtureAPI.ts';
+import { readFixture, requiredFixture } from './FixtureIO.ts';
+import type { HalfPolynomial, RootFrame, ValueKind } from './FixtureTypes.ts';
+import { localValueKey } from './FixtureTypes.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { verifyRecomposition } from './verify-even-twisted-d-values.ts';
 import { localColumns as spinLocalColumns } from './verify-spin-values.ts';
+import { canonicalHalfPolynomial, localColumns } from './verify-symplectic-values.ts';
+import { canonicalUnitaryPolynomial } from './verify-unitary-values.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
 /** Standard even GSpin: dual CSO paired lattices, with the recorded ambient action. */
-export function gspinInput(api: FixtureAPI, entry: OracleFixtureMap['gspin-values.json']['cases'][number]) {
+export function gspinInput(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['gspin-values.json']['cases'][number],
+): RootFrame {
   const group = api.rootdatum('cso', entry.dimension).dual();
-  let input = group;
+  let input: RootDatum | RootDatumCoset = group;
   let coset;
 
   if (entry.twisted || entry.invertCenter) {
@@ -54,24 +58,29 @@ export function verifyGSpinInventory(fixture: OracleFixtureMap['gspin-values.jso
   );
 
   for (const entry of fixture.cases) {
-    const keys = ['green', 'localGreen', 'classSizes'] as const;
+    const keys: ('green' | 'localGreen' | 'unipotent' | 'localUnipotent')[] = [
+      'green',
+      'localGreen',
+    ];
 
     if (entry.characteristic === 2 && entry.twisted) {
       assert.deepEqual(
         entry.unipotentErrors,
-        Array(2).fill('unipotent values for 2D require odd characteristic'),
+        Array<string>(2).fill('unipotent values for 2D require odd characteristic'),
       );
       assert.equal(entry.unipotent, undefined);
     } else {
       keys.push('unipotent', 'localUnipotent');
     }
 
+    for (const polynomial of entry.classSizes) {
+      assert.deepEqual(polynomial, canonicalHalfPolynomial(polynomial));
+      assert(
+        polynomial.every(([exponent, , imaginary]) => exponent % 2 === 0 && imaginary === '0'),
+      );
+    }
     for (const key of keys) {
-      let polynomials = entry[key];
-
-      if (key !== 'classSizes') {
-        polynomials = polynomials.flat();
-      }
+      const polynomials = requiredFixture(entry[key]).flat();
 
       for (const polynomial of polynomials) {
         assert.deepEqual(polynomial, canonicalHalfPolynomial(polynomial));
@@ -84,7 +93,11 @@ export function verifyGSpinInventory(fixture: OracleFixtureMap['gspin-values.jso
 }
 
 /** Full public values and component-character inversion against both Julia column modes. */
-export function verifyGSpinCase(api: FixtureAPI, entry: OracleFixtureMap['gspin-values.json']['cases'][number], kind: ValueKind) {
+export function verifyGSpinCase(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['gspin-values.json']['cases'][number],
+  kind: ValueKind,
+) {
   assert(entry[kind], 'This API requires an independently verified value fixture');
   const { group, input, coset } = gspinInput(api, entry);
   assert.deepEqual(group.simpleroots, entry.simpleRoots);
@@ -108,7 +121,7 @@ export function verifyGSpinCase(api: FixtureAPI, entry: OracleFixtureMap['gspin-
     uc.classes.map((c) => c.dimBu),
     entry.geometricClasses.map((c) => c.dimBu),
   );
-  let make = api.greenTable;
+  let make: FixtureAPI['greenTable'] | FixtureAPI['unipotentValues'] = api.greenTable;
 
   if (kind === 'unipotent') {
     make = api.unipotentValues;
@@ -123,7 +136,7 @@ export function verifyGSpinCase(api: FixtureAPI, entry: OracleFixtureMap['gspin-
     table.scalar.map((row) => row.map(canonicalHalfPolynomial)),
     entry[kind],
   );
-  const localKey = 'local' + kind[0].toUpperCase() + kind.slice(1);
+  const localKey = localValueKey(kind);
   assert.deepEqual(localColumns(api, table, entry), entry[localKey]);
   assert.deepEqual(table.cardClass.map(canonicalHalfPolynomial), entry.classSizes);
 
@@ -135,11 +148,11 @@ export function verifyGSpinCase(api: FixtureAPI, entry: OracleFixtureMap['gspin-
     );
   } else {
     assert.deepEqual(
-      table.rowSymbols.map((s) => s.toJSON()),
+      requiredFixture(table.rowSymbols).map((s) => s.toJSON()),
       entry.unipotentSymbols,
     );
     assert.deepEqual(
-      table.rowSymbols.map((s) => s.degeneracy ?? null),
+      requiredFixture(table.rowSymbols).map((s) => s.degeneracy ?? null),
       entry.symbolDegeneracies,
     );
   }
@@ -167,20 +180,26 @@ export function verifyGSpinCase(api: FixtureAPI, entry: OracleFixtureMap['gspin-
 
   return {
     polynomials:
-      entry[kind].flat().length + entry[localKey].flat().length + entry.classSizes.length,
-    coefficients: [...entry[kind].flat(), ...entry[localKey].flat(), ...entry.classSizes].reduce(
-      (n, polynomial) => n + polynomial.length,
-      0,
-    ),
+      requiredFixture(entry[kind]).flat().length +
+      requiredFixture(entry[localKey]).flat().length +
+      entry.classSizes.length,
+    coefficients: [
+      ...requiredFixture(entry[kind]).flat(),
+      ...requiredFixture(entry[localKey]).flat(),
+      ...entry.classSizes,
+    ].reduce((n, polynomial) => n + polynomial.length, 0),
     numericEntries,
   };
 }
 
 /** Spin × Gm uses a direct-product lattice, retaining the complete Spin quotient. */
-export function spinTorusInput(api: FixtureAPI, entry: OracleFixtureMap['gspin-values.json']['cases'][number]) {
+export function spinTorusInput(
+  api: FixtureAPI,
+  entry: Pick<OracleFixtureMap['spin-values.json']['cases'][number], 'dimension' | 'family'>,
+): RootFrame {
   const spin = api.rootdatum('spin', entry.dimension);
   const group = spin.product(api.torus(1));
-  let input = group;
+  let input: RootDatum | RootDatumCoset = group;
   let coset;
 
   if (entry.family.endsWith('-')) {
@@ -202,7 +221,11 @@ export function spinTorusInput(api: FixtureAPI, entry: OracleFixtureMap['gspin-v
 }
 
 /** Compare direct-product inputs to the corrected exact Spin component-coset oracle. */
-export function verifySpinTorusCase(api: FixtureAPI, entry: OracleFixtureMap['spin-values.json']['cases'][number], kind: ValueKind) {
+export function verifySpinTorusCase(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['spin-values.json']['cases'][number],
+  kind: ValueKind,
+) {
   const { group, input, coset } = spinTorusInput(api, entry);
   const uc = api.unipotentClasses(input);
   assert.equal(uc.group, group);
@@ -219,14 +242,14 @@ export function verifySpinTorusCase(api: FixtureAPI, entry: OracleFixtureMap['sp
     uc.classes.map((c) => c.dimBu),
     entry.geometricClasses.map((c) => c.dimBu),
   );
-  let make = api.greenTable;
+  let make: FixtureAPI['greenTable'] | FixtureAPI['unipotentValues'] = api.greenTable;
 
   if (kind === 'unipotent') {
     make = api.unipotentValues;
   }
 
   const table = make(uc, { exact: true, fieldSize: entry.fieldBranch });
-  const canonical = (value) => canonicalUnitaryPolynomial(api, value, entry);
+  const canonical = (value: HalfPolynomial) => canonicalUnitaryPolynomial(api, value, entry);
   assert.equal(table.uc, uc);
   assert.deepEqual(table.rowNames, entry[`${kind}RowNames` as const]);
   assert.deepEqual(table.columnNames, entry.columnNames);
@@ -235,22 +258,25 @@ export function verifySpinTorusCase(api: FixtureAPI, entry: OracleFixtureMap['sp
     table.scalar.map((row) => row.map(canonical)),
     entry[kind],
   );
-  const localKey = 'local' + kind[0].toUpperCase() + kind.slice(1);
+  const localKey = localValueKey(kind);
   assert.deepEqual(spinLocalColumns(api, table, entry), entry[localKey]);
   assert.deepEqual(table.cardClass.map(canonical), entry.classSizes);
 
   return {
     polynomials:
-      entry[kind].flat().length + entry[localKey].flat().length + entry.classSizes.length,
-    coefficients: [...entry[kind].flat(), ...entry[localKey].flat(), ...entry.classSizes].reduce(
-      (n, polynomial) => n + polynomial.length,
-      0,
-    ),
+      requiredFixture(entry[kind]).flat().length +
+      requiredFixture(entry[localKey]).flat().length +
+      entry.classSizes.length,
+    coefficients: [
+      ...requiredFixture(entry[kind]).flat(),
+      ...requiredFixture(entry[localKey]).flat(),
+      ...entry.classSizes,
+    ].reduce((n, polynomial) => n + polynomial.length, 0),
   };
 }
 
 /** In good odd characteristic a regular centralizer has order q^rank times |Z(G)^F|. */
-export function regularCentralizerOrder(api: FixtureAPI, group: (import('../../src/index.js').RootDatum), F: (number[][]), q: (3n)) {
+export function regularCentralizerOrder(api: FixtureAPI, group: RootDatum, F: Matrix, q: bigint) {
   const differences = F.map((row, i) =>
     row.map((value, j) => Number(BigInt(value) * q - BigInt(i === j))),
   );
@@ -264,7 +290,11 @@ export function regularCentralizerOrder(api: FixtureAPI, group: (import('../../s
 }
 
 /** Independent even 2D4 values descend through the same connected GSpin kernel. */
-export function verifyEvenTwistedGSpinCase(api: FixtureAPI, green, expected: OracleFixtureMap['gspin-values.json']['cases'][number]) {
+export function verifyEvenTwistedGSpinCase(
+  api: FixtureAPI,
+  green: OracleFixtureMap['gspin-values.json']['cases'][number],
+  expected: OracleFixtureMap['even-twisted-d-values.json']['cases'][number],
+) {
   const { group, input, coset } = gspinInput(api, green);
   const uc = api.unipotentClasses(input, 2);
   const table = api.unipotentValues(uc);
@@ -295,8 +325,14 @@ export function verifyEvenTwistedGSpinCase(api: FixtureAPI, green, expected: Ora
 
 /** Complete installed GSpin sweep; the even twisted value row uses the independent oracle. */
 export function verifyGSpinFixtures(api: FixtureAPI) {
-  const fixture = readFixture('gspin-values.json', new URL('./oracles/gspin-values.json', import.meta.url));
-  const independent = readFixture('even-twisted-d-values.json', new URL('./oracles/even-twisted-d-values.json', import.meta.url));
+  const fixture = readFixture(
+    'gspin-values.json',
+    new URL('./oracles/gspin-values.json', import.meta.url),
+  );
+  const independent = readFixture(
+    'even-twisted-d-values.json',
+    new URL('./oracles/even-twisted-d-values.json', import.meta.url),
+  );
   verifyGSpinInventory(fixture);
   const counts = { cases: 0, polynomials: 0, coefficients: 0 };
 
@@ -321,7 +357,10 @@ export function verifyGSpinFixtures(api: FixtureAPI) {
 
 /** Complete installed direct-product sweep against all corrected Spin value fixtures. */
 export function verifySpinTorusFixtures(api: FixtureAPI) {
-  const fixture = readFixture('spin-values.json', new URL('./oracles/spin-values.json', import.meta.url));
+  const fixture = readFixture(
+    'spin-values.json',
+    new URL('./oracles/spin-values.json', import.meta.url),
+  );
   const counts = { cases: 0, polynomials: 0, coefficients: 0 };
 
   for (const entry of fixture.cases) {

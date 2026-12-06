@@ -7,26 +7,12 @@
     "rootDir": ".",
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
-    "types": [
-      "node"
-    ],
+    "types": ["node"],
     "paths": {
-      "tschevie": [
-        "./src/index.ts"
-      ],
-      "tschevie/*": [
-        "./src/*/index.ts"
-      ]
+      "tschevie": ["./src/index.ts"],
+      "tschevie/*": ["./src/*/index.ts"]
     },
-    "lib": [
-      "ES2023",
-      "DOM",
-      "DOM.Iterable"
-    ]
+    "lib": ["ES2023", "DOM", "DOM.Iterable"]
   },
-  "include": [
-    "scripts/**/*.ts",
-    "test/**/*.ts",
-    "vitest*.config.ts"
-  ]
+  "include": ["scripts/**/*.ts", "test/**/*.ts", "vitest*.config.ts"]
 }

@@ -1,17 +1,20 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
 import * as kernel from '../src/unipotent/green/GreenKernel.js';
-import * as values from '../src/unipotent/type-a/TypeAValues.js';
 import { CyclicTypeAValues } from '../src/unipotent/type-a/CyclicTypeAValues.js';
+import * as values from '../src/unipotent/type-a/TypeAValues.js';
 import { canonicalPolynomial } from './fixtures/canonical.ts';
+import { readFixture } from './fixtures/FixtureIO.ts';
+import { integralPolynomial } from './fixtures/FixtureTypes.ts';
 import {
   verifyICCUnitaryInventory,
   verifyICCUnitarySeries,
 } from './fixtures/verify-icc-unitary.ts';
 
-const fixture = readFixture('icc-unitary-a.json', new URL('./fixtures/oracles/icc-unitary-a.json', import.meta.url));
+const fixture = readFixture(
+  'icc-unitary-a.json',
+  new URL('./fixtures/oracles/icc-unitary-a.json', import.meta.url),
+);
 const canonicalMatrix = (matrix: readonly (readonly api.ValuePolynomial[])[]) =>
   matrix.map((row) => row.map(canonicalPolynomial));
 it('pins literal unitary ICC matrices, effective source indices and geometric pullbacks', () =>
@@ -128,7 +131,7 @@ it('keeps SU6 geometric components while pulling back the effective order-two ch
   const gamma = api.q.pow(4).sub(1).mul(api.q.pow(5).add(1)).mul(api.q.pow(6).sub(1));
   for (let i = 0; i < t.localSystems.length; i++) {
     const c = t.localSystems[i][0];
-    expect(principal.L[c][c].equals(t.L[i][i].mul(gamma))).toBe(true);
+    expect(principal.L[c][c].equals(integralPolynomial(api, t.L[i][i]).mul(gamma))).toBe(true);
   }
 });
 

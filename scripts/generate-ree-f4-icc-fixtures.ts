@@ -1,10 +1,10 @@
-import {checkedFixture, parseOracleHeader, parseOracleItem} from '../test/fixtures/FixtureIO.ts';
+import { checkedFixture, parseOracleHeader, parseOracleItem } from '../test/fixtures/FixtureIO.ts';
 // Explicit pinned Julia export/import; routine tests read committed exact fixtures.
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { repository, run } from './package-consumer.ts';
-import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
 import { verifyReeICCInventory } from '../test/fixtures/verify-ree-f4-icc.ts';
+import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
+import { repository, run } from './package-consumer.ts';
 
 const from = process.argv.indexOf('--from');
 let output;
@@ -31,7 +31,9 @@ if (from >= 0) {
 const lines = output.split(/\r?\n/);
 const prefix = 'TSCHEVIE_REE_F4_ICC_SOURCE ';
 const header = lines.find((line) => line.startsWith(prefix));
-if (header === undefined) { throw new Error('Missing Julia oracle header'); }
+if (header === undefined) {
+  throw new Error('Missing Julia oracle header');
+}
 const source = parseOracleHeader('ree-f4-icc.json', header.slice(prefix.length));
 if (source?.revision !== forkRevision || source?.schema !== 'chevie-ree-f4-icc-v1') {
   throw new Error('Missing pinned Ree ICC provenance');
@@ -57,7 +59,9 @@ const fixture = checkedFixture('ree-f4-icc.json', {
   weyl: source.weyl,
   cases: lines
     .filter((line) => line.startsWith('TSCHEVIE_REE_F4_ICC '))
-    .map((line) => parseOracleItem('ree-f4-icc.json', 'cases', line.slice('TSCHEVIE_REE_F4_ICC '.length))),
+    .map((line) =>
+      parseOracleItem('ree-f4-icc.json', 'cases', line.slice('TSCHEVIE_REE_F4_ICC '.length)),
+    ),
 });
 verifyReeICCInventory(fixture);
 const { cases, ...metadata } = fixture;

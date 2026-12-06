@@ -1,9 +1,10 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { requiredFixture } from './fixtures/FixtureIO.ts';
 
 const script = fileURLToPath(new URL('../scripts/exhaustive-ci-gate.ts', import.meta.url));
 const zero = '0'.repeat(40);
@@ -142,7 +143,11 @@ describe('six-commit exhaustive CI gate in a synthetic first-parent history', ()
   });
 
   it('rejects a non-forward update', () => {
-    const result = gate({ ...push(12, 14), before: revisions.get(14), after: revisions.get(12) });
+    const result = gate({
+      ...push(12, 14),
+      before: requiredFixture(revisions.get(14)),
+      after: requiredFixture(revisions.get(12)),
+    });
     expect(result.status).not.toBe(0);
     expect(result.output).not.toContain('should_run=true');
   });

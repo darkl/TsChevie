@@ -1,10 +1,10 @@
-import {checkedFixture, parseOracleHeader, parseOracleItem} from '../test/fixtures/FixtureIO.ts';
+import { checkedFixture, parseOracleHeader, parseOracleItem } from '../test/fixtures/FixtureIO.ts';
 // Explicit pinned Julia export/import; normal tests read committed exact metadata.
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { repository, run } from './package-consumer.ts';
-import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
 import { verifyAClassInventory } from '../test/fixtures/verify-a-class-metadata.ts';
+import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
+import { repository, run } from './package-consumer.ts';
 const from = process.argv.indexOf('--from');
 let output;
 if (from >= 0) {
@@ -30,14 +30,18 @@ if (from >= 0) {
 const lines = output.split(/\r?\n/);
 const prefix = 'TSCHEVIE_A_CLASS_SOURCE ';
 const header = lines.find((line) => line.startsWith(prefix));
-if (header === undefined) { throw new Error('Missing Julia oracle header'); }
+if (header === undefined) {
+  throw new Error('Missing Julia oracle header');
+}
 const source = parseOracleHeader('split-a-class-metadata.json', header.slice(prefix.length));
 if (source?.revision !== forkRevision || source?.schema !== 'chevie-split-a-class-metadata-v1') {
   throw new Error('Missing pinned metadata provenance');
 }
 const cases = lines
   .filter((line) => line.startsWith('TSCHEVIE_A_CLASS '))
-  .map((line) => parseOracleItem('split-a-class-metadata.json', 'cases', line.slice('TSCHEVIE_A_CLASS '.length)));
+  .map((line) =>
+    parseOracleItem('split-a-class-metadata.json', 'cases', line.slice('TSCHEVIE_A_CLASS '.length)),
+  );
 const fixture = checkedFixture('split-a-class-metadata.json', {
   schema: source.schema,
   source: {

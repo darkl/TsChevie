@@ -1,13 +1,17 @@
-import type {ValueKind} from './FixtureTypes.ts';
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
-import type { FixtureAPI } from './FixtureAPI.ts';
 import assert from 'node:assert/strict';
-import { forkRevision, forkUrl } from './verify.ts';
+import type { RootDatumCoset, ValuePolynomial } from '../../src/index.js';
+import type { CanonicalTerm } from './canonical.ts';
+import type { FixtureAPI } from './FixtureAPI.ts';
+import { requiredFixture } from './FixtureIO.ts';
+import type { ValueKind } from './FixtureTypes.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import type { HalfPolynomialInput } from './verify-symplectic-values.ts';
 import {
   canonicalHalfPolynomial,
   canonicalQuadratic,
   localColumns,
 } from './verify-symplectic-values.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
 export function twistedDCases() {
   const cases = [];
@@ -27,7 +31,13 @@ export function twistedDCases() {
   return cases;
 }
 
-export function twistedDGroup(api: FixtureAPI, entry: OracleFixtureMap['twisted-d-values.json']['cases'][number]) {
+export function twistedDGroup(
+  api: FixtureAPI,
+  entry: Pick<
+    OracleFixtureMap['twisted-d-values.json']['cases'][number],
+    'family' | 'dimension' | 'rank'
+  >,
+): RootDatumCoset {
   if (entry.family === 'cso-') {
     return api.spets(
       api.rootdatum('cso', entry.dimension),
@@ -56,13 +66,16 @@ export function verifyTwistedDInventory(fixture: OracleFixtureMap['twisted-d-val
   );
 
   for (const entry of fixture.cases) {
-    const keys = ['green', 'localGreen'] as const;
-    let fields = ['2', '4', '8'] as const;
+    const keys: ('green' | 'localGreen' | 'unipotent' | 'localUnipotent')[] = [
+      'green',
+      'localGreen',
+    ];
+    let fields: string[] = ['2', '4', '8'];
 
     if (entry.characteristic === 2) {
       assert.deepEqual(
         entry.unipotentErrors,
-        Array(2).fill('unipotent values for 2D require odd characteristic'),
+        Array<string>(2).fill('unipotent values for 2D require odd characteristic'),
       );
       assert.equal(entry.unipotent, undefined);
 
@@ -80,7 +93,7 @@ export function verifyTwistedDInventory(fixture: OracleFixtureMap['twisted-d-val
     );
 
     for (const key of keys) {
-      for (const row of entry[key]) {
+      for (const row of requiredFixture(entry[key])) {
         for (const polynomial of row) {
           assert.deepEqual(polynomial, canonicalHalfPolynomial(polynomial));
           assert(polynomial.every(([e, , b]) => e % 2 === 0 && b === '0'));
@@ -90,7 +103,11 @@ export function verifyTwistedDInventory(fixture: OracleFixtureMap['twisted-d-val
   }
 }
 
-export function verifyTwistedDCase(api: FixtureAPI, entry: OracleFixtureMap['twisted-d-values.json']['cases'][number], kind: ValueKind) {
+export function verifyTwistedDCase(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['twisted-d-values.json']['cases'][number],
+  kind: ValueKind,
+) {
   const coset = twistedDGroup(api, entry);
   const uc = api.unipotentClasses(coset, entry.characteristic);
   assert.deepEqual(coset.F, entry.frobenius);
@@ -130,7 +147,7 @@ export function verifyTwistedDCase(api: FixtureAPI, entry: OracleFixtureMap['twi
       return s.hc - 1;
     }),
   );
-  let method = api.unipotentValues;
+  let method: FixtureAPI['greenTable'] | FixtureAPI['unipotentValues'] = api.unipotentValues;
 
   if (kind === 'green') {
     method = api.greenTable;
@@ -166,7 +183,7 @@ export function verifyTwistedDCase(api: FixtureAPI, entry: OracleFixtureMap['twi
     assert.deepEqual(table.rowBipartitions, entry.rowBipartitions);
   } else {
     assert.deepEqual(
-      table.rowSymbols.map((s) => s.toJSON()),
+      requiredFixture(table.rowSymbols).map((s) => s.toJSON()),
       entry.unipotentSymbols,
     );
   }
@@ -174,20 +191,21 @@ export function verifyTwistedDCase(api: FixtureAPI, entry: OracleFixtureMap['twi
   let polynomials = 0,
     coefficients = 0,
     numericEntries = 0;
-  const compare = (actual, expected, location) => {
+  const compare = (actual: HalfPolynomialInput, expected: CanonicalTerm[], location: string) => {
     assert.deepEqual(expected, canonicalHalfPolynomial(expected), 'Noncanonical oracle terms');
     assert.deepEqual(canonicalHalfPolynomial(actual), expected, location);
     polynomials++;
     coefficients += expected.length;
   };
 
-  assert.equal(table.scalar.length, entry[kind].length);
+  const expectedTable = requiredFixture(entry[kind]);
+  assert.equal(table.scalar.length, expectedTable.length);
 
   for (let i = 0; i < table.scalar.length; i++) {
-    assert.equal(table.scalar[i].length, entry[kind][i].length);
+    assert.equal(table.scalar[i].length, expectedTable[i].length);
 
     for (let j = 0; j < table.scalar[i].length; j++) {
-      compare(table.scalar[i][j], entry[kind][i][j], `${kind}[${i},${j}]`);
+      compare(table.scalar[i][j], expectedTable[i][j], `${kind}[${i},${j}]`);
     }
   }
 
@@ -201,10 +219,12 @@ export function verifyTwistedDCase(api: FixtureAPI, entry: OracleFixtureMap['twi
 
   assert.deepEqual(
     local,
-    expectedLocal.map((row) => row.map(canonicalHalfPolynomial)),
+    requiredFixture(expectedLocal).map((row) => row.map(canonicalHalfPolynomial)),
   );
   polynomials += local.flat().length;
-  coefficients += expectedLocal.flat().reduce((s, p) => s + p.length, 0);
+  coefficients += requiredFixture(expectedLocal)
+    .flat()
+    .reduce((s, p) => s + p.length, 0);
   assert.deepEqual(
     entry.localSystemNames,
     entry.localSystems.map(
@@ -257,8 +277,8 @@ export function verifyTwistedDLiterature(api: FixtureAPI) {
   const d5 = api.greenTable(api.unipotentClasses(api.rootdatum('pso-', 10), 2));
   const positive = d5.scalar[d5.rowNames.indexOf('B1:1|')];
   const negative = d5.scalar[d5.rowNames.indexOf('B1:|1')];
-  const halfSum = (a, b, sign) => {
-    const terms = [];
+  const halfSum = (a: ValuePolynomial, b: ValuePolynomial, sign: number) => {
+    const terms: CanonicalTerm[] = [];
     for (let power = 0; power <= Math.max(a.degree, b.degree); power++) {
       const coefficient = api.Rational.of(a.coefficient(power))
         .add(api.Rational.of(b.coefficient(power)).mul(sign))
@@ -269,7 +289,7 @@ export function verifyTwistedDLiterature(api: FixtureAPI) {
   };
   const first = positive.map((p, i) => halfSum(p, negative[i], 1));
   const second = positive.map((p, i) => halfSum(p, negative[i], -1));
-  const expected = (name, regularPower, otherPower) => {
+  const expected = (name: string, regularPower: number | undefined, otherPower: number) => {
     let power;
     if (name.startsWith('82(')) {
       power = regularPower;

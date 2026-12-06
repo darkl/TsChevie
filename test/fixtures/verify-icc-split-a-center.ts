@@ -1,19 +1,18 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
-import type { FixtureAPI } from './FixtureAPI.ts';
-import { readFixture } from './FixtureIO.ts';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { forkRevision, forkUrl } from './verify.ts';
 import { canonicalPolynomial } from './canonical.ts';
+import type { FixtureAPI } from './FixtureAPI.ts';
+import { readFixture, requiredFixture } from './FixtureIO.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { verifyICCACase } from './verify-icc-a.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
 export function iccCenterCases() {
-  const cases = [
+  const cases: [string, readonly number[], number, string][] = [
     ['sl', [3], 0, 'all'],
     ['slmod', [4, 2], 0, 'all'],
     ['sl', [3], 3, 'all'],
     ['slmod', [4, 2], 2, 'all'],
-  ] as const;
+  ];
   for (const n of [2, 3, 4, 6, 8]) {
     for (const p of [0, 2, 3]) {
       if (!cases.some(([f, args, q]) => f === 'sl' && args[0] === n && q === p)) {
@@ -57,9 +56,16 @@ export function iccCenterCases() {
   ];
 }
 
-const identity = (n) =>
+const identity = (n: number): number[][] =>
   Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => Number(i === j)));
-export function iccCenterInput(api: FixtureAPI, entry: OracleFixtureMap['icc-split-a-center.json']['cases'][number]) {
+export function iccCenterInput(
+  api: FixtureAPI,
+  entry: {
+    readonly family: string;
+    readonly parameters: readonly number[];
+    readonly F: import('../../src/index.js').Matrix;
+  },
+) {
   const { family, parameters: args } = entry;
   if (['sl-torus', 'slmod-torus', 'sl-torus-inverse'].includes(family)) {
     let original;
@@ -104,7 +110,9 @@ export function iccCenterInput(api: FixtureAPI, entry: OracleFixtureMap['icc-spl
       perm.map((i) => G.simplecoroots[i]),
     );
   }
-  return api.rootdatum(family, ...args);
+  const result = api.rootdatum(family, ...args);
+  assert(!(result instanceof api.ReeFrobenius));
+  return result;
 }
 
 export function verifyICCCenterInventory(fixture: OracleFixtureMap['icc-split-a-center.json']) {
@@ -120,7 +128,7 @@ export function verifyICCCenterInventory(fixture: OracleFixtureMap['icc-split-a-
     iccCenterCases(),
   );
   for (const c of fixture.cases) {
-    const center = c.geometricClasses.at(-1).componentGroupOrder;
+    const center = requiredFixture(c.geometricClasses.at(-1)).componentGroupOrder;
     assert.equal(c.seriesCount, center);
     const indices = Array.from({ length: center }, (_, i) => i);
     if (c.selection === 'nonprincipal') {
@@ -156,7 +164,33 @@ export function verifyICCCenterInventory(fixture: OracleFixtureMap['icc-split-a-
   }
 }
 
-export function verifyICCCenterSeries(api: FixtureAPI, entry: OracleFixtureMap['icc-split-a-center.json']['cases'][number], series: ({ L: Array<Array<Array<[number, string, string]>>>; blocks: Array<Array<number>>; centralCharacter: Array<{ "exponent": number; "order": number; }>; centralCharacterOrder: number; columnNames: Array<string>; dimBu: Array<number>; levi: Array<number>; localSystems: Array<[number, number]>; omega: Array<Array<Array<[number, string, string]>>>; relativeCartan: Array<Array<number>>; relativeRank: number; rowNames: Array<string>; scalar: Array<Array<Array<[number, string, string]>>>; series: number; seriesCount: number; specializations: Array<{ "L": Array<Array<string>>; "fieldSize": number; "omega": Array<Array<string>>; "scalar": Array<Array<string>>; }>; })) {
+export function verifyICCCenterSeries(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['icc-split-a-center.json']['cases'][number],
+  series: {
+    L: Array<Array<Array<[number, string, string]>>>;
+    blocks: Array<Array<number>>;
+    centralCharacter: Array<{ exponent: number; order: number }>;
+    centralCharacterOrder: number;
+    columnNames: Array<string>;
+    dimBu: Array<number>;
+    levi: Array<number>;
+    localSystems: Array<[number, number]>;
+    omega: Array<Array<Array<[number, string, string]>>>;
+    relativeCartan: Array<Array<number>>;
+    relativeRank: number;
+    rowNames: Array<string>;
+    scalar: Array<Array<Array<[number, string, string]>>>;
+    series: number;
+    seriesCount: number;
+    specializations: Array<{
+      L: Array<Array<string>>;
+      fieldSize: number;
+      omega: Array<Array<string>>;
+      scalar: Array<Array<string>>;
+    }>;
+  },
+) {
   const input = iccCenterInput(api, entry);
   const normalized = { ...entry, ...series, levi: [...series.levi].sort((a, b) => a - b) };
   const counts = verifyICCACase(api, normalized, input);
@@ -173,7 +207,10 @@ export function verifyICCCenterSeries(api: FixtureAPI, entry: OracleFixtureMap['
 }
 
 export function verifyICCCenterFixtures(api: FixtureAPI) {
-  const fixture = readFixture('icc-split-a-center.json', new URL('./oracles/icc-split-a-center.json', import.meta.url));
+  const fixture = readFixture(
+    'icc-split-a-center.json',
+    new URL('./oracles/icc-split-a-center.json', import.meta.url),
+  );
   verifyICCCenterInventory(fixture);
   const counts = { cases: 0, series: 0, polynomials: 0, coefficients: 0, numericEntries: 0 };
   for (const entry of fixture.cases) {

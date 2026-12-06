@@ -1,6 +1,7 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
-import type { FixtureAPI } from './FixtureAPI.ts';
 import assert from 'node:assert/strict';
+import type { FixtureAPI } from './FixtureAPI.ts';
+import { requiredFixture } from './FixtureIO.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { forkRevision, forkUrl } from './verify.ts';
 
 // Literal supports with cyclic center C4, independently checked in the natural
@@ -61,7 +62,7 @@ export function verifySpinDescentInventory(fixture: OracleFixtureMap['spin-desce
   );
 }
 
-function gcd(a: (number), b: (number)) {
+function gcd(a: number, b: number) {
   while (b !== 0) {
     [a, b] = [b, a % b];
   }
@@ -69,10 +70,10 @@ function gcd(a: (number), b: (number)) {
   return a;
 }
 
-function elementOrderHistogram(factors: (readonly number[] | undefined)) {
+function elementOrderHistogram(factors: readonly number[] | undefined) {
   let orders = [1];
 
-  for (const n of factors) {
+  for (const n of requiredFixture(factors)) {
     orders = orders.flatMap((order) =>
       Array.from({ length: n }, (_, i) => {
         const next = n / gcd(n, i);
@@ -81,7 +82,7 @@ function elementOrderHistogram(factors: (readonly number[] | undefined)) {
     );
   }
 
-  const tally = new Map();
+  const tally = new Map<number, number>();
 
   for (const order of orders) {
     tally.set(order, (tally.get(order) ?? 0) + 1);
@@ -90,7 +91,10 @@ function elementOrderHistogram(factors: (readonly number[] | undefined)) {
   return [...tally].sort(([a], [b]) => a - b);
 }
 
-export function verifySpinDescentCase(api: FixtureAPI, e: OracleFixtureMap['spin-descent.json']['cases'][number]) {
+export function verifySpinDescentCase(
+  api: FixtureAPI,
+  e: OracleFixtureMap['spin-descent.json']['cases'][number],
+) {
   const input = api.rootdatum(e.family, e.dimension);
   const uc = api.unipotentClasses(input, e.characteristic);
   const counts = uc.rationalClassCounts(e.fieldSize);

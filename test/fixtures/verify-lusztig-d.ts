@@ -1,10 +1,9 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import assert from 'node:assert/strict';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { forkRevision, forkUrl } from './verify.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { verifyRationalLeviCase } from './verify-lusztig-bc.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
 export function verifyDLusztigInventory(fixture: OracleFixtureMap['lusztig-d.json']) {
   assert.equal(fixture.schema, 'chevie-lusztig-d-v1');
@@ -45,7 +44,10 @@ export function verifyDLusztigInventory(fixture: OracleFixtureMap['lusztig-d.jso
   );
 }
 
-export function verifyDLusztigCase(api: FixtureAPI, c: OracleFixtureMap['lusztig-d.json']['cases'][number]) {
+export function verifyDLusztigCase(
+  api: FixtureAPI,
+  c: OracleFixtureMap['lusztig-d.json']['cases'][number],
+) {
   assert.deepEqual(
     c.induction,
     c.nativeInduction.map((row) => c.nativeTargetCharacterOrder.map((j) => row[j])),
@@ -54,7 +56,10 @@ export function verifyDLusztigCase(api: FixtureAPI, c: OracleFixtureMap['lusztig
 }
 
 export function verifyDLusztigFixtures(api: FixtureAPI) {
-  const fixture = readFixture('lusztig-d.json', new URL('./oracles/lusztig-d.json', import.meta.url));
+  const fixture = readFixture(
+    'lusztig-d.json',
+    new URL('./oracles/lusztig-d.json', import.meta.url),
+  );
   verifyDLusztigInventory(fixture);
   const totals = { cases: 0, coefficients: 0, polynomials: 0 };
   for (const c of fixture.cases) {

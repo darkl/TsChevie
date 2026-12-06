@@ -1,12 +1,14 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { it } from 'vitest';
 import * as api from '../src/index.js';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import {
   verifyICCTwistedDInventory,
   verifyICCTwistedDSeries,
 } from './fixtures/verify-icc-twisted-d.ts';
-const fixture = readFixture('icc-twisted-d.json', new URL('./fixtures/oracles/icc-twisted-d.json', import.meta.url));
+const fixture = readFixture(
+  'icc-twisted-d.json',
+  new URL('./fixtures/oracles/icc-twisted-d.json', import.meta.url),
+);
 
 it(
   'pins preferred-extension ICC matrices and geometric twisted-Spin component pullbacks',

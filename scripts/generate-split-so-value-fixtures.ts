@@ -1,11 +1,11 @@
-import {checkedFixture, parseOracleHeader, parseOracleItem} from '../test/fixtures/FixtureIO.ts';
+import { checkedFixture, oracleHeaders, oracleRecords } from '../test/fixtures/FixtureIO.ts';
 // Explicit pinned reference generation. Routine tests use committed exact coefficients.
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { repository, run } from './package-consumer.ts';
-import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
 import * as api from 'tschevie';
 import { verifySplitSOInventory } from '../test/fixtures/verify-split-so-values.ts';
+import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
+import { repository, run } from './package-consumer.ts';
 
 const from = process.argv.indexOf('--from');
 let output;
@@ -28,12 +28,7 @@ if (from >= 0) {
   );
 }
 
-const lines = output.split(/\r?\n/);
-const records = (kind: string) =>
-  lines
-    .filter((line) => line.startsWith('TSCHEVIE_SPLIT_SO' + kind + ' '))
-    .map((line) => parseOracleItem('split-so-values.json', 'cases', line.slice(('TSCHEVIE_SPLIT_SO' + kind + ' ').length)));
-const [source] = records('_SOURCE');
+const [source] = oracleHeaders('split-so-values.json', output, 'TSCHEVIE_SPLIT_SO_SOURCE ');
 if (source?.revision !== forkRevision || source?.schema !== 'chevie-split-so-values-v1') {
   throw new Error('Missing pinned reference provenance');
 }
@@ -70,10 +65,12 @@ const fixture = checkedFixture('split-so-values.json', {
   coefficientBasis: ['1', 'i'],
   conventions:
     'Sorted sparse [integer v exponent, [reduced rational coordinate of 1, reduced rational coordinate of i]] terms modulo Phi_4=X^2+1; zeros omitted. These SO tables have rational coefficients and even v exponents. Indices are zero based. Rational columns follow geometric-class order then component-class order; local-system columns follow geometric-class order then component-character order. Principal Green rows retain split type D Weyl degeneracy indices; nonprincipal rows use signed relative Weyl classes. Unipotent rows are symbols with explicit periodic indices. All literal source tables, root matrices, component characters, Springer supports, class sizes and both column modes are retained. Adjoint fusion matches complete component-character columns and retains every center-trivial Green block, including nonprincipal ones in higher rank. Numeric field checks supplement exact symbolic parity.',
-  cases: records('').map((record) => ({
+  cases: oracleRecords('split-so-values.json', 'cases', output, 'TSCHEVIE_SPLIT_SO ', {
+    defaults: { cyclotomicOrder: 4, cyclotomicModulus: ['1', '0', '1'] },
+  }).map((record) => ({
+    ...record,
     cyclotomicOrder: 4,
     cyclotomicModulus: ['1', '0', '1'],
-    ...record,
   })),
 });
 verifySplitSOInventory(api, fixture);

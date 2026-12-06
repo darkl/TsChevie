@@ -1,17 +1,31 @@
-import {requiredFixture} from './FixtureIO.ts';
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import assert from 'node:assert/strict';
-import { forkRevision, forkUrl } from './verify.ts';
-import { sum, product, shiftAtTwo, trace } from './affine-traces.ts';
+import { requiredFixture } from './FixtureIO.ts';
+import type { MergedOracleRecord } from './FixtureTypes.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import type { TraceCache } from './affine-traces.ts';
+import { product, shiftAtTwo, sum, trace } from './affine-traces.ts';
+import type { CanonicalTerm } from './canonical.ts';
+import type { SignCertificateResult } from './verify-affine-sign-chain.ts';
 import { verifyAffineSignChain } from './verify-affine-sign-chain.ts';
-import { canonicalHalfPolynomial } from './verify-symplectic-values.ts';
 import {
   evenTwistedDGreenCase,
   multiply,
   verifyRecomposition,
 } from './verify-even-twisted-d-values.ts';
+import { canonicalHalfPolynomial } from './verify-symplectic-values.ts';
+import { forkRevision, forkUrl } from './verify.ts';
+type HigherBase = OracleFixtureMap['even-twisted-d-higher.json'];
+type RankEight = OracleFixtureMap['even-twisted-d-rank-eight.json'];
+export type HigherCase = MergedOracleRecord<
+  HigherBase['cases'][number] | RankEight['cases'][number]
+>;
+export type HigherFixture = Omit<HigherBase, 'cases'> & {
+  cases: HigherCase[];
+  certificateVariable?: string;
+  certificateRelation?: string;
+};
 
-function signs(mask: (number), count: (number)) {
+function signs(mask: number, count: number) {
   return Array.from({ length: count }, (_, i) => {
     if (((BigInt(mask) >> BigInt(i)) & 1n) === 0n) {
       return 1;
@@ -21,7 +35,10 @@ function signs(mask: (number), count: (number)) {
 }
 
 /** Merge new complete Green inputs with the existing pinned fixture catalog. */
-export function higherGreenFixture(fixture: OracleFixtureMap['even-twisted-d-higher.json'], greenFixture: (import("./OracleFixtureTypes.js").TwistedDValuesFixture)) {
+export function higherGreenFixture(
+  fixture: HigherFixture,
+  greenFixture: import('./OracleFixtureTypes.js').TwistedDValuesFixture,
+) {
   return {
     ...greenFixture,
     cases: [...greenFixture.cases, ...fixture.greenInputs],
@@ -30,9 +47,13 @@ export function higherGreenFixture(fixture: OracleFixtureMap['even-twisted-d-hig
 }
 
 export function verifyHigherInventory(
-  fixture: OracleFixtureMap['even-twisted-d-higher.json'],
-  greenFixture: (import("./OracleFixtureTypes.js").TwistedDValuesFixture),
-  profile = { ranks: [6, 7], greenRanks: [7], symbolRanks: [7] },
+  fixture: HigherFixture,
+  greenFixture: import('./OracleFixtureTypes.js').TwistedDValuesFixture,
+  profile: {
+    ranks: readonly number[];
+    greenRanks: readonly number[];
+    symbolRanks: readonly number[];
+  } = { ranks: [6, 7], greenRanks: [7], symbolRanks: [7] },
 ) {
   assert.equal(fixture.schema, 'chevie-even-twisted-d-higher-v1');
   assert.equal(fixture.status, 'independent-symbolic-normalization-certificate');
@@ -98,9 +119,9 @@ export function verifyHigherInventory(
     assert.equal(entry.unipotent.length, characters);
     assert.deepEqual(
       entry.sourceErrors,
-      Array(2).fill('unipotent values for 2D require odd characteristic'),
+      Array<string>(2).fill('unipotent values for 2D require odd characteristic'),
     );
-    assert.deepEqual(entry.heckeParameters, [2, ...Array(entry.rank - 2).fill(1)]);
+    assert.deepEqual(entry.heckeParameters, [2, ...Array<number>(entry.rank - 2).fill(1)]);
     assert.deepEqual(
       entry.harishChandraCharacterNumbers,
       Array.from({ length: characters }, (_, i) => i),
@@ -170,19 +191,21 @@ export function verifyHigherInventory(
 }
 
 /** Eliminate every mixed sign for all q>=2, then fix the global sign by the regular cell. */
-export function verifyHigherCertificate(entry: OracleFixtureMap['even-twisted-d-higher.json']['cases'][number]) {
+export function verifyHigherCertificate(entry: HigherCase): SignCertificateResult {
   const count = entry.nonuniform.length;
-  const cache = new Map();
-  let comparison;
+  const cache: TraceCache = new Map();
+  let comparison: Omit<SignCertificateResult, 'fieldRange'>;
 
   if (entry.comparisonCertificate !== undefined) {
     comparison = verifyAffineSignChain(entry);
   } else {
+    assert(entry.negativeWitnesses !== undefined);
     const globalMinus = 2n ** BigInt(count) - 1n;
     assert.equal(BigInt(entry.negativeWitnesses.length), globalMinus - 1n);
 
     for (let i = 0; i < entry.negativeWitnesses.length; i++) {
-      const witness = entry.negativeWitnesses[i];
+      const witness: HigherBase['cases'][number]['negativeWitnesses'][number] =
+        entry.negativeWitnesses[i];
       assert.equal(BigInt(witness.mask), BigInt(i + 1));
       assert.deepEqual(witness.signs, signs(witness.mask, count));
       const actual = trace(
@@ -204,7 +227,7 @@ export function verifyHigherCertificate(entry: OracleFixtureMap['even-twisted-d-
 
     comparison = {
       excluded: entry.negativeWitnesses.length,
-      normalization: Array(count).fill(1),
+      normalization: Array<number>(count).fill(1),
       traceForms: 0,
     };
   }
@@ -214,10 +237,10 @@ export function verifyHigherCertificate(entry: OracleFixtureMap['even-twisted-d-
   const identityWord = entry.heckeWords.findIndex((word) => word.length === 0);
   const identityColumn = entry.columnNames.indexOf('1'.repeat(2 * entry.rank));
   assert(identityWord >= 0 && identityColumn >= 0);
-  let flags = [
+  let flags: CanonicalTerm[] = [
     [0, '1', '0'],
     [2 * entry.rank, '1', '0'],
-  ] as const;
+  ];
 
   for (let i = 2; i < entry.rank; i++) {
     flags = product(
@@ -226,7 +249,10 @@ export function verifyHigherCertificate(entry: OracleFixtureMap['even-twisted-d-
     );
   }
 
-  assert.deepEqual(trace(entry, Array(count).fill(1), identityWord, identityColumn, cache), flags);
+  assert.deepEqual(
+    trace(entry, Array<number>(count).fill(1), identityWord, identityColumn, cache),
+    flags,
+  );
 
   const cell = entry.canonicalRegularCell;
   assert.deepEqual(
@@ -239,11 +265,12 @@ export function verifyHigherCertificate(entry: OracleFixtureMap['even-twisted-d-
   );
   assert.deepEqual(entry.heckeWords[cell.heckeClass], cell.foldedWord);
   assert.equal(entry.columnNames[cell.rationalClass], `[${2 * entry.rank - 2}]2(11)`);
-  assert.deepEqual(trace(entry, Array(count).fill(1), cell.heckeClass, cell.rationalClass, cache), [
-    [2 * entry.rank, '2', '0'],
-  ]);
   assert.deepEqual(
-    trace(entry, Array(count).fill(-1), cell.heckeClass, cell.rationalClass, cache),
+    trace(entry, Array<number>(count).fill(1), cell.heckeClass, cell.rationalClass, cache),
+    [[2 * entry.rank, '2', '0']],
+  );
+  assert.deepEqual(
+    trace(entry, Array<number>(count).fill(-1), cell.heckeClass, cell.rationalClass, cache),
     [],
   );
   assert.deepEqual(cell.positive, [[2 * entry.rank, '2', '0']]);

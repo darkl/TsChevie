@@ -1,12 +1,11 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import assert from 'node:assert/strict';
+import { canonicalPolynomial } from './canonical.ts';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { forkRevision, forkUrl } from './verify.ts';
-import { canonicalPolynomial } from './canonical.ts';
-import { canonicalReePolynomial, reeLocalValues } from './verify-ree-f4-green.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { reeF4Input } from './verify-ree-f4-classes.ts';
+import { canonicalReePolynomial, reeLocalValues } from './verify-ree-f4-green.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
 export function verifyReeICCInventory(fixture: OracleFixtureMap['ree-f4-icc.json']) {
   assert.equal(fixture.schema, 'chevie-ree-f4-icc-v1');
@@ -34,7 +33,10 @@ export function verifyReeICCInventory(fixture: OracleFixtureMap['ree-f4-icc.json
     fixture.weyl.map((s) => s.rank),
     [4, 0, 2, 0, 0, 0, 0],
   );
-  const ordinary = readFixture('ree-f4-green.json', new URL('./oracles/ree-f4-green.json', import.meta.url));
+  const ordinary = readFixture(
+    'ree-f4-green.json',
+    new URL('./oracles/ree-f4-green.json', import.meta.url),
+  );
   assert.equal(fixture.cases.length, ordinary.cases.length);
   for (const [i, entry] of fixture.cases.entries()) {
     const old = ordinary.cases[i];
@@ -78,7 +80,17 @@ export function verifyReeICCInventory(fixture: OracleFixtureMap['ree-f4-icc.json
   }
 }
 
-export function exactReeICCMatrix(api: FixtureAPI, actual: (readonly (readonly import('../../src/index.js').CyclotomicHalfPolynomial[])[]) | (import('../../src/index.js').ExactICCPolynomialMatrix), expected: ([number, string[]][][][]) | (import('../../src/index.js').ICCPolynomialMatrix)) {
+export function exactReeICCMatrix(
+  api: FixtureAPI,
+  actual: readonly (readonly (
+    | import('./FixtureTypes.ts').HalfPolynomial
+    | import('./FixtureTypes.ts').CyclotomicTerms
+  )[])[],
+  expected: readonly (readonly (
+    | import('./FixtureTypes.ts').HalfPolynomial
+    | import('./FixtureTypes.ts').CyclotomicTerms
+  )[])[],
+) {
   assert.equal(actual.length, expected.length);
   for (const [i, row] of actual.entries()) {
     assert.equal(row.length, expected[i].length);
@@ -92,7 +104,10 @@ export function exactReeICCMatrix(api: FixtureAPI, actual: (readonly (readonly i
   }
 }
 
-export function reeNumericCoordinates(api: FixtureAPI, value: (import('../../src/index.js').CyclotomicRadicalValue)) {
+export function reeNumericCoordinates(
+  api: FixtureAPI,
+  value: import('../../src/index.js').CyclotomicRadicalValue,
+) {
   const root2 = api.CyclotomicNumber.rootOfUnity(8).sub(api.CyclotomicNumber.rootOfUnity(8, 3));
   if (value.radicand === 1n) {
     return value.a.add(value.b).toCanonical(8);
@@ -101,13 +116,20 @@ export function reeNumericCoordinates(api: FixtureAPI, value: (import('../../src
   return value.a.add(value.b.mul(root2)).toCanonical(8);
 }
 
-function numericMatrix(api: FixtureAPI, matrix: (readonly (readonly import('../../src/index.js').CyclotomicRadicalValue[])[])) {
+function numericMatrix(
+  api: FixtureAPI,
+  matrix: readonly (readonly import('../../src/index.js').CyclotomicRadicalValue[])[],
+) {
   return matrix.map((row) => row.map((value) => reeNumericCoordinates(api, value)));
 }
 
 // Independent dense coefficient convolution; the public table scalar needs
 // addition/scaling for assembly, so do not assume it exposes polynomial multiplication.
-function polynomialProduct(api: FixtureAPI, a: (import("../../src/index.js").CyclotomicHalfPolynomial), b: (import("../../src/index.js").CyclotomicHalfPolynomial)) {
+function polynomialProduct(
+  api: FixtureAPI,
+  a: import('../../src/index.js').CyclotomicHalfPolynomial,
+  b: import('../../src/index.js').CyclotomicHalfPolynomial,
+) {
   if (a.isZero || b.isZero) {
     return new api.CyclotomicHalfPolynomial([]);
   }
@@ -123,7 +145,11 @@ function polynomialProduct(api: FixtureAPI, a: (import("../../src/index.js").Cyc
   return new api.CyclotomicHalfPolynomial(coefficients, a.valuation + b.valuation);
 }
 
-export function reeICCProduct(api: FixtureAPI, a: (import('../../src/index.js').CyclotomicHalfPolynomial[][]), b: (import('../../src/index.js').ExactICCPolynomialMatrix)) {
+export function reeICCProduct(
+  api: FixtureAPI,
+  a: import('../../src/index.js').CyclotomicHalfPolynomial[][],
+  b: import('../../src/index.js').ExactICCPolynomialMatrix,
+) {
   return a.map((row) =>
     b[0].map((_, j) =>
       row.reduce(
@@ -134,7 +160,32 @@ export function reeICCProduct(api: FixtureAPI, a: (import('../../src/index.js').
   );
 }
 
-export function verifyReeICCSeries(api: FixtureAPI, entry: OracleFixtureMap['ree-f4-icc.json']['cases'][number], expected: ({ L: Array<Array<Array<[number, Array<string>]>>>; blocks: Array<Array<number>>; centralCharacter: Array<never>; columnNames: Array<string>; dimBu: Array<number>; levi: Array<number>; localSystems: Array<[number, number]>; omega: Array<Array<Array<[number, Array<string>]>>>; relativeCartan: Array<Array<number>>; relativeFrobenius: Array<number> | null; relativeRank: number; rowNames: Array<string>; scalar: Array<Array<Array<[number, Array<string>]>>>; series: number; specializations: Array<{ "L": Array<Array<Array<string>>>; "fieldSize": number; "omega": Array<Array<Array<string>>>; "scalar": Array<Array<Array<string>>>; }>; })) {
+export function verifyReeICCSeries(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['ree-f4-icc.json']['cases'][number],
+  expected: {
+    L: Array<Array<Array<[number, Array<string>]>>>;
+    blocks: Array<Array<number>>;
+    centralCharacter: Array<never>;
+    columnNames: Array<string>;
+    dimBu: Array<number>;
+    levi: Array<number>;
+    localSystems: Array<[number, number]>;
+    omega: Array<Array<Array<[number, Array<string>]>>>;
+    relativeCartan: Array<Array<number>>;
+    relativeFrobenius: Array<number> | null;
+    relativeRank: number;
+    rowNames: Array<string>;
+    scalar: Array<Array<Array<[number, Array<string>]>>>;
+    series: number;
+    specializations: Array<{
+      L: Array<Array<Array<string>>>;
+      fieldSize: number;
+      omega: Array<Array<Array<string>>>;
+      scalar: Array<Array<Array<string>>>;
+    }>;
+  },
+) {
   const frobenius = reeF4Input(api, entry);
   const uc = api.unipotentClasses(frobenius);
   const table = api.iccTable(uc, expected.series, { exact: true });
@@ -187,13 +238,16 @@ export function verifyReeICCSeries(api: FixtureAPI, entry: OracleFixtureMap['ree
   }
   return {
     polynomials: expected.scalar.flat().length * 3,
-    coefficients: ['scalar', 'L', 'omega']
+    coefficients: (['scalar', 'L', 'omega'] as const)
       .flatMap((key) => expected[key].flat())
       .reduce((n, p) => n + p.length, 0),
   };
 }
 
-export function verifyReeGeneralizedGreen(api: FixtureAPI, entry: OracleFixtureMap['ree-f4-icc.json']['cases'][number]) {
+export function verifyReeGeneralizedGreen(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['ree-f4-icc.json']['cases'][number],
+) {
   const frobenius = reeF4Input(api, entry);
   const table = api.greenTable(frobenius, { exact: true });
   assert.equal(table.scalar.length, 19);
@@ -223,7 +277,10 @@ export function verifyReeGeneralizedGreen(api: FixtureAPI, entry: OracleFixtureM
 }
 
 export function verifyReeICCFixtures(api: FixtureAPI) {
-  const fixture = readFixture('ree-f4-icc.json', new URL('./oracles/ree-f4-icc.json', import.meta.url));
+  const fixture = readFixture(
+    'ree-f4-icc.json',
+    new URL('./oracles/ree-f4-icc.json', import.meta.url),
+  );
   verifyReeICCInventory(fixture);
   const counts = { cases: fixture.cases.length, series: 0, polynomials: 0, coefficients: 0 };
   for (const entry of fixture.cases) {

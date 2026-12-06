@@ -1,10 +1,10 @@
-import {checkedFixture, parseOracleHeader, parseOracleItem} from '../test/fixtures/FixtureIO.ts';
+import { checkedFixture, parseOracleHeader, parseOracleItem } from '../test/fixtures/FixtureIO.ts';
 // Explicit Julia export/import; ordinary tests read the committed exact fixture.
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { repository, run } from './package-consumer.ts';
-import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
 import { verifyF4GreenInventory } from '../test/fixtures/verify-f4-green-icc.ts';
+import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
+import { repository, run } from './package-consumer.ts';
 
 const from = process.argv.indexOf('--from');
 let output;
@@ -30,8 +30,13 @@ if (from >= 0) {
 }
 const lines = output.split(/\r?\n/);
 const header = lines.find((line) => line.startsWith('TSCHEVIE_F4_GREEN_SOURCE '));
-if (header === undefined) { throw new Error('Missing Julia oracle header'); }
-const source = parseOracleHeader('f4-green-icc.json', header.slice('TSCHEVIE_F4_GREEN_SOURCE '.length));
+if (header === undefined) {
+  throw new Error('Missing Julia oracle header');
+}
+const source = parseOracleHeader(
+  'f4-green-icc.json',
+  header.slice('TSCHEVIE_F4_GREEN_SOURCE '.length),
+);
 if (source?.revision !== forkRevision || source?.schema !== 'chevie-f4-green-icc-v1') {
   throw new Error('Missing pinned F4 Green/ICC provenance');
 }
@@ -54,7 +59,9 @@ const fixture = checkedFixture('f4-green-icc.json', {
   weyl: source.weyl,
   cases: lines
     .filter((line) => line.startsWith('TSCHEVIE_F4_GREEN '))
-    .map((line) => parseOracleItem('f4-green-icc.json', 'cases', line.slice('TSCHEVIE_F4_GREEN '.length))),
+    .map((line) =>
+      parseOracleItem('f4-green-icc.json', 'cases', line.slice('TSCHEVIE_F4_GREEN '.length)),
+    ),
 });
 verifyF4GreenInventory(fixture);
 const { cases, ...metadata } = fixture;

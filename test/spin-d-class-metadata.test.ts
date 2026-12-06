@@ -1,15 +1,14 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
-import * as api from '../src/index.js';
-import * as data from '../src/unipotent/type-d/TypeDData.js';
-import * as weyl from '../src/unipotent/classical/characters/SignedCharacters.js';
-import * as green from '../src/unipotent/green/SpringerGreen.js';
-import * as icc from '../src/unipotent/classical/springer/SpinICC.js';
-import { SpinUnipotentFamily } from '../src/unipotent/classical/isogeny/SpinProvider.js';
-import { inverse, fractions, transpose } from '../src/algebra/Matrix.js';
 import { IntegerLattice } from '../src/algebra/IntegerLattice.js';
+import { fractions, inverse, transpose } from '../src/algebra/Matrix.js';
 import { cartanmat } from '../src/coxeter/CartanFamilies.js';
+import * as api from '../src/index.js';
+import * as weyl from '../src/unipotent/classical/characters/SignedCharacters.js';
+import { SpinUnipotentFamily } from '../src/unipotent/classical/isogeny/SpinProvider.js';
+import * as icc from '../src/unipotent/classical/springer/SpinICC.js';
+import * as green from '../src/unipotent/green/SpringerGreen.js';
+import * as data from '../src/unipotent/type-d/TypeDData.js';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { halfSpinGroup } from './fixtures/verify-half-spin-values.ts';
 import {
   spinDClassInput,
@@ -17,7 +16,10 @@ import {
   verifySpinDClassInventory,
 } from './fixtures/verify-spin-d-class-metadata.ts';
 
-const fixture = readFixture('spin-d-class-metadata.json', new URL('./fixtures/oracles/spin-d-class-metadata.json', import.meta.url));
+const fixture = readFixture(
+  'spin-d-class-metadata.json',
+  new URL('./fixtures/oracles/spin-d-class-metadata.json', import.meta.url),
+);
 
 it('pins exact full geometric and field-selected Spin D/half-spin metadata with separate source diagnostics', () =>
   verifySpinDClassInventory(fixture));
@@ -174,7 +176,7 @@ it('checks both Spin8 very-even half-spin orientations by fundamental-weight cen
   const series4 = spin.springerSeries.find(
     (s) => JSON.stringify(s.centralCharacter) === JSON.stringify(chi4),
   )!;
-  for (const orientation of [0, 1]) {
+  for (const orientation of [0, 1] as const) {
     const group = halfSpinGroup(api, { dimension: 8, rank: 4, orientation });
     const X = new IntegerLattice(transpose(group.simplecoroots), 4);
     const contains3 = X.contains([0, 1, 0, 0]);
@@ -237,6 +239,8 @@ it('distinguishes kernel-preserving half-spin twists from the nonintegral kernel
     ]);
     expect(uc.springerSeries[1].defect).toBe(2);
     expect(uc.springerSeriesAt(3)).toEqual(uc.springerSeriesAt(9));
-    expect(() => api.spets(input.W, [1, 0, 2, 3])).toThrow(/integer|integral|lattice/);
+    expect(() => api.spets('W' in input ? input.W : input, [1, 0, 2, 3])).toThrow(
+      /integer|integral|lattice/,
+    );
   }
 });

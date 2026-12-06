@@ -1,7 +1,8 @@
-import type {CanonicalTerm} from './canonical.ts';
-import type {OracleFixtureMap} from './OracleFixtureTypes.ts';
-type Fraction = readonly [bigint,bigint];
 import assert from 'node:assert/strict';
+import type { CanonicalTerm } from './canonical.ts';
+import { requiredFixture } from './FixtureIO.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+type Fraction = readonly [bigint, bigint];
 
 // This verifier uses independent BigInt fractions and a companion recurrence
 // for remainders. The Julia producer uses polynomial long division instead.
@@ -70,7 +71,7 @@ function checkIndex(i: number, length: number, message: string) {
 }
 
 function distinctIndices(indices: readonly number[], length: number, message: string) {
-  assert(Array.isArray(indices), message);
+  assert.equal(Array.isArray(indices), true, message);
   assert.equal(new Set(indices).size, indices.length, message);
   for (const i of indices) {
     checkIndex(i, length, message);
@@ -87,7 +88,16 @@ function parseRow(row: readonly string[], width: number): Fraction[] {
  * An invertible minor proves the lower bound; recomposing every original row
  * from that basis proves the upper bound and consistency. No masks are used.
  */
-export function verifyLinearComparison(entry: ({ width: number; constraintRank: number; equations: { row: string[]; }[]; basisIndices: number[]; pivotColumns: number[]; inversePivotMatrix: string[][]; })) {
+export function verifyLinearComparison(entry: {
+  readonly width: number;
+  readonly constraintRank: number;
+  readonly equations: readonly { readonly row: readonly string[] }[];
+  readonly basisIndices: readonly number[];
+  readonly pivotColumns: readonly number[];
+  readonly inversePivotMatrix: readonly (readonly string[])[];
+  readonly rref?: readonly { readonly pivot: number; readonly row: readonly string[] }[];
+  readonly selectedRows?: readonly { readonly row: readonly string[] }[];
+}) {
   const { width, constraintRank: rank } = entry;
   assert(Number.isSafeInteger(width) && width >= 1, 'Invalid comparison width');
   assert(Number.isSafeInteger(rank) && rank >= 0 && rank <= width, 'Invalid constraint rank');
@@ -98,9 +108,9 @@ export function verifyLinearComparison(entry: ({ width: number; constraintRank: 
   assert.equal(entry.pivotColumns.length, rank);
   assert.equal(entry.inversePivotMatrix.length, rank, 'Wrong inverse minor dimension');
   const inverse = entry.inversePivotMatrix.map((row) => parseRow(row, rank));
-  const basis: Map<number,Fraction[]> = entry.basisIndices.map((i) => rows[i]);
+  const basis: Fraction[][] = entry.basisIndices.map((i) => rows[i]);
   const reduced = inverse.map((weights) => {
-    const result = Array(width + 1).fill(zero);
+    const result = Array<Fraction>(width + 1).fill(zero);
     for (let i = 0; i < rank; i++) {
       if (nonzero(weights[i])) {
         for (let j = 0; j <= width; j++) {
@@ -141,7 +151,7 @@ export function verifyLinearComparison(entry: ({ width: number; constraintRank: 
   }
 
   const sparse = reduced.map((row) =>
-    row.flatMap((value, j) => {
+    row.flatMap((value, j): [number, Fraction][] => {
       if (nonzero(value)) {
         return [[j, value]];
       }
@@ -151,7 +161,7 @@ export function verifyLinearComparison(entry: ({ width: number; constraintRank: 
   );
 
   for (const row of rows) {
-    const recomposed: Fraction[] = Array(width + 1).fill(zero);
+    const recomposed: Fraction[] = Array<Fraction>(width + 1).fill(zero);
     for (let i = 0; i < rank; i++) {
       const weight = row[entry.pivotColumns[i]];
       if (nonzero(weight)) {
@@ -177,7 +187,7 @@ export function verifyLinearComparison(entry: ({ width: number; constraintRank: 
 // Independent elimination is needed only for the single-class regression;
 // the complete system uses the supplied minor and explicit row recomposition.
 function equationRank(rows: readonly (readonly string[])[], width: number): number {
-  const basis: Map<number,Fraction[]> = new Map();
+  const basis: Map<number, Fraction[]> = new Map();
   for (const input of rows) {
     let row = input.map(parse);
     for (const [pivot, other] of basis) {
@@ -235,7 +245,7 @@ function remainderMap(divisor: readonly Fraction[], maximumDegree: number) {
 
   const leading = divisor[degree];
   const reduction = divisor.slice(0, degree).map((value) => negate(divide(value, leading)));
-  const powers = [Array(degree).fill(zero)];
+  const powers = [Array<Fraction>(degree).fill(zero)];
   powers[0][0] = one;
   for (let k = 1; k <= maximumDegree; k++) {
     const prior = powers[k - 1];
@@ -250,8 +260,8 @@ function remainderMap(divisor: readonly Fraction[], maximumDegree: number) {
     powers.push(next);
   }
 
-  return (input) => {
-    const result = Array(degree).fill(zero);
+  return (input: readonly Fraction[]): Fraction[] => {
+    const result = Array<Fraction>(degree).fill(zero);
     for (let k = 0; k < input.length; k++) {
       if (nonzero(input[k])) {
         for (let j = 0; j < degree; j++) {
@@ -423,7 +433,9 @@ function verifyAnchor(entry: OracleFixtureMap['twisted-d-elliptic.json']['cases'
  * regular geometric anchor selects the common sign only for a coequal kernel.
  * This verifies a supplied input, rather than an all-rank success theorem.
  */
-export function verifyEllipticComparison(entry: OracleFixtureMap['twisted-d-elliptic.json']['cases'][number]) {
+export function verifyEllipticComparison(
+  entry: OracleFixtureMap['twisted-d-elliptic.json']['cases'][number],
+) {
   assert.equal(entry.characteristic, 2);
   assert.equal(entry.dimension, 2 * entry.rank);
   assert.equal(entry.geometryMode, 'dimension-subset');
@@ -441,7 +453,7 @@ export function verifyEllipticComparison(entry: OracleFixtureMap['twisted-d-elli
   assert.equal(entry.eligibleWordCount, words.length);
   assert.equal(entry.centralizers.length, entry.rationalClasses.length);
   const byClass = new Map(words.map((word) => [word.heckeClass, word]));
-  const expected = new Map();
+  const expected = new Map<string, string[]>();
   for (const [key, frame] of Object.entries(entry.frames)) {
     const word = byClass.get(frame.heckeClass);
     assert(word, 'Frame word must be an eligible absolute minimum');
@@ -491,7 +503,7 @@ export function verifyEllipticComparison(entry: OracleFixtureMap['twisted-d-elli
     assert.equal(cycles.positive.length, 0);
     assert.equal(cycles.negative.length % 2, 0);
     assert.equal(
-      Math.abs(entry.regressionSignedImages.at(-1)),
+      Math.abs(requiredFixture(entry.regressionSignedImages.at(-1))),
       entry.rank,
       'Regression must be F-fixed',
     );
@@ -502,7 +514,9 @@ export function verifyEllipticComparison(entry: OracleFixtureMap['twisted-d-elli
     assert.deepEqual(entry.regressionMatches, matches);
     regressionRank = equationRank(
       entry.equations
-        .filter((e) => matches.includes(entry.frames[e.frame].heckeClass))
+        .filter((e) =>
+          matches.includes(entry.frames[e.frame as keyof typeof entry.frames].heckeClass),
+        )
         .map((e) => e.row),
       entry.width,
     );
@@ -513,7 +527,7 @@ export function verifyEllipticComparison(entry: OracleFixtureMap['twisted-d-elli
   let normalization = null;
   let status = 'incomplete';
   if (linear.coequal) {
-    normalization = Array(entry.width).fill(1);
+    normalization = Array<number>(entry.width).fill(1);
     status = 'certified-input';
   }
 

@@ -3,13 +3,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   Coxeter,
-  rootdatum,
   greenTable,
-  unipotentValues,
-  unipotentClasses,
   greentable,
-  unipotentvalues,
+  rootdatum,
   torus,
+  unipotentClasses,
+  unipotentValues,
+  unipotentvalues,
 } from '../src/index.js';
 const G = rootdatum('G2');
 
@@ -101,7 +101,7 @@ describe('split G2 at q congruent to -1 modulo 3', () => {
       ]);
       expect(table.cardClass).toEqual(greenTable(G, field).cardClass);
       expect(table.cardClass.reduce((s, x) => s + x, 0n)).toBe(Q ** 12n);
-      expect(table.scalar[0]).toEqual(Array(7).fill(1n));
+      expect(table.scalar[0]).toEqual(Array<bigint>(7).fill(1n));
       expect(table.scalar[1]).toEqual([Q ** 6n, 0n, 0n, 0n, 0n, 0n, 0n]);
     },
   );
@@ -117,12 +117,15 @@ describe('split G2 at q congruent to -1 modulo 3', () => {
     expect(unipotentvalues(W, 5).scalar).toEqual(unipotentValues(G, 5).scalar);
   });
   it('validates symbolic branches and the rational table characteristic boundary', () => {
-    for (const qMod3 of [0, 3, 1.5])
+    for (const qMod3 of [0, 3, 1.5]) {
       expect(() => greenTable(G, { qMod3 } as never)).toThrow(/qMod3/);
+    }
     expect(() => greenTable(rootdatum('gl', 2), { qMod3: 2 })).toThrow(/only.*G2/);
     expect(greenTable(rootdatum('gl', 2), 3).qMod3).toBeUndefined();
     expect(() => greenTable(G, { qMod3: 2 }).specialize(2)).toThrow(/unipotentClasses.*2/);
-    for (const field of [3, 9]) expect(() => greenTable(G, field)).toThrow(/cyclotomicGreenTable/);
+    for (const field of [3, 9]) {
+      expect(() => greenTable(G, field)).toThrow(/cyclotomicGreenTable/);
+    }
     expect(() => unipotentValues(unipotentClasses(G, 5), 11)).toThrow(/characteristic/);
   });
 });

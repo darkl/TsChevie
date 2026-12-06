@@ -1,13 +1,14 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import assert from 'node:assert/strict';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { forkRevision, forkUrl } from './verify.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { verifyClassicalHarishChandraCase as verifyBCHarishChandraCase } from './verify-classical-harish-chandra.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 export { verifyBCHarishChandraCase };
 
-export function verifyBCHarishChandraInventory(fixture: OracleFixtureMap['harish-chandra-bc.json']) {
+export function verifyBCHarishChandraInventory(
+  fixture: OracleFixtureMap['harish-chandra-bc.json'],
+) {
   assert.equal(fixture.schema, 'chevie-harish-chandra-bc-v1');
   assert.equal(fixture.source.revision, forkRevision);
   assert.equal(fixture.source.url, forkUrl);
@@ -47,7 +48,10 @@ export function verifyBCHarishChandraInventory(fixture: OracleFixtureMap['harish
 }
 
 export function verifyBCHarishChandraFixtures(api: FixtureAPI) {
-  const fixture = readFixture('harish-chandra-bc.json', new URL('./oracles/harish-chandra-bc.json', import.meta.url));
+  const fixture = readFixture(
+    'harish-chandra-bc.json',
+    new URL('./oracles/harish-chandra-bc.json', import.meta.url),
+  );
   verifyBCHarishChandraInventory(fixture);
   const totals = { cases: 0, coefficients: 0, polynomials: 0 };
   for (const c of fixture.cases) {

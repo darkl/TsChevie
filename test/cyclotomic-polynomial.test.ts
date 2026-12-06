@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   Cyclotomic3,
+  LaurentPolynomial,
   CyclotomicLaurentPolynomial as P,
+  q,
   Rational,
   RationalLaurentPolynomial,
-  LaurentPolynomial,
-  q,
   zeta3,
 } from '../src/index.js';
 const Q = P.of(q);

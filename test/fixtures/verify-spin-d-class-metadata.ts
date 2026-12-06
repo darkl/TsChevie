@@ -1,11 +1,10 @@
-import {datumOf} from './FixtureTypes.ts';
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import assert from 'node:assert/strict';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { forkRevision, forkUrl } from './verify.ts';
+import { datumOf } from './FixtureTypes.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { halfSpinGroup } from './verify-half-spin-values.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
 export function spinDClassCases() {
   const cases = [];
@@ -39,9 +38,14 @@ export function spinDClassCases() {
   return cases;
 }
 
-export function spinDClassInput(api: FixtureAPI, entry: OracleFixtureMap['spin-d-class-metadata.json']['cases'][number]) {
+export function spinDClassInput(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['spin-d-class-metadata.json']['cases'][number],
+) {
   if (entry.family === 'spin' || entry.family === 'spin-') {
-    return api.rootdatum(entry.family, entry.dimension);
+    const result = api.rootdatum(entry.family, entry.dimension);
+    assert(!(result instanceof api.ReeFrobenius));
+    return result;
   }
   const group = halfSpinGroup(api, entry);
   if (entry.family === 'halfspin-twist') {
@@ -116,12 +120,15 @@ export function verifySpinDClassInventory(fixture: OracleFixtureMap['spin-d-clas
   }
 }
 
-export function verifySpinDClassCase(api: FixtureAPI, entry: OracleFixtureMap['spin-d-class-metadata.json']['cases'][number]) {
+export function verifySpinDClassCase(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['spin-d-class-metadata.json']['cases'][number],
+) {
   const input = spinDClassInput(api, entry);
   const group = datumOf(input);
   const uc = api.unipotentClasses(input, entry.characteristic);
   assert.equal(uc.group, group);
-  if (input.W !== undefined) {
+  if ('F' in input) {
     assert.equal(uc.coset, input);
     assert.deepEqual(input.F, entry.F);
   }
@@ -174,7 +181,10 @@ export function verifySpinDClassCase(api: FixtureAPI, entry: OracleFixtureMap['s
 }
 
 export function verifySpinDClassFixtures(api: FixtureAPI) {
-  const fixture = readFixture('spin-d-class-metadata.json', new URL('./oracles/spin-d-class-metadata.json', import.meta.url));
+  const fixture = readFixture(
+    'spin-d-class-metadata.json',
+    new URL('./oracles/spin-d-class-metadata.json', import.meta.url),
+  );
   verifySpinDClassInventory(fixture);
   for (const entry of fixture.cases) {
     verifySpinDClassCase(api, entry);

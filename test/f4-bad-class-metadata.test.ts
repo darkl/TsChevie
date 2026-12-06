@@ -1,19 +1,20 @@
-import {requiredFixture} from './fixtures/FixtureIO.ts';
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
 import * as weyl from '../src/unipotent/classical/characters/SignedCharacters.js';
-import * as green from '../src/unipotent/green/SpringerGreen.js';
 import * as icc from '../src/unipotent/classical/springer/SpinICC.js';
 import { F4UnipotentFamily } from '../src/unipotent/exceptional/F4Provider.js';
+import * as green from '../src/unipotent/green/SpringerGreen.js';
+import { readFixture, requiredFixture } from './fixtures/FixtureIO.ts';
 import {
   verifyF4BadClassCase,
   verifyF4BadClassInventory,
   verifyF4BadComponents,
 } from './fixtures/verify-f4-bad-class-metadata.ts';
 
-const fixture = readFixture('f4-bad-class-metadata.json', new URL('./fixtures/oracles/f4-bad-class-metadata.json', import.meta.url));
+const fixture = readFixture(
+  'f4-bad-class-metadata.json',
+  new URL('./fixtures/oracles/f4-bad-class-metadata.json', import.meta.url),
+);
 
 it('pins the complete exact characteristic-three and characteristic-two F4 inventories', () => {
   verifyF4BadClassInventory(fixture);
@@ -46,12 +47,12 @@ for (const p of [3, 2]) {
     const regular = uc.classes.findIndex((c) => c.name === 'F4');
     const record = uc.classes[regular];
     let n = 3;
-    let labels = ['1', 'E3', 'E3^2'] as const;
-    let expected = [
+    let labels: string[] = ['1', 'E3', 'E3^2'];
+    let expected: number[][] = [
       [0, 4, 0],
       [1, 0, 5],
       [2, 0, 6],
-    ] as const;
+    ];
 
     if (p === 2) {
       n = 4;

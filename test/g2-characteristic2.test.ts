@@ -4,15 +4,15 @@
 import { describe, expect, it } from 'vitest';
 import {
   Coxeter,
-  rootdatum,
-  torus,
-  greenTable,
-  unipotentValues,
-  unipotentClasses,
-  greentable,
-  unipotentvalues,
   cyclotomicGreenTable,
   cyclotomicUnipotentValues,
+  greenTable,
+  greentable,
+  rootdatum,
+  torus,
+  unipotentClasses,
+  unipotentValues,
+  unipotentvalues,
 } from '../src/index.js';
 const G = rootdatum('G2');
 
@@ -69,8 +69,9 @@ describe('split G2 Green and unipotent values in characteristic 2', () => {
       t.scalar[7],
       t.classes[7],
       t.cardClass,
-    ])
+    ]) {
       expect(Object.isFrozen(x)).toBe(true);
+    }
   });
 
   it('matches the full Green table at q=2 with the negative subregular trace', () => {

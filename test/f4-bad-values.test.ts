@@ -1,18 +1,20 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
 import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import { canonicalPolynomial } from './fixtures/canonical.ts';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import {
-  verifyF4BadValueInventory,
-  verifyF4BadValueCase,
   verifyF4BadPhases,
-  verifyF4ThreeScalarAPI,
+  verifyF4BadValueCase,
+  verifyF4BadValueInventory,
   verifyF4ThreeLiterature,
+  verifyF4ThreeScalarAPI,
 } from './fixtures/verify-f4-bad-values.ts';
 
-const fixture = readFixture('f4-bad-unipotent-values.json', new URL('./fixtures/oracles/f4-bad-unipotent-values.json', import.meta.url));
+const fixture = readFixture(
+  'f4-bad-unipotent-values.json',
+  new URL('./fixtures/oracles/f4-bad-unipotent-values.json', import.meta.url),
+);
 it('pins complete exact F4 bad-characteristic actual values and all Springer blocks', () =>
   verifyF4BadValueInventory(fixture));
 for (const entry of fixture.cases) {

@@ -1,14 +1,12 @@
-import {requiredFixture} from './fixtures/FixtureIO.ts';
-import { readFixture } from './fixtures/FixtureIO.ts';
 import { expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
 import { Rational } from '../src/index.js';
 import { twistedDCharacterData } from '../src/unipotent/type-d/TwistedDCharacters.js';
-import { forkRevision, forkUrl } from './fixtures/verify.ts';
 import { twistedDSymbols } from '../src/unipotent/type-d/TwistedDSymbols.js';
 import { typeDFamilyData } from '../src/unipotent/type-d/TypeDData.js';
 import { typeDSpringerData } from '../src/unipotent/type-d/TypeDSpringer.js';
-import { traceFormula, evaluateTrace, shiftAtTwo } from './fixtures/affine-traces.ts';
+import { evaluateTrace, shiftAtTwo, traceFormula } from './fixtures/affine-traces.ts';
+import { readFixture, requiredFixture } from './fixtures/FixtureIO.ts';
+import { forkRevision, forkUrl } from './fixtures/verify.ts';
 
 type Polynomial = [number, string, string][];
 
@@ -57,14 +55,19 @@ it('keeps the omitted cuspidal row available without giving it a Hecke coefficie
 it('rejects repeated or out-of-range principal-row indices instead of changing trace weights', () => {
   for (const indices of [[0, 0], [0, 3], [0]] as const) {
     const entry = projected();
-    entry.harishChandraCharacterNumbers = indices;
+    entry.harishChandraCharacterNumbers = [...indices];
     expect(() => traceFormula(entry, 0, 0, new Map())).toThrow(/principal row projection/);
   }
 });
 
 it('verifies that the exact rank-nine Fourier projection retains all thirty-six directions', () => {
-  const fixture = readFixture('twisted-d-values.json', new URL('./fixtures/oracles/twisted-d-values.json', import.meta.url));
-  const basis = requiredFixture(fixture.symbolCases.find((entry: { rank: number }) => entry.rank === 9));
+  const fixture = readFixture(
+    'twisted-d-values.json',
+    new URL('./fixtures/oracles/twisted-d-values.json', import.meta.url),
+  );
+  const basis = requiredFixture(
+    fixture.symbolCases.find((entry: { rank: number }) => entry.rank === 9),
+  );
   const actual = twistedDSymbols(9);
   expect(actual.symbols.map((symbol) => symbol.toJSON())).toEqual(basis.symbols);
   const columns: number[] = basis.almostSeries[1];
@@ -104,8 +107,13 @@ it('verifies that the exact rank-nine Fourier projection retains all thirty-six 
 });
 
 it('supplies actual-by-almost reconstruction coefficients for the nonsymmetric rank-nine basis', () => {
-  const fixture = readFixture('twisted-d-values.json', new URL('./fixtures/oracles/twisted-d-values.json', import.meta.url));
-  const basis = requiredFixture(fixture.symbolCases.find((entry: { rank: number }) => entry.rank === 9));
+  const fixture = readFixture(
+    'twisted-d-values.json',
+    new URL('./fixtures/oracles/twisted-d-values.json', import.meta.url),
+  );
+  const basis = requiredFixture(
+    fixture.symbolCases.find((entry: { rank: number }) => entry.rank === 9),
+  );
   const springer = typeDSpringerData(9, 2, true, true);
   const data = typeDFamilyData(9, 2, springer, true);
   const expected = basis.fourier[0].map((_: string, actual: number) =>
@@ -115,7 +123,10 @@ it('supplies actual-by-almost reconstruction coefficients for the nonsymmetric r
 }, 60000);
 
 it('matches the full exact reduction matrices with the extra actual Harish-Chandra series retained', () => {
-  const fixture = readFixture('twisted-d-reduction.json', new URL('./fixtures/oracles/twisted-d-reduction.json', import.meta.url));
+  const fixture = readFixture(
+    'twisted-d-reduction.json',
+    new URL('./fixtures/oracles/twisted-d-reduction.json', import.meta.url),
+  );
   expect(fixture.schema).toBe('chevie-twisted-d-reduction-v1');
   expect(fixture.source).toMatchObject({ revision: forkRevision, url: forkUrl, license: 'MIT' });
   expect(fixture.coefficientSchema).toBe('reduced-rational-strings');
@@ -153,7 +164,7 @@ it('matches the full exact reduction matrices with the extra actual Harish-Chand
   expect(entry.comparisonSearch.status).toBe('incomplete');
   expect(entry.comparisonSearch.candidatePairs).toBe(4469);
   expect(entry.comparisonSearch.steps).toEqual([]);
-  expect(entry.comparisonSearch.relativeSigns).toEqual([1, ...Array(35).fill(0)]);
+  expect(entry.comparisonSearch.relativeSigns).toEqual([1, ...Array<number>(35).fill(0)]);
   expect(entry.comparisonSearch.unresolved).toEqual(Array.from({ length: 35 }, (_, i) => i + 1));
 }, 60000);
 
@@ -170,7 +181,10 @@ it('requires an explicit row projection when the actual and Hecke row counts dif
 });
 
 it('matches exact Julia specialization and shifted coefficients beyond machine-integer range', () => {
-  const fixture = readFixture('twisted-d-reduction.json', new URL('./fixtures/oracles/twisted-d-reduction.json', import.meta.url));
+  const fixture = readFixture(
+    'twisted-d-reduction.json',
+    new URL('./fixtures/oracles/twisted-d-reduction.json', import.meta.url),
+  );
   expect(fixture.polynomialSchema).toBe('chevie-exact-half-laurent-v1');
   expect(fixture.fieldSizeRelation).toBe('q=v^2');
   expect(fixture.coefficientBasis).toEqual(['1', 'zeta3']);

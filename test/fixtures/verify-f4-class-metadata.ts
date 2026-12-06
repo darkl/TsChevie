@@ -1,11 +1,15 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import assert from 'node:assert/strict';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { forkRevision, forkUrl } from './verify.ts';
 
-const key = (c) => `${c.frame}:${c.permutation.join(',')}:${c.characteristic}`;
+const key = (
+  c: Pick<
+    OracleFixtureMap['f4-class-metadata.json']['cases'][number],
+    'frame' | 'permutation' | 'characteristic'
+  >,
+) => `${c.frame}:${c.permutation.join(',')}:${c.characteristic}`;
 
 export function verifyF4ClassInventory(fixture: OracleFixtureMap['f4-class-metadata.json']) {
   assert.equal(fixture.schema, 'chevie-f4-class-metadata-v1');
@@ -91,7 +95,10 @@ export function verifyF4ClassInventory(fixture: OracleFixtureMap['f4-class-metad
   }
 }
 
-export function verifyF4ClassCase(api: FixtureAPI, entry: OracleFixtureMap['f4-class-metadata.json']['cases'][number]) {
+export function verifyF4ClassCase(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['f4-class-metadata.json' | 'f4-bad-class-metadata.json']['cases'][number],
+) {
   const group = new api.RootDatum(entry.simpleRoots, entry.simpleCoroots);
   const uc = api.unipotentClasses(group, entry.characteristic);
   assert.equal(uc.group, group);
@@ -110,11 +117,12 @@ export function verifyF4ClassCase(api: FixtureAPI, entry: OracleFixtureMap['f4-c
     assert.deepEqual(uc.rationalClassCounts(field.fieldSize), field.metadata.rationalClassCounts);
   }
 
-  const frozen = (value) => {
+  const frozen = (value: unknown): void => {
     if (value !== null && typeof value === 'object') {
       assert(Object.isFrozen(value));
 
-      for (const child of Object.values(value)) {
+      const children: unknown[] = Object.values(value);
+      for (const child of children) {
         frozen(child);
       }
     }
@@ -141,7 +149,10 @@ export function verifyF4ClassCase(api: FixtureAPI, entry: OracleFixtureMap['f4-c
 }
 
 export function verifyF4ClassFixtures(api: FixtureAPI) {
-  const fixture = readFixture('f4-class-metadata.json', new URL('./oracles/f4-class-metadata.json', import.meta.url));
+  const fixture = readFixture(
+    'f4-class-metadata.json',
+    new URL('./oracles/f4-class-metadata.json', import.meta.url),
+  );
   verifyF4ClassInventory(fixture);
   const results = fixture.cases.map((c) => verifyF4ClassCase(api, c));
   return {

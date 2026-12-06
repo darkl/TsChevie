@@ -9,6 +9,7 @@ import {
   validateMatrix,
   type BigMatrix,
   type Matrix,
+  type IntegralMatrix,
 } from './Matrix.js';
 import { integer } from './Rational.js';
 
@@ -165,7 +166,10 @@ function abs(x: bigint): bigint {
 }
 
 /** Canonical row Hermite basis, with positive pivots and reduced entries above. */
-export function rowHermite(matrix: Matrix, columns: number = matrix[0]?.length ?? 0): number[][] {
+export function rowHermite(
+  matrix: IntegralMatrix,
+  columns: number = matrix[0]?.length ?? 0,
+): number[][] {
   validateMatrix(matrix, columns);
 
   return toNumbers(bigRowHermite(toBig(matrix), columns));
@@ -240,9 +244,10 @@ export class IntegerLattice {
    * Construct the row span of integral generators in Z^ambientRank.
    * Dependent rows are reduced to a Hermite basis; the Smith quotient retains torsion.
    * Pass ambientRank for an empty lattice in a nonzero ambient space.
-   * @throws RangeError for inconsistent row lengths or non-safe-integer entries.
+   * Numeric generators must be safe integers; bigint generators are reduced exactly.
+   * @throws RangeError for inconsistent rows, unsafe numeric inputs or a reduced basis outside the safe-integer range.
    */
-  constructor(generators: Matrix, ambientRank: number = generators[0]?.length ?? 0) {
+  constructor(generators: IntegralMatrix, ambientRank: number = generators[0]?.length ?? 0) {
     if (!Number.isSafeInteger(ambientRank) || ambientRank < 0) {
       throw new RangeError('Invalid lattice rank');
     }

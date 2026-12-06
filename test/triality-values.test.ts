@@ -1,20 +1,22 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
 import {
   trialityCharacterData,
   trialityFourier,
 } from '../src/unipotent/type-d/triality/TrialityCharacters.js';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { canonicalHalfPolynomial } from './fixtures/verify-symplectic-values.ts';
 import {
   verifyTrialityCase,
+  verifyTrialityControls,
   verifyTrialityInventory,
   verifyTrialityLiterature,
-  verifyTrialityControls,
 } from './fixtures/verify-triality-values.ts';
 
-const fixture = readFixture('triality-values.json', new URL('./fixtures/oracles/triality-values.json', import.meta.url));
+const fixture = readFixture(
+  'triality-values.json',
+  new URL('./fixtures/oracles/triality-values.json', import.meta.url),
+);
 
 it('pins complete triality tables and verifies their independent Spaltenstein alignment', () => {
   verifyTrialityInventory(fixture);

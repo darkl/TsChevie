@@ -1,11 +1,10 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import assert from 'node:assert/strict';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import { verifyClassicalHarishChandraCase } from './verify-classical-harish-chandra.ts';
 import { productTuples } from './verify-products.ts';
 import { forkRevision, forkUrl } from './verify.ts';
-import { verifyClassicalHarishChandraCase } from './verify-classical-harish-chandra.ts';
 
 export function verifyDHarishChandraInventory(fixture: OracleFixtureMap['harish-chandra-d.json']) {
   assert.equal(fixture.schema, 'chevie-harish-chandra-d-v1');
@@ -25,7 +24,7 @@ export function verifyDHarishChandraInventory(fixture: OracleFixtureMap['harish-
       'src/Cosets.jl',
     ],
   );
-  const identity = (c) =>
+  const identity = (c: OracleFixtureMap['harish-chandra-d.json']['cases'][number]) =>
     JSON.stringify([c.family, c.parameters, c.orientation, c.permutation, c.leviSimpleRoots]);
   assert.equal(new Set(fixture.cases.map(identity)).size, fixture.cases.length);
   assert(fixture.cases.every((c) => c.nativePrincipalAgrees === 1));
@@ -42,7 +41,10 @@ export function verifyDHarishChandraInventory(fixture: OracleFixtureMap['harish-
   assert.equal(fixture.cases.filter((c) => c.permutation !== null).length, 8);
 }
 
-export function verifyDHarishChandraCase(api: FixtureAPI, c: OracleFixtureMap['harish-chandra-d.json']['cases'][number]) {
+export function verifyDHarishChandraCase(
+  api: FixtureAPI,
+  c: OracleFixtureMap['harish-chandra-d.json']['cases'][number],
+) {
   assert.deepEqual(
     c.induction,
     c.nativeInduction.map((row) => c.nativeTargetCharacterOrder.map((j) => row[j])),
@@ -60,7 +62,7 @@ export function verifyDHarishChandraCase(api: FixtureAPI, c: OracleFixtureMap['h
     assert.deepEqual(
       table.sourceCharacters.map((x) => [x.a, x.A]),
       tuples.map((tuple) =>
-        ['a', 'A'].map((field) =>
+        (['a', 'A'] as const).map((field) =>
           tuple.reduce((sum, j, i) => sum + c.factorCharacters[i][j][field], 0),
         ),
       ),
@@ -74,7 +76,10 @@ export function verifyDHarishChandraCase(api: FixtureAPI, c: OracleFixtureMap['h
 }
 
 export function verifyDHarishChandraFixtures(api: FixtureAPI) {
-  const fixture = readFixture('harish-chandra-d.json', new URL('./oracles/harish-chandra-d.json', import.meta.url));
+  const fixture = readFixture(
+    'harish-chandra-d.json',
+    new URL('./oracles/harish-chandra-d.json', import.meta.url),
+  );
   verifyDHarishChandraInventory(fixture);
   const totals = { cases: 0, coefficients: 0, polynomials: 0 };
   for (const c of fixture.cases) {

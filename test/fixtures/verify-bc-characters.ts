@@ -1,10 +1,9 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import assert from 'node:assert/strict';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { forkRevision, forkUrl } from './verify.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { verifyCharacterData } from './verify-unipotent-characters.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
 export function bcCharacterCases() {
   const cases = [];
@@ -19,7 +18,9 @@ export function bcCharacterCases() {
   return cases;
 }
 
-export function verifyBCCharacterInventory(fixture: OracleFixtureMap['unipotent-characters-bc.json']) {
+export function verifyBCCharacterInventory(
+  fixture: OracleFixtureMap['unipotent-characters-bc.json'],
+) {
   assert.equal(fixture.schema, 'chevie-unipotent-characters-bc-v1');
   assert.equal(fixture.source.revision, forkRevision);
   assert.equal(fixture.source.url, forkUrl);
@@ -48,12 +49,18 @@ export function verifyBCCharacterInventory(fixture: OracleFixtureMap['unipotent-
   }
 }
 
-export function verifyBCCharacterCase(api: FixtureAPI, entry: OracleFixtureMap['unipotent-characters-bc.json']['cases'][number]) {
+export function verifyBCCharacterCase(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['unipotent-characters-bc.json']['cases'][number],
+) {
   return verifyCharacterData(api, entry, api.rootdatum(entry.family, ...entry.parameters));
 }
 
 export function verifyBCCharacterFixtures(api: FixtureAPI) {
-  const fixture = readFixture('unipotent-characters-bc.json', new URL('./oracles/unipotent-characters-bc.json', import.meta.url));
+  const fixture = readFixture(
+    'unipotent-characters-bc.json',
+    new URL('./oracles/unipotent-characters-bc.json', import.meta.url),
+  );
   verifyBCCharacterInventory(fixture);
   const counts = { cases: 0, characters: 0, polynomials: 0, coefficients: 0 };
   for (const entry of fixture.cases) {

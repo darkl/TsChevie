@@ -91,17 +91,27 @@ describe('CHEVIE root data in the full character and cocharacter lattices', () =
     }
   });
 
-  it.each(['gl', 'sl', 'pgl', 'sp', 'psp', 'csp', 'so', 'pso', 'spin', 'gpin', 'cso', 'halfspin'])(
-    'constructs named %s data without dropping ambient dimensions',
-    (name) => {
-      const G = rootdatum(name, 8);
-      expect(G.roots[0]).toHaveLength(G.rank);
-      expect(G.coroots[0]).toHaveLength(G.rank);
-      expect(G.cartan).toHaveLength(G.semisimpleRank);
-      expect(G.rootLattice.rank).toBe(G.semisimpleRank);
-      expect(G.corootLattice.rank).toBe(G.semisimpleRank);
-    },
-  );
+  it.each([
+    'gl',
+    'sl',
+    'pgl',
+    'sp',
+    'psp',
+    'csp',
+    'so',
+    'pso',
+    'spin',
+    'gpin',
+    'cso',
+    'halfspin',
+  ] as const)('constructs named %s data without dropping ambient dimensions', (name) => {
+    const G = rootdatum(name, 8);
+    expect(G.roots[0]).toHaveLength(G.rank);
+    expect(G.coroots[0]).toHaveLength(G.rank);
+    expect(G.cartan).toHaveLength(G.semisimpleRank);
+    expect(G.rootLattice.rank).toBe(G.semisimpleRank);
+    expect(G.corootLattice.rank).toBe(G.semisimpleRank);
+  });
 
   it('keeps both central directions in even-dimensional GPin and the CE7 coupling', () => {
     expect(rootdatum('gpin', 8).rank).toBe(6);
@@ -238,7 +248,8 @@ it('keeps large integral embeddings exact through coroot reflection and kernel r
   expect(D.cartan).toEqual(G.cartan);
   expect(D.rank).toBe(2);
   for (const vector of G.centralCocharacters.basis) {
-    for (const root of R)
+    for (const root of R) {
       expect(root.reduce((s, x, i) => s + BigInt(x) * BigInt(vector[i]), 0n)).toBe(0n);
+    }
   }
 });

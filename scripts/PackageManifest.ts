@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { parseJson, isJsonObject } from '../test/fixtures/JsonValues.ts';
+import { isJsonObject, parseJson } from '../test/fixtures/JsonValues.ts';
 
 export interface PackageEntryPoint {
   readonly types: string;
@@ -17,14 +17,16 @@ export interface PackageManifest {
 export function readPackageManifest(root: string): PackageManifest {
   const input = parseJson(readFileSync(resolve(root, 'package.json'), 'utf8'));
   assert(isJsonObject(input) && isJsonObject(input.exports));
-  const entries = Object.entries(input.exports).map(([name, entry]): [string, PackageEntryPoint] => {
-    assert(isJsonObject(entry) && typeof entry.types === 'string');
-    if (entry.import !== undefined) {
-      assert(typeof entry.import === 'string');
-      return [name, { types: entry.types, import: entry.import }];
-    }
-    return [name, { types: entry.types }];
-  });
+  const entries = Object.entries(input.exports).map(
+    ([name, entry]): [string, PackageEntryPoint] => {
+      assert(isJsonObject(entry) && typeof entry.types === 'string');
+      if (entry.import !== undefined) {
+        assert(typeof entry.import === 'string');
+        return [name, { types: entry.types, import: entry.import }];
+      }
+      return [name, { types: entry.types }];
+    },
+  );
   let files: string[] = [];
   if (input.files !== undefined) {
     assert(Array.isArray(input.files));

@@ -1,10 +1,9 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import assert from 'node:assert/strict';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import { verifyICCClassicalSeries, verifyICCDFamilyInventory } from './verify-icc-d.ts';
 import { trialityCharacterInput } from './verify-triality-characters.ts';
-import { verifyICCDFamilyInventory, verifyICCClassicalSeries } from './verify-icc-d.ts';
 
 export function iccTrialityCases() {
   return ['3D4', '3D4sc', '3gpin8'].flatMap((family) =>
@@ -25,7 +24,7 @@ export function verifyICCTrialityInventory(fixture: OracleFixtureMap['icc-triali
     }
     assert.equal(c.seriesCount, seriesCount);
     for (const s of c.series) {
-      let frobenius = [];
+      let frobenius: number[] = [];
       let size = 1;
       if (s.series === 0) {
         frobenius = c.simplePermutation;
@@ -66,7 +65,10 @@ export function verifyICCTrialityInventory(fixture: OracleFixtureMap['icc-triali
 
 // q acts trivially on odd-field component 2-groups; the fixed graph action
 // and the recorded characteristic-two branch therefore retain these exact indices.
-export function verifyTrialityClassFields(api: FixtureAPI, entry: OracleFixtureMap['icc-triality.json']['cases'][number]) {
+export function verifyTrialityClassFields(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['icc-triality.json']['cases'][number],
+) {
   const uc = api.unipotentClasses(trialityCharacterInput(api, entry), entry.characteristic);
   let fields = [3, 5, 9, 25];
   if (entry.characteristic !== 0) {
@@ -114,7 +116,36 @@ export function verifyTrialityClassFields(api: FixtureAPI, entry: OracleFixtureM
   }
 }
 
-export function verifyICCTrialitySeries(api: FixtureAPI, entry: OracleFixtureMap['icc-triality.json']['cases'][number], series: ({ L: Array<Array<Array<[number, string, string]>>>; blocks: Array<Array<number>>; centralCharacter: Array<{ "exponent": number; "order": number; }>; columnNames: Array<string>; dimBu: Array<number>; faithful: false; levi: Array<number>; localSystems: Array<[number, number]>; omega: Array<Array<Array<[number, string, string]>>>; relativeCartan: Array<Array<number>>; relativeFrobenius: Array<number>; relativeRank: number; rowNames: Array<string>; scalar: Array<Array<Array<[number, string, string]>>>; series: number; seriesCount: number; sourceLocalSystems: Array<Array<number>>; sourceRowNames: Array<string>; specializations: Array<{ "L": Array<Array<string>>; "fieldSize": number; "omega": Array<Array<string>>; "scalar": Array<Array<string>>; }>; })) {
+export function verifyICCTrialitySeries(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['icc-triality.json']['cases'][number],
+  series: {
+    L: Array<Array<Array<[number, string, string]>>>;
+    blocks: Array<Array<number>>;
+    centralCharacter: Array<{ exponent: number; order: number }>;
+    columnNames: Array<string>;
+    dimBu: Array<number>;
+    faithful: false;
+    levi: Array<number>;
+    localSystems: Array<[number, number]>;
+    omega: Array<Array<Array<[number, string, string]>>>;
+    relativeCartan: Array<Array<number>>;
+    relativeFrobenius: Array<number>;
+    relativeRank: number;
+    rowNames: Array<string>;
+    scalar: Array<Array<Array<[number, string, string]>>>;
+    series: number;
+    seriesCount: number;
+    sourceLocalSystems: Array<Array<number>>;
+    sourceRowNames: Array<string>;
+    specializations: Array<{
+      L: Array<Array<string>>;
+      fieldSize: number;
+      omega: Array<Array<string>>;
+      scalar: Array<Array<string>>;
+    }>;
+  },
+) {
   if (series.series === 0) {
     verifyTrialityClassFields(api, entry);
   }
@@ -127,7 +158,10 @@ export function verifyICCTrialitySeries(api: FixtureAPI, entry: OracleFixtureMap
 }
 
 export function verifyICCTrialityFixtures(api: FixtureAPI) {
-  const fixture = readFixture('icc-triality.json', new URL('./oracles/icc-triality.json', import.meta.url));
+  const fixture = readFixture(
+    'icc-triality.json',
+    new URL('./oracles/icc-triality.json', import.meta.url),
+  );
   verifyICCTrialityInventory(fixture);
   const counts = { cases: 0, series: 0, polynomials: 0, coefficients: 0, numericEntries: 0 };
   for (const c of fixture.cases) {

@@ -1,10 +1,11 @@
-import {checkedFixture, parseOracleHeader, parseOracleItem} from '../test/fixtures/FixtureIO.ts';
+import { checkedFixture, parseOracleHeader, parseOracleItem } from '../test/fixtures/FixtureIO.ts';
+import { parseJson } from '../test/fixtures/JsonValues.ts';
 // Explicit Julia export/import. Routine tests read the committed exact fixtures.
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { repository, run } from './package-consumer.ts';
-import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
 import { verifyTrialityInventory } from '../test/fixtures/verify-triality-values.ts';
+import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
+import { repository, run } from './package-consumer.ts';
 const from = process.argv.indexOf('--from');
 let output;
 if (from >= 0) {
@@ -30,7 +31,9 @@ if (from >= 0) {
 const lines = output.split(/\r?\n/);
 const sourcePrefix = 'TSCHEVIE_TRIALITY_SOURCE ';
 const header = lines.find((line) => line.startsWith(sourcePrefix));
-if (header === undefined) { throw new Error('Missing Julia oracle header'); }
+if (header === undefined) {
+  throw new Error('Missing Julia oracle header');
+}
 const source = parseOracleHeader('triality-values.json', header.slice(sourcePrefix.length));
 if (source?.revision !== forkRevision || source?.schema !== 'chevie-triality-values-v1') {
   throw new Error('Missing pinned oracle provenance');
@@ -67,7 +70,7 @@ const fixture = checkedFixture('triality-values.json', {
     rowAlignment: { rho1: 'phi2,1', rho2: 'phi2,2' },
     regularColumns: { split: '62(11)', twisted: '62(2)' },
   },
-  basis: JSON.parse(basisLine.slice(basisPrefix.length)),
+  basis: parseJson(basisLine.slice(basisPrefix.length)),
   cases: lines
     .filter((line) => line.startsWith(prefix))
     .map((line) => parseOracleItem('triality-values.json', 'cases', line.slice(prefix.length))),

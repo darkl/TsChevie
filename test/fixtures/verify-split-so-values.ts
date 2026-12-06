@@ -1,15 +1,17 @@
-import type {ValueKind} from './FixtureTypes.ts';
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
-import type { FixtureAPI } from './FixtureAPI.ts';
 import assert from 'node:assert/strict';
-import { forkRevision, forkUrl } from './verify.ts';
-import { canonicalUnitaryPolynomial } from './verify-unitary-values.ts';
+import type { FixtureAPI } from './FixtureAPI.ts';
+import { requiredFixture } from './FixtureIO.ts';
+import type { HalfPolynomial, ValueKind } from './FixtureTypes.ts';
+import { integralPolynomial, localValueKey } from './FixtureTypes.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import {
   localColumns,
   polynomial,
   verifyRegular,
   verifySpinComponent,
 } from './verify-spin-values.ts';
+import { canonicalUnitaryPolynomial } from './verify-unitary-values.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
 export const splitSOValueCases = [
   [8, 0],
@@ -20,7 +22,10 @@ export const splitSOValueCases = [
   [8, 5],
 ] as const;
 
-export function verifySplitSOInventory(api: FixtureAPI, fixture: OracleFixtureMap['split-so-values.json']) {
+export function verifySplitSOInventory(
+  api: FixtureAPI,
+  fixture: OracleFixtureMap['split-so-values.json'],
+) {
   assert.equal(fixture.schema, 'chevie-split-so-values-v1');
   assert.equal(fixture.source.revision, forkRevision);
   assert.equal(fixture.source.url, forkUrl);
@@ -36,7 +41,7 @@ export function verifySplitSOInventory(api: FixtureAPI, fixture: OracleFixtureMa
   // The four views repeat literal polynomials in the fixed (1,i) basis.
   // Reuse exact normalization within this pass, while comparing every cell.
   // A new pass rebuilds the cache so subsequent fixture mutations are rechecked.
-  const normalized = new Map();
+  const normalized = new Map<string, ReturnType<typeof canonicalUnitaryPolynomial>>();
 
   for (const entry of fixture.cases) {
     assert.equal(entry.family, 'so');
@@ -71,7 +76,11 @@ export function verifySplitSOInventory(api: FixtureAPI, fixture: OracleFixtureMa
 }
 
 /** Complete coefficient comparisons; component-character inversion supplies the local-system basis. */
-export function verifySplitSOCase(api: FixtureAPI, entry: OracleFixtureMap['split-so-values.json']['cases'][number], kind: ValueKind) {
+export function verifySplitSOCase(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['split-so-values.json']['cases'][number],
+  kind: ValueKind,
+) {
   const group = api.rootdatum('so', entry.dimension);
   const uc = api.unipotentClasses(group, entry.characteristic);
   assert.deepEqual(group.simpleroots, entry.simpleRoots);
@@ -108,18 +117,22 @@ export function verifySplitSOCase(api: FixtureAPI, entry: OracleFixtureMap['spli
   assert.deepEqual(uc.rationalClassNames, entry.columnNames);
   assert.deepEqual(
     entry.localSystems.map(
-      ([c, chi]) => uc.classes[c].name + '^(' + uc.classes[c].componentCharacterNames[chi] + ')',
+      ([c, chi]) =>
+        uc.classes[c].name +
+        '^(' +
+        requiredFixture(uc.classes[c].componentCharacterNames)[chi] +
+        ')',
     ),
     entry.localSystemNames,
   );
-  let method = api.unipotentValues;
+  let method: FixtureAPI['greenTable'] | FixtureAPI['unipotentValues'] = api.unipotentValues;
 
   if (kind === 'green') {
     method = api.greenTable;
   }
 
   const table = method(uc);
-  const canonical = (p) => canonicalUnitaryPolynomial(api, p, entry);
+  const canonical = (p: HalfPolynomial) => canonicalUnitaryPolynomial(api, p, entry);
   assert.equal(table.uc, uc);
   assert.deepEqual(table.rowNames, entry[`${kind}RowNames` as const]);
   assert.deepEqual(table.columnNames, entry.columnNames);
@@ -137,17 +150,17 @@ export function verifySplitSOCase(api: FixtureAPI, entry: OracleFixtureMap['spli
     );
   } else {
     assert.deepEqual(
-      table.rowSymbols.map((s) => s.toJSON()),
+      requiredFixture(table.rowSymbols).map((s) => s.toJSON()),
       entry.unipotentSymbols,
     );
     assert.deepEqual(
-      table.rowSymbols.map((s) => s.degeneracy ?? null),
+      requiredFixture(table.rowSymbols).map((s) => s.degeneracy ?? null),
       entry.symbolDegeneracies,
     );
   }
 
   const actual = table.scalar.map((row) => row.map(canonical));
-  const localKey = 'local' + kind[0].toUpperCase() + kind.slice(1);
+  const localKey = localValueKey(kind);
   assert.deepEqual(actual, entry[kind]);
   assert.deepEqual(localColumns(api, table, entry), entry[localKey]);
   assert.deepEqual(table.cardClass.map(canonical), entry.classSizes);
@@ -257,12 +270,12 @@ export function verifySplitSOLiterature(api: FixtureAPI) {
   const { order, sizes } = so8LiteratureSizes(api);
   assert.equal(green.columnNames.length, 18);
   assert.equal(values.columnNames.length, 18);
-  const seen = new Map();
+  const seen = new Map<string, number>();
 
   for (const [j, [c]] of green.classes.entries()) {
     const name = green.uc.classes[c].name;
     const a = seen.get(name) ?? 0;
-    assert(sizes.get(name)[a].equals(green.cardClass[j]), name);
+    assert(requiredFixture(sizes.get(name))[a].equals(green.cardClass[j]), name);
     seen.set(name, a + 1);
   }
 
@@ -282,7 +295,7 @@ export function verifySplitSOLiterature(api: FixtureAPI) {
   // This cancels q^d=q^-2 in the norm for the regular cuspidal D2 pair.
   // The torus orders and Weyl centralizers below follow directly from signed cycles.
   for (const i of block) {
-    const [positive, negative] = green.rowBipartitions[i];
+    const [positive, negative] = requiredFixture(green.rowBipartitions)[i];
     let torus = one;
     let centralizer = 1;
 
@@ -290,7 +303,7 @@ export function verifySplitSOLiterature(api: FixtureAPI) {
       [positive, 1],
       [negative, -1],
     ] as const) {
-      const counts = new Map();
+      const counts = new Map<number, number>();
       for (const k of parts) {
         torus = torus.mul(q.pow(k).sub(api.LaurentPolynomial.of(sign)));
         const m = (counts.get(k) ?? 0) + 1;
@@ -302,11 +315,15 @@ export function verifySplitSOLiterature(api: FixtureAPI) {
     for (const k of block) {
       let product = zero;
       for (const j of green.classes.keys()) {
-        const expectedSize = sizes.get(green.uc.classes[green.classes[j][0]].name)[
+        const expectedSize = requiredFixture(sizes.get(green.uc.classes[green.classes[j][0]].name))[
           green.classes[j][1]
         ];
         const doubledSize = expectedSize.numerator.mul(2n / expectedSize.denominator);
-        product = product.add(green.scalar[i][j].mul(green.scalar[k][j]).mul(doubledSize));
+        product = product.add(
+          integralPolynomial(api, green.scalar[i][j])
+            .mul(integralPolynomial(api, green.scalar[k][j]))
+            .mul(doubledSize),
+        );
       }
       let expected = zero;
       if (i === k) {
@@ -337,7 +354,7 @@ export function verifySplitSOLiterature(api: FixtureAPI) {
   // Malle–Rotilio §2.1 equation (1); regular values are all 1.
   const pPrime = order.divExact(q.pow(12));
   for (let i = 0; i < 13; i++) {
-    const [positive, negative] = green.rowBipartitions[i];
+    const [positive, negative] = requiredFixture(green.rowBipartitions)[i];
     let torus = one;
     for (const k of positive) {
       torus = torus.mul(q.pow(k).sub(one));

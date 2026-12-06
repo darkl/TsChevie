@@ -1,10 +1,10 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import assert from 'node:assert/strict';
+import type { RootOfUnity } from '../../src/index.js';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { halfSpinInput } from './verify-half-spin-values.ts';
-import { verifyICCDFamilyInventory, verifyICCClassicalSeries } from './verify-icc-d.ts';
+import { verifyICCClassicalSeries, verifyICCDFamilyInventory } from './verify-icc-d.ts';
 
 export function iccHalfSpinTwistedCases() {
   const cases = [];
@@ -21,8 +21,9 @@ export function iccHalfSpinTwistedCases() {
   return cases;
 }
 
-const dot = (a, b) => a.reduce((sum, x, i) => sum + x * b[i], 0);
-function phaseSign(value) {
+const dot = (a: readonly number[], b: readonly number[]): number =>
+  a.reduce((sum, x, i) => sum + x * b[i], 0);
+function phaseSign(value: RootOfUnity) {
   if (value.order === 1) {
     assert.equal(value.exponent, 0);
     return 1;
@@ -31,7 +32,9 @@ function phaseSign(value) {
   return -1;
 }
 
-export function verifyICCHalfSpinTwistedInventory(fixture: OracleFixtureMap['icc-half-spin-twisted.json']) {
+export function verifyICCHalfSpinTwistedInventory(
+  fixture: OracleFixtureMap['icc-half-spin-twisted.json'],
+) {
   assert.deepEqual(
     fixture.cases.map((c) => [c.orientation, c.characteristic, c.constructorField]),
     iccHalfSpinTwistedCases(),
@@ -55,7 +58,7 @@ export function verifyICCHalfSpinTwistedInventory(fixture: OracleFixtureMap['icc
       p.map((i) => c.simpleCoroots[i]),
     );
     assert.deepEqual(t.frobenius, c.F);
-    const inverse = Array(4);
+    const inverse = Array<number>(4);
     for (const [source, input] of p.entries()) {
       inverse[input] = source;
     }
@@ -98,7 +101,7 @@ export function verifyICCHalfSpinTwistedInventory(fixture: OracleFixtureMap['icc
     for (const s of c.series) {
       const sourceSigns = s.sourceCentralCharacter.map(phaseSign);
       const inputSigns = center.inputGeneratorWords.map((word) =>
-        sourceSigns.reduce((product, sign, j) => product * sign ** word[j], 1),
+        sourceSigns.reduce<number>((product, sign, j) => product * sign ** word[j], 1),
       );
       assert.deepEqual(s.centralCharacter.map(phaseSign), inputSigns);
       assert.equal(inputSigns[0] ** a * inputSigns[1] ** b, 1);
@@ -132,7 +135,66 @@ export function verifyICCHalfSpinTwistedInventory(fixture: OracleFixtureMap['icc
   }
 }
 
-export function verifyICCHalfSpinTwistedSeries(api: FixtureAPI, entry: OracleFixtureMap['icc-half-spin-twisted.json']['cases'][number], series: ({ L: Array<Array<Array<[number, string, string]>>>; blocks: Array<Array<number>>; centralCharacter: Array<{ "exponent": number; "order": number; }>; columnNames: Array<string>; dimBu: Array<number>; faithful: false; levi: Array<number>; localSystems: Array<[number, number]>; omega: Array<Array<Array<[number, string, string]>>>; quotientLocalSystems: Array<Array<number>>; relativeCartan: Array<Array<number>>; relativeFrobenius: Array<number>; relativeRank: number; rowNames: Array<string>; scalar: Array<Array<Array<[number, string, string]>>>; series: number; seriesCount: number; sourceCentralCharacter: Array<{ "exponent": number; "order": number; }>; sourceLocalSystems: Array<Array<number>>; sourceRowNames: Array<string>; specializations: Array<{ "L": Array<Array<string>>; "fieldSize": number; "omega": Array<Array<string>>; "scalar": Array<Array<string>>; }>; } | { L: Array<Array<Array<[number, string, string]>>>; blocks: Array<Array<number>>; centralCharacter: Array<{ "exponent": number; "order": number; }>; columnNames: Array<string>; dimBu: Array<number>; faithful: true; levi: Array<number>; localSystems: Array<[number, number]>; omega: Array<Array<Array<[number, string, string]>>>; relativeCartan: Array<Array<number>>; relativeFrobenius: Array<number>; relativeRank: number; rowNames: Array<string>; scalar: Array<Array<Array<[number, string, string]>>>; series: number; seriesCount: number; sourceCentralCharacter: Array<{ "exponent": number; "order": number; }>; sourceLocalSystems: Array<Array<number>>; sourceRowNames: Array<string>; specializations: Array<{ "L": Array<Array<string>>; "fieldSize": number; "omega": Array<Array<string>>; "scalar": Array<Array<string>>; }>; })) {
+export function verifyICCHalfSpinTwistedSeries(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['icc-half-spin-twisted.json']['cases'][number],
+  series:
+    | {
+        L: Array<Array<Array<[number, string, string]>>>;
+        blocks: Array<Array<number>>;
+        centralCharacter: Array<{ exponent: number; order: number }>;
+        columnNames: Array<string>;
+        dimBu: Array<number>;
+        faithful: false;
+        levi: Array<number>;
+        localSystems: Array<[number, number]>;
+        omega: Array<Array<Array<[number, string, string]>>>;
+        quotientLocalSystems: Array<Array<number>>;
+        relativeCartan: Array<Array<number>>;
+        relativeFrobenius: Array<number>;
+        relativeRank: number;
+        rowNames: Array<string>;
+        scalar: Array<Array<Array<[number, string, string]>>>;
+        series: number;
+        seriesCount: number;
+        sourceCentralCharacter: Array<{ exponent: number; order: number }>;
+        sourceLocalSystems: Array<Array<number>>;
+        sourceRowNames: Array<string>;
+        specializations: Array<{
+          L: Array<Array<string>>;
+          fieldSize: number;
+          omega: Array<Array<string>>;
+          scalar: Array<Array<string>>;
+        }>;
+      }
+    | {
+        L: Array<Array<Array<[number, string, string]>>>;
+        blocks: Array<Array<number>>;
+        centralCharacter: Array<{ exponent: number; order: number }>;
+        columnNames: Array<string>;
+        dimBu: Array<number>;
+        faithful: true;
+        levi: Array<number>;
+        localSystems: Array<[number, number]>;
+        omega: Array<Array<Array<[number, string, string]>>>;
+        relativeCartan: Array<Array<number>>;
+        relativeFrobenius: Array<number>;
+        relativeRank: number;
+        rowNames: Array<string>;
+        scalar: Array<Array<Array<[number, string, string]>>>;
+        series: number;
+        seriesCount: number;
+        sourceCentralCharacter: Array<{ exponent: number; order: number }>;
+        sourceLocalSystems: Array<Array<number>>;
+        sourceRowNames: Array<string>;
+        specializations: Array<{
+          L: Array<Array<string>>;
+          fieldSize: number;
+          omega: Array<Array<string>>;
+          scalar: Array<Array<string>>;
+        }>;
+      },
+) {
   const input = halfSpinInput(api, entry);
   const t = entry.rootFrameTransport;
   const normalized = new api.RootDatum(t.normalizedRoots, t.normalizedCoroots);
@@ -145,7 +207,10 @@ export function verifyICCHalfSpinTwistedSeries(api: FixtureAPI, entry: OracleFix
 }
 
 export function verifyICCHalfSpinTwistedFixtures(api: FixtureAPI) {
-  const fixture = readFixture('icc-half-spin-twisted.json', new URL('./oracles/icc-half-spin-twisted.json', import.meta.url));
+  const fixture = readFixture(
+    'icc-half-spin-twisted.json',
+    new URL('./oracles/icc-half-spin-twisted.json', import.meta.url),
+  );
   verifyICCHalfSpinTwistedInventory(fixture);
   const counts = { cases: 0, series: 0, polynomials: 0, coefficients: 0, numericEntries: 0 };
   for (const c of fixture.cases) {

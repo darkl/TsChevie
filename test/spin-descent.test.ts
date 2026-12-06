@@ -1,15 +1,12 @@
-import {requiredFixture} from './fixtures/FixtureIO.ts';
-import type { OracleFixtureMap } from './fixtures/OracleFixtureTypes.ts';
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
+import { expect, it } from 'vitest';
+import { IntegerLattice } from '../src/algebra/IntegerLattice.js';
 import * as api from '../src/index.js';
+import { RootDatum, rootdatum, unipotentClasses } from '../src/index.js';
+import { readFixture, requiredFixture } from './fixtures/FixtureIO.ts';
 import {
   verifySpinDescentCase,
   verifySpinDescentInventory,
 } from './fixtures/verify-spin-descent.ts';
-import { expect, it } from 'vitest';
-import { RootDatum, rootdatum, unipotentClasses } from '../src/index.js';
-import { IntegerLattice } from '../src/algebra/IntegerLattice.js';
 
 it('distinguishes the centers of the two nonabelian order-16 Spin controls', () => {
   for (const [dimension, partition, center] of [
@@ -287,7 +284,10 @@ it('preserves descent under lattice shears and distinguishes half-spin very-even
   }
 });
 
-const fixture = readFixture('spin-descent.json', new URL('./fixtures/oracles/spin-descent.json', import.meta.url));
+const fixture = readFixture(
+  'spin-descent.json',
+  new URL('./fixtures/oracles/spin-descent.json', import.meta.url),
+);
 
 it('pins the complete Spin descent oracle matrix with explicit discrepancy counts', () => {
   verifySpinDescentInventory(fixture);
@@ -371,10 +371,13 @@ it('keeps the Spin15 quaternion component distinct from the source dihedral diag
     expect(cliffordMultiply(word ^ 1n, word ^ 1n)).toBe(1n);
   }
 
-  const metadata = readFixture('spin-b-class-metadata.json', new URL('./fixtures/oracles/spin-b-class-metadata.json', import.meta.url));
-  const entry = requiredFixture(metadata.cases.find(
-    (c) => c.family === 'spin' && c.dimension === 15 && c.characteristic === 0,
-  ));
+  const metadata = readFixture(
+    'spin-b-class-metadata.json',
+    new URL('./fixtures/oracles/spin-b-class-metadata.json', import.meta.url),
+  );
+  const entry = requiredFixture(
+    metadata.cases.find((c) => c.family === 'spin' && c.dimension === 15 && c.characteristic === 0),
+  );
   const support = entry.classes.findIndex((c) => c.partition.join(',') === '9,5,1');
   expect(entry.referenceDiagnostics[support].elementOrders).toEqual([
     [1, 1],

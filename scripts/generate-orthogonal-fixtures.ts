@@ -1,16 +1,21 @@
+import { oracleHeaders, oracleRecords } from '../test/fixtures/FixtureIO.ts';
 // Explicit pinned Julia export/import; ordinary tests read committed JSON only.
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { repository, run } from './package-consumer.ts';
 import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
+import { repository, run } from './package-consumer.ts';
 const from = process.argv.indexOf('--from');
 let output;
-if (from >= 0) output = await readFile(process.argv[from + 1], 'utf8');
-else {
+if (from >= 0) {
+  output = await readFile(process.argv[from + 1], 'utf8');
+} else {
   const project = process.env.CHEVIE_JULIA_PROJECT;
-  if (!project) throw new Error('Set CHEVIE_JULIA_PROJECT or use --from');
-  if (run('git', ['rev-parse', 'HEAD'], { cwd: project }).trim() !== forkRevision)
+  if (!project) {
+    throw new Error('Set CHEVIE_JULIA_PROJECT or use --from');
+  }
+  if (run('git', ['rev-parse', 'HEAD'], { cwd: project }).trim() !== forkRevision) {
     throw new Error('Unexpected reference revision');
+  }
   output = run(
     process.env.JULIA ?? 'julia',
     [
@@ -23,17 +28,22 @@ else {
 }
 const lines = output.split(/\r?\n/),
   header = lines.find((s) => s.startsWith('TSCHEVIE_ODD_ORTHOGONAL_SOURCE '));
-const source = header && JSON.parse(header.slice('TSCHEVIE_ODD_ORTHOGONAL_SOURCE '.length));
-if (source?.revision !== forkRevision || source?.schema !== 'chevie-odd-orthogonal-classes-v1')
+const [source] = oracleHeaders(
+  'odd-orthogonal-classes.json',
+  lines,
+  'TSCHEVIE_ODD_ORTHOGONAL_SOURCE ',
+);
+if (source?.revision !== forkRevision || source?.schema !== 'chevie-odd-orthogonal-classes-v1') {
   throw new Error('Missing pinned oracle provenance');
+}
 for (const [prefix, file, count, status] of [
   ['TSCHEVIE_ODD_ORTHOGONAL ', 'odd-orthogonal-classes.json', 55, 'parity'],
   ['TSCHEVIE_ODD_ISOGENY_INVENTORY ', 'odd-isogeny-inventory.json', 10, 'reference-only'],
 ] as const) {
-  const cases = lines
-    .filter((s) => s.startsWith(prefix))
-    .map((s) => JSON.parse(s.slice(prefix.length)));
-  if (cases.length !== count) throw new Error(`Expected ${count} ${file} cases`);
+  const cases = oracleRecords(file, 'cases', lines, prefix);
+  if (cases.length !== count) {
+    throw new Error(`Expected ${count} ${file} cases`);
+  }
   const metadata = {
     schema: source.schema,
     status,

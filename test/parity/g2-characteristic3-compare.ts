@@ -1,24 +1,27 @@
+import type { CubicCoordinate, RawValue } from './ParityInput.ts';
+import { readG2CubicOracle, requirePolynomial } from './ParityInput.ts';
 // The small characteristic-3 expectations follow MIT Chevie.jl src/Ucl.jl.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import {
-  Rational,
   Cyclotomic3,
-  CyclotomicLaurentPolynomial,
-  rootdatum,
-  greenTable,
-  unipotentValues,
   cyclotomicGreenTable,
+  CyclotomicLaurentPolynomial,
   cyclotomicUnipotentValues,
+  greenTable,
+  Rational,
+  rootdatum,
   unipotentClasses,
-  type CyclotomicPolynomialInput,
+  unipotentValues,
 } from 'tschevie';
 
-const records = JSON.parse(readFileSync(process.argv[2], 'utf8'));
-const generic = records.find((row: { fieldSize: string; }) => row.fieldSize === 'symbolic');
+const records = readG2CubicOracle(process.argv[2]);
+const generic = records.find((row: { fieldSize: string }) => row.fieldSize === 'symbolic');
 assert(generic);
-assert.equal(records.filter((row: { fieldSize: string; }) => row.fieldSize === 'symbolic').length, 1);
+assert.equal(
+  records.filter((row: { fieldSize: string }) => row.fieldSize === 'symbolic').length,
+  1,
+);
 const expectedClasses = [
   [0, 0],
   [1, 0],
@@ -49,7 +52,7 @@ const expectedGeometry = [
   ['G_2', 12, 0, 3],
   ['(\\tilde A_1)_3', 6, 3, 1],
 ] as const;
-function fraction(value) {
+function fraction(value: string) {
   const [n, d = '1'] = value.split('/');
   const result = new Rational(BigInt(n), BigInt(d));
   assert.equal(result.toString(), value, 'Canonical exact rational coordinate');
@@ -57,7 +60,8 @@ function fraction(value) {
 }
 // Verify each coordinate's specialization independently with public rational arithmetic.
 // The coordinate calculation is independent of the cyclotomic polynomial evaluation.
-function evaluate(poly, q: (bigint)) {
+function evaluate(value: RawValue<CubicCoordinate>, q: bigint) {
+  const poly = requirePolynomial(value);
   assert(Number.isSafeInteger(poly.valuation));
   let a = new Rational(0),
     b = new Rational(0);
@@ -75,20 +79,28 @@ function evaluate(poly, q: (bigint)) {
   }
   return { a: a.toString(), b: b.toString() };
 }
-const lift = (p) =>
-  new CyclotomicLaurentPolynomial(
+const lift = (value: RawValue<CubicCoordinate>): CyclotomicLaurentPolynomial => {
+  const p = requirePolynomial(value);
+  return new CyclotomicLaurentPolynomial(
     p.coefficients.map((c) => new Cyclotomic3(fraction(c.a), fraction(c.b))),
     p.valuation,
   );
+};
 const lifted = {
   green: generic.green.map((row) => row.map(lift)),
   unipotent: generic.unipotent.map((row) => row.map(lift)),
   classSizes: generic.classSizes.map(lift),
 };
-for (const kind of ['green', 'unipotent'] as const)
-  for (let i = 0; i < generic[kind].length; i++)
-    for (let j = 0; j < 9; j++) assert.deepEqual(lifted[kind][i][j].toJSON(), generic[kind][i][j]);
-for (let j = 0; j < 9; j++) assert.deepEqual(lifted.classSizes[j].toJSON(), generic.classSizes[j]);
+for (const kind of ['green', 'unipotent'] as const) {
+  for (let i = 0; i < generic[kind].length; i++) {
+    for (let j = 0; j < 9; j++) {
+      assert.deepEqual(lifted[kind][i][j].toJSON(), generic[kind][i][j]);
+    }
+  }
+}
+for (let j = 0; j < 9; j++) {
+  assert.deepEqual(lifted.classSizes[j].toJSON(), generic.classSizes[j]);
+}
 let entries = 0,
   specializations = 0;
 const G = rootdatum('G2');
@@ -108,7 +120,7 @@ assert.deepEqual(
     dimBu,
     componentGroupOrder,
   })),
-  generic.geometricClasses.map((c: { name: string; }) => ({ ...c, name: canonical(c.name) })),
+  generic.geometricClasses.map((c: { name: string }) => ({ ...c, name: canonical(c.name) })),
 );
 comparisons++;
 const symbolicTables = {
@@ -160,7 +172,12 @@ for (const row of records) {
     ['green', cyclotomicGreenTable],
     ['unipotent', cyclotomicUnipotentValues],
   ] as const) {
-    const table = symbolic ? symbolicTables[kind] : entryPoint(G, BigInt(row.fieldSize));
+    let table;
+    if (symbolic) {
+      table = symbolicTables[kind];
+    } else {
+      table = entryPoint(G, BigInt(row.fieldSize));
+    }
     assert.deepEqual(table.classes, row.classes, `${kind}: rational class indices`);
     assert.deepEqual(
       table.columnNames,
@@ -172,9 +189,15 @@ for (const row of records) {
       row[kind],
       `${kind}, q=${row.fieldSize}: all entries`,
     );
-    const sizes = symbolic
-      ? table.cardClass.map((p: CyclotomicPolynomialInput) => CyclotomicLaurentPolynomial.of(p).toJSON())
-      : table.cardClass.map((n) => ({ a: String(n), b: '0' }));
+    let sizes;
+    if (symbolic) {
+      sizes = table.cardClass.map((p) => {
+        assert(typeof p !== 'bigint');
+        return CyclotomicLaurentPolynomial.of(p).toJSON();
+      });
+    } else {
+      sizes = table.cardClass.map((n) => ({ a: String(n), b: '0' }));
+    }
     assert.deepEqual(sizes, row.classSizes, `${kind}: class sizes`);
     assert.equal(table.qMod3, undefined);
     comparisons += 5;
@@ -183,15 +206,18 @@ for (const row of records) {
       const specialized = symbolicTables[kind].specialize(BigInt(row.fieldSize));
       assert.deepEqual(direct, table);
       assert.deepEqual(specialized, table);
+      assert('characteristic' in table);
       assert.equal(table.characteristic, 3);
       assert.equal(table.fieldSize, BigInt(row.fieldSize));
       comparisons += 4;
     }
   }
-  if (symbolic) continue;
+  if (symbolic) {
+    continue;
+  }
   const q = BigInt(row.fieldSize);
   for (const kind of ['green', 'unipotent'] as const) {
-    for (let i = 0; i < row[kind].length; i++)
+    for (let i = 0; i < row[kind].length; i++) {
       for (let j = 0; j < 9; j++) {
         assert.deepEqual(
           row[kind][i][j],
@@ -201,6 +227,7 @@ for (const row of records) {
         assert.deepEqual(lifted[kind][i][j].evaluate(q).toJSON(), row[kind][i][j]);
         specializations++;
       }
+    }
   }
   for (let j = 0; j < 9; j++) {
     assert.deepEqual(row.classSizes[j], evaluate(generic.classSizes[j], q));
@@ -231,8 +258,9 @@ for (const row of records) {
   assert.deepEqual(row.green[7][7], { a: String(-q), b: String(-q) });
   assert.deepEqual(row.unipotent[8][6], { a: String((-2n * q) / 3n), b: String(-q) });
   assert.deepEqual(row.unipotent[8][7], { a: String(q / 3n), b: String(q) });
-  for (const table of [greenTable, unipotentValues])
+  for (const table of [greenTable, unipotentValues]) {
     assert.throws(() => table(G, q), /cyclotomicGreenTable.*cyclotomicUnipotentValues/);
+  }
 }
 assert.throws(() => greenTable(uc), /cyclotomicGreenTable/);
 assert.throws(() => unipotentValues(uc), /cyclotomicUnipotentValues/);

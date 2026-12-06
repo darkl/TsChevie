@@ -1,21 +1,23 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
+import { blockDiagonal, identity } from '../src/algebra/Matrix.js';
 import * as api from '../src/index.js';
+import { evenSignedParameters } from '../src/unipotent/classical/characters/ClassicalSymbols.js';
 import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import * as icc from '../src/unipotent/green/ICCTable.js';
-import { identity, blockDiagonal } from '../src/algebra/Matrix.js';
-import { evenSignedParameters } from '../src/unipotent/classical/characters/ClassicalSymbols.js';
+import { symbolBipartition } from '../src/unipotent/levi/shared/ClassicalLeviCharacters.js';
 import {
   evenSignedClassWord,
   evenSignedWordClass,
 } from '../src/unipotent/type-d/EvenSignedWords.js';
-import { symbolBipartition } from '../src/unipotent/levi/shared/ClassicalLeviCharacters.js';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import {
   verifyDHarishChandraCase,
   verifyDHarishChandraInventory,
 } from './fixtures/verify-harish-chandra-d.ts';
-const fixture = readFixture('harish-chandra-d.json', new URL('./fixtures/oracles/harish-chandra-d.json', import.meta.url));
+const fixture = readFixture(
+  'harish-chandra-d.json',
+  new URL('./fixtures/oracles/harish-chandra-d.json', import.meta.url),
+);
 it('pins exact D Harish-Chandra matrices and fork/degenerate conventions', () =>
   verifyDHarishChandraInventory(fixture));
 for (const c of fixture.cases) {

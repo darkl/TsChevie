@@ -1,8 +1,8 @@
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
+import * as signed from '../src/unipotent/classical/characters/SignedCharacters.js';
 import * as springer from '../src/unipotent/green/SpringerGreen.js';
 import * as typeA from '../src/unipotent/type-a/TypeAValues.js';
-import * as signed from '../src/unipotent/classical/characters/SignedCharacters.js';
 
 it('keeps geometric and rational-class queries independent of Weyl tables and Green factors', () => {
   const blocks = vi.spyOn(springer, 'springerGreenBlock');

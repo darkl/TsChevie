@@ -1,28 +1,47 @@
-import type { FixtureAPI } from './FixtureAPI.ts';
 import assert from 'node:assert/strict';
+import type {
+  HarishChandraTable,
+  LaurentPolynomial,
+  LusztigTable,
+  RootDatum,
+  RootDatumCoset,
+} from '../../src/index.js';
+import type { CanonicalTerm } from './canonical.ts';
 import { canonicalPolynomial } from './canonical.ts';
+import { canonicalParameter } from './CharacterParameters.ts';
+import type { FixtureAPI } from './FixtureAPI.ts';
+import type { ComparisonCounts, MergedOracleRecord } from './FixtureTypes.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { productTuples } from './verify-products.ts';
-
-function canonicalParameter(parameter) {
-  if (parameter.kind === 'symbol') {
-    const result = { kind: 'symbol', symbol: parameter.symbol.toJSON() };
-
-    if (parameter.symbol.degeneracy !== undefined) {
-      result.degeneracy = parameter.symbol.degeneracy;
-    }
-
-    return result;
-  }
-
-  if (parameter.kind === 'product') {
-    return { kind: 'product', factors: parameter.factors.map(canonicalParameter) };
-  }
-
-  return parameter;
+type LeviFixtureCase = MergedOracleRecord<
+  OracleFixtureMap[
+    | 'lusztig-triality-a2.json'
+    | 'harish-chandra-triality.json'
+    | 'lusztig-triality.json'
+    | 'harish-chandra-twisted-d.json'
+    | 'lusztig-twisted-d.json']['cases'][number]
+>;
+interface LeviComparison {
+  readonly group: RootDatum;
+  readonly input: RootDatumCoset;
+  readonly table: HarishChandraTable | LusztigTable;
+  readonly restriction: HarishChandraTable | LusztigTable;
+  readonly index: LaurentPolynomial;
+  readonly expectedIndex: readonly CanonicalTerm[];
+}
+interface CharacterPhase {
+  readonly a: number;
+  readonly A: number;
+  readonly frobeniusEigenvalue: { readonly order: number; readonly exponent: number };
 }
 
 /** Complete exact matrices, labels and metadata for HC and rational-Levi maps. */
-export function verifyLeviData(api: FixtureAPI, c, { group, input, table, restriction, index, expectedIndex }) {
+export function verifyLeviData(
+  api: FixtureAPI,
+  c: LeviFixtureCase,
+  { group, input, table, restriction, index, expectedIndex }: LeviComparison,
+): ComparisonCounts {
+  assert(table.leviCoset !== undefined && restriction.leviCoset !== undefined);
   const tuples = productTuples(c.factorCharacters.map((f) => f.length));
   const parameters = tuples.map((t) => t.map((j, i) => c.factorCharacters[i][j].parameter));
   const order = parameters.map((p) =>
@@ -69,7 +88,10 @@ export function verifyLeviData(api: FixtureAPI, c, { group, input, table, restri
   assert.deepEqual(restriction.rowNames, table.columnNames);
   assert.deepEqual(restriction.columnNames, table.rowNames);
   assert.deepEqual(
-    table.sourceCharacters.map((x) => x.parameter.factors.map(canonicalParameter)),
+    table.sourceCharacters.map((x) => {
+      assert(x.parameter.kind === 'product');
+      return x.parameter.factors.map(canonicalParameter);
+    }),
     parameters,
   );
   assert.deepEqual(
@@ -92,9 +114,9 @@ export function verifyLeviData(api: FixtureAPI, c, { group, input, table, restri
       c.groupCharacters.map((x) => x[field]),
     );
   }
-  const phase = (x) =>
+  const phase = (x: CharacterPhase) =>
     api.CyclotomicNumber.rootOfUnity(x.frobeniusEigenvalue.order, x.frobeniusEigenvalue.exponent);
-  const metadata = (x) => [x.a, x.A, phase(x).toCanonical(24)];
+  const metadata = (x: CharacterPhase) => [x.a, x.A, phase(x).toCanonical(24)];
   assert.deepEqual(
     table.sourceCharacters.map(metadata),
     tuples.map((t) => {
@@ -143,7 +165,8 @@ export function verifyLeviData(api: FixtureAPI, c, { group, input, table, restri
   }
   const a = table.sourceCharacters.map((_, i) => BigInt((i % 3) - 1));
   const b = table.targetCharacters.map((_, i) => BigInt((i % 5) - 2));
-  const dot = (x, y) => x.reduce((s, v, i) => s + v * y[i], 0n);
+  const dot = (x: readonly bigint[], y: readonly bigint[]): bigint =>
+    x.reduce((s, v, i) => s + v * y[i], 0n);
   assert.equal(dot(table.apply(a), b), dot(a, restriction.apply(b)));
   assert(Object.isFrozen(table) && Object.isFrozen(table.scalar));
   assert(table.scalar.every(Object.isFrozen));

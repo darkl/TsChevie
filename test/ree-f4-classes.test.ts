@@ -1,17 +1,19 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
-import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import { F4UnipotentFamily } from '../src/unipotent/exceptional/F4Provider.js';
 import { ReeF4UnipotentFamily } from '../src/unipotent/exceptional/ReeF4Provider.js';
+import * as kernel from '../src/unipotent/green/GreenKernel.js';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import {
-  verifyReeF4Inventory,
-  verifyReeF4Frobenius,
   verifyReeF4Classes,
+  verifyReeF4Frobenius,
   verifyReeF4Fusion,
+  verifyReeF4Inventory,
 } from './fixtures/verify-ree-f4-classes.ts';
-const fixture = readFixture('ree-f4-class-metadata.json', new URL('./fixtures/oracles/ree-f4-class-metadata.json', import.meta.url));
+const fixture = readFixture(
+  'ree-f4-class-metadata.json',
+  new URL('./fixtures/oracles/ree-f4-class-metadata.json', import.meta.url),
+);
 it('pins exact Ree F4 metadata and integral pullbacks from the public Julia reference', () =>
   verifyReeF4Inventory(fixture));
 for (const entry of fixture.cases) {

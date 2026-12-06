@@ -1,10 +1,9 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import assert from 'node:assert/strict';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { forkRevision, forkUrl } from './verify.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { verifyLeviData } from './verify-levi-data.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
 export function verifyTrialityLusztigInventory(fixture: OracleFixtureMap['lusztig-triality.json']) {
   assert.equal(fixture.schema, 'chevie-lusztig-triality-v1');
@@ -35,14 +34,17 @@ export function verifyTrialityLusztigInventory(fixture: OracleFixtureMap['luszti
   }
 }
 
-export function verifyTrialityLusztigCase(api: FixtureAPI, c: OracleFixtureMap['lusztig-triality.json']['cases'][number]) {
+export function verifyTrialityLusztigCase(
+  api: FixtureAPI,
+  c: OracleFixtureMap['lusztig-triality.json' | 'lusztig-triality-a2.json']['cases'][number],
+) {
   const group = new api.RootDatum(c.simpleRoots, c.simpleCoroots, { rank: c.rank });
   const input = new api.RootDatumCoset(group, c.F);
   const table = api.lusztigInduction(input, c.leviSimpleRoots, c.twistWord);
   const restriction = api.lusztigRestriction(input, c.leviSimpleRoots, c.twistWord);
   assert.deepEqual(table.twistWord, c.twistWord);
   let rank = 0;
-  let roots = [];
+  let roots: number[] = [];
 
   if (c.kind === 'full') {
     rank = 4;
@@ -62,7 +64,10 @@ export function verifyTrialityLusztigCase(api: FixtureAPI, c: OracleFixtureMap['
 }
 
 export function verifyTrialityLusztigFixtures(api: FixtureAPI) {
-  const fixture = readFixture('lusztig-triality.json', new URL('./oracles/lusztig-triality.json', import.meta.url));
+  const fixture = readFixture(
+    'lusztig-triality.json',
+    new URL('./oracles/lusztig-triality.json', import.meta.url),
+  );
   verifyTrialityLusztigInventory(fixture);
   const counts = { cases: 0, coefficients: 0, polynomials: 0 };
 

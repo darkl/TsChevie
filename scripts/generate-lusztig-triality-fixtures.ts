@@ -1,4 +1,4 @@
-import {checkedFixture, parseOracleHeader, parseOracleItem} from '../test/fixtures/FixtureIO.ts';
+import { checkedFixture, parseOracleHeader, parseOracleItem } from '../test/fixtures/FixtureIO.ts';
 // Explicit pinned Julia import; ordinary tests read committed exact coefficients.
 import { readFile, writeFile } from 'node:fs/promises';
 import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
@@ -10,15 +10,26 @@ if (from < 0) {
 
 const lines = (await readFile(process.argv[from + 1], 'utf8')).split(/\r?\n/);
 const header = lines.find((line) => line.startsWith('TSCHEVIE_LUSZTIG_TRIALITY_SOURCE '));
-if (header === undefined) { throw new Error('Missing Julia oracle header'); }
-const source = parseOracleHeader('lusztig-triality.json', header.slice('TSCHEVIE_LUSZTIG_TRIALITY_SOURCE '.length));
+if (header === undefined) {
+  throw new Error('Missing Julia oracle header');
+}
+const source = parseOracleHeader(
+  'lusztig-triality.json',
+  header.slice('TSCHEVIE_LUSZTIG_TRIALITY_SOURCE '.length),
+);
 if (source?.revision !== forkRevision || source.schema !== 'chevie-lusztig-triality-v1') {
   throw new Error('Missing pinned triality Lusztig oracle provenance');
 }
 
 const cases = lines
   .filter((line) => line.startsWith('TSCHEVIE_LUSZTIG_TRIALITY '))
-  .map((line) => parseOracleItem('lusztig-triality.json', 'cases', line.slice('TSCHEVIE_LUSZTIG_TRIALITY '.length)));
+  .map((line) =>
+    parseOracleItem(
+      'lusztig-triality.json',
+      'cases',
+      line.slice('TSCHEVIE_LUSZTIG_TRIALITY '.length),
+    ),
+  );
 if (cases.length !== 146) {
   throw new Error('Incomplete triality Lusztig export');
 }

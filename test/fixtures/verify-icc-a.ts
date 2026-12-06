@@ -1,16 +1,19 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
-import type { FixtureAPI } from './FixtureAPI.ts';
-import { readFixture } from './FixtureIO.ts';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { forkRevision, forkUrl } from './verify.ts';
+import type { ICCTableOptions, RootDatum, RootDatumCoset } from '../../src/index.js';
 import { canonicalPolynomial } from './canonical.ts';
+import type { FixtureAPI } from './FixtureAPI.ts';
+import { readFixture, requiredFixture } from './FixtureIO.ts';
+import type { ICCClassField, ICCReference, NamedDatumSpec } from './ICCReference.ts';
+import { projectClass } from './ICCReference.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import { forkRevision, forkUrl } from './verify.ts';
+type ACaseSpec = readonly [string, readonly number[], number];
 
-export function iccACases() {
-  const cases = [
+export function iccACases(): ACaseSpec[] {
+  const cases: ACaseSpec[] = [
     ['gl', [4], 0],
     ['pgl', [4], 0],
-  ] as const;
+  ];
   for (const n of [2, 3, 5, 6, 8, 9]) {
     for (const family of ['gl', 'pgl'] as const) {
       cases.push([family, [n], 0]);
@@ -38,9 +41,9 @@ export function iccACases() {
   ];
 }
 
-const identity = (n) =>
+const identity = (n: number): number[][] =>
   Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => Number(i === j)));
-export function iccAInput(api: FixtureAPI, entry: OracleFixtureMap['icc-a.json']['cases'][number]) {
+export function iccAInput(api: FixtureAPI, entry: NamedDatumSpec): RootDatum | RootDatumCoset {
   const [n, extra] = entry.parameters;
   if (entry.family === 'torus') {
     return api.torus(n);
@@ -52,7 +55,7 @@ export function iccAInput(api: FixtureAPI, entry: OracleFixtureMap['icc-a.json']
     );
   }
   if (['gl-torus', 'pgl-torus', 'pgl-torus-inverse'].includes(entry.family)) {
-    let base = 'pgl';
+    let base: 'pgl' | 'gl' = 'pgl';
     if (entry.family === 'gl-torus') {
       base = 'gl';
     }
@@ -88,7 +91,9 @@ export function iccAInput(api: FixtureAPI, entry: OracleFixtureMap['icc-a.json']
       ),
     );
   }
-  return api.rootdatum(entry.family, ...entry.parameters);
+  const result = api.rootdatum(entry.family, ...entry.parameters);
+  assert(!(result instanceof api.ReeFrobenius));
+  return result;
 }
 
 export function verifyICCAInventory(fixture: OracleFixtureMap['icc-a.json']) {
@@ -119,10 +124,13 @@ export function verifyICCAInventory(fixture: OracleFixtureMap['icc-a.json']) {
 
 export function verifyICCACase(
   api: FixtureAPI,
-  entry: OracleFixtureMap['icc-a.json']['cases'][number],
-  input = iccAInput(api, entry),
-  options = {},
-  classFields: (string[]),
+  entry: ICCReference,
+  input: RootDatum | RootDatumCoset = iccAInput(api, {
+    family: entry.family,
+    parameters: requiredFixture(entry.parameters),
+  }),
+  options: ICCTableOptions = {},
+  classFields: readonly ICCClassField[] | undefined = undefined,
 ) {
   assert.equal(typeof api.iccTable, 'function', 'ICC entry point is unavailable');
   const uc = api.unipotentClasses(input, entry.characteristic);
@@ -144,11 +152,11 @@ export function verifyICCACase(
     // Compare every recorded field; later component labels have their own
     // complete class-metadata oracle inventory.
     const recorded = t.uc.classes.map((c, i) =>
-      Object.fromEntries(Object.keys(entry.geometricClasses[i]).map((key) => [key, c[key]])),
+      projectClass(c, Object.keys(entry.geometricClasses[i]) as ICCClassField[]),
     );
     assert.deepEqual(recorded, entry.geometricClasses);
   } else {
-    const project = (c) => Object.fromEntries(classFields.map((key) => [key, c[key]]));
+    const project = (c: import('./ICCReference.ts').ICCClassRecord) => projectClass(c, classFields);
     assert.deepEqual(t.uc.classes.map(project), entry.geometricClasses.map(project));
   }
   for (const key of [

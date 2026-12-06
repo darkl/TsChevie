@@ -1,19 +1,20 @@
-import type { OracleFixtureMap } from './fixtures/OracleFixtureTypes.ts';
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
 import * as data from '../src/unipotent/classical/ClassicalBCData.js';
 import * as weyl from '../src/unipotent/classical/characters/SignedCharacters.js';
-import * as green from '../src/unipotent/green/SpringerGreen.js';
-import * as icc from '../src/unipotent/classical/springer/SpinICC.js';
 import { SpinUnipotentFamily } from '../src/unipotent/classical/isogeny/SpinProvider.js';
+import * as icc from '../src/unipotent/classical/springer/SpinICC.js';
+import * as green from '../src/unipotent/green/SpringerGreen.js';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import {
   verifySpinBClassCase,
   verifySpinBClassInventory,
 } from './fixtures/verify-spin-b-class-metadata.ts';
 
-const fixture = readFixture('spin-b-class-metadata.json', new URL('./fixtures/oracles/spin-b-class-metadata.json', import.meta.url));
+const fixture = readFixture(
+  'spin-b-class-metadata.json',
+  new URL('./fixtures/oracles/spin-b-class-metadata.json', import.meta.url),
+);
 
 it('pins complete exact Spin B class and Springer metadata and separate source diagnostics', () =>
   verifySpinBClassInventory(fixture));

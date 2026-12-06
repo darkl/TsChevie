@@ -1,12 +1,14 @@
 import { readFixture } from './fixtures/FixtureIO.ts';
 // Complete exact MIT Chevie.jl oracles; see the fixture source and generator metadata.
-import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
 import { verifyRankOneCase, verifyRankOneInventory } from './fixtures/verify-rank-one-values.ts';
 import { canonicalHalfPolynomial } from './fixtures/verify-symplectic-values.ts';
 
-const fixture = readFixture('rank-one-values.json', new URL('./fixtures/oracles/rank-one-values.json', import.meta.url));
+const fixture = readFixture(
+  'rank-one-values.json',
+  new URL('./fixtures/oracles/rank-one-values.json', import.meta.url),
+);
 
 it('pins the complete rank-one form and field inventory', () => verifyRankOneInventory(fixture));
 

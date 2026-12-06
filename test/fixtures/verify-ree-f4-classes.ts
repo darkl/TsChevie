@@ -1,8 +1,7 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
-import type { FixtureAPI } from './FixtureAPI.ts';
-import { readFixture } from './FixtureIO.ts';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import type { FixtureAPI } from './FixtureAPI.ts';
+import { readFixture, requiredFixture } from './FixtureIO.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { forkRevision, forkUrl } from './verify.ts';
 
 export function verifyReeF4Inventory(fixture: OracleFixtureMap['ree-f4-class-metadata.json']) {
@@ -48,15 +47,27 @@ export function verifyReeF4Inventory(fixture: OracleFixtureMap['ree-f4-class-met
   }
 }
 
-export function reeF4Input(api: FixtureAPI, entry: OracleFixtureMap['ree-f4-class-metadata.json']['cases'][number]) {
+export function reeF4Input(
+  api: FixtureAPI,
+  entry: Pick<
+    OracleFixtureMap['ree-f4-class-metadata.json']['cases'][number],
+    'simpleRoots' | 'simpleCoroots'
+  >,
+) {
   return new api.ReeFrobenius(new api.RootDatum(entry.simpleRoots, entry.simpleCoroots));
 }
 
-function multiply(a: (import('../../src/index.js').ReePullbackMatrix) | (bigint[][]), b: (import('../../src/index.js').ReePullbackMatrix) | (bigint[][])) {
+function multiply(
+  a: import('../../src/index.js').ReePullbackMatrix | bigint[][],
+  b: import('../../src/index.js').ReePullbackMatrix | bigint[][],
+) {
   return a.map((row) => b[0].map((_, j) => row.reduce((sum, x, i) => sum + x * b[i][j], 0n)));
 }
 
-export function verifyReeF4Frobenius(api: FixtureAPI, entry: OracleFixtureMap['ree-f4-class-metadata.json']['cases'][number]) {
+export function verifyReeF4Frobenius(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['ree-f4-class-metadata.json']['cases'][number],
+) {
   const f = reeF4Input(api, entry);
   assert.equal(f.characteristic, 2);
   assert.equal(f.twistOrder, 2);
@@ -85,7 +96,8 @@ export function verifyReeF4Frobenius(api: FixtureAPI, entry: OracleFixtureMap['r
       ),
     );
     for (const [i, s] of f.W.reflectionMatrices.entries()) {
-      const other = f.W.reflectionMatrices[f.simpleRootPermutation[i]];
+      const other: import('../../src/index.js').Matrix =
+        f.W.reflectionMatrices[f.simpleRootPermutation[i]];
       assert.deepEqual(
         multiply(
           s.map((row) => row.map(BigInt)),
@@ -135,7 +147,10 @@ export function verifyReeF4Frobenius(api: FixtureAPI, entry: OracleFixtureMap['r
   }
 }
 
-export function verifyReeF4Classes(api: FixtureAPI, entry: OracleFixtureMap['ree-f4-class-metadata.json']['cases'][number]) {
+export function verifyReeF4Classes(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['ree-f4-class-metadata.json']['cases'][number],
+) {
   const f = reeF4Input(api, entry);
   const uc = api.unipotentClasses(f);
   assert.equal(uc.group, f.W);
@@ -201,7 +216,7 @@ export function verifyReeF4Fusion(api: FixtureAPI) {
     assert.equal(uc.rationalClassesAt(Q).filter(([i]) => i === regular).length, 4);
     const A = uc.classes[c];
     assert.equal(A.componentGroupOrder, 8);
-    const centralizerFactors = A.componentFrobenius.twistedClassSizes.map((size) =>
+    const centralizerFactors = requiredFixture(A.componentFrobenius).twistedClassSizes.map((size) =>
       BigInt(8 / size),
     );
     assert.deepEqual(
@@ -232,7 +247,10 @@ export function verifyReeF4Fusion(api: FixtureAPI) {
 }
 
 export function verifyReeF4Fixtures(api: FixtureAPI) {
-  const fixture = readFixture('ree-f4-class-metadata.json', new URL('./oracles/ree-f4-class-metadata.json', import.meta.url));
+  const fixture = readFixture(
+    'ree-f4-class-metadata.json',
+    new URL('./oracles/ree-f4-class-metadata.json', import.meta.url),
+  );
   verifyReeF4Inventory(fixture);
   const counts = { cases: 0, classes: 0, rationalColumns: 0, fields: 0 };
   for (const entry of fixture.cases) {

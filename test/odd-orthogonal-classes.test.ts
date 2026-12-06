@@ -1,9 +1,11 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
-import { it, expect } from 'vitest';
+import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
-import { verifyOrthogonalInventory, verifyOrthogonalCase } from './fixtures/verify-orthogonal.ts';
-const fixture = readFixture('odd-orthogonal-classes.json', new URL('./fixtures/oracles/odd-orthogonal-classes.json', import.meta.url));
+import { readFixture } from './fixtures/FixtureIO.ts';
+import { verifyOrthogonalCase, verifyOrthogonalInventory } from './fixtures/verify-orthogonal.ts';
+const fixture = readFixture(
+  'odd-orthogonal-classes.json',
+  new URL('./fixtures/oracles/odd-orthogonal-classes.json', import.meta.url),
+);
 it('retains the complete odd-characteristic oracle matrix', () =>
   verifyOrthogonalInventory(fixture));
 for (const c of fixture.cases) {

@@ -1,11 +1,11 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import assert from 'node:assert/strict';
+import { canonicalPolynomial } from './canonical.ts';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { forkRevision, forkUrl } from './verify.ts';
-import { canonicalPolynomial } from './canonical.ts';
+import type { ICCClassField } from './ICCReference.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { verifyICCACase } from './verify-icc-a.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
 export function iccBCCases() {
   const cases = [];
@@ -46,7 +46,10 @@ export function iccBCCases() {
   ];
 }
 
-export function iccBCInput(api: FixtureAPI, entry: OracleFixtureMap['icc-bc.json']['cases'][number]) {
+export function iccBCInput(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['icc-bc.json']['cases'][number],
+) {
   const { family, dimension: n } = entry;
   if (family === 'sp-torus') {
     return api.rootdatum('sp', n).product(api.torus(1));
@@ -116,9 +119,42 @@ export function verifyICCBCInventory(fixture: OracleFixtureMap['icc-bc.json']) {
   }
 }
 
-export function verifyICCBCSeries(api: FixtureAPI, entry: OracleFixtureMap['icc-bc.json']['cases'][number], series: ({ L: Array<Array<Array<[number, string, string]>>>; blocks: Array<Array<number>>; centralCharacter: Array<{ "exponent": number; "order": number; }>; columnNames: Array<string>; dimBu: Array<number>; levi: Array<number>; localSystems: Array<[number, number]>; omega: Array<Array<Array<[number, string, string]>>>; relativeCartan: Array<Array<number>>; relativeRank: number; rowNames: Array<string>; scalar: Array<Array<Array<[number, string, string]>>>; series: number; seriesCount: number; sourceLocalSystems: Array<Array<number>>; sourceRowNames: Array<string>; specializations: Array<{ "L": Array<Array<string>>; "fieldSize": number; "omega": Array<Array<string>>; "scalar": Array<Array<string>>; }>; })) {
+export function verifyICCBCSeries(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['icc-bc.json']['cases'][number],
+  series: {
+    L: Array<Array<Array<[number, string, string]>>>;
+    blocks: Array<Array<number>>;
+    centralCharacter: Array<{ exponent: number; order: number }>;
+    columnNames: Array<string>;
+    dimBu: Array<number>;
+    levi: Array<number>;
+    localSystems: Array<[number, number]>;
+    omega: Array<Array<Array<[number, string, string]>>>;
+    relativeCartan: Array<Array<number>>;
+    relativeRank: number;
+    rowNames: Array<string>;
+    scalar: Array<Array<Array<[number, string, string]>>>;
+    series: number;
+    seriesCount: number;
+    sourceLocalSystems: Array<Array<number>>;
+    sourceRowNames: Array<string>;
+    specializations: Array<{
+      L: Array<Array<string>>;
+      fieldSize: number;
+      omega: Array<Array<string>>;
+      scalar: Array<Array<string>>;
+    }>;
+  },
+) {
   const normalized = { ...entry, ...series, levi: [...series.levi].sort((a, b) => a - b) };
-  const fields = ['partition', 'name', 'dimension', 'dimBu', 'componentGroupOrder'] as const;
+  const fields: ICCClassField[] = [
+    'partition',
+    'name',
+    'dimension',
+    'dimBu',
+    'componentGroupOrder',
+  ];
   if (entry.characteristic === 2) {
     fields.push('epsilonZeroParts');
   }
@@ -148,7 +184,7 @@ export function verifyICCBCSeries(api: FixtureAPI, entry: OracleFixtureMap['icc-
   return counts;
 }
 
-export function verifyICCBCFixtures(api: FixtureAPI, representative = false) {
+export function verifyICCBCFixtures(api: FixtureAPI, representative: boolean = false) {
   const fixture = readFixture('icc-bc.json', new URL('./oracles/icc-bc.json', import.meta.url));
   verifyICCBCInventory(fixture);
   let cases = fixture.cases;

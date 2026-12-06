@@ -1,16 +1,16 @@
-import {requiredFixture} from './fixtures/FixtureIO.ts';
-import type { OracleFixtureMap } from './fixtures/OracleFixtureTypes.ts';
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { canonicalUnitaryPolynomial } from './fixtures/verify-unitary-values.ts';
 import * as api from '../src/index.js';
+import { readFixture, requiredFixture } from './fixtures/FixtureIO.ts';
 import {
-  verifySpinBValueInventory,
   verifySpinBValueCase,
+  verifySpinBValueInventory,
 } from './fixtures/verify-spin-b-values.ts';
+import { canonicalUnitaryPolynomial } from './fixtures/verify-unitary-values.ts';
 
-const fixture = readFixture('spin-b-values.json', new URL('./fixtures/oracles/spin-b-values.json', import.meta.url));
+const fixture = readFixture(
+  'spin-b-values.json',
+  new URL('./fixtures/oracles/spin-b-values.json', import.meta.url),
+);
 
 it('pins full exact Spin B matrices and the separate five-odd-block oracle gap', () => {
   verifySpinBValueInventory(fixture);

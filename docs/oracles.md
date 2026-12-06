@@ -234,7 +234,7 @@ CHEVIE_JULIA_PROJECT=.upstream-chevie npm run test:parity
 
 The recorded runs used Julia 1.11.7; `JULIA` selects the executable.
 `scripts/oracles/all.jl` batches the root datum, classical and G₂ table drivers
-and exact cyclotomic arithmetic in one loaded process. Each `compare-*-parity.mjs`
+and exact cyclotomic arithmetic in one loaded process. Each `compare-*-parity.ts`
 script accepts saved output and verifies an isolated installed package.
 
 For a warm process, include the required fixed driver once and save its output.

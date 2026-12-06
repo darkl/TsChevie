@@ -1,18 +1,20 @@
-import {requiredFixture} from './fixtures/FixtureIO.ts';
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
+import { blockDiagonal, matrixPower } from '../src/algebra/Matrix.js';
+import * as api from '../src/index.js';
 import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import * as factors from '../src/unipotent/type-a/TypeAFactorization.js';
-import { blockDiagonal, matrixPower } from '../src/algebra/Matrix.js';
 import { unitaryPartitionData } from '../src/unipotent/type-a/UnitaryPartitions.js';
-import * as api from '../src/index.js';
+import { productFactors } from './fixtures/CharacterParameters.ts';
+import { readFixture, requiredFixture } from './fixtures/FixtureIO.ts';
 import {
   verifyUnitaryLeviCase,
   verifyUnitaryLeviInventory,
 } from './fixtures/verify-unitary-levi.ts';
 
-const fixture = readFixture('unitary-levi.json', new URL('./fixtures/oracles/unitary-levi.json', import.meta.url));
+const fixture = readFixture(
+  'unitary-levi.json',
+  new URL('./fixtures/oracles/unitary-levi.json', import.meta.url),
+);
 it('pins full exact unitary HC and Lusztig coefficients and actual Frobenius data', () =>
   verifyUnitaryLeviInventory(fixture));
 
@@ -39,7 +41,7 @@ function factorParts(character: api.HarishChandraCharacter): readonly (readonly 
     return [character.parameter.parts];
   }
 
-  return character.parameter.factors.map((parameter) => {
+  return productFactors(character.parameter).map((parameter) => {
     if (parameter.kind !== 'partition') {
       throw new Error('Expected a type-A factor partition');
     }
@@ -69,14 +71,18 @@ it('retains the U3 cuspidal source in the higher-rank Harish-Chandra series', ()
 });
 
 it('distinguishes odd and even rational Frobenius cycles while preserving the full lattice action', () => {
-  const odd = requiredFixture(fixture.cases.find(
-    (c) =>
-      c.family === 'u' && c.parameters[0] === 6 && c.factors.some((f) => f.extensionDegree === 3),
-  ));
-  const even = requiredFixture(fixture.cases.find(
-    (c) =>
-      c.family === 'u' && c.parameters[0] === 8 && c.factors.some((f) => f.extensionDegree === 4),
-  ));
+  const odd = requiredFixture(
+    fixture.cases.find(
+      (c) =>
+        c.family === 'u' && c.parameters[0] === 6 && c.factors.some((f) => f.extensionDegree === 3),
+    ),
+  );
+  const even = requiredFixture(
+    fixture.cases.find(
+      (c) =>
+        c.family === 'u' && c.parameters[0] === 8 && c.factors.some((f) => f.extensionDegree === 4),
+    ),
+  );
   const oddTable = api.lusztigInduction(api.rootdatum('u', 6), odd.leviSimpleRoots, odd.twistWord);
   const evenTable = api.lusztigInduction(
     api.rootdatum('u', 8),
@@ -99,9 +105,11 @@ it('distinguishes odd and even rational Frobenius cycles while preserving the fu
 });
 
 it('requires an F-stable HC Levi and permits a rational Lusztig Levi normalized by wF', () => {
-  const c = requiredFixture(fixture.cases.find(
-    (c) => c.family === 'u' && c.parameters[0] === 8 && c.blockSizes.join(',') === '3,3,2',
-  ));
+  const c = requiredFixture(
+    fixture.cases.find(
+      (c) => c.family === 'u' && c.parameters[0] === 8 && c.blockSizes.join(',') === '3,3,2',
+    ),
+  );
   const group = api.rootdatum('u', 8);
   expect(() => api.harishChandraInduction(group, c.leviSimpleRoots)).toThrow(/Frobenius-stable/);
   expect(() => api.lusztigInduction(group, c.leviSimpleRoots)).toThrow(/normalize/);

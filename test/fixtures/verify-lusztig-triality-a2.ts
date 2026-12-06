@@ -1,12 +1,13 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import assert from 'node:assert/strict';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { forkRevision, forkUrl } from './verify.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { verifyTrialityLusztigCase } from './verify-lusztig-triality.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
-export function verifyTrialityA2LusztigInventory(fixture: OracleFixtureMap['lusztig-triality-a2.json']) {
+export function verifyTrialityA2LusztigInventory(
+  fixture: OracleFixtureMap['lusztig-triality-a2.json'],
+) {
   assert.equal(fixture.schema, 'chevie-lusztig-triality-a2-v1');
   assert.equal(fixture.source.revision, forkRevision);
   assert.equal(fixture.source.url, forkUrl);
@@ -25,7 +26,10 @@ export function verifyTrialityA2LusztigInventory(fixture: OracleFixtureMap['lusz
 }
 
 export function verifyTrialityA2LusztigFixtures(api: FixtureAPI) {
-  const fixture = readFixture('lusztig-triality-a2.json', new URL('./oracles/lusztig-triality-a2.json', import.meta.url));
+  const fixture = readFixture(
+    'lusztig-triality-a2.json',
+    new URL('./oracles/lusztig-triality-a2.json', import.meta.url),
+  );
   verifyTrialityA2LusztigInventory(fixture);
   const counts = { cases: 0, coefficients: 0, polynomials: 0 };
 

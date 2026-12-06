@@ -1,12 +1,13 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import assert from 'node:assert/strict';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { verifyLeviData } from './verify-levi-data.ts';
 import { forkRevision, forkUrl } from './verify.ts';
 
-export function verifyTrialityHCInventory(fixture: OracleFixtureMap['harish-chandra-triality.json']) {
+export function verifyTrialityHCInventory(
+  fixture: OracleFixtureMap['harish-chandra-triality.json'],
+) {
   assert.equal(fixture.schema, 'chevie-harish-chandra-triality-v1');
   assert.equal(fixture.source.revision, forkRevision);
   assert.equal(fixture.source.url, forkUrl);
@@ -27,7 +28,10 @@ export function verifyTrialityHCInventory(fixture: OracleFixtureMap['harish-chan
   }
 }
 
-export function verifyTrialityHCCase(api: FixtureAPI, c: OracleFixtureMap['harish-chandra-triality.json']['cases'][number]) {
+export function verifyTrialityHCCase(
+  api: FixtureAPI,
+  c: OracleFixtureMap['harish-chandra-triality.json']['cases'][number],
+) {
   const group = new api.RootDatum(c.simpleRoots, c.simpleCoroots, { rank: c.rank });
   const input = new api.RootDatumCoset(group, c.F);
   const table = api.harishChandraInduction(input, c.leviSimpleRoots);
@@ -43,7 +47,10 @@ export function verifyTrialityHCCase(api: FixtureAPI, c: OracleFixtureMap['haris
 }
 
 export function verifyTrialityHCFixtures(api: FixtureAPI) {
-  const fixture = readFixture('harish-chandra-triality.json', new URL('./oracles/harish-chandra-triality.json', import.meta.url));
+  const fixture = readFixture(
+    'harish-chandra-triality.json',
+    new URL('./oracles/harish-chandra-triality.json', import.meta.url),
+  );
   verifyTrialityHCInventory(fixture);
   const counts = { cases: 0, coefficients: 0, polynomials: 0 };
   for (const c of fixture.cases) {

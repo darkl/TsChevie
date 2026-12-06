@@ -1,15 +1,17 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
-import { canonicalHalfPolynomial } from './fixtures/verify-symplectic-values.ts';
+import { readFixture } from './fixtures/FixtureIO.ts';
+import { symmetricSixRows, verifySp4Two } from './fixtures/sp4-two.ts';
 import {
   verifyClassicalP2Case,
   verifyClassicalP2Inventory,
 } from './fixtures/verify-classical-p2-values.ts';
-import { symmetricSixRows, verifySp4Two } from './fixtures/sp4-two.ts';
+import { canonicalHalfPolynomial } from './fixtures/verify-symplectic-values.ts';
 
-const fixture = readFixture('classical-characteristic-two.json', new URL('./fixtures/oracles/classical-characteristic-two.json', import.meta.url));
+const fixture = readFixture(
+  'classical-characteristic-two.json',
+  new URL('./fixtures/oracles/classical-characteristic-two.json', import.meta.url),
+);
 
 it('pins exact characteristic-two B/C/D tables and explicit oracle limitations', () => {
   verifyClassicalP2Inventory(fixture);

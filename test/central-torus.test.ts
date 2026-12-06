@@ -1,8 +1,6 @@
-import {requiredFixture} from './fixtures/FixtureIO.ts';
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
+import { readFixture, requiredFixture } from './fixtures/FixtureIO.ts';
 import {
   gspinInput,
   regularCentralizerOrder,
@@ -11,8 +9,14 @@ import {
 } from './fixtures/verify-gspin-values.ts';
 import { canonicalHalfPolynomial } from './fixtures/verify-symplectic-values.ts';
 
-const fixture = readFixture('gspin-values.json', new URL('./fixtures/oracles/gspin-values.json', import.meta.url));
-const spin = readFixture('spin-values.json', new URL('./fixtures/oracles/spin-values.json', import.meta.url));
+const fixture = readFixture(
+  'gspin-values.json',
+  new URL('./fixtures/oracles/gspin-values.json', import.meta.url),
+);
+const spin = readFixture(
+  'spin-values.json',
+  new URL('./fixtures/oracles/spin-values.json', import.meta.url),
+);
 
 it('distinguishes the SO, PSO and Spin connected-central-torus quotients integrally', () => {
   for (const rank of [4, 5, 6, 9]) {
@@ -79,19 +83,21 @@ it('checks complete split and twisted rank-four GSpin coefficients in both colum
 });
 
 it('retains the Spin quotient rather than fusing its classes to SO or PSO', () => {
-  const entry = requiredFixture(spin.cases.find((record) => record.dimension === 8 && record.family === 'spin'));
+  const entry = requiredFixture(
+    spin.cases.find((record) => record.dimension === 8 && record.family === 'spin'),
+  );
   verifySpinTorusCase(api, entry, 'green');
   verifySpinTorusCase(api, entry, 'unipotent');
 });
 
 it('preserves central inversion while regular centralizers change from 324 to 648 at q=3', () => {
   const plain = fixture.cases[0];
-  const inverse = fixture.cases.at(-1);
+  const inverse = requiredFixture(fixture.cases.at(-1));
   const standard = gspinInput(api, plain);
   const inverted = gspinInput(api, inverse);
-  expect(inverted.coset.F[0]).toEqual(Array<number>(5).fill(-1));
-  expect(inverted.coset.phi.slice(0, 4)).toEqual([0, 1, 2, 3]);
-  expect(inverted.coset.order).toBe(2);
+  expect(requiredFixture(inverted.coset).F[0]).toEqual(Array<number>(5).fill(-1));
+  expect(requiredFixture(inverted.coset).phi.slice(0, 4)).toEqual([0, 1, 2, 3]);
+  expect(requiredFixture(inverted.coset).order).toBe(2);
   expect(regularCentralizerOrder(api, standard.group, plain.frobenius, 3n)).toBe(324n);
   expect(regularCentralizerOrder(api, inverted.group, inverse.frobenius, 3n)).toBe(648n);
 
@@ -148,7 +154,7 @@ it('keeps connected-center gpin controls equal to their PSO quotient', () => {
 
 it('preserves coupled lattices and the full Frobenius under paired ambient shears', () => {
   for (const entry of [fixture.cases[3], fixture.cases.at(-1)]) {
-    const { group } = gspinInput(api, entry);
+    const { group } = gspinInput(api, requiredFixture(entry));
     const roots = group.simpleroots.map((row) =>
       row.map((value, j) => {
         if (j === 0) {
@@ -167,7 +173,7 @@ it('preserves coupled lattices and the full Frobenius under paired ambient shear
         return value;
       }),
     );
-    const action = entry.frobenius.map((row: readonly number[]) =>
+    const action = requiredFixture(entry).frobenius.map((row: readonly number[]) =>
       row.map((value, j) => {
         if (j === 0) {
           return value + 2 * row[1];
@@ -188,9 +194,13 @@ it('preserves coupled lattices and the full Frobenius under paired ambient shear
       const table = make(coset);
       expect(table.uc.group).toBe(changed);
       expect(table.uc.coset).toBe(coset);
-      expect(table.scalar.map((row) => row.map(canonicalHalfPolynomial))).toEqual(entry[kind]);
-      expect(table.columnNames).toEqual(entry.columnNames);
-      expect(table.cardClass.map(canonicalHalfPolynomial)).toEqual(entry.classSizes);
+      expect(table.scalar.map((row) => row.map(canonicalHalfPolynomial))).toEqual(
+        requiredFixture(entry)[kind],
+      );
+      expect(table.columnNames).toEqual(requiredFixture(entry).columnNames);
+      expect(table.cardClass.map(canonicalHalfPolynomial)).toEqual(
+        requiredFixture(entry).classSizes,
+      );
     }
   }
 });

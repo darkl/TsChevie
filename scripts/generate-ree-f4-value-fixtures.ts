@@ -1,12 +1,12 @@
-import {checkedFixture, parseOracleHeader, parseOracleItem} from '../test/fixtures/FixtureIO.ts';
+import { checkedFixture, parseOracleHeader, parseOracleItem } from '../test/fixtures/FixtureIO.ts';
 // Explicit pinned Julia export/import; routine tests read committed exact fixtures.
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { repository, run } from './package-consumer.ts';
-import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
 import * as api from 'tschevie';
-import { reeGAPCertificate } from './ree-f4-gap-control.ts';
 import { verifyReeValueInventory } from '../test/fixtures/verify-ree-f4-values.ts';
+import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
+import { repository, run } from './package-consumer.ts';
+import { reeGAPCertificate } from './ree-f4-gap-control.ts';
 
 const from = process.argv.indexOf('--from');
 let output;
@@ -33,7 +33,9 @@ if (from >= 0) {
 const lines = output.split(/\r?\n/);
 const prefix = 'TSCHEVIE_REE_F4_VALUES_SOURCE ';
 const header = lines.find((line) => line.startsWith(prefix));
-if (header === undefined) { throw new Error('Missing Julia oracle header'); }
+if (header === undefined) {
+  throw new Error('Missing Julia oracle header');
+}
 const source = parseOracleHeader('ree-f4-values.json', header.slice(prefix.length));
 if (source?.revision !== forkRevision || source?.schema !== 'chevie-ree-f4-values-v1') {
   throw new Error('Missing pinned Ree actual-value provenance');
@@ -68,7 +70,9 @@ const fixture = checkedFixture('ree-f4-values.json', {
   },
   cases: lines
     .filter((line) => line.startsWith('TSCHEVIE_REE_F4_VALUES '))
-    .map((line) => parseOracleItem('ree-f4-values.json', 'cases', line.slice('TSCHEVIE_REE_F4_VALUES '.length))),
+    .map((line) =>
+      parseOracleItem('ree-f4-values.json', 'cases', line.slice('TSCHEVIE_REE_F4_VALUES '.length)),
+    ),
 });
 const gapFrom = process.argv.indexOf('--gap-from');
 if (gapFrom < 0) {

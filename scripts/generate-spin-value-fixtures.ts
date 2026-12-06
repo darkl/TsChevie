@@ -1,10 +1,10 @@
-import {checkedFixture, parseOracleHeader, parseOracleItem} from '../test/fixtures/FixtureIO.ts';
+import { checkedFixture, parseOracleHeader, parseOracleItem } from '../test/fixtures/FixtureIO.ts';
 // Explicit reference export. Routine tests consume committed exact coefficients.
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { repository, run } from './package-consumer.ts';
-import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
 import { verifySpinValueInventory } from '../test/fixtures/verify-spin-values.ts';
+import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
+import { repository, run } from './package-consumer.ts';
 const from = process.argv.indexOf('--from');
 let output;
 if (from >= 0) {
@@ -30,7 +30,9 @@ if (from >= 0) {
 const lines = output.split(/\r?\n/);
 const headerPrefix = 'TSCHEVIE_SPIN_VALUES_SOURCE ';
 const header = lines.find((line) => line.startsWith(headerPrefix));
-if (header === undefined) { throw new Error('Missing Julia oracle header'); }
+if (header === undefined) {
+  throw new Error('Missing Julia oracle header');
+}
 const source = parseOracleHeader('spin-values.json', header.slice(headerPrefix.length));
 if (source?.revision !== forkRevision || source?.schema !== 'chevie-spin-values-v1') {
   throw new Error('Missing pinned reference provenance');
@@ -68,13 +70,17 @@ const fixture = checkedFixture('spin-values.json', {
     'Sorted sparse [v exponent, [rational coefficient of 1, rational coefficient of i]] terms modulo Phi_4=X^2+1. Split inputs use an explicit identity coset in Julia to apply q-power filtering of central characters. Local Green kernels and Springer supports use the pinned source; component characters are reconstructed from the Clifford central extension, correcting the known C4/V4 discrepancy. Indices are zero based. SO characters come first, then kernel-faithful characters distinguished by their value on omega. Component class representatives are 1,z,omega,z*omega at the center and canonical SO lifts elsewhere. Noncentral classes have size two; Frobenius outer branches retain the positive lift of each SO point. Regular classes are checked independently against the integral center and its full q*diagram action. Every unipotent value and every kernel-trivial Green block descends from SO; ordinary Green rows also descend from the adjoint table. Reliable literal source class tables are compared only after their entire retained character table matches the reconstructed component model. Raw source regular component diagnostics are reference-only.',
   componentCases: lines
     .filter((line) => line.startsWith(componentPrefix))
-    .map((line) => parseOracleItem('spin-values.json', 'cases', line.slice(componentPrefix.length))),
+    .map((line) =>
+      parseOracleItem('spin-values.json', 'componentCases', line.slice(componentPrefix.length)),
+    ),
   cases: lines
     .filter((line) => line.startsWith(prefix))
     .map((line) => ({
+      ...parseOracleItem('spin-values.json', 'cases', line.slice(prefix.length), {
+        defaults: { cyclotomicOrder: 4, cyclotomicModulus: ['1', '0', '1'] },
+      }),
       cyclotomicOrder: 4,
       cyclotomicModulus: ['1', '0', '1'],
-      ...parseOracleItem('spin-values.json', 'cases', line.slice(prefix.length)),
     })),
 });
 verifySpinValueInventory(fixture);

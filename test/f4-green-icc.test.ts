@@ -1,17 +1,19 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
-import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import { F4UnipotentFamily } from '../src/unipotent/exceptional/F4Provider.js';
+import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import { canonicalPolynomial } from './fixtures/canonical.ts';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import {
-  verifyF4GreenInventory,
   verifyF4GreenCase,
+  verifyF4GreenInventory,
   verifyF4ICCSeries,
 } from './fixtures/verify-f4-green-icc.ts';
 
-const fixture = readFixture('f4-green-icc.json', new URL('./fixtures/oracles/f4-green-icc.json', import.meta.url));
+const fixture = readFixture(
+  'f4-green-icc.json',
+  new URL('./fixtures/oracles/f4-green-icc.json', import.meta.url),
+);
 
 it('pins complete exact F4 Green columns, Weyl data and both ICC series', () =>
   verifyF4GreenInventory(fixture));

@@ -1,9 +1,8 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
 import { expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { verifyHigherCertificate } from './fixtures/verify-even-twisted-d-higher.ts';
-import { verifyAffineSignChain } from './fixtures/verify-affine-sign-chain.ts';
 import { strictlyNegativeShifted } from './fixtures/affine-traces.ts';
+import { readFixture } from './fixtures/FixtureIO.ts';
+import { verifyAffineSignChain } from './fixtures/verify-affine-sign-chain.ts';
+import { verifyHigherCertificate } from './fixtures/verify-even-twisted-d-higher.ts';
 
 type Polynomial = [number, string, string][];
 
@@ -57,7 +56,7 @@ function example(width: number) {
 
 it('checks a compact exact certificate with forty signs and no machine-word mask', () => {
   const result = verifyAffineSignChain(example(40));
-  expect(result.normalization).toEqual(Array(40).fill(1));
+  expect(result.normalization).toEqual(Array<number>(40).fill(1));
   expect(result.steps).toBe(39);
   expect(result.excluded).toBe('1099511627774');
 });
@@ -104,9 +103,12 @@ it('requires every sign to be forced after the anchor', () => {
 });
 
 it('checks the committed compact rank-eight certificate without a mask sweep', () => {
-  const fixture = readFixture('even-twisted-d-rank-eight.json', new URL('./fixtures/oracles/even-twisted-d-rank-eight.json', import.meta.url));
+  const fixture = readFixture(
+    'even-twisted-d-rank-eight.json',
+    new URL('./fixtures/oracles/even-twisted-d-rank-eight.json', import.meta.url),
+  );
   const result = verifyHigherCertificate(fixture.cases[0]);
-  expect(result.normalization).toEqual(Array(20).fill(1));
+  expect(result.normalization).toEqual(Array<number>(20).fill(1));
   expect(result.steps).toBe(19);
   expect(result.tracePairs).toBe(10);
 }, 120000);

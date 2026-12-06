@@ -1,17 +1,19 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
-import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import * as classical from '../src/unipotent/classical/ClassicalFamily.js';
+import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import { canonicalPolynomial } from './fixtures/canonical.ts';
-import { trialityCharacterInput } from './fixtures/verify-triality-characters.ts';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import {
-  verifyTrialityClassFields,
   verifyICCTrialityInventory,
   verifyICCTrialitySeries,
+  verifyTrialityClassFields,
 } from './fixtures/verify-icc-triality.ts';
-const fixture = readFixture('icc-triality.json', new URL('./fixtures/oracles/icc-triality.json', import.meta.url));
+import { trialityCharacterInput } from './fixtures/verify-triality-characters.ts';
+const fixture = readFixture(
+  'icc-triality.json',
+  new URL('./fixtures/oracles/icc-triality.json', import.meta.url),
+);
 
 it('keeps class queries lazy and reuses triality ICC factors before and after Green requests', () => {
   const solve = vi.spyOn(kernel, 'greenFactorization');

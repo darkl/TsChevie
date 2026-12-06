@@ -1,10 +1,10 @@
-import {checkedFixture, parseOracleHeader, parseOracleItem} from '../test/fixtures/FixtureIO.ts';
+import { checkedFixture, parseOracleHeader, parseOracleItem } from '../test/fixtures/FixtureIO.ts';
 // Explicit pinned Julia export/import; ordinary tests use committed exact coefficients.
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { repository, run } from './package-consumer.ts';
-import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
 import { verifyF4BadValueInventory } from '../test/fixtures/verify-f4-bad-values.ts';
+import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
+import { repository, run } from './package-consumer.ts';
 const from = process.argv.indexOf('--from');
 let output;
 if (from >= 0) {
@@ -30,7 +30,9 @@ if (from >= 0) {
 const lines = output.split(/\r?\n/);
 const prefix = 'TSCHEVIE_F4_BAD_VALUES_SOURCE ';
 const header = lines.find((line) => line.startsWith(prefix));
-if (header === undefined) { throw new Error('Missing Julia oracle header'); }
+if (header === undefined) {
+  throw new Error('Missing Julia oracle header');
+}
 const source = parseOracleHeader('f4-bad-unipotent-values.json', header.slice(prefix.length));
 if (source?.revision !== forkRevision || source?.schema !== 'chevie-f4-bad-unipotent-values-v1') {
   throw new Error('Missing pinned F4 bad-characteristic value provenance');
@@ -52,7 +54,13 @@ const fixture = checkedFixture('f4-bad-unipotent-values.json', {
     'All indices zero based. Full actual-character rows follow the37 standalone F4 names. Rational columns retain the full geometric component classes:28 in characteristic3,35 in characteristic2. localUnipotent uses the inverse ordinary component-character transform, with conjugation and class-size weights. Laurent triples [q exponent,a,b] use the declared (1,zeta_N) basis modulo Phi_N, with sorted exponents, normalized exact rational signs/denominators and omitted zero terms. Each group computes every ICC block once for both column modes and symbolic/numeric comparisons. All Springer/almost-character blocks contribute according to their recorded correspondence:25+1+1+1 at p=3;25+1+5+1+1+1+1 at p=2. Regular C3/C4 components use generator-power class order. Exact numeric samples retain both cyclotomic coordinates; local-system samples may be rational. Six paired-root, lattice, central-torus and ambient-basis frames cover each characteristic. Ordinary tests never start Julia.',
   cases: lines
     .filter((line) => line.startsWith('TSCHEVIE_F4_BAD_VALUES '))
-    .map((line) => parseOracleItem('f4-bad-unipotent-values.json', 'cases', line.slice('TSCHEVIE_F4_BAD_VALUES '.length))),
+    .map((line) =>
+      parseOracleItem(
+        'f4-bad-unipotent-values.json',
+        'cases',
+        line.slice('TSCHEVIE_F4_BAD_VALUES '.length),
+      ),
+    ),
 });
 verifyF4BadValueInventory(fixture);
 const { cases, ...metadata } = fixture;

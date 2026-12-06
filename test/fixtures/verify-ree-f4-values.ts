@@ -1,14 +1,13 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
-import type { FixtureAPI } from './FixtureAPI.ts';
-import { readFixture } from './FixtureIO.ts';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { forkRevision, forkUrl } from './verify.ts';
 import { canonicalPolynomial } from './canonical.ts';
-import { canonicalReePolynomial, reeLocalValues } from './verify-ree-f4-green.ts';
-import { exactReeICCMatrix, reeNumericCoordinates } from './verify-ree-f4-icc.ts';
+import type { FixtureAPI } from './FixtureAPI.ts';
+import { readFixture } from './FixtureIO.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { reeF4Input } from './verify-ree-f4-classes.ts';
+import { reeLocalValues } from './verify-ree-f4-green.ts';
+import { exactReeICCMatrix, reeNumericCoordinates } from './verify-ree-f4-icc.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
 export function verifyReeValueInventory(fixture: OracleFixtureMap['ree-f4-values.json']) {
   assert.equal(fixture.schema, 'chevie-ree-f4-values-v1');
@@ -36,8 +35,14 @@ export function verifyReeValueInventory(fixture: OracleFixtureMap['ree-f4-values
   ]);
   assert.equal(fixture.cyclotomicOrder, 8);
   assert.deepEqual(fixture.cyclotomicModulus, ['1', '0', '0', '0', '1']);
-  const green = readFixture('ree-f4-icc.json', new URL('./oracles/ree-f4-icc.json', import.meta.url));
-  const characters = readFixture('ree-f4-characters.json', new URL('./oracles/ree-f4-characters.json', import.meta.url));
+  const green = readFixture(
+    'ree-f4-icc.json',
+    new URL('./oracles/ree-f4-icc.json', import.meta.url),
+  );
+  const characters = readFixture(
+    'ree-f4-characters.json',
+    new URL('./oracles/ree-f4-characters.json', import.meta.url),
+  );
   assert.equal(fixture.cases.length, 5);
   for (const [i, c] of fixture.cases.entries()) {
     const old = green.cases[i];
@@ -95,7 +100,10 @@ export function verifyReeValueInventory(fixture: OracleFixtureMap['ree-f4-values
   assert.deepEqual(gap.squareColumns.slice(17), [1, 1]);
 }
 
-export function verifyReeValueCase(api: FixtureAPI, entry: OracleFixtureMap['ree-f4-values.json']['cases'][number]) {
+export function verifyReeValueCase(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['ree-f4-values.json']['cases'][number],
+) {
   const input = reeF4Input(api, entry);
   const uc = api.unipotentClasses(input);
   const table = api.unipotentValues(uc, { exact: true });
@@ -181,7 +189,10 @@ export function verifyReeHimstedt(api: FixtureAPI) {
   }
 }
 
-export function verifyReeGAPBoundary(api: FixtureAPI, fixture: OracleFixtureMap['ree-f4-values.json']) {
+export function verifyReeGAPBoundary(
+  api: FixtureAPI,
+  fixture: OracleFixtureMap['ree-f4-values.json'],
+) {
   const table = api.unipotentValues(api.rootdatum('2F4'), 2, { exact: true });
   const matrix = table.scalar.map((row) => row.map((x) => reeNumericCoordinates(api, x)));
   assert.equal(
@@ -230,7 +241,10 @@ export function verifyReeGAPBoundary(api: FixtureAPI, fixture: OracleFixtureMap[
 }
 
 export function verifyReeValueFixtures(api: FixtureAPI) {
-  const fixture = readFixture('ree-f4-values.json', new URL('./oracles/ree-f4-values.json', import.meta.url));
+  const fixture = readFixture(
+    'ree-f4-values.json',
+    new URL('./oracles/ree-f4-values.json', import.meta.url),
+  );
   verifyReeValueInventory(fixture);
   const count = { cases: 0, polynomials: 0, coefficients: 0 };
   for (const entry of fixture.cases) {

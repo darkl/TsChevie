@@ -1,9 +1,7 @@
-import {requiredFixture} from './FixtureIO.ts';
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
-import type { FixtureAPI } from './FixtureAPI.ts';
-import { readFixture } from './FixtureIO.ts';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import type { FixtureAPI } from './FixtureAPI.ts';
+import { readFixture, requiredFixture } from './FixtureIO.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { forkRevision, forkUrl } from './verify.ts';
 
 export function spinBClassCases() {
@@ -17,7 +15,10 @@ export function spinBClassCases() {
   ];
 }
 
-export function spinBClassInput(api: FixtureAPI, entry: OracleFixtureMap['spin-b-class-metadata.json']['cases'][number]) {
+export function spinBClassInput(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['spin-b-class-metadata.json']['cases'][number],
+) {
   const group = api.rootdatum('spin', entry.dimension);
   if (entry.family === 'spin-shear') {
     return new api.RootDatum(
@@ -99,7 +100,10 @@ export function verifySpinBClassInventory(fixture: OracleFixtureMap['spin-b-clas
   }
 }
 
-export function verifySpinBClassCase(api: FixtureAPI, entry: OracleFixtureMap['spin-b-class-metadata.json']['cases'][number]) {
+export function verifySpinBClassCase(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['spin-b-class-metadata.json']['cases'][number],
+) {
   const group = spinBClassInput(api, entry);
   const uc = api.unipotentClasses(group, entry.characteristic);
   assert.equal(uc.group, group);
@@ -153,7 +157,10 @@ export function verifySpinBClassCase(api: FixtureAPI, entry: OracleFixtureMap['s
 }
 
 export function verifySpinBClassFixtures(api: FixtureAPI) {
-  const fixture = readFixture('spin-b-class-metadata.json', new URL('./oracles/spin-b-class-metadata.json', import.meta.url));
+  const fixture = readFixture(
+    'spin-b-class-metadata.json',
+    new URL('./oracles/spin-b-class-metadata.json', import.meta.url),
+  );
   verifySpinBClassInventory(fixture);
   for (const entry of fixture.cases) {
     verifySpinBClassCase(api, entry);

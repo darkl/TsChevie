@@ -1,5 +1,5 @@
-import type { Rational } from '../../src/algebra/Rational.js';
 import type { Cyclotomic3 } from '../../src/algebra/Cyclotomic3.js';
+import type { Rational } from '../../src/algebra/Rational.js';
 
 /** Exact rational coordinate accepted by the Q(zeta3) oracle schema. */
 export type RationalCoordinate = string | number | bigint | Rational;

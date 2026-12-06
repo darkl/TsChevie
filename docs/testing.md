@@ -1,19 +1,37 @@
 # Testing
 
+Development and CI use Node.js 26.14.0, pinned in `.node-version`. The published
+package retains its Node.js 22.18 source-build minimum and browser-compatible ESM exports.
 From a repository checkout, run the default push and pull-request checks locally:
 
 ```sh
 npm run check:fast
 ```
 
-This builds the package, audits source and declaration types, runs fast unit
+This builds the package, strictly type-checks tests, fixture helpers and tooling without
+emitting JavaScript, audits source and declaration types, runs fast unit
 tests, compares representative complete exact matrices, installs the package
 in a separate consumer, and executes the README and guide examples. CI runs
-this command on Node 22 and 24. Routine tests use committed oracle fixtures;
+this command on Node 26.14.0. Routine tests use committed oracle fixtures;
 Julia is used by the explicit fixture-generation scripts.
 
+`npm run check:types` checks all tests, fixture verifiers and tooling with strict
+no-emit TypeScript. It also checks Node's erasable syntax and rejects loose types.
+The installed smoke and declaration programs are TypeScript modules under `test/`;
+their marked negative type tests must each produce the expected compiler error.
+
+Named fixture contracts and recursive guards are generated from the committed
+JSON data. After changing a fixture shape, regenerate and check those contracts:
+
+```sh
+node scripts/generate-fixture-types.ts
+npx prettier --write test/fixtures/OracleFixtureTypes.ts test/fixtures/OracleFixtureSchemas.ts
+npm run check:types
+```
+
 The representative manifest in `test/fixtures/representative.ts` reuses the
-full sweep's comparison helpers. Fast and exhaustive installed replays share
+full sweep's comparison helpers. The checked programs in `scripts/installed-fixtures/`
+retain the full and representative comparisons. Both schedules share
 `scripts/fixture-consumer.ts`: one package installation, serial default-heap
 Node processes, and cache release at each process exit. Fast value comparisons,
 standalone character records and ICC inventories use
@@ -78,7 +96,7 @@ npm run check:full
 This is the exhaustive CI entry point. Main pushes also run it automatically
 when the first-parent commit count crosses a multiple of six. The gate compares
 the counts at the push event’s `before` and `after` commits: for example,
-11 → 12 and 11 → 19 each start one exhaustive Node 22/24 matrix, while
+11 → 12 and 11 → 19 each start one exhaustive run on Node 26.14.0, while
 12 → 17 starts none. Merged side-branch commits do not increment this count.
 The full-history checkout prevents shallow-history truncation; unavailable
 commits or a non-forward update fail the gate visibly. Pull requests and other

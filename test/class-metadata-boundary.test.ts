@@ -22,7 +22,7 @@ vi.mock('../src/unipotent/classical/characters/SymmetricCharacters.js', async (o
   },
 }));
 
-import { rootdatum, unipotentClasses, unipotentCharacters } from '../src/index.js';
+import { rootdatum, unipotentCharacters, unipotentClasses } from '../src/index.js';
 it('enumerates classical classes independently of value-table computation', () => {
   for (const group of [
     rootdatum('gl', 9),

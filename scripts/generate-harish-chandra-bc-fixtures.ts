@@ -1,4 +1,4 @@
-import {checkedFixture, parseOracleHeader, parseOracleItem} from '../test/fixtures/FixtureIO.ts';
+import { checkedFixture, parseOracleHeader, parseOracleItem } from '../test/fixtures/FixtureIO.ts';
 // Explicit pinned Julia import; ordinary tests read committed exact coefficients.
 import { readFile, writeFile } from 'node:fs/promises';
 import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
@@ -10,15 +10,22 @@ if (from < 0) {
 
 const lines = (await readFile(process.argv[from + 1], 'utf8')).split(/\r?\n/);
 const header = lines.find((line) => line.startsWith('TSCHEVIE_HC_BC_SOURCE '));
-if (header === undefined) { throw new Error('Missing Julia oracle header'); }
-const source = parseOracleHeader('harish-chandra-bc.json', header.slice('TSCHEVIE_HC_BC_SOURCE '.length));
+if (header === undefined) {
+  throw new Error('Missing Julia oracle header');
+}
+const source = parseOracleHeader(
+  'harish-chandra-bc.json',
+  header.slice('TSCHEVIE_HC_BC_SOURCE '.length),
+);
 if (source?.revision !== forkRevision || source.schema !== 'chevie-harish-chandra-bc-v1') {
   throw new Error('Missing pinned B/C Harish-Chandra oracle provenance');
 }
 
 const cases = lines
   .filter((line) => line.startsWith('TSCHEVIE_HC_BC '))
-  .map((line) => parseOracleItem('harish-chandra-bc.json', 'cases', line.slice('TSCHEVIE_HC_BC '.length)));
+  .map((line) =>
+    parseOracleItem('harish-chandra-bc.json', 'cases', line.slice('TSCHEVIE_HC_BC '.length)),
+  );
 if (cases.length !== 23) {
   throw new Error('Incomplete B/C Harish-Chandra export');
 }

@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import * as api from '../src/index.js';
 import {
-  rootdatum,
   greenTable,
-  unipotentValues,
-  unipotentClasses,
   LaurentPolynomial,
+  rootdatum,
   torus,
+  unipotentClasses,
+  unipotentValues,
 } from '../src/index.js';
+import { integralPolynomial } from './fixtures/FixtureTypes.ts';
 
 describe('Green and unipotent value API: split type A1', () => {
   it('computes GL2(2) with torus rows and geometric class columns', () => {
@@ -92,10 +94,15 @@ it.each([2, 3, 4, 5, 6, 7, 8])('checks type A invariants for GL%d', (n) => {
   expect(
     [...values.scalar.flat(), ...green.scalar.flat()].every((p) => p.isZero || p.valuation >= 0),
   ).toBe(true);
-  const count = values.cardClass.reduce((sum, p) => sum.add(p), new LaurentPolynomial([]));
+  const count = values.cardClass.reduce<LaurentPolynomial>(
+    (sum, p) => sum.add(integralPolynomial(api, p)),
+    new LaurentPolynomial([]),
+  );
   expect(count.equals(new LaurentPolynomial([1n], n * (n - 1)))).toBe(true);
   let flags = 1n;
-  for (let i = 1; i <= n; i++) flags *= 2n ** BigInt(i) - 1n;
+  for (let i = 1; i <= n; i++) {
+    flags *= 2n ** BigInt(i) - 1n;
+  }
   expect(green.specialize(2).scalar[0][0]).toBe(flags);
   expect(green.scalar.every((row) => row.at(-1)!.equals(1))).toBe(true);
 });

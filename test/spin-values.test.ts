@@ -1,5 +1,3 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
 import {
@@ -7,14 +5,18 @@ import {
   spinFaithfulFixed,
 } from '../src/unipotent/classical/isogeny/SpinComponents.js';
 import { typeDSpringerData } from '../src/unipotent/type-d/TypeDSpringer.js';
-import { canonicalUnitaryPolynomial } from './fixtures/verify-unitary-values.ts';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import {
-  verifySpinValueInventory,
-  verifySpinValueCase,
   verifySpinComponent,
+  verifySpinValueCase,
+  verifySpinValueInventory,
 } from './fixtures/verify-spin-values.ts';
+import { canonicalUnitaryPolynomial } from './fixtures/verify-unitary-values.ts';
 
-const fixture = readFixture('spin-values.json', new URL('./fixtures/oracles/spin-values.json', import.meta.url));
+const fixture = readFixture(
+  'spin-values.json',
+  new URL('./fixtures/oracles/spin-values.json', import.meta.url),
+);
 
 it('pins exact Spin values separately from raw source component discrepancies', () => {
   verifySpinValueInventory(fixture);

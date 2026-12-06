@@ -1,20 +1,18 @@
-import {requiredFixture} from './fixtures/FixtureIO.ts';
-import { readFixture } from './fixtures/FixtureIO.ts';
+import { readFixture, requiredFixture } from './fixtures/FixtureIO.ts';
 // Type D conventions follow MIT Chevie.jl weyld.jl and Symbols.jl.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 import { expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { typeDSpringerData } from '../src/unipotent/type-d/TypeDSpringer.js';
-import { rootdatum, greenTable, unipotentValues, torus, ClassicalSymbol } from '../src/index.js';
+import { Rational } from '../src/algebra/Rational.js';
+import { ClassicalSymbol, greenTable, rootdatum, torus, unipotentValues } from '../src/index.js';
+import {
+  classicalFourier,
+  typeDSymbols,
+} from '../src/unipotent/classical/characters/ClassicalSymbols.js';
 import {
   evenSignedCharacterData,
   evenSignedParameters,
 } from '../src/unipotent/type-d/EvenSignedCharacters.js';
-import {
-  typeDSymbols,
-  classicalFourier,
-} from '../src/unipotent/classical/characters/ClassicalSymbols.js';
-import { Rational } from '../src/algebra/Rational.js';
+import { typeDSpringerData } from '../src/unipotent/type-d/TypeDSpringer.js';
 
 it.each([
   [4, 13, 14],
@@ -28,23 +26,27 @@ it.each([
     const d = evenSignedCharacterData(rank);
     expect(d.characters).toHaveLength(count);
     expect(d.classSizes.reduce((s, x) => s + x, 0n)).toBe(d.order);
-    for (let i = 0; i < count; i++)
-      for (let j = 0; j < count; j++)
+    for (let i = 0; i < count; i++) {
+      for (let j = 0; j < count; j++) {
         expect(
           d.characters[i].reduce((s, x, k) => s + x * d.characters[j][k] * d.classSizes[k], 0n),
         ).toBe(i === j ? d.order : 0n);
+      }
+    }
     const s = typeDSymbols(rank);
     expect(s).toHaveLength(symbols);
     expect(new Set(s.map(String)).size).toBe(symbols);
     expect(s.every((x) => x.rank === rank && x.defect % 4 === 0)).toBe(true);
     const f = classicalFourier(s);
-    for (let i = 0; i < f.length; i++)
-      for (let j = 0; j < f.length; j++)
+    for (let i = 0; i < f.length; i++) {
+      for (let j = 0; j < f.length; j++) {
         expect(
           f[i]
             .reduce((v, x, k) => (x.numerator === 0n ? v : v.add(x.mul(f[j][k]))), new Rational(0))
             .equals(i === j ? 1 : 0),
         ).toBe(true);
+      }
+    }
   },
   30000,
 );
@@ -92,12 +94,17 @@ it('selects characteristic-two D data and retains the distinct odd SO and Spin c
   expect(spin.classes.filter(([c]) => c === regular)).toHaveLength(4);
 });
 
-const fixture = readFixture('classical-d.json', new URL('./fixtures/oracles/classical-d.json', import.meta.url));
+const fixture = readFixture(
+  'classical-d.json',
+  new URL('./fixtures/oracles/classical-d.json', import.meta.url),
+);
 it.each([4, 5, 6, 7, 8])('matches the full checked Springer correspondence in rank %s', (rank) => {
-  const e = requiredFixture(fixture.cases.find(
-    (c: { family: string; dimension: number; fieldSize: string }) =>
-      c.family === 'pso' && c.dimension === 2 * rank && c.fieldSize === 'symbolic',
-  ));
+  const e = requiredFixture(
+    fixture.cases.find(
+      (c: { family: string; dimension: number; fieldSize: string }) =>
+        c.family === 'pso' && c.dimension === 2 * rank && c.fieldSize === 'symbolic',
+    ),
+  );
   expect(typeDSpringerData(rank).series).toEqual(e.springerSeries);
 });
 it('checks independent D8 identities and its nonprincipal Springer row', () => {
@@ -115,6 +122,8 @@ it('checks independent D8 identities and its nonprincipal Springer row', () => {
     true,
   );
   let flags = (3n ** 8n - 1n) / 2n;
-  for (let i = 1; i < 8; i++) flags *= (3n ** BigInt(2 * i) - 1n) / 2n;
+  for (let i = 1; i < 8; i++) {
+    flags *= (3n ** BigInt(2 * i) - 1n) / 2n;
+  }
   expect(g.scalar[0][identity]).toBe(flags);
 }, 120000);

@@ -1,10 +1,10 @@
-import {checkedFixture, parseOracleHeader, parseOracleItem} from '../test/fixtures/FixtureIO.ts';
+import { checkedFixture, parseOracleHeader, parseOracleItem } from '../test/fixtures/FixtureIO.ts';
 // Explicit pinned Julia export/import; ordinary tests use committed exact coefficients.
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { repository, run } from './package-consumer.ts';
-import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
 import { verifyTwistedDCharacterInventory } from '../test/fixtures/verify-twisted-d-characters.ts';
+import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
+import { repository, run } from './package-consumer.ts';
 const from = process.argv.indexOf('--from');
 let output;
 
@@ -35,8 +35,13 @@ if (from >= 0) {
 const lines = output.split(/\r?\n/);
 const headerPrefix = 'TSCHEVIE_CHARACTERS_TD_SOURCE ';
 const header = lines.find((line) => line.startsWith(headerPrefix));
-if (header === undefined) { throw new Error('Missing Julia oracle header'); }
-const source = parseOracleHeader('unipotent-characters-twisted-d.json', header.slice(headerPrefix.length));
+if (header === undefined) {
+  throw new Error('Missing Julia oracle header');
+}
+const source = parseOracleHeader(
+  'unipotent-characters-twisted-d.json',
+  header.slice(headerPrefix.length),
+);
 
 if (
   source?.revision !== forkRevision ||
@@ -48,7 +53,9 @@ if (
 const prefix = 'TSCHEVIE_CHARACTERS_TD ';
 const cases = lines
   .filter((line) => line.startsWith(prefix))
-  .map((line) => parseOracleItem('unipotent-characters-twisted-d.json', 'cases', line.slice(prefix.length)));
+  .map((line) =>
+    parseOracleItem('unipotent-characters-twisted-d.json', 'cases', line.slice(prefix.length)),
+  );
 const fixture = checkedFixture('unipotent-characters-twisted-d.json', {
   schema: source.schema,
   status: 'parity',

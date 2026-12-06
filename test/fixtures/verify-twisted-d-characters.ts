@@ -1,15 +1,23 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
-import type { FixtureAPI } from './FixtureAPI.ts';
-import { readFixture } from './FixtureIO.ts';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { forkRevision, forkUrl } from './verify.ts';
+import type { RootDatum, RootDatumCoset } from '../../src/index.js';
+import type { FixtureAPI } from './FixtureAPI.ts';
+import { readFixture, requiredFixture } from './FixtureIO.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { verifyCharacterData } from './verify-unipotent-characters.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
 export function twistedDCharacterCases() {
   const cases = [];
   for (const rank of [4, 5, 6, 7, 8, 9]) {
-    for (const family of ['pso-', 'so-', 'spin-', 'cso-', 'gpin-', 'gspin-', 'spin-torus-'] as const) {
+    for (const family of [
+      'pso-',
+      'so-',
+      'spin-',
+      'cso-',
+      'gpin-',
+      'gspin-',
+      'spin-torus-',
+    ] as const) {
       cases.push([family, [2 * rank], 'standard', 0]);
     }
   }
@@ -27,9 +35,19 @@ export function twistedDCharacterCases() {
   return cases;
 }
 
-export function twistedDCharacterInput(api: FixtureAPI, entry: OracleFixtureMap['unipotent-characters-twisted-d.json']['cases'][number]) {
+export function twistedDCharacterInput(
+  api: FixtureAPI,
+  entry: {
+    readonly family: string;
+    readonly parameters: readonly number[];
+    readonly variant: string;
+    readonly orientation?: number;
+    readonly F?: import('../../src/index.js').Matrix;
+    readonly simplePermutation?: readonly number[];
+  },
+): RootDatumCoset {
   const n = entry.parameters[0];
-  let group;
+  let group: RootDatum;
   if (entry.family === 'halfspin-') {
     group = api.rootdatum('halfspin', n);
     if (entry.orientation === 1) {
@@ -40,7 +58,9 @@ export function twistedDCharacterInput(api: FixtureAPI, entry: OracleFixtureMap[
       );
     }
   } else if (entry.family === 'gspin-') {
-    return api.rootdatum('gspin-', n);
+    const result = api.rootdatum('gspin-', n);
+    assert(result instanceof api.RootDatumCoset);
+    return result;
   } else if (entry.family === 'gspin-inverse-') {
     group = api.rootdatum('cso', n).dual();
   } else if (entry.family === 'cso-') {
@@ -48,21 +68,27 @@ export function twistedDCharacterInput(api: FixtureAPI, entry: OracleFixtureMap[
   } else if (entry.family === 'spin-torus-') {
     group = api.rootdatum('spin', n).product(api.torus(1));
   } else if (entry.variant !== 'standard') {
-    group = api.rootdatum(entry.family.slice(0, -1), n);
+    const result = api.rootdatum(entry.family.slice(0, -1), n);
+    assert(result instanceof api.RootDatum);
+    group = result;
   } else {
-    return api.rootdatum(entry.family, n);
+    const result = api.rootdatum(entry.family, n);
+    assert(result instanceof api.RootDatumCoset);
+    return result;
   }
   if (
     entry.family === 'gspin-inverse-' ||
     entry.family === 'spin-torus-' ||
     entry.family === 'cso-'
   ) {
-    return api.spets(group, entry.F);
+    return api.spets(group, requiredFixture(entry.F));
   }
-  return api.spets(group, entry.simplePermutation);
+  return api.spets(group, requiredFixture(entry.simplePermutation));
 }
 
-export function verifyTwistedDCharacterInventory(fixture: OracleFixtureMap['unipotent-characters-twisted-d.json']) {
+export function verifyTwistedDCharacterInventory(
+  fixture: OracleFixtureMap['unipotent-characters-twisted-d.json'],
+) {
   assert.equal(fixture.schema, 'chevie-unipotent-characters-twisted-d-v1');
   assert.equal(fixture.status, 'parity');
   assert.equal(fixture.source.revision, forkRevision);
@@ -90,7 +116,10 @@ export function verifyTwistedDCharacterInventory(fixture: OracleFixtureMap['unip
   }
 }
 
-export function verifyTwistedDCharacterCase(api: FixtureAPI, entry: OracleFixtureMap['unipotent-characters-twisted-d.json']['cases'][number]) {
+export function verifyTwistedDCharacterCase(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['unipotent-characters-twisted-d.json']['cases'][number],
+) {
   const input = twistedDCharacterInput(api, entry);
   assert.deepEqual(input.F, entry.F);
   assert.deepEqual(input.phi.slice(0, input.W.semisimpleRank), entry.simplePermutation);
@@ -116,7 +145,10 @@ export function verifyTwistedDCharacterCase(api: FixtureAPI, entry: OracleFixtur
 }
 
 export function verifyTwistedDCharacterFixtures(api: FixtureAPI) {
-  const fixture = readFixture('unipotent-characters-twisted-d.json', new URL('./oracles/unipotent-characters-twisted-d.json', import.meta.url));
+  const fixture = readFixture(
+    'unipotent-characters-twisted-d.json',
+    new URL('./oracles/unipotent-characters-twisted-d.json', import.meta.url),
+  );
   verifyTwistedDCharacterInventory(fixture);
   const counts = { cases: 0, characters: 0, polynomials: 0, coefficients: 0 };
   for (const entry of fixture.cases) {

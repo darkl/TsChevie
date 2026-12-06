@@ -1,13 +1,14 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
-import type { FixtureAPI } from './FixtureAPI.ts';
 import assert from 'node:assert/strict';
-import { forkRevision, forkUrl } from './verify.ts';
+import type { FixtureAPI } from './FixtureAPI.ts';
+import { requiredFixture } from './FixtureIO.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { canonicalHalfPolynomial, localColumns } from './verify-symplectic-values.ts';
 import { twistedDGroup } from './verify-twisted-d-values.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
 const forms = ['pso-', 'so-', 'spin-', 'cso-', 'gpin-'] as const;
 
-function scale(coordinate: (string), weight: (string)) {
+function scale(coordinate: string, weight: string) {
   const [a, b = '1'] = coordinate.split('/');
   const [c, d = '1'] = weight.split('/');
   return `${BigInt(a) * BigInt(c)}/${BigInt(b) * BigInt(d)}`;
@@ -15,7 +16,7 @@ function scale(coordinate: (string), weight: (string)) {
 
 // Independent sparse coefficient arithmetic for the decomposition checks.
 // Canonicalization adds repeated exponents, reduces rationals and omits zeros.
-function combine(rows: ([number, string, string][][][]), weights: (string[])) {
+function combine(rows: [number, string, string][][][], weights: string[]) {
   assert.equal(rows.length, weights.length);
   return rows[0].map((_, j) =>
     canonicalHalfPolynomial(
@@ -26,11 +27,13 @@ function combine(rows: ([number, string, string][][][]), weights: (string[])) {
   );
 }
 
-export function multiply(coefficients: (string[][]), values: ([number, string, string][][][])) {
+export function multiply(coefficients: string[][], values: [number, string, string][][][]) {
   return coefficients.map((weights) => combine(values, weights));
 }
 
-function expectedNonuniform(entry: OracleFixtureMap['even-twisted-d-values.json']['cases'][number]) {
+function expectedNonuniform(
+  entry: OracleFixtureMap['even-twisted-d-values.json']['cases'][number],
+) {
   return entry.nonuniformNames.map((name) =>
     entry.columnNames.map((label) => {
       let exponent;
@@ -56,7 +59,9 @@ function expectedNonuniform(entry: OracleFixtureMap['even-twisted-d-values.json'
   );
 }
 
-function expectedDecomposition(entry: OracleFixtureMap['even-twisted-d-values.json']['cases'][number]) {
+function expectedDecomposition(
+  entry: OracleFixtureMap['even-twisted-d-values.json']['cases'][number],
+) {
   let terms;
   if (entry.rank === 4) {
     terms = [
@@ -118,7 +123,10 @@ function expectedDecomposition(entry: OracleFixtureMap['even-twisted-d-values.js
   );
 }
 
-export function evenTwistedDGreenCase(greenFixture, rank: (number)) {
+export function evenTwistedDGreenCase(
+  greenFixture: Pick<OracleFixtureMap['twisted-d-values.json'], 'cases'>,
+  rank: number,
+) {
   const entry = greenFixture.cases.find(
     (record) => record.family === 'pso-' && record.rank === rank && record.characteristic === 2,
   );
@@ -127,7 +135,10 @@ export function evenTwistedDGreenCase(greenFixture, rank: (number)) {
 }
 
 /** Check provenance, both exact column modes and every ordinary/nonuniform equation. */
-export function verifyEvenTwistedDInventory(fixture: OracleFixtureMap['even-twisted-d-values.json'], greenFixture: (import("./OracleFixtureTypes.js").TwistedDValuesFixture)) {
+export function verifyEvenTwistedDInventory(
+  fixture: OracleFixtureMap['even-twisted-d-values.json'],
+  greenFixture: import('./OracleFixtureTypes.js').TwistedDValuesFixture,
+) {
   assert.equal(fixture.schema, 'chevie-even-twisted-d-reconstruction-v1');
   assert.equal(fixture.status, 'independent-reconstruction');
   assert.equal(fixture.greenSource.revision, forkRevision);
@@ -157,7 +168,7 @@ export function verifyEvenTwistedDInventory(fixture: OracleFixtureMap['even-twis
     ] as const) {
       assert.deepEqual(entry[key], green[key], key);
     }
-    let nonuniformNames = ['f1', 'f2'] as const;
+    let nonuniformNames: string[] = ['f1', 'f2'];
     if (entry.rank === 4) {
       nonuniformNames = ['f0'];
     }
@@ -196,7 +207,18 @@ export function verifyEvenTwistedDInventory(fixture: OracleFixtureMap['even-twis
   }
 }
 
-export function verifyRecomposition(entry: OracleFixtureMap['even-twisted-d-values.json']['cases'][number], green, rational: ([number, string, string][][][]), local: ([number, string, string][][][])) {
+export function verifyRecomposition(
+  entry: Pick<
+    OracleFixtureMap['even-twisted-d-values.json']['cases'][number],
+    'ordinaryDecomposition' | 'nonuniformDecomposition' | 'nonuniform' | 'localNonuniform'
+  >,
+  green: {
+    readonly green: [number, string, string][][][];
+    readonly localGreen: [number, string, string][][][];
+  },
+  rational: [number, string, string][][][],
+  local: [number, string, string][][][],
+) {
   const ordinary = entry.ordinaryDecomposition.length;
   assert.deepEqual(multiply(entry.ordinaryDecomposition, rational), green.green.slice(0, ordinary));
   assert.deepEqual(
@@ -207,7 +229,7 @@ export function verifyRecomposition(entry: OracleFixtureMap['even-twisted-d-valu
   assert.deepEqual(multiply(entry.nonuniformDecomposition, local), entry.localNonuniform);
 }
 
-function specialize(polynomial: ([number, string, string][]), q: (bigint)) {
+function specialize(polynomial: [number, string, string][], q: bigint) {
   let numerator = 0n;
   let denominator = 1n;
   for (const [e, a, b] of polynomial) {
@@ -222,7 +244,19 @@ function specialize(polynomial: ([number, string, string][]), q: (bigint)) {
 }
 
 /** Exercise the installed public API, including all coefficients and isogeny lattices. */
-export function verifyEvenTwistedDCase(api: FixtureAPI, entry: OracleFixtureMap['even-twisted-d-values.json']['cases'][number], greenFixture: (import("./OracleFixtureTypes.js").TwistedDValuesFixture), control: ({ dimension: number; family: "pso-" | "so-" | "spin-" | "cso-" | "gpin-"; frobenius: Array<Array<number>>; rootRank: number; simpleCoroots: Array<Array<number>>; simpleRoots: Array<Array<number>>; })) {
+export function verifyEvenTwistedDCase(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['even-twisted-d-values.json']['cases'][number],
+  greenFixture: import('./OracleFixtureTypes.js').TwistedDValuesFixture,
+  control: {
+    dimension: number;
+    family: 'pso-' | 'so-' | 'spin-' | 'cso-' | 'gpin-';
+    frobenius: Array<Array<number>>;
+    rootRank: number;
+    simpleCoroots: Array<Array<number>>;
+    simpleRoots: Array<Array<number>>;
+  },
+) {
   const green = evenTwistedDGreenCase(greenFixture, entry.rank);
   const group = twistedDGroup(api, { ...control, rank: entry.rank });
   const uc = api.unipotentClasses(group, 2);
@@ -234,7 +268,7 @@ export function verifyEvenTwistedDCase(api: FixtureAPI, entry: OracleFixtureMap[
   assert.equal(table.uc, uc);
   assert.deepEqual(table.rowNames, entry.unipotentRowNames);
   assert.deepEqual(
-    table.rowSymbols.map((symbol) => symbol.toJSON()),
+    requiredFixture(table.rowSymbols).map((symbol) => symbol.toJSON()),
     entry.unipotentSymbols,
   );
   assert.deepEqual(table.columnNames, entry.columnNames);

@@ -1,13 +1,15 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
 import * as factors from '../src/unipotent/type-a/TypeAFactorization.js';
-import * as values from '../src/unipotent/type-a/TypeAValues.js';
 import * as icc from '../src/unipotent/type-a/TypeAICC.js';
+import * as values from '../src/unipotent/type-a/TypeAValues.js';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { verifyAClassCase, verifyAClassInventory } from './fixtures/verify-a-class-metadata.ts';
 
-const fixture = readFixture('split-a-class-metadata.json', new URL('./fixtures/oracles/split-a-class-metadata.json', import.meta.url));
+const fixture = readFixture(
+  'split-a-class-metadata.json',
+  new URL('./fixtures/oracles/split-a-class-metadata.json', import.meta.url),
+);
 
 it('pins exact split-A geometric and field-descent metadata from the reference', () =>
   verifyAClassInventory(fixture));

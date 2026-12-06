@@ -1,10 +1,10 @@
 import { expect, it } from 'vitest';
 import {
-  QuadraticNumber as Q,
-  SquareRootLaurentPolynomial as P,
   LaurentPolynomial,
-  RationalLaurentPolynomial,
+  SquareRootLaurentPolynomial as P,
+  QuadraticNumber as Q,
   Rational,
+  RationalLaurentPolynomial,
 } from '../src/index.js';
 
 it('normalizes exact square roots and rational coordinates', () => {
@@ -68,7 +68,7 @@ it('lifts rational polynomials without changing their coefficients or scalar typ
   ]) {
     const p = P.of(value);
     expect(p.isRational).toBe(true);
-    expect(p.toRationalPolynomial().equals(value)).toBe(true);
+    expect(P.of(p.toRationalPolynomial()).equals(P.of(value))).toBe(true);
     expect(p.evaluate(5).equals(value.evaluate(5))).toBe(true);
     expect(P.of(p)).toBe(p);
     expect(p.equals(P.of(value))).toBe(true);

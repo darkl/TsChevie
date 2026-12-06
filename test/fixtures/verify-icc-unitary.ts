@@ -1,22 +1,30 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import assert from 'node:assert/strict';
+import type { ICCTableOptions, RootDatum, RootDatumCoset } from '../../src/index.js';
+import { canonicalPolynomial } from './canonical.ts';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { forkRevision, forkUrl } from './verify.ts';
-import { canonicalPolynomial } from './canonical.ts';
+import type { NamedDatumSpec } from './ICCReference.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { verifyICCACase } from './verify-icc-a.ts';
+import { forkRevision, forkUrl } from './verify.ts';
+type UnitaryCaseSpec = readonly [string, readonly number[], number, number, string];
 
-export function iccUnitaryCases() {
-  const cases = [
+export function iccUnitaryCases(): UnitaryCaseSpec[] {
+  const cases: UnitaryCaseSpec[] = [
     ['u', [3], 0, 1, 'all'],
     ['su', [3], 0, 2, 'all'],
     ['su', [4], 0, 5, 'all'],
     ['su', [6], 0, 3, 'all'],
     ['su', [6], 2, 2, 'all'],
-  ] as const;
-  const add = (family, args, p, Q, selection = 'all') => {
-    const entry = [family, args, p, Q, selection];
+  ];
+  const add = (
+    family: string,
+    args: readonly number[],
+    p: number,
+    Q: number,
+    selection: string = 'all',
+  ) => {
+    const entry: UnitaryCaseSpec = [family, args, p, Q, selection];
     if (!cases.some((c) => JSON.stringify(c) === JSON.stringify(entry))) {
       cases.push(entry);
     }
@@ -89,11 +97,16 @@ export function iccUnitaryCases() {
   ];
 }
 
-const identity = (n) =>
+const identity = (n: number): number[][] =>
   Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => Number(i === j)));
-const multiply = (A, B) =>
-  A.map((row) => B[0].map((_, j) => row.reduce((s, x, k) => s + x * B[k][j], 0)));
-export function iccUnitaryInput(api: FixtureAPI, entry: OracleFixtureMap['icc-unitary-a.json']['cases'][number]) {
+const multiply = (
+  A: readonly (readonly number[])[],
+  B: readonly (readonly number[])[],
+): number[][] => A.map((row) => B[0].map((_, j) => row.reduce((s, x, k) => s + x * B[k][j], 0)));
+export function iccUnitaryInput(
+  api: FixtureAPI,
+  entry: NamedDatumSpec,
+): RootDatum | RootDatumCoset {
   const { family, parameters: args } = entry;
   if (family === 'sumod') {
     const G = api.rootdatum('slmod', ...args);
@@ -109,6 +122,7 @@ export function iccUnitaryInput(api: FixtureAPI, entry: OracleFixtureMap['icc-un
     } else {
       original = api.rootdatum('su', ...args);
     }
+    assert(original instanceof api.RootDatumCoset);
     const G = original.W;
     const U = identity(G.rank);
     const V = identity(G.rank);
@@ -130,6 +144,7 @@ export function iccUnitaryInput(api: FixtureAPI, entry: OracleFixtureMap['icc-un
       original = api.rootdatum('su', args[0]);
       extra = args[1];
     }
+    assert(original instanceof api.RootDatumCoset);
     const H = original.W.product(api.torus(extra));
     const F = identity(H.rank);
     for (let i = 0; i < original.W.rank; i++) {
@@ -157,7 +172,9 @@ export function iccUnitaryInput(api: FixtureAPI, entry: OracleFixtureMap['icc-un
     );
     return api.spets(H, original.F);
   }
-  return api.rootdatum(family, ...args);
+  const result = api.rootdatum(family, ...args);
+  assert(!(result instanceof api.ReeFrobenius));
+  return result;
 }
 
 export function verifyICCUnitaryInventory(fixture: OracleFixtureMap['icc-unitary-a.json']) {
@@ -225,11 +242,43 @@ export function verifyICCUnitaryInventory(fixture: OracleFixtureMap['icc-unitary
   }
 }
 
-export function verifyICCUnitarySeries(api: FixtureAPI, entry: OracleFixtureMap['icc-unitary-a.json']['cases'][number], series: ({ L: Array<Array<Array<[number, string, string]>>>; blocks: Array<Array<number>>; centralCharacter: Array<{ "exponent": number; "order": number; }>; centralCharacterOrder: number; columnNames: Array<string>; dimBu: Array<number>; effectiveLocalSystems: Array<Array<number>>; effectiveRowNames: Array<string>; levi: Array<number>; localSystems: Array<[number, number]>; omega: Array<Array<Array<[number, string, string]>>>; relativeCartan: Array<Array<number>>; relativeFrobenius: Array<number>; relativeRank: number; relativeSimpleRootOrder: Array<number>; rowNames: Array<string>; scalar: Array<Array<Array<[number, string, string]>>>; series: number; seriesCount: number; sourceRelativeCartan: Array<Array<number>>; sourceRelativeFrobenius: Array<number>; specializations: Array<{ "L": Array<Array<string>>; "fieldSize": number; "omega": Array<Array<string>>; "scalar": Array<Array<string>>; }>; })) {
+export function verifyICCUnitarySeries(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['icc-unitary-a.json']['cases'][number],
+  series: {
+    L: Array<Array<Array<[number, string, string]>>>;
+    blocks: Array<Array<number>>;
+    centralCharacter: Array<{ exponent: number; order: number }>;
+    centralCharacterOrder: number;
+    columnNames: Array<string>;
+    dimBu: Array<number>;
+    effectiveLocalSystems: Array<Array<number>>;
+    effectiveRowNames: Array<string>;
+    levi: Array<number>;
+    localSystems: Array<[number, number]>;
+    omega: Array<Array<Array<[number, string, string]>>>;
+    relativeCartan: Array<Array<number>>;
+    relativeFrobenius: Array<number>;
+    relativeRank: number;
+    relativeSimpleRootOrder: Array<number>;
+    rowNames: Array<string>;
+    scalar: Array<Array<Array<[number, string, string]>>>;
+    series: number;
+    seriesCount: number;
+    sourceRelativeCartan: Array<Array<number>>;
+    sourceRelativeFrobenius: Array<number>;
+    specializations: Array<{
+      L: Array<Array<string>>;
+      fieldSize: number;
+      omega: Array<Array<string>>;
+      scalar: Array<Array<string>>;
+    }>;
+  },
+) {
   const input = iccUnitaryInput(api, entry);
-  const options = {};
+  let options: ICCTableOptions = {};
   if (entry.fieldBranch !== null) {
-    options.fieldSize = entry.fieldBranch;
+    options = { fieldSize: entry.fieldBranch };
   }
   const normalized = { ...entry, ...series, levi: [...series.levi].sort((a, b) => a - b) };
   const counts = verifyICCACase(api, normalized, input, options);
@@ -269,7 +318,10 @@ export function verifyICCUnitarySeries(api: FixtureAPI, entry: OracleFixtureMap[
 }
 
 export function verifyICCUnitaryFixtures(api: FixtureAPI) {
-  const fixture = readFixture('icc-unitary-a.json', new URL('./oracles/icc-unitary-a.json', import.meta.url));
+  const fixture = readFixture(
+    'icc-unitary-a.json',
+    new URL('./oracles/icc-unitary-a.json', import.meta.url),
+  );
   verifyICCUnitaryInventory(fixture);
   const counts = { cases: 0, series: 0, polynomials: 0, coefficients: 0, numericEntries: 0 };
   for (const entry of fixture.cases) {

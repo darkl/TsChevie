@@ -1,17 +1,16 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
-import * as even from '../src/unipotent/type-d/EvenSignedCharacters.js';
 import * as signed from '../src/unipotent/classical/characters/SignedCharacters.js';
-import { canonicalPolynomial } from './fixtures/canonical.ts';
 import * as springer from '../src/unipotent/green/SpringerGreen.js';
-import {
-  verifyDCharacterCase,
-  verifyDCharacterInventory,
-} from './fixtures/verify-d-characters.ts';
+import * as even from '../src/unipotent/type-d/EvenSignedCharacters.js';
+import { canonicalPolynomial } from './fixtures/canonical.ts';
+import { readFixture } from './fixtures/FixtureIO.ts';
+import { verifyDCharacterCase, verifyDCharacterInventory } from './fixtures/verify-d-characters.ts';
 
-const fixture = readFixture('unipotent-characters-d.json', new URL('./fixtures/oracles/unipotent-characters-d.json', import.meta.url));
+const fixture = readFixture(
+  'unipotent-characters-d.json',
+  new URL('./fixtures/oracles/unipotent-characters-d.json', import.meta.url),
+);
 
 it('pins complete split D character data across isogenies and central tori', () =>
   verifyDCharacterInventory(fixture));

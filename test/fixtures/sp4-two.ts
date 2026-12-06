@@ -1,5 +1,6 @@
-import type { FixtureAPI } from './FixtureAPI.ts';
 import assert from 'node:assert/strict';
+import type { FixtureAPI } from './FixtureAPI.ts';
+import { requiredFixture } from './FixtureIO.ts';
 
 // Independent F2 model: columns act on (e1,e2,f1,f2). The four simple root
 // elements generate Sp4(2); its action on the six odd quadratic forms is S6.
@@ -7,7 +8,7 @@ const identity = [1, 2, 4, 8];
 const alpha = [1, 3, 12, 8];
 const beta = [1, 2, 4, 10];
 const generators = [alpha, beta, [3, 2, 4, 12], [1, 10, 4, 8]];
-function apply(columns: (number[]), x: (number)) {
+function apply(columns: number[], x: number) {
   let y = 0;
   for (let i = 0; i < 4; i++) {
     if ((x & (1 << i)) !== 0) {
@@ -16,10 +17,10 @@ function apply(columns: (number[]), x: (number)) {
   }
   return y;
 }
-function multiply(a: (number[]), b: (number[])) {
+function multiply(a: number[], b: number[]) {
   return b.map((x) => apply(a, x));
 }
-function dot(a: (number), b: (number)) {
+function dot(a: number, b: number) {
   let value = a & b,
     result = 0;
   while (value !== 0) {
@@ -28,15 +29,15 @@ function dot(a: (number), b: (number)) {
   }
   return result;
 }
-function quadratic(a: (0) | (number), x: (number)) {
+function quadratic(a: 0 | number, x: number) {
   return ((x & 1) * ((x >> 2) & 1)) ^ (((x >> 1) & 1) * ((x >> 3) & 1)) ^ dot(a, x);
 }
 const forms = Array.from({ length: 16 }, (_, i) => i).filter((a) => quadratic(0, a) === 1);
-function permutation(g: (number[])) {
+function permutation(g: number[]) {
   return forms.map((a) => forms.indexOf(g.reduce((b, x, i) => b | (quadratic(a, x) << i), 0)));
 }
-function cycleType(p: (number[])) {
-  const seen = new Set(),
+function cycleType(p: number[]) {
+  const seen = new Set<number>(),
     cycles = [];
   for (let i = 0; i < p.length; i++) {
     if (seen.has(i)) {
@@ -53,10 +54,10 @@ function cycleType(p: (number[])) {
   }
   return cycles.sort((a, b) => b - a);
 }
-function polar(x: (number), y: (number)) {
+function polar(x: number, y: number) {
   return quadratic(0, x ^ y) ^ quadratic(0, x) ^ quadratic(0, y);
 }
-function imageSize(g: (number[])) {
+function imageSize(g: number[]) {
   return new Set(Array.from({ length: 16 }, (_, x) => apply(g, x))).size;
 }
 export const sp4CycleTypes = [
@@ -95,7 +96,7 @@ function classInventory() {
   // labeled by the identity component-group class (11) in the value tables.
   const splitCycle = cycleType(permutation(multiply(alpha, beta))).join(',');
   assert.equal(splitCycle, '4,2');
-  const classes = new Map();
+  const classes = new Map<string, { cycles: number[]; count: number }>();
   for (const g of group) {
     const n = g.map((x, i) => x ^ identity[i]);
     const fourth = multiply(multiply(n, n), multiply(n, n));
@@ -136,7 +137,7 @@ function classInventory() {
     256,
   );
   assert.deepEqual(
-    sp4CycleColumns.map((name) => classes.get(name).cycles),
+    sp4CycleColumns.map((name) => requiredFixture(classes.get(name)).cycles),
     sp4CycleTypes,
   );
   return classes;
@@ -144,8 +145,8 @@ function classInventory() {
 
 // Young permutation characters count assignments of whole cycles to ordered
 // blocks. Jacobi-Trudi then gives ordinary S6 characters independently of Green data.
-function youngCharacter(cycles: (number[]), blocks: (number[])) {
-  function count(i: (0), remaining: (number[])) {
+function youngCharacter(cycles: readonly number[], blocks: readonly number[]) {
+  function count(i: number, remaining: readonly number[]) {
     if (i === cycles.length) {
       return Number(remaining.every((n) => n === 0));
     }
@@ -199,10 +200,10 @@ export function verifySp4Two(api: FixtureAPI) {
   assert(columns.every((i) => i >= 0));
   const actual = table.scalar.map((row) => columns.map((i) => row[i]));
   assert.deepEqual(actual.map(String).sort(), symmetricSixRows().map(String).sort());
-  const cuspidal = table.rowSymbols.findIndex((s) => s.defect === 3);
+  const cuspidal = requiredFixture(table.rowSymbols).findIndex((s) => s.defect === 3);
   assert.deepEqual(actual[cuspidal], [1n, -1n, -1n, 1n, -1n, 1n]);
   assert.deepEqual(
     columns.map((i) => table.cardClass[i]),
-    sp4CycleColumns.map((name) => BigInt(inventory.get(name).count)),
+    sp4CycleColumns.map((name) => BigInt(requiredFixture(inventory.get(name)).count)),
   );
 }

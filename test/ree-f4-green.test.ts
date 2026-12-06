@@ -1,22 +1,24 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
-import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import { reeF4CharacterData } from '../src/unipotent/exceptional/ReeF4Characters.js';
+import * as kernel from '../src/unipotent/green/GreenKernel.js';
+import { readFixture } from './fixtures/FixtureIO.ts';
+import { reeF4Input } from './fixtures/verify-ree-f4-classes.ts';
 import {
   alignReeRows,
   canonicalReePolynomial,
-  verifyReeGreenInventory,
-  verifyReeSpringerCase,
-  verifyReeGreenCase,
   verifyReeDeterminants,
+  verifyReeGreenCase,
+  verifyReeGreenInventory,
   verifyReeIdentityFlag,
   verifyReeParabolicControl,
+  verifyReeSpringerCase,
 } from './fixtures/verify-ree-f4-green.ts';
-import { reeF4Input } from './fixtures/verify-ree-f4-classes.ts';
 
-const fixture = readFixture('ree-f4-green.json', new URL('./fixtures/oracles/ree-f4-green.json', import.meta.url));
+const fixture = readFixture(
+  'ree-f4-green.json',
+  new URL('./fixtures/oracles/ree-f4-green.json', import.meta.url),
+);
 
 it('pins eleven ordinary Ree coset rows, nineteen columns and full stable Springer metadata', () => {
   verifyReeGreenInventory(fixture);
@@ -52,7 +54,7 @@ it('uses class words to distinguish the duplicate 8a labels and survive row reor
   };
   expect(
     alignReeRows(reverse, entry).map((row) =>
-      row.map((value: api.LaurentPolynomial|api.CyclotomicHalfPolynomial|(number|string[])[][]) => canonicalReePolynomial(api, value)),
+      row.map((value) => canonicalReePolynomial(api, value)),
     ),
   ).toEqual(entry.green);
   const duplicates = entry.rowNames.flatMap((name: string, i: number) => {

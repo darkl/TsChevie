@@ -1,20 +1,29 @@
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
 
-/** @typedef {{before: string, after: string, ref: string, deleted: boolean}} PushEvent */
-/** @typedef {{before_count: number, after_count: number, boundaries: number, should_run: boolean}} GateResult */
+interface PushEvent {
+  readonly before: string;
+  readonly after: string;
+  readonly ref: string;
+  readonly deleted: boolean;
+}
+
+type GateResult = {
+  readonly before_count: number;
+  readonly after_count: number;
+  readonly boundaries: number;
+  readonly should_run: boolean;
+};
 
 /**
  * Read the untyped GitHub event and require the fields used by this gate.
- * @returns {PushEvent}
  */
-function readPushEvent() {
+function readPushEvent(): PushEvent {
   const path = process.env.GITHUB_EVENT_PATH;
   if (path === undefined || path.length === 0) {
     throw new Error('GITHUB_EVENT_PATH must name the push event JSON');
   }
 
-  /** @type {unknown} */
   const event: unknown = JSON.parse(readFileSync(path, 'utf8'));
   if (
     typeof event !== 'object' ||
@@ -50,15 +59,13 @@ function readPushEvent() {
 
 /**
  * Execute Git directly: event values are validated object IDs, never shell commands.
- * @returns {string}
  */
-function git(/** @type {string[]} */ args: (string[])) {
+function git(args: string[]): string {
   return execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 }
 
 /**
  * Count the complete main-line history of one commit, excluding merged side commits.
- * @returns {number}
  */
 function firstParentCount(revision: string): number {
   const count = Number(git(['rev-list', '--first-parent', '--count', revision, '--']));
@@ -73,9 +80,8 @@ function firstParentCount(revision: string): number {
  * Decide once per push, even when a multi-commit push crosses several six-commit boundaries.
  * A new main branch starts at count zero. Deleted branches and non-main/non-push events skip.
  * Incomplete history or a non-forward main update fails instead of silently missing a boundary.
- * @returns {GateResult}
  */
-function decide() {
+function decide(): GateResult {
   const skip = { before_count: 0, after_count: 0, boundaries: 0, should_run: false };
   if (process.env.GITHUB_EVENT_NAME !== 'push' || process.env.GITHUB_REF !== 'refs/heads/main') {
     return skip;

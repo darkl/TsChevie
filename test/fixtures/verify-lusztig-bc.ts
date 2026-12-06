@@ -1,11 +1,11 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import assert from 'node:assert/strict';
+import { canonicalPolynomial } from './canonical.ts';
+import { canonicalParameter, productFactors } from './CharacterParameters.ts';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { canonicalPolynomial } from './canonical.ts';
-import { forkRevision, forkUrl } from './verify.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { productTuples } from './verify-products.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
 export function verifyBCLusztigInventory(fixture: OracleFixtureMap['lusztig-bc.json']) {
   assert.equal(fixture.schema, 'chevie-lusztig-bc-v1');
@@ -40,7 +40,11 @@ export function verifyBCLusztigInventory(fixture: OracleFixtureMap['lusztig-bc.j
   assert(fixture.cases.some((c) => c.permutation !== null));
 }
 
-function canonicalMatrix(actual: (import('../../src/index.js').HarishChandraMatrix), expected: ([number, string, string][][][]), label: ("induction") | ("restriction")) {
+function canonicalMatrix(
+  actual: import('../../src/index.js').HarishChandraMatrix,
+  expected: [number, string, string][][][],
+  label: 'induction' | 'restriction',
+) {
   assert.equal(actual.length, expected.length, label);
   for (const [i, row] of actual.entries()) {
     assert.equal(row.length, expected[i].length, label);
@@ -49,22 +53,11 @@ function canonicalMatrix(actual: (import('../../src/index.js').HarishChandraMatr
     }
   }
 }
-function parameter(value: (import('../../src/index.js').ProductCharacterParameter | import('../../src/index.js').PartitionCharacterParameter | import('../../src/index.js').SymbolCharacterParameter | import('../../src/index.js').HarishChandraCharacterParameter)) {
-  if (value.kind === 'symbol') {
-    const result = { kind: 'symbol', symbol: value.symbol.toJSON() };
-    if (value.symbol.degeneracy !== undefined) {
-      result.degeneracy = value.symbol.degeneracy;
-    }
-    return result;
-  }
-  if (value.kind === 'product') {
-    return { kind: 'product', factors: value.factors.map(parameter) };
-  }
-  assert.equal(value.kind, 'partition');
-  return { kind: 'partition', parts: value.parts };
-}
 
-export function verifyRationalLeviCase(api: FixtureAPI, c: OracleFixtureMap['lusztig-bc.json']['cases'][number]) {
+export function verifyRationalLeviCase(
+  api: FixtureAPI,
+  c: OracleFixtureMap['lusztig-bc.json' | 'lusztig-d.json']['cases'][number],
+) {
   const group = new api.RootDatum(c.simpleRoots, c.simpleCoroots, { rank: c.rank });
   const induction = api.lusztigInduction(group, c.leviSimpleRoots, c.twistWord);
   const restriction = api.lusztigRestriction(group, c.leviSimpleRoots, c.twistWord);
@@ -117,15 +110,20 @@ export function verifyRationalLeviCase(api: FixtureAPI, c: OracleFixtureMap['lus
   assert.deepEqual(restriction.rowNames, induction.columnNames);
   assert.deepEqual(restriction.columnNames, induction.rowNames);
   assert.deepEqual(
-    induction.sourceCharacters.map((x) => x.parameter.factors.map(parameter)),
+    induction.sourceCharacters.map((x) => productFactors(x.parameter).map(canonicalParameter)),
     parameters,
   );
   assert.deepEqual(
-    induction.targetCharacters.map((x) => parameter(x.parameter)),
+    induction.targetCharacters.map((x) => canonicalParameter(x.parameter)),
     c.groupCharacters.map((x) => x.parameter),
   );
   for (const field of ['degree', 'fakeDegree'] as const) {
-    const expected = field === 'degree' ? c.leviDegrees : c.leviFakeDegrees;
+    let expected;
+    if (field === 'degree') {
+      expected = c.leviDegrees;
+    } else {
+      expected = c.leviFakeDegrees;
+    }
     assert.deepEqual(
       induction.sourceCharacters.map((x) => canonicalPolynomial(x[field])),
       order.map((i) => expected[i]),
@@ -135,7 +133,9 @@ export function verifyRationalLeviCase(api: FixtureAPI, c: OracleFixtureMap['lus
       c.groupCharacters.map((x) => x[field]),
     );
   }
-  const metadata = (x) => ({ a: x.a, A: x.A, frobeniusEigenvalue: x.frobeniusEigenvalue });
+  const metadata = (
+    x: Pick<import('../../src/index.js').HarishChandraCharacter, 'a' | 'A' | 'frobeniusEigenvalue'>,
+  ) => ({ a: x.a, A: x.A, frobeniusEigenvalue: x.frobeniusEigenvalue });
   assert.deepEqual(
     induction.sourceCharacters.map(metadata),
     order.map((i) => c.leviMetadata[i]),
@@ -164,7 +164,8 @@ export function verifyRationalLeviCase(api: FixtureAPI, c: OracleFixtureMap['lus
   }
   const a = induction.sourceCharacters.map((_, i) => BigInt((i % 3) - 1));
   const b = induction.targetCharacters.map((_, i) => BigInt((i % 5) - 2));
-  const dot = (x, y) => x.reduce((sum, v, i) => sum + v * y[i], 0n);
+  const dot = (x: readonly bigint[], y: readonly bigint[]): bigint =>
+    x.reduce((sum, v, i) => sum + v * y[i], 0n);
   assert.equal(dot(induction.apply(a), b), dot(a, restriction.apply(b)));
   assert(Object.isFrozen(induction) && Object.isFrozen(induction.scalar));
   assert(induction.scalar.every(Object.isFrozen));
@@ -176,12 +177,18 @@ export function verifyRationalLeviCase(api: FixtureAPI, c: OracleFixtureMap['lus
   };
 }
 
-export function verifyBCLusztigCase(api: FixtureAPI, c: OracleFixtureMap['lusztig-bc.json']['cases'][number]) {
+export function verifyBCLusztigCase(
+  api: FixtureAPI,
+  c: OracleFixtureMap['lusztig-bc.json']['cases'][number],
+) {
   return verifyRationalLeviCase(api, c);
 }
 
 export function verifyBCLusztigFixtures(api: FixtureAPI) {
-  const fixture = readFixture('lusztig-bc.json', new URL('./oracles/lusztig-bc.json', import.meta.url));
+  const fixture = readFixture(
+    'lusztig-bc.json',
+    new URL('./oracles/lusztig-bc.json', import.meta.url),
+  );
   verifyBCLusztigInventory(fixture);
   const totals = { cases: 0, coefficients: 0, polynomials: 0 };
   for (const c of fixture.cases) {

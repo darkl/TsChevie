@@ -1,12 +1,17 @@
-import {checkedFixture, parseOracleHeader, parseOracleItem} from '../test/fixtures/FixtureIO.ts';
+import {
+  checkedFixture,
+  oracleHeaders,
+  oracleRecords,
+  readFixture,
+} from '../test/fixtures/FixtureIO.ts';
 // Explicit exact Julia export/import; normal tests consume committed data.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { repository, run } from './package-consumer.ts';
-import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
 import { verifySplitTypeAInventory } from '../test/fixtures/verify-split-a-values.ts';
+import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
+import { repository, run } from './package-consumer.ts';
 
 const from = process.argv.indexOf('--from');
 let output: string;
@@ -40,24 +45,24 @@ if (from >= 0) {
   );
 }
 
-function records(prefix: ("TSCHEVIE_SPLIT_A_SOURCE") | ("TSCHEVIE_SPLIT_A_UNITARY_CONTROL") | ("TSCHEVIE_SPLIT_A")) {
-  return output
-    .split(/\r?\n/)
-    .filter((line: string) => line.startsWith(prefix + ' '))
-    .map((line: string) => parseOracleItem('split-a-center-values.json', 'cases', line.slice(prefix.length + 1)));
-}
-
-const [header] = records('TSCHEVIE_SPLIT_A_SOURCE');
+const [header] = oracleHeaders('split-a-center-values.json', output, 'TSCHEVIE_SPLIT_A_SOURCE ');
 assert.equal(header?.revision, forkRevision);
 assert.equal(header.schema, 'chevie-split-a-center-values-v1');
-const unitary = JSON.parse(
-  await readFile(join(repository, 'test/fixtures/oracles/unitary-values.json'), 'utf8'),
+const unitary = readFixture(
+  'unitary-values.json',
+  join(repository, 'test/fixtures/oracles/unitary-values.json'),
 );
-const [control] = records('TSCHEVIE_SPLIT_A_UNITARY_CONTROL');
+const [control] = oracleRecords(
+  'unitary-values.json',
+  'cases',
+  output,
+  'TSCHEVIE_SPLIT_A_UNITARY_CONTROL ',
+);
 assert.deepEqual(
   control,
   unitary.cases.find(
-    (entry: { family: string; dimension: number; fieldBranch: number; }) => entry.family === 'su' && entry.dimension === 6 && entry.fieldBranch === 5,
+    (entry: { family: string; dimension: number; fieldBranch: number }) =>
+      entry.family === 'su' && entry.dimension === 6 && entry.fieldBranch === 5,
   ),
   'Shared exporter changed the complete SU6 control',
 );
@@ -86,7 +91,7 @@ const fixture = checkedFixture('split-a-center-values.json', {
     '1,zeta_N,...,zeta_N^(phi(N)-1), reduced modulo the case Phi_N; N=cyclotomicOrder',
   conventions:
     'Sparse [v exponent, exact rational power-basis coordinates], sorted by exponent with zero terms omitted. Both rational-class and local-system columns retain the full literal source labels and zero-based pairs. fieldBranch selects q-power cyclic descent with q-1, while v remains formal. Source component orders are Frobenius-effective, while the public class record retains the geometric prime-to-p center. The slmod quotient field is the existing CHEVIE coweight-index constructor parameter. Principal Green rows use split symmetric-group labels; nonprincipal rows record primitive central-character order and exponent. Numeric evaluation supplements every symbolic coefficient comparison. Nonprincipal Springer series have hc=0 in UnipotentValues. The shared exporter must preserve the complete earlier SU6 control.',
-  cases: records('TSCHEVIE_SPLIT_A'),
+  cases: oracleRecords('split-a-center-values.json', 'cases', output, 'TSCHEVIE_SPLIT_A '),
 });
 verifySplitTypeAInventory(fixture);
 const { cases, ...metadata } = fixture;

@@ -1,7 +1,8 @@
-import type {OracleFixtureMap} from './OracleFixtureTypes.ts';
-import {datumOf} from './FixtureTypes.ts';
-import type { FixtureAPI } from './FixtureAPI.ts';
 import assert from 'node:assert/strict';
+import type { FixtureAPI } from './FixtureAPI.ts';
+import { requiredFixture } from './FixtureIO.ts';
+import { datumOf } from './FixtureTypes.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { forkRevision, forkUrl } from './verify.ts';
 export function verifySpinInventory(f: OracleFixtureMap['spin-class-records.json']) {
   assert.equal(f.schema, 'chevie-spin-class-records-v1');
@@ -27,7 +28,10 @@ export function verifySpinInventory(f: OracleFixtureMap['spin-class-records.json
   );
 }
 
-export function verifySpinCase(api: FixtureAPI, e: OracleFixtureMap['spin-class-records.json']['cases'][number]) {
+export function verifySpinCase(
+  api: FixtureAPI,
+  e: OracleFixtureMap['spin-class-records.json']['cases'][number],
+) {
   const input = api.rootdatum(e.family, e.dimension),
     g = datumOf(input);
   const uc = api.unipotentClasses(input, e.characteristic);
@@ -38,11 +42,17 @@ export function verifySpinCase(api: FixtureAPI, e: OracleFixtureMap['spin-class-
   assert.deepEqual(g.simplecoroots, e.simpleCoroots);
   if (e.frobenius) {
     assert.equal(uc.coset, input);
+    assert('F' in input);
     assert.deepEqual(input.F, e.frobenius);
   } else {
     assert.equal(uc.coset, undefined);
   }
-  const geometric = (c) => ({
+  const geometric = (
+    c: Pick<
+      import('../../src/index.js').UnipotentClass,
+      'partition' | 'name' | 'dimension' | 'dimBu'
+    >,
+  ) => ({
     partition: c.partition,
     name: c.name,
     dimension: c.dimension,
@@ -56,10 +66,13 @@ export function verifySpinCase(api: FixtureAPI, e: OracleFixtureMap['spin-class-
     assert.equal(c.componentGroupOrder, source.order);
     assert.equal(c.componentGroupIsAbelian, source.invariantFactors !== null);
     // Normalized component indices are checked by the separate Spin B/D fixtures.
-    assert(c.componentClassNames.length > 0);
-    assert.equal(c.componentCharacterNames.length, c.componentClassNames.length);
+    assert(requiredFixture(c.componentClassNames).length > 0);
+    assert.equal(
+      requiredFixture(c.componentCharacterNames).length,
+      requiredFixture(c.componentClassNames).length,
+    );
     // Literal exceptional supports, checked independently by Clifford multiplication.
-    let cyclicSupports = [];
+    let cyclicSupports: string[] = [];
     if (e.dimension === 10) {
       cyclicSupports = ['5221', '91', '73'];
     } else if (e.dimension === 14) {

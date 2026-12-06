@@ -1,12 +1,13 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import assert from 'node:assert/strict';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { forkRevision, forkUrl } from './verify.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { verifyLeviData } from './verify-levi-data.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
-export function verifyTwistedDHCInventory(fixture: OracleFixtureMap['harish-chandra-twisted-d.json']) {
+export function verifyTwistedDHCInventory(
+  fixture: OracleFixtureMap['harish-chandra-twisted-d.json'],
+) {
   assert.equal(fixture.schema, 'chevie-harish-chandra-twisted-d-v1');
   assert.equal(fixture.source.revision, forkRevision);
   assert.equal(fixture.source.url, forkUrl);
@@ -18,7 +19,10 @@ export function verifyTwistedDHCInventory(fixture: OracleFixtureMap['harish-chan
   assert(fixture.cases.some((c) => c.permutation !== null));
 }
 
-export function verifyTwistedDHCCase(api: FixtureAPI, c: OracleFixtureMap['harish-chandra-twisted-d.json']['cases'][number]) {
+export function verifyTwistedDHCCase(
+  api: FixtureAPI,
+  c: OracleFixtureMap['harish-chandra-twisted-d.json']['cases'][number],
+) {
   const group = new api.RootDatum(c.simpleRoots, c.simpleCoroots, { rank: c.rank });
   const input = new api.RootDatumCoset(group, c.F);
   const table = api.harishChandraInduction(input, c.leviSimpleRoots);
@@ -39,7 +43,10 @@ export function verifyTwistedDHCCase(api: FixtureAPI, c: OracleFixtureMap['haris
 }
 
 export function verifyTwistedDHCFixtures(api: FixtureAPI) {
-  const fixture = readFixture('harish-chandra-twisted-d.json', new URL('./oracles/harish-chandra-twisted-d.json', import.meta.url));
+  const fixture = readFixture(
+    'harish-chandra-twisted-d.json',
+    new URL('./oracles/harish-chandra-twisted-d.json', import.meta.url),
+  );
   verifyTwistedDHCInventory(fixture);
   const counts = { cases: 0, coefficients: 0, polynomials: 0 };
 

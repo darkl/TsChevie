@@ -1,11 +1,11 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import assert from 'node:assert/strict';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { forkRevision, forkUrl } from './verify.ts';
-import { iccUnitaryInput } from './verify-icc-unitary.ts';
+import { datumOf } from './FixtureTypes.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { verifyAClassCase } from './verify-a-class-metadata.ts';
+import { iccUnitaryInput } from './verify-icc-unitary.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
 export function unitaryClassCases() {
   const cases = [];
@@ -62,7 +62,9 @@ export function unitaryClassCases() {
   return cases;
 }
 
-export function verifyUnitaryClassInventory(fixture: OracleFixtureMap['unitary-class-metadata.json']) {
+export function verifyUnitaryClassInventory(
+  fixture: OracleFixtureMap['unitary-class-metadata.json'],
+) {
   assert.equal(fixture.schema, 'chevie-unitary-class-metadata-v1');
   assert.equal(fixture.source.revision, forkRevision);
   assert.equal(fixture.source.url, forkUrl);
@@ -109,19 +111,26 @@ export function verifyUnitaryClassInventory(fixture: OracleFixtureMap['unitary-c
   }
 }
 
-export function verifyUnitaryClassCase(api: FixtureAPI, entry: OracleFixtureMap['unitary-class-metadata.json']['cases'][number]) {
+export function verifyUnitaryClassCase(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['unitary-class-metadata.json']['cases'][number],
+) {
   const input = iccUnitaryInput(api, entry);
   verifyAClassCase(api, entry, input);
+  const group = datumOf(input);
   const F =
-    input.F ??
-    Array.from({ length: input.rank }, (_, i) =>
-      Array.from({ length: input.rank }, (_, j) => Number(i === j)),
+    ('F' in input ? input.F : undefined) ??
+    Array.from({ length: group.rank }, (_, i) =>
+      Array.from({ length: group.rank }, (_, j) => Number(i === j)),
     );
   assert.deepEqual(F, entry.F);
 }
 
 export function verifyUnitaryClassFixtures(api: FixtureAPI) {
-  const fixture = readFixture('unitary-class-metadata.json', new URL('./oracles/unitary-class-metadata.json', import.meta.url));
+  const fixture = readFixture(
+    'unitary-class-metadata.json',
+    new URL('./oracles/unitary-class-metadata.json', import.meta.url),
+  );
   verifyUnitaryClassInventory(fixture);
   for (const entry of fixture.cases) {
     verifyUnitaryClassCase(api, entry);

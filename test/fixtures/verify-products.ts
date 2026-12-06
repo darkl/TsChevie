@@ -1,18 +1,34 @@
-import type {CyclotomicNumber,CyclotomicHalfPolynomial} from '../../src/index.js';
-import type {CyclotomicTerms} from './FixtureTypes.ts';
-type WholeData = OracleFixtureMap['products.json']['cases'][number]['whole'];
-type CompleteWholeData = Required<Omit<WholeData,'error'>> & Pick<WholeData,'error'>;
-function hasWholeData(value: WholeData): value is CompleteWholeData {
- if (value.error) { return false; }
- for (const key of ['classes','catalog','closure','series','green','unipotent','localGreen','localUnipotent','rationalClasses','localSystems','classSizes'] as const) { assert(value[key] !== undefined, 'Incomplete product oracle: '+key); }
- return true;
-}
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
-import type { FixtureAPI } from './FixtureAPI.ts';
-import { readFixture } from './FixtureIO.ts';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import type { CyclotomicHalfPolynomial, CyclotomicNumber } from '../../src/index.js';
+import type { FixtureAPI } from './FixtureAPI.ts';
+import { readFixture, requiredFixture } from './FixtureIO.ts';
+import type { CyclotomicTerms } from './FixtureTypes.ts';
+import { localValueKey } from './FixtureTypes.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { forkRevision, forkUrl } from './verify.ts';
+type WholeData = OracleFixtureMap['products.json']['cases'][number]['whole'];
+type CompleteWholeData = Required<Omit<WholeData, 'error'>> & Pick<WholeData, 'error'>;
+function hasWholeData(value: WholeData): value is CompleteWholeData {
+  if (value.error) {
+    return false;
+  }
+  for (const key of [
+    'classes',
+    'catalog',
+    'closure',
+    'series',
+    'green',
+    'unipotent',
+    'localGreen',
+    'localUnipotent',
+    'rationalClasses',
+    'localSystems',
+    'classSizes',
+  ] as const) {
+    assert(value[key] !== undefined, 'Incomplete product oracle: ' + key);
+  }
+  return true;
+}
 
 export function productTuples(lengths: readonly number[]): number[][] {
   let out: number[][] = [[]];
@@ -34,22 +50,30 @@ function scalar(api: FixtureAPI, coords: readonly string[]) {
   );
 }
 function polynomial(api: FixtureAPI, terms: CyclotomicTerms) {
-  if (terms.length === 0) return new api.CyclotomicHalfPolynomial([]);
+  if (terms.length === 0) {
+    return new api.CyclotomicHalfPolynomial([]);
+  }
   const first = terms[0][0],
-    last = terms.at(-1)[0];
+    last = requiredFixture(terms.at(-1))[0];
   const a = Array.from({ length: last - first + 1 }, () => api.CyclotomicNumber.of(0));
-  for (const [e, c] of terms) a[e - first] = scalar(api, c);
+  for (const [e, c] of terms) {
+    a[e - first] = scalar(api, c);
+  }
   return new api.CyclotomicHalfPolynomial(a, first / 2);
 }
-function tensorPolynomial(api: FixtureAPI, values: readonly CyclotomicTerms[]) {
-  let out: [number,CyclotomicNumber][] = [[0, scalar(api, ['1'])]];
+function tensorPolynomial(
+  api: FixtureAPI,
+  values: readonly CyclotomicTerms[],
+): [number, readonly string[]][] {
+  let out: [number, CyclotomicNumber][] = [[0, scalar(api, ['1'])]];
   for (const p of values) {
-    const next = new Map<number,CyclotomicNumber>();
-    for (const [i, a] of out)
+    const next = new Map<number, CyclotomicNumber>();
+    for (const [i, a] of out) {
       for (const [j, b] of p) {
         const key = i + j;
         next.set(key, (next.get(key) ?? api.CyclotomicNumber.of(0)).add(a.mul(scalar(api, b))));
       }
+    }
     out = [...next].sort((a, b) => a[0] - b[0]).filter(([, c]) => !c.isZero);
   }
   return out.map(([e, c]) => [e, c.toCanonical(24)]);
@@ -58,9 +82,13 @@ function tensorCoordinates(api: FixtureAPI, values: readonly (readonly string[])
   return values.reduce((a, c) => a.mul(scalar(api, c)), api.CyclotomicNumber.of(1)).toCanonical(24);
 }
 function reducedCovers(edges: readonly (readonly number[])[]): number[][] {
-  const reaches = (a, b, seen = new Set()) => {
-    if (a === b) return true;
-    if (seen.has(a)) return false;
+  const reaches = (a: number, b: number, seen: Set<number> = new Set()): boolean => {
+    if (a === b) {
+      return true;
+    }
+    if (seen.has(a)) {
+      return false;
+    }
     seen.add(a);
     return edges[a].some((v) => reaches(v, b, seen));
   };
@@ -71,14 +99,17 @@ function reducedCovers(edges: readonly (readonly number[])[]): number[][] {
 
 // Transport source component bases using the full Springer correspondence, then
 // match complete irreducible-character columns. This never consults actual tables.
-function sourceTransport(api: FixtureAPI, entry: OracleFixtureMap['products.json']['cases'][number]) {
+function sourceTransport(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['products.json']['cases'][number],
+) {
   const fs = entry.factorData,
     w = entry.whole;
   const cs = productTuples(fs.map((f) => f.classes.length));
   const chars = cs.map((tuple) =>
     productTuples(tuple.map((c, i) => fs[i].classes[c].characters.length)),
   );
-  const rowMap = cs.map(() => new Map<number,number>());
+  const rowMap = cs.map(() => new Map<number, number>());
   const series = productTuples(fs.map((f) => f.series.length));
   if (hasWholeData(w)) {
     for (const [s, indices] of series.entries()) {
@@ -102,11 +133,17 @@ function sourceTransport(api: FixtureAPI, entry: OracleFixtureMap['products.json
       'Complete component character transport',
     );
   } else {
-    for (const [c, rows] of chars.entries()) for (const [a] of rows.entries()) rowMap[c].set(a, a);
+    for (const [c, rows] of chars.entries()) {
+      for (const [a] of rows.entries()) {
+        rowMap[c].set(a, a);
+      }
+    }
   }
   const cols = cs.map((tuple, c) => {
     const canonical = productTuples(tuple.map((v, i) => fs[i].classes[v].characters[0].length));
-    if (!hasWholeData(w)) return canonical.map((_, i) => i);
+    if (!hasWholeData(w)) {
+      return canonical.map((_, i) => i);
+    }
     return canonical.map((b) => {
       const signature = chars[c].map((a) =>
         tensorCoordinates(
@@ -115,8 +152,14 @@ function sourceTransport(api: FixtureAPI, entry: OracleFixtureMap['products.json
         ),
       );
       const matches = w.classes[c].characters[0].flatMap((_, j) => {
-        const actual = chars[c].map((_, a) => w.classes[c].characters[rowMap[c].get(a)][j]);
-        return JSON.stringify(actual) === JSON.stringify(signature) ? [j] : [];
+        const actual = chars[c].map(
+          (_, a) => w.classes[c].characters[requiredFixture(rowMap[c].get(a))][j],
+        );
+        if (JSON.stringify(actual) === JSON.stringify(signature)) {
+          return [j];
+        } else {
+          return [];
+        }
       });
       assert.equal(matches.length, 1, 'Unique full component column signature');
       return matches[0];
@@ -125,12 +168,17 @@ function sourceTransport(api: FixtureAPI, entry: OracleFixtureMap['products.json
   return { cs, chars, rowMap, cols, series };
 }
 
-function exactMatrix(actual: readonly (readonly CyclotomicHalfPolynomial[])[], expected: readonly (readonly CyclotomicTerms[])[], label: string) {
+function exactMatrix(
+  actual: readonly (readonly CyclotomicHalfPolynomial[])[],
+  expected: readonly (readonly CyclotomicTerms[])[],
+  label: string,
+) {
   assert.equal(actual.length, expected.length, label);
   for (const [i, row] of actual.entries()) {
     assert.equal(row.length, expected[i].length, label);
-    for (const [j, p] of row.entries())
+    for (const [j, p] of row.entries()) {
       assert.deepEqual(p.toCanonical(24), expected[i][j], `${label}[${i},${j}]`);
+    }
   }
 }
 export function verifyProductInventory(fixture: OracleFixtureMap['products.json']) {
@@ -153,18 +201,25 @@ export function verifyProductInventory(fixture: OracleFixtureMap['products.json'
   );
   assert.equal(fixture.cases.length, 6);
   assert.equal(fixture.cases.filter((c) => !c.whole.error).length, 5);
-  assert.match(fixture.cases[5].whole.error, /InexactError/);
+  assert.match(requiredFixture(fixture.cases[5].whole.error), /InexactError/);
 }
 
-export function verifyProductCase(api: FixtureAPI, entry: OracleFixtureMap['products.json']['cases'][number]) {
-  const inputs = entry.factors.map((f) => { const input=api.rootdatum(f.family,...f.parameters); assert(!(input instanceof api.ReeFrobenius)); return input; });
+export function verifyProductCase(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['products.json']['cases'][number],
+) {
+  const inputs = entry.factors.map((f) => {
+    const input = api.rootdatum(f.family, ...f.parameters);
+    assert(!(input instanceof api.ReeFrobenius));
+    return input;
+  });
   let group;
   if (inputs.every((g) => g instanceof api.RootDatum)) {
     group = inputs.reduce((a, b) => a.product(b));
   } else {
     const data = inputs.map((g) => (g instanceof api.RootDatumCoset ? g.W : g));
     const W = data.reduce((a, b) => a.product(b));
-    const F = Array.from({ length: W.rank }, () => Array(W.rank).fill(0));
+    const F = Array.from({ length: W.rank }, () => Array<number>(W.rank).fill(0));
     let offset = 0;
     for (const [i, g] of inputs.entries()) {
       const f =
@@ -172,8 +227,11 @@ export function verifyProductCase(api: FixtureAPI, entry: OracleFixtureMap['prod
         Array.from({ length: data[i].rank }, (_, r) =>
           Array.from({ length: data[i].rank }, (_, c) => Number(r === c)),
         );
-      for (let r = 0; r < f.length; r++)
-        for (let c = 0; c < f.length; c++) F[r + offset][c + offset] = f[r][c];
+      for (let r = 0; r < f.length; r++) {
+        for (let c = 0; c < f.length; c++) {
+          F[r + offset][c + offset] = f[r][c];
+        }
+      }
       offset += f.length;
     }
     group = new api.RootDatumCoset(W, F);
@@ -205,7 +263,9 @@ export function verifyProductCase(api: FixtureAPI, entry: OracleFixtureMap['prod
       .sort((a, b) => a - b),
   );
   assert.deepEqual(uc.closureCovers, covers);
-  if (hasWholeData(w)) assert.deepEqual(uc.closureCovers, reducedCovers(w.closure));
+  if (hasWholeData(w)) {
+    assert.deepEqual(uc.closureCovers, reducedCovers(w.closure));
+  }
   const ss = uc.springerSeriesAt(entry.fieldSize);
   assert.equal(ss.length, tr.series.length);
   const charLengths = fs.map((f) => f.catalog.characters.length);
@@ -243,7 +303,9 @@ export function verifyProductCase(api: FixtureAPI, entry: OracleFixtureMap['prod
     assert.equal(record.parameter.kind, 'product');
     assert(record.parameter.kind === 'product');
     const parameters = record.parameter.factors.map((p) => {
-      if (p.kind === 'symbol') return { kind: p.kind, symbol: p.symbol.toJSON() };
+      if (p.kind === 'symbol') {
+        return { kind: p.kind, symbol: p.symbol.toJSON() };
+      }
       return p;
     });
     assert.deepEqual(
@@ -292,8 +354,18 @@ export function verifyProductCase(api: FixtureAPI, entry: OracleFixtureMap['prod
         // The pinned whole-product constructor reuses relativeType root indices
         // in some almost series (A1 x A1 is reported as rank one). Keep that
         // literal oracle output and compare its unaffected fields separately.
-        const strip = ({ relativeRank, relativeCartan, relativeFrobenius, ...metadata }) =>
-          metadata;
+        const strip = <
+          T extends {
+            relativeRank: number;
+            relativeCartan: readonly (readonly (readonly string[])[])[];
+            relativeFrobenius?: readonly number[];
+          },
+        >({
+          relativeRank,
+          relativeCartan,
+          relativeFrobenius,
+          ...metadata
+        }: T): Omit<T, 'relativeRank' | 'relativeCartan' | 'relativeFrobenius'> => metadata;
         assert.deepEqual(actual.map(strip), w.catalog[key].map(strip), key + ' metadata');
       }
     }
@@ -319,8 +391,11 @@ export function verifyProductCase(api: FixtureAPI, entry: OracleFixtureMap['prod
       );
       let offset = 0;
       for (const series of selected) {
-        for (const [r, row] of series.relativeCartan.entries())
-          for (const [c, value] of row.entries()) cartan[offset + r][offset + c] = value;
+        for (const [r, row] of series.relativeCartan.entries()) {
+          for (const [c, value] of row.entries()) {
+            cartan[offset + r][offset + c] = value;
+          }
+        }
         offset += series.relativeRank;
       }
       assert.equal(actual.relativeRank, rank);
@@ -387,7 +462,7 @@ export function verifyProductCase(api: FixtureAPI, entry: OracleFixtureMap['prod
       ];
     });
     assert.deepEqual(ss[s].localSystems, expectedLoc);
-    assert.deepEqual(ss[s].levi, w.error ? ss[s].levi : w.series[s].levi);
+    assert.deepEqual(ss[s].levi, hasWholeData(w) ? w.series[s].levi : ss[s].levi);
     assert.deepEqual(
       ss[s].centralCharacter,
       source.flatMap((x) => x.centralCharacter),
@@ -407,15 +482,18 @@ export function verifyProductCase(api: FixtureAPI, entry: OracleFixtureMap['prod
         ),
       );
       exactMatrix(icc[key], expected, `ICC ${s} ${key}`);
-      if (hasWholeData(w)) exactMatrix(icc[key], w.series[s].icc[key], `whole ICC ${s} ${key}`);
+      if (hasWholeData(w)) {
+        exactMatrix(icc[key], w.series[s].icc[key], `whole ICC ${s} ${key}`);
+      }
     }
-    for (const t of productTuples(source.map((x) => x.greenClassNames.length)))
+    for (const t of productTuples(source.map((x) => x.greenClassNames.length))) {
       greenRows.push(
         t.map(
           (r, i) =>
             r + fs[i].series.slice(0, tuple[i]).reduce((n, x) => n + x.greenClassNames.length, 0),
         ),
       );
+    }
   }
   for (const [kind, make, rows] of [
     ['green', api.greenTable, greenRows],
@@ -424,12 +502,12 @@ export function verifyProductCase(api: FixtureAPI, entry: OracleFixtureMap['prod
     const table = make(uc, { exact: true, fieldSize: entry.fieldSize });
     assert.equal(table.uc, uc);
     assert.deepEqual(table.factorRows, rows);
-    if (kind === 'green')
+    if (kind === 'green') {
       assert.deepEqual(
         table.rowNames,
         rows.map((t) => t.map((v, i) => factorTables[i].rowNames[v]).join('\\otimes ')),
       );
-    else
+    } else {
       assert.deepEqual(
         table.rowNames,
         rows.map((t) =>
@@ -442,17 +520,19 @@ export function verifyProductCase(api: FixtureAPI, entry: OracleFixtureMap['prod
             .join('\\otimes '),
         ),
       );
+    }
     assert.deepEqual(
       table.columnNames,
       ratTuples.map((t) => t.map((r, i) => factorTables[i].columnNames[r]).join(',')),
     );
     const expected = rows.map((t, r) =>
       ratTuples.map((col) => {
-        if (!hasWholeData(w))
+        if (!hasWholeData(w)) {
           return tensorPolynomial(
             api,
             t.map((v, i) => fs[i][kind][v][col[i]]),
           );
+        }
         const pairs = col.map((v, i) => fs[i].rationalClasses[v]);
         const c = encode(
           pairs.map((x) => x[0]),
@@ -481,7 +561,9 @@ export function verifyProductCase(api: FixtureAPI, entry: OracleFixtureMap['prod
         let p = new api.CyclotomicHalfPolynomial([]);
         for (const [j, b] of ratTuples.entries()) {
           const bp = b.map((v, i) => fs[i].rationalClasses[v]);
-          if (bp.some((x, i) => x[0] !== pairs[i][0])) continue;
+          if (bp.some((x, i) => x[0] !== pairs[i][0])) {
+            continue;
+          }
           let weight = api.CyclotomicNumber.of(1);
           for (let i = 0; i < fs.length; i++) {
             const comp = fs[i].classes[pairs[i][0]];
@@ -501,11 +583,12 @@ export function verifyProductCase(api: FixtureAPI, entry: OracleFixtureMap['prod
     );
     const localExpected = rows.map((t, r) =>
       localTuples.map((col) => {
-        if (!hasWholeData(w))
+        if (!hasWholeData(w)) {
           return tensorPolynomial(
             api,
-            t.map((v, i) => fs[i]['local' + (kind === 'green' ? 'Green' : 'Unipotent')][v][col[i]]),
+            t.map((v, i) => fs[i][localValueKey(kind)][v][col[i]]),
           );
+        }
         const pairs = col.map((v, i) => fs[i].localSystems[v]);
         const c = encode(
             pairs.map((x) => x[0]),
@@ -517,7 +600,7 @@ export function verifyProductCase(api: FixtureAPI, entry: OracleFixtureMap['prod
           );
         const index = w.localSystems.findIndex((x) => x[0] === c && x[1] === tr.rowMap[c].get(a));
         assert(index >= 0);
-        return w['local' + (kind === 'green' ? 'Green' : 'Unipotent')][r][index];
+        return w[localValueKey(kind)][r][index];
       }),
     );
     exactMatrix(local, localExpected, `${kind} local systems`);
@@ -537,6 +620,8 @@ export function verifyProductCase(api: FixtureAPI, entry: OracleFixtureMap['prod
 export function verifyProductFixtures(api: FixtureAPI) {
   const fixture = readFixture('products.json', new URL('./oracles/products.json', import.meta.url));
   verifyProductInventory(fixture);
-  for (const entry of fixture.cases) verifyProductCase(api, entry);
+  for (const entry of fixture.cases) {
+    verifyProductCase(api, entry);
+  }
   return { cases: fixture.cases.length, wholeProductOracles: 5, factorTensorControls: 1 };
 }

@@ -1,14 +1,16 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
-import { forkRevision, forkUrl } from './fixtures/verify.ts';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import {
   verifyEllipticComparison,
   verifyLinearComparison,
 } from './fixtures/verify-elliptic-comparison.ts';
+import { forkRevision, forkUrl } from './fixtures/verify.ts';
 
-const fixture = readFixture('twisted-d-elliptic.json', new URL('./fixtures/oracles/twisted-d-elliptic.json', import.meta.url));
+const fixture = readFixture(
+  'twisted-d-elliptic.json',
+  new URL('./fixtures/oracles/twisted-d-elliptic.json', import.meta.url),
+);
 
 function equalityCertificate(width: number) {
   return {
@@ -37,7 +39,7 @@ it('verifies every exact elliptic equation and the rank-nine comparison certific
   expect(result.equations).toBe(1966);
   expect(result.words).toBe(10);
   expect(result.regressionRank).toBe(23);
-  expect(result.normalization).toEqual(Array(36).fill(1));
+  expect(result.normalization).toEqual(Array<number>(36).fill(1));
 }, 60000);
 
 it('uses exact rank certificates above index 31 without selecting a global sign', () => {

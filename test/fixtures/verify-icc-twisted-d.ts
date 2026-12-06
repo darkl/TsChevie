@@ -1,10 +1,9 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import assert from 'node:assert/strict';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import { verifyICCClassicalSeries, verifyICCDFamilyInventory } from './verify-icc-d.ts';
 import { twistedDCharacterInput } from './verify-twisted-d-characters.ts';
-import { verifyICCDFamilyInventory, verifyICCClassicalSeries } from './verify-icc-d.ts';
 
 export function iccTwistedDCases() {
   const cases = [];
@@ -30,7 +29,10 @@ export function iccTwistedDCases() {
 }
 
 // Character and ICC fixtures use the same paired lattices and ambient graph actions.
-export function iccTwistedDInput(api: FixtureAPI, entry: OracleFixtureMap['icc-twisted-d.json']['cases'][number]) {
+export function iccTwistedDInput(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['icc-twisted-d.json']['cases'][number],
+) {
   return twistedDCharacterInput(api, {
     ...entry,
     parameters: [2 * entry.rank],
@@ -55,7 +57,36 @@ export function verifyICCTwistedDInventory(fixture: OracleFixtureMap['icc-twiste
   }
 }
 
-export function verifyICCTwistedDSeries(api: FixtureAPI, entry: OracleFixtureMap['icc-twisted-d.json']['cases'][number], series: ({ L: Array<Array<Array<[number, string, string]>>>; blocks: Array<Array<number>>; centralCharacter: Array<{ "exponent": number; "order": number; }>; columnNames: Array<string>; dimBu: Array<number>; faithful: boolean; levi: Array<number>; localSystems: Array<[number, number]>; omega: Array<Array<Array<[number, string, string]>>>; relativeCartan: Array<Array<number>>; relativeFrobenius: Array<number>; relativeRank: number; rowNames: Array<string>; scalar: Array<Array<Array<[number, string, string]>>>; series: number; seriesCount: number; sourceLocalSystems: Array<Array<number>>; sourceRowNames: Array<string>; specializations: Array<{ "L": Array<Array<string>>; "fieldSize": number; "omega": Array<Array<string>>; "scalar": Array<Array<string>>; }>; })) {
+export function verifyICCTwistedDSeries(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['icc-twisted-d.json']['cases'][number],
+  series: {
+    L: Array<Array<Array<[number, string, string]>>>;
+    blocks: Array<Array<number>>;
+    centralCharacter: Array<{ exponent: number; order: number }>;
+    columnNames: Array<string>;
+    dimBu: Array<number>;
+    faithful: boolean;
+    levi: Array<number>;
+    localSystems: Array<[number, number]>;
+    omega: Array<Array<Array<[number, string, string]>>>;
+    relativeCartan: Array<Array<number>>;
+    relativeFrobenius: Array<number>;
+    relativeRank: number;
+    rowNames: Array<string>;
+    scalar: Array<Array<Array<[number, string, string]>>>;
+    series: number;
+    seriesCount: number;
+    sourceLocalSystems: Array<Array<number>>;
+    sourceRowNames: Array<string>;
+    specializations: Array<{
+      L: Array<Array<string>>;
+      fieldSize: number;
+      omega: Array<Array<string>>;
+      scalar: Array<Array<string>>;
+    }>;
+  },
+) {
   let phi;
   if (series.relativeFrobenius.some((x, i) => x !== i)) {
     phi = series.relativeFrobenius;
@@ -63,12 +94,75 @@ export function verifyICCTwistedDSeries(api: FixtureAPI, entry: OracleFixtureMap
   return verifyICCClassicalSeries(api, entry, series, iccTwistedDInput(api, entry), phi);
 }
 
-export function representativeICCTwistedDCases(cases: ({ F: Array<Array<number>>; characteristic: number; classPartitions: Array<Array<number>>; constructorField: number; family: "pso-" | "so-" | "spin-" | "cso-" | "gpin-" | "gspin-" | "spin-torus-" | "gspin-inverse-"; fieldBranch: null | number; geometricClasses: Array<{ "componentCharacterNames": Array<string>; "componentGroupOrder": number; "dimBu": number; "dimension": number; "name": string; "partition": Array<number>; "sourceComponentGroupOrder"?: number; "sourceElementOrders"?: Array<Array<number>>; }>; rank: number; rootRank: number; selection: string; series: Array<{ "L": Array<Array<Array<[number, string, string]>>>; "blocks": Array<Array<number>>; "centralCharacter": Array<{ "exponent": number; "order": number; }>; "columnNames": Array<string>; "dimBu": Array<number>; "faithful": boolean; "levi": Array<number>; "localSystems": Array<[number, number]>; "omega": Array<Array<Array<[number, string, string]>>>; "relativeCartan": Array<Array<number>>; "relativeFrobenius": Array<number>; "relativeRank": number; "rowNames": Array<string>; "scalar": Array<Array<Array<[number, string, string]>>>; "series": number; "seriesCount": number; "sourceLocalSystems": Array<Array<number>>; "sourceRowNames": Array<string>; "specializations": Array<{ "L": Array<Array<string>>; "fieldSize": number; "omega": Array<Array<string>>; "scalar": Array<Array<string>>; }>; }>; seriesCount: number; simpleCoroots: Array<Array<number>>; simpleRoots: Array<Array<number>>; sourceCharacteristic: number; }[])) {
+export function representativeICCTwistedDCases(
+  cases: {
+    F: Array<Array<number>>;
+    characteristic: number;
+    classPartitions: Array<Array<number>>;
+    constructorField: number;
+    family:
+      | 'pso-'
+      | 'so-'
+      | 'spin-'
+      | 'cso-'
+      | 'gpin-'
+      | 'gspin-'
+      | 'spin-torus-'
+      | 'gspin-inverse-';
+    fieldBranch: null | number;
+    geometricClasses: Array<{
+      componentCharacterNames: Array<string>;
+      componentGroupOrder: number;
+      dimBu: number;
+      dimension: number;
+      name: string;
+      partition: Array<number>;
+      sourceComponentGroupOrder?: number;
+      sourceElementOrders?: Array<Array<number>>;
+    }>;
+    rank: number;
+    rootRank: number;
+    selection: string;
+    series: Array<{
+      L: Array<Array<Array<[number, string, string]>>>;
+      blocks: Array<Array<number>>;
+      centralCharacter: Array<{ exponent: number; order: number }>;
+      columnNames: Array<string>;
+      dimBu: Array<number>;
+      faithful: boolean;
+      levi: Array<number>;
+      localSystems: Array<[number, number]>;
+      omega: Array<Array<Array<[number, string, string]>>>;
+      relativeCartan: Array<Array<number>>;
+      relativeFrobenius: Array<number>;
+      relativeRank: number;
+      rowNames: Array<string>;
+      scalar: Array<Array<Array<[number, string, string]>>>;
+      series: number;
+      seriesCount: number;
+      sourceLocalSystems: Array<Array<number>>;
+      sourceRowNames: Array<string>;
+      specializations: Array<{
+        L: Array<Array<string>>;
+        fieldSize: number;
+        omega: Array<Array<string>>;
+        scalar: Array<Array<string>>;
+      }>;
+    }>;
+    seriesCount: number;
+    simpleCoroots: Array<Array<number>>;
+    simpleRoots: Array<Array<number>>;
+    sourceCharacteristic: number;
+  }[],
+) {
   return cases.filter((c) => c.rank === 4 || (c.family === 'spin-' && c.rank === 5));
 }
 
-export function verifyICCTwistedDFixtures(api: FixtureAPI, representative = false) {
-  const fixture = readFixture('icc-twisted-d.json', new URL('./oracles/icc-twisted-d.json', import.meta.url));
+export function verifyICCTwistedDFixtures(api: FixtureAPI, representative: boolean = false) {
+  const fixture = readFixture(
+    'icc-twisted-d.json',
+    new URL('./oracles/icc-twisted-d.json', import.meta.url),
+  );
   verifyICCTwistedDInventory(fixture);
   let cases = fixture.cases;
   if (representative) {

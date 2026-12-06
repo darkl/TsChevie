@@ -1,17 +1,18 @@
-import {requiredFixture} from './fixtures/FixtureIO.ts';
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
-import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import * as classical from '../src/unipotent/classical/ClassicalFamily.js';
 import { SpinValues } from '../src/unipotent/classical/isogeny/SpinValues.js';
+import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import { canonicalPolynomial } from './fixtures/canonical.ts';
+import { readFixture, requiredFixture } from './fixtures/FixtureIO.ts';
 import {
   representativeICCTwistedDCases,
   verifyICCTwistedDSeries,
 } from './fixtures/verify-icc-twisted-d.ts';
-const fixture = readFixture('icc-twisted-d.json', new URL('./fixtures/oracles/icc-twisted-d.json', import.meta.url));
+const fixture = readFixture(
+  'icc-twisted-d.json',
+  new URL('./fixtures/oracles/icc-twisted-d.json', import.meta.url),
+);
 const canonicalMatrix = (matrix: readonly (readonly api.ValuePolynomial[])[]) =>
   matrix.map((row) => row.map(canonicalPolynomial));
 
@@ -167,7 +168,9 @@ it('uses the actual central-torus quotient while retaining the original ambient 
   ] as const) {
     let input: api.RootDatumCoset;
     if (name === 'cso-') {
-      const reference = requiredFixture(fixture.cases.find((c) => c.family === name && c.rank === 4));
+      const reference = requiredFixture(
+        fixture.cases.find((c) => c.family === name && c.rank === 4),
+      );
       input = api.spets(api.rootdatum('cso', 8), reference.F);
     } else {
       input = api.rootdatum(name, 8);

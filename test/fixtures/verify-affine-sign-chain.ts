@@ -1,19 +1,56 @@
 import assert from 'node:assert/strict';
-import { canonicalHalfPolynomial } from './verify-symplectic-values.ts';
+import type { AffineEntry, TraceCache } from './affine-traces.ts';
 import {
   scale,
-  traceFormula,
   shiftedUpperBound,
   strictlyNegativeShifted,
+  traceFormula,
 } from './affine-traces.ts';
+import type { CanonicalTerm } from './canonical.ts';
+import { requiredFixture } from './FixtureIO.ts';
+import { canonicalHalfPolynomial } from './verify-symplectic-values.ts';
+export interface AffineSignCertificate {
+  readonly kind: string;
+  readonly width: number;
+  readonly anchor: number;
+  readonly status?: string;
+  readonly tracePairs: readonly {
+    readonly columns: readonly number[];
+    readonly heckeClass: number;
+  }[];
+  readonly steps: readonly {
+    readonly index: number;
+    readonly tracePair: number;
+    readonly orientation: number;
+    readonly rejectedSign?: number;
+    readonly shiftedBound: readonly CanonicalTerm[];
+  }[];
+  readonly unresolved?: readonly number[];
+  readonly relativeSigns?: readonly number[];
+}
+export interface AffineSignInput extends AffineEntry {
+  readonly comparisonCertificate?: AffineSignCertificate;
+  readonly columnNames: readonly string[];
+  readonly rationalClasses: readonly (readonly number[])[];
+}
+export interface SignCertificateResult {
+  readonly normalization: readonly number[];
+  readonly traceForms: number;
+  readonly fieldRange: string;
+  readonly status?: string;
+  readonly unresolved?: readonly number[];
+  readonly steps?: number;
+  readonly tracePairs?: number;
+  readonly excluded?: number | string;
+}
 
 /**
  * Verify exact implications between arbitrary-width sign arrays for q>=2.
  * A v2 result can retain unresolved signs. Completeness is checked separately
  * from soundness of each bound; the anchor is a relative orientation.
  */
-export function verifyAffineSignChain(entry) {
-  const certificate = entry.comparisonCertificate;
+export function verifyAffineSignChain(entry: AffineSignInput): SignCertificateResult {
+  const certificate = requiredFixture(entry.comparisonCertificate);
   const partialSchema = certificate.kind === 'chevie-affine-sign-search-v2';
   assert(partialSchema || certificate.kind === 'chevie-affine-sign-chain-v1');
   const width = entry.nonuniform.length;
@@ -27,7 +64,7 @@ export function verifyAffineSignChain(entry) {
   } else {
     assert.equal(certificate.steps.length, width - 1);
   }
-  const cache = new Map();
+  const cache: TraceCache = new Map();
   const formulas = certificate.tracePairs.map((pair) => {
     const [positive, negative] = pair.columns;
     assert(
@@ -50,7 +87,7 @@ export function verifyAffineSignChain(entry) {
   });
   // Swapping every sign exchanges the two members of each checked trace pair.
   // Hence the anchor can be +1. Each step must eliminate one fresh trial sign.
-  const assignment = Array(width).fill(0);
+  const assignment: number[] = Array<number>(width).fill(0);
   assignment[certificate.anchor] = 1;
 
   for (const step of certificate.steps) {
@@ -63,7 +100,7 @@ export function verifyAffineSignChain(entry) {
     let rejectedSign = -1;
 
     if (partialSchema) {
-      rejectedSign = step.rejectedSign;
+      rejectedSign = requiredFixture(step.rejectedSign);
       assert(rejectedSign === 1 || rejectedSign === -1);
     }
 

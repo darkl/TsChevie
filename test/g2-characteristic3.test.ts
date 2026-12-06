@@ -4,16 +4,16 @@ import { describe, expect, it } from 'vitest';
 import {
   Coxeter,
   Cyclotomic3,
+  cyclotomicGreenTable,
   CyclotomicLaurentPolynomial,
+  cyclotomicUnipotentValues,
+  greenTable,
+  q,
   rootdatum,
   torus,
-  greenTable,
-  unipotentValues,
-  cyclotomicGreenTable,
-  cyclotomicUnipotentValues,
   unipotentClasses,
+  unipotentValues,
   zeta3,
-  q,
 } from '../src/index.js';
 
 const G = rootdatum('G2');
@@ -81,8 +81,9 @@ describe('split G2 Green and unipotent tables in characteristic 3', () => {
       t.scalar,
       t.scalar[7],
       t.cardClass,
-    ])
+    ]) {
       expect(Object.isFrozen(x)).toBe(true);
+    }
   });
 
   it('matches the complete Green table at q=3', () => {

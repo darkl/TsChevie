@@ -1,10 +1,10 @@
-import {checkedFixture, parseOracleHeader, parseOracleItem} from '../test/fixtures/FixtureIO.ts';
+import { checkedFixture, oracleHeaders, oracleRecords } from '../test/fixtures/FixtureIO.ts';
 // Explicit pinned export. Routine tests use the committed exact coefficients.
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { repository, run } from './package-consumer.ts';
-import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
 import { verifySpinBValueInventory } from '../test/fixtures/verify-spin-b-values.ts';
+import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
+import { repository, run } from './package-consumer.ts';
 
 const from = process.argv.indexOf('--from');
 let output;
@@ -27,11 +27,8 @@ if (from >= 0) {
 }
 const lines = output.split(/\r?\n/);
 const prefix = 'TSCHEVIE_SPIN_B_';
-const records = (kind: string) =>
-  lines
-    .filter((line) => line.startsWith(prefix + kind + ' '))
-    .map((line) => parseOracleItem('spin-b-values.json', 'cases', line.slice((prefix + kind + ' ').length)));
-const [source] = records('SOURCE');
+
+const [source] = oracleHeaders('spin-b-values.json', lines, 'TSCHEVIE_SPIN_B_SOURCE ');
 if (source?.revision !== forkRevision || source?.schema !== 'chevie-spin-b-values-v1') {
   throw new Error('Missing pinned reference provenance');
 }
@@ -57,11 +54,13 @@ const fixture = checkedFixture('spin-b-values.json', {
   coefficientBasis: ['1', 'i'],
   conventions:
     'Sorted sparse [v exponent, [exact rational coefficient of 1, exact rational coefficient of i]] terms modulo Phi_4=X^2+1; imaginary coordinates vanish in these cases. All class and local-system pairs are zero based. SO component characters precede the unique kernel-faithful character z=-1. Central component classes are 1,z; noncentral classes are the size-two lifts of SO points. Frobenius fixes z and its remaining Clifford sign action is inner, so the normalized component basis and tables are independent of the odd field size. Full literal source tables are compared after matching every component-character column; D8 and Q8 share a character table, so rawSourceElementOrders is recorded separately and is not a geometric specification. Green rows concatenate SO Springer series and faithful series in signed charge order; B1 uses signed identity/reflection class order. Unipotent symbols label the actual characters. All kernel-trivial Green blocks and all unipotent values descend from SO. Both rational-class and local-system matrices are retained, with exact component orthogonality and ordinary Green recomposition checked during export.',
-  oracleGaps: records('GAP'),
-  cases: records('VALUES').map((record) => ({
+  oracleGaps: oracleRecords('spin-b-values.json', 'oracleGaps', lines, 'TSCHEVIE_SPIN_B_GAP '),
+  cases: oracleRecords('spin-b-values.json', 'cases', lines, 'TSCHEVIE_SPIN_B_VALUES ', {
+    defaults: { cyclotomicOrder: 4, cyclotomicModulus: ['1', '0', '1'] },
+  }).map((record) => ({
+    ...record,
     cyclotomicOrder: 4,
     cyclotomicModulus: ['1', '0', '1'],
-    ...record,
   })),
 });
 verifySpinBValueInventory(fixture);

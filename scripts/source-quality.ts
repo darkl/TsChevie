@@ -1,9 +1,12 @@
-export interface QualityIssue { file: string; line: number; rule: string }
-import {readPackageManifest} from './PackageManifest.ts';
-import ts from 'typescript';
+export interface QualityIssue {
+  file: string;
+  line: number;
+  rule: string;
+}
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
-import type { PathLike } from 'fs';
+import ts from 'typescript';
+import { readPackageManifest } from './PackageManifest.ts';
 
 export function typescriptFiles(directory: string): string[] {
   const files = [];
@@ -21,14 +24,17 @@ export function typescriptFiles(directory: string): string[] {
   return files;
 }
 
-function isPrivate(node: ts.Node & {name?: ts.DeclarationName}) {
+function isPrivate(node: ts.Node & { name?: ts.DeclarationName }) {
   return (
     (node.name && ts.isPrivateIdentifier(node.name)) ||
-    (ts.canHaveModifiers(node) && ts.getModifiers(node)?.some(
-      (modifier: { kind: ts.SyntaxKind; }) =>
-        modifier.kind === ts.SyntaxKind.PrivateKeyword ||
-        modifier.kind === ts.SyntaxKind.ProtectedKeyword,
-    ))
+    (ts.canHaveModifiers(node) &&
+      ts
+        .getModifiers(node)
+        ?.some(
+          (modifier: { kind: ts.SyntaxKind }) =>
+            modifier.kind === ts.SyntaxKind.PrivateKeyword ||
+            modifier.kind === ts.SyntaxKind.ProtectedKeyword,
+        ))
   );
 }
 
@@ -61,7 +67,7 @@ function simpleLambda(conditional: ts.ConditionalExpression) {
 }
 
 /** Parse types rather than matching words in comments, property names or runtime Object calls. */
-export function sourceIssues(file: string, text: string, checkStyle = true) {
+export function sourceIssues(file: string, text: string, checkStyle: boolean = true) {
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
   const issues: QualityIssue[] = [];
   const report = (node: ts.Node, rule: string) => {
@@ -181,7 +187,13 @@ export function publicTypeIssues(root: string) {
     issues.push({ file: relative(root, source.fileName), line, rule });
   };
   const signature = (node: ts.Node | undefined) => {
-    if (!node || !ts.isFunctionLike(node) || !node.parameters || seen.has(node) || isPrivate(node)) {
+    if (
+      !node ||
+      !ts.isFunctionLike(node) ||
+      !node.parameters ||
+      seen.has(node) ||
+      isPrivate(node)
+    ) {
       return;
     }
 
@@ -213,9 +225,13 @@ export function publicTypeIssues(root: string) {
 
   for (const file of entries) {
     const source = program.getSourceFile(file);
-    if (!source) { throw new Error('Missing source '+file); }
+    if (!source) {
+      throw new Error('Missing source ' + file);
+    }
     const module = checker.getSymbolAtLocation(source);
-    if (!module) { throw new Error('Missing module '+file); }
+    if (!module) {
+      throw new Error('Missing module ' + file);
+    }
 
     for (const exported of checker.getExportsOfModule(module)) {
       let symbol = exported;
@@ -267,9 +283,12 @@ export function publicTypeIssues(root: string) {
 
     if (
       (type.flags & ts.TypeFlags.Object) !== 0 &&
-      ('objectFlags' in type && (type.objectFlags as ts.ObjectFlags) & ts.ObjectFlags.Reference) !== 0
+      ('objectFlags' in type && (type.objectFlags as ts.ObjectFlags) & ts.ObjectFlags.Reference) !==
+        0
     ) {
-      return checker.getTypeArguments(type as ts.TypeReference).some((part) => containsAny(part, seenTypes));
+      return checker
+        .getTypeArguments(type as ts.TypeReference)
+        .some((part) => containsAny(part, seenTypes));
     }
 
     return false;
@@ -334,7 +353,9 @@ export function publicTypeIssues(root: string) {
 
   for (const file of typescriptFiles(join(root, 'src'))) {
     const source = program.getSourceFile(file);
-    if (source) { inferredResults(source); }
+    if (source) {
+      inferredResults(source);
+    }
   }
 
   return issues;
@@ -343,7 +364,9 @@ export function publicTypeIssues(root: string) {
 export function auditSourceQuality(root: string) {
   const issues: QualityIssue[] = [];
   const sources = typescriptFiles(join(root, 'src'));
-  const declarations = typescriptFiles(join(root, 'dist')).filter((file: string) => file.endsWith('.d.ts'));
+  const declarations = typescriptFiles(join(root, 'dist')).filter((file: string) =>
+    file.endsWith('.d.ts'),
+  );
 
   for (const file of sources) {
     issues.push(...sourceIssues(relative(root, file), readFileSync(file, 'utf8')));

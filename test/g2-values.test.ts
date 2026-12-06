@@ -2,12 +2,12 @@
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { describe, expect, it } from 'vitest';
 import {
+  greenTable,
+  q,
   rootdatum,
   torus,
-  greenTable,
-  unipotentValues,
   unipotentClasses,
-  q,
+  unipotentValues,
 } from '../src/index.js';
 
 const G = rootdatum('G2');
@@ -153,7 +153,7 @@ describe('split G2 Green and unipotent values in good characteristic', () => {
       ]);
       expect(t.cardClass.reduce((s, n) => s + n, 0n)).toBe(Q ** 12n);
       expect(t.scalar.every((row) => row.every((x) => typeof x === 'bigint'))).toBe(true);
-      expect(t.scalar[0]).toEqual(Array(7).fill(1n));
+      expect(t.scalar[0]).toEqual(Array<bigint>(7).fill(1n));
       expect(t.scalar[1]).toEqual([Q ** 6n, 0n, 0n, 0n, 0n, 0n, 0n]);
       expect(t.fieldSize).toBe(Q);
     },

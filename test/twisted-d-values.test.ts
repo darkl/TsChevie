@@ -1,18 +1,20 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
 import { twistedDCharacterData } from '../src/unipotent/type-d/TwistedDCharacters.js';
 import { twistedDSymbols } from '../src/unipotent/type-d/TwistedDSymbols.js';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { canonicalHalfPolynomial } from './fixtures/verify-symplectic-values.ts';
 import {
+  twistedDGroup,
   verifyTwistedDCase,
   verifyTwistedDInventory,
   verifyTwistedDLiterature,
-  twistedDGroup,
 } from './fixtures/verify-twisted-d-values.ts';
 
-const fixture = readFixture('twisted-d-values.json', new URL('./fixtures/oracles/twisted-d-values.json', import.meta.url));
+const fixture = readFixture(
+  'twisted-d-values.json',
+  new URL('./fixtures/oracles/twisted-d-values.json', import.meta.url),
+);
 
 it('pins full labeled twisted-D tables and separate characteristic-two API results', () => {
   verifyTwistedDInventory(fixture);
@@ -24,7 +26,7 @@ for (const entry of fixture.cases) {
       it(`${entry.family}${entry.dimension} distinguishes the Julia diagnostic from independently verified support`, () => {
         const coset = twistedDGroup(api, entry);
         expect(entry.unipotentErrors).toEqual(
-          Array(2).fill('unipotent values for 2D require odd characteristic'),
+          Array<string>(2).fill('unipotent values for 2D require odd characteristic'),
         );
 
         if (entry.rank <= 8) {

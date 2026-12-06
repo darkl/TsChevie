@@ -1,19 +1,34 @@
-import type {OracleFixtureMap} from './OracleFixtureTypes.ts';
-import type { FixtureAPI } from './FixtureAPI.ts';
 import assert from 'node:assert/strict';
+import type { FixtureAPI } from './FixtureAPI.ts';
+import { requiredFixture } from './FixtureIO.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { forkRevision, forkUrl } from './verify.ts';
-export function verifyClassicalMetadataInventory(fixture: OracleFixtureMap['classical-class-metadata.json']) {
+export function verifyClassicalMetadataInventory(
+  fixture: OracleFixtureMap['classical-class-metadata.json'],
+) {
   assert.equal(fixture.schema, 'chevie-classical-class-metadata-v1');
   assert.equal(fixture.source.revision, forkRevision);
   assert.equal(fixture.source.url, forkUrl);
   assert.equal(fixture.source.license, 'MIT');
   const expected = [];
-  for (const n of [5, 7, 13])
-    for (const f of ['pso', 'so', 'spin', 'gpin'] as const) expected.push(`${f}:${n}:2`);
-  for (const n of [4, 6, 12]) for (const f of ['sp', 'psp', 'csp'] as const) expected.push(`${f}:${n}:2`);
-  for (const n of [8, 10, 16])
-    for (const f of ['pso', 'so', 'spin', 'cso', 'gpin'] as const) expected.push(`${f}:${n}:2`);
-  for (const n of [8, 16]) expected.push(`halfspin:${n}:2`);
+  for (const n of [5, 7, 13]) {
+    for (const f of ['pso', 'so', 'spin', 'gpin'] as const) {
+      expected.push(`${f}:${n}:2`);
+    }
+  }
+  for (const n of [4, 6, 12]) {
+    for (const f of ['sp', 'psp', 'csp'] as const) {
+      expected.push(`${f}:${n}:2`);
+    }
+  }
+  for (const n of [8, 10, 16]) {
+    for (const f of ['pso', 'so', 'spin', 'cso', 'gpin'] as const) {
+      expected.push(`${f}:${n}:2`);
+    }
+  }
+  for (const n of [8, 16]) {
+    expected.push(`halfspin:${n}:2`);
+  }
   for (const [f, n] of [
     ['pso', 5],
     ['pso', 7],
@@ -35,8 +50,9 @@ export function verifyClassicalMetadataInventory(fixture: OracleFixtureMap['clas
     ['pso', 16],
     ['cso', 8],
     ['gpin', 8],
-  ] as const)
+  ] as const) {
     expected.push(`${f}:${n}:0`);
+  }
   assert.equal(expected.length, 58);
   assert(fixture.cases.every((e) => e.fieldSize === 1));
   assert.deepEqual(
@@ -44,7 +60,10 @@ export function verifyClassicalMetadataInventory(fixture: OracleFixtureMap['clas
     expected.sort(),
   );
 }
-export function verifyClassicalMetadataCase(api: FixtureAPI, e: OracleFixtureMap['classical-class-metadata.json']['cases'][number]) {
+export function verifyClassicalMetadataCase(
+  api: FixtureAPI,
+  e: OracleFixtureMap['classical-class-metadata.json']['cases'][number],
+) {
   const group = api.rootdatum(e.family, e.dimension),
     uc = api.unipotentClasses(group, e.characteristic);
   assert.equal(group.rank, e.rootRank);
@@ -80,7 +99,7 @@ export function verifyClassicalMetadataCase(api: FixtureAPI, e: OracleFixtureMap
     assert(Object.isFrozen(ss) && Object.isFrozen(ss.localSystems) && Object.isFrozen(ss.levi));
     for (const [c, a] of ss.localSystems) {
       assert(c >= 0 && c < uc.classes.length);
-      assert(a >= 0 && a < uc.classes[c].componentCharacterNames.length);
+      assert(a >= 0 && a < requiredFixture(uc.classes[c].componentCharacterNames).length);
     }
   }
   return {

@@ -1,12 +1,13 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import assert from 'node:assert/strict';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { forkRevision, forkUrl } from './verify.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { verifyLeviData } from './verify-levi-data.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
-export function verifyTwistedDLusztigInventory(fixture: OracleFixtureMap['lusztig-twisted-d.json']) {
+export function verifyTwistedDLusztigInventory(
+  fixture: OracleFixtureMap['lusztig-twisted-d.json'],
+) {
   assert.equal(fixture.schema, 'chevie-lusztig-twisted-d-v1');
   assert.equal(fixture.source.revision, forkRevision);
   assert.equal(fixture.source.url, forkUrl);
@@ -20,7 +21,10 @@ export function verifyTwistedDLusztigInventory(fixture: OracleFixtureMap['luszti
   assert(fixture.cases.some((c) => c.permutation !== null));
 }
 
-export function verifyTwistedDLusztigCase(api: FixtureAPI, c: OracleFixtureMap['lusztig-twisted-d.json']['cases'][number]) {
+export function verifyTwistedDLusztigCase(
+  api: FixtureAPI,
+  c: OracleFixtureMap['lusztig-twisted-d.json']['cases'][number],
+) {
   const group = new api.RootDatum(c.simpleRoots, c.simpleCoroots, { rank: c.rank });
   const input = new api.RootDatumCoset(group, c.F);
   const table = api.lusztigInduction(input, c.leviSimpleRoots, c.twistWord);
@@ -40,7 +44,10 @@ export function verifyTwistedDLusztigCase(api: FixtureAPI, c: OracleFixtureMap['
 }
 
 export function verifyTwistedDLusztigFixtures(api: FixtureAPI) {
-  const fixture = readFixture('lusztig-twisted-d.json', new URL('./oracles/lusztig-twisted-d.json', import.meta.url));
+  const fixture = readFixture(
+    'lusztig-twisted-d.json',
+    new URL('./oracles/lusztig-twisted-d.json', import.meta.url),
+  );
   verifyTwistedDLusztigInventory(fixture);
   const counts = { cases: 0, coefficients: 0, polynomials: 0 };
 

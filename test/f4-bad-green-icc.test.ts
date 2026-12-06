@@ -1,16 +1,18 @@
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
-import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import { F4UnipotentFamily } from '../src/unipotent/exceptional/F4Provider.js';
+import * as kernel from '../src/unipotent/green/GreenKernel.js';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import {
   canonicalF4Exact,
-  verifyF4BadGreenInventory,
   verifyF4BadGreenCase,
+  verifyF4BadGreenInventory,
 } from './fixtures/verify-f4-bad-green-icc.ts';
 import { verifyF4ICCSeries } from './fixtures/verify-f4-green-icc.ts';
-const fixture = readFixture('f4-bad-green-icc.json', new URL('./fixtures/oracles/f4-bad-green-icc.json', import.meta.url));
+const fixture = readFixture(
+  'f4-bad-green-icc.json',
+  new URL('./fixtures/oracles/f4-bad-green-icc.json', import.meta.url),
+);
 
 it('pins every bad-characteristic F4 Green column and Springer ICC block exactly', () =>
   verifyF4BadGreenInventory(fixture));

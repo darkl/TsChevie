@@ -1,10 +1,9 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import assert from 'node:assert/strict';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { forkRevision, forkUrl } from './verify.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { verifyF4ClassCase } from './verify-f4-class-metadata.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
 export function verifyF4BadClassInventory(fixture: OracleFixtureMap['f4-bad-class-metadata.json']) {
   assert.equal(fixture.schema, 'chevie-f4-bad-class-metadata-v1');
@@ -36,7 +35,7 @@ export function verifyF4BadClassInventory(fixture: OracleFixtureMap['f4-bad-clas
     let columns = 28;
     let blocks = [25, 1, 1, 1];
     let order = 3;
-    let modulus = ['1', '1', '1'] as const;
+    let modulus: string[] = ['1', '1', '1'];
 
     if (entry.characteristic === 2) {
       count = 20;
@@ -81,12 +80,16 @@ export function verifyF4BadClassInventory(fixture: OracleFixtureMap['f4-bad-clas
   }
 }
 
-function rational(api: FixtureAPI, value: (string)) {
+function rational(api: FixtureAPI, value: string) {
   const [n, d = '1'] = value.split('/');
   return new api.Rational(BigInt(n), BigInt(d));
 }
 
-export function f4ComponentCoefficient(api: FixtureAPI, coordinates: (string[]), entry: OracleFixtureMap['f4-bad-class-metadata.json']['cases'][number]) {
+export function f4ComponentCoefficient(
+  api: FixtureAPI,
+  coordinates: readonly string[],
+  entry: Pick<OracleFixtureMap['f4-bad-class-metadata.json']['cases'][number], 'coefficientOrder'>,
+) {
   assert.equal(coordinates.length, 2);
   const value = new api.CyclotomicNumber(
     entry.coefficientOrder,
@@ -96,7 +99,10 @@ export function f4ComponentCoefficient(api: FixtureAPI, coordinates: (string[]),
   return value;
 }
 
-export function verifyF4BadComponents(api: FixtureAPI, entry: OracleFixtureMap['f4-bad-class-metadata.json']['cases'][number]) {
+export function verifyF4BadComponents(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['f4-bad-class-metadata.json']['cases'][number],
+) {
   let coefficients = 0;
 
   for (const [i, component] of entry.components.entries()) {
@@ -151,13 +157,19 @@ export function verifyF4BadComponents(api: FixtureAPI, entry: OracleFixtureMap['
   return coefficients;
 }
 
-export function verifyF4BadClassCase(api: FixtureAPI, entry: OracleFixtureMap['f4-bad-class-metadata.json']['cases'][number]) {
+export function verifyF4BadClassCase(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['f4-bad-class-metadata.json']['cases'][number],
+) {
   const result = verifyF4ClassCase(api, entry);
   return { ...result, coefficients: verifyF4BadComponents(api, entry) };
 }
 
 export function verifyF4BadClassFixtures(api: FixtureAPI) {
-  const fixture = readFixture('f4-bad-class-metadata.json', new URL('./oracles/f4-bad-class-metadata.json', import.meta.url));
+  const fixture = readFixture(
+    'f4-bad-class-metadata.json',
+    new URL('./oracles/f4-bad-class-metadata.json', import.meta.url),
+  );
   verifyF4BadClassInventory(fixture);
   const results = fixture.cases.map((entry) => verifyF4BadClassCase(api, entry));
   return {

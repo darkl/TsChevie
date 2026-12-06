@@ -1,18 +1,21 @@
-import {checkedFixture, parseOracleHeader, parseOracleItem} from '../test/fixtures/FixtureIO.ts';
+import { parseOracleHeader, parseOracleItem } from '../test/fixtures/FixtureIO.ts';
 // Explicit Julia export/import; routine tests read the committed JSON only.
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { repository, run } from './package-consumer.ts';
 import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
+import { repository, run } from './package-consumer.ts';
 const from = process.argv.indexOf('--from');
 let output;
-if (from >= 0) output = await readFile(process.argv[from + 1], 'utf8');
-else {
+if (from >= 0) {
+  output = await readFile(process.argv[from + 1], 'utf8');
+} else {
   const project = process.env.CHEVIE_JULIA_PROJECT;
-  if (!project)
+  if (!project) {
     throw new Error('Set CHEVIE_JULIA_PROJECT to the pinned reference, or use --from <output>');
-  if (run('git', ['rev-parse', 'HEAD'], { cwd: project }).trim() !== forkRevision)
+  }
+  if (run('git', ['rev-parse', 'HEAD'], { cwd: project }).trim() !== forkRevision) {
     throw new Error('Unexpected classical-class metadata reference revision');
+  }
   output = run(
     process.env.JULIA ?? 'julia',
     [
@@ -25,18 +28,31 @@ else {
 }
 const lines = output.split(/\r?\n/);
 const source = lines.find((line) => line.startsWith('TSCHEVIE_CLASS_METADATA_SOURCE '));
-if (source === undefined) { throw new Error('Missing Julia oracle header'); }
-const provenance = parseOracleHeader('classical-class-metadata.json', source.slice('TSCHEVIE_CLASS_METADATA_SOURCE '.length));
+if (source === undefined) {
+  throw new Error('Missing Julia oracle header');
+}
+const provenance = parseOracleHeader(
+  'classical-class-metadata.json',
+  source.slice('TSCHEVIE_CLASS_METADATA_SOURCE '.length),
+);
 if (
   provenance?.revision !== forkRevision ||
   provenance?.schema !== 'chevie-classical-class-metadata-v1'
-)
+) {
   throw new Error('Missing pinned classical-class metadata provenance');
+}
 const cases = lines
   .filter((line) => line.startsWith('TSCHEVIE_CLASS_METADATA '))
-  .map((line) => parseOracleItem('classical-class-metadata.json', 'cases', line.slice('TSCHEVIE_CLASS_METADATA '.length)));
-if (cases.length !== 58)
+  .map((line) =>
+    parseOracleItem(
+      'classical-class-metadata.json',
+      'cases',
+      line.slice('TSCHEVIE_CLASS_METADATA '.length),
+    ),
+  );
+if (cases.length !== 58) {
   throw new Error(`Expected 58 classical-class metadata cases; received ${cases.length}`);
+}
 const metadata = {
   schema: 'chevie-classical-class-metadata-v1',
   source: {

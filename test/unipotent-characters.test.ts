@@ -1,9 +1,7 @@
-import type { OracleFixtureMap } from './fixtures/OracleFixtureTypes.ts';
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
 import { canonicalPolynomial } from './fixtures/canonical.ts';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import {
   verifyCharacterCase,
   verifyCharacterInventory,
@@ -17,7 +15,10 @@ function partitionParts(character: api.UnipotentCharacter): readonly number[] {
   return character.parameter.parts;
 }
 
-const fixture = readFixture('unipotent-characters-a.json', new URL('./fixtures/oracles/unipotent-characters-a.json', import.meta.url));
+const fixture = readFixture(
+  'unipotent-characters-a.json',
+  new URL('./fixtures/oracles/unipotent-characters-a.json', import.meta.url),
+);
 
 it('pins the full exact type A character matrix', () => {
   verifyCharacterInventory(fixture);

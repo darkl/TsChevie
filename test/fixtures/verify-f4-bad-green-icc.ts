@@ -1,20 +1,27 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
-import type { FixtureAPI } from './FixtureAPI.ts';
-import { readFixture } from './FixtureIO.ts';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { forkRevision, forkUrl } from './verify.ts';
+import type { CyclotomicRadicalValue } from '../../src/index.js';
 import { canonicalPolynomial } from './canonical.ts';
-import { f4GreenInput, verifyF4ICCSeries } from './verify-f4-green-icc.ts';
+import type { FixtureAPI } from './FixtureAPI.ts';
+import { readFixture, requiredFixture } from './FixtureIO.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { f4ComponentCoefficient } from './verify-f4-bad-class-metadata.ts';
+import { f4GreenInput, verifyF4ICCSeries } from './verify-f4-green-icc.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
 /** Same canonical sparse q powers and exact two-coordinate power basis on both sides. */
-export function canonicalF4Exact(value: (import('../../src/index.js').CyclotomicHalfPolynomial), order: (number) | (3) | (4)) {
+export function canonicalF4Exact(
+  value: import('../../src/index.js').CyclotomicHalfPolynomial,
+  order: number | 3 | 4,
+) {
   return canonicalPolynomial(
     value.toCanonical(order).map(([exponent, coordinates]) => {
       assert(exponent % 2 === 0, 'F4 has integral q exponents');
       assert.equal(coordinates.length, 2);
-      return [exponent / 2, ...coordinates];
+      return [exponent / 2, requiredFixture(coordinates[0]), requiredFixture(coordinates[1])] as [
+        number,
+        string,
+        string,
+      ];
     }),
   );
 }
@@ -50,7 +57,7 @@ export function verifyF4BadGreenInventory(fixture: OracleFixtureMap['f4-bad-gree
     let order = 3;
     let count = 28;
     let blocks = [25, 1, 1, 1];
-    let modulus = ['1', '1', '1'] as const;
+    let modulus: string[] = ['1', '1', '1'];
     if (c.characteristic === 2) {
       order = 4;
       count = 35;
@@ -97,7 +104,11 @@ export function verifyF4BadGreenInventory(fixture: OracleFixtureMap['f4-bad-gree
   }
 }
 
-function exactMatrix(actual: (readonly (readonly import('../../src/index.js').CyclotomicHalfPolynomial[])[]), expected: ([number, string, string][][][]), order: (number)) {
+function exactMatrix(
+  actual: readonly (readonly import('../../src/index.js').CyclotomicHalfPolynomial[])[],
+  expected: [number, string, string][][][],
+  order: number,
+) {
   assert.equal(actual.length, expected.length);
   for (const [i, row] of actual.entries()) {
     assert.equal(row.length, expected[i].length);
@@ -112,7 +123,14 @@ function exactMatrix(actual: (readonly (readonly import('../../src/index.js').Cy
 }
 
 /** Invert the exact ordinary component-character expansion, retaining full geometric indices. */
-export function f4ExactLocalValues(api: FixtureAPI, entry: OracleFixtureMap['f4-bad-green-icc.json']['cases'][number], scalar: (readonly (readonly import('../../src/index.js').CyclotomicHalfPolynomial[])[])) {
+export function f4ExactLocalValues(
+  api: FixtureAPI,
+  entry: Pick<
+    OracleFixtureMap['f4-bad-green-icc.json']['cases'][number],
+    'localSystems' | 'rationalClasses' | 'components' | 'classes' | 'coefficientOrder'
+  >,
+  scalar: readonly (readonly import('../../src/index.js').CyclotomicHalfPolynomial[])[],
+) {
   return scalar.map((row) =>
     entry.localSystems.map(([c, a]) => {
       const component = entry.components[c];
@@ -139,7 +157,10 @@ export function f4ExactLocalValues(api: FixtureAPI, entry: OracleFixtureMap['f4-
   );
 }
 
-export function verifyF4BadGreenCase(api: FixtureAPI, entry: OracleFixtureMap['f4-bad-green-icc.json']['cases'][number]) {
+export function verifyF4BadGreenCase(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['f4-bad-green-icc.json']['cases'][number],
+) {
   const uc = f4GreenInput(api, entry);
   const table = api.greenTable(uc, { exact: true });
   assert.equal(table.uc, uc);
@@ -163,7 +184,7 @@ export function verifyF4BadGreenCase(api: FixtureAPI, entry: OracleFixtureMap['f
     const actual = table.specialize(numeric.fieldSize);
     const direct = api.greenTable(uc.group, numeric.fieldSize, { exact: true });
     assert.equal(direct.uc.characteristic, entry.characteristic);
-    const coordinates = (matrix) =>
+    const coordinates = (matrix: readonly (readonly CyclotomicRadicalValue[])[]) =>
       matrix.map((row) =>
         row.map((x) => {
           assert(x.b.isZero);
@@ -184,7 +205,10 @@ export function verifyF4BadGreenCase(api: FixtureAPI, entry: OracleFixtureMap['f
 }
 
 export function verifyF4BadGreenICCFixtures(api: FixtureAPI) {
-  const fixture = readFixture('f4-bad-green-icc.json', new URL('./oracles/f4-bad-green-icc.json', import.meta.url));
+  const fixture = readFixture(
+    'f4-bad-green-icc.json',
+    new URL('./oracles/f4-bad-green-icc.json', import.meta.url),
+  );
   verifyF4BadGreenInventory(fixture);
   const counts = { cases: 0, series: 0, polynomials: 0, coefficients: 0 };
   for (const c of fixture.cases) {

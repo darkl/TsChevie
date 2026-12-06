@@ -1,11 +1,11 @@
-import {datumOf} from './FixtureTypes.ts';
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import assert from 'node:assert/strict';
+import type { RootDatum, RootDatumCoset } from '../../src/index.js';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { forkRevision, forkUrl } from './verify.ts';
+import { datumOf } from './FixtureTypes.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { verifyCharacterData } from './verify-unipotent-characters.ts';
+import { forkRevision, forkUrl } from './verify.ts';
 
 export function unitaryCharacterCases() {
   const result = [];
@@ -24,7 +24,9 @@ export function unitaryCharacterCases() {
   return result;
 }
 
-export function verifyUnitaryCharacterInventory(fixture: OracleFixtureMap['unipotent-characters-unitary.json']) {
+export function verifyUnitaryCharacterInventory(
+  fixture: OracleFixtureMap['unipotent-characters-unitary.json'],
+) {
   assert.equal(fixture.schema, 'chevie-unipotent-characters-unitary-v1');
   assert.equal(fixture.source.revision, forkRevision);
   assert.equal(fixture.source.url, forkUrl);
@@ -37,9 +39,17 @@ export function verifyUnitaryCharacterInventory(fixture: OracleFixtureMap['unipo
   );
 }
 
-export function unitaryCharacterInput(api: FixtureAPI, entry: OracleFixtureMap['unipotent-characters-unitary.json']['cases'][number]) {
+export function unitaryCharacterInput(
+  api: FixtureAPI,
+  entry: Pick<
+    OracleFixtureMap['unipotent-characters-unitary.json']['cases'][number],
+    'family' | 'parameters'
+  >,
+): RootDatum | RootDatumCoset {
   if (entry.family !== 'sumod') {
-    return api.rootdatum(entry.family, ...entry.parameters);
+    const result = api.rootdatum(entry.family, ...entry.parameters);
+    assert(!(result instanceof api.ReeFrobenius));
+    return result;
   }
   const group = api.rootdatum('slmod', ...entry.parameters);
   return api.spets(
@@ -50,26 +60,34 @@ export function unitaryCharacterInput(api: FixtureAPI, entry: OracleFixtureMap['
   );
 }
 
-export function verifyUnitaryCharacterCase(api: FixtureAPI, entry: OracleFixtureMap['unipotent-characters-unitary.json']['cases'][number]) {
+export function verifyUnitaryCharacterCase(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['unipotent-characters-unitary.json']['cases'][number],
+) {
   const input = unitaryCharacterInput(api, entry);
   const group = datumOf(input);
-  const action =
-    input.F ??
-    Array.from({ length: group.rank }, (_, i) =>
-      Array.from({ length: group.rank }, (_, j) => Number(i === j)),
-    );
+  let action: RootDatumCoset['F'] = Array.from({ length: group.rank }, (_, i) =>
+    Array.from({ length: group.rank }, (_, j) => Number(i === j)),
+  );
+  if ('F' in input) {
+    action = input.F;
+  }
+
   assert.deepEqual(action, entry.F);
   const counts = verifyCharacterData(api, entry, input);
-  if (input.W === undefined) {
-    assert.equal(api.unipotentCharacters(input).coset, undefined);
-  } else {
+  if ('W' in input) {
     assert.equal(api.unipotentCharacters(input).coset, input);
+  } else {
+    assert.equal(api.unipotentCharacters(input).coset, undefined);
   }
   return counts;
 }
 
 export function verifyUnitaryCharacterFixtures(api: FixtureAPI) {
-  const fixture = readFixture('unipotent-characters-unitary.json', new URL('./oracles/unipotent-characters-unitary.json', import.meta.url));
+  const fixture = readFixture(
+    'unipotent-characters-unitary.json',
+    new URL('./oracles/unipotent-characters-unitary.json', import.meta.url),
+  );
   verifyUnitaryCharacterInventory(fixture);
   const result = { cases: 0, characters: 0, polynomials: 0, coefficients: 0 };
   for (const entry of fixture.cases) {

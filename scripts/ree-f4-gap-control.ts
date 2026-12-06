@@ -1,13 +1,28 @@
-import {requiredFixture} from '../test/fixtures/FixtureIO.ts';
+import type { CyclotomicNumber } from 'tschevie';
 import type { FixtureAPI } from '../test/fixtures/FixtureAPI.ts';
+import { requiredFixture } from '../test/fixtures/FixtureIO.ts';
+interface GAPTable {
+  readonly centralizers: number[];
+  readonly square: number[];
+  readonly rows: CyclotomicNumber[][];
+  readonly powers: Map<number, number>;
+}
+function parseIntegerArray(text: string): number[] {
+  const input: unknown = JSON.parse(text);
+  assert(Array.isArray(input));
+  return input.map((value: unknown) => {
+    assert(typeof value === 'number' && Number.isSafeInteger(value));
+    return value;
+  });
+}
 // Independent exact comparison with public GAP CTblLib facts. Raw tables stay outside Git.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 
 const rawDigest = 'c98913edec288dfcc671ea20a1beb48099ed63595fd1cc5e871b447db96fc8c2';
-const hash = (value) => createHash('sha256').update(value).digest('hex');
+const hash = (value: string): string => createHash('sha256').update(value).digest('hex');
 
-function arrayEnd(text: (string), start: (number)) {
+function arrayEnd(text: string, start: number): number {
   let depth = 0;
   let quoted = false;
   for (let i = start; i < text.length; i++) {
@@ -29,8 +44,8 @@ function arrayEnd(text: (string), start: (number)) {
   throw new Error('Unterminated GAP array');
 }
 
-function items(array: (string)) {
-  const result = [];
+function items(array: string): string[] {
+  const result: string[] = [];
   let start = 1;
   let depth = 0;
   for (let i = 1; i < array.length - 1; i++) {
@@ -49,15 +64,15 @@ function items(array: (string)) {
 
 // A deliberately limited expression grammar: exact integers, E(n), powers,
 // signs, addition and multiplication. No downloaded GAP code is executed.
-function coefficient(api: FixtureAPI, expression) {
+function coefficient(api: FixtureAPI, expression: string): CyclotomicNumber {
   const text = expression.replace(/\s+/g, '');
   const tokens = text.match(/E|\d+|[()+*^,-]/g) ?? [];
   assert.equal(tokens.join(''), text, 'Unsupported GAP expression');
   let position = 0;
-  function take(token: ("(") | (")")) {
+  function take(token: '(' | ')') {
     assert.equal(tokens[position++], token);
   }
-  function atom() {
+  function atom(): CyclotomicNumber {
     const token = tokens[position++];
     if (token === 'E') {
       take('(');
@@ -73,7 +88,7 @@ function coefficient(api: FixtureAPI, expression) {
     assert(/^\d+$/.test(token));
     return api.CyclotomicNumber.of(BigInt(token));
   }
-  function unary() {
+  function unary(): CyclotomicNumber {
     if (tokens[position] === '-') {
       position++;
       return unary().neg();
@@ -91,7 +106,7 @@ function coefficient(api: FixtureAPI, expression) {
     }
     return value;
   }
-  function product() {
+  function product(): CyclotomicNumber {
     let value = unary();
     while (tokens[position] === '*') {
       position++;
@@ -99,7 +114,7 @@ function coefficient(api: FixtureAPI, expression) {
     }
     return value;
   }
-  function sum() {
+  function sum(): CyclotomicNumber {
     let value = product();
     while (tokens[position] === '+' || tokens[position] === '-') {
       const sign = tokens[position++];
@@ -117,7 +132,7 @@ function coefficient(api: FixtureAPI, expression) {
   return result;
 }
 
-function galois(api: FixtureAPI, value, exponent) {
+function galois(api: FixtureAPI, value: CyclotomicNumber, exponent: number): CyclotomicNumber {
   const root = api.CyclotomicNumber.rootOfUnity(value.order, exponent);
   return value.coefficients.reduce(
     (s, c, i) => s.add(root.pow(i).mul(c)),
@@ -125,7 +140,7 @@ function galois(api: FixtureAPI, value, exponent) {
   );
 }
 
-function readTable(api: FixtureAPI, text: (string)) {
+function readTable(api: FixtureAPI, text: string): GAPTable {
   assert.equal(hash(text), rawDigest);
   let cursor = text.indexOf(`MOT("2F4(2)'.2"`);
   assert(cursor >= 0);
@@ -135,13 +150,13 @@ function readTable(api: FixtureAPI, text: (string)) {
     cursor = arrayEnd(text, start);
     arrays.push(text.slice(start, cursor));
   }
-  const centralizers = JSON.parse(arrays[1]);
-  const square = JSON.parse(items(arrays[2])[1]).map((n) => n - 1);
-  const rows = [];
+  const centralizers = parseIntegerArray(arrays[1]);
+  const square = parseIntegerArray(items(arrays[2])[1]).map((n) => n - 1);
+  const rows: CyclotomicNumber[][] = [];
   for (const row of items(arrays[3])) {
     const parts = items(row);
     if (parts[0] === 'GALOIS' || parts[0] === 'TENSOR') {
-      const [a, b] = JSON.parse(parts[1]);
+      const [a, b] = parseIntegerArray(parts[1]);
       if (parts[0] === 'GALOIS') {
         rows.push(rows[a - 1].map((x) => galois(api, x, b)));
       } else {
@@ -163,7 +178,7 @@ function readTable(api: FixtureAPI, text: (string)) {
       assert(inner.equals(Number(i === j)), `GAP orthogonality ${i},${j}`);
     }
   }
-  const powers = new Map();
+  const powers = new Map<number, number>();
   for (let j = 0; j < 29; j++) {
     let power = j;
     let order = 1;
@@ -181,15 +196,18 @@ function readTable(api: FixtureAPI, text: (string)) {
   return { centralizers, square, rows, powers };
 }
 
-function rowMatching(candidates: (number[][])) {
-  const matching = new Map();
-  function augment(source: (number), seen) {
+function rowMatching(candidates: readonly (readonly number[])[]): number[] | undefined {
+  const matching = new Map<number, number>();
+  function augment(source: number, seen: Set<number>): boolean {
     for (const target of candidates[source]) {
       if (seen.has(target)) {
         continue;
       }
       seen.add(target);
-      if (!matching.has(target) || augment(matching.get(target), seen)) {
+      if (
+        matching.get(target) === undefined ||
+        augment(requiredFixture(matching.get(target)), seen)
+      ) {
         matching.set(target, source);
         return true;
       }
@@ -209,7 +227,11 @@ function rowMatching(candidates: (number[][])) {
 }
 
 /** Verify every Q=2 unipotent restriction under one shared class permutation and an injective row map. */
-export function reeGAPCertificate(api: FixtureAPI, fixture: (import("../test/fixtures/OracleFixtureTypes.js").ReeF4ValuesFixture), text: (string)) {
+export function reeGAPCertificate(
+  api: FixtureAPI,
+  fixture: import('../test/fixtures/OracleFixtureTypes.js').ReeF4ValuesFixture,
+  text: string,
+) {
   const gap = readTable(api, text);
   const c = fixture.cases[0];
   const sample = requiredFixture(c.specializations.find((s) => s.fieldSize === 2));
@@ -245,11 +267,11 @@ export function reeGAPCertificate(api: FixtureAPI, fixture: (import("../test/fix
     ),
   );
   assert(columns.every((c) => c.length > 0));
-  const permutation = Array(19).fill(-1);
+  const permutation = Array<number>(19).fill(-1);
   const used = new Set();
-  function search(options: (number[][])) {
+  function search(options: number[][]): number[] | undefined {
     let column = -1;
-    let next = [];
+    let next: number[] = [];
     for (let j = 0; j < 19; j++) {
       if (permutation[j] !== -1) {
         continue;
@@ -304,7 +326,7 @@ export function reeGAPCertificate(api: FixtureAPI, fixture: (import("../test/fix
     sha256: rawDigest,
     rowIndices: rowMap,
     columnIndices: permutation,
-    elementOrders: permutation.map((c) => gap.powers.get(c)),
+    elementOrders: permutation.map((c) => requiredFixture(gap.powers.get(c))),
     squareColumns: permutation.map((c) => permutation.indexOf(gap.square[c])),
     centralizers,
     comparedEntries: 399,

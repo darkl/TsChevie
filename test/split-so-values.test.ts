@@ -1,15 +1,17 @@
-import type { OracleFixtureMap } from './fixtures/OracleFixtureTypes.ts';
-import { readFixture } from './fixtures/FixtureIO.ts';
-import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
+import { readFixture } from './fixtures/FixtureIO.ts';
+import { integralPolynomial } from './fixtures/FixtureTypes.ts';
 import {
   verifySplitSOCase,
   verifySplitSOInventory,
   verifySplitSOLiterature,
 } from './fixtures/verify-split-so-values.ts';
 
-const fixture = readFixture('split-so-values.json', new URL('./fixtures/oracles/split-so-values.json', import.meta.url));
+const fixture = readFixture(
+  'split-so-values.json',
+  new URL('./fixtures/oracles/split-so-values.json', import.meta.url),
+);
 
 it('pins full split SO tables and canonical exact coefficient conventions', () => {
   verifySplitSOInventory(api, fixture);
@@ -77,7 +79,13 @@ it('retains the unequal 3311 pair and fuses exactly five SO8 pairs in the adjoin
     expect(values.scalar.map((row) => row[a].toJSON())).toEqual(
       values.scalar.map((row) => row[b].toJSON()),
     );
-    expect(green.scalar.slice(13).every((row) => row[a].equals(row[b].neg()))).toBe(true);
+    expect(
+      green.scalar
+        .slice(13)
+        .every((row) =>
+          integralPolynomial(api, row[a]).equals(integralPolynomial(api, row[b]).neg()),
+        ),
+    ).toBe(true);
   }
 
   const unequal = green.classes.flatMap(([c], j) => {
@@ -87,9 +95,18 @@ it('retains the unequal 3311 pair and fuses exactly five SO8 pairs in the adjoin
     return [];
   });
   expect(unequal).toHaveLength(2);
-  expect(green.cardClass[unequal[0]].equals(green.cardClass[unequal[1]])).toBe(false);
+  expect(
+    integralPolynomial(api, green.cardClass[unequal[0]]).equals(
+      integralPolynomial(api, green.cardClass[unequal[1]]),
+    ),
+  ).toBe(false);
   expect(entry.adjointFusion[unequal[0]]).not.toBe(entry.adjointFusion[unequal[1]]);
-  expect(values.scalar.some((row) => !row[unequal[0]].equals(row[unequal[1]]))).toBe(true);
+  expect(
+    values.scalar.some(
+      (row) =>
+        !integralPolynomial(api, row[unequal[0]]).equals(integralPolynomial(api, row[unequal[1]])),
+    ),
+  ).toBe(true);
 });
 
 it('selects SO from its integral lattice and preserves values under ambient shears and identity cosets', () => {

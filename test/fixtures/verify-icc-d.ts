@@ -1,11 +1,26 @@
-import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import assert from 'node:assert/strict';
+import type { ICCTableOptions, Matrix, RootDatum } from '../../src/index.js';
+import { canonicalPolynomial } from './canonical.ts';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture } from './FixtureIO.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { forkRevision, forkUrl } from './verify.ts';
-import { canonicalPolynomial } from './canonical.ts';
+import type { MergedOracleRecord } from './FixtureTypes.ts';
+import type { ICCClassField } from './ICCReference.ts';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { verifyICCACase } from './verify-icc-a.ts';
+import { forkRevision, forkUrl } from './verify.ts';
+
+type DCase = OracleFixtureMap['icc-d.json']['cases'][number];
+type DSeries = DCase['series'][number];
+type DFamilyCase = MergedOracleRecord<
+  | DCase
+  | OracleFixtureMap['icc-twisted-d.json']['cases'][number]
+  | OracleFixtureMap['icc-triality.json']['cases'][number]
+  | OracleFixtureMap['icc-half-spin-twisted.json']['cases'][number]
+>;
+type DFamilyFixture = Omit<OracleFixtureMap['icc-d.json'], 'cases' | 'schema'> & {
+  schema: string;
+  cases: DFamilyCase[];
+};
 
 export function iccDCases() {
   const cases = [];
@@ -50,11 +65,11 @@ export function iccDCases() {
   ];
 }
 
-const identity = (n) =>
+const identity = (n: number): number[][] =>
   Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => Number(i === j)));
-export function iccDInput(api: FixtureAPI, entry: OracleFixtureMap['icc-d.json']['cases'][number]) {
+export function iccDInput(api: FixtureAPI, entry: Pick<DCase, 'family' | 'rank' | 'orientation'>) {
   const { family, rank: r, orientation: o } = entry;
-  let group;
+  let group: RootDatum;
   if (family === 'gspin-inverse') {
     group = api.rootdatum('gspin', 2 * r);
     const F = identity(group.rank);
@@ -112,7 +127,14 @@ export function verifyICCDInventory(fixture: OracleFixtureMap['icc-d.json']) {
 }
 
 // The split and graph-twisted D inventories share exact matrix and index invariants.
-export function verifyICCDFamilyInventory(fixture: OracleFixtureMap['icc-d.json'], schema: ("chevie-icc-d-v1") | ("chevie-icc-half-spin-twisted-v1") | ("chevie-icc-triality-v1") | ("chevie-icc-twisted-d-v1")) {
+export function verifyICCDFamilyInventory(
+  fixture: DFamilyFixture,
+  schema:
+    | 'chevie-icc-d-v1'
+    | 'chevie-icc-half-spin-twisted-v1'
+    | 'chevie-icc-triality-v1'
+    | 'chevie-icc-twisted-d-v1',
+) {
   assert.equal(fixture.schema, schema);
   assert.equal(fixture.status, 'parity');
   assert.equal(fixture.source.revision, forkRevision);
@@ -123,16 +145,16 @@ export function verifyICCDFamilyInventory(fixture: OracleFixtureMap['icc-d.json'
   // The inventory repeats the same coefficient strings across isogenies and
   // conjugate series. Cache normalization by literal content for this pass;
   // every matrix cell still asserts its entire canonical polynomial.
-  const canonical = new Map();
+  const canonical = new Map<string, ReturnType<typeof canonicalPolynomial>>();
   for (const c of fixture.cases) {
     if (c.rootTransport !== undefined) {
       const transport = c.rootTransport;
       assert.equal(transport.status, 'canonical-root-and-lattice-isomorphism');
-      const inputToSource = Array(c.rank);
+      const inputToSource = Array<number>(c.rank);
       for (const [source, input] of transport.sourceToInputRoots.entries()) {
         inputToSource[input] = source;
       }
-      const multiply = (row, matrix) =>
+      const multiply = (row: readonly number[], matrix: Matrix) =>
         matrix[0].map((_, j) => row.reduce((sum, x, i) => sum + x * matrix[i][j], 0));
       assert.deepEqual(
         c.simpleRoots,
@@ -196,20 +218,62 @@ export function verifyICCDFamilyInventory(fixture: OracleFixtureMap['icc-d.json'
   }
 }
 
-export function verifyICCDSeries(api: FixtureAPI, entry: OracleFixtureMap['icc-d.json']['cases'][number], series: ({ L: Array<Array<Array<[number, string, string]>>>; blocks: Array<Array<number>>; centralCharacter: Array<{ "exponent": number; "order": number; }>; columnNames: Array<string>; dimBu: Array<number>; faithful: boolean; levi: Array<number>; localSystems: Array<[number, number]>; omega: Array<Array<Array<[number, string, string]>>>; relativeCartan: Array<Array<number>>; relativeRank: number; rowNames: Array<string>; scalar: Array<Array<Array<[number, string, string]>>>; series: number; seriesCount: number; sourceLocalSystems: Array<Array<number>>; sourceRowNames: Array<string>; specializations: Array<{ "L": Array<Array<string>>; "fieldSize": number; "omega": Array<Array<string>>; "scalar": Array<Array<string>>; }>; })) {
+export function verifyICCDSeries(
+  api: FixtureAPI,
+  entry: OracleFixtureMap['icc-d.json']['cases'][number],
+  series: {
+    L: Array<Array<Array<[number, string, string]>>>;
+    blocks: Array<Array<number>>;
+    centralCharacter: Array<{ exponent: number; order: number }>;
+    columnNames: Array<string>;
+    dimBu: Array<number>;
+    faithful: boolean;
+    levi: Array<number>;
+    localSystems: Array<[number, number]>;
+    omega: Array<Array<Array<[number, string, string]>>>;
+    relativeCartan: Array<Array<number>>;
+    relativeRank: number;
+    rowNames: Array<string>;
+    scalar: Array<Array<Array<[number, string, string]>>>;
+    series: number;
+    seriesCount: number;
+    sourceLocalSystems: Array<Array<number>>;
+    sourceRowNames: Array<string>;
+    specializations: Array<{
+      L: Array<Array<string>>;
+      fieldSize: number;
+      omega: Array<Array<string>>;
+      scalar: Array<Array<string>>;
+    }>;
+  },
+) {
   return verifyICCClassicalSeries(api, entry, series, iccDInput(api, entry));
 }
 
 // Exact comparisons use one schema for split and twisted classical Springer blocks.
-export function verifyICCClassicalSeries(api: FixtureAPI, entry: OracleFixtureMap['icc-d.json']['cases'][number], series, input: (import('../../src/index.js').RootDatum | import('../../src/index.js').RootDatumCoset) | (import('../../src/index.js').RootDatumCoset), relativeFrobenius: (number[] | undefined)) {
+export function verifyICCClassicalSeries(
+  api: FixtureAPI,
+  entry: DFamilyCase,
+  series: DSeries,
+  input:
+    | (import('../../src/index.js').RootDatum | import('../../src/index.js').RootDatumCoset)
+    | import('../../src/index.js').RootDatumCoset,
+  relativeFrobenius: readonly number[] | undefined = undefined,
+) {
   const normalized = { ...entry, ...series, levi: [...series.levi].sort((a, b) => a - b) };
-  const fields = ['partition', 'name', 'dimension', 'dimBu', 'componentGroupOrder'] as const;
+  const fields: ICCClassField[] = [
+    'partition',
+    'name',
+    'dimension',
+    'dimBu',
+    'componentGroupOrder',
+  ];
   if (entry.characteristic === 2) {
     fields.push('epsilonZeroParts');
   }
-  const options = {};
+  let options: ICCTableOptions = {};
   if (entry.fieldBranch !== null) {
-    options.fieldSize = entry.fieldBranch;
+    options = { fieldSize: entry.fieldBranch };
   }
   const counts = verifyICCACase(api, normalized, input, options, fields);
   const uc = api.unipotentClasses(input, entry.characteristic);
@@ -232,7 +296,89 @@ export function verifyICCClassicalSeries(api: FixtureAPI, entry: OracleFixtureMa
   return counts;
 }
 
-export function representativeICCDCases(cases: ({ F: Array<Array<number>>; characteristic: number; classPartitions: Array<Array<number>>; constructorField: number; family: "pso" | "so" | "spin" | "cso" | "gpin" | "gspin" | "halfspin" | "gspin-inverse" | "spin-torus" | "halfspin-torus" | "so-reordered" | "cso-shear"; fieldBranch: null | number; geometricClasses: Array<{ "componentCharacterNames": Array<string>; "componentGroupOrder": number; "dimBu": number; "dimension": number; "epsilonZeroParts"?: Array<number>; "name": string; "partition": Array<number>; "sourceComponentGroupOrder"?: number; "sourceElementOrders"?: Array<Array<number>>; }>; orientation: 0 | 1; rank: number; rootRank: number; rootTransport?: { "basis": Array<Array<number>>; "inverseBasis": Array<Array<number>>; "referenceOnlyNative": { "componentGroupOrders": Array<number>; "series": Array<{ "centralCharacter": Array<{ "exponent": number; "order": number; }>; "localSystems": Array<[number, number]>; "relativeCartan": Array<Array<number>>; }>; "status": string; }; "sourceSimpleCoroots": Array<Array<number>>; "sourceSimpleRoots": Array<Array<number>>; "sourceToInputRoots": Array<number>; "status": string; }; selection: string; series: Array<{ "L": Array<Array<Array<[number, string, string]>>>; "blocks": Array<Array<number>>; "centralCharacter": Array<{ "exponent": number; "order": number; }>; "columnNames": Array<string>; "dimBu": Array<number>; "faithful": boolean; "levi": Array<number>; "localSystems": Array<[number, number]>; "omega": Array<Array<Array<[number, string, string]>>>; "relativeCartan": Array<Array<number>>; "relativeRank": number; "rowNames": Array<string>; "scalar": Array<Array<Array<[number, string, string]>>>; "series": number; "seriesCount": number; "sourceLocalSystems": Array<Array<number>>; "sourceRowNames": Array<string>; "specializations": Array<{ "L": Array<Array<string>>; "fieldSize": number; "omega": Array<Array<string>>; "scalar": Array<Array<string>>; }>; }>; seriesCount: number; simpleCoroots: Array<Array<number>>; simpleRoots: Array<Array<number>>; sourceCharacteristic: number; }[])) {
+export function representativeICCDCases(
+  cases: {
+    F: Array<Array<number>>;
+    characteristic: number;
+    classPartitions: Array<Array<number>>;
+    constructorField: number;
+    family:
+      | 'pso'
+      | 'so'
+      | 'spin'
+      | 'cso'
+      | 'gpin'
+      | 'gspin'
+      | 'halfspin'
+      | 'gspin-inverse'
+      | 'spin-torus'
+      | 'halfspin-torus'
+      | 'so-reordered'
+      | 'cso-shear';
+    fieldBranch: null | number;
+    geometricClasses: Array<{
+      componentCharacterNames: Array<string>;
+      componentGroupOrder: number;
+      dimBu: number;
+      dimension: number;
+      epsilonZeroParts?: Array<number>;
+      name: string;
+      partition: Array<number>;
+      sourceComponentGroupOrder?: number;
+      sourceElementOrders?: Array<Array<number>>;
+    }>;
+    orientation: 0 | 1;
+    rank: number;
+    rootRank: number;
+    rootTransport?: {
+      basis: Array<Array<number>>;
+      inverseBasis: Array<Array<number>>;
+      referenceOnlyNative: {
+        componentGroupOrders: Array<number>;
+        series: Array<{
+          centralCharacter: Array<{ exponent: number; order: number }>;
+          localSystems: Array<[number, number]>;
+          relativeCartan: Array<Array<number>>;
+        }>;
+        status: string;
+      };
+      sourceSimpleCoroots: Array<Array<number>>;
+      sourceSimpleRoots: Array<Array<number>>;
+      sourceToInputRoots: Array<number>;
+      status: string;
+    };
+    selection: string;
+    series: Array<{
+      L: Array<Array<Array<[number, string, string]>>>;
+      blocks: Array<Array<number>>;
+      centralCharacter: Array<{ exponent: number; order: number }>;
+      columnNames: Array<string>;
+      dimBu: Array<number>;
+      faithful: boolean;
+      levi: Array<number>;
+      localSystems: Array<[number, number]>;
+      omega: Array<Array<Array<[number, string, string]>>>;
+      relativeCartan: Array<Array<number>>;
+      relativeRank: number;
+      rowNames: Array<string>;
+      scalar: Array<Array<Array<[number, string, string]>>>;
+      series: number;
+      seriesCount: number;
+      sourceLocalSystems: Array<Array<number>>;
+      sourceRowNames: Array<string>;
+      specializations: Array<{
+        L: Array<Array<string>>;
+        fieldSize: number;
+        omega: Array<Array<string>>;
+        scalar: Array<Array<string>>;
+      }>;
+    }>;
+    seriesCount: number;
+    simpleCoroots: Array<Array<number>>;
+    simpleRoots: Array<Array<number>>;
+    sourceCharacteristic: number;
+  }[],
+) {
   return cases.filter(
     (c) =>
       c.rank === 4 ||
@@ -241,7 +387,7 @@ export function representativeICCDCases(cases: ({ F: Array<Array<number>>; chara
   );
 }
 
-export function verifyICCDFixtures(api: FixtureAPI, representative = false) {
+export function verifyICCDFixtures(api: FixtureAPI, representative: boolean = false) {
   const fixture = readFixture('icc-d.json', new URL('./oracles/icc-d.json', import.meta.url));
   verifyICCDInventory(fixture);
   let cases = fixture.cases;

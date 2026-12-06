@@ -1,44 +1,87 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import {
-  RootDatum,
-  RootDatumCoset,
-  IntegerLattice,
-  Rational,
-  rootdatum,
   coxgroup,
-  torus,
-  intermediate_group,
   derived_datum,
   Frobenius,
+  IntegerLattice,
+  intermediate_group,
+  Rational,
+  RootDatum,
+  rootdatum,
+  RootDatumCoset,
+  torus,
 } from 'tschevie';
-const rows = JSON.parse(readFileSync(process.argv[2], 'utf8'));
-function make([operation, ...args]) {
-  if (operation === 'coxgroup') return coxgroup(args[0], args[1], { sc: args[2] });
-  if (operation === 'rootdatum') return rootdatum(...args);
-  if (operation === 'torus') return torus(...args);
-  if (operation === 'matrix') return new RootDatum(...args);
-  if (operation === 'product') return args.map(make).reduce((a, b) => a.product(b));
-  if (operation === 'intermediate') return intermediate_group(make(args[0]), ...args.slice(1));
-  throw new Error(`Unknown oracle operation ${operation}`);
+import { requiredFixture } from '../fixtures/FixtureIO.ts';
+import type { DatumSpec, DerivedOracle } from './ParityInput.ts';
+import { readRootOracle } from './ParityInput.ts';
+const rows = readRootOracle(process.argv[2]);
+function make(spec: DatumSpec): RootDatum | RootDatumCoset {
+  const [operation] = spec;
+  if (operation === 'coxgroup') {
+    return coxgroup(spec[1], spec[2], { sc: spec[3] });
+  }
+  if (operation === 'rootdatum') {
+    const result = rootdatum(
+      spec[1],
+      ...spec.slice(2).map((x) => {
+        assert(typeof x === 'number');
+        return x;
+      }),
+    );
+    assert(result instanceof RootDatum || result instanceof RootDatumCoset);
+    return result;
+  }
+  if (operation === 'torus') {
+    if (typeof spec[1] === 'number') {
+      return torus(spec[1]);
+    }
+    return torus(spec[1]);
+  }
+  if (operation === 'matrix') {
+    return new RootDatum(spec[1], spec[2]);
+  }
+  if (operation === 'product') {
+    return spec
+      .slice(1)
+      .map((x) => {
+        assert(Array.isArray(x));
+        return make(x as DatumSpec);
+      })
+      .reduce((a, b) => {
+        assert(a instanceof RootDatum && b instanceof RootDatum);
+        return a.product(b);
+      });
+  }
+  const base = make(spec[1]);
+  assert(base instanceof RootDatum);
+  return intermediate_group(base, spec[2]);
 }
-const strings = (m) => m.map((row) => row.map((x) => x.toString()));
-function sameLattice(actual, expected, rank) {
+const strings = (m: readonly (readonly { toString(): string }[])[]) =>
+  m.map((row) => row.map((x) => x.toString()));
+function sameLattice(actual: IntegerLattice, expected: import('tschevie').Matrix, rank: number) {
   const oracle = new IntegerLattice(expected, rank);
   assert.equal(actual.rank, oracle.rank);
-  for (const row of actual.basis) assert(oracle.contains(row));
-  for (const row of expected) assert(actual.contains(row));
+  for (const row of actual.basis) {
+    assert(oracle.contains(row));
+  }
+  for (const row of expected) {
+    assert(actual.contains(row));
+  }
 }
-const rationalMultiply = (a, b) =>
+const rationalMultiply = (
+  a: readonly (readonly (number | bigint | Rational)[])[],
+  b: readonly (readonly (number | bigint | Rational)[])[],
+) =>
   a.map((row) =>
     Array.from({ length: b[0]?.length ?? 0 }, (_, j) =>
-      row.reduce((s, x, i) => s.add(Rational.of(x).mul(b[i][j])), new Rational(0)),
+      row.reduce<Rational>((s, x, i) => s.add(Rational.of(x).mul(b[i][j])), new Rational(0)),
     ),
   );
-const transpose = (m) =>
+const transpose = <T>(m: readonly (readonly T[])[]): T[][] =>
   Array.from({ length: m[0]?.length ?? 0 }, (_, j) => m.map((row) => row[j]));
-const integers = (m) => m.map((row: (number|bigint|Rational)[]) => row.map((x: number|bigint|Rational) => Rational.of(x).toBigInt()));
-function checkDerived(actual: (RootDatum), expected) {
+const integers = (m: readonly (readonly (number | bigint | Rational)[])[]) =>
+  m.map((row) => row.map((x: number | bigint | Rational) => Rational.of(x).toBigInt()));
+function checkDerived(actual: RootDatum, expected: DerivedOracle) {
   assert.deepEqual(actual.cartan, expected.cartan);
   assert.equal(actual.rank, expected.rank);
   assert.deepEqual(actual.rootLattice.quotient, {
@@ -49,7 +92,9 @@ function checkDerived(actual: (RootDatum), expected) {
     freeRank: expected.corootQuotient.freeRank,
     torsion: expected.corootQuotient.torsion.map(BigInt),
   });
-  if (actual.rank === 0) return;
+  if (actual.rank === 0) {
+    return;
+  }
   // Compare the paired embeddings up to an integral change of ambient basis.
   const basisChange = integers(rationalMultiply(transpose(actual.coweights), expected.simpleroots));
   const inverseChange = integers(
@@ -73,7 +118,7 @@ function checkDerived(actual: (RootDatum), expected) {
   );
   assert.deepEqual(
     integers(rationalMultiply(actual.simplecoroots, transpose(inverseChange))),
-    expected.simplecoroots.map((row: (string|number|bigint|boolean)[]) => row.map(BigInt)),
+    expected.simplecoroots.map((row) => row.map(BigInt)),
   );
 }
 let checks = 0;
@@ -117,7 +162,7 @@ for (const oracle of rows) {
       assert.deepEqual(object.F, oracle.F);
       assert.deepEqual(object.phi, oracle.phi);
       assert.deepEqual(
-        oracle.phi.map((_, i) => Frobenius(object)(i)),
+        requiredFixture(oracle.phi).map((_, i) => Frobenius(object)(i)),
         oracle.frobenius,
       );
       assert.deepEqual(
@@ -131,6 +176,7 @@ for (const oracle of rows) {
       checks += 5;
     }
   } catch (error) {
+    assert(error instanceof Error);
     error.message = `${oracle.label}: ${error.message}`;
     throw error;
   }
