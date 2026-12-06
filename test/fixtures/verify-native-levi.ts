@@ -10,19 +10,26 @@ import type {
 } from '../../src/index.js';
 import { canonicalPolynomial, type CanonicalTerm } from './canonical.ts';
 import type { FixtureAPI } from './FixtureAPI.ts';
-import type { ComparisonCounts } from './FixtureTypes.ts';
+import type { CanonicalCharacterParameter, ComparisonCounts } from './FixtureTypes.ts';
+import { canonicalParameter } from './CharacterParameters.ts';
 import { recomposedLeviDegrees } from './LeviDegrees.ts';
 
 /** Exact native character metadata shared by split and Frobenius-permuted Levi fixtures. */
-interface NativeLeviCharacter {
+interface NativeLeviCharacterMetadata {
   readonly name: string;
-  readonly parameterTuple: readonly (readonly [string, readonly number[]])[];
   readonly degree: readonly CanonicalTerm[];
   readonly fakeDegree: readonly CanonicalTerm[];
   readonly a: number;
   readonly A: number;
   readonly frobeniusEigenvalue: { readonly order: number; readonly exponent: number };
 }
+
+/** Native partition tuples and canonical symbol/product parameters retain distinct contracts. */
+type NativeLeviCharacter = NativeLeviCharacterMetadata &
+  (
+    | { readonly parameterTuple: readonly (readonly [string, readonly number[]])[] }
+    | { readonly parameter: CanonicalCharacterParameter }
+  );
 
 /** Complete paired-lattice map contract, independent of a fixture's family/variant tags. */
 export interface NativeLeviCase {
@@ -74,14 +81,53 @@ function partitions(parameter: UnipotentCharacterParameter): readonly (readonly 
   return [parameter.parts];
 }
 
-/** Compare every map coefficient, character degree and actual-lattice Frobenius through the public API. */
-export function verifyNativeLeviCase(api: FixtureAPI, c: NativeLeviCase): ComparisonCounts {
-  const group = new api.RootDatum(c.simpleRoots, c.simpleCoroots, { rank: c.rank });
-  let input: RootDatum | RootDatumCoset = group;
-
-  if (c.coset) {
-    input = new api.RootDatumCoset(group, c.F);
+/** Flatten component parameters, omitting the trivial model of a central torus. */
+function componentParameters(
+  parameter: CanonicalCharacterParameter,
+): readonly CanonicalCharacterParameter[] {
+  if (parameter.kind === 'product') {
+    return parameter.factors.flatMap(componentParameters);
   }
+
+  if (parameter.kind === 'partition' && parameter.parts.length === 1 && parameter.parts[0] === 1) {
+    return [];
+  }
+
+  return [parameter];
+}
+
+/** Compare every map coefficient, character degree and actual-lattice Frobenius through the public API. */
+export function verifyNativeLeviCase(
+  api: FixtureAPI,
+  c: NativeLeviCase,
+  nativeInput?: RootDatum | RootDatumCoset,
+): ComparisonCounts {
+  let input: RootDatum | RootDatumCoset;
+
+  if (nativeInput !== undefined) {
+    input = nativeInput;
+  } else {
+    const datum = new api.RootDatum(c.simpleRoots, c.simpleCoroots, { rank: c.rank });
+    input = datum;
+
+    if (c.coset) {
+      input = new api.RootDatumCoset(datum, c.F);
+    }
+  }
+
+  let group: RootDatum;
+
+  if ('W' in input) {
+    group = input.W;
+    assert.deepEqual(input.F, c.F);
+  } else {
+    group = input;
+    assert.equal(c.coset, false);
+  }
+
+  assert.equal(group.rank, c.rank);
+  assert.deepEqual(group.simpleroots, c.simpleRoots);
+  assert.deepEqual(group.simplecoroots, c.simpleCoroots);
 
   let induction: HarishChandraTable | LusztigTable;
   let restriction: HarishChandraTable | LusztigTable;
@@ -95,7 +141,18 @@ export function verifyNativeLeviCase(api: FixtureAPI, c: NativeLeviCase): Compar
   }
 
   const rows = induction.sourceCharacters.map((r) =>
-    c.sourceCharacters.findIndex((e) => e.name === nativeName(r.name)),
+    c.sourceCharacters.findIndex((e) => {
+      let name = e.name;
+
+      if ('parameter' in e) {
+        name = name
+          .split('\\otimes ')
+          .map((factor) => factor.replace(/^Id:/, ''))
+          .join('\\otimes ');
+      }
+
+      return name === nativeName(r.name);
+    }),
   );
   const columns = induction.targetCharacters.map((r) =>
     c.targetCharacters.findIndex((e) => e.name === r.name),
@@ -114,8 +171,20 @@ export function verifyNativeLeviCase(api: FixtureAPI, c: NativeLeviCase): Compar
   assert.equal(restriction.group, group);
   assert.equal(induction.levi, restriction.levi);
   assert.equal(induction.leviCoset, restriction.leviCoset);
-  assert.equal(induction.leviCoset?.W, induction.levi);
-  assert.deepEqual(induction.leviCoset?.F, c.leviFrobenius);
+  if (induction.leviCoset !== undefined) {
+    assert.equal(induction.leviCoset.W, induction.levi);
+    assert.deepEqual(induction.leviCoset.F, c.leviFrobenius);
+  } else {
+    // Split HC tables expose their actual datum without an optional coset.
+    assert.equal(c.kind, 'harishChandra');
+    assert.equal(c.coset, false);
+    assert.deepEqual(
+      c.leviFrobenius,
+      Array.from({ length: c.rank }, (_, i) =>
+        Array.from({ length: c.rank }, (_, j) => Number(i === j)),
+      ),
+    );
+  }
   assert.equal(induction.levi.rank, c.rank);
   assert.deepEqual(induction.levi.simpleroots, c.leviRoots);
   assert.deepEqual(induction.levi.simplecoroots, c.leviCoroots);
@@ -151,13 +220,20 @@ export function verifyNativeLeviCase(api: FixtureAPI, c: NativeLeviCase): Compar
         e.A,
         e.frobeniusEigenvalue,
       ]);
-      assert.deepEqual(
-        partitions(character.parameter),
-        e.parameterTuple.map(([name, parts]) => {
-          assert.equal(name, '');
-          return parts;
-        }),
-      );
+      if ('parameter' in e) {
+        assert.deepEqual(
+          componentParameters(canonicalParameter(character.parameter)),
+          componentParameters(e.parameter),
+        );
+      } else {
+        assert.deepEqual(
+          partitions(character.parameter),
+          e.parameterTuple.map(([name, parts]) => {
+            assert.equal(name, '');
+            return parts;
+          }),
+        );
+      }
     }
   }
 

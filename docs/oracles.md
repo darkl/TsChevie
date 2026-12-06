@@ -2663,3 +2663,52 @@ npm run fixtures:twisted-d2-levi -- --from twisted-d-two-levi.txt
 Normal tests and CI consume the checked-in exact coefficients without starting
 Julia. The D₂ provider shares the existing D kernels and table axis; no fixed
 induction matrix is stored in production code.
+
+## GSpin and gpin Levi maps
+
+`gspin-levi.json` records 39 complete exact Harish–Chandra or Lusztig maps.
+It tests the native public constructors for standard GSpin₈/₁₀/₁₂ and CHEVIE
+`gpin₈/₁₀/₁₂`, graph-twisted forms in dimensions 8 and 12, odd `gpin₇/₉`,
+and four central-inversion controls. The fixtures include both D₄ end-node
+Levis, nonsplit tori, genuine rational non-torus Levis and nonprincipal D₄/B₂
+sources. Each record retains ambient and embedded Levi roots, coroots, full
+Frobenius, character parameters, names, exact degrees, induction, restriction
+and symbolic degree recomposition.
+
+The pinned MIT Chevie.jl revision has a named `gpin` datum. For standard
+GSpin the exporter constructs the independent integral Clifford-basis datum
+from [Asgari–Shahidi, Proposition 2.1](https://math.okstate.edu/people/asgari/Files/gspin.pdf#page=6),
+then transports it by the recorded signed reversal. This construction uses
+explicit root and coroot matrices. The fixture records the named-constructor
+gap as `nativeGSpinConstructor: false`, together with upstream revision and
+source-file hashes. Standard odd GSpin has no named public constructor in
+the current TsChevie registry; the odd-dimensional controls here use CHEVIE
+`gpin`.
+
+Before export, every labeled native map agrees exactly with its connected
+central-torus quotient: standard GSpin → SO and CHEVIE `gpin` → PSO.
+The [quotient argument and lattice convention](harish-chandra.md#standard-gspin-and-chevie-gpin)
+justify that independent control. Split principal Harish–Chandra coefficients
+also agree with ordinary Weyl induction in the actual embedding.
+The committed coefficients retain native character order; the verifier aligns
+public tensor factors by labels and exact component parameters. Julia's `Id:`
+prefix on a trivial relative factor is omitted in public tensor labels.
+
+The central-inversion Harish–Chandra control preserves a literal reference
+difference: `nativeLeviFrobenius` drops the central action when the root
+permutation is trivial. The existing isolated-subcoset correction recovers
+`leviFrobenius` from the full ambient pullback without changing upstream
+data. Native and Clifford-basis tests check this full matrix explicitly.
+
+Both source and installed-package tests compare every coefficient in the
+canonical `chevie-exact-laurent-v1` schema, with exact degree recomposition
+and adjunction. They replay the standard-GSpin cases in the original Clifford
+basis as well as the native public frame. Regenerate explicitly:
+
+```sh
+julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/gspin-levi.jl > gspin-levi.txt
+npm run fixtures:gspin-levi -- --from gspin-levi.txt
+```
+
+Routine tests read committed fixtures without starting Julia and exercise the
+existing Levi algorithms through native paired-lattice inputs.

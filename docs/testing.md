@@ -33,7 +33,9 @@ npm run check:types
 ```
 
 Levi fixture verifiers share `test/fixtures/LeviDegrees.ts` for exact degree
-recomposition. Each target degree is converted once per case, and sparse matrix
+recomposition. `test/gspin-levi.test.ts` and the installed GSpin Levi batch
+replay complete native-constructor, connected-quotient and Clifford-basis
+comparisons from the same committed exact fixtures. Each target degree is converted once per case, and sparse matrix
 rows sum their nonzero contributions. Every matrix entry, including zero
 coefficients, and every recomposed degree still compares against the committed
 oracle. Both source tests and installed-package batches use these same helpers.

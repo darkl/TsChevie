@@ -1049,3 +1049,41 @@ same unipotent coefficients with their own integral inputs. Reordered roots,
 paired basis changes, central inversion and order-four central actions have
 exact [oracle controls](oracles.md#twisted-d₂-levi-maps). The generic product
 path keeps its integral-factor and factor-preserving Frobenius certificate.
+
+## Standard GSpin and CHEVIE gpin
+
+`rootdatum('gspin', 2 * n)` supplies standard even GSpin, with one connected
+central-torus direction and quotient SO₂ₙ. `rootdatum('gpin', 2 * n)` supplies
+CHEVIE's distinct central extension, with two central directions and quotient
+PSO₂ₙ. The named `gspin-` and `gpin-` cosets retain their own integral graph
+Frobenius. Odd-dimensional CHEVIE `gpin` uses the type-B Levi providers.
+
+Both induction APIs use these native data directly. Selecting a Levi retains
+the full ambient character and cocharacter lattices, including central
+directions; rational twists assemble wF on that same lattice. In particular,
+root-trivial inversion of the connected center remains visible in
+`coset.F` and `leviCoset.F`. Split Harish–Chandra tables expose `levi`;
+`leviCoset` is present when a Frobenius coset is supplied.
+
+The exact [GSpin Levi fixtures](oracles.md#gspin-and-gpin-levi-maps) compare
+standard GSpin and CHEVIE `gpin` separately, including both split D₄ end-node
+Levis, D₄ nonprincipal sources inside D₅/D₆, graph-twisted rational Levis,
+odd `gpin` controls and central inversion. Each map checks every labeled
+induction and restriction coefficient and exact adjunction.
+
+The independent standard-GSpin lattice is the Clifford-basis root datum in
+[Asgari–Shahidi, Proposition 2.1](https://math.okstate.edu/people/asgari/Files/gspin.pdf#page=6).
+Order the even simple roots as αₙ, αₙ₋₁, …, α₁. The integral change
+x₀ ↦ −y₀ and xᵢ ↦ −yₙ₊₁₋ᵢ takes that datum to the public fork-first frame;
+the same signed-reversal matrix transports the paired coroots. The tests
+check both lattices and conjugate the complete Frobenius action.
+
+The corresponding SO or PSO quotient gives a second exact comparison. For a
+connected central torus, Lang's theorem makes the map on rational points
+surjective, and its kernel acts trivially on the unipotent representations.
+The central quotient identifies flag varieties and unipotent radicals. On
+the Deligne–Lusztig variety, taking the trivial central-kernel isotypic part
+therefore gives the quotient variety; induction and its adjoint restriction
+have the same labeled unipotent coefficients. This applies to the embedded
+Levi and its full Frobenius, including central inversion. The exporter checks
+these coefficient and degree-index equalities before writing a fixture.

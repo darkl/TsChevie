@@ -1507,6 +1507,151 @@ export type G2GoodFixture = {
   source: { license: string; notice: string; project: string; revision: string; url: string };
 };
 
+export type GspinLeviFixture = {
+  cases: Array<
+    | {
+        F: Array<Array<number>>;
+        cliffordBasis: {
+          F: Array<Array<number>>;
+          coroots: Array<Array<number>>;
+          roots: Array<Array<number>>;
+          transport: Array<Array<number>>;
+        } | null;
+        coset: boolean;
+        degreeIndex: Array<[number, string, string]>;
+        dimension: number;
+        family: 'gspin' | 'gpin' | 'gspin-' | 'gpin-';
+        inducedDegrees: Array<Array<[number, string, string]>>;
+        induction: Array<Array<Array<[number, string, string]>>>;
+        invertCenter: boolean;
+        kind: 'harishChandra';
+        leviCoroots: Array<Array<number>>;
+        leviFrobenius: Array<Array<number>>;
+        leviRoots: Array<Array<number>>;
+        leviSimpleRoots: Array<number>;
+        nativeLeviFrobenius: Array<Array<number>>;
+        principalSourceIndices: Array<number>;
+        principalTargetIndices: Array<number>;
+        principalWeylInduction: Array<Array<Array<[number, string, string]>>> | null;
+        quotientCoroots: Array<Array<number>>;
+        quotientCoset: boolean;
+        quotientF: Array<Array<number>>;
+        quotientFamily: string;
+        quotientLeviFrobenius: Array<Array<number>>;
+        quotientRank: number;
+        quotientRoots: Array<Array<number>>;
+        rank: number;
+        restriction: Array<Array<Array<[number, string, string]>>>;
+        simpleCoroots: Array<Array<number>>;
+        simpleRoots: Array<Array<number>>;
+        sourceCharacters: Array<{
+          A: number;
+          a: number;
+          degree: Array<[number, string, string]>;
+          fakeDegree: Array<[number, string, string]>;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          name: string;
+          parameter:
+            | { kind: 'partition'; parts: Array<number> }
+            | { degeneracy?: 0 | 1; kind: 'symbol'; symbol: Array<Array<number>> }
+            | {
+                factors: [
+                  { degeneracy?: 0 | 1; kind: 'symbol'; symbol: Array<Array<number>> },
+                  { kind: 'partition'; parts: Array<number> },
+                ];
+                kind: 'product';
+              };
+        }>;
+        targetCharacters: Array<{
+          A: number;
+          a: number;
+          degree: Array<[number, string, string]>;
+          fakeDegree: Array<[number, string, string]>;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          name: string;
+          parameter: { degeneracy?: 0 | 1; kind: 'symbol'; symbol: Array<Array<number>> };
+        }>;
+        twistWord: Array<never>;
+        verifiedInduction: Array<Array<Array<[number, string, string]>>>;
+      }
+    | {
+        F: Array<Array<number>>;
+        cliffordBasis: {
+          F: Array<Array<number>>;
+          coroots: Array<Array<number>>;
+          roots: Array<Array<number>>;
+          transport: Array<Array<number>>;
+        } | null;
+        coset: boolean;
+        degreeIndex: Array<[number, string, string]>;
+        dimension: number;
+        family: 'gspin' | 'gpin' | 'gspin-' | 'gpin-';
+        inducedDegrees: Array<Array<[number, string, string]>>;
+        induction: Array<Array<Array<[number, string, string]>>>;
+        invertCenter: boolean;
+        kind: 'lusztig';
+        leviCoroots: Array<Array<number>>;
+        leviFrobenius: Array<Array<number>>;
+        leviRoots: Array<Array<number>>;
+        leviSimpleRoots: Array<number>;
+        nativeLeviFrobenius: Array<Array<number>>;
+        principalSourceIndices: Array<never>;
+        principalTargetIndices: Array<never>;
+        principalWeylInduction: null;
+        quotientCoroots: Array<Array<number>>;
+        quotientCoset: boolean;
+        quotientF: Array<Array<number>>;
+        quotientFamily: string;
+        quotientLeviFrobenius: Array<Array<number>>;
+        quotientRank: number;
+        quotientRoots: Array<Array<number>>;
+        rank: number;
+        restriction: Array<Array<Array<[number, string, string]>>>;
+        simpleCoroots: Array<Array<number>>;
+        simpleRoots: Array<Array<number>>;
+        sourceCharacters: Array<{
+          A: number;
+          a: number;
+          degree: Array<[number, string, string]>;
+          fakeDegree: Array<[number, string, string]>;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          name: string;
+          parameter:
+            | { kind: 'partition'; parts: Array<number> }
+            | { degeneracy?: 0 | 1; kind: 'symbol'; symbol: Array<Array<number>> }
+            | {
+                factors: [
+                  (
+                    | { degeneracy?: 0 | 1; kind: 'symbol'; symbol: Array<Array<number>> }
+                    | { kind: 'partition'; parts: Array<number> }
+                  ),
+                  { kind: 'partition'; parts: Array<number> },
+                ];
+                kind: 'product';
+              };
+        }>;
+        targetCharacters: Array<{
+          A: number;
+          a: number;
+          degree: Array<[number, string, string]>;
+          fakeDegree: Array<[number, string, string]>;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          name: string;
+          parameter: { degeneracy?: 0 | 1; kind: 'symbol'; symbol: Array<Array<number>> };
+        }>;
+        twistWord: Array<number>;
+        verifiedInduction: Array<Array<Array<[number, string, string]>>>;
+      }
+  >;
+  conventions: { lattices: string; quotients: string; rows: string; scalars: string };
+  nativeGSpinConstructor: false;
+  polynomialSchema: 'chevie-exact-laurent-v1';
+  rootDatumReference: { title: string; url: string };
+  schema: 'chevie-gspin-levi-v1';
+  source: { license: string; notice: string; project: string; revision: string; url: string };
+  sourceFiles: Array<{ path: string; sha256: string }>;
+};
+
 export type GspinValuesFixture = {
   cases: Array<{
     characteristic: number;
@@ -10536,6 +10681,7 @@ export interface OracleFixtureMap {
   'g2-characteristic2.json': G2Characteristic2Fixture;
   'g2-characteristic3.json': G2Characteristic3Fixture;
   'g2-good.json': G2GoodFixture;
+  'gspin-levi.json': GspinLeviFixture;
   'gspin-values.json': GspinValuesFixture;
   'half-spin-values.json': HalfSpinValuesFixture;
   'harish-chandra-a.json': HarishChandraAFixture;

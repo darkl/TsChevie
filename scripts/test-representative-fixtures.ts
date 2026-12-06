@@ -1,6 +1,7 @@
 import { runInstalledFixtureBatches } from './fixture-consumer.ts';
 
 await runInstalledFixtureBatches([
+  { name: 'gspin-levi', file: 'gspin-levi-full.ts' },
   { name: 'product-levi', file: 'product-levi-full.ts' },
   { name: 'so-four-levi', file: 'so-four-levi-full.ts' },
   { name: 'twisted-d-two-levi', file: 'twisted-d-two-levi-full.ts' },

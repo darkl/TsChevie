@@ -83,6 +83,11 @@ series. Fifty-three full coefficient fixtures through D₈ cover nonsplit tori,
 SO/Spin and both half-spin frames, twisted classical sources, D₂/D₃ boundaries
 and paired-root transport. Independent controls preserve the D₄ degenerate
 torus differences and test a held-out D₉ torus; all 62 split-Levi fixtures agree.
+Native standard GSpin and CHEVIE `gpin` Levi maps have separate exact
+[central-lattice controls](oracles.md#gspin-and-gpin-levi-maps): split and graph-twisted
+D₄/D₅/D₆, odd `gpin` B₃/B₄, both end-node Levis, nonprincipal sources and
+central inversion. The 39 complete maps use explicit published standard-GSpin
+root data and independently checked SO/PSO quotient coefficients.
 Order-two D standard Levis use actual defect-2-mod-4 series and the shared
 signed Schur kernel. In odd characteristic, 116 complete exact fixtures cover
 SO⁻/Spin⁻/PSO⁻, compatible central-torus forms and D₄ half-spin involutions
