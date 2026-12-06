@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { verifyTrialityLeviData } from './verify-triality-levi.mjs';
+import { verifyLeviData } from './verify-levi-data.mjs';
 import { forkRevision, forkUrl } from './verify.mjs';
 
 export function verifyTrialityHCInventory(fixture) {
@@ -29,7 +29,7 @@ export function verifyTrialityHCCase(api, c) {
   const input = new api.RootDatumCoset(group, c.F);
   const table = api.harishChandraInduction(input, c.leviSimpleRoots);
   const restriction = api.harishChandraRestriction(input, c.leviSimpleRoots);
-  return verifyTrialityLeviData(api, c, {
+  return verifyLeviData(api, c, {
     group,
     input,
     table,

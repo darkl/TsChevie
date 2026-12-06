@@ -2,12 +2,26 @@ import assert from 'node:assert/strict';
 import { canonicalPolynomial } from './canonical.mjs';
 import { productTuples } from './verify-products.mjs';
 
-/** Complete exact assertions shared by triality HC and rational-Levi maps. */
-export function verifyTrialityLeviData(
-  api,
-  c,
-  { group, input, table, restriction, index, expectedIndex },
-) {
+function canonicalParameter(parameter) {
+  if (parameter.kind === 'symbol') {
+    const result = { kind: 'symbol', symbol: parameter.symbol.toJSON() };
+
+    if (parameter.symbol.degeneracy !== undefined) {
+      result.degeneracy = parameter.symbol.degeneracy;
+    }
+
+    return result;
+  }
+
+  if (parameter.kind === 'product') {
+    return { kind: 'product', factors: parameter.factors.map(canonicalParameter) };
+  }
+
+  return parameter;
+}
+
+/** Complete exact matrices, labels and metadata for HC and rational-Levi maps. */
+export function verifyLeviData(api, c, { group, input, table, restriction, index, expectedIndex }) {
   const tuples = productTuples(c.factorCharacters.map((f) => f.length));
   const parameters = tuples.map((t) => t.map((j, i) => c.factorCharacters[i][j].parameter));
   const order = parameters.map((p) =>
@@ -37,10 +51,12 @@ export function verifyTrialityLeviData(
   assert.deepEqual(table.levi.simplecoroots, c.leviCoroots);
   assert.deepEqual(table.leviCoset.F, c.leviFrobenius);
   assert.deepEqual(table.leviSimpleRoots, c.leviSimpleRoots);
-  assert.deepEqual(table.chain, group.components[0].indices);
+  assert.deepEqual(table.chain, c.chain ?? group.components[0].indices);
   assert.deepEqual(table.blockSizes, c.blockSizes);
   assert.deepEqual(table.blockRoots, c.blockRoots);
-  assert.deepEqual(table.factors, c.factors);
+  if (Object.hasOwn(c, 'factors')) {
+    assert.deepEqual(table.factors, c.factors);
+  }
   assert.deepEqual(
     table.rowNames,
     tuples.map((t) => t.map((j, i) => c.factorCharacters[i][j].name).join('\\otimes ')),
@@ -52,11 +68,11 @@ export function verifyTrialityLeviData(
   assert.deepEqual(restriction.rowNames, table.columnNames);
   assert.deepEqual(restriction.columnNames, table.rowNames);
   assert.deepEqual(
-    table.sourceCharacters.map((x) => x.parameter.factors),
+    table.sourceCharacters.map((x) => x.parameter.factors.map(canonicalParameter)),
     parameters,
   );
   assert.deepEqual(
-    table.targetCharacters.map((x) => x.parameter),
+    table.targetCharacters.map((x) => canonicalParameter(x.parameter)),
     c.groupCharacters.map((x) => x.parameter),
   );
   for (const field of ['degree', 'fakeDegree']) {
@@ -117,7 +133,9 @@ export function verifyTrialityLeviData(
   assert.equal(dot(table.apply(a), b), dot(a, restriction.apply(b)));
   assert(Object.isFrozen(table) && Object.isFrozen(table.scalar));
   assert(table.scalar.every(Object.isFrozen));
-  assert(Object.isFrozen(table.factors) && table.factors.every(Object.isFrozen));
+  if (table.factors !== undefined) {
+    assert(Object.isFrozen(table.factors) && table.factors.every(Object.isFrozen));
+  }
   return {
     coefficients: 2 * table.scalar.length * table.columnNames.length,
     polynomials: 3 * table.sourceCharacters.length + 2 * table.targetCharacters.length + 1,

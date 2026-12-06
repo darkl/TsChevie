@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { forkRevision, forkUrl } from './verify.mjs';
-import { verifyTrialityLeviData } from './verify-triality-levi.mjs';
+import { verifyLeviData } from './verify-levi-data.mjs';
 
 export function verifyTrialityLusztigInventory(fixture) {
   assert.equal(fixture.schema, 'chevie-lusztig-triality-v1');
@@ -48,7 +48,7 @@ export function verifyTrialityLusztigCase(api, c) {
 
   assert.equal(table.classicalRank, rank);
   assert.deepEqual(table.classicalRoots, roots);
-  return verifyTrialityLeviData(api, c, {
+  return verifyLeviData(api, c, {
     group,
     input,
     table,
