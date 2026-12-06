@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { rootdatum, greenTable, unipotentValues } from '../src/index.js';
-import { integerPartitions } from '../src/unipotent/SymmetricCharacters.js';
+import { integerPartitions } from '../src/unipotent/classical/SymmetricCharacters.js';
 
 describe('rank-generic type A tables', () => {
   it('enumerates partitions beyond the original validation range', () => {

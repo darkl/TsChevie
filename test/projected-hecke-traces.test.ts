@@ -1,11 +1,11 @@
 import { expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { Rational } from '../src/index.js';
-import { twistedDCharacterData } from '../src/unipotent/TwistedDCharacters.js';
+import { twistedDCharacterData } from '../src/unipotent/type-d/TwistedDCharacters.js';
 import { forkRevision, forkUrl } from './fixtures/verify.mjs';
-import { twistedDSymbols } from '../src/unipotent/TwistedDSymbols.js';
-import { typeDFamilyData } from '../src/unipotent/TypeDData.js';
-import { typeDSpringerData } from '../src/unipotent/TypeDSpringer.js';
+import { twistedDSymbols } from '../src/unipotent/type-d/TwistedDSymbols.js';
+import { typeDFamilyData } from '../src/unipotent/type-d/TypeDData.js';
+import { typeDSpringerData } from '../src/unipotent/type-d/TypeDSpringer.js';
 import { traceFormula, evaluateTrace, shiftAtTwo } from './fixtures/affine-traces.mjs';
 
 type Polynomial = [number, string, string][];

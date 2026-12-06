@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
-import * as factors from '../src/unipotent/TypeAFactorization.js';
-import * as values from '../src/unipotent/TypeAValues.js';
-import * as icc from '../src/unipotent/TypeAICC.js';
+import * as factors from '../src/unipotent/type-a/TypeAFactorization.js';
+import * as values from '../src/unipotent/type-a/TypeAValues.js';
+import * as icc from '../src/unipotent/type-a/TypeAICC.js';
 import { verifyAClassCase, verifyAClassInventory } from './fixtures/verify-a-class-metadata.mjs';
 
 const fixture = JSON.parse(

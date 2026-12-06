@@ -1,15 +1,18 @@
 import { RootDatumProduct } from '../rootdata/RootDatumProduct.js';
-import { productCharacterProvider, ProductUnipotentCharacters } from './ProductCharacters.js';
+import {
+  productCharacterProvider,
+  ProductUnipotentCharacters,
+} from './products/ProductCharacters.js';
 import { ExactUnipotentCharacters } from './ExactUnipotentCharacters.js';
 import { ReeFrobenius } from '../rootdata/ReeFrobenius.js';
-import { f4UnipotentCharacterProvider } from './F4UnipotentCharacters.js';
+import { f4UnipotentCharacterProvider } from './exceptional/F4UnipotentCharacters.js';
 import { Coxeter } from '../coxeter/Coxeter.js';
 import { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
-import { classicalBCCharacterProvider } from './ClassicalBCCharacters.js';
-import { classicalDCharacterProvider } from './ClassicalDCharacters.js';
-import { typeACharacterProvider } from './UnitaryCharacters.js';
+import { classicalBCCharacterProvider } from './classical/ClassicalBCCharacters.js';
+import { classicalDCharacterProvider } from './type-d/ClassicalDCharacters.js';
+import { typeACharacterProvider } from './type-a/UnitaryCharacters.js';
 import { RootDatum } from '../rootdata/RootDatum.js';
-import { TypeACharacterProvider } from './TypeACharacters.js';
+import { TypeACharacterProvider } from './type-a/TypeACharacters.js';
 import type {
   UnipotentCharacter,
   UnipotentCharacterFamily,

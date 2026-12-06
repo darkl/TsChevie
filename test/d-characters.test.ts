@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
-import * as even from '../src/unipotent/EvenSignedCharacters.js';
-import * as signed from '../src/unipotent/SignedCharacters.js';
+import * as even from '../src/unipotent/type-d/EvenSignedCharacters.js';
+import * as signed from '../src/unipotent/classical/SignedCharacters.js';
 import { canonicalPolynomial } from './fixtures/canonical.mjs';
-import * as springer from '../src/unipotent/SpringerGreen.js';
+import * as springer from '../src/unipotent/green/SpringerGreen.js';
 import {
   verifyDCharacterCase,
   verifyDCharacterInventory,

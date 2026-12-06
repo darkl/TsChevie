@@ -1,12 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
-import * as kernel from '../src/unipotent/GreenKernel.js';
-import * as icc from '../src/unipotent/ICCTable.js';
+import * as kernel from '../src/unipotent/green/GreenKernel.js';
+import * as icc from '../src/unipotent/green/ICCTable.js';
 import { identity, blockDiagonal } from '../src/algebra/Matrix.js';
-import { evenSignedParameters } from '../src/unipotent/ClassicalSymbols.js';
-import { evenSignedClassWord, evenSignedWordClass } from '../src/unipotent/EvenSignedWords.js';
-import { symbolBipartition } from '../src/unipotent/ClassicalLeviCharacters.js';
+import { evenSignedParameters } from '../src/unipotent/classical/ClassicalSymbols.js';
+import {
+  evenSignedClassWord,
+  evenSignedWordClass,
+} from '../src/unipotent/type-d/EvenSignedWords.js';
+import { symbolBipartition } from '../src/unipotent/levi/ClassicalLeviCharacters.js';
 import {
   verifyDHarishChandraCase,
   verifyDHarishChandraInventory,

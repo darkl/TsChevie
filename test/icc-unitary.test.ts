@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
-import * as kernel from '../src/unipotent/GreenKernel.js';
-import * as values from '../src/unipotent/TypeAValues.js';
-import { CyclicTypeAValues } from '../src/unipotent/CyclicTypeAValues.js';
+import * as kernel from '../src/unipotent/green/GreenKernel.js';
+import * as values from '../src/unipotent/type-a/TypeAValues.js';
+import { CyclicTypeAValues } from '../src/unipotent/type-a/CyclicTypeAValues.js';
 import { canonicalPolynomial } from './fixtures/canonical.mjs';
 import {
   verifyICCUnitaryInventory,

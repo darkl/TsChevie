@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
-import * as kernel from '../src/unipotent/GreenKernel.js';
-import * as values from '../src/unipotent/TypeAValues.js';
-import { CyclicTypeAValues } from '../src/unipotent/CyclicTypeAValues.js';
-import { typeAProvider } from '../src/unipotent/TypeAProvider.js';
+import * as kernel from '../src/unipotent/green/GreenKernel.js';
+import * as values from '../src/unipotent/type-a/TypeAValues.js';
+import { CyclicTypeAValues } from '../src/unipotent/type-a/CyclicTypeAValues.js';
+import { typeAProvider } from '../src/unipotent/type-a/TypeAProvider.js';
 import { canonicalPolynomial } from './fixtures/canonical.mjs';
 import {
   verifyICCCenterInventory,

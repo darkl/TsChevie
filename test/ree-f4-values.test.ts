@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
-import * as kernel from '../src/unipotent/GreenKernel.js';
+import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import {
   verifyReeValueInventory,
   verifyReeValueCase,

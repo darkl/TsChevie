@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
-import * as kernel from '../src/unipotent/GreenKernel.js';
-import * as classAPI from '../src/unipotent/UnipotentValues.js';
+import * as kernel from '../src/unipotent/green/GreenKernel.js';
+import * as classAPI from '../src/unipotent/green/ValueTables.js';
 import * as api from '../src/index.js';
 import { verifyProductCase, verifyProductInventory } from './fixtures/verify-products.mjs';
 

@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
 import { blockDiagonal, identity, multiply, type Matrix } from '../src/algebra/Matrix.js';
-import * as green from '../src/unipotent/GreenKernel.js';
-import * as icc from '../src/unipotent/ICCTable.js';
+import * as green from '../src/unipotent/green/GreenKernel.js';
+import * as icc from '../src/unipotent/green/ICCTable.js';
 import {
   verifyTrialityLusztigCase,
   verifyTrialityLusztigInventory,

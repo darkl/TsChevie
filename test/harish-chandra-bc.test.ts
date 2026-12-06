@@ -1,10 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
-import * as kernel from '../src/unipotent/GreenKernel.js';
-import * as icc from '../src/unipotent/ICCTable.js';
+import * as kernel from '../src/unipotent/green/GreenKernel.js';
+import * as icc from '../src/unipotent/green/ICCTable.js';
 import { blockDiagonal, identity } from '../src/algebra/Matrix.js';
-import { bipartitions } from '../src/unipotent/ClassicalSymbols.js';
-import { signedCharacter, signedCharacterData } from '../src/unipotent/SignedCharacters.js';
+import { bipartitions } from '../src/unipotent/classical/ClassicalSymbols.js';
+import {
+  signedCharacter,
+  signedCharacterData,
+} from '../src/unipotent/classical/SignedCharacters.js';
 import { canonicalPolynomial } from './fixtures/canonical.mjs';
 import * as api from '../src/index.js';
 import {

@@ -2,13 +2,13 @@
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 import { expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { typeDSpringerData } from '../src/unipotent/TypeDSpringer.js';
+import { typeDSpringerData } from '../src/unipotent/type-d/TypeDSpringer.js';
 import { rootdatum, greenTable, unipotentValues, torus, ClassicalSymbol } from '../src/index.js';
 import {
   evenSignedCharacterData,
   evenSignedParameters,
-} from '../src/unipotent/EvenSignedCharacters.js';
-import { typeDSymbols, classicalFourier } from '../src/unipotent/ClassicalSymbols.js';
+} from '../src/unipotent/type-d/EvenSignedCharacters.js';
+import { typeDSymbols, classicalFourier } from '../src/unipotent/classical/ClassicalSymbols.js';
 import { Rational } from '../src/algebra/Rational.js';
 
 it.each([

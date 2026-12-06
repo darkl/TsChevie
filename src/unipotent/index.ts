@@ -8,7 +8,7 @@ export {
   unipotentclasses,
   greentable,
   unipotentvalues,
-} from './UnipotentValues.js';
+} from './green/ValueTables.js';
 export type {
   UnipotentClass,
   ComponentFrobenius,
@@ -26,7 +26,7 @@ export type {
   SymbolicValueTable,
   CyclotomicNumericValueTable,
   CyclotomicSymbolicValueTable,
-} from './UnipotentValues.js';
+} from './green/ValueTables.js';
 export { LaurentPolynomial, q } from '../algebra/LaurentPolynomial.js';
 
 export { RationalLaurentPolynomial } from '../algebra/RationalLaurentPolynomial.js';
@@ -37,8 +37,8 @@ export type { Cyclotomic3Input } from '../algebra/Cyclotomic3.js';
 export { CyclotomicLaurentPolynomial } from '../algebra/CyclotomicLaurentPolynomial.js';
 export type { CyclotomicPolynomialInput } from '../algebra/CyclotomicLaurentPolynomial.js';
 
-export { ClassicalSymbol } from './ClassicalSymbols.js';
-export type { Bipartition, SymbolRows } from './ClassicalSymbols.js';
+export { ClassicalSymbol } from './classical/ClassicalSymbols.js';
+export type { Bipartition, SymbolRows } from './classical/ClassicalSymbols.js';
 
 export { UnipotentCharacters, unipotentCharacters } from './UnipotentCharacters.js';
 export { ExactUnipotentCharacters } from './ExactUnipotentCharacters.js';
@@ -78,7 +78,7 @@ export type {
 
 export type { UnipotentCharacterInput } from './UnipotentCharacters.js';
 
-export { ICCTable, iccTable } from './ICCTable.js';
+export { ICCTable, iccTable } from './green/ICCTable.js';
 export type {
   ICCTableOptions,
   ICCIndexing,
@@ -90,27 +90,27 @@ export type {
   ExactICCNumericMatrix,
   ExactSymbolicICCTable,
   ExactNumericICCTable,
-} from './ICCTypes.js';
+} from './green/ICCTypes.js';
 
-export { ProductUnipotentCharacters } from './ProductCharacters.js';
+export { ProductUnipotentCharacters } from './products/ProductCharacters.js';
 
 export {
   HarishChandraTable,
   harishChandraInduction,
   harishChandraRestriction,
-} from './HarishChandra.js';
+} from './levi/HarishChandra.js';
 export type {
   HarishChandraInput,
   HarishChandraDirection,
   HarishChandraMatrix,
   HarishChandraCharacter,
-} from './HarishChandraTypes.js';
+} from './levi/HarishChandraTypes.js';
 
-export { LusztigTable, lusztigInduction, lusztigRestriction } from './Lusztig.js';
+export { LusztigTable, lusztigInduction, lusztigRestriction } from './levi/Lusztig.js';
 export type {
   LusztigInput,
   LusztigDirection,
   LusztigMatrix,
   LusztigCharacter,
   RationalLeviFactor,
-} from './LusztigTypes.js';
+} from './levi/LusztigTypes.js';

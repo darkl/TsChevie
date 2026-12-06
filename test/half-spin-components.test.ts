@@ -5,8 +5,8 @@ import {
   halfSpinPhase,
   halfSpinValueFamily,
   typeDWeightedDynkin,
-} from '../src/unipotent/HalfSpinData.js';
-import { cliffordComponents } from '../src/unipotent/CliffordComponents.js';
+} from '../src/unipotent/classical/HalfSpinData.js';
+import { cliffordComponents } from '../src/unipotent/classical/CliffordComponents.js';
 import { halfSpinGroup, halfSpinInput } from './fixtures/verify-half-spin-values.mjs';
 import { verifySpinComponent } from './fixtures/verify-spin-values.mjs';
 

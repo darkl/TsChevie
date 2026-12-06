@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
-import * as kernel from '../src/unipotent/GreenKernel.js';
-import { F4UnipotentFamily } from '../src/unipotent/F4Provider.js';
-import { ReeF4UnipotentFamily } from '../src/unipotent/ReeF4Provider.js';
+import * as kernel from '../src/unipotent/green/GreenKernel.js';
+import { F4UnipotentFamily } from '../src/unipotent/exceptional/F4Provider.js';
+import { ReeF4UnipotentFamily } from '../src/unipotent/exceptional/ReeF4Provider.js';
 import {
   verifyReeF4Inventory,
   verifyReeF4Frobenius,

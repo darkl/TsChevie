@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import { blockDiagonal, identity, multiply } from '../src/algebra/Matrix.js';
-import { evenSignedImageWord } from '../src/unipotent/EvenSignedWords.js';
-import * as green from '../src/unipotent/GreenKernel.js';
-import * as icc from '../src/unipotent/ICCTable.js';
+import { evenSignedImageWord } from '../src/unipotent/type-d/EvenSignedWords.js';
+import * as green from '../src/unipotent/green/GreenKernel.js';
+import * as icc from '../src/unipotent/green/ICCTable.js';
 import * as api from '../src/index.js';
 import { canonicalPolynomial } from './fixtures/canonical.mjs';
 import {

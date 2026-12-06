@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
-import * as kernel from '../src/unipotent/GreenKernel.js';
-import { reeF4CharacterData } from '../src/unipotent/ReeF4Characters.js';
+import * as kernel from '../src/unipotent/green/GreenKernel.js';
+import { reeF4CharacterData } from '../src/unipotent/exceptional/ReeF4Characters.js';
 import { canonicalPolynomial } from './fixtures/canonical.mjs';
-import { ReeF4GreenProvider } from '../src/unipotent/ReeF4Green.js';
+import { ReeF4GreenProvider } from '../src/unipotent/exceptional/ReeF4Green.js';
 import {
   exactReeICCMatrix,
   verifyReeICCInventory,

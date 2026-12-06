@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { classicalSpringerData } from '../src/unipotent/ClassicalSpringer.js';
+import { classicalSpringerData } from '../src/unipotent/classical/ClassicalSpringer.js';
 it('recovers the B2 and C2 Springer correspondences with connected center', () => {
   const b = classicalSpringerData('B', 2),
     c = classicalSpringerData('C', 2);

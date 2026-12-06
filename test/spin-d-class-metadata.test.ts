@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
-import * as data from '../src/unipotent/TypeDData.js';
-import * as weyl from '../src/unipotent/SignedCharacters.js';
-import * as green from '../src/unipotent/SpringerGreen.js';
-import * as icc from '../src/unipotent/SpinICC.js';
-import { SpinUnipotentFamily } from '../src/unipotent/SpinProvider.js';
+import * as data from '../src/unipotent/type-d/TypeDData.js';
+import * as weyl from '../src/unipotent/classical/SignedCharacters.js';
+import * as green from '../src/unipotent/green/SpringerGreen.js';
+import * as icc from '../src/unipotent/classical/SpinICC.js';
+import { SpinUnipotentFamily } from '../src/unipotent/classical/SpinProvider.js';
 import { inverse, fractions, transpose } from '../src/algebra/Matrix.js';
 import { IntegerLattice } from '../src/algebra/IntegerLattice.js';
 import { cartanmat } from '../src/coxeter/CartanFamilies.js';

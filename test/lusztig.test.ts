@@ -1,13 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
-import * as kernel from '../src/unipotent/GreenKernel.js';
-import * as factors from '../src/unipotent/TypeAFactorization.js';
+import * as kernel from '../src/unipotent/green/GreenKernel.js';
+import * as factors from '../src/unipotent/type-a/TypeAFactorization.js';
 import { identity, blockDiagonal, multiply } from '../src/algebra/Matrix.js';
 import {
   integerPartitions,
   partitionCentralizer,
   symmetricCharacter,
-} from '../src/unipotent/SymmetricCharacters.js';
+} from '../src/unipotent/classical/SymmetricCharacters.js';
 import { canonicalPolynomial } from './fixtures/canonical.mjs';
 import * as api from '../src/index.js';
 import { verifyLusztigCase, verifyLusztigInventory } from './fixtures/verify-lusztig-a.mjs';

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { integerPartitions, symmetricCharacterData } from '../src/unipotent/SymmetricCharacters.js';
+import {
+  integerPartitions,
+  symmetricCharacterData,
+} from '../src/unipotent/classical/SymmetricCharacters.js';
 
 describe('symmetric-group character data required by type A Green functions', () => {
   it('matches the S3 character table in CHEVIE partition order', () => {

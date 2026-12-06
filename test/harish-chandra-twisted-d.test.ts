@@ -2,10 +2,10 @@ import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
 import { blockDiagonal } from '../src/algebra/Matrix.js';
-import { symbolBipartition } from '../src/unipotent/ClassicalLeviCharacters.js';
-import { signedCharacter } from '../src/unipotent/SignedCharacters.js';
-import * as green from '../src/unipotent/GreenKernel.js';
-import * as icc from '../src/unipotent/ICCTable.js';
+import { symbolBipartition } from '../src/unipotent/levi/ClassicalLeviCharacters.js';
+import { signedCharacter } from '../src/unipotent/classical/SignedCharacters.js';
+import * as green from '../src/unipotent/green/GreenKernel.js';
+import * as icc from '../src/unipotent/green/ICCTable.js';
 import {
   verifyTwistedDHCCase,
   verifyTwistedDHCInventory,

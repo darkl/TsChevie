@@ -1,10 +1,10 @@
 import type { CyclotomicLaurentPolynomial } from '../algebra/CyclotomicLaurentPolynomial.js';
-import type { ExactICCSeriesData, ICCSeriesData } from './ICCTypes.js';
+import type { ExactICCSeriesData, ICCSeriesData } from './green/ICCTypes.js';
 import { CyclotomicHalfPolynomial } from '../algebra/CyclotomicHalfPolynomial.js';
 import type { Matrix } from '../algebra/Matrix.js';
 import { SquareRootLaurentPolynomial } from '../algebra/SquareRootLaurentPolynomial.js';
 import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
-import type { Bipartition, ClassicalSymbol } from './ClassicalSymbols.js';
+import type { Bipartition, ClassicalSymbol } from './classical/ClassicalSymbols.js';
 import type { FiniteField } from './FiniteField.js';
 
 /** Frobenius action on a full geometric component group and its twisted conjugacy classes. */

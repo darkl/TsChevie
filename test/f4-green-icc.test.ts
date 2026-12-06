@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
-import * as kernel from '../src/unipotent/GreenKernel.js';
-import { F4UnipotentFamily } from '../src/unipotent/F4Provider.js';
+import * as kernel from '../src/unipotent/green/GreenKernel.js';
+import { F4UnipotentFamily } from '../src/unipotent/exceptional/F4Provider.js';
 import { canonicalPolynomial } from './fixtures/canonical.mjs';
 import {
   verifyF4GreenInventory,

@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
-import * as kernel from '../src/unipotent/GreenKernel.js';
-import * as classical from '../src/unipotent/ClassicalFamily.js';
+import * as kernel from '../src/unipotent/green/GreenKernel.js';
+import * as classical from '../src/unipotent/classical/ClassicalFamily.js';
 import { canonicalPolynomial } from './fixtures/canonical.mjs';
 import { trialityCharacterInput } from './fixtures/verify-triality-characters.mjs';
 import {

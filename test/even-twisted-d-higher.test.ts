@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
-import { twistedDCharacterData } from '../src/unipotent/TwistedDCharacters.js';
-import { twistedDSymbols } from '../src/unipotent/TwistedDSymbols.js';
+import { twistedDCharacterData } from '../src/unipotent/type-d/TwistedDCharacters.js';
+import { twistedDSymbols } from '../src/unipotent/type-d/TwistedDSymbols.js';
 import {
   verifyHigherInventory,
   verifyHigherCertificate,

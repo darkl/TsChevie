@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
-import * as weyl from '../src/unipotent/TwistedDCharacters.js';
-import * as signed from '../src/unipotent/SignedCharacters.js';
-import * as symbols from '../src/unipotent/TwistedDSymbols.js';
+import * as weyl from '../src/unipotent/type-d/TwistedDCharacters.js';
+import * as signed from '../src/unipotent/classical/SignedCharacters.js';
+import * as symbols from '../src/unipotent/type-d/TwistedDSymbols.js';
 import { canonicalPolynomial } from './fixtures/canonical.mjs';
-import { polynomialCombination } from '../src/unipotent/GreenKernel.js';
-import * as springer from '../src/unipotent/SpringerGreen.js';
+import { polynomialCombination } from '../src/unipotent/green/GreenKernel.js';
+import * as springer from '../src/unipotent/green/SpringerGreen.js';
 import {
   verifyTwistedDCharacterInventory,
   verifyTwistedDCharacterCase,

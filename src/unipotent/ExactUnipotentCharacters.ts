@@ -1,6 +1,6 @@
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import { ReeFrobenius } from '../rootdata/ReeFrobenius.js';
-import { reeF4UnipotentCharacterProvider } from './ReeF4UnipotentCharacters.js';
+import { reeF4UnipotentCharacterProvider } from './exceptional/ReeF4UnipotentCharacters.js';
 import type {
   ExactUnipotentCharacter,
   ExactUnipotentCharacterFamily,

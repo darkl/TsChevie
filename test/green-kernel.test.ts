@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { greenFactorization } from '../src/unipotent/GreenKernel.js';
+import { greenFactorization } from '../src/unipotent/green/GreenKernel.js';
 import { q, ONE, ZERO } from '../src/algebra/LaurentPolynomial.js';
 it('interpolates a block factorization with rational coefficients exactly', () => {
   const m = [

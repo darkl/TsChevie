@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
-import * as kernel from '../src/unipotent/GreenKernel.js';
-import * as classical from '../src/unipotent/ClassicalFamily.js';
-import { SpinValues } from '../src/unipotent/SpinValues.js';
+import * as kernel from '../src/unipotent/green/GreenKernel.js';
+import * as classical from '../src/unipotent/classical/ClassicalFamily.js';
+import { SpinValues } from '../src/unipotent/classical/SpinValues.js';
 import { canonicalPolynomial } from './fixtures/canonical.mjs';
 import { verifyICCBCInventory, verifyICCBCSeries } from './fixtures/verify-icc-bc.mjs';
 

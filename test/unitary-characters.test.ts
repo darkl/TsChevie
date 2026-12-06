@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
-import * as typeAValues from '../src/unipotent/TypeAValues.js';
-import * as symmetric from '../src/unipotent/SymmetricCharacters.js';
+import * as typeAValues from '../src/unipotent/type-a/TypeAValues.js';
+import * as symmetric from '../src/unipotent/classical/SymmetricCharacters.js';
 import {
   verifyUnitaryCharacterCase,
   verifyUnitaryCharacterInventory,

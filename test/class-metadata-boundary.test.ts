@@ -1,20 +1,20 @@
 import { expect, it, vi } from 'vitest';
 // Class enumeration must remain usable without the polynomial solver or Weyl tables.
 // Fail at those boundaries instead of imposing machine-dependent timing thresholds.
-vi.mock('../src/unipotent/GreenKernel.js', async (original) => ({
-  ...(await original<typeof import('../src/unipotent/GreenKernel.js')>()),
+vi.mock('../src/unipotent/green/GreenKernel.js', async (original) => ({
+  ...(await original<typeof import('../src/unipotent/green/GreenKernel.js')>()),
   greenFactorization: () => {
     throw new Error('Class metadata requested Green factorization');
   },
 }));
-vi.mock('../src/unipotent/SignedCharacters.js', async (original) => ({
-  ...(await original<typeof import('../src/unipotent/SignedCharacters.js')>()),
+vi.mock('../src/unipotent/classical/SignedCharacters.js', async (original) => ({
+  ...(await original<typeof import('../src/unipotent/classical/SignedCharacters.js')>()),
   signedCharacterData: () => {
     throw new Error('Class metadata requested a Weyl character table');
   },
 }));
-vi.mock('../src/unipotent/SymmetricCharacters.js', async (original) => ({
-  ...(await original<typeof import('../src/unipotent/SymmetricCharacters.js')>()),
+vi.mock('../src/unipotent/classical/SymmetricCharacters.js', async (original) => ({
+  ...(await original<typeof import('../src/unipotent/classical/SymmetricCharacters.js')>()),
   symmetricCharacterData: () => {
     throw new Error('Character metadata requested a Weyl character table');
   },

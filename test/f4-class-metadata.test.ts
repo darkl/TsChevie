@@ -2,10 +2,10 @@ import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
 import { identity, multiply, type Matrix } from '../src/algebra/Matrix.js';
-import * as weyl from '../src/unipotent/SignedCharacters.js';
-import * as green from '../src/unipotent/SpringerGreen.js';
-import * as icc from '../src/unipotent/SpinICC.js';
-import { F4UnipotentFamily } from '../src/unipotent/F4Provider.js';
+import * as weyl from '../src/unipotent/classical/SignedCharacters.js';
+import * as green from '../src/unipotent/green/SpringerGreen.js';
+import * as icc from '../src/unipotent/classical/SpinICC.js';
+import { F4UnipotentFamily } from '../src/unipotent/exceptional/F4Provider.js';
 import { verifyF4ClassCase, verifyF4ClassInventory } from './fixtures/verify-f4-class-metadata.mjs';
 
 const fixture = JSON.parse(

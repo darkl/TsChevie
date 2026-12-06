@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
-import { spinComponents, spinFaithfulFixed } from '../src/unipotent/SpinComponents.js';
-import { typeDSpringerData } from '../src/unipotent/TypeDSpringer.js';
+import { spinComponents, spinFaithfulFixed } from '../src/unipotent/classical/SpinComponents.js';
+import { typeDSpringerData } from '../src/unipotent/type-d/TypeDSpringer.js';
 import { canonicalUnitaryPolynomial } from './fixtures/verify-unitary-values.mjs';
 import {
   verifySpinValueInventory,

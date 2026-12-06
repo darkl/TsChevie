@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
-import * as triality from '../src/unipotent/TrialityCharacters.js';
-import * as springer from '../src/unipotent/SpringerGreen.js';
+import * as triality from '../src/unipotent/type-d/TrialityCharacters.js';
+import * as springer from '../src/unipotent/green/SpringerGreen.js';
 import { identity, multiply } from '../src/algebra/Matrix.js';
 import { canonicalPolynomial } from './fixtures/canonical.mjs';
 import { trialityGroup } from './fixtures/verify-triality-values.mjs';
-import * as typeD from '../src/unipotent/TypeDSpringer.js';
+import * as typeD from '../src/unipotent/type-d/TypeDSpringer.js';
 import {
   verifyTrialityCharacterInventory,
   verifyTrialityCharacterCase,

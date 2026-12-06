@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
-import * as kernel from '../src/unipotent/GreenKernel.js';
-import * as factors from '../src/unipotent/TypeAFactorization.js';
+import * as kernel from '../src/unipotent/green/GreenKernel.js';
+import * as factors from '../src/unipotent/type-a/TypeAFactorization.js';
 import { blockDiagonal, matrixPower } from '../src/algebra/Matrix.js';
-import { unitaryPartitionData } from '../src/unipotent/UnitaryPartitions.js';
+import { unitaryPartitionData } from '../src/unipotent/type-a/UnitaryPartitions.js';
 import * as api from '../src/index.js';
 import {
   verifyUnitaryLeviCase,

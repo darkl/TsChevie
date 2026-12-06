@@ -1,7 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
-import { trialityCharacterData, trialityFourier } from '../src/unipotent/TrialityCharacters.js';
+import {
+  trialityCharacterData,
+  trialityFourier,
+} from '../src/unipotent/type-d/TrialityCharacters.js';
 import { canonicalHalfPolynomial } from './fixtures/verify-symplectic-values.mjs';
 import {
   verifyTrialityCase,
