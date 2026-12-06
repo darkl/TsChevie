@@ -4569,6 +4569,198 @@ export type ReeF4ValuesFixture = {
   sourceOverlay: { path: string; sha256: string };
 };
 
+export type SoFourLeviFixture = {
+  cases: Array<
+    | {
+        F: Array<Array<number>>;
+        coset: boolean;
+        degreeIndex: Array<[number, string, string]>;
+        inducedDegrees: Array<Array<[number, string, string]>>;
+        induction: Array<Array<Array<[number, string, string]>>>;
+        kind: 'harishChandra';
+        leviCoroots: Array<Array<number>>;
+        leviFrobenius: Array<Array<number>>;
+        leviRoots: Array<Array<number>>;
+        leviSimpleRoots: Array<number>;
+        nativeLeviFrobenius: Array<Array<number>>;
+        principalSourceIndices: Array<number>;
+        principalTargetIndices: Array<number>;
+        principalWeylInduction: Array<Array<Array<[number, string, string]>>>;
+        rank: number;
+        restriction: Array<Array<Array<[number, string, string]>>>;
+        simpleCoroots: Array<Array<number>>;
+        simpleRoots: Array<Array<number>>;
+        sourceCharacters: Array<{
+          A: number;
+          a: number;
+          degree: Array<[number, string, string]>;
+          fakeDegree: Array<[number, string, string]>;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          name: string;
+          parameterTuple: Array<[string, Array<number>]>;
+        }>;
+        targetCharacters: Array<{
+          A: number;
+          a: number;
+          degree: Array<[number, string, string]>;
+          fakeDegree: Array<[number, string, string]>;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          name: string;
+          parameterTuple: Array<[string, Array<number>]>;
+        }>;
+        twistWord: Array<never>;
+        variant:
+          | 'so'
+          | 'identity'
+          | 'reordered'
+          | 'shear'
+          | 'torus'
+          | 'torus-inverse'
+          | 'torus-shear';
+        verifiedInduction: Array<Array<Array<[number, string, string]>>>;
+      }
+    | {
+        F: Array<Array<number>>;
+        coset: boolean;
+        degreeIndex: Array<[number, string, string]>;
+        inducedDegrees: Array<Array<[number, string, string]>>;
+        induction: Array<Array<Array<[number, string, string]>>>;
+        kind: 'lusztig';
+        leviCoroots: Array<Array<number>>;
+        leviFrobenius: Array<Array<number>>;
+        leviRoots: Array<Array<number>>;
+        leviSimpleRoots: Array<number>;
+        nativeLeviFrobenius: Array<Array<number>>;
+        principalSourceIndices: Array<never>;
+        principalTargetIndices: Array<never>;
+        principalWeylInduction: null;
+        rank: number;
+        restriction: Array<Array<Array<[number, string, string]>>>;
+        simpleCoroots: Array<Array<number>>;
+        simpleRoots: Array<Array<number>>;
+        sourceCharacters: Array<{
+          A: number;
+          a: number;
+          degree: Array<[number, string, string]>;
+          fakeDegree: Array<[number, string, string]>;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          name: string;
+          parameterTuple: Array<[string, Array<number>]>;
+        }>;
+        targetCharacters: Array<{
+          A: number;
+          a: number;
+          degree: Array<[number, string, string]>;
+          fakeDegree: Array<[number, string, string]>;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          name: string;
+          parameterTuple: Array<[string, Array<number>]>;
+        }>;
+        twistWord: Array<number>;
+        variant:
+          | 'so'
+          | 'identity'
+          | 'reordered'
+          | 'shear'
+          | 'torus'
+          | 'torus-inverse'
+          | 'torus-shear';
+        verifiedInduction: Array<Array<Array<[number, string, string]>>>;
+      }
+  >;
+  coefficientDomain: 'Q';
+  controls: Array<
+    | {
+        F: Array<Array<number>>;
+        coset: false;
+        degreeIndex: Array<[number, string, string]>;
+        inducedDegrees: Array<Array<[number, string, string]>>;
+        induction: Array<Array<Array<[number, string, string]>>>;
+        kind: 'harishChandra';
+        leviCoroots: Array<Array<number>>;
+        leviFrobenius: Array<Array<number>>;
+        leviRoots: Array<Array<number>>;
+        leviSimpleRoots: Array<number>;
+        nativeLeviFrobenius: Array<Array<number>>;
+        principalSourceIndices: Array<number>;
+        principalTargetIndices: Array<number>;
+        principalWeylInduction: Array<Array<Array<[number, string, string]>>>;
+        rank: number;
+        restriction: Array<Array<Array<[number, string, string]>>>;
+        simpleCoroots: Array<Array<number>>;
+        simpleRoots: Array<Array<number>>;
+        sourceCharacters: Array<{
+          A: number;
+          a: number;
+          degree: Array<[number, string, string]>;
+          fakeDegree: Array<[number, string, string]>;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          name: string;
+          parameterTuple: Array<[string, Array<number>]>;
+        }>;
+        targetCharacters: Array<{
+          A: number;
+          a: number;
+          degree: Array<[number, string, string]>;
+          fakeDegree: Array<[number, string, string]>;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          name: string;
+          parameterTuple: Array<[string, Array<number>]>;
+        }>;
+        twistWord: Array<never>;
+        variant: 'pso' | 'spin';
+        verifiedInduction: Array<Array<Array<[number, string, string]>>>;
+      }
+    | {
+        F: Array<Array<number>>;
+        coset: false;
+        degreeIndex: Array<[number, string, string]>;
+        inducedDegrees: Array<Array<[number, string, string]>>;
+        induction: Array<Array<Array<[number, string, string]>>>;
+        kind: 'lusztig';
+        leviCoroots: Array<Array<number>>;
+        leviFrobenius: Array<Array<number>>;
+        leviRoots: Array<Array<number>>;
+        leviSimpleRoots: Array<number>;
+        nativeLeviFrobenius: Array<Array<number>>;
+        principalSourceIndices: Array<never>;
+        principalTargetIndices: Array<never>;
+        principalWeylInduction: null;
+        rank: number;
+        restriction: Array<Array<Array<[number, string, string]>>>;
+        simpleCoroots: Array<Array<number>>;
+        simpleRoots: Array<Array<number>>;
+        sourceCharacters: Array<{
+          A: number;
+          a: number;
+          degree: Array<[number, string, string]>;
+          fakeDegree: Array<[number, string, string]>;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          name: string;
+          parameterTuple: Array<[string, Array<number>]>;
+        }>;
+        targetCharacters: Array<{
+          A: number;
+          a: number;
+          degree: Array<[number, string, string]>;
+          fakeDegree: Array<[number, string, string]>;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          name: string;
+          parameterTuple: Array<[string, Array<number>]>;
+        }>;
+        twistWord: Array<number>;
+        variant: 'pso' | 'spin';
+        verifiedInduction: Array<Array<Array<[number, string, string]>>>;
+      }
+  >;
+  conventions: string;
+  generator: string;
+  polynomialSchema: 'chevie-exact-laurent-v1';
+  schema: 'chevie-so-four-levi-v1';
+  source: { license: string; notice: string; project: string; revision: string; url: string };
+  sourceFiles: Array<{ path: string; sha256: string }>;
+};
+
 export type SpinBClassMetadataFixture = {
   cases: Array<{
     characteristic: number;
@@ -10228,6 +10420,7 @@ export interface OracleFixtureMap {
   'ree-f4-green.json': ReeF4GreenFixture;
   'ree-f4-icc.json': ReeF4IccFixture;
   'ree-f4-values.json': ReeF4ValuesFixture;
+  'so-four-levi.json': SoFourLeviFixture;
   'spin-b-class-metadata.json': SpinBClassMetadataFixture;
   'spin-b-values.json': SpinBValuesFixture;
   'spin-class-records.json': SpinClassRecordsFixture;

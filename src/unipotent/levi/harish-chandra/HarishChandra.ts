@@ -1,3 +1,4 @@
+import { so4HarishChandraData } from '../shared/SO4Levi.js';
 import { transpose, type Matrix } from '../../../algebra/Matrix.js';
 import type { LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
 import type { ValuePolynomial } from '../../../algebra/RationalLaurentPolynomial.js';
@@ -34,6 +35,7 @@ const providers: ReadonlyMap<string, HarishChandraProvider> = new Map<
   ['D', classicalDHarishChandraData],
   ['torus', typeAHarishChandraData],
   ['product', productData],
+  ['so4', so4HarishChandraData],
 ]);
 const dataCache = new WeakMap<RootDatum | RootDatumCoset, Map<string, HarishChandraData>>();
 
@@ -98,6 +100,7 @@ function familyData(
  * Exact Harish–Chandra induction or adjoint restriction in unipotent-character bases.
  * Supported A/B/C/D forms include split and graph-twisted groups, central isogenies
  * and extensions, and certified products with factor-preserving Frobenius.
+ * Split SO4 uses its native A1 x A1 character labels and coupled central quotient.
  * scalar[source][target] contains bigint multiplicities. Induction
  * sources use Levi factor parameters in tensor order; restriction reverses the axes.
  * The actual Levi retains the ambient character and cocharacter lattices,
@@ -118,7 +121,7 @@ export class HarishChandraTable {
   readonly leviSimpleRoots: readonly number[];
   /** Canonical root order: A endpoint, B/C multiple-edge tip, or D fork; product frames concatenate in component order. */
   readonly chain: readonly number[];
-  /** GL character-model block sizes, including singletons. Split A sums to semisimpleRank+1,
+  /** GL character-model block sizes, including singletons. SO4 and certified products concatenate component models. Split A sums to semisimpleRank+1,
    * split B/C/D to semisimpleRank-classicalRank. Order-two D sums to
    * semisimpleRank-max(1,classicalRank), retaining its anisotropic torus in the actual Levi. Triality proper Levis use size two per selected
    * A1 node; its Borel uses size one per input root. Full triality uses one classical factor. */
@@ -156,6 +159,7 @@ export class HarishChandraTable {
    * Select a Frobenius-stable standard Levi by distinct zero-based simple-root indices.
    * Omission selects the torus in a Frobenius-stable Borel; all simple roots give the identity map.
    * Inputs include split A/B/C/D, unitary A, order-two D and triality D4 across their supported central isogenies and extensions.
+   * Split SO4 retains its coupled quotient, both GL2 maximal Levis and root-fixed central Frobenius.
    * Certified ambient products tensor their factor maps in Cartesian order, last factor fastest.
    * Reordered paired roots preserve the caller's frame. In a unitary group,
    * exchanged geometric blocks contribute one GL factor and a fixed block contributes a unitary factor.
@@ -280,6 +284,7 @@ function cached(
  * @example harishChandraInduction(rootdatum('gl',3),[0]).scalar; // [[1n,1n,0n],[0n,1n,1n]]
  * @example harishChandraInduction(rootdatum('u',3)).scalar; // [[1n,0n,1n]]
  * @example harishChandraInduction(rootdatum('sl',2).product(rootdatum('sl',2))).scalar; // [[1n,1n,1n,1n]]
+ * @example harishChandraInduction(rootdatum('so',4),[0]).scalar; // [[1n,1n,0n,0n],[0n,0n,1n,1n]]
  */
 export function harishChandraInduction(
   input: HarishChandraInput,

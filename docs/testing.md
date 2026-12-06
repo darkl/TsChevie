@@ -477,3 +477,16 @@ differences, signed-word round trips and a held-out D₉ torus with Green/ICC
 construction disabled. Both installed-fixture entry points execute every D
 coefficient comparison in their own default-heap process. Fixture regeneration
 is a separate explicit [Julia step](oracles.md#rational-levis-in-split-d).
+
+## Coupled SO₄ Levi maps
+
+`npx vitest run test/so-four-levi.test.ts test/product-levi.test.ts test/split-so-four.test.ts`
+checks full exact SO₄ induction and restriction matrices, native labels and
+partition parameters, degree recomposition and adjunction. It verifies the
+actual coupled datum, both GL₂ maximal Levi lattices, full root-fixed central
+Frobenius and every rational torus type in seven paired frames. Spin₄/PSO₄
+controls distinguish the integral product paths; blocked-dependency tests keep
+Green and integral factor decomposition out of the SO₄ map construction.
+Both installed-fixture schedules replay every committed SO₄ map in a fresh
+process. [Fixture generation](oracles.md#split-so₄-levi-maps) is explicit;
+routine checks use exact committed coefficients and require no Julia process.

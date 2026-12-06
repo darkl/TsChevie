@@ -1,3 +1,4 @@
+import { so4LusztigData } from '../shared/SO4Levi.js';
 import { transpose, type Matrix } from '../../../algebra/Matrix.js';
 import type { LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
 import type { ValuePolynomial } from '../../../algebra/RationalLaurentPolynomial.js';
@@ -32,6 +33,7 @@ const providers: ReadonlyMap<string, LusztigProvider> = new Map<string, LusztigP
   ['D', classicalDLusztigData],
   ['torus', typeALusztigData],
   ['product', productData],
+  ['so4', so4LusztigData],
 ]);
 const dataCache = new WeakMap<RootDatum | RootDatumCoset, Map<string, LusztigData>>();
 
@@ -168,6 +170,7 @@ export class LusztigTable {
    * Signed coefficients use exact Weyl-coset inner products, Adams/Schur operations
    * and family Fourier matrices, including nonprincipal series. Triality proper-Levi
    * coset inner products recover both actual cuspidal constituents when present.
+   * Split SO4 uses its native A1 x A1 characters while retaining the coupled Levi lattice and full Frobenius.
    * Certified products tensor factor maps in Cartesian order, last factor fastest,
    * retaining nested source parameters and the actual full-lattice Levi coset.
    * scalar[source][target] follows rowNames and columnNames for the selected direction.
@@ -278,6 +281,7 @@ function cached(
  * @throws RangeError for invalid indices/word, a nonnormalizing twist or unsupported ambient root Frobenius.
  * @example lusztigInduction(rootdatum('gl',3),[],[0]).scalar; // [[-1n,0n,1n]]
  * @example lusztigInduction(rootdatum('sl',2).product(rootdatum('sl',2)),[],[0,1]).scalar; // [[1n,-1n,-1n,1n]]
+ * @example lusztigInduction(rootdatum('so',4),[0],[1]).scalar; // [[-1n,1n,0n,0n],[0n,0n,-1n,1n]]
  * @example lusztigInduction(rootdatum('u',3),[],[0]).scalar; // [[-1n,-1n,1n]]
  * @example lusztigInduction(rootdatum('sp',4),[],[0,1]).scalar; // [[0n,-1n,1n,1n,0n,1n]]
  * @example lusztigInduction(rootdatum('spin-',8),[0,1],[2,0,1,2]).apply([0,0,0,1]); // [-1n,0n,1n,0n,0n,1n,2n,0n,1n,0n]

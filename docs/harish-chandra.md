@@ -951,10 +951,54 @@ standalone characters and factor induction data, independently of value tables.
 | Certified integral factors with factor-preserving ordinary Frobenius | Both induction APIs and adjoint restrictions, when each factor map is supported                           |
 | Semisimple products in an integral changed basis                     | Integral component projectors certify the decomposition                                                   |
 | Reductive products                                                   | Automatic decomposition uses paired coordinate blocks; full block-preserving central actions are retained |
-| Coupled ambient central quotients                                    | Separate family construction required; the product guard remains active                                   |
+| Coupled SO₄ with root-fixed Frobenius                                | Both APIs through the SO₄ family provider; actual coupled lattices retained                               |
+| Other coupled ambient central quotients                              | Separate family construction required; the product guard remains active                                   |
 | Factor-permuting Frobenius, including twisted D₂                     | Separate rational-group map required                                                                      |
 | Explicit mixed Ree products                                          | Class/value APIs have their own product input; Levi maps use ordinary root data and cosets                |
 
 The [product certificate](products.md#integral-factor-certificate-and-scope)
 and [exact oracle inventory](oracles.md#product-levi-maps) describe the lattice
 checks and independently aligned reference outputs.
+
+## Split SO₄ coupled quotient
+
+`rootdatum('so', 4)` retains the diagonal central quotient of its two A₁
+components. Its unipotent characters have the native order
+`11\otimes 11`, `11\otimes 2`, `2\otimes 11`, `2\otimes 2`.
+Both standard maximal Levis are GL₂ forms on the original rank-two lattice.
+Select one simple root for either maximal Levi, no roots for a torus,
+and both roots for the full group. All ambient Weyl words normalize these
+subsystems; the rational Levi coset removes inner Levi reflections.
+
+```js
+import { rootdatum, harishChandraInduction, lusztigInduction, lusztigRestriction } from 'tschevie';
+
+const G = rootdatum('so', 4);
+console.log(
+  harishChandraInduction(G, [0])
+    .scalar.map((row) => row.join(', '))
+    .join('; '),
+);
+const R = lusztigInduction(G, [0], [1]);
+console.log(R.scalar.map((row) => row.join(', ')).join('; '));
+console.log(JSON.stringify(R.levi.simpleroots));
+console.log(JSON.stringify(R.leviCoset.F));
+console.log(lusztigRestriction(G, [0], [1]).apply([1, 2, 3, 4]).join(', '));
+```
+
+```text
+1, 1, 0, 0; 0, 0, 1, 1
+-1, 1, 0, 0; 0, 0, -1, 1
+[[1,1]]
+[[0,1],[1,0]]
+1, 1
+```
+
+The map reuses type-A character induction and the common tensor assembler.
+Character-model torus slots remain `Id` in source labels and parameters.
+The SO₄ provider supplies the native target catalog; `group`, `levi` and
+`leviCoset` retain the actual coupled lattices, input root frame and full
+Frobenius. Central torus extensions with root-fixed Frobenius use the same
+maps, including central inversion and integral basis changes. The generic
+integral-product certificate and rejection of factor-permuting Levi inputs
+remain active. See the [exact SO₄ oracle inventory](oracles.md#split-so₄-levi-maps).

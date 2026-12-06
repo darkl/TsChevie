@@ -2582,3 +2582,44 @@ one passing inventory test. Fixture generation is an explicit separate step:
 julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/product-levi.jl > product-levi.txt
 npm run fixtures:product-levi -- --from product-levi.txt
 ```
+
+## Split SO₄ Levi maps
+
+`test/fixtures/oracles/so-four-levi.json` records 140 complete exact native
+SO₄ maps and 24 independent Spin₄/PSO₄ controls at the pinned MIT Chevie.jl
+revision. Source hashes cover the induction, character, coset and Weyl data.
+The seven SO₄ frames include literal and identity-coset data, reordered roots,
+a paired integral shear, a central torus, central inversion and a conjugate
+central action. Every frame covers all four standard Levi subsets and all
+four ambient Weyl twists for Lusztig induction. The four Harish–Chandra cases
+also compare directly with ordinary Weyl induction in the actual embedding.
+The native and independently checked matrices agree in this inventory.
+
+Fixtures preserve literal names and root-component partition parameters,
+full source/target generic and fake degrees, a/A, eigenvalues, signed degree
+indices, exact adjoint matrices and the actual integral Levi roots, coroots
+and normalized Frobenius. Only trivial `Id` character-model torus slots are
+omitted when aligning public source names. Rational matrices have full
+coefficient comparisons in the canonical exact Laurent schema; finite-field
+substitutions are unnecessary for this induction parity check.
+
+The native trivial-root-permutation shortcut can drop a central Frobenius
+action. `nativeLeviFrobenius` keeps that literal output, while an isolated
+subcoset uses the full known pullback for `leviFrobenius`. This preserves the
+reference files and existing cached records. No product lattice is used in
+place of the coupled SO₄ datum. Independent controls check its C₂ lattice
+quotients, primitive GL₂ Levi rows and both rank-one torus signs.
+
+The first source run had 143 intended failures at SO₄ routing, with the
+inventory and all 24 isogeny controls passing. After implementation, both
+adjoint directions pass through the source and installed public APIs.
+Fixture generation remains an explicit separate step:
+
+```sh
+julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/so-four-levi.jl > so-four-levi.txt
+npm run fixtures:so4-levi -- --from so-four-levi.txt
+```
+
+Normal tests and both installed-fixture entry points consume the committed
+coefficients without starting Julia. The shared tensor assembler also retains
+all existing product-Levi exact comparisons and integral-product guards.

@@ -26,6 +26,14 @@ series, nonsplit rational Levis, three factors and central/basis controls.
 The [product Levi scope](harish-chandra.md#reducible-ambient-groups) distinguishes
 integral products from coupled quotients and factor-permuting Frobenius.
 
+Split SO₄ has standard and rational Levi induction with exact adjoint
+restriction on its coupled central quotient. Both GL₂ maximal Levis, every
+torus type and the full group retain their actual paired lattices and full
+root-fixed Frobenius. Exact native fixtures cover seven paired/central frames
+and independent Spin₄/PSO₄ controls. The [SO₄ Levi guide](harish-chandra.md#split-so₄-coupled-quotient)
+records labels and the character-model composition; factor-permuting D₂ Levi maps
+remain a separate gap.
+
 Split type-A standard Levis have exact rank-general induction and adjoint
 restriction, with original isogeny lattices and root frames retained. Sixteen
 complete symbolic coefficient fixtures cover GL, SL, PGL, an intermediate
