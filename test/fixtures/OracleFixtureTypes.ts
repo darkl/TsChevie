@@ -1418,6 +1418,202 @@ export type F4UnipotentFixture = {
   }>;
 };
 
+export type FactorCycleLeviFixture = {
+  cases: Array<
+    | {
+        F: Array<Array<number>>;
+        coset: true;
+        degreeIndex: Array<[number, string, string]>;
+        degreeIndexAtField: string;
+        fieldSize: number;
+        frame: string;
+        inducedDegrees: Array<Array<[number, string, string]>>;
+        induction: Array<Array<Array<[number, string, string]>>>;
+        kind: 'harishChandra';
+        leviCoroots: Array<Array<number>>;
+        leviFrobenius: Array<Array<number>>;
+        leviRoots: Array<Array<number>>;
+        leviSimpleRoots: Array<number>;
+        name: string;
+        nativeLeviFrobenius: Array<Array<number>>;
+        orbitData: Array<{
+          extensionDegree: number;
+          reference: {
+            F: Array<Array<number>>;
+            coset: boolean;
+            degreeIndex: Array<[number, string, string]>;
+            inducedDegrees: Array<Array<[number, string, string]>>;
+            induction: Array<Array<Array<[number, string, string]>>>;
+            leviCoroots: Array<Array<number>>;
+            leviFrobenius: Array<Array<number>>;
+            leviRoots: Array<Array<number>>;
+            leviSimpleRoots: Array<number>;
+            nativeLeviFrobenius: Array<Array<number>>;
+            principalSourceIndices: Array<number>;
+            principalTargetIndices: Array<number>;
+            principalWeylInduction: Array<Array<Array<[number, string, string]>>> | null;
+            rank: number;
+            restriction: Array<Array<Array<[number, string, string]>>>;
+            simpleCoroots: Array<Array<number>>;
+            simpleRoots: Array<Array<number>>;
+            sourceCharacters: Array<{
+              A: number;
+              a: number;
+              degree: Array<[number, string, string]>;
+              fakeDegree: Array<[number, string, string]>;
+              frobeniusEigenvalue: { exponent: number; order: number };
+              name: string;
+              parameterTuple: Array<[string, Array<number | Array<number>>]>;
+            }>;
+            targetCharacters: Array<{
+              A: number;
+              a: number;
+              degree: Array<[number, string, string]>;
+              fakeDegree: Array<[number, string, string]>;
+              frobeniusEigenvalue: { exponent: number; order: number };
+              name: string;
+              parameterTuple: Array<[string, Array<number | Array<number>>]>;
+            }>;
+            twistWord: Array<never>;
+            verifiedInduction: Array<Array<Array<[number, string, string]>>>;
+          };
+          returnFrobenius: Array<Array<number>>;
+          returnWord: Array<never>;
+          rootCycle: Array<Array<number>>;
+        }>;
+        principalSourceIndices: Array<never>;
+        principalTargetIndices: Array<never>;
+        principalWeylInduction: null;
+        rank: number;
+        restriction: Array<Array<Array<[number, string, string]>>>;
+        simpleCoroots: Array<Array<number>>;
+        simpleRoots: Array<Array<number>>;
+        sourceCharacters: Array<{
+          A: number;
+          a: number;
+          degree: Array<[number, string, string]>;
+          fakeDegree: Array<[number, string, string]>;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          name: string;
+          parameterTuple: Array<[string, Array<number | Array<number>>]>;
+        }>;
+        sourceOrbitOrder: Array<number>;
+        targetCharacters: Array<{
+          A: number;
+          a: number;
+          degree: Array<[number, string, string]>;
+          fakeDegree: Array<[number, string, string]>;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          name: string;
+          parameterTuple: Array<[string, Array<number | Array<number>>]>;
+        }>;
+        targetDegreesAtField: Array<string>;
+        targetOrbitOrder: Array<number>;
+        twistWord: Array<never>;
+        verifiedInduction: Array<Array<Array<[number, string, string]>>>;
+      }
+    | {
+        F: Array<Array<number>>;
+        coset: true;
+        degreeIndex: Array<[number, string, string]>;
+        degreeIndexAtField: string;
+        fieldSize: number;
+        frame: string;
+        inducedDegrees: Array<Array<[number, string, string]>>;
+        induction: Array<Array<Array<[number, string, string]>>>;
+        kind: 'lusztig';
+        leviCoroots: Array<Array<number>>;
+        leviFrobenius: Array<Array<number>>;
+        leviRoots: Array<Array<number>>;
+        leviSimpleRoots: Array<number>;
+        name: string;
+        nativeLeviFrobenius: Array<Array<number>>;
+        orbitData: Array<{
+          extensionDegree: number;
+          reference: {
+            F: Array<Array<number>>;
+            coset: boolean;
+            degreeIndex: Array<[number, string, string]>;
+            inducedDegrees: Array<Array<[number, string, string]>>;
+            induction: Array<Array<Array<[number, string, string]>>>;
+            leviCoroots: Array<Array<number>>;
+            leviFrobenius: Array<Array<number>>;
+            leviRoots: Array<Array<number>>;
+            leviSimpleRoots: Array<number>;
+            nativeLeviFrobenius: Array<Array<number>>;
+            principalSourceIndices: Array<never>;
+            principalTargetIndices: Array<never>;
+            principalWeylInduction: null;
+            rank: number;
+            restriction: Array<Array<Array<[number, string, string]>>>;
+            simpleCoroots: Array<Array<number>>;
+            simpleRoots: Array<Array<number>>;
+            sourceCharacters: Array<{
+              A: number;
+              a: number;
+              degree: Array<[number, string, string]>;
+              fakeDegree: Array<[number, string, string]>;
+              frobeniusEigenvalue: { exponent: number; order: number };
+              name: string;
+              parameterTuple: Array<[string, Array<number>]>;
+            }>;
+            targetCharacters: Array<{
+              A: number;
+              a: number;
+              degree: Array<[number, string, string]>;
+              fakeDegree: Array<[number, string, string]>;
+              frobeniusEigenvalue: { exponent: number; order: number };
+              name: string;
+              parameterTuple: Array<[string, Array<number | Array<number>>]>;
+            }>;
+            twistWord: Array<number>;
+            verifiedInduction: Array<Array<Array<[number, string, string]>>>;
+          };
+          returnFrobenius: Array<Array<number>>;
+          returnWord: Array<number>;
+          rootCycle: Array<Array<number>>;
+        }>;
+        principalSourceIndices: Array<never>;
+        principalTargetIndices: Array<never>;
+        principalWeylInduction: null;
+        rank: number;
+        restriction: Array<Array<Array<[number, string, string]>>>;
+        simpleCoroots: Array<Array<number>>;
+        simpleRoots: Array<Array<number>>;
+        sourceCharacters: Array<{
+          A: number;
+          a: number;
+          degree: Array<[number, string, string]>;
+          fakeDegree: Array<[number, string, string]>;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          name: string;
+          parameterTuple: Array<[string, Array<number>]>;
+        }>;
+        sourceOrbitOrder: Array<number>;
+        targetCharacters: Array<{
+          A: number;
+          a: number;
+          degree: Array<[number, string, string]>;
+          fakeDegree: Array<[number, string, string]>;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          name: string;
+          parameterTuple: Array<[string, Array<number | Array<number>>]>;
+        }>;
+        targetDegreesAtField: Array<string>;
+        targetOrbitOrder: Array<number>;
+        twistWord: Array<number>;
+        verifiedInduction: Array<Array<Array<[number, string, string]>>>;
+      }
+  >;
+  coefficientDomain: 'Q';
+  conventions: string;
+  generator: string;
+  polynomialSchema: 'chevie-exact-laurent-v1';
+  schema: 'chevie-factor-cycle-levi-v1';
+  source: { license: string; notice: string; project: string; revision: string; url: string };
+  sourceFiles: Array<{ path: string; sha256: string }>;
+};
+
 export type G2Characteristic2Fixture = {
   basis: Array<string>;
   cases: Array<{
@@ -10890,6 +11086,7 @@ export interface OracleFixtureMap {
   'f4-class-metadata.json': F4ClassMetadataFixture;
   'f4-green-icc.json': F4GreenIccFixture;
   'f4-unipotent.json': F4UnipotentFixture;
+  'factor-cycle-levi.json': FactorCycleLeviFixture;
   'g2-characteristic2.json': G2Characteristic2Fixture;
   'g2-characteristic3.json': G2Characteristic3Fixture;
   'g2-good.json': G2GoodFixture;

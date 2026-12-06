@@ -1,6 +1,7 @@
 import { IntegerLattice, rowHermite } from '../algebra/IntegerLattice.js';
 import {
   fractions,
+  freezeMatrix,
   identity,
   integerInverse,
   inverse,
@@ -48,7 +49,10 @@ export function explicitFactors(input: RootDatumProduct): readonly DirectFactor[
 
 // Coordinate support uses both paired lattices: disjoint root supports alone
 // would incorrectly accept central quotients coupled through the coroot lattice.
-function coordinateBlocks(group: RootDatum): readonly (readonly number[])[] {
+function coordinateBlocks(
+  group: RootDatum,
+  separateCentralTorus: boolean,
+): readonly (readonly number[])[] {
   const parents = Array.from({ length: group.rank }, (_, i) => i);
   const find = (i: number): number => {
     while (parents[i] !== i) {
@@ -94,12 +98,18 @@ function coordinateBlocks(group: RootDatum): readonly (readonly number[])[] {
 
   // A torus direction contributes no unipotent parameter. Retaining it on the
   // first factor preserves ambient Frobenius and its field validation.
-  noncentral[0]?.push(...central);
+  if (!separateCentralTorus) {
+    noncentral[0]?.push(...central);
+  }
   noncentral.sort((a, b) => {
     const first = (v: readonly number[]): number =>
       group.simpleroots.findIndex((r) => v.some((j) => r[j] !== 0));
     return first(a) - first(b);
   });
+
+  if (separateCentralTorus && central.length !== 0) {
+    noncentral.push(central);
+  }
 
   return noncentral;
 }
@@ -151,19 +161,31 @@ function integralRootBlocks(group: RootDatum, inverseRoots: RationalMatrix): num
     .sort((a, b) => a[0] - b[0]);
 }
 
+/** A certified lattice block in the direct-sum basis, with its original simple-root indices. */
+export interface FramedDirectFactor extends DirectFactor<RootDatum> {
+  readonly offset: number;
+}
+
+/** Exact integral direct-sum coordinates shared by fixed-factor and cyclic-factor consumers. */
+export interface DirectFactorFrame {
+  readonly basis: Matrix;
+  readonly inverseBasis: Matrix;
+  readonly factors: readonly FramedDirectFactor[];
+}
+
 /**
- * Certify a direct product in the integral paired lattices and split its ambient Frobenius.
- * Several Dynkin components can remain coupled inside one independent factor.
- * Their combined rational projector must preserve the entire character lattice.
- * Semisimple products allow integral basis changes; reductive products use paired
- * coordinate blocks. Each retained factor is dispatched through its own provider.
- * @throws RangeError for a reducible lattice without a proper certified splitting,
- * an unverified reductive splitting, or Frobenius mixing independent factors.
+ * Certify independent paired-lattice blocks before imposing any Frobenius rule.
+ * Hermite/projector certificates preserve coupled Dynkin components as one block;
+ * reductive data use the existing paired-coordinate certificate. The basis and
+ * its inverse are integral, so consumers can restrict the full ambient action.
+ * Cyclic consumers can retain unused central coordinates as a separate torus;
+ * fixed-factor callers retain their existing first-factor central attachment.
+ * @throws RangeError when the proposed direct product is not certified in both lattices.
  */
-export function directFactors(
+export function directFactorFrame(
   group: RootDatum,
-  coset?: RootDatumCoset,
-): readonly DirectFactor<RootDatum | RootDatumCoset>[] {
+  separateCentralTorus: boolean = false,
+): DirectFactorFrame {
   let rootBlocks = group.components.map((c) => [...c.indices].sort((a, b) => a - b));
   let basis: Matrix;
   let sizes: readonly number[];
@@ -200,7 +222,7 @@ export function directFactors(
     basis = bases.flatMap((b) => [...b]);
     sizes = bases.map((b) => b.length);
   } else {
-    const coordinates = coordinateBlocks(group);
+    const coordinates = coordinateBlocks(group, separateCentralTorus);
 
     if (coordinates.length === 1 && group.components.length > 1) {
       throw new RangeError('Direct-product APIs require certified integral paired-lattice blocks');
@@ -221,12 +243,44 @@ export function directFactors(
   const inverseBasis = integerInverse(basis);
   const roots = multiply(group.simpleroots, inverseBasis);
   const coroots = multiply(group.simplecoroots, transpose(basis));
-  const F = multiply(multiply(basis, coset?.F ?? identity(group.rank)), inverseBasis);
-  const result: DirectFactor<RootDatum | RootDatumCoset>[] = [];
+  const factors: FramedDirectFactor[] = [];
   let offset = 0;
 
   for (const [i, indices] of rootBlocks.entries()) {
     const end = offset + sizes[i];
+    const input = new RootDatum(
+      indices.map((j) => roots[j].slice(offset, end)),
+      indices.map((j) => coroots[j].slice(offset, end)),
+      { rank: sizes[i] },
+    );
+    factors.push(Object.freeze({ input, rootIndices: Object.freeze(indices), offset }));
+    offset = end;
+  }
+
+  return Object.freeze({
+    basis: freezeMatrix(basis),
+    inverseBasis: freezeMatrix(inverseBasis),
+    factors: Object.freeze(factors),
+  });
+}
+
+/**
+ * Certify a direct product in the integral paired lattices and split a
+ * factor-preserving full Frobenius. Coupled Dynkin components stay together;
+ * an action between independent lattice factors is rejected at this boundary.
+ * @throws RangeError for uncertified lattices or Frobenius mixing independent factors.
+ */
+export function directFactors(
+  group: RootDatum,
+  coset?: RootDatumCoset,
+): readonly DirectFactor<RootDatum | RootDatumCoset>[] {
+  const frame = directFactorFrame(group);
+  const F = multiply(multiply(frame.basis, coset?.F ?? identity(group.rank)), frame.inverseBasis);
+  const result: DirectFactor<RootDatum | RootDatumCoset>[] = [];
+
+  for (const factor of frame.factors) {
+    const offset = factor.offset;
+    const end = offset + factor.input.rank;
 
     for (let r = 0; r < group.rank; r++) {
       for (let c = 0; c < group.rank; c++) {
@@ -236,22 +290,14 @@ export function directFactors(
       }
     }
 
-    const datum = new RootDatum(
-      indices.map((j) => roots[j].slice(offset, end)),
-      indices.map((j) => coroots[j].slice(offset, end)),
-      { rank: sizes[i] },
-    );
-    let input: RootDatum | RootDatumCoset = datum;
-
+    let input: RootDatum | RootDatumCoset = factor.input;
     if (coset !== undefined) {
       input = new RootDatumCoset(
-        datum,
+        factor.input,
         F.slice(offset, end).map((r) => r.slice(offset, end)),
       );
     }
-
-    result.push(Object.freeze({ input, rootIndices: Object.freeze(indices) }));
-    offset = end;
+    result.push(Object.freeze({ input, rootIndices: factor.rootIndices }));
   }
 
   return Object.freeze(result);

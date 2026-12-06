@@ -107,9 +107,10 @@ function familyData(input: NormalizedLeviInput, roots: readonly number[]): Haris
 /**
  * Exact Harish–Chandra induction or adjoint restriction in unipotent-character bases.
  * Supported A/B/C/D forms include split and graph-twisted groups, central isogenies
- * and extensions, and certified products with factor-preserving Frobenius.
+ * and extensions, and certified products with fixed or cycled lattice factors.
  * Split SO4 uses its native A1 x A1 character labels and coupled central quotient.
  * Interchanging D2 uses orbit-A1 partitions at q^2, preserving the actual paired lattice.
+ * Cycled factors use one return provider over q^d, with its character labels.
  * scalar[source][target] contains bigint multiplicities. Induction
  * sources use Levi factor parameters in tensor order; restriction reverses the axes.
  * The actual Levi retains the ambient character and cocharacter lattices,
@@ -128,14 +129,14 @@ export class HarishChandraTable {
   readonly leviCoset?: RootDatumCoset;
   /** Sorted zero-based simple roots of the Levi, in the input numbering. */
   readonly leviSimpleRoots: readonly number[];
-  /** Canonical root order: A endpoint, B/C multiple-edge tip, or D fork; product frames concatenate in component order. */
+  /** Canonical provider chains in factor-orbit order; cyclic copies follow the forward full Frobenius in the caller's root indices. */
   readonly chain: readonly number[];
-  /** GL character-model block sizes, including singletons. SO4 and certified products concatenate component models. Split A sums to semisimpleRank+1,
+  /** GL character-model block sizes, including singletons. A cyclic ambient orbit uses its representative model over q^d. SO4 and certified products concatenate component models. Split A sums to semisimpleRank+1,
    * split B/C/D to semisimpleRank-classicalRank. Order-two D sums to
    * semisimpleRank-max(1,classicalRank), retaining its anisotropic torus in the actual Levi. Triality proper Levis use size two per selected
    * A1 node; its Borel uses size one per input root. Full triality uses one classical factor. */
   readonly blockSizes: readonly number[];
-  /** Input simple-root indices within each ordered block; singleton blocks have empty rows. */
+  /** Input simple-root indices within each ordered character-model block; a cyclic ambient orbit uses its representative. Singleton blocks have empty rows. */
   readonly blockRoots: Matrix;
   /** Rank of the initial B/C/D Levi factor for a single ambient component; zero leaves GL models and any residual torus. Products retain separate factor parameters. Split D2/D3 use A1 x A1/A3; twisted D2/D3 use A1(q^2)/unitary A3 models. */
   readonly classicalRank?: number;
@@ -287,6 +288,7 @@ function cached(
  * Rows are rational Levi factor tuples (last factor fastest), columns ambient characters in CHEVIE order.
  * Explicit ordinary directProduct inputs retain each supplied rational factor and its full Frobenius.
  * Supported internal D2 root interchanges stay within their declared PSO4, Spin4 or SO4 factor.
+ * Certified length-d factor cycles use the return Frobenius over q^d, retaining the full caller-root chain.
  * Independent lattice factors can contain coupled Dynkin components such as SO4.
  * Certified ambient products tensor the supported factor maps, preserving nested Levi parameters
  * and the caller's actual lattices and full Frobenius. The last factor varies fastest.

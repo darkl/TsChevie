@@ -1,18 +1,20 @@
 import type { LeviFactors } from './LeviInput.js';
-import { directFactors } from '../../../rootdata/DirectFactors.js';
+import { directFactorOrbits } from '../../../rootdata/DirectFactorOrbits.js';
+import type { DirectFactorOrbit } from '../../../rootdata/DirectFactorOrbits.js';
+import { leviFactorOrbitPart } from './LeviFactorOrbit.js';
 import type { LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
 import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
 import { tensorLeviData, type LeviFactorData, type LeviTensorData } from './LeviTensor.js';
 
 /**
- * Certify an integral direct product and factor-preserving Frobenius, then
- * compose its exact factor maps in the caller's original lattices. Project
- * reflection words by deleting the other commuting factors' generators.
- * Explicit inputs retain their supplied rational factors, so a supported internal
- * D2 root interchange stays within its two-root factor rather than being split.
- * @throws RangeError for coupled or unverified lattice factors, factor-permuting
- * Frobenius, or an unsupported factor map. No map is inferred from the diagram alone.
+ * Compose supported maps on certified integral factors. Fixed factors tensor
+ * directly; a length-d Frobenius orbit uses one provider with its ordered
+ * return twist and exact substitution q -> q^d. Explicit inputs retain their
+ * supplied rational factors, including supported internal D2 interchanges.
+ * The actual ambient and Levi lattices and full wF remain on the tensor result.
+ * @throws RangeError for uncertified lattices, an action not permuting whole
+ * lattice blocks, a nonnormalizing Levi twist, or an unsupported return provider.
  */
 export function productLeviData<T extends LeviFactorData>(
   group: RootDatum,
@@ -27,15 +29,18 @@ export function productLeviData<T extends LeviFactorData>(
   index: (data: T) => LaurentPolynomial,
   factors?: LeviFactors,
 ): LeviTensorData {
-  const parts = (factors ?? directFactors(group, coset)).map((factor) => {
-    const selected = roots
-      .filter((r) => factor.rootIndices.includes(r))
-      .map((r) => factor.rootIndices.indexOf(r));
-    const twist = word
-      .filter((r) => factor.rootIndices.includes(r))
-      .map((r) => factor.rootIndices.indexOf(r));
-    const data = create(factor.input, selected, twist);
-    return { rootIndices: factor.rootIndices, data, degreeIndex: index(data) };
-  });
+  let orbits: readonly DirectFactorOrbit[];
+  if (factors === undefined) {
+    orbits = directFactorOrbits(group, coset);
+  } else {
+    orbits = factors.map((factor) => ({
+      ...factor,
+      rootCycle: [factor.rootIndices],
+      extensionDegree: 1,
+    }));
+  }
+  const parts = orbits.map((orbit) =>
+    leviFactorOrbitPart(orbit, roots, word, coset, create, index),
+  );
   return tensorLeviData(group, roots, word, parts, coset);
 }

@@ -2764,3 +2764,36 @@ rational normalization, as well as literal labels and geometric component
 indices. One exact field specialization per input is supplemental. The same
 bounded ten-case replay runs against a fresh installed package. Existing
 fixtures and exhaustive CI coverage remain unchanged.
+
+## Frobenius factor-cycle Levi maps
+
+`test/fixtures/oracles/factor-cycle-levi.json` contains 39 complete labeled
+whole-coset Harish–Chandra and Lusztig maps, their adjoints, exact character
+and fake degrees, a/A values, phases and signed degree indices. It pins the
+MIT Chevie.jl revision and eight relevant source hashes. Every whole matrix
+is compared independently in Julia with the tensor of return-factor maps;
+source/target orbit permutations are recorded explicitly.
+
+The cases include exchanged SL₂ at q=3, exchanged A₂ at q=2 with and without
+a graph return, both order-four orientations, length-three A₁ cycles, mixed
+fixed factors, non-torus rational Levis, Sp₄'s rational degree coefficients,
+coupled SO₄ blocks and transported paired/root frames. Numeric field degrees
+and the flag counts 10, 105 and 65 are supplemental to the full exact
+coefficient comparisons. All original product fixtures remain in their own inventory.
+
+Public labels use the existing return-provider character catalog. The literal
+whole-coset cuspidal display can repeat that catalog's cuspidal label, so the
+fixture retains both whole native labels and independent return labels rather
+than equating their pretty-printers. Both public adjoints compare every whole
+native coefficient after the recorded label alignment. Actual root/coroot rows,
+full ambient/Levi Frobenius and original root indices are checked directly.
+
+```sh
+julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/factor-cycle-levi.jl > factor-cycle-levi.txt
+npm run fixtures:factor-cycle-levi -- --from factor-cycle-levi.txt
+```
+
+Fixture generation is explicit. Source tests and the installed fast/full
+consumers read the committed exact data without Julia. Independent regressions
+also check a central anisotropic torus, nonstable Levi rejection, continued
+value-table guards, and character-only construction with the Green solver blocked.

@@ -34,7 +34,16 @@ full Frobenius, nested parameters and row labels. Exact whole-product fixtures
 cover split, unitary, order-two D and both triality orientations, nonprincipal
 series, nonsplit rational Levis, three factors and central/basis controls.
 The [product Levi scope](harish-chandra.md#reducible-ambient-groups) distinguishes
-integral products from coupled quotients and factor-permuting Frobenius.
+integral products and their certified Frobenius orbits from indecomposable coupled quotients.
+
+Certified independent factor cycles have both Levi induction APIs and their
+adjoints through one return provider per orbit over q^d. Exact whole-coset
+fixtures check A₁/A₂ cycles, graph-return orientations, length three, mixed
+fixed factors, Sp₄ rational degrees and coupled SO₄ factors. The
+[orbit construction](harish-chandra.md#frobenius-orbits-of-independent-factors)
+records labels, representative character blocks and full lattice/Frobenius retention.
+Class, standalone-character, Green/value and ICC product coverage follows its
+separate factor-preserving certificate above.
 
 Split SO₄ has standard and rational Levi induction with exact adjoint
 restriction on its coupled central quotient. Both GL₂ maximal Levis, every

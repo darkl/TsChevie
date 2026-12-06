@@ -61,7 +61,7 @@ it('keeps character-only factor maps independent of the Green solver', () => {
   }
 });
 
-it('keeps coupled quotients and factor-permuting Frobenius outside product composition', () => {
+it('retains the coupled-quotient guard while certifying Frobenius factor orbits', () => {
   const coupled = new api.RootDatum(
     [
       [2, 0, -1],
@@ -88,7 +88,10 @@ it('keeps coupled quotients and factor-permuting Frobenius outside product compo
     api.lusztigRestriction,
   ]) {
     expect(() => create(coupled)).toThrow(/couples components/);
-    expect(() => create(swapped)).toThrow(/factor-preserving Frobenius/);
+    const map = create(swapped);
+    expect(map.group).toBe(swapped.W);
+    expect(map.coset).toBe(swapped);
+    expect(map.levi.rank).toBe(4);
   }
 });
 

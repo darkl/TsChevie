@@ -14,7 +14,7 @@ import type {
   UnipotentCharacter,
 } from '../../UnipotentCharacterTypes.js';
 
-/** Split A/B/C/D, unitary A, order-two D or triality D4 datum/coset, including interchanging D2, split SO4 coupled quotients, central directions and certified factor-preserving products, explicit ordinary products, or a Coxeter adjoint datum. */
+/** Split A/B/C/D, unitary A, order-two D or triality D4 datum/coset, including interchanging D2, split SO4 coupled quotients, central directions and certified fixed/cyclic independent factors, explicit ordinary products, or a Coxeter adjoint datum. */
 export type HarishChandraInput = RootDatum | RootDatumCoset | RootDatumProduct | Coxeter;
 /** Direction of the exact adjoint maps between the Levi and ambient irreducible bases. */
 export type HarishChandraDirection = 'induction' | 'restriction';

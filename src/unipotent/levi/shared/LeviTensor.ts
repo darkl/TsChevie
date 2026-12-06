@@ -92,6 +92,8 @@ export interface LeviTensorPart {
   readonly rootIndices: readonly number[];
   readonly data: LeviFactorData;
   readonly degreeIndex: LaurentPolynomial;
+  /** Full caller-root chain for a Frobenius orbit; character blocks use its representative. */
+  readonly ambientChain?: readonly number[];
 }
 
 /**
@@ -136,7 +138,9 @@ export function tensorLeviData(
     leviCoset: rationalLeviCoset(group, levi, word, coset),
     leviSimpleRoots: roots,
     twistWord: word,
-    chain: Object.freeze(data.flatMap((d, i) => d.chain.map((r) => parts[i].rootIndices[r]))),
+    chain: Object.freeze(
+      data.flatMap((d, i) => parts[i].ambientChain ?? d.chain.map((r) => parts[i].rootIndices[r])),
+    ),
     blockSizes: Object.freeze(data.flatMap((d) => [...d.blockSizes])),
     blockRoots: freezeMatrix(
       data.flatMap((d, i) =>

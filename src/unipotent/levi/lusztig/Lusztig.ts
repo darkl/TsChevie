@@ -118,7 +118,8 @@ function familyData(
 
 /**
  * Exact Lusztig induction or adjoint restriction for rational Levis in split A/B/C/D, unitary A, order-two D or triality D4.
- * Certified ambient products compose factor maps with factor-preserving Frobenius.
+ * Certified ambient products compose fixed factors and reduce length-d factor cycles
+ * through the ordered return twist over q^d, using the return-provider labels.
  * Signed bigint scalar[source][target] coefficients use orthonormal irreducible
  * bases. Signed Frobenius cycles of GL blocks give partition factors, following
  * an initial classical factor when present. Split D2/D3 use A1 x A1/A3;
@@ -142,15 +143,15 @@ export class LusztigTable {
   readonly leviSimpleRoots: readonly number[];
   /** Ambient simple reflections, in written multiplication order on character rows. */
   readonly twistWord: readonly number[];
-  /** Product frames concatenate in component order. Oriented simple-root chain; A starts at the lower-numbered endpoint, B/C at its multiple-edge tip; D lists both fork ends first; triality retains the oriented component frame. */
+  /** Product chains follow ordered factor orbits and their full Frobenius transport. Oriented simple-root chain; A starts at the lower-numbered endpoint, B/C at its multiple-edge tip; D lists both fork ends first; triality retains the oriented component frame. */
   readonly chain: readonly number[];
   /** Rank of the initial B/C/D Levi segment in a single ambient component. Products retain separate nested factor parameters. */
   readonly classicalRank?: number;
   /** Initial classical support, when present, in the caller's numbering; D uses sorted input order. */
   readonly classicalRoots?: readonly number[];
-  /** Geometric GL-model block sizes after the initial classical segment. Triality type-A components use rank+1; its tori and full group have no GL blocks. */
+  /** GL-model block sizes after the initial classical segment. Cyclic ambient factors retain the representative model over q^d. Triality type-A components use rank+1; its tori and full group have no GL blocks. */
   readonly blockSizes: readonly number[];
-  /** Selected input simple-root indices for each geometric block; singleton rows are empty. */
+  /** Selected input simple-root indices for each representative character-model block; singleton rows are empty. */
   readonly blockRoots: Matrix;
   /** GL_m(q^d) or U_m(q^d) character-model factors, ordered by lowest block. Triality cycles use GL/U models, including unitary A2; triality tori have a single Id basis and an empty factor list. */
   readonly factors: readonly RationalLeviFactor[];
@@ -291,7 +292,8 @@ function cached(
  * An empty twist on a Frobenius-stable Levi agrees with harishChandraInduction; actual lattices and full Frobenius are retained.
  * Explicit ordinary directProduct inputs retain supplied rational factors and their full Frobenius.
  * Supported internal D2 root interchanges stay within their declared PSO4, Spin4 or SO4 factor.
- * Certified products tensor factor maps in Cartesian order, with nested source parameters and the last factor fastest.
+ * Certified products tensor factor-orbit maps in Cartesian order, with nested source parameters and the last factor fastest.
+ * A length-d orbit uses (wF)^d and the return-provider character basis over q^d, preserving the full caller-root chain.
  * @throws RangeError for invalid indices/word, a nonnormalizing twist or unsupported ambient root Frobenius.
  * @example lusztigInduction(rootdatum('gl',3),[],[0]).scalar; // [[-1n,0n,1n]]
  * @example lusztigInduction(rootdatum('sl',2).product(rootdatum('sl',2)),[],[0,1]).scalar; // [[1n,-1n,-1n,1n]]

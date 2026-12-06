@@ -533,3 +533,10 @@ full Frobenius, character labels and caching remain observable. A separate
 anisotropic torus checks central action; ordinary unlabeled factor-cycle
 rejections remain in place. The installed product-Levi batch replays every
 `mode: "explicit"` record without Julia.
+
+`test/factor-cycle-levi.test.ts` compares every exact whole-coset fixture in both
+adjoint directions. It retains the native axes and independently exported
+return-factor labels, degrees and phases. The same verifier runs as its own
+default-heap installed batch in both schedules. `test/levi-degrees.test.ts`
+also checks rational Laurent substitution at q^d and invalid field degrees;
+previous fixed-product, coupled SO₄ and explicit twisted-D₂ regressions remain active.

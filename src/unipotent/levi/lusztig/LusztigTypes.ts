@@ -14,7 +14,7 @@ import type {
   UnipotentCharacter,
 } from '../../UnipotentCharacterTypes.js';
 
-/** Split A/B/C/D, unitary A, order-two D or triality D4 datum or ordinary Frobenius coset, including interchanging D2, split SO4 coupled quotients, central directions and certified factor-preserving products, explicit ordinary products, or a Coxeter datum. */
+/** Split A/B/C/D, unitary A, order-two D or triality D4 datum or ordinary Frobenius coset, including interchanging D2, split SO4 coupled quotients, central directions and certified fixed/cyclic independent factors, explicit ordinary products, or a Coxeter datum. */
 export type LusztigInput = HarishChandraInput;
 /** Direction in the orthonormal unipotent-character bases; restriction is the exact adjoint. */
 export type LusztigDirection = HarishChandraDirection;
@@ -25,11 +25,11 @@ export type LusztigCharacter = HarishChandraCharacter;
 
 /** One rational GL_m(q^d) or U_m(q^d) character factor arising from a Frobenius cycle of geometric blocks. */
 export interface RationalLeviFactor {
-  /** Zero-based geometric block indices, starting at the lowest and following the forward row action. */
+  /** Zero-based character-model blocks, starting at the lowest and following the return row action. A cyclic ambient factor uses its representative model. */
   readonly blocks: readonly number[];
   /** Common geometric block size m; a singleton block contributes an Id character. */
   readonly size: number;
-  /** Cycle length d; generic degrees in this factor are evaluated at q^d. */
+  /** Total field extension degree d, including the ambient factor orbit; generic degrees are evaluated at q^d. */
   readonly extensionDegree: number;
   /** True for U_m(q^d), from a negative classical block cycle or odd unitary-A cycle; omission means split GL_m(q^d). */
   readonly unitary?: true;

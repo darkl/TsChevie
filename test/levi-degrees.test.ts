@@ -1,6 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
 import { canonicalPolynomial } from './fixtures/canonical.ts';
+import { rationalLeviPolynomialPower } from '../src/unipotent/levi/shared/LeviCharacters.js';
 import { recomposedLeviDegrees } from './fixtures/LeviDegrees.ts';
 
 it('recomposes signed sparse rows, zero rows and exact Laurent rational degrees', () => {
@@ -56,3 +57,27 @@ it('recomposes signed sparse rows, zero rows and exact Laurent rational degrees'
     ).toEqual([]);
   }
 });
+
+it('substitutes exact field powers in rational Laurent degrees without changing denominators', () => {
+  const input = new api.RationalLaurentPolynomial(new api.LaurentPolynomial([1, 0, -3], -2), 2);
+  expect(canonicalPolynomial(rationalLeviPolynomialPower(input, 3))).toEqual([
+    [-6, '1/2', '0'],
+    [0, '-3/2', '0'],
+  ]);
+  expect(
+    canonicalPolynomial(rationalLeviPolynomialPower(new api.LaurentPolynomial([1, 2], -1), 2)),
+  ).toEqual([
+    [-2, '1', '0'],
+    [0, '2', '0'],
+  ]);
+  expect(
+    canonicalPolynomial(rationalLeviPolynomialPower(new api.RationalLaurentPolynomial(0, 3), 2)),
+  ).toEqual([]);
+});
+
+it.each([0, -1, 1.5, Number.MAX_SAFE_INTEGER + 1])(
+  'rejects an invalid rational field power %s',
+  (degree: number) => {
+    expect(() => rationalLeviPolynomialPower(api.q, degree)).toThrow(/positive safe integer/);
+  },
+);

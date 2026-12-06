@@ -3,6 +3,7 @@ import type { FixtureBatch } from './fixture-consumer.ts';
 
 /** Complete exact fixture batches selected for ordinary push and pull-request checks. */
 export const representativeFixtureBatches: readonly FixtureBatch[] = [
+  { name: 'factor-cycle-levi', file: 'factor-cycle-levi-full.ts' },
   { name: 'principal-icc-higher', file: 'principal-icc-higher.ts' },
   { name: 'gspin-levi', file: 'gspin-levi-full.ts' },
   { name: 'product-levi', file: 'product-levi-full.ts' },

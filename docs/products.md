@@ -1,6 +1,6 @@
 # Direct products
 
-The unipotent APIs compose supported factors with factor-preserving Frobenius.
+Class, character and value-table APIs compose supported factors with factor-preserving Frobenius.
 `RootDatum.product` supplies a split block-diagonal datum. `directProduct`
 retains the original input of each factor, including ordinary cosets and Ree
 isogenies:
@@ -112,7 +112,8 @@ A two-factor A₁ interchange in odd-characteristic D₂ uses its dedicated
 [twisted provider](green-values.md#twisted-d2-in-odd-characteristic). It retains
 full Frobenius and actual central isogeny rather than applying independent
 factor tables. Explicit factor-preserving products can include a supported
-D₂ coset as one factor. Higher factor permutations retain their own scope.
+D₂ coset as one factor. Levi character maps also reduce certified factor cycles
+through their return Frobenius, as described below.
 
 ## Oracle evidence
 
@@ -160,8 +161,8 @@ Frobenius, and retain nested source parameters in Cartesian factor order.
 The [product Levi example](harish-chandra.md#reducible-ambient-groups) gives a
 runnable calculation and the precise scope. Both APIs accept explicit ordinary `directProduct` inputs and assemble their
 full ambient Frobenius. Independent coupled blocks retain their own family
-providers; further indecomposable quotients and factor permutations retain
-separate group models.
+providers. Certified factor cycles use one supported return provider over q^d;
+indecomposable coupled quotients retain their separate family models.
 
 ```js
 import { directProduct, rootdatum, harishChandraInduction } from 'tschevie';
@@ -182,8 +183,8 @@ example, PSO₄⁻ and Spin₄⁻ each have two A₁ roots interchanged by Frobe
 they remain one supported twisted-D₂ factor beside SL₂. The coupled SO₄⁻
 form follows the same convention. Simple-root indices concatenate the supplied
 factors, and maps retain their full block Frobenius and the original product
-lattice. Unlabeled factor cycles in a combined ordinary datum retain the scope
-listed in the certificate table.
+lattice. Combined ordinary data also support certified integral factor cycles
+for Levi maps; the full lattice-block action supplies the certificate.
 
 ```js
 import { directProduct, rootdatum, harishChandraInduction } from 'tschevie';
@@ -200,6 +201,11 @@ console.log(map.group === G.W, map.levi.rank);
 1, 0, 2
 true 3
 ```
+
+Levi maps on cycled independent factors retain the complete ambient root chain,
+while their character-model blocks use one representative per orbit. See the
+[ordered return construction](harish-chandra.md#frobenius-orbits-of-independent-factors)
+for the q^d convention, a unitary-return example and exact oracle coverage.
 
 ## Torus identity factors
 

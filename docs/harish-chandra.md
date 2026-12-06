@@ -956,7 +956,8 @@ standalone characters and factor induction data, independently of value tables.
 | Other indecomposable coupled ambient central quotients               | Separate family construction required; the product guard remains active                                   |
 | Twisted D₂ factor interchange                                        | Both APIs through the D₂ provider, with its actual root orbit and central action                          |
 | Explicit PSO₄⁻/Spin₄⁻/SO₄⁻ × SL₂ products                            | Both APIs preserve the supplied twisted-D₂ orbit as one factor and retain its full Frobenius              |
-| Other factor-permuting Frobenius                                     | Separate rational-group map required                                                                      |
+| Certified independent factors cycled by Frobenius                    | Both APIs use one return provider over q^d, including the ordered rational twist                          |
+| Actions outside whole certified lattice blocks                       | Further lattice certification or a separate family construction required                                  |
 | Explicit mixed Ree products                                          | Class/value APIs have their own product input; Levi maps use ordinary root data and cosets                |
 
 Explicit ordinary `directProduct` inputs use the same public Levi APIs and
@@ -967,6 +968,62 @@ target dimensions of a standard Levi map.
 The [product certificate](products.md#integral-factor-certificate-and-scope)
 and [exact oracle inventory](oracles.md#product-levi-maps) describe the lattice
 checks and independently aligned reference outputs.
+
+## Frobenius orbits of independent factors
+
+Both Levi induction APIs and their adjoint restrictions support Frobenius
+permutations of certified independent integral factors. The certificate uses
+both paired lattices and the complete matrix action on each factor block.
+Coupled SO₄ blocks stay intact. Independent central torus directions retain
+their complete action on the actual ambient datum and embedded Levi.
+
+A length-d orbit reduces to one existing family provider with return Frobenius
+F^d and field variable q^d. For a rational twist w, row actions give
+`(wF)^d F^-d = w(FwF^-1)...(F^(d-1)wF^-(d-1))`. The k-th word is therefore
+transported by the inverse k-th simple-root permutation, in written order.
+The coefficients tensor across the ordered factor orbits; character degrees,
+preferred fake degrees and degree indices substitute q^d exactly, including
+rational coefficients and Laurent exponents. The a/A values scale by d and
+Frobenius phases use the return provider's convention.
+
+```js
+import { rootdatum, spets, harishChandraInduction } from 'tschevie';
+
+const G = rootdatum('sl', 3).product(rootdatum('sl', 3));
+const F = spets(G, [2, 3, 1, 0]);
+const map = harishChandraInduction(F);
+console.log(map.parabolicIndex.toString());
+console.log(map.scalar[0].join(', '));
+console.log(map.targetCharacters.map((c) => c.degree.evaluate(2).toString()).join(', '));
+console.log(map.coset === F, map.levi.rank);
+```
+
+```text
+q^6 + 1
+1, 0, 1
+64, 12, 1
+true 4
+```
+
+Here the two A₂ factors are exchanged and the return action flips their chain,
+so the representative is unitary A₂ over q². At q=2 the target degrees are those
+of SU₃(4). Public character labels use that return-provider catalog. Native
+whole-coset displays can repeat a cuspidal label across geometric copies; the
+oracle preserves those displays separately with explicit axis permutations.
+
+`leviSimpleRoots` and the paired Levi rows always use the caller's full root
+indices. `chain` includes every geometric copy in forward orbit order.
+`blockSizes`, `blockRoots` and `factors.blocks` describe the representative
+character model; `factors.extensionDegree` includes the ambient orbit length.
+The result retains the caller's `group` and `coset` identities and the complete
+normalized `leviCoset` of wF. Nonstable root subsets and actions outside whole
+certified lattice blocks are rejected.
+
+Exact whole-coset fixtures cover exchanged SL₂ at q=3, exchanged A₂ with both
+return-flip orientations at q=2, length-three orbits, mixed fixed factors,
+rational non-torus Levis, rational Sp₄ degree coefficients, coupled SO₄ blocks,
+and changed integral/root frames. [The oracle inventory](oracles.md#frobenius-factor-cycle-levi-maps)
+records the independent return-factor checks and regeneration command.
 
 ## Split SO₄ coupled quotient
 

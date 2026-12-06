@@ -81,17 +81,21 @@ for (const family of ['pso-', 'spin-', 'so-'] as const) {
 }
 
 for (const family of ['pso-', 'spin-'] as const) {
-  it(`${family} explicit success does not infer undeclared Frobenius factor cycles on its combined datum`, () => {
+  it(`${family} explicit grouping agrees with the independently certified ordinary factor orbit`, () => {
     const input = api.directProduct(api.rootdatum(family, 4), api.rootdatum('sl', 2));
-    expect(api.harishChandraInduction(input, [0, 1]).targetCharacters.length).toBe(4);
     const combined = api.spets(
       input.W,
       input.pullback(1).map((row) => row.map(Number)),
     );
-    expect(() => api.harishChandraInduction(combined, [0, 1])).toThrow(
-      /factor-preserving Frobenius/,
+    const explicit = api.harishChandraInduction(input, [0, 1]);
+    const ordinary = api.harishChandraInduction(combined, [0, 1]);
+    expect(ordinary.scalar).toEqual(explicit.scalar);
+    expect(ordinary.coset).toBe(combined);
+    expect(ordinary.group).toBe(input.W);
+    expect(ordinary.leviCoset?.F).toEqual(explicit.leviCoset?.F);
+    expect(api.lusztigInduction(combined, [], [0]).scalar).toEqual(
+      api.lusztigInduction(input, [], [0]).scalar,
     );
-    expect(() => api.lusztigInduction(combined, [], [0])).toThrow(/factor-preserving Frobenius/);
   });
 }
 
