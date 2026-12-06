@@ -11,14 +11,14 @@ export interface BCExtensionRelativeFrame {
 }
 
 /**
- * Certify a B/C chain and express it in quotient-C or faithful-Spin-B convention.
+ * Certify a B/C chain in C or B convention (including faithful Spin and nonprincipal D).
  * Root-length duality preserves the signed Weyl group. Source generator order and
  * lengths are retained separately; character rows, local systems and coefficients
  * are untouched. Rank zero and A1 keep their unique Cartan matrices.
  */
 export function bcExtensionRelativeFrame(
   source: Matrix,
-  faithful: boolean,
+  preferB: boolean,
 ): BCExtensionRelativeFrame {
   const rank = source.length;
   assert(
@@ -53,7 +53,7 @@ export function bcExtensionRelativeFrame(
   let permutation = Array.from({ length: rank }, (_, i) => i);
 
   if (rank > 1) {
-    if (faithful) {
+    if (preferB) {
       cartan[0][1] = -2;
     } else {
       cartan[1][0] = -2;

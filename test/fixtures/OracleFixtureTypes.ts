@@ -398,6 +398,95 @@ export type ClassicalDFixture = {
   source: { license: string; notice: string; project: string; revision: string; url: string };
 };
 
+export type ClassicalFieldMetadataFixture = {
+  cases: Array<{
+    F: Array<Array<number>>;
+    characteristic: number;
+    coset: boolean;
+    dimension: number;
+    family:
+      | 'sp'
+      | 'psp'
+      | 'csp'
+      | 'so'
+      | 'pso'
+      | 'so-'
+      | 'pso-'
+      | 'sp-identity'
+      | 'csp-inverse'
+      | 'so-torus'
+      | 'sp-reordered'
+      | 'so-shear'
+      | 'spin'
+      | 'halfspin';
+    fields: Array<{
+      classes: Array<{
+        componentCharacterNames: Array<string>;
+        componentClassNames: Array<string>;
+        componentGroupOrder: number;
+        dimBu: number;
+        dimension: number;
+        epsilonZeroParts: Array<number>;
+        name: string;
+        partition: Array<number>;
+      }>;
+      closureCovers: Array<Array<number>>;
+      fieldSize: number;
+      rationalClassCounts: Array<number>;
+      rationalClassNames: Array<string>;
+      rationalClasses: Array<[number, number]>;
+      springerSeries: Array<{
+        centralCharacter: Array<{ exponent: number; order: number }>;
+        defect: number;
+        harishChandraSeries: number | null;
+        levi: Array<number>;
+        localSystems: Array<[number, number]>;
+        relativeCartan: Array<Array<number>>;
+        relativeFrobenius?: Array<number>;
+        relativeRank: number;
+        sourceRelativeCartan: Array<Array<number>>;
+        sourceRelativeFrame: Array<number>;
+      }>;
+    }>;
+    formal: {
+      classes: Array<{
+        componentCharacterNames: Array<string>;
+        componentClassNames: Array<string>;
+        componentGroupOrder: number;
+        dimBu: number;
+        dimension: number;
+        epsilonZeroParts: Array<number>;
+        name: string;
+        partition: Array<number>;
+      }>;
+      closureCovers: Array<Array<number>>;
+      fieldSize: number;
+      rationalClassCounts: Array<number>;
+      rationalClassNames: Array<string>;
+      rationalClasses: Array<[number, number]>;
+      springerSeries: Array<{
+        centralCharacter: Array<{ exponent: number; order: number }>;
+        defect: number;
+        harishChandraSeries: number | null;
+        levi: Array<number>;
+        localSystems: Array<[number, number]>;
+        relativeCartan: Array<Array<number>>;
+        relativeFrobenius?: Array<number>;
+        relativeRank: number;
+        sourceRelativeCartan: Array<Array<number>>;
+        sourceRelativeFrame: Array<number>;
+      }>;
+    };
+    rootRank: number;
+    simpleCoroots: Array<Array<number>>;
+    simpleRoots: Array<Array<number>>;
+  }>;
+  conventions: string;
+  generator: string;
+  schema: 'chevie-classical-fields-v1';
+  source: { license: string; notice: string; project: string; revision: string; url: string };
+};
+
 export type ClassicalSpFixture = {
   cases: Array<{
     characteristic: number;
@@ -9429,6 +9518,7 @@ export interface OracleFixtureMap {
   'classical-class-metadata.json': ClassicalClassMetadataFixture;
   'classical-d-eight-p2.json': ClassicalDEightP2Fixture;
   'classical-d.json': ClassicalDFixture;
+  'classical-field-metadata.json': ClassicalFieldMetadataFixture;
   'classical-sp.json': ClassicalSpFixture;
   'even-twisted-d-higher.json': EvenTwistedDHigherFixture;
   'even-twisted-d-rank-eight.json': EvenTwistedDRankEightFixture;

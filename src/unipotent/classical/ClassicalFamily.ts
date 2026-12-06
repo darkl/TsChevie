@@ -227,6 +227,7 @@ interface ClassicalCapabilities {
   readonly allowDisconnectedClasses?: boolean;
   readonly allowDisconnectedValues?: boolean;
   readonly unipotentRestriction?: string | undefined;
+  readonly fieldMetadataRestriction?: string | undefined;
 }
 
 export const bipartitionName = (pair: Bipartition) => `${pair[0].join(',')}|${pair[1].join(',')}`;
@@ -296,6 +297,44 @@ export abstract class ClassicalUnipotentFamily
       this.rationalClasses.map(([c]) => data.classes[c].partition),
     );
     Object.freeze(this);
+  }
+
+  /**
+   * Frobenius-stable ordinary classical metadata in the recorded characteristic branch.
+   * Split B/C/D and odd order-two D retain the same geometric/local-system basis
+   * at compatible fields. The precomputed immutable record is shared with formal
+   * queries, independently of Weyl matrices and Green/ICC factorizations.
+   * @throws RangeError for a characteristic mismatch or an unverified field action.
+   */
+  classMetadataAt(field: FiniteField): UnipotentClassMetadata {
+    this.validateField(field);
+
+    if (this.capabilities.fieldMetadataRestriction !== undefined) {
+      throw new RangeError(this.capabilities.fieldMetadataRestriction);
+    }
+
+    return this.classMetadata;
+  }
+
+  /**
+   * Count the Frobenius-effective rational columns on each geometric support.
+   * Counts follow geometric class order and use the same indices as field labels.
+   * @throws RangeError for an incompatible field or an unverified field action.
+   */
+  rationalClassCounts(field: FiniteField): readonly number[] {
+    const columns = this.classMetadataAt(field).rationalClasses;
+
+    if (columns === undefined) {
+      throw new RangeError('Field-dependent rational-class metadata is unavailable');
+    }
+
+    const counts = Array<number>(this.geometricClasses.length).fill(0);
+
+    for (const [c] of columns) {
+      counts[c] += 1;
+    }
+
+    return Object.freeze(counts);
   }
 
   private requireValues(kind?: 'green' | 'unipotent'): void {
@@ -422,7 +461,7 @@ export abstract class ClassicalUnipotentFamily
   validateField(field: FiniteField): void {
     if ((field.characteristic === 2) !== (this.characteristic === 2)) {
       throw new RangeError(
-        `${this.familyName} characteristic-two values require characteristic-two class data`,
+        `${this.familyName} characteristic-two queries require characteristic-two class data`,
       );
     }
   }

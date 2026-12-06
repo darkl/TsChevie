@@ -2360,3 +2360,34 @@ The explicit exporter is `scripts/oracles/lusztig-twisted-d.jl`, imported with
 `npm run fixtures:lusztig-twisted-d -- --from lusztig-twisted-d.txt`.
 The [order-two D rational-Levi guide](harish-chandra.md#rational-levis-in-order-two-d)
 explains factor order, preferred extensions and independent controls.
+
+## Ordinary classical field metadata
+
+`classical-field-metadata.json` records 43 inputs at formal q=1 and explicit
+finite fields, from the pinned MIT Chevie.jl revision. It covers Sp/PSp/CSp,
+odd SO/PSO, split even SO/PSO, odd order-two SO/PSO, central-torus and root-fixed
+coset controls, reordered roots and an integral ambient shear. Split metadata
+reaches B6/C6 and D8 in characteristic two, with Spin/half-spin controls through
+the ordinary characteristic-two providers. Odd fields include q=3,5,9; explicit
+primes and even fields use their compatible powers.
+
+Each branch preserves the full geometric class records, component labels,
+closure covers, rational representatives/counts and complete Springer series.
+Native relative Cartans and their frame certificates are retained separately
+from the established public B/C convention. Levi subsets are checked as sets
+in the caller's root indices; local-system and geometric order are exact.
+No Green, value, ICC or Weyl character table is constructed by this exporter.
+Routine tests use the committed fixture and block those expensive entry points.
+Both installed-fixture runners use the same complete metadata comparisons.
+
+Generate explicitly using the pinned project or import its saved stream:
+
+```sh
+CHEVIE_JULIA_PROJECT=/path/to/reference npm run fixtures:classical-fields
+npm run fixtures:classical-fields -- --from /path/to/saved-export.txt
+```
+
+The source exporter is `scripts/oracles/classical-field-metadata.jl`; the typed
+importer retains literal relative-root data while certifying the preferred
+frame. Characteristic-two order-two D remains a separate oracle/implementation
+scope; its inherited split metadata is not counted as finite-field parity.

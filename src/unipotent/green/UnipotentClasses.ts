@@ -19,12 +19,12 @@ import {
  * Unipotent classes for one supported root datum and a fixed characteristic.
  * A torus has the single identity class with empty partition and dimension zero.
  * Split and unitary A expose Springer, closure and field-aware rational-class metadata across isogenies.
- * B/C/D expose Springer, closure and rational-class
- * metadata for their supported forms, including every isogeny in characteristic two.
+ * Ordinary split B/C/D exposes Springer, closure and field-aware rational metadata
+ * in the recorded characteristic branch, including isogenies in characteristic two.
  * In odd characteristic, C includes Sp/PSp/CSp, B includes connected-center forms,
  * and D includes connected-center forms and SO. Semisimple Spin and half-spin also
  * expose Springer series, geometric records, component centers, closures and field-aware rational labels.
- * Type D central torus extensions use their connected central quotient for these capabilities;
+ * B/C/D central torus extensions use their connected central quotient for these capabilities;
  * the full input datum and ambient Frobenius remain on this class record.
  * Order-two and triality D twists retain stable geometric classes and include
  * characteristic-two Springer data. Each getter documents its available metadata.
@@ -174,7 +174,7 @@ export class UnipotentClasses {
 
   /**
    * Frobenius-stable generalized Springer series over a compatible finite field.
-   * Supports split/unitary A, odd-characteristic Spin/half-spin, triality and split/Ree F4.
+   * Supports split/unitary A, ordinary split B/C/D, odd order-two D, Spin/half-spin, triality and split/Ree F4.
    * The full geometric record and component-character indices are retained;
    * a central character of order d survives when d divides q-1 (split) or q+1 (unitary).
    * q is a prime power compatible with this record's defining characteristic.
@@ -187,7 +187,9 @@ export class UnipotentClasses {
    * its generic record uses good data and its p=2,3 records include the extra Springer series.
    * Ree F4 retains all seven stable series and takes the field size Q=2^(2m+1),
    * rather than CHEVIE's square-root parameter, for this method's q argument.
-   * Construction uses the family correspondence independently of Green and ICC matrices.
+   * Ordinary classical records keep their recorded odd/even characteristic branch;
+   * use unipotentClasses(G,2) for fields of characteristic two. Metadata queries
+   * share the existing frozen correspondence independently of Green and ICC matrices.
    * @throws RangeError for invalid fields or a family without field-aware metadata.
    * @example unipotentClasses(rootdatum("sl", 4), 3).springerSeriesAt(3).length; // 2
    * @example unipotentClasses(rootdatum("su", 6), 5).springerSeriesAt(25).length; // 2
@@ -205,6 +207,7 @@ export class UnipotentClasses {
 
   /**
    * Rational classes over F_q as [geometric class, component representative].
+   * Ordinary split B/C/D and odd order-two D retain their geometric component indices.
    * Split/unitary A uses generator powers; odd-characteristic Spin/half-spin uses full
    * ordinary Clifford component-class indices. Spin D uses F-twisted
    * representatives in the same full geometric list when its center action is outer.
@@ -234,7 +237,7 @@ export class UnipotentClasses {
 
   /**
    * Rational-class labels over F_q, parallel to rationalClassesAt(q).
-   * Supports split/unitary A, odd-characteristic Spin/half-spin, triality and split/Ree F4.
+   * Supports split/unitary A, ordinary split B/C/D, odd order-two D, Spin/half-spin, triality and split/Ree F4.
    * Type-A suffixes label the effective cyclic Frobenius quotient; geometric
    * componentClassNames continue to label the full C_a. For an effective C2,
    * (11) labels the identity coset and (2) its nonidentity coset.
@@ -339,11 +342,12 @@ export class UnipotentClasses {
 
   /**
    * Number of rational unipotent classes over F_q in each geometric class.
-   * Available for split/unitary type A, triality and odd-characteristic Spin/half-spin, including order-two
+   * Available for split/unitary type A, ordinary split B/C/D, odd order-two D, triality and odd-characteristic Spin/half-spin, including order-two
    * Spin twists, and split/Ree F4. The result is parallel to classes and counts F-twisted
    * conjugacy classes in the full geometric component groups.
    * q is a prime power within the safe integer range, compatible with the recorded
-   * characteristic. Spin/half-spin requires odd q; triality retains its selected
+   * characteristic. Odd Spin/half-spin uses its Clifford correspondence; characteristic-two
+   * records use ordinary B/C/D metadata. Triality retains its selected
    * odd- or characteristic-two branch. Generic triality records use odd characteristic.
    * @throws RangeError for invalid fields or a provider without this capability.
    * @example

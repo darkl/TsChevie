@@ -233,6 +233,12 @@ Character and class metadata have their own rows in the
 
 ## Geometric class records
 
+Ordinary Sp/PSp/CSp and SO/PSO supply field-aware rational labels/counts and
+Springer series within their recorded characteristic branch, including split
+characteristic-two data and odd order-two D. The
+[finite-field inventory](oracles.md#ordinary-classical-field-metadata) compares
+complete metadata across ranks, field powers, central extensions and root frames.
+
 Split and unitary A supply `springerSeries`, dominance `closureCovers`
 and formal rational-class getters. Unitary formal q=1 selects graph-fixed series.
 `springerSeriesAt(q)`, `rationalClassesAt(q)`

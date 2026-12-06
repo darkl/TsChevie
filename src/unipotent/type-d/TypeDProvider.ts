@@ -51,10 +51,16 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
     }
 
     let unipotentRestriction: string | undefined;
+    let fieldMetadataRestriction: string | undefined;
 
-    if (coset !== undefined && characteristic === 2 && rank > 8) {
-      unipotentRestriction =
-        'Characteristic-two twisted D unipotent values are verified in ranks 4 through 8';
+    if (coset !== undefined && characteristic === 2) {
+      fieldMetadataRestriction =
+        'Field-dependent order-two D metadata is verified in odd characteristic';
+
+      if (rank > 8) {
+        unipotentRestriction =
+          'Characteristic-two twisted D unipotent values are verified in ranks 4 through 8';
+      }
     }
 
     let centralGenerators = 1;
@@ -104,6 +110,7 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
         allowDisconnectedClasses: specialOrthogonal,
         allowDisconnectedValues: specialOrthogonal,
         unipotentRestriction,
+        fieldMetadataRestriction,
       },
     );
   }

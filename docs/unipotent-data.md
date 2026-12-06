@@ -474,14 +474,50 @@ cases and comparison counts; [oracle methodology](oracles.md) describes the
 exact schemas and regeneration. Ordinary tests and CI read committed fixtures
 without Julia.
 
+### Ordinary classical field metadata
+
+`springerSeriesAt(q)`, `rationalClassesAt(q)`, `rationalClassNamesAt(q)` and
+`rationalClassCounts(q)` use the existing ordinary Sp/PSp/CSp and SO/PSO
+correspondence at compatible prime-power fields. Split B/C/D supports both
+characteristic branches; odd order-two D retains its preferred relative
+Frobenius. Connected central-torus extensions inherit their actual quotient's
+metadata. Geometric ordering and component indices remain fixed, and returned
+labels and Springer arrays share the immutable formal record.
+
+```js
+import { rootdatum, unipotentClasses } from 'tschevie';
+
+const G = rootdatum('sp', 6);
+const odd = unipotentClasses(G);
+console.log(odd.springerSeriesAt(3).length, odd.rationalClassNamesAt(3).length);
+const even = unipotentClasses(G, 2);
+console.log(even.springerSeriesAt(4).length, even.rationalClassNamesAt(4).length);
+const so = unipotentClasses(rootdatum('so', 8), 3);
+console.log(so.rationalClassCounts(9).reduce((sum, n) => sum + n, 0));
+```
+
+```text
+3 16
+2 12
+18
+```
+
+Generic characteristic zero selects the odd branch. An explicit defining prime
+also restricts fields to powers of that prime. Use a characteristic-two record
+for even fields. The [finite-field oracle](oracles.md#ordinary-classical-field-metadata)
+checks rational labels/counts, full Springer metadata and geometric ordering
+independently of Weyl matrices and Green/ICC computation. Characteristic-two
+order-two D field getters remain outside this verified scope; triality has its
+own verified characteristic-two correspondence.
+
 ### B/C central extensions and root-fixed Frobenius
 
 The B/C class provider also accepts connected central-torus extensions and
 identity/root-fixed Frobenius cosets. It uses G/T integrally to select the
 quotient's existing metadata and keeps the caller's full datum and ambient F.
 Spin × Gm therefore inherits Spin's field-aware Springer and rational-class
-getters. Ordinary Sp/PSp/CSp and SO/PSO records retain their formal metadata;
-finite-field getters for those providers remain a separate coverage gap.
+getters. Ordinary Sp/PSp/CSp and SO/PSO records also supply finite-field getters within
+their recorded characteristic branch.
 The [complete extension fixtures](oracles.md#bc-central-extensions-and-identity-cosets)
 check geometric labels, closure covers, Springer indices, and the matching
 Green/value/ICC tables, including central inversion and a changed root frame.
