@@ -8,19 +8,23 @@ import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
 import type {
   PartitionCharacterParameter,
   SymbolCharacterParameter,
+  HarishChandraCharacterParameter,
   ProductCharacterParameter,
   UnipotentCharacter,
 } from './UnipotentCharacterTypes.js';
 
-/** Split A/B/C/D or unitary A datum/coset, including central directions, or a Coxeter adjoint datum. */
+/** Split A/B/C/D, unitary A or triality D4 datum/coset, including central directions, or a Coxeter adjoint datum. */
 export type HarishChandraInput = RootDatum | RootDatumCoset | Coxeter;
 /** Direction of the exact adjoint maps between the Levi and ambient irreducible bases. */
 export type HarishChandraDirection = 'induction' | 'restriction';
 /** Immutable integral multiplicities with source-character rows and target-character columns. */
 export type HarishChandraMatrix = readonly (readonly bigint[])[];
-/** An ambient partition/symbol or a Levi tensor parameter, with exact rational degrees. */
+/** An ambient partition, symbol or actual Harish-Chandra label, or a Levi tensor parameter, with exact rational degrees. */
 export type HarishChandraCharacter = UnipotentCharacter<
-  PartitionCharacterParameter | SymbolCharacterParameter | ProductCharacterParameter
+  | PartitionCharacterParameter
+  | SymbolCharacterParameter
+  | HarishChandraCharacterParameter
+  | ProductCharacterParameter
 >;
 
 /** Family data shared by both adjoint table directions; no value tables are involved. */
@@ -39,7 +43,7 @@ export interface HarishChandraData {
   readonly factors?: readonly RationalLeviFactor[];
   readonly leviCharacters: readonly UnipotentCharacter<ProductCharacterParameter>[];
   readonly groupCharacters: readonly UnipotentCharacter<
-    PartitionCharacterParameter | SymbolCharacterParameter
+    PartitionCharacterParameter | SymbolCharacterParameter | HarishChandraCharacterParameter
   >[];
   readonly scalar: HarishChandraMatrix;
   readonly parabolicIndex: LaurentPolynomial;

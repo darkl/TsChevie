@@ -581,3 +581,13 @@ Fourier assembly. Complete fixtures retain raw native matrices, explicit
 character transport, paired lattices and normalized Frobenius, and check
 whole-Levi degrees and symbolic recomposition during export. See the
 [rational-D oracle inventory](oracles.md#rational-levis-in-split-d).
+
+Triality Harish–Chandra maps use the same MIT `Lusztig.jl`, `Uch.jl` and
+`Cosets.jl` sources with `tbl/weyl3d4.jl` and `tbl/weylg2.jl`, retaining the
+Chevie Team, Frank Luebeck and Jean Michel (C) 1994–2001 notices. Rank-one
+multiplicities implement the relative reflection character formula, and flag
+indices use the weighted G₂ Poincaré sum. The actual Harish–Chandra series
+labels remain distinct from preferred almost-character labels. Complete
+fixtures retain native induction matrices, full paired Levi data and both
+graph orientations, with independent exact degree recomposition during export.
+See the [triality HC oracle inventory](oracles.md#triality-harishchandra-maps).

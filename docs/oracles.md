@@ -2233,3 +2233,21 @@ as exact signed strings, separately from actual characters. Ordinary tests
 and both installed-fixture runners use these committed records without Julia.
 The [D rational-Levi guide](harish-chandra.md#rational-type-d-levis) explains
 the preferred alphabets and independent torus controls.
+
+### Triality Harish–Chandra maps
+
+`test/fixtures/oracles/harish-chandra-triality.json` records 48 complete exact
+induction/adjoint matrices at the pinned MIT Chevie.jl revision. Source hashes
+cover `Lusztig.jl`, `Uch.jl`, `Cosets.jl`, `tbl/weyl3d4.jl` and `tbl/weylg2.jl`.
+The separate exporter is `scripts/oracles/harish-chandra-triality.jl`;
+import its completed output with `npm run fixtures:harish-chandra-triality -- --from hc-triality.txt`.
+
+Cases cover the three supported isogeny/central-torus forms, both graph
+orientations, two paired-root orders and every Frobenius-stable standard Levi.
+They retain actual input and Levi matrices, full Frobenius, actual principal
+series indices, character labels/parameters, generic and fake polynomials,
+a/A and eigenvalues, both complete maps and the parabolic flag polynomial.
+Whole-Levi model degrees and fakes, native induction wrappers and full symbolic
+degree recomposition are checked during export. Coefficients use the canonical
+exact Laurent schema; routine tests and installed consumers read these fixtures
+without starting Julia. See the [triality Levi guide](harish-chandra.md#triality-d4).

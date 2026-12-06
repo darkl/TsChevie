@@ -2,6 +2,12 @@ import { runInstalledFixtureBatches } from './fixture-consumer.mjs';
 
 await runInstalledFixtureBatches([
   {
+    name: 'harish-chandra-triality',
+    source: `import * as trialityHCAPI from 'tschevie';
+import { verifyTrialityHCFixtures } from './fixtures/verify-harish-chandra-triality.mjs';
+console.log('Installed exact triality HC maps passed: ' + JSON.stringify(verifyTrialityHCFixtures(trialityHCAPI)));`,
+  },
+  {
     name: 'lusztig-d',
     source: `import * as dLusztigAPI from 'tschevie';
 import { verifyDLusztigFixtures } from './fixtures/verify-lusztig-d.mjs';

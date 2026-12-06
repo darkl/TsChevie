@@ -1,7 +1,7 @@
 # Levi induction and restriction
 
 `harishChandraInduction` computes exact unipotent-character multiplicities for
-Frobenius-stable standard Levis in split types A/B/C/D and unitary type A.
+Frobenius-stable standard Levis in split types A/B/C/D, unitary type A and triality D4.
 `harishChandraRestriction` gives the
 adjoint map. `lusztigInduction` and `lusztigRestriction` extend these maps to
 rational Levis in split A/B/C/D and unitary A with nonsplit Frobenius, retaining signed integer coefficients.
@@ -567,28 +567,83 @@ julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/luszti
 npm run fixtures:lusztig-d -- --from lusztig-d.txt
 ```
 
+## Triality D4
+
+Harish–Chandra induction and adjoint restriction support both graph orientations
+of `3D4`, `3D4sc` and `3gpin8`, including reordered paired roots and independent
+central-torus actions. The Levi roots must be a union of Frobenius orbits.
+Besides the Borel torus and full group, the standard rational Levis are the
+fixed central node A1(q) and the three-arm orbit A1(q³).
+
+The proper Levi source order is Steinberg, trivial, indexed by partitions
+`11, 2`. GL₂ models supply these character labels and degrees at q or q³;
+`levi` and `leviCoset` retain the actual integral root datum and full ambient
+Frobenius. Each selected geometric A₁ node has `blockSizes` entry two and its
+input root in `blockRoots`; `factors` groups these blocks into their forward
+Frobenius cycle. The Borel uses size-one blocks for the four input roots. Full
+group induction has one triality character factor and is the eight-row identity.
+
+```js
+import { rootdatum, harishChandraInduction } from 'tschevie';
+
+const G = rootdatum('3D4');
+const roots = G.W.components[0].indices;
+const central = harishChandraInduction(G, [roots[2]]);
+const arms = harishChandraInduction(G, [roots[0], roots[1], roots[3]]);
+console.log(central.columnNames.filter((_, j) => central.scalar[1][j] === 1n).join(', '));
+console.log(arms.columnNames.filter((_, j) => arms.scalar[1][j] === 1n).join(', '));
+```
+
+```text
+phi1,0, phi2,2, phi1,3'', phi2,1
+phi1,0, phi2,2, phi1,3', phi2,1
+```
+
+The six actual principal characters form the relative G₂ series, whose Hecke
+weights are [1,3]. Induction from a rank-one Levi has multiplicity
+(dim χ + ε χ(s))/2, with ε=1 for the trivial source and ε=−1 for Steinberg.
+The relative Carter label determines the reflection trace, including the mixed
+linear pair. Both actual cuspidals `^3D4[1]` and `^3D4[-1]` have zero coefficient
+from every proper Levi. The seven principal almost characters remain a separate
+basis for Green and Fourier computations.
+
+The Borel row gives the relative character dimensions. Its exact flag polynomial
+is (q+1)(q³+1)(q⁸+q⁴+1), computed by weighted enumeration of the twelve relative
+Weyl elements. Central-node and arm indices divide by q+1 and q³+1 respectively.
+Their two source rows sum to the Borel row, and generic degrees recompose
+coefficientwise to source degree times the parabolic index. Construction uses
+standalone character metadata and retains lazy Green/ICC paths.
+
+Regenerate the 48 complete exact oracle cases explicitly:
+
+```sh
+julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/harish-chandra-triality.jl > hc-triality.txt
+npm run fixtures:harish-chandra-triality -- --from hc-triality.txt
+```
+
 ## Coverage and oracle evidence
 
-| Case                               | Verified scope                                                                                                                                                                           |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Split A standard Levis             | Rank-general tableau algorithm; 16 complete exact coefficient fixtures through GL₁₀                                                                                                      |
-| Isogenies and central directions   | GL, SL, PGL, SL₆/μ₂ and a nontrivial central extension; actual paired Levi lattices retained                                                                                             |
-| Degenerate Levi boundaries         | Maximal torus, full-group identity, singleton blocks and the rank-zero torus                                                                                                             |
-| Root frames and Frobenius          | Reordered paired roots with reversed native Levi factor order; root-trivial ambient central Frobenius                                                                                    |
-| Independent controls               | GL₃ decompositions, GL₃×GL₃ multiplicity two, symmetric-character inner products, induction transitivity and held-out GL₁₂ Pieri                                                         |
-| Rational Levis in split A          | Rank-general Adams/Schur algorithm; 21 complete signed coefficient fixtures through GL₁₀, including GL₃(q²), GL₂(q³), mixed cycles, isogenies and reordered roots                        |
-| Rational-Levi independent controls | Split-Levi agreement on all 16 Harish–Chandra fixtures, direct mixed power-sum inner products, actual central Frobenius and a held-out degree-12 computation                             |
-| Unitary HC and Lusztig maps        | Rank-general split/unitary factor operations; 26 full exact fixtures through U₉ for U/SU/PSU and intermediate quotients, including cuspidal sources, odd/even cycles and reordered roots |
-| Unitary independent controls       | Hermitian flag counts, 2-core series preservation at a held-out U₁₀ Levi with the U₆ cuspidal source, and a full central-torus Frobenius control                                         |
-| Split B/C standard Levis           | Rank-general signed Schur algorithm; 23 full exact fixtures through rank seven across SO/PSO/Spin and Sp/PSp/CSp, with a held-out rank-eight cuspidal control                            |
-| Rational Levis in split B/C        | Rank-general signed Adams/Schur and Fourier algorithm; 48 full exact fixtures through rank seven, nonsplit GL/U block cycles, all isogenies, source phases and actual Frobenius          |
-| B/C rational independent controls  | Sp₄ elliptic tori, direct signed power-sum inner products, all 23 split-Levi agreements, full central Frobenius and a held-out rank-eight torus                                          |
-| B/C root-frame controls            | Actual Weyl induction for every principal block, paired C₂ transport and C₂→C₃ transitivity; full raw HC records retained                                                                |
-| Split D standard Levis             | Rank-general Weyl class and relative Schur algorithms; 62 full exact fixtures through D₈, both end-node Levis, degenerate pairs, D₂/D₃ boundaries, half-spin and root-frame transport    |
-| Rational Levis in split D          | Rank-general Weyl-coset inner products and signed Schur/Adams/Fourier; 53 full exact fixtures through D₈, nonsplit tori, split/twisted classical sources and actual Frobenius            |
-| D rational independent controls    | Degenerate D₄ torus differences, all 62 split-Levi agreements, exact signed-word round trips, central Frobenius and a held-out D₉ torus                                                  |
-| D independent controls             | D₆ end restrictions oriented by the trivial source, split-class word round trips through rank eight, central Frobenius and a held-out D₉ cuspidal Levi                                   |
-| Other targets                      | Other families and multi-component ambient groups have separate future providers                                                                                                         |
+| Case                               | Verified scope                                                                                                                                                                                                 |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Split A standard Levis             | Rank-general tableau algorithm; 16 complete exact coefficient fixtures through GL₁₀                                                                                                                            |
+| Isogenies and central directions   | GL, SL, PGL, SL₆/μ₂ and a nontrivial central extension; actual paired Levi lattices retained                                                                                                                   |
+| Degenerate Levi boundaries         | Maximal torus, full-group identity, singleton blocks and the rank-zero torus                                                                                                                                   |
+| Root frames and Frobenius          | Reordered paired roots with reversed native Levi factor order; root-trivial ambient central Frobenius                                                                                                          |
+| Independent controls               | GL₃ decompositions, GL₃×GL₃ multiplicity two, symmetric-character inner products, induction transitivity and held-out GL₁₂ Pieri                                                                               |
+| Rational Levis in split A          | Rank-general Adams/Schur algorithm; 21 complete signed coefficient fixtures through GL₁₀, including GL₃(q²), GL₂(q³), mixed cycles, isogenies and reordered roots                                              |
+| Rational-Levi independent controls | Split-Levi agreement on all 16 Harish–Chandra fixtures, direct mixed power-sum inner products, actual central Frobenius and a held-out degree-12 computation                                                   |
+| Unitary HC and Lusztig maps        | Rank-general split/unitary factor operations; 26 full exact fixtures through U₉ for U/SU/PSU and intermediate quotients, including cuspidal sources, odd/even cycles and reordered roots                       |
+| Unitary independent controls       | Hermitian flag counts, 2-core series preservation at a held-out U₁₀ Levi with the U₆ cuspidal source, and a full central-torus Frobenius control                                                               |
+| Split B/C standard Levis           | Rank-general signed Schur algorithm; 23 full exact fixtures through rank seven across SO/PSO/Spin and Sp/PSp/CSp, with a held-out rank-eight cuspidal control                                                  |
+| Rational Levis in split B/C        | Rank-general signed Adams/Schur and Fourier algorithm; 48 full exact fixtures through rank seven, nonsplit GL/U block cycles, all isogenies, source phases and actual Frobenius                                |
+| B/C rational independent controls  | Sp₄ elliptic tori, direct signed power-sum inner products, all 23 split-Levi agreements, full central Frobenius and a held-out rank-eight torus                                                                |
+| B/C root-frame controls            | Actual Weyl induction for every principal block, paired C₂ transport and C₂→C₃ transitivity; full raw HC records retained                                                                                      |
+| Split D standard Levis             | Rank-general Weyl class and relative Schur algorithms; 62 full exact fixtures through D₈, both end-node Levis, degenerate pairs, D₂/D₃ boundaries, half-spin and root-frame transport                          |
+| Rational Levis in split D          | Rank-general Weyl-coset inner products and signed Schur/Adams/Fourier; 53 full exact fixtures through D₈, nonsplit tori, split/twisted classical sources and actual Frobenius                                  |
+| D rational independent controls    | Degenerate D₄ torus differences, all 62 split-Levi agreements, exact signed-word round trips, central Frobenius and a held-out D₉ torus                                                                        |
+| D independent controls             | D₆ end restrictions oriented by the trivial source, split-class word round trips through rank eight, central Frobenius and a held-out D₉ cuspidal Levi                                                         |
+| Triality standard Levis            | Exact relative G₂ reflection induction; 48 full fixtures across three forms, both orientations, all four stable Levi sets and reordered roots; Borel compatibility, actual series labels and central Frobenius |
+| Other targets                      | Other families and multi-component ambient groups have separate future providers                                                                                                                               |
 
 The committed fixture records pin the public MIT Chevie.jl source revision and
 file hashes. Native `hc_induction_table` has ambient rows and Levi columns; the
@@ -597,9 +652,9 @@ coefficient is compared in the canonical exact polynomial schema, and every
 generic degree is compared coefficientwise. Ordinary tests and CI read the
 committed fixtures without starting Julia.
 
-In the pinned reference, `hc_restrict` has a vector/matrix dimension error on
-nontrivial inputs. The oracle therefore records the adjoint of the verified
-induction matrix and retains the wrapper error separately. Split type-A Levi degree parity
+In the split type-A fixtures, the pinned `hc_restrict` wrapper has a
+vector/matrix dimension error on nontrivial inputs. Those records retain the
+wrapper error and use the adjoint of the verified induction matrix. Split type-A Levi degree parity
 uses the canonical GL-block catalogs and the flag-index identity; native
 subgroup degree output is retained as informational metadata.
 

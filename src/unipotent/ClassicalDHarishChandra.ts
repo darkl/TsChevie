@@ -16,11 +16,12 @@ import {
   inducedCharacterDegrees,
 } from './LeviCharacters.js';
 import { signedLeviSchurProduct, bipartitionKey } from './SignedSchur.js';
+import { trialityHarishChandraData } from './TrialityHarishChandra.js';
 import { unipotentCharacters } from './UnipotentCharacters.js';
 import type { HarishChandraData } from './HarishChandraTypes.js';
 
 /**
- * Rank-general split D induction, retaining the actual Levi and its ambient
+ * Select rank-general split D or triality D4 induction, retaining the actual Levi and its ambient
  * Frobenius. Principal coefficients use classwise Weyl induction in the paired
  * fork frame, preserving degenerate pairs. A positive defect d=4k induces from
  * cuspidal D_(d^2/4) via the shared signed-Schur rule on relative B partitions.
@@ -33,7 +34,18 @@ export function classicalDHarishChandraData(
   coset?: RootDatumCoset,
 ): HarishChandraData {
   if (coset !== undefined && !group.components[0].indices.every((i) => coset.phi[i] === i)) {
-    throw new RangeError('D Harish-Chandra induction requires the split diagram action');
+    const roots = group.components[0].indices;
+
+    if (
+      roots.length === 4 &&
+      roots.every((root) => coset.phi[coset.phi[coset.phi[root]]] === root)
+    ) {
+      return trialityHarishChandraData(group, indices, coset);
+    }
+
+    throw new RangeError(
+      'D Harish-Chandra induction requires the split diagram action or D4 triality',
+    );
   }
 
   const frame = classicalDStandardLevi(group, indices);

@@ -43,6 +43,13 @@ assert.equal(unitaryHcMap.parabolicIndex.toString(),'q^3 + 1');
 assert.deepEqual(unitaryHcMap.factors,[{blocks:[0,2],size:1,extensionDegree:2},{blocks:[1],size:1,extensionDegree:1,unitary:true}]);
 assert.deepEqual(values.lusztigInduction(unitaryLeviInput,[],[0]).scalar,[[-1n,-1n,1n]]);
 assert.deepEqual(values.lusztigRestriction(unitaryLeviInput,[],[0]).apply([1,0,0]),[-1n]);
+const trialityHCInput=api.rootdatum('3D4');
+const trialityHC=values.harishChandraInduction(trialityHCInput,[2]);
+assert.deepEqual(trialityHC.scalar,[[0n,1n,1n,0n,1n,0n,1n,0n],[1n,0n,1n,0n,0n,1n,1n,0n]]);
+assert.equal(trialityHC.coset,trialityHCInput);
+assert.deepEqual(trialityHC.leviCoset.F,trialityHCInput.F);
+assert.equal(trialityHC.targetCharacters[3].parameter.cuspidalName,'{}^3D_4[1]');
+assert.deepEqual(values.harishChandraRestriction(trialityHCInput,[2]).scalar,trialityHC.columnNames.map((_,j)=>trialityHC.scalar.map(r=>r[j])));
 const dHc=values.harishChandraInduction(api.rootdatum('spin',10),[0,1,2,3]);
 assert.equal(dHc.classicalRank,4);
 assert.equal(dHc.forkOrientation,0);
@@ -713,6 +720,16 @@ const dForkOrientation:0|1|undefined=dHcMap.forkOrientation;
 const wrongDFork:2=dForkOrientation;
 // @ts-expect-error Classifier metadata is immutable.
 dHcMap.forkOrientation=1;
+const trialityHCMap=(await import('tschevie')).harishChandraInduction(rootdatum('3D4'),[2]);
+const trialityHCCharacter:import('tschevie/unipotent').HarishChandraCharacter=trialityHCMap.targetCharacters[3];
+if(trialityHCCharacter.parameter.kind==='harishChandra') {
+ const label:string=trialityHCCharacter.parameter.cuspidalName;
+ const relative:readonly number[]=trialityHCCharacter.parameter.relativeParameter;
+ // @ts-expect-error Actual relative parameters are immutable.
+ relative.push(1);
+ // @ts-expect-error Exceptional labels are not classical symbol parameters.
+ trialityHCCharacter.parameter.symbol;
+}
 const hcFactory:typeof import('tschevie/unipotent').harishChandraInduction=(await import('tschevie')).harishChandraInduction;
 const hcTableMap:import('tschevie').HarishChandraTable=hcFactory(rootdatum('gl',3),[0]);
 const hcMatrix:import('tschevie').HarishChandraMatrix=hcTableMap.scalar;

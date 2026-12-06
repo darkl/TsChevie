@@ -19,7 +19,10 @@ export function verifyTrialityHCInventory(fixture) {
       );
     }
   }
-  for (const c of fixture.cases) assert.deepEqual(c.nativePrincipalIndices, [0, 1, 4, 5, 6, 2]);
+
+  for (const c of fixture.cases) {
+    assert.deepEqual(c.nativePrincipalIndices, [0, 1, 4, 5, 6, 2]);
+  }
 }
 
 export function verifyTrialityHCCase(api, c) {
@@ -79,7 +82,12 @@ export function verifyTrialityHCCase(api, c) {
     c.groupCharacters.map((x) => x.parameter),
   );
   for (const field of ['degree', 'fakeDegree']) {
-    const expected = field === 'degree' ? c.leviDegrees : c.leviFakeDegrees;
+    let expected = c.leviDegrees;
+
+    if (field === 'fakeDegree') {
+      expected = c.leviFakeDegrees;
+    }
+
     assert.deepEqual(
       table.sourceCharacters.map((x) => canonicalPolynomial(x[field])),
       order.map((i) => expected[i]),
@@ -92,13 +100,17 @@ export function verifyTrialityHCCase(api, c) {
   const metadata = (x) => [x.a, x.A, x.frobeniusEigenvalue];
   assert.deepEqual(
     table.sourceCharacters.map(metadata),
-    tuples
-      .map((t) => [
+    tuples.map((t) => {
+      if (c.kind === 'full') {
+        return metadata(c.factorCharacters[0][t[0]]);
+      }
+
+      return [
         t.reduce((s, j, i) => s + c.factorCharacters[i][j].a, 0),
         t.reduce((s, j, i) => s + c.factorCharacters[i][j].A, 0),
         { order: 1, exponent: 0 },
-      ])
-      .map((m, i) => (c.kind === 'full' ? metadata(c.factorCharacters[0][tuples[i][0]]) : m)),
+      ];
+    }),
   );
   assert.deepEqual(table.targetCharacters.map(metadata), c.groupCharacters.map(metadata));
   assert.deepEqual(canonicalPolynomial(table.parabolicIndex), c.parabolicIndex);
@@ -108,10 +120,13 @@ export function verifyTrialityHCCase(api, c) {
   );
   for (const [i, row] of table.scalar.entries()) {
     let degree = api.CyclotomicHalfPolynomial.of(new api.LaurentPolynomial([]));
-    for (const [j, value] of row.entries())
+
+    for (const [j, value] of row.entries()) {
       degree = degree.add(
         api.CyclotomicHalfPolynomial.of(table.targetCharacters[j].degree).scale(value),
       );
+    }
+
     assert.deepEqual(
       canonicalPolynomial(degree.toRationalPolynomial()),
       c.inducedDegrees[order[i]],
