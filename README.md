@@ -137,6 +137,8 @@ exact tests, and verify installed imports and documentation examples. CI runs
 on Node 22 and 24. `npm run check:full` runs the exhaustive suite and coverage;
 see the [testing guide](docs/testing.md) for focused checks and CI scheduling.
 Ordinary tests use committed exact fixtures and run independently of Julia.
+The [source-layout guide](docs/source-layout.md) maps the family, Levi, Green
+and product modules and explains the implementation boundaries.
 
 ## Credits and license
 

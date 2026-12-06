@@ -1,7 +1,8 @@
 # The shared Green computation
 
-`UnipotentValues.ts` selects a family once for the root datum and characteristic.
-Its class capability supplies geometric records and independently available
+`green/UnipotentClasses.ts` selects a family once for the root datum and characteristic
+using the registry and capability cache in `green/ClassProviders.ts`.
+The selected class capability supplies geometric records and independently available
 Springer, closure and rational-class metadata. Value entry points request
 `valueProvider()` to obtain table operations and validate their supported domain.
 Weyl character matrices and the polynomial solver are evaluated on demand.
@@ -48,8 +49,11 @@ coupled ambient bases. The public class record keeps the original group and
 full Frobenius. Each semisimple quotient uses its existing lazy class
 provider and the shared Green solver.
 
-`GreenKernel.ts` contains the exact pairing, block factorization and interpolation
-shared by split A/B/C/D/F₄, supported A/D twists and the seven stable Ree F₄ blocks.
+`green/GreenKernel.ts` contains the exact pairing, block factorization and full
+polynomial certificate shared by split A/B/C/D/F₄, supported A/D twists and the
+seven stable Ree F₄ blocks. `green/GreenInterpolation.ts` supplies finite-field
+elimination, vector interpolation and rational reconstruction. The solver keeps
+its original degree bounds, normalization and exact acceptance certificate.
 Family providers supply partitions or symbols, Springer correspondences,
 relative Weyl data and labels.
 `TypeAFactorization.ts` caches one split-A mathematical decomposition per natural

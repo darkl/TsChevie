@@ -2,13 +2,13 @@ import type {
   CyclotomicHalfPolynomial,
   CyclotomicRadicalValue,
 } from '../../algebra/CyclotomicHalfPolynomial.js';
-import type { ValuePolynomial } from '../../algebra/RationalLaurentPolynomial.js';
 import type { Matrix } from '../../algebra/Matrix.js';
+import type { ValuePolynomial } from '../../algebra/RationalLaurentPolynomial.js';
 import type { RootDatum } from '../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../rootdata/RootDatumCoset.js';
-import type { UnipotentClasses } from './ValueTables.js';
 import type { FiniteField } from '../FiniteField.js';
 import type { CentralCharacterValue } from '../UnipotentFamily.js';
+import type { UnipotentClasses } from './UnipotentClasses.js';
 
 /** Immutable exact rational Laurent-polynomial matrix in q. */
 export type ICCPolynomialMatrix = readonly (readonly ValuePolynomial[])[];

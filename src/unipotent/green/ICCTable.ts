@@ -1,29 +1,25 @@
-import type { ValuePolynomial } from '../../algebra/RationalLaurentPolynomial.js';
 import type { Matrix } from '../../algebra/Matrix.js';
+import type { ValuePolynomial } from '../../algebra/RationalLaurentPolynomial.js';
 import type { RootDatum } from '../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../rootdata/RootDatumCoset.js';
 import { finiteField, type FiniteField } from '../FiniteField.js';
+import { typeAICCProvider } from '../type-a/TypeAICC.js';
 import type { CentralCharacterValue } from '../UnipotentFamily.js';
+import { familyExactICCProvider, familyICCProvider } from './ClassProviders.js';
+import { exactICCRecord, liftICCData } from './ExactICC.js';
 import type {
+  ExactICCSeriesData,
+  ExactICCTableOptions,
+  ExactSymbolicICCTable,
   ICCIndexing,
   ICCNumericMatrix,
   ICCPolynomialMatrix,
   ICCSeriesData,
   ICCTableOptions,
   NumericICCTable,
-  ExactICCTableOptions,
-  ExactSymbolicICCTable,
-  ExactICCSeriesData,
 } from './ICCTypes.js';
-import { exactICCRecord, liftICCData } from './ExactICC.js';
-import { typeAICCProvider } from '../type-a/TypeAICC.js';
-import {
-  familyICCProvider,
-  familyExactICCProvider,
-  UnipotentClasses,
-  unipotentClasses,
-  type ValueInput,
-} from './ValueTables.js';
+import { UnipotentClasses, unipotentClasses } from './UnipotentClasses.js';
+import type { ValueInput } from './ValueTableTypes.js';
 
 type ICCProvider = (
   uc: UnipotentClasses,

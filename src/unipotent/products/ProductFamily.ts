@@ -1,20 +1,24 @@
 // Tensor products and Springer normalizations follow Chevie.jl src/Ucl.jl (MIT).
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
-import { CyclotomicHalfPolynomial } from '../../algebra/CyclotomicHalfPolynomial.js';
-import { CyclotomicLaurentPolynomial } from '../../algebra/CyclotomicLaurentPolynomial.js';
-import { Cyclotomic3 } from '../../algebra/Cyclotomic3.js';
 import { IntegerLattice } from '../../algebra/IntegerLattice.js';
-import { safeNumber, Rational } from '../../algebra/Rational.js';
-import { freezeMatrix, type Matrix } from '../../algebra/Matrix.js';
-import type { ValuePolynomial } from '../../algebra/RationalLaurentPolynomial.js';
-import type { SquareRootLaurentPolynomial } from '../../algebra/SquareRootLaurentPolynomial.js';
+import { freezeMatrix } from '../../algebra/Matrix.js';
+import { safeNumber } from '../../algebra/Rational.js';
 import { directFactors, type DirectFactor } from '../../rootdata/DirectFactors.js';
 import type { RootDatum } from '../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../rootdata/RootDatumCoset.js';
 import type { FiniteField } from '../FiniteField.js';
-import { exactICCSeriesData } from '../green/ICCTable.js';
 import { unipotentCharacters } from '../UnipotentCharacters.js';
+import {
+  type SpringerSeries,
+  type UnipotentClass,
+  type UnipotentClassMetadata,
+  type UnipotentFamily,
+} from '../UnipotentFamily.js';
+import { familyClassMetadata } from '../green/ClassProviders.js';
+import { exactICCSeriesData } from '../green/ICCTable.js';
 import type { ExactICCSeriesData, ICCSeriesData } from '../green/ICCTypes.js';
+import { unipotentClasses, type UnipotentClasses } from '../green/UnipotentClasses.js';
+import { productColumns } from './ProductColumns.js';
 import {
   productCartan,
   productIndex,
@@ -24,21 +28,7 @@ import {
   productPermutation,
   productPhase,
 } from './ProductCombinatorics.js';
-import {
-  RationalValueProvider,
-  type SpringerSeries,
-  type UnipotentClass,
-  type UnipotentClassMetadata,
-  type UnipotentFamily,
-  type UnipotentValueProvider,
-  type ValueRowParameters,
-} from '../UnipotentFamily.js';
-import {
-  familyClassMetadata,
-  familyValueProvider,
-  unipotentClasses,
-  type UnipotentClasses,
-} from '../green/ValueTables.js';
+import { ProductValues } from './ProductValues.js';
 
 function fieldOption(field?: FiniteField): { readonly fieldSize?: bigint } {
   if (field === undefined) {
@@ -46,13 +36,6 @@ function fieldOption(field?: FiniteField): { readonly fieldSize?: bigint } {
   }
 
   return { fieldSize: field.q };
-}
-
-type Pairs = readonly (readonly [number, number])[];
-
-interface ProductColumn {
-  readonly factors: readonly number[];
-  readonly pair: readonly [number, number];
 }
 
 function invariants(values: readonly number[]): readonly number[] {
@@ -74,44 +57,6 @@ function characterCount(c: UnipotentClass): number {
   }
 
   return count;
-}
-
-function componentCount(c: UnipotentClass, pairs: Pairs, support: number): number {
-  return (
-    c.componentFrobenius?.twistedClassNames.length ??
-    c.componentClassNames?.length ??
-    1 + Math.max(-1, ...pairs.filter((p) => p[0] === support).map((p) => p[1]))
-  );
-}
-
-// Group by geometric support before component tuple. A plain Kronecker matrix
-// interleaves these columns when an earlier factor has a split component group.
-function productColumns(
-  factors: readonly UnipotentClasses[],
-  pairs: readonly Pairs[],
-): readonly ProductColumn[] {
-  const lengths = factors.map((f) => f.classes.length);
-  const columns = productIndices(pairs.map((p) => p.length)).map((tuple) => {
-    const selected = tuple.map((v, i) => pairs[i][v]);
-    const support = selected.map((p) => p[0]);
-    const component = selected.map((p) => p[1]);
-    const sizes = support.map((c, i) => componentCount(factors[i].classes[c], pairs[i], c));
-
-    return {
-      factors: tuple,
-      support,
-      component,
-      pair: Object.freeze([
-        productIndex(support, lengths),
-        productIndex(component, sizes),
-      ] as const),
-    };
-  });
-  columns.sort((a, b) => a.pair[0] - b.pair[0] || a.pair[1] - b.pair[1]);
-
-  return Object.freeze(
-    columns.map(({ factors: tuple, pair }) => Object.freeze({ factors: tuple, pair })),
-  );
 }
 
 /** Direct products reuse each factor's class capability and leave its Green factors lazy. */
@@ -541,223 +486,6 @@ export class ProductUnipotentFamily implements UnipotentFamily {
       L: project(data.L),
       omega: project(data.omega),
     });
-  }
-}
-
-/** Lazy tensor table capability; ordinary row and component bases come from factor operations. */
-class ProductValues extends RationalValueProvider implements UnipotentValueProvider {
-  readonly fieldBranch?: bigint;
-  readonly rationalClasses: Pairs;
-  readonly columnNames: readonly string[];
-  readonly greenRowNames: readonly string[];
-  readonly unipotentRowNames: readonly string[];
-  readonly classPartitions: Matrix;
-  readonly characterPartitions: Matrix;
-  readonly torusPartitions: Matrix;
-  private readonly providers: readonly UnipotentValueProvider<
-    ValuePolynomial | CyclotomicLaurentPolynomial
-  >[];
-  private readonly columns: readonly ProductColumn[];
-  private readonly greenRows: readonly (readonly number[])[];
-  private readonly greenSeries: readonly number[];
-  private readonly actualRows: readonly (readonly number[])[];
-  private readonly cache = new Map<string, readonly (readonly CyclotomicHalfPolynomial[])[]>();
-  private sizes: readonly ValuePolynomial[] | undefined;
-
-  constructor(factors: readonly UnipotentClasses[], field?: FiniteField) {
-    super();
-    this.providers = Object.freeze(factors.map((f) => familyValueProvider(f, field?.q)));
-    this.columns = productColumns(
-      factors,
-      this.providers.map((p) => p.rationalClasses),
-    );
-    this.rationalClasses = Object.freeze(this.columns.map((c) => c.pair));
-    this.columnNames = Object.freeze(
-      this.columns.map((c) => c.factors.map((v, i) => this.providers[i].columnNames[v]).join(',')),
-    );
-    const factorSeries = factors.map((f) => familyClassMetadata(f, field)?.springerSeries);
-    const groups = this.providers.map((p, i) => {
-      const rows = p.rowParameters?.('green')?.rowSeries;
-
-      if (rows !== undefined) {
-        return Array.from({ length: 1 + Math.max(...rows) }, (_, s) =>
-          rows.flatMap((v, r) => (v === s ? [r] : [])),
-        );
-      }
-
-      const counts = p.greenSeriesRowCounts ?? factorSeries[i]?.map((s) => s.localSystems.length);
-
-      if (counts !== undefined) {
-        if (
-          counts.some((n) => !Number.isSafeInteger(n) || n <= 0) ||
-          counts.reduce((n, count) => n + count, 0) !== p.greenRowNames.length
-        ) {
-          throw new Error('Factor Green block counts must partition its complete row list');
-        }
-
-        let offset = 0;
-        return counts.map((count) => {
-          const block = Array.from({ length: count }, (_, r) => offset + r);
-          offset += count;
-          return block;
-        });
-      }
-
-      return [p.greenRowNames.map((_, r) => r)];
-    });
-    const greenRows: (readonly number[])[] = [];
-    const greenSeries: number[] = [];
-
-    for (const [s, series] of productIndices(groups.map((g) => g.length)).entries()) {
-      for (const a of productIndices(series.map((v, i) => groups[i][v].length))) {
-        greenRows.push(Object.freeze(a.map((v, i) => groups[i][series[i]][v])));
-        greenSeries.push(s);
-      }
-    }
-
-    this.greenRows = Object.freeze(greenRows);
-    this.greenSeries = Object.freeze(greenSeries);
-    this.actualRows = productIndices(this.providers.map((p) => p.unipotentRowNames.length));
-    this.greenRowNames = Object.freeze(
-      this.greenRows.map((a) => productName(a.map((v, i) => this.providers[i].greenRowNames[v]))),
-    );
-    this.unipotentRowNames = Object.freeze(
-      this.actualRows.map((a) =>
-        productName(a.map((v, i) => this.providers[i].unipotentRowNames[v])),
-      ),
-    );
-    this.classPartitions = freezeMatrix(this.columns.map(() => []));
-    this.characterPartitions = freezeMatrix(this.actualRows.map(() => []));
-    this.torusPartitions = freezeMatrix(this.greenRows.map(() => []));
-
-    if (field !== undefined) {
-      this.fieldBranch = field.q;
-    }
-  }
-
-  exactTable(
-    kind: 'green' | 'unipotent',
-    qMod3?: 1 | 2,
-  ): readonly (readonly CyclotomicHalfPolynomial[])[] {
-    const key = `${kind}:${qMod3 ?? 'default'}`;
-    let result = this.cache.get(key);
-
-    if (result === undefined) {
-      const matrices = this.providers.map((p) => {
-        let residue: 1 | 2 | undefined;
-
-        if (p.residue() !== undefined) {
-          residue = qMod3;
-        }
-
-        if (p.exactTable !== undefined) {
-          return p.exactTable(kind, residue);
-        }
-
-        return p.table(kind, residue).map((r) => r.map(CyclotomicHalfPolynomial.of));
-      });
-      let rows = this.actualRows;
-
-      if (kind === 'green') {
-        rows = this.greenRows;
-      }
-
-      result = Object.freeze(
-        rows.map((r) =>
-          Object.freeze(
-            this.columns.map((c) =>
-              matrices.reduce(
-                (p, m, i) => p.mul(m[r[i]][c.factors[i]]),
-                new CyclotomicHalfPolynomial([1]),
-              ),
-            ),
-          ),
-        ),
-      );
-      this.cache.set(key, result);
-    }
-
-    return result;
-  }
-
-  table(kind: 'green' | 'unipotent', qMod3?: 1 | 2): readonly (readonly ValuePolynomial[])[] {
-    return this.exactTable(kind, qMod3).map((r) => r.map((p) => p.toRationalPolynomial()));
-  }
-
-  squareRootTable(
-    kind: 'green' | 'unipotent',
-    qMod3?: 1 | 2,
-  ): readonly (readonly SquareRootLaurentPolynomial[])[] {
-    return this.exactTable(kind, qMod3).map((r) => r.map((p) => p.toSquareRootPolynomial()));
-  }
-
-  cyclotomicTable(
-    kind: 'green' | 'unipotent',
-    qMod3?: 1 | 2,
-  ): readonly (readonly CyclotomicLaurentPolynomial[])[] {
-    return this.exactTable(kind, qMod3).map((r) =>
-      r.map((p) => {
-        if (p.coefficients.some((c, i) => !c.isZero && (2 * p.valuation + i) % 2 !== 0)) {
-          throw new RangeError('Product half-powers require { exact: true }');
-        }
-        const last = p.valuation + (p.coefficients.length - 1) / 2;
-        const coefficients = Array.from({ length: Math.max(0, last - p.valuation + 1) }, (_, i) => {
-          const a = p.coefficient(p.valuation + i).toCanonical(3);
-          const parse = (value: string): Rational => {
-            const [n, d = '1'] = value.split('/');
-            return new Rational(BigInt(n), BigInt(d));
-          };
-          return new Cyclotomic3(parse(a[0]), parse(a[1]));
-        });
-        return new CyclotomicLaurentPolynomial(coefficients, p.valuation);
-      }),
-    );
-  }
-
-  rowParameters(kind: 'green' | 'unipotent'): ValueRowParameters {
-    if (kind === 'green') {
-      return Object.freeze({ rowSeries: this.greenSeries, factorRows: this.greenRows });
-    }
-
-    return Object.freeze({ factorRows: this.actualRows });
-  }
-
-  residue(field?: FiniteField): 1 | 2 | undefined {
-    for (const p of this.providers) {
-      const residue = p.residue(field);
-      if (residue !== undefined) {
-        return residue;
-      }
-    }
-    return undefined;
-  }
-
-  get classSizes(): readonly ValuePolynomial[] {
-    if (this.sizes === undefined) {
-      const factors = this.providers.map((p) => p.classSizes);
-      this.sizes = Object.freeze(
-        this.columns.map((c) =>
-          factors
-            .reduce(
-              (p, sizes, i) => p.mul(CyclotomicHalfPolynomial.of(sizes[c.factors[i]])),
-              new CyclotomicHalfPolynomial([1]),
-            )
-            .toRationalPolynomial(),
-        ),
-      );
-    }
-
-    return this.sizes;
-  }
-
-  validateField(field: FiniteField, qMod3?: 1 | 2): void {
-    for (const p of this.providers) {
-      let residue: 1 | 2 | undefined;
-      if (p.residue() !== undefined) {
-        residue = qMod3;
-      }
-      p.validateField(field, residue);
-    }
   }
 }
 

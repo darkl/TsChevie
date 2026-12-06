@@ -1,0 +1,68 @@
+# Source layout
+
+The package has four public entry points: `tschevie`, `tschevie/coxeter`,
+`tschevie/rootdata` and `tschevie/unipotent`. Their barrels retain the public
+names, overloads and constructor types. The implementation folders below
+organize source ownership; applications import the public entry points.
+
+## Unipotent computation
+
+`src/unipotent` keeps its barrel, shared family/character contracts, standalone
+character entry points and finite-field validation at the root. Seven sibling
+folders contain the mathematical implementations, one level deep:
+
+| Folder        | Responsibility                                                                                 | Representative modules                                                         |
+| ------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `type-a`      | Split/unitary partitions, cyclic centers, class metadata and exact type-A factors              | `TypeAProvider`, `UnitaryProvider`, `CyclicTypeAValues`, `TypeAFactorization`  |
+| `type-d`      | Even orthogonal data, graph twists, triality and preferred Weyl extensions                     | `TypeDProvider`, `TwistedDSymbols`, `TrialityProvider`, `EvenSignedCharacters` |
+| `classical`   | B/C providers and shared partitions, symbols, Spin and Clifford components                     | `ClassicalFamily`, `ClassicalSymbols`, `SpinComponents`, `SpinSpringer`        |
+| `exceptional` | G₂, F₄ and Ree family data and scalar conventions                                              | `G2Provider`, `F4Provider`, `ReeF4Provider`, `F4WeylTable`                     |
+| `levi`        | Typed Harish–Chandra/Lusztig providers and shared character-map, Schur and Fourier operations  | `HarishChandra`, `Lusztig`, `SignedSchur`, `LeviFourier`                       |
+| `green`       | Class capability selection, uniform Green factorization, ICC and scalar-aware table boundaries | `UnipotentClasses`, `ClassProviders`, `GreenKernel`, `ICCTable`, `ValueTables` |
+| `products`    | Certified factorwise class, character, Green, value and ICC composition                        | `ProductFamily`, `ProductColumns`, `ProductValues`, `ProductCharacters`        |
+
+Family-specific Levi providers stay with the common Levi operations, and use
+family catalogs and root-frame helpers through explicit imports. Shared
+symbol/Spin code serves several classical forms; it is grouped by that shared
+mathematical role.
+
+## Capability and arithmetic boundaries
+
+`green/UnipotentClasses.ts` owns immutable class records and their identity
+cache. `ClassProviders.ts` owns the selected family capabilities and provides
+metadata, ICC and value operations independently. Providers import these
+implementations directly, preserving class-only laziness.
+
+`ValueTableTypes.ts` documents the scalar domains, options and row/column
+metadata. `ValueTableAssembly.ts` freezes labeled matrices and specializes
+exact values. `ValueTables.ts` contains the public overloads and associated
+re-exports. These layers use the same provider instance and field branch.
+
+`GreenKernel.ts` remains the shared solver entry point. Its exact certificate
+accepts the reconstructed factors; `GreenInterpolation.ts` supplies modular
+elimination, divided differences and rational reconstruction. Family code
+supplies mathematical data and degree bounds. The
+[Green algorithm guide](green-algorithm.md) records the conventions.
+
+Products use one `ProductColumns.ts` traversal for metadata and matrix columns.
+`ProductFamily.ts` owns class/Springer/ICC assembly; `ProductValues.ts` owns the
+lazy tensor matrices. The fixed F₄ Weyl matrix is kept in `F4WeylTable.ts`, with
+one exact row per line in its documented class order and its upstream notices.
+
+## Readability and verification
+
+The cleanup keeps every source module below roughly 450 nonblank code lines,
+excluding whole-line comments. Longer physical files retain useful JSDoc,
+mathematical conventions and examples: `F4Provider.ts`, `ReeF4Green.ts`,
+`ProductFamily.ts` and `rootdata/RootDatumConstructors.ts` are the main cases.
+These comments remain beside the algorithms and constructors they explain.
+
+Tests that spy on the solver, factor cache or class entry point import its
+implementation module directly. The public barrels provide application
+imports. Clean builds remove generated output, so obsolete flat module paths
+cannot be satisfied by stale JavaScript.
+
+`npm run check:fast` verifies precise source/declaration types, exact fixtures,
+installed package exports and documentation examples. The
+[testing guide](testing.md) describes exhaustive checks; the
+[oracle guide](oracles.md) records coefficient schemas and explicit regeneration.

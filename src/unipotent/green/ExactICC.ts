@@ -1,16 +1,16 @@
 import { CyclotomicHalfPolynomial } from '../../algebra/CyclotomicHalfPolynomial.js';
 import { finiteField } from '../FiniteField.js';
-import type { UnipotentClasses } from './ValueTables.js';
 import type {
-  ICCIndexing,
-  ICCSeriesData,
-  ICCPolynomialMatrix,
-  ExactICCSeriesData,
-  ExactICCPolynomialMatrix,
   ExactICCNumericMatrix,
-  ExactSymbolicICCTable,
+  ExactICCPolynomialMatrix,
+  ExactICCSeriesData,
   ExactNumericICCTable,
+  ExactSymbolicICCTable,
+  ICCIndexing,
+  ICCPolynomialMatrix,
+  ICCSeriesData,
 } from './ICCTypes.js';
+import type { UnipotentClasses } from './UnipotentClasses.js';
 
 function liftMatrix(matrix: ICCPolynomialMatrix): ExactICCPolynomialMatrix {
   return Object.freeze(

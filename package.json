@@ -30,7 +30,8 @@
     "docs/even-twisted-d-normalization.md",
     "docs/icc.md",
     "docs/products.md",
-    "docs/harish-chandra.md"
+    "docs/harish-chandra.md",
+    "docs/source-layout.md"
   ],
   "exports": {
     ".": {

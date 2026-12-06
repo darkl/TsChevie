@@ -435,7 +435,8 @@ citing Shinoda's Theorem 2.1. No paper table or code is transplanted. The
 tracks exact native output and independent cyclic/component controls.
 
 Split good-characteristic F₄ Green and ICC use the same MIT `weylf4.jl`/`Ucl.jl`
-notices. `F4Characters.ts` contains exact Weyl characters and sparse fake-degree
+notices. `exceptional/F4WeylTable.ts` retains the exact Weyl characters;
+`exceptional/F4Characters.ts` contains their labels and sparse fake-degree
 inputs; tables are computed through the existing shared Green kernel.
 Ordinary C₂/S₄ characters supply component expansion with their conjugacy-class
 weights. `scripts/oracles/f4-green-icc.jl` explicitly exports the licensed

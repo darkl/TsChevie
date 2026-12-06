@@ -1,0 +1,152 @@
+import { CyclotomicLaurentPolynomial } from '../../algebra/CyclotomicLaurentPolynomial.js';
+import type { ValuePolynomial } from '../../algebra/RationalLaurentPolynomial.js';
+import { ReeFrobenius } from '../../rootdata/ReeFrobenius.js';
+import { RootDatum } from '../../rootdata/RootDatum.js';
+import { RootDatumCoset } from '../../rootdata/RootDatumCoset.js';
+import { classicalBCProvider } from '../classical/ClassicalBCProvider.js';
+import { F4UnipotentFamily } from '../exceptional/F4Provider.js';
+import { G2Characteristic2UnipotentFamily } from '../exceptional/G2Characteristic2Provider.js';
+import { G2Characteristic3UnipotentFamily } from '../exceptional/G2Characteristic3Provider.js';
+import { G2UnipotentFamily } from '../exceptional/G2Provider.js';
+import { ReeF4UnipotentFamily } from '../exceptional/ReeF4Provider.js';
+import { finiteField, type FiniteField } from '../FiniteField.js';
+import { productProvider } from '../products/ProductFamily.js';
+import { typeAProvider } from '../type-a/TypeAProvider.js';
+import { unitaryProvider } from '../type-a/UnitaryProvider.js';
+import { typeDProvider } from '../type-d/TypeDProvider.js';
+import type {
+  UnipotentClassMetadata,
+  UnipotentFamily,
+  UnipotentValueProvider,
+} from '../UnipotentFamily.js';
+import type { ExactICCSeriesData, ICCSeriesData, ICCTableOptions } from './ICCTypes.js';
+import { torusProvider } from './TorusProvider.js';
+import type { UnipotentClasses } from './UnipotentClasses.js';
+
+/** Polynomial domains implemented by the family table capabilities. */
+export type ScalarPolynomial = ValuePolynomial | CyclotomicLaurentPolynomial;
+/** Class-first family capability; value and ICC operations remain lazy. */
+export type Family = UnipotentFamily<ScalarPolynomial>;
+type FamilyFactory = (group: RootDatum, characteristic: number, coset?: RootDatumCoset) => Family;
+
+const g2Factories: ReadonlyMap<number, () => Family> = new Map<number, () => Family>([
+  [2, () => new G2Characteristic2UnipotentFamily()],
+  [3, () => new G2Characteristic3UnipotentFamily()],
+]);
+
+// Select a family capability once; class-only construction leaves its value matrices lazy.
+export const splitFamilyFactories: ReadonlyMap<string, FamilyFactory> = new Map<
+  string,
+  FamilyFactory
+>([
+  ['product', productProvider],
+  ['A', typeAProvider],
+  ['torus', torusProvider],
+  ['B', classicalBCProvider],
+  ['C', classicalBCProvider],
+  ['D', typeDProvider],
+  ['F', (group, characteristic) => new F4UnipotentFamily(group, characteristic)],
+  [
+    'G',
+    (_group, characteristic) =>
+      g2Factories.get(characteristic)?.() ?? new G2UnipotentFamily(characteristic),
+  ],
+]);
+
+// A Frobenius coset has its own supported families, even when its diagram action is trivial.
+export const cosetFamilyFactories: ReadonlyMap<string, FamilyFactory> = new Map([
+  ['product', productProvider],
+  ['A', unitaryProvider],
+  ['torus', torusProvider],
+  ['D', typeDProvider],
+]);
+
+export const reeFamilyFactories: ReadonlyMap<string, (frobenius: ReeFrobenius) => Family> = new Map(
+  [['F', (frobenius) => new ReeF4UnipotentFamily(frobenius)]],
+);
+
+/** One selected family per immutable class record, shared by metadata, ICC and value boundaries. */
+export const providers = new WeakMap<UnipotentClasses, Family>();
+
+/** Return pure family metadata, using the field-specific capability when implemented. */
+export function familyClassMetadata(
+  uc: UnipotentClasses,
+  field?: FiniteField,
+): UnipotentClassMetadata | undefined {
+  const family = providers.get(uc)!;
+
+  if (field !== undefined) {
+    finiteField(field.q, uc.characteristic);
+
+    if (family.classMetadataAt !== undefined) {
+      return family.classMetadataAt(field);
+    }
+
+    const characteristic = family.specializationCharacteristic?.(field);
+
+    if (characteristic !== undefined && characteristic !== uc.characteristic) {
+      throw new RangeError(
+        'Product field metadata requires compatible characteristic-specific factor records',
+      );
+    }
+  }
+
+  return family.classMetadata;
+}
+
+/** Delegate ICC to the selected family without evaluating Green or unipotent rows. */
+export function familyICCProvider(
+  uc: UnipotentClasses,
+  index: number,
+  options: ICCTableOptions,
+): ICCSeriesData {
+  const family = providers.get(uc)!;
+
+  if (family.iccSeries === undefined) {
+    throw new RangeError('ICC series are not available for this family');
+  }
+
+  let field: FiniteField | undefined;
+
+  if (options.fieldSize !== undefined) {
+    field = finiteField(options.fieldSize, uc.characteristic);
+  }
+
+  return family.iccSeries(index, field);
+}
+
+/**
+ * Request a family's exact ICC factors independently of either value-row transform.
+ * Returns undefined to let the ICC boundary request the family's rational factors.
+ */
+export function familyExactICCProvider(
+  uc: UnipotentClasses,
+  index: number,
+  options: ICCTableOptions,
+): ExactICCSeriesData | undefined {
+  const family = providers.get(uc)!;
+
+  if (family.exactICCSeries === undefined) {
+    return undefined;
+  }
+
+  let field: FiniteField | undefined;
+
+  if (options.fieldSize !== undefined) {
+    field = finiteField(options.fieldSize, uc.characteristic);
+  }
+
+  return family.exactICCSeries(index, field);
+}
+
+/** Request the table capability only at a value entry point, never during class enumeration. */
+export function familyValueProvider(
+  uc: UnipotentClasses,
+  fieldSize?: number | bigint,
+): UnipotentValueProvider<ScalarPolynomial> {
+  if (fieldSize === undefined) {
+    return providers.get(uc)!.valueProvider();
+  }
+
+  return providers.get(uc)!.valueProvider(finiteField(fieldSize, uc.characteristic));
+}

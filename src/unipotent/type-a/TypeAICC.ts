@@ -1,26 +1,26 @@
 // Stored ICC conventions follow MIT Chevie.jl src/Ucl.jl and tbl/weyla.jl / tbl/weyl2a.jl.
 // Frank Luebeck & Jean Michel (C) 1992--2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
-import { freezeMatrix } from '../../algebra/Matrix.js';
 import type { LaurentPolynomial } from '../../algebra/LaurentPolynomial.js';
+import { freezeMatrix } from '../../algebra/Matrix.js';
 import { gcd, safeNumber } from '../../algebra/Rational.js';
 import { cartanmat } from '../../coxeter/CartanFamilies.js';
+import { partitionName } from '../classical/PartitionNames.js';
+import { finiteField, type FiniteField } from '../FiniteField.js';
+import type { ICCSeriesData, ICCTableOptions } from '../green/ICCTypes.js';
+import type { UnipotentClasses } from '../green/UnipotentClasses.js';
+import type { CentralCharacterValue } from '../UnipotentFamily.js';
 import {
-  cyclicTypeAComponentNames,
   cyclicTypeACenter,
+  cyclicTypeAComponentNames,
   cyclicTypeALevi,
   cyclicTypeALocalSystems,
   cyclicTypeARelativeFrobenius,
   cyclicTypeASeries,
 } from './CyclicTypeAData.js';
-import type { ICCSeriesData, ICCTableOptions } from '../green/ICCTypes.js';
-import { finiteField, type FiniteField } from '../FiniteField.js';
 import { typeAEnnola } from './TypeADegrees.js';
-import { typeAFrobeniusAction } from './TypeAFrobenius.js';
-import { partitionName } from '../classical/PartitionNames.js';
 import { freezeTypeAMatrix, typeAFactorization } from './TypeAFactorization.js';
-import type { UnipotentClasses } from '../green/ValueTables.js';
-import type { CentralCharacterValue } from '../UnipotentFamily.js';
+import { typeAFrobeniusAction } from './TypeAFrobenius.js';
 
 type TypeAICCMatrixData = Omit<
   ICCSeriesData,
