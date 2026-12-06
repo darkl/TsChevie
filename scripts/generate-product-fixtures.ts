@@ -20,7 +20,7 @@ const cases = lines
   .map((line) =>
     parseOracleItem('products.json', 'cases', line.slice('TSCHEVIE_PRODUCTS '.length)),
   );
-if (cases.length !== 6) {
+if (cases.length !== 8) {
   throw new Error('Incomplete product export');
 }
 const fixture = checkedFixture('products.json', {

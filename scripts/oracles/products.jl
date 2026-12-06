@@ -114,7 +114,8 @@ function product_export(io=stdout)
     "sourceFiles"=>files,"sourceOverlay"=>Dict("path"=>"scripts/oracles/patches/chevie-jl-exact-x-table.patch","sha256"=>digest))));flush(io)
   specs=[([(:sl,[2]),(:sl,[2])],3,3),([(:sl,[2]),(:sl,[2])],2,2),
     ([(:sp,[4]),(:gl,[2])],3,3),([(:sp,[4]),(:sl,[2])],3,3),
-    ([(:sl,[3]),(:sl,[2])],7,7),([(:u,[3]),(:gl,[2])],3,3)]
+    ([(:sl,[3]),(:sl,[2])],7,7),([(:u,[3]),(:gl,[2])],3,3),
+    ([(:so,[4]),(:sl,[2])],3,3),([(:so,[4]),(:sl,[2])],2,2)]
   for (spec,p,Q) in specs
     inputs=product_group.(spec);v=Mvp(:v)
     factors=[product_factor_record(W,p,Q,v) for W in inputs]

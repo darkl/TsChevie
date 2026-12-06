@@ -14,7 +14,7 @@ import type {
   UnipotentCharacter,
 } from '../../UnipotentCharacterTypes.js';
 
-/** Split A/B/C/D, unitary A, order-two D or triality D4 datum or ordinary Frobenius coset, including interchanging D2, split SO4 coupled quotients, central directions and certified factor-preserving products, or a Coxeter datum. */
+/** Split A/B/C/D, unitary A, order-two D or triality D4 datum or ordinary Frobenius coset, including interchanging D2, split SO4 coupled quotients, central directions and certified factor-preserving products, explicit ordinary products, or a Coxeter datum. */
 export type LusztigInput = HarishChandraInput;
 /** Direction in the orthonormal unipotent-character bases; restriction is the exact adjoint. */
 export type LusztigDirection = HarishChandraDirection;

@@ -5,6 +5,7 @@ import type {
   LusztigTable,
   RootDatum,
   RootDatumCoset,
+  RootDatumProduct,
   LaurentPolynomial,
 } from '../../src/index.js';
 import { canonicalPolynomial, type CanonicalTerm } from './canonical.ts';
@@ -38,7 +39,7 @@ export function verifyProductLeviInventory(fixture: OracleFixtureMap['product-le
   assert.equal(fixture.source.url, forkUrl);
   assert.equal(fixture.source.license, 'MIT');
   assert.equal(fixture.polynomialSchema, 'chevie-exact-laurent-v1');
-  assert.equal(fixture.cases.length, 23);
+  assert.equal(fixture.cases.length, 27);
   assert(fixture.cases.some((c) => c.factorData.length === 3));
   assert.equal(fixture.cases.filter((c) => c.name.startsWith('triality-')).length, 4);
   assert.equal(
@@ -102,11 +103,25 @@ export function verifyProductLeviCase(
   api: FixtureAPI,
   c: ProductLeviCase,
   direction: HarishChandraDirection = 'induction',
+  mode: 'ordinary' | 'explicit' = 'ordinary',
 ) {
-  const group = new api.RootDatum(c.simpleRoots, c.simpleCoroots, { rank: c.rank });
-  let input: RootDatum | RootDatumCoset = group;
+  let group = new api.RootDatum(c.simpleRoots, c.simpleCoroots, { rank: c.rank });
+  let input: RootDatum | RootDatumCoset | RootDatumProduct = group;
 
-  if (c.coset) {
+  if (mode === 'explicit') {
+    const factors = c.factorData.map((f) => {
+      const g = new api.RootDatum(f.simpleRoots, f.simpleCoroots, { rank: f.rank });
+      if (f.coset) {
+        return new api.RootDatumCoset(g, f.F);
+      }
+      return g;
+    });
+    const product = api.directProduct(...factors);
+    group = product.W;
+    input = product;
+    assert.deepEqual(group.simpleroots, c.simpleRoots);
+    assert.deepEqual(group.simplecoroots, c.simpleCoroots);
+  } else if (c.coset) {
     input = new api.RootDatumCoset(group, c.F);
   }
 
@@ -173,7 +188,10 @@ export function verifyProductLeviCase(
   assert.deepEqual(table.leviSimpleRoots, c.leviSimpleRoots);
 
   if (c.coset) {
-    assert.equal(table.coset, input);
+    assert.deepEqual(table.coset?.F, c.F);
+    if (mode === 'ordinary') {
+      assert.equal(table.coset, input);
+    }
   }
 
   if (c.coset || c.kind === 'lusztig') {
@@ -257,6 +275,11 @@ export function verifyProductLeviFixtures(api: FixtureAPI) {
       const result = verifyProductLeviCase(api, c, direction);
       totals.coefficients += result.coefficients;
       totals.polynomials += result.polynomials;
+      if (c.name.startsWith('so4-sl2-') || c.name === 'u3-gl2-standard') {
+        const explicit = verifyProductLeviCase(api, c, direction, 'explicit');
+        totals.coefficients += explicit.coefficients;
+        totals.polynomials += explicit.polynomials;
+      }
     }
   }
 

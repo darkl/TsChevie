@@ -1,5 +1,11 @@
 import assert from 'node:assert/strict';
-import type { CyclotomicHalfPolynomial, CyclotomicNumber } from '../../src/index.js';
+import type {
+  CyclotomicHalfPolynomial,
+  CyclotomicNumber,
+  RootDatum,
+  RootDatumCoset,
+  RootDatumProduct,
+} from '../../src/index.js';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture, requiredFixture } from './FixtureIO.ts';
 import type { CyclotomicTerms } from './FixtureTypes.ts';
@@ -199,22 +205,25 @@ export function verifyProductInventory(fixture: OracleFixtureMap['products.json'
       'fb27d98bd75ec026e8500a7c9a733c191af4c4be17fd14f8d6fa26109c56d68b',
     ],
   );
-  assert.equal(fixture.cases.length, 6);
-  assert.equal(fixture.cases.filter((c) => !c.whole.error).length, 5);
+  assert.equal(fixture.cases.length, 8);
+  assert.equal(fixture.cases.filter((c) => !c.whole.error).length, 7);
   assert.match(requiredFixture(fixture.cases[5].whole.error), /InexactError/);
 }
 
 export function verifyProductCase(
   api: FixtureAPI,
   entry: OracleFixtureMap['products.json']['cases'][number],
+  mode: 'ordinary' | 'explicit' = 'ordinary',
 ) {
   const inputs = entry.factors.map((f) => {
     const input = api.rootdatum(f.family, ...f.parameters);
     assert(!(input instanceof api.ReeFrobenius));
     return input;
   });
-  let group;
-  if (inputs.every((g) => g instanceof api.RootDatum)) {
+  let group: RootDatum | RootDatumCoset | RootDatumProduct;
+  if (mode === 'explicit') {
+    group = api.directProduct(...inputs);
+  } else if (inputs.every((g) => g instanceof api.RootDatum)) {
     group = inputs.reduce((a, b) => a.product(b));
   } else {
     const data = inputs.map((g) => (g instanceof api.RootDatumCoset ? g.W : g));
@@ -344,6 +353,8 @@ export function verifyProductCase(
     for (const key of ['harishChandraSeries', 'almostHarishChandraSeries'] as const) {
       const actual = catalog[key].map((s) => ({
         ...s,
+        // Exact explicit products express Hecke exponents in v; this fixture uses q=v^2.
+        parameterExponents: s.parameterExponents.map((v) => (mode === 'explicit' ? v / 2 : v)),
         relativeCartan: s.relativeCartan.map((r) =>
           r.map((c) => api.CyclotomicNumber.of(c).toCanonical(24)),
         ),
@@ -379,7 +390,33 @@ export function verifyProductCase(
     );
   }
   for (const key of ['harishChandraSeries', 'almostHarishChandraSeries'] as const) {
-    const source = fs.map((f) => f.catalog[key]);
+    const source = fs.map((f, i) => {
+      const source = f.catalog[key];
+      if (
+        key === 'almostHarishChandraSeries' &&
+        entry.factors[i].family === 'so' &&
+        entry.factors[i].parameters[0] === 4
+      ) {
+        // The pinned SO4 almost-series frame collapses two commuting A1 roots to one.
+        // Retain its literal metadata and recover the frame from the independent paired Cartan rows.
+        const input = inputs[i];
+        const group = 'W' in input ? input.W : input;
+        assert.deepEqual(group.cartan, [
+          [2, 0],
+          [0, 2],
+        ]);
+        assert.equal(source.length, 1);
+        assert.equal(source[0].relativeRank, 1);
+        return source.map((s) => ({
+          ...s,
+          relativeRank: 2,
+          relativeCartan: group.cartan.map((row) =>
+            row.map((x) => scalar(api, [String(x)]).toCanonical(24)),
+          ),
+        }));
+      }
+      return source;
+    });
     const tuples = productTuples(source.map((s) => s.length));
     assert.equal(catalog[key].length, tuples.length);
     for (const [i, tuple] of tuples.entries()) {
@@ -413,7 +450,7 @@ export function verifyProductCase(
         ),
       );
       assert.deepEqual(
-        actual.parameterExponents,
+        actual.parameterExponents.map((v) => (mode === 'explicit' ? v / 2 : v)),
         selected.flatMap((s) => s.parameterExponents),
       );
     }
@@ -622,6 +659,9 @@ export function verifyProductFixtures(api: FixtureAPI) {
   verifyProductInventory(fixture);
   for (const entry of fixture.cases) {
     verifyProductCase(api, entry);
+    if (entry.factors[0].family === 'so') {
+      verifyProductCase(api, entry, 'explicit');
+    }
   }
-  return { cases: fixture.cases.length, wholeProductOracles: 5, factorTensorControls: 1 };
+  return { cases: fixture.cases.length, wholeProductOracles: 7, factorTensorControls: 1 };
 }

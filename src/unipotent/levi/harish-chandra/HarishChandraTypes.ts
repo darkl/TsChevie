@@ -1,4 +1,5 @@
 import type { RationalLeviFactor } from '../lusztig/LusztigTypes.js';
+import type { RootDatumProduct } from '../../../rootdata/RootDatumProduct.js';
 import type { Coxeter } from '../../../coxeter/Coxeter.js';
 import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
@@ -13,8 +14,8 @@ import type {
   UnipotentCharacter,
 } from '../../UnipotentCharacterTypes.js';
 
-/** Split A/B/C/D, unitary A, order-two D or triality D4 datum/coset, including interchanging D2, split SO4 coupled quotients, central directions and certified factor-preserving products, or a Coxeter adjoint datum. */
-export type HarishChandraInput = RootDatum | RootDatumCoset | Coxeter;
+/** Split A/B/C/D, unitary A, order-two D or triality D4 datum/coset, including interchanging D2, split SO4 coupled quotients, central directions and certified factor-preserving products, explicit ordinary products, or a Coxeter adjoint datum. */
+export type HarishChandraInput = RootDatum | RootDatumCoset | RootDatumProduct | Coxeter;
 /** Direction of the exact adjoint maps between the Levi and ambient irreducible bases. */
 export type HarishChandraDirection = 'induction' | 'restriction';
 /** Immutable integral multiplicities with source-character rows and target-character columns. */

@@ -279,6 +279,8 @@ function cached(
 /**
  * Return cached exact Harish–Chandra induction from a standard rational Levi in supported A/B/C/D forms or a certified product of them.
  * Rows are rational Levi factor tuples (last factor fastest), columns ambient characters in CHEVIE order.
+ * Explicit ordinary directProduct inputs retain each factor's full Frobenius.
+ * Independent lattice factors can contain coupled Dynkin components such as SO4.
  * Certified ambient products tensor the supported factor maps, preserving nested Levi parameters
  * and the caller's actual lattices and full Frobenius. The last factor varies fastest.
  * The actual integral Levi is retained even when its central quotient couples its components.

@@ -952,10 +952,16 @@ standalone characters and factor induction data, independently of value tables.
 | Semisimple products in an integral changed basis                     | Integral component projectors certify the decomposition                                                   |
 | Reductive products                                                   | Automatic decomposition uses paired coordinate blocks; full block-preserving central actions are retained |
 | Coupled SO₄ with root-fixed Frobenius                                | Both APIs through the SO₄ family provider; actual coupled lattices retained                               |
-| Other coupled ambient central quotients                              | Separate family construction required; the product guard remains active                                   |
+| Independent products containing coupled SO₄ factors                  | Both APIs retain each coupled block, including ordinary and explicit SO₄×SL₂                              |
+| Other indecomposable coupled ambient central quotients               | Separate family construction required; the product guard remains active                                   |
 | Twisted D₂ factor interchange                                        | Both APIs through the D₂ provider, with its actual root orbit and central action                          |
 | Other factor-permuting Frobenius                                     | Separate rational-group map required                                                                      |
 | Explicit mixed Ree products                                          | Class/value APIs have their own product input; Levi maps use ordinary root data and cosets                |
+
+Explicit ordinary `directProduct` inputs use the same public Levi APIs and
+retain every factor's full Frobenius on the original product lattice. The
+[SO₄ product example](products.md#levi-character-maps) gives both the source and
+target dimensions of a standard Levi map.
 
 The [product certificate](products.md#integral-factor-certificate-and-scope)
 and [exact oracle inventory](oracles.md#product-levi-maps) describe the lattice

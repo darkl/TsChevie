@@ -62,7 +62,18 @@ it('keeps character-only factor maps independent of the Green solver', () => {
 });
 
 it('keeps coupled quotients and factor-permuting Frobenius outside product composition', () => {
-  const coupled = api.rootdatum('so', 4).product(api.rootdatum('sl', 2));
+  const coupled = new api.RootDatum(
+    [
+      [2, 0, -1],
+      [0, 2, -1],
+      [0, 0, 1],
+    ],
+    [
+      [1, 0, 0],
+      [0, 1, 0],
+      [1, 1, 2],
+    ],
+  );
   const swapped = new api.RootDatumCoset(api.rootdatum('sl', 3).product(api.rootdatum('sl', 3)), [
     [0, 0, 1, 0],
     [0, 0, 0, 1],

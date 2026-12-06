@@ -175,6 +175,11 @@ function product_levi_export(io=stdout;probe=false)
     twist=vcat(word(G,longest(G)),roots)
     push!(specs,("triality-gl2-rational-"*string(orientation),[WF,gl(2)],[roots,Int[]],[twist,[1]],"lusztig"))
   end
+  append!(specs,[
+    ("so4-sl2-standard",[rootdatum(:so,4),sl(2)],[[1],[1]],[Int[],Int[]],"harishChandra"),
+    ("so4-sl2-full",[rootdatum(:so,4),sl(2)],[[1,2],[1]],[Int[],Int[]],"harishChandra"),
+    ("so4-sl2-tori",[rootdatum(:so,4),sl(2)],[Int[],Int[]],[[2],[1]],"lusztig"),
+    ("so4-sl2-rational",[rootdatum(:so,4),sl(2)],[[1],Int[]],[[2],[1]],"lusztig")])
   if probe specs=specs[1:2] end
   for (name,inputs,I,words,kind) in specs
     println(io,"TSCHEVIE_PRODUCT_LEVI "*hc_a_json(product_levi_record(name,inputs,I,words,kind)));flush(io);GC.gc()

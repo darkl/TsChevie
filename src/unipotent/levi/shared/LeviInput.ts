@@ -3,9 +3,12 @@
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { hasTwistedD2Action } from '../../type-d/so4/TwistedD2Datum.js';
 import { isCoupledSO4 } from '../../type-d/so4/SO4Datum.js';
+import { safeNumber } from '../../../algebra/Rational.js';
 import { identity, multiply } from '../../../algebra/Matrix.js';
 import { Coxeter } from '../../../coxeter/Coxeter.js';
 import { RootDatum } from '../../../rootdata/RootDatum.js';
+import { RootDatumProduct } from '../../../rootdata/RootDatumProduct.js';
+import { ReeFrobenius } from '../../../rootdata/ReeFrobenius.js';
 import { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
 
 /** The original ambient datum and optional full normalized Frobenius, retaining their cache identities. */
@@ -14,11 +17,38 @@ export interface LeviAmbient {
   readonly coset?: RootDatumCoset;
 }
 
-/** Resolve the Coxeter facade to its datum; retain each original datum/coset as the cache key. */
+const productInputs = new WeakMap<RootDatumProduct, RootDatum | RootDatumCoset>();
+
+/** Retain the exact product lattice and assemble every ordinary factor's ambient pullback. */
+function ordinaryProductInput(input: RootDatumProduct): RootDatum | RootDatumCoset {
+  const cached = productInputs.get(input);
+  if (cached !== undefined) {
+    return cached;
+  }
+  if (input.factors.some((f) => f instanceof ReeFrobenius)) {
+    throw new RangeError('Levi maps require ordinary root-data Frobenius factors');
+  }
+
+  let result: RootDatum | RootDatumCoset = input.W;
+  if (input.factors.some((f) => f instanceof RootDatumCoset)) {
+    result = new RootDatumCoset(
+      input.W,
+      input.pullback(1).map((row) => row.map(safeNumber)),
+    );
+  }
+  productInputs.set(input, result);
+  return result;
+}
+
+/** Resolve Coxeter and explicit-product facades while retaining immutable datum/coset cache keys. */
 export function normalizedLeviInput(
-  input: RootDatum | RootDatumCoset | Coxeter,
+  input: RootDatum | RootDatumCoset | RootDatumProduct | Coxeter,
   name: string,
 ): RootDatum | RootDatumCoset {
+  if (input instanceof RootDatumProduct) {
+    return ordinaryProductInput(input);
+  }
+
   if (input instanceof Coxeter) {
     return input.datum;
   }

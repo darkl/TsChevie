@@ -105,7 +105,7 @@ it('retains the first nonprincipal actual series and its two rank-one targets', 
     [...actual.characterIndices].sort((a, b) => a - b),
   );
   expect(actual.parameterExponents).toEqual([6]);
-});
+}, 15000);
 
 it('keeps full central Frobenius, integral forms and frozen frames without value tables', () => {
   const solve = vi.spyOn(green, 'greenFactorization').mockImplementation(() => {

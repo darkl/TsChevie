@@ -14,11 +14,11 @@ were missing oracle fixtures rather than missing algorithms.
 ## Direct products
 
 Certified products compose the available factor class, character, Green, value
-and ICC APIs. Five whole split symbolic oracle cases and one unitary factor
+and ICC APIs. Seven whole split symbolic oracle cases and one unitary factor
 control compare exact coefficients, both column modes and all ICC blocks.
 Mixed Sp₄ products cover nonprincipal series; additional checks cover Ree×SL₂,
-field descent, integral basis changes and rejection of coupled quotients and
-factor permutations. The [product guide](products.md) records the precise
+field descent, integral basis changes, coupled SO₄ blocks, and rejection of
+uncertified quotients and factor permutations. The [product guide](products.md) records the precise
 certificate, indices and whole-oracle metadata/normalization gaps.
 
 ## Levi character maps

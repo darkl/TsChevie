@@ -1,4 +1,4 @@
-import { IntegerLattice } from '../algebra/IntegerLattice.js';
+import { IntegerLattice, rowHermite } from '../algebra/IntegerLattice.js';
 import {
   fractions,
   identity,
@@ -8,8 +8,9 @@ import {
   rationalMultiply,
   transpose,
   type Matrix,
+  type RationalMatrix,
 } from '../algebra/Matrix.js';
-import { safeNumber } from '../algebra/Rational.js';
+import { lcm, safeNumber } from '../algebra/Rational.js';
 import type { RootDatumFactor, RootDatumProduct } from './RootDatumProduct.js';
 import { RootDatum } from './RootDatum.js';
 import { RootDatumCoset } from './RootDatumCoset.js';
@@ -104,23 +105,78 @@ function coordinateBlocks(group: RootDatum): readonly (readonly number[])[] {
 }
 
 /**
+ * Find the lattice-coupled blocks of semisimple Dynkin components.
+ * In simple-root coordinates X has basis R^-1. Clear denominators columnwise:
+ * this diagonal rescaling commutes with every component projector. Its canonical
+ * Hermite basis has disjoint row supports precisely on independent lattice blocks.
+ * Joining the components in each row preserves a coupled quotient as one factor,
+ * and is invariant under an integral change of the ambient character basis.
+ */
+function integralRootBlocks(group: RootDatum, inverseRoots: RationalMatrix): number[][] {
+  const denominators = Array.from({ length: group.rank }, (_, j) =>
+    inverseRoots.reduce((d, row) => lcm(d, row[j].denominator), 1n),
+  );
+  const lattice = rowHermite(
+    inverseRoots.map((row) => row.map((x, j) => x.numerator * (denominators[j] / x.denominator))),
+  );
+  const parents = group.components.map((_, i) => i);
+  const find = (i: number): number => {
+    while (parents[i] !== i) {
+      i = parents[i];
+    }
+    return i;
+  };
+
+  for (const row of lattice) {
+    const support = group.components.flatMap((component, i) => {
+      if (component.indices.some((j) => row[j] !== 0)) {
+        return [i];
+      }
+      return [];
+    });
+    for (const i of support) {
+      parents[find(i)] = find(support[0]);
+    }
+  }
+
+  const blocks = new Map<number, number[]>();
+  for (const [i, component] of group.components.entries()) {
+    const root = find(i);
+    const block = blocks.get(root) ?? [];
+    block.push(...component.indices);
+    blocks.set(root, block);
+  }
+  return [...blocks.values()]
+    .map((block) => block.sort((a, b) => a - b))
+    .sort((a, b) => a[0] - b[0]);
+}
+
+/**
  * Certify a direct product in the integral paired lattices and split its ambient Frobenius.
- * A disconnected Dynkin diagram alone is insufficient: rational projectors must
- * preserve the entire character lattice. Semisimple products allow any integral
- * basis change; reductive products require a paired coordinate-block certificate.
- * @throws RangeError for coupled quotients, unverified reductive splittings, or Frobenius mixing factors.
+ * Several Dynkin components can remain coupled inside one independent factor.
+ * Their combined rational projector must preserve the entire character lattice.
+ * Semisimple products allow integral basis changes; reductive products use paired
+ * coordinate blocks. Each retained factor is dispatched through its own provider.
+ * @throws RangeError for a reducible lattice without a proper certified splitting,
+ * an unverified reductive splitting, or Frobenius mixing independent factors.
  */
 export function directFactors(
   group: RootDatum,
   coset?: RootDatumCoset,
 ): readonly DirectFactor<RootDatum | RootDatumCoset>[] {
-  const rootBlocks = group.components.map((c) => [...c.indices].sort((a, b) => a - b));
+  let rootBlocks = group.components.map((c) => [...c.indices].sort((a, b) => a - b));
   let basis: Matrix;
   let sizes: readonly number[];
 
   if (group.rank === group.semisimpleRank) {
     const roots = fractions(group.simpleroots);
     const inv = inverse(roots);
+    rootBlocks = integralRootBlocks(group, inv);
+    if (rootBlocks.length === 1 && group.components.length > 1) {
+      throw new RangeError(
+        'Direct-product APIs require integral lattice factors; this central quotient couples components',
+      );
+    }
     const bases = rootBlocks.map((indices) => {
       const projected = group.simpleroots.map((row, i) =>
         row.map((v) => {
@@ -146,9 +202,17 @@ export function directFactors(
   } else {
     const coordinates = coordinateBlocks(group);
 
-    if (coordinates.length !== rootBlocks.length) {
+    if (coordinates.length === 1 && group.components.length > 1) {
       throw new RangeError('Direct-product APIs require certified integral paired-lattice blocks');
     }
+    rootBlocks = coordinates.map((block) =>
+      group.simpleroots.flatMap((row, i) => {
+        if (block.some((j) => row[j] !== 0)) {
+          return [i];
+        }
+        return [];
+      }),
+    );
 
     basis = coordinates.flatMap((b) => b.map((i) => identity(group.rank)[i]));
     sizes = coordinates.map((b) => b.length);

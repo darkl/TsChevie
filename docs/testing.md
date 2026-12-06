@@ -508,3 +508,10 @@ shared native verifier. Both installed-fixture schedules replay the complete
 inventory, and the generic product guard retains a swapped A₂-pair regression.
 See [explicit regeneration](oracles.md#twisted-d₂-levi-maps); routine checks
 start no Julia process.
+
+`test/product-normalization.test.ts` checks the exact SO₄×SL₂ table and Levi
+oracles through ordinary and explicit products. It retains the coupled SO₄
+lattice under an integral basis change and interleaved simple roots, exercises
+multiple coupled blocks and a reductive factor, and checks central Frobenius,
+map caching and unsupported coupled-quotient guards. Installed product batches
+replay both input forms, including the explicit unitary Frobenius control.

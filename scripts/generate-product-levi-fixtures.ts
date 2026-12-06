@@ -28,7 +28,7 @@ assert.equal(template.source.url, forkUrl);
 const cases = lines
   .filter((line) => line.startsWith('TSCHEVIE_PRODUCT_LEVI '))
   .map((line) => parseOracleItem(key, 'cases', line.slice('TSCHEVIE_PRODUCT_LEVI '.length)));
-assert.equal(cases.length, 23, 'Incomplete product Levi export');
+assert.equal(cases.length, 27, 'Incomplete product Levi export');
 const fixture = checkedFixture(key, { ...template, sourceFiles: source.sourceFiles, cases });
 const { cases: records, ...metadata } = fixture;
 await writeFile(

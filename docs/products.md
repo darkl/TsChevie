@@ -79,9 +79,13 @@ factor at q=2t². Ordinary root-datum coset validation keeps its existing rules.
 
 For a reducible ordinary datum, product routing checks the integral paired
 lattices before selecting factors. In a full-rank semisimple datum with root
-matrix R, the rational component projectors R⁻¹DᵢR must be integral. Their
-images give a unimodular direct-sum basis; both roots and coroots are transported
-into it. This accepts arbitrary integral basis changes of semisimple products.
+matrix R, a row Hermite basis of X in simple-root coordinates identifies
+components coupled by the integral lattice. Denominators are cleared separately
+in each coordinate, preserving every component subspace. Components linked by a
+basis row remain in one factor. The combined projectors R⁻¹DᵢR must then be
+integral; their images give a unimodular direct-sum basis for both paired lattices.
+This accepts integral basis changes and retains a coupled SO₄ block inside a
+larger independent product.
 Reductive data use disjoint coordinate blocks in both paired matrices. The
 transported ambient Frobenius must preserve every block. `directProduct`
 provides this certificate explicitly while retaining the original factors.
@@ -100,7 +104,8 @@ Split SO₄ has a dedicated coupled-quotient provider for classes, characters,
 Green functions, actual values and ICC. It retains the diagonal central quotient
 and its native A₁×A₁ labels; the odd-characteristic rational profile is
 `[1,1,1,2]`, compared with `[1,2,2,4]` for Spin₄ and `[1,1,1,1]` for PSO₄.
-An explicit product can include SO₄ as a supported factor. See the
+Ordinary and explicit products retain SO₄ as one supported factor, including
+SO₄×SL₂ and multiple coupled SO₄ blocks. See the
 [SO₄ table conventions](green-values.md#split-so4).
 
 A two-factor A₁ interchange in odd-characteristic D₂ uses its dedicated
@@ -112,12 +117,12 @@ D₂ coset as one factor. Higher factor permutations retain their own scope.
 ## Oracle evidence
 
 `test/fixtures/oracles/products.json` pins the MIT Chevie.jl revision, case
-parameters, raw component character tables and row/column conventions. Five
+parameters, raw component character tables and row/column conventions. Seven
 whole split cases compare complete symbolic Green and actual values in both
 rational-class and local-system modes, plus all P, L and Ω matrices. They cover
-SL₂×SL₂ in characteristics 2 and 3, Sp₄×GL₂, Sp₄×SL₂ and SL₃×SL₂. The latter
+SL₂×SL₂ and SO₄×SL₂ in characteristics 2 and 3, Sp₄×GL₂, Sp₄×SL₂ and SL₃×SL₂. The latter
 retains ζ₃ and half-power coefficients. The mixed Sp cases include a genuine
-nonprincipal Springer block. A sixth U₃×GL₂ case records the whole exporter’s
+nonprincipal Springer block. A separate U₃×GL₂ case records the whole exporter’s
 `InexactError: Int64(2//3)` and checks tensor coefficients from exact factor
 exports. Additional unit checks exercise Ree×SL₂, field descent, lattice basis
 changes, product laziness and unsafe-input rejection. G₂ value-only factors
@@ -153,9 +158,24 @@ supported A/B/C/D factor maps, including their supported graph twists.
 adjoint restrictions, preserve the actual embedded Levi lattices and full
 Frobenius, and retain nested source parameters in Cartesian factor order.
 The [product Levi example](harish-chandra.md#reducible-ambient-groups) gives a
-runnable calculation and the precise scope. The same integral-factor and
-factor-preserving checks apply; coupled ambient quotients and factor permutations
-retain separate group models.
+runnable calculation and the precise scope. Both APIs accept explicit ordinary `directProduct` inputs and assemble their
+full ambient Frobenius. Independent coupled blocks retain their own family
+providers; further indecomposable quotients and factor permutations retain
+separate group models.
+
+```js
+import { directProduct, rootdatum, harishChandraInduction } from 'tschevie';
+
+const G = directProduct(rootdatum('so', 4), rootdatum('sl', 2));
+const map = harishChandraInduction(G, [0, 2]);
+console.log(map.scalar.length, map.scalar[0].length);
+console.log(map.group === G.W, map.levi.rank);
+```
+
+```text
+4 8
+true 3
+```
 
 ## Torus identity factors
 

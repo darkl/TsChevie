@@ -280,6 +280,7 @@ function cached(
  * Rows are rational Levi tensor parameters (last factor fastest), columns ambient characters
  * in CHEVIE order. Coefficients may be negative; apply maps row-order to column-order vectors.
  * An empty twist on a Frobenius-stable Levi agrees with harishChandraInduction; actual lattices and full Frobenius are retained.
+ * Explicit ordinary directProduct inputs retain the full factor Frobenius and coupled SO4 blocks.
  * Certified products tensor factor maps in Cartesian order, with nested source parameters and the last factor fastest.
  * @throws RangeError for invalid indices/word, a nonnormalizing twist or unsupported ambient root Frobenius.
  * @example lusztigInduction(rootdatum('gl',3),[],[0]).scalar; // [[-1n,0n,1n]]

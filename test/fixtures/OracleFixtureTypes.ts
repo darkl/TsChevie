@@ -4274,7 +4274,8 @@ export type ProductsFixture = {
             name: string;
             parameter:
               | { kind: 'partition'; parts: Array<number> }
-              | { kind: 'symbol'; symbol: Array<Array<number>> };
+              | { kind: 'symbol'; symbol: Array<Array<number>> }
+              | { factors: Array<{ kind: 'partition'; parts: Array<number> }>; kind: 'product' };
           }>;
           families: Array<{
             characterIndices: Array<number>;
@@ -4416,7 +4417,7 @@ export type ProductsFixture = {
       },
     ];
     factors: [
-      { family: 'sl' | 'sp' | 'u'; parameters: Array<number> },
+      { family: 'sl' | 'sp' | 'u' | 'so'; parameters: Array<number> },
       { family: 'sl' | 'gl'; parameters: Array<number> },
     ];
     fieldSize: number;
@@ -4440,13 +4441,10 @@ export type ProductsFixture = {
           frobeniusEigenvalue: { exponent: number; order: number };
           name: string;
           parameter: {
-            factors: [
-              (
-                | { kind: 'partition'; parts: Array<number> }
-                | { kind: 'symbol'; symbol: Array<Array<number>> }
-              ),
-              { kind: 'partition'; parts: Array<number> },
-            ];
+            factors: Array<
+              | { kind: 'partition'; parts: Array<number> }
+              | { kind: 'symbol'; symbol: Array<Array<number>> }
+            >;
             kind: 'product';
           };
         }>;
