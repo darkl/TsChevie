@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { toolingTypeIssues } from '../scripts/ToolingTypes.ts';
+import ts from 'typescript';
+import { checkToolingDiagnostics, toolingTypeIssues } from '../scripts/ToolingTypes.ts';
 
 it.each(['any', 'object', 'Object', '{}', 'Record<string, any>'])(
   'rejects a loose %s helper boundary',
@@ -26,4 +27,46 @@ it('rejects unchecked fixture suppressions while accepting exact named contracts
       '// @ts-expect-error Negative installed API type test.\nconst value=1;',
     ),
   ).toEqual([]);
+});
+
+function toolingProgram(text: string): ts.Program {
+  const options: ts.CompilerOptions = {
+    strict: true,
+    noEmit: true,
+    skipLibCheck: true,
+    target: ts.ScriptTarget.ES2022,
+    types: [],
+  };
+  const host = ts.createCompilerHost(options);
+  const original = host.getSourceFile;
+  host.getSourceFile = (
+    file: string,
+    version: ts.ScriptTarget | ts.CreateSourceFileOptions,
+    onError?: (message: string) => void,
+    shouldCreateNewSourceFile?: boolean,
+  ): ts.SourceFile | undefined => {
+    if (file === 'tooling-diagnostic.ts') {
+      return ts.createSourceFile(file, text, ts.ScriptTarget.ES2022, true);
+    }
+
+    return original(file, version, onError, shouldCreateNewSourceFile);
+  };
+  return ts.createProgram(['tooling-diagnostic.ts'], options, host);
+}
+
+it('retains strict semantic, syntax and negative-type diagnostics in the shared compiler program', () => {
+  expect(() => checkToolingDiagnostics(toolingProgram('const value: string = 3;'))).toThrow(
+    /not assignable/,
+  );
+  expect(() => checkToolingDiagnostics(toolingProgram('const value: string = ;'))).toThrow(
+    /Expression expected/,
+  );
+  expect(() =>
+    checkToolingDiagnostics(
+      toolingProgram('// @ts-expect-error unused directive\nconst value = 3;'),
+    ),
+  ).toThrow(/Unused.*expect-error/);
+  expect(() =>
+    checkToolingDiagnostics(toolingProgram('const value: string = "checked";')),
+  ).not.toThrow();
 });

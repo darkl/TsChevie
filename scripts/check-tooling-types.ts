@@ -3,13 +3,18 @@ import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import ts from 'typescript';
 import { repository } from './package-consumer.ts';
-import { inferredToolingIssues, toolingTypeIssues } from './ToolingTypes.ts';
+import {
+  checkToolingDiagnostics,
+  inferredToolingIssues,
+  toolingTypeIssues,
+} from './ToolingTypes.ts';
 
 const config = ts.readConfigFile(join(repository, 'tsconfig.tools.json'), ts.sys.readFile);
 assert.equal(config.error, undefined);
 const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, repository);
 assert.equal(parsed.errors.length, 0);
 const program = ts.createProgram(parsed.fileNames, parsed.options);
+checkToolingDiagnostics(program);
 const issues = parsed.fileNames.flatMap((file) =>
   toolingTypeIssues(relative(repository, file), readFileSync(file, 'utf8')),
 );

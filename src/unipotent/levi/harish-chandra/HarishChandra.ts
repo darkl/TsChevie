@@ -96,8 +96,8 @@ function familyData(
 
 /**
  * Exact Harish–Chandra induction or adjoint restriction in unipotent-character bases.
- * Supported targets have one split type-A/B/C/D, unitary type-A, order-two D or triality D4 component, including central isogenies
- * and extensions, and certified products of supported components with factor-preserving Frobenius.
+ * Supported A/B/C/D forms include split and graph-twisted groups, central isogenies
+ * and extensions, and certified products with factor-preserving Frobenius.
  * scalar[source][target] contains bigint multiplicities. Induction
  * sources use Levi factor parameters in tensor order; restriction reverses the axes.
  * The actual Levi retains the ambient character and cocharacter lattices,
@@ -156,6 +156,7 @@ export class HarishChandraTable {
    * Select a Frobenius-stable standard Levi by distinct zero-based simple-root indices.
    * Omission selects the torus in a Frobenius-stable Borel; all simple roots give the identity map.
    * Inputs include split A/B/C/D, unitary A, order-two D and triality D4 across their supported central isogenies and extensions.
+   * Certified ambient products tensor their factor maps in Cartesian order, last factor fastest.
    * Reordered paired roots preserve the caller's frame. In a unitary group,
    * exchanged geometric blocks contribute one GL factor and a fixed block contributes a unitary factor.
    * B/C/D cuspidal series induce relative signed partitions. Split D principal coefficients retain both degenerate constituents through the actual Weyl embedding.

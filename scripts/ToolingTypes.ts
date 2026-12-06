@@ -126,3 +126,17 @@ export function inferredToolingIssues(
   }
   return issues;
 }
+
+/** Run the same strict no-emit diagnostics as tsc on the program used by the type audit. */
+export function checkToolingDiagnostics(program: ts.Program): void {
+  const diagnostics = ts.getPreEmitDiagnostics(program);
+
+  if (diagnostics.length !== 0) {
+    const host: ts.FormatDiagnosticsHost = {
+      getCanonicalFileName: (file: string): string => file,
+      getCurrentDirectory: (): string => program.getCurrentDirectory(),
+      getNewLine: (): string => ts.sys.newLine,
+    };
+    throw new Error(ts.formatDiagnostics(diagnostics, host));
+  }
+}

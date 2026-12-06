@@ -19,6 +19,9 @@ Julia is used by the explicit fixture-generation scripts.
 no-emit TypeScript. It also checks Node's erasable syntax and rejects loose types.
 The installed smoke and declaration programs are TypeScript modules under `test/`;
 their marked negative type tests must each produce the expected compiler error.
+Strict compiler diagnostics and the precision audit share one TypeScript program;
+semantic errors, syntax errors and unused negative-test directives retain explicit
+regressions. Native erasable-syntax validation remains a separate check.
 
 Named fixture contracts and recursive guards are generated from the committed
 JSON data. After changing a fixture shape, regenerate and check those contracts:
@@ -28,6 +31,12 @@ node scripts/generate-fixture-types.ts
 npx prettier --write test/fixtures/OracleFixtureTypes.ts test/fixtures/OracleFixtureSchemas.ts
 npm run check:types
 ```
+
+Levi fixture verifiers share `test/fixtures/LeviDegrees.ts` for exact degree
+recomposition. Each target degree is converted once per case, and sparse matrix
+rows sum their nonzero contributions. Every matrix entry, including zero
+coefficients, and every recomposed degree still compares against the committed
+oracle. Both source tests and installed-package batches use these same helpers.
 
 The representative manifest in `test/fixtures/representative.ts` reuses the
 full sweep's comparison helpers. The checked programs in `scripts/installed-fixtures/`

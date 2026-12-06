@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { canonicalPolynomial } from './canonical.ts';
 import { partitionParts, productFactors } from './CharacterParameters.ts';
 import type { FixtureAPI } from './FixtureAPI.ts';
+import { recomposedLeviDegrees } from './LeviDegrees.ts';
 import { readFixture } from './FixtureIO.ts';
 import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { productTuples } from './verify-products.ts';
@@ -117,17 +118,10 @@ export function verifyLusztigCase(
     induction.inducedDegrees.map(canonicalPolynomial),
     order.map((i) => c.inducedDegrees[i]),
   );
+  const recomposed = recomposedLeviDegrees(api, induction.scalar, induction.targetCharacters);
+
   for (const [i, row] of induction.scalar.entries()) {
-    let degree = api.CyclotomicHalfPolynomial.of(new api.LaurentPolynomial([]));
-    for (const [j, multiplicity] of row.entries()) {
-      degree = degree.add(
-        api.CyclotomicHalfPolynomial.of(induction.targetCharacters[j].degree).scale(multiplicity),
-      );
-    }
-    assert.deepEqual(
-      canonicalPolynomial(degree.toRationalPolynomial()),
-      c.inducedDegrees[order[i]],
-    );
+    assert.deepEqual(canonicalPolynomial(recomposed[i]), c.inducedDegrees[order[i]]);
     assert.deepEqual(
       induction.apply(induction.sourceCharacters.map((_, j) => Number(j === i))),
       induction.scalar[i],

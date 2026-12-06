@@ -14,12 +14,12 @@ The library has no runtime dependencies.
 The package provides ES modules and TypeScript declarations with editor documentation.
 Import the complete API or choose a namespace:
 
-| Import               | Main APIs                                                                             |
-| -------------------- | ------------------------------------------------------------------------------------- |
-| `tschevie`           | Complete public API                                                                   |
-| `tschevie/coxeter`   | `Coxeter`, `allwords`, `bruhat`: roots, words and Bruhat order                        |
-| `tschevie/rootdata`  | `rootdatum`, `spets`, `directProduct`: paired lattices, forms, Frobenius and products |
-| `tschevie/unipotent` | Class and character records; Green, value and ICC tables; induction and restriction   |
+| Import               | Main APIs                                                                         |
+| -------------------- | --------------------------------------------------------------------------------- |
+| `tschevie`           | Complete public API                                                               |
+| `tschevie/coxeter`   | `Coxeter`, `allwords`, `bruhat`: roots, words and Bruhat order                    |
+| `tschevie/rootdata`  | `RootDatum`, `rootdatum`, `spets`, `directProduct`: lattices, forms and Frobenius |
+| `tschevie/unipotent` | `unipotentClasses`, `unipotentCharacters`, exact tables and Levi maps             |
 
 ## Install and run
 
@@ -57,6 +57,37 @@ The A₂ Coxeter group has order six. The GL₃ datum has ambient rank three and
 semisimple rank two. Its unipotent characters are indexed by partitions of
 three; the displayed generic degrees are polynomials in q.
 
+## Class and Springer metadata
+
+Class records provide geometric classes, component groups, closure covers and
+Springer series. Field-aware getters retain the geometric indexing while
+selecting rational classes and stable local systems over F_q:
+
+```js
+import { rootdatum, unipotentClasses } from 'tschevie';
+
+const classes = unipotentClasses(rootdatum('sl', 4), 3);
+console.log(classes.classes.length, classes.rationalClassesAt(3).length);
+console.log(
+  classes
+    .springerSeriesAt(3)
+    .map((series) => series.localSystems.length)
+    .join(', '),
+);
+console.log(classes.rationalClassCounts(3).join(', '));
+```
+
+```text
+5 7
+5, 2
+1, 1, 2, 1, 2
+```
+
+Here the five geometric classes give seven rational classes at q=3.
+These queries use class metadata independently of Green or ICC construction.
+The [class guide](docs/unipotent-data.md) explains component indices,
+characteristic branches and Frobenius descent.
+
 ## Exact tables
 
 Green functions retain their symbolic coefficients and can be specialized at a
@@ -91,8 +122,7 @@ The [ICC guide](docs/icc.md) covers transition and pairing matrices for Springer
 Harish–Chandra induction handles Frobenius-stable standard Levis; Lusztig
 induction also handles rational Levis specified by an ambient Weyl word.
 Both APIs retain the actual Levi lattices and Frobenius, and compose on certified
-factor-preserving products. For GL₃, the target
-partition order is `111, 21, 3`:
+factor-preserving products. For GL₃, the target partition order is `111, 21, 3`:
 
 ```js
 import { rootdatum, harishChandraInduction, lusztigInduction } from 'tschevie';
@@ -112,6 +142,27 @@ the (2,1)-torus and has signed coefficients. `harishChandraRestriction` and
 `lusztigRestriction` are the respective adjoints. See the
 [Levi guide](docs/harish-chandra.md) for classical and triality examples,
 root numbering, character order and nonsplit source factors.
+
+Product class, character, Green, value and ICC APIs combine supported factor
+data in tensor order. Levi maps compose on certified ordinary products with
+factor-preserving Frobenius:
+
+```js
+import { rootdatum, harishChandraInduction, lusztigInduction } from 'tschevie';
+
+const G = rootdatum('sl', 2).product(rootdatum('sl', 2));
+console.log(harishChandraInduction(G).apply([1]).join(', '));
+console.log(lusztigInduction(G, [], [0, 1]).apply([1]).join(', '));
+```
+
+```text
+1, 1, 1, 1
+1, -1, -1, 1
+```
+
+The [product guide](docs/products.md) covers factor inputs, tensor indices and
+integral product certification. The coverage tables distinguish coupled
+quotients and factor-permuting Frobenius from this composition path.
 
 ## Coverage and guides
 

@@ -17,28 +17,15 @@ import {
 } from './ClassProviders.js';
 
 /**
- * Unipotent classes for one supported root datum and a fixed characteristic.
- * A torus has the single identity class, empty partition, dimension zero and one Springer local system.
- * Split and unitary A expose Springer, closure and field-aware rational-class metadata across isogenies.
- * Ordinary split B/C/D exposes Springer, closure and field-aware rational metadata
- * in the recorded characteristic branch, including isogenies in characteristic two.
- * In odd characteristic, C includes Sp/PSp/CSp, B includes connected-center forms,
- * and D includes connected-center forms and SO. Semisimple Spin and half-spin also
- * expose Springer series, geometric records, component centers, closures and field-aware rational labels.
- * B/C/D central torus extensions use their connected central quotient for these capabilities;
- * the full input datum and ambient Frobenius remain on this class record.
- * Order-two and triality D twists retain stable geometric classes and include
- * characteristic-two Springer data. Each getter documents its available metadata.
- * Ree F4 supplies ten stable geometric classes, nineteen rational classes and seven stable Springer series through a separate integral isogeny.
- * Split F4 supplies characteristic-specific named classes, component groups, closures
- * and all generalized Springer series, including relative B2 in characteristic two.
- * Odd twisted D2 retains the factor interchange, full Spin V4 and stable local-system indices.
- * Split SO4 supplies native A1 x A1 labels and the regular C2 sign series on its coupled lattice.
- * Certified direct products take Cartesian geometric classes, tensor component indices
- * and factorwise Frobenius descent. Coupled central quotients and factor permutations
- * require separate providers and are rejected by this product path.
- * Use unipotentClasses to reuse cached records; class queries use the family
- * correspondence independently of value-table construction.
+ * Geometric unipotent classes and generalized Springer metadata for a root datum.
+ * Select a defining characteristic once, then use the field-aware getters to
+ * descend rational classes and stable local systems at compatible prime powers.
+ * Geometric component indices remain fixed when a finite field fuses classes.
+ * The original paired lattices and full ambient Frobenius stay on the record.
+ * Certified products compose factor metadata in Cartesian order; supported graph
+ * twists, central isogenies and exceptional isogenies use their family providers.
+ * Use unipotentClasses for cached records. Class and Springer queries read pure
+ * family correspondences independently of Green, ICC and actual-value matrices.
  */
 export class UnipotentClasses {
   /**
@@ -61,13 +48,14 @@ export class UnipotentClasses {
   readonly classes: readonly UnipotentClass[];
 
   /**
-   * Select geometric classes of a split datum or a supported unitary/type-D coset.
+   * Select geometric classes for supported ordinary or exceptional Frobenius data.
+   * Certified products compose factor metadata in Cartesian order.
    * characteristic is a prime, or 0 for the generic characteristic of the family.
    * In G2, specify 2 or 3 to select the corresponding bad-characteristic classes.
    * F4 uses generic good data at 0 and characteristic-specific classes and components at p=2,3.
    * A Ree isogeny selects characteristic two automatically and retains its F-twisted components.
    * Type A component groups use the prime-to-characteristic part of the center.
-   * @throws RangeError for unsupported families, isogeny forms, or characteristics.
+   * @throws RangeError for unsupported families, isogeny forms, characteristics or uncertified product factors.
    */
   constructor(
     input: RootDatum | RootDatumCoset | ReeFrobenius | RootDatumProduct,

@@ -10,6 +10,7 @@ import type { CanonicalTerm } from './canonical.ts';
 import { canonicalPolynomial } from './canonical.ts';
 import { canonicalParameter } from './CharacterParameters.ts';
 import type { FixtureAPI } from './FixtureAPI.ts';
+import { recomposedLeviDegrees } from './LeviDegrees.ts';
 import type { ComparisonCounts, MergedOracleRecord } from './FixtureTypes.ts';
 import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { productTuples } from './verify-products.ts';
@@ -142,25 +143,10 @@ export function verifyLeviData(
     table.inducedDegrees.map(canonicalPolynomial),
     order.map((i) => c.inducedDegrees[i]),
   );
-  const targetDegrees = table.targetCharacters.map((character) =>
-    api.CyclotomicHalfPolynomial.of(character.degree),
-  );
+  const recomposed = recomposedLeviDegrees(api, table.scalar, table.targetCharacters);
 
   for (const [i, row] of table.scalar.entries()) {
-    let degree = api.CyclotomicHalfPolynomial.of(new api.LaurentPolynomial([]));
-
-    // Every matrix coefficient is checked above; zero summands need no
-    // repeated conversion of high-degree target polynomials.
-    for (const [j, value] of row.entries()) {
-      if (value !== 0n) {
-        degree = degree.add(targetDegrees[j].scale(value));
-      }
-    }
-
-    assert.deepEqual(
-      canonicalPolynomial(degree.toRationalPolynomial()),
-      c.inducedDegrees[order[i]],
-    );
+    assert.deepEqual(canonicalPolynomial(recomposed[i]), c.inducedDegrees[order[i]]);
     assert.deepEqual(table.apply(table.sourceCharacters.map((_, j) => Number(i === j))), row);
   }
   const a = table.sourceCharacters.map((_, i) => BigInt((i % 3) - 1));
