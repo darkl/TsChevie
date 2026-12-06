@@ -4,8 +4,8 @@
 import type { RootDatum } from '../../rootdata/RootDatum.js';
 import type { FiniteField } from '../FiniteField.js';
 import type { ICCSeriesData } from '../green/ICCTypes.js';
-import type { SpinValueFamily } from '../classical/SpinValues.js';
-import { spinICCSeries } from '../classical/SpinICC.js';
+import type { SpinValueFamily } from '../classical/isogeny/SpinValues.js';
+import { spinICCSeries } from '../classical/springer/SpinICC.js';
 import { halfSpinTwistedConventions, spinDConventions } from './TypeDConventions.js';
 export { splitDICCCharacters, twistedDICCCharacters } from './TypeDConventions.js';
 

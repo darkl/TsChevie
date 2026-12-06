@@ -6,15 +6,15 @@ import {
   bipartitions,
   evenSignedParameters,
   type Bipartition,
-} from '../classical/ClassicalSymbols.js';
+} from '../classical/characters/ClassicalSymbols.js';
 import {
   springerSymbols,
   componentBasis,
   type ClassicalSpringerData,
   type ClassicalClass,
-} from '../classical/ClassicalSpringer.js';
+} from '../classical/springer/ClassicalSpringer.js';
 import { twistedDCharacterParameters } from './TwistedDCharacters.js';
-import { classicalClassParameter } from '../classical/ClassicalClassParameters.js';
+import { classicalClassParameter } from '../classical/springer/ClassicalClassParameters.js';
 
 interface RelativeCharacterParameter {
   readonly partitions: Bipartition;

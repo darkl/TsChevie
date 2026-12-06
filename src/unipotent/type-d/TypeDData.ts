@@ -1,13 +1,17 @@
 // Type D value inputs follow MIT Chevie.jl Symbols.jl/Families.jl/weyld.jl.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
-import type { ClassicalSpringerData } from '../classical/ClassicalSpringer.js';
+import type { ClassicalSpringerData } from '../classical/springer/ClassicalSpringer.js';
 import { type ClassicalFamilyData, bipartitionName } from '../classical/ClassicalFamily.js';
 import { twistedDCharacterData } from './TwistedDCharacters.js';
 import { twistedDSymbols } from './TwistedDSymbols.js';
-import { typeDSymbols, bipartitions, evenSignedParameters } from '../classical/ClassicalSymbols.js';
+import {
+  typeDSymbols,
+  bipartitions,
+  evenSignedParameters,
+} from '../classical/characters/ClassicalSymbols.js';
 import { evenSignedCharacterData } from './EvenSignedCharacters.js';
-import { signedCharacterData } from '../classical/SignedCharacters.js';
+import { signedCharacterData } from '../classical/characters/SignedCharacters.js';
 
 /**
  * Attach Weyl characters, Fourier bases and row labels to type D Springer data.

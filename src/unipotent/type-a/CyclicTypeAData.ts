@@ -5,7 +5,7 @@ import type { SpringerSeries, UnipotentClass } from '../UnipotentFamily.js';
 import type { Matrix } from '../../algebra/Matrix.js';
 import { gcd } from '../../algebra/Rational.js';
 import type { RootDatum } from '../../rootdata/RootDatum.js';
-import { integerPartitions } from '../classical/SymmetricCharacters.js';
+import { integerPartitions } from '../classical/characters/SymmetricCharacters.js';
 
 /** One primitive central character and its reduced symmetric-group parameters. */
 export interface CyclicTypeASeries {

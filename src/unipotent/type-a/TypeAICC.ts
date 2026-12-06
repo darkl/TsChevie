@@ -5,7 +5,7 @@ import type { LaurentPolynomial } from '../../algebra/LaurentPolynomial.js';
 import { freezeMatrix } from '../../algebra/Matrix.js';
 import { gcd, safeNumber } from '../../algebra/Rational.js';
 import { cartanmat } from '../../coxeter/CartanFamilies.js';
-import { partitionName } from '../classical/PartitionNames.js';
+import { partitionName } from '../classical/characters/PartitionNames.js';
 import { finiteField, type FiniteField } from '../FiniteField.js';
 import type { ICCSeriesData, ICCTableOptions } from '../green/ICCTypes.js';
 import type { UnipotentClasses } from '../green/UnipotentClasses.js';

@@ -7,7 +7,7 @@ import {
   integerPartitions,
   partitionCentralizer,
   symmetricCharacter,
-} from '../src/unipotent/classical/SymmetricCharacters.js';
+} from '../src/unipotent/classical/characters/SymmetricCharacters.js';
 import { canonicalPolynomial } from './fixtures/canonical.mjs';
 import * as api from '../src/index.js';
 import { verifyLusztigCase, verifyLusztigInventory } from './fixtures/verify-lusztig-a.mjs';

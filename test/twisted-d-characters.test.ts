@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
 import * as weyl from '../src/unipotent/type-d/TwistedDCharacters.js';
-import * as signed from '../src/unipotent/classical/SignedCharacters.js';
+import * as signed from '../src/unipotent/classical/characters/SignedCharacters.js';
 import * as symbols from '../src/unipotent/type-d/TwistedDSymbols.js';
 import { canonicalPolynomial } from './fixtures/canonical.mjs';
 import { polynomialCombination } from '../src/unipotent/green/GreenKernel.js';

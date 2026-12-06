@@ -9,7 +9,8 @@ organize source ownership; applications import the public entry points.
 
 `src/unipotent` keeps its barrel, shared family/character contracts, standalone
 character entry points and finite-field validation at the root. Seven sibling
-folders contain the mathematical implementations, one level deep:
+folders contain the mathematical implementations. Cohesive classical, Levi and
+triality clusters use one additional level:
 
 | Folder        | Responsibility                                                                                 | Representative modules                                                         |
 | ------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
@@ -25,6 +26,23 @@ Family-specific Levi providers stay with the common Levi operations, and use
 family catalogs and root-frame helpers through explicit imports. Shared
 symbol/Spin code serves several classical forms; it is grouped by that shared
 mathematical role.
+
+## Dependency clusters
+
+`classical/characters` contains partitions, symbols and character formulas;
+`classical/springer` contains Springer and ICC machinery;
+`classical/isogeny` contains Spin, half-spin, Clifford and central-form data.
+The classical family, B/C provider and shared metadata stay at the classical root.
+
+`levi/harish-chandra` contains the actual-series induction maps;
+`levi/lusztig` contains rational Levi and preferred-extension/Fourier machinery.
+`levi/shared` contains the embedded-lattice helpers, relative character bases,
+block cycles and Schur operations used by both. For example, rational block
+cycles also support triality Harish–Chandra maps, so they remain shared.
+
+`type-d/triality` groups the four triality character, descent, provider and
+standalone catalog modules. General type-D modules retain their existing roles.
+All groups contain several implementations rather than single-file wrappers.
 
 ## Capability and arithmetic boundaries
 

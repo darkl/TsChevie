@@ -5,7 +5,7 @@ import { freezeMatrix } from '../../algebra/Matrix.js';
 import { gcd, safeNumber } from '../../algebra/Rational.js';
 import { cartanmat } from '../../coxeter/CartanFamilies.js';
 import type { RootDatum } from '../../rootdata/RootDatum.js';
-import { classicalClosureCovers } from '../classical/ClassicalClassParameters.js';
+import { classicalClosureCovers } from '../classical/springer/ClassicalClassParameters.js';
 import {
   cyclicTypeAComponentNames,
   cyclicTypeALevi,

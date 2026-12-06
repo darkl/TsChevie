@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
-import * as triality from '../src/unipotent/type-d/TrialityCharacters.js';
+import * as triality from '../src/unipotent/type-d/triality/TrialityCharacters.js';
 import * as springer from '../src/unipotent/green/SpringerGreen.js';
 import { identity, multiply } from '../src/algebra/Matrix.js';
 import { canonicalPolynomial } from './fixtures/canonical.mjs';

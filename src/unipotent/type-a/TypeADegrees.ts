@@ -4,7 +4,7 @@
 import { LaurentPolynomial, ONE, q } from '../../algebra/LaurentPolynomial.js';
 import { Rational } from '../../algebra/Rational.js';
 import type { ValuePolynomial } from '../../algebra/RationalLaurentPolynomial.js';
-import { partitionStatistic } from '../classical/SymmetricCharacters.js';
+import { partitionStatistic } from '../classical/characters/SymmetricCharacters.js';
 
 /** The smallest and largest exponents of the type-A hook-degree polynomial. */
 export interface TypeADegreeBounds {

@@ -12,8 +12,12 @@ import {
   type UnipotentClassMetadata,
 } from '../UnipotentFamily.js';
 import type { FiniteField } from '../FiniteField.js';
-import type { ClassicalSpringerData, ClassicalClass } from './ClassicalSpringer.js';
-import { classicalFourier, type Bipartition, type ClassicalSymbol } from './ClassicalSymbols.js';
+import type { ClassicalSpringerData, ClassicalClass } from './springer/ClassicalSpringer.js';
+import {
+  classicalFourier,
+  type Bipartition,
+  type ClassicalSymbol,
+} from './characters/ClassicalSymbols.js';
 import type { WeylCharacterData } from '../green/GreenKernel.js';
 import { springerGreenBlock } from '../green/SpringerGreen.js';
 import { polynomialCombination, transformGreenRows } from '../green/GreenKernel.js';

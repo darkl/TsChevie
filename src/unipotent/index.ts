@@ -37,8 +37,8 @@ export type { Cyclotomic3Input } from '../algebra/Cyclotomic3.js';
 export { CyclotomicLaurentPolynomial } from '../algebra/CyclotomicLaurentPolynomial.js';
 export type { CyclotomicPolynomialInput } from '../algebra/CyclotomicLaurentPolynomial.js';
 
-export { ClassicalSymbol } from './classical/ClassicalSymbols.js';
-export type { Bipartition, SymbolRows } from './classical/ClassicalSymbols.js';
+export { ClassicalSymbol } from './classical/characters/ClassicalSymbols.js';
+export type { Bipartition, SymbolRows } from './classical/characters/ClassicalSymbols.js';
 
 export { UnipotentCharacters, unipotentCharacters } from './UnipotentCharacters.js';
 export { ExactUnipotentCharacters } from './ExactUnipotentCharacters.js';
@@ -98,19 +98,19 @@ export {
   HarishChandraTable,
   harishChandraInduction,
   harishChandraRestriction,
-} from './levi/HarishChandra.js';
+} from './levi/harish-chandra/HarishChandra.js';
 export type {
   HarishChandraInput,
   HarishChandraDirection,
   HarishChandraMatrix,
   HarishChandraCharacter,
-} from './levi/HarishChandraTypes.js';
+} from './levi/harish-chandra/HarishChandraTypes.js';
 
-export { LusztigTable, lusztigInduction, lusztigRestriction } from './levi/Lusztig.js';
+export { LusztigTable, lusztigInduction, lusztigRestriction } from './levi/lusztig/Lusztig.js';
 export type {
   LusztigInput,
   LusztigDirection,
   LusztigMatrix,
   LusztigCharacter,
   RationalLeviFactor,
-} from './levi/LusztigTypes.js';
+} from './levi/lusztig/LusztigTypes.js';

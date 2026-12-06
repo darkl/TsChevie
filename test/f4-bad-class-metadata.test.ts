@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
-import * as weyl from '../src/unipotent/classical/SignedCharacters.js';
+import * as weyl from '../src/unipotent/classical/characters/SignedCharacters.js';
 import * as green from '../src/unipotent/green/SpringerGreen.js';
-import * as icc from '../src/unipotent/classical/SpinICC.js';
+import * as icc from '../src/unipotent/classical/springer/SpinICC.js';
 import { F4UnipotentFamily } from '../src/unipotent/exceptional/F4Provider.js';
 import {
   verifyF4BadClassCase,

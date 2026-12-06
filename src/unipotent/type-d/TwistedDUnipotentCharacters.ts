@@ -6,15 +6,15 @@ import { ZERO, type LaurentPolynomial } from '../../algebra/LaurentPolynomial.js
 import { freezeMatrix } from '../../algebra/Matrix.js';
 import { cartanmat } from '../../coxeter/CartanFamilies.js';
 import type { RootDatum } from '../../rootdata/RootDatum.js';
-import { bipartitions } from '../classical/ClassicalSymbols.js';
+import { bipartitions } from '../classical/characters/ClassicalSymbols.js';
 import {
   fourierFamilyDegrees,
   mapSeriesLevi,
   symbolEigenvalue,
   symbolFamilyLabel,
   twistedEvenSignedFakeDegrees,
-} from '../classical/ClassicalCharacterData.js';
-import { partitionName } from '../classical/PartitionNames.js';
+} from '../classical/characters/ClassicalCharacterData.js';
+import { partitionName } from '../classical/characters/PartitionNames.js';
 import { twistedDCharacterBasis } from './TwistedDSymbols.js';
 import type {
   SymbolCharacterParameter,

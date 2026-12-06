@@ -1,9 +1,9 @@
 // Jean Michel & Goetz Pfeiffer (C) 1994-2012 (upstream weylbc notice).
 // B/C data follow MIT Chevie.jl. Copyright (c) 2025 Jean Michel and contributors.
-import type { ClassicalSpringerData } from './ClassicalSpringer.js';
+import type { ClassicalSpringerData } from './springer/ClassicalSpringer.js';
 import { type ClassicalFamilyData, bipartitionName } from './ClassicalFamily.js';
-import { bipartitions, classicalSymbols } from './ClassicalSymbols.js';
-import { signedCharacterData } from './SignedCharacters.js';
+import { bipartitions, classicalSymbols } from './characters/ClassicalSymbols.js';
+import { signedCharacterData } from './characters/SignedCharacters.js';
 
 /**
  * Attach signed Weyl characters, unipotent symbols and Fourier-series indices to

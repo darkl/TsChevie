@@ -1,7 +1,7 @@
 // Cyclic type-A Springer conventions follow MIT Chevie.jl Ucl.jl, weyla.jl and weyl2a.jl.
 // Frank Luebeck & Jean Michel (C) 1992--2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
-import { partitionName } from '../classical/PartitionNames.js';
+import { partitionName } from '../classical/characters/PartitionNames.js';
 import {
   cyclicTypeAComponentNames,
   cyclicTypeACenter,
@@ -26,7 +26,10 @@ import {
   type UnipotentValueProvider,
   type UnipotentClass,
 } from '../UnipotentFamily.js';
-import { integerPartitions, partitionStatistic } from '../classical/SymmetricCharacters.js';
+import {
+  integerPartitions,
+  partitionStatistic,
+} from '../classical/characters/SymmetricCharacters.js';
 import { typeAValueData } from './TypeAValues.js';
 
 /** Family operations for a common cyclic-component assembly, with a formal field variable. */

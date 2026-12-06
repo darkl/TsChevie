@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
-import { classicalSpringerData } from '../src/unipotent/classical/ClassicalSpringer.js';
-import { spinBComponents } from '../src/unipotent/classical/SpinBComponents.js';
-import { spinBSpringerSeries } from '../src/unipotent/classical/SpinSpringer.js';
+import { classicalSpringerData } from '../src/unipotent/classical/springer/ClassicalSpringer.js';
+import { spinBComponents } from '../src/unipotent/classical/isogeny/SpinBComponents.js';
+import { spinBSpringerSeries } from '../src/unipotent/classical/springer/SpinSpringer.js';
 
 const fixture = JSON.parse(
   readFileSync(new URL('./fixtures/oracles/spin-b-values.json', import.meta.url), 'utf8'),

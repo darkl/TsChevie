@@ -7,14 +7,16 @@ vi.mock('../src/unipotent/green/GreenKernel.js', async (original) => ({
     throw new Error('Class metadata requested Green factorization');
   },
 }));
-vi.mock('../src/unipotent/classical/SignedCharacters.js', async (original) => ({
-  ...(await original<typeof import('../src/unipotent/classical/SignedCharacters.js')>()),
+vi.mock('../src/unipotent/classical/characters/SignedCharacters.js', async (original) => ({
+  ...(await original<typeof import('../src/unipotent/classical/characters/SignedCharacters.js')>()),
   signedCharacterData: () => {
     throw new Error('Class metadata requested a Weyl character table');
   },
 }));
-vi.mock('../src/unipotent/classical/SymmetricCharacters.js', async (original) => ({
-  ...(await original<typeof import('../src/unipotent/classical/SymmetricCharacters.js')>()),
+vi.mock('../src/unipotent/classical/characters/SymmetricCharacters.js', async (original) => ({
+  ...(await original<
+    typeof import('../src/unipotent/classical/characters/SymmetricCharacters.js')
+  >()),
   symmetricCharacterData: () => {
     throw new Error('Character metadata requested a Weyl character table');
   },

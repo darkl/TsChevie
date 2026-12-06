@@ -4,7 +4,7 @@ import { CyclotomicHalfPolynomial } from '../algebra/CyclotomicHalfPolynomial.js
 import type { Matrix } from '../algebra/Matrix.js';
 import { SquareRootLaurentPolynomial } from '../algebra/SquareRootLaurentPolynomial.js';
 import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';
-import type { Bipartition, ClassicalSymbol } from './classical/ClassicalSymbols.js';
+import type { Bipartition, ClassicalSymbol } from './classical/characters/ClassicalSymbols.js';
 import type { FiniteField } from './FiniteField.js';
 
 /** Frobenius action on a full geometric component group and its twisted conjugacy classes. */

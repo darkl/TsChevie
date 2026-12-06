@@ -6,8 +6,8 @@ import {
   bipartitions,
   classicalSymbols,
   classicalFourier,
-} from '../src/unipotent/classical/ClassicalSymbols.js';
-import { signedCharacterData } from '../src/unipotent/classical/SignedCharacters.js';
+} from '../src/unipotent/classical/characters/ClassicalSymbols.js';
+import { signedCharacterData } from '../src/unipotent/classical/characters/SignedCharacters.js';
 import { Rational } from '../src/algebra/Rational.js';
 
 describe('rank-generic classical symbols and signed partitions', () => {

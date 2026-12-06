@@ -3,7 +3,7 @@ import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
 import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import * as classical from '../src/unipotent/classical/ClassicalFamily.js';
-import { SpinValues } from '../src/unipotent/classical/SpinValues.js';
+import { SpinValues } from '../src/unipotent/classical/isogeny/SpinValues.js';
 import { canonicalPolynomial } from './fixtures/canonical.mjs';
 import {
   representativeICCDCases,

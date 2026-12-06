@@ -2,14 +2,17 @@
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { ONE, q, type LaurentPolynomial } from '../../algebra/LaurentPolynomial.js';
-import { evenSignedParameters, type EvenSignedParameter } from '../classical/ClassicalSymbols.js';
-import { signedCharacter } from '../classical/SignedCharacters.js';
+import {
+  evenSignedParameters,
+  type EvenSignedParameter,
+} from '../classical/characters/ClassicalSymbols.js';
+import { signedCharacter } from '../classical/characters/SignedCharacters.js';
 import {
   factorial,
   partitionCentralizer,
   symmetricCharacter,
-} from '../classical/SymmetricCharacters.js';
-export { evenSignedParameters } from '../classical/ClassicalSymbols.js';
+} from '../classical/characters/SymmetricCharacters.js';
+export { evenSignedParameters } from '../classical/characters/ClassicalSymbols.js';
 /**
  * Evaluate a W(D_n) irreducible on an even signed cycle type. Equal bipartitions
  * retain their constituent index. On split all-even positive classes, the

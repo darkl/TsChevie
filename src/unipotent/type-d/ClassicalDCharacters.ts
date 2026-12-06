@@ -7,16 +7,20 @@ import { freezeMatrix } from '../../algebra/Matrix.js';
 import { cartanmat } from '../../coxeter/CartanFamilies.js';
 import type { RootDatum } from '../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../rootdata/RootDatumCoset.js';
-import { bipartitions, evenSignedParameters, typeDSymbols } from '../classical/ClassicalSymbols.js';
+import {
+  bipartitions,
+  evenSignedParameters,
+  typeDSymbols,
+} from '../classical/characters/ClassicalSymbols.js';
 import {
   evenSignedFakeDegrees,
   mapSeriesLevi,
   symbolEigenvalue,
   symbolFamilyDegrees,
-} from '../classical/ClassicalCharacterData.js';
-import { TrialityUnipotentCharacterProvider } from './TrialityUnipotentCharacters.js';
+} from '../classical/characters/ClassicalCharacterData.js';
+import { TrialityUnipotentCharacterProvider } from './triality/TrialityUnipotentCharacters.js';
 import { TwistedDUnipotentCharacterProvider } from './TwistedDUnipotentCharacters.js';
-import { partitionName } from '../classical/PartitionNames.js';
+import { partitionName } from '../classical/characters/PartitionNames.js';
 import type {
   SymbolCharacterParameter,
   HarishChandraCharacterParameter,

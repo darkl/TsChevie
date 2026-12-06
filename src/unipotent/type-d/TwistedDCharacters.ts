@@ -7,10 +7,10 @@ import {
   comparePartitions,
   symbolFromBipartition,
   type Bipartition,
-} from '../classical/ClassicalSymbols.js';
+} from '../classical/characters/ClassicalSymbols.js';
 import type { WeylCharacterData } from '../green/GreenKernel.js';
-import { signedCharacter } from '../classical/SignedCharacters.js';
-import { factorial, partitionCentralizer } from '../classical/SymmetricCharacters.js';
+import { signedCharacter } from '../classical/characters/SignedCharacters.js';
+import { factorial, partitionCentralizer } from '../classical/characters/SymmetricCharacters.js';
 
 interface TwistedDCharacterData extends WeylCharacterData {
   readonly characterParameters: readonly Bipartition[];

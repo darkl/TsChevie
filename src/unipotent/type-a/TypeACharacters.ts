@@ -2,7 +2,7 @@
 // Families.jl and weyla.jl. Jean Michel & Goetz Pfeiffer (C) 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 // Generic degrees are computed independently from the type A hook formula.
-import { partitionName } from '../classical/PartitionNames.js';
+import { partitionName } from '../classical/characters/PartitionNames.js';
 import { typeADegreeBounds, typeAHookProduct } from './TypeADegrees.js';
 import { typeAOrderProduct } from './TypeAProducts.js';
 import { q } from '../../algebra/LaurentPolynomial.js';
@@ -10,7 +10,7 @@ import { freezeMatrix } from '../../algebra/Matrix.js';
 import { Rational } from '../../algebra/Rational.js';
 import { cartanmat } from '../../coxeter/CartanFamilies.js';
 import type { RootDatum } from '../../rootdata/RootDatum.js';
-import { integerPartitions } from '../classical/SymmetricCharacters.js';
+import { integerPartitions } from '../classical/characters/SymmetricCharacters.js';
 import type {
   PartitionCharacterParameter,
   RootOfUnity,

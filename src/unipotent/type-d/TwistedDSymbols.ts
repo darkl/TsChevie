@@ -7,7 +7,7 @@ import {
   ClassicalSymbol,
   symbolFromBipartition,
   type SymbolRows,
-} from '../classical/ClassicalSymbols.js';
+} from '../classical/characters/ClassicalSymbols.js';
 import { twistedDCharacterParameters } from './TwistedDCharacters.js';
 
 /** One similarity family, retaining the established actual/almost Fourier order. */

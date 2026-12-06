@@ -1,7 +1,7 @@
 // W(D_n) class-word conventions follow MIT Chevie.jl tbl/weyld.jl.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
-import type { EvenSignedParameter } from '../classical/ClassicalSymbols.js';
+import type { EvenSignedParameter } from '../classical/characters/ClassicalSymbols.js';
 
 /**
  * Minimal signed-cycle representative in zero-based D-fork numbering. Split

@@ -1,4 +1,4 @@
-import type { Bipartition, ClassicalSymbol } from './classical/ClassicalSymbols.js';
+import type { Bipartition, ClassicalSymbol } from './classical/characters/ClassicalSymbols.js';
 import type { Matrix } from '../algebra/Matrix.js';
 import type { Rational } from '../algebra/Rational.js';
 import type { ValuePolynomial } from '../algebra/RationalLaurentPolynomial.js';

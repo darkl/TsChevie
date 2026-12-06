@@ -4,13 +4,13 @@ import * as api from '../src/index.js';
 import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import * as icc from '../src/unipotent/green/ICCTable.js';
 import { blockDiagonal, identity, multiply } from '../src/algebra/Matrix.js';
-import { classicalRelativeCharacter } from '../src/unipotent/levi/ClassicalLeviCharacters.js';
-import { signedCharacter } from '../src/unipotent/classical/SignedCharacters.js';
+import { classicalRelativeCharacter } from '../src/unipotent/levi/shared/ClassicalLeviCharacters.js';
+import { signedCharacter } from '../src/unipotent/classical/characters/SignedCharacters.js';
 import {
   integerPartitions,
   partitionCentralizer,
   symmetricCharacter,
-} from '../src/unipotent/classical/SymmetricCharacters.js';
+} from '../src/unipotent/classical/characters/SymmetricCharacters.js';
 import { canonicalPolynomial } from './fixtures/canonical.mjs';
 import { verifyBCLusztigCase, verifyBCLusztigInventory } from './fixtures/verify-lusztig-bc.mjs';
 const fixture = JSON.parse(

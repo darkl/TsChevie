@@ -1,17 +1,17 @@
 // Jean Michel & Goetz Pfeiffer (C) 1994-2012 (upstream weylbc notice).
 // B/C data follow MIT Chevie.jl. Copyright (c) 2025 Jean Michel and contributors.
-import { classicalICCSeries } from './ClassicalICC.js';
+import { classicalICCSeries } from './springer/ClassicalICC.js';
 import type { ICCSeriesData } from '../green/ICCTypes.js';
 import type { FiniteField } from '../FiniteField.js';
-import { spinIsogeny } from './OrthogonalIsogeny.js';
-import { SpinUnipotentFamily } from './SpinProvider.js';
+import { spinIsogeny } from './isogeny/OrthogonalIsogeny.js';
+import { SpinUnipotentFamily } from './isogeny/SpinProvider.js';
 import type { UnipotentFamily } from '../UnipotentFamily.js';
 import { cartanmat } from '../../coxeter/CartanFamilies.js';
 import { classicalMetadata } from './ClassicalMetadata.js';
 import type { RootDatum } from '../../rootdata/RootDatum.js';
 import { ClassicalUnipotentFamily } from './ClassicalFamily.js';
 import { classicalBCFamilyData } from './ClassicalBCData.js';
-import { classicalSpringerData } from './ClassicalSpringer.js';
+import { classicalSpringerData } from './springer/ClassicalSpringer.js';
 
 /**
  * Rank-general split B/C metadata and values with characteristic-specific Springer inputs.

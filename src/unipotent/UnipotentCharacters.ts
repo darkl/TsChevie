@@ -8,7 +8,7 @@ import { ReeFrobenius } from '../rootdata/ReeFrobenius.js';
 import { f4UnipotentCharacterProvider } from './exceptional/F4UnipotentCharacters.js';
 import { Coxeter } from '../coxeter/Coxeter.js';
 import { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
-import { classicalBCCharacterProvider } from './classical/ClassicalBCCharacters.js';
+import { classicalBCCharacterProvider } from './classical/characters/ClassicalBCCharacters.js';
 import { classicalDCharacterProvider } from './type-d/ClassicalDCharacters.js';
 import { typeACharacterProvider } from './type-a/UnitaryCharacters.js';
 import { RootDatum } from '../rootdata/RootDatum.js';

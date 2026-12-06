@@ -7,7 +7,10 @@ import { Rational } from '../../algebra/Rational.js';
 import { cartanmat } from '../../coxeter/CartanFamilies.js';
 import type { RootDatum } from '../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../rootdata/RootDatumCoset.js';
-import { fourierFamilyDegrees, mapSeriesLevi } from '../classical/ClassicalCharacterData.js';
+import {
+  fourierFamilyDegrees,
+  mapSeriesLevi,
+} from '../classical/characters/ClassicalCharacterData.js';
 import { f4FakeDegrees, f4WeylCharacterNames } from './F4Characters.js';
 import type {
   HarishChandraCharacterParameter,

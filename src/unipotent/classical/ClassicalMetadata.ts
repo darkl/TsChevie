@@ -2,13 +2,16 @@
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { freezeMatrix, type Matrix } from '../../algebra/Matrix.js';
 import type { RootDatum } from '../../rootdata/RootDatum.js';
-import type { ClassicalSpringerData, ClassicalSpringerSeries } from './ClassicalSpringer.js';
+import type {
+  ClassicalSpringerData,
+  ClassicalSpringerSeries,
+} from './springer/ClassicalSpringer.js';
 import type {
   UnipotentClassMetadata,
   CentralCharacterValue,
   SpringerSeries,
 } from '../UnipotentFamily.js';
-import { classicalClosureCovers } from './ClassicalClassParameters.js';
+import { classicalClosureCovers } from './springer/ClassicalClassParameters.js';
 
 /** Attach full-lattice Levi indices and closure data without constructing Weyl character tables. */
 export function classicalMetadata(

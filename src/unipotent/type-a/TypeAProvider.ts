@@ -1,14 +1,17 @@
 // Type A Green and unipotent conventions follow Chevie.jl src/Ucl.jl and
 // src/tbl/weyla.jl (MIT), Copyright (c) 2025 Jean Michel and contributors.
 import { cyclicTypeAFamily, type CyclicTypeAConventions } from './CyclicTypeAValues.js';
-import { partitionName } from '../classical/PartitionNames.js';
+import { partitionName } from '../classical/characters/PartitionNames.js';
 import { cyclicTypeACenter, cyclicTypeAComponentNames } from './CyclicTypeAData.js';
 import { typeAClassMetadata } from './TypeAClassMetadata.js';
 import { gcd, safeNumber } from '../../algebra/Rational.js';
 import type { LaurentPolynomial } from '../../algebra/LaurentPolynomial.js';
 import type { Matrix } from '../../algebra/Matrix.js';
 import type { RootDatum } from '../../rootdata/RootDatum.js';
-import { integerPartitions, partitionStatistic } from '../classical/SymmetricCharacters.js';
+import {
+  integerPartitions,
+  partitionStatistic,
+} from '../classical/characters/SymmetricCharacters.js';
 import { typeAValueData } from './TypeAValues.js';
 import { TypeARankOneValues } from './TypeARankOneValues.js';
 import {

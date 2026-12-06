@@ -6,7 +6,7 @@ import {
   integerPartitions,
   partitionCentralizer,
   symmetricCharacter,
-} from '../src/unipotent/classical/SymmetricCharacters.js';
+} from '../src/unipotent/classical/characters/SymmetricCharacters.js';
 import * as api from '../src/index.js';
 import {
   verifyHarishChandraCase,

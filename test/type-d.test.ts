@@ -8,7 +8,10 @@ import {
   evenSignedCharacterData,
   evenSignedParameters,
 } from '../src/unipotent/type-d/EvenSignedCharacters.js';
-import { typeDSymbols, classicalFourier } from '../src/unipotent/classical/ClassicalSymbols.js';
+import {
+  typeDSymbols,
+  classicalFourier,
+} from '../src/unipotent/classical/characters/ClassicalSymbols.js';
 import { Rational } from '../src/algebra/Rational.js';
 
 it.each([

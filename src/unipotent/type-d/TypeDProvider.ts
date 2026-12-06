@@ -1,25 +1,25 @@
 // Type D data follow MIT Chevie.jl Symbols.jl, Families.jl and tbl/weyld.jl.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
-import { classicalICCSeries, signedICCCharacters } from '../classical/ClassicalICC.js';
+import { classicalICCSeries, signedICCCharacters } from '../classical/springer/ClassicalICC.js';
 import { splitDICCCharacters, twistedDICCCharacters } from './TypeDConventions.js';
 import type { ICCSeriesData } from '../green/ICCTypes.js';
 import type { FiniteField } from '../FiniteField.js';
 import { centralTorusQuotient } from '../green/CentralTorusQuotient.js';
-import { TrialityUnipotentFamily } from './TrialityProvider.js';
-import { preservesHalfSpinKernel } from '../classical/HalfSpinData.js';
-import { SpinUnipotentFamily } from '../classical/SpinProvider.js';
+import { TrialityUnipotentFamily } from './triality/TrialityProvider.js';
+import { preservesHalfSpinKernel } from '../classical/isogeny/HalfSpinData.js';
+import { SpinUnipotentFamily } from '../classical/isogeny/SpinProvider.js';
 import { validateTypeDTwist } from './TypeDTwist.js';
 import type { UnipotentFamily } from '../UnipotentFamily.js';
 import { cartanmat } from '../../coxeter/CartanFamilies.js';
 import { classicalMetadata } from '../classical/ClassicalMetadata.js';
 import type { RootDatumCoset } from '../../rootdata/RootDatumCoset.js';
-import { isSpecialOrthogonal, spinIsogeny } from '../classical/OrthogonalIsogeny.js';
+import { isSpecialOrthogonal, spinIsogeny } from '../classical/isogeny/OrthogonalIsogeny.js';
 import type { RootDatum } from '../../rootdata/RootDatum.js';
 import { ClassicalUnipotentFamily } from '../classical/ClassicalFamily.js';
 import { typeDFamilyData } from './TypeDData.js';
 import { typeDSpringerData } from './TypeDSpringer.js';
-import type { ClassicalSpringerSeries } from '../classical/ClassicalSpringer.js';
+import type { ClassicalSpringerSeries } from '../classical/springer/ClassicalSpringer.js';
 
 /**
  * Rank-general split and order-two D inputs for class metadata and the shared Green kernel.

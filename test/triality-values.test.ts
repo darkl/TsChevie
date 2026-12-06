@@ -4,7 +4,7 @@ import * as api from '../src/index.js';
 import {
   trialityCharacterData,
   trialityFourier,
-} from '../src/unipotent/type-d/TrialityCharacters.js';
+} from '../src/unipotent/type-d/triality/TrialityCharacters.js';
 import { canonicalHalfPolynomial } from './fixtures/verify-symplectic-values.mjs';
 import {
   verifyTrialityCase,

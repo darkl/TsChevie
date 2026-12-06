@@ -9,15 +9,15 @@ import { CyclotomicHalfPolynomial } from '../../algebra/CyclotomicHalfPolynomial
 import { Cyclotomic3 } from '../../algebra/Cyclotomic3.js';
 import { CyclotomicLaurentPolynomial } from '../../algebra/CyclotomicLaurentPolynomial.js';
 import type { RootDatum } from '../../rootdata/RootDatum.js';
-import { iccFieldBranch } from '../classical/ClassicalICC.js';
+import { iccFieldBranch } from '../classical/springer/ClassicalICC.js';
 import { f4CharacterData } from './F4Characters.js';
 import { f4ComponentCharacters, f4ComponentTerms } from './F4Components.js';
 import { f4UnipotentCharacterData } from './F4UnipotentCharacters.js';
 import type { FiniteField } from '../FiniteField.js';
 import { transformRows, type WeylCharacterData } from '../green/GreenKernel.js';
-import { partitionName } from '../classical/PartitionNames.js';
+import { partitionName } from '../classical/characters/PartitionNames.js';
 import type { ICCSeriesData } from '../green/ICCTypes.js';
-import { signedCharacterData } from '../classical/SignedCharacters.js';
+import { signedCharacterData } from '../classical/characters/SignedCharacters.js';
 import { springerGreenBlock, type SpringerGreenInput } from '../green/SpringerGreen.js';
 import { springerICCBlock } from '../green/SpringerICC.js';
 import {

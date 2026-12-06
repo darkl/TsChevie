@@ -3,8 +3,8 @@ import { expect, it, vi } from 'vitest';
 import * as green from '../src/unipotent/green/GreenKernel.js';
 import * as icc from '../src/unipotent/green/ICCTable.js';
 import { blockDiagonal, identity, multiply } from '../src/algebra/Matrix.js';
-import { symbolBipartition } from '../src/unipotent/levi/ClassicalLeviCharacters.js';
-import { evenSignedParameters } from '../src/unipotent/classical/ClassicalSymbols.js';
+import { symbolBipartition } from '../src/unipotent/levi/shared/ClassicalLeviCharacters.js';
+import { evenSignedParameters } from '../src/unipotent/classical/characters/ClassicalSymbols.js';
 import {
   evenSignedClassWord,
   evenSignedImageWord,

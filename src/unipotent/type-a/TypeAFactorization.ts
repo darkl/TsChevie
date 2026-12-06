@@ -12,7 +12,7 @@ import {
   partitionStatistic,
   symmetricCharacterData,
   type SymmetricCharacterData,
-} from '../classical/SymmetricCharacters.js';
+} from '../classical/characters/SymmetricCharacters.js';
 import { typeAOrderProduct } from './TypeAProducts.js';
 
 export type TypeAPolynomialMatrix = readonly (readonly LaurentPolynomial[])[];

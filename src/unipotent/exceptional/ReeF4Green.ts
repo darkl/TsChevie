@@ -7,7 +7,7 @@ import type { ValuePolynomial } from '../../algebra/RationalLaurentPolynomial.js
 import { CyclotomicHalfPolynomial } from '../../algebra/CyclotomicHalfPolynomial.js';
 import { CyclotomicNumber } from '../../algebra/CyclotomicNumber.js';
 import type { ReeFrobenius } from '../../rootdata/ReeFrobenius.js';
-import { iccFieldBranch, iccRelativeFrobenius } from '../classical/ClassicalICC.js';
+import { iccFieldBranch, iccRelativeFrobenius } from '../classical/springer/ClassicalICC.js';
 import { f4ComponentCharacters, f4ComponentTerms } from './F4Components.js';
 import type { FiniteField } from '../FiniteField.js';
 import { transformGreenRows } from '../green/GreenKernel.js';

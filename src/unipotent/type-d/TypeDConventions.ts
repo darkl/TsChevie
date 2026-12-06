@@ -7,18 +7,18 @@ import type {
   SpinSpringerInput,
   SpinICCLabels,
   SpinICCConventions,
-} from '../classical/SpinSpringerCatalog.js';
-import type { SpinSpringerSeries } from '../classical/SpinSpringer.js';
+} from '../classical/springer/SpinSpringerCatalog.js';
+import type { SpinSpringerSeries } from '../classical/springer/SpinSpringer.js';
 import type { CentralCharacterValue } from '../UnipotentFamily.js';
-import type { SpinPhase } from '../classical/SpinComponents.js';
-import { evenSignedParameters } from '../classical/ClassicalSymbols.js';
+import type { SpinPhase } from '../classical/isogeny/SpinComponents.js';
+import { evenSignedParameters } from '../classical/characters/ClassicalSymbols.js';
 import { twistedDCharacterParameters } from './TwistedDCharacters.js';
-import { partitionName } from '../classical/PartitionNames.js';
+import { partitionName } from '../classical/characters/PartitionNames.js';
 import {
   iccRelativeFrobenius,
   signedICCCharacters,
   type ICCCharacterLabels,
-} from '../classical/ClassicalICC.js';
+} from '../classical/springer/ClassicalICC.js';
 
 /** Source split-D Weyl-character order, retaining both periodic + and - constituents. */
 export function splitDICCCharacters(rank: number): ICCCharacterLabels {

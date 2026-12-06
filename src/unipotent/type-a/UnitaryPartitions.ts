@@ -1,9 +1,9 @@
 // MIT Chevie.jl tbl/weyl2a.jl and Symbols.jl conventions.
 // Frank Luebeck & Jean Michel (C) 1992--2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
-import { partitionName } from '../classical/PartitionNames.js';
+import { partitionName } from '../classical/characters/PartitionNames.js';
 import { freezeMatrix } from '../../algebra/Matrix.js';
-import type { Bipartition } from '../classical/ClassicalSymbols.js';
+import type { Bipartition } from '../classical/characters/ClassicalSymbols.js';
 
 /** A triangular 2-core and its normalized relative Weyl-group bipartition. */
 export interface UnitaryPartitionData {

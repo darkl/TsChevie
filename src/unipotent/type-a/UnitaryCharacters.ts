@@ -6,7 +6,7 @@ import { Rational } from '../../algebra/Rational.js';
 import { cartanmat } from '../../coxeter/CartanFamilies.js';
 import type { RootDatum } from '../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../rootdata/RootDatumCoset.js';
-import { bipartitions, type Bipartition } from '../classical/ClassicalSymbols.js';
+import { bipartitions, type Bipartition } from '../classical/characters/ClassicalSymbols.js';
 import { typeAEnnola } from './TypeADegrees.js';
 import { TypeACharacterProvider } from './TypeACharacters.js';
 import { typeAFrobeniusAction } from './TypeAFrobenius.js';
