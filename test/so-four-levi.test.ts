@@ -73,13 +73,13 @@ it('builds coupled SO4 maps without Green matrices or integral factor decomposit
   }
 });
 
-it('preserves the distinct factor-permuting D2 boundary and validates input words', () => {
+it('validates input words and the single-root twisted D2 boundary', () => {
   const group = api.rootdatum('so', 4);
-  expect(() => api.harishChandraInduction(api.rootdatum('so-', 4))).toThrow(
-    /factor-permuting|root-fixing/,
+  expect(() => api.harishChandraInduction(api.rootdatum('so-', 4), [0])).toThrow(
+    /Frobenius-stable|normalize/,
   );
-  expect(() => api.lusztigInduction(api.rootdatum('so-', 4))).toThrow(
-    /factor-permuting|root-fixing/,
+  expect(() => api.lusztigInduction(api.rootdatum('so-', 4), [0])).toThrow(
+    /Frobenius-stable|normalize/,
   );
   expect(() => api.harishChandraInduction(group, [2])).toThrow(/Levi indices/);
   expect(() => api.harishChandraInduction(group, [0, 0])).toThrow(/distinct/);

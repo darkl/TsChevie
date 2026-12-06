@@ -1,6 +1,7 @@
 // Levi Frobenius conventions follow MIT Chevie.jl Lusztig.jl and Cosets.jl.
 // Jean Michel & Goetz Pfeiffer (C) 1994-2012.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import { hasTwistedD2Action } from '../../type-d/so4/TwistedD2Datum.js';
 import { isCoupledSO4 } from '../../type-d/so4/SO4Datum.js';
 import { identity, multiply } from '../../../algebra/Matrix.js';
 import { Coxeter } from '../../../coxeter/Coxeter.js';
@@ -73,8 +74,12 @@ export function rationalLeviCoset(
   return new RootDatumCoset(levi, action);
 }
 
-/** Select one family provider or certified product composition for both Levi APIs. */
-export function leviProviderKey(group: RootDatum): string {
+/** Select one family provider or certified product composition; detect root interchange before split SO4. */
+export function leviProviderKey(group: RootDatum, coset?: RootDatumCoset): string {
+  if (hasTwistedD2Action(group, coset)) {
+    return 'twistedD2';
+  }
+
   if (isCoupledSO4(group)) {
     return 'so4';
   }

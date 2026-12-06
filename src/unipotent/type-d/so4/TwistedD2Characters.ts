@@ -11,7 +11,7 @@ import type {
 import { productName } from '../../products/ProductCombinatorics.js';
 import { TwistedDUnipotentCharacterProvider } from '../TwistedDUnipotentCharacters.js';
 import { twistedD2Datum } from './TwistedD2Datum.js';
-import { twistedD2Partitions } from './TwistedD2Data.js';
+import { twistedD2Partitions, twistedD2CharacterAxis } from './TwistedD2Data.js';
 
 let cache: UnipotentCharacterProvider<PartitionCharacterParameter> | undefined;
 
@@ -31,7 +31,7 @@ export function twistedD2CharacterProvider(
   }
 
   const raw = new TwistedDUnipotentCharacterProvider(datum.group, [0, 1]);
-  const order = [1, 0];
+  const order = twistedD2CharacterAxis;
   const series = (s: UnipotentHarishChandraSeries): UnipotentHarishChandraSeries =>
     Object.freeze({
       ...s,

@@ -2623,3 +2623,43 @@ npm run fixtures:so4-levi -- --from so-four-levi.txt
 Normal tests and both installed-fixture entry points consume the committed
 coefficients without starting Julia. The shared tensor assembler also retains
 all existing product-Levi exact comparisons and integral-product guards.
+
+## Twisted D₂ Levi maps
+
+`test/fixtures/oracles/twisted-d-two-levi.json` contains 300 complete exact
+native rational-Levi maps and 300 native nonnormalizing rejections, pinned
+to the MIT Chevie.jl revision and induction/character/coset/Weyl source hashes.
+Thirty actual paired frames cover SO₄⁻, PSO₄⁻, Spin₄⁻, GPin, CSO, GSpin and
+the swapped GL₂ pair. Reordered/sheared roots, central inversion, sheared
+central action and an order-four central torus keep the root orbit distinct
+from the complete Frobenius. Coverage records the odd-characteristic forms.
+
+Every frame includes the Borel and full root orbit, both HC maps and all four
+ambient Weyl twists for Lusztig induction. Generic/fake degrees, a/A, phases,
+partition labels, signed degree indices, both adjoints and actual Levi matrices
+have complete canonical coefficient comparisons. Native HC equals empty-word
+Lusztig induction in all 60 HC cases. The full group normalizes inner twists;
+both singleton subsets fail for every word, with the literal native error
+`w*WF.phi does not normalize subsystem` recorded separately.
+
+The existing full central-pullback correction retains `nativeLeviFrobenius`
+as literal reference output and `leviFrobenius` as the normalized actual action.
+It leaves reference files and cached native subcosets intact. Public tests
+compare all matrices entrywise, check exact degree recomposition and adjunction,
+and preserve the original lattice. Independent controls check the orbit-A₁
+flag q²+1, order-four torus square −I and exact recomposition of each torus
+row from the existing ordinary Green and unipotent-value tables.
+
+The strictly typed red tests had 604 provider/boundary failures and one passing
+inventory before production edits. Sharing the native Levi verifier retained
+all 168 split-SO₄ tests before the new cases were added. Both installed runners
+use those same exact assertions. Regenerate explicitly:
+
+```sh
+julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/twisted-d-two-levi.jl > twisted-d-two-levi.txt
+npm run fixtures:twisted-d2-levi -- --from twisted-d-two-levi.txt
+```
+
+Normal tests and CI consume the checked-in exact coefficients without starting
+Julia. The D₂ provider shares the existing D kernels and table axis; no fixed
+induction matrix is stored in production code.

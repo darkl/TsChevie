@@ -1,3 +1,4 @@
+import { twistedD2HarishChandraData } from '../shared/TwistedD2Levi.js';
 import { so4HarishChandraData } from '../shared/SO4Levi.js';
 import { transpose, type Matrix } from '../../../algebra/Matrix.js';
 import type { LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
@@ -35,6 +36,7 @@ const providers: ReadonlyMap<string, HarishChandraProvider> = new Map<
   ['D', classicalDHarishChandraData],
   ['torus', typeAHarishChandraData],
   ['product', productData],
+  ['twistedD2', twistedD2HarishChandraData],
   ['so4', so4HarishChandraData],
 ]);
 const dataCache = new WeakMap<RootDatum | RootDatumCoset, Map<string, HarishChandraData>>();
@@ -62,7 +64,7 @@ function familyData(
 ): HarishChandraData {
   const { group, coset } = leviAmbient(input);
 
-  const provider = providers.get(leviProviderKey(group));
+  const provider = providers.get(leviProviderKey(group, coset));
   if (provider === undefined) {
     throw new RangeError(
       'Harish-Chandra tables support standard Levis in split type-A/B/C/D, unitary type-A, order-two D or triality D4 components, certified products, or a torus',
@@ -101,6 +103,7 @@ function familyData(
  * Supported A/B/C/D forms include split and graph-twisted groups, central isogenies
  * and extensions, and certified products with factor-preserving Frobenius.
  * Split SO4 uses its native A1 x A1 character labels and coupled central quotient.
+ * Interchanging D2 uses orbit-A1 partitions at q^2, preserving the actual paired lattice.
  * scalar[source][target] contains bigint multiplicities. Induction
  * sources use Levi factor parameters in tensor order; restriction reverses the axes.
  * The actual Levi retains the ambient character and cocharacter lattices,
@@ -160,6 +163,7 @@ export class HarishChandraTable {
    * Omission selects the torus in a Frobenius-stable Borel; all simple roots give the identity map.
    * Inputs include split A/B/C/D, unitary A, order-two D and triality D4 across their supported central isogenies and extensions.
    * Split SO4 retains its coupled quotient, both GL2 maximal Levis and root-fixed central Frobenius.
+   * Interchanging D2 supports the empty/full root orbit across its integral forms and central extensions.
    * Certified ambient products tensor their factor maps in Cartesian order, last factor fastest.
    * Reordered paired roots preserve the caller's frame. In a unitary group,
    * exchanged geometric blocks contribute one GL factor and a fixed block contributes a unitary factor.
@@ -285,6 +289,7 @@ function cached(
  * @example harishChandraInduction(rootdatum('u',3)).scalar; // [[1n,0n,1n]]
  * @example harishChandraInduction(rootdatum('sl',2).product(rootdatum('sl',2))).scalar; // [[1n,1n,1n,1n]]
  * @example harishChandraInduction(rootdatum('so',4),[0]).scalar; // [[1n,1n,0n,0n],[0n,0n,1n,1n]]
+ * @example harishChandraInduction(rootdatum('so-',4)).scalar; // [[1n,1n]]
  */
 export function harishChandraInduction(
   input: HarishChandraInput,

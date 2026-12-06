@@ -21,7 +21,8 @@ export const twistedD2CharacterNames: readonly string[] = Object.freeze(
   twistedD2Partitions.map(partitionName),
 );
 const classNames = so4RootTuples.flatMap((p, i) => (p[0] === p[1] ? [so4ClassNames[i]] : []));
-const characterAxis = Object.freeze([1, 0]);
+/** Transport the preferred twisted-D symbol slots to native orbit-A1 Steinberg/trivial order. */
+export const twistedD2CharacterAxis: readonly number[] = Object.freeze([1, 0]);
 const springerCache = new Map<boolean, ClassicalSpringerData>();
 const valueCache = new WeakMap<ClassicalSpringerData, ClassicalFamilyData>();
 
@@ -64,9 +65,11 @@ export function twistedD2ValueData(springer: ClassicalSpringerData): ClassicalFa
   const fourier = raw.fourier;
   const result: ClassicalFamilyData = Object.freeze({
     ...raw,
-    symbols: Object.freeze(characterAxis.map((i) => raw.symbols[i])),
+    symbols: Object.freeze(twistedD2CharacterAxis.map((i) => raw.symbols[i])),
     fourier: Object.freeze(
-      characterAxis.map((i) => Object.freeze(characterAxis.map((j) => fourier[i][j]))),
+      twistedD2CharacterAxis.map((i) =>
+        Object.freeze(twistedD2CharacterAxis.map((j) => fourier[i][j])),
+      ),
     ),
     series: Object.freeze(
       raw.series.map((s, i) => {
@@ -80,7 +83,7 @@ export function twistedD2ValueData(springer: ClassicalSpringerData): ClassicalFa
           ...s,
           rowNames: Object.freeze(names),
           almostCharacterRows: Object.freeze(
-            s.almostCharacterRows.map((j) => characterAxis.indexOf(j)),
+            s.almostCharacterRows.map((j) => twistedD2CharacterAxis.indexOf(j)),
           ),
         });
       }),

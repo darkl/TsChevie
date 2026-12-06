@@ -490,3 +490,17 @@ Green and integral factor decomposition out of the SO₄ map construction.
 Both installed-fixture schedules replay every committed SO₄ map in a fresh
 process. [Fixture generation](oracles.md#split-so₄-levi-maps) is explicit;
 routine checks use exact committed coefficients and require no Julia process.
+
+## Interchanging D₂ Levi maps
+
+`npx vitest run test/twisted-d-two-levi.test.ts test/so-four-levi.test.ts test/product-levi.test.ts`
+compares every native rational-Levi coefficient, label, generic/fake degree,
+phase and actual lattice/Frobenius matrix across the seven forms. It checks
+all 300 nonnormalizing singleton cases in both adjoint directions. Exact Green
+recomposition, the q² flag and order-four torus supply independent controls;
+blocked-dependency tests keep Green construction and integral factor decomposition
+out of character-only induction. Existing split-SO₄ coefficients use the same
+shared native verifier. Both installed-fixture schedules replay the complete
+inventory, and the generic product guard retains a swapped A₂-pair regression.
+See [explicit regeneration](oracles.md#twisted-d₂-levi-maps); routine checks
+start no Julia process.

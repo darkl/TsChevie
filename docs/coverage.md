@@ -31,8 +31,16 @@ restriction on its coupled central quotient. Both GL₂ maximal Levis, every
 torus type and the full group retain their actual paired lattices and full
 root-fixed Frobenius. Exact native fixtures cover seven paired/central frames
 and independent Spin₄/PSO₄ controls. The [SO₄ Levi guide](harish-chandra.md#split-so₄-coupled-quotient)
-records labels and the character-model composition; factor-permuting D₂ Levi maps
-remain a separate gap.
+records labels and the character-model composition.
+
+Odd-characteristic twisted D₂ now has both Levi induction APIs and their
+adjoints across SO₄⁻/PSO₄⁻/Spin₄⁻ and compatible central extensions. The whole
+root orbit and torus use the general D kernels in native orbit-A₁ order. All
+rational torus twists retain their actual full Frobenius, including order four;
+single-root subsets are nonnormalizing. Exact native fixtures cover 30 frames,
+seven forms, 300 valid maps and 300 rejected subsets. The
+[twisted-D₂ Levi guide](harish-chandra.md#twisted-d₂-rational-levis) records
+isogeny, root-cycle and central-action conventions.
 
 Split type-A standard Levis have exact rank-general induction and adjoint
 restriction, with original isogeny lattices and root frames retained. Sixteen

@@ -9356,6 +9356,153 @@ export type TwistedDReductionFixture = {
   status: string;
 };
 
+export type TwistedDTwoLeviFixture = {
+  cases: Array<
+    | {
+        F: Array<Array<number>>;
+        coset: true;
+        degreeIndex: Array<[number, string, string]>;
+        family: 'so-' | 'pso-' | 'spin-' | 'gpin-' | 'cso-' | 'gspin-' | 'gl-orbit';
+        inducedDegrees: Array<Array<[number, string, string]>>;
+        induction: Array<Array<Array<[number, string, string]>>>;
+        kind: 'harishChandra';
+        leviCoroots: Array<Array<number>>;
+        leviFrobenius: Array<Array<number>>;
+        leviRoots: Array<Array<number>>;
+        leviSimpleRoots: Array<number>;
+        nativeLeviFrobenius: Array<Array<number>>;
+        principalSourceIndices: Array<never>;
+        principalTargetIndices: Array<never>;
+        principalWeylInduction: null;
+        rank: number;
+        restriction: Array<Array<Array<[number, string, string]>>>;
+        simpleCoroots: Array<Array<number>>;
+        simpleRoots: Array<Array<number>>;
+        sourceCharacters: Array<{
+          A: number;
+          a: number;
+          degree: Array<[number, string, string]>;
+          fakeDegree: Array<[number, string, string]>;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          name: string;
+          parameterTuple: Array<[string, Array<number>]>;
+        }>;
+        targetCharacters: Array<{
+          A: number;
+          a: number;
+          degree: Array<[number, string, string]>;
+          fakeDegree: Array<[number, string, string]>;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          name: string;
+          parameterTuple: Array<[string, Array<number>]>;
+        }>;
+        twistWord: Array<never>;
+        variant:
+          | 'standard'
+          | 'reordered'
+          | 'shear'
+          | 'central-inverse'
+          | 'central-shear'
+          | 'central-four';
+        verifiedInduction: Array<Array<Array<[number, string, string]>>>;
+      }
+    | {
+        F: Array<Array<number>>;
+        coset: true;
+        degreeIndex: Array<[number, string, string]>;
+        family: 'so-' | 'pso-' | 'spin-' | 'gpin-' | 'cso-' | 'gspin-' | 'gl-orbit';
+        inducedDegrees: Array<Array<[number, string, string]>>;
+        induction: Array<Array<Array<[number, string, string]>>>;
+        kind: 'lusztig';
+        leviCoroots: Array<Array<number>>;
+        leviFrobenius: Array<Array<number>>;
+        leviRoots: Array<Array<number>>;
+        leviSimpleRoots: Array<number>;
+        nativeLeviFrobenius: Array<Array<number>>;
+        principalSourceIndices: Array<never>;
+        principalTargetIndices: Array<never>;
+        principalWeylInduction: null;
+        rank: number;
+        restriction: Array<Array<Array<[number, string, string]>>>;
+        simpleCoroots: Array<Array<number>>;
+        simpleRoots: Array<Array<number>>;
+        sourceCharacters: Array<{
+          A: number;
+          a: number;
+          degree: Array<[number, string, string]>;
+          fakeDegree: Array<[number, string, string]>;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          name: string;
+          parameterTuple: Array<[string, Array<number>]>;
+        }>;
+        targetCharacters: Array<{
+          A: number;
+          a: number;
+          degree: Array<[number, string, string]>;
+          fakeDegree: Array<[number, string, string]>;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          name: string;
+          parameterTuple: Array<[string, Array<number>]>;
+        }>;
+        twistWord: Array<number>;
+        variant:
+          | 'standard'
+          | 'reordered'
+          | 'shear'
+          | 'central-inverse'
+          | 'central-shear'
+          | 'central-four';
+        verifiedInduction: Array<Array<Array<[number, string, string]>>>;
+      }
+  >;
+  characteristicScope: string;
+  coefficientDomain: 'Q';
+  conventions: string;
+  generator: string;
+  polynomialSchema: 'chevie-exact-laurent-v1';
+  rejections: Array<
+    | {
+        F: Array<Array<number>>;
+        family: 'so-' | 'pso-' | 'spin-' | 'gpin-' | 'cso-' | 'gspin-' | 'gl-orbit';
+        kind: 'harishChandra';
+        leviSimpleRoots: Array<number>;
+        nativeError: string;
+        rank: number;
+        simpleCoroots: Array<Array<number>>;
+        simpleRoots: Array<Array<number>>;
+        twistWord: Array<never>;
+        variant:
+          | 'standard'
+          | 'reordered'
+          | 'shear'
+          | 'central-inverse'
+          | 'central-shear'
+          | 'central-four';
+      }
+    | {
+        F: Array<Array<number>>;
+        family: 'so-' | 'pso-' | 'spin-' | 'gpin-' | 'cso-' | 'gspin-' | 'gl-orbit';
+        kind: 'lusztig';
+        leviSimpleRoots: Array<number>;
+        nativeError: string;
+        rank: number;
+        simpleCoroots: Array<Array<number>>;
+        simpleRoots: Array<Array<number>>;
+        twistWord: Array<number>;
+        variant:
+          | 'standard'
+          | 'reordered'
+          | 'shear'
+          | 'central-inverse'
+          | 'central-shear'
+          | 'central-four';
+      }
+  >;
+  schema: 'chevie-twisted-d-two-levi-v1';
+  source: { license: string; notice: string; project: string; revision: string; url: string };
+  sourceFiles: Array<{ path: string; sha256: string }>;
+};
+
 export type TwistedDTwoFixture = {
   cases: Array<{
     characteristic: number;
@@ -10436,6 +10583,7 @@ export interface OracleFixtureMap {
   'triality-values.json': TrialityValuesFixture;
   'twisted-d-elliptic.json': TwistedDEllipticFixture;
   'twisted-d-reduction.json': TwistedDReductionFixture;
+  'twisted-d-two-levi.json': TwistedDTwoLeviFixture;
   'twisted-d-two.json': TwistedDTwoFixture;
   'twisted-d-values.json': TwistedDValuesFixture;
   'twisted-spin-classes.json': TwistedSpinClassesFixture;

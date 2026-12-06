@@ -953,7 +953,8 @@ standalone characters and factor induction data, independently of value tables.
 | Reductive products                                                   | Automatic decomposition uses paired coordinate blocks; full block-preserving central actions are retained |
 | Coupled SO₄ with root-fixed Frobenius                                | Both APIs through the SO₄ family provider; actual coupled lattices retained                               |
 | Other coupled ambient central quotients                              | Separate family construction required; the product guard remains active                                   |
-| Factor-permuting Frobenius, including twisted D₂                     | Separate rational-group map required                                                                      |
+| Twisted D₂ factor interchange                                        | Both APIs through the D₂ provider, with its actual root orbit and central action                          |
+| Other factor-permuting Frobenius                                     | Separate rational-group map required                                                                      |
 | Explicit mixed Ree products                                          | Class/value APIs have their own product input; Levi maps use ordinary root data and cosets                |
 
 The [product certificate](products.md#integral-factor-certificate-and-scope)
@@ -1000,5 +1001,51 @@ The SO₄ provider supplies the native target catalog; `group`, `levi` and
 `leviCoset` retain the actual coupled lattices, input root frame and full
 Frobenius. Central torus extensions with root-fixed Frobenius use the same
 maps, including central inversion and integral basis changes. The generic
-integral-product certificate and rejection of factor-permuting Levi inputs
-remain active. See the [exact SO₄ oracle inventory](oracles.md#split-so₄-levi-maps).
+integral-product certificate remains active; the [twisted-D₂ provider](#twisted-d₂-rational-levis)
+handles its interchanging root orbit separately. See the [exact SO₄ oracle inventory](oracles.md#split-so₄-levi-maps).
+
+## Twisted D₂ rational Levis
+
+The odd-characteristic forms SO₄⁻, PSO₄⁻ and Spin₄⁻ have two unipotent
+characters in native order: Steinberg `11` of degree q² and trivial `2` of
+degree one. Their two geometric A₁ components form one Frobenius orbit. The
+empty and full simple-root subsets give the Borel torus and whole group;
+ambient Weyl words preserve each component, so a singleton cannot define
+a rational Levi. Harish–Chandra induction from the Borel torus has coefficients
+`[1,1]`, with flag polynomial q²+1.
+
+```js
+import { rootdatum, harishChandraInduction, lusztigInduction, lusztigRestriction } from 'tschevie';
+
+const G = rootdatum('so-', 4);
+console.log(harishChandraInduction(G).apply([1]).join(', '));
+const R = lusztigInduction(G, [], [0]);
+console.log(R.apply([1]).join(', '));
+console.log(JSON.stringify(R.leviCoset.F));
+console.log(G.order, R.leviCoset.order);
+console.log(lusztigRestriction(G, [], [0]).apply([2, 5]).join(', '));
+```
+
+```text
+1, 1
+-1, 1
+[[0,-1],[1,0]]
+2 4
+3
+```
+
+The four Weyl words modulo squares and commuting generators give two rational
+torus classes. A single reflection gives the order-four pullback above and
+signed degree 1−q²; the empty word and the product of both reflections give
+q²+1. Full-group twists normalize away and yield the identity map. Restriction
+is the exact transpose, so both signed maps satisfy inner-product adjunction.
+
+The provider reuses rank-general twisted-D Harish–Chandra induction and the
+D Weyl-coset/Fourier kernel, then transports columns with the existing D₂
+character-table axis. Its full-group character model is A₁ at q². The actual
+`group`, `levi` and `leviCoset` retain the original paired lattices and complete
+Frobenius. Central-torus GPin, CSO, GSpin and the swapped GL₂ pair have the
+same unipotent coefficients with their own integral inputs. Reordered roots,
+paired basis changes, central inversion and order-four central actions have
+exact [oracle controls](oracles.md#twisted-d₂-levi-maps). The generic product
+path keeps its integral-factor and factor-preserving Frobenius certificate.

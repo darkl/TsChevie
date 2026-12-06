@@ -2,6 +2,7 @@
 // Families.jl and tbl/weyld.jl.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import { isD2RootSystem } from './so4/SO4Datum.js';
 import { ZERO } from '../../algebra/LaurentPolynomial.js';
 import { freezeMatrix } from '../../algebra/Matrix.js';
 import { cartanmat } from '../../coxeter/CartanFamilies.js';
@@ -174,8 +175,14 @@ export class ClassicalDCharacterProvider
   }
 }
 
-/** Canonical fork frames realizing the conjugate D4 arm actions, with the caller's paired-root indices. */
+/** Canonical paired D frames, including both D2 root components and the conjugate D4 arm actions. */
 export function classicalDGraphFrames(group: RootDatum): readonly (readonly number[])[] {
+  if (isD2RootSystem(group)) {
+    return Object.freeze([
+      Object.freeze(group.components.flatMap((component) => [...component.indices])),
+    ]);
+  }
+
   const indices = group.components[0].indices;
   const orders = [indices];
 
