@@ -5,6 +5,8 @@
 import { ONE, q, type LaurentPolynomial } from '../algebra/LaurentPolynomial.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
+import { hasTrialityRootAction } from './TrialityLevi.js';
+import { trialityLusztigData } from './TrialityLusztig.js';
 import { ClassicalDCharacterProvider } from './ClassicalDCharacters.js';
 import { classicalDStandardLevi } from './ClassicalDLevi.js';
 import { classicalDRationalLevi } from './ClassicalDRationalLevi.js';
@@ -93,7 +95,7 @@ function orderProduct(rank: number, twisted: boolean = false): LaurentPolynomial
 }
 
 /**
- * Exact rational-Levi induction in split type D. Principal almost characters
+ * Select exact rational-Levi induction in split D or triality D4. Split principal almost characters
  * use Weyl-coset class inner products in the paired fork frame; defect d=4k
  * series use signed Schur/Adams operations on relative B_(n-d^2/4).
  * Preferred alphabets encode the cuspidal comparison phase for negative block
@@ -108,7 +110,13 @@ export function classicalDLusztigData(
   coset?: RootDatumCoset,
 ): LusztigData {
   if (coset !== undefined && !group.components[0].indices.every((i) => coset.phi[i] === i)) {
-    throw new RangeError('D Lusztig induction requires the split ambient diagram action');
+    if (hasTrialityRootAction(group, coset)) {
+      return trialityLusztigData(group, indices, word, coset);
+    }
+
+    throw new RangeError(
+      'D Lusztig induction requires the split ambient diagram action or D4 triality',
+    );
   }
 
   const frame = classicalDStandardLevi(group, indices);

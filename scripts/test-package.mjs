@@ -50,6 +50,15 @@ assert.equal(trialityHC.coset,trialityHCInput);
 assert.deepEqual(trialityHC.leviCoset.F,trialityHCInput.F);
 assert.equal(trialityHC.targetCharacters[3].parameter.cuspidalName,'{}^3D_4[1]');
 assert.deepEqual(values.harishChandraRestriction(trialityHCInput,[2]).scalar,trialityHC.columnNames.map((_,j)=>trialityHC.scalar.map(r=>r[j])));
+const trialityTorus=values.lusztigInduction(trialityHCInput,[],[0]);
+assert.deepEqual(trialityTorus.scalar,[[1n,-1n,0n,0n,1n,-1n,0n,0n]]);
+const trialityLeviWeyl=new core.Coxeter(trialityHCInput.W.cartan);
+const trialityLongest=trialityLeviWeyl.permtoword(core.longestperm(trialityLeviWeyl));
+const trialityNonsplit=values.lusztigInduction(trialityHCInput,[2],[...trialityLongest,2]);
+assert.deepEqual(trialityNonsplit.scalar,[[0n,-1n,0n,1n,1n,0n,0n,1n],[1n,0n,0n,-1n,0n,-1n,0n,-1n]]);
+assert.equal(trialityNonsplit.coset,trialityHCInput);
+assert.equal(trialityNonsplit.levi.rank,trialityHCInput.W.rank);
+assert.deepEqual(values.lusztigRestriction(trialityHCInput,[2],[...trialityLongest,2]).scalar,trialityNonsplit.columnNames.map((_,j)=>trialityNonsplit.scalar.map(row=>row[j])));
 const dHc=values.harishChandraInduction(api.rootdatum('spin',10),[0,1,2,3]);
 assert.equal(dHc.classicalRank,4);
 assert.equal(dHc.forkOrientation,0);
@@ -729,6 +738,16 @@ if(trialityHCCharacter.parameter.kind==='harishChandra') {
  relative.push(1);
  // @ts-expect-error Exceptional labels are not classical symbol parameters.
  trialityHCCharacter.parameter.symbol;
+}
+const trialityLusztigMap=(await import('tschevie')).lusztigInduction(rootdatum('3D4'),[],[0]);
+const trialityLusztigCharacter:import('tschevie/unipotent').LusztigCharacter=trialityLusztigMap.targetCharacters[3];
+if(trialityLusztigCharacter.parameter.kind==='harishChandra') {
+ const label:string=trialityLusztigCharacter.parameter.cuspidalName;
+ const relative:readonly number[]=trialityLusztigCharacter.parameter.relativeParameter;
+ // @ts-expect-error Actual relative parameters are immutable.
+ relative.push(1);
+ // @ts-expect-error Actual HC labels are not classical symbol parameters.
+ trialityLusztigCharacter.parameter.symbol;
 }
 const hcFactory:typeof import('tschevie/unipotent').harishChandraInduction=(await import('tschevie')).harishChandraInduction;
 const hcTableMap:import('tschevie').HarishChandraTable=hcFactory(rootdatum('gl',3),[0]);

@@ -63,7 +63,12 @@ Triality HC maps use the six actual G₂ principal characters. Forty-eight compl
 exact cases cover `3D4`, `3D4sc` and `3gpin8`, both orientations, reordered roots,
 the central-node and three-arm Levis, Borel and full-group boundaries. Both
 cuspidals remain excluded from proper-Levi images; independent controls verify
-Borel compatibility and complete central Frobenius.
+Borel compatibility and complete central Frobenius. Rational triality Levis use
+exact Weyl-coset inner products and the existing Fourier families: 170 complete
+fixtures cover all seven tori, both nonsplit proper Levis, split/unitary A₂ and standard/full-group
+boundaries, all three forms, both orientations and paired-root transport.
+Independent root-determinant degree checks, all 48 HC agreements and a central
+order-four Frobenius control verify normalization and full-lattice retention.
 See the [API and oracle scope](harish-chandra.md).
 
 ## Implemented and verified

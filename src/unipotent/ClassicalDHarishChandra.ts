@@ -16,6 +16,7 @@ import {
   inducedCharacterDegrees,
 } from './LeviCharacters.js';
 import { signedLeviSchurProduct, bipartitionKey } from './SignedSchur.js';
+import { hasTrialityRootAction } from './TrialityLevi.js';
 import { trialityHarishChandraData } from './TrialityHarishChandra.js';
 import { unipotentCharacters } from './UnipotentCharacters.js';
 import type { HarishChandraData } from './HarishChandraTypes.js';
@@ -34,12 +35,7 @@ export function classicalDHarishChandraData(
   coset?: RootDatumCoset,
 ): HarishChandraData {
   if (coset !== undefined && !group.components[0].indices.every((i) => coset.phi[i] === i)) {
-    const roots = group.components[0].indices;
-
-    if (
-      roots.length === 4 &&
-      roots.every((root) => coset.phi[coset.phi[coset.phi[root]]] === root)
-    ) {
+    if (hasTrialityRootAction(group, coset)) {
       return trialityHarishChandraData(group, indices, coset);
     }
 

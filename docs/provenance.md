@@ -591,3 +591,19 @@ labels remain distinct from preferred almost-character labels. Complete
 fixtures retain native induction matrices, full paired Levi data and both
 graph orientations, with independent exact degree recomposition during export.
 See the [triality HC oracle inventory](oracles.md#triality-harishchandra-maps).
+
+Triality Lusztig maps extend those same public MIT sources with the seven
+root-cycle profiles and preferred coset character values from `tbl/weyl3d4.jl`.
+Proper-Levi coefficients implement exact coset inner products from their
+mathematical definition and reuse the existing family Fourier conversion.
+Fake-degree traces determine signed torus degrees; actual root determinants
+and generic orders provide independent checks. Generated fixtures preserve
+native complete maps and full paired lattices/Frobenius. See the
+[triality rational-Levi inventory](oracles.md#triality-lusztig-maps).
+
+Split/unitary A₂ rational sources also use `tbl/weyl2a.jl` under its existing
+Frank Luebeck & Jean Michel (C) 1992–2001 notice. The symmetric Weyl-coset
+class helper is shared with split-D induction. Its unitary values already
+combine the preferred-extension and source Fourier signs, while target
+Fourier assembly runs once. Additional exact fixtures retain the actual
+unitary cuspidal source eigenvalue and native generic-order normalization.

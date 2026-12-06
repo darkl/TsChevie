@@ -2,6 +2,14 @@ import { runInstalledFixtureBatches } from './fixture-consumer.mjs';
 
 await runInstalledFixtureBatches([
   {
+    name: 'lusztig-triality',
+    source: `import * as trialityLusztigAPI from 'tschevie';
+import { verifyTrialityLusztigFixtures } from './fixtures/verify-lusztig-triality.mjs';
+console.log('Installed exact triality Lusztig maps passed: ' + JSON.stringify(verifyTrialityLusztigFixtures(trialityLusztigAPI)));
+import { verifyTrialityA2LusztigFixtures } from './fixtures/verify-lusztig-triality-a2.mjs';
+console.log('Installed exact triality A2 Lusztig maps passed: ' + JSON.stringify(verifyTrialityA2LusztigFixtures(trialityLusztigAPI)));`,
+  },
+  {
     name: 'harish-chandra-triality',
     source: `import * as trialityHCAPI from 'tschevie';
 import { verifyTrialityHCFixtures } from './fixtures/verify-harish-chandra-triality.mjs';

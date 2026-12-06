@@ -59,7 +59,8 @@ Split B/C Harish-Chandra induction and relative Weyl conventions also follow
 Chevie.jl src/Lusztig.jl, src/Uch.jl, src/Symbols.jl and src/tbl/weylbc.jl,
 retaining Jean Michel & Goetz Pfeiffer (C) 1994-2012 under the same MIT license.
 
-Triality Harish-Chandra induction and actual relative-series labels also follow
+Triality Harish-Chandra and Lusztig induction, preferred coset classes and actual
+relative-series labels also follow
 Chevie.jl src/Lusztig.jl, src/Uch.jl, src/Cosets.jl, src/tbl/weyl3d4.jl and
 src/tbl/weylg2.jl, retaining The Chevie Team, Frank Luebeck and Jean Michel
 (C) 1994-2001 under the same Chevie.jl MIT license.

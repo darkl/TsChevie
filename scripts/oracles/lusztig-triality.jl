@@ -22,16 +22,33 @@ function triality_lusztig_record(family,orientation,kind;permutation=nothing,tor
     I=[center]
   elseif startswith(kind,"arms")
     I=arms
+  elseif startswith(kind,"a2")
+    I=sort([first(arms),center])
   elseif kind=="full"
     I=collect(1:4)
   end
   if kind=="torus"
     twist=classinfo(WF).classwords[torusindex]
     torusname=classinfo(WF).classnames[torusindex]
+  elseif startswith(kind,"a2")
+    chain=Int.(only(refltype(G)).indices)
+    if kind=="a2-split"
+      twist=chain[[2,3,1,4,3,2]]
+    else
+      twist=chain[[4,3,1]]
+    end
   elseif endswith(kind,"nonsplit")
     w0=longest(G)
     simpleroots(G)*reflrep(G,w0)==-simpleroots(G) || error("Longest element is not minus identity on roots")
     twist=vcat(word(G,w0),I)
+  end
+  # Invert wF to transport an A2 normalizer to the opposite graph action:
+  # (wF)^-1 = (F^-1 w^-1 F) F^-1.
+  if startswith(kind,"a2") && orientation==1
+    R=simpleroots(G)
+    images=R*Int.(WF.F)^2
+    forward=[only(findall(j->images[i,:]==R[j,:],1:4)) for i in 1:4]
+    twist=forward[reverse(twist)]
   end
   if within
     pushfirst!(twist,first(I))
@@ -57,6 +74,19 @@ function triality_lusztig_record(family,orientation,kind;permutation=nothing,tor
     # A torus has a single Id character. Its full rational lattice is retained
     # separately: exceptional tori need not be products of GL1 extension fields.
     push!(models,rootdatum(:gl,1))
+    push!(powers,1)
+  elseif startswith(kind,"a2")
+    unitary=kind=="a2-unitary"
+    sizes=[3]
+    roots=[I]
+    factor=Dict("blocks"=>[0],"size"=>3,"extensionDegree"=>1)
+    if unitary
+      factor["unitary"]=true
+      push!(models,rootdatum(:u,3))
+    else
+      push!(models,rootdatum(:gl,3))
+    end
+    push!(factors,factor)
     push!(powers,1)
   else
     rows=simpleroots(G)[I,:]

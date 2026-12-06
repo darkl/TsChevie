@@ -44,7 +44,7 @@ function familyData(
 
   if (group.components.length > 1 || provider === undefined) {
     throw new RangeError(
-      'Lusztig tables support rational Levis in one split A/B/C/D or unitary A component or a torus',
+      'Lusztig tables support rational Levis in one split A/B/C/D, unitary A or triality D4 component or a torus',
     );
   }
 
@@ -82,10 +82,11 @@ function familyData(
 }
 
 /**
- * Exact Lusztig induction or adjoint restriction for rational Levis in split A/B/C/D or unitary A.
+ * Exact Lusztig induction or adjoint restriction for rational Levis in split A/B/C/D, unitary A or triality D4.
  * Signed bigint scalar[source][target] coefficients use orthonormal irreducible
  * bases. Signed Frobenius cycles of GL blocks give partition factors, following
  * an initial classical factor when present. D2 and D3 use A1 x A1 and A3 parameters.
+ * Triality uses preferred Weyl-coset extensions and actual Harish-Chandra labels.
  * The actual integral Levi and its full normalized Frobenius stay on the result.
  */
 export class LusztigTable {
@@ -103,17 +104,17 @@ export class LusztigTable {
   readonly leviSimpleRoots: readonly number[];
   /** Ambient simple reflections, in written multiplication order on character rows. */
   readonly twistWord: readonly number[];
-  /** Oriented simple-root chain; A starts at the lower-numbered endpoint, B/C at its multiple-edge tip; D lists both fork ends first. */
+  /** Oriented simple-root chain; A starts at the lower-numbered endpoint, B/C at its multiple-edge tip; D lists both fork ends first; triality retains the oriented component frame. */
   readonly chain: readonly number[];
   /** Rank of the initial B/C/D Levi segment; omitted for an ambient type-A component. */
   readonly classicalRank?: number;
   /** Initial classical support, when present, in the caller's numbering; D uses sorted input order. */
   readonly classicalRoots?: readonly number[];
-  /** Geometric GL block sizes after the initial B/C/D segment, including singletons. */
+  /** Geometric GL-model block sizes after the initial classical segment. Triality type-A components use rank+1; its tori and full group have no GL blocks. */
   readonly blockSizes: readonly number[];
   /** Selected input simple-root indices for each geometric block; singleton rows are empty. */
   readonly blockRoots: Matrix;
-  /** GL_m(q^d) or U_m(q^d) factors, ordered by lowest geometric block; Levi tuples place the classical factor before them. */
+  /** GL_m(q^d) or U_m(q^d) character-model factors, ordered by lowest block. Triality cycles use GL/U models, including unitary A2; triality tori have a single Id basis and an empty factor list. */
   readonly factors: readonly RationalLeviFactor[];
   /** Actual datum at the source of this direction; the Levi retains coupled central quotients. */
   readonly sourceGroup: RootDatum;
@@ -140,7 +141,8 @@ export class LusztigTable {
    * The composition wF must normalize the root subsystem; within-Levi factors normalize away.
    * Omitted roots select a maximal torus. An empty word on a Frobenius-stable Levi gives Harish–Chandra induction.
    * Signed coefficients use exact Weyl-coset inner products, Adams/Schur operations
-   * and classical Fourier families, including nonprincipal series.
+   * and family Fourier matrices, including nonprincipal series. Triality proper-Levi
+   * coset inner products recover both actual cuspidal constituents when present.
    * scalar[source][target] follows rowNames and columnNames for the selected direction.
    * @throws RangeError for invalid roots/word, a nonnormalizing twist, unsupported target or direction.
    */
@@ -240,7 +242,7 @@ function cached(
 }
 
 /**
- * Return cached exact Lusztig induction from a rational Levi in one split A/B/C/D or unitary A component.
+ * Return cached exact Lusztig induction from a rational Levi in one split A/B/C/D, unitary A or triality D4 component.
  * The second argument selects geometric simple roots; the third is an ambient reflection word w with wF normalizing the Levi.
  * Rows are rational Levi tensor parameters (last factor fastest), columns ambient characters
  * in CHEVIE order. Coefficients may be negative; apply maps row-order to column-order vectors.
@@ -249,6 +251,7 @@ function cached(
  * @example lusztigInduction(rootdatum('gl',3),[],[0]).scalar; // [[-1n,0n,1n]]
  * @example lusztigInduction(rootdatum('u',3),[],[0]).scalar; // [[-1n,-1n,1n]]
  * @example lusztigInduction(rootdatum('sp',4),[],[0,1]).scalar; // [[0n,-1n,1n,1n,0n,1n]]
+ * @example lusztigInduction(rootdatum('3D4'),[],[0]).scalar; // [[1n,-1n,0n,0n,1n,-1n,0n,0n]]
  */
 export function lusztigInduction(
   input: LusztigInput,

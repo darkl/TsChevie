@@ -7,24 +7,24 @@ import type {
   HarishChandraInput,
   HarishChandraDirection,
   HarishChandraMatrix,
+  HarishChandraCharacter,
 } from './HarishChandraTypes.js';
 import type {
   PartitionCharacterParameter,
   SymbolCharacterParameter,
+  HarishChandraCharacterParameter,
   ProductCharacterParameter,
   UnipotentCharacter,
 } from './UnipotentCharacterTypes.js';
 
-/** Split A/B/C/D or unitary A datum or ordinary Frobenius coset, including central directions, or a Coxeter datum. */
+/** Split A/B/C/D, unitary A or triality D4 datum or ordinary Frobenius coset, including central directions, or a Coxeter datum. */
 export type LusztigInput = HarishChandraInput;
 /** Direction in the orthonormal unipotent-character bases; restriction is the exact adjoint. */
 export type LusztigDirection = HarishChandraDirection;
 /** Immutable signed integer coefficients with source rows and target columns. */
 export type LusztigMatrix = HarishChandraMatrix;
-/** Ambient partition/symbol or rational-Levi tensor parameter, with degrees in the original q. */
-export type LusztigCharacter = UnipotentCharacter<
-  PartitionCharacterParameter | SymbolCharacterParameter | ProductCharacterParameter
->;
+/** Ambient partition, symbol or actual Harish-Chandra label, or rational-Levi tensor parameter, with degrees in the original q. */
+export type LusztigCharacter = HarishChandraCharacter;
 
 /** One rational GL_m(q^d) or U_m(q^d) character factor arising from a Frobenius cycle of geometric blocks. */
 export interface RationalLeviFactor {
@@ -54,7 +54,7 @@ export interface LusztigData {
   readonly factors: readonly RationalLeviFactor[];
   readonly leviCharacters: readonly UnipotentCharacter<ProductCharacterParameter>[];
   readonly groupCharacters: readonly UnipotentCharacter<
-    PartitionCharacterParameter | SymbolCharacterParameter
+    PartitionCharacterParameter | SymbolCharacterParameter | HarishChandraCharacterParameter
   >[];
   readonly scalar: LusztigMatrix;
   readonly degreeIndex: LaurentPolynomial;

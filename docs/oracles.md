@@ -2251,3 +2251,31 @@ Whole-Levi model degrees and fakes, native induction wrappers and full symbolic
 degree recomposition are checked during export. Coefficients use the canonical
 exact Laurent schema; routine tests and installed consumers read these fixtures
 without starting Julia. See the [triality Levi guide](harish-chandra.md#triality-d4).
+
+### Triality Lusztig maps
+
+`test/fixtures/oracles/lusztig-triality.json` records 146 complete exact
+induction/adjoint maps at the pinned MIT Chevie.jl revision, with hashes for
+`Lusztig.jl`, `Uch.jl`, `Cosets.jl`, `tbl/weyl3d4.jl` and `tbl/weylg2.jl`.
+All seven native torus classwords, both nonsplit proper Levis, standard and
+full-group boundaries, three forms, both graph orientations and two paired-root
+orders are retained. Two further records test within-Levi normalization.
+
+The exporter `scripts/oracles/lusztig-triality.jl` independently checks native
+induction wrappers, whole-Levi generic/fake polynomials and full signed degree
+recomposition. Records contain full integral paired data and Frobenius, actual
+character labels and parameters, phases, both matrices and the signed generic-order
+index in the canonical exact Laurent schema. Import explicit Julia output with
+`npm run fixtures:lusztig-triality -- --from lusztig-triality.txt`.
+Routine unit and installed-package tests use these committed records without Julia.
+The [rational triality guide](harish-chandra.md#rational-triality-levis) explains
+source indexing, the coset algorithm and independent torus-order checks.
+
+`test/fixtures/oracles/lusztig-triality-a2.json` adds 24 complete split/unitary
+A₂ records with the same conventions and additional `tbl/weyl2a.jl` source hash.
+Both graph orientations and paired-root orders are checked in each form.
+Unitary source eigenvalues, the cuspidal partition 21, complete generic/fake
+coefficients and full paired Levi/Frobenius matrices are compared directly.
+The explicit exporter is `scripts/oracles/lusztig-triality-a2.jl`, imported with
+`npm run fixtures:lusztig-triality-a2 -- --from lusztig-triality-a2.txt`.
+All 170 records run through the same exact matrix and metadata assertions.

@@ -79,7 +79,7 @@ export function verifyTrialityLeviData(
   assert.deepEqual(
     table.sourceCharacters.map(metadata),
     tuples.map((t) => {
-      if (c.kind === 'full') {
+      if (t.length === 1) {
         return metadata(c.factorCharacters[0][t[0]]);
       }
 
