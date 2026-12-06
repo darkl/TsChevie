@@ -95,11 +95,8 @@ it('retains the unequal 3311 pair and fuses exactly five SO8 pairs in the adjoin
     return [];
   });
   expect(unequal).toHaveLength(2);
-  expect(
-    integralPolynomial(api, green.cardClass[unequal[0]]).equals(
-      integralPolynomial(api, green.cardClass[unequal[1]]),
-    ),
-  ).toBe(false);
+  // Class sizes can have rational coefficients while taking integer values at odd q.
+  expect(green.cardClass[unequal[0]].toJSON()).not.toEqual(green.cardClass[unequal[1]].toJSON());
   expect(entry.adjointFusion[unequal[0]]).not.toBe(entry.adjointFusion[unequal[1]]);
   expect(
     values.scalar.some(
