@@ -1,3 +1,4 @@
+import { unipotentFamilyType } from '../FamilyType.js';
 import { Coxeter } from '../../coxeter/Coxeter.js';
 import { explicitFactors } from '../../rootdata/DirectFactors.js';
 import { ReeFrobenius } from '../../rootdata/ReeFrobenius.js';
@@ -31,6 +32,7 @@ import {
  * Ree F4 supplies ten stable geometric classes, nineteen rational classes and seven stable Springer series through a separate integral isogeny.
  * Split F4 supplies characteristic-specific named classes, component groups, closures
  * and all generalized Springer series, including relative B2 in characteristic two.
+ * Split SO4 supplies native A1 x A1 labels and the regular C2 sign series on its coupled lattice.
  * Certified direct products take Cartesian geometric classes, tensor component indices
  * and factorwise Frobenius descent. Coupled central quotients and factor permutations
  * require separate providers and are rejected by this product path.
@@ -113,11 +115,7 @@ export class UnipotentClasses {
     }
 
     const component = group.components[0];
-    let familyKey: string = component?.type ?? 'torus';
-
-    if (group.components.length > 1) {
-      familyKey = 'product';
-    }
+    const familyKey = unipotentFamilyType(group);
 
     const createFamily = registry.get(familyKey);
 

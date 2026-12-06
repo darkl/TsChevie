@@ -13,7 +13,10 @@ import type {
 } from '../UnipotentFamily.js';
 import { classicalClosureCovers } from './springer/ClassicalClassParameters.js';
 
-/** Attach full-lattice Levi indices and closure data without constructing Weyl character tables. */
+/**
+ * Attach full-lattice Levi indices and closure data without constructing Weyl character tables.
+ * rootIndices supplies the canonical frame when one family spans several root components.
+ */
 export function classicalMetadata(
   group: RootDatum,
   characteristic: number,
@@ -21,6 +24,7 @@ export function classicalMetadata(
   relativeCartan: (series: ClassicalSpringerSeries) => Matrix,
   centralCharacter: (series: ClassicalSpringerSeries) => readonly CentralCharacterValue[],
   relativeFrobenius?: (series: ClassicalSpringerSeries) => readonly number[],
+  rootIndices: readonly number[] = group.components[0].indices,
 ): UnipotentClassMetadata {
   return Object.freeze({
     closureCovers: classicalClosureCovers(data.classes),
@@ -43,9 +47,7 @@ export function classicalMetadata(
 
         // Component indices transport CHEVIE's canonical Levi into the input
         // simple-root ordering (notably reversed for rank-two C).
-        const levi = Object.freeze(
-          group.components[0].indices.slice(0, group.semisimpleRank - ss.relativeRank),
-        );
+        const levi = Object.freeze(rootIndices.slice(0, group.semisimpleRank - ss.relativeRank));
         const central = Object.freeze(centralCharacter(ss).map((value) => Object.freeze(value)));
         let harishChandraSeries: number | null = null;
 

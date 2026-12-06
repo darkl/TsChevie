@@ -1,0 +1,176 @@
+// Generalized Springer and ICC conventions follow MIT Chevie.jl Ucl.jl / weyld.jl.
+// (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
+// Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import type { RootDatum } from '../../../rootdata/RootDatum.js';
+import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
+import { cartanmat } from '../../../coxeter/CartanFamilies.js';
+import type { FiniteField } from '../../FiniteField.js';
+import { ClassicalUnipotentFamily } from '../../classical/ClassicalFamily.js';
+import { classicalMetadata } from '../../classical/ClassicalMetadata.js';
+import { classicalICCSeries } from '../../classical/springer/ClassicalICC.js';
+import type { ICCSeriesData } from '../../green/ICCTypes.js';
+import type {
+  UnipotentClassMetadata,
+  UnipotentFamily,
+  ValueRowParameters,
+} from '../../UnipotentFamily.js';
+import { splitSO4Datum } from './SO4Datum.js';
+import {
+  splitSO4SpringerData,
+  splitSO4ValueData,
+  so4ClassNames,
+  so4CharacterNames,
+  so4RootTuples,
+} from './SO4Data.js';
+
+/** The coupled SO4 form supplies D2 data in its native A1 x A1 axes. */
+class SplitSO4UnipotentFamily extends ClassicalUnipotentFamily {
+  /** Retain the true quotient component groups while deferring all Green/ICC matrices. */
+  constructor(group: RootDatum, characteristic: number) {
+    const roots = group.components.flatMap((c) => [...c.indices]);
+    super(
+      group,
+      characteristic,
+      'SO4',
+      () => splitSO4SpringerData(characteristic),
+      (s) => splitSO4ValueData(characteristic, s),
+      (s) => {
+        const metadata = classicalMetadata(
+          group,
+          characteristic,
+          s,
+          (series) => {
+            if (series.relativeRank === 0) {
+              return [];
+            }
+
+            return cartanmat('D', series.relativeRank);
+          },
+          (series) => {
+            let order = 1;
+            let exponent = 0;
+
+            if (series.defect !== 0) {
+              order = 2;
+              exponent = 1;
+            }
+
+            return [
+              { order, exponent },
+              { order, exponent },
+            ];
+          },
+          undefined,
+          roots,
+        );
+        const series = metadata.springerSeries;
+
+        if (series === undefined) {
+          throw new Error('SO4 Springer metadata is missing');
+        }
+
+        return Object.freeze({
+          ...metadata,
+          springerSeries: Object.freeze(
+            series.map((series, i) => {
+              let names: readonly string[] = Object.freeze(['Id']);
+
+              if (i === 0) {
+                names = so4ClassNames;
+              }
+
+              return Object.freeze({ ...series, defect: 0, characterNames: names });
+            }),
+          ),
+        });
+      },
+      { allowDisconnectedClasses: true, allowDisconnectedValues: true },
+    );
+  }
+
+  /** Native tensor character labels, in the same order as the standalone catalog. */
+  override get unipotentRowNames(): readonly string[] {
+    return so4CharacterNames;
+  }
+
+  /** Field-aware metadata in the recorded odd/even characteristic branch. */
+  classMetadataAt(field: FiniteField): UnipotentClassMetadata {
+    return this.ordinaryClassMetadataAt(field);
+  }
+
+  /** Count rational classes on each of the four geometric supports. */
+  rationalClassCounts(field: FiniteField): readonly number[] {
+    return this.ordinaryRationalClassCounts(field);
+  }
+
+  /** Normalize a native Springer block using the same cached factors as Green tables. */
+  iccSeries(index: number, field?: FiniteField): ICCSeriesData {
+    const metadata = this.classMetadata.springerSeries;
+
+    if (metadata === undefined) {
+      throw new Error('SO4 Springer metadata is missing');
+    }
+
+    const labels = metadata[index]?.characterNames;
+
+    if (labels === undefined) {
+      throw new RangeError('SO4 ICC series index is outside the recorded catalog');
+    }
+
+    return classicalICCSeries(
+      this.familyData(),
+      metadata,
+      index,
+      (q) => this.validateField(q),
+      field,
+      { order: Object.freeze(labels.map((_, i) => i)), names: labels },
+    );
+  }
+
+  /** Keep the caller-root words and Springer block indices alongside native Green rows. */
+  override rowParameters(kind: 'green' | 'unipotent'): ValueRowParameters {
+    const parameters = super.rowParameters(kind);
+
+    if (kind === 'unipotent') {
+      return parameters;
+    }
+
+    const series = this.familyData().series;
+    return {
+      ...parameters,
+      rowSeries: Object.freeze(series.flatMap((s, i) => s.rowNames.map(() => i))),
+      rowWords: Object.freeze(
+        series.flatMap((_, i) => {
+          if (i === 0) {
+            return so4RootTuples.map((p) =>
+              Object.freeze(
+                p.flatMap((v, j) => {
+                  if (v === 1) {
+                    return [j];
+                  }
+
+                  return [];
+                }),
+              ),
+            );
+          }
+
+          return [Object.freeze([] as number[])];
+        }),
+      ),
+    };
+  }
+}
+
+/**
+ * Select split SO4 on its actual coupled lattice, including connected torus extensions.
+ * Normalization changes only the family input; public records retain the supplied
+ * group and full Frobenius. Factor-permuting twisted D2 is checked separately.
+ */
+export function splitSO4Provider(
+  group: RootDatum,
+  characteristic: number,
+  coset?: RootDatumCoset,
+): UnipotentFamily {
+  return new SplitSO4UnipotentFamily(splitSO4Datum(group, coset), characteristic);
+}

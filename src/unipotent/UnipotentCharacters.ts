@@ -1,3 +1,5 @@
+import { unipotentFamilyType } from './FamilyType.js';
+import { splitSO4CharacterProvider } from './type-d/so4/SO4Characters.js';
 import { RootDatumProduct } from '../rootdata/RootDatumProduct.js';
 import {
   productCharacterProvider,
@@ -33,6 +35,7 @@ const providers: ReadonlyMap<string, CharacterProviderFactory> = new Map([
   ['B', classicalBCCharacterProvider],
   ['C', classicalBCCharacterProvider],
   ['D', classicalDCharacterProvider],
+  ['so4', splitSO4CharacterProvider],
   ['F', f4UnipotentCharacterProvider],
   ['torus', typeA],
 ]);
@@ -41,6 +44,7 @@ const providers: ReadonlyMap<string, CharacterProviderFactory> = new Map([
  * Exact unipotent character metadata for split A/B/C/D, unitary A, order-two D, triality D4, split F4 and tori.
  * All isogenies and central-torus extensions with one supported component are included.
  * Certified integral products tensor the standalone factor catalogs in Cartesian order.
+ * Split SO4 retains its coupled lattice and native A1 x A1 character parameters.
  * Characters follow CHEVIE order; split A starts with Steinberg and ends with the
  * trivial character. Degree polynomials are generic in q and require no defining prime.
  * Use unipotentCharacters to reuse a cached record for the same input datum.
@@ -69,7 +73,7 @@ export class UnipotentCharacters {
    * Triality and split F4 use an inducing cuspidal label and a relative Weyl-character parameter;
    * F4 B2 induction retains a signed-partition pair.
    * The input lattices and the ambient Frobenius action are retained.
-   * @throws RangeError for unsupported factor APIs, coupled central quotients or factor-permuting Frobenius.
+   * @throws RangeError for unsupported factor APIs, other coupled central quotients or factor-permuting Frobenius.
    */
   constructor(input: UnipotentCharacterInput) {
     let group: RootDatum;
@@ -89,11 +93,7 @@ export class UnipotentCharacters {
       );
     }
 
-    let key: string = group.components[0]?.type ?? 'torus';
-
-    if (group.components.length > 1) {
-      key = 'product';
-    }
+    const key = unipotentFamilyType(group);
 
     const create = providers.get(key);
 
@@ -133,7 +133,7 @@ const exactCache = new WeakMap<ReeFrobenius, ExactUnipotentCharacters>();
  * narrow harishChandraBipartition before reading its two relative partition rows.
  * Narrow parameter.kind before reading partition parts, symbol rows or relative parameters.
  * Construction is independent of class and Green-table computation.
- * @throws RangeError for unsupported factor APIs, coupled central quotients or factor-permuting Frobenius.
+ * @throws RangeError for unsupported factor APIs, other coupled central quotients or factor-permuting Frobenius.
  * @example unipotentCharacters(rootdatum("F4")).harishChandraSeries.map(s => s.characterIndices.length); // [25,5,1,1,1,1,1,1,1]
  * @example unipotentCharacters(rootdatum("3D4")).harishChandraSeries.map(s => s.characterIndices.length); // [6,1,1]
  * @example unipotentCharacters(rootdatum("spin-", 18)).harishChandraSeries.map(s => s.characterIndices.length); // [185,1]

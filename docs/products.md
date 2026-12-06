@@ -89,12 +89,19 @@ provides this certificate explicitly while retaining the original factors.
 | Case                                                        | Scope                                                                                                                |
 | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | Certified direct products                                   | Factor APIs, exact tensor values and factorwise descent implemented                                                  |
-| Coupled central quotients, such as SO₄                      | Product routing rejects nonintegral component projectors                                                             |
+| Other coupled central quotients                             | Integral component projectors determine eligibility for the product path                                             |
 | Frobenius permuting factors                                 | Separate group model required; rejected by product routing                                                           |
 | Reductive products expressed with mixed ambient coordinates | Automatic detection requires paired coordinate blocks; use explicit factor inputs                                    |
 | Pure-torus factors                                          | Singleton class/Springer metadata, constant Green/character values, and identity ICC tensor factor                   |
 | Missing factor API                                          | Retain the individual API's current capability gap                                                                   |
 | Whole twisted-product Julia oracle                          | Pinned constructor has normalization/export gaps; exact factor oracles and the tensor law supply the stated controls |
+
+Split SO₄ has a dedicated coupled-quotient provider for classes, characters,
+Green functions, actual values and ICC. It retains the diagonal central quotient
+and its native A₁×A₁ labels; the odd-characteristic rational profile is
+`[1,1,1,2]`, compared with `[1,2,2,4]` for Spin₄ and `[1,1,1,1]` for PSO₄.
+An explicit product can include SO₄ as a supported factor. See the
+[SO₄ table conventions](green-values.md#split-so4).
 
 ## Oracle evidence
 

@@ -2422,3 +2422,59 @@ npm run fixtures:torus -- --from torus-tables.txt
 schema before replacing the fixture. `verify-torus-tables.ts` supplies identical
 source and installed comparisons. Metadata tests block Green and ICC entry
 points, and direct-torus ICC keeps its established rank-zero normalization.
+
+## Split SO4 coupled quotient
+
+`split-so-four.json` contains 24 complete exact SO₄ inputs and four Spin₄/PSO₄
+controls from the pinned public MIT Chevie.jl revision. It records literal paired
+roots, coroots, rank and full ambient Frobenius. Cases cover generic 0 and
+characteristics 2, 3 and 5; field branches include 2, 3, 4, 5 and 9. Reordered
+paired roots, integral ambient shears, a central torus, central inversion and a
+sheared central action exercise actual-lattice routing.
+
+The fixture retains every class, component character table, Springer local
+system, closure relation, complete standalone character catalog, and both full
+Green/unipotent column modes. Every ICC block retains P, L, Ω, dimensions and
+labels. Polynomials use the canonical `chevie-cyclotomic-half-laurent-v1` schema:
+sorted nonzero Laurent terms in v=√q, with eight reduced rational coordinates
+in the Φ₂₄ power basis. Routine Vitest and fresh installed-package checks compare
+all coefficients and labels independently of Julia. The first public-API run
+had 120 failures at the integral-product guard before provider implementation.
+
+Native geometric labels are `11,11`, `11,2`, `2,11`, `2,2`; Green rows use the
+same Weyl-class order followed by `cuspidal` when the regular C₂ sign system
+survives. Character labels and parameters use the two root components without
+asserting an integral group product. The principal relative character order is
+sign⊗sign, sign⊗trivial, trivial⊗sign, trivial⊗trivial. Its local systems end at
+regular component-character 1; the nonprincipal singleton uses character 0.
+The exporter retains `rootPartitions` literally. It computes the orthogonal
+vector-module Jordan partition independently from tensor A₁ Jordan matrices
+using exact modular ranks, distinguishing characteristic two. Immediate closure
+covers are the transitive reduction of the retained source relations.
+
+Independent regressions verify the three distinct odd rational profiles
+SO₄ `[1,1,1,2]`, Spin₄ `[1,2,2,4]`, PSO₄ `[1,1,1,1]`, total mass q⁴,
+regular class sizes `(q²−1)²/2`, nonprincipal Green values `+q,-q`, equal
+regular unipotent restrictions and the principal transition/pairing formulas.
+The actual coupled weight image has index two in Z² and contains `(1,1)`;
+coordinate index-two isogenies continue to use their integral product factors.
+Factor-permuting twisted D₂ is tracked separately.
+
+The pinned reducible almost-Harish–Chandra constructor reports A₁ instead of
+A₁×A₁ by reusing relative root indices. Its literal rank-one Cartan remains in
+the oracle fixture. Tests compare every unaffected almost-series field to that
+output and independently verify the correct rank-two Cartan `2I` from the two
+commuting root reflections. Actual Harish–Chandra fields, degree/fake-degree
+coefficients, eigenvalues, families and all table matrices compare directly.
+
+Generate the fixture explicitly:
+
+```sh
+julia --project=/path/to/reference scripts/oracles/split-so-four.jl > split-so-four.txt
+npm run fixtures:so4 -- --from split-so-four.txt
+```
+
+The exporter reuses the common exact serializer and records source hashes and
+the reproducible exact-XTable overlay. The importer validates the entire stream
+before replacing the fixture. Shared D₂ algorithms supply the production data;
+no new Green or ICC solver or fixed value table is introduced.

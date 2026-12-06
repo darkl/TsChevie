@@ -102,7 +102,7 @@ it('keeps unsupported character families and Frobenius inputs explicit', () => {
   expect(
     api.unipotentCharacters(api.rootdatum('sl', 2).product(api.rootdatum('sl', 2))).characters,
   ).toHaveLength(4);
-  expect(() => api.unipotentCharacters(api.rootdatum('so', 4))).toThrow(/integral lattice factors/);
+  expect(api.unipotentCharacters(api.rootdatum('so', 4)).characters).toHaveLength(4);
 
   const unitary = api.rootdatum('2A', 3);
   expect(api.unipotentCharacters(unitary).coset).toBe(unitary);

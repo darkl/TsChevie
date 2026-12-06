@@ -52,7 +52,19 @@ it('certifies paired integral factors after a unimodular basis change', () => {
 });
 
 it('rejects coupled central quotients and factor-permuting Frobenius in every API', () => {
-  const coupled = api.rootdatum('so', 4);
+  // Three A1 factors with the parity constraint a+b+c=0 mod 2 remain coupled.
+  const coupled = new api.RootDatum(
+    [
+      [2, 0, -1],
+      [0, 2, -1],
+      [0, 0, 1],
+    ],
+    [
+      [1, 0, 0],
+      [0, 1, 0],
+      [1, 1, 2],
+    ],
+  );
   const G = api.rootdatum('sl', 2).product(api.rootdatum('sl', 2));
   const permuted = api.spets(G, [1, 0]);
   for (const input of [coupled, permuted]) {

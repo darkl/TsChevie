@@ -1,3 +1,4 @@
+import { unipotentFamilyType } from '../FamilyType.js';
 import type { Matrix } from '../../algebra/Matrix.js';
 import type { ValuePolynomial } from '../../algebra/RationalLaurentPolynomial.js';
 import type { RootDatum } from '../../rootdata/RootDatum.js';
@@ -33,13 +34,14 @@ const providers: ReadonlyMap<string, ICCProvider> = new Map([
   ['B', familyICCProvider],
   ['C', familyICCProvider],
   ['D', familyICCProvider],
+  ['so4', familyICCProvider],
   ['F', familyICCProvider],
 ]);
 
 function seriesData(uc: UnipotentClasses, series: number, options: ICCTableOptions): ICCSeriesData {
-  let key: string = uc.group.components[0]?.type ?? 'torus';
+  let key = unipotentFamilyType(uc.group);
 
-  if (uc.group.components.length > 1 || uc.productFrobenius !== undefined) {
+  if (uc.productFrobenius !== undefined) {
     key = 'product';
   }
 
@@ -105,6 +107,7 @@ function numericMatrix(matrix: ICCPolynomialMatrix, q: bigint): ICCNumericMatrix
  * type-A diagonal gives the class sizes. B/C retains its component-character
  * pairing and uses the same relative-series q-power convention. Construction
  * shares the Green factorization independently of Green and unipotent row transforms.
+ * Split SO4 transports the D2 factors to native A1 x A1 order on the coupled lattice.
  * Certified products tensor cached P, L and omega within each Cartesian series tuple;
  * localSystems keeps tensor geometric component indices, and shifts add factorwise.
  */

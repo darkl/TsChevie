@@ -35,6 +35,51 @@ console.log(unipotentValues(T, 9).scalar[0][0].toString());
 The [torus fixtures](oracles.md#torus-and-torus-product-tables) compare both
 rational-class and local-system columns, class/Springer metadata and product ICC.
 
+## Split SO4
+
+`rootdatum('so', 4)` retains the diagonal central quotient of SL₂×SL₂. The
+provider detects its integral weight-lattice image and transports the existing
+D₂ Springer data to the native root-component order. Classes are
+`11,11`, `11,2`, `2,11`, `2,2`; these labels distinguish the two mixed supports.
+The natural four-dimensional Jordan partitions are `1111`, `22`, `22`, `31`
+in odd characteristic. In characteristic two the regular partition is `22`,
+with the orthogonal epsilon data retaining the distinct supports.
+
+```js
+import { rootdatum, unipotentClasses, greenTable, unipotentValues, iccTable } from 'tschevie';
+
+const uc = unipotentClasses(rootdatum('so', 4), 3);
+console.log(uc.rationalClassNamesAt(3).join(', '));
+console.log(
+  greenTable(uc)
+    .scalar[4].map((p) => p.toString())
+    .join(', '),
+);
+console.log(unipotentValues(uc).scalar.length, iccTable(uc).seriesCount);
+```
+
+```text
+11,11, 11,2, 2,11, 2,2(11), 2,2(2)
+0, 0, 0, q, -q
+4 2
+```
+
+The odd-characteristic regular component is C₂. Its nontrivial character is
+component-character index 0, while the trivial character is index 1. The
+principal Springer series therefore ends at `[3,1]`; the sign singleton is
+`[3,0]`, has Levi `[0,1]`, and supplies the Green row displayed above. Its
+stored ICC matrices are `[1]`. Actual unipotent values agree on the two
+regular rational classes. Each has size `(q²−1)²/2`; the complete unipotent
+class sizes sum to q⁴. Characteristic two has four rational columns and the
+principal series alone.
+
+The same provider accepts paired integral basis changes, reordered roots,
+connected central-torus extensions and Frobenius fixing the semisimple roots.
+Public records preserve the caller's full lattice and ambient Frobenius.
+Factor-permuting twisted D₂ is a separate coverage gap. The
+[exact SO₄ inventory](oracles.md#split-so4-coupled-quotient) records all fixtures
+and the isolated oracle almost-series frame discrepancy.
+
 ## Central extensions and identity cosets of B/C
 
 B/C class, Green, value and ICC calls accept connected central-torus extensions

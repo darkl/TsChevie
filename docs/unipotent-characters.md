@@ -71,6 +71,18 @@ minimal-order representation. In split type A every eigenvalue is
 cuspidal label `Id`, empty Levi and Hecke exponents all one. Every Lusztig
 family is a singleton `C_1` with Fourier block `[1]`.
 
+## Split SO4 character frame
+
+Split SO₄ uses the native A₁×A₁ partition pairs, with names formed by joining
+`11` or `2` in root-component order and `parameter.kind === 'product'`.
+Their exact degrees and fake degrees are q², q, q and 1. All four Fourier
+families are singleton `C_1\otimes C_1`; actual and almost principal series
+have relative Cartan matrix `[[2,0],[0,2]]`. This root-component character
+parameter describes the character basis while the group retains its actual
+coupled integral lattice. The standalone catalog constructs no class or Green
+tables. See the [oracle caveat](oracles.md#split-so4-coupled-quotient) for the
+pinned almost-series constructor's relative-frame error.
+
 ## Exact degree computation
 
 For a partition λ of n, write n(λ)=Σ(i−1)λᵢ and let hᵢⱼ be the hook length of

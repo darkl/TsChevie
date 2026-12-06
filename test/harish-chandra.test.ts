@@ -90,10 +90,19 @@ it('keeps actual SL4 Levi lattices distinct from their product character paramet
   expect(t.levi.rank).toBe(group.rank);
   expect(t.blockSizes).toEqual([2, 2]);
   expect(t.sourceCharacters.every((c) => c.parameter.kind === 'product')).toBe(true);
-  // The Levi's coupled center remains in its actual integral datum.
-  expect(() => api.unipotentCharacters(t.levi)).toThrow(
-    /integral lattice factors|certified integral/,
+  // Its connected-central quotient is SO4, with a surviving regular C2.
+  const catalog = api.unipotentCharacters(t.levi);
+  expect(catalog.group).toBe(t.levi);
+  expect(catalog.characters.map((c) => c.name)).toEqual(t.rowNames);
+  expect(catalog.characters.map((c) => c.parameter)).toEqual(
+    t.sourceCharacters.map((c) => c.parameter),
   );
+  expect(
+    catalog.characters.map((c) => api.CyclotomicHalfPolynomial.of(c.degree).toCanonical(24)),
+  ).toEqual(
+    t.sourceCharacters.map((c) => api.CyclotomicHalfPolynomial.of(c.degree).toCanonical(24)),
+  );
+  expect(api.unipotentClasses(t.levi, 3).rationalClassCounts(3)).toEqual([1, 1, 1, 2]);
 });
 
 it('preserves root-trivial ambient Frobenius and the torus boundary', () => {

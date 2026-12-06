@@ -50,6 +50,11 @@ cycles also support triality Harish–Chandra maps, so they remain shared.
 
 `type-d/triality` groups the four triality character, descent, provider and
 standalone catalog modules. General type-D modules retain their existing roles.
+`type-d/so4` separates integral coupled-quotient recognition, native-axis
+Springer/Weyl transport, the lazy class/Green/ICC provider and the standalone
+character catalog. It reuses D₂ algorithms and the shared solver while keeping
+SO₄ outside the integral direct-product path. `FamilyType.ts` selects this
+family consistently for the public class, character and ICC entry points.
 All groups contain several implementations rather than single-file wrappers.
 
 ## Capability and arithmetic boundaries

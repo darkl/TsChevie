@@ -4935,6 +4935,211 @@ export type SplitAClassMetadataFixture = {
   source: { license: string; notice: string; project: string; revision: string; url: string };
 };
 
+export type SplitSoFourFixture = {
+  cases: Array<{
+    characteristic: number;
+    data: {
+      F: Array<Array<number>>;
+      catalog: {
+        almostHarishChandraSeries: Array<{
+          characterIndices: Array<number>;
+          cuspidalName: string;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          levi: Array<number>;
+          parameterExponents: Array<never>;
+          relativeCartan: Array<Array<Array<string>>>;
+          relativeRank: number;
+        }>;
+        characters: Array<{
+          ATwice: number;
+          aTwice: number;
+          degree: Array<[number, Array<string>]>;
+          fakeDegree: Array<[number, Array<string>]>;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          name: string;
+          parameter: {
+            factors: Array<{ kind: 'partition'; parts: Array<number> }>;
+            kind: 'product';
+          };
+        }>;
+        families: Array<{
+          characterIndices: Array<number>;
+          cospecialCharacter: number;
+          fourier: Array<Array<Array<string>>>;
+          labels: Array<string>;
+          name: string;
+          specialCharacter: number;
+        }>;
+        harishChandraSeries: Array<{
+          characterIndices: Array<number>;
+          cuspidalName: string;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          levi: Array<number>;
+          parameterExponents: Array<number>;
+          relativeCartan: Array<Array<Array<string>>>;
+          relativeRank: number;
+        }>;
+      };
+      classSizes: Array<Array<[number, Array<string>]>>;
+      classes: Array<{
+        characters: Array<Array<Array<string>>>;
+        componentCharacterNames: Array<string>;
+        componentClassNames: Array<string>;
+        componentClassSizes: Array<number>;
+        componentGroupOrder: number;
+        dimBu: number;
+        dimension: number;
+        name: string;
+        partition: Array<number>;
+        rootPartitions: Array<Array<number>>;
+      }>;
+      closure: Array<Array<number>>;
+      closureRelations: Array<Array<number>>;
+      columnNames: Array<string>;
+      coset: boolean;
+      green: Array<Array<Array<[number, Array<string>]>>>;
+      localGreen: Array<Array<Array<[number, Array<string>]>>>;
+      localSystems: Array<[number, number]>;
+      localUnipotent: Array<Array<Array<[number, Array<string>]>>>;
+      rank: number;
+      rationalClasses: Array<[number, number]>;
+      ree: false;
+      series: Array<{
+        centralCharacter: Array<{ exponent: number; order: number }>;
+        characterNames: Array<string>;
+        defect: number;
+        greenClassNames: Array<string>;
+        greenWords: Array<Array<number>>;
+        hc: number;
+        icc: {
+          L: Array<Array<Array<[number, Array<string>]>>>;
+          blocks: Array<Array<number>>;
+          columnNames: Array<string>;
+          dimBu: Array<number>;
+          omega: Array<Array<Array<[number, Array<string>]>>>;
+          rowNames: Array<string>;
+          scalar: Array<Array<Array<[number, Array<string>]>>>;
+        };
+        levi: Array<number>;
+        localSystems: Array<[number, number]>;
+        relativeCartan: Array<Array<number>>;
+        relativeFrobenius?: Array<number>;
+        relativeRank: number;
+      }>;
+      simpleCoroots: Array<Array<number>>;
+      simpleRoots: Array<Array<number>>;
+      unipotent: Array<Array<Array<[number, Array<string>]>>>;
+    };
+    fieldSize: number;
+    variant: 'so' | 'identity' | 'reordered' | 'shear' | 'torus' | 'torus-inverse' | 'torus-shear';
+  }>;
+  controls: Array<{
+    characteristic: number;
+    data: {
+      F: Array<Array<number>>;
+      catalog: {
+        almostHarishChandraSeries: Array<{
+          characterIndices: Array<number>;
+          cuspidalName: string;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          levi: Array<number>;
+          parameterExponents: Array<never>;
+          relativeCartan: Array<Array<Array<string>>>;
+          relativeRank: number;
+        }>;
+        characters: Array<{
+          ATwice: number;
+          aTwice: number;
+          degree: Array<[number, Array<string>]>;
+          fakeDegree: Array<[number, Array<string>]>;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          name: string;
+          parameter: {
+            factors: Array<{ kind: 'partition'; parts: Array<number> }>;
+            kind: 'product';
+          };
+        }>;
+        families: Array<{
+          characterIndices: Array<number>;
+          cospecialCharacter: number;
+          fourier: Array<Array<Array<string>>>;
+          labels: Array<string>;
+          name: string;
+          specialCharacter: number;
+        }>;
+        harishChandraSeries: Array<{
+          characterIndices: Array<number>;
+          cuspidalName: string;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          levi: Array<number>;
+          parameterExponents: Array<number>;
+          relativeCartan: Array<Array<Array<string>>>;
+          relativeRank: number;
+        }>;
+      };
+      classSizes: Array<Array<[number, Array<string>]>>;
+      classes: Array<{
+        characters: Array<Array<Array<string>>>;
+        componentCharacterNames: Array<string>;
+        componentClassNames: Array<string>;
+        componentClassSizes: Array<number>;
+        componentGroupOrder: number;
+        dimBu: number;
+        dimension: number;
+        name: string;
+        partition: Array<number>;
+        rootPartitions: Array<Array<number>>;
+      }>;
+      closure: Array<Array<number>>;
+      closureRelations: Array<Array<number>>;
+      columnNames: Array<string>;
+      coset: false;
+      green: Array<Array<Array<[number, Array<string>]>>>;
+      localGreen: Array<Array<Array<[number, Array<string>]>>>;
+      localSystems: Array<[number, number]>;
+      localUnipotent: Array<Array<Array<[number, Array<string>]>>>;
+      rank: number;
+      rationalClasses: Array<[number, number]>;
+      ree: false;
+      series: Array<{
+        centralCharacter: Array<{ exponent: number; order: number }>;
+        characterNames: Array<string>;
+        defect: number;
+        greenClassNames: Array<string>;
+        greenWords: Array<Array<number>>;
+        hc: number;
+        icc: {
+          L: Array<Array<Array<[number, Array<string>]>>>;
+          blocks: Array<Array<number>>;
+          columnNames: Array<string>;
+          dimBu: Array<number>;
+          omega: Array<Array<Array<[number, Array<string>]>>>;
+          rowNames: Array<string>;
+          scalar: Array<Array<Array<[number, Array<string>]>>>;
+        };
+        levi: Array<number>;
+        localSystems: Array<[number, number]>;
+        relativeCartan: Array<Array<number>>;
+        relativeRank: number;
+      }>;
+      simpleCoroots: Array<Array<number>>;
+      simpleRoots: Array<Array<number>>;
+      unipotent: Array<Array<Array<[number, Array<string>]>>>;
+    };
+    family: 'pso' | 'spin';
+    fieldSize: number;
+  }>;
+  conventions: string;
+  cyclotomicModulus: Array<string>;
+  cyclotomicOrder: number;
+  generator: string;
+  polynomialSchema: 'chevie-cyclotomic-half-laurent-v1';
+  schema: 'chevie-split-so-four-v1';
+  source: { license: string; notice: string; project: string; revision: string; url: string };
+  sourceFiles: Array<{ path: string; sha256: string }>;
+  sourceOverlay: { path: string; sha256: string };
+};
+
 export type SplitSoValuesFixture = {
   cases: Array<{
     adjointColumnNames: Array<string>;
@@ -9684,6 +9889,7 @@ export interface OracleFixtureMap {
   'spin-values.json': SpinValuesFixture;
   'split-a-center-values.json': SplitACenterValuesFixture;
   'split-a-class-metadata.json': SplitAClassMetadataFixture;
+  'split-so-four.json': SplitSoFourFixture;
   'split-so-values.json': SplitSoValuesFixture;
   'torus-tables.json': TorusTablesFixture;
   'triality-values.json': TrialityValuesFixture;

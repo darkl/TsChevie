@@ -1,3 +1,4 @@
+import { splitSO4Provider } from '../type-d/so4/SO4Provider.js';
 import { CyclotomicLaurentPolynomial } from '../../algebra/CyclotomicLaurentPolynomial.js';
 import type { ValuePolynomial } from '../../algebra/RationalLaurentPolynomial.js';
 import { ReeFrobenius } from '../../rootdata/ReeFrobenius.js';
@@ -45,6 +46,7 @@ export const splitFamilyFactories: ReadonlyMap<string, FamilyFactory> = new Map<
   ['B', classicalBCProvider],
   ['C', classicalBCProvider],
   ['D', typeDProvider],
+  ['so4', splitSO4Provider],
   ['F', (group, characteristic) => new F4UnipotentFamily(group, characteristic)],
   [
     'G',
@@ -61,6 +63,7 @@ export const cosetFamilyFactories: ReadonlyMap<string, FamilyFactory> = new Map(
   ['B', classicalBCProvider],
   ['C', classicalBCProvider],
   ['D', typeDProvider],
+  ['so4', splitSO4Provider],
 ]);
 
 export const reeFamilyFactories: ReadonlyMap<string, (frobenius: ReeFrobenius) => Family> = new Map(

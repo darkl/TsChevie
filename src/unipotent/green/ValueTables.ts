@@ -41,6 +41,7 @@ export type {
  * Direct products tensor factor rows within each Cartesian series tuple; rational
  * columns group by geometric class and then component tuple. factorRows preserves
  * the exact factor row indices, and rowSeries identifies each product Green block.
+ * Split SO4 uses native A1 x A1 axes and retains its regular C2 sign row in odd characteristic.
  * Odd-characteristic split SO in type D retains its component-group columns and
  * nonprincipal series; its unipotent values inflate along the adjoint class fusion.
  * Good-characteristic split F4 has 25 ordinary rows and the F4(a3) S4 sign

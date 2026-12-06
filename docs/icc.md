@@ -39,6 +39,13 @@ q^2 + q + 1
 7n
 ```
 
+Split SO₄ uses the native A₁×A₁ character order on its coupled lattice.
+Its principal transition is `[[1,1,1,1],[0,1,0,1],[0,0,1,1],[0,0,0,1]]`,
+with stored pairing diagonal `1, q²−1, q²−1, (q²−1)²`.
+The odd-characteristic regular sign singleton has P=L=Ω=`[[1]]`, central
+phases `(-1,-1)`, and local-system index `[3,0]`. The shared Green kernel
+supplies its q shift. See the [SO₄ example](green-values.md#split-so4).
+
 ## Indexing and normalization
 
 Every matrix axis uses relative Weyl-character order. The parallel
