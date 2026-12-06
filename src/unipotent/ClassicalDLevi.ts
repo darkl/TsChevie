@@ -3,12 +3,35 @@
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { freezeMatrix } from '../algebra/Matrix.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
+import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
+import { classicalDGraphFrames } from './ClassicalDCharacters.js';
 import { standardLeviDatum } from './LeviInput.js';
 import type { ClassicalStandardLevi } from './ClassicalLevi.js';
 
 /** A D-fork Levi with its initial orthogonal support and an oriented GL tail. */
 export interface ClassicalDStandardLevi extends ClassicalStandardLevi {
   readonly forkOrientation: 0 | 1;
+}
+
+/**
+ * Choose the D fork whose first two ends are exchanged by root Frobenius.
+ * The remaining roots are fixed. Preserve the caller's numbering and freeze
+ * the selected frame, independently of the full central Frobenius order.
+ * @throws RangeError unless the root action is an order-two D fork involution.
+ */
+export function twistedDForkFrame(group: RootDatum, coset: RootDatumCoset): readonly number[] {
+  const frame = classicalDGraphFrames(group).find(
+    (order) =>
+      coset.phi[order[0]] === order[1] &&
+      coset.phi[order[1]] === order[0] &&
+      order.slice(2).every((root) => coset.phi[root] === root),
+  );
+
+  if (frame === undefined) {
+    throw new RangeError('D Levi induction requires an order-two fork Frobenius');
+  }
+
+  return Object.freeze([...frame]);
 }
 
 /**

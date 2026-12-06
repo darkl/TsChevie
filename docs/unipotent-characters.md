@@ -509,6 +509,6 @@ regeneration. Routine tests and CI read the committed fixtures without Julia.
 ## Levi character maps
 
 The [Levi guide](harish-chandra.md) describes Harish–Chandra maps for Frobenius-stable standard Levis in split A/B/C/D, unitary A, order-two D and triality D4
-and Lusztig induction and adjoint restriction for rational Levis in split A/B/C/D, unitary A and triality D4.
+and Lusztig induction and adjoint restriction for rational Levis in split A/B/C/D, unitary A, order-two D and triality D4.
 It records exact signed coefficients, Frobenius-cycle partition indexing, actual
 Levi lattices, source pins and explicit fixture regeneration.

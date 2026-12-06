@@ -128,3 +128,24 @@ it('rejects rational twists that do not preserve the selected root system', () =
   const input = api.rootdatum('spin-', 12);
   expect(() => api.lusztigInduction(input, [0, 1, 2, 3], [4])).toThrow(/preserve.*roots/);
 });
+
+it('retains the negative cuspidal D4 phase in a rational Levi tensor product', () => {
+  const c = fixture.cases.find(
+    (entry) => entry.family === 'spin-' && entry.classicalRank === 4 && !entry.classicalTwisted,
+  );
+  const group = new api.RootDatum(c.simpleRoots, c.simpleCoroots, { rank: c.rank });
+  const table = api.lusztigInduction(
+    new api.RootDatumCoset(group, c.F),
+    c.leviSimpleRoots,
+    c.twistWord,
+  );
+  const source = table.sourceCharacters.find((character) => {
+    const parameter = character.parameter;
+    return (
+      parameter.kind === 'product' &&
+      parameter.factors[0].kind === 'symbol' &&
+      parameter.factors[0].symbol.defect === 4
+    );
+  });
+  expect(source!.frobeniusEigenvalue).toEqual({ order: 2, exponent: 1 });
+});

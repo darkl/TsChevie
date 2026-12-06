@@ -19,6 +19,9 @@ import {
 } from './SymmetricCharacters.js';
 import { productIndices } from './ProductCombinatorics.js';
 import { symbolBipartition } from './ClassicalLeviCharacters.js';
+import { signedCharacter } from './SignedCharacters.js';
+import { twistedDCharacterParameters } from './TwistedDCharacters.js';
+import { twistedDCharacterBasis } from './TwistedDSymbols.js';
 import type {
   UnipotentCharacter,
   UnipotentCharacterParameter,
@@ -204,6 +207,8 @@ export function evenSignedParabolicInduction(
  * Each source class carries a Weyl-subgroup word and its preferred-extension
  * values. Compose that word with the normalized ambient signed Frobenius,
  * retaining split D class parity and thus both degenerate constituents.
+ * Return a source-row/target-column bigint matrix.
+ * @throws Error if a class inner product is nonintegral.
  */
 export function evenSignedCosetInduction(
   chain: readonly number[],
@@ -211,9 +216,56 @@ export function evenSignedCosetInduction(
   frobenius: readonly number[],
   targets: readonly UnipotentCharacter<SymbolCharacterParameter>[],
 ): bigint[][] {
+  return signedCosetInnerProducts(chain, data, frobenius, targets.length, (cycle) =>
+    targets.map((target) => {
+      if (target.parameter.symbol.defect !== 0) {
+        return 0n;
+      }
+
+      return evenSignedCharacterValue(symbolParameter(target.parameter), cycle);
+    }),
+  );
+}
+
+/**
+ * Principal almost-character induction into the odd signed D coset. Preferred
+ * B-character extensions occupy the principal almost-series slots; other slots
+ * stay zero for the relative Schur rule. Indices follow twistedDCharacterBasis,
+ * independently of the actual Harish-Chandra series used after Fourier.
+ * Return a source-row/target-column bigint matrix in the supplied catalogs.
+ * @throws Error if a class inner product is nonintegral.
+ */
+export function twistedDCosetInduction(
+  chain: readonly number[],
+  data: readonly WeylClasses[],
+  frobenius: readonly number[],
+  targets: readonly UnipotentCharacter<SymbolCharacterParameter>[],
+): bigint[][] {
+  const parameters = twistedDCharacterParameters(chain.length);
+  const indices = twistedDCharacterBasis(chain.length).almostSeries[0];
+  return signedCosetInnerProducts(chain, data, frobenius, targets.length, (cycle) => {
+    const values = Array<bigint>(targets.length).fill(0n);
+
+    for (const [i, index] of indices.entries()) {
+      values[index] = signedCharacter(parameters[i], cycle.partitions);
+    }
+
+    return values;
+  });
+}
+
+// Sum source class sizes against preferred source and target values. Both D
+// ambient forms use the same exact inner product and integrality check.
+function signedCosetInnerProducts(
+  chain: readonly number[],
+  data: readonly WeylClasses[],
+  frobenius: readonly number[],
+  targetCount: number,
+  valuesAt: (cycle: EvenSignedParameter) => readonly bigint[],
+): bigint[][] {
   const order = data.reduce((n, d) => n * d.order, 1n);
   const sources = productIndices(data.map((d) => d.classes[0].values.length));
-  const scalar = sources.map(() => Array<bigint>(targets.length).fill(0n));
+  const scalar = sources.map(() => Array<bigint>(targetCount).fill(0n));
 
   for (const tuple of productIndices(data.map((d) => d.classes.length))) {
     const classes = tuple.map((j, i) => data[i].classes[j]);
@@ -223,13 +275,7 @@ export function evenSignedCosetInduction(
     );
     const cycle = evenSignedImageClass(image);
     const size = classes.reduce((n, c) => n * c.size, 1n);
-    const values = targets.map((target) => {
-      if (target.parameter.symbol.defect !== 0) {
-        return 0n;
-      }
-
-      return evenSignedCharacterValue(symbolParameter(target.parameter), cycle);
-    });
+    const values = valuesAt(cycle);
 
     for (const [i, source] of sources.entries()) {
       const coefficient = source.reduce((n, j, k) => n * classes[k].values[j], size);

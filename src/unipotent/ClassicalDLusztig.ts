@@ -8,10 +8,11 @@ import { hasTrialityRootAction } from './TrialityLevi.js';
 import { trialityLusztigData } from './TrialityLusztig.js';
 import { classicalDOrderProduct } from './ClassicalDProducts.js';
 import { ClassicalDCharacterProvider } from './ClassicalDCharacters.js';
-import { classicalDStandardLevi } from './ClassicalDLevi.js';
+import { classicalDStandardLevi, twistedDForkFrame } from './ClassicalDLevi.js';
 import { classicalDRationalLevi } from './ClassicalDRationalLevi.js';
 import { symbolBipartition } from './ClassicalLeviCharacters.js';
-import { evenSignedCosetInduction } from './EvenSignedInduction.js';
+import { evenSignedCosetInduction, twistedDCosetInduction } from './EvenSignedInduction.js';
+import { TwistedDUnipotentCharacterProvider } from './TwistedDUnipotentCharacters.js';
 import { rationalLeviCoset } from './LeviInput.js';
 import { fourierLeviMap } from './LeviFourier.js';
 import {
@@ -26,11 +27,47 @@ import { typeADegreeBounds } from './TypeADegrees.js';
 import { unipotentCharacters } from './UnipotentCharacters.js';
 import type { Bipartition } from './ClassicalSymbols.js';
 import type { LusztigData } from './LusztigTypes.js';
-import type { UnipotentCharacter, UnipotentCharacterFamily } from './UnipotentCharacterTypes.js';
+import type {
+  UnipotentCharacter,
+  UnipotentCharacterFamily,
+  UnipotentCharacterProvider,
+  SymbolCharacterParameter,
+} from './UnipotentCharacterTypes.js';
 
 interface RelativeCharacter {
   readonly defect: number;
   readonly pair: Bipartition;
+}
+
+interface DLusztigTarget {
+  readonly chain: readonly number[];
+  readonly catalog: UnipotentCharacterProvider<SymbolCharacterParameter>;
+  readonly induce: typeof evenSignedCosetInduction;
+  readonly twisted: boolean;
+}
+
+// Select the character provider and preferred-extension operation once. The
+// factor decomposition, relative Schur rule and Fourier assembly are shared.
+function dLusztigTarget(group: RootDatum, coset?: RootDatumCoset): DLusztigTarget {
+  if (
+    coset !== undefined &&
+    !group.components[0].indices.every((root) => coset.phi[root] === root)
+  ) {
+    const chain = twistedDForkFrame(group, coset);
+    return {
+      chain,
+      catalog: new TwistedDUnipotentCharacterProvider(group, chain),
+      induce: twistedDCosetInduction,
+      twisted: true,
+    };
+  }
+
+  return {
+    chain: group.components[0].indices,
+    catalog: new ClassicalDCharacterProvider(group),
+    induce: evenSignedCosetInduction,
+    twisted: false,
+  };
 }
 
 function partition(row: readonly number[]): readonly number[] {
@@ -77,13 +114,14 @@ function relativeCharacters(
 }
 
 /**
- * Select exact rational-Levi induction in split D or triality D4. Split principal almost characters
- * use Weyl-coset class inner products in the paired fork frame; defect d=4k
+ * Select exact rational-Levi induction in split/order-two D or triality D4.
+ * Principal almost characters use the shared Weyl-coset inner product with
+ * the ambient form's preferred extensions; defect d=4k
  * series use signed Schur/Adams operations on relative B_(n-d^2/4).
  * Preferred alphabets encode the cuspidal comparison phase for negative block
  * cycles. Source and target Fourier families then recover actual characters.
  * Models index characters independently of the retained actual Levi lattice
- * and full Frobenius. No unipotent class, Green or ICC tables are constructed.
+ * and full Frobenius. Construction keeps unipotent class, Green and ICC tables lazy.
  */
 export function classicalDLusztigData(
   group: RootDatum,
@@ -91,27 +129,17 @@ export function classicalDLusztigData(
   word: readonly number[],
   coset?: RootDatumCoset,
 ): LusztigData {
-  if (coset !== undefined && !group.components[0].indices.every((i) => coset.phi[i] === i)) {
-    if (hasTrialityRootAction(group, coset)) {
-      return trialityLusztigData(group, indices, word, coset);
-    }
-
-    throw new RangeError(
-      'D Lusztig induction requires the split ambient diagram action or D4 triality',
-    );
+  if (coset !== undefined && hasTrialityRootAction(group, coset)) {
+    return trialityLusztigData(group, indices, word, coset);
   }
 
-  const frame = classicalDStandardLevi(group, indices);
+  const target = dLusztigTarget(group, coset);
+  const frame = classicalDStandardLevi(group, indices, target.chain);
   const leviCoset = rationalLeviCoset(group, frame.levi, word, coset);
   const rational = classicalDRationalLevi(group, frame, leviCoset, indices);
   const leviCharacters = rationalLeviCharacterBasis(rational.models, rational.powers);
-  const catalog = new ClassicalDCharacterProvider(group);
-  const almost = evenSignedCosetInduction(
-    frame.chain,
-    rational.classes,
-    rational.image,
-    catalog.characters,
-  );
+  const catalog = target.catalog;
+  const almost = target.induce(frame.chain, rational.classes, rational.image, catalog.characters);
   const offset = Number(frame.classicalRank > 0);
   const forms = rational.factors.map(typeALeviFactorForm);
   let stride = leviCharacters.length;
@@ -127,7 +155,7 @@ export function classicalDLusztigData(
 
     if (frame.classicalRank >= 4) {
       const sources = relativeCharacters(frame.classicalRank, source.characters, rational.twisted);
-      const targets = relativeCharacters(frame.chain.length, catalog.characters, false);
+      const targets = relativeCharacters(frame.chain.length, catalog.characters, target.twisted);
 
       for (const [i, character] of leviCharacters.entries()) {
         const relative = sources[Math.floor(i / stride)];
@@ -166,7 +194,9 @@ export function classicalDLusztigData(
       p.mul(integralLeviPolynomialPower(forms[i].orderProduct(f.size), f.extensionDegree)),
     classicalDOrderProduct(frame.classicalRank, rational.twisted),
   );
-  let degreeIndex = classicalDOrderProduct(frame.chain.length).divExact(denominator);
+  let degreeIndex = classicalDOrderProduct(frame.chain.length, target.twisted).divExact(
+    denominator,
+  );
   let splitRank =
     frame.classicalRank +
     rational.factors.reduce((sum, f, i) => sum + forms[i].splitRank(f.size), 0);
@@ -175,7 +205,9 @@ export function classicalDLusztigData(
     splitRank--;
   }
 
-  if ((frame.chain.length - splitRank) % 2 !== 0) {
+  const ambientSplitRank = frame.chain.length - Number(target.twisted);
+
+  if ((ambientSplitRank - splitRank) % 2 !== 0) {
     degreeIndex = degreeIndex.neg();
   }
 

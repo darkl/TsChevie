@@ -615,3 +615,12 @@ The ²D₂/²D₃ partition identifications follow the exact A₁(q²)/unitary-A
 generic degrees, with the existing `tbl/weyl2a.jl` notice retained. Complete
 native fixtures verify actual-series indexing, paired lattices, full Frobenius
 and generic-order normalization. See the [HC oracle inventory](oracles.md#order-two-d-harishchandra-maps).
+
+Order-two D rational-Levi induction reuses the split-D Weyl-coset inner
+product, signed Schur/Adams rule and family Fourier assembly. Preferred
+extensions on the odd signed coset follow MIT `tbl/weyl2d.jl`; normalized
+Levi actions and comparison phases follow `Cosets.jl` and `Lusztig.jl`.
+The same Jean Michel, Frank Luebeck and Goetz Pfeiffer notices apply. The
+separate exact exporter checks native maps and generic-order normalization
+across compatible isogeny lattices. See the
+[rational-Levi oracle inventory](oracles.md#order-two-d-rational-levi-maps).

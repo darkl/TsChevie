@@ -44,7 +44,7 @@ function familyData(
 
   if (group.components.length > 1 || provider === undefined) {
     throw new RangeError(
-      'Lusztig tables support rational Levis in one split A/B/C/D, unitary A or triality D4 component or a torus',
+      'Lusztig tables support rational Levis in one split A/B/C/D, unitary A, order-two D or triality D4 component or a torus',
     );
   }
 
@@ -82,10 +82,12 @@ function familyData(
 }
 
 /**
- * Exact Lusztig induction or adjoint restriction for rational Levis in split A/B/C/D, unitary A or triality D4.
+ * Exact Lusztig induction or adjoint restriction for rational Levis in split A/B/C/D, unitary A, order-two D or triality D4.
  * Signed bigint scalar[source][target] coefficients use orthonormal irreducible
  * bases. Signed Frobenius cycles of GL blocks give partition factors, following
- * an initial classical factor when present. D2 and D3 use A1 x A1 and A3 parameters.
+ * an initial classical factor when present. Split D2/D3 use A1 x A1/A3;
+ * order-two D2/D3 use A1(q^2)/unitary A3 indexing models.
+ * Order-two D uses preferred odd-signed-coset extensions and separate almost/actual symbols.
  * Triality uses preferred Weyl-coset extensions and actual Harish-Chandra labels.
  * The actual integral Levi and its full normalized Frobenius stay on the result.
  */
@@ -242,7 +244,7 @@ function cached(
 }
 
 /**
- * Return cached exact Lusztig induction from a rational Levi in one split A/B/C/D, unitary A or triality D4 component.
+ * Return cached exact Lusztig induction from a rational Levi in one split A/B/C/D, unitary A, order-two D or triality D4 component.
  * The second argument selects geometric simple roots; the third is an ambient reflection word w with wF normalizing the Levi.
  * Rows are rational Levi tensor parameters (last factor fastest), columns ambient characters
  * in CHEVIE order. Coefficients may be negative; apply maps row-order to column-order vectors.
@@ -251,6 +253,7 @@ function cached(
  * @example lusztigInduction(rootdatum('gl',3),[],[0]).scalar; // [[-1n,0n,1n]]
  * @example lusztigInduction(rootdatum('u',3),[],[0]).scalar; // [[-1n,-1n,1n]]
  * @example lusztigInduction(rootdatum('sp',4),[],[0,1]).scalar; // [[0n,-1n,1n,1n,0n,1n]]
+ * @example lusztigInduction(rootdatum('spin-',8),[0,1],[2,0,1,2]).apply([0,0,0,1]); // [-1n,0n,1n,0n,0n,1n,2n,0n,1n,0n]
  * @example lusztigInduction(rootdatum('3D4'),[],[0]).scalar; // [[1n,-1n,0n,0n,1n,-1n,0n,0n]]
  */
 export function lusztigInduction(

@@ -2300,3 +2300,27 @@ polynomials use the canonical exact Laurent schema. Routine unit tests and
 installed consumers read the committed records without Julia.
 Import explicit output with `npm run fixtures:harish-chandra-twisted-d -- --from hc-twisted-d.txt`.
 See the [order-two D guide](harish-chandra.md#order-two-type-d).
+
+### Order-two D rational Levi maps
+
+`test/fixtures/oracles/lusztig-twisted-d.json` records 92 complete pinned
+CHEVIE induction/adjoint maps in odd characteristic. Source hashes cover
+`Lusztig.jl`, `Uch.jl`, `Cosets.jl`, `Chars.jl`, `Symbols.jl`, `tbl/weyld.jl`,
+`tbl/weyl2d.jl` and `tbl/weyl2a.jl`. Eight form labels cover SO⁻, Spin⁻,
+PSO⁻, compatible central-torus forms and both kernel-preserving half-spin
+D₄ involutions. Both alternative D₄ arm actions use compatible PSO/Spin data.
+
+Cases span ranks four through nine: all nine rank-four torus coset classes,
+actual split/twisted D₂/D₃ sources, mixed GL/U extension cycles, nonprincipal
+D₄/D₅ sources and the rank-nine target. Export checks whole-Levi generic/fake
+polynomials, native induction wrappers and complete exact signed generic-order
+degree recomposition. Both matrices and all character parameters, labels,
+a/A/phases, actual target HC series, paired Levi rows and normalized full F
+use the canonical exact schemas in Julia-free unit and installed-package tests.
+Tensor phases are checked by multiplying exact roots of unity, including the
+negative split-D cuspidal phase.
+
+The explicit exporter is `scripts/oracles/lusztig-twisted-d.jl`, imported with
+`npm run fixtures:lusztig-twisted-d -- --from lusztig-twisted-d.txt`.
+The [order-two D rational-Levi guide](harish-chandra.md#rational-levis-in-order-two-d)
+explains factor order, preferred extensions and independent controls.

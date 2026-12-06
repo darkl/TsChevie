@@ -2,6 +2,12 @@ import { runInstalledFixtureBatches } from './fixture-consumer.mjs';
 
 await runInstalledFixtureBatches([
   {
+    name: 'lusztig-twisted-d',
+    source: `import * as twistedDLusztigAPI from 'tschevie';
+import { verifyTwistedDLusztigFixtures } from './fixtures/verify-lusztig-twisted-d.mjs';
+console.log('Installed exact order-two D Lusztig maps passed: ' + JSON.stringify(verifyTwistedDLusztigFixtures(twistedDLusztigAPI)));`,
+  },
+  {
     name: 'harish-chandra-twisted-d',
     source: `import * as twistedDHCAPI from 'tschevie';
 import { verifyTwistedDHCFixtures } from './fixtures/verify-harish-chandra-twisted-d.mjs';

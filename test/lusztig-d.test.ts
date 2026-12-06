@@ -156,10 +156,11 @@ it('checks a held-out rank-nine torus using standalone data', () => {
   }
 }, 30_000);
 
-it('rejects nonnormalizing twists and a twisted ambient diagram', () => {
+it('rejects nonnormalizing twists and preserves the Coxeter facade', () => {
   const group = api.rootdatum('spin', 12);
   expect(() => api.lusztigInduction(group, [0, 1, 2, 3], [4])).toThrow(/preserve.*roots/);
-  expect(() => api.lusztigInduction(api.rootdatum('2D', 4))).toThrow(/split ambient diagram/);
+  const twisted = api.rootdatum('2D', 4);
+  expect(api.lusztigInduction(twisted).scalar).toEqual(api.harishChandraInduction(twisted).scalar);
   const W = new api.Coxeter('D', 4);
   expect(api.lusztigInduction(W, [], [0, 1])).toBe(api.lusztigInduction(W.datum, [], [0, 1]));
 });

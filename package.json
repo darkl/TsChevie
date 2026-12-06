@@ -133,7 +133,8 @@
     "fixtures:harish-chandra-triality": "node scripts/generate-harish-chandra-triality-fixtures.mjs",
     "fixtures:lusztig-triality": "node scripts/generate-lusztig-triality-fixtures.mjs",
     "fixtures:lusztig-triality-a2": "node scripts/generate-lusztig-triality-a2-fixtures.mjs",
-    "fixtures:harish-chandra-twisted-d": "node scripts/generate-harish-chandra-twisted-d-fixtures.mjs"
+    "fixtures:harish-chandra-twisted-d": "node scripts/generate-harish-chandra-twisted-d-fixtures.mjs",
+    "fixtures:lusztig-twisted-d": "node scripts/generate-lusztig-twisted-d-fixtures.mjs"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

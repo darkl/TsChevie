@@ -65,6 +65,12 @@ SO⁻/Spin⁻/PSO⁻, compatible central-torus forms and D₄ half-spin involuti
 through rank ten. Swapped ends, fixed and mixed Levis, the ²D₂/²D₃ source
 identifications, full paired Frobenius and the first ²D₉ cuspidal source are
 checked independently of Green/ICC construction.
+Rational ²D Levis share the preferred Weyl-coset inner product, signed
+Schur/Adams rule and Fourier assembly with split D. Ninety-two complete exact
+fixtures through rank nine cover nonsplit tori, split/twisted classical sources,
+mixed GL/U extension cycles and compatible SO/Spin/central/half-spin frames.
+All 116 standard-parabolic maps agree with HC induction; independent torus
+norm/degree and full central-Frobenius controls preserve the normalization.
 Triality HC maps use the six actual G₂ principal characters. Forty-eight complete
 exact cases cover `3D4`, `3D4sc` and `3gpin8`, both orientations, reordered roots,
 the central-node and three-arm Levis, Borel and full-group boundaries. Both

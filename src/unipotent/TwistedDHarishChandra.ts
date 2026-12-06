@@ -7,8 +7,7 @@ import { RationalLaurentPolynomial } from '../algebra/RationalLaurentPolynomial.
 import { RootDatum } from '../rootdata/RootDatum.js';
 import { RootDatumCoset, diagramMatrix } from '../rootdata/RootDatumCoset.js';
 import { rootdatum } from '../rootdata/RootDatumConstructors.js';
-import { classicalDGraphFrames } from './ClassicalDCharacters.js';
-import { classicalDStandardLevi } from './ClassicalDLevi.js';
+import { classicalDStandardLevi, twistedDForkFrame } from './ClassicalDLevi.js';
 import { classicalDOrderProduct } from './ClassicalDProducts.js';
 import { symbolBipartition } from './ClassicalLeviCharacters.js';
 import {
@@ -122,20 +121,7 @@ export function twistedDHarishChandraData(
   indices: readonly number[],
   coset: RootDatumCoset,
 ): HarishChandraData {
-  const rootOrder = classicalDGraphFrames(group).find(
-    (order) =>
-      coset.phi[order[0]] === order[1] &&
-      coset.phi[order[1]] === order[0] &&
-      order.slice(2).every((root) => coset.phi[root] === root),
-  );
-
-  if (rootOrder === undefined) {
-    throw new RangeError(
-      'D Harish-Chandra induction requires split, order-two or triality root Frobenius',
-    );
-  }
-
-  const chain = Object.freeze([...rootOrder]);
+  const chain = twistedDForkFrame(group, coset);
   const selected = new Set(indices);
 
   if (indices.some((root) => !selected.has(coset.phi[root]))) {

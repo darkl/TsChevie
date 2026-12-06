@@ -4,7 +4,7 @@
 Frobenius-stable standard Levis in split types A/B/C/D, unitary type A, order-two D and triality D4.
 `harishChandraRestriction` gives the
 adjoint map. `lusztigInduction` and `lusztigRestriction` extend these maps to
-rational Levis in split A/B/C/D, unitary A and triality D4 with nonsplit Frobenius, retaining signed integer coefficients.
+rational Levis in split A/B/C/D, unitary A, order-two D and triality D4 with nonsplit Frobenius, retaining signed integer coefficients.
 GL, SL, PGL, intermediate central quotients and central-torus
 extensions use the same partition rule while retaining their actual root data.
 
@@ -639,6 +639,67 @@ julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/harish
 npm run fixtures:harish-chandra-twisted-d -- --from hc-twisted-d.txt
 ```
 
+### Rational Levis in order-two D
+
+`lusztigInduction` and `lusztigRestriction` support rational Levis in the same
+odd-characteristic ²D forms. Select the geometric standard Levi and a Weyl word
+`w` for which `wF` preserves its root subsystem. The normalized action can give
+a split or twisted classical source and signed cycles of GL blocks. Each cycle
+indexes GL_m(q^d) or U_m(q^d) characters, while `levi` and `leviCoset` retain
+the embedded paired lattices and complete Frobenius.
+
+For example, a rational Levi in Spin⁻₈ has a split A₁×A₁ source and U₁/GL₁
+torus factors. The following word changes its rational form from the standard
+parabolic's A₁(q²) source:
+
+```js
+import { rootdatum, lusztigInduction } from 'tschevie';
+
+const G = rootdatum('spin-', 8);
+const roots = G.W.components[0].indices;
+const word = [2, 0, 1, 2].map((i) => roots[i]);
+const induction = lusztigInduction(G, roots.slice(0, 2), word);
+console.log(induction.sourceCharacters.map((character) => character.degree.toString()).join('; '));
+console.log(induction.apply([0, 0, 0, 1]).join(', '));
+```
+
+```text
+q^2; q; q; 1
+-1, 0, 1, 0, 0, 1, 2, 0, 1, 0
+```
+
+The source tuple puts the classical factor first, followed by rational block
+cycles in lowest-block order. The last factor varies fastest. Rational torus
+cycles all appear in `factors`, including the anisotropic rank-one cycle;
+standard HC indexing omits that cycle's trivial character from its source tuple.
+The matrices, generic degrees, actual paired Levi and full normalized action
+agree for an empty twist on every checked standard rational parabolic.
+
+The shared Weyl-coset inner product places preferred odd-signed extensions in
+the principal **almost** series. Nonprincipal almost symbols have defects 4k;
+the common signed Schur/Adams rule uses their preferred relative B alphabets.
+Source and target family transforms recover actual irreducibles with their
+actual HC labels. This preserves cuspidal comparison signs and the negative
+Frobenius phase of a split-D cuspidal source in a tensor product.
+
+`degreeIndex` is `ε_G ε_L |G^F|_(p′)/|L^F|_(p′)`. The ambient root-system split
+rank is n−1; the source split rank follows its classical action and rational
+block cycles. Common central factors cancel. Independent checks use a negative
+seven-cycle torus: its degree index is `prod_(i=1)^6(q^(2i)−1)` and the exact
+squared coefficient norm is seven.
+
+Ninety-two complete coefficient fixtures span ranks four through nine, including
+all nine rank-four torus classes, mixed extension/unitary block cycles,
+nonprincipal split-D sources, compatible D₄ graph frames and reordered roots.
+The test suite also checks all 116 standard-parabolic fixtures, full central
+order-four actions, within-Levi normalization, adjunction and class/Green/ICC
+laziness. Regenerate the exact records explicitly:
+
+```sh
+julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/lusztig-twisted-d.jl > lusztig-twisted-d.txt
+npm run fixtures:lusztig-twisted-d -- --from lusztig-twisted-d.txt
+```
+
 ## Triality D4
 
 Harish–Chandra induction and adjoint restriction support both graph orientations
@@ -787,6 +848,7 @@ npm run fixtures:lusztig-triality-a2 -- --from lusztig-triality-a2.txt
 | D rational independent controls    | Degenerate D₄ torus differences, all 62 split-Levi agreements, exact signed-word round trips, central Frobenius and a held-out D₉ torus                                                                                                          |
 | D independent controls             | D₆ end restrictions oriented by the trivial source, split-class word round trips through rank eight, central Frobenius and a held-out D₉ cuspidal Levi                                                                                           |
 | Order-two D standard Levis         | Rank-general actual-symbol Schur induction in odd characteristic; 116 complete fixtures through rank ten, eight form labels, both small source identifications, nonprincipal series and caller-frame transport                                   |
+| Order-two D rational Levis         | Shared preferred-coset inner product, signed Schur/Adams and Fourier assembly; 92 complete fixtures through rank nine, eight form labels, split/twisted classical sources, nonsplit tori and full paired Frobenius                               |
 | Triality standard Levis            | Exact relative G₂ reflection induction; 48 full fixtures across three forms, both orientations, all four stable Levi sets and reordered roots; Borel compatibility, actual series labels and central Frobenius                                   |
 | Triality rational Levis            | Exact preferred coset inner products and Fourier assembly; 170 full fixtures across all seven tori, split/unitary A₂, three forms, both orientations, nonsplit proper Levis and paired-root transport; independent torus orders and HC agreement |
 | Other targets                      | Other families and multi-component ambient groups have separate future providers                                                                                                                                                                 |
@@ -817,7 +879,7 @@ for source conventions and provenance.
 
 The type-A and B/C rational-Levi exporters additionally check both native
 `lusztig_induce` and `lusztig_restrict` wrappers against the complete matrices.
-The D exporter checks native induction and records the exact matrix transpose
+The split/order-two D exporters check native induction and record the exact matrix transpose
 for adjoint restriction. Their row order is
 transported by explicit partition tuples, and normalized Levi Frobenius matrices
 are compared in the actual input lattices. Regenerate them explicitly with:

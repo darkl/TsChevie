@@ -91,7 +91,9 @@ export function verifyLeviData(api, c, { group, input, table, restriction, index
       c.groupCharacters.map((x) => x[field]),
     );
   }
-  const metadata = (x) => [x.a, x.A, x.frobeniusEigenvalue];
+  const phase = (x) =>
+    api.CyclotomicNumber.rootOfUnity(x.frobeniusEigenvalue.order, x.frobeniusEigenvalue.exponent);
+  const metadata = (x) => [x.a, x.A, phase(x).toCanonical(24)];
   assert.deepEqual(
     table.sourceCharacters.map(metadata),
     tuples.map((t) => {
@@ -102,7 +104,12 @@ export function verifyLeviData(api, c, { group, input, table, restriction, index
       return [
         t.reduce((s, j, i) => s + c.factorCharacters[i][j].a, 0),
         t.reduce((s, j, i) => s + c.factorCharacters[i][j].A, 0),
-        { order: 1, exponent: 0 },
+        t
+          .reduce(
+            (value, j, i) => value.mul(phase(c.factorCharacters[i][j])),
+            api.CyclotomicNumber.of(1),
+          )
+          .toCanonical(24),
       ];
     }),
   );

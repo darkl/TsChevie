@@ -199,9 +199,8 @@ it('normalizes within-Levi factors and validates the geometric root subsystem', 
   const roots = input.W.components[0].indices;
   expect(() => api.lusztigInduction(input, [roots[2]], [roots[0]])).toThrow(/preserve the roots/);
   expect(() => api.lusztigInduction(input, [roots[0]])).toThrow(/preserve the roots/);
-  expect(() => api.lusztigInduction(api.rootdatum('2D', 4))).toThrow(
-    /split ambient diagram action/,
-  );
+  const orderTwo = api.rootdatum('2D', 4);
+  expect(api.lusztigInduction(orderTwo).coset).toBe(orderTwo);
   const full = api.lusztigInduction(input, roots, [roots[0], roots[2]]);
   expect(full.scalar).toEqual(api.harishChandraInduction(input, roots).scalar);
   expect(full.leviCoset.F).toEqual(input.F);
