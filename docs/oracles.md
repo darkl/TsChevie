@@ -2535,3 +2535,50 @@ npm run fixtures:twisted-d-two -- --from twisted-d-two.txt
 
 The exporter pins source hashes and the exact-XTable overlay. Routine tests
 and CI consume the committed coefficients and never start Julia.
+
+## Product Levi maps
+
+`test/fixtures/oracles/product-levi.json` contains 23 complete labeled exact
+Harish–Chandra and Lusztig induction maps, their adjoints, character degrees,
+fake degrees, a/A values, eigenvalues and signed degree indices. It pins the
+MIT Chevie.jl revision and the character, coset and Weyl-table source hashes.
+Separate factor exports and whole native products provide independent axes and
+coefficient controls. The exporter checks the full verified matrix against the
+factor tensor before writing a record.
+
+Cases include GL₃×GL₂, SL₂×SL₂, Sp₆×GL₃, Spin₇×Sp₄, SO₈×SL₃,
+U₃×GL₂, SO₈⁻×Sp₄, a three-factor product, and both triality orientations
+with GL₂. Rational cases include non-torus Levis and nonprincipal series.
+An integral sheared/reordered semisimple frame and an order-four central-torus
+action check full lattice and Frobenius retention. Routine tests and installed
+fixture batches compare every symbolic coefficient without starting Julia.
+
+Native whole-product Harish–Chandra names can combine cuspidal prefixes rather
+than print each factor label separately. `parameterTuple` stores the literal
+exact native character parameters; `sourceTensorOrder` and `targetTensorOrder`
+map Cartesian factor order to native axes using those parameters. Public tensor
+labels retain the factor names, including their character-model torus slots.
+Only those trivial `Id` slots are removed during label alignment.
+
+The raw `induction` and `restriction` matrices remain intact. For split-root
+Harish–Chandra cases, `principalWeylInduction` independently computes the
+principal block in the actual Weyl subgroup embedding. `verifiedInduction`
+uses that block and the unchanged nonprincipal coefficients. This controls the
+pinned helper's C₂ source-frame discrepancy in the Sp₆ product without assuming
+a display-label permutation or changing its geometric labels.
+
+For the central-action controls, the native `subspets` trivial-root-permutation
+shortcut discards the action on the center. `nativeLeviFrobenius` retains that
+literal result. An isolated subcoset copy uses the full normalized ambient
+pullback; upstream files and cached native subcosets remain unchanged. The
+corrected degree ratio agrees exactly with the factor product and full character
+recomposition. Both matrices are recorded, so this normalization gap remains
+visible independently of the coefficient tests.
+
+The first public run had 49 intended failures at the reducible-group guard and
+one passing inventory test. Fixture generation is an explicit separate step:
+
+```sh
+julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/product-levi.jl > product-levi.txt
+npm run fixtures:product-levi -- --from product-levi.txt
+```

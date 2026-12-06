@@ -49,6 +49,9 @@ basis used by triality and the twisted D₂ descent.
 `levi/shared` contains the embedded-lattice helpers, relative character bases,
 block cycles and Schur operations used by both. For example, rational block
 cycles also support triality Harish–Chandra maps, so they remain shared.
+`ProductLevi.ts` composes both induction APIs after the common integral-factor
+certificate; it tensors character-only records and maps while reconstructing
+the actual Levi and full Frobenius in the original ambient lattice.
 
 `type-d/triality` groups the four triality character, descent, provider and
 standalone catalog modules. General type-D modules retain their existing roles.

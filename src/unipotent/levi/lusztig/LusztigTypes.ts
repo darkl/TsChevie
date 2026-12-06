@@ -10,14 +10,11 @@ import type {
   HarishChandraCharacter,
 } from '../harish-chandra/HarishChandraTypes.js';
 import type {
-  PartitionCharacterParameter,
-  SymbolCharacterParameter,
-  HarishChandraCharacterParameter,
   ProductCharacterParameter,
   UnipotentCharacter,
 } from '../../UnipotentCharacterTypes.js';
 
-/** Split A/B/C/D, unitary A, order-two D or triality D4 datum or ordinary Frobenius coset, including central directions, or a Coxeter datum. */
+/** Split A/B/C/D, unitary A, order-two D or triality D4 datum or ordinary Frobenius coset, including central directions and certified factor-preserving products, or a Coxeter datum. */
 export type LusztigInput = HarishChandraInput;
 /** Direction in the orthonormal unipotent-character bases; restriction is the exact adjoint. */
 export type LusztigDirection = HarishChandraDirection;
@@ -53,9 +50,7 @@ export interface LusztigData {
   readonly blockRoots: Matrix;
   readonly factors: readonly RationalLeviFactor[];
   readonly leviCharacters: readonly UnipotentCharacter<ProductCharacterParameter>[];
-  readonly groupCharacters: readonly UnipotentCharacter<
-    PartitionCharacterParameter | SymbolCharacterParameter | HarishChandraCharacterParameter
-  >[];
+  readonly groupCharacters: readonly HarishChandraCharacter[];
   readonly scalar: LusztigMatrix;
   readonly degreeIndex: LaurentPolynomial;
   readonly inducedDegrees: readonly ValuePolynomial[];

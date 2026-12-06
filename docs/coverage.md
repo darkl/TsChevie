@@ -18,6 +18,14 @@ certificate, indices and whole-oracle metadata/normalization gaps.
 
 ## Levi character maps
 
+Certified reducible ordinary ambient groups tensor supported factor induction
+and adjoint restriction maps, retaining the original embedded Levi lattices,
+full Frobenius, nested parameters and row labels. Exact whole-product fixtures
+cover split, unitary, order-two D and both triality orientations, nonprincipal
+series, nonsplit rational Levis, three factors and central/basis controls.
+The [product Levi scope](harish-chandra.md#reducible-ambient-groups) distinguishes
+integral products from coupled quotients and factor-permuting Frobenius.
+
 Split type-A standard Levis have exact rank-general induction and adjoint
 restriction, with original isogeny lattices and root frames retained. Sixteen
 complete symbolic coefficient fixtures cover GL, SL, PGL, an intermediate

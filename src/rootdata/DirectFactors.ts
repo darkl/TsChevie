@@ -15,8 +15,8 @@ import { RootDatum } from './RootDatum.js';
 import { RootDatumCoset } from './RootDatumCoset.js';
 
 /** One certified integral factor, with its simple roots mapped to the caller's numbering. */
-export interface DirectFactor {
-  readonly input: RootDatumFactor;
+export interface DirectFactor<Input extends RootDatumFactor = RootDatumFactor> {
+  readonly input: Input;
   readonly rootIndices: readonly number[];
 }
 
@@ -110,7 +110,10 @@ function coordinateBlocks(group: RootDatum): readonly (readonly number[])[] {
  * basis change; reductive products require a paired coordinate-block certificate.
  * @throws RangeError for coupled quotients, unverified reductive splittings, or Frobenius mixing factors.
  */
-export function directFactors(group: RootDatum, coset?: RootDatumCoset): readonly DirectFactor[] {
+export function directFactors(
+  group: RootDatum,
+  coset?: RootDatumCoset,
+): readonly DirectFactor<RootDatum | RootDatumCoset>[] {
   const rootBlocks = group.components.map((c) => [...c.indices].sort((a, b) => a - b));
   let basis: Matrix;
   let sizes: readonly number[];
@@ -155,7 +158,7 @@ export function directFactors(group: RootDatum, coset?: RootDatumCoset): readonl
   const roots = multiply(group.simpleroots, inverseBasis);
   const coroots = multiply(group.simplecoroots, transpose(basis));
   const F = multiply(multiply(basis, coset?.F ?? identity(group.rank)), inverseBasis);
-  const result: DirectFactor[] = [];
+  const result: DirectFactor<RootDatum | RootDatumCoset>[] = [];
   let offset = 0;
 
   for (const [i, indices] of rootBlocks.entries()) {

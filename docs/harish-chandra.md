@@ -902,3 +902,59 @@ Twelve F-stable cases check equality of native HC and Lusztig induction;
 all 26 cases check the full matrices and their adjoints. The native HC
 restriction wrapper's dimension error remains separate from these checked
 adjoint matrices. Ordinary tests and CI require no Julia.
+
+## Reducible ambient groups
+
+For an ordinary root datum or coset with certified integral factors, both
+induction APIs tensor the corresponding factor maps. The last ambient factor
+varies fastest. The selected roots and the Weyl word use the original global
+simple-root numbering; generators from different factors commute, so the word
+projects to each factor in its written order.
+
+```js
+import { rootdatum, harishChandraInduction, lusztigInduction, lusztigRestriction } from 'tschevie';
+
+const G = rootdatum('sl', 2).product(rootdatum('sl', 2));
+console.log(harishChandraInduction(G).apply([1]).join(', '));
+console.log(lusztigInduction(G, [], [0, 1]).apply([1]).join(', '));
+console.log(lusztigRestriction(G, [], [0, 1]).apply([1, 2, 3, 4]).join(', '));
+console.log(lusztigInduction(G, [], [0, 1]).levi.rank);
+```
+
+```text
+1, 1, 1, 1
+1, -1, -1, 1
+0
+2
+```
+
+The scalar matrix is the Kronecker product in those character axes, and
+restriction remains its exact adjoint. Ambient character records agree with
+`unipotentCharacters` on the same input. Levi parameters have an outer
+`kind: 'product'` tuple containing each ambient factor's own Levi product
+parameter; this preserves classical factors, rational GL/U cycles and torus
+slots. Display names retain the factor labels separated by `\otimes`.
+`chain`, `blockSizes` and `blockRoots` concatenate the factor frames in ambient
+component order, using global root indices. The rational `factors` use block
+indices in that concatenated GL-model frame. Product tables expose classical symbols inside their nested parameters.
+The `classicalRank` and `classicalRoots` fields describe single-component maps;
+they are omitted on product tables.
+
+The table's `group`, `coset`, `levi` and `leviCoset` retain the caller's original
+ambient lattices and full Frobenius. The actual Levi is cut from those paired
+rows; character models provide its indexing. Signed degree indices multiply
+factorwise, with common central-torus factors canceled. Construction reads
+standalone characters and factor induction data, independently of value tables.
+
+| Ambient input                                                        | Levi-map coverage                                                                                         |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Certified integral factors with factor-preserving ordinary Frobenius | Both induction APIs and adjoint restrictions, when each factor map is supported                           |
+| Semisimple products in an integral changed basis                     | Integral component projectors certify the decomposition                                                   |
+| Reductive products                                                   | Automatic decomposition uses paired coordinate blocks; full block-preserving central actions are retained |
+| Coupled ambient central quotients                                    | Separate family construction required; the product guard remains active                                   |
+| Factor-permuting Frobenius, including twisted D₂                     | Separate rational-group map required                                                                      |
+| Explicit mixed Ree products                                          | Class/value APIs have their own product input; Levi maps use ordinary root data and cosets                |
+
+The [product certificate](products.md#integral-factor-certificate-and-scope)
+and [exact oracle inventory](oracles.md#product-levi-maps) describe the lattice
+checks and independently aligned reference outputs.

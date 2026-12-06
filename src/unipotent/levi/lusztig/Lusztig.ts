@@ -4,7 +4,7 @@ import type { ValuePolynomial } from '../../../algebra/RationalLaurentPolynomial
 import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
 import { applyCharacterMap } from '../shared/CharacterMap.js';
-import { leviAmbient, normalizedLeviInput } from '../shared/LeviInput.js';
+import { leviAmbient, leviProviderKey, normalizedLeviInput } from '../shared/LeviInput.js';
 import type {
   LusztigInput,
   LusztigDirection,
@@ -15,6 +15,7 @@ import type {
 } from './LusztigTypes.js';
 import { classicalDLusztigData } from './ClassicalDLusztig.js';
 import { classicalLusztigData } from './ClassicalLusztig.js';
+import { productLeviData } from '../shared/ProductLevi.js';
 import { typeALusztigData } from './TypeALusztig.js';
 
 type LusztigProvider = (
@@ -30,8 +31,29 @@ const providers: ReadonlyMap<string, LusztigProvider> = new Map<string, LusztigP
   ['C', classicalLusztigData],
   ['D', classicalDLusztigData],
   ['torus', typeALusztigData],
+  ['product', productData],
 ]);
 const dataCache = new WeakMap<RootDatum | RootDatumCoset, Map<string, LusztigData>>();
+
+function productData(
+  group: RootDatum,
+  roots: readonly number[],
+  word: readonly number[],
+  coset?: RootDatumCoset,
+): LusztigData {
+  return productLeviData(
+    group,
+    roots,
+    word,
+    coset,
+    (
+      input: RootDatum | RootDatumCoset,
+      indices: readonly number[],
+      twist: readonly number[],
+    ): LusztigData => familyData(input, indices, twist),
+    (factor: LusztigData): LaurentPolynomial => factor.degreeIndex,
+  );
+}
 
 function familyData(
   input: RootDatum | RootDatumCoset,
@@ -40,11 +62,11 @@ function familyData(
 ): LusztigData {
   const { group, coset } = leviAmbient(input);
 
-  const provider = providers.get(group.components[0]?.type ?? 'torus');
+  const provider = providers.get(leviProviderKey(group));
 
-  if (group.components.length > 1 || provider === undefined) {
+  if (provider === undefined) {
     throw new RangeError(
-      'Lusztig tables support rational Levis in one split A/B/C/D, unitary A, order-two D or triality D4 component or a torus',
+      'Lusztig tables support rational Levis in split A/B/C/D, unitary A, order-two D or triality D4 components, certified products, or a torus',
     );
   }
 
@@ -83,6 +105,7 @@ function familyData(
 
 /**
  * Exact Lusztig induction or adjoint restriction for rational Levis in split A/B/C/D, unitary A, order-two D or triality D4.
+ * Certified ambient products compose factor maps with factor-preserving Frobenius.
  * Signed bigint scalar[source][target] coefficients use orthonormal irreducible
  * bases. Signed Frobenius cycles of GL blocks give partition factors, following
  * an initial classical factor when present. Split D2/D3 use A1 x A1/A3;
@@ -106,9 +129,9 @@ export class LusztigTable {
   readonly leviSimpleRoots: readonly number[];
   /** Ambient simple reflections, in written multiplication order on character rows. */
   readonly twistWord: readonly number[];
-  /** Oriented simple-root chain; A starts at the lower-numbered endpoint, B/C at its multiple-edge tip; D lists both fork ends first; triality retains the oriented component frame. */
+  /** Product frames concatenate in component order. Oriented simple-root chain; A starts at the lower-numbered endpoint, B/C at its multiple-edge tip; D lists both fork ends first; triality retains the oriented component frame. */
   readonly chain: readonly number[];
-  /** Rank of the initial B/C/D Levi segment; omitted for an ambient type-A component. */
+  /** Rank of the initial B/C/D Levi segment in a single ambient component. Products retain separate nested factor parameters. */
   readonly classicalRank?: number;
   /** Initial classical support, when present, in the caller's numbering; D uses sorted input order. */
   readonly classicalRoots?: readonly number[];
@@ -145,6 +168,8 @@ export class LusztigTable {
    * Signed coefficients use exact Weyl-coset inner products, Adams/Schur operations
    * and family Fourier matrices, including nonprincipal series. Triality proper-Levi
    * coset inner products recover both actual cuspidal constituents when present.
+   * Certified products tensor factor maps in Cartesian order, last factor fastest,
+   * retaining nested source parameters and the actual full-lattice Levi coset.
    * scalar[source][target] follows rowNames and columnNames for the selected direction.
    * @throws RangeError for invalid roots/word, a nonnormalizing twist, unsupported target or direction.
    */
@@ -244,13 +269,15 @@ function cached(
 }
 
 /**
- * Return cached exact Lusztig induction from a rational Levi in one split A/B/C/D, unitary A, order-two D or triality D4 component.
+ * Return cached exact Lusztig induction from a rational Levi in supported A/B/C/D forms or a certified product of them.
  * The second argument selects geometric simple roots; the third is an ambient reflection word w with wF normalizing the Levi.
  * Rows are rational Levi tensor parameters (last factor fastest), columns ambient characters
  * in CHEVIE order. Coefficients may be negative; apply maps row-order to column-order vectors.
  * An empty twist on a Frobenius-stable Levi agrees with harishChandraInduction; actual lattices and full Frobenius are retained.
+ * Certified products tensor factor maps in Cartesian order, with nested source parameters and the last factor fastest.
  * @throws RangeError for invalid indices/word, a nonnormalizing twist or unsupported ambient root Frobenius.
  * @example lusztigInduction(rootdatum('gl',3),[],[0]).scalar; // [[-1n,0n,1n]]
+ * @example lusztigInduction(rootdatum('sl',2).product(rootdatum('sl',2)),[],[0,1]).scalar; // [[1n,-1n,-1n,1n]]
  * @example lusztigInduction(rootdatum('u',3),[],[0]).scalar; // [[-1n,-1n,1n]]
  * @example lusztigInduction(rootdatum('sp',4),[],[0,1]).scalar; // [[0n,-1n,1n,1n,0n,1n]]
  * @example lusztigInduction(rootdatum('spin-',8),[0,1],[2,0,1,2]).apply([0,0,0,1]); // [-1n,0n,1n,0n,0n,1n,2n,0n,1n,0n]

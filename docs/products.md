@@ -146,12 +146,16 @@ reference overlay.
 
 ## Levi character maps
 
-Levis in split A/B/C or unitary A ambient components use tensor parameter bases for their
-unipotent characters while retaining the actual integral Levi lattice. The
-[Levi guide](harish-chandra.md) includes `harishChandraInduction` for Frobenius-stable standard Levis,
-`lusztigInduction` for rational Levis with nonsplit Frobenius, and both adjoint
-restriction maps. Frobenius cycles index the rational-Levi character factors;
-product tables use the factor-preserving Frobenius certificate described above.
+Levi character maps on certified ordinary reducible ambient data compose the
+supported A/B/C/D factor maps, including their supported graph twists.
+`harishChandraInduction` uses a Frobenius-stable standard Levi;
+`lusztigInduction` uses a geometric Levi and an ambient Weyl word. Both have
+adjoint restrictions, preserve the actual embedded Levi lattices and full
+Frobenius, and retain nested source parameters in Cartesian factor order.
+The [product Levi example](harish-chandra.md#reducible-ambient-groups) gives a
+runnable calculation and the precise scope. The same integral-factor and
+factor-preserving checks apply; coupled ambient quotients and factor permutations
+retain separate group models.
 
 ## Torus identity factors
 

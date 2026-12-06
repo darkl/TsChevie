@@ -71,3 +71,12 @@ export function rationalLeviCoset(
 
   return new RootDatumCoset(levi, action);
 }
+
+/** Select one family provider or certified product composition for both Levi APIs. */
+export function leviProviderKey(group: RootDatum): string {
+  if (group.components.length > 1) {
+    return 'product';
+  }
+
+  return group.components[0]?.type ?? 'torus';
+}

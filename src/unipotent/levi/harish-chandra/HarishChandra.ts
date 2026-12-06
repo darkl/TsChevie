@@ -14,7 +14,8 @@ import { typeAHarishChandraData } from './TypeAHarishChandra.js';
 import { classicalDHarishChandraData } from './ClassicalDHarishChandra.js';
 import { classicalHarishChandraData } from './ClassicalHarishChandra.js';
 import { applyCharacterMap } from '../shared/CharacterMap.js';
-import { leviAmbient, normalizedLeviInput } from '../shared/LeviInput.js';
+import { leviAmbient, leviProviderKey, normalizedLeviInput } from '../shared/LeviInput.js';
+import { productLeviData } from '../shared/ProductLevi.js';
 import type { RationalLeviFactor } from '../lusztig/LusztigTypes.js';
 
 type HarishChandraProvider = (
@@ -32,8 +33,26 @@ const providers: ReadonlyMap<string, HarishChandraProvider> = new Map<
   ['C', classicalHarishChandraData],
   ['D', classicalDHarishChandraData],
   ['torus', typeAHarishChandraData],
+  ['product', productData],
 ]);
 const dataCache = new WeakMap<RootDatum | RootDatumCoset, Map<string, HarishChandraData>>();
+
+function productData(
+  group: RootDatum,
+  roots: readonly number[],
+  coset?: RootDatumCoset,
+): HarishChandraData {
+  const data = productLeviData(
+    group,
+    roots,
+    [],
+    coset,
+    (input: RootDatum | RootDatumCoset, indices: readonly number[]): HarishChandraData =>
+      familyData(input, indices),
+    (factor: HarishChandraData): LaurentPolynomial => factor.parabolicIndex,
+  );
+  return Object.freeze({ ...data, parabolicIndex: data.degreeIndex });
+}
 
 function familyData(
   input: RootDatum | RootDatumCoset,
@@ -41,10 +60,10 @@ function familyData(
 ): HarishChandraData {
   const { group, coset } = leviAmbient(input);
 
-  const provider = providers.get(group.components[0]?.type ?? 'torus');
-  if (group.components.length > 1 || provider === undefined) {
+  const provider = providers.get(leviProviderKey(group));
+  if (provider === undefined) {
     throw new RangeError(
-      'Harish-Chandra tables support standard Levis in one split type-A/B/C/D or unitary type-A, order-two D or triality D4 component, or a torus',
+      'Harish-Chandra tables support standard Levis in split type-A/B/C/D, unitary type-A, order-two D or triality D4 components, certified products, or a torus',
     );
   }
 
@@ -78,7 +97,8 @@ function familyData(
 /**
  * Exact Harish–Chandra induction or adjoint restriction in unipotent-character bases.
  * Supported targets have one split type-A/B/C/D, unitary type-A, order-two D or triality D4 component, including central isogenies
- * and extensions. scalar[source][target] contains bigint multiplicities. Induction
+ * and extensions, and certified products of supported components with factor-preserving Frobenius.
+ * scalar[source][target] contains bigint multiplicities. Induction
  * sources use Levi factor parameters in tensor order; restriction reverses the axes.
  * The actual Levi retains the ambient character and cocharacter lattices,
  * independently of the product models used to index its characters.
@@ -96,7 +116,7 @@ export class HarishChandraTable {
   readonly leviCoset?: RootDatumCoset;
   /** Sorted zero-based simple roots of the Levi, in the input numbering. */
   readonly leviSimpleRoots: readonly number[];
-  /** Canonical root order: lower-numbered endpoint for A, multiple-edge tip for B/C, fork order for D. */
+  /** Canonical root order: A endpoint, B/C multiple-edge tip, or D fork; product frames concatenate in component order. */
   readonly chain: readonly number[];
   /** GL character-model block sizes, including singletons. Split A sums to semisimpleRank+1,
    * split B/C/D to semisimpleRank-classicalRank. Order-two D sums to
@@ -105,7 +125,7 @@ export class HarishChandraTable {
   readonly blockSizes: readonly number[];
   /** Input simple-root indices within each ordered block; singleton blocks have empty rows. */
   readonly blockRoots: Matrix;
-  /** Rank of the initial B/C/D Levi factor; zero leaves GL models and any residual torus. Split D2/D3 use A1 x A1/A3; twisted D2/D3 use A1(q^2)/unitary A3 models. */
+  /** Rank of the initial B/C/D Levi factor for a single ambient component; zero leaves GL models and any residual torus. Products retain separate factor parameters. Split D2/D3 use A1 x A1/A3; twisted D2/D3 use A1(q^2)/unitary A3 models. */
   readonly classicalRank?: number;
   /** Caller roots of the initial classical factor: B/C chain order or sorted input order for D. Empty at rank zero, omitted in A. */
   readonly classicalRoots?: readonly number[];
@@ -248,14 +268,17 @@ function cached(
 }
 
 /**
- * Return cached exact Harish–Chandra induction from a Frobenius-stable standard Levi in split A/B/C/D, unitary A, order-two D or triality D4.
+ * Return cached exact Harish–Chandra induction from a standard rational Levi in supported A/B/C/D forms or a certified product of them.
  * Rows are rational Levi factor tuples (last factor fastest), columns ambient characters in CHEVIE order.
+ * Certified ambient products tensor the supported factor maps, preserving nested Levi parameters
+ * and the caller's actual lattices and full Frobenius. The last factor varies fastest.
  * The actual integral Levi is retained even when its central quotient couples its components.
  * Omitted Levi indices select the Borel torus; all simple roots select the identity map.
  * apply takes a virtual character in rowNames order and returns coefficients in columnNames order.
  * @throws RangeError for invalid indices, a Levi not stable under Frobenius or an unsupported target.
  * @example harishChandraInduction(rootdatum('gl',3),[0]).scalar; // [[1n,1n,0n],[0n,1n,1n]]
  * @example harishChandraInduction(rootdatum('u',3)).scalar; // [[1n,0n,1n]]
+ * @example harishChandraInduction(rootdatum('sl',2).product(rootdatum('sl',2))).scalar; // [[1n,1n,1n,1n]]
  */
 export function harishChandraInduction(
   input: HarishChandraInput,

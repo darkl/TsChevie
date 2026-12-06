@@ -1,6 +1,7 @@
 import { runInstalledFixtureBatches } from './fixture-consumer.ts';
 
 await runInstalledFixtureBatches([
+  { name: 'product-levi', file: 'product-levi-full.ts' },
   { name: 'twisted-d-two', file: 'twisted-d-two-full.ts' },
   { name: 'split-so-four', file: 'split-so-four-full.ts' },
   { name: 'torus-tables', file: 'torus-tables-full.ts' },

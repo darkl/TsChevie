@@ -90,7 +90,8 @@ The [ICC guide](docs/icc.md) covers transition and pairing matrices for Springer
 
 Harish–Chandra induction handles Frobenius-stable standard Levis; Lusztig
 induction also handles rational Levis specified by an ambient Weyl word.
-Both APIs retain the actual Levi lattices and Frobenius. For GL₃, the target
+Both APIs retain the actual Levi lattices and Frobenius, and compose on certified
+factor-preserving products. For GL₃, the target
 partition order is `111, 21, 3`:
 
 ```js
