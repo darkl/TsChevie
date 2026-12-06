@@ -47,6 +47,8 @@ export type ClassicalBcExtensionsFixture = {
       rowNames: Array<string>;
       scalar: Array<Array<Array<[number, string, string]>>>;
       series: number;
+      sourceRelativeCartan: Array<Array<number>>;
+      sourceRelativeFrame: Array<number>;
     }>;
     simpleCoroots: Array<Array<number>>;
     simpleRoots: Array<Array<number>>;

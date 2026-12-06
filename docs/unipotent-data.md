@@ -474,6 +474,18 @@ cases and comparison counts; [oracle methodology](oracles.md) describes the
 exact schemas and regeneration. Ordinary tests and CI read committed fixtures
 without Julia.
 
+### B/C central extensions and root-fixed Frobenius
+
+The B/C class provider also accepts connected central-torus extensions and
+identity/root-fixed Frobenius cosets. It uses G/T integrally to select the
+quotient's existing metadata and keeps the caller's full datum and ambient F.
+Spin × Gm therefore inherits Spin's field-aware Springer and rational-class
+getters. Ordinary Sp/PSp/CSp and SO/PSO records retain their formal metadata;
+finite-field getters for those providers remain a separate coverage gap.
+The [complete extension fixtures](oracles.md#bc-central-extensions-and-identity-cosets)
+check geometric labels, closure covers, Springer indices, and the matching
+Green/value/ICC tables, including central inversion and a changed root frame.
+
 ### Spin B Springer and rational-class metadata
 
 For odd-dimensional Spin, query the complete generalized Springer catalog and

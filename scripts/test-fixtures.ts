@@ -2,6 +2,10 @@ import { runInstalledFixtureBatches } from './fixture-consumer.ts';
 
 await runInstalledFixtureBatches([
   {
+    name: 'bc-provider-extensions',
+    file: 'bc-extensions-full.ts',
+  },
+  {
     name: 'lusztig-twisted-d',
     file: 'lusztig-twisted-d-full.ts',
   },

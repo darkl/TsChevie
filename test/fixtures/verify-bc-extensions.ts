@@ -68,6 +68,22 @@ export function verifyBCExtensionInventory(
   );
 
   for (const entry of fixture.cases) {
+    for (const series of entry.series) {
+      assert.deepEqual(
+        [...series.sourceRelativeFrame].sort((a, b) => a - b),
+        Array.from({ length: series.relativeRank }, (_, i) => i),
+      );
+      const reordered = series.sourceRelativeFrame.map((i) =>
+        series.sourceRelativeFrame.map((j) => series.sourceRelativeCartan[i][j]),
+      );
+      const dual = series.relativeCartan.map((_, i) => series.relativeCartan.map((row) => row[i]));
+      assert(
+        JSON.stringify(reordered) === JSON.stringify(series.relativeCartan) ||
+          JSON.stringify(reordered) === JSON.stringify(dual),
+        'Invalid source relative-frame certificate',
+      );
+    }
+
     for (const key of ['green', 'unipotent', 'localGreen', 'localUnipotent'] as const) {
       let rows = entry.greenRowNames;
       let columns = entry.columnNames;

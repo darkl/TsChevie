@@ -136,7 +136,8 @@
     "fixtures:lusztig-triality-a2": "node scripts/generate-lusztig-triality-a2-fixtures.ts",
     "fixtures:harish-chandra-twisted-d": "node scripts/generate-harish-chandra-twisted-d-fixtures.ts",
     "fixtures:lusztig-twisted-d": "node scripts/generate-lusztig-twisted-d-fixtures.ts",
-    "check:types": "tsc -p tsconfig.tools.json && node scripts/check-native-syntax.ts && node scripts/check-tooling-types.ts"
+    "check:types": "tsc -p tsconfig.tools.json && node scripts/check-native-syntax.ts && node scripts/check-tooling-types.ts",
+    "fixtures:bc-extensions": "node scripts/generate-bc-extension-fixtures.ts"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

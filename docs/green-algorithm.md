@@ -36,6 +36,10 @@ torsion in the integral root quotient; geometric class queries remain lazy.
 
 The [class metadata matrix](unipotent-data.md#coverage-matrix) gives the precise
 isogeny and twist domains. Each metadata field has its own availability check.
+`ClassicalBCProvider.ts` uses the shared `CentralTorusQuotient.ts` lattice
+reduction before selecting Spin or ordinary B/C inputs. Its induced semisimple
+Frobenius must be the identity; the caller's full central action remains in the
+public record. Class-only construction still leaves all Green factors lazy.
 `TypeDProvider.ts` selects kernel-preserving half-spin actions before
 `TypeDTwist.ts` validates canonical order-two and triality actions, using the
 actual simple-root indices. `HalfSpinData.ts` supplies integral-kernel selection

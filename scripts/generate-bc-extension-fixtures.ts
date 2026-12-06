@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { checkedFixture, oracleHeaders, oracleRecords } from '../test/fixtures/FixtureIO.ts';
+import { checkedFixture, oracleHeaders, parseOracleItem } from '../test/fixtures/FixtureIO.ts';
+import { normalizeBCExtensionRecord } from '../test/fixtures/BCExtensionFrame.ts';
 import { forkRevision, forkUrl } from '../test/fixtures/verify.ts';
 import { repository, run } from './package-consumer.ts';
 
@@ -66,8 +67,17 @@ const fixture = checkedFixture(key, {
   fieldSizeRelation: 'q=v^2',
   coefficientBasis: ['1', 'zeta3'],
   conventions:
-    'Complete Green and unipotent tables in rational-class and component-local-system column order. Values use integer exponents in v=sqrt(q); ICC scalar=P[y,x], L and omega use integer exponents in q. Sparse triples have exact rational coordinates in (1,zeta3), sorted exponents and no zero terms. All coefficients here are rational. ICC omega is independently recomputed by the determinant-twisted Weyl character sum and checked as transpose(P)*L*P. Spin component columns and faithful characters use the independent Clifford normalization of spin-b-values.jl and are aligned with every literal Julia character value; ordinary character tables do not identify geometric component groups. Indices are zero based. The paired matrices, full ambient F and permutation retain the actual extension lattice and input root order. The central torus cancels from class sizes, while its actual Frobenius is retained in supplemental group and centralizer orders. Normal tests never start Julia.',
-  cases: oracleRecords(key, 'cases', output, 'TSCHEVIE_BC_EXTENSIONS '),
+    'Complete Green and unipotent tables in rational-class and component-local-system column order. Values use integer exponents in v=sqrt(q); ICC scalar=P[y,x], L and omega use integer exponents in q. Sparse triples have exact rational coordinates in (1,zeta3), sorted exponents and no zero terms. All coefficients here are rational. Relative Cartan matrices use quotient-C and faithful-Spin-B frames. sourceRelativeCartan preserves the literal Julia matrix; sourceRelativeFrame certifies its chain ordering up to root-length duality, without changing any matrix coefficient or local-system label. ICC omega is independently recomputed by the determinant-twisted Weyl character sum and checked as transpose(P)*L*P. Spin component columns and faithful characters use the independent Clifford normalization of spin-b-values.jl and are aligned with every literal Julia character value; ordinary character tables do not identify geometric component groups. Indices are zero based. The paired matrices, full ambient F and permutation retain the actual extension lattice and input root order. The central torus cancels from class sizes, while its actual Frobenius is retained in supplemental group and centralizer orders. Normal tests never start Julia.',
+  cases: output
+    .split(/\r?\n/)
+    .filter((line) => line.startsWith('TSCHEVIE_BC_EXTENSIONS '))
+    .map((line) =>
+      parseOracleItem(
+        key,
+        'cases',
+        JSON.stringify(normalizeBCExtensionRecord(line.slice('TSCHEVIE_BC_EXTENSIONS '.length))),
+      ),
+    ),
 });
 const { cases, ...metadata } = fixture;
 await writeFile(

@@ -1329,6 +1329,42 @@ The exporter reuses identical source ICC blocks across isogenies. A warm Julia
 process can include `scripts/oracles/icc-bc.jl` and capture its output for the
 explicit importer. Routine tests and CI read the committed fixture without Julia.
 
+## B/C central extensions and identity cosets
+
+`classical-bc-extensions.json` adds twelve complete inputs and twenty-five ICC
+blocks at the same pinned Chevie.jl revision and exact-X overlay as the B/C
+inventories. It checks Spin₇×Gm with plain/identity Frobenius and central inversion,
+a sheared/reordered Spin₉ extension, Spin₁₁×Gm, identity Sp₆/Sp₈, and PSp/CSp
+controls. Sp₆ and inverted CSp₆ include characteristic-two records.
+
+Each case stores full Green and actual-unipotent matrices in rational-class and
+component-local-system column order, class sizes, geometric and Springer labels,
+and every P, L and omega block. Value exponents are integers in v=√q; ICC exponents
+are integers in q. Both use the canonical exact rational `(exponent,a,b)` schema
+with b=0 here. Spin component labels use the independently checked Clifford
+normalization. Numeric group/centralizer orders supplement the coefficient tests.
+Class-only regressions block the Green solver; character and Levi regressions
+retain the actual input lattice and full Frobenius.
+
+Julia identity cosets can give a dual or reordered relative B/C Cartan matrix.
+The importer retains it as `sourceRelativeCartan` and records the chain ordering
+in `sourceRelativeFrame`. The certificate compares that ordered matrix with the
+preferred quotient-C or faithful-Spin-B frame or its transpose. It changes no
+character labels, local-system indices or coefficients. Routine tests verify
+the certificate and every matrix against the stored exact values. Existing
+bare-group oracle records establish the same public relative-root convention.
+
+Generate explicitly with the pinned patched project, or import its saved stream:
+
+```sh
+CHEVIE_JULIA_PROJECT=/path/to/patched-reference npm run fixtures:bc-extensions
+npm run fixtures:bc-extensions -- --from /path/to/saved-export.txt
+```
+
+The Julia exporter reuses each record's ICC blocks across all four table transforms.
+The fast and exhaustive installed-fixture stages both run the same complete
+extension comparisons; ordinary tests and CI use the committed JSON without Julia.
+
 ## Split D ICC matrices
 
 `test/fixtures/oracles/icc-d.json` records complete P/L/omega coefficients and

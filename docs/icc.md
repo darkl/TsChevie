@@ -193,6 +193,14 @@ q q^4 - q^2
 4n
 ```
 
+A connected central-torus extension or root-fixed Frobenius coset selects the
+same integral quotient before ICC construction. Spin × Gm retains its Spin
+series and CSp retains the PSp series. The returned record keeps the original
+`group`, `coset` and geometric indices. The relative frame stays quotient-C or
+faithful-Spin-B, including for an explicit identity coset. The
+[B/C extension fixtures](oracles.md#bc-central-extensions-and-identity-cosets)
+retain and certify Julia's literal relative-root frame separately.
+
 Odd-characteristic Sp₄ has a nonprincipal relative A₁ series with dimensions
 `[2,0]`, P=`[[1,q],[0,1]]` and L=`diag(1,q⁴−q²)`. Its Green block also has
 a cuspidal-Levi √q factor; ICC uses the normalized factors shown above.

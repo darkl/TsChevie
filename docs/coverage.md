@@ -366,6 +366,13 @@ other explicit type-A fixture commands. Ordinary tests use committed data.
 
 ## Rank-generic split B/C
 
+Connected central-torus extensions and root-fixed Frobenius cosets share the
+same B/C providers for classes, Green functions, values and every ICC series.
+The [extension fixture](oracles.md#bc-central-extensions-and-identity-cosets)
+adds twelve complete exact cases, including Spin₇×Gm, identity Sp₆, higher ranks,
+PSp/CSp controls, central inversion and an integral basis/root-order change.
+Original data and coefficient assertions remain in their separate inventories.
+
 B/C providers supply signed Weyl characters, Springer data, component character
 expansions and classical Fourier families to the shared Green kernel. The
 following measurements concern connected-center odd-characteristic B/C.

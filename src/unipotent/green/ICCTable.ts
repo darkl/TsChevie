@@ -272,6 +272,8 @@ const exactCache = new WeakMap<UnipotentClasses, Map<string, ExactSymbolicICCTab
  * Return cached ICC transition and pairing matrices for the supported classical forms or a torus.
  * B/C includes PSO/SO/Spin and Sp/PSp/CSp, every nonprincipal Springer series,
  * and the characteristic-two catalog selected by unipotentClasses(group,2).
+ * B/C central-torus extensions and root-fixed Frobenius cosets reuse the integral
+ * connected-central quotient while retaining the caller's full datum and coset.
  * Split D adds degenerate characters, SO/Spin/half-spin isogenies and central tori.
  * Odd-characteristic order-two D adds preferred extensions and relative Frobenius.
  * Triality D4 includes both graph orientations and its characteristic-two

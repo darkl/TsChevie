@@ -1,6 +1,10 @@
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
 import * as kernel from '../src/unipotent/green/GreenKernel.js';
+import {
+  bcExtensionRelativeFrame,
+  normalizeBCExtensionRecord,
+} from './fixtures/BCExtensionFrame.ts';
 import { readFixture } from './fixtures/FixtureIO.ts';
 import {
   bcExtensionInput,
@@ -86,3 +90,45 @@ for (const entry of fixture.cases) {
     }
   });
 }
+
+it('certifies a reordered dual relative frame without changing the source', () => {
+  const source = [
+    [2, -1, -1],
+    [-2, 2, 0],
+    [-1, 0, 2],
+  ];
+  const before = source.map((row) => [...row]);
+  const frame = bcExtensionRelativeFrame(source, false);
+  expect(frame.sourceRelativeFrame).toEqual([1, 0, 2]);
+  expect(frame.relativeCartan).toEqual([
+    [2, -1, 0],
+    [-2, 2, -1],
+    [0, -1, 2],
+  ]);
+  expect(frame.sourceRelativeCartan).toEqual(before);
+  expect(source).toEqual(before);
+  expect(() =>
+    bcExtensionRelativeFrame(
+      [
+        [2, -1],
+        [-1, 2],
+      ],
+      false,
+    ),
+  ).toThrow(/double-edge/);
+  expect(() =>
+    bcExtensionRelativeFrame(
+      [
+        [2, -2, -1],
+        [-1, 2, -1],
+        [-1, -1, 2],
+      ],
+      false,
+    ),
+  ).toThrow();
+  expect(() =>
+    normalizeBCExtensionRecord(
+      '{"family":"spin","series":[{"centralCharacter":[],"relativeCartan":[[2,0.5],[0,2]]}]}',
+    ),
+  ).toThrow(/integral/);
+});

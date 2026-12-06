@@ -50,8 +50,9 @@ export type {
  * rowSeries identifies blocks and rowWords distinguishes repeated relative class names.
  * Columns are rational unipotent classes; rowNames, columnNames and classes identify both axes.
  * options.fieldSize selects a type A/Spin central-character branch without substituting q.
- * Type-D central-torus extensions use the connected-central quotient for table values
+ * B/C/D central-torus extensions use the connected-central quotient for table values
  * and class sizes; uc retains the original root datum and full Frobenius coset.
+ * B/C accepts identity cosets and finite-order central actions fixing its simple roots.
  * Odd-characteristic half-spin values inflate from PSO, retaining the quotient
  * rational-class splitting and any kernel-preserving D4 diagram action.
  * G2 options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.

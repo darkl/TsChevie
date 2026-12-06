@@ -66,6 +66,8 @@ const schema24: JsonSchema = {
     rowNames: { optional: false, schema: schema7 },
     scalar: { optional: false, schema: schema17 },
     series: { optional: false, schema: schema0 },
+    sourceRelativeCartan: { optional: false, schema: schema2 },
+    sourceRelativeFrame: { optional: false, schema: schema1 },
   },
 };
 const schema25: JsonSchema = { kind: 'array', element: schema24 };

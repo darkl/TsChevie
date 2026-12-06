@@ -8,8 +8,39 @@ isogenies, characteristics and exact scalar domains for each API.
 This guide explains table axes, symbolic field branches and scalar choices.
 Its family sections cover [split SL quotients](#split-type-a-and-disconnected-centers),
 [unitary groups](#unitary-groups-and-field-branches) and the connected-central
-descent used by even GSpin. Class-record metadata and standalone character
+descent used by B/C extensions and even GSpin. Class-record metadata and standalone character
 records have their own [API matrix](unipotent-data.md#coverage-matrix).
+
+## Central extensions and identity cosets of B/C
+
+B/C class, Green, value and ICC calls accept connected central-torus extensions
+and Frobenius cosets fixing all simple roots. The provider uses the integral
+quotient G/T before selecting Spin or ordinary B/C data. The saturated character
+lattice keeps the quotient isogeny: Spin × Gm retains Spin, while CSp gives PSp.
+The public record retains the original paired lattice and full ambient Frobenius,
+including central inversion. Rational-class labels, local-system indices and
+class sizes follow the selected quotient.
+
+```js
+import { rootdatum, torus, spets, unipotentClasses, greenTable, iccTable } from 'tschevie';
+
+const G = rootdatum('spin', 7).product(torus(1));
+const classes = unipotentClasses(G, 3);
+const green = greenTable(classes, { exact: true });
+console.log(green.uc.group.rank, green.columnNames.length);
+console.log(iccTable(spets(rootdatum('sp', 6))).localSystems.length);
+```
+
+```text
+4 12
+10
+```
+
+Nonprincipal Green blocks keep their exact half-powers. Springer and ICC relative
+Cartans retain the existing quotient-C and faithful-Spin-B frames; passing an
+identity coset changes neither those conventions nor the character rows.
+The [extension oracle](oracles.md#bc-central-extensions-and-identity-cosets)
+checks the full coefficients, labels and ambient actions.
 
 ## Central torus extensions of type D
 
