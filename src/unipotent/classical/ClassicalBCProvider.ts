@@ -3,6 +3,8 @@
 import { classicalICCSeries } from './springer/ClassicalICC.js';
 import type { ICCSeriesData } from '../green/ICCTypes.js';
 import type { FiniteField } from '../FiniteField.js';
+import { centralTorusQuotient } from '../green/CentralTorusQuotient.js';
+import type { RootDatumCoset } from '../../rootdata/RootDatumCoset.js';
 import { spinIsogeny } from './isogeny/OrthogonalIsogeny.js';
 import { SpinUnipotentFamily } from './isogeny/SpinProvider.js';
 import type { UnipotentFamily } from '../UnipotentFamily.js';
@@ -89,15 +91,32 @@ export class ClassicalBCUnipotentFamily extends ClassicalUnipotentFamily {
   }
 }
 
-/** Select the Spin or B/C provider once per integral root datum. */
-export function classicalBCProvider(group: RootDatum, characteristic: number): UnipotentFamily {
-  if (characteristic !== 2) {
-    const form = spinIsogeny(group);
+/**
+ * Select the Spin or B/C data on G/T for the connected central torus T.
+ * The saturated quotient retains the isogeny and input simple-root indices;
+ * its induced Frobenius must be the identity. A finite-order action on T is
+ * allowed, including an explicit identity coset. The public class/ICC records
+ * retain the caller's full paired lattice and ambient Frobenius.
+ * @throws RangeError for a coset of another datum or a nontrivial quotient action.
+ */
+export function classicalBCProvider(
+  group: RootDatum,
+  characteristic: number,
+  coset?: RootDatumCoset,
+): UnipotentFamily {
+  const quotient = centralTorusQuotient(group, coset);
 
-    if (form) {
-      return new SpinUnipotentFamily(group, form);
+  if (quotient.coset !== undefined && quotient.coset.order !== 1) {
+    throw new RangeError('B/C unipotent data requires the split diagram action');
+  }
+
+  if (characteristic !== 2) {
+    const form = spinIsogeny(quotient.group);
+
+    if (form !== undefined) {
+      return new SpinUnipotentFamily(quotient.group, form);
     }
   }
 
-  return new ClassicalBCUnipotentFamily(group, characteristic);
+  return new ClassicalBCUnipotentFamily(quotient.group, characteristic);
 }

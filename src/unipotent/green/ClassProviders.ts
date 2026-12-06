@@ -58,6 +58,8 @@ export const cosetFamilyFactories: ReadonlyMap<string, FamilyFactory> = new Map(
   ['product', productProvider],
   ['A', unitaryProvider],
   ['torus', torusProvider],
+  ['B', classicalBCProvider],
+  ['C', classicalBCProvider],
   ['D', typeDProvider],
 ]);
 

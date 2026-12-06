@@ -1,5 +1,90 @@
 // Generated from committed exact oracle structures; regenerate with scripts/generate-fixture-types.ts.
 // Numeric coefficients remain in the oracle JSON files with their recorded MIT provenance.
+export type ClassicalBcExtensionsFixture = {
+  cases: Array<{
+    F: Array<Array<number>>;
+    characteristic: number;
+    classSizes: Array<Array<[number, string, string]>>;
+    closureCovers: Array<Array<number>>;
+    columnNames: Array<string>;
+    coset: boolean;
+    dimension: number;
+    family: 'spin' | 'sp' | 'psp' | 'csp';
+    fieldBranch: number;
+    geometricClasses: Array<{
+      componentCharacterNames: Array<string>;
+      componentCharacters: Array<Array<string>>;
+      componentClassNames: Array<string>;
+      componentGroupOrder: number;
+      dimBu: number;
+      dimension: number;
+      epsilonZeroParts: Array<number>;
+      name: string;
+      partition: Array<number>;
+      weights: Array<string>;
+    }>;
+    green: Array<Array<Array<[number, string, string]>>>;
+    greenRowNames: Array<string>;
+    localGreen: Array<Array<Array<[number, string, string]>>>;
+    localSystemNames: Array<string>;
+    localSystems: Array<[number, number]>;
+    localUnipotent: Array<Array<Array<[number, string, string]>>>;
+    permutation: Array<number>;
+    rationalClasses: Array<[number, number]>;
+    rootRank: number;
+    series: Array<{
+      L: Array<Array<Array<[number, string, string]>>>;
+      blocks: Array<Array<number>>;
+      centralCharacter: Array<{ exponent: number; order: number }>;
+      columnNames: Array<string>;
+      dimBu: Array<number>;
+      harishChandraSeries: number | null;
+      levi: Array<number>;
+      localSystems: Array<[number, number]>;
+      omega: Array<Array<Array<[number, string, string]>>>;
+      relativeCartan: Array<Array<number>>;
+      relativeRank: number;
+      rowNames: Array<string>;
+      scalar: Array<Array<Array<[number, string, string]>>>;
+      series: number;
+    }>;
+    simpleCoroots: Array<Array<number>>;
+    simpleRoots: Array<Array<number>>;
+    specializations: Array<{
+      centralizerOrders: Array<string>;
+      classSizes: Array<string>;
+      fieldSize: number;
+      groupOrder: string;
+    }>;
+    unipotent: Array<Array<Array<[number, string, string]>>>;
+    unipotentRowNames: Array<string>;
+    variant:
+      | 'spin-torus'
+      | 'spin-torus-identity'
+      | 'spin-torus-inverse'
+      | 'spin-torus-shear'
+      | 'sp-identity'
+      | 'psp-identity'
+      | 'csp-identity'
+      | 'csp-inverse';
+  }>;
+  coefficientBasis: Array<string>;
+  conventions: string;
+  fieldSizeRelation: string;
+  generator: string;
+  polynomialSchema: 'chevie-exact-half-laurent-v1';
+  polynomialVariable: string;
+  schema: 'chevie-bc-extensions-v1';
+  source: {
+    license: string;
+    notice: string;
+    patch: { file: string; sha256: string };
+    project: string;
+    revision: string;
+    url: string;
+  };
+};
+
 export type ClassicalBcHigherFixture = {
   basis: Array<string>;
   cases: Array<{
@@ -9335,6 +9420,7 @@ export type UnitaryValuesFixture = {
   status: string;
 };
 export interface OracleFixtureMap {
+  'classical-bc-extensions.json': ClassicalBcExtensionsFixture;
   'classical-bc-higher.json': ClassicalBcHigherFixture;
   'classical-bc.json': ClassicalBcFixture;
   'classical-characteristic-two.json': ClassicalCharacteristicTwoFixture;
