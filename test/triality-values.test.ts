@@ -4,13 +4,14 @@ import {
   trialityCharacterData,
   trialityFourier,
 } from '../src/unipotent/type-d/triality/TrialityCharacters.js';
-import { readFixture } from './fixtures/FixtureIO.ts';
+import { readFixture, requiredFixture } from './fixtures/FixtureIO.ts';
 import { canonicalHalfPolynomial } from './fixtures/verify-symplectic-values.ts';
 import {
   verifyTrialityCase,
   verifyTrialityControls,
   verifyTrialityInventory,
   verifyTrialityLiterature,
+  trialityGroup,
 } from './fixtures/verify-triality-values.ts';
 
 const fixture = readFixture(
@@ -28,6 +29,31 @@ for (const entry of fixture.cases) {
       verifyTrialityCase(api, entry, kind);
     });
   }
+}
+
+for (const family of ['3D4sc', '3gpin8'] as const) {
+  it(`${family} inverse characteristic two retains the ICC oracle's full ambient Frobenius`, () => {
+    const expected = readFixture(
+      'icc-triality.json',
+      new URL('./fixtures/oracles/icc-triality.json', import.meta.url),
+    );
+    const icc = requiredFixture(
+      expected.cases.find(
+        (c) => c.family === family && c.orientation === 1 && c.characteristic === 2,
+      ),
+    );
+    const value = requiredFixture(
+      fixture.cases.find((c) => c.family === `${family}-inverse` && c.characteristic === 2),
+    );
+    const input = trialityGroup(api, value);
+    expect(input.F).toEqual(icc.F);
+    expect(value.frobenius).toEqual(icc.F);
+    expect(input.phi.slice(0, 4)).toEqual(icc.simplePermutation);
+    expect(input.W.simpleroots).toEqual(icc.simpleRoots);
+    expect(input.W.simplecoroots).toEqual(icc.simpleCoroots);
+    expect(input.W.rank).toBe(icc.rootRank);
+    expect(input.order).toBe(3);
+  });
 }
 
 it('checks the characteristic-two ordinary, cuspidal and unipotent regular-column contrasts independently', () => {

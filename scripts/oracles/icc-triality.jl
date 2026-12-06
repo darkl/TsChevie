@@ -11,11 +11,7 @@ function icc_triality_cases()
 end
 
 function icc_triality_group(family,o)
-  W=rootdatum(family)
-  if o==1
-    return spets(Group(W),Int.(W.F)^2)
-  end
-  W
+  triality_oriented_group(family,o)
 end
 
 function icc_triality_context(family,o,p)

@@ -6117,7 +6117,7 @@ export type TrialityValuesFixture = {
         retainedCharacters: Array<number>;
       }>;
     };
-    family: '3D4' | '3gpin8' | '3D4-inverse' | '3D4sc' | '3D4sc-inverse';
+    family: '3D4' | '3gpin8' | '3D4-inverse' | '3D4sc' | '3D4sc-inverse' | '3gpin8-inverse';
     frobenius: Array<Array<number>>;
     geometricClasses: Array<{
       componentCharacterNames: Array<string>;

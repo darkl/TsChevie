@@ -174,7 +174,9 @@ cache is filled. Additional checks preserve the full central action under an
 integral ambient basis change and compare exact identity degrees with all
 earlier even/odd triality value fixtures. The targeted companion is
 `test/triality-values.test.ts`, which preserves full tables, both column modes,
-preferred Weyl traces and the independent Spaltenstein regressions. Both
+preferred Weyl traces and the independent Spaltenstein regressions. Its nineteen
+value cases include characteristic-two inverse triality for simply connected
+³D₄ and ³gpin₈, with the full Frobenius checked against the ICC records. Both
 installed fixture runners replay all six metadata cases in their own process.
 
 `test/icc-a.test.ts` compares all connected-center split-A ICC fixtures in the

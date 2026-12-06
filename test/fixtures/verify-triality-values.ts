@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import type { CanonicalTerm } from './canonical.ts';
 import type { FixtureAPI } from './FixtureAPI.ts';
+import type { RootDatumCoset } from '../../src/index.js';
+import { trialityCharacterInput } from './verify-triality-characters.ts';
 import { requiredFixture } from './FixtureIO.ts';
 import type { ValueKind } from './FixtureTypes.ts';
 import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
@@ -17,8 +19,21 @@ interface LiteratureTable {
   readonly columnNames: readonly string[];
 }
 
-export function trialityCases() {
-  const cases = [];
+type TrialityFamily = OracleFixtureMap['triality-values.json']['cases'][number]['family'];
+type TrialityCaseSpec = readonly [family: TrialityFamily, characteristic: number];
+type TrialityGroupSpec = Parameters<typeof trialityCharacterInput>[1];
+
+const trialityForms: Readonly<Record<TrialityFamily, TrialityGroupSpec>> = {
+  '3D4': { family: '3D4', orientation: 0 },
+  '3D4sc': { family: '3D4sc', orientation: 0 },
+  '3gpin8': { family: '3gpin8', orientation: 0 },
+  '3D4-inverse': { family: '3D4', orientation: 1 },
+  '3D4sc-inverse': { family: '3D4sc', orientation: 1 },
+  '3gpin8-inverse': { family: '3gpin8', orientation: 1 },
+};
+
+export function trialityCases(): TrialityCaseSpec[] {
+  const cases: TrialityCaseSpec[] = [];
   for (const family of ['3D4', '3gpin8'] as const) {
     for (const characteristic of [0, 2, 3, 5]) {
       cases.push([family, characteristic]);
@@ -30,20 +45,16 @@ export function trialityCases() {
       cases.push([family, characteristic]);
     }
   }
+  cases.push(['3D4sc-inverse', 2], ['3gpin8-inverse', 2]);
   return cases;
 }
 
+/** Use the same full ambient F-squared construction as the ICC and character oracles. */
 export function trialityGroup(
   api: FixtureAPI,
   entry: Pick<OracleFixtureMap['triality-values.json']['cases'][number], 'family'>,
-) {
-  if (entry.family === '3D4-inverse') {
-    return api.spets(api.rootdatum('3D4').W, [3, 0, 2, 1]);
-  }
-  if (entry.family === '3D4sc-inverse') {
-    return api.spets(api.rootdatum('3D4sc').W, [3, 0, 2, 1]);
-  }
-  return api.rootdatum(entry.family);
+): RootDatumCoset {
+  return trialityCharacterInput(api, trialityForms[entry.family]);
 }
 
 const negative = (s: string): string => (s.startsWith('-') ? s.slice(1) : '-' + s);
@@ -230,7 +241,7 @@ export function verifyTrialityControls(
   }
 }
 
-export function verifyTrialityInventory(fixture: OracleFixtureMap['triality-values.json']) {
+export function verifyTrialityInventory(fixture: OracleFixtureMap['triality-values.json']): void {
   assert.equal(fixture.schema, 'chevie-triality-values-v1');
   assert.equal(fixture.status, 'parity');
   assert.equal(fixture.source.revision, forkRevision);

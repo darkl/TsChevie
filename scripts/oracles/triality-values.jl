@@ -9,19 +9,25 @@ function triality_cases()
   cases = [(family, p) for family in ["3D4", "3gpin8"] for p in [0, 2, 3, 5]]
   append!(cases, [("3D4-inverse", 0), ("3D4-inverse", 2), ("3D4sc", 2)])
   append!(cases, [(family, p) for family in ["3D4sc", "3D4sc-inverse"] for p in [0, 3, 5]])
+  append!(cases, [("3D4sc-inverse", 2), ("3gpin8-inverse", 2)])
   cases
 end
 
+# Shared with the ICC exporter: square the complete ambient pullback,
+# including the central torus of the named gpin datum.
+function triality_oriented_group(family, orientation)
+  W = rootdatum(family)
+  if orientation == 1
+    return spets(Group(W), Int.(W.F)^2)
+  end
+  W
+end
+
 function triality_group(family)
-  if family == "3D4-inverse"
-    return spets(Group(rootdatum("3D4")), Perm(1, 4, 2))
+  if endswith(family, "-inverse")
+    return triality_oriented_group(String(chopsuffix(family, "-inverse")), 1)
   end
-
-  if family == "3D4sc-inverse"
-    return spets(Group(rootdatum("3D4sc")), Perm(1, 4, 2))
-  end
-
-  rootdatum(family)
+  triality_oriented_group(family, 0)
 end
 
 # Keep full split-geometric components separate from the effective groups left

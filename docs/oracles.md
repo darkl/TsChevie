@@ -860,7 +860,7 @@ Ordinary tests and CI use the committed fixtures and do not start Julia.
 
 ## Triality
 
-`triality-values.json` records 17 complete ³D₄ cases from the public MIT
+`triality-values.json` records 19 complete ³D₄ cases from the public MIT
 [Chevie.jl fork at a0a6890](https://github.com/darkl/Chevie.jl/tree/a0a6890387c924be4e12cf6857c9ede87456be10).
 The schema `chevie-triality-values-v1` uses the same canonical sparse
 `chevie-exact-half-laurent-v1` coefficients as the classical fixtures: exponents
@@ -868,7 +868,10 @@ are in v=√q, with reduced rational coordinates in `(1,ζ₃)`. Every exponent 
 these tables is even and every ζ₃ coordinate is zero. Both Julia column modes,
 full labels, root/coroot matrices, ambient Frobenius, class sizes and Springer
 metadata are retained. Direct finite-field calls also agree with symbolic
-specialization in both modes.
+specialization in both modes. Characteristic-two records cover both triality
+orientations for the adjoint, simply connected and named `3gpin8` forms. The
+value and ICC exporters share the inverse construction `spets(Group(W),
+Int.(W.F)^2)`, preserving the full ambient pullback and central torus.
 
 Principal Green labels are literal CHEVIE Weyl-coset names. The extra rank-zero
 row is named `cuspidal`; `sourceGreenClassNames` also preserves the source's

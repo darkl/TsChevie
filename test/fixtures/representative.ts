@@ -172,7 +172,9 @@ export function verifyRepresentativeFixtures(api: FixtureAPI) {
   );
   paired(
     'triality-values.json',
-    (c) => c.family === '3D4sc' && [0, 2].includes(c.characteristic),
+    (c) =>
+      (c.family === '3D4sc' && [0, 2].includes(c.characteristic)) ||
+      (c.characteristic === 2 && (c.family === '3D4sc-inverse' || c.family === '3gpin8-inverse')),
     verifyTrialityCase,
   );
   const gspin = fixture('gspin-values.json');
