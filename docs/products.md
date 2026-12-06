@@ -177,6 +177,30 @@ console.log(map.group === G.W, map.levi.rank);
 true 3
 ```
 
+Explicit products retain each supplied rational factor for Levi maps. For
+example, PSO₄⁻ and Spin₄⁻ each have two A₁ roots interchanged by Frobenius;
+they remain one supported twisted-D₂ factor beside SL₂. The coupled SO₄⁻
+form follows the same convention. Simple-root indices concatenate the supplied
+factors, and maps retain their full block Frobenius and the original product
+lattice. Unlabeled factor cycles in a combined ordinary datum retain the scope
+listed in the certificate table.
+
+```js
+import { directProduct, rootdatum, harishChandraInduction } from 'tschevie';
+
+const G = directProduct(rootdatum('spin-', 4), rootdatum('sl', 2));
+const map = harishChandraInduction(G, [0, 1]);
+console.log(map.scalar.length, map.scalar[0].length);
+console.log(map.coset?.phi.slice(0, 3).join(', '));
+console.log(map.group === G.W, map.levi.rank);
+```
+
+```text
+2 4
+1, 0, 2
+true 3
+```
+
 ## Torus identity factors
 
 `directProduct` keeps each supplied torus factor and its Frobenius explicitly.

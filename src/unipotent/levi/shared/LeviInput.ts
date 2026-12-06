@@ -3,6 +3,7 @@
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { hasTwistedD2Action } from '../../type-d/so4/TwistedD2Datum.js';
 import { isCoupledSO4 } from '../../type-d/so4/SO4Datum.js';
+import { explicitFactors, type DirectFactor } from '../../../rootdata/DirectFactors.js';
 import { safeNumber } from '../../../algebra/Rational.js';
 import { identity, multiply } from '../../../algebra/Matrix.js';
 import { Coxeter } from '../../../coxeter/Coxeter.js';
@@ -11,42 +12,61 @@ import { RootDatumProduct } from '../../../rootdata/RootDatumProduct.js';
 import { ReeFrobenius } from '../../../rootdata/ReeFrobenius.js';
 import { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
 
-/** The original ambient datum and optional full normalized Frobenius, retaining their cache identities. */
+/** Ordinary family inputs or an explicit product whose supplied rational factors remain intact. */
+export type NormalizedLeviInput = RootDatum | RootDatumCoset | RootDatumProduct;
+
+/** Ordered ordinary rational factors and their simple-root embeddings in the caller's frame. */
+export type LeviFactors = readonly DirectFactor<RootDatum | RootDatumCoset>[];
+
+/** The original ambient datum, complete Frobenius and any explicitly supplied rational factors. */
 export interface LeviAmbient {
   readonly group: RootDatum;
   readonly coset?: RootDatumCoset;
+  readonly factors?: LeviFactors;
 }
 
-const productInputs = new WeakMap<RootDatumProduct, RootDatum | RootDatumCoset>();
+const productInputs = new WeakMap<RootDatumProduct, LeviAmbient>();
 
-/** Retain the exact product lattice and assemble every ordinary factor's ambient pullback. */
-function ordinaryProductInput(input: RootDatumProduct): RootDatum | RootDatumCoset {
+/** Retain supplied rational factors and assemble their full pullback on the actual product lattice. */
+function ordinaryProductAmbient(input: RootDatumProduct): LeviAmbient {
   const cached = productInputs.get(input);
+
   if (cached !== undefined) {
     return cached;
   }
-  if (input.factors.some((f) => f instanceof ReeFrobenius)) {
-    throw new RangeError('Levi maps require ordinary root-data Frobenius factors');
+
+  const factors: LeviFactors = Object.freeze(
+    explicitFactors(input).map((factor) => {
+      if (factor.input instanceof ReeFrobenius) {
+        throw new RangeError('Levi maps require ordinary root-data Frobenius factors');
+      }
+      return Object.freeze({ input: factor.input, rootIndices: factor.rootIndices });
+    }),
+  );
+  let result: LeviAmbient = { group: input.W, factors };
+
+  if (input.factors.some((f) => f instanceof RootDatumCoset)) {
+    result = {
+      ...result,
+      coset: new RootDatumCoset(
+        input.W,
+        input.pullback(1).map((row) => row.map(safeNumber)),
+      ),
+    };
   }
 
-  let result: RootDatum | RootDatumCoset = input.W;
-  if (input.factors.some((f) => f instanceof RootDatumCoset)) {
-    result = new RootDatumCoset(
-      input.W,
-      input.pullback(1).map((row) => row.map(safeNumber)),
-    );
-  }
-  productInputs.set(input, result);
-  return result;
+  const frozen = Object.freeze(result);
+  productInputs.set(input, frozen);
+  return frozen;
 }
 
 /** Resolve Coxeter and explicit-product facades while retaining immutable datum/coset cache keys. */
 export function normalizedLeviInput(
   input: RootDatum | RootDatumCoset | RootDatumProduct | Coxeter,
   name: string,
-): RootDatum | RootDatumCoset {
+): NormalizedLeviInput {
   if (input instanceof RootDatumProduct) {
-    return ordinaryProductInput(input);
+    return input;
   }
 
   if (input instanceof Coxeter) {
@@ -61,7 +81,11 @@ export function normalizedLeviInput(
 }
 
 /** Read an ordinary Levi ambient input, preserving its paired lattices and complete central action. */
-export function leviAmbient(input: RootDatum | RootDatumCoset): LeviAmbient {
+export function leviAmbient(input: NormalizedLeviInput): LeviAmbient {
+  if (input instanceof RootDatumProduct) {
+    return ordinaryProductAmbient(input);
+  }
+
   if (input instanceof RootDatumCoset) {
     return { group: input.W, coset: input };
   }

@@ -4083,6 +4083,7 @@ export type ProductLeviFixture = {
         leviFrobenius: Array<Array<number>>;
         leviRoots: Array<Array<number>>;
         leviSimpleRoots: Array<number>;
+        mode?: 'explicit';
         name: string;
         nativeLeviFrobenius: Array<Array<number>>;
         principalSourceIndices: Array<number>;
@@ -4206,6 +4207,7 @@ export type ProductLeviFixture = {
         leviFrobenius: Array<Array<number>>;
         leviRoots: Array<Array<number>>;
         leviSimpleRoots: Array<number>;
+        mode?: 'explicit';
         name: string;
         nativeLeviFrobenius: Array<Array<number>>;
         principalSourceIndices: Array<never>;

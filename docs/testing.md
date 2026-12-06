@@ -515,3 +515,12 @@ lattice under an integral basis change and interleaved simple roots, exercises
 multiple coupled blocks and a reductive factor, and checks central Frobenius,
 map caching and unsupported coupled-quotient guards. Installed product batches
 replay both input forms, including the explicit unitary Frobenius control.
+
+`test/twisted-d2-product-levi.test.ts` checks twelve complete exact product maps
+and their adjoints for explicit PSO₄⁻/Spin₄⁻/SO₄⁻ × SL₂. Coupled SO₄⁻ ordinary
+inputs remain independent controls. Spies block automatic factor decomposition
+and Green construction, while supplied factor grouping, original lattices,
+full Frobenius, character labels and caching remain observable. A separate
+anisotropic torus checks central action; ordinary unlabeled factor-cycle
+rejections remain in place. The installed product-Levi batch replays every
+`mode: "explicit"` record without Julia.

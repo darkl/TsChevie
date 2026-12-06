@@ -39,7 +39,8 @@ export function verifyProductLeviInventory(fixture: OracleFixtureMap['product-le
   assert.equal(fixture.source.url, forkUrl);
   assert.equal(fixture.source.license, 'MIT');
   assert.equal(fixture.polynomialSchema, 'chevie-exact-laurent-v1');
-  assert.equal(fixture.cases.length, 27);
+  assert.equal(fixture.cases.length, 39);
+  assert.equal(fixture.cases.filter((c) => c.mode === 'explicit').length, 12);
   assert(fixture.cases.some((c) => c.factorData.length === 3));
   assert.equal(fixture.cases.filter((c) => c.name.startsWith('triality-')).length, 4);
   assert.equal(
@@ -103,7 +104,7 @@ export function verifyProductLeviCase(
   api: FixtureAPI,
   c: ProductLeviCase,
   direction: HarishChandraDirection = 'induction',
-  mode: 'ordinary' | 'explicit' = 'ordinary',
+  mode: 'ordinary' | 'explicit' = c.mode ?? 'ordinary',
 ) {
   let group = new api.RootDatum(c.simpleRoots, c.simpleCoroots, { rank: c.rank });
   let input: RootDatum | RootDatumCoset | RootDatumProduct = group;

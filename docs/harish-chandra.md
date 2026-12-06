@@ -955,6 +955,7 @@ standalone characters and factor induction data, independently of value tables.
 | Independent products containing coupled SO₄ factors                  | Both APIs retain each coupled block, including ordinary and explicit SO₄×SL₂                              |
 | Other indecomposable coupled ambient central quotients               | Separate family construction required; the product guard remains active                                   |
 | Twisted D₂ factor interchange                                        | Both APIs through the D₂ provider, with its actual root orbit and central action                          |
+| Explicit PSO₄⁻/Spin₄⁻/SO₄⁻ × SL₂ products                            | Both APIs preserve the supplied twisted-D₂ orbit as one factor and retain its full Frobenius              |
 | Other factor-permuting Frobenius                                     | Separate rational-group map required                                                                      |
 | Explicit mixed Ree products                                          | Class/value APIs have their own product input; Levi maps use ordinary root data and cosets                |
 

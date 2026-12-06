@@ -17,6 +17,7 @@ import { classicalDHarishChandraData } from './ClassicalDHarishChandra.js';
 import { classicalHarishChandraData } from './ClassicalHarishChandra.js';
 import { applyCharacterMap } from '../shared/CharacterMap.js';
 import { leviAmbient, leviProviderKey, normalizedLeviInput } from '../shared/LeviInput.js';
+import type { LeviFactors, NormalizedLeviInput } from '../shared/LeviInput.js';
 import { productLeviData } from '../shared/ProductLevi.js';
 import type { RationalLeviFactor } from '../lusztig/LusztigTypes.js';
 
@@ -24,6 +25,7 @@ type HarishChandraProvider = (
   group: RootDatum,
   indices: readonly number[],
   coset?: RootDatumCoset,
+  factors?: LeviFactors,
 ) => HarishChandraData;
 
 const providers: ReadonlyMap<string, HarishChandraProvider> = new Map<
@@ -39,12 +41,13 @@ const providers: ReadonlyMap<string, HarishChandraProvider> = new Map<
   ['twistedD2', twistedD2HarishChandraData],
   ['so4', so4HarishChandraData],
 ]);
-const dataCache = new WeakMap<RootDatum | RootDatumCoset, Map<string, HarishChandraData>>();
+const dataCache = new WeakMap<NormalizedLeviInput, Map<string, HarishChandraData>>();
 
 function productData(
   group: RootDatum,
   roots: readonly number[],
   coset?: RootDatumCoset,
+  factors?: LeviFactors,
 ): HarishChandraData {
   const data = productLeviData(
     group,
@@ -54,17 +57,20 @@ function productData(
     (input: RootDatum | RootDatumCoset, indices: readonly number[]): HarishChandraData =>
       familyData(input, indices),
     (factor: HarishChandraData): LaurentPolynomial => factor.parabolicIndex,
+    factors,
   );
   return Object.freeze({ ...data, parabolicIndex: data.degreeIndex });
 }
 
-function familyData(
-  input: RootDatum | RootDatumCoset,
-  roots: readonly number[],
-): HarishChandraData {
-  const { group, coset } = leviAmbient(input);
+function familyData(input: NormalizedLeviInput, roots: readonly number[]): HarishChandraData {
+  const { group, coset, factors } = leviAmbient(input);
+  let family = 'product';
 
-  const provider = providers.get(leviProviderKey(group, coset));
+  if (factors === undefined) {
+    family = leviProviderKey(group, coset);
+  }
+
+  const provider = providers.get(family);
   if (provider === undefined) {
     throw new RangeError(
       'Harish-Chandra tables support standard Levis in split type-A/B/C/D, unitary type-A, order-two D or triality D4 components, certified products, or a torus',
@@ -85,7 +91,7 @@ function familyData(
   let data = records?.get(key);
 
   if (data === undefined) {
-    data = provider(group, indices, coset);
+    data = provider(group, indices, coset, factors);
 
     if (records === undefined) {
       records = new Map<string, HarishChandraData>();
@@ -249,7 +255,7 @@ export class HarishChandraTable {
   }
 }
 
-const tableCache = new WeakMap<RootDatum | RootDatumCoset, Map<string, HarishChandraTable>>();
+const tableCache = new WeakMap<NormalizedLeviInput, Map<string, HarishChandraTable>>();
 
 function cached(
   input: HarishChandraInput,
@@ -279,7 +285,8 @@ function cached(
 /**
  * Return cached exact Harish–Chandra induction from a standard rational Levi in supported A/B/C/D forms or a certified product of them.
  * Rows are rational Levi factor tuples (last factor fastest), columns ambient characters in CHEVIE order.
- * Explicit ordinary directProduct inputs retain each factor's full Frobenius.
+ * Explicit ordinary directProduct inputs retain each supplied rational factor and its full Frobenius.
+ * Supported internal D2 root interchanges stay within their declared PSO4, Spin4 or SO4 factor.
  * Independent lattice factors can contain coupled Dynkin components such as SO4.
  * Certified ambient products tensor the supported factor maps, preserving nested Levi parameters
  * and the caller's actual lattices and full Frobenius. The last factor varies fastest.

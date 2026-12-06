@@ -21,6 +21,11 @@ field descent, integral basis changes, coupled SO₄ blocks, and rejection of
 uncertified quotients and factor permutations. The [product guide](products.md) records the precise
 certificate, indices and whole-oracle metadata/normalization gaps.
 
+Explicit product Levi inputs retain supported rational factors, including
+PSO₄⁻×SL₂, Spin₄⁻×SL₂ and SO₄⁻×SL₂. Twelve complete exact maps and their
+adjoints check the supplied two-root D₂ orbit, its lattices and full Frobenius.
+See the [product Levi oracle inventory](oracles.md#product-levi-maps).
+
 ## Levi character maps
 
 Certified reducible ordinary ambient groups tensor supported factor induction

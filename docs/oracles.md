@@ -2541,13 +2541,21 @@ and CI consume the committed coefficients and never start Julia.
 
 ## Product Levi maps
 
-`test/fixtures/oracles/product-levi.json` contains 27 complete labeled exact
+`test/fixtures/oracles/product-levi.json` contains 39 complete labeled exact
 Harish–Chandra and Lusztig induction maps, their adjoints, character degrees,
 fake degrees, a/A values, eigenvalues and signed degree indices. It pins the
 MIT Chevie.jl revision and the character, coset and Weyl-table source hashes.
 Separate factor exports and whole native products provide independent axes and
 coefficient controls. The exporter checks the full verified matrix against the
-factor tensor before writing a record. SO₄×SL₂ includes standard/full Levis,
+factor tensor before writing a record. Twelve records with `mode: "explicit"`
+retain PSO₄⁻, Spin₄⁻ or SO₄⁻ as a supplied rational factor beside SL₂. Each form
+has standard/full Harish–Chandra maps and torus/non-torus Lusztig maps, with
+both adjoint directions checked through the installed API. Their complete
+paired lattices and full Frobenius are retained; factor-local A₁ interchanges
+are handled by the existing twisted-D₂ provider. The combined root datum is
+also recorded, but does not replace the supplied `factorData` boundaries.
+
+SO₄×SL₂ includes standard/full Levis,
 nonsplit tori and a non-torus rational Levi. Source and installed tests check
 ordinary and explicit product inputs; the explicit U₃×GL₂ control checks the
 full ambient Frobenius. Product table fixtures add complete characteristic-two

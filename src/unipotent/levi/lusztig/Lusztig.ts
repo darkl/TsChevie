@@ -7,6 +7,7 @@ import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
 import { applyCharacterMap } from '../shared/CharacterMap.js';
 import { leviAmbient, leviProviderKey, normalizedLeviInput } from '../shared/LeviInput.js';
+import type { LeviFactors, NormalizedLeviInput } from '../shared/LeviInput.js';
 import type {
   LusztigInput,
   LusztigDirection,
@@ -25,6 +26,7 @@ type LusztigProvider = (
   indices: readonly number[],
   word: readonly number[],
   coset?: RootDatumCoset,
+  factors?: LeviFactors,
 ) => LusztigData;
 
 const providers: ReadonlyMap<string, LusztigProvider> = new Map<string, LusztigProvider>([
@@ -37,13 +39,14 @@ const providers: ReadonlyMap<string, LusztigProvider> = new Map<string, LusztigP
   ['twistedD2', twistedD2LusztigData],
   ['so4', so4LusztigData],
 ]);
-const dataCache = new WeakMap<RootDatum | RootDatumCoset, Map<string, LusztigData>>();
+const dataCache = new WeakMap<NormalizedLeviInput, Map<string, LusztigData>>();
 
 function productData(
   group: RootDatum,
   roots: readonly number[],
   word: readonly number[],
   coset?: RootDatumCoset,
+  factors?: LeviFactors,
 ): LusztigData {
   return productLeviData(
     group,
@@ -56,17 +59,23 @@ function productData(
       twist: readonly number[],
     ): LusztigData => familyData(input, indices, twist),
     (factor: LusztigData): LaurentPolynomial => factor.degreeIndex,
+    factors,
   );
 }
 
 function familyData(
-  input: RootDatum | RootDatumCoset,
+  input: NormalizedLeviInput,
   roots: readonly number[],
   word: readonly number[],
 ): LusztigData {
-  const { group, coset } = leviAmbient(input);
+  const { group, coset, factors } = leviAmbient(input);
+  let family = 'product';
 
-  const provider = providers.get(leviProviderKey(group, coset));
+  if (factors === undefined) {
+    family = leviProviderKey(group, coset);
+  }
+
+  const provider = providers.get(family);
 
   if (provider === undefined) {
     throw new RangeError(
@@ -94,7 +103,7 @@ function familyData(
   let data = records?.get(key);
 
   if (data === undefined) {
-    data = provider(group, indices, twist, coset);
+    data = provider(group, indices, twist, coset, factors);
 
     if (records === undefined) {
       records = new Map<string, LusztigData>();
@@ -246,7 +255,7 @@ export class LusztigTable {
   }
 }
 
-const tableCache = new WeakMap<RootDatum | RootDatumCoset, Map<string, LusztigTable>>();
+const tableCache = new WeakMap<NormalizedLeviInput, Map<string, LusztigTable>>();
 
 function cached(
   input: LusztigInput,
@@ -280,7 +289,8 @@ function cached(
  * Rows are rational Levi tensor parameters (last factor fastest), columns ambient characters
  * in CHEVIE order. Coefficients may be negative; apply maps row-order to column-order vectors.
  * An empty twist on a Frobenius-stable Levi agrees with harishChandraInduction; actual lattices and full Frobenius are retained.
- * Explicit ordinary directProduct inputs retain the full factor Frobenius and coupled SO4 blocks.
+ * Explicit ordinary directProduct inputs retain supplied rational factors and their full Frobenius.
+ * Supported internal D2 root interchanges stay within their declared PSO4, Spin4 or SO4 factor.
  * Certified products tensor factor maps in Cartesian order, with nested source parameters and the last factor fastest.
  * @throws RangeError for invalid indices/word, a nonnormalizing twist or unsupported ambient root Frobenius.
  * @example lusztigInduction(rootdatum('gl',3),[],[0]).scalar; // [[-1n,0n,1n]]

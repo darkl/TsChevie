@@ -180,9 +180,18 @@ function product_levi_export(io=stdout;probe=false)
     ("so4-sl2-full",[rootdatum(:so,4),sl(2)],[[1,2],[1]],[Int[],Int[]],"harishChandra"),
     ("so4-sl2-tori",[rootdatum(:so,4),sl(2)],[Int[],Int[]],[[2],[1]],"lusztig"),
     ("so4-sl2-rational",[rootdatum(:so,4),sl(2)],[[1],Int[]],[[2],[1]],"lusztig")])
+  for family in ["pso-","spin-","so-"]
+    tag=replace(family,"-"=>"")
+    push!(specs,("d2-"*tag*"-sl2-standard",[rootdatum(family,4),sl(2)],[Int[],[1]],[Int[],Int[]],"harishChandra"))
+    push!(specs,("d2-"*tag*"-sl2-full",[rootdatum(family,4),sl(2)],[[1,2],[1]],[Int[],Int[]],"harishChandra"))
+    push!(specs,("d2-"*tag*"-sl2-tori",[rootdatum(family,4),sl(2)],[Int[],Int[]],[[1],[1]],"lusztig"))
+    push!(specs,("d2-"*tag*"-sl2-rational",[rootdatum(family,4),sl(2)],[[1,2],Int[]],[Int[],[1]],"lusztig"))
+  end
   if probe specs=specs[1:2] end
   for (name,inputs,I,words,kind) in specs
-    println(io,"TSCHEVIE_PRODUCT_LEVI "*hc_a_json(product_levi_record(name,inputs,I,words,kind)));flush(io);GC.gc()
+    record=product_levi_record(name,inputs,I,words,kind)
+    if startswith(name,"d2-") record["mode"]="explicit" end
+    println(io,"TSCHEVIE_PRODUCT_LEVI "*hc_a_json(record));flush(io);GC.gc()
   end
   if !probe
     for kind in ["harishChandra","lusztig"]
