@@ -11,6 +11,30 @@ Its family sections cover [split SL quotients](#split-type-a-and-disconnected-ce
 descent used by B/C extensions and even GSpin. Class-record metadata and standalone character
 records have their own [API matrix](unipotent-data.md#coverage-matrix).
 
+## Tori
+
+A torus has one unipotent class and one unipotent character. Its Green and
+unipotent-value tables are both `[[1]]`, with row label `Id` and geometric
+column label `1`. This includes GL₁, U₁, and general torus data with a finite-order
+lattice Frobenius. The full input lattice and Frobenius remain on `table.uc`.
+The default rational API and the exact API use the same coefficients.
+
+```js
+import { rootdatum, greenTable, unipotentValues } from 'tschevie';
+
+const T = rootdatum('u', 1);
+console.log(greenTable(T).scalar[0][0].toString());
+console.log(unipotentValues(T, 9).scalar[0][0].toString());
+```
+
+```text
+1
+1
+```
+
+The [torus fixtures](oracles.md#torus-and-torus-product-tables) compare both
+rational-class and local-system columns, class/Springer metadata and product ICC.
+
 ## Central extensions and identity cosets of B/C
 
 B/C class, Green, value and ICC calls accept connected central-torus extensions

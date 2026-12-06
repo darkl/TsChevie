@@ -30,6 +30,7 @@ export type {
 
 /**
  * Compute generalized Green functions as exact Laurent polynomials in the field-size variable.
+ * A general torus, including GL1/U1, has the singleton table [[1]], with row Id and column 1.
  * The default overload has rational coefficients and integral q powers; squareRoots:true
  * retains half-powers and exact:true also retains cyclotomic coefficients.
  * A root datum selects the isogeny; a coset also selects Frobenius. A Coxeter input
@@ -189,6 +190,7 @@ export function greenTable(
 
 /**
  * Compute unipotent-character values as exact rational Laurent polynomials in q.
+ * A general torus, including GL1/U1, has the singleton table [[1]], with row Id and column 1.
  * Rows are unipotent characters; columns and class sizes use the same rational classes as greenTable.
  * A root datum retains its isogeny, a coset retains Frobenius, and UnipotentClasses fixes
  * the characteristic. A Coxeter input uses its adjoint datum. Select rows by rowNames

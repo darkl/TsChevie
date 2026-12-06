@@ -1,6 +1,7 @@
 import { runInstalledFixtureBatches } from './fixture-consumer.ts';
 
 await runInstalledFixtureBatches([
+  { name: 'torus-tables', file: 'torus-tables-full.ts' },
   { name: 'classical-field-metadata', file: 'classical-fields-full.ts' },
   {
     name: 'bc-provider-extensions',

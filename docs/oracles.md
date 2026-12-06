@@ -2391,3 +2391,34 @@ The source exporter is `scripts/oracles/classical-field-metadata.jl`; the typed
 importer retains literal relative-root data while certifying the preferred
 frame. Characteristic-two order-two D remains a separate oracle/implementation
 scope; its inherited split metadata is not counted as finite-field parity.
+
+## Torus and torus-product tables
+
+`torus-tables.json` contains 24 complete pinned MIT Chevie.jl cases: rank-zero,
+split and nonsplit tori through ambient rank five, GL₁/U₁ in generic and defining
+characteristics two and three, and explicit torus products with GL₂, U₂ and SL₂.
+Finite-order torus matrices include orders two, three, four and six. Products
+retain factor order, the actual paired lattices and block Frobenius; whole coset
+inputs are constructed from these data to retain every central torus direction.
+
+The fixture stores independent factor and whole-group class/component records,
+closures, Springer series, Green/unipotent values in both column modes, and every
+ICC P/L/omega block. Coefficients use the existing canonical Phi24 basis with
+integer exponents of v=sqrt(q). Routine tests and both installed-fixture runners
+compare all coefficients without Julia. Source indices and component tables
+certify the whole/tensor basis alignment. The torus Green identity class label
+is normalized from the native empty label to `Id`; ICC row labels omit the
+trivial component-character superscript. All native component labels and
+character indices remain in the fixture.
+
+Generate explicitly with the pinned project, then import the saved stream:
+
+```sh
+julia --project=/path/to/reference scripts/oracles/torus-tables.jl > torus-tables.txt
+npm run fixtures:torus -- --from torus-tables.txt
+```
+
+`generate-torus-fixtures.ts` validates the complete stream with the committed
+schema before replacing the fixture. `verify-torus-tables.ts` supplies identical
+source and installed comparisons. Metadata tests block Green and ICC entry
+points, and direct-torus ICC keeps its established rank-zero normalization.

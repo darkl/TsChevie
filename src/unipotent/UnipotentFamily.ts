@@ -186,7 +186,7 @@ export interface ValueRowParameters {
 export interface UnipotentFamily<P = ValuePolynomial> {
   readonly geometricClasses: readonly UnipotentClass[];
   readonly classMetadata?: UnipotentClassMetadata;
-  /** Field-aware metadata preserving full geometric indices; implemented for split/unitary A, odd-characteristic Spin/half-spin forms, triality and split F4. */
+  /** Field-aware class and Springer metadata preserving full geometric component indices and family-specific descent. */
   classMetadataAt?(field: FiniteField): UnipotentClassMetadata;
   /** Select table operations, optionally fixing a finite-field branch while keeping the polynomial variable formal. */
   valueProvider(field?: FiniteField): UnipotentValueProvider<P>;

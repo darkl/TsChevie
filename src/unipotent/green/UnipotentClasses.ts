@@ -17,7 +17,7 @@ import {
 
 /**
  * Unipotent classes for one supported root datum and a fixed characteristic.
- * A torus has the single identity class with empty partition and dimension zero.
+ * A torus has the single identity class, empty partition, dimension zero and one Springer local system.
  * Split and unitary A expose Springer, closure and field-aware rational-class metadata across isogenies.
  * Ordinary split B/C/D exposes Springer, closure and field-aware rational metadata
  * in the recorded characteristic branch, including isogenies in characteristic two.
@@ -174,7 +174,7 @@ export class UnipotentClasses {
 
   /**
    * Frobenius-stable generalized Springer series over a compatible finite field.
-   * Supports split/unitary A, ordinary split B/C/D, odd order-two D, Spin/half-spin, triality and split/Ree F4.
+   * Supports tori, split/unitary A, ordinary split B/C/D, odd order-two D, Spin/half-spin, triality and split/Ree F4.
    * The full geometric record and component-character indices are retained;
    * a central character of order d survives when d divides q-1 (split) or q+1 (unitary).
    * q is a prime power compatible with this record's defining characteristic.
@@ -237,7 +237,7 @@ export class UnipotentClasses {
 
   /**
    * Rational-class labels over F_q, parallel to rationalClassesAt(q).
-   * Supports split/unitary A, ordinary split B/C/D, odd order-two D, Spin/half-spin, triality and split/Ree F4.
+   * Supports tori, split/unitary A, ordinary split B/C/D, odd order-two D, Spin/half-spin, triality and split/Ree F4.
    * Type-A suffixes label the effective cyclic Frobenius quotient; geometric
    * componentClassNames continue to label the full C_a. For an effective C2,
    * (11) labels the identity coset and (2) its nonidentity coset.
@@ -342,7 +342,7 @@ export class UnipotentClasses {
 
   /**
    * Number of rational unipotent classes over F_q in each geometric class.
-   * Available for split/unitary type A, ordinary split B/C/D, odd order-two D, triality and odd-characteristic Spin/half-spin, including order-two
+   * Available for tori, split/unitary type A, ordinary split B/C/D, odd order-two D, triality and odd-characteristic Spin/half-spin, including order-two
    * Spin twists, and split/Ree F4. The result is parallel to classes and counts F-twisted
    * conjugacy classes in the full geometric component groups.
    * q is a prime power within the safe integer range, compatible with the recorded

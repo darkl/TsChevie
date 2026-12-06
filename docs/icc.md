@@ -476,9 +476,11 @@ Invalid series indices, incompatible fields and unsupported graph actions raise
 `RangeError`.
 
 Central-torus extensions, paired integral basis changes and central finite-order
-Frobenius actions are included. A pure torus, including GL₁, has the single
+Frobenius actions are included. A pure torus, including GL₁ and U₁, has the single
 identity class, empty class partition, relative character `Id`, and
-`scalar = L = omega = [[1]]`. The coverage matrix tracks the other families
+`scalar = L = omega = [[1]]`. Explicit torus factors supply this same identity
+tensor together with their class and Springer indices; see the
+[product example](products.md#torus-identity-factors). The coverage matrix tracks the other families
 separately.
 
 ## Unitary Frobenius and field branches

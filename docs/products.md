@@ -92,7 +92,8 @@ provides this certificate explicitly while retaining the original factors.
 | Coupled central quotients, such as SO₄                      | Product routing rejects nonintegral component projectors                                                             |
 | Frobenius permuting factors                                 | Separate group model required; rejected by product routing                                                           |
 | Reductive products expressed with mixed ambient coordinates | Automatic detection requires paired coordinate blocks; use explicit factor inputs                                    |
-| Pure-torus factor values or a missing factor API            | Retain the individual API's current capability gap                                                                   |
+| Pure-torus factors                                          | Singleton class/Springer metadata, constant Green/character values, and identity ICC tensor factor                   |
+| Missing factor API                                          | Retain the individual API's current capability gap                                                                   |
 | Whole twisted-product Julia oracle                          | Pinned constructor has normalization/export gaps; exact factor oracles and the tensor law supply the stated controls |
 
 ## Oracle evidence
@@ -138,3 +139,26 @@ unipotent characters while retaining the actual integral Levi lattice. The
 `lusztigInduction` for rational Levis with nonsplit Frobenius, and both adjoint
 restriction maps. Frobenius cycles index the rational-Levi character factors;
 product tables use the factor-preserving Frobenius certificate described above.
+
+## Torus identity factors
+
+`directProduct` keeps each supplied torus factor and its Frobenius explicitly.
+The torus contributes one class, one Springer local system, and the scalar 1 to
+every value and ICC tensor. Existing product order, tensor row labels and
+comma-separated rational-class labels are retained.
+
+```js
+import { rootdatum, directProduct, iccTable } from 'tschevie';
+
+const G = directProduct(rootdatum('gl', 2), rootdatum('gl', 1));
+console.log(JSON.stringify(iccTable(G).scalar.map((row) => row.map(String))));
+```
+
+```text
+[["1","1"],["0","1"]]
+```
+
+The [torus/product oracle inventory](oracles.md#torus-and-torus-product-tables)
+includes split and unitary torus factors, a nonprincipal SL₂ block, characteristic
+two, and reordered factors. Whole-group paired lattices and block Frobenius are
+checked before coefficient comparison.

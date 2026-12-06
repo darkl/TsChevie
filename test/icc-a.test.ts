@@ -154,9 +154,9 @@ it('selects split-A central series and keeps unsupported families explicit', () 
   );
   expect(() => api.iccTable(api.rootdatum('so', 4))).toThrow(/integral lattice factors/);
   const torus = api.unipotentClasses(api.torus(2));
-  expect(torus.classes).toEqual([
+  expect(torus.classes).toMatchObject([
     { partition: [], name: '1', dimension: 0, dimBu: 0, componentGroupOrder: 1 },
   ]);
   expect(api.iccTable(torus).columnNames).toEqual(['Id']);
-  expect(() => api.greenTable(torus)).toThrow(/pure torus/);
+  expect(api.greenTable(torus).scalar[0][0].equals(1)).toBe(true);
 });

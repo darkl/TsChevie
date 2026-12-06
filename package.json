@@ -138,7 +138,8 @@
     "fixtures:lusztig-twisted-d": "node scripts/generate-lusztig-twisted-d-fixtures.ts",
     "check:types": "tsc -p tsconfig.tools.json && node scripts/check-native-syntax.ts && node scripts/check-tooling-types.ts",
     "fixtures:bc-extensions": "node scripts/generate-bc-extension-fixtures.ts",
-    "fixtures:classical-fields": "node scripts/generate-classical-field-fixtures.ts"
+    "fixtures:classical-fields": "node scripts/generate-classical-field-fixtures.ts",
+    "fixtures:torus": "node scripts/generate-torus-fixtures.ts"
   },
   "devDependencies": {
     "@types/node": "24.10.1",
