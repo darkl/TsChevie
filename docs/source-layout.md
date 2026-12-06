@@ -41,6 +41,8 @@ mathematical role.
 `classical/springer` contains Springer and ICC machinery;
 `classical/isogeny` contains Spin, half-spin, Clifford and central-form data.
 The classical family, B/C provider and shared metadata stay at the classical root.
+`ElementaryComponents.ts` supplies the common exact binary component-character
+basis used by triality and the twisted D₂ descent.
 
 `levi/harish-chandra` contains the actual-series induction maps;
 `levi/lusztig` contains rational Levi and preferred-extension/Fourier machinery.
@@ -52,8 +54,10 @@ cycles also support triality Harish–Chandra maps, so they remain shared.
 standalone catalog modules. General type-D modules retain their existing roles.
 `type-d/so4` separates integral coupled-quotient recognition, native-axis
 Springer/Weyl transport, the lazy class/Green/ICC provider and the standalone
-character catalog. It reuses D₂ algorithms and the shared solver while keeping
-SO₄ outside the integral direct-product path. `FamilyType.ts` selects this
+character catalog. The `TwistedD2` modules add integral isogeny normalization,
+Frobenius-stable Springer inputs, geometric V4 descent and the orbit character
+catalog. They reuse D₂ algorithms and the shared solver while keeping coupled
+SO₄ and the factor-interchanging D₂ coset outside the integral product path. `FamilyType.ts` selects this
 family consistently for the public class, character and ICC entry points.
 All groups contain several implementations rather than single-file wrappers.
 

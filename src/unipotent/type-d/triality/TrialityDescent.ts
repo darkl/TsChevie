@@ -1,6 +1,7 @@
 // Triality central descent follows MIT Chevie.jl Ucl.jl and tbl/weyl3d4.jl.
 // Copyright (C) 1994-2001 The Chevie Team; Frank Luebeck and Jean Michel.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import { elementaryComponentData } from '../../classical/isogeny/ElementaryComponents.js';
 import { IntegerLattice } from '../../../algebra/IntegerLattice.js';
 import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
@@ -11,49 +12,6 @@ import type {
 import { spinIsogeny } from '../../classical/isogeny/OrthogonalIsogeny.js';
 import { SpinUnipotentFamily } from '../../classical/isogeny/SpinProvider.js';
 import type { UnipotentClassMetadata } from '../../UnipotentFamily.js';
-
-// CHEVIE orders C2 factors lexicographically, with the sign character first
-// and the trivial character last. Tensoring that pairing labels the full V4.
-function elementaryComponent(order: number) {
-  const rank = Math.log2(order);
-  const points = Array.from({ length: order }, (_, i) =>
-    Array.from({ length: rank }, (_, j) => Math.floor(i / 2 ** (rank - j - 1)) % 2),
-  );
-  const names = Object.freeze(
-    points.map((point) =>
-      point
-        .map((bit) => {
-          if (bit === 0) {
-            return '11';
-          }
-
-          return '2';
-        })
-        .join(','),
-    ),
-  );
-  const characters = Object.freeze(
-    points.map((_, i) =>
-      Object.freeze(
-        points.map((point) => {
-          const exponent = point.reduce((sum, bit, j) => sum + bit * points[order - 1 - i][j], 0);
-
-          if (exponent % 2 === 0) {
-            return 1n;
-          }
-
-          return -1n;
-        }),
-      ),
-    ),
-  );
-
-  return {
-    componentClassNames: names,
-    componentCharacterNames: names,
-    componentCharacters: characters,
-  };
-}
 
 /**
  * Full geometric Spin8 components above the triality-stable supports, or undefined
@@ -108,7 +66,7 @@ export function trialityGeometricClasses(
         throw new Error('Unexpected triality component quotient');
       }
 
-      return Object.freeze({ ...c, ...geometric, ...elementaryComponent(4) });
+      return Object.freeze({ ...c, ...geometric, ...elementaryComponentData(4) });
     }),
   );
 }

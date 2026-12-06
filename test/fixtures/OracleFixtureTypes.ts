@@ -8947,6 +8947,136 @@ export type TwistedDReductionFixture = {
   status: string;
 };
 
+export type TwistedDTwoFixture = {
+  cases: Array<{
+    characteristic: number;
+    data: {
+      F: Array<Array<number>>;
+      adjointValueControl: Array<Array<Array<[number, Array<string>]>>>;
+      catalog: {
+        almostHarishChandraSeries: Array<{
+          characterIndices: Array<number>;
+          cuspidalName: string;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          levi: Array<number>;
+          parameterExponents: Array<never>;
+          relativeCartan: Array<Array<Array<string>>>;
+          relativeFrobenius: Array<number>;
+          relativeRank: number;
+        }>;
+        characters: Array<{
+          ATwice: number;
+          aTwice: number;
+          degree: Array<[number, Array<string>]>;
+          fakeDegree: Array<[number, Array<string>]>;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          name: string;
+          parameter: { kind: 'partition'; parts: Array<number> };
+        }>;
+        families: Array<{
+          characterIndices: Array<number>;
+          cospecialCharacter: number;
+          fourier: Array<Array<Array<string>>>;
+          labels: Array<string>;
+          name: string;
+          specialCharacter: number;
+        }>;
+        harishChandraSeries: Array<{
+          characterIndices: Array<number>;
+          cuspidalName: string;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          levi: Array<number>;
+          parameterExponents: Array<number>;
+          relativeCartan: Array<Array<Array<string>>>;
+          relativeRank: number;
+        }>;
+      };
+      classSizes: Array<Array<[number, Array<string>]>>;
+      classes: Array<{
+        characters: Array<Array<Array<string>>>;
+        componentCharacterNames: Array<string>;
+        componentClassNames: Array<string>;
+        componentClassSizes: Array<number>;
+        componentGroupOrder: number;
+        dimBu: number;
+        dimension: number;
+        name: string;
+        partition: Array<number>;
+        rootPartitions: Array<Array<number>>;
+      }>;
+      closure: Array<Array<number>>;
+      columnNames: Array<string>;
+      componentDescent: Array<{
+        characterPermutation: Array<number>;
+        classPermutation: Array<number>;
+        representatives: Array<number>;
+        stableCharacterIndices: Array<number>;
+        twistedClassNames: Array<string>;
+        twistedClassSizes: Array<number>;
+      }>;
+      geometricClasses: Array<{
+        characters: Array<Array<Array<string>>>;
+        componentCharacterNames: Array<string>;
+        componentClassNames: Array<string>;
+        componentClassSizes: Array<number>;
+        componentGroupOrder: number;
+        dimBu: number;
+        dimension: number;
+        name: string;
+        partition: Array<number>;
+        rootPartitions: Array<Array<number>>;
+      }>;
+      green: Array<Array<Array<[number, Array<string>]>>>;
+      localGreen: Array<Array<Array<[number, Array<string>]>>>;
+      localSystems: Array<[number, number]>;
+      localUnipotent: Array<Array<Array<[number, Array<string>]>>>;
+      nativeValuesError: string;
+      rank: number;
+      rationalClasses: Array<[number, number]>;
+      series: Array<{
+        centralCharacter: Array<{ exponent: number; order: number }>;
+        characterNames: Array<string>;
+        greenClassNames: Array<string>;
+        greenWords: Array<Array<number>>;
+        hc: number;
+        icc: {
+          L: Array<Array<Array<[number, Array<string>]>>>;
+          blocks: Array<Array<number>>;
+          dimBu: Array<number>;
+          omega: Array<Array<Array<[number, Array<string>]>>>;
+          scalar: Array<Array<Array<[number, Array<string>]>>>;
+        };
+        levi: Array<number>;
+        localSystems: Array<[number, number]>;
+        relativeCartan: Array<Array<number>>;
+        relativeFrobenius: Array<number>;
+        relativeRank: number;
+      }>;
+      simpleCoroots: Array<Array<number>>;
+      simpleRoots: Array<Array<number>>;
+      unipotent: Array<Array<Array<[number, Array<string>]>>>;
+    };
+    family: 'so-' | 'pso-' | 'spin-' | 'gpin-' | 'cso-' | 'gspin-' | 'gl-orbit';
+    fieldSize: number;
+    variant:
+      | 'standard'
+      | 'reordered'
+      | 'shear'
+      | 'central-inverse'
+      | 'central-shear'
+      | 'central-four';
+  }>;
+  conventions: string;
+  cyclotomicModulus: Array<string>;
+  cyclotomicOrder: number;
+  generator: string;
+  polynomialSchema: 'chevie-cyclotomic-half-laurent-v1';
+  schema: 'chevie-twisted-d-two-v1';
+  source: { license: string; notice: string; project: string; revision: string; url: string };
+  sourceFiles: Array<{ path: string; sha256: string }>;
+  sourceOverlay: { path: string; sha256: string };
+};
+
 export type TwistedDValuesFixture = {
   cases: Array<{
     characteristic: number;
@@ -9895,6 +10025,7 @@ export interface OracleFixtureMap {
   'triality-values.json': TrialityValuesFixture;
   'twisted-d-elliptic.json': TwistedDEllipticFixture;
   'twisted-d-reduction.json': TwistedDReductionFixture;
+  'twisted-d-two.json': TwistedDTwoFixture;
   'twisted-d-values.json': TwistedDValuesFixture;
   'twisted-spin-classes.json': TwistedSpinClassesFixture;
   'type-a-higher.json': TypeAHigherFixture;

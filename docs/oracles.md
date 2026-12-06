@@ -2478,3 +2478,60 @@ The exporter reuses the common exact serializer and records source hashes and
 the reproducible exact-XTable overlay. The importer validates the entire stream
 before replacing the fixture. Shared D₂ algorithms supply the production data;
 no new Green or ICC solver or fixed value table is introduced.
+
+## Twisted D2 native forms
+
+`twisted-d-two.json` contains 54 complete exact cases from the pinned MIT
+Chevie.jl revision. Native forms include SO₄⁻, PSO₄⁻, Spin₄⁻, CSO, gpin,
+standard GSpin and a full coordinate interchange of two GL₂ factors. Cases
+retain paired roots/coroots and full ambient Frobenius, with reordered roots,
+integral shears, central inversion, sheared central action and an order-four
+central torus action. Defining characteristics 0, 3 and 5 and field sizes
+3, 5, 9 and 25 select only odd-field branches.
+
+Every complete Green matrix is a direct native output. All ICC P, L and Ω
+matrices, relative character labels, closure covers and character catalogs
+retain source order. Actual and almost HC series remain distinct: relative
+A₁ with exponent 2 versus swapping A₁×A₁. Character parameters are read from
+the single Frobenius orbit, correcting the exporter assumption that geometric
+root components each supply an independent character parameter. Coefficients
+use the same canonical Φ₂₄ rational basis and integer exponents of v=√q as
+the other exact fixtures. Source and installed comparisons use identical helpers.
+
+The native value routine omits the nonprincipal `hc` field in 27 cases,
+reporting `Springer/Harish-Chandra correspondence for series 2 not implemented`.
+The fixture retains this literal error in `nativeValuesError`. The exporter
+clones the class record and Springer dictionaries and sets `hc=0` precisely
+on the nonprincipal nontrivial-central systems, following the documented
+meaning of that field in Ucl.jl. It leaves the pinned source and cached native
+record unchanged. Every resulting full value matrix is checked symbolically
+against pullback of the adjoint routine, which succeeds directly without the
+correspondence adjustment. The catalog has just Steinberg and trivial, so this
+also checks the exclusion of the generalized sign row from actual values.
+
+The rational oracle quotients Spin's regular C₂×C₂ to C₂ after retaining
+Frobenius-fixed characters. `geometricClasses` independently exports the
+stable supports from the untwisted actual datum before this filter. Its full
+component character table determines multiplication, the permutation, twisted
+cosets and the pullback of effective characters. The fixed geometric indices
+are 0 and 3, whereas rational representatives are 0 and 1; the latter cosets
+have size two. Public metadata and ICC retain the full geometric indices,
+while public rational labels preserve the native effective component names.
+Local-system coefficient comparisons use the full-character coset weights 2/4.
+
+The initial public-API run had 270 intended provider/product-routing failures
+and a passing fixture inventory. Independent regressions check the q² flag
+polynomial, ordinary and nonprincipal Green rows, Steinberg/trivial restrictions,
+q⁴ total unipotent mass, V4 Frobenius descent and strict lattice validation.
+The Green solver itself is unchanged; providers transport the existing
+rank-general D data to the native rank-two frame.
+
+Generate the data explicitly:
+
+```sh
+julia --project=/path/to/reference scripts/oracles/twisted-d-two.jl > twisted-d-two.txt
+npm run fixtures:twisted-d-two -- --from twisted-d-two.txt
+```
+
+The exporter pins source hashes and the exact-XTable overlay. Routine tests
+and CI consume the committed coefficients and never start Julia.

@@ -32,6 +32,7 @@ import {
  * Ree F4 supplies ten stable geometric classes, nineteen rational classes and seven stable Springer series through a separate integral isogeny.
  * Split F4 supplies characteristic-specific named classes, component groups, closures
  * and all generalized Springer series, including relative B2 in characteristic two.
+ * Odd twisted D2 retains the factor interchange, full Spin V4 and stable local-system indices.
  * Split SO4 supplies native A1 x A1 labels and the regular C2 sign series on its coupled lattice.
  * Certified direct products take Cartesian geometric classes, tensor component indices
  * and factorwise Frobenius descent. Coupled central quotients and factor permutations
@@ -115,7 +116,7 @@ export class UnipotentClasses {
     }
 
     const component = group.components[0];
-    const familyKey = unipotentFamilyType(group);
+    const familyKey = unipotentFamilyType(group, coset);
 
     const createFamily = registry.get(familyKey);
 

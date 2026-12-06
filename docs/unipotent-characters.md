@@ -83,6 +83,18 @@ coupled integral lattice. The standalone catalog constructs no class or Green
 tables. See the [oracle caveat](oracles.md#split-so4-coupled-quotient) for the
 pinned almost-series constructor's relative-frame error.
 
+## Twisted D2 orbit characters
+
+The factor-interchanging D₂ coset has one A₁ character orbit. Native names
+are `11, 2`, with partition parameters `[1,1]` and `[2]`, and exact degree/fake
+degree polynomials q² and 1. The catalog reorders the rank-general twisted-D
+symbol output into this native orbit frame. The actual principal HC series
+has relative A₁ and parameter exponent 2; the almost series retains relative
+A₁×A₁ with root permutation `[1,0]`. Both have the native cuspidal label
+`Id\otimes Id`. The full input lattice and ambient Frobenius remain on the
+standalone record. See [twisted D₂ values](green-values.md#twisted-d2-in-odd-characteristic)
+for the distinction between rational and geometric component indices.
+
 ## Exact degree computation
 
 For a partition λ of n, write n(λ)=Σ(i−1)λᵢ and let hᵢⱼ be the hook length of

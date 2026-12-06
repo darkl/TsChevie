@@ -46,6 +46,14 @@ The odd-characteristic regular sign singleton has P=L=Ω=`[[1]]`, central
 phases `(-1,-1)`, and local-system index `[3,0]`. The shared Green kernel
 supplies its q shift. See the [SO₄ example](green-values.md#split-so4).
 
+Odd-characteristic twisted D₂ keeps relative Cartan `2I` and Frobenius
+`[1,0]` on its principal block, even though actual Harish–Chandra series have
+relative A₁. P=`[[1,1],[0,1]]` and L=`diag(1,q⁴−1)` use native `11,2` columns.
+On Spin the principal regular local system is geometric character 3; the
+nonprincipal sign singleton is character 0. Their source effective C₂ indices
+are lifted before labels and ICC records are exposed. The
+[twisted D₂ guide](green-values.md#twisted-d2-in-odd-characteristic) gives a tested example.
+
 ## Indexing and normalization
 
 Every matrix axis uses relative Weyl-character order. The parallel

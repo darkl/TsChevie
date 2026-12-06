@@ -4,39 +4,60 @@ import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
 import { centralTorusQuotient } from '../../green/CentralTorusQuotient.js';
 
-const cache = new WeakMap<RootDatum, boolean>();
+/** Integral semisimple isogenies of the two orthogonal A1 root components. */
+export type D2Form = 'pso' | 'so' | 'spin';
+const cache = new WeakMap<RootDatum, D2Form | false>();
 
-/**
- * Recognize the diagonal central quotient of two A1 factors integrally.
- * After removing the connected central torus, the image X in P=Z² has index
- * two and contains the vector weight (1,1). The two coordinate index-two
- * lattices are the genuine SL2 x PGL2 forms and remain on the product path.
- * This criterion is invariant under ambient integral basis changes and root reversal.
- */
-export function isCoupledSO4(group: RootDatum): boolean {
-  const prior = cache.get(group);
-
-  if (prior !== undefined) {
-    return prior;
-  }
-
-  let result = false;
-
-  if (
+/** Two A1 components form the rank-two orthogonal root system. */
+export function isD2RootSystem(group: RootDatum): boolean {
+  return (
     group.semisimpleRank === 2 &&
     group.components.length === 2 &&
     group.components.every((c) => c.type === 'A' && c.indices.length === 1)
-  ) {
-    const quotient = centralTorusQuotient(group).group;
-    const image = new IntegerLattice(transpose(quotient.simplecoroots), 2);
-    result =
-      image.quotient.torsion.length === 1 &&
-      image.quotient.torsion[0] === 2n &&
-      image.contains([1, 1]);
+  );
+}
+
+/**
+ * Identify the integral form from X in the simply connected weight lattice P.
+ * After the connected central quotient, indices one and four give Spin and PSO;
+ * index two containing (1,1) gives diagonal SO. Coordinate index-two forms
+ * remain SL2 x PGL2 and have no factor-interchanging lattice automorphism.
+ * The criterion is invariant under integral ambient basis changes.
+ */
+export function d2Form(group: RootDatum): D2Form | undefined {
+  const prior = cache.get(group);
+
+  if (prior !== undefined) {
+    if (prior === false) {
+      return undefined;
+    }
+
+    return prior;
   }
 
-  cache.set(group, result);
+  let result: D2Form | undefined;
+
+  if (isD2RootSystem(group)) {
+    const quotient = centralTorusQuotient(group).group;
+    const image = new IntegerLattice(transpose(quotient.simplecoroots), 2);
+    const torsion = image.quotient.torsion;
+
+    if (torsion.length === 0) {
+      result = 'spin';
+    } else if (torsion.length === 2 && torsion.every((n) => n === 2n)) {
+      result = 'pso';
+    } else if (torsion.length === 1 && torsion[0] === 2n && image.contains([1, 1])) {
+      result = 'so';
+    }
+  }
+
+  cache.set(group, result ?? false);
   return result;
+}
+
+/** Recognize SO4's diagonal central quotient rather than an integral product. */
+export function isCoupledSO4(group: RootDatum): boolean {
+  return d2Form(group) === 'so';
 }
 
 /**

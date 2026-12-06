@@ -1,3 +1,4 @@
+import { twistedD2Provider } from '../type-d/so4/TwistedD2Provider.js';
 import { splitSO4Provider } from '../type-d/so4/SO4Provider.js';
 import { CyclotomicLaurentPolynomial } from '../../algebra/CyclotomicLaurentPolynomial.js';
 import type { ValuePolynomial } from '../../algebra/RationalLaurentPolynomial.js';
@@ -64,6 +65,7 @@ export const cosetFamilyFactories: ReadonlyMap<string, FamilyFactory> = new Map(
   ['C', classicalBCProvider],
   ['D', typeDProvider],
   ['so4', splitSO4Provider],
+  ['twistedD2', twistedD2Provider],
 ]);
 
 export const reeFamilyFactories: ReadonlyMap<string, (frobenius: ReeFrobenius) => Family> = new Map(

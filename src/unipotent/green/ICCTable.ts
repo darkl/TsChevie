@@ -35,11 +35,12 @@ const providers: ReadonlyMap<string, ICCProvider> = new Map([
   ['C', familyICCProvider],
   ['D', familyICCProvider],
   ['so4', familyICCProvider],
+  ['twistedD2', familyICCProvider],
   ['F', familyICCProvider],
 ]);
 
 function seriesData(uc: UnipotentClasses, series: number, options: ICCTableOptions): ICCSeriesData {
-  let key = unipotentFamilyType(uc.group);
+  let key = unipotentFamilyType(uc.group, uc.coset);
 
   if (uc.productFrobenius !== undefined) {
     key = 'product';
@@ -107,6 +108,7 @@ function numericMatrix(matrix: ICCPolynomialMatrix, q: bigint): ICCNumericMatrix
  * type-A diagonal gives the class sizes. B/C retains its component-character
  * pairing and uses the same relative-series q-power convention. Construction
  * shares the Green factorization independently of Green and unipotent row transforms.
+ * Odd twisted D2 retains swapping relative Frobenius and full geometric Spin indices.
  * Split SO4 transports the D2 factors to native A1 x A1 order on the coupled lattice.
  * Certified products tensor cached P, L and omega within each Cartesian series tuple;
  * localSystems keeps tensor geometric component indices, and shifts add factorwise.

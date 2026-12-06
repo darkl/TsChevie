@@ -146,18 +146,14 @@ it('keeps coordinate isogenies and explicit products on their own certified prod
   expect(api.iccTable(uc).seriesCount).toBe(2);
 });
 
-it('keeps factor-permuting twisted D2 separate from the split SO4 provider', () => {
+it('selects odd twisted D2 before the product path while keeping characteristic two explicit', () => {
   const input = api.spets(api.rootdatum('so', 4), [1, 0]);
-
-  for (const make of [
-    api.unipotentClasses,
-    api.unipotentCharacters,
-    api.greenTable,
-    api.unipotentValues,
-    api.iccTable,
-  ]) {
-    expect(() => make(input)).toThrow(/factor-permuting twisted D2/);
-  }
-
-  expect(() => api.unipotentClasses(input, 2)).toThrow(/factor-permuting twisted D2/);
+  const uc = api.unipotentClasses(input, 3);
+  expect(uc.coset).toBe(input);
+  expect(uc.rationalClassCounts(3)).toEqual([1, 2]);
+  expect(api.greenTable(uc).rowNames).toEqual(['11', '2', 'cuspidal']);
+  expect(api.unipotentValues(uc).scalar).toHaveLength(2);
+  expect(api.iccTable(uc).seriesCount).toBe(2);
+  expect(api.unipotentCharacters(input).characters).toHaveLength(2);
+  expect(() => api.unipotentClasses(input, 2)).toThrow(/odd characteristic/);
 });

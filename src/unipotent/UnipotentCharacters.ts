@@ -1,3 +1,4 @@
+import { twistedD2CharacterProvider } from './type-d/so4/TwistedD2Characters.js';
 import { unipotentFamilyType } from './FamilyType.js';
 import { splitSO4CharacterProvider } from './type-d/so4/SO4Characters.js';
 import { RootDatumProduct } from '../rootdata/RootDatumProduct.js';
@@ -36,6 +37,7 @@ const providers: ReadonlyMap<string, CharacterProviderFactory> = new Map([
   ['C', classicalBCCharacterProvider],
   ['D', classicalDCharacterProvider],
   ['so4', splitSO4CharacterProvider],
+  ['twistedD2', twistedD2CharacterProvider],
   ['F', f4UnipotentCharacterProvider],
   ['torus', typeA],
 ]);
@@ -44,6 +46,7 @@ const providers: ReadonlyMap<string, CharacterProviderFactory> = new Map([
  * Exact unipotent character metadata for split A/B/C/D, unitary A, order-two D, triality D4, split F4 and tori.
  * All isogenies and central-torus extensions with one supported component are included.
  * Certified integral products tensor the standalone factor catalogs in Cartesian order.
+ * Twisted D2 has native orbit-A1 partitions with distinct actual and almost HC series.
  * Split SO4 retains its coupled lattice and native A1 x A1 character parameters.
  * Characters follow CHEVIE order; split A starts with Steinberg and ends with the
  * trivial character. Degree polynomials are generic in q and require no defining prime.
@@ -93,7 +96,7 @@ export class UnipotentCharacters {
       );
     }
 
-    const key = unipotentFamilyType(group);
+    const key = unipotentFamilyType(group, this.coset);
 
     const create = providers.get(key);
 

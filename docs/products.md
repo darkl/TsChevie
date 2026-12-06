@@ -90,7 +90,7 @@ provides this certificate explicitly while retaining the original factors.
 | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | Certified direct products                                   | Factor APIs, exact tensor values and factorwise descent implemented                                                  |
 | Other coupled central quotients                             | Integral component projectors determine eligibility for the product path                                             |
-| Frobenius permuting factors                                 | Separate group model required; rejected by product routing                                                           |
+| Frobenius permuting factors                                 | Odd twisted D₂ has a dedicated orbit provider; other permutations need a separate group model                        |
 | Reductive products expressed with mixed ambient coordinates | Automatic detection requires paired coordinate blocks; use explicit factor inputs                                    |
 | Pure-torus factors                                          | Singleton class/Springer metadata, constant Green/character values, and identity ICC tensor factor                   |
 | Missing factor API                                          | Retain the individual API's current capability gap                                                                   |
@@ -102,6 +102,12 @@ and its native A₁×A₁ labels; the odd-characteristic rational profile is
 `[1,1,1,2]`, compared with `[1,2,2,4]` for Spin₄ and `[1,1,1,1]` for PSO₄.
 An explicit product can include SO₄ as a supported factor. See the
 [SO₄ table conventions](green-values.md#split-so4).
+
+A two-factor A₁ interchange in odd-characteristic D₂ uses its dedicated
+[twisted provider](green-values.md#twisted-d2-in-odd-characteristic). It retains
+full Frobenius and actual central isogeny rather than applying independent
+factor tables. Explicit factor-preserving products can include a supported
+D₂ coset as one factor. Higher factor permutations retain their own scope.
 
 ## Oracle evidence
 

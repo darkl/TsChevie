@@ -65,8 +65,8 @@ it('rejects coupled central quotients and factor-permuting Frobenius in every AP
       [1, 1, 2],
     ],
   );
-  const G = api.rootdatum('sl', 2).product(api.rootdatum('sl', 2));
-  const permuted = api.spets(G, [1, 0]);
+  const G = api.rootdatum('sl', 2).product(api.rootdatum('sl', 2)).product(api.rootdatum('sl', 2));
+  const permuted = api.spets(G, [1, 2, 0]);
   for (const input of [coupled, permuted]) {
     for (const make of [
       api.unipotentClasses,

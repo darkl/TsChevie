@@ -76,9 +76,60 @@ principal series alone.
 The same provider accepts paired integral basis changes, reordered roots,
 connected central-torus extensions and Frobenius fixing the semisimple roots.
 Public records preserve the caller's full lattice and ambient Frobenius.
-Factor-permuting twisted D₂ is a separate coverage gap. The
+Odd-characteristic [twisted D₂](#twisted-d2-in-odd-characteristic) retains the factor permutation through a separate provider. The
 [exact SO₄ inventory](oracles.md#split-so4-coupled-quotient) records all fixtures
 and the isolated oracle almost-series frame discrepancy.
+
+## Twisted D2 in odd characteristic
+
+`rootdatum('so-', 4)`, `rootdatum('pso-', 4)` and `rootdatum('spin-', 4)`
+interchange the two geometric A₁ factors. The provider uses this root orbit
+in the shared D solver and keeps the caller's actual paired lattice and full
+ambient Frobenius. Compatible CSO, GSpin, gpin, central tori and a full
+coordinate interchange of GL₂×GL₂ use the same integral normalization.
+
+```js
+import { rootdatum, unipotentClasses, greenTable, unipotentValues, iccTable } from 'tschevie';
+
+const classes = unipotentClasses(rootdatum('spin-', 4), 3);
+console.log(classes.classes.map((c) => c.componentGroupOrder).join(', '));
+console.log(classes.rationalClassNamesAt(9).join(', '));
+console.log(greenTable(classes).scalar[0][0].toString());
+console.log(unipotentValues(classes, 3).scalar[0].join(', '));
+console.log(
+  iccTable(classes)
+    .localSystems.map((p) => p.join(':'))
+    .join(', '),
+);
+```
+
+```text
+1, 4
+11,11, 2,2(11), 2,2(2)
+q^2 + 1
+9, 0, 0
+0:0, 1:3
+```
+
+The two stable supports have natural Jordan partitions `1111` and `31`.
+Spin's regular geometric component is C₂×C₂. Frobenius swaps the tensor
+coordinates, fixing character indices 0 and 3. Its two twisted component
+classes have representatives 0 and 1 and sizes two; `componentFrobenius`
+records that action and the native rational labels. SO has a geometric C₂,
+while PSO has a trivial component. Their rational counts are respectively
+three, three and two, with the identity class included.
+
+The principal Green identity column is `[q²+1,1−q²]`, corresponding to the
+single A₁ orbit over F\_(q²). The surviving nonprincipal singleton adds
+`[0,q,−q]` on SO/Spin. Actual unipotent rows are Steinberg and trivial,
+`[q²,0,0]` and `[1,1,1]`; PSO fuses the regular columns. Their class sizes
+sum to q⁴. Principal ICC has P=`[[1,1],[0,1]]` and L=`diag(1,q⁴−1)`;
+the singleton retains the common relative-rank-zero normalization.
+
+The [exact oracle inventory](oracles.md#twisted-d2-native-forms) explains the
+pinned routine's omitted `hc=0` field and the independent direct-adjoint check.
+Class, Green, value and ICC calls select odd characteristic; characteristic-two
+twisted D₂ remains a separate coverage item.
 
 ## Central extensions and identity cosets of B/C
 

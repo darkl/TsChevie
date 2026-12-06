@@ -1,0 +1,173 @@
+// Springer and ICC conventions follow MIT Chevie.jl Ucl.jl and weyl2d.jl.
+// (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
+// Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import type { RootDatum } from '../../../rootdata/RootDatum.js';
+import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
+import { cartanmat } from '../../../coxeter/CartanFamilies.js';
+import type { Matrix } from '../../../algebra/Matrix.js';
+import type { FiniteField } from '../../FiniteField.js';
+import type { ICCSeriesData } from '../../green/ICCTypes.js';
+import type {
+  UnipotentClassMetadata,
+  UnipotentFamily,
+  ValueRowParameters,
+} from '../../UnipotentFamily.js';
+import { ClassicalUnipotentFamily } from '../../classical/ClassicalFamily.js';
+import { classicalMetadata } from '../../classical/ClassicalMetadata.js';
+import { classicalICCSeries } from '../../classical/springer/ClassicalICC.js';
+import type { TwistedD2Datum } from './TwistedD2Datum.js';
+import { twistedD2Datum } from './TwistedD2Datum.js';
+import {
+  liftTwistedD2Metadata,
+  twistedD2CharacterNames,
+  twistedD2GeometricClasses,
+  twistedD2Partitions,
+  twistedD2SpringerData,
+  twistedD2ValueData,
+} from './TwistedD2Data.js';
+
+/** A permuted A1 pair supplies coupled inputs to the existing shared Green/ICC solver. */
+class TwistedD2UnipotentFamily extends ClassicalUnipotentFamily {
+  /** Keep the actual semisimple isogeny and full geometric component data for odd characteristic. */
+  constructor(datum: TwistedD2Datum, characteristic: number) {
+    if (characteristic === 2) {
+      throw new RangeError('Twisted D2 class and value tables are verified in odd characteristic');
+    }
+
+    const springer = twistedD2SpringerData(datum.form);
+    const geometric = twistedD2GeometricClasses(springer, datum.form);
+    const roots = datum.group.components.flatMap((c) => [...c.indices]);
+    super(
+      datum.group,
+      characteristic,
+      'twisted D2',
+      () => springer,
+      twistedD2ValueData,
+      (s) =>
+        liftTwistedD2Metadata(
+          classicalMetadata(
+            datum.group,
+            characteristic,
+            s,
+            (ss) => {
+              if (ss.relativeRank === 0) {
+                return [];
+              }
+
+              return cartanmat('D', ss.relativeRank);
+            },
+            (ss) => {
+              let exponent = 0;
+              let order = 1;
+
+              if (ss.defect !== 0) {
+                exponent = 1;
+                order = 2;
+              }
+
+              return [
+                { order, exponent },
+                { order, exponent },
+              ];
+            },
+            (ss) => {
+              if (ss.relativeRank === 0) {
+                return [];
+              }
+
+              return [1, 0];
+            },
+            roots,
+          ),
+          geometric,
+        ),
+      {
+        geometricClasses: geometric,
+        allowDisconnectedClasses: true,
+        allowDisconnectedValues: true,
+      },
+    );
+  }
+
+  /** Native orbit-A1 character names, in Steinberg/trivial order. */
+  override get unipotentRowNames(): readonly string[] {
+    return twistedD2CharacterNames;
+  }
+
+  /** Orbit partitions label the two actual unipotent-character rows. */
+  override get characterPartitions(): Matrix {
+    return twistedD2Partitions;
+  }
+
+  /** Green classes use orbit partitions; a nonprincipal singleton has an empty parameter. */
+  override get torusPartitions(): Matrix {
+    return Object.freeze(
+      this.familyData().series.flatMap((_, i) => {
+        if (i === 0) {
+          return twistedD2Partitions;
+        }
+
+        return [Object.freeze([] as number[])];
+      }),
+    );
+  }
+
+  /** Stable metadata retains geometric Spin character indices, including 0 and 3 on V4. */
+  classMetadataAt(field: FiniteField): UnipotentClassMetadata {
+    return this.ordinaryClassMetadataAt(field);
+  }
+
+  /** Count F-twisted component cosets on each stable geometric support. */
+  rationalClassCounts(field: FiniteField): readonly number[] {
+    return this.ordinaryRationalClassCounts(field);
+  }
+
+  /** Reuse cached factors and lift local-system row labels to the full geometric component. */
+  iccSeries(index: number, field?: FiniteField): ICCSeriesData {
+    const metadata = this.classMetadata.springerSeries;
+    const labels = metadata?.[index]?.characterNames;
+
+    if (metadata === undefined || labels === undefined) {
+      throw new RangeError('Twisted D2 ICC series index is outside the recorded catalog');
+    }
+
+    return classicalICCSeries(
+      this.familyData(),
+      metadata,
+      index,
+      (q) => this.validateField(q),
+      field,
+      { order: Object.freeze(labels.map((_, i) => i)), names: labels },
+      this.geometricClasses,
+    );
+  }
+
+  /** Preferred coset words distinguish the two principal rows and the nonprincipal singleton. */
+  override rowParameters(kind: 'green' | 'unipotent'): ValueRowParameters {
+    if (kind === 'unipotent') {
+      return {};
+    }
+
+    return {
+      rowSeries: Object.freeze(this.familyData().series.flatMap((s, i) => s.rowNames.map(() => i))),
+      rowWords: Object.freeze(
+        this.familyData().series.flatMap((_, i) => {
+          if (i === 0) {
+            return [Object.freeze([] as number[]), Object.freeze([0])];
+          }
+
+          return [Object.freeze([] as number[])];
+        }),
+      ),
+    };
+  }
+}
+
+/** Select odd-characteristic twisted D2 on its actual integral central quotient. */
+export function twistedD2Provider(
+  group: RootDatum,
+  characteristic: number,
+  coset?: RootDatumCoset,
+): UnipotentFamily {
+  return new TwistedD2UnipotentFamily(twistedD2Datum(group, coset), characteristic);
+}
