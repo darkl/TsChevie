@@ -59,6 +59,14 @@ assert.deepEqual(trialityNonsplit.scalar,[[0n,-1n,0n,1n,1n,0n,0n,1n],[1n,0n,0n,-
 assert.equal(trialityNonsplit.coset,trialityHCInput);
 assert.equal(trialityNonsplit.levi.rank,trialityHCInput.W.rank);
 assert.deepEqual(values.lusztigRestriction(trialityHCInput,[2],[...trialityLongest,2]).scalar,trialityNonsplit.columnNames.map((_,j)=>trialityNonsplit.scalar.map(row=>row[j])));
+const twistedDHCInput=api.rootdatum('spin-',8);
+const twistedDHC=values.harishChandraInduction(twistedDHCInput,[0,1]);
+assert.deepEqual(twistedDHC.apply([0,1]),[1n,2n,1n,0n,2n,1n,2n,0n,1n,0n]);
+assert.equal(twistedDHC.classicalRank,2);
+assert.equal(twistedDHC.coset,twistedDHCInput);
+assert.deepEqual(twistedDHC.leviCoset.F,twistedDHCInput.F);
+assert.equal(twistedDHC.sourceCharacters[0].degree.equals(api.q.pow(2)),true);
+assert.deepEqual(values.harishChandraRestriction(twistedDHCInput,[0,1]).scalar,twistedDHC.columnNames.map((_,j)=>twistedDHC.scalar.map(row=>row[j])));
 const dHc=values.harishChandraInduction(api.rootdatum('spin',10),[0,1,2,3]);
 assert.equal(dHc.classicalRank,4);
 assert.equal(dHc.forkOrientation,0);
@@ -748,6 +756,13 @@ if(trialityLusztigCharacter.parameter.kind==='harishChandra') {
  relative.push(1);
  // @ts-expect-error Actual HC labels are not classical symbol parameters.
  trialityLusztigCharacter.parameter.symbol;
+}
+const twistedDHCMap=(await import('tschevie')).harishChandraInduction(rootdatum('spin-',8),[0,1]);
+const twistedDHCCharacter:import('tschevie/unipotent').HarishChandraCharacter=twistedDHCMap.targetCharacters[0];
+if(twistedDHCCharacter.parameter.kind==='symbol') {
+ const defect:number=twistedDHCCharacter.parameter.symbol.defect;
+ // @ts-expect-error Symbol parameters are not partition parameters.
+ twistedDHCCharacter.parameter.parts;
 }
 const hcFactory:typeof import('tschevie/unipotent').harishChandraInduction=(await import('tschevie')).harishChandraInduction;
 const hcTableMap:import('tschevie').HarishChandraTable=hcFactory(rootdatum('gl',3),[0]);

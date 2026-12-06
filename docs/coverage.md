@@ -59,6 +59,12 @@ series. Fifty-three full coefficient fixtures through D₈ cover nonsplit tori,
 SO/Spin and both half-spin frames, twisted classical sources, D₂/D₃ boundaries
 and paired-root transport. Independent controls preserve the D₄ degenerate
 torus differences and test a held-out D₉ torus; all 62 split-Levi fixtures agree.
+Order-two D standard Levis use actual defect-2-mod-4 series and the shared
+signed Schur kernel. In odd characteristic, 116 complete exact fixtures cover
+SO⁻/Spin⁻/PSO⁻, compatible central-torus forms and D₄ half-spin involutions
+through rank ten. Swapped ends, fixed and mixed Levis, the ²D₂/²D₃ source
+identifications, full paired Frobenius and the first ²D₉ cuspidal source are
+checked independently of Green/ICC construction.
 Triality HC maps use the six actual G₂ principal characters. Forty-eight complete
 exact cases cover `3D4`, `3D4sc` and `3gpin8`, both orientations, reordered roots,
 the central-node and three-arm Levis, Borel and full-group boundaries. Both

@@ -108,7 +108,7 @@ console.log(lusztigInduction(G, [], [0]).apply([1]).join(', '));
 The first map induces the trivial GL₂×GL₁ character. The second induces from
 the (2,1)-torus and has signed coefficients. `harishChandraRestriction` and
 `lusztigRestriction` are the respective adjoints. See the
-[Levi guide](docs/harish-chandra.md) for split A/B/C/D, unitary and triality examples,
+[Levi guide](docs/harish-chandra.md) for classical and triality examples,
 root numbering, character order and nonsplit source factors.
 
 ## Coverage and guides

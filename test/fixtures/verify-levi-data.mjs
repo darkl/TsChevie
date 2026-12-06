@@ -112,13 +112,19 @@ export function verifyLeviData(api, c, { group, input, table, restriction, index
     table.inducedDegrees.map(canonicalPolynomial),
     order.map((i) => c.inducedDegrees[i]),
   );
+  const targetDegrees = table.targetCharacters.map((character) =>
+    api.CyclotomicHalfPolynomial.of(character.degree),
+  );
+
   for (const [i, row] of table.scalar.entries()) {
     let degree = api.CyclotomicHalfPolynomial.of(new api.LaurentPolynomial([]));
 
+    // Every matrix coefficient is checked above; zero summands need no
+    // repeated conversion of high-degree target polynomials.
     for (const [j, value] of row.entries()) {
-      degree = degree.add(
-        api.CyclotomicHalfPolynomial.of(table.targetCharacters[j].degree).scale(value),
-      );
+      if (value !== 0n) {
+        degree = degree.add(targetDegrees[j].scale(value));
+      }
     }
 
     assert.deepEqual(

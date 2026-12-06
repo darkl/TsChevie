@@ -64,3 +64,8 @@ relative-series labels also follow
 Chevie.jl src/Lusztig.jl, src/Uch.jl, src/Cosets.jl, src/tbl/weyl3d4.jl and
 src/tbl/weylg2.jl, retaining The Chevie Team, Frank Luebeck and Jean Michel
 (C) 1994-2001 under the same Chevie.jl MIT license.
+
+
+Order-two D Harish-Chandra series also follow Chevie.jl src/Lusztig.jl,
+src/Uch.jl, src/Symbols.jl and src/tbl/weyl2d.jl, retaining
+Frank Luebeck (C) 1994-2001 under the same Chevie.jl MIT license.

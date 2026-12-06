@@ -2,11 +2,11 @@
 // Lusztig.jl, Uch.jl, Symbols.jl and tbl/weyld.jl / tbl/weyl2d.jl.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
-import { ONE, q, type LaurentPolynomial } from '../algebra/LaurentPolynomial.js';
 import type { RootDatum } from '../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
 import { hasTrialityRootAction } from './TrialityLevi.js';
 import { trialityLusztigData } from './TrialityLusztig.js';
+import { classicalDOrderProduct } from './ClassicalDProducts.js';
 import { ClassicalDCharacterProvider } from './ClassicalDCharacters.js';
 import { classicalDStandardLevi } from './ClassicalDLevi.js';
 import { classicalDRationalLevi } from './ClassicalDRationalLevi.js';
@@ -74,24 +74,6 @@ function relativeCharacters(
 
     return { defect, pair };
   });
-}
-
-function orderProduct(rank: number, twisted: boolean = false): LaurentPolynomial {
-  if (rank === 0) {
-    return ONE;
-  }
-
-  let product = q.pow(rank).sub(1);
-
-  if (twisted) {
-    product = q.pow(rank).add(1);
-  }
-
-  for (let i = 1; i < rank; i++) {
-    product = product.mul(q.pow(2 * i).sub(1));
-  }
-
-  return product;
 }
 
 /**
@@ -182,9 +164,9 @@ export function classicalDLusztigData(
   const denominator = rational.factors.reduce(
     (p, f, i) =>
       p.mul(integralLeviPolynomialPower(forms[i].orderProduct(f.size), f.extensionDegree)),
-    orderProduct(frame.classicalRank, rational.twisted),
+    classicalDOrderProduct(frame.classicalRank, rational.twisted),
   );
-  let degreeIndex = orderProduct(frame.chain.length).divExact(denominator);
+  let degreeIndex = classicalDOrderProduct(frame.chain.length).divExact(denominator);
   let splitRank =
     frame.classicalRank +
     rational.factors.reduce((sum, f, i) => sum + forms[i].splitRank(f.size), 0);

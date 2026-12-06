@@ -1,7 +1,7 @@
 # Levi induction and restriction
 
 `harishChandraInduction` computes exact unipotent-character multiplicities for
-Frobenius-stable standard Levis in split types A/B/C/D, unitary type A and triality D4.
+Frobenius-stable standard Levis in split types A/B/C/D, unitary type A, order-two D and triality D4.
 `harishChandraRestriction` gives the
 adjoint map. `lusztigInduction` and `lusztigRestriction` extend these maps to
 rational Levis in split A/B/C/D, unitary A and triality D4 with nonsplit Frobenius, retaining signed integer coefficients.
@@ -567,6 +567,78 @@ julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/luszti
 npm run fixtures:lusztig-d -- --from lusztig-d.txt
 ```
 
+## Order-two type D
+
+Harish–Chandra induction and adjoint restriction support standard rational
+Levis in ²Dₙ, n≥4. The verified scope is odd characteristic, across SO⁻,
+Spin⁻, PSO⁻ and compatible CSO/GSpin/gpin and central-torus inputs. In D₄,
+kernel-preserving half-spin involutions and both conjugate Spin/PSO arm
+involutions retain their actual paired lattices. Select complete Frobenius
+orbits in the caller's simple-root indices.
+
+The oriented `chain` begins with the two exchanged ends. If selected, its
+initial classical segment has rank `classicalRank` and sorted caller roots
+in `classicalRoots`. The first source factor uses A₁(q²) partition labels at
+rank two, unitary A₃ labels at rank three, and actual ²D symbols at higher
+rank. The two small identifications are determined by exact generic degrees.
+Remaining GL blocks follow the chain and vary their last factor fastest.
+
+For the exchanged end-node orbit in Spin⁻₈:
+
+```js
+import { rootdatum, harishChandraInduction } from 'tschevie';
+
+const G = rootdatum('spin-', 8);
+const roots = G.W.components[0].indices;
+const induction = harishChandraInduction(G, roots.slice(0, 2));
+console.log(induction.rowNames.join(', '));
+console.log(induction.sourceCharacters.map((character) => character.degree.toString()).join('; '));
+console.log(induction.apply([0, 1]).join(', '));
+console.log(induction.classicalRank, induction.blockSizes.join(', '), induction.levi.rank);
+```
+
+```text
+11\otimes Id\otimes Id, 2\otimes Id\otimes Id
+q^2; 1
+1, 2, 1, 0, 2, 1, 2, 0, 1, 0
+2 1, 1 4
+```
+
+The source rows are Steinberg and trivial for A₁(q²), with the two remaining
+split torus factors contributing `Id`. Omitting both exchanged ends leaves
+the anisotropic rank-one torus in the actual Levi. Its character is trivial;
+the source indexing tuple contains the remaining GL models. Their block sizes
+sum to n−max(1, `classicalRank`). The original lattices, ambient rank and full
+Frobenius remain in `levi` and `leviCoset`, including independent central actions.
+
+Actual Harish–Chandra symbols have defect d=2 modulo 4 and cuspidal rank
+d²/4. The provider preserves d and applies the common two-alphabet Schur rule
+to relative B bipartitions and GL partitions. The first nonprincipal series
+appears at ²D₉; its cuspidal character induces to both relative rank-one
+characters in ²D₁₀, each once, with Hecke exponent six. Preferred almost-series
+symbols have a separate convention; HC construction uses the actual series.
+
+The flag index is the root-system prime-to-p order ratio. For b=0 the source
+factor is the anisotropic torus q+1; positive b uses the ²D_b order factor.
+Common central orders cancel. Independent tests enumerate the weighted B₃
+flag polynomial with parameters [2,1,1], compare Borel transitivity for both
+root orbits and a mixed Levi, and check signed-character dimensions at a
+held-out rank seven. Full central Frobenius and Green/ICC laziness are tested
+across SO, Spin, GSpin and the half-spin frames.
+
+The 116 complete pinned CHEVIE fixtures span ranks four, five, six, nine and
+ten, all eight recorded form labels, reordered roots, compatible D₄ graph
+frames, full/Borel boundaries and the first nonprincipal source. Both matrices,
+actual series and character labels, full paired data/Frobenius and all symbolic
+generic/fake coefficients are compared directly without Julia in routine tests.
+
+Regenerate explicitly:
+
+```sh
+julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/harish-chandra-twisted-d.jl > hc-twisted-d.txt
+npm run fixtures:harish-chandra-twisted-d -- --from hc-twisted-d.txt
+```
+
 ## Triality D4
 
 Harish–Chandra induction and adjoint restriction support both graph orientations
@@ -714,6 +786,7 @@ npm run fixtures:lusztig-triality-a2 -- --from lusztig-triality-a2.txt
 | Rational Levis in split D          | Rank-general Weyl-coset inner products and signed Schur/Adams/Fourier; 53 full exact fixtures through D₈, nonsplit tori, split/twisted classical sources and actual Frobenius                                                                    |
 | D rational independent controls    | Degenerate D₄ torus differences, all 62 split-Levi agreements, exact signed-word round trips, central Frobenius and a held-out D₉ torus                                                                                                          |
 | D independent controls             | D₆ end restrictions oriented by the trivial source, split-class word round trips through rank eight, central Frobenius and a held-out D₉ cuspidal Levi                                                                                           |
+| Order-two D standard Levis         | Rank-general actual-symbol Schur induction in odd characteristic; 116 complete fixtures through rank ten, eight form labels, both small source identifications, nonprincipal series and caller-frame transport                                   |
 | Triality standard Levis            | Exact relative G₂ reflection induction; 48 full fixtures across three forms, both orientations, all four stable Levi sets and reordered roots; Borel compatibility, actual series labels and central Frobenius                                   |
 | Triality rational Levis            | Exact preferred coset inner products and Fourier assembly; 170 full fixtures across all seven tori, split/unitary A₂, three forms, both orientations, nonsplit proper Levis and paired-root transport; independent torus orders and HC agreement |
 | Other targets                      | Other families and multi-component ambient groups have separate future providers                                                                                                                                                                 |

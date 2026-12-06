@@ -2279,3 +2279,24 @@ coefficients and full paired Levi/Frobenius matrices are compared directly.
 The explicit exporter is `scripts/oracles/lusztig-triality-a2.jl`, imported with
 `npm run fixtures:lusztig-triality-a2 -- --from lusztig-triality-a2.txt`.
 All 170 records run through the same exact matrix and metadata assertions.
+
+### Order-two D Harish–Chandra maps
+
+`test/fixtures/oracles/harish-chandra-twisted-d.json` contains 116 complete
+exact HC/adjoint records from the pinned MIT Chevie.jl revision. Source hashes
+cover `Lusztig.jl`, `Uch.jl`, `Cosets.jl`, `Symbols.jl`, `tbl/weyl2d.jl` and
+`tbl/weyl2a.jl`. Cases include SO, Spin, PSO, CSO, gpin, GSpin, Spin×Gm and
+compatible D₄ half-spin graph actions. Integral Frobenius is checked before
+export; nonstandard SO involutions that change its central kernel are excluded.
+
+The separate exporter `scripts/oracles/harish-chandra-twisted-d.jl` checks native
+induction wrappers, nonnegative HC coefficients, whole-Levi generic/fake
+polynomials and complete symbolic degree recomposition against actual generic
+orders. Ranks four, five, six, nine and ten cover exchanged ends, fixed and
+mixed Levis, both small source identifications and the first nonprincipal
+cuspidal series. Both maps, literal character parameters, actual HC series,
+a/A and phases, full paired data/Frobenius and all generic/fake/induced
+polynomials use the canonical exact Laurent schema. Routine unit tests and
+installed consumers read the committed records without Julia.
+Import explicit output with `npm run fixtures:harish-chandra-twisted-d -- --from hc-twisted-d.txt`.
+See the [order-two D guide](harish-chandra.md#order-two-type-d).

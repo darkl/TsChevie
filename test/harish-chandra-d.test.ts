@@ -124,9 +124,9 @@ it('retains a nonprincipal D4 cuspidal source and actual central Frobenius', () 
   expect(api.harishChandraInduction(new api.Coxeter('D', 5), [0, 1, 2, 3]).scalar).toEqual(
     api.harishChandraInduction(api.rootdatum('pso', 10), [0, 1, 2, 3]).scalar,
   );
-  expect(() => api.harishChandraInduction(api.rootdatum('so-', 10), [0, 1])).toThrow(
-    /split diagram/,
-  );
+  const twisted = api.harishChandraInduction(api.rootdatum('so-', 10), [0, 1]);
+  expect(twisted.classicalRank).toBe(2);
+  expect(twisted.sourceCharacters[0].degree.equals(api.q.pow(2))).toBe(true);
 });
 
 it('checks a held-out D9 nonprincipal Levi by the complete symmetric-power coproduct', () => {

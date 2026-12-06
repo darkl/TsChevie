@@ -44,7 +44,7 @@ function familyData(
   const provider = providers.get(group.components[0]?.type ?? 'torus');
   if (group.components.length > 1 || provider === undefined) {
     throw new RangeError(
-      'Harish-Chandra tables support standard Levis in one split type-A/B/C/D or unitary type-A component, triality D4, or a torus',
+      'Harish-Chandra tables support standard Levis in one split type-A/B/C/D or unitary type-A, order-two D or triality D4 component, or a torus',
     );
   }
 
@@ -77,7 +77,7 @@ function familyData(
 
 /**
  * Exact Harish–Chandra induction or adjoint restriction in unipotent-character bases.
- * Supported targets have one split type-A/B/C/D, unitary type-A or triality D4 component, including central isogenies
+ * Supported targets have one split type-A/B/C/D, unitary type-A, order-two D or triality D4 component, including central isogenies
  * and extensions. scalar[source][target] contains bigint multiplicities. Induction
  * sources use Levi factor parameters in tensor order; restriction reverses the axes.
  * The actual Levi retains the ambient character and cocharacter lattices,
@@ -88,7 +88,7 @@ export class HarishChandraTable {
   readonly kind: HarishChandraDirection;
   /** Original ambient datum, including its integral isogeny and central directions. */
   readonly group: RootDatum;
-  /** Original split, unitary or triality Frobenius coset, retaining its full ambient central action, when supplied. */
+  /** Original split, unitary, order-two D or triality Frobenius coset, retaining its full ambient central action, when supplied. */
   readonly coset?: RootDatumCoset;
   /** Standard Levi in the same ambient character/cocharacter lattices as group. */
   readonly levi: RootDatum;
@@ -99,12 +99,13 @@ export class HarishChandraTable {
   /** Canonical root order: lower-numbered endpoint for A, multiple-edge tip for B/C, fork order for D. */
   readonly chain: readonly number[];
   /** GL character-model block sizes, including singletons. Split A sums to semisimpleRank+1,
-   * split B/C/D to semisimpleRank-classicalRank. Triality proper Levis use size two per selected
+   * split B/C/D to semisimpleRank-classicalRank. Order-two D sums to
+   * semisimpleRank-max(1,classicalRank), retaining its anisotropic torus in the actual Levi. Triality proper Levis use size two per selected
    * A1 node; its Borel uses size one per input root. Full triality uses one classical factor. */
   readonly blockSizes: readonly number[];
   /** Input simple-root indices within each ordered block; singleton blocks have empty rows. */
   readonly blockRoots: Matrix;
-  /** Rank of the initial B/C/D Levi factor; zero means all factors are GL. D2 and D3 use their A1 x A1 and A3 catalogs. */
+  /** Rank of the initial B/C/D Levi factor; zero leaves GL models and any residual torus. Split D2/D3 use A1 x A1/A3; twisted D2/D3 use A1(q^2)/unitary A3 models. */
   readonly classicalRank?: number;
   /** Caller roots of the initial classical factor: B/C chain order or sorted input order for D. Empty at rank zero, omitted in A. */
   readonly classicalRoots?: readonly number[];
@@ -116,7 +117,7 @@ export class HarishChandraTable {
   readonly sourceGroup: RootDatum;
   /** Actual root datum at the target of this direction. */
   readonly targetGroup: RootDatum;
-  /** Irreducibles in source order; Levi tuples place a classical factor first, then GL/unitary factors. A D2 factor retains its nested A1 x A1 parameter. */
+  /** Irreducibles in source order; Levi tuples place a classical factor first, then GL/unitary factors. Split D2 retains its nested A1 x A1 parameter; twisted D2 and D3 use their partition-index models. */
   readonly sourceCharacters: readonly HarishChandraCharacter[];
   /** Irreducibles in target order, with exact generic degree polynomials. */
   readonly targetCharacters: readonly HarishChandraCharacter[];
@@ -134,10 +135,11 @@ export class HarishChandraTable {
   /**
    * Select a Frobenius-stable standard Levi by distinct zero-based simple-root indices.
    * Omission selects the torus in a Frobenius-stable Borel; all simple roots give the identity map.
-   * Inputs include split A/B/C/D, unitary A and triality D4 across their supported central isogenies and extensions.
+   * Inputs include split A/B/C/D, unitary A, order-two D and triality D4 across their supported central isogenies and extensions.
    * Reordered paired roots preserve the caller's frame. In a unitary group,
    * exchanged geometric blocks contribute one GL factor and a fixed block contributes a unitary factor.
-   * B/C/D cuspidal series induce relative signed partitions. D principal coefficients retain both degenerate constituents through the actual Weyl embedding.
+   * B/C/D cuspidal series induce relative signed partitions. Split D principal coefficients retain both degenerate constituents through the actual Weyl embedding.
+   * Order-two D preserves actual defects d=2 mod 4 and uses relative B characters after cuspidal rank d^2/4.
    * Triality proper Levis use the six actual principal G2 characters and exclude both cuspidals.
    * Multiplicities use exact Weyl-character inner products and Schur rules.
    * scalar[source][target] follows the exposed rowNames and columnNames; restriction transposes induction.
@@ -246,7 +248,7 @@ function cached(
 }
 
 /**
- * Return cached exact Harish–Chandra induction from a Frobenius-stable standard Levi in split A/B/C/D, unitary A or triality D4.
+ * Return cached exact Harish–Chandra induction from a Frobenius-stable standard Levi in split A/B/C/D, unitary A, order-two D or triality D4.
  * Rows are rational Levi factor tuples (last factor fastest), columns ambient characters in CHEVIE order.
  * The actual integral Levi is retained even when its central quotient couples its components.
  * Omitted Levi indices select the Borel torus; all simple roots select the identity map.

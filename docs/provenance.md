@@ -607,3 +607,11 @@ class helper is shared with split-D induction. Its unitary values already
 combine the preferred-extension and source Fourier signs, while target
 Fourier assembly runs once. Additional exact fixtures retain the actual
 unitary cuspidal source eigenvalue and native generic-order normalization.
+
+Order-two D Harish–Chandra maps use actual symbols of defect 2 modulo 4 from
+MIT `Uch.jl`, `Symbols.jl` and `tbl/weyl2d.jl`, retaining Frank Luebeck
+(C) 1994–2001. Relative B induction reuses the existing signed Schur algorithm.
+The ²D₂/²D₃ partition identifications follow the exact A₁(q²)/unitary-A₃
+generic degrees, with the existing `tbl/weyl2a.jl` notice retained. Complete
+native fixtures verify actual-series indexing, paired lattices, full Frobenius
+and generic-order normalization. See the [HC oracle inventory](oracles.md#order-two-d-harishchandra-maps).

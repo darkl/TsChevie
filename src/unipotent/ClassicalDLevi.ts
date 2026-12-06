@@ -16,12 +16,13 @@ export interface ClassicalDStandardLevi extends ClassicalStandardLevi {
  * including D2=A1 x A1 and D3=A3. Otherwise the selected end and tail form
  * an A chain. Preserve its end orientation to distinguish split D classes.
  * The classical support is sorted in input order, matching its catalog frame.
+ * An optional canonical fork order transports an order-two D action in the caller frame.
  */
 export function classicalDStandardLevi(
   group: RootDatum,
   indices: readonly number[],
+  chain: readonly number[] = group.components[0].indices,
 ): ClassicalDStandardLevi {
-  const chain = group.components[0].indices;
   const selected = new Set(indices);
   let rank = 0;
   let forkOrientation: 0 | 1 = 0;

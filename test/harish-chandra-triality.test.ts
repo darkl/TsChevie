@@ -116,5 +116,5 @@ it('requires complete Frobenius orbits for a standard triality Levi', () => {
     expect(() => api.harishChandraInduction(input, I)).toThrow(/Frobenius-stable/);
   }
 
-  expect(() => api.harishChandraInduction(api.rootdatum('2D', 4))).toThrow(/split diagram action/);
+  expect(api.harishChandraInduction(api.rootdatum('2D', 4)).targetCharacters).toHaveLength(10);
 });

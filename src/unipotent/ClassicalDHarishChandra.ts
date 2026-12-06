@@ -17,17 +17,20 @@ import {
 } from './LeviCharacters.js';
 import { signedLeviSchurProduct, bipartitionKey } from './SignedSchur.js';
 import { hasTrialityRootAction } from './TrialityLevi.js';
+import { twistedDHarishChandraData } from './TwistedDHarishChandra.js';
 import { trialityHarishChandraData } from './TrialityHarishChandra.js';
 import { unipotentCharacters } from './UnipotentCharacters.js';
 import type { HarishChandraData } from './HarishChandraTypes.js';
 
 /**
- * Select rank-general split D or triality D4 induction, retaining the actual Levi and its ambient
- * Frobenius. Principal coefficients use classwise Weyl induction in the paired
- * fork frame, preserving degenerate pairs. A positive defect d=4k induces from
- * cuspidal D_(d^2/4) via the shared signed-Schur rule on relative B partitions.
- * D2 and D3 use their A1 x A1 and A3 character catalogs. No class/Green/ICC
- * tables are constructed; isogenies change the retained lattice independently.
+ * Select rank-general split/order-two D or triality D4 induction, retaining
+ * the actual Levi and its ambient Frobenius. Split principal coefficients use
+ * classwise Weyl induction in the paired fork frame, preserving degenerate
+ * pairs. Split positive defect d=4k induces from cuspidal D_(d^2/4) via the
+ * shared signed-Schur rule on relative B partitions; split D2 and D3 use
+ * their A1 x A1 and A3 character catalogs. Twisted actions delegate to their
+ * actual-series providers. Construction keeps class, Green and ICC tables lazy;
+ * isogenies change the retained lattice independently.
  */
 export function classicalDHarishChandraData(
   group: RootDatum,
@@ -39,9 +42,7 @@ export function classicalDHarishChandraData(
       return trialityHarishChandraData(group, indices, coset);
     }
 
-    throw new RangeError(
-      'D Harish-Chandra induction requires the split diagram action or D4 triality',
-    );
+    return twistedDHarishChandraData(group, indices, coset);
   }
 
   const frame = classicalDStandardLevi(group, indices);
