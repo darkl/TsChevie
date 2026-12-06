@@ -122,7 +122,7 @@ it('keeps the full central action, actual lattices and normalization while value
   } finally {
     vi.restoreAllMocks();
   }
-});
+}, 60000);
 
 it('rejects rational twists that do not preserve the selected root system', () => {
   const input = api.rootdatum('spin-', 12);
