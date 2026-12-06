@@ -227,7 +227,6 @@ interface ClassicalCapabilities {
   readonly allowDisconnectedClasses?: boolean;
   readonly allowDisconnectedValues?: boolean;
   readonly unipotentRestriction?: string | undefined;
-  readonly fieldMetadataRestriction?: string | undefined;
 }
 
 export const bipartitionName = (pair: Bipartition) => `${pair[0].join(',')}|${pair[1].join(',')}`;
@@ -304,14 +303,10 @@ export abstract class ClassicalUnipotentFamily
    * Split B/C/D and odd order-two D retain the same geometric/local-system basis
    * at compatible fields. The precomputed immutable record is shared with formal
    * queries, independently of Weyl matrices and Green/ICC factorizations.
-   * @throws RangeError for a characteristic mismatch or an unverified field action.
+   * @throws RangeError for a characteristic mismatch.
    */
-  classMetadataAt(field: FiniteField): UnipotentClassMetadata {
+  protected ordinaryClassMetadataAt(field: FiniteField): UnipotentClassMetadata {
     this.validateField(field);
-
-    if (this.capabilities.fieldMetadataRestriction !== undefined) {
-      throw new RangeError(this.capabilities.fieldMetadataRestriction);
-    }
 
     return this.classMetadata;
   }
@@ -319,10 +314,10 @@ export abstract class ClassicalUnipotentFamily
   /**
    * Count the Frobenius-effective rational columns on each geometric support.
    * Counts follow geometric class order and use the same indices as field labels.
-   * @throws RangeError for an incompatible field or an unverified field action.
+   * @throws RangeError for an incompatible field.
    */
-  rationalClassCounts(field: FiniteField): readonly number[] {
-    const columns = this.classMetadataAt(field).rationalClasses;
+  protected ordinaryRationalClassCounts(field: FiniteField): readonly number[] {
+    const columns = this.ordinaryClassMetadataAt(field).rationalClasses;
 
     if (columns === undefined) {
       throw new RangeError('Field-dependent rational-class metadata is unavailable');

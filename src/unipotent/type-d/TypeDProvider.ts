@@ -10,7 +10,7 @@ import { TrialityUnipotentFamily } from './triality/TrialityProvider.js';
 import { preservesHalfSpinKernel } from '../classical/isogeny/HalfSpinData.js';
 import { SpinUnipotentFamily } from '../classical/isogeny/SpinProvider.js';
 import { validateTypeDTwist } from './TypeDTwist.js';
-import type { UnipotentFamily } from '../UnipotentFamily.js';
+import type { UnipotentClassMetadata, UnipotentFamily } from '../UnipotentFamily.js';
 import { cartanmat } from '../../coxeter/CartanFamilies.js';
 import { classicalMetadata } from '../classical/ClassicalMetadata.js';
 import type { RootDatumCoset } from '../../rootdata/RootDatumCoset.js';
@@ -51,16 +51,10 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
     }
 
     let unipotentRestriction: string | undefined;
-    let fieldMetadataRestriction: string | undefined;
 
-    if (coset !== undefined && characteristic === 2) {
-      fieldMetadataRestriction =
-        'Field-dependent order-two D metadata is verified in odd characteristic';
-
-      if (rank > 8) {
-        unipotentRestriction =
-          'Characteristic-two twisted D unipotent values are verified in ranks 4 through 8';
-      }
+    if (coset !== undefined && characteristic === 2 && rank > 8) {
+      unipotentRestriction =
+        'Characteristic-two twisted D unipotent values are verified in ranks 4 through 8';
     }
 
     let centralGenerators = 1;
@@ -110,7 +104,6 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
         allowDisconnectedClasses: specialOrthogonal,
         allowDisconnectedValues: specialOrthogonal,
         unipotentRestriction,
-        fieldMetadataRestriction,
       },
     );
   }
@@ -165,6 +158,23 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
   }
 }
 
+/** Ordinary field metadata is available for split D and odd-characteristic order-two D. */
+class FieldAwareTypeDUnipotentFamily extends TypeDUnipotentFamily {
+  /**
+   * Return the immutable ordinary correspondence at a compatible prime-power field.
+   * Geometric classes and component-character indices retain their formal ordering.
+   * @throws RangeError for a characteristic mismatch.
+   */
+  classMetadataAt(field: FiniteField): UnipotentClassMetadata {
+    return this.ordinaryClassMetadataAt(field);
+  }
+
+  /** Count rational columns on each geometric support in the same finite-field basis. */
+  rationalClassCounts(field: FiniteField): readonly number[] {
+    return this.ordinaryRationalClassCounts(field);
+  }
+}
+
 /**
  * Select type-D data from the integral isogeny and root action.
  * A central torus extension uses G/T, for the maximal central torus T, as its family input.
@@ -210,5 +220,9 @@ export function typeDProvider(
     }
   }
 
-  return new TypeDUnipotentFamily(group, characteristic, coset);
+  if (characteristic === 2 && coset !== undefined) {
+    return new TypeDUnipotentFamily(group, characteristic, coset);
+  }
+
+  return new FieldAwareTypeDUnipotentFamily(group, characteristic, coset);
 }

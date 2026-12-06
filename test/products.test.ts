@@ -219,3 +219,27 @@ it('composes G2 value-only factors without inventing missing class metadata', ()
   ).toEqual(table.scalar.map((row) => row.map((p) => p.toCanonical(24))));
   expect(() => uc.springerSeries).toThrow(/closure metadata/);
 });
+
+it('retains existing characteristic-two order-two D product value tables', () => {
+  const twisted = api.rootdatum('so-', 8);
+  const split = api.rootdatum('sl', 2);
+  const uc = api.unipotentClasses(api.directProduct(twisted, split), 2);
+  const factors = [api.unipotentClasses(twisted, 2), api.unipotentClasses(split, 2)];
+
+  for (const make of [api.greenTable, api.unipotentValues]) {
+    const table = make(uc, { exact: true, fieldSize: 4 });
+    const factorTables = factors.map((factor) => make(factor, { exact: true, fieldSize: 4 }));
+    const rows = table.factorRows;
+
+    if (rows === undefined) {
+      throw new Error('Product tables must retain their factor row indices');
+    }
+
+    expect(table.classes[0]).toEqual([0, 0]);
+
+    for (const [i, row] of rows.entries()) {
+      const expected = factorTables[0].scalar[row[0]][0].mul(factorTables[1].scalar[row[1]][0]);
+      expect(table.scalar[i][0].toCanonical(24)).toEqual(expected.toCanonical(24));
+    }
+  }
+});

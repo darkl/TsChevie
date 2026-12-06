@@ -66,6 +66,6 @@ it('keeps characteristic-two triality separate from the deferred order-two field
   expect(triality.rationalClassNamesAt(4)).toHaveLength(8);
   expect(triality.springerSeriesAt(4).map((s) => s.localSystems.length)).toEqual([7, 1]);
   const twisted = api.unipotentClasses(api.rootdatum('so-', 8), 2);
-  expect(() => twisted.springerSeriesAt(4)).toThrow(/verified in odd characteristic/);
-  expect(() => twisted.rationalClassCounts(4)).toThrow(/verified in odd characteristic/);
+  expect(() => twisted.springerSeriesAt(4)).toThrow(/unavailable/);
+  expect(() => twisted.rationalClassCounts(4)).toThrow(/unavailable/);
 });

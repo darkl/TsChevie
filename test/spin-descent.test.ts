@@ -236,7 +236,11 @@ it('validates fields, preserves geometric data and freezes descent results', () 
   }
 
   expect(() => unipotentClasses(group, 3).rationalClassCounts(5)).toThrow(/characteristic/);
-  expect(() => unipotentClasses(group, 2).rationalClassCounts(2)).toThrow(/unavailable/);
+  const even = unipotentClasses(group, 2);
+  expect(even.rationalClassCounts(2)).toEqual(
+    unipotentClasses(rootdatum('pso', 10), 2).rationalClassCounts(2),
+  );
+  expect(Object.isFrozen(even.rationalClassCounts(2))).toBe(true);
   expect(unipotentClasses(rootdatum('gl', 3)).rationalClassCounts(3)).toEqual([1, 1, 1]);
 });
 

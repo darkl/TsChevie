@@ -7,7 +7,7 @@ import { centralTorusQuotient } from '../green/CentralTorusQuotient.js';
 import type { RootDatumCoset } from '../../rootdata/RootDatumCoset.js';
 import { spinIsogeny } from './isogeny/OrthogonalIsogeny.js';
 import { SpinUnipotentFamily } from './isogeny/SpinProvider.js';
-import type { UnipotentFamily } from '../UnipotentFamily.js';
+import type { UnipotentClassMetadata, UnipotentFamily } from '../UnipotentFamily.js';
 import { cartanmat } from '../../coxeter/CartanFamilies.js';
 import { classicalMetadata } from './ClassicalMetadata.js';
 import type { RootDatum } from '../../rootdata/RootDatum.js';
@@ -67,6 +67,20 @@ export class ClassicalBCUnipotentFamily extends ClassicalUnipotentFamily {
         ),
       { allowDisconnectedClasses: type === 'C', allowDisconnectedValues: type === 'C' },
     );
+  }
+
+  /**
+   * Return the immutable ordinary correspondence at a compatible prime-power field.
+   * Geometric classes and component-character indices retain their formal ordering.
+   * @throws RangeError for a characteristic mismatch.
+   */
+  classMetadataAt(field: FiniteField): UnipotentClassMetadata {
+    return this.ordinaryClassMetadataAt(field);
+  }
+
+  /** Count rational columns on each geometric support in the same finite-field basis. */
+  rationalClassCounts(field: FiniteField): readonly number[] {
+    return this.ordinaryRationalClassCounts(field);
   }
 
   /**
