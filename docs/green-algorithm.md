@@ -23,6 +23,10 @@ component labels. Both F₄ class providers use its frozen names, index pairs an
 counts without constructing component characters. Green assembly separately
 uses the same geometric-character indexing, including Ree D₈ preferred extensions;
 split cyclotomic and Ree integral-parameter arithmetic remain in their providers.
+`F4ClassData.ts` stores the canonical component/class/Springer profiles assembled
+by `F4Provider.ts`. Ree actual restrictions are reconstructed in `ReeF4Values.ts`
+from the factors cached by `ReeF4Green.ts`, preserving the v-shift and the distinct
+almost-character row phases before the literal Fourier transpose.
 
 At the A₁=C₁ boundary, `TypeARankOneValues.ts` uses the C₁ Springer input for
 generalized Green rows and the existing type-A computation for unipotent rows.

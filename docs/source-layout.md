@@ -5,6 +5,14 @@ The package has four public entry points: `tschevie`, `tschevie/coxeter`,
 names, overloads and constructor types. The implementation folders below
 organize source ownership; applications import the public entry points.
 
+## Root-datum construction
+
+`rootdata/RootDatumConstructors.ts` keeps the public overloads, argument checks,
+torus facade and `supportedRootData`. `SplitRootData.ts` owns the integral split
+constructions and shared dimension/torus helpers. `TwistedRootData.ts` equips
+those data with graph and full ambient Frobenius actions. Discovery retains
+registry insertion order: split names first, followed by twisted names.
+
 ## Unipotent computation
 
 `src/unipotent` keeps its barrel, shared family/character contracts, standalone
@@ -67,13 +75,20 @@ Products use one `ProductColumns.ts` traversal for metadata and matrix columns.
 lazy tensor matrices. The fixed F₄ Weyl matrix is kept in `F4WeylTable.ts`, with
 one exact row per line in its documented class order and its upstream notices.
 
+`F4ClassData.ts` keeps the component bases, geometric class definitions, closure
+covers and Springer profiles in native order. `F4Provider.ts` grades roots and
+transports canonical Levi indices to assemble the caller's class metadata.
+`ReeF4Green.ts` owns the cached Green/ICC factors and t-to-v normalization;
+`ReeF4Values.ts` applies almost-character row phases, signed column scales and
+the transposed family Fourier matrices. Its typed context reuses those same
+factors and component expansions.
+
 ## Readability and verification
 
-The cleanup keeps every source module below roughly 450 nonblank code lines,
-excluding whole-line comments. Longer physical files retain useful JSDoc,
-mathematical conventions and examples: `F4Provider.ts`, `ReeF4Green.ts`,
-`ProductFamily.ts` and `rootdata/RootDatumConstructors.ts` are the main cases.
-These comments remain beside the algorithms and constructors they explain.
+Source modules stay below roughly 450 nonblank code lines, excluding whole-line
+comments. `ReeF4Green.ts` and `ProductFamily.ts` retain longer physical files so
+that mathematical conventions, examples and JSDoc remain beside the relevant
+factor and assembly operations.
 
 Tests that spy on the solver, factor cache or class entry point import its
 implementation module directly. The public barrels provide application

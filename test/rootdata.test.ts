@@ -6,11 +6,60 @@ import {
   derived_datum,
   intermediate_group,
   rootdatum,
+  supportedRootData,
   torus,
 } from '../src/index.js';
 
 const strings = (a: readonly (readonly { toString(): string }[])[]) =>
   a.map((r) => r.map((x) => x.toString()));
+
+it('retains named-constructor order and frozen registry discovery through the public facade', () => {
+  expect(supportedRootData).toEqual([
+    'gl',
+    'sl',
+    'pgl',
+    'sp',
+    'psp',
+    'csp',
+    'so',
+    'pso',
+    'spin',
+    'cso',
+    'gspin',
+    'gpin',
+    'halfspin',
+    'tgl',
+    'slmod',
+    'E6',
+    'E7',
+    'E8',
+    'E6sc',
+    'E7sc',
+    'F4',
+    'G2',
+    'CE6',
+    'CE7',
+    '2F4',
+    'u',
+    'su',
+    'psu',
+    '2A',
+    '2D',
+    'so-',
+    'pso-',
+    'spin-',
+    'gspin-',
+    'gpin-',
+    '3gpin8',
+    '3D4',
+    'triality',
+    '3D4sc',
+    '2E6',
+    '2E6sc',
+    '2CE6',
+  ]);
+  expect(Object.isFrozen(supportedRootData)).toBe(true);
+});
 
 describe('CHEVIE root data in the full character and cocharacter lattices', () => {
   it('distinguishes adjoint and simply connected forms', () => {

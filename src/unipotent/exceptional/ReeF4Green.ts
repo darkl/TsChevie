@@ -18,6 +18,7 @@ import type {
 } from '../green/ICCTypes.js';
 import { reeF4CharacterData } from './ReeF4Characters.js';
 import { reeF4UnipotentCharacterProvider } from './ReeF4UnipotentCharacters.js';
+import { reeF4UnipotentValues, type ReeF4ValueRows as ExactRows } from './ReeF4Values.js';
 import type { ExactUnipotentCharacterProvider } from '../ExactCharacterTypes.js';
 import {
   springerGreenBlock,
@@ -32,8 +33,6 @@ import {
   type SpringerSeries,
   type ValueRowParameters,
 } from '../UnipotentFamily.js';
-
-type ExactRows = readonly (readonly CyclotomicHalfPolynomial[])[];
 
 /**
  * Ree F4 ICC, generalized Green functions and actual values from the shared kernel in t=2^m.
@@ -320,76 +319,16 @@ export class ReeF4GreenProvider extends RationalValueProvider {
   }
 
   private unipotentTable(): ExactRows {
-    if (this.#unipotent !== undefined) {
-      return this.#unipotent;
-    }
-
-    const data = this.characterData();
-    const zero = new CyclotomicHalfPolynomial([]);
-    const almost: ExactRows[number][] = Array.from({ length: data.characters.length }, () =>
-      Object.freeze(this.rationalClasses.map(() => zero)),
-    );
-    const root2 = CyclotomicNumber.rootOfUnity(8).add(CyclotomicNumber.rootOfUnity(8, -1));
-
-    for (const [index, series] of this.metadata.springerSeries!.entries()) {
-      const hc = series.harishChandraSeries;
-
-      if (hc === null) {
-        throw new Error('Missing Ree Springer/almost-character correspondence');
-      }
-
-      const rows = data.almostHarishChandraSeries[hc].characterIndices;
-      const block = this.block(index);
-      const weyl = reeF4CharacterData(series.relativeRank);
-
-      if (rows.length !== block.X.length) {
-        throw new Error('Ree Springer/almost-character row counts differ');
-      }
-
-      for (const [i, global] of rows.entries()) {
-        const phase = series.frobeniusScalars?.[i];
-        let scale = CyclotomicNumber.of(1);
-
-        if (weyl.characterNorms[i] === 2n) {
-          scale = root2;
-        }
-
-        if (phase !== undefined) {
-          scale = scale.mul(CyclotomicNumber.rootOfUnity(phase.order, phase.exponent));
-        }
-
-        // chi=A*C and kappa_j=(sqrt(2))^b_j/a_j give native X=A*X0*kappa.
-        // Preferred Green/Y signs multiply columns; comparison phases multiply
-        // rows before Fourier reconstruction. The Levi shift uses v, not Q.
-        const local = block.X[i].map((value, j) =>
-          this.toFieldPolynomial(value)
-            .scale(scale.mul(this.greenScale(index, j)))
-            .shift(block.shift / 2),
-        );
-        almost[global] = Object.freeze(
-          this.rationalClasses.map(([c, a]) => this.expand(local, index, c, a)),
-        );
-      }
-    }
-
-    // The literal Fourier matrix has almost rows and actual columns. Its
-    // transpose assembles all 21 restrictions; absent almost slots stay zero.
-    const result: ExactRows[number][] = [];
-
-    for (const family of data.families) {
-      for (const [j, global] of family.characterIndices.entries()) {
-        result[global] = Object.freeze(
-          this.rationalClasses.map((_, c) =>
-            family.characterIndices.reduce(
-              (sum, other, i) => sum.add(almost[other][c].scale(family.fourier[i][j])),
-              zero,
-            ),
-          ),
-        );
-      }
-    }
-
-    this.#unipotent = Object.freeze(result);
+    this.#unipotent ??= reeF4UnipotentValues({
+      characters: this.characterData(),
+      springerSeries: this.metadata.springerSeries!,
+      rationalClasses: this.rationalClasses,
+      block: (index) => this.block(index),
+      fieldPolynomial: (value) => this.toFieldPolynomial(value),
+      columnScale: (index, column) => this.greenScale(index, column),
+      expand: (row, index, support, representative) =>
+        this.expand(row, index, support, representative),
+    });
 
     return this.#unipotent;
   }

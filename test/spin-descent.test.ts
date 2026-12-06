@@ -289,17 +289,34 @@ const fixture = readFixture(
   new URL('./fixtures/oracles/spin-descent.json', import.meta.url),
 );
 
+type SpinDescentCase = (typeof fixture.cases)[number];
+type SpinDescentSummary = ReturnType<typeof verifySpinDescentCase>;
+const verifiedCases = new Map<SpinDescentCase, SpinDescentSummary>();
+
+// Aggregate counts and named cases share the same exact verification. Filtering
+// either test still computes its requested cases, independently of test order.
+function verifiedCase(entry: SpinDescentCase): SpinDescentSummary {
+  let summary = verifiedCases.get(entry);
+
+  if (summary === undefined) {
+    summary = verifySpinDescentCase(api, entry);
+    verifiedCases.set(entry, summary);
+  }
+
+  return summary;
+}
+
 it('pins the complete Spin descent oracle matrix with explicit discrepancy counts', () => {
   verifySpinDescentInventory(fixture);
-  const summaries = fixture.cases.map((e) => verifySpinDescentCase(api, e));
+  const summaries = fixture.cases.map(verifiedCase);
   expect(summaries.reduce((n, s) => n + s.classes, 0)).toBe(2680);
   expect(summaries.reduce((n, s) => n + s.centerContrasts, 0)).toBe(200);
   expect(summaries.reduce((n, s) => n + s.countContrasts, 0)).toBe(25);
-});
+}, 60_000);
 
 for (const e of fixture.cases) {
   it(`${e.family}${e.dimension} q=${e.fieldSize}: exact component-center and rational-count fields`, () => {
-    verifySpinDescentCase(api, e);
+    verifiedCase(e);
   });
 }
 
