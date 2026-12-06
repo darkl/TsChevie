@@ -1,3 +1,4 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import { blockDiagonal } from '../src/algebra/Matrix.js';
@@ -7,11 +8,9 @@ import * as api from '../src/index.js';
 import {
   verifyTrialityHCCase,
   verifyTrialityHCInventory,
-} from './fixtures/verify-harish-chandra-triality.mjs';
+} from './fixtures/verify-harish-chandra-triality.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/harish-chandra-triality.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('harish-chandra-triality.json', new URL('./fixtures/oracles/harish-chandra-triality.json', import.meta.url));
 
 it('pins exact triality HC coefficients and actual series labels', () =>
   verifyTrialityHCInventory(fixture));
@@ -72,7 +71,7 @@ it('retains central Frobenius, actual Spin lattices and cache identities without
     const input = new api.RootDatumCoset(group, F);
     const roots = group.components[0].indices;
 
-    for (const I of [[], [roots[2]], [roots[0], roots[1], roots[3]], [...roots]]) {
+    for (const I of [[], [roots[2]], [roots[0], roots[1], roots[3]], [...roots]] as const) {
       const table = api.harishChandraInduction(input, I);
       expect(table.group).toBe(group);
       expect(table.coset).toBe(input);
@@ -96,7 +95,7 @@ it('retains central Frobenius, actual Spin lattices and cache identities without
       .mul(api.q.pow(8).add(api.q.pow(4)).add(1));
     expect(borel.parabolicIndex.equals(expected)).toBe(true);
 
-    for (const I of [[roots[2]], [roots[0], roots[1], roots[3]]]) {
+    for (const I of [[roots[2]], [roots[0], roots[1], roots[3]]] as const) {
       const table = api.harishChandraInduction(input, I);
       expect(table.parabolicIndex.mul(api.q.pow(I.length).add(1)).equals(expected)).toBe(true);
     }
@@ -112,7 +111,7 @@ it('requires complete Frobenius orbits for a standard triality Levi', () => {
   const input = api.rootdatum('3D4');
   const roots = input.W.components[0].indices;
 
-  for (const I of [[roots[0]], [roots[0], roots[1]], [roots[0], roots[2]]]) {
+  for (const I of [[roots[0]], [roots[0], roots[1]], [roots[0], roots[2]]] as const) {
     expect(() => api.harishChandraInduction(input, I)).toThrow(/Frobenius-stable/);
   }
 

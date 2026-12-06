@@ -1,3 +1,5 @@
+import {requiredFixture} from './fixtures/FixtureIO.ts';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as kernel from '../src/unipotent/green/GreenKernel.js';
@@ -8,11 +10,9 @@ import * as api from '../src/index.js';
 import {
   verifyUnitaryLeviCase,
   verifyUnitaryLeviInventory,
-} from './fixtures/verify-unitary-levi.mjs';
+} from './fixtures/verify-unitary-levi.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/unitary-levi.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('unitary-levi.json', new URL('./fixtures/oracles/unitary-levi.json', import.meta.url));
 it('pins full exact unitary HC and Lusztig coefficients and actual Frobenius data', () =>
   verifyUnitaryLeviInventory(fixture));
 
@@ -69,14 +69,14 @@ it('retains the U3 cuspidal source in the higher-rank Harish-Chandra series', ()
 });
 
 it('distinguishes odd and even rational Frobenius cycles while preserving the full lattice action', () => {
-  const odd = fixture.cases.find(
+  const odd = requiredFixture(fixture.cases.find(
     (c) =>
       c.family === 'u' && c.parameters[0] === 6 && c.factors.some((f) => f.extensionDegree === 3),
-  );
-  const even = fixture.cases.find(
+  ));
+  const even = requiredFixture(fixture.cases.find(
     (c) =>
       c.family === 'u' && c.parameters[0] === 8 && c.factors.some((f) => f.extensionDegree === 4),
-  );
+  ));
   const oddTable = api.lusztigInduction(api.rootdatum('u', 6), odd.leviSimpleRoots, odd.twistWord);
   const evenTable = api.lusztigInduction(
     api.rootdatum('u', 8),
@@ -99,9 +99,9 @@ it('distinguishes odd and even rational Frobenius cycles while preserving the fu
 });
 
 it('requires an F-stable HC Levi and permits a rational Lusztig Levi normalized by wF', () => {
-  const c = fixture.cases.find(
+  const c = requiredFixture(fixture.cases.find(
     (c) => c.family === 'u' && c.parameters[0] === 8 && c.blockSizes.join(',') === '3,3,2',
-  );
+  ));
   const group = api.rootdatum('u', 8);
   expect(() => api.harishChandraInduction(group, c.leviSimpleRoots)).toThrow(/Frobenius-stable/);
   expect(() => api.lusztigInduction(group, c.leviSimpleRoots)).toThrow(/normalize/);

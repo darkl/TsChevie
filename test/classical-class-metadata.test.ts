@@ -1,16 +1,12 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { it, expect } from 'vitest';
 import * as api from '../src/index.js';
 import {
   verifyClassicalMetadataInventory,
   verifyClassicalMetadataCase,
-} from './fixtures/verify-classical-metadata.mjs';
-const fixture = JSON.parse(
-  readFileSync(
-    new URL('./fixtures/oracles/classical-class-metadata.json', import.meta.url),
-    'utf8',
-  ),
-);
+} from './fixtures/verify-classical-metadata.ts';
+const fixture = readFixture('classical-class-metadata.json', new URL('./fixtures/oracles/classical-class-metadata.json', import.meta.url));
 it('retains the complete classical metadata oracle inventory', () =>
   verifyClassicalMetadataInventory(fixture));
 for (const e of fixture.cases)

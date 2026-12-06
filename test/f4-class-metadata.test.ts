@@ -1,3 +1,5 @@
+import {requiredFixture} from './fixtures/FixtureIO.ts';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
@@ -6,11 +8,9 @@ import * as weyl from '../src/unipotent/classical/characters/SignedCharacters.js
 import * as green from '../src/unipotent/green/SpringerGreen.js';
 import * as icc from '../src/unipotent/classical/springer/SpinICC.js';
 import { F4UnipotentFamily } from '../src/unipotent/exceptional/F4Provider.js';
-import { verifyF4ClassCase, verifyF4ClassInventory } from './fixtures/verify-f4-class-metadata.mjs';
+import { verifyF4ClassCase, verifyF4ClassInventory } from './fixtures/verify-f4-class-metadata.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/f4-class-metadata.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('f4-class-metadata.json', new URL('./fixtures/oracles/f4-class-metadata.json', import.meta.url));
 
 it('pins complete exact good-characteristic F4 geometry, component and Springer metadata', () => {
   verifyF4ClassInventory(fixture);
@@ -50,7 +50,7 @@ it('identifies the F4(a3) component S4 by independent permutation characters', (
       [0, 3],
       [1, 2],
     ],
-  ];
+  ] as const;
   const matchingName = (pairs: readonly (readonly number[])[]): string =>
     pairs
       .map((pair) => [...pair].sort((a, b) => a - b).join(''))
@@ -136,11 +136,11 @@ it('pins Alvis-Carter 2_1 and 2_3 by long/short traces and their nontrivial C2 l
   const a = [
     [0, 1],
     [1, 0],
-  ];
+  ] as const;
   const b = [
     [-1, 0],
     [-1, 1],
-  ];
+  ] as const;
   expect(multiply(a, a)).toEqual(identity(2));
   expect(multiply(b, b)).toEqual(identity(2));
   const ab = multiply(a, b);
@@ -154,10 +154,10 @@ it('pins Alvis-Carter 2_1 and 2_3 by long/short traces and their nontrivial C2 l
     const representations: readonly (readonly [string, readonly Matrix[], string])[] = [
       ['2_1', [identity(2), identity(2), a, b], 'F4(a2)'],
       ['2_3', [a, b, identity(2), identity(2)], 'F4(a1)'],
-    ];
+    ] as const;
 
     for (const [label, matrices, support] of representations) {
-      const source = entry.weylCharacters.find((c) => c.kondo === label);
+      const source = requiredFixture(entry.weylCharacters.find((c) => c.kondo === label));
       const traces = Array<string>(4).fill('');
 
       for (const [i, root] of group.components[0].indices.entries()) {

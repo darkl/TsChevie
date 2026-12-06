@@ -1,3 +1,4 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as kernel from '../src/unipotent/green/GreenKernel.js';
@@ -8,13 +9,11 @@ import {
   partitionCentralizer,
   symmetricCharacter,
 } from '../src/unipotent/classical/characters/SymmetricCharacters.js';
-import { canonicalPolynomial } from './fixtures/canonical.mjs';
+import { canonicalPolynomial } from './fixtures/canonical.ts';
 import * as api from '../src/index.js';
-import { verifyLusztigCase, verifyLusztigInventory } from './fixtures/verify-lusztig-a.mjs';
+import { verifyLusztigCase, verifyLusztigInventory } from './fixtures/verify-lusztig-a.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/lusztig-a.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('lusztig-a.json', new URL('./fixtures/oracles/lusztig-a.json', import.meta.url));
 it('pins exact rational-Levi Lusztig induction and adjoint restriction', () =>
   verifyLusztigInventory(fixture));
 for (const c of fixture.cases) {
@@ -55,9 +54,7 @@ function blockSwapWord(size: number): readonly number[] {
 }
 
 it('agrees with Harish-Chandra induction and restriction on every split-Levi oracle', () => {
-  const hc = JSON.parse(
-    readFileSync(new URL('./fixtures/oracles/harish-chandra-a.json', import.meta.url), 'utf8'),
-  );
+  const hc = readFixture('harish-chandra-a.json', new URL('./fixtures/oracles/harish-chandra-a.json', import.meta.url));
 
   for (const c of hc.cases) {
     const group = new api.RootDatum(c.simpleRoots, c.simpleCoroots, { rank: c.rank });

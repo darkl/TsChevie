@@ -1,19 +1,18 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
 import { twistedDCharacterData } from '../src/unipotent/type-d/TwistedDCharacters.js';
 import { twistedDSymbols } from '../src/unipotent/type-d/TwistedDSymbols.js';
-import { canonicalHalfPolynomial } from './fixtures/verify-symplectic-values.mjs';
+import { canonicalHalfPolynomial } from './fixtures/verify-symplectic-values.ts';
 import {
   verifyTwistedDCase,
   verifyTwistedDInventory,
   verifyTwistedDLiterature,
   twistedDGroup,
-} from './fixtures/verify-twisted-d-values.mjs';
+} from './fixtures/verify-twisted-d-values.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/twisted-d-values.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('twisted-d-values.json', new URL('./fixtures/oracles/twisted-d-values.json', import.meta.url));
 
 it('pins full labeled twisted-D tables and separate characteristic-two API results', () => {
   verifyTwistedDInventory(fixture);

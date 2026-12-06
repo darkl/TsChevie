@@ -1,3 +1,5 @@
+import {requiredFixture} from './fixtures/FixtureIO.ts';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
@@ -5,10 +7,8 @@ import {
   canonicalUnitaryPolynomial,
   verifyUnitaryCase,
   verifyUnitaryInventory,
-} from './fixtures/verify-unitary-values.mjs';
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/unitary-values.json', import.meta.url), 'utf8'),
-);
+} from './fixtures/verify-unitary-values.ts';
+const fixture = readFixture('unitary-values.json', new URL('./fixtures/oracles/unitary-values.json', import.meta.url));
 it('pins full unitary tables, defining characteristics and isogeny branches', () =>
   verifyUnitaryInventory(fixture));
 for (const entry of fixture.cases) {
@@ -26,13 +26,13 @@ it('records all four SU6 rational-class branches and their fusion to U6', () => 
     [3, 14],
     [4, 11],
     [5, 20],
-  ]) {
-    const su = fixture.cases.find(
+  ] as const) {
+    const su = requiredFixture(fixture.cases.find(
       (e) => e.family === 'su' && e.dimension === 6 && e.fieldBranch === q,
-    );
-    const u = fixture.cases.find(
+    ));
+    const u = requiredFixture(fixture.cases.find(
       (e) => e.family === 'u' && e.dimension === 6 && e.fieldBranch === q,
-    );
+    ));
     expect(su.columnNames).toHaveLength(count);
     expect(u.columnNames).toHaveLength(11);
     expect(su.unipotent).toEqual(u.unipotent.map((row) => su.rationalClasses.map(([c]) => row[c])));
@@ -48,9 +48,9 @@ it('records all four SU6 rational-class branches and their fusion to U6', () => 
   }
 });
 it('distinguishes order-two and order-six generalized Green half-powers', () => {
-  const entry = fixture.cases.find(
+  const entry = requiredFixture(fixture.cases.find(
     (e) => e.family === 'su' && e.dimension === 6 && e.fieldBranch === 5,
-  );
+  ));
   let offset = 0;
   for (const series of entry.springerSeries) {
     const rows = entry.localGreen.slice(offset, offset + series.rowPartitions.length);
@@ -80,9 +80,9 @@ it('canonicalizes rational signs and duplicate Laurent terms independently of or
 });
 
 it('uses the same exact basis for equivalent cyclotomic fields and negative Laurent powers', () => {
-  const entry = fixture.cases.find(
+  const entry = requiredFixture(fixture.cases.find(
     (e) => e.family === 'su' && e.dimension === 6 && e.fieldBranch === 5,
-  );
+  ));
   const polynomial = new api.CyclotomicHalfPolynomial(
     [new api.CyclotomicNumber(3, [0, 0, 1]), 0, api.CyclotomicNumber.rootOfUnity(6)],
     -0.5,
@@ -92,7 +92,7 @@ it('uses the same exact basis for equivalent cyclotomic fields and negative Laur
     [-1, ['0', '-2/2']],
     [1, ['0', '1/2']],
     [0, ['0', '0/7']],
-  ];
+  ] as const;
 
   expect(canonicalUnitaryPolynomial(api, polynomial, entry)).toEqual(
     canonicalUnitaryPolynomial(api, reordered, entry),
@@ -124,9 +124,9 @@ it('keeps unitary branches symbolic and checks specialization compatibility', ()
 
 it('selects the defining characteristic for numeric unitary class records', () => {
   for (const q of [2, 3]) {
-    const entry = fixture.cases.find(
+    const entry = requiredFixture(fixture.cases.find(
       (e) => e.family === 'su' && e.dimension === 6 && e.fieldBranch === q,
-    );
+    ));
     const group = api.rootdatum('su', 6);
     for (const table of [
       api.greenTable(group, q, { exact: true }),

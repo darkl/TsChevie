@@ -1,3 +1,5 @@
+import {requiredFixture} from './fixtures/FixtureIO.ts';
+import { readFixture } from './fixtures/FixtureIO.ts';
 // Type D conventions follow MIT Chevie.jl weyld.jl and Symbols.jl.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 import { expect, it } from 'vitest';
@@ -90,14 +92,12 @@ it('selects characteristic-two D data and retains the distinct odd SO and Spin c
   expect(spin.classes.filter(([c]) => c === regular)).toHaveLength(4);
 });
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/classical-d.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('classical-d.json', new URL('./fixtures/oracles/classical-d.json', import.meta.url));
 it.each([4, 5, 6, 7, 8])('matches the full checked Springer correspondence in rank %s', (rank) => {
-  const e = fixture.cases.find(
+  const e = requiredFixture(fixture.cases.find(
     (c: { family: string; dimension: number; fieldSize: string }) =>
       c.family === 'pso' && c.dimension === 2 * rank && c.fieldSize === 'symbolic',
-  );
+  ));
   expect(typeDSpringerData(rank).series).toEqual(e.springerSeries);
 });
 it('checks independent D8 identities and its nonprincipal Springer row', () => {

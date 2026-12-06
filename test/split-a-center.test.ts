@@ -1,12 +1,12 @@
+import {requiredFixture} from './fixtures/FixtureIO.ts';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
 import { readFileSync } from 'node:fs';
-import { verifySplitTypeACase } from './fixtures/verify-split-a-values.mjs';
-import { canonicalUnitaryPolynomial } from './fixtures/verify-unitary-values.mjs';
+import { verifySplitTypeACase } from './fixtures/verify-split-a-values.ts';
+import { canonicalUnitaryPolynomial } from './fixtures/verify-unitary-values.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/split-a-center-values.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('split-a-center-values.json', new URL('./fixtures/oracles/split-a-center-values.json', import.meta.url));
 
 it('splits the regular SL3(F7) class into three exact rational columns', () => {
   const group = api.rootdatum('sl', 3);
@@ -41,9 +41,9 @@ it('splits the regular SL3(F7) class into three exact rational columns', () => {
 });
 
 it('compares the full SL3(F7) symbolic matrices in both column modes', () => {
-  const entry = fixture.cases.find(
+  const entry = requiredFixture(fixture.cases.find(
     (record) => record.family === 'sl' && record.dimension === 3 && record.fieldBranch === 7,
-  );
+  ));
   verifySplitTypeACase(api, entry, 'green');
   verifySplitTypeACase(api, entry, 'unipotent');
 });
@@ -84,9 +84,9 @@ it('retains the A1 block in SL4/mu2 at q=5 and fuses only the regular class pair
     }
   }
 
-  const entry = fixture.cases.find(
+  const entry = requiredFixture(fixture.cases.find(
     (record) => record.family === 'slmod' && record.dimension === 4 && record.fieldBranch === 5,
-  );
+  ));
   verifySplitTypeACase(api, entry, 'green');
   verifySplitTypeACase(api, entry, 'unipotent');
 });
@@ -123,9 +123,9 @@ it('keeps symbolic field branches formal and checks exact scalar requirements', 
   expect(() => api.greenTable(group, { fieldSize: 7 })).toThrow(/exact/);
   expect(() => api.greenTable(group, { squareRoots: true, fieldSize: 7 })).toThrow(/exact/);
   const generic = api.greenTable(group, { exact: true });
-  const entry = fixture.cases.find(
+  const entry = requiredFixture(fixture.cases.find(
     (record) => record.family === 'sl' && record.dimension === 3 && record.fieldBranch === 7,
-  );
+  ));
   expect(
     generic.scalar.map((row) => row.map((value) => canonicalUnitaryPolynomial(api, value, entry))),
   ).toEqual(entry.green);

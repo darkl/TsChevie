@@ -1,10 +1,9 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { rootdatum, unipotentClasses } from '../src/index.js';
-import { forkRevision, forkUrl } from './fixtures/verify.mjs';
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/twisted-spin-classes.json', import.meta.url), 'utf8'),
-);
+import { forkRevision, forkUrl } from './fixtures/verify.ts';
+const fixture = readFixture('twisted-spin-classes.json', new URL('./fixtures/oracles/twisted-spin-classes.json', import.meta.url));
 it('records the native Spin-minus contrast separately from normalized geometric descent', () => {
   expect(fixture.schema).toBe('chevie-twisted-spin-class-contrast-v1');
   expect(fixture.status).toBe('reference-only');

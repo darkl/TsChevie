@@ -1,9 +1,12 @@
+import {requiredFixture} from './fixtures/FixtureIO.ts';
+import type { OracleFixtureMap } from './fixtures/OracleFixtureTypes.ts';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import * as api from '../src/index.js';
 import {
   verifySpinDescentCase,
   verifySpinDescentInventory,
-} from './fixtures/verify-spin-descent.mjs';
+} from './fixtures/verify-spin-descent.ts';
 import { expect, it } from 'vitest';
 import { RootDatum, rootdatum, unipotentClasses } from '../src/index.js';
 import { IntegerLattice } from '../src/algebra/IntegerLattice.js';
@@ -284,9 +287,7 @@ it('preserves descent under lattice shears and distinguishes half-spin very-even
   }
 });
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/spin-descent.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('spin-descent.json', new URL('./fixtures/oracles/spin-descent.json', import.meta.url));
 
 it('pins the complete Spin descent oracle matrix with explicit discrepancy counts', () => {
   verifySpinDescentInventory(fixture);
@@ -333,7 +334,7 @@ it('labels Spin B rational classes using the independent Clifford conjugacy coun
     [5, 3, 1],
     [9, 5, 1],
     [9, 7, 5, 3, 1],
-  ]) {
+  ] as const) {
     const dimension = partition.reduce((a, b) => a + b, 0);
     const direct = cliffordControl(partition, false, false);
     const uc = unipotentClasses(rootdatum('spin', dimension), 3);
@@ -364,18 +365,16 @@ it('keeps the Spin15 quaternion component distinct from the source dihedral diag
     [0, 1],
     [0, 2],
     [1, 2],
-  ]) {
+  ] as const) {
     const word = cliffordMultiply(volumes[i], volumes[j]);
     expect(cliffordMultiply(word, word)).toBe(1n);
     expect(cliffordMultiply(word ^ 1n, word ^ 1n)).toBe(1n);
   }
 
-  const metadata = JSON.parse(
-    readFileSync(new URL('./fixtures/oracles/spin-b-class-metadata.json', import.meta.url), 'utf8'),
-  );
-  const entry = metadata.cases.find(
+  const metadata = readFixture('spin-b-class-metadata.json', new URL('./fixtures/oracles/spin-b-class-metadata.json', import.meta.url));
+  const entry = requiredFixture(metadata.cases.find(
     (c) => c.family === 'spin' && c.dimension === 15 && c.characteristic === 0,
-  );
+  ));
   const support = entry.classes.findIndex((c) => c.partition.join(',') === '9,5,1');
   expect(entry.referenceDiagnostics[support].elementOrders).toEqual([
     [1, 1],

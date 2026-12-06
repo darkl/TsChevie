@@ -90,7 +90,7 @@ describe('exact rational arithmetic', () => {
     const A = [
         [0, 2],
         [3, 4],
-      ],
+      ] as const,
       B = inverse(fractions(A));
     expect(B.map((row) => row.map((x) => x.toString()))).toEqual([
       ['-2/3', '1/3'],

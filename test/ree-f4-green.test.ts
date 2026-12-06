@@ -1,3 +1,4 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
@@ -12,12 +13,10 @@ import {
   verifyReeDeterminants,
   verifyReeIdentityFlag,
   verifyReeParabolicControl,
-} from './fixtures/verify-ree-f4-green.mjs';
-import { reeF4Input } from './fixtures/verify-ree-f4-classes.mjs';
+} from './fixtures/verify-ree-f4-green.ts';
+import { reeF4Input } from './fixtures/verify-ree-f4-classes.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/ree-f4-green.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('ree-f4-green.json', new URL('./fixtures/oracles/ree-f4-green.json', import.meta.url));
 
 it('pins eleven ordinary Ree coset rows, nineteen columns and full stable Springer metadata', () => {
   verifyReeGreenInventory(fixture);
@@ -53,7 +52,7 @@ it('uses class words to distinguish the duplicate 8a labels and survive row reor
   };
   expect(
     alignReeRows(reverse, entry).map((row) =>
-      row.map((value) => canonicalReePolynomial(api, value)),
+      row.map((value: api.LaurentPolynomial|api.CyclotomicHalfPolynomial|(number|string[])[][]) => canonicalReePolynomial(api, value)),
     ),
   ).toEqual(entry.green);
   const duplicates = entry.rowNames.flatMap((name: string, i: number) => {
@@ -103,7 +102,7 @@ it('canonicalizes equivalent half-Laurent terms and exact Phi8 coordinates', () 
     [7, ['0', '0', '0', '0']],
     [-1, ['-1/-2', '0', '0', '0']],
     [3, ['0', '2/8', '0', '1/-4']],
-  ];
+  ] as const;
   expect(canonicalReePolynomial(api, polynomial)).toEqual(canonicalReePolynomial(api, other));
 });
 

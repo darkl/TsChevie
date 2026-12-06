@@ -1,3 +1,4 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
@@ -7,12 +8,10 @@ import {
   typeDWeightedDynkin,
 } from '../src/unipotent/classical/isogeny/HalfSpinData.js';
 import { cliffordComponents } from '../src/unipotent/classical/isogeny/CliffordComponents.js';
-import { halfSpinGroup, halfSpinInput } from './fixtures/verify-half-spin-values.mjs';
-import { verifySpinComponent } from './fixtures/verify-spin-values.mjs';
+import { halfSpinGroup, halfSpinInput } from './fixtures/verify-half-spin-values.ts';
+import { verifySpinComponent } from './fixtures/verify-spin-values.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/half-spin-values.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('half-spin-values.json', new URL('./fixtures/oracles/half-spin-values.json', import.meta.url));
 
 // Independent natural Clifford algebra: e_i^2=1, e_i e_j=-e_j e_i.
 // Bit zero is the scalar sign; the remaining bits select orthogonal vectors.

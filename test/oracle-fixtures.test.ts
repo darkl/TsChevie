@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { it } from 'vitest';
 import * as api from '../src/index.js';
-import { fixtureFiles, verifyFixtureCase, verifyFixtureInventory } from './fixtures/verify.mjs';
+import { fixtureFiles, verifyFixtureCase, verifyFixtureInventory } from './fixtures/verify.ts';
 for (const file of fixtureFiles) {
   const fixture = JSON.parse(
     readFileSync(new URL(`./fixtures/oracles/${file}`, import.meta.url), 'utf8'),

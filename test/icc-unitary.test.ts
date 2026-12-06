@@ -1,18 +1,17 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
 import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import * as values from '../src/unipotent/type-a/TypeAValues.js';
 import { CyclicTypeAValues } from '../src/unipotent/type-a/CyclicTypeAValues.js';
-import { canonicalPolynomial } from './fixtures/canonical.mjs';
+import { canonicalPolynomial } from './fixtures/canonical.ts';
 import {
   verifyICCUnitaryInventory,
   verifyICCUnitarySeries,
-} from './fixtures/verify-icc-unitary.mjs';
+} from './fixtures/verify-icc-unitary.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/icc-unitary-a.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('icc-unitary-a.json', new URL('./fixtures/oracles/icc-unitary-a.json', import.meta.url));
 const canonicalMatrix = (matrix: readonly (readonly api.ValuePolynomial[])[]) =>
   matrix.map((row) => row.map(canonicalPolynomial));
 it('pins literal unitary ICC matrices, effective source indices and geometric pullbacks', () =>

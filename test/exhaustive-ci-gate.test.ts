@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const script = fileURLToPath(new URL('../scripts/exhaustive-ci-gate.mjs', import.meta.url));
+const script = fileURLToPath(new URL('../scripts/exhaustive-ci-gate.ts', import.meta.url));
 const zero = '0'.repeat(40);
 let directory: string;
 const revisions = new Map<number, string>();

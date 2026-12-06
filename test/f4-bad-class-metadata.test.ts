@@ -1,3 +1,5 @@
+import {requiredFixture} from './fixtures/FixtureIO.ts';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
@@ -9,11 +11,9 @@ import {
   verifyF4BadClassCase,
   verifyF4BadClassInventory,
   verifyF4BadComponents,
-} from './fixtures/verify-f4-bad-class-metadata.mjs';
+} from './fixtures/verify-f4-bad-class-metadata.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/f4-bad-class-metadata.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('f4-bad-class-metadata.json', new URL('./fixtures/oracles/f4-bad-class-metadata.json', import.meta.url));
 
 it('pins the complete exact characteristic-three and characteristic-two F4 inventories', () => {
   verifyF4BadClassInventory(fixture);
@@ -46,12 +46,12 @@ for (const p of [3, 2]) {
     const regular = uc.classes.findIndex((c) => c.name === 'F4');
     const record = uc.classes[regular];
     let n = 3;
-    let labels = ['1', 'E3', 'E3^2'];
+    let labels = ['1', 'E3', 'E3^2'] as const;
     let expected = [
       [0, 4, 0],
       [1, 0, 5],
       [2, 0, 6],
-    ];
+    ] as const;
 
     if (p === 2) {
       n = 4;
@@ -125,7 +125,7 @@ it('keeps the S3 sign singleton and all 35 pairs in characteristic two', () => {
 });
 
 it('derives the S3 component characters from permutations and distinguishes the D8 element orders', () => {
-  const entry = fixture.cases.find((e) => e.characteristic === 2);
+  const entry = requiredFixture(fixture.cases.find((e) => e.characteristic === 2));
   const perms = [
     [0, 1, 2],
     [0, 2, 1],
@@ -133,8 +133,8 @@ it('derives the S3 component characters from permutations and distinguishes the 
     [1, 2, 0],
     [2, 0, 1],
     [2, 1, 0],
-  ];
-  const classes = ['111', '21', '3'];
+  ] as const;
+  const classes = ['111', '21', '3'] as const;
   const sizes = [0, 0, 0];
   const values = Array.from({ length: 3 }, () => Array<string>(3).fill(''));
 
@@ -161,7 +161,7 @@ it('derives the S3 component characters from permutations and distinguishes the 
   expect(entry.components[a3].classSizes).toEqual(sizes);
   expect(entry.components[a3].characters).toEqual(values.map((row) => row.map((x) => [x, '0'])));
   const a2 = entry.classes.findIndex((c) => c.name === 'F4(a2)');
-  const square = [];
+  const square: number[][] = [];
 
   for (let rotation = 0; rotation < 4; rotation++) {
     for (const direction of [-1, 1]) {

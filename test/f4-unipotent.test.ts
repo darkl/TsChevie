@@ -1,20 +1,19 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
 import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import * as weyl from '../src/unipotent/exceptional/F4Characters.js';
 import { F4UnipotentFamily } from '../src/unipotent/exceptional/F4Provider.js';
-import { canonicalPolynomial } from './fixtures/canonical.mjs';
+import { canonicalPolynomial } from './fixtures/canonical.ts';
 import {
   verifyF4UnipotentInventory,
   verifyF4CharacterCase,
   verifyF4ValueCase,
   verifyF4Geck,
-} from './fixtures/verify-f4-unipotent.mjs';
+} from './fixtures/verify-f4-unipotent.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/f4-unipotent.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('f4-unipotent.json', new URL('./fixtures/oracles/f4-unipotent.json', import.meta.url));
 it('pins all37 F4 records, both actual-value column conventions and exact source provenance', () =>
   verifyF4UnipotentInventory(fixture));
 

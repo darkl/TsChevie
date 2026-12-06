@@ -1,8 +1,9 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { verifyHigherCertificate } from './fixtures/verify-even-twisted-d-higher.mjs';
-import { verifyAffineSignChain } from './fixtures/verify-affine-sign-chain.mjs';
-import { strictlyNegativeShifted } from './fixtures/affine-traces.mjs';
+import { verifyHigherCertificate } from './fixtures/verify-even-twisted-d-higher.ts';
+import { verifyAffineSignChain } from './fixtures/verify-affine-sign-chain.ts';
+import { strictlyNegativeShifted } from './fixtures/affine-traces.ts';
 
 type Polynomial = [number, string, string][];
 
@@ -103,12 +104,7 @@ it('requires every sign to be forced after the anchor', () => {
 });
 
 it('checks the committed compact rank-eight certificate without a mask sweep', () => {
-  const fixture = JSON.parse(
-    readFileSync(
-      new URL('./fixtures/oracles/even-twisted-d-rank-eight.json', import.meta.url),
-      'utf8',
-    ),
-  );
+  const fixture = readFixture('even-twisted-d-rank-eight.json', new URL('./fixtures/oracles/even-twisted-d-rank-eight.json', import.meta.url));
   const result = verifyHigherCertificate(fixture.cases[0]);
   expect(result.normalization).toEqual(Array(20).fill(1));
   expect(result.steps).toBe(19);

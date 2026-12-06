@@ -1,17 +1,16 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
 import * as values from '../src/unipotent/type-a/TypeAValues.js';
 import * as signed from '../src/unipotent/classical/characters/SignedCharacters.js';
-import { canonicalPolynomial } from './fixtures/canonical.mjs';
+import { canonicalPolynomial } from './fixtures/canonical.ts';
 import * as springer from '../src/unipotent/green/SpringerGreen.js';
 import {
   verifyBCCharacterCase,
   verifyBCCharacterInventory,
-} from './fixtures/verify-bc-characters.mjs';
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/unipotent-characters-bc.json', import.meta.url), 'utf8'),
-);
+} from './fixtures/verify-bc-characters.ts';
+const fixture = readFixture('unipotent-characters-bc.json', new URL('./fixtures/oracles/unipotent-characters-bc.json', import.meta.url));
 
 it('pins complete B/C character and family indices in the canonical exact schema', () =>
   verifyBCCharacterInventory(fixture));

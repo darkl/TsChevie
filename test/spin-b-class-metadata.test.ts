@@ -1,3 +1,5 @@
+import type { OracleFixtureMap } from './fixtures/OracleFixtureTypes.ts';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
@@ -9,11 +11,9 @@ import { SpinUnipotentFamily } from '../src/unipotent/classical/isogeny/SpinProv
 import {
   verifySpinBClassCase,
   verifySpinBClassInventory,
-} from './fixtures/verify-spin-b-class-metadata.mjs';
+} from './fixtures/verify-spin-b-class-metadata.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/spin-b-class-metadata.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('spin-b-class-metadata.json', new URL('./fixtures/oracles/spin-b-class-metadata.json', import.meta.url));
 
 it('pins complete exact Spin B class and Springer metadata and separate source diagnostics', () =>
   verifySpinBClassInventory(fixture));

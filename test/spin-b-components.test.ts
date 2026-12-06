@@ -1,3 +1,6 @@
+import {requiredFixture} from './fixtures/FixtureIO.ts';
+import type { OracleFixtureMap } from './fixtures/OracleFixtureTypes.ts';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
@@ -5,9 +8,7 @@ import { classicalSpringerData } from '../src/unipotent/classical/springer/Class
 import { spinBComponents } from '../src/unipotent/classical/isogeny/SpinBComponents.js';
 import { spinBSpringerSeries } from '../src/unipotent/classical/springer/SpinSpringer.js';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/spin-b-values.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('spin-b-values.json', new URL('./fixtures/oracles/spin-b-values.json', import.meta.url));
 
 // Independent natural Clifford algebra, e_i^2=1 and e_i e_j=-e_j e_i.
 // The bottom bit records scalar sign; higher bits select natural basis vectors.
@@ -185,9 +186,9 @@ it('distinguishes quaternionic and dihedral Spin B components and untwists every
     }
   }
 
-  const source = fixture.cases
+  const source = requiredFixture(fixture.cases
     .find((entry) => entry.dimension === 15)
-    .geometricClasses.find((c) => c.partition.join(',') === '9,5,1');
+    .geometricClasses.find((c) => c.partition.join(',') === '9,5,1'));
   expect(source.rawSourceElementOrders).toEqual([
     [1, 1],
     [2, 5],

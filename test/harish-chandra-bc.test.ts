@@ -1,3 +1,4 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as kernel from '../src/unipotent/green/GreenKernel.js';
@@ -8,16 +9,14 @@ import {
   signedCharacter,
   signedCharacterData,
 } from '../src/unipotent/classical/characters/SignedCharacters.js';
-import { canonicalPolynomial } from './fixtures/canonical.mjs';
+import { canonicalPolynomial } from './fixtures/canonical.ts';
 import * as api from '../src/index.js';
 import {
   verifyBCHarishChandraCase,
   verifyBCHarishChandraInventory,
-} from './fixtures/verify-harish-chandra-bc.mjs';
+} from './fixtures/verify-harish-chandra-bc.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/harish-chandra-bc.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('harish-chandra-bc.json', new URL('./fixtures/oracles/harish-chandra-bc.json', import.meta.url));
 it('pins exact B/C Harish-Chandra matrices, symbols and actual Levi lattices', () =>
   verifyBCHarishChandraInventory(fixture));
 for (const c of fixture.cases) {
@@ -76,7 +75,7 @@ it('keeps central-isogeny multiplicities and the distinct actual Levi lattices',
   for (const forms of [
     [api.rootdatum('so', 9), api.rootdatum('pso', 9), api.rootdatum('spin', 9)],
     [api.rootdatum('sp', 8), api.rootdatum('psp', 8), api.rootdatum('csp', 8)],
-  ]) {
+  ] as const) {
     const tables = forms.map((g) => api.harishChandraInduction(g, [0, 1, 3]));
 
     for (const [i, table] of tables.entries()) {

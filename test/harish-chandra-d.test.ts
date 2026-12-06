@@ -1,3 +1,4 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
@@ -13,10 +14,8 @@ import { symbolBipartition } from '../src/unipotent/levi/shared/ClassicalLeviCha
 import {
   verifyDHarishChandraCase,
   verifyDHarishChandraInventory,
-} from './fixtures/verify-harish-chandra-d.mjs';
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/harish-chandra-d.json', import.meta.url), 'utf8'),
-);
+} from './fixtures/verify-harish-chandra-d.ts';
+const fixture = readFixture('harish-chandra-d.json', new URL('./fixtures/oracles/harish-chandra-d.json', import.meta.url));
 it('pins exact D Harish-Chandra matrices and fork/degenerate conventions', () =>
   verifyDHarishChandraInventory(fixture));
 for (const c of fixture.cases) {

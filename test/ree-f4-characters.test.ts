@@ -1,3 +1,4 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
@@ -8,11 +9,9 @@ import {
   canonicalReeCharacterPolynomial,
   verifyReeCharacterInventory,
   verifyReeCharacterCase,
-} from './fixtures/verify-ree-f4-characters.mjs';
+} from './fixtures/verify-ree-f4-characters.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/ree-f4-characters.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('ree-f4-characters.json', new URL('./fixtures/oracles/ree-f4-characters.json', import.meta.url));
 
 it('pins all21 exact Ree records, actual versus almost induction, and the full-group GAP boundary', () =>
   verifyReeCharacterInventory(fixture));
@@ -54,9 +53,9 @@ it('constructs the standalone catalog independently of class metadata, Weyl tabl
 });
 
 it('compares equivalent half-power expressions after exact coefficient normalization', () => {
-  const a = ['1/2', '0', '0', '0', '0', '0', '0', '0'];
-  const b = ['2/-4', '0', '0', '0', '0', '0', '0', '0'];
-  const c = ['0', '0', '2/4', '0', '0', '0', '0', '0'];
+  const a = ['1/2', '0', '0', '0', '0', '0', '0', '0'] as const;
+  const b = ['2/-4', '0', '0', '0', '0', '0', '0', '0'] as const;
+  const c = ['0', '0', '2/4', '0', '0', '0', '0', '0'] as const;
   expect(
     canonicalReeCharacterPolynomial(api, [
       [3, a],

@@ -1,3 +1,4 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
@@ -7,11 +8,9 @@ import * as icc from '../src/unipotent/type-a/TypeAICC.js';
 import {
   verifyUnitaryClassCase,
   verifyUnitaryClassInventory,
-} from './fixtures/verify-unitary-class-metadata.mjs';
+} from './fixtures/verify-unitary-class-metadata.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/unitary-class-metadata.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('unitary-class-metadata.json', new URL('./fixtures/oracles/unitary-class-metadata.json', import.meta.url));
 
 it('pins complete exact unitary class and preferred relative-frame metadata', () =>
   verifyUnitaryClassInventory(fixture));

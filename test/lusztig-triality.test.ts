@@ -1,3 +1,4 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
@@ -7,11 +8,9 @@ import * as icc from '../src/unipotent/green/ICCTable.js';
 import {
   verifyTrialityLusztigCase,
   verifyTrialityLusztigInventory,
-} from './fixtures/verify-lusztig-triality.mjs';
+} from './fixtures/verify-lusztig-triality.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/lusztig-triality.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('lusztig-triality.json', new URL('./fixtures/oracles/lusztig-triality.json', import.meta.url));
 
 it('pins every triality torus and both nonsplit proper Levi maps exactly', () => {
   verifyTrialityLusztigInventory(fixture);
@@ -46,12 +45,7 @@ it('distinguishes the signed central-node and arm-orbit inductions in both orien
 });
 
 it('agrees with every checked triality standard Harish-Chandra map', () => {
-  const hc = JSON.parse(
-    readFileSync(
-      new URL('./fixtures/oracles/harish-chandra-triality.json', import.meta.url),
-      'utf8',
-    ),
-  );
+  const hc = readFixture('harish-chandra-triality.json', new URL('./fixtures/oracles/harish-chandra-triality.json', import.meta.url));
 
   for (const c of hc.cases) {
     const group = new api.RootDatum(c.simpleRoots, c.simpleCoroots, { rank: c.rank });
@@ -134,9 +128,7 @@ it('keeps both full Frobenius orientations and actual Spin lattices independentl
     throw new Error('ICC blocked');
   });
 
-  const a2 = JSON.parse(
-    readFileSync(new URL('./fixtures/oracles/lusztig-triality-a2.json', import.meta.url), 'utf8'),
-  );
+  const a2 = readFixture('lusztig-triality-a2.json', new URL('./fixtures/oracles/lusztig-triality-a2.json', import.meta.url));
 
   try {
     for (const c of [...fixture.cases, ...a2.cases].filter(
@@ -147,7 +139,7 @@ it('keeps both full Frobenius orientations and actual Spin lattices independentl
       const central = [
         [0, -1],
         [1, 0],
-      ];
+      ] as const;
       const input = new api.RootDatumCoset(group, blockDiagonal(c.F, central));
       const table = api.lusztigInduction(input, c.leviSimpleRoots, c.twistWord);
       const plain = api.lusztigInduction(

@@ -1,14 +1,13 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { it } from 'vitest';
 import * as api from '../src/index.js';
 import {
   verifySplitTypeAInventory,
   verifySplitTypeACase,
-} from './fixtures/verify-split-a-values.mjs';
+} from './fixtures/verify-split-a-values.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/split-a-center-values.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('split-a-center-values.json', new URL('./fixtures/oracles/split-a-center-values.json', import.meta.url));
 
 it('pins exact split type-A cyclic-center matrices, field branches and literal labels', () => {
   verifySplitTypeAInventory(fixture);

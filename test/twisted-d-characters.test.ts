@@ -1,23 +1,20 @@
+import {requiredFixture} from './fixtures/FixtureIO.ts';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
 import * as weyl from '../src/unipotent/type-d/TwistedDCharacters.js';
 import * as signed from '../src/unipotent/classical/characters/SignedCharacters.js';
 import * as symbols from '../src/unipotent/type-d/TwistedDSymbols.js';
-import { canonicalPolynomial } from './fixtures/canonical.mjs';
+import { canonicalPolynomial } from './fixtures/canonical.ts';
 import { polynomialCombination } from '../src/unipotent/green/GreenKernel.js';
 import * as springer from '../src/unipotent/green/SpringerGreen.js';
 import {
   verifyTwistedDCharacterInventory,
   verifyTwistedDCharacterCase,
-} from './fixtures/verify-twisted-d-characters.mjs';
+} from './fixtures/verify-twisted-d-characters.ts';
 
-const fixture = JSON.parse(
-  readFileSync(
-    new URL('./fixtures/oracles/unipotent-characters-twisted-d.json', import.meta.url),
-    'utf8',
-  ),
-);
+const fixture = readFixture('unipotent-characters-twisted-d.json', new URL('./fixtures/oracles/unipotent-characters-twisted-d.json', import.meta.url));
 it('pins complete exact order-two D metadata, actual/almost series and root data', () =>
   verifyTwistedDCharacterInventory(fixture));
 for (const entry of fixture.cases) {
@@ -60,10 +57,10 @@ it('constructs higher-rank twisted metadata with Weyl and Green table builders b
 
 it('retains the exact oriented almost symbols and sparse family blocks from the source', () => {
   for (const rank of [4, 5, 6, 7, 8, 9]) {
-    const entry = fixture.cases.find(
+    const entry = requiredFixture(fixture.cases.find(
       (c: { family: string; rank: number; variant: string }) =>
         c.family === 'pso-' && c.rank === rank && c.variant === 'standard',
-    );
+    ));
     const basis = symbols.twistedDCharacterBasis(rank);
     expect(basis.almostSymbols).toEqual(entry.sourceAlmostSymbols);
     expect(basis.almostSeries).toEqual(

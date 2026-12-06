@@ -1,18 +1,17 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
 import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import * as classical from '../src/unipotent/classical/ClassicalFamily.js';
 import { SpinValues } from '../src/unipotent/classical/isogeny/SpinValues.js';
-import { canonicalPolynomial } from './fixtures/canonical.mjs';
-import { halfSpinGroup, halfSpinInput } from './fixtures/verify-half-spin-values.mjs';
+import { canonicalPolynomial } from './fixtures/canonical.ts';
+import { halfSpinGroup, halfSpinInput } from './fixtures/verify-half-spin-values.ts';
 import {
   verifyICCHalfSpinTwistedInventory,
   verifyICCHalfSpinTwistedSeries,
-} from './fixtures/verify-icc-half-spin-twisted.mjs';
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/icc-half-spin-twisted.json', import.meta.url), 'utf8'),
-);
+} from './fixtures/verify-icc-half-spin-twisted.ts';
+const fixture = readFixture('icc-half-spin-twisted.json', new URL('./fixtures/oracles/icc-half-spin-twisted.json', import.meta.url));
 const canonicalMatrix = (matrix: readonly (readonly api.ValuePolynomial[])[]) =>
   matrix.map((row) => row.map(canonicalPolynomial));
 
@@ -159,7 +158,7 @@ it('preserves paired ambient basis changes and a direct central torus without ch
     const input = halfSpinInput(api, entry);
     const changed = new api.RootDatum(
       input.W.simpleroots.map((row) => row.map((x, i) => (i === 1 ? x + row[0] : x))),
-      input.W.simplecoroots.map((row) => row.map((x, i) => (i === 0 ? x - row[1] : x))),
+      input.W.simplecoroots.map((row: number[]) => row.map((x: number, i: number) => (i === 0 ? x - row[1] : x))),
     );
     const basis = api.spets(changed, entry.simplePermutation);
     const torus = api.spets(input.W.product(api.torus(1)), entry.simplePermutation);

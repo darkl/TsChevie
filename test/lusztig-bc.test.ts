@@ -1,3 +1,5 @@
+import {requiredFixture} from './fixtures/FixtureIO.ts';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
@@ -11,11 +13,9 @@ import {
   partitionCentralizer,
   symmetricCharacter,
 } from '../src/unipotent/classical/characters/SymmetricCharacters.js';
-import { canonicalPolynomial } from './fixtures/canonical.mjs';
-import { verifyBCLusztigCase, verifyBCLusztigInventory } from './fixtures/verify-lusztig-bc.mjs';
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/lusztig-bc.json', import.meta.url), 'utf8'),
-);
+import { canonicalPolynomial } from './fixtures/canonical.ts';
+import { verifyBCLusztigCase, verifyBCLusztigInventory } from './fixtures/verify-lusztig-bc.ts';
+const fixture = readFixture('lusztig-bc.json', new URL('./fixtures/oracles/lusztig-bc.json', import.meta.url));
 it('pins complete exact B/C rational-Levi coefficients and paired Frobenius data', () =>
   verifyBCLusztigInventory(fixture));
 for (const c of fixture.cases) {
@@ -39,7 +39,7 @@ it('distinguishes the Sp4 Coxeter and central elliptic torus cuspidal signs', ()
   const expected = [
     [1n, 1n, 0n, 0n, -1n, 1n],
     [1n, 1n, -1n, -1n, 0n, -2n],
-  ];
+  ] as const;
   for (const [i, c] of cases.entries()) {
     const table = api.lusztigInduction(api.rootdatum('sp', 4), [], c.twistWord);
     const names = table.columnNames;
@@ -50,9 +50,7 @@ it('distinguishes the Sp4 Coxeter and central elliptic torus cuspidal signs', ()
 });
 
 it('agrees with Harish-Chandra induction and restriction on every split B/C fixture', () => {
-  const hc = JSON.parse(
-    readFileSync(new URL('./fixtures/oracles/harish-chandra-bc.json', import.meta.url), 'utf8'),
-  );
+  const hc = readFixture('harish-chandra-bc.json', new URL('./fixtures/oracles/harish-chandra-bc.json', import.meta.url));
 
   for (const c of hc.cases) {
     const group = new api.RootDatum(c.simpleRoots, c.simpleCoroots, { rank: c.rank });
@@ -73,7 +71,7 @@ it('agrees with Harish-Chandra induction and restriction on every split B/C fixt
 
 it('checks positive and negative even GL block cycles by direct power-sum character inner products', () => {
   for (const negative of [false, true]) {
-    const c = fixture.cases.find(
+    const c = requiredFixture(fixture.cases.find(
       (c) =>
         c.family === 'sp' &&
         c.parameters[0] === 8 &&
@@ -82,7 +80,7 @@ it('checks positive and negative even GL block cycles by direct power-sum charac
         c.factors[0].extensionDegree === 2 &&
         (c.factors[0].unitary === true) === negative &&
         c.permutation === null,
-    );
+    ));
     const group = api.rootdatum('sp', 8);
     const table = api.lusztigInduction(group, c.leviSimpleRoots, c.twistWord);
     const catalog = api.unipotentCharacters(group);
@@ -165,7 +163,7 @@ it('retains the Spin lattice, central Frobenius, within-Levi normalization and c
     [1, 0],
   ]);
   const input = new api.RootDatumCoset(group, action);
-  const c = fixture.cases.find((c) => c.family === 'spin' && c.parameters[0] === 9);
+  const c = requiredFixture(fixture.cases.find((c) => c.family === 'spin' && c.parameters[0] === 9));
   const table = api.lusztigInduction(input, c.leviSimpleRoots, c.twistWord);
   const twist = c.twistWord.reduce(
     (m, i) => multiply(m, group.reflectionMatrices[i]),

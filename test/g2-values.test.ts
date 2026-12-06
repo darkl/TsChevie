@@ -97,7 +97,7 @@ describe('split G2 Green and unipotent values in good characteristic', () => {
         q.pow(0),
       ],
       [q.mul(0), q.mul(0), q.mul(0), q.pow(2), q.pow(2).neg(), q.pow(2), q.mul(0)],
-    ];
+    ] as const;
     expect(greenTable(G).scalar.map((row) => row.map((p) => p.toJSON()))).toEqual(
       expected.map((row) => row.map((p) => p.toJSON())),
     );

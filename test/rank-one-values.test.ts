@@ -1,13 +1,12 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 // Complete exact MIT Chevie.jl oracles; see the fixture source and generator metadata.
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
-import { verifyRankOneCase, verifyRankOneInventory } from './fixtures/verify-rank-one-values.mjs';
-import { canonicalHalfPolynomial } from './fixtures/verify-symplectic-values.mjs';
+import { verifyRankOneCase, verifyRankOneInventory } from './fixtures/verify-rank-one-values.ts';
+import { canonicalHalfPolynomial } from './fixtures/verify-symplectic-values.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/rank-one-values.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('rank-one-values.json', new URL('./fixtures/oracles/rank-one-values.json', import.meta.url));
 
 it('pins the complete rank-one form and field inventory', () => verifyRankOneInventory(fixture));
 
@@ -39,7 +38,7 @@ it('checks each rank-one isomorphism and the regular-class fusion symbolically',
     [0, 3],
     [6, 9],
     [12, 15],
-  ]) {
+  ] as const) {
     for (const key of [
       'green',
       'unipotent',
@@ -47,7 +46,7 @@ it('checks each rank-one isomorphism and the regular-class fusion symbolically',
       'localUnipotent',
       'columnNames',
       'classSizes',
-    ]) {
+    ] as const) {
       expect(fixture.cases[left][key]).toEqual(fixture.cases[right][key]);
     }
   }

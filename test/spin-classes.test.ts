@@ -1,12 +1,11 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
 import { IntegerLattice } from '../src/algebra/IntegerLattice.js';
-import { verifySpinCase, verifySpinInventory } from './fixtures/verify-spin.mjs';
-import { forkRevision, forkUrl } from './fixtures/verify.mjs';
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/spin-class-records.json', import.meta.url), 'utf8'),
-);
+import { verifySpinCase, verifySpinInventory } from './fixtures/verify-spin.ts';
+import { forkRevision, forkUrl } from './fixtures/verify.ts';
+const fixture = readFixture('spin-class-records.json', new URL('./fixtures/oracles/spin-class-records.json', import.meta.url));
 it('pins the exact geometric Spin and half-spin oracle inventory', () =>
   verifySpinInventory(fixture));
 for (const e of fixture.cases)
@@ -88,9 +87,7 @@ it('separates Spin and half-spin value support from public class-record metadata
   );
 }, 30000);
 
-const contrast = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/spin-field-contrast.json', import.meta.url), 'utf8'),
-);
+const contrast = readFixture('spin-field-contrast.json', new URL('./fixtures/oracles/spin-field-contrast.json', import.meta.url));
 it('records actual regular Spin10/12/14 oracle groups and counts separately from independent expectations', () => {
   expect(contrast.status).toBe('reference-only');
   expect(contrast.source).toMatchObject({ revision: forkRevision, url: forkUrl, license: 'MIT' });
@@ -113,7 +110,7 @@ it('records actual regular Spin10/12/14 oracle groups and counts separately from
     const images = Array.from({ length: rank }, (_, j) => {
       const row = Array.from({ length: rank }, (_, k) => Number(k === j));
       const image = input.W ? input.actCharacter(row) : row;
-      return image.map((x, k) => e.fieldSize * x - row[k]);
+      return image.map((x: number, k: string|number) => e.fieldSize * x - row[k]);
     });
     const quotient = new IntegerLattice([...g.simpleroots, ...images], rank).quotient;
     const count = Number(quotient.torsion.reduce((a, b) => a * b, 1n));

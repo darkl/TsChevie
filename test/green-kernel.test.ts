@@ -6,7 +6,7 @@ it('interpolates a block factorization with rational coefficients exactly', () =
     [q.pow(4).mul(2), ZERO, q.pow(2).mul(2)],
     [ZERO, q.pow(4).mul(4), q.pow(3).mul(2)],
     [q.pow(2).mul(2), q.pow(3).mul(2), q.pow(2).add(3)],
-  ];
+  ] as const;
   const { X, Y } = greenFactorization(m, [2, 2, 0], 4);
   expect(X[2].map(String)).toEqual(['1', '(q)/2', '1']);
   expect(Y[2][2].equals(1)).toBe(true);

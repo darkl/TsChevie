@@ -1,3 +1,4 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as kernel from '../src/unipotent/green/GreenKernel.js';
@@ -11,11 +12,9 @@ import * as api from '../src/index.js';
 import {
   verifyHarishChandraCase,
   verifyHarishChandraInventory,
-} from './fixtures/verify-harish-chandra-a.mjs';
+} from './fixtures/verify-harish-chandra-a.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/harish-chandra-a.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('harish-chandra-a.json', new URL('./fixtures/oracles/harish-chandra-a.json', import.meta.url));
 it('pins exact split-A induction, adjunction and the separate reference-helper discrepancies', () =>
   verifyHarishChandraInventory(fixture));
 for (const c of fixture.cases) {
@@ -114,7 +113,7 @@ it('preserves root-trivial ambient Frobenius and the torus boundary', () => {
 
 it('validates standard Levi roots, scalar inputs and virtual-character vector dimensions', () => {
   const G = api.rootdatum('gl', 4);
-  for (const indices of [[-1], [3], [0, 0], [NaN], [0.5], [Number.MAX_SAFE_INTEGER + 1]]) {
+  for (const indices of [[-1], [3], [0, 0], [NaN], [0.5], [Number.MAX_SAFE_INTEGER + 1]] as const) {
     expect(() => api.harishChandraInduction(G, indices)).toThrow(/Levi indices/);
   }
   for (const input of [

@@ -1,10 +1,9 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
-import { verifyClassCase, verifyClassInventory } from './fixtures/verify-classes.mjs';
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/unipotent-classes.json', import.meta.url), 'utf8'),
-);
+import { verifyClassCase, verifyClassInventory } from './fixtures/verify-classes.ts';
+const fixture = readFixture('unipotent-classes.json', new URL('./fixtures/oracles/unipotent-classes.json', import.meta.url));
 it('retains the complete pinned geometric-class inventory', () => verifyClassInventory(fixture));
 for (const e of fixture.cases)
   it(`geometric classes ${e.family}${e.parameters.join('/')} p=${e.characteristic}`, () =>

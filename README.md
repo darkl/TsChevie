@@ -23,7 +23,8 @@ Import the complete API or choose a namespace:
 
 ## Install and run
 
-Use Node.js 22.18 or newer. Install from GitHub:
+The ESM runtime works in browser apps with BigInt support. Node.js 22.18 or newer
+is the requirement for source builds and repository tooling. Install from GitHub:
 
 ```sh
 npm install git+https://github.com/darkl/TsChevie.git

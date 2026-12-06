@@ -1,3 +1,4 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
@@ -6,11 +7,9 @@ import {
   halfSpinInput,
   verifyHalfSpinInventory,
   verifyHalfSpinValueCase,
-} from './fixtures/verify-half-spin-values.mjs';
+} from './fixtures/verify-half-spin-values.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/half-spin-values.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('half-spin-values.json', new URL('./fixtures/oracles/half-spin-values.json', import.meta.url));
 
 it('pins complete half-spin tables, transported D4 cosets, and separate quotient controls', () => {
   verifyHalfSpinInventory(fixture);

@@ -1,13 +1,12 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import * as classAPI from '../src/unipotent/green/UnipotentClasses.js';
 import * as api from '../src/index.js';
-import { verifyProductCase, verifyProductInventory } from './fixtures/verify-products.mjs';
+import { verifyProductCase, verifyProductInventory } from './fixtures/verify-products.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/products.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('products.json', new URL('./fixtures/oracles/products.json', import.meta.url));
 
 it('pins complete symbolic product oracles and explicit component-basis transport', () => {
   verifyProductInventory(fixture);

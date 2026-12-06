@@ -104,7 +104,7 @@ labels and Springer series await verified Frobenius and quotient algorithms.
 This fixture is checked for its recorded contrast,
 not counted as public API parity. Regenerate by including
 `scripts/oracles/twisted-spin-classes.jl` in the pinned reference and running
-`node scripts/generate-spin-contrast-fixtures.mjs --from /path/to/output`.
+`node scripts/generate-spin-contrast-fixtures.ts --from /path/to/output`.
 The generator also accepts `CHEVIE_JULIA_PROJECT` for a separate explicit Julia
 run. Its exact phase encoding is the same as the split metadata exporter.
 
@@ -148,7 +148,7 @@ fields. `untwistedComponents` records the underlying geometric datum;
 Spin₁₀/Spin₁₂/Spin₁₄ cases at q=3,9 in p=3. The accompanying tests derive
 regular geometric components and rational counts independently from Clifford
 relations and the integral Frobenius. The raw oracle's odd-rank C₂ × C₂ model
-is never relabelled C₄. Literal exceptional supports in `verify-spin.mjs`
+is never relabelled C₄. Literal exceptional supports in `verify-spin.ts`
 check the corrected public invariant factors through the installed API.
 
 ```sh
@@ -167,7 +167,7 @@ histograms store sorted `[element order, multiplicity]` pairs. Geometric
 component groups are taken from the underlying split datum before Frobenius
 filtering; the field-selected groups and rational labels are retained separately.
 
-`verify-spin-descent.mjs` compares full input matrices, partitions, names,
+`verify-spin-descent.ts` compares full input matrices, partitions, names,
 geometric component orders, center histograms and rational counts through the
 installed API. Its literal exception list identifies the cyclic centers that
 the source models as C₂ × C₂, including the nonabelian Spin₁₈ support (9,5,3,1).
@@ -239,12 +239,12 @@ script accepts saved output and verifies an isolated installed package.
 
 For a warm process, include the required fixed driver once and save its output.
 For example, `scripts/oracles/chevie.jl` exports root data, checked by
-`node scripts/compare-parity.mjs /path/to/output`. The G₂ drivers and consumers
-are `g2.jl` / `compare-g2-parity.mjs`, `g2-characteristic2.jl` /
-`compare-g2-characteristic2-parity.mjs`, and `g2-characteristic3.jl` /
-`compare-g2-characteristic3-parity.mjs`, under `scripts/oracles/` and `scripts/`
+`node scripts/compare-parity.ts /path/to/output`. The G₂ drivers and consumers
+are `g2.jl` / `compare-g2-parity.ts`, `g2-characteristic2.jl` /
+`compare-g2-characteristic2-parity.ts`, and `g2-characteristic3.jl` /
+`compare-g2-characteristic3-parity.ts`, under `scripts/oracles/` and `scripts/`
 respectively. They retain complete values, class sizes, labels and the stated
-Frobenius normalization. `cyclotomic3.jl` and `compare-cyclotomic3-parity.mjs`
+Frobenius normalization. `cyclotomic3.jl` and `compare-cyclotomic3-parity.ts`
 check exact scalar and Laurent arithmetic, including conjugation, norms,
 inverses and division. The family drivers follow the same saved-output workflow.
 
@@ -1670,7 +1670,7 @@ Download that file separately, build, then run:
 
 ```sh
 npm run build
-node scripts/check-f4-green-reference.mjs path/to/GreenF4good.g
+node scripts/check-f4-green-reference.ts path/to/GreenF4good.g
 ```
 
 The script parses only inert nested lists and exact rational literals and
@@ -1726,8 +1726,8 @@ uses one set of source ICC blocks for both Green column conventions. Download
 the external files separately and compare the built API with:
 
 ```sh
-node scripts/check-f4-green-reference.mjs path/to/GreenF4char3.g 3
-node scripts/check-f4-green-reference.mjs path/to/GreenF4char2.g 2
+node scripts/check-f4-green-reference.ts path/to/GreenF4char3.g 3
+node scripts/check-f4-green-reference.ts path/to/GreenF4char2.g 2
 ```
 
 The external data remain separate from the repository; committed fixtures come

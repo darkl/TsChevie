@@ -1,15 +1,14 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
-import { forkRevision, forkUrl } from './fixtures/verify.mjs';
+import { forkRevision, forkUrl } from './fixtures/verify.ts';
 import {
   verifyEllipticComparison,
   verifyLinearComparison,
-} from './fixtures/verify-elliptic-comparison.mjs';
+} from './fixtures/verify-elliptic-comparison.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/twisted-d-elliptic.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('twisted-d-elliptic.json', new URL('./fixtures/oracles/twisted-d-elliptic.json', import.meta.url));
 
 function equalityCertificate(width: number) {
   return {

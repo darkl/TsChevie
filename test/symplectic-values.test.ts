@@ -1,3 +1,4 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 // Exact MIT Chevie.jl oracles; generation is an explicit step outside the test suite.
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
@@ -6,11 +7,9 @@ import {
   canonicalHalfPolynomial,
   verifySymplecticCase,
   verifySymplecticInventory,
-} from './fixtures/verify-symplectic-values.mjs';
+} from './fixtures/verify-symplectic-values.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/classical-sp.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('classical-sp.json', new URL('./fixtures/oracles/classical-sp.json', import.meta.url));
 
 it('records the pinned complete symplectic oracle matrix', () => {
   verifySymplecticInventory(fixture);
@@ -38,7 +37,7 @@ it('retains Sp4 half-powers in Green rows and removes hc=0 before the unipotent 
   for (const [green, unipotent] of [
     [sp.green, sp.unipotent],
     [sp.localGreen, sp.localUnipotent],
-  ]) {
+  ] as const) {
     expect(oddTerms(green.slice(0, 5))).toEqual([]);
     expect(oddTerms(green.slice(5)).length).toBeGreaterThan(0);
     expect(oddTerms(unipotent)).toEqual([]);

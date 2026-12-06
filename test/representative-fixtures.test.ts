@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
-import { verifyRepresentativeFixtures } from './fixtures/representative.mjs';
+import { verifyRepresentativeFixtures } from './fixtures/representative.ts';
 
 it('checks representative complete exact matrices through every current value family', () => {
   const counts = verifyRepresentativeFixtures(api);

@@ -1,3 +1,5 @@
+import {requiredFixture} from './fixtures/FixtureIO.ts';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
@@ -6,15 +8,11 @@ import {
   regularCentralizerOrder,
   verifyGSpinCase,
   verifySpinTorusCase,
-} from './fixtures/verify-gspin-values.mjs';
-import { canonicalHalfPolynomial } from './fixtures/verify-symplectic-values.mjs';
+} from './fixtures/verify-gspin-values.ts';
+import { canonicalHalfPolynomial } from './fixtures/verify-symplectic-values.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/gspin-values.json', import.meta.url), 'utf8'),
-);
-const spin = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/spin-values.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('gspin-values.json', new URL('./fixtures/oracles/gspin-values.json', import.meta.url));
+const spin = readFixture('spin-values.json', new URL('./fixtures/oracles/spin-values.json', import.meta.url));
 
 it('distinguishes the SO, PSO and Spin connected-central-torus quotients integrally', () => {
   for (const rank of [4, 5, 6, 9]) {
@@ -81,7 +79,7 @@ it('checks complete split and twisted rank-four GSpin coefficients in both colum
 });
 
 it('retains the Spin quotient rather than fusing its classes to SO or PSO', () => {
-  const entry = spin.cases.find((record) => record.dimension === 8 && record.family === 'spin');
+  const entry = requiredFixture(spin.cases.find((record) => record.dimension === 8 && record.family === 'spin'));
   verifySpinTorusCase(api, entry, 'green');
   verifySpinTorusCase(api, entry, 'unipotent');
 });

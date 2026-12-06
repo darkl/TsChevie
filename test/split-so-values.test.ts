@@ -1,3 +1,5 @@
+import type { OracleFixtureMap } from './fixtures/OracleFixtureTypes.ts';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
@@ -5,18 +7,16 @@ import {
   verifySplitSOCase,
   verifySplitSOInventory,
   verifySplitSOLiterature,
-} from './fixtures/verify-split-so-values.mjs';
+} from './fixtures/verify-split-so-values.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/split-so-values.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('split-so-values.json', new URL('./fixtures/oracles/split-so-values.json', import.meta.url));
 
 it('pins full split SO tables and canonical exact coefficient conventions', () => {
   verifySplitSOInventory(api, fixture);
 }, 60000);
 
 it('rechecks repeated terms and rejects noncanonical fractions, half powers and imaginary coefficients', () => {
-  const terms: Array<[number, [string, string]]> = [[0, ['1', '0']]];
+  const terms: Array<[number, [string, string]]> = [[0, ['1', '0']]] as const;
   const repeated = {
     ...fixture,
     cases: fixture.cases.map((entry) => ({

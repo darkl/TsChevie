@@ -1,15 +1,16 @@
+import {requiredFixture} from './fixtures/FixtureIO.ts';
+import type { OracleFixtureMap } from './fixtures/OracleFixtureTypes.ts';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { canonicalUnitaryPolynomial } from './fixtures/verify-unitary-values.mjs';
+import { canonicalUnitaryPolynomial } from './fixtures/verify-unitary-values.ts';
 import * as api from '../src/index.js';
 import {
   verifySpinBValueInventory,
   verifySpinBValueCase,
-} from './fixtures/verify-spin-b-values.mjs';
+} from './fixtures/verify-spin-b-values.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/spin-b-values.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('spin-b-values.json', new URL('./fixtures/oracles/spin-b-values.json', import.meta.url));
 
 it('pins full exact Spin B matrices and the separate five-odd-block oracle gap', () => {
   verifySpinBValueInventory(fixture);
@@ -25,7 +26,7 @@ for (const entry of fixture.cases) {
 
 it('preserves rational unipotent callers and the real square-root Green option', () => {
   const group = api.rootdatum('spin', 11);
-  const entry = fixture.cases.find((entry) => entry.dimension === 11);
+  const entry = requiredFixture(fixture.cases.find((entry) => entry.dimension === 11));
   const exact = api.greenTable(group, { exact: true });
   const real = api.greenTable(group, { squareRoots: true });
   expect(
@@ -60,7 +61,7 @@ it('keeps Spin B coefficients invariant under paired integral ambient shears', (
     group.simpleroots.map((row) => row.map((x, i) => (i === 1 ? x + 2 * row[0] : x))),
     group.simplecoroots.map((row) => row.map((x, i) => (i === 0 ? x - 2 * row[1] : x))),
   );
-  const entry = fixture.cases.find((entry) => entry.dimension === 9);
+  const entry = requiredFixture(fixture.cases.find((entry) => entry.dimension === 9));
   const table = api.greenTable(shear, { exact: true, fieldSize: 3n ** 33n });
   expect(
     table.scalar.map((row) => row.map((p) => canonicalUnitaryPolynomial(api, p, entry))),

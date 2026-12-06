@@ -1,5 +1,6 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { expect, it } from 'vitest';
-import { canonicalPolynomial } from './fixtures/canonical.mjs';
+import { canonicalPolynomial } from './fixtures/canonical.ts';
 import {
   LaurentPolynomial,
   RationalLaurentPolynomial,
@@ -32,10 +33,8 @@ it('uses the specified Q(zeta3) basis and exact Laurent exponents', () => {
 
 it('rejects assigning fork provenance to an upstream fixture', async () => {
   const { readFileSync } = await import('node:fs');
-  const { verifyFixtureInventory, forkRevision, forkUrl } = await import('./fixtures/verify.mjs');
-  const fixture = JSON.parse(
-    readFileSync(new URL('./fixtures/oracles/classical-bc.json', import.meta.url), 'utf8'),
-  );
+  const { verifyFixtureInventory, forkRevision, forkUrl } = await import('./fixtures/verify.ts');
+  const fixture = readFixture('classical-bc.json', new URL('./fixtures/oracles/classical-bc.json', import.meta.url));
   fixture.source.revision = forkRevision;
   fixture.source.url = forkUrl;
   expect(() => verifyFixtureInventory('classical-bc.json', fixture)).toThrow();
@@ -43,10 +42,8 @@ it('rejects assigning fork provenance to an upstream fixture', async () => {
 
 it('rejects an unrelated source URL even when the fixture revision is recognized', async () => {
   const { readFileSync } = await import('node:fs');
-  const { verifyFixtureInventory } = await import('./fixtures/verify.mjs');
-  const fixture = JSON.parse(
-    readFileSync(new URL('./fixtures/oracles/classical-bc.json', import.meta.url), 'utf8'),
-  );
+  const { verifyFixtureInventory } = await import('./fixtures/verify.ts');
+  const fixture = readFixture('classical-bc.json', new URL('./fixtures/oracles/classical-bc.json', import.meta.url));
   fixture.source.url = 'https://example.invalid/unverified';
   expect(() => verifyFixtureInventory('classical-bc.json', fixture)).toThrow();
 });

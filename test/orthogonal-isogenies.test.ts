@@ -1,7 +1,9 @@
+import {requiredFixture} from './fixtures/FixtureIO.ts';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { RootDatum, rootdatum, unipotentClasses } from '../src/index.js';
-import { forkRevision, forkUrl } from './fixtures/verify.mjs';
+import { forkRevision, forkUrl } from './fixtures/verify.ts';
 
 it('distinguishes SO from half-spin using the integral weight-lattice image', () => {
   const so = rootdatum('so', 12),
@@ -63,9 +65,7 @@ it('leaves unchecked twists and component metadata explicit', () => {
   }
 });
 
-const inventory = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/odd-isogeny-inventory.json', import.meta.url), 'utf8'),
-);
+const inventory = readFixture('odd-isogeny-inventory.json', new URL('./fixtures/oracles/odd-isogeny-inventory.json', import.meta.url));
 it('keeps the full odd Spin and half-spin inventory separate from implementation parity', () => {
   expect(inventory.status).toBe('reference-only');
   expect(inventory.source).toMatchObject({ revision: forkRevision, url: forkUrl, license: 'MIT' });
@@ -125,9 +125,9 @@ it('independently identifies the regular Spin10 component as C4, not the oracle 
   const spin = rootdatum('spin', 10);
   expect(spin.rootLattice.quotient.torsion).toEqual([4n]);
   expect(spin.corootLattice.quotient.torsion).toEqual([]);
-  const source = inventory.cases
+  const source = requiredFixture(inventory.cases
     .find((c) => c.family === 'spin' && c.dimension === 10)
-    .classes.find((c) => c.dimBu === 0);
+    .classes.find((c) => c.dimBu === 0));
   expect(source.componentGroupInvariantFactors).toEqual([2, 2]);
   expect(source.componentElementOrders).toEqual([
     [1, 1],
@@ -150,9 +150,7 @@ it('derives the Spin-minus regular rational-class counts from the full integral 
     const e = Array.from({ length: 5 }, (_, i) => Number(i === j));
     expect(Q.contains(coset.actCharacter(e).map((x, i) => x + e[i]))).toBe(true);
   }
-  const fixture = JSON.parse(
-    readFileSync(new URL('./fixtures/oracles/twisted-spin-classes.json', import.meta.url), 'utf8'),
-  );
+  const fixture = readFixture('twisted-spin-classes.json', new URL('./fixtures/oracles/twisted-spin-classes.json', import.meta.url));
   for (const c of fixture.cases) {
     // H^1(F,C4)=C4/(F-1)C4 with F=-q; enumerate the image exactly.
     const image = new Set([0, 1, 2, 3].map((x) => ((((-c.fieldSize - 1) * x) % 4) + 4) % 4));

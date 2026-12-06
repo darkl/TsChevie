@@ -92,7 +92,7 @@ it('keeps effective triality columns aligned and immutable alongside full geomet
 });
 
 it('preserves multidigit partition labels and the type-A trivial-character convention', () => {
-  for (const family of ['gl', 'u']) {
+  for (const family of ['gl', 'u'] as const) {
     const classes = api.unipotentClasses(api.rootdatum(family, 12), 3);
     expect(classes.classes.find((c) => c.partition.join(',') === '10,2')?.name).toBe('(10,2)');
   }

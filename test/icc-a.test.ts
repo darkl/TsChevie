@@ -1,14 +1,13 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
 import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import * as values from '../src/unipotent/type-a/TypeAValues.js';
-import { canonicalPolynomial } from './fixtures/canonical.mjs';
-import { verifyICCAInventory, verifyICCACase } from './fixtures/verify-icc-a.mjs';
+import { canonicalPolynomial } from './fixtures/canonical.ts';
+import { verifyICCAInventory, verifyICCACase } from './fixtures/verify-icc-a.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/icc-a.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('icc-a.json', new URL('./fixtures/oracles/icc-a.json', import.meta.url));
 it('pins complete exact ICC transitions and both pairing matrices across split A forms', () =>
   verifyICCAInventory(fixture));
 

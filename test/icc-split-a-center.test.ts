@@ -1,3 +1,4 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
@@ -5,15 +6,13 @@ import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import * as values from '../src/unipotent/type-a/TypeAValues.js';
 import { CyclicTypeAValues } from '../src/unipotent/type-a/CyclicTypeAValues.js';
 import { typeAProvider } from '../src/unipotent/type-a/TypeAProvider.js';
-import { canonicalPolynomial } from './fixtures/canonical.mjs';
+import { canonicalPolynomial } from './fixtures/canonical.ts';
 import {
   verifyICCCenterInventory,
   verifyICCCenterSeries,
-} from './fixtures/verify-icc-split-a-center.mjs';
+} from './fixtures/verify-icc-split-a-center.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/icc-split-a-center.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('icc-split-a-center.json', new URL('./fixtures/oracles/icc-split-a-center.json', import.meta.url));
 it('pins complete exact split-A center ICC matrices and source series metadata', () =>
   verifyICCCenterInventory(fixture));
 
@@ -197,7 +196,7 @@ it('specializes higher cyclic orders from the checked monomial cuspidal pairings
     [5, 1, 5, 11, 6],
     [9, 3, 9, 19, 28],
     [10, 6, 10, 11, 36],
-  ]) {
+  ] as const) {
     const t = api.iccTable(api.rootdatum('sl', n), series);
     expect(t.centralCharacter[0].order).toBe(order);
     expect(t.L[0][0].equals(api.q.pow(power))).toBe(true);

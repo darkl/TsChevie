@@ -1,3 +1,4 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
@@ -6,7 +7,7 @@ import * as symmetric from '../src/unipotent/classical/characters/SymmetricChara
 import {
   verifyUnitaryCharacterCase,
   verifyUnitaryCharacterInventory,
-} from './fixtures/verify-unitary-characters.mjs';
+} from './fixtures/verify-unitary-characters.ts';
 function partitionParts(character: api.UnipotentCharacter): readonly number[] {
   if (character.parameter.kind !== 'partition') {
     throw new Error('Expected a type A partition parameter');
@@ -15,12 +16,7 @@ function partitionParts(character: api.UnipotentCharacter): readonly number[] {
   return character.parameter.parts;
 }
 
-const fixture = JSON.parse(
-  readFileSync(
-    new URL('./fixtures/oracles/unipotent-characters-unitary.json', import.meta.url),
-    'utf8',
-  ),
-);
+const fixture = readFixture('unipotent-characters-unitary.json', new URL('./fixtures/oracles/unipotent-characters-unitary.json', import.meta.url));
 
 it('pins complete unitary characters and distinct actual/almost series', () =>
   verifyUnitaryCharacterInventory(fixture));

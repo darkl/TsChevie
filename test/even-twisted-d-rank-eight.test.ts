@@ -1,3 +1,4 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
@@ -5,18 +6,11 @@ import {
   verifyHigherInventory,
   verifyHigherCertificate,
   higherGreenFixture,
-} from './fixtures/verify-even-twisted-d-higher.mjs';
-import { verifyEvenTwistedDCase } from './fixtures/verify-even-twisted-d-values.mjs';
+} from './fixtures/verify-even-twisted-d-higher.ts';
+import { verifyEvenTwistedDCase } from './fixtures/verify-even-twisted-d-values.ts';
 
-const fixture = JSON.parse(
-  readFileSync(
-    new URL('./fixtures/oracles/even-twisted-d-rank-eight.json', import.meta.url),
-    'utf8',
-  ),
-);
-const originalGreen = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/twisted-d-values.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('even-twisted-d-rank-eight.json', new URL('./fixtures/oracles/even-twisted-d-rank-eight.json', import.meta.url));
+const originalGreen = readFixture('twisted-d-values.json', new URL('./fixtures/oracles/twisted-d-values.json', import.meta.url));
 const green = higherGreenFixture(fixture, originalGreen);
 const entry = fixture.cases[0];
 

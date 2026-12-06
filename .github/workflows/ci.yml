@@ -41,7 +41,7 @@ jobs:
         with:
           node-version: 22
       - id: cadence
-        run: node scripts/exhaustive-ci-gate.mjs
+        run: node scripts/exhaustive-ci-gate.ts
   exhaustive:
     timeout-minutes: 120
     needs: exhaustive_gate

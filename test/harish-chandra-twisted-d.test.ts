@@ -1,3 +1,4 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
@@ -9,14 +10,9 @@ import * as icc from '../src/unipotent/green/ICCTable.js';
 import {
   verifyTwistedDHCCase,
   verifyTwistedDHCInventory,
-} from './fixtures/verify-harish-chandra-twisted-d.mjs';
+} from './fixtures/verify-harish-chandra-twisted-d.ts';
 
-const fixture = JSON.parse(
-  readFileSync(
-    new URL('./fixtures/oracles/harish-chandra-twisted-d.json', import.meta.url),
-    'utf8',
-  ),
-);
+const fixture = readFixture('harish-chandra-twisted-d.json', new URL('./fixtures/oracles/harish-chandra-twisted-d.json', import.meta.url));
 
 it('pins swapped ends, fixed and mixed rational Levis through the first cuspidal series', () => {
   verifyTwistedDHCInventory(fixture);
@@ -126,7 +122,7 @@ it('keeps full central Frobenius, integral forms and frozen frames without value
       const central = [
         [0, -1],
         [1, 0],
-      ];
+      ] as const;
       const input = new api.RootDatumCoset(group, blockDiagonal(c.F, central));
       const table = api.harishChandraInduction(input, c.leviSimpleRoots);
       const plain = api.harishChandraInduction(

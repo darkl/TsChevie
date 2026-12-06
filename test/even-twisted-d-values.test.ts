@@ -1,17 +1,14 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { it } from 'vitest';
 import * as api from '../src/index.js';
 import {
   verifyEvenTwistedDInventory,
   verifyEvenTwistedDCase,
-} from './fixtures/verify-even-twisted-d-values.mjs';
+} from './fixtures/verify-even-twisted-d-values.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/even-twisted-d-values.json', import.meta.url), 'utf8'),
-);
-const green = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/twisted-d-values.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('even-twisted-d-values.json', new URL('./fixtures/oracles/even-twisted-d-values.json', import.meta.url));
+const green = readFixture('twisted-d-values.json', new URL('./fixtures/oracles/twisted-d-values.json', import.meta.url));
 
 it('reconstructs full even twisted-D tables from ordinary Green rows and published nonuniform formulas', () => {
   verifyEvenTwistedDInventory(fixture, green);

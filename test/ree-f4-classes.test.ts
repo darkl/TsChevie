@@ -1,3 +1,4 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
@@ -9,10 +10,8 @@ import {
   verifyReeF4Frobenius,
   verifyReeF4Classes,
   verifyReeF4Fusion,
-} from './fixtures/verify-ree-f4-classes.mjs';
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/ree-f4-class-metadata.json', import.meta.url), 'utf8'),
-);
+} from './fixtures/verify-ree-f4-classes.ts';
+const fixture = readFixture('ree-f4-class-metadata.json', new URL('./fixtures/oracles/ree-f4-class-metadata.json', import.meta.url));
 it('pins exact Ree F4 metadata and integral pullbacks from the public Julia reference', () =>
   verifyReeF4Inventory(fixture));
 for (const entry of fixture.cases) {
@@ -88,7 +87,7 @@ it('derives the three D8 twisted orbits from the outer automorphism', () => {
     [0, 0],
     [0, 1],
     [1, 1],
-  ];
+  ] as const;
   const orbits = representatives.map(
     (x) => new Set(elements.map((g) => product(product(g, x), inverse(action(g))).join(','))),
   );

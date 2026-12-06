@@ -360,7 +360,7 @@ nonprincipal blocks in intermediate quotients. Unitary value and standalone
 character records have separate capability rows and oracle inventories.
 
 `scripts/oracles/type-a-family.jl` generates the original GL/PGL controls;
-`node scripts/compare-type-a-family-parity.mjs <file>` checks a saved stream
+`node scripts/compare-type-a-family-parity.ts <file>` checks a saved stream
 through the installed package. The [oracle guide](oracles.md) records the
 other explicit type-A fixture commands. Ordinary tests use committed data.
 
@@ -457,7 +457,7 @@ nonprincipal B₂ block. Complete higher-rank table parity beyond rank eight is
 open. See [SO conventions](green-values.md#split-even-special-orthogonal-groups)
 and [oracle checks](oracles.md#split-so-values). Spin D values are described below.
 The explicit driver is `scripts/oracles/classical-d.jl`; run its saved output
-through `node scripts/compare-type-d-parity.mjs <file>` to check the actual
+through `node scripts/compare-type-d-parity.ts <file>` to check the actual
 installed API. Routine tests and CI read the committed fixtures without Julia.
 
 ## Odd-characteristic Spin values

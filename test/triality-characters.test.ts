@@ -1,23 +1,19 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
 import * as triality from '../src/unipotent/type-d/triality/TrialityCharacters.js';
 import * as springer from '../src/unipotent/green/SpringerGreen.js';
 import { identity, multiply } from '../src/algebra/Matrix.js';
-import { canonicalPolynomial } from './fixtures/canonical.mjs';
-import { trialityGroup } from './fixtures/verify-triality-values.mjs';
+import { canonicalPolynomial } from './fixtures/canonical.ts';
+import { trialityGroup } from './fixtures/verify-triality-values.ts';
 import * as typeD from '../src/unipotent/type-d/TypeDSpringer.js';
 import {
   verifyTrialityCharacterInventory,
   verifyTrialityCharacterCase,
-} from './fixtures/verify-triality-characters.mjs';
+} from './fixtures/verify-triality-characters.ts';
 
-const fixture = JSON.parse(
-  readFileSync(
-    new URL('./fixtures/oracles/unipotent-characters-triality.json', import.meta.url),
-    'utf8',
-  ),
-);
+const fixture = readFixture('unipotent-characters-triality.json', new URL('./fixtures/oracles/unipotent-characters-triality.json', import.meta.url));
 it('pins exact triality metadata for all three forms, both orientations and even/odd controls', () =>
   verifyTrialityCharacterInventory(fixture));
 
@@ -138,9 +134,7 @@ it('keeps the paired lattice and full central action under an integral ambient b
 });
 
 it('matches the complete exact identity value columns in the earlier even and odd triality fixtures', () => {
-  const values = JSON.parse(
-    readFileSync(new URL('./fixtures/oracles/triality-values.json', import.meta.url), 'utf8'),
-  );
+  const values = readFixture('triality-values.json', new URL('./fixtures/oracles/triality-values.json', import.meta.url));
   for (const entry of values.cases) {
     const data = api.unipotentCharacters(trialityGroup(api, entry));
     const identityColumn = entry.rationalClasses.findIndex(([support]: [number, number]) =>

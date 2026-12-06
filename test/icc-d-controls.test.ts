@@ -1,18 +1,17 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
 import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import * as classical from '../src/unipotent/classical/ClassicalFamily.js';
 import { SpinValues } from '../src/unipotent/classical/isogeny/SpinValues.js';
-import { canonicalPolynomial } from './fixtures/canonical.mjs';
+import { canonicalPolynomial } from './fixtures/canonical.ts';
 import {
   representativeICCDCases,
   verifyICCDSeries,
   verifyICCDInventory,
-} from './fixtures/verify-icc-d.mjs';
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/icc-d.json', import.meta.url), 'utf8'),
-);
+} from './fixtures/verify-icc-d.ts';
+const fixture = readFixture('icc-d.json', new URL('./fixtures/oracles/icc-d.json', import.meta.url));
 const canonicalMatrix = (matrix: readonly (readonly api.ValuePolynomial[])[]) =>
   matrix.map((row) => row.map(canonicalPolynomial));
 

@@ -1,3 +1,5 @@
+import {requiredFixture} from './fixtures/FixtureIO.ts';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as green from '../src/unipotent/green/GreenKernel.js';
@@ -11,11 +13,9 @@ import {
   evenSignedWordImage,
 } from '../src/unipotent/type-d/EvenSignedWords.js';
 import * as api from '../src/index.js';
-import { verifyDLusztigCase, verifyDLusztigInventory } from './fixtures/verify-lusztig-d.mjs';
+import { verifyDLusztigCase, verifyDLusztigInventory } from './fixtures/verify-lusztig-d.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/lusztig-d.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('lusztig-d.json', new URL('./fixtures/oracles/lusztig-d.json', import.meta.url));
 it('pins complete exact D rational-Levi maps and actual Frobenius data', () =>
   verifyDLusztigInventory(fixture));
 for (const c of fixture.cases) {
@@ -27,9 +27,7 @@ for (const c of fixture.cases) {
 }
 
 it('agrees with Harish-Chandra maps on every checked standard split D Levi', () => {
-  const hc = JSON.parse(
-    readFileSync(new URL('./fixtures/oracles/harish-chandra-d.json', import.meta.url), 'utf8'),
-  );
+  const hc = readFixture('harish-chandra-d.json', new URL('./fixtures/oracles/harish-chandra-d.json', import.meta.url));
   for (const c of hc.cases) {
     const group = new api.RootDatum(c.simpleRoots, c.simpleCoroots, { rank: c.rank });
     const actual = api.lusztigInduction(group, c.leviSimpleRoots);
@@ -92,15 +90,15 @@ it('round-trips every signed D class representative through rank eight', () => {
     [0, 2],
     [1, 3],
     [1, NaN],
-  ]) {
+  ] as const) {
     expect(() => evenSignedImageWord(image)).toThrow(/even signed/);
   }
 });
 
 it('retains Spin lattices, full central Frobenius, normalization and cached identities', () => {
-  const c = fixture.cases.find(
+  const c = requiredFixture(fixture.cases.find(
     (c) => c.family === 'spin' && c.classicalTwisted && c.classicalRank === 4,
-  );
+  ));
   const base = new api.RootDatum(c.simpleRoots, c.simpleCoroots, { rank: c.rank });
   const group = base.product(api.torus(2));
   const action = blockDiagonal(identity(base.rank), [

@@ -1,3 +1,4 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
@@ -9,16 +10,14 @@ import { SpinUnipotentFamily } from '../src/unipotent/classical/isogeny/SpinProv
 import { inverse, fractions, transpose } from '../src/algebra/Matrix.js';
 import { IntegerLattice } from '../src/algebra/IntegerLattice.js';
 import { cartanmat } from '../src/coxeter/CartanFamilies.js';
-import { halfSpinGroup } from './fixtures/verify-half-spin-values.mjs';
+import { halfSpinGroup } from './fixtures/verify-half-spin-values.ts';
 import {
   spinDClassInput,
   verifySpinDClassCase,
   verifySpinDClassInventory,
-} from './fixtures/verify-spin-d-class-metadata.mjs';
+} from './fixtures/verify-spin-d-class-metadata.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/spin-d-class-metadata.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('spin-d-class-metadata.json', new URL('./fixtures/oracles/spin-d-class-metadata.json', import.meta.url));
 
 it('pins exact full geometric and field-selected Spin D/half-spin metadata with separate source diagnostics', () =>
   verifySpinDClassInventory(fixture));
@@ -188,7 +187,7 @@ it('checks both Spin8 very-even half-spin orientations by fundamental-weight cen
       retainedCharacter = chi3;
     }
     expect(half.springerSeries[1].centralCharacter).toEqual(retainedCharacter);
-    for (const partition of ['4,4', '2,2,2,2']) {
+    for (const partition of ['4,4', '2,2,2,2'] as const) {
       const plus = spin.classes.findIndex(
         (c) => c.partition.join(',') === partition && c.name.endsWith('+'),
       );

@@ -1,3 +1,4 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
@@ -5,17 +6,15 @@ import {
   trialityCharacterData,
   trialityFourier,
 } from '../src/unipotent/type-d/triality/TrialityCharacters.js';
-import { canonicalHalfPolynomial } from './fixtures/verify-symplectic-values.mjs';
+import { canonicalHalfPolynomial } from './fixtures/verify-symplectic-values.ts';
 import {
   verifyTrialityCase,
   verifyTrialityInventory,
   verifyTrialityLiterature,
   verifyTrialityControls,
-} from './fixtures/verify-triality-values.mjs';
+} from './fixtures/verify-triality-values.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/triality-values.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('triality-values.json', new URL('./fixtures/oracles/triality-values.json', import.meta.url));
 
 it('pins complete triality tables and verifies their independent Spaltenstein alignment', () => {
   verifyTrialityInventory(fixture);
@@ -98,7 +97,7 @@ it('preserves geometric V4 components while triality has one twisted class above
   const uc = api.unipotentClasses(group);
   expect(group.W.rootLattice.quotient.torsion).toEqual([2n, 2n]);
   expect(uc.classes.map((c) => c.componentGroupOrder)).toEqual([1, 1, 2, 4, 4, 4]);
-  for (const name of ['3221', '71', '53']) {
+  for (const name of ['3221', '71', '53'] as const) {
     const i = uc.classes.findIndex((c) => c.name === name);
     expect(uc.classes[i].componentGroupInvariantFactors).toEqual([2, 2]);
     expect(uc.classes[i].componentGroupCenterInvariantFactors).toEqual([2, 2]);

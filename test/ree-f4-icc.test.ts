@@ -1,9 +1,10 @@
+import { readFixture } from './fixtures/FixtureIO.ts';
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
 import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import { reeF4CharacterData } from '../src/unipotent/exceptional/ReeF4Characters.js';
-import { canonicalPolynomial } from './fixtures/canonical.mjs';
+import { canonicalPolynomial } from './fixtures/canonical.ts';
 import { ReeF4GreenProvider } from '../src/unipotent/exceptional/ReeF4Green.js';
 import {
   exactReeICCMatrix,
@@ -11,11 +12,9 @@ import {
   verifyReeICCSeries,
   verifyReeGeneralizedGreen,
   reeNumericCoordinates,
-} from './fixtures/verify-ree-f4-icc.mjs';
+} from './fixtures/verify-ree-f4-icc.ts';
 
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/oracles/ree-f4-icc.json', import.meta.url), 'utf8'),
-);
+const fixture = readFixture('ree-f4-icc.json', new URL('./fixtures/oracles/ree-f4-icc.json', import.meta.url));
 
 it('pins all seven Ree blocks and preserves every checked ordinary Green coefficient', () => {
   verifyReeICCInventory(fixture);

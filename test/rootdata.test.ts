@@ -214,11 +214,11 @@ it('keeps large integral embeddings exact through coroot reflection and kernel r
   const R = [
     [a, a - 1, a, a - 1],
     [a, a + 1, 87_500_002, 52_500_002],
-  ];
+  ] as const;
   const CR = [
     [a, a, -a + 2, -a - 2],
     [-2, 2, 0, 0],
-  ];
+  ] as const;
   const G = new RootDatum(R, CR);
   expect(G.cartan).toEqual([
     [2, -1],

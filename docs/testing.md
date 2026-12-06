@@ -12,9 +12,9 @@ in a separate consumer, and executes the README and guide examples. CI runs
 this command on Node 22 and 24. Routine tests use committed oracle fixtures;
 Julia is used by the explicit fixture-generation scripts.
 
-The representative manifest in `test/fixtures/representative.mjs` reuses the
+The representative manifest in `test/fixtures/representative.ts` reuses the
 full sweep's comparison helpers. Fast and exhaustive installed replays share
-`scripts/fixture-consumer.mjs`: one package installation, serial default-heap
+`scripts/fixture-consumer.ts`: one package installation, serial default-heap
 Node processes, and cache release at each process exit. Fast value comparisons,
 standalone character records and ICC inventories use
 separate processes. The manifest covers every current value family,
