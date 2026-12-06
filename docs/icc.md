@@ -701,3 +701,32 @@ full geometric indices and valid-field specializations are checked in the
 
 See the [product guide](products.md) for exact tensor composition, integral-lattice
 certification, factor-preserving Frobenius, indices and oracle evidence.
+
+## Higher-rank principal checks
+
+The principal fixture inventory has ten bounded higher-rank representatives:
+
+| Family      | Inputs       | Principal matrix size |
+| ----------- | ------------ | --------------------- |
+| Split A     | GL₁₀, SL₁₀   | 42 × 42               |
+| Unitary A   | U₁₀          | 42 × 42               |
+| Split B     | SO₁₃, Spin₁₃ | 65 × 65               |
+| Split C     | Sp₁₂, PSp₁₂  | 65 × 65               |
+| Split D     | SO₁₄, Spin₁₄ | 55 × 55               |
+| Order-two D | SO₁₄⁻        | 55 × 55               |
+
+Every selected case agrees with exact Chevie.jl P, L and Ω coefficients,
+row/column labels, support dimensions, local-system indices and full root data.
+These ten principal blocks previously lacked committed ICC fixtures; the
+comparison found zero unsupported inputs and zero implementation discrepancies
+in this sample. The existing family algorithms supply all ten tables.
+
+The four central-isogeny pairs above have equal principal matrices with
+different geometric component-group metadata. Tests retain each actual lattice
+and component index rather than identifying their class records. The B/C/D
+cases use the generic odd-characteristic branch; this sample adds no new
+characteristic-two or nonprincipal coverage.
+
+The [oracle guide](oracles.md#higher-rank-principal-icc) records the pinned
+reference build, exact coefficient schema and regeneration command. Normal
+unit tests and the installed-package replay use the same complete comparisons.

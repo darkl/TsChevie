@@ -145,7 +145,8 @@
     "fixtures:product-levi": "node scripts/generate-product-levi-fixtures.ts",
     "fixtures:so4-levi": "node scripts/generate-so-four-levi-fixtures.ts",
     "fixtures:twisted-d2-levi": "node scripts/generate-twisted-d-two-levi-fixtures.ts",
-    "fixtures:gspin-levi": "node scripts/generate-gspin-levi-fixtures.ts"
+    "fixtures:gspin-levi": "node scripts/generate-gspin-levi-fixtures.ts",
+    "fixtures:principal-icc": "node scripts/generate-principal-icc-fixtures.ts"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

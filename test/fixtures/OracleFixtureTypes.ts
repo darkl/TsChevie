@@ -3819,6 +3819,218 @@ export type OddOrthogonalClassesFixture = {
   status: string;
 };
 
+export type PrincipalIccHigherFixture = {
+  cases: Array<
+    | {
+        F: Array<Array<number>>;
+        L: Array<Array<Array<[number, string, string]>>>;
+        blocks: Array<Array<number>>;
+        centralCharacter: Array<{ exponent: number; order: number }>;
+        characteristic: number;
+        classPartitions: Array<Array<number>>;
+        columnNames: Array<string>;
+        constructorField: number;
+        dimBu: Array<number>;
+        family: 'gl' | 'sl';
+        geometricClasses: Array<{
+          componentGroupOrder: number;
+          dimBu: number;
+          dimension: number;
+          name: string;
+          partition: Array<number>;
+        }>;
+        kind: 'split-a';
+        levi: Array<number>;
+        localSystems: Array<[number, number]>;
+        omega: Array<Array<Array<[number, string, string]>>>;
+        parameters: Array<number>;
+        relativeCartan: Array<Array<number>>;
+        relativeFrobenius: null;
+        relativeRank: number;
+        rootRank: number;
+        rowNames: Array<string>;
+        scalar: Array<Array<Array<[number, string, string]>>>;
+        series: number;
+        seriesCount: number;
+        simpleCoroots: Array<Array<number>>;
+        simpleRoots: Array<Array<number>>;
+        specializations: Array<{
+          L: Array<Array<string>>;
+          fieldSize: number;
+          omega: Array<Array<string>>;
+          scalar: Array<Array<string>>;
+        }>;
+      }
+    | {
+        F: Array<Array<number>>;
+        L: Array<Array<Array<[number, string, string]>>>;
+        blocks: Array<Array<number>>;
+        centralCharacter: Array<{ exponent: number; order: number }>;
+        characteristic: number;
+        classPartitions: Array<Array<number>>;
+        columnNames: Array<string>;
+        constructorField: number;
+        dimBu: Array<number>;
+        family: 'u';
+        geometricClasses: Array<{
+          componentGroupOrder: number;
+          dimBu: number;
+          dimension: number;
+          name: string;
+          partition: Array<number>;
+        }>;
+        kind: 'unitary-a';
+        levi: Array<number>;
+        localSystems: Array<[number, number]>;
+        omega: Array<Array<Array<[number, string, string]>>>;
+        parameters: Array<number>;
+        relativeCartan: Array<Array<number>>;
+        relativeFrobenius: Array<number>;
+        relativeRank: number;
+        rootRank: number;
+        rowNames: Array<string>;
+        scalar: Array<Array<Array<[number, string, string]>>>;
+        series: number;
+        seriesCount: number;
+        simpleCoroots: Array<Array<number>>;
+        simpleRoots: Array<Array<number>>;
+        specializations: Array<{
+          L: Array<Array<string>>;
+          fieldSize: number;
+          omega: Array<Array<string>>;
+          scalar: Array<Array<string>>;
+        }>;
+      }
+    | {
+        F: Array<Array<number>>;
+        L: Array<Array<Array<[number, string, string]>>>;
+        blocks: Array<Array<number>>;
+        centralCharacter: Array<{ exponent: number; order: number }>;
+        characteristic: number;
+        classPartitions: Array<Array<number>>;
+        columnNames: Array<string>;
+        constructorField: number;
+        dimBu: Array<number>;
+        family: 'sp' | 'psp' | 'so' | 'spin';
+        geometricClasses: Array<{
+          componentGroupOrder: number;
+          dimBu: number;
+          dimension: number;
+          name: string;
+          partition: Array<number>;
+        }>;
+        kind: 'bc';
+        levi: Array<number>;
+        localSystems: Array<[number, number]>;
+        omega: Array<Array<Array<[number, string, string]>>>;
+        parameters: Array<number>;
+        relativeCartan: Array<Array<number>>;
+        relativeFrobenius: null;
+        relativeRank: number;
+        rootRank: number;
+        rowNames: Array<string>;
+        scalar: Array<Array<Array<[number, string, string]>>>;
+        series: number;
+        seriesCount: number;
+        simpleCoroots: Array<Array<number>>;
+        simpleRoots: Array<Array<number>>;
+        specializations: Array<{
+          L: Array<Array<string>>;
+          fieldSize: number;
+          omega: Array<Array<string>>;
+          scalar: Array<Array<string>>;
+        }>;
+      }
+    | {
+        F: Array<Array<number>>;
+        L: Array<Array<Array<[number, string, string]>>>;
+        blocks: Array<Array<number>>;
+        centralCharacter: Array<{ exponent: number; order: number }>;
+        characteristic: number;
+        classPartitions: Array<Array<number>>;
+        columnNames: Array<string>;
+        constructorField: number;
+        dimBu: Array<number>;
+        family: 'so' | 'spin';
+        geometricClasses: Array<{
+          componentGroupOrder: number;
+          dimBu: number;
+          dimension: number;
+          name: string;
+          partition: Array<number>;
+        }>;
+        kind: 'split-d';
+        levi: Array<number>;
+        localSystems: Array<[number, number]>;
+        omega: Array<Array<Array<[number, string, string]>>>;
+        parameters: Array<number>;
+        relativeCartan: Array<Array<number>>;
+        relativeFrobenius: null;
+        relativeRank: number;
+        rootRank: number;
+        rowNames: Array<string>;
+        scalar: Array<Array<Array<[number, string, string]>>>;
+        series: number;
+        seriesCount: number;
+        simpleCoroots: Array<Array<number>>;
+        simpleRoots: Array<Array<number>>;
+        specializations: Array<{
+          L: Array<Array<string>>;
+          fieldSize: number;
+          omega: Array<Array<string>>;
+          scalar: Array<Array<string>>;
+        }>;
+      }
+    | {
+        F: Array<Array<number>>;
+        L: Array<Array<Array<[number, string, string]>>>;
+        blocks: Array<Array<number>>;
+        centralCharacter: Array<{ exponent: number; order: number }>;
+        characteristic: number;
+        classPartitions: Array<Array<number>>;
+        columnNames: Array<string>;
+        constructorField: number;
+        dimBu: Array<number>;
+        family: 'so-';
+        geometricClasses: Array<{
+          componentGroupOrder: number;
+          dimBu: number;
+          dimension: number;
+          name: string;
+          partition: Array<number>;
+        }>;
+        kind: 'twisted-d';
+        levi: Array<number>;
+        localSystems: Array<[number, number]>;
+        omega: Array<Array<Array<[number, string, string]>>>;
+        parameters: Array<number>;
+        relativeCartan: Array<Array<number>>;
+        relativeFrobenius: Array<number>;
+        relativeRank: number;
+        rootRank: number;
+        rowNames: Array<string>;
+        scalar: Array<Array<Array<[number, string, string]>>>;
+        series: number;
+        seriesCount: number;
+        simpleCoroots: Array<Array<number>>;
+        simpleRoots: Array<Array<number>>;
+        specializations: Array<{
+          L: Array<Array<string>>;
+          fieldSize: number;
+          omega: Array<Array<string>>;
+          scalar: Array<Array<string>>;
+        }>;
+      }
+  >;
+  coefficientBasis: Array<string>;
+  conventions: { axes: string; comparison: string; indices: string; scope: string; series: string };
+  polynomialSchema: 'chevie-exact-laurent-v1';
+  referenceBuild: { patch: string; patchSha256: string; scope: string };
+  schema: 'chevie-principal-icc-higher-v1';
+  source: { license: string; notice: string; project: string; revision: string; url: string };
+  sourceFiles: Array<{ path: string; sha256: string }>;
+};
+
 export type ProductLeviFixture = {
   cases: Array<
     | {
@@ -10705,6 +10917,7 @@ export interface OracleFixtureMap {
   'lusztig-twisted-d.json': LusztigTwistedDFixture;
   'odd-isogeny-inventory.json': OddIsogenyInventoryFixture;
   'odd-orthogonal-classes.json': OddOrthogonalClassesFixture;
+  'principal-icc-higher.json': PrincipalIccHigherFixture;
   'product-levi.json': ProductLeviFixture;
   'products.json': ProductsFixture;
   'rank-one-values.json': RankOneValuesFixture;

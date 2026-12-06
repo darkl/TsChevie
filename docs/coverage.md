@@ -6,6 +6,11 @@ tracks geometric classes, character records and ICC data separately by form.
 See [oracle methodology](oracles.md) for exact coefficient comparisons, pinned
 sources and fixture regeneration.
 
+The [higher-rank principal ICC check](icc.md#higher-rank-principal-checks) adds
+ten complete exact representatives across split/unitary A, B/C and split/twisted D,
+with central-isogeny metadata controls. All ten agree with the reference; these
+were missing oracle fixtures rather than missing algorithms.
+
 ## Direct products
 
 Certified products compose the available factor class, character, Green, value

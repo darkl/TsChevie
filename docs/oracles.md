@@ -2712,3 +2712,37 @@ npm run fixtures:gspin-levi -- --from gspin-levi.txt
 
 Routine tests read committed fixtures without starting Julia and exercise the
 existing Levi algorithms through native paired-lattice inputs.
+
+## Higher-rank principal ICC
+
+`principal-icc-higher.json` contains ten complete principal P/L/Ω records:
+GL₁₀, SL₁₀, U₁₀, Sp₁₂, PSp₁₂, SO₁₃, Spin₁₃, SO₁₄, Spin₁₄ and SO₁₄⁻.
+Each selected principal block was absent from the earlier ICC inventories.
+The bounded comparison found **0 unsupported cases, 0 wrong cases and 10
+oracle-coverage gaps**. All ten use the existing rank-general algorithms.
+The [ICC coverage table](icc.md#higher-rank-principal-checks) gives matrix sizes
+and the characteristic branch.
+
+The explicit Julia exporter checks PᵀLP=Ω against an independent relative-Weyl
+character sum before serializing canonical exact Laurent coefficients. Split
+and twisted relative actions have separate caches; matching isogenies share
+factors while retaining their own geometric metadata. Spin indices use the
+existing independent Clifford pullbacks. The four isogeny pairs have equal
+principal matrices and distinct component-group orders.
+
+The reference pin and loaded source hashes are recorded in the fixture. Its
+`referenceBuild` records the existing
+[exact row-transform overlay](https://github.com/darkl/TsChevie/blob/3ca9055ae5619c7f245c60416544089b3889f41b/scripts/oracles/patches/chevie-jl-exact-x-table.patch),
+which leaves the ICCTable solver unchanged. Regenerate with that documented
+reference build; the importer checks its source-file and patch digests:
+
+```sh
+julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/principal-icc-higher.jl > principal-icc-higher.txt
+npm run fixtures:principal-icc -- --from principal-icc-higher.txt
+```
+
+Tests compare every P/L/Ω coefficient, including Laurent exponents and exact
+rational normalization, as well as literal labels and geometric component
+indices. One exact field specialization per input is supplemental. The same
+bounded ten-case replay runs against a fresh installed package. Existing
+fixtures and exhaustive CI coverage remain unchanged.
