@@ -7,10 +7,11 @@ import { auditDocumentation } from './documentation-audit.ts';
 import { repository, run, withInstalledPackage } from './package-consumer.ts';
 import { readPackageManifest } from './PackageManifest.ts';
 
-const source = auditDocumentation(repository, true);
-assert.deepEqual(auditDocumentation(repository), source, 'Build changed public JSDoc or exports');
+/** Compare source and installed hovers, run every documented example and check packaged links. */
+export async function verifyInstalledDocumentation(consumer: string): Promise<void> {
+  const source = auditDocumentation(repository, true);
+  assert.deepEqual(auditDocumentation(repository), source, 'Build changed public JSDoc or exports');
 
-await withInstalledPackage(async (consumer: string) => {
   const installed = join(consumer, 'node_modules/tschevie');
   assert.deepEqual(
     auditDocumentation(installed),
@@ -141,4 +142,8 @@ await withInstalledPackage(async (consumer: string) => {
   console.log(
     `Public documentation passed: ${Object.keys(source.exports).length} entry points, ${source.declarations} declarations, ${source.callables} callable declarations, ${examples} guide examples, ${assertions.length} JSDoc examples, ${links} local links; installed hovers, runtime output and strict types agree`,
   );
-});
+}
+
+if (import.meta.main) {
+  await withInstalledPackage(verifyInstalledDocumentation);
+}

@@ -1,6 +1,8 @@
 import { runInstalledFixtureBatches } from './fixture-consumer.ts';
+import type { FixtureBatch } from './fixture-consumer.ts';
 
-await runInstalledFixtureBatches([
+/** Complete exact fixture batches selected for ordinary push and pull-request checks. */
+export const representativeFixtureBatches: readonly FixtureBatch[] = [
   { name: 'principal-icc-higher', file: 'principal-icc-higher.ts' },
   { name: 'gspin-levi', file: 'gspin-levi-full.ts' },
   { name: 'product-levi', file: 'product-levi-full.ts' },
@@ -178,4 +180,8 @@ await runInstalledFixtureBatches([
     name: 'unitary-characters',
     file: 'unitary-characters-full.ts',
   },
-]);
+];
+
+if (import.meta.main) {
+  await runInstalledFixtureBatches(representativeFixtureBatches);
+}

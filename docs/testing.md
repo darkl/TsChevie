@@ -12,8 +12,17 @@ This builds the package, strictly type-checks tests, fixture helpers and tooling
 emitting JavaScript, audits source and declaration types, runs fast unit
 tests, compares representative complete exact matrices, installs the package
 in a separate consumer, and executes the README and guide examples. CI runs
-this command on Node 26.14.0. Routine tests use committed oracle fixtures;
+this command on Node 26.14.0 with a twelve-minute fast-job deadline. Routine tests use committed oracle fixtures;
 Julia is used by the explicit fixture-generation scripts.
+
+The fast consumer stage, `npm run test:installed:fast`, packs and installs once,
+then checks exports and declarations, every selected exact fixture, and all
+packaged documentation against that same disposable installation. Computational
+smoke and fixture programs retain separate default-heap Node processes, so
+mathematical caches are released between batches. Individual `test:package`,
+`test:fixtures:fast`, and `test:docs` commands each prepare their own fresh
+installation when run separately. The exhaustive schedule and full selection
+are unchanged.
 
 `npm run check:types` checks all tests, fixture verifiers and tooling with strict
 no-emit TypeScript. It also checks Node's erasable syntax and rejects loose types.

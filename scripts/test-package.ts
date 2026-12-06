@@ -1,8 +1,10 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { repository, run, withInstalledPackage } from './package-consumer.ts';
+import type { PackedPackage } from './package-consumer.ts';
 
-await withInstalledPackage(async (consumer, pack) => {
+/** Check installed exports, runtime examples and positive/negative declaration contracts. */
+export async function verifyInstalledPackage(consumer: string, pack: PackedPackage): Promise<void> {
   await writeFile(
     join(consumer, 'smoke.ts'),
     await readFile(join(repository, 'test/package-smoke.ts'), 'utf8'),
@@ -33,4 +35,8 @@ await withInstalledPackage(async (consumer, pack) => {
   console.log(
     `Installed TypeScript declarations passed; ${pack.files.length} packed files, ${pack.size} bytes`,
   );
-});
+}
+
+if (import.meta.main) {
+  await withInstalledPackage(verifyInstalledPackage);
+}
