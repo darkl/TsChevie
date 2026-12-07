@@ -729,3 +729,19 @@ Schur model, retaining Jean Michel & Goetz Pfeiffer (C) 1994–2012 and
 (C) 1998- Gunter Malle and Jean Michel. The exporter records source/dependency
 digests. The [B/C oracle inventory](oracles.md#type-bc-schur-elements) includes
 the separately retained direct zero sentinels and their exact specialization.
+
+## Type-D Hecke character tables
+
+The B-restriction rule, split type-A correction and native D class lifts follow
+MIT Chevie.jl `src/tbl/weyld.jl`, retaining (C) Jean Michel, Frank Luebeck and
+Goetz Pfeiffer 1994–2001. Its A/B and imprimitive dependencies retain the
+notices described above. The exporter records exact hashes of all six source
+files and its coefficient dependency; [the MIT license](../LICENSES/Chevie.jl.txt)
+and [formal notices](../NOTICE) are preserved.
+
+The runtime shares existing pure even-signed metadata and A/B trace recursions.
+It homogenizes the split difference in the actual ordered roots before
+specialization. The [D oracle inventory](oracles.md#type-d-hecke-character-tables)
+records the native split indices and independently pins their two end-parabolic
+orientations. Four direct q=0 entries are preserved as literal reference data;
+the checked trace is the exact specialization of the native generic polynomial.

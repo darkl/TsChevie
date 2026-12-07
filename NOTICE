@@ -96,3 +96,8 @@ Type-B/C Schur-element models and native oracles use the same MIT Chevie.jl
 src/tbl/weylbc.jl and src/tbl/cmplximp.jl with the notices above. The runtime
 implements the generalized-hook formula of Maria Chlouveraki and Nicolas Jacon,
 Schur elements for the Ariki-Koike algebra and applications, Theorem 3.2.
+
+Type-D Hecke character tables and native oracles follow MIT Chevie.jl
+src/tbl/weyld.jl, (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994--2001,
+under LICENSES/Chevie.jl.txt. The runtime reuses the A/B recursions and
+implements the split correction in homogeneous ordered roots.

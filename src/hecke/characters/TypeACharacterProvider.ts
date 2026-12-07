@@ -10,8 +10,8 @@ import type {
   HeckeCharacterValues,
   HeckePartitionParameter,
 } from './HeckeCharacterTypes.js';
-import { brokenStrips, brokenStripWeights } from './BrokenStrips.js';
 import { cachedSchurElements } from './SchurElementCache.js';
+import { typeACharacterValues } from './TypeACharacterValues.js';
 import { typeASchurElement } from './TypeASchurElements.js';
 
 /** CHEVIE's minimal representative: even, then odd zero-based offsets inside cycle blocks. */
@@ -27,45 +27,6 @@ function classWord(partition: readonly number[], frame: readonly number[]): read
     offset += part;
   }
   return Object.freeze(result);
-}
-
-/** Homogeneous q-Murnaghan--Nakayama recursion in the actual ordered roots (a,b). */
-function characterValues(
-  partitions: readonly (readonly number[])[],
-  a: Polynomial,
-  b: Polynomial,
-): HeckeCharacterValues {
-  const cache = new Map<string, Polynomial>();
-  const weight = brokenStripWeights(a, b);
-
-  const entry = (outer: readonly number[], cycles: readonly number[]): Polynomial => {
-    if (cycles.length === 0) {
-      if (outer.length === 0) {
-        return Polynomial.of(1);
-      }
-      return Polynomial.of(0);
-    }
-
-    const key = `${outer.join(',')}|${cycles.join(',')}`;
-    const previous = cache.get(key);
-    if (previous !== undefined) {
-      return previous;
-    }
-
-    let result = Polynomial.of(0);
-    for (const strip of brokenStrips(outer, cycles[0])) {
-      const factor = weight(strip);
-      if (!factor.isZero) {
-        result = result.add(factor.mul(entry(strip.inner, cycles.slice(1))));
-      }
-    }
-    cache.set(key, result);
-    return result;
-  };
-
-  return Object.freeze(
-    partitions.map((row) => Object.freeze(partitions.map((column) => entry(row, column)))),
-  );
 }
 
 /** Select one irreducible type-A chain, retaining the caller's identified root frame. */
@@ -103,7 +64,7 @@ export function typeACharacterProvider(algebra: HeckeAlgebra): HeckeCharacterPro
     values(): HeckeCharacterValues {
       if (values === undefined) {
         const [a, b] = algebra.parameters[0] ?? [Polynomial.of(1), Polynomial.of(-1)];
-        values = characterValues(partitions, a, b);
+        values = typeACharacterValues(partitions, a, b);
       }
       return values;
     },

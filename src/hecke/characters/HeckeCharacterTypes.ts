@@ -22,8 +22,29 @@ export interface HeckeBipartitionParameter {
   readonly bipartition: readonly [readonly number[], readonly number[]];
 }
 
-/** Family-tagged labels; narrow family before reading partition or bipartition. */
-export type HeckeCharacterParameter = HeckePartitionParameter | HeckeBipartitionParameter;
+/** Unordered type-D bipartition, retaining split characters and split conjugacy classes. */
+export interface HeckeEvenSignedParameter {
+  /** D denotes the even signed-permutation convention. */
+  readonly family: 'D';
+  /**
+   * Character components have combined size rank and are ordered by CHEVIE's
+   * partition comparison. Class components give positive/negative cycles,
+   * with an even number of negative cycles.
+   */
+  readonly bipartition: readonly [readonly number[], readonly number[]];
+  /**
+   * Equal character components and all-even positive class types split into
+   * constituents 0 (+) and 1 (-). Split class 0 meets the first-end A parabolic
+   * [0,2,3,...] of the identified D frame; class 1 meets [1,2,3,...].
+   */
+  readonly degeneracy?: 0 | 1;
+}
+
+/** Family-tagged labels; narrow family before reading partitions or split indices. */
+export type HeckeCharacterParameter =
+  | HeckePartitionParameter
+  | HeckeBipartitionParameter
+  | HeckeEvenSignedParameter;
 /** Exact traces: irreducible-character rows and minimal class-word columns. */
 export type HeckeCharacterValues = readonly (readonly MultivariateLaurentPolynomial[])[];
 /** Standard-symmetrizing-trace Schur elements in the character-row order. */

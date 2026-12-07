@@ -1,6 +1,7 @@
 import { runInstalledFixtureBatches } from './fixture-consumer.ts';
 
 await runInstalledFixtureBatches([
+  { name: 'hecke-type-d-characters', file: 'hecke-type-d-characters-full.ts' },
   { name: 'hecke-type-b-schur', file: 'hecke-type-b-schur-full.ts' },
   { name: 'hecke-type-a-schur', file: 'hecke-type-a-schur-full.ts' },
   { name: 'hecke-type-b-characters', file: 'hecke-type-b-characters-full.ts' },

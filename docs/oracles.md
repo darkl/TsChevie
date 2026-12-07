@@ -3162,3 +3162,61 @@ Generation is explicit; routine tests and both installed-fixture entry points
 use committed coefficients without Julia. See the [Schur guide](hecke-schur.md)
 for the normalization and the [provenance record](provenance.md#type-bc-schur-elements)
 for the source and formula references.
+
+## Type-D Hecke character tables
+
+`hecke-type-d-characters.json` records 14 complete native tables: default D₄–D₈,
+general ordered roots in D₄/D₅/D₆, and normalized Laurent, rational, polynomial,
+zero, repeated-root and group-algebra D₄ controls. Tests compare all 17,763
+values and 49,260 exact Laurent terms coefficientwise, together with ordinary
+group values, row/column parameters and labels, native minimal class words,
+centralizers, class sizes and the exact group order.
+
+The source is the pinned MIT Chevie.jl revision recorded in the fixture.
+`sourceFiles` pins `HeckeAlgebras.jl`, `tbl/weyld.jl`, `tbl/weylbc.jl`,
+`tbl/weyla.jl`, `tbl/cmplximp.jl` and `tbl/util.jl`; the coefficient dependency
+has its own version and source digest. The exporter serializes native
+`CharTable(H)` and `CharTable(W)` results independently of the TypeScript
+provider, using `chevie-exact-multivariate-laurent-v1` throughout.
+
+Each parameter records its bipartition and optional `degeneracy: 0 | 1`.
+Equal character components split, as do all-positive classes with even cycle
+parts. Native `+` labels mean index 0; `-` labels mean index 1. Split class 0
+meets the A parabolic `[0,2,3,...]` in the native zero-based D frame. Both
+axes, including every split pair, are compared in literal native order.
+
+### Direct zero-parameter discrepancy
+
+The direct pinned q=0 D₄ call returns `-1/2` on all four entries at rows
+`11+`, `11-` and columns `4+`, `4-`. Its generic polynomial table specializes
+to `(-1,0;0,-1)` on that submatrix; all other entries agree. The fixture keeps
+the complete literal direct output as `nativeDirectValues` and marks
+`specializationOf: "D4-equal"`. The explicit importer extracts the constant
+coefficient from the native generic polynomials for the checked `values`.
+Inventory tests pin all four differences and every remaining direct entry.
+This specialization is independent of the TypeScript character calculation.
+
+The generic split difference for `11+` minus `11-` on `4+` is `-(q+1)`,
+which specializes to `-1`. The public API preserves that polynomial trace.
+The zero case is verified by generic specialization; the four literal direct
+values remain reference-only rather than being counted as matching parity.
+
+### Independent checks and regeneration
+
+Before production changes, the fixture inventory passed and all 20 initial
+public table/label tests failed at the missing D provider. Independent D₄
+checks compare both split-row differences on both split class types and
+orient `2+` by the trivial source on the first-end S₄ parabolic. Exchanging
+ends exchanges the two multiplicities. Additional checks cover zero second
+roots and nonmonomial substitutions of the two-root oracle, reordered D₆
+frames, index errors, frozen metadata and lazy D₁₀ construction.
+
+```sh
+julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/hecke-type-d-characters.jl > hecke-d-characters.txt
+npm run fixtures:hecke-d-characters -- --from hecke-d-characters.txt
+```
+
+Fixture generation is explicit. Ordinary unit tests and both installed-fixture
+entry points use the committed exact data without Julia. The [D guide](hecke.md#type-d-character-tables)
+describes restriction, homogeneous normalization and root-frame conventions;
+[provenance](provenance.md#type-d-hecke-character-tables) records attribution.

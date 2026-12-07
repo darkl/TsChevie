@@ -3687,28 +3687,74 @@ const schema574: JsonSchema = {
     sourceFiles: { optional: false, schema: schema163 },
   },
 };
-const schema575: JsonSchema = { kind: 'literal', value: 'gl-torus' };
-const schema576: JsonSchema = { kind: 'literal', value: 'pgl-torus' };
-const schema577: JsonSchema = { kind: 'literal', value: 'pgl-torus-inverse' };
-const schema578: JsonSchema = { kind: 'literal', value: 'gl-shear' };
-const schema579: JsonSchema = { kind: 'literal', value: 'torus' };
-const schema580: JsonSchema = { kind: 'literal', value: 'torus-inverse' };
-const schema581: JsonSchema = {
+const schema575: JsonSchema = {
+  kind: 'record',
+  fields: {
+    bipartition: { optional: false, schema: schema2 },
+    degeneracy: { optional: true, schema: schema379 },
+  },
+};
+const schema576: JsonSchema = { kind: 'array', element: schema575 };
+const schema577: JsonSchema = {
+  kind: 'record',
+  fields: {
+    cartan: { optional: false, schema: schema2 },
+    centralizers: { optional: false, schema: schema7 },
+    classSizes: { optional: false, schema: schema7 },
+    classWords: { optional: false, schema: schema2 },
+    columnLabels: { optional: false, schema: schema7 },
+    columnParameters: { optional: false, schema: schema576 },
+    family: { optional: false, schema: schema86 },
+    groupValues: { optional: false, schema: schema14 },
+    name: { optional: false, schema: schema3 },
+    nativeDirectValues: { optional: true, schema: schema555 },
+    order: { optional: false, schema: schema3 },
+    parameters: { optional: false, schema: schema532 },
+    rank: { optional: false, schema: schema0 },
+    rowLabels: { optional: false, schema: schema7 },
+    rowParameters: { optional: false, schema: schema576 },
+    specializationOf: { optional: true, schema: schema3 },
+    values: { optional: false, schema: schema532 },
+    variables: { optional: false, schema: schema7 },
+  },
+};
+const schema578: JsonSchema = { kind: 'array', element: schema577 };
+const schema579: JsonSchema = { kind: 'literal', value: 'chevie-hecke-type-d-characters-v1' };
+const schema580: JsonSchema = {
+  kind: 'record',
+  fields: {
+    cases: { optional: false, schema: schema578 },
+    coefficientDependency: { optional: false, schema: schema535 },
+    coefficientSchema: { optional: false, schema: schema3 },
+    conventions: { optional: false, schema: schema3 },
+    generator: { optional: false, schema: schema3 },
+    schema: { optional: false, schema: schema579 },
+    source: { optional: false, schema: schema59 },
+    sourceFiles: { optional: false, schema: schema163 },
+  },
+};
+const schema581: JsonSchema = { kind: 'literal', value: 'gl-torus' };
+const schema582: JsonSchema = { kind: 'literal', value: 'pgl-torus' };
+const schema583: JsonSchema = { kind: 'literal', value: 'pgl-torus-inverse' };
+const schema584: JsonSchema = { kind: 'literal', value: 'gl-shear' };
+const schema585: JsonSchema = { kind: 'literal', value: 'torus' };
+const schema586: JsonSchema = { kind: 'literal', value: 'torus-inverse' };
+const schema587: JsonSchema = {
   kind: 'union',
   alternatives: [
     schema67,
     schema66,
     schema438,
     schema437,
-    schema575,
-    schema576,
-    schema577,
-    schema578,
-    schema579,
-    schema580,
+    schema581,
+    schema582,
+    schema583,
+    schema584,
+    schema585,
+    schema586,
   ],
 };
-const schema582: JsonSchema = {
+const schema588: JsonSchema = {
   kind: 'record',
   fields: {
     componentGroupOrder: { optional: false, schema: schema0 },
@@ -3718,8 +3764,8 @@ const schema582: JsonSchema = {
     partition: { optional: false, schema: schema1 },
   },
 };
-const schema583: JsonSchema = { kind: 'array', element: schema582 };
-const schema584: JsonSchema = {
+const schema589: JsonSchema = { kind: 'array', element: schema588 };
+const schema590: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
@@ -3729,8 +3775,8 @@ const schema584: JsonSchema = {
     classPartitions: { optional: false, schema: schema2 },
     columnNames: { optional: false, schema: schema7 },
     dimBu: { optional: false, schema: schema1 },
-    family: { optional: false, schema: schema581 },
-    geometricClasses: { optional: false, schema: schema583 },
+    family: { optional: false, schema: schema587 },
+    geometricClasses: { optional: false, schema: schema589 },
     levi: { optional: false, schema: schema1 },
     localSystems: { optional: false, schema: schema19 },
     omega: { optional: false, schema: schema17 },
@@ -3746,25 +3792,25 @@ const schema584: JsonSchema = {
     specializations: { optional: false, schema: schema229 },
   },
 };
-const schema585: JsonSchema = { kind: 'array', element: schema584 };
-const schema586: JsonSchema = { kind: 'literal', value: 'chevie-icc-a-v1' };
-const schema587: JsonSchema = {
+const schema591: JsonSchema = { kind: 'array', element: schema590 };
+const schema592: JsonSchema = { kind: 'literal', value: 'chevie-icc-a-v1' };
+const schema593: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema585 },
+    cases: { optional: false, schema: schema591 },
     coefficientBasis: { optional: false, schema: schema7 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema58 },
-    schema: { optional: false, schema: schema586 },
+    schema: { optional: false, schema: schema592 },
     source: { optional: false, schema: schema59 },
     status: { optional: false, schema: schema3 },
   },
 };
-const schema588: JsonSchema = { kind: 'literal', value: 'sp-torus' };
-const schema589: JsonSchema = { kind: 'literal', value: 'csp-shear' };
-const schema590: JsonSchema = { kind: 'literal', value: 'so-reordered' };
-const schema591: JsonSchema = {
+const schema594: JsonSchema = { kind: 'literal', value: 'sp-torus' };
+const schema595: JsonSchema = { kind: 'literal', value: 'csp-shear' };
+const schema596: JsonSchema = { kind: 'literal', value: 'so-reordered' };
+const schema597: JsonSchema = {
   kind: 'union',
   alternatives: [
     schema46,
@@ -3773,12 +3819,12 @@ const schema591: JsonSchema = {
     schema10,
     schema11,
     schema12,
-    schema588,
-    schema589,
-    schema590,
+    schema594,
+    schema595,
+    schema596,
   ],
 };
-const schema592: JsonSchema = {
+const schema598: JsonSchema = {
   kind: 'record',
   fields: {
     componentCharacterNames: { optional: false, schema: schema7 },
@@ -3792,8 +3838,8 @@ const schema592: JsonSchema = {
     sourceElementOrders: { optional: true, schema: schema2 },
   },
 };
-const schema593: JsonSchema = { kind: 'array', element: schema592 };
-const schema594: JsonSchema = {
+const schema599: JsonSchema = { kind: 'array', element: schema598 };
+const schema600: JsonSchema = {
   kind: 'record',
   fields: {
     L: { optional: false, schema: schema17 },
@@ -3815,44 +3861,44 @@ const schema594: JsonSchema = {
     specializations: { optional: false, schema: schema229 },
   },
 };
-const schema595: JsonSchema = { kind: 'array', element: schema594 };
-const schema596: JsonSchema = {
+const schema601: JsonSchema = { kind: 'array', element: schema600 };
+const schema602: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
     characteristic: { optional: false, schema: schema0 },
     classPartitions: { optional: false, schema: schema2 },
     dimension: { optional: false, schema: schema0 },
-    family: { optional: false, schema: schema591 },
-    geometricClasses: { optional: false, schema: schema593 },
+    family: { optional: false, schema: schema597 },
+    geometricClasses: { optional: false, schema: schema599 },
     rootRank: { optional: false, schema: schema0 },
     selection: { optional: false, schema: schema3 },
-    series: { optional: false, schema: schema595 },
+    series: { optional: false, schema: schema601 },
     seriesCount: { optional: false, schema: schema0 },
     simpleCoroots: { optional: false, schema: schema2 },
     simpleRoots: { optional: false, schema: schema2 },
     sourceCharacteristic: { optional: false, schema: schema0 },
   },
 };
-const schema597: JsonSchema = { kind: 'array', element: schema596 };
-const schema598: JsonSchema = { kind: 'literal', value: 'chevie-icc-bc-v1' };
-const schema599: JsonSchema = {
+const schema603: JsonSchema = { kind: 'array', element: schema602 };
+const schema604: JsonSchema = { kind: 'literal', value: 'chevie-icc-bc-v1' };
+const schema605: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema597 },
+    cases: { optional: false, schema: schema603 },
     coefficientBasis: { optional: false, schema: schema7 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema58 },
-    schema: { optional: false, schema: schema598 },
+    schema: { optional: false, schema: schema604 },
     source: { optional: false, schema: schema59 },
     status: { optional: false, schema: schema3 },
   },
 };
-const schema600: JsonSchema = { kind: 'literal', value: 'gspin-inverse' };
-const schema601: JsonSchema = { kind: 'literal', value: 'halfspin-torus' };
-const schema602: JsonSchema = { kind: 'literal', value: 'cso-shear' };
-const schema603: JsonSchema = {
+const schema606: JsonSchema = { kind: 'literal', value: 'gspin-inverse' };
+const schema607: JsonSchema = { kind: 'literal', value: 'halfspin-torus' };
+const schema608: JsonSchema = { kind: 'literal', value: 'cso-shear' };
+const schema609: JsonSchema = {
   kind: 'union',
   alternatives: [
     schema46,
@@ -3862,14 +3908,14 @@ const schema603: JsonSchema = {
     schema69,
     schema375,
     schema71,
-    schema600,
+    schema606,
     schema28,
-    schema601,
-    schema590,
-    schema602,
+    schema607,
+    schema596,
+    schema608,
   ],
 };
-const schema604: JsonSchema = {
+const schema610: JsonSchema = {
   kind: 'record',
   fields: {
     centralCharacter: { optional: false, schema: schema21 },
@@ -3877,28 +3923,28 @@ const schema604: JsonSchema = {
     relativeCartan: { optional: false, schema: schema2 },
   },
 };
-const schema605: JsonSchema = { kind: 'array', element: schema604 };
-const schema606: JsonSchema = {
+const schema611: JsonSchema = { kind: 'array', element: schema610 };
+const schema612: JsonSchema = {
   kind: 'record',
   fields: {
     componentGroupOrders: { optional: false, schema: schema1 },
-    series: { optional: false, schema: schema605 },
+    series: { optional: false, schema: schema611 },
     status: { optional: false, schema: schema3 },
   },
 };
-const schema607: JsonSchema = {
+const schema613: JsonSchema = {
   kind: 'record',
   fields: {
     basis: { optional: false, schema: schema2 },
     inverseBasis: { optional: false, schema: schema2 },
-    referenceOnlyNative: { optional: false, schema: schema606 },
+    referenceOnlyNative: { optional: false, schema: schema612 },
     sourceSimpleCoroots: { optional: false, schema: schema2 },
     sourceSimpleRoots: { optional: false, schema: schema2 },
     sourceToInputRoots: { optional: false, schema: schema1 },
     status: { optional: false, schema: schema3 },
   },
 };
-const schema608: JsonSchema = {
+const schema614: JsonSchema = {
   kind: 'record',
   fields: {
     L: { optional: false, schema: schema17 },
@@ -3921,45 +3967,45 @@ const schema608: JsonSchema = {
     specializations: { optional: false, schema: schema229 },
   },
 };
-const schema609: JsonSchema = { kind: 'array', element: schema608 };
-const schema610: JsonSchema = {
+const schema615: JsonSchema = { kind: 'array', element: schema614 };
+const schema616: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
     characteristic: { optional: false, schema: schema0 },
     classPartitions: { optional: false, schema: schema2 },
     constructorField: { optional: false, schema: schema0 },
-    family: { optional: false, schema: schema603 },
+    family: { optional: false, schema: schema609 },
     fieldBranch: { optional: false, schema: schema75 },
-    geometricClasses: { optional: false, schema: schema593 },
+    geometricClasses: { optional: false, schema: schema599 },
     orientation: { optional: false, schema: schema379 },
     rank: { optional: false, schema: schema0 },
     rootRank: { optional: false, schema: schema0 },
-    rootTransport: { optional: true, schema: schema607 },
+    rootTransport: { optional: true, schema: schema613 },
     selection: { optional: false, schema: schema3 },
-    series: { optional: false, schema: schema609 },
+    series: { optional: false, schema: schema615 },
     seriesCount: { optional: false, schema: schema0 },
     simpleCoroots: { optional: false, schema: schema2 },
     simpleRoots: { optional: false, schema: schema2 },
     sourceCharacteristic: { optional: false, schema: schema0 },
   },
 };
-const schema611: JsonSchema = { kind: 'array', element: schema610 };
-const schema612: JsonSchema = { kind: 'literal', value: 'chevie-icc-d-v1' };
-const schema613: JsonSchema = {
+const schema617: JsonSchema = { kind: 'array', element: schema616 };
+const schema618: JsonSchema = { kind: 'literal', value: 'chevie-icc-d-v1' };
+const schema619: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema611 },
+    cases: { optional: false, schema: schema617 },
     coefficientBasis: { optional: false, schema: schema7 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema58 },
-    schema: { optional: false, schema: schema612 },
+    schema: { optional: false, schema: schema618 },
     source: { optional: false, schema: schema59 },
     status: { optional: false, schema: schema3 },
   },
 };
-const schema614: JsonSchema = {
+const schema620: JsonSchema = {
   kind: 'record',
   fields: {
     cartan: { optional: false, schema: schema2 },
@@ -3967,7 +4013,7 @@ const schema614: JsonSchema = {
     twiceCoweights: { optional: false, schema: schema2 },
   },
 };
-const schema615: JsonSchema = {
+const schema621: JsonSchema = {
   kind: 'record',
   fields: {
     baseComponentGroupOrder: { optional: false, schema: schema0 },
@@ -3984,15 +4030,15 @@ const schema615: JsonSchema = {
     weightedDynkin: { optional: false, schema: schema1 },
   },
 };
-const schema616: JsonSchema = { kind: 'array', element: schema615 };
-const schema617: JsonSchema = {
+const schema622: JsonSchema = { kind: 'array', element: schema621 };
+const schema623: JsonSchema = {
   kind: 'record',
   fields: {
     error: { optional: false, schema: schema3 },
     status: { optional: false, schema: schema3 },
   },
 };
-const schema618: JsonSchema = {
+const schema624: JsonSchema = {
   kind: 'record',
   fields: {
     certificate: { optional: false, schema: schema3 },
@@ -4003,7 +4049,7 @@ const schema618: JsonSchema = {
     sourceToGeometricClasses: { optional: false, schema: schema1 },
   },
 };
-const schema619: JsonSchema = {
+const schema625: JsonSchema = {
   kind: 'record',
   fields: {
     L: { optional: false, schema: schema17 },
@@ -4029,7 +4075,7 @@ const schema619: JsonSchema = {
     specializations: { optional: false, schema: schema229 },
   },
 };
-const schema620: JsonSchema = {
+const schema626: JsonSchema = {
   kind: 'record',
   fields: {
     L: { optional: false, schema: schema17 },
@@ -4054,12 +4100,12 @@ const schema620: JsonSchema = {
     specializations: { optional: false, schema: schema229 },
   },
 };
-const schema621: JsonSchema = { kind: 'tuple', elements: [schema619, schema620] };
-const schema622: JsonSchema = {
+const schema627: JsonSchema = { kind: 'tuple', elements: [schema625, schema626] };
+const schema628: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
-    centerTransport: { optional: false, schema: schema614 },
+    centerTransport: { optional: false, schema: schema620 },
     centralKernel: { optional: false, schema: schema413 },
     characteristic: { optional: false, schema: schema0 },
     classPartitions: { optional: false, schema: schema2 },
@@ -4067,14 +4113,14 @@ const schema622: JsonSchema = {
     dimension: { optional: false, schema: schema0 },
     family: { optional: false, schema: schema71 },
     fieldBranch: { optional: false, schema: schema75 },
-    geometricClasses: { optional: false, schema: schema616 },
-    nativeICC: { optional: false, schema: schema617 },
+    geometricClasses: { optional: false, schema: schema622 },
+    nativeICC: { optional: false, schema: schema623 },
     orientation: { optional: false, schema: schema379 },
     rank: { optional: false, schema: schema0 },
-    rootFrameTransport: { optional: false, schema: schema618 },
+    rootFrameTransport: { optional: false, schema: schema624 },
     rootRank: { optional: false, schema: schema0 },
     selection: { optional: false, schema: schema3 },
-    series: { optional: false, schema: schema621 },
+    series: { optional: false, schema: schema627 },
     seriesCount: { optional: false, schema: schema0 },
     simpleCoroots: { optional: false, schema: schema2 },
     simplePermutation: { optional: false, schema: schema1 },
@@ -4083,43 +4129,43 @@ const schema622: JsonSchema = {
     twisted: { optional: false, schema: schema293 },
   },
 };
-const schema623: JsonSchema = { kind: 'array', element: schema622 };
-const schema624: JsonSchema = { kind: 'literal', value: 'chevie-icc-half-spin-twisted-v1' };
-const schema625: JsonSchema = {
+const schema629: JsonSchema = { kind: 'array', element: schema628 };
+const schema630: JsonSchema = { kind: 'literal', value: 'chevie-icc-half-spin-twisted-v1' };
+const schema631: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema623 },
+    cases: { optional: false, schema: schema629 },
     coefficientBasis: { optional: false, schema: schema7 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema58 },
-    schema: { optional: false, schema: schema624 },
+    schema: { optional: false, schema: schema630 },
     source: { optional: false, schema: schema59 },
     status: { optional: false, schema: schema3 },
   },
 };
-const schema626: JsonSchema = { kind: 'literal', value: 'sl-torus' };
-const schema627: JsonSchema = { kind: 'literal', value: 'slmod-torus' };
-const schema628: JsonSchema = { kind: 'literal', value: 'sl-torus-inverse' };
-const schema629: JsonSchema = { kind: 'literal', value: 'sl-shear' };
-const schema630: JsonSchema = { kind: 'literal', value: 'slmod-shear' };
-const schema631: JsonSchema = { kind: 'literal', value: 'sl-roots-reordered' };
-const schema632: JsonSchema = {
+const schema632: JsonSchema = { kind: 'literal', value: 'sl-torus' };
+const schema633: JsonSchema = { kind: 'literal', value: 'slmod-torus' };
+const schema634: JsonSchema = { kind: 'literal', value: 'sl-torus-inverse' };
+const schema635: JsonSchema = { kind: 'literal', value: 'sl-shear' };
+const schema636: JsonSchema = { kind: 'literal', value: 'slmod-shear' };
+const schema637: JsonSchema = { kind: 'literal', value: 'sl-roots-reordered' };
+const schema638: JsonSchema = {
   kind: 'union',
   alternatives: [
     schema65,
     schema437,
     schema67,
     schema66,
-    schema626,
-    schema627,
-    schema628,
-    schema629,
-    schema630,
-    schema631,
+    schema632,
+    schema633,
+    schema634,
+    schema635,
+    schema636,
+    schema637,
   ],
 };
-const schema633: JsonSchema = {
+const schema639: JsonSchema = {
   kind: 'record',
   fields: {
     L: { optional: false, schema: schema17 },
@@ -4140,42 +4186,42 @@ const schema633: JsonSchema = {
     specializations: { optional: false, schema: schema229 },
   },
 };
-const schema634: JsonSchema = { kind: 'array', element: schema633 };
-const schema635: JsonSchema = {
+const schema640: JsonSchema = { kind: 'array', element: schema639 };
+const schema641: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
     characteristic: { optional: false, schema: schema0 },
     classPartitions: { optional: false, schema: schema2 },
     componentCharacterNames: { optional: false, schema: schema14 },
-    family: { optional: false, schema: schema632 },
-    geometricClasses: { optional: false, schema: schema583 },
+    family: { optional: false, schema: schema638 },
+    geometricClasses: { optional: false, schema: schema589 },
     parameters: { optional: false, schema: schema1 },
     rootRank: { optional: false, schema: schema0 },
     selection: { optional: false, schema: schema3 },
-    series: { optional: false, schema: schema634 },
+    series: { optional: false, schema: schema640 },
     seriesCount: { optional: false, schema: schema0 },
     simpleCoroots: { optional: false, schema: schema2 },
     simpleRoots: { optional: false, schema: schema2 },
     sourceCharacteristic: { optional: false, schema: schema0 },
   },
 };
-const schema636: JsonSchema = { kind: 'array', element: schema635 };
-const schema637: JsonSchema = { kind: 'literal', value: 'chevie-icc-split-a-center-v1' };
-const schema638: JsonSchema = {
+const schema642: JsonSchema = { kind: 'array', element: schema641 };
+const schema643: JsonSchema = { kind: 'literal', value: 'chevie-icc-split-a-center-v1' };
+const schema644: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema636 },
+    cases: { optional: false, schema: schema642 },
     coefficientBasis: { optional: false, schema: schema7 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema58 },
-    schema: { optional: false, schema: schema637 },
+    schema: { optional: false, schema: schema643 },
     source: { optional: false, schema: schema59 },
     status: { optional: false, schema: schema3 },
   },
 };
-const schema639: JsonSchema = {
+const schema645: JsonSchema = {
   kind: 'record',
   fields: {
     characterCentralValues: { optional: false, schema: schema2 },
@@ -4191,15 +4237,15 @@ const schema639: JsonSchema = {
     retainedCharacters: { optional: false, schema: schema1 },
   },
 };
-const schema640: JsonSchema = { kind: 'array', element: schema639 };
-const schema641: JsonSchema = {
+const schema646: JsonSchema = { kind: 'array', element: schema645 };
+const schema647: JsonSchema = {
   kind: 'record',
   fields: {
     centerGeneratorImages: { optional: false, schema: schema2 },
-    classes: { optional: false, schema: schema640 },
+    classes: { optional: false, schema: schema646 },
   },
 };
-const schema642: JsonSchema = {
+const schema648: JsonSchema = {
   kind: 'record',
   fields: {
     L: { optional: false, schema: schema17 },
@@ -4223,23 +4269,23 @@ const schema642: JsonSchema = {
     specializations: { optional: false, schema: schema229 },
   },
 };
-const schema643: JsonSchema = { kind: 'array', element: schema642 };
-const schema644: JsonSchema = {
+const schema649: JsonSchema = { kind: 'array', element: schema648 };
+const schema650: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
     characteristic: { optional: false, schema: schema0 },
     classPartitions: { optional: false, schema: schema2 },
-    componentDescent: { optional: true, schema: schema641 },
+    componentDescent: { optional: true, schema: schema647 },
     constructorField: { optional: false, schema: schema0 },
     family: { optional: false, schema: schema483 },
     fieldBranch: { optional: false, schema: schema22 },
-    geometricClasses: { optional: false, schema: schema593 },
+    geometricClasses: { optional: false, schema: schema599 },
     orientation: { optional: false, schema: schema379 },
     rank: { optional: false, schema: schema0 },
     rootRank: { optional: false, schema: schema0 },
     selection: { optional: false, schema: schema3 },
-    series: { optional: false, schema: schema643 },
+    series: { optional: false, schema: schema649 },
     seriesCount: { optional: false, schema: schema0 },
     simpleCoroots: { optional: false, schema: schema2 },
     simplePermutation: { optional: false, schema: schema1 },
@@ -4247,23 +4293,23 @@ const schema644: JsonSchema = {
     sourceCharacteristic: { optional: false, schema: schema0 },
   },
 };
-const schema645: JsonSchema = { kind: 'array', element: schema644 };
-const schema646: JsonSchema = { kind: 'literal', value: 'chevie-icc-triality-v1' };
-const schema647: JsonSchema = {
+const schema651: JsonSchema = { kind: 'array', element: schema650 };
+const schema652: JsonSchema = { kind: 'literal', value: 'chevie-icc-triality-v1' };
+const schema653: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema645 },
+    cases: { optional: false, schema: schema651 },
     coefficientBasis: { optional: false, schema: schema7 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema58 },
-    schema: { optional: false, schema: schema646 },
+    schema: { optional: false, schema: schema652 },
     source: { optional: false, schema: schema59 },
     status: { optional: false, schema: schema3 },
   },
 };
-const schema648: JsonSchema = { kind: 'literal', value: 'gspin-inverse-' };
-const schema649: JsonSchema = {
+const schema654: JsonSchema = { kind: 'literal', value: 'gspin-inverse-' };
+const schema655: JsonSchema = {
   kind: 'union',
   alternatives: [
     schema123,
@@ -4273,10 +4319,10 @@ const schema649: JsonSchema = {
     schema168,
     schema376,
     schema505,
-    schema648,
+    schema654,
   ],
 };
-const schema650: JsonSchema = {
+const schema656: JsonSchema = {
   kind: 'record',
   fields: {
     componentCharacterNames: { optional: false, schema: schema7 },
@@ -4289,8 +4335,8 @@ const schema650: JsonSchema = {
     sourceElementOrders: { optional: true, schema: schema2 },
   },
 };
-const schema651: JsonSchema = { kind: 'array', element: schema650 };
-const schema652: JsonSchema = {
+const schema657: JsonSchema = { kind: 'array', element: schema656 };
+const schema658: JsonSchema = {
   kind: 'record',
   fields: {
     L: { optional: false, schema: schema17 },
@@ -4314,68 +4360,68 @@ const schema652: JsonSchema = {
     specializations: { optional: false, schema: schema229 },
   },
 };
-const schema653: JsonSchema = { kind: 'array', element: schema652 };
-const schema654: JsonSchema = {
+const schema659: JsonSchema = { kind: 'array', element: schema658 };
+const schema660: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
     characteristic: { optional: false, schema: schema0 },
     classPartitions: { optional: false, schema: schema2 },
     constructorField: { optional: false, schema: schema0 },
-    family: { optional: false, schema: schema649 },
+    family: { optional: false, schema: schema655 },
     fieldBranch: { optional: false, schema: schema75 },
-    geometricClasses: { optional: false, schema: schema651 },
+    geometricClasses: { optional: false, schema: schema657 },
     rank: { optional: false, schema: schema0 },
     rootRank: { optional: false, schema: schema0 },
     selection: { optional: false, schema: schema3 },
-    series: { optional: false, schema: schema653 },
+    series: { optional: false, schema: schema659 },
     seriesCount: { optional: false, schema: schema0 },
     simpleCoroots: { optional: false, schema: schema2 },
     simpleRoots: { optional: false, schema: schema2 },
     sourceCharacteristic: { optional: false, schema: schema0 },
   },
 };
-const schema655: JsonSchema = { kind: 'array', element: schema654 };
-const schema656: JsonSchema = { kind: 'literal', value: 'chevie-icc-twisted-d-v1' };
-const schema657: JsonSchema = {
+const schema661: JsonSchema = { kind: 'array', element: schema660 };
+const schema662: JsonSchema = { kind: 'literal', value: 'chevie-icc-twisted-d-v1' };
+const schema663: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema655 },
+    cases: { optional: false, schema: schema661 },
     coefficientBasis: { optional: false, schema: schema7 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema58 },
-    schema: { optional: false, schema: schema656 },
+    schema: { optional: false, schema: schema662 },
     source: { optional: false, schema: schema59 },
     status: { optional: false, schema: schema3 },
   },
 };
-const schema658: JsonSchema = { kind: 'literal', value: 'u' };
-const schema659: JsonSchema = { kind: 'literal', value: 'su' };
-const schema660: JsonSchema = { kind: 'literal', value: 'psu' };
-const schema661: JsonSchema = { kind: 'literal', value: 'sumod' };
-const schema662: JsonSchema = { kind: 'literal', value: 'su-shear' };
-const schema663: JsonSchema = { kind: 'literal', value: 'sumod-shear' };
-const schema664: JsonSchema = { kind: 'literal', value: 'su-torus' };
-const schema665: JsonSchema = { kind: 'literal', value: 'su-torus-central-inverse' };
-const schema666: JsonSchema = { kind: 'literal', value: 'sumod-torus' };
-const schema667: JsonSchema = { kind: 'literal', value: 'su-roots-reordered' };
-const schema668: JsonSchema = {
+const schema664: JsonSchema = { kind: 'literal', value: 'u' };
+const schema665: JsonSchema = { kind: 'literal', value: 'su' };
+const schema666: JsonSchema = { kind: 'literal', value: 'psu' };
+const schema667: JsonSchema = { kind: 'literal', value: 'sumod' };
+const schema668: JsonSchema = { kind: 'literal', value: 'su-shear' };
+const schema669: JsonSchema = { kind: 'literal', value: 'sumod-shear' };
+const schema670: JsonSchema = { kind: 'literal', value: 'su-torus' };
+const schema671: JsonSchema = { kind: 'literal', value: 'su-torus-central-inverse' };
+const schema672: JsonSchema = { kind: 'literal', value: 'sumod-torus' };
+const schema673: JsonSchema = { kind: 'literal', value: 'su-roots-reordered' };
+const schema674: JsonSchema = {
   kind: 'union',
   alternatives: [
-    schema658,
-    schema659,
-    schema660,
-    schema661,
-    schema662,
-    schema663,
     schema664,
     schema665,
     schema666,
     schema667,
+    schema668,
+    schema669,
+    schema670,
+    schema671,
+    schema672,
+    schema673,
   ],
 };
-const schema669: JsonSchema = {
+const schema675: JsonSchema = {
   kind: 'record',
   fields: {
     L: { optional: false, schema: schema17 },
@@ -4402,8 +4448,8 @@ const schema669: JsonSchema = {
     specializations: { optional: false, schema: schema229 },
   },
 };
-const schema670: JsonSchema = { kind: 'array', element: schema669 };
-const schema671: JsonSchema = {
+const schema676: JsonSchema = { kind: 'array', element: schema675 };
+const schema677: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
@@ -4412,37 +4458,37 @@ const schema671: JsonSchema = {
     constructorField: { optional: false, schema: schema0 },
     effectiveComponentCharacterNames: { optional: false, schema: schema14 },
     effectiveComponentOrders: { optional: false, schema: schema1 },
-    family: { optional: false, schema: schema668 },
+    family: { optional: false, schema: schema674 },
     fieldBranch: { optional: false, schema: schema75 },
-    geometricClasses: { optional: false, schema: schema583 },
+    geometricClasses: { optional: false, schema: schema589 },
     geometricComponentCharacterNames: { optional: false, schema: schema14 },
     parameters: { optional: false, schema: schema1 },
     rootFrobenius: { optional: false, schema: schema1 },
     rootRank: { optional: false, schema: schema0 },
     selection: { optional: false, schema: schema3 },
-    series: { optional: false, schema: schema670 },
+    series: { optional: false, schema: schema676 },
     seriesCount: { optional: false, schema: schema0 },
     simpleCoroots: { optional: false, schema: schema2 },
     simpleRoots: { optional: false, schema: schema2 },
     sourceCharacteristic: { optional: false, schema: schema0 },
   },
 };
-const schema672: JsonSchema = { kind: 'array', element: schema671 };
-const schema673: JsonSchema = { kind: 'literal', value: 'chevie-icc-unitary-a-v1' };
-const schema674: JsonSchema = {
+const schema678: JsonSchema = { kind: 'array', element: schema677 };
+const schema679: JsonSchema = { kind: 'literal', value: 'chevie-icc-unitary-a-v1' };
+const schema680: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema672 },
+    cases: { optional: false, schema: schema678 },
     coefficientBasis: { optional: false, schema: schema7 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema58 },
-    schema: { optional: false, schema: schema673 },
+    schema: { optional: false, schema: schema679 },
     source: { optional: false, schema: schema59 },
     status: { optional: false, schema: schema3 },
   },
 };
-const schema675: JsonSchema = {
+const schema681: JsonSchema = {
   kind: 'record',
   fields: {
     blockRoots: { optional: false, schema: schema2 },
@@ -4471,22 +4517,22 @@ const schema675: JsonSchema = {
     twistWord: { optional: false, schema: schema1 },
   },
 };
-const schema676: JsonSchema = { kind: 'array', element: schema675 };
-const schema677: JsonSchema = { kind: 'literal', value: 'chevie-lusztig-a-v1' };
-const schema678: JsonSchema = {
+const schema682: JsonSchema = { kind: 'array', element: schema681 };
+const schema683: JsonSchema = { kind: 'literal', value: 'chevie-lusztig-a-v1' };
+const schema684: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema676 },
+    cases: { optional: false, schema: schema682 },
     coefficientDomain: { optional: false, schema: schema57 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema58 },
-    schema: { optional: false, schema: schema677 },
+    schema: { optional: false, schema: schema683 },
     source: { optional: false, schema: schema59 },
     sourceFiles: { optional: false, schema: schema163 },
   },
 };
-const schema679: JsonSchema = {
+const schema685: JsonSchema = {
   kind: 'record',
   fields: {
     blocks: { optional: false, schema: schema1 },
@@ -4495,12 +4541,12 @@ const schema679: JsonSchema = {
     unitary: { optional: true, schema: schema293 },
   },
 };
-const schema680: JsonSchema = { kind: 'array', element: schema679 };
-const schema681: JsonSchema = {
+const schema686: JsonSchema = { kind: 'array', element: schema685 };
+const schema687: JsonSchema = {
   kind: 'union',
   alternatives: [schema10, schema68, schema9, schema11, schema12, schema46],
 };
-const schema682: JsonSchema = {
+const schema688: JsonSchema = {
   kind: 'record',
   fields: {
     A: { optional: false, schema: schema0 },
@@ -4508,8 +4554,8 @@ const schema682: JsonSchema = {
     frobeniusEigenvalue: { optional: false, schema: schema20 },
   },
 };
-const schema683: JsonSchema = { kind: 'array', element: schema682 };
-const schema684: JsonSchema = {
+const schema689: JsonSchema = { kind: 'array', element: schema688 };
+const schema690: JsonSchema = {
   kind: 'record',
   fields: {
     blockRoots: { optional: false, schema: schema2 },
@@ -4520,17 +4566,17 @@ const schema684: JsonSchema = {
     comparisonScalars: { optional: false, schema: schema7 },
     degreeIndex: { optional: false, schema: schema5 },
     factorCharacters: { optional: false, schema: schema449 },
-    factors: { optional: false, schema: schema680 },
-    family: { optional: false, schema: schema681 },
+    factors: { optional: false, schema: schema686 },
+    family: { optional: false, schema: schema687 },
     groupCharacters: { optional: false, schema: schema452 },
-    groupMetadata: { optional: false, schema: schema683 },
+    groupMetadata: { optional: false, schema: schema689 },
     inducedDegrees: { optional: false, schema: schema6 },
     induction: { optional: false, schema: schema17 },
     leviCoroots: { optional: false, schema: schema2 },
     leviDegrees: { optional: false, schema: schema6 },
     leviFakeDegrees: { optional: false, schema: schema6 },
     leviFrobenius: { optional: false, schema: schema2 },
-    leviMetadata: { optional: false, schema: schema683 },
+    leviMetadata: { optional: false, schema: schema689 },
     leviParameters: { optional: false, schema: schema454 },
     leviRoots: { optional: false, schema: schema2 },
     leviSimpleRoots: { optional: false, schema: schema1 },
@@ -4545,23 +4591,23 @@ const schema684: JsonSchema = {
     twistWord: { optional: false, schema: schema1 },
   },
 };
-const schema685: JsonSchema = { kind: 'array', element: schema684 };
-const schema686: JsonSchema = { kind: 'literal', value: 'chevie-lusztig-bc-v1' };
-const schema687: JsonSchema = {
+const schema691: JsonSchema = { kind: 'array', element: schema690 };
+const schema692: JsonSchema = { kind: 'literal', value: 'chevie-lusztig-bc-v1' };
+const schema693: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema685 },
+    cases: { optional: false, schema: schema691 },
     coefficientDomain: { optional: false, schema: schema57 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema58 },
-    schema: { optional: false, schema: schema686 },
+    schema: { optional: false, schema: schema692 },
     source: { optional: false, schema: schema59 },
     sourceFiles: { optional: false, schema: schema163 },
   },
 };
-const schema688: JsonSchema = { kind: 'union', alternatives: [schema319, schema381] };
-const schema689: JsonSchema = {
+const schema694: JsonSchema = { kind: 'union', alternatives: [schema319, schema381] };
+const schema695: JsonSchema = {
   kind: 'record',
   fields: {
     A: { optional: false, schema: schema0 },
@@ -4569,18 +4615,18 @@ const schema689: JsonSchema = {
     degree: { optional: false, schema: schema5 },
     fakeDegree: { optional: false, schema: schema5 },
     name: { optional: false, schema: schema3 },
-    parameter: { optional: false, schema: schema688 },
+    parameter: { optional: false, schema: schema694 },
   },
 };
-const schema690: JsonSchema = { kind: 'array', element: schema689 };
-const schema691: JsonSchema = { kind: 'array', element: schema690 };
-const schema692: JsonSchema = {
+const schema696: JsonSchema = { kind: 'array', element: schema695 };
+const schema697: JsonSchema = { kind: 'array', element: schema696 };
+const schema698: JsonSchema = {
   kind: 'union',
   alternatives: [schema68, schema9, schema71, schema46, schema70, schema69],
 };
-const schema693: JsonSchema = { kind: 'array', element: schema688 };
-const schema694: JsonSchema = { kind: 'array', element: schema693 };
-const schema695: JsonSchema = {
+const schema699: JsonSchema = { kind: 'array', element: schema694 };
+const schema700: JsonSchema = { kind: 'array', element: schema699 };
+const schema701: JsonSchema = {
   kind: 'record',
   fields: {
     blockRoots: { optional: false, schema: schema2 },
@@ -4592,25 +4638,25 @@ const schema695: JsonSchema = {
     classicalTwisted: { optional: false, schema: schema8 },
     comparisonScalars: { optional: false, schema: schema7 },
     degreeIndex: { optional: false, schema: schema5 },
-    factorCharacters: { optional: false, schema: schema691 },
-    factors: { optional: false, schema: schema680 },
-    family: { optional: false, schema: schema692 },
+    factorCharacters: { optional: false, schema: schema697 },
+    factors: { optional: false, schema: schema686 },
+    family: { optional: false, schema: schema698 },
     forkOrientation: { optional: false, schema: schema0 },
     groupCharacters: { optional: false, schema: schema467 },
-    groupMetadata: { optional: false, schema: schema683 },
+    groupMetadata: { optional: false, schema: schema689 },
     inducedDegrees: { optional: false, schema: schema6 },
     induction: { optional: false, schema: schema17 },
     leviCoroots: { optional: false, schema: schema2 },
     leviDegrees: { optional: false, schema: schema6 },
     leviFakeDegrees: { optional: false, schema: schema6 },
     leviFrobenius: { optional: false, schema: schema2 },
-    leviMetadata: { optional: false, schema: schema683 },
-    leviParameters: { optional: false, schema: schema694 },
+    leviMetadata: { optional: false, schema: schema689 },
+    leviParameters: { optional: false, schema: schema700 },
     leviRoots: { optional: false, schema: schema2 },
     leviSimpleRoots: { optional: false, schema: schema1 },
     nativeInduction: { optional: false, schema: schema17 },
     nativeLeviNames: { optional: false, schema: schema7 },
-    nativeLeviParameters: { optional: false, schema: schema694 },
+    nativeLeviParameters: { optional: false, schema: schema700 },
     nativeSourceCharacterAction: { optional: false, schema: schema1 },
     nativeTargetCharacterOrder: { optional: false, schema: schema1 },
     orientation: { optional: false, schema: schema379 },
@@ -4624,23 +4670,23 @@ const schema695: JsonSchema = {
     twistWord: { optional: false, schema: schema1 },
   },
 };
-const schema696: JsonSchema = { kind: 'array', element: schema695 };
-const schema697: JsonSchema = { kind: 'literal', value: 'chevie-lusztig-d-v1' };
-const schema698: JsonSchema = {
+const schema702: JsonSchema = { kind: 'array', element: schema701 };
+const schema703: JsonSchema = { kind: 'literal', value: 'chevie-lusztig-d-v1' };
+const schema704: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema696 },
+    cases: { optional: false, schema: schema702 },
     coefficientDomain: { optional: false, schema: schema57 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema58 },
-    schema: { optional: false, schema: schema697 },
+    schema: { optional: false, schema: schema703 },
     source: { optional: false, schema: schema59 },
     sourceFiles: { optional: false, schema: schema163 },
   },
 };
-const schema699: JsonSchema = { kind: 'literal', value: 'a2-split' };
-const schema700: JsonSchema = {
+const schema705: JsonSchema = { kind: 'literal', value: 'a2-split' };
+const schema706: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
@@ -4654,7 +4700,7 @@ const schema700: JsonSchema = {
     groupCharacters: { optional: false, schema: schema485 },
     inducedDegrees: { optional: false, schema: schema6 },
     induction: { optional: false, schema: schema17 },
-    kind: { optional: false, schema: schema699 },
+    kind: { optional: false, schema: schema705 },
     leviCoroots: { optional: false, schema: schema2 },
     leviDegrees: { optional: false, schema: schema6 },
     leviFakeDegrees: { optional: false, schema: schema6 },
@@ -4675,7 +4721,7 @@ const schema700: JsonSchema = {
     within: { optional: false, schema: schema330 },
   },
 };
-const schema701: JsonSchema = {
+const schema707: JsonSchema = {
   kind: 'record',
   fields: {
     blocks: { optional: false, schema: schema1 },
@@ -4684,9 +4730,9 @@ const schema701: JsonSchema = {
     unitary: { optional: false, schema: schema293 },
   },
 };
-const schema702: JsonSchema = { kind: 'array', element: schema701 };
-const schema703: JsonSchema = { kind: 'literal', value: 'a2-unitary' };
-const schema704: JsonSchema = {
+const schema708: JsonSchema = { kind: 'array', element: schema707 };
+const schema709: JsonSchema = { kind: 'literal', value: 'a2-unitary' };
+const schema710: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
@@ -4695,12 +4741,12 @@ const schema704: JsonSchema = {
     comparisonScalars: { optional: false, schema: schema7 },
     degreeIndex: { optional: false, schema: schema5 },
     factorCharacters: { optional: false, schema: schema477 },
-    factors: { optional: false, schema: schema702 },
+    factors: { optional: false, schema: schema708 },
     family: { optional: false, schema: schema483 },
     groupCharacters: { optional: false, schema: schema485 },
     inducedDegrees: { optional: false, schema: schema6 },
     induction: { optional: false, schema: schema17 },
-    kind: { optional: false, schema: schema703 },
+    kind: { optional: false, schema: schema709 },
     leviCoroots: { optional: false, schema: schema2 },
     leviDegrees: { optional: false, schema: schema6 },
     leviFakeDegrees: { optional: false, schema: schema6 },
@@ -4721,23 +4767,23 @@ const schema704: JsonSchema = {
     within: { optional: false, schema: schema330 },
   },
 };
-const schema705: JsonSchema = { kind: 'union', alternatives: [schema700, schema704] };
-const schema706: JsonSchema = { kind: 'array', element: schema705 };
-const schema707: JsonSchema = { kind: 'literal', value: 'chevie-lusztig-triality-a2-v1' };
-const schema708: JsonSchema = {
+const schema711: JsonSchema = { kind: 'union', alternatives: [schema706, schema710] };
+const schema712: JsonSchema = { kind: 'array', element: schema711 };
+const schema713: JsonSchema = { kind: 'literal', value: 'chevie-lusztig-triality-a2-v1' };
+const schema714: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema706 },
+    cases: { optional: false, schema: schema712 },
     coefficientDomain: { optional: false, schema: schema57 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema58 },
-    schema: { optional: false, schema: schema707 },
+    schema: { optional: false, schema: schema713 },
     source: { optional: false, schema: schema59 },
     sourceFiles: { optional: false, schema: schema163 },
   },
 };
-const schema709: JsonSchema = {
+const schema715: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
@@ -4751,7 +4797,7 @@ const schema709: JsonSchema = {
     groupCharacters: { optional: false, schema: schema485 },
     inducedDegrees: { optional: false, schema: schema6 },
     induction: { optional: false, schema: schema17 },
-    kind: { optional: false, schema: schema579 },
+    kind: { optional: false, schema: schema585 },
     leviCoroots: { optional: false, schema: schema1 },
     leviDegrees: { optional: false, schema: schema6 },
     leviFakeDegrees: { optional: false, schema: schema6 },
@@ -4772,7 +4818,7 @@ const schema709: JsonSchema = {
     within: { optional: false, schema: schema330 },
   },
 };
-const schema710: JsonSchema = {
+const schema716: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
@@ -4807,7 +4853,7 @@ const schema710: JsonSchema = {
     within: { optional: false, schema: schema330 },
   },
 };
-const schema711: JsonSchema = {
+const schema717: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
@@ -4842,8 +4888,8 @@ const schema711: JsonSchema = {
     within: { optional: false, schema: schema330 },
   },
 };
-const schema712: JsonSchema = { kind: 'literal', value: 'central-nonsplit' };
-const schema713: JsonSchema = {
+const schema718: JsonSchema = { kind: 'literal', value: 'central-nonsplit' };
+const schema719: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
@@ -4857,7 +4903,7 @@ const schema713: JsonSchema = {
     groupCharacters: { optional: false, schema: schema485 },
     inducedDegrees: { optional: false, schema: schema6 },
     induction: { optional: false, schema: schema17 },
-    kind: { optional: false, schema: schema712 },
+    kind: { optional: false, schema: schema718 },
     leviCoroots: { optional: false, schema: schema2 },
     leviDegrees: { optional: false, schema: schema6 },
     leviFakeDegrees: { optional: false, schema: schema6 },
@@ -4878,8 +4924,8 @@ const schema713: JsonSchema = {
     within: { optional: false, schema: schema8 },
   },
 };
-const schema714: JsonSchema = { kind: 'literal', value: 'arms-nonsplit' };
-const schema715: JsonSchema = {
+const schema720: JsonSchema = { kind: 'literal', value: 'arms-nonsplit' };
+const schema721: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
@@ -4893,7 +4939,7 @@ const schema715: JsonSchema = {
     groupCharacters: { optional: false, schema: schema485 },
     inducedDegrees: { optional: false, schema: schema6 },
     induction: { optional: false, schema: schema17 },
-    kind: { optional: false, schema: schema714 },
+    kind: { optional: false, schema: schema720 },
     leviCoroots: { optional: false, schema: schema2 },
     leviDegrees: { optional: false, schema: schema6 },
     leviFakeDegrees: { optional: false, schema: schema6 },
@@ -4914,7 +4960,7 @@ const schema715: JsonSchema = {
     within: { optional: false, schema: schema8 },
   },
 };
-const schema716: JsonSchema = {
+const schema722: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
@@ -4949,26 +4995,26 @@ const schema716: JsonSchema = {
     within: { optional: false, schema: schema330 },
   },
 };
-const schema717: JsonSchema = {
+const schema723: JsonSchema = {
   kind: 'union',
-  alternatives: [schema709, schema710, schema711, schema713, schema715, schema716],
+  alternatives: [schema715, schema716, schema717, schema719, schema721, schema722],
 };
-const schema718: JsonSchema = { kind: 'array', element: schema717 };
-const schema719: JsonSchema = { kind: 'literal', value: 'chevie-lusztig-triality-v1' };
-const schema720: JsonSchema = {
+const schema724: JsonSchema = { kind: 'array', element: schema723 };
+const schema725: JsonSchema = { kind: 'literal', value: 'chevie-lusztig-triality-v1' };
+const schema726: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema718 },
+    cases: { optional: false, schema: schema724 },
     coefficientDomain: { optional: false, schema: schema57 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema58 },
-    schema: { optional: false, schema: schema719 },
+    schema: { optional: false, schema: schema725 },
     source: { optional: false, schema: schema59 },
     sourceFiles: { optional: false, schema: schema163 },
   },
 };
-const schema721: JsonSchema = {
+const schema727: JsonSchema = {
   kind: 'record',
   fields: {
     A: { optional: false, schema: schema0 },
@@ -4980,9 +5026,9 @@ const schema721: JsonSchema = {
     parameter: { optional: false, schema: schema461 },
   },
 };
-const schema722: JsonSchema = { kind: 'array', element: schema721 };
-const schema723: JsonSchema = { kind: 'array', element: schema722 };
-const schema724: JsonSchema = {
+const schema728: JsonSchema = { kind: 'array', element: schema727 };
+const schema729: JsonSchema = { kind: 'array', element: schema728 };
+const schema730: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
@@ -4994,8 +5040,8 @@ const schema724: JsonSchema = {
     classicalTwisted: { optional: false, schema: schema8 },
     comparisonScalars: { optional: false, schema: schema7 },
     degreeIndex: { optional: false, schema: schema5 },
-    factorCharacters: { optional: false, schema: schema723 },
-    factors: { optional: false, schema: schema680 },
+    factorCharacters: { optional: false, schema: schema729 },
+    factors: { optional: false, schema: schema686 },
     family: { optional: false, schema: schema507 },
     groupCharacters: { optional: false, schema: schema509 },
     groupHCSeries: { optional: false, schema: schema284 },
@@ -5024,22 +5070,22 @@ const schema724: JsonSchema = {
     within: { optional: false, schema: schema8 },
   },
 };
-const schema725: JsonSchema = { kind: 'array', element: schema724 };
-const schema726: JsonSchema = { kind: 'literal', value: 'chevie-lusztig-twisted-d-v1' };
-const schema727: JsonSchema = {
+const schema731: JsonSchema = { kind: 'array', element: schema730 };
+const schema732: JsonSchema = { kind: 'literal', value: 'chevie-lusztig-twisted-d-v1' };
+const schema733: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema725 },
+    cases: { optional: false, schema: schema731 },
     coefficientDomain: { optional: false, schema: schema57 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema58 },
-    schema: { optional: false, schema: schema726 },
+    schema: { optional: false, schema: schema732 },
     source: { optional: false, schema: schema59 },
     sourceFiles: { optional: false, schema: schema163 },
   },
 };
-const schema728: JsonSchema = {
+const schema734: JsonSchema = {
   kind: 'record',
   fields: {
     componentCharacterNames: { optional: false, schema: schema7 },
@@ -5054,9 +5100,9 @@ const schema728: JsonSchema = {
     partition: { optional: false, schema: schema1 },
   },
 };
-const schema729: JsonSchema = { kind: 'array', element: schema728 };
-const schema730: JsonSchema = { kind: 'union', alternatives: [schema9, schema71] };
-const schema731: JsonSchema = {
+const schema735: JsonSchema = { kind: 'array', element: schema734 };
+const schema736: JsonSchema = { kind: 'union', alternatives: [schema9, schema71] };
+const schema737: JsonSchema = {
   kind: 'record',
   fields: {
     centralCharacter: { optional: false, schema: schema21 },
@@ -5068,15 +5114,15 @@ const schema731: JsonSchema = {
     relativeRank: { optional: false, schema: schema0 },
   },
 };
-const schema732: JsonSchema = { kind: 'array', element: schema731 };
-const schema733: JsonSchema = {
+const schema738: JsonSchema = { kind: 'array', element: schema737 };
+const schema739: JsonSchema = {
   kind: 'record',
   fields: {
     characteristic: { optional: false, schema: schema0 },
-    classes: { optional: false, schema: schema729 },
+    classes: { optional: false, schema: schema735 },
     closureCovers: { optional: false, schema: schema2 },
     dimension: { optional: false, schema: schema0 },
-    family: { optional: false, schema: schema730 },
+    family: { optional: false, schema: schema736 },
     fieldSize: { optional: false, schema: schema0 },
     rationalClassNames: { optional: false, schema: schema7 },
     rationalClasses: { optional: false, schema: schema19 },
@@ -5084,23 +5130,23 @@ const schema733: JsonSchema = {
     semisimpleRank: { optional: false, schema: schema0 },
     simpleCoroots: { optional: false, schema: schema2 },
     simpleRoots: { optional: false, schema: schema2 },
-    springerSeries: { optional: false, schema: schema732 },
+    springerSeries: { optional: false, schema: schema738 },
   },
 };
-const schema734: JsonSchema = { kind: 'array', element: schema733 };
-const schema735: JsonSchema = { kind: 'literal', value: 'chevie-odd-orthogonal-classes-v1' };
-const schema736: JsonSchema = {
+const schema740: JsonSchema = { kind: 'array', element: schema739 };
+const schema741: JsonSchema = { kind: 'literal', value: 'chevie-odd-orthogonal-classes-v1' };
+const schema742: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema734 },
+    cases: { optional: false, schema: schema740 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
-    schema: { optional: false, schema: schema735 },
+    schema: { optional: false, schema: schema741 },
     source: { optional: false, schema: schema59 },
     status: { optional: false, schema: schema3 },
   },
 };
-const schema737: JsonSchema = {
+const schema743: JsonSchema = {
   kind: 'record',
   fields: {
     componentCharacterNames: { optional: false, schema: schema7 },
@@ -5115,12 +5161,12 @@ const schema737: JsonSchema = {
     partition: { optional: false, schema: schema1 },
   },
 };
-const schema738: JsonSchema = { kind: 'array', element: schema737 };
-const schema739: JsonSchema = {
+const schema744: JsonSchema = { kind: 'array', element: schema743 };
+const schema745: JsonSchema = {
   kind: 'union',
   alternatives: [schema68, schema122, schema123, schema46, schema10, schema11, schema12, schema168],
 };
-const schema740: JsonSchema = {
+const schema746: JsonSchema = {
   kind: 'record',
   fields: {
     centralCharacter: { optional: false, schema: schema21 },
@@ -5133,15 +5179,15 @@ const schema740: JsonSchema = {
     relativeRank: { optional: false, schema: schema0 },
   },
 };
-const schema741: JsonSchema = { kind: 'array', element: schema740 };
-const schema742: JsonSchema = {
+const schema747: JsonSchema = { kind: 'array', element: schema746 };
+const schema748: JsonSchema = {
   kind: 'record',
   fields: {
     characteristic: { optional: false, schema: schema0 },
-    classes: { optional: false, schema: schema738 },
+    classes: { optional: false, schema: schema744 },
     closureCovers: { optional: false, schema: schema2 },
     dimension: { optional: false, schema: schema0 },
-    family: { optional: false, schema: schema739 },
+    family: { optional: false, schema: schema745 },
     fieldSize: { optional: false, schema: schema0 },
     frobenius: { optional: true, schema: schema2 },
     rationalClassNames: { optional: false, schema: schema7 },
@@ -5150,24 +5196,24 @@ const schema742: JsonSchema = {
     semisimpleRank: { optional: false, schema: schema0 },
     simpleCoroots: { optional: false, schema: schema2 },
     simpleRoots: { optional: false, schema: schema2 },
-    springerSeries: { optional: false, schema: schema741 },
+    springerSeries: { optional: false, schema: schema747 },
   },
 };
-const schema743: JsonSchema = { kind: 'array', element: schema742 };
-const schema744: JsonSchema = {
+const schema749: JsonSchema = { kind: 'array', element: schema748 };
+const schema750: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema743 },
+    cases: { optional: false, schema: schema749 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
-    schema: { optional: false, schema: schema735 },
+    schema: { optional: false, schema: schema741 },
     source: { optional: false, schema: schema59 },
     status: { optional: false, schema: schema3 },
   },
 };
-const schema745: JsonSchema = { kind: 'union', alternatives: [schema67, schema65] };
-const schema746: JsonSchema = { kind: 'literal', value: 'split-a' };
-const schema747: JsonSchema = {
+const schema751: JsonSchema = { kind: 'union', alternatives: [schema67, schema65] };
+const schema752: JsonSchema = { kind: 'literal', value: 'split-a' };
+const schema753: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
@@ -5179,9 +5225,9 @@ const schema747: JsonSchema = {
     columnNames: { optional: false, schema: schema7 },
     constructorField: { optional: false, schema: schema0 },
     dimBu: { optional: false, schema: schema1 },
-    family: { optional: false, schema: schema745 },
-    geometricClasses: { optional: false, schema: schema583 },
-    kind: { optional: false, schema: schema746 },
+    family: { optional: false, schema: schema751 },
+    geometricClasses: { optional: false, schema: schema589 },
+    kind: { optional: false, schema: schema752 },
     levi: { optional: false, schema: schema1 },
     localSystems: { optional: false, schema: schema19 },
     omega: { optional: false, schema: schema17 },
@@ -5199,78 +5245,7 @@ const schema747: JsonSchema = {
     specializations: { optional: false, schema: schema229 },
   },
 };
-const schema748: JsonSchema = { kind: 'literal', value: 'unitary-a' };
-const schema749: JsonSchema = {
-  kind: 'record',
-  fields: {
-    F: { optional: false, schema: schema2 },
-    L: { optional: false, schema: schema17 },
-    blocks: { optional: false, schema: schema2 },
-    centralCharacter: { optional: false, schema: schema21 },
-    characteristic: { optional: false, schema: schema0 },
-    classPartitions: { optional: false, schema: schema2 },
-    columnNames: { optional: false, schema: schema7 },
-    constructorField: { optional: false, schema: schema0 },
-    dimBu: { optional: false, schema: schema1 },
-    family: { optional: false, schema: schema658 },
-    geometricClasses: { optional: false, schema: schema583 },
-    kind: { optional: false, schema: schema748 },
-    levi: { optional: false, schema: schema1 },
-    localSystems: { optional: false, schema: schema19 },
-    omega: { optional: false, schema: schema17 },
-    parameters: { optional: false, schema: schema1 },
-    relativeCartan: { optional: false, schema: schema2 },
-    relativeFrobenius: { optional: false, schema: schema1 },
-    relativeRank: { optional: false, schema: schema0 },
-    rootRank: { optional: false, schema: schema0 },
-    rowNames: { optional: false, schema: schema7 },
-    scalar: { optional: false, schema: schema17 },
-    series: { optional: false, schema: schema0 },
-    seriesCount: { optional: false, schema: schema0 },
-    simpleCoroots: { optional: false, schema: schema2 },
-    simpleRoots: { optional: false, schema: schema2 },
-    specializations: { optional: false, schema: schema229 },
-  },
-};
-const schema750: JsonSchema = {
-  kind: 'union',
-  alternatives: [schema10, schema11, schema68, schema9],
-};
-const schema751: JsonSchema = { kind: 'literal', value: 'bc' };
-const schema752: JsonSchema = {
-  kind: 'record',
-  fields: {
-    F: { optional: false, schema: schema2 },
-    L: { optional: false, schema: schema17 },
-    blocks: { optional: false, schema: schema2 },
-    centralCharacter: { optional: false, schema: schema21 },
-    characteristic: { optional: false, schema: schema0 },
-    classPartitions: { optional: false, schema: schema2 },
-    columnNames: { optional: false, schema: schema7 },
-    constructorField: { optional: false, schema: schema0 },
-    dimBu: { optional: false, schema: schema1 },
-    family: { optional: false, schema: schema750 },
-    geometricClasses: { optional: false, schema: schema583 },
-    kind: { optional: false, schema: schema751 },
-    levi: { optional: false, schema: schema1 },
-    localSystems: { optional: false, schema: schema19 },
-    omega: { optional: false, schema: schema17 },
-    parameters: { optional: false, schema: schema1 },
-    relativeCartan: { optional: false, schema: schema2 },
-    relativeFrobenius: { optional: false, schema: schema22 },
-    relativeRank: { optional: false, schema: schema0 },
-    rootRank: { optional: false, schema: schema0 },
-    rowNames: { optional: false, schema: schema7 },
-    scalar: { optional: false, schema: schema17 },
-    series: { optional: false, schema: schema0 },
-    seriesCount: { optional: false, schema: schema0 },
-    simpleCoroots: { optional: false, schema: schema2 },
-    simpleRoots: { optional: false, schema: schema2 },
-    specializations: { optional: false, schema: schema229 },
-  },
-};
-const schema753: JsonSchema = { kind: 'union', alternatives: [schema68, schema9] };
-const schema754: JsonSchema = { kind: 'literal', value: 'split-d' };
+const schema754: JsonSchema = { kind: 'literal', value: 'unitary-a' };
 const schema755: JsonSchema = {
   kind: 'record',
   fields: {
@@ -5283,42 +5258,9 @@ const schema755: JsonSchema = {
     columnNames: { optional: false, schema: schema7 },
     constructorField: { optional: false, schema: schema0 },
     dimBu: { optional: false, schema: schema1 },
-    family: { optional: false, schema: schema753 },
-    geometricClasses: { optional: false, schema: schema583 },
+    family: { optional: false, schema: schema664 },
+    geometricClasses: { optional: false, schema: schema589 },
     kind: { optional: false, schema: schema754 },
-    levi: { optional: false, schema: schema1 },
-    localSystems: { optional: false, schema: schema19 },
-    omega: { optional: false, schema: schema17 },
-    parameters: { optional: false, schema: schema1 },
-    relativeCartan: { optional: false, schema: schema2 },
-    relativeFrobenius: { optional: false, schema: schema22 },
-    relativeRank: { optional: false, schema: schema0 },
-    rootRank: { optional: false, schema: schema0 },
-    rowNames: { optional: false, schema: schema7 },
-    scalar: { optional: false, schema: schema17 },
-    series: { optional: false, schema: schema0 },
-    seriesCount: { optional: false, schema: schema0 },
-    simpleCoroots: { optional: false, schema: schema2 },
-    simpleRoots: { optional: false, schema: schema2 },
-    specializations: { optional: false, schema: schema229 },
-  },
-};
-const schema756: JsonSchema = { kind: 'literal', value: 'twisted-d' };
-const schema757: JsonSchema = {
-  kind: 'record',
-  fields: {
-    F: { optional: false, schema: schema2 },
-    L: { optional: false, schema: schema17 },
-    blocks: { optional: false, schema: schema2 },
-    centralCharacter: { optional: false, schema: schema21 },
-    characteristic: { optional: false, schema: schema0 },
-    classPartitions: { optional: false, schema: schema2 },
-    columnNames: { optional: false, schema: schema7 },
-    constructorField: { optional: false, schema: schema0 },
-    dimBu: { optional: false, schema: schema1 },
-    family: { optional: false, schema: schema122 },
-    geometricClasses: { optional: false, schema: schema583 },
-    kind: { optional: false, schema: schema756 },
     levi: { optional: false, schema: schema1 },
     localSystems: { optional: false, schema: schema19 },
     omega: { optional: false, schema: schema17 },
@@ -5336,12 +5278,116 @@ const schema757: JsonSchema = {
     specializations: { optional: false, schema: schema229 },
   },
 };
-const schema758: JsonSchema = {
+const schema756: JsonSchema = {
   kind: 'union',
-  alternatives: [schema747, schema749, schema752, schema755, schema757],
+  alternatives: [schema10, schema11, schema68, schema9],
 };
-const schema759: JsonSchema = { kind: 'array', element: schema758 };
-const schema760: JsonSchema = {
+const schema757: JsonSchema = { kind: 'literal', value: 'bc' };
+const schema758: JsonSchema = {
+  kind: 'record',
+  fields: {
+    F: { optional: false, schema: schema2 },
+    L: { optional: false, schema: schema17 },
+    blocks: { optional: false, schema: schema2 },
+    centralCharacter: { optional: false, schema: schema21 },
+    characteristic: { optional: false, schema: schema0 },
+    classPartitions: { optional: false, schema: schema2 },
+    columnNames: { optional: false, schema: schema7 },
+    constructorField: { optional: false, schema: schema0 },
+    dimBu: { optional: false, schema: schema1 },
+    family: { optional: false, schema: schema756 },
+    geometricClasses: { optional: false, schema: schema589 },
+    kind: { optional: false, schema: schema757 },
+    levi: { optional: false, schema: schema1 },
+    localSystems: { optional: false, schema: schema19 },
+    omega: { optional: false, schema: schema17 },
+    parameters: { optional: false, schema: schema1 },
+    relativeCartan: { optional: false, schema: schema2 },
+    relativeFrobenius: { optional: false, schema: schema22 },
+    relativeRank: { optional: false, schema: schema0 },
+    rootRank: { optional: false, schema: schema0 },
+    rowNames: { optional: false, schema: schema7 },
+    scalar: { optional: false, schema: schema17 },
+    series: { optional: false, schema: schema0 },
+    seriesCount: { optional: false, schema: schema0 },
+    simpleCoroots: { optional: false, schema: schema2 },
+    simpleRoots: { optional: false, schema: schema2 },
+    specializations: { optional: false, schema: schema229 },
+  },
+};
+const schema759: JsonSchema = { kind: 'union', alternatives: [schema68, schema9] };
+const schema760: JsonSchema = { kind: 'literal', value: 'split-d' };
+const schema761: JsonSchema = {
+  kind: 'record',
+  fields: {
+    F: { optional: false, schema: schema2 },
+    L: { optional: false, schema: schema17 },
+    blocks: { optional: false, schema: schema2 },
+    centralCharacter: { optional: false, schema: schema21 },
+    characteristic: { optional: false, schema: schema0 },
+    classPartitions: { optional: false, schema: schema2 },
+    columnNames: { optional: false, schema: schema7 },
+    constructorField: { optional: false, schema: schema0 },
+    dimBu: { optional: false, schema: schema1 },
+    family: { optional: false, schema: schema759 },
+    geometricClasses: { optional: false, schema: schema589 },
+    kind: { optional: false, schema: schema760 },
+    levi: { optional: false, schema: schema1 },
+    localSystems: { optional: false, schema: schema19 },
+    omega: { optional: false, schema: schema17 },
+    parameters: { optional: false, schema: schema1 },
+    relativeCartan: { optional: false, schema: schema2 },
+    relativeFrobenius: { optional: false, schema: schema22 },
+    relativeRank: { optional: false, schema: schema0 },
+    rootRank: { optional: false, schema: schema0 },
+    rowNames: { optional: false, schema: schema7 },
+    scalar: { optional: false, schema: schema17 },
+    series: { optional: false, schema: schema0 },
+    seriesCount: { optional: false, schema: schema0 },
+    simpleCoroots: { optional: false, schema: schema2 },
+    simpleRoots: { optional: false, schema: schema2 },
+    specializations: { optional: false, schema: schema229 },
+  },
+};
+const schema762: JsonSchema = { kind: 'literal', value: 'twisted-d' };
+const schema763: JsonSchema = {
+  kind: 'record',
+  fields: {
+    F: { optional: false, schema: schema2 },
+    L: { optional: false, schema: schema17 },
+    blocks: { optional: false, schema: schema2 },
+    centralCharacter: { optional: false, schema: schema21 },
+    characteristic: { optional: false, schema: schema0 },
+    classPartitions: { optional: false, schema: schema2 },
+    columnNames: { optional: false, schema: schema7 },
+    constructorField: { optional: false, schema: schema0 },
+    dimBu: { optional: false, schema: schema1 },
+    family: { optional: false, schema: schema122 },
+    geometricClasses: { optional: false, schema: schema589 },
+    kind: { optional: false, schema: schema762 },
+    levi: { optional: false, schema: schema1 },
+    localSystems: { optional: false, schema: schema19 },
+    omega: { optional: false, schema: schema17 },
+    parameters: { optional: false, schema: schema1 },
+    relativeCartan: { optional: false, schema: schema2 },
+    relativeFrobenius: { optional: false, schema: schema1 },
+    relativeRank: { optional: false, schema: schema0 },
+    rootRank: { optional: false, schema: schema0 },
+    rowNames: { optional: false, schema: schema7 },
+    scalar: { optional: false, schema: schema17 },
+    series: { optional: false, schema: schema0 },
+    seriesCount: { optional: false, schema: schema0 },
+    simpleCoroots: { optional: false, schema: schema2 },
+    simpleRoots: { optional: false, schema: schema2 },
+    specializations: { optional: false, schema: schema229 },
+  },
+};
+const schema764: JsonSchema = {
+  kind: 'union',
+  alternatives: [schema753, schema755, schema758, schema761, schema763],
+};
+const schema765: JsonSchema = { kind: 'array', element: schema764 };
+const schema766: JsonSchema = {
   kind: 'record',
   fields: {
     axes: { optional: false, schema: schema3 },
@@ -5351,7 +5397,7 @@ const schema760: JsonSchema = {
     series: { optional: false, schema: schema3 },
   },
 };
-const schema761: JsonSchema = {
+const schema767: JsonSchema = {
   kind: 'record',
   fields: {
     patch: { optional: false, schema: schema3 },
@@ -5359,29 +5405,29 @@ const schema761: JsonSchema = {
     scope: { optional: false, schema: schema3 },
   },
 };
-const schema762: JsonSchema = { kind: 'literal', value: 'chevie-principal-icc-higher-v1' };
-const schema763: JsonSchema = {
+const schema768: JsonSchema = { kind: 'literal', value: 'chevie-principal-icc-higher-v1' };
+const schema769: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema759 },
+    cases: { optional: false, schema: schema765 },
     coefficientBasis: { optional: false, schema: schema7 },
-    conventions: { optional: false, schema: schema760 },
+    conventions: { optional: false, schema: schema766 },
     polynomialSchema: { optional: false, schema: schema58 },
-    referenceBuild: { optional: false, schema: schema761 },
-    schema: { optional: false, schema: schema762 },
+    referenceBuild: { optional: false, schema: schema767 },
+    schema: { optional: false, schema: schema768 },
     source: { optional: false, schema: schema59 },
     sourceFiles: { optional: false, schema: schema163 },
   },
 };
-const schema764: JsonSchema = { kind: 'array', element: schema299 };
-const schema765: JsonSchema = { kind: 'literal', value: 'explicit' };
-const schema766: JsonSchema = {
+const schema770: JsonSchema = { kind: 'array', element: schema299 };
+const schema771: JsonSchema = { kind: 'literal', value: 'explicit' };
+const schema772: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
     coset: { optional: false, schema: schema8 },
     degreeIndex: { optional: false, schema: schema5 },
-    factorData: { optional: false, schema: schema764 },
+    factorData: { optional: false, schema: schema770 },
     inducedDegrees: { optional: false, schema: schema6 },
     induction: { optional: false, schema: schema17 },
     kind: { optional: false, schema: schema268 },
@@ -5389,7 +5435,7 @@ const schema766: JsonSchema = {
     leviFrobenius: { optional: false, schema: schema2 },
     leviRoots: { optional: false, schema: schema2 },
     leviSimpleRoots: { optional: false, schema: schema1 },
-    mode: { optional: true, schema: schema765 },
+    mode: { optional: true, schema: schema771 },
     name: { optional: false, schema: schema3 },
     nativeLeviFrobenius: { optional: false, schema: schema2 },
     principalSourceIndices: { optional: false, schema: schema1 },
@@ -5407,7 +5453,7 @@ const schema766: JsonSchema = {
     verifiedInduction: { optional: false, schema: schema17 },
   },
 };
-const schema767: JsonSchema = {
+const schema773: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
@@ -5433,7 +5479,7 @@ const schema767: JsonSchema = {
     verifiedInduction: { optional: false, schema: schema17 },
   },
 };
-const schema768: JsonSchema = {
+const schema774: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
@@ -5459,14 +5505,14 @@ const schema768: JsonSchema = {
     verifiedInduction: { optional: false, schema: schema17 },
   },
 };
-const schema769: JsonSchema = { kind: 'tuple', elements: [schema767, schema768] };
-const schema770: JsonSchema = {
+const schema775: JsonSchema = { kind: 'tuple', elements: [schema773, schema774] };
+const schema776: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
     coset: { optional: false, schema: schema8 },
     degreeIndex: { optional: false, schema: schema5 },
-    factorData: { optional: false, schema: schema769 },
+    factorData: { optional: false, schema: schema775 },
     inducedDegrees: { optional: false, schema: schema6 },
     induction: { optional: false, schema: schema17 },
     kind: { optional: false, schema: schema303 },
@@ -5474,7 +5520,7 @@ const schema770: JsonSchema = {
     leviFrobenius: { optional: false, schema: schema2 },
     leviRoots: { optional: false, schema: schema2 },
     leviSimpleRoots: { optional: false, schema: schema1 },
-    mode: { optional: true, schema: schema765 },
+    mode: { optional: true, schema: schema771 },
     name: { optional: false, schema: schema3 },
     nativeLeviFrobenius: { optional: false, schema: schema2 },
     principalSourceIndices: { optional: false, schema: schema105 },
@@ -5492,24 +5538,24 @@ const schema770: JsonSchema = {
     verifiedInduction: { optional: false, schema: schema17 },
   },
 };
-const schema771: JsonSchema = { kind: 'union', alternatives: [schema766, schema770] };
-const schema772: JsonSchema = { kind: 'array', element: schema771 };
-const schema773: JsonSchema = { kind: 'literal', value: 'chevie-product-levi-v1' };
-const schema774: JsonSchema = {
+const schema777: JsonSchema = { kind: 'union', alternatives: [schema772, schema776] };
+const schema778: JsonSchema = { kind: 'array', element: schema777 };
+const schema779: JsonSchema = { kind: 'literal', value: 'chevie-product-levi-v1' };
+const schema780: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema772 },
+    cases: { optional: false, schema: schema778 },
     coefficientDomain: { optional: false, schema: schema57 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema58 },
-    schema: { optional: false, schema: schema773 },
+    schema: { optional: false, schema: schema779 },
     source: { optional: false, schema: schema59 },
     sourceFiles: { optional: false, schema: schema163 },
   },
 };
-const schema775: JsonSchema = { kind: 'union', alternatives: [schema319, schema445, schema460] };
-const schema776: JsonSchema = {
+const schema781: JsonSchema = { kind: 'union', alternatives: [schema319, schema445, schema460] };
+const schema782: JsonSchema = {
   kind: 'record',
   fields: {
     ATwice: { optional: false, schema: schema0 },
@@ -5518,20 +5564,20 @@ const schema776: JsonSchema = {
     fakeDegree: { optional: false, schema: schema153 },
     frobeniusEigenvalue: { optional: false, schema: schema20 },
     name: { optional: false, schema: schema3 },
-    parameter: { optional: false, schema: schema775 },
+    parameter: { optional: false, schema: schema781 },
   },
 };
-const schema777: JsonSchema = { kind: 'array', element: schema776 };
-const schema778: JsonSchema = {
+const schema783: JsonSchema = { kind: 'array', element: schema782 };
+const schema784: JsonSchema = {
   kind: 'record',
   fields: {
     almostHarishChandraSeries: { optional: false, schema: schema345 },
-    characters: { optional: false, schema: schema777 },
+    characters: { optional: false, schema: schema783 },
     families: { optional: false, schema: schema323 },
     harishChandraSeries: { optional: false, schema: schema325 },
   },
 };
-const schema779: JsonSchema = {
+const schema785: JsonSchema = {
   kind: 'record',
   fields: {
     centralCharacter: { optional: false, schema: schema21 },
@@ -5546,12 +5592,12 @@ const schema779: JsonSchema = {
     relativeRank: { optional: false, schema: schema0 },
   },
 };
-const schema780: JsonSchema = { kind: 'array', element: schema779 };
-const schema781: JsonSchema = {
+const schema786: JsonSchema = { kind: 'array', element: schema785 };
+const schema787: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
-    catalog: { optional: false, schema: schema778 },
+    catalog: { optional: false, schema: schema784 },
     classSizes: { optional: false, schema: schema154 },
     classes: { optional: false, schema: schema328 },
     closure: { optional: false, schema: schema2 },
@@ -5562,41 +5608,41 @@ const schema781: JsonSchema = {
     rank: { optional: false, schema: schema0 },
     rationalClasses: { optional: false, schema: schema19 },
     ree: { optional: false, schema: schema330 },
-    series: { optional: false, schema: schema780 },
+    series: { optional: false, schema: schema786 },
     simpleCoroots: { optional: false, schema: schema2 },
     simpleRoots: { optional: false, schema: schema2 },
     unipotent: { optional: false, schema: schema329 },
   },
 };
-const schema782: JsonSchema = { kind: 'tuple', elements: [schema781, schema334] };
-const schema783: JsonSchema = {
+const schema788: JsonSchema = { kind: 'tuple', elements: [schema787, schema334] };
+const schema789: JsonSchema = {
   kind: 'union',
-  alternatives: [schema65, schema10, schema658, schema68],
+  alternatives: [schema65, schema10, schema664, schema68],
 };
-const schema784: JsonSchema = {
+const schema790: JsonSchema = {
   kind: 'record',
   fields: {
-    family: { optional: false, schema: schema783 },
+    family: { optional: false, schema: schema789 },
     parameters: { optional: false, schema: schema1 },
   },
 };
-const schema785: JsonSchema = { kind: 'union', alternatives: [schema65, schema67] };
-const schema786: JsonSchema = {
+const schema791: JsonSchema = { kind: 'union', alternatives: [schema65, schema67] };
+const schema792: JsonSchema = {
   kind: 'record',
   fields: {
-    family: { optional: false, schema: schema785 },
+    family: { optional: false, schema: schema791 },
     parameters: { optional: false, schema: schema1 },
   },
 };
-const schema787: JsonSchema = { kind: 'tuple', elements: [schema784, schema786] };
-const schema788: JsonSchema = {
+const schema793: JsonSchema = { kind: 'tuple', elements: [schema790, schema792] };
+const schema794: JsonSchema = {
   kind: 'record',
   fields: {
     factors: { optional: false, schema: schema453 },
     kind: { optional: false, schema: schema383 },
   },
 };
-const schema789: JsonSchema = {
+const schema795: JsonSchema = {
   kind: 'record',
   fields: {
     ATwice: { optional: false, schema: schema0 },
@@ -5605,24 +5651,24 @@ const schema789: JsonSchema = {
     fakeDegree: { optional: false, schema: schema153 },
     frobeniusEigenvalue: { optional: false, schema: schema20 },
     name: { optional: false, schema: schema3 },
-    parameter: { optional: false, schema: schema788 },
+    parameter: { optional: false, schema: schema794 },
   },
 };
-const schema790: JsonSchema = { kind: 'array', element: schema789 };
-const schema791: JsonSchema = {
+const schema796: JsonSchema = { kind: 'array', element: schema795 };
+const schema797: JsonSchema = {
   kind: 'record',
   fields: {
     almostHarishChandraSeries: { optional: false, schema: schema317 },
-    characters: { optional: false, schema: schema790 },
+    characters: { optional: false, schema: schema796 },
     families: { optional: false, schema: schema323 },
     harishChandraSeries: { optional: false, schema: schema325 },
   },
 };
-const schema792: JsonSchema = {
+const schema798: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: true, schema: schema2 },
-    catalog: { optional: true, schema: schema791 },
+    catalog: { optional: true, schema: schema797 },
     classSizes: { optional: true, schema: schema154 },
     classes: { optional: true, schema: schema328 },
     closure: { optional: true, schema: schema2 },
@@ -5640,38 +5686,38 @@ const schema792: JsonSchema = {
     unipotent: { optional: true, schema: schema329 },
   },
 };
-const schema793: JsonSchema = {
+const schema799: JsonSchema = {
   kind: 'record',
   fields: {
     characteristic: { optional: false, schema: schema0 },
-    factorData: { optional: false, schema: schema782 },
-    factors: { optional: false, schema: schema787 },
+    factorData: { optional: false, schema: schema788 },
+    factors: { optional: false, schema: schema793 },
     fieldSize: { optional: false, schema: schema0 },
-    whole: { optional: false, schema: schema792 },
+    whole: { optional: false, schema: schema798 },
   },
 };
-const schema794: JsonSchema = { kind: 'array', element: schema793 };
-const schema795: JsonSchema = { kind: 'literal', value: 'chevie-products-v1' };
-const schema796: JsonSchema = {
+const schema800: JsonSchema = { kind: 'array', element: schema799 };
+const schema801: JsonSchema = { kind: 'literal', value: 'chevie-products-v1' };
+const schema802: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema794 },
+    cases: { optional: false, schema: schema800 },
     conventions: { optional: false, schema: schema3 },
     cyclotomicModulus: { optional: false, schema: schema7 },
     cyclotomicOrder: { optional: false, schema: schema0 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema429 },
-    schema: { optional: false, schema: schema795 },
+    schema: { optional: false, schema: schema801 },
     source: { optional: false, schema: schema59 },
     sourceFiles: { optional: false, schema: schema163 },
     sourceOverlay: { optional: false, schema: schema162 },
   },
 };
-const schema797: JsonSchema = {
+const schema803: JsonSchema = {
   kind: 'union',
   alternatives: [schema10, schema65, schema11, schema66, schema12, schema67],
 };
-const schema798: JsonSchema = {
+const schema804: JsonSchema = {
   kind: 'record',
   fields: {
     componentCharacterNames: { optional: false, schema: schema7 },
@@ -5684,16 +5730,16 @@ const schema798: JsonSchema = {
     partition: { optional: false, schema: schema1 },
   },
 };
-const schema799: JsonSchema = { kind: 'array', element: schema798 };
-const schema800: JsonSchema = {
+const schema805: JsonSchema = { kind: 'array', element: schema804 };
+const schema806: JsonSchema = {
   kind: 'record',
   fields: {
     characteristic: { optional: false, schema: schema0 },
     classSizes: { optional: false, schema: schema6 },
     columnNames: { optional: false, schema: schema7 },
     dimension: { optional: false, schema: schema0 },
-    family: { optional: false, schema: schema797 },
-    geometricClasses: { optional: false, schema: schema799 },
+    family: { optional: false, schema: schema803 },
+    geometricClasses: { optional: false, schema: schema805 },
     green: { optional: false, schema: schema17 },
     greenPartitions: { optional: false, schema: schema2 },
     greenRowNames: { optional: false, schema: schema7 },
@@ -5712,24 +5758,24 @@ const schema800: JsonSchema = {
     unipotentRowNames: { optional: false, schema: schema7 },
   },
 };
-const schema801: JsonSchema = { kind: 'array', element: schema800 };
-const schema802: JsonSchema = { kind: 'literal', value: 'chevie-rank-one-values-v1' };
-const schema803: JsonSchema = {
+const schema807: JsonSchema = { kind: 'array', element: schema806 };
+const schema808: JsonSchema = { kind: 'literal', value: 'chevie-rank-one-values-v1' };
+const schema809: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema801 },
+    cases: { optional: false, schema: schema807 },
     coefficientBasis: { optional: false, schema: schema7 },
     conventions: { optional: false, schema: schema3 },
     fieldSizeRelation: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema39 },
     polynomialVariable: { optional: false, schema: schema3 },
-    schema: { optional: false, schema: schema802 },
+    schema: { optional: false, schema: schema808 },
     source: { optional: false, schema: schema59 },
     status: { optional: false, schema: schema3 },
   },
 };
-const schema804: JsonSchema = {
+const schema810: JsonSchema = {
   kind: 'record',
   fields: {
     characterIndices: { optional: false, schema: schema1 },
@@ -5742,8 +5788,8 @@ const schema804: JsonSchema = {
     relativeRank: { optional: false, schema: schema0 },
   },
 };
-const schema805: JsonSchema = { kind: 'array', element: schema804 };
-const schema806: JsonSchema = {
+const schema811: JsonSchema = { kind: 'array', element: schema810 };
+const schema812: JsonSchema = {
   kind: 'record',
   fields: {
     A: { optional: false, schema: schema0 },
@@ -5755,13 +5801,13 @@ const schema806: JsonSchema = {
     parameter: { optional: false, schema: schema269 },
   },
 };
-const schema807: JsonSchema = { kind: 'array', element: schema806 };
-const schema808: JsonSchema = {
+const schema813: JsonSchema = { kind: 'array', element: schema812 };
+const schema814: JsonSchema = {
   kind: 'record',
   fields: {
-    almostHarishChandraSeries: { optional: false, schema: schema805 },
+    almostHarishChandraSeries: { optional: false, schema: schema811 },
     canonicalRoots: { optional: false, schema: schema1 },
-    characters: { optional: false, schema: schema807 },
+    characters: { optional: false, schema: schema813 },
     degreeSpecializations: { optional: false, schema: schema276 },
     families: { optional: false, schema: schema323 },
     frame: { optional: false, schema: schema3 },
@@ -5773,8 +5819,8 @@ const schema808: JsonSchema = {
     sourceFamilyOrder: { optional: false, schema: schema2 },
   },
 };
-const schema809: JsonSchema = { kind: 'array', element: schema808 };
-const schema810: JsonSchema = {
+const schema815: JsonSchema = { kind: 'array', element: schema814 };
+const schema816: JsonSchema = {
   kind: 'record',
   fields: {
     comparison: { optional: false, schema: schema3 },
@@ -5786,23 +5832,23 @@ const schema810: JsonSchema = {
     version: { optional: false, schema: schema3 },
   },
 };
-const schema811: JsonSchema = { kind: 'literal', value: 'chevie-ree-f4-characters-v1' };
-const schema812: JsonSchema = {
+const schema817: JsonSchema = { kind: 'literal', value: 'chevie-ree-f4-characters-v1' };
+const schema818: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema809 },
+    cases: { optional: false, schema: schema815 },
     conventions: { optional: false, schema: schema3 },
     cyclotomicModulus: { optional: false, schema: schema7 },
     cyclotomicOrder: { optional: false, schema: schema0 },
-    gapControl: { optional: false, schema: schema810 },
+    gapControl: { optional: false, schema: schema816 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema429 },
-    schema: { optional: false, schema: schema811 },
+    schema: { optional: false, schema: schema817 },
     source: { optional: false, schema: schema59 },
     sourceFiles: { optional: false, schema: schema163 },
   },
 };
-const schema813: JsonSchema = {
+const schema819: JsonSchema = {
   kind: 'record',
   fields: {
     characterPermutation: { optional: false, schema: schema1 },
@@ -5812,12 +5858,12 @@ const schema813: JsonSchema = {
     twistedClassSizes: { optional: false, schema: schema1 },
   },
 };
-const schema814: JsonSchema = {
+const schema820: JsonSchema = {
   kind: 'record',
   fields: {
     componentCharacterNames: { optional: false, schema: schema7 },
     componentClassNames: { optional: false, schema: schema7 },
-    componentFrobenius: { optional: true, schema: schema813 },
+    componentFrobenius: { optional: true, schema: schema819 },
     componentGroupCenterInvariantFactors: { optional: false, schema: schema1 },
     componentGroupInvariantFactors: { optional: true, schema: schema1 },
     componentGroupIsAbelian: { optional: false, schema: schema8 },
@@ -5828,8 +5874,8 @@ const schema814: JsonSchema = {
     partition: { optional: false, schema: schema1 },
   },
 };
-const schema815: JsonSchema = { kind: 'array', element: schema814 };
-const schema816: JsonSchema = {
+const schema821: JsonSchema = { kind: 'array', element: schema820 };
+const schema822: JsonSchema = {
   kind: 'record',
   fields: {
     closureCovers: { optional: false, schema: schema2 },
@@ -5838,16 +5884,16 @@ const schema816: JsonSchema = {
     rationalClasses: { optional: false, schema: schema19 },
   },
 };
-const schema817: JsonSchema = {
+const schema823: JsonSchema = {
   kind: 'record',
   fields: {
     fieldSize: { optional: false, schema: schema0 },
     groupOrder: { optional: false, schema: schema3 },
-    metadata: { optional: false, schema: schema816 },
+    metadata: { optional: false, schema: schema822 },
   },
 };
-const schema818: JsonSchema = { kind: 'array', element: schema817 };
-const schema819: JsonSchema = {
+const schema824: JsonSchema = { kind: 'array', element: schema823 };
+const schema825: JsonSchema = {
   kind: 'record',
   fields: {
     fieldSize: { optional: false, schema: schema3 },
@@ -5856,38 +5902,38 @@ const schema819: JsonSchema = {
     t: { optional: false, schema: schema3 },
   },
 };
-const schema820: JsonSchema = { kind: 'array', element: schema819 };
-const schema821: JsonSchema = {
+const schema826: JsonSchema = { kind: 'array', element: schema825 };
+const schema827: JsonSchema = {
   kind: 'record',
   fields: {
     basePullback: { optional: false, schema: schema2 },
     canonicalRoots: { optional: false, schema: schema1 },
     characteristic: { optional: false, schema: schema0 },
-    classes: { optional: false, schema: schema815 },
-    fields: { optional: false, schema: schema818 },
+    classes: { optional: false, schema: schema821 },
+    fields: { optional: false, schema: schema824 },
     frame: { optional: false, schema: schema3 },
-    metadata: { optional: false, schema: schema816 },
+    metadata: { optional: false, schema: schema822 },
     permutation: { optional: false, schema: schema1 },
-    pullbacks: { optional: false, schema: schema820 },
+    pullbacks: { optional: false, schema: schema826 },
     simpleCoroots: { optional: false, schema: schema2 },
     simpleRootPermutation: { optional: false, schema: schema1 },
     simpleRoots: { optional: false, schema: schema2 },
     stableSplitClassIndices: { optional: false, schema: schema1 },
   },
 };
-const schema822: JsonSchema = { kind: 'array', element: schema821 };
-const schema823: JsonSchema = { kind: 'literal', value: 'chevie-ree-f4-class-metadata-v1' };
-const schema824: JsonSchema = {
+const schema828: JsonSchema = { kind: 'array', element: schema827 };
+const schema829: JsonSchema = { kind: 'literal', value: 'chevie-ree-f4-class-metadata-v1' };
+const schema830: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema822 },
+    cases: { optional: false, schema: schema828 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
-    schema: { optional: false, schema: schema823 },
+    schema: { optional: false, schema: schema829 },
     source: { optional: false, schema: schema59 },
   },
 };
-const schema825: JsonSchema = {
+const schema831: JsonSchema = {
   kind: 'record',
   fields: {
     characters: { optional: false, schema: schema208 },
@@ -5897,8 +5943,8 @@ const schema825: JsonSchema = {
     trivialCharacter: { optional: false, schema: schema0 },
   },
 };
-const schema826: JsonSchema = { kind: 'array', element: schema825 };
-const schema827: JsonSchema = {
+const schema832: JsonSchema = { kind: 'array', element: schema831 };
+const schema833: JsonSchema = {
   kind: 'record',
   fields: {
     centralCharacter: { optional: false, schema: schema105 },
@@ -5915,15 +5961,15 @@ const schema827: JsonSchema = {
     relativeRank: { optional: false, schema: schema0 },
   },
 };
-const schema828: JsonSchema = { kind: 'array', element: schema827 };
-const schema829: JsonSchema = {
+const schema834: JsonSchema = { kind: 'array', element: schema833 };
+const schema835: JsonSchema = {
   kind: 'record',
   fields: {
     canonicalRoots: { optional: false, schema: schema1 },
     characteristic: { optional: false, schema: schema0 },
     classSizes: { optional: false, schema: schema6 },
     columnNames: { optional: false, schema: schema7 },
-    components: { optional: false, schema: schema826 },
+    components: { optional: false, schema: schema832 },
     frame: { optional: false, schema: schema3 },
     green: { optional: false, schema: schema329 },
     localGreen: { optional: false, schema: schema329 },
@@ -5935,12 +5981,12 @@ const schema829: JsonSchema = {
     simpleCoroots: { optional: false, schema: schema2 },
     simpleRoots: { optional: false, schema: schema2 },
     specializations: { optional: false, schema: schema260 },
-    springerSeries: { optional: false, schema: schema828 },
+    springerSeries: { optional: false, schema: schema834 },
   },
 };
-const schema830: JsonSchema = { kind: 'array', element: schema829 };
-const schema831: JsonSchema = { kind: 'literal', value: 'chevie-ree-f4-green-v1' };
-const schema832: JsonSchema = {
+const schema836: JsonSchema = { kind: 'array', element: schema835 };
+const schema837: JsonSchema = { kind: 'literal', value: 'chevie-ree-f4-green-v1' };
+const schema838: JsonSchema = {
   kind: 'record',
   fields: {
     characterNames: { optional: false, schema: schema7 },
@@ -5955,22 +6001,22 @@ const schema832: JsonSchema = {
     torusDeterminants: { optional: false, schema: schema6 },
   },
 };
-const schema833: JsonSchema = {
+const schema839: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema830 },
+    cases: { optional: false, schema: schema836 },
     conventions: { optional: false, schema: schema3 },
     cyclotomicModulus: { optional: false, schema: schema7 },
     cyclotomicOrder: { optional: false, schema: schema0 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema429 },
-    schema: { optional: false, schema: schema831 },
+    schema: { optional: false, schema: schema837 },
     source: { optional: false, schema: schema59 },
     sourceOverlay: { optional: false, schema: schema238 },
-    weyl: { optional: false, schema: schema832 },
+    weyl: { optional: false, schema: schema838 },
   },
 };
-const schema834: JsonSchema = {
+const schema840: JsonSchema = {
   kind: 'record',
   fields: {
     L: { optional: false, schema: schema208 },
@@ -5979,8 +6025,8 @@ const schema834: JsonSchema = {
     scalar: { optional: false, schema: schema208 },
   },
 };
-const schema835: JsonSchema = { kind: 'array', element: schema834 };
-const schema836: JsonSchema = {
+const schema841: JsonSchema = { kind: 'array', element: schema840 };
+const schema842: JsonSchema = {
   kind: 'record',
   fields: {
     L: { optional: false, schema: schema329 },
@@ -5997,22 +6043,22 @@ const schema836: JsonSchema = {
     rowNames: { optional: false, schema: schema7 },
     scalar: { optional: false, schema: schema329 },
     series: { optional: false, schema: schema0 },
-    specializations: { optional: false, schema: schema835 },
+    specializations: { optional: false, schema: schema841 },
   },
 };
-const schema837: JsonSchema = { kind: 'array', element: schema836 };
-const schema838: JsonSchema = {
+const schema843: JsonSchema = { kind: 'array', element: schema842 };
+const schema844: JsonSchema = {
   kind: 'record',
   fields: {
     canonicalRoots: { optional: false, schema: schema1 },
     characteristic: { optional: false, schema: schema0 },
     classSizes: { optional: false, schema: schema6 },
     columnNames: { optional: false, schema: schema7 },
-    components: { optional: false, schema: schema826 },
+    components: { optional: false, schema: schema832 },
     frame: { optional: false, schema: schema3 },
     green: { optional: false, schema: schema329 },
     greenIndices: { optional: false, schema: schema2 },
-    icc: { optional: false, schema: schema837 },
+    icc: { optional: false, schema: schema843 },
     localGreen: { optional: false, schema: schema329 },
     localSystems: { optional: false, schema: schema19 },
     permutation: { optional: false, schema: schema1 },
@@ -6023,12 +6069,12 @@ const schema838: JsonSchema = {
     simpleCoroots: { optional: false, schema: schema2 },
     simpleRoots: { optional: false, schema: schema2 },
     specializations: { optional: false, schema: schema233 },
-    springerSeries: { optional: false, schema: schema828 },
+    springerSeries: { optional: false, schema: schema834 },
   },
 };
-const schema839: JsonSchema = { kind: 'array', element: schema838 };
-const schema840: JsonSchema = { kind: 'literal', value: 'chevie-ree-f4-icc-v1' };
-const schema841: JsonSchema = {
+const schema845: JsonSchema = { kind: 'array', element: schema844 };
+const schema846: JsonSchema = { kind: 'literal', value: 'chevie-ree-f4-icc-v1' };
+const schema847: JsonSchema = {
   kind: 'record',
   fields: {
     characterNames: { optional: false, schema: schema7 },
@@ -6042,31 +6088,31 @@ const schema841: JsonSchema = {
     torusDeterminants: { optional: false, schema: schema6 },
   },
 };
-const schema842: JsonSchema = { kind: 'array', element: schema841 };
-const schema843: JsonSchema = {
+const schema848: JsonSchema = { kind: 'array', element: schema847 };
+const schema849: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema839 },
+    cases: { optional: false, schema: schema845 },
     conventions: { optional: false, schema: schema3 },
     cyclotomicModulus: { optional: false, schema: schema7 },
     cyclotomicOrder: { optional: false, schema: schema0 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema429 },
-    schema: { optional: false, schema: schema840 },
+    schema: { optional: false, schema: schema846 },
     source: { optional: false, schema: schema59 },
     sourceFiles: { optional: false, schema: schema163 },
     sourceOverlay: { optional: false, schema: schema238 },
-    weyl: { optional: false, schema: schema842 },
+    weyl: { optional: false, schema: schema848 },
   },
 };
-const schema844: JsonSchema = {
+const schema850: JsonSchema = {
   kind: 'record',
   fields: {
     canonicalRoots: { optional: false, schema: schema1 },
     characteristic: { optional: false, schema: schema0 },
     classSizes: { optional: false, schema: schema6 },
     columnNames: { optional: false, schema: schema7 },
-    components: { optional: false, schema: schema826 },
+    components: { optional: false, schema: schema832 },
     frame: { optional: false, schema: schema3 },
     localSystems: { optional: false, schema: schema19 },
     localUnipotent: { optional: false, schema: schema329 },
@@ -6077,12 +6123,12 @@ const schema844: JsonSchema = {
     simpleRoots: { optional: false, schema: schema2 },
     specializations: { optional: false, schema: schema241 },
     springerAlmostCharacterRows: { optional: false, schema: schema2 },
-    springerSeries: { optional: false, schema: schema828 },
+    springerSeries: { optional: false, schema: schema834 },
     unipotent: { optional: false, schema: schema329 },
   },
 };
-const schema845: JsonSchema = { kind: 'array', element: schema844 };
-const schema846: JsonSchema = {
+const schema851: JsonSchema = { kind: 'array', element: schema850 };
+const schema852: JsonSchema = {
   kind: 'record',
   fields: {
     centralizers: { optional: false, schema: schema1 },
@@ -6100,7 +6146,7 @@ const schema846: JsonSchema = {
     version: { optional: false, schema: schema3 },
   },
 };
-const schema847: JsonSchema = {
+const schema853: JsonSchema = {
   kind: 'record',
   fields: {
     characterIndices: { optional: false, schema: schema1 },
@@ -6112,123 +6158,123 @@ const schema847: JsonSchema = {
     url: { optional: false, schema: schema3 },
   },
 };
-const schema848: JsonSchema = { kind: 'literal', value: 'chevie-ree-f4-values-v1' };
-const schema849: JsonSchema = {
+const schema854: JsonSchema = { kind: 'literal', value: 'chevie-ree-f4-values-v1' };
+const schema855: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema845 },
+    cases: { optional: false, schema: schema851 },
     conventions: { optional: false, schema: schema3 },
     cyclotomicModulus: { optional: false, schema: schema7 },
     cyclotomicOrder: { optional: false, schema: schema0 },
-    gapControl: { optional: false, schema: schema846 },
+    gapControl: { optional: false, schema: schema852 },
     generator: { optional: false, schema: schema3 },
-    himstedtControl: { optional: false, schema: schema847 },
+    himstedtControl: { optional: false, schema: schema853 },
     polynomialSchema: { optional: false, schema: schema429 },
-    schema: { optional: false, schema: schema848 },
+    schema: { optional: false, schema: schema854 },
     source: { optional: false, schema: schema59 },
     sourceFiles: { optional: false, schema: schema163 },
     sourceOverlay: { optional: false, schema: schema162 },
   },
 };
-const schema850: JsonSchema = { kind: 'literal', value: 'identity' };
-const schema851: JsonSchema = { kind: 'literal', value: 'reordered' };
-const schema852: JsonSchema = { kind: 'literal', value: 'shear' };
-const schema853: JsonSchema = { kind: 'literal', value: 'torus-shear' };
-const schema854: JsonSchema = {
-  kind: 'union',
-  alternatives: [schema68, schema850, schema851, schema852, schema579, schema580, schema853],
-};
-const schema855: JsonSchema = {
-  kind: 'record',
-  fields: {
-    F: { optional: false, schema: schema2 },
-    coset: { optional: false, schema: schema8 },
-    degreeIndex: { optional: false, schema: schema5 },
-    inducedDegrees: { optional: false, schema: schema6 },
-    induction: { optional: false, schema: schema17 },
-    kind: { optional: false, schema: schema268 },
-    leviCoroots: { optional: false, schema: schema2 },
-    leviFrobenius: { optional: false, schema: schema2 },
-    leviRoots: { optional: false, schema: schema2 },
-    leviSimpleRoots: { optional: false, schema: schema1 },
-    nativeLeviFrobenius: { optional: false, schema: schema2 },
-    principalSourceIndices: { optional: false, schema: schema1 },
-    principalTargetIndices: { optional: false, schema: schema1 },
-    principalWeylInduction: { optional: false, schema: schema17 },
-    rank: { optional: false, schema: schema0 },
-    restriction: { optional: false, schema: schema17 },
-    simpleCoroots: { optional: false, schema: schema2 },
-    simpleRoots: { optional: false, schema: schema2 },
-    sourceCharacters: { optional: false, schema: schema307 },
-    targetCharacters: { optional: false, schema: schema307 },
-    twistWord: { optional: false, schema: schema105 },
-    variant: { optional: false, schema: schema854 },
-    verifiedInduction: { optional: false, schema: schema17 },
-  },
-};
-const schema856: JsonSchema = {
-  kind: 'record',
-  fields: {
-    F: { optional: false, schema: schema2 },
-    coset: { optional: false, schema: schema8 },
-    degreeIndex: { optional: false, schema: schema5 },
-    inducedDegrees: { optional: false, schema: schema6 },
-    induction: { optional: false, schema: schema17 },
-    kind: { optional: false, schema: schema303 },
-    leviCoroots: { optional: false, schema: schema2 },
-    leviFrobenius: { optional: false, schema: schema2 },
-    leviRoots: { optional: false, schema: schema2 },
-    leviSimpleRoots: { optional: false, schema: schema1 },
-    nativeLeviFrobenius: { optional: false, schema: schema2 },
-    principalSourceIndices: { optional: false, schema: schema105 },
-    principalTargetIndices: { optional: false, schema: schema105 },
-    principalWeylInduction: { optional: false, schema: schema22 },
-    rank: { optional: false, schema: schema0 },
-    restriction: { optional: false, schema: schema17 },
-    simpleCoroots: { optional: false, schema: schema2 },
-    simpleRoots: { optional: false, schema: schema2 },
-    sourceCharacters: { optional: false, schema: schema307 },
-    targetCharacters: { optional: false, schema: schema307 },
-    twistWord: { optional: false, schema: schema1 },
-    variant: { optional: false, schema: schema854 },
-    verifiedInduction: { optional: false, schema: schema17 },
-  },
-};
-const schema857: JsonSchema = { kind: 'union', alternatives: [schema855, schema856] };
-const schema858: JsonSchema = { kind: 'array', element: schema857 };
-const schema859: JsonSchema = { kind: 'union', alternatives: [schema46, schema9] };
+const schema856: JsonSchema = { kind: 'literal', value: 'identity' };
+const schema857: JsonSchema = { kind: 'literal', value: 'reordered' };
+const schema858: JsonSchema = { kind: 'literal', value: 'shear' };
+const schema859: JsonSchema = { kind: 'literal', value: 'torus-shear' };
 const schema860: JsonSchema = {
-  kind: 'record',
-  fields: {
-    F: { optional: false, schema: schema2 },
-    coset: { optional: false, schema: schema330 },
-    degreeIndex: { optional: false, schema: schema5 },
-    inducedDegrees: { optional: false, schema: schema6 },
-    induction: { optional: false, schema: schema17 },
-    kind: { optional: false, schema: schema268 },
-    leviCoroots: { optional: false, schema: schema2 },
-    leviFrobenius: { optional: false, schema: schema2 },
-    leviRoots: { optional: false, schema: schema2 },
-    leviSimpleRoots: { optional: false, schema: schema1 },
-    nativeLeviFrobenius: { optional: false, schema: schema2 },
-    principalSourceIndices: { optional: false, schema: schema1 },
-    principalTargetIndices: { optional: false, schema: schema1 },
-    principalWeylInduction: { optional: false, schema: schema17 },
-    rank: { optional: false, schema: schema0 },
-    restriction: { optional: false, schema: schema17 },
-    simpleCoroots: { optional: false, schema: schema2 },
-    simpleRoots: { optional: false, schema: schema2 },
-    sourceCharacters: { optional: false, schema: schema307 },
-    targetCharacters: { optional: false, schema: schema307 },
-    twistWord: { optional: false, schema: schema105 },
-    variant: { optional: false, schema: schema859 },
-    verifiedInduction: { optional: false, schema: schema17 },
-  },
+  kind: 'union',
+  alternatives: [schema68, schema856, schema857, schema858, schema585, schema586, schema859],
 };
 const schema861: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
+    coset: { optional: false, schema: schema8 },
+    degreeIndex: { optional: false, schema: schema5 },
+    inducedDegrees: { optional: false, schema: schema6 },
+    induction: { optional: false, schema: schema17 },
+    kind: { optional: false, schema: schema268 },
+    leviCoroots: { optional: false, schema: schema2 },
+    leviFrobenius: { optional: false, schema: schema2 },
+    leviRoots: { optional: false, schema: schema2 },
+    leviSimpleRoots: { optional: false, schema: schema1 },
+    nativeLeviFrobenius: { optional: false, schema: schema2 },
+    principalSourceIndices: { optional: false, schema: schema1 },
+    principalTargetIndices: { optional: false, schema: schema1 },
+    principalWeylInduction: { optional: false, schema: schema17 },
+    rank: { optional: false, schema: schema0 },
+    restriction: { optional: false, schema: schema17 },
+    simpleCoroots: { optional: false, schema: schema2 },
+    simpleRoots: { optional: false, schema: schema2 },
+    sourceCharacters: { optional: false, schema: schema307 },
+    targetCharacters: { optional: false, schema: schema307 },
+    twistWord: { optional: false, schema: schema105 },
+    variant: { optional: false, schema: schema860 },
+    verifiedInduction: { optional: false, schema: schema17 },
+  },
+};
+const schema862: JsonSchema = {
+  kind: 'record',
+  fields: {
+    F: { optional: false, schema: schema2 },
+    coset: { optional: false, schema: schema8 },
+    degreeIndex: { optional: false, schema: schema5 },
+    inducedDegrees: { optional: false, schema: schema6 },
+    induction: { optional: false, schema: schema17 },
+    kind: { optional: false, schema: schema303 },
+    leviCoroots: { optional: false, schema: schema2 },
+    leviFrobenius: { optional: false, schema: schema2 },
+    leviRoots: { optional: false, schema: schema2 },
+    leviSimpleRoots: { optional: false, schema: schema1 },
+    nativeLeviFrobenius: { optional: false, schema: schema2 },
+    principalSourceIndices: { optional: false, schema: schema105 },
+    principalTargetIndices: { optional: false, schema: schema105 },
+    principalWeylInduction: { optional: false, schema: schema22 },
+    rank: { optional: false, schema: schema0 },
+    restriction: { optional: false, schema: schema17 },
+    simpleCoroots: { optional: false, schema: schema2 },
+    simpleRoots: { optional: false, schema: schema2 },
+    sourceCharacters: { optional: false, schema: schema307 },
+    targetCharacters: { optional: false, schema: schema307 },
+    twistWord: { optional: false, schema: schema1 },
+    variant: { optional: false, schema: schema860 },
+    verifiedInduction: { optional: false, schema: schema17 },
+  },
+};
+const schema863: JsonSchema = { kind: 'union', alternatives: [schema861, schema862] };
+const schema864: JsonSchema = { kind: 'array', element: schema863 };
+const schema865: JsonSchema = { kind: 'union', alternatives: [schema46, schema9] };
+const schema866: JsonSchema = {
+  kind: 'record',
+  fields: {
+    F: { optional: false, schema: schema2 },
+    coset: { optional: false, schema: schema330 },
+    degreeIndex: { optional: false, schema: schema5 },
+    inducedDegrees: { optional: false, schema: schema6 },
+    induction: { optional: false, schema: schema17 },
+    kind: { optional: false, schema: schema268 },
+    leviCoroots: { optional: false, schema: schema2 },
+    leviFrobenius: { optional: false, schema: schema2 },
+    leviRoots: { optional: false, schema: schema2 },
+    leviSimpleRoots: { optional: false, schema: schema1 },
+    nativeLeviFrobenius: { optional: false, schema: schema2 },
+    principalSourceIndices: { optional: false, schema: schema1 },
+    principalTargetIndices: { optional: false, schema: schema1 },
+    principalWeylInduction: { optional: false, schema: schema17 },
+    rank: { optional: false, schema: schema0 },
+    restriction: { optional: false, schema: schema17 },
+    simpleCoroots: { optional: false, schema: schema2 },
+    simpleRoots: { optional: false, schema: schema2 },
+    sourceCharacters: { optional: false, schema: schema307 },
+    targetCharacters: { optional: false, schema: schema307 },
+    twistWord: { optional: false, schema: schema105 },
+    variant: { optional: false, schema: schema865 },
+    verifiedInduction: { optional: false, schema: schema17 },
+  },
+};
+const schema867: JsonSchema = {
+  kind: 'record',
+  fields: {
+    F: { optional: false, schema: schema2 },
     coset: { optional: false, schema: schema330 },
     degreeIndex: { optional: false, schema: schema5 },
     inducedDegrees: { optional: false, schema: schema6 },
@@ -6249,28 +6295,28 @@ const schema861: JsonSchema = {
     sourceCharacters: { optional: false, schema: schema307 },
     targetCharacters: { optional: false, schema: schema307 },
     twistWord: { optional: false, schema: schema1 },
-    variant: { optional: false, schema: schema859 },
+    variant: { optional: false, schema: schema865 },
     verifiedInduction: { optional: false, schema: schema17 },
   },
 };
-const schema862: JsonSchema = { kind: 'union', alternatives: [schema860, schema861] };
-const schema863: JsonSchema = { kind: 'array', element: schema862 };
-const schema864: JsonSchema = { kind: 'literal', value: 'chevie-so-four-levi-v1' };
-const schema865: JsonSchema = {
+const schema868: JsonSchema = { kind: 'union', alternatives: [schema866, schema867] };
+const schema869: JsonSchema = { kind: 'array', element: schema868 };
+const schema870: JsonSchema = { kind: 'literal', value: 'chevie-so-four-levi-v1' };
+const schema871: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema858 },
+    cases: { optional: false, schema: schema864 },
     coefficientDomain: { optional: false, schema: schema57 },
-    controls: { optional: false, schema: schema863 },
+    controls: { optional: false, schema: schema869 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema58 },
-    schema: { optional: false, schema: schema864 },
+    schema: { optional: false, schema: schema870 },
     source: { optional: false, schema: schema59 },
     sourceFiles: { optional: false, schema: schema163 },
   },
 };
-const schema866: JsonSchema = {
+const schema872: JsonSchema = {
   kind: 'record',
   fields: {
     componentCharacterNames: { optional: false, schema: schema7 },
@@ -6282,11 +6328,11 @@ const schema866: JsonSchema = {
     partition: { optional: false, schema: schema1 },
   },
 };
-const schema867: JsonSchema = { kind: 'array', element: schema866 };
-const schema868: JsonSchema = { kind: 'literal', value: 'spin-shear' };
-const schema869: JsonSchema = { kind: 'literal', value: 'spin-reordered' };
-const schema870: JsonSchema = { kind: 'union', alternatives: [schema9, schema868, schema869] };
-const schema871: JsonSchema = {
+const schema873: JsonSchema = { kind: 'array', element: schema872 };
+const schema874: JsonSchema = { kind: 'literal', value: 'spin-shear' };
+const schema875: JsonSchema = { kind: 'literal', value: 'spin-reordered' };
+const schema876: JsonSchema = { kind: 'union', alternatives: [schema9, schema874, schema875] };
+const schema877: JsonSchema = {
   kind: 'record',
   fields: {
     fieldSize: { optional: false, schema: schema0 },
@@ -6297,8 +6343,8 @@ const schema871: JsonSchema = {
     springerSeries: { optional: false, schema: schema95 },
   },
 };
-const schema872: JsonSchema = { kind: 'array', element: schema871 };
-const schema873: JsonSchema = {
+const schema878: JsonSchema = { kind: 'array', element: schema877 };
+const schema879: JsonSchema = {
   kind: 'record',
   fields: {
     rationalClassCounts: { optional: false, schema: schema1 },
@@ -6308,7 +6354,7 @@ const schema873: JsonSchema = {
     springerSeries: { optional: false, schema: schema95 },
   },
 };
-const schema874: JsonSchema = {
+const schema880: JsonSchema = {
   kind: 'record',
   fields: {
     classIndex: { optional: false, schema: schema0 },
@@ -6318,25 +6364,25 @@ const schema874: JsonSchema = {
     order: { optional: false, schema: schema0 },
   },
 };
-const schema875: JsonSchema = { kind: 'array', element: schema874 };
-const schema876: JsonSchema = {
+const schema881: JsonSchema = { kind: 'array', element: schema880 };
+const schema882: JsonSchema = {
   kind: 'record',
   fields: {
     characteristic: { optional: false, schema: schema0 },
-    classes: { optional: false, schema: schema867 },
+    classes: { optional: false, schema: schema873 },
     closureCovers: { optional: false, schema: schema2 },
     dimension: { optional: false, schema: schema0 },
-    family: { optional: false, schema: schema870 },
-    fields: { optional: false, schema: schema872 },
-    formal: { optional: false, schema: schema873 },
+    family: { optional: false, schema: schema876 },
+    fields: { optional: false, schema: schema878 },
+    formal: { optional: false, schema: schema879 },
     rank: { optional: false, schema: schema0 },
-    referenceDiagnostics: { optional: false, schema: schema875 },
+    referenceDiagnostics: { optional: false, schema: schema881 },
     simpleCoroots: { optional: false, schema: schema2 },
     simpleRoots: { optional: false, schema: schema2 },
   },
 };
-const schema877: JsonSchema = { kind: 'array', element: schema876 };
-const schema878: JsonSchema = {
+const schema883: JsonSchema = { kind: 'array', element: schema882 };
+const schema884: JsonSchema = {
   kind: 'record',
   fields: {
     api: { optional: false, schema: schema3 },
@@ -6346,20 +6392,20 @@ const schema878: JsonSchema = {
     rank: { optional: false, schema: schema0 },
   },
 };
-const schema879: JsonSchema = { kind: 'array', element: schema878 };
-const schema880: JsonSchema = { kind: 'literal', value: 'chevie-spin-b-class-metadata-v1' };
-const schema881: JsonSchema = {
+const schema885: JsonSchema = { kind: 'array', element: schema884 };
+const schema886: JsonSchema = { kind: 'literal', value: 'chevie-spin-b-class-metadata-v1' };
+const schema887: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema877 },
+    cases: { optional: false, schema: schema883 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
-    oracleGaps: { optional: false, schema: schema879 },
-    schema: { optional: false, schema: schema880 },
+    oracleGaps: { optional: false, schema: schema885 },
+    schema: { optional: false, schema: schema886 },
     source: { optional: false, schema: schema59 },
   },
 };
-const schema882: JsonSchema = {
+const schema888: JsonSchema = {
   kind: 'record',
   fields: {
     activeCharacters: { optional: false, schema: schema1 },
@@ -6377,9 +6423,9 @@ const schema882: JsonSchema = {
     weights: { optional: false, schema: schema7 },
   },
 };
-const schema883: JsonSchema = { kind: 'array', element: schema882 };
-const schema884: JsonSchema = { kind: 'array', element: schema22 };
-const schema885: JsonSchema = {
+const schema889: JsonSchema = { kind: 'array', element: schema888 };
+const schema890: JsonSchema = { kind: 'array', element: schema22 };
+const schema891: JsonSchema = {
   kind: 'record',
   fields: {
     faithful: { optional: false, schema: schema8 },
@@ -6390,8 +6436,8 @@ const schema885: JsonSchema = {
     rowNames: { optional: false, schema: schema7 },
   },
 };
-const schema886: JsonSchema = { kind: 'array', element: schema885 };
-const schema887: JsonSchema = {
+const schema892: JsonSchema = { kind: 'array', element: schema891 };
+const schema893: JsonSchema = {
   kind: 'record',
   fields: {
     adjointColumnNames: { optional: false, schema: schema7 },
@@ -6406,7 +6452,7 @@ const schema887: JsonSchema = {
     fieldBranch: { optional: false, schema: schema0 },
     fieldControls: { optional: false, schema: schema1 },
     frobenius: { optional: false, schema: schema2 },
-    geometricClasses: { optional: false, schema: schema883 },
+    geometricClasses: { optional: false, schema: schema889 },
     green: { optional: false, schema: schema329 },
     greenRowNames: { optional: false, schema: schema7 },
     localGreen: { optional: false, schema: schema329 },
@@ -6418,19 +6464,19 @@ const schema887: JsonSchema = {
     rationalClasses: { optional: false, schema: schema19 },
     regularClass: { optional: false, schema: schema0 },
     rowBipartitions: { optional: false, schema: schema54 },
-    rowDegeneracies: { optional: false, schema: schema884 },
+    rowDegeneracies: { optional: false, schema: schema890 },
     simpleCoroots: { optional: false, schema: schema2 },
     simpleRoots: { optional: false, schema: schema2 },
     sourceComparison: { optional: false, schema: schema3 },
-    springerSeries: { optional: false, schema: schema886 },
-    symbolDegeneracies: { optional: false, schema: schema884 },
+    springerSeries: { optional: false, schema: schema892 },
+    symbolDegeneracies: { optional: false, schema: schema890 },
     unipotent: { optional: false, schema: schema329 },
     unipotentRowNames: { optional: false, schema: schema7 },
     unipotentSymbols: { optional: false, schema: schema54 },
   },
 };
-const schema888: JsonSchema = { kind: 'array', element: schema887 };
-const schema889: JsonSchema = {
+const schema894: JsonSchema = { kind: 'array', element: schema893 };
+const schema895: JsonSchema = {
   kind: 'record',
   fields: {
     api: { optional: false, schema: schema7 },
@@ -6440,26 +6486,26 @@ const schema889: JsonSchema = {
     rank: { optional: false, schema: schema0 },
   },
 };
-const schema890: JsonSchema = { kind: 'array', element: schema889 };
-const schema891: JsonSchema = { kind: 'literal', value: 'chevie-spin-b-values-v1' };
-const schema892: JsonSchema = {
+const schema896: JsonSchema = { kind: 'array', element: schema895 };
+const schema897: JsonSchema = { kind: 'literal', value: 'chevie-spin-b-values-v1' };
+const schema898: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema888 },
+    cases: { optional: false, schema: schema894 },
     coefficientBasis: { optional: false, schema: schema7 },
     conventions: { optional: false, schema: schema3 },
     fieldSizeRelation: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
     mathematicalSource: { optional: false, schema: schema182 },
-    oracleGaps: { optional: false, schema: schema890 },
+    oracleGaps: { optional: false, schema: schema896 },
     polynomialSchema: { optional: false, schema: schema429 },
     polynomialVariable: { optional: false, schema: schema3 },
-    schema: { optional: false, schema: schema891 },
+    schema: { optional: false, schema: schema897 },
     source: { optional: false, schema: schema59 },
   },
 };
-const schema893: JsonSchema = { kind: 'union', alternatives: [schema9, schema71, schema166] };
-const schema894: JsonSchema = {
+const schema899: JsonSchema = { kind: 'union', alternatives: [schema9, schema71, schema166] };
+const schema900: JsonSchema = {
   kind: 'record',
   fields: {
     characterNames: { optional: false, schema: schema7 },
@@ -6469,15 +6515,15 @@ const schema894: JsonSchema = {
     order: { optional: false, schema: schema0 },
   },
 };
-const schema895: JsonSchema = { kind: 'array', element: schema894 };
-const schema896: JsonSchema = {
+const schema901: JsonSchema = { kind: 'array', element: schema900 };
+const schema902: JsonSchema = {
   kind: 'record',
   fields: {
     characteristic: { optional: false, schema: schema0 },
-    classes: { optional: false, schema: schema867 },
+    classes: { optional: false, schema: schema873 },
     closureCovers: { optional: false, schema: schema2 },
     dimension: { optional: false, schema: schema0 },
-    family: { optional: false, schema: schema893 },
+    family: { optional: false, schema: schema899 },
     fieldSize: { optional: false, schema: schema0 },
     frobenius: { optional: true, schema: schema2 },
     rationalClassCounts: { optional: false, schema: schema1 },
@@ -6485,26 +6531,26 @@ const schema896: JsonSchema = {
     semisimpleRank: { optional: false, schema: schema0 },
     simpleCoroots: { optional: false, schema: schema2 },
     simpleRoots: { optional: false, schema: schema2 },
-    sourceComponents: { optional: false, schema: schema895 },
-    springerSeries: { optional: false, schema: schema732 },
-    untwistedComponents: { optional: false, schema: schema895 },
+    sourceComponents: { optional: false, schema: schema901 },
+    springerSeries: { optional: false, schema: schema738 },
+    untwistedComponents: { optional: false, schema: schema901 },
   },
 };
-const schema897: JsonSchema = { kind: 'array', element: schema896 };
-const schema898: JsonSchema = { kind: 'literal', value: 'chevie-spin-class-records-v1' };
-const schema899: JsonSchema = {
+const schema903: JsonSchema = { kind: 'array', element: schema902 };
+const schema904: JsonSchema = { kind: 'literal', value: 'chevie-spin-class-records-v1' };
+const schema905: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema897 },
+    cases: { optional: false, schema: schema903 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
     parityFields: { optional: false, schema: schema7 },
-    schema: { optional: false, schema: schema898 },
+    schema: { optional: false, schema: schema904 },
     source: { optional: false, schema: schema59 },
     status: { optional: false, schema: schema3 },
   },
 };
-const schema900: JsonSchema = {
+const schema906: JsonSchema = {
   kind: 'record',
   fields: {
     characters: { optional: false, schema: schema208 },
@@ -6512,13 +6558,13 @@ const schema900: JsonSchema = {
     order: { optional: false, schema: schema0 },
   },
 };
-const schema901: JsonSchema = { kind: 'array', element: schema900 };
-const schema902: JsonSchema = { kind: 'literal', value: 'halfspin-twist' };
-const schema903: JsonSchema = {
+const schema907: JsonSchema = { kind: 'array', element: schema906 };
+const schema908: JsonSchema = { kind: 'literal', value: 'halfspin-twist' };
+const schema909: JsonSchema = {
   kind: 'union',
-  alternatives: [schema9, schema166, schema71, schema902],
+  alternatives: [schema9, schema166, schema71, schema908],
 };
-const schema904: JsonSchema = {
+const schema910: JsonSchema = {
   kind: 'record',
   fields: {
     characterNames: { optional: false, schema: schema7 },
@@ -6527,8 +6573,8 @@ const schema904: JsonSchema = {
     order: { optional: false, schema: schema0 },
   },
 };
-const schema905: JsonSchema = { kind: 'array', element: schema904 };
-const schema906: JsonSchema = {
+const schema911: JsonSchema = { kind: 'array', element: schema910 };
+const schema912: JsonSchema = {
   kind: 'record',
   fields: {
     activeCharacters: { optional: false, schema: schema2 },
@@ -6536,24 +6582,24 @@ const schema906: JsonSchema = {
     rationalClassCounts: { optional: false, schema: schema1 },
     rationalClassNames: { optional: false, schema: schema7 },
     rationalClasses: { optional: false, schema: schema19 },
-    referenceDiagnostics: { optional: false, schema: schema905 },
+    referenceDiagnostics: { optional: false, schema: schema911 },
     retainedClasses: { optional: false, schema: schema2 },
-    springerSeries: { optional: false, schema: schema741 },
+    springerSeries: { optional: false, schema: schema747 },
   },
 };
-const schema907: JsonSchema = { kind: 'array', element: schema906 };
-const schema908: JsonSchema = {
+const schema913: JsonSchema = { kind: 'array', element: schema912 };
+const schema914: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
     characteristic: { optional: false, schema: schema0 },
-    classes: { optional: false, schema: schema867 },
+    classes: { optional: false, schema: schema873 },
     closureCovers: { optional: false, schema: schema2 },
-    components: { optional: false, schema: schema901 },
+    components: { optional: false, schema: schema907 },
     dimension: { optional: false, schema: schema0 },
-    family: { optional: false, schema: schema903 },
-    fields: { optional: false, schema: schema907 },
-    formal: { optional: false, schema: schema906 },
+    family: { optional: false, schema: schema909 },
+    fields: { optional: false, schema: schema913 },
+    formal: { optional: false, schema: schema912 },
     orientation: { optional: false, schema: schema379 },
     rank: { optional: false, schema: schema0 },
     rootFrameTransport: { optional: false, schema: schema421 },
@@ -6561,20 +6607,20 @@ const schema908: JsonSchema = {
     simpleRoots: { optional: false, schema: schema2 },
   },
 };
-const schema909: JsonSchema = { kind: 'array', element: schema908 };
-const schema910: JsonSchema = { kind: 'literal', value: 'chevie-spin-d-class-metadata-v1' };
-const schema911: JsonSchema = {
+const schema915: JsonSchema = { kind: 'array', element: schema914 };
+const schema916: JsonSchema = { kind: 'literal', value: 'chevie-spin-d-class-metadata-v1' };
+const schema917: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema909 },
+    cases: { optional: false, schema: schema915 },
     coefficientBasis: { optional: false, schema: schema7 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
-    schema: { optional: false, schema: schema910 },
+    schema: { optional: false, schema: schema916 },
     source: { optional: false, schema: schema59 },
   },
 };
-const schema912: JsonSchema = {
+const schema918: JsonSchema = {
   kind: 'record',
   fields: {
     centerElementOrders: { optional: false, schema: schema2 },
@@ -6582,47 +6628,47 @@ const schema912: JsonSchema = {
     order: { optional: false, schema: schema0 },
   },
 };
-const schema913: JsonSchema = {
+const schema919: JsonSchema = {
   kind: 'record',
   fields: {
-    geometricComponent: { optional: false, schema: schema912 },
+    geometricComponent: { optional: false, schema: schema918 },
     name: { optional: false, schema: schema3 },
     partition: { optional: false, schema: schema1 },
     rationalClassCount: { optional: false, schema: schema0 },
     rationalClassNames: { optional: false, schema: schema7 },
-    sourceComponent: { optional: false, schema: schema912 },
+    sourceComponent: { optional: false, schema: schema918 },
   },
 };
-const schema914: JsonSchema = { kind: 'array', element: schema913 };
-const schema915: JsonSchema = {
+const schema920: JsonSchema = { kind: 'array', element: schema919 };
+const schema921: JsonSchema = {
   kind: 'record',
   fields: {
     characteristic: { optional: false, schema: schema0 },
-    classes: { optional: false, schema: schema914 },
+    classes: { optional: false, schema: schema920 },
     dimension: { optional: false, schema: schema0 },
-    family: { optional: false, schema: schema893 },
+    family: { optional: false, schema: schema899 },
     fieldSize: { optional: false, schema: schema0 },
     frobenius: { optional: true, schema: schema2 },
     simpleCoroots: { optional: false, schema: schema2 },
     simpleRoots: { optional: false, schema: schema2 },
   },
 };
-const schema916: JsonSchema = { kind: 'array', element: schema915 };
-const schema917: JsonSchema = { kind: 'literal', value: 'chevie-spin-descent-v1' };
-const schema918: JsonSchema = {
+const schema922: JsonSchema = { kind: 'array', element: schema921 };
+const schema923: JsonSchema = { kind: 'literal', value: 'chevie-spin-descent-v1' };
+const schema924: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema916 },
+    cases: { optional: false, schema: schema922 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
     parityFields: { optional: false, schema: schema7 },
-    schema: { optional: false, schema: schema917 },
+    schema: { optional: false, schema: schema923 },
     source: { optional: false, schema: schema59 },
     status: { optional: false, schema: schema3 },
   },
 };
-const schema919: JsonSchema = { kind: 'union', alternatives: [schema9, schema166] };
-const schema920: JsonSchema = {
+const schema925: JsonSchema = { kind: 'union', alternatives: [schema9, schema166] };
+const schema926: JsonSchema = {
   kind: 'record',
   fields: {
     characterNames: { optional: false, schema: schema7 },
@@ -6632,15 +6678,15 @@ const schema920: JsonSchema = {
     order: { optional: false, schema: schema0 },
   },
 };
-const schema921: JsonSchema = { kind: 'array', element: schema920 };
-const schema922: JsonSchema = {
+const schema927: JsonSchema = { kind: 'array', element: schema926 };
+const schema928: JsonSchema = {
   kind: 'record',
   fields: {
     characteristic: { optional: false, schema: schema0 },
-    classes: { optional: false, schema: schema867 },
+    classes: { optional: false, schema: schema873 },
     closureCovers: { optional: false, schema: schema2 },
     dimension: { optional: false, schema: schema0 },
-    family: { optional: false, schema: schema919 },
+    family: { optional: false, schema: schema925 },
     fieldSize: { optional: false, schema: schema0 },
     frobenius: { optional: true, schema: schema2 },
     rationalClassCounts: { optional: false, schema: schema1 },
@@ -6648,26 +6694,26 @@ const schema922: JsonSchema = {
     semisimpleRank: { optional: false, schema: schema0 },
     simpleCoroots: { optional: false, schema: schema2 },
     simpleRoots: { optional: false, schema: schema2 },
-    sourceComponents: { optional: false, schema: schema921 },
-    springerSeries: { optional: false, schema: schema732 },
-    untwistedComponents: { optional: false, schema: schema921 },
+    sourceComponents: { optional: false, schema: schema927 },
+    springerSeries: { optional: false, schema: schema738 },
+    untwistedComponents: { optional: false, schema: schema927 },
   },
 };
-const schema923: JsonSchema = { kind: 'array', element: schema922 };
-const schema924: JsonSchema = {
+const schema929: JsonSchema = { kind: 'array', element: schema928 };
+const schema930: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema923 },
+    cases: { optional: false, schema: schema929 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
     parityFields: { optional: false, schema: schema105 },
-    schema: { optional: false, schema: schema898 },
+    schema: { optional: false, schema: schema904 },
     source: { optional: false, schema: schema59 },
     status: { optional: false, schema: schema3 },
   },
 };
-const schema925: JsonSchema = { kind: 'union', alternatives: [schema166, schema9] };
-const schema926: JsonSchema = {
+const schema931: JsonSchema = { kind: 'union', alternatives: [schema166, schema9] };
+const schema932: JsonSchema = {
   kind: 'record',
   fields: {
     activeCharacters: { optional: false, schema: schema1 },
@@ -6683,8 +6729,8 @@ const schema926: JsonSchema = {
     weights: { optional: false, schema: schema7 },
   },
 };
-const schema927: JsonSchema = { kind: 'array', element: schema926 };
-const schema928: JsonSchema = {
+const schema933: JsonSchema = { kind: 'array', element: schema932 };
+const schema934: JsonSchema = {
   kind: 'record',
   fields: {
     classCount: { optional: false, schema: schema0 },
@@ -6692,7 +6738,7 @@ const schema928: JsonSchema = {
     order: { optional: false, schema: schema0 },
   },
 };
-const schema929: JsonSchema = {
+const schema935: JsonSchema = {
   kind: 'record',
   fields: {
     adjointColumnNames: { optional: false, schema: schema7 },
@@ -6704,10 +6750,10 @@ const schema929: JsonSchema = {
     cyclotomicOrder: { optional: false, schema: schema0 },
     dimension: { optional: false, schema: schema0 },
     faithfulRetained: { optional: false, schema: schema8 },
-    family: { optional: false, schema: schema925 },
+    family: { optional: false, schema: schema931 },
     fieldBranch: { optional: false, schema: schema0 },
     frobenius: { optional: false, schema: schema2 },
-    geometricClasses: { optional: false, schema: schema927 },
+    geometricClasses: { optional: false, schema: schema933 },
     green: { optional: false, schema: schema329 },
     greenRowNames: { optional: false, schema: schema7 },
     localGreen: { optional: false, schema: schema329 },
@@ -6717,22 +6763,22 @@ const schema929: JsonSchema = {
     ordinaryDecomposition: { optional: false, schema: schema14 },
     rank: { optional: false, schema: schema0 },
     rationalClasses: { optional: false, schema: schema19 },
-    rawSourceRegular: { optional: false, schema: schema928 },
+    rawSourceRegular: { optional: false, schema: schema934 },
     regularClass: { optional: false, schema: schema0 },
     rowBipartitions: { optional: false, schema: schema54 },
     rowDegeneracies: { optional: false, schema: schema76 },
     simpleCoroots: { optional: false, schema: schema2 },
     simpleRoots: { optional: false, schema: schema2 },
     sourceComparison: { optional: false, schema: schema3 },
-    springerSeries: { optional: false, schema: schema886 },
+    springerSeries: { optional: false, schema: schema892 },
     symbolDegeneracies: { optional: false, schema: schema76 },
     unipotent: { optional: false, schema: schema329 },
     unipotentRowNames: { optional: false, schema: schema7 },
     unipotentSymbols: { optional: false, schema: schema54 },
   },
 };
-const schema930: JsonSchema = { kind: 'array', element: schema929 };
-const schema931: JsonSchema = {
+const schema936: JsonSchema = { kind: 'array', element: schema935 };
+const schema937: JsonSchema = {
   kind: 'record',
   fields: {
     active: { optional: false, schema: schema1 },
@@ -6748,30 +6794,30 @@ const schema931: JsonSchema = {
     weights: { optional: false, schema: schema7 },
   },
 };
-const schema932: JsonSchema = { kind: 'array', element: schema931 };
-const schema933: JsonSchema = { kind: 'literal', value: 'chevie-spin-values-v1' };
-const schema934: JsonSchema = {
+const schema938: JsonSchema = { kind: 'array', element: schema937 };
+const schema939: JsonSchema = { kind: 'literal', value: 'chevie-spin-values-v1' };
+const schema940: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema930 },
+    cases: { optional: false, schema: schema936 },
     coefficientBasis: { optional: false, schema: schema7 },
-    componentCases: { optional: false, schema: schema932 },
+    componentCases: { optional: false, schema: schema938 },
     conventions: { optional: false, schema: schema3 },
     fieldSizeRelation: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
     mathematicalSources: { optional: false, schema: schema183 },
     polynomialSchema: { optional: false, schema: schema429 },
     polynomialVariable: { optional: false, schema: schema3 },
-    schema: { optional: false, schema: schema933 },
+    schema: { optional: false, schema: schema939 },
     source: { optional: false, schema: schema59 },
     status: { optional: false, schema: schema3 },
   },
 };
-const schema935: JsonSchema = {
+const schema941: JsonSchema = {
   kind: 'union',
   alternatives: [schema65, schema437, schema67, schema66],
 };
-const schema936: JsonSchema = {
+const schema942: JsonSchema = {
   kind: 'record',
   fields: {
     componentCharacterNames: { optional: false, schema: schema7 },
@@ -6783,8 +6829,8 @@ const schema936: JsonSchema = {
     partition: { optional: false, schema: schema1 },
   },
 };
-const schema937: JsonSchema = { kind: 'array', element: schema936 };
-const schema938: JsonSchema = {
+const schema943: JsonSchema = { kind: 'array', element: schema942 };
+const schema944: JsonSchema = {
   kind: 'record',
   fields: {
     centralCharacter: { optional: false, schema: schema20 },
@@ -6798,8 +6844,8 @@ const schema938: JsonSchema = {
     sourceRowNames: { optional: false, schema: schema7 },
   },
 };
-const schema939: JsonSchema = { kind: 'array', element: schema938 };
-const schema940: JsonSchema = {
+const schema945: JsonSchema = { kind: 'array', element: schema944 };
+const schema946: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
@@ -6809,9 +6855,9 @@ const schema940: JsonSchema = {
     cyclotomicModulus: { optional: false, schema: schema7 },
     cyclotomicOrder: { optional: false, schema: schema0 },
     dimension: { optional: false, schema: schema0 },
-    family: { optional: false, schema: schema935 },
+    family: { optional: false, schema: schema941 },
     fieldBranch: { optional: false, schema: schema0 },
-    geometricClasses: { optional: false, schema: schema937 },
+    geometricClasses: { optional: false, schema: schema943 },
     green: { optional: false, schema: schema329 },
     greenPartitions: { optional: false, schema: schema2 },
     greenRowNames: { optional: false, schema: schema7 },
@@ -6823,28 +6869,28 @@ const schema940: JsonSchema = {
     rationalClasses: { optional: false, schema: schema19 },
     simpleCoroots: { optional: false, schema: schema2 },
     simpleRoots: { optional: false, schema: schema2 },
-    springerSeries: { optional: false, schema: schema939 },
+    springerSeries: { optional: false, schema: schema945 },
     unipotent: { optional: false, schema: schema329 },
     unipotentRowNames: { optional: false, schema: schema7 },
   },
 };
-const schema941: JsonSchema = { kind: 'array', element: schema940 };
-const schema942: JsonSchema = { kind: 'literal', value: 'chevie-split-a-center-values-v1' };
-const schema943: JsonSchema = {
+const schema947: JsonSchema = { kind: 'array', element: schema946 };
+const schema948: JsonSchema = { kind: 'literal', value: 'chevie-split-a-center-values-v1' };
+const schema949: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema941 },
+    cases: { optional: false, schema: schema947 },
     coefficientBasis: { optional: false, schema: schema3 },
     conventions: { optional: false, schema: schema3 },
     fieldSizeRelation: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema429 },
     polynomialVariable: { optional: false, schema: schema3 },
-    schema: { optional: false, schema: schema942 },
+    schema: { optional: false, schema: schema948 },
     source: { optional: false, schema: schema42 },
   },
 };
-const schema944: JsonSchema = {
+const schema950: JsonSchema = {
   kind: 'union',
   alternatives: [
     schema67,
@@ -6852,13 +6898,13 @@ const schema944: JsonSchema = {
     schema65,
     schema437,
     schema438,
-    schema626,
-    schema628,
-    schema629,
-    schema631,
+    schema632,
+    schema634,
+    schema635,
+    schema637,
   ],
 };
-const schema945: JsonSchema = {
+const schema951: JsonSchema = {
   kind: 'record',
   fields: {
     fieldSize: { optional: false, schema: schema0 },
@@ -6868,8 +6914,8 @@ const schema945: JsonSchema = {
     springerSeries: { optional: false, schema: schema95 },
   },
 };
-const schema946: JsonSchema = { kind: 'array', element: schema945 };
-const schema947: JsonSchema = {
+const schema952: JsonSchema = { kind: 'array', element: schema951 };
+const schema953: JsonSchema = {
   kind: 'record',
   fields: {
     rationalClassCounts: { optional: false, schema: schema1 },
@@ -6878,16 +6924,16 @@ const schema947: JsonSchema = {
     springerSeries: { optional: false, schema: schema95 },
   },
 };
-const schema948: JsonSchema = {
+const schema954: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
     characteristic: { optional: false, schema: schema0 },
-    classes: { optional: false, schema: schema867 },
+    classes: { optional: false, schema: schema873 },
     closureCovers: { optional: false, schema: schema2 },
-    family: { optional: false, schema: schema944 },
-    fields: { optional: false, schema: schema946 },
-    formal: { optional: false, schema: schema947 },
+    family: { optional: false, schema: schema950 },
+    fields: { optional: false, schema: schema952 },
+    formal: { optional: false, schema: schema953 },
     parameters: { optional: false, schema: schema1 },
     rootRank: { optional: false, schema: schema0 },
     semisimpleRank: { optional: false, schema: schema0 },
@@ -6895,19 +6941,19 @@ const schema948: JsonSchema = {
     simpleRoots: { optional: false, schema: schema2 },
   },
 };
-const schema949: JsonSchema = { kind: 'array', element: schema948 };
-const schema950: JsonSchema = { kind: 'literal', value: 'chevie-split-a-class-metadata-v1' };
-const schema951: JsonSchema = {
+const schema955: JsonSchema = { kind: 'array', element: schema954 };
+const schema956: JsonSchema = { kind: 'literal', value: 'chevie-split-a-class-metadata-v1' };
+const schema957: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema949 },
+    cases: { optional: false, schema: schema955 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
-    schema: { optional: false, schema: schema950 },
+    schema: { optional: false, schema: schema956 },
     source: { optional: false, schema: schema59 },
   },
 };
-const schema952: JsonSchema = {
+const schema958: JsonSchema = {
   kind: 'record',
   fields: {
     ATwice: { optional: false, schema: schema0 },
@@ -6919,17 +6965,17 @@ const schema952: JsonSchema = {
     parameter: { optional: false, schema: schema460 },
   },
 };
-const schema953: JsonSchema = { kind: 'array', element: schema952 };
-const schema954: JsonSchema = {
+const schema959: JsonSchema = { kind: 'array', element: schema958 };
+const schema960: JsonSchema = {
   kind: 'record',
   fields: {
     almostHarishChandraSeries: { optional: false, schema: schema317 },
-    characters: { optional: false, schema: schema953 },
+    characters: { optional: false, schema: schema959 },
     families: { optional: false, schema: schema323 },
     harishChandraSeries: { optional: false, schema: schema325 },
   },
 };
-const schema955: JsonSchema = {
+const schema961: JsonSchema = {
   kind: 'record',
   fields: {
     characters: { optional: false, schema: schema208 },
@@ -6944,8 +6990,8 @@ const schema955: JsonSchema = {
     rootPartitions: { optional: false, schema: schema2 },
   },
 };
-const schema956: JsonSchema = { kind: 'array', element: schema955 };
-const schema957: JsonSchema = {
+const schema962: JsonSchema = { kind: 'array', element: schema961 };
+const schema963: JsonSchema = {
   kind: 'record',
   fields: {
     L: { optional: false, schema: schema329 },
@@ -6957,7 +7003,7 @@ const schema957: JsonSchema = {
     scalar: { optional: false, schema: schema329 },
   },
 };
-const schema958: JsonSchema = {
+const schema964: JsonSchema = {
   kind: 'record',
   fields: {
     centralCharacter: { optional: false, schema: schema21 },
@@ -6966,7 +7012,7 @@ const schema958: JsonSchema = {
     greenClassNames: { optional: false, schema: schema7 },
     greenWords: { optional: false, schema: schema2 },
     hc: { optional: false, schema: schema0 },
-    icc: { optional: false, schema: schema957 },
+    icc: { optional: false, schema: schema963 },
     levi: { optional: false, schema: schema1 },
     localSystems: { optional: false, schema: schema19 },
     relativeCartan: { optional: false, schema: schema2 },
@@ -6974,14 +7020,14 @@ const schema958: JsonSchema = {
     relativeRank: { optional: false, schema: schema0 },
   },
 };
-const schema959: JsonSchema = { kind: 'array', element: schema958 };
-const schema960: JsonSchema = {
+const schema965: JsonSchema = { kind: 'array', element: schema964 };
+const schema966: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
-    catalog: { optional: false, schema: schema954 },
+    catalog: { optional: false, schema: schema960 },
     classSizes: { optional: false, schema: schema154 },
-    classes: { optional: false, schema: schema956 },
+    classes: { optional: false, schema: schema962 },
     closure: { optional: false, schema: schema2 },
     closureRelations: { optional: false, schema: schema2 },
     columnNames: { optional: false, schema: schema7 },
@@ -6993,23 +7039,23 @@ const schema960: JsonSchema = {
     rank: { optional: false, schema: schema0 },
     rationalClasses: { optional: false, schema: schema19 },
     ree: { optional: false, schema: schema330 },
-    series: { optional: false, schema: schema959 },
+    series: { optional: false, schema: schema965 },
     simpleCoroots: { optional: false, schema: schema2 },
     simpleRoots: { optional: false, schema: schema2 },
     unipotent: { optional: false, schema: schema329 },
   },
 };
-const schema961: JsonSchema = {
+const schema967: JsonSchema = {
   kind: 'record',
   fields: {
     characteristic: { optional: false, schema: schema0 },
-    data: { optional: false, schema: schema960 },
+    data: { optional: false, schema: schema966 },
     fieldSize: { optional: false, schema: schema0 },
-    variant: { optional: false, schema: schema854 },
+    variant: { optional: false, schema: schema860 },
   },
 };
-const schema962: JsonSchema = { kind: 'array', element: schema961 };
-const schema963: JsonSchema = {
+const schema968: JsonSchema = { kind: 'array', element: schema967 };
+const schema969: JsonSchema = {
   kind: 'record',
   fields: {
     centralCharacter: { optional: false, schema: schema21 },
@@ -7018,21 +7064,21 @@ const schema963: JsonSchema = {
     greenClassNames: { optional: false, schema: schema7 },
     greenWords: { optional: false, schema: schema2 },
     hc: { optional: false, schema: schema0 },
-    icc: { optional: false, schema: schema957 },
+    icc: { optional: false, schema: schema963 },
     levi: { optional: false, schema: schema1 },
     localSystems: { optional: false, schema: schema19 },
     relativeCartan: { optional: false, schema: schema2 },
     relativeRank: { optional: false, schema: schema0 },
   },
 };
-const schema964: JsonSchema = { kind: 'array', element: schema963 };
-const schema965: JsonSchema = {
+const schema970: JsonSchema = { kind: 'array', element: schema969 };
+const schema971: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
-    catalog: { optional: false, schema: schema954 },
+    catalog: { optional: false, schema: schema960 },
     classSizes: { optional: false, schema: schema154 },
-    classes: { optional: false, schema: schema956 },
+    classes: { optional: false, schema: schema962 },
     closure: { optional: false, schema: schema2 },
     closureRelations: { optional: false, schema: schema2 },
     columnNames: { optional: false, schema: schema7 },
@@ -7044,48 +7090,48 @@ const schema965: JsonSchema = {
     rank: { optional: false, schema: schema0 },
     rationalClasses: { optional: false, schema: schema19 },
     ree: { optional: false, schema: schema330 },
-    series: { optional: false, schema: schema964 },
+    series: { optional: false, schema: schema970 },
     simpleCoroots: { optional: false, schema: schema2 },
     simpleRoots: { optional: false, schema: schema2 },
     unipotent: { optional: false, schema: schema329 },
   },
 };
-const schema966: JsonSchema = {
+const schema972: JsonSchema = {
   kind: 'record',
   fields: {
     characteristic: { optional: false, schema: schema0 },
-    data: { optional: false, schema: schema965 },
-    family: { optional: false, schema: schema859 },
+    data: { optional: false, schema: schema971 },
+    family: { optional: false, schema: schema865 },
     fieldSize: { optional: false, schema: schema0 },
   },
 };
-const schema967: JsonSchema = { kind: 'array', element: schema966 };
-const schema968: JsonSchema = { kind: 'literal', value: 'chevie-split-so-four-v1' };
-const schema969: JsonSchema = {
+const schema973: JsonSchema = { kind: 'array', element: schema972 };
+const schema974: JsonSchema = { kind: 'literal', value: 'chevie-split-so-four-v1' };
+const schema975: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema962 },
-    controls: { optional: false, schema: schema967 },
+    cases: { optional: false, schema: schema968 },
+    controls: { optional: false, schema: schema973 },
     conventions: { optional: false, schema: schema3 },
     cyclotomicModulus: { optional: false, schema: schema7 },
     cyclotomicOrder: { optional: false, schema: schema0 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema429 },
-    schema: { optional: false, schema: schema968 },
+    schema: { optional: false, schema: schema974 },
     source: { optional: false, schema: schema59 },
     sourceFiles: { optional: false, schema: schema163 },
     sourceOverlay: { optional: false, schema: schema162 },
   },
 };
-const schema970: JsonSchema = {
+const schema976: JsonSchema = {
   kind: 'record',
   fields: {
     classSizes: { optional: false, schema: schema7 },
     fieldSize: { optional: false, schema: schema3 },
   },
 };
-const schema971: JsonSchema = { kind: 'array', element: schema970 };
-const schema972: JsonSchema = {
+const schema977: JsonSchema = { kind: 'array', element: schema976 };
+const schema978: JsonSchema = {
   kind: 'record',
   fields: {
     hc: { optional: false, schema: schema0 },
@@ -7096,8 +7142,8 @@ const schema972: JsonSchema = {
     rowNames: { optional: false, schema: schema7 },
   },
 };
-const schema973: JsonSchema = { kind: 'array', element: schema972 };
-const schema974: JsonSchema = {
+const schema979: JsonSchema = { kind: 'array', element: schema978 };
+const schema980: JsonSchema = {
   kind: 'record',
   fields: {
     adjointColumnNames: { optional: false, schema: schema7 },
@@ -7111,7 +7157,7 @@ const schema974: JsonSchema = {
     dimension: { optional: false, schema: schema0 },
     family: { optional: false, schema: schema68 },
     frobenius: { optional: false, schema: schema2 },
-    geometricClasses: { optional: false, schema: schema927 },
+    geometricClasses: { optional: false, schema: schema933 },
     green: { optional: false, schema: schema329 },
     greenRowNames: { optional: false, schema: schema7 },
     localGreen: { optional: false, schema: schema329 },
@@ -7126,20 +7172,20 @@ const schema974: JsonSchema = {
     rowDegeneracies: { optional: false, schema: schema76 },
     simpleCoroots: { optional: false, schema: schema2 },
     simpleRoots: { optional: false, schema: schema2 },
-    specializations: { optional: false, schema: schema971 },
-    springerSeries: { optional: false, schema: schema973 },
+    specializations: { optional: false, schema: schema977 },
+    springerSeries: { optional: false, schema: schema979 },
     symbolDegeneracies: { optional: false, schema: schema103 },
     unipotent: { optional: false, schema: schema329 },
     unipotentRowNames: { optional: false, schema: schema7 },
     unipotentSymbols: { optional: false, schema: schema54 },
   },
 };
-const schema975: JsonSchema = { kind: 'array', element: schema974 };
-const schema976: JsonSchema = { kind: 'literal', value: 'chevie-split-so-values-v1' };
-const schema977: JsonSchema = {
+const schema981: JsonSchema = { kind: 'array', element: schema980 };
+const schema982: JsonSchema = { kind: 'literal', value: 'chevie-split-so-values-v1' };
+const schema983: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema975 },
+    cases: { optional: false, schema: schema981 },
     coefficientBasis: { optional: false, schema: schema7 },
     conventions: { optional: false, schema: schema3 },
     fieldSizeRelation: { optional: false, schema: schema3 },
@@ -7147,11 +7193,11 @@ const schema977: JsonSchema = {
     mathematicalSources: { optional: false, schema: schema183 },
     polynomialSchema: { optional: false, schema: schema429 },
     polynomialVariable: { optional: false, schema: schema3 },
-    schema: { optional: false, schema: schema976 },
+    schema: { optional: false, schema: schema982 },
     source: { optional: false, schema: schema59 },
   },
 };
-const schema978: JsonSchema = {
+const schema984: JsonSchema = {
   kind: 'record',
   fields: {
     componentCharacterNames: { optional: false, schema: schema7 },
@@ -7165,8 +7211,8 @@ const schema978: JsonSchema = {
     partition: { optional: false, schema: schema1 },
   },
 };
-const schema979: JsonSchema = { kind: 'array', element: schema978 };
-const schema980: JsonSchema = {
+const schema985: JsonSchema = { kind: 'array', element: schema984 };
+const schema986: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
@@ -7176,7 +7222,7 @@ const schema980: JsonSchema = {
     simpleRoots: { optional: false, schema: schema2 },
   },
 };
-const schema981: JsonSchema = {
+const schema987: JsonSchema = {
   kind: 'record',
   fields: {
     L: { optional: false, schema: schema329 },
@@ -7196,15 +7242,15 @@ const schema981: JsonSchema = {
     scalar: { optional: false, schema: schema329 },
   },
 };
-const schema982: JsonSchema = { kind: 'array', element: schema981 };
-const schema983: JsonSchema = {
+const schema988: JsonSchema = { kind: 'array', element: schema987 };
+const schema989: JsonSchema = {
   kind: 'record',
   fields: {
     characterNames: { optional: false, schema: schema7 },
     classSizes: { optional: false, schema: schema154 },
-    classes: { optional: false, schema: schema979 },
+    classes: { optional: false, schema: schema985 },
     closureCovers: { optional: false, schema: schema2 },
-    datum: { optional: false, schema: schema980 },
+    datum: { optional: false, schema: schema986 },
     green: { optional: false, schema: schema329 },
     greenRowNames: { optional: false, schema: schema7 },
     localGreen: { optional: false, schema: schema329 },
@@ -7212,39 +7258,39 @@ const schema983: JsonSchema = {
     localUnipotent: { optional: false, schema: schema329 },
     rationalClassNames: { optional: false, schema: schema7 },
     rationalClasses: { optional: false, schema: schema19 },
-    springerSeries: { optional: false, schema: schema982 },
+    springerSeries: { optional: false, schema: schema988 },
     unipotent: { optional: false, schema: schema329 },
   },
 };
-const schema984: JsonSchema = { kind: 'array', element: schema983 };
-const schema985: JsonSchema = {
+const schema990: JsonSchema = { kind: 'array', element: schema989 };
+const schema991: JsonSchema = {
   kind: 'record',
   fields: {
     characteristic: { optional: false, schema: schema0 },
-    factors: { optional: false, schema: schema984 },
+    factors: { optional: false, schema: schema990 },
     fieldSize: { optional: false, schema: schema0 },
     labels: { optional: false, schema: schema7 },
     name: { optional: false, schema: schema3 },
-    whole: { optional: false, schema: schema983 },
+    whole: { optional: false, schema: schema989 },
   },
 };
-const schema986: JsonSchema = { kind: 'array', element: schema985 };
-const schema987: JsonSchema = { kind: 'literal', value: 'chevie-torus-tables-v1' };
-const schema988: JsonSchema = {
+const schema992: JsonSchema = { kind: 'array', element: schema991 };
+const schema993: JsonSchema = { kind: 'literal', value: 'chevie-torus-tables-v1' };
+const schema994: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema986 },
+    cases: { optional: false, schema: schema992 },
     conventions: { optional: false, schema: schema3 },
     cyclotomicModulus: { optional: false, schema: schema7 },
     cyclotomicOrder: { optional: false, schema: schema0 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema429 },
-    schema: { optional: false, schema: schema987 },
+    schema: { optional: false, schema: schema993 },
     source: { optional: false, schema: schema59 },
     sourceFiles: { optional: false, schema: schema163 },
   },
 };
-const schema989: JsonSchema = {
+const schema995: JsonSchema = {
   kind: 'record',
   fields: {
     almostSeries: { optional: false, schema: schema2 },
@@ -7258,14 +7304,14 @@ const schema989: JsonSchema = {
     weylOrder: { optional: false, schema: schema3 },
   },
 };
-const schema990: JsonSchema = { kind: 'literal', value: '3D4-inverse' };
-const schema991: JsonSchema = { kind: 'literal', value: '3D4sc-inverse' };
-const schema992: JsonSchema = { kind: 'literal', value: '3gpin8-inverse' };
-const schema993: JsonSchema = {
+const schema996: JsonSchema = { kind: 'literal', value: '3D4-inverse' };
+const schema997: JsonSchema = { kind: 'literal', value: '3D4sc-inverse' };
+const schema998: JsonSchema = { kind: 'literal', value: '3gpin8-inverse' };
+const schema999: JsonSchema = {
   kind: 'union',
-  alternatives: [schema480, schema482, schema990, schema481, schema991, schema992],
+  alternatives: [schema480, schema482, schema996, schema481, schema997, schema998],
 };
-const schema994: JsonSchema = {
+const schema1000: JsonSchema = {
   kind: 'record',
   fields: {
     componentCharacterNames: { optional: false, schema: schema7 },
@@ -7278,8 +7324,8 @@ const schema994: JsonSchema = {
     partition: { optional: false, schema: schema1 },
   },
 };
-const schema995: JsonSchema = { kind: 'array', element: schema994 };
-const schema996: JsonSchema = {
+const schema1001: JsonSchema = { kind: 'array', element: schema1000 };
+const schema1002: JsonSchema = {
   kind: 'record',
   fields: {
     centralCharacter: { optional: false, schema: schema21 },
@@ -7292,18 +7338,18 @@ const schema996: JsonSchema = {
     scalars: { optional: false, schema: schema7 },
   },
 };
-const schema997: JsonSchema = { kind: 'array', element: schema996 };
-const schema998: JsonSchema = {
+const schema1003: JsonSchema = { kind: 'array', element: schema1002 };
+const schema1004: JsonSchema = {
   kind: 'record',
   fields: {
     characteristic: { optional: false, schema: schema0 },
     classSizes: { optional: false, schema: schema6 },
     closureCovers: { optional: false, schema: schema2 },
     columnNames: { optional: false, schema: schema7 },
-    componentDescent: { optional: true, schema: schema641 },
-    family: { optional: false, schema: schema993 },
+    componentDescent: { optional: true, schema: schema647 },
+    family: { optional: false, schema: schema999 },
     frobenius: { optional: false, schema: schema2 },
-    geometricClasses: { optional: false, schema: schema995 },
+    geometricClasses: { optional: false, schema: schema1001 },
     green: { optional: false, schema: schema17 },
     greenRowNames: { optional: false, schema: schema7 },
     localGreen: { optional: false, schema: schema17 },
@@ -7316,68 +7362,68 @@ const schema998: JsonSchema = {
     simpleRoots: { optional: false, schema: schema2 },
     sourceGreenClassNames: { optional: false, schema: schema14 },
     specializations: { optional: false, schema: schema145 },
-    springerSeries: { optional: false, schema: schema997 },
+    springerSeries: { optional: false, schema: schema1003 },
     unipotent: { optional: false, schema: schema17 },
     unipotentRowNames: { optional: false, schema: schema7 },
   },
 };
-const schema999: JsonSchema = { kind: 'array', element: schema998 };
-const schema1000: JsonSchema = {
+const schema1005: JsonSchema = { kind: 'array', element: schema1004 };
+const schema1006: JsonSchema = {
   kind: 'record',
   fields: {
     split: { optional: false, schema: schema3 },
     twisted: { optional: false, schema: schema3 },
   },
 };
-const schema1001: JsonSchema = {
+const schema1007: JsonSchema = {
   kind: 'record',
   fields: {
     rho1: { optional: false, schema: schema3 },
     rho2: { optional: false, schema: schema3 },
   },
 };
-const schema1002: JsonSchema = {
+const schema1008: JsonSchema = {
   kind: 'record',
   fields: {
-    regularColumns: { optional: false, schema: schema1000 },
-    rowAlignment: { optional: false, schema: schema1001 },
+    regularColumns: { optional: false, schema: schema1006 },
+    rowAlignment: { optional: false, schema: schema1007 },
     sections: { optional: false, schema: schema3 },
     title: { optional: false, schema: schema3 },
     url: { optional: false, schema: schema3 },
   },
 };
-const schema1003: JsonSchema = { kind: 'literal', value: 'chevie-triality-values-v1' };
-const schema1004: JsonSchema = {
+const schema1009: JsonSchema = { kind: 'literal', value: 'chevie-triality-values-v1' };
+const schema1010: JsonSchema = {
   kind: 'record',
   fields: {
-    basis: { optional: false, schema: schema989 },
-    cases: { optional: false, schema: schema999 },
+    basis: { optional: false, schema: schema995 },
+    cases: { optional: false, schema: schema1005 },
     coefficientBasis: { optional: false, schema: schema7 },
     conventions: { optional: false, schema: schema3 },
     fieldSizeRelation: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
-    independentReference: { optional: false, schema: schema1002 },
+    independentReference: { optional: false, schema: schema1008 },
     polynomialSchema: { optional: false, schema: schema39 },
     polynomialVariable: { optional: false, schema: schema3 },
-    schema: { optional: false, schema: schema1003 },
+    schema: { optional: false, schema: schema1009 },
     source: { optional: false, schema: schema59 },
     status: { optional: false, schema: schema3 },
   },
 };
-const schema1005: JsonSchema = { kind: 'literal', value: 'vanishing' };
-const schema1006: JsonSchema = { kind: 'literal', value: 'boundary-remainder' };
-const schema1007: JsonSchema = { kind: 'union', alternatives: [schema1005, schema1006] };
-const schema1008: JsonSchema = {
+const schema1011: JsonSchema = { kind: 'literal', value: 'vanishing' };
+const schema1012: JsonSchema = { kind: 'literal', value: 'boundary-remainder' };
+const schema1013: JsonSchema = { kind: 'union', alternatives: [schema1011, schema1012] };
+const schema1014: JsonSchema = {
   kind: 'record',
   fields: {
     exponent: { optional: false, schema: schema0 },
     frame: { optional: false, schema: schema3 },
-    mode: { optional: false, schema: schema1007 },
+    mode: { optional: false, schema: schema1013 },
     row: { optional: false, schema: schema7 },
   },
 };
-const schema1009: JsonSchema = { kind: 'array', element: schema1008 };
-const schema1010: JsonSchema = {
+const schema1015: JsonSchema = { kind: 'array', element: schema1014 };
+const schema1016: JsonSchema = {
   kind: 'record',
   fields: {
     absoluteLength: { optional: false, schema: schema0 },
@@ -7390,7 +7436,7 @@ const schema1010: JsonSchema = {
     rationalClass: { optional: false, schema: schema1 },
   },
 };
-const schema1011: JsonSchema = {
+const schema1017: JsonSchema = {
   kind: 'record',
   fields: {
     absoluteLength: { optional: false, schema: schema0 },
@@ -7403,354 +7449,354 @@ const schema1011: JsonSchema = {
     rationalClass: { optional: false, schema: schema1 },
   },
 };
-const schema1012: JsonSchema = {
+const schema1018: JsonSchema = {
   kind: 'record',
   fields: {
-    '110:107': { optional: false, schema: schema1010 },
-    '110:108': { optional: false, schema: schema1010 },
-    '110:109': { optional: false, schema: schema1010 },
-    '110:110': { optional: false, schema: schema1010 },
-    '110:132': { optional: false, schema: schema1010 },
-    '110:133': { optional: false, schema: schema1010 },
-    '110:137': { optional: false, schema: schema1010 },
-    '110:138': { optional: false, schema: schema1010 },
-    '110:157': { optional: false, schema: schema1010 },
-    '110:158': { optional: false, schema: schema1010 },
-    '110:159': { optional: false, schema: schema1010 },
-    '110:16': { optional: false, schema: schema1010 },
-    '110:160': { optional: false, schema: schema1010 },
-    '110:164': { optional: false, schema: schema1010 },
-    '110:165': { optional: false, schema: schema1010 },
-    '110:17': { optional: false, schema: schema1010 },
-    '110:25': { optional: false, schema: schema1010 },
-    '110:26': { optional: false, schema: schema1010 },
-    '110:30': { optional: false, schema: schema1010 },
-    '110:31': { optional: false, schema: schema1010 },
-    '110:34': { optional: false, schema: schema1010 },
-    '110:35': { optional: false, schema: schema1010 },
-    '110:36': { optional: false, schema: schema1010 },
-    '110:37': { optional: false, schema: schema1010 },
-    '110:47': { optional: false, schema: schema1010 },
-    '110:48': { optional: false, schema: schema1010 },
-    '110:52': { optional: false, schema: schema1010 },
-    '110:53': { optional: false, schema: schema1010 },
-    '110:76': { optional: false, schema: schema1010 },
-    '110:77': { optional: false, schema: schema1010 },
-    '110:8': { optional: false, schema: schema1010 },
-    '110:81': { optional: false, schema: schema1010 },
-    '110:82': { optional: false, schema: schema1010 },
-    '110:84': { optional: false, schema: schema1010 },
-    '110:85': { optional: false, schema: schema1010 },
-    '110:89': { optional: false, schema: schema1010 },
-    '110:9': { optional: false, schema: schema1010 },
-    '110:90': { optional: false, schema: schema1010 },
-    '110:93': { optional: false, schema: schema1010 },
-    '110:94': { optional: false, schema: schema1010 },
-    '120:132': { optional: false, schema: schema1011 },
-    '120:133': { optional: false, schema: schema1011 },
-    '120:137': { optional: false, schema: schema1010 },
-    '120:138': { optional: false, schema: schema1010 },
-    '120:16': { optional: false, schema: schema1010 },
-    '120:17': { optional: false, schema: schema1010 },
-    '120:25': { optional: false, schema: schema1010 },
-    '120:26': { optional: false, schema: schema1010 },
-    '120:30': { optional: false, schema: schema1010 },
-    '120:31': { optional: false, schema: schema1010 },
-    '120:34': { optional: false, schema: schema1010 },
-    '120:35': { optional: false, schema: schema1010 },
-    '120:36': { optional: false, schema: schema1010 },
-    '120:37': { optional: false, schema: schema1010 },
-    '120:47': { optional: false, schema: schema1010 },
-    '120:48': { optional: false, schema: schema1010 },
-    '120:52': { optional: false, schema: schema1010 },
-    '120:53': { optional: false, schema: schema1010 },
-    '120:76': { optional: false, schema: schema1010 },
-    '120:77': { optional: false, schema: schema1010 },
-    '120:8': { optional: false, schema: schema1010 },
-    '120:9': { optional: false, schema: schema1010 },
-    '120:93': { optional: false, schema: schema1010 },
-    '120:94': { optional: false, schema: schema1010 },
-    '138:107': { optional: false, schema: schema1010 },
-    '138:108': { optional: false, schema: schema1010 },
-    '138:109': { optional: false, schema: schema1010 },
-    '138:110': { optional: false, schema: schema1010 },
-    '138:132': { optional: false, schema: schema1010 },
-    '138:133': { optional: false, schema: schema1010 },
-    '138:137': { optional: false, schema: schema1010 },
-    '138:138': { optional: false, schema: schema1010 },
-    '138:153': { optional: false, schema: schema1011 },
-    '138:154': { optional: false, schema: schema1011 },
-    '138:157': { optional: false, schema: schema1010 },
-    '138:158': { optional: false, schema: schema1010 },
-    '138:159': { optional: false, schema: schema1010 },
-    '138:16': { optional: false, schema: schema1010 },
-    '138:160': { optional: false, schema: schema1010 },
-    '138:164': { optional: false, schema: schema1010 },
-    '138:165': { optional: false, schema: schema1010 },
-    '138:17': { optional: false, schema: schema1010 },
-    '138:25': { optional: false, schema: schema1010 },
-    '138:26': { optional: false, schema: schema1010 },
-    '138:30': { optional: false, schema: schema1010 },
-    '138:31': { optional: false, schema: schema1010 },
-    '138:34': { optional: false, schema: schema1010 },
-    '138:35': { optional: false, schema: schema1010 },
-    '138:36': { optional: false, schema: schema1010 },
-    '138:37': { optional: false, schema: schema1010 },
-    '138:47': { optional: false, schema: schema1010 },
-    '138:48': { optional: false, schema: schema1010 },
-    '138:52': { optional: false, schema: schema1010 },
-    '138:53': { optional: false, schema: schema1010 },
-    '138:65': { optional: false, schema: schema1010 },
-    '138:66': { optional: false, schema: schema1010 },
-    '138:67': { optional: false, schema: schema1010 },
-    '138:68': { optional: false, schema: schema1010 },
-    '138:76': { optional: false, schema: schema1010 },
-    '138:77': { optional: false, schema: schema1010 },
-    '138:8': { optional: false, schema: schema1010 },
-    '138:81': { optional: false, schema: schema1010 },
-    '138:82': { optional: false, schema: schema1010 },
-    '138:84': { optional: false, schema: schema1010 },
-    '138:85': { optional: false, schema: schema1010 },
-    '138:89': { optional: false, schema: schema1010 },
-    '138:9': { optional: false, schema: schema1010 },
-    '138:90': { optional: false, schema: schema1010 },
-    '138:93': { optional: false, schema: schema1010 },
-    '138:94': { optional: false, schema: schema1010 },
-    '146:107': { optional: false, schema: schema1010 },
-    '146:108': { optional: false, schema: schema1010 },
-    '146:109': { optional: false, schema: schema1010 },
-    '146:110': { optional: false, schema: schema1010 },
-    '146:132': { optional: false, schema: schema1010 },
-    '146:133': { optional: false, schema: schema1010 },
-    '146:137': { optional: false, schema: schema1010 },
-    '146:138': { optional: false, schema: schema1010 },
-    '146:151': { optional: false, schema: schema1010 },
-    '146:152': { optional: false, schema: schema1010 },
-    '146:153': { optional: false, schema: schema1010 },
-    '146:154': { optional: false, schema: schema1010 },
-    '146:157': { optional: false, schema: schema1010 },
-    '146:158': { optional: false, schema: schema1010 },
-    '146:159': { optional: false, schema: schema1010 },
-    '146:16': { optional: false, schema: schema1010 },
-    '146:160': { optional: false, schema: schema1010 },
-    '146:164': { optional: false, schema: schema1010 },
-    '146:165': { optional: false, schema: schema1010 },
-    '146:17': { optional: false, schema: schema1010 },
-    '146:175': { optional: false, schema: schema1010 },
-    '146:176': { optional: false, schema: schema1010 },
-    '146:25': { optional: false, schema: schema1010 },
-    '146:26': { optional: false, schema: schema1010 },
-    '146:30': { optional: false, schema: schema1010 },
-    '146:31': { optional: false, schema: schema1010 },
-    '146:34': { optional: false, schema: schema1010 },
-    '146:35': { optional: false, schema: schema1010 },
-    '146:36': { optional: false, schema: schema1010 },
-    '146:37': { optional: false, schema: schema1010 },
-    '146:47': { optional: false, schema: schema1010 },
-    '146:48': { optional: false, schema: schema1010 },
-    '146:52': { optional: false, schema: schema1010 },
-    '146:53': { optional: false, schema: schema1010 },
-    '146:55': { optional: false, schema: schema1010 },
-    '146:56': { optional: false, schema: schema1010 },
-    '146:65': { optional: false, schema: schema1010 },
-    '146:66': { optional: false, schema: schema1010 },
-    '146:67': { optional: false, schema: schema1010 },
-    '146:68': { optional: false, schema: schema1010 },
-    '146:76': { optional: false, schema: schema1010 },
-    '146:77': { optional: false, schema: schema1010 },
-    '146:8': { optional: false, schema: schema1010 },
-    '146:81': { optional: false, schema: schema1010 },
-    '146:82': { optional: false, schema: schema1010 },
-    '146:84': { optional: false, schema: schema1010 },
-    '146:85': { optional: false, schema: schema1010 },
-    '146:89': { optional: false, schema: schema1010 },
-    '146:9': { optional: false, schema: schema1010 },
-    '146:90': { optional: false, schema: schema1010 },
-    '146:93': { optional: false, schema: schema1010 },
-    '146:94': { optional: false, schema: schema1010 },
-    '165:107': { optional: false, schema: schema1010 },
-    '165:108': { optional: false, schema: schema1010 },
-    '165:109': { optional: false, schema: schema1010 },
-    '165:110': { optional: false, schema: schema1010 },
-    '165:132': { optional: false, schema: schema1010 },
-    '165:133': { optional: false, schema: schema1010 },
-    '165:137': { optional: false, schema: schema1010 },
-    '165:138': { optional: false, schema: schema1010 },
-    '165:144': { optional: false, schema: schema1011 },
-    '165:145': { optional: false, schema: schema1011 },
-    '165:151': { optional: false, schema: schema1010 },
-    '165:152': { optional: false, schema: schema1010 },
-    '165:153': { optional: false, schema: schema1010 },
-    '165:154': { optional: false, schema: schema1010 },
-    '165:157': { optional: false, schema: schema1010 },
-    '165:158': { optional: false, schema: schema1010 },
-    '165:159': { optional: false, schema: schema1010 },
-    '165:16': { optional: false, schema: schema1010 },
-    '165:160': { optional: false, schema: schema1010 },
-    '165:164': { optional: false, schema: schema1010 },
-    '165:165': { optional: false, schema: schema1010 },
-    '165:17': { optional: false, schema: schema1010 },
-    '165:175': { optional: false, schema: schema1010 },
-    '165:176': { optional: false, schema: schema1010 },
-    '165:25': { optional: false, schema: schema1010 },
-    '165:26': { optional: false, schema: schema1010 },
-    '165:30': { optional: false, schema: schema1010 },
-    '165:31': { optional: false, schema: schema1010 },
-    '165:34': { optional: false, schema: schema1010 },
-    '165:35': { optional: false, schema: schema1010 },
-    '165:36': { optional: false, schema: schema1010 },
-    '165:37': { optional: false, schema: schema1010 },
-    '165:47': { optional: false, schema: schema1010 },
-    '165:48': { optional: false, schema: schema1010 },
-    '165:52': { optional: false, schema: schema1010 },
-    '165:53': { optional: false, schema: schema1010 },
-    '165:55': { optional: false, schema: schema1010 },
-    '165:56': { optional: false, schema: schema1010 },
-    '165:65': { optional: false, schema: schema1010 },
-    '165:66': { optional: false, schema: schema1010 },
-    '165:67': { optional: false, schema: schema1010 },
-    '165:68': { optional: false, schema: schema1010 },
-    '165:76': { optional: false, schema: schema1010 },
-    '165:77': { optional: false, schema: schema1010 },
-    '165:8': { optional: false, schema: schema1010 },
-    '165:81': { optional: false, schema: schema1010 },
-    '165:82': { optional: false, schema: schema1010 },
-    '165:84': { optional: false, schema: schema1010 },
-    '165:85': { optional: false, schema: schema1010 },
-    '165:89': { optional: false, schema: schema1010 },
-    '165:9': { optional: false, schema: schema1010 },
-    '165:90': { optional: false, schema: schema1010 },
-    '165:93': { optional: false, schema: schema1010 },
-    '165:94': { optional: false, schema: schema1010 },
-    '175:107': { optional: false, schema: schema1010 },
-    '175:108': { optional: false, schema: schema1010 },
-    '175:109': { optional: false, schema: schema1010 },
-    '175:110': { optional: false, schema: schema1010 },
-    '175:122': { optional: false, schema: schema1010 },
-    '175:123': { optional: false, schema: schema1010 },
-    '175:124': { optional: false, schema: schema1010 },
-    '175:125': { optional: false, schema: schema1010 },
-    '175:132': { optional: false, schema: schema1010 },
-    '175:133': { optional: false, schema: schema1010 },
-    '175:137': { optional: false, schema: schema1010 },
-    '175:138': { optional: false, schema: schema1010 },
-    '175:140': { optional: false, schema: schema1011 },
-    '175:141': { optional: false, schema: schema1011 },
-    '175:144': { optional: false, schema: schema1010 },
-    '175:145': { optional: false, schema: schema1010 },
-    '175:151': { optional: false, schema: schema1010 },
-    '175:152': { optional: false, schema: schema1010 },
-    '175:153': { optional: false, schema: schema1010 },
-    '175:154': { optional: false, schema: schema1010 },
-    '175:157': { optional: false, schema: schema1010 },
-    '175:158': { optional: false, schema: schema1010 },
-    '175:159': { optional: false, schema: schema1010 },
-    '175:16': { optional: false, schema: schema1010 },
-    '175:160': { optional: false, schema: schema1010 },
-    '175:164': { optional: false, schema: schema1010 },
-    '175:165': { optional: false, schema: schema1010 },
-    '175:17': { optional: false, schema: schema1010 },
-    '175:175': { optional: false, schema: schema1010 },
-    '175:176': { optional: false, schema: schema1010 },
-    '175:25': { optional: false, schema: schema1010 },
-    '175:26': { optional: false, schema: schema1010 },
-    '175:30': { optional: false, schema: schema1010 },
-    '175:31': { optional: false, schema: schema1010 },
-    '175:34': { optional: false, schema: schema1010 },
-    '175:35': { optional: false, schema: schema1010 },
-    '175:36': { optional: false, schema: schema1010 },
-    '175:37': { optional: false, schema: schema1010 },
-    '175:47': { optional: false, schema: schema1010 },
-    '175:48': { optional: false, schema: schema1010 },
-    '175:52': { optional: false, schema: schema1010 },
-    '175:53': { optional: false, schema: schema1010 },
-    '175:55': { optional: false, schema: schema1010 },
-    '175:56': { optional: false, schema: schema1010 },
-    '175:65': { optional: false, schema: schema1010 },
-    '175:66': { optional: false, schema: schema1010 },
-    '175:67': { optional: false, schema: schema1010 },
-    '175:68': { optional: false, schema: schema1010 },
-    '175:76': { optional: false, schema: schema1010 },
-    '175:77': { optional: false, schema: schema1010 },
-    '175:8': { optional: false, schema: schema1010 },
-    '175:81': { optional: false, schema: schema1010 },
-    '175:82': { optional: false, schema: schema1010 },
-    '175:84': { optional: false, schema: schema1010 },
-    '175:85': { optional: false, schema: schema1010 },
-    '175:89': { optional: false, schema: schema1010 },
-    '175:9': { optional: false, schema: schema1010 },
-    '175:90': { optional: false, schema: schema1010 },
-    '175:93': { optional: false, schema: schema1010 },
-    '175:94': { optional: false, schema: schema1010 },
-    '185:132': { optional: false, schema: schema1010 },
-    '185:133': { optional: false, schema: schema1010 },
-    '185:137': { optional: false, schema: schema1010 },
-    '185:138': { optional: false, schema: schema1010 },
-    '185:140': { optional: false, schema: schema1010 },
-    '185:141': { optional: false, schema: schema1010 },
-    '185:151': { optional: false, schema: schema1010 },
-    '185:152': { optional: false, schema: schema1010 },
-    '185:157': { optional: false, schema: schema1010 },
-    '185:158': { optional: false, schema: schema1010 },
-    '185:159': { optional: false, schema: schema1010 },
-    '185:16': { optional: false, schema: schema1010 },
-    '185:160': { optional: false, schema: schema1010 },
-    '185:17': { optional: false, schema: schema1010 },
-    '185:25': { optional: false, schema: schema1010 },
-    '185:26': { optional: false, schema: schema1010 },
-    '185:30': { optional: false, schema: schema1010 },
-    '185:31': { optional: false, schema: schema1010 },
-    '185:47': { optional: false, schema: schema1010 },
-    '185:48': { optional: false, schema: schema1010 },
-    '185:52': { optional: false, schema: schema1010 },
-    '185:53': { optional: false, schema: schema1010 },
-    '185:55': { optional: false, schema: schema1010 },
-    '185:56': { optional: false, schema: schema1010 },
-    '185:76': { optional: false, schema: schema1010 },
-    '185:77': { optional: false, schema: schema1010 },
-    '185:8': { optional: false, schema: schema1010 },
-    '185:81': { optional: false, schema: schema1010 },
-    '185:82': { optional: false, schema: schema1010 },
-    '185:89': { optional: false, schema: schema1010 },
-    '185:9': { optional: false, schema: schema1010 },
-    '185:90': { optional: false, schema: schema1010 },
-    '185:93': { optional: false, schema: schema1010 },
-    '185:94': { optional: false, schema: schema1010 },
-    '185:95': { optional: false, schema: schema1010 },
-    '185:96': { optional: false, schema: schema1010 },
-    '23:8': { optional: false, schema: schema1010 },
-    '23:9': { optional: false, schema: schema1010 },
-    '50:16': { optional: false, schema: schema1010 },
-    '50:17': { optional: false, schema: schema1010 },
-    '50:25': { optional: false, schema: schema1010 },
-    '50:26': { optional: false, schema: schema1010 },
-    '50:52': { optional: false, schema: schema1010 },
-    '50:53': { optional: false, schema: schema1010 },
-    '50:76': { optional: false, schema: schema1010 },
-    '50:77': { optional: false, schema: schema1010 },
-    '50:8': { optional: false, schema: schema1010 },
-    '50:9': { optional: false, schema: schema1010 },
-    '83:137': { optional: false, schema: schema1010 },
-    '83:138': { optional: false, schema: schema1010 },
-    '83:16': { optional: false, schema: schema1010 },
-    '83:17': { optional: false, schema: schema1010 },
-    '83:25': { optional: false, schema: schema1010 },
-    '83:26': { optional: false, schema: schema1010 },
-    '83:34': { optional: false, schema: schema1010 },
-    '83:35': { optional: false, schema: schema1010 },
-    '83:36': { optional: false, schema: schema1010 },
-    '83:37': { optional: false, schema: schema1010 },
-    '83:47': { optional: false, schema: schema1010 },
-    '83:48': { optional: false, schema: schema1010 },
-    '83:52': { optional: false, schema: schema1010 },
-    '83:53': { optional: false, schema: schema1010 },
-    '83:76': { optional: false, schema: schema1010 },
-    '83:77': { optional: false, schema: schema1010 },
-    '83:8': { optional: false, schema: schema1010 },
-    '83:9': { optional: false, schema: schema1010 },
+    '110:107': { optional: false, schema: schema1016 },
+    '110:108': { optional: false, schema: schema1016 },
+    '110:109': { optional: false, schema: schema1016 },
+    '110:110': { optional: false, schema: schema1016 },
+    '110:132': { optional: false, schema: schema1016 },
+    '110:133': { optional: false, schema: schema1016 },
+    '110:137': { optional: false, schema: schema1016 },
+    '110:138': { optional: false, schema: schema1016 },
+    '110:157': { optional: false, schema: schema1016 },
+    '110:158': { optional: false, schema: schema1016 },
+    '110:159': { optional: false, schema: schema1016 },
+    '110:16': { optional: false, schema: schema1016 },
+    '110:160': { optional: false, schema: schema1016 },
+    '110:164': { optional: false, schema: schema1016 },
+    '110:165': { optional: false, schema: schema1016 },
+    '110:17': { optional: false, schema: schema1016 },
+    '110:25': { optional: false, schema: schema1016 },
+    '110:26': { optional: false, schema: schema1016 },
+    '110:30': { optional: false, schema: schema1016 },
+    '110:31': { optional: false, schema: schema1016 },
+    '110:34': { optional: false, schema: schema1016 },
+    '110:35': { optional: false, schema: schema1016 },
+    '110:36': { optional: false, schema: schema1016 },
+    '110:37': { optional: false, schema: schema1016 },
+    '110:47': { optional: false, schema: schema1016 },
+    '110:48': { optional: false, schema: schema1016 },
+    '110:52': { optional: false, schema: schema1016 },
+    '110:53': { optional: false, schema: schema1016 },
+    '110:76': { optional: false, schema: schema1016 },
+    '110:77': { optional: false, schema: schema1016 },
+    '110:8': { optional: false, schema: schema1016 },
+    '110:81': { optional: false, schema: schema1016 },
+    '110:82': { optional: false, schema: schema1016 },
+    '110:84': { optional: false, schema: schema1016 },
+    '110:85': { optional: false, schema: schema1016 },
+    '110:89': { optional: false, schema: schema1016 },
+    '110:9': { optional: false, schema: schema1016 },
+    '110:90': { optional: false, schema: schema1016 },
+    '110:93': { optional: false, schema: schema1016 },
+    '110:94': { optional: false, schema: schema1016 },
+    '120:132': { optional: false, schema: schema1017 },
+    '120:133': { optional: false, schema: schema1017 },
+    '120:137': { optional: false, schema: schema1016 },
+    '120:138': { optional: false, schema: schema1016 },
+    '120:16': { optional: false, schema: schema1016 },
+    '120:17': { optional: false, schema: schema1016 },
+    '120:25': { optional: false, schema: schema1016 },
+    '120:26': { optional: false, schema: schema1016 },
+    '120:30': { optional: false, schema: schema1016 },
+    '120:31': { optional: false, schema: schema1016 },
+    '120:34': { optional: false, schema: schema1016 },
+    '120:35': { optional: false, schema: schema1016 },
+    '120:36': { optional: false, schema: schema1016 },
+    '120:37': { optional: false, schema: schema1016 },
+    '120:47': { optional: false, schema: schema1016 },
+    '120:48': { optional: false, schema: schema1016 },
+    '120:52': { optional: false, schema: schema1016 },
+    '120:53': { optional: false, schema: schema1016 },
+    '120:76': { optional: false, schema: schema1016 },
+    '120:77': { optional: false, schema: schema1016 },
+    '120:8': { optional: false, schema: schema1016 },
+    '120:9': { optional: false, schema: schema1016 },
+    '120:93': { optional: false, schema: schema1016 },
+    '120:94': { optional: false, schema: schema1016 },
+    '138:107': { optional: false, schema: schema1016 },
+    '138:108': { optional: false, schema: schema1016 },
+    '138:109': { optional: false, schema: schema1016 },
+    '138:110': { optional: false, schema: schema1016 },
+    '138:132': { optional: false, schema: schema1016 },
+    '138:133': { optional: false, schema: schema1016 },
+    '138:137': { optional: false, schema: schema1016 },
+    '138:138': { optional: false, schema: schema1016 },
+    '138:153': { optional: false, schema: schema1017 },
+    '138:154': { optional: false, schema: schema1017 },
+    '138:157': { optional: false, schema: schema1016 },
+    '138:158': { optional: false, schema: schema1016 },
+    '138:159': { optional: false, schema: schema1016 },
+    '138:16': { optional: false, schema: schema1016 },
+    '138:160': { optional: false, schema: schema1016 },
+    '138:164': { optional: false, schema: schema1016 },
+    '138:165': { optional: false, schema: schema1016 },
+    '138:17': { optional: false, schema: schema1016 },
+    '138:25': { optional: false, schema: schema1016 },
+    '138:26': { optional: false, schema: schema1016 },
+    '138:30': { optional: false, schema: schema1016 },
+    '138:31': { optional: false, schema: schema1016 },
+    '138:34': { optional: false, schema: schema1016 },
+    '138:35': { optional: false, schema: schema1016 },
+    '138:36': { optional: false, schema: schema1016 },
+    '138:37': { optional: false, schema: schema1016 },
+    '138:47': { optional: false, schema: schema1016 },
+    '138:48': { optional: false, schema: schema1016 },
+    '138:52': { optional: false, schema: schema1016 },
+    '138:53': { optional: false, schema: schema1016 },
+    '138:65': { optional: false, schema: schema1016 },
+    '138:66': { optional: false, schema: schema1016 },
+    '138:67': { optional: false, schema: schema1016 },
+    '138:68': { optional: false, schema: schema1016 },
+    '138:76': { optional: false, schema: schema1016 },
+    '138:77': { optional: false, schema: schema1016 },
+    '138:8': { optional: false, schema: schema1016 },
+    '138:81': { optional: false, schema: schema1016 },
+    '138:82': { optional: false, schema: schema1016 },
+    '138:84': { optional: false, schema: schema1016 },
+    '138:85': { optional: false, schema: schema1016 },
+    '138:89': { optional: false, schema: schema1016 },
+    '138:9': { optional: false, schema: schema1016 },
+    '138:90': { optional: false, schema: schema1016 },
+    '138:93': { optional: false, schema: schema1016 },
+    '138:94': { optional: false, schema: schema1016 },
+    '146:107': { optional: false, schema: schema1016 },
+    '146:108': { optional: false, schema: schema1016 },
+    '146:109': { optional: false, schema: schema1016 },
+    '146:110': { optional: false, schema: schema1016 },
+    '146:132': { optional: false, schema: schema1016 },
+    '146:133': { optional: false, schema: schema1016 },
+    '146:137': { optional: false, schema: schema1016 },
+    '146:138': { optional: false, schema: schema1016 },
+    '146:151': { optional: false, schema: schema1016 },
+    '146:152': { optional: false, schema: schema1016 },
+    '146:153': { optional: false, schema: schema1016 },
+    '146:154': { optional: false, schema: schema1016 },
+    '146:157': { optional: false, schema: schema1016 },
+    '146:158': { optional: false, schema: schema1016 },
+    '146:159': { optional: false, schema: schema1016 },
+    '146:16': { optional: false, schema: schema1016 },
+    '146:160': { optional: false, schema: schema1016 },
+    '146:164': { optional: false, schema: schema1016 },
+    '146:165': { optional: false, schema: schema1016 },
+    '146:17': { optional: false, schema: schema1016 },
+    '146:175': { optional: false, schema: schema1016 },
+    '146:176': { optional: false, schema: schema1016 },
+    '146:25': { optional: false, schema: schema1016 },
+    '146:26': { optional: false, schema: schema1016 },
+    '146:30': { optional: false, schema: schema1016 },
+    '146:31': { optional: false, schema: schema1016 },
+    '146:34': { optional: false, schema: schema1016 },
+    '146:35': { optional: false, schema: schema1016 },
+    '146:36': { optional: false, schema: schema1016 },
+    '146:37': { optional: false, schema: schema1016 },
+    '146:47': { optional: false, schema: schema1016 },
+    '146:48': { optional: false, schema: schema1016 },
+    '146:52': { optional: false, schema: schema1016 },
+    '146:53': { optional: false, schema: schema1016 },
+    '146:55': { optional: false, schema: schema1016 },
+    '146:56': { optional: false, schema: schema1016 },
+    '146:65': { optional: false, schema: schema1016 },
+    '146:66': { optional: false, schema: schema1016 },
+    '146:67': { optional: false, schema: schema1016 },
+    '146:68': { optional: false, schema: schema1016 },
+    '146:76': { optional: false, schema: schema1016 },
+    '146:77': { optional: false, schema: schema1016 },
+    '146:8': { optional: false, schema: schema1016 },
+    '146:81': { optional: false, schema: schema1016 },
+    '146:82': { optional: false, schema: schema1016 },
+    '146:84': { optional: false, schema: schema1016 },
+    '146:85': { optional: false, schema: schema1016 },
+    '146:89': { optional: false, schema: schema1016 },
+    '146:9': { optional: false, schema: schema1016 },
+    '146:90': { optional: false, schema: schema1016 },
+    '146:93': { optional: false, schema: schema1016 },
+    '146:94': { optional: false, schema: schema1016 },
+    '165:107': { optional: false, schema: schema1016 },
+    '165:108': { optional: false, schema: schema1016 },
+    '165:109': { optional: false, schema: schema1016 },
+    '165:110': { optional: false, schema: schema1016 },
+    '165:132': { optional: false, schema: schema1016 },
+    '165:133': { optional: false, schema: schema1016 },
+    '165:137': { optional: false, schema: schema1016 },
+    '165:138': { optional: false, schema: schema1016 },
+    '165:144': { optional: false, schema: schema1017 },
+    '165:145': { optional: false, schema: schema1017 },
+    '165:151': { optional: false, schema: schema1016 },
+    '165:152': { optional: false, schema: schema1016 },
+    '165:153': { optional: false, schema: schema1016 },
+    '165:154': { optional: false, schema: schema1016 },
+    '165:157': { optional: false, schema: schema1016 },
+    '165:158': { optional: false, schema: schema1016 },
+    '165:159': { optional: false, schema: schema1016 },
+    '165:16': { optional: false, schema: schema1016 },
+    '165:160': { optional: false, schema: schema1016 },
+    '165:164': { optional: false, schema: schema1016 },
+    '165:165': { optional: false, schema: schema1016 },
+    '165:17': { optional: false, schema: schema1016 },
+    '165:175': { optional: false, schema: schema1016 },
+    '165:176': { optional: false, schema: schema1016 },
+    '165:25': { optional: false, schema: schema1016 },
+    '165:26': { optional: false, schema: schema1016 },
+    '165:30': { optional: false, schema: schema1016 },
+    '165:31': { optional: false, schema: schema1016 },
+    '165:34': { optional: false, schema: schema1016 },
+    '165:35': { optional: false, schema: schema1016 },
+    '165:36': { optional: false, schema: schema1016 },
+    '165:37': { optional: false, schema: schema1016 },
+    '165:47': { optional: false, schema: schema1016 },
+    '165:48': { optional: false, schema: schema1016 },
+    '165:52': { optional: false, schema: schema1016 },
+    '165:53': { optional: false, schema: schema1016 },
+    '165:55': { optional: false, schema: schema1016 },
+    '165:56': { optional: false, schema: schema1016 },
+    '165:65': { optional: false, schema: schema1016 },
+    '165:66': { optional: false, schema: schema1016 },
+    '165:67': { optional: false, schema: schema1016 },
+    '165:68': { optional: false, schema: schema1016 },
+    '165:76': { optional: false, schema: schema1016 },
+    '165:77': { optional: false, schema: schema1016 },
+    '165:8': { optional: false, schema: schema1016 },
+    '165:81': { optional: false, schema: schema1016 },
+    '165:82': { optional: false, schema: schema1016 },
+    '165:84': { optional: false, schema: schema1016 },
+    '165:85': { optional: false, schema: schema1016 },
+    '165:89': { optional: false, schema: schema1016 },
+    '165:9': { optional: false, schema: schema1016 },
+    '165:90': { optional: false, schema: schema1016 },
+    '165:93': { optional: false, schema: schema1016 },
+    '165:94': { optional: false, schema: schema1016 },
+    '175:107': { optional: false, schema: schema1016 },
+    '175:108': { optional: false, schema: schema1016 },
+    '175:109': { optional: false, schema: schema1016 },
+    '175:110': { optional: false, schema: schema1016 },
+    '175:122': { optional: false, schema: schema1016 },
+    '175:123': { optional: false, schema: schema1016 },
+    '175:124': { optional: false, schema: schema1016 },
+    '175:125': { optional: false, schema: schema1016 },
+    '175:132': { optional: false, schema: schema1016 },
+    '175:133': { optional: false, schema: schema1016 },
+    '175:137': { optional: false, schema: schema1016 },
+    '175:138': { optional: false, schema: schema1016 },
+    '175:140': { optional: false, schema: schema1017 },
+    '175:141': { optional: false, schema: schema1017 },
+    '175:144': { optional: false, schema: schema1016 },
+    '175:145': { optional: false, schema: schema1016 },
+    '175:151': { optional: false, schema: schema1016 },
+    '175:152': { optional: false, schema: schema1016 },
+    '175:153': { optional: false, schema: schema1016 },
+    '175:154': { optional: false, schema: schema1016 },
+    '175:157': { optional: false, schema: schema1016 },
+    '175:158': { optional: false, schema: schema1016 },
+    '175:159': { optional: false, schema: schema1016 },
+    '175:16': { optional: false, schema: schema1016 },
+    '175:160': { optional: false, schema: schema1016 },
+    '175:164': { optional: false, schema: schema1016 },
+    '175:165': { optional: false, schema: schema1016 },
+    '175:17': { optional: false, schema: schema1016 },
+    '175:175': { optional: false, schema: schema1016 },
+    '175:176': { optional: false, schema: schema1016 },
+    '175:25': { optional: false, schema: schema1016 },
+    '175:26': { optional: false, schema: schema1016 },
+    '175:30': { optional: false, schema: schema1016 },
+    '175:31': { optional: false, schema: schema1016 },
+    '175:34': { optional: false, schema: schema1016 },
+    '175:35': { optional: false, schema: schema1016 },
+    '175:36': { optional: false, schema: schema1016 },
+    '175:37': { optional: false, schema: schema1016 },
+    '175:47': { optional: false, schema: schema1016 },
+    '175:48': { optional: false, schema: schema1016 },
+    '175:52': { optional: false, schema: schema1016 },
+    '175:53': { optional: false, schema: schema1016 },
+    '175:55': { optional: false, schema: schema1016 },
+    '175:56': { optional: false, schema: schema1016 },
+    '175:65': { optional: false, schema: schema1016 },
+    '175:66': { optional: false, schema: schema1016 },
+    '175:67': { optional: false, schema: schema1016 },
+    '175:68': { optional: false, schema: schema1016 },
+    '175:76': { optional: false, schema: schema1016 },
+    '175:77': { optional: false, schema: schema1016 },
+    '175:8': { optional: false, schema: schema1016 },
+    '175:81': { optional: false, schema: schema1016 },
+    '175:82': { optional: false, schema: schema1016 },
+    '175:84': { optional: false, schema: schema1016 },
+    '175:85': { optional: false, schema: schema1016 },
+    '175:89': { optional: false, schema: schema1016 },
+    '175:9': { optional: false, schema: schema1016 },
+    '175:90': { optional: false, schema: schema1016 },
+    '175:93': { optional: false, schema: schema1016 },
+    '175:94': { optional: false, schema: schema1016 },
+    '185:132': { optional: false, schema: schema1016 },
+    '185:133': { optional: false, schema: schema1016 },
+    '185:137': { optional: false, schema: schema1016 },
+    '185:138': { optional: false, schema: schema1016 },
+    '185:140': { optional: false, schema: schema1016 },
+    '185:141': { optional: false, schema: schema1016 },
+    '185:151': { optional: false, schema: schema1016 },
+    '185:152': { optional: false, schema: schema1016 },
+    '185:157': { optional: false, schema: schema1016 },
+    '185:158': { optional: false, schema: schema1016 },
+    '185:159': { optional: false, schema: schema1016 },
+    '185:16': { optional: false, schema: schema1016 },
+    '185:160': { optional: false, schema: schema1016 },
+    '185:17': { optional: false, schema: schema1016 },
+    '185:25': { optional: false, schema: schema1016 },
+    '185:26': { optional: false, schema: schema1016 },
+    '185:30': { optional: false, schema: schema1016 },
+    '185:31': { optional: false, schema: schema1016 },
+    '185:47': { optional: false, schema: schema1016 },
+    '185:48': { optional: false, schema: schema1016 },
+    '185:52': { optional: false, schema: schema1016 },
+    '185:53': { optional: false, schema: schema1016 },
+    '185:55': { optional: false, schema: schema1016 },
+    '185:56': { optional: false, schema: schema1016 },
+    '185:76': { optional: false, schema: schema1016 },
+    '185:77': { optional: false, schema: schema1016 },
+    '185:8': { optional: false, schema: schema1016 },
+    '185:81': { optional: false, schema: schema1016 },
+    '185:82': { optional: false, schema: schema1016 },
+    '185:89': { optional: false, schema: schema1016 },
+    '185:9': { optional: false, schema: schema1016 },
+    '185:90': { optional: false, schema: schema1016 },
+    '185:93': { optional: false, schema: schema1016 },
+    '185:94': { optional: false, schema: schema1016 },
+    '185:95': { optional: false, schema: schema1016 },
+    '185:96': { optional: false, schema: schema1016 },
+    '23:8': { optional: false, schema: schema1016 },
+    '23:9': { optional: false, schema: schema1016 },
+    '50:16': { optional: false, schema: schema1016 },
+    '50:17': { optional: false, schema: schema1016 },
+    '50:25': { optional: false, schema: schema1016 },
+    '50:26': { optional: false, schema: schema1016 },
+    '50:52': { optional: false, schema: schema1016 },
+    '50:53': { optional: false, schema: schema1016 },
+    '50:76': { optional: false, schema: schema1016 },
+    '50:77': { optional: false, schema: schema1016 },
+    '50:8': { optional: false, schema: schema1016 },
+    '50:9': { optional: false, schema: schema1016 },
+    '83:137': { optional: false, schema: schema1016 },
+    '83:138': { optional: false, schema: schema1016 },
+    '83:16': { optional: false, schema: schema1016 },
+    '83:17': { optional: false, schema: schema1016 },
+    '83:25': { optional: false, schema: schema1016 },
+    '83:26': { optional: false, schema: schema1016 },
+    '83:34': { optional: false, schema: schema1016 },
+    '83:35': { optional: false, schema: schema1016 },
+    '83:36': { optional: false, schema: schema1016 },
+    '83:37': { optional: false, schema: schema1016 },
+    '83:47': { optional: false, schema: schema1016 },
+    '83:48': { optional: false, schema: schema1016 },
+    '83:52': { optional: false, schema: schema1016 },
+    '83:53': { optional: false, schema: schema1016 },
+    '83:76': { optional: false, schema: schema1016 },
+    '83:77': { optional: false, schema: schema1016 },
+    '83:8': { optional: false, schema: schema1016 },
+    '83:9': { optional: false, schema: schema1016 },
   },
 };
-const schema1013: JsonSchema = {
+const schema1019: JsonSchema = {
   kind: 'record',
   fields: {
     base: { optional: false, schema: schema5 },
@@ -7766,25 +7812,25 @@ const schema1013: JsonSchema = {
     regularFunction: { optional: false, schema: schema5 },
   },
 };
-const schema1014: JsonSchema = {
+const schema1020: JsonSchema = {
   kind: 'record',
   fields: {
     pivot: { optional: false, schema: schema0 },
     row: { optional: false, schema: schema7 },
   },
 };
-const schema1015: JsonSchema = { kind: 'array', element: schema1014 };
-const schema1016: JsonSchema = {
+const schema1021: JsonSchema = { kind: 'array', element: schema1020 };
+const schema1022: JsonSchema = {
   kind: 'record',
   fields: {
     exponent: { optional: false, schema: schema0 },
     frame: { optional: false, schema: schema3 },
-    mode: { optional: false, schema: schema1005 },
+    mode: { optional: false, schema: schema1011 },
     row: { optional: false, schema: schema7 },
   },
 };
-const schema1017: JsonSchema = { kind: 'array', element: schema1016 };
-const schema1018: JsonSchema = {
+const schema1023: JsonSchema = { kind: 'array', element: schema1022 };
+const schema1024: JsonSchema = {
   kind: 'record',
   fields: {
     absoluteLength: { optional: false, schema: schema0 },
@@ -7797,8 +7843,8 @@ const schema1018: JsonSchema = {
     word: { optional: false, schema: schema1 },
   },
 };
-const schema1019: JsonSchema = { kind: 'array', element: schema1018 };
-const schema1020: JsonSchema = {
+const schema1025: JsonSchema = { kind: 'array', element: schema1024 };
+const schema1026: JsonSchema = {
   kind: 'record',
   fields: {
     actualCharacters: { optional: false, schema: schema0 },
@@ -7808,9 +7854,9 @@ const schema1020: JsonSchema = {
     constraintRank: { optional: false, schema: schema0 },
     dimension: { optional: false, schema: schema0 },
     eligibleWordCount: { optional: false, schema: schema0 },
-    equations: { optional: false, schema: schema1009 },
+    equations: { optional: false, schema: schema1015 },
     family: { optional: false, schema: schema123 },
-    frames: { optional: false, schema: schema1012 },
+    frames: { optional: false, schema: schema1018 },
     geometryMode: { optional: false, schema: schema3 },
     heckeWords: { optional: false, schema: schema2 },
     inversePivotMatrix: { optional: false, schema: schema14 },
@@ -7824,20 +7870,20 @@ const schema1020: JsonSchema = {
     regressionConstraintRank: { optional: false, schema: schema0 },
     regressionMatches: { optional: false, schema: schema1 },
     regressionSignedImages: { optional: false, schema: schema1 },
-    regularAnchor: { optional: false, schema: schema1013 },
-    rref: { optional: false, schema: schema1015 },
-    selectedRows: { optional: false, schema: schema1017 },
+    regularAnchor: { optional: false, schema: schema1019 },
+    rref: { optional: false, schema: schema1021 },
+    selectedRows: { optional: false, schema: schema1023 },
     status: { optional: false, schema: schema3 },
     width: { optional: false, schema: schema0 },
-    words: { optional: false, schema: schema1019 },
+    words: { optional: false, schema: schema1025 },
   },
 };
-const schema1021: JsonSchema = { kind: 'array', element: schema1020 };
-const schema1022: JsonSchema = { kind: 'literal', value: 'chevie-elliptic-comparison-v1' };
-const schema1023: JsonSchema = {
+const schema1027: JsonSchema = { kind: 'array', element: schema1026 };
+const schema1028: JsonSchema = { kind: 'literal', value: 'chevie-elliptic-comparison-v1' };
+const schema1029: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema1021 },
+    cases: { optional: false, schema: schema1027 },
     coefficientBasis: { optional: false, schema: schema7 },
     coefficientSchema: { optional: false, schema: schema3 },
     conventions: { optional: false, schema: schema3 },
@@ -7845,12 +7891,12 @@ const schema1023: JsonSchema = {
     generator: { optional: false, schema: schema3 },
     mathematicalSources: { optional: false, schema: schema183 },
     polynomialSchema: { optional: false, schema: schema39 },
-    schema: { optional: false, schema: schema1022 },
+    schema: { optional: false, schema: schema1028 },
     source: { optional: false, schema: schema59 },
     status: { optional: false, schema: schema3 },
   },
 };
-const schema1024: JsonSchema = {
+const schema1030: JsonSchema = {
   kind: 'record',
   fields: {
     atTwo: { optional: false, schema: schema3 },
@@ -7858,13 +7904,13 @@ const schema1024: JsonSchema = {
     shiftedPolynomial: { optional: false, schema: schema5 },
   },
 };
-const schema1025: JsonSchema = { kind: 'literal', value: 'chevie-affine-sign-search-v2' };
-const schema1026: JsonSchema = {
+const schema1031: JsonSchema = { kind: 'literal', value: 'chevie-affine-sign-search-v2' };
+const schema1032: JsonSchema = {
   kind: 'record',
   fields: {
     anchor: { optional: false, schema: schema0 },
     candidatePairs: { optional: false, schema: schema0 },
-    kind: { optional: false, schema: schema1025 },
+    kind: { optional: false, schema: schema1031 },
     relativeSigns: { optional: false, schema: schema1 },
     status: { optional: false, schema: schema3 },
     steps: { optional: false, schema: schema105 },
@@ -7873,13 +7919,13 @@ const schema1026: JsonSchema = {
     width: { optional: false, schema: schema0 },
   },
 };
-const schema1027: JsonSchema = {
+const schema1033: JsonSchema = {
   kind: 'record',
   fields: {
     almostSeries: { optional: false, schema: schema2 },
-    arithmeticRegression: { optional: false, schema: schema1024 },
+    arithmeticRegression: { optional: false, schema: schema1030 },
     characteristic: { optional: false, schema: schema0 },
-    comparisonSearch: { optional: false, schema: schema1026 },
+    comparisonSearch: { optional: false, schema: schema1032 },
     dimension: { optional: false, schema: schema0 },
     family: { optional: false, schema: schema123 },
     harishChandraCharacterNumbers: { optional: false, schema: schema1 },
@@ -7892,12 +7938,12 @@ const schema1027: JsonSchema = {
     unipotentSymbols: { optional: false, schema: schema54 },
   },
 };
-const schema1028: JsonSchema = { kind: 'array', element: schema1027 };
-const schema1029: JsonSchema = { kind: 'literal', value: 'chevie-twisted-d-reduction-v1' };
-const schema1030: JsonSchema = {
+const schema1034: JsonSchema = { kind: 'array', element: schema1033 };
+const schema1035: JsonSchema = { kind: 'literal', value: 'chevie-twisted-d-reduction-v1' };
+const schema1036: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema1028 },
+    cases: { optional: false, schema: schema1034 },
     certificateRelation: { optional: false, schema: schema3 },
     coefficientBasis: { optional: false, schema: schema7 },
     coefficientSchema: { optional: false, schema: schema3 },
@@ -7905,59 +7951,59 @@ const schema1030: JsonSchema = {
     fieldSizeRelation: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema39 },
-    schema: { optional: false, schema: schema1029 },
+    schema: { optional: false, schema: schema1035 },
     source: { optional: false, schema: schema59 },
     status: { optional: false, schema: schema3 },
   },
 };
-const schema1031: JsonSchema = { kind: 'literal', value: 'gl-orbit' };
-const schema1032: JsonSchema = {
-  kind: 'union',
-  alternatives: [schema122, schema123, schema166, schema168, schema167, schema376, schema1031],
-};
-const schema1033: JsonSchema = { kind: 'literal', value: 'central-inverse' };
-const schema1034: JsonSchema = { kind: 'literal', value: 'central-shear' };
-const schema1035: JsonSchema = { kind: 'literal', value: 'central-four' };
-const schema1036: JsonSchema = {
-  kind: 'union',
-  alternatives: [schema510, schema851, schema852, schema1033, schema1034, schema1035],
-};
-const schema1037: JsonSchema = {
-  kind: 'record',
-  fields: {
-    F: { optional: false, schema: schema2 },
-    coset: { optional: false, schema: schema293 },
-    degreeIndex: { optional: false, schema: schema5 },
-    family: { optional: false, schema: schema1032 },
-    inducedDegrees: { optional: false, schema: schema6 },
-    induction: { optional: false, schema: schema17 },
-    kind: { optional: false, schema: schema268 },
-    leviCoroots: { optional: false, schema: schema2 },
-    leviFrobenius: { optional: false, schema: schema2 },
-    leviRoots: { optional: false, schema: schema2 },
-    leviSimpleRoots: { optional: false, schema: schema1 },
-    nativeLeviFrobenius: { optional: false, schema: schema2 },
-    principalSourceIndices: { optional: false, schema: schema105 },
-    principalTargetIndices: { optional: false, schema: schema105 },
-    principalWeylInduction: { optional: false, schema: schema22 },
-    rank: { optional: false, schema: schema0 },
-    restriction: { optional: false, schema: schema17 },
-    simpleCoroots: { optional: false, schema: schema2 },
-    simpleRoots: { optional: false, schema: schema2 },
-    sourceCharacters: { optional: false, schema: schema307 },
-    targetCharacters: { optional: false, schema: schema307 },
-    twistWord: { optional: false, schema: schema105 },
-    variant: { optional: false, schema: schema1036 },
-    verifiedInduction: { optional: false, schema: schema17 },
-  },
-};
+const schema1037: JsonSchema = { kind: 'literal', value: 'gl-orbit' };
 const schema1038: JsonSchema = {
+  kind: 'union',
+  alternatives: [schema122, schema123, schema166, schema168, schema167, schema376, schema1037],
+};
+const schema1039: JsonSchema = { kind: 'literal', value: 'central-inverse' };
+const schema1040: JsonSchema = { kind: 'literal', value: 'central-shear' };
+const schema1041: JsonSchema = { kind: 'literal', value: 'central-four' };
+const schema1042: JsonSchema = {
+  kind: 'union',
+  alternatives: [schema510, schema857, schema858, schema1039, schema1040, schema1041],
+};
+const schema1043: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
     coset: { optional: false, schema: schema293 },
     degreeIndex: { optional: false, schema: schema5 },
-    family: { optional: false, schema: schema1032 },
+    family: { optional: false, schema: schema1038 },
+    inducedDegrees: { optional: false, schema: schema6 },
+    induction: { optional: false, schema: schema17 },
+    kind: { optional: false, schema: schema268 },
+    leviCoroots: { optional: false, schema: schema2 },
+    leviFrobenius: { optional: false, schema: schema2 },
+    leviRoots: { optional: false, schema: schema2 },
+    leviSimpleRoots: { optional: false, schema: schema1 },
+    nativeLeviFrobenius: { optional: false, schema: schema2 },
+    principalSourceIndices: { optional: false, schema: schema105 },
+    principalTargetIndices: { optional: false, schema: schema105 },
+    principalWeylInduction: { optional: false, schema: schema22 },
+    rank: { optional: false, schema: schema0 },
+    restriction: { optional: false, schema: schema17 },
+    simpleCoroots: { optional: false, schema: schema2 },
+    simpleRoots: { optional: false, schema: schema2 },
+    sourceCharacters: { optional: false, schema: schema307 },
+    targetCharacters: { optional: false, schema: schema307 },
+    twistWord: { optional: false, schema: schema105 },
+    variant: { optional: false, schema: schema1042 },
+    verifiedInduction: { optional: false, schema: schema17 },
+  },
+};
+const schema1044: JsonSchema = {
+  kind: 'record',
+  fields: {
+    F: { optional: false, schema: schema2 },
+    coset: { optional: false, schema: schema293 },
+    degreeIndex: { optional: false, schema: schema5 },
+    family: { optional: false, schema: schema1038 },
     inducedDegrees: { optional: false, schema: schema6 },
     induction: { optional: false, schema: schema17 },
     kind: { optional: false, schema: schema303 },
@@ -7976,17 +8022,17 @@ const schema1038: JsonSchema = {
     sourceCharacters: { optional: false, schema: schema307 },
     targetCharacters: { optional: false, schema: schema307 },
     twistWord: { optional: false, schema: schema1 },
-    variant: { optional: false, schema: schema1036 },
+    variant: { optional: false, schema: schema1042 },
     verifiedInduction: { optional: false, schema: schema17 },
   },
 };
-const schema1039: JsonSchema = { kind: 'union', alternatives: [schema1037, schema1038] };
-const schema1040: JsonSchema = { kind: 'array', element: schema1039 };
-const schema1041: JsonSchema = {
+const schema1045: JsonSchema = { kind: 'union', alternatives: [schema1043, schema1044] };
+const schema1046: JsonSchema = { kind: 'array', element: schema1045 };
+const schema1047: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
-    family: { optional: false, schema: schema1032 },
+    family: { optional: false, schema: schema1038 },
     kind: { optional: false, schema: schema268 },
     leviSimpleRoots: { optional: false, schema: schema1 },
     nativeError: { optional: false, schema: schema3 },
@@ -7994,14 +8040,14 @@ const schema1041: JsonSchema = {
     simpleCoroots: { optional: false, schema: schema2 },
     simpleRoots: { optional: false, schema: schema2 },
     twistWord: { optional: false, schema: schema105 },
-    variant: { optional: false, schema: schema1036 },
+    variant: { optional: false, schema: schema1042 },
   },
 };
-const schema1042: JsonSchema = {
+const schema1048: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
-    family: { optional: false, schema: schema1032 },
+    family: { optional: false, schema: schema1038 },
     kind: { optional: false, schema: schema303 },
     leviSimpleRoots: { optional: false, schema: schema1 },
     nativeError: { optional: false, schema: schema3 },
@@ -8009,28 +8055,28 @@ const schema1042: JsonSchema = {
     simpleCoroots: { optional: false, schema: schema2 },
     simpleRoots: { optional: false, schema: schema2 },
     twistWord: { optional: false, schema: schema1 },
-    variant: { optional: false, schema: schema1036 },
+    variant: { optional: false, schema: schema1042 },
   },
 };
-const schema1043: JsonSchema = { kind: 'union', alternatives: [schema1041, schema1042] };
-const schema1044: JsonSchema = { kind: 'array', element: schema1043 };
-const schema1045: JsonSchema = { kind: 'literal', value: 'chevie-twisted-d-two-levi-v1' };
-const schema1046: JsonSchema = {
+const schema1049: JsonSchema = { kind: 'union', alternatives: [schema1047, schema1048] };
+const schema1050: JsonSchema = { kind: 'array', element: schema1049 };
+const schema1051: JsonSchema = { kind: 'literal', value: 'chevie-twisted-d-two-levi-v1' };
+const schema1052: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema1040 },
+    cases: { optional: false, schema: schema1046 },
     characteristicScope: { optional: false, schema: schema3 },
     coefficientDomain: { optional: false, schema: schema57 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema58 },
-    rejections: { optional: false, schema: schema1044 },
-    schema: { optional: false, schema: schema1045 },
+    rejections: { optional: false, schema: schema1050 },
+    schema: { optional: false, schema: schema1051 },
     source: { optional: false, schema: schema59 },
     sourceFiles: { optional: false, schema: schema163 },
   },
 };
-const schema1047: JsonSchema = {
+const schema1053: JsonSchema = {
   kind: 'record',
   fields: {
     characterIndices: { optional: false, schema: schema1 },
@@ -8043,17 +8089,17 @@ const schema1047: JsonSchema = {
     relativeRank: { optional: false, schema: schema0 },
   },
 };
-const schema1048: JsonSchema = { kind: 'array', element: schema1047 };
-const schema1049: JsonSchema = {
+const schema1054: JsonSchema = { kind: 'array', element: schema1053 };
+const schema1055: JsonSchema = {
   kind: 'record',
   fields: {
-    almostHarishChandraSeries: { optional: false, schema: schema1048 },
+    almostHarishChandraSeries: { optional: false, schema: schema1054 },
     characters: { optional: false, schema: schema321 },
     families: { optional: false, schema: schema323 },
     harishChandraSeries: { optional: false, schema: schema325 },
   },
 };
-const schema1050: JsonSchema = {
+const schema1056: JsonSchema = {
   kind: 'record',
   fields: {
     characterPermutation: { optional: false, schema: schema1 },
@@ -8064,8 +8110,8 @@ const schema1050: JsonSchema = {
     twistedClassSizes: { optional: false, schema: schema1 },
   },
 };
-const schema1051: JsonSchema = { kind: 'array', element: schema1050 };
-const schema1052: JsonSchema = {
+const schema1057: JsonSchema = { kind: 'array', element: schema1056 };
+const schema1058: JsonSchema = {
   kind: 'record',
   fields: {
     L: { optional: false, schema: schema329 },
@@ -8075,7 +8121,7 @@ const schema1052: JsonSchema = {
     scalar: { optional: false, schema: schema329 },
   },
 };
-const schema1053: JsonSchema = {
+const schema1059: JsonSchema = {
   kind: 'record',
   fields: {
     centralCharacter: { optional: false, schema: schema21 },
@@ -8083,7 +8129,7 @@ const schema1053: JsonSchema = {
     greenClassNames: { optional: false, schema: schema7 },
     greenWords: { optional: false, schema: schema2 },
     hc: { optional: false, schema: schema0 },
-    icc: { optional: false, schema: schema1052 },
+    icc: { optional: false, schema: schema1058 },
     levi: { optional: false, schema: schema1 },
     localSystems: { optional: false, schema: schema19 },
     relativeCartan: { optional: false, schema: schema2 },
@@ -8091,19 +8137,19 @@ const schema1053: JsonSchema = {
     relativeRank: { optional: false, schema: schema0 },
   },
 };
-const schema1054: JsonSchema = { kind: 'array', element: schema1053 };
-const schema1055: JsonSchema = {
+const schema1060: JsonSchema = { kind: 'array', element: schema1059 };
+const schema1061: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
     adjointValueControl: { optional: false, schema: schema329 },
-    catalog: { optional: false, schema: schema1049 },
+    catalog: { optional: false, schema: schema1055 },
     classSizes: { optional: false, schema: schema154 },
-    classes: { optional: false, schema: schema956 },
+    classes: { optional: false, schema: schema962 },
     closure: { optional: false, schema: schema2 },
     columnNames: { optional: false, schema: schema7 },
-    componentDescent: { optional: false, schema: schema1051 },
-    geometricClasses: { optional: false, schema: schema956 },
+    componentDescent: { optional: false, schema: schema1057 },
+    geometricClasses: { optional: false, schema: schema962 },
     green: { optional: false, schema: schema329 },
     localGreen: { optional: false, schema: schema329 },
     localSystems: { optional: false, schema: schema19 },
@@ -8111,44 +8157,44 @@ const schema1055: JsonSchema = {
     nativeValuesError: { optional: false, schema: schema3 },
     rank: { optional: false, schema: schema0 },
     rationalClasses: { optional: false, schema: schema19 },
-    series: { optional: false, schema: schema1054 },
+    series: { optional: false, schema: schema1060 },
     simpleCoroots: { optional: false, schema: schema2 },
     simpleRoots: { optional: false, schema: schema2 },
     unipotent: { optional: false, schema: schema329 },
   },
 };
-const schema1056: JsonSchema = {
+const schema1062: JsonSchema = {
   kind: 'record',
   fields: {
     characteristic: { optional: false, schema: schema0 },
-    data: { optional: false, schema: schema1055 },
-    family: { optional: false, schema: schema1032 },
+    data: { optional: false, schema: schema1061 },
+    family: { optional: false, schema: schema1038 },
     fieldSize: { optional: false, schema: schema0 },
-    variant: { optional: false, schema: schema1036 },
+    variant: { optional: false, schema: schema1042 },
   },
 };
-const schema1057: JsonSchema = { kind: 'array', element: schema1056 };
-const schema1058: JsonSchema = { kind: 'literal', value: 'chevie-twisted-d-two-v1' };
-const schema1059: JsonSchema = {
+const schema1063: JsonSchema = { kind: 'array', element: schema1062 };
+const schema1064: JsonSchema = { kind: 'literal', value: 'chevie-twisted-d-two-v1' };
+const schema1065: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema1057 },
+    cases: { optional: false, schema: schema1063 },
     conventions: { optional: false, schema: schema3 },
     cyclotomicModulus: { optional: false, schema: schema7 },
     cyclotomicOrder: { optional: false, schema: schema0 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema429 },
-    schema: { optional: false, schema: schema1058 },
+    schema: { optional: false, schema: schema1064 },
     source: { optional: false, schema: schema59 },
     sourceFiles: { optional: false, schema: schema163 },
     sourceOverlay: { optional: false, schema: schema162 },
   },
 };
-const schema1060: JsonSchema = {
+const schema1066: JsonSchema = {
   kind: 'union',
   alternatives: [schema123, schema122, schema167, schema168, schema166],
 };
-const schema1061: JsonSchema = {
+const schema1067: JsonSchema = {
   kind: 'record',
   fields: {
     characteristic: { optional: false, schema: schema0 },
@@ -8160,15 +8206,15 @@ const schema1061: JsonSchema = {
     unipotentError: { optional: true, schema: schema3 },
   },
 };
-const schema1062: JsonSchema = { kind: 'array', element: schema1061 };
-const schema1063: JsonSchema = {
+const schema1068: JsonSchema = { kind: 'array', element: schema1067 };
+const schema1069: JsonSchema = {
   kind: 'record',
   fields: {
     characteristic: { optional: false, schema: schema0 },
     classSizes: { optional: false, schema: schema6 },
     columnNames: { optional: false, schema: schema7 },
     dimension: { optional: false, schema: schema0 },
-    family: { optional: false, schema: schema1060 },
+    family: { optional: false, schema: schema1066 },
     frobenius: { optional: false, schema: schema2 },
     geometricClasses: { optional: false, schema: schema74 },
     green: { optional: false, schema: schema17 },
@@ -8185,7 +8231,7 @@ const schema1063: JsonSchema = {
     simpleRoots: { optional: false, schema: schema2 },
     sourceGreenClassNames: { optional: false, schema: schema14 },
     sourceUnipotentNames: { optional: false, schema: schema7 },
-    specializations: { optional: false, schema: schema1062 },
+    specializations: { optional: false, schema: schema1068 },
     springerSeries: { optional: false, schema: schema179 },
     unipotent: { optional: true, schema: schema17 },
     unipotentErrors: { optional: true, schema: schema7 },
@@ -8193,8 +8239,8 @@ const schema1063: JsonSchema = {
     unipotentSymbols: { optional: false, schema: schema54 },
   },
 };
-const schema1064: JsonSchema = { kind: 'array', element: schema1063 };
-const schema1065: JsonSchema = {
+const schema1070: JsonSchema = { kind: 'array', element: schema1069 };
+const schema1071: JsonSchema = {
   kind: 'record',
   fields: {
     api: { optional: false, schema: schema3 },
@@ -8204,7 +8250,7 @@ const schema1065: JsonSchema = {
     status: { optional: false, schema: schema3 },
   },
 };
-const schema1066: JsonSchema = {
+const schema1072: JsonSchema = {
   kind: 'record',
   fields: {
     api: { optional: false, schema: schema3 },
@@ -8213,26 +8259,26 @@ const schema1066: JsonSchema = {
     status: { optional: false, schema: schema3 },
   },
 };
-const schema1067: JsonSchema = { kind: 'tuple', elements: [schema1065, schema1066] };
-const schema1068: JsonSchema = { kind: 'literal', value: 'chevie-twisted-d-values-v1' };
-const schema1069: JsonSchema = {
+const schema1073: JsonSchema = { kind: 'tuple', elements: [schema1071, schema1072] };
+const schema1074: JsonSchema = { kind: 'literal', value: 'chevie-twisted-d-values-v1' };
+const schema1075: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema1064 },
+    cases: { optional: false, schema: schema1070 },
     coefficientBasis: { optional: false, schema: schema7 },
     conventions: { optional: false, schema: schema3 },
     fieldSizeRelation: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
-    oracleLimitations: { optional: false, schema: schema1067 },
+    oracleLimitations: { optional: false, schema: schema1073 },
     polynomialSchema: { optional: false, schema: schema39 },
     polynomialVariable: { optional: false, schema: schema3 },
-    schema: { optional: false, schema: schema1068 },
+    schema: { optional: false, schema: schema1074 },
     source: { optional: false, schema: schema59 },
     status: { optional: false, schema: schema3 },
     symbolCases: { optional: false, schema: schema186 },
   },
 };
-const schema1070: JsonSchema = {
+const schema1076: JsonSchema = {
   kind: 'record',
   fields: {
     componentClass: { optional: false, schema: schema0 },
@@ -8241,25 +8287,25 @@ const schema1070: JsonSchema = {
     label: { optional: false, schema: schema3 },
   },
 };
-const schema1071: JsonSchema = { kind: 'array', element: schema1070 };
-const schema1072: JsonSchema = {
+const schema1077: JsonSchema = { kind: 'array', element: schema1076 };
+const schema1078: JsonSchema = {
   kind: 'record',
   fields: {
     characteristic: { optional: false, schema: schema0 },
-    classes: { optional: false, schema: schema867 },
+    classes: { optional: false, schema: schema873 },
     closureCovers: { optional: false, schema: schema2 },
     dimension: { optional: false, schema: schema0 },
     family: { optional: false, schema: schema166 },
     fieldSize: { optional: false, schema: schema0 },
     frobeniusSimpleRoots: { optional: false, schema: schema1 },
-    rationalClasses: { optional: false, schema: schema1071 },
+    rationalClasses: { optional: false, schema: schema1077 },
     relativeFrobeniusSimpleRoots: { optional: false, schema: schema2 },
     rootRank: { optional: false, schema: schema0 },
     semisimpleRank: { optional: false, schema: schema0 },
-    springerSeries: { optional: false, schema: schema732 },
+    springerSeries: { optional: false, schema: schema738 },
   },
 };
-const schema1073: JsonSchema = {
+const schema1079: JsonSchema = {
   kind: 'record',
   fields: {
     centralCharacter: { optional: false, schema: schema21 },
@@ -8271,7 +8317,7 @@ const schema1073: JsonSchema = {
     relativeRank: { optional: false, schema: schema0 },
   },
 };
-const schema1074: JsonSchema = {
+const schema1080: JsonSchema = {
   kind: 'record',
   fields: {
     centralCharacter: { optional: false, schema: schema21 },
@@ -8283,39 +8329,39 @@ const schema1074: JsonSchema = {
     relativeRank: { optional: false, schema: schema0 },
   },
 };
-const schema1075: JsonSchema = { kind: 'tuple', elements: [schema1073, schema1074] };
-const schema1076: JsonSchema = {
+const schema1081: JsonSchema = { kind: 'tuple', elements: [schema1079, schema1080] };
+const schema1082: JsonSchema = {
   kind: 'record',
   fields: {
     characteristic: { optional: false, schema: schema0 },
-    classes: { optional: false, schema: schema867 },
+    classes: { optional: false, schema: schema873 },
     closureCovers: { optional: false, schema: schema2 },
     dimension: { optional: false, schema: schema0 },
     family: { optional: false, schema: schema166 },
     fieldSize: { optional: false, schema: schema0 },
     frobeniusSimpleRoots: { optional: false, schema: schema1 },
-    rationalClasses: { optional: false, schema: schema1071 },
+    rationalClasses: { optional: false, schema: schema1077 },
     relativeFrobeniusSimpleRoots: { optional: false, schema: schema2 },
     rootRank: { optional: false, schema: schema0 },
     semisimpleRank: { optional: false, schema: schema0 },
-    springerSeries: { optional: false, schema: schema1075 },
+    springerSeries: { optional: false, schema: schema1081 },
   },
 };
-const schema1077: JsonSchema = { kind: 'tuple', elements: [schema1072, schema1076] };
-const schema1078: JsonSchema = { kind: 'literal', value: 'chevie-twisted-spin-class-contrast-v1' };
-const schema1079: JsonSchema = {
+const schema1083: JsonSchema = { kind: 'tuple', elements: [schema1078, schema1082] };
+const schema1084: JsonSchema = { kind: 'literal', value: 'chevie-twisted-spin-class-contrast-v1' };
+const schema1085: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema1077 },
+    cases: { optional: false, schema: schema1083 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
-    schema: { optional: false, schema: schema1078 },
+    schema: { optional: false, schema: schema1084 },
     source: { optional: false, schema: schema59 },
     status: { optional: false, schema: schema3 },
   },
 };
-const schema1080: JsonSchema = { kind: 'union', alternatives: [schema67, schema66] };
-const schema1081: JsonSchema = {
+const schema1086: JsonSchema = { kind: 'union', alternatives: [schema67, schema66] };
+const schema1087: JsonSchema = {
   kind: 'record',
   fields: {
     characterPartitions: { optional: false, schema: schema2 },
@@ -8323,19 +8369,19 @@ const schema1081: JsonSchema = {
     classSizes: { optional: false, schema: schema45 },
     dimBu: { optional: false, schema: schema1 },
     dimension: { optional: false, schema: schema0 },
-    family: { optional: false, schema: schema1080 },
+    family: { optional: false, schema: schema1086 },
     fieldSize: { optional: false, schema: schema3 },
     green: { optional: false, schema: schema48 },
     torusPartitions: { optional: false, schema: schema2 },
     unipotent: { optional: false, schema: schema48 },
   },
 };
-const schema1082: JsonSchema = { kind: 'array', element: schema1081 };
-const schema1083: JsonSchema = {
+const schema1088: JsonSchema = { kind: 'array', element: schema1087 };
+const schema1089: JsonSchema = {
   kind: 'record',
   fields: {
     basis: { optional: false, schema: schema7 },
-    cases: { optional: false, schema: schema1082 },
+    cases: { optional: false, schema: schema1088 },
     coefficientDomain: { optional: false, schema: schema57 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
@@ -8345,17 +8391,17 @@ const schema1083: JsonSchema = {
     source: { optional: false, schema: schema59 },
   },
 };
-const schema1084: JsonSchema = {
+const schema1090: JsonSchema = {
   kind: 'union',
-  alternatives: [schema67, schema65, schema66, schema437, schema438, schema579],
+  alternatives: [schema67, schema65, schema66, schema437, schema438, schema585],
 };
-const schema1085: JsonSchema = {
+const schema1091: JsonSchema = {
   kind: 'record',
   fields: {
     characters: { optional: false, schema: schema476 },
     degreesAt2: { optional: false, schema: schema7 },
     families: { optional: false, schema: schema281 },
-    family: { optional: false, schema: schema1084 },
+    family: { optional: false, schema: schema1090 },
     harishChandraSeries: { optional: false, schema: schema284 },
     parameters: { optional: false, schema: schema1 },
     rootRank: { optional: false, schema: schema0 },
@@ -8363,33 +8409,33 @@ const schema1085: JsonSchema = {
     simpleRoots: { optional: false, schema: schema2 },
   },
 };
-const schema1086: JsonSchema = { kind: 'array', element: schema1085 };
-const schema1087: JsonSchema = { kind: 'literal', value: 'chevie-unipotent-characters-a-v1' };
-const schema1088: JsonSchema = {
+const schema1092: JsonSchema = { kind: 'array', element: schema1091 };
+const schema1093: JsonSchema = { kind: 'literal', value: 'chevie-unipotent-characters-a-v1' };
+const schema1094: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema1086 },
+    cases: { optional: false, schema: schema1092 },
     coefficientBasis: { optional: false, schema: schema7 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema58 },
-    schema: { optional: false, schema: schema1087 },
+    schema: { optional: false, schema: schema1093 },
     source: { optional: false, schema: schema59 },
     status: { optional: false, schema: schema3 },
   },
 };
-const schema1089: JsonSchema = {
+const schema1095: JsonSchema = {
   kind: 'union',
   alternatives: [schema46, schema68, schema9, schema10, schema11, schema12],
 };
-const schema1090: JsonSchema = {
+const schema1096: JsonSchema = {
   kind: 'record',
   fields: {
     almostHarishChandraSeries: { optional: false, schema: schema267 },
     characters: { optional: false, schema: schema503 },
     degreesAt2: { optional: false, schema: schema7 },
     families: { optional: false, schema: schema281 },
-    family: { optional: false, schema: schema1089 },
+    family: { optional: false, schema: schema1095 },
     harishChandraSeries: { optional: false, schema: schema284 },
     parameters: { optional: false, schema: schema1 },
     rank: { optional: false, schema: schema0 },
@@ -8399,22 +8445,22 @@ const schema1090: JsonSchema = {
     sourceFamilyOrder: { optional: false, schema: schema2 },
   },
 };
-const schema1091: JsonSchema = { kind: 'array', element: schema1090 };
-const schema1092: JsonSchema = { kind: 'literal', value: 'chevie-unipotent-characters-bc-v1' };
-const schema1093: JsonSchema = {
+const schema1097: JsonSchema = { kind: 'array', element: schema1096 };
+const schema1098: JsonSchema = { kind: 'literal', value: 'chevie-unipotent-characters-bc-v1' };
+const schema1099: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema1091 },
+    cases: { optional: false, schema: schema1097 },
     coefficientBasis: { optional: false, schema: schema7 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema58 },
-    schema: { optional: false, schema: schema1092 },
+    schema: { optional: false, schema: schema1098 },
     source: { optional: false, schema: schema59 },
     status: { optional: false, schema: schema3 },
   },
 };
-const schema1094: JsonSchema = {
+const schema1100: JsonSchema = {
   kind: 'union',
   alternatives: [
     schema46,
@@ -8425,10 +8471,10 @@ const schema1094: JsonSchema = {
     schema375,
     schema28,
     schema71,
-    schema600,
+    schema606,
   ],
 };
-const schema1095: JsonSchema = {
+const schema1101: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
@@ -8436,7 +8482,7 @@ const schema1095: JsonSchema = {
     characters: { optional: false, schema: schema389 },
     degreesAt2: { optional: false, schema: schema7 },
     families: { optional: false, schema: schema281 },
-    family: { optional: false, schema: schema1094 },
+    family: { optional: false, schema: schema1100 },
     harishChandraSeries: { optional: false, schema: schema284 },
     orientation: { optional: false, schema: schema379 },
     parameters: { optional: false, schema: schema1 },
@@ -8447,22 +8493,22 @@ const schema1095: JsonSchema = {
     sourceFamilyOrder: { optional: false, schema: schema2 },
   },
 };
-const schema1096: JsonSchema = { kind: 'array', element: schema1095 };
-const schema1097: JsonSchema = { kind: 'literal', value: 'chevie-unipotent-characters-d-v1' };
-const schema1098: JsonSchema = {
+const schema1102: JsonSchema = { kind: 'array', element: schema1101 };
+const schema1103: JsonSchema = { kind: 'literal', value: 'chevie-unipotent-characters-d-v1' };
+const schema1104: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema1096 },
+    cases: { optional: false, schema: schema1102 },
     coefficientBasis: { optional: false, schema: schema7 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema58 },
-    schema: { optional: false, schema: schema1097 },
+    schema: { optional: false, schema: schema1103 },
     source: { optional: false, schema: schema59 },
     status: { optional: false, schema: schema3 },
   },
 };
-const schema1099: JsonSchema = {
+const schema1105: JsonSchema = {
   kind: 'record',
   fields: {
     characterIndices: { optional: false, schema: schema1 },
@@ -8475,7 +8521,7 @@ const schema1099: JsonSchema = {
     relativeRank: { optional: false, schema: schema0 },
   },
 };
-const schema1100: JsonSchema = {
+const schema1106: JsonSchema = {
   kind: 'record',
   fields: {
     characterIndices: { optional: false, schema: schema1 },
@@ -8487,8 +8533,8 @@ const schema1100: JsonSchema = {
     relativeRank: { optional: false, schema: schema0 },
   },
 };
-const schema1101: JsonSchema = { kind: 'tuple', elements: [schema1099, schema1100] };
-const schema1102: JsonSchema = {
+const schema1107: JsonSchema = { kind: 'tuple', elements: [schema1105, schema1106] };
+const schema1108: JsonSchema = {
   kind: 'record',
   fields: {
     characteristic: { optional: false, schema: schema0 },
@@ -8496,18 +8542,18 @@ const schema1102: JsonSchema = {
     fieldSize: { optional: false, schema: schema0 },
   },
 };
-const schema1103: JsonSchema = { kind: 'array', element: schema1102 };
-const schema1104: JsonSchema = { kind: 'tuple', elements: [schema283, schema1100, schema1100] };
-const schema1105: JsonSchema = {
+const schema1109: JsonSchema = { kind: 'array', element: schema1108 };
+const schema1110: JsonSchema = { kind: 'tuple', elements: [schema283, schema1106, schema1106] };
+const schema1111: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
-    almostHarishChandraSeries: { optional: false, schema: schema1101 },
+    almostHarishChandraSeries: { optional: false, schema: schema1107 },
     characters: { optional: false, schema: schema485 },
-    degreeSpecializations: { optional: false, schema: schema1103 },
+    degreeSpecializations: { optional: false, schema: schema1109 },
     families: { optional: false, schema: schema281 },
     family: { optional: false, schema: schema483 },
-    harishChandraSeries: { optional: false, schema: schema1104 },
+    harishChandraSeries: { optional: false, schema: schema1110 },
     orientation: { optional: false, schema: schema379 },
     parameters: { optional: false, schema: schema105 },
     rootRank: { optional: false, schema: schema0 },
@@ -8518,65 +8564,10 @@ const schema1105: JsonSchema = {
     sourceFamilyOrder: { optional: false, schema: schema2 },
   },
 };
-const schema1106: JsonSchema = { kind: 'array', element: schema1105 };
-const schema1107: JsonSchema = {
-  kind: 'literal',
-  value: 'chevie-unipotent-characters-triality-v1',
-};
-const schema1108: JsonSchema = {
-  kind: 'record',
-  fields: {
-    cases: { optional: false, schema: schema1106 },
-    coefficientBasis: { optional: false, schema: schema7 },
-    conventions: { optional: false, schema: schema3 },
-    generator: { optional: false, schema: schema3 },
-    polynomialSchema: { optional: false, schema: schema58 },
-    schema: { optional: false, schema: schema1107 },
-    source: { optional: false, schema: schema59 },
-    status: { optional: false, schema: schema3 },
-  },
-};
-const schema1109: JsonSchema = { kind: 'tuple', elements: [schema1099, schema266] };
-const schema1110: JsonSchema = {
-  kind: 'union',
-  alternatives: [
-    schema123,
-    schema122,
-    schema166,
-    schema167,
-    schema168,
-    schema376,
-    schema505,
-    schema648,
-    schema506,
-  ],
-};
-const schema1111: JsonSchema = {
-  kind: 'record',
-  fields: {
-    F: { optional: false, schema: schema2 },
-    almostHarishChandraSeries: { optional: false, schema: schema1109 },
-    characters: { optional: false, schema: schema509 },
-    degreeSpecializations: { optional: false, schema: schema276 },
-    families: { optional: false, schema: schema281 },
-    family: { optional: false, schema: schema1110 },
-    harishChandraSeries: { optional: false, schema: schema284 },
-    orientation: { optional: false, schema: schema379 },
-    parameters: { optional: false, schema: schema1 },
-    rank: { optional: false, schema: schema0 },
-    rootRank: { optional: false, schema: schema0 },
-    simpleCoroots: { optional: false, schema: schema2 },
-    simplePermutation: { optional: false, schema: schema1 },
-    simpleRoots: { optional: false, schema: schema2 },
-    sourceAlmostSymbols: { optional: false, schema: schema54 },
-    sourceFamilyOrder: { optional: false, schema: schema2 },
-    variant: { optional: false, schema: schema514 },
-  },
-};
 const schema1112: JsonSchema = { kind: 'array', element: schema1111 };
 const schema1113: JsonSchema = {
   kind: 'literal',
-  value: 'chevie-unipotent-characters-twisted-d-v1',
+  value: 'chevie-unipotent-characters-triality-v1',
 };
 const schema1114: JsonSchema = {
   kind: 'record',
@@ -8591,7 +8582,62 @@ const schema1114: JsonSchema = {
     status: { optional: false, schema: schema3 },
   },
 };
-const schema1115: JsonSchema = {
+const schema1115: JsonSchema = { kind: 'tuple', elements: [schema1105, schema266] };
+const schema1116: JsonSchema = {
+  kind: 'union',
+  alternatives: [
+    schema123,
+    schema122,
+    schema166,
+    schema167,
+    schema168,
+    schema376,
+    schema505,
+    schema654,
+    schema506,
+  ],
+};
+const schema1117: JsonSchema = {
+  kind: 'record',
+  fields: {
+    F: { optional: false, schema: schema2 },
+    almostHarishChandraSeries: { optional: false, schema: schema1115 },
+    characters: { optional: false, schema: schema509 },
+    degreeSpecializations: { optional: false, schema: schema276 },
+    families: { optional: false, schema: schema281 },
+    family: { optional: false, schema: schema1116 },
+    harishChandraSeries: { optional: false, schema: schema284 },
+    orientation: { optional: false, schema: schema379 },
+    parameters: { optional: false, schema: schema1 },
+    rank: { optional: false, schema: schema0 },
+    rootRank: { optional: false, schema: schema0 },
+    simpleCoroots: { optional: false, schema: schema2 },
+    simplePermutation: { optional: false, schema: schema1 },
+    simpleRoots: { optional: false, schema: schema2 },
+    sourceAlmostSymbols: { optional: false, schema: schema54 },
+    sourceFamilyOrder: { optional: false, schema: schema2 },
+    variant: { optional: false, schema: schema514 },
+  },
+};
+const schema1118: JsonSchema = { kind: 'array', element: schema1117 };
+const schema1119: JsonSchema = {
+  kind: 'literal',
+  value: 'chevie-unipotent-characters-twisted-d-v1',
+};
+const schema1120: JsonSchema = {
+  kind: 'record',
+  fields: {
+    cases: { optional: false, schema: schema1118 },
+    coefficientBasis: { optional: false, schema: schema7 },
+    conventions: { optional: false, schema: schema3 },
+    generator: { optional: false, schema: schema3 },
+    polynomialSchema: { optional: false, schema: schema58 },
+    schema: { optional: false, schema: schema1119 },
+    source: { optional: false, schema: schema59 },
+    status: { optional: false, schema: schema3 },
+  },
+};
+const schema1121: JsonSchema = {
   kind: 'record',
   fields: {
     characterIndices: { optional: false, schema: schema1 },
@@ -8604,20 +8650,20 @@ const schema1115: JsonSchema = {
     relativeRank: { optional: false, schema: schema0 },
   },
 };
-const schema1116: JsonSchema = { kind: 'array', element: schema1115 };
-const schema1117: JsonSchema = {
+const schema1122: JsonSchema = { kind: 'array', element: schema1121 };
+const schema1123: JsonSchema = {
   kind: 'union',
-  alternatives: [schema658, schema659, schema660, schema661],
+  alternatives: [schema664, schema665, schema666, schema667],
 };
-const schema1118: JsonSchema = {
+const schema1124: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
-    almostHarishChandraSeries: { optional: false, schema: schema1116 },
+    almostHarishChandraSeries: { optional: false, schema: schema1122 },
     characters: { optional: false, schema: schema476 },
     degreesAt2: { optional: false, schema: schema7 },
     families: { optional: false, schema: schema281 },
-    family: { optional: false, schema: schema1117 },
+    family: { optional: false, schema: schema1123 },
     harishChandraSeries: { optional: false, schema: schema284 },
     parameters: { optional: false, schema: schema1 },
     rootRank: { optional: false, schema: schema0 },
@@ -8625,49 +8671,49 @@ const schema1118: JsonSchema = {
     simpleRoots: { optional: false, schema: schema2 },
   },
 };
-const schema1119: JsonSchema = { kind: 'array', element: schema1118 };
-const schema1120: JsonSchema = { kind: 'literal', value: 'chevie-unipotent-characters-unitary-v1' };
-const schema1121: JsonSchema = {
+const schema1125: JsonSchema = { kind: 'array', element: schema1124 };
+const schema1126: JsonSchema = { kind: 'literal', value: 'chevie-unipotent-characters-unitary-v1' };
+const schema1127: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema1119 },
+    cases: { optional: false, schema: schema1125 },
     coefficientBasis: { optional: false, schema: schema7 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema58 },
-    schema: { optional: false, schema: schema1120 },
+    schema: { optional: false, schema: schema1126 },
     source: { optional: false, schema: schema59 },
     status: { optional: false, schema: schema3 },
   },
 };
-const schema1122: JsonSchema = {
+const schema1128: JsonSchema = {
   kind: 'union',
   alternatives: [schema67, schema66, schema65, schema437, schema10, schema11, schema12],
 };
-const schema1123: JsonSchema = {
+const schema1129: JsonSchema = {
   kind: 'record',
   fields: {
     characteristic: { optional: false, schema: schema0 },
-    classes: { optional: false, schema: schema583 },
-    family: { optional: false, schema: schema1122 },
+    classes: { optional: false, schema: schema589 },
+    family: { optional: false, schema: schema1128 },
     parameters: { optional: false, schema: schema1 },
     rootRank: { optional: false, schema: schema0 },
     semisimpleRank: { optional: false, schema: schema0 },
   },
 };
-const schema1124: JsonSchema = { kind: 'array', element: schema1123 };
-const schema1125: JsonSchema = { kind: 'literal', value: 'chevie-geometric-classes-v1' };
-const schema1126: JsonSchema = {
+const schema1130: JsonSchema = { kind: 'array', element: schema1129 };
+const schema1131: JsonSchema = { kind: 'literal', value: 'chevie-geometric-classes-v1' };
+const schema1132: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema1124 },
+    cases: { optional: false, schema: schema1130 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
-    schema: { optional: false, schema: schema1125 },
+    schema: { optional: false, schema: schema1131 },
     source: { optional: false, schema: schema59 },
   },
 };
-const schema1127: JsonSchema = {
+const schema1133: JsonSchema = {
   kind: 'record',
   fields: {
     relativeCartan: { optional: false, schema: schema2 },
@@ -8678,39 +8724,39 @@ const schema1127: JsonSchema = {
     sourceRelativeFrobenius: { optional: false, schema: schema1 },
   },
 };
-const schema1128: JsonSchema = { kind: 'array', element: schema1127 };
-const schema1129: JsonSchema = {
+const schema1134: JsonSchema = { kind: 'array', element: schema1133 };
+const schema1135: JsonSchema = {
   kind: 'record',
   fields: {
     fieldSize: { optional: false, schema: schema0 },
     rationalClassCounts: { optional: false, schema: schema1 },
     rationalClassNames: { optional: false, schema: schema7 },
     rationalClasses: { optional: false, schema: schema19 },
-    relativeRootFrames: { optional: false, schema: schema1128 },
-    springerSeries: { optional: false, schema: schema741 },
+    relativeRootFrames: { optional: false, schema: schema1134 },
+    springerSeries: { optional: false, schema: schema747 },
   },
 };
-const schema1130: JsonSchema = { kind: 'array', element: schema1129 };
-const schema1131: JsonSchema = {
+const schema1136: JsonSchema = { kind: 'array', element: schema1135 };
+const schema1137: JsonSchema = {
   kind: 'record',
   fields: {
     rationalClassCounts: { optional: false, schema: schema1 },
     rationalClassNames: { optional: false, schema: schema7 },
     rationalClasses: { optional: false, schema: schema19 },
-    relativeRootFrames: { optional: false, schema: schema1128 },
-    springerSeries: { optional: false, schema: schema741 },
+    relativeRootFrames: { optional: false, schema: schema1134 },
+    springerSeries: { optional: false, schema: schema747 },
   },
 };
-const schema1132: JsonSchema = {
+const schema1138: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
     characteristic: { optional: false, schema: schema0 },
-    classes: { optional: false, schema: schema867 },
+    classes: { optional: false, schema: schema873 },
     closureCovers: { optional: false, schema: schema2 },
-    family: { optional: false, schema: schema668 },
-    fields: { optional: false, schema: schema1130 },
-    formal: { optional: false, schema: schema1131 },
+    family: { optional: false, schema: schema674 },
+    fields: { optional: false, schema: schema1136 },
+    formal: { optional: false, schema: schema1137 },
     parameters: { optional: false, schema: schema1 },
     rootRank: { optional: false, schema: schema0 },
     semisimpleRank: { optional: false, schema: schema0 },
@@ -8718,19 +8764,19 @@ const schema1132: JsonSchema = {
     simpleRoots: { optional: false, schema: schema2 },
   },
 };
-const schema1133: JsonSchema = { kind: 'array', element: schema1132 };
-const schema1134: JsonSchema = { kind: 'literal', value: 'chevie-unitary-class-metadata-v1' };
-const schema1135: JsonSchema = {
+const schema1139: JsonSchema = { kind: 'array', element: schema1138 };
+const schema1140: JsonSchema = { kind: 'literal', value: 'chevie-unitary-class-metadata-v1' };
+const schema1141: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema1133 },
+    cases: { optional: false, schema: schema1139 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
-    schema: { optional: false, schema: schema1134 },
+    schema: { optional: false, schema: schema1140 },
     source: { optional: false, schema: schema59 },
   },
 };
-const schema1136: JsonSchema = {
+const schema1142: JsonSchema = {
   kind: 'record',
   fields: {
     degree: { optional: false, schema: schema5 },
@@ -8739,10 +8785,10 @@ const schema1136: JsonSchema = {
     parts: { optional: false, schema: schema1 },
   },
 };
-const schema1137: JsonSchema = { kind: 'array', element: schema1136 };
-const schema1138: JsonSchema = { kind: 'array', element: schema1137 };
-const schema1139: JsonSchema = { kind: 'literal', value: 'hc' };
-const schema1140: JsonSchema = {
+const schema1143: JsonSchema = { kind: 'array', element: schema1142 };
+const schema1144: JsonSchema = { kind: 'array', element: schema1143 };
+const schema1145: JsonSchema = { kind: 'literal', value: 'hc' };
+const schema1146: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
@@ -8751,13 +8797,13 @@ const schema1140: JsonSchema = {
     chain: { optional: false, schema: schema1 },
     degreeIndex: { optional: false, schema: schema5 },
     epsilon: { optional: false, schema: schema0 },
-    factorCharacters: { optional: false, schema: schema1138 },
-    factors: { optional: false, schema: schema680 },
-    family: { optional: false, schema: schema1117 },
-    groupCharacters: { optional: false, schema: schema1137 },
+    factorCharacters: { optional: false, schema: schema1144 },
+    factors: { optional: false, schema: schema686 },
+    family: { optional: false, schema: schema1123 },
+    groupCharacters: { optional: false, schema: schema1143 },
     inducedDegrees: { optional: false, schema: schema6 },
     induction: { optional: false, schema: schema17 },
-    kind: { optional: false, schema: schema1139 },
+    kind: { optional: false, schema: schema1145 },
     leviCoroots: { optional: false, schema: schema2 },
     leviDegrees: { optional: false, schema: schema6 },
     leviFakeDegrees: { optional: false, schema: schema6 },
@@ -8776,7 +8822,7 @@ const schema1140: JsonSchema = {
     twistWord: { optional: false, schema: schema105 },
   },
 };
-const schema1141: JsonSchema = {
+const schema1147: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
@@ -8785,10 +8831,10 @@ const schema1141: JsonSchema = {
     chain: { optional: false, schema: schema1 },
     degreeIndex: { optional: false, schema: schema5 },
     epsilon: { optional: false, schema: schema0 },
-    factorCharacters: { optional: false, schema: schema1138 },
-    factors: { optional: false, schema: schema680 },
-    family: { optional: false, schema: schema1117 },
-    groupCharacters: { optional: false, schema: schema1137 },
+    factorCharacters: { optional: false, schema: schema1144 },
+    factors: { optional: false, schema: schema686 },
+    family: { optional: false, schema: schema1123 },
+    groupCharacters: { optional: false, schema: schema1143 },
     inducedDegrees: { optional: false, schema: schema6 },
     induction: { optional: false, schema: schema17 },
     kind: { optional: false, schema: schema303 },
@@ -8810,23 +8856,23 @@ const schema1141: JsonSchema = {
     twistWord: { optional: false, schema: schema1 },
   },
 };
-const schema1142: JsonSchema = { kind: 'union', alternatives: [schema1140, schema1141] };
-const schema1143: JsonSchema = { kind: 'array', element: schema1142 };
-const schema1144: JsonSchema = { kind: 'literal', value: 'chevie-unitary-levi-v1' };
-const schema1145: JsonSchema = {
+const schema1148: JsonSchema = { kind: 'union', alternatives: [schema1146, schema1147] };
+const schema1149: JsonSchema = { kind: 'array', element: schema1148 };
+const schema1150: JsonSchema = { kind: 'literal', value: 'chevie-unitary-levi-v1' };
+const schema1151: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema1143 },
+    cases: { optional: false, schema: schema1149 },
     coefficientDomain: { optional: false, schema: schema57 },
     conventions: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema58 },
-    schema: { optional: false, schema: schema1144 },
+    schema: { optional: false, schema: schema1150 },
     source: { optional: false, schema: schema59 },
     sourceFiles: { optional: false, schema: schema163 },
   },
 };
-const schema1146: JsonSchema = {
+const schema1152: JsonSchema = {
   kind: 'record',
   fields: {
     F: { optional: false, schema: schema2 },
@@ -8836,9 +8882,9 @@ const schema1146: JsonSchema = {
     cyclotomicModulus: { optional: false, schema: schema7 },
     cyclotomicOrder: { optional: false, schema: schema0 },
     dimension: { optional: false, schema: schema0 },
-    family: { optional: false, schema: schema1117 },
+    family: { optional: false, schema: schema1123 },
     fieldBranch: { optional: false, schema: schema0 },
-    geometricClasses: { optional: false, schema: schema937 },
+    geometricClasses: { optional: false, schema: schema943 },
     green: { optional: false, schema: schema329 },
     greenPartitions: { optional: false, schema: schema2 },
     greenRowNames: { optional: false, schema: schema7 },
@@ -8850,24 +8896,24 @@ const schema1146: JsonSchema = {
     rationalClasses: { optional: false, schema: schema19 },
     simpleCoroots: { optional: false, schema: schema2 },
     simpleRoots: { optional: false, schema: schema2 },
-    springerSeries: { optional: false, schema: schema939 },
+    springerSeries: { optional: false, schema: schema945 },
     unipotent: { optional: false, schema: schema329 },
     unipotentRowNames: { optional: false, schema: schema7 },
   },
 };
-const schema1147: JsonSchema = { kind: 'array', element: schema1146 };
-const schema1148: JsonSchema = { kind: 'literal', value: 'chevie-unitary-values-v1' };
-const schema1149: JsonSchema = {
+const schema1153: JsonSchema = { kind: 'array', element: schema1152 };
+const schema1154: JsonSchema = { kind: 'literal', value: 'chevie-unitary-values-v1' };
+const schema1155: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema1147 },
+    cases: { optional: false, schema: schema1153 },
     coefficientBasis: { optional: false, schema: schema3 },
     conventions: { optional: false, schema: schema3 },
     fieldSizeRelation: { optional: false, schema: schema3 },
     generator: { optional: false, schema: schema3 },
     polynomialSchema: { optional: false, schema: schema429 },
     polynomialVariable: { optional: false, schema: schema3 },
-    schema: { optional: false, schema: schema1148 },
+    schema: { optional: false, schema: schema1154 },
     source: { optional: false, schema: schema59 },
     status: { optional: false, schema: schema3 },
   },
@@ -8912,61 +8958,62 @@ export const oracleFixtureSchemas: Readonly<Record<keyof OracleFixtureMap, JsonS
   'hecke-type-a-schur.json': schema564,
   'hecke-type-b-characters.json': schema568,
   'hecke-type-b-schur.json': schema574,
-  'icc-a.json': schema587,
-  'icc-bc.json': schema599,
-  'icc-d.json': schema613,
-  'icc-half-spin-twisted.json': schema625,
-  'icc-split-a-center.json': schema638,
-  'icc-triality.json': schema647,
-  'icc-twisted-d.json': schema657,
-  'icc-unitary-a.json': schema674,
-  'lusztig-a.json': schema678,
-  'lusztig-bc.json': schema687,
-  'lusztig-d.json': schema698,
-  'lusztig-triality-a2.json': schema708,
-  'lusztig-triality.json': schema720,
-  'lusztig-twisted-d.json': schema727,
-  'odd-isogeny-inventory.json': schema736,
-  'odd-orthogonal-classes.json': schema744,
-  'principal-icc-higher.json': schema763,
-  'product-levi.json': schema774,
-  'products.json': schema796,
-  'rank-one-values.json': schema803,
-  'ree-f4-characters.json': schema812,
-  'ree-f4-class-metadata.json': schema824,
-  'ree-f4-green.json': schema833,
-  'ree-f4-icc.json': schema843,
-  'ree-f4-values.json': schema849,
-  'so-four-levi.json': schema865,
-  'spin-b-class-metadata.json': schema881,
-  'spin-b-values.json': schema892,
-  'spin-class-records.json': schema899,
-  'spin-d-class-metadata.json': schema911,
-  'spin-descent.json': schema918,
-  'spin-field-contrast.json': schema924,
-  'spin-values.json': schema934,
-  'split-a-center-values.json': schema943,
-  'split-a-class-metadata.json': schema951,
-  'split-so-four.json': schema969,
-  'split-so-values.json': schema977,
-  'torus-tables.json': schema988,
-  'triality-values.json': schema1004,
-  'twisted-d-elliptic.json': schema1023,
-  'twisted-d-reduction.json': schema1030,
-  'twisted-d-two-levi.json': schema1046,
-  'twisted-d-two.json': schema1059,
-  'twisted-d-values.json': schema1069,
-  'twisted-spin-classes.json': schema1079,
-  'type-a-higher.json': schema1083,
-  'type-a.json': schema1083,
-  'unipotent-characters-a.json': schema1088,
-  'unipotent-characters-bc.json': schema1093,
-  'unipotent-characters-d.json': schema1098,
-  'unipotent-characters-triality.json': schema1108,
-  'unipotent-characters-twisted-d.json': schema1114,
-  'unipotent-characters-unitary.json': schema1121,
-  'unipotent-classes.json': schema1126,
-  'unitary-class-metadata.json': schema1135,
-  'unitary-levi.json': schema1145,
-  'unitary-values.json': schema1149,
+  'hecke-type-d-characters.json': schema580,
+  'icc-a.json': schema593,
+  'icc-bc.json': schema605,
+  'icc-d.json': schema619,
+  'icc-half-spin-twisted.json': schema631,
+  'icc-split-a-center.json': schema644,
+  'icc-triality.json': schema653,
+  'icc-twisted-d.json': schema663,
+  'icc-unitary-a.json': schema680,
+  'lusztig-a.json': schema684,
+  'lusztig-bc.json': schema693,
+  'lusztig-d.json': schema704,
+  'lusztig-triality-a2.json': schema714,
+  'lusztig-triality.json': schema726,
+  'lusztig-twisted-d.json': schema733,
+  'odd-isogeny-inventory.json': schema742,
+  'odd-orthogonal-classes.json': schema750,
+  'principal-icc-higher.json': schema769,
+  'product-levi.json': schema780,
+  'products.json': schema802,
+  'rank-one-values.json': schema809,
+  'ree-f4-characters.json': schema818,
+  'ree-f4-class-metadata.json': schema830,
+  'ree-f4-green.json': schema839,
+  'ree-f4-icc.json': schema849,
+  'ree-f4-values.json': schema855,
+  'so-four-levi.json': schema871,
+  'spin-b-class-metadata.json': schema887,
+  'spin-b-values.json': schema898,
+  'spin-class-records.json': schema905,
+  'spin-d-class-metadata.json': schema917,
+  'spin-descent.json': schema924,
+  'spin-field-contrast.json': schema930,
+  'spin-values.json': schema940,
+  'split-a-center-values.json': schema949,
+  'split-a-class-metadata.json': schema957,
+  'split-so-four.json': schema975,
+  'split-so-values.json': schema983,
+  'torus-tables.json': schema994,
+  'triality-values.json': schema1010,
+  'twisted-d-elliptic.json': schema1029,
+  'twisted-d-reduction.json': schema1036,
+  'twisted-d-two-levi.json': schema1052,
+  'twisted-d-two.json': schema1065,
+  'twisted-d-values.json': schema1075,
+  'twisted-spin-classes.json': schema1085,
+  'type-a-higher.json': schema1089,
+  'type-a.json': schema1089,
+  'unipotent-characters-a.json': schema1094,
+  'unipotent-characters-bc.json': schema1099,
+  'unipotent-characters-d.json': schema1104,
+  'unipotent-characters-triality.json': schema1114,
+  'unipotent-characters-twisted-d.json': schema1120,
+  'unipotent-characters-unitary.json': schema1127,
+  'unipotent-classes.json': schema1132,
+  'unitary-class-metadata.json': schema1141,
+  'unitary-levi.json': schema1151,
+  'unitary-values.json': schema1155,
 };

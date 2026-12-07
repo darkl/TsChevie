@@ -56,6 +56,18 @@ orthogonality, separate-root homogeneity, reordered frames and lazy B₁₅ meta
 are checked. See the
 [normalization guide](hecke.md#type-b-unequal-parameter-character-tables).
 
+The type-D provider supplies arbitrary-rank irreducible Dₙ character tables
+(n ≥ 4), reusing B restriction and the type-A split correction. Unordered
+bipartitions retain both split characters and all-even positive split classes
+with native `+`/`-` labels and indices. Fourteen exact fixtures through D₈
+compare 17,763 values and 49,260 terms: default, general two-root, Laurent,
+rational, polynomial, repeated-root, zero and group-algebra controls. The four
+direct q=0 split-entry discrepancies are retained separately from exact generic
+specialization. Independent controls pin the two parabolic orientations,
+general-root split differences, zero second roots, reordered D₆ frames and
+lazy D₁₀ metadata. D₃ uses the A₃ provider; reducible D₂ character tables remain
+a separate provider gap. See the [D guide](hecke.md#type-d-character-tables).
+
 `schurElements(H)` and the aligned character-table Schur methods use the
 standard symmetrizing trace `tau(T_w)=delta(w,1)`. Type A uses the quantum-hook
 product; B/C uses generalized hooks of its bipartition and the sorted union of
@@ -854,7 +866,7 @@ describes the separate live Julia jobs, saved-output consumers and source pins.
 | ICC matrices                     | Characteristic-two order-two D, including kernel-preserving D₄ half-spin; remaining families and twists beyond the supported A/B/C/D and torus cases; other coupled central quotients and factor-permuting Frobenius beyond twisted D₂. Character, class and value coverage is tracked separately                       |
 | Arithmetic and group models      | Multivariate rational-function coefficients for nonmonomial Schur parameters; multiradical field arithmetic; representations for noncrystallographic and affine groups; general nonintegral symmetrizations for Suzuki/Ree `2B2`, `2G2`, `2F4` and general `2I2`; the separate integral Ree F₄ isogeny is covered above |
 | Root data and Frobenius          | Fundamental groups as permutations of the extended Dynkin diagram, minuscule-weight metadata, subtorus complements, centralizers, arbitrary finite-field specializations and downstream Frobenius dispatch                                                                                                              |
-| Further computations             | Character tables and Hecke character tables beyond A and B/C, cell representations and W-graphs, arbitrary reflection subgroups and complex reflection groups                                                                                                                                                           |
+| Further computations             | Hecke character tables beyond A, B/C and D; further character tables, cell representations and W-graphs, arbitrary reflection subgroups and complex reflection groups                                                                                                                                                   |
 
 The [class metadata matrix](unipotent-data.md#coverage-matrix) tracks
 `UnipotentClasses`, `UnipotentCharacters` and `ICCTable` separately by form,

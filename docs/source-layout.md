@@ -35,7 +35,8 @@ keeps enumeration, inversion and immutable public indices together.
 `HeckeCharacterTable.ts` is the public facade and registry,
 `HeckeCharacterTypes.ts` names the exact labels and matrix types,
 `TypeACharacterProvider.ts` transports native minimal class words and memoizes
-traces. `BrokenStrips.ts` supplies the partition-only recursion data and exact
+traces. `TypeACharacterValues.ts` keeps its homogeneous recursion reusable by D.
+`BrokenStrips.ts` supplies the partition-only recursion data and exact
 positive-strip weights shared by the A/B character recursions.
 It reuses partition enumeration, labels and centralizer arithmetic without
 loading Green or ICC providers.
@@ -48,6 +49,9 @@ retaining exact zero entries and keeping character traces independent.
 lifts in the caller's B/C frame. `TypeBCharacterValues.ts` shares the broken-strip
 helper for positive cycles and removes connected hooks for negative cycles,
 with the two root pairs homogenized before specialization.
+`TypeDCharacterProvider.ts` restricts B traces, applies the A split correction
+and transports pure even-signed labels and class words. Both split indices are
+retained; no Green or ICC tables are loaded to construct these character tables.
 The exact named-variable coefficient ring lives in
 `algebra/MultivariateLaurentPolynomial.ts`; it uses the existing rational type.
 

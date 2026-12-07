@@ -10,10 +10,12 @@ import type {
 } from './HeckeCharacterTypes.js';
 import { typeACharacterProvider } from './TypeACharacterProvider.js';
 import { typeBCharacterProvider } from './TypeBCharacterProvider.js';
+import { typeDCharacterProvider } from './TypeDCharacterProvider.js';
 
 const providers: readonly HeckeCharacterProviderFactory[] = [
   typeACharacterProvider,
   typeBCharacterProvider,
+  typeDCharacterProvider,
 ];
 
 function providerFor(algebra: HeckeAlgebra): HeckeCharacterProvider {
@@ -24,14 +26,15 @@ function providerFor(algebra: HeckeAlgebra): HeckeCharacterProvider {
     }
   }
   throw new RangeError(
-    'Hecke character tables currently support one type-A or type-B/C component, or the trivial group',
+    'Hecke character tables currently support one type-A, type-B/C or type-D component, or the trivial group',
   );
 }
 
 /**
  * Generic irreducible-character traces on standard T-lifts of minimal class words.
  * Type A uses partitions of rank + 1; B/C uses ordered bipartitions of rank.
- * Both retain the native CHEVIE row and minimal-class-word ordering in the
+ * Type D uses unordered bipartitions with indices on split characters/classes.
+ * All retain the native CHEVIE row and minimal-class-word ordering in the
  * caller's generator frame. Ordered roots (a,b) mean (T_s-a)(T_s-b)=0;
  * their default is (q,-1). In type A the one-row character sends T_s to a,
  * and the one-column character sends it to b. The polynomial traces specialize
@@ -47,9 +50,9 @@ export class HeckeCharacterTable {
   readonly rowParameters: readonly HeckeCharacterParameter[];
   /** Family-tagged conjugacy-class labels, parallel to the columns of values. */
   readonly columnParameters: readonly HeckeCharacterParameter[];
-  /** Compact partition names or dotted bipartition names, with multi-digit parts parenthesized. */
+  /** Native partition/bipartition labels; split D characters retain +/-, and large parts use parentheses. */
   readonly rowLabels: readonly string[];
-  /** Compact positive/negative cycle labels in native order, identity first. */
+  /** Native cycle labels, identity first; the two split D classes retain distinct +/- labels. */
   readonly columnLabels: readonly string[];
   /** Minimal zero-based words in the caller's simple-generator indices. */
   readonly classWords: readonly Word[];
@@ -62,7 +65,7 @@ export class HeckeCharacterTable {
   readonly #provider: HeckeCharacterProvider;
 
   /**
-   * Prepare partition or bipartition class metadata without enumerating group elements.
+   * Prepare partition/bipartition class metadata and split indices without enumerating group elements.
    * Accessing values/value computes and caches the complete exact trace matrix;
    * Schur arithmetic starts on first access to schurElement/schurElements.
    * @param algebra Algebra supplying the ordered roots and original generator indices.
@@ -95,14 +98,14 @@ export class HeckeCharacterTable {
   }
 
   /**
-   * Standard-trace Schur elements in rowParameters order: tau(T_w)=delta(w,1).
+   * A/B standard-trace Schur elements in rowParameters order: tau(T_w)=delta(w,1).
    * Type A uses the quantum-hook product at q=-a/b. B/C uses generalized hooks
    * at Q=-A/B for the special generator's roots (A,B) and q=-a/b for the chain.
    * Each ordered root must be a nonzero rational Laurent monomial. Scaling
    * either pair together preserves these ratios and the Schur elements.
    * The frozen vector reuses cached single-row results, independently of the
    * character matrix. Nonsemisimple specializations can give exact zero entries.
-   * @throws RangeError if a quadratic root is zero or is not a Laurent monomial.
+   * @throws RangeError for a family without Schur support, or a zero/nonmonomial root.
    */
   get schurElements(): HeckeSchurElements {
     return this.#provider.schurElements();
@@ -113,7 +116,7 @@ export class HeckeCharacterTable {
    * constructing the remaining elements or the character trace matrix. The result
    * is cached and reused by schurElements, with the same ordered-root normalization.
    * @param row Safe integer indexing rowParameters and rowLabels.
-   * @throws RangeError for an invalid row, zero root or nonmonomial quadratic root.
+   * @throws RangeError for an invalid row, a family without Schur support, or a zero/nonmonomial root.
    * @example new HeckeCharacterTable(new HeckeAlgebra(new Coxeter('A',1))).schurElement(0).toCanonical(['q']); // [[[-1],"1"],[[0],"1"]]
    */
   schurElement(row: number): MultivariateLaurentPolynomial {
@@ -145,7 +148,7 @@ export class HeckeCharacterTable {
 
 /**
  * Construct the exact generic character table at the algebra's ordered roots.
- * Type A uses partitions and B/C uses bipartitions; classWords are minimal
+ * Type A uses partitions; B/C and D use bipartitions with D split indices. classWords are minimal
  * T-lifts in the supplied frame. Setting every root pair to (1,-1) gives the
  * ordinary group character table. Construction prepares frozen metadata;
  * traces and Schur elements are computed independently on demand.
@@ -153,6 +156,7 @@ export class HeckeCharacterTable {
  * @throws RangeError for an unsupported Coxeter input.
  * @example heckeCharacterTable(new HeckeAlgebra(new Coxeter('A',1),1)).values.map(row => row.map(x => x.toString())); // [["1","-1"],["1","1"]]
  * @example heckeCharacterTable(new HeckeAlgebra(new Coxeter('B',2))).rowLabels; // ["11.","1.1",".11","2.",".2"]
+ * @example heckeCharacterTable(new HeckeAlgebra(new Coxeter('D',4))).rowLabels.slice(0,2); // ["11+","11-"]
  */
 export function heckeCharacterTable(algebra: HeckeAlgebra): HeckeCharacterTable {
   return new HeckeCharacterTable(algebra);
