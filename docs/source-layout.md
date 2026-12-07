@@ -40,6 +40,10 @@ It reuses partition enumeration, labels and centralizer arithmetic without
 loading Green or ICC providers.
 `TypeASchurElements.ts` reuses the formal type-A hook product and embeds it at
 `q=-a/b`, retaining exact standard-trace normalization and lazy per-row caches.
+`TypeBCharacterProvider.ts` supplies signed-cycle labels and native minimal
+lifts in the caller's B/C frame. `TypeBCharacterValues.ts` shares the broken-strip
+helper for positive cycles and removes connected hooks for negative cycles,
+with the two root pairs homogenized before specialization.
 The exact named-variable coefficient ring lives in
 `algebra/MultivariateLaurentPolynomial.ts`; it uses the existing rational type.
 

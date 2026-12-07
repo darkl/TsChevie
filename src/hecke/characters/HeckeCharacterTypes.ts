@@ -10,8 +10,16 @@ export interface HeckePartitionParameter {
   readonly partition: readonly number[];
 }
 
-/** Family-tagged labels; further character providers can extend this union. */
-export type HeckeCharacterParameter = HeckePartitionParameter;
+/** Ordered bipartition label for type-B/C generic characters and signed cycles. */
+export interface HeckeBipartitionParameter {
+  /** B denotes the common signed-permutation convention for B and C Coxeter inputs. */
+  readonly family: 'B';
+  /** Two decreasing partitions of total size rank; class components are positive/negative cycles. */
+  readonly bipartition: readonly [readonly number[], readonly number[]];
+}
+
+/** Family-tagged labels; narrow family before reading partition or bipartition. */
+export type HeckeCharacterParameter = HeckePartitionParameter | HeckeBipartitionParameter;
 /** Exact traces: irreducible-character rows and minimal class-word columns. */
 export type HeckeCharacterValues = readonly (readonly MultivariateLaurentPolynomial[])[];
 /** Standard-symmetrizing-trace Schur elements in the character-row order. */

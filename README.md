@@ -12,13 +12,13 @@ The dependency-free ESM runtime works in modern browser apps with BigInt support
 
 Each entry point includes TypeScript declarations and editor documentation.
 
-| Import               | Main APIs                                                                                     |
-| -------------------- | --------------------------------------------------------------------------------------------- |
-| `tschevie`           | Complete public API                                                                           |
-| `tschevie/coxeter`   | `Coxeter`, `allwords`, `bruhat`: roots, words and Bruhat order                                |
-| `tschevie/rootdata`  | `rootdatum`, `spets`, `directProduct`: lattices, isogenies and Frobenius                      |
-| `tschevie/hecke`     | Exact `HeckeAlgebra` arithmetic, C′ bases, cells, type-A characters and Schur elements        |
-| `tschevie/unipotent` | Class and character records, Green/value/ICC tables, Deligne–Lusztig characters and Levi maps |
+| Import               | Main APIs                                                                                        |
+| -------------------- | ------------------------------------------------------------------------------------------------ |
+| `tschevie`           | Complete public API                                                                              |
+| `tschevie/coxeter`   | `Coxeter`, `allwords`, `bruhat`: roots, words and Bruhat order                                   |
+| `tschevie/rootdata`  | `rootdatum`, `spets`, `directProduct`: lattices, isogenies and Frobenius                         |
+| `tschevie/hecke`     | Exact `HeckeAlgebra` arithmetic, C′ bases, cells, A/B character tables and type-A Schur elements |
+| `tschevie/unipotent` | Class and character records, Green/value/ICC tables, Deligne–Lusztig characters and Levi maps    |
 
 ## Install and run
 
@@ -86,18 +86,18 @@ The [coverage inventory](docs/coverage.md#implemented-and-verified) records the
 supported families, isogenies, twists, characteristics and checked ranks for
 each API. Focused guides give runnable examples and conventions:
 
-| Computation                                                              | Guide                                                 |
-| ------------------------------------------------------------------------ | ----------------------------------------------------- |
-| Integral root and coroot lattices, central tori and Frobenius            | [Root data](docs/root-data.md)                        |
-| Standard-basis arithmetic, weighted C′ cells and type-A character tables | [Hecke algebras](docs/hecke.md)                       |
-| Standard-trace type-A Schur elements                                     | [Schur elements](docs/hecke-schur.md)                 |
-| Geometric classes, field-aware rational labels and Springer series       | [Unipotent classes](docs/unipotent-data.md)           |
-| Degrees, eigenvalues, Fourier families and Harish–Chandra series         | [Unipotent characters](docs/unipotent-characters.md)  |
-| Green functions and actual unipotent character values                    | [Exact value tables](docs/green-values.md)            |
-| Intersection-cohomology transition and pairing matrices                  | [ICC tables](docs/icc.md)                             |
-| Tensor products and certified Frobenius factor cycles                    | [Product tables](docs/products.md)                    |
-| Harish–Chandra/Lusztig induction and adjoint restriction                 | [Levi maps](docs/harish-chandra.md)                   |
-| Full R_T^GLₙ(1), primary types and finite-field class counts             | [Deligne–Lusztig characters](docs/deligne-lusztig.md) |
+| Computation                                                           | Guide                                                 |
+| --------------------------------------------------------------------- | ----------------------------------------------------- |
+| Integral root and coroot lattices, central tori and Frobenius         | [Root data](docs/root-data.md)                        |
+| Standard-basis arithmetic, weighted C′ cells and A/B character tables | [Hecke algebras](docs/hecke.md)                       |
+| Standard-trace type-A Schur elements                                  | [Schur elements](docs/hecke-schur.md)                 |
+| Geometric classes, field-aware rational labels and Springer series    | [Unipotent classes](docs/unipotent-data.md)           |
+| Degrees, eigenvalues, Fourier families and Harish–Chandra series      | [Unipotent characters](docs/unipotent-characters.md)  |
+| Green functions and actual unipotent character values                 | [Exact value tables](docs/green-values.md)            |
+| Intersection-cohomology transition and pairing matrices               | [ICC tables](docs/icc.md)                             |
+| Tensor products and certified Frobenius factor cycles                 | [Product tables](docs/products.md)                    |
+| Harish–Chandra/Lusztig induction and adjoint restriction              | [Levi maps](docs/harish-chandra.md)                   |
+| Full R_T^GLₙ(1), primary types and finite-field class counts          | [Deligne–Lusztig characters](docs/deligne-lusztig.md) |
 
 ## Development
 

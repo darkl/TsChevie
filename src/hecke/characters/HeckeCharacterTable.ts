@@ -9,8 +9,12 @@ import type {
   HeckeSchurElements,
 } from './HeckeCharacterTypes.js';
 import { typeACharacterProvider } from './TypeACharacterProvider.js';
+import { typeBCharacterProvider } from './TypeBCharacterProvider.js';
 
-const providers: readonly HeckeCharacterProviderFactory[] = [typeACharacterProvider];
+const providers: readonly HeckeCharacterProviderFactory[] = [
+  typeACharacterProvider,
+  typeBCharacterProvider,
+];
 
 function providerFor(algebra: HeckeAlgebra): HeckeCharacterProvider {
   for (const create of providers) {
@@ -20,15 +24,16 @@ function providerFor(algebra: HeckeAlgebra): HeckeCharacterProvider {
     }
   }
   throw new RangeError(
-    'Hecke character tables currently support one type-A component or the trivial group',
+    'Hecke character tables currently support one type-A or type-B/C component, or the trivial group',
   );
 }
 
 /**
  * Generic irreducible-character traces on standard T-lifts of minimal class words.
- * Type A uses partitions of rank + 1, in increasing lexicographic order.
+ * Type A uses partitions of rank + 1; B/C uses ordered bipartitions of rank.
+ * Both retain the native CHEVIE row and minimal-class-word ordering.
  * Ordered roots (a,b) retain (T_s-a)(T_s-b)=0: the one-row character sends
- * T_s to a and the one-column character sends it to b. Specialization gives
+ * T_s to a and the one-column character sends it to b in type A. Specialization gives
  * exact generic Specht traces, including at nonsemisimple parameters.
  */
 export class HeckeCharacterTable {
@@ -40,9 +45,9 @@ export class HeckeCharacterTable {
   readonly rowParameters: readonly HeckeCharacterParameter[];
   /** Family-tagged conjugacy-class labels, parallel to the columns of values. */
   readonly columnParameters: readonly HeckeCharacterParameter[];
-  /** Compact partition names, including parentheses when a part has multiple digits. */
+  /** Compact partition names or dotted bipartition names, with multi-digit parts parenthesized. */
   readonly rowLabels: readonly string[];
-  /** Compact cycle-partition names, identity first. */
+  /** Compact positive/negative cycle labels in native order, identity first. */
   readonly columnLabels: readonly string[];
   /** Minimal zero-based words in the caller's simple-generator indices. */
   readonly classWords: readonly Word[];
@@ -55,7 +60,7 @@ export class HeckeCharacterTable {
   readonly #provider: HeckeCharacterProvider;
 
   /**
-   * Prepare partition and class metadata without enumerating group elements.
+   * Prepare partition or bipartition class metadata without enumerating group elements.
    * The complete exact trace matrix is computed on first access to values/value.
    * @throws RangeError if no character provider supports the Coxeter input.
    * @example new HeckeCharacterTable(new HeckeAlgebra(new Coxeter('A',2))).rowLabels; // ["111","21","3"]
@@ -86,10 +91,10 @@ export class HeckeCharacterTable {
 
   /**
    * Standard-trace Schur elements in rowParameters order: tau(T_w)=delta(w,1).
-   * For type A, q=-a/b and s_lambda=q^(-n(lambda)) times the quantum hook product.
+   * Type A is supported: q=-a/b and s_lambda=q^(-n(lambda)) times the quantum hook product.
    * Computed lazily, independently of the character trace matrix; entries and
    * the vector are immutable. Nonsemisimple specializations can give zero entries.
-   * @throws RangeError unless the quadratic roots are nonzero Laurent monomials.
+   * @throws RangeError for a family without Schur support or nonunit quadratic roots.
    */
   get schurElements(): HeckeSchurElements {
     return this.#provider.schurElements();
@@ -98,7 +103,7 @@ export class HeckeCharacterTable {
   /**
    * Return one standard-trace Schur element by zero-based character row, without
    * constructing the remaining elements or the character trace matrix.
-   * @throws RangeError for an invalid row or nonunit quadratic roots.
+   * @throws RangeError for an invalid row, unsupported Schur family or nonunit roots.
    * @example new HeckeCharacterTable(new HeckeAlgebra(new Coxeter('A',1))).schurElement(0).toCanonical(['q']); // [[[-1],"1"],[[0],"1"]]
    */
   schurElement(row: number): MultivariateLaurentPolynomial {
@@ -127,10 +132,11 @@ export class HeckeCharacterTable {
 
 /**
  * Construct the exact generic character table at the algebra's ordered roots.
- * Uses the same partition ordering, minimal-word convention and provider scope
+ * Uses the same family labels, minimal-word convention and provider scope
  * as HeckeCharacterTable; (1,-1) gives the ordinary group character table.
  * @throws RangeError for an unsupported Coxeter input.
  * @example heckeCharacterTable(new HeckeAlgebra(new Coxeter('A',1),1)).values.map(row => row.map(x => x.toString())); // [["1","-1"],["1","1"]]
+ * @example heckeCharacterTable(new HeckeAlgebra(new Coxeter('B',2))).rowLabels; // ["11.","1.1",".11","2.",".2"]
  */
 export function heckeCharacterTable(algebra: HeckeAlgebra): HeckeCharacterTable {
   return new HeckeCharacterTable(algebra);
@@ -138,7 +144,7 @@ export function heckeCharacterTable(algebra: HeckeAlgebra): HeckeCharacterTable 
 
 /**
  * Exact standard-trace Schur vector, ordered like HeckeCharacterTable.rowParameters.
- * Uses tau(T_w)=delta(w,1); nonzero Laurent-monomial roots give exact Laurent
+ * Type A uses tau(T_w)=delta(w,1); nonzero Laurent-monomial roots give exact Laurent
  * coefficients. The vector is computed through the family provider without the
  * character trace matrix. Vanishing Schur elements remain exact zeros.
  * @throws RangeError for an unsupported family or nonunit quadratic roots.

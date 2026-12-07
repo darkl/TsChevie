@@ -3085,3 +3085,39 @@ npm run fixtures:hecke-schur -- --from hecke-schur.txt
 Generation is explicit. Routine tests, both installed-fixture entry points and
 CI read committed coefficients without Julia. See the
 [Schur guide](hecke-schur.md) for the trace and ordered-root convention.
+
+## Type-B Hecke character tables
+
+`hecke-type-b-characters.json` records 15 complete native tables with ordered
+bipartition rows and positive/negative cycle columns. The cases are B₂–B₆ at
+independent normalized parameters, B₂ equal parameters, B₂/B₃ with four
+independent roots, B₃ normalized Laurent, rational and polynomial roots, two
+zero-parameter branches, B₄ group algebra and a C₃ root-length control. All
+7,121 traces and 15,857 nonzero exact terms are compared in the shared canonical
+multivariate Laurent schema. Zero terms are omitted, rational signs and
+denominators are normalized, and integer exponent vectors are sorted.
+
+Native row/column names, bipartitions, minimal class words, centralizers, class
+sizes and group-algebra character tables accompany every case. The exporter
+extracts the single Coxeter component's bipartition from native parameter
+records; coefficients and labels are retained literally. All fifteen cases
+are direct native outputs. Source and coefficient-dependency digests pin the
+MIT reference revision used by the existing Hecke oracles.
+
+Before implementation the fixture inventory passed and all 23 type-B public
+API checks failed at the missing provider. Independent checks use a polynomial
+B₂ representation with its four-braid relation, signed-permutation B₄
+characters and row orthogonality, separate special/chain scaling, singular
+root specializations, reordered B/C roots and lazy B₁₅ metadata. Installed
+consumers repeat every exact fixture assertion through the published exports.
+Type-A fixture and Schur checks retain their existing assertions and narrow
+the extended family tag explicitly.
+
+```sh
+julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/hecke-type-b-characters.jl > hecke-b-characters.txt
+npm run fixtures:hecke-b-characters -- --from hecke-b-characters.txt
+```
+
+Fixture generation is explicit; ordinary tests and CI use committed coefficients
+without Julia. See the [type-B guide](hecke.md#type-b-unequal-parameter-character-tables)
+for ordered roots, bipartition conventions and a runnable example.

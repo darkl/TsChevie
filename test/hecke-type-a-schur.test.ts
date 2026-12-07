@@ -156,13 +156,17 @@ it('exchanges transposed partitions when the two quadratic roots swap', () => {
     );
   const first = table(a, b);
   const second = table(b, a);
-  for (const [i, { partition }] of first.rowParameters.entries()) {
+  for (const [i, parameter] of first.rowParameters.entries()) {
+    if (parameter.family !== 'A') {
+      throw new Error('Expected A parameter');
+    }
+    const { partition } = parameter;
     const transpose = Array.from(
       { length: partition[0] },
       (_, column) => partition.filter((part) => part > column).length,
     );
     const index = second.rowParameters.findIndex(
-      (p) => p.partition.join(',') === transpose.join(','),
+      (p) => p.family === 'A' && p.partition.join(',') === transpose.join(','),
     );
     expect(first.schurElement(i).equals(second.schurElement(index))).toBe(true);
   }

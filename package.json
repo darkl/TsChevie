@@ -162,6 +162,7 @@
     "fixtures:hecke-kl": "node scripts/generate-hecke-kl-fixtures.ts",
     "fixtures:hecke-cells": "node scripts/generate-hecke-cell-fixtures.ts",
     "fixtures:hecke-characters": "node scripts/generate-hecke-character-fixtures.ts",
+    "fixtures:hecke-b-characters": "node scripts/generate-hecke-b-character-fixtures.ts",
     "fixtures:hecke-schur": "node scripts/generate-hecke-schur-fixtures.ts"
   },
   "devDependencies": {

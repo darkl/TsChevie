@@ -120,7 +120,10 @@ export function verifySchurCase(api: FixtureAPI, c: SchurOracleCase): void {
   assert(Object.isFrozen(actual));
   assert.equal(actual, table.schurElements);
   assert.deepEqual(
-    table.rowParameters.map((p) => p.partition),
+    table.rowParameters.map((p) => {
+      assert(p.family === 'A');
+      return p.partition;
+    }),
     c.rowPartitions,
   );
   assert.deepEqual(

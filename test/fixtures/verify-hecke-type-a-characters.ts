@@ -82,11 +82,17 @@ export function verifyHeckeACase(api: FixtureAPI, c: HeckeAOracleCase): void {
   assert.equal(table.algebra, H);
   assert.equal(table.family, 'A');
   assert.deepEqual(
-    table.rowParameters.map((p) => p.partition),
+    table.rowParameters.map((p) => {
+      assert(p.family === 'A');
+      return p.partition;
+    }),
     c.rowPartitions,
   );
   assert.deepEqual(
-    table.columnParameters.map((p) => p.partition),
+    table.columnParameters.map((p) => {
+      assert(p.family === 'A');
+      return p.partition;
+    }),
     c.columnPartitions,
   );
   assert(table.rowParameters.every((p) => p.family === 'A'));
@@ -116,11 +122,15 @@ export function verifyHeckeACase(api: FixtureAPI, c: HeckeAOracleCase): void {
   );
   assert(
     Object.isFrozen(table.rowParameters) &&
-      table.rowParameters.every((p) => Object.isFrozen(p) && Object.isFrozen(p.partition)),
+      table.rowParameters.every(
+        (p) => p.family === 'A' && Object.isFrozen(p) && Object.isFrozen(p.partition),
+      ),
   );
   assert(
     Object.isFrozen(table.columnParameters) &&
-      table.columnParameters.every((p) => Object.isFrozen(p) && Object.isFrozen(p.partition)),
+      table.columnParameters.every(
+        (p) => p.family === 'A' && Object.isFrozen(p) && Object.isFrozen(p.partition),
+      ),
   );
   assert(Object.isFrozen(table.classWords) && table.classWords.every(Object.isFrozen));
   for (let i = 0; i < c.values.length; i++) {

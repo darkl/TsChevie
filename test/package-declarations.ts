@@ -617,7 +617,11 @@ const heckeCharacters: import('tschevie/hecke').HeckeCharacterTable = (
 ).heckeCharacterTable(klParent);
 const characterParameters: readonly import('tschevie').HeckeCharacterParameter[] =
   heckeCharacters.rowParameters;
-const characterPartition: import('tschevie/hecke').HeckePartitionParameter = characterParameters[0];
+const characterParameter = characterParameters[0];
+if (characterParameter.family !== 'A') {
+  throw new Error('Expected A parameter');
+}
+const characterPartition: import('tschevie/hecke').HeckePartitionParameter = characterParameter;
 const characterValues: import('tschevie').HeckeCharacterValues = heckeCharacters.values;
 const heckeTrace: import('tschevie').MultivariateLaurentPolynomial = heckeCharacters.value(0, 0);
 const heckeOrder: bigint = heckeCharacters.order;
@@ -640,3 +644,18 @@ standardSchurs.push(rowSchur);
 const approximateSchur: number = rowSchur;
 // @ts-expect-error A Schur row uses a zero-based numeric character index.
 heckeCharacters.schurElement('111');
+
+const signedHeckeCharacters = (await import('tschevie/hecke')).heckeCharacterTable(
+  new (await import('tschevie')).HeckeAlgebra(new (await import('tschevie')).Coxeter('B', 2)),
+);
+const signedHeckeParameter = signedHeckeCharacters.rowParameters[1];
+if (signedHeckeParameter.family !== 'B') {
+  throw new Error('Expected B parameter');
+}
+const heckeBipartition: import('tschevie').HeckeBipartitionParameter = signedHeckeParameter;
+const twoHeckePartitions: readonly [readonly number[], readonly number[]] =
+  heckeBipartition.bipartition;
+// @ts-expect-error Bipartition rows retain immutable numeric parts.
+heckeBipartition.bipartition[0].push(2);
+// @ts-expect-error The family tag distinguishes partition and bipartition parameters.
+const wrongHeckeFamily: import('tschevie/hecke').HeckePartitionParameter = heckeBipartition;

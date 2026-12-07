@@ -26,6 +26,9 @@ it('gives hook-length dimensions and ordinary S6 row orthogonality at the group 
   const entries = table.values.map((row) => row.map((p) => p.evaluate({}).numerator));
   let squaredDegrees = 0n;
   for (const [i, parameter] of table.rowParameters.entries()) {
+    if (parameter.family !== 'A') {
+      throw new Error('Expected A parameter');
+    }
     const partition = parameter.partition;
     let hooks = 1n;
     for (let row = 0; row < partition.length; row++) {
@@ -70,10 +73,13 @@ it('is homogeneous in the ordered roots and exchanges transposed partitions when
   const scaled = table(a.mul(x), b.mul(x));
   const swapped = table(b, a);
   for (const [i, parameter] of base.rowParameters.entries()) {
+    if (parameter.family !== 'A') {
+      throw new Error('Expected A parameter');
+    }
     const p = parameter.partition;
     const transpose = Array.from({ length: p[0] }, (_, j) => p.filter((n) => n > j).length);
     const index = base.rowParameters.findIndex(
-      (r) => r.partition.join(',') === transpose.join(','),
+      (r) => r.family === 'A' && r.partition.join(',') === transpose.join(','),
     );
     for (let j = 0; j < base.columnLabels.length; j++) {
       const length = base.classWords[j].length;
@@ -143,7 +149,11 @@ it('preserves minimal class words in a reordered simple-root frame', () => {
   expect(table.values).toEqual(reference.values);
   const frame = W.cartantype[0][1];
   for (const [column, word] of table.classWords.entries()) {
-    const cycleType = table.columnParameters[column].partition;
+    const parameter = table.columnParameters[column];
+    if (parameter.family !== 'A') {
+      throw new Error('Expected A parameter');
+    }
+    const cycleType = parameter.partition;
     expect(word.length).toBe(5 - cycleType.length);
     const letters = [0, 1, 2, 3, 4];
     for (const s of word) {
@@ -171,7 +181,7 @@ it('supports the trivial group and rejects families awaiting a provider', () => 
   expect(trivial.classWords).toEqual([[]]);
   expect(trivial.value(0, 0).equals(1)).toBe(true);
   for (const W of [
-    new api.Coxeter('B', 2),
+    new api.Coxeter('G', 2),
     new api.Coxeter('D', 4),
     new api.Coxeter([
       [2, 0],

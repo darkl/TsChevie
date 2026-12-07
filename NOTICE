@@ -85,3 +85,9 @@ src/tbl/weyla.jl, Jean Michel & Goetz Pfeiffer (C) 1994--2001, and
 src/tbl/cmplximp.jl, (C) 1998- Gunter Malle and Jean Michel,
 under LICENSES/Chevie.jl.txt. The broken-strip rule is implemented
 independently in homogeneous ordered-root form.
+
+Type-B Hecke character tables and oracles follow src/tbl/weylbc.jl,
+Jean Michel & Goetz Pfeiffer (C) 1994--2012, with partition-tuple metadata
+from src/tbl/cmplximp.jl, (C) 1998- Gunter Malle and Jean Michel,
+under the same MIT license. The runtime uses the homogeneous ordered-root
+form of the hook recursion.

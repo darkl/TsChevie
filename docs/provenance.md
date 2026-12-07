@@ -701,3 +701,19 @@ exact type-A hook product and partition statistic. Formal cancellation precedes
 substitution into the ordered-root ratio. The [oracle inventory](oracles.md#type-a-schur-elements)
 records direct native vectors, full small-rank traces, group-algebra controls
 and the separate specialization of vanishing Schur entries.
+
+## Type-B Hecke character tables
+
+The type-B character recursion, bipartition order and native class lifts follow
+MIT Chevie.jl `src/tbl/weylbc.jl`, retaining Jean Michel & Goetz Pfeiffer
+(C) 1994–2012. Parameter-tuple metadata also uses `src/tbl/cmplximp.jl`,
+(C) 1998- Gunter Malle and Jean Michel. The exact native exporter records these
+file digests alongside `src/HeckeAlgebras.jl`, `src/tbl/util.jl` and its
+coefficient dependency. The [MIT license](../LICENSES/Chevie.jl.txt) and
+[formal notices](../NOTICE) are retained.
+
+The runtime shares the existing partition, broken-strip and connected-hook
+helpers and applies the recursion in homogeneous ordered roots. Symbolic
+cancellation gives a polynomial formula before parameters are substituted.
+The [oracle inventory](oracles.md#type-b-hecke-character-tables) records full
+coefficient checks and independent representation/group-algebra controls.

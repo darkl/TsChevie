@@ -897,3 +897,14 @@ function present<T>(value: T | null | undefined): T {
 
 const exactBasis = new api.IntegerLattice([[9007199254740993n], [2n]], 1);
 assert.deepEqual(exactBasis.basis, [[1]]);
+
+const signedHecke = api.heckeCharacterTable(
+  new api.HeckeAlgebra(new api.Coxeter('B', 2), [
+    [api.MultivariateLaurentPolynomial.variable('Q'), -1],
+    [api.MultivariateLaurentPolynomial.variable('q'), -1],
+  ]),
+);
+assert.equal(signedHecke.family, 'B');
+assert.deepEqual(signedHecke.rowLabels, ['11.', '1.1', '.11', '2.', '.2']);
+assert.deepEqual(signedHecke.value(1, 2).toCanonical(['Q', 'q']), [[[1, 1], '-2']]);
+assert.deepEqual(signedHecke.value(1, 4).toCanonical(['Q', 'q']), []);
