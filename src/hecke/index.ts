@@ -39,6 +39,9 @@ export type {
   HeckePartitionParameter,
   HeckeBipartitionParameter,
   HeckeEvenSignedParameter,
+  HeckeG2CharacterParameter,
+  HeckeG2ClassParameter,
+  HeckeCharacterTableOptions,
   HeckeCharacterValues,
   HeckeSchurElements,
 } from './characters/HeckeCharacterTypes.js';

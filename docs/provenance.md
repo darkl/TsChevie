@@ -761,3 +761,18 @@ on an unsplit D row, or a full B element on each split constituent. The
 [D Schur oracle inventory](oracles.md#type-d-schur-elements) includes full
 native D₄ basis traces, split-label checks, group-algebra controls and the
 separate generic specialization of native null sentinels at q=-1.
+
+## G₂ Hecke character tables
+
+Native exceptional labels, paired-root class words and the preferred root-product
+convention follow MIT Chevie.jl `src/tbl/weylg2.jl`, attributed to Meinolf Geck
+and Jean Michel. The [MIT license](../LICENSES/Chevie.jl.txt) and [formal notice](../NOTICE)
+are retained in the runtime, exporter and independent matrix verifier.
+
+The runtime computes four linear traces and the two dihedral two-dimensional
+traces from their determinant and rotation trace; Cayley–Hamilton gives the
+squared/cubed rotation traces. Stored native `CharTable` and `char_values`
+coefficients are generated separately from this calculation. The exporter pins
+three source hashes and its coefficient dependency at the public reference
+revision; the [oracle inventory](oracles.md#g₂-hecke-character-tables) records
+all labels, root choices and exact comparison conventions.

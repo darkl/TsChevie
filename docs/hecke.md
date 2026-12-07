@@ -541,6 +541,78 @@ separately. See [the oracle methodology](oracles.md#type-d-hecke-character-table
 and [provenance](provenance.md#type-d-hecke-character-tables). Schur operations
 retain these same split rows and use the [index-two trace normalization](hecke-schur.md#type-d-restriction-and-split-constituents).
 
+## G₂ character tables
+
+G₂ uses the dihedral group of order twelve. The same public table API keeps
+its native exceptional labels, both reflection classes and independent
+parameters on the paired simple roots:
+
+```js
+import { Coxeter } from 'tschevie/coxeter';
+import {
+  HeckeAlgebra,
+  MultivariateLaurentPolynomial as P,
+  heckeCharacterTable,
+} from 'tschevie/hecke';
+
+const u = P.variable('u');
+const v = P.variable('v');
+const H = new HeckeAlgebra(new Coxeter('G', 2), [
+  [u.pow(2), -1],
+  [v.pow(2), -1],
+]);
+const table = heckeCharacterTable(H);
+const otherRoot = heckeCharacterTable(H, { rootProduct: u.mul(v).neg() });
+console.log(table.rowLabels[4]);
+console.log(JSON.stringify(table.value(4, 3).toCanonical(['u', 'v'])));
+console.log(JSON.stringify(otherRoot.value(4, 3).toCanonical(['u', 'v'])));
+```
+
+```text
+\phi_{2,1}
+[[[1,1],"-1"]]
+[[[1,1],"1"]]
+```
+
+The first generator is the native `A_1` reflection and the second is
+`\tilde A_1`, in the identified Cartan frame `[[2,-1],[-3,2]]`.
+Reordering paired roots transports their parameters and class words together.
+Rows are `phi_(1,0)`, `phi_(1,6)`, `phi_(1,3)'`, `phi_(1,3)''`,
+`phi_(2,1)`, `phi_(2,2)`; `rowLabels` retains the native TeX spelling.
+`HeckeG2CharacterParameter` records `degree`, `bInvariant` and the optional
+prime `index`. `HeckeG2ClassParameter` records each class name and representative order;
+their `kind` tags distinguish character and class records.
+
+For generator roots `(a,b)` and `(c,d)`, put U=ab and V=cd. The two-dimensional
+characters require r²=UV. CHEVIE's preferred convention takes r=U when U=V,
+and the negative square when U=V³ or V=U³. These conventions precede an
+explicit root hint. Other cases use `options.rootProduct`, validated by its
+square, or the exact Laurent-monomial square root of UV with positive rational
+coefficient. Changing
+that root sign exchanges the two-dimensional values while preserving labels.
+
+Independent squared parameters `(u²,-1)`, `(v²,-1)` give the generic splitting
+Laurent ring Q[u±¹,v±¹]. For bare independent parameters `(u,-1)`, `(v,-1)`,
+the required square root of uv lies in a coefficient extension; express that
+extension through independent squared variables before requesting the table.
+For label-compatible specialization of the default generic root r=uv, use
+u=w, v=-w and q=w². With the explicit hint r=-uv, use u=v=w instead. At w=1,
+both lifts give the ordinary table in its native character order. These
+specializations are checked coefficient by coefficient before numerical evaluation.
+
+An explicit polynomial root also supports nonmonomial parameter products.
+Metadata construction stays lazy, and a missing or invalid root is reported
+on first trace access. Equal parameters `(q,-1)` use r=-q, so the reflection
+row has trace q on `T_[0,1]`; at q=1 the table is the ordinary dihedral table.
+
+The shared coefficient type remains an exact rational multivariate Laurent
+polynomial. The calculation uses the dihedral determinant and trace identities,
+including zero and repeated-root specializations, with no division by a
+quadratic root. Fourteen [exact oracle cases](oracles.md#g₂-hecke-character-tables)
+compare all class coefficients and certify the full twelve-word traces using
+explicit two-dimensional matrices. The [coverage inventory](coverage.md) records
+Schur support separately.
+
 ## Multiplication and verification
 
 The shared kernel multiplies by a simple generator on the right. An ascent gives
@@ -558,16 +630,16 @@ relations, associativity, group-algebra and zero/nil specializations,
 transported unequal parameters and short E₈ calculations. Routine tests and
 installed consumers read committed exact fixtures without Julia.
 
-| Capability                | Scope                                                                                                                                                                                                                                                                    |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Standard-basis arithmetic | All current finite crystallographic Coxeter inputs, including reducible and trivial groups                                                                                                                                                                               |
-| Parameters                | Exact ordered root pairs, independent variables, rational/Laurent coefficients and singular specializations                                                                                                                                                              |
-| Reference comparisons     | 1,479 stored products and 50 written-word products across ten pinned cases                                                                                                                                                                                               |
-| Bar and C′ basis          | All current finite crystallographic inputs with compatible positive integral one-variable weights; complete exact C′ and bar fixtures for A₁/A₂/A₃/B₂/G₂/B₃ in both normalizations                                                                                       |
-| Cells and preorders       | Left, right and two-sided cells for compatible positive one-variable weights, with an explicit finite enumeration budget; exact simple C′ actions and element/cell preorders                                                                                             |
-| Character tables          | Arbitrary-rank A, B/C and irreducible D with partition/bipartition labels and D split indices, native minimal class words and exact ordered-root traces; full fixtures through A₉, B₆ and D₈                                                                             |
-| Schur elements            | Arbitrary-rank A, B/C and irreducible D for nonzero Laurent-monomial roots, with the standard identity-coefficient trace; single-row and full-vector access                                                                                                              |
-| Further layers            | Cell representations and characters, W-graphs, Hecke character tables beyond A, B/C and D, Schur elements for further families, general basis inversion, cyclotomic coefficient extensions, complex reflection groups and infinite or noncrystallographic Coxeter inputs |
+| Capability                | Scope                                                                                                                                                                                                                                                                        |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Standard-basis arithmetic | All current finite crystallographic Coxeter inputs, including reducible and trivial groups                                                                                                                                                                                   |
+| Parameters                | Exact ordered root pairs, independent variables, rational/Laurent coefficients and singular specializations                                                                                                                                                                  |
+| Reference comparisons     | 1,479 stored products and 50 written-word products across ten pinned cases                                                                                                                                                                                                   |
+| Bar and C′ basis          | All current finite crystallographic inputs with compatible positive integral one-variable weights; complete exact C′ and bar fixtures for A₁/A₂/A₃/B₂/G₂/B₃ in both normalizations                                                                                           |
+| Cells and preorders       | Left, right and two-sided cells for compatible positive one-variable weights, with an explicit finite enumeration budget; exact simple C′ actions and element/cell preorders                                                                                                 |
+| Character tables          | Arbitrary-rank A, B/C and irreducible D, plus G₂ over a chosen splitting Laurent ring; native labels and minimal class words, with exact unequal-parameter traces                                                                                                            |
+| Schur elements            | Arbitrary-rank A, B/C and irreducible D for nonzero Laurent-monomial roots, with the standard identity-coefficient trace; single-row and full-vector access                                                                                                                  |
+| Further layers            | Cell representations and characters, W-graphs, Hecke character tables beyond A, B/C, D and G₂, Schur elements for further families, general basis inversion, cyclotomic coefficient extensions, complex reflection groups and infinite or noncrystallographic Coxeter inputs |
 
 The [C′ and bar oracle inventory](oracles.md#kazhdanlusztig-c-prime-and-bar)
 compares every stored coefficient, including implicit zeros, against native

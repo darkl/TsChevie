@@ -24,6 +24,23 @@ assert.deepEqual(
   ['2', '2'],
 );
 
+const g2U = hecke.MultivariateLaurentPolynomial.variable('u');
+const g2V = hecke.MultivariateLaurentPolynomial.variable('v');
+const g2Hecke = new hecke.HeckeAlgebra(new core.Coxeter('G', 2), [
+  [g2U.pow(2), -1],
+  [g2V.pow(2), -1],
+]);
+const g2Characters = api.heckeCharacterTable(g2Hecke, { rootProduct: g2U.mul(g2V).neg() });
+assert.equal(g2Characters.family, 'G2');
+assert.deepEqual(g2Characters.value(4, 3).toCanonical(['u', 'v']), [[[1, 1], '1']]);
+assert.equal(g2Characters.rowLabels[4], '\\phi_{2,1}');
+assert.deepEqual(g2Characters.columnParameters[2], {
+  family: 'G2',
+  kind: 'class',
+  name: 'A_1',
+  order: 2,
+});
+
 const heckeV = hecke.MultivariateLaurentPolynomial.variable('v');
 const weightedHecke = new hecke.HeckeAlgebra(new core.Coxeter('B', 2), [
   [heckeV.pow(2), -1],

@@ -1,6 +1,7 @@
 import type { Word } from '../../coxeter/Coxeter.js';
 import type { HeckeAlgebra } from '../HeckeAlgebra.js';
 import type { MultivariateLaurentPolynomial } from '../../algebra/MultivariateLaurentPolynomial.js';
+import type { MultivariateInput } from '../../algebra/MultivariateTypes.js';
 
 /** Partition label for a type-A generic character or symmetric-group conjugacy class. */
 export interface HeckePartitionParameter {
@@ -40,11 +41,48 @@ export interface HeckeEvenSignedParameter {
   readonly degeneracy?: 0 | 1;
 }
 
+/** Native exceptional G2 character label, written phi_{degree,bInvariant} with optional primes. */
+export interface HeckeG2CharacterParameter {
+  readonly family: 'G2';
+  readonly kind: 'character';
+  /** Dimension at the group-algebra specialization. */
+  readonly degree: 1 | 2;
+  /** Smallest exponent in the fake degree. */
+  readonly bInvariant: number;
+  /** Native prime index distinguishing the two degree-one, b=3 labels. */
+  readonly index?: 1 | 2;
+}
+
+/** Native G2 conjugacy class; the paired-root convention distinguishes the two reflections. */
+export interface HeckeG2ClassParameter {
+  readonly family: 'G2';
+  readonly kind: 'class';
+  /** CHEVIE class name, parallel to columnLabels. */
+  readonly name: string;
+  /** Order of its minimal representative in the underlying dihedral group. */
+  readonly order: 1 | 2 | 3 | 6;
+}
+
+/** Root choices for exact character traces; other families retain their native conventions. */
+export interface HeckeCharacterTableOptions {
+  /**
+   * G2 hint r with r^2=abcd for the two generator root pairs (a,b),(c,d).
+   * Native equal/cubic determinant-product conventions take precedence. Other
+   * G2 cases use this hint, or extract an exact Laurent-monomial square root.
+   * Choosing the other sign exchanges the two-dimensional rows while their
+   * native labels stay fixed. The hint is snapshotted at construction and
+   * validated on first trace access. Types A/B/C/D do not require this hint.
+   */
+  readonly rootProduct?: MultivariateInput;
+}
+
 /** Family-tagged labels; narrow family before reading partitions or split indices. */
 export type HeckeCharacterParameter =
   | HeckePartitionParameter
   | HeckeBipartitionParameter
-  | HeckeEvenSignedParameter;
+  | HeckeEvenSignedParameter
+  | HeckeG2CharacterParameter
+  | HeckeG2ClassParameter;
 /** Exact traces: irreducible-character rows and minimal class-word columns. */
 export type HeckeCharacterValues = readonly (readonly MultivariateLaurentPolynomial[])[];
 /** Standard-symmetrizing-trace Schur elements in the character-row order. */
@@ -71,4 +109,5 @@ export interface HeckeCharacterProvider extends HeckeSchurProvider {
 
 export type HeckeCharacterProviderFactory = (
   algebra: HeckeAlgebra,
+  options: HeckeCharacterTableOptions,
 ) => HeckeCharacterProvider | undefined;

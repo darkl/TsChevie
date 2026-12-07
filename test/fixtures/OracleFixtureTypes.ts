@@ -2838,6 +2838,38 @@ export type HeckeCellsFixture = {
   sourceFiles: Array<{ path: string; sha256: string }>;
 };
 
+export type HeckeG2CharactersFixture = {
+  cases: Array<{
+    cartan: Array<Array<number>>;
+    centralizers: Array<string>;
+    classOrders: Array<number>;
+    classSizes: Array<string>;
+    classWords: Array<Array<number>>;
+    columnLabels: Array<string>;
+    explicitRootProduct?: Array<[Array<number>, string]>;
+    family: 'G2';
+    groupValues: Array<Array<string>>;
+    name: string;
+    order: string;
+    parameters: Array<Array<Array<[Array<number>, string]>>>;
+    rank: number;
+    rootProduct: Array<[Array<number>, string]>;
+    rowLabels: Array<string>;
+    rowParameters: Array<Array<number>>;
+    traceValues: Array<Array<Array<[Array<number>, string]>>>;
+    traceWords: Array<Array<number>>;
+    values: Array<Array<Array<[Array<number>, string]>>>;
+    variables: Array<string>;
+  }>;
+  coefficientDependency: { project: string; sha256: string; version: string };
+  coefficientSchema: string;
+  conventions: string;
+  generator: string;
+  schema: 'chevie-hecke-g2-characters-v1';
+  source: { license: string; notice: string; project: string; revision: string; url: string };
+  sourceFiles: Array<{ path: string; sha256: string }>;
+};
+
 export type HeckeKlBasisFixture = {
   cases: Array<{
     barStandard: Array<Array<[number, Array<[Array<number>, string]>]>>;
@@ -11619,6 +11651,7 @@ export interface OracleFixtureMap {
   'harish-chandra-triality.json': HarishChandraTrialityFixture;
   'harish-chandra-twisted-d.json': HarishChandraTwistedDFixture;
   'hecke-cells.json': HeckeCellsFixture;
+  'hecke-g2-characters.json': HeckeG2CharactersFixture;
   'hecke-kl-basis.json': HeckeKlBasisFixture;
   'hecke-standard-basis.json': HeckeStandardBasisFixture;
   'hecke-type-a-characters.json': HeckeTypeACharactersFixture;

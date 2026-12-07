@@ -666,3 +666,32 @@ const signedSchurElement: import('tschevie').MultivariateLaurentPolynomial =
   signedHeckeCharacters.schurElement(1);
 // @ts-expect-error The B/C Schur vector retains the same immutable exact type.
 signedSchurVector[0] = signedSchurElement;
+
+const g2HeckeOptions: import('tschevie/hecke').HeckeCharacterTableOptions = {
+  rootProduct: (await import('tschevie')).MultivariateLaurentPolynomial.variable('u'),
+};
+const g2HeckeTable = (await import('tschevie')).heckeCharacterTable(
+  new (await import('tschevie/hecke')).HeckeAlgebra(new (await import('tschevie')).Coxeter('G', 2)),
+  g2HeckeOptions,
+);
+const g2HeckeRow = g2HeckeTable.rowParameters[0];
+if (g2HeckeRow.family !== 'G2' || g2HeckeRow.kind !== 'character') {
+  throw new Error('Expected G2 character parameter');
+}
+const g2HeckeCharacter: import('tschevie/hecke').HeckeG2CharacterParameter = g2HeckeRow;
+const g2HeckeDegree: 1 | 2 = g2HeckeCharacter.degree;
+const g2HeckePrime: 1 | 2 | undefined = g2HeckeCharacter.index;
+const g2HeckeColumn = g2HeckeTable.columnParameters[0];
+if (g2HeckeColumn.family !== 'G2' || g2HeckeColumn.kind !== 'class') {
+  throw new Error('Expected G2 class parameter');
+}
+const g2HeckeClass: import('tschevie').HeckeG2ClassParameter = g2HeckeColumn;
+const g2HeckeClassOrder: 1 | 2 | 3 | 6 = g2HeckeClass.order;
+// @ts-expect-error Exceptional characters retain their immutable degree/b-invariant labels.
+g2HeckeCharacter.bInvariant = 3;
+// @ts-expect-error Exceptional rows use exceptional labels rather than partitions.
+g2HeckeCharacter.partition;
+const invalidG2Options: import('tschevie').HeckeCharacterTableOptions = {
+  // @ts-expect-error A chosen root product has an exact polynomial or rational type.
+  rootProduct: 'sqrt(u*v)',
+};

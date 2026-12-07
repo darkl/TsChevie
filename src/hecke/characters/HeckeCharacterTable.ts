@@ -6,27 +6,33 @@ import type {
   HeckeCharacterProvider,
   HeckeCharacterProviderFactory,
   HeckeCharacterValues,
+  HeckeCharacterTableOptions,
   HeckeSchurElements,
 } from './HeckeCharacterTypes.js';
 import { typeACharacterProvider } from './TypeACharacterProvider.js';
 import { typeBCharacterProvider } from './TypeBCharacterProvider.js';
 import { typeDCharacterProvider } from './TypeDCharacterProvider.js';
+import { g2CharacterProvider } from './G2CharacterProvider.js';
 
 const providers: readonly HeckeCharacterProviderFactory[] = [
   typeACharacterProvider,
   typeBCharacterProvider,
   typeDCharacterProvider,
+  g2CharacterProvider,
 ];
 
-function providerFor(algebra: HeckeAlgebra): HeckeCharacterProvider {
+function providerFor(
+  algebra: HeckeAlgebra,
+  options: HeckeCharacterTableOptions,
+): HeckeCharacterProvider {
   for (const create of providers) {
-    const provider = create(algebra);
+    const provider = create(algebra, options);
     if (provider !== undefined) {
       return provider;
     }
   }
   throw new RangeError(
-    'Hecke character tables currently support one type-A, type-B/C or type-D component, or the trivial group',
+    'Hecke character tables currently support one type-A, type-B/C, type-D or G2 component, or the trivial group',
   );
 }
 
@@ -34,12 +40,16 @@ function providerFor(algebra: HeckeAlgebra): HeckeCharacterProvider {
  * Generic irreducible-character traces on standard T-lifts of minimal class words.
  * Type A uses partitions of rank + 1; B/C uses ordered bipartitions of rank.
  * Type D uses unordered bipartitions with indices on split characters/classes.
+ * G2 uses native degree/b-invariant labels and paired-root class names, with
+ * an exact root-product choice for its two-dimensional characters.
  * All retain the native CHEVIE row and minimal-class-word ordering in the
  * caller's generator frame. Ordered roots (a,b) mean (T_s-a)(T_s-b)=0;
  * their default is (q,-1). In type A the one-row character sends T_s to a,
  * and the one-column character sends it to b. The polynomial traces specialize
  * exactly, including at zero or repeated roots and nonsemisimple parameters.
  * Character values and standard-trace Schur elements are independently lazy.
+ * G2 traces are computed over a splitting Laurent ring; squared independent
+ * parameters or options.rootProduct provide the required exact root choice.
  */
 export class HeckeCharacterTable {
   /** Original algebra, exact quadratic roots and caller's Coxeter frame. */
@@ -50,9 +60,9 @@ export class HeckeCharacterTable {
   readonly rowParameters: readonly HeckeCharacterParameter[];
   /** Family-tagged conjugacy-class labels, parallel to the columns of values. */
   readonly columnParameters: readonly HeckeCharacterParameter[];
-  /** Native partition/bipartition labels; split D characters retain +/-, and large parts use parentheses. */
+  /** Native character labels: partitions, bipartitions, D split +/- labels or G2 degree/b-invariant names. */
   readonly rowLabels: readonly string[];
-  /** Native cycle labels, identity first; the two split D classes retain distinct +/- labels. */
+  /** Native class labels, identity first; D split pairs and the two G2 reflection classes remain distinct. */
   readonly columnLabels: readonly string[];
   /** Minimal zero-based words in the caller's simple-generator indices. */
   readonly classWords: readonly Word[];
@@ -65,15 +75,16 @@ export class HeckeCharacterTable {
   readonly #provider: HeckeCharacterProvider;
 
   /**
-   * Prepare partition/bipartition class metadata and split indices without enumerating group elements.
+   * Prepare native class metadata and character labels without enumerating group elements.
    * Accessing values/value computes and caches the complete exact trace matrix;
    * Schur arithmetic starts on first access to schurElement/schurElements.
    * @param algebra Algebra supplying the ordered roots and original generator indices.
+   * @param options Exact root-product hint for G2; native equal/cubic conventions take precedence.
    * @throws RangeError if no character provider supports the Coxeter input.
    * @example new HeckeCharacterTable(new HeckeAlgebra(new Coxeter('A',2))).rowLabels; // ["111","21","3"]
    */
-  constructor(algebra: HeckeAlgebra) {
-    this.#provider = providerFor(algebra);
+  constructor(algebra: HeckeAlgebra, options: HeckeCharacterTableOptions = {}) {
+    this.#provider = providerFor(algebra, options);
     this.algebra = algebra;
     this.family = this.#provider.family;
     this.rowParameters = this.#provider.rowParameters;
@@ -92,6 +103,8 @@ export class HeckeCharacterTable {
    * rational multivariate Laurent coefficients. Columns refer to classWords,
    * the supplied minimal T-word lifts; general Coxeter-conjugate T-words can
    * have other traces. The cached matrix and its rows are frozen.
+   * @throws RangeError for a G2 root hint that does not square correctly, or
+   * when the required root is outside the rational Laurent coefficient ring.
    */
   get values(): HeckeCharacterValues {
     return this.#provider.values();
@@ -107,7 +120,7 @@ export class HeckeCharacterTable {
    * either pair together preserves these ratios and the Schur elements.
    * The frozen vector reuses cached single-row results, independently of the
    * character matrix. Nonsemisimple specializations can give exact zero entries.
-   * @throws RangeError for a zero or nonmonomial quadratic root.
+   * @throws RangeError for a family without Schur support, or a zero/nonmonomial root.
    */
   get schurElements(): HeckeSchurElements {
     return this.#provider.schurElements();
@@ -118,7 +131,7 @@ export class HeckeCharacterTable {
    * constructing the remaining elements or the character trace matrix. The result
    * is cached and reused by schurElements, with the same ordered-root normalization.
    * @param row Safe integer indexing rowParameters and rowLabels.
-   * @throws RangeError for an invalid row, zero root or nonmonomial quadratic root.
+   * @throws RangeError for an invalid row, unsupported Schur family, or zero/nonmonomial root.
    * @example new HeckeCharacterTable(new HeckeAlgebra(new Coxeter('A',1))).schurElement(0).toCanonical(['q']); // [[[-1],"1"],[[0],"1"]]
    */
   schurElement(row: number): MultivariateLaurentPolynomial {
@@ -137,7 +150,8 @@ export class HeckeCharacterTable {
    * @param row Index in rowParameters and rowLabels.
    * @param column Index in columnParameters and classWords.
    * @returns Exact entry of the cached complete character matrix.
-   * @throws RangeError unless both indices are safe integers in range.
+   * @throws RangeError unless both indices are safe integers in range, or
+   * when the G2 trace requires a missing or invalid exact root-product choice.
    */
   value(row: number, column: number): MultivariateLaurentPolynomial {
     this.#checkRow(row);
@@ -150,18 +164,24 @@ export class HeckeCharacterTable {
 
 /**
  * Construct the exact generic character table at the algebra's ordered roots.
- * Type A uses partitions; B/C and D use bipartitions with D split indices. classWords are minimal
+ * Type A uses partitions; B/C and D use bipartitions with D split indices.
+ * G2 uses native exceptional labels and an exact root-product choice. classWords are minimal
  * T-lifts in the supplied frame. Setting every root pair to (1,-1) gives the
  * ordinary group character table. Construction prepares frozen metadata;
  * traces and Schur elements are computed independently on demand.
  * @param algebra Hecke algebra with exact ordered roots, defaulting to (q,-1).
+ * @param options G2 root-product hint for a splitting Laurent ring; equal/cubic conventions take precedence.
  * @throws RangeError for an unsupported Coxeter input.
  * @example heckeCharacterTable(new HeckeAlgebra(new Coxeter('A',1),1)).values.map(row => row.map(x => x.toString())); // [["1","-1"],["1","1"]]
  * @example heckeCharacterTable(new HeckeAlgebra(new Coxeter('B',2))).rowLabels; // ["11.","1.1",".11","2.",".2"]
  * @example heckeCharacterTable(new HeckeAlgebra(new Coxeter('D',4))).rowLabels.slice(0,2); // ["11+","11-"]
+ * @example heckeCharacterTable(new HeckeAlgebra(new Coxeter('G',2))).value(4,3).toCanonical(['q']); // [[[1],"1"]]
  */
-export function heckeCharacterTable(algebra: HeckeAlgebra): HeckeCharacterTable {
-  return new HeckeCharacterTable(algebra);
+export function heckeCharacterTable(
+  algebra: HeckeAlgebra,
+  options: HeckeCharacterTableOptions = {},
+): HeckeCharacterTable {
+  return new HeckeCharacterTable(algebra, options);
 }
 
 /**

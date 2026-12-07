@@ -68,6 +68,19 @@ general-root split differences, zero second roots, reordered D₆ frames and
 lazy D₁₀ metadata. D₃ uses the A₃ provider; reducible D₂ character tables remain
 a separate provider gap. See the [D guide](hecke.md#type-d-character-tables).
 
+G₂ character tables retain all six exceptional rows and native class labels,
+with independent reflection parameters over an exact splitting Laurent ring.
+The root-product hint preserves CHEVIE's equal/cubic conventions; changing its
+remaining sign exchanges only the two-dimensional rows. Fourteen fixtures
+compare 504 class entries (696 terms) and 1,008 complete basis-word traces
+(1,566 terms), including general ordered roots, rational/normalized parameters,
+explicit polynomial roots, zero, repeated-root and group specializations.
+Independent matrix quadratic/braid checks, ordinary orthogonality, root-frame
+transport and separate-generator homogeneity pass. Bare independent parameters
+whose determinant product has no rational Laurent square root require a
+coefficient extension, represented here by independent squared variables.
+See the [G₂ guide](hecke.md#g₂-character-tables).
+
 `schurElements(H)` and the aligned character-table Schur methods use the
 standard symmetrizing trace `tau(T_w)=delta(w,1)`. Type A uses the quantum-hook
 product; B/C uses generalized hooks of its bipartition and the sorted union of

@@ -3269,3 +3269,44 @@ use the committed coefficients without Julia. The
 [Schur guide](hecke-schur.md#type-d-restriction-and-split-constituents) explains
 the crossed-product normalization; [provenance](provenance.md#type-d-schur-elements)
 records the formal notices and source boundary.
+
+## G₂ Hecke character tables
+
+`hecke-g2-characters.json` stores 14 complete native tables, 504 entries and 696
+nonzero rational Laurent terms. It pins Chevie.jl revision
+`a0a6890387c924be4e12cf6857c9ede87456be10`, MIT attribution, three source
+hashes (`HeckeAlgebras.jl`, `tbl/weylg2.jl`, `tbl/util.jl`) and the exact
+PuiseuxPolynomials version/source hash. Each record includes native character
+parameters and TeX labels, class names/orders, minimal zero-based class words,
+centralizers, class sizes and the ordinary group table.
+
+The common `chevie-exact-multivariate-laurent-v1` schema sorts exponent vectors,
+reduces rational signs and denominators and omits zeros on both sides of every
+coefficient comparison. `rootProduct` records the actual native choice r with
+r²=abcd. `explicitRootProduct` additionally records the supplied hint where
+present; the equal-parameter hint case pins native precedence instead of
+silently swapping row names. Cases cover equal, cubic and reverse-cubic
+parameters, independent squared variables, four ordered roots, normalized and
+rational Laurent parameters, opposite/polynomial hints, zero/repeated roots
+and the group algebra. All direct native coefficients agree.
+
+Each case also stores 12 native basis words and 72 `char_values` entries,
+1,008 entries and 1,566 terms in total. The verifier checks explicit two-dimensional
+matrices against every stored trace, proves their quadratic and six-term braid
+relations exactly, and aligns the public minimal class words with those basis
+traces. Independent tests pin ordinary orthogonality, prime/reflection labels,
+root-sign changes, separate-generator scaling and reversed paired-root frames.
+
+Before production changes, the new inventory check passed and all 23 behavior
+checks failed at the missing G₂ provider. Ordinary tests and installed consumers
+read the committed fixture without Julia. Regenerate only as an explicit step
+in the pinned reference environment:
+
+```sh
+julia --project=ORACLE_ENV scripts/oracles/hecke-g2-characters.jl > hecke-g2-characters.ndjson
+npm run fixtures:hecke-g2-characters -- --from hecke-g2-characters.ndjson
+```
+
+The importer validates the exact source header and complete inventory before
+writing the fixture. The [G₂ guide](hecke.md#g₂-character-tables) explains the
+splitting Laurent basis and preferred root convention.
