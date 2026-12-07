@@ -611,3 +611,19 @@ cellOrder[0][0] = false;
 cellData.action('two-sided', 0, []);
 // @ts-expect-error C-prime coefficients retain their exact Laurent type.
 const approximateCellCoefficient: number = cellTerms[0].coefficient;
+
+const heckeCharacters: import('tschevie/hecke').HeckeCharacterTable = (
+  await import('tschevie')
+).heckeCharacterTable(klParent);
+const characterParameters: readonly import('tschevie').HeckeCharacterParameter[] =
+  heckeCharacters.rowParameters;
+const characterPartition: import('tschevie/hecke').HeckePartitionParameter = characterParameters[0];
+const characterValues: import('tschevie').HeckeCharacterValues = heckeCharacters.values;
+const heckeTrace: import('tschevie').MultivariateLaurentPolynomial = heckeCharacters.value(0, 0);
+const heckeOrder: bigint = heckeCharacters.order;
+// @ts-expect-error Partition labels are immutable.
+characterPartition.partition.push(1);
+// @ts-expect-error Exact trace matrices are immutable.
+characterValues[0][0] = heckeTrace;
+// @ts-expect-error Hecke traces are exact polynomials.
+const approximateHeckeTrace: number = heckeTrace;

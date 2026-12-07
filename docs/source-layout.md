@@ -31,6 +31,13 @@ simple products to exact C′ coordinates, `CellPreorder.ts` supplies iterative
 strongly connected components and reachability, and `KazhdanLusztigCells.ts`
 keeps enumeration, inversion and immutable public indices together.
 `CellTypes.ts` distinguishes C′ action coefficients from standard-basis terms.
+`hecke/characters` keeps the character-table provider boundary separate:
+`HeckeCharacterTable.ts` is the public facade and registry,
+`HeckeCharacterTypes.ts` names the exact labels and matrix types,
+`TypeACharacterProvider.ts` transports native minimal class words and memoizes
+traces, and `TypeABrokenStrips.ts` supplies the partition-only recursion data.
+It reuses partition enumeration, labels and centralizer arithmetic without
+loading Green or ICC providers.
 The exact named-variable coefficient ring lives in
 `algebra/MultivariateLaurentPolynomial.ts`; it uses the existing rational type.
 

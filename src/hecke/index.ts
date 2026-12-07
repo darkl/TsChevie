@@ -29,3 +29,9 @@ export type {
   KazhdanLusztigCellTerm,
   KazhdanLusztigPreorder,
 } from './cells/CellTypes.js';
+export { HeckeCharacterTable, heckeCharacterTable } from './characters/HeckeCharacterTable.js';
+export type {
+  HeckeCharacterParameter,
+  HeckePartitionParameter,
+  HeckeCharacterValues,
+} from './characters/HeckeCharacterTypes.js';

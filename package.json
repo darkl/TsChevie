@@ -159,7 +159,8 @@
     "fixtures:factor-cycle-tables": "node scripts/generate-factor-cycle-table-fixtures.ts",
     "fixtures:hecke": "node scripts/generate-hecke-fixtures.ts",
     "fixtures:hecke-kl": "node scripts/generate-hecke-kl-fixtures.ts",
-    "fixtures:hecke-cells": "node scripts/generate-hecke-cell-fixtures.ts"
+    "fixtures:hecke-cells": "node scripts/generate-hecke-cell-fixtures.ts",
+    "fixtures:hecke-characters": "node scripts/generate-hecke-character-fixtures.ts"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

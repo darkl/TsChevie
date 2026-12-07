@@ -670,3 +670,19 @@ use `src/tbl/weyla.jl` (Jean Michel & Goetz Pfeiffer, 1994–2001) and
 [NOTICE](../NOTICE) under [the Chevie.jl MIT license](../LICENSES/Chevie.jl.txt).
 See the [oracle methodology](oracles.md#kazhdanlusztig-cells-and-preorders) for
 the separate equal and unequal reference paths.
+
+## Type-A Hecke characters
+
+The implementation expresses the broken-border-strip Murnaghan–Nakayama rule
+in the actual ordered roots `(a,b)`, with polynomial weight
+`a^h b^v (a+b)^(c-1)`. It independently enumerates skew partition diagrams and
+reuses the existing partition and exact arithmetic helpers. The general rule
+is described by [Halverson–Ram](https://doi.org/10.4153/CJM-1998-009-x).
+
+Complete coefficient fixtures use the same pinned MIT Chevie.jl source.
+`src/tbl/weyla.jl` retains Jean Michel & Goetz Pfeiffer (C) 1994–2001;
+`src/tbl/cmplximp.jl` retains (C) 1998- Gunter Malle and Jean Michel.
+Their formal notices are preserved in the exporter and [NOTICE](../NOTICE)
+under [the Chevie.jl MIT license](../LICENSES/Chevie.jl.txt). The
+[oracle inventory](oracles.md#type-a-hecke-character-tables) records file digests,
+coefficient serialization and the separately retained direct q=0 discrepancy.

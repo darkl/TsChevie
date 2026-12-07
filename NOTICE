@@ -79,3 +79,9 @@ Cell oracle actions use the same MIT Chevie.jl KL.jl and HeckeAlgebras.jl.
 Native equal-parameter cell controls additionally use src/tbl/weyla.jl,
 retaining Jean Michel & Goetz Pfeiffer (C) 1994--2001, and src/tbl/weylg2.jl,
 attributed to Meinolf Geck and Jean Michel, under LICENSES/Chevie.jl.txt.
+
+Type-A Hecke character-table oracles also follow MIT Chevie.jl
+src/tbl/weyla.jl, Jean Michel & Goetz Pfeiffer (C) 1994--2001, and
+src/tbl/cmplximp.jl, (C) 1998- Gunter Malle and Jean Michel,
+under LICENSES/Chevie.jl.txt. The broken-strip rule is implemented
+independently in homogeneous ordered-root form.

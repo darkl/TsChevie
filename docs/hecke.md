@@ -5,7 +5,8 @@ crystallographic group supported by `Coxeter`. Its coefficients are rational
 multivariate Laurent polynomials, so independent unequal parameters remain
 symbolic. `KazhdanLusztigBasis` supplies the bar involution and C′ basis for
 an explicit compatible one-variable weight function. `KazhdanLusztigCells` adds
-left, right and two-sided cells and their preorders. Import from `tschevie`
+left, right and two-sided cells and their preorders. `HeckeCharacterTable`
+provides exact type-A character traces. Import from `tschevie`
 or `tschevie/hecke`.
 
 ## Quadratic and braid conventions
@@ -306,6 +307,91 @@ The [cell oracle inventory](oracles.md#kazhdanlusztig-cells-and-preorders)
 records native exact actions, equal-parameter cell controls and unequal-weight
 comparisons.
 
+## Type-A character tables
+
+`heckeCharacterTable(H)` (or `new HeckeCharacterTable(H)`) computes the generic
+irreducible-character table for a single type-A component in arbitrary rank.
+Rows are partitions of rank + 1, and columns are cycle partitions in the same
+increasing lexicographic order. The one-column partition labels the sign
+character and the one-row partition labels the trivial character.
+
+```js
+import { Coxeter } from 'tschevie/coxeter';
+import { HeckeAlgebra, heckeCharacterTable } from 'tschevie/hecke';
+
+const characters = heckeCharacterTable(new HeckeAlgebra(new Coxeter('A', 2)));
+console.log(characters.rowLabels.join(' '));
+console.log(JSON.stringify(characters.classWords));
+console.log(JSON.stringify(characters.value(1, 1).toCanonical(['q'])));
+console.log(JSON.stringify(characters.value(1, 2).toCanonical(['q'])));
+```
+
+```text
+111 21 3
+[[],[0],[0,1]]
+[[[0],"-1"],[[1],"1"]]
+[[[1],"-1"]]
+```
+
+The standard convention `(T_s-a)(T_s-b)=0` is preserved. For the default
+`(q,-1)` parameters, the S₃ table is
+
+| Partition | Identity | T₀  | T₀T₁ |
+| --------- | -------- | --- | ---- |
+| 111       | 1        | −1  | 1    |
+| 21        | 2        | q−1 | −q   |
+| 3         | 1        | q   | q²   |
+
+The one-row character sends every generator to a; the one-column character
+sends it to b. General rational multivariate Laurent roots, including normalized
+`(v,-v^(-1))`, pass through the same exact recursion. Specializing `(a,b)=(1,-1)`
+gives the ordinary symmetric-group character table. Singular and repeated roots
+retain generic Specht traces; irreducibility after specialization depends on the
+specialized algebra.
+
+`rowParameters` and `columnParameters` contain immutable family-tagged records
+`{ family: 'A', partition }`. `rowLabels` and `columnLabels` use compact partition
+names; a part with multiple digits gives a name such as `(10,2)`. The complete
+matrix `values` and `value(row,column)` use zero-based character and class indices.
+Invalid indices raise `RangeError` before trace computation. Coefficients are
+`MultivariateLaurentPolynomial` values in the algebra's original variables.
+
+`classWords` retains CHEVIE's minimal representatives: within each consecutive
+cycle block, take offsets 0,2,… followed by 1,3,… in the identified type-A
+chain, transported to the caller's zero-based root frame. Their lengths are
+`rank + 1 - columnParameters[j].partition.length`. Entries are traces of these
+**standard T-word lifts**. General conjugate Coxeter words can have different
+Hecke traces, so columns refer to these specified lifts. The exact `centralizers`,
+`classSizes` and `order` describe the underlying symmetric group.
+
+### Broken-strip recursion
+
+For a removable skew diagram without a 2-by-2 square, let h and v be the numbers
+of horizontal and vertical shared edges, and c the number of connected border
+strips. Removing the next cycle part contributes
+
+```text
+a^h b^v (a+b)^(c-1)
+```
+
+multiplied by the character of the remaining partition and cycle parts. This is
+the homogeneous ordered-root form of the q-Murnaghan–Nakayama rule; at `(q,-1)`
+it is `q^h (-1)^v (q-1)^(c-1)`. At `(1,-1)`, disconnected strips vanish and the
+ordinary Murnaghan–Nakayama rule remains. The implementation enumerates inner
+partitions, rejects 2-by-2 squares, and memoizes strip statistics and recursive
+traces. It uses polynomial arithmetic throughout, including at zero roots.
+See [Halverson–Ram](https://doi.org/10.4153/CJM-1998-009-x) for the general rule.
+
+Metadata is prepared without enumerating group elements; the matrix is cached
+on first access. Rank nine is a full-fixture validation case rather than an
+algorithmic cap. Rank-19 metadata checks exercise exact orders beyond safe
+JavaScript numbers. The provider boundary separates family labels, class words
+and trace algorithms from the public table facade. The trivial group has the
+single degree-one character.
+
+The [exact character oracle inventory](oracles.md#type-a-hecke-character-tables)
+records all parameter cases and the direct native q=0 specialization discrepancy.
+
 ## Multiplication and verification
 
 The shared kernel multiplies by a simple generator on the right. An ascent gives
@@ -323,14 +409,15 @@ relations, associativity, group-algebra and zero/nil specializations,
 transported unequal parameters and short E₈ calculations. Routine tests and
 installed consumers read committed exact fixtures without Julia.
 
-| Capability                | Scope                                                                                                                                                                                                                           |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Standard-basis arithmetic | All current finite crystallographic Coxeter inputs, including reducible and trivial groups                                                                                                                                      |
-| Parameters                | Exact ordered root pairs, independent variables, rational/Laurent coefficients and singular specializations                                                                                                                     |
-| Reference comparisons     | 1,479 stored products and 50 written-word products across ten pinned cases                                                                                                                                                      |
-| Bar and C′ basis          | All current finite crystallographic inputs with compatible positive integral one-variable weights; complete exact C′ and bar fixtures for A₁/A₂/A₃/B₂/G₂/B₃ in both normalizations                                              |
-| Cells and preorders       | Left, right and two-sided cells for compatible positive one-variable weights, with an explicit finite enumeration budget; exact simple C′ actions and element/cell preorders                                                    |
-| Further layers            | Cell representations and characters, W-graphs, Hecke character tables, Schur elements, general basis inversion, cyclotomic coefficient extensions, complex reflection groups and infinite or noncrystallographic Coxeter inputs |
+| Capability                | Scope                                                                                                                                                                                                                                         |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Standard-basis arithmetic | All current finite crystallographic Coxeter inputs, including reducible and trivial groups                                                                                                                                                    |
+| Parameters                | Exact ordered root pairs, independent variables, rational/Laurent coefficients and singular specializations                                                                                                                                   |
+| Reference comparisons     | 1,479 stored products and 50 written-word products across ten pinned cases                                                                                                                                                                    |
+| Bar and C′ basis          | All current finite crystallographic inputs with compatible positive integral one-variable weights; complete exact C′ and bar fixtures for A₁/A₂/A₃/B₂/G₂/B₃ in both normalizations                                                            |
+| Cells and preorders       | Left, right and two-sided cells for compatible positive one-variable weights, with an explicit finite enumeration budget; exact simple C′ actions and element/cell preorders                                                                  |
+| Character tables          | Arbitrary-rank type A with partition labels, native minimal class words, ordered Laurent roots and exact generic traces; full fixtures through A₉                                                                                             |
+| Further layers            | Cell representations and characters, W-graphs, Hecke character tables beyond type A, Schur elements, general basis inversion, cyclotomic coefficient extensions, complex reflection groups and infinite or noncrystallographic Coxeter inputs |
 
 The [C′ and bar oracle inventory](oracles.md#kazhdanlusztig-c-prime-and-bar)
 compares every stored coefficient, including implicit zeros, against native

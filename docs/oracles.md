@@ -2994,3 +2994,50 @@ Fixture generation is explicit. The importer checks provenance and the complete
 inventory; ordinary tests and both installed-fixture entry points run without
 Julia. The [Hecke guide](hecke.md#cells-and-preorders) documents the convention
 and gives an executable example.
+
+## Type-A Hecke character tables
+
+`hecke-type-a-characters.json` contains complete native `CharTable(hecke(W,roots))`
+outputs and ordinary `CharTable(W)` controls from the pinned MIT Chevie.jl
+revision. Recorded source digests cover `HeckeAlgebras.jl`, `tbl/weyla.jl` and
+`tbl/cmplximp.jl`; the PuiseuxPolynomials dependency has its own version/digest.
+The exporter removes only the single-component wrapper from native partition
+parameters, keeping literal row/column order and zero-based native class words.
+
+Thirteen cases cover A₁–A₆ and A₉ with `(q,-1)`, A₂/A₄ with general `(a,b)`,
+and A₃ with normalized `(v,-v^(-1))`, rational `(q/2,-1/3)`, zero and group-algebra
+parameters. There are 2,355 complete polynomial entries and 6,730 nonzero
+canonical terms. Both source tests and a fresh installed package compare every
+entry, including zero polynomials, in the shared multivariate Laurent schema.
+They compare partitions, class words, exact symmetric-group centralizers/sizes,
+and the complete ordinary group table as well. The class representatives are
+minimal words, with even then odd zero-based chain offsets within each cycle block.
+
+### Singular native reference path
+
+The direct pinned `CharTable(hecke(A₃,0))` call loses vertical-strip terms: the
+native Delta function forms `q` inverses before polynomial cancellation. Its
+sign row is `(1,0,0,0,0)`, whereas the generic sign trace is `(1,-1,1,1,-1)` in
+partition order `(1⁴),(2,1²),(2²),(3,1),(4)`. The fixture retains the literal
+direct table in `directSpecializationValues` as reference-only evidence.
+The asserted `values` for that case are obtained by taking the constant
+coefficients of the native generic q-polynomial table. The exporter checks
+that all exponents are nonnegative; `construction` distinguishes this exact
+specialization from direct native calls. The one-dimensional sign representation
+and a separate division-free homogeneous recursion independently fix the result.
+The runtime evaluates the homogeneous polynomial rule at every specialization.
+
+Before implementation, the inventory passed and all 13 public table tests failed
+at the missing constructor. Independent regressions additionally check the S₃
+matrix, hook-length dimensions, S₆ ordinary row orthogonality, root homogeneity
+and transposition, singular/repeated roots, reordered frames, metadata laziness
+and A₁₉ exact order. The routine suites and CI use committed coefficients and
+never start Julia.
+
+```sh
+julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/hecke-type-a-characters.jl > hecke-characters.txt
+npm run fixtures:hecke-characters -- --from hecke-characters.txt
+```
+
+See the [Hecke character guide](hecke.md#type-a-character-tables) for the exact
+ordered-root normalization and executable public API example.
