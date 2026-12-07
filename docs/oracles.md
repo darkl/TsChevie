@@ -2870,3 +2870,36 @@ controls check complete class masses, torus orthogonality, Green restriction,
 transported lattices and class/decomposition laziness. The
 [class-function guide](deligne-lusztig.md) distinguishes verified coefficients
 from the concrete semisimple-class dependencies of broader coverage.
+
+## Standard-basis Hecke algebras
+
+`hecke-standard-basis.json` pins the MIT Chevie.jl revision, the
+`HeckeAlgebras.jl` digest, and the version/source digest of its
+PuiseuxPolynomials coefficient dependency. It stores 1,479 standard-basis
+products and 50 written generator products in ten cases: general A₁; equal,
+zero and rational A₂; independent unequal B₂/G₂; four-root and Laurent B₂;
+equal A₃; and selected unequal B₃ products. The B₃ subset includes every
+product with an identity, simple generator or longest element on either side.
+
+The exporter calls native `Tbasis` directly. It retains the literal Cartan
+matrix, generator parameter pairs and native reduced words for `elements(W)`.
+Every product coefficient, including every implicit zero, is compared after
+identifying basis elements by their group words. A written word is separately
+compared as a product of generators, so quadratic reductions are exercised.
+
+Both languages serialize coefficients as sorted integer Laurent exponent
+vectors and normalized exact rational strings in the declared variable order.
+Independent variables, negative exponents and nonintegral rational coefficients
+are all present. The canonical-format regression collects equivalent monomials
+in different term/variable orders before comparison. Before implementation,
+26 focused regressions failed for the missing public APIs and the pinned
+fixture inventory passed.
+
+```sh
+julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/hecke-standard-basis.jl > hecke-standard-basis.txt
+npm run fixtures:hecke -- --from hecke-standard-basis.txt
+```
+
+Generation is an explicit Julia step. Ordinary tests and fresh installed
+fast/full consumers read the committed data without Julia. The
+[Hecke guide](hecke.md) explains the two-root normalization and public API.

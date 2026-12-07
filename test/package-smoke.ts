@@ -3,7 +3,22 @@ import * as api from 'tschevie';
 import * as core from 'tschevie/coxeter';
 import * as data from 'tschevie/rootdata';
 import * as values from 'tschevie/unipotent';
+import * as hecke from 'tschevie/hecke';
 assert.equal(api.Coxeter, core.Coxeter);
+assert.equal(api.HeckeAlgebra, hecke.HeckeAlgebra);
+assert.equal(api.HeckeElement, hecke.HeckeElement);
+assert.equal(api.MultivariateLaurentPolynomial, hecke.MultivariateLaurentPolynomial);
+const heckeX = hecke.MultivariateLaurentPolynomial.variable('x');
+const heckeY = hecke.MultivariateLaurentPolynomial.variable('y');
+const heckeB2 = new hecke.HeckeAlgebra(new core.Coxeter('B', 2), [
+  [heckeX, -1],
+  [heckeY, -1],
+]);
+assert(heckeB2.T([0, 1, 0, 1]).equals(heckeB2.T([1, 0, 1, 0])));
+assert.deepEqual(heckeB2.T([0, 0]).coefficient([0]).toCanonical(['x', 'y']), [
+  [[0, 0], '-1'],
+  [[1, 0], '1'],
+]);
 assert.equal(api.RootDatum, data.RootDatum);
 assert.equal(api.greenTable, values.greenTable);
 assert.equal(api.unipotentCharacters, values.unipotentCharacters);

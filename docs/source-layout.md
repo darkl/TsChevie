@@ -1,7 +1,7 @@
 # Source layout
 
-The package has four public entry points: `tschevie`, `tschevie/coxeter`,
-`tschevie/rootdata` and `tschevie/unipotent`. Their barrels retain the public
+The package has five public entry points: `tschevie`, `tschevie/coxeter`,
+`tschevie/rootdata`, `tschevie/unipotent` and `tschevie/hecke`. Their barrels retain the public
 names, overloads and constructor types. The implementation folders below
 organize source ownership; applications import the public entry points.
 
@@ -12,6 +12,15 @@ torus facade and `supportedRootData`. `SplitRootData.ts` owns the integral split
 constructions and shared dimension/torus helpers. `TwistedRootData.ts` equips
 those data with graph and full ambient Frobenius actions. Discovery retains
 registry insertion order: split names first, followed by twisted names.
+
+## Hecke standard basis
+
+`hecke/HeckeAlgebra.ts` validates quadratic-root parameters in the actual
+Coxeter frame. `HeckeElement.ts` supplies immutable sparse algebra operations.
+`StandardBasis.ts` owns the common right-descent multiplication and lazy basis
+metadata cache. `HeckeTypes.ts` keeps the coefficient and word contracts explicit.
+The exact named-variable coefficient ring lives in
+`algebra/MultivariateLaurentPolynomial.ts`; it uses the existing rational type.
 
 ## Unipotent computation
 

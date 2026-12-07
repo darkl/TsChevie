@@ -2,7 +2,7 @@
 
 TsChevie is a TypeScript library for computational Lie theory, inspired by
 [CHEVIE](https://github.com/jmichel7/Chevie.jl). It provides finite Coxeter
-groups, integral root data, isogenies and Frobenius actions, together with
+groups, standard-basis Hecke algebras, integral root data, isogenies and Frobenius actions, together with
 unipotent class and character records, Green functions, character values,
 intersection-cohomology matrices, full Deligne–Lusztig class functions and Levi induction.
 
@@ -14,12 +14,13 @@ The library has no runtime dependencies.
 The package provides ES modules and TypeScript declarations with editor documentation.
 Import the complete API or choose a namespace:
 
-| Import               | Main APIs                                                                         |
-| -------------------- | --------------------------------------------------------------------------------- |
-| `tschevie`           | Complete public API                                                               |
-| `tschevie/coxeter`   | `Coxeter`, `allwords`, `bruhat`: roots, words and Bruhat order                    |
-| `tschevie/rootdata`  | `RootDatum`, `rootdatum`, `spets`, `directProduct`: lattices, forms and Frobenius |
-| `tschevie/unipotent` | Class/character records, exact tables, `deligneLusztigCharacter` and Levi maps    |
+| Import               | Main APIs                                                                               |
+| -------------------- | --------------------------------------------------------------------------------------- |
+| `tschevie`           | Complete public API                                                                     |
+| `tschevie/coxeter`   | `Coxeter`, `allwords`, `bruhat`: roots, words and Bruhat order                          |
+| `tschevie/hecke`     | `HeckeAlgebra`, `HeckeElement`: exact standard-basis arithmetic with unequal parameters |
+| `tschevie/rootdata`  | `RootDatum`, `rootdatum`, `spets`, `directProduct`: lattices, forms and Frobenius       |
+| `tschevie/unipotent` | Class/character records, exact tables, `deligneLusztigCharacter` and Levi maps          |
 
 ## Install and run
 
@@ -56,6 +57,35 @@ q^3; q^2 + q; 1
 The A₂ Coxeter group has order six. The GL₃ datum has ambient rank three and
 semisimple rank two. Its unipotent characters are indexed by partitions of
 three; the displayed generic degrees are polynomials in q.
+
+## Hecke algebras
+
+The standard T basis supports independent unequal parameters and exact
+multivariate Laurent coefficients. Generator indices follow the Coxeter frame:
+
+```js
+import { Coxeter, HeckeAlgebra, MultivariateLaurentPolynomial as P } from 'tschevie';
+
+const x = P.variable('x');
+const y = P.variable('y');
+const H = new HeckeAlgebra(new Coxeter('B', 2), [
+  [x, -1],
+  [y, -1],
+]);
+console.log(H.T([0, 1, 0, 1]).equals(H.T([1, 0, 1, 0])));
+console.log(H.T([0, 0]).coefficient([0]).toString());
+console.log(H.T([0, 0]).coefficient([]).toString());
+```
+
+```text
+true
+x - 1
+x
+```
+
+These values express `T₀² = (x−1)T₀ + x`. The
+[Hecke guide](docs/hecke.md) explains quadratic roots, written products,
+standard-basis indexing and exact coefficient specialization.
 
 ## Class and Springer metadata
 

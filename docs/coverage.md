@@ -11,6 +11,16 @@ ten complete exact representatives across split/unitary A, B/C and split/twisted
 with central-isogeny metadata controls. All ten agree with the reference; these
 were missing oracle fixtures rather than missing algorithms.
 
+## Hecke standard-basis arithmetic
+
+`HeckeAlgebra` and `HeckeElement` provide exact standard-basis multiplication
+for all finite crystallographic `Coxeter` inputs. Ordered quadratic-root pairs
+support independent unequal parameters and rational multivariate Laurent
+coefficients. Defining relations, singular specializations, transported root
+frames and lazy E₈ calculations have independent regressions. Pinned exact
+multiplication oracles cover A₁/A₂/B₂/G₂/A₃ and selected B₃ products. See the
+[Hecke guide](hecke.md) for conventions and the separate higher-layer scope.
+
 ## Full Deligne–Lusztig class functions
 
 `deligneLusztigCharacter` computes R_T^GLₙ(1) on every rational Jordan type,
@@ -203,7 +213,7 @@ Default push and pull-request CI runs the [fast checks](testing.md). The full
 unit suite covers every implementation module; the exhaustive workflow enforces V8 minimums
 of 90% lines, 85% statements, 85% functions and 80% branches. Live oracle
 checks are separate from unit coverage. The documentation gate follows all
-four package entry points and verifies public declarations and callable
+five package entry points and verifies public declarations and callable
 editor-hover metadata. README,
 focused guide and JSDoc examples are executed and type-checked. The source-quality
 gate checks braced control flow, explicit public signatures and precise source

@@ -628,3 +628,15 @@ The same Jean Michel, Frank Luebeck and Goetz Pfeiffer notices apply. The
 separate exact exporter checks native maps and generic-order normalization
 across compatible isogeny lattices. See the
 [rational-Levi oracle inventory](oracles.md#order-two-d-rational-levi-maps).
+
+## Standard-basis Hecke algebra foundation
+
+The standard-basis kernel implements the quadratic and braid definitions in
+[Chevie.jl's Hecke conventions](https://jmichel7.github.io/Chevie.jl/stable/hecke/),
+using the existing Coxeter root operations and an independently implemented
+rational multivariate Laurent ring. `StandardBasis.ts` retains the upstream
+normalization credit. Exact oracle products come from the pinned MIT
+`HeckeAlgebras.jl` implementation; the fixture records its digest and the
+PuiseuxPolynomials coefficient dependency version/source digest. See
+[the oracle inventory](oracles.md#standard-basis-hecke-algebras) and
+[LICENSES/Chevie.jl.txt](../LICENSES/Chevie.jl.txt).

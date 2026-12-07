@@ -68,6 +68,8 @@ export async function withInstalledPackage(
       'dist/index.d.ts',
       'dist/rootdata/index.js',
       'dist/coxeter/index.js',
+      'dist/hecke/index.js',
+      'dist/hecke/index.d.ts',
       'dist/unipotent/index.js',
       'LICENSE',
       'NOTICE',
@@ -78,6 +80,7 @@ export async function withInstalledPackage(
       'docs/products.md',
       'docs/harish-chandra.md',
       'docs/deligne-lusztig.md',
+      'docs/hecke.md',
       'docs/source-layout.md',
       'docs/oracles.md',
       'docs/green-algorithm.md',
@@ -92,7 +95,7 @@ export async function withInstalledPackage(
     }
     assert(
       pack.files.every((x) =>
-        /^(dist\/|src\/|LICENSES\/|docs\/(coverage|provenance|green-values|root-data|green-algorithm|unipotent-data|unipotent-characters|icc|products|harish-chandra|deligne-lusztig|source-layout|oracles|testing|even-twisted-d-normalization)\.md$|package\.json$|README\.md$|LICENSE$|NOTICE$)/.test(
+        /^(dist\/|src\/|LICENSES\/|docs\/(coverage|provenance|green-values|root-data|green-algorithm|unipotent-data|unipotent-characters|icc|products|harish-chandra|deligne-lusztig|hecke|source-layout|oracles|testing|even-twisted-d-normalization)\.md$|package\.json$|README\.md$|LICENSE$|NOTICE$)/.test(
           x.path,
         ),
       ),

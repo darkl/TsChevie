@@ -539,3 +539,24 @@ fullGLInfo.parameter[0].partition.push(2);
 const fullGLApproximation: number = fullGLNumericValue;
 // @ts-expect-error Ordinary Frobenius cosets and paired root data are the supported input boundary.
 (await import('tschevie')).deligneLusztigCharacter(rootdatum('2F4'));
+
+const heckeParameter: import('tschevie/hecke').MultivariateLaurentPolynomial = (
+  await import('tschevie/hecke')
+).MultivariateLaurentPolynomial.variable('x');
+const heckeAlgebra: import('tschevie').HeckeAlgebra = new (
+  await import('tschevie/hecke')
+).HeckeAlgebra(new Coxeter('A', 1), [[heckeParameter, -1]]);
+const heckeElement: import('tschevie/hecke').HeckeElement = heckeAlgebra.T([0, 0]);
+const heckeCoefficient: import('tschevie').MultivariateLaurentPolynomial = heckeElement.coefficient(
+  [0],
+);
+const heckeCanonical: import('tschevie').CanonicalMultivariatePolynomial =
+  heckeCoefficient.toCanonical(['x']);
+const heckeValue: Rational = heckeCoefficient.evaluate({ x: 3n });
+const heckeTerm: import('tschevie/hecke').HeckeTerm = heckeElement.terms[0];
+// @ts-expect-error Standard-basis words are immutable.
+heckeTerm.word.push(0);
+// @ts-expect-error Exact coefficients retain their polynomial type.
+const heckeApproximation: number = heckeCoefficient;
+// @ts-expect-error Quadratic parameter roots occur in pairs.
+new (await import('tschevie')).HeckeAlgebra(new Coxeter('A', 1), [[1]]);

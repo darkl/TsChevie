@@ -2807,6 +2807,35 @@ export type HarishChandraTwistedDFixture = {
   sourceFiles: Array<{ path: string; sha256: string }>;
 };
 
+export type HeckeStandardBasisFixture = {
+  cases: Array<{
+    basisWords: Array<Array<number>>;
+    cartan: Array<Array<number>>;
+    completeProducts: boolean;
+    family: 'A' | 'B' | 'G';
+    name: string;
+    parameters: Array<Array<Array<[Array<number>, string]>>>;
+    products: Array<{
+      left: number;
+      right: number;
+      terms: Array<[number, Array<[Array<number>, string]>]>;
+    }>;
+    rank: number;
+    variables: Array<string>;
+    wordProducts: Array<{
+      terms: Array<[number, Array<[Array<number>, string]>]>;
+      word: Array<number>;
+    }>;
+  }>;
+  coefficientDependency: { project: string; sha256: string; version: string };
+  coefficientSchema: string;
+  conventions: string;
+  generator: string;
+  schema: 'chevie-hecke-standard-basis-v1';
+  source: { license: string; notice: string; project: string; revision: string; url: string };
+  sourceFiles: Array<{ path: string; sha256: string }>;
+};
+
 export type IccAFixture = {
   cases: Array<{
     F: Array<Array<number>>;
@@ -11364,6 +11393,7 @@ export interface OracleFixtureMap {
   'harish-chandra-d.json': HarishChandraDFixture;
   'harish-chandra-triality.json': HarishChandraTrialityFixture;
   'harish-chandra-twisted-d.json': HarishChandraTwistedDFixture;
+  'hecke-standard-basis.json': HeckeStandardBasisFixture;
   'icc-a.json': IccAFixture;
   'icc-bc.json': IccBcFixture;
   'icc-d.json': IccDFixture;
