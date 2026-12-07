@@ -3,7 +3,7 @@ import { MultivariateLaurentPolynomial as Polynomial } from '../algebra/Multivar
 import type { MultivariateInput } from '../algebra/MultivariateTypes.js';
 import type { HeckeAlgebra } from './HeckeAlgebra.js';
 import type { HeckeTerm, HeckeTermInput } from './HeckeTypes.js';
-import { multiplyHeckeTerms, normalizeHeckeTerms } from './StandardBasis.js';
+import { multiplyHeckeTerms, normalizeHeckeTerms, standardBasisWord } from './StandardBasis.js';
 
 /** An immutable exact linear combination of standard-basis elements T_w. */
 export class HeckeElement {
@@ -37,7 +37,10 @@ export class HeckeElement {
     return this.algebra.scalar(value);
   }
 
-  /** Add in the same parent algebra; exact coefficient inputs are central scalars. */
+  /**
+   * Add an element or embed an exact coefficient as a central multiple of T_1.
+   * @throws RangeError for an element of a different parent algebra.
+   */
   add(value: HeckeElement | MultivariateInput): HeckeElement {
     return new HeckeElement(this.algebra, [...this.terms, ...this.#coerce(value).terms]);
   }
@@ -50,7 +53,10 @@ export class HeckeElement {
     );
   }
 
-  /** Subtract in the same algebra, lifting a coefficient as a central scalar. */
+  /**
+   * Subtract an element or an exact central coefficient in this parent.
+   * @throws RangeError for an element of a different parent algebra.
+   */
   sub(value: HeckeElement | MultivariateInput): HeckeElement {
     return this.add(this.#coerce(value).neg());
   }
@@ -98,9 +104,13 @@ export class HeckeElement {
     return result;
   }
 
-  /** Return the exact coefficient of T_w, reducing the supplied group word first. */
+  /**
+   * Return the exact coefficient of T_w, or zero outside the support.
+   * Reduce the supplied group word using the multiplication kernel's cache.
+   * @throws RangeError for an invalid simple-generator index.
+   */
   coefficient(word: Word): Polynomial {
-    const normalized = this.algebra.group.permtoword(this.algebra.group.wordtoperm(word));
+    const normalized = standardBasisWord(this.algebra.group, word);
     const key = normalized.join(',');
     return this.terms.find((term) => term.word.join(',') === key)?.coefficient ?? Polynomial.of(0);
   }

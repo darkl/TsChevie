@@ -124,6 +124,14 @@ export class ProductValues extends RationalValueProvider implements UnipotentVal
     }
   }
 
+  // Computation and specialization must select the same return-field residue.
+  private factorResidue(index: number, outer: 1 | 2 | undefined): 1 | 2 | undefined {
+    if (this.providers[index].residue() !== undefined) {
+      return factorOrbitResidue(outer, this.degrees[index]);
+    }
+    return undefined;
+  }
+
   /** Tensor exact factor rows in product series order and cache the result by table kind and residue. */
   exactTable(
     kind: 'green' | 'unipotent',
@@ -134,11 +142,7 @@ export class ProductValues extends RationalValueProvider implements UnipotentVal
 
     if (result === undefined) {
       const matrices = this.providers.map((p, i) => {
-        let residue: 1 | 2 | undefined;
-
-        if (p.residue() !== undefined) {
-          residue = factorOrbitResidue(qMod3, this.degrees[i]);
-        }
+        const residue = this.factorResidue(i, qMod3);
 
         if (p.exactTable !== undefined) {
           return p
@@ -266,11 +270,7 @@ export class ProductValues extends RationalValueProvider implements UnipotentVal
   /** Validate every factor's characteristic, field branch and small-field conventions before specialization. */
   validateField(field: FiniteField, qMod3?: 1 | 2): void {
     for (const [i, p] of this.providers.entries()) {
-      let residue: 1 | 2 | undefined;
-      if (p.residue() !== undefined) {
-        residue = factorOrbitResidue(qMod3, this.degrees[i]);
-      }
-      p.validateField(factorOrbitField(field, this.degrees[i]), residue);
+      p.validateField(factorOrbitField(field, this.degrees[i]), this.factorResidue(i, qMod3));
     }
   }
 }

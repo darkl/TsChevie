@@ -18,7 +18,9 @@ registry insertion order: split names first, followed by twisted names.
 `hecke/HeckeAlgebra.ts` validates quadratic-root parameters in the actual
 Coxeter frame. `HeckeElement.ts` supplies immutable sparse algebra operations.
 `StandardBasis.ts` owns the common right-descent multiplication and lazy basis
-metadata cache. `HeckeTypes.ts` keeps the coefficient and word contracts explicit.
+metadata cache. Standard coefficient queries and weighted-basis word reduction
+reuse that same canonical-word cache. `HeckeTypes.ts` keeps the coefficient and
+word contracts explicit.
 `WeightedParameters.ts` validates the positive integral weight convention and
 handles normalized Laurent coefficients. `HeckeBar.ts` computes semilinear bar
 images independently of `KazhdanLusztigBasis.ts`, whose descending triangular
@@ -102,7 +104,8 @@ Products use one `ProductColumns.ts` traversal for metadata and matrix columns.
 lazy tensor matrices. `FactorOrbitGeometry.ts` retains full geometric copies
 and component-character descent; `FactorOrbitFamily.ts` adapts cached return
 providers and norm columns. `FactorOrbitSubstitution.ts` shares exact q^d
-substitution with `FactorOrbitCharacters.ts`. The fixed F₄ Weyl matrix is kept
+substitution with `FactorOrbitCharacters.ts`. `ProductValues.ts` uses one
+return-residue selection for table construction and field validation. The fixed F₄ Weyl matrix is kept
 in `F4WeylTable.ts`, with
 one exact row per line in its documented class order and its upstream notices.
 

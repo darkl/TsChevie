@@ -48,6 +48,11 @@ function state(W: Coxeter, word: Word): BasisState {
   return fromPermutation(W, W.wordtoperm(word));
 }
 
+/** Canonical reduced group word from the same lazy metadata cache used by multiplication. */
+export function standardBasisWord(W: Coxeter, word: Word): Word {
+  return state(W, word).word;
+}
+
 function transition(W: Coxeter, current: BasisState, s: number): BasisState {
   const key = current.key + ';' + s;
   const cache = context(W).transitions;

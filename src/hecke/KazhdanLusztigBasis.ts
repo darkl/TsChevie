@@ -71,7 +71,10 @@ export class KazhdanLusztigBasis {
     return reducedWeight(this.#context, reducedWord(this.#context, word));
   }
 
-  /** Return t_w in the original algebra, reducing the supplied group word first. */
+  /**
+   * Return t_w in the original algebra, reducing the supplied group word first.
+   * @throws RangeError for invalid generators or unsafe Laurent exponents.
+   */
   normalizedBasis(word: Word): HeckeElement {
     return normalizedBasis(this.#context, reducedWord(this.#context, word));
   }

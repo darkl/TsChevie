@@ -109,11 +109,10 @@ export class FactorOrbitUnipotentFamily implements UnipotentFamily {
       raw = this.reduced.classMetadataAt(field);
     }
     const records = this.geometry.returned.map((uc, i) => {
-      let selected = field;
-      if (field !== undefined) {
-        selected = factorOrbitField(field, this.geometry.orbits[i].extensionDegree);
-      }
-      const metadata = familyClassMetadata(uc, selected);
+      const metadata = familyClassMetadata(
+        uc,
+        factorOrbitField(field, this.geometry.orbits[i].extensionDegree),
+      );
       if (
         metadata?.springerSeries === undefined ||
         metadata.rationalClasses === undefined ||

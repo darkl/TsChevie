@@ -34,26 +34,41 @@ export interface GeneralLinearClassInfo {
 
 /** Realizable primary type and its exact finite-field cardinalities. */
 export interface NumericGeneralLinearClassInfo {
+  /** Canonical degree/partition label, matching the symbolic primary catalog. */
   readonly name: string;
+  /** Immutable primary factors; repeated pairs still represent distinct polynomials. */
   readonly parameter: GeneralLinearClassType;
+  /** Centralizer order of one representative in GL_n(q). */
   readonly centralizerOrder: bigint;
+  /** Size of one actual conjugacy class of this primary type. */
   readonly classSize: bigint;
+  /** Number of actual classes sharing this type at the selected field; positive. */
   readonly classMultiplicity: bigint;
 }
 
 /** Exact R_T^GL_n(1) on all classes at one finite field, grouped by rational Jordan type. */
 export interface NumericDeligneLusztigCharacter {
+  /** Original split GL datum and ambient integral lattices. */
   readonly group: RootDatum;
+  /** Original identity Frobenius coset, when explicitly supplied. */
   readonly coset?: RootDatumCoset;
+  /** Prime power q at which every polynomial is evaluated. */
   readonly fieldSize: bigint;
+  /** Defining prime p of q. */
   readonly characteristic: number;
+  /** Positive exponent f in q=p^f. */
   readonly frobeniusPower: number;
+  /** Signed value at the identity, in Deligne--Lusztig normalization. */
   readonly degree: bigint;
+  /** Descending torus cycle lengths, parallel to the symbolic record. */
   readonly torusPartition: readonly number[];
   /** Complete list of realizable types; multiplicities retain every actual class. */
   readonly classTypes: readonly NumericGeneralLinearClassInfo[];
   /** Values parallel to classTypes; each value applies to all classes in that type. */
   readonly values: readonly bigint[];
-  /** Evaluate on a realizable type. @throws RangeError for an absent type or incorrect dimension. */
+  /**
+   * Evaluate R_T(1) on a realizable primary type; entry order is normalized.
+   * @throws RangeError for malformed parameters, incorrect dimension or zero class multiplicity.
+   */
   value(parameter: GeneralLinearClassType): bigint;
 }

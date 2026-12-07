@@ -52,7 +52,9 @@ order, the size of each individual class, and `classMultiplicity`, the number
 of actual classes with that type. The multiplicity is a
 `RationalLaurentPolynomial`; its finite-field evaluations are nonnegative
 integers. `classTypes` enumerates the complete q-independent catalog lazily,
-and `values` follows that order. Prefer `value(type)` for individual queries
+and `values` follows that order, caching its frozen array on first access.
+Each numeric specialization also caches its realizable catalog and values.
+Prefer `value(type)` for individual queries
 in larger dimensions, where the full catalog grows quickly.
 
 ## Specialization and scalar products

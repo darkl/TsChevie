@@ -52,7 +52,7 @@ export class DeligneLusztigCharacter {
   readonly degree: LaurentPolynomial;
   /** Full finite-group order |GL_n(q)|, including its p-part. */
   readonly groupOrder: LaurentPolynomial;
-  private readonly table = new Map<string, readonly LaurentPolynomial[]>();
+  #values: readonly LaurentPolynomial[] | undefined;
 
   /**
    * Construct R_T^GL_n(1) from a split GL datum and a Weyl word; omission selects
@@ -93,12 +93,10 @@ export class DeligneLusztigCharacter {
 
   /** Full character values parallel to classTypes; each polynomial applies to every class of that type. */
   get values(): readonly LaurentPolynomial[] {
-    let values = this.table.get('values');
-    if (values === undefined) {
-      values = Object.freeze(this.classTypes.map((c) => this.value(c.parameter)));
-      this.table.set('values', values);
+    if (this.#values === undefined) {
+      this.#values = Object.freeze(this.classTypes.map((c) => this.value(c.parameter)));
     }
-    return values;
+    return this.#values;
   }
 
   /**
@@ -139,11 +137,14 @@ export class DeligneLusztigCharacter {
   /**
    * Specialize at a prime power q and retain every realizable class type, its
    * number of actual classes, individual class size and exact bigint value.
-   * @throws RangeError for an invalid field or a value query on an unrealizable type.
+   * @throws RangeError if the field size is not a prime power.
    */
   specialize(fieldSize: number | bigint): NumericDeligneLusztigCharacter {
     const field = finiteField(fieldSize, 0);
     const source = this;
+    const evaluate = (parameter: GeneralLinearClassType): bigint =>
+      source.value(parameter).evaluate(field.q).toBigInt();
+
     let classes: readonly NumericGeneralLinearClassInfo[] | undefined;
     let values: readonly bigint[] | undefined;
     const extra: { readonly coset?: RootDatumCoset } = {};
@@ -183,9 +184,7 @@ export class DeligneLusztigCharacter {
       },
       get values(): readonly bigint[] {
         if (values === undefined) {
-          values = Object.freeze(
-            this.classTypes.map((c) => source.value(c.parameter).evaluate(field.q).toBigInt()),
-          );
+          values = Object.freeze(this.classTypes.map((c) => evaluate(c.parameter)));
         }
         return values;
       },
@@ -193,7 +192,7 @@ export class DeligneLusztigCharacter {
         if (source.classInfo(parameter).classMultiplicity.evaluate(field.q).toBigInt() === 0n) {
           throw new RangeError('The class type is not realizable at this field size');
         }
-        return source.value(parameter).evaluate(field.q).toBigInt();
+        return evaluate(parameter);
       },
     });
   }

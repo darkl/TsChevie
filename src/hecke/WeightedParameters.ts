@@ -2,6 +2,7 @@ import { MultivariateLaurentPolynomial as Polynomial } from '../algebra/Multivar
 import type { MultivariateInput, MultivariateTermInput } from '../algebra/MultivariateTypes.js';
 import type { Word } from '../coxeter/Coxeter.js';
 import type { HeckeAlgebra } from './HeckeAlgebra.js';
+import { standardBasisWord } from './StandardBasis.js';
 import type { HeckeElement } from './HeckeElement.js';
 import type { HeckeNormalization, KazhdanLusztigOptions } from './KazhdanLusztigTypes.js';
 
@@ -21,15 +22,18 @@ export function weightedContext(
   const variable = options.variable ?? 'v';
   const v = Polynomial.variable(variable);
   const normalization = options.normalization ?? 'standard';
+
   if (normalization !== 'standard' && normalization !== 'normalized') {
     throw new RangeError('Unknown Hecke normalization');
   }
+
   if (
     weights.length !== algebra.group.rank.length ||
     weights.some((a) => !Number.isSafeInteger(a) || a <= 0)
   ) {
     throw new RangeError('Supply one positive safe integer weight per simple generator');
   }
+
   const copied = Object.freeze([...weights]);
   for (let i = 0; i < copied.length; i++) {
     for (let j = 0; j < i; j++) {
@@ -40,6 +44,7 @@ export function weightedContext(
         throw new RangeError('Weights must agree across odd Coxeter edges');
       }
     }
+
     let first: Polynomial;
     let second: Polynomial;
     if (normalization === 'normalized') {
@@ -49,17 +54,19 @@ export function weightedContext(
       first = v.pow(2 * copied[i]);
       second = Polynomial.of(-1);
     }
+
     if (!algebra.parameters[i][0].equals(first) || !algebra.parameters[i][1].equals(second)) {
       throw new RangeError(
         'Hecke parameters must match the explicit variable, weights and normalization',
       );
     }
   }
+
   return Object.freeze({ algebra, weights: copied, variable, normalization });
 }
 
-export function reducedWord(context: WeightedHeckeContext, word: Word): number[] {
-  return context.algebra.group.permtoword(context.algebra.group.wordtoperm(word));
+export function reducedWord(context: WeightedHeckeContext, word: Word): Word {
+  return standardBasisWord(context.algebra.group, word);
 }
 
 /** Input is reduced: odd-edge compatibility makes this sum independent of its expression. */
