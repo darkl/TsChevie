@@ -3,6 +3,7 @@
 // Relative coset: Meinolf Geck, Jean Michel; Copyright (C) 1992-2001 The Chevie Team.
 // Meinolf Geck, Jean Michel; Copyright (C) 1998-2001 The Chevie Team.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import { determinantOneMinusVariable as determinantPolynomial } from '../../algebra/CharacteristicPolynomial.js';
 import { LaurentPolynomial, q } from '../../algebra/LaurentPolynomial.js';
 import { identity, multiply, type Matrix } from '../../algebra/Matrix.js';
 import { Rational } from '../../algebra/Rational.js';
@@ -85,32 +86,6 @@ const characters = Object.freeze([
   Object.freeze([0n, -1n, 0n, 1n, -1n, 1n, 0n, 0n, 0n, 2n, -2n]),
   Object.freeze([0n, 0n, 0n, 1n, -1n, 0n, 0n, 0n, 0n, -4n, 4n]),
 ]);
-
-// Newton identities compute det(I-t*A) directly from integral traces. No
-// eigenvalue approximations or characteristic-polynomial table is needed.
-function determinantPolynomial(matrix: Matrix): LaurentPolynomial {
-  const coefficients: bigint[] = [1n];
-  const traces: bigint[] = [];
-  let power = identity(matrix.length);
-
-  for (let k = 1; k <= matrix.length; k++) {
-    power = multiply(power, matrix);
-    traces.push(power.reduce((sum, row, i) => sum + BigInt(row[i]), 0n));
-    let numerator = 0n;
-
-    for (let j = 1; j <= k; j++) {
-      numerator -= coefficients[k - j] * traces[j - 1];
-    }
-
-    if (numerator % BigInt(k) !== 0n) {
-      throw new Error('Integral Ree determinant trace did not divide exactly');
-    }
-
-    coefficients.push(numerator / BigInt(k));
-  }
-
-  return new LaurentPolynomial(coefficients);
-}
 
 interface ReeCharacterFrame {
   readonly reflections: readonly Matrix[];

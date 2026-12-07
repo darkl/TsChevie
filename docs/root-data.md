@@ -194,8 +194,8 @@ console.log(s.pullback(UF.F).pow(2).toJSON().join(', '));
 ```
 
 These are **geometric** Weyl orbits over an algebraic closure. Finite-field
-rational classes inside a stable geometric orbit additionally require
-Frobenius descent in its component group. The full qF pullback above is
+rational classes inside a stable geometric orbit are computed by
+`rationalSemisimpleClasses` through Frobenius descent in its component group. The full qF pullback above is
 separate from the contragredient change of cocharacter coordinates described
 below. A [class type](https://jmichel7.github.io/Chevie.jl/stable/ct/) groups
 finite-group elements whose centralizers are conjugate; it is a different indexing
@@ -222,6 +222,94 @@ raises `RangeError` when exceeded. The centralizer construction uses root
 systems and the finite candidate group independently of the full Weyl-group
 order. Exact [fixtures and regeneration](oracles.md#semisimple-elements)
 record the native reference outputs and conventions.
+
+## Rational splitting of a given semisimple orbit
+
+`rationalSemisimpleClasses(ambient, s, q)` computes the rational classes
+inside the geometric orbit of s. Supply a split `RootDatum` or an ordinary
+`RootDatumCoset`, a point owned by its underlying datum, and a prime power q.
+The field size uses the existing safe-integer range; orders and torsion
+coordinates use exact bigint arithmetic. The constructor checks that the
+point's order is prime to the defining characteristic and that its orbit is
+Frobenius-stable.
+
+```js
+import { coxgroup, Rational, ss, rationalSemisimpleClasses } from 'tschevie/rootdata';
+
+const G = coxgroup('A', 2);
+const s = ss(G, [new Rational(1, 3), new Rational(1, 3)]);
+for (const q of [4, 2]) {
+  const splitting = rationalSemisimpleClasses(G, s, q);
+  console.log(q, splitting.classes.length);
+  console.log(splitting.classes.map((c) => c.centralizerOrder.toString()).join(', '));
+}
+```
+
+```text
+4 3
+27, 63, 63
+2 1
+3
+```
+
+This is the orbit of projective diag(1,ζ₃,ζ₃²) in PGL₃. Over F₄, two of
+its three rational classes have the same connected-centralizer type and
+order. Each retains its own component label. Over F₂ the component
+Frobenius inverts C₃, leaving one twisted-conjugacy class. The connected
+centralizer is a torus in both cases: its empty root permutation carries
+none of this component action. The implementation uses full ambient roots
+and lattice matrices for that action.
+
+The result exposes the complete descent data:
+
+| Property               | Meaning                                                                        |
+| ---------------------- | ------------------------------------------------------------------------------ |
+| `frobeniusImage`       | qF(s), before transport                                                        |
+| `transporter`          | Ambient word w sending qF(s) to s                                              |
+| `transportedFrobenius` | Raw unscaled character matrix wF in the caller's lattice                       |
+| `centralizer`          | Geometric connected datum and component complement                             |
+| `connectedFrobenius`   | Positive-base representative of wF on the connected centralizer                |
+| `componentAction`      | Frobenius permutation of `centralizer.componentRepresentatives`                |
+| `classes`              | Separate component twisted classes, connected Frobenius forms and exact orders |
+
+Each class has a `label` given by the JSON word of its component cocycle,
+a representative and all member component indices. `connectedFrobenius`
+retains the full ambient character/cocharacter lattices. `connectedOrder`
+and `centralizerOrder` specialize its exact order polynomials at the chosen
+field size; the latter includes the fixed-component factor. Recompute the
+splitting for a new field size: respecializing a polynomial retains the
+recorded Frobenius and component action.
+
+Labels are relative to the base transporter. An optional `{transporter}`
+fixes this choice explicitly and is checked by applying it to qF(s).
+For left Weyl actions, replacing s by u·s transports w to
+u w F(u)⁻¹, where F(u)=F u F⁻¹. It conjugates the centralizer Frobenius
+by u and transports the component labels. Preferred connected positive
+bases are normalized afterward. The tests check this identification in
+split and unitary frames, retaining every rational class.
+
+### Finite-candidate algorithm
+
+The transporter reduces both points to affine alcoves, compares the finite
+adjoint alcove candidates P∨/Q∨, and checks equality in the original torus
+lattice. The adjoint candidate group accommodates central translations
+coupled to fractional semisimple coweights. The geometric centralizer uses
+its integral subgroup (P∨ intersect Y)/Q∨.
+
+After connected chamber normalization, Frobenius acts on the full component
+complement. A semisimple centralizer's component group A in a connected
+reductive group is abelian, so its twisted classes are the cosets of
+(F−1)A. Their cocycles give the connected forms aF. This uses root systems
+and finite alcove/component groups; the PGL₁₁ regression disables the Weyl
+and point-orbit enumeration methods.
+
+`{maximumCandidates}` bounds these finite groups, with default 100,000.
+A supplied transporter bypasses the alcove search. Invalid fields, limits,
+transporters, ownership, characteristic torsion and unstable orbits raise
+`RangeError`. [Exact fixtures](oracles.md#rational-semisimple-splitting)
+include native CHEVIE component actions and independent finite-field
+PGL₃ matrices. The [coverage inventory](coverage.md#implemented-and-verified)
+tracks the ordinary-coset scope, class enumeration and mixed-class work separately.
 
 ## Frobenius conventions
 

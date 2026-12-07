@@ -144,6 +144,98 @@ describe('rational splitting of a specified semisimple orbit', () => {
   });
 });
 
+describe('rational descent validation and ambient lattices', () => {
+  it('preserves a large sheared GL lattice and its full torus Frobenius', () => {
+    const W = api.rootdatum('gl', 3);
+    const basis = [
+      [1, 1000000, 1000],
+      [0, 1, 0],
+      [0, 0, 1],
+    ];
+    const inverse = integerInverse(basis);
+    const inverseTranspose = inverse[0].map((_, j) => inverse.map((row) => row[j]));
+    const changed = new api.RootDatum(
+      multiply(W.simpleroots, basis),
+      multiply(W.simplecoroots, inverseTranspose),
+    );
+    const s = api.ss(W, [0, new api.Rational(1, 3), new api.Rational(2, 3)]);
+    const original = api.rationalSemisimpleClasses(W, s, 2);
+    const transformed = api.rationalSemisimpleClasses(
+      changed,
+      api.ss(changed, s.pullback(inverse).coordinates),
+      2,
+    );
+    expect(transformed.classes).toHaveLength(1);
+    expect(transformed.classes[0].centralizerOrder).toBe(3n);
+    expect(transformed.transportedFrobenius).toEqual(
+      multiply(multiply(inverse, original.transportedFrobenius), basis),
+    );
+    expect(
+      transformed.classes[0].centralizerOrderPolynomial.equals(
+        original.classes[0].centralizerOrderPolynomial,
+      ),
+    ).toBe(true);
+    expect(transformed.centralizer.connected.rank).toBe(3);
+  });
+
+  it('rejects unstable orbits, defining-characteristic torsion and invalid fields', () => {
+    const W = api.coxgroup('A', 1);
+    const s = api.ss(W, [new api.Rational(1, 5)]);
+    expect(() => api.rationalSemisimpleClasses(W, s, 2)).toThrow(/not Frobenius-stable/);
+    expect(() => api.rationalSemisimpleClasses(W, api.ss(W, [new api.Rational(1, 2)]), 2)).toThrow(
+      /prime to the defining characteristic/,
+    );
+    for (const q of [0, 1, 6, 2.5, Number.MAX_SAFE_INTEGER + 1]) {
+      expect(() => api.rationalSemisimpleClasses(W, api.ss(W), q)).toThrow(RangeError);
+    }
+    expect(() => api.rationalSemisimpleClasses(api.coxgroup('A', 1), s, 4)).toThrow(
+      /supplied root datum/,
+    );
+  });
+
+  it('validates candidate limits and supports a supplied transporter within a smaller limit', () => {
+    const W = api.rootdatum('sl', 3);
+    const s = api.ss(W, [new api.Rational(1, 3), new api.Rational(1, 3)]);
+    for (const maximumCandidates of [0, -1, 0.5, Infinity]) {
+      expect(() => api.rationalSemisimpleClasses(W, s, 2, { maximumCandidates })).toThrow(
+        RangeError,
+      );
+    }
+    expect(() => api.rationalSemisimpleClasses(W, s, 2, { maximumCandidates: 1 })).toThrow(
+      /enumeration limit/,
+    );
+    const result = api.rationalSemisimpleClasses(W, s, 2, {
+      maximumCandidates: 1,
+      transporter: [0, 1, 0],
+    });
+    expect(result.classes[0].centralizerOrder).toBe(3n);
+    expect(() => api.rationalSemisimpleClasses(W, s, 2, { transporter: [] })).toThrow(
+      /must send qF/,
+    );
+    expect(() => api.rationalSemisimpleClasses(W, s, 2, { transporter: [-1] })).toThrow(RangeError);
+  });
+
+  it('freezes the computed descent data and snapshots a supplied word', () => {
+    const W = api.coxgroup('A', 2);
+    const s = api.ss(W, [new api.Rational(1, 3), new api.Rational(1, 3)]);
+    const word: number[] = [];
+    const result = api.rationalSemisimpleClasses(W, s, 4n, { transporter: word });
+    word.push(0);
+    expect(result.transporter).toEqual([]);
+    expect(result.fieldSize).toBe(4n);
+    for (const value of [
+      result,
+      result.classes,
+      result.componentAction,
+      result.transporter,
+      ...result.classes,
+      ...result.classes.map((cl) => cl.members),
+    ]) {
+      expect(Object.isFrozen(value)).toBe(true);
+    }
+  });
+});
+
 describe('pinned native rational semisimple descent', () => {
   for (const c of semisimpleRationalFixture().cases) {
     it(`matches the complete exact ${c.name} component and Frobenius data`, () => {

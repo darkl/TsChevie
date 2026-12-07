@@ -34,3 +34,12 @@ export type {
   SemisimpleCentralizerOptions,
   SemisimpleComponent,
 } from './semisimple/SemisimpleTypes.js';
+
+export {
+  RationalSemisimpleClasses,
+  rationalSemisimpleClasses,
+} from './semisimple/RationalSemisimpleClasses.js';
+export type {
+  RationalSemisimpleClass,
+  RationalSemisimpleOptions,
+} from './semisimple/RationalSemisimpleTypes.js';

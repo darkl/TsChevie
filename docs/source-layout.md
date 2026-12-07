@@ -23,6 +23,14 @@ reuses `RootSubsystem.ts` for the connected embedded datum; the component
 complement retains full lattice matrices and ambient words. Weyl words use
 the existing Coxeter descent code, independently of full-group enumeration.
 
+`RationalSemisimpleClasses.ts` assembles the given-orbit descent.
+`AlcoveTransport.ts` supplies a finite-candidate transporter;
+`ComponentDescent.ts` computes Frobenius and coboundary classes on the full
+component complement; `ReductiveOrder.ts` combines component-return degrees
+and full-lattice determinants. `algebra/CharacteristicPolynomial.ts` shares
+the exact Newton-trace kernel with the Ree character determinants, and
+`algebra/FiniteField.ts` supplies common prime-power validation.
+
 `rootdata/RootDatumConstructors.ts` keeps the public overloads, argument checks,
 torus facade and `supportedRootData`. `SplitRootData.ts` owns the integral split
 constructions and shared dimension/torus helpers. `TwistedRootData.ts` equips

@@ -1,4 +1,11 @@
-import { bigIdentity, bigMultiply, freezeMatrix, toBig, toNumbers } from '../../algebra/Matrix.js';
+import {
+  bigIdentity,
+  bigMultiply,
+  freezeMatrix,
+  toBig,
+  toNumbers,
+  type Matrix,
+} from '../../algebra/Matrix.js';
 import { Coxeter, type Permutation, type Word } from '../../coxeter/Coxeter.js';
 import { composePermutation } from '../../coxeter/WeylEnumeration.js';
 import type { RootDatum } from '../RootDatum.js';
@@ -88,21 +95,26 @@ export function parabolicLongestWord(W: RootDatum, indices: readonly number[]): 
   }
 }
 
-/** Attach the actual full lattice action to a canonical ambient reduced word. */
-export function componentRepresentative(
-  W: RootDatum,
-  permutation: Permutation,
-): SemisimpleComponent {
-  const word = reducedWord(W, permutation);
+/** Full ambient character action of an internal validated simple-reflection word. */
+export function wordMatrix(W: RootDatum, word: Word): Matrix {
   let matrix = bigIdentity(W.rank);
 
   for (const i of word) {
     matrix = bigMultiply(matrix, toBig(W.reflectionMatrices[i]));
   }
 
+  return freezeMatrix(toNumbers(matrix));
+}
+
+/** Attach the actual full lattice action to a canonical ambient reduced word. */
+export function componentRepresentative(
+  W: RootDatum,
+  permutation: Permutation,
+): SemisimpleComponent {
+  const word = reducedWord(W, permutation);
   return Object.freeze({
     word,
-    matrix: freezeMatrix(toNumbers(matrix)),
+    matrix: wordMatrix(W, word),
     rootPermutation: Object.freeze([...permutation]),
   });
 }

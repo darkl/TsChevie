@@ -62,6 +62,10 @@ export function verifyRepresentativeFixtures(api: FixtureAPI) {
     const record = checkedFixture(file, value);
     if ('source' in record) {
       assert.equal(record.source.license, 'MIT');
+      assert(
+        'revision' in record.source,
+        'Representative value fixtures require pinned upstream provenance',
+      );
       assert([revision, forkRevision].includes(record.source.revision));
     } else if ('greenSource' in record) {
       assert.equal(record.greenSource.license, 'MIT');

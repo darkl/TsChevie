@@ -40,6 +40,47 @@ closure, a large integral basis shear, and the C₁₀ torus complement inside
 PGL₁₀ without enumerating S₁₀. Fraction-order/sign normalization and torus
 arithmetic also have direct exact regressions.
 
+## Rational semisimple splitting
+
+`semisimple-rational.json` contains 20 native cases at the same pinned MIT
+Chevie.jl revision. Its explicit exporter uses `ss`, `centralizer`,
+`spets`, native `Frobenius`, and `generic_order`. It closes twisted classes
+by b⁻¹aF(b) in the finite component complement. The TypeScript algorithm
+uses abelian coboundary cosets, giving a separate implementation of that step.
+
+The cases include split PGL₃ over F₄/F₂, PGL₄, unitary PSU₃, GL₃/SL₃,
+Spin₄/SO₄/PSO₄, split D₄ and both triality orientations, split/swapped tori,
+and identity/pseudo-Levi controls. Fixtures retain complete ambient paired
+simple roots, the original and transported Frobenius matrices, component
+actions, every labeled twisted class and its connected Frobenius. Exact
+connected/full order polynomials use the shared sorted [exponent,a,b]
+coefficient schema. Both the supplied native transporter and the computed
+alcove transporter are checked, allowing the corresponding affine change
+of component labels.
+
+`semisimple-rational-pgl3.json` is an independent finite-field calculation.
+Companion matrices of X³−c label the projective classes. For each nonzero
+lambda, the generator solves X S=lambda S X over F₂ or
+F₄=F₂[alpha]/(alpha²+alpha+1). Each solution space has dimension three;
+its q³ vectors are checked for nonzero determinant. Dividing the total by
+q−1 gives the full projective centralizers 3 and 27,63,63. The Galois
+permutation of eigenvalues supplies the exact connected torus matrices
+and order polynomials, including the two distinct classes of order 63.
+This fixture has its own generator provenance, separate from the native
+Julia source pin.
+
+Regenerate explicitly:
+
+```sh
+julia --project scripts/oracles/semisimple-rational.jl > rational-ss.ndjson
+npm run fixtures:semisimple-rational -- --from rational-ss.ndjson
+npm run fixtures:semisimple-pgl3
+```
+
+Routine and installed-package tests read both committed fixtures without
+Julia. Additional controls check u w F(u)⁻¹ transport, full integral basis
+shears, input validation and the PGL₁₁ case with enumeration methods disabled.
+
 ## Reflection subcosets
 
 `subspets.json` records 13 complete native reflection-subcoset constructions at

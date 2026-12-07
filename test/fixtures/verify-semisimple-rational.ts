@@ -161,6 +161,45 @@ export function verifySemisimpleRationalCase(api: FixtureAPI, c: SemisimpleRatio
     }
   }
   assert.equal(used.size, components.length);
+
+  // The computed transporter can differ from the supplied reference by a
+  // component cocycle. Compare the full aF sets, retaining this affine change
+  // of labels rather than identifying classes by their centralizer types.
+  const computed = api.rationalSemisimpleClasses(ambient, s, c.fieldSize);
+  const referenceBase = new api.RootDatumCoset(
+    computed.centralizer.connected,
+    c.connectedFrobenius,
+  );
+  const expectedSets = c.classes.map((cl) => ({
+    cl,
+    key: cl.members
+      .map((a) => matrixKey(a.map((row) => referenceBase.actCharacter(row))))
+      .sort()
+      .join(';'),
+  }));
+  assert.equal(computed.classes.length, c.classes.length);
+  for (const cl of computed.classes) {
+    const key = cl.members
+      .map((i) =>
+        matrixKey(
+          computed.centralizer.componentRepresentatives[i].matrix.map((row) =>
+            computed.connectedFrobenius.actCharacter(row),
+          ),
+        ),
+      )
+      .sort()
+      .join(';');
+    const expected = expectedSets.find((entry) => entry.key === key);
+    assert(
+      expected !== undefined,
+      `${c.name}: computed transporter preserves the exact rational Frobenius coset`,
+    );
+    assert.deepEqual(
+      canonicalPolynomial(cl.centralizerOrderPolynomial),
+      expected.cl.centralizerOrderPolynomial,
+    );
+    assert.equal(cl.centralizerOrder, BigInt(expected.cl.centralizerOrder));
+  }
 }
 
 /** Check native provenance and all stored exact rational-descent cases. */
