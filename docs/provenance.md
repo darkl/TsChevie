@@ -686,3 +686,18 @@ Their formal notices are preserved in the exporter and [NOTICE](../NOTICE)
 under [the Chevie.jl MIT license](../LICENSES/Chevie.jl.txt). The
 [oracle inventory](oracles.md#type-a-hecke-character-tables) records file digests,
 coefficient serialization and the separately retained direct q=0 discrepancy.
+
+## Type-A Schur elements
+
+The standard-trace normalization and native exact fixtures follow the pinned
+MIT Chevie.jl `schur_elements` API and `src/tbl/weyla.jl` Schur-element formula.
+The A-table notice remains Jean Michel & Goetz Pfeiffer (C) 1994–2001;
+small-rank character traces also use `src/tbl/cmplximp.jl`, (C) 1998- Gunter Malle
+and Jean Michel. Existing formal notices and [the MIT license](../LICENSES/Chevie.jl.txt)
+are preserved. The exporter records source and coefficient-dependency digests.
+
+The runtime independently applies the quantum-hook formula, reusing the existing
+exact type-A hook product and partition statistic. Formal cancellation precedes
+substitution into the ordered-root ratio. The [oracle inventory](oracles.md#type-a-schur-elements)
+records direct native vectors, full small-rank traces, group-algebra controls
+and the separate specialization of vanishing Schur entries.

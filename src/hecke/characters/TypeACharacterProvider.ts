@@ -9,8 +9,10 @@ import type {
   HeckeCharacterProvider,
   HeckeCharacterValues,
   HeckePartitionParameter,
+  HeckeSchurElements,
 } from './HeckeCharacterTypes.js';
 import { brokenStrips } from './TypeABrokenStrips.js';
+import { typeASchurElement } from './TypeASchurElements.js';
 
 /** CHEVIE's minimal representative: even, then odd zero-based offsets inside cycle blocks. */
 function classWord(partition: readonly number[], frame: readonly number[]): readonly number[] {
@@ -96,9 +98,28 @@ export function typeACharacterProvider(algebra: HeckeAlgebra): HeckeCharacterPro
   const labels = Object.freeze(partitions.map(partitionName));
   const centralizers = Object.freeze(partitions.map(partitionCentralizer));
   let values: HeckeCharacterValues | undefined;
+  let schurVector: HeckeSchurElements | undefined;
+  const schurs = new Map<number, Polynomial>();
+  const schurElement = (row: number): Polynomial => {
+    const previous = schurs.get(row);
+    if (previous !== undefined) {
+      return previous;
+    }
+
+    const result = typeASchurElement(algebra, partitions[row]);
+    schurs.set(row, result);
+    return result;
+  };
 
   return Object.freeze({
     family: 'A' as const,
+    schurElement,
+    schurElements(): HeckeSchurElements {
+      if (schurVector === undefined) {
+        schurVector = Object.freeze(partitions.map((_, i) => schurElement(i)));
+      }
+      return schurVector;
+    },
     rowParameters: parameters,
     columnParameters: parameters,
     rowLabels: labels,

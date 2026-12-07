@@ -364,6 +364,12 @@ chain, transported to the caller's zero-based root frame. Their lengths are
 Hecke traces, so columns refer to these specified lifts. The exact `centralizers`,
 `classSizes` and `order` describe the underlying symmetric group.
 
+The aligned standard-trace Schur elements are available from
+`characters.schurElements`, `characters.schurElement(row)` and `schurElements(H)`.
+They use the arbitrary-rank quantum-hook formula independently of the character
+matrix. See [Schur elements](hecke-schur.md) for the ordered-root normalization,
+coefficient domain and a runnable example.
+
 ### Broken-strip recursion
 
 For a removable skew diagram without a 2-by-2 square, let h and v be the numbers
@@ -409,15 +415,16 @@ relations, associativity, group-algebra and zero/nil specializations,
 transported unequal parameters and short E₈ calculations. Routine tests and
 installed consumers read committed exact fixtures without Julia.
 
-| Capability                | Scope                                                                                                                                                                                                                                         |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Standard-basis arithmetic | All current finite crystallographic Coxeter inputs, including reducible and trivial groups                                                                                                                                                    |
-| Parameters                | Exact ordered root pairs, independent variables, rational/Laurent coefficients and singular specializations                                                                                                                                   |
-| Reference comparisons     | 1,479 stored products and 50 written-word products across ten pinned cases                                                                                                                                                                    |
-| Bar and C′ basis          | All current finite crystallographic inputs with compatible positive integral one-variable weights; complete exact C′ and bar fixtures for A₁/A₂/A₃/B₂/G₂/B₃ in both normalizations                                                            |
-| Cells and preorders       | Left, right and two-sided cells for compatible positive one-variable weights, with an explicit finite enumeration budget; exact simple C′ actions and element/cell preorders                                                                  |
-| Character tables          | Arbitrary-rank type A with partition labels, native minimal class words, ordered Laurent roots and exact generic traces; full fixtures through A₉                                                                                             |
-| Further layers            | Cell representations and characters, W-graphs, Hecke character tables beyond type A, Schur elements, general basis inversion, cyclotomic coefficient extensions, complex reflection groups and infinite or noncrystallographic Coxeter inputs |
+| Capability                | Scope                                                                                                                                                                                                                                                              |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Standard-basis arithmetic | All current finite crystallographic Coxeter inputs, including reducible and trivial groups                                                                                                                                                                         |
+| Parameters                | Exact ordered root pairs, independent variables, rational/Laurent coefficients and singular specializations                                                                                                                                                        |
+| Reference comparisons     | 1,479 stored products and 50 written-word products across ten pinned cases                                                                                                                                                                                         |
+| Bar and C′ basis          | All current finite crystallographic inputs with compatible positive integral one-variable weights; complete exact C′ and bar fixtures for A₁/A₂/A₃/B₂/G₂/B₃ in both normalizations                                                                                 |
+| Cells and preorders       | Left, right and two-sided cells for compatible positive one-variable weights, with an explicit finite enumeration budget; exact simple C′ actions and element/cell preorders                                                                                       |
+| Character tables          | Arbitrary-rank type A with partition labels, native minimal class words, ordered Laurent roots and exact generic traces; full fixtures through A₉                                                                                                                  |
+| Schur elements            | Arbitrary-rank type A for nonzero Laurent-monomial roots, with the standard identity-coefficient trace; single-row and full-vector access                                                                                                                          |
+| Further layers            | Cell representations and characters, W-graphs, Hecke character tables beyond type A, Schur elements for further families, general basis inversion, cyclotomic coefficient extensions, complex reflection groups and infinite or noncrystallographic Coxeter inputs |
 
 The [C′ and bar oracle inventory](oracles.md#kazhdanlusztig-c-prime-and-bar)
 compares every stored coefficient, including implicit zeros, against native

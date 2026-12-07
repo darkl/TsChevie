@@ -3041,3 +3041,47 @@ npm run fixtures:hecke-characters -- --from hecke-characters.txt
 
 See the [Hecke character guide](hecke.md#type-a-character-tables) for the exact
 ordered-root normalization and executable public API example.
+
+## Type-A Schur elements
+
+`hecke-type-a-schur.json` records 13 complete native Schur vectors in character
+partition order: A₁–A₆/A₉ with default q, A₂/A₄ with general roots, A₃ with
+normalized Laurent roots, rational roots and group-algebra parameters, plus A₂
+at q=-1. There are 113 elements and 1,699 nonzero exact Laurent terms. Source
+and dependency digests pin the same MIT Chevie.jl revision as the character
+fixtures. The coefficient schema is the shared canonical multivariate Laurent
+format, preserving negative exponents and reduced rational coefficients.
+
+For the generic small-rank cases, the fixture additionally contains all 110
+native reduced words and 520 character-trace entries from `char_values(H,w)`.
+Tests compare each Schur coefficient and check the denominator-cleared identity
+`sum(chi_lambda(T_w)/s_lambda)=delta(w,1)` for the entire standard basis, and
+for the public character table's minimal lifts. This uses actual native word
+traces rather than identifying arbitrary Hecke traces by Coxeter cycle type.
+Each case also records native group-algebra Schur elements and dimensions;
+these verify `s_lambda(1)=|W|/dim(lambda)` exactly.
+
+The direct native q=-1 call returns `nothing` at vanishing Schur entries.
+`directSpecializationElements` retains these literal null sentinels. The
+asserted vector `(0,-1,0)` is the exact specialization of its native generic
+Laurent polynomials: odd exponents change coefficient sign, including negative
+exponents. `construction` records that separate path. The inverse trace
+expansion is tested for nonzero generic elements; the vanishing case is a
+coefficient-specialization check.
+
+Before implementation the fixture inventory passed and all 14 new public API
+checks failed at the missing Schur operations. Independent regressions pin
+the identity-coefficient trace and its dual basis, a polynomial two-dimensional
+S₃ representation, all 127 generator words of length at most six, common-root
+scaling, transpose/root swapping, normalized generators, exact group-algebra
+sums, unit-domain errors and lazy rank-19 single-row computation. Existing
+character-table parameter support is tested alongside the new Schur guards.
+
+```sh
+julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/hecke-type-a-schur.jl > hecke-schur.txt
+npm run fixtures:hecke-schur -- --from hecke-schur.txt
+```
+
+Generation is explicit. Routine tests, both installed-fixture entry points and
+CI read committed coefficients without Julia. See the
+[Schur guide](hecke-schur.md) for the trace and ordered-root convention.

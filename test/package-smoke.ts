@@ -10,9 +10,19 @@ assert.equal(api.KazhdanLusztigBasis, hecke.KazhdanLusztigBasis);
 assert.equal(api.KazhdanLusztigCells, hecke.KazhdanLusztigCells);
 assert.equal(api.HeckeCharacterTable, hecke.HeckeCharacterTable);
 assert.equal(api.heckeCharacterTable, hecke.heckeCharacterTable);
+assert.equal(api.schurElements, hecke.schurElements);
 const heckeCharacters = hecke.heckeCharacterTable(new hecke.HeckeAlgebra(new core.Coxeter('A', 2)));
 assert.deepEqual(heckeCharacters.rowLabels, ['111', '21', '3']);
 assert.deepEqual(heckeCharacters.value(1, 2).toCanonical(['q']), [[[1], '-1']]);
+assert.deepEqual(heckeCharacters.schurElement(1).toCanonical(['q']), [
+  [[-1], '1'],
+  [[0], '1'],
+  [[1], '1'],
+]);
+assert.deepEqual(
+  hecke.schurElements(new hecke.HeckeAlgebra(new core.Coxeter('A', 1), 1)).map((s) => s.toString()),
+  ['2', '2'],
+);
 
 const heckeV = hecke.MultivariateLaurentPolynomial.variable('v');
 const weightedHecke = new hecke.HeckeAlgebra(new core.Coxeter('B', 2), [

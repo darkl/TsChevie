@@ -6,6 +6,7 @@ import type {
   HeckeCharacterProvider,
   HeckeCharacterProviderFactory,
   HeckeCharacterValues,
+  HeckeSchurElements,
 } from './HeckeCharacterTypes.js';
 import { typeACharacterProvider } from './TypeACharacterProvider.js';
 
@@ -84,18 +85,40 @@ export class HeckeCharacterTable {
   }
 
   /**
+   * Standard-trace Schur elements in rowParameters order: tau(T_w)=delta(w,1).
+   * For type A, q=-a/b and s_lambda=q^(-n(lambda)) times the quantum hook product.
+   * Computed lazily, independently of the character trace matrix; entries and
+   * the vector are immutable. Nonsemisimple specializations can give zero entries.
+   * @throws RangeError unless the quadratic roots are nonzero Laurent monomials.
+   */
+  get schurElements(): HeckeSchurElements {
+    return this.#provider.schurElements();
+  }
+
+  /**
+   * Return one standard-trace Schur element by zero-based character row, without
+   * constructing the remaining elements or the character trace matrix.
+   * @throws RangeError for an invalid row or nonunit quadratic roots.
+   * @example new HeckeCharacterTable(new HeckeAlgebra(new Coxeter('A',1))).schurElement(0).toCanonical(['q']); // [[[-1],"1"],[[0],"1"]]
+   */
+  schurElement(row: number): MultivariateLaurentPolynomial {
+    this.#checkRow(row);
+    return this.#provider.schurElement(row);
+  }
+
+  #checkRow(row: number): void {
+    if (!Number.isSafeInteger(row) || row < 0 || row >= this.rowLabels.length) {
+      throw new RangeError('Hecke character-table indices must be in range');
+    }
+  }
+
+  /**
    * Select a trace by zero-based character row and minimal-class-word column.
    * @throws RangeError unless both indices are safe integers in range.
    */
   value(row: number, column: number): MultivariateLaurentPolynomial {
-    if (
-      !Number.isSafeInteger(row) ||
-      row < 0 ||
-      row >= this.rowLabels.length ||
-      !Number.isSafeInteger(column) ||
-      column < 0 ||
-      column >= this.columnLabels.length
-    ) {
+    this.#checkRow(row);
+    if (!Number.isSafeInteger(column) || column < 0 || column >= this.columnLabels.length) {
       throw new RangeError('Hecke character-table indices must be in range');
     }
     return this.values[row][column];
@@ -111,4 +134,16 @@ export class HeckeCharacterTable {
  */
 export function heckeCharacterTable(algebra: HeckeAlgebra): HeckeCharacterTable {
   return new HeckeCharacterTable(algebra);
+}
+
+/**
+ * Exact standard-trace Schur vector, ordered like HeckeCharacterTable.rowParameters.
+ * Uses tau(T_w)=delta(w,1); nonzero Laurent-monomial roots give exact Laurent
+ * coefficients. The vector is computed through the family provider without the
+ * character trace matrix. Vanishing Schur elements remain exact zeros.
+ * @throws RangeError for an unsupported family or nonunit quadratic roots.
+ * @example schurElements(new HeckeAlgebra(new Coxeter('A',2),1)).map(x => x.toString()); // ["6","3","6"]
+ */
+export function schurElements(algebra: HeckeAlgebra): HeckeSchurElements {
+  return new HeckeCharacterTable(algebra).schurElements;
 }

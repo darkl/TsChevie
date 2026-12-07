@@ -38,6 +38,8 @@ keeps enumeration, inversion and immutable public indices together.
 traces, and `TypeABrokenStrips.ts` supplies the partition-only recursion data.
 It reuses partition enumeration, labels and centralizer arithmetic without
 loading Green or ICC providers.
+`TypeASchurElements.ts` reuses the formal type-A hook product and embeds it at
+`q=-a/b`, retaining exact standard-trace normalization and lazy per-row caches.
 The exact named-variable coefficient ring lives in
 `algebra/MultivariateLaurentPolynomial.ts`; it uses the existing rational type.
 

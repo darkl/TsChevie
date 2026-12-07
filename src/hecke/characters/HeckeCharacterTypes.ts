@@ -14,6 +14,8 @@ export interface HeckePartitionParameter {
 export type HeckeCharacterParameter = HeckePartitionParameter;
 /** Exact traces: irreducible-character rows and minimal class-word columns. */
 export type HeckeCharacterValues = readonly (readonly MultivariateLaurentPolynomial[])[];
+/** Standard-symmetrizing-trace Schur elements in the character-row order. */
+export type HeckeSchurElements = readonly MultivariateLaurentPolynomial[];
 
 /** Internal family boundary: metadata and lazy exact traces, independent of the public facade. */
 export interface HeckeCharacterProvider {
@@ -26,6 +28,8 @@ export interface HeckeCharacterProvider {
   readonly centralizers: readonly bigint[];
   readonly classSizes: readonly bigint[];
   values(): HeckeCharacterValues;
+  schurElement(row: number): MultivariateLaurentPolynomial;
+  schurElements(): HeckeSchurElements;
 }
 
 export type HeckeCharacterProviderFactory = (

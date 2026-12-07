@@ -47,6 +47,13 @@ dimensions, ordinary row orthogonality, homogeneity, root swapping, root-frame
 transport and lazy A₁₉ metadata. The trivial group is included. Further families
 await character providers. See the [normalization guide](hecke.md#type-a-character-tables).
 
+`schurElements(H)` and the aligned character-table Schur methods use the
+standard symmetrizing trace `tau(T_w)=delta(w,1)`. The quantum-hook formula is
+rank-general for type A with nonzero Laurent-monomial roots; `q=-a/b` fixes the
+normalization. Exact fixtures cover symbolic and group-algebra values through
+A₉, with full small-rank trace decompositions and independent rank-19 single-row
+checks. The character matrix stays lazy. See the [Schur guide](hecke-schur.md).
+
 ## Full Deligne–Lusztig class functions
 
 `deligneLusztigCharacter` computes R_T^GLₙ(1) on every rational Jordan type,
@@ -828,13 +835,13 @@ describes the separate live Julia jobs, saved-output consumers and source pins.
 
 ## Remaining gaps
 
-| Area                             | Remaining scope or dependencies                                                                                                                                                                                                                                                                   |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Green and unipotent value tables | Characteristic-two twisted D₂ classes, Green, values and ICC; ²D unipotent values above rank eight; other Suzuki/Ree twists, exceptional families beyond split G₂/F₄ and Ree F₄, other coupled central quotients, factor-permuting Frobenius beyond twisted D₂ and two-variable Green functions   |
-| ICC matrices                     | Characteristic-two order-two D, including kernel-preserving D₄ half-spin; remaining families and twists beyond the supported A/B/C/D and torus cases; other coupled central quotients and factor-permuting Frobenius beyond twisted D₂. Character, class and value coverage is tracked separately |
-| Arithmetic and group models      | Multiradical field arithmetic; representations for noncrystallographic and affine groups; general nonintegral symmetrizations for Suzuki/Ree `2B2`, `2G2`, `2F4` and general `2I2`; the separate integral Ree F₄ isogeny is covered above                                                         |
-| Root data and Frobenius          | Fundamental groups as permutations of the extended Dynkin diagram, minuscule-weight metadata, subtorus complements, centralizers, arbitrary finite-field specializations and downstream Frobenius dispatch                                                                                        |
-| Further computations             | Character tables and Hecke character tables beyond type A, cell representations and W-graphs, arbitrary reflection subgroups and complex reflection groups                                                                                                                                        |
+| Area                             | Remaining scope or dependencies                                                                                                                                                                                                                                                                                         |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Green and unipotent value tables | Characteristic-two twisted D₂ classes, Green, values and ICC; ²D unipotent values above rank eight; other Suzuki/Ree twists, exceptional families beyond split G₂/F₄ and Ree F₄, other coupled central quotients, factor-permuting Frobenius beyond twisted D₂ and two-variable Green functions                         |
+| ICC matrices                     | Characteristic-two order-two D, including kernel-preserving D₄ half-spin; remaining families and twists beyond the supported A/B/C/D and torus cases; other coupled central quotients and factor-permuting Frobenius beyond twisted D₂. Character, class and value coverage is tracked separately                       |
+| Arithmetic and group models      | Multivariate rational-function coefficients for nonmonomial Schur parameters; multiradical field arithmetic; representations for noncrystallographic and affine groups; general nonintegral symmetrizations for Suzuki/Ree `2B2`, `2G2`, `2F4` and general `2I2`; the separate integral Ree F₄ isogeny is covered above |
+| Root data and Frobenius          | Fundamental groups as permutations of the extended Dynkin diagram, minuscule-weight metadata, subtorus complements, centralizers, arbitrary finite-field specializations and downstream Frobenius dispatch                                                                                                              |
+| Further computations             | Character tables and Hecke character tables beyond type A, cell representations and W-graphs, arbitrary reflection subgroups and complex reflection groups                                                                                                                                                              |
 
 The [class metadata matrix](unipotent-data.md#coverage-matrix) tracks
 `UnipotentClasses`, `UnipotentCharacters` and `ICCTable` separately by form,

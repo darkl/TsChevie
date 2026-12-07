@@ -627,3 +627,16 @@ characterPartition.partition.push(1);
 characterValues[0][0] = heckeTrace;
 // @ts-expect-error Hecke traces are exact polynomials.
 const approximateHeckeTrace: number = heckeTrace;
+
+const standardSchurs: import('tschevie/hecke').HeckeSchurElements = (
+  await import('tschevie')
+).schurElements(klParent);
+const rowSchur: import('tschevie').MultivariateLaurentPolynomial = heckeCharacters.schurElement(0);
+const alignedSchurs: readonly import('tschevie').MultivariateLaurentPolynomial[] =
+  heckeCharacters.schurElements;
+// @ts-expect-error Schur vectors are immutable.
+standardSchurs.push(rowSchur);
+// @ts-expect-error Schur elements retain exact Laurent coefficients.
+const approximateSchur: number = rowSchur;
+// @ts-expect-error A Schur row uses a zero-based numeric character index.
+heckeCharacters.schurElement('111');
