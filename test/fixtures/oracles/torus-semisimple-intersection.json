@@ -1,0 +1,2446 @@
+{
+  "schema": "torus-semisimple-intersection-v1",
+  "source": {
+    "kind": "independent-finite-torus-permutations",
+    "license": "MIT",
+    "generator": "scripts/generate-torus-intersection-fixtures.ts"
+  },
+  "pointConvention": "Exact rational phases in the GL natural, SL fundamental-weight or PGL simple-root character basis. linearLift is a canonical rational GL/U torus lift before the connected central quotient.",
+  "transportConvention": "Enumerate every natural permutation transporting the torus point to the semisimple point, retain those whose transported Frobenius differs from the selected one by the connected eigenvalue stabilizer, and quotient by that stabilizer. Scalar shifts label distinct component transports. The signed Frobenius permutation is canonical under conjugation by the connected eigenvalue stabilizer.",
+  "torusConvention": "For alpha=epsilon*q, enumerate each Frobenius cycle using exact phases of order |alpha^d-1|. Impose determinant one for SL/SU, or quotient by rational central scalars for PGL/PSU. No Smith, root-datum, Weyl or matching implementation is imported.",
+  "cases": [
+    {
+      "name": "PGL4-F3-split-1111",
+      "constructor": "pgl",
+      "dimension": 4,
+      "fieldSize": 3,
+      "eigenvalues": [
+        "0",
+        "0",
+        "1/2",
+        "1/2"
+      ],
+      "torusWord": [],
+      "semisimpleTransporter": [],
+      "classWord": [],
+      "classIndex": 0,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "ambient": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "torus": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "rational": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "torusOrder": "8",
+      "rationalComponentOrder": "2",
+      "points": [
+        {
+          "coordinates": [
+            "0",
+            "1/2",
+            "0"
+          ],
+          "linearLift": [
+            "0",
+            "0",
+            "1/2",
+            "1/2"
+          ],
+          "transports": [
+            {
+              "shift": "0",
+              "sign": 1,
+              "permutation": [
+                0,
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "shift": "1/2",
+              "sign": 1,
+              "permutation": [
+                0,
+                1,
+                2,
+                3
+              ]
+            }
+          ]
+        },
+        {
+          "coordinates": [
+            "1/2",
+            "0",
+            "1/2"
+          ],
+          "linearLift": [
+            "0",
+            "1/2",
+            "1/2",
+            "0"
+          ],
+          "transports": [
+            {
+              "shift": "0",
+              "sign": 1,
+              "permutation": [
+                0,
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "shift": "1/2",
+              "sign": 1,
+              "permutation": [
+                0,
+                1,
+                2,
+                3
+              ]
+            }
+          ]
+        },
+        {
+          "coordinates": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "linearLift": [
+            "0",
+            "1/2",
+            "0",
+            "1/2"
+          ],
+          "transports": [
+            {
+              "shift": "0",
+              "sign": 1,
+              "permutation": [
+                0,
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "shift": "1/2",
+              "sign": 1,
+              "permutation": [
+                0,
+                1,
+                2,
+                3
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL4-F3-nonsplit-1111",
+      "constructor": "pgl",
+      "dimension": 4,
+      "fieldSize": 3,
+      "eigenvalues": [
+        "0",
+        "0",
+        "1/2",
+        "1/2"
+      ],
+      "torusWord": [],
+      "semisimpleTransporter": [],
+      "classWord": [
+        1,
+        0,
+        2,
+        1
+      ],
+      "classIndex": 1,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "ambient": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "torus": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "rational": {
+        "sign": 1,
+        "permutation": [
+          2,
+          3,
+          0,
+          1
+        ]
+      },
+      "torusOrder": "8",
+      "rationalComponentOrder": "2",
+      "points": []
+    },
+    {
+      "name": "PGL4-F3-split-211",
+      "constructor": "pgl",
+      "dimension": 4,
+      "fieldSize": 3,
+      "eigenvalues": [
+        "0",
+        "0",
+        "1/2",
+        "1/2"
+      ],
+      "torusWord": [
+        0
+      ],
+      "semisimpleTransporter": [],
+      "classWord": [],
+      "classIndex": 0,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "ambient": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "torus": {
+        "sign": 1,
+        "permutation": [
+          1,
+          0,
+          2,
+          3
+        ]
+      },
+      "rational": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "torusOrder": "16",
+      "rationalComponentOrder": "2",
+      "points": [
+        {
+          "coordinates": [
+            "0",
+            "1/2",
+            "0"
+          ],
+          "linearLift": [
+            "0",
+            "0",
+            "1/2",
+            "1/2"
+          ],
+          "transports": [
+            {
+              "shift": "0",
+              "sign": 1,
+              "permutation": [
+                1,
+                0,
+                2,
+                3
+              ]
+            },
+            {
+              "shift": "1/2",
+              "sign": 1,
+              "permutation": [
+                0,
+                1,
+                3,
+                2
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL4-F3-nonsplit-211",
+      "constructor": "pgl",
+      "dimension": 4,
+      "fieldSize": 3,
+      "eigenvalues": [
+        "0",
+        "0",
+        "1/2",
+        "1/2"
+      ],
+      "torusWord": [
+        0
+      ],
+      "semisimpleTransporter": [],
+      "classWord": [
+        1,
+        0,
+        2,
+        1
+      ],
+      "classIndex": 1,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "ambient": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "torus": {
+        "sign": 1,
+        "permutation": [
+          1,
+          0,
+          2,
+          3
+        ]
+      },
+      "rational": {
+        "sign": 1,
+        "permutation": [
+          2,
+          3,
+          0,
+          1
+        ]
+      },
+      "torusOrder": "16",
+      "rationalComponentOrder": "2",
+      "points": []
+    },
+    {
+      "name": "PGL4-F3-split-22",
+      "constructor": "pgl",
+      "dimension": 4,
+      "fieldSize": 3,
+      "eigenvalues": [
+        "0",
+        "0",
+        "1/2",
+        "1/2"
+      ],
+      "torusWord": [
+        0,
+        2
+      ],
+      "semisimpleTransporter": [],
+      "classWord": [],
+      "classIndex": 0,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "ambient": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "torus": {
+        "sign": 1,
+        "permutation": [
+          1,
+          0,
+          3,
+          2
+        ]
+      },
+      "rational": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "torusOrder": "32",
+      "rationalComponentOrder": "2",
+      "points": [
+        {
+          "coordinates": [
+            "0",
+            "1/2",
+            "0"
+          ],
+          "linearLift": [
+            "0",
+            "0",
+            "1/2",
+            "1/2"
+          ],
+          "transports": [
+            {
+              "shift": "0",
+              "sign": 1,
+              "permutation": [
+                1,
+                0,
+                3,
+                2
+              ]
+            },
+            {
+              "shift": "1/2",
+              "sign": 1,
+              "permutation": [
+                1,
+                0,
+                3,
+                2
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL4-F3-nonsplit-22",
+      "constructor": "pgl",
+      "dimension": 4,
+      "fieldSize": 3,
+      "eigenvalues": [
+        "0",
+        "0",
+        "1/2",
+        "1/2"
+      ],
+      "torusWord": [
+        0,
+        2
+      ],
+      "semisimpleTransporter": [],
+      "classWord": [
+        1,
+        0,
+        2,
+        1
+      ],
+      "classIndex": 1,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "ambient": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "torus": {
+        "sign": 1,
+        "permutation": [
+          1,
+          0,
+          3,
+          2
+        ]
+      },
+      "rational": {
+        "sign": 1,
+        "permutation": [
+          2,
+          3,
+          0,
+          1
+        ]
+      },
+      "torusOrder": "32",
+      "rationalComponentOrder": "2",
+      "points": [
+        {
+          "coordinates": [
+            "1/2",
+            "0",
+            "1/2"
+          ],
+          "linearLift": [
+            "1/4",
+            "3/4",
+            "3/4",
+            "1/4"
+          ],
+          "transports": [
+            {
+              "shift": "1/4",
+              "sign": 1,
+              "permutation": [
+                2,
+                3,
+                0,
+                1
+              ]
+            },
+            {
+              "shift": "3/4",
+              "sign": 1,
+              "permutation": [
+                2,
+                3,
+                0,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "coordinates": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "linearLift": [
+            "1/4",
+            "3/4",
+            "1/4",
+            "3/4"
+          ],
+          "transports": [
+            {
+              "shift": "1/4",
+              "sign": 1,
+              "permutation": [
+                2,
+                3,
+                0,
+                1
+              ]
+            },
+            {
+              "shift": "3/4",
+              "sign": 1,
+              "permutation": [
+                2,
+                3,
+                0,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL4-F3-split-31",
+      "constructor": "pgl",
+      "dimension": 4,
+      "fieldSize": 3,
+      "eigenvalues": [
+        "0",
+        "0",
+        "1/2",
+        "1/2"
+      ],
+      "torusWord": [
+        0,
+        1
+      ],
+      "semisimpleTransporter": [],
+      "classWord": [],
+      "classIndex": 0,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "ambient": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "torus": {
+        "sign": 1,
+        "permutation": [
+          2,
+          0,
+          1,
+          3
+        ]
+      },
+      "rational": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "torusOrder": "26",
+      "rationalComponentOrder": "2",
+      "points": []
+    },
+    {
+      "name": "PGL4-F3-nonsplit-31",
+      "constructor": "pgl",
+      "dimension": 4,
+      "fieldSize": 3,
+      "eigenvalues": [
+        "0",
+        "0",
+        "1/2",
+        "1/2"
+      ],
+      "torusWord": [
+        0,
+        1
+      ],
+      "semisimpleTransporter": [],
+      "classWord": [
+        1,
+        0,
+        2,
+        1
+      ],
+      "classIndex": 1,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "ambient": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "torus": {
+        "sign": 1,
+        "permutation": [
+          2,
+          0,
+          1,
+          3
+        ]
+      },
+      "rational": {
+        "sign": 1,
+        "permutation": [
+          2,
+          3,
+          0,
+          1
+        ]
+      },
+      "torusOrder": "26",
+      "rationalComponentOrder": "2",
+      "points": []
+    },
+    {
+      "name": "PGL4-F3-split-4",
+      "constructor": "pgl",
+      "dimension": 4,
+      "fieldSize": 3,
+      "eigenvalues": [
+        "0",
+        "0",
+        "1/2",
+        "1/2"
+      ],
+      "torusWord": [
+        0,
+        1,
+        2
+      ],
+      "semisimpleTransporter": [],
+      "classWord": [],
+      "classIndex": 0,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "ambient": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "torus": {
+        "sign": 1,
+        "permutation": [
+          3,
+          0,
+          1,
+          2
+        ]
+      },
+      "rational": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "torusOrder": "40",
+      "rationalComponentOrder": "2",
+      "points": []
+    },
+    {
+      "name": "PGL4-F3-nonsplit-4",
+      "constructor": "pgl",
+      "dimension": 4,
+      "fieldSize": 3,
+      "eigenvalues": [
+        "0",
+        "0",
+        "1/2",
+        "1/2"
+      ],
+      "torusWord": [
+        0,
+        1,
+        2
+      ],
+      "semisimpleTransporter": [],
+      "classWord": [
+        1,
+        0,
+        2,
+        1
+      ],
+      "classIndex": 1,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "ambient": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "torus": {
+        "sign": 1,
+        "permutation": [
+          3,
+          0,
+          1,
+          2
+        ]
+      },
+      "rational": {
+        "sign": 1,
+        "permutation": [
+          2,
+          3,
+          0,
+          1
+        ]
+      },
+      "torusOrder": "40",
+      "rationalComponentOrder": "2",
+      "points": [
+        {
+          "coordinates": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "linearLift": [
+            "1/4",
+            "3/4",
+            "1/4",
+            "3/4"
+          ],
+          "transports": [
+            {
+              "shift": "1/4",
+              "sign": 1,
+              "permutation": [
+                2,
+                3,
+                1,
+                0
+              ]
+            },
+            {
+              "shift": "3/4",
+              "sign": 1,
+              "permutation": [
+                2,
+                3,
+                1,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL3-F4-component-0-111",
+      "constructor": "pgl",
+      "dimension": 3,
+      "fieldSize": 4,
+      "eigenvalues": [
+        "0",
+        "1/3",
+        "2/3"
+      ],
+      "torusWord": [],
+      "semisimpleTransporter": [],
+      "classWord": [],
+      "classIndex": 0,
+      "coordinates": [
+        "2/3",
+        "2/3"
+      ],
+      "ambient": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2
+        ]
+      },
+      "torus": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2
+        ]
+      },
+      "rational": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2
+        ]
+      },
+      "torusOrder": "9",
+      "rationalComponentOrder": "3",
+      "points": [
+        {
+          "coordinates": [
+            "1/3",
+            "1/3"
+          ],
+          "linearLift": [
+            "0",
+            "2/3",
+            "1/3"
+          ],
+          "transports": [
+            {
+              "shift": "0",
+              "sign": 1,
+              "permutation": [
+                0,
+                1,
+                2
+              ]
+            },
+            {
+              "shift": "1/3",
+              "sign": 1,
+              "permutation": [
+                0,
+                1,
+                2
+              ]
+            },
+            {
+              "shift": "2/3",
+              "sign": 1,
+              "permutation": [
+                0,
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        {
+          "coordinates": [
+            "2/3",
+            "2/3"
+          ],
+          "linearLift": [
+            "0",
+            "1/3",
+            "2/3"
+          ],
+          "transports": [
+            {
+              "shift": "0",
+              "sign": 1,
+              "permutation": [
+                0,
+                1,
+                2
+              ]
+            },
+            {
+              "shift": "1/3",
+              "sign": 1,
+              "permutation": [
+                0,
+                1,
+                2
+              ]
+            },
+            {
+              "shift": "2/3",
+              "sign": 1,
+              "permutation": [
+                0,
+                1,
+                2
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL3-F4-component-1-111",
+      "constructor": "pgl",
+      "dimension": 3,
+      "fieldSize": 4,
+      "eigenvalues": [
+        "0",
+        "1/3",
+        "2/3"
+      ],
+      "torusWord": [],
+      "semisimpleTransporter": [],
+      "classWord": [
+        0,
+        1
+      ],
+      "classIndex": 1,
+      "coordinates": [
+        "2/3",
+        "2/3"
+      ],
+      "ambient": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2
+        ]
+      },
+      "torus": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2
+        ]
+      },
+      "rational": {
+        "sign": 1,
+        "permutation": [
+          2,
+          0,
+          1
+        ]
+      },
+      "torusOrder": "9",
+      "rationalComponentOrder": "3",
+      "points": []
+    },
+    {
+      "name": "PGL3-F4-component-2-111",
+      "constructor": "pgl",
+      "dimension": 3,
+      "fieldSize": 4,
+      "eigenvalues": [
+        "0",
+        "1/3",
+        "2/3"
+      ],
+      "torusWord": [],
+      "semisimpleTransporter": [],
+      "classWord": [
+        1,
+        0
+      ],
+      "classIndex": 2,
+      "coordinates": [
+        "2/3",
+        "2/3"
+      ],
+      "ambient": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2
+        ]
+      },
+      "torus": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2
+        ]
+      },
+      "rational": {
+        "sign": 1,
+        "permutation": [
+          1,
+          2,
+          0
+        ]
+      },
+      "torusOrder": "9",
+      "rationalComponentOrder": "3",
+      "points": []
+    },
+    {
+      "name": "PGL3-F4-component-0-3",
+      "constructor": "pgl",
+      "dimension": 3,
+      "fieldSize": 4,
+      "eigenvalues": [
+        "0",
+        "1/3",
+        "2/3"
+      ],
+      "torusWord": [
+        0,
+        1
+      ],
+      "semisimpleTransporter": [],
+      "classWord": [],
+      "classIndex": 0,
+      "coordinates": [
+        "2/3",
+        "2/3"
+      ],
+      "ambient": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2
+        ]
+      },
+      "torus": {
+        "sign": 1,
+        "permutation": [
+          2,
+          0,
+          1
+        ]
+      },
+      "rational": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2
+        ]
+      },
+      "torusOrder": "21",
+      "rationalComponentOrder": "3",
+      "points": []
+    },
+    {
+      "name": "PGL3-F4-component-1-3",
+      "constructor": "pgl",
+      "dimension": 3,
+      "fieldSize": 4,
+      "eigenvalues": [
+        "0",
+        "1/3",
+        "2/3"
+      ],
+      "torusWord": [
+        0,
+        1
+      ],
+      "semisimpleTransporter": [],
+      "classWord": [
+        0,
+        1
+      ],
+      "classIndex": 1,
+      "coordinates": [
+        "2/3",
+        "2/3"
+      ],
+      "ambient": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2
+        ]
+      },
+      "torus": {
+        "sign": 1,
+        "permutation": [
+          2,
+          0,
+          1
+        ]
+      },
+      "rational": {
+        "sign": 1,
+        "permutation": [
+          2,
+          0,
+          1
+        ]
+      },
+      "torusOrder": "21",
+      "rationalComponentOrder": "3",
+      "points": [
+        {
+          "coordinates": [
+            "2/3",
+            "2/3"
+          ],
+          "linearLift": [
+            "1/9",
+            "4/9",
+            "7/9"
+          ],
+          "transports": [
+            {
+              "shift": "1/9",
+              "sign": 1,
+              "permutation": [
+                2,
+                0,
+                1
+              ]
+            },
+            {
+              "shift": "4/9",
+              "sign": 1,
+              "permutation": [
+                2,
+                0,
+                1
+              ]
+            },
+            {
+              "shift": "7/9",
+              "sign": 1,
+              "permutation": [
+                2,
+                0,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL3-F4-component-2-3",
+      "constructor": "pgl",
+      "dimension": 3,
+      "fieldSize": 4,
+      "eigenvalues": [
+        "0",
+        "1/3",
+        "2/3"
+      ],
+      "torusWord": [
+        0,
+        1
+      ],
+      "semisimpleTransporter": [],
+      "classWord": [
+        1,
+        0
+      ],
+      "classIndex": 2,
+      "coordinates": [
+        "2/3",
+        "2/3"
+      ],
+      "ambient": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2
+        ]
+      },
+      "torus": {
+        "sign": 1,
+        "permutation": [
+          2,
+          0,
+          1
+        ]
+      },
+      "rational": {
+        "sign": 1,
+        "permutation": [
+          1,
+          2,
+          0
+        ]
+      },
+      "torusOrder": "21",
+      "rationalComponentOrder": "3",
+      "points": [
+        {
+          "coordinates": [
+            "1/3",
+            "1/3"
+          ],
+          "linearLift": [
+            "2/9",
+            "8/9",
+            "5/9"
+          ],
+          "transports": [
+            {
+              "shift": "2/9",
+              "sign": 1,
+              "permutation": [
+                1,
+                2,
+                0
+              ]
+            },
+            {
+              "shift": "5/9",
+              "sign": 1,
+              "permutation": [
+                1,
+                2,
+                0
+              ]
+            },
+            {
+              "shift": "8/9",
+              "sign": 1,
+              "permutation": [
+                1,
+                2,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL3-F2-component-descent-21",
+      "constructor": "pgl",
+      "dimension": 3,
+      "fieldSize": 2,
+      "eigenvalues": [
+        "0",
+        "1/3",
+        "2/3"
+      ],
+      "torusWord": [
+        0
+      ],
+      "semisimpleTransporter": [
+        0
+      ],
+      "classWord": [],
+      "classIndex": 0,
+      "coordinates": [
+        "2/3",
+        "2/3"
+      ],
+      "ambient": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2
+        ]
+      },
+      "torus": {
+        "sign": 1,
+        "permutation": [
+          1,
+          0,
+          2
+        ]
+      },
+      "rational": {
+        "sign": 1,
+        "permutation": [
+          1,
+          0,
+          2
+        ]
+      },
+      "torusOrder": "3",
+      "rationalComponentOrder": "1",
+      "points": [
+        {
+          "coordinates": [
+            "1/3",
+            "1/3"
+          ],
+          "linearLift": [
+            "2/3",
+            "1/3",
+            "0"
+          ],
+          "transports": [
+            {
+              "shift": "1/3",
+              "sign": 1,
+              "permutation": [
+                1,
+                0,
+                2
+              ]
+            }
+          ]
+        },
+        {
+          "coordinates": [
+            "2/3",
+            "2/3"
+          ],
+          "linearLift": [
+            "1/3",
+            "2/3",
+            "0"
+          ],
+          "transports": [
+            {
+              "shift": "1/3",
+              "sign": 1,
+              "permutation": [
+                1,
+                0,
+                2
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "GL3-F3-double-eigenspace-111",
+      "constructor": "gl",
+      "dimension": 3,
+      "fieldSize": 3,
+      "eigenvalues": [
+        "0",
+        "0",
+        "1/2"
+      ],
+      "torusWord": [],
+      "semisimpleTransporter": [],
+      "classWord": [],
+      "classIndex": 0,
+      "coordinates": [
+        "0",
+        "0",
+        "1/2"
+      ],
+      "ambient": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2
+        ]
+      },
+      "torus": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2
+        ]
+      },
+      "rational": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2
+        ]
+      },
+      "torusOrder": "8",
+      "rationalComponentOrder": "1",
+      "points": [
+        {
+          "coordinates": [
+            "0",
+            "0",
+            "1/2"
+          ],
+          "linearLift": [
+            "0",
+            "0",
+            "1/2"
+          ],
+          "transports": [
+            {
+              "shift": "0",
+              "sign": 1,
+              "permutation": [
+                0,
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        {
+          "coordinates": [
+            "0",
+            "1/2",
+            "0"
+          ],
+          "linearLift": [
+            "0",
+            "1/2",
+            "0"
+          ],
+          "transports": [
+            {
+              "shift": "0",
+              "sign": 1,
+              "permutation": [
+                0,
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        {
+          "coordinates": [
+            "1/2",
+            "0",
+            "0"
+          ],
+          "linearLift": [
+            "1/2",
+            "0",
+            "0"
+          ],
+          "transports": [
+            {
+              "shift": "0",
+              "sign": 1,
+              "permutation": [
+                0,
+                1,
+                2
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "GL3-F3-double-eigenspace-21",
+      "constructor": "gl",
+      "dimension": 3,
+      "fieldSize": 3,
+      "eigenvalues": [
+        "0",
+        "0",
+        "1/2"
+      ],
+      "torusWord": [
+        0
+      ],
+      "semisimpleTransporter": [],
+      "classWord": [],
+      "classIndex": 0,
+      "coordinates": [
+        "0",
+        "0",
+        "1/2"
+      ],
+      "ambient": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2
+        ]
+      },
+      "torus": {
+        "sign": 1,
+        "permutation": [
+          1,
+          0,
+          2
+        ]
+      },
+      "rational": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2
+        ]
+      },
+      "torusOrder": "16",
+      "rationalComponentOrder": "1",
+      "points": [
+        {
+          "coordinates": [
+            "0",
+            "0",
+            "1/2"
+          ],
+          "linearLift": [
+            "0",
+            "0",
+            "1/2"
+          ],
+          "transports": [
+            {
+              "shift": "0",
+              "sign": 1,
+              "permutation": [
+                1,
+                0,
+                2
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "GL3-F3-double-eigenspace-3",
+      "constructor": "gl",
+      "dimension": 3,
+      "fieldSize": 3,
+      "eigenvalues": [
+        "0",
+        "0",
+        "1/2"
+      ],
+      "torusWord": [
+        0,
+        1
+      ],
+      "semisimpleTransporter": [],
+      "classWord": [],
+      "classIndex": 0,
+      "coordinates": [
+        "0",
+        "0",
+        "1/2"
+      ],
+      "ambient": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2
+        ]
+      },
+      "torus": {
+        "sign": 1,
+        "permutation": [
+          2,
+          0,
+          1
+        ]
+      },
+      "rational": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2
+        ]
+      },
+      "torusOrder": "26",
+      "rationalComponentOrder": "1",
+      "points": []
+    },
+    {
+      "name": "GL4-F3-quadratic-211",
+      "constructor": "gl",
+      "dimension": 4,
+      "fieldSize": 3,
+      "eigenvalues": [
+        "1/4",
+        "1/4",
+        "3/4",
+        "3/4"
+      ],
+      "torusWord": [
+        0
+      ],
+      "semisimpleTransporter": [
+        1,
+        0,
+        2,
+        1
+      ],
+      "classWord": [],
+      "classIndex": 0,
+      "coordinates": [
+        "1/4",
+        "1/4",
+        "3/4",
+        "3/4"
+      ],
+      "ambient": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "torus": {
+        "sign": 1,
+        "permutation": [
+          1,
+          0,
+          2,
+          3
+        ]
+      },
+      "rational": {
+        "sign": 1,
+        "permutation": [
+          2,
+          3,
+          0,
+          1
+        ]
+      },
+      "torusOrder": "32",
+      "rationalComponentOrder": "1",
+      "points": []
+    },
+    {
+      "name": "GL4-F3-quadratic-22",
+      "constructor": "gl",
+      "dimension": 4,
+      "fieldSize": 3,
+      "eigenvalues": [
+        "1/4",
+        "1/4",
+        "3/4",
+        "3/4"
+      ],
+      "torusWord": [
+        0,
+        2
+      ],
+      "semisimpleTransporter": [
+        1,
+        0,
+        2,
+        1
+      ],
+      "classWord": [],
+      "classIndex": 0,
+      "coordinates": [
+        "1/4",
+        "1/4",
+        "3/4",
+        "3/4"
+      ],
+      "ambient": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "torus": {
+        "sign": 1,
+        "permutation": [
+          1,
+          0,
+          3,
+          2
+        ]
+      },
+      "rational": {
+        "sign": 1,
+        "permutation": [
+          2,
+          3,
+          0,
+          1
+        ]
+      },
+      "torusOrder": "64",
+      "rationalComponentOrder": "1",
+      "points": [
+        {
+          "coordinates": [
+            "1/4",
+            "3/4",
+            "1/4",
+            "3/4"
+          ],
+          "linearLift": [
+            "1/4",
+            "3/4",
+            "1/4",
+            "3/4"
+          ],
+          "transports": [
+            {
+              "shift": "0",
+              "sign": 1,
+              "permutation": [
+                2,
+                3,
+                0,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "coordinates": [
+            "1/4",
+            "3/4",
+            "3/4",
+            "1/4"
+          ],
+          "linearLift": [
+            "1/4",
+            "3/4",
+            "3/4",
+            "1/4"
+          ],
+          "transports": [
+            {
+              "shift": "0",
+              "sign": 1,
+              "permutation": [
+                2,
+                3,
+                0,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "coordinates": [
+            "3/4",
+            "1/4",
+            "1/4",
+            "3/4"
+          ],
+          "linearLift": [
+            "3/4",
+            "1/4",
+            "1/4",
+            "3/4"
+          ],
+          "transports": [
+            {
+              "shift": "0",
+              "sign": 1,
+              "permutation": [
+                2,
+                3,
+                0,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "coordinates": [
+            "3/4",
+            "1/4",
+            "3/4",
+            "1/4"
+          ],
+          "linearLift": [
+            "3/4",
+            "1/4",
+            "3/4",
+            "1/4"
+          ],
+          "transports": [
+            {
+              "shift": "0",
+              "sign": 1,
+              "permutation": [
+                2,
+                3,
+                0,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "GL4-F3-quadratic-4",
+      "constructor": "gl",
+      "dimension": 4,
+      "fieldSize": 3,
+      "eigenvalues": [
+        "1/4",
+        "1/4",
+        "3/4",
+        "3/4"
+      ],
+      "torusWord": [
+        0,
+        1,
+        2
+      ],
+      "semisimpleTransporter": [
+        1,
+        0,
+        2,
+        1
+      ],
+      "classWord": [],
+      "classIndex": 0,
+      "coordinates": [
+        "1/4",
+        "1/4",
+        "3/4",
+        "3/4"
+      ],
+      "ambient": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "torus": {
+        "sign": 1,
+        "permutation": [
+          3,
+          0,
+          1,
+          2
+        ]
+      },
+      "rational": {
+        "sign": 1,
+        "permutation": [
+          2,
+          3,
+          0,
+          1
+        ]
+      },
+      "torusOrder": "80",
+      "rationalComponentOrder": "1",
+      "points": [
+        {
+          "coordinates": [
+            "1/4",
+            "3/4",
+            "1/4",
+            "3/4"
+          ],
+          "linearLift": [
+            "1/4",
+            "3/4",
+            "1/4",
+            "3/4"
+          ],
+          "transports": [
+            {
+              "shift": "0",
+              "sign": 1,
+              "permutation": [
+                2,
+                3,
+                1,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "coordinates": [
+            "3/4",
+            "1/4",
+            "3/4",
+            "1/4"
+          ],
+          "linearLift": [
+            "3/4",
+            "1/4",
+            "3/4",
+            "1/4"
+          ],
+          "transports": [
+            {
+              "shift": "0",
+              "sign": 1,
+              "permutation": [
+                2,
+                3,
+                1,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "U2-F2-parent-torus",
+      "constructor": "u",
+      "dimension": 2,
+      "fieldSize": 2,
+      "eigenvalues": [
+        "0",
+        "1/3"
+      ],
+      "torusWord": [],
+      "semisimpleTransporter": [
+        0
+      ],
+      "classWord": [],
+      "classIndex": 0,
+      "coordinates": [
+        "0",
+        "1/3"
+      ],
+      "ambient": {
+        "sign": -1,
+        "permutation": [
+          1,
+          0
+        ]
+      },
+      "torus": {
+        "sign": -1,
+        "permutation": [
+          1,
+          0
+        ]
+      },
+      "rational": {
+        "sign": -1,
+        "permutation": [
+          0,
+          1
+        ]
+      },
+      "torusOrder": "3",
+      "rationalComponentOrder": "1",
+      "points": []
+    },
+    {
+      "name": "U2-F2-split-absolute-torus",
+      "constructor": "u",
+      "dimension": 2,
+      "fieldSize": 2,
+      "eigenvalues": [
+        "0",
+        "1/3"
+      ],
+      "torusWord": [
+        0
+      ],
+      "semisimpleTransporter": [
+        0
+      ],
+      "classWord": [],
+      "classIndex": 0,
+      "coordinates": [
+        "0",
+        "1/3"
+      ],
+      "ambient": {
+        "sign": -1,
+        "permutation": [
+          1,
+          0
+        ]
+      },
+      "torus": {
+        "sign": -1,
+        "permutation": [
+          0,
+          1
+        ]
+      },
+      "rational": {
+        "sign": -1,
+        "permutation": [
+          0,
+          1
+        ]
+      },
+      "torusOrder": "9",
+      "rationalComponentOrder": "1",
+      "points": [
+        {
+          "coordinates": [
+            "0",
+            "1/3"
+          ],
+          "linearLift": [
+            "0",
+            "1/3"
+          ],
+          "transports": [
+            {
+              "shift": "0",
+              "sign": -1,
+              "permutation": [
+                0,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "coordinates": [
+            "1/3",
+            "0"
+          ],
+          "linearLift": [
+            "1/3",
+            "0"
+          ],
+          "transports": [
+            {
+              "shift": "0",
+              "sign": -1,
+              "permutation": [
+                0,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SL2-F3-central-split",
+      "constructor": "sl",
+      "dimension": 2,
+      "fieldSize": 3,
+      "eigenvalues": [
+        "1/2",
+        "1/2"
+      ],
+      "torusWord": [],
+      "semisimpleTransporter": [],
+      "classWord": [],
+      "classIndex": 0,
+      "coordinates": [
+        "1/2"
+      ],
+      "ambient": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1
+        ]
+      },
+      "torus": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1
+        ]
+      },
+      "rational": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1
+        ]
+      },
+      "torusOrder": "2",
+      "rationalComponentOrder": "1",
+      "points": [
+        {
+          "coordinates": [
+            "1/2"
+          ],
+          "linearLift": [
+            "1/2",
+            "1/2"
+          ],
+          "transports": [
+            {
+              "shift": "0",
+              "sign": 1,
+              "permutation": [
+                0,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SL2-F3-central-nonsplit",
+      "constructor": "sl",
+      "dimension": 2,
+      "fieldSize": 3,
+      "eigenvalues": [
+        "1/2",
+        "1/2"
+      ],
+      "torusWord": [
+        0
+      ],
+      "semisimpleTransporter": [],
+      "classWord": [],
+      "classIndex": 0,
+      "coordinates": [
+        "1/2"
+      ],
+      "ambient": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1
+        ]
+      },
+      "torus": {
+        "sign": 1,
+        "permutation": [
+          1,
+          0
+        ]
+      },
+      "rational": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1
+        ]
+      },
+      "torusOrder": "4",
+      "rationalComponentOrder": "1",
+      "points": [
+        {
+          "coordinates": [
+            "1/2"
+          ],
+          "linearLift": [
+            "1/2",
+            "1/2"
+          ],
+          "transports": [
+            {
+              "shift": "0",
+              "sign": 1,
+              "permutation": [
+                1,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "GL1-F3-central",
+      "constructor": "gl",
+      "dimension": 1,
+      "fieldSize": 3,
+      "eigenvalues": [
+        "1/2"
+      ],
+      "torusWord": [],
+      "semisimpleTransporter": [],
+      "classWord": [],
+      "classIndex": 0,
+      "coordinates": [
+        "1/2"
+      ],
+      "ambient": {
+        "sign": 1,
+        "permutation": [
+          0
+        ]
+      },
+      "torus": {
+        "sign": 1,
+        "permutation": [
+          0
+        ]
+      },
+      "rational": {
+        "sign": 1,
+        "permutation": [
+          0
+        ]
+      },
+      "torusOrder": "2",
+      "rationalComponentOrder": "1",
+      "points": [
+        {
+          "coordinates": [
+            "1/2"
+          ],
+          "linearLift": [
+            "1/2"
+          ],
+          "transports": [
+            {
+              "shift": "0",
+              "sign": 1,
+              "permutation": [
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "U1-F2-central",
+      "constructor": "u",
+      "dimension": 1,
+      "fieldSize": 2,
+      "eigenvalues": [
+        "1/3"
+      ],
+      "torusWord": [],
+      "semisimpleTransporter": [],
+      "classWord": [],
+      "classIndex": 0,
+      "coordinates": [
+        "1/3"
+      ],
+      "ambient": {
+        "sign": -1,
+        "permutation": [
+          0
+        ]
+      },
+      "torus": {
+        "sign": -1,
+        "permutation": [
+          0
+        ]
+      },
+      "rational": {
+        "sign": -1,
+        "permutation": [
+          0
+        ]
+      },
+      "torusOrder": "3",
+      "rationalComponentOrder": "1",
+      "points": [
+        {
+          "coordinates": [
+            "1/3"
+          ],
+          "linearLift": [
+            "1/3"
+          ],
+          "transports": [
+            {
+              "shift": "0",
+              "sign": -1,
+              "permutation": [
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "GL5-F3-two-eigenspaces-32",
+      "constructor": "gl",
+      "dimension": 5,
+      "fieldSize": 3,
+      "eigenvalues": [
+        "0",
+        "0",
+        "0",
+        "1/2",
+        "1/2"
+      ],
+      "torusWord": [
+        0,
+        1,
+        3
+      ],
+      "semisimpleTransporter": [],
+      "classWord": [],
+      "classIndex": 0,
+      "coordinates": [
+        "0",
+        "0",
+        "0",
+        "1/2",
+        "1/2"
+      ],
+      "ambient": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "torus": {
+        "sign": 1,
+        "permutation": [
+          2,
+          0,
+          1,
+          4,
+          3
+        ]
+      },
+      "rational": {
+        "sign": 1,
+        "permutation": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "torusOrder": "208",
+      "rationalComponentOrder": "1",
+      "points": [
+        {
+          "coordinates": [
+            "0",
+            "0",
+            "0",
+            "1/2",
+            "1/2"
+          ],
+          "linearLift": [
+            "0",
+            "0",
+            "0",
+            "1/2",
+            "1/2"
+          ],
+          "transports": [
+            {
+              "shift": "0",
+              "sign": 1,
+              "permutation": [
+                1,
+                2,
+                0,
+                4,
+                3
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

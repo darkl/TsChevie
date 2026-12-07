@@ -7002,6 +7002,36 @@ export type SubspetsFixture = {
   sourceFiles: Array<{ path: string; sha256: string }>;
 };
 
+export type TorusSemisimpleIntersectionFixture = {
+  cases: Array<{
+    ambient: { permutation: Array<number>; sign: number };
+    classIndex: number;
+    classWord: Array<number>;
+    constructor: string;
+    coordinates: Array<string>;
+    dimension: number;
+    eigenvalues: Array<string>;
+    fieldSize: number;
+    name: string;
+    points: Array<{
+      coordinates: Array<string>;
+      linearLift: Array<string>;
+      transports: Array<{ permutation: Array<number>; shift: string; sign: number }>;
+    }>;
+    rational: { permutation: Array<number>; sign: number };
+    rationalComponentOrder: string;
+    semisimpleTransporter: Array<number>;
+    torus: { permutation: Array<number>; sign: number };
+    torusOrder: string;
+    torusWord: Array<number>;
+  }>;
+  pointConvention: string;
+  schema: 'torus-semisimple-intersection-v1';
+  source: { generator: string; kind: 'independent-finite-torus-permutations'; license: string };
+  torusConvention: string;
+  transportConvention: string;
+};
+
 export type TorusTablesFixture = {
   cases: Array<{
     characteristic: number;
@@ -12031,6 +12061,7 @@ export interface OracleFixtureMap {
   'split-so-four.json': SplitSoFourFixture;
   'split-so-values.json': SplitSoValuesFixture;
   'subspets.json': SubspetsFixture;
+  'torus-semisimple-intersection.json': TorusSemisimpleIntersectionFixture;
   'torus-tables.json': TorusTablesFixture;
   'triality-values.json': TrialityValuesFixture;
   'twisted-d-elliptic.json': TwistedDEllipticFixture;
