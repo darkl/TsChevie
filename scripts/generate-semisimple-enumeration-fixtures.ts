@@ -2,7 +2,10 @@
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { primitiveField } from '../test/fixtures/finite-field/FiniteField.ts';
-import { matrixSemisimpleClasses } from '../test/fixtures/finite-field/MatrixClasses.ts';
+import {
+  matrixSemisimpleClasses,
+  type MatrixGroupOptions,
+} from '../test/fixtures/finite-field/MatrixClasses.ts';
 import {
   polynomialSemisimpleClasses,
   spectralClass,
@@ -11,11 +14,20 @@ import {
 
 type Constructor = 'gl' | 'sl' | 'pgl' | 'u' | 'su' | 'psu';
 
+interface OracleRootFrame {
+  readonly rank: number;
+  readonly simpleRoots: number[][];
+  readonly simpleCoroots: number[][];
+  readonly ambientFrobenius: number[][];
+  readonly form: MatrixForm;
+  readonly unitary: boolean;
+}
+
 function identity(n: number): number[][] {
   return Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => Number(i === j)));
 }
 
-function rootFrame(name: Constructor, n: number) {
+function rootFrame(name: Constructor, n: number): OracleRootFrame {
   const unitary = name === 'u' || name === 'su' || name === 'psu';
   let form: MatrixForm = 'general';
   if (name === 'sl' || name === 'su') {
@@ -46,8 +58,8 @@ function rootFrame(name: Constructor, n: number) {
     }),
   );
   let rank = n;
-  let simpleRoots = differences;
-  let simpleCoroots = differences;
+  let simpleRoots: number[][] = differences;
+  let simpleCoroots: number[][] = differences;
   if (form === 'special') {
     rank = n - 1;
     simpleRoots = cartan;
@@ -75,7 +87,7 @@ function record(
   baseDegree: number,
   splittingDegree: number,
   expectedClasses: number,
-  polynomialMethod = false,
+  polynomialMethod: boolean = false,
 ) {
   const frame = rootFrame(name, dimension);
   const base = primitiveField(prime, baseDegree);
@@ -88,16 +100,15 @@ function record(
     data = polynomialSemisimpleClasses(base, dimension, frame.form === 'projective');
     method = 'semisimple-polynomial-classes';
   } else {
-    let unitaryPower: number | undefined;
-    if (frame.unitary) {
-      unitaryPower = q;
-    }
-    data = matrixSemisimpleClasses(base, {
+    let groupOptions: MatrixGroupOptions = {
       dimension,
       projective: frame.form === 'projective',
       determinantOne: frame.form === 'special',
-      unitaryPower,
-    });
+    };
+    if (frame.unitary) {
+      groupOptions = { ...groupOptions, unitaryPower: q };
+    }
+    data = matrixSemisimpleClasses(base, groupOptions);
   }
   let frobeniusPower = q;
   if (frame.unitary) {

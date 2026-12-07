@@ -311,6 +311,74 @@ include native CHEVIE component actions and independent finite-field
 PGL₃ matrices. The [coverage inventory](coverage.md#implemented-and-verified)
 tracks the ordinary-coset scope, class enumeration and mixed-class work separately.
 
+## Enumerating semisimple classes at a finite field
+
+`semisimpleClasses(ambient, q)` enumerates all rational semisimple classes
+for an ordinary finite crystallographic datum or Frobenius coset. It keeps
+stable geometric orbits and their rational component labels separately:
+
+```js
+import { rootdatum, semisimpleClasses } from 'tschevie/rootdata';
+
+const classes = semisimpleClasses(rootdatum('pgl', 2), 3);
+console.log(classes.geometricClasses.length, classes.classes.length);
+const involutions = classes.classes.filter((cl) => cl.element.order === 2n);
+console.log(
+  involutions
+    .map((cl) => cl.rationalClass.centralizerOrder)
+    .sort()
+    .join(', '),
+);
+```
+
+```text
+3 4
+4, 8
+```
+
+The two involutions are rationally distinct inside one geometric orbit.
+A catalog entry exposes its `index`, `geometricIndex`, unique `label`, common
+geometric `element`, and `rationalClass`. The latter contains the component
+cocycle, full connected-centralizer Frobenius and exact order polynomials
+from `rationalSemisimpleClasses`. This describes the rational class through
+descent data; the torus point represents its geometric orbit.
+
+Each geometric representative minimizes the JSON serialization of its
+normalized exact coordinates over its Weyl orbit. Geometric records use
+that key order; component labels retain their ambient-word shortlex order.
+A complete rational `label` is the JSON pair `[coordinates, componentWord]`,
+so equal centralizer types and orders still retain separate labels.
+Labels use the caller's lattice coordinates and root frame.
+
+The `tori` array contains every rational maximal-torus form from `twistings`
+in its existing order. Each record gives the embedded `coset`, finite
+rational `order`, and nontrivial cyclic Smith `invariants`. The algorithm
+forms M=qF−I in the full character basis. If UMV=D, its fixed torus points
+are V D⁻¹a modulo Y with 0≤aᵢ<Dᵢᵢ. All of this arithmetic uses bigint,
+including a sheared qF−I whose entries exceed the safe numeric range.
+
+Every semisimple rational class meets a rational maximal torus. The algorithm
+enumerates these torus lattices, removes overlap by exact Weyl-orbit identity,
+and applies component descent once per stable geometric orbit. Connected
+centralizers retain the original embedded lattice and full Frobenius,
+including central actions, coupled isogenies and cycles of equal components.
+
+Three positive safe-integer limits bound a complete computation:
+
+| Option              | Meaning                                                           | Default |
+| ------------------- | ----------------------------------------------------------------- | ------- |
+| `maximumElements`   | Ambient Weyl-group order and each point-orbit size                | 100,000 |
+| `maximumPoints`     | Sum of the rational torus orders, including overlap between forms | 100,000 |
+| `maximumCandidates` | Finite alcove/component candidates in each rational splitting     | 100,000 |
+
+The total torus order is checked before generating points. Exceeding a
+limit raises `RangeError`; a returned catalog is complete. Field sizes
+use the same prime-power safe-integer range as given-orbit splitting.
+The [coverage inventory](coverage.md#implemented-and-verified) separates
+ordinary-coset verification from exceptional Frobenius isogenies and mixed classes.
+[Independent fixtures](oracles.md#finite-field-semisimple-enumeration)
+check complete class identities, including disconnected centralizers.
+
 ## Frobenius conventions
 
 `RootDatumCoset` stores a root datum W and the **unscaled finite-order part**

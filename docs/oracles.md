@@ -81,6 +81,45 @@ Routine and installed-package tests read both committed fixtures without
 Julia. Additional controls check u w F(u)⁻¹ transport, full integral basis
 shears, input validation and the PGL₁₁ case with enumeration methods disabled.
 
+## Finite-field semisimple enumeration
+
+`semisimple-enumeration.json` contains 13 independent finite-field cases,
+with all 88 rational semisimple classes. Small GL/SL/PGL and U/SU/adjoint
+unitary groups are enumerated as actual matrices over the recorded finite
+fields. Conjugation orbits determine full centralizers; prime-to-p element
+orders select the semisimple classes. Projective unitary fixtures take U₂(q)
+modulo its full rational scalar center, matching the adjoint datum's F-points.
+
+GL₄(2) and PGL₃(4) use the independent characteristic-polynomial classification.
+A monic nonzero-constant polynomial determines one semisimple GL class;
+its irreducible degree/multiplicity factors give the centralizer products
+GLₘ(qᵈ). Projective scalar-polynomial orbits give rational PGL classes, with
+the scalar stabilizer included in the full centralizer. Thus the three
+X³−c cases in PGL₃(4) retain distinct identities even when orders agree.
+
+Primitive polynomial bases and splitting-field generators are recorded.
+Factoring each characteristic polynomial there gives exact eigenvalue
+phases and the full inverse Frobenius permutation on characters. Unitary
+records use negative-q eigenvalue Frobenius. Tests identify classes by
+these phases and Frobenius matrices before comparing orders, then require
+a bijection with the entire returned list. The exchanged SL₂ control
+transports the exact SL₂(9) matrix classes to q=3 with factor-swapping Frobenius.
+
+Generate explicitly, independently of the runtime:
+
+```sh
+npm run fixtures:semisimple-enumeration
+```
+
+Normal and installed-package tests read the committed fixture. Supplemental
+checks use the odd-order cycle types of Sp₄(2)≅S₆ and the five SL₄(3) torus
+Smith structures in the public
+[CHEVIE semisimple guide](https://jmichel7.github.io/Chevie.jl/stable/semisimple/#Chevie.Semisimple.structure_rational_points_connected_centre).
+Four selected pinned native splitting fixtures also compare every centralizer
+order coefficient after orbit identification: PGL₄(3), SO₄(3), D₄(3), and the
+identity orbit in triality D₄(2). Native and independent fixture provenance
+remain separate.
+
 ## Reflection subcosets
 
 `subspets.json` records 13 complete native reflection-subcoset constructions at

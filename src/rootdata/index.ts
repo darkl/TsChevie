@@ -43,3 +43,10 @@ export type {
   RationalSemisimpleClass,
   RationalSemisimpleOptions,
 } from './semisimple/RationalSemisimpleTypes.js';
+
+export { SemisimpleClasses, semisimpleClasses } from './semisimple/SemisimpleClasses.js';
+export type {
+  SemisimpleClassesOptions,
+  RationalSemisimpleTorus,
+  SemisimpleClass,
+} from './semisimple/SemisimpleClassesTypes.js';

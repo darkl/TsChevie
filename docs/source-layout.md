@@ -31,6 +31,12 @@ and full-lattice determinants. `algebra/CharacteristicPolynomial.ts` shares
 the exact Newton-trace kernel with the Ree character determinants, and
 `algebra/FiniteField.ts` supplies common prime-power validation.
 
+`SemisimpleClasses.ts` assembles complete finite-field catalogs from
+`twistings`, exact Weyl-orbit deduplication and the existing rational descent.
+`RationalTorusPoints.ts` computes the qF−I Smith kernel in the full ambient
+lattice and enumerates residue tuples after the total point budget is checked.
+`SemisimpleClassesTypes.ts` keeps the public torus, rational-label and limit types.
+
 `rootdata/RootDatumConstructors.ts` keeps the public overloads, argument checks,
 torus facade and `supportedRootData`. `SplitRootData.ts` owns the integral split
 constructions and shared dimension/torus helpers. `TwistedRootData.ts` equips

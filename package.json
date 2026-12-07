@@ -178,7 +178,8 @@
     "fixtures:twistings": "node scripts/generate-twistings-fixtures.ts",
     "fixtures:semisimple": "node scripts/generate-semisimple-fixtures.ts",
     "fixtures:semisimple-rational": "node scripts/generate-semisimple-rational-fixtures.ts",
-    "fixtures:semisimple-pgl3": "node scripts/generate-semisimple-pgl3-fixtures.ts"
+    "fixtures:semisimple-pgl3": "node scripts/generate-semisimple-pgl3-fixtures.ts",
+    "fixtures:semisimple-enumeration": "node scripts/generate-semisimple-enumeration-fixtures.ts"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

@@ -50,6 +50,14 @@ with explicit companion matrices, Galois actions and unit counts. See
 [oracle methodology](oracles.md#rational-semisimple-splitting) for both
 provenance records and exact regeneration commands.
 
+Finite-field semisimple enumeration reuses the rational maximal-torus
+forms, integral Smith transformations and given-orbit descent. Its separate
+oracles are original finite-field matrix-conjugacy and characteristic-polynomial
+calculations, with recorded primitive field bases and exact spectral identities.
+They include full scalar stabilizers in projective centralizers. See the
+[enumeration oracle guide](oracles.md#finite-field-semisimple-enumeration)
+for the independent construction and public CHEVIE torus-structure control.
+
 Embedded reflection subcosets follow `src/Cosets.jl` and the positive-subsystem
 conventions of `src/Weyl.jl` at the public MIT
 [Chevie.jl pin](https://github.com/darkl/Chevie.jl/tree/a0a6890387c924be4e12cf6857c9ede87456be10).

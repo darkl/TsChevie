@@ -728,3 +728,21 @@ const invalidF4Character: import('tschevie').HeckeF4CharacterParameter = {
   degree: 3,
   bInvariant: 0,
 };
+
+const semisimpleOptions: import('tschevie/rootdata').SemisimpleClassesOptions = {
+  maximumPoints: 1000,
+};
+const semisimpleCatalog: import('tschevie/rootdata').SemisimpleClasses = (
+  await import('tschevie')
+).semisimpleClasses(rootdatum('pgl', 2), 3, semisimpleOptions);
+const semisimpleClass: import('tschevie').SemisimpleClass = semisimpleCatalog.classes[0];
+const semisimpleTorus: import('tschevie/rootdata').RationalSemisimpleTorus =
+  semisimpleCatalog.tori[0];
+const semisimpleOrder: bigint = semisimpleClass.rationalClass.centralizerOrder;
+const semisimpleCyclicFactors: readonly bigint[] = semisimpleTorus.invariants;
+// @ts-expect-error The complete rational class list is immutable.
+semisimpleCatalog.classes.push(semisimpleClass);
+// @ts-expect-error Torus Smith factors are exact immutable bigints.
+semisimpleTorus.invariants.push(2n);
+// @ts-expect-error Ordinary cosets and Ree Frobenius isogenies have distinct input types.
+(await import('tschevie/rootdata')).semisimpleClasses(ree, 2);

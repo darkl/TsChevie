@@ -47,10 +47,10 @@ function floorDiv(a: bigint, b: bigint): bigint {
  * Return integer unimodular U,V and diagonal D with U*A*V=D.
  * Diagonal entries are positive and divide the following entries. Track every row/column
  * operation in U/V: their full bases are needed for integral kernels and isogeny changes.
- * All intermediate operations use bigint; columns retains the width of an empty matrix.
+ * Input entries and all intermediate operations may use bigint; columns retains the width of an empty matrix.
  */
 export function smithNormalForm(
-  matrix: Matrix,
+  matrix: IntegralMatrix,
   columns: number = matrix[0]?.length ?? 0,
 ): { diagonal: BigMatrix; left: BigMatrix; right: BigMatrix; rank: number } {
   validateMatrix(matrix, columns);

@@ -17,7 +17,7 @@ Each entry point includes TypeScript declarations and editor documentation.
 | -------------------- | --------------------------------------------------------------------------------------------- |
 | `tschevie`           | Complete public API                                                                           |
 | `tschevie/coxeter`   | `Coxeter`, `allwords`, `bruhat`: roots, words and Bruhat order                                |
-| `tschevie/rootdata`  | `rootdatum`, `ss`, `rationalSemisimpleClasses`: lattices, semisimple classes and Frobenius    |
+| `tschevie/rootdata`  | `rootdatum`, `ss`, `semisimpleClasses`: lattices, semisimple classes and Frobenius            |
 | `tschevie/hecke`     | Exact `HeckeAlgebra` arithmetic, C′ bases, cells, character tables and Schur elements         |
 | `tschevie/unipotent` | Class and character records, Green/value/ICC tables, Deligne–Lusztig characters and Levi maps |
 

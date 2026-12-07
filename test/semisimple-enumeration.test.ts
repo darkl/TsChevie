@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as api from '../src/index.js';
+import { canonicalPolynomial } from './fixtures/canonical.ts';
+import { semisimpleRationalFixture } from './fixtures/verify-semisimple-rational.ts';
 import {
   semisimpleEnumerationFixture,
   verifySemisimpleEnumerationCase,
@@ -131,6 +133,11 @@ describe('finite-field semisimple class enumeration', () => {
     );
   });
 
+  it('keeps exceptional isogenies outside the ordinary Frobenius input boundary', () => {
+    // @ts-expect-error Ree uses a separate Frobenius-isogeny type.
+    expect(() => api.semisimpleClasses(api.rootdatum('2F4'), 2)).toThrow(/ordinary root-datum/);
+  });
+
   it('checks finite-field and enumeration budgets without returning partial catalogs', () => {
     const W = api.rootdatum('pgl', 2);
     for (const q of [0, 1, 6, 2.5, Number.MAX_SAFE_INTEGER + 1]) {
@@ -147,4 +154,29 @@ describe('finite-field semisimple class enumeration', () => {
     );
     expect(api.semisimpleClasses(W, 3, { maximumPoints: 6 }).classes).toHaveLength(4);
   });
+});
+
+describe('enumerated classes retain pinned native centralizer coefficients', () => {
+  const names = new Set(['PGL4-F3', 'SO4-F3', 'D4-F3', '3D4-identity-F2']);
+  for (const c of semisimpleRationalFixture().cases.filter((item) => names.has(item.name))) {
+    it(`retains every ${c.name} rational form and exact order polynomial`, () => {
+      const W = new api.RootDatum(c.simpleRoots, c.simpleCoroots, { rank: c.rank });
+      const ambient = new api.RootDatumCoset(W, c.ambientFrobenius);
+      const coordinates = c.coordinates.map((x) => {
+        const [n, d = '1'] = x.split('/');
+        return new api.Rational(BigInt(n), BigInt(d));
+      });
+      const members = api.orbit(W, api.ss(W, coordinates));
+      const result = api.semisimpleClasses(ambient, c.fieldSize);
+      const geometric = result.geometricClasses.filter((cl) =>
+        members.some((s) => s.equals(cl.element)),
+      );
+      expect(geometric).toHaveLength(1);
+      const actual = geometric[0].classes
+        .map((cl) => JSON.stringify(canonicalPolynomial(cl.centralizerOrderPolynomial)))
+        .sort();
+      const expected = c.classes.map((cl) => JSON.stringify(cl.centralizerOrderPolynomial)).sort();
+      expect(actual).toEqual(expected);
+    });
+  }
 });
