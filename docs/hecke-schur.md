@@ -1,7 +1,7 @@
 # Schur elements
 
 `schurElements(H)` returns exact Schur elements for the standard symmetrizing
-trace of a type-A, type-B/C, type-D or G₂ Hecke algebra. The same data are available as
+trace of a type-A, type-B/C, type-D, G₂ or F₄ Hecke algebra. The same data are available as
 `heckeCharacterTable(H).schurElements`; `table.schurElement(row)` computes one
 row independently. All three follow the character table's `rowParameters` and `rowLabels` order.
 
@@ -199,6 +199,62 @@ same splitting Laurent domain as the character table. At equal q=-1, the
 first four elements are exact zeros and the last two are -18 and -2.
 Native null sentinels at those zeros are retained in the [exact fixtures](oracles.md#g₂-schur-elements).
 
+## F₄ ordered-root factor models
+
+F₄ uses the same 25 degree/b-invariant/prime labels and paired root frame as
+its [character table](hecke-f4.md). Long and short parameters are independent:
+
+```js
+import { Coxeter } from 'tschevie/coxeter';
+import {
+  HeckeAlgebra,
+  heckeCharacterTable,
+  MultivariateLaurentPolynomial as P,
+} from 'tschevie/hecke';
+
+const u = P.variable('u');
+const v = P.variable('v');
+const H = new HeckeAlgebra(new Coxeter('F', 4), [
+  [u, -1],
+  [u, -1],
+  [v, -1],
+  [v, -1],
+]);
+const table = heckeCharacterTable(H);
+console.log(table.rowLabels[24]);
+console.log(
+  table
+    .schurElement(24)
+    .coefficient([
+      ['u', -1],
+      ['v', -1],
+    ])
+    .toString(),
+);
+console.log(table.schurElement(24).evaluate({ u: 1, v: 1 }).toString());
+```
+
+```text
+\phi_{16,5}
+4
+72
+```
+
+For ordered roots `(a,b),(c,d)`, each native model is a monomial times
+cyclotomic factors of orders 1,2,3,4,6 at monomials in **a/b,c/d**. These raw
+ratios have the opposite signs to U=−a/b,V=−c/d in the character normalization.
+The row descriptor reverses or exchanges complete root pairs before evaluation;
+the prime labels retain their native order. Every exponent vector is balanced
+within each pair, so independent common-pair scaling preserves the trace.
+The products lie in the rational Laurent ring without a splitting extension.
+
+The [exact fixtures](oracles.md#f₄-schur-elements) compare all coefficients at
+independent, four-root, weighted, normalized and rational parameters. Tests
+recover all four linear Schurs by weighted enumeration of W(F₄), verify
+`s(1,1)=1152/dimension`, and compare the canonical trace expansion against the
+separately computed character table. At repeated normalized parameter −1,
+22 elements vanish; the three remaining rows stay exact and cached.
+
 ## Public API and coefficient domain
 
 The results are immutable `MultivariateLaurentPolynomial` values, and a complete
@@ -213,7 +269,7 @@ code.
 The Laurent coefficient ring supports nonzero rational multiples of monomials
 as its units. Schur operations accept those ordered roots, including independent
 variables, rational coefficients and negative exponents. Zero or nonmonomial
-roots raise `RangeError` (all four roots in B/C); the character-table trace methods retain their existing
+roots raise `RangeError` (both ordered pairs in B/C, G₂ and F₄); the character-table trace methods retain their existing
 parameter scope. A bad row index raises `RangeError` before arithmetic.
 The trivial group has the single Schur element 1.
 

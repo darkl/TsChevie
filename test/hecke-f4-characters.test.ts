@@ -197,7 +197,7 @@ it('prepares frozen metadata without evaluating traces and caches the resulting 
   }
 });
 
-it('validates indices and keeps unsupported Schur operations independent of cached F4 traces', () => {
+it('validates indices and keeps Schur operations independent of cached F4 traces', () => {
   const table = api.heckeCharacterTable(unequal());
   const values = table.values;
   for (const index of [-1, 0.5, NaN, Infinity, 25]) {
@@ -206,7 +206,7 @@ it('validates indices and keeps unsupported Schur operations independent of cach
     expect(() => table.schurElement(index)).toThrow(/indices/);
   }
 
-  expect(() => table.schurElement(0)).toThrow(/F4.*Schur|Schur.*F4/);
-  expect(() => table.schurElements).toThrow(/F4.*Schur|Schur.*F4/);
+  expect(table.schurElements[0]).toBe(table.schurElement(0));
+  expect(table.schurElements).toHaveLength(25);
   expect(table.values).toBe(values);
 });

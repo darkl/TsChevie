@@ -1,5 +1,6 @@
 import type { HeckeAlgebra } from '../../HeckeAlgebra.js';
 import type { HeckeCharacterProvider, HeckeCharacterValues } from '../HeckeCharacterTypes.js';
+import { cachedSchurElements } from '../SchurElementCache.js';
 import {
   f4CharacterParameters,
   f4CharacterLabels,
@@ -9,16 +10,13 @@ import {
   f4ClassSizes,
 } from './F4CharacterData.js';
 import { f4CharacterValues } from './F4CharacterValues.js';
-
-function unsupportedSchur(): never {
-  throw new RangeError('F4 Schur elements are not yet available');
-}
+import { f4SchurElement } from './F4SchurElements.js';
 
 /**
  * Select one F4 paired Cartan component and retain its long/short parameter classes.
  * Native class words are transported to the caller's simple-root indices.
  * Metadata construction evaluates no traces; the exact polynomial matrix is cached
- * on first access. Schur operations report their separate unsupported capability.
+ * on first access. Standard-trace Schur models have their own lazy row/vector cache.
  */
 export function f4CharacterProvider(algebra: HeckeAlgebra): HeckeCharacterProvider | undefined {
   const components = algebra.group.cartantype;
@@ -28,6 +26,9 @@ export function f4CharacterProvider(algebra: HeckeAlgebra): HeckeCharacterProvid
 
   const frame = components[0][1];
   const parameters = [algebra.parameters[frame[0]], algebra.parameters[frame[2]]] as const;
+  const schurs = cachedSchurElements(f4CharacterParameters.length, (row) =>
+    f4SchurElement(row, parameters),
+  );
   let values: HeckeCharacterValues | undefined;
 
   return Object.freeze({
@@ -39,8 +40,7 @@ export function f4CharacterProvider(algebra: HeckeAlgebra): HeckeCharacterProvid
     classWords: Object.freeze(f4ClassWords.map((word) => Object.freeze(word.map((s) => frame[s])))),
     centralizers: Object.freeze(f4ClassSizes.map((size) => algebra.group.orderBigInt / size)),
     classSizes: f4ClassSizes,
-    schurElement: unsupportedSchur,
-    schurElements: unsupportedSchur,
+    ...schurs,
     values(): HeckeCharacterValues {
       if (values === undefined) {
         values = f4CharacterValues(parameters);

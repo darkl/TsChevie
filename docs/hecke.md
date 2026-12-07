@@ -621,6 +621,11 @@ long/short parameters, native prime labels and paired-root transport. Its
 traces are exact polynomials in the four ordered quadratic roots; zero and
 repeated roots use the same polynomial specialization.
 
+The aligned [F₄ Schur elements](hecke-schur.md#f₄-ordered-root-factor-models)
+use the standard identity-coefficient trace and accept nonzero Laurent-unit
+roots in both ordered pairs. Single-row and full-vector access share their
+Schur results, independently of the character matrix.
+
 ## Multiplication and verification
 
 The shared kernel multiplies by a simple generator on the right. An ascent gives
@@ -638,16 +643,16 @@ relations, associativity, group-algebra and zero/nil specializations,
 transported unequal parameters and short E₈ calculations. Routine tests and
 installed consumers read committed exact fixtures without Julia.
 
-| Capability                | Scope                                                                                                                                                                                                                                                                         |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Standard-basis arithmetic | All current finite crystallographic Coxeter inputs, including reducible and trivial groups                                                                                                                                                                                    |
-| Parameters                | Exact ordered root pairs, independent variables, rational/Laurent coefficients and singular specializations                                                                                                                                                                   |
-| Reference comparisons     | 1,479 stored products and 50 written-word products across ten pinned cases                                                                                                                                                                                                    |
-| Bar and C′ basis          | All current finite crystallographic inputs with compatible positive integral one-variable weights; complete exact C′ and bar fixtures for A₁/A₂/A₃/B₂/G₂/B₃ in both normalizations                                                                                            |
-| Cells and preorders       | Left, right and two-sided cells for compatible positive one-variable weights, with an explicit finite enumeration budget; exact simple C′ actions and element/cell preorders                                                                                                  |
-| Character tables          | Arbitrary-rank A, B/C and irreducible D, plus G₂ over a chosen splitting Laurent ring and F₄ in independent long/short ordered roots; native labels and exact class-word traces                                                                                               |
-| Schur elements            | A, B/C and irreducible D in arbitrary rank, plus G₂ in the character splitting Laurent ring; nonzero monomial roots, standard identity-coefficient trace, lazy row/vector access                                                                                              |
-| Further layers            | Cell representations and characters, W-graphs, Hecke character tables beyond A, B/C, D, G₂ and F₄, Schur elements beyond A/B/C/D/G₂, general basis inversion, cyclotomic coefficient extensions, complex reflection groups and infinite or noncrystallographic Coxeter inputs |
+| Capability                | Scope                                                                                                                                                                                                                                                          |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Standard-basis arithmetic | All current finite crystallographic Coxeter inputs, including reducible and trivial groups                                                                                                                                                                     |
+| Parameters                | Exact ordered root pairs, independent variables, rational/Laurent coefficients and singular specializations                                                                                                                                                    |
+| Reference comparisons     | 1,479 stored products and 50 written-word products across ten pinned cases                                                                                                                                                                                     |
+| Bar and C′ basis          | All current finite crystallographic inputs with compatible positive integral one-variable weights; complete exact C′ and bar fixtures for A₁/A₂/A₃/B₂/G₂/B₃ in both normalizations                                                                             |
+| Cells and preorders       | Left, right and two-sided cells for compatible positive one-variable weights, with an explicit finite enumeration budget; exact simple C′ actions and element/cell preorders                                                                                   |
+| Character tables          | Arbitrary-rank A, B/C and irreducible D, plus G₂ over a chosen splitting Laurent ring and F₄ in independent long/short ordered roots; native labels and exact class-word traces                                                                                |
+| Schur elements            | A, B/C and irreducible D in arbitrary rank, plus G₂ in its character splitting Laurent ring and F₄ in independent long/short ratios; nonzero monomial roots, standard identity-coefficient trace, lazy row/vector access                                       |
+| Further layers            | Cell representations and characters, W-graphs, Hecke character tables and Schur elements beyond A, B/C, D, G₂ and F₄, general basis inversion, cyclotomic coefficient extensions, complex reflection groups and infinite or noncrystallographic Coxeter inputs |
 
 The [C′ and bar oracle inventory](oracles.md#kazhdanlusztig-c-prime-and-bar)
 compares every stored coefficient, including implicit zeros, against native

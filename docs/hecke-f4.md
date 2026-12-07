@@ -1,4 +1,4 @@
-# F₄ Hecke character tables
+# F₄ Hecke character tables and Schur elements
 
 `heckeCharacterTable(H)` computes the 25 generic F₄ characters on the native
 25 class-word lifts. Long and short simple reflections have independent exact
@@ -68,17 +68,37 @@ word in the same Weyl conjugacy class can have a different Hecke trace;
 use the supplied lifts when interpreting the table. Values and their rows
 are frozen and cached, and metadata construction evaluates no traces.
 
+## Standard-trace Schur elements
+
+`table.schurElement(row)` and `table.schurElements` follow the same 25 native
+labels. The standalone `schurElements(H)` returns that vector directly.
+Both long and short ordered pairs accept nonzero rational Laurent-monomial
+roots; this keeps their inverse powers exact. Schur arithmetic has its own
+lazy row/vector cache, independent of the character matrix.
+
+The nine native factor models use cyclotomic polynomials of orders 1,2,3,4,6
+at monomials in the raw ratios a/b,c/d, with a row-specific ordered-pair
+permutation. Balanced exponents make the result invariant under scaling
+each pair together. The resulting Laurent polynomials require no coefficient
+extension, and vanishing specializations remain exact zeros. See the
+[Schur guide](hecke-schur.md#f₄-ordered-root-factor-models) for a runnable example
+and the trace normalization.
+
 ## Coverage and verification
 
-| Operation                     | F₄ scope                                                                       |
-| ----------------------------- | ------------------------------------------------------------------------------ |
-| Character metadata and values | All 25 rows and 25 native class columns; arbitrary exact ordered roots         |
-| Root-frame transport          | Paired Cartan permutations, retaining long/short labels and generator indices  |
-| Group specialization          | Ordinary F₄ table at every pair `(1,-1)`, including exact orthogonality        |
-| Schur elements                | Coverage gap; current families are listed in the [Schur guide](hecke-schur.md) |
+| Operation                     | F₄ scope                                                                                  |
+| ----------------------------- | ----------------------------------------------------------------------------------------- |
+| Character metadata and values | All 25 rows and 25 native class columns; arbitrary exact ordered roots                    |
+| Root-frame transport          | Paired Cartan permutations, retaining long/short labels and generator indices             |
+| Group specialization          | Ordinary F₄ table at every pair `(1,-1)`, including exact orthogonality                   |
+| Schur elements                | All 25 native labels, independent long/short Laurent-unit roots and exact specializations |
 
 Fourteen [exact oracle cases](oracles.md#f₄-hecke-character-tables) compare every
 coefficient, including zeros and Laurent powers. Separate polynomial matrices
 check nine rows and all quadratic/braid relations. The [coverage inventory](coverage.md)
 records the cases and the [provenance guide](provenance.md#f₄-hecke-character-tables)
 records the MIT source and notices.
+
+Thirteen [Schur oracle cases](oracles.md#f₄-schur-elements) compare every
+coefficient. Independent weighted Weyl enumeration checks all four linear
+characters; character-table expansion checks the canonical trace symbolically.

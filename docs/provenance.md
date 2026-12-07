@@ -823,3 +823,19 @@ two-parameter representation data. Native table fixtures and generalized
 polynomial specializations are distinguished in the [oracle inventory](oracles.md#f₄-hecke-character-tables).
 Routine tests read committed exact fixtures, and runtime imports use generated
 polynomial constants.
+
+## F₄ Schur elements
+
+The nine factor models and 25 ordered-root row descriptors follow MIT Chevie.jl
+[`src/tbl/weylf4.jl`](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weylf4.jl)
+and its `SchurModels`/`SchurData` records. The source credits Meinolf Geck and
+Jean Michel, Copyright (C) 1994-2012 The Chevie Team, and Copyright (c) 2025
+Jean Michel and contributors. These notices remain in the generated constants,
+evaluator, explicit Julia exporter, [NOTICE](../NOTICE), and existing
+[MIT license](../LICENSES/Chevie.jl.txt).
+
+The source compiler verifies balanced four-root exponents and complete ordered
+pair permutations before reducing the models to two raw ratios. Native exact
+Schur vectors remain separate from those compact runtime models. The
+[oracle inventory](oracles.md#f₄-schur-elements) records source hashes and
+unchanged character-table links for independent canonical-trace checks.

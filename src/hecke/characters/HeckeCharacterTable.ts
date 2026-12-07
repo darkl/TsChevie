@@ -121,12 +121,14 @@ export class HeckeCharacterTable {
    * D uses the B element at Q=1, halved for unsplit rows and unchanged for
    * each split constituent. Both split labels retain their entries. G2 uses
    * the dihedral product with the same root-product choice as its characters.
+   * F4 evaluates its native cyclotomic factor models at the ordered long/short
+   * root ratios, retaining all degree/b-invariant/prime labels without an extension.
    * Each ordered root must be a nonzero rational Laurent monomial. Scaling
    * either pair together preserves these ratios; transport the G2 root choice
    * as well to retain the native two-dimensional labels.
    * The frozen vector reuses cached single-row results, independently of the
    * character matrix. Nonsemisimple specializations can give exact zero entries.
-   * Available for A/B/C/D/G2; F4 has a separate Schur coverage gap.
+   * Available for A/B/C/D/G2/F4 and the trivial group.
    * @throws RangeError for an unsupported Schur family, zero/nonmonomial
    * quadratic root, or an invalid/unavailable G2 splitting-ring root.
    */
@@ -198,14 +200,16 @@ export function heckeCharacterTable(
 
 /**
  * Exact standard-trace Schur vector, ordered like HeckeCharacterTable.rowParameters.
- * Types A, B/C, D and G2 use tau(T_w)=delta(w,1). With ordered roots (a,b), A and D use
+ * Types A, B/C, D, G2 and F4 use tau(T_w)=delta(w,1). With ordered roots (a,b), A and D use
  * q=-a/b; B/C also uses Q=-A/B from its special generator. D restricts Q=1,
  * halving unsplit B elements and retaining the full element on each split row.
  * G2 uses its native dihedral product and the character table's splitting root.
+ * F4 uses native cyclotomic factor products with the same ordered long/short
+ * pairs and exceptional labels as its character table; no splitting root is needed.
  * Nonzero rational Laurent-monomial roots give exact coefficients, including at q=1.
  * Computes the frozen vector independently of character traces. Retain a
  * HeckeCharacterTable to reuse its cached vector or request individual rows.
- * @param algebra Type-A, type-B/C, type-D or G2 algebra, or the trivial algebra.
+ * @param algebra Type-A, type-B/C, type-D, G2 or F4 algebra, or the trivial algebra.
  * @param options G2 root-product hint, with the same preferred conventions as character traces.
  * @returns One immutable polynomial per row; vanishing elements remain exact zeros.
  * @throws RangeError for an unsupported family, zero/nonmonomial quadratic root,
@@ -214,6 +218,7 @@ export function heckeCharacterTable(
  * @example schurElements(new HeckeAlgebra(new Coxeter('B',2),1)).map(x => x.toString()); // ["8","4","8","8","8"]
  * @example heckeCharacterTable(new HeckeAlgebra(new Coxeter('D',4),1)).schurElement(0).toString(); // "64"
  * @example heckeCharacterTable(new HeckeAlgebra(new Coxeter('G',2))).schurElement(4).toCanonical(['q']); // [[[-1],"6"],[[0],"-6"],[[1],"6"]]
+ * @example heckeCharacterTable(new HeckeAlgebra(new Coxeter('F',4),1)).schurElement(24).toString(); // "72"
  */
 export function schurElements(
   algebra: HeckeAlgebra,

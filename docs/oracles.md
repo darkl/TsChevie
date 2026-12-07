@@ -3436,3 +3436,63 @@ The importer checks source hashes, labels and the complete inventory. The
 source compiler validates every exponent against the class word's long/short
 degrees and emits formatted, browser-compatible constants. The [F₄ guide](hecke-f4.md)
 explains normalization and the coefficient domain.
+
+## F₄ Schur elements
+
+`hecke-f4-schur.json` records 13 complete labeled vectors, containing 325 Schur
+elements and 11,772 nonzero exact Laurent terms. Cases cover equal and
+independent long/short parameters, their exchange, both one-variable weights,
+four independent roots, normalized and rational roots, reversal of one or both
+ordered pairs, repeated roots, and the group algebra. Native
+degree/b-invariant/prime labels are compared without reordering. The source
+revision, four source-file hashes and exact coefficient dependency are pinned
+alongside the shared canonical multivariate Laurent schema.
+
+The explicit exporter also records nine native cyclotomic factor models and
+their 25 root permutations. The compiler checks that each four-root power is
+balanced within both pairs, and that each permutation transports complete
+pairs, before reducing to two ratios. Runtime constants preserve the source
+notices and need no coefficient extension. The full Schur-vector fixtures
+check the resulting products separately from their compact factor form.
+
+For equal parameters, independent unsquared parameters and the group algebra,
+the exporter constructs a common denominator D and the cofactors D/s_i.
+It reduces each nonempty cyclotomic factor list with binary `lcm` because the
+pinned dependency's array helper requests an unavailable `one(CycPol)`.
+Reference sources remain unchanged. Tests first verify `s_i*(D/s_i)=D` using
+the public Schur results, then clear the character expansion's denominator
+and compare exact coefficients. Character traces are independently calculated
+and compared to the unchanged `hecke-f4-characters.json` cases at identical
+parameters, variable bases and labels. All 25 minimal class-word lifts are
+checked against the identity coefficient of `H.T(word)`; these lifts form the
+generic Hecke cocenter basis. The unequal certificate has 473 denominator
+terms and 4,501 cofactor terms, avoiding the redundant product of 25 full Schurs.
+
+At repeated normalized parameter −1, the native public vector reports null
+on 22 rows. The fixture preserves those sentinels alongside the exact zero
+values returned by the native F₄ family formula; the remaining three values
+are compared normally. Independent controls recover all four linear Schurs
+by weighted enumeration of all 1,152 Weyl elements, check every group Schur
+against order/dimension, and test root-frame transport and independent caches.
+Before production edits, the fixture inventory passed and all 20 computation
+checks failed at the missing F₄ Schur operation.
+
+An additional independent root-length control uses the generic degrees in
+Geck–Hetz [Example 3.1](https://doi.org/10.1007/s13366-024-00738-x) and
+`s_phi=P_W/D_phi`. At long parameter 2
+and short parameter 4, native `(2,4,2)` has Schur element 1821771/4 and
+long/short traces (4,3); `(2,4,1)` has Schur element 383107725/2 and traces
+(1,8). These exact rational specializations supplement the symbolic fixtures.
+
+Ordinary tests and installed-package verifiers use only committed coefficients.
+Explicit regeneration is:
+
+```sh
+julia --project=ORACLE_ENV scripts/oracles/hecke-f4-schur.jl > hecke-f4-schur.ndjson
+npm run fixtures:hecke-f4-schur -- --from hecke-f4-schur.ndjson
+npm run data:hecke-f4-schur
+```
+
+The importer validates source hashes, labels, model descriptors and complete
+case inventory. The [Schur guide](hecke-schur.md#f₄-ordered-root-factor-models)
+explains the raw root-ratio signs and provides a tested public API example.

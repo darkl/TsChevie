@@ -2867,6 +2867,44 @@ export type HeckeF4CharactersFixture = {
   sourceFiles: Array<{ path: string; sha256: string }>;
 };
 
+export type HeckeF4SchurFixture = {
+  cartan: Array<Array<number>>;
+  cases: Array<{
+    name: string;
+    nativeDirectElements?: Array<null | Array<[Array<never>, string]>>;
+    parameters: Array<Array<Array<[Array<number>, string]>>>;
+    rowLabels: Array<string>;
+    rowParameters: Array<Array<number>>;
+    schurElements: Array<Array<[Array<number>, string]>>;
+    trace?: {
+      classWords: Array<Array<number>>;
+      cofactors: Array<Array<[Array<number>, string]>>;
+      denominator: Array<[Array<number>, string]>;
+    };
+    variables: Array<string>;
+  }>;
+  coefficientDependency: { project: string; sha256: string; version: string };
+  coefficientSchema: string;
+  conventions: string;
+  generator: string;
+  groupDimensions: Array<string>;
+  groupSchurElements: Array<string>;
+  models: Array<{
+    coefficient: number;
+    factors: Array<{ order: number; powers: Array<number> }>;
+    name: string;
+    shift: Array<number>;
+  }>;
+  order: string;
+  rowLabels: Array<string>;
+  rowParameters: Array<Array<number>>;
+  rows: Array<{ model: number; order: Array<number> }>;
+  schema: 'chevie-hecke-f4-schur-v1';
+  source: { license: string; notice: string; project: string; revision: string; url: string };
+  sourceFiles: Array<{ path: string; sha256: string }>;
+  traceFixture: string;
+};
+
 export type HeckeG2CharactersFixture = {
   cases: Array<{
     cartan: Array<Array<number>>;
@@ -11779,6 +11817,7 @@ export interface OracleFixtureMap {
   'harish-chandra-twisted-d.json': HarishChandraTwistedDFixture;
   'hecke-cells.json': HeckeCellsFixture;
   'hecke-f4-characters.json': HeckeF4CharactersFixture;
+  'hecke-f4-schur.json': HeckeF4SchurFixture;
   'hecke-g2-characters.json': HeckeG2CharactersFixture;
   'hecke-g2-schur.json': HeckeG2SchurFixture;
   'hecke-kl-basis.json': HeckeKlBasisFixture;

@@ -117,6 +117,16 @@ are checked. All roots must be nonzero Laurent units; selected linear rows
 can compute before a two-dimensional splitting root is needed. See the
 [G₂ Schur guide](hecke-schur.md#g₂-root-choices-and-dihedral-products).
 
+F₄ Schur elements retain all 25 native degree/b-invariant/prime labels and
+independent long/short ordered roots. Nine cyclotomic factor models give exact
+rational Laurent polynomials at nonzero Laurent-monomial roots. Thirteen full
+vectors compare 325 elements and 11,772 nonzero terms, covering independent,
+swapped, weighted, four-root, normalized, rational, reversed-root, repeated-root
+and group specializations. Exact denominator certificates verify the canonical
+trace against the separate character table. Weighted Weyl enumeration checks
+the four linear rows; group dimensions, paired-frame transport and independent
+lazy caches are checked. See the [F₄ Schur guide](hecke-schur.md#f₄-ordered-root-factor-models).
+
 ## Full Deligne–Lusztig class functions
 
 `deligneLusztigCharacter` computes R_T^GLₙ(1) on every rational Jordan type,
