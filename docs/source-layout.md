@@ -12,6 +12,11 @@ lattices. `RootDatumSubcoset.ts` combines them with the full wF action and
 retains inclusion maps; `RootDatumCoset.ts` supplies shared chamber normalization
 and Frobenius validation.
 
+`Twistings.ts` is the rational-form facade; `TwistingClasses.ts` computes
+normalizer-quotient conjugacy orbits on full ambient roots. Both `allwords`
+and this enumeration reuse `coxeter/WeylEnumeration.ts`, while `subspets`
+constructs the resulting embedded lattice actions.
+
 `rootdata/RootDatumConstructors.ts` keeps the public overloads, argument checks,
 torus facade and `supportedRootData`. `SplitRootData.ts` owns the integral split
 constructions and shared dimension/torus helpers. `TwistedRootData.ts` equips

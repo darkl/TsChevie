@@ -10993,6 +10993,46 @@ export type TwistedSpinClassesFixture = {
   status: string;
 };
 
+export type TwistingsFixture = {
+  cases: Array<{
+    ambientCoroots: Array<Array<number>>;
+    ambientF: Array<Array<number>>;
+    ambientRoots: Array<Array<number>>;
+    ambientSimpleCoroots: Array<Array<number>>;
+    ambientSimpleRoots: Array<Array<number>>;
+    cartan: Array<Array<number>>;
+    coroots: Array<Array<number>>;
+    forms: Array<{
+      F: Array<Array<number>>;
+      centralizerOrder: string;
+      classSize: string;
+      inputF: Array<Array<number>>;
+      nativeF: Array<Array<number>>;
+      nativeTwistWord: Array<number>;
+      phi: Array<number>;
+      twistWord: Array<number>;
+    }>;
+    generatingRoots: Array<number>;
+    name: string;
+    normalizerOrder: string;
+    quotientOrder: string;
+    rank: number;
+    rootInclusion: Array<number>;
+    roots: Array<Array<number>>;
+    simpleCoroots: Array<Array<number>>;
+    simpleRootIndices: Array<number>;
+    simpleRoots: Array<Array<number>>;
+    subgroupOrder: string;
+  }>;
+  indexConvention: string;
+  matrixConvention: string;
+  quotientConvention: string;
+  representativeConvention: string;
+  schema: 'chevie-twistings-v1';
+  source: { license: string; revision: string; url: string };
+  sourceFiles: Array<{ path: string; sha256: string }>;
+};
+
 export type TypeAHigherFixture = {
   basis: Array<string>;
   cases: Array<{
@@ -11795,6 +11835,7 @@ export interface OracleFixtureMap {
   'twisted-d-two.json': TwistedDTwoFixture;
   'twisted-d-values.json': TwistedDValuesFixture;
   'twisted-spin-classes.json': TwistedSpinClassesFixture;
+  'twistings.json': TwistingsFixture;
   'type-a-higher.json': TypeAHigherFixture;
   'type-a.json': TypeAFixture;
   'unipotent-characters-a.json': UnipotentCharactersAFixture;

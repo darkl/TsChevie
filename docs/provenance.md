@@ -37,6 +37,13 @@ simple roots are extracted by positive-root subtraction. The attributed
 with its source-file hashes and regeneration procedure in the
 [oracle guide](oracles.md#reflection-subcosets).
 
+Rational-form enumeration follows `twisting_elements` and `twistings` in
+the same pinned `src/Cosets.jl`. The implementation uses the positive-base
+stabilizer as the normalizer quotient and computes its twisted conjugacy
+orbits on ambient root permutations. Native fixture generation supplies the
+independent quotient classes and preserves their original representatives;
+both sides use the documented shortlex choice for exact matrix comparison.
+
 The G2 negative-residue Frobenius trace follows the GreenTable documentation in
 MIT Chevie.jl `src/Ucl.jl` at the pinned revision. The live oracle identifies the
 cuspidal Springer row through upstream metadata and applies its documented sign

@@ -1,6 +1,7 @@
 import { freezeMatrix, identity, multiply, rowTimes, type Matrix } from '../algebra/Matrix.js';
 import { RootDatum } from '../rootdata/RootDatum.js';
 import { cartanmat } from './CartanFamilies.js';
+import { enumerateWeylGroup } from './WeylEnumeration.js';
 
 /**
  * A word in zero-based simple-reflection indices, multiplied in written order.
@@ -252,32 +253,7 @@ export function longestperm(W: Coxeter): number[] {
  * @throws RangeError if the size guard is invalid or the group exceeds it.
  */
 export function allwords(W: Coxeter, maximumElements: number = 100_000): number[][] {
-  if (
-    !Number.isSafeInteger(maximumElements) ||
-    maximumElements < 1 ||
-    W.orderBigInt > BigInt(maximumElements)
-  ) {
-    throw new RangeError('Group exceeds the enumeration limit');
-  }
-
-  const words: number[][] = [[]],
-    perms = [W.wordtoperm([])],
-    seen = new Set([perms[0].join(',')]);
-
-  for (let k = 0; k < words.length; k++) {
-    for (const i of W.rank) {
-      const p = perms[k].map((x) => W.permgens[i][x]),
-        key = p.join(',');
-
-      if (!seen.has(key)) {
-        seen.add(key);
-        perms.push(p);
-        words.push([...words[k], i]);
-      }
-    }
-  }
-
-  return words;
+  return enumerateWeylGroup(W.datum, maximumElements).elements.map((element) => [...element.word]);
 }
 
 /**

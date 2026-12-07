@@ -5,7 +5,7 @@ Root datum constructors and Green/unipotent conventions follow Chevie.jl,
 Copyright (c) 2025 Jean Michel <jean.michel@imj-prg.fr> and contributors,
 under the MIT license reproduced in LICENSES/Chevie.jl.txt.
 Individual upstream notices are retained with the relevant adaptations.
-Embedded reflection-subcoset conventions follow src/Cosets.jl and src/Weyl.jl,
+Embedded reflection-subcoset and rational-form conventions follow src/Cosets.jl and src/Weyl.jl,
 retaining Jean Michel & Goetz Pfeiffer (C) 1994-2012 and the MIT source notices.
 Chevie.jl credits the G2 data in src/tbl/weylg2.jl to Meinolf Geck and Jean Michel;
 the G2 character-sheaf tables and S3 Fourier matrix follow src/Ucl.jl and

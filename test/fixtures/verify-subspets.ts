@@ -19,6 +19,17 @@ export function verifySubspetsCase(api: FixtureAPI, c: SubspetsCase): void {
   assert.deepEqual(W.coroots, c.ambientCoroots, `${c.name}: ambient coroot order`);
   const parent = api.spets(W, c.ambientF);
   const result = api.subspets(parent, c.generatingRoots, c.twistWord);
+  verifyEmbeddedSubcoset(api, result, parent, c);
+}
+
+/** Compare an existing public subcoset to the complete native embedding and matrix record. */
+export function verifyEmbeddedSubcoset(
+  api: FixtureAPI,
+  result: InstanceType<FixtureAPI['RootDatumSubcoset']>,
+  parent: InstanceType<FixtureAPI['RootDatumCoset']>,
+  c: SubspetsCase,
+): void {
+  const W = parent.W;
   assert(result instanceof api.RootDatumCoset);
   assert.equal(result.parent, parent);
   assert.equal(result.W.rank, c.rank);

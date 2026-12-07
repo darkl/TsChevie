@@ -1,6 +1,7 @@
 import { runInstalledFixtureBatches } from './fixture-consumer.ts';
 
 await runInstalledFixtureBatches([
+  { name: 'twistings', file: 'twistings-full.ts' },
   { name: 'subspets', file: 'subspets-full.ts' },
   { name: 'hecke-f4-characters', file: 'hecke-f4-characters-full.ts' },
   { name: 'hecke-g2-schur', file: 'hecke-g2-schur-full.ts' },
