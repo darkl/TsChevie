@@ -12,13 +12,13 @@ The dependency-free ESM runtime works in modern browser apps with BigInt support
 
 Each entry point includes TypeScript declarations and editor documentation.
 
-| Import               | Main APIs                                                                                     |
-| -------------------- | --------------------------------------------------------------------------------------------- |
-| `tschevie`           | Complete public API                                                                           |
-| `tschevie/coxeter`   | `Coxeter`, `allwords`, `bruhat`: roots, words and Bruhat order                                |
-| `tschevie/rootdata`  | `rootdatum`, `spets`, `directProduct`: lattices, isogenies and Frobenius                      |
-| `tschevie/hecke`     | Exact `HeckeAlgebra` arithmetic, C′ bases, cells, character tables and Schur elements         |
-| `tschevie/unipotent` | Class and character records, Green/value/ICC tables, Deligne–Lusztig characters and Levi maps |
+| Import               | Main APIs                                                                                      |
+| -------------------- | ---------------------------------------------------------------------------------------------- |
+| `tschevie`           | Complete public API                                                                            |
+| `tschevie/coxeter`   | `Coxeter`, `allwords`, `bruhat`: roots, words and Bruhat order                                 |
+| `tschevie/rootdata`  | `rootdatum`, `spets`, `subspets`, `directProduct`: lattices, embedded subsystems and Frobenius |
+| `tschevie/hecke`     | Exact `HeckeAlgebra` arithmetic, C′ bases, cells, character tables and Schur elements          |
+| `tschevie/unipotent` | Class and character records, Green/value/ICC tables, Deligne–Lusztig characters and Levi maps  |
 
 ## Install and run
 

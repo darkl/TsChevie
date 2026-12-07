@@ -28,6 +28,15 @@ fixtures validate the implementation and are excluded from the runtime npm packa
 outside this repository except the attributed adaptations. See [coverage.md](coverage.md)
 for what was verified and what remains unimplemented.
 
+Embedded reflection subcosets follow `src/Cosets.jl` and the positive-subsystem
+conventions of `src/Weyl.jl` at the public MIT
+[Chevie.jl pin](https://github.com/darkl/Chevie.jl/tree/a0a6890387c924be4e12cf6857c9ede87456be10).
+The root closure is computed from the paired reflection formula; canonical
+simple roots are extracted by positive-root subtraction. The attributed
+`subspets.json` oracle stores complete integral matrices and inclusion maps,
+with its source-file hashes and regeneration procedure in the
+[oracle guide](oracles.md#reflection-subcosets).
+
 The G2 negative-residue Frobenius trace follows the GreenTable documentation in
 MIT Chevie.jl `src/Ucl.jl` at the pinned revision. The live oracle identifies the
 cuspidal Springer row through upstream metadata and applies its documented sign

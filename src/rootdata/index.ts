@@ -10,6 +10,7 @@ export type { RootDatumOptions } from './RootDatum.js';
 export { rootdatum, torus, supportedRootData } from './RootDatumConstructors.js';
 export type { SplitRootDatumName, TwistedRootDatumName } from './RootDatumConstructors.js';
 export { RootDatumCoset, spets, reflection_coset, Frobenius } from './RootDatumCoset.js';
+export { RootDatumSubcoset, subspets, reflection_subcoset } from './RootDatumSubcoset.js';
 export { IntegerLattice } from '../algebra/IntegerLattice.js';
 export type { LatticeQuotient } from '../algebra/IntegerLattice.js';
 export { Rational } from '../algebra/Rational.js';

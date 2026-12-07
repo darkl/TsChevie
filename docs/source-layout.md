@@ -7,6 +7,11 @@ organize source ownership; applications import the public entry points.
 
 ## Root-datum construction
 
+`RootSubsystem.ts` generates paired embedded subsystems on unchanged ambient
+lattices. `RootDatumSubcoset.ts` combines them with the full wF action and
+retains inclusion maps; `RootDatumCoset.ts` supplies shared chamber normalization
+and Frobenius validation.
+
 `rootdata/RootDatumConstructors.ts` keeps the public overloads, argument checks,
 torus facade and `supportedRootData`. `SplitRootData.ts` owns the integral split
 constructions and shared dimension/torus helpers. `TwistedRootData.ts` equips

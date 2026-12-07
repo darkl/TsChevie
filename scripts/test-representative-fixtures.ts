@@ -3,6 +3,7 @@ import type { FixtureBatch } from './fixture-consumer.ts';
 
 /** Complete exact fixture batches selected for ordinary push and pull-request checks. */
 export const representativeFixtureBatches: readonly FixtureBatch[] = [
+  { name: 'subspets', file: 'subspets-full.ts' },
   { name: 'hecke-f4-characters', file: 'hecke-f4-characters-full.ts' },
   { name: 'hecke-g2-schur', file: 'hecke-g2-schur-full.ts' },
   { name: 'hecke-g2-characters', file: 'hecke-g2-characters-full.ts' },

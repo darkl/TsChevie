@@ -6774,6 +6774,36 @@ export type SplitSoValuesFixture = {
   source: { license: string; notice: string; project: string; revision: string; url: string };
 };
 
+export type SubspetsFixture = {
+  cases: Array<{
+    F: Array<Array<number>>;
+    ambientCoroots: Array<Array<number>>;
+    ambientF: Array<Array<number>>;
+    ambientRoots: Array<Array<number>>;
+    ambientSimpleCoroots: Array<Array<number>>;
+    ambientSimpleRoots: Array<Array<number>>;
+    cartan: Array<Array<number>>;
+    coroots: Array<Array<number>>;
+    generatingRoots: Array<number>;
+    inputF: Array<Array<number>>;
+    name: string;
+    phi: Array<number>;
+    rank: number;
+    rootInclusion: Array<number>;
+    roots: Array<Array<number>>;
+    simpleCoroots: Array<Array<number>>;
+    simpleRootIndices: Array<number>;
+    simpleRoots: Array<Array<number>>;
+    twistWord: Array<number>;
+  }>;
+  indexConvention: string;
+  matrixConvention: string;
+  rootOrdering: string;
+  schema: 'chevie-subspets-v1';
+  source: { license: string; revision: string; url: string };
+  sourceFiles: Array<{ path: string; sha256: string }>;
+};
+
 export type TorusTablesFixture = {
   cases: Array<{
     characteristic: number;
@@ -11756,6 +11786,7 @@ export interface OracleFixtureMap {
   'split-a-class-metadata.json': SplitAClassMetadataFixture;
   'split-so-four.json': SplitSoFourFixture;
   'split-so-values.json': SplitSoValuesFixture;
+  'subspets.json': SubspetsFixture;
   'torus-tables.json': TorusTablesFixture;
   'triality-values.json': TrialityValuesFixture;
   'twisted-d-elliptic.json': TwistedDEllipticFixture;

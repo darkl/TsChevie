@@ -171,7 +171,8 @@
     "fixtures:hecke-g2-characters": "node scripts/generate-hecke-g2-character-fixtures.ts",
     "fixtures:hecke-g2-schur": "node scripts/generate-hecke-g2-schur-fixtures.ts",
     "fixtures:hecke-f4-characters": "node scripts/generate-hecke-f4-character-fixtures.ts",
-    "data:hecke-f4-characters": "node scripts/generate-hecke-f4-character-data.ts"
+    "data:hecke-f4-characters": "node scripts/generate-hecke-f4-character-data.ts",
+    "fixtures:subspets": "node scripts/generate-subspets-fixtures.ts"
   },
   "devDependencies": {
     "@types/node": "24.10.1",
