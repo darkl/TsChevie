@@ -4,7 +4,7 @@ TsChevie is a TypeScript library for computational Lie theory, inspired by
 [CHEVIE](https://github.com/jmichel7/Chevie.jl). It provides finite Coxeter
 groups, integral root data, isogenies and Frobenius actions, together with
 unipotent class and character records, Green functions, character values,
-intersection-cohomology matrices and Levi induction.
+intersection-cohomology matrices, full Deligne–Lusztig class functions and Levi induction.
 
 Computations use exact integers, rationals, cyclotomic numbers and polynomials.
 The library has no runtime dependencies.
@@ -19,7 +19,7 @@ Import the complete API or choose a namespace:
 | `tschevie`           | Complete public API                                                               |
 | `tschevie/coxeter`   | `Coxeter`, `allwords`, `bruhat`: roots, words and Bruhat order                    |
 | `tschevie/rootdata`  | `RootDatum`, `rootdatum`, `spets`, `directProduct`: lattices, forms and Frobenius |
-| `tschevie/unipotent` | `unipotentClasses`, `unipotentCharacters`, exact tables and Levi maps             |
+| `tschevie/unipotent` | Class/character records, exact tables, `deligneLusztigCharacter` and Levi maps    |
 
 ## Install and run
 
@@ -116,6 +116,31 @@ The last line gives the Steinberg character's values at q=2. These specialized
 entries are `bigint` values. The [table guide](docs/green-values.md) explains
 column conventions, field branches and exact radical or cyclotomic scalars.
 The [ICC guide](docs/icc.md) covers transition and pairing matrices for Springer series.
+
+## Full Deligne–Lusztig class functions
+
+For GLₙ, `deligneLusztigCharacter` computes the signed class function R_T(1)
+on every rational Jordan type, including semisimple and mixed classes:
+
+```js
+import { rootdatum, deligneLusztigCharacter } from 'tschevie';
+
+const character = deligneLusztigCharacter(rootdatum('gl', 2), [0]);
+console.log(character.degree.toString());
+console.log(character.value([{ degree: 2, partition: [1] }]).toString());
+console.log(character.specialize(3).classTypes.length);
+```
+
+```text
+-q + 1
+2
+4
+```
+
+Here `[0]` selects the nonsplit torus. The degree-two primary factor describes
+an irreducible semisimple class. Class types group actual conjugacy classes
+with equal values and retain their exact multiplicities and sizes. See the
+[Deligne–Lusztig guide](docs/deligne-lusztig.md) for indexing and scope.
 
 ## Levi induction and restriction
 

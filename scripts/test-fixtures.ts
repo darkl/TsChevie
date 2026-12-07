@@ -1,6 +1,7 @@
 import { runInstalledFixtureBatches } from './fixture-consumer.ts';
 
 await runInstalledFixtureBatches([
+  { name: 'deligne-lusztig-gl', file: 'deligne-lusztig-gl-full.ts' },
   { name: 'factor-cycle-tables', file: 'factor-cycle-tables-full.ts' },
   { name: 'factor-cycle-levi', file: 'factor-cycle-levi-full.ts' },
   { name: 'principal-icc-higher', file: 'principal-icc-higher.ts' },

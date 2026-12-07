@@ -16,19 +16,20 @@ registry insertion order: split names first, followed by twisted names.
 ## Unipotent computation
 
 `src/unipotent` keeps its barrel, shared family/character contracts, standalone
-character entry points and finite-field validation at the root. Seven sibling
+character entry points and finite-field validation at the root. Eight sibling
 folders contain the mathematical implementations. Cohesive classical, Levi and
 triality clusters use one additional level:
 
-| Folder        | Responsibility                                                                                 | Representative modules                                                         |
-| ------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `type-a`      | Split/unitary partitions, cyclic centers, class metadata and exact type-A factors              | `TypeAProvider`, `UnitaryProvider`, `CyclicTypeAValues`, `TypeAFactorization`  |
-| `type-d`      | Even orthogonal data, graph twists, triality and preferred Weyl extensions                     | `TypeDProvider`, `TwistedDSymbols`, `TrialityProvider`, `EvenSignedCharacters` |
-| `classical`   | B/C providers and shared partitions, symbols, Spin and Clifford components                     | `ClassicalFamily`, `ClassicalSymbols`, `SpinComponents`, `SpinSpringer`        |
-| `exceptional` | G₂, F₄ and Ree family data and scalar conventions                                              | `G2Provider`, `F4Provider`, `ReeF4Provider`, `F4WeylTable`                     |
-| `levi`        | Typed Harish–Chandra/Lusztig providers and shared character-map, Schur and Fourier operations  | `HarishChandra`, `Lusztig`, `SignedSchur`, `LeviFourier`                       |
-| `green`       | Class capability selection, uniform Green factorization, ICC and scalar-aware table boundaries | `UnipotentClasses`, `ClassProviders`, `GreenKernel`, `ICCTable`, `ValueTables` |
-| `products`    | Certified factorwise class, character, Green, value and ICC composition                        | `ProductFamily`, `ProductColumns`, `ProductValues`, `ProductCharacters`        |
+| Folder            | Responsibility                                                                                     | Representative modules                                                           |
+| ----------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `type-a`          | Split/unitary partitions, cyclic centers, class metadata and exact type-A factors                  | `TypeAProvider`, `UnitaryProvider`, `CyclicTypeAValues`, `TypeAFactorization`    |
+| `type-d`          | Even orthogonal data, graph twists, triality and preferred Weyl extensions                         | `TypeDProvider`, `TwistedDSymbols`, `TrialityProvider`, `EvenSignedCharacters`   |
+| `classical`       | B/C providers and shared partitions, symbols, Spin and Clifford components                         | `ClassicalFamily`, `ClassicalSymbols`, `SpinComponents`, `SpinSpringer`          |
+| `exceptional`     | G₂, F₄ and Ree family data and scalar conventions                                                  | `G2Provider`, `F4Provider`, `ReeF4Provider`, `F4WeylTable`                       |
+| `levi`            | Typed Harish–Chandra/Lusztig providers and shared character-map, Schur and Fourier operations      | `HarishChandra`, `Lusztig`, `SignedSchur`, `LeviFourier`                         |
+| `green`           | Class capability selection, uniform Green factorization, ICC and scalar-aware table boundaries     | `UnipotentClasses`, `ClassProviders`, `GreenKernel`, `ICCTable`, `ValueTables`   |
+| `class-functions` | Full GL Deligne–Lusztig character formula, rational Jordan types and natural-lattice certification | `DeligneLusztigCharacter`, `GeneralLinearClasses`, `GeneralLinearDeligneLusztig` |
+| `products`        | Certified factorwise class, character, Green, value and ICC composition                            | `ProductFamily`, `ProductColumns`, `ProductValues`, `ProductCharacters`          |
 
 Family-specific Levi providers stay with the common Levi operations, and use
 family catalogs and root-frame helpers through explicit imports. Shared

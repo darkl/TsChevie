@@ -2835,3 +2835,38 @@ npm run fixtures:factor-cycle-tables -- --from factor-cycle-tables.txt
 Ordinary tests and the installed-package replay read committed fixtures and
 never start Julia. General-rank and other-family return providers share the
 same adapter; the recorded whole-coset coverage remains the stated A₁/A₂ cases.
+
+## Full GL Deligne–Lusztig class functions
+
+`deligne-lusztig-gl.json` pins the MIT Chevie.jl revision and five relevant
+source hashes. Its 51 torus rows cover dimensions 1,2,3,4,5,6,8. The 84 stored
+primary types form complete catalogs through dimension five and selected
+semisimple/mixed controls in dimensions six and eight. Every torus partition
+is retained in each dimension. Primary factors denote distinct irreducible
+polynomials, including repeated identical degree/Jordan pairs. The raw oracle
+column order is retained and aligned bijectively by primary parameters. Native
+character names are stored literally, including `Id` for the GL₁ torus.
+
+The exporter uses native Lusztig restriction of `dlchar(W,w)` to the rational
+centralizer ∏ GL_m(q^d), followed by its tensor unipotent-character values.
+This is independent of the runtime's torus-cycle allocation formula. The
+stored exact restriction matrices and centralizer values make that descent
+reviewable. Centralizer orders come from native class sizes. The independent
+primary-polynomial count records the multiplicity of actual classes sharing
+a type. All R values, signed degrees, group/centralizer orders, individual
+class sizes and multiplicities use the same normalized rational basis and
+sorted v=√q exponent schema as the TypeScript verifier.
+
+```sh
+julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/deligne-lusztig-gl.jl > deligne-lusztig-gl.txt
+npm run fixtures:deligne-lusztig-gl -- --from deligne-lusztig-gl.txt
+```
+
+The importer verifies the source revision and every recorded source digest.
+Ordinary tests and fresh installed fast/full consumers read these coefficients
+without Julia. Before implementation, 52 public API regressions failed on the
+missing entry point while the fixture inventory check passed. Supplemental
+controls check complete class masses, torus orthogonality, Green restriction,
+transported lattices and class/decomposition laziness. The
+[class-function guide](deligne-lusztig.md) distinguishes verified coefficients
+from the concrete semisimple-class dependencies of broader coverage.

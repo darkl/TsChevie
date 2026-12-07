@@ -518,3 +518,24 @@ cartanmat('B', 3);
 G.simpleroots[0][0] = 1;
 // @ts-expect-error Split data do not masquerade as Frobenius cosets.
 const coset: RootDatumCoset = G;
+
+const fullGLCharacter: import('tschevie').DeligneLusztigCharacter = (
+  await import('tschevie/unipotent')
+).deligneLusztigCharacter(rootdatum('gl', 2), [0]);
+const primaryType: import('tschevie').GeneralLinearClassType = [{ degree: 2, partition: [1] }];
+const fullGLValue: import('tschevie').LaurentPolynomial = fullGLCharacter.value(primaryType);
+const fullGLInfo: import('tschevie/unipotent').GeneralLinearClassInfo =
+  fullGLCharacter.classInfo(primaryType);
+const fullGLMultiplicity: import('tschevie').RationalLaurentPolynomial =
+  fullGLInfo.classMultiplicity;
+const fullGLNumeric: import('tschevie').NumericDeligneLusztigCharacter =
+  fullGLCharacter.specialize(3);
+const fullGLNumericValue: bigint = fullGLNumeric.value(primaryType);
+const fullGLNumericInfo: import('tschevie/unipotent').NumericGeneralLinearClassInfo =
+  fullGLNumeric.classTypes[0];
+// @ts-expect-error Primary types retain immutable Jordan partitions.
+fullGLInfo.parameter[0].partition.push(2);
+// @ts-expect-error Exact numeric values retain bigint precision.
+const fullGLApproximation: number = fullGLNumericValue;
+// @ts-expect-error Ordinary Frobenius cosets and paired root data are the supported input boundary.
+(await import('tschevie')).deligneLusztigCharacter(rootdatum('2F4'));

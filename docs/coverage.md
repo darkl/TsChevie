@@ -11,6 +11,18 @@ ten complete exact representatives across split/unitary A, B/C and split/twisted
 with central-isogeny metadata controls. All ten agree with the reference; these
 were missing oracle fixtures rather than missing algorithms.
 
+## Full Deligne–Lusztig class functions
+
+`deligneLusztigCharacter` computes R_T^GLₙ(1) on every rational Jordan type,
+including semisimple and mixed classes, for certified natural split GL lattices
+and explicit identity cosets. The implementation is rank-general. Exact
+Chevie.jl-derived coefficient fixtures cover complete type catalogs in dimensions
+1–5 and selected mixed classes in dimensions 6 and 8, with every torus partition
+in each dimension. Class mass and weighted scalar products supply independent
+small-field controls. The [class-function guide](deligne-lusztig.md) records
+indexing, symbolic cardinalities and the semisimple/torus-character dependencies
+for broader families and nontrivial torus characters.
+
 ## Direct products
 
 Certified products compose the available factor class, character, Green, value

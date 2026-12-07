@@ -1,0 +1,126 @@
+# Deligne–Lusztig class functions
+
+`deligneLusztigCharacter(G, word)` and `new DeligneLusztigCharacter(G, word)`
+compute the full class function R_T^GLₙ(1) for a split GLₙ datum. `word` is a
+zero-based Weyl word defining the rational maximal torus; `[]` selects the split
+torus. The torus character is trivial. The signed Deligne–Lusztig normalization
+permits negative degrees.
+
+```js
+import { rootdatum, deligneLusztigCharacter } from 'tschevie';
+
+const G = rootdatum('gl', 2);
+const split = deligneLusztigCharacter(G);
+const elliptic = deligneLusztigCharacter(G, [0]);
+const distinctEigenvalues = [
+  { degree: 1, partition: [1] },
+  { degree: 1, partition: [1] },
+];
+const irreducibleQuadratic = [{ degree: 2, partition: [1] }];
+console.log(split.value(distinctEigenvalues).toString());
+console.log(elliptic.value(irreducibleQuadratic).toString());
+console.log(elliptic.degree.toString());
+console.log(split.scalarProduct(elliptic), elliptic.scalarProduct(elliptic));
+```
+
+```text
+2
+2
+-q + 1
+0n 2n
+```
+
+## Primary types and exact values
+
+A `GeneralLinearClassType` is an array of `{ degree, partition }` entries.
+Each entry denotes a **distinct nonzero monic irreducible polynomial** over
+`F_q`. Its degree is `degree`, and `partition` gives the Jordan block sizes
+over `F_(q^degree)`. Thus the sum of `degree * sum(partition)` equals n.
+Repeated identical entries stand for different irreducible polynomials.
+Input entry order and partition order are normalized.
+
+The trivial torus character makes R_T(1) constant on all actual classes with
+the same primary type. This catalog therefore gives the full class function,
+including non-unipotent classes. A single degree-one primary entry describes
+a central scalar times a unipotent element; its value is the corresponding
+ordinary Green function. Degree-one entries with partition `[1,1]` and two
+separate entries with partition `[1]` describe different semisimple parts.
+
+`value(type)` returns an exact `LaurentPolynomial` in q. `classInfo(type)`
+returns a canonical label and frozen primary parameters, the centralizer
+order, the size of each individual class, and `classMultiplicity`, the number
+of actual classes with that type. The multiplicity is a
+`RationalLaurentPolynomial`; its finite-field evaluations are nonnegative
+integers. `classTypes` enumerates the complete q-independent catalog lazily,
+and `values` follows that order. Prefer `value(type)` for individual queries
+in larger dimensions, where the full catalog grows quickly.
+
+## Specialization and scalar products
+
+`specialize(q)` validates a prime power and returns exact `bigint` values and
+cardinalities. Its `classTypes` contains the realizable types at that field;
+`values` is parallel to it. Types requiring too many distinct irreducible
+polynomials have multiplicity zero and are omitted. A numeric query on such
+a type raises `RangeError`.
+
+```js
+import { rootdatum, deligneLusztigCharacter } from 'tschevie';
+
+const f = deligneLusztigCharacter(rootdatum('gl', 2)).specialize(3);
+console.log(f.classTypes.reduce((sum, c) => sum + c.classMultiplicity, 0n));
+console.log(f.classTypes.reduce((sum, c) => sum + c.classMultiplicity * c.classSize, 0n));
+console.log(f.values.join(', '));
+```
+
+```text
+8n
+48n
+2, 4, 1, 0
+```
+
+`decomposition` gives the signed coefficients in the orthonormal unipotent
+character basis, parallel to `characterNames`. It reuses exact torus
+[Lusztig induction](harish-chandra.md). `degree` and `groupOrder` are symbolic
+polynomials. `scalarProduct(other)` uses that decomposition, independently
+of class-value construction; distinct torus partitions are orthogonal and
+the self-product equals the symmetric-group centralizer order of the torus
+partition. Tests also compute the full weighted class sums directly.
+
+The original `group`, explicit identity `coset`, `torus`, `torusCoset` and
+`twistWord` retain the caller's integral paired lattices and root frame.
+`naturalWeights` certifies a unimodular natural GL basis. Reordered paired
+roots and integral changes of ambient basis are supported. A different
+isogeny lattice or nonidentity full Frobenius raises `RangeError`.
+
+## Character formula and validation
+
+For a class with primary factors (dᵢ, μᵢ), its semisimple centralizer is
+a product of groups GLₘ(qᵈ), with m equal to the size of μᵢ in factor i. The
+[Deligne–Lusztig character formula, Theorem 4.2](https://publications.ias.edu/node/372)
+sums the ordinary Green values of these factors over all torus-cycle
+allocations. An allocation νᵢ contributes when the union of the scaled
+partitions dᵢνᵢ is the ambient torus partition λ. Its exact integer weight is
+`z_λ / ∏ᵢ z_νᵢ`, where `z_λ` is the symmetric-group centralizer order. Each factor
+uses the existing shared type-A Green computation with q replaced by q^dᵢ.
+Class-only queries and the character decomposition keep Green matrices lazy.
+
+The committed exact oracles use a separate construction: pinned Chevie.jl
+Lusztig restriction to the rational semisimple centralizer, followed by its
+unipotent-character values. Complete primary catalogs cover dimensions 1–5;
+selected mixed types cover dimensions 6 and 8. Every torus partition is
+checked in each recorded dimension. All coefficients, degrees, centralizer
+orders, class sizes and multiplicities are compared in the same canonical
+exact schema. Julia is an explicit fixture-generation dependency; ordinary
+tests and CI read the stored data. See the
+[oracle methodology](oracles.md#full-gl-delignelusztig-class-functions).
+
+## Coverage and dependencies
+
+| Scope                                                 | Status                                                                                                            |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| R_T^GLₙ(1), every rational Jordan type                | Rank-general exact implementation; natural GL lattices and identity cosets                                        |
+| Symbolic oracle coverage                              | Complete dimensions 1–5; mixed types in dimensions 6 and 8, every torus partition                                 |
+| Independent full-group checks                         | Class mass and weighted scalar products in dimensions 2–5 at q=2,3,4                                              |
+| Nontrivial torus characters                           | Requires eigenvalue/Frobenius-orbit parameters and dual torus-character pairing                                   |
+| SL/intermediate quotients, unitary and other families | Requires full semisimple class and centralizer data, compatible embeddings, and isogeny-specific rational descent |
+| General class-function arithmetic                     | A broader shared domain is needed for functions that distinguish primary polynomials                              |

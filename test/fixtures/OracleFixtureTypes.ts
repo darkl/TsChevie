@@ -543,6 +543,42 @@ export type ClassicalSpFixture = {
   status: string;
 };
 
+export type DeligneLusztigGlFixture = {
+  cases: Array<{
+    characterNames: Array<string>;
+    characterPartitions: Array<Array<number>>;
+    classes: Array<{
+      centralizer: Array<[number, Array<string>]>;
+      centralizerValues: Array<Array<[number, Array<string>]>>;
+      classSize: Array<[number, Array<string>]>;
+      leviFrobenius: Array<Array<number>>;
+      leviSimpleRoots: Array<number>;
+      multiplicity: Array<[number, Array<string>]>;
+      parameter: Array<{ degree: number; partition: Array<number> }>;
+      restriction: Array<Array<number>>;
+      twistWord: Array<number>;
+      values: Array<Array<[number, Array<string>]>>;
+    }>;
+    completeTypes: boolean;
+    decomposition: Array<Array<number>>;
+    degrees: Array<Array<[number, Array<string>]>>;
+    dimension: number;
+    groupOrder: Array<[number, Array<string>]>;
+    torusPartitions: Array<Array<number>>;
+    torusWords: Array<Array<number>>;
+  }>;
+  characterFormula: string;
+  conventions: string;
+  cyclotomicOrder: number;
+  generator: string;
+  polynomialSchema: 'chevie-exact-half-laurent-v1';
+  polynomialVariable: string;
+  schema: 'chevie-deligne-lusztig-gl-v1';
+  source: { license: string; notice: string; project: string; revision: string; url: string };
+  sourceFiles: Array<{ path: string; sha256: string }>;
+  sourceOverlay: { path: string; sha256: string };
+};
+
 export type EvenTwistedDHigherFixture = {
   cases: Array<{
     canonicalRegularCell: {
@@ -11305,6 +11341,7 @@ export interface OracleFixtureMap {
   'classical-d.json': ClassicalDFixture;
   'classical-field-metadata.json': ClassicalFieldMetadataFixture;
   'classical-sp.json': ClassicalSpFixture;
+  'deligne-lusztig-gl.json': DeligneLusztigGlFixture;
   'even-twisted-d-higher.json': EvenTwistedDHigherFixture;
   'even-twisted-d-rank-eight.json': EvenTwistedDRankEightFixture;
   'even-twisted-d-values.json': EvenTwistedDValuesFixture;

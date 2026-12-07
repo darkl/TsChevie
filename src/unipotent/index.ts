@@ -114,3 +114,15 @@ export type {
   LusztigCharacter,
   RationalLeviFactor,
 } from './levi/lusztig/LusztigTypes.js';
+
+export {
+  DeligneLusztigCharacter,
+  deligneLusztigCharacter,
+} from './class-functions/DeligneLusztigCharacter.js';
+export type {
+  GeneralLinearPrimaryType,
+  GeneralLinearClassType,
+  GeneralLinearClassInfo,
+  NumericGeneralLinearClassInfo,
+  NumericDeligneLusztigCharacter,
+} from './class-functions/DeligneLusztigTypes.js';

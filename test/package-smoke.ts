@@ -9,6 +9,15 @@ assert.equal(api.greenTable, values.greenTable);
 assert.equal(api.unipotentCharacters, values.unipotentCharacters);
 assert.equal(api.UnipotentCharacters, values.UnipotentCharacters);
 assert.equal(api.iccTable, values.iccTable);
+assert.equal(api.deligneLusztigCharacter, values.deligneLusztigCharacter);
+assert.equal(api.DeligneLusztigCharacter, values.DeligneLusztigCharacter);
+const fullGLCharacter = values.deligneLusztigCharacter(api.rootdatum('gl', 2), [0]);
+assert.equal(fullGLCharacter.value([{ degree: 2, partition: [1] }]).toString(), '2');
+assert.equal(fullGLCharacter.specialize(3).value([{ degree: 2, partition: [1] }]), 2n);
+assert.equal(
+  new api.DeligneLusztigCharacter(api.rootdatum('gl', 2), [0]).scalarProduct(fullGLCharacter),
+  2n,
+);
 assert.equal(api.ICCTable, values.ICCTable);
 assert.equal(api.harishChandraInduction, values.harishChandraInduction);
 assert.equal(api.harishChandraRestriction, values.harishChandraRestriction);
