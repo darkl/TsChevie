@@ -10,6 +10,8 @@ import type {
   HeckeG2ClassParameter,
 } from './HeckeCharacterTypes.js';
 import { g2CharacterValues } from './G2CharacterValues.js';
+import { g2SchurElement } from './G2SchurElements.js';
+import { cachedSchurElements } from './SchurElementCache.js';
 
 const characters = Object.freeze(
   (
@@ -47,10 +49,6 @@ function characterName(p: HeckeG2CharacterParameter): string {
   return label + "'".repeat(p.index);
 }
 
-function unsupportedSchur(): never {
-  throw new RangeError('G2 Schur elements are not yet available');
-}
-
 /** Select the paired G2 root frame and transport its six dihedral class words. */
 export function g2CharacterProvider(
   algebra: HeckeAlgebra,
@@ -64,6 +62,7 @@ export function g2CharacterProvider(
   const frame = components[0][1];
   const s = frame[0];
   const t = frame[1];
+  const parameters = [algebra.parameters[s], algebra.parameters[t]] as const;
   let chosen: Polynomial | undefined;
   if (options.rootProduct !== undefined) {
     chosen = Polynomial.of(options.rootProduct);
@@ -81,11 +80,12 @@ export function g2CharacterProvider(
     ),
     centralizers,
     classSizes: Object.freeze(centralizers.map((n) => algebra.group.orderBigInt / n)),
-    schurElement: unsupportedSchur,
-    schurElements: unsupportedSchur,
+    ...cachedSchurElements(characters.length, (row: number) =>
+      g2SchurElement(characters[row], parameters, chosen),
+    ),
     values(): HeckeCharacterValues {
       if (values === undefined) {
-        values = g2CharacterValues([algebra.parameters[s], algebra.parameters[t]], chosen);
+        values = g2CharacterValues(parameters, chosen);
       }
 
       return values;

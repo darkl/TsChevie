@@ -167,7 +167,8 @@
     "fixtures:hecke-d-schur": "node scripts/generate-hecke-d-schur-fixtures.ts",
     "fixtures:hecke-b-schur": "node scripts/generate-hecke-b-schur-fixtures.ts",
     "fixtures:hecke-schur": "node scripts/generate-hecke-schur-fixtures.ts",
-    "fixtures:hecke-g2-characters": "node scripts/generate-hecke-g2-character-fixtures.ts"
+    "fixtures:hecke-g2-characters": "node scripts/generate-hecke-g2-character-fixtures.ts",
+    "fixtures:hecke-g2-schur": "node scripts/generate-hecke-g2-schur-fixtures.ts"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

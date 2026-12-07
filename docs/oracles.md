@@ -3310,3 +3310,44 @@ npm run fixtures:hecke-g2-characters -- --from hecke-g2-characters.ndjson
 The importer validates the exact source header and complete inventory before
 writing the fixture. The [G₂ guide](hecke.md#g₂-character-tables) explains the
 splitting Laurent basis and preferred root convention.
+
+## G₂ Schur elements
+
+`hecke-g2-schur.json` stores 13 native labeled vectors, 78 elements and 478
+nonzero rational Laurent terms at the same pinned MIT revision as the G₂
+character fixture. Three source hashes and the exact coefficient dependency
+are recorded. Row parameters/labels, actual root choices, ordered quadratic
+roots and group dimensions/Schurs are compared without changing their order.
+The oracle uses `schur_elements` and independently checks the native G₂
+family formula. Public null responses at q=-1 and repeated roots are confirmed
+as exact family-formula zeros and retained as `nativeDirectElements`.
+The checked vectors contain four zeros followed by -18 and -2 in those cases.
+
+`traceCase` links five unchanged cases in `hecke-g2-characters.json`, reusing
+60 complete native basis words and 360 traces (416 terms). Source revision,
+parameters, variable basis, row labels and chosen root must agree before a
+link is used. Tests clear the common Schur denominator and prove the standard
+trace identity coefficientwise on all those words and on actual public
+class-word traces. Group specialization gives 12 on the four linear labels
+and 6 on the two degree-two labels. Every expected/actual polynomial uses
+`chevie-exact-multivariate-laurent-v1`, including negative powers and zeros.
+
+Before production changes the new inventory passed and all 22 behavior checks
+failed at the missing G₂ Schur operations. Independent regressions check the
+Weyl-length Poincare product, the two label-sensitive equal-parameter Schurs,
+normalized generators, opposite root hints, paired-root transport, exact
+zeros and lazy selected-row/vector access independent of character matrices.
+A missing quadratic extension is reported when a two-dimensional row needs it;
+selected linear rows can remain available in the rational Laurent ring.
+
+Ordinary tests and installed consumers use the committed data without Julia.
+Regenerate only in the pinned reference environment:
+
+```sh
+julia --project=ORACLE_ENV scripts/oracles/hecke-g2-schur.jl > hecke-g2-schur.ndjson
+npm run fixtures:hecke-g2-schur -- --from hecke-g2-schur.ndjson
+```
+
+The importer validates the source header and complete inventory. The
+[Schur guide](hecke-schur.md#g₂-root-choices-and-dihedral-products) documents
+the unnormalized root hint r and its Schur normalization r/(bd).

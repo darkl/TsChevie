@@ -54,10 +54,11 @@ and transports pure even-signed labels and class words. Both split indices are
 retained; no Green or ICC tables are loaded to construct these character tables.
 `TypeDSchurElements.ts` reuses the B hook product at special parameter 1 and
 applies the index-two trace factor, retaining a full element on each split row.
-`G2CharacterProvider.ts` transports the paired-root dihedral labels and class
-words, while `G2CharacterValues.ts` owns exact root-product selection and the
-rotation-trace calculation. Independent parameter variables use the same
-rational Laurent coefficient ring as the other Hecke families.
+`G2CharacterProvider.ts` transports paired-root labels and class words.
+`G2Parameters.ts` shares the exact root-product convention between
+`G2CharacterValues.ts`'s rotation traces and `G2SchurElements.ts`'s standard-trace
+products. The same lazy row/vector cache serves all Schur providers.
+Independent parameter coordinates use the existing rational Laurent ring.
 The exact named-variable coefficient ring lives in
 `algebra/MultivariateLaurentPolynomial.ts`; it uses the existing rational type.
 

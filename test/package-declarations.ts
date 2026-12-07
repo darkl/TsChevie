@@ -668,7 +668,7 @@ const signedSchurElement: import('tschevie').MultivariateLaurentPolynomial =
 signedSchurVector[0] = signedSchurElement;
 
 const g2HeckeOptions: import('tschevie/hecke').HeckeCharacterTableOptions = {
-  rootProduct: (await import('tschevie')).MultivariateLaurentPolynomial.variable('u'),
+  rootProduct: (await import('tschevie')).MultivariateLaurentPolynomial.variable('q'),
 };
 const g2HeckeTable = (await import('tschevie')).heckeCharacterTable(
   new (await import('tschevie/hecke')).HeckeAlgebra(new (await import('tschevie')).Coxeter('G', 2)),
@@ -695,3 +695,11 @@ const invalidG2Options: import('tschevie').HeckeCharacterTableOptions = {
   // @ts-expect-error A chosen root product has an exact polynomial or rational type.
   rootProduct: 'sqrt(u*v)',
 };
+
+const g2SchurVector: import('tschevie/hecke').HeckeSchurElements = (
+  await import('tschevie')
+).schurElements(g2HeckeTable.algebra, g2HeckeOptions);
+const g2SelectedSchur: import('tschevie').MultivariateLaurentPolynomial =
+  g2HeckeTable.schurElement(4);
+// @ts-expect-error Exact G2 Schur vectors are immutable.
+g2SchurVector[4] = g2SelectedSchur;

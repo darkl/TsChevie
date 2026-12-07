@@ -71,7 +71,8 @@ export interface HeckeCharacterTableOptions {
    * G2 cases use this hint, or extract an exact Laurent-monomial square root.
    * Choosing the other sign exchanges the two-dimensional rows while their
    * native labels stay fixed. The hint is snapshotted at construction and
-   * validated on first trace access. Types A/B/C/D do not require this hint.
+   * validated when a two-dimensional trace or Schur element needs it.
+   * Types A/B/C/D do not require this hint.
    */
   readonly rootProduct?: MultivariateInput;
 }

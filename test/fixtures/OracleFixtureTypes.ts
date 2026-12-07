@@ -2870,6 +2870,34 @@ export type HeckeG2CharactersFixture = {
   sourceFiles: Array<{ path: string; sha256: string }>;
 };
 
+export type HeckeG2SchurFixture = {
+  cases: Array<{
+    cartan: Array<Array<number>>;
+    explicitRootProduct?: Array<[Array<number>, string]>;
+    family: 'G2';
+    groupDimensions: Array<string>;
+    groupSchurElements: Array<string>;
+    name: string;
+    nativeDirectElements?: Array<null | Array<[Array<never>, string]>>;
+    order: string;
+    parameters: Array<Array<Array<[Array<number>, string]>>>;
+    rootProduct: Array<[Array<number>, string]>;
+    rowLabels: Array<string>;
+    rowParameters: Array<Array<number>>;
+    schurElements: Array<Array<[Array<number>, string]>>;
+    traceCase?: string;
+    variables: Array<string>;
+  }>;
+  coefficientDependency: { project: string; sha256: string; version: string };
+  coefficientSchema: string;
+  conventions: string;
+  generator: string;
+  schema: 'chevie-hecke-g2-schur-v1';
+  source: { license: string; notice: string; project: string; revision: string; url: string };
+  sourceFiles: Array<{ path: string; sha256: string }>;
+  traceFixture: string;
+};
+
 export type HeckeKlBasisFixture = {
   cases: Array<{
     barStandard: Array<Array<[number, Array<[Array<number>, string]>]>>;
@@ -11652,6 +11680,7 @@ export interface OracleFixtureMap {
   'harish-chandra-twisted-d.json': HarishChandraTwistedDFixture;
   'hecke-cells.json': HeckeCellsFixture;
   'hecke-g2-characters.json': HeckeG2CharactersFixture;
+  'hecke-g2-schur.json': HeckeG2SchurFixture;
   'hecke-kl-basis.json': HeckeKlBasisFixture;
   'hecke-standard-basis.json': HeckeStandardBasisFixture;
   'hecke-type-a-characters.json': HeckeTypeACharactersFixture;

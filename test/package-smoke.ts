@@ -32,6 +32,21 @@ const g2Hecke = new hecke.HeckeAlgebra(new core.Coxeter('G', 2), [
 ]);
 const g2Characters = api.heckeCharacterTable(g2Hecke, { rootProduct: g2U.mul(g2V).neg() });
 assert.equal(g2Characters.family, 'G2');
+assert.deepEqual(
+  hecke.schurElements(g2Hecke, { rootProduct: g2U.mul(g2V).neg() }),
+  g2Characters.schurElements,
+);
+assert.deepEqual(
+  api
+    .heckeCharacterTable(new api.HeckeAlgebra(new api.Coxeter('G', 2)))
+    .schurElement(4)
+    .toCanonical(['q']),
+  [
+    [[-1], '6'],
+    [[0], '-6'],
+    [[1], '6'],
+  ],
+);
 assert.deepEqual(g2Characters.value(4, 3).toCanonical(['u', 'v']), [[[1, 1], '1']]);
 assert.equal(g2Characters.rowLabels[4], '\\phi_{2,1}');
 assert.deepEqual(g2Characters.columnParameters[2], {

@@ -776,3 +776,17 @@ coefficients are generated separately from this calculation. The exporter pins
 three source hashes and its coefficient dependency at the public reference
 revision; the [oracle inventory](oracles.md#g₂-hecke-character-tables) records
 all labels, root choices and exact comparison conventions.
+
+## G₂ Schur elements
+
+The exact dihedral Poincare products and two-dimensional Schur formula follow
+MIT Chevie.jl `src/tbl/weylg2.jl`, attributed to Meinolf Geck and Jean Michel.
+The existing [MIT license](../LICENSES/Chevie.jl.txt) and [formal notice](../NOTICE)
+are retained. Character values and Schurs now share one exact root-choice
+helper, preserving native preferred extensions and paired-root transport.
+
+The public native Schur vector is checked against the G₂ family formula;
+null sentinels are retained separately from their verified exact zeros.
+[Trace checks](oracles.md#g₂-schur-elements) reuse unchanged labeled character
+oracles at identical parameters and roots. The exporter records all three
+source hashes and its exact coefficient dependency; routine tests need no Julia.

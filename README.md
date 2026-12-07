@@ -122,7 +122,7 @@ each API. Focused guides give runnable examples and conventions:
 | ------------------------------------------------------------------ | ----------------------------------------------------- |
 | Integral root and coroot lattices, central tori and Frobenius      | [Root data](docs/root-data.md)                        |
 | Standard-basis arithmetic, weighted C′ cells and character tables  | [Hecke algebras](docs/hecke.md)                       |
-| Standard-trace A/B/D Schur elements                                | [Schur elements](docs/hecke-schur.md)                 |
+| Standard-trace Schur elements                                      | [Schur elements](docs/hecke-schur.md)                 |
 | Geometric classes, field-aware rational labels and Springer series | [Unipotent classes](docs/unipotent-data.md)           |
 | Degrees, eigenvalues, Fourier families and Harish–Chandra series   | [Unipotent characters](docs/unipotent-characters.md)  |
 | Green functions and actual unipotent character values              | [Exact value tables](docs/green-values.md)            |

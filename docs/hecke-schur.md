@@ -1,9 +1,9 @@
 # Schur elements
 
 `schurElements(H)` returns exact Schur elements for the standard symmetrizing
-trace of a type-A, type-B/C or type-D Hecke algebra. The same data are available as
+trace of a type-A, type-B/C, type-D or G₂ Hecke algebra. The same data are available as
 `heckeCharacterTable(H).schurElements`; `table.schurElement(row)` computes one
-row independently. All three use the existing partition or bipartition character order.
+row independently. All three follow the character table's `rowParameters` and `rowLabels` order.
 
 ```js
 import { Coxeter } from 'tschevie/coxeter';
@@ -150,6 +150,54 @@ reach D₈ and check both split labels; independent tests also check D₄ linear
 characters by weighted Weyl enumeration, both D₁₂ split constituents at q=1
 and one lazy D₁₅ element. The group-algebra formula is `s=|W(D_n)|/dimension`.
 Metadata, single-row access and full-vector caching follow the existing API.
+
+## G₂ root choices and dihedral products
+
+G₂ shares its paired-root frame, native exceptional labels and root-product
+hint with the character table:
+
+```js
+import { Coxeter } from 'tschevie/coxeter';
+import { HeckeAlgebra, heckeCharacterTable, schurElements } from 'tschevie/hecke';
+
+const H = new HeckeAlgebra(new Coxeter('G', 2));
+const table = heckeCharacterTable(H);
+console.log(table.rowLabels[4]);
+console.log(JSON.stringify(table.schurElement(4).toCanonical(['q'])));
+console.log(
+  schurElements(new HeckeAlgebra(H.group, 1))
+    .map((s) => s.toString())
+    .join(' '),
+);
+```
+
+```text
+\phi_{2,1}
+[[[-1],"6"],[[0],"-6"],[[1],"6"]]
+12 12 12 12 6 6
+```
+
+For ordered roots `(a,b)` and `(c,d)`, put U=-a/b and V=-c/d. The four linear
+Schurs use `(1+U)(1+V)(1+UV+(UV)²)`, inverting U or V when the character selects
+the second quadratic root. For the two-dimensional row `phi_(2,1)`, use
+`2/(UV) * (UV+1+R) * (U+V-R)`, where R=r/(bd) and r²=abcd. The other row
+uses -R. Thus `options.rootProduct` specifies the unnormalized r, just as it
+does for character traces. The [character guide](hecke.md#g₂-character-tables)
+records the preferred equal/cubic choices and compatible specialization lifts.
+
+`schurElements(H, options)` accepts the same hint as
+`heckeCharacterTable(H, options)`. Changing the admissible root sign exchanges
+just the two-dimensional Schurs. For normalized generators `(u,-u^-1)`,
+`(v,-v^-1)`, native r=-1 normalizes to R=-uv; this matches standard roots
+`(u²,-1)`, `(v²,-1)` with hint r=-uv. Common-root scaling preserves Schurs
+when the splitting root is transported with the generators.
+
+Every quadratic root must be a nonzero rational Laurent monomial. Selected
+linear Schurs compute in the rational ring before a two-dimensional root
+extension is needed. Two-dimensional entries and complete vectors use the
+same splitting Laurent domain as the character table. At equal q=-1, the
+first four elements are exact zeros and the last two are -18 and -2.
+Native null sentinels at those zeros are retained in the [exact fixtures](oracles.md#g₂-schur-elements).
 
 ## Public API and coefficient domain
 

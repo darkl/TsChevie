@@ -181,8 +181,8 @@ it('keeps metadata and immutable traces independent of basis and Schur construct
     expect(Object.isFrozen(table)).toBe(true);
     expect(table.values).toBe(table.values);
     const traces = table.values;
-    expect(() => table.schurElement(0)).toThrow(/Schur/);
-    expect(() => table.schurElements).toThrow(/Schur/);
+    expect(table.schurElement(0)).toBe(table.schurElements[0]);
+    expect(table.schurElements).toHaveLength(table.rowLabels.length);
     expect(table.values).toBe(traces);
     expect(standard).not.toHaveBeenCalled();
     expect(cprime).not.toHaveBeenCalled();

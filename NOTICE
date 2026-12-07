@@ -102,7 +102,7 @@ src/tbl/weyld.jl, (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994--2001,
 under LICENSES/Chevie.jl.txt. The runtime reuses the A/B recursions and
 implements the split correction in homogeneous ordered roots.
 
-G2 Hecke character labels, traces, root conventions and native oracles follow
+G2 Hecke character labels, traces, Schur elements, root conventions and native oracles follow
 MIT Chevie.jl src/tbl/weylg2.jl, attributed to Meinolf Geck and Jean Michel,
 with Copyright (c) 2025 Jean Michel and contributors. The independent matrix
 checks retain the same notices under LICENSES/Chevie.jl.txt.

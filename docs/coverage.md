@@ -97,6 +97,16 @@ traces. Split labels, group-algebra dimensions, common-root scaling, reordered
 frames and lazy D₁₂/D₁₅ controls are checked. Native zero sentinels are retained separately from
 exact generic specializations. See the [Schur guide](hecke-schur.md).
 
+G₂ Schur elements use the same paired-root labels and splitting-root convention
+as the character table. Thirteen exact vectors compare 78 elements and 478
+Laurent terms, including unequal, cubic, four-root, normalized, rational,
+root-hint, repeated-root and group cases. Five linked native trace cases check
+the standard trace on all twelve basis elements and on the public class words.
+Exact zeros, selected-row laziness, independent scaling and reversed frames
+are checked. All roots must be nonzero Laurent units; selected linear rows
+can compute before a two-dimensional splitting root is needed. See the
+[G₂ Schur guide](hecke-schur.md#g₂-root-choices-and-dihedral-products).
+
 ## Full Deligne–Lusztig class functions
 
 `deligneLusztigCharacter` computes R_T^GLₙ(1) on every rational Jordan type,
