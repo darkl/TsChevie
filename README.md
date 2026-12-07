@@ -80,6 +80,38 @@ The Green entry belongs to the split torus at the identity class. The Weyl
 word `[0]` selects the nonsplit torus for R_T(1); its degree is signed, and
 the degree-two primary factor describes an irreducible semisimple class.
 
+Unequal-parameter Hecke calculations use independent exact variables. In B₂,
+the special generator has roots `(Q,-1)` and the chain generator `(q,-1)`:
+
+```js
+import { Coxeter } from 'tschevie/coxeter';
+import {
+  HeckeAlgebra,
+  heckeCharacterTable,
+  MultivariateLaurentPolynomial as P,
+} from 'tschevie/hecke';
+
+const H = new HeckeAlgebra(new Coxeter('B', 2), [
+  [P.variable('Q'), -1],
+  [P.variable('q'), -1],
+]);
+const table = heckeCharacterTable(H);
+console.log(H.T([0, 0]).coefficient([]).toString());
+console.log(table.value(1, 2).toString());
+console.log(JSON.stringify(table.schurElement(1).toCanonical(['Q', 'q'])));
+```
+
+```text
+Q
+-2*Q*q
+[[[-1,0],"1"],[[0,-1],"1"],[[0,1],"1"],[[1,0],"1"]]
+```
+
+The outputs are the identity coefficient of T₀², a minimal-class-word trace,
+and the Schur element of the `1.1` character in canonical coefficient form.
+The [Hecke](docs/hecke.md) and [Schur](docs/hecke-schur.md) guides explain the
+labels, ordered-root ratios and standard trace.
+
 ## Capabilities and examples
 
 The [coverage inventory](docs/coverage.md#implemented-and-verified) records the

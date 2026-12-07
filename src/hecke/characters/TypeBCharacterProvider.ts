@@ -1,4 +1,3 @@
-import type { MultivariateLaurentPolynomial as Polynomial } from '../../algebra/MultivariateLaurentPolynomial.js';
 import type { HeckeAlgebra } from '../HeckeAlgebra.js';
 import {
   bipartitions,
@@ -10,8 +9,8 @@ import type {
   HeckeBipartitionParameter,
   HeckeCharacterProvider,
   HeckeCharacterValues,
-  HeckeSchurElements,
 } from './HeckeCharacterTypes.js';
+import { cachedSchurElements } from './SchurElementCache.js';
 import { typeBCharacterValues } from './TypeBCharacterValues.js';
 import { typeBSchurElement } from './TypeBSchurElements.js';
 
@@ -65,22 +64,6 @@ export function typeBCharacterProvider(algebra: HeckeAlgebra): HeckeCharacterPro
     ),
   );
   let values: HeckeCharacterValues | undefined;
-  let schurVector: HeckeSchurElements | undefined;
-  const schurs = new Map<number, Polynomial>();
-  const schurElement = (row: number): Polynomial => {
-    const previous = schurs.get(row);
-    if (previous !== undefined) {
-      return previous;
-    }
-
-    const result = typeBSchurElement(
-      pairs[row],
-      algebra.parameters[frame[0]],
-      algebra.parameters[frame[1]],
-    );
-    schurs.set(row, result);
-    return result;
-  };
 
   return Object.freeze({
     family: 'B' as const,
@@ -91,14 +74,9 @@ export function typeBCharacterProvider(algebra: HeckeAlgebra): HeckeCharacterPro
     classWords: Object.freeze(pairs.map((pair) => classWord(pair, frame))),
     centralizers,
     classSizes: Object.freeze(centralizers.map((n) => algebra.group.orderBigInt / n)),
-    schurElement,
-    schurElements(): HeckeSchurElements {
-      if (schurVector === undefined) {
-        schurVector = Object.freeze(pairs.map((_, i) => schurElement(i)));
-      }
-
-      return schurVector;
-    },
+    ...cachedSchurElements(pairs.length, (row: number) =>
+      typeBSchurElement(pairs[row], algebra.parameters[frame[0]], algebra.parameters[frame[1]]),
+    ),
     values(): HeckeCharacterValues {
       if (values === undefined) {
         values = typeBCharacterValues(

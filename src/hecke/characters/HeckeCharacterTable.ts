@@ -31,10 +31,12 @@ function providerFor(algebra: HeckeAlgebra): HeckeCharacterProvider {
 /**
  * Generic irreducible-character traces on standard T-lifts of minimal class words.
  * Type A uses partitions of rank + 1; B/C uses ordered bipartitions of rank.
- * Both retain the native CHEVIE row and minimal-class-word ordering.
- * Ordered roots (a,b) retain (T_s-a)(T_s-b)=0: the one-row character sends
- * T_s to a and the one-column character sends it to b in type A. Specialization gives
- * exact generic Specht traces, including at nonsemisimple parameters.
+ * Both retain the native CHEVIE row and minimal-class-word ordering in the
+ * caller's generator frame. Ordered roots (a,b) mean (T_s-a)(T_s-b)=0;
+ * their default is (q,-1). In type A the one-row character sends T_s to a,
+ * and the one-column character sends it to b. The polynomial traces specialize
+ * exactly, including at zero or repeated roots and nonsemisimple parameters.
+ * Character values and standard-trace Schur elements are independently lazy.
  */
 export class HeckeCharacterTable {
   /** Original algebra, exact quadratic roots and caller's Coxeter frame. */
@@ -61,7 +63,9 @@ export class HeckeCharacterTable {
 
   /**
    * Prepare partition or bipartition class metadata without enumerating group elements.
-   * The complete exact trace matrix is computed on first access to values/value.
+   * Accessing values/value computes and caches the complete exact trace matrix;
+   * Schur arithmetic starts on first access to schurElement/schurElements.
+   * @param algebra Algebra supplying the ordered roots and original generator indices.
    * @throws RangeError if no character provider supports the Coxeter input.
    * @example new HeckeCharacterTable(new HeckeAlgebra(new Coxeter('A',2))).rowLabels; // ["111","21","3"]
    */
@@ -82,8 +86,9 @@ export class HeckeCharacterTable {
 
   /**
    * Exact trace matrix, character rows by class-word columns, with immutable
-   * rational multivariate Laurent coefficients. Columns refer to the supplied
-   * minimal T-word lifts; general Coxeter-conjugate T-words can have other traces.
+   * rational multivariate Laurent coefficients. Columns refer to classWords,
+   * the supplied minimal T-word lifts; general Coxeter-conjugate T-words can
+   * have other traces. The cached matrix and its rows are frozen.
    */
   get values(): HeckeCharacterValues {
     return this.#provider.values();
@@ -91,11 +96,13 @@ export class HeckeCharacterTable {
 
   /**
    * Standard-trace Schur elements in rowParameters order: tau(T_w)=delta(w,1).
-   * Type A uses the quantum-hook product; B/C uses the generalized-hook product
-   * in its bipartition labels and the two ordered-root ratios.
-   * Computed lazily, independently of the character trace matrix; entries and
-   * the vector are immutable. Nonsemisimple specializations can give zero entries.
-   * @throws RangeError for a family without Schur support or nonunit quadratic roots.
+   * Type A uses the quantum-hook product at q=-a/b. B/C uses generalized hooks
+   * at Q=-A/B for the special generator's roots (A,B) and q=-a/b for the chain.
+   * Each ordered root must be a nonzero rational Laurent monomial. Scaling
+   * either pair together preserves these ratios and the Schur elements.
+   * The frozen vector reuses cached single-row results, independently of the
+   * character matrix. Nonsemisimple specializations can give exact zero entries.
+   * @throws RangeError if a quadratic root is zero or is not a Laurent monomial.
    */
   get schurElements(): HeckeSchurElements {
     return this.#provider.schurElements();
@@ -103,8 +110,10 @@ export class HeckeCharacterTable {
 
   /**
    * Return one standard-trace Schur element by zero-based character row, without
-   * constructing the remaining elements or the character trace matrix.
-   * @throws RangeError for an invalid row, unsupported Schur family or nonunit roots.
+   * constructing the remaining elements or the character trace matrix. The result
+   * is cached and reused by schurElements, with the same ordered-root normalization.
+   * @param row Safe integer indexing rowParameters and rowLabels.
+   * @throws RangeError for an invalid row, zero root or nonmonomial quadratic root.
    * @example new HeckeCharacterTable(new HeckeAlgebra(new Coxeter('A',1))).schurElement(0).toCanonical(['q']); // [[[-1],"1"],[[0],"1"]]
    */
   schurElement(row: number): MultivariateLaurentPolynomial {
@@ -120,6 +129,9 @@ export class HeckeCharacterTable {
 
   /**
    * Select a trace by zero-based character row and minimal-class-word column.
+   * @param row Index in rowParameters and rowLabels.
+   * @param column Index in columnParameters and classWords.
+   * @returns Exact entry of the cached complete character matrix.
    * @throws RangeError unless both indices are safe integers in range.
    */
   value(row: number, column: number): MultivariateLaurentPolynomial {
@@ -133,8 +145,11 @@ export class HeckeCharacterTable {
 
 /**
  * Construct the exact generic character table at the algebra's ordered roots.
- * Uses the same family labels, minimal-word convention and provider scope
- * as HeckeCharacterTable; (1,-1) gives the ordinary group character table.
+ * Type A uses partitions and B/C uses bipartitions; classWords are minimal
+ * T-lifts in the supplied frame. Setting every root pair to (1,-1) gives the
+ * ordinary group character table. Construction prepares frozen metadata;
+ * traces and Schur elements are computed independently on demand.
+ * @param algebra Hecke algebra with exact ordered roots, defaulting to (q,-1).
  * @throws RangeError for an unsupported Coxeter input.
  * @example heckeCharacterTable(new HeckeAlgebra(new Coxeter('A',1),1)).values.map(row => row.map(x => x.toString())); // [["1","-1"],["1","1"]]
  * @example heckeCharacterTable(new HeckeAlgebra(new Coxeter('B',2))).rowLabels; // ["11.","1.1",".11","2.",".2"]
@@ -145,10 +160,14 @@ export function heckeCharacterTable(algebra: HeckeAlgebra): HeckeCharacterTable 
 
 /**
  * Exact standard-trace Schur vector, ordered like HeckeCharacterTable.rowParameters.
- * Types A and B/C use tau(T_w)=delta(w,1); nonzero Laurent-monomial roots give exact Laurent
- * coefficients. The vector is computed through the family provider without the
- * character trace matrix. Vanishing Schur elements remain exact zeros.
- * @throws RangeError for an unsupported family or nonunit quadratic roots.
+ * Types A and B/C use tau(T_w)=delta(w,1). With ordered roots (a,b), type A uses
+ * q=-a/b; B/C also uses Q=-A/B from its special generator. Nonzero rational
+ * Laurent-monomial roots give exact Laurent coefficients, including at q=1.
+ * Computes the frozen vector independently of character traces. Retain a
+ * HeckeCharacterTable to reuse its cached vector or request individual rows.
+ * @param algebra Type-A or type-B/C algebra, or the trivial algebra.
+ * @returns One immutable polynomial per row; vanishing elements remain exact zeros.
+ * @throws RangeError for an unsupported family, zero root or nonmonomial quadratic root.
  * @example schurElements(new HeckeAlgebra(new Coxeter('A',2),1)).map(x => x.toString()); // ["6","3","6"]
  * @example schurElements(new HeckeAlgebra(new Coxeter('B',2),1)).map(x => x.toString()); // ["8","4","8","8","8"]
  */

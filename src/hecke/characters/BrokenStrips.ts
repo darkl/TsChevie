@@ -1,10 +1,15 @@
+import { MultivariateLaurentPolynomial as Polynomial } from '../../algebra/MultivariateLaurentPolynomial.js';
 import { integerPartitions } from '../../unipotent/classical/characters/SymmetricCharacters.js';
 
-interface BrokenStrip {
-  readonly inner: readonly number[];
+/** Edge and component counts for a possibly disconnected border strip. */
+export interface BrokenStripStatistics {
   readonly horizontal: number;
   readonly vertical: number;
   readonly components: number;
+}
+
+interface BrokenStrip extends BrokenStripStatistics {
+  readonly inner: readonly number[];
 }
 
 const cache = new Map<string, readonly BrokenStrip[]>();
@@ -13,7 +18,7 @@ const cache = new Map<string, readonly BrokenStrip[]>();
 function statistics(
   outer: readonly number[],
   inner: readonly number[],
-): Omit<BrokenStrip, 'inner'> | undefined {
+): BrokenStripStatistics | undefined {
   if (inner.length > outer.length || inner.some((part, i) => part > outer[i])) {
     return undefined;
   }
@@ -68,4 +73,33 @@ export function brokenStrips(outer: readonly number[], area: number): readonly B
   const result = Object.freeze(strips);
   cache.set(key, result);
   return result;
+}
+
+/**
+ * Cache the homogeneous Murnaghan--Nakayama weight a^h b^v (a+b)^(c-1).
+ * Callers remove a positive-area strip, so c >= 1 even when one bipartition
+ * component is empty. All parameter denominators have canceled: zero and
+ * repeated quadratic roots therefore specialize directly as polynomials.
+ */
+export function brokenStripWeights(
+  a: Polynomial,
+  b: Polynomial,
+): (strip: BrokenStripStatistics) => Polynomial {
+  const factors = new Map<string, Polynomial>();
+  const sum = a.add(b);
+
+  return (strip: BrokenStripStatistics): Polynomial => {
+    const key = `${strip.horizontal},${strip.vertical},${strip.components}`;
+    const previous = factors.get(key);
+    if (previous !== undefined) {
+      return previous;
+    }
+
+    const result = a
+      .pow(strip.horizontal)
+      .mul(b.pow(strip.vertical))
+      .mul(sum.pow(strip.components - 1));
+    factors.set(key, result);
+    return result;
+  };
 }

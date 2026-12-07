@@ -3,14 +3,12 @@
 import { MultivariateLaurentPolynomial as Polynomial } from '../../algebra/MultivariateLaurentPolynomial.js';
 import type { Bipartition } from '../../unipotent/classical/characters/ClassicalSymbols.js';
 import { rimHooks } from '../../unipotent/classical/characters/SymmetricCharacters.js';
-import { brokenStrips } from './TypeABrokenStrips.js';
+import { brokenStrips, brokenStripWeights } from './BrokenStrips.js';
+import type { BrokenStripStatistics } from './BrokenStrips.js';
 import type { HeckeCharacterValues } from './HeckeCharacterTypes.js';
 
-interface PairStrip {
+interface PairStrip extends BrokenStripStatistics {
   readonly inner: Bipartition;
-  readonly horizontal: number;
-  readonly vertical: number;
-  readonly components: number;
 }
 
 const stripCache = new Map<string, readonly PairStrip[]>();
@@ -67,7 +65,7 @@ export function typeBCharacterValues(
   chain: readonly [Polynomial, Polynomial],
 ): HeckeCharacterValues {
   const [a, b] = chain;
-  const sum = a.add(b);
+  const weight = brokenStripWeights(a, b);
   const cache = new Map<string, Polynomial>();
   const factors = new Map<string, Polynomial>();
   const entry = (outer: Bipartition, cycles: Bipartition): Polynomial => {
@@ -85,16 +83,7 @@ export function typeBCharacterValues(
     if (cycles[0].length !== 0) {
       const rest: Bipartition = [cycles[0].slice(1), cycles[1]];
       for (const strip of pairStrips(outer, cycles[0][0])) {
-        const id = `p:${strip.horizontal},${strip.vertical},${strip.components}`;
-        let factor = factors.get(id);
-        if (factor === undefined) {
-          factor = a
-            .pow(strip.horizontal)
-            .mul(b.pow(strip.vertical))
-            .mul(sum.pow(strip.components - 1));
-          factors.set(id, factor);
-        }
-
+        const factor = weight(strip);
         if (!factor.isZero) {
           result = result.add(factor.mul(entry(strip.inner, rest)));
         }

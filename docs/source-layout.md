@@ -35,13 +35,15 @@ keeps enumeration, inversion and immutable public indices together.
 `HeckeCharacterTable.ts` is the public facade and registry,
 `HeckeCharacterTypes.ts` names the exact labels and matrix types,
 `TypeACharacterProvider.ts` transports native minimal class words and memoizes
-traces, and `TypeABrokenStrips.ts` supplies the partition-only recursion data.
+traces. `BrokenStrips.ts` supplies the partition-only recursion data and exact
+positive-strip weights shared by the A/B character recursions.
 It reuses partition enumeration, labels and centralizer arithmetic without
 loading Green or ICC providers.
 `SchurHooks.ts` shares formal quantum-hook cancellation and exact ordered-root
 normalization. `TypeASchurElements.ts` applies the partition-statistic shift;
 `TypeBSchurElements.ts` adds generalized cross hooks and the sorted-union shift.
-Both family providers retain standard-trace normalization and lazy per-row caches.
+`SchurElementCache.ts` shares lazy row/vector caching between both providers,
+retaining exact zero entries and keeping character traces independent.
 `TypeBCharacterProvider.ts` supplies signed-cycle labels and native minimal
 lifts in the caller's B/C frame. `TypeBCharacterValues.ts` shares the broken-strip
 helper for positive cycles and removes connected hooks for negative cycles,

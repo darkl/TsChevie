@@ -9,9 +9,9 @@ import type {
   HeckeCharacterProvider,
   HeckeCharacterValues,
   HeckePartitionParameter,
-  HeckeSchurElements,
 } from './HeckeCharacterTypes.js';
-import { brokenStrips } from './TypeABrokenStrips.js';
+import { brokenStrips, brokenStripWeights } from './BrokenStrips.js';
+import { cachedSchurElements } from './SchurElementCache.js';
 import { typeASchurElement } from './TypeASchurElements.js';
 
 /** CHEVIE's minimal representative: even, then odd zero-based offsets inside cycle blocks. */
@@ -36,8 +36,7 @@ function characterValues(
   b: Polynomial,
 ): HeckeCharacterValues {
   const cache = new Map<string, Polynomial>();
-  const factors = new Map<string, Polynomial>();
-  const sum = a.add(b);
+  const weight = brokenStripWeights(a, b);
 
   const entry = (outer: readonly number[], cycles: readonly number[]): Polynomial => {
     if (cycles.length === 0) {
@@ -55,17 +54,7 @@ function characterValues(
 
     let result = Polynomial.of(0);
     for (const strip of brokenStrips(outer, cycles[0])) {
-      const factorKey = `${strip.horizontal},${strip.vertical},${strip.components}`;
-      let factor = factors.get(factorKey);
-      if (factor === undefined) {
-        // After rescaling the usual (q,-1) rule, all denominators cancel.
-        // This polynomial therefore also specializes at zero and repeated roots.
-        factor = a
-          .pow(strip.horizontal)
-          .mul(b.pow(strip.vertical))
-          .mul(sum.pow(strip.components - 1));
-        factors.set(factorKey, factor);
-      }
+      const factor = weight(strip);
       if (!factor.isZero) {
         result = result.add(factor.mul(entry(strip.inner, cycles.slice(1))));
       }
@@ -98,28 +87,12 @@ export function typeACharacterProvider(algebra: HeckeAlgebra): HeckeCharacterPro
   const labels = Object.freeze(partitions.map(partitionName));
   const centralizers = Object.freeze(partitions.map(partitionCentralizer));
   let values: HeckeCharacterValues | undefined;
-  let schurVector: HeckeSchurElements | undefined;
-  const schurs = new Map<number, Polynomial>();
-  const schurElement = (row: number): Polynomial => {
-    const previous = schurs.get(row);
-    if (previous !== undefined) {
-      return previous;
-    }
-
-    const result = typeASchurElement(algebra, partitions[row]);
-    schurs.set(row, result);
-    return result;
-  };
 
   return Object.freeze({
     family: 'A' as const,
-    schurElement,
-    schurElements(): HeckeSchurElements {
-      if (schurVector === undefined) {
-        schurVector = Object.freeze(partitions.map((_, i) => schurElement(i)));
-      }
-      return schurVector;
-    },
+    ...cachedSchurElements(partitions.length, (row: number) =>
+      typeASchurElement(algebra, partitions[row]),
+    ),
     rowParameters: parameters,
     columnParameters: parameters,
     rowLabels: labels,
