@@ -1,9 +1,11 @@
-# Standard-basis Hecke algebras
+# Hecke algebras and Kazhdan–Lusztig bases
 
 `HeckeAlgebra` provides exact standard-basis arithmetic for every finite
 crystallographic group supported by `Coxeter`. Its coefficients are rational
 multivariate Laurent polynomials, so independent unequal parameters remain
-symbolic. Import from `tschevie` or `tschevie/hecke`.
+symbolic. `KazhdanLusztigBasis` supplies the bar involution and C′ basis for
+an explicit compatible one-variable weight function. Import from `tschevie`
+or `tschevie/hecke`.
 
 ## Quadratic and braid conventions
 
@@ -115,6 +117,111 @@ extra unused variables contribute zero coordinates. `toJSON()` records an
 alphabetical variable basis and the same exact terms. Oracle comparisons use
 this canonical representation in both Julia and TypeScript.
 
+## Bar involution and Kazhdan–Lusztig basis
+
+Choose a named Laurent variable v and positive integer weights L(s), constant
+across odd braid edges. The two supported normalizations are:
+
+| Option               | Ambient quadratic roots | Normalized element t_w             |
+| -------------------- | ----------------------- | ---------------------------------- |
+| `standard` (default) | `(v^(2L(s)), -1)`       | `v^(-L(w)) T_w`                    |
+| `normalized`         | `(v^L(s), -v^(-L(s)))`  | The ambient standard-basis element |
+
+L(w) is the sum along a reduced expression; odd-edge compatibility makes it
+well defined. The constructor checks the actual parameters against the supplied
+weights, variable and normalization. This explicit choice gives an order on
+one-variable Laurent powers for the triangular basis construction.
+
+Bar fixes rational coefficients, sends v to v⁻¹, and sends T*w to
+`inverse(T*(w^(-1)))`. It preserves multiplication order. In normalized
+coordinates, `bar(t_s) = t_s - (v^L(s) - v^(-L(s)))`.
+`C.bar(h)`applies it to a`HeckeElement`in the same parent algebra;`C.barCoefficient(f)`applies it to a coefficient in Q[v,v⁻¹]. Both reject
+coefficients containing other variables, and a different parent raises`RangeError`.
+
+```js
+import {
+  Coxeter,
+  HeckeAlgebra,
+  KazhdanLusztigBasis,
+  MultivariateLaurentPolynomial as P,
+} from 'tschevie';
+
+const v = P.variable('v');
+const H = new HeckeAlgebra(new Coxeter('A', 2), v.pow(2));
+const C = new KazhdanLusztigBasis(H, [1, 1]);
+const longest = C.basis([0, 1, 0]);
+console.log(C.bar(H.generator(0)).mul(H.generator(0)).equals(H.one));
+console.log(C.bar(longest).equals(longest));
+console.log(longest.coefficient([0, 1, 0]).toString());
+console.log(C.basis([0]).coefficient([]).toString());
+```
+
+```text
+true
+true
+v^-3
+v^-1
+```
+
+`C.basis(word)` returns **C′\_w at the group element**, reducing the word first.
+It is CHEVIE's `Cpbasis`, whose leading term is t_w and whose lower
+Bruhat coefficients lie in v⁻¹Z[v⁻¹]. Results are ordinary `HeckeElement`
+objects in the original parent coordinates. `C.normalizedBasis(word)` gives
+t_w, and `C.weight(word)` gives L(w). In particular, both getters reduce
+`[s,s]` to the identity. Products of simple C′ elements use `.mul` and can
+contain additional lower C′ terms.
+
+Unequal weights can change the correction terms. Here the two generator
+weights are 1 and 2, in normalized coordinates:
+
+```js
+import {
+  Coxeter,
+  HeckeAlgebra,
+  KazhdanLusztigBasis,
+  MultivariateLaurentPolynomial as P,
+} from 'tschevie';
+
+const v = P.variable('v');
+const H = new HeckeAlgebra(new Coxeter('B', 2), [
+  [v, v.pow(-1).neg()],
+  [v.pow(2), v.pow(-2).neg()],
+]);
+const C = new KazhdanLusztigBasis(H, [1, 2], { normalization: 'normalized' });
+const product = C.basis([1])
+  .mul(C.basis([0]))
+  .mul(C.basis([1]));
+const correction = C.basis([1]).scale(v.add(v.pow(-1)));
+console.log(product.equals(C.basis([1, 0, 1]).add(correction)));
+console.log(C.bar(product).equals(product));
+console.log(C.normalizedBasis([1]).equals(H.generator(1)));
+```
+
+```text
+true
+true
+true
+```
+
+The [CHEVIE basis conventions](https://jmichel7.github.io/Chevie.jl/stable/kl/)
+distinguish C′ from the sign-dual C basis. This API uses C′ throughout.
+
+### Triangular construction
+
+For a reduced w=xs, start with the bar-invariant product C′_x C′\_s.
+At a maximal-length lower support z whose normalized coefficient f has a
+nonnegative power, subtract `m C′_z`, where
+`m = f_(>=0) + bar(f\_(>0))`. The constant term occurs once. This symmetric
+correction preserves bar invariance and removes the nonnegative powers at z.
+It changes only shorter supports, so descending length terminates. The result
+is the unique bar-invariant triangular basis element.
+
+The implementation reuses standard-basis multiplication and caches shorter C′
+elements as needed. Bar images have their own cache and work independently of
+basis construction. The algorithm visits requested supports and works uniformly across ranks.
+Weights and total exponents must remain safe integers; coefficients themselves
+use arbitrary-precision rational arithmetic.
+
 ## Multiplication and verification
 
 The shared kernel multiplies by a simple generator on the right. An ascent gives
@@ -132,9 +239,15 @@ relations, associativity, group-algebra and zero/nil specializations,
 transported unequal parameters and short E₈ calculations. Routine tests and
 installed consumers read committed exact fixtures without Julia.
 
-| Capability                | Scope                                                                                                                                                                                                                        |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Standard-basis arithmetic | All current finite crystallographic Coxeter inputs, including reducible and trivial groups                                                                                                                                   |
-| Parameters                | Exact ordered root pairs, independent variables, rational/Laurent coefficients and singular specializations                                                                                                                  |
-| Reference comparisons     | 1,479 stored products and 50 written-word products across ten pinned cases                                                                                                                                                   |
-| Further layers            | Canonical/Kazhdan–Lusztig bases, character tables, Schur elements, basis inversion, cyclotomic coefficient extensions and complex reflection groups, and infinite or noncrystallographic Coxeter inputs remain separate work |
+| Capability                | Scope                                                                                                                                                                              |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Standard-basis arithmetic | All current finite crystallographic Coxeter inputs, including reducible and trivial groups                                                                                         |
+| Parameters                | Exact ordered root pairs, independent variables, rational/Laurent coefficients and singular specializations                                                                        |
+| Reference comparisons     | 1,479 stored products and 50 written-word products across ten pinned cases                                                                                                         |
+| Bar and C′ basis          | All current finite crystallographic inputs with compatible positive integral one-variable weights; complete exact C′ and bar fixtures for A₁/A₂/A₃/B₂/G₂/B₃ in both normalizations |
+| Further layers            | Cells, character tables, Schur elements, general basis inversion, cyclotomic coefficient extensions, complex reflection groups and infinite or noncrystallographic Coxeter inputs  |
+
+The [C′ and bar oracle inventory](oracles.md#kazhdanlusztig-c-prime-and-bar)
+compares every stored coefficient, including implicit zeros, against native
+CHEVIE bases. Independent regressions check semilinearity, multiplicativity,
+involutivity, Bruhat support and strictly negative normalized lower powers.

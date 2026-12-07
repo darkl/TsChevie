@@ -17,3 +17,5 @@ export type {
   MultivariateTerm,
   MultivariateTermInput,
 } from '../algebra/MultivariateTypes.js';
+export { KazhdanLusztigBasis } from './KazhdanLusztigBasis.js';
+export type { HeckeNormalization, KazhdanLusztigOptions } from './KazhdanLusztigTypes.js';

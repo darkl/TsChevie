@@ -6,6 +6,15 @@ import * as values from 'tschevie/unipotent';
 import * as hecke from 'tschevie/hecke';
 assert.equal(api.Coxeter, core.Coxeter);
 assert.equal(api.HeckeAlgebra, hecke.HeckeAlgebra);
+assert.equal(api.KazhdanLusztigBasis, hecke.KazhdanLusztigBasis);
+const heckeV = hecke.MultivariateLaurentPolynomial.variable('v');
+const weightedHecke = new hecke.HeckeAlgebra(new core.Coxeter('B', 2), [
+  [heckeV.pow(2), -1],
+  [heckeV.pow(4), -1],
+]);
+const klBasis = new hecke.KazhdanLusztigBasis(weightedHecke, [1, 2]);
+assert(klBasis.bar(klBasis.basis([1, 0, 1])).equals(klBasis.basis([1, 0, 1])));
+assert.deepEqual(klBasis.basis([0]).coefficient([0]).toCanonical(['v']), [[[-1], '1']]);
 assert.equal(api.HeckeElement, hecke.HeckeElement);
 assert.equal(api.MultivariateLaurentPolynomial, hecke.MultivariateLaurentPolynomial);
 const heckeX = hecke.MultivariateLaurentPolynomial.variable('x');

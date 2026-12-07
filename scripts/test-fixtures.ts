@@ -1,6 +1,7 @@
 import { runInstalledFixtureBatches } from './fixture-consumer.ts';
 
 await runInstalledFixtureBatches([
+  { name: 'hecke-kl-basis', file: 'hecke-kl-basis-full.ts' },
   { name: 'hecke-standard-basis', file: 'hecke-standard-basis-full.ts' },
   { name: 'deligne-lusztig-gl', file: 'deligne-lusztig-gl-full.ts' },
   { name: 'factor-cycle-tables', file: 'factor-cycle-tables-full.ts' },

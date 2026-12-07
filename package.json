@@ -157,7 +157,8 @@
     "fixtures:principal-icc": "node scripts/generate-principal-icc-fixtures.ts",
     "fixtures:deligne-lusztig-gl": "node scripts/generate-deligne-lusztig-gl-fixtures.ts",
     "fixtures:factor-cycle-tables": "node scripts/generate-factor-cycle-table-fixtures.ts",
-    "fixtures:hecke": "node scripts/generate-hecke-fixtures.ts"
+    "fixtures:hecke": "node scripts/generate-hecke-fixtures.ts",
+    "fixtures:hecke-kl": "node scripts/generate-hecke-kl-fixtures.ts"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

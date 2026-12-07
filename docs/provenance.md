@@ -640,3 +640,19 @@ normalization credit. Exact oracle products come from the pinned MIT
 PuiseuxPolynomials coefficient dependency version/source digest. See
 [the oracle inventory](oracles.md#standard-basis-hecke-algebras) and
 [LICENSES/Chevie.jl.txt](../LICENSES/Chevie.jl.txt).
+
+## Weighted bar and Kazhdan–Lusztig basis
+
+The weighted bar uses the generator inverse and quadratic definitions. The C′
+construction implements the bar-invariant triangular characterization by
+symmetric Laurent corrections, reusing the existing multiplication kernel.
+[Chevie.jl's basis conventions](https://jmichel7.github.io/Chevie.jl/stable/kl/)
+pin the choice of C′, positive square roots and one-variable weights.
+
+Exact fixtures call native `Cpbasis`, `Tbasis` and generator inversion at the
+same pinned MIT revision. They record the digests of `src/KL.jl` and
+`src/HeckeAlgebras.jl` and the coefficient dependency. The source credits
+Andrew Mathas for the original basis work and François Digne and Jean Michel
+for unequal-parameter algorithms. Formal upstream notices accompany the
+exporter and [MIT notice](../LICENSES/Chevie.jl.txt). See the
+[exact inventory](oracles.md#kazhdanlusztig-c-prime-and-bar).

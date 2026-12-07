@@ -69,3 +69,8 @@ src/tbl/weylg2.jl, retaining The Chevie Team, Frank Luebeck and Jean Michel
 Order-two D Levi induction series also follow Chevie.jl src/Lusztig.jl,
 src/Cosets.jl, src/Uch.jl, src/Symbols.jl and src/tbl/weyl2d.jl, retaining
 Frank Luebeck (C) 1994-2001 under the same Chevie.jl MIT license.
+
+Weighted Hecke bar and Kazhdan--Lusztig C-prime conventions and exact oracles
+also follow Chevie.jl src/KL.jl and src/HeckeAlgebras.jl under the same MIT
+license, retaining the credits to Andrew Mathas for the original basis work
+and Francois Digne and Jean Michel for unequal-parameter algorithms.

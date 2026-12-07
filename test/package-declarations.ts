@@ -560,3 +560,28 @@ heckeTerm.word.push(0);
 const heckeApproximation: number = heckeCoefficient;
 // @ts-expect-error Quadratic parameter roots occur in pairs.
 new (await import('tschevie')).HeckeAlgebra(new Coxeter('A', 1), [[1]]);
+
+const klVariable = (await import('tschevie/hecke')).MultivariateLaurentPolynomial.variable('v');
+const klOptions: import('tschevie/hecke').KazhdanLusztigOptions = {
+  normalization: 'standard',
+  variable: 'v',
+};
+const klMode: import('tschevie').HeckeNormalization = 'normalized';
+const klParent = new (await import('tschevie')).HeckeAlgebra(
+  new Coxeter('A', 1),
+  klVariable.pow(2),
+);
+const klBasis: import('tschevie').KazhdanLusztigBasis = new (
+  await import('tschevie/hecke')
+).KazhdanLusztigBasis(klParent, [1], klOptions);
+const klElement: import('tschevie/hecke').HeckeElement = klBasis.basis([0]);
+const klBar: import('tschevie').HeckeElement = klBasis.bar(klElement);
+const klCoefficient: import('tschevie/hecke').MultivariateLaurentPolynomial =
+  klBasis.barCoefficient(new Rational(1, 3));
+const klWeight: number = klBasis.weight([0]);
+// @ts-expect-error Positive weights are a readonly public input, retained immutably.
+klBasis.weights.push(2);
+// @ts-expect-error The coefficient order and normalization are explicit named options.
+new (await import('tschevie')).KazhdanLusztigBasis(klParent, [1], { normalization: 'automatic' });
+// @ts-expect-error C-prime elements retain their exact algebra type.
+const klApproximation: number = klElement;

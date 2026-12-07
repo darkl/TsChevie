@@ -2,7 +2,7 @@
 
 TsChevie is a TypeScript library for computational Lie theory, inspired by
 [CHEVIE](https://github.com/jmichel7/Chevie.jl). It provides finite Coxeter
-groups, standard-basis Hecke algebras, integral root data, isogenies and Frobenius actions, together with
+groups, Hecke algebras and Kazhdan–Lusztig bases, integral root data, isogenies and Frobenius actions, together with
 unipotent class and character records, Green functions, character values,
 intersection-cohomology matrices, full Deligne–Lusztig class functions and Levi induction.
 
@@ -14,13 +14,13 @@ The library has no runtime dependencies.
 The package provides ES modules and TypeScript declarations with editor documentation.
 Import the complete API or choose a namespace:
 
-| Import               | Main APIs                                                                               |
-| -------------------- | --------------------------------------------------------------------------------------- |
-| `tschevie`           | Complete public API                                                                     |
-| `tschevie/coxeter`   | `Coxeter`, `allwords`, `bruhat`: roots, words and Bruhat order                          |
-| `tschevie/hecke`     | `HeckeAlgebra`, `HeckeElement`: exact standard-basis arithmetic with unequal parameters |
-| `tschevie/rootdata`  | `RootDatum`, `rootdatum`, `spets`, `directProduct`: lattices, forms and Frobenius       |
-| `tschevie/unipotent` | Class/character records, exact tables, `deligneLusztigCharacter` and Levi maps          |
+| Import               | Main APIs                                                                                 |
+| -------------------- | ----------------------------------------------------------------------------------------- |
+| `tschevie`           | Complete public API                                                                       |
+| `tschevie/coxeter`   | `Coxeter`, `allwords`, `bruhat`: roots, words and Bruhat order                            |
+| `tschevie/hecke`     | `HeckeAlgebra`, `HeckeElement`, `KazhdanLusztigBasis`: exact arithmetic, bar and C′ bases |
+| `tschevie/rootdata`  | `RootDatum`, `rootdatum`, `spets`, `directProduct`: lattices, forms and Frobenius         |
+| `tschevie/unipotent` | Class/character records, exact tables, `deligneLusztigCharacter` and Levi maps            |
 
 ## Install and run
 
@@ -83,9 +83,10 @@ x - 1
 x
 ```
 
-These values express `T₀² = (x−1)T₀ + x`. The
-[Hecke guide](docs/hecke.md) explains quadratic roots, written products,
-standard-basis indexing and exact coefficient specialization.
+These values express `T₀² = (x−1)T₀ + x`. `KazhdanLusztigBasis` adds the bar
+involution and C′ basis for an explicit positive one-variable weight function.
+The [Hecke guide](docs/hecke.md#bar-involution-and-kazhdanlusztig-basis) gives
+runnable examples, normalizations and exact coefficient conventions.
 
 ## Class and Springer metadata
 

@@ -2903,3 +2903,45 @@ npm run fixtures:hecke -- --from hecke-standard-basis.txt
 Generation is an explicit Julia step. Ordinary tests and fresh installed
 fast/full consumers read the committed data without Julia. The
 [Hecke guide](hecke.md) explains the two-root normalization and public API.
+
+## Kazhdan–Lusztig C-prime and bar
+
+`hecke-kl-basis.json` stores complete native C′ and standard-basis bar vectors
+for 30 cases: 15 weight specifications in each of the standard and normalized
+generator conventions. It pins the MIT source revision, `KL.jl` and
+`HeckeAlgebras.jl` digests, and the PuiseuxPolynomials coefficient dependency.
+All comparisons use the canonical exact Laurent format of the standard-basis
+fixtures, with the single declared variable v.
+
+| Group      | Explicit generator weights        |
+| ---------- | --------------------------------- |
+| A₁, A₂, A₃ | All 1                             |
+| B₂         | (1,1), (1,2), (2,1), (1,3)        |
+| G₂         | (1,1), (1,2), (2,1), (1,3), (3,1) |
+| B₃         | (1,1,1), (1,2,2), (2,1,1)         |
+
+Literal Cartan matrices preserve the native generator frame; `basisWords`
+retain the native `elements(W)` order with zero-based generator indices.
+Each C′ or bar vector is a sparse list of `[basisIndex, coefficient]` pairs.
+The source and installed-package verifiers compare all 34,016 coefficients,
+including implicit zeros, across 536 group elements. The exporter uses
+`Tbasis(H)(Cpbasis(H)(w))` for C′ and `inverse(Tbasis(H)(inverse(w)))` for bar.
+It checks native bar invariance, leading coefficient 1 in normalized coordinates
+and strictly negative lower powers before serialization.
+
+The TypeScript tests independently check the same intrinsic conditions,
+Bruhat support, integer coefficients, bar involutivity and the exact weight
+sums. Additional regressions exercise the multiplicative semilinear law,
+unequal weight walls, reordered roots, invalid parameters and lazy E₈ support.
+Before production code, all 30 public-API oracle cases failed for the missing
+constructor while the inventory test passed.
+
+```sh
+julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/hecke-kl-basis.jl > hecke-kl-basis.txt
+npm run fixtures:hecke-kl -- --from hecke-kl-basis.txt
+```
+
+The importer checks source digests and the complete case inventory. Generation
+is explicit; routine tests and both installed-fixture entry points use only the
+committed coefficients. See the [Hecke guide](hecke.md#bar-involution-and-kazhdanlusztig-basis)
+for normalization and runnable examples.
