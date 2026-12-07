@@ -1,0 +1,4071 @@
+{
+  "schema": "semisimple-enumeration-v1",
+  "source": {
+    "kind": "independent-finite-groups",
+    "license": "MIT",
+    "generator": "scripts/generate-semisimple-enumeration-fixtures.ts"
+  },
+  "calculation": "Small matrix groups are enumerated over the recorded field; actual conjugacy orbits and centralizers retain prime-to-p elements. Larger GL cases use monic characteristic polynomials and products GL_m(q^d). Projective classes are scalar-polynomial orbits and include their scalar stabilizer in the full centralizer.",
+  "coordinateConvention": "An eigenvalue generator power e is the phase e/(|splittingField|-1). GL uses diagonal phases, SL simple-coroot coordinates are successive sums, PGL simple-root coordinates are successive differences. Representatives minimize serialized exact coordinates over all eigenvalue permutations.",
+  "frobeniusConvention": "Inverse eigenvalue Frobenius permutation on characters; unitary groups use inverse-negative-q permutation. Matrices retain the full ambient lattice. The exchanged SL2 control transports the SL2(F9) action to two factors with q=3.",
+  "cases": [
+    {
+      "name": "gl2-F2",
+      "constructor": "gl",
+      "dimension": 2,
+      "fieldSize": 2,
+      "rank": 2,
+      "simpleRoots": [
+        [
+          1,
+          -1
+        ]
+      ],
+      "simpleCoroots": [
+        [
+          1,
+          -1
+        ]
+      ],
+      "ambientFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "groupOrder": "6",
+      "geometricCount": 2,
+      "method": "finite-matrix-conjugacy",
+      "baseField": {
+        "prime": 2,
+        "degree": 1,
+        "modulus": [
+          0,
+          1
+        ],
+        "generator": 1
+      },
+      "splittingField": {
+        "prime": 2,
+        "degree": 2,
+        "modulus": [
+          1,
+          1,
+          1
+        ],
+        "generator": 2
+      },
+      "classes": [
+        {
+          "id": "[1,1,1]",
+          "matrix": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "order": 3,
+          "centralizerOrder": "3",
+          "polynomial": [
+            1,
+            1,
+            1
+          ],
+          "coordinates": [
+            "1/3",
+            "2/3"
+          ],
+          "exponents": [
+            1,
+            2
+          ],
+          "connectedFrobenius": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "elementOrder": "3"
+        },
+        {
+          "id": "[1,0,1]",
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "order": 1,
+          "centralizerOrder": "6",
+          "polynomial": [
+            1,
+            0,
+            1
+          ],
+          "coordinates": [
+            "0",
+            "0"
+          ],
+          "exponents": [
+            0,
+            0
+          ],
+          "connectedFrobenius": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "elementOrder": "1"
+        }
+      ]
+    },
+    {
+      "name": "gl2-F3",
+      "constructor": "gl",
+      "dimension": 2,
+      "fieldSize": 3,
+      "rank": 2,
+      "simpleRoots": [
+        [
+          1,
+          -1
+        ]
+      ],
+      "simpleCoroots": [
+        [
+          1,
+          -1
+        ]
+      ],
+      "ambientFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "groupOrder": "48",
+      "geometricCount": 6,
+      "method": "finite-matrix-conjugacy",
+      "baseField": {
+        "prime": 3,
+        "degree": 1,
+        "modulus": [
+          0,
+          1
+        ],
+        "generator": 2
+      },
+      "splittingField": {
+        "prime": 3,
+        "degree": 2,
+        "modulus": [
+          2,
+          1,
+          1
+        ],
+        "generator": 3
+      },
+      "classes": [
+        {
+          "id": "[2,0,1]",
+          "matrix": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "order": 2,
+          "centralizerOrder": "4",
+          "polynomial": [
+            2,
+            0,
+            1
+          ],
+          "coordinates": [
+            "0",
+            "1/2"
+          ],
+          "exponents": [
+            0,
+            4
+          ],
+          "connectedFrobenius": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "elementOrder": "2"
+        },
+        {
+          "id": "[2,2,1]",
+          "matrix": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "order": 8,
+          "centralizerOrder": "8",
+          "polynomial": [
+            2,
+            2,
+            1
+          ],
+          "coordinates": [
+            "5/8",
+            "7/8"
+          ],
+          "exponents": [
+            5,
+            7
+          ],
+          "connectedFrobenius": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "elementOrder": "8"
+        },
+        {
+          "id": "[2,1,1]",
+          "matrix": [
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "order": 8,
+          "centralizerOrder": "8",
+          "polynomial": [
+            2,
+            1,
+            1
+          ],
+          "coordinates": [
+            "1/8",
+            "3/8"
+          ],
+          "exponents": [
+            1,
+            3
+          ],
+          "connectedFrobenius": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "elementOrder": "8"
+        },
+        {
+          "id": "[1,0,1]",
+          "matrix": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "order": 4,
+          "centralizerOrder": "8",
+          "polynomial": [
+            1,
+            0,
+            1
+          ],
+          "coordinates": [
+            "1/4",
+            "3/4"
+          ],
+          "exponents": [
+            2,
+            6
+          ],
+          "connectedFrobenius": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "elementOrder": "4"
+        },
+        {
+          "id": "[1,1,1]",
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "order": 1,
+          "centralizerOrder": "48",
+          "polynomial": [
+            1,
+            1,
+            1
+          ],
+          "coordinates": [
+            "0",
+            "0"
+          ],
+          "exponents": [
+            0,
+            0
+          ],
+          "connectedFrobenius": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "elementOrder": "1"
+        },
+        {
+          "id": "[1,2,1]",
+          "matrix": [
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "order": 2,
+          "centralizerOrder": "48",
+          "polynomial": [
+            1,
+            2,
+            1
+          ],
+          "coordinates": [
+            "1/2",
+            "1/2"
+          ],
+          "exponents": [
+            4,
+            4
+          ],
+          "connectedFrobenius": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "elementOrder": "2"
+        }
+      ]
+    },
+    {
+      "name": "sl2-F3",
+      "constructor": "sl",
+      "dimension": 2,
+      "fieldSize": 3,
+      "rank": 1,
+      "simpleRoots": [
+        [
+          2
+        ]
+      ],
+      "simpleCoroots": [
+        [
+          1
+        ]
+      ],
+      "ambientFrobenius": [
+        [
+          1
+        ]
+      ],
+      "groupOrder": "24",
+      "geometricCount": 3,
+      "method": "finite-matrix-conjugacy",
+      "baseField": {
+        "prime": 3,
+        "degree": 1,
+        "modulus": [
+          0,
+          1
+        ],
+        "generator": 2
+      },
+      "splittingField": {
+        "prime": 3,
+        "degree": 2,
+        "modulus": [
+          2,
+          1,
+          1
+        ],
+        "generator": 3
+      },
+      "classes": [
+        {
+          "id": "[1,0,1]",
+          "matrix": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "order": 4,
+          "centralizerOrder": "4",
+          "polynomial": [
+            1,
+            0,
+            1
+          ],
+          "coordinates": [
+            "1/4"
+          ],
+          "exponents": [
+            2,
+            6
+          ],
+          "connectedFrobenius": [
+            [
+              -1
+            ]
+          ],
+          "elementOrder": "4"
+        },
+        {
+          "id": "[1,1,1]",
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "order": 1,
+          "centralizerOrder": "24",
+          "polynomial": [
+            1,
+            1,
+            1
+          ],
+          "coordinates": [
+            "0"
+          ],
+          "exponents": [
+            0,
+            0
+          ],
+          "connectedFrobenius": [
+            [
+              1
+            ]
+          ],
+          "elementOrder": "1"
+        },
+        {
+          "id": "[1,2,1]",
+          "matrix": [
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "order": 2,
+          "centralizerOrder": "24",
+          "polynomial": [
+            1,
+            2,
+            1
+          ],
+          "coordinates": [
+            "1/2"
+          ],
+          "exponents": [
+            4,
+            4
+          ],
+          "connectedFrobenius": [
+            [
+              1
+            ]
+          ],
+          "elementOrder": "2"
+        }
+      ]
+    },
+    {
+      "name": "pgl2-F3",
+      "constructor": "pgl",
+      "dimension": 2,
+      "fieldSize": 3,
+      "rank": 1,
+      "simpleRoots": [
+        [
+          1
+        ]
+      ],
+      "simpleCoroots": [
+        [
+          2
+        ]
+      ],
+      "ambientFrobenius": [
+        [
+          1
+        ]
+      ],
+      "groupOrder": "24",
+      "geometricCount": 3,
+      "method": "finite-matrix-conjugacy",
+      "baseField": {
+        "prime": 3,
+        "degree": 1,
+        "modulus": [
+          0,
+          1
+        ],
+        "generator": 2
+      },
+      "splittingField": {
+        "prime": 3,
+        "degree": 2,
+        "modulus": [
+          2,
+          1,
+          1
+        ],
+        "generator": 3
+      },
+      "classes": [
+        {
+          "id": "[2,0,1]",
+          "matrix": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "order": 2,
+          "centralizerOrder": "4",
+          "polynomial": [
+            2,
+            0,
+            1
+          ],
+          "coordinates": [
+            "1/2"
+          ],
+          "exponents": [
+            0,
+            4
+          ],
+          "connectedFrobenius": [
+            [
+              1
+            ]
+          ],
+          "elementOrder": "2"
+        },
+        {
+          "id": "[2,2,1]",
+          "matrix": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "order": 4,
+          "centralizerOrder": "4",
+          "polynomial": [
+            2,
+            2,
+            1
+          ],
+          "coordinates": [
+            "1/4"
+          ],
+          "exponents": [
+            7,
+            5
+          ],
+          "connectedFrobenius": [
+            [
+              -1
+            ]
+          ],
+          "elementOrder": "4"
+        },
+        {
+          "id": "[1,0,1]",
+          "matrix": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              0
+            ]
+          ],
+          "order": 2,
+          "centralizerOrder": "8",
+          "polynomial": [
+            1,
+            0,
+            1
+          ],
+          "coordinates": [
+            "1/2"
+          ],
+          "exponents": [
+            2,
+            6
+          ],
+          "connectedFrobenius": [
+            [
+              -1
+            ]
+          ],
+          "elementOrder": "2"
+        },
+        {
+          "id": "[1,1,1]",
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "order": 1,
+          "centralizerOrder": "24",
+          "polynomial": [
+            1,
+            1,
+            1
+          ],
+          "coordinates": [
+            "0"
+          ],
+          "exponents": [
+            0,
+            0
+          ],
+          "connectedFrobenius": [
+            [
+              1
+            ]
+          ],
+          "elementOrder": "1"
+        }
+      ]
+    },
+    {
+      "name": "gl3-F2",
+      "constructor": "gl",
+      "dimension": 3,
+      "fieldSize": 2,
+      "rank": 3,
+      "simpleRoots": [
+        [
+          1,
+          -1,
+          0
+        ],
+        [
+          0,
+          1,
+          -1
+        ]
+      ],
+      "simpleCoroots": [
+        [
+          1,
+          -1,
+          0
+        ],
+        [
+          0,
+          1,
+          -1
+        ]
+      ],
+      "ambientFrobenius": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "groupOrder": "168",
+      "geometricCount": 4,
+      "method": "finite-matrix-conjugacy",
+      "baseField": {
+        "prime": 2,
+        "degree": 1,
+        "modulus": [
+          0,
+          1
+        ],
+        "generator": 1
+      },
+      "splittingField": {
+        "prime": 2,
+        "degree": 6,
+        "modulus": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "generator": 2
+      },
+      "classes": [
+        {
+          "id": "[1,0,0,1]",
+          "matrix": [
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ],
+          "order": 3,
+          "centralizerOrder": "3",
+          "polynomial": [
+            1,
+            0,
+            0,
+            1
+          ],
+          "coordinates": [
+            "0",
+            "1/3",
+            "2/3"
+          ],
+          "exponents": [
+            0,
+            21,
+            42
+          ],
+          "connectedFrobenius": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "elementOrder": "3"
+        },
+        {
+          "id": "[1,0,1,1]",
+          "matrix": [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ],
+          "order": 7,
+          "centralizerOrder": "7",
+          "polynomial": [
+            1,
+            0,
+            1,
+            1
+          ],
+          "coordinates": [
+            "1/7",
+            "2/7",
+            "4/7"
+          ],
+          "exponents": [
+            9,
+            18,
+            36
+          ],
+          "connectedFrobenius": [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "elementOrder": "7"
+        },
+        {
+          "id": "[1,1,0,1]",
+          "matrix": [
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ],
+          "order": 7,
+          "centralizerOrder": "7",
+          "polynomial": [
+            1,
+            1,
+            0,
+            1
+          ],
+          "coordinates": [
+            "3/7",
+            "5/7",
+            "6/7"
+          ],
+          "exponents": [
+            27,
+            45,
+            54
+          ],
+          "connectedFrobenius": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ],
+          "elementOrder": "7"
+        },
+        {
+          "id": "[1,1,1,1]",
+          "matrix": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ],
+          "order": 1,
+          "centralizerOrder": "168",
+          "polynomial": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "coordinates": [
+            "0",
+            "0",
+            "0"
+          ],
+          "exponents": [
+            0,
+            0,
+            0
+          ],
+          "connectedFrobenius": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ],
+          "elementOrder": "1"
+        }
+      ]
+    },
+    {
+      "name": "gl4-F2",
+      "constructor": "gl",
+      "dimension": 4,
+      "fieldSize": 2,
+      "rank": 4,
+      "simpleRoots": [
+        [
+          1,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          -1,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          -1
+        ]
+      ],
+      "simpleCoroots": [
+        [
+          1,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          -1,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          -1
+        ]
+      ],
+      "ambientFrobenius": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "groupOrder": "20160",
+      "geometricCount": 8,
+      "method": "semisimple-polynomial-classes",
+      "baseField": {
+        "prime": 2,
+        "degree": 1,
+        "modulus": [
+          0,
+          1
+        ],
+        "generator": 1
+      },
+      "splittingField": {
+        "prime": 2,
+        "degree": 12,
+        "modulus": [
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "generator": 2
+      },
+      "classes": [
+        {
+          "id": "[1,0,0,0,1]",
+          "polynomial": [
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "centralizerOrder": "20160",
+          "coordinates": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "exponents": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "connectedFrobenius": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "elementOrder": "1"
+        },
+        {
+          "id": "[1,1,0,0,1]",
+          "polynomial": [
+            1,
+            1,
+            0,
+            0,
+            1
+          ],
+          "centralizerOrder": "15",
+          "coordinates": [
+            "1/15",
+            "2/15",
+            "4/15",
+            "8/15"
+          ],
+          "exponents": [
+            273,
+            546,
+            1092,
+            2184
+          ],
+          "connectedFrobenius": [
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ]
+          ],
+          "elementOrder": "15"
+        },
+        {
+          "id": "[1,0,1,0,1]",
+          "polynomial": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "centralizerOrder": "180",
+          "coordinates": [
+            "1/3",
+            "1/3",
+            "2/3",
+            "2/3"
+          ],
+          "exponents": [
+            1365,
+            1365,
+            2730,
+            2730
+          ],
+          "connectedFrobenius": [
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ]
+          ],
+          "elementOrder": "3"
+        },
+        {
+          "id": "[1,1,1,0,1]",
+          "polynomial": [
+            1,
+            1,
+            1,
+            0,
+            1
+          ],
+          "centralizerOrder": "7",
+          "coordinates": [
+            "0",
+            "3/7",
+            "5/7",
+            "6/7"
+          ],
+          "exponents": [
+            0,
+            1755,
+            2925,
+            3510
+          ],
+          "connectedFrobenius": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ]
+          ],
+          "elementOrder": "7"
+        },
+        {
+          "id": "[1,0,0,1,1]",
+          "polynomial": [
+            1,
+            0,
+            0,
+            1,
+            1
+          ],
+          "centralizerOrder": "15",
+          "coordinates": [
+            "11/15",
+            "13/15",
+            "14/15",
+            "7/15"
+          ],
+          "exponents": [
+            3003,
+            3549,
+            3822,
+            1911
+          ],
+          "connectedFrobenius": [
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ]
+          ],
+          "elementOrder": "15"
+        },
+        {
+          "id": "[1,1,0,1,1]",
+          "polynomial": [
+            1,
+            1,
+            0,
+            1,
+            1
+          ],
+          "centralizerOrder": "18",
+          "coordinates": [
+            "0",
+            "0",
+            "1/3",
+            "2/3"
+          ],
+          "exponents": [
+            0,
+            0,
+            1365,
+            2730
+          ],
+          "connectedFrobenius": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ]
+          ],
+          "elementOrder": "3"
+        },
+        {
+          "id": "[1,0,1,1,1]",
+          "polynomial": [
+            1,
+            0,
+            1,
+            1,
+            1
+          ],
+          "centralizerOrder": "7",
+          "coordinates": [
+            "0",
+            "1/7",
+            "2/7",
+            "4/7"
+          ],
+          "exponents": [
+            0,
+            585,
+            1170,
+            2340
+          ],
+          "connectedFrobenius": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ]
+          ],
+          "elementOrder": "7"
+        },
+        {
+          "id": "[1,1,1,1,1]",
+          "polynomial": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "centralizerOrder": "15",
+          "coordinates": [
+            "1/5",
+            "2/5",
+            "3/5",
+            "4/5"
+          ],
+          "exponents": [
+            819,
+            1638,
+            2457,
+            3276
+          ],
+          "connectedFrobenius": [
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ]
+          ],
+          "elementOrder": "5"
+        }
+      ]
+    },
+    {
+      "name": "u2-F2",
+      "constructor": "u",
+      "dimension": 2,
+      "fieldSize": 2,
+      "rank": 2,
+      "simpleRoots": [
+        [
+          1,
+          -1
+        ]
+      ],
+      "simpleCoroots": [
+        [
+          1,
+          -1
+        ]
+      ],
+      "ambientFrobenius": [
+        [
+          0,
+          -1
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "groupOrder": "18",
+      "geometricCount": 6,
+      "method": "finite-matrix-conjugacy",
+      "baseField": {
+        "prime": 2,
+        "degree": 2,
+        "modulus": [
+          1,
+          1,
+          1
+        ],
+        "generator": 2
+      },
+      "splittingField": {
+        "prime": 2,
+        "degree": 4,
+        "modulus": [
+          1,
+          1,
+          0,
+          0,
+          1
+        ],
+        "generator": 2
+      },
+      "classes": [
+        {
+          "id": "[1,0,1]",
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "order": 1,
+          "centralizerOrder": "18",
+          "polynomial": [
+            1,
+            0,
+            1
+          ],
+          "coordinates": [
+            "0",
+            "0"
+          ],
+          "exponents": [
+            0,
+            0
+          ],
+          "connectedFrobenius": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "elementOrder": "1"
+        },
+        {
+          "id": "[2,3,1]",
+          "matrix": [
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "order": 3,
+          "centralizerOrder": "9",
+          "polynomial": [
+            2,
+            3,
+            1
+          ],
+          "coordinates": [
+            "0",
+            "1/3"
+          ],
+          "exponents": [
+            0,
+            5
+          ],
+          "connectedFrobenius": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "elementOrder": "3"
+        },
+        {
+          "id": "[3,2,1]",
+          "matrix": [
+            [
+              3,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "order": 3,
+          "centralizerOrder": "9",
+          "polynomial": [
+            3,
+            2,
+            1
+          ],
+          "coordinates": [
+            "0",
+            "2/3"
+          ],
+          "exponents": [
+            0,
+            10
+          ],
+          "connectedFrobenius": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "elementOrder": "3"
+        },
+        {
+          "id": "[3,0,1]",
+          "matrix": [
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "order": 3,
+          "centralizerOrder": "18",
+          "polynomial": [
+            3,
+            0,
+            1
+          ],
+          "coordinates": [
+            "1/3",
+            "1/3"
+          ],
+          "exponents": [
+            5,
+            5
+          ],
+          "connectedFrobenius": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "elementOrder": "3"
+        },
+        {
+          "id": "[1,1,1]",
+          "matrix": [
+            [
+              3,
+              0
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "order": 3,
+          "centralizerOrder": "9",
+          "polynomial": [
+            1,
+            1,
+            1
+          ],
+          "coordinates": [
+            "1/3",
+            "2/3"
+          ],
+          "exponents": [
+            5,
+            10
+          ],
+          "connectedFrobenius": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "elementOrder": "3"
+        },
+        {
+          "id": "[2,0,1]",
+          "matrix": [
+            [
+              3,
+              0
+            ],
+            [
+              0,
+              3
+            ]
+          ],
+          "order": 3,
+          "centralizerOrder": "18",
+          "polynomial": [
+            2,
+            0,
+            1
+          ],
+          "coordinates": [
+            "2/3",
+            "2/3"
+          ],
+          "exponents": [
+            10,
+            10
+          ],
+          "connectedFrobenius": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "elementOrder": "3"
+        }
+      ]
+    },
+    {
+      "name": "u2-F3",
+      "constructor": "u",
+      "dimension": 2,
+      "fieldSize": 3,
+      "rank": 2,
+      "simpleRoots": [
+        [
+          1,
+          -1
+        ]
+      ],
+      "simpleCoroots": [
+        [
+          1,
+          -1
+        ]
+      ],
+      "ambientFrobenius": [
+        [
+          0,
+          -1
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "groupOrder": "96",
+      "geometricCount": 12,
+      "method": "finite-matrix-conjugacy",
+      "baseField": {
+        "prime": 3,
+        "degree": 2,
+        "modulus": [
+          2,
+          1,
+          1
+        ],
+        "generator": 3
+      },
+      "splittingField": {
+        "prime": 3,
+        "degree": 2,
+        "modulus": [
+          2,
+          1,
+          1
+        ],
+        "generator": 3
+      },
+      "classes": [
+        {
+          "id": "[2,0,1]",
+          "matrix": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "order": 2,
+          "centralizerOrder": "16",
+          "polynomial": [
+            2,
+            0,
+            1
+          ],
+          "coordinates": [
+            "0",
+            "1/2"
+          ],
+          "exponents": [
+            0,
+            4
+          ],
+          "connectedFrobenius": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "elementOrder": "2"
+        },
+        {
+          "id": "[1,0,1]",
+          "matrix": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "order": 4,
+          "centralizerOrder": "16",
+          "polynomial": [
+            1,
+            0,
+            1
+          ],
+          "coordinates": [
+            "1/4",
+            "3/4"
+          ],
+          "exponents": [
+            2,
+            6
+          ],
+          "connectedFrobenius": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "elementOrder": "4"
+        },
+        {
+          "id": "[7,0,1]",
+          "matrix": [
+            [
+              0,
+              5
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "order": 8,
+          "centralizerOrder": "8",
+          "polynomial": [
+            7,
+            0,
+            1
+          ],
+          "coordinates": [
+            "3/8",
+            "7/8"
+          ],
+          "exponents": [
+            3,
+            7
+          ],
+          "connectedFrobenius": [
+            [
+              0,
+              -1
+            ],
+            [
+              -1,
+              0
+            ]
+          ],
+          "elementOrder": "8"
+        },
+        {
+          "id": "[5,0,1]",
+          "matrix": [
+            [
+              0,
+              7
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "order": 8,
+          "centralizerOrder": "8",
+          "polynomial": [
+            5,
+            0,
+            1
+          ],
+          "coordinates": [
+            "1/8",
+            "5/8"
+          ],
+          "exponents": [
+            1,
+            5
+          ],
+          "connectedFrobenius": [
+            [
+              0,
+              -1
+            ],
+            [
+              -1,
+              0
+            ]
+          ],
+          "elementOrder": "8"
+        },
+        {
+          "id": "[1,1,1]",
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "order": 1,
+          "centralizerOrder": "96",
+          "polynomial": [
+            1,
+            1,
+            1
+          ],
+          "coordinates": [
+            "0",
+            "0"
+          ],
+          "exponents": [
+            0,
+            0
+          ],
+          "connectedFrobenius": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "elementOrder": "1"
+        },
+        {
+          "id": "[5,6,1]",
+          "matrix": [
+            [
+              5,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "order": 4,
+          "centralizerOrder": "16",
+          "polynomial": [
+            5,
+            6,
+            1
+          ],
+          "coordinates": [
+            "0",
+            "3/4"
+          ],
+          "exponents": [
+            0,
+            6
+          ],
+          "connectedFrobenius": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "elementOrder": "4"
+        },
+        {
+          "id": "[7,4,1]",
+          "matrix": [
+            [
+              7,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "order": 4,
+          "centralizerOrder": "16",
+          "polynomial": [
+            7,
+            4,
+            1
+          ],
+          "coordinates": [
+            "0",
+            "1/4"
+          ],
+          "exponents": [
+            0,
+            2
+          ],
+          "connectedFrobenius": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "elementOrder": "4"
+        },
+        {
+          "id": "[1,2,1]",
+          "matrix": [
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "order": 2,
+          "centralizerOrder": "96",
+          "polynomial": [
+            1,
+            2,
+            1
+          ],
+          "coordinates": [
+            "1/2",
+            "1/2"
+          ],
+          "exponents": [
+            4,
+            4
+          ],
+          "connectedFrobenius": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "elementOrder": "2"
+        },
+        {
+          "id": "[7,8,1]",
+          "matrix": [
+            [
+              5,
+              0
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "order": 4,
+          "centralizerOrder": "16",
+          "polynomial": [
+            7,
+            8,
+            1
+          ],
+          "coordinates": [
+            "1/2",
+            "3/4"
+          ],
+          "exponents": [
+            4,
+            6
+          ],
+          "connectedFrobenius": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "elementOrder": "4"
+        },
+        {
+          "id": "[5,3,1]",
+          "matrix": [
+            [
+              7,
+              0
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "order": 4,
+          "centralizerOrder": "16",
+          "polynomial": [
+            5,
+            3,
+            1
+          ],
+          "coordinates": [
+            "1/2",
+            "1/4"
+          ],
+          "exponents": [
+            4,
+            2
+          ],
+          "connectedFrobenius": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "elementOrder": "4"
+        },
+        {
+          "id": "[2,5,1]",
+          "matrix": [
+            [
+              5,
+              0
+            ],
+            [
+              0,
+              5
+            ]
+          ],
+          "order": 4,
+          "centralizerOrder": "96",
+          "polynomial": [
+            2,
+            5,
+            1
+          ],
+          "coordinates": [
+            "3/4",
+            "3/4"
+          ],
+          "exponents": [
+            6,
+            6
+          ],
+          "connectedFrobenius": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "elementOrder": "4"
+        },
+        {
+          "id": "[2,7,1]",
+          "matrix": [
+            [
+              7,
+              0
+            ],
+            [
+              0,
+              7
+            ]
+          ],
+          "order": 4,
+          "centralizerOrder": "96",
+          "polynomial": [
+            2,
+            7,
+            1
+          ],
+          "coordinates": [
+            "1/4",
+            "1/4"
+          ],
+          "exponents": [
+            2,
+            2
+          ],
+          "connectedFrobenius": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "elementOrder": "4"
+        }
+      ]
+    },
+    {
+      "name": "su2-F3",
+      "constructor": "su",
+      "dimension": 2,
+      "fieldSize": 3,
+      "rank": 1,
+      "simpleRoots": [
+        [
+          2
+        ]
+      ],
+      "simpleCoroots": [
+        [
+          1
+        ]
+      ],
+      "ambientFrobenius": [
+        [
+          1
+        ]
+      ],
+      "groupOrder": "24",
+      "geometricCount": 3,
+      "method": "finite-matrix-conjugacy",
+      "baseField": {
+        "prime": 3,
+        "degree": 2,
+        "modulus": [
+          2,
+          1,
+          1
+        ],
+        "generator": 3
+      },
+      "splittingField": {
+        "prime": 3,
+        "degree": 2,
+        "modulus": [
+          2,
+          1,
+          1
+        ],
+        "generator": 3
+      },
+      "classes": [
+        {
+          "id": "[1,0,1]",
+          "matrix": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "order": 4,
+          "centralizerOrder": "4",
+          "polynomial": [
+            1,
+            0,
+            1
+          ],
+          "coordinates": [
+            "1/4"
+          ],
+          "exponents": [
+            2,
+            6
+          ],
+          "connectedFrobenius": [
+            [
+              -1
+            ]
+          ],
+          "elementOrder": "4"
+        },
+        {
+          "id": "[1,1,1]",
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "order": 1,
+          "centralizerOrder": "24",
+          "polynomial": [
+            1,
+            1,
+            1
+          ],
+          "coordinates": [
+            "0"
+          ],
+          "exponents": [
+            0,
+            0
+          ],
+          "connectedFrobenius": [
+            [
+              -1
+            ]
+          ],
+          "elementOrder": "1"
+        },
+        {
+          "id": "[1,2,1]",
+          "matrix": [
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "order": 2,
+          "centralizerOrder": "24",
+          "polynomial": [
+            1,
+            2,
+            1
+          ],
+          "coordinates": [
+            "1/2"
+          ],
+          "exponents": [
+            4,
+            4
+          ],
+          "connectedFrobenius": [
+            [
+              -1
+            ]
+          ],
+          "elementOrder": "2"
+        }
+      ]
+    },
+    {
+      "name": "psu2-F3",
+      "constructor": "psu",
+      "dimension": 2,
+      "fieldSize": 3,
+      "rank": 1,
+      "simpleRoots": [
+        [
+          1
+        ]
+      ],
+      "simpleCoroots": [
+        [
+          2
+        ]
+      ],
+      "ambientFrobenius": [
+        [
+          1
+        ]
+      ],
+      "groupOrder": "24",
+      "geometricCount": 3,
+      "method": "finite-matrix-conjugacy",
+      "baseField": {
+        "prime": 3,
+        "degree": 2,
+        "modulus": [
+          2,
+          1,
+          1
+        ],
+        "generator": 3
+      },
+      "splittingField": {
+        "prime": 3,
+        "degree": 2,
+        "modulus": [
+          2,
+          1,
+          1
+        ],
+        "generator": 3
+      },
+      "classes": [
+        {
+          "id": "[2,0,1]",
+          "matrix": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "order": 2,
+          "centralizerOrder": "8",
+          "polynomial": [
+            2,
+            0,
+            1
+          ],
+          "coordinates": [
+            "1/2"
+          ],
+          "exponents": [
+            0,
+            4
+          ],
+          "connectedFrobenius": [
+            [
+              -1
+            ]
+          ],
+          "elementOrder": "2"
+        },
+        {
+          "id": "[5,0,1]",
+          "matrix": [
+            [
+              0,
+              1
+            ],
+            [
+              7,
+              0
+            ]
+          ],
+          "order": 2,
+          "centralizerOrder": "4",
+          "polynomial": [
+            5,
+            0,
+            1
+          ],
+          "coordinates": [
+            "1/2"
+          ],
+          "exponents": [
+            1,
+            5
+          ],
+          "connectedFrobenius": [
+            [
+              1
+            ]
+          ],
+          "elementOrder": "2"
+        },
+        {
+          "id": "[1,1,1]",
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "order": 1,
+          "centralizerOrder": "24",
+          "polynomial": [
+            1,
+            1,
+            1
+          ],
+          "coordinates": [
+            "0"
+          ],
+          "exponents": [
+            0,
+            0
+          ],
+          "connectedFrobenius": [
+            [
+              -1
+            ]
+          ],
+          "elementOrder": "1"
+        },
+        {
+          "id": "[7,4,1]",
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              7
+            ]
+          ],
+          "order": 4,
+          "centralizerOrder": "4",
+          "polynomial": [
+            7,
+            4,
+            1
+          ],
+          "coordinates": [
+            "1/4"
+          ],
+          "exponents": [
+            2,
+            0
+          ],
+          "connectedFrobenius": [
+            [
+              -1
+            ]
+          ],
+          "elementOrder": "4"
+        }
+      ]
+    },
+    {
+      "name": "sl2-F9",
+      "constructor": "sl",
+      "dimension": 2,
+      "fieldSize": 9,
+      "rank": 1,
+      "simpleRoots": [
+        [
+          2
+        ]
+      ],
+      "simpleCoroots": [
+        [
+          1
+        ]
+      ],
+      "ambientFrobenius": [
+        [
+          1
+        ]
+      ],
+      "groupOrder": "720",
+      "geometricCount": 9,
+      "method": "finite-matrix-conjugacy",
+      "baseField": {
+        "prime": 3,
+        "degree": 2,
+        "modulus": [
+          2,
+          1,
+          1
+        ],
+        "generator": 3
+      },
+      "splittingField": {
+        "prime": 3,
+        "degree": 4,
+        "modulus": [
+          2,
+          1,
+          0,
+          0,
+          1
+        ],
+        "generator": 3
+      },
+      "classes": [
+        {
+          "id": "[1,0,1]",
+          "matrix": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "order": 4,
+          "centralizerOrder": "8",
+          "polynomial": [
+            1,
+            0,
+            1
+          ],
+          "coordinates": [
+            "1/4"
+          ],
+          "exponents": [
+            20,
+            60
+          ],
+          "connectedFrobenius": [
+            [
+              1
+            ]
+          ],
+          "elementOrder": "4"
+        },
+        {
+          "id": "[1,6,1]",
+          "matrix": [
+            [
+              3,
+              2
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "order": 5,
+          "centralizerOrder": "10",
+          "polynomial": [
+            1,
+            6,
+            1
+          ],
+          "coordinates": [
+            "2/5"
+          ],
+          "exponents": [
+            32,
+            48
+          ],
+          "connectedFrobenius": [
+            [
+              -1
+            ]
+          ],
+          "elementOrder": "5"
+        },
+        {
+          "id": "[1,8,1]",
+          "matrix": [
+            [
+              4,
+              2
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "order": 10,
+          "centralizerOrder": "10",
+          "polynomial": [
+            1,
+            8,
+            1
+          ],
+          "coordinates": [
+            "3/10"
+          ],
+          "exponents": [
+            24,
+            56
+          ],
+          "connectedFrobenius": [
+            [
+              -1
+            ]
+          ],
+          "elementOrder": "10"
+        },
+        {
+          "id": "[1,7,1]",
+          "matrix": [
+            [
+              5,
+              2
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "order": 8,
+          "centralizerOrder": "8",
+          "polynomial": [
+            1,
+            7,
+            1
+          ],
+          "coordinates": [
+            "3/8"
+          ],
+          "exponents": [
+            30,
+            50
+          ],
+          "connectedFrobenius": [
+            [
+              1
+            ]
+          ],
+          "elementOrder": "8"
+        },
+        {
+          "id": "[1,3,1]",
+          "matrix": [
+            [
+              6,
+              2
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "order": 10,
+          "centralizerOrder": "10",
+          "polynomial": [
+            1,
+            3,
+            1
+          ],
+          "coordinates": [
+            "1/10"
+          ],
+          "exponents": [
+            8,
+            72
+          ],
+          "connectedFrobenius": [
+            [
+              -1
+            ]
+          ],
+          "elementOrder": "10"
+        },
+        {
+          "id": "[1,5,1]",
+          "matrix": [
+            [
+              7,
+              2
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "order": 8,
+          "centralizerOrder": "8",
+          "polynomial": [
+            1,
+            5,
+            1
+          ],
+          "coordinates": [
+            "1/8"
+          ],
+          "exponents": [
+            10,
+            70
+          ],
+          "connectedFrobenius": [
+            [
+              1
+            ]
+          ],
+          "elementOrder": "8"
+        },
+        {
+          "id": "[1,4,1]",
+          "matrix": [
+            [
+              8,
+              2
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "order": 5,
+          "centralizerOrder": "10",
+          "polynomial": [
+            1,
+            4,
+            1
+          ],
+          "coordinates": [
+            "1/5"
+          ],
+          "exponents": [
+            16,
+            64
+          ],
+          "connectedFrobenius": [
+            [
+              -1
+            ]
+          ],
+          "elementOrder": "5"
+        },
+        {
+          "id": "[1,1,1]",
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "order": 1,
+          "centralizerOrder": "720",
+          "polynomial": [
+            1,
+            1,
+            1
+          ],
+          "coordinates": [
+            "0"
+          ],
+          "exponents": [
+            0,
+            0
+          ],
+          "connectedFrobenius": [
+            [
+              1
+            ]
+          ],
+          "elementOrder": "1"
+        },
+        {
+          "id": "[1,2,1]",
+          "matrix": [
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "order": 2,
+          "centralizerOrder": "720",
+          "polynomial": [
+            1,
+            2,
+            1
+          ],
+          "coordinates": [
+            "1/2"
+          ],
+          "exponents": [
+            40,
+            40
+          ],
+          "connectedFrobenius": [
+            [
+              1
+            ]
+          ],
+          "elementOrder": "2"
+        }
+      ]
+    },
+    {
+      "name": "pgl3-F4",
+      "constructor": "pgl",
+      "dimension": 3,
+      "fieldSize": 4,
+      "rank": 2,
+      "simpleRoots": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "simpleCoroots": [
+        [
+          2,
+          -1
+        ],
+        [
+          -1,
+          2
+        ]
+      ],
+      "ambientFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "groupOrder": "60480",
+      "geometricCount": 16,
+      "method": "semisimple-polynomial-classes",
+      "baseField": {
+        "prime": 2,
+        "degree": 2,
+        "modulus": [
+          1,
+          1,
+          1
+        ],
+        "generator": 2
+      },
+      "splittingField": {
+        "prime": 2,
+        "degree": 12,
+        "modulus": [
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "generator": 2
+      },
+      "classes": [
+        {
+          "id": "[1,0,0,1]",
+          "polynomial": [
+            1,
+            0,
+            0,
+            1
+          ],
+          "centralizerOrder": "27",
+          "coordinates": [
+            "1/3",
+            "1/3"
+          ],
+          "exponents": [
+            2730,
+            1365,
+            0
+          ],
+          "connectedFrobenius": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "elementOrder": "3"
+        },
+        {
+          "id": "[2,0,0,1]",
+          "polynomial": [
+            2,
+            0,
+            0,
+            1
+          ],
+          "centralizerOrder": "63",
+          "coordinates": [
+            "1/3",
+            "1/3"
+          ],
+          "exponents": [
+            3185,
+            1820,
+            455
+          ],
+          "connectedFrobenius": [
+            [
+              0,
+              1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "elementOrder": "3"
+        },
+        {
+          "id": "[3,0,0,1]",
+          "polynomial": [
+            3,
+            0,
+            0,
+            1
+          ],
+          "centralizerOrder": "63",
+          "coordinates": [
+            "1/3",
+            "1/3"
+          ],
+          "exponents": [
+            3640,
+            2275,
+            910
+          ],
+          "connectedFrobenius": [
+            [
+              -1,
+              -1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "elementOrder": "3"
+        },
+        {
+          "id": "[1,1,0,1]",
+          "polynomial": [
+            1,
+            1,
+            0,
+            1
+          ],
+          "centralizerOrder": "21",
+          "coordinates": [
+            "1/7",
+            "4/7"
+          ],
+          "exponents": [
+            1170,
+            585,
+            2340
+          ],
+          "connectedFrobenius": [
+            [
+              -1,
+              -1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "elementOrder": "7"
+        },
+        {
+          "id": "[2,1,0,1]",
+          "polynomial": [
+            2,
+            1,
+            0,
+            1
+          ],
+          "centralizerOrder": "15",
+          "coordinates": [
+            "1/15",
+            "11/15"
+          ],
+          "exponents": [
+            3003,
+            2730,
+            3822
+          ],
+          "connectedFrobenius": [
+            [
+              0,
+              -1
+            ],
+            [
+              -1,
+              0
+            ]
+          ],
+          "elementOrder": "15"
+        },
+        {
+          "id": "[3,1,0,1]",
+          "polynomial": [
+            3,
+            1,
+            0,
+            1
+          ],
+          "centralizerOrder": "15",
+          "coordinates": [
+            "13/15",
+            "3/5"
+          ],
+          "exponents": [
+            1365,
+            1911,
+            3549
+          ],
+          "connectedFrobenius": [
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "elementOrder": "15"
+        },
+        {
+          "id": "[1,0,1,1]",
+          "polynomial": [
+            1,
+            0,
+            1,
+            1
+          ],
+          "centralizerOrder": "21",
+          "coordinates": [
+            "1/7",
+            "2/7"
+          ],
+          "exponents": [
+            3510,
+            2925,
+            1755
+          ],
+          "connectedFrobenius": [
+            [
+              0,
+              1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "elementOrder": "7"
+        },
+        {
+          "id": "[2,0,1,1]",
+          "polynomial": [
+            2,
+            0,
+            1,
+            1
+          ],
+          "centralizerOrder": "15",
+          "coordinates": [
+            "13/15",
+            "8/15"
+          ],
+          "exponents": [
+            819,
+            1365,
+            3276
+          ],
+          "connectedFrobenius": [
+            [
+              0,
+              -1
+            ],
+            [
+              -1,
+              0
+            ]
+          ],
+          "elementOrder": "15"
+        },
+        {
+          "id": "[3,0,1,1]",
+          "polynomial": [
+            3,
+            0,
+            1,
+            1
+          ],
+          "centralizerOrder": "15",
+          "coordinates": [
+            "1/15",
+            "1/5"
+          ],
+          "exponents": [
+            2730,
+            2457,
+            1638
+          ],
+          "connectedFrobenius": [
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "elementOrder": "15"
+        },
+        {
+          "id": "[1,1,1,1]",
+          "polynomial": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "centralizerOrder": "60480",
+          "coordinates": [
+            "0",
+            "0"
+          ],
+          "exponents": [
+            0,
+            0,
+            0
+          ],
+          "connectedFrobenius": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "elementOrder": "1"
+        },
+        {
+          "id": "[2,1,1,1]",
+          "polynomial": [
+            2,
+            1,
+            1,
+            1
+          ],
+          "centralizerOrder": "21",
+          "coordinates": [
+            "1/21",
+            "16/21"
+          ],
+          "exponents": [
+            1625,
+            1430,
+            2405
+          ],
+          "connectedFrobenius": [
+            [
+              0,
+              1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "elementOrder": "21"
+        },
+        {
+          "id": "[3,1,1,1]",
+          "polynomial": [
+            3,
+            1,
+            1,
+            1
+          ],
+          "centralizerOrder": "21",
+          "coordinates": [
+            "10/21",
+            "19/21"
+          ],
+          "exponents": [
+            715,
+            2860,
+            3250
+          ],
+          "connectedFrobenius": [
+            [
+              -1,
+              -1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "elementOrder": "21"
+        },
+        {
+          "id": "[1,2,1,1]",
+          "polynomial": [
+            1,
+            2,
+            1,
+            1
+          ],
+          "centralizerOrder": "15",
+          "coordinates": [
+            "1/5",
+            "2/5"
+          ],
+          "exponents": [
+            3822,
+            3003,
+            1365
+          ],
+          "connectedFrobenius": [
+            [
+              -1,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "elementOrder": "5"
+        },
+        {
+          "id": "[2,2,1,1]",
+          "polynomial": [
+            2,
+            2,
+            1,
+            1
+          ],
+          "centralizerOrder": "180",
+          "coordinates": [
+            "0",
+            "2/3"
+          ],
+          "exponents": [
+            2730,
+            2730,
+            0
+          ],
+          "connectedFrobenius": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "elementOrder": "3"
+        },
+        {
+          "id": "[3,2,1,1]",
+          "polynomial": [
+            3,
+            2,
+            1,
+            1
+          ],
+          "centralizerOrder": "21",
+          "coordinates": [
+            "1/21",
+            "4/21"
+          ],
+          "exponents": [
+            4030,
+            3835,
+            3055
+          ],
+          "connectedFrobenius": [
+            [
+              -1,
+              -1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "elementOrder": "21"
+        },
+        {
+          "id": "[1,3,1,1]",
+          "polynomial": [
+            1,
+            3,
+            1,
+            1
+          ],
+          "centralizerOrder": "15",
+          "coordinates": [
+            "1/5",
+            "1/5"
+          ],
+          "exponents": [
+            3549,
+            2730,
+            1911
+          ],
+          "connectedFrobenius": [
+            [
+              0,
+              -1
+            ],
+            [
+              -1,
+              0
+            ]
+          ],
+          "elementOrder": "5"
+        },
+        {
+          "id": "[2,3,1,1]",
+          "polynomial": [
+            2,
+            3,
+            1,
+            1
+          ],
+          "centralizerOrder": "21",
+          "coordinates": [
+            "10/21",
+            "13/21"
+          ],
+          "exponents": [
+            3965,
+            2015,
+            3575
+          ],
+          "connectedFrobenius": [
+            [
+              0,
+              1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "elementOrder": "21"
+        },
+        {
+          "id": "[3,3,1,1]",
+          "polynomial": [
+            3,
+            3,
+            1,
+            1
+          ],
+          "centralizerOrder": "180",
+          "coordinates": [
+            "0",
+            "1/3"
+          ],
+          "exponents": [
+            1365,
+            1365,
+            0
+          ],
+          "connectedFrobenius": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "elementOrder": "3"
+        }
+      ]
+    },
+    {
+      "name": "exchanged-sl2-F3",
+      "constructor": "exchanged-sl2",
+      "dimension": 4,
+      "fieldSize": 3,
+      "rank": 2,
+      "simpleRoots": [
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "simpleCoroots": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "ambientFrobenius": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "groupOrder": "720",
+      "geometricCount": 9,
+      "method": "finite-matrix-conjugacy",
+      "baseField": {
+        "prime": 3,
+        "degree": 2,
+        "modulus": [
+          2,
+          1,
+          1
+        ],
+        "generator": 3
+      },
+      "splittingField": {
+        "prime": 3,
+        "degree": 4,
+        "modulus": [
+          2,
+          1,
+          0,
+          0,
+          1
+        ],
+        "generator": 3
+      },
+      "classes": [
+        {
+          "id": "[1,0,1]",
+          "matrix": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "order": 4,
+          "centralizerOrder": "8",
+          "polynomial": [
+            1,
+            0,
+            1
+          ],
+          "coordinates": [
+            "1/4",
+            "1/4"
+          ],
+          "exponents": [
+            20,
+            60
+          ],
+          "connectedFrobenius": [
+            [
+              0,
+              -1
+            ],
+            [
+              -1,
+              0
+            ]
+          ],
+          "elementOrder": "4"
+        },
+        {
+          "id": "[1,6,1]",
+          "matrix": [
+            [
+              3,
+              2
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "order": 5,
+          "centralizerOrder": "10",
+          "polynomial": [
+            1,
+            6,
+            1
+          ],
+          "coordinates": [
+            "2/5",
+            "1/5"
+          ],
+          "exponents": [
+            32,
+            48
+          ],
+          "connectedFrobenius": [
+            [
+              0,
+              -1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "elementOrder": "5"
+        },
+        {
+          "id": "[1,8,1]",
+          "matrix": [
+            [
+              4,
+              2
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "order": 10,
+          "centralizerOrder": "10",
+          "polynomial": [
+            1,
+            8,
+            1
+          ],
+          "coordinates": [
+            "3/10",
+            "1/10"
+          ],
+          "exponents": [
+            24,
+            56
+          ],
+          "connectedFrobenius": [
+            [
+              0,
+              1
+            ],
+            [
+              -1,
+              0
+            ]
+          ],
+          "elementOrder": "10"
+        },
+        {
+          "id": "[1,7,1]",
+          "matrix": [
+            [
+              5,
+              2
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "order": 8,
+          "centralizerOrder": "8",
+          "polynomial": [
+            1,
+            7,
+            1
+          ],
+          "coordinates": [
+            "3/8",
+            "1/8"
+          ],
+          "exponents": [
+            30,
+            50
+          ],
+          "connectedFrobenius": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "elementOrder": "8"
+        },
+        {
+          "id": "[1,3,1]",
+          "matrix": [
+            [
+              6,
+              2
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "order": 10,
+          "centralizerOrder": "10",
+          "polynomial": [
+            1,
+            3,
+            1
+          ],
+          "coordinates": [
+            "1/10",
+            "3/10"
+          ],
+          "exponents": [
+            8,
+            72
+          ],
+          "connectedFrobenius": [
+            [
+              0,
+              -1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "elementOrder": "10"
+        },
+        {
+          "id": "[1,5,1]",
+          "matrix": [
+            [
+              7,
+              2
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "order": 8,
+          "centralizerOrder": "8",
+          "polynomial": [
+            1,
+            5,
+            1
+          ],
+          "coordinates": [
+            "1/8",
+            "3/8"
+          ],
+          "exponents": [
+            10,
+            70
+          ],
+          "connectedFrobenius": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "elementOrder": "8"
+        },
+        {
+          "id": "[1,4,1]",
+          "matrix": [
+            [
+              8,
+              2
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "order": 5,
+          "centralizerOrder": "10",
+          "polynomial": [
+            1,
+            4,
+            1
+          ],
+          "coordinates": [
+            "1/5",
+            "2/5"
+          ],
+          "exponents": [
+            16,
+            64
+          ],
+          "connectedFrobenius": [
+            [
+              0,
+              1
+            ],
+            [
+              -1,
+              0
+            ]
+          ],
+          "elementOrder": "5"
+        },
+        {
+          "id": "[1,1,1]",
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "order": 1,
+          "centralizerOrder": "720",
+          "polynomial": [
+            1,
+            1,
+            1
+          ],
+          "coordinates": [
+            "0",
+            "0"
+          ],
+          "exponents": [
+            0,
+            0
+          ],
+          "connectedFrobenius": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "elementOrder": "1"
+        },
+        {
+          "id": "[1,2,1]",
+          "matrix": [
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "order": 2,
+          "centralizerOrder": "720",
+          "polynomial": [
+            1,
+            2,
+            1
+          ],
+          "coordinates": [
+            "1/2",
+            "1/2"
+          ],
+          "exponents": [
+            40,
+            40
+          ],
+          "connectedFrobenius": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "elementOrder": "2"
+        }
+      ]
+    }
+  ]
+}

@@ -5807,6 +5807,40 @@ export type SemisimpleElementsFixture = {
   sourceFiles: Array<{ path: string; sha256: string }>;
 };
 
+export type SemisimpleEnumerationFixture = {
+  calculation: string;
+  cases: Array<{
+    ambientFrobenius: Array<Array<number>>;
+    baseField: { degree: number; generator: number; modulus: Array<number>; prime: number };
+    classes: Array<{
+      centralizerOrder: string;
+      connectedFrobenius: Array<Array<number>>;
+      coordinates: Array<string>;
+      elementOrder: string;
+      exponents: Array<number>;
+      id: string;
+      matrix?: Array<Array<number>>;
+      order?: number;
+      polynomial: Array<number>;
+    }>;
+    constructor: string;
+    dimension: number;
+    fieldSize: number;
+    geometricCount: number;
+    groupOrder: string;
+    method: string;
+    name: string;
+    rank: number;
+    simpleCoroots: Array<Array<number>>;
+    simpleRoots: Array<Array<number>>;
+    splittingField: { degree: number; generator: number; modulus: Array<number>; prime: number };
+  }>;
+  coordinateConvention: string;
+  frobeniusConvention: string;
+  schema: 'semisimple-enumeration-v1';
+  source: { generator: string; kind: 'independent-finite-groups'; license: string };
+};
+
 export type SemisimpleRationalPgl3Fixture = {
   calculation: string;
   cases: Array<{
@@ -11958,6 +11992,7 @@ export interface OracleFixtureMap {
   'ree-f4-icc.json': ReeF4IccFixture;
   'ree-f4-values.json': ReeF4ValuesFixture;
   'semisimple-elements.json': SemisimpleElementsFixture;
+  'semisimple-enumeration.json': SemisimpleEnumerationFixture;
   'semisimple-rational-pgl3.json': SemisimpleRationalPgl3Fixture;
   'semisimple-rational.json': SemisimpleRationalFixture;
   'so-four-levi.json': SoFourLeviFixture;
