@@ -1,0 +1,6629 @@
+{
+  "schema": "chevie-semisimple-rational-v1",
+  "source": {
+    "url": "https://github.com/darkl/Chevie.jl/tree/a0a6890387c924be4e12cf6857c9ede87456be10",
+    "revision": "a0a6890387c924be4e12cf6857c9ede87456be10",
+    "license": "MIT"
+  },
+  "sourceFiles": [
+    {
+      "path": "src/Semisimple.jl",
+      "sha256": "518d7dc7bd06ec22330a00ea9f1139c52f6f260b0daf8df4a883c638dcf5551e"
+    },
+    {
+      "path": "src/Rootdata.jl",
+      "sha256": "950487c7b520b1080c3517790eeb04c876ed562b57a5d830985427ab8f56dc76"
+    },
+    {
+      "path": "src/Cosets.jl",
+      "sha256": "ad69147f7653d4e33bd9a67d0a3c33f3f98af68556c036d5ff3c6904987ca71f"
+    },
+    {
+      "path": "src/PermRoot.jl",
+      "sha256": "66b0c1000430bc047f4d136f769d92e1fa88c45ad411588504b276ed06eece00"
+    },
+    {
+      "path": "src/Weyl.jl",
+      "sha256": "967caa7a0436838a23ad06c7948b68275634e522badc871280db7d1bf33636e8"
+    },
+    {
+      "path": "src/CoxGroups.jl",
+      "sha256": "82a67b3440d4030841f7c4598dcb332b1ba4746a6711876a2aa557928ac9cf06"
+    }
+  ],
+  "coordinateConvention": "Canonical exact rational phases in the full cocharacter basis; all root and word indices are zero based.",
+  "frobeniusConvention": "The image is qF(s); transporter w sends that image to s. transportedFrobenius is w*F on character rows. Native spets normalizes its connected positive base without dropping ambient torus actions.",
+  "componentConvention": "Native centralizer(W,s).phis generate the component complement. Frobenius is native Frobenius(spets(C0,wF)); each twisted class is {b^-1*a*F(b)} in that finite component group.",
+  "labelConvention": "Class representatives minimize ambient word length then lexicographic order. Distinct component twisted classes retain separate labels, including identical connected-centralizer types.",
+  "polynomialSchema": "Sorted [exponent,a,b] in the exact basis (1,zeta3); reduced rational strings, omitted zero terms. All recorded order coefficients are integers and b=0.",
+  "cases": [
+    {
+      "ambientFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "classes": [
+        {
+          "centralizerOrder": "27",
+          "centralizerOrderPolynomial": [
+            [
+              0,
+              "3",
+              "0"
+            ],
+            [
+              1,
+              "-6",
+              "0"
+            ],
+            [
+              2,
+              "3",
+              "0"
+            ]
+          ],
+          "componentCentralizerOrder": "3",
+          "connectedFrobenius": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "connectedOrder": "9",
+          "connectedOrderPolynomial": [
+            [
+              0,
+              "1",
+              "0"
+            ],
+            [
+              1,
+              "-2",
+              "0"
+            ],
+            [
+              2,
+              "1",
+              "0"
+            ]
+          ],
+          "labelWord": [],
+          "members": [
+            [
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "representative": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "centralizerOrder": "63",
+          "centralizerOrderPolynomial": [
+            [
+              0,
+              "3",
+              "0"
+            ],
+            [
+              1,
+              "3",
+              "0"
+            ],
+            [
+              2,
+              "3",
+              "0"
+            ]
+          ],
+          "componentCentralizerOrder": "3",
+          "connectedFrobenius": [
+            [
+              -1,
+              -1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "connectedOrder": "21",
+          "connectedOrderPolynomial": [
+            [
+              0,
+              "1",
+              "0"
+            ],
+            [
+              1,
+              "1",
+              "0"
+            ],
+            [
+              2,
+              "1",
+              "0"
+            ]
+          ],
+          "labelWord": [
+            0,
+            1
+          ],
+          "members": [
+            [
+              [
+                -1,
+                -1
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          ],
+          "representative": [
+            [
+              -1,
+              -1
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "centralizerOrder": "63",
+          "centralizerOrderPolynomial": [
+            [
+              0,
+              "3",
+              "0"
+            ],
+            [
+              1,
+              "3",
+              "0"
+            ],
+            [
+              2,
+              "3",
+              "0"
+            ]
+          ],
+          "componentCentralizerOrder": "3",
+          "connectedFrobenius": [
+            [
+              0,
+              1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "connectedOrder": "21",
+          "connectedOrderPolynomial": [
+            [
+              0,
+              "1",
+              "0"
+            ],
+            [
+              1,
+              "1",
+              "0"
+            ],
+            [
+              2,
+              "1",
+              "0"
+            ]
+          ],
+          "labelWord": [
+            1,
+            0
+          ],
+          "members": [
+            [
+              [
+                0,
+                1
+              ],
+              [
+                -1,
+                -1
+              ]
+            ]
+          ],
+          "representative": [
+            [
+              0,
+              1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ]
+        }
+      ],
+      "componentActions": [
+        {
+          "image": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "image": [
+            [
+              -1,
+              -1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "matrix": [
+            [
+              -1,
+              -1
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "image": [
+            [
+              0,
+              1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "matrix": [
+            [
+              0,
+              1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ]
+        }
+      ],
+      "connectedFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "connectedSimpleCoroots": [],
+      "connectedSimpleRoots": [],
+      "coordinates": [
+        "1/3",
+        "1/3"
+      ],
+      "fieldSize": 4,
+      "frobeniusImage": [
+        "1/3",
+        "1/3"
+      ],
+      "name": "PGL3-F4",
+      "rank": 2,
+      "simpleCoroots": [
+        [
+          2,
+          -1
+        ],
+        [
+          -1,
+          2
+        ]
+      ],
+      "simpleRootIndices": [],
+      "simpleRoots": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "transportedFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "transporterWord": []
+    },
+    {
+      "ambientFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "classes": [
+        {
+          "centralizerOrder": "3",
+          "centralizerOrderPolynomial": [
+            [
+              0,
+              "-1",
+              "0"
+            ],
+            [
+              2,
+              "1",
+              "0"
+            ]
+          ],
+          "componentCentralizerOrder": "1",
+          "connectedFrobenius": [
+            [
+              -1,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "connectedOrder": "3",
+          "connectedOrderPolynomial": [
+            [
+              0,
+              "-1",
+              "0"
+            ],
+            [
+              2,
+              "1",
+              "0"
+            ]
+          ],
+          "labelWord": [],
+          "members": [
+            [
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                -1,
+                -1
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            [
+              [
+                0,
+                1
+              ],
+              [
+                -1,
+                -1
+              ]
+            ]
+          ],
+          "representative": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "componentActions": [
+        {
+          "image": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "image": [
+            [
+              0,
+              1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "matrix": [
+            [
+              -1,
+              -1
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "image": [
+            [
+              -1,
+              -1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "matrix": [
+            [
+              0,
+              1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ]
+        }
+      ],
+      "connectedFrobenius": [
+        [
+          -1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "connectedSimpleCoroots": [],
+      "connectedSimpleRoots": [],
+      "coordinates": [
+        "1/3",
+        "1/3"
+      ],
+      "fieldSize": 2,
+      "frobeniusImage": [
+        "2/3",
+        "2/3"
+      ],
+      "name": "PGL3-F2",
+      "rank": 2,
+      "simpleCoroots": [
+        [
+          2,
+          -1
+        ],
+        [
+          -1,
+          2
+        ]
+      ],
+      "simpleRootIndices": [],
+      "simpleRoots": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "transportedFrobenius": [
+        [
+          -1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "transporterWord": [
+        0
+      ]
+    },
+    {
+      "ambientFrobenius": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "classes": [
+        {
+          "centralizerOrder": "2304",
+          "centralizerOrderPolynomial": [
+            [
+              2,
+              "-2",
+              "0"
+            ],
+            [
+              3,
+              "2",
+              "0"
+            ],
+            [
+              4,
+              "4",
+              "0"
+            ],
+            [
+              5,
+              "-4",
+              "0"
+            ],
+            [
+              6,
+              "-2",
+              "0"
+            ],
+            [
+              7,
+              "2",
+              "0"
+            ]
+          ],
+          "componentCentralizerOrder": "2",
+          "connectedFrobenius": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ],
+          "connectedOrder": "1152",
+          "connectedOrderPolynomial": [
+            [
+              2,
+              "-1",
+              "0"
+            ],
+            [
+              3,
+              "1",
+              "0"
+            ],
+            [
+              4,
+              "2",
+              "0"
+            ],
+            [
+              5,
+              "-2",
+              "0"
+            ],
+            [
+              6,
+              "-1",
+              "0"
+            ],
+            [
+              7,
+              "1",
+              "0"
+            ]
+          ],
+          "labelWord": [],
+          "members": [
+            [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          ],
+          "representative": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "centralizerOrder": "5760",
+          "centralizerOrderPolynomial": [
+            [
+              2,
+              "-2",
+              "0"
+            ],
+            [
+              3,
+              "-2",
+              "0"
+            ],
+            [
+              6,
+              "2",
+              "0"
+            ],
+            [
+              7,
+              "2",
+              "0"
+            ]
+          ],
+          "componentCentralizerOrder": "2",
+          "connectedFrobenius": [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ],
+          "connectedOrder": "2880",
+          "connectedOrderPolynomial": [
+            [
+              2,
+              "-1",
+              "0"
+            ],
+            [
+              3,
+              "-1",
+              "0"
+            ],
+            [
+              6,
+              "1",
+              "0"
+            ],
+            [
+              7,
+              "1",
+              "0"
+            ]
+          ],
+          "labelWord": [
+            1,
+            0,
+            2,
+            1
+          ],
+          "members": [
+            [
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                -1,
+                -1,
+                -1
+              ],
+              [
+                1,
+                0,
+                0
+              ]
+            ]
+          ],
+          "representative": [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ]
+        }
+      ],
+      "componentActions": [
+        {
+          "image": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ],
+          "matrix": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "image": [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ],
+          "matrix": [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ]
+        }
+      ],
+      "connectedFrobenius": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "connectedSimpleCoroots": [
+        [
+          2,
+          -1,
+          0
+        ],
+        [
+          0,
+          -1,
+          2
+        ]
+      ],
+      "connectedSimpleRoots": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "fieldSize": 3,
+      "frobeniusImage": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "name": "PGL4-F3",
+      "rank": 3,
+      "simpleCoroots": [
+        [
+          2,
+          -1,
+          0
+        ],
+        [
+          -1,
+          2,
+          -1
+        ],
+        [
+          0,
+          -1,
+          2
+        ]
+      ],
+      "simpleRootIndices": [
+        0,
+        2
+      ],
+      "simpleRoots": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "transportedFrobenius": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "transporterWord": []
+    },
+    {
+      "ambientFrobenius": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "classes": [
+        {
+          "centralizerOrder": "9",
+          "centralizerOrderPolynomial": [
+            [
+              0,
+              "3",
+              "0"
+            ],
+            [
+              1,
+              "-3",
+              "0"
+            ],
+            [
+              2,
+              "3",
+              "0"
+            ]
+          ],
+          "componentCentralizerOrder": "3",
+          "connectedFrobenius": [
+            [
+              0,
+              -1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "connectedOrder": "3",
+          "connectedOrderPolynomial": [
+            [
+              0,
+              "1",
+              "0"
+            ],
+            [
+              1,
+              "-1",
+              "0"
+            ],
+            [
+              2,
+              "1",
+              "0"
+            ]
+          ],
+          "labelWord": [],
+          "members": [
+            [
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "representative": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "centralizerOrder": "27",
+          "centralizerOrderPolynomial": [
+            [
+              0,
+              "3",
+              "0"
+            ],
+            [
+              1,
+              "6",
+              "0"
+            ],
+            [
+              2,
+              "3",
+              "0"
+            ]
+          ],
+          "componentCentralizerOrder": "3",
+          "connectedFrobenius": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "connectedOrder": "9",
+          "connectedOrderPolynomial": [
+            [
+              0,
+              "1",
+              "0"
+            ],
+            [
+              1,
+              "2",
+              "0"
+            ],
+            [
+              2,
+              "1",
+              "0"
+            ]
+          ],
+          "labelWord": [
+            0,
+            1
+          ],
+          "members": [
+            [
+              [
+                -1,
+                -1
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          ],
+          "representative": [
+            [
+              -1,
+              -1
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "centralizerOrder": "9",
+          "centralizerOrderPolynomial": [
+            [
+              0,
+              "3",
+              "0"
+            ],
+            [
+              1,
+              "-3",
+              "0"
+            ],
+            [
+              2,
+              "3",
+              "0"
+            ]
+          ],
+          "componentCentralizerOrder": "3",
+          "connectedFrobenius": [
+            [
+              1,
+              1
+            ],
+            [
+              -1,
+              0
+            ]
+          ],
+          "connectedOrder": "3",
+          "connectedOrderPolynomial": [
+            [
+              0,
+              "1",
+              "0"
+            ],
+            [
+              1,
+              "-1",
+              "0"
+            ],
+            [
+              2,
+              "1",
+              "0"
+            ]
+          ],
+          "labelWord": [
+            1,
+            0
+          ],
+          "members": [
+            [
+              [
+                0,
+                1
+              ],
+              [
+                -1,
+                -1
+              ]
+            ]
+          ],
+          "representative": [
+            [
+              0,
+              1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ]
+        }
+      ],
+      "componentActions": [
+        {
+          "image": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "image": [
+            [
+              -1,
+              -1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "matrix": [
+            [
+              -1,
+              -1
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "image": [
+            [
+              0,
+              1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "matrix": [
+            [
+              0,
+              1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ]
+        }
+      ],
+      "connectedFrobenius": [
+        [
+          0,
+          -1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "connectedSimpleCoroots": [],
+      "connectedSimpleRoots": [],
+      "coordinates": [
+        "1/3",
+        "1/3"
+      ],
+      "fieldSize": 2,
+      "frobeniusImage": [
+        "2/3",
+        "2/3"
+      ],
+      "name": "PSU3-F2",
+      "rank": 2,
+      "simpleCoroots": [
+        [
+          2,
+          -1
+        ],
+        [
+          -1,
+          2
+        ]
+      ],
+      "simpleRootIndices": [],
+      "simpleRoots": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "transportedFrobenius": [
+        [
+          0,
+          -1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "transporterWord": [
+        0
+      ]
+    },
+    {
+      "ambientFrobenius": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "classes": [
+        {
+          "centralizerOrder": "15",
+          "centralizerOrderPolynomial": [
+            [
+              0,
+              "-1",
+              "0"
+            ],
+            [
+              2,
+              "1",
+              "0"
+            ]
+          ],
+          "componentCentralizerOrder": "1",
+          "connectedFrobenius": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "connectedOrder": "15",
+          "connectedOrderPolynomial": [
+            [
+              0,
+              "-1",
+              "0"
+            ],
+            [
+              2,
+              "1",
+              "0"
+            ]
+          ],
+          "labelWord": [],
+          "members": [
+            [
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                -1,
+                -1
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            [
+              [
+                0,
+                1
+              ],
+              [
+                -1,
+                -1
+              ]
+            ]
+          ],
+          "representative": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "componentActions": [
+        {
+          "image": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "image": [
+            [
+              0,
+              1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "matrix": [
+            [
+              -1,
+              -1
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "image": [
+            [
+              -1,
+              -1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "matrix": [
+            [
+              0,
+              1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ]
+        }
+      ],
+      "connectedFrobenius": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "connectedSimpleCoroots": [],
+      "connectedSimpleRoots": [],
+      "coordinates": [
+        "1/3",
+        "1/3"
+      ],
+      "fieldSize": 4,
+      "frobeniusImage": [
+        "1/3",
+        "1/3"
+      ],
+      "name": "PSU3-F4",
+      "rank": 2,
+      "simpleCoroots": [
+        [
+          2,
+          -1
+        ],
+        [
+          -1,
+          2
+        ]
+      ],
+      "simpleRootIndices": [],
+      "simpleRoots": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "transportedFrobenius": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "transporterWord": []
+    },
+    {
+      "ambientFrobenius": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "classes": [
+        {
+          "centralizerOrder": "3",
+          "centralizerOrderPolynomial": [
+            [
+              0,
+              "1",
+              "0"
+            ],
+            [
+              1,
+              "-1",
+              "0"
+            ],
+            [
+              2,
+              "-1",
+              "0"
+            ],
+            [
+              3,
+              "1",
+              "0"
+            ]
+          ],
+          "componentCentralizerOrder": "1",
+          "connectedFrobenius": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "connectedOrder": "3",
+          "connectedOrderPolynomial": [
+            [
+              0,
+              "1",
+              "0"
+            ],
+            [
+              1,
+              "-1",
+              "0"
+            ],
+            [
+              2,
+              "-1",
+              "0"
+            ],
+            [
+              3,
+              "1",
+              "0"
+            ]
+          ],
+          "labelWord": [],
+          "members": [
+            [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          ],
+          "representative": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "componentActions": [
+        {
+          "image": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ],
+          "matrix": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "connectedFrobenius": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "connectedSimpleCoroots": [],
+      "connectedSimpleRoots": [],
+      "coordinates": [
+        "0",
+        "1/3",
+        "2/3"
+      ],
+      "fieldSize": 2,
+      "frobeniusImage": [
+        "0",
+        "2/3",
+        "1/3"
+      ],
+      "name": "GL3-F2",
+      "rank": 3,
+      "simpleCoroots": [
+        [
+          1,
+          -1,
+          0
+        ],
+        [
+          0,
+          1,
+          -1
+        ]
+      ],
+      "simpleRootIndices": [],
+      "simpleRoots": [
+        [
+          1,
+          -1,
+          0
+        ],
+        [
+          0,
+          1,
+          -1
+        ]
+      ],
+      "transportedFrobenius": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "transporterWord": [
+        1
+      ]
+    },
+    {
+      "ambientFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "classes": [
+        {
+          "centralizerOrder": "3",
+          "centralizerOrderPolynomial": [
+            [
+              0,
+              "-1",
+              "0"
+            ],
+            [
+              2,
+              "1",
+              "0"
+            ]
+          ],
+          "componentCentralizerOrder": "1",
+          "connectedFrobenius": [
+            [
+              0,
+              -1
+            ],
+            [
+              -1,
+              0
+            ]
+          ],
+          "connectedOrder": "3",
+          "connectedOrderPolynomial": [
+            [
+              0,
+              "-1",
+              "0"
+            ],
+            [
+              2,
+              "1",
+              "0"
+            ]
+          ],
+          "labelWord": [],
+          "members": [
+            [
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "representative": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "componentActions": [
+        {
+          "image": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "connectedFrobenius": [
+        [
+          0,
+          -1
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "connectedSimpleCoroots": [],
+      "connectedSimpleRoots": [],
+      "coordinates": [
+        "1/3",
+        "1/3"
+      ],
+      "fieldSize": 2,
+      "frobeniusImage": [
+        "2/3",
+        "2/3"
+      ],
+      "name": "SL3-F2",
+      "rank": 2,
+      "simpleCoroots": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "simpleRootIndices": [],
+      "simpleRoots": [
+        [
+          2,
+          -1
+        ],
+        [
+          -1,
+          2
+        ]
+      ],
+      "transportedFrobenius": [
+        [
+          0,
+          -1
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "transporterWord": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "ambientFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "classes": [
+        {
+          "centralizerOrder": "8",
+          "centralizerOrderPolynomial": [
+            [
+              0,
+              "2",
+              "0"
+            ],
+            [
+              1,
+              "-4",
+              "0"
+            ],
+            [
+              2,
+              "2",
+              "0"
+            ]
+          ],
+          "componentCentralizerOrder": "2",
+          "connectedFrobenius": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "connectedOrder": "4",
+          "connectedOrderPolynomial": [
+            [
+              0,
+              "1",
+              "0"
+            ],
+            [
+              1,
+              "-2",
+              "0"
+            ],
+            [
+              2,
+              "1",
+              "0"
+            ]
+          ],
+          "labelWord": [],
+          "members": [
+            [
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "representative": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "centralizerOrder": "32",
+          "centralizerOrderPolynomial": [
+            [
+              0,
+              "2",
+              "0"
+            ],
+            [
+              1,
+              "4",
+              "0"
+            ],
+            [
+              2,
+              "2",
+              "0"
+            ]
+          ],
+          "componentCentralizerOrder": "2",
+          "connectedFrobenius": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "connectedOrder": "16",
+          "connectedOrderPolynomial": [
+            [
+              0,
+              "1",
+              "0"
+            ],
+            [
+              1,
+              "2",
+              "0"
+            ],
+            [
+              2,
+              "1",
+              "0"
+            ]
+          ],
+          "labelWord": [
+            0,
+            1
+          ],
+          "members": [
+            [
+              [
+                -1,
+                0
+              ],
+              [
+                0,
+                -1
+              ]
+            ]
+          ],
+          "representative": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ]
+        }
+      ],
+      "componentActions": [
+        {
+          "image": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "image": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "matrix": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ]
+        }
+      ],
+      "connectedFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "connectedSimpleCoroots": [],
+      "connectedSimpleRoots": [],
+      "coordinates": [
+        "0",
+        "1/2"
+      ],
+      "fieldSize": 3,
+      "frobeniusImage": [
+        "0",
+        "1/2"
+      ],
+      "name": "SO4-F3",
+      "rank": 2,
+      "simpleCoroots": [
+        [
+          1,
+          1
+        ],
+        [
+          -1,
+          1
+        ]
+      ],
+      "simpleRootIndices": [],
+      "simpleRoots": [
+        [
+          1,
+          1
+        ],
+        [
+          -1,
+          1
+        ]
+      ],
+      "transportedFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "transporterWord": []
+    },
+    {
+      "ambientFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "classes": [
+        {
+          "centralizerOrder": "16",
+          "centralizerOrderPolynomial": [
+            [
+              0,
+              "1",
+              "0"
+            ],
+            [
+              1,
+              "2",
+              "0"
+            ],
+            [
+              2,
+              "1",
+              "0"
+            ]
+          ],
+          "componentCentralizerOrder": "1",
+          "connectedFrobenius": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "connectedOrder": "16",
+          "connectedOrderPolynomial": [
+            [
+              0,
+              "1",
+              "0"
+            ],
+            [
+              1,
+              "2",
+              "0"
+            ],
+            [
+              2,
+              "1",
+              "0"
+            ]
+          ],
+          "labelWord": [],
+          "members": [
+            [
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "representative": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "componentActions": [
+        {
+          "image": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "connectedFrobenius": [
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          -1
+        ]
+      ],
+      "connectedSimpleCoroots": [],
+      "connectedSimpleRoots": [],
+      "coordinates": [
+        "1/4",
+        "1/4"
+      ],
+      "fieldSize": 3,
+      "frobeniusImage": [
+        "3/4",
+        "3/4"
+      ],
+      "name": "Spin4-F3",
+      "rank": 2,
+      "simpleCoroots": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "simpleRootIndices": [],
+      "simpleRoots": [
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "transportedFrobenius": [
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          -1
+        ]
+      ],
+      "transporterWord": [
+        0,
+        1
+      ]
+    },
+    {
+      "ambientFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "classes": [
+        {
+          "centralizerOrder": "16",
+          "centralizerOrderPolynomial": [
+            [
+              0,
+              "4",
+              "0"
+            ],
+            [
+              1,
+              "-8",
+              "0"
+            ],
+            [
+              2,
+              "4",
+              "0"
+            ]
+          ],
+          "componentCentralizerOrder": "4",
+          "connectedFrobenius": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "connectedOrder": "4",
+          "connectedOrderPolynomial": [
+            [
+              0,
+              "1",
+              "0"
+            ],
+            [
+              1,
+              "-2",
+              "0"
+            ],
+            [
+              2,
+              "1",
+              "0"
+            ]
+          ],
+          "labelWord": [],
+          "members": [
+            [
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "representative": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "centralizerOrder": "32",
+          "centralizerOrderPolynomial": [
+            [
+              0,
+              "-4",
+              "0"
+            ],
+            [
+              2,
+              "4",
+              "0"
+            ]
+          ],
+          "componentCentralizerOrder": "4",
+          "connectedFrobenius": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "connectedOrder": "8",
+          "connectedOrderPolynomial": [
+            [
+              0,
+              "-1",
+              "0"
+            ],
+            [
+              2,
+              "1",
+              "0"
+            ]
+          ],
+          "labelWord": [
+            0
+          ],
+          "members": [
+            [
+              [
+                -1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "representative": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "centralizerOrder": "32",
+          "centralizerOrderPolynomial": [
+            [
+              0,
+              "-4",
+              "0"
+            ],
+            [
+              2,
+              "4",
+              "0"
+            ]
+          ],
+          "componentCentralizerOrder": "4",
+          "connectedFrobenius": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "connectedOrder": "8",
+          "connectedOrderPolynomial": [
+            [
+              0,
+              "-1",
+              "0"
+            ],
+            [
+              2,
+              "1",
+              "0"
+            ]
+          ],
+          "labelWord": [
+            1
+          ],
+          "members": [
+            [
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                -1
+              ]
+            ]
+          ],
+          "representative": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ]
+        },
+        {
+          "centralizerOrder": "64",
+          "centralizerOrderPolynomial": [
+            [
+              0,
+              "4",
+              "0"
+            ],
+            [
+              1,
+              "8",
+              "0"
+            ],
+            [
+              2,
+              "4",
+              "0"
+            ]
+          ],
+          "componentCentralizerOrder": "4",
+          "connectedFrobenius": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "connectedOrder": "16",
+          "connectedOrderPolynomial": [
+            [
+              0,
+              "1",
+              "0"
+            ],
+            [
+              1,
+              "2",
+              "0"
+            ],
+            [
+              2,
+              "1",
+              "0"
+            ]
+          ],
+          "labelWord": [
+            0,
+            1
+          ],
+          "members": [
+            [
+              [
+                -1,
+                0
+              ],
+              [
+                0,
+                -1
+              ]
+            ]
+          ],
+          "representative": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ]
+        }
+      ],
+      "componentActions": [
+        {
+          "image": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "image": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "matrix": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "image": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ]
+        },
+        {
+          "image": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "matrix": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ]
+        }
+      ],
+      "connectedFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "connectedSimpleCoroots": [],
+      "connectedSimpleRoots": [],
+      "coordinates": [
+        "1/2",
+        "1/2"
+      ],
+      "fieldSize": 3,
+      "frobeniusImage": [
+        "1/2",
+        "1/2"
+      ],
+      "name": "PSO4-F3",
+      "rank": 2,
+      "simpleCoroots": [
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "simpleRootIndices": [],
+      "simpleRoots": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "transportedFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "transporterWord": []
+    },
+    {
+      "ambientFrobenius": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "classes": [
+        {
+          "centralizerOrder": "6144",
+          "centralizerOrderPolynomial": [
+            [
+              1,
+              "-4",
+              "0"
+            ],
+            [
+              2,
+              "-12",
+              "0"
+            ],
+            [
+              3,
+              "-8",
+              "0"
+            ],
+            [
+              4,
+              "8",
+              "0"
+            ],
+            [
+              5,
+              "12",
+              "0"
+            ],
+            [
+              6,
+              "4",
+              "0"
+            ]
+          ],
+          "componentCentralizerOrder": "4",
+          "connectedFrobenius": [
+            [
+              -1,
+              0,
+              -1,
+              0
+            ],
+            [
+              0,
+              -1,
+              -1,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              -1,
+              -1
+            ]
+          ],
+          "connectedOrder": "1536",
+          "connectedOrderPolynomial": [
+            [
+              1,
+              "-1",
+              "0"
+            ],
+            [
+              2,
+              "-3",
+              "0"
+            ],
+            [
+              3,
+              "-2",
+              "0"
+            ],
+            [
+              4,
+              "2",
+              "0"
+            ],
+            [
+              5,
+              "3",
+              "0"
+            ],
+            [
+              6,
+              "1",
+              "0"
+            ]
+          ],
+          "labelWord": [],
+          "members": [
+            [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ]
+            ]
+          ],
+          "representative": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "centralizerOrder": "1536",
+          "centralizerOrderPolynomial": [
+            [
+              1,
+              "-4",
+              "0"
+            ],
+            [
+              2,
+              "4",
+              "0"
+            ],
+            [
+              3,
+              "8",
+              "0"
+            ],
+            [
+              4,
+              "-8",
+              "0"
+            ],
+            [
+              5,
+              "-4",
+              "0"
+            ],
+            [
+              6,
+              "4",
+              "0"
+            ]
+          ],
+          "componentCentralizerOrder": "4",
+          "connectedFrobenius": [
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              0,
+              -1,
+              -1
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              -1,
+              -1,
+              0
+            ]
+          ],
+          "connectedOrder": "384",
+          "connectedOrderPolynomial": [
+            [
+              1,
+              "-1",
+              "0"
+            ],
+            [
+              2,
+              "1",
+              "0"
+            ],
+            [
+              3,
+              "2",
+              "0"
+            ],
+            [
+              4,
+              "-2",
+              "0"
+            ],
+            [
+              5,
+              "-1",
+              "0"
+            ],
+            [
+              6,
+              "1",
+              "0"
+            ]
+          ],
+          "labelWord": [
+            0,
+            2,
+            1,
+            3,
+            2,
+            0
+          ],
+          "members": [
+            [
+              [
+                -1,
+                -1,
+                -2,
+                -1
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ]
+          ],
+          "representative": [
+            [
+              -1,
+              -1,
+              -2,
+              -1
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "centralizerOrder": "1536",
+          "centralizerOrderPolynomial": [
+            [
+              1,
+              "-4",
+              "0"
+            ],
+            [
+              2,
+              "4",
+              "0"
+            ],
+            [
+              3,
+              "8",
+              "0"
+            ],
+            [
+              4,
+              "-8",
+              "0"
+            ],
+            [
+              5,
+              "-4",
+              "0"
+            ],
+            [
+              6,
+              "4",
+              "0"
+            ]
+          ],
+          "componentCentralizerOrder": "4",
+          "connectedFrobenius": [
+            [
+              0,
+              0,
+              -1,
+              -1
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              -1,
+              0,
+              -1,
+              0
+            ]
+          ],
+          "connectedOrder": "384",
+          "connectedOrderPolynomial": [
+            [
+              1,
+              "-1",
+              "0"
+            ],
+            [
+              2,
+              "1",
+              "0"
+            ],
+            [
+              3,
+              "2",
+              "0"
+            ],
+            [
+              4,
+              "-2",
+              "0"
+            ],
+            [
+              5,
+              "-1",
+              "0"
+            ],
+            [
+              6,
+              "1",
+              "0"
+            ]
+          ],
+          "labelWord": [
+            1,
+            2,
+            0,
+            3,
+            2,
+            1
+          ],
+          "members": [
+            [
+              [
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                -1,
+                -1,
+                -2,
+                -1
+              ],
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ]
+            ]
+          ],
+          "representative": [
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              -1,
+              -1,
+              -2,
+              -1
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "centralizerOrder": "1536",
+          "centralizerOrderPolynomial": [
+            [
+              1,
+              "-4",
+              "0"
+            ],
+            [
+              2,
+              "4",
+              "0"
+            ],
+            [
+              3,
+              "8",
+              "0"
+            ],
+            [
+              4,
+              "-8",
+              "0"
+            ],
+            [
+              5,
+              "-4",
+              "0"
+            ],
+            [
+              6,
+              "4",
+              "0"
+            ]
+          ],
+          "componentCentralizerOrder": "4",
+          "connectedFrobenius": [
+            [
+              0,
+              -1,
+              -1,
+              0
+            ],
+            [
+              -1,
+              0,
+              -1,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ]
+          ],
+          "connectedOrder": "384",
+          "connectedOrderPolynomial": [
+            [
+              1,
+              "-1",
+              "0"
+            ],
+            [
+              2,
+              "1",
+              "0"
+            ],
+            [
+              3,
+              "2",
+              "0"
+            ],
+            [
+              4,
+              "-2",
+              "0"
+            ],
+            [
+              5,
+              "-1",
+              "0"
+            ],
+            [
+              6,
+              "1",
+              "0"
+            ]
+          ],
+          "labelWord": [
+            3,
+            2,
+            0,
+            1,
+            2,
+            3
+          ],
+          "members": [
+            [
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                -1,
+                -1,
+                -2,
+                -1
+              ]
+            ]
+          ],
+          "representative": [
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              -1,
+              -1,
+              -2,
+              -1
+            ]
+          ]
+        }
+      ],
+      "componentActions": [
+        {
+          "image": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "matrix": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "image": [
+            [
+              -1,
+              -1,
+              -2,
+              -1
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ]
+          ],
+          "matrix": [
+            [
+              -1,
+              -1,
+              -2,
+              -1
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "image": [
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              -1,
+              -1,
+              -2,
+              -1
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ]
+          ],
+          "matrix": [
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              -1,
+              -1,
+              -2,
+              -1
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "image": [
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              -1,
+              -1,
+              -2,
+              -1
+            ]
+          ],
+          "matrix": [
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              -1,
+              -1,
+              -2,
+              -1
+            ]
+          ]
+        }
+      ],
+      "connectedFrobenius": [
+        [
+          -1,
+          0,
+          -1,
+          0
+        ],
+        [
+          0,
+          -1,
+          -1,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          -1,
+          -1
+        ]
+      ],
+      "connectedSimpleCoroots": [
+        [
+          -1,
+          -1,
+          2,
+          -1
+        ]
+      ],
+      "connectedSimpleRoots": [
+        [
+          0,
+          0,
+          1,
+          0
+        ]
+      ],
+      "coordinates": [
+        "1/4",
+        "1/4",
+        "0",
+        "1/4"
+      ],
+      "fieldSize": 3,
+      "frobeniusImage": [
+        "3/4",
+        "3/4",
+        "0",
+        "3/4"
+      ],
+      "name": "D4-F3",
+      "rank": 4,
+      "simpleCoroots": [
+        [
+          2,
+          0,
+          -1,
+          0
+        ],
+        [
+          0,
+          2,
+          -1,
+          0
+        ],
+        [
+          -1,
+          -1,
+          2,
+          -1
+        ],
+        [
+          0,
+          0,
+          -1,
+          2
+        ]
+      ],
+      "simpleRootIndices": [
+        2
+      ],
+      "simpleRoots": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "transportedFrobenius": [
+        [
+          -1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          -1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          -1
+        ]
+      ],
+      "transporterWord": [
+        0,
+        1,
+        2,
+        0,
+        1,
+        2,
+        3,
+        2,
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "ambientFrobenius": [
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "classes": [
+        {
+          "centralizerOrder": "14880",
+          "centralizerOrderPolynomial": [
+            [
+              1,
+              "1",
+              "0"
+            ],
+            [
+              3,
+              "-1",
+              "0"
+            ],
+            [
+              4,
+              "-1",
+              "0"
+            ],
+            [
+              6,
+              "1",
+              "0"
+            ]
+          ],
+          "componentCentralizerOrder": "1",
+          "connectedFrobenius": [
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ]
+          ],
+          "connectedOrder": "14880",
+          "connectedOrderPolynomial": [
+            [
+              1,
+              "1",
+              "0"
+            ],
+            [
+              3,
+              "-1",
+              "0"
+            ],
+            [
+              4,
+              "-1",
+              "0"
+            ],
+            [
+              6,
+              "1",
+              "0"
+            ]
+          ],
+          "labelWord": [],
+          "members": [
+            [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                -1,
+                -1,
+                -2,
+                -1
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                -1,
+                -1,
+                -2,
+                -1
+              ],
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                -1,
+                -1,
+                -2,
+                -1
+              ]
+            ]
+          ],
+          "representative": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "componentActions": [
+        {
+          "image": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "matrix": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "image": [
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              -1,
+              -1,
+              -2,
+              -1
+            ]
+          ],
+          "matrix": [
+            [
+              -1,
+              -1,
+              -2,
+              -1
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "image": [
+            [
+              -1,
+              -1,
+              -2,
+              -1
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ]
+          ],
+          "matrix": [
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              -1,
+              -1,
+              -2,
+              -1
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "image": [
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              -1,
+              -1,
+              -2,
+              -1
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ]
+          ],
+          "matrix": [
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              -1,
+              -1,
+              -2,
+              -1
+            ]
+          ]
+        }
+      ],
+      "connectedFrobenius": [
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "connectedSimpleCoroots": [
+        [
+          -1,
+          -1,
+          2,
+          -1
+        ]
+      ],
+      "connectedSimpleRoots": [
+        [
+          0,
+          0,
+          1,
+          0
+        ]
+      ],
+      "coordinates": [
+        "1/4",
+        "1/4",
+        "0",
+        "1/4"
+      ],
+      "fieldSize": 5,
+      "frobeniusImage": [
+        "1/4",
+        "1/4",
+        "0",
+        "1/4"
+      ],
+      "name": "3D4-F5",
+      "rank": 4,
+      "simpleCoroots": [
+        [
+          2,
+          0,
+          -1,
+          0
+        ],
+        [
+          0,
+          2,
+          -1,
+          0
+        ],
+        [
+          -1,
+          -1,
+          2,
+          -1
+        ],
+        [
+          0,
+          0,
+          -1,
+          2
+        ]
+      ],
+      "simpleRootIndices": [
+        2
+      ],
+      "simpleRoots": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "transportedFrobenius": [
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "transporterWord": []
+    },
+    {
+      "ambientFrobenius": [
+        [
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ]
+      ],
+      "classes": [
+        {
+          "centralizerOrder": "14880",
+          "centralizerOrderPolynomial": [
+            [
+              1,
+              "1",
+              "0"
+            ],
+            [
+              3,
+              "-1",
+              "0"
+            ],
+            [
+              4,
+              "-1",
+              "0"
+            ],
+            [
+              6,
+              "1",
+              "0"
+            ]
+          ],
+          "componentCentralizerOrder": "1",
+          "connectedFrobenius": [
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ]
+          ],
+          "connectedOrder": "14880",
+          "connectedOrderPolynomial": [
+            [
+              1,
+              "1",
+              "0"
+            ],
+            [
+              3,
+              "-1",
+              "0"
+            ],
+            [
+              4,
+              "-1",
+              "0"
+            ],
+            [
+              6,
+              "1",
+              "0"
+            ]
+          ],
+          "labelWord": [],
+          "members": [
+            [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                -1,
+                -1,
+                -2,
+                -1
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                -1,
+                -1,
+                -2,
+                -1
+              ],
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                -1,
+                -1,
+                -2,
+                -1
+              ]
+            ]
+          ],
+          "representative": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "componentActions": [
+        {
+          "image": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "matrix": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "image": [
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              -1,
+              -1,
+              -2,
+              -1
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ]
+          ],
+          "matrix": [
+            [
+              -1,
+              -1,
+              -2,
+              -1
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "image": [
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              -1,
+              -1,
+              -2,
+              -1
+            ]
+          ],
+          "matrix": [
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              -1,
+              -1,
+              -2,
+              -1
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "image": [
+            [
+              -1,
+              -1,
+              -2,
+              -1
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ]
+          ],
+          "matrix": [
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              -1,
+              -1,
+              -2,
+              -1
+            ]
+          ]
+        }
+      ],
+      "connectedFrobenius": [
+        [
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ]
+      ],
+      "connectedSimpleCoroots": [
+        [
+          -1,
+          -1,
+          2,
+          -1
+        ]
+      ],
+      "connectedSimpleRoots": [
+        [
+          0,
+          0,
+          1,
+          0
+        ]
+      ],
+      "coordinates": [
+        "1/4",
+        "1/4",
+        "0",
+        "1/4"
+      ],
+      "fieldSize": 5,
+      "frobeniusImage": [
+        "1/4",
+        "1/4",
+        "0",
+        "1/4"
+      ],
+      "name": "3D4-inverse-F5",
+      "rank": 4,
+      "simpleCoroots": [
+        [
+          2,
+          0,
+          -1,
+          0
+        ],
+        [
+          0,
+          2,
+          -1,
+          0
+        ],
+        [
+          -1,
+          -1,
+          2,
+          -1
+        ],
+        [
+          0,
+          0,
+          -1,
+          2
+        ]
+      ],
+      "simpleRootIndices": [
+        2
+      ],
+      "simpleRoots": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "transportedFrobenius": [
+        [
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ]
+      ],
+      "transporterWord": []
+    },
+    {
+      "ambientFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "classes": [
+        {
+          "centralizerOrder": "4",
+          "centralizerOrderPolynomial": [
+            [
+              0,
+              "1",
+              "0"
+            ],
+            [
+              1,
+              "-2",
+              "0"
+            ],
+            [
+              2,
+              "1",
+              "0"
+            ]
+          ],
+          "componentCentralizerOrder": "1",
+          "connectedFrobenius": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "connectedOrder": "4",
+          "connectedOrderPolynomial": [
+            [
+              0,
+              "1",
+              "0"
+            ],
+            [
+              1,
+              "-2",
+              "0"
+            ],
+            [
+              2,
+              "1",
+              "0"
+            ]
+          ],
+          "labelWord": [],
+          "members": [
+            [
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "representative": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "componentActions": [
+        {
+          "image": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "connectedFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "connectedSimpleCoroots": [],
+      "connectedSimpleRoots": [],
+      "coordinates": [
+        "1/2",
+        "0"
+      ],
+      "fieldSize": 3,
+      "frobeniusImage": [
+        "1/2",
+        "0"
+      ],
+      "name": "torus2-F3",
+      "rank": 2,
+      "simpleCoroots": [],
+      "simpleRootIndices": [],
+      "simpleRoots": [],
+      "transportedFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "transporterWord": []
+    },
+    {
+      "ambientFrobenius": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "classes": [
+        {
+          "centralizerOrder": "8",
+          "centralizerOrderPolynomial": [
+            [
+              0,
+              "-1",
+              "0"
+            ],
+            [
+              2,
+              "1",
+              "0"
+            ]
+          ],
+          "componentCentralizerOrder": "1",
+          "connectedFrobenius": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "connectedOrder": "8",
+          "connectedOrderPolynomial": [
+            [
+              0,
+              "-1",
+              "0"
+            ],
+            [
+              2,
+              "1",
+              "0"
+            ]
+          ],
+          "labelWord": [],
+          "members": [
+            [
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "representative": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "componentActions": [
+        {
+          "image": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "connectedFrobenius": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "connectedSimpleCoroots": [],
+      "connectedSimpleRoots": [],
+      "coordinates": [
+        "1/4",
+        "3/4"
+      ],
+      "fieldSize": 3,
+      "frobeniusImage": [
+        "1/4",
+        "3/4"
+      ],
+      "name": "torus2-swapped-F3",
+      "rank": 2,
+      "simpleCoroots": [],
+      "simpleRootIndices": [],
+      "simpleRoots": [],
+      "transportedFrobenius": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "transporterWord": []
+    },
+    {
+      "ambientFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "classes": [
+        {
+          "centralizerOrder": "60480",
+          "centralizerOrderPolynomial": [
+            [
+              3,
+              "1",
+              "0"
+            ],
+            [
+              5,
+              "-1",
+              "0"
+            ],
+            [
+              6,
+              "-1",
+              "0"
+            ],
+            [
+              8,
+              "1",
+              "0"
+            ]
+          ],
+          "componentCentralizerOrder": "1",
+          "connectedFrobenius": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "connectedOrder": "60480",
+          "connectedOrderPolynomial": [
+            [
+              3,
+              "1",
+              "0"
+            ],
+            [
+              5,
+              "-1",
+              "0"
+            ],
+            [
+              6,
+              "-1",
+              "0"
+            ],
+            [
+              8,
+              "1",
+              "0"
+            ]
+          ],
+          "labelWord": [],
+          "members": [
+            [
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "representative": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "componentActions": [
+        {
+          "image": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "connectedFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "connectedSimpleCoroots": [
+        [
+          2,
+          -1
+        ],
+        [
+          -1,
+          2
+        ]
+      ],
+      "connectedSimpleRoots": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "coordinates": [
+        "0",
+        "0"
+      ],
+      "fieldSize": 4,
+      "frobeniusImage": [
+        "0",
+        "0"
+      ],
+      "name": "PGL3-identity-F4",
+      "rank": 2,
+      "simpleCoroots": [
+        [
+          2,
+          -1
+        ],
+        [
+          -1,
+          2
+        ]
+      ],
+      "simpleRootIndices": [
+        0,
+        1
+      ],
+      "simpleRoots": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "transportedFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "transporterWord": []
+    },
+    {
+      "ambientFrobenius": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "classes": [
+        {
+          "centralizerOrder": "216",
+          "centralizerOrderPolynomial": [
+            [
+              3,
+              "-1",
+              "0"
+            ],
+            [
+              5,
+              "1",
+              "0"
+            ],
+            [
+              6,
+              "-1",
+              "0"
+            ],
+            [
+              8,
+              "1",
+              "0"
+            ]
+          ],
+          "componentCentralizerOrder": "1",
+          "connectedFrobenius": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "connectedOrder": "216",
+          "connectedOrderPolynomial": [
+            [
+              3,
+              "-1",
+              "0"
+            ],
+            [
+              5,
+              "1",
+              "0"
+            ],
+            [
+              6,
+              "-1",
+              "0"
+            ],
+            [
+              8,
+              "1",
+              "0"
+            ]
+          ],
+          "labelWord": [],
+          "members": [
+            [
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "representative": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "componentActions": [
+        {
+          "image": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "connectedFrobenius": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "connectedSimpleCoroots": [
+        [
+          2,
+          -1
+        ],
+        [
+          -1,
+          2
+        ]
+      ],
+      "connectedSimpleRoots": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "coordinates": [
+        "0",
+        "0"
+      ],
+      "fieldSize": 2,
+      "frobeniusImage": [
+        "0",
+        "0"
+      ],
+      "name": "PSU3-identity-F2",
+      "rank": 2,
+      "simpleCoroots": [
+        [
+          2,
+          -1
+        ],
+        [
+          -1,
+          2
+        ]
+      ],
+      "simpleRootIndices": [
+        0,
+        1
+      ],
+      "simpleRoots": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "transportedFrobenius": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "transporterWord": []
+    },
+    {
+      "ambientFrobenius": [
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "classes": [
+        {
+          "centralizerOrder": "211341312",
+          "centralizerOrderPolynomial": [
+            [
+              12,
+              "1",
+              "0"
+            ],
+            [
+              14,
+              "-1",
+              "0"
+            ],
+            [
+              16,
+              "1",
+              "0"
+            ],
+            [
+              18,
+              "-2",
+              "0"
+            ],
+            [
+              20,
+              "2",
+              "0"
+            ],
+            [
+              22,
+              "-2",
+              "0"
+            ],
+            [
+              24,
+              "1",
+              "0"
+            ],
+            [
+              26,
+              "-1",
+              "0"
+            ],
+            [
+              28,
+              "1",
+              "0"
+            ]
+          ],
+          "componentCentralizerOrder": "1",
+          "connectedFrobenius": [
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ]
+          ],
+          "connectedOrder": "211341312",
+          "connectedOrderPolynomial": [
+            [
+              12,
+              "1",
+              "0"
+            ],
+            [
+              14,
+              "-1",
+              "0"
+            ],
+            [
+              16,
+              "1",
+              "0"
+            ],
+            [
+              18,
+              "-2",
+              "0"
+            ],
+            [
+              20,
+              "2",
+              "0"
+            ],
+            [
+              22,
+              "-2",
+              "0"
+            ],
+            [
+              24,
+              "1",
+              "0"
+            ],
+            [
+              26,
+              "-1",
+              "0"
+            ],
+            [
+              28,
+              "1",
+              "0"
+            ]
+          ],
+          "labelWord": [],
+          "members": [
+            [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ]
+            ]
+          ],
+          "representative": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "componentActions": [
+        {
+          "image": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "matrix": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "connectedFrobenius": [
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "connectedSimpleCoroots": [
+        [
+          2,
+          0,
+          -1,
+          0
+        ],
+        [
+          0,
+          2,
+          -1,
+          0
+        ],
+        [
+          -1,
+          -1,
+          2,
+          -1
+        ],
+        [
+          0,
+          0,
+          -1,
+          2
+        ]
+      ],
+      "connectedSimpleRoots": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "coordinates": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "fieldSize": 2,
+      "frobeniusImage": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "name": "3D4-identity-F2",
+      "rank": 4,
+      "simpleCoroots": [
+        [
+          2,
+          0,
+          -1,
+          0
+        ],
+        [
+          0,
+          2,
+          -1,
+          0
+        ],
+        [
+          -1,
+          -1,
+          2,
+          -1
+        ],
+        [
+          0,
+          0,
+          -1,
+          2
+        ]
+      ],
+      "simpleRootIndices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "simpleRoots": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "transportedFrobenius": [
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "transporterWord": []
+    },
+    {
+      "ambientFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "classes": [
+        {
+          "centralizerOrder": "51840",
+          "centralizerOrderPolynomial": [
+            [
+              4,
+              "1",
+              "0"
+            ],
+            [
+              6,
+              "-1",
+              "0"
+            ],
+            [
+              8,
+              "-1",
+              "0"
+            ],
+            [
+              10,
+              "1",
+              "0"
+            ]
+          ],
+          "componentCentralizerOrder": "1",
+          "connectedFrobenius": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "connectedOrder": "51840",
+          "connectedOrderPolynomial": [
+            [
+              4,
+              "1",
+              "0"
+            ],
+            [
+              6,
+              "-1",
+              "0"
+            ],
+            [
+              8,
+              "-1",
+              "0"
+            ],
+            [
+              10,
+              "1",
+              "0"
+            ]
+          ],
+          "labelWord": [],
+          "members": [
+            [
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "representative": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "componentActions": [
+        {
+          "image": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "connectedFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "connectedSimpleCoroots": [
+        [
+          1,
+          0
+        ],
+        [
+          -1,
+          1
+        ]
+      ],
+      "connectedSimpleRoots": [
+        [
+          2,
+          0
+        ],
+        [
+          -1,
+          1
+        ]
+      ],
+      "coordinates": [
+        "0",
+        "0"
+      ],
+      "fieldSize": 3,
+      "frobeniusImage": [
+        "0",
+        "0"
+      ],
+      "name": "Sp4-identity-F3",
+      "rank": 2,
+      "simpleCoroots": [
+        [
+          1,
+          0
+        ],
+        [
+          -1,
+          1
+        ]
+      ],
+      "simpleRootIndices": [
+        0,
+        1
+      ],
+      "simpleRoots": [
+        [
+          2,
+          0
+        ],
+        [
+          -1,
+          1
+        ]
+      ],
+      "transportedFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "transporterWord": []
+    },
+    {
+      "ambientFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "classes": [
+        {
+          "centralizerOrder": "216",
+          "centralizerOrderPolynomial": [
+            [
+              3,
+              "-1",
+              "0"
+            ],
+            [
+              5,
+              "1",
+              "0"
+            ],
+            [
+              6,
+              "-1",
+              "0"
+            ],
+            [
+              8,
+              "1",
+              "0"
+            ]
+          ],
+          "componentCentralizerOrder": "1",
+          "connectedFrobenius": [
+            [
+              1,
+              3
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "connectedOrder": "216",
+          "connectedOrderPolynomial": [
+            [
+              3,
+              "-1",
+              "0"
+            ],
+            [
+              5,
+              "1",
+              "0"
+            ],
+            [
+              6,
+              "-1",
+              "0"
+            ],
+            [
+              8,
+              "1",
+              "0"
+            ]
+          ],
+          "labelWord": [],
+          "members": [
+            [
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "representative": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "componentActions": [
+        {
+          "image": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "connectedFrobenius": [
+        [
+          1,
+          3
+        ],
+        [
+          0,
+          -1
+        ]
+      ],
+      "connectedSimpleCoroots": [
+        [
+          2,
+          -1
+        ],
+        [
+          -1,
+          1
+        ]
+      ],
+      "connectedSimpleRoots": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "coordinates": [
+        "0",
+        "1/3"
+      ],
+      "fieldSize": 2,
+      "frobeniusImage": [
+        "0",
+        "2/3"
+      ],
+      "name": "G2-pseudolevi-F2",
+      "rank": 2,
+      "simpleCoroots": [
+        [
+          2,
+          -1
+        ],
+        [
+          -3,
+          2
+        ]
+      ],
+      "simpleRootIndices": [
+        0,
+        4
+      ],
+      "simpleRoots": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "transportedFrobenius": [
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          -1
+        ]
+      ],
+      "transporterWord": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ]
+    }
+  ]
+}

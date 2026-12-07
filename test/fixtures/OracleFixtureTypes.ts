@@ -5807,6 +5807,70 @@ export type SemisimpleElementsFixture = {
   sourceFiles: Array<{ path: string; sha256: string }>;
 };
 
+export type SemisimpleRationalPgl3Fixture = {
+  calculation: string;
+  cases: Array<{
+    centralizerOrder: string;
+    centralizerOrderPolynomial: Array<[number, string, string]>;
+    commutationSpaces: Array<{ dimension: number; invertibleMatrices: string; scalar: number }>;
+    companion: Array<Array<number>>;
+    componentFixedOrder: string;
+    connectedFrobenius: Array<Array<number>>;
+    connectedOrder: string;
+    connectedOrderPolynomial: Array<[number, string, string]>;
+    cubeScalar: number;
+    eigenvalueFrobenius: Array<number>;
+    fieldSize: number;
+    name: string;
+  }>;
+  classConvention: string;
+  coordinateConvention: string;
+  fieldConvention: string;
+  frobeniusConvention: string;
+  polynomialSchema: 'Sorted [exponent,a,b] in the exact basis (1,zeta3); b=0 for these integer polynomials.';
+  schema: 'semisimple-rational-pgl3-v1';
+  source: { generator: string; kind: 'independent-finite-field-linear-algebra'; license: string };
+};
+
+export type SemisimpleRationalFixture = {
+  cases: Array<{
+    ambientFrobenius: Array<Array<number>>;
+    classes: Array<{
+      centralizerOrder: string;
+      centralizerOrderPolynomial: Array<[number, string, string]>;
+      componentCentralizerOrder: string;
+      connectedFrobenius: Array<Array<number>>;
+      connectedOrder: string;
+      connectedOrderPolynomial: Array<[number, string, string]>;
+      labelWord: Array<number>;
+      members: Array<Array<Array<number>>>;
+      representative: Array<Array<number>>;
+    }>;
+    componentActions: Array<{ image: Array<Array<number>>; matrix: Array<Array<number>> }>;
+    connectedFrobenius: Array<Array<number>>;
+    connectedSimpleCoroots: Array<Array<number>>;
+    connectedSimpleRoots: Array<Array<number>>;
+    coordinates: Array<string>;
+    fieldSize: number;
+    frobeniusImage: Array<string>;
+    name: string;
+    rank: number;
+    simpleCoroots: Array<Array<number>>;
+    simpleRootIndices: Array<number>;
+    simpleRoots: Array<Array<number>>;
+    transportedFrobenius: Array<Array<number>>;
+    transporterWord: Array<number>;
+  }>;
+  componentConvention: string;
+  coordinateConvention: string;
+  frobeniusConvention: string;
+  labelConvention: string;
+  polynomialSchema: 'Sorted [exponent,a,b] in the exact basis (1,zeta3); reduced rational strings, omitted zero terms. All recorded order coefficients are integers and b=0.';
+  schema: 'chevie-semisimple-rational-v1';
+  source: { license: string; revision: string; url: string };
+  sourceFiles: Array<{ path: string; sha256: string }>;
+};
+
 export type SoFourLeviFixture = {
   cases: Array<
     | {
@@ -11894,6 +11958,8 @@ export interface OracleFixtureMap {
   'ree-f4-icc.json': ReeF4IccFixture;
   'ree-f4-values.json': ReeF4ValuesFixture;
   'semisimple-elements.json': SemisimpleElementsFixture;
+  'semisimple-rational-pgl3.json': SemisimpleRationalPgl3Fixture;
+  'semisimple-rational.json': SemisimpleRationalFixture;
   'so-four-levi.json': SoFourLeviFixture;
   'spin-b-class-metadata.json': SpinBClassMetadataFixture;
   'spin-b-values.json': SpinBValuesFixture;
