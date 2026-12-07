@@ -18,17 +18,17 @@ export interface MatrixClass {
   readonly polynomial: number[];
 }
 
-function identity(n: number): number[][] {
+export function identity(n: number): number[][] {
   return Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => Number(i === j)));
 }
 
-function product(A: Rows, B: Rows, field: FixtureField): number[][] {
+export function product(A: Rows, B: Rows, field: FixtureField): number[][] {
   return A.map((row) =>
     B.map((_, j) => row.reduce((sum, a, i) => field.add(sum, field.mul(a, B[i][j])), 0)),
   );
 }
 
-function determinant(A: Rows, field: FixtureField): number {
+export function determinant(A: Rows, field: FixtureField): number {
   const rows = A.map((row) => [...row]);
   let result = 1;
   for (let i = 0; i < rows.length; i++) {
@@ -51,7 +51,7 @@ function determinant(A: Rows, field: FixtureField): number {
   return result;
 }
 
-function inverse(A: Rows, field: FixtureField): number[][] {
+export function inverse(A: Rows, field: FixtureField): number[][] {
   const I = identity(A.length);
   const rows = A.map((row, i) => [...row, ...I[i]]);
   for (let i = 0; i < A.length; i++) {

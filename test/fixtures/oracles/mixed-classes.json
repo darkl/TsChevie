@@ -1,0 +1,1112 @@
+{
+  "schema": "mixed-classes-v1",
+  "source": {
+    "kind": "independent-finite-jordan-classes",
+    "license": "MIT",
+    "generator": "scripts/generate-mixed-class-fixtures.ts"
+  },
+  "classConvention": "Each member is exact JSON [ordered eigenvalue-block partitions, rational unipotent component index]. Blocks refer to the recorded standard ambient simple-root sets. Root-free centralizers have an empty partition tuple.",
+  "calculation": "Small connected cases use actual finite-matrix conjugacy. PGL4(3) is checked by the full (GL2(3) x GL2(3)) semidirect block exchange before quotienting common scalars: 81 unipotents have full orbits of sizes 1,16,64. Higher cases use the same cyclic block normalizer and Jordan classification in GL_m(q^d), with exact bigint orders.",
+  "frobeniusConvention": "Component zero fixes all eigenvalue blocks; a nonzero C2 or C3 component cycles them. Only block tuples fixed by that connected-centralizer Frobenius enter the rational unipotent list. Every fixed semisimple component acts by its actual cyclic block rotation, not arbitrary factor permutation.",
+  "cases": [
+    {
+      "name": "GL2 identity F3",
+      "constructor": "gl",
+      "dimension": 2,
+      "fieldSize": 3,
+      "coordinates": [
+        "0",
+        "0"
+      ],
+      "semisimpleClassIndex": 0,
+      "rootBlocks": [
+        [
+          0
+        ]
+      ],
+      "fullSemisimpleCentralizerOrder": "48",
+      "rationalComponentOrder": "1",
+      "connectedClasses": [
+        "[[[1,1]],0]",
+        "[[[2]],0]"
+      ],
+      "mixedClasses": [
+        {
+          "members": [
+            "[[[1,1]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[2]],0]"
+          ],
+          "stabilizerOrder": "1"
+        }
+      ],
+      "method": "actual finite-matrix unipotent conjugacy"
+    },
+    {
+      "name": "GL2 central minus F3",
+      "constructor": "gl",
+      "dimension": 2,
+      "fieldSize": 3,
+      "coordinates": [
+        "1/2",
+        "1/2"
+      ],
+      "semisimpleClassIndex": 0,
+      "rootBlocks": [
+        [
+          0
+        ]
+      ],
+      "fullSemisimpleCentralizerOrder": "48",
+      "rationalComponentOrder": "1",
+      "connectedClasses": [
+        "[[[1,1]],0]",
+        "[[[2]],0]"
+      ],
+      "mixedClasses": [
+        {
+          "members": [
+            "[[[1,1]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[2]],0]"
+          ],
+          "stabilizerOrder": "1"
+        }
+      ],
+      "method": "actual finite-matrix unipotent conjugacy"
+    },
+    {
+      "name": "SL2 identity F3",
+      "constructor": "sl",
+      "dimension": 2,
+      "fieldSize": 3,
+      "coordinates": [
+        "0"
+      ],
+      "semisimpleClassIndex": 0,
+      "rootBlocks": [
+        [
+          0
+        ]
+      ],
+      "fullSemisimpleCentralizerOrder": "24",
+      "rationalComponentOrder": "1",
+      "connectedClasses": [
+        "[[[1,1]],0]",
+        "[[[2]],0]",
+        "[[[2]],1]"
+      ],
+      "mixedClasses": [
+        {
+          "members": [
+            "[[[1,1]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[2]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[2]],1]"
+          ],
+          "stabilizerOrder": "1"
+        }
+      ],
+      "method": "actual finite-matrix unipotent conjugacy"
+    },
+    {
+      "name": "SL2 central minus F3",
+      "constructor": "sl",
+      "dimension": 2,
+      "fieldSize": 3,
+      "coordinates": [
+        "1/2"
+      ],
+      "semisimpleClassIndex": 0,
+      "rootBlocks": [
+        [
+          0
+        ]
+      ],
+      "fullSemisimpleCentralizerOrder": "24",
+      "rationalComponentOrder": "1",
+      "connectedClasses": [
+        "[[[1,1]],0]",
+        "[[[2]],0]",
+        "[[[2]],1]"
+      ],
+      "mixedClasses": [
+        {
+          "members": [
+            "[[[1,1]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[2]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[2]],1]"
+          ],
+          "stabilizerOrder": "1"
+        }
+      ],
+      "method": "actual finite-matrix unipotent conjugacy"
+    },
+    {
+      "name": "U2 identity F2",
+      "constructor": "u",
+      "dimension": 2,
+      "fieldSize": 2,
+      "coordinates": [
+        "0",
+        "0"
+      ],
+      "semisimpleClassIndex": 0,
+      "rootBlocks": [
+        [
+          0
+        ]
+      ],
+      "fullSemisimpleCentralizerOrder": "18",
+      "rationalComponentOrder": "1",
+      "connectedClasses": [
+        "[[[1,1]],0]",
+        "[[[2]],0]"
+      ],
+      "mixedClasses": [
+        {
+          "members": [
+            "[[[1,1]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[2]],0]"
+          ],
+          "stabilizerOrder": "1"
+        }
+      ],
+      "method": "actual finite-matrix unipotent conjugacy"
+    },
+    {
+      "name": "GL3 double eigenspace F3",
+      "constructor": "gl",
+      "dimension": 3,
+      "fieldSize": 3,
+      "coordinates": [
+        "0",
+        "0",
+        "1/2"
+      ],
+      "semisimpleClassIndex": 0,
+      "rootBlocks": [
+        [
+          0
+        ]
+      ],
+      "fullSemisimpleCentralizerOrder": "96",
+      "rationalComponentOrder": "1",
+      "connectedClasses": [
+        "[[[1,1]],0]",
+        "[[[2]],0]"
+      ],
+      "mixedClasses": [
+        {
+          "members": [
+            "[[[1,1]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[2]],0]"
+          ],
+          "stabilizerOrder": "1"
+        }
+      ],
+      "method": "GL2 x GL1 Jordan forms"
+    },
+    {
+      "name": "GL4 quadratic eigenspaces F3",
+      "constructor": "gl",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "1/4",
+        "1/4",
+        "3/4",
+        "3/4"
+      ],
+      "semisimpleClassIndex": 0,
+      "rootBlocks": [
+        [
+          0
+        ],
+        [
+          2
+        ]
+      ],
+      "fullSemisimpleCentralizerOrder": "5760",
+      "rationalComponentOrder": "1",
+      "connectedClasses": [
+        "[[[1,1],[1,1]],0]",
+        "[[[2],[2]],0]"
+      ],
+      "mixedClasses": [
+        {
+          "members": [
+            "[[[1,1],[1,1]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[2],[2]],0]"
+          ],
+          "stabilizerOrder": "1"
+        }
+      ],
+      "method": "GL2(F9) Jordan forms"
+    },
+    {
+      "name": "PGL2 split involution F3",
+      "constructor": "pgl",
+      "dimension": 2,
+      "fieldSize": 3,
+      "coordinates": [
+        "1/2"
+      ],
+      "semisimpleClassIndex": 0,
+      "rootBlocks": [],
+      "fullSemisimpleCentralizerOrder": "4",
+      "rationalComponentOrder": "2",
+      "connectedClasses": [
+        "[[],0]"
+      ],
+      "mixedClasses": [
+        {
+          "members": [
+            "[[],0]"
+          ],
+          "stabilizerOrder": "2"
+        }
+      ],
+      "method": "Jordan-block cyclic normalizer"
+    },
+    {
+      "name": "PGL2 nonsplit involution F3",
+      "constructor": "pgl",
+      "dimension": 2,
+      "fieldSize": 3,
+      "coordinates": [
+        "1/2"
+      ],
+      "semisimpleClassIndex": 1,
+      "rootBlocks": [],
+      "fullSemisimpleCentralizerOrder": "8",
+      "rationalComponentOrder": "2",
+      "connectedClasses": [
+        "[[],0]"
+      ],
+      "mixedClasses": [
+        {
+          "members": [
+            "[[],0]"
+          ],
+          "stabilizerOrder": "2"
+        }
+      ],
+      "method": "Jordan-block cyclic normalizer"
+    },
+    {
+      "name": "PGL3 C3 torus F4 component 0",
+      "constructor": "pgl",
+      "dimension": 3,
+      "fieldSize": 4,
+      "coordinates": [
+        "2/3",
+        "2/3"
+      ],
+      "semisimpleClassIndex": 0,
+      "rootBlocks": [],
+      "fullSemisimpleCentralizerOrder": "27",
+      "rationalComponentOrder": "3",
+      "connectedClasses": [
+        "[[],0]"
+      ],
+      "mixedClasses": [
+        {
+          "members": [
+            "[[],0]"
+          ],
+          "stabilizerOrder": "3"
+        }
+      ],
+      "method": "Jordan-block cyclic normalizer"
+    },
+    {
+      "name": "PGL3 C3 torus F4 component 1",
+      "constructor": "pgl",
+      "dimension": 3,
+      "fieldSize": 4,
+      "coordinates": [
+        "2/3",
+        "2/3"
+      ],
+      "semisimpleClassIndex": 1,
+      "rootBlocks": [],
+      "fullSemisimpleCentralizerOrder": "63",
+      "rationalComponentOrder": "3",
+      "connectedClasses": [
+        "[[],0]"
+      ],
+      "mixedClasses": [
+        {
+          "members": [
+            "[[],0]"
+          ],
+          "stabilizerOrder": "3"
+        }
+      ],
+      "method": "Jordan-block cyclic normalizer"
+    },
+    {
+      "name": "PGL3 C3 torus F4 component 2",
+      "constructor": "pgl",
+      "dimension": 3,
+      "fieldSize": 4,
+      "coordinates": [
+        "2/3",
+        "2/3"
+      ],
+      "semisimpleClassIndex": 2,
+      "rootBlocks": [],
+      "fullSemisimpleCentralizerOrder": "63",
+      "rationalComponentOrder": "3",
+      "connectedClasses": [
+        "[[],0]"
+      ],
+      "mixedClasses": [
+        {
+          "members": [
+            "[[],0]"
+          ],
+          "stabilizerOrder": "3"
+        }
+      ],
+      "method": "Jordan-block cyclic normalizer"
+    },
+    {
+      "name": "PGL4 split two-block F3",
+      "constructor": "pgl",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "semisimpleClassIndex": 0,
+      "rootBlocks": [
+        [
+          0
+        ],
+        [
+          2
+        ]
+      ],
+      "fullSemisimpleCentralizerOrder": "2304",
+      "rationalComponentOrder": "2",
+      "connectedClasses": [
+        "[[[1,1],[1,1]],0]",
+        "[[[1,1],[2]],0]",
+        "[[[2],[1,1]],0]",
+        "[[[2],[2]],0]"
+      ],
+      "mixedClasses": [
+        {
+          "members": [
+            "[[[1,1],[1,1]],0]"
+          ],
+          "stabilizerOrder": "2"
+        },
+        {
+          "members": [
+            "[[[1,1],[2]],0]",
+            "[[[2],[1,1]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[2],[2]],0]"
+          ],
+          "stabilizerOrder": "2"
+        }
+      ],
+      "method": "Jordan-block cyclic normalizer"
+    },
+    {
+      "name": "PGL4 exchanged two-block F3",
+      "constructor": "pgl",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "semisimpleClassIndex": 1,
+      "rootBlocks": [
+        [
+          0
+        ],
+        [
+          2
+        ]
+      ],
+      "fullSemisimpleCentralizerOrder": "5760",
+      "rationalComponentOrder": "2",
+      "connectedClasses": [
+        "[[[1,1],[1,1]],0]",
+        "[[[2],[2]],0]"
+      ],
+      "mixedClasses": [
+        {
+          "members": [
+            "[[[1,1],[1,1]],0]"
+          ],
+          "stabilizerOrder": "2"
+        },
+        {
+          "members": [
+            "[[[2],[2]],0]"
+          ],
+          "stabilizerOrder": "2"
+        }
+      ],
+      "method": "Jordan-block cyclic normalizer"
+    },
+    {
+      "name": "PGL8 split two-block F3",
+      "constructor": "pgl",
+      "dimension": 8,
+      "fieldSize": 3,
+      "coordinates": [
+        "0",
+        "0",
+        "0",
+        "1/2",
+        "0",
+        "0",
+        "0"
+      ],
+      "semisimpleClassIndex": 0,
+      "rootBlocks": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          4,
+          5,
+          6
+        ]
+      ],
+      "fullSemisimpleCentralizerOrder": "588601943654400",
+      "rationalComponentOrder": "2",
+      "connectedClasses": [
+        "[[[1,1,1,1],[1,1,1,1]],0]",
+        "[[[1,1,1,1],[2,1,1]],0]",
+        "[[[1,1,1,1],[2,2]],0]",
+        "[[[1,1,1,1],[3,1]],0]",
+        "[[[1,1,1,1],[4]],0]",
+        "[[[2,1,1],[1,1,1,1]],0]",
+        "[[[2,1,1],[2,1,1]],0]",
+        "[[[2,1,1],[2,2]],0]",
+        "[[[2,1,1],[3,1]],0]",
+        "[[[2,1,1],[4]],0]",
+        "[[[2,2],[1,1,1,1]],0]",
+        "[[[2,2],[2,1,1]],0]",
+        "[[[2,2],[2,2]],0]",
+        "[[[2,2],[3,1]],0]",
+        "[[[2,2],[4]],0]",
+        "[[[3,1],[1,1,1,1]],0]",
+        "[[[3,1],[2,1,1]],0]",
+        "[[[3,1],[2,2]],0]",
+        "[[[3,1],[3,1]],0]",
+        "[[[3,1],[4]],0]",
+        "[[[4],[1,1,1,1]],0]",
+        "[[[4],[2,1,1]],0]",
+        "[[[4],[2,2]],0]",
+        "[[[4],[3,1]],0]",
+        "[[[4],[4]],0]"
+      ],
+      "mixedClasses": [
+        {
+          "members": [
+            "[[[1,1,1,1],[1,1,1,1]],0]"
+          ],
+          "stabilizerOrder": "2"
+        },
+        {
+          "members": [
+            "[[[1,1,1,1],[2,1,1]],0]",
+            "[[[2,1,1],[1,1,1,1]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[1,1,1,1],[2,2]],0]",
+            "[[[2,2],[1,1,1,1]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[1,1,1,1],[3,1]],0]",
+            "[[[3,1],[1,1,1,1]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[1,1,1,1],[4]],0]",
+            "[[[4],[1,1,1,1]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[2,1,1],[2,1,1]],0]"
+          ],
+          "stabilizerOrder": "2"
+        },
+        {
+          "members": [
+            "[[[2,1,1],[2,2]],0]",
+            "[[[2,2],[2,1,1]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[2,1,1],[3,1]],0]",
+            "[[[3,1],[2,1,1]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[2,1,1],[4]],0]",
+            "[[[4],[2,1,1]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[2,2],[2,2]],0]"
+          ],
+          "stabilizerOrder": "2"
+        },
+        {
+          "members": [
+            "[[[2,2],[3,1]],0]",
+            "[[[3,1],[2,2]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[2,2],[4]],0]",
+            "[[[4],[2,2]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[3,1],[3,1]],0]"
+          ],
+          "stabilizerOrder": "2"
+        },
+        {
+          "members": [
+            "[[[3,1],[4]],0]",
+            "[[[4],[3,1]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[4],[4]],0]"
+          ],
+          "stabilizerOrder": "2"
+        }
+      ],
+      "method": "Jordan-block cyclic normalizer"
+    },
+    {
+      "name": "PGL6 split two-block F5",
+      "constructor": "pgl",
+      "dimension": 6,
+      "fieldSize": 5,
+      "coordinates": [
+        "0",
+        "0",
+        "1/2",
+        "0",
+        "0"
+      ],
+      "semisimpleClassIndex": 0,
+      "rootBlocks": [
+        [
+          0,
+          1
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "fullSemisimpleCentralizerOrder": "1107072000000",
+      "rationalComponentOrder": "2",
+      "connectedClasses": [
+        "[[[1,1,1],[1,1,1]],0]",
+        "[[[1,1,1],[2,1]],0]",
+        "[[[1,1,1],[3]],0]",
+        "[[[2,1],[1,1,1]],0]",
+        "[[[2,1],[2,1]],0]",
+        "[[[2,1],[3]],0]",
+        "[[[3],[1,1,1]],0]",
+        "[[[3],[2,1]],0]",
+        "[[[3],[3]],0]"
+      ],
+      "mixedClasses": [
+        {
+          "members": [
+            "[[[1,1,1],[1,1,1]],0]"
+          ],
+          "stabilizerOrder": "2"
+        },
+        {
+          "members": [
+            "[[[1,1,1],[2,1]],0]",
+            "[[[2,1],[1,1,1]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[1,1,1],[3]],0]",
+            "[[[3],[1,1,1]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[2,1],[2,1]],0]"
+          ],
+          "stabilizerOrder": "2"
+        },
+        {
+          "members": [
+            "[[[2,1],[3]],0]",
+            "[[[3],[2,1]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[3],[3]],0]"
+          ],
+          "stabilizerOrder": "2"
+        }
+      ],
+      "method": "Jordan-block cyclic normalizer"
+    },
+    {
+      "name": "PGL9 C3 three-block F4 component 0",
+      "constructor": "pgl",
+      "dimension": 9,
+      "fieldSize": 4,
+      "coordinates": [
+        "0",
+        "0",
+        "2/3",
+        "0",
+        "0",
+        "2/3",
+        "0",
+        "0"
+      ],
+      "semisimpleClassIndex": 0,
+      "rootBlocks": [
+        [
+          0,
+          1
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "fullSemisimpleCentralizerOrder": "5973090729984000",
+      "rationalComponentOrder": "3",
+      "connectedClasses": [
+        "[[[1,1,1],[1,1,1],[1,1,1]],0]",
+        "[[[1,1,1],[1,1,1],[2,1]],0]",
+        "[[[1,1,1],[1,1,1],[3]],0]",
+        "[[[1,1,1],[2,1],[1,1,1]],0]",
+        "[[[1,1,1],[2,1],[2,1]],0]",
+        "[[[1,1,1],[2,1],[3]],0]",
+        "[[[1,1,1],[3],[1,1,1]],0]",
+        "[[[1,1,1],[3],[2,1]],0]",
+        "[[[1,1,1],[3],[3]],0]",
+        "[[[2,1],[1,1,1],[1,1,1]],0]",
+        "[[[2,1],[1,1,1],[2,1]],0]",
+        "[[[2,1],[1,1,1],[3]],0]",
+        "[[[2,1],[2,1],[1,1,1]],0]",
+        "[[[2,1],[2,1],[2,1]],0]",
+        "[[[2,1],[2,1],[3]],0]",
+        "[[[2,1],[3],[1,1,1]],0]",
+        "[[[2,1],[3],[2,1]],0]",
+        "[[[2,1],[3],[3]],0]",
+        "[[[3],[1,1,1],[1,1,1]],0]",
+        "[[[3],[1,1,1],[2,1]],0]",
+        "[[[3],[1,1,1],[3]],0]",
+        "[[[3],[2,1],[1,1,1]],0]",
+        "[[[3],[2,1],[2,1]],0]",
+        "[[[3],[2,1],[3]],0]",
+        "[[[3],[3],[1,1,1]],0]",
+        "[[[3],[3],[2,1]],0]",
+        "[[[3],[3],[3]],0]"
+      ],
+      "mixedClasses": [
+        {
+          "members": [
+            "[[[1,1,1],[1,1,1],[1,1,1]],0]"
+          ],
+          "stabilizerOrder": "3"
+        },
+        {
+          "members": [
+            "[[[1,1,1],[1,1,1],[2,1]],0]",
+            "[[[1,1,1],[2,1],[1,1,1]],0]",
+            "[[[2,1],[1,1,1],[1,1,1]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[1,1,1],[1,1,1],[3]],0]",
+            "[[[1,1,1],[3],[1,1,1]],0]",
+            "[[[3],[1,1,1],[1,1,1]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[1,1,1],[2,1],[2,1]],0]",
+            "[[[2,1],[1,1,1],[2,1]],0]",
+            "[[[2,1],[2,1],[1,1,1]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[1,1,1],[2,1],[3]],0]",
+            "[[[2,1],[3],[1,1,1]],0]",
+            "[[[3],[1,1,1],[2,1]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[1,1,1],[3],[2,1]],0]",
+            "[[[2,1],[1,1,1],[3]],0]",
+            "[[[3],[2,1],[1,1,1]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[1,1,1],[3],[3]],0]",
+            "[[[3],[1,1,1],[3]],0]",
+            "[[[3],[3],[1,1,1]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[2,1],[2,1],[2,1]],0]"
+          ],
+          "stabilizerOrder": "3"
+        },
+        {
+          "members": [
+            "[[[2,1],[2,1],[3]],0]",
+            "[[[2,1],[3],[2,1]],0]",
+            "[[[3],[2,1],[2,1]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[2,1],[3],[3]],0]",
+            "[[[3],[2,1],[3]],0]",
+            "[[[3],[3],[2,1]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[3],[3],[3]],0]"
+          ],
+          "stabilizerOrder": "3"
+        }
+      ],
+      "method": "Jordan-block cyclic normalizer"
+    },
+    {
+      "name": "PGL9 C3 three-block F4 component 1",
+      "constructor": "pgl",
+      "dimension": 9,
+      "fieldSize": 4,
+      "coordinates": [
+        "0",
+        "0",
+        "2/3",
+        "0",
+        "0",
+        "2/3",
+        "0",
+        "0"
+      ],
+      "semisimpleClassIndex": 1,
+      "rootBlocks": [
+        [
+          0,
+          1
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "fullSemisimpleCentralizerOrder": "17728526576517120",
+      "rationalComponentOrder": "3",
+      "connectedClasses": [
+        "[[[1,1,1],[1,1,1],[1,1,1]],0]",
+        "[[[2,1],[2,1],[2,1]],0]",
+        "[[[3],[3],[3]],0]"
+      ],
+      "mixedClasses": [
+        {
+          "members": [
+            "[[[1,1,1],[1,1,1],[1,1,1]],0]"
+          ],
+          "stabilizerOrder": "3"
+        },
+        {
+          "members": [
+            "[[[2,1],[2,1],[2,1]],0]"
+          ],
+          "stabilizerOrder": "3"
+        },
+        {
+          "members": [
+            "[[[3],[3],[3]],0]"
+          ],
+          "stabilizerOrder": "3"
+        }
+      ],
+      "method": "Jordan-block cyclic normalizer"
+    },
+    {
+      "name": "PGL9 C3 three-block F4 component 2",
+      "constructor": "pgl",
+      "dimension": 9,
+      "fieldSize": 4,
+      "coordinates": [
+        "0",
+        "0",
+        "2/3",
+        "0",
+        "0",
+        "2/3",
+        "0",
+        "0"
+      ],
+      "semisimpleClassIndex": 2,
+      "rootBlocks": [
+        [
+          0,
+          1
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "fullSemisimpleCentralizerOrder": "17728526576517120",
+      "rationalComponentOrder": "3",
+      "connectedClasses": [
+        "[[[1,1,1],[1,1,1],[1,1,1]],0]",
+        "[[[2,1],[2,1],[2,1]],0]",
+        "[[[3],[3],[3]],0]"
+      ],
+      "mixedClasses": [
+        {
+          "members": [
+            "[[[1,1,1],[1,1,1],[1,1,1]],0]"
+          ],
+          "stabilizerOrder": "3"
+        },
+        {
+          "members": [
+            "[[[2,1],[2,1],[2,1]],0]"
+          ],
+          "stabilizerOrder": "3"
+        },
+        {
+          "members": [
+            "[[[3],[3],[3]],0]"
+          ],
+          "stabilizerOrder": "3"
+        }
+      ],
+      "method": "Jordan-block cyclic normalizer"
+    },
+    {
+      "name": "PGL8 C4 four-block F5",
+      "constructor": "pgl",
+      "dimension": 8,
+      "fieldSize": 5,
+      "coordinates": [
+        "0",
+        "3/4",
+        "0",
+        "3/4",
+        "0",
+        "3/4",
+        "0"
+      ],
+      "semisimpleClassIndex": 0,
+      "rootBlocks": [
+        [
+          0
+        ],
+        [
+          2
+        ],
+        [
+          4
+        ],
+        [
+          6
+        ]
+      ],
+      "fullSemisimpleCentralizerOrder": "53084160000",
+      "rationalComponentOrder": "4",
+      "connectedClasses": [
+        "[[[1,1],[1,1],[1,1],[1,1]],0]",
+        "[[[1,1],[1,1],[1,1],[2]],0]",
+        "[[[1,1],[1,1],[2],[1,1]],0]",
+        "[[[1,1],[1,1],[2],[2]],0]",
+        "[[[1,1],[2],[1,1],[1,1]],0]",
+        "[[[1,1],[2],[1,1],[2]],0]",
+        "[[[1,1],[2],[2],[1,1]],0]",
+        "[[[1,1],[2],[2],[2]],0]",
+        "[[[2],[1,1],[1,1],[1,1]],0]",
+        "[[[2],[1,1],[1,1],[2]],0]",
+        "[[[2],[1,1],[2],[1,1]],0]",
+        "[[[2],[1,1],[2],[2]],0]",
+        "[[[2],[2],[1,1],[1,1]],0]",
+        "[[[2],[2],[1,1],[2]],0]",
+        "[[[2],[2],[2],[1,1]],0]",
+        "[[[2],[2],[2],[2]],0]"
+      ],
+      "mixedClasses": [
+        {
+          "members": [
+            "[[[1,1],[1,1],[1,1],[1,1]],0]"
+          ],
+          "stabilizerOrder": "4"
+        },
+        {
+          "members": [
+            "[[[1,1],[1,1],[1,1],[2]],0]",
+            "[[[1,1],[1,1],[2],[1,1]],0]",
+            "[[[1,1],[2],[1,1],[1,1]],0]",
+            "[[[2],[1,1],[1,1],[1,1]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[1,1],[1,1],[2],[2]],0]",
+            "[[[1,1],[2],[2],[1,1]],0]",
+            "[[[2],[1,1],[1,1],[2]],0]",
+            "[[[2],[2],[1,1],[1,1]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[1,1],[2],[1,1],[2]],0]",
+            "[[[2],[1,1],[2],[1,1]],0]"
+          ],
+          "stabilizerOrder": "2"
+        },
+        {
+          "members": [
+            "[[[1,1],[2],[2],[2]],0]",
+            "[[[2],[1,1],[2],[2]],0]",
+            "[[[2],[2],[1,1],[2]],0]",
+            "[[[2],[2],[2],[1,1]],0]"
+          ],
+          "stabilizerOrder": "1"
+        },
+        {
+          "members": [
+            "[[[2],[2],[2],[2]],0]"
+          ],
+          "stabilizerOrder": "4"
+        }
+      ],
+      "method": "Jordan-block cyclic normalizer"
+    }
+  ]
+}

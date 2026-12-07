@@ -4574,6 +4574,28 @@ export type LusztigTwistedDFixture = {
   sourceFiles: Array<{ path: string; sha256: string }>;
 };
 
+export type MixedClassesFixture = {
+  calculation: string;
+  cases: Array<{
+    connectedClasses: Array<string>;
+    constructor: string;
+    coordinates: Array<string>;
+    dimension: number;
+    fieldSize: number;
+    fullSemisimpleCentralizerOrder: string;
+    method: string;
+    mixedClasses: Array<{ members: Array<string>; stabilizerOrder: string }>;
+    name: string;
+    rationalComponentOrder: string;
+    rootBlocks: Array<Array<number>>;
+    semisimpleClassIndex: number;
+  }>;
+  classConvention: string;
+  frobeniusConvention: string;
+  schema: 'mixed-classes-v1';
+  source: { generator: string; kind: 'independent-finite-jordan-classes'; license: string };
+};
+
 export type OddIsogenyInventoryFixture = {
   cases: Array<{
     characteristic: number;
@@ -11980,6 +12002,7 @@ export interface OracleFixtureMap {
   'lusztig-triality-a2.json': LusztigTrialityA2Fixture;
   'lusztig-triality.json': LusztigTrialityFixture;
   'lusztig-twisted-d.json': LusztigTwistedDFixture;
+  'mixed-classes.json': MixedClassesFixture;
   'odd-isogeny-inventory.json': OddIsogenyInventoryFixture;
   'odd-orthogonal-classes.json': OddOrthogonalClassesFixture;
   'principal-icc-higher.json': PrincipalIccHigherFixture;
