@@ -21,6 +21,9 @@ import {
  * Select a defining characteristic once, then use the field-aware getters to
  * descend rational classes and stable local systems at compatible prime powers.
  * Geometric component indices remain fixed when a finite field fuses classes.
+ * Certified independent factor cycles retain the full geometric product and
+ * use norm-component rational columns from the return provider over q^d.
+ * The established twisted-D2 provider keeps its stable-support indexing.
  * The original paired lattices and full ambient Frobenius stay on the record.
  * Certified products compose factor metadata in Cartesian order; supported graph
  * twists, central isogenies and exceptional isogenies use their family providers.

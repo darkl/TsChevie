@@ -98,6 +98,9 @@ export interface ValueTableLabels extends ValueRowParameters {
   readonly columnPartitions: Matrix;
   /**
    * Zero-based [geometric class, component representative] pairs; twisted forms use F-twisted classes.
+   * Certified factor cycles use the return-provider norm basis, whose size is
+   * rationalComponentBasisSize on the full geometric class. Springer character
+   * indices continue to use the full geometric product component basis.
    * Ree component indices enumerate the coset classes in componentFrobenius.twistedClassNames.
    * Spin D retains indices in the full geometric component, so a field branch can select 0 and 2.
    */

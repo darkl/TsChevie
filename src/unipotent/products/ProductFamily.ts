@@ -28,6 +28,7 @@ import {
   productPermutation,
   productPhase,
 } from './ProductCombinatorics.js';
+import { factorOrbitField, factorOrbitPolynomial } from './FactorOrbitSubstitution.js';
 import { ProductValues } from './ProductValues.js';
 
 function fieldOption(field?: FiniteField): { readonly fieldSize?: bigint } {
@@ -70,12 +71,15 @@ export class ProductUnipotentFamily implements UnipotentFamily {
   private readonly iccCache = new Map<string, ExactICCSeriesData>();
   private almostSeriesLengths: readonly number[] | undefined;
 
-  /** Certify integral factors and construct their geometric classes in Cartesian order. */
+  /** Certify integral factors and construct their geometric classes in Cartesian order.
+   * Optional return degrees select factor metadata/ICC at q^d while geometric copies
+   * are assembled separately by the cyclic adapter. Default degrees are one. */
   constructor(
     group: RootDatum,
     characteristic: number,
     coset?: RootDatumCoset,
     factors?: readonly DirectFactor[],
+    private readonly degrees: readonly number[] = factors?.map(() => 1) ?? [],
   ) {
     this.decomposition = factors ?? directFactors(group, coset);
     this.factors = Object.freeze(
@@ -99,6 +103,22 @@ export class ProductUnipotentFamily implements UnipotentFamily {
           dimBu: classes.reduce((n, c) => n + c.dimBu, 0),
           componentGroupOrder: order,
         };
+
+        if (classes.some((c) => c.rationalComponentBasisSize !== undefined)) {
+          const sizes = classes.map(
+            (c) =>
+              c.rationalComponentBasisSize ??
+              c.componentFrobenius?.twistedClassNames.length ??
+              c.componentClassNames?.length,
+          );
+          if (sizes.some((n) => n === undefined)) {
+            throw new RangeError('Product norm-component columns require component basis sizes');
+          }
+          record = {
+            ...record,
+            rationalComponentBasisSize: sizes.reduce<number>((n, size) => n * size!, 1),
+          };
+        }
 
         if (classes.every((c) => c.componentClassNames !== undefined)) {
           record = {
@@ -227,7 +247,9 @@ export class ProductUnipotentFamily implements UnipotentFamily {
       return cached;
     }
 
-    const records = this.factors.map((f) => familyClassMetadata(f, field));
+    const records = this.factors.map((f, i) =>
+      familyClassMetadata(f, factorOrbitField(field, this.degrees[i] ?? 1)),
+    );
     const lengths = this.factors.map((f) => f.classes.length);
     const closureCovers = Object.freeze(
       this.tuples.map((tuple) =>
@@ -404,7 +426,11 @@ export class ProductUnipotentFamily implements UnipotentFamily {
     let result = this.values.get(key);
 
     if (result === undefined) {
-      result = new ProductValues(this.factors, field);
+      result = new ProductValues(
+        this.factors,
+        field,
+        this.factors.map((_, i) => this.degrees[i] ?? 1),
+      );
       this.values.set(key, result);
     }
 
@@ -428,11 +454,15 @@ export class ProductUnipotentFamily implements UnipotentFamily {
     }
 
     const factors = selected.factorSeriesIndices.map((s, i) =>
-      exactICCSeriesData(this.factors[i], s, fieldOption(field)),
+      exactICCSeriesData(
+        this.factors[i],
+        s,
+        fieldOption(factorOrbitField(field, this.degrees[i] ?? 1)),
+      ),
     );
     const dimBu = Object.freeze(
       productIndices(factors.map((f) => f.dimBu.length)).map((a) =>
-        a.reduce((n, v, i) => n + factors[i].dimBu[v], 0),
+        a.reduce((n, v, i) => n + factors[i].dimBu[v] * (this.degrees[i] ?? 1), 0),
       ),
     );
     const blocks = Object.freeze(
@@ -443,9 +473,21 @@ export class ProductUnipotentFamily implements UnipotentFamily {
     let result: ExactICCSeriesData = {
       ...selected,
       seriesCount: metadata!.length,
-      scalar: productMatrices(factors.map((f) => f.scalar)),
-      L: productMatrices(factors.map((f) => f.L)),
-      omega: productMatrices(factors.map((f) => f.omega)),
+      scalar: productMatrices(
+        factors.map((f, i) =>
+          f.scalar.map((r) => r.map((p) => factorOrbitPolynomial(p, this.degrees[i] ?? 1))),
+        ),
+      ),
+      L: productMatrices(
+        factors.map((f, i) =>
+          f.L.map((r) => r.map((p) => factorOrbitPolynomial(p, this.degrees[i] ?? 1))),
+        ),
+      ),
+      omega: productMatrices(
+        factors.map((f, i) =>
+          f.omega.map((r) => r.map((p) => factorOrbitPolynomial(p, this.degrees[i] ?? 1))),
+        ),
+      ),
       dimBu,
       blocks,
       classPartitions: freezeMatrix(this.geometricClasses.map((c) => c.partition)),
@@ -460,8 +502,8 @@ export class ProductUnipotentFamily implements UnipotentFamily {
         ),
       ),
       validateField: (f: FiniteField): void => {
-        for (const icc of factors) {
-          icc.validateField(f);
+        for (const [i, icc] of factors.entries()) {
+          icc.validateField(factorOrbitField(f, this.degrees[i] ?? 1));
         }
       },
     };

@@ -75,7 +75,7 @@ it('rejects a Levi selecting only one member of a nontrivial factor orbit', () =
   expect(() => api.lusztigInduction(input, [0])).toThrow(/Frobenius.*roots/);
 });
 
-it('reduces character-only maps without weakening the factor-preserving value-table boundary', () => {
+it('reduces character-only maps independently of table construction', () => {
   const c = fixture.cases.find((entry) => entry.name === 'sl3-return-flip-borel');
   if (c === undefined) {
     throw new Error('Missing graph-return control');
@@ -94,5 +94,5 @@ it('reduces character-only maps without weakening the factor-preserving value-ta
   } finally {
     vi.restoreAllMocks();
   }
-  expect(() => api.greenTable(input)).toThrow(/factor-preserving Frobenius/);
+  expect(api.greenTable(input).scalar).toHaveLength(3);
 });

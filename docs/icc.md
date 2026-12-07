@@ -16,6 +16,9 @@ characteristic two, with both graph orientations. Split F₄ provides every
 characteristic-specific Springer series. Ree F₄ provides its seven stable blocks,
 with `{ exact: true }` retaining the relative Suzuki B₂ half-powers. The record retains
 the full input lattice, ambient Frobenius and defining-characteristic choice.
+Certified independent factor cycles reuse the return matrices at q^d, retaining
+full geometric local-system indices and the cyclic relative root action; see
+the [product conventions](products.md#frobenius-cycles-and-return-providers).
 
 Import `iccTable` from `tschevie` or `tschevie/unipotent`, and root data from
 `tschevie` or `tschevie/rootdata`. This installed example uses the root namespace:

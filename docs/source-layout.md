@@ -84,7 +84,11 @@ supplies mathematical data and degree bounds. The
 
 Products use one `ProductColumns.ts` traversal for metadata and matrix columns.
 `ProductFamily.ts` owns class/Springer/ICC assembly; `ProductValues.ts` owns the
-lazy tensor matrices. The fixed F₄ Weyl matrix is kept in `F4WeylTable.ts`, with
+lazy tensor matrices. `FactorOrbitGeometry.ts` retains full geometric copies
+and component-character descent; `FactorOrbitFamily.ts` adapts cached return
+providers and norm columns. `FactorOrbitSubstitution.ts` shares exact q^d
+substitution with `FactorOrbitCharacters.ts`. The fixed F₄ Weyl matrix is kept
+in `F4WeylTable.ts`, with
 one exact row per line in its documented class order and its upstream notices.
 
 `F4ClassData.ts` keeps the component bases, geometric class definitions, closure

@@ -27,6 +27,10 @@ export interface ComponentFrobenius {
 export interface UnipotentClass {
   /** Factor geometric indices for a certified direct product, last factor varying fastest. */
   readonly factorClassIndices?: readonly number[];
+  /** Norm-component basis size for a Frobenius factor orbit. Rational columns use
+   * this return-component basis, while componentClassNames and character indices
+   * retain the full geometric product. Field descent can select fewer columns. */
+  readonly rationalComponentBasisSize?: number;
   /**
    * Jordan partition in classical types; empty for tori and named exceptional classes.
    */

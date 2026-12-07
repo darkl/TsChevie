@@ -1614,6 +1614,234 @@ export type FactorCycleLeviFixture = {
   sourceFiles: Array<{ path: string; sha256: string }>;
 };
 
+export type FactorCycleTablesFixture = {
+  cases: Array<{
+    F: Array<Array<number>>;
+    characteristic: number;
+    dimension: number;
+    extensionDegree: number;
+    fieldSize: number;
+    fixedReference: null | {
+      F: Array<Array<number>>;
+      catalog: {
+        almostHarishChandraSeries: Array<{
+          characterIndices: Array<number>;
+          cuspidalName: string;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          levi: Array<number>;
+          parameterExponents: Array<never>;
+          relativeCartan: Array<Array<Array<string>>>;
+          relativeRank: number;
+        }>;
+        characters: Array<{
+          ATwice: number;
+          aTwice: number;
+          degree: Array<[number, Array<string>]>;
+          fakeDegree: Array<[number, Array<string>]>;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          name: string;
+          parameter: { kind: 'partition'; parts: Array<number> };
+        }>;
+        families: Array<{
+          characterIndices: Array<number>;
+          cospecialCharacter: number;
+          fourier: Array<Array<Array<string>>>;
+          labels: Array<string>;
+          name: string;
+          specialCharacter: number;
+        }>;
+        harishChandraSeries: Array<{
+          characterIndices: Array<number>;
+          cuspidalName: string;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          levi: Array<number>;
+          parameterExponents: Array<number>;
+          relativeCartan: Array<Array<Array<string>>>;
+          relativeRank: number;
+        }>;
+      };
+      classSizes: Array<Array<[number, Array<string>]>>;
+      classes: Array<{
+        characters: Array<Array<Array<string>>>;
+        componentCharacterNames: Array<string>;
+        componentClassNames: Array<string>;
+        componentClassSizes: Array<number>;
+        componentGroupOrder: number;
+        dimBu: number;
+        dimension: number;
+        name: string;
+        partition: Array<number>;
+      }>;
+      closure: Array<Array<number>>;
+      green: Array<Array<Array<[number, Array<string>]>>>;
+      localGreen: Array<Array<Array<[number, Array<string>]>>>;
+      localSystems: Array<[number, number]>;
+      localUnipotent: Array<Array<Array<[number, Array<string>]>>>;
+      rank: number;
+      rationalClasses: Array<[number, number]>;
+      ree: false;
+      series: Array<{
+        centralCharacter: Array<{ exponent: number; order: number }>;
+        greenClassNames: Array<string>;
+        greenWords: Array<Array<number>>;
+        hc: number;
+        icc: {
+          L: Array<Array<Array<[number, Array<string>]>>>;
+          dimBu: Array<number>;
+          omega: Array<Array<Array<[number, Array<string>]>>>;
+          scalar: Array<Array<Array<[number, Array<string>]>>>;
+        };
+        levi: Array<number>;
+        localSystems: Array<[number, number]>;
+        relativeCartan: Array<Array<number>>;
+        relativeRank: number;
+      }>;
+      simpleCoroots: Array<Array<number>>;
+      simpleRoots: Array<Array<number>>;
+      unipotent: Array<Array<Array<[number, Array<string>]>>>;
+    };
+    geometric: {
+      closure: Array<Array<number>>;
+      componentOrders: Array<number>;
+      dimBu: Array<number>;
+      names: Array<string>;
+      series: Array<{
+        centralCharacter: Array<{ exponent: number; order: number }>;
+        localSystems: Array<[number, number]>;
+      }>;
+    };
+    name: string;
+    native: {
+      catalog: {
+        A: Array<number>;
+        a: Array<number>;
+        degrees: Array<Array<[number, Array<string>]>>;
+        fakeDegrees: Array<Array<[number, Array<string>]>>;
+        names: Array<string>;
+        parameters: Array<Array<Array<number>>>;
+        phases: Array<{ exponent: number; order: number }>;
+      };
+      classNames: Array<string>;
+      classSizes: Array<Array<[number, Array<string>]>>;
+      componentCharacters: Array<Array<Array<Array<string>>>>;
+      componentNames: Array<Array<string>>;
+      green: Array<Array<Array<[number, Array<string>]>>>;
+      greenWords: Array<Array<Array<number>>>;
+      localGreen: Array<Array<Array<[number, Array<string>]>>>;
+      localSystems: Array<[number, number]>;
+      localUnipotent: Array<Array<Array<[number, Array<string>]>>>;
+      rationalClasses: Array<[number, number]>;
+      series: Array<{
+        L: Array<Array<Array<[number, Array<string>]>>>;
+        centralCharacter: Array<{ exponent: number; order: number }>;
+        dimBu: Array<number>;
+        levi: Array<number>;
+        localSystems: Array<[number, number]>;
+        omega: Array<Array<Array<[number, Array<string>]>>>;
+        relativeCartan: Array<Array<number>>;
+        relativeFrobenius: Array<number>;
+        relativeRank: number;
+        scalar: Array<Array<Array<[number, Array<string>]>>>;
+      }>;
+      unipotent: Array<Array<Array<[number, Array<string>]>>>;
+      zeroCentralSeries: Array<number>;
+    };
+    rank: number;
+    reference: {
+      F: Array<Array<number>>;
+      catalog: {
+        almostHarishChandraSeries: Array<{
+          characterIndices: Array<number>;
+          cuspidalName: string;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          levi: Array<number>;
+          parameterExponents: Array<number>;
+          relativeCartan: Array<Array<Array<string>>>;
+          relativeFrobenius?: Array<number>;
+          relativeRank: number;
+        }>;
+        characters: Array<{
+          ATwice: number;
+          aTwice: number;
+          degree: Array<[number, Array<string>]>;
+          fakeDegree: Array<[number, Array<string>]>;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          name: string;
+          parameter: { kind: 'partition'; parts: Array<number> };
+        }>;
+        families: Array<{
+          characterIndices: Array<number>;
+          cospecialCharacter: number;
+          fourier: Array<Array<Array<string>>>;
+          labels: Array<string>;
+          name: string;
+          specialCharacter: number;
+        }>;
+        harishChandraSeries: Array<{
+          characterIndices: Array<number>;
+          cuspidalName: string;
+          frobeniusEigenvalue: { exponent: number; order: number };
+          levi: Array<number>;
+          parameterExponents: Array<number>;
+          relativeCartan: Array<Array<Array<string>>>;
+          relativeRank: number;
+        }>;
+      };
+      classSizes: Array<Array<[number, Array<string>]>>;
+      classes: Array<{
+        characters: Array<Array<Array<string>>>;
+        componentCharacterNames: Array<string>;
+        componentClassNames: Array<string>;
+        componentClassSizes: Array<number>;
+        componentGroupOrder: number;
+        dimBu: number;
+        dimension: number;
+        name: string;
+        partition: Array<number>;
+      }>;
+      closure: Array<Array<number>>;
+      green: Array<Array<Array<[number, Array<string>]>>>;
+      localGreen: Array<Array<Array<[number, Array<string>]>>>;
+      localSystems: Array<[number, number]>;
+      localUnipotent: Array<Array<Array<[number, Array<string>]>>>;
+      rank: number;
+      rationalClasses: Array<[number, number]>;
+      ree: false;
+      series: Array<{
+        centralCharacter: Array<{ exponent: number; order: number }>;
+        greenClassNames: Array<string>;
+        greenWords: Array<Array<number>>;
+        hc: number;
+        icc: {
+          L: Array<Array<Array<[number, Array<string>]>>>;
+          dimBu: Array<number>;
+          omega: Array<Array<Array<[number, Array<string>]>>>;
+          scalar: Array<Array<Array<[number, Array<string>]>>>;
+        };
+        levi: Array<number>;
+        localSystems: Array<[number, number]>;
+        relativeCartan: Array<Array<number>>;
+        relativeFrobenius: Array<number>;
+        relativeRank: number;
+      }>;
+      simpleCoroots: Array<Array<number>>;
+      simpleRoots: Array<Array<number>>;
+      unipotent: Array<Array<Array<[number, Array<string>]>>>;
+    };
+    simpleCoroots: Array<Array<number>>;
+    simpleRoots: Array<Array<number>>;
+  }>;
+  conventions: string;
+  cyclotomicOrder: number;
+  generator: string;
+  polynomialSchema: 'chevie-exact-half-laurent-v1';
+  polynomialVariable: string;
+  schema: 'chevie-factor-cycle-tables-v1';
+  source: { license: string; notice: string; project: string; revision: string; url: string };
+  sourceFiles: Array<{ path: string; sha256: string }>;
+  sourceOverlay: { path: string; sha256: string };
+};
+
 export type G2Characteristic2Fixture = {
   basis: Array<string>;
   cases: Array<{
@@ -11087,6 +11315,7 @@ export interface OracleFixtureMap {
   'f4-green-icc.json': F4GreenIccFixture;
   'f4-unipotent.json': F4UnipotentFixture;
   'factor-cycle-levi.json': FactorCycleLeviFixture;
+  'factor-cycle-tables.json': FactorCycleTablesFixture;
   'g2-characteristic2.json': G2Characteristic2Fixture;
   'g2-characteristic3.json': G2Characteristic3Fixture;
   'g2-good.json': G2GoodFixture;

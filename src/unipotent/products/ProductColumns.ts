@@ -15,6 +15,7 @@ export interface ProductColumn {
 
 function componentCount(c: UnipotentClass, pairs: Pairs, support: number): number {
   return (
+    c.rationalComponentBasisSize ??
     c.componentFrobenius?.twistedClassNames.length ??
     c.componentClassNames?.length ??
     1 + Math.max(-1, ...pairs.filter((p) => p[0] === support).map((p) => p[1]))

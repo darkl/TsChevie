@@ -87,7 +87,7 @@ function tensorPolynomial(
 function tensorCoordinates(api: FixtureAPI, values: readonly (readonly string[])[]) {
   return values.reduce((a, c) => a.mul(scalar(api, c)), api.CyclotomicNumber.of(1)).toCanonical(24);
 }
-function reducedCovers(edges: readonly (readonly number[])[]): number[][] {
+export function reducedCovers(edges: readonly (readonly number[])[]): number[][] {
   const reaches = (a: number, b: number, seen: Set<number> = new Set()): boolean => {
     if (a === b) {
       return true;

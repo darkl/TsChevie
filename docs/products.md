@@ -1,6 +1,7 @@
 # Direct products
 
 Class, character and value-table APIs compose supported factors with factor-preserving Frobenius.
+Certified ordinary factor cycles use their ordered return Frobenius over an extension field.
 `RootDatum.product` supplies a split block-diagonal datum. `directProduct`
 retains the original input of each factor, including ordinary cosets and Ree
 isogenies:
@@ -87,14 +88,15 @@ integral; their images give a unimodular direct-sum basis for both paired lattic
 This accepts integral basis changes and retains a coupled SO₄ block inside a
 larger independent product.
 Reductive data use disjoint coordinate blocks in both paired matrices. The
-transported ambient Frobenius must preserve every block. `directProduct`
+transported ambient Frobenius must permute complete blocks; fixed blocks use
+ordinary tensor composition. `directProduct`
 provides this certificate explicitly while retaining the original factors.
 
 | Case                                                        | Scope                                                                                                                |
 | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | Certified direct products                                   | Factor APIs, exact tensor values and factorwise descent implemented                                                  |
 | Other coupled central quotients                             | Integral component projectors determine eligibility for the product path                                             |
-| Frobenius permuting factors                                 | Odd twisted D₂ has a dedicated orbit provider; other permutations need a separate group model                        |
+| Frobenius permuting factors                                 | Certified independent cycles reduce to return providers; coupled twisted D₂ retains its dedicated provider           |
 | Reductive products expressed with mixed ambient coordinates | Automatic detection requires paired coordinate blocks; use explicit factor inputs                                    |
 | Pure-torus factors                                          | Singleton class/Springer metadata, constant Green/character values, and identity ICC tensor factor                   |
 | Missing factor API                                          | Retain the individual API's current capability gap                                                                   |
@@ -111,9 +113,9 @@ SO₄×SL₂ and multiple coupled SO₄ blocks. See the
 A two-factor A₁ interchange in odd-characteristic D₂ uses its dedicated
 [twisted provider](green-values.md#twisted-d2-in-odd-characteristic). It retains
 full Frobenius and actual central isogeny rather than applying independent
-factor tables. Explicit factor-preserving products can include a supported
-D₂ coset as one factor. Levi character maps also reduce certified factor cycles
-through their return Frobenius, as described below.
+factor tables. Its published stable-support catalog and full geometric
+component indices remain unchanged. Explicit factor-preserving products can include a supported
+D₂ coset as one factor. Larger certified cycles use the return construction below.
 
 ## Oracle evidence
 
@@ -229,3 +231,57 @@ The [torus/product oracle inventory](oracles.md#torus-and-torus-product-tables)
 includes split and unitary torus factors, a nonprincipal SL₂ block, characteristic
 two, and reordered factors. Whole-group paired lattices and block Frobenius are
 checked before coefficient comparison.
+
+## Frobenius cycles and return providers
+
+For a certified orbit of d independent integral factors, one representative
+with the full return action F^d supplies rational characters, Green rows,
+unipotent values and cached ICC factors. Its field is q^d. Exact substitution
+multiplies every Laurent exponent by d, including half-powers, without changing
+cyclotomic coefficients or return-extension phases. Multiple orbits tensor
+through the existing product assembly.
+
+```js
+import { rootdatum, spets, unipotentClasses, greenTable } from 'tschevie';
+
+const H = rootdatum('sl', 3);
+const F = spets(H.product(H), [2, 3, 0, 1]);
+const uc = unipotentClasses(F, 2);
+const green = greenTable(uc, { exact: true, fieldSize: 2 });
+console.log(uc.classes.length, green.scalar.length, green.columnNames.length);
+console.log(green.scalar[0][0].toRationalPolynomial().toString());
+```
+
+```text
+9 5 5
+q^6 + 2q^4 + 2q^2 + 1
+```
+
+Here the rational group is SL₃(q²). The input still has all nine geometric
+product classes, their dimensions, closure covers and full component groups.
+Rational columns occupy F-stable supports. Their component indices use the
+return provider's norm basis; `rationalComponentBasisSize` gives its mixed-radix
+size when this differs from the full product component basis. Component
+character indices in Springer and ICC metadata always refer to the full
+geometric product. In the regular C₃×C₃ example, q=2 fixes character indices
+0,5,7, whereas q=4 fixes 0,4,8. The rational class representatives remain 0,1,2.
+
+Geometric copies are framed by F^k on representative roots. A relative Springer
+group has all d copies and their cyclic permutation, including the final
+return twist. ICC P, L and Ω use the return matrices at q^d, with dimensions
+multiplied by d and local-system indices embedded in the full product. An ICC
+specialization checks this geometric branch as well as the return field.
+Standalone character catalogs retain the return provider's actual and almost
+series, Fourier labels and row order; their cuspidal Levi occupies every copy.
+The caller's original datum and full ambient Frobenius remain on each record.
+
+The paired integral block certificate is shared with Levi maps. Coupled
+quotients continue through their own supported family models. Each return
+provider must supply the relevant API and complete pure Springer metadata for
+geometric component transport. Finite-field branches use the existing safe
+integer field boundary for both q and q^d.
+
+Exact whole-coset fixtures cover exchanged SL₂, A₂ pairs with and without a
+return flip, both orientations, fields of characteristics two and three,
+a length-three orbit and a mixed fixed factor. See the
+[cycle oracle methodology](oracles.md#frobenius-factor-cycle-tables).

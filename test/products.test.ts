@@ -51,7 +51,7 @@ it('certifies paired integral factors after a unimodular basis change', () => {
   expect(b.uc.group).toBe(changed);
 });
 
-it('rejects coupled central quotients and factor-permuting Frobenius in every API', () => {
+it('rejects uncertified coupled central quotients in every API', () => {
   // Three A1 factors with the parity constraint a+b+c=0 mod 2 remain coupled.
   const coupled = new api.RootDatum(
     [
@@ -65,9 +65,7 @@ it('rejects coupled central quotients and factor-permuting Frobenius in every AP
       [1, 1, 2],
     ],
   );
-  const G = api.rootdatum('sl', 2).product(api.rootdatum('sl', 2)).product(api.rootdatum('sl', 2));
-  const permuted = api.spets(G, [1, 2, 0]);
-  for (const input of [coupled, permuted]) {
+  for (const input of [coupled]) {
     for (const make of [
       api.unipotentClasses,
       api.unipotentCharacters,

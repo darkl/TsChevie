@@ -1,6 +1,7 @@
 import { runInstalledFixtureBatches } from './fixture-consumer.ts';
 
 await runInstalledFixtureBatches([
+  { name: 'factor-cycle-tables', file: 'factor-cycle-tables-full.ts' },
   { name: 'factor-cycle-levi', file: 'factor-cycle-levi-full.ts' },
   { name: 'principal-icc-higher', file: 'principal-icc-higher.ts' },
   { name: 'gspin-levi', file: 'gspin-levi-full.ts' },

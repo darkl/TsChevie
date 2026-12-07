@@ -38,6 +38,8 @@ export type {
  * Use unipotentClasses(G, 2)
  * for symbolic characteristic-two classical tables; generic records use good characteristic.
  * Rows concatenate relative Weyl conjugacy classes over the generalized Springer series.
+ * Certified independent factor cycles reuse return-provider rows over q^d,
+ * with exact exponent substitution and original geometric class/ICC metadata.
  * Direct products tensor factor rows within each Cartesian series tuple; rational
  * columns group by geometric class and then component tuple. factorRows preserves
  * the exact factor row indices, and rowSeries identifies each product Green block.

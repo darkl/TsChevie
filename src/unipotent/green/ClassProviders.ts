@@ -12,7 +12,7 @@ import { G2Characteristic3UnipotentFamily } from '../exceptional/G2Characteristi
 import { G2UnipotentFamily } from '../exceptional/G2Provider.js';
 import { ReeF4UnipotentFamily } from '../exceptional/ReeF4Provider.js';
 import { finiteField, type FiniteField } from '../FiniteField.js';
-import { productProvider } from '../products/ProductFamily.js';
+import { factorOrbitFamily as productProvider } from '../products/FactorOrbitFamily.js';
 import { typeAProvider } from '../type-a/TypeAProvider.js';
 import { unitaryProvider } from '../type-a/UnitaryProvider.js';
 import { typeDProvider } from '../type-d/TypeDProvider.js';

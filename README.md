@@ -161,8 +161,9 @@ console.log(lusztigInduction(G, [], [0, 1]).apply([1]).join(', '));
 ```
 
 The [product guide](docs/products.md) covers factor inputs, tensor indices and
-integral product certification. The coverage tables distinguish coupled
-quotients and factor-permuting Frobenius from this composition path.
+integral product certification. Certified independent factor cycles use the
+return provider over q^d; the [cycle example](docs/products.md#frobenius-cycles-and-return-providers)
+shows the exact table and geometric-index conventions.
 
 ## Coverage and guides
 

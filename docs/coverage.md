@@ -18,7 +18,9 @@ and ICC APIs. Seven whole split symbolic oracle cases and one unitary factor
 control compare exact coefficients, both column modes and all ICC blocks.
 Mixed Sp₄ products cover nonprincipal series; additional checks cover Ree×SL₂,
 field descent, integral basis changes, coupled SO₄ blocks, and rejection of
-uncertified quotients and factor permutations. The [product guide](products.md) records the precise
+uncertified coupled quotients. Certified independent factor cycles use return
+providers over q^d, with complete labeled A₁/A₂ regression tables and original
+geometric class/ICC indices. The [product guide](products.md) records the precise
 certificate, indices and whole-oracle metadata/normalization gaps.
 
 Explicit product Levi inputs retain supported rational factors, including

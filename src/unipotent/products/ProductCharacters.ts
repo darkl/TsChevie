@@ -20,6 +20,8 @@ import {
   productPermutation,
   productPhase,
 } from './ProductCombinatorics.js';
+import { directFactorOrbits } from '../../rootdata/DirectFactorOrbits.js';
+import { factorOrbitCharacters } from './FactorOrbitCharacters.js';
 import { unipotentCharacters } from '../UnipotentCharacters.js';
 import type {
   UnipotentCharacterProvider,
@@ -96,13 +98,14 @@ function liftSeries(s: UnipotentHarishChandraSeries): ExactUnipotentHarishChandr
 
 function exactFactor(
   f: DirectFactor,
+  degree: number = 1,
 ): ExactUnipotentCharacterProvider<UnipotentCharacterParameter> {
   if (f.input instanceof ReeFrobenius) {
     return unipotentCharacters(f.input);
   }
 
   const c = unipotentCharacters(f.input);
-  return Object.freeze({
+  const lifted = Object.freeze({
     characters: Object.freeze(
       c.characters.map((r) =>
         Object.freeze({
@@ -125,12 +128,14 @@ function exactFactor(
       ),
     ),
   });
+  return factorOrbitCharacters(lifted, degree, c.group.semisimpleRank);
 }
 
 function exactProduct(
   factors: readonly DirectFactor[],
+  degrees: readonly number[] = factors.map(() => 1),
 ): ExactUnipotentCharacterProvider<ProductCharacterParameter> {
-  const catalogs = factors.map(exactFactor);
+  const catalogs = factors.map((f, i) => exactFactor(f, degrees[i]));
   const lengths = catalogs.map((c) => c.characters.length);
   const characters = Object.freeze(
     productIndices(lengths).map((tuple) => {
@@ -214,7 +219,27 @@ export function productCharacterProvider(
   group: RootDatum,
   coset?: RootDatumCoset,
 ): UnipotentCharacterProvider {
-  const exact = exactProduct(directFactors(group, coset));
+  let factors: readonly DirectFactor[];
+  let degrees: readonly number[] | undefined;
+  let orbits: ReturnType<typeof directFactorOrbits> = [];
+  if (coset !== undefined) {
+    orbits = directFactorOrbits(group, coset);
+  }
+  if (coset !== undefined && orbits.some((o) => o.extensionDegree > 1)) {
+    factors = orbits.map((o) => {
+      const roots: number[] = [];
+      let block = [...o.rootIndices];
+      for (let k = 0; k < o.extensionDegree; k++) {
+        roots.push(...block);
+        block = block.map((r) => coset.phi[r]);
+      }
+      return { input: o.input, rootIndices: Object.freeze(roots) };
+    });
+    degrees = orbits.map((o) => o.extensionDegree);
+  } else {
+    factors = directFactors(group, coset);
+  }
+  const exact = exactProduct(factors, degrees);
   const project = (s: ExactUnipotentHarishChandraSeries): UnipotentHarishChandraSeries =>
     Object.freeze({
       ...s,

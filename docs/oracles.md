@@ -2795,5 +2795,43 @@ npm run fixtures:factor-cycle-levi -- --from factor-cycle-levi.txt
 
 Fixture generation is explicit. Source tests and the installed fast/full
 consumers read the committed exact data without Julia. Independent regressions
-also check a central anisotropic torus, nonstable Levi rejection, continued
-value-table guards, and character-only construction with the Green solver blocked.
+also check a central anisotropic torus, nonstable Levi rejection, uncertified
+lattice guards, and character-only construction with the Green solver blocked.
+
+## Frobenius factor-cycle tables
+
+`test/fixtures/oracles/factor-cycle-tables.json` pins eight complete exact
+whole-coset cases and independent return-factor controls. It covers exchanged
+SL₂ at q=3, SL₃ pairs at q=2,3,4, both orientations of an A₂ return flip,
+a length-three SL₂ orbit, and an A₂ pair with a fixed SL₂ factor. Every Green
+and actual-value coefficient is compared in rational-class and local-system
+columns. P, L and Ω, class sizes, character/fake degrees, a/A and phases have
+separate comparisons. Sparse v=√q exponents and Φ₂₄ coordinates use the same
+canonical schema in Julia and TypeScript.
+
+The whole-coset constructor compresses stable geometric supports and component
+bases. A separate split-product export retains the full geometric catalog,
+component orders, closure relation and Springer correspondence. Tests check
+those data before coefficient parity; product closure relations are reduced
+to immediate covers. The established twisted-D₂ API keeps its stable-support
+catalog with full geometric component indices. In the inverse A₂ orientation,
+the principal relative root permutation is explicitly conjugated from native
+root order to the F-transported copy frame.
+
+The pinned whole-product catalog omits `hc=0` for some nontrivial type-A central
+characters. Such Springer functions have zero restriction on unipotent
+characters. The exporter annotates these series in its local class record and
+records their indices in `zeroCentralSeries`; it leaves the reference source
+unchanged. The separate return-provider export already supplies this annotation.
+All return and whole exact matrices agree after this normalization. The initial
+public regression had 31 intended failures at the factor-preserving boundary
+and two passing controls before production changes.
+
+```sh
+julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/factor-cycle-tables.jl > factor-cycle-tables.txt
+npm run fixtures:factor-cycle-tables -- --from factor-cycle-tables.txt
+```
+
+Ordinary tests and the installed-package replay read committed fixtures and
+never start Julia. General-rank and other-family return providers share the
+same adapter; the recorded whole-coset coverage remains the stated A₁/A₂ cases.

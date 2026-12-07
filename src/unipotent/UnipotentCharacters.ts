@@ -123,6 +123,8 @@ const exactCache = new WeakMap<ReeFrobenius, ExactUnipotentCharacters>();
 /**
  * Return immutable, cached split A/B/C/D, unitary A, order-two D, triality or split F4 characters for a datum, coset or Coxeter group.
  * Exact degree polynomials can be evaluated at any integer with degree.evaluate(q).
+ * Certified independent factor cycles retain each return provider's rational
+ * catalog over q^d, its Fourier phases and the cuspidal Levi in every copy.
  * Character and series-member indices are zero based in CHEVIE character order.
  * Families are ordered by least global character index, preserving each Fourier block and its member order.
  * harishChandraSeries and almostHarishChandraSeries are distinct structures.
