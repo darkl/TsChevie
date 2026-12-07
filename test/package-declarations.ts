@@ -659,3 +659,10 @@ const twoHeckePartitions: readonly [readonly number[], readonly number[]] =
 heckeBipartition.bipartition[0].push(2);
 // @ts-expect-error The family tag distinguishes partition and bipartition parameters.
 const wrongHeckeFamily: import('tschevie/hecke').HeckePartitionParameter = heckeBipartition;
+
+const signedSchurVector: import('tschevie/hecke').HeckeSchurElements =
+  signedHeckeCharacters.schurElements;
+const signedSchurElement: import('tschevie').MultivariateLaurentPolynomial =
+  signedHeckeCharacters.schurElement(1);
+// @ts-expect-error The B/C Schur vector retains the same immutable exact type.
+signedSchurVector[0] = signedSchurElement;

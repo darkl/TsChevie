@@ -2974,6 +2974,35 @@ export type HeckeTypeBCharactersFixture = {
   sourceFiles: Array<{ path: string; sha256: string }>;
 };
 
+export type HeckeTypeBSchurFixture = {
+  cases: Array<{
+    cartan: Array<Array<number>>;
+    construction: string;
+    directSpecializationElements?: Array<null | Array<[Array<number>, string]>>;
+    family: 'B';
+    groupDimensions: Array<string>;
+    groupSchurElements: Array<string>;
+    name: string;
+    order: string;
+    parameters: Array<Array<Array<[Array<number>, string]>>>;
+    rank: number;
+    rowBipartitions: Array<Array<Array<number>>>;
+    rowLabels: Array<string>;
+    schurElements: Array<Array<[Array<number>, string]>>;
+    traceValues: Array<Array<Array<[Array<number>, string]>>>;
+    traceWords: Array<Array<number>>;
+    variables: Array<string>;
+  }>;
+  coefficientDependency: { project: string; sha256: string; version: string };
+  coefficientSchema: string;
+  conventions: string;
+  formulaReference: string;
+  generator: string;
+  schema: 'chevie-hecke-type-b-schur-v1';
+  source: { license: string; notice: string; project: string; revision: string; url: string };
+  sourceFiles: Array<{ path: string; sha256: string }>;
+};
+
 export type IccAFixture = {
   cases: Array<{
     F: Array<Array<number>>;
@@ -11537,6 +11566,7 @@ export interface OracleFixtureMap {
   'hecke-type-a-characters.json': HeckeTypeACharactersFixture;
   'hecke-type-a-schur.json': HeckeTypeASchurFixture;
   'hecke-type-b-characters.json': HeckeTypeBCharactersFixture;
+  'hecke-type-b-schur.json': HeckeTypeBSchurFixture;
   'icc-a.json': IccAFixture;
   'icc-bc.json': IccBcFixture;
   'icc-d.json': IccDFixture;

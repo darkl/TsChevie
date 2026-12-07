@@ -3121,3 +3121,44 @@ npm run fixtures:hecke-b-characters -- --from hecke-b-characters.txt
 Fixture generation is explicit; ordinary tests and CI use committed coefficients
 without Julia. See the [type-B guide](hecke.md#type-b-unequal-parameter-character-tables)
 for ordered roots, bipartition conventions and a runnable example.
+
+## Type-B/C Schur elements
+
+`hecke-type-b-schur.json` contains 14 full vectors in literal native bipartition
+order: B₂–B₆ at independent Q/q, B₂/B₃ at four independent roots, B₃ normalized
+Laurent/rational/equal parameters and q=1, B₄ group algebra, B₂ at chain q=-1
+and a C₃ control. All 226 Schur elements and 10,080 nonzero terms are compared
+in the shared canonical Laurent coefficient schema, including negative
+exponents and exact reduced rational coefficients.
+
+For B₂ unequal/general roots and B₃ equal/q=1 cases, native `char_values(H,w)`
+records every reduced basis word: 112 words and 1,040 character entries. Tests
+clear denominators and assert `sum(chi_lambda(T_w)/s_lambda)=delta(w,1)` over
+the full basis and the public character table's minimal lifts. A and B/C share
+the same exact trace assertion helper. Each case also stores native ordinary
+dimensions and group Schur elements, checking `s_lambda(1,1)=|W|/dimension`.
+
+At chain q=-1, the direct native B₂ public API gives null sentinels for four
+vanishing elements. `directSpecializationElements` preserves those literally.
+The asserted vector uses exact generic Laurent substitution, with signs from
+each chain exponent; its nonzero `1.1` entry is `Q+Q^(-1)-2`. The fixture's
+`construction` field distinguishes this from the 13 direct vectors. The
+nonsemisimple case checks coefficients without invoking an inverse expansion.
+
+The inventory and all existing A Schur oracles passed before production; all
+22 new public B/C checks failed at the intended unsupported-family operation.
+Independent controls check four linear B₃ Schur elements by weighted Weyl-word
+enumeration, separate orbit scaling, special-root/component exchange,
+chain-root/transposed-partition exchange, full B₆ ordinary trace expansion,
+reordered B/C frames, all four unit-root guards and a lazy B₁₅ exact order.
+Existing character and A Schur coefficient assertions are retained.
+
+```sh
+julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/hecke-type-b-schur.jl > hecke-b-schur.txt
+npm run fixtures:hecke-b-schur -- --from hecke-b-schur.txt
+```
+
+Generation is explicit; routine tests and both installed-fixture entry points
+use committed coefficients without Julia. See the [Schur guide](hecke-schur.md)
+for the normalization and the [provenance record](provenance.md#type-bc-schur-elements)
+for the source and formula references.

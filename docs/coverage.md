@@ -53,15 +53,19 @@ entries (15,857 nonzero Laurent terms): B₂–B₆ unequal parameters, equal an
 four-variable roots, Laurent/rational/polynomial roots, zero specializations,
 group algebra and a C₃ control. Independent B₂ representation, B₄ ordinary
 orthogonality, separate-root homogeneity, reordered frames and lazy B₁₅ metadata
-are checked. B/C Schur elements remain a separate provider extension. See the
+are checked. See the
 [normalization guide](hecke.md#type-b-unequal-parameter-character-tables).
 
 `schurElements(H)` and the aligned character-table Schur methods use the
-standard symmetrizing trace `tau(T_w)=delta(w,1)`. The quantum-hook formula is
-rank-general for type A with nonzero Laurent-monomial roots; `q=-a/b` fixes the
-normalization. Exact fixtures cover symbolic and group-algebra values through
-A₉, with full small-rank trace decompositions and independent rank-19 single-row
-checks. The character matrix stays lazy. See the [Schur guide](hecke-schur.md).
+standard symmetrizing trace `tau(T_w)=delta(w,1)`. Type A uses the quantum-hook
+product; B/C uses generalized hooks of its bipartition and the sorted union of
+its parts. Both are rank-general for nonzero Laurent-monomial quadratic roots,
+with cached single-row and vector access independent of the character matrix.
+A fixtures reach A₉; B/C has 14 vectors covering B₂–B₆ and C₃, 226 exact
+Schur elements and 10,080 nonzero Laurent terms. Complete small-rank traces,
+Q=q=1 group-algebra values, root scaling/swapping, reordered frames and lazy
+A₁₉/B₁₅ controls are checked. Native zero sentinels are retained separately from
+exact generic specializations. See the [Schur guide](hecke-schur.md).
 
 ## Full Deligne–Lusztig class functions
 

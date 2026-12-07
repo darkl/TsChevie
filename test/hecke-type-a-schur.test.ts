@@ -247,7 +247,7 @@ it('checks row indices, freezes the cached vector, and handles the trivial group
   expect(table.schurElements).toBe(table.schurElements);
   const trivial = api.schurElements(new api.HeckeAlgebra(new api.Coxeter([])));
   expect(trivial.map((s) => s.toString())).toEqual(['1']);
-  expect(() => api.schurElements(new api.HeckeAlgebra(new api.Coxeter('B', 2)))).toThrow(
+  expect(() => api.schurElements(new api.HeckeAlgebra(new api.Coxeter('G', 2)))).toThrow(
     RangeError,
   );
 });

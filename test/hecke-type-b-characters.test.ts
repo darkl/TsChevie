@@ -238,13 +238,13 @@ it('prepares immutable rank-15 metadata independently of trace and basis computa
   }
 });
 
-it('keeps type-A Schur support and checks indices independently of B trace access', () => {
+it('checks indices independently of B character and Schur access', () => {
   const t = generalB2();
   for (const i of [-1, 0.5, NaN, Infinity, 5]) {
     expect(() => t.value(i, 0)).toThrow(RangeError);
     expect(() => t.value(0, i)).toThrow(RangeError);
   }
-  expect(() => t.schurElements).toThrow(/type.A/);
-  expect(() => t.schurElement(0)).toThrow(/type.A/);
+  expect(t.schurElements).toHaveLength(5);
+  expect(t.schurElement(0)).toBe(t.schurElements[0]);
   expect(t.value(1, 0).equals(2)).toBe(true);
 });

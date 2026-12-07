@@ -3,6 +3,7 @@ import type { FixtureAPI } from './FixtureAPI.ts';
 import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { readFixture } from './FixtureIO.ts';
 import { forkRevision, forkUrl } from './verify.ts';
+import { verifySchurTraceIdentity } from './HeckeSchurTrace.ts';
 
 type SchurOracleCase = OracleFixtureMap['hecke-type-a-schur.json']['cases'][number];
 type ExactPolynomial = InstanceType<FixtureAPI['MultivariateLaurentPolynomial']>;
@@ -62,39 +63,6 @@ export function verifySchurInventory(f: OracleFixtureMap['hecke-type-a-schur.jso
   }
 }
 
-/** Clear a common exact denominator; no numeric evaluation or Laurent fraction approximation. */
-function verifyTraceIdentity(
-  api: FixtureAPI,
-  schurs: readonly ExactPolynomial[],
-  characters: readonly (readonly ExactPolynomial[])[],
-  words: readonly (readonly number[])[],
-): void {
-  assert(schurs.every((s) => !s.isZero));
-  assert.equal(characters.length, schurs.length);
-  assert(characters.every((row) => row.length === words.length));
-  const cofactors = schurs.map((_, omitted) => {
-    let result = api.MultivariateLaurentPolynomial.of(1);
-    for (const [i, s] of schurs.entries()) {
-      if (i !== omitted) {
-        result = result.mul(s);
-      }
-    }
-    return result;
-  });
-  const denominator = cofactors[0].mul(schurs[0]);
-  for (const [j, word] of words.entries()) {
-    const sum = schurs.reduce(
-      (value, _, i) => value.add(characters[i][j].mul(cofactors[i])),
-      api.MultivariateLaurentPolynomial.of(0),
-    );
-    let target = api.MultivariateLaurentPolynomial.of(0);
-    if (word.length === 0) {
-      target = denominator;
-    }
-    assert(sum.equals(target), 'Exact standard trace identity for word ' + word.join(','));
-  }
-}
-
 /** Full symbolic Schur vector and exact small-rank trace decomposition in native row order. */
 export function verifySchurCase(api: FixtureAPI, c: SchurOracleCase): void {
   const polynomial = (terms: SchurOracleCase['schurElements'][number]): ExactPolynomial =>
@@ -150,13 +118,13 @@ export function verifySchurCase(api: FixtureAPI, c: SchurOracleCase): void {
   }
   if (c.traceWords.length !== 0) {
     assert.equal(c.traceWords.length, W.order);
-    verifyTraceIdentity(
+    verifySchurTraceIdentity(
       api,
       actual,
       c.traceValues.map((row) => row.map(polynomial)),
       c.traceWords,
     );
-    verifyTraceIdentity(api, actual, table.values, table.classWords);
+    verifySchurTraceIdentity(api, actual, table.values, table.classWords);
   }
 }
 

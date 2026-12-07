@@ -1,9 +1,9 @@
-# Type-A Schur elements
+# Schur elements
 
 `schurElements(H)` returns exact Schur elements for the standard symmetrizing
-trace of a type-A Hecke algebra. The same data are available as
+trace of a type-A or type-B/C Hecke algebra. The same data are available as
 `heckeCharacterTable(H).schurElements`; `table.schurElement(row)` computes one
-row independently. All three use the existing partition character order.
+row independently. All three use the existing partition or bipartition character order.
 
 ```js
 import { Coxeter } from 'tschevie/coxeter';
@@ -61,20 +61,69 @@ ratio, then Horner evaluation and the Laurent shift apply. Group-algebra q=1
 therefore uses exact arithmetic directly. For a character of dimension d,
 `s_lambda(1)=|S_(rank+1)|/d`.
 
+## Type-B/C generalized hooks
+
+Use the same API with the special root pair first in the identified B/C frame.
+This example selects the two-dimensional B₂ character `1.1`:
+
+```js
+import { Coxeter } from 'tschevie/coxeter';
+import { HeckeAlgebra, heckeCharacterTable, MultivariateLaurentPolynomial } from 'tschevie/hecke';
+
+const Q = MultivariateLaurentPolynomial.variable('Q');
+const q = MultivariateLaurentPolynomial.variable('q');
+const H = new HeckeAlgebra(new Coxeter('B', 2), [
+  [Q, -1],
+  [q, -1],
+]);
+const characters = heckeCharacterTable(H);
+console.log(characters.rowLabels[1]);
+console.log(JSON.stringify(characters.schurElement(1).toCanonical(['Q', 'q'])));
+```
+
+```text
+1.1
+[[[-1,0],"1"],[[0,-1],"1"],[[0,1],"1"],[[1,0],"1"]]
+```
+
+For ordered special roots `(A,B)` and chain roots `(a,b)`, set `Q=-A/B` and
+`q=-a/b`. Scaling either pair together preserves the trace and Schur elements.
+The row labels and minimal lifts are those of the
+[type-B character table](hecke.md#type-b-unequal-parameter-character-tables).
+
+Write the bipartition as `(lambda,mu)`, and sort all its parts together to form
+`bar lambda`. For a box `(i,j)` of lambda, its generalized hook relative to mu is
+`h(lambda,mu;i,j)=lambda_i-i+mu'_j-j+1`, with one-based indices. Let `H_lambda`
+be lambda's ordinary quantum-hook product at q. Then
+
+```text
+s_(lambda,mu) = q^(-n(bar lambda)) H_lambda H_mu
+               product_(i,j) in lambda (1 + Q q^h(lambda,mu;i,j))
+               product_(i,j) in mu     (1 + Q^(-1) q^h(mu,lambda;i,j)).
+```
+
+This is the two-component form of
+[Chlouveraki–Jacon, Theorem 3.2](https://arxiv.org/abs/1105.5910).
+Generalized hooks can be zero or negative; the resulting powers remain exact
+Laurent monomials. The shift uses the sorted union of parts, so mixed
+bipartitions retain their normalization. Both families share formal quantum-hook
+cancellation before substitution, including at q=1.
+
 ## Public API and coefficient domain
 
 The results are immutable `MultivariateLaurentPolynomial` values, and a complete
 vector has type `HeckeSchurElements`. Indices follow `rowParameters` and
 `rowLabels` on `HeckeCharacterTable`. Each row and the complete vector are cached
 on the table. Single-row access computes that element directly; both character
-values and the remaining Schur elements stay lazy. Metadata and the hook formula
-use partitions rather than a group-element enumeration. Rank-nine full fixtures
-and independent rank-19 checks are validation points for this rank-general code.
+values and the remaining Schur elements stay lazy. Metadata and the hook formulas
+use partitions and bipartitions without enumerating group elements. A₉/B₆ full
+fixtures and independent A₁₉/B₁₅ checks are validation points for this rank-general
+code.
 
 The Laurent coefficient ring supports nonzero rational multiples of monomials
 as its units. Schur operations accept those ordered roots, including independent
 variables, rational coefficients and negative exponents. Zero or nonmonomial
-roots raise `RangeError`; the character-table trace methods retain their existing
+roots raise `RangeError` (all four roots in B/C); the character-table trace methods retain their existing
 parameter scope. A bad row index raises `RangeError` before arithmetic.
 The trivial group has the single Schur element 1.
 
@@ -98,10 +147,16 @@ requires nonzero Schur elements. For A₂ at q=-1, the vector is `(0,-1,0)` in
 partition order `(111,21,3)`. The pinned native API reports `nothing` at the two
 vanishing entries, so the oracle records those sentinels separately and checks
 the exact generic Laurent specialization. See the
-[Schur oracle methodology](oracles.md#type-a-schur-elements).
+[type-A oracle methodology](oracles.md#type-a-schur-elements).
+
+For B₂ at chain q=-1 and generic Q, four Schur elements vanish and the `1.1`
+element is `Q+Q^(-1)-2`. The native public API again reports null sentinels at
+zeros; the [B/C fixtures](oracles.md#type-bc-schur-elements) preserve these and
+compare the exact generic Laurent specialization separately. Group-algebra
+specialization Q=q=1 gives `|W|/dimension` for every bipartition.
 
 The [Hecke guide](hecke.md) describes standard-basis arithmetic, character labels
 and the minimal class words used by the character-table columns. The
 [coverage inventory](coverage.md#hecke-arithmetic-c-basis-and-cells) records
-family and parameter support; [provenance](provenance.md#type-a-schur-elements)
+family and parameter support; [provenance](provenance.md#type-bc-schur-elements)
 records the upstream source pins and formal notices.

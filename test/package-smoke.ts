@@ -908,3 +908,14 @@ assert.equal(signedHecke.family, 'B');
 assert.deepEqual(signedHecke.rowLabels, ['11.', '1.1', '.11', '2.', '.2']);
 assert.deepEqual(signedHecke.value(1, 2).toCanonical(['Q', 'q']), [[[1, 1], '-2']]);
 assert.deepEqual(signedHecke.value(1, 4).toCanonical(['Q', 'q']), []);
+
+assert.deepEqual(signedHecke.schurElement(1).toCanonical(['Q', 'q']), [
+  [[-1, 0], '1'],
+  [[0, -1], '1'],
+  [[0, 1], '1'],
+  [[1, 0], '1'],
+]);
+assert.deepEqual(
+  hecke.schurElements(new hecke.HeckeAlgebra(new core.Coxeter('B', 2), 1)).map((s) => s.toString()),
+  ['8', '4', '8', '8', '8'],
+);

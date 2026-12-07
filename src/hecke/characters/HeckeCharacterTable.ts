@@ -91,7 +91,8 @@ export class HeckeCharacterTable {
 
   /**
    * Standard-trace Schur elements in rowParameters order: tau(T_w)=delta(w,1).
-   * Type A is supported: q=-a/b and s_lambda=q^(-n(lambda)) times the quantum hook product.
+   * Type A uses the quantum-hook product; B/C uses the generalized-hook product
+   * in its bipartition labels and the two ordered-root ratios.
    * Computed lazily, independently of the character trace matrix; entries and
    * the vector are immutable. Nonsemisimple specializations can give zero entries.
    * @throws RangeError for a family without Schur support or nonunit quadratic roots.
@@ -144,11 +145,12 @@ export function heckeCharacterTable(algebra: HeckeAlgebra): HeckeCharacterTable 
 
 /**
  * Exact standard-trace Schur vector, ordered like HeckeCharacterTable.rowParameters.
- * Type A uses tau(T_w)=delta(w,1); nonzero Laurent-monomial roots give exact Laurent
+ * Types A and B/C use tau(T_w)=delta(w,1); nonzero Laurent-monomial roots give exact Laurent
  * coefficients. The vector is computed through the family provider without the
  * character trace matrix. Vanishing Schur elements remain exact zeros.
  * @throws RangeError for an unsupported family or nonunit quadratic roots.
  * @example schurElements(new HeckeAlgebra(new Coxeter('A',2),1)).map(x => x.toString()); // ["6","3","6"]
+ * @example schurElements(new HeckeAlgebra(new Coxeter('B',2),1)).map(x => x.toString()); // ["8","4","8","8","8"]
  */
 export function schurElements(algebra: HeckeAlgebra): HeckeSchurElements {
   return new HeckeCharacterTable(algebra).schurElements;

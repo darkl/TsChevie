@@ -468,6 +468,13 @@ so all roots may be rational Laurent polynomials, including zero or repeated
 roots. Values at singular parameters are specializations of the generic
 character traces.
 
+`characters.schurElements`, `characters.schurElement(row)` and `schurElements(H)`
+also use these bipartition labels. The generalized-hook product keeps the
+standard trace `tau(T_w)=delta(w,1)` and depends on the two ordered-root ratios.
+It is computed independently of character traces; see the
+[Schur guide](hecke-schur.md#type-bc-generalized-hooks) for the exact formula,
+Laurent-unit domain and specialization example.
+
 Strip statistics and recursive traces are memoized. Metadata stays independent
 of matrix computation; neither standard-basis nor C′-basis construction is
 needed. Exact fixtures through B₆ and lazy B₁₅ metadata are validation points
@@ -499,7 +506,7 @@ installed consumers read committed exact fixtures without Julia.
 | Bar and C′ basis          | All current finite crystallographic inputs with compatible positive integral one-variable weights; complete exact C′ and bar fixtures for A₁/A₂/A₃/B₂/G₂/B₃ in both normalizations                                                                                    |
 | Cells and preorders       | Left, right and two-sided cells for compatible positive one-variable weights, with an explicit finite enumeration budget; exact simple C′ actions and element/cell preorders                                                                                          |
 | Character tables          | Arbitrary-rank A and B/C with partition/bipartition labels, native minimal class words and exact ordered-root traces; full fixtures through A₉ and B₆                                                                                                                 |
-| Schur elements            | Arbitrary-rank type A for nonzero Laurent-monomial roots, with the standard identity-coefficient trace; single-row and full-vector access                                                                                                                             |
+| Schur elements            | Arbitrary-rank A and B/C for nonzero Laurent-monomial roots, with the standard identity-coefficient trace; single-row and full-vector access                                                                                                                          |
 | Further layers            | Cell representations and characters, W-graphs, Hecke character tables beyond A and B/C, Schur elements for further families, general basis inversion, cyclotomic coefficient extensions, complex reflection groups and infinite or noncrystallographic Coxeter inputs |
 
 The [C′ and bar oracle inventory](oracles.md#kazhdanlusztig-c-prime-and-bar)

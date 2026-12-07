@@ -717,3 +717,15 @@ helpers and applies the recursion in homogeneous ordered roots. Symbolic
 cancellation gives a polynomial formula before parameters are substituted.
 The [oracle inventory](oracles.md#type-b-hecke-character-tables) records full
 coefficient checks and independent representation/group-algebra controls.
+
+## Type-B/C Schur elements
+
+Type-B/C Schur elements use the cancellation-free generalized-hook formula of
+[Chlouveraki–Jacon, Theorem 3.2](https://arxiv.org/abs/1105.5910), in the two
+ordered-root ratios. The runtime shares the formal quantum-hook product with
+A and applies the cross-hook factors and sorted-union shift. Exact native
+oracles follow MIT Chevie.jl `src/tbl/weylbc.jl` and `src/tbl/cmplximp.jl`'s
+Schur model, retaining Jean Michel & Goetz Pfeiffer (C) 1994–2012 and
+(C) 1998- Gunter Malle and Jean Michel. The exporter records source/dependency
+digests. The [B/C oracle inventory](oracles.md#type-bc-schur-elements) includes
+the separately retained direct zero sentinels and their exact specialization.

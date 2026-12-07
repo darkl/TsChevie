@@ -91,3 +91,8 @@ Jean Michel & Goetz Pfeiffer (C) 1994--2012, with partition-tuple metadata
 from src/tbl/cmplximp.jl, (C) 1998- Gunter Malle and Jean Michel,
 under the same MIT license. The runtime uses the homogeneous ordered-root
 form of the hook recursion.
+
+Type-B/C Schur-element models and native oracles use the same MIT Chevie.jl
+src/tbl/weylbc.jl and src/tbl/cmplximp.jl with the notices above. The runtime
+implements the generalized-hook formula of Maria Chlouveraki and Nicolas Jacon,
+Schur elements for the Ariki-Koike algebra and applications, Theorem 3.2.
