@@ -175,7 +175,8 @@
     "fixtures:hecke-f4-schur": "node scripts/generate-hecke-f4-schur-fixtures.ts",
     "data:hecke-f4-schur": "node scripts/generate-hecke-f4-schur-data.ts",
     "fixtures:subspets": "node scripts/generate-subspets-fixtures.ts",
-    "fixtures:twistings": "node scripts/generate-twistings-fixtures.ts"
+    "fixtures:twistings": "node scripts/generate-twistings-fixtures.ts",
+    "fixtures:semisimple": "node scripts/generate-semisimple-fixtures.ts"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

@@ -17,6 +17,12 @@ normalizer-quotient conjugacy orbits on full ambient roots. Both `allwords`
 and this enumeration reuse `coxeter/WeylEnumeration.ts`, while `subspets`
 constructs the resulting embedded lattice actions.
 
+`rootdata/semisimple/` separates exact torus arithmetic and orbit transport
+from the alcove/fundamental-group centralizer calculation. `SemisimpleCentralizer`
+reuses `RootSubsystem.ts` for the connected embedded datum; the component
+complement retains full lattice matrices and ambient words. Weyl words use
+the existing Coxeter descent code, independently of full-group enumeration.
+
 `rootdata/RootDatumConstructors.ts` keeps the public overloads, argument checks,
 torus facade and `supportedRootData`. `SplitRootData.ts` owns the integral split
 constructions and shared dimension/torus helpers. `TwistedRootData.ts` equips

@@ -126,6 +126,103 @@ uses the Cartan type of a semisimple G and adds selected fundamental
 coweights to the coroot lattice; an index array adds their sum as one
 generator. With no indices it returns the simply connected form.
 
+## Semisimple torus elements and geometric centralizers
+
+`ss(G, phases)` represents a torsion torus point in Y(T) tensor Q/Z, using
+one exact `Rational` phase per full ambient coordinate. A phase r represents
+exp(2πir); integer phases are the identity. Coordinates normalize to [0,1),
+and `.order` is the exact least common multiple of their denominators. Omit
+phases for the identity point. In characteristic p, these coordinates model
+semisimple elements whose order is prime to p.
+
+```js
+import { coxgroup, Rational, ss, orbit, centralizer } from 'tschevie/rootdata';
+
+const G = coxgroup('A', 2);
+const s = ss(G, [new Rational(1, 3), new Rational(1, 3)]);
+const C = centralizer(G, s);
+console.log(s.toJSON().join(', '));
+console.log(s.order.toString(), orbit(G, s).length);
+console.log(C.connected.rank, C.connected.semisimpleRank);
+console.log(C.componentGroupOrder.toString());
+```
+
+```text
+1/3, 1/3
+3 2
+2 0
+3
+```
+
+Here G is PGL₃ and s is projectively conjugate to diag(1,ζ₃,ζ₃²).
+Its connected centralizer is a rank-two torus; three components act on that
+torus. `componentRepresentatives` includes identity and records each component's
+ambient `.word`, full character `.matrix`, and `.rootPermutation`. The torus
+action remains available when the connected datum has no roots. For PGL₄,
+the point with phases [0,1/2,0] has connected type A₁×A₁ and a component
+interchanging its two factors.
+
+`C.connected` retains the original full X/Y bases, isogeny and central torus.
+`simpleRootIndices` and `rootInclusion` locate its roots in G. Roots belong
+to the connected centralizer precisely when `s.evaluate(root)` has phase
+zero. Centralizers may be non-Levi subsystems: the G₂ order-three fixture
+has connected type A₂. The root-subsystem operation uses the actual paired
+roots and coroots, including coupled central quotients such as SO₄.
+
+`orbit(G,s)` enumerates distinct torus points. `weylTransporter(G,s,t)`
+returns a shortest ambient word sending s to t, or `undefined` for distinct
+orbits. All torus arithmetic and conjugacy operations retain the same G
+instance. `.mul`, `.inverse` and integer `.pow` operate on normalized phases;
+`.evaluate(character)` returns a phase modulo one, and `.toJSON()` produces
+canonical reduced-fraction strings.
+
+Weyl words use the character-row convention above. Their pullback on torus
+phases is y\*transpose(matrix(word)), so `s.act(a.concat(b))` equals
+`s.act(b).act(a)`. `s.pullback(M)` applies any full integral character matrix,
+including qF. For example, the unitary action at q=2 is:
+
+```js
+import { rootdatum, Rational, ss } from 'tschevie/rootdata';
+
+const UF = rootdatum('u', 3);
+const s = ss(UF.W, [0, new Rational(1, 3), new Rational(2, 3)]);
+console.log(s.pullback(UF.F).pow(2).toJSON().join(', '));
+```
+
+```text
+2/3, 1/3, 0
+```
+
+These are **geometric** Weyl orbits over an algebraic closure. Finite-field
+rational classes inside a stable geometric orbit additionally require
+Frobenius descent in its component group. The full qF pullback above is
+separate from the contragredient change of cocharacter coordinates described
+below. A [class type](https://jmichel7.github.io/Chevie.jl/stable/ct/) groups
+finite-group elements whose centralizers are conjugate; it is a different indexing
+object from an individual torus point or its Weyl orbit.
+
+### Alcove computation and resource budgets
+
+The centralizer follows [CHEVIE's semisimple algorithm](https://jmichel7.github.io/Chevie.jl/stable/semisimple/):
+reduce a rational lift to the closed affine alcove, test its stabilizer in
+(P∨ intersect Y)/Q∨, transport back, then remove connected-subsystem left
+descents. This gives the positive-base-preserving component complement of
+the connected Weyl group, including its centralizer-torus action.
+
+The finite candidate group is the torsion of Y/Q∨. Smith generators are
+transported back to the original integral basis and reduced to minuscule
+alcove vertices; this retains coupled quotients without enumerating every
+combination of component vertices. Initial coroot translations bound wall
+crossings independently of a large integral basis shear.
+
+`orbit` and `weylTransporter` accept `{maximumElements}`; the limit counts
+visited torus points. `centralizer` accepts `{maximumComponents}`; that
+limit counts fundamental-group candidates. Each defaults to 100,000 and
+raises `RangeError` when exceeded. The centralizer construction uses root
+systems and the finite candidate group independently of the full Weyl-group
+order. Exact [fixtures and regeneration](oracles.md#semisimple-elements)
+record the native reference outputs and conventions.
+
 ## Frobenius conventions
 
 `RootDatumCoset` stores a root datum W and the **unscaled finite-order part**

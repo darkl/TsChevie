@@ -1,0 +1,3996 @@
+{
+  "schema": "chevie-semisimple-elements-v1",
+  "source": {
+    "url": "https://github.com/darkl/Chevie.jl/tree/a0a6890387c924be4e12cf6857c9ede87456be10",
+    "revision": "a0a6890387c924be4e12cf6857c9ede87456be10",
+    "license": "MIT"
+  },
+  "sourceFiles": [
+    {
+      "path": "src/Semisimple.jl",
+      "sha256": "518d7dc7bd06ec22330a00ea9f1139c52f6f260b0daf8df4a883c638dcf5551e"
+    },
+    {
+      "path": "src/Rootdata.jl",
+      "sha256": "950487c7b520b1080c3517790eeb04c876ed562b57a5d830985427ab8f56dc76"
+    },
+    {
+      "path": "src/PermRoot.jl",
+      "sha256": "66b0c1000430bc047f4d136f769d92e1fa88c45ad411588504b276ed06eece00"
+    },
+    {
+      "path": "src/Weyl.jl",
+      "sha256": "967caa7a0436838a23ad06c7948b68275634e522badc871280db7d1bf33636e8"
+    },
+    {
+      "path": "src/CoxGroups.jl",
+      "sha256": "82a67b3440d4030841f7c4598dcb332b1ba4746a6711876a2aa557928ac9cf06"
+    }
+  ],
+  "coordinateConvention": "Exact phases in Y(T) tensor Q/Z, reduced to 0 <= r < 1 in the full dual character basis. Fractions have positive reduced denominators; zero is 0.",
+  "actionConvention": "Weyl words multiply in written order on character rows. Their pullback on torus phases is the transpose character matrix. Orbit rows are sorted by comma-joined canonical fractions.",
+  "centralizerConvention": "The connected datum retains the ambient integral X and Y bases. Component matrices are the entire positive-base-preserving complement, including identity, sorted by JSON. Indices are zero based.",
+  "scope": "Geometric conjugacy of torsion torus elements; in characteristic p the element order must be prime to p. Pullback cases check the full lattice action, not rational conjugacy classes.",
+  "cases": [
+    {
+      "actions": [
+        {
+          "coordinates": [
+            "2/3",
+            "1/6"
+          ],
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "word": []
+        },
+        {
+          "coordinates": [
+            "2/3",
+            "1/6"
+          ],
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "word": []
+        }
+      ],
+      "componentMatrices": [
+        [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "connected": {
+        "cartan": [],
+        "coroots": [],
+        "rootInclusion": [],
+        "roots": [],
+        "simpleCoroots": [],
+        "simpleRootIndices": [],
+        "simpleRoots": [],
+        "weylOrder": "1"
+      },
+      "coordinates": [
+        "2/3",
+        "1/6"
+      ],
+      "coroots": [],
+      "inputCoordinates": [
+        "-1/3",
+        "7/6"
+      ],
+      "name": "torus2",
+      "orbit": [
+        [
+          "2/3",
+          "1/6"
+        ]
+      ],
+      "order": "6",
+      "rank": 2,
+      "rootPhases": [],
+      "roots": [],
+      "simpleCoroots": [],
+      "simpleRoots": []
+    },
+    {
+      "actions": [
+        {
+          "coordinates": [
+            "1/2"
+          ],
+          "matrix": [
+            [
+              1
+            ]
+          ],
+          "word": []
+        },
+        {
+          "coordinates": [
+            "1/2"
+          ],
+          "matrix": [
+            [
+              -1
+            ]
+          ],
+          "word": [
+            0
+          ]
+        }
+      ],
+      "componentMatrices": [
+        [
+          [
+            1
+          ]
+        ]
+      ],
+      "connected": {
+        "cartan": [
+          [
+            2
+          ]
+        ],
+        "coroots": [
+          [
+            1
+          ],
+          [
+            -1
+          ]
+        ],
+        "rootInclusion": [
+          0,
+          1
+        ],
+        "roots": [
+          [
+            2
+          ],
+          [
+            -2
+          ]
+        ],
+        "simpleCoroots": [
+          [
+            1
+          ]
+        ],
+        "simpleRootIndices": [
+          0
+        ],
+        "simpleRoots": [
+          [
+            2
+          ]
+        ],
+        "weylOrder": "2"
+      },
+      "coordinates": [
+        "1/2"
+      ],
+      "coroots": [
+        [
+          1
+        ],
+        [
+          -1
+        ]
+      ],
+      "inputCoordinates": [
+        "1/2"
+      ],
+      "name": "SL2-central",
+      "orbit": [
+        [
+          "1/2"
+        ]
+      ],
+      "order": "2",
+      "rank": 1,
+      "rootPhases": [
+        "0",
+        "0"
+      ],
+      "roots": [
+        [
+          2
+        ],
+        [
+          -2
+        ]
+      ],
+      "simpleCoroots": [
+        [
+          1
+        ]
+      ],
+      "simpleRoots": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "actions": [
+        {
+          "coordinates": [
+            "1/2"
+          ],
+          "matrix": [
+            [
+              1
+            ]
+          ],
+          "word": []
+        },
+        {
+          "coordinates": [
+            "1/2"
+          ],
+          "matrix": [
+            [
+              -1
+            ]
+          ],
+          "word": [
+            0
+          ]
+        }
+      ],
+      "componentMatrices": [
+        [
+          [
+            -1
+          ]
+        ],
+        [
+          [
+            1
+          ]
+        ]
+      ],
+      "connected": {
+        "cartan": [],
+        "coroots": [],
+        "rootInclusion": [],
+        "roots": [],
+        "simpleCoroots": [],
+        "simpleRootIndices": [],
+        "simpleRoots": [],
+        "weylOrder": "1"
+      },
+      "coordinates": [
+        "1/2"
+      ],
+      "coroots": [
+        [
+          2
+        ],
+        [
+          -2
+        ]
+      ],
+      "inputCoordinates": [
+        "1/2"
+      ],
+      "name": "PGL2-disconnected",
+      "orbit": [
+        [
+          "1/2"
+        ]
+      ],
+      "order": "2",
+      "rank": 1,
+      "rootPhases": [
+        "1/2",
+        "1/2"
+      ],
+      "roots": [
+        [
+          1
+        ],
+        [
+          -1
+        ]
+      ],
+      "simpleCoroots": [
+        [
+          2
+        ]
+      ],
+      "simpleRoots": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "actions": [
+        {
+          "coordinates": [
+            "1/3",
+            "1/3"
+          ],
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "word": []
+        },
+        {
+          "coordinates": [
+            "0",
+            "1/3"
+          ],
+          "matrix": [
+            [
+              -1,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "word": [
+            0
+          ]
+        },
+        {
+          "coordinates": [
+            "2/3",
+            "0"
+          ],
+          "matrix": [
+            [
+              0,
+              -1
+            ],
+            [
+              1,
+              -1
+            ]
+          ],
+          "word": [
+            0,
+            1
+          ]
+        },
+        {
+          "coordinates": [
+            "0",
+            "2/3"
+          ],
+          "matrix": [
+            [
+              -1,
+              1
+            ],
+            [
+              -1,
+              0
+            ]
+          ],
+          "word": [
+            1,
+            0
+          ]
+        },
+        {
+          "coordinates": [
+            "2/3",
+            "2/3"
+          ],
+          "matrix": [
+            [
+              0,
+              -1
+            ],
+            [
+              -1,
+              0
+            ]
+          ],
+          "word": [
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "componentMatrices": [
+        [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "connected": {
+        "cartan": [],
+        "coroots": [],
+        "rootInclusion": [],
+        "roots": [],
+        "simpleCoroots": [],
+        "simpleRootIndices": [],
+        "simpleRoots": [],
+        "weylOrder": "1"
+      },
+      "coordinates": [
+        "1/3",
+        "1/3"
+      ],
+      "coroots": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          -1,
+          -1
+        ]
+      ],
+      "inputCoordinates": [
+        "1/3",
+        "1/3"
+      ],
+      "name": "SL3-regular",
+      "orbit": [
+        [
+          "0",
+          "1/3"
+        ],
+        [
+          "0",
+          "2/3"
+        ],
+        [
+          "1/3",
+          "0"
+        ],
+        [
+          "1/3",
+          "1/3"
+        ],
+        [
+          "2/3",
+          "0"
+        ],
+        [
+          "2/3",
+          "2/3"
+        ]
+      ],
+      "order": "3",
+      "rank": 2,
+      "rootPhases": [
+        "1/3",
+        "1/3",
+        "2/3",
+        "2/3",
+        "2/3",
+        "1/3"
+      ],
+      "roots": [
+        [
+          2,
+          -1
+        ],
+        [
+          -1,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          -2,
+          1
+        ],
+        [
+          1,
+          -2
+        ],
+        [
+          -1,
+          -1
+        ]
+      ],
+      "simpleCoroots": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "simpleRoots": [
+        [
+          2,
+          -1
+        ],
+        [
+          -1,
+          2
+        ]
+      ]
+    },
+    {
+      "actions": [
+        {
+          "coordinates": [
+            "1/3",
+            "1/3"
+          ],
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "word": []
+        },
+        {
+          "coordinates": [
+            "2/3",
+            "2/3"
+          ],
+          "matrix": [
+            [
+              -1,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "word": [
+            0
+          ]
+        },
+        {
+          "coordinates": [
+            "1/3",
+            "1/3"
+          ],
+          "matrix": [
+            [
+              -1,
+              -1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "word": [
+            0,
+            1
+          ]
+        },
+        {
+          "coordinates": [
+            "1/3",
+            "1/3"
+          ],
+          "matrix": [
+            [
+              0,
+              1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "word": [
+            1,
+            0
+          ]
+        },
+        {
+          "coordinates": [
+            "2/3",
+            "2/3"
+          ],
+          "matrix": [
+            [
+              0,
+              -1
+            ],
+            [
+              -1,
+              0
+            ]
+          ],
+          "word": [
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "componentMatrices": [
+        [
+          [
+            -1,
+            -1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "connected": {
+        "cartan": [],
+        "coroots": [],
+        "rootInclusion": [],
+        "roots": [],
+        "simpleCoroots": [],
+        "simpleRootIndices": [],
+        "simpleRoots": [],
+        "weylOrder": "1"
+      },
+      "coordinates": [
+        "1/3",
+        "1/3"
+      ],
+      "coroots": [
+        [
+          2,
+          -1
+        ],
+        [
+          -1,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          -2,
+          1
+        ],
+        [
+          1,
+          -2
+        ],
+        [
+          -1,
+          -1
+        ]
+      ],
+      "inputCoordinates": [
+        "1/3",
+        "1/3"
+      ],
+      "name": "PGL3-C3",
+      "orbit": [
+        [
+          "1/3",
+          "1/3"
+        ],
+        [
+          "2/3",
+          "2/3"
+        ]
+      ],
+      "order": "3",
+      "rank": 2,
+      "rootPhases": [
+        "1/3",
+        "1/3",
+        "2/3",
+        "2/3",
+        "2/3",
+        "1/3"
+      ],
+      "roots": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          -1,
+          -1
+        ]
+      ],
+      "simpleCoroots": [
+        [
+          2,
+          -1
+        ],
+        [
+          -1,
+          2
+        ]
+      ],
+      "simpleRoots": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "actions": [
+        {
+          "coordinates": [
+            "0",
+            "1/3",
+            "1/3"
+          ],
+          "matrix": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ],
+          "word": []
+        },
+        {
+          "coordinates": [
+            "1/3",
+            "0",
+            "1/3"
+          ],
+          "matrix": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ],
+          "word": [
+            0
+          ]
+        },
+        {
+          "coordinates": [
+            "1/3",
+            "0",
+            "1/3"
+          ],
+          "matrix": [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "word": [
+            0,
+            1
+          ]
+        },
+        {
+          "coordinates": [
+            "1/3",
+            "1/3",
+            "0"
+          ],
+          "matrix": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ],
+          "word": [
+            1,
+            0
+          ]
+        },
+        {
+          "coordinates": [
+            "1/3",
+            "1/3",
+            "0"
+          ],
+          "matrix": [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ],
+          "word": [
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "componentMatrices": [
+        [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      ],
+      "connected": {
+        "cartan": [
+          [
+            2
+          ]
+        ],
+        "coroots": [
+          [
+            0,
+            1,
+            -1
+          ],
+          [
+            0,
+            -1,
+            1
+          ]
+        ],
+        "rootInclusion": [
+          1,
+          4
+        ],
+        "roots": [
+          [
+            0,
+            1,
+            -1
+          ],
+          [
+            0,
+            -1,
+            1
+          ]
+        ],
+        "simpleCoroots": [
+          [
+            0,
+            1,
+            -1
+          ]
+        ],
+        "simpleRootIndices": [
+          1
+        ],
+        "simpleRoots": [
+          [
+            0,
+            1,
+            -1
+          ]
+        ],
+        "weylOrder": "2"
+      },
+      "coordinates": [
+        "0",
+        "1/3",
+        "1/3"
+      ],
+      "coroots": [
+        [
+          1,
+          -1,
+          0
+        ],
+        [
+          0,
+          1,
+          -1
+        ],
+        [
+          1,
+          0,
+          -1
+        ],
+        [
+          -1,
+          1,
+          0
+        ],
+        [
+          0,
+          -1,
+          1
+        ],
+        [
+          -1,
+          0,
+          1
+        ]
+      ],
+      "inputCoordinates": [
+        "0",
+        "1/3",
+        "1/3"
+      ],
+      "name": "GL3-A1",
+      "orbit": [
+        [
+          "0",
+          "1/3",
+          "1/3"
+        ],
+        [
+          "1/3",
+          "0",
+          "1/3"
+        ],
+        [
+          "1/3",
+          "1/3",
+          "0"
+        ]
+      ],
+      "order": "3",
+      "rank": 3,
+      "rootPhases": [
+        "2/3",
+        "0",
+        "2/3",
+        "1/3",
+        "0",
+        "1/3"
+      ],
+      "roots": [
+        [
+          1,
+          -1,
+          0
+        ],
+        [
+          0,
+          1,
+          -1
+        ],
+        [
+          1,
+          0,
+          -1
+        ],
+        [
+          -1,
+          1,
+          0
+        ],
+        [
+          0,
+          -1,
+          1
+        ],
+        [
+          -1,
+          0,
+          1
+        ]
+      ],
+      "simpleCoroots": [
+        [
+          1,
+          -1,
+          0
+        ],
+        [
+          0,
+          1,
+          -1
+        ]
+      ],
+      "simpleRoots": [
+        [
+          1,
+          -1,
+          0
+        ],
+        [
+          0,
+          1,
+          -1
+        ]
+      ]
+    },
+    {
+      "actions": [
+        {
+          "coordinates": [
+            "0",
+            "1/2",
+            "0"
+          ],
+          "matrix": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ],
+          "word": []
+        },
+        {
+          "coordinates": [
+            "0",
+            "1/2",
+            "0"
+          ],
+          "matrix": [
+            [
+              -1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ],
+          "word": [
+            0
+          ]
+        },
+        {
+          "coordinates": [
+            "1/2",
+            "0",
+            "1/2"
+          ],
+          "matrix": [
+            [
+              -1,
+              -1,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              1
+            ]
+          ],
+          "word": [
+            0,
+            1
+          ]
+        },
+        {
+          "coordinates": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "matrix": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              -1,
+              -1,
+              0
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          "word": [
+            1,
+            0
+          ]
+        },
+        {
+          "coordinates": [
+            "1/2",
+            "0",
+            "1/2"
+          ],
+          "matrix": [
+            [
+              0,
+              -1,
+              0
+            ],
+            [
+              -1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          "word": [
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "componentMatrices": [
+        [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            -1,
+            -1,
+            -1
+          ],
+          [
+            1,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      ],
+      "connected": {
+        "cartan": [
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "coroots": [
+          [
+            2,
+            -1,
+            0
+          ],
+          [
+            0,
+            -1,
+            2
+          ],
+          [
+            -2,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            -2
+          ]
+        ],
+        "rootInclusion": [
+          0,
+          2,
+          6,
+          8
+        ],
+        "roots": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            -1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            -1
+          ]
+        ],
+        "simpleCoroots": [
+          [
+            2,
+            -1,
+            0
+          ],
+          [
+            0,
+            -1,
+            2
+          ]
+        ],
+        "simpleRootIndices": [
+          0,
+          2
+        ],
+        "simpleRoots": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "weylOrder": "4"
+      },
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "coroots": [
+        [
+          2,
+          -1,
+          0
+        ],
+        [
+          -1,
+          2,
+          -1
+        ],
+        [
+          0,
+          -1,
+          2
+        ],
+        [
+          1,
+          1,
+          -1
+        ],
+        [
+          -1,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          -2,
+          1,
+          0
+        ],
+        [
+          1,
+          -2,
+          1
+        ],
+        [
+          0,
+          1,
+          -2
+        ],
+        [
+          -1,
+          -1,
+          1
+        ],
+        [
+          1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          0,
+          -1
+        ]
+      ],
+      "inputCoordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "name": "PGL4-swapped-A1",
+      "orbit": [
+        [
+          "0",
+          "1/2",
+          "0"
+        ],
+        [
+          "1/2",
+          "0",
+          "1/2"
+        ],
+        [
+          "1/2",
+          "1/2",
+          "1/2"
+        ]
+      ],
+      "order": "2",
+      "rank": 3,
+      "rootPhases": [
+        "0",
+        "1/2",
+        "0",
+        "1/2",
+        "1/2",
+        "1/2",
+        "0",
+        "1/2",
+        "0",
+        "1/2",
+        "1/2",
+        "1/2"
+      ],
+      "roots": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          -1,
+          0
+        ],
+        [
+          0,
+          0,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          0
+        ],
+        [
+          0,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1
+        ]
+      ],
+      "simpleCoroots": [
+        [
+          2,
+          -1,
+          0
+        ],
+        [
+          -1,
+          2,
+          -1
+        ],
+        [
+          0,
+          -1,
+          2
+        ]
+      ],
+      "simpleRoots": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "actions": [
+        {
+          "coordinates": [
+            "0",
+            "1/2"
+          ],
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "word": []
+        },
+        {
+          "coordinates": [
+            "1/2",
+            "0"
+          ],
+          "matrix": [
+            [
+              0,
+              -1
+            ],
+            [
+              -1,
+              0
+            ]
+          ],
+          "word": [
+            0
+          ]
+        },
+        {
+          "coordinates": [
+            "0",
+            "1/2"
+          ],
+          "matrix": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "word": [
+            0,
+            1
+          ]
+        },
+        {
+          "coordinates": [
+            "0",
+            "1/2"
+          ],
+          "matrix": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "word": [
+            1,
+            0
+          ]
+        },
+        {
+          "coordinates": [
+            "1/2",
+            "0"
+          ],
+          "matrix": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "word": [
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "componentMatrices": [
+        [
+          [
+            -1,
+            0
+          ],
+          [
+            0,
+            -1
+          ]
+        ],
+        [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "connected": {
+        "cartan": [],
+        "coroots": [],
+        "rootInclusion": [],
+        "roots": [],
+        "simpleCoroots": [],
+        "simpleRootIndices": [],
+        "simpleRoots": [],
+        "weylOrder": "1"
+      },
+      "coordinates": [
+        "0",
+        "1/2"
+      ],
+      "coroots": [
+        [
+          1,
+          1
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          1,
+          -1
+        ]
+      ],
+      "inputCoordinates": [
+        "0",
+        "1/2"
+      ],
+      "name": "SO4-coupled",
+      "orbit": [
+        [
+          "0",
+          "1/2"
+        ],
+        [
+          "1/2",
+          "0"
+        ]
+      ],
+      "order": "2",
+      "rank": 2,
+      "rootPhases": [
+        "1/2",
+        "1/2",
+        "1/2",
+        "1/2"
+      ],
+      "roots": [
+        [
+          1,
+          1
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          1,
+          -1
+        ]
+      ],
+      "simpleCoroots": [
+        [
+          1,
+          1
+        ],
+        [
+          -1,
+          1
+        ]
+      ],
+      "simpleRoots": [
+        [
+          1,
+          1
+        ],
+        [
+          -1,
+          1
+        ]
+      ]
+    },
+    {
+      "actions": [
+        {
+          "coordinates": [
+            "1/4",
+            "1/4"
+          ],
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "word": []
+        },
+        {
+          "coordinates": [
+            "3/4",
+            "1/4"
+          ],
+          "matrix": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "word": [
+            0
+          ]
+        },
+        {
+          "coordinates": [
+            "3/4",
+            "3/4"
+          ],
+          "matrix": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "word": [
+            0,
+            1
+          ]
+        },
+        {
+          "coordinates": [
+            "3/4",
+            "3/4"
+          ],
+          "matrix": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "word": [
+            1,
+            0
+          ]
+        },
+        {
+          "coordinates": [
+            "1/4",
+            "3/4"
+          ],
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "word": [
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "componentMatrices": [
+        [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "connected": {
+        "cartan": [],
+        "coroots": [],
+        "rootInclusion": [],
+        "roots": [],
+        "simpleCoroots": [],
+        "simpleRootIndices": [],
+        "simpleRoots": [],
+        "weylOrder": "1"
+      },
+      "coordinates": [
+        "1/4",
+        "1/4"
+      ],
+      "coroots": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          -1
+        ]
+      ],
+      "inputCoordinates": [
+        "1/4",
+        "1/4"
+      ],
+      "name": "Spin4",
+      "orbit": [
+        [
+          "1/4",
+          "1/4"
+        ],
+        [
+          "1/4",
+          "3/4"
+        ],
+        [
+          "3/4",
+          "1/4"
+        ],
+        [
+          "3/4",
+          "3/4"
+        ]
+      ],
+      "order": "4",
+      "rank": 2,
+      "rootPhases": [
+        "1/2",
+        "1/2",
+        "1/2",
+        "1/2"
+      ],
+      "roots": [
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          -2,
+          0
+        ],
+        [
+          0,
+          -2
+        ]
+      ],
+      "simpleCoroots": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "simpleRoots": [
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          2
+        ]
+      ]
+    },
+    {
+      "actions": [
+        {
+          "coordinates": [
+            "1/2",
+            "1/2"
+          ],
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "word": []
+        },
+        {
+          "coordinates": [
+            "1/2",
+            "1/2"
+          ],
+          "matrix": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "word": [
+            0
+          ]
+        },
+        {
+          "coordinates": [
+            "1/2",
+            "1/2"
+          ],
+          "matrix": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "word": [
+            0,
+            1
+          ]
+        },
+        {
+          "coordinates": [
+            "1/2",
+            "1/2"
+          ],
+          "matrix": [
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "word": [
+            1,
+            0
+          ]
+        },
+        {
+          "coordinates": [
+            "1/2",
+            "1/2"
+          ],
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ],
+          "word": [
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "componentMatrices": [
+        [
+          [
+            -1,
+            0
+          ],
+          [
+            0,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            -1
+          ]
+        ],
+        [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "connected": {
+        "cartan": [],
+        "coroots": [],
+        "rootInclusion": [],
+        "roots": [],
+        "simpleCoroots": [],
+        "simpleRootIndices": [],
+        "simpleRoots": [],
+        "weylOrder": "1"
+      },
+      "coordinates": [
+        "1/2",
+        "1/2"
+      ],
+      "coroots": [
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          -2,
+          0
+        ],
+        [
+          0,
+          -2
+        ]
+      ],
+      "inputCoordinates": [
+        "1/2",
+        "1/2"
+      ],
+      "name": "PSO4",
+      "orbit": [
+        [
+          "1/2",
+          "1/2"
+        ]
+      ],
+      "order": "2",
+      "rank": 2,
+      "rootPhases": [
+        "1/2",
+        "1/2",
+        "1/2",
+        "1/2"
+      ],
+      "roots": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          -1
+        ]
+      ],
+      "simpleCoroots": [
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "simpleRoots": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "actions": [
+        {
+          "coordinates": [
+            "1/4",
+            "1/4",
+            "0",
+            "1/4"
+          ],
+          "matrix": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "word": []
+        },
+        {
+          "coordinates": [
+            "3/4",
+            "1/4",
+            "1/4",
+            "1/4"
+          ],
+          "matrix": [
+            [
+              -1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "word": [
+            0
+          ]
+        },
+        {
+          "coordinates": [
+            "3/4",
+            "3/4",
+            "1/2",
+            "1/4"
+          ],
+          "matrix": [
+            [
+              -1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              -1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "word": [
+            0,
+            1
+          ]
+        },
+        {
+          "coordinates": [
+            "3/4",
+            "3/4",
+            "1/2",
+            "1/4"
+          ],
+          "matrix": [
+            [
+              -1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              -1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "word": [
+            1,
+            0
+          ]
+        },
+        {
+          "coordinates": [
+            "1/4",
+            "3/4",
+            "1/4",
+            "1/4"
+          ],
+          "matrix": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              -1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "word": [
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "componentMatrices": [
+        [
+          [
+            -1,
+            -1,
+            -2,
+            -1
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            -1,
+            -1,
+            -2,
+            -1
+          ],
+          [
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            -1,
+            -1,
+            -2,
+            -1
+          ]
+        ],
+        [
+          [
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      ],
+      "connected": {
+        "cartan": [
+          [
+            2
+          ]
+        ],
+        "coroots": [
+          [
+            -1,
+            -1,
+            2,
+            -1
+          ],
+          [
+            1,
+            1,
+            -2,
+            1
+          ]
+        ],
+        "rootInclusion": [
+          2,
+          14
+        ],
+        "roots": [
+          [
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            -1,
+            0
+          ]
+        ],
+        "simpleCoroots": [
+          [
+            -1,
+            -1,
+            2,
+            -1
+          ]
+        ],
+        "simpleRootIndices": [
+          2
+        ],
+        "simpleRoots": [
+          [
+            0,
+            0,
+            1,
+            0
+          ]
+        ],
+        "weylOrder": "2"
+      },
+      "coordinates": [
+        "1/4",
+        "1/4",
+        "0",
+        "1/4"
+      ],
+      "coroots": [
+        [
+          2,
+          0,
+          -1,
+          0
+        ],
+        [
+          0,
+          2,
+          -1,
+          0
+        ],
+        [
+          -1,
+          -1,
+          2,
+          -1
+        ],
+        [
+          0,
+          0,
+          -1,
+          2
+        ],
+        [
+          1,
+          -1,
+          1,
+          -1
+        ],
+        [
+          -1,
+          1,
+          1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          0,
+          -1
+        ],
+        [
+          1,
+          -1,
+          0,
+          1
+        ],
+        [
+          -1,
+          1,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          -1,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          -2,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          -2,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          -2,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          -2
+        ],
+        [
+          -1,
+          1,
+          -1,
+          1
+        ],
+        [
+          1,
+          -1,
+          -1,
+          1
+        ],
+        [
+          1,
+          1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          0,
+          1
+        ],
+        [
+          -1,
+          1,
+          0,
+          -1
+        ],
+        [
+          1,
+          -1,
+          0,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          1,
+          -1
+        ],
+        [
+          0,
+          0,
+          -1,
+          0
+        ]
+      ],
+      "inputCoordinates": [
+        "1/4",
+        "1/4",
+        "0",
+        "1/4"
+      ],
+      "name": "D4-V4",
+      "orbit": [
+        [
+          "0",
+          "1/2",
+          "1/4",
+          "1/2"
+        ],
+        [
+          "0",
+          "1/2",
+          "3/4",
+          "1/2"
+        ],
+        [
+          "1/2",
+          "0",
+          "1/4",
+          "1/2"
+        ],
+        [
+          "1/2",
+          "0",
+          "3/4",
+          "1/2"
+        ],
+        [
+          "1/2",
+          "1/2",
+          "1/4",
+          "0"
+        ],
+        [
+          "1/2",
+          "1/2",
+          "1/4",
+          "1/2"
+        ],
+        [
+          "1/2",
+          "1/2",
+          "3/4",
+          "0"
+        ],
+        [
+          "1/2",
+          "1/2",
+          "3/4",
+          "1/2"
+        ],
+        [
+          "1/4",
+          "1/4",
+          "0",
+          "1/4"
+        ],
+        [
+          "1/4",
+          "1/4",
+          "1/2",
+          "3/4"
+        ],
+        [
+          "1/4",
+          "1/4",
+          "1/4",
+          "1/4"
+        ],
+        [
+          "1/4",
+          "1/4",
+          "1/4",
+          "3/4"
+        ],
+        [
+          "1/4",
+          "3/4",
+          "1/2",
+          "1/4"
+        ],
+        [
+          "1/4",
+          "3/4",
+          "1/2",
+          "3/4"
+        ],
+        [
+          "1/4",
+          "3/4",
+          "1/4",
+          "1/4"
+        ],
+        [
+          "1/4",
+          "3/4",
+          "3/4",
+          "3/4"
+        ],
+        [
+          "3/4",
+          "1/4",
+          "1/2",
+          "1/4"
+        ],
+        [
+          "3/4",
+          "1/4",
+          "1/2",
+          "3/4"
+        ],
+        [
+          "3/4",
+          "1/4",
+          "1/4",
+          "1/4"
+        ],
+        [
+          "3/4",
+          "1/4",
+          "3/4",
+          "3/4"
+        ],
+        [
+          "3/4",
+          "3/4",
+          "0",
+          "3/4"
+        ],
+        [
+          "3/4",
+          "3/4",
+          "1/2",
+          "1/4"
+        ],
+        [
+          "3/4",
+          "3/4",
+          "3/4",
+          "1/4"
+        ],
+        [
+          "3/4",
+          "3/4",
+          "3/4",
+          "3/4"
+        ]
+      ],
+      "order": "4",
+      "rank": 4,
+      "rootPhases": [
+        "1/4",
+        "1/4",
+        "0",
+        "1/4",
+        "1/4",
+        "1/4",
+        "1/4",
+        "1/2",
+        "1/2",
+        "1/2",
+        "3/4",
+        "3/4",
+        "3/4",
+        "3/4",
+        "0",
+        "3/4",
+        "3/4",
+        "3/4",
+        "3/4",
+        "1/2",
+        "1/2",
+        "1/2",
+        "1/4",
+        "1/4"
+      ],
+      "roots": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          2,
+          1
+        ],
+        [
+          -1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          -1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          -1
+        ],
+        [
+          -1,
+          0,
+          -1,
+          0
+        ],
+        [
+          0,
+          -1,
+          -1,
+          0
+        ],
+        [
+          0,
+          0,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          0
+        ],
+        [
+          -1,
+          0,
+          -1,
+          -1
+        ],
+        [
+          0,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -2,
+          -1
+        ]
+      ],
+      "simpleCoroots": [
+        [
+          2,
+          0,
+          -1,
+          0
+        ],
+        [
+          0,
+          2,
+          -1,
+          0
+        ],
+        [
+          -1,
+          -1,
+          2,
+          -1
+        ],
+        [
+          0,
+          0,
+          -1,
+          2
+        ]
+      ],
+      "simpleRoots": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "actions": [
+        {
+          "coordinates": [
+            "0",
+            "1/3"
+          ],
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "word": []
+        },
+        {
+          "coordinates": [
+            "0",
+            "1/3"
+          ],
+          "matrix": [
+            [
+              -1,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "word": [
+            0
+          ]
+        },
+        {
+          "coordinates": [
+            "0",
+            "2/3"
+          ],
+          "matrix": [
+            [
+              -1,
+              -3
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "word": [
+            0,
+            1
+          ]
+        },
+        {
+          "coordinates": [
+            "0",
+            "2/3"
+          ],
+          "matrix": [
+            [
+              2,
+              3
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "word": [
+            1,
+            0
+          ]
+        },
+        {
+          "coordinates": [
+            "0",
+            "2/3"
+          ],
+          "matrix": [
+            [
+              -2,
+              -3
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "word": [
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "componentMatrices": [
+        [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "connected": {
+        "cartan": [
+          [
+            2,
+            -1
+          ],
+          [
+            -1,
+            2
+          ]
+        ],
+        "coroots": [
+          [
+            2,
+            -1
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            -2,
+            1
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            -1,
+            0
+          ]
+        ],
+        "rootInclusion": [
+          0,
+          4,
+          5,
+          6,
+          10,
+          11
+        ],
+        "roots": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            -3
+          ],
+          [
+            -2,
+            -3
+          ]
+        ],
+        "simpleCoroots": [
+          [
+            2,
+            -1
+          ],
+          [
+            -1,
+            1
+          ]
+        ],
+        "simpleRootIndices": [
+          0,
+          4
+        ],
+        "simpleRoots": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "weylOrder": "6"
+      },
+      "coordinates": [
+        "0",
+        "1/3"
+      ],
+      "coroots": [
+        [
+          2,
+          -1
+        ],
+        [
+          -3,
+          2
+        ],
+        [
+          3,
+          -1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          -2,
+          1
+        ],
+        [
+          3,
+          -2
+        ],
+        [
+          -3,
+          1
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          1,
+          -1
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "inputCoordinates": [
+        "0",
+        "1/3"
+      ],
+      "name": "G2-pseudolevi",
+      "orbit": [
+        [
+          "0",
+          "1/3"
+        ],
+        [
+          "0",
+          "2/3"
+        ]
+      ],
+      "order": "3",
+      "rank": 2,
+      "rootPhases": [
+        "0",
+        "1/3",
+        "1/3",
+        "2/3",
+        "0",
+        "0",
+        "0",
+        "2/3",
+        "2/3",
+        "1/3",
+        "0",
+        "0"
+      ],
+      "roots": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -2
+        ],
+        [
+          -1,
+          -3
+        ],
+        [
+          -2,
+          -3
+        ]
+      ],
+      "simpleCoroots": [
+        [
+          2,
+          -1
+        ],
+        [
+          -3,
+          2
+        ]
+      ],
+      "simpleRoots": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "actions": [
+        {
+          "coordinates": [
+            "2/3",
+            "0",
+            "1/3"
+          ],
+          "matrix": [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "word": [
+            0,
+            1
+          ]
+        },
+        {
+          "coordinates": [
+            "1/3",
+            "2/3",
+            "0"
+          ],
+          "matrix": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ],
+          "word": [
+            1,
+            0
+          ]
+        }
+      ],
+      "componentMatrices": [
+        [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      ],
+      "connected": {
+        "cartan": [],
+        "coroots": [],
+        "rootInclusion": [],
+        "roots": [],
+        "simpleCoroots": [],
+        "simpleRootIndices": [],
+        "simpleRoots": [],
+        "weylOrder": "1"
+      },
+      "coordinates": [
+        "0",
+        "1/3",
+        "2/3"
+      ],
+      "coroots": [
+        [
+          1,
+          -1,
+          0
+        ],
+        [
+          0,
+          1,
+          -1
+        ],
+        [
+          1,
+          0,
+          -1
+        ],
+        [
+          -1,
+          1,
+          0
+        ],
+        [
+          0,
+          -1,
+          1
+        ],
+        [
+          -1,
+          0,
+          1
+        ]
+      ],
+      "inputCoordinates": [
+        "0",
+        "1/3",
+        "2/3"
+      ],
+      "name": "U3-Frobenius",
+      "orbit": [
+        [
+          "0",
+          "1/3",
+          "2/3"
+        ],
+        [
+          "0",
+          "2/3",
+          "1/3"
+        ],
+        [
+          "1/3",
+          "0",
+          "2/3"
+        ],
+        [
+          "1/3",
+          "2/3",
+          "0"
+        ],
+        [
+          "2/3",
+          "0",
+          "1/3"
+        ],
+        [
+          "2/3",
+          "1/3",
+          "0"
+        ]
+      ],
+      "order": "3",
+      "pullback": {
+        "coordinates": [
+          "2/3",
+          "1/3",
+          "0"
+        ],
+        "matrix": [
+          [
+            0,
+            0,
+            -2
+          ],
+          [
+            0,
+            -2,
+            0
+          ],
+          [
+            -2,
+            0,
+            0
+          ]
+        ]
+      },
+      "rank": 3,
+      "rootPhases": [
+        "2/3",
+        "2/3",
+        "1/3",
+        "1/3",
+        "1/3",
+        "2/3"
+      ],
+      "roots": [
+        [
+          1,
+          -1,
+          0
+        ],
+        [
+          0,
+          1,
+          -1
+        ],
+        [
+          1,
+          0,
+          -1
+        ],
+        [
+          -1,
+          1,
+          0
+        ],
+        [
+          0,
+          -1,
+          1
+        ],
+        [
+          -1,
+          0,
+          1
+        ]
+      ],
+      "simpleCoroots": [
+        [
+          1,
+          -1,
+          0
+        ],
+        [
+          0,
+          1,
+          -1
+        ]
+      ],
+      "simpleRoots": [
+        [
+          1,
+          -1,
+          0
+        ],
+        [
+          0,
+          1,
+          -1
+        ]
+      ]
+    },
+    {
+      "actions": [
+        {
+          "coordinates": [
+            "1/3",
+            "1/3"
+          ],
+          "matrix": [
+            [
+              -1,
+              -1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "word": [
+            0,
+            1
+          ]
+        },
+        {
+          "coordinates": [
+            "1/3",
+            "1/3"
+          ],
+          "matrix": [
+            [
+              0,
+              1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "word": [
+            1,
+            0
+          ]
+        }
+      ],
+      "componentMatrices": [
+        [
+          [
+            -1,
+            -1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "connected": {
+        "cartan": [],
+        "coroots": [],
+        "rootInclusion": [],
+        "roots": [],
+        "simpleCoroots": [],
+        "simpleRootIndices": [],
+        "simpleRoots": [],
+        "weylOrder": "1"
+      },
+      "coordinates": [
+        "1/3",
+        "1/3"
+      ],
+      "coroots": [
+        [
+          2,
+          -1
+        ],
+        [
+          -1,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          -2,
+          1
+        ],
+        [
+          1,
+          -2
+        ],
+        [
+          -1,
+          -1
+        ]
+      ],
+      "inputCoordinates": [
+        "1/3",
+        "1/3"
+      ],
+      "name": "PGL3-split-Frobenius",
+      "orbit": [
+        [
+          "1/3",
+          "1/3"
+        ],
+        [
+          "2/3",
+          "2/3"
+        ]
+      ],
+      "order": "3",
+      "pullback": {
+        "coordinates": [
+          "2/3",
+          "2/3"
+        ],
+        "matrix": [
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      "rank": 2,
+      "rootPhases": [
+        "1/3",
+        "1/3",
+        "2/3",
+        "2/3",
+        "2/3",
+        "1/3"
+      ],
+      "roots": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          -1,
+          -1
+        ]
+      ],
+      "simpleCoroots": [
+        [
+          2,
+          -1
+        ],
+        [
+          -1,
+          2
+        ]
+      ],
+      "simpleRoots": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    }
+  ]
+}

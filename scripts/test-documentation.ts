@@ -104,7 +104,7 @@ export async function verifyInstalledDocumentation(consumer: string): Promise<vo
   // Each @example finishes with an expression and its expected value after //.
   // The preceding lines may declare local variables. Both expressions use the installed API.
   const imports =
-    'schurElements, HeckeCharacterTable, heckeCharacterTable, KazhdanLusztigCells, KazhdanLusztigBasis, HeckeAlgebra, HeckeElement, MultivariateLaurentPolynomial, DeligneLusztigCharacter, deligneLusztigCharacter, ExactUnipotentCharacters, ReeFrobenius, Rational, QuadraticNumber, CyclotomicNumber, CyclotomicHalfPolynomial, CyclotomicRadicalValue, LaurentPolynomial, Coxeter, bruhat, rootdatum, directProduct, spets, subspets, twistings, Frobenius, greenTable, unipotentValues, unipotentClasses, unipotentCharacters, harishChandraInduction, harishChandraRestriction, lusztigInduction, lusztigRestriction, iccTable, cyclotomicUnipotentValues';
+    'schurElements, HeckeCharacterTable, heckeCharacterTable, KazhdanLusztigCells, KazhdanLusztigBasis, HeckeAlgebra, HeckeElement, MultivariateLaurentPolynomial, DeligneLusztigCharacter, deligneLusztigCharacter, ExactUnipotentCharacters, ReeFrobenius, Rational, QuadraticNumber, CyclotomicNumber, CyclotomicHalfPolynomial, CyclotomicRadicalValue, LaurentPolynomial, Coxeter, bruhat, rootdatum, directProduct, spets, subspets, twistings, ss, orbit, centralizer, weylTransporter, Frobenius, greenTable, unipotentValues, unipotentClasses, unipotentCharacters, harishChandraInduction, harishChandraRestriction, lusztigInduction, lusztigRestriction, iccTable, cyclotomicUnipotentValues';
   const assertions = [];
   for (const record of source.documentation) {
     for (const example of record.examples) {

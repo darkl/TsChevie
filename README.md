@@ -2,8 +2,9 @@
 
 TsChevie is a TypeScript library for computational Lie theory, inspired by
 [CHEVIE](https://github.com/jmichel7/Chevie.jl). It combines finite Coxeter groups,
-integral root data and Frobenius actions with Hecke algebras, Kazhdan–Lusztig
-bases, unipotent classes and characters, exact value tables and Levi induction.
+integral root data, semisimple centralizers and Frobenius actions with Hecke
+algebras, Kazhdan–Lusztig bases, unipotent classes and characters, exact value
+tables and Levi induction.
 
 Computations use exact integers, rationals, cyclotomic numbers and polynomials.
 The dependency-free ESM runtime works in modern browser apps with BigInt support.
@@ -16,7 +17,7 @@ Each entry point includes TypeScript declarations and editor documentation.
 | -------------------- | --------------------------------------------------------------------------------------------- |
 | `tschevie`           | Complete public API                                                                           |
 | `tschevie/coxeter`   | `Coxeter`, `allwords`, `bruhat`: roots, words and Bruhat order                                |
-| `tschevie/rootdata`  | `rootdatum`, `subspets`, `twistings`, `directProduct`: lattices, rational forms and Frobenius |
+| `tschevie/rootdata`  | `rootdatum`, `ss`, `centralizer`, `twistings`: lattices, semisimple geometry and Frobenius    |
 | `tschevie/hecke`     | Exact `HeckeAlgebra` arithmetic, C′ bases, cells, character tables and Schur elements         |
 | `tschevie/unipotent` | Class and character records, Green/value/ICC tables, Deligne–Lusztig characters and Levi maps |
 
@@ -121,7 +122,7 @@ each API. Focused guides give runnable examples and conventions:
 
 | Computation                                                        | Guide                                                 |
 | ------------------------------------------------------------------ | ----------------------------------------------------- |
-| Integral root and coroot lattices, central tori and Frobenius      | [Root data](docs/root-data.md)                        |
+| Integral lattices, semisimple orbits/centralizers and Frobenius    | [Root data](docs/root-data.md)                        |
 | Standard-basis arithmetic, weighted C′ cells and character tables  | [Hecke algebras](docs/hecke.md)                       |
 | Standard-trace Schur elements                                      | [Schur elements](docs/hecke-schur.md)                 |
 | Geometric classes, field-aware rational labels and Springer series | [Unipotent classes](docs/unipotent-data.md)           |

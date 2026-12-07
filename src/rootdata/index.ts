@@ -23,3 +23,14 @@ export type { ReePullbackMatrix } from './ReeFrobenius.js';
 
 export { RootDatumProduct, directProduct } from './RootDatumProduct.js';
 export type { RootDatumFactor } from './RootDatumProduct.js';
+
+export { SemisimpleElement, ss } from './semisimple/SemisimpleElement.js';
+export { orbit, weylTransporter } from './semisimple/SemisimpleOrbit.js';
+export { SemisimpleCentralizer, centralizer } from './semisimple/SemisimpleCentralizer.js';
+export type {
+  TorsionCoordinate,
+  TorusPullbackMatrix,
+  SemisimpleOrbitOptions,
+  SemisimpleCentralizerOptions,
+  SemisimpleComponent,
+} from './semisimple/SemisimpleTypes.js';

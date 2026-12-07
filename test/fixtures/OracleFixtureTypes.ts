@@ -5767,6 +5767,46 @@ export type ReeF4ValuesFixture = {
   sourceOverlay: { path: string; sha256: string };
 };
 
+export type SemisimpleElementsFixture = {
+  actionConvention: string;
+  cases: Array<{
+    actions: Array<{
+      coordinates: Array<string>;
+      matrix: Array<Array<number>>;
+      word: Array<number>;
+    }>;
+    componentMatrices: Array<Array<Array<number>>>;
+    connected: {
+      cartan: Array<Array<number>>;
+      coroots: Array<Array<number>>;
+      rootInclusion: Array<number>;
+      roots: Array<Array<number>>;
+      simpleCoroots: Array<Array<number>>;
+      simpleRootIndices: Array<number>;
+      simpleRoots: Array<Array<number>>;
+      weylOrder: string;
+    };
+    coordinates: Array<string>;
+    coroots: Array<Array<number>>;
+    inputCoordinates: Array<string>;
+    name: string;
+    orbit: Array<Array<string>>;
+    order: string;
+    pullback?: { coordinates: Array<string>; matrix: Array<Array<number>> };
+    rank: number;
+    rootPhases: Array<string>;
+    roots: Array<Array<number>>;
+    simpleCoroots: Array<Array<number>>;
+    simpleRoots: Array<Array<number>>;
+  }>;
+  centralizerConvention: string;
+  coordinateConvention: string;
+  schema: 'chevie-semisimple-elements-v1';
+  scope: string;
+  source: { license: string; revision: string; url: string };
+  sourceFiles: Array<{ path: string; sha256: string }>;
+};
+
 export type SoFourLeviFixture = {
   cases: Array<
     | {
@@ -11853,6 +11893,7 @@ export interface OracleFixtureMap {
   'ree-f4-green.json': ReeF4GreenFixture;
   'ree-f4-icc.json': ReeF4IccFixture;
   'ree-f4-values.json': ReeF4ValuesFixture;
+  'semisimple-elements.json': SemisimpleElementsFixture;
   'so-four-levi.json': SoFourLeviFixture;
   'spin-b-class-metadata.json': SpinBClassMetadataFixture;
   'spin-b-values.json': SpinBValuesFixture;

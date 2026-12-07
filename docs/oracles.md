@@ -1,5 +1,45 @@
 # Exact CHEVIE oracle fixtures
 
+## Semisimple elements
+
+`semisimple-elements.json` records 14 complete native `ss`, `orbit` and
+`centralizer(W,s)` outputs at the pinned public MIT
+[Chevie.jl revision](https://github.com/darkl/Chevie.jl/tree/a0a6890387c924be4e12cf6857c9ede87456be10).
+Every coordinate and root phase is serialized as an exact reduced fraction
+with positive denominator, normalized to [0,1); zero is `"0"`. Expected and
+actual sides use this same schema. Orbit sets are sorted by their canonical
+coordinate strings, while connected roots retain native order.
+
+The cases include a pure torus, central SL₂ versus disconnected PGL₂,
+SL₃/PGL₃ regular elements, GL₃ with an A₁ centralizer, the PGL₄ A₁-factor
+exchange, the distinct Spin₄/SO₄/PSO₄ lattices, a D₄ four-component
+centralizer, and the G₂ non-Levi A₂ centralizer. Split and unitary cases
+also compare the exact full qF pullback at q=2. These fixtures concern
+geometric torus conjugacy and embedded centralizers.
+
+The fixture stores complete ambient paired roots, all Weyl-orbit points,
+word actions, connected paired roots and inclusion indices. Native
+`ExtendedReflectionGroup.F0s` generate the component complement; the exporter
+closes this finite matrix group and stores every full ambient action,
+including identity. Thus comparisons retain the action on a connected
+centralizer torus even when it has no roots. Neither a generator-list choice
+nor a particular transporter word is used as a substitute for the exact
+action comparison.
+
+Regenerate explicitly:
+
+```sh
+julia --project scripts/oracles/semisimple-elements.jl > semisimple.ndjson
+npm run fixtures:semisimple -- --from semisimple.ndjson
+```
+
+The importer checks the pin, source-file hashes, schema and full case inventory.
+Normal and installed-package tests use the committed fixture without Julia.
+Supplemental independent tests compare small Weyl stabilizers, component
+closure, a large integral basis shear, and the C₁₀ torus complement inside
+PGL₁₀ without enumerating S₁₀. Fraction-order/sign normalization and torus
+arithmetic also have direct exact regressions.
+
 ## Reflection subcosets
 
 `subspets.json` records 13 complete native reflection-subcoset constructions at

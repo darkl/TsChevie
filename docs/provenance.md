@@ -28,6 +28,18 @@ fixtures validate the implementation and are excluded from the runtime npm packa
 outside this repository except the attributed adaptations. See [coverage.md](coverage.md)
 for what was verified and what remains unimplemented.
 
+Semisimple torus and centralizer conventions follow `src/Semisimple.jl`,
+with fundamental-group and lattice actions from `src/Rootdata.jl` and
+`src/PermRoot.jl`, at the public MIT
+[Chevie.jl pin](https://github.com/darkl/Chevie.jl/tree/a0a6890387c924be4e12cf6857c9ede87456be10).
+The implementation adapts the affine-alcove/fundamental-group reduction and
+reuses the embedded paired-root subsystem construction. Original Smith
+quotient code supplies generators in the actual cocharacter lattice, including
+coupled central quotients. Complete exact outputs are attributed in
+`semisimple-elements.json`, with per-file hashes and explicit regeneration in
+the [oracle guide](oracles.md#semisimple-elements). The native component
+complement is compared by its full ambient matrix action.
+
 Embedded reflection subcosets follow `src/Cosets.jl` and the positive-subsystem
 conventions of `src/Weyl.jl` at the public MIT
 [Chevie.jl pin](https://github.com/darkl/Chevie.jl/tree/a0a6890387c924be4e12cf6857c9ede87456be10).
