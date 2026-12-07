@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import type { Matrix } from '../../src/algebra/Matrix.js';
-import { integerInverse, multiply } from '../../src/algebra/Matrix.js';
 import type { RootDatum } from '../../src/rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../src/rootdata/RootDatumCoset.js';
 import type { RationalSemisimpleClasses } from '../../src/rootdata/semisimple/RationalSemisimpleClasses.js';
@@ -117,12 +116,26 @@ export function torusIntersectionInput(
   };
 }
 
+/** Exact test arithmetic also works from the installed package's copied fixture helpers. */
+function matrixProduct(left: Matrix, right: Matrix): number[][] {
+  assert(left.every((row) => row.length === right.length));
+  const columns = right[0]?.length ?? 0;
+  return left.map((row) =>
+    Array.from({ length: columns }, (_, j) => {
+      const value = row.reduce((sum, a, k) => sum + BigInt(a) * BigInt(right[k][j]), 0n);
+      const result = Number(value);
+      assert(Number.isSafeInteger(result) && BigInt(result) === value);
+      return result;
+    }),
+  );
+}
+
 function wordMatrix(W: RootDatum, word: readonly number[]): Matrix {
   let result: Matrix = Array.from({ length: W.rank }, (_, i) =>
     Array.from({ length: W.rank }, (_, j) => Number(i === j)),
   );
   for (const i of word) {
-    result = multiply(result, W.reflectionMatrices[i]);
+    result = matrixProduct(result, W.reflectionMatrices[i]);
   }
   return result;
 }
@@ -170,7 +183,10 @@ export function verifyTorusIntersectionCase(
       assert(point.point.act(transport.weylWord).equals(splitting.element));
       const U = wordMatrix(W, transport.weylWord);
       assert.deepEqual(transport.weylMatrix, U);
-      const B = multiply(multiply(U, torus.F), integerInverse(U));
+      const B = matrixProduct(
+        matrixProduct(U, torus.F),
+        wordMatrix(W, [...transport.weylWord].reverse()),
+      );
       const C = transport.centralizerTorus;
       assert.equal(C.parent, selected.connectedFrobenius);
       assert.equal(C.parent.W, splitting.centralizer.connected);
@@ -178,7 +194,10 @@ export function verifyTorusIntersectionCase(
       assert.equal(C.W.semisimpleRank, 0);
       assert.deepEqual(C.F, B);
       assert.deepEqual(C.inputF, B);
-      assert.deepEqual(multiply(wordMatrix(C.parent.W, transport.relativeWord), C.parent.F), B);
+      assert.deepEqual(
+        matrixProduct(wordMatrix(C.parent.W, transport.relativeWord), C.parent.F),
+        B,
+      );
       assert(splitting.element.pullback(B).pow(result.fieldSize).equals(splitting.element));
       const permutation = naturalWord(
         c.dimension,

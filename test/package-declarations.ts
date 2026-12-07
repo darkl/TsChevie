@@ -773,3 +773,27 @@ if (rootedClasses !== undefined && rootedClasses[0].length !== 0) {
   // @ts-expect-error Embedded simple-root indices are immutable.
   rooted.rootIndices.push(0);
 }
+
+const torusMatchingOptions: import('tschevie/rootdata').SemisimpleTorusIntersectionOptions = {
+  maximumPoints: 100,
+  maximumElements: 100,
+};
+const matchedTorus = (await import('tschevie/rootdata')).subspets(mixedDatum, [], [0]);
+const torusIntersection: import('tschevie/rootdata').SemisimpleTorusIntersection = (
+  await import('tschevie')
+).semisimpleTorusIntersection(mixedSplitting, matchedTorus, 0, torusMatchingOptions);
+const matchedPoint: import('tschevie').SemisimpleTorusPoint = torusIntersection.points[0];
+const torusTransport: import('tschevie/rootdata').SemisimpleTorusTransport =
+  matchedPoint.transports[0];
+const torusOrder: bigint = torusIntersection.torusOrder;
+const connectedTorus: import('tschevie').RootDatumSubcoset = torusTransport.centralizerTorus;
+// @ts-expect-error Matching points are immutable.
+torusIntersection.points.push(matchedPoint);
+// @ts-expect-error Each actual component transport has immutable words.
+torusTransport.relativeWord.push(0);
+// @ts-expect-error Transports are individual records, rather than a multiplicity-only result.
+matchedPoint.multiplicity;
+const plainTorusCoset = new (await import('tschevie')).RootDatumCoset(mixedDatum);
+const matchSemisimpleTorus = (await import('tschevie')).semisimpleTorusIntersection;
+// @ts-expect-error A torus needs its explicit ambient subcoset embedding.
+matchSemisimpleTorus(mixedSplitting, plainTorusCoset);

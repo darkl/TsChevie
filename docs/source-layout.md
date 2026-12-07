@@ -37,6 +37,13 @@ the exact Newton-trace kernel with the Ree character determinants, and
 lattice and enumerates residue tuples after the total point budget is checked.
 `SemisimpleClassesTypes.ts` keeps the public torus, rational-label and limit types.
 
+`SemisimpleTorusIntersection.ts` joins the Smith torus points to one geometric
+point orbit and the selected rational class. `TorusIntersectionTransports.ts`
+certifies each component correction and builds its embedded connected-centralizer
+torus; `TorusIntersectionTypes.ts` keeps points and individual transport records
+separate. Positive-base descent and point-orbit words reuse the semisimple
+helpers. Mixed classes and torus matching share owned rational-class selection.
+
 `rootdata/RootDatumConstructors.ts` keeps the public overloads, argument checks,
 torus facade and `supportedRootData`. `SplitRootData.ts` owns the integral split
 constructions and shared dimension/torus helpers. `TwistedRootData.ts` equips

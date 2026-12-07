@@ -94,6 +94,50 @@ The original `group`, explicit identity `coset`, `torus`, `torusCoset` and
 roots and integral changes of ambient basis are supported. A different
 isogeny lattice or nonidentity full Frobenius raises `RangeError`.
 
+## Torus and semisimple class matching
+
+`semisimpleTorusIntersection` supplies the exact rational-class matching step
+for an embedded torus. It reuses the semisimple splitting and retains each
+connected-centralizer torus transport separately. The [matching guide](torus-intersection.md)
+gives a PGL₄ example where one torus point has two different transports.
+
+The current GL class function exposes its ambient datum and `twistWord`.
+These reconstruct the same embedded torus for matching:
+
+```js
+import {
+  rootdatum,
+  deligneLusztigCharacter,
+  Rational,
+  ss,
+  rationalSemisimpleClasses,
+  subspets,
+  semisimpleTorusIntersection,
+} from 'tschevie';
+
+const character = deligneLusztigCharacter(rootdatum('gl', 3), [0]);
+const ambient = character.coset ?? character.group;
+const T = subspets(ambient, [], character.twistWord);
+const splitting = rationalSemisimpleClasses(
+  ambient,
+  ss(character.group, [0, 0, new Rational(1, 2)]),
+  3,
+);
+const intersection = semisimpleTorusIntersection(splitting, T);
+console.log(JSON.stringify(T.F) === JSON.stringify(character.torusCoset.F));
+console.log(intersection.points.length, intersection.points[0].transports.length);
+```
+
+```text
+true
+1 1
+```
+
+The matching result carries exact point coordinates and full lattice/Frobenius
+transports. Broader class-function providers can combine these with torus
+characters and verified centralizer Green data. The GL primary-type evaluator
+continues to use its cycle-allocation formula.
+
 ## Character formula and validation
 
 For a class with primary factors (dᵢ, μᵢ), its semisimple centralizer is
@@ -118,11 +162,11 @@ tests and CI read the stored data. See the
 
 ## Coverage and dependencies
 
-| Scope                                                 | Status                                                                                                            |
-| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| R_T^GLₙ(1), every rational Jordan type                | Rank-general exact implementation; natural GL lattices and identity cosets                                        |
-| Symbolic oracle coverage                              | Complete dimensions 1–5; mixed types in dimensions 6 and 8, every torus partition                                 |
-| Independent full-group checks                         | Class mass and weighted scalar products in dimensions 2–5 at q=2,3,4                                              |
-| Nontrivial torus characters                           | Requires eigenvalue/Frobenius-orbit parameters and dual torus-character pairing                                   |
-| SL/intermediate quotients, unitary and other families | Requires full semisimple class and centralizer data, compatible embeddings, and isogeny-specific rational descent |
-| General class-function arithmetic                     | A broader shared domain is needed for functions that distinguish primary polynomials                              |
+| Scope                                                 | Status                                                                                           |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| R_T^GLₙ(1), every rational Jordan type                | Rank-general exact implementation; natural GL lattices and identity cosets                       |
+| Symbolic oracle coverage                              | Complete dimensions 1–5; mixed types in dimensions 6 and 8, every torus partition                |
+| Independent full-group checks                         | Class mass and weighted scalar products in dimensions 2–5 at q=2,3,4                             |
+| Nontrivial torus characters                           | Requires eigenvalue/Frobenius-orbit parameters and dual torus-character pairing                  |
+| SL/intermediate quotients, unitary and other families | Exact torus matching available; assemble verified centralizer Green values and component actions |
+| General class-function arithmetic                     | A broader shared domain is needed for functions that distinguish primary polynomials             |

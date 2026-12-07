@@ -379,6 +379,10 @@ ordinary-coset verification from exceptional Frobenius isogenies and mixed class
 [Independent fixtures](oracles.md#finite-field-semisimple-enumeration)
 check complete class identities, including disconnected centralizers.
 
+For exact matching of a rational semisimple class with a specified maximal
+torus, use [`semisimpleTorusIntersection`](torus-intersection.md). Each distinct
+point retains all component-corrected tori in the connected centralizer.
+
 For rational mixed classes above one of these semisimple labels, use
 [`mixedClasses`](mixed-classes.md). It retains the selected embedded connected
 centralizer and accounts for rational-component fusion of unipotent labels.

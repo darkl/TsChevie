@@ -1,6 +1,7 @@
 import { runInstalledFixtureBatches } from './fixture-consumer.ts';
 
 await runInstalledFixtureBatches([
+  { name: 'torus-intersection', file: 'torus-intersection-full.ts' },
   { name: 'mixed-classes', file: 'mixed-classes-full.ts' },
   { name: 'semisimple-enumeration', file: 'semisimple-enumeration-full.ts' },
   { name: 'semisimple-rational', file: 'semisimple-rational-full.ts' },

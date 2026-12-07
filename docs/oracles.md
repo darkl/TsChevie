@@ -159,6 +159,46 @@ and verify that all rational labels occur once after fusion. The public
 [API guide](mixed-classes.md) records the certification boundary and the
 explicit SO₈ multiple-rational-label action gap.
 
+## Rational torus intersections
+
+`torus-semisimple-intersection.json` contains 30 independent exact cases,
+31 matching torus points and 47 individual component transports. Each case
+records the field, isogeny lattice, exact eigenvalue phases, torus word, chosen
+semisimple Frobenius transporter and rational component word. Each point stores
+its exact coordinates, a rational GL/U torus lift and every separate component
+transport, labeled by its scalar shift and full signed Frobenius permutation.
+
+The generator enumerates natural eigenvalue cycles using alpha=epsilon\*q:
+a cycle of length d has |alpha^d−1| possible phases. Determinant one selects
+SL/SU points; quotienting rational central scalars gives PGL/PSU points.
+This construction uses exact fractions independently of Smith reduction.
+It then enumerates natural permutations, tests the selected rational Frobenius
+against the ordinary connected eigenvalue stabilizer, and quotients by that
+stabilizer. Distinct scalar shifts retain distinct component transports.
+Expected torus actions are canonical under conjugation by this connected
+stabilizer; both sides compare these same full signed actions.
+
+The PGL₄(3) involution matrix has all five torus cycle types checked for both
+rational classes. The (2,1,1) torus has order 16 and meets the split class in
+one point, with scalar-shift 0 and 1/2 transports reflecting different A₁
+factors; it meets the nonsplit class in no points. PGL₃(4) retains three
+separate component transports even on a root-free centralizer where all three
+torus matrices agree. PGL₃(2) checks nontrivial component Frobenius descent.
+GL through dimension five, central SL₂, U₁ and U₂ supply connected, isogeny
+and twisted controls. Supplemental regressions transport complete matrices
+through reordered roots and a large integral basis shear.
+
+Regenerate explicitly without the runtime or Julia:
+
+```sh
+npm run fixtures:torus-intersection
+```
+
+Source and installed-package tests compare every exact point, component
+label and full torus action. They also verify the original datum/Frobenius
+identities and the connected relative words. See the
+[API guide](torus-intersection.md) for completeness bounds and Green-assembly scope.
+
 ## Reflection subcosets
 
 `subspets.json` records 13 complete native reflection-subcoset constructions at

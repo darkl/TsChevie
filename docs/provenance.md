@@ -66,6 +66,13 @@ license. They reuse finite-field arithmetic from the independent enumeration
 fixtures and contain no copied character table or external fixture collection.
 See the [mixed-class oracle guide](oracles.md#mixed-jordan-classes).
 
+Rational torus matching composes the existing Smith lattice, point-orbit and
+attributed positive-base component descent with an original connected-cocycle
+membership test. Its independent fixtures enumerate finite-field eigenvalue
+cycles and symmetric-group transports modulo the connected eigenvalue stabilizer.
+They retain each scalar-shift component label and exact full torus action;
+see the [torus-intersection oracle guide](oracles.md#rational-torus-intersections).
+
 Embedded reflection subcosets follow `src/Cosets.jl` and the positive-subsystem
 conventions of `src/Weyl.jl` at the public MIT
 [Chevie.jl pin](https://github.com/darkl/Chevie.jl/tree/a0a6890387c924be4e12cf6857c9ede87456be10).

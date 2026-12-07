@@ -17,7 +17,7 @@ Each entry point includes TypeScript declarations and editor documentation.
 | -------------------- | --------------------------------------------------------------------------------------------- |
 | `tschevie`           | Complete public API, including `mixedClasses`                                                 |
 | `tschevie/coxeter`   | `Coxeter`, `allwords`, `bruhat`: roots, words and Bruhat order                                |
-| `tschevie/rootdata`  | `rootdatum`, `ss`, `semisimpleClasses`: lattices, semisimple classes and Frobenius            |
+| `tschevie/rootdata`  | `rootdatum`, `ss`, `semisimpleClasses`: lattices, torus matching and Frobenius                |
 | `tschevie/hecke`     | Exact `HeckeAlgebra` arithmetic, C′ bases, cells, character tables and Schur elements         |
 | `tschevie/unipotent` | Class and character records, Green/value/ICC tables, Deligne–Lusztig characters and Levi maps |
 
@@ -123,6 +123,7 @@ each API. Focused guides give runnable examples and conventions:
 | Computation                                                            | Guide                                                 |
 | ---------------------------------------------------------------------- | ----------------------------------------------------- |
 | Integral lattices, geometric/rational semisimple classes and Frobenius | [Root data](docs/root-data.md)                        |
+| Rational torus intersections and connected-centralizer transports      | [Torus matching](docs/torus-intersection.md)          |
 | Rational mixed classes and centralizer-component fusion                | [Mixed classes](docs/mixed-classes.md)                |
 | Standard-basis arithmetic, weighted C′ cells and character tables      | [Hecke algebras](docs/hecke.md)                       |
 | Standard-trace Schur elements                                          | [Schur elements](docs/hecke-schur.md)                 |
