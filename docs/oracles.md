@@ -2945,3 +2945,52 @@ The importer checks source digests and the complete case inventory. Generation
 is explicit; routine tests and both installed-fixture entry points use only the
 committed coefficients. See the [Hecke guide](hecke.md#bar-involution-and-kazhdanlusztig-basis)
 for normalization and runnable examples.
+
+## Kazhdan–Lusztig cells and preorders
+
+`hecke-cells.json` pins the same MIT reference revision and coefficient dependency
+as the weighted basis fixtures. Source digests cover `KL.jl`, `HeckeAlgebras.jl`,
+and the A/G₂ tables used by native equal-parameter cells. Fifteen weight cases
+use the same A₁/A₂/A₃/B₂/G₂/B₃ specifications as the C′ inventory. Each case
+contains every native left and right simple C′ product, the full three preorder
+matrices, their cell partitions and the literal native inversion permutation.
+
+The exporter calls native `Cpbasis(H)` on each product of standard-basis
+expansions. Left and right products are computed independently. Their exact
+nonzero supports give elementary edges; a separate Floyd–Warshall closure
+produces the oracle matrices and mutual-reachability partitions. For each
+equal-weight case, the left partition is independently checked against
+`left_cells(W)`.
+The pinned standalone cell API is equal-parameter; the unequal-weight oracle
+uses its exact weighted C′ arithmetic and the defining preorder construction.
+This distinction is retained by `nativeLeftCells` in each record.
+
+Native reduced words retain `elements(W)` order in the literal Cartan frame.
+Action vectors are sparse `[targetIndex, coefficient]` arrays, grouped first by
+source element and then by simple generator. Polynomials use the canonical
+single-variable Laurent schema: sorted integer exponent vectors and normalized
+rational strings, omitting zeros. Preorders have lower elements as rows and
+upper elements as columns, including reflexivity. Members and cells are sorted
+by native indices. Runtime comparisons identify words by root permutations,
+so their enumeration order can differ from the source.
+
+There are 268 native elements across the cases, 1,404 complete action vectors,
+48,984 polynomial coefficient slots including implicit zeros, and 25,512
+preorder entries. Source and fresh installed-package tests exercise each case
+in both standard and normalized ambient generators: 97,968 coefficient and
+51,024 preorder comparisons per run, plus the cell-quotient orders. Inversion
+exchanges left/right relations in every case. Independent regressions fix A₂
+orientation, A₃ tableau sizes, unequal B₂ changes and common-weight scaling,
+reordered roots, exact recomposition, laziness, immutability and a 64-element
+Boolean-lattice preorder. Before production, all 30 public oracle tests failed
+at the missing constructor while the fixture inventory passed.
+
+```sh
+julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/hecke-cells.jl > hecke-cells.txt
+npm run fixtures:hecke-cells -- --from hecke-cells.txt
+```
+
+Fixture generation is explicit. The importer checks provenance and the complete
+inventory; ordinary tests and both installed-fixture entry points run without
+Julia. The [Hecke guide](hecke.md#cells-and-preorders) documents the convention
+and gives an executable example.

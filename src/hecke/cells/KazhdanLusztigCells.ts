@@ -1,0 +1,218 @@
+import { allwords, type Word } from '../../coxeter/Coxeter.js';
+import type { KazhdanLusztigBasis } from '../KazhdanLusztigBasis.js';
+import { standardBasisWord } from '../StandardBasis.js';
+import { cprimeCoordinates } from './CellActions.js';
+import { CellPreorder } from './CellPreorder.js';
+import type {
+  KazhdanLusztigActionSide,
+  KazhdanLusztigCell,
+  KazhdanLusztigCellPartition,
+  KazhdanLusztigCellSide,
+  KazhdanLusztigCellsOptions,
+  KazhdanLusztigCellTerm,
+  KazhdanLusztigPreorder,
+} from './CellTypes.js';
+
+/**
+ * Exact left, right and two-sided cells for a positive weighted C-prime basis.
+ * x <=_L y means that C'_x is reachable from C'_y through nonzero coefficients
+ * of left multiplication by simple C-prime elements. Right and two-sided
+ * preorders use right multiplication and either side respectively. Cells are
+ * the mutual-reachability classes. All coefficient tests are symbolic.
+ */
+export class KazhdanLusztigCells {
+  /** Original weighted basis, its parent algebra and caller's Coxeter frame. */
+  readonly basis: KazhdanLusztigBasis;
+  /** Complete breadth-first group enumeration, with canonical reduced words and identity first. */
+  readonly words: readonly Word[];
+  readonly #indices = new Map<string, number>();
+  readonly #inverses: readonly number[];
+  readonly #left = new Map<string, readonly KazhdanLusztigCellTerm[]>();
+  readonly #right = new Map<string, readonly KazhdanLusztigCellTerm[]>();
+  readonly #relations = new Map<KazhdanLusztigCellSide, CellPreorder>();
+  readonly #partitions = new Map<KazhdanLusztigCellSide, KazhdanLusztigCellPartition>();
+
+  /**
+   * Enumerate the finite group using the existing allwords budget (default
+   * maximumElements=100000). Actions and cell relations are built on first access.
+   * @throws RangeError for an invalid budget or a group whose order exceeds it.
+   * @example
+   * const v = MultivariateLaurentPolynomial.variable('v');
+   * const H = new HeckeAlgebra(new Coxeter('A',2), v.pow(2));
+   * const cells = new KazhdanLusztigCells(new KazhdanLusztigBasis(H,[1,1]));
+   * [cells.leftCells.length, cells.rightCells.length, cells.twoSidedCells.length]; // [4,4,3]
+   */
+  constructor(basis: KazhdanLusztigBasis, options: KazhdanLusztigCellsOptions = {}) {
+    this.basis = basis;
+    this.words = Object.freeze(
+      allwords(basis.algebra.group, options.maximumElements).map((word) =>
+        standardBasisWord(basis.algebra.group, word),
+      ),
+    );
+    for (const [index, word] of this.words.entries()) {
+      this.#indices.set(word.join(','), index);
+    }
+    this.#inverses = Object.freeze(this.words.map((word) => this.#position([...word].reverse())));
+    Object.freeze(this);
+  }
+
+  #position(word: Word): number {
+    const reduced = standardBasisWord(this.basis.algebra.group, word);
+    const index = this.#indices.get(reduced.join(','));
+    if (index === undefined) {
+      throw new RangeError('The group element is absent from the complete cell enumeration');
+    }
+    return index;
+  }
+
+  #sorted(terms: readonly KazhdanLusztigCellTerm[]): readonly KazhdanLusztigCellTerm[] {
+    return Object.freeze(
+      [...terms].sort((a, b) => this.#position(a.word) - this.#position(b.word)),
+    );
+  }
+
+  /**
+   * C-prime coordinates of C'_s C'_w ('left') or C'_w C'_s ('right').
+   * Terms follow words order and omit exact zeros. The supplied word is reduced
+   * in W first. Coefficients belong to the same one-variable Laurent ring.
+   * @throws RangeError for an invalid generator, word or action side.
+   */
+  action(
+    side: KazhdanLusztigActionSide,
+    generator: number,
+    word: Word,
+  ): readonly KazhdanLusztigCellTerm[] {
+    if (
+      !Number.isSafeInteger(generator) ||
+      generator < 0 ||
+      generator >= this.basis.weights.length
+    ) {
+      throw new RangeError('A cell action requires a valid simple-generator index');
+    }
+    if (side !== 'left' && side !== 'right') {
+      throw new RangeError('A simple cell action must be left or right');
+    }
+    const index = this.#position(word);
+    const key = `${index}:${generator}`;
+    let cache = this.#left;
+    if (side === 'right') {
+      cache = this.#right;
+    }
+    const previous = cache.get(key);
+    if (previous !== undefined) {
+      return previous;
+    }
+
+    let result: readonly KazhdanLusztigCellTerm[];
+    if (side === 'left') {
+      result = cprimeCoordinates(
+        this.basis,
+        this.basis.basis([generator]).mul(this.basis.basis(this.words[index])),
+      );
+    } else {
+      // Inversion is a coefficient-linear anti-involution fixing C'_s and
+      // taking C'_w to C'_(w^-1); the right action reuses the exact left action.
+      result = this.action('left', generator, this.words[this.#inverses[index]]).map((term) =>
+        Object.freeze({
+          word: this.words[this.#inverses[this.#position(term.word)]],
+          coefficient: term.coefficient,
+        }),
+      );
+    }
+    result = this.#sorted(result);
+    cache.set(key, result);
+    return result;
+  }
+
+  #relation(side: KazhdanLusztigCellSide): CellPreorder {
+    const previous = this.#relations.get(side);
+    if (previous !== undefined) {
+      return previous;
+    }
+    if (side !== 'left' && side !== 'right' && side !== 'two-sided') {
+      throw new RangeError('A cell relation must be left, right or two-sided');
+    }
+    const graph = this.words.map((word) => {
+      const targets = new Set<number>();
+      for (const s of this.basis.algebra.group.rank) {
+        const sides: readonly KazhdanLusztigActionSide[] = ['left', 'right'];
+        for (const actionSide of sides) {
+          if (side === 'two-sided' || side === actionSide) {
+            for (const term of this.action(actionSide, s, word)) {
+              targets.add(this.#position(term.word));
+            }
+          }
+        }
+      }
+      return Object.freeze([...targets].sort((a, b) => a - b));
+    });
+    const relation = new CellPreorder(graph);
+    this.#relations.set(side, relation);
+    return relation;
+  }
+
+  #partition(side: KazhdanLusztigCellSide): KazhdanLusztigCellPartition {
+    let result = this.#partitions.get(side);
+    if (result === undefined) {
+      result = Object.freeze(
+        this.#relation(side).cells.map((part) =>
+          Object.freeze(part.map((index) => this.words[index])),
+        ),
+      );
+      this.#partitions.set(side, result);
+    }
+    return result;
+  }
+
+  /** Left cells, with members in words order and cells sorted by their least member. */
+  get leftCells(): KazhdanLusztigCellPartition {
+    return this.#partition('left');
+  }
+
+  /** Right cells in words order; inversion carries each left cell to a right cell. */
+  get rightCells(): KazhdanLusztigCellPartition {
+    return this.#partition('right');
+  }
+
+  /** Two-sided cells, the strongly connected components of both multiplication actions. */
+  get twoSidedCells(): KazhdanLusztigCellPartition {
+    return this.#partition('two-sided');
+  }
+
+  /**
+   * Test lower <=_side upper, including equality, reducing both group words first.
+   * The query caches reachability without requiring the full dense preorder matrix.
+   * @throws RangeError for an invalid word or cell side.
+   */
+  precedes(side: KazhdanLusztigCellSide, lower: Word, upper: Word): boolean {
+    const lowerIndex = this.#position(lower);
+    const upperIndex = this.#position(upper);
+    return this.#relation(side).precedes(lowerIndex, upperIndex);
+  }
+
+  /** Return the frozen cell containing the group element represented by word.
+   * @throws RangeError for an invalid word or cell side. */
+  cell(side: KazhdanLusztigCellSide, word: Word): KazhdanLusztigCell {
+    const index = this.#position(word);
+    const relation = this.#relation(side);
+    return this.#partition(side)[relation.cellIndices[index]];
+  }
+
+  /**
+   * Materialize the reflexive/transitive relation on all words: rows are lower,
+   * columns upper. The immutable matrix uses quadratic space in the group order.
+   * @throws RangeError for an invalid cell side.
+   */
+  preorder(side: KazhdanLusztigCellSide): KazhdanLusztigPreorder {
+    return this.#relation(side).matrix();
+  }
+
+  /**
+   * Partial order on the corresponding cell list, with lower cells as rows and
+   * upper cells as columns. Any representatives give the same comparison.
+   * @throws RangeError for an invalid cell side.
+   */
+  cellPreorder(side: KazhdanLusztigCellSide): KazhdanLusztigPreorder {
+    return this.#relation(side).quotient();
+  }
+}

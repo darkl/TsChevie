@@ -7,12 +7,20 @@ import * as hecke from 'tschevie/hecke';
 assert.equal(api.Coxeter, core.Coxeter);
 assert.equal(api.HeckeAlgebra, hecke.HeckeAlgebra);
 assert.equal(api.KazhdanLusztigBasis, hecke.KazhdanLusztigBasis);
+assert.equal(api.KazhdanLusztigCells, hecke.KazhdanLusztigCells);
 const heckeV = hecke.MultivariateLaurentPolynomial.variable('v');
 const weightedHecke = new hecke.HeckeAlgebra(new core.Coxeter('B', 2), [
   [heckeV.pow(2), -1],
   [heckeV.pow(4), -1],
 ]);
 const klBasis = new hecke.KazhdanLusztigBasis(weightedHecke, [1, 2]);
+const klCells = new hecke.KazhdanLusztigCells(klBasis);
+assert.deepEqual(
+  [klCells.leftCells.length, klCells.rightCells.length, klCells.twoSidedCells.length],
+  [6, 6, 5],
+);
+assert(klCells.precedes('left', [0], []));
+assert(!klCells.precedes('left', [], [0]));
 assert(klBasis.bar(klBasis.basis([1, 0, 1])).equals(klBasis.basis([1, 0, 1])));
 assert.deepEqual(klBasis.basis([0]).coefficient([0]).toCanonical(['v']), [[[-1], '1']]);
 assert.equal(api.HeckeElement, hecke.HeckeElement);

@@ -585,3 +585,29 @@ klBasis.weights.push(2);
 new (await import('tschevie')).KazhdanLusztigBasis(klParent, [1], { normalization: 'automatic' });
 // @ts-expect-error C-prime elements retain their exact algebra type.
 const klApproximation: number = klElement;
+
+const cellOptions: import('tschevie').KazhdanLusztigCellsOptions = { maximumElements: 8 };
+const cellData: import('tschevie/hecke').KazhdanLusztigCells = new (
+  await import('tschevie')
+).KazhdanLusztigCells(klBasis, cellOptions);
+const cellSide: import('tschevie').KazhdanLusztigCellSide = 'two-sided';
+const actionSide: import('tschevie/hecke').KazhdanLusztigActionSide = 'right';
+const cellPart: import('tschevie').KazhdanLusztigCell = cellData.cell(cellSide, []);
+const cellPartition: import('tschevie/hecke').KazhdanLusztigCellPartition = cellData.leftCells;
+const cellOrder: import('tschevie').KazhdanLusztigPreorder = cellData.cellPreorder(cellSide);
+const elementOrder: import('tschevie/hecke').KazhdanLusztigPreorder = cellData.preorder('left');
+const cellComparison: boolean = cellData.precedes('left', [0], []);
+const cellTerms: readonly import('tschevie').KazhdanLusztigCellTerm[] = cellData.action(
+  actionSide,
+  0,
+  [],
+);
+const cellCoefficient: import('tschevie').MultivariateLaurentPolynomial = cellTerms[0].coefficient;
+// @ts-expect-error Cells retain immutable reduced words.
+cellPart[0].push(0);
+// @ts-expect-error Preorder matrices are immutable.
+cellOrder[0][0] = false;
+// @ts-expect-error A simple action has one multiplication side.
+cellData.action('two-sided', 0, []);
+// @ts-expect-error C-prime coefficients retain their exact Laurent type.
+const approximateCellCoefficient: number = cellTerms[0].coefficient;

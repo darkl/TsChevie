@@ -74,3 +74,8 @@ Weighted Hecke bar and Kazhdan--Lusztig C-prime conventions and exact oracles
 also follow Chevie.jl src/KL.jl and src/HeckeAlgebras.jl under the same MIT
 license, retaining the credits to Andrew Mathas for the original basis work
 and Francois Digne and Jean Michel for unequal-parameter algorithms.
+
+Cell oracle actions use the same MIT Chevie.jl KL.jl and HeckeAlgebras.jl.
+Native equal-parameter cell controls additionally use src/tbl/weyla.jl,
+retaining Jean Michel & Goetz Pfeiffer (C) 1994--2001, and src/tbl/weylg2.jl,
+attributed to Meinolf Geck and Jean Michel, under LICENSES/Chevie.jl.txt.

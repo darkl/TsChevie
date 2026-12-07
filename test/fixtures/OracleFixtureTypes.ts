@@ -2807,6 +2807,37 @@ export type HarishChandraTwistedDFixture = {
   sourceFiles: Array<{ path: string; sha256: string }>;
 };
 
+export type HeckeCellsFixture = {
+  cases: Array<{
+    basisWords: Array<Array<number>>;
+    cartan: Array<Array<number>>;
+    family: 'A' | 'B' | 'G';
+    inverseIndices: Array<number>;
+    leftActions: Array<Array<Array<[number, Array<[Array<number>, string]>]>>>;
+    leftCells: Array<Array<number>>;
+    leftPreorder: Array<Array<boolean>>;
+    mode: 'standard';
+    name: string;
+    nativeLeftCells: Array<Array<number>>;
+    parameters: Array<Array<Array<[Array<number>, string]>>>;
+    rank: number;
+    rightActions: Array<Array<Array<[number, Array<[Array<number>, string]>]>>>;
+    rightCells: Array<Array<number>>;
+    rightPreorder: Array<Array<boolean>>;
+    twoSidedCells: Array<Array<number>>;
+    twoSidedPreorder: Array<Array<boolean>>;
+    variable: string;
+    weights: Array<number>;
+  }>;
+  coefficientDependency: { project: string; sha256: string; version: string };
+  coefficientSchema: string;
+  conventions: string;
+  generator: string;
+  schema: 'chevie-hecke-cells-v1';
+  source: { license: string; notice: string; project: string; revision: string; url: string };
+  sourceFiles: Array<{ path: string; sha256: string }>;
+};
+
 export type HeckeKlBasisFixture = {
   cases: Array<{
     barStandard: Array<Array<[number, Array<[Array<number>, string]>]>>;
@@ -11417,6 +11448,7 @@ export interface OracleFixtureMap {
   'harish-chandra-d.json': HarishChandraDFixture;
   'harish-chandra-triality.json': HarishChandraTrialityFixture;
   'harish-chandra-twisted-d.json': HarishChandraTwistedDFixture;
+  'hecke-cells.json': HeckeCellsFixture;
   'hecke-kl-basis.json': HeckeKlBasisFixture;
   'hecke-standard-basis.json': HeckeStandardBasisFixture;
   'icc-a.json': IccAFixture;

@@ -13,7 +13,7 @@ constructions and shared dimension/torus helpers. `TwistedRootData.ts` equips
 those data with graph and full ambient Frobenius actions. Discovery retains
 registry insertion order: split names first, followed by twisted names.
 
-## Hecke algebra and C′ basis
+## Hecke algebra, C′ basis and cells
 
 `hecke/HeckeAlgebra.ts` validates quadratic-root parameters in the actual
 Coxeter frame. `HeckeElement.ts` supplies immutable sparse algebra operations.
@@ -26,6 +26,11 @@ handles normalized Laurent coefficients. `HeckeBar.ts` computes semilinear bar
 images independently of `KazhdanLusztigBasis.ts`, whose descending triangular
 corrections reuse the same standard multiplication kernel. Both computations
 cache only the supports they encounter.
+`hecke/cells` groups the finite cell computations: `CellActions.ts` converts
+simple products to exact C′ coordinates, `CellPreorder.ts` supplies iterative
+strongly connected components and reachability, and `KazhdanLusztigCells.ts`
+keeps enumeration, inversion and immutable public indices together.
+`CellTypes.ts` distinguishes C′ action coefficients from standard-basis terms.
 The exact named-variable coefficient ring lives in
 `algebra/MultivariateLaurentPolynomial.ts`; it uses the existing rational type.
 

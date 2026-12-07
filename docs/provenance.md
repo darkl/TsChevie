@@ -656,3 +656,17 @@ Andrew Mathas for the original basis work and François Digne and Jean Michel
 for unequal-parameter algorithms. Formal upstream notices accompany the
 exporter and [MIT notice](../LICENSES/Chevie.jl.txt). See the
 [exact inventory](oracles.md#kazhdanlusztig-c-prime-and-bar).
+
+## Kazhdan–Lusztig cells
+
+The cell implementation independently combines exact C′ triangular substitution,
+the inversion anti-involution, strongly connected components and reachability.
+It reuses the existing weighted basis and standard multiplication. Exact native
+C′ generator products and equal-parameter `left_cells` controls come from the
+same pinned MIT Chevie.jl source; file digests and the coefficient dependency
+are recorded in `hecke-cells.json`. The direct equal-parameter controls also
+use `src/tbl/weyla.jl` (Jean Michel & Goetz Pfeiffer, 1994–2001) and
+`src/tbl/weylg2.jl` (Meinolf Geck and Jean Michel). Their notices remain in
+[NOTICE](../NOTICE) under [the Chevie.jl MIT license](../LICENSES/Chevie.jl.txt).
+See the [oracle methodology](oracles.md#kazhdanlusztig-cells-and-preorders) for
+the separate equal and unequal reference paths.

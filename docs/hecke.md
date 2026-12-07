@@ -4,7 +4,8 @@
 crystallographic group supported by `Coxeter`. Its coefficients are rational
 multivariate Laurent polynomials, so independent unequal parameters remain
 symbolic. `KazhdanLusztigBasis` supplies the bar involution and C′ basis for
-an explicit compatible one-variable weight function. Import from `tschevie`
+an explicit compatible one-variable weight function. `KazhdanLusztigCells` adds
+left, right and two-sided cells and their preorders. Import from `tschevie`
 or `tschevie/hecke`.
 
 ## Quadratic and braid conventions
@@ -222,6 +223,89 @@ basis construction. The algorithm visits requested supports and works uniformly 
 Weights and total exponents must remain safe integers; coefficients themselves
 use arbitrary-precision rational arithmetic.
 
+## Cells and preorders
+
+`new KazhdanLusztigCells(C)` uses an existing weighted C′ basis. For a simple
+reflection s, a nonzero coefficient of C′\_x in C′\_s C′\_y gives x ≤_L y.
+Reflexive/transitive closure gives the left preorder. Right multiplication
+C′\_y C′\_s defines ≤_R; either side defines ≤_LR. Coefficients are tested as
+exact Laurent polynomials, retaining every nonzero symbolic coefficient.
+
+Cells are the mutual-reachability classes for the chosen preorder. Thus the
+elementary directed edge is **y → x**, and matrices have **lower elements as
+rows, upper elements as columns**. The identity is above the longest element
+in this convention.
+
+```js
+import {
+  Coxeter,
+  HeckeAlgebra,
+  KazhdanLusztigBasis,
+  KazhdanLusztigCells,
+  MultivariateLaurentPolynomial as P,
+} from 'tschevie';
+
+const v = P.variable('v');
+const H = new HeckeAlgebra(new Coxeter('A', 2), v.pow(2));
+const cells = new KazhdanLusztigCells(new KazhdanLusztigBasis(H, [1, 1]));
+console.log(cells.leftCells.length, cells.rightCells.length, cells.twoSidedCells.length);
+console.log(JSON.stringify(cells.cell('left', [0])));
+console.log(JSON.stringify(cells.cell('right', [0])));
+console.log(cells.precedes('left', [0], []), cells.precedes('left', [], [0]));
+console.log(JSON.stringify(cells.cellPreorder('two-sided')));
+```
+
+```text
+4 4 3
+[[0],[1,0]]
+[[0],[0,1]]
+true false
+[[true,false,false],[true,true,false],[true,true,true]]
+```
+
+`words` is a complete breadth-first enumeration with identity first and
+canonical reduced words. `leftCells`, `rightCells` and `twoSidedCells` contain
+frozen arrays of those words. Members follow `words` order; cells are sorted
+by their least member. `cell(side, word)` selects the cell of a group element,
+reducing the supplied word first.
+
+`precedes(side, lower, upper)` queries the element preorder.
+`preorder(side)` materializes its immutable matrix indexed by `words`.
+`cellPreorder(side)` gives the induced partial order indexed by the corresponding
+cell list; any members of the two cells give the same comparison. The dense
+element matrix needs quadratic space in the group order. Reachability queries
+and the quotient order can be used independently of that dense output.
+
+`action('left', s, word)` and `action('right', s, word)` return the exact
+C′ coordinates of a simple product. Each term is `{ word, coefficient }`,
+ordered by `words`, with zero terms omitted. These coefficients multiply C′
+elements. Recompose them with `C.basis(term.word).scale(term.coefficient)`
+and sum in the original parent. The standard and normalized generator
+realizations give identical C′ action coefficients and cell relations.
+
+The constructor enumerates the full finite group, with `maximumElements`
+defaulting to 100000 as in `allwords`. Supply an explicit budget as the second
+argument. An invalid budget or larger group raises `RangeError` before C′
+arithmetic. Actions and relations are computed on first access. Invalid group
+words, generators or sides also raise `RangeError`.
+
+### Exact construction
+
+Simple products reuse standard-basis multiplication. Triangular substitution
+recovers their C′ coordinates: remove a longest remaining standard term using
+the Laurent-unit leading coefficient of C′\_w, then continue on shorter supports.
+The coefficient-linear anti-involution w → w⁻¹ fixes C′\_s, so right actions
+reuse left actions by inversion. This exchanges left/right preorders and
+preserves the two-sided relation.
+
+Strongly connected components of the action graph give the cells; a shared
+iterative graph kernel supplies all three relations. Reachability is cached
+per upper element, and dense matrices are built only on request. The algorithm
+uses the supplied weights and Coxeter frame uniformly across finite families.
+The [cell oracle inventory](oracles.md#kazhdanlusztig-cells-and-preorders)
+records native exact actions, equal-parameter cell controls and unequal-weight
+comparisons.
+
 ## Multiplication and verification
 
 The shared kernel multiplies by a simple generator on the right. An ascent gives
@@ -239,13 +323,14 @@ relations, associativity, group-algebra and zero/nil specializations,
 transported unequal parameters and short E₈ calculations. Routine tests and
 installed consumers read committed exact fixtures without Julia.
 
-| Capability                | Scope                                                                                                                                                                              |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Standard-basis arithmetic | All current finite crystallographic Coxeter inputs, including reducible and trivial groups                                                                                         |
-| Parameters                | Exact ordered root pairs, independent variables, rational/Laurent coefficients and singular specializations                                                                        |
-| Reference comparisons     | 1,479 stored products and 50 written-word products across ten pinned cases                                                                                                         |
-| Bar and C′ basis          | All current finite crystallographic inputs with compatible positive integral one-variable weights; complete exact C′ and bar fixtures for A₁/A₂/A₃/B₂/G₂/B₃ in both normalizations |
-| Further layers            | Cells, character tables, Schur elements, general basis inversion, cyclotomic coefficient extensions, complex reflection groups and infinite or noncrystallographic Coxeter inputs  |
+| Capability                | Scope                                                                                                                                                                                                                           |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Standard-basis arithmetic | All current finite crystallographic Coxeter inputs, including reducible and trivial groups                                                                                                                                      |
+| Parameters                | Exact ordered root pairs, independent variables, rational/Laurent coefficients and singular specializations                                                                                                                     |
+| Reference comparisons     | 1,479 stored products and 50 written-word products across ten pinned cases                                                                                                                                                      |
+| Bar and C′ basis          | All current finite crystallographic inputs with compatible positive integral one-variable weights; complete exact C′ and bar fixtures for A₁/A₂/A₃/B₂/G₂/B₃ in both normalizations                                              |
+| Cells and preorders       | Left, right and two-sided cells for compatible positive one-variable weights, with an explicit finite enumeration budget; exact simple C′ actions and element/cell preorders                                                    |
+| Further layers            | Cell representations and characters, W-graphs, Hecke character tables, Schur elements, general basis inversion, cyclotomic coefficient extensions, complex reflection groups and infinite or noncrystallographic Coxeter inputs |
 
 The [C′ and bar oracle inventory](oracles.md#kazhdanlusztig-c-prime-and-bar)
 compares every stored coefficient, including implicit zeros, against native

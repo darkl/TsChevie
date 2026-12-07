@@ -11,7 +11,7 @@ ten complete exact representatives across split/unitary A, B/C and split/twisted
 with central-isogeny metadata controls. All ten agree with the reference; these
 were missing oracle fixtures rather than missing algorithms.
 
-## Hecke arithmetic and C′ basis
+## Hecke arithmetic, C′ basis and cells
 
 `HeckeAlgebra` and `HeckeElement` provide exact standard-basis multiplication
 for all finite crystallographic `Coxeter` inputs. Ordered quadratic-root pairs
@@ -26,7 +26,15 @@ explicit positive integral one-variable weights compatible with the odd braid
 edges. Both standard `(v^(2L),-1)` and normalized `(v^L,-v^(-L))` parameter
 pairs are supported. Complete C′/bar coefficient oracles cover A₁/A₂/A₃ and
 B₂/G₂/B₃, with equal and unequal weights, including weight-wall regressions.
-Cells, character tables and general basis inversion are further layers.
+`KazhdanLusztigCells` computes left, right and two-sided cells and their exact
+preorders, uniformly across these positive-weight finite Coxeter inputs.
+Complete generator-action and preorder oracles cover 15 weight cases across
+A₁/A₂/A₃/B₂/G₂/B₃ in both realizations. Equal-parameter partitions additionally
+match native `left_cells`; unequal partitions use the pinned native C′ products.
+Independent controls include inversion, A₃ tableau sizes and a 64-element
+commuting product. The complete enumeration uses the existing configurable
+`allwords` budget. Cell representations, W-graphs, Hecke character tables and
+general basis inversion are further layers.
 
 ## Full Deligne–Lusztig class functions
 
@@ -815,7 +823,7 @@ describes the separate live Julia jobs, saved-output consumers and source pins.
 | ICC matrices                     | Characteristic-two order-two D, including kernel-preserving D₄ half-spin; remaining families and twists beyond the supported A/B/C/D and torus cases; other coupled central quotients and factor-permuting Frobenius beyond twisted D₂. Character, class and value coverage is tracked separately |
 | Arithmetic and group models      | Multiradical field arithmetic; representations for noncrystallographic and affine groups; general nonintegral symmetrizations for Suzuki/Ree `2B2`, `2G2`, `2F4` and general `2I2`; the separate integral Ree F₄ isogeny is covered above                                                         |
 | Root data and Frobenius          | Fundamental groups as permutations of the extended Dynkin diagram, minuscule-weight metadata, subtorus complements, centralizers, arbitrary finite-field specializations and downstream Frobenius dispatch                                                                                        |
-| Further computations             | Character and Hecke character tables, KL cells, arbitrary reflection subgroups and complex reflection groups                                                                                                                                                                                      |
+| Further computations             | Character and Hecke character tables, cell representations and W-graphs, arbitrary reflection subgroups and complex reflection groups                                                                                                                                                             |
 
 The [class metadata matrix](unipotent-data.md#coverage-matrix) tracks
 `UnipotentClasses`, `UnipotentCharacters` and `ICCTable` separately by form,
