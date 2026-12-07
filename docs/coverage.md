@@ -81,6 +81,16 @@ whose determinant product has no rational Laurent square root require a
 coefficient extension, represented here by independent squared variables.
 See the [G₂ guide](hecke.md#g₂-character-tables).
 
+F₄ character tables retain all 25 native rows and class columns in the paired
+long,long,short,short frame. Fourteen exact tables compare 8,750 entries and
+13,539 terms, including independent unsquared parameters, general ordered
+roots, normalized/rational roots, polynomial inputs, four zero-root boundaries,
+the all-zero specialization, repeated roots and the group table. Nine rows
+also satisfy separate polynomial matrix checks for all quadratic/braid
+relations. Paired-frame transport, exact ordinary orthogonality, homogeneous
+scaling and lazy immutable matrices are checked. These traces use the existing
+rational coefficient ring without a splitting extension. See the [F₄ guide](hecke-f4.md).
+
 `schurElements(H)` and the aligned character-table Schur methods use the
 standard symmetrizing trace `tau(T_w)=delta(w,1)`. Type A uses the quantum-hook
 product; B/C uses generalized hooks of its bipartition and the sorted union of

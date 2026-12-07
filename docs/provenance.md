@@ -790,3 +790,20 @@ null sentinels are retained separately from their verified exact zeros.
 [Trace checks](oracles.md#g₂-schur-elements) reuse unchanged labeled character
 oracles at identical parameters and roots. The exporter records all three
 source hashes and its exact coefficient dependency; routine tests need no Julia.
+
+## F₄ Hecke character tables
+
+Native character polynomials, degree/b-invariant/prime labels and very-good
+class words follow MIT Chevie.jl
+[`src/tbl/weylf4.jl`](https://github.com/darkl/Chevie.jl/blob/a0a6890387c924be4e12cf6857c9ede87456be10/src/tbl/weylf4.jl),
+attributed to Meinolf Geck and Jean Michel, retaining Copyright (C) 1994-2012
+The Chevie Team and Copyright (c) 2025 Jean Michel and contributors.
+The existing [MIT license](../LICENSES/Chevie.jl.txt) and [notice](../NOTICE) apply.
+
+The source compiler pools the normalized native polynomials; the runtime
+homogenizes them using the column adjustment in `src/tbl/util.jl` before
+substitution. The separate polynomial matrix controls follow the same file's
+two-parameter representation data. Native table fixtures and generalized
+polynomial specializations are distinguished in the [oracle inventory](oracles.md#f₄-hecke-character-tables).
+Routine tests read committed exact fixtures, and runtime imports use generated
+polynomial constants.

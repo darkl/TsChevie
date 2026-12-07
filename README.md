@@ -109,8 +109,9 @@ Q
 
 The outputs are the identity coefficient of T₀², a minimal-class-word trace,
 and the Schur element of the `1.1` character in canonical coefficient form.
-The [Hecke](docs/hecke.md) and [Schur](docs/hecke-schur.md) guides explain the
-labels, ordered-root ratios and standard trace.
+The [Hecke](docs/hecke.md), [F₄ character](docs/hecke-f4.md), and
+[Schur](docs/hecke-schur.md) guides explain labels, ordered roots and the
+standard trace.
 
 ## Capabilities and examples
 

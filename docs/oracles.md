@@ -3351,3 +3351,43 @@ npm run fixtures:hecke-g2-schur -- --from hecke-g2-schur.ndjson
 The importer validates the source header and complete inventory. The
 [Schur guide](hecke-schur.md#g₂-root-choices-and-dihedral-products) documents
 the unnormalized root hint r and its Schur normalization r/(bd).
+
+## F₄ Hecke character tables
+
+`hecke-f4-characters.json` stores 14 complete 25-by-25 tables: 8,750 entries
+and 13,539 nonzero exact terms. Common metadata records all native labels,
+degree/b-invariant/prime parameters, class orders, very-good class words,
+centralizers and sizes. Three source hashes, the pinned MIT revision and
+PuiseuxPolynomials version/hash bind the output to the same reference used
+by the other Hecke fixtures. Every coefficient uses
+`chevie-exact-multivariate-laurent-v1`, including negative Laurent exponents.
+
+Eight cases call the native character table directly. Six specialize the
+native four-root polynomial: one nonmonomial input, each of the four roots
+set to zero, and all roots zero. The exporter verifies separate homogeneity
+and nonnegative four-root powers before these substitutions. This preserves
+the polynomial trace when the native ratio calculation would divide by zero.
+The repeated-root and group cases are direct native outputs.
+
+The runtime compiles the normalized unequal-parameter table into a pool of
+356 polynomials with 765 terms and a native row/column index matrix. Other
+fixtures check the homogeneous lift at general roots and exact specializations.
+Separate polynomial models certify the four linear, four inflated A₂ and
+one degree-four character, including every quadratic/braid relation and
+class-word trace. Group orthogonality, paired-root transport, scaling and
+frozen lazy caches supplement full coefficient comparisons.
+
+Before production edits, the inventory passed and all 21 new behavior checks
+failed for the missing F₄ provider. Routine tests and installed consumers use
+committed coefficients and never start Julia. Explicit regeneration is:
+
+```sh
+julia --project=ORACLE_ENV scripts/oracles/hecke-f4-characters.jl > hecke-f4-characters.ndjson
+npm run fixtures:hecke-f4-characters -- --from hecke-f4-characters.ndjson
+npm run data:hecke-f4-characters
+```
+
+The importer checks source hashes, labels and the complete inventory. The
+source compiler validates every exponent against the class word's long/short
+degrees and emits formatted, browser-compatible constants. The [F₄ guide](hecke-f4.md)
+explains normalization and the coefficient domain.

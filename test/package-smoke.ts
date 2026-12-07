@@ -56,6 +56,30 @@ assert.deepEqual(g2Characters.columnParameters[2], {
   order: 2,
 });
 
+const f4Long = hecke.MultivariateLaurentPolynomial.variable('u');
+const f4Short = hecke.MultivariateLaurentPolynomial.variable('v');
+const f4Table = api.heckeCharacterTable(
+  new hecke.HeckeAlgebra(new core.Coxeter('F', 4), [
+    [f4Long, -1],
+    [f4Long, -1],
+    [f4Short, -1],
+    [f4Short, -1],
+  ]),
+);
+assert.equal(f4Table.family, 'F4');
+assert.equal(f4Table.rowLabels[4], "\\phi_{2,4}''");
+assert.deepEqual(f4Table.value(4, 11).toCanonical(['u', 'v']), [[[1, 0], '2']]);
+assert.deepEqual(f4Table.value(4, 16).toCanonical(['u', 'v']), [
+  [[0, 0], '-1'],
+  [[0, 1], '1'],
+]);
+assert.deepEqual(f4Table.columnParameters[16], {
+  family: 'F4',
+  kind: 'class',
+  name: '\\tilde A_1',
+  order: 2,
+});
+
 const heckeV = hecke.MultivariateLaurentPolynomial.variable('v');
 const weightedHecke = new hecke.HeckeAlgebra(new core.Coxeter('B', 2), [
   [heckeV.pow(2), -1],

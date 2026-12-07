@@ -33,6 +33,7 @@
     "docs/harish-chandra.md",
     "docs/deligne-lusztig.md",
     "docs/hecke.md",
+    "docs/hecke-f4.md",
     "docs/hecke-schur.md",
     "docs/source-layout.md"
   ],
@@ -168,7 +169,9 @@
     "fixtures:hecke-b-schur": "node scripts/generate-hecke-b-schur-fixtures.ts",
     "fixtures:hecke-schur": "node scripts/generate-hecke-schur-fixtures.ts",
     "fixtures:hecke-g2-characters": "node scripts/generate-hecke-g2-character-fixtures.ts",
-    "fixtures:hecke-g2-schur": "node scripts/generate-hecke-g2-schur-fixtures.ts"
+    "fixtures:hecke-g2-schur": "node scripts/generate-hecke-g2-schur-fixtures.ts",
+    "fixtures:hecke-f4-characters": "node scripts/generate-hecke-f4-character-fixtures.ts",
+    "data:hecke-f4-characters": "node scripts/generate-hecke-f4-character-data.ts"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

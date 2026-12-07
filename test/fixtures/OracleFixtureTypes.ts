@@ -2838,6 +2838,35 @@ export type HeckeCellsFixture = {
   sourceFiles: Array<{ path: string; sha256: string }>;
 };
 
+export type HeckeF4CharactersFixture = {
+  cartan: Array<Array<number>>;
+  cases: Array<{
+    construction: string;
+    name: string;
+    parameters: Array<Array<Array<[Array<number>, string]>>>;
+    values: Array<Array<Array<[Array<number>, string]>>>;
+    variables: Array<string>;
+  }>;
+  centralizers: Array<string>;
+  classOrders: Array<number>;
+  classSizes: Array<string>;
+  classWords: Array<Array<number>>;
+  coefficientDependency: { project: string; sha256: string; version: string };
+  coefficientSchema: string;
+  columnLabels: Array<string>;
+  conventions: string;
+  family: 'F4';
+  generator: string;
+  groupValues: Array<Array<string>>;
+  order: string;
+  rank: number;
+  rowLabels: Array<string>;
+  rowParameters: Array<Array<number>>;
+  schema: 'chevie-hecke-f4-characters-v1';
+  source: { license: string; notice: string; project: string; revision: string; url: string };
+  sourceFiles: Array<{ path: string; sha256: string }>;
+};
+
 export type HeckeG2CharactersFixture = {
   cases: Array<{
     cartan: Array<Array<number>>;
@@ -11679,6 +11708,7 @@ export interface OracleFixtureMap {
   'harish-chandra-triality.json': HarishChandraTrialityFixture;
   'harish-chandra-twisted-d.json': HarishChandraTwistedDFixture;
   'hecke-cells.json': HeckeCellsFixture;
+  'hecke-f4-characters.json': HeckeF4CharactersFixture;
   'hecke-g2-characters.json': HeckeG2CharactersFixture;
   'hecke-g2-schur.json': HeckeG2SchurFixture;
   'hecke-kl-basis.json': HeckeKlBasisFixture;

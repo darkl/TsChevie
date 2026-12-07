@@ -1,0 +1,84 @@
+# F₄ Hecke character tables
+
+`heckeCharacterTable(H)` computes the 25 generic F₄ characters on the native
+25 class-word lifts. Long and short simple reflections have independent exact
+parameters. The table retains CHEVIE's degree/b-invariant/prime labels and the
+caller's paired root frame.
+
+```js
+import { Coxeter } from 'tschevie/coxeter';
+import {
+  HeckeAlgebra,
+  heckeCharacterTable,
+  MultivariateLaurentPolynomial as P,
+} from 'tschevie/hecke';
+
+const u = P.variable('u');
+const v = P.variable('v');
+const H = new HeckeAlgebra(new Coxeter('F', 4), [
+  [u, -1],
+  [u, -1],
+  [v, -1],
+  [v, -1],
+]);
+const table = heckeCharacterTable(H);
+console.log(table.rowLabels[4]);
+console.log(JSON.stringify(table.value(4, 11).toCanonical(['u', 'v'])));
+console.log(JSON.stringify(table.value(4, 16).toCanonical(['u', 'v'])));
+```
+
+```text
+\phi_{2,4}''
+[[[1,0],"2"]]
+[[[0,0],"-1"],[[0,1],"1"]]
+```
+
+These columns are the long and short reflections. The degree-two character
+has traces 2u and v−1; its partner `phi_(2,4)'` has traces u−1 and 2v.
+The native row parameters distinguish their prime indices 2 and 1.
+`HeckeF4CharacterParameter` and `HeckeF4ClassParameter` expose those labels
+and class orders through the root and `tschevie/hecke` entry points.
+
+## Ordered roots and exact coefficients
+
+In the default frame, generators 0,1 are long and 2,3 are short. Use the same
+ordered pair within each class: `(T_s-a)(T_s-b)=0` on long reflections and
+`(T_s-c)(T_s-d)=0` on short ones. The default pairs are `(q,-1)`.
+Paired Cartan reorderings transport parameters and class words together.
+
+F₄ traces are polynomials in a,b,c,d with rational coefficients, so independent
+unsquared u,v above already lie in the existing coefficient ring. These
+characters require no square-root extension. `rootProduct` retains its
+G₂ meaning; F₄ uses its polynomial convention directly.
+
+For a class word with L long and S short generators, CHEVIE normalizes to
+U=−a/b,V=−c/d and multiplies the column by (−b)ᴸ(−d)ˢ. The runtime expands each
+normalized term kUⁱVʲ into
+
+```text
+k (−1)^(L+S+i+j) a^i b^(L−i) c^j d^(S−j).
+```
+
+The checked bounds i≤L and j≤S make this a polynomial identity. Evaluation
+therefore supports zero, repeated and nonmonomial quadratic roots exactly.
+At singular parameters the rows are the specialized generic characters.
+
+`classWords` records the exact zero-based T-lifts for the columns. Another
+word in the same Weyl conjugacy class can have a different Hecke trace;
+use the supplied lifts when interpreting the table. Values and their rows
+are frozen and cached, and metadata construction evaluates no traces.
+
+## Coverage and verification
+
+| Operation                     | F₄ scope                                                                       |
+| ----------------------------- | ------------------------------------------------------------------------------ |
+| Character metadata and values | All 25 rows and 25 native class columns; arbitrary exact ordered roots         |
+| Root-frame transport          | Paired Cartan permutations, retaining long/short labels and generator indices  |
+| Group specialization          | Ordinary F₄ table at every pair `(1,-1)`, including exact orthogonality        |
+| Schur elements                | Coverage gap; current families are listed in the [Schur guide](hecke-schur.md) |
+
+Fourteen [exact oracle cases](oracles.md#f₄-hecke-character-tables) compare every
+coefficient, including zeros and Laurent powers. Separate polynomial matrices
+check nine rows and all quadratic/braid relations. The [coverage inventory](coverage.md)
+records the cases and the [provenance guide](provenance.md#f₄-hecke-character-tables)
+records the MIT source and notices.

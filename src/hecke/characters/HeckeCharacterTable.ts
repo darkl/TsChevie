@@ -13,12 +13,14 @@ import { typeACharacterProvider } from './TypeACharacterProvider.js';
 import { typeBCharacterProvider } from './TypeBCharacterProvider.js';
 import { typeDCharacterProvider } from './TypeDCharacterProvider.js';
 import { g2CharacterProvider } from './G2CharacterProvider.js';
+import { f4CharacterProvider } from './f4/F4CharacterProvider.js';
 
 const providers: readonly HeckeCharacterProviderFactory[] = [
   typeACharacterProvider,
   typeBCharacterProvider,
   typeDCharacterProvider,
   g2CharacterProvider,
+  f4CharacterProvider,
 ];
 
 function providerFor(
@@ -32,7 +34,7 @@ function providerFor(
     }
   }
   throw new RangeError(
-    'Hecke character tables currently support one type-A, type-B/C, type-D or G2 component, or the trivial group',
+    'Hecke character tables currently support one type-A, type-B/C, type-D, G2 or F4 component, or the trivial group',
   );
 }
 
@@ -41,7 +43,9 @@ function providerFor(
  * Type A uses partitions of rank + 1; B/C uses ordered bipartitions of rank.
  * Type D uses unordered bipartitions with indices on split characters/classes.
  * G2 uses native degree/b-invariant labels and paired-root class names, with
- * an exact root-product choice for its two-dimensional characters.
+ * an exact root-product choice for its two-dimensional characters. F4 uses
+ * native degree/b-invariant/prime labels and polynomial traces in independent
+ * long/short ordered root pairs, without a splitting extension.
  * All retain the native CHEVIE row and minimal-class-word ordering in the
  * caller's generator frame. Ordered roots (a,b) mean (T_s-a)(T_s-b)=0;
  * their default is (q,-1). In type A the one-row character sends T_s to a,
@@ -60,9 +64,9 @@ export class HeckeCharacterTable {
   readonly rowParameters: readonly HeckeCharacterParameter[];
   /** Family-tagged conjugacy-class labels, parallel to the columns of values. */
   readonly columnParameters: readonly HeckeCharacterParameter[];
-  /** Native character labels: partitions, bipartitions, D split +/- labels or G2 degree/b-invariant names. */
+  /** Native character labels: partitions, bipartitions, D split +/- labels or exceptional degree/b-invariant names. */
   readonly rowLabels: readonly string[];
-  /** Native class labels, identity first; D split pairs and the two G2 reflection classes remain distinct. */
+  /** Native class labels, identity first; D split pairs and the long/short reflection classes remain distinct. */
   readonly columnLabels: readonly string[];
   /** Minimal zero-based words in the caller's simple-generator indices. */
   readonly classWords: readonly Word[];
@@ -122,8 +126,9 @@ export class HeckeCharacterTable {
    * as well to retain the native two-dimensional labels.
    * The frozen vector reuses cached single-row results, independently of the
    * character matrix. Nonsemisimple specializations can give exact zero entries.
-   * @throws RangeError for a zero/nonmonomial quadratic root, or an invalid
-   * or unavailable G2 splitting-ring root.
+   * Available for A/B/C/D/G2; F4 has a separate Schur coverage gap.
+   * @throws RangeError for an unsupported Schur family, zero/nonmonomial
+   * quadratic root, or an invalid/unavailable G2 splitting-ring root.
    */
   get schurElements(): HeckeSchurElements {
     return this.#provider.schurElements();
@@ -135,7 +140,7 @@ export class HeckeCharacterTable {
    * is cached and reused by schurElements, with the same ordered-root normalization.
    * @param row Safe integer indexing rowParameters and rowLabels.
    * Linear G2 rows can be computed before a two-dimensional splitting root is needed.
-   * @throws RangeError for an invalid row, zero/nonmonomial quadratic root,
+   * @throws RangeError for an invalid row, unsupported Schur family, zero/nonmonomial quadratic root,
    * or an invalid/unavailable two-dimensional G2 root.
    * @example new HeckeCharacterTable(new HeckeAlgebra(new Coxeter('A',1))).schurElement(0).toCanonical(['q']); // [[[-1],"1"],[[0],"1"]]
    */
@@ -170,7 +175,8 @@ export class HeckeCharacterTable {
 /**
  * Construct the exact generic character table at the algebra's ordered roots.
  * Type A uses partitions; B/C and D use bipartitions with D split indices.
- * G2 uses native exceptional labels and an exact root-product choice. classWords are minimal
+ * G2 and F4 use native exceptional labels. G2 needs its exact root-product
+ * choice; F4 traces are polynomials in the ordered roots. classWords are minimal
  * T-lifts in the supplied frame. Setting every root pair to (1,-1) gives the
  * ordinary group character table. Construction prepares frozen metadata;
  * traces and Schur elements are computed independently on demand.
@@ -181,6 +187,7 @@ export class HeckeCharacterTable {
  * @example heckeCharacterTable(new HeckeAlgebra(new Coxeter('B',2))).rowLabels; // ["11.","1.1",".11","2.",".2"]
  * @example heckeCharacterTable(new HeckeAlgebra(new Coxeter('D',4))).rowLabels.slice(0,2); // ["11+","11-"]
  * @example heckeCharacterTable(new HeckeAlgebra(new Coxeter('G',2))).value(4,3).toCanonical(['q']); // [[[1],"1"]]
+ * @example heckeCharacterTable(new HeckeAlgebra(new Coxeter('F',4),1)).values[0].length; // 25
  */
 export function heckeCharacterTable(
   algebra: HeckeAlgebra,

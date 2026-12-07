@@ -59,6 +59,11 @@ applies the index-two trace factor, retaining a full element on each split row.
 `G2CharacterValues.ts`'s rotation traces and `G2SchurElements.ts`'s standard-trace
 products. The same lazy row/vector cache serves all Schur providers.
 Independent parameter coordinates use the existing rational Laurent ring.
+The cohesive `characters/f4/` modules separate provider/frame transport,
+native metadata, pooled normalized polynomials and homogeneous evaluation.
+The two data modules are generated explicitly from the pinned exact oracle;
+the compact polynomial pool retains the native 25-by-25 index matrix.
+Trace access evaluates the four-root polynomials on demand.
 The exact named-variable coefficient ring lives in
 `algebra/MultivariateLaurentPolynomial.ts`; it uses the existing rational type.
 

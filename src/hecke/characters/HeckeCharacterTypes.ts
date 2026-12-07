@@ -63,6 +63,28 @@ export interface HeckeG2ClassParameter {
   readonly order: 1 | 2 | 3 | 6;
 }
 
+/** Native F4 character label phi_{degree,bInvariant}, with primes when needed. */
+export interface HeckeF4CharacterParameter {
+  readonly family: 'F4';
+  readonly kind: 'character';
+  /** Dimension at the group-algebra specialization. */
+  readonly degree: 1 | 2 | 4 | 6 | 8 | 9 | 12 | 16;
+  /** Smallest exponent in the fake degree. */
+  readonly bInvariant: number;
+  /** Native prime index, retaining the long/short paired-root convention. */
+  readonly index?: 1 | 2;
+}
+
+/** Native F4 class in the paired long,long,short,short root frame. */
+export interface HeckeF4ClassParameter {
+  readonly family: 'F4';
+  readonly kind: 'class';
+  /** CHEVIE class name, parallel to columnLabels and classWords. */
+  readonly name: string;
+  /** Order of the representative in the underlying F4 Weyl group. */
+  readonly order: 1 | 2 | 3 | 4 | 6 | 8 | 12;
+}
+
 /** Root choices for exact character traces; other families retain their native conventions. */
 export interface HeckeCharacterTableOptions {
   /**
@@ -72,7 +94,7 @@ export interface HeckeCharacterTableOptions {
    * Choosing the other sign exchanges the two-dimensional rows while their
    * native labels stay fixed. The hint is snapshotted at construction and
    * validated when a two-dimensional trace or Schur element needs it.
-   * Types A/B/C/D do not require this hint.
+   * Types A/B/C/D/F4 compute their traces without this hint.
    */
   readonly rootProduct?: MultivariateInput;
 }
@@ -83,7 +105,9 @@ export type HeckeCharacterParameter =
   | HeckeBipartitionParameter
   | HeckeEvenSignedParameter
   | HeckeG2CharacterParameter
-  | HeckeG2ClassParameter;
+  | HeckeG2ClassParameter
+  | HeckeF4CharacterParameter
+  | HeckeF4ClassParameter;
 /** Exact traces: irreducible-character rows and minimal class-word columns. */
 export type HeckeCharacterValues = readonly (readonly MultivariateLaurentPolynomial[])[];
 /** Standard-symmetrizing-trace Schur elements in the character-row order. */

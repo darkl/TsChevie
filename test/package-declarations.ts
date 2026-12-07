@@ -703,3 +703,28 @@ const g2SelectedSchur: import('tschevie').MultivariateLaurentPolynomial =
   g2HeckeTable.schurElement(4);
 // @ts-expect-error Exact G2 Schur vectors are immutable.
 g2SchurVector[4] = g2SelectedSchur;
+
+const f4HeckeTable = (await import('tschevie/hecke')).heckeCharacterTable(
+  new (await import('tschevie')).HeckeAlgebra(new (await import('tschevie')).Coxeter('F', 4)),
+);
+const f4HeckeRow = f4HeckeTable.rowParameters[0];
+if (f4HeckeRow.family !== 'F4' || f4HeckeRow.kind !== 'character') {
+  throw new Error('Expected F4 character parameter');
+}
+const f4HeckeCharacter: import('tschevie/hecke').HeckeF4CharacterParameter = f4HeckeRow;
+const f4HeckeDegree: 1 | 2 | 4 | 6 | 8 | 9 | 12 | 16 = f4HeckeCharacter.degree;
+const f4HeckeColumn = f4HeckeTable.columnParameters[0];
+if (f4HeckeColumn.family !== 'F4' || f4HeckeColumn.kind !== 'class') {
+  throw new Error('Expected F4 class parameter');
+}
+const f4HeckeClass: import('tschevie').HeckeF4ClassParameter = f4HeckeColumn;
+const f4HeckeOrder: 1 | 2 | 3 | 4 | 6 | 8 | 12 = f4HeckeClass.order;
+// @ts-expect-error Native F4 character labels are immutable.
+f4HeckeCharacter.bInvariant = 0;
+const invalidF4Character: import('tschevie').HeckeF4CharacterParameter = {
+  family: 'F4',
+  kind: 'character',
+  // @ts-expect-error F4 has no native degree-three character label.
+  degree: 3,
+  bInvariant: 0,
+};

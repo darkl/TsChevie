@@ -41,6 +41,8 @@ export type {
   HeckeEvenSignedParameter,
   HeckeG2CharacterParameter,
   HeckeG2ClassParameter,
+  HeckeF4CharacterParameter,
+  HeckeF4ClassParameter,
   HeckeCharacterTableOptions,
   HeckeCharacterValues,
   HeckeSchurElements,
