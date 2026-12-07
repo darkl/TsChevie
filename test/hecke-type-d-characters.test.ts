@@ -202,7 +202,7 @@ it('prepares rank-ten metadata without traces, group enumeration or Green factor
   }
 });
 
-it('validates D indices and keeps the supported Schur scope independent of character traces', () => {
+it('validates D indices and keeps cached character traces independent of Schur access', () => {
   const table = api.heckeCharacterTable(new api.HeckeAlgebra(new api.Coxeter('D', 4)));
   for (const bad of [-1, 0.5, NaN, Infinity, table.rowLabels.length]) {
     expect(() => table.value(bad, 0)).toThrow(/indices/);
@@ -210,7 +210,7 @@ it('validates D indices and keeps the supported Schur scope independent of chara
     expect(() => table.schurElement(bad)).toThrow(/indices/);
   }
   const traces = table.values;
-  expect(() => table.schurElement(0)).toThrow(/Schur/);
-  expect(() => table.schurElements).toThrow(/Schur/);
+  expect(table.schurElement(0)).toBe(table.schurElements[0]);
+  expect(table.schurElements).toHaveLength(table.rowLabels.length);
   expect(table.values).toBe(traces);
 });

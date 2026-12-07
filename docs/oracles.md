@@ -3220,3 +3220,52 @@ Fixture generation is explicit. Ordinary unit tests and both installed-fixture
 entry points use the committed exact data without Julia. The [D guide](hecke.md#type-d-character-tables)
 describes restriction, homogeneous normalization and root-frame conventions;
 [provenance](provenance.md#type-d-hecke-character-tables) records attribution.
+
+## Type-D Schur elements
+
+`hecke-type-d-schur.json` stores 11 complete native vectors in D character order:
+default q in D₄–D₈, general ordered roots in D₄/D₆, normalized Laurent roots,
+rational roots, group algebra and a singular q=-1 D₄ case. All 325 elements
+and 6,195 nonzero Laurent terms are compared coefficientwise, including both
+labels of every split pair. Ordinary dimensions and group Schur elements are
+recorded independently in the same row order.
+
+The source is the pinned MIT Chevie.jl public `schur_elements` API. Its D formula
+uses the Poincaré polynomial and symbol generic degrees. `sourceFiles` pins
+`HeckeAlgebras.jl`, `Symbols.jl`, `tbl/weyld.jl`, `tbl/weylbc.jl`, `tbl/weyla.jl`,
+`tbl/cmplximp.jl` and `tbl/util.jl`; coefficient version and source digest are
+recorded separately. The runtime uses the B generalized-hook formula with the
+index-two trace factor, providing an independent calculation.
+
+Three D₄ cases retain all 192 standard-basis words and their character traces:
+default q, general `(a,b)` and group algebra. These give 576 words and 7,488
+exact character values. The verifier combines the public Schur elements with
+those native traces and clears a common exact denominator to check
+`tau(T_w)=delta(w,1)`. It also checks the identity on the public minimal-class
+columns and aligns each column to its stored native basis element. This
+retains the split character and class labels through the trace comparisons.
+
+At q=-1 the native API reports null at the twelve vanishing Schur entries and
+returns `-8` on `1.21`. The fixture keeps the literal vector as
+`directSpecializationElements` and compares the exact generic Laurent
+specialization in `schurElements`. No inverse trace identity is asserted at
+a vanishing denominator.
+
+Before production changes, the inventory passed and all 20 new public checks
+failed at the unsupported-D-Schur operation. Independent controls recover D₄
+linear Schur elements by weighted Weyl enumeration, check the group-algebra
+trace expansion in D₆, retain both D₁₂ split constituents of dimension 462,
+and compute one D₁₅ element without a character matrix or complete Schur vector.
+Root scaling, normalized generators, transported frames, unit-root errors,
+exact zero caching and all existing A/B/D fixtures remain covered.
+
+```sh
+julia --startup-file=no --project="$CHEVIE_JULIA_PROJECT" scripts/oracles/hecke-type-d-schur.jl > hecke-d-schur.txt
+npm run fixtures:hecke-d-schur -- --from hecke-d-schur.txt
+```
+
+Generation is explicit. Ordinary tests and both installed-fixture entry points
+use the committed coefficients without Julia. The
+[Schur guide](hecke-schur.md#type-d-restriction-and-split-constituents) explains
+the crossed-product normalization; [provenance](provenance.md#type-d-schur-elements)
+records the formal notices and source boundary.

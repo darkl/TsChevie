@@ -539,7 +539,7 @@ q=0 oracle has four recorded split-entry discrepancies; tests use its exact
 generic polynomial specialization and preserve the literal direct values
 separately. See [the oracle methodology](oracles.md#type-d-hecke-character-tables)
 and [provenance](provenance.md#type-d-hecke-character-tables). Schur operations
-use the [A and B/C providers](hecke-schur.md).
+retain these same split rows and use the [index-two trace normalization](hecke-schur.md#type-d-restriction-and-split-constituents).
 
 ## Multiplication and verification
 
@@ -566,7 +566,7 @@ installed consumers read committed exact fixtures without Julia.
 | Bar and C′ basis          | All current finite crystallographic inputs with compatible positive integral one-variable weights; complete exact C′ and bar fixtures for A₁/A₂/A₃/B₂/G₂/B₃ in both normalizations                                                                                       |
 | Cells and preorders       | Left, right and two-sided cells for compatible positive one-variable weights, with an explicit finite enumeration budget; exact simple C′ actions and element/cell preorders                                                                                             |
 | Character tables          | Arbitrary-rank A, B/C and irreducible D with partition/bipartition labels and D split indices, native minimal class words and exact ordered-root traces; full fixtures through A₉, B₆ and D₈                                                                             |
-| Schur elements            | Arbitrary-rank A and B/C for nonzero Laurent-monomial roots, with the standard identity-coefficient trace; single-row and full-vector access                                                                                                                             |
+| Schur elements            | Arbitrary-rank A, B/C and irreducible D for nonzero Laurent-monomial roots, with the standard identity-coefficient trace; single-row and full-vector access                                                                                                              |
 | Further layers            | Cell representations and characters, W-graphs, Hecke character tables beyond A, B/C and D, Schur elements for further families, general basis inversion, cyclotomic coefficient extensions, complex reflection groups and infinite or noncrystallographic Coxeter inputs |
 
 The [C′ and bar oracle inventory](oracles.md#kazhdanlusztig-c-prime-and-bar)

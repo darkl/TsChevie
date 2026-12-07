@@ -22,6 +22,8 @@ import type {
 } from './HeckeCharacterTypes.js';
 import { typeACharacterValues } from './TypeACharacterValues.js';
 import { typeBCharacterValues } from './TypeBCharacterValues.js';
+import { typeDSchurElement } from './TypeDSchurElements.js';
+import { cachedSchurElements } from './SchurElementCache.js';
 
 function parameter(p: EvenSignedParameter): HeckeEvenSignedParameter {
   if (p.degeneracy === undefined) {
@@ -118,10 +120,6 @@ function characterValues(
   );
 }
 
-function unsupportedSchur(): never {
-  throw new RangeError('Schur elements currently support type A and type B/C');
-}
-
 /** Select one irreducible D component, with native split labels in the caller's frame. */
 export function typeDCharacterProvider(algebra: HeckeAlgebra): HeckeCharacterProvider | undefined {
   const components = algebra.group.cartantype;
@@ -158,8 +156,9 @@ export function typeDCharacterProvider(algebra: HeckeAlgebra): HeckeCharacterPro
     ),
     centralizers,
     classSizes: Object.freeze(centralizers.map((n) => algebra.group.orderBigInt / n)),
-    schurElement: unsupportedSchur,
-    schurElements: unsupportedSchur,
+    ...cachedSchurElements(data.characters.length, (row: number) =>
+      typeDSchurElement(data.characters[row], algebra.parameters[frame[0]]),
+    ),
     values(): HeckeCharacterValues {
       if (values === undefined) {
         const [a, b] = algebra.parameters[frame[0]];

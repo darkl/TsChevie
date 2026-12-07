@@ -164,6 +164,7 @@
     "fixtures:hecke-characters": "node scripts/generate-hecke-character-fixtures.ts",
     "fixtures:hecke-b-characters": "node scripts/generate-hecke-b-character-fixtures.ts",
     "fixtures:hecke-d-characters": "node scripts/generate-hecke-d-character-fixtures.ts",
+    "fixtures:hecke-d-schur": "node scripts/generate-hecke-d-schur-fixtures.ts",
     "fixtures:hecke-b-schur": "node scripts/generate-hecke-b-schur-fixtures.ts",
     "fixtures:hecke-schur": "node scripts/generate-hecke-schur-fixtures.ts"
   },

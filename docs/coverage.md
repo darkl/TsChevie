@@ -71,12 +71,17 @@ a separate provider gap. See the [D guide](hecke.md#type-d-character-tables).
 `schurElements(H)` and the aligned character-table Schur methods use the
 standard symmetrizing trace `tau(T_w)=delta(w,1)`. Type A uses the quantum-hook
 product; B/C uses generalized hooks of its bipartition and the sorted union of
-its parts. Both are rank-general for nonzero Laurent-monomial quadratic roots,
+its parts. Type D reuses the B product at special parameter 1, halved for
+unsplit rows and retained in full on each split constituent. These formulas
+are rank-general for nonzero Laurent-monomial quadratic roots,
 with cached single-row and vector access independent of the character matrix.
 A fixtures reach A₉; B/C has 14 vectors covering B₂–B₆ and C₃, 226 exact
 Schur elements and 10,080 nonzero Laurent terms. Complete small-rank traces,
 Q=q=1 group-algebra values, root scaling/swapping, reordered frames and lazy
-A₁₉/B₁₅ controls are checked. Native zero sentinels are retained separately from
+A₁₉/B₁₅ controls are checked. Eleven D fixtures through D₈ compare 325 Schur
+elements and 6,195 terms, plus 576 complete D₄ basis words with 7,488 character
+traces. Split labels, group-algebra dimensions, common-root scaling, reordered
+frames and lazy D₁₂/D₁₅ controls are checked. Native zero sentinels are retained separately from
 exact generic specializations. See the [Schur guide](hecke-schur.md).
 
 ## Full Deligne–Lusztig class functions

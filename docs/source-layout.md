@@ -43,7 +43,7 @@ loading Green or ICC providers.
 `SchurHooks.ts` shares formal quantum-hook cancellation and exact ordered-root
 normalization. `TypeASchurElements.ts` applies the partition-statistic shift;
 `TypeBSchurElements.ts` adds generalized cross hooks and the sorted-union shift.
-`SchurElementCache.ts` shares lazy row/vector caching between both providers,
+`SchurElementCache.ts` shares lazy row/vector caching across family providers,
 retaining exact zero entries and keeping character traces independent.
 `TypeBCharacterProvider.ts` supplies signed-cycle labels and native minimal
 lifts in the caller's B/C frame. `TypeBCharacterValues.ts` shares the broken-strip
@@ -52,6 +52,8 @@ with the two root pairs homogenized before specialization.
 `TypeDCharacterProvider.ts` restricts B traces, applies the A split correction
 and transports pure even-signed labels and class words. Both split indices are
 retained; no Green or ICC tables are loaded to construct these character tables.
+`TypeDSchurElements.ts` reuses the B hook product at special parameter 1 and
+applies the index-two trace factor, retaining a full element on each split row.
 The exact named-variable coefficient ring lives in
 `algebra/MultivariateLaurentPolynomial.ts`; it uses the existing rational type.
 

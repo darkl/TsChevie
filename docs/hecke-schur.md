@@ -1,7 +1,7 @@
 # Schur elements
 
 `schurElements(H)` returns exact Schur elements for the standard symmetrizing
-trace of a type-A or type-B/C Hecke algebra. The same data are available as
+trace of a type-A, type-B/C or type-D Hecke algebra. The same data are available as
 `heckeCharacterTable(H).schurElements`; `table.schurElement(row)` computes one
 row independently. All three use the existing partition or bipartition character order.
 
@@ -109,6 +109,48 @@ Laurent monomials. The shift uses the sorted union of parts, so mixed
 bipartitions retain their normalization. Both families share formal quantum-hook
 cancellation before substitution, including at q=1.
 
+## Type-D restriction and split constituents
+
+Type D uses the same interface and retains both split labels:
+
+```js
+import { Coxeter } from 'tschevie/coxeter';
+import { HeckeAlgebra, heckeCharacterTable } from 'tschevie/hecke';
+
+const table = heckeCharacterTable(new HeckeAlgebra(new Coxeter('D', 4)));
+const plus = table.rowLabels.indexOf('2+');
+const minus = table.rowLabels.indexOf('2-');
+console.log(JSON.stringify(table.schurElement(plus).toCanonical(['q'])));
+console.log(table.schurElement(plus).equals(table.schurElement(minus)));
+console.log(table.schurElement(plus).evaluate({ q: 1 }).toString());
+```
+
+```text
+[[[-2],"1"],[[-1],"4"],[[0],"8"],[[1],"12"],[[2],"14"],[[3],"12"],[[4],"8"],[[5],"4"],[[6],"1"]]
+true
+64
+```
+
+The two constituents remain separate rows, each of dimension three at q=1.
+Their common Schur element is `q^-2 (q+1)^4 (q^2+1)^2`. The other D₄ split
+pair, `11+` and `11-`, has the same product with shift `q^-6`. Native split
+indices and end-parabolic conventions are described in the
+[D character guide](hecke.md#type-d-character-tables).
+
+For an unordered bipartition `(lambda,mu)`, compute the Bₙ Schur element at
+special roots `(1,-1)` and the actual chain roots `(a,b)`. Thus Q=1 and q=-a/b.
+The index-two crossed product `H(B_n)=H(D_n) ⋊ C2` preserves the standard trace
+on H(Dₙ). If lambda and mu differ, the D character has two B extensions, so its
+Schur element is `s_B/2`. If they are equal, one B character restricts to the
+two D constituents, and each has Schur element `s_B`. The provider reuses the
+B generalized-hook product for both cases.
+
+The provider is rank-general for irreducible Dₙ, n ≥ 4. Eleven exact fixtures
+reach D₈ and check both split labels; independent tests also check D₄ linear
+characters by weighted Weyl enumeration, both D₁₂ split constituents at q=1
+and one lazy D₁₅ element. The group-algebra formula is `s=|W(D_n)|/dimension`.
+Metadata, single-row access and full-vector caching follow the existing API.
+
 ## Public API and coefficient domain
 
 The results are immutable `MultivariateLaurentPolynomial` values, and a complete
@@ -116,8 +158,8 @@ vector has type `HeckeSchurElements`. Indices follow `rowParameters` and
 `rowLabels` on `HeckeCharacterTable`. Each row and the complete vector are cached
 on the table. Single-row access computes that element directly; both character
 values and the remaining Schur elements stay lazy. Metadata and the hook formulas
-use partitions and bipartitions without enumerating group elements. A₉/B₆ full
-fixtures and independent A₁₉/B₁₅ checks are validation points for this rank-general
+use partitions and bipartitions without enumerating group elements. A₉/B₆/D₈ full
+fixtures and independent A₁₉/B₁₅/D₁₅ checks are validation points for this rank-general
 code.
 
 The Laurent coefficient ring supports nonzero rational multiples of monomials
@@ -154,6 +196,10 @@ element is `Q+Q^(-1)-2`. The native public API again reports null sentinels at
 zeros; the [B/C fixtures](oracles.md#type-bc-schur-elements) preserve these and
 compare the exact generic Laurent specialization separately. Group-algebra
 specialization Q=q=1 gives `|W|/dimension` for every bipartition.
+
+For D₄ at q=-1, `1.21` has Schur element `-8`; the remaining twelve rows
+have exact zero elements. The [D fixtures](oracles.md#type-d-schur-elements)
+retain the native null sentinels and compare the generic Laurent specialization.
 
 The [Hecke guide](hecke.md) describes standard-basis arithmetic, character labels
 and the minimal class words used by the character-table columns. The

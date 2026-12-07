@@ -745,3 +745,19 @@ specialization. The [D oracle inventory](oracles.md#type-d-hecke-character-table
 records the native split indices and independently pins their two end-parabolic
 orientations. Four direct q=0 entries are preserved as literal reference data;
 the checked trace is the exact specialization of the native generic polynomial.
+
+## Type-D Schur elements
+
+Exact Schur vectors use the pinned MIT Chevie.jl public `schur_elements` API,
+including the Poincaré/generic-degree formula in `src/tbl/weyld.jl` and the
+symbol degree arithmetic in `src/Symbols.jl`. The type-D notice remains
+(C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994–2001; the existing A/B and
+imprimitive notices and [the MIT license](../LICENSES/Chevie.jl.txt) are retained.
+The exporter records seven source hashes and its coefficient dependency.
+
+The runtime shares the B generalized-hook formula at special parameter 1.
+The index-two crossed product fixes the standard-trace factor: half a B element
+on an unsplit D row, or a full B element on each split constituent. The
+[D Schur oracle inventory](oracles.md#type-d-schur-elements) includes full
+native D₄ basis traces, split-label checks, group-algebra controls and the
+separate generic specialization of native null sentinels at q=-1.
