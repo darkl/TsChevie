@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
+import { integerInverse, multiply, transpose } from '../src/algebra/Matrix.js';
 import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import * as enumeration from '../src/coxeter/WeylEnumeration.js';
 import {
@@ -74,7 +75,7 @@ describe('rational semisimple classes in an embedded finite torus', () => {
     expect(() =>
       api.semisimpleTorusIntersection(splitting, torus, { ...splitting.classes[0] }),
     ).toThrow(/belong|supplied splitting/);
-    const other = api.subspets(api.rootdatum('pgl', 4), [], [0]);
+    const other = api.subspets(new api.RootDatum(W.simpleroots, W.simplecoroots), [], [0]);
     expect(() => api.semisimpleTorusIntersection(splitting, other)).toThrow(/ambient|owner|datum/);
     expect(() => api.semisimpleTorusIntersection(splitting, api.subspets(W, [0]))).toThrow(
       /torus|root.free/,
@@ -95,6 +96,57 @@ describe('rational semisimple classes in an embedded finite torus', () => {
         maximumElements: 3,
       }).points,
     ).toHaveLength(1);
+  });
+
+  it('distinguishes the full ambient Frobenius when its root permutation agrees', () => {
+    const W = api.rootdatum('gl', 2);
+    const splitting = api.rationalSemisimpleClasses(W, api.ss(W), 3);
+    const different = api.spets(W, [
+      [0, -1],
+      [-1, 0],
+    ]);
+    expect(different.phi).toEqual(splitting.ambient.phi);
+    expect(() => api.semisimpleTorusIntersection(splitting, api.subspets(different, []))).toThrow(
+      /Frobenius|ambient/,
+    );
+  });
+
+  it('retains the complete torus transports under a large integral character-basis shear', () => {
+    const original = verifyTorusIntersectionCase(api, fixture('PGL4-F3-split-211'));
+    const W = original.semisimple.W;
+    const basis = [
+      [1, 1000000, 1000],
+      [0, 1, 0],
+      [0, 0, 1],
+    ];
+    const inverse = integerInverse(basis);
+    const changed = new api.RootDatum(
+      multiply(W.simpleroots, basis),
+      multiply(W.simplecoroots, transpose(inverse)),
+    );
+    const splitting = api.rationalSemisimpleClasses(
+      changed,
+      api.ss(changed, original.semisimple.element.pullback(inverse).coordinates),
+      3,
+      { transporter: original.semisimple.transporter },
+    );
+    const torus = api.subspets(changed, [], original.torus.twistWord);
+    const actual = api.semisimpleTorusIntersection(splitting, torus, 0);
+    expect(actual.torusOrder).toBe(original.torusOrder);
+    expect(actual.points.map((p) => p.point.toJSON())).toEqual(
+      original.points.map((p) => p.point.pullback(inverse).toJSON()),
+    );
+    for (const [i, point] of actual.points.entries()) {
+      for (const [j, transport] of point.transports.entries()) {
+        const old = original.points[i].transports[j];
+        expect(transport.componentIndex).toBe(old.componentIndex);
+        expect(transport.weylWord).toEqual(old.weylWord);
+        expect(transport.weylMatrix).toEqual(multiply(multiply(inverse, old.weylMatrix), basis));
+        expect(transport.centralizerTorus.F).toEqual(
+          multiply(multiply(inverse, old.centralizerTorus.F), basis),
+        );
+      }
+    }
   });
 
   it('freezes points and all actual transport records', () => {

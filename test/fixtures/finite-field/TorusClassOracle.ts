@@ -166,13 +166,23 @@ export function naturalCharacterMatrix(
   if (special(form)) {
     return p.slice(0, -1).map((_, i) => {
       const selected = new Set(p.slice(0, i + 1));
-      return Array.from(
-        { length: p.length - 1 },
-        (_, j) => sign * (Number(selected.has(j)) - Number(selected.has(j + 1))),
-      );
+      return Array.from({ length: p.length - 1 }, (_, j) => {
+        const value = Number(selected.has(j)) - Number(selected.has(j + 1));
+        if (value === 0) {
+          return 0;
+        }
+        return sign * value;
+      });
     });
   }
-  return p.map((image) => p.map((_, j) => sign * Number(j === image)));
+  return p.map((image) =>
+    p.map((_, j) => {
+      if (j === image) {
+        return sign;
+      }
+      return 0;
+    }),
+  );
 }
 
 export function conjugateNatural(p: readonly number[], action: readonly number[]): number[] {

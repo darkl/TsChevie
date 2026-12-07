@@ -4,7 +4,7 @@ import type { SemisimpleElement } from './SemisimpleElement.js';
 import type { SemisimpleOrbitOptions } from './SemisimpleTypes.js';
 import { enumerationBudget, requireDatum } from './TorsionCoordinates.js';
 
-interface OrbitEntry {
+export interface OrbitEntry {
   readonly point: SemisimpleElement;
   readonly word: Word;
 }
@@ -13,7 +13,8 @@ function pointKey(point: SemisimpleElement): string {
   return point.toJSON().join(',');
 }
 
-function* orbitEntries(
+/** Shared point-orbit traversal retaining exact words for geometric transport. */
+export function* orbitEntries(
   W: RootDatum,
   source: SemisimpleElement,
   maximum: number,

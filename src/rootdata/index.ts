@@ -50,3 +50,13 @@ export type {
   RationalSemisimpleTorus,
   SemisimpleClass,
 } from './semisimple/SemisimpleClassesTypes.js';
+
+export {
+  SemisimpleTorusIntersection,
+  semisimpleTorusIntersection,
+} from './semisimple/SemisimpleTorusIntersection.js';
+export type {
+  SemisimpleTorusIntersectionOptions,
+  SemisimpleTorusPoint,
+  SemisimpleTorusTransport,
+} from './semisimple/TorusIntersectionTypes.js';

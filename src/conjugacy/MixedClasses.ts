@@ -1,27 +1,14 @@
 import { finiteField } from '../algebra/FiniteField.js';
 import { gcd } from '../algebra/Rational.js';
 import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
-import { RationalSemisimpleClasses } from '../rootdata/semisimple/RationalSemisimpleClasses.js';
+import {
+  RationalSemisimpleClasses,
+  selectRationalSemisimpleClass,
+} from '../rootdata/semisimple/RationalSemisimpleClasses.js';
 import type { RationalSemisimpleClass } from '../rootdata/semisimple/RationalSemisimpleTypes.js';
 import { unipotentClasses, type UnipotentClasses } from '../unipotent/green/UnipotentClasses.js';
 import { mixedComponentActions } from './MixedClassActions.js';
 import type { MixedClass, MixedComponentAction, MixedUnipotentClass } from './MixedClassTypes.js';
-
-function selectClass(
-  owner: RationalSemisimpleClasses,
-  selected: number | RationalSemisimpleClass,
-): RationalSemisimpleClass {
-  if (typeof selected === 'number') {
-    if (!Number.isSafeInteger(selected) || selected < 0 || selected >= owner.classes.length) {
-      throw new RangeError('The rational semisimple class index is out of range');
-    }
-    return owner.classes[selected];
-  }
-  if (!owner.classes.includes(selected)) {
-    throw new RangeError('The selected rational class must belong to the supplied splitting');
-  }
-  return selected;
-}
 
 /**
  * Rational mixed classes with one prescribed semisimple part. Jordan
@@ -65,7 +52,7 @@ export class MixedClasses {
     if (!(semisimple instanceof RationalSemisimpleClasses)) {
       throw new TypeError('Mixed classes require a rational semisimple splitting');
     }
-    const rational = selectClass(semisimple, selected);
+    const rational = selectRationalSemisimpleClass(semisimple, selected);
     const field = finiteField(semisimple.fieldSize, 0);
     if (gcd(rational.componentCentralizerOrder, BigInt(field.characteristic)) !== 1n) {
       throw new RangeError(

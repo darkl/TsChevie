@@ -1,7 +1,6 @@
 // Semisimple-centralizer descent follows MIT Chevie.jl src/Semisimple.jl,
 // using the affine alcove and algebraic fundamental group (Bonnafe, Prop. 3.14).
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
-import type { Permutation } from '../../coxeter/Coxeter.js';
 import { composePermutation, inversePermutation } from '../../coxeter/WeylEnumeration.js';
 import type { RootDatum } from '../RootDatum.js';
 import { rootSubsystem } from '../RootSubsystem.js';
@@ -11,32 +10,11 @@ import { fundamentalGroupCandidates } from './SemisimpleFundamentalGroup.js';
 import type { SemisimpleCentralizerOptions, SemisimpleComponent } from './SemisimpleTypes.js';
 import {
   componentRepresentative,
-  reflectionWord,
+  preservePositiveBase,
   reducedWord,
   wordPermutation,
 } from './SemisimpleWeyl.js';
 import { enumerationBudget, requireDatum } from './TorsionCoordinates.js';
-
-function preservePositiveBase(
-  W: RootDatum,
-  base: readonly number[],
-  candidate: Permutation,
-): Permutation {
-  let result = candidate;
-
-  // Remove left descents in the connected subsystem. For a normalizing
-  // element, the minimal representative of W(C^0)*candidate preserves its
-  // positive base. This complement still records its action on central tori.
-  while (true) {
-    const root = base.find((i) => result[i] >= W.N);
-
-    if (root === undefined) {
-      return result;
-    }
-
-    result = composePermutation(wordPermutation(W, reflectionWord(W, root)), result);
-  }
-}
 
 /**
  * Weyl description of the geometric centralizer of a torsion torus point.

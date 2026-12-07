@@ -155,3 +155,20 @@ export function rationalSemisimpleClasses(
 ): RationalSemisimpleClasses {
   return new RationalSemisimpleClasses(ambient, element, fieldSize, options);
 }
+
+/** Select an index or actual record from an existing immutable rational splitting. */
+export function selectRationalSemisimpleClass(
+  owner: RationalSemisimpleClasses,
+  selected: number | RationalSemisimpleClass,
+): RationalSemisimpleClass {
+  if (typeof selected === 'number') {
+    if (!Number.isSafeInteger(selected) || selected < 0 || selected >= owner.classes.length) {
+      throw new RangeError('The rational semisimple class index is out of range');
+    }
+    return owner.classes[selected];
+  }
+  if (!owner.classes.includes(selected)) {
+    throw new RangeError('The selected rational class must belong to the supplied splitting');
+  }
+  return selected;
+}

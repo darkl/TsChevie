@@ -3,6 +3,10 @@ import type { FixtureAPI } from './FixtureAPI.ts';
 import type { Matrix } from '../../src/algebra/Matrix.js';
 import { integerInverse, multiply } from '../../src/algebra/Matrix.js';
 import type { RootDatum } from '../../src/rootdata/RootDatum.js';
+import type { RootDatumCoset } from '../../src/rootdata/RootDatumCoset.js';
+import type { RationalSemisimpleClasses } from '../../src/rootdata/semisimple/RationalSemisimpleClasses.js';
+import type { RationalSemisimpleClass } from '../../src/rootdata/semisimple/RationalSemisimpleTypes.js';
+import type { RootDatumSubcoset } from '../../src/rootdata/RootDatumSubcoset.js';
 import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { readFixture } from './FixtureIO.ts';
 import {
@@ -18,6 +22,14 @@ import {
 export type TorusIntersectionFixture = OracleFixtureMap['torus-semisimple-intersection.json'];
 export type TorusIntersectionCase = TorusIntersectionFixture['cases'][number];
 type Intersection = ReturnType<FixtureAPI['semisimpleTorusIntersection']>;
+export interface TorusIntersectionFixtureInput {
+  readonly W: RootDatum;
+  readonly ambient: RootDatum | RootDatumCoset;
+  readonly splitting: RationalSemisimpleClasses;
+  readonly selected: RationalSemisimpleClass;
+  readonly torus: RootDatumSubcoset;
+  readonly rootOrder: readonly number[];
+}
 const forms: readonly NaturalForm[] = ['gl', 'sl', 'pgl', 'u', 'su', 'psu'];
 
 /** Complete independent finite-torus points and separately labeled component transports. */
@@ -54,7 +66,7 @@ export function torusIntersectionInput(
   api: FixtureAPI,
   c: TorusIntersectionCase,
   rootOrder?: readonly number[],
-) {
+): TorusIntersectionFixtureInput {
   let ambient = api.rootdatum(c.constructor, c.dimension);
   assert(!(ambient instanceof api.ReeFrobenius));
   let W: RootDatum;

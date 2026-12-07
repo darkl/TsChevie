@@ -1,3 +1,5 @@
+// Positive-base descent follows MIT Chevie.jl src/Semisimple.jl.
+// Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import {
   bigIdentity,
   bigMultiply,
@@ -117,4 +119,26 @@ export function componentRepresentative(
     matrix: wordMatrix(W, word),
     rootPermutation: Object.freeze([...permutation]),
   });
+}
+
+/** Remove connected left descents while retaining the full ambient component action. */
+export function preservePositiveBase(
+  W: RootDatum,
+  base: readonly number[],
+  candidate: Permutation,
+): Permutation {
+  let result = candidate;
+
+  // Remove left descents in the connected subsystem. For a normalizing
+  // element, the minimal representative of W(C^0)*candidate preserves its
+  // positive base. This complement still records its action on central tori.
+  while (true) {
+    const root = base.find((i) => result[i] >= W.N);
+
+    if (root === undefined) {
+      return result;
+    }
+
+    result = composePermutation(wordPermutation(W, reflectionWord(W, root)), result);
+  }
 }
