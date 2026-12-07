@@ -74,6 +74,7 @@ export async function withInstalledPackage(
       'LICENSE',
       'NOTICE',
       'docs/root-data.md',
+      'docs/mixed-classes.md',
       'docs/unipotent-data.md',
       'docs/unipotent-characters.md',
       'docs/icc.md',
@@ -97,7 +98,7 @@ export async function withInstalledPackage(
     }
     assert(
       pack.files.every((x) =>
-        /^(dist\/|src\/|LICENSES\/|docs\/(coverage|provenance|green-values|root-data|green-algorithm|unipotent-data|unipotent-characters|icc|products|harish-chandra|deligne-lusztig|hecke|hecke-f4|hecke-schur|source-layout|oracles|testing|even-twisted-d-normalization)\.md$|package\.json$|README\.md$|LICENSE$|NOTICE$)/.test(
+        /^(dist\/|src\/|LICENSES\/|docs\/(coverage|provenance|green-values|root-data|mixed-classes|green-algorithm|unipotent-data|unipotent-characters|icc|products|harish-chandra|deligne-lusztig|hecke|hecke-f4|hecke-schur|source-layout|oracles|testing|even-twisted-d-normalization)\.md$|package\.json$|README\.md$|LICENSE$|NOTICE$)/.test(
           x.path,
         ),
       ),

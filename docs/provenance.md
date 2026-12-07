@@ -58,6 +58,14 @@ They include full scalar stabilizers in projective centralizers. See the
 [enumeration oracle guide](oracles.md#finite-field-semisimple-enumeration)
 for the independent construction and public CHEVIE torus-structure control.
 
+Mixed Jordan classes use original component-orbit and connected central-torus
+quotient code, composed with the existing attributed semisimple and unipotent
+providers. The independent fixtures are generated from original finite-matrix
+conjugacy and cyclic block-normalizer calculations under this repository's MIT
+license. They reuse finite-field arithmetic from the independent enumeration
+fixtures and contain no copied character table or external fixture collection.
+See the [mixed-class oracle guide](oracles.md#mixed-jordan-classes).
+
 Embedded reflection subcosets follow `src/Cosets.jl` and the positive-subsystem
 conventions of `src/Weyl.jl` at the public MIT
 [Chevie.jl pin](https://github.com/darkl/Chevie.jl/tree/a0a6890387c924be4e12cf6857c9ede87456be10).

@@ -5,6 +5,7 @@ import type { FiniteField } from '../FiniteField.js';
 import {
   RationalValueProvider,
   type UnipotentClassMetadata,
+  type RootedTypeAClassParameters,
   type UnipotentFamily,
   type UnipotentValueProvider,
 } from '../UnipotentFamily.js';
@@ -25,6 +26,7 @@ class TorusUnipotentFamily
   extends RationalValueProvider
   implements UnipotentFamily, UnipotentValueProvider
 {
+  readonly typeAClassParameters: RootedTypeAClassParameters = Object.freeze([Object.freeze([])]);
   readonly rationalClasses = identityPair;
   readonly columnNames = Object.freeze(['1']);
   readonly greenRowNames = Object.freeze(['Id']);

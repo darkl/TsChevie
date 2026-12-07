@@ -26,6 +26,8 @@ export type {
   ComponentFrobenius,
   SpringerSeries,
   UnipotentClass,
+  TypeAClassParameter,
+  RootedTypeAClassParameters,
 } from '../UnipotentFamily.js';
 
 /**

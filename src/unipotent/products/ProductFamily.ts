@@ -13,6 +13,7 @@ import {
   type UnipotentClass,
   type UnipotentClassMetadata,
   type UnipotentFamily,
+  type RootedTypeAClassParameters,
 } from '../UnipotentFamily.js';
 import { familyClassMetadata } from '../green/ClassProviders.js';
 import { exactICCSeriesData } from '../green/ICCTable.js';
@@ -30,6 +31,7 @@ import {
 } from './ProductCombinatorics.js';
 import { factorOrbitField, factorOrbitPolynomial } from './FactorOrbitSubstitution.js';
 import { ProductValues } from './ProductValues.js';
+import { rootedProductParameters } from './RootedPartitions.js';
 
 function fieldOption(field?: FiniteField): { readonly fieldSize?: bigint } {
   if (field === undefined) {
@@ -63,6 +65,7 @@ function characterCount(c: UnipotentClass): number {
 /** Direct products reuse each factor's class capability and leave its Green factors lazy. */
 export class ProductUnipotentFamily implements UnipotentFamily {
   readonly geometricClasses: readonly UnipotentClass[];
+  readonly typeAClassParameters: RootedTypeAClassParameters | undefined;
   private readonly factors: readonly UnipotentClasses[];
   private readonly decomposition: readonly DirectFactor[];
   private readonly tuples: readonly (readonly number[])[];
@@ -86,6 +89,11 @@ export class ProductUnipotentFamily implements UnipotentFamily {
       this.decomposition.map((f) => unipotentClasses(f.input, characteristic)),
     );
     this.tuples = productIndices(this.factors.map((f) => f.classes.length));
+    this.typeAClassParameters = rootedProductParameters(
+      this.factors,
+      this.decomposition,
+      this.tuples,
+    );
     this.geometricClasses = Object.freeze(
       this.tuples.map((tuple) => {
         const classes = tuple.map((v, i) => this.factors[i].classes[v]);

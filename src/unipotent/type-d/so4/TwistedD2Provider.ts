@@ -9,6 +9,7 @@ import type { FiniteField } from '../../FiniteField.js';
 import type { ICCSeriesData } from '../../green/ICCTypes.js';
 import type {
   UnipotentClassMetadata,
+  RootedTypeAClassParameters,
   UnipotentFamily,
   ValueRowParameters,
 } from '../../UnipotentFamily.js';
@@ -28,6 +29,7 @@ import {
 
 /** A permuted A1 pair supplies coupled inputs to the existing shared Green/ICC solver. */
 class TwistedD2UnipotentFamily extends ClassicalUnipotentFamily {
+  readonly #rootedPartitions: RootedTypeAClassParameters;
   /** Keep the actual semisimple isogeny and full geometric component data for odd characteristic. */
   constructor(datum: TwistedD2Datum, characteristic: number) {
     if (characteristic === 2) {
@@ -87,6 +89,23 @@ class TwistedD2UnipotentFamily extends ClassicalUnipotentFamily {
         allowDisconnectedValues: true,
       },
     );
+    this.#rootedPartitions = Object.freeze(
+      geometric.map((_, i) =>
+        Object.freeze(
+          datum.group.components.map((component) =>
+            Object.freeze({
+              rootIndices: Object.freeze([...component.indices]),
+              partition: twistedD2Partitions[i],
+            }),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /** The two stable A1 pairs retain the original input-root embeddings. */
+  get typeAClassParameters(): RootedTypeAClassParameters {
+    return this.#rootedPartitions;
   }
 
   /** Native orbit-A1 character names, in Steinberg/trivial order. */

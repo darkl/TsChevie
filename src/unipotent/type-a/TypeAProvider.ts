@@ -17,6 +17,7 @@ import { TypeARankOneValues } from './TypeARankOneValues.js';
 import {
   RationalValueProvider,
   type UnipotentFamily,
+  type RootedTypeAClassParameters,
   type UnipotentClass,
   type UnipotentClassMetadata,
 } from '../UnipotentFamily.js';
@@ -31,6 +32,7 @@ import type { FiniteField } from '../FiniteField.js';
  */
 export class TypeAUnipotentFamily extends RationalValueProvider implements UnipotentFamily {
   readonly geometricClasses: readonly UnipotentClass[];
+  readonly typeAClassParameters: RootedTypeAClassParameters;
   readonly rationalClasses: readonly (readonly [number, number])[];
   readonly columnNames: readonly string[];
   readonly greenRowNames: readonly string[];
@@ -79,6 +81,12 @@ export class TypeAUnipotentFamily extends RationalValueProvider implements Unipo
           componentCharacterNames: names.characters,
         });
       }),
+    );
+    const roots = Object.freeze([...group.components[0].indices]);
+    this.typeAClassParameters = Object.freeze(
+      this.geometricClasses.map((cl) =>
+        Object.freeze([Object.freeze({ rootIndices: roots, partition: cl.partition })]),
+      ),
     );
     this.rationalClasses = Object.freeze(
       this.classPartitions.map((_, i) => Object.freeze([i, 0] as const)),
@@ -190,6 +198,7 @@ export function withTypeAMetadata(
 ): UnipotentFamily {
   return Object.freeze({
     ...values,
+    typeAClassParameters: family.typeAClassParameters,
     get classMetadata(): UnipotentClassMetadata {
       return family.classMetadata;
     },

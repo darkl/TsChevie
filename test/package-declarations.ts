@@ -746,3 +746,30 @@ semisimpleCatalog.classes.push(semisimpleClass);
 semisimpleTorus.invariants.push(2n);
 // @ts-expect-error Ordinary cosets and Ree Frobenius isogenies have distinct input types.
 (await import('tschevie/rootdata')).semisimpleClasses(ree, 2);
+
+const mixedDatum = rootdatum('pgl', 4);
+const mixedSplitting = (await import('tschevie')).rationalSemisimpleClasses(
+  mixedDatum,
+  (await import('tschevie')).ss(mixedDatum, [0, new Rational(1, 2), 0]),
+  3,
+);
+const mixed: import('tschevie').MixedClasses = (await import('tschevie')).mixedClasses(
+  mixedSplitting,
+);
+const mixedRow: import('tschevie').MixedUnipotentClass = mixed.connectedClasses[0];
+const mixedAction: import('tschevie').MixedComponentAction = mixed.componentActions[0];
+const mixedClass: import('tschevie').MixedClass = mixed.classes[0];
+const mixedStabilizer: bigint = mixedClass.componentStabilizerOrder;
+const rootedClasses: import('tschevie/unipotent').RootedTypeAClassParameters | undefined =
+  mixed.unipotentClasses.typeAClassParameters;
+// @ts-expect-error Mixed-class component orbits are immutable.
+mixedClass.members.push(mixedRow);
+// @ts-expect-error Rational component permutations are immutable.
+mixedAction.permutation[0] = 1;
+// @ts-expect-error Select a rational record or numeric index, not its printed label.
+(await import('tschevie')).mixedClasses(mixedSplitting, '[]');
+if (rootedClasses !== undefined && rootedClasses[0].length !== 0) {
+  const rooted: import('tschevie').TypeAClassParameter = rootedClasses[0][0];
+  // @ts-expect-error Embedded simple-root indices are immutable.
+  rooted.rootIndices.push(0);
+}

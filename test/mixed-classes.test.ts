@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
+import * as kernel from '../src/unipotent/green/GreenKernel.js';
+import * as icc from '../src/unipotent/green/ICCTable.js';
 import {
   mixedClassFixture,
   mixedFixtureInput,
@@ -123,6 +125,23 @@ describe('mixed classes in one rational semisimple centralizer', () => {
     expect(() => api.mixedClasses(splitting, 0)).toThrow(
       /rational unipotent.*action|component action.*certified/i,
     );
+  });
+
+  it('constructs mixed labels without Green or ICC factors', () => {
+    const blocked = (): never => {
+      throw new Error('Mixed class metadata must remain independent of value tables');
+    };
+    const green = vi.spyOn(kernel, 'greenFactorization').mockImplementation(blocked);
+    const factors = vi.spyOn(icc, 'exactICCSeriesData').mockImplementation(blocked);
+    try {
+      verifyMixedClassCase(api, fixture('PGL4 split two-block F3'));
+      verifyMixedClassCase(api, fixture('GL4 quadratic eigenspaces F3'));
+      expect(green).not.toHaveBeenCalled();
+      expect(factors).not.toHaveBeenCalled();
+    } finally {
+      green.mockRestore();
+      factors.mockRestore();
+    }
   });
 
   it('validates the selected rational class and freezes the complete certified result', () => {

@@ -114,6 +114,17 @@ export interface SpringerSeries {
   readonly localSystems: readonly (readonly [geometricClass: number, componentCharacter: number])[];
 }
 
+/** A type-A Jordan parameter on one specified connected block of simple roots. */
+export interface TypeAClassParameter {
+  /** Indices in the original UnipotentClasses.group simple-root array; the set fixes the embedded factor. */
+  readonly rootIndices: readonly number[];
+  /** Nonincreasing Jordan block sizes for this type-A factor. */
+  readonly partition: readonly number[];
+}
+
+/** Complete rooted partition tuples, parallel to the provider's geometric classes. */
+export type RootedTypeAClassParameters = readonly (readonly TypeAClassParameter[])[];
+
 /** Class metadata independent of Green factorization and value-table support. */
 export interface UnipotentClassMetadata {
   /** Verified local-system correspondence; absence must not be replaced by an empty series list. */
@@ -188,6 +199,8 @@ export interface ValueRowParameters {
  * Value entry points request table operations through valueProvider.
  */
 export interface UnipotentFamily<P = ValuePolynomial> {
+  /** Certified rooted type-A parameters; absent for providers without this geometric action model. */
+  readonly typeAClassParameters?: RootedTypeAClassParameters | undefined;
   readonly geometricClasses: readonly UnipotentClass[];
   readonly classMetadata?: UnipotentClassMetadata;
   /** Field-aware class and Springer metadata preserving full geometric component indices and family-specific descent. */

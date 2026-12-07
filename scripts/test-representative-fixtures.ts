@@ -3,6 +3,7 @@ import type { FixtureBatch } from './fixture-consumer.ts';
 
 /** Complete exact fixture batches selected for ordinary push and pull-request checks. */
 export const representativeFixtureBatches: readonly FixtureBatch[] = [
+  { name: 'mixed-classes', file: 'mixed-classes-full.ts' },
   { name: 'semisimple-enumeration', file: 'semisimple-enumeration-full.ts' },
   { name: 'semisimple-rational', file: 'semisimple-rational-full.ts' },
   { name: 'semisimple-elements', file: 'semisimple-full.ts' },

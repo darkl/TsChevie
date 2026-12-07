@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import type { FixtureAPI } from './FixtureAPI.ts';
+import type { RootDatum } from '../../src/rootdata/RootDatum.js';
 import type { Matrix } from '../../src/algebra/Matrix.js';
 import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
 import { readFixture } from './FixtureIO.ts';
@@ -35,9 +36,11 @@ export function mixedFixtureInput(
   if (ambient instanceof api.ReeFrobenius) {
     throw new Error('The fixture requires an ordinary root datum');
   }
-  let W = ambient;
+  let W: RootDatum;
   if (ambient instanceof api.RootDatumCoset) {
     W = ambient.W;
+  } else {
+    W = ambient;
   }
   if (!(W instanceof api.RootDatum)) {
     throw new Error('The fixture requires paired integral root data');

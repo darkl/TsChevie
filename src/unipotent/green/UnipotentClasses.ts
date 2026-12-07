@@ -1,13 +1,19 @@
 import { unipotentFamilyType } from '../FamilyType.js';
 import { Coxeter } from '../../coxeter/Coxeter.js';
-import { explicitFactors } from '../../rootdata/DirectFactors.js';
+import { explicitFactors, IntegralFactorizationError } from '../../rootdata/DirectFactors.js';
 import { ReeFrobenius } from '../../rootdata/ReeFrobenius.js';
 import { RootDatum } from '../../rootdata/RootDatum.js';
 import { RootDatumCoset } from '../../rootdata/RootDatumCoset.js';
 import { RootDatumProduct } from '../../rootdata/RootDatumProduct.js';
 import { finiteField, validateCharacteristic } from '../FiniteField.js';
 import { ProductUnipotentFamily } from '../products/ProductFamily.js';
-import type { SpringerSeries, UnipotentClass, UnipotentClassMetadata } from '../UnipotentFamily.js';
+import { CentralTorusClassFamily } from '../products/CentralTorusClasses.js';
+import type {
+  RootedTypeAClassParameters,
+  SpringerSeries,
+  UnipotentClass,
+  UnipotentClassMetadata,
+} from '../UnipotentFamily.js';
 import {
   cosetFamilyFactories,
   providers,
@@ -136,7 +142,18 @@ export class UnipotentClasses {
       provider = create(ree);
       this.frobeniusIsogeny = ree;
     } else {
-      provider = createFamily(group, characteristic, coset);
+      try {
+        provider = createFamily(group, characteristic, coset);
+      } catch (error) {
+        if (
+          !(error instanceof IntegralFactorizationError) ||
+          group.rank <= group.semisimpleRank ||
+          group.rootLattice.quotient.torsion.length !== 0
+        ) {
+          throw error;
+        }
+        provider = new CentralTorusClassFamily(group, characteristic, coset);
+      }
     }
 
     providers.set(this, provider);
@@ -149,6 +166,17 @@ export class UnipotentClasses {
     this.characteristic = characteristic;
     this.classes = provider.geometricClasses;
     Object.freeze(this);
+  }
+
+  /**
+   * Rooted type-A Jordan tuples parallel to classes, when the provider certifies
+   * them. Each root index refers to group.simpleroots, including product and
+   * Frobenius-cycle embeddings. Tori have an empty tuple. Available for split/
+   * unitary A, their supported products and odd twisted D2; other families
+   * return undefined. The tuple separates factors sharing the same partition.
+   */
+  get typeAClassParameters(): RootedTypeAClassParameters | undefined {
+    return providers.get(this)!.typeAClassParameters;
   }
 
   private fieldMetadata(size: number | bigint): UnipotentClassMetadata {

@@ -16,6 +16,9 @@ import type { RootDatumFactor, RootDatumProduct } from './RootDatumProduct.js';
 import { RootDatum } from './RootDatum.js';
 import { RootDatumCoset } from './RootDatumCoset.js';
 
+/** A failed paired-lattice product certificate; alternate explicit class models may handle it. */
+export class IntegralFactorizationError extends RangeError {}
+
 /** One certified integral factor, with its simple roots mapped to the caller's numbering. */
 export interface DirectFactor<Input extends RootDatumFactor = RootDatumFactor> {
   readonly input: Input;
@@ -195,7 +198,7 @@ export function directFactorFrame(
     const inv = inverse(roots);
     rootBlocks = integralRootBlocks(group, inv);
     if (rootBlocks.length === 1 && group.components.length > 1) {
-      throw new RangeError(
+      throw new IntegralFactorizationError(
         'Direct-product APIs require integral lattice factors; this central quotient couples components',
       );
     }
@@ -212,7 +215,7 @@ export function directFactorFrame(
       const projector = rationalMultiply(inv, fractions(projected));
 
       if (projector.some((r) => r.some((v) => v.denominator !== 1n))) {
-        throw new RangeError(
+        throw new IntegralFactorizationError(
           'Direct-product APIs require integral lattice factors; this central quotient couples components',
         );
       }
@@ -225,7 +228,9 @@ export function directFactorFrame(
     const coordinates = coordinateBlocks(group, separateCentralTorus);
 
     if (coordinates.length === 1 && group.components.length > 1) {
-      throw new RangeError('Direct-product APIs require certified integral paired-lattice blocks');
+      throw new IntegralFactorizationError(
+        'Direct-product APIs require certified integral paired-lattice blocks',
+      );
     }
     rootBlocks = coordinates.map((block) =>
       group.simpleroots.flatMap((row, i) => {

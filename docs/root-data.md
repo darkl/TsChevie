@@ -379,6 +379,10 @@ ordinary-coset verification from exceptional Frobenius isogenies and mixed class
 [Independent fixtures](oracles.md#finite-field-semisimple-enumeration)
 check complete class identities, including disconnected centralizers.
 
+For rational mixed classes above one of these semisimple labels, use
+[`mixedClasses`](mixed-classes.md). It retains the selected embedded connected
+centralizer and accounts for rational-component fusion of unipotent labels.
+
 ## Frobenius conventions
 
 `RootDatumCoset` stores a root datum W and the **unscaled finite-order part**

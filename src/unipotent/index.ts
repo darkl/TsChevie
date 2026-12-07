@@ -11,6 +11,8 @@ export {
 } from './green/ValueTables.js';
 export type {
   UnipotentClass,
+  TypeAClassParameter,
+  RootedTypeAClassParameters,
   ComponentFrobenius,
   SpringerSeries,
   CentralCharacterValue,

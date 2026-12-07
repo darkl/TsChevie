@@ -43,6 +43,19 @@ constructions and shared dimension/torus helpers. `TwistedRootData.ts` equips
 those data with graph and full ambient Frobenius actions. Discovery retains
 registry insertion order: split names first, followed by twisted names.
 
+## Mixed conjugacy classes
+
+`conjugacy/MixedClasses.ts` composes rational semisimple descent with lazy
+unipotent metadata on the original connected-centralizer datum.
+`MixedClassActions.ts` certifies the rational component permutations from
+rooted type-A tuples; `MixedClassTypes.ts` defines connected labels and
+fusion orbits. The facade is exported from `tschevie`.
+
+`unipotent/products/RootedPartitions.ts` transports factor parameters through
+certified root embeddings. `CentralTorusClasses.ts` supplies a class-only
+adjoint quotient model when saturated root characters certify a connected
+central torus kernel; the public record keeps the original lattice and F.
+
 ## Hecke algebra, C′ basis and cells
 
 `hecke/HeckeAlgebra.ts` validates quadratic-root parameters in the actual

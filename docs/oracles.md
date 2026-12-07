@@ -120,6 +120,45 @@ order coefficient after orbit identification: PGL₄(3), SO₄(3), D₄(3), and 
 identity orbit in triality D₄(2). Native and independent fixture provenance
 remain separate.
 
+## Mixed Jordan classes
+
+`mixed-classes.json` contains 20 independent exact cases, with all 110
+connected rational unipotent labels and their 70 mixed fusion orbits.
+The schema records field size, constructor, torus phases, rational semisimple
+cocycle index, embedded root blocks, full semisimple centralizer order and
+rational component order. Each connected key is a complete ordered partition
+tuple plus its rational unipotent component index. Each mixed orbit stores
+all member keys and its component stabilizer order.
+
+Small GL₂, SL₂ and U₂ controls enumerate actual rational matrices and their
+unipotent conjugation orbits, including the two regular SL₂(3) classes.
+The split PGL₄(3) control enumerates GL₂(3)×GL₂(3), its block-swap normalizer
+and all 81 block-diagonal unipotents. The scalar quotient gives centralizer
+order 2304 and the three full orbits have sizes 1,16,64. This independently
+checks the component fusion as well as the connected rational labels.
+
+Higher block controls use Jordan classification in GL_m(q^d). A cyclic
+projective scalar stabilizer rotates the embedded equal-eigenspace blocks;
+Frobenius cocycles constrain the rational partition tuples to their cycles.
+Necklace orbits give the component fusion, and
+GL_m(q^d)^(k/d)/(q−1) times the fixed component order gives the full
+semisimple centralizer order. The C₄ case distinguishes cyclic rotations
+from arbitrary permutations; two-block cases distinguish equal flattened
+partitions with different factor supports. Reordered paired-root tests keep
+these supports in the actual ambient lattice.
+
+Generate explicitly, without importing the runtime or starting Julia:
+
+```sh
+npm run fixtures:mixed-classes
+```
+
+Source and installed-package tests compare every connected key, orbit member
+and exact order. They preserve original semisimple/connected datum identities
+and verify that all rational labels occur once after fusion. The public
+[API guide](mixed-classes.md) records the certification boundary and the
+explicit SO₈ multiple-rational-label action gap.
+
 ## Reflection subcosets
 
 `subspets.json` records 13 complete native reflection-subcoset constructions at

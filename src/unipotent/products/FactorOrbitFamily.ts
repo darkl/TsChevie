@@ -5,6 +5,7 @@ import type { RootDatumCoset } from '../../rootdata/RootDatumCoset.js';
 import type { FiniteField } from '../FiniteField.js';
 import type {
   UnipotentClass,
+  RootedTypeAClassParameters,
   UnipotentClassMetadata,
   UnipotentFamily,
 } from '../UnipotentFamily.js';
@@ -45,6 +46,7 @@ class OrbitValues extends ProductValues {
  */
 export class FactorOrbitUnipotentFamily implements UnipotentFamily {
   readonly geometricClasses: readonly UnipotentClass[];
+  readonly typeAClassParameters: RootedTypeAClassParameters | undefined;
   private readonly geometry: FactorOrbitGeometry;
   private readonly full: ProductUnipotentFamily;
   private readonly reduced: ProductUnipotentFamily;
@@ -60,6 +62,7 @@ export class FactorOrbitUnipotentFamily implements UnipotentFamily {
   ) {
     this.geometry = new FactorOrbitGeometry(orbits, characteristic, coset);
     this.full = new ProductUnipotentFamily(group, characteristic, undefined, this.geometry.copies);
+    this.typeAClassParameters = this.full.typeAClassParameters;
     this.reduced = new ProductUnipotentFamily(
       group,
       characteristic,
