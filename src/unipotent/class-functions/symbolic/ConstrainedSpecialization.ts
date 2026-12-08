@@ -46,8 +46,12 @@ export function specializeConstrainedExpression(
     }
   }
   for (const condition of data.conditions) {
-    if (condition.kind === 'characteristic-not') {
-      if (field.characteristic === condition.prime) {
+    if ('prime' in condition) {
+      const equal = field.characteristic === condition.prime;
+      if (
+        (condition.kind === 'characteristic-not' && equal) ||
+        (condition.kind === 'characteristic-is' && !equal)
+      ) {
         throw new RangeError('This class stratum requires a different defining characteristic');
       }
     } else {

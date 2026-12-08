@@ -14,6 +14,8 @@ import { symplecticFrame } from './SymplecticFrame.js';
 import { symplecticChart } from './SymplecticCharts.js';
 import { symplecticStratum } from './SymplecticStrata.js';
 import { symplecticGreenCoefficient } from './SymplecticGreen.js';
+import { symplecticScalarGreenCoefficient } from './SymplecticScalarGreen.js';
+import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 
 function normalizedParameter(
   parameter: SymplecticExpressionParameter,
@@ -31,6 +33,17 @@ function normalizedParameter(
       immutableElement(parameter.eigenvalues[1]),
     ]);
     return Object.freeze({ ...parameter, ...extra, eigenvalues });
+  }
+  if (parameter.relation === 'scalar' && parameter.unipotentClass !== undefined) {
+    return Object.freeze({
+      ...parameter,
+      ...extra,
+      element: immutableElement(parameter.element),
+      unipotentClass: Object.freeze({
+        label: parameter.unipotentClass.label,
+        characteristic: parameter.unipotentClass.characteristic,
+      }),
+    });
   }
   return Object.freeze({ ...parameter, ...extra, element: immutableElement(parameter.element) });
 }
@@ -64,9 +77,15 @@ export function symplecticExpressionData(
     stratum.normalize,
   );
   const roots = multiply(group.roots.slice(0, group.N), integerInverse(frame.weights));
-  const terms = points.map((point) =>
-    Object.freeze({
-      coefficient: symplecticGreenCoefficient(normalized, stratum, roots, chart.action, point),
+  const terms = points.map((point) => {
+    let coefficient: LaurentPolynomial;
+    if (normalized.stratum === 'quadratic' && normalized.relation === 'scalar') {
+      coefficient = symplecticScalarGreenCoefficient(input, word, normalized);
+    } else {
+      coefficient = symplecticGreenCoefficient(normalized, stratum, roots, chart.action, point);
+    }
+    return Object.freeze({
+      coefficient,
       theta: Object.freeze({
         kind: 'theta' as const,
         argument: Object.freeze(
@@ -75,8 +94,8 @@ export function symplecticExpressionData(
           ),
         ),
       }),
-    }),
-  );
+    });
+  });
   let determinant: EigenvalueExpression = Object.freeze({ kind: 'constant', value: 1 });
   if (frame.similitude) {
     determinant = expressionPower(stratum.multiplier.expression, 2);

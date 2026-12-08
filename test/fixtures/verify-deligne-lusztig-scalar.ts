@@ -61,13 +61,12 @@ export function scalarSymbolicCases(): readonly ScalarSymbolicCase[] {
     ) {
       continue;
     }
-    let rows: readonly (readonly (readonly number[])[])[];
+    let row: number;
     if ('rowBipartitions' in c) {
-      rows = c.rowBipartitions;
+      row = c.rowBipartitions.findIndex((pair) => JSON.stringify(pair) === '[[2],[]]');
     } else {
-      rows = c.rowParameters;
+      row = c.rowParameters.findIndex((pair) => JSON.stringify(pair) === '[[2],[]]');
     }
-    const row = rows.findIndex((pair) => JSON.stringify(pair) === '[[2],[]]');
     assert(row >= 0);
     for (const [column, label] of c.columnNames.entries()) {
       const coefficient = canonicalPolynomial(c.green[row][column]).map(([exponent, a, b]) => {

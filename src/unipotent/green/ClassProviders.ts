@@ -158,18 +158,39 @@ export function familyValueProvider(
   return providers.get(uc)!.valueProvider(finiteField(fieldSize, uc.characteristic));
 }
 
+function ordinaryGreenProvider(uc: UnipotentClasses, word: readonly number[]): Family {
+  if (word.some((i) => !Number.isSafeInteger(i) || i < 0 || i >= uc.group.semisimpleRank)) {
+    throw new RangeError('An ordinary Green word must use the connected datum’s simple roots');
+  }
+  return providers.get(uc)!;
+}
+
 /** Resolve an ordinary Green row through the selected family, retaining the caller's root frame. */
 export function familyOrdinaryGreenRow(
   uc: UnipotentClasses,
   word: readonly number[],
   field: FiniteField,
 ): number {
-  if (word.some((i) => !Number.isSafeInteger(i) || i < 0 || i >= uc.group.semisimpleRank)) {
-    throw new RangeError('An ordinary Green word must use the connected datum’s simple roots');
-  }
-  const family = providers.get(uc)!;
+  const family = ordinaryGreenProvider(uc, word);
   if (family.ordinaryGreenRow === undefined) {
     throw new RangeError('Ordinary Green row lookup is unavailable for this family');
   }
   return family.ordinaryGreenRow(word, field);
+}
+
+/**
+ * Resolve a torus word without selecting a numerical field. Available only for
+ * providers certifying a field-independent ordinary row basis in their fixed
+ * characteristic branch. The caller's paired-root indices are retained.
+ * @throws RangeError for an invalid word or an unavailable symbolic lookup.
+ */
+export function familySymbolicOrdinaryGreenRow(
+  uc: UnipotentClasses,
+  word: readonly number[],
+): number {
+  const family = ordinaryGreenProvider(uc, word);
+  if (family.symbolicOrdinaryGreenRow === undefined) {
+    throw new RangeError('Symbolic ordinary Green row lookup is unavailable for this family');
+  }
+  return family.symbolicOrdinaryGreenRow(word);
 }

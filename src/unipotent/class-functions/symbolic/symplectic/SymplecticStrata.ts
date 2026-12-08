@@ -42,6 +42,29 @@ function quadraticStratum(
   const a = parameter.element;
   const square = expressionPower(a.expression, 2);
   const identity: SymbolicElementNormalizer = (value) => value;
+  if (parameter.relation === 'scalar') {
+    if (a.field.degree !== 1) {
+      throw new RangeError('A scalar quadratic stratum requires a in F_q');
+    }
+    const conditions: SymbolicClassCondition[] = [
+      Object.freeze({ kind: 'equal', left: square, right: mu.expression }),
+    ];
+    const selected = parameter.unipotentClass;
+    if (selected !== undefined) {
+      if (selected.characteristic === 0) {
+        conditions.push(Object.freeze({ kind: 'characteristic-not', prime: 2 }));
+      } else if (selected.characteristic === 2) {
+        conditions.push(Object.freeze({ kind: 'characteristic-is', prime: 2 }));
+      } else {
+        throw new RangeError('Scalar unipotent classes select characteristic 0 (odd) or 2');
+      }
+    }
+    return {
+      conditions,
+      centralizerRank: 2,
+      normalize: symbolicPowerRelationNormalizer(a.expression, 2, mu.expression),
+    };
+  }
   if (a.field.degree === 1) {
     if (parameter.relation === 'square-multiplier') {
       throw new RangeError('The square-multiplier stratum requires a outside F_q');

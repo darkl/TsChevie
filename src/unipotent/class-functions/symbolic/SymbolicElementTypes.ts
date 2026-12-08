@@ -43,4 +43,4 @@ export type SymbolicClassCondition =
       readonly left: EigenvalueExpression;
       readonly right: EigenvalueExpression;
     }
-  | { readonly kind: 'characteristic-not'; readonly prime: number };
+  | { readonly kind: 'characteristic-not' | 'characteristic-is'; readonly prime: number };

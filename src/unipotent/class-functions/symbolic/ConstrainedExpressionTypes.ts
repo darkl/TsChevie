@@ -10,6 +10,22 @@ import type {
 } from './ExpressionTypes.js';
 import type { SymbolicElement, SymbolicClassCondition } from './SymbolicElementTypes.js';
 
+/** A rational unipotent column in a fixed symbolic Sp4/GSp4 characteristic branch. */
+export interface SymbolicUnipotentClass {
+  /** Exact rational column label, including any component suffix. */
+  readonly label: string;
+  /** 0 selects the odd-characteristic branch; 2 selects characteristic two. */
+  readonly characteristic: 0 | 2;
+}
+
+/** Shared hyperbolic quadratic chart t(a,mu)=(a,mu/F(a)). */
+interface SymplecticQuadraticParameter {
+  readonly kind: 'symplectic';
+  readonly stratum: 'quadratic';
+  readonly element: SymbolicElement;
+  readonly multiplier?: SymbolicElement;
+}
+
 /** Supported C2 strata, with variables supplied as shared constrained symbolic elements. */
 export type SymplecticExpressionParameter =
   | {
@@ -18,12 +34,7 @@ export type SymplecticExpressionParameter =
       readonly eigenvalues: readonly [SymbolicElement, SymbolicElement];
       readonly multiplier?: SymbolicElement;
     }
-  | {
-      readonly kind: 'symplectic';
-      readonly stratum: 'quadratic';
-      /** t(a,mu)=(a,mu/F(a)), with a in F_q or F_(q^2). */
-      readonly element: SymbolicElement;
-      readonly multiplier?: SymbolicElement;
+  | (SymplecticQuadraticParameter & {
       /**
        * Field-degree-one inputs select the base-field A1 stratum automatically.
        * square-multiplier imposes a^2=mu and a outside F_q in odd characteristic;
@@ -33,7 +44,15 @@ export type SymplecticExpressionParameter =
       readonly relation?: 'base-field' | 'square-multiplier';
       /** Regular unipotence is available in each verified nontrivial centralizer. */
       readonly unipotent?: 'identity' | 'regular';
-    }
+    })
+  | (SymplecticQuadraticParameter & {
+      /** The scalar relation a^2=mu with a in F_q; the connected centralizer is the ambient group. */
+      readonly relation: 'scalar';
+      /** Omission selects the identity unipotent class in every characteristic. */
+      readonly unipotentClass?: SymbolicUnipotentClass;
+      /** Named nonidentity rational classes use unipotentClass. */
+      readonly unipotent?: 'identity';
+    })
   | { readonly kind: 'symplectic'; readonly stratum: 'mixed-involution' };
 
 /**

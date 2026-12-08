@@ -84,6 +84,14 @@ export class ClassicalBCUnipotentFamily extends ClassicalUnipotentFamily {
    */
   ordinaryGreenRow(word: readonly number[], field: FiniteField): number {
     this.validateField(field);
+    return this.symbolicOrdinaryGreenRow(word);
+  }
+
+  /**
+   * Locate a torus word in the characteristic branch's fixed signed-cycle row basis.
+   * This pure lookup chooses no finite field and constructs no Green matrix.
+   */
+  symbolicOrdinaryGreenRow(word: readonly number[]): number {
     const rank = this.#ordinaryFrame.length;
     if (this.classMetadata.springerSeries?.[0]?.relativeRank !== rank) {
       throw new Error('The first B/C Springer block must be the principal series');
