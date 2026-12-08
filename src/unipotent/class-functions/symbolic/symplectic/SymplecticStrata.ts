@@ -52,11 +52,13 @@ function quadraticStratum(
       normalize: identity,
     };
   }
+
   if (a.field.degree !== 2 || parameter.relation === 'base-field') {
     throw new RangeError(
       'The hyperbolic quadratic parameter must belong to its declared base or quadratic field',
     );
   }
+
   const norm = elementNorm(a);
   if (parameter.relation === 'square-multiplier') {
     if (isUnit(mu.expression)) {
@@ -87,6 +89,7 @@ function quadraticStratum(
       ]),
     };
   }
+
   if (expressionKey(norm) === expressionKey(mu.expression)) {
     return {
       conditions: [different(square, mu.expression)],
@@ -94,6 +97,7 @@ function quadraticStratum(
       normalize: identity,
     };
   }
+
   if (parameter.unipotent === 'regular') {
     throw new RangeError(
       'A regular centralizer-unipotent branch requires the prescribed norm N(a)=mu or another verified nonregular stratum',
@@ -128,6 +132,7 @@ export function symplecticStratum(
   if (mu.field.degree !== 1 || (!similitude && !isUnit(mu.expression))) {
     throw new RangeError('The multiplier lies in F_q; Sp requires multiplier one');
   }
+
   let initial: readonly SymbolicElement[];
   let elements: readonly SymbolicElement[];
   let conditions: readonly SymbolicClassCondition[];
@@ -161,6 +166,7 @@ export function symplecticStratum(
     centralizerRank = data.centralizerRank;
     normalize = data.normalize;
   }
+
   if (similitude) {
     initial = [...initial, mu];
   }

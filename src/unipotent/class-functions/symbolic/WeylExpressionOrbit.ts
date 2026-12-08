@@ -5,7 +5,7 @@ import { elementPower, elementProduct, expressionKey } from './SymbolicElementAr
 import type { SymbolicElement } from './SymbolicElementTypes.js';
 import type { SymbolicElementNormalizer } from './SymbolicRelations.js';
 
-/** Apply an integral character matrix to formal torus coordinates multiplicatively. */
+/** Apply an integral character matrix, then normalize under the declared class relations. */
 export function symbolicMatrixImage(
   matrix: Matrix,
   point: readonly SymbolicElement[],
@@ -35,7 +35,9 @@ export function symbolicPointKey(point: readonly SymbolicElement[]): string {
 /**
  * Enumerate an exact geometric Weyl orbit, then keep points fixed by the full qF_T.
  * Frobenius uses the declared field and norm constraints, so this enumeration
- * never chooses q, an eigenvalue or a torus character. Connected centralizers
+ * never chooses q, an eigenvalue or a torus character. An optional class-relation
+ * normalizer identifies equal monomials before deduplication and qF matching.
+ * Connected centralizers
  * give one Green contribution per distinct surviving torus point.
  */
 export function rationalWeylExpressionPoints(

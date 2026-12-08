@@ -255,7 +255,9 @@ specialization check.
 
 The symbolic layer shares multiplicative element normalization, field/norm
 constraints, exact specialization and `WeylExpressionOrbit.ts` across strata.
-Its `symplectic/` group separates integral defining-weight certification,
-constrained torus charts and the C₂ provider. The provider reuses existing
-A₁ Green factors. Coupled SO₄ centralizers expose ordinary-row classification
+`SymbolicRelations.ts` reduces monomials under separately declared class
+equalities. Its `symplectic/` group separates integral defining-weight
+certification, constrained torus charts, class strata and the C₂ provider.
+`SymplecticGreen.ts` reuses existing A₁ Green factors over q^d along signed
+Frobenius cycles. Coupled SO₄ centralizers expose ordinary-row classification
 in their existing family provider, keeping public value dispatch polymorphic.

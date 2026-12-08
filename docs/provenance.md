@@ -931,3 +931,11 @@ existing native tensor ordering and preserves its CHEVIE notices. The
 formal regression data are original mathematical statements of the Weyl
 orbit and rank-one character formula; phase specialization is a later,
 independent check through the existing exact evaluator.
+
+The nonregular quadratic-stratum extension uses original exact monomial
+reduction under declared class equalities and the existing A₁ Green factors.
+Base-field parameters give the anisotropic factor 1−q. The outside-field
+relation a²=μ in odd characteristic gives F(a)=−a and N(a)=−μ; the two
+exchanged symplectic factors use the split A₁ polynomial at q². Its formal
+fixtures are original mathematical statements under MIT, with later exact
+phase checks through the existing mixed evaluator.

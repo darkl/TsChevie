@@ -6,5 +6,5 @@ console.log(
   `Installed constrained symbolic symplectic expressions passed: ${JSON.stringify(verifySymplecticSymbolicFixtures(api))}`,
 );
 console.log(
-  `Installed nonregular quadratic formulas passed: ${verifyQuadraticStratumFixtures(api)}`,
+  `Installed nonregular quadratic formulas passed: ${JSON.stringify(verifyQuadraticStratumFixtures(api))}`,
 );

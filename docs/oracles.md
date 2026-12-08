@@ -3892,3 +3892,20 @@ coupled SO₄ connected-centralizer quotient; its ordinary Green-row lookup
 classifies the two commuting simple reflections in the existing native row
 order. Full original tables and their coefficient assertions are retained.
 Routine tests and the installed batch require no Julia process.
+
+`test/fixtures/deligne-lusztig-quadratic-strata.ts` adds six independent
+nonregular formulas, for identity and regular centralizer unipotence. A
+base-field a with a²≠μ has two matches and anisotropic A₁ Green factor 1−q.
+For GSp₄ with a²=μ outside `F_q`, odd characteristic forces F(a)=−a and
+N(a)=−μ. Frobenius exchanges the two symplectic A₁ factors, giving the split
+A₁ factor at q², namely 1+q². Its two formal arguments a and −a are checked
+separately. The norm branch's 1+q is an explicit coefficientwise control.
+
+These original MIT expectations use the same canonical coefficients and
+complete argument/condition assertions. All six failed against the unchanged
+provider before implementation: base-field parameters were rejected, the
+square-multiplier semisimple branch returned generic terms, and regular
+unipotence in that branch was rejected. Supplemental phase comparisons at
+q=3,4,5,9 retain both regular rational labels in the exchanged-factor case.
+Every comparison is also run against a fresh installed package. No existing
+Julia fixtures or exact coefficient assertions are replaced.

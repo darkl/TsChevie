@@ -27,6 +27,7 @@ function lineAction(
     }
     throw new RangeError('The symbolic centralizer action must preserve its rank-one root lines');
   });
+
   if (new Set(result.map((entry) => entry.target)).size !== lines.length) {
     throw new RangeError('The symbolic centralizer action must permute its rank-one factors');
   }
@@ -55,6 +56,7 @@ export function symplecticGreenCoefficient(
       'The symbolic stratum requires its verified rank-one centralizer decomposition',
     );
   }
+
   const permutation = lineAction(lines, action);
   const regular = (root: readonly number[]): boolean => {
     if (parameter.stratum === 'mixed-involution') {
@@ -63,12 +65,14 @@ export function symplecticGreenCoefficient(
     }
     return parameter.stratum === 'quadratic' && parameter.unipotent === 'regular';
   };
+
   const seen = new Set<number>();
   let result = ONE;
   for (let first = 0; first < lines.length; first++) {
     if (seen.has(first)) {
       continue;
     }
+
     let current = first;
     let length = 0;
     let sign = 1;
@@ -82,6 +86,7 @@ export function symplecticGreenCoefficient(
       sign *= permutation[current].sign;
       current = permutation[current].target;
     } while (current !== first);
+
     let cycles: readonly number[] = [1, 1];
     if (sign === -1) {
       cycles = [2];
@@ -90,6 +95,7 @@ export function symplecticGreenCoefficient(
     if (isRegular) {
       partition = [2];
     }
+
     result = result.mul(generalLinearGreenValue({ degree: length, partition }, cycles));
   }
   return result;

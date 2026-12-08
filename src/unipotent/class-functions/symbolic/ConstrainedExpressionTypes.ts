@@ -54,7 +54,7 @@ export interface ConstrainedDeligneLusztigExpression {
   readonly parameter: SymplecticExpressionParameter;
   /** Original class parameter elements, with their field/norm assumptions preserved. */
   readonly elements: readonly SymbolicElement[];
-  /** Additional regularity/characteristic conditions; no finite q is selected. */
+  /** Class equalities, inequalities and characteristic conditions; no finite q is selected. */
   readonly conditions: readonly SymbolicClassCondition[];
   readonly determinant: EigenvalueExpression;
   readonly terms: readonly DeligneLusztigExpressionTerm[];
@@ -62,7 +62,7 @@ export interface ConstrainedDeligneLusztigExpression {
    * Choose a prime-power q and exact multiplicative phases after constructing the formula.
    * Validates every declared field, prescribed norm and separate class condition.
    * Character exponents are parallel to coordinateWeights; omitted exponents are zero.
-   * @throws RangeError for missing variables, invalid fields/norms, failed regularity,
+   * @throws RangeError for missing variables, invalid fields/norms, failed class conditions,
    * incompatible character length or a scalar conductor beyond exact implementation bounds.
    */
   specialize(options: DeligneLusztigExpressionSpecialization): SpecializedDeligneLusztigExpression;

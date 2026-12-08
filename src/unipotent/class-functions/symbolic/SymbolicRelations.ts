@@ -35,6 +35,7 @@ export function symbolicPowerRelationNormalizer(
       'A symbolic power relation needs a named variable and a positive exponent',
     );
   }
+
   const variableKey = expressionKey(variable);
   const replacements = new Map(
     substitutions.map((item) => [expressionKey(item.value), item.equals]),
@@ -55,12 +56,14 @@ export function symbolicPowerRelationNormalizer(
     }
     return value;
   };
+
   return (value) => {
     const substituted = substitute(value.expression);
     let factors = [substituted];
     if (substituted.kind === 'product') {
       factors = [...substituted.factors];
     }
+
     let power = 0;
     const remaining: EigenvalueExpression[] = [];
     for (const factor of factors) {
@@ -72,6 +75,7 @@ export function symbolicPowerRelationNormalizer(
         remaining.push(factor);
       }
     }
+
     const quotient = Math.floor(power / exponent);
     const remainder = power - quotient * exponent;
     remaining.push(expressionPower(variable, remainder), expressionPower(equals, quotient));

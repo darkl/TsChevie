@@ -192,12 +192,14 @@ true 1
 
 The supported strata are:
 
-| Parameter                      | Symbolic semisimple data                                                       | Formal result and class conditions                                                                                                                   |
-| ------------------------------ | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `regular-split`                | Independent parameters a,b in `F_q`, with multiplier μ in GSp₄ and μ=1 in Sp₄  | Eight coefficient-one terms: permute the reciprocal pairs {a,μ/a} and {b,μ/b}. Conditions: a≠b, ab≠μ, a²≠μ and b²≠μ.                                 |
-| `mixed-involution`             | Multiplier one, with unipotent J₂ on the +1 plane and identity on the −1 plane | The two terms below; characteristic odd.                                                                                                             |
-| `quadratic`, free a            | Hyperbolic quadratic input t(a,μ)=(a,μ/F(a)) over `F_(q^2)`                    | Four coefficient-one terms with a,F(a),μ/a,μ/F(a). Conditions: a≠F(a), a²≠μ and N(a)≠μ.                                                              |
-| `quadratic`, prescribed N(a)=μ | The two eigenvalues in the displayed quadratic input coincide                  | Two terms at a and μ/a, each with coefficient q+1 for the semisimple class, or coefficient 1 with `unipotent:'regular'`. Additional condition: a²≠μ. |
+| Parameter                                   | Symbolic semisimple data                                                                     | Formal result and class conditions                                                                                                                                  |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `regular-split`                             | Independent parameters a,b in `F_q`, with multiplier μ in GSp₄ and μ=1 in Sp₄                | Eight coefficient-one terms: permute the reciprocal pairs {a,μ/a} and {b,μ/b}. Conditions: a≠b, ab≠μ, a²≠μ and b²≠μ.                                                |
+| `mixed-involution`                          | Multiplier one, with unipotent J₂ on the +1 plane and identity on the −1 plane               | The two terms below; characteristic odd.                                                                                                                            |
+| `quadratic`, free a                         | Hyperbolic quadratic input t(a,μ)=(a,μ/F(a)) over `F_(q^2)`                                  | Four coefficient-one terms with a,F(a),μ/a,μ/F(a). Conditions: a≠F(a), a²≠μ and N(a)≠μ.                                                                             |
+| `quadratic`, prescribed N(a)=μ              | The two eigenvalues in the displayed quadratic input coincide                                | Two terms at a and μ/a, each with coefficient q+1 for the semisimple class, or coefficient 1 with `unipotent:'regular'`. Additional condition: a²≠μ.                |
+| `quadratic`, a in `F_q`                     | Supply `element: symbolicElement('a', {fieldDegree:1})`; `relation:'base-field'` is optional | Two terms at a and μ/a, each with coefficient 1−q for the semisimple class, or 1 with `unipotent:'regular'`. Condition: a²≠μ.                                       |
+| `quadratic`, `relation:'square-multiplier'` | In GSp₄, supply a in `F_(q^2)` and μ in `F_q`                                                | Two terms at a and −a, each with coefficient q²+1 for the semisimple class, or 1 with `unipotent:'regular'`. Conditions: odd characteristic, a²=μ, a≠F(a), N(a)=−μ. |
 
 For the quadratic chart, θ has one coordinate in Sp₄ and coordinates (z,μ)
 in GSp₄. Thus the generic GSp sum is θ(a,μ)+θ(F(a),μ)+θ(μ/a,μ)+θ(μ/F(a),μ).
@@ -206,6 +208,55 @@ split in its derived group, giving the existing rank-one Green polynomial q+1
 at the identity and 1 at a regular unipotent element. The square condition
 keeps a and μ/a distinct. Over `F_2` the free regular stratum has no points;
 the norm-one stratum remains realizable.
+
+If a belongs to `F_q` with a²≠μ, the connected centralizer is again A₁, but
+the quadratic torus is anisotropic in that centralizer. Its identity Green
+polynomial is 1−q. This is distinct from the norm stratum's split A₁ torus.
+
+If a²=μ and a is outside `F_q` in odd characteristic, then F(a)=−a and
+N(a)=−μ. The multiplier is necessarily nonsquare in `F_q`, so this branch
+occurs in GSp₄. The two symplectic eigenspaces have A₁×A₁ connected derived
+centralizer, with Frobenius exchanging its factors. The shared A₁ Green
+polynomial is evaluated at q² and gives q²+1, rather than the degree-one
+polynomial of either previous branch. The two distinct arguments are
+θ(a,μ) and θ(−a,μ).
+
+```js
+import { rootdatum, symbolicElement, deligneLusztigExpression } from 'tschevie';
+
+const G = rootdatum('csp', 4);
+const mu = symbolicElement('mu', { fieldDegree: 1 });
+const base = deligneLusztigExpression(G, [0, 1, 0], {
+  kind: 'symplectic',
+  stratum: 'quadratic',
+  element: symbolicElement('a', { fieldDegree: 1 }),
+  multiplier: mu,
+});
+const exchanged = deligneLusztigExpression(G, [0, 1, 0], {
+  kind: 'symplectic',
+  stratum: 'quadratic',
+  element: symbolicElement('a', { fieldDegree: 2 }),
+  multiplier: mu,
+  relation: 'square-multiplier',
+});
+console.log(base.terms.map((term) => term.coefficient.toString()).join('; '));
+console.log(exchanged.terms.map((term) => term.coefficient.toString()).join('; '));
+console.log(exchanged.conditions.map((condition) => condition.kind).join(', '));
+```
+
+```text
+-q + 1; -q + 1
+q^2 + 1; q^2 + 1
+characteristic-not, equal, not-equal, equal
+```
+
+The square-multiplier relations remain class conditions, separate from the
+element's containing-field declaration. Construction reduces monomials by
+a²=μ and F(a)=−a to identify Weyl points and centralizing roots; specialization
+validates all equalities and inequalities before evaluating θ. Setting
+`unipotent:'regular'` gives coefficient one in each of these three nonregular
+quadratic branches. In the exchanged-factor case, the two regular rational
+unipotent labels remain distinct and give the same ordinary Green value.
 
 For the split chart, θ arguments are (x,y) in Sp₄ and (x,y,μ) in GSp₄.
 The eight Weyl terms use two independent reciprocal pairs, so their permutations
@@ -252,10 +303,10 @@ contributes once. Integral basis changes and reordered paired roots are
 certified before the calculation. The fourth `maximumTerms` argument also
 bounds construction of the geometric orbit.
 
-| Current scope                                                     | Verified cases                                                                                                                               | Explicit gaps                                                                                                   |
-| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Sp₄ and GSp₄, split ambient Frobenius                             | All ten complete formal formulas above, transported root frames, prescribed norms and later exact phase comparisons with the mixed evaluator | Other isogenies, scalar or further degenerate strata, higher symplectic ranks and nonidentity ambient Frobenius |
-| Split, mixed split/norm-one and hyperbolic quadratic torus charts | Native words [], [0], [0,1,0], together with paired-root transport                                                                           | Two norm-one factors and the order-four Coxeter torus                                                           |
+| Current scope                                                     | Verified cases                                                                                                                                                                      | Explicit gaps                                                                                                                          |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Sp₄ and GSp₄, split ambient Frobenius                             | Complete formal formulas above, transported root frames, prescribed norms, base-field and exchanged-factor quadratic strata; later exact phase comparisons with the mixed evaluator | Other isogenies, scalar strata a²=μ inside `F_q`, further degenerate strata, higher symplectic ranks and nonidentity ambient Frobenius |
+| Split, mixed split/norm-one and hyperbolic quadratic torus charts | Native words [], [0], [0,1,0], together with paired-root transport                                                                                                                  | Two norm-one factors and the order-four Coxeter torus                                                                                  |
 
 ## Primary types and exact values
 

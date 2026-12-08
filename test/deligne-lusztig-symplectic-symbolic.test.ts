@@ -8,6 +8,8 @@ import {
   verifySymplecticSpecializations,
 } from './fixtures/verify-deligne-lusztig-symplectic.ts';
 import { symplecticSymbolicCases } from './fixtures/deligne-lusztig-symplectic.ts';
+import { quadraticStratumCases } from './fixtures/deligne-lusztig-quadratic-strata.ts';
+import { quadraticStratumParameter } from './fixtures/verify-deligne-lusztig-quadratic-strata.ts';
 
 for (const c of symplecticSymbolicCases) {
   it(`exact formal symplectic expression: ${c.name}`, () => {
@@ -190,8 +192,16 @@ for (const form of ['sp', 'csp'] as const) {
       ),
     );
     const coset = api.spets(G);
-    for (const c of symplecticSymbolicCases.filter((item) => item.form === form)) {
-      const parameter = symplecticSymbolicParameter(api, c);
+    const cases = [
+      ...symplecticSymbolicCases
+        .filter((item) => item.form === form)
+        .map((c) => ({ word: c.word, parameter: symplecticSymbolicParameter(api, c) })),
+      ...quadraticStratumCases
+        .filter((item) => item.form === form)
+        .map((c) => ({ word: [0, 1, 0], parameter: quadraticStratumParameter(api, c) })),
+    ];
+    for (const c of cases) {
+      const parameter = c.parameter;
       const original = api.deligneLusztigExpression(base, c.word, parameter);
       const transported = api.deligneLusztigExpression(
         coset,
