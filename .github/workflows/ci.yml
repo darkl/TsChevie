@@ -1,6 +1,13 @@
 name: CI
 on:
   push:
+    branches:
+      # Keep ordinary refs, exclude draft backups, then include explicit ready refs.
+      - '**'
+      - '!codex/**-temp'
+      - 'codex/ready-*-temp'
+    tags:
+      - '**'
   pull_request:
   workflow_dispatch:
     inputs:

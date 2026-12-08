@@ -2,7 +2,7 @@
 
 Development and CI use Node.js 26.14.0, pinned in `.node-version`. The published
 package retains its Node.js 22.18 source-build minimum and browser-compatible ESM exports.
-From a repository checkout, run the default push and pull-request checks locally:
+From a repository checkout, run fast validation locally:
 
 ```sh
 npm run check:fast
@@ -12,8 +12,34 @@ This builds the package, strictly type-checks tests, fixture helpers and tooling
 emitting JavaScript, audits source and declaration types, runs fast unit
 tests, compares representative complete exact matrices, installs the package
 in a separate consumer, and executes the README and guide examples. CI runs
-this command on Node 26.14.0 with a twelve-minute fast-job deadline. Routine tests use committed oracle fixtures;
+this command on Node 26.14.0 with a fifteen-minute fast-job deadline. Routine tests use committed oracle fixtures;
 Julia is used by the explicit fixture-generation scripts.
+
+## Hosted checks and checkpoints
+
+Main pushes, pull requests, tags and ordinary branch pushes run fast CI.
+Branches under `codex/` ending in `-temp` store draft checkpoints, including
+test-first work. Their backup pushes preserve the commit on GitHub while
+validation proceeds locally.
+
+Select a committed checkpoint for the hosted fast gate by copying it to a
+fresh ready ref:
+
+```sh
+git push origin HEAD:refs/heads/codex/ready-$(git rev-parse HEAD)-temp
+```
+
+This uses repository push permission. The ready ref names the full commit SHA,
+and GitHub runs the same `npm run check:fast` against that exact commit. Verify
+the run's SHA and successful fast job before updating main. A pull request from
+a draft branch runs the normal PR checks as well.
+
+The push filters retain ordinary branches, exclude draft refs, and then
+include `codex/ready-*-temp` explicitly. Their order follows GitHub's
+[branch-filter rules](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onpushbranchestagsbranches-ignoretags-ignore).
+Manual fast and exhaustive dispatch remain available in GitHub Actions.
+
+## Local validation stages
 
 The fast consumer stage, `npm run test:installed:fast`, packs and installs once,
 then checks exports and declarations, every selected exact fixture, and all
@@ -119,8 +145,8 @@ the counts at the push event’s `before` and `after` commits: for example,
 11 → 12 and 11 → 19 each start one exhaustive run on Node 26.14.0, while
 12 → 17 starts none. Merged side-branch commits do not increment this count.
 The full-history checkout prevents shallow-history truncation; unavailable
-commits or a non-forward update fail the gate visibly. Pull requests and other
-branches keep the fast checks, with no automatic exhaustive run.
+commits or a non-forward update fail the gate visibly. Pull requests, ready
+refs and ordinary branches keep the fast checks, with no automatic exhaustive run.
 
 In GitHub Actions choose **CI**,
 **Run workflow**, and the **exhaustive** suite. A manual **fast** suite is also available. GitHub documents
