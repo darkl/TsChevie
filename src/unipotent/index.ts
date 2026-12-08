@@ -137,3 +137,16 @@ export type {
   DeligneLusztigMixedOptions,
   DeligneLusztigMixedTerm,
 } from './class-functions/DeligneLusztigMixedTypes.js';
+
+export {
+  DeligneLusztigExpression,
+  deligneLusztigExpression,
+} from './class-functions/symbolic/DeligneLusztigExpression.js';
+export type {
+  GeneralLinearEigenvalueType,
+  EigenvalueExpression,
+  EigenvalueClassCondition,
+  DeligneLusztigExpressionTerm,
+  DeligneLusztigExpressionSpecialization,
+  SpecializedDeligneLusztigExpression,
+} from './class-functions/symbolic/ExpressionTypes.js';

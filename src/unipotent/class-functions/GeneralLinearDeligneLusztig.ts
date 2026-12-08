@@ -5,9 +5,27 @@ import {
 } from '../classical/characters/SymmetricCharacters.js';
 import { integralLeviPolynomialPower } from '../levi/shared/LeviCharacters.js';
 import { typeAValueData } from '../type-a/TypeAValues.js';
-import type { GeneralLinearClassType } from './DeligneLusztigTypes.js';
+import type { GeneralLinearClassType, GeneralLinearPrimaryType } from './DeligneLusztigTypes.js';
 
 const cache = new Map<string, LaurentPolynomial>();
+
+/** Ordinary GL Green factor for one primary centralizer torus, expressed in ambient q. */
+export function generalLinearGreenValue(
+  primary: GeneralLinearPrimaryType,
+  cycles: readonly number[],
+): LaurentPolynomial {
+  const n = primary.partition.reduce((sum, part) => sum + part, 0);
+  const partitions = integerPartitions(n);
+  const rowKey = [...cycles].sort((a, b) => b - a).join(',');
+  const row = partitions.findIndex((partition) => partition.join(',') === rowKey);
+  const column = partitions.findIndex(
+    (partition) => partition.join(',') === primary.partition.join(','),
+  );
+  if (row < 0 || column < 0) {
+    throw new Error('Primary Green factors require partitions of the same dimension');
+  }
+  return integralLeviPolynomialPower(typeAValueData(n).green[row][column], primary.degree);
+}
 
 /**
  * Deligne--Lusztig's character formula (1976, Theorem 4.2) on a GL primary type.
@@ -50,9 +68,8 @@ export function generalLinearDeligneLusztigValue(
     const primary = parameter[i];
     const m = primary.partition.reduce((s, v) => s + v, 0);
     const partitions = integerPartitions(m);
-    const column = partitions.findIndex((p) => p.join(',') === primary.partition.join(','));
     let sum = new LaurentPolynomial([]);
-    for (const [row, partition] of partitions.entries()) {
+    for (const partition of partitions) {
       const rest = [...remaining];
       let fits = true;
       for (const cycle of partition) {
@@ -64,10 +81,7 @@ export function generalLinearDeligneLusztigValue(
         rest[length]--;
       }
       if (fits) {
-        const green = integralLeviPolynomialPower(
-          typeAValueData(m).green[row][column],
-          primary.degree,
-        );
+        const green = generalLinearGreenValue(primary, partition);
         sum = sum.add(
           visit(i + 1, rest, denominator * partitionCentralizer(partition), value.mul(green)),
         );
