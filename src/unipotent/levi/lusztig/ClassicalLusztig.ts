@@ -6,6 +6,7 @@ import { ONE, q, type LaurentPolynomial } from '../../../algebra/LaurentPolynomi
 import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
 import type { Bipartition } from '../../classical/characters/ClassicalSymbols.js';
+import { signedWordImage } from '../../classical/characters/SignedWords.js';
 import { classicalBCCharacterProvider } from '../../classical/characters/ClassicalBCCharacters.js';
 import { classicalStandardLevi } from '../shared/ClassicalLevi.js';
 import {
@@ -30,35 +31,6 @@ import { rationalLeviFactors } from '../shared/RationalLeviFactors.js';
 import type { LusztigData } from './LusztigTypes.js';
 import { unipotentCharacters } from '../../UnipotentCharacters.js';
 import type { UnipotentCharacterFamily } from '../../UnipotentCharacterTypes.js';
-
-/** Signed coordinate action of the written Weyl word, with the multiple-edge tip first. */
-function signedImage(chain: readonly number[], word: readonly number[]): readonly number[] {
-  let image = Array.from({ length: chain.length }, (_, i) => i + 1);
-
-  for (const root of word) {
-    const k = chain.indexOf(root);
-    image = image.map((value) => {
-      const index = Math.abs(value);
-      const sign = Math.sign(value);
-
-      if (k === 0 && index === 1) {
-        return -value;
-      }
-
-      if (k > 0 && index === k) {
-        return sign * (k + 1);
-      }
-
-      if (k > 0 && index === k + 1) {
-        return sign * k;
-      }
-
-      return value;
-    });
-  }
-
-  return image;
-}
 
 /** The preferred signed defect is 1 modulo 4; negative defects interchange the two alphabets. */
 function preferredPair(relative: ClassicalRelativeCharacter): Bipartition {
@@ -99,7 +71,7 @@ export function classicalLusztigData(
 
   const frame = classicalStandardLevi(group, indices);
   const factors = rationalLeviFactors(
-    signedImage(frame.chain, word),
+    signedWordImage(frame.chain, word),
     frame.classicalRank,
     frame.blockSizes,
   );

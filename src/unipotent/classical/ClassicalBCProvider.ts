@@ -14,6 +14,8 @@ import type { RootDatum } from '../../rootdata/RootDatum.js';
 import { ClassicalUnipotentFamily } from './ClassicalFamily.js';
 import { classicalBCFamilyData } from './ClassicalBCData.js';
 import { classicalSpringerData } from './springer/ClassicalSpringer.js';
+import { bipartitions } from './characters/ClassicalSymbols.js';
+import { signedImageCycles, signedRootFrame, signedWordImage } from './characters/SignedWords.js';
 
 /**
  * Rank-general split B/C metadata and values with characteristic-specific Springer inputs.
@@ -21,6 +23,8 @@ import { classicalSpringerData } from './springer/ClassicalSpringer.js';
  * partitions and Springer correspondences differ. Relative Weyl groups are signed groups.
  */
 export class ClassicalBCUnipotentFamily extends ClassicalUnipotentFamily {
+  readonly #ordinaryFrame: readonly number[];
+
   /**
    * Supply B/C-specific Springer data and signed-cycle row labels to the common provider.
    * The component's orientation distinguishes the two rank-two Cartan conventions.
@@ -67,6 +71,30 @@ export class ClassicalBCUnipotentFamily extends ClassicalUnipotentFamily {
         ),
       { allowDisconnectedClasses: type === 'C', allowDisconnectedValues: type === 'C' },
     );
+    // Private slots retain the caller's frame on the frozen provider.
+    this.#ordinaryFrame = signedRootFrame(group, type);
+  }
+
+  /**
+   * Index a validated ordinary torus word in the principal signed-cycle block.
+   * The canonical family Cartan frame distinguishes the two rank-two reflection
+   * classes. Principal rows retain the existing bipartition order in every rank;
+   * this lookup leaves Weyl character matrices and Green factors unevaluated.
+   * @throws RangeError for a characteristic mismatch.
+   */
+  ordinaryGreenRow(word: readonly number[], field: FiniteField): number {
+    this.validateField(field);
+    const rank = this.#ordinaryFrame.length;
+    if (this.classMetadata.springerSeries?.[0]?.relativeRank !== rank) {
+      throw new Error('The first B/C Springer block must be the principal series');
+    }
+    const cycles = signedImageCycles(signedWordImage(this.#ordinaryFrame, word)).partitions;
+    const key = JSON.stringify(cycles);
+    const row = bipartitions(rank).findIndex((pair) => JSON.stringify(pair) === key);
+    if (row < 0) {
+      throw new Error('A signed Weyl word must determine a principal Green row');
+    }
+    return row;
   }
 
   /**

@@ -2,6 +2,7 @@
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import type { EvenSignedParameter } from '../classical/characters/ClassicalSymbols.js';
+import { signedImageCycles } from '../classical/characters/SignedWords.js';
 
 /**
  * Minimal signed-cycle representative in zero-based D-fork numbering. Split
@@ -102,43 +103,9 @@ export function evenSignedWordImage(rank: number, word: readonly number[]): read
  * of a signed coordinate image. Ordinary positive even cycles have index 1.
  */
 export function evenSignedImageClass(image: readonly number[]): EvenSignedParameter {
-  const rank = image.length;
-  const positive: number[] = [];
-  const negative: number[] = [];
-  const seen = new Set<number>();
-  let diagonalParity = 0;
-
-  for (let first = 1; first <= rank; first++) {
-    if (seen.has(first)) {
-      continue;
-    }
-
-    let current = first;
-    let length = 0;
-    let sign = 1;
-
-    do {
-      seen.add(current);
-      length++;
-
-      if (sign < 0) {
-        diagonalParity = (diagonalParity + 1) % 2;
-      }
-
-      sign *= Math.sign(image[current - 1]);
-      current = Math.abs(image[current - 1]);
-    } while (current !== first);
-
-    if (sign === 1) {
-      positive.push(length);
-    } else {
-      negative.push(length);
-    }
-  }
-
-  positive.sort((a, b) => b - a);
-  negative.sort((a, b) => b - a);
-  let result: EvenSignedParameter = { partitions: [positive, negative] };
+  const { partitions, diagonalParity } = signedImageCycles(image);
+  const [positive, negative] = partitions;
+  let result: EvenSignedParameter = { partitions };
 
   if (negative.length === 0 && positive.every((length) => length % 2 === 0)) {
     let degeneracy: 0 | 1 = 1;
