@@ -10,6 +10,10 @@ import {
 import { symplecticSymbolicCases } from './fixtures/deligne-lusztig-symplectic.ts';
 import { quadraticStratumCases } from './fixtures/deligne-lusztig-quadratic-strata.ts';
 import { quadraticStratumParameter } from './fixtures/verify-deligne-lusztig-quadratic-strata.ts';
+import {
+  scalarSymbolicCases,
+  scalarSymbolicParameter,
+} from './fixtures/verify-deligne-lusztig-scalar.ts';
 
 for (const c of symplecticSymbolicCases) {
   it(`exact formal symplectic expression: ${c.name}`, () => {
@@ -199,6 +203,10 @@ for (const form of ['sp', 'csp'] as const) {
       ...quadraticStratumCases
         .filter((item) => item.form === form)
         .map((c) => ({ word: [0, 1, 0], parameter: quadraticStratumParameter(api, c) })),
+      ...scalarSymbolicCases()
+        .filter((c) => c.form === form)
+        .map((c) => ({ word: [0, 1, 0], parameter: scalarSymbolicParameter(api, form, c) })),
+      { word: [0, 1, 0], parameter: scalarSymbolicParameter(api, form) },
     ];
     for (const c of cases) {
       const parameter = c.parameter;

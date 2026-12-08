@@ -9,4 +9,6 @@ console.log(
 console.log(
   `Installed nonregular quadratic formulas passed: ${JSON.stringify(verifyQuadraticStratumFixtures(api))}`,
 );
-console.log(`Installed scalar symplectic formulas passed: ${verifyScalarSymbolicFixtures(api)}`);
+console.log(
+  `Installed scalar symplectic formulas passed: ${JSON.stringify(verifyScalarSymbolicFixtures(api))}`,
+);

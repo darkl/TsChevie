@@ -11,6 +11,7 @@ import {
 import { symbolicConstant, symbolicFrobenius } from '../SymbolicElements.js';
 import {
   symbolicPowerRelationNormalizer,
+  symbolicSubstitutionNormalizer,
   type SymbolicElementNormalizer,
 } from '../SymbolicRelations.js';
 
@@ -43,6 +44,9 @@ function quadraticStratum(
   const square = expressionPower(a.expression, 2);
   const identity: SymbolicElementNormalizer = (value) => value;
   if (parameter.relation === 'scalar') {
+    if (parameter.unipotent !== undefined && parameter.unipotent !== 'identity') {
+      throw new RangeError('Scalar unipotence requires an exact rational unipotent label');
+    }
     if (a.field.degree !== 1) {
       throw new RangeError('A scalar quadratic stratum requires a in F_q');
     }
@@ -59,10 +63,19 @@ function quadraticStratum(
         throw new RangeError('Scalar unipotent classes select characteristic 0 (odd) or 2');
       }
     }
+    let normalize: SymbolicElementNormalizer;
+    if (a.expression.kind === 'constant') {
+      if (mu.expression.kind === 'constant' && mu.expression.value !== 1) {
+        throw new RangeError('A constant scalar requires multiplier one');
+      }
+      normalize = symbolicSubstitutionNormalizer([{ value: mu.expression, equals: square }]);
+    } else {
+      normalize = symbolicPowerRelationNormalizer(a.expression, 2, mu.expression);
+    }
     return {
       conditions,
       centralizerRank: 2,
-      normalize: symbolicPowerRelationNormalizer(a.expression, 2, mu.expression),
+      normalize,
     };
   }
   if (a.field.degree === 1) {

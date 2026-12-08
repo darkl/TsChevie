@@ -17,6 +17,36 @@ export interface SymbolicSubstitution {
 }
 
 /**
+ * Apply oriented class equalities to formal atoms, preserving every variable
+ * declaration and domain assumption. Multiplicative expressions are normalized
+ * after substitution; replacements are applied once to avoid circular rules.
+ */
+export function symbolicSubstitutionNormalizer(
+  substitutions: readonly SymbolicSubstitution[],
+): SymbolicElementNormalizer {
+  const replacements = new Map(
+    substitutions.map((item) => [expressionKey(item.value), item.equals]),
+  );
+  const substitute = (value: EigenvalueExpression): EigenvalueExpression => {
+    const replacement = replacements.get(expressionKey(value));
+    if (replacement !== undefined) {
+      return replacement;
+    }
+    if (value.kind === 'product') {
+      return expressionProduct(value.factors.map(substitute));
+    }
+    if (value.kind === 'power') {
+      return expressionPower(substitute(value.value), value.exponent);
+    }
+    if (value.kind === 'frobenius' || value.kind === 'norm') {
+      return Object.freeze({ ...value, value: substitute(value.value) });
+    }
+    return value;
+  };
+  return (value) => elementRecord(substitute(value.expression), value.field.degree, [value]);
+}
+
+/**
  * Reduce monomials modulo one named-variable relation a^d=b, retaining b as a
  * formal expression. The exponent of a is reduced to [0,d); negative powers
  * use Euclidean division too. Substitutions act first, so F(a)=-a can accompany
@@ -37,28 +67,10 @@ export function symbolicPowerRelationNormalizer(
   }
 
   const variableKey = expressionKey(variable);
-  const replacements = new Map(
-    substitutions.map((item) => [expressionKey(item.value), item.equals]),
-  );
-  const substitute = (value: EigenvalueExpression): EigenvalueExpression => {
-    const replacement = replacements.get(expressionKey(value));
-    if (replacement !== undefined) {
-      return replacement;
-    }
-    if (value.kind === 'product') {
-      return expressionProduct(value.factors.map(substitute));
-    }
-    if (value.kind === 'power') {
-      return expressionPower(substitute(value.value), value.exponent);
-    }
-    if (value.kind === 'frobenius' || value.kind === 'norm') {
-      return Object.freeze({ ...value, value: substitute(value.value) });
-    }
-    return value;
-  };
+  const substitute = symbolicSubstitutionNormalizer(substitutions);
 
   return (value) => {
-    const substituted = substitute(value.expression);
+    const substituted = substitute(value).expression;
     let factors = [substituted];
     if (substituted.kind === 'product') {
       factors = [...substituted.factors];

@@ -14,6 +14,11 @@ type PublicAPI = Pick<
   | 'symbolicConstant'
   | 'deligneLusztigExpression'
   | 'CyclotomicHalfPolynomial'
+  | 'Rational'
+  | 'ss'
+  | 'rationalSemisimpleClasses'
+  | 'mixedClasses'
+  | 'deligneLusztigMixedValue'
 >;
 
 /** Rational labels and coefficients selected from the existing checked Julia Green fixtures. */
@@ -166,12 +171,86 @@ export function verifyScalarSymbolicCase(
   return expression;
 }
 
-/** Complete exact scalar expectations against a supplied public package entry point. */
-export function verifyScalarSymbolicFixtures(api: PublicAPI): number {
+/** Compare later exact scalar phases to every selected rational mixed-class label. */
+export function verifyScalarSpecialization(
+  api: PublicAPI,
+  form: 'sp' | 'csp',
+  q: number,
+  selected?: ScalarSymbolicCase,
+): number {
+  const expression = api.deligneLusztigExpression(
+    api.rootdatum(form, 4),
+    [0, 1, 0],
+    scalarSymbolicParameter(api, form, selected),
+  );
+  let a = new api.Rational(0);
+  if (q % 2 !== 0) {
+    a = new api.Rational(1, 2);
+  }
+  let mu = new api.Rational(0);
+  let coordinates = [a, a];
+  if (form === 'csp') {
+    a = new api.Rational(1, q - 1);
+    mu = a.mul(2);
+    coordinates = [mu, a, a];
+  }
+  const splitting = api.rationalSemisimpleClasses(
+    expression.group,
+    api.ss(expression.group, coordinates),
+    q,
+  );
+  const mixed = api.mixedClasses(splitting);
+  const label = selected?.label ?? '1111';
+  const rational = mixed.classes.filter((cl) => cl.representative.name === label);
+  assert.equal(rational.length, 1, `${form} q=${q} ${label}`);
+  const length = expression.coordinateWeights.length;
+  const candidates = [
+    Array<bigint>(length).fill(0n),
+    ...Array.from({ length }, (_, i) => Array.from({ length }, (_, j) => BigInt(Number(i === j)))),
+    Array.from({ length }, (_, i) => BigInt(i + 1)),
+    Array.from({ length }, (_, i) => 2n * BigInt(i + 1)),
+  ];
+  const characters = new Map(candidates.map((character) => [character.join(','), character]));
+  for (const character of characters.values()) {
+    const ambient = Array<bigint>(expression.group.rank).fill(0n);
+    for (const [i, row] of expression.coordinateWeights.entries()) {
+      for (const [j, value] of row.entries()) {
+        ambient[j] += character[i] * BigInt(value);
+      }
+    }
+    const specialized = expression.specialize({ fieldSize: q, eigenvalues: { a, mu }, character });
+    const reference = api.deligneLusztigMixedValue(mixed, expression.torus, rational[0], {
+      character: ambient,
+    });
+    assert(specialized.value.equals(reference.value), `${form} q=${q} ${label} theta=${character}`);
+    assert.equal(reference.terms.length, 1);
+    assert.deepEqual(specialized.terms[0].coefficient, reference.terms[0].greenValue.toBigInt());
+  }
+  return characters.size;
+}
+
+/** Complete exact scalar expectations and later phase comparisons through a public package import. */
+export function verifyScalarSymbolicFixtures(api: PublicAPI): {
+  formulas: number;
+  specializations: number;
+} {
   verifyScalarIdentity(api, 'sp');
   verifyScalarIdentity(api, 'csp');
+  let specializations = 0;
+  for (const form of ['sp', 'csp'] as const) {
+    for (const q of [2, 3, 4, 5]) {
+      specializations += verifyScalarSpecialization(api, form, q);
+    }
+  }
   for (const c of scalarSymbolicCases()) {
     verifyScalarSymbolicCase(api, c);
+    let fields = [3, 5];
+    if (c.characteristic === 2) {
+      fields = [2, 4];
+    }
+    for (const q of fields) {
+      specializations += verifyScalarSpecialization(api, c.form, q, c);
+    }
   }
-  return scalarSymbolicCases().length + 2;
+  return { formulas: scalarSymbolicCases().length + 2, specializations };
 }

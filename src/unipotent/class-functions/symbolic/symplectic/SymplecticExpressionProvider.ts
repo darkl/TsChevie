@@ -48,7 +48,7 @@ function normalizedParameter(
   return Object.freeze({ ...parameter, ...extra, element: immutableElement(parameter.element) });
 }
 
-/** Build C2 formulas by exact Weyl-orbit matching and shared rank-one Green factors. */
+/** Build C2 formulas by exact Weyl-orbit matching and shared exact Green providers. */
 export function symplecticExpressionData(
   input: RootDatum | RootDatumCoset,
   word: readonly number[],
@@ -80,7 +80,7 @@ export function symplecticExpressionData(
   const terms = points.map((point) => {
     let coefficient: LaurentPolynomial;
     if (normalized.stratum === 'quadratic' && normalized.relation === 'scalar') {
-      coefficient = symplecticScalarGreenCoefficient(input, word, normalized);
+      coefficient = symplecticScalarGreenCoefficient(input, word, frame, normalized);
     } else {
       coefficient = symplecticGreenCoefficient(normalized, stratum, roots, chart.action, point);
     }

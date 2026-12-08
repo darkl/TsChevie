@@ -16,6 +16,8 @@ import { signedRootFrame } from '../../../classical/characters/SignedWords.js';
 export interface SymplecticFrame {
   readonly weights: Matrix;
   readonly similitude: boolean;
+  /** Original simple-root indices in the certified C2 order: long root, then short root. */
+  readonly rootOrder: readonly number[];
 }
 
 /**
@@ -92,5 +94,9 @@ export function symplecticFrame(group: RootDatum, coset?: RootDatumCoset): Sympl
   ) {
     return reject();
   }
-  return Object.freeze({ weights: freezeMatrix(weights), similitude: group.rank === 3 });
+  return Object.freeze({
+    weights: freezeMatrix(weights),
+    similitude: group.rank === 3,
+    rootOrder: chain,
+  });
 }

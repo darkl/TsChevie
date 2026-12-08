@@ -3909,3 +3909,22 @@ unipotence in that branch was rejected. Supplemental phase comparisons at
 q=3,4,5,9 retain both regular rational labels in the exchanged-factor case.
 Every comparison is also run against a fresh installed package. No existing
 Julia fixtures or exact coefficient assertions are replaced.
+
+The scalar extension reads the existing `classical-sp.json` and
+`classical-characteristic-two.json` oracles directly. It selects the complete
+ordinary positive-two-cycle row, native word [0,1,0], in both characteristic
+branches and both Sp₄/GSp₄ isogeny forms. All 24 rational columns are compared
+coefficientwise in the canonical v=√q schema, with the original source revision,
+paired lattices and component conventions retained on those fixtures. The two
+additional scalar-semisimple controls independently derive the signed degree
+1−q⁴ from the group and torus orders. All 26 initially failed because the
+baseline returned two unreduced Weyl points instead of the single scalar point.
+
+Every coefficient is reused from the exact Green provider; the ordinary row
+capability now has a field-independent lookup. A certified C₂ root-order
+transport prevents accidental B₂ classification from changing the rational
+labels after root reordering. Phase checks at q=2,3,4,5 use the independent
+mixed-class decomposition and every named rational column. Tests also verify
+construction without a finite-field selector, the primitive ±1 records, and
+rejection of incompatible equations or characteristic branches. Routine tests
+and the installed package batch use the committed data without Julia.

@@ -133,13 +133,16 @@ The constrained overload of `deligneLusztigExpression` covers certified Sp₄
 and GSp₄ lattices with split ambient Frobenius. Shared symbolic-element records
 retain containing fields and prescribed quadratic norms. The provider supports
 regular split spectra, the mixed J₂ ⊕ (−I₂) stratum, and the hyperbolic quadratic
-stratum with free, prescribed-norm, base-field and outside-field a²=μ data.
+stratum with free, prescribed-norm, base-field, outside-field a²=μ and scalar data.
 Complete formal formulas compare exact sparse coefficients, θ arguments and
 separate equality/inequality class conditions. Later
 phase checks cover both Sp rational regular-A₁ labels, the coupled GSp torus,
 the q=2 norm boundary, both regular rational labels of the exchanged A₁ factors,
-and transported paired roots/integral bases. Other
-isogenies, higher ranks, scalar a²=μ inside `F_q` and further degenerate strata, two norm-one factors
+and transported paired roots/integral bases. Scalar-times-unipotent coefficients
+reuse the complete recorded ordinary Green row: seven odd-characteristic Sp₄
+labels, five odd-characteristic GSp₄ labels and six characteristic-two labels
+for each form. The identity coefficient 1−q⁴ is characteristic-independent.
+Other isogenies, higher ranks, further non-scalar unipotent strata, two norm-one factors
 and the order-four torus remain explicit gaps. See the
 [constrained formula guide](deligne-lusztig.md#constrained-sp4-and-gsp4-expressions).
 

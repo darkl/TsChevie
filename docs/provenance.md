@@ -939,3 +939,10 @@ relation a²=μ in odd characteristic gives F(a)=−a and N(a)=−μ; the two
 exchanged symplectic factors use the split A₁ polynomial at q². Its formal
 fixtures are original mathematical statements under MIT, with later exact
 phase checks through the existing mixed evaluator.
+
+Scalar symplectic expressions reuse the attributed B/C Green provider and its
+existing exact Julia fixtures, preserving their original notices and source
+metadata. The original class-relation code reduces a²=μ before Weyl matching;
+the independent identity control uses the signed group-order/torus-order
+quotient. Named unipotent coefficients are selected from existing table rows,
+with a paired-root-order transport preserving the C₂ label convention.

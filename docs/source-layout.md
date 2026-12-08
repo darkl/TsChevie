@@ -259,5 +259,8 @@ constraints, exact specialization and `WeylExpressionOrbit.ts` across strata.
 equalities. Its `symplectic/` group separates integral defining-weight
 certification, constrained torus charts, class strata and the C₂ provider.
 `SymplecticGreen.ts` reuses existing A₁ Green factors over q^d along signed
-Frobenius cycles. Coupled SO₄ centralizers expose ordinary-row classification
+Frobenius cycles. `SymplecticScalarGreen.ts` selects named rational columns
+from the ambient exact provider, transporting roots and torus words to the
+certified C₂ order. Its ordinary-row lookup selects no numerical field.
+Coupled SO₄ centralizers expose ordinary-row classification
 in their existing family provider, keeping public value dispatch polymorphic.
