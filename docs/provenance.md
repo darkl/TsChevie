@@ -954,3 +954,11 @@ arguments and pairwise regularity conditions independently. The implementation
 reuses the existing Weyl matching and torus-centralizer Green coefficient.
 Later phase comparisons use the existing exact mixed evaluator as a separate
 specialization check; no additional external table is copied.
+
+Shorter quartic orbits use the elementary consequence `F²(a)=a` if and only if
+`a²=μ` under the intermediate norm. Original MIT regressions derive the scalar
+signed degree from group and torus orders, and the exchanged-factor degree
+from the anisotropic A₁ Green polynomial over q². The implementation shares
+class-relation reduction and existing exact Green factors. Every named scalar
+coefficient is also compared with the existing attributed Julia fixtures in
+both defining-characteristic branches, with their original metadata intact.

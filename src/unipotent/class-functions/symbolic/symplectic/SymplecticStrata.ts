@@ -56,6 +56,14 @@ function quarticStratum(
     return scalarStratum(parameter, mu);
   }
   if (parameter.relation === 'square-multiplier') {
+    if (
+      'unipotentClass' in parameter ||
+      (parameter.unipotent !== undefined &&
+        parameter.unipotent !== 'identity' &&
+        parameter.unipotent !== 'regular')
+    ) {
+      throw new RangeError('The two-point quartic stratum selects identity or regular unipotence');
+    }
     if (isUnit(mu.expression)) {
       throw new RangeError('An outside-field square root requires a nonsquare multiplier');
     }

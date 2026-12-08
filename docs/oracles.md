@@ -3954,3 +3954,25 @@ case, are rejected before any root of unity is evaluated. Transported paired
 roots and integral bases retain the four arguments and original lattice.
 The installed-package batch repeats the same exact formula and phase checks;
 routine tests require no Julia process.
+
+The shorter-orbit extension adds eight original formulas in
+`test/fixtures/deligne-lusztig-quartic-strata.ts`: both torus orientations,
+scalar Sp₄/GSp₄, and identity or regular unipotence in the odd outside-field
+GSp₄ branch. Its independent polynomial identities derive `(q²−1)²` from
+the symplectic prime-to-p order divided by `q²+1`, and `1−q²` from the signed
+anisotropic A₁ quotient over q². Exact terms and class guards are asserted
+before later field specialization.
+
+For scalar-times-unipotent classes, the verifier reads the complete native
+negative-two-cycle row `[[],[2]]` from `classical-sp.json` and
+`classical-characteristic-two.json`. Their pinned Julia revision, paired-root
+lattices, row order and rational labels remain unchanged. The two chart
+orientations compare all 48 selected scalar-column formulas coefficientwise.
+The shared fixture reader retains the positive-two-cycle assertions separately.
+
+Against the unchanged regular-quartic baseline, 180 selected behavior tests
+failed and both independent degree identities passed. Subsequent checks cover
+both regular rational labels of the exchanged factors, invalid JavaScript
+selections, field-free construction, immutable selections, and transported
+root frames. The packed public API runs the same formal and exact phase checks;
+routine tests require no reference process.

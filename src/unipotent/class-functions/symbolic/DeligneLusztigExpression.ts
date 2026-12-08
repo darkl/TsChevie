@@ -179,7 +179,14 @@ export function deligneLusztigExpression(
  * Construct a q-free Sp4/GSp4 formula from constrained elements and a supported torus.
  * Field/norm declarations stay in elements; class regularity stays in conditions.
  * Theta arguments refer to coordinateWeights in the caller's original lattice.
+ * Quartic data with N_(4/2)(a)=mu support the regular orbit, scalar a^2=mu,
+ * F(a)=a, and the odd outside-field branch F(a)=-a. Scalar unipotent labels
+ * reuse the ambient Green provider; exchanged factors select identity or regular unipotence.
  * @throws RangeError for unsupported lattices, tori, strata, or an exceeded orbit bound.
+ * @example
+ * const mu = symbolicElement('mu', {fieldDegree:1});
+ * const a = symbolicElement('a', {fieldDegree:4, norm:mu, normToDegree:2});
+ * deligneLusztigExpression(rootdatum('csp',4), [0,1], {kind:'symplectic',stratum:'quartic',element:a,multiplier:mu,relation:'square-multiplier'}).terms.length; // 2
  */
 export function deligneLusztigExpression(
   input: RootDatum | RootDatumCoset,

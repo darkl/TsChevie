@@ -142,12 +142,17 @@ and transported paired roots/integral bases. Scalar-times-unipotent coefficients
 reuse the complete recorded ordinary Green row: seven odd-characteristic Sp₄
 labels, five odd-characteristic GSp₄ labels and six characteristic-two labels
 for each form. The identity coefficient 1−q⁴ is characteristic-independent.
-Other isogenies, higher ranks, further non-scalar unipotent strata, two norm-one factors
-and nonregular quartic strata remain explicit gaps. The regular quartic chart
+Other isogenies, higher ranks, further non-scalar unipotent strata and two norm-one factors
+remain explicit gaps. The regular quartic chart
 retains N\_(4/2)(a)=μ and four coefficient-one θ terms, with all six pairwise
 Frobenius inequalities separate. Both torus orientations and isogeny forms
 have exact formal assertions, q=2,3,4,5 phase checks, collision rejection and
-transported-root regressions. See the
+transported-root regressions. Shorter quartic orbits retain the same intermediate
+norm and add explicit class relations. Scalar data give one term of signed degree
+(q²−1)² and every recorded ambient unipotent column. The odd outside-field
+GSp₄ branch gives two distinct terms of coefficient 1−q², or 1 at either regular
+rational unipotent label. Both orientations have full coefficient and phase checks.
+See the
 [constrained formula guide](deligne-lusztig.md#constrained-sp4-and-gsp4-expressions).
 
 `deligneLusztigExpression` supplies q-free formulas on named primary strata of

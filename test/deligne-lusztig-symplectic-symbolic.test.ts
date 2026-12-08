@@ -16,6 +16,8 @@ import {
 } from './fixtures/verify-deligne-lusztig-scalar.ts';
 import { quarticSymbolicCases } from './fixtures/deligne-lusztig-quartic.ts';
 import { quarticSymbolicParameter } from './fixtures/verify-deligne-lusztig-quartic.ts';
+import { quarticStratumCases } from './fixtures/deligne-lusztig-quartic-strata.ts';
+import { quarticStratumParameter } from './fixtures/verify-deligne-lusztig-quartic-strata.ts';
 
 for (const c of symplecticSymbolicCases) {
   it(`exact formal symplectic expression: ${c.name}`, () => {
@@ -212,6 +214,19 @@ for (const form of ['sp', 'csp'] as const) {
       ...quarticSymbolicCases
         .filter((c) => c.form === form)
         .map((c) => ({ word: c.word, parameter: quarticSymbolicParameter(api, c) })),
+      ...quarticStratumCases
+        .filter((c) => c.form === form)
+        .flatMap((c) => {
+          const entries = [{ word: c.word, parameter: quarticStratumParameter(api, c) }];
+          if (c.relation === 'scalar') {
+            for (const selected of scalarSymbolicCases('quartic').filter(
+              (item) => item.form === form,
+            )) {
+              entries.push({ word: c.word, parameter: quarticStratumParameter(api, c, selected) });
+            }
+          }
+          return entries;
+        }),
     ];
     for (const c of cases) {
       const parameter = c.parameter;

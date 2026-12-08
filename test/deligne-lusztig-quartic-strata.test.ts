@@ -146,3 +146,48 @@ it('keeps nonsquare multipliers and scalar rational labels explicit', () => {
   const even = verifyQuarticStratumCase(api, scalar, selected);
   expect(() => even.specialize({ fieldSize: 3, eigenvalues: { a: 0 } })).toThrow(/characteristic/);
 });
+
+it('rejects unsupported JavaScript quartic unipotent selections', () => {
+  const c = quarticStratumCases.find((item) => item.relation === 'square-multiplier');
+  if (c === undefined) {
+    throw new Error('Missing outside-field expectation');
+  }
+  const parameter = quarticStratumParameter(api, c);
+  for (const extra of [
+    { unipotent: 'subregular' },
+    { unipotentClass: { label: '2,2(11)', characteristic: 0 } },
+  ]) {
+    expect((): void => {
+      const result: unknown = Reflect.apply(api.deligneLusztigExpression, undefined, [
+        api.rootdatum('csp', 4),
+        c.word,
+        { ...parameter, ...extra },
+      ]);
+      if (result !== undefined) {
+        throw new Error('An unsupported quartic unipotent selection was accepted');
+      }
+    }).toThrow(/identity or regular/);
+  }
+});
+
+it('snapshots the quartic scalar rational selection without retaining unrelated caller data', () => {
+  const c = quarticStratumCases.find((item) => item.form === 'sp' && item.relation === 'scalar');
+  if (c === undefined) {
+    throw new Error('Missing scalar expectation');
+  }
+  const selection = { label: '22(11)', characteristic: 0 as const, context: ['caller-owned'] };
+  const parameter = quarticStratumParameter(api, c);
+  if (parameter.relation !== 'scalar') {
+    throw new Error('Expected scalar test parameters');
+  }
+  const expression = api.deligneLusztigExpression(api.rootdatum('sp', 4), c.word, {
+    ...parameter,
+    unipotentClass: selection,
+  });
+  selection.label = '4(11)';
+  if (expression.parameter.stratum !== 'quartic' || expression.parameter.relation !== 'scalar') {
+    throw new Error('Expected a quartic scalar expression');
+  }
+  expect(expression.parameter.unipotentClass).toEqual({ label: '22(11)', characteristic: 0 });
+  expect(Object.isFrozen(expression.parameter.unipotentClass)).toBe(true);
+});

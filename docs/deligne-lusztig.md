@@ -204,6 +204,8 @@ The supported strata are:
 | `quadratic`, `relation:'square-multiplier'` | In GSp₄, supply a in `F_(q^2)` and μ in `F_q`                                                | Two terms at a and −a, each with coefficient q²+1 for the semisimple class, or 1 with `unipotent:'regular'`. Conditions: odd characteristic, a²=μ, a≠F(a), N(a)=−μ.    |
 | `quadratic`, `relation:'scalar'`            | Supply a in `F_q`; the class condition is a²=μ                                               | One term θ(a) in Sp₄ or θ(a,μ) in GSp₄. On the scalar semisimple class its coefficient is 1−q⁴. Named rational unipotent classes use the ambient exact Green provider. |
 | `quartic`                                   | Supply a in `F_(q^4)` with prescribed N\_(4/2)(a)=μ                                          | Four coefficient-one terms, one for each distinct Frobenius conjugate. All six pairwise inequalities remain class conditions.                                          |
+| `quartic`, `relation:'scalar'`              | Keep the same intermediate norm and impose a²=μ, F(a)=a                                      | One θ term with scalar semisimple coefficient (q²−1)²; named unipotent classes reuse the ambient Green provider.                                                       |
+| `quartic`, `relation:'square-multiplier'`   | Odd characteristic, a²=μ and F(a)=−a with a outside `F_q`                                    | Two distinct θ terms at a and −a, each with coefficient 1−q², or 1 with `unipotent:'regular'`.                                                                         |
 
 For the quadratic chart, θ has one coordinate in Sp₄ and coordinates (z,μ)
 in GSp₄. Thus the generic GSp sum is θ(a,μ)+θ(F(a),μ)+θ(μ/a,μ)+θ(μ/F(a),μ).
@@ -386,10 +388,75 @@ The four formal arguments are a, F(a), μ/a and μ/F(a). In GSp₄ each θ
 argument also includes the multiplier μ; in Sp₄ it has one coordinate. The
 connected centralizer is a torus, so the shared Green coefficient is 1 for
 each point. All six pairwise inequalities are checked at specialization,
-before any θ value is computed. A collision requires a separate nonregular
-stratum, recorded in the scope table below. Construction chooses no field,
+before any θ value is computed. Shorter orbits use the explicit class relations
+below. Construction chooses no field,
 eigenvalue or torus character. A free quartic variable retains F²(a) until the
 intermediate norm is supplied.
+
+#### Shorter quartic orbits
+
+Under `N_(4/2)(a)=μ`, a shorter Frobenius orbit satisfies F²(a)=a and hence
+a²=μ. Conversely that square relation and the prescribed norm imply F²(a)=a.
+The scalar branch adds F(a)=a. In odd characteristic the remaining branch has
+F(a)=−a and μ nonsquare in `F_q`; characteristic two has a unique square root
+and contributes the scalar branch. Sp₄ fixes μ=1, so the outside-field branch
+occurs in GSp₄. The API retains the original containing field `F_(q^4)` and
+the norm target 2; the shorter orbit is expressed by separate class conditions.
+
+For a scalar semisimple class, the signed degree is
+`(q²−1)(q⁴−1)/(q²+1)=(q²−1)²`. The multiplier torus in GSp₄ cancels between
+the two orders. For the outside-field branch, Frobenius exchanges the two
+rank-one factors, and the quartic torus has anisotropic return over `F_(q²)`.
+Its signed Green degree is `1−q²`. The two arguments remain θ(a,μ) and
+θ(−a,μ), each with coefficient one at regular unipotence. This differs from
+the hyperbolic quadratic chart's split return, which gives `q²+1`.
+
+```js
+import { rootdatum, symbolicElement, deligneLusztigExpression } from 'tschevie';
+
+const G = rootdatum('csp', 4);
+const mu = symbolicElement('mu', { fieldDegree: 1 });
+const a = symbolicElement('a', { fieldDegree: 4, norm: mu, normToDegree: 2 });
+const scalar = deligneLusztigExpression(G, [0, 1], {
+  kind: 'symplectic',
+  stratum: 'quartic',
+  element: a,
+  multiplier: mu,
+  relation: 'scalar',
+});
+const exchanged = deligneLusztigExpression(G, [0, 1], {
+  kind: 'symplectic',
+  stratum: 'quartic',
+  element: a,
+  multiplier: mu,
+  relation: 'square-multiplier',
+});
+const regularUnipotent = deligneLusztigExpression(G, [0, 1], {
+  kind: 'symplectic',
+  stratum: 'quartic',
+  element: a,
+  multiplier: mu,
+  relation: 'square-multiplier',
+  unipotent: 'regular',
+});
+console.log(scalar.terms[0].coefficient.toString());
+console.log(exchanged.terms.map((term) => term.coefficient.toString()).join('; '));
+console.log(regularUnipotent.terms.map((term) => term.coefficient.toString()).join('; '));
+```
+
+```text
+q^4 - 2q^2 + 1
+-q^2 + 1; -q^2 + 1
+1; 1
+```
+
+Scalar-times-unipotent input uses `unipotentClass: {label, characteristic}` with
+the same complete rational label sets and field domains listed above for the
+quadratic chart. Both quartic orientations use their recorded ordinary Green
+row. The exchanged-factor alias `unipotent:'regular'` covers both rational
+labels `2,2(11)` and `2,2(2)`, whose ordinary Green values agree. Field and
+norm assumptions, square equations, outside-field and characteristic guards
+are all validated before any θ value is evaluated.
 
 The library retains `group`, an optional identity `coset`, and the actual
 embedded `torus`. `weightFrame` records the defining-weight basis and optional
@@ -405,10 +472,10 @@ contributes once. Integral basis changes and reordered paired roots are
 certified before the calculation. The fourth `maximumTerms` argument also
 bounds construction of the geometric orbit.
 
-| Current scope                                                                      | Verified cases                                                                                                                                                                                            | Explicit gaps                                                                                                   |
-| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Sp₄ and GSp₄, split ambient Frobenius                                              | Complete formal formulas above, transported root frames, prescribed norms, base-field, exchanged-factor and scalar quadratic strata; named scalar-times-unipotent classes in both characteristic branches | Other isogenies, further non-scalar unipotent strata, higher symplectic ranks and nonidentity ambient Frobenius |
-| Split, mixed split/norm-one, hyperbolic quadratic and regular quartic torus charts | Native words [], [0], [0,1,0], [0,1] and [1,0], together with paired-root transport                                                                                                                       | Two norm-one factors and nonregular quartic strata                                                              |
+| Current scope                                                              | Verified cases                                                                                                                                                                                            | Explicit gaps                                                                                                   |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Sp₄ and GSp₄, split ambient Frobenius                                      | Complete formal formulas above, transported root frames, prescribed norms, base-field, exchanged-factor and scalar quadratic strata; named scalar-times-unipotent classes in both characteristic branches | Other isogenies, further non-scalar unipotent strata, higher symplectic ranks and nonidentity ambient Frobenius |
+| Split, mixed split/norm-one, hyperbolic quadratic and quartic torus charts | Native words [], [0], [0,1,0], [0,1] and [1,0], including scalar and exchanged-factor quartic strata and paired-root transport                                                                            | Two norm-one factors                                                                                            |
 
 ## Primary types and exact values
 

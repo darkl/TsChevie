@@ -263,5 +263,8 @@ certification, constrained torus charts, class strata and the C₂ provider.
 Frobenius cycles. `SymplecticScalarGreen.ts` selects named rational columns
 from the ambient exact provider, transporting roots and torus words to the
 certified C₂ order. Its ordinary-row lookup selects no numerical field.
+Quadratic and quartic charts share scalar class reduction and rational-column
+selection. The quartic shorter-orbit relation retains the intermediate norm;
+the existing signed root-line cycles determine its anisotropic rank-one return.
 Coupled SO₄ centralizers expose ordinary-row classification
 in their existing family provider, keeping public value dispatch polymorphic.
