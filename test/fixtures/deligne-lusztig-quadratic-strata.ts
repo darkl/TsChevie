@@ -30,7 +30,7 @@ const result: QuadraticStratumCase[] = [];
 
 for (const form of ['sp', 'csp'] as const) {
   const a: EigenvalueExpression = { kind: 'eigenvalue', name: 'a', degree: 1 };
-  let multiplier = unit;
+  let multiplier: EigenvalueExpression = unit;
   let dual: EigenvalueExpression = { kind: 'power', value: a, exponent: -1 };
   if (form === 'csp') {
     multiplier = mu;

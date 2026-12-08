@@ -1,0 +1,96 @@
+import { ONE, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
+import { equalMatrices, multiply, type Matrix } from '../../../../algebra/Matrix.js';
+import { generalLinearGreenValue } from '../../GeneralLinearDeligneLusztig.js';
+import type { SymplecticExpressionParameter } from '../ConstrainedExpressionTypes.js';
+import type { SymbolicElement } from '../SymbolicElementTypes.js';
+import { symbolicMatrixImage } from '../WeylExpressionOrbit.js';
+import type { SymplecticStratum } from './SymplecticStrata.js';
+
+function isUnit(element: SymbolicElement): boolean {
+  return element.expression.kind === 'constant' && element.expression.value === 1;
+}
+
+/** Signed permutation of the centralizing positive root lines under the actual torus action. */
+function lineAction(
+  lines: Matrix,
+  action: Matrix,
+): readonly { readonly target: number; readonly sign: number }[] {
+  const result = lines.map((root) => {
+    const image = multiply([root], action);
+    for (const [target, line] of lines.entries()) {
+      if (equalMatrices(image, [line])) {
+        return { target, sign: 1 };
+      }
+      if (equalMatrices(image, [line.map((value) => -value)])) {
+        return { target, sign: -1 };
+      }
+    }
+    throw new RangeError('The symbolic centralizer action must preserve its rank-one root lines');
+  });
+  if (new Set(result.map((entry) => entry.target)).size !== lines.length) {
+    throw new RangeError('The symbolic centralizer action must permute its rank-one factors');
+  }
+  return result;
+}
+
+/**
+ * Each certified centralizer is a product of A1 factors. A length-d Frobenius
+ * cycle contributes one shared A1 Green polynomial at q^d, with split or
+ * anisotropic return torus according to the product of its root-line signs.
+ * In particular, exchanged symplectic eigenspaces give 1+q^2, while a fixed
+ * A1 with anisotropic torus gives 1-q. Regular unipotence contributes one.
+ */
+export function symplecticGreenCoefficient(
+  parameter: SymplecticExpressionParameter,
+  stratum: SymplecticStratum,
+  roots: Matrix,
+  action: Matrix,
+  point: readonly SymbolicElement[],
+): LaurentPolynomial {
+  const lines = roots.filter((root) =>
+    isUnit(symbolicMatrixImage([root], point, stratum.normalize)[0]),
+  );
+  if (lines.length !== stratum.centralizerRank) {
+    throw new RangeError(
+      'The symbolic stratum requires its verified rank-one centralizer decomposition',
+    );
+  }
+  const permutation = lineAction(lines, action);
+  const regular = (root: readonly number[]): boolean => {
+    if (parameter.stratum === 'mixed-involution') {
+      const axis = root.slice(0, 2).findIndex((value) => value !== 0);
+      return isUnit(point[axis]);
+    }
+    return parameter.stratum === 'quadratic' && parameter.unipotent === 'regular';
+  };
+  const seen = new Set<number>();
+  let result = ONE;
+  for (let first = 0; first < lines.length; first++) {
+    if (seen.has(first)) {
+      continue;
+    }
+    let current = first;
+    let length = 0;
+    let sign = 1;
+    const isRegular = regular(lines[first]);
+    do {
+      if (regular(lines[current]) !== isRegular) {
+        throw new RangeError('Unipotent labels must be constant on a centralizer factor cycle');
+      }
+      seen.add(current);
+      length++;
+      sign *= permutation[current].sign;
+      current = permutation[current].target;
+    } while (current !== first);
+    let cycles: readonly number[] = [1, 1];
+    if (sign === -1) {
+      cycles = [2];
+    }
+    let partition: readonly number[] = [1, 1];
+    if (isRegular) {
+      partition = [2];
+    }
+    result = result.mul(generalLinearGreenValue({ degree: length, partition }, cycles));
+  }
+  return result;
+}

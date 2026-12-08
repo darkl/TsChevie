@@ -39,7 +39,7 @@ export interface SymbolicElementOptions {
 /** Class-stratum conditions, kept separate from the elements' field and norm assumptions. */
 export type SymbolicClassCondition =
   | {
-      readonly kind: 'not-equal';
+      readonly kind: 'equal' | 'not-equal';
       readonly left: EigenvalueExpression;
       readonly right: EigenvalueExpression;
     }

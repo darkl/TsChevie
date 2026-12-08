@@ -3,21 +3,25 @@ import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import { symbolicFrobenius } from './SymbolicElements.js';
 import { elementPower, elementProduct, expressionKey } from './SymbolicElementArithmetic.js';
 import type { SymbolicElement } from './SymbolicElementTypes.js';
+import type { SymbolicElementNormalizer } from './SymbolicRelations.js';
 
 /** Apply an integral character matrix to formal torus coordinates multiplicatively. */
 export function symbolicMatrixImage(
   matrix: Matrix,
   point: readonly SymbolicElement[],
+  normalize: SymbolicElementNormalizer = (value) => value,
 ): readonly SymbolicElement[] {
   return Object.freeze(
     matrix.map((row) =>
-      elementProduct(
-        row.flatMap((exponent, i) => {
-          if (exponent === 0) {
-            return [];
-          }
-          return [elementPower(point[i], exponent)];
-        }),
+      normalize(
+        elementProduct(
+          row.flatMap((exponent, i) => {
+            if (exponent === 0) {
+              return [];
+            }
+            return [elementPower(point[i], exponent)];
+          }),
+        ),
       ),
     ),
   );
@@ -40,17 +44,19 @@ export function rationalWeylExpressionPoints(
   F: Matrix,
   initial: readonly SymbolicElement[],
   maximumPoints: number,
+  normalize: SymbolicElementNormalizer = (value) => value,
 ): readonly (readonly SymbolicElement[])[] {
   const inverse = integerInverse(frame);
   const generators = group.reflectionMatrices.map((reflection) =>
     multiply(multiply(frame, reflection), inverse),
   );
   const action = multiply(multiply(frame, F), inverse);
-  const queue: (readonly SymbolicElement[])[] = [initial];
-  const seen = new Set<string>([symbolicPointKey(initial)]);
+  const first = Object.freeze(initial.map(normalize));
+  const queue: (readonly SymbolicElement[])[] = [first];
+  const seen = new Set<string>([symbolicPointKey(first)]);
   for (let i = 0; i < queue.length; i++) {
     for (const generator of generators) {
-      const point = symbolicMatrixImage(generator, queue[i]);
+      const point = symbolicMatrixImage(generator, queue[i], normalize);
       const key = symbolicPointKey(point);
       if (!seen.has(key)) {
         if (queue.length >= maximumPoints) {
@@ -68,6 +74,7 @@ export function rationalWeylExpressionPoints(
           symbolicMatrixImage(
             action,
             point.map((value) => symbolicFrobenius(value)),
+            normalize,
           ),
         ) === symbolicPointKey(point),
     ),

@@ -50,10 +50,16 @@ export function specializeConstrainedExpression(
       if (field.characteristic === condition.prime) {
         throw new RangeError('This class stratum requires a different defining characteristic');
       }
-    } else if (
-      eigenvaluePhase(condition.left, q, values).equals(eigenvaluePhase(condition.right, q, values))
-    ) {
-      throw new RangeError('A symbolic class regularity condition failed');
+    } else {
+      const equal = eigenvaluePhase(condition.left, q, values).equals(
+        eigenvaluePhase(condition.right, q, values),
+      );
+      if (condition.kind === 'equal' && !equal) {
+        throw new RangeError('A symbolic class equality condition failed');
+      }
+      if (condition.kind === 'not-equal' && equal) {
+        throw new RangeError('A symbolic class regularity condition failed');
+      }
     }
   }
   return specializeExpressionTerms(

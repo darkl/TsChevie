@@ -21,9 +21,17 @@ export type SymplecticExpressionParameter =
   | {
       readonly kind: 'symplectic';
       readonly stratum: 'quadratic';
-      /** t(a,mu)=(a,mu/F(a)) over F_(q^2). Prescribed N(a)=mu selects its A1 stratum. */
+      /** t(a,mu)=(a,mu/F(a)), with a in F_q or F_(q^2). */
       readonly element: SymbolicElement;
       readonly multiplier?: SymbolicElement;
+      /**
+       * Field-degree-one inputs select the base-field A1 stratum automatically.
+       * square-multiplier imposes a^2=mu and a outside F_q in odd characteristic;
+       * its two A1 factors are exchanged by Frobenius. With no relation, a
+       * prescribed N(a)=mu selects the split A1 stratum; otherwise a is regular.
+       */
+      readonly relation?: 'base-field' | 'square-multiplier';
+      /** Regular unipotence is available in each verified nontrivial centralizer. */
       readonly unipotent?: 'identity' | 'regular';
     }
   | { readonly kind: 'symplectic'; readonly stratum: 'mixed-involution' };
