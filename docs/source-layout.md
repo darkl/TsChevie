@@ -254,7 +254,8 @@ primary Green factor; the finite-field mixed evaluator remains an independent
 specialization check.
 
 The symbolic layer shares multiplicative element normalization, field/norm
-constraints, exact specialization and `WeylExpressionOrbit.ts` across strata.
+constraints with explicit intermediate targets, exact specialization and
+`WeylExpressionOrbit.ts` across strata.
 `SymbolicRelations.ts` reduces monomials under separately declared class
 equalities. Its `symplectic/` group separates integral defining-weight
 certification, constrained torus charts, class strata and the C₂ provider.

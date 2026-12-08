@@ -13,4 +13,6 @@ console.log(
 console.log(
   `Installed scalar symplectic formulas passed: ${JSON.stringify(verifyScalarSymbolicFixtures(api))}`,
 );
-console.log(`Installed regular quartic formulas passed: ${verifyQuarticSymbolicFixtures(api)}`);
+console.log(
+  `Installed regular quartic formulas passed: ${JSON.stringify(verifyQuarticSymbolicFixtures(api))}`,
+);

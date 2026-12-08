@@ -14,6 +14,8 @@ import {
   scalarSymbolicCases,
   scalarSymbolicParameter,
 } from './fixtures/verify-deligne-lusztig-scalar.ts';
+import { quarticSymbolicCases } from './fixtures/deligne-lusztig-quartic.ts';
+import { quarticSymbolicParameter } from './fixtures/verify-deligne-lusztig-quartic.ts';
 
 for (const c of symplecticSymbolicCases) {
   it(`exact formal symplectic expression: ${c.name}`, () => {
@@ -207,6 +209,9 @@ for (const form of ['sp', 'csp'] as const) {
         .filter((c) => c.form === form)
         .map((c) => ({ word: [0, 1, 0], parameter: scalarSymbolicParameter(api, form, c) })),
       { word: [0, 1, 0], parameter: scalarSymbolicParameter(api, form) },
+      ...quarticSymbolicCases
+        .filter((c) => c.form === form)
+        .map((c) => ({ word: c.word, parameter: quarticSymbolicParameter(api, c) })),
     ];
     for (const c of cases) {
       const parameter = c.parameter;

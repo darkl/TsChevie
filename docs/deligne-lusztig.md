@@ -137,12 +137,14 @@ raises `RangeError` and returns no partial expression.
 
 The same public function accepts a `SymplecticExpressionParameter` for a
 certified Sp₄ or GSp₄ lattice. Construct GSp₄ with `rootdatum('csp', 4)`.
-`symbolicElement(name, { fieldDegree, norm? })` declares a nonzero variable in
+`symbolicElement(name, { fieldDegree, norm?, normToDegree? })` declares a nonzero variable in
 `F_(q^fieldDegree)`; the degree specifies a containing field. The optional norm
 is another `SymbolicElement`, such as `symbolicConstant(1)` or a variable μ in
 `F_q`. These are shared immutable plain records, with `field`, `variables` and
-`constraints`. Class regularity appears separately in the expression's
-`conditions` array.
+`constraints`. A prescribed norm along a quadratic extension has target degree
+`normToDegree`, defaulting to 1. Set it to 2 for N\_(4/2), even when the
+prescribed value lies in `F_q`. Class regularity appears separately in the
+expression's `conditions` array.
 
 `symbolicFrobenius(a)` uses those assumptions. For a quadratic element with
 `N(a)=μ`, it returns the formal expression μ/a, retaining the norm constraint;
@@ -201,6 +203,7 @@ The supported strata are:
 | `quadratic`, a in `F_q`                     | Supply `element: symbolicElement('a', {fieldDegree:1})`; `relation:'base-field'` is optional | Two terms at a and μ/a, each with coefficient 1−q for the semisimple class, or 1 with `unipotent:'regular'`. Condition: a²≠μ.                                          |
 | `quadratic`, `relation:'square-multiplier'` | In GSp₄, supply a in `F_(q^2)` and μ in `F_q`                                                | Two terms at a and −a, each with coefficient q²+1 for the semisimple class, or 1 with `unipotent:'regular'`. Conditions: odd characteristic, a²=μ, a≠F(a), N(a)=−μ.    |
 | `quadratic`, `relation:'scalar'`            | Supply a in `F_q`; the class condition is a²=μ                                               | One term θ(a) in Sp₄ or θ(a,μ) in GSp₄. On the scalar semisimple class its coefficient is 1−q⁴. Named rational unipotent classes use the ambient exact Green provider. |
+| `quartic`                                   | Supply a in `F_(q^4)` with prescribed N\_(4/2)(a)=μ                                          | Four coefficient-one terms, one for each distinct Frobenius conjugate. All six pairwise inequalities remain class conditions.                                          |
 
 For the quadratic chart, θ has one coordinate in Sp₄ and coordinates (z,μ)
 in GSp₄. Thus the generic GSp sum is θ(a,μ)+θ(F(a),μ)+θ(μ/a,μ)+θ(μ/F(a),μ).
@@ -348,6 +351,45 @@ console.log(formula.coordinates[2].constraints[0].kind);
 norm
 ```
 
+#### Regular quartic torus
+
+The quartic chart uses the negative two-cycle torus, with native word `[0,1]`
+or its inverse `[1,0]`. Its parameter is a nonzero a in `F_(q^4)` with
+`N_(4/2)(a)=μ`, where μ belongs to `F_q`; Sp₄ fixes μ=1. The explicit norm target
+is retained, giving F²(a)=μ/a and F³(a)=μ/F(a). The absolute norm `N_(4/1)(a)`
+is μ², a different condition from N\_(4/2)(a)=μ.
+
+```js
+import { rootdatum, symbolicElement, symbolicFrobenius, deligneLusztigExpression } from 'tschevie';
+
+const mu = symbolicElement('mu', { fieldDegree: 1 });
+const a = symbolicElement('a', { fieldDegree: 4, norm: mu, normToDegree: 2 });
+const formula = deligneLusztigExpression(rootdatum('csp', 4), [0, 1], {
+  kind: 'symplectic',
+  stratum: 'quartic',
+  element: a,
+  multiplier: mu,
+});
+console.log(formula.terms.map((term) => term.coefficient.toString()).join(', '));
+console.log(formula.elements[0].field.degree, formula.elements[0].constraints[0].toDegree);
+console.log(formula.conditions.length, symbolicFrobenius(a, 2).expression.kind);
+```
+
+```text
+1, 1, 1, 1
+4 2
+6 product
+```
+
+The four formal arguments are a, F(a), μ/a and μ/F(a). In GSp₄ each θ
+argument also includes the multiplier μ; in Sp₄ it has one coordinate. The
+connected centralizer is a torus, so the shared Green coefficient is 1 for
+each point. All six pairwise inequalities are checked at specialization,
+before any θ value is computed. A collision requires a separate nonregular
+stratum, recorded in the scope table below. Construction chooses no field,
+eigenvalue or torus character. A free quartic variable retains F²(a) until the
+intermediate norm is supplied.
+
 The library retains `group`, an optional identity `coset`, and the actual
 embedded `torus`. `weightFrame` records the defining-weight basis and optional
 multiplier character. Each row of `coordinateWeights` is a character of the
@@ -362,10 +404,10 @@ contributes once. Integral basis changes and reordered paired roots are
 certified before the calculation. The fourth `maximumTerms` argument also
 bounds construction of the geometric orbit.
 
-| Current scope                                                     | Verified cases                                                                                                                                                                                            | Explicit gaps                                                                                                   |
-| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Sp₄ and GSp₄, split ambient Frobenius                             | Complete formal formulas above, transported root frames, prescribed norms, base-field, exchanged-factor and scalar quadratic strata; named scalar-times-unipotent classes in both characteristic branches | Other isogenies, further non-scalar unipotent strata, higher symplectic ranks and nonidentity ambient Frobenius |
-| Split, mixed split/norm-one and hyperbolic quadratic torus charts | Native words [], [0], [0,1,0], together with paired-root transport                                                                                                                                        | Two norm-one factors and the order-four Coxeter torus                                                           |
+| Current scope                                                                      | Verified cases                                                                                                                                                                                            | Explicit gaps                                                                                                   |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Sp₄ and GSp₄, split ambient Frobenius                                              | Complete formal formulas above, transported root frames, prescribed norms, base-field, exchanged-factor and scalar quadratic strata; named scalar-times-unipotent classes in both characteristic branches | Other isogenies, further non-scalar unipotent strata, higher symplectic ranks and nonidentity ambient Frobenius |
+| Split, mixed split/norm-one, hyperbolic quadratic and regular quartic torus charts | Native words [], [0], [0,1,0], [0,1] and [1,0], together with paired-root transport                                                                                                                       | Two norm-one factors and nonregular quartic strata                                                              |
 
 ## Primary types and exact values
 

@@ -10,6 +10,9 @@ import { elementRecord, frobeniusExpression } from './SymbolicElementArithmetic.
  * @throws RangeError for a malformed name/field, a nonquadratic prescribed norm,
  * an invalid or missing norm target, a value outside the target field, or conflicting variables.
  * @example symbolicElement('a', {fieldDegree:2}).field.degree; // 2
+ * @example
+ * const a = symbolicElement('a', {fieldDegree:4, norm:symbolicConstant(1), normToDegree:2});
+ * symbolicFrobenius(a,2).expression.kind; // "power"
  */
 export function symbolicElement(name: string, options: SymbolicElementOptions): SymbolicElement {
   const degree = options.fieldDegree;
@@ -31,7 +34,8 @@ export function symbolicElement(name: string, options: SymbolicElementOptions): 
     if (!Number.isSafeInteger(target) || target < 1 || degree / 2 !== target) {
       throw new RangeError('A prescribed norm must use a quadratic field extension');
     }
-    if (target % options.norm.field.degree !== 0) {
+    const valueDegree = options.norm.field.degree;
+    if (!Number.isSafeInteger(valueDegree) || valueDegree < 1 || target % valueDegree !== 0) {
       throw new RangeError('A prescribed norm value must belong to its target field');
     }
     const constraint = Object.freeze({

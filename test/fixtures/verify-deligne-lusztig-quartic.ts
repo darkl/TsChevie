@@ -13,6 +13,11 @@ type PublicAPI = Pick<
   | 'symbolicConstant'
   | 'deligneLusztigExpression'
   | 'CyclotomicHalfPolynomial'
+  | 'Rational'
+  | 'ss'
+  | 'rationalSemisimpleClasses'
+  | 'mixedClasses'
+  | 'deligneLusztigMixedValue'
 >;
 
 interface QuarticParameter {
@@ -89,11 +94,94 @@ export function verifyQuarticSymbolicCase(
   return expression;
 }
 
-/** Verify every regular quartic expression through a supplied public package import. */
-export function verifyQuarticSymbolicFixtures(api: PublicAPI): number {
+/** Check exact later phases against individual torus matches in the independent mixed evaluator. */
+export function verifyQuarticSpecialization(
+  api: PublicAPI,
+  c: QuarticSymbolicCase,
+  q: number,
+): number {
+  const expression = verifyQuarticSymbolicCase(api, c);
+  let order = q * q + 1;
+  let mu = new api.Rational(0);
+  if (c.form === 'csp') {
+    order *= q - 1;
+    mu = new api.Rational(1, q - 1);
+  }
+  const a = new api.Rational(1, order);
+  let coordinates = [a, a.mul(q)];
+  if (c.form === 'csp') {
+    coordinates = [mu, mu.sub(a), mu.sub(a.mul(q))];
+  }
+  const splitting = api.rationalSemisimpleClasses(
+    expression.group,
+    api.ss(expression.group, coordinates),
+    q,
+  );
+  assert.equal(splitting.centralizer.componentGroupOrder, 1n);
+  const mixed = api.mixedClasses(splitting);
+  assert.equal(mixed.connectedCentralizer.W.N, 0);
+  assert.deepEqual(
+    mixed.classes.map((cl) => cl.representative.name),
+    ['1'],
+  );
+  const length = expression.coordinateWeights.length;
+  const candidates = [
+    Array<bigint>(length).fill(0n),
+    ...Array.from({ length }, (_, i) => Array.from({ length }, (_, j) => BigInt(Number(i === j)))),
+    Array.from({ length }, (_, i) => BigInt(i + 1)),
+    Array.from({ length }, (_, i) => 2n * BigInt(i + 1)),
+  ];
+  const characters = new Map(candidates.map((character) => [character.join(','), character]));
+  for (const character of characters.values()) {
+    const ambient = Array<bigint>(expression.group.rank).fill(0n);
+    for (const [i, row] of expression.coordinateWeights.entries()) {
+      for (const [j, value] of row.entries()) {
+        ambient[j] += character[i] * BigInt(value);
+      }
+    }
+    const specialized = expression.specialize({ fieldSize: q, eigenvalues: { a, mu }, character });
+    const reference = api.deligneLusztigMixedValue(mixed, expression.torus, mixed.classes[0], {
+      character: ambient,
+    });
+    assert.equal(reference.terms.length, 4);
+    assert(reference.terms.every((term) => term.greenValue.toBigInt() === 1n));
+    assert(
+      specialized.value.equals(reference.value),
+      `${c.form} q=${q} word=${c.word} theta=${character}`,
+    );
+    const observed = specialized.terms
+      .map((term) =>
+        JSON.stringify({
+          coefficient: String(term.coefficient),
+          theta: term.theta.toCanonical(order),
+        }),
+      )
+      .sort();
+    const expected = reference.terms
+      .map((term) =>
+        JSON.stringify({
+          coefficient: String(term.greenValue.toBigInt()),
+          theta: term.theta.toCanonical(order),
+        }),
+      )
+      .sort();
+    assert.deepEqual(observed, expected);
+  }
+  return characters.size;
+}
+
+/** Verify complete formal formulas before later exact comparisons through a public package import. */
+export function verifyQuarticSymbolicFixtures(api: PublicAPI): {
+  formulas: number;
+  specializations: number;
+} {
+  let specializations = 0;
   for (const c of quarticSymbolicCases) {
     verifyQuarticSymbolicCase(api, c);
     verifyQuarticSymbolicCase(api, c, true);
+    for (const q of [2, 3, 4, 5]) {
+      specializations += verifyQuarticSpecialization(api, c, q);
+    }
   }
-  return quarticSymbolicCases.length;
+  return { formulas: quarticSymbolicCases.length, specializations };
 }

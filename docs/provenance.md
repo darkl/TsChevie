@@ -946,3 +946,11 @@ metadata. The original class-relation code reduces a²=μ before Weyl matching;
 the independent identity control uses the signed group-order/torus-order
 quotient. Named unipotent coefficients are selected from existing table rows,
 with a paired-root-order transport preserving the C₂ label convention.
+
+The regular quartic symplectic extension uses the Frobenius orbit of an
+element with N\_(2d/d)(a)=a F^d(a)=μ. This elementary norm identity supplies
+the exact monomial reduction; the original MIT fixtures list all four orbit
+arguments and pairwise regularity conditions independently. The implementation
+reuses the existing Weyl matching and torus-centralizer Green coefficient.
+Later phase comparisons use the existing exact mixed evaluator as a separate
+specialization check; no additional external table is copied.

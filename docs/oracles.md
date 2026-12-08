@@ -3928,3 +3928,29 @@ mixed-class decomposition and every named rational column. Tests also verify
 construction without a finite-field selector, the primitive ±1 records, and
 rejection of incompatible equations or characteristic branches. Routine tests
 and the installed package batch use the committed data without Julia.
+
+## Symbolic quartic symplectic tori
+
+`test/fixtures/deligne-lusztig-quartic.ts` records four independent original
+MIT formulas: Sp₄ and GSp₄, each at native words [0,1] and [1,0]. A variable
+a in `F_(q⁴)` has the prescribed intermediate norm `N_(4/2)(a)=μ`. Its four
+distinct Frobenius conjugates give four unit Green coefficients and formal
+arguments a, F(a), μ/a and μ/F(a), with a separate multiplier coordinate in
+GSp₄. The verifier compares every exact coefficient and complete argument
+tree, all six inequalities, and the source/target degrees of every norm.
+Both factory-created elements and shared plain records are exercised.
+
+Before implementation, ten checks failed: the factory rejected the 4→2 norm,
+and the existing torus-chart selector rejected the quartic orbit. The free
+quartic-variable guard already passed. The arithmetic regressions distinguish
+`N_(4/2)` from `N_(4/1)`, retain F(μ) for a genuinely quadratic norm value, and
+check positive and negative Frobenius powers. A field-selector spy confirms
+that construction stays independent of q.
+
+Later exact phase checks at q=2,3,4,5 compare 64 character specializations with
+individual torus matches in the mixed evaluator. These supplement the formal
+identities. Norm-valid colliding spectra, including the quadratic subfield
+case, are rejected before any root of unity is evaluated. Transported paired
+roots and integral bases retain the four arguments and original lattice.
+The installed-package batch repeats the same exact formula and phase checks;
+routine tests require no Julia process.

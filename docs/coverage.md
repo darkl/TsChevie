@@ -143,7 +143,11 @@ reuse the complete recorded ordinary Green row: seven odd-characteristic Sp₄
 labels, five odd-characteristic GSp₄ labels and six characteristic-two labels
 for each form. The identity coefficient 1−q⁴ is characteristic-independent.
 Other isogenies, higher ranks, further non-scalar unipotent strata, two norm-one factors
-and the order-four torus remain explicit gaps. See the
+and nonregular quartic strata remain explicit gaps. The regular quartic chart
+retains N\_(4/2)(a)=μ and four coefficient-one θ terms, with all six pairwise
+Frobenius inequalities separate. Both torus orientations and isogeny forms
+have exact formal assertions, q=2,3,4,5 phase checks, collision rejection and
+transported-root regressions. See the
 [constrained formula guide](deligne-lusztig.md#constrained-sp4-and-gsp4-expressions).
 
 `deligneLusztigExpression` supplies q-free formulas on named primary strata of
