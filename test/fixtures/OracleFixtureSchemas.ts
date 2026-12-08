@@ -9604,6 +9604,71 @@ const schema1250: JsonSchema = {
     status: { optional: false, schema: schema3 },
   },
 };
+const schema1251: JsonSchema = {
+  kind: 'record',
+  fields: {
+    blockDimensions: { optional: false, schema: schema1 },
+    classSizes: { optional: false, schema: schema154 },
+    columnNames: { optional: false, schema: schema7 },
+    factorRows: { optional: false, schema: schema2 },
+    fieldSize: { optional: false, schema: schema0 },
+    green: { optional: false, schema: schema329 },
+    localGreen: { optional: false, schema: schema329 },
+    localSystems: { optional: false, schema: schema19 },
+    localUnipotent: { optional: false, schema: schema329 },
+    name: { optional: false, schema: schema3 },
+    rationalClasses: { optional: false, schema: schema19 },
+    rowNames: { optional: false, schema: schema7 },
+    unipotent: { optional: false, schema: schema329 },
+  },
+};
+const schema1252: JsonSchema = { kind: 'array', element: schema1251 };
+const schema1253: JsonSchema = {
+  kind: 'record',
+  fields: {
+    component: { optional: false, schema: schema0 },
+    factorRow: { optional: false, schema: schema1 },
+    relativeWord: { optional: false, schema: schema1 },
+    value: { optional: false, schema: schema153 },
+  },
+};
+const schema1254: JsonSchema = { kind: 'array', element: schema1253 };
+const schema1255: JsonSchema = {
+  kind: 'record',
+  fields: {
+    coordinates: { optional: false, schema: schema7 },
+    geometricClass: { optional: false, schema: schema0 },
+    rootedPartitions: { optional: false, schema: schema2 },
+    selected: { optional: false, schema: schema0 },
+    torusWord: { optional: false, schema: schema1 },
+    transports: { optional: false, schema: schema1254 },
+  },
+};
+const schema1256: JsonSchema = { kind: 'literal', value: 'coupled-central-torus-green-v1' };
+const schema1257: JsonSchema = {
+  kind: 'literal',
+  value: 'independent-type-a-flags-and-symmetric-group-characters',
+};
+const schema1258: JsonSchema = {
+  kind: 'record',
+  fields: {
+    generator: { optional: false, schema: schema3 },
+    kind: { optional: false, schema: schema1257 },
+    license: { optional: false, schema: schema3 },
+    reference: { optional: false, schema: schema3 },
+  },
+};
+const schema1259: JsonSchema = {
+  kind: 'record',
+  fields: {
+    cases: { optional: false, schema: schema1252 },
+    conventions: { optional: false, schema: schema3 },
+    derivation: { optional: false, schema: schema3 },
+    mixedInvolution: { optional: false, schema: schema1255 },
+    schema: { optional: false, schema: schema1256 },
+    source: { optional: false, schema: schema1258 },
+  },
+};
 export const oracleFixtureSchemas: Readonly<Record<keyof OracleFixtureMap, JsonSchema>> = {
   'classical-bc-extensions.json': schema43,
   'classical-bc-higher.json': schema60,
@@ -9715,4 +9780,5 @@ export const oracleFixtureSchemas: Readonly<Record<keyof OracleFixtureMap, JsonS
   'unitary-class-metadata.json': schema1236,
   'unitary-levi.json': schema1246,
   'unitary-values.json': schema1250,
+  'value-central-torus-green.json': schema1259,
 };

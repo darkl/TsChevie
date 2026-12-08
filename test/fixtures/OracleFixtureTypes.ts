@@ -11972,6 +11972,46 @@ export type UnitaryValuesFixture = {
   source: { license: string; notice: string; project: string; revision: string; url: string };
   status: string;
 };
+
+export type ValueCentralTorusGreenFixture = {
+  cases: Array<{
+    blockDimensions: Array<number>;
+    classSizes: Array<Array<[number, Array<string>]>>;
+    columnNames: Array<string>;
+    factorRows: Array<Array<number>>;
+    fieldSize: number;
+    green: Array<Array<Array<[number, Array<string>]>>>;
+    localGreen: Array<Array<Array<[number, Array<string>]>>>;
+    localSystems: Array<[number, number]>;
+    localUnipotent: Array<Array<Array<[number, Array<string>]>>>;
+    name: string;
+    rationalClasses: Array<[number, number]>;
+    rowNames: Array<string>;
+    unipotent: Array<Array<Array<[number, Array<string>]>>>;
+  }>;
+  conventions: string;
+  derivation: string;
+  mixedInvolution: {
+    coordinates: Array<string>;
+    geometricClass: number;
+    rootedPartitions: Array<Array<number>>;
+    selected: number;
+    torusWord: Array<number>;
+    transports: Array<{
+      component: number;
+      factorRow: Array<number>;
+      relativeWord: Array<number>;
+      value: Array<[number, Array<string>]>;
+    }>;
+  };
+  schema: 'coupled-central-torus-green-v1';
+  source: {
+    generator: string;
+    kind: 'independent-type-a-flags-and-symmetric-group-characters';
+    license: string;
+    reference: string;
+  };
+};
 export interface OracleFixtureMap {
   'classical-bc-extensions.json': ClassicalBcExtensionsFixture;
   'classical-bc-higher.json': ClassicalBcHigherFixture;
@@ -12083,4 +12123,5 @@ export interface OracleFixtureMap {
   'unitary-class-metadata.json': UnitaryClassMetadataFixture;
   'unitary-levi.json': UnitaryLeviFixture;
   'unitary-values.json': UnitaryValuesFixture;
+  'value-central-torus-green.json': ValueCentralTorusGreenFixture;
 }
