@@ -1,5 +1,5 @@
-import { multiply } from '../algebra/Matrix.js';
 import { inversePermutation } from '../coxeter/WeylEnumeration.js';
+import { rootRowPermutation } from '../rootdata/RootActions.js';
 import { descendComponents } from '../rootdata/semisimple/rational/ComponentDescent.js';
 import type { RationalSemisimpleClasses } from '../rootdata/semisimple/rational/RationalSemisimpleClasses.js';
 import type { RationalSemisimpleClass } from '../rootdata/semisimple/rational/RationalSemisimpleTypes.js';
@@ -39,14 +39,11 @@ function rootedAction(
     bySupport.set(row.geometricIndex, row.index);
   }
 
-  const positions = new Map(uc.group.simpleroots.map((root, i) => [root.join(','), i]));
-  const rootAction = multiply(uc.group.simpleroots, component.matrix).map((root) => {
-    const index = positions.get(root.join(','));
-    if (index === undefined) {
-      throw new Error('A semisimple component must preserve the connected positive base');
-    }
-    return index;
-  });
+  const rootAction = rootRowPermutation(
+    uc.group.simpleroots,
+    component.matrix,
+    'A semisimple component must preserve the connected positive base',
+  );
   // Character rows use pullback: alpha_i*a=alpha_sigma(i). Under the left
   // action on classes, a rooted Jordan factor moves by sigma^-1. The complete
   // embedded tuple, rather than its flattened partition or name, identifies it.

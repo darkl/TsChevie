@@ -1,6 +1,6 @@
-import { multiply } from '../../../algebra/Matrix.js';
 import type { Word } from '../../../coxeter/Coxeter.js';
 import { composePermutation, inversePermutation } from '../../../coxeter/WeylEnumeration.js';
+import { rootRowPermutation } from '../../RootActions.js';
 import type { RootDatumCoset } from '../../RootDatumCoset.js';
 import type { SemisimpleCentralizer } from '../geometric/SemisimpleCentralizer.js';
 
@@ -39,16 +39,11 @@ export function descendComponents(C: SemisimpleCentralizer, CF: RootDatumCoset):
   const W = C.W;
   const components = C.componentRepresentatives;
   const positions = new Map(components.map((a, i) => [a.rootPermutation.join(','), i]));
-  const roots = new Map(W.roots.map((root, i) => [root.join(','), i]));
-  const forward = multiply(W.roots, CF.F).map((root) => {
-    const index = roots.get(root.join(','));
-
-    if (index === undefined) {
-      throw new Error('Centralizer Frobenius left the ambient paired root system');
-    }
-
-    return index;
-  });
+  const forward = rootRowPermutation(
+    W.roots,
+    CF.F,
+    'Centralizer Frobenius left the ambient paired root system',
+  );
   const inverse = inversePermutation(forward);
   const locate = (permutation: readonly number[]): number => {
     const index = positions.get(permutation.join(','));

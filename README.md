@@ -17,7 +17,7 @@ Each entry point includes TypeScript declarations and editor documentation.
 | -------------------- | --------------------------------------------------------------------------------------------- |
 | `tschevie`           | Complete public API, including `mixedClasses`                                                 |
 | `tschevie/coxeter`   | `Coxeter`, `allwords`, `bruhat`: roots, words and Bruhat order                                |
-| `tschevie/rootdata`  | `rootdatum`, `ss`, `semisimpleClasses`: lattices, torus matching and Frobenius                |
+| `tschevie/rootdata`  | `rootdatum`, `ss`, `centralizer`, `semisimpleClasses`: lattices, rational tori and Frobenius  |
 | `tschevie/hecke`     | Exact `HeckeAlgebra` arithmetic, C′ bases, cells, character tables and Schur elements         |
 | `tschevie/unipotent` | Class and character records, Green/value/ICC tables, Deligne–Lusztig characters and Levi maps |
 
@@ -57,29 +57,40 @@ rank two; its unipotent characters are labeled by partitions of three.
 
 ## Exact computations
 
-Table entries retain symbolic coefficients. Full GL Deligne–Lusztig class
-functions also evaluate on semisimple and mixed rational Jordan types:
+Character degrees and table entries retain symbolic coefficients. Rational
+mixed-class evaluation combines exact semisimple descent, embedded tori and
+Green functions. For the nonsplit projective involution in PGL₄(F₃):
 
 ```js
-import { rootdatum, greenTable, deligneLusztigCharacter } from 'tschevie';
+import {
+  rootdatum,
+  Rational,
+  ss,
+  rationalSemisimpleClasses,
+  mixedClasses,
+  subspets,
+  deligneLusztigMixedValue,
+} from 'tschevie';
 
-const G = rootdatum('gl', 2);
-console.log(greenTable(G).scalar[0][0].toString());
-
-const character = deligneLusztigCharacter(G, [0]);
-console.log(character.degree.toString());
-console.log(character.value([{ degree: 2, partition: [1] }]).toString());
+const G = rootdatum('pgl', 4);
+const s = ss(G, [0, new Rational(1, 2), 0]);
+const splitting = rationalSemisimpleClasses(G, s, 3);
+const mixed = mixedClasses(splitting, 1);
+const T = subspets(G, [], [0, 2]);
+const values = mixed.classes.map((cl) => deligneLusztigMixedValue(mixed, T, cl));
+console.log(values.map((result) => result.value.toString()).join(', '));
+console.log(values[0].intersection.points.length, values[0].terms.length);
 ```
 
 ```text
-q + 1
--q + 1
-2
+40, 4
+2 4
 ```
 
-The Green entry belongs to the split torus at the identity class. The Weyl
-word `[0]` selects the nonsplit torus for R_T(1); its degree is signed, and
-the degree-two primary factor describes an irreducible semisimple class.
+The values are R_T(1) on the semisimple class and its regular mixed class.
+The two torus points retain four individual component transports. The
+[Deligne–Lusztig guide](docs/deligne-lusztig.md) covers exact torus characters,
+symbolic Green terms and full GLₙ class functions grouped by primary type.
 
 Unequal-parameter Hecke calculations use independent exact variables. In B₂,
 the special generator has roots `(Q,-1)` and the chain generator `(q,-1)`:
@@ -133,7 +144,7 @@ each API. Focused guides give runnable examples and conventions:
 | Intersection-cohomology transition and pairing matrices                | [ICC tables](docs/icc.md)                             |
 | Tensor products and certified Frobenius factor cycles                  | [Product tables](docs/products.md)                    |
 | Harish–Chandra/Lusztig induction and adjoint restriction               | [Levi maps](docs/harish-chandra.md)                   |
-| Full R_T^GLₙ(1), primary types and finite-field class counts           | [Deligne–Lusztig characters](docs/deligne-lusztig.md) |
+| Full GLₙ class functions and exact R_T(θ) on rational mixed classes    | [Deligne–Lusztig characters](docs/deligne-lusztig.md) |
 
 ## Development
 

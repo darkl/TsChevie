@@ -44,6 +44,7 @@ export class MixedClasses {
    * Queries construct class metadata independently of Green and ICC tables.
    * @throws RangeError for an invalid selection, unavailable connected metadata,
    * p-torsion rational components, or an uncertified rational component action.
+   * @throws TypeError when semisimple is not a rational semisimple splitting.
    */
   constructor(
     semisimple: RationalSemisimpleClasses,
@@ -126,6 +127,7 @@ export class MixedClasses {
  * Uses the splitting's field size and embedded connected-centralizer Frobenius;
  * every connected rational unipotent label occurs in exactly one fusion orbit.
  * @throws RangeError for an invalid selection or unsupported class/component data.
+ * @throws TypeError when semisimple is not a rational semisimple splitting.
  * @example
  * const W = rootdatum('pgl', 4);
  * const splitting = rationalSemisimpleClasses(W, ss(W, [0, new Rational(1, 2), 0]), 3);

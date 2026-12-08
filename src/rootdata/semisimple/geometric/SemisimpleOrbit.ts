@@ -1,16 +1,12 @@
 import type { Word } from '../../../coxeter/Coxeter.js';
 import type { RootDatum } from '../../RootDatum.js';
-import type { SemisimpleElement } from './SemisimpleElement.js';
+import { semisimplePointKey, type SemisimpleElement } from './SemisimpleElement.js';
 import type { SemisimpleOrbitOptions } from './SemisimpleTypes.js';
 import { enumerationBudget, requireDatum } from './TorsionCoordinates.js';
 
 export interface OrbitEntry {
   readonly point: SemisimpleElement;
   readonly word: Word;
-}
-
-function pointKey(point: SemisimpleElement): string {
-  return point.toJSON().join(',');
 }
 
 /** Shared point-orbit traversal retaining exact words for geometric transport. */
@@ -20,7 +16,7 @@ export function* orbitEntries(
   maximum: number,
 ): Generator<OrbitEntry, void, undefined> {
   const queue: OrbitEntry[] = [{ point: source, word: Object.freeze([]) }];
-  const seen = new Set([pointKey(source)]);
+  const seen = new Set([semisimplePointKey(source)]);
   yield queue[0];
 
   // Enumerate distinct torus points, not Weyl elements. Central points cost one
@@ -29,7 +25,7 @@ export function* orbitEntries(
   for (const entry of queue) {
     for (let i = 0; i < W.semisimpleRank; i++) {
       const point = entry.point.act([i]);
-      const key = pointKey(point);
+      const key = semisimplePointKey(point);
 
       if (!seen.has(key)) {
         if (seen.size >= maximum) {

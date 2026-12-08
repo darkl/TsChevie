@@ -52,6 +52,11 @@ certifies each component correction and builds its embedded connected-centralize
 torus; `TorusIntersectionTypes.ts` keeps points and individual transport records
 separate. Positive-base descent and point-orbit words reuse the semisimple
 helpers. Mixed classes and torus matching share owned rational-class selection.
+`RootActions.ts` converts full-lattice actions into indices in immutable root
+rows for component descent, torus transports, mixed-class fusion and the
+connected central-torus quotient. Root-datum and Frobenius constructors retain
+paired-root validation. Geometric traversal, finite-field enumeration and torus
+matching reuse one exact coordinate key, scoped to the original datum owner.
 
 `rootdata/RootDatumConstructors.ts` keeps the public overloads, argument checks,
 torus facade and `supportedRootData`. `SplitRootData.ts` owns the integral split

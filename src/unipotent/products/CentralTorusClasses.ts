@@ -1,4 +1,5 @@
-import { identity, multiply } from '../../algebra/Matrix.js';
+import { identity } from '../../algebra/Matrix.js';
+import { rootRowPermutation } from '../../rootdata/RootActions.js';
 import { directFactorOrbits } from '../../rootdata/DirectFactorOrbits.js';
 import { RootDatum } from '../../rootdata/RootDatum.js';
 import { RootDatumCoset } from '../../rootdata/RootDatumCoset.js';
@@ -40,14 +41,11 @@ export class CentralTorusClassFamily implements UnipotentFamily<ScalarPolynomial
     const quotient = new RootDatum(identity(group.semisimpleRank), group.cartan);
     let input: RootDatum | RootDatumCoset = quotient;
     if (coset !== undefined) {
-      const positions = new Map(group.simpleroots.map((root, i) => [root.join(','), i]));
-      const rootAction = multiply(group.simpleroots, coset.F).map((root) => {
-        const index = positions.get(root.join(','));
-        if (index === undefined) {
-          throw new Error('A normalized central quotient must preserve its simple-root base');
-        }
-        return index;
-      });
+      const rootAction = rootRowPermutation(
+        group.simpleroots,
+        coset.F,
+        'A normalized central quotient must preserve its simple-root base',
+      );
       input = new RootDatumCoset(
         quotient,
         rootAction.map((image) => rootAction.map((_, j) => Number(j === image))),

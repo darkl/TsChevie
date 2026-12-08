@@ -37,7 +37,9 @@ function selectedClass(mixed: MixedClasses, selected: number | MixedClass): Mixe
  * point carries every component correction once. Consequently each recorded
  * transport has weight one, including equal Green values or equal torus matrices.
  * Ordinary Green row lookup is polymorphic and supports split-return type-A
- * factor orbits, native permuted-A1 axes and tori; an empty rational intersection gives zero directly.
+ * factor orbits, native permuted-A1 axes and tori. Return groups use q^d for a
+ * length-d Frobenius cycle; each symbolic Green term remains in the ambient q.
+ * An empty rational intersection gives zero directly.
  */
 export class DeligneLusztigMixedValue {
   /** Original rational mixed-class catalog, with its embedded connected centralizer. */
@@ -165,6 +167,11 @@ export class DeligneLusztigMixedValue {
  * Retains theta phases, symbolic Green factors and every component transport.
  * The existing GL class-type character API remains independently available.
  * @throws RangeError for incompatible inputs, unsupported ordinary Green lookup or exceeded bounds.
+ * @throws TypeError when mixed is not a MixedClasses catalog.
+ * @example
+ * const G = rootdatum('pgl', 4);
+ * const splitting = rationalSemisimpleClasses(G, ss(G, [0, new Rational(1, 2), 0]), 3);
+ * deligneLusztigMixedValue(mixedClasses(splitting, 1), subspets(G, [], [0, 2])).value.toString(); // "40"
  */
 export function deligneLusztigMixedValue(
   mixed: MixedClasses,

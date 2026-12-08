@@ -7,6 +7,7 @@ import {
 } from '../rational/RationalSemisimpleClasses.js';
 import type { RationalSemisimpleClass } from '../rational/RationalSemisimpleTypes.js';
 import { fixedTorusLattice, fixedTorusPoints } from './RationalTorusPoints.js';
+import { semisimplePointKey } from '../geometric/SemisimpleElement.js';
 import { orbitEntries } from '../geometric/SemisimpleOrbit.js';
 import { enumerationBudget } from '../geometric/TorsionCoordinates.js';
 import { CentralizerTorusTransports } from './TorusIntersectionTransports.js';
@@ -93,13 +94,13 @@ export class SemisimpleTorusIntersection {
     if (lattice.order % semisimple.element.order === 0n) {
       const orbit = new Map(
         [...orbitEntries(this.W, semisimple.element, maximumElements)].map((entry) => [
-          JSON.stringify(entry.point.toJSON()),
+          semisimplePointKey(entry.point),
           entry.word,
         ]),
       );
       const frame = new CentralizerTorusTransports(semisimple, rational, torus);
       for (const point of fixedTorusPoints(this.W, lattice)) {
-        const label = JSON.stringify(point.toJSON());
+        const label = semisimplePointKey(point);
         const outward = orbit.get(label);
         if (outward === undefined) {
           continue;
@@ -131,6 +132,7 @@ export class SemisimpleTorusIntersection {
  * Pass a root-free subspets of the same ambient datum and full Frobenius.
  * Equal centralizer-torus matrices retain their separate component records.
  * @throws RangeError for incompatible embeddings, invalid selection/limits or exceeded budgets.
+ * @throws TypeError when semisimple is not a rational semisimple splitting.
  * @example
  * const G = rootdatum('pgl',4);
  * const splitting = rationalSemisimpleClasses(G, ss(G,[0,new Rational(1,2),0]),3);

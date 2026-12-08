@@ -6,6 +6,7 @@ import {
   type Matrix,
 } from '../../../algebra/Matrix.js';
 import type { Word } from '../../../coxeter/Coxeter.js';
+import { rootRowPermutation } from '../../RootActions.js';
 import { subspets, type RootDatumSubcoset } from '../../RootDatumSubcoset.js';
 import type { RationalSemisimpleClasses } from '../rational/RationalSemisimpleClasses.js';
 import type { RationalSemisimpleClass } from '../rational/RationalSemisimpleTypes.js';
@@ -15,8 +16,6 @@ import type { SemisimpleTorusTransport } from './TorusIntersectionTypes.js';
 /** Finite component descent for one fixed target rational class and embedded ambient torus. */
 export class CentralizerTorusTransports {
   private readonly targetInverse: Matrix;
-  private readonly ambientRoots: ReadonlyMap<string, number>;
-  private readonly connectedRoots: ReadonlyMap<string, number>;
   private readonly componentPositions: ReadonlyMap<string, number>;
 
   /** Cache only root/lattice correspondences; no Green or character data is requested. */
@@ -26,10 +25,6 @@ export class CentralizerTorusTransports {
     private readonly torus: RootDatumSubcoset,
   ) {
     this.targetInverse = integerInverse(selected.connectedFrobenius.F);
-    this.ambientRoots = new Map(semisimple.W.roots.map((root, i) => [root.join(','), i]));
-    this.connectedRoots = new Map(
-      semisimple.centralizer.connected.roots.map((root, i) => [root.join(','), i]),
-    );
     this.componentPositions = new Map(
       semisimple.centralizer.componentRepresentatives.map((a, i) => [
         a.rootPermutation.join(','),
@@ -38,25 +33,14 @@ export class CentralizerTorusTransports {
     );
   }
 
-  private ambientPermutation(matrix: Matrix): readonly number[] {
-    return multiply(this.semisimple.W.roots, matrix).map((root) => {
-      const index = this.ambientRoots.get(root.join(','));
-      if (index === undefined) {
-        throw new Error('A torus transport difference left the ambient root system');
-      }
-      return index;
-    });
-  }
-
   private connectedWord(matrix: Matrix): Word {
     const connected = this.semisimple.centralizer.connected;
-    const permutation = multiply(connected.roots, matrix).map((root) => {
-      const index = this.connectedRoots.get(root.join(','));
-      if (index === undefined) {
-        throw new Error('A connected transport difference left its embedded root subsystem');
-      }
-      return index;
-    });
+    const permutation = rootRowPermutation(
+      connected.roots,
+      matrix,
+      'A connected transport difference left its embedded root subsystem',
+    );
+
     return reducedWord(connected, permutation);
   }
 
@@ -78,11 +62,12 @@ export class CentralizerTorusTransports {
       const weylMatrix = freezeMatrix(multiply(component.matrix, base));
       const B = multiply(multiply(weylMatrix, this.torus.F), integerInverse(weylMatrix));
       const difference = multiply(B, this.targetInverse);
-      const positive = preservePositiveBase(
-        owner.W,
-        owner.centralizer.simpleRootIndices,
-        this.ambientPermutation(difference),
+      const action = rootRowPermutation(
+        owner.W.roots,
+        difference,
+        'A torus transport difference left the ambient root system',
       );
+      const positive = preservePositiveBase(owner.W, owner.centralizer.simpleRootIndices, action);
       if (!this.componentPositions.has(positive.join(','))) {
         throw new Error('The transported cocycle left the geometric semisimple centralizer');
       }

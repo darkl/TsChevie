@@ -1,5 +1,17 @@
 # Deligne–Lusztig class functions
 
+Two public interfaces evaluate Deligne–Lusztig characters using exact Green
+functions. Both are exported from `tschevie/unipotent` and `tschevie`:
+
+| API                        | Inputs                                                                            | Result                                                                               |
+| -------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `deligneLusztigCharacter`  | Split GLₙ datum and a Weyl word for T                                             | Symbolic R_T(1) on all primary class types, with exact specialization                |
+| `deligneLusztigMixedValue` | Rational mixed-class catalog, embedded T, class selection and optional integral θ | Exact cyclotomic R_T(θ)(su), retaining each point, transport and symbolic Green term |
+
+The mixed-class interface uses the existing connected-centralizer providers;
+its [scope table](#coverage-and-dependencies) records the current return-family
+and Frobenius requirements.
+
 `deligneLusztigCharacter(G, word)` and `new DeligneLusztigCharacter(G, word)`
 compute the full class function R_T^GLₙ(1) for a split GLₙ datum. `word` is a
 zero-based Weyl word defining the rational maximal torus; `[]` selects the split
@@ -343,6 +355,6 @@ complete PGL₄ fixtures from higher-cycle and isogeny regression controls.
 | R_T^GLₙ(1), every rational Jordan type               | Rank-general exact implementation; natural GL lattices and identity cosets                                            |
 | Symbolic oracle coverage                             | Complete dimensions 1–5; mixed types in dimensions 6 and 8, every torus partition                                     |
 | Independent full-group checks                        | Class mass and weighted scalar products in dimensions 2–5 at q=2,3,4                                                  |
-| Given rational mixed class, integral torus character | Exact cyclotomic values through torus matching and split-root A/product or torus Green providers                      |
+| Given rational mixed class, integral torus character | Exact cyclotomic values through supported type-A split-return factor cycles, native permuted-A₁ axes and tori         |
 | Further nonempty centralizers                        | Ordinary-row lookup is explicit per return family; within-factor twists and other Green-row providers remain separate |
 | General class-function arithmetic                    | A broader shared domain is needed for functions that distinguish primary polynomials                                  |

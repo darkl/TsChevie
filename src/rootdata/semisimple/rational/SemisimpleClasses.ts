@@ -12,13 +12,9 @@ import type {
   SemisimpleClassesOptions,
   RationalSemisimpleTorus,
 } from './SemisimpleClassesTypes.js';
-import type { SemisimpleElement } from '../geometric/SemisimpleElement.js';
+import { semisimplePointKey, type SemisimpleElement } from '../geometric/SemisimpleElement.js';
 import { orbit } from '../geometric/SemisimpleOrbit.js';
 import { enumerationBudget } from '../geometric/TorsionCoordinates.js';
-
-function pointKey(point: SemisimpleElement): string {
-  return JSON.stringify(point.toJSON());
-}
 
 /**
  * Identify exact W-orbits, including scalar and coupled-isogeny identifications
@@ -32,9 +28,9 @@ function geometricRepresentatives(
   const representatives: SemisimpleElement[] = [];
   for (const point of points.values()) {
     let representative = point;
-    let minimum = pointKey(point);
+    let minimum = semisimplePointKey(point);
     for (const member of orbit(point.W, point, { maximumElements })) {
-      const key = pointKey(member);
+      const key = semisimplePointKey(member);
       points.delete(key);
       if (key < minimum) {
         representative = member;
@@ -44,8 +40,8 @@ function geometricRepresentatives(
     representatives.push(representative);
   }
   return representatives.sort((left, right) => {
-    const a = pointKey(left);
-    const b = pointKey(right);
+    const a = semisimplePointKey(left);
+    const b = semisimplePointKey(right);
     if (a < b) {
       return -1;
     }
@@ -128,7 +124,7 @@ export class SemisimpleClasses {
     const points = new Map<string, SemisimpleElement>();
     for (const lattice of lattices) {
       for (const point of fixedTorusPoints(this.W, lattice)) {
-        points.set(pointKey(point), point);
+        points.set(semisimplePointKey(point), point);
       }
     }
     this.geometricClasses = Object.freeze(

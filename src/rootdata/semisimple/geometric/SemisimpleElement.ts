@@ -137,6 +137,11 @@ export class SemisimpleElement {
   }
 }
 
+/** Internal coordinate key; callers scope their maps to one root-datum owner. */
+export function semisimplePointKey(point: SemisimpleElement): string {
+  return JSON.stringify(point.toJSON());
+}
+
 /**
  * Construct a torsion torus point in the actual root-datum lattice; omit phases for identity.
  * @throws RangeError for a wrong coordinate count or unsafe numeric input.
