@@ -1,0 +1,75 @@
+import { integerInverse, multiply, type Matrix } from '../../../algebra/Matrix.js';
+import type { RootDatum } from '../../../rootdata/RootDatum.js';
+import { symbolicFrobenius } from './SymbolicElements.js';
+import { elementPower, elementProduct, expressionKey } from './SymbolicElementArithmetic.js';
+import type { SymbolicElement } from './SymbolicElementTypes.js';
+
+/** Apply an integral character matrix to formal torus coordinates multiplicatively. */
+export function symbolicMatrixImage(
+  matrix: Matrix,
+  point: readonly SymbolicElement[],
+): readonly SymbolicElement[] {
+  return Object.freeze(
+    matrix.map((row) =>
+      elementProduct(
+        row.flatMap((exponent, i) => {
+          if (exponent === 0) {
+            return [];
+          }
+          return [elementPower(point[i], exponent)];
+        }),
+      ),
+    ),
+  );
+}
+
+/** Stable Weyl-orbit identity in the multiplicative normal form. */
+export function symbolicPointKey(point: readonly SymbolicElement[]): string {
+  return point.map((value) => expressionKey(value.expression)).join('|');
+}
+
+/**
+ * Enumerate an exact geometric Weyl orbit, then keep points fixed by the full qF_T.
+ * Frobenius uses the declared field and norm constraints, so this enumeration
+ * never chooses q, an eigenvalue or a torus character. Connected centralizers
+ * give one Green contribution per distinct surviving torus point.
+ */
+export function rationalWeylExpressionPoints(
+  group: RootDatum,
+  frame: Matrix,
+  F: Matrix,
+  initial: readonly SymbolicElement[],
+  maximumPoints: number,
+): readonly (readonly SymbolicElement[])[] {
+  const inverse = integerInverse(frame);
+  const generators = group.reflectionMatrices.map((reflection) =>
+    multiply(multiply(frame, reflection), inverse),
+  );
+  const action = multiply(multiply(frame, F), inverse);
+  const queue: (readonly SymbolicElement[])[] = [initial];
+  const seen = new Set<string>([symbolicPointKey(initial)]);
+  for (let i = 0; i < queue.length; i++) {
+    for (const generator of generators) {
+      const point = symbolicMatrixImage(generator, queue[i]);
+      const key = symbolicPointKey(point);
+      if (!seen.has(key)) {
+        if (queue.length >= maximumPoints) {
+          throw new RangeError('The symbolic Weyl orbit exceeds maximumTerms');
+        }
+        seen.add(key);
+        queue.push(point);
+      }
+    }
+  }
+  return Object.freeze(
+    queue.filter(
+      (point) =>
+        symbolicPointKey(
+          symbolicMatrixImage(
+            action,
+            point.map((value) => symbolicFrobenius(value)),
+          ),
+        ) === symbolicPointKey(point),
+    ),
+  );
+}

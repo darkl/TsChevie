@@ -150,3 +150,21 @@ export type {
   DeligneLusztigExpressionSpecialization,
   SpecializedDeligneLusztigExpression,
 } from './class-functions/symbolic/ExpressionTypes.js';
+
+export {
+  symbolicElement,
+  symbolicConstant,
+  symbolicFrobenius,
+} from './class-functions/symbolic/SymbolicElements.js';
+export type {
+  SymbolicElement,
+  SymbolicElementOptions,
+  SymbolicElementConstraint,
+  SymbolicClassCondition,
+  SymbolicVariable,
+} from './class-functions/symbolic/SymbolicElementTypes.js';
+
+export type {
+  ConstrainedDeligneLusztigExpression,
+  SymplecticExpressionParameter,
+} from './class-functions/symbolic/ConstrainedExpressionTypes.js';

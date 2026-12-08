@@ -1,3 +1,8 @@
+import { constrainedExpression } from './ConstrainedExpressions.js';
+import type {
+  ConstrainedDeligneLusztigExpression,
+  SymplecticExpressionParameter,
+} from './ConstrainedExpressionTypes.js';
 import { freezeMatrix, integerInverse, multiply, type Matrix } from '../../../algebra/Matrix.js';
 import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
@@ -167,7 +172,31 @@ export function deligneLusztigExpression(
   input: RootDatum | RootDatumCoset,
   word: readonly number[],
   parameter: readonly GeneralLinearEigenvalueType[],
+  maximumTerms?: number,
+): DeligneLusztigExpression;
+
+/**
+ * Construct a q-free Sp4/GSp4 formula from constrained elements and a supported torus.
+ * Field/norm declarations stay in elements; class regularity stays in conditions.
+ * Theta arguments refer to coordinateWeights in the caller's original lattice.
+ * @throws RangeError for unsupported lattices, tori, strata, or an exceeded orbit bound.
+ */
+export function deligneLusztigExpression(
+  input: RootDatum | RootDatumCoset,
+  word: readonly number[],
+  parameter: SymplecticExpressionParameter,
+  maximumTerms?: number,
+): ConstrainedDeligneLusztigExpression;
+
+/** Build the selected symbolic expression without specializing q or theta. */
+export function deligneLusztigExpression(
+  input: RootDatum | RootDatumCoset,
+  word: readonly number[],
+  parameter: readonly GeneralLinearEigenvalueType[] | SymplecticExpressionParameter,
   maximumTerms: number = 100_000,
-): DeligneLusztigExpression {
+): DeligneLusztigExpression | ConstrainedDeligneLusztigExpression {
+  if ('kind' in parameter) {
+    return constrainedExpression(input, word, parameter, maximumTerms);
+  }
   return new DeligneLusztigExpression(input, word, parameter, maximumTerms);
 }

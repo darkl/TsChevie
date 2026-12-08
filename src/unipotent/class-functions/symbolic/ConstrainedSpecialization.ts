@@ -1,0 +1,67 @@
+import { Rational } from '../../../algebra/Rational.js';
+import { moduloOne } from '../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
+import { finiteField } from '../../FiniteField.js';
+import { eigenvaluePhase, specializeExpressionTerms } from './EigenvalueSpecialization.js';
+import { elementRecord } from './SymbolicElementArithmetic.js';
+import type { ConstrainedExpressionData } from './ConstrainedExpressionTypes.js';
+import type {
+  DeligneLusztigExpressionSpecialization,
+  SpecializedDeligneLusztigExpression,
+} from './ExpressionTypes.js';
+
+/** Validate symbolic domains first, then the separate class stratum, before exact evaluation. */
+export function specializeConstrainedExpression(
+  data: ConstrainedExpressionData,
+  options: DeligneLusztigExpressionSpecialization,
+): SpecializedDeligneLusztigExpression {
+  const field = finiteField(options.fieldSize, 0);
+  const q = field.q;
+  const domain = elementRecord(Object.freeze({ kind: 'constant', value: 1 }), 1, data.elements);
+  const values = new Map<string, Rational>();
+  for (const variable of domain.variables) {
+    if (!Object.hasOwn(options.eigenvalues, variable.name)) {
+      throw new RangeError(`Missing eigenvalue parameter ${variable.name}`);
+    }
+    const value = moduloOne(options.eigenvalues[variable.name]);
+    if (!moduloOne(value.mul(q ** BigInt(variable.degree) - 1n)).equals(0)) {
+      throw new RangeError('A symbolic variable must belong to its declared field');
+    }
+    values.set(variable.name, value);
+  }
+  for (const constraint of domain.constraints) {
+    if (constraint.kind === 'characteristic-not') {
+      if (field.characteristic === constraint.prime) {
+        throw new RangeError('A symbolic element requires a different defining characteristic');
+      }
+    } else {
+      const norm = Object.freeze({
+        kind: 'norm' as const,
+        value: constraint.value,
+        fromDegree: constraint.fromDegree,
+        toDegree: constraint.toDegree,
+      });
+      if (!eigenvaluePhase(norm, q, values).equals(eigenvaluePhase(constraint.equals, q, values))) {
+        throw new RangeError('A prescribed symbolic norm condition failed');
+      }
+    }
+  }
+  for (const condition of data.conditions) {
+    if (condition.kind === 'characteristic-not') {
+      if (field.characteristic === condition.prime) {
+        throw new RangeError('This class stratum requires a different defining characteristic');
+      }
+    } else if (
+      eigenvaluePhase(condition.left, q, values).equals(eigenvaluePhase(condition.right, q, values))
+    ) {
+      throw new RangeError('A symbolic class regularity condition failed');
+    }
+  }
+  return specializeExpressionTerms(
+    q,
+    values,
+    data.determinant,
+    data.coordinateWeights.length,
+    data.terms,
+    options.character,
+  );
+}

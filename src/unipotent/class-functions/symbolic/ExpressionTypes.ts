@@ -14,6 +14,8 @@ export interface GeneralLinearEigenvalueType {
 
 /** A multiplicative expression in nonzero eigenvalues; Frobenius means x -> x^q. */
 export type EigenvalueExpression =
+  | { readonly kind: 'constant'; readonly value: 1 | -1 }
+  | { readonly kind: 'power'; readonly value: EigenvalueExpression; readonly exponent: number }
   | { readonly kind: 'eigenvalue'; readonly name: string; readonly degree: number }
   | { readonly kind: 'frobenius'; readonly value: EigenvalueExpression; readonly power: number }
   | {

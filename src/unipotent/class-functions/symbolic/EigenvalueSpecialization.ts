@@ -10,11 +10,20 @@ import type {
   SpecializedDeligneLusztigExpression,
 } from './ExpressionTypes.js';
 
-function phase(
+export function eigenvaluePhase(
   expression: EigenvalueExpression,
   q: bigint,
   eigenvalues: ReadonlyMap<string, Rational>,
 ): Rational {
+  if (expression.kind === 'constant') {
+    if (expression.value === -1) {
+      return new Rational(1, 2);
+    }
+    return new Rational(0);
+  }
+  if (expression.kind === 'power') {
+    return moduloOne(eigenvaluePhase(expression.value, q, eigenvalues).mul(expression.exponent));
+  }
   if (expression.kind === 'eigenvalue') {
     const value = eigenvalues.get(expression.name);
     if (value === undefined) {
@@ -23,18 +32,20 @@ function phase(
     return value;
   }
   if (expression.kind === 'frobenius') {
-    return moduloOne(phase(expression.value, q, eigenvalues).mul(q ** BigInt(expression.power)));
+    return moduloOne(
+      eigenvaluePhase(expression.value, q, eigenvalues).mul(q ** BigInt(expression.power)),
+    );
   }
   if (expression.kind === 'norm') {
     let exponent = 0n;
     for (let i = 0; i < expression.fromDegree; i += expression.toDegree) {
       exponent += q ** BigInt(i);
     }
-    return moduloOne(phase(expression.value, q, eigenvalues).mul(exponent));
+    return moduloOne(eigenvaluePhase(expression.value, q, eigenvalues).mul(exponent));
   }
   return moduloOne(
     expression.factors.reduce(
-      (sum, factor) => sum.add(phase(factor, q, eigenvalues)),
+      (sum, factor) => sum.add(eigenvaluePhase(factor, q, eigenvalues)),
       new Rational(0),
     ),
   );
@@ -92,11 +103,30 @@ export function specializeExpression(
 ): SpecializedDeligneLusztigExpression {
   const q = finiteField(options.fieldSize, 0).q;
   const values = parameters(parameter, options, q);
-  let character: readonly (number | bigint)[] = Array<bigint>(degrees.length).fill(0n);
-  if (options.character !== undefined) {
-    character = options.character;
+  return specializeExpressionTerms(
+    q,
+    values,
+    determinant,
+    degrees.length,
+    terms,
+    options.character,
+  );
+}
+
+/** Specialize exact Green/theta terms with a validated field and variable assignment. */
+export function specializeExpressionTerms(
+  q: bigint,
+  values: ReadonlyMap<string, Rational>,
+  determinant: EigenvalueExpression,
+  coordinateCount: number,
+  terms: readonly DeligneLusztigExpressionTerm[],
+  selectedCharacter?: readonly (number | bigint)[],
+): SpecializedDeligneLusztigExpression {
+  let character: readonly (number | bigint)[] = Array<bigint>(coordinateCount).fill(0n);
+  if (selectedCharacter !== undefined) {
+    character = selectedCharacter;
   }
-  if (character.length !== degrees.length) {
+  if (character.length !== coordinateCount) {
     throw new RangeError('A symbolic torus character needs one exponent per torus cycle');
   }
   const exponents = character.map(integer);
@@ -104,7 +134,7 @@ export function specializeExpression(
   const summands = terms.map((term) => {
     const thetaPhase = moduloOne(
       term.theta.argument.reduce(
-        (sum, argument, i) => sum.add(phase(argument, q, values).mul(exponents[i])),
+        (sum, argument, i) => sum.add(eigenvaluePhase(argument, q, values).mul(exponents[i])),
         new Rational(0),
       ),
     );
@@ -117,7 +147,7 @@ export function specializeExpression(
   return Object.freeze({
     fieldSize: q,
     value,
-    determinant: rootOfUnity(phase(determinant, q, values)),
+    determinant: rootOfUnity(eigenvaluePhase(determinant, q, values)),
     terms: Object.freeze(summands),
   });
 }
