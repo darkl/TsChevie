@@ -29,6 +29,10 @@ export function verifyDeligneLusztigCycleCase(api: FixtureAPI, c: DeligneLusztig
   assert(result.intersection.points.every((p) => p.transports.length === 2));
   assert.equal(result.representative.name, ['11,11', '2,2'][c.mixedIndex]);
   assert.equal(result.mixed.connectedCentralizer, mixed.connectedCentralizer);
+  for (const term of result.terms) {
+    assert.equal(term.transport.centralizerTorus.parent, mixed.connectedCentralizer);
+    assert.equal(term.transport.centralizerTorus.W.rank, mixed.connectedCentralizer.W.rank);
+  }
 }
 
 /** The existing native Green provider is already exact; only its ordinary-row lookup is missing. */

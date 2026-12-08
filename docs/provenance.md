@@ -897,3 +897,10 @@ Theorem 4.2. Its separate fixtures derive rank-one flag formulas, rational
 component cosets and exact character phases independently of the implementation.
 They are original MIT data; see the
 [mixed-value oracle guide](oracles.md#rational-mixed-delignelusztig-values).
+
+Factor-cycle mixed evaluation reuses the project's ordered Levi return word
+and existing exact Green providers over q^d. Its independent nonempty fixtures
+use quadratic-line counts and the connected-coset character formula; no raw
+external tables are copied. Native D₂ uses adjoint data to classify ordinary
+Weyl-coset labels while retaining its original integral class/value data. See
+the [factor-cycle oracle guide](oracles.md#nonempty-factor-cycle-mixed-values).

@@ -255,22 +255,94 @@ console.log(JSON.stringify(result.value.toCanonical(3)));
 ```
 
 The value is ζ₃ in basis (1,ζ₃). Ordinary Green-row lookup is a family
-capability: split-root type-A factors, products and supported coupled central
-tori reuse their existing tables. Root-free connected centralizers retain any
+capability: split-return type-A factor orbits, products and supported coupled central
+tori reuse their existing tables. A length-d factor orbit uses its ordered return
+word over F\_(q^d); intermediate root reversals are absorbed by the transported
+factor frame. Native twisted-D₂ rows keep their actual isogeny and rational
+component columns while matching their ordinary Weyl-coset labels. Root-free connected centralizers retain any
 finite central Frobenius. A certified empty intersection returns zero before
-requesting Green data. Nonempty diagram-twisted or other centralizers require
-a corresponding ordinary-row provider and otherwise raise `RangeError`.
+requesting Green data. Within-factor return twists, such as a unitary A₂ return, and other
+centralizers require a corresponding ordinary-row provider and otherwise raise
+`RangeError`. Factor permutation itself is supported when the independent
+lattice blocks or the native coupled provider certify the reduction.
 `maximumPoints` and `maximumElements` have the same complete-enumeration
 contract as [torus intersection](torus-intersection.md). There is no partial sum
 when a limit is exceeded. These bounds apply before any value is returned.
 
+## Nonempty Frobenius-permuted centralizers
+
+The nonsplit rational projective involution has its two A₁ factors exchanged
+by Frobenius. The ordinary Green provider returns the A₁ table over F₉ at q=3,
+with formal entries q²+1 and 1−q². Both rational torus points and each component
+transport retain weight one. This gives nonempty evaluations:
+
+```js
+import {
+  rootdatum,
+  Rational,
+  ss,
+  rationalSemisimpleClasses,
+  mixedClasses,
+  subspets,
+  deligneLusztigMixedValue,
+} from 'tschevie';
+
+const G = rootdatum('pgl', 4);
+const splitting = rationalSemisimpleClasses(G, ss(G, [0, new Rational(1, 2), 0]), 3);
+const mixed = mixedClasses(splitting, 1);
+const pairs = subspets(G, [], [0, 2]);
+const quartic = subspets(G, [], [0, 1, 2]);
+console.log(
+  [0, 1].map((i) => deligneLusztigMixedValue(mixed, pairs, i).value.toBigInt()).join(', '),
+);
+console.log(
+  [0, 1]
+    .map((i) =>
+      deligneLusztigMixedValue(mixed, pairs, i, {
+        character: [1, 1, 0],
+      }).value.toBigInt(),
+    )
+    .join(', '),
+);
+console.log(
+  [0, 1].map((i) => deligneLusztigMixedValue(mixed, quartic, i).value.toBigInt()).join(', '),
+);
+const result = deligneLusztigMixedValue(mixed, pairs);
+console.log(result.intersection.points.length, result.terms.length);
+console.log(result.terms[0].green.toRationalPolynomial().toString());
+```
+
+```text
+40, 4
+0, 0
+-16, 2
+2 4
+q^2 + 1
+```
+
+The two mixed labels are s and sJ, with connected unipotent labels `11,11`
+and `2,2`. There are ten lines over F₉ at identity and one fixed line for a
+regular unipotent norm. The (2,2) torus has two projective matches and two
+component transports each; the ratio character has opposite signs on the two
+matches. The (4) torus has one match and two elliptic-return contributions.
+
+This reduction applies to arbitrary certified factor-cycle lengths. The
+ordered return word is shared with the Levi-map implementation and uses the
+inverse root action phi⁻ᵏ in its k-th pass. The existing provider performs the
+exact substitution q→q^d. Its family operation rejects unsupported actions
+remaining inside a returned factor. A connected central-torus quotient can
+supply this reduction while the public mixed record and all transports retain
+the caller's original lattices and full Frobenius. The
+[oracle guide](oracles.md#nonempty-factor-cycle-mixed-values) separates the
+complete PGL₄ fixtures from higher-cycle and isogeny regression controls.
+
 ## Coverage and dependencies
 
-| Scope                                                | Status                                                                                                    |
-| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| R_T^GLₙ(1), every rational Jordan type               | Rank-general exact implementation; natural GL lattices and identity cosets                                |
-| Symbolic oracle coverage                             | Complete dimensions 1–5; mixed types in dimensions 6 and 8, every torus partition                         |
-| Independent full-group checks                        | Class mass and weighted scalar products in dimensions 2–5 at q=2,3,4                                      |
-| Given rational mixed class, integral torus character | Exact cyclotomic values through torus matching and split-root A/product or torus Green providers          |
-| Further nonempty centralizers                        | Ordinary-row lookup is explicit per family; diagram-twisted and other Green-row providers remain separate |
-| General class-function arithmetic                    | A broader shared domain is needed for functions that distinguish primary polynomials                      |
+| Scope                                                | Status                                                                                                                |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| R_T^GLₙ(1), every rational Jordan type               | Rank-general exact implementation; natural GL lattices and identity cosets                                            |
+| Symbolic oracle coverage                             | Complete dimensions 1–5; mixed types in dimensions 6 and 8, every torus partition                                     |
+| Independent full-group checks                        | Class mass and weighted scalar products in dimensions 2–5 at q=2,3,4                                                  |
+| Given rational mixed class, integral torus character | Exact cyclotomic values through torus matching and split-root A/product or torus Green providers                      |
+| Further nonempty centralizers                        | Ordinary-row lookup is explicit per return family; within-factor twists and other Green-row providers remain separate |
+| General class-function arithmetic                    | A broader shared domain is needed for functions that distinguish primary polynomials                                  |

@@ -3769,3 +3769,41 @@ disconnected type-A unipotent columns and explicit capability/budget errors.
 Regenerate with `npm run fixtures:deligne-lusztig-mixed`. Ordinary tests and
 CI use the committed data without starting Julia. This is independent formula
 coverage; no new live Julia comparison is claimed.
+
+## Nonempty factor-cycle mixed values
+
+`value-deligne-lusztig-cycles.json` stores 16 complete nonempty evaluations
+for the nonsplit PGL₄ involution over F₃ and F₅, both (2,2) and (4) tori,
+semisimple and regular-norm mixed labels, and trivial or ratio torus characters.
+The independent construction uses the A₁ Green functions over F\_(q²),
+quadratic-line counts and the connected-coset formula
+[equation (7.1)](https://londmathsoc.onlinelibrary.wiley.com/doi/full/10.1112/blms.12899).
+The literal projective phase coordinates and component conventions agree with
+the existing independent finite-torus permutation model.
+
+At q=3, the (2,2) torus has two projective matches with two transports each.
+Its values are 4(q²+1)=40 on s and 4 on sJ. The ratio row `[1,1,0]` has
+values −1,+1 on the two points and cancels both sums. The (4) torus has
+one match and two transports with elliptic return, giving 2(1−q²)=−16 and 2.
+Every symbolic Green term is compared coefficient by coefficient in the
+canonical half-Laurent schema, together with point coordinates, component
+indices, character phases and exact weights. The original rank-three lattice
+and full centralizer Frobenius remain attached to all transports.
+
+Before implementation, 16 mixed evaluations failed at the split-Frobenius
+lookup guard and eight existing-Green coefficient controls passed. The return
+word reduction then made all cases pass. Higher-rank controls include length-3
+and length-5 A₁ cycles, exchanged A₂ factors with intermediate root reversal,
+and a three-cycle in the coupled PGL₆ centralizer. The latter has 3×3 and
+1×3 point/component terms for (3,3) and (6) tori; the separate finite-permutation
+model verifies those counts. Its Green coefficients are 1±q³ and 1. At q=4
+the values are 585,9 and −189,3. Native PSO⁻/SO⁻/Spin⁻ D₂ regressions
+retain the original rational-component column indexing. A unitary A₂ return
+remains an explicit unsupported lookup and is rejected before Green construction.
+
+The shared ordered word is (wF)^d F⁻ᵈ; character-row conventions transport
+its k-th pass by phi⁻ᵏ. Levi and Green adapters use the same routine. Native
+D₂ classification compares principal Weyl-coset labels through adjoint return
+data, while its integral isogeny, class records and Green coefficients stay
+on the existing native provider. Regenerate the independent fixtures with
+`npm run fixtures:deligne-lusztig-cycles`. Normal tests and CI require no Julia.

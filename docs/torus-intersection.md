@@ -81,7 +81,7 @@ contributions must remain attached to their respective records.
 
 ## Green values in a split coupled centralizer
 
-Split coupled central-torus data with saturated root characters reuse their
+Coupled central-torus data with saturated root characters and certified split-return factor cycles reuse their
 adjoint quotient's factor Green tables and rational class labels. The public
 `uc` record keeps the original embedded lattice and full Frobenius. This applies
 to the split centralizer (GL₂×GL₂)/Gₘ above, retaining its original paired
@@ -161,14 +161,14 @@ have exact matrix regressions.
 
 ## Limits and verified scope
 
-| Option or scope                  | Contract                                                                                                                                                                                 |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `maximumPoints`                  | Positive safe-integer bound on the full rational torus order before point enumeration; default 100,000                                                                                   |
-| `maximumElements`                | Positive safe-integer bound on distinct points in the geometric Weyl orbit; default 100,000                                                                                              |
-| Ordinary finite root data/cosets | Uniform lattice, Weyl and component algorithm; no family-specific table                                                                                                                  |
-| Independent verification         | GL through dimension five, SL₂, PGL₃/PGL₄, U₁/U₂, split/nonsplit tori and rational component branches                                                                                    |
-| Further setup                    | Exceptional Frobenius isogenies and nested torus embeddings need corresponding explicit ambient transports                                                                               |
-| Green assembly                   | Split coupled central-torus data with saturated root characters reuse the quotient's supported values; remaining diagram actions and ICC capabilities use their separate provider checks |
+| Option or scope                  | Contract                                                                                                                                                                     |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `maximumPoints`                  | Positive safe-integer bound on the full rational torus order before point enumeration; default 100,000                                                                       |
+| `maximumElements`                | Positive safe-integer bound on distinct points in the geometric Weyl orbit; default 100,000                                                                                  |
+| Ordinary finite root data/cosets | Uniform lattice, Weyl and component algorithm; no family-specific table                                                                                                      |
+| Independent verification         | GL through dimension five, SL₂, PGL₃/PGL₄, U₁/U₂, split/nonsplit tori and rational component branches                                                                        |
+| Further setup                    | Exceptional Frobenius isogenies and nested torus embeddings need corresponding explicit ambient transports                                                                   |
+| Green assembly                   | Coupled central-torus data with saturated root characters and certified split-return cycles reuse quotient values; within-factor twists and ICC use separate provider checks |
 
 Invalid selections, incompatible embeddings and exceeded limits raise
 `RangeError`; a returned intersection is complete. Field sizes follow the

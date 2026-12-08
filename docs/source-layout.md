@@ -221,3 +221,10 @@ cannot be satisfied by stale JavaScript.
 installed package exports and documentation examples. The
 [testing guide](testing.md) describes exhaustive checks; the
 [oracle guide](oracles.md) records coefficient schemas and explicit regeneration.
+
+`rootdata/DirectFactorOrbits.ts` shares the ordered return-word operation
+between Levi maps and ordinary Green-row lookup.
+`unipotent/products/FactorOrbitGreen.ts` classifies return-provider rows at
+q^d and finds their existing tensor indices. Native D₂ retains its own
+class/value provider and compares only the principal Weyl-coset label with
+the adjoint return model. These lookups leave Green matrices lazy.

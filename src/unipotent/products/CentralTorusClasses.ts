@@ -1,4 +1,5 @@
 import { identity, multiply } from '../../algebra/Matrix.js';
+import { directFactorOrbits } from '../../rootdata/DirectFactorOrbits.js';
 import { RootDatum } from '../../rootdata/RootDatum.js';
 import { RootDatumCoset } from '../../rootdata/RootDatumCoset.js';
 import type { FiniteField } from '../FiniteField.js';
@@ -89,33 +90,46 @@ export class CentralTorusClassFamily implements UnipotentFamily<ScalarPolynomial
     return this.model.rationalClassCounts(field.q);
   }
 
-  private requireSplitRootAction(): void {
-    if (!this.splitOnRoots) {
-      throw new RangeError(
-        'Value tables for coupled central-torus data require split root Frobenius',
-      );
+  private requireSupportedRootAction(): void {
+    if (this.splitOnRoots) {
+      return;
+    }
+    // The quotient already supplies cycle values over q^d. Certify its
+    // integral factor orbits and retain the current split-return boundary.
+    for (const orbit of directFactorOrbits(this.model.group, this.model.coset)) {
+      const input = orbit.input;
+      if (
+        input instanceof RootDatumCoset &&
+        !input.phi.slice(0, input.W.semisimpleRank).every((image, i) => image === i)
+      ) {
+        throw new RangeError(
+          'Coupled central-torus values require split root Frobenius on the return factor',
+        );
+      }
     }
   }
 
   /** Root indices are unchanged by the adjoint quotient, including its ordinary torus classes. */
   ordinaryGreenRow(word: readonly number[], field: FiniteField): number {
-    this.requireSplitRootAction();
+    this.requireSupportedRootAction();
     return familyOrdinaryGreenRow(this.model, word, field);
   }
 
   /**
-   * Reuse split quotient Green and actual values, with their original factor labels.
+   * Reuse quotient Green and actual values, with their original factor labels.
+   * Certified factor cycles use the existing return provider over q^d.
    * Quotienting by a connected central torus preserves the unipotent varieties,
    * local systems and rational classes. Lang surjectivity cancels the same torus
    * factor in group and centralizer orders, so rational class sizes also agree.
    * The saturated root lattice makes this quotient adjoint; its existing product
    * provider supplies the factor ordering and shared Green computation lazily.
    * A central Frobenius action stays on the caller's datum and affects neither
-   * these values nor class sizes when the normalized action fixes every root.
-   * @throws RangeError for a nontrivial diagram action or unsupported quotient values.
+   * these values nor class sizes. Root actions may fix factors or cycle
+   * independent quotient factors with split return action.
+   * @throws RangeError for an uncertified factor cycle, within-factor return twist or unsupported quotient values.
    */
   valueProvider(field?: FiniteField): UnipotentValueProvider<ScalarPolynomial> {
-    this.requireSplitRootAction();
+    this.requireSupportedRootAction();
 
     return familyValueProvider(this.model, field?.q);
   }

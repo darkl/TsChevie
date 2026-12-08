@@ -92,16 +92,16 @@ transported ambient Frobenius must permute complete blocks; fixed blocks use
 ordinary tensor composition. `directProduct`
 provides this certificate explicitly while retaining the original factors.
 
-| Case                                                            | Scope                                                                                                                    |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Certified direct products                                       | Factor APIs, exact tensor values and factorwise descent implemented                                                      |
-| Split coupled central-torus data with saturated root characters | Factor values and class sizes through the adjoint quotient; original datum/Frobenius retained; class metadata stays lazy |
-| Other coupled central quotients                                 | Integral component projectors determine eligibility for the product path                                                 |
-| Frobenius permuting factors                                     | Certified independent cycles reduce to return providers; coupled twisted D₂ retains its dedicated provider               |
-| Reductive products expressed with mixed ambient coordinates     | Automatic detection requires paired coordinate blocks; use explicit factor inputs                                        |
-| Pure-torus factors                                              | Singleton class/Springer metadata, constant Green/character values, and identity ICC tensor factor                       |
-| Missing factor API                                              | Retain the individual API's current capability gap                                                                       |
-| Whole twisted-product Julia oracle                              | Pinned constructor has normalization/export gaps; exact factor oracles and the tensor law supply the stated controls     |
+| Case                                                                                        | Scope                                                                                                                    |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Certified direct products                                                                   | Factor APIs, exact tensor values and factorwise descent implemented                                                      |
+| Coupled central-torus data with saturated root characters and certified split-return cycles | Factor values and class sizes through the adjoint quotient; original datum/Frobenius retained; class metadata stays lazy |
+| Other coupled central quotients                                                             | Integral component projectors determine eligibility for the product path                                                 |
+| Frobenius permuting factors                                                                 | Certified independent cycles reduce to return providers; coupled twisted D₂ retains its dedicated provider               |
+| Reductive products expressed with mixed ambient coordinates                                 | Automatic detection requires paired coordinate blocks; use explicit factor inputs                                        |
+| Pure-torus factors                                                                          | Singleton class/Springer metadata, constant Green/character values, and identity ICC tensor factor                       |
+| Missing factor API                                                                          | Retain the individual API's current capability gap                                                                       |
+| Whole twisted-product Julia oracle                                                          | Pinned constructor has normalization/export gaps; exact factor oracles and the tensor law supply the stated controls     |
 
 Split SO₄ has a dedicated coupled-quotient provider for classes, characters,
 Green functions, actual values and ICC. It retains the diagonal central quotient

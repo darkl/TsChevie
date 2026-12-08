@@ -123,5 +123,17 @@ it('keeps the coupled lattice and unsupported capabilities explicit', () => {
   const splitting = api.rationalSemisimpleClasses(W, api.ss(W, [0, new api.Rational(1, 2), 0]), 3);
   const nonsplit = splitting.classes[1].connectedFrobenius;
   const model = new CentralTorusClassFamily(nonsplit.W, 3, nonsplit);
-  expect(() => model.valueProvider()).toThrow(/require split root Frobenius/);
+  expect(model.valueProvider().greenRowNames).toEqual(['11', '2']);
+  const original = api.rootdatum('pgl', 6);
+  const inner = api.subspets(original, [0, 1, 3, 4]).W;
+  let longest = inner.reflectionMatrices[0];
+  for (const root of [1, 0, 2, 3, 2]) {
+    longest = multiply(longest, inner.reflectionMatrices[root]);
+  }
+  const twist = api.spets(
+    inner,
+    longest.map((row) => row.map((v) => -v)),
+  );
+  const unsupported = new CentralTorusClassFamily(inner, 3, twist);
+  expect(() => unsupported.valueProvider()).toThrow(/split root Frobenius on the return factor/);
 });

@@ -159,6 +159,7 @@
     "fixtures:twisted-d2-levi": "node scripts/generate-twisted-d-two-levi-fixtures.ts",
     "fixtures:gspin-levi": "node scripts/generate-gspin-levi-fixtures.ts",
     "fixtures:principal-icc": "node scripts/generate-principal-icc-fixtures.ts",
+    "fixtures:deligne-lusztig-cycles": "node scripts/generate-deligne-lusztig-cycle-fixtures.ts",
     "fixtures:deligne-lusztig-mixed": "node scripts/generate-deligne-lusztig-mixed-fixtures.ts",
     "fixtures:deligne-lusztig-gl": "node scripts/generate-deligne-lusztig-gl-fixtures.ts",
     "fixtures:factor-cycle-tables": "node scripts/generate-factor-cycle-table-fixtures.ts",
