@@ -36,9 +36,10 @@ function selectedClass(mixed: MixedClasses, selected: number | MixedClass): Mixe
  * Our intersection already enumerates its connected cosets: each distinct torus
  * point carries every component correction once. Consequently each recorded
  * transport has weight one, including equal Green values or equal torus matrices.
- * Ordinary Green row lookup is polymorphic and supports split-return type-A
- * factor orbits, native permuted-A1 axes and tori. Return groups use q^d for a
- * length-d Frobenius cycle; each symbolic Green term remains in the ambient q.
+ * Ordinary Green row lookup is polymorphic: split B/C signed cycles, split-return
+ * type-A factor orbits, native permuted-A1 axes and tori use their existing tables.
+ * Return groups use q^d for a length-d Frobenius cycle; each symbolic Green
+ * term remains in the ambient q.
  * An empty rational intersection gives zero directly.
  */
 export class DeligneLusztigMixedValue {
@@ -172,6 +173,15 @@ export class DeligneLusztigMixedValue {
  * const G = rootdatum('pgl', 4);
  * const splitting = rationalSemisimpleClasses(G, ss(G, [0, new Rational(1, 2), 0]), 3);
  * deligneLusztigMixedValue(mixedClasses(splitting, 1), subspets(G, [], [0, 2])).value.toString(); // "40"
+ * @example
+ * const G = rootdatum('sp', 4);
+ * const center = ss(G, [new Rational(1, 2), new Rational(1, 2)]);
+ * const mixed = mixedClasses(rationalSemisimpleClasses(G, center, 3));
+ * const cl = mixed.classes.find((c) => c.representative.name === '211(11)');
+ * if (cl === undefined) {
+ *   throw new Error('Expected the first rational transvection class');
+ * }
+ * deligneLusztigMixedValue(mixed, subspets(G, []), cl).value.toString(); // "16"
  */
 export function deligneLusztigMixedValue(
   mixed: MixedClasses,

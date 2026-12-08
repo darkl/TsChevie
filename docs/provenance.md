@@ -904,3 +904,13 @@ use quadratic-line counts and the connected-coset character formula; no raw
 external tables are copied. Native D₂ uses adjoint data to classify ordinary
 Weyl-coset labels while retaining its original integral class/value data. See
 the [factor-cycle oracle guide](oracles.md#nonempty-factor-cycle-mixed-values).
+
+The symplectic mixed-value fixtures are original invariant-flag computations
+with MIT-licensed generator and fixture data. Complete and partial isotropic
+flag counts determine the exact polynomials; rank-one parabolic averaging
+supplies the nonsplit reflection values. Torus labels and positive-degree sign
+conventions are checked against [Hogan's Tables 2 and 4](https://etd.ohiolink.edu/acprod/odb_etd/ws/send_file/send?accession=kent1489766963453771&disposition=inline).
+The reference PDF's SHA-256 is recorded in the fixture; the paper remains an
+external reference. The shared signed-word and cycle operations retain the
+existing MIT Chevie.jl notices from the B/C Levi and D class-word modules.
+See the [symplectic oracle notes](oracles.md#symplectic-mixed-values-from-isotropic-flags).

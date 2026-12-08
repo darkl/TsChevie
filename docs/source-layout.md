@@ -162,6 +162,10 @@ mathematical role.
 The classical family, B/C provider and shared metadata stay at the classical root.
 `ElementaryComponents.ts` supplies the common exact binary component-character
 basis used by triality and the twisted D₂ descent.
+`classical/characters/SignedWords.ts` shares written B/C signed actions and
+cycle partitions with Levi maps and the D split-class correction. The B/C
+ordinary Green selector matches the paired Cartan frame and indexes its
+existing principal block, independently of character tables and Green factors.
 
 `levi/harish-chandra` contains the actual-series induction maps;
 `levi/lusztig` contains rational Levi and preferred-extension/Fourier machinery.

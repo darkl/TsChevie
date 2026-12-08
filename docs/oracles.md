@@ -3807,3 +3807,41 @@ D₂ classification compares principal Weyl-coset labels through adjoint return
 data, while its integral isogeny, class records and Green coefficients stay
 on the existing native provider. Regenerate the independent fixtures with
 `npm run fixtures:deligne-lusztig-cycles`. Normal tests and CI require no Julia.
+
+## Symplectic mixed values from isotropic flags
+
+`value-deligne-lusztig-sp.json` contains 42 independently generated expected
+values and full symbolic Green polynomials for transvections in Sp₄ and Sp₆
+in odd characteristic. Both rational C₂ labels are retained. The semisimple
+part is I or −I; selected −I cases use the first natural weight, with character
+value −1. Each case pins the literal torus matrix, coordinate point, component
+index, exact character phase and individual unit-weight contribution.
+
+The generator uses integer polynomial arithmetic and invariant-subspace counts.
+For Sp₂ₙ, stable Lagrangians contain the image line of the transvection and are
+counted by `product(i=1..n-1)(q^i+1)`. All complete flags inside such a Lagrangian
+are fixed, giving the additional ordinary flag factor
+`product(i=1..n)(1+q+...+q^(i-1))`. In Sp₄ this is (q+1)². Fixed lines and
+Lagrangians number q²+q+1 and q+1; the rank-one parabolic averaging identity
+then gives q²+1 and 1−q² for the two reflection tori.
+
+The [Sp₄ guide](deligne-lusztig.md#symplectic-transvections-and-central-multiples)
+aligns these tori with Hogan's Tables 2 and 4. His positive-degree H₂ and H₅
+rows have the opposite sign to R_T used here. This sign check is separate from
+the derivation of expected values. Corrected Srinivasan/Przygocki ordinary-table
+recomposition and a Shinoda CSp₄ comparison remain separate reference gaps.
+
+Regenerate explicitly with:
+
+```sh
+npm run fixtures:deligne-lusztig-sp
+node scripts/generate-fixture-types.ts
+```
+
+Green polynomials use sorted `[sqrt(q) exponent, rational basis-(1) vector]`
+terms, omitting zero coefficients. Values and phases use the same basis.
+Fixtures include q=3,5 and a held-out q=9 split case, plus split Sp₆ at q=3,5.
+The generator imports no production mathematical code. Routine tests and the
+installed-package batch read the committed exact data independently of Julia.
+Separate Green-block controls compare the same independent coefficient
+expectations with the existing table before exercising mixed torus-row lookup.

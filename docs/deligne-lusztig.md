@@ -267,8 +267,8 @@ console.log(JSON.stringify(result.value.toCanonical(3)));
 ```
 
 The value is ζ₃ in basis (1,ζ₃). Ordinary Green-row lookup is a family
-capability: split-return type-A factor orbits, products and supported coupled central
-tori reuse their existing tables. A length-d factor orbit uses its ordered return
+capability: split B/C signed cycles, split-return type-A factor orbits, products
+and supported coupled central tori reuse their existing tables. A length-d factor orbit uses its ordered return
 word over F\_(q^d); intermediate root reversals are absorbed by the transported
 factor frame. Native twisted-D₂ rows keep their actual isogeny and rational
 component columns while matching their ordinary Weyl-coset labels. Root-free connected centralizers retain any
@@ -348,13 +348,90 @@ the caller's original lattices and full Frobenius. The
 [oracle guide](oracles.md#nonempty-factor-cycle-mixed-values) separates the
 complete PGL₄ fixtures from higher-cycle and isogeny regression controls.
 
+## Symplectic transvections and central multiples
+
+The B/C provider resolves ordinary torus words by signed cycle type in every
+rank, using the caller's paired Cartan frame. This includes the two distinct
+reflection classes in rank two. For Sp₄ in odd characteristic, the independent
+fixtures evaluate a transvection and its product with −I on both rational
+component labels.
+
+```js
+import {
+  rootdatum,
+  Rational,
+  ss,
+  rationalSemisimpleClasses,
+  mixedClasses,
+  subspets,
+  deligneLusztigMixedValue,
+} from 'tschevie';
+
+const G = rootdatum('sp', 4);
+const center = ss(G, [new Rational(1, 2), new Rational(1, 2)]);
+const mixed = mixedClasses(rationalSemisimpleClasses(G, center, 3));
+const transvections = mixed.classes.filter((cl) => cl.representative.name.startsWith('211('));
+for (const word of [[], [0], [1]]) {
+  const T = subspets(G, [], word);
+  console.log(
+    transvections.map((cl) => deligneLusztigMixedValue(mixed, T, cl).value.toString()).join(', '),
+  );
+}
+console.log(
+  deligneLusztigMixedValue(mixed, subspets(G, []), transvections[0], {
+    character: [1, 0],
+  }).value.toString(),
+);
+```
+
+```text
+16, 16
+10, 10
+-8, -8
+-16
+```
+
+The native Sp₄ frame has long root 2e₀ at index 0 and short root e₁−e₀ at
+index 1. The center has phase coordinates (1/2,1/2), so the first natural
+weight evaluates to −1. Each selected mixed class has one torus point and
+one component transport of weight one. The two transvection labels stay
+distinct even though these values agree.
+
+For a transvection u=I+vφ, a stable Lagrangian contains v, and u acts trivially
+on it. In dimension four there are q+1 such planes, each containing q+1
+lines, giving R₁(u)=(q+1)². Multiplication by −I preserves exactly the same
+flags. More generally, the split transvection value in Sp₂ₙ is
+
+```text
+product(i=1..n-1)(q^i+1) * product(i=1..n)(1+q+...+q^(i-1)).
+```
+
+The two nonsplit reflection values also follow from flag counts. Fixed
+isotropic lines number q²+q+1; fixed Lagrangians number q+1. For a rank-one
+standard parabolic P_s, its permutation character is (R₁+R_s)/2, hence:
+
+| Word  | Rational torus                 | Signed R_T(1) at u | Hogan Table 4 row |
+| ----- | ------------------------------ | ------------------ | ----------------- |
+| `[]`  | Split, order (q−1)²            | (q+1)²             | H₃, same sign     |
+| `[0]` | Mixed one-cycles, order q²−1   | q²+1               | H₅, opposite sign |
+| `[1]` | Positive two-cycle, order q²−1 | 1−q²               | H₂, opposite sign |
+
+[Hogan, Tables 2 and 4, pp. 10–11](https://etd.ohiolink.edu/acprod/odb_etd/ws/send_file/send?accession=kent1489766963453771&disposition=inline)
+uses positive-degree generalized characters. H₂ and H₅ therefore require a
+minus sign to obtain the signed Deligne–Lusztig normalization used by this
+API. The expected values above are derived from complete and partial flags;
+the [oracle guide](oracles.md#symplectic-mixed-values-from-isotropic-flags)
+records the exact coefficient format and field controls.
+
 ## Coverage and dependencies
 
-| Scope                                                | Status                                                                                                                |
-| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| R_T^GLₙ(1), every rational Jordan type               | Rank-general exact implementation; natural GL lattices and identity cosets                                            |
-| Symbolic oracle coverage                             | Complete dimensions 1–5; mixed types in dimensions 6 and 8, every torus partition                                     |
-| Independent full-group checks                        | Class mass and weighted scalar products in dimensions 2–5 at q=2,3,4                                                  |
-| Given rational mixed class, integral torus character | Exact cyclotomic values through supported type-A split-return factor cycles, native permuted-A₁ axes and tori         |
-| Further nonempty centralizers                        | Ordinary-row lookup is explicit per return family; within-factor twists and other Green-row providers remain separate |
-| General class-function arithmetic                    | A broader shared domain is needed for functions that distinguish primary polynomials                                  |
+| Scope                                                | Status                                                                                                                      |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| R_T^GLₙ(1), every rational Jordan type               | Rank-general exact implementation; natural GL lattices and identity cosets                                                  |
+| Symbolic oracle coverage                             | Complete dimensions 1–5; mixed types in dimensions 6 and 8, every torus partition                                           |
+| Independent full-group checks                        | Class mass and weighted scalar products in dimensions 2–5 at q=2,3,4                                                        |
+| Given rational mixed class, integral torus character | Exact cyclotomic values through the B/C signed-cycle provider, type-A split-return cycles, native permuted-A₁ axes and tori |
+| Further nonempty centralizers                        | Ordinary-row lookup is explicit per return family; within-factor twists and other Green-row providers remain separate       |
+| Independent symplectic mixed coverage                | Sp₄ split at q=3,5,9 and reflection tori at q=3,5, both central parts and rational labels; split Sp₆ at q=3,5               |
+| Further ordinary-table cross-checks                  | Corrected Srinivasan/Przygocki recomposition and Shinoda CSp₄ comparisons are separate reference gaps                       |
+| General class-function arithmetic                    | A broader shared domain is needed for functions that distinguish primary polynomials                                        |

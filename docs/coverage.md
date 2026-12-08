@@ -141,16 +141,22 @@ for broader class-type catalogs.
 
 `deligneLusztigMixedValue` evaluates an integral torus character on a given
 rational mixed class by exact point/component matching and ordinary Green
-terms. Nonempty cases support type-A return factors in certified Frobenius cycles,
-products, saturated-root connected central extensions and arbitrary root-free
-centralizers; certified empty intersections return zero directly. Twenty-four
+terms. Nonempty cases use the split B/C signed-cycle provider, type-A return
+factors in certified Frobenius cycles, products, saturated-root connected central
+extensions and arbitrary root-free centralizers; certified empty intersections
+return zero directly. Twenty-four
 independent exact cases cover PGL₄(F₃/F₅) component transport and normalization,
 PGL₃(F₄) C₃ components, GL₂ spectra and central classes, and GL₁/U₁ nonreal
 characters. Sixteen further complete PGL₄(F₃/F₅) cases verify nonempty factor-permuted
 centralizers and ratio-character cancellation. Longer A₁ cycles, exchanged A₂
 frames, a coupled PGL₆ three-cycle and native PSO⁻/SO⁻/Spin⁻ D₂ columns have
-regression controls. Within-factor return twists and other ordinary-row
-providers remain explicit gaps. See the
+regression controls. Forty-two independent symplectic flag cases check Sp₄
+transvections and their central multiples in split tori at q=3,5,9 and
+nonsplit reflection tori at q=3,5, both rational labels, nontrivial central
+characters, and split Sp₆ controls at q=3,5. Exact coefficients precede numeric specialization.
+The B/C row operation is rank-general. Corrected Srinivasan and Shinoda
+ordinary-table recomposition remains a reference gap; within-factor return
+twists and other ordinary-row providers retain their separate requirements. See the
 [mixed-value guide](deligne-lusztig.md#exact-values-on-a-rational-mixed-class).
 
 ## Direct products
