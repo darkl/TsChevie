@@ -129,6 +129,18 @@ lazy caches are checked. See the [F₄ Schur guide](hecke-schur.md#f₄-ordered-
 
 ## Full Deligne–Lusztig class functions
 
+The constrained overload of `deligneLusztigExpression` covers certified Sp₄
+and GSp₄ lattices with split ambient Frobenius. Shared symbolic-element records
+retain containing fields and prescribed quadratic norms. The provider supports
+regular split spectra, the mixed J₂ ⊕ (−I₂) stratum, and the hyperbolic quadratic
+stratum before and after imposing N(a)=μ. Ten complete formal formulas compare
+exact sparse coefficients, θ arguments and separate class conditions. Later
+phase checks cover both Sp rational regular-A₁ labels, the coupled GSp torus,
+the q=2 norm boundary, and transported paired roots/integral bases. Other
+isogenies, higher ranks, scalar/further degenerate strata, two norm-one factors
+and the order-four torus remain explicit gaps. See the
+[constrained formula guide](deligne-lusztig.md#constrained-sp4-and-gsp4-expressions).
+
 `deligneLusztigExpression` supplies q-free formulas on named primary strata of
 certified split GLₙ lattices. It retains exact Green coefficients, individual
 θ arguments, Frobenius conjugates, determinant norm maps and separate

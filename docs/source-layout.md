@@ -252,3 +252,10 @@ public node/term types, labeled torus-cycle allocation, and later exact
 specialization. The allocation uses `GeneralLinearDeligneLusztig.ts`'s shared
 primary Green factor; the finite-field mixed evaluator remains an independent
 specialization check.
+
+The symbolic layer shares multiplicative element normalization, field/norm
+constraints, exact specialization and `WeylExpressionOrbit.ts` across strata.
+Its `symplectic/` group separates integral defining-weight certification,
+constrained torus charts and the C₂ provider. The provider reuses existing
+A₁ Green factors. Coupled SO₄ centralizers expose ordinary-row classification
+in their existing family provider, keeping public value dispatch polymorphic.

@@ -39,7 +39,7 @@ export function symbolicElement(name: string, options: SymbolicElementOptions): 
 
 /**
  * Construct the exact multiplicative constant 1 or the primitive order-two element -1.
- * The latter records that the characteristic is odd; it is never a chosen field generator.
+ * The latter records the odd-characteristic domain of the primitive order-two element.
  * @throws RangeError for a value other than 1 or -1.
  * @example symbolicConstant(-1).expression.kind; // "constant"
  */

@@ -6,7 +6,7 @@ functions. They are exported from `tschevie/unipotent` and `tschevie`:
 | API                        | Inputs                                                                            | Result                                                                                   |
 | -------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | `deligneLusztigCharacter`  | Split GLₙ datum and a Weyl word for T                                             | Symbolic R_T(1) on all primary class types, with exact specialization                    |
-| `deligneLusztigExpression` | Split GLₙ datum, torus Weyl word and named eigenvalue/Jordan parameters           | q-free sum of exact Green coefficients times formal θ(t), with separate class conditions |
+| `deligneLusztigExpression` | GLₙ primary parameters or constrained Sp₄/GSp₄ strata, with a torus Weyl word     | q-free sum of exact Green coefficients times formal θ(t), with separate class conditions |
 | `deligneLusztigMixedValue` | Rational mixed-class catalog, embedded T, class selection and optional integral θ | Exact cyclotomic R_T(θ)(su), retaining each point, transport and symbolic Green term     |
 
 The mixed-class interface uses the existing connected-centralizer providers;
@@ -46,7 +46,7 @@ console.log(split.scalarProduct(elliptic), elliptic.scalarProduct(elliptic));
 ## Symbolic formulas in eigenvalue parameters
 
 `deligneLusztigExpression(G, word, parameter)` constructs a formula before a
-field, eigenvalues or torus character is chosen. Each primary parameter is
+field, eigenvalues or torus character is chosen. For GLₙ, each primary parameter is
 `{ eigenvalue, degree, partition }`: a named representative of a nonzero
 Frobenius orbit, its exact orbit length, and its Jordan block sizes. The total
 `sum(degree * sum(partition))` is the natural dimension. Names distinguish
@@ -132,6 +132,130 @@ at q^degree. Each Frobenius phase gives its own argument. This expands the
 normalizer multiplicities of `deligneLusztigCharacter` into individual terms.
 The optional fourth argument `maximumTerms` defaults to 100,000; exceeding it
 raises `RangeError` and returns no partial expression.
+
+### Constrained Sp4 and GSp4 expressions
+
+The same public function accepts a `SymplecticExpressionParameter` for a
+certified Sp₄ or GSp₄ lattice. Construct GSp₄ with `rootdatum('csp', 4)`.
+`symbolicElement(name, { fieldDegree, norm? })` declares a nonzero variable in
+`F_(q^fieldDegree)`; the degree specifies a containing field. The optional norm
+is another `SymbolicElement`, such as `symbolicConstant(1)` or a variable μ in
+`F_q`. These are shared immutable plain records, with `field`, `variables` and
+`constraints`. Class regularity appears separately in the expression's
+`conditions` array.
+
+`symbolicFrobenius(a)` uses those assumptions. For a quadratic element with
+`N(a)=μ`, it returns the formal expression μ/a, retaining the norm constraint;
+for norm one it returns a⁻¹. Field membership gives F²(a)=a. A free quadratic
+variable retains F(a) as a `frobenius` node. None of these operations selects q
+or a finite-field generator.
+
+```js
+import {
+  rootdatum,
+  symbolicElement,
+  symbolicConstant,
+  symbolicFrobenius,
+  deligneLusztigExpression,
+  Rational,
+} from 'tschevie';
+
+const a = symbolicElement('a', { fieldDegree: 2, norm: symbolicConstant(1) });
+console.log(symbolicFrobenius(a).expression.kind);
+
+const formula = deligneLusztigExpression(rootdatum('sp', 4), [0, 1, 0], {
+  kind: 'symplectic',
+  stratum: 'quadratic',
+  element: a,
+});
+console.log(formula.terms.map((term) => term.coefficient.toString()).join('; '));
+console.log(formula.elements.includes(a), formula.conditions.length);
+
+// Field and character specialization happens after the formal formula exists.
+console.log(
+  formula
+    .specialize({
+      fieldSize: 5,
+      eigenvalues: { a: new Rational(1, 6) },
+      character: [1],
+    })
+    .value.toString(),
+);
+```
+
+```text
+power
+q + 1; q + 1
+true 1
+6
+```
+
+The supported strata are:
+
+| Parameter                      | Symbolic semisimple data                                                       | Formal result and class conditions                                                                                                                   |
+| ------------------------------ | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `regular-split`                | Independent parameters a,b in `F_q`, with multiplier μ in GSp₄ and μ=1 in Sp₄  | Eight coefficient-one terms: permute the reciprocal pairs {a,μ/a} and {b,μ/b}. Conditions: a≠b, ab≠μ, a²≠μ and b²≠μ.                                 |
+| `mixed-involution`             | Multiplier one, with unipotent J₂ on the +1 plane and identity on the −1 plane | The two terms below; characteristic odd.                                                                                                             |
+| `quadratic`, free a            | Hyperbolic quadratic input t(a,μ)=(a,μ/F(a)) over `F_(q^2)`                    | Four coefficient-one terms with a,F(a),μ/a,μ/F(a). Conditions: a≠F(a), a²≠μ and N(a)≠μ.                                                              |
+| `quadratic`, prescribed N(a)=μ | The two eigenvalues in the displayed quadratic input coincide                  | Two terms at a and μ/a, each with coefficient q+1 for the semisimple class, or coefficient 1 with `unipotent:'regular'`. Additional condition: a²≠μ. |
+
+For the quadratic chart, θ has one coordinate in Sp₄ and coordinates (z,μ)
+in GSp₄. Thus the generic GSp sum is θ(a,μ)+θ(F(a),μ)+θ(μ/a,μ)+θ(μ/F(a),μ).
+A prescribed norm changes the connected centralizer to type A₁. The torus is
+split in its derived group, giving the existing rank-one Green polynomial q+1
+at the identity and 1 at a regular unipotent element. The square condition
+keeps a and μ/a distinct. Over `F_2` the free regular stratum has no points;
+the norm-one stratum remains realizable.
+
+For the split chart, θ arguments are (x,y) in Sp₄ and (x,y,μ) in GSp₄.
+The eight Weyl terms use two independent reciprocal pairs, so their permutations
+and independent inversions are retained individually.
+
+For the mixed split/norm-one torus, the exact formulas are
+
+- Sp₄: (1−q) θ(1,−1) + (q+1) θ(−1,1).
+- GSp₄: (1−q) θ(1,1,−1) + (q+1) θ(−1,−1,1).
+
+The GSp torus chart is (x,y,z) with x,y in `F_q`, z in `F_(q^2)`, and
+xy=N(z). Its three displayed coordinates carry this coupled norm relation.
+The two θ arguments and unequal Green coefficients remain distinct.
+
+```js
+import { rootdatum, deligneLusztigExpression } from 'tschevie';
+
+const formula = deligneLusztigExpression(rootdatum('csp', 4), [0], {
+  kind: 'symplectic',
+  stratum: 'mixed-involution',
+});
+console.log(formula.terms.map((term) => term.coefficient.toString()).join('; '));
+console.log(formula.coordinates.map((coordinate) => coordinate.field.degree).join(', '));
+console.log(formula.coordinates[2].constraints[0].kind);
+```
+
+```text
+-q + 1; q + 1
+1, 1, 2
+norm
+```
+
+The library retains `group`, an optional identity `coset`, and the actual
+embedded `torus`. `weightFrame` records the defining-weight basis and optional
+multiplier character. Each row of `coordinateWeights` is a character of the
+original full lattice, parallel to the θ arguments and `coordinates`.
+`specialize` takes integral character exponents in that chart, validates every
+field/norm assumption and class condition, and evaluates exact cyclotomic terms.
+
+The provider enumerates the exact geometric Weyl orbit, tests qF-fixed points
+symbolically, and computes each Green factor from its connected centralizer.
+Sp₄ and GSp₄ have connected semisimple centralizers, so each matching point
+contributes once. Integral basis changes and reordered paired roots are
+certified before the calculation. The fourth `maximumTerms` argument also
+bounds construction of the geometric orbit.
+
+| Current scope                                                     | Verified cases                                                                                                                               | Explicit gaps                                                                                                   |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Sp₄ and GSp₄, split ambient Frobenius                             | All ten complete formal formulas above, transported root frames, prescribed norms and later exact phase comparisons with the mixed evaluator | Other isogenies, scalar or further degenerate strata, higher symplectic ranks and nonidentity ambient Frobenius |
+| Split, mixed split/norm-one and hyperbolic quadratic torus charts | Native words [], [0], [0,1,0], together with paired-root transport                                                                           | Two norm-one factors and the order-four Coxeter torus                                                           |
 
 ## Primary types and exact values
 

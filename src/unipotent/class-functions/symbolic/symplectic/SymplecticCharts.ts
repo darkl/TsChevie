@@ -14,7 +14,7 @@ export interface SymplecticChart {
 
 /**
  * Use the actual signed Weyl matrix, including its multiplier column. The mixed
- * GSp chart is (x,y,z) with xy=N(z), not three independent torus factors. A
+ * GSp chart (x,y,z) retains the coupled relation xy=N(z). A
  * hyperbolic quadratic torus uses (a,mu), or a alone in Sp, with no imposed norm.
  */
 export function symplecticChart(frame: SymplecticFrame, F: Matrix): SymplecticChart {

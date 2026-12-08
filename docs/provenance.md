@@ -922,3 +922,12 @@ the nonsplit sign is checked against the positive-degree cuspidal row in
 The implementation reuses the existing attributed type-A Green factors and
 expands torus-cycle allocations into distinct formal character arguments.
 No reference tables or publication files are included.
+
+The constrained Sp₄/GSp₄ symbolic formulas use original MIT code for
+multiplicative expressions, field/norm records, lattice-frame certification
+and exact Weyl-orbit matching. Their ordinary A₁ Green coefficients reuse
+the existing attributed type-A factor. The SO₄ row capability uses the
+existing native tensor ordering and preserves its CHEVIE notices. The
+formal regression data are original mathematical statements of the Weyl
+orbit and rank-one character formula; phase specialization is a later,
+independent check through the existing exact evaluator.

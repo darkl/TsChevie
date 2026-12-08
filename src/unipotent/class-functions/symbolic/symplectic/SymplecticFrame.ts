@@ -12,7 +12,7 @@ import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import { signedRootFrame } from '../../../classical/characters/SignedWords.js';
 
-/** A certified defining-weight basis, rather than a group-name or rational-Cartan guess. */
+/** An integral defining-weight basis certified against the paired roots and coroots. */
 export interface SymplecticFrame {
   readonly weights: Matrix;
   readonly similitude: boolean;

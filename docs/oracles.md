@@ -3867,3 +3867,28 @@ choose q=3,4,5 and exact phases for 48 mixed-evaluator checks. A determinant
 norm-pullback regression verifies the norm map independently of display
 strings. The installed batch runs the same formula and specialization
 assertions through the packed public API.
+
+## Symbolic symplectic orbits and norm strata
+
+`test/fixtures/deligne-lusztig-symplectic.ts` contains ten original exact
+Sp₄/GSp₄ expectations. The split formulas list the eight independent signed
+permutations of two reciprocal pairs. The mixed involution has distinct
+1−q and q+1 coefficients; its GSp chart retains xy=N(z). In the quadratic
+chart t(a,μ)=(a,μ/F(a)), a free element gives four distinct Weyl terms.
+Imposing N(a)=μ gives an A₁ centralizer, with q+1 on its identity class and
+1 on its regular unipotent class. The extra condition a²≠μ is recorded
+separately from field membership and the norm assumption.
+
+These typed fixtures are independently stated mathematical formulas under
+MIT. They compare sorted sparse coefficients in the existing v=√q canonical
+schema, every formal argument, and every class condition before specialization.
+The generator-free element declarations and norm rewrites use shared records.
+Tests also check that formula construction calls no finite-field selector.
+
+The installed batch runs the same exact expectations, then phase comparisons
+with the existing mixed evaluator at q=3,5,7,11 and q=2 on the norm stratum.
+The Sp mixed case checks both regular-A₁ rational labels. GSp uses the actual
+coupled SO₄ connected-centralizer quotient; its ordinary Green-row lookup
+classifies the two commuting simple reflections in the existing native row
+order. Full original tables and their coefficient assertions are retained.
+Routine tests and the installed batch require no Julia process.
