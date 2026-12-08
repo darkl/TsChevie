@@ -29,11 +29,13 @@ export interface SymbolicElement {
   readonly constraints: readonly SymbolicElementConstraint[];
 }
 
-/** Field membership and an optional prescribed quadratic norm into F_q. */
+/** Field membership and an optional prescribed norm along a quadratic field extension. */
 export interface SymbolicElementOptions {
   readonly fieldDegree: number;
-  /** For fieldDegree=2, impose N_(2/1)(element)=norm; norm must belong to F_q. */
+  /** Impose N_(fieldDegree/normToDegree)(element)=norm; the value belongs to the target field. */
   readonly norm?: SymbolicElement;
+  /** Target degree over F_q, default 1. Use 2 for N_(4/2), even when norm belongs to F_q. */
+  readonly normToDegree?: number;
 }
 
 /** Class-stratum conditions, kept separate from the elements' field and norm assumptions. */

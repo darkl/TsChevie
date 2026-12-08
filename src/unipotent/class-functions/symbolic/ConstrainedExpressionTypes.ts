@@ -53,6 +53,15 @@ export type SymplecticExpressionParameter =
       /** Named nonidentity rational classes use unipotentClass. */
       readonly unipotent?: 'identity';
     })
+  | {
+      readonly kind: 'symplectic';
+      /** Regular quartic semisimple data, with four pairwise-distinct Frobenius conjugates. */
+      readonly stratum: 'quartic';
+      /** Nonzero a in F_(q^4) with the prescribed intermediate norm N_(4/2)(a)=multiplier. */
+      readonly element: SymbolicElement;
+      /** A base-field multiplier; omission means one, as required in Sp4. */
+      readonly multiplier?: SymbolicElement;
+    }
   | { readonly kind: 'symplectic'; readonly stratum: 'mixed-involution' };
 
 /**

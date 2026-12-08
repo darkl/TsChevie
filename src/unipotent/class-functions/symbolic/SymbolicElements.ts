@@ -4,9 +4,11 @@ import { elementRecord, frobeniusExpression } from './SymbolicElementArithmetic.
 /**
  * Declare a nonzero variable in F_(q^fieldDegree), without choosing q or a generator.
  * Field membership is separate from exact orbit length and class regularity.
- * An optional quadratic norm lies in F_q and is retained as an exact assumption.
+ * An optional norm along a quadratic extension is retained with its explicit
+ * target degree. normToDegree defaults to 1; degree four with target two
+ * records N_(4/2), including when its prescribed value lies in F_q.
  * @throws RangeError for a malformed name/field, a nonquadratic prescribed norm,
- * a norm outside F_q, or conflicting field declarations for one variable.
+ * an invalid or missing norm target, a value outside the target field, or conflicting variables.
  * @example symbolicElement('a', {fieldDegree:2}).field.degree; // 2
  */
 export function symbolicElement(name: string, options: SymbolicElementOptions): SymbolicElement {
@@ -21,15 +23,22 @@ export function symbolicElement(name: string, options: SymbolicElementOptions): 
   }
   const expression = Object.freeze({ kind: 'eigenvalue' as const, name, degree });
   const variable = Object.freeze({ name, degree });
+  if (options.normToDegree !== undefined && options.norm === undefined) {
+    throw new RangeError('A norm target requires a prescribed norm value');
+  }
   if (options.norm !== undefined) {
-    if (degree !== 2 || options.norm.field.degree !== 1) {
-      throw new RangeError('A prescribed quadratic norm must map degree two into F_q');
+    const target = options.normToDegree ?? 1;
+    if (!Number.isSafeInteger(target) || target < 1 || degree / 2 !== target) {
+      throw new RangeError('A prescribed norm must use a quadratic field extension');
+    }
+    if (target % options.norm.field.degree !== 0) {
+      throw new RangeError('A prescribed norm value must belong to its target field');
     }
     const constraint = Object.freeze({
       kind: 'norm' as const,
       value: expression,
-      fromDegree: 2,
-      toDegree: 1,
+      fromDegree: degree,
+      toDegree: target,
       equals: options.norm.expression,
     });
     return elementRecord(expression, degree, [options.norm], [variable], [constraint]);
@@ -62,7 +71,8 @@ export function symbolicConstant(value: 1 | -1): SymbolicElement {
 
 /**
  * Apply F^power to a symbolic element, using its field and norm assumptions exactly.
- * For N_(2/1)(a)=mu this gives F(a)=mu/a; norm one gives a^-1. Every input
+ * For N_(2d/d)(a)=mu this gives F^d(a)=mu/a. Further powers retain the
+ * Frobenius action on mu; an unconstrained element keeps its Frobenius nodes. Every input
  * variable and constraint remains in the output record, including after simplification.
  * @throws RangeError if power is not a safe integer.
  * @example symbolicFrobenius(symbolicElement('a',{fieldDegree:2}),2).expression.kind; // "eigenvalue"

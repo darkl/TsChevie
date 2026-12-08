@@ -37,6 +37,7 @@ export function quarticSymbolicParameter(
     const free = api.symbolicElement('a', { fieldDegree: 4 });
     a = {
       ...free,
+      variables: [...mu.variables, ...free.variables],
       constraints: [
         { kind: 'norm', value: free.expression, fromDegree: 4, toDegree: 2, equals: mu.expression },
       ],

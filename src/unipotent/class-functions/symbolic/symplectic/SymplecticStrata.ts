@@ -36,6 +36,30 @@ function isUnit(expression: EigenvalueExpression): boolean {
   return expression.kind === 'constant' && expression.value === 1;
 }
 
+/** Four distinct Frobenius eigenvalues make every connected centralizer root nontrivial. */
+function quarticConditions(
+  parameter: Extract<SymplecticExpressionParameter, { readonly stratum: 'quartic' }>,
+  mu: SymbolicElement,
+): readonly SymbolicClassCondition[] {
+  const a = parameter.element;
+  if (a.field.degree !== 4 || expressionKey(elementNorm(a, 2)) !== expressionKey(mu.expression)) {
+    throw new RangeError(
+      'The regular quartic stratum requires a in F_(q^4) with prescribed N_(4/2)(a)=mu',
+    );
+  }
+  if ('unipotent' in parameter || 'unipotentClass' in parameter) {
+    throw new RangeError('Regular quartic semisimple classes have torus centralizers');
+  }
+  const orbit = Array.from({ length: 4 }, (_, power) => symbolicFrobenius(a, power).expression);
+  const conditions: SymbolicClassCondition[] = [];
+  for (let i = 0; i < orbit.length; i++) {
+    for (let j = i + 1; j < orbit.length; j++) {
+      conditions.push(different(orbit[i], orbit[j]));
+    }
+  }
+  return conditions;
+}
+
 function quadraticStratum(
   parameter: Extract<SymplecticExpressionParameter, { readonly stratum: 'quadratic' }>,
   mu: SymbolicElement,
@@ -193,6 +217,11 @@ export function symplecticStratum(
       different(expressionPower(a.expression, 2), mu.expression),
       different(expressionPower(b.expression, 2), mu.expression),
     ];
+  } else if (parameter.stratum === 'quartic') {
+    const a = parameter.element;
+    conditions = quarticConditions(parameter, mu);
+    initial = [a, symbolicFrobenius(a)];
+    elements = [a, mu];
   } else {
     const a = parameter.element;
     const data = quadraticStratum(parameter, mu);

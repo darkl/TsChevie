@@ -34,7 +34,11 @@ function normalizedParameter(
     ]);
     return Object.freeze({ ...parameter, ...extra, eigenvalues });
   }
-  if (parameter.relation === 'scalar' && parameter.unipotentClass !== undefined) {
+  if (
+    parameter.stratum === 'quadratic' &&
+    parameter.relation === 'scalar' &&
+    parameter.unipotentClass !== undefined
+  ) {
     return Object.freeze({
       ...parameter,
       ...extra,
@@ -67,6 +71,14 @@ export function symplecticExpressionData(
   const normalized = normalizedParameter(parameter);
   const torus = subspets(input, [], word);
   const chart = symplecticChart(frame, torus.F);
+  if (chart.kind === 'quartic' && normalized.stratum !== 'quartic') {
+    throw new RangeError(
+      'Existing strata require their verified C2 tori; use the regular quartic stratum for a quartic torus',
+    );
+  }
+  if (normalized.stratum === 'quartic' && chart.kind !== 'quartic') {
+    throw new RangeError('Regular quartic parameters require a quartic torus');
+  }
   const stratum = symplecticStratum(normalized, frame.similitude);
   const points = rationalWeylExpressionPoints(
     group,

@@ -218,7 +218,7 @@ export function elementPower(value: SymbolicElement, exponent: number): Symbolic
   return elementRecord(expressionPower(value.expression, exponent), value.field.degree, [value]);
 }
 
-/** Apply Frobenius using field membership and prescribed quadratic norms. */
+/** Apply Frobenius using field membership and a prescribed norm along a quadratic extension. */
 export function frobeniusExpression(
   value: EigenvalueExpression,
   power: number,
@@ -255,21 +255,28 @@ export function frobeniusExpression(
   for (const constraint of constraints) {
     if (
       constraint.kind === 'norm' &&
-      constraint.fromDegree === 2 &&
-      constraint.toDegree === 1 &&
+      constraint.fromDegree === value.degree &&
+      constraint.fromDegree / 2 === constraint.toDegree &&
+      k >= constraint.toDegree &&
       expressionKey(constraint.value) === expressionKey(value)
     ) {
-      return expressionProduct([constraint.equals, expressionPower(value, -1)]);
+      const remainder = k - constraint.toDegree;
+      return expressionProduct([
+        frobeniusExpression(constraint.equals, remainder, constraints),
+        expressionPower(frobeniusExpression(value, remainder, constraints), -1),
+      ]);
     }
   }
   return Object.freeze({ kind: 'frobenius', value, power: k });
 }
 
-/** Retain the norm node unless the exact norm is already one of the assumptions. */
-export function elementNorm(value: SymbolicElement): EigenvalueExpression {
+/** Retain the requested norm node unless that exact source/target norm is prescribed. */
+export function elementNorm(value: SymbolicElement, toDegree: number = 1): EigenvalueExpression {
   for (const constraint of value.constraints) {
     if (
       constraint.kind === 'norm' &&
+      constraint.fromDegree === value.field.degree &&
+      constraint.toDegree === toDegree &&
       expressionKey(constraint.value) === expressionKey(value.expression)
     ) {
       return constraint.equals;
@@ -279,6 +286,6 @@ export function elementNorm(value: SymbolicElement): EigenvalueExpression {
     kind: 'norm',
     value: value.expression,
     fromDegree: value.field.degree,
-    toDegree: 1,
+    toDegree,
   });
 }
