@@ -1,6 +1,7 @@
 // Type A Green and unipotent conventions follow Chevie.jl src/Ucl.jl and
 // src/tbl/weyla.jl (MIT), Copyright (c) 2025 Jean Michel and contributors.
 import { cyclicTypeAFamily, type CyclicTypeAConventions } from './CyclicTypeAValues.js';
+import { typeAStandardLevi } from '../levi/shared/TypeALevi.js';
 import { partitionName } from '../classical/characters/PartitionNames.js';
 import { cyclicTypeACenter, cyclicTypeAComponentNames } from './CyclicTypeAData.js';
 import { typeAClassMetadata } from './TypeAClassMetadata.js';
@@ -96,6 +97,40 @@ export class TypeAUnipotentFamily extends RationalValueProvider implements Unipo
       this.unipotentRowNames =
         Object.freeze(this.classPartitions.map((p) => p.join('')));
     Object.freeze(this);
+  }
+
+  /** Locate a split ordinary Weyl class by cycle lengths in the caller's oriented A-chain. */
+  ordinaryGreenRow(word: readonly number[]): number {
+    const chain = typeAStandardLevi(this.group, []).chain;
+    const permutation = Array.from({ length: chain.length + 1 }, (_, i) => i);
+    for (const root of word) {
+      const i = chain.indexOf(root);
+      if (i < 0) {
+        throw new RangeError('A type-A Green word must use this factor’s simple roots');
+      }
+      [permutation[i], permutation[i + 1]] = [permutation[i + 1], permutation[i]];
+    }
+    const seen = new Set<number>();
+    const cycles: number[] = [];
+    for (let i = 0; i < permutation.length; i++) {
+      if (seen.has(i)) {
+        continue;
+      }
+      let length = 0;
+      let j = i;
+      while (!seen.has(j)) {
+        seen.add(j);
+        length++;
+        j = permutation[j];
+      }
+      cycles.push(length);
+    }
+    cycles.sort((a, b) => b - a);
+    const row = this.torusPartitions.findIndex((p) => p.join(',') === cycles.join(','));
+    if (row < 0) {
+      throw new Error('An ordinary type-A class must occur in the Green partition axis');
+    }
+    return row;
   }
 
   private metadata(center: number) {
@@ -198,6 +233,7 @@ export function withTypeAMetadata(
 ): UnipotentFamily {
   return Object.freeze({
     ...values,
+    ordinaryGreenRow: (word: readonly number[]): number => family.ordinaryGreenRow(word),
     typeAClassParameters: family.typeAClassParameters,
     get classMetadata(): UnipotentClassMetadata {
       return family.classMetadata;

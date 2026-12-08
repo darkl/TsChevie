@@ -12,6 +12,7 @@ import type {
 import {
   familyClassMetadata,
   familyValueProvider,
+  familyOrdinaryGreenRow,
   type ScalarPolynomial,
 } from '../green/ClassProviders.js';
 import { unipotentClasses, type UnipotentClasses } from '../green/UnipotentClasses.js';
@@ -88,6 +89,20 @@ export class CentralTorusClassFamily implements UnipotentFamily<ScalarPolynomial
     return this.model.rationalClassCounts(field.q);
   }
 
+  private requireSplitRootAction(): void {
+    if (!this.splitOnRoots) {
+      throw new RangeError(
+        'Value tables for coupled central-torus data require split root Frobenius',
+      );
+    }
+  }
+
+  /** Root indices are unchanged by the adjoint quotient, including its ordinary torus classes. */
+  ordinaryGreenRow(word: readonly number[], field: FiniteField): number {
+    this.requireSplitRootAction();
+    return familyOrdinaryGreenRow(this.model, word, field);
+  }
+
   /**
    * Reuse split quotient Green and actual values, with their original factor labels.
    * Quotienting by a connected central torus preserves the unipotent varieties,
@@ -100,11 +115,7 @@ export class CentralTorusClassFamily implements UnipotentFamily<ScalarPolynomial
    * @throws RangeError for a nontrivial diagram action or unsupported quotient values.
    */
   valueProvider(field?: FiniteField): UnipotentValueProvider<ScalarPolynomial> {
-    if (!this.splitOnRoots) {
-      throw new RangeError(
-        'Value tables for coupled central-torus data require split root Frobenius',
-      );
-    }
+    this.requireSplitRootAction();
 
     return familyValueProvider(this.model, field?.q);
   }

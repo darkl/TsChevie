@@ -73,6 +73,11 @@ class TorusUnipotentFamily
     Object.freeze(this);
   }
 
+  /** The empty relative word selects the unique ordinary Green row. */
+  ordinaryGreenRow(_word: readonly number[]): number {
+    return 0;
+  }
+
   /** Return the unique value one in both the Green and unipotent-character bases. */
   table(_kind: 'green' | 'unipotent'): readonly (readonly ValuePolynomial[])[] {
     return unitMatrix;

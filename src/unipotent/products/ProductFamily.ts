@@ -15,7 +15,7 @@ import {
   type UnipotentFamily,
   type RootedTypeAClassParameters,
 } from '../UnipotentFamily.js';
-import { familyClassMetadata } from '../green/ClassProviders.js';
+import { familyClassMetadata, familyOrdinaryGreenRow } from '../green/ClassProviders.js';
 import { exactICCSeriesData } from '../green/ICCTable.js';
 import type { ExactICCSeriesData, ICCSeriesData } from '../green/ICCTypes.js';
 import { unipotentClasses, type UnipotentClasses } from '../green/UnipotentClasses.js';
@@ -396,6 +396,22 @@ export class ProductUnipotentFamily implements UnipotentFamily {
         return Object.freeze(record);
       }),
     );
+  }
+
+  /** Resolve each factor word and retain its exact row in the Cartesian Green axis. */
+  ordinaryGreenRow(word: readonly number[], field: FiniteField): number {
+    const tuple = this.decomposition.map((factor, i) => {
+      const local = word
+        .filter((root) => factor.rootIndices.includes(root))
+        .map((root) => factor.rootIndices.indexOf(root));
+      return familyOrdinaryGreenRow(this.factors[i], local, field);
+    });
+    const rows = this.valueProvider(field).rowParameters('green').factorRows;
+    const row = rows?.findIndex((r) => r.every((v, i) => v === tuple[i]));
+    if (row === undefined || row < 0) {
+      throw new Error('A factor ordinary Green tuple must occur in the product row axis');
+    }
+    return row;
   }
 
   /** Formal factorwise Springer and rational-class catalog, with immediate product closure covers. */

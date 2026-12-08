@@ -157,3 +157,25 @@ export function familyValueProvider(
 
   return providers.get(uc)!.valueProvider(finiteField(fieldSize, uc.characteristic));
 }
+
+/** Resolve an ordinary Green row through the selected family, retaining the caller's root frame. */
+export function familyOrdinaryGreenRow(
+  uc: UnipotentClasses,
+  word: readonly number[],
+  field: FiniteField,
+): number {
+  if (word.some((i) => !Number.isSafeInteger(i) || i < 0 || i >= uc.group.semisimpleRank)) {
+    throw new RangeError('An ordinary Green word must use the connected datum’s simple roots');
+  }
+  if (
+    uc.coset !== undefined &&
+    !uc.coset.phi.slice(0, uc.group.semisimpleRank).every((image, i) => image === i)
+  ) {
+    throw new RangeError('Ordinary Green row lookup requires split root Frobenius');
+  }
+  const family = providers.get(uc)!;
+  if (family.ordinaryGreenRow === undefined) {
+    throw new RangeError('Ordinary Green row lookup is unavailable for this family');
+  }
+  return family.ordinaryGreenRow(word, field);
+}

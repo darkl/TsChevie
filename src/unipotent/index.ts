@@ -128,3 +128,12 @@ export type {
   NumericGeneralLinearClassInfo,
   NumericDeligneLusztigCharacter,
 } from './class-functions/DeligneLusztigTypes.js';
+
+export {
+  DeligneLusztigMixedValue,
+  deligneLusztigMixedValue,
+} from './class-functions/DeligneLusztigMixedValue.js';
+export type {
+  DeligneLusztigMixedOptions,
+  DeligneLusztigMixedTerm,
+} from './class-functions/DeligneLusztigMixedTypes.js';

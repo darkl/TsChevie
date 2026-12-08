@@ -12025,6 +12025,7 @@ export type ValueDeligneLusztigMixedFixture = {
     mixedIndex: number;
     name: string;
     rationalIndex: number;
+    representativeIndex?: number;
     terms: Array<{
       component: number;
       green: Array<[number, Array<string>]>;

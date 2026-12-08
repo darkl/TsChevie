@@ -9693,6 +9693,7 @@ const schema1263: JsonSchema = {
     mixedIndex: { optional: false, schema: schema0 },
     name: { optional: false, schema: schema3 },
     rationalIndex: { optional: false, schema: schema0 },
+    representativeIndex: { optional: true, schema: schema0 },
     terms: { optional: false, schema: schema1262 },
     torusWord: { optional: false, schema: schema1 },
   },

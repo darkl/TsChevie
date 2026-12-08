@@ -24,6 +24,7 @@
       ],
       "rationalIndex": 0,
       "mixedIndex": 0,
+      "representativeIndex": 0,
       "character": [
         0,
         0,
@@ -101,6 +102,7 @@
       ],
       "rationalIndex": 0,
       "mixedIndex": 1,
+      "representativeIndex": 2,
       "character": [
         0,
         0,
@@ -178,6 +180,7 @@
       ],
       "rationalIndex": 0,
       "mixedIndex": 2,
+      "representativeIndex": 3,
       "character": [
         0,
         0,
@@ -243,6 +246,7 @@
       ],
       "rationalIndex": 0,
       "mixedIndex": 0,
+      "representativeIndex": 0,
       "character": [
         0,
         1,
@@ -320,6 +324,7 @@
       ],
       "rationalIndex": 0,
       "mixedIndex": 1,
+      "representativeIndex": 2,
       "character": [
         0,
         1,
@@ -397,6 +402,7 @@
       ],
       "rationalIndex": 0,
       "mixedIndex": 2,
+      "representativeIndex": 3,
       "character": [
         0,
         1,
@@ -462,6 +468,7 @@
       ],
       "rationalIndex": 0,
       "mixedIndex": 0,
+      "representativeIndex": 0,
       "character": [
         0,
         0,
@@ -539,6 +546,7 @@
       ],
       "rationalIndex": 0,
       "mixedIndex": 1,
+      "representativeIndex": 2,
       "character": [
         0,
         0,
@@ -616,6 +624,7 @@
       ],
       "rationalIndex": 0,
       "mixedIndex": 2,
+      "representativeIndex": 3,
       "character": [
         0,
         0,
@@ -681,6 +690,7 @@
       ],
       "rationalIndex": 0,
       "mixedIndex": 0,
+      "representativeIndex": 0,
       "character": [
         0,
         1,
@@ -758,6 +768,7 @@
       ],
       "rationalIndex": 0,
       "mixedIndex": 1,
+      "representativeIndex": 2,
       "character": [
         0,
         1,
@@ -835,6 +846,7 @@
       ],
       "rationalIndex": 0,
       "mixedIndex": 2,
+      "representativeIndex": 3,
       "character": [
         0,
         1,

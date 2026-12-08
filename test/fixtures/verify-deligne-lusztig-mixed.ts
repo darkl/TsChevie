@@ -38,9 +38,15 @@ export function deligneLusztigMixedInput(api: FixtureAPI, c: DeligneLusztigMixed
 /** Compare every individual symbolic Green term, exact character phase and final value. */
 export function verifyDeligneLusztigMixedCase(api: FixtureAPI, c: DeligneLusztigMixedCase): void {
   const { mixed, torus } = deligneLusztigMixedInput(api, c);
+  let representative = mixed.classes[c.mixedIndex].representative;
+  if (c.representativeIndex !== undefined) {
+    representative = mixed.connectedClasses[c.representativeIndex];
+  }
   const result = api.deligneLusztigMixedValue(mixed, torus, c.mixedIndex, {
     character: c.character,
+    representative,
   });
+  assert.equal(result.representative, representative);
   assert.equal(result.mixed, mixed);
   assert.equal(result.mixedClass, mixed.classes[c.mixedIndex]);
   assert.equal(result.torus, torus);

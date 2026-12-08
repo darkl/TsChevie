@@ -207,6 +207,8 @@ export interface UnipotentFamily<P = ValuePolynomial> {
   classMetadataAt?(field: FiniteField): UnipotentClassMetadata;
   /** Select table operations, optionally fixing a finite-field branch while keeping the polynomial variable formal. */
   valueProvider(field?: FiniteField): UnipotentValueProvider<P>;
+  /** Ordinary Green row for a word in this datum’s simple roots; field selects the table branch. */
+  ordinaryGreenRow?(word: readonly number[], field?: FiniteField): number;
   /** Construct one ICC series from cached factors without constructing value tables. */
   iccSeries?(index: number, field?: FiniteField): ICCSeriesData;
   /** Exact ICC factors in cyclotomic half-powers, independent of Green row transforms. */

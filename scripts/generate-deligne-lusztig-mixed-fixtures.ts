@@ -16,6 +16,7 @@ interface Input {
   readonly torusWord: readonly number[];
   readonly rationalIndex: number;
   readonly mixedIndex: number;
+  readonly representativeIndex?: number;
   readonly character: readonly number[];
   readonly cyclotomicOrder: number;
   readonly expected: readonly string[];
@@ -65,6 +66,7 @@ for (const fieldSize of [3, 5]) {
         torusWord: [0],
         rationalIndex: 0,
         mixedIndex,
+        representativeIndex: [0, 2, 3][mixedIndex],
         character,
         cyclotomicOrder: 1,
         expected: [String(sign * values[mixedIndex])],
