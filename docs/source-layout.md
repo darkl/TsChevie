@@ -17,11 +17,20 @@ normalizer-quotient conjugacy orbits on full ambient roots. Both `allwords`
 and this enumeration reuse `coxeter/WeylEnumeration.ts`, while `subspets`
 constructs the resulting embedded lattice actions.
 
-`rootdata/semisimple/` separates exact torus arithmetic and orbit transport
-from the alcove/fundamental-group centralizer calculation. `SemisimpleCentralizer`
-reuses `RootSubsystem.ts` for the connected embedded datum; the component
-complement retains full lattice matrices and ambient words. Weyl words use
-the existing Coxeter descent code, independently of full-group enumeration.
+`rootdata/semisimple/` groups the geometric and finite-field computations by
+responsibility. The public root-data barrel exports the same constructors,
+functions and record types from these internal folders:
+
+| Folder      | Responsibility                                                                 | Representative modules                                                              |
+| ----------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| `geometric` | Exact torus points, Weyl transport and geometric centralizers                  | `SemisimpleElement`, `SemisimpleOrbit`, `SemisimpleCentralizer`                     |
+| `rational`  | Frobenius descent, centralizer orders and finite-field class catalogs          | `RationalSemisimpleClasses`, `ComponentDescent`, `SemisimpleClasses`                |
+| `tori`      | Rational torus lattices, matching points and individual centralizer transports | `RationalTorusPoints`, `SemisimpleTorusIntersection`, `TorusIntersectionTransports` |
+
+`SemisimpleCentralizer` reuses `RootSubsystem.ts` for the connected embedded
+datum; the component complement retains full lattice matrices and ambient
+words. Weyl words use the existing Coxeter descent code, independently of
+full-group enumeration.
 
 `RationalSemisimpleClasses.ts` assembles the given-orbit descent.
 `AlcoveTransport.ts` supplies a finite-candidate transporter;

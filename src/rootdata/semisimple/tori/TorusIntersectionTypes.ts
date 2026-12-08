@@ -1,8 +1,8 @@
-import type { Matrix } from '../../algebra/Matrix.js';
-import type { Word } from '../../coxeter/Coxeter.js';
-import type { RootDatumSubcoset } from '../RootDatumSubcoset.js';
-import type { SemisimpleElement } from './SemisimpleElement.js';
-import type { SemisimpleComponent } from './SemisimpleTypes.js';
+import type { Matrix } from '../../../algebra/Matrix.js';
+import type { Word } from '../../../coxeter/Coxeter.js';
+import type { RootDatumSubcoset } from '../../RootDatumSubcoset.js';
+import type { SemisimpleElement } from '../geometric/SemisimpleElement.js';
+import type { SemisimpleComponent } from '../geometric/SemisimpleTypes.js';
 
 /** Explicit bounds for a complete finite-torus and geometric point-orbit intersection. */
 export interface SemisimpleTorusIntersectionOptions {

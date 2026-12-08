@@ -1,22 +1,22 @@
 // Rational descent follows CHEVIE semisimple-centralizer and Frobenius conventions.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
-import { finiteField } from '../../algebra/FiniteField.js';
-import { freezeMatrix, multiply, type Matrix } from '../../algebra/Matrix.js';
-import { gcd } from '../../algebra/Rational.js';
-import type { Word } from '../../coxeter/Coxeter.js';
-import { RootDatum } from '../RootDatum.js';
-import { RootDatumCoset } from '../RootDatumCoset.js';
-import { alcoveTransporter } from './AlcoveTransport.js';
+import { finiteField } from '../../../algebra/FiniteField.js';
+import { freezeMatrix, multiply, type Matrix } from '../../../algebra/Matrix.js';
+import { gcd } from '../../../algebra/Rational.js';
+import type { Word } from '../../../coxeter/Coxeter.js';
+import { RootDatum } from '../../RootDatum.js';
+import { RootDatumCoset } from '../../RootDatumCoset.js';
+import { alcoveTransporter } from '../geometric/AlcoveTransport.js';
 import { descendComponents } from './ComponentDescent.js';
 import { connectedOrderPolynomial } from './ReductiveOrder.js';
-import { SemisimpleCentralizer } from './SemisimpleCentralizer.js';
-import type { SemisimpleElement } from './SemisimpleElement.js';
+import { SemisimpleCentralizer } from '../geometric/SemisimpleCentralizer.js';
+import type { SemisimpleElement } from '../geometric/SemisimpleElement.js';
 import type {
   RationalSemisimpleClass,
   RationalSemisimpleOptions,
 } from './RationalSemisimpleTypes.js';
-import { wordMatrix } from './SemisimpleWeyl.js';
-import { enumerationBudget, requireDatum } from './TorsionCoordinates.js';
+import { wordMatrix } from '../geometric/SemisimpleWeyl.js';
+import { enumerationBudget, requireDatum } from '../geometric/TorsionCoordinates.js';
 
 /**
  * Rational conjugacy classes inside one F-stable geometric semisimple Weyl orbit.

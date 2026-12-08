@@ -1,5 +1,5 @@
-import type { Word } from '../../coxeter/Coxeter.js';
-import type { RootDatum } from '../RootDatum.js';
+import type { Word } from '../../../coxeter/Coxeter.js';
+import type { RootDatum } from '../../RootDatum.js';
 import type { SemisimpleElement } from './SemisimpleElement.js';
 import type { SemisimpleOrbitOptions } from './SemisimpleTypes.js';
 import { enumerationBudget, requireDatum } from './TorsionCoordinates.js';

@@ -6,7 +6,7 @@ import type {
   SemisimpleTorusIntersectionOptions,
   SemisimpleTorusPoint,
   SemisimpleTorusTransport,
-} from '../../rootdata/semisimple/TorusIntersectionTypes.js';
+} from '../../rootdata/semisimple/tori/TorusIntersectionTypes.js';
 
 /** Exact finite-torus character and complete enumeration limits for one mixed-class value. */
 export interface DeligneLusztigMixedOptions extends SemisimpleTorusIntersectionOptions {

@@ -4,8 +4,8 @@ import type { RootDatumCoset } from '../rootdata/RootDatumCoset.js';
 import {
   RationalSemisimpleClasses,
   selectRationalSemisimpleClass,
-} from '../rootdata/semisimple/RationalSemisimpleClasses.js';
-import type { RationalSemisimpleClass } from '../rootdata/semisimple/RationalSemisimpleTypes.js';
+} from '../rootdata/semisimple/rational/RationalSemisimpleClasses.js';
+import type { RationalSemisimpleClass } from '../rootdata/semisimple/rational/RationalSemisimpleTypes.js';
 import { unipotentClasses, type UnipotentClasses } from '../unipotent/green/UnipotentClasses.js';
 import { mixedComponentActions } from './MixedClassActions.js';
 import type { MixedClass, MixedComponentAction, MixedUnipotentClass } from './MixedClassTypes.js';

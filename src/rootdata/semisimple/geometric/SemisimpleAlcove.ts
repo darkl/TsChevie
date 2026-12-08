@@ -1,9 +1,9 @@
 // Affine-alcove reduction follows MIT Chevie.jl src/Semisimple.jl.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
-import { fractions, inverse, type RationalMatrix } from '../../algebra/Matrix.js';
-import { Rational } from '../../algebra/Rational.js';
-import type { Word } from '../../coxeter/Coxeter.js';
-import type { RootDatum } from '../RootDatum.js';
+import { fractions, inverse, type RationalMatrix } from '../../../algebra/Matrix.js';
+import { Rational } from '../../../algebra/Rational.js';
+import type { Word } from '../../../coxeter/Coxeter.js';
+import type { RootDatum } from '../../RootDatum.js';
 import { reflectionWord } from './SemisimpleWeyl.js';
 import { pairing, reflectLift } from './TorsionCoordinates.js';
 

@@ -1,11 +1,11 @@
 // Fundamental-group candidates follow MIT Chevie.jl src/Rootdata.jl.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
-import { smithNormalForm } from '../../algebra/IntegerLattice.js';
-import { bigInverse } from '../../algebra/Matrix.js';
-import { Rational } from '../../algebra/Rational.js';
-import type { Permutation } from '../../coxeter/Coxeter.js';
-import { composePermutation } from '../../coxeter/WeylEnumeration.js';
-import type { RootDatum } from '../RootDatum.js';
+import { smithNormalForm } from '../../../algebra/IntegerLattice.js';
+import { bigInverse } from '../../../algebra/Matrix.js';
+import { Rational } from '../../../algebra/Rational.js';
+import type { Permutation } from '../../../coxeter/Coxeter.js';
+import { composePermutation } from '../../../coxeter/WeylEnumeration.js';
+import type { RootDatum } from '../../RootDatum.js';
 import { toAlcove } from './SemisimpleAlcove.js';
 import { identityPermutation, parabolicLongestWord, wordPermutation } from './SemisimpleWeyl.js';
 import { pairing } from './TorsionCoordinates.js';

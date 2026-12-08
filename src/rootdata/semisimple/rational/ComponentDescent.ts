@@ -1,8 +1,8 @@
-import { multiply } from '../../algebra/Matrix.js';
-import type { Word } from '../../coxeter/Coxeter.js';
-import { composePermutation, inversePermutation } from '../../coxeter/WeylEnumeration.js';
-import type { RootDatumCoset } from '../RootDatumCoset.js';
-import type { SemisimpleCentralizer } from './SemisimpleCentralizer.js';
+import { multiply } from '../../../algebra/Matrix.js';
+import type { Word } from '../../../coxeter/Coxeter.js';
+import { composePermutation, inversePermutation } from '../../../coxeter/WeylEnumeration.js';
+import type { RootDatumCoset } from '../../RootDatumCoset.js';
+import type { SemisimpleCentralizer } from '../geometric/SemisimpleCentralizer.js';
 
 export interface ComponentClassIndices {
   readonly componentIndex: number;

@@ -4,7 +4,7 @@ import { identity, integerInverse, multiply, type Matrix } from '../src/algebra/
 import type { RootDatum } from '../src/rootdata/RootDatum.js';
 import type { Word } from '../src/coxeter/Coxeter.js';
 import * as enumerations from '../src/coxeter/WeylEnumeration.js';
-import * as pointOrbits from '../src/rootdata/semisimple/SemisimpleOrbit.js';
+import * as pointOrbits from '../src/rootdata/semisimple/geometric/SemisimpleOrbit.js';
 import {
   pgl3RationalFixture,
   verifyPgl3RationalCase,

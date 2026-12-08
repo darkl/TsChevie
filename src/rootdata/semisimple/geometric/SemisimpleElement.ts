@@ -1,7 +1,7 @@
-import { integer, lcm, Rational } from '../../algebra/Rational.js';
-import { validateMatrix } from '../../algebra/Matrix.js';
-import type { Word } from '../../coxeter/Coxeter.js';
-import type { RootDatum } from '../RootDatum.js';
+import { integer, lcm, Rational } from '../../../algebra/Rational.js';
+import { validateMatrix } from '../../../algebra/Matrix.js';
+import type { Word } from '../../../coxeter/Coxeter.js';
+import type { RootDatum } from '../../RootDatum.js';
 import type { TorusPullbackMatrix, TorsionCoordinate } from './SemisimpleTypes.js';
 import { moduloOne, pairing, reflectLift, requireDatum } from './TorsionCoordinates.js';
 

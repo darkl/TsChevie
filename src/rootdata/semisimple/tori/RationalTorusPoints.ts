@@ -1,8 +1,8 @@
-import { smithNormalForm } from '../../algebra/IntegerLattice.js';
-import type { Matrix } from '../../algebra/Matrix.js';
-import { Rational } from '../../algebra/Rational.js';
-import type { RootDatum } from '../RootDatum.js';
-import { SemisimpleElement } from './SemisimpleElement.js';
+import { smithNormalForm } from '../../../algebra/IntegerLattice.js';
+import type { Matrix } from '../../../algebra/Matrix.js';
+import { Rational } from '../../../algebra/Rational.js';
+import type { RootDatum } from '../../RootDatum.js';
+import { SemisimpleElement } from '../geometric/SemisimpleElement.js';
 
 interface FixedTorusLattice {
   readonly order: bigint;

@@ -1,9 +1,9 @@
 import { multiply } from '../algebra/Matrix.js';
 import { inversePermutation } from '../coxeter/WeylEnumeration.js';
-import { descendComponents } from '../rootdata/semisimple/ComponentDescent.js';
-import type { RationalSemisimpleClasses } from '../rootdata/semisimple/RationalSemisimpleClasses.js';
-import type { RationalSemisimpleClass } from '../rootdata/semisimple/RationalSemisimpleTypes.js';
-import type { SemisimpleComponent } from '../rootdata/semisimple/SemisimpleTypes.js';
+import { descendComponents } from '../rootdata/semisimple/rational/ComponentDescent.js';
+import type { RationalSemisimpleClasses } from '../rootdata/semisimple/rational/RationalSemisimpleClasses.js';
+import type { RationalSemisimpleClass } from '../rootdata/semisimple/rational/RationalSemisimpleTypes.js';
+import type { SemisimpleComponent } from '../rootdata/semisimple/geometric/SemisimpleTypes.js';
 import type { TypeAClassParameter } from '../unipotent/UnipotentFamily.js';
 import type { UnipotentClasses } from '../unipotent/green/UnipotentClasses.js';
 import type { MixedComponentAction, MixedUnipotentClass } from './MixedClassTypes.js';

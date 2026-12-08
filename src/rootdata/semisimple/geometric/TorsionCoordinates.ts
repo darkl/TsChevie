@@ -1,5 +1,5 @@
-import { Rational } from '../../algebra/Rational.js';
-import type { RootDatum } from '../RootDatum.js';
+import { Rational } from '../../../algebra/Rational.js';
+import type { RootDatum } from '../../RootDatum.js';
 import type { TorsionCoordinate } from './SemisimpleTypes.js';
 
 /** Canonical representative in [0,1), with a reduced positive denominator. */

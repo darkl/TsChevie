@@ -1,10 +1,10 @@
 // Ordinary reductive order conventions follow MIT Chevie.jl generic_order
 // and reflection degrees in src/Cosets.jl and src/PermRoot.jl.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
-import { characteristicPolynomial } from '../../algebra/CharacteristicPolynomial.js';
-import { LaurentPolynomial } from '../../algebra/LaurentPolynomial.js';
-import { family, type CartanComponent } from '../../coxeter/CartanFamilies.js';
-import type { RootDatumCoset } from '../RootDatumCoset.js';
+import { characteristicPolynomial } from '../../../algebra/CharacteristicPolynomial.js';
+import { LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
+import { family, type CartanComponent } from '../../../coxeter/CartanFamilies.js';
+import type { RootDatumCoset } from '../../RootDatumCoset.js';
 
 function power(exponent: number): LaurentPolynomial {
   return new LaurentPolynomial([1n], exponent);

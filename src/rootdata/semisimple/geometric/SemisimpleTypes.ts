@@ -1,6 +1,6 @@
-import type { IntegralMatrix, Matrix } from '../../algebra/Matrix.js';
-import type { Rational } from '../../algebra/Rational.js';
-import type { Permutation, Word } from '../../coxeter/Coxeter.js';
+import type { IntegralMatrix, Matrix } from '../../../algebra/Matrix.js';
+import type { Rational } from '../../../algebra/Rational.js';
+import type { Permutation, Word } from '../../../coxeter/Coxeter.js';
 
 /** A phase in Q/Z; integer inputs represent the identity torus coordinate. */
 export type TorsionCoordinate = Rational | bigint | number;

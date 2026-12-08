@@ -1,14 +1,14 @@
-import { equalMatrices } from '../../algebra/Matrix.js';
-import type { RootDatum } from '../RootDatum.js';
-import { RootDatumSubcoset } from '../RootDatumSubcoset.js';
+import { equalMatrices } from '../../../algebra/Matrix.js';
+import type { RootDatum } from '../../RootDatum.js';
+import { RootDatumSubcoset } from '../../RootDatumSubcoset.js';
 import {
   RationalSemisimpleClasses,
   selectRationalSemisimpleClass,
-} from './RationalSemisimpleClasses.js';
-import type { RationalSemisimpleClass } from './RationalSemisimpleTypes.js';
+} from '../rational/RationalSemisimpleClasses.js';
+import type { RationalSemisimpleClass } from '../rational/RationalSemisimpleTypes.js';
 import { fixedTorusLattice, fixedTorusPoints } from './RationalTorusPoints.js';
-import { orbitEntries } from './SemisimpleOrbit.js';
-import { enumerationBudget } from './TorsionCoordinates.js';
+import { orbitEntries } from '../geometric/SemisimpleOrbit.js';
+import { enumerationBudget } from '../geometric/TorsionCoordinates.js';
 import { CentralizerTorusTransports } from './TorusIntersectionTransports.js';
 import type {
   SemisimpleTorusIntersectionOptions,

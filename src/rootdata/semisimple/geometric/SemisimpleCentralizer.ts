@@ -1,9 +1,9 @@
 // Semisimple-centralizer descent follows MIT Chevie.jl src/Semisimple.jl,
 // using the affine alcove and algebraic fundamental group (Bonnafe, Prop. 3.14).
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
-import { composePermutation, inversePermutation } from '../../coxeter/WeylEnumeration.js';
-import type { RootDatum } from '../RootDatum.js';
-import { rootSubsystem } from '../RootSubsystem.js';
+import { composePermutation, inversePermutation } from '../../../coxeter/WeylEnumeration.js';
+import type { RootDatum } from '../../RootDatum.js';
+import { rootSubsystem } from '../../RootSubsystem.js';
 import { toAlcove } from './SemisimpleAlcove.js';
 import { SemisimpleElement } from './SemisimpleElement.js';
 import { fundamentalGroupCandidates } from './SemisimpleFundamentalGroup.js';

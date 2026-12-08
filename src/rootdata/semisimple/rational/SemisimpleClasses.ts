@@ -1,20 +1,20 @@
-import { finiteField } from '../../algebra/FiniteField.js';
-import { RootDatum } from '../RootDatum.js';
-import { RootDatumCoset } from '../RootDatumCoset.js';
-import { twistings } from '../Twistings.js';
+import { finiteField } from '../../../algebra/FiniteField.js';
+import { RootDatum } from '../../RootDatum.js';
+import { RootDatumCoset } from '../../RootDatumCoset.js';
+import { twistings } from '../../Twistings.js';
 import {
   rationalSemisimpleClasses,
   type RationalSemisimpleClasses,
 } from './RationalSemisimpleClasses.js';
-import { fixedTorusLattice, fixedTorusPoints } from './RationalTorusPoints.js';
+import { fixedTorusLattice, fixedTorusPoints } from '../tori/RationalTorusPoints.js';
 import type {
   SemisimpleClass,
   SemisimpleClassesOptions,
   RationalSemisimpleTorus,
 } from './SemisimpleClassesTypes.js';
-import type { SemisimpleElement } from './SemisimpleElement.js';
-import { orbit } from './SemisimpleOrbit.js';
-import { enumerationBudget } from './TorsionCoordinates.js';
+import type { SemisimpleElement } from '../geometric/SemisimpleElement.js';
+import { orbit } from '../geometric/SemisimpleOrbit.js';
+import { enumerationBudget } from '../geometric/TorsionCoordinates.js';
 
 function pointKey(point: SemisimpleElement): string {
   return JSON.stringify(point.toJSON());

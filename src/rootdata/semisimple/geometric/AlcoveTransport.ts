@@ -1,8 +1,8 @@
 // Extended-alcove conventions follow MIT Chevie.jl Semisimple.jl and Rootdata.jl.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
-import { identity } from '../../algebra/Matrix.js';
-import type { Word } from '../../coxeter/Coxeter.js';
-import { RootDatum } from '../RootDatum.js';
+import { identity } from '../../../algebra/Matrix.js';
+import type { Word } from '../../../coxeter/Coxeter.js';
+import { RootDatum } from '../../RootDatum.js';
 import { toAlcove } from './SemisimpleAlcove.js';
 import { SemisimpleElement } from './SemisimpleElement.js';
 import { fundamentalGroupCandidates } from './SemisimpleFundamentalGroup.js';

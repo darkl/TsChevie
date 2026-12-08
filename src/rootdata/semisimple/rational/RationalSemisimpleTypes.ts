@@ -1,7 +1,7 @@
-import type { LaurentPolynomial } from '../../algebra/LaurentPolynomial.js';
-import type { Word } from '../../coxeter/Coxeter.js';
-import type { RootDatumCoset } from '../RootDatumCoset.js';
-import type { SemisimpleComponent } from './SemisimpleTypes.js';
+import type { LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
+import type { Word } from '../../../coxeter/Coxeter.js';
+import type { RootDatumCoset } from '../../RootDatumCoset.js';
+import type { SemisimpleComponent } from '../geometric/SemisimpleTypes.js';
 
 /** Resource limits and an optional explicit choice of Frobenius transporter. */
 export interface RationalSemisimpleOptions {

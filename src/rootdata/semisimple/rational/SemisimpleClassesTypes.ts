@@ -1,5 +1,5 @@
-import type { RootDatumSubcoset } from '../RootDatumSubcoset.js';
-import type { SemisimpleElement } from './SemisimpleElement.js';
+import type { RootDatumSubcoset } from '../../RootDatumSubcoset.js';
+import type { SemisimpleElement } from '../geometric/SemisimpleElement.js';
 import type { RationalSemisimpleClass } from './RationalSemisimpleTypes.js';
 
 /** Explicit finite bounds for complete enumeration; exceeding one raises RangeError. */

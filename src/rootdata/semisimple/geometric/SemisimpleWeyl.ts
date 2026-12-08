@@ -7,10 +7,10 @@ import {
   toBig,
   toNumbers,
   type Matrix,
-} from '../../algebra/Matrix.js';
-import { Coxeter, type Permutation, type Word } from '../../coxeter/Coxeter.js';
-import { composePermutation } from '../../coxeter/WeylEnumeration.js';
-import type { RootDatum } from '../RootDatum.js';
+} from '../../../algebra/Matrix.js';
+import { Coxeter, type Permutation, type Word } from '../../../coxeter/Coxeter.js';
+import { composePermutation } from '../../../coxeter/WeylEnumeration.js';
+import type { RootDatum } from '../../RootDatum.js';
 import type { SemisimpleComponent } from './SemisimpleTypes.js';
 
 const coxeterGroups = new WeakMap<RootDatum, Coxeter>();

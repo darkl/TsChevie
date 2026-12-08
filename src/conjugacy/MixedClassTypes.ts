@@ -1,4 +1,4 @@
-import type { SemisimpleComponent } from '../rootdata/semisimple/SemisimpleTypes.js';
+import type { SemisimpleComponent } from '../rootdata/semisimple/geometric/SemisimpleTypes.js';
 
 /** One rational unipotent class in the connected semisimple centralizer. */
 export interface MixedUnipotentClass {

@@ -6,7 +6,7 @@ import type { RootDatumSubcoset } from '../../rootdata/RootDatumSubcoset.js';
 import {
   semisimpleTorusIntersection,
   type SemisimpleTorusIntersection,
-} from '../../rootdata/semisimple/SemisimpleTorusIntersection.js';
+} from '../../rootdata/semisimple/tori/SemisimpleTorusIntersection.js';
 import { finiteField } from '../FiniteField.js';
 import { familyOrdinaryGreenRow } from '../green/ClassProviders.js';
 import { greenTable } from '../green/ValueTables.js';

@@ -4,12 +4,12 @@ import {
   integerInverse,
   multiply,
   type Matrix,
-} from '../../algebra/Matrix.js';
-import type { Word } from '../../coxeter/Coxeter.js';
-import { subspets, type RootDatumSubcoset } from '../RootDatumSubcoset.js';
-import type { RationalSemisimpleClasses } from './RationalSemisimpleClasses.js';
-import type { RationalSemisimpleClass } from './RationalSemisimpleTypes.js';
-import { preservePositiveBase, reducedWord, wordMatrix } from './SemisimpleWeyl.js';
+} from '../../../algebra/Matrix.js';
+import type { Word } from '../../../coxeter/Coxeter.js';
+import { subspets, type RootDatumSubcoset } from '../../RootDatumSubcoset.js';
+import type { RationalSemisimpleClasses } from '../rational/RationalSemisimpleClasses.js';
+import type { RationalSemisimpleClass } from '../rational/RationalSemisimpleTypes.js';
+import { preservePositiveBase, reducedWord, wordMatrix } from '../geometric/SemisimpleWeyl.js';
 import type { SemisimpleTorusTransport } from './TorusIntersectionTypes.js';
 
 /** Finite component descent for one fixed target rational class and embedded ambient torus. */
