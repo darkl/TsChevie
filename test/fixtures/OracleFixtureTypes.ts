@@ -12013,6 +12013,39 @@ export type ValueCentralTorusGreenFixture = {
   };
 };
 
+export type ValueDeligneLusztigCyclesFixture = {
+  cases: Array<{
+    character: Array<number>;
+    coordinates: Array<string>;
+    cyclotomicOrder: number;
+    dimension: number;
+    expected: Array<string>;
+    family: 'pgl';
+    fieldSize: number;
+    mixedIndex: number;
+    name: string;
+    rationalIndex: number;
+    returnDegree: number;
+    terms: Array<{
+      component: number;
+      green: Array<[number, Array<string>]>;
+      point: Array<string>;
+      theta: Array<string>;
+    }>;
+    torusWord: Array<number>;
+  }>;
+  conventions: string;
+  derivation: string;
+  schema: 'deligne-lusztig-factor-cycles-v1';
+  source: {
+    generator: string;
+    kind: 'independent-quadratic-line-flags-and-connected-cosets';
+    license: string;
+    reference: string;
+    result: string;
+  };
+};
+
 export type ValueDeligneLusztigMixedFixture = {
   cases: Array<{
     character: Array<number>;
@@ -12156,5 +12189,6 @@ export interface OracleFixtureMap {
   'unitary-levi.json': UnitaryLeviFixture;
   'unitary-values.json': UnitaryValuesFixture;
   'value-central-torus-green.json': ValueCentralTorusGreenFixture;
+  'value-deligne-lusztig-cycles.json': ValueDeligneLusztigCyclesFixture;
   'value-deligne-lusztig-mixed.json': ValueDeligneLusztigMixedFixture;
 }

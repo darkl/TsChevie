@@ -9669,8 +9669,7 @@ const schema1259: JsonSchema = {
     source: { optional: false, schema: schema1258 },
   },
 };
-const schema1260: JsonSchema = { kind: 'union', alternatives: [schema66, schema67, schema694] };
-const schema1261: JsonSchema = {
+const schema1260: JsonSchema = {
   kind: 'record',
   fields: {
     component: { optional: false, schema: schema0 },
@@ -9679,8 +9678,8 @@ const schema1261: JsonSchema = {
     theta: { optional: false, schema: schema7 },
   },
 };
-const schema1262: JsonSchema = { kind: 'array', element: schema1261 };
-const schema1263: JsonSchema = {
+const schema1261: JsonSchema = { kind: 'array', element: schema1260 };
+const schema1262: JsonSchema = {
   kind: 'record',
   fields: {
     character: { optional: false, schema: schema1 },
@@ -9688,39 +9687,84 @@ const schema1263: JsonSchema = {
     cyclotomicOrder: { optional: false, schema: schema0 },
     dimension: { optional: false, schema: schema0 },
     expected: { optional: false, schema: schema7 },
-    family: { optional: false, schema: schema1260 },
+    family: { optional: false, schema: schema66 },
     fieldSize: { optional: false, schema: schema0 },
     mixedIndex: { optional: false, schema: schema0 },
     name: { optional: false, schema: schema3 },
     rationalIndex: { optional: false, schema: schema0 },
-    representativeIndex: { optional: true, schema: schema0 },
-    terms: { optional: false, schema: schema1262 },
+    returnDegree: { optional: false, schema: schema0 },
+    terms: { optional: false, schema: schema1261 },
     torusWord: { optional: false, schema: schema1 },
   },
 };
-const schema1264: JsonSchema = { kind: 'array', element: schema1263 };
-const schema1265: JsonSchema = { kind: 'literal', value: 'deligne-lusztig-mixed-v1' };
-const schema1266: JsonSchema = {
+const schema1263: JsonSchema = { kind: 'array', element: schema1262 };
+const schema1264: JsonSchema = { kind: 'literal', value: 'deligne-lusztig-factor-cycles-v1' };
+const schema1265: JsonSchema = {
   kind: 'literal',
-  value: 'independent-character-formula-and-rank-one-flags',
+  value: 'independent-quadratic-line-flags-and-connected-cosets',
 };
-const schema1267: JsonSchema = {
+const schema1266: JsonSchema = {
   kind: 'record',
   fields: {
     generator: { optional: false, schema: schema3 },
-    kind: { optional: false, schema: schema1266 },
+    kind: { optional: false, schema: schema1265 },
     license: { optional: false, schema: schema3 },
     reference: { optional: false, schema: schema3 },
     result: { optional: false, schema: schema3 },
   },
 };
-const schema1268: JsonSchema = {
+const schema1267: JsonSchema = {
   kind: 'record',
   fields: {
-    cases: { optional: false, schema: schema1264 },
+    cases: { optional: false, schema: schema1263 },
     conventions: { optional: false, schema: schema3 },
-    schema: { optional: false, schema: schema1265 },
-    source: { optional: false, schema: schema1267 },
+    derivation: { optional: false, schema: schema3 },
+    schema: { optional: false, schema: schema1264 },
+    source: { optional: false, schema: schema1266 },
+  },
+};
+const schema1268: JsonSchema = { kind: 'union', alternatives: [schema66, schema67, schema694] };
+const schema1269: JsonSchema = {
+  kind: 'record',
+  fields: {
+    character: { optional: false, schema: schema1 },
+    coordinates: { optional: false, schema: schema7 },
+    cyclotomicOrder: { optional: false, schema: schema0 },
+    dimension: { optional: false, schema: schema0 },
+    expected: { optional: false, schema: schema7 },
+    family: { optional: false, schema: schema1268 },
+    fieldSize: { optional: false, schema: schema0 },
+    mixedIndex: { optional: false, schema: schema0 },
+    name: { optional: false, schema: schema3 },
+    rationalIndex: { optional: false, schema: schema0 },
+    representativeIndex: { optional: true, schema: schema0 },
+    terms: { optional: false, schema: schema1261 },
+    torusWord: { optional: false, schema: schema1 },
+  },
+};
+const schema1270: JsonSchema = { kind: 'array', element: schema1269 };
+const schema1271: JsonSchema = { kind: 'literal', value: 'deligne-lusztig-mixed-v1' };
+const schema1272: JsonSchema = {
+  kind: 'literal',
+  value: 'independent-character-formula-and-rank-one-flags',
+};
+const schema1273: JsonSchema = {
+  kind: 'record',
+  fields: {
+    generator: { optional: false, schema: schema3 },
+    kind: { optional: false, schema: schema1272 },
+    license: { optional: false, schema: schema3 },
+    reference: { optional: false, schema: schema3 },
+    result: { optional: false, schema: schema3 },
+  },
+};
+const schema1274: JsonSchema = {
+  kind: 'record',
+  fields: {
+    cases: { optional: false, schema: schema1270 },
+    conventions: { optional: false, schema: schema3 },
+    schema: { optional: false, schema: schema1271 },
+    source: { optional: false, schema: schema1273 },
   },
 };
 export const oracleFixtureSchemas: Readonly<Record<keyof OracleFixtureMap, JsonSchema>> = {
@@ -9835,5 +9879,6 @@ export const oracleFixtureSchemas: Readonly<Record<keyof OracleFixtureMap, JsonS
   'unitary-levi.json': schema1246,
   'unitary-values.json': schema1250,
   'value-central-torus-green.json': schema1259,
-  'value-deligne-lusztig-mixed.json': schema1268,
+  'value-deligne-lusztig-cycles.json': schema1267,
+  'value-deligne-lusztig-mixed.json': schema1274,
 };

@@ -1,0 +1,1542 @@
+{
+  "schema": "deligne-lusztig-factor-cycles-v1",
+  "source": {
+    "kind": "independent-quadratic-line-flags-and-connected-cosets",
+    "license": "MIT",
+    "generator": "scripts/generate-deligne-lusztig-cycle-fixtures.ts",
+    "reference": "https://londmathsoc.onlinelibrary.wiley.com/doi/full/10.1112/blms.12899",
+    "result": "Deligne--Lusztig character formula (7.1) and elementary GL2(F_q^2) line counts"
+  },
+  "derivation": "The nonsplit projective involution has an A1 pair exchanged by Frobenius. The returned rank-one Green value counts F_q^2-lines: q^2+1 at identity and one fixed line at the regular unipotent norm. The connected-coset formula supplies four separate point/component choices for (2,2). The (2,2) torus has two distinct projective matches with two component transports each, giving 4(q^2+1) and 4. The ratio character has values -1,+1 on those two matches and cancels. A (4) torus has one match and two transports, giving 2(1-q^2) and 2. At q=3 these are 40,4,-16,2. No production group, Green or class-function code is imported.",
+  "conventions": "Original PGL4 simple-root character coordinates. Positive character phase exp(2*pi*i*<character,t>); the ratio row is [1,1,0]. Rational semisimple index 1 is nonsplit; mixed indices 0,1 have connected labels 11,11 and 2,2. Every point/component transport remains separate with weight one. Green coefficients are sorted [sqrt(q) exponent, exact rational basis coordinates] with omitted zeros; values and theta use basis (1).",
+  "cases": [
+    {
+      "name": "PGL4-3-nonsplit-22-mixed0-ratio0",
+      "family": "pgl",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "torusWord": [
+        0,
+        2
+      ],
+      "rationalIndex": 1,
+      "mixedIndex": 0,
+      "character": [
+        0,
+        0,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "returnDegree": 2,
+      "expected": [
+        "40"
+      ],
+      "terms": [
+        {
+          "point": [
+            "1/2",
+            "0",
+            "1/2"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              4,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "0",
+            "1/2"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              4,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              4,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              4,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL4-3-nonsplit-22-mixed0-ratio1",
+      "family": "pgl",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "torusWord": [
+        0,
+        2
+      ],
+      "rationalIndex": 1,
+      "mixedIndex": 0,
+      "character": [
+        1,
+        1,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "returnDegree": 2,
+      "expected": [
+        "0"
+      ],
+      "terms": [
+        {
+          "point": [
+            "1/2",
+            "0",
+            "1/2"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              4,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "-1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "0",
+            "1/2"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              4,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "-1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              4,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              4,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL4-3-nonsplit-22-mixed1-ratio0",
+      "family": "pgl",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "torusWord": [
+        0,
+        2
+      ],
+      "rationalIndex": 1,
+      "mixedIndex": 1,
+      "character": [
+        0,
+        0,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "returnDegree": 2,
+      "expected": [
+        "4"
+      ],
+      "terms": [
+        {
+          "point": [
+            "1/2",
+            "0",
+            "1/2"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "0",
+            "1/2"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL4-3-nonsplit-22-mixed1-ratio1",
+      "family": "pgl",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "torusWord": [
+        0,
+        2
+      ],
+      "rationalIndex": 1,
+      "mixedIndex": 1,
+      "character": [
+        1,
+        1,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "returnDegree": 2,
+      "expected": [
+        "0"
+      ],
+      "terms": [
+        {
+          "point": [
+            "1/2",
+            "0",
+            "1/2"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "-1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "0",
+            "1/2"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "-1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL4-3-nonsplit-4-mixed0-ratio0",
+      "family": "pgl",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "torusWord": [
+        0,
+        1,
+        2
+      ],
+      "rationalIndex": 1,
+      "mixedIndex": 0,
+      "character": [
+        0,
+        0,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "returnDegree": 2,
+      "expected": [
+        "-16"
+      ],
+      "terms": [
+        {
+          "point": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              4,
+              [
+                "-1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              4,
+              [
+                "-1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL4-3-nonsplit-4-mixed0-ratio1",
+      "family": "pgl",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "torusWord": [
+        0,
+        1,
+        2
+      ],
+      "rationalIndex": 1,
+      "mixedIndex": 0,
+      "character": [
+        1,
+        1,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "returnDegree": 2,
+      "expected": [
+        "-16"
+      ],
+      "terms": [
+        {
+          "point": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              4,
+              [
+                "-1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              4,
+              [
+                "-1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL4-3-nonsplit-4-mixed1-ratio0",
+      "family": "pgl",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "torusWord": [
+        0,
+        1,
+        2
+      ],
+      "rationalIndex": 1,
+      "mixedIndex": 1,
+      "character": [
+        0,
+        0,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "returnDegree": 2,
+      "expected": [
+        "2"
+      ],
+      "terms": [
+        {
+          "point": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL4-3-nonsplit-4-mixed1-ratio1",
+      "family": "pgl",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "torusWord": [
+        0,
+        1,
+        2
+      ],
+      "rationalIndex": 1,
+      "mixedIndex": 1,
+      "character": [
+        1,
+        1,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "returnDegree": 2,
+      "expected": [
+        "2"
+      ],
+      "terms": [
+        {
+          "point": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL4-5-nonsplit-22-mixed0-ratio0",
+      "family": "pgl",
+      "dimension": 4,
+      "fieldSize": 5,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "torusWord": [
+        0,
+        2
+      ],
+      "rationalIndex": 1,
+      "mixedIndex": 0,
+      "character": [
+        0,
+        0,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "returnDegree": 2,
+      "expected": [
+        "104"
+      ],
+      "terms": [
+        {
+          "point": [
+            "1/2",
+            "0",
+            "1/2"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              4,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "0",
+            "1/2"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              4,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              4,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              4,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL4-5-nonsplit-22-mixed0-ratio1",
+      "family": "pgl",
+      "dimension": 4,
+      "fieldSize": 5,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "torusWord": [
+        0,
+        2
+      ],
+      "rationalIndex": 1,
+      "mixedIndex": 0,
+      "character": [
+        1,
+        1,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "returnDegree": 2,
+      "expected": [
+        "0"
+      ],
+      "terms": [
+        {
+          "point": [
+            "1/2",
+            "0",
+            "1/2"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              4,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "-1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "0",
+            "1/2"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              4,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "-1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              4,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              4,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL4-5-nonsplit-22-mixed1-ratio0",
+      "family": "pgl",
+      "dimension": 4,
+      "fieldSize": 5,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "torusWord": [
+        0,
+        2
+      ],
+      "rationalIndex": 1,
+      "mixedIndex": 1,
+      "character": [
+        0,
+        0,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "returnDegree": 2,
+      "expected": [
+        "4"
+      ],
+      "terms": [
+        {
+          "point": [
+            "1/2",
+            "0",
+            "1/2"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "0",
+            "1/2"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL4-5-nonsplit-22-mixed1-ratio1",
+      "family": "pgl",
+      "dimension": 4,
+      "fieldSize": 5,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "torusWord": [
+        0,
+        2
+      ],
+      "rationalIndex": 1,
+      "mixedIndex": 1,
+      "character": [
+        1,
+        1,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "returnDegree": 2,
+      "expected": [
+        "0"
+      ],
+      "terms": [
+        {
+          "point": [
+            "1/2",
+            "0",
+            "1/2"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "-1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "0",
+            "1/2"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "-1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL4-5-nonsplit-4-mixed0-ratio0",
+      "family": "pgl",
+      "dimension": 4,
+      "fieldSize": 5,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "torusWord": [
+        0,
+        1,
+        2
+      ],
+      "rationalIndex": 1,
+      "mixedIndex": 0,
+      "character": [
+        0,
+        0,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "returnDegree": 2,
+      "expected": [
+        "-48"
+      ],
+      "terms": [
+        {
+          "point": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              4,
+              [
+                "-1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              4,
+              [
+                "-1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL4-5-nonsplit-4-mixed0-ratio1",
+      "family": "pgl",
+      "dimension": 4,
+      "fieldSize": 5,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "torusWord": [
+        0,
+        1,
+        2
+      ],
+      "rationalIndex": 1,
+      "mixedIndex": 0,
+      "character": [
+        1,
+        1,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "returnDegree": 2,
+      "expected": [
+        "-48"
+      ],
+      "terms": [
+        {
+          "point": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              4,
+              [
+                "-1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              4,
+              [
+                "-1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL4-5-nonsplit-4-mixed1-ratio0",
+      "family": "pgl",
+      "dimension": 4,
+      "fieldSize": 5,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "torusWord": [
+        0,
+        1,
+        2
+      ],
+      "rationalIndex": 1,
+      "mixedIndex": 1,
+      "character": [
+        0,
+        0,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "returnDegree": 2,
+      "expected": [
+        "2"
+      ],
+      "terms": [
+        {
+          "point": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL4-5-nonsplit-4-mixed1-ratio1",
+      "family": "pgl",
+      "dimension": 4,
+      "fieldSize": 5,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "torusWord": [
+        0,
+        1,
+        2
+      ],
+      "rationalIndex": 1,
+      "mixedIndex": 1,
+      "character": [
+        1,
+        1,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "returnDegree": 2,
+      "expected": [
+        "2"
+      ],
+      "terms": [
+        {
+          "point": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "1/2",
+            "1/2"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        }
+      ]
+    }
+  ]
+}
