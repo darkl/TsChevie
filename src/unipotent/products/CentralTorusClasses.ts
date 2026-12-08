@@ -7,8 +7,13 @@ import type {
   UnipotentClass,
   UnipotentClassMetadata,
   UnipotentFamily,
+  UnipotentValueProvider,
 } from '../UnipotentFamily.js';
-import { familyClassMetadata } from '../green/ClassProviders.js';
+import {
+  familyClassMetadata,
+  familyValueProvider,
+  type ScalarPolynomial,
+} from '../green/ClassProviders.js';
 import { unipotentClasses, type UnipotentClasses } from '../green/UnipotentClasses.js';
 
 /**
@@ -18,9 +23,10 @@ import { unipotentClasses, type UnipotentClasses } from '../green/UnipotentClass
  * surjective. Consequently rational unipotent classes and component indices
  * agree. The public UnipotentClasses record keeps the original group and F.
  */
-export class CentralTorusClassFamily implements UnipotentFamily {
+export class CentralTorusClassFamily implements UnipotentFamily<ScalarPolynomial> {
   readonly geometricClasses: readonly UnipotentClass[];
   private readonly model: UnipotentClasses;
+  private readonly splitOnRoots: boolean;
 
   /** Construct a class model after the original integral product certificate failed. */
   constructor(group: RootDatum, characteristic: number, coset?: RootDatumCoset) {
@@ -45,6 +51,9 @@ export class CentralTorusClassFamily implements UnipotentFamily {
         rootAction.map((image) => rootAction.map((_, j) => Number(j === image))),
       );
     }
+    this.splitOnRoots =
+      coset === undefined ||
+      coset.phi.slice(0, group.semisimpleRank).every((image, i) => image === i);
     this.model = unipotentClasses(input, characteristic);
     this.geometricClasses = this.model.classes;
   }
@@ -79,8 +88,24 @@ export class CentralTorusClassFamily implements UnipotentFamily {
     return this.model.rationalClassCounts(field.q);
   }
 
-  /** Class-only normalization leaves unverified table capabilities explicit. */
-  valueProvider(): never {
-    throw new RangeError('Value tables for this coupled central-torus datum are not certified');
+  /**
+   * Reuse split quotient Green and actual values, with their original factor labels.
+   * Quotienting by a connected central torus preserves the unipotent varieties,
+   * local systems and rational classes. Lang surjectivity cancels the same torus
+   * factor in group and centralizer orders, so rational class sizes also agree.
+   * The saturated root lattice makes this quotient adjoint; its existing product
+   * provider supplies the factor ordering and shared Green computation lazily.
+   * A central Frobenius action stays on the caller's datum and affects neither
+   * these values nor class sizes when the normalized action fixes every root.
+   * @throws RangeError for a nontrivial diagram action or unsupported quotient values.
+   */
+  valueProvider(field?: FiniteField): UnipotentValueProvider<ScalarPolynomial> {
+    if (!this.splitOnRoots) {
+      throw new RangeError(
+        'Value tables for coupled central-torus data require split root Frobenius',
+      );
+    }
+
+    return familyValueProvider(this.model, field?.q);
   }
 }
