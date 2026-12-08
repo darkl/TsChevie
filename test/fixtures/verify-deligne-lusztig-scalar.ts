@@ -38,16 +38,21 @@ interface ScalarParameter {
   readonly unipotentClass?: { readonly label: string; readonly characteristic: 0 | 2 };
 }
 
-let cases: readonly ScalarSymbolicCase[] | undefined;
+type ScalarTorusChart = 'quadratic' | 'quartic';
+const cases = new Map<ScalarTorusChart, readonly ScalarSymbolicCase[]>();
 
 /**
- * Read the complete positive-two-cycle row in both recorded characteristic branches.
- * Its native word is [0,1,0]; scalar multiplication changes theta, not the Green factor.
+ * Read a complete two-cycle row in both recorded characteristic branches.
+ * The positive cycle has word [0,1,0], and the negative cycle has word [0,1].
+ * Scalar multiplication changes theta, not the Green factor.
  * Existing source revision, integral frames and row/column conventions stay on the oracles.
  */
-export function scalarSymbolicCases(): readonly ScalarSymbolicCase[] {
-  if (cases !== undefined) {
-    return cases;
+export function scalarSymbolicCases(
+  chart: ScalarTorusChart = 'quadratic',
+): readonly ScalarSymbolicCase[] {
+  const previous = cases.get(chart);
+  if (previous !== undefined) {
+    return previous;
   }
   const odd = readFixture(
     'classical-sp.json',
@@ -58,6 +63,10 @@ export function scalarSymbolicCases(): readonly ScalarSymbolicCase[] {
     new URL('./oracles/classical-characteristic-two.json', import.meta.url),
   );
   const result: ScalarSymbolicCase[] = [];
+  let rowParameter = '[[2],[]]';
+  if (chart === 'quartic') {
+    rowParameter = '[[],[2]]';
+  }
   for (const c of [...odd.cases, ...even.cases]) {
     if (
       c.dimension !== 4 ||
@@ -68,9 +77,9 @@ export function scalarSymbolicCases(): readonly ScalarSymbolicCase[] {
     }
     let row: number;
     if ('rowBipartitions' in c) {
-      row = c.rowBipartitions.findIndex((pair) => JSON.stringify(pair) === '[[2],[]]');
+      row = c.rowBipartitions.findIndex((pair) => JSON.stringify(pair) === rowParameter);
     } else {
-      row = c.rowParameters.findIndex((pair) => JSON.stringify(pair) === '[[2],[]]');
+      row = c.rowParameters.findIndex((pair) => JSON.stringify(pair) === rowParameter);
     }
     assert(row >= 0);
     for (const [column, label] of c.columnNames.entries()) {
@@ -81,8 +90,9 @@ export function scalarSymbolicCases(): readonly ScalarSymbolicCase[] {
       result.push({ form: c.family, characteristic: c.characteristic, label, coefficient });
     }
   }
-  cases = Object.freeze(result);
-  return cases;
+  const frozen = Object.freeze(result);
+  cases.set(chart, frozen);
+  return frozen;
 }
 
 /** Declare the scalar relation a^2=mu before any field size, eigenvalue or theta is selected. */
