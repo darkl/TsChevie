@@ -101,6 +101,11 @@ export class TypeAUnipotentFamily extends RationalValueProvider implements Unipo
 
   /** Locate a split ordinary Weyl class by cycle lengths in the caller's oriented A-chain. */
   ordinaryGreenRow(word: readonly number[]): number {
+    if (this.metadataFrobenius === -1 && this.group.semisimpleRank > 1) {
+      throw new RangeError(
+        'Ordinary Green row lookup requires split root Frobenius on the return factor',
+      );
+    }
     const chain = typeAStandardLevi(this.group, []).chain;
     const permutation = Array.from({ length: chain.length + 1 }, (_, i) => i);
     for (const root of word) {

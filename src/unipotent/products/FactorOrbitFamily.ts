@@ -11,6 +11,7 @@ import type {
 } from '../UnipotentFamily.js';
 import { familyClassMetadata } from '../green/ClassProviders.js';
 import type { ExactICCSeriesData, ICCSeriesData } from '../green/ICCTypes.js';
+import { factorOrbitGreenRows, ordinaryProductGreenRow } from './FactorOrbitGreen.js';
 import { FactorOrbitGeometry } from './FactorOrbitGeometry.js';
 import { factorOrbitField } from './FactorOrbitSubstitution.js';
 import { ProductUnipotentFamily } from './ProductFamily.js';
@@ -57,7 +58,7 @@ export class FactorOrbitUnipotentFamily implements UnipotentFamily {
   constructor(
     group: RootDatum,
     characteristic: number,
-    coset: RootDatumCoset,
+    private readonly coset: RootDatumCoset,
     orbits: readonly DirectFactorOrbit[],
   ) {
     this.geometry = new FactorOrbitGeometry(orbits, characteristic, coset);
@@ -177,6 +178,21 @@ export class FactorOrbitUnipotentFamily implements UnipotentFamily {
     });
     this.metadataCache.set(key, result);
     return result;
+  }
+
+  /** Fold each ordinary word to its ordered return at q^d, using the existing tensor axis. */
+  ordinaryGreenRow(word: readonly number[], field: FiniteField): number {
+    const rows = factorOrbitGreenRows(
+      this.geometry.orbits,
+      this.geometry.returned,
+      this.coset,
+      word,
+      field,
+    );
+    return ordinaryProductGreenRow(
+      this.valueProvider(field),
+      rows.map((r) => r.row),
+    );
   }
 
   /** Formal q=1 stable series with full geometric product closure covers. */

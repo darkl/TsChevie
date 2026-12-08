@@ -30,6 +30,7 @@ import {
   productPhase,
 } from './ProductCombinatorics.js';
 import { factorOrbitField, factorOrbitPolynomial } from './FactorOrbitSubstitution.js';
+import { ordinaryProductGreenRow } from './FactorOrbitGreen.js';
 import { ProductValues } from './ProductValues.js';
 import { rootedProductParameters } from './RootedPartitions.js';
 
@@ -406,12 +407,7 @@ export class ProductUnipotentFamily implements UnipotentFamily {
         .map((root) => factor.rootIndices.indexOf(root));
       return familyOrdinaryGreenRow(this.factors[i], local, field);
     });
-    const rows = this.valueProvider(field).rowParameters('green').factorRows;
-    const row = rows?.findIndex((r) => r.every((v, i) => v === tuple[i]));
-    if (row === undefined || row < 0) {
-      throw new Error('A factor ordinary Green tuple must occur in the product row axis');
-    }
-    return row;
+    return ordinaryProductGreenRow(this.valueProvider(field), tuple);
   }
 
   /** Formal factorwise Springer and rational-class catalog, with immediate product closure covers. */

@@ -1,4 +1,4 @@
-import type { DirectFactorOrbit } from '../../../rootdata/DirectFactorOrbits.js';
+import { factorOrbitWord, type DirectFactorOrbit } from '../../../rootdata/DirectFactorOrbits.js';
 import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
 import type { LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
@@ -48,19 +48,7 @@ export function leviFactorOrbitPart<T extends LeviFactorData>(
   const selected = roots
     .filter((r) => orbit.rootIndices.includes(r))
     .map((r) => orbit.rootIndices.indexOf(r));
-  const returned: number[] = [];
-  for (let k = 0; k < orbit.extensionDegree; k++) {
-    for (const root of word) {
-      let transported = root;
-      if (coset !== undefined) {
-        transported = coset.frobeniusRoot(root, k);
-      }
-      const local = orbit.rootIndices.indexOf(transported);
-      if (local >= 0) {
-        returned.push(local);
-      }
-    }
-  }
+  const returned = factorOrbitWord(orbit, word, coset);
   const data = create(orbit.input, selected, returned);
   const degreeIndex = index(data);
   if (orbit.extensionDegree === 1) {

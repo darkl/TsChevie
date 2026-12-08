@@ -5,6 +5,12 @@ import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
 import { cartanmat } from '../../../coxeter/CartanFamilies.js';
 import type { Matrix } from '../../../algebra/Matrix.js';
+import {
+  adjointFactorOrbitGreenInput,
+  factorOrbitGreenRows,
+  type FactorOrbitGreenInput,
+} from '../../products/FactorOrbitGreen.js';
+import { productName } from '../../products/ProductCombinatorics.js';
 import type { FiniteField } from '../../FiniteField.js';
 import type { ICCSeriesData } from '../../green/ICCTypes.js';
 import type {
@@ -30,6 +36,8 @@ import {
 /** A permuted A1 pair supplies coupled inputs to the existing shared Green/ICC solver. */
 class TwistedD2UnipotentFamily extends ClassicalUnipotentFamily {
   readonly #rootedPartitions: RootedTypeAClassParameters;
+  readonly #datum: TwistedD2Datum;
+  #greenInput: FactorOrbitGreenInput | undefined;
   /** Keep the actual semisimple isogeny and full geometric component data for odd characteristic. */
   constructor(datum: TwistedD2Datum, characteristic: number) {
     if (characteristic === 2) {
@@ -89,6 +97,7 @@ class TwistedD2UnipotentFamily extends ClassicalUnipotentFamily {
         allowDisconnectedValues: true,
       },
     );
+    this.#datum = datum;
     this.#rootedPartitions = Object.freeze(
       geometric.map((_, i) =>
         Object.freeze(
@@ -101,6 +110,26 @@ class TwistedD2UnipotentFamily extends ClassicalUnipotentFamily {
         ),
       ),
     );
+  }
+
+  /** Classify the ordered factor return, retaining the native principal Green row labels and values. */
+  ordinaryGreenRow(word: readonly number[], field: FiniteField): number {
+    this.#greenInput ??= adjointFactorOrbitGreenInput(
+      this.#datum.group,
+      this.#datum.coset,
+      this.characteristic,
+    );
+    const input = this.#greenInput;
+    const tuple = factorOrbitGreenRows(input.orbits, input.returned, input.coset, word, field);
+    const name = productName(tuple.map((r) => r.name));
+    const names = this.familyData().series[0].rowNames;
+    const matches = names.flatMap((label, i) => (label === name ? [i] : []));
+    if (matches.length !== 1) {
+      throw new RangeError(
+        'The native principal Green axis must identify the return label uniquely',
+      );
+    }
+    return matches[0];
   }
 
   /** The two stable A1 pairs retain the original input-root embeddings. */

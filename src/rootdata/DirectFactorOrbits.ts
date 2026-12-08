@@ -108,3 +108,30 @@ export function directFactorOrbits(
   }
   return Object.freeze(result);
 }
+
+/**
+ * Fold a word to one representative factor: (wF)^d F^-d is the ordered
+ * product w(FwF^-1)... . For character-row actions the k-th simple reflection
+ * is transported by phi^-k. Preserve the order within and between passes;
+ * returned reflections can fail to commute even when their original factors do.
+ */
+export function factorOrbitWord(
+  orbit: DirectFactorOrbit,
+  word: readonly number[],
+  coset?: RootDatumCoset,
+): readonly number[] {
+  const returned: number[] = [];
+  for (let k = 0; k < orbit.extensionDegree; k++) {
+    for (const root of word) {
+      let transported = root;
+      if (coset !== undefined) {
+        transported = coset.frobeniusRoot(root, k);
+      }
+      const local = orbit.rootIndices.indexOf(transported);
+      if (local >= 0) {
+        returned.push(local);
+      }
+    }
+  }
+  return Object.freeze(returned);
+}

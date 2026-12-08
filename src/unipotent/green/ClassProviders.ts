@@ -167,12 +167,6 @@ export function familyOrdinaryGreenRow(
   if (word.some((i) => !Number.isSafeInteger(i) || i < 0 || i >= uc.group.semisimpleRank)) {
     throw new RangeError('An ordinary Green word must use the connected datum’s simple roots');
   }
-  if (
-    uc.coset !== undefined &&
-    !uc.coset.phi.slice(0, uc.group.semisimpleRank).every((image, i) => image === i)
-  ) {
-    throw new RangeError('Ordinary Green row lookup requires split root Frobenius');
-  }
   const family = providers.get(uc)!;
   if (family.ordinaryGreenRow === undefined) {
     throw new RangeError('Ordinary Green row lookup is unavailable for this family');
