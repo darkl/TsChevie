@@ -9767,6 +9767,73 @@ const schema1274: JsonSchema = {
     source: { optional: false, schema: schema1273 },
   },
 };
+const schema1275: JsonSchema = {
+  kind: 'record',
+  fields: {
+    character: { optional: false, schema: schema1 },
+    columnName: { optional: false, schema: schema3 },
+    componentIndex: { optional: false, schema: schema0 },
+    coordinates: { optional: false, schema: schema7 },
+    dimension: { optional: false, schema: schema0 },
+    expected: { optional: false, schema: schema7 },
+    family: { optional: false, schema: schema10 },
+    fieldSize: { optional: false, schema: schema0 },
+    green: { optional: false, schema: schema153 },
+    name: { optional: false, schema: schema3 },
+    negativeCycles: { optional: false, schema: schema1 },
+    partition: { optional: false, schema: schema1 },
+    positiveCycles: { optional: false, schema: schema1 },
+    theta: { optional: false, schema: schema7 },
+    torusFrobenius: { optional: false, schema: schema2 },
+    torusKind: { optional: false, schema: schema3 },
+    torusOrder: { optional: false, schema: schema3 },
+    torusWord: { optional: false, schema: schema1 },
+  },
+};
+const schema1276: JsonSchema = { kind: 'array', element: schema1275 };
+const schema1277: JsonSchema = {
+  kind: 'record',
+  fields: {
+    characters: { optional: false, schema: schema3 },
+    nonsplit: { optional: false, schema: schema3 },
+    split: { optional: false, schema: schema3 },
+  },
+};
+const schema1278: JsonSchema = { kind: 'literal', value: 'deligne-lusztig-symplectic-flags-v1' };
+const schema1279: JsonSchema = {
+  kind: 'literal',
+  value: 'independent-isotropic-flag-counts-and-rank-one-parabolic-averages',
+};
+const schema1280: JsonSchema = {
+  kind: 'record',
+  fields: {
+    scope: { optional: false, schema: schema3 },
+    sha256: { optional: false, schema: schema3 },
+    title: { optional: false, schema: schema3 },
+    url: { optional: false, schema: schema3 },
+  },
+};
+const schema1281: JsonSchema = { kind: 'array', element: schema1280 };
+const schema1282: JsonSchema = {
+  kind: 'record',
+  fields: {
+    generator: { optional: false, schema: schema3 },
+    kind: { optional: false, schema: schema1279 },
+    license: { optional: false, schema: schema3 },
+    licenseScope: { optional: false, schema: schema3 },
+    references: { optional: false, schema: schema1281 },
+  },
+};
+const schema1283: JsonSchema = {
+  kind: 'record',
+  fields: {
+    cases: { optional: false, schema: schema1276 },
+    conventions: { optional: false, schema: schema3 },
+    derivation: { optional: false, schema: schema1277 },
+    schema: { optional: false, schema: schema1278 },
+    source: { optional: false, schema: schema1282 },
+  },
+};
 export const oracleFixtureSchemas: Readonly<Record<keyof OracleFixtureMap, JsonSchema>> = {
   'classical-bc-extensions.json': schema43,
   'classical-bc-higher.json': schema60,
@@ -9881,4 +9948,5 @@ export const oracleFixtureSchemas: Readonly<Record<keyof OracleFixtureMap, JsonS
   'value-central-torus-green.json': schema1259,
   'value-deligne-lusztig-cycles.json': schema1267,
   'value-deligne-lusztig-mixed.json': schema1274,
+  'value-deligne-lusztig-sp.json': schema1283,
 };

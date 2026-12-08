@@ -12077,6 +12077,39 @@ export type ValueDeligneLusztigMixedFixture = {
     result: string;
   };
 };
+
+export type ValueDeligneLusztigSpFixture = {
+  cases: Array<{
+    character: Array<number>;
+    columnName: string;
+    componentIndex: number;
+    coordinates: Array<string>;
+    dimension: number;
+    expected: Array<string>;
+    family: 'sp';
+    fieldSize: number;
+    green: Array<[number, Array<string>]>;
+    name: string;
+    negativeCycles: Array<number>;
+    partition: Array<number>;
+    positiveCycles: Array<number>;
+    theta: Array<string>;
+    torusFrobenius: Array<Array<number>>;
+    torusKind: string;
+    torusOrder: string;
+    torusWord: Array<number>;
+  }>;
+  conventions: string;
+  derivation: { characters: string; nonsplit: string; split: string };
+  schema: 'deligne-lusztig-symplectic-flags-v1';
+  source: {
+    generator: string;
+    kind: 'independent-isotropic-flag-counts-and-rank-one-parabolic-averages';
+    license: string;
+    licenseScope: string;
+    references: Array<{ scope: string; sha256: string; title: string; url: string }>;
+  };
+};
 export interface OracleFixtureMap {
   'classical-bc-extensions.json': ClassicalBcExtensionsFixture;
   'classical-bc-higher.json': ClassicalBcHigherFixture;
@@ -12191,4 +12224,5 @@ export interface OracleFixtureMap {
   'value-central-torus-green.json': ValueCentralTorusGreenFixture;
   'value-deligne-lusztig-cycles.json': ValueDeligneLusztigCyclesFixture;
   'value-deligne-lusztig-mixed.json': ValueDeligneLusztigMixedFixture;
+  'value-deligne-lusztig-sp.json': ValueDeligneLusztigSpFixture;
 }

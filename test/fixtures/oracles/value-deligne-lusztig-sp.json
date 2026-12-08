@@ -1,0 +1,2963 @@
+{
+  "schema": "deligne-lusztig-symplectic-flags-v1",
+  "source": {
+    "kind": "independent-isotropic-flag-counts-and-rank-one-parabolic-averages",
+    "license": "MIT",
+    "licenseScope": "Original mathematical derivations and fixture data",
+    "generator": "scripts/generate-deligne-lusztig-sp-fixtures.ts",
+    "references": [
+      {
+        "title": "Ian Hogan, The Brauer Complex and Decomposition Numbers of Symplectic Groups (2017)",
+        "url": "https://etd.ohiolink.edu/acprod/odb_etd/ws/send_file/send?accession=kent1489766963453771&disposition=inline",
+        "sha256": "0dd7ef6b7f4f2c73f12f35908b99b35520d1f4140f1cec87244619a42d8775d4",
+        "scope": "Tables 2 and 4, printed pages 10-11: H3 is split; H5 is a signed one-cycle plus a positive one-cycle; H2 is a positive two-cycle. Table 4 uses positive degrees, so H2 and H5 equal minus the signed Deligne-Lusztig character used here."
+      }
+    ]
+  },
+  "derivation": {
+    "split": "For a symplectic transvection u=I+v*phi in dimension 2n, a stable Lagrangian P contains v. Such P are the Lagrangians in v-perp/v, counted by product(i=1..n-1)(q^i+1). The restriction of u to P is the identity; complete flags in P are counted by product(i=1..n)(1+q+...+q^(i-1)). Thus n=2 gives (q+1)^2. Multiplying u by -I fixes exactly the same subspaces.",
+    "nonsplit": "In dimension four, fixed isotropic lines number q^2+q+1, and fixed Lagrangians number q+1. For each rank-one standard parabolic P_s, Ind_P_s^G(1)=(R_1+R_s)/2. Hence the long reflection gives R_s(u)=q^2+1, and the short reflection gives R_s(u)=1-q^2. These are direct partial-flag expectations, not values imported from a Green or ordinary character table.",
+    "characters": "For a central semisimple point there is one torus match and one component transport of weight one. Therefore R_T(theta)(z*u)=theta(z)*Q_T(u). The natural first weight has theta(-I)=-1 in every odd field."
+  },
+  "conventions": "Split native Sp(2n), with the long simple root 2*e0 first and subsequent roots e_i-e_(i-1). Coordinates are phases in the natural cocharacter basis. All-zero phases give I; all halves give -I. Both rational transvection components retain their distinct C2 labels (11) and (2). Green data use sorted [sqrt(q) exponent, coefficient in basis (1)] tuples, omitting zero coefficients. Values and theta are exact basis-(1) vectors. No production mathematical module is imported by the generator.",
+  "cases": [
+    {
+      "name": "Sp4-3-center0-component0-split-theta0",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "0",
+        "0"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 0,
+      "columnName": "211(11)",
+      "torusKind": "split",
+      "torusWord": [],
+      "torusFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "positiveCycles": [
+        1,
+        1
+      ],
+      "negativeCycles": [],
+      "torusOrder": "4",
+      "character": [
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          2,
+          [
+            "2"
+          ]
+        ],
+        [
+          4,
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": [
+        "16"
+      ]
+    },
+    {
+      "name": "Sp4-3-center0-component1-split-theta0",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "0",
+        "0"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 1,
+      "columnName": "211(2)",
+      "torusKind": "split",
+      "torusWord": [],
+      "torusFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "positiveCycles": [
+        1,
+        1
+      ],
+      "negativeCycles": [],
+      "torusOrder": "4",
+      "character": [
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          2,
+          [
+            "2"
+          ]
+        ],
+        [
+          4,
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": [
+        "16"
+      ]
+    },
+    {
+      "name": "Sp4-3-center1-component0-split-theta0",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "1/2",
+        "1/2"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 0,
+      "columnName": "211(11)",
+      "torusKind": "split",
+      "torusWord": [],
+      "torusFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "positiveCycles": [
+        1,
+        1
+      ],
+      "negativeCycles": [],
+      "torusOrder": "4",
+      "character": [
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          2,
+          [
+            "2"
+          ]
+        ],
+        [
+          4,
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": [
+        "16"
+      ]
+    },
+    {
+      "name": "Sp4-3-center1-component0-split-theta1",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "1/2",
+        "1/2"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 0,
+      "columnName": "211(11)",
+      "torusKind": "split",
+      "torusWord": [],
+      "torusFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "positiveCycles": [
+        1,
+        1
+      ],
+      "negativeCycles": [],
+      "torusOrder": "4",
+      "character": [
+        1,
+        0
+      ],
+      "theta": [
+        "-1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          2,
+          [
+            "2"
+          ]
+        ],
+        [
+          4,
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": [
+        "-16"
+      ]
+    },
+    {
+      "name": "Sp4-3-center1-component1-split-theta0",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "1/2",
+        "1/2"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 1,
+      "columnName": "211(2)",
+      "torusKind": "split",
+      "torusWord": [],
+      "torusFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "positiveCycles": [
+        1,
+        1
+      ],
+      "negativeCycles": [],
+      "torusOrder": "4",
+      "character": [
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          2,
+          [
+            "2"
+          ]
+        ],
+        [
+          4,
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": [
+        "16"
+      ]
+    },
+    {
+      "name": "Sp4-3-center1-component1-split-theta1",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "1/2",
+        "1/2"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 1,
+      "columnName": "211(2)",
+      "torusKind": "split",
+      "torusWord": [],
+      "torusFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "positiveCycles": [
+        1,
+        1
+      ],
+      "negativeCycles": [],
+      "torusOrder": "4",
+      "character": [
+        1,
+        0
+      ],
+      "theta": [
+        "-1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          2,
+          [
+            "2"
+          ]
+        ],
+        [
+          4,
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": [
+        "-16"
+      ]
+    },
+    {
+      "name": "Sp4-3-center0-component0-line-parabolic-theta0",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "0",
+        "0"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 0,
+      "columnName": "211(11)",
+      "torusKind": "line-parabolic",
+      "torusWord": [
+        0
+      ],
+      "torusFrobenius": [
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "positiveCycles": [
+        1
+      ],
+      "negativeCycles": [
+        1
+      ],
+      "torusOrder": "8",
+      "character": [
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          4,
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": [
+        "10"
+      ]
+    },
+    {
+      "name": "Sp4-3-center0-component1-line-parabolic-theta0",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "0",
+        "0"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 1,
+      "columnName": "211(2)",
+      "torusKind": "line-parabolic",
+      "torusWord": [
+        0
+      ],
+      "torusFrobenius": [
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "positiveCycles": [
+        1
+      ],
+      "negativeCycles": [
+        1
+      ],
+      "torusOrder": "8",
+      "character": [
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          4,
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": [
+        "10"
+      ]
+    },
+    {
+      "name": "Sp4-3-center1-component0-line-parabolic-theta0",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "1/2",
+        "1/2"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 0,
+      "columnName": "211(11)",
+      "torusKind": "line-parabolic",
+      "torusWord": [
+        0
+      ],
+      "torusFrobenius": [
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "positiveCycles": [
+        1
+      ],
+      "negativeCycles": [
+        1
+      ],
+      "torusOrder": "8",
+      "character": [
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          4,
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": [
+        "10"
+      ]
+    },
+    {
+      "name": "Sp4-3-center1-component0-line-parabolic-theta1",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "1/2",
+        "1/2"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 0,
+      "columnName": "211(11)",
+      "torusKind": "line-parabolic",
+      "torusWord": [
+        0
+      ],
+      "torusFrobenius": [
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "positiveCycles": [
+        1
+      ],
+      "negativeCycles": [
+        1
+      ],
+      "torusOrder": "8",
+      "character": [
+        1,
+        0
+      ],
+      "theta": [
+        "-1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          4,
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": [
+        "-10"
+      ]
+    },
+    {
+      "name": "Sp4-3-center1-component1-line-parabolic-theta0",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "1/2",
+        "1/2"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 1,
+      "columnName": "211(2)",
+      "torusKind": "line-parabolic",
+      "torusWord": [
+        0
+      ],
+      "torusFrobenius": [
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "positiveCycles": [
+        1
+      ],
+      "negativeCycles": [
+        1
+      ],
+      "torusOrder": "8",
+      "character": [
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          4,
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": [
+        "10"
+      ]
+    },
+    {
+      "name": "Sp4-3-center1-component1-line-parabolic-theta1",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "1/2",
+        "1/2"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 1,
+      "columnName": "211(2)",
+      "torusKind": "line-parabolic",
+      "torusWord": [
+        0
+      ],
+      "torusFrobenius": [
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "positiveCycles": [
+        1
+      ],
+      "negativeCycles": [
+        1
+      ],
+      "torusOrder": "8",
+      "character": [
+        1,
+        0
+      ],
+      "theta": [
+        "-1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          4,
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": [
+        "-10"
+      ]
+    },
+    {
+      "name": "Sp4-3-center0-component0-lagrangian-parabolic-theta0",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "0",
+        "0"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 0,
+      "columnName": "211(11)",
+      "torusKind": "lagrangian-parabolic",
+      "torusWord": [
+        1
+      ],
+      "torusFrobenius": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "positiveCycles": [
+        2
+      ],
+      "negativeCycles": [],
+      "torusOrder": "8",
+      "character": [
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          4,
+          [
+            "-1"
+          ]
+        ]
+      ],
+      "expected": [
+        "-8"
+      ]
+    },
+    {
+      "name": "Sp4-3-center0-component1-lagrangian-parabolic-theta0",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "0",
+        "0"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 1,
+      "columnName": "211(2)",
+      "torusKind": "lagrangian-parabolic",
+      "torusWord": [
+        1
+      ],
+      "torusFrobenius": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "positiveCycles": [
+        2
+      ],
+      "negativeCycles": [],
+      "torusOrder": "8",
+      "character": [
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          4,
+          [
+            "-1"
+          ]
+        ]
+      ],
+      "expected": [
+        "-8"
+      ]
+    },
+    {
+      "name": "Sp4-3-center1-component0-lagrangian-parabolic-theta0",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "1/2",
+        "1/2"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 0,
+      "columnName": "211(11)",
+      "torusKind": "lagrangian-parabolic",
+      "torusWord": [
+        1
+      ],
+      "torusFrobenius": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "positiveCycles": [
+        2
+      ],
+      "negativeCycles": [],
+      "torusOrder": "8",
+      "character": [
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          4,
+          [
+            "-1"
+          ]
+        ]
+      ],
+      "expected": [
+        "-8"
+      ]
+    },
+    {
+      "name": "Sp4-3-center1-component0-lagrangian-parabolic-theta1",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "1/2",
+        "1/2"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 0,
+      "columnName": "211(11)",
+      "torusKind": "lagrangian-parabolic",
+      "torusWord": [
+        1
+      ],
+      "torusFrobenius": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "positiveCycles": [
+        2
+      ],
+      "negativeCycles": [],
+      "torusOrder": "8",
+      "character": [
+        1,
+        0
+      ],
+      "theta": [
+        "-1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          4,
+          [
+            "-1"
+          ]
+        ]
+      ],
+      "expected": [
+        "8"
+      ]
+    },
+    {
+      "name": "Sp4-3-center1-component1-lagrangian-parabolic-theta0",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "1/2",
+        "1/2"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 1,
+      "columnName": "211(2)",
+      "torusKind": "lagrangian-parabolic",
+      "torusWord": [
+        1
+      ],
+      "torusFrobenius": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "positiveCycles": [
+        2
+      ],
+      "negativeCycles": [],
+      "torusOrder": "8",
+      "character": [
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          4,
+          [
+            "-1"
+          ]
+        ]
+      ],
+      "expected": [
+        "-8"
+      ]
+    },
+    {
+      "name": "Sp4-3-center1-component1-lagrangian-parabolic-theta1",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "1/2",
+        "1/2"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 1,
+      "columnName": "211(2)",
+      "torusKind": "lagrangian-parabolic",
+      "torusWord": [
+        1
+      ],
+      "torusFrobenius": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "positiveCycles": [
+        2
+      ],
+      "negativeCycles": [],
+      "torusOrder": "8",
+      "character": [
+        1,
+        0
+      ],
+      "theta": [
+        "-1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          4,
+          [
+            "-1"
+          ]
+        ]
+      ],
+      "expected": [
+        "8"
+      ]
+    },
+    {
+      "name": "Sp4-5-center0-component0-split-theta0",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 5,
+      "coordinates": [
+        "0",
+        "0"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 0,
+      "columnName": "211(11)",
+      "torusKind": "split",
+      "torusWord": [],
+      "torusFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "positiveCycles": [
+        1,
+        1
+      ],
+      "negativeCycles": [],
+      "torusOrder": "16",
+      "character": [
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          2,
+          [
+            "2"
+          ]
+        ],
+        [
+          4,
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": [
+        "36"
+      ]
+    },
+    {
+      "name": "Sp4-5-center0-component1-split-theta0",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 5,
+      "coordinates": [
+        "0",
+        "0"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 1,
+      "columnName": "211(2)",
+      "torusKind": "split",
+      "torusWord": [],
+      "torusFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "positiveCycles": [
+        1,
+        1
+      ],
+      "negativeCycles": [],
+      "torusOrder": "16",
+      "character": [
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          2,
+          [
+            "2"
+          ]
+        ],
+        [
+          4,
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": [
+        "36"
+      ]
+    },
+    {
+      "name": "Sp4-5-center1-component0-split-theta0",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 5,
+      "coordinates": [
+        "1/2",
+        "1/2"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 0,
+      "columnName": "211(11)",
+      "torusKind": "split",
+      "torusWord": [],
+      "torusFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "positiveCycles": [
+        1,
+        1
+      ],
+      "negativeCycles": [],
+      "torusOrder": "16",
+      "character": [
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          2,
+          [
+            "2"
+          ]
+        ],
+        [
+          4,
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": [
+        "36"
+      ]
+    },
+    {
+      "name": "Sp4-5-center1-component1-split-theta0",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 5,
+      "coordinates": [
+        "1/2",
+        "1/2"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 1,
+      "columnName": "211(2)",
+      "torusKind": "split",
+      "torusWord": [],
+      "torusFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "positiveCycles": [
+        1,
+        1
+      ],
+      "negativeCycles": [],
+      "torusOrder": "16",
+      "character": [
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          2,
+          [
+            "2"
+          ]
+        ],
+        [
+          4,
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": [
+        "36"
+      ]
+    },
+    {
+      "name": "Sp4-5-center0-component0-line-parabolic-theta0",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 5,
+      "coordinates": [
+        "0",
+        "0"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 0,
+      "columnName": "211(11)",
+      "torusKind": "line-parabolic",
+      "torusWord": [
+        0
+      ],
+      "torusFrobenius": [
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "positiveCycles": [
+        1
+      ],
+      "negativeCycles": [
+        1
+      ],
+      "torusOrder": "24",
+      "character": [
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          4,
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": [
+        "26"
+      ]
+    },
+    {
+      "name": "Sp4-5-center0-component1-line-parabolic-theta0",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 5,
+      "coordinates": [
+        "0",
+        "0"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 1,
+      "columnName": "211(2)",
+      "torusKind": "line-parabolic",
+      "torusWord": [
+        0
+      ],
+      "torusFrobenius": [
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "positiveCycles": [
+        1
+      ],
+      "negativeCycles": [
+        1
+      ],
+      "torusOrder": "24",
+      "character": [
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          4,
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": [
+        "26"
+      ]
+    },
+    {
+      "name": "Sp4-5-center1-component0-line-parabolic-theta0",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 5,
+      "coordinates": [
+        "1/2",
+        "1/2"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 0,
+      "columnName": "211(11)",
+      "torusKind": "line-parabolic",
+      "torusWord": [
+        0
+      ],
+      "torusFrobenius": [
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "positiveCycles": [
+        1
+      ],
+      "negativeCycles": [
+        1
+      ],
+      "torusOrder": "24",
+      "character": [
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          4,
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": [
+        "26"
+      ]
+    },
+    {
+      "name": "Sp4-5-center1-component1-line-parabolic-theta0",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 5,
+      "coordinates": [
+        "1/2",
+        "1/2"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 1,
+      "columnName": "211(2)",
+      "torusKind": "line-parabolic",
+      "torusWord": [
+        0
+      ],
+      "torusFrobenius": [
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "positiveCycles": [
+        1
+      ],
+      "negativeCycles": [
+        1
+      ],
+      "torusOrder": "24",
+      "character": [
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          4,
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": [
+        "26"
+      ]
+    },
+    {
+      "name": "Sp4-5-center0-component0-lagrangian-parabolic-theta0",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 5,
+      "coordinates": [
+        "0",
+        "0"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 0,
+      "columnName": "211(11)",
+      "torusKind": "lagrangian-parabolic",
+      "torusWord": [
+        1
+      ],
+      "torusFrobenius": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "positiveCycles": [
+        2
+      ],
+      "negativeCycles": [],
+      "torusOrder": "24",
+      "character": [
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          4,
+          [
+            "-1"
+          ]
+        ]
+      ],
+      "expected": [
+        "-24"
+      ]
+    },
+    {
+      "name": "Sp4-5-center0-component1-lagrangian-parabolic-theta0",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 5,
+      "coordinates": [
+        "0",
+        "0"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 1,
+      "columnName": "211(2)",
+      "torusKind": "lagrangian-parabolic",
+      "torusWord": [
+        1
+      ],
+      "torusFrobenius": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "positiveCycles": [
+        2
+      ],
+      "negativeCycles": [],
+      "torusOrder": "24",
+      "character": [
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          4,
+          [
+            "-1"
+          ]
+        ]
+      ],
+      "expected": [
+        "-24"
+      ]
+    },
+    {
+      "name": "Sp4-5-center1-component0-lagrangian-parabolic-theta0",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 5,
+      "coordinates": [
+        "1/2",
+        "1/2"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 0,
+      "columnName": "211(11)",
+      "torusKind": "lagrangian-parabolic",
+      "torusWord": [
+        1
+      ],
+      "torusFrobenius": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "positiveCycles": [
+        2
+      ],
+      "negativeCycles": [],
+      "torusOrder": "24",
+      "character": [
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          4,
+          [
+            "-1"
+          ]
+        ]
+      ],
+      "expected": [
+        "-24"
+      ]
+    },
+    {
+      "name": "Sp4-5-center1-component1-lagrangian-parabolic-theta0",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 5,
+      "coordinates": [
+        "1/2",
+        "1/2"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 1,
+      "columnName": "211(2)",
+      "torusKind": "lagrangian-parabolic",
+      "torusWord": [
+        1
+      ],
+      "torusFrobenius": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "positiveCycles": [
+        2
+      ],
+      "negativeCycles": [],
+      "torusOrder": "24",
+      "character": [
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          4,
+          [
+            "-1"
+          ]
+        ]
+      ],
+      "expected": [
+        "-24"
+      ]
+    },
+    {
+      "name": "Sp4-9-center0-component0-split-theta0",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 9,
+      "coordinates": [
+        "0",
+        "0"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 0,
+      "columnName": "211(11)",
+      "torusKind": "split",
+      "torusWord": [],
+      "torusFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "positiveCycles": [
+        1,
+        1
+      ],
+      "negativeCycles": [],
+      "torusOrder": "64",
+      "character": [
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          2,
+          [
+            "2"
+          ]
+        ],
+        [
+          4,
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": [
+        "100"
+      ]
+    },
+    {
+      "name": "Sp4-9-center0-component1-split-theta0",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 9,
+      "coordinates": [
+        "0",
+        "0"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 1,
+      "columnName": "211(2)",
+      "torusKind": "split",
+      "torusWord": [],
+      "torusFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "positiveCycles": [
+        1,
+        1
+      ],
+      "negativeCycles": [],
+      "torusOrder": "64",
+      "character": [
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          2,
+          [
+            "2"
+          ]
+        ],
+        [
+          4,
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": [
+        "100"
+      ]
+    },
+    {
+      "name": "Sp4-9-center1-component0-split-theta0",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 9,
+      "coordinates": [
+        "1/2",
+        "1/2"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 0,
+      "columnName": "211(11)",
+      "torusKind": "split",
+      "torusWord": [],
+      "torusFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "positiveCycles": [
+        1,
+        1
+      ],
+      "negativeCycles": [],
+      "torusOrder": "64",
+      "character": [
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          2,
+          [
+            "2"
+          ]
+        ],
+        [
+          4,
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": [
+        "100"
+      ]
+    },
+    {
+      "name": "Sp4-9-center1-component1-split-theta0",
+      "family": "sp",
+      "dimension": 4,
+      "fieldSize": 9,
+      "coordinates": [
+        "1/2",
+        "1/2"
+      ],
+      "partition": [
+        2,
+        1,
+        1
+      ],
+      "componentIndex": 1,
+      "columnName": "211(2)",
+      "torusKind": "split",
+      "torusWord": [],
+      "torusFrobenius": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "positiveCycles": [
+        1,
+        1
+      ],
+      "negativeCycles": [],
+      "torusOrder": "64",
+      "character": [
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          2,
+          [
+            "2"
+          ]
+        ],
+        [
+          4,
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": [
+        "100"
+      ]
+    },
+    {
+      "name": "Sp6-3-center0-component0-split-theta0",
+      "family": "sp",
+      "dimension": 6,
+      "fieldSize": 3,
+      "coordinates": [
+        "0",
+        "0",
+        "0"
+      ],
+      "partition": [
+        2,
+        1,
+        1,
+        1,
+        1
+      ],
+      "componentIndex": 0,
+      "columnName": "21111(11)",
+      "torusKind": "split",
+      "torusWord": [],
+      "torusFrobenius": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "positiveCycles": [
+        1,
+        1,
+        1
+      ],
+      "negativeCycles": [],
+      "torusOrder": "8",
+      "character": [
+        0,
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          2,
+          [
+            "3"
+          ]
+        ],
+        [
+          4,
+          [
+            "5"
+          ]
+        ],
+        [
+          6,
+          [
+            "6"
+          ]
+        ],
+        [
+          8,
+          [
+            "5"
+          ]
+        ],
+        [
+          10,
+          [
+            "3"
+          ]
+        ],
+        [
+          12,
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": [
+        "2080"
+      ]
+    },
+    {
+      "name": "Sp6-3-center0-component1-split-theta0",
+      "family": "sp",
+      "dimension": 6,
+      "fieldSize": 3,
+      "coordinates": [
+        "0",
+        "0",
+        "0"
+      ],
+      "partition": [
+        2,
+        1,
+        1,
+        1,
+        1
+      ],
+      "componentIndex": 1,
+      "columnName": "21111(2)",
+      "torusKind": "split",
+      "torusWord": [],
+      "torusFrobenius": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "positiveCycles": [
+        1,
+        1,
+        1
+      ],
+      "negativeCycles": [],
+      "torusOrder": "8",
+      "character": [
+        0,
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          2,
+          [
+            "3"
+          ]
+        ],
+        [
+          4,
+          [
+            "5"
+          ]
+        ],
+        [
+          6,
+          [
+            "6"
+          ]
+        ],
+        [
+          8,
+          [
+            "5"
+          ]
+        ],
+        [
+          10,
+          [
+            "3"
+          ]
+        ],
+        [
+          12,
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": [
+        "2080"
+      ]
+    },
+    {
+      "name": "Sp6-3-center1-component0-split-theta0",
+      "family": "sp",
+      "dimension": 6,
+      "fieldSize": 3,
+      "coordinates": [
+        "1/2",
+        "1/2",
+        "1/2"
+      ],
+      "partition": [
+        2,
+        1,
+        1,
+        1,
+        1
+      ],
+      "componentIndex": 0,
+      "columnName": "21111(11)",
+      "torusKind": "split",
+      "torusWord": [],
+      "torusFrobenius": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "positiveCycles": [
+        1,
+        1,
+        1
+      ],
+      "negativeCycles": [],
+      "torusOrder": "8",
+      "character": [
+        0,
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          2,
+          [
+            "3"
+          ]
+        ],
+        [
+          4,
+          [
+            "5"
+          ]
+        ],
+        [
+          6,
+          [
+            "6"
+          ]
+        ],
+        [
+          8,
+          [
+            "5"
+          ]
+        ],
+        [
+          10,
+          [
+            "3"
+          ]
+        ],
+        [
+          12,
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": [
+        "2080"
+      ]
+    },
+    {
+      "name": "Sp6-3-center1-component1-split-theta0",
+      "family": "sp",
+      "dimension": 6,
+      "fieldSize": 3,
+      "coordinates": [
+        "1/2",
+        "1/2",
+        "1/2"
+      ],
+      "partition": [
+        2,
+        1,
+        1,
+        1,
+        1
+      ],
+      "componentIndex": 1,
+      "columnName": "21111(2)",
+      "torusKind": "split",
+      "torusWord": [],
+      "torusFrobenius": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "positiveCycles": [
+        1,
+        1,
+        1
+      ],
+      "negativeCycles": [],
+      "torusOrder": "8",
+      "character": [
+        0,
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          2,
+          [
+            "3"
+          ]
+        ],
+        [
+          4,
+          [
+            "5"
+          ]
+        ],
+        [
+          6,
+          [
+            "6"
+          ]
+        ],
+        [
+          8,
+          [
+            "5"
+          ]
+        ],
+        [
+          10,
+          [
+            "3"
+          ]
+        ],
+        [
+          12,
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": [
+        "2080"
+      ]
+    },
+    {
+      "name": "Sp6-5-center0-component0-split-theta0",
+      "family": "sp",
+      "dimension": 6,
+      "fieldSize": 5,
+      "coordinates": [
+        "0",
+        "0",
+        "0"
+      ],
+      "partition": [
+        2,
+        1,
+        1,
+        1,
+        1
+      ],
+      "componentIndex": 0,
+      "columnName": "21111(11)",
+      "torusKind": "split",
+      "torusWord": [],
+      "torusFrobenius": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "positiveCycles": [
+        1,
+        1,
+        1
+      ],
+      "negativeCycles": [],
+      "torusOrder": "64",
+      "character": [
+        0,
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          2,
+          [
+            "3"
+          ]
+        ],
+        [
+          4,
+          [
+            "5"
+          ]
+        ],
+        [
+          6,
+          [
+            "6"
+          ]
+        ],
+        [
+          8,
+          [
+            "5"
+          ]
+        ],
+        [
+          10,
+          [
+            "3"
+          ]
+        ],
+        [
+          12,
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": [
+        "29016"
+      ]
+    },
+    {
+      "name": "Sp6-5-center0-component1-split-theta0",
+      "family": "sp",
+      "dimension": 6,
+      "fieldSize": 5,
+      "coordinates": [
+        "0",
+        "0",
+        "0"
+      ],
+      "partition": [
+        2,
+        1,
+        1,
+        1,
+        1
+      ],
+      "componentIndex": 1,
+      "columnName": "21111(2)",
+      "torusKind": "split",
+      "torusWord": [],
+      "torusFrobenius": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "positiveCycles": [
+        1,
+        1,
+        1
+      ],
+      "negativeCycles": [],
+      "torusOrder": "64",
+      "character": [
+        0,
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          2,
+          [
+            "3"
+          ]
+        ],
+        [
+          4,
+          [
+            "5"
+          ]
+        ],
+        [
+          6,
+          [
+            "6"
+          ]
+        ],
+        [
+          8,
+          [
+            "5"
+          ]
+        ],
+        [
+          10,
+          [
+            "3"
+          ]
+        ],
+        [
+          12,
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": [
+        "29016"
+      ]
+    },
+    {
+      "name": "Sp6-5-center1-component0-split-theta0",
+      "family": "sp",
+      "dimension": 6,
+      "fieldSize": 5,
+      "coordinates": [
+        "1/2",
+        "1/2",
+        "1/2"
+      ],
+      "partition": [
+        2,
+        1,
+        1,
+        1,
+        1
+      ],
+      "componentIndex": 0,
+      "columnName": "21111(11)",
+      "torusKind": "split",
+      "torusWord": [],
+      "torusFrobenius": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "positiveCycles": [
+        1,
+        1,
+        1
+      ],
+      "negativeCycles": [],
+      "torusOrder": "64",
+      "character": [
+        0,
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          2,
+          [
+            "3"
+          ]
+        ],
+        [
+          4,
+          [
+            "5"
+          ]
+        ],
+        [
+          6,
+          [
+            "6"
+          ]
+        ],
+        [
+          8,
+          [
+            "5"
+          ]
+        ],
+        [
+          10,
+          [
+            "3"
+          ]
+        ],
+        [
+          12,
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": [
+        "29016"
+      ]
+    },
+    {
+      "name": "Sp6-5-center1-component1-split-theta0",
+      "family": "sp",
+      "dimension": 6,
+      "fieldSize": 5,
+      "coordinates": [
+        "1/2",
+        "1/2",
+        "1/2"
+      ],
+      "partition": [
+        2,
+        1,
+        1,
+        1,
+        1
+      ],
+      "componentIndex": 1,
+      "columnName": "21111(2)",
+      "torusKind": "split",
+      "torusWord": [],
+      "torusFrobenius": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "positiveCycles": [
+        1,
+        1,
+        1
+      ],
+      "negativeCycles": [],
+      "torusOrder": "64",
+      "character": [
+        0,
+        0,
+        0
+      ],
+      "theta": [
+        "1"
+      ],
+      "green": [
+        [
+          0,
+          [
+            "1"
+          ]
+        ],
+        [
+          2,
+          [
+            "3"
+          ]
+        ],
+        [
+          4,
+          [
+            "5"
+          ]
+        ],
+        [
+          6,
+          [
+            "6"
+          ]
+        ],
+        [
+          8,
+          [
+            "5"
+          ]
+        ],
+        [
+          10,
+          [
+            "3"
+          ]
+        ],
+        [
+          12,
+          [
+            "1"
+          ]
+        ]
+      ],
+      "expected": [
+        "29016"
+      ]
+    }
+  ]
+}
