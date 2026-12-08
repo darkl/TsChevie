@@ -26,6 +26,26 @@ interface SymplecticQuadraticParameter {
   readonly multiplier?: SymbolicElement;
 }
 
+/** Quartic torus data retain their intermediate norm even on shorter Frobenius orbits. */
+interface SymplecticQuarticParameter {
+  readonly kind: 'symplectic';
+  readonly stratum: 'quartic';
+  /** Nonzero a in F_(q^4) with the prescribed intermediate norm N_(4/2)(a)=multiplier. */
+  readonly element: SymbolicElement;
+  /** A base-field multiplier; omission means one, as required in Sp4. */
+  readonly multiplier?: SymbolicElement;
+}
+
+/** Scalar class selection, common to the supported quadratic and quartic torus charts. */
+interface SymplecticScalarSelection {
+  /** a^2=mu and F(a)=a; the connected centralizer is the ambient group. */
+  readonly relation: 'scalar';
+  /** Omission selects the identity unipotent class in every characteristic. */
+  readonly unipotentClass?: SymbolicUnipotentClass;
+  /** Named nonidentity rational classes use unipotentClass. */
+  readonly unipotent?: 'identity';
+}
+
 /** Supported C2 strata, with variables supplied as shared constrained symbolic elements. */
 export type SymplecticExpressionParameter =
   | {
@@ -45,23 +65,18 @@ export type SymplecticExpressionParameter =
       /** Regular unipotence is available in each verified nontrivial centralizer. */
       readonly unipotent?: 'identity' | 'regular';
     })
-  | (SymplecticQuadraticParameter & {
-      /** The scalar relation a^2=mu with a in F_q; the connected centralizer is the ambient group. */
-      readonly relation: 'scalar';
-      /** Omission selects the identity unipotent class in every characteristic. */
-      readonly unipotentClass?: SymbolicUnipotentClass;
-      /** Named nonidentity rational classes use unipotentClass. */
-      readonly unipotent?: 'identity';
+  | (SymplecticQuadraticParameter & SymplecticScalarSelection)
+  | (SymplecticQuarticParameter & {
+      /** Omission selects four pairwise-distinct Frobenius conjugates. */
+      readonly relation?: undefined;
     })
-  | {
-      readonly kind: 'symplectic';
-      /** Regular quartic semisimple data, with four pairwise-distinct Frobenius conjugates. */
-      readonly stratum: 'quartic';
-      /** Nonzero a in F_(q^4) with the prescribed intermediate norm N_(4/2)(a)=multiplier. */
-      readonly element: SymbolicElement;
-      /** A base-field multiplier; omission means one, as required in Sp4. */
-      readonly multiplier?: SymbolicElement;
-    }
+  | (SymplecticQuarticParameter & SymplecticScalarSelection)
+  | (SymplecticQuarticParameter & {
+      /** In odd characteristic impose a^2=mu and F(a)=-a with a outside F_q. */
+      readonly relation: 'square-multiplier';
+      /** The exchanged rank-one factors support identity or regular unipotence. */
+      readonly unipotent?: 'identity' | 'regular';
+    })
   | { readonly kind: 'symplectic'; readonly stratum: 'mixed-involution' };
 
 /**

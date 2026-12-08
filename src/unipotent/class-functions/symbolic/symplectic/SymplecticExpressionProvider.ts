@@ -35,7 +35,7 @@ function normalizedParameter(
     return Object.freeze({ ...parameter, ...extra, eigenvalues });
   }
   if (
-    parameter.stratum === 'quadratic' &&
+    'relation' in parameter &&
     parameter.relation === 'scalar' &&
     parameter.unipotentClass !== undefined
   ) {
@@ -91,7 +91,7 @@ export function symplecticExpressionData(
   const roots = multiply(group.roots.slice(0, group.N), integerInverse(frame.weights));
   const terms = points.map((point) => {
     let coefficient: LaurentPolynomial;
-    if (normalized.stratum === 'quadratic' && normalized.relation === 'scalar') {
+    if ('relation' in normalized && normalized.relation === 'scalar') {
       coefficient = symplecticScalarGreenCoefficient(input, word, frame, normalized);
     } else {
       coefficient = symplecticGreenCoefficient(normalized, stratum, roots, chart.action, point);

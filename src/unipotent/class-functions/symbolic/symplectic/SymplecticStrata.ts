@@ -13,6 +13,7 @@ import {
   symbolicPowerRelationNormalizer,
   symbolicSubstitutionNormalizer,
   type SymbolicElementNormalizer,
+  type SymbolicSubstitution,
 } from '../SymbolicRelations.js';
 
 /** Exact class assumptions and a canonical torus point in the certified C2 weight frame. */
@@ -36,16 +37,49 @@ function isUnit(expression: EigenvalueExpression): boolean {
   return expression.kind === 'constant' && expression.value === 1;
 }
 
-/** Four distinct Frobenius eigenvalues make every connected centralizer root nontrivial. */
-function quarticConditions(
+type CentralizerStratum = Pick<SymplecticStratum, 'conditions' | 'centralizerRank' | 'normalize'>;
+
+/**
+ * The intermediate norm gives F^2(a)=mu/a. A proper orbit therefore has
+ * a^2=mu and lies in F_(q^2). Its scalar and odd outside-field branches
+ * retain explicit class equations, rather than changing the element's field.
+ */
+function quarticStratum(
   parameter: Extract<SymplecticExpressionParameter, { readonly stratum: 'quartic' }>,
   mu: SymbolicElement,
-): readonly SymbolicClassCondition[] {
+): CentralizerStratum {
   const a = parameter.element;
   if (a.field.degree !== 4 || expressionKey(elementNorm(a, 2)) !== expressionKey(mu.expression)) {
-    throw new RangeError(
-      'The regular quartic stratum requires a in F_(q^4) with prescribed N_(4/2)(a)=mu',
-    );
+    throw new RangeError('The quartic stratum requires a in F_(q^4) with prescribed N_(4/2)(a)=mu');
+  }
+  if (parameter.relation === 'scalar') {
+    return scalarStratum(parameter, mu);
+  }
+  if (parameter.relation === 'square-multiplier') {
+    if (isUnit(mu.expression)) {
+      throw new RangeError('An outside-field square root requires a nonsquare multiplier');
+    }
+    const Fa = symbolicFrobenius(a).expression;
+    const minusA = elementProduct([symbolicConstant(-1), a]).expression;
+    return {
+      centralizerRank: 2,
+      conditions: [
+        Object.freeze({ kind: 'characteristic-not', prime: 2 }),
+        Object.freeze({
+          kind: 'equal',
+          left: expressionPower(a.expression, 2),
+          right: mu.expression,
+        }),
+        different(a.expression, Fa),
+        Object.freeze({ kind: 'equal', left: Fa, right: minusA }),
+      ],
+      normalize: symbolicPowerRelationNormalizer(a.expression, 2, mu.expression, [
+        { value: Fa, equals: minusA },
+      ]),
+    };
+  }
+  if (parameter.relation !== undefined) {
+    throw new RangeError('Select a verified quartic class relation');
   }
   if ('unipotent' in parameter || 'unipotentClass' in parameter) {
     throw new RangeError('Regular quartic semisimple classes have torus centralizers');
@@ -57,50 +91,66 @@ function quarticConditions(
       conditions.push(different(orbit[i], orbit[j]));
     }
   }
-  return conditions;
+  return { conditions, centralizerRank: 0, normalize: (value) => value };
+}
+
+/** Share scalar class equations, characteristic selection and monomial reduction across tori. */
+function scalarStratum(
+  parameter: Extract<SymplecticExpressionParameter, { readonly relation: 'scalar' }>,
+  mu: SymbolicElement,
+): CentralizerStratum {
+  const a = parameter.element;
+  const square = expressionPower(a.expression, 2);
+  if (parameter.unipotent !== undefined && parameter.unipotent !== 'identity') {
+    throw new RangeError('Scalar unipotence requires an exact rational unipotent label');
+  }
+  if (parameter.stratum === 'quadratic' && a.field.degree !== 1) {
+    throw new RangeError('A scalar quadratic stratum requires a in F_q');
+  }
+  const conditions: SymbolicClassCondition[] = [
+    Object.freeze({ kind: 'equal', left: square, right: mu.expression }),
+  ];
+  const substitutions: SymbolicSubstitution[] = [];
+  if (parameter.stratum === 'quartic') {
+    const Fa = symbolicFrobenius(a).expression;
+    conditions.push(Object.freeze({ kind: 'equal', left: Fa, right: a.expression }));
+    substitutions.push({ value: Fa, equals: a.expression });
+  }
+  const selected = parameter.unipotentClass;
+  if (selected !== undefined) {
+    if (selected.characteristic === 0) {
+      conditions.push(Object.freeze({ kind: 'characteristic-not', prime: 2 }));
+    } else if (selected.characteristic === 2) {
+      conditions.push(Object.freeze({ kind: 'characteristic-is', prime: 2 }));
+    } else {
+      throw new RangeError('Scalar unipotent classes select characteristic 0 (odd) or 2');
+    }
+  }
+  let normalize: SymbolicElementNormalizer;
+  if (a.expression.kind === 'constant') {
+    if (mu.expression.kind === 'constant' && mu.expression.value !== 1) {
+      throw new RangeError('A constant scalar requires multiplier one');
+    }
+    normalize = symbolicSubstitutionNormalizer([{ value: mu.expression, equals: square }]);
+  } else {
+    normalize = symbolicPowerRelationNormalizer(a.expression, 2, mu.expression, substitutions);
+  }
+  return {
+    conditions,
+    centralizerRank: 2,
+    normalize,
+  };
 }
 
 function quadraticStratum(
   parameter: Extract<SymplecticExpressionParameter, { readonly stratum: 'quadratic' }>,
   mu: SymbolicElement,
-): Pick<SymplecticStratum, 'conditions' | 'centralizerRank' | 'normalize'> {
+): CentralizerStratum {
   const a = parameter.element;
   const square = expressionPower(a.expression, 2);
   const identity: SymbolicElementNormalizer = (value) => value;
   if (parameter.relation === 'scalar') {
-    if (parameter.unipotent !== undefined && parameter.unipotent !== 'identity') {
-      throw new RangeError('Scalar unipotence requires an exact rational unipotent label');
-    }
-    if (a.field.degree !== 1) {
-      throw new RangeError('A scalar quadratic stratum requires a in F_q');
-    }
-    const conditions: SymbolicClassCondition[] = [
-      Object.freeze({ kind: 'equal', left: square, right: mu.expression }),
-    ];
-    const selected = parameter.unipotentClass;
-    if (selected !== undefined) {
-      if (selected.characteristic === 0) {
-        conditions.push(Object.freeze({ kind: 'characteristic-not', prime: 2 }));
-      } else if (selected.characteristic === 2) {
-        conditions.push(Object.freeze({ kind: 'characteristic-is', prime: 2 }));
-      } else {
-        throw new RangeError('Scalar unipotent classes select characteristic 0 (odd) or 2');
-      }
-    }
-    let normalize: SymbolicElementNormalizer;
-    if (a.expression.kind === 'constant') {
-      if (mu.expression.kind === 'constant' && mu.expression.value !== 1) {
-        throw new RangeError('A constant scalar requires multiplier one');
-      }
-      normalize = symbolicSubstitutionNormalizer([{ value: mu.expression, equals: square }]);
-    } else {
-      normalize = symbolicPowerRelationNormalizer(a.expression, 2, mu.expression);
-    }
-    return {
-      conditions,
-      centralizerRank: 2,
-      normalize,
-    };
+    return scalarStratum(parameter, mu);
   }
   if (a.field.degree === 1) {
     if (parameter.relation === 'square-multiplier') {
@@ -219,7 +269,10 @@ export function symplecticStratum(
     ];
   } else if (parameter.stratum === 'quartic') {
     const a = parameter.element;
-    conditions = quarticConditions(parameter, mu);
+    const data = quarticStratum(parameter, mu);
+    conditions = data.conditions;
+    centralizerRank = data.centralizerRank;
+    normalize = data.normalize;
     initial = [a, symbolicFrobenius(a)];
     elements = [a, mu];
   } else {

@@ -38,8 +38,9 @@ function lineAction(
  * Each certified centralizer is a product of A1 factors. A length-d Frobenius
  * cycle contributes one shared A1 Green polynomial at q^d, with split or
  * anisotropic return torus according to the product of its root-line signs.
- * In particular, exchanged symplectic eigenspaces give 1+q^2, while a fixed
- * A1 with anisotropic torus gives 1-q. Regular unipotence contributes one.
+ * Exchanged symplectic eigenspaces give 1+q^2 for split return and 1-q^2
+ * for anisotropic return; a fixed anisotropic A1 gives 1-q. Regular
+ * unipotence contributes one in every case.
  */
 export function symplecticGreenCoefficient(
   parameter: SymplecticExpressionParameter,
@@ -63,7 +64,7 @@ export function symplecticGreenCoefficient(
       const axis = root.slice(0, 2).findIndex((value) => value !== 0);
       return isUnit(point[axis]);
     }
-    return parameter.stratum === 'quadratic' && parameter.unipotent === 'regular';
+    return 'unipotent' in parameter && parameter.unipotent === 'regular';
   };
 
   const seen = new Set<number>();
