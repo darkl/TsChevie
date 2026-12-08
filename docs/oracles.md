@@ -3845,3 +3845,22 @@ The generator imports no production mathematical code. Routine tests and the
 installed-package batch read the committed exact data independently of Julia.
 Separate Green-block controls compare the same independent coefficient
 expectations with the existing table before exercising mixed torus-row lookup.
+
+## Symbolic Deligne–Lusztig formulas
+
+`test/fixtures/deligne-lusztig-symbolic.ts` records the eight complete GL₂
+formulas independently of the implementation. Stable-line induction gives
+the split-torus row; the signed nonsplit row is the negative of the
+positive-degree cuspidal row in
+[Etingof et al., §5.25](https://math.mit.edu/~etingof/reprbook.pdf).
+These original mathematical regressions use the repository's MIT license.
+They are handwritten symbolic expectations, separate from Julia-generated
+oracles, and require no reference process or generation step.
+
+The verifier compares normalized integer coefficient arrays and valuations,
+then the full eigenvalue/Frobenius argument trees. Thus θ(x)+θ(F(x)) retains
+two terms rather than becoming 2θ(x). Only after those comparisons does it
+choose q=3,4,5 and exact phases for 48 mixed-evaluator checks. A determinant
+norm-pullback regression verifies the norm map independently of display
+strings. The installed batch runs the same formula and specialization
+assertions through the packed public API.

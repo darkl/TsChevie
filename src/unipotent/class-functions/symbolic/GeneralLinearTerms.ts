@@ -97,6 +97,7 @@ export function generalLinearExpressionTerms(
       );
       return;
     }
+
     const primary = parameter[assigned[i]];
     const value = eigenvalue(primary);
     for (let power = 0; power < primary.degree; power++) {
@@ -113,6 +114,7 @@ export function generalLinearExpressionTerms(
       if (remaining.some((multiplicity) => multiplicity !== 0)) {
         return;
       }
+
       let coefficient = ONE;
       for (const [j, primary] of parameter.entries()) {
         coefficient = coefficient.mul(generalLinearGreenValue(primary, centralizerCycles[j]));
@@ -122,14 +124,17 @@ export function generalLinearExpressionTerms(
       }
       return;
     }
+
     for (const [j, primary] of parameter.entries()) {
       if (degrees[i] % primary.degree !== 0) {
         continue;
       }
+
       const length = degrees[i] / primary.degree;
       if (length > remaining[j]) {
         continue;
       }
+
       remaining[j] -= length;
       centralizerCycles[j].push(length);
       assigned.push(j);

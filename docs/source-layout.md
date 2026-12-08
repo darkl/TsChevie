@@ -246,3 +246,9 @@ between Levi maps and ordinary Green-row lookup.
 q^d and finds their existing tensor indices. Native D₂ retains its own
 class/value provider and compares only the principal Weyl-coset label with
 the adjoint return model. These lookups leave Green matrices lazy.
+
+`unipotent/class-functions/symbolic/` separates the q-free expression facade,
+public node/term types, labeled torus-cycle allocation, and later exact
+specialization. The allocation uses `GeneralLinearDeligneLusztig.ts`'s shared
+primary Green factor; the finite-field mixed evaluator remains an independent
+specialization check.

@@ -13,13 +13,13 @@ The dependency-free ESM runtime works in modern browser apps with BigInt support
 
 Each entry point includes TypeScript declarations and editor documentation.
 
-| Import               | Main APIs                                                                                     |
-| -------------------- | --------------------------------------------------------------------------------------------- |
-| `tschevie`           | Complete public API, including `mixedClasses`                                                 |
-| `tschevie/coxeter`   | `Coxeter`, `allwords`, `bruhat`: roots, words and Bruhat order                                |
-| `tschevie/rootdata`  | `rootdatum`, `ss`, `centralizer`, `semisimpleClasses`: lattices, rational tori and Frobenius  |
-| `tschevie/hecke`     | Exact `HeckeAlgebra` arithmetic, C′ bases, cells, character tables and Schur elements         |
-| `tschevie/unipotent` | Class and character records, Green/value/ICC tables, Deligne–Lusztig characters and Levi maps |
+| Import               | Main APIs                                                                                    |
+| -------------------- | -------------------------------------------------------------------------------------------- |
+| `tschevie`           | Complete public API, including `mixedClasses`                                                |
+| `tschevie/coxeter`   | `Coxeter`, `allwords`, `bruhat`: roots, words and Bruhat order                               |
+| `tschevie/rootdata`  | `rootdatum`, `ss`, `centralizer`, `semisimpleClasses`: lattices, rational tori and Frobenius |
+| `tschevie/hecke`     | Exact `HeckeAlgebra` arithmetic, C′ bases, cells, character tables and Schur elements        |
+| `tschevie/unipotent` | Class and character records, Green/value/ICC tables, Deligne–Lusztig formulas and Levi maps  |
 
 ## Install and run
 
@@ -56,6 +56,10 @@ The A₂ Coxeter group has order six. GL₃ has ambient rank three and semisimpl
 rank two; its unipotent characters are labeled by partitions of three.
 
 ## Exact computations
+
+[Symbolic Deligne–Lusztig formulas](docs/deligne-lusztig.md#symbolic-formulas-in-eigenvalue-parameters)
+retain exact polynomials in q and formal torus-character values in eigenvalue
+parameters. Specialization supplies a finite field and character afterward.
 
 Character degrees and table entries retain symbolic coefficients. Rational
 mixed-class evaluation combines exact semisimple descent, embedded tori and

@@ -28,12 +28,14 @@ function torusCycles(weights: Matrix, F: Matrix): readonly (readonly number[])[]
   if (P.some((row, i) => row.some((value, j) => value !== Number(j === permutation[i])))) {
     throw new RangeError('The torus action must permute the certified natural GL weights');
   }
+
   const result: (readonly number[])[] = [];
   const seen = new Set<number>();
   for (let first = 0; first < weights.length; first++) {
     if (seen.has(first)) {
       continue;
     }
+
     const cycle: number[] = [];
     let current = first;
     do {
@@ -95,15 +97,21 @@ export class DeligneLusztigExpression {
     } else {
       group = input;
     }
+
     const weights = generalLinearClassFrame(group, this.coset);
     generalLinearClassParameter(group.rank, parameter);
     const names = new Set<string>();
     for (const primary of parameter) {
-      if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(primary.eigenvalue) || names.has(primary.eigenvalue)) {
+      if (
+        typeof primary.eigenvalue !== 'string' ||
+        !/^[A-Za-z][A-Za-z0-9_]*$/.test(primary.eigenvalue) ||
+        names.has(primary.eigenvalue)
+      ) {
         throw new RangeError('Eigenvalue names must be distinct nonempty identifiers');
       }
       names.add(primary.eigenvalue);
     }
+
     this.group = group;
     this.naturalWeights = freezeMatrix(weights);
     this.parameter = Object.freeze(
@@ -115,6 +123,7 @@ export class DeligneLusztigExpression {
         }),
       ),
     );
+
     this.torus = subspets(input, [], word);
     this.torusCycles = torusCycles(weights, this.torus.F);
     this.torusDegrees = Object.freeze(this.torusCycles.map((cycle) => cycle.length));

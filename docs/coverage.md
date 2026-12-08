@@ -129,6 +129,17 @@ lazy caches are checked. See the [F₄ Schur guide](hecke-schur.md#f₄-ordered-
 
 ## Full Deligne–Lusztig class functions
 
+`deligneLusztigExpression` supplies q-free formulas on named primary strata of
+certified split GLₙ lattices. It retains exact Green coefficients, individual
+θ arguments, Frobenius conjugates, determinant norm maps and separate
+class-existence conditions. The eight complete GL₂ formulas are compared
+coefficientwise with independent stable-line/cuspidal formulas; 48 later
+specializations at q=3,4,5 agree with the exact mixed evaluator, including
+nontrivial characters. Supplemental checks cover the GL₃ torus orientations,
+transported lattices, a GL₄ extension-field coefficient and trivial-character
+coefficient sums through dimension four. See the
+[symbolic formula guide](deligne-lusztig.md#symbolic-formulas-in-eigenvalue-parameters).
+
 `deligneLusztigCharacter` computes R_T^GLₙ(1) on every rational Jordan type,
 including semisimple and mixed classes, for certified natural split GL lattices
 and explicit identity cosets. The implementation is rank-general. Exact

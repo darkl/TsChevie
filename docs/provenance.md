@@ -914,3 +914,11 @@ The reference PDF's SHA-256 is recorded in the fixture; the paper remains an
 external reference. The shared signed-word and cycle operations retain the
 existing MIT Chevie.jl notices from the B/C Levi and D class-word modules.
 See the [symplectic oracle notes](oracles.md#symplectic-mixed-values-from-isotropic-flags).
+
+The q-free GL₂ Deligne–Lusztig expression fixtures are original mathematical
+regressions under MIT. Their split row follows from stable-line induction;
+the nonsplit sign is checked against the positive-degree cuspidal row in
+[Etingof et al., §5.25](https://math.mit.edu/~etingof/reprbook.pdf).
+The implementation reuses the existing attributed type-A Green factors and
+expands torus-cycle allocations into distinct formal character arguments.
+No reference tables or publication files are included.

@@ -1,12 +1,13 @@
 # Deligne–Lusztig class functions
 
-Two public interfaces evaluate Deligne–Lusztig characters using exact Green
-functions. Both are exported from `tschevie/unipotent` and `tschevie`:
+Three public interfaces compute Deligne–Lusztig characters using exact Green
+functions. They are exported from `tschevie/unipotent` and `tschevie`:
 
-| API                        | Inputs                                                                            | Result                                                                               |
-| -------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `deligneLusztigCharacter`  | Split GLₙ datum and a Weyl word for T                                             | Symbolic R_T(1) on all primary class types, with exact specialization                |
-| `deligneLusztigMixedValue` | Rational mixed-class catalog, embedded T, class selection and optional integral θ | Exact cyclotomic R_T(θ)(su), retaining each point, transport and symbolic Green term |
+| API                        | Inputs                                                                            | Result                                                                                   |
+| -------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `deligneLusztigCharacter`  | Split GLₙ datum and a Weyl word for T                                             | Symbolic R_T(1) on all primary class types, with exact specialization                    |
+| `deligneLusztigExpression` | Split GLₙ datum, torus Weyl word and named eigenvalue/Jordan parameters           | q-free sum of exact Green coefficients times formal θ(t), with separate class conditions |
+| `deligneLusztigMixedValue` | Rational mixed-class catalog, embedded T, class selection and optional integral θ | Exact cyclotomic R_T(θ)(su), retaining each point, transport and symbolic Green term     |
 
 The mixed-class interface uses the existing connected-centralizer providers;
 its [scope table](#coverage-and-dependencies) records the current return-family
@@ -41,6 +42,96 @@ console.log(split.scalarProduct(elliptic), elliptic.scalarProduct(elliptic));
 -q + 1
 0n 2n
 ```
+
+## Symbolic formulas in eigenvalue parameters
+
+`deligneLusztigExpression(G, word, parameter)` constructs a formula before a
+field, eigenvalues or torus character is chosen. Each primary parameter is
+`{ eigenvalue, degree, partition }`: a named representative of a nonzero
+Frobenius orbit, its exact orbit length, and its Jordan block sizes. The total
+`sum(degree * sum(partition))` is the natural dimension. Names distinguish
+orbits even when their degrees and partitions agree.
+
+Each `terms` entry is `coefficient * theta(argument)`. Its coefficient is an
+exact integer `LaurentPolynomial` in q. The formal argument has one coordinate
+per entry of `torusCycles`, whose lengths are `torusDegrees`. Coordinates are
+structured `eigenvalue` and `frobenius` nodes; F(x) denotes x^q. A degree-d
+parameter used in a length-l torus coordinate uses the natural subfield
+inclusion F*(q^d) → F*(q^l). Distinct arguments stay separate when their
+coefficients happen to agree.
+
+For GL₂ the complete formulas are:
+
+| Class stratum               | Split torus F_q× × F_q× | Nonsplit torus F\_(q²)\* |
+| --------------------------- | ----------------------- | ------------------------ |
+| aI                          | (q+1) θ(a,a)            | (1−q) θ(a)               |
+| aJ₂                         | θ(a,a)                  | θ(a)                     |
+| diag(a,b), a ≠ b            | θ(a,b) + θ(b,a)         | 0                        |
+| eigenvalues x,F(x), x ∉ F_q | 0                       | θ(x) + θ(F(x))           |
+
+These use signed Deligne–Lusztig normalization. The split formulas follow by
+counting stable lines with their character weights. The nonsplit formulas are
+the negative of the positive-degree cuspidal row in
+[Etingof et al., §5.25](https://math.mit.edu/~etingof/reprbook.pdf).
+They include every torus character, including the trivial character.
+
+```js
+import { rootdatum, deligneLusztigExpression, Rational } from 'tschevie';
+
+const formula = deligneLusztigExpression(
+  rootdatum('gl', 2),
+  [0],
+  [{ eigenvalue: 'x', degree: 2, partition: [1] }],
+);
+console.log(formula.terms.map((term) => term.coefficient.toString()).join(', '));
+console.log(formula.terms.map((term) => term.theta.argument[0].kind).join(', '));
+console.log(formula.determinant.kind);
+
+// Specialization is a later operation. At q=3, exponent 4 pulls a base-field
+// character back along Norm_(2/1); the primitive eigenvalue has phase 1/8.
+const result = formula.specialize({
+  fieldSize: 3,
+  eigenvalues: { x: new Rational(1, 8) },
+  character: [4],
+});
+console.log(result.value.toString());
+```
+
+```text
+1, 1
+eigenvalue, frobenius
+norm
+-2
+```
+
+`conditions` records nonzero parameters, exact Frobenius orbit lengths and
+pairwise disjoint orbits of equal degree. The formula itself is independent of
+whether these conditions can be realized at a particular q. `specialize`
+validates them even for an empty sum. An exact phase r in Q/Z denotes a nonzero
+multiplicative eigenvalue exp(2πir); phase zero denotes 1. A missing parameter,
+a wrong orbit length or two parameters in the same orbit raises `RangeError`.
+
+`naturalWeights` gives the certified weight basis in the original integral
+lattice. `torusCycles[i]` lists its weight indices in the order
+x,F(x),F²(x),…; its first index defines coordinate i of θ. The optional
+`character` array supplies one integral exponent per coordinate and defaults
+to zero. Its corresponding ambient character is the sum of
+`character[i] * naturalWeights[torusCycles[i][0]]`. This convention also applies
+after an integral change of lattice basis.
+
+The separate `determinant` expression retains `norm` nodes: a degree-d
+primary contributes `Norm_(d/1)(x)` once per Jordan dimension. For a torus factor
+of degree l, a character pulled back along `Norm_(l/1)` has exponent
+1+q+⋯+q^(l−1) at specialization. Frobenius and norm nodes remain symbolic during
+formula construction. The specialized record retains every coefficient, θ
+value and contribution, along with the determinant and total.
+
+The algorithm allocates labeled torus cycles to primary factors, divides a
+cycle length by the primary degree, and reuses the existing Green coefficient
+at q^degree. Each Frobenius phase gives its own argument. This expands the
+normalizer multiplicities of `deligneLusztigCharacter` into individual terms.
+The optional fourth argument `maximumTerms` defaults to 100,000; exceeding it
+raises `RangeError` and returns no partial expression.
 
 ## Primary types and exact values
 
