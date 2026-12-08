@@ -3857,8 +3857,11 @@ These original mathematical regressions use the repository's MIT license.
 They are handwritten symbolic expectations, separate from Julia-generated
 oracles, and require no reference process or generation step.
 
-The verifier compares normalized integer coefficient arrays and valuations,
-then the full eigenvalue/Frobenius argument trees. Thus θ(x)+θ(F(x)) retains
+The verifier uses the same sparse canonical schema as the Julia coefficient
+fixtures: sorted exponents in v=√q, order-one exact rational coordinates,
+and omitted zero terms. It then compares the full eigenvalue/Frobenius
+argument trees. A regression checks equivalent padded coefficient arrays
+and reordered polynomial operations. Thus θ(x)+θ(F(x)) retains
 two terms rather than becoming 2θ(x). Only after those comparisons does it
 choose q=3,4,5 and exact phases for 48 mixed-evaluator checks. A determinant
 norm-pullback regression verifies the norm map independently of display

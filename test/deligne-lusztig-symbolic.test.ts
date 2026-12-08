@@ -220,9 +220,19 @@ it('keeps extension-field Green coefficients symbolic in the ambient q', () => {
     [{ eigenvalue: 'x', degree: 2, partition: [1, 1] }],
   );
   expect(expression.torusDegrees).toEqual([4]);
-  expect(expression.terms.map((term) => term.coefficient.toJSON())).toEqual([
-    { coefficients: ['1', '0', '-1'], valuation: 0 },
-    { coefficients: ['1', '0', '-1'], valuation: 0 },
+  expect(
+    expression.terms.map((term) =>
+      api.CyclotomicHalfPolynomial.of(term.coefficient).toCanonical(1),
+    ),
+  ).toEqual([
+    [
+      [0, ['1']],
+      [4, ['-1']],
+    ],
+    [
+      [0, ['1']],
+      [4, ['-1']],
+    ],
   ]);
   expect(expression.terms[1].theta.argument).toEqual([
     { kind: 'frobenius', value: { kind: 'eigenvalue', name: 'x', degree: 2 }, power: 1 },
@@ -261,3 +271,20 @@ for (const word of [
     ).toBe(true);
   });
 }
+
+it('canonicalizes reordered polynomial operations and padded coefficient representations', () => {
+  const expression = api.deligneLusztigExpression(
+    api.rootdatum('gl', 2),
+    [0],
+    [{ eigenvalue: 'a', degree: 1, partition: [1, 1] }],
+  );
+  const reordered = new api.LaurentPolynomial([-1], 1).add(1);
+  const padded = new api.LaurentPolynomial([0, 1, -1, 0], -1);
+  const expected = [
+    [0, ['1']],
+    [2, ['-1']],
+  ];
+  for (const polynomial of [expression.terms[0].coefficient, reordered, padded]) {
+    expect(api.CyclotomicHalfPolynomial.of(polynomial).toCanonical(1)).toEqual(expected);
+  }
+});

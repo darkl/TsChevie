@@ -13,6 +13,7 @@ type PublicAPI = Pick<
   | 'deligneLusztigExpression'
   | 'deligneLusztigMixedValue'
   | 'CyclotomicNumber'
+  | 'CyclotomicHalfPolynomial'
 >;
 
 /** Compare the complete formal terms, before choosing any finite field or theta. */
@@ -20,7 +21,7 @@ export function verifySymbolicGL2Case(api: PublicAPI, c: SymbolicGL2Case): void 
   const expression = api.deligneLusztigExpression(api.rootdatum('gl', 2), c.word, c.parameter);
   assert.deepEqual(
     expression.terms.map((term) => ({
-      coefficient: term.coefficient.toJSON(),
+      coefficient: api.CyclotomicHalfPolynomial.of(term.coefficient).toCanonical(1),
       argument: term.theta.argument,
     })),
     c.terms,

@@ -3,6 +3,8 @@
 // the positive-degree cuspidal row: see Etingof et al., Introduction to
 // Representation Theory, section 5.25, https://math.mit.edu/~etingof/reprbook.pdf.
 // All formulas below are independent of production Green-table computation.
+import type { CanonicalCyclotomicTerm } from '../../src/index.js';
+
 interface PrimaryParameter {
   readonly eigenvalue: string;
   readonly degree: number;
@@ -26,7 +28,7 @@ export interface SymbolicGL2Case {
   readonly word: readonly number[];
   readonly parameter: readonly PrimaryParameter[];
   readonly terms: readonly {
-    readonly coefficient: { readonly coefficients: readonly string[]; readonly valuation: number };
+    readonly coefficient: readonly CanonicalCyclotomicTerm[];
     readonly argument: readonly (EigenvalueNode | FrobeniusNode)[];
   }[];
 }
@@ -35,7 +37,7 @@ const a: EigenvalueNode = { kind: 'eigenvalue', name: 'a', degree: 1 };
 const b: EigenvalueNode = { kind: 'eigenvalue', name: 'b', degree: 1 };
 const x: EigenvalueNode = { kind: 'eigenvalue', name: 'x', degree: 2 };
 const Fx: FrobeniusNode = { kind: 'frobenius', value: x, power: 1 };
-const one = { coefficients: ['1'], valuation: 0 };
+const one: readonly CanonicalCyclotomicTerm[] = [[0, ['1']]];
 const scalar = [{ eigenvalue: 'a', degree: 1, partition: [1, 1] }];
 const jordan = [{ eigenvalue: 'a', degree: 1, partition: [2] }];
 const distinct = [
@@ -50,13 +52,29 @@ export const symbolicGL2Cases: readonly SymbolicGL2Case[] = [
     name: 'split scalar',
     word: [],
     parameter: scalar,
-    terms: [{ coefficient: { coefficients: ['1', '1'], valuation: 0 }, argument: [a, a] }],
+    terms: [
+      {
+        coefficient: [
+          [0, ['1']],
+          [2, ['1']],
+        ],
+        argument: [a, a],
+      },
+    ],
   },
   {
     name: 'nonsplit scalar',
     word: [0],
     parameter: scalar,
-    terms: [{ coefficient: { coefficients: ['1', '-1'], valuation: 0 }, argument: [a] }],
+    terms: [
+      {
+        coefficient: [
+          [0, ['1']],
+          [2, ['-1']],
+        ],
+        argument: [a],
+      },
+    ],
   },
   {
     name: 'split Jordan',
