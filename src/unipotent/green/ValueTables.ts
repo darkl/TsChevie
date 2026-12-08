@@ -59,6 +59,8 @@ export type {
  * options.fieldSize selects a type A/Spin central-character branch without substituting q.
  * B/C/D central-torus extensions use the connected-central quotient for table values
  * and class sizes; uc retains the original root datum and full Frobenius coset.
+ * Split coupled central-torus data with saturated root characters also reuse
+ * their adjoint quotient, retaining its factorRows and rational column labels.
  * B/C accepts identity cosets and finite-order central actions fixing its simple roots.
  * Odd-characteristic half-spin values inflate from PSO, retaining the quotient
  * rational-class splitting and any kernel-preserving D4 diagram action.
@@ -211,6 +213,8 @@ export function greenTable(
  * rational-class splitting and any kernel-preserving D4 diagram action.
  * Type-D central-torus extensions inherit the connected-central quotient's table,
  * retaining the caller's root datum and ambient Frobenius in uc.
+ * Split coupled central-torus data with saturated root characters share the
+ * adjoint quotient’s values and class sizes, with its existing factor labels.
  * Split type A unipotent rows repeat the principal values on each rational constituent;
  * nonprincipal cyclic Springer blocks have hc=0 and contribute zero to these restrictions.
  * Split F4 in good characteristic has 37 character rows and 26 rational columns.

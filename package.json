@@ -183,6 +183,7 @@
     "fixtures:semisimple-pgl3": "node scripts/generate-semisimple-pgl3-fixtures.ts",
     "fixtures:semisimple-enumeration": "node scripts/generate-semisimple-enumeration-fixtures.ts",
     "fixtures:mixed-classes": "node scripts/generate-mixed-class-fixtures.ts",
+    "fixtures:coupled-green": "node scripts/generate-coupled-green-fixtures.ts",
     "fixtures:torus-intersection": "node scripts/generate-torus-intersection-fixtures.ts"
   },
   "devDependencies": {

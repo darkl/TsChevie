@@ -1,5 +1,8 @@
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
+import { integerInverse, multiply, transpose } from '../src/algebra/Matrix.js';
+import { directFactors, IntegralFactorizationError } from '../src/rootdata/DirectFactors.js';
+import { CentralTorusClassFamily } from '../src/unipotent/products/CentralTorusClasses.js';
 import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import {
   coupledGreenFixture,
@@ -40,4 +43,85 @@ it('leaves class construction independent of Green factorization', () => {
   } finally {
     blocked.mockRestore();
   }
+});
+
+for (const entry of coupledGreenFixture().cases) {
+  it(`accepts the ordinary root datum for ${entry.name}`, () => {
+    const input = coupledGreenInput(api, entry).W;
+    verifyCoupledGreenCase(api, entry, input);
+    verifyCoupledGreenCase(api, entry, input, 'unipotent');
+  });
+}
+
+it('preserves central Frobenius while reusing the same split root values', () => {
+  const entry = coupledGreenFixture().cases[0];
+  const H = coupledGreenInput(api, entry).W;
+  const F = api.spets(H, [
+    [1, 0, 0],
+    [-1, -1, -1],
+    [0, 0, 1],
+  ]);
+  expect(F.order).toBe(2);
+  expect(F.phi).toEqual(api.spets(H).phi);
+  verifyCoupledGreenCase(api, entry, F);
+  verifyCoupledGreenCase(api, entry, F, 'unipotent');
+  expect(api.greenTable(F).uc.coset).toBe(F);
+});
+
+it('retains exact coefficients through paired-root reordering and an integral basis shear', () => {
+  const entry = coupledGreenFixture().cases[1];
+  const H = coupledGreenInput(api, entry).W;
+  const basis = [
+    [1, 1000, 0, 0],
+    [0, 1, 0, 0],
+    [0, 0, 1, 0],
+    [0, 0, 0, 1],
+  ];
+  const inverse = integerInverse(basis);
+  const order = [0, 2, 1];
+  const changed = new api.RootDatum(
+    multiply(
+      order.map((i) => H.simpleroots[i]),
+      basis,
+    ),
+    multiply(
+      order.map((i) => H.simplecoroots[i]),
+      transpose(inverse),
+    ),
+  );
+  verifyCoupledGreenCase(api, entry, changed);
+  verifyCoupledGreenCase(api, entry, changed, 'unipotent');
+});
+
+it('specializes the exact split formula in even and odd characteristic', () => {
+  const entry = coupledGreenFixture().cases[0];
+  const H = coupledGreenInput(api, entry);
+  const symbolic = api.greenTable(H);
+  for (const q of [2, 3, 4, 5, 9]) {
+    const table = api.greenTable(H, q);
+    expect(table.scalar).toEqual(
+      symbolic.scalar.map((r) => r.map((p) => p.evaluate(q).toBigInt())),
+    );
+    expect(table.cardClass).toEqual([
+      1n,
+      BigInt(q * q - 1),
+      BigInt(q * q - 1),
+      BigInt(q * q - 1) ** 2n,
+    ]);
+    expect(table.uc.coset).toBe(H);
+  }
+  const fixed = api.unipotentClasses(H, 3);
+  expect(() => api.greenTable(fixed, 5)).toThrow(/characteristic/);
+});
+
+it('keeps the coupled lattice and unsupported capabilities explicit', () => {
+  const H = coupledGreenInput(api, coupledGreenFixture().cases[0]).W;
+  expect(() => directFactors(H)).toThrow(IntegralFactorizationError);
+  expect(() => api.iccTable(H)).toThrow(/ICC series.*not available/);
+  expect(() => api.unipotentCharacters(H)).toThrow(IntegralFactorizationError);
+  const W = api.rootdatum('pgl', 4);
+  const splitting = api.rationalSemisimpleClasses(W, api.ss(W, [0, new api.Rational(1, 2), 0]), 3);
+  const nonsplit = splitting.classes[1].connectedFrobenius;
+  const model = new CentralTorusClassFamily(nonsplit.W, 3, nonsplit);
+  expect(() => model.valueProvider()).toThrow(/require split root Frobenius/);
 });

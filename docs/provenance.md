@@ -73,6 +73,12 @@ cycles and symmetric-group transports modulo the connected eigenvalue stabilizer
 They retain each scalar-shift component label and exact full torus action;
 see the [torus-intersection oracle guide](oracles.md#rational-torus-intersections).
 
+Split coupled central-torus values reuse the existing attributed quotient
+providers. The additional exact fixtures are original rank-one flag counts,
+S₃ ordinary Springer transforms and tensor products under this repository’s
+MIT license. They include no external table transcription; see the
+[coupled-centralizer oracle guide](oracles.md#split-coupled-central-torus-values).
+
 Embedded reflection subcosets follow `src/Cosets.jl` and the positive-subsystem
 conventions of `src/Weyl.jl` at the public MIT
 [Chevie.jl pin](https://github.com/darkl/Chevie.jl/tree/a0a6890387c924be4e12cf6857c9ede87456be10).

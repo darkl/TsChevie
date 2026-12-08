@@ -79,6 +79,61 @@ Distinct component records are retained even when their torus matrices agree;
 the PGL₃ fixtures exercise this case. Their unipotent transports and Green
 contributions must remain attached to their respective records.
 
+## Green values in a split coupled centralizer
+
+Split coupled central-torus data with saturated root characters reuse their
+adjoint quotient's factor Green tables and rational class labels. The public
+`uc` record keeps the original embedded lattice and full Frobenius. This applies
+to the split centralizer (GL₂×GL₂)/Gₘ above, retaining its original paired
+lattice. Quotienting by the connected central torus preserves
+unipotent classes, local systems, Green values and rational class sizes.
+
+For regular unipotence in the first A₁ factor and identity in the second,
+the two transports select different Green rows. In this rank-one-factor
+example each reflection changes its own factor from the split torus row
+(index 0) to the nonsplit row (index 1):
+
+```js
+import {
+  rootdatum,
+  Rational,
+  ss,
+  rationalSemisimpleClasses,
+  subspets,
+  semisimpleTorusIntersection,
+  mixedClasses,
+  greenTable,
+} from 'tschevie';
+
+const G = rootdatum('pgl', 4);
+const splitting = rationalSemisimpleClasses(G, ss(G, [0, new Rational(1, 2), 0]), 3);
+const mixed = mixedClasses(splitting);
+const table = greenTable(mixed.unipotentClasses);
+const match = semisimpleTorusIntersection(splitting, subspets(G, [], [0]));
+const column = table.columnNames.indexOf('2,11');
+const factorRows = table.factorRows;
+if (factorRows === undefined) {
+  throw new Error('Expected product Green rows');
+}
+const values = match.points[0].transports.map((transport) => {
+  const factorRow = [0, 1].map((i) => Number(transport.relativeWord.includes(i)));
+  const row = factorRows.findIndex((r) => r.every((v, i) => v === factorRow[i]));
+  return table.scalar[row][column].toString();
+});
+console.log(values.join('; '));
+```
+
+```text
+q + 1; -q + 1
+```
+
+Keep each value attached to its transport when assembling a Deligne–Lusztig
+sum. The two mixed connected labels fuse under the semisimple component,
+but their values at the two transported tori differ. Arbitrary-rank product
+rows retain `factorRows` in the quotient provider's factor order; for larger
+factors use the family's Weyl-class parameters instead of the rank-one rule
+in this example. `unipotentValues` shares the same quotient labels and sizes.
+
 ## Algorithm and completeness
 
 For the torus finite part F_T, the existing Smith kernel of qF_T−I enumerates
@@ -106,14 +161,14 @@ have exact matrix regressions.
 
 ## Limits and verified scope
 
-| Option or scope                  | Contract                                                                                                                                   |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `maximumPoints`                  | Positive safe-integer bound on the full rational torus order before point enumeration; default 100,000                                     |
-| `maximumElements`                | Positive safe-integer bound on distinct points in the geometric Weyl orbit; default 100,000                                                |
-| Ordinary finite root data/cosets | Uniform lattice, Weyl and component algorithm; no family-specific table                                                                    |
-| Independent verification         | GL through dimension five, SL₂, PGL₃/PGL₄, U₁/U₂, split/nonsplit tori and rational component branches                                      |
-| Further setup                    | Exceptional Frobenius isogenies and nested torus embeddings need corresponding explicit ambient transports                                 |
-| Green assembly                   | Uses each connected-centralizer family's verified value provider; split PGL₄'s coupled central-torus Green provider remains a separate gap |
+| Option or scope                  | Contract                                                                                                                                                                                 |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `maximumPoints`                  | Positive safe-integer bound on the full rational torus order before point enumeration; default 100,000                                                                                   |
+| `maximumElements`                | Positive safe-integer bound on distinct points in the geometric Weyl orbit; default 100,000                                                                                              |
+| Ordinary finite root data/cosets | Uniform lattice, Weyl and component algorithm; no family-specific table                                                                                                                  |
+| Independent verification         | GL through dimension five, SL₂, PGL₃/PGL₄, U₁/U₂, split/nonsplit tori and rational component branches                                                                                    |
+| Further setup                    | Exceptional Frobenius isogenies and nested torus embeddings need corresponding explicit ambient transports                                                                               |
+| Green assembly                   | Split coupled central-torus data with saturated root characters reuse the quotient's supported values; remaining diagram actions and ICC capabilities use their separate provider checks |
 
 Invalid selections, incompatible embeddings and exceeded limits raise
 `RangeError`; a returned intersection is complete. Field sizes follow the

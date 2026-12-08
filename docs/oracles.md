@@ -3695,3 +3695,43 @@ npm run data:hecke-f4-schur
 The importer validates source hashes, labels, model descriptors and complete
 case inventory. The [Schur guide](hecke-schur.md#f₄-ordered-root-factor-models)
 explains the raw root-ratio signs and provides a tested public API example.
+
+## Split coupled central-torus values
+
+`value-central-torus-green.json` stores complete independent symbolic Green
+and actual-value matrices for the split block centralizers (GL₂×GL₂)/Gₘ,
+(GL₂×GL₃)/Gₘ and (GL₂×GL₂×GL₂)/Gₘ in the native PGL lattices. The generator
+uses the elementary A₁ Green rows `[q+1,1]`, `[1−q,1]` and the S₃ ordinary
+Springer character transform for A₂, together with exact convolution and
+ordinary unipotent centralizer orders. It imports no production mathematical
+code. The fixtures record independent formulas; the [CHEVIE Green conventions](https://jmichel7.github.io/Chevie.jl/stable/ucl/)
+fix row interpretation.
+
+Each entry is stored in the existing canonical half-Laurent schema:
+`[sqrt(q) exponent, [exact rational coefficient]]`, basis `(1)`, ascending
+exponents, reduced fractions and omitted zero terms. Rows and columns use
+partition order with the last factor varying fastest. Every geometric
+unipotent component is trivial here, so the separately recorded rational
+and local-system column matrices coincide. Tests check every coefficient,
+both complete label lists, class sizes and component indices, first on the
+independent adjoint product control and then on the actual coupled lattice.
+
+The mixed PGL₄(F₃) involution fixture also records the two component transports
+to the (2,1,1) torus. On rooted partitions `[(2),(1,1)]` their Green values
+are `q+1` and `1−q`, with respective relative words `[0]` and `[1]`. The
+nonsplit rational class has no intersection with that torus.
+
+The unchanged production baseline gave seven intended value-provider
+rejections and seven passing quotient/class-only controls before implementation.
+The shared quotient provider then made all fourteen tests pass. Additional
+regressions check ordinary and coset input, paired-root reordering, an integral
+basis shear, nontrivial central Frobenius and defining-characteristic selection.
+The installed package repeats the complete exact matrices and both transports.
+
+Regenerate explicitly with `npm run fixtures:coupled-green`. Normal tests and
+CI read the committed JSON and require no Julia process. The construction
+applies in arbitrary rank when the existing quotient family has values; this
+fixture set verifies the three stated types. Coupled lattices with torsion in
+the root-character quotient and fallback nontrivial diagram actions remain
+outside this value normalization. ICC and standalone character capabilities
+keep their separate availability checks.
