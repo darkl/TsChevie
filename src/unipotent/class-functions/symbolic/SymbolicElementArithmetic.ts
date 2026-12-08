@@ -8,7 +8,27 @@ import type {
 
 /** Stable structural identity after multiplicative normalization. */
 export function expressionKey(value: EigenvalueExpression): string {
-  return JSON.stringify(value);
+  if (value.kind === 'constant') {
+    return JSON.stringify([value.kind, value.value]);
+  }
+  if (value.kind === 'eigenvalue') {
+    return JSON.stringify([value.kind, value.name, value.degree]);
+  }
+  if (value.kind === 'power') {
+    return JSON.stringify([value.kind, expressionKey(value.value), value.exponent]);
+  }
+  if (value.kind === 'frobenius') {
+    return JSON.stringify([value.kind, expressionKey(value.value), value.power]);
+  }
+  if (value.kind === 'norm') {
+    return JSON.stringify([
+      value.kind,
+      expressionKey(value.value),
+      value.fromDegree,
+      value.toDegree,
+    ]);
+  }
+  return JSON.stringify([value.kind, value.factors.map(expressionKey).sort()]);
 }
 
 /** Collect exponents of formal atoms; zero powers and unit factors disappear. */
@@ -73,6 +93,72 @@ export function expressionPower(
   return expressionProduct([Object.freeze({ kind: 'power', value, exponent })]);
 }
 
+function frozenExpression(value: EigenvalueExpression): boolean {
+  if (!Object.isFrozen(value)) {
+    return false;
+  }
+  if (value.kind === 'constant' || value.kind === 'eigenvalue') {
+    return true;
+  }
+  if (value.kind === 'product') {
+    return Object.isFrozen(value.factors) && value.factors.every(frozenExpression);
+  }
+  return frozenExpression(value.value);
+}
+
+function immutableExpression(value: EigenvalueExpression): EigenvalueExpression {
+  if (frozenExpression(value)) {
+    return value;
+  }
+  if (value.kind === 'constant' || value.kind === 'eigenvalue') {
+    return Object.freeze({ ...value });
+  }
+  if (value.kind === 'product') {
+    return expressionProduct(value.factors.map(immutableExpression));
+  }
+  return Object.freeze({ ...value, value: immutableExpression(value.value) });
+}
+
+function frozenConstraint(value: SymbolicElementConstraint): boolean {
+  if (!Object.isFrozen(value)) {
+    return false;
+  }
+  if (value.kind === 'characteristic-not') {
+    return true;
+  }
+  return frozenExpression(value.value) && frozenExpression(value.equals);
+}
+
+function immutableConstraint(value: SymbolicElementConstraint): SymbolicElementConstraint {
+  if (frozenConstraint(value)) {
+    return value;
+  }
+  if (value.kind === 'characteristic-not') {
+    return Object.freeze({ ...value });
+  }
+  return Object.freeze({
+    ...value,
+    value: immutableExpression(value.value),
+    equals: immutableExpression(value.equals),
+  });
+}
+
+/** Preserve factory identity while copying caller-created records into an immutable snapshot. */
+export function immutableElement(value: SymbolicElement): SymbolicElement {
+  if (
+    Object.isFrozen(value) &&
+    Object.isFrozen(value.field) &&
+    frozenExpression(value.expression) &&
+    Object.isFrozen(value.variables) &&
+    value.variables.every(Object.isFrozen) &&
+    Object.isFrozen(value.constraints) &&
+    value.constraints.every(frozenConstraint)
+  ) {
+    return value;
+  }
+  return elementRecord(value.expression, value.field.degree, [value]);
+}
+
 /** Merge containing fields and assumptions without replacing a variable by a chosen generator. */
 export function elementRecord(
   expression: EigenvalueExpression,
@@ -94,10 +180,23 @@ export function elementRecord(
     ...sources.flatMap((source) => source.constraints),
     ...extraConstraints,
   ]) {
-    constraints.set(JSON.stringify(constraint), constraint);
+    const normalized = immutableConstraint(constraint);
+    let key: string;
+    if (normalized.kind === 'norm') {
+      key = JSON.stringify([
+        normalized.kind,
+        expressionKey(normalized.value),
+        normalized.fromDegree,
+        normalized.toDegree,
+        expressionKey(normalized.equals),
+      ]);
+    } else {
+      key = JSON.stringify([normalized.kind, normalized.prime]);
+    }
+    constraints.set(key, normalized);
   }
   return Object.freeze({
-    expression,
+    expression: immutableExpression(expression),
     field: Object.freeze({ degree: fieldDegree }),
     variables: Object.freeze([...variables.values()]),
     constraints: Object.freeze([...constraints.values()]),

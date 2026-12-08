@@ -1,61 +1,17 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
+import * as field from '../src/unipotent/FiniteField.js';
+import { integerInverse, multiply, transpose } from '../src/algebra/Matrix.js';
+import { symplecticSymbolicParameter } from './fixtures/verify-deligne-lusztig-symplectic.ts';
+import {
+  verifySymplecticSymbolicCase,
+  verifySymplecticSpecializations,
+} from './fixtures/verify-deligne-lusztig-symplectic.ts';
 import { symplecticSymbolicCases } from './fixtures/deligne-lusztig-symplectic.ts';
 
 for (const c of symplecticSymbolicCases) {
   it(`exact formal symplectic expression: ${c.name}`, () => {
-    let mu = api.symbolicConstant(1);
-    if (c.form === 'csp') {
-      mu = api.symbolicElement('mu', { fieldDegree: 1 });
-    }
-    let parameter: api.SymplecticExpressionParameter = {
-      kind: 'symplectic',
-      stratum: 'mixed-involution',
-    };
-    if (c.stratum === 'regular-split') {
-      parameter = {
-        kind: 'symplectic',
-        stratum: 'regular-split',
-        eigenvalues: [
-          api.symbolicElement('a', { fieldDegree: 1 }),
-          api.symbolicElement('b', { fieldDegree: 1 }),
-        ],
-        multiplier: mu,
-      };
-    }
-    if (c.stratum === 'quadratic') {
-      let options: api.SymbolicElementOptions = { fieldDegree: 2 };
-      if (c.norm) {
-        options = { fieldDegree: 2, norm: mu };
-      }
-      parameter = {
-        kind: 'symplectic',
-        stratum: 'quadratic',
-        element: api.symbolicElement('a', options),
-        multiplier: mu,
-        unipotent: c.unipotent,
-      };
-    }
-    const expression = api.deligneLusztigExpression(api.rootdatum(c.form, 4), c.word, parameter);
-    const canonical = expression.terms.map((term) => ({
-      coefficient: api.CyclotomicHalfPolynomial.of(term.coefficient).toCanonical(1),
-      argument: term.theta.argument,
-    }));
-    const order = (
-      a: { readonly argument: readonly api.EigenvalueExpression[] },
-      b: { readonly argument: readonly api.EigenvalueExpression[] },
-    ) => JSON.stringify(a.argument).localeCompare(JSON.stringify(b.argument));
-    expect([...canonical].sort(order)).toEqual([...c.terms].sort(order));
-    expect(expression.conditions).toEqual(c.conditions);
-    expect('fieldSize' in expression).toBe(false);
-    if (c.norm && parameter.stratum === 'quadratic') {
-      expect(expression.elements).toContain(parameter.element);
-      expect(parameter.element.constraints).toHaveLength(1);
-      expect(api.symbolicFrobenius(parameter.element).constraints).toEqual(
-        parameter.element.constraints,
-      );
-      expect(api.symbolicFrobenius(parameter.element).expression).toEqual(c.terms[1].argument[0]);
-    }
+    verifySymplecticSymbolicCase(api, c);
   });
 }
 
@@ -68,4 +24,303 @@ it('retains a genuinely variable quadratic field element without inventing a nor
     value: a.expression,
     power: 1,
   });
+});
+
+for (const c of symplecticSymbolicCases) {
+  let fields = [3, 5];
+  if (c.norm) {
+    fields = [2, 3, 5];
+  }
+  if (c.stratum === 'regular-split') {
+    fields = [7, 11];
+  }
+  for (const q of fields) {
+    it(`specializes symbolic terms after formal checks: ${c.name} q=${q}`, () => {
+      expect(verifySymplecticSpecializations(api, c, q)).toBeGreaterThanOrEqual(5);
+    });
+  }
+}
+
+it('retains norm-one and symbolic-multiplier constraints on shared plain records', () => {
+  for (const mu of [api.symbolicConstant(1), api.symbolicElement('mu', { fieldDegree: 1 })]) {
+    const a = api.symbolicElement('a', { fieldDegree: 2, norm: mu });
+    const prototype: unknown = Object.getPrototypeOf(a);
+    expect(prototype === Object.prototype).toBe(true);
+    expect(api.symbolicFrobenius(api.symbolicFrobenius(a)).expression).toEqual(a.expression);
+    expect(api.symbolicFrobenius(a, -1).expression).toEqual(api.symbolicFrobenius(a).expression);
+    expect(api.symbolicFrobenius(a).constraints).toEqual(a.constraints);
+    expect(a.field).toEqual({ degree: 2 });
+  }
+});
+
+it('records the mixed GSp torus equation xy=N(z) without making three independent factors', () => {
+  const expression = api.deligneLusztigExpression(api.rootdatum('csp', 4), [0], {
+    kind: 'symplectic',
+    stratum: 'mixed-involution',
+  });
+  expect(expression.coordinates.map((element) => element.field.degree)).toEqual([1, 1, 2]);
+  expect(expression.coordinates[2].constraints).toEqual([
+    {
+      kind: 'norm',
+      value: { kind: 'eigenvalue', name: 'z', degree: 2 },
+      fromDegree: 2,
+      toDegree: 1,
+      equals: {
+        kind: 'product',
+        factors: [
+          { kind: 'eigenvalue', name: 'x', degree: 1 },
+          { kind: 'eigenvalue', name: 'y', degree: 1 },
+        ],
+      },
+    },
+  ]);
+  expect(expression.terms.map((term) => term.theta.argument)).toEqual([
+    [
+      { kind: 'constant', value: 1 },
+      { kind: 'constant', value: 1 },
+      { kind: 'constant', value: -1 },
+    ],
+    [
+      { kind: 'constant', value: -1 },
+      { kind: 'constant', value: -1 },
+      { kind: 'constant', value: 1 },
+    ],
+  ]);
+});
+
+it('keeps a failed norm assignment separate from regularity and characteristic conditions', () => {
+  const G = api.rootdatum('sp', 4);
+  const mu = api.symbolicConstant(1);
+  const a = api.symbolicElement('a', { fieldDegree: 2, norm: mu });
+  const norm = api.deligneLusztigExpression(G, [0, 1, 0], {
+    kind: 'symplectic',
+    stratum: 'quadratic',
+    element: a,
+  });
+  expect(() =>
+    norm.specialize({ fieldSize: 3, eigenvalues: { a: new api.Rational(1, 8) } }),
+  ).toThrow(/norm/);
+  expect(() => norm.specialize({ fieldSize: 3, eigenvalues: { a: 0 } })).toThrow(/regularity/);
+  const regular = api.deligneLusztigExpression(G, [0, 1, 0], {
+    kind: 'symplectic',
+    stratum: 'quadratic',
+    element: api.symbolicElement('a', { fieldDegree: 2 }),
+  });
+  expect(() =>
+    regular.specialize({ fieldSize: 3, eigenvalues: { a: new api.Rational(1, 4) } }),
+  ).toThrow(/regularity/);
+  expect(() =>
+    regular.specialize({ fieldSize: 3, eigenvalues: { a: new api.Rational(1, 5) } }),
+  ).toThrow(/declared field/);
+  const mixed = api.deligneLusztigExpression(G, [0], {
+    kind: 'symplectic',
+    stratum: 'mixed-involution',
+  });
+  expect(() => mixed.specialize({ fieldSize: 2, eigenvalues: {} })).toThrow(/characteristic/);
+});
+
+it('rejects unsupported strata and tori explicitly', () => {
+  const G = api.rootdatum('sp', 4);
+  const a = api.symbolicElement('a', { fieldDegree: 2 });
+  expect(() =>
+    api.deligneLusztigExpression(G, [0, 1], {
+      kind: 'symplectic',
+      stratum: 'quadratic',
+      element: a,
+    }),
+  ).toThrow(/tori/);
+  expect(() =>
+    api.deligneLusztigExpression(api.rootdatum('psp', 4), [0], {
+      kind: 'symplectic',
+      stratum: 'mixed-involution',
+    }),
+  ).toThrow(/certified/);
+  expect(() =>
+    api.deligneLusztigExpression(G, [0, 1, 0], {
+      kind: 'symplectic',
+      stratum: 'quadratic',
+      element: a,
+      unipotent: 'regular',
+    }),
+  ).toThrow(/prescribed norm/);
+  expect(() => api.symbolicElement('a', { fieldDegree: 3, norm: api.symbolicConstant(1) })).toThrow(
+    /quadratic/,
+  );
+  expect(() =>
+    api.deligneLusztigExpression(G, [], { kind: 'symplectic', stratum: 'mixed-involution' }, 1),
+  ).toThrow(/maximumTerms/);
+});
+
+it('constructs every formal branch without choosing a finite field', () => {
+  const spy = vi.spyOn(field, 'finiteField').mockImplementation(() => {
+    throw new Error('A field was chosen');
+  });
+  try {
+    for (const c of symplecticSymbolicCases) {
+      verifySymplecticSymbolicCase(api, c);
+    }
+  } finally {
+    spy.mockRestore();
+  }
+});
+
+for (const form of ['sp', 'csp'] as const) {
+  it(`transports the paired-root frame and full lattice for ${form}`, () => {
+    const base = api.rootdatum(form, 4);
+    let change = [
+      [1, 2],
+      [0, 1],
+    ];
+    if (form === 'csp') {
+      change = [
+        [1, 2, 0],
+        [0, 1, 1],
+        [0, 0, 1],
+      ];
+    }
+    const order = [1, 0];
+    const G = new api.RootDatum(
+      multiply(
+        order.map((i) => base.simpleroots[i]),
+        change,
+      ),
+      multiply(
+        order.map((i) => base.simplecoroots[i]),
+        transpose(integerInverse(change)),
+      ),
+    );
+    const coset = api.spets(G);
+    for (const c of symplecticSymbolicCases.filter((item) => item.form === form)) {
+      const parameter = symplecticSymbolicParameter(api, c);
+      const original = api.deligneLusztigExpression(base, c.word, parameter);
+      const transported = api.deligneLusztigExpression(
+        coset,
+        c.word.map((i) => order.indexOf(i)),
+        parameter,
+      );
+      const terms = (expression: api.ConstrainedDeligneLusztigExpression) =>
+        expression.terms
+          .map((term) =>
+            JSON.stringify({
+              coefficient: api.CyclotomicHalfPolynomial.of(term.coefficient).toCanonical(1),
+              argument: term.theta.argument,
+            }),
+          )
+          .sort();
+      expect(terms(transported)).toEqual(terms(original));
+      expect(transported.conditions).toEqual(original.conditions);
+      expect(transported.group).toBe(G);
+      expect(transported.coset).toBe(coset);
+      expect(transported.torus.parent).toBe(coset);
+      expect(transported.torus.F).toEqual(
+        multiply(multiply(integerInverse(change), original.torus.F), change),
+      );
+    }
+  });
+}
+
+it('keeps the regular quadratic branch unrealizable over F2 while the norm branch exists', () => {
+  const G = api.rootdatum('sp', 4);
+  const regular = api.deligneLusztigExpression(G, [0, 1, 0], {
+    kind: 'symplectic',
+    stratum: 'quadratic',
+    element: api.symbolicElement('a', { fieldDegree: 2 }),
+  });
+  const phase = new api.Rational(1, 3);
+  expect(() => regular.specialize({ fieldSize: 2, eigenvalues: { a: phase } })).toThrow(
+    /regularity/,
+  );
+  const norm = api.deligneLusztigExpression(G, [0, 1, 0], {
+    kind: 'symplectic',
+    stratum: 'quadratic',
+    element: api.symbolicElement('a', { fieldDegree: 2, norm: api.symbolicConstant(1) }),
+  });
+  expect(norm.specialize({ fieldSize: 2, eigenvalues: { a: phase } }).value.toBigInt()).toBe(6n);
+});
+
+it('recognizes shared symbolic records independently of object-property insertion order', () => {
+  const mu = api.symbolicElement('mu', { fieldDegree: 1 });
+  const value = api.symbolicElement('a', { fieldDegree: 2, norm: mu });
+  const rawExpression = { degree: 2, name: 'a', kind: 'eigenvalue' as const };
+  const a: api.SymbolicElement = {
+    ...value,
+    expression: rawExpression,
+    constraints: [
+      {
+        equals: { degree: 1, name: 'mu', kind: 'eigenvalue' },
+        toDegree: 1,
+        fromDegree: 2,
+        value: { degree: 2, name: 'a', kind: 'eigenvalue' },
+        kind: 'norm',
+      },
+    ],
+  };
+  const expression = api.deligneLusztigExpression(api.rootdatum('csp', 4), [0, 1, 0], {
+    kind: 'symplectic',
+    stratum: 'quadratic',
+    element: a,
+    multiplier: mu,
+  });
+  expect(
+    expression.terms.map((term) =>
+      api.CyclotomicHalfPolynomial.of(term.coefficient).toCanonical(1),
+    ),
+  ).toEqual([
+    [
+      [0, ['1']],
+      [2, ['1']],
+    ],
+    [
+      [0, ['1']],
+      [2, ['1']],
+    ],
+  ]);
+  expect(api.symbolicFrobenius(a).expression).toEqual(api.symbolicFrobenius(value).expression);
+  rawExpression.name = 'changed';
+  expect(expression.elements[0].expression).toEqual(value.expression);
+  expect(Object.isFrozen(expression.elements[0].expression)).toBe(true);
+  expect(
+    expression
+      .specialize({
+        fieldSize: 3,
+        eigenvalues: { a: new api.Rational(1, 8), mu: new api.Rational(1, 2) },
+      })
+      .value.toBigInt(),
+  ).toBe(8n);
+});
+
+it('accepts a variable z with a symbolic Greek multiplier through the exported API', () => {
+  const mu = api.symbolicElement('μ', { fieldDegree: 1 });
+  const z = api.symbolicElement('z', { fieldDegree: 2, norm: mu });
+  const expression = api.deligneLusztigExpression(api.rootdatum('csp', 4), [0, 1, 0], {
+    kind: 'symplectic',
+    stratum: 'quadratic',
+    element: z,
+    multiplier: mu,
+  });
+  const dual: api.EigenvalueExpression = {
+    kind: 'product',
+    factors: [mu.expression, { kind: 'power', value: z.expression, exponent: -1 }],
+  };
+  expect(api.symbolicFrobenius(z).expression).toEqual(dual);
+  expect(expression.terms.map((term) => term.theta.argument)).toEqual([
+    [z.expression, mu.expression],
+    [dual, mu.expression],
+  ]);
+  expect(expression.conditions).toEqual([
+    {
+      kind: 'not-equal',
+      left: { kind: 'power', value: z.expression, exponent: 2 },
+      right: mu.expression,
+    },
+  ]);
+  expect(expression.elements).toContain(z);
+  expect(
+    expression
+      .specialize({
+        fieldSize: 3,
+        eigenvalues: { z: new api.Rational(1, 8), μ: new api.Rational(1, 2) },
+      })
+      .value.toBigInt(),
+  ).toBe(8n);
 });

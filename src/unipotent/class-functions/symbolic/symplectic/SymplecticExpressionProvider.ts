@@ -10,6 +10,7 @@ import { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import { subspets } from '../../../../rootdata/RootDatumSubcoset.js';
 import { generalLinearGreenValue } from '../../GeneralLinearDeligneLusztig.js';
 import {
+  immutableElement,
   elementNorm,
   elementPower,
   elementProduct,
@@ -44,6 +45,26 @@ function different(
 
 function isUnit(expression: EigenvalueExpression): boolean {
   return expression.kind === 'constant' && expression.value === 1;
+}
+
+function normalizedParameter(
+  parameter: SymplecticExpressionParameter,
+): SymplecticExpressionParameter {
+  if (parameter.stratum === 'mixed-involution') {
+    return Object.freeze({ ...parameter });
+  }
+  let extra: { readonly multiplier?: SymbolicElement } = {};
+  if (parameter.multiplier !== undefined) {
+    extra = { multiplier: immutableElement(parameter.multiplier) };
+  }
+  if (parameter.stratum === 'regular-split') {
+    const eigenvalues: readonly [SymbolicElement, SymbolicElement] = Object.freeze([
+      immutableElement(parameter.eigenvalues[0]),
+      immutableElement(parameter.eigenvalues[1]),
+    ]);
+    return Object.freeze({ ...parameter, ...extra, eigenvalues });
+  }
+  return Object.freeze({ ...parameter, ...extra, element: immutableElement(parameter.element) });
 }
 
 function stratumData(parameter: SymplecticExpressionParameter, similitude: boolean): StratumData {
@@ -121,8 +142,8 @@ function centralizerLines(roots: Matrix, point: readonly SymbolicElement[]): Mat
 
 /**
  * Each supported nontrivial connected centralizer is a product of rank-one factors.
- * Its torus acts on each root line by +1 (split) or -1 (anisotropic). Reuse the
- * ordinary A1 Green factor, including its sign, instead of a family-specific table.
+ * Its torus acts on each root line by +1 (split) or -1 (anisotropic). The shared
+ * ordinary A1 Green factor supplies the exact coefficient and sign.
  */
 function greenCoefficient(
   parameter: SymplecticExpressionParameter,
@@ -185,9 +206,10 @@ export function symplecticExpressionData(
     group = input;
   }
   const frame = symplecticFrame(group, extra.coset);
+  const normalized = normalizedParameter(parameter);
   const torus = subspets(input, [], word);
   const chart = symplecticChart(frame, torus.F);
-  const stratum = stratumData(parameter, frame.similitude);
+  const stratum = stratumData(normalized, frame.similitude);
   const points = rationalWeylExpressionPoints(
     group,
     frame.weights,
@@ -198,7 +220,7 @@ export function symplecticExpressionData(
   const roots = multiply(group.roots.slice(0, group.N), integerInverse(frame.weights));
   const terms = points.map((point) =>
     Object.freeze({
-      coefficient: greenCoefficient(parameter, stratum, roots, chart.action, point),
+      coefficient: greenCoefficient(normalized, stratum, roots, chart.action, point),
       theta: Object.freeze({
         kind: 'theta' as const,
         argument: Object.freeze(
@@ -210,18 +232,6 @@ export function symplecticExpressionData(
   let determinant: EigenvalueExpression = Object.freeze({ kind: 'constant', value: 1 });
   if (frame.similitude) {
     determinant = expressionPower(stratum.multiplier.expression, 2);
-  }
-  let normalized = parameter;
-  if (parameter.stratum === 'regular-split') {
-    normalized = Object.freeze({
-      ...parameter,
-      eigenvalues: Object.freeze([...parameter.eigenvalues]) as readonly [
-        SymbolicElement,
-        SymbolicElement,
-      ],
-    });
-  } else {
-    normalized = Object.freeze({ ...parameter });
   }
   return Object.freeze({
     ...extra,

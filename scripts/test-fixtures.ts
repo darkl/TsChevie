@@ -1,6 +1,10 @@
 import { runInstalledFixtureBatches } from './fixture-consumer.ts';
 
 await runInstalledFixtureBatches([
+  {
+    name: 'deligne-lusztig-symplectic-symbolic',
+    file: 'deligne-lusztig-symplectic-symbolic-full.ts',
+  },
   { name: 'deligne-lusztig-symbolic', file: 'deligne-lusztig-symbolic-full.ts' },
   { name: 'deligne-lusztig-symplectic-flags', file: 'deligne-lusztig-sp-full.ts' },
   { name: 'deligne-lusztig-factor-cycles', file: 'deligne-lusztig-cycles-full.ts' },

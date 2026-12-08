@@ -88,6 +88,29 @@ class SplitSO4UnipotentFamily extends ClassicalUnipotentFamily {
     );
   }
 
+  /**
+   * Locate an ordinary torus word in the native A1 x A1 principal Green rows.
+   * The two reflections commute, so their exact parities specify the row tuple.
+   * The connected central quotient preserves the original simple-root order.
+   */
+  ordinaryGreenRow(word: readonly number[], field: FiniteField): number {
+    this.validateField(field);
+    const parity = [0, 0];
+
+    for (const root of word) {
+      if (!Number.isSafeInteger(root) || root < 0 || root >= parity.length) {
+        throw new RangeError('An SO4 ordinary Green word uses its two simple reflections');
+      }
+      parity[root] = (parity[root] + 1) % 2;
+    }
+
+    const row = so4RootTuples.findIndex((tuple) => tuple.every((value, i) => value === parity[i]));
+    if (row < 0) {
+      throw new Error('An SO4 torus word must determine a native principal row');
+    }
+    return row;
+  }
+
   /** Native tensor character labels, in the same order as the standalone catalog. */
   override get unipotentRowNames(): readonly string[] {
     return so4CharacterNames;
