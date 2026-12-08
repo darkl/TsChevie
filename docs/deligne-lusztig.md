@@ -371,7 +371,8 @@ const formula = deligneLusztigExpression(rootdatum('csp', 4), [0, 1], {
   multiplier: mu,
 });
 console.log(formula.terms.map((term) => term.coefficient.toString()).join(', '));
-console.log(formula.elements[0].field.degree, formula.elements[0].constraints[0].toDegree);
+const norm = formula.elements[0].constraints.find((constraint) => constraint.kind === 'norm');
+console.log(formula.elements[0].field.degree, norm?.toDegree);
 console.log(formula.conditions.length, symbolicFrobenius(a, 2).expression.kind);
 ```
 
