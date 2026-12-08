@@ -17,6 +17,7 @@ export function deligneLusztigMixedFixture(): OracleFixtureMap['value-deligne-lu
 /** Build original lattice/Frobenius, rational semisimple label and mixed component orbit. */
 export function deligneLusztigMixedInput(api: FixtureAPI, c: DeligneLusztigMixedCase) {
   const input = api.rootdatum(c.family, c.dimension);
+  assert(input instanceof api.RootDatum || input instanceof api.RootDatumCoset);
   let W = input;
   if (input instanceof api.RootDatumCoset) {
     W = input.W;

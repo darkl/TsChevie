@@ -797,3 +797,38 @@ const plainTorusCoset = new (await import('tschevie')).RootDatumCoset(mixedDatum
 const matchSemisimpleTorus = (await import('tschevie')).semisimpleTorusIntersection;
 // @ts-expect-error A torus needs its explicit ambient subcoset embedding.
 matchSemisimpleTorus(mixedSplitting, plainTorusCoset);
+
+{
+  const mixedAPI = await import('tschevie');
+  const mixedG = rootdatum('pgl', 4);
+  const mixedSplitting = mixedAPI.rationalSemisimpleClasses(
+    mixedG,
+    mixedAPI.ss(mixedG, [0, new Rational(1, 2), 0]),
+    3,
+  );
+  const mixedCatalog = mixedAPI.mixedClasses(mixedSplitting);
+  const mixedTorus = mixedAPI.subspets(mixedG, [], [0]);
+  const mixedOptions: import('tschevie/unipotent').DeligneLusztigMixedOptions = {
+    character: [0n, 1n, 0n],
+    maximumPoints: 16,
+  };
+  const mixedValue: import('tschevie').DeligneLusztigMixedValue = mixedAPI.deligneLusztigMixedValue(
+    mixedCatalog,
+    mixedTorus,
+    1,
+    mixedOptions,
+  );
+  const mixedScalar: import('tschevie').CyclotomicNumber = mixedValue.value;
+  const mixedTerm: import('tschevie/unipotent').DeligneLusztigMixedTerm = mixedValue.terms[0];
+  const mixedGreenPolynomial: import('tschevie').CyclotomicHalfPolynomial = mixedTerm.green;
+  const mixedTheta: import('tschevie').CyclotomicNumber = mixedTerm.theta;
+  const mixedWeight: Rational = mixedTerm.weight;
+  // @ts-expect-error Class values retain exact cyclotomic scalars.
+  const mixedApproximation: number = mixedScalar;
+  // @ts-expect-error Individual transports and terms are immutable.
+  mixedValue.terms.push(mixedTerm);
+  // @ts-expect-error Torus characters are integral lattice rows, not callbacks.
+  mixedAPI.deligneLusztigMixedValue(mixedCatalog, mixedTorus, 0, { character: () => 1 });
+  // @ts-expect-error The torus must retain an explicit ambient embedding.
+  mixedAPI.deligneLusztigMixedValue(mixedCatalog, mixedAPI.spets(mixedTorus.W));
+}

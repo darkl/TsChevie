@@ -890,3 +890,10 @@ pair permutations before reducing the models to two raw ratios. Native exact
 Schur vectors remain separate from those compact runtime models. The
 [oracle inventory](oracles.md#f₄-schur-elements) records source hashes and
 unchanged character-table links for independent canonical-trace checks.
+
+The given-mixed-class Deligne–Lusztig evaluator is original glue between the
+attributed torus-matching and Green providers, using Deligne–Lusztig (1976),
+Theorem 4.2. Its separate fixtures derive rank-one flag formulas, rational
+component cosets and exact character phases independently of the implementation.
+They are original MIT data; see the
+[mixed-value oracle guide](oracles.md#rational-mixed-delignelusztig-values).

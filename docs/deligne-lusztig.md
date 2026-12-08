@@ -160,13 +160,117 @@ exact schema. Julia is an explicit fixture-generation dependency; ordinary
 tests and CI read the stored data. See the
 [oracle methodology](oracles.md#full-gl-delignelusztig-class-functions).
 
+## Exact values on a rational mixed class
+
+`deligneLusztigMixedValue(mixed, torus, selected=0, options={})` computes
+R_T(theta)(su) for one owned rational mixed class. Import it from `tschevie`
+or `tschevie/unipotent`. The existing `deligneLusztigCharacter` API supplies
+q-polynomial GL class-type catalogs independently of this finite-field operation.
+
+Construct `mixed` with `mixedClasses(rationalSemisimpleClasses(...))` and use a
+root-free `subspets` of that same ambient datum and full Frobenius as `torus`.
+`selected` is a zero-based mixed-class index or its actual record. The field
+size comes from the splitting. `options.character` is an integral row in the
+original ambient character lattice, with
+`theta(t) = exp(2*pi*i*point.evaluate(character))`; omission selects the zero
+row and hence the trivial character. Adding a row of qF_T−I leaves the finite
+torus character unchanged. Coordinates, phases and values remain exact.
+
+For the split PGL₄(F₃) involution, choose the connected label (J,I). Its two
+component transports in a (2,1,1) torus give Green polynomials q+1 and 1−q:
+
+```js
+import {
+  rootdatum,
+  Rational,
+  ss,
+  rationalSemisimpleClasses,
+  mixedClasses,
+  subspets,
+  deligneLusztigMixedValue,
+} from 'tschevie';
+
+const G = rootdatum('pgl', 4);
+const splitting = rationalSemisimpleClasses(G, ss(G, [0, new Rational(1, 2), 0]), 3);
+const mixed = mixedClasses(splitting, 0);
+const representative = mixed.connectedClasses.find((c) => c.name === '2,11');
+if (representative === undefined) {
+  throw new Error('Expected the connected (J,I) label');
+}
+const torus = subspets(G, [], [0]);
+const trivial = deligneLusztigMixedValue(mixed, torus, 1, { representative });
+const signed = deligneLusztigMixedValue(mixed, torus, 1, {
+  representative,
+  character: [0, 1, 0],
+});
+const nonsplit = deligneLusztigMixedValue(mixedClasses(splitting, 1), torus);
+console.log(trivial.value.toBigInt(), signed.value.toBigInt(), nonsplit.value.toBigInt());
+console.log(trivial.terms.map((t) => t.green.toRationalPolynomial().toString()).join('; '));
+console.log(trivial.terms.map((t) => t.weight.toString()).join(', '));
+```
+
+```text
+2n -2n 0n
+q + 1; -q + 1
+1, 1
+```
+
+Each result retains `mixed`, `mixedClass`, the actual connected `representative`,
+`torus`, integral `character`, `fieldSize`, complete `intersection`, `terms`
+and exact cyclotomic `value`. A term holds its original `point` and individual
+`transport`, Green row and column, symbolic `green`, specialized `greenValue`,
+`theta`, `weight` and `contribution`. Arrays and records are immutable.
+`options.representative` accepts another actual member of the selected mixed
+class; its individual Green terms can differ, while the summed class value agrees.
+
+The [Deligne–Lusztig character formula, equation (7.1)](https://londmathsoc.onlinelibrary.wiley.com/doi/full/10.1112/blms.12899)
+divides the rational conjugator sum by |C_G(s)^0F|. Our matching records already
+represent the connected-centralizer cosets in that sum, so each transport has
+weight one. Equal torus matrices and equal Green values retain separate terms.
+For (J,J) in this example both terms are 1, giving 2. At the semisimple class
+both are 1−q², giving −16 at q=3. The C₃-component PGL₃(F₄) control has six
+separate terms, including repeated torus matrices.
+
+A nonreal character pins the positive phase convention even on a torus:
+
+```js
+import {
+  rootdatum,
+  Rational,
+  ss,
+  rationalSemisimpleClasses,
+  mixedClasses,
+  subspets,
+  deligneLusztigMixedValue,
+} from 'tschevie';
+
+const G = rootdatum('gl', 1);
+const mixed = mixedClasses(rationalSemisimpleClasses(G, ss(G, [new Rational(1, 3)]), 4));
+const result = deligneLusztigMixedValue(mixed, subspets(G, []), 0, { character: [1] });
+console.log(JSON.stringify(result.value.toCanonical(3)));
+```
+
+```text
+["0","1"]
+```
+
+The value is ζ₃ in basis (1,ζ₃). Ordinary Green-row lookup is a family
+capability: split-root type-A factors, products and supported coupled central
+tori reuse their existing tables. Root-free connected centralizers retain any
+finite central Frobenius. A certified empty intersection returns zero before
+requesting Green data. Nonempty diagram-twisted or other centralizers require
+a corresponding ordinary-row provider and otherwise raise `RangeError`.
+`maximumPoints` and `maximumElements` have the same complete-enumeration
+contract as [torus intersection](torus-intersection.md). There is no partial sum
+when a limit is exceeded. These bounds apply before any value is returned.
+
 ## Coverage and dependencies
 
-| Scope                                                 | Status                                                                                           |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| R_T^GLₙ(1), every rational Jordan type                | Rank-general exact implementation; natural GL lattices and identity cosets                       |
-| Symbolic oracle coverage                              | Complete dimensions 1–5; mixed types in dimensions 6 and 8, every torus partition                |
-| Independent full-group checks                         | Class mass and weighted scalar products in dimensions 2–5 at q=2,3,4                             |
-| Nontrivial torus characters                           | Requires eigenvalue/Frobenius-orbit parameters and dual torus-character pairing                  |
-| SL/intermediate quotients, unitary and other families | Exact torus matching available; assemble verified centralizer Green values and component actions |
-| General class-function arithmetic                     | A broader shared domain is needed for functions that distinguish primary polynomials             |
+| Scope                                                | Status                                                                                                    |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| R_T^GLₙ(1), every rational Jordan type               | Rank-general exact implementation; natural GL lattices and identity cosets                                |
+| Symbolic oracle coverage                             | Complete dimensions 1–5; mixed types in dimensions 6 and 8, every torus partition                         |
+| Independent full-group checks                        | Class mass and weighted scalar products in dimensions 2–5 at q=2,3,4                                      |
+| Given rational mixed class, integral torus character | Exact cyclotomic values through torus matching and split-root A/product or torus Green providers          |
+| Further nonempty centralizers                        | Ordinary-row lookup is explicit per family; diagram-twisted and other Green-row providers remain separate |
+| General class-function arithmetic                    | A broader shared domain is needed for functions that distinguish primary polynomials                      |

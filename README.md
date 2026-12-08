@@ -4,7 +4,7 @@ TsChevie is a TypeScript library for computational Lie theory, inspired by
 [CHEVIE](https://github.com/jmichel7/Chevie.jl). It combines finite Coxeter groups,
 integral root data and Frobenius actions with semisimple and mixed classes,
 Hecke algebras, Kazhdan–Lusztig bases, unipotent classes and characters, exact
-value tables and Levi induction.
+value tables, Deligne–Lusztig evaluation and Levi induction.
 
 Computations use exact integers, rationals, cyclotomic numbers and polynomials.
 The dependency-free ESM runtime works in modern browser apps with BigInt support.

@@ -3735,3 +3735,37 @@ fixture set verifies the three stated types. Coupled lattices with torsion in
 the root-character quotient and fallback nontrivial diagram actions remain
 outside this value normalization. ICC and standalone character capabilities
 keep their separate availability checks.
+
+## Rational mixed Deligne–Lusztig values
+
+`value-deligne-lusztig-mixed.json` contains 24 independent finite-field
+R_T(theta)(su) cases and every individual symbolic Green term. The generator
+uses elementary A₁ flag counts and the connected-centralizer coset formula
+[Deligne–Lusztig, Theorem 4.2, recalled in equation (7.1)](https://londmathsoc.onlinelibrary.wiley.com/doi/full/10.1112/blms.12899).
+It imports no production mathematical code. Each transport contributes with
+weight one after the |C_G(s)^0F| denominator cancels its connected coset.
+
+PGL₄(F₃/F₅) pins the split mixed (J,I) value +2 and −2 for theta(t)=−1,
+with its connected representative explicitly selected as `2,11`. Its ordered
+terms are q+1 and 1−q. (I,J) is the other connected representative in the
+same mixed class and reverses those terms. Equal-term controls give
+2(1−q²) at the semisimple class and 2 at (J,J). The nonsplit rational class
+has empty (2,1,1)-torus intersection and value zero. PGL₃(F₄) checks six
+separate transports despite coincident centralizer torus matrices. GL₂
+checks distinct-eigenvalue phase cancellation and central Green values;
+GL₁(F₄) and U₁(F₂) use ζ₃ and ζ₃⁻¹ to pin positive character phases.
+
+Green terms use the existing sorted `[sqrt(q) exponent, exact rational basis
+coordinates]` schema. Numeric values and theta use the declared exact
+cyclotomic power basis. The verifier checks every term, its point/component
+label, Green coefficients, phase, weight and contribution, then recomposes
+the value. Both public package entry points run the same fixture assertions.
+The unchanged baseline failed all 24 cases because the evaluation entry point
+was absent; construction of all existing rational/mixed inputs succeeded.
+
+Supplemental regressions check mixed-member independence, equivalent finite
+torus character lifts, agreement with the separate GL class-type formula,
+disconnected type-A unipotent columns and explicit capability/budget errors.
+Regenerate with `npm run fixtures:deligne-lusztig-mixed`. Ordinary tests and
+CI use the committed data without starting Julia. This is independent formula
+coverage; no new live Julia comparison is claimed.

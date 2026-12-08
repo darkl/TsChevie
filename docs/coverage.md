@@ -137,7 +137,17 @@ Chevie.jl-derived coefficient fixtures cover complete type catalogs in dimension
 in each dimension. Class mass and weighted scalar products supply independent
 small-field controls. The [class-function guide](deligne-lusztig.md) records
 indexing, symbolic cardinalities and the semisimple/torus-character dependencies
-for broader families and nontrivial torus characters.
+for broader class-type catalogs.
+
+`deligneLusztigMixedValue` evaluates an integral torus character on a given
+rational mixed class by exact point/component matching and ordinary Green
+terms. Nonempty cases support split-root type-A connected centralizers,
+products, split saturated-root central extensions and arbitrary root-free
+centralizers; certified empty intersections return zero directly. Twenty-four
+independent exact cases cover PGL₄(F₃/F₅) component transport and normalization,
+PGL₃(F₄) C₃ components, GL₂ spectra and central classes, and GL₁/U₁ nonreal
+characters. Other ordinary-row providers remain explicit gaps. See the
+[mixed-value guide](deligne-lusztig.md#exact-values-on-a-rational-mixed-class).
 
 ## Direct products
 

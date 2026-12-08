@@ -1,6 +1,7 @@
 import { runInstalledFixtureBatches } from './fixture-consumer.ts';
 
 await runInstalledFixtureBatches([
+  { name: 'deligne-lusztig-mixed', file: 'deligne-lusztig-mixed-full.ts' },
   { name: 'coupled-central-torus-green', file: 'coupled-green-full.ts' },
   { name: 'torus-intersection', file: 'torus-intersection-full.ts' },
   { name: 'mixed-classes', file: 'mixed-classes-full.ts' },
