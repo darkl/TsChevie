@@ -1,0 +1,1587 @@
+{
+  "schema": "deligne-lusztig-mixed-v1",
+  "source": {
+    "kind": "independent-character-formula-and-rank-one-flags",
+    "license": "MIT",
+    "generator": "scripts/generate-deligne-lusztig-mixed-fixtures.ts",
+    "reference": "https://londmathsoc.onlinelibrary.wiley.com/doi/full/10.1112/blms.12899",
+    "result": "Equation (7.1), recalling Deligne--Lusztig (1976), Theorem 4.2"
+  },
+  "conventions": "One record per rational mixed class. Integral theta is an ambient character row; theta(t)=exp(2*pi*i*<theta,t>), not its inverse. Exact Green terms use [sqrt(q) exponent, rational basis coordinates], ascending and omitting zeros. Numeric theta and values use the declared cyclotomic power basis. Each separate point/component transport has weight one: the C^0(s)^F denominator cancels a connected coset, with no averaging by A(s)^F or the torus normalizer.",
+  "cases": [
+    {
+      "name": "PGL4-3-split-mixed0-theta1",
+      "family": "pgl",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "torusWord": [
+        0
+      ],
+      "rationalIndex": 0,
+      "mixedIndex": 0,
+      "character": [
+        0,
+        0,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "expected": [
+        "-16"
+      ],
+      "terms": [
+        {
+          "point": [
+            "0",
+            "1/2",
+            "0"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              4,
+              [
+                "-1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "0",
+            "1/2",
+            "0"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              4,
+              [
+                "-1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL4-3-split-mixed1-theta1",
+      "family": "pgl",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "torusWord": [
+        0
+      ],
+      "rationalIndex": 0,
+      "mixedIndex": 1,
+      "character": [
+        0,
+        0,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "expected": [
+        "2"
+      ],
+      "terms": [
+        {
+          "point": [
+            "0",
+            "1/2",
+            "0"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              2,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "0",
+            "1/2",
+            "0"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              2,
+              [
+                "-1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL4-3-split-mixed2-theta1",
+      "family": "pgl",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "torusWord": [
+        0
+      ],
+      "rationalIndex": 0,
+      "mixedIndex": 2,
+      "character": [
+        0,
+        0,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "expected": [
+        "2"
+      ],
+      "terms": [
+        {
+          "point": [
+            "0",
+            "1/2",
+            "0"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "0",
+            "1/2",
+            "0"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL4-3-split-mixed0-theta-1",
+      "family": "pgl",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "torusWord": [
+        0
+      ],
+      "rationalIndex": 0,
+      "mixedIndex": 0,
+      "character": [
+        0,
+        1,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "expected": [
+        "16"
+      ],
+      "terms": [
+        {
+          "point": [
+            "0",
+            "1/2",
+            "0"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              4,
+              [
+                "-1"
+              ]
+            ]
+          ],
+          "theta": [
+            "-1"
+          ]
+        },
+        {
+          "point": [
+            "0",
+            "1/2",
+            "0"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              4,
+              [
+                "-1"
+              ]
+            ]
+          ],
+          "theta": [
+            "-1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL4-3-split-mixed1-theta-1",
+      "family": "pgl",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "torusWord": [
+        0
+      ],
+      "rationalIndex": 0,
+      "mixedIndex": 1,
+      "character": [
+        0,
+        1,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "expected": [
+        "-2"
+      ],
+      "terms": [
+        {
+          "point": [
+            "0",
+            "1/2",
+            "0"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              2,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "-1"
+          ]
+        },
+        {
+          "point": [
+            "0",
+            "1/2",
+            "0"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              2,
+              [
+                "-1"
+              ]
+            ]
+          ],
+          "theta": [
+            "-1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL4-3-split-mixed2-theta-1",
+      "family": "pgl",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "torusWord": [
+        0
+      ],
+      "rationalIndex": 0,
+      "mixedIndex": 2,
+      "character": [
+        0,
+        1,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "expected": [
+        "-2"
+      ],
+      "terms": [
+        {
+          "point": [
+            "0",
+            "1/2",
+            "0"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "-1"
+          ]
+        },
+        {
+          "point": [
+            "0",
+            "1/2",
+            "0"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "-1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL4-5-split-mixed0-theta1",
+      "family": "pgl",
+      "dimension": 4,
+      "fieldSize": 5,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "torusWord": [
+        0
+      ],
+      "rationalIndex": 0,
+      "mixedIndex": 0,
+      "character": [
+        0,
+        0,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "expected": [
+        "-48"
+      ],
+      "terms": [
+        {
+          "point": [
+            "0",
+            "1/2",
+            "0"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              4,
+              [
+                "-1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "0",
+            "1/2",
+            "0"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              4,
+              [
+                "-1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL4-5-split-mixed1-theta1",
+      "family": "pgl",
+      "dimension": 4,
+      "fieldSize": 5,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "torusWord": [
+        0
+      ],
+      "rationalIndex": 0,
+      "mixedIndex": 1,
+      "character": [
+        0,
+        0,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "expected": [
+        "2"
+      ],
+      "terms": [
+        {
+          "point": [
+            "0",
+            "1/2",
+            "0"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              2,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "0",
+            "1/2",
+            "0"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              2,
+              [
+                "-1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL4-5-split-mixed2-theta1",
+      "family": "pgl",
+      "dimension": 4,
+      "fieldSize": 5,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "torusWord": [
+        0
+      ],
+      "rationalIndex": 0,
+      "mixedIndex": 2,
+      "character": [
+        0,
+        0,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "expected": [
+        "2"
+      ],
+      "terms": [
+        {
+          "point": [
+            "0",
+            "1/2",
+            "0"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "0",
+            "1/2",
+            "0"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL4-5-split-mixed0-theta-1",
+      "family": "pgl",
+      "dimension": 4,
+      "fieldSize": 5,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "torusWord": [
+        0
+      ],
+      "rationalIndex": 0,
+      "mixedIndex": 0,
+      "character": [
+        0,
+        1,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "expected": [
+        "48"
+      ],
+      "terms": [
+        {
+          "point": [
+            "0",
+            "1/2",
+            "0"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              4,
+              [
+                "-1"
+              ]
+            ]
+          ],
+          "theta": [
+            "-1"
+          ]
+        },
+        {
+          "point": [
+            "0",
+            "1/2",
+            "0"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              4,
+              [
+                "-1"
+              ]
+            ]
+          ],
+          "theta": [
+            "-1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL4-5-split-mixed1-theta-1",
+      "family": "pgl",
+      "dimension": 4,
+      "fieldSize": 5,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "torusWord": [
+        0
+      ],
+      "rationalIndex": 0,
+      "mixedIndex": 1,
+      "character": [
+        0,
+        1,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "expected": [
+        "-2"
+      ],
+      "terms": [
+        {
+          "point": [
+            "0",
+            "1/2",
+            "0"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              2,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "-1"
+          ]
+        },
+        {
+          "point": [
+            "0",
+            "1/2",
+            "0"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              2,
+              [
+                "-1"
+              ]
+            ]
+          ],
+          "theta": [
+            "-1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL4-5-split-mixed2-theta-1",
+      "family": "pgl",
+      "dimension": 4,
+      "fieldSize": 5,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "torusWord": [
+        0
+      ],
+      "rationalIndex": 0,
+      "mixedIndex": 2,
+      "character": [
+        0,
+        1,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "expected": [
+        "-2"
+      ],
+      "terms": [
+        {
+          "point": [
+            "0",
+            "1/2",
+            "0"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "-1"
+          ]
+        },
+        {
+          "point": [
+            "0",
+            "1/2",
+            "0"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "-1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL4-3-nonsplit-mixed0",
+      "family": "pgl",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "torusWord": [
+        0
+      ],
+      "rationalIndex": 1,
+      "mixedIndex": 0,
+      "character": [
+        0,
+        1,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "expected": [
+        "0"
+      ],
+      "terms": []
+    },
+    {
+      "name": "PGL4-3-nonsplit-mixed1",
+      "family": "pgl",
+      "dimension": 4,
+      "fieldSize": 3,
+      "coordinates": [
+        "0",
+        "1/2",
+        "0"
+      ],
+      "torusWord": [
+        0
+      ],
+      "rationalIndex": 1,
+      "mixedIndex": 1,
+      "character": [
+        0,
+        1,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "expected": [
+        "0"
+      ],
+      "terms": []
+    },
+    {
+      "name": "GL2-3-distinct-eigenvalues-theta0",
+      "family": "gl",
+      "dimension": 2,
+      "fieldSize": 3,
+      "coordinates": [
+        "0",
+        "1/2"
+      ],
+      "torusWord": [],
+      "rationalIndex": 0,
+      "mixedIndex": 0,
+      "character": [
+        0,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "expected": [
+        "2"
+      ],
+      "terms": [
+        {
+          "point": [
+            "0",
+            "1/2"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "0"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "GL2-3-distinct-eigenvalues-theta1",
+      "family": "gl",
+      "dimension": 2,
+      "fieldSize": 3,
+      "coordinates": [
+        "0",
+        "1/2"
+      ],
+      "torusWord": [],
+      "rationalIndex": 0,
+      "mixedIndex": 0,
+      "character": [
+        1,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "expected": [
+        "0"
+      ],
+      "terms": [
+        {
+          "point": [
+            "0",
+            "1/2"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "1/2",
+            "0"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "-1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "GL2-3-central-nonsplit-torus-mixed0",
+      "family": "gl",
+      "dimension": 2,
+      "fieldSize": 3,
+      "coordinates": [
+        "1/2",
+        "1/2"
+      ],
+      "torusWord": [
+        0
+      ],
+      "rationalIndex": 0,
+      "mixedIndex": 0,
+      "character": [
+        1,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "expected": [
+        "2"
+      ],
+      "terms": [
+        {
+          "point": [
+            "1/2",
+            "1/2"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ],
+            [
+              2,
+              [
+                "-1"
+              ]
+            ]
+          ],
+          "theta": [
+            "-1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "GL2-3-central-nonsplit-torus-mixed1",
+      "family": "gl",
+      "dimension": 2,
+      "fieldSize": 3,
+      "coordinates": [
+        "1/2",
+        "1/2"
+      ],
+      "torusWord": [
+        0
+      ],
+      "rationalIndex": 0,
+      "mixedIndex": 1,
+      "character": [
+        1,
+        0
+      ],
+      "cyclotomicOrder": 1,
+      "expected": [
+        "-1"
+      ],
+      "terms": [
+        {
+          "point": [
+            "1/2",
+            "1/2"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "-1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "gl1-4-theta1",
+      "family": "gl",
+      "dimension": 1,
+      "fieldSize": 4,
+      "coordinates": [
+        "1/3"
+      ],
+      "torusWord": [],
+      "rationalIndex": 0,
+      "mixedIndex": 0,
+      "character": [
+        1
+      ],
+      "cyclotomicOrder": 3,
+      "expected": [
+        "0",
+        "1"
+      ],
+      "terms": [
+        {
+          "point": [
+            "1/3"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "0",
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "gl1-4-theta-1",
+      "family": "gl",
+      "dimension": 1,
+      "fieldSize": 4,
+      "coordinates": [
+        "1/3"
+      ],
+      "torusWord": [],
+      "rationalIndex": 0,
+      "mixedIndex": 0,
+      "character": [
+        -1
+      ],
+      "cyclotomicOrder": 3,
+      "expected": [
+        "-1",
+        "-1"
+      ],
+      "terms": [
+        {
+          "point": [
+            "1/3"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "-1",
+            "-1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "u1-2-theta1",
+      "family": "u",
+      "dimension": 1,
+      "fieldSize": 2,
+      "coordinates": [
+        "1/3"
+      ],
+      "torusWord": [],
+      "rationalIndex": 0,
+      "mixedIndex": 0,
+      "character": [
+        1
+      ],
+      "cyclotomicOrder": 3,
+      "expected": [
+        "0",
+        "1"
+      ],
+      "terms": [
+        {
+          "point": [
+            "1/3"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "0",
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "u1-2-theta-1",
+      "family": "u",
+      "dimension": 1,
+      "fieldSize": 2,
+      "coordinates": [
+        "1/3"
+      ],
+      "torusWord": [],
+      "rationalIndex": 0,
+      "mixedIndex": 0,
+      "character": [
+        -1
+      ],
+      "cyclotomicOrder": 3,
+      "expected": [
+        "-1",
+        "-1"
+      ],
+      "terms": [
+        {
+          "point": [
+            "1/3"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "-1",
+            "-1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL3-4-root-free-C3-theta0",
+      "family": "pgl",
+      "dimension": 3,
+      "fieldSize": 4,
+      "coordinates": [
+        "1/3",
+        "1/3"
+      ],
+      "torusWord": [],
+      "rationalIndex": 0,
+      "mixedIndex": 0,
+      "character": [
+        0,
+        0
+      ],
+      "cyclotomicOrder": 3,
+      "expected": [
+        "6",
+        "0"
+      ],
+      "terms": [
+        {
+          "point": [
+            "1/3",
+            "1/3"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1",
+            "0"
+          ]
+        },
+        {
+          "point": [
+            "1/3",
+            "1/3"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1",
+            "0"
+          ]
+        },
+        {
+          "point": [
+            "1/3",
+            "1/3"
+          ],
+          "component": 2,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1",
+            "0"
+          ]
+        },
+        {
+          "point": [
+            "2/3",
+            "2/3"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1",
+            "0"
+          ]
+        },
+        {
+          "point": [
+            "2/3",
+            "2/3"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1",
+            "0"
+          ]
+        },
+        {
+          "point": [
+            "2/3",
+            "2/3"
+          ],
+          "component": 2,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "1",
+            "0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PGL3-4-root-free-C3-theta1",
+      "family": "pgl",
+      "dimension": 3,
+      "fieldSize": 4,
+      "coordinates": [
+        "1/3",
+        "1/3"
+      ],
+      "torusWord": [],
+      "rationalIndex": 0,
+      "mixedIndex": 0,
+      "character": [
+        1,
+        0
+      ],
+      "cyclotomicOrder": 3,
+      "expected": [
+        "-3",
+        "0"
+      ],
+      "terms": [
+        {
+          "point": [
+            "1/3",
+            "1/3"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "1/3",
+            "1/3"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "1/3",
+            "1/3"
+          ],
+          "component": 2,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "point": [
+            "2/3",
+            "2/3"
+          ],
+          "component": 0,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "-1",
+            "-1"
+          ]
+        },
+        {
+          "point": [
+            "2/3",
+            "2/3"
+          ],
+          "component": 1,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "-1",
+            "-1"
+          ]
+        },
+        {
+          "point": [
+            "2/3",
+            "2/3"
+          ],
+          "component": 2,
+          "green": [
+            [
+              0,
+              [
+                "1"
+              ]
+            ]
+          ],
+          "theta": [
+            "-1",
+            "-1"
+          ]
+        }
+      ]
+    }
+  ]
+}

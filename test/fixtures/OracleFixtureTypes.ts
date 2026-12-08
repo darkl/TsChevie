@@ -12012,6 +12012,37 @@ export type ValueCentralTorusGreenFixture = {
     reference: string;
   };
 };
+
+export type ValueDeligneLusztigMixedFixture = {
+  cases: Array<{
+    character: Array<number>;
+    coordinates: Array<string>;
+    cyclotomicOrder: number;
+    dimension: number;
+    expected: Array<string>;
+    family: 'pgl' | 'gl' | 'u';
+    fieldSize: number;
+    mixedIndex: number;
+    name: string;
+    rationalIndex: number;
+    terms: Array<{
+      component: number;
+      green: Array<[number, Array<string>]>;
+      point: Array<string>;
+      theta: Array<string>;
+    }>;
+    torusWord: Array<number>;
+  }>;
+  conventions: string;
+  schema: 'deligne-lusztig-mixed-v1';
+  source: {
+    generator: string;
+    kind: 'independent-character-formula-and-rank-one-flags';
+    license: string;
+    reference: string;
+    result: string;
+  };
+};
 export interface OracleFixtureMap {
   'classical-bc-extensions.json': ClassicalBcExtensionsFixture;
   'classical-bc-higher.json': ClassicalBcHigherFixture;
@@ -12124,4 +12155,5 @@ export interface OracleFixtureMap {
   'unitary-levi.json': UnitaryLeviFixture;
   'unitary-values.json': UnitaryValuesFixture;
   'value-central-torus-green.json': ValueCentralTorusGreenFixture;
+  'value-deligne-lusztig-mixed.json': ValueDeligneLusztigMixedFixture;
 }

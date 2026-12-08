@@ -9669,6 +9669,59 @@ const schema1259: JsonSchema = {
     source: { optional: false, schema: schema1258 },
   },
 };
+const schema1260: JsonSchema = { kind: 'union', alternatives: [schema66, schema67, schema694] };
+const schema1261: JsonSchema = {
+  kind: 'record',
+  fields: {
+    component: { optional: false, schema: schema0 },
+    green: { optional: false, schema: schema153 },
+    point: { optional: false, schema: schema7 },
+    theta: { optional: false, schema: schema7 },
+  },
+};
+const schema1262: JsonSchema = { kind: 'array', element: schema1261 };
+const schema1263: JsonSchema = {
+  kind: 'record',
+  fields: {
+    character: { optional: false, schema: schema1 },
+    coordinates: { optional: false, schema: schema7 },
+    cyclotomicOrder: { optional: false, schema: schema0 },
+    dimension: { optional: false, schema: schema0 },
+    expected: { optional: false, schema: schema7 },
+    family: { optional: false, schema: schema1260 },
+    fieldSize: { optional: false, schema: schema0 },
+    mixedIndex: { optional: false, schema: schema0 },
+    name: { optional: false, schema: schema3 },
+    rationalIndex: { optional: false, schema: schema0 },
+    terms: { optional: false, schema: schema1262 },
+    torusWord: { optional: false, schema: schema1 },
+  },
+};
+const schema1264: JsonSchema = { kind: 'array', element: schema1263 };
+const schema1265: JsonSchema = { kind: 'literal', value: 'deligne-lusztig-mixed-v1' };
+const schema1266: JsonSchema = {
+  kind: 'literal',
+  value: 'independent-character-formula-and-rank-one-flags',
+};
+const schema1267: JsonSchema = {
+  kind: 'record',
+  fields: {
+    generator: { optional: false, schema: schema3 },
+    kind: { optional: false, schema: schema1266 },
+    license: { optional: false, schema: schema3 },
+    reference: { optional: false, schema: schema3 },
+    result: { optional: false, schema: schema3 },
+  },
+};
+const schema1268: JsonSchema = {
+  kind: 'record',
+  fields: {
+    cases: { optional: false, schema: schema1264 },
+    conventions: { optional: false, schema: schema3 },
+    schema: { optional: false, schema: schema1265 },
+    source: { optional: false, schema: schema1267 },
+  },
+};
 export const oracleFixtureSchemas: Readonly<Record<keyof OracleFixtureMap, JsonSchema>> = {
   'classical-bc-extensions.json': schema43,
   'classical-bc-higher.json': schema60,
@@ -9781,4 +9834,5 @@ export const oracleFixtureSchemas: Readonly<Record<keyof OracleFixtureMap, JsonS
   'unitary-levi.json': schema1246,
   'unitary-values.json': schema1250,
   'value-central-torus-green.json': schema1259,
+  'value-deligne-lusztig-mixed.json': schema1268,
 };
