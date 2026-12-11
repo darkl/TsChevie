@@ -16,7 +16,7 @@ export function ordinaryOrthogonalAmbient(ambient: RootDatum): boolean {
   const component = ambient.components[0];
   return (
     (component.type === 'B' && ambient.rootLattice.quotient.torsion.length === 0) ||
-    (component.type === 'D' && orthogonalVectorNode(ambient) !== undefined)
+    orthogonalVectorNode(ambient) !== undefined
   );
 }
 
@@ -120,6 +120,14 @@ export function orthogonalRootClassPermutation(
   ) {
     return undefined;
   }
+  // In dimension 2 modulo 4 there is always an odd Jordan block: even
+  // sizes occur with even multiplicity. A determinant -1 isometry on an
+  // odd summand fixes each rational class. This test precedes any reading
+  // of partitions, which in a chain frame refer to the covering group.
+  if (roots.length % 2 !== 0) {
+    return Object.freeze(columns.map((_, i) => i));
+  }
+
   const inverse = inversePermutation(action);
   const diagrams = classes.map((c) => typeDWeightedDynkin(c.partition, c.name.endsWith('-')));
   const byDiagram = new Map(diagrams.map((diagram, i) => [JSON.stringify(diagram), i]));

@@ -48,14 +48,17 @@ function involution(dimension: number, negativePairs: number) {
 }
 
 // In dimension 2 mod 4 the even Jordan sizes (of even multiplicity) cannot
-// fill the space. A rational odd summand centralizes a determinant -1 sign,
-// fixing *each* SO label. In the A3 frame even the regular class has two.
-const sixSpace = ['1111', '211', '22(11)', '22(2)', '31', '4(11)', '4(2)'];
+// fill the space. Minus the identity on an odd summand centralizes u and
+// has determinant -1, fixing each SO label. Group labels by support.
+const sixSpace = [['1111'], ['211'], ['22(11)', '22(2)'], ['31'], ['4(11)', '4(2)']];
 for (const branch of [0, 1]) {
   it(`SO12 branch ${branch}: both six-spaces keep every rational label`, () => {
     const { splitting } = involution(12, 3);
     const mixed = api.mixedClasses(splitting, branch);
-    const labels = sixSpace.flatMap((left) => sixSpace.map((right) => left + ',' + right));
+    // Product columns order geometric supports first and their rational labels second.
+    const labels = sixSpace.flatMap((left) =>
+      sixSpace.flatMap((right) => left.flatMap((l) => right.map((r) => l + ',' + r))),
+    );
     expect(mixed.classes.map((c) => c.members.map((r) => r.name))).toEqual(
       labels.map((label) => [label]),
     );
@@ -65,7 +68,7 @@ for (const branch of [0, 1]) {
   it(`SO14 branch ${branch}: the D4 vector action fixes every accompanying six-space label`, () => {
     const { splitting } = involution(14, 3);
     const mixed = api.mixedClasses(splitting, branch);
-    for (const label of sixSpace) {
+    for (const label of sixSpace.flat()) {
       const orbits = mixed.classes.filter((c) =>
         c.members.some((r) => r.name.startsWith(label + ',')),
       );

@@ -55,7 +55,10 @@ const vectorNodes = new WeakMap<RootDatum, number | undefined>();
  * omitting that node; its order is computed from roots, without Weyl enumeration.
  * D4's three minuscule orbits all have size eight, so the lattice selects the
  * correct one even when canonical graph recognition picks a half-spin frame.
- * Larger half-spin lattices have spin orbits of size 2^(n-1), not 2n.
+ * Larger half-spin lattices have spin orbits of size 2^(n-1). A chain
+ * frame can carry the same orthogonal datum: its only possible self-dual
+ * fundamental weight is the middle one. The index and orbit tests then
+ * recognize the exterior square of the four-dimensional representation.
  * Return the actual input-root index, or undefined without a unique vector form.
  */
 export function orthogonalVectorNode(group: RootDatum): number | undefined {
@@ -63,11 +66,19 @@ export function orthogonalVectorNode(group: RootDatum): number | undefined {
     return vectorNodes.get(group);
   }
   const component = group.components[0];
-  if (group.components.length !== 1 || component?.type !== 'D') {
+  if (group.components.length !== 1 || (component.type !== 'D' && component.type !== 'A')) {
     return undefined;
   }
   const roots = component.indices;
   const rank = roots.length;
+  let nodes = [0, 1, rank - 1];
+  if (component.type === 'A') {
+    if (group.rank !== rank || rank % 2 === 0) {
+      return undefined;
+    }
+    nodes = [Math.floor(rank / 2)];
+  }
+
   const image = new IntegerLattice(
     transpose(group.simplecoroots).map((row) => roots.map((i) => row[i])),
     rank,
@@ -76,7 +87,7 @@ export function orthogonalVectorNode(group: RootDatum): number | undefined {
     vectorNodes.set(group, undefined);
     return undefined;
   }
-  const candidates = [0, 1, rank - 1].filter((node) => {
+  const candidates = nodes.filter((node) => {
     if (!image.contains(Array.from({ length: rank }, (_, i) => Number(i === node)))) {
       return false;
     }

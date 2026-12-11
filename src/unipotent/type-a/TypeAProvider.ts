@@ -1,6 +1,10 @@
 // Type A Green and unipotent conventions follow Chevie.jl src/Ucl.jl and
 // src/tbl/weyla.jl (MIT), Copyright (c) 2025 Jean Michel and contributors.
 import { cyclicTypeAFamily, type CyclicTypeAConventions } from './CyclicTypeAValues.js';
+import {
+  ordinaryOrthogonalAmbient,
+  orthogonalRootClassPermutation,
+} from '../type-d/OrthogonalClassActions.js';
 import { typeAStandardLevi } from '../levi/shared/TypeALevi.js';
 import { partitionName } from '../classical/characters/PartitionNames.js';
 import { cyclicTypeACenter, cyclicTypeAComponentNames } from './CyclicTypeAData.js';
@@ -99,13 +103,30 @@ export class TypeAUnipotentFamily extends RationalValueProvider implements Unipo
     Object.freeze(this);
   }
 
-  /** Locate a split ordinary Weyl class by cycle lengths in the caller's oriented A-chain. */
-  ordinaryGreenRow(word: readonly number[]): number {
-    if (this.metadataFrobenius === -1 && this.group.semisimpleRank > 1) {
-      throw new RangeError(
-        'Ordinary Green row lookup requires split root Frobenius on the return factor',
-      );
+  /** Certify an isometry on a vector lattice presented in a type-A root frame. */
+  rationalClassPermutation(
+    rootPermutation: readonly number[],
+    field: FiniteField,
+    ambient: RootDatum,
+  ): readonly number[] | undefined {
+    if (field.characteristic === 2 || this.connectedCenter || !ordinaryOrthogonalAmbient(ambient)) {
+      return undefined;
     }
+
+    const columns = this.classMetadataAt(field).rationalClasses;
+    if (columns === undefined) {
+      return undefined;
+    }
+    return orthogonalRootClassPermutation(
+      this.group,
+      rootPermutation,
+      this.geometricClasses,
+      columns,
+    );
+  }
+
+  /** Locate the ordinary Weyl coset class on the caller's oriented A-chain. */
+  ordinaryGreenRow(word: readonly number[]): number {
     const chain = typeAStandardLevi(this.group, []).chain;
     const permutation = Array.from({ length: chain.length + 1 }, (_, i) => i);
     for (const root of word) {
@@ -115,6 +136,14 @@ export class TypeAUnipotentFamily extends RationalValueProvider implements Unipo
       }
       [permutation[i], permutation[i + 1]] = [permutation[i + 1], permutation[i]];
     }
+
+    // On a nontrivial unitary diagram the ordinary row is labelled by
+    // the cycle type of w w0. The table already carries the q -> -q
+    // substitution. A1 keeps its root-trivial axis for either field branch.
+    if (this.metadataFrobenius === -1 && chain.length > 1) {
+      permutation.reverse();
+    }
+
     const seen = new Set<number>();
     const cycles: number[] = [];
     for (let i = 0; i < permutation.length; i++) {
@@ -239,6 +268,7 @@ export function withTypeAMetadata(
   return Object.freeze({
     ...values,
     ordinaryGreenRow: (word: readonly number[]): number => family.ordinaryGreenRow(word),
+    rationalClassPermutation: family.rationalClassPermutation.bind(family),
     typeAClassParameters: family.typeAClassParameters,
     get classMetadata(): UnipotentClassMetadata {
       return family.classMetadata;
