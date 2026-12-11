@@ -186,3 +186,114 @@ export function polynomialSymplecticCounts(
   }
   return counts;
 }
+
+/** Count irreducible trace polynomials by splitting of x^2-y*x+mu, by direct trial division. */
+export function polynomialSymplecticPrimaryCounts(
+  q: number,
+  degree: number,
+  mu: number,
+): { readonly positive: number; readonly negative: number } {
+  if (![3, 5, 7].includes(q) || degree < 1 || q ** degree > 10000 || mu % q === 0) {
+    throw new RangeError('The primary oracle requires a small odd prime field');
+  }
+  let positive = 0;
+  let negative = 0;
+  for (let index = 0; index < q ** degree; index++) {
+    const h = monic(index, degree, q);
+    if (factors(h, q).length !== 1 || gcd(h, [mod(-4 * mu, q), 0, 1], q).length !== 1) {
+      continue;
+    }
+    if (splits(h, q, mu)) {
+      positive++;
+    } else {
+      negative++;
+    }
+  }
+  return { positive, negative };
+}
+
+function* jordanPartitions(size: number, maximum: number = size): Generator<readonly number[]> {
+  if (size === 0) {
+    yield [];
+    return;
+  }
+  for (let part = Math.min(size, maximum); part >= 1; part--) {
+    for (const rest of jordanPartitions(size - part, part)) {
+      yield [part, ...rest];
+    }
+  }
+}
+
+/** Signed symplectic partitions and the fixed points of one nonsquare similitude. */
+function signedPartitionCounts(rank: number) {
+  let all = 0n;
+  let fixed = 0n;
+  for (const partition of jordanPartitions(2 * rank)) {
+    const sizes = [...new Set(partition)];
+    if (
+      sizes.some((part) => part % 2 !== 0 && partition.filter((p) => p === part).length % 2 !== 0)
+    ) {
+      continue;
+    }
+    const even = sizes.filter((part) => part % 2 === 0);
+    const signs = 2n ** BigInt(even.length);
+    all += signs;
+    if (even.every((part) => partition.filter((p) => p === part).length % 2 === 0)) {
+      fixed += signs;
+    }
+  }
+  return { all, fixed };
+}
+
+/**
+ * Independent Taylor primary-invariant count at a small prime field. Each actual
+ * trace polynomial receives an arbitrary partition. Signed self-dual partitions
+ * contribute separately; Burnside averages one common similitude on both roots.
+ * This oracle imports neither catalog enumeration nor Springer/Green metadata.
+ */
+export function polynomialSymplecticClassCount(
+  q: number,
+  rank: number,
+  mu: number,
+  similitude: boolean,
+): bigint {
+  const partitions = Array.from({ length: rank + 1 }, (_, n) =>
+    BigInt([...jordanPartitions(n)].length),
+  );
+  let coefficients = Array<bigint>(rank + 1).fill(0n);
+  coefficients[0] = 1n;
+  for (let degree = 1; degree <= rank; degree++) {
+    const pool = polynomialSymplecticPrimaryCounts(q, degree, mu);
+    for (let copy = 0; copy < pool.positive + pool.negative; copy++) {
+      const next = Array<bigint>(rank + 1).fill(0n);
+      for (let i = 0; i <= rank; i++) {
+        for (let j = 0; i + degree * j <= rank; j++) {
+          next[i + degree * j] += coefficients[i] * partitions[j];
+        }
+      }
+      coefficients = next;
+    }
+  }
+  const unipotent = Array.from({ length: rank + 1 }, (_, n) => signedPartitionCounts(n));
+  const square = Array.from({ length: q }, (_, x) => mod(x * x, q)).includes(mod(mu, q));
+  let result = 0n;
+  if (square) {
+    for (let i = 0; i <= rank; i++) {
+      for (let j = 0; i + j <= rank; j++) {
+        let count = unipotent[i].all * unipotent[j].all;
+        if (similitude) {
+          count = (count + unipotent[i].fixed * unipotent[j].fixed) / 2n;
+        }
+        result += count * coefficients[rank - i - j];
+      }
+    }
+  } else {
+    if (!similitude) {
+      throw new RangeError('Sp has multiplier one');
+    }
+    for (let i = 0; 2 * i <= rank; i++) {
+      result += unipotent[i].all * coefficients[rank - 2 * i];
+    }
+  }
+  return result;
+}
