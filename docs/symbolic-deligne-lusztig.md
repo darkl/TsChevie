@@ -186,8 +186,13 @@ const info = catalog.classInfo({
   selfDual: [{ root: 'unique', rank: 2, unipotentLabel: '4(11)' }],
 });
 const formula = deligneLusztigExpression(catalog.group, [], info.parameter);
-console.log(formula.terms.map((term) => term.coefficient.toString())); // ['1']
-console.log(catalog.classCount(4).toString()); // '27', at one fixed multiplier
+console.log(formula.terms[0].coefficient.toString());
+console.log(catalog.classCount(4).toString());
+```
+
+```text
+1
+27
 ```
 
 The formula retains formal μ and ρ, the relation ρ²=μ, and the characteristic
