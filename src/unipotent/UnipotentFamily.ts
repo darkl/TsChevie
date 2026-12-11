@@ -33,7 +33,9 @@ export interface UnipotentClass {
    * retain the full geometric product. Field descent can select fewer columns. */
   readonly rationalComponentBasisSize?: number;
   /**
-   * Jordan partition in classical types; empty for tori and named exceptional classes.
+   * Jordan partition in the provider's canonical classical frame; empty for
+   * tori and named exceptional classes. Embedded D4 triality can place the
+   * actual natural vector weight on another outer node.
    */
   readonly partition: readonly number[];
   /**

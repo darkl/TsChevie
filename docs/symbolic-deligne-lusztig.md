@@ -835,3 +835,12 @@ The [orthogonal mixed-class example](mixed-classes.md#odd-characteristic-orthogo
 uses the signed one-cycle torus on the nonsplit label: at t=(−1,−1) its two
 weight-one transports give `2(q²+1)θ(t)` at identity and `2θ(t)` at either
 regular rational label. This complements the unequal q+1 and 1−q split case.
+
+The [embedded orthogonal D example](mixed-classes.md#embedded-orthogonal-d-frames)
+uses the same contribution workflow for the SO₉ involution. Its integral vector
+weight and weighted diagrams transport the component action through the
+canonical D₄ class frame. The positive four-cycle gives two distinct transports
+at one torus point, each with coefficient `−(q²−1)(q⁴−1)(q⁶−1)` at identity
+unipotence. Canonical labels and geometric/component indices remain on the
+returned mixed record; the example also checks the nonsplit rational label and
+regular unipotence.

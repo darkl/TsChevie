@@ -1,5 +1,8 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
+import { identity, integerInverse, multiply, transpose } from '../src/algebra/Matrix.js';
+import * as kernel from '../src/unipotent/green/GreenKernel.js';
+import { readFixture } from './fixtures/FixtureIO.ts';
 import {
   bipartitions,
   evenSignedParameters,
@@ -16,6 +19,7 @@ import { finiteField } from '../src/unipotent/FiniteField.js';
 import {
   orthogonalD4FrameInput,
   verifyOrthogonalD4FrameContributions,
+  verifyOrthogonalD4FrameTables,
 } from './fixtures/verify-orthogonal-centralizer-frame.ts';
 
 for (const q of [3, 5]) {
@@ -151,4 +155,143 @@ it('indexes every split and twisted ordinary D class in the stored table order',
       }
     }
   }
+});
+
+it('retains every generalized Green coefficient in the checked canonical class basis', () => {
+  const fixture = readFixture(
+    'half-spin-values.json',
+    new URL('./fixtures/oracles/half-spin-values.json', import.meta.url),
+  );
+  expect(verifyOrthogonalD4FrameTables(api, fixture)).toBe(520);
+});
+
+it('transports reordered paired roots and a sheared ambient lattice without changing coefficients', () => {
+  const original = api.rootdatum('so', 9);
+  const order = [3, 1, 0, 2];
+  const change = identity(4).map((row) => [...row]);
+  change[0][1] = 1;
+  const inverse = integerInverse(change);
+  const group = new api.RootDatum(
+    multiply(
+      order.map((i) => original.simpleroots[i]),
+      change,
+    ),
+    multiply(
+      order.map((i) => original.simplecoroots[i]),
+      transpose(inverse),
+    ),
+  );
+  const coordinates = inverse.map((row) =>
+    row.reduce((sum, value) => sum.add(new api.Rational(value, 2)), new api.Rational(0)),
+  );
+  const splitting = api.rationalSemisimpleClasses(group, api.ss(group, coordinates), 3);
+  for (const selected of [0, 1]) {
+    const mixed = api.mixedClasses(splitting, selected);
+    expect(mixed.unipotentClasses.group).toBe(splitting.classes[selected].connectedFrobenius.W);
+    expect(mixed.classes).toHaveLength(16 - 2 * selected);
+    let word = [1, 2, 3];
+    let expected = new api.LaurentPolynomial([1, 0, -1, 0, -1, 0, 0, 0, 1, 0, 1, 0, -1]);
+    if (selected === 1) {
+      word = [0, 2, 3];
+      expected = new api.LaurentPolynomial([1, -1, 0, 1, -1, 0, 0, 0, -1, 1, 0, -1, 1]);
+    }
+    const intersection = api.semisimpleTorusIntersection(
+      splitting,
+      api.subspets(
+        group,
+        [],
+        word.map((root) => order.indexOf(root)),
+      ),
+      selected,
+    );
+    const expression = api.deligneLusztigContributionExpression(
+      intersection,
+      mixed.unipotentClasses,
+      '11111111',
+      intersection.points.map((point) => ({ point, argument: [api.symbolicConstant(-1)] })),
+    );
+    expect(expression.contributions.map((term) => term.green.toCanonical(1))).toEqual([
+      api.CyclotomicHalfPolynomial.of(expected).toCanonical(1),
+      api.CyclotomicHalfPolynomial.of(expected).toCanonical(1),
+    ]);
+  }
+});
+
+it('composes the same embedded D action with an independent odd-orthogonal factor', () => {
+  const group = api.rootdatum('so', 11);
+  const splitting = api.rationalSemisimpleClasses(
+    group,
+    api.ss(group, [
+      new api.Rational(1, 2),
+      new api.Rational(1, 2),
+      new api.Rational(1, 2),
+      new api.Rational(1, 2),
+      0,
+    ]),
+    3,
+  );
+  const mixed = api.mixedClasses(splitting, 0);
+  expect(mixed.connectedClasses).toHaveLength(36);
+  expect(mixed.classes).toHaveLength(32);
+  const intersection = api.semisimpleTorusIntersection(
+    splitting,
+    api.subspets(group, [], [1, 2, 3]),
+    0,
+  );
+  const selected = mixed.connectedClasses.find(
+    (cl) => mixed.unipotentClasses.classes[cl.geometricIndex].dimension === 0,
+  );
+  if (selected === undefined) {
+    throw new Error('Missing product identity class');
+  }
+  const formula = api.deligneLusztigContributionExpression(
+    intersection,
+    mixed.unipotentClasses,
+    selected,
+    intersection.points.map((point) => ({
+      point,
+      argument: [api.symbolicConstant(-1), api.symbolicConstant(1)],
+    })),
+  );
+  const expected = new api.LaurentPolynomial([1, 0, -1, 0, -1, 0, 0, 0, 1, 0, 1, 0, -1]).mul(
+    new api.LaurentPolynomial([1, 1]),
+  );
+  expect(formula.contributions.map((term) => term.green.toCanonical(1))).toEqual([
+    api.CyclotomicHalfPolynomial.of(expected).toCanonical(1),
+    api.CyclotomicHalfPolynomial.of(expected).toCanonical(1),
+  ]);
+});
+
+it('keeps the embedded class and component transport independent of Green factorization', () => {
+  const spy = vi.spyOn(kernel, 'greenFactorization').mockImplementation(() => {
+    throw new Error('A Green factor was constructed');
+  });
+  try {
+    const { splitting } = orthogonalD4FrameInput(api, 3);
+    expect(api.mixedClasses(splitting, 0).classes).toHaveLength(16);
+    expect(api.mixedClasses(splitting, 1).classes).toHaveLength(14);
+    expect(spy).not.toHaveBeenCalled();
+  } finally {
+    spy.mockRestore();
+  }
+});
+
+it('certifies root-fixed factors only when field metadata has one rational label per support', () => {
+  const ambient = api.rootdatum('so', 11);
+  expect(
+    familyRationalClassPermutation(
+      api.unipotentClasses(api.rootdatum('pgl', 2), 3),
+      [0],
+      finiteField(3, 3),
+      ambient,
+    ),
+  ).toEqual([0, 1]);
+  expect(
+    familyRationalClassPermutation(
+      api.unipotentClasses(api.rootdatum('sl', 2), 3),
+      [0],
+      finiteField(3, 3),
+      ambient,
+    ),
+  ).toBeUndefined();
 });

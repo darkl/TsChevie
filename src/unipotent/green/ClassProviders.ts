@@ -78,8 +78,10 @@ export const providers = new WeakMap<UnipotentClasses, Family>();
 /**
  * Request a pure family-certified forward action on field-aware rational labels.
  * rootPermutation is the pullback on this datum's positive simple base.
- * An explicit provider rule is required even for a root-fixing action: root
- * permutations alone do not certify diagonal actions on rational classes.
+ * Providers certify nontrivial geometric actions and actions on split rational
+ * labels. A root-fixing action fixes geometric supports; field metadata with
+ * exactly one rational label on each support then certifies its full action.
+ * Multiple labels still require the provider's diagonal-action certificate.
  */
 export function familyRationalClassPermutation(
   uc: UnipotentClasses,
@@ -96,7 +98,24 @@ export function familyRationalClassPermutation(
   ) {
     throw new RangeError('A class action requires a permutation of the connected simple roots');
   }
-  return providers.get(uc)!.rationalClassPermutation?.(rootPermutation, field, ambient);
+  const family = providers.get(uc)!;
+  const permutation = family.rationalClassPermutation?.(rootPermutation, field, ambient);
+  if (permutation !== undefined) {
+    return permutation;
+  }
+  if (rootPermutation.some((image, i) => image !== i)) {
+    return undefined;
+  }
+  const columns = family.classMetadataAt?.(field).rationalClasses;
+  if (
+    columns === undefined ||
+    new Set(columns.map(([support]) => support)).size !== columns.length
+  ) {
+    return undefined;
+  }
+  // Root-fixing diagonal conjugation is inner geometrically. A unique rational
+  // class on each stable support leaves no further descent choice to move.
+  return Object.freeze(columns.map((_, i) => i));
 }
 
 /** Return pure family metadata, using the field-specific capability when implemented. */

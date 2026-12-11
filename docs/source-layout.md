@@ -327,8 +327,12 @@ numeric mixed-value evaluator and `symbolic/ContributionExpression.ts`. The
 symbolic adapter retains raw transports and adds Green polynomials only at an
 owned torus point. Full component fusion stays in `conjugacy/MixedClassActions.ts`;
 its rational-label action is independent of this contribution operation.
-`type-d/OrthogonalClassActions.ts` fixes odd-block SO labels and exchanges
-very-even supports. The SO providers expose this pure capability through
+`type-d/OrthogonalClassActions.ts` transports SO component actions through
+weighted Dynkin diagrams while retaining rational indices. `TypeDClassFrames.ts`
+selects the vector weight from the integral lattice and its orbit size;
+`TypeDGreenRows.ts` classifies split and order-two torus words, including split
+Weyl classes and canonical preferred extensions. The SO and triality-related D₄
+providers expose these pure capabilities through
 `ClassProviders.ts`. `products/ProductClassActions.ts` composes one action
 through independent embeddings and the shared product-column ordering,
 retaining the simultaneous action across factors.

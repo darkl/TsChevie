@@ -40,8 +40,11 @@ export class MixedClasses {
    * field size. selected is its zero-based index (default 0) or its actual record.
    * A connected rational centralizer uses its supported unipotent class provider.
    * Nontrivial component actions use certified family rules on full rational
-   * labels. Ordinary odd SO fixes odd-block labels and exchanges very-even
-   * supports; independent factors compose the same actual component action.
+   * labels. Ordinary odd SO uses its natural vector weight and weighted Dynkin
+   * transport: odd-block rational labels are fixed and very-even supports are
+   * exchanged, including triality-related D4 frames. Provider class names and
+   * geometric/component indices retain their original canonical root frame.
+   * Independent factors compose the same actual component action.
    * Rooted type-A tuples certify actions when each support has one rational
    * label. Singleton lists are fixed.
    * Queries construct class metadata independently of Green and ICC tables.

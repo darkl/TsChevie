@@ -1067,7 +1067,11 @@ torus. Stored PGL₄ cases compare every original transport and coefficient.
 The adapter works on an exact connected label. SO₅ now has a full mixed catalog:
 four split and three nonsplit labels, preserving both regular rational classes.
 The signed one-cycle torus meets the nonsplit label and gives `2(q²+1)θ(t)` at
-identity and `2θ(t)` at either regular label. Higher SO₁₂ and simultaneous SO₄×SO₄
+identity and `2θ(t)` at either regular label. Embedded D₄ frames in SO₉ use
+lattice-selected vector weights and weighted-diagram transport, retaining
+18/14 canonical connected labels and 16/14 mixed classes. Independent signed
+degree controls, complete canonical generalized Green coefficients and a
+D₄×SO₃ product verify this action. Higher SO₁₂ and simultaneous SO₄×SO₄
 actions use the same odd-block/very-even rule; see the
 [orthogonal scope](mixed-classes.md#odd-characteristic-orthogonal-components). Generic eigenvalue-chart inference and validity over other
 field branches are separate from this supplied-certificate operation. See the

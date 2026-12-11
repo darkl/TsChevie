@@ -32,7 +32,7 @@ export function ordinaryOrthogonalAmbient(ambient: RootDatum): boolean {
  * classes; their SO component groups are trivial. Select them by the actual
  * partition, without interpreting printed +/- names.
  * Returns undefined for a graph action outside identity or the natural fork
- * swap (in particular, an unverified D4 triality frame).
+ * swap. General embedded D frames use orthogonalRootClassPermutation.
  */
 export function orthogonalClassPermutation(
   rootPermutation: readonly number[],

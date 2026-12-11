@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import type { RootDatum, RationalSemisimpleClasses } from '../../src/index.js';
+import type { OracleFixtureMap } from './OracleFixtureTypes.ts';
+import { requiredFixture } from './FixtureIO.ts';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { orthogonalD4FrameFixtures } from './orthogonal-centralizer-frame.ts';
 
@@ -105,6 +107,43 @@ export function verifyOrthogonalD4FrameContributions(
     const missed = api.semisimpleTorusIntersection(splitting, torus, 1 - fixture.rationalIndex);
     assert.deepEqual(missed.points, []);
     checks++;
+  }
+  return checks;
+}
+
+/**
+ * Compare all generalized Green coefficients in the retained canonical frame
+ * with the committed MIT Chevie.jl half-spin oracle. Natural-vector transport
+ * changes component actions, while these original labels and indices stay fixed.
+ */
+export function verifyOrthogonalD4FrameTables(
+  api: FixtureAPI,
+  fixture: OracleFixtureMap['half-spin-values.json'],
+): number {
+  assert.equal(fixture.source.revision, 'a0a6890387c924be4e12cf6857c9ede87456be10');
+  assert.equal(fixture.source.license, 'MIT');
+  const { splitting } = orthogonalD4FrameInput(api, 3);
+  let checks = 0;
+  for (const selected of [0, 1]) {
+    const entry = requiredFixture(
+      fixture.cases.find(
+        (test) =>
+          test.rank === 4 &&
+          test.orientation === 1 &&
+          test.characteristic === 0 &&
+          test.twisted === (selected === 1),
+      ),
+    );
+    const mixed = api.mixedClasses(splitting, selected);
+    const table = api.greenTable(mixed.unipotentClasses, { exact: true, fieldSize: 3 });
+    assert.deepEqual(table.rowNames, entry.greenRowNames);
+    assert.deepEqual(table.columnNames, entry.columnNames);
+    assert.deepEqual(table.classes, entry.rationalClasses);
+    assert.deepEqual(
+      table.scalar.map((row) => row.map((value) => value.toCanonical(4))),
+      entry.green,
+    );
+    checks += entry.green.length * entry.columnNames.length;
   }
   return checks;
 }

@@ -625,3 +625,14 @@ ordinary Green coefficient and exact rational label in the rank-two/rank-three
 committed characteristic-two oracles through catalog parameters. Both installed
 fixture schedules run these same checks, including GSp's unique multiplier
 square root; normal tests require no Julia process.
+
+`test/orthogonal-centralizer-frame.test.ts` checks embedded D frames through the
+public mixed-label and symbolic contribution APIs. Independent split/nonsplit
+SO₈ degree polynomials in SO₉ and a rank-six degree product fix signs and full
+coefficients. The committed half-spin oracle contributes 520 exact generalized
+Green polynomial comparisons in its original canonical class basis. Reordered
+roots, a paired lattice shear, a D₄×SO₃ centralizer, root-fixed unique-label
+factors, and all split/twisted torus rows at ranks four/five check the shared
+transport rule. Metadata tests block Green factorization. Both installed-fixture
+schedules replay the new contribution and table checks in the existing mixed
+batch; packed-browser smoke adds the embedded D₄ case without Node polyfills.

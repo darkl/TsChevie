@@ -1029,3 +1029,14 @@ the generating function in [Fulman–Guralnick, Theorem 3.13(1)](https://arxiv.o
 The S₆ fixed-flag control is an original duad/syntheme computation; complete
 ordinary Green coefficients reuse the existing MIT Chevie.jl fixtures with
 their recorded revision and label conventions. No external implementation is copied.
+
+The embedded orthogonal D component action is an original weighted-diagram
+transport anchored by the integral vector weight and its parabolic orbit size.
+Its rational-label certificate uses the odd-block isometry argument and
+[Gonshaw–Liebeck–O'Brien, Proposition 2.4(i)](https://www.math.auckland.ac.nz/~obrien/research/unipotent.pdf#page=6).
+Independent symbolic degree regressions use Carter §7.5's signed order-quotient
+formula. The complete canonical D₄ coefficient replay reuses the attributed MIT
+Chevie.jl half-spin fixtures at revision
+`a0a6890387c924be4e12cf6857c9ede87456be10`.
+Ordinary D row selection reuses the existing MIT signed-cycle conventions and
+shared Green factors. Routine tests require no Julia process.

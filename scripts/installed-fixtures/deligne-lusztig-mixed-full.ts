@@ -1,4 +1,9 @@
 import assert from 'node:assert/strict';
+import { readFixture } from '../../test/fixtures/FixtureIO.ts';
+import {
+  verifyOrthogonalD4FrameContributions,
+  verifyOrthogonalD4FrameTables,
+} from '../../test/fixtures/verify-orthogonal-centralizer-frame.ts';
 import { verifyOrthogonalMixedFixtures } from '../../test/fixtures/verify-orthogonal-mixed-classes.ts';
 import * as api from 'tschevie';
 import * as unipotent from 'tschevie/unipotent';
@@ -31,4 +36,16 @@ console.log(
 
 console.log(
   `Installed exact orthogonal mixed classes and contribution formulas passed: ${verifyOrthogonalMixedFixtures(api)}`,
+);
+
+for (const q of [3, 5]) {
+  assert.equal(verifyOrthogonalD4FrameContributions(api, q, true), 2);
+}
+const halfSpinFrames = readFixture(
+  'half-spin-values.json',
+  new URL('../../test/fixtures/oracles/half-spin-values.json', import.meta.url),
+);
+assert.equal(verifyOrthogonalD4FrameTables(api, halfSpinFrames), 520);
+console.log(
+  'Installed embedded orthogonal D frames passed: exact degree formulas, component transports and 520 generalized Green coefficients',
 );

@@ -191,13 +191,91 @@ retains both individual transports and their exact coefficients. Its reference
 field selects the rational label and transport certificate; Green polynomials
 stay formal. The odd-block proof establishes these SO₅ formulas for every odd q.
 
-| Additional boundary                 | Status                                                                                                                              |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Higher ordinary SO                  | The same partition rule is verified on split/nonsplit SO₁₂ centralizers in SO₁₃; 57/51 connected labels give 54/51 mixed classes    |
-| Embedded triality-related D₄ frames | The SO₉ involution routes to a half-spin-oriented class basis; natural-vector component transport in that basis remains uncertified |
-| Other isogenies and actions         | Spin, half-spin and nonorthogonal diagonal actions require their own rational-label certificates                                    |
+| Additional boundary                 | Status                                                                                                                                      |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Higher ordinary SO                  | The same partition rule is verified on split/nonsplit SO₁₂ centralizers in SO₁₃; 57/51 connected labels give 54/51 mixed classes            |
+| Embedded triality-related D₄ frames | SO₉ keeps its canonical half-spin-oriented labels and transports the natural vector action; 18/14 connected labels give 16/14 mixed classes |
+| Other isogenies and actions         | Spin, half-spin and nonorthogonal diagonal actions require their own rational-label certificates                                            |
 
 The orthogonal capability requires a certified semisimple SO ambient vector
 lattice. This supplies rational isometries on the eigenspaces. General
 similitude and central-quotient component actions need their own certificate,
 even when their root permutations agree with an orthogonal one.
+
+## Embedded orthogonal D frames
+
+For an ordinary SO ambient group, the integral character lattice and the Weyl
+orbit of a highest weight identify its natural vector action. In type D the
+orbit has size 2n, computed by a parabolic stabilizer order. D₄ has three
+minuscule orbits of size eight; the index-two character lattice selects one.
+This anchors the action even when diagram recognition chooses a half-spin
+canonical frame. The component fixes that vector node, and weighted Dynkin
+diagrams transport its action on geometric classes. Fixed supports retain each
+individual rational label; moved very-even supports have trivial components.
+The class record, full Frobenius, and original indices stay unchanged.
+
+In the native SO₉ involution -I₈⊕I₁, the split connected centralizer has 18
+rational labels and its component action gives 16 mixed classes. In its
+canonical D₄ frame the exchanged support pairs are `311111`/`2222+` and
+`5111`/`44+`; `2222-(1)` and `2222-(z)` stay distinct and fixed. These names
+refer to the provider's canonical partition frame. The lattice-selected vector
+weight supplies the interpretation in the embedded eight-space. The nonsplit
+rational involution has 14 connected labels, each fixed.
+
+The ordinary Green selector uses the same paired-root frame. Split torus rows
+retain both all-even Weyl classes; order-two Frobenius is transported to its
+actual fork before reading the preferred-extension row. A root-fixed independent
+factor with one rational class per stable geometric support has a certified
+identity action. Multiple rational labels require their provider's certificate.
+This also handles a D₄×SO₃ centralizer in SO₁₁ without changing product grouping.
+
+```js
+import {
+  rootdatum,
+  Rational,
+  ss,
+  rationalSemisimpleClasses,
+  mixedClasses,
+  subspets,
+  semisimpleTorusIntersection,
+  deligneLusztigContributionExpression,
+  symbolicConstant,
+} from 'tschevie';
+
+const W = rootdatum('so', 9);
+const splitting = rationalSemisimpleClasses(
+  W,
+  ss(
+    W,
+    Array.from({ length: 4 }, () => new Rational(1, 2)),
+  ),
+  3,
+);
+const mixed = mixedClasses(splitting, 0);
+const T = subspets(W, [], [1, 2, 3]); // positive four-cycle
+const match = semisimpleTorusIntersection(splitting, T, 0);
+const formula = deligneLusztigContributionExpression(
+  match,
+  mixed.unipotentClasses,
+  '11111111',
+  match.points.map((point) => ({ point, argument: [symbolicConstant(-1)] })),
+);
+console.log(mixed.connectedClasses.length, mixed.classes.length);
+console.log(formula.contributions.length, formula.terms[0].coefficient.toString());
+```
+
+```text
+18 16
+2 -2q^12 + 2q^10 + 2q^8 - 2q^4 - 2q^2 + 2
+```
+
+The two distinct component transports each contribute
+`−(q²−1)(q⁴−1)(q⁶−1)θ(-1)`. The signed degree follows directly from
+[the Deligne–Lusztig degree formula](https://encyclopediaofmath.org/wiki/Deligne-Lusztig_characters#Degree).
+The nonsplit class meets the signed (3,1) torus and has degree
+`(q⁴+1)(q³+1)(q⁴−1)(q−1)` per transport at identity unipotence. Both regular
+rational unipotent labels give coefficient one per transport. Tests compare all
+coefficients, preserve empty intersections with the other rational involution,
+and replay 520 generalized Green polynomials against the committed Chevie.jl
+oracle. Higher-rank D, reordered roots, paired lattice shears and an independent
+SO₃ factor exercise the same rules.

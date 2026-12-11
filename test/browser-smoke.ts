@@ -124,6 +124,35 @@ export function runBrowserSmoke(): BrowserSmokeResult {
       contribution.terms[0].coefficient.equals(new library.LaurentPolynomial([2, 0, 2])),
     'orthogonal component contributions',
   );
+  const orthogonalD4 = rootdatum('so', 9);
+  const d4Splitting = library.rationalSemisimpleClasses(
+    orthogonalD4,
+    library.ss(
+      orthogonalD4,
+      Array.from({ length: 4 }, () => new library.Rational(1, 2)),
+    ),
+    3,
+  );
+  const d4Mixed = library.mixedClasses(d4Splitting, 0);
+  const d4Match = library.semisimpleTorusIntersection(
+    d4Splitting,
+    library.subspets(orthogonalD4, [], [1, 2, 3]),
+    0,
+  );
+  const d4Value = library.deligneLusztigContributionExpression(
+    d4Match,
+    d4Mixed.unipotentClasses,
+    '11111111',
+    d4Match.points.map((point) => ({ point, argument: [library.symbolicConstant(-1)] })),
+  );
+  check(
+    d4Mixed.classes.length === 16 &&
+      d4Value.contributions.length === 2 &&
+      d4Value.terms[0].coefficient.equals(
+        new library.LaurentPolynomial([2, 0, -2, 0, -2, 0, 0, 0, 2, 0, 2, 0, -2]),
+      ),
+    'embedded D4 vector frame',
+  );
   const catalog = library.symplecticClassTypes(rootdatum('csp', 6), {
     multiplierSquareClass: 'nonsquare',
   });
