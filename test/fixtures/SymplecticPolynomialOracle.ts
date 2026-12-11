@@ -193,8 +193,8 @@ export function polynomialSymplecticPrimaryCounts(
   degree: number,
   mu: number,
 ): { readonly positive: number; readonly negative: number } {
-  if (![3, 5, 7].includes(q) || degree < 1 || q ** degree > 10000 || mu % q === 0) {
-    throw new RangeError('The primary oracle requires a small odd prime field');
+  if (![2, 3, 5, 7].includes(q) || degree < 1 || q ** degree > 10000 || mu % q === 0) {
+    throw new RangeError('The primary oracle requires a small prime field');
   }
   let positive = 0;
   let negative = 0;
