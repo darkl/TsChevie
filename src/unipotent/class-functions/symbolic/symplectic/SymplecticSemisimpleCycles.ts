@@ -1,4 +1,5 @@
 import { LaurentPolynomial, ONE } from '../../../../algebra/LaurentPolynomial.js';
+import { typeAGreenValue } from '../../../type-a/TypeAGreenValues.js';
 import type {
   ConstrainedExpressionData,
   SymplecticSemisimpleCycle,
@@ -16,6 +17,28 @@ import {
   type SymplecticCycleMatch,
 } from './SymplecticCycleData.js';
 
+interface NormalizedBlock extends SymplecticSemisimpleCycle {
+  readonly unipotentPartition: readonly number[];
+}
+
+/** Jordan sizes describe one GL/U block; validate before any torus allocation. */
+function normalizedPartition(cycle: SymplecticSemisimpleCycle): readonly number[] {
+  const partition = cycle.unipotentPartition;
+  if (partition === undefined) {
+    return Object.freeze(Array<number>(cycle.multiplicity).fill(1));
+  }
+  if (
+    !Array.isArray(partition) ||
+    partition.some((part) => !Number.isSafeInteger(part) || part < 1) ||
+    partition.reduce((sum, part) => sum + part, 0) !== cycle.multiplicity
+  ) {
+    throw new RangeError(
+      'A unipotent partition must have positive integer parts summing to multiplicity',
+    );
+  }
+  return Object.freeze([...partition].sort((a, b) => b - a));
+}
+
 /**
  * Group actual reciprocal Frobenius orbits, including a changed representative
  * F^i(a) or mu/F^i(a). Multiplicities are capacities, so identical eigenspaces
@@ -28,13 +51,13 @@ function normalizedBlocks(
 ) {
   if ('unipotent' in parameter || 'unipotentClass' in parameter || 'relation' in parameter) {
     throw new RangeError(
-      'Semisimple cycle blocks select identity unipotence in their centralizers',
+      'Select unipotentPartition on each cycle; top-level unipotent selectors are unsupported',
     );
   }
   if (!Array.isArray(parameter.cycles) || parameter.cycles.length === 0) {
     throw new RangeError('Semisimple signed cycles must fill the defining rank');
   }
-  const blocks: SymplecticSemisimpleCycle[] = [];
+  const blocks: NormalizedBlock[] = [];
   const elements: SymbolicElement[] = [];
   const indices = new Map<string, number>();
   let total = 0;
@@ -45,6 +68,10 @@ function normalizedBlocks(
       throw new RangeError('A semisimple cycle multiplicity must be a positive safe integer');
     }
     total += cycle.length * input.multiplicity;
+    if (total > rank) {
+      throw new RangeError('Sum of cycle length times multiplicity must equal the defining rank');
+    }
+    const partition = normalizedPartition(input);
     elements.push(cycle.element);
     const key = JSON.stringify([
       cycle.length,
@@ -56,12 +83,21 @@ function normalizedBlocks(
     const index = indices.get(key);
     if (index === undefined) {
       indices.set(key, blocks.length);
-      blocks.push(Object.freeze({ ...cycle, multiplicity: input.multiplicity }));
+      blocks.push(
+        Object.freeze({
+          ...cycle,
+          multiplicity: input.multiplicity,
+          unipotentPartition: partition,
+        }),
+      );
     } else {
       const previous = blocks[index];
       blocks[index] = Object.freeze({
         ...previous,
         multiplicity: previous.multiplicity + input.multiplicity,
+        unipotentPartition: Object.freeze(
+          [...previous.unipotentPartition, ...partition].sort((a, b) => b - a),
+        ),
       });
     }
   }
@@ -110,6 +146,21 @@ function identityGreenDegree(
   return result;
 }
 
+/** Keep identity degrees lazy; nonidentity classes share the ordinary type-A Green factors. */
+function blockGreenValue(block: NormalizedBlock, cycles: readonly number[]): LaurentPolynomial {
+  if (block.unipotentPartition.every((part) => part === 1)) {
+    return identityGreenDegree(block, cycles);
+  }
+  return typeAGreenValue(
+    {
+      degree: block.length,
+      partition: block.unipotentPartition,
+      frobenius: block.sign,
+    },
+    cycles,
+  );
+}
+
 /**
  * Allocate each actual torus cycle to one centralizer block. A length-L cycle
  * consumes k=L/d copies: positive blocks require a positive torus cycle;
@@ -118,7 +169,7 @@ function identityGreenDegree(
  * multiplicity from equal eigenvalues. The budget counts distinct output points.
  */
 function semisimpleMatches(
-  blocks: readonly SymplecticSemisimpleCycle[],
+  blocks: readonly NormalizedBlock[],
   target: readonly TorusSignedCycle[],
   mu: SymbolicElement,
   maximumTerms: number,
@@ -148,7 +199,7 @@ function semisimpleMatches(
       if (coefficient === undefined) {
         coefficient = ONE;
         for (const [index, block] of blocks.entries()) {
-          coefficient = coefficient.mul(identityGreenDegree(block, cycles[index]));
+          coefficient = coefficient.mul(blockGreenValue(block, cycles[index]));
         }
         coefficients.set(cycleKey, coefficient);
       }
@@ -178,7 +229,7 @@ function semisimpleMatches(
   return Object.freeze([...result.values()]);
 }
 
-/** Construct arbitrary-rank semisimple expressions with repeated non-self-dual eigenvalue orbits. */
+/** Construct arbitrary-rank mixed expressions with repeated non-self-dual eigenvalue orbits. */
 export function semisimpleSymplecticCycleData(
   context: SymplecticCycleContext,
   parameter: SymplecticSemisimpleCycleParameter,

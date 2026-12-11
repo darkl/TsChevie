@@ -128,9 +128,9 @@ it('validates multiplicities and primitive orbit domains even on empty intersect
     }),
   ).toThrow(/collision/);
   expect(() =>
-    // @ts-expect-error Nonidentity unipotence is outside the semisimple-cycle API.
+    // @ts-expect-error Unipotent selectors belong on individual cycle blocks.
     api.deligneLusztigExpression(group, [], { ...parameter, unipotent: 'regular' }),
-  ).toThrow(/identity unipotence/);
+  ).toThrow(/unipotentPartition/);
   expect(() => api.deligneLusztigExpression(api.rootdatum('psp', 4), [], parameter)).toThrow(
     RangeError,
   );

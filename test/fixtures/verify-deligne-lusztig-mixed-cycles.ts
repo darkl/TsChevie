@@ -162,7 +162,16 @@ export function verifyMixedCycleRankTwo(api: PublicAPI): number {
           unipotent: 'regular',
         },
       );
-      assert.deepEqual(current.terms, previous.terms);
+      const canonical = (expression: ConstrainedDeligneLusztigExpression): readonly string[] =>
+        expression.terms
+          .map((term) =>
+            JSON.stringify({
+              coefficient: api.CyclotomicHalfPolynomial.of(term.coefficient).toCanonical(1),
+              argument: term.theta.argument,
+            }),
+          )
+          .sort();
+      assert.deepEqual(canonical(current), canonical(previous));
       assert.deepEqual(current.conditions, previous.conditions);
       count++;
     }

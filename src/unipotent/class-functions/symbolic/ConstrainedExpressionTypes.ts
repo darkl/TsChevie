@@ -105,13 +105,21 @@ export interface SymplecticRegularCycleParameter {
 export interface SymplecticSemisimpleCycle extends SymplecticRegularCycle {
   /** Number of copies of every eigenvalue in this orbit; length*multiplicity contributes to rank. */
   readonly multiplicity: number;
+  /**
+   * Jordan block sizes in GL_m(q^d) (positive) or U_m(q^d) (negative).
+   * Positive integer parts sum to multiplicity; input order is immaterial.
+   * Omission means [1,...,1], the identity unipotent element. Equal orbit
+   * entries combine by direct sum, concatenating and sorting their partitions.
+   */
+  readonly unipotentPartition?: readonly number[];
 }
 
 /**
- * Semisimple classes with GL or unitary connected-centralizer blocks in split Sp/GSp.
- * Equal Frobenius/reciprocal orbits are merged, adding their multiplicities.
+ * Semisimple eigenvalue data and optional centralizer unipotence in split Sp/GSp.
+ * Repeated positive/negative cycles give GL_m(q^d)/U_m(q^d) blocks.
+ * Equal Frobenius/reciprocal orbits are merged, adding multiplicities and Jordan blocks.
  * Domains and class conditions certify primitive, disjoint cycles whose
- * eigenvalues satisfy x^2 != mu. Unipotence in the centralizer is the identity.
+ * eigenvalues satisfy x^2 != mu. Omitting all partitions selects the semisimple class.
  */
 export interface SymplecticSemisimpleCycleParameter {
   readonly kind: 'symplectic';

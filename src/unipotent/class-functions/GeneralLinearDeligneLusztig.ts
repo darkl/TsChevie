@@ -3,8 +3,7 @@ import {
   integerPartitions,
   partitionCentralizer,
 } from '../classical/characters/SymmetricCharacters.js';
-import { integralLeviPolynomialPower } from '../levi/shared/LeviCharacters.js';
-import { typeAValueData } from '../type-a/TypeAValues.js';
+import { typeAGreenValue } from '../type-a/TypeAGreenValues.js';
 import type { GeneralLinearClassType, GeneralLinearPrimaryType } from './DeligneLusztigTypes.js';
 
 const cache = new Map<string, LaurentPolynomial>();
@@ -14,17 +13,7 @@ export function generalLinearGreenValue(
   primary: GeneralLinearPrimaryType,
   cycles: readonly number[],
 ): LaurentPolynomial {
-  const n = primary.partition.reduce((sum, part) => sum + part, 0);
-  const partitions = integerPartitions(n);
-  const rowKey = [...cycles].sort((a, b) => b - a).join(',');
-  const row = partitions.findIndex((partition) => partition.join(',') === rowKey);
-  const column = partitions.findIndex(
-    (partition) => partition.join(',') === primary.partition.join(','),
-  );
-  if (row < 0 || column < 0) {
-    throw new Error('Primary Green factors require partitions of the same dimension');
-  }
-  return integralLeviPolynomialPower(typeAValueData(n).green[row][column], primary.degree);
+  return typeAGreenValue({ ...primary, frobenius: 1 }, cycles);
 }
 
 /**
