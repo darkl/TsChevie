@@ -1,6 +1,17 @@
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
-import { familyRationalClassPermutation } from '../src/unipotent/green/ClassProviders.js';
+import {
+  bipartitions,
+  evenSignedParameters,
+} from '../src/unipotent/classical/characters/ClassicalSymbols.js';
+import {
+  evenSignedClassWord,
+  evenSignedImageWord,
+} from '../src/unipotent/type-d/EvenSignedWords.js';
+import {
+  familyOrdinaryGreenRow,
+  familyRationalClassPermutation,
+} from '../src/unipotent/green/ClassProviders.js';
 import { finiteField } from '../src/unipotent/FiniteField.js';
 import {
   orthogonalD4FrameInput,
@@ -97,4 +108,47 @@ it('does not identify a genuine higher-rank half-spin lattice with the natural v
       api.rootdatum('so', 13),
     ),
   ).toBeUndefined();
+});
+
+it('indexes every split and twisted ordinary D class in the stored table order', () => {
+  for (const rank of [4, 5]) {
+    for (const form of ['so', 'pso', 'spin'] as const) {
+      const split = api.rootdatum(form, 2 * rank);
+      const classes = api.unipotentClasses(split, 3);
+      const frame = split.components[0].indices;
+      for (const [index, parameter] of evenSignedParameters(rank).classes.entries()) {
+        const word = evenSignedClassWord(parameter).map((root) => frame[root]);
+        expect(familyOrdinaryGreenRow(classes, word, finiteField(3, 3))).toBe(index);
+      }
+      const twist = api.rootdatum(`${form}-`, 2 * rank);
+      const twisted = api.unipotentClasses(twist, 3);
+      const order = twist.W.components[0].indices;
+      const parameters = bipartitions(rank).filter((pair) => pair[1].length % 2 !== 0);
+      for (const [index, pair] of parameters.entries()) {
+        const image: number[] = [];
+        let offset = 0;
+        for (const [sign, cycles] of pair.entries()) {
+          for (const length of cycles) {
+            for (let i = 1; i < length; i++) {
+              image.push(offset + i + 1);
+            }
+            let last = offset + 1;
+            if (sign === 1) {
+              last = -last;
+            }
+            image.push(last);
+            offset += length;
+          }
+        }
+        const evenImage = image.map((value) => {
+          if (Math.abs(value) === 1) {
+            return -value;
+          }
+          return value;
+        });
+        const word = evenSignedImageWord(evenImage).map((root) => order[root]);
+        expect(familyOrdinaryGreenRow(twisted, word, finiteField(3, 3))).toBe(index);
+      }
+    }
+  }
 });

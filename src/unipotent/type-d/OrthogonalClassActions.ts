@@ -1,5 +1,6 @@
+import { inversePermutation } from '../../coxeter/WeylEnumeration.js';
+import { orthogonalVectorNode, typeDWeightedDynkin } from './TypeDClassFrames.js';
 import type { RootDatum } from '../../rootdata/RootDatum.js';
-import { isSpecialOrthogonal } from '../classical/isogeny/OrthogonalIsogeny.js';
 import type { UnipotentClass } from '../UnipotentFamily.js';
 
 /**
@@ -15,7 +16,7 @@ export function ordinaryOrthogonalAmbient(ambient: RootDatum): boolean {
   const component = ambient.components[0];
   return (
     (component.type === 'B' && ambient.rootLattice.quotient.torsion.length === 0) ||
-    (component.type === 'D' && isSpecialOrthogonal(ambient))
+    (component.type === 'D' && orthogonalVectorNode(ambient) !== undefined)
   );
 }
 
@@ -84,6 +85,68 @@ export function orthogonalClassPermutation(
         throw new RangeError('The orthogonal action must preserve the rational class list');
       }
       return image;
+    }),
+  );
+}
+
+/**
+ * Transport an ordinary orthogonal component action through the provider's
+ * canonical D diagrams. Its vector node comes from X and orbit size, so graph
+ * recognition may use any triality-related D4 frame. An orthogonal component
+ * fixes that node. Weighted diagrams identify the moved geometric supports;
+ * the odd-block isometry argument fixes each rational label on fixed supports.
+ * Moved supports must have trivial components, as for natural very-even pairs.
+ * Returns undefined for another lattice or an action outside its vector stabilizer.
+ */
+export function orthogonalRootClassPermutation(
+  group: RootDatum,
+  rootPermutation: readonly number[],
+  classes: readonly UnipotentClass[],
+  columns: readonly (readonly [number, number])[],
+): readonly number[] | undefined {
+  const vector = orthogonalVectorNode(group);
+  if (vector === undefined || rootPermutation[vector] !== vector) {
+    return undefined;
+  }
+  const roots = group.components[0].indices;
+  const action = roots.map((root) => roots.indexOf(rootPermutation[root]));
+  if (
+    action.some((image) => image < 0) ||
+    roots.some((i) =>
+      roots.some(
+        (j) => group.cartan[i][j] !== group.cartan[rootPermutation[i]][rootPermutation[j]],
+      ),
+    )
+  ) {
+    return undefined;
+  }
+  const inverse = inversePermutation(action);
+  const diagrams = classes.map((c) => typeDWeightedDynkin(c.partition, c.name.endsWith('-')));
+  const byDiagram = new Map(diagrams.map((diagram, i) => [JSON.stringify(diagram), i]));
+  if (byDiagram.size !== classes.length) {
+    throw new Error('D weighted diagrams must distinguish the geometric supports');
+  }
+  const byColumn = new Map(columns.map(([c, a], i) => [JSON.stringify([c, a]), i]));
+  return Object.freeze(
+    columns.map(([c, a], i) => {
+      const moved = inverse.map((source) => diagrams[c][source]);
+      const target = byDiagram.get(JSON.stringify(moved));
+      if (target === undefined) {
+        throw new RangeError(
+          'The orthogonal action must preserve Frobenius-stable geometric supports',
+        );
+      }
+      if (target === c) {
+        return i;
+      }
+      if (classes[c].componentGroupOrder !== 1 || classes[target].componentGroupOrder !== 1) {
+        throw new RangeError('A moved orthogonal support must be a component-free very-even class');
+      }
+      const column = byColumn.get(JSON.stringify([target, a]));
+      if (column === undefined) {
+        throw new RangeError('The orthogonal action must preserve the full rational class list');
+      }
+      return column;
     }),
   );
 }

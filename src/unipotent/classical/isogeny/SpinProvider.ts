@@ -2,6 +2,11 @@
 // Jean Michel & Goetz Pfeiffer (C) 1994-2012.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import {
+  ordinaryOrthogonalAmbient,
+  orthogonalRootClassPermutation,
+} from '../../type-d/OrthogonalClassActions.js';
+import { typeDOrdinaryGreenRow } from '../../type-d/TypeDGreenRows.js';
 import type { ICCSeriesData } from '../../green/ICCTypes.js';
 import { SpinValues, type SpinValueFamily } from './SpinValues.js';
 import { spinBValueFamily, spinDValueFamily } from './SpinData.js';
@@ -134,7 +139,11 @@ export class SpinUnipotentFamily implements UnipotentFamily {
    * Use SO partitions and the actual central quotient. Verified class capabilities
    * add full component labels independently of tables; a D twist retains stable classes.
    */
-  constructor(group: RootDatum, form: SpinForm, coset?: RootDatumCoset) {
+  constructor(
+    private readonly group: RootDatum,
+    form: SpinForm,
+    private readonly coset?: RootDatumCoset,
+  ) {
     const rank = group.semisimpleRank;
     this.form = form;
     this.rank = rank;
@@ -196,6 +205,43 @@ export class SpinUnipotentFamily implements UnipotentFamily {
     }
 
     return this.valueFamily.classData(field).metadata;
+  }
+
+  /**
+   * Certify an embedded natural-vector action in the actual D lattice. D4 can
+   * have a half-spin canonical frame; its weighted diagrams transport the
+   * ordinary isometry action while preserving every geometric/component index.
+   * Other Spin and higher half-spin forms remain outside this certificate.
+   */
+  rationalClassPermutation(
+    rootPermutation: readonly number[],
+    field: FiniteField,
+    ambient: RootDatum,
+  ): readonly number[] | undefined {
+    if (field.characteristic === 2 || !ordinaryOrthogonalAmbient(ambient)) {
+      return undefined;
+    }
+    const columns = this.classMetadataAt(field).rationalClasses;
+    if (columns === undefined) {
+      return undefined;
+    }
+    return orthogonalRootClassPermutation(
+      this.group,
+      rootPermutation,
+      this.geometricClasses,
+      columns,
+    );
+  }
+
+  /** Index an ordinary D torus word in the exact field-aware table's principal block. */
+  ordinaryGreenRow(word: readonly number[], field: FiniteField): number {
+    this.classMetadataAt(field);
+    return this.symbolicOrdinaryGreenRow(word);
+  }
+
+  /** Retain split-class parity and the actual order-two root action without computing Green factors. */
+  symbolicOrdinaryGreenRow(word: readonly number[]): number {
+    return typeDOrdinaryGreenRow(this.group, word, this.coset);
   }
 
   /**

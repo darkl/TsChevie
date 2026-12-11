@@ -117,7 +117,7 @@ it('keeps uncertified diagonal actions outside the orthogonal rule', () => {
   ).toBeUndefined();
 });
 
-it('keeps an uncertified embedded D4 half-spin-oriented frame explicit', () => {
+it('certifies the embedded D4 natural action in its half-spin-oriented frame', () => {
   const group = api.rootdatum('so', 9);
   const splitting = api.rationalSemisimpleClasses(
     group,
@@ -128,9 +128,10 @@ it('keeps an uncertified embedded D4 half-spin-oriented frame explicit', () => {
     3,
   );
   for (const selected of [0, 1]) {
-    expect(() => api.mixedClasses(splitting, selected)).toThrow(
-      /requires certified rooted class parameters/,
-    );
+    const mixed = api.mixedClasses(splitting, selected);
+    expect(mixed.connectedClasses).toHaveLength(18 - 4 * selected);
+    expect(mixed.classes).toHaveLength(16 - 2 * selected);
+    expect(mixed.unipotentClasses.group).toBe(splitting.classes[selected].connectedFrobenius.W);
   }
 });
 

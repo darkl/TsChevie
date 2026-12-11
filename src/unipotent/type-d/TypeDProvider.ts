@@ -1,7 +1,11 @@
 // Type D data follow MIT Chevie.jl Symbols.jl, Families.jl and tbl/weyld.jl.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
-import { orthogonalClassPermutation, ordinaryOrthogonalAmbient } from './OrthogonalClassActions.js';
+import {
+  orthogonalRootClassPermutation,
+  ordinaryOrthogonalAmbient,
+} from './OrthogonalClassActions.js';
+import { typeDOrdinaryGreenRow } from './TypeDGreenRows.js';
 import { classicalICCSeries, signedICCCharacters } from '../classical/springer/ClassicalICC.js';
 import { splitDICCCharacters, twistedDICCCharacters } from './TypeDConventions.js';
 import type { ICCSeriesData } from '../green/ICCTypes.js';
@@ -31,6 +35,9 @@ import type { ClassicalSpringerSeries } from '../classical/springer/ClassicalSpr
  * the verified rank-four through rank-eight tables retain the nonprincipal almost characters as well.
  */
 class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
+  readonly #ordinaryGroup: RootDatum;
+  readonly #ordinaryCoset: RootDatumCoset | undefined;
+
   /**
    * Supply even-defect Springer data, type D symbols and rational-class conventions.
    * The factory has already validated the characteristic and diagram action.
@@ -107,6 +114,19 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
         unipotentRestriction,
       },
     );
+    this.#ordinaryGroup = group;
+    this.#ordinaryCoset = coset;
+  }
+
+  /** Index an ordinary torus word in the principal block, after validating its field branch. */
+  ordinaryGreenRow(word: readonly number[], field: FiniteField): number {
+    this.validateField(field);
+    return this.symbolicOrdinaryGreenRow(word);
+  }
+
+  /** Classify split or order-two D signed cycles without constructing a field or Green factors. */
+  symbolicOrdinaryGreenRow(word: readonly number[]): number {
+    return typeDOrdinaryGreenRow(this.#ordinaryGroup, word, this.#ordinaryCoset);
   }
 
   /**
@@ -161,15 +181,12 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
 
 /** Ordinary field metadata is available for split D and odd-characteristic order-two D. */
 class FieldAwareTypeDUnipotentFamily extends TypeDUnipotentFamily {
-  readonly #orthogonalFork: readonly [number, number] | undefined;
+  readonly #orthogonalGroup: RootDatum;
 
-  /** Retain the natural SO fork in this paired-root frame for rational outer actions. */
+  /** Retain the paired datum so its integral lattice selects the natural vector node. */
   constructor(group: RootDatum, characteristic: number, coset?: RootDatumCoset) {
     super(group, characteristic, coset);
-    if (isSpecialOrthogonal(group)) {
-      const roots = group.components[0].indices;
-      this.#orthogonalFork = Object.freeze([roots[0], roots[1]]);
-    }
+    this.#orthogonalGroup = group;
   }
 
   /** Certify ordinary SO outer actions without constructing any Green or ICC factor. */
@@ -180,16 +197,15 @@ class FieldAwareTypeDUnipotentFamily extends TypeDUnipotentFamily {
   ): readonly number[] | undefined {
     const columns = this.ordinaryClassMetadataAt(field).rationalClasses;
     if (
-      this.#orthogonalFork === undefined ||
       field.characteristic === 2 ||
       columns === undefined ||
       !ordinaryOrthogonalAmbient(ambient)
     ) {
       return undefined;
     }
-    return orthogonalClassPermutation(
+    return orthogonalRootClassPermutation(
+      this.#orthogonalGroup,
       rootPermutation,
-      this.#orthogonalFork,
       this.geometricClasses,
       columns,
     );

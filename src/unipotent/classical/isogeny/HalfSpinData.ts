@@ -2,6 +2,8 @@
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 // Faithful local systems: Lusztig, Character sheaves on disconnected groups, II, §14.
+import { typeDWeightedDynkin } from '../../type-d/TypeDClassFrames.js';
+export { typeDWeightedDynkin } from '../../type-d/TypeDClassFrames.js';
 import { spinClassData } from './SpinClassMetadata.js';
 import { halfSpinTwistedConventions, spinDConventions } from '../../type-d/TypeDConventions.js';
 import { halfSpinTwistedICCSeries, spinDICCSeries } from '../../type-d/TypeDICC.js';
@@ -76,28 +78,6 @@ export function preservesHalfSpinKernel(
   }
 
   return indices.every((root, i) => coset.phi[root] === indices[action[i]]);
-}
-
-/**
- * Weighted Dynkin diagram of an SO Jordan partition, in CHEVIE's D root order.
- * The sl2 eigenvalues of a block of size a are 1-a,3-a,...,a-1. Choose the
- * dominant half-spectrum; the second very-even orbit reverses its first sign.
- * Paired root relabeling then transports these diagrams without a class table.
- */
-export function typeDWeightedDynkin(
-  partition: readonly number[],
-  negative: boolean = false,
-): readonly number[] {
-  const spectrum = partition.flatMap((part) =>
-    Array.from({ length: part }, (_, i) => 1 - part + 2 * i),
-  );
-  spectrum.sort((a, b) => a - b);
-  const x = spectrum.slice(spectrum.length / 2);
-  if (negative) {
-    x[0] = -x[0];
-  }
-
-  return Object.freeze([x[0] + x[1], ...x.slice(1).map((value, i) => value - x[i])]);
 }
 
 interface TransportedSpringer {
