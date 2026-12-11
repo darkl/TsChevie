@@ -161,8 +161,13 @@ are checked separately, including the q=3 nonsquare-multiplier existence control
 The fixed/nonfixed norm-pair parameter retains b²=μ and a²≠μ. Its four
 double-negative terms have coefficients 1−q or one; the mixed torus has two
 q+1 or one terms. Both rational regular Sp₄ labels and the GSp₄ multiplier-one
-control agree with the independent field-nine sum. Further non-scalar
-centralizer-unipotent selections remain gaps.
+control agree with the independent field-nine sum. Distinct self-dual a,−a
+in odd characteristic retain an embedded two-A₁ centralizer and exact rational
+labels: nine for split Sp₄, five for split GSp₄ and three for the Frobenius-exchanged
+GSp₄ form. Rooted partitions select identity/regular factors, including the two
+SO₄ supports with the same orthogonal partition. The exchanged factor cycle
+uses q²+1 or 1−q², with both regular rational labels retained. All five torus
+types have complete symbolic and later q=3,5,9 comparisons for this stratum.
 See the
 [constrained formula guide](deligne-lusztig.md#constrained-sp4-and-gsp4-expressions).
 

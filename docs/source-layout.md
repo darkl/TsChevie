@@ -265,6 +265,11 @@ one-cycles retain their common multiplier. Exact empty Weyl intersections bypass
 Green lookup while retaining all class conditions for specialization.
 Self-dual class normalization is shared by scalar strata and the fixed/nonfixed
 norm-pair stratum; it reduces b²=μ without dropping the separate class equality.
+`SymplecticPairClasses.ts` constructs the embedded two-long-root centralizer
+and selects its exact rational label through pure rooted class metadata. The
+coupled SO₄ provider supplies both native A₁ partitions; the exchanged form
+retains its full Frobenius matrix. A per-eigenvalue regularity operation feeds
+the existing signed-cycle solver, so factor exchange contributes at q².
 `SymplecticGreen.ts` reuses existing A₁ Green factors over q^d along signed
 Frobenius cycles. `SymplecticScalarGreen.ts` selects named rational columns
 from the ambient exact provider, transporting roots and torus words to the

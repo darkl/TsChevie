@@ -22,6 +22,8 @@ import { doubleNegativeCases } from './fixtures/deligne-lusztig-double-negative.
 import { doubleNegativeParameter } from './fixtures/verify-deligne-lusztig-double-negative.ts';
 import { fixedNormCases } from './fixtures/deligne-lusztig-fixed-norm.ts';
 import { fixedNormParameter } from './fixtures/verify-deligne-lusztig-fixed-norm.ts';
+import { selfDualCases } from './fixtures/deligne-lusztig-self-dual.ts';
+import { selfDualParameter } from './fixtures/verify-deligne-lusztig-self-dual.ts';
 
 for (const c of symplecticSymbolicCases) {
   it(`exact formal symplectic expression: ${c.name}`, () => {
@@ -248,6 +250,9 @@ for (const form of ['sp', 'csp'] as const) {
       ...fixedNormCases
         .filter((c) => c.form === form)
         .map((c) => ({ word: c.word, parameter: fixedNormParameter(api, c) })),
+      ...selfDualCases
+        .filter((c) => c.form === form)
+        .map((c) => ({ word: c.word, parameter: selfDualParameter(api, c) })),
     ];
     for (const c of cases) {
       const parameter = c.parameter;
@@ -274,6 +279,21 @@ for (const form of ['sp', 'csp'] as const) {
       expect(transported.torus.F).toEqual(
         multiply(multiply(integerInverse(change), original.torus.F), change),
       );
+      if (original.connectedCentralizer !== undefined) {
+        const centralizer = transported.connectedCentralizer;
+        expect(centralizer).toBeDefined();
+        if (centralizer === undefined) {
+          throw new Error('The transported connected centralizer disappeared');
+        }
+        expect(centralizer.parent).toBe(coset);
+        expect(centralizer.F).toEqual(
+          multiply(multiply(integerInverse(change), original.connectedCentralizer.F), change),
+        );
+        expect(centralizer.W.simpleroots).toEqual(
+          multiply(original.connectedCentralizer.W.simpleroots, change),
+        );
+        expect(transported.centralizerUnipotentClass).toEqual(original.centralizerUnipotentClass);
+      }
     }
   });
 }

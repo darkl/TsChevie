@@ -4026,3 +4026,35 @@ including both Sp₄ regular labels. Equality failures, regularity failures,
 empty intersections and nonempty cancellation remain separate regressions.
 Paired-root transport, immutable fixed inputs, constants ±1 and construction
 without a finite-field selector also have exact checks. Routine tests require no Julia.
+
+## Two distinct self-dual eigenspaces
+
+`test/fixtures/deligne-lusztig-self-dual.ts` states 85 original MIT formulas
+for all five C₂ torus types and all 17 rational labels across split Sp₄,
+split GSp₄ and Frobenius-exchanged GSp₄. Complete coefficients use the canonical
+v=√q schema, with exact θ argument trees and separate class conditions.
+The split A₁ factors contribute q+1 or 1−q; a regular factor contributes one.
+A length-two exchanged cycle contributes q²+1 or 1−q², with no intermediate
+q term. The two regular labels of the exchanged form both remain in the data.
+
+The initial suite had 89 intended failures and one passing legacy q² control.
+It exposed both the missing stratum and the coupled SO₄ rooted-partition getter.
+That getter now distinguishes the two geometric supports with partition (2,2)
+without asserting a decomposition of the integral lattice. A later red selector
+test also prevents silently interpreting an ambiguous scalar unipotent choice.
+
+Independent fixed-flag counts give 2(q+1)² on the split semisimple class,
+2(q+1) when exactly one factor is regular, and two when both are regular.
+The exchanged positive-two-cycle identity uses two copies of the A₁ flag count over q².
+Specializations at q=3,5,9 compare every individual coefficient and θ value
+against these formal fixtures and the existing exact mixed evaluator. Its
+explicit Frobenius transporter fixes the same centralizer roots and label order.
+Connected orders q²(q²−1)², (q−1)q²(q²−1)² and (q−1)q²(q⁴−1) give separate
+controls on the three forms. The root-lattice torsion distinguishes the Sp₂×Sp₂
+lattice from the coupled GSp₄ centralizer. Installed-package checks reuse the
+same fixtures, rooted factor metadata and full coefficient assertions.
+
+Other regressions cover transported paired roots and integral bases, immutable
+rational selections, default identity, invalid characteristics, nonstable labels,
+empty intersections and nonempty cancellation. Construction chooses neither a
+field nor a Green factorization; ordinary tests and CI require no Julia.

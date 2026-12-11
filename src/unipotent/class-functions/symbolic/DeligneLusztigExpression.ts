@@ -2,6 +2,7 @@ import { constrainedExpression } from './ConstrainedExpressions.js';
 import type {
   ConstrainedDeligneLusztigExpression,
   SymplecticExpressionParameter,
+  SelfDualDeligneLusztigExpression,
 } from './ConstrainedExpressionTypes.js';
 import { freezeMatrix, integerInverse, multiply, type Matrix } from '../../../algebra/Matrix.js';
 import type { RootDatum } from '../../../rootdata/RootDatum.js';
@@ -176,6 +177,24 @@ export function deligneLusztigExpression(
 ): DeligneLusztigExpression;
 
 /**
+ * Construct the odd-characteristic Sp4/GSp4 formula on distinct self-dual eigenspaces a,-a.
+ * Degree-one a gives fixed A1 factors; degree two imposes F(a)=-a and exchanges them.
+ * The result retains the embedded centralizer, exact rational label and rooted factor partitions.
+ * Identity/regular selections follow that label; an exchanged factor cycle uses one Green factor at q^2.
+ * @throws RangeError for an invalid multiplier branch, rational label, characteristic or orbit bound.
+ * @example
+ * const mu = symbolicElement('mu',{fieldDegree:1});
+ * const a = symbolicElement('a',{fieldDegree:2});
+ * deligneLusztigExpression(rootdatum('csp',4),[0,1],{kind:'symplectic',stratum:'self-dual-pair',element:a,multiplier:mu}).connectedCentralizer.phi.slice(0,2); // [1,0]
+ */
+export function deligneLusztigExpression(
+  input: RootDatum | RootDatumCoset,
+  word: readonly number[],
+  parameter: Extract<SymplecticExpressionParameter, { readonly stratum: 'self-dual-pair' }>,
+  maximumTerms?: number,
+): SelfDualDeligneLusztigExpression;
+
+/**
  * Construct a q-free Sp4/GSp4 formula from constrained elements and a supported torus.
  * Field/norm declarations stay in elements; class regularity stays in conditions.
  * Theta arguments refer to coordinateWeights in the caller's original lattice.
@@ -186,6 +205,8 @@ export function deligneLusztigExpression(
  * prescribed-norm parameter represents a repeated pair on either signed torus.
  * fixed-norm supplies a quadratic norm element and a self-dual base-field eigenvalue;
  * its class conditions retain b^2=mu and a^2!=mu, with identity or regular A1 unipotence.
+ * self-dual-pair retains both distinct self-dual planes, their full rational centralizer labels
+ * and a possible Frobenius factor exchange. All rational labels remain distinct when values agree.
  * An exact empty intersection gives no terms; specialization still validates its class conditions.
  * @throws RangeError for unsupported lattices, nonzero Green combinations or strata,
  * or an exceeded orbit bound.

@@ -163,5 +163,18 @@ export interface ConstrainedDeligneLusztigExpression {
   specialize(options: DeligneLusztigExpressionSpecialization): SpecializedDeligneLusztigExpression;
 }
 
+/** A self-dual C2 class formula with its required embedded centralizer and rational selection. */
+export interface SelfDualDeligneLusztigExpression extends ConstrainedDeligneLusztigExpression {
+  /** Original class input, with any supplied rational label retained. */
+  readonly parameter: Extract<
+    SymplecticExpressionParameter,
+    { readonly stratum: 'self-dual-pair' }
+  >;
+  /** Two-long-root subcoset in the original lattices, including its full Frobenius. */
+  readonly connectedCentralizer: RootDatumSubcoset;
+  /** Selected rational class and rooted factor partitions, including full component indices. */
+  readonly centralizerUnipotentClass: SymbolicCentralizerUnipotentClass;
+}
+
 /** Pure provider output; the shared boundary adds exact specialization. */
 export type ConstrainedExpressionData = Omit<ConstrainedDeligneLusztigExpression, 'specialize'>;

@@ -977,3 +977,12 @@ existing exact split or anisotropic Green polynomial. Independent arithmetic
 in `F_3[i]`, with i²=−1 and g=1+i, fixes the field-nine generator and character
 phases. Those phases are also checked against every rational regular label in
 the existing mixed evaluator.
+
+Distinct self-dual eigenspace formulas and their sparse coefficient fixtures
+are original MIT work. The two-long-root subsystem preserves the actual integral
+quotient, and the existing attributed SO₄ and product providers supply its
+rational labels and Springer/class indices. Rooted SO₄ partitions are derived
+from its established native A₁ tuples. The shared signed-cycle solver uses one
+A₁ Green factor per Frobenius cycle, at q^d. Independent fixed-flag counts and
+connected orders provide normalization controls before later phase comparisons
+with the exact mixed evaluator.

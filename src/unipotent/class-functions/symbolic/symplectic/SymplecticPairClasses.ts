@@ -34,6 +34,9 @@ export function symplecticPairClass(
   parameter: Extract<SymplecticExpressionParameter, { readonly stratum: 'self-dual-pair' }>,
   normalize: SymbolicElementNormalizer,
 ): SymplecticPairClassData {
+  if ('unipotent' in parameter || 'relation' in parameter) {
+    throw new RangeError('A self-dual pair selects an exact rational centralizer label');
+  }
   let group: RootDatum;
   if (input instanceof RootDatumCoset) {
     group = input.W;
