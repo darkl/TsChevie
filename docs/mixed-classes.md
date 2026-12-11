@@ -114,10 +114,10 @@ Green, value and ICC capabilities to their certified providers.
 | Rational p-components                    | Explicit `RangeError`; unipotents outside the connected component need their own construction                                            |
 
 The SO₈ point with coordinates (1/2,1/2,0,0) has connected centralizer
-SO₄×SO₄. Its one outer component acts simultaneously on both factors: the
-25 split connected labels give 17 mixed classes, while the nine nonsplit labels
-remain distinct. Quotienting each factor independently would give the wrong
-fusion. A failed certificate raises an error before returning a partial catalog.
+SO₄×SO₄. Determinant one allows the simultaneous orientation flip. The 25
+split connected labels give 17 mixed classes, while the nine nonsplit labels
+remain distinct. The [two relative orientations](#simultaneous-orthogonal-transport)
+are visible in the Green coefficients.
 
 The [oracle guide](oracles.md#mixed-jordan-classes) describes the independent
 finite-matrix and cyclic-normalizer fixtures. The [CHEVIE class-type guide](https://jmichel7.github.io/Chevie.jl/stable/ct/)
@@ -202,6 +202,35 @@ lattice. This supplies rational isometries on the eigenspaces. General
 similitude and central-quotient component actions need their own certificate,
 even when their root permutations agree with an orthogonal one.
 
+## Simultaneous orthogonal transport
+
+In split SO₈ take −I₄ ⊕ I₄ and Jordan type (2,2) on each four-space.
+In each D₂ = A₁ × A₁ exactly one A₁ is regular. The first embedded pair
+of simple roots is ordered sum, difference and the second difference, sum.
+A positive swap fixes the sum root and reverses the difference root.
+At the identity these give Green factors 1+q and 1−q respectively. A regular
+A₁ contributes 1 in either torus.
+
+For the positive two-cycles `subspets(G, [], [1, 3])`, each matching point
+has two transports. The following coefficients multiply its own θ(t).
+
+| Connected labels in one component orbit | Two Green contributions | Coefficient |
+| --------------------------------------- | ----------------------- | ----------- |
+| `11,2,2,11` and `2,11,11,2`             | (1+q)² and (1−q)²       | 2(q²+1)     |
+| `11,2,11,2` and `2,11,2,11`             | 1−q² twice              | 2(1−q²)     |
+
+The other embedding, word `[0, 3]`, interchanges the two coefficients.
+Both tori miss the nonsplit class. On the split class a character can also
+cancel the two distinct point contributions after evaluation.
+
+For an independent length-d Frobenius orbit, a commuting component that
+preserves the representative factor acts on its rational labels over q^d.
+The product uses this same component on all factors. For example, adjoining
+a GL₂(q²) return in SO₁₆ doubles the number of mixed labels. Its split
+return torus multiplies each coefficient above by 1+q² at the identity
+and by 1 at a regular unipotent. Components moving the chosen return factor
+need a separate certificate, such as the rooted type-A tuple action.
+
 ## Embedded orthogonal D frames
 
 For an ordinary SO ambient group, the integral character lattice and the Weyl
@@ -213,6 +242,13 @@ canonical frame. The component fixes that vector node, and weighted Dynkin
 diagrams transport its action on geometric classes. Fixed supports retain each
 individual rational label; moved very-even supports have trivial components.
 The class record, full Frobenius, and original indices stay unchanged.
+
+The same lattice and orbit tests recognize the middle fundamental weight
+of A₃ as the six-dimensional orthogonal vector representation. Even Jordan
+sizes occur with even multiplicity, so dimension 2 modulo 4 forces an odd
+block. Every rational label is therefore fixed, including both regular
+labels `4(11)` and `4(2)` in the A₃ frame. Two six-spaces give 49 mixed
+classes for either rational form. The nonsplit case uses unitary Green rows.
 
 In the native SO₉ involution -I₈⊕I₁, the split connected centralizer has 18
 rational labels and its component action gives 16 mixed classes. In its

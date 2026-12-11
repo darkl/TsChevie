@@ -35,8 +35,8 @@ function selectedClass(mixed: MixedClasses, selected: number | MixedClass): Mixe
  * Our intersection already enumerates its connected cosets: each distinct torus
  * point carries every component correction once. Consequently each recorded
  * transport has weight one, including equal Green values or equal torus matrices.
- * Ordinary Green row lookup is polymorphic: split B/C signed cycles, split-return
- * type-A factor orbits, native permuted-A1 axes and tori use their existing tables.
+ * Ordinary rows come from the family tables for B/C signed cycles, split
+ * and unitary type-A returns, orthogonal vector frames and tori.
  * Return groups use q^d for a length-d Frobenius cycle; each symbolic Green
  * term remains in the ambient q.
  * An empty rational intersection gives zero directly.
@@ -67,7 +67,7 @@ export class DeligneLusztigMixedValue {
    * options.representative selects an owned connected member before component fusion.
    * The torus must be a direct root-free subspets of the splitting's ambient owner/F.
    * Nonempty intersections use the existing exact Green table and ordinary-row capability;
-   * unsupported centralizer families or within-factor return twists raise an explicit error.
+   * coupled central-torus quotients require split returns.
    * @throws RangeError for incompatible torus/character/labels, unsupported Green lookup,
    * or exceeded point/orbit limits. A returned result contains the complete exact sum.
    * @throws TypeError when mixed is not a MixedClasses catalog.

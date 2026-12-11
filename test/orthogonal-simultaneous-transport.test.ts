@@ -135,6 +135,18 @@ for (const branch of [0, 1]) {
   });
 }
 
+it('recognizes a vector lattice in the ambient chain frame as well', () => {
+  const { splitting } = involution(6, 2);
+  const split = api.mixedClasses(splitting, 0);
+  expect(split.classes.map((c) => c.members.map((r) => r.name))).toEqual([
+    ['11,11'],
+    ['11,2', '2,11'],
+    ['2,2(11)'],
+    ['2,2(2)'],
+  ]);
+  expect(api.mixedClasses(splitting, 1).classes).toHaveLength(3);
+});
+
 it('requires both the integral vector lattice and an ambient isometry', () => {
   const so = api.rootdatum('so', 10);
   const field = finiteField(3, 3);

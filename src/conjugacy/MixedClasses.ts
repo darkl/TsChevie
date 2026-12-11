@@ -44,7 +44,10 @@ export class MixedClasses {
    * transport: odd-block rational labels are fixed and very-even supports are
    * exchanged, including triality-related D4 frames. Provider class names and
    * geometric/component indices retain their original canonical root frame.
-   * Independent factors compose the same actual component action.
+   * A vector lattice in a chain frame keeps its individual rational labels.
+   * Independent factors compose the same component action. A component
+   * commuting with Frobenius and preserving each representative factor
+   * acts on that factor's return-field labels over q^d.
    * Rooted type-A tuples certify actions when each support has one rational
    * label. Singleton lists are fixed.
    * Queries construct class metadata independently of Green and ICC tables.

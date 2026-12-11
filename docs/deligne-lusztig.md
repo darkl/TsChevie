@@ -286,17 +286,20 @@ console.log(JSON.stringify(result.value.toCanonical(3)));
 ["0","1"]
 ```
 
-The value is ζ₃ in basis (1,ζ₃). Ordinary Green-row lookup is a family
-capability: split B/C signed cycles, split-return type-A factor orbits, products
-and supported coupled central tori reuse their existing tables. A length-d factor orbit uses its ordered return
-word over F\_(q^d); intermediate root reversals are absorbed by the transported
-factor frame. Native twisted-D₂ rows keep their actual isogeny and rational
-component columns while matching their ordinary Weyl-coset labels. Root-free connected centralizers retain any
-finite central Frobenius. A certified empty intersection returns zero before
-requesting Green data. Within-factor return twists, such as a unitary A₂ return, and other
-centralizers require a corresponding ordinary-row provider and otherwise raise
-`RangeError`. Factor permutation itself is supported when the independent
-lattice blocks or the native coupled provider certify the reduction.
+The value is ζ₃ in basis (1,ζ₃). Ordinary Green rows come from the connected
+centralizer’s family provider. Independent factors use their ordered return
+words over F\_(q^d) on a length-d Frobenius orbit. For a type-A chain with
+nontrivial unitary diagram action, the cycle type of w w₀ selects the row,
+where w₀ reverses the letters. The table already incorporates the substitution
+q ↦ −q. A₁ keeps its root-trivial row order. Native twisted-D₂ rows keep
+their actual isogeny and rational component columns. Root-free centralizers
+retain their full Frobenius.
+
+A certified empty intersection returns zero before requesting Green data.
+Nonempty intersections require an ordinary-row provider. Coupled central
+tori currently require a split return on the quotient. The
+[orthogonal transport example](mixed-classes.md#simultaneous-orthogonal-transport)
+explains how a single component acts on two eigenspaces.
 `maximumPoints` and `maximumElements` have the same complete-enumeration
 contract as [torus intersection](torus-intersection.md). There is no partial sum
 when a limit is exceeded. These bounds apply before any value is returned.
@@ -445,16 +448,16 @@ records the exact coefficient format and field controls.
 
 ## Coverage and dependencies
 
-| Scope                                                | Status                                                                                                                      |
-| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| R_T^GLₙ(1), every rational Jordan type               | Rank-general exact implementation; natural GL lattices and identity cosets                                                  |
-| Symbolic oracle coverage                             | Complete dimensions 1–5; mixed types in dimensions 6 and 8, every torus partition                                           |
-| Independent full-group checks                        | Class mass and weighted scalar products in dimensions 2–5 at q=2,3,4                                                        |
-| Given rational mixed class, integral torus character | Exact cyclotomic values through the B/C signed-cycle provider, type-A split-return cycles, native permuted-A₁ axes and tori |
-| Further nonempty centralizers                        | Ordinary-row lookup is explicit per return family; within-factor twists and other Green-row providers remain separate       |
-| Independent symplectic mixed coverage                | Sp₄ split at q=3,5,9 and reflection tori at q=3,5, both central parts and rational labels; split Sp₆ at q=3,5               |
-| Further ordinary-table cross-checks                  | Corrected Srinivasan/Przygocki recomposition and Shinoda CSp₄ comparisons are separate reference gaps                       |
-| General class-function arithmetic                    | A broader shared domain is needed for functions that distinguish primary polynomials                                        |
+| Scope                                                | Status                                                                                                        |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| R_T^GLₙ(1), every rational Jordan type               | Rank-general exact implementation; natural GL lattices and identity cosets                                    |
+| Symbolic oracle coverage                             | Complete dimensions 1–5; mixed types in dimensions 6 and 8, every torus partition                             |
+| Independent full-group checks                        | Class mass and weighted scalar products in dimensions 2–5 at q=2,3,4                                          |
+| Given rational mixed class, integral torus character | Exact values through B/C signed cycles, split and unitary type-A returns, orthogonal frames and tori          |
+| Further nonempty centralizers                        | The return provider supplies the ordinary row. Coupled central-torus quotients require split returns          |
+| Independent symplectic mixed coverage                | Sp₄ split at q=3,5,9 and reflection tori at q=3,5, both central parts and rational labels; split Sp₆ at q=3,5 |
+| Further ordinary-table cross-checks                  | Corrected Srinivasan/Przygocki recomposition and Shinoda CSp₄ comparisons are separate reference gaps         |
+| General class-function arithmetic                    | A broader shared domain is needed for functions that distinguish primary polynomials                          |
 
 ## Symbolic component contributions
 

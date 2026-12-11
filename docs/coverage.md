@@ -260,8 +260,9 @@ transvections and their central multiples in split tori at q=3,5,9 and
 nonsplit reflection tori at q=3,5, both rational labels, nontrivial central
 characters, and split Sp₆ controls at q=3,5. Exact coefficients precede numeric specialization.
 The B/C row operation is rank-general. Corrected Srinivasan and Shinoda
-ordinary-table recomposition remains a reference gap; within-factor return
-twists and other ordinary-row providers retain their separate requirements. See the
+ordinary-table recomposition remains a reference gap. Independent type-A
+cycles support split and unitary returns. Coupled central-torus quotients
+require a split return. See the
 [mixed-value guide](deligne-lusztig.md#exact-values-on-a-rational-mixed-class).
 
 ## Direct products
@@ -1071,8 +1072,10 @@ identity and `2θ(t)` at either regular label. Embedded D₄ frames in SO₉ use
 lattice-selected vector weights and weighted-diagram transport, retaining
 18/14 canonical connected labels and 16/14 mixed classes. Independent signed
 degree controls, complete canonical generalized Green coefficients and a
-D₄×SO₃ product verify this action. Higher SO₁₂ and simultaneous SO₄×SO₄
-actions use the same odd-block/very-even rule; see the
-[orthogonal scope](mixed-classes.md#odd-characteristic-orthogonal-components). Generic eigenvalue-chart inference and validity over other
+D₄×SO₃ product verify this action. The same odd-block and very-even rules
+cover SO₁₂ and vector lattices in A₃ frames. The
+[simultaneous SO₄×SO₄ action](mixed-classes.md#simultaneous-orthogonal-transport)
+retains both relative orientations even alongside a GL₂(q²) factor.
+Generic eigenvalue-chart inference and validity over other
 field branches are separate from this supplied-certificate operation. See the
 [workflow and example](symbolic-deligne-lusztig.md#component-transport-contribution-expressions).

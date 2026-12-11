@@ -3798,8 +3798,10 @@ and a three-cycle in the coupled PGL₆ centralizer. The latter has 3×3 and
 1×3 point/component terms for (3,3) and (6) tori; the separate finite-permutation
 model verifies those counts. Its Green coefficients are 1±q³ and 1. At q=4
 the values are 585,9 and −189,3. Native PSO⁻/SO⁻/Spin⁻ D₂ regressions
-retain the original rational-component column indexing. A unitary A₂ return
-remains an explicit unsupported lookup and is rejected before Green construction.
+retain the original rational-component column indexing. All three U₃ torus
+words select exact rows from `unitary-values.json`. For a unitary A₂ return
+after two steps, the flag count is 1+q⁶ at identity and 1 on each nonidentity
+unipotent class.
 
 The shared ordered word is (wF)^d F⁻ᵈ; character-row conventions transport
 its k-th pass by phi⁻ᵏ. Levi and Green adapters use the same routine. Native
@@ -4286,5 +4288,17 @@ class-only laziness and the uncertified diagonal-action boundary are checked.
 Before implementation the new tests had 31 intended failures at the missing
 rational component-action gates and one passing torus-intersection control.
 Fixtures use the established class/Green providers and mathematical proofs;
-normal tests neither regenerate fixtures nor start Julia. Embedded D₄ frames
-whose selected class basis is half-spin-oriented remain outside this certificate.
+normal tests neither regenerate fixtures nor start Julia. The
+[embedded D₄ regression](mixed-classes.md#embedded-orthogonal-d-frames)
+selects the vector action in the integral lattice, including when the
+provider uses a half-spin frame.
+
+`verify-simultaneous-transport.ts` calibrates the two SO₄ orientations by
+the signed swaps on the actual roots. Rank-one Green factors fix both
+pointwise polynomials for the two positive-cycle embeddings in SO₈. In
+SO₁₆ over F₃, four primitive eighth roots form two reciprocal Frobenius
+orbits of length two. The two signs occupy an ordered pair of cycles,
+leaving 4×3×4² = 192 matching points. Each point is checked at both GL₂(F₉)
+unipotent labels, with coefficients kept symbolic in q. The SO₁₀, SO₁₂
+and SO₁₄ controls retain the seven separate six-space labels on each
+rational branch.
