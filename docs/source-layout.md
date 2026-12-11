@@ -259,6 +259,10 @@ constraints with explicit intermediate targets, exact specialization and
 `SymbolicRelations.ts` reduces monomials under separately declared class
 equalities. Its `symplectic/` group separates integral defining-weight
 certification, constrained torus charts, class strata and the C₂ provider.
+Torus coordinates share the signed-cycle rule: positive length d gives field
+degree d; negative length d gives degree 2d and norm target d. The two negative
+one-cycles retain their common multiplier. Exact empty Weyl intersections bypass
+Green lookup while retaining all class conditions for specialization.
 `SymplecticGreen.ts` reuses existing A₁ Green factors over q^d along signed
 Frobenius cycles. `SymplecticScalarGreen.ts` selects named rational columns
 from the ambient exact provider, transporting roots and torus words to the

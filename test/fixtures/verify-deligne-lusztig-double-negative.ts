@@ -113,9 +113,25 @@ export function verifyDoubleNegativeCase(
         },
       ]);
     }
-  } else {
+  } else if (c.torus === 'positive-two-cycle') {
     assert.equal(expression.coordinates[0].field.degree, 2);
     assert.deepEqual(expression.coordinates[0].constraints, []);
+  } else {
+    const coordinate = expression.coordinates[0];
+    let multiplier: EigenvalueExpression = { kind: 'constant', value: 1 };
+    if (c.form === 'csp') {
+      multiplier = expression.coordinates[1].expression;
+    }
+    assert.equal(coordinate.field.degree, 4);
+    assert.deepEqual(coordinate.constraints, [
+      {
+        kind: 'norm',
+        value: coordinate.expression,
+        fromDegree: 4,
+        toDegree: 2,
+        equals: multiplier,
+      },
+    ]);
   }
   assert.equal('fieldSize' in expression, false);
   assert(Object.isFrozen(expression) && Object.isFrozen(expression.conditions));

@@ -197,6 +197,7 @@ The supported strata are:
 | Parameter                                   | Symbolic semisimple data                                                                     | Formal result and class conditions                                                                                                                                     |
 | ------------------------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `regular-split`                             | Independent parameters a,b in `F_q`, with multiplier μ in GSp₄ and μ=1 in Sp₄                | Eight coefficient-one terms: permute the reciprocal pairs {a,μ/a} and {b,μ/b}. Conditions: a≠b, ab≠μ, a²≠μ and b²≠μ.                                                   |
+| `regular-norm`                              | Independent a,b in `F_(q²)` with prescribed N(a)=N(b)=μ                                      | Eight coefficient-one terms on the double-negative torus, with the same four disjointness conditions as the split regular case.                                        |
 | `mixed-involution`                          | Multiplier one, with unipotent J₂ on the +1 plane and identity on the −1 plane               | The two terms below; characteristic odd.                                                                                                                               |
 | `quadratic`, free a                         | Hyperbolic quadratic input t(a,μ)=(a,μ/F(a)) over `F_(q^2)`                                  | Four coefficient-one terms with a,F(a),μ/a,μ/F(a). Conditions: a≠F(a), a²≠μ and N(a)≠μ.                                                                                |
 | `quadratic`, prescribed N(a)=μ              | The two eigenvalues in the displayed quadratic input coincide                                | Two terms at a and μ/a, each with coefficient q+1 for the semisimple class, or coefficient 1 with `unipotent:'regular'`. Additional condition: a²≠μ.                   |
@@ -353,6 +354,89 @@ console.log(formula.coordinates[2].constraints[0].kind);
 norm
 ```
 
+#### Two negative one-cycles
+
+The double-negative torus has signed cycles (−1,−1) and native word
+`[0,1,0,1]`. Its coordinates x,y satisfy `N_(2/1)(x)=N_(2/1)(y)=μ`;
+GSp₄ also retains the multiplier coordinate μ in `F_q`, while Sp₄ fixes μ=1.
+The same signed-cycle construction gives a positive length-d coordinate in
+`F_(q^d)` and a negative one in `F_(q^(2d))` with norm target degree d.
+
+Use `stratum:'regular-norm'` for two disjoint nonfixed reciprocal pairs.
+The eight θ arguments come from swapping the pairs and independently choosing
+a or μ/a, and b or μ/b. The class conditions are a≠b, ab≠μ, a²≠μ and b²≠μ.
+Both containing fields and norm constraints remain in the shared element records.
+
+A repeated nonfixed pair uses the existing `stratum:'quadratic'` parameter
+with prescribed `N(a)=μ`. On the double-negative torus its four arguments
+are (a,a), (a,μ/a), (μ/a,a) and (μ/a,μ/a), with μ appended in GSp₄. Each
+coefficient is the anisotropic A₁ Green polynomial 1−q. The same class on the
+positive two-cycle has two arguments, a and μ/a, each with coefficient q+1.
+Set `unipotent:'regular'` to obtain coefficient one at every argument in either
+case. These computations share the existing signed root-line Green factors.
+
+```js
+import { rootdatum, symbolicElement, deligneLusztigExpression, Rational } from 'tschevie';
+
+const G = rootdatum('csp', 4);
+const mu = symbolicElement('mu', { fieldDegree: 1 });
+const a = symbolicElement('a', { fieldDegree: 2, norm: mu });
+const b = symbolicElement('b', { fieldDegree: 2, norm: mu });
+const regular = deligneLusztigExpression(G, [0, 1, 0, 1], {
+  kind: 'symplectic',
+  stratum: 'regular-norm',
+  eigenvalues: [a, b],
+  multiplier: mu,
+});
+const repeated = deligneLusztigExpression(G, [0, 1, 0, 1], {
+  kind: 'symplectic',
+  stratum: 'quadratic',
+  element: a,
+  multiplier: mu,
+});
+const positive = deligneLusztigExpression(G, [0, 1, 0], repeated.parameter);
+const noMatch = deligneLusztigExpression(G, [0, 1, 0], regular.parameter);
+console.log(regular.terms.length);
+console.log(repeated.terms.map((term) => term.coefficient.toString()).join('; '));
+console.log(positive.terms.map((term) => term.coefficient.toString()).join('; '));
+
+// Exact phases specialize the formulas after their construction.
+const values = { a: new Rational(1, 8), b: new Rational(5, 8), mu: new Rational(1, 2) };
+const trivial = regular.specialize({ fieldSize: 3, eigenvalues: values });
+const cancelled = regular.specialize({ fieldSize: 3, eigenvalues: values, character: [1, 0, 0] });
+const empty = noMatch.specialize({ fieldSize: 3, eigenvalues: values });
+console.log(trivial.value.toBigInt());
+console.log(
+  cancelled.terms.length,
+  cancelled.value.toBigInt(),
+  empty.terms.length,
+  empty.value.toBigInt(),
+);
+```
+
+```text
+8
+-q + 1; -q + 1; -q + 1; -q + 1
+q + 1; q + 1
+8n
+8 0n 0 0n
+```
+
+At q=3 the norm-one fiber has four elements, two fixed by inversion and one
+nonfixed reciprocal pair. It supplies no regular double-negative class in Sp₄
+or in the multiplier-one branch of GSp₄. A nonsquare multiplier in GSp₄ has
+no fixed points in its four-element norm fiber, so two disjoint pairs exist.
+The example uses that branch.
+
+Class existence, torus intersection and character cancellation have separate
+outputs. A specialization that violates the class conditions raises an error. A valid
+class with an empty exact torus intersection has no terms and value zero.
+Cancellation retains its nonempty list of individual terms. Class conditions
+are validated even for an empty formula. Regular norm-pair classes have empty
+intersections with the positive two-cycle and quartic tori; repeated nonfixed
+norm pairs also have empty intersections with the quartic torus. Nonzero
+quartic/class combinations outside the verified Green scope remain explicit errors.
+
 #### Regular quartic torus
 
 The quartic chart uses the negative two-cycle torus, with native word `[0,1]`
@@ -472,10 +556,10 @@ contributes once. Integral basis changes and reordered paired roots are
 certified before the calculation. The fourth `maximumTerms` argument also
 bounds construction of the geometric orbit.
 
-| Current scope                                                              | Verified cases                                                                                                                                                                                            | Explicit gaps                                                                                                   |
-| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Sp₄ and GSp₄, split ambient Frobenius                                      | Complete formal formulas above, transported root frames, prescribed norms, base-field, exchanged-factor and scalar quadratic strata; named scalar-times-unipotent classes in both characteristic branches | Other isogenies, further non-scalar unipotent strata, higher symplectic ranks and nonidentity ambient Frobenius |
-| Split, mixed split/norm-one, hyperbolic quadratic and quartic torus charts | Native words [], [0], [0,1,0], [0,1] and [1,0], including scalar and exchanged-factor quartic strata and paired-root transport                                                                            | Two norm-one factors                                                                                            |
+| Current scope                                                                     | Verified cases                                                                                                                                                                                            | Explicit gaps                                                                                                                               |
+| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sp₄ and GSp₄, split ambient Frobenius                                             | Complete formal formulas above, transported root frames, prescribed norms, base-field, exchanged-factor and scalar quadratic strata; named scalar-times-unipotent classes in both characteristic branches | Other isogenies, further non-scalar unipotent strata, higher symplectic ranks and nonidentity ambient Frobenius                             |
+| Split, mixed split/norm-one, double-negative, positive two-cycle and quartic tori | Native words [], [0], [0,1,0,1], [0,1,0], [0,1] and [1,0]; regular norm pairs, repeated pairs and exact empty intersections retain their class conditions                                                 | Mixed self-dual/nonfixed norm-pair strata have no public parameter yet; nonzero cross-chart quartic Green combinations remain explicit gaps |
 
 ## Primary types and exact values
 

@@ -18,6 +18,8 @@ import { quarticSymbolicCases } from './fixtures/deligne-lusztig-quartic.ts';
 import { quarticSymbolicParameter } from './fixtures/verify-deligne-lusztig-quartic.ts';
 import { quarticStratumCases } from './fixtures/deligne-lusztig-quartic-strata.ts';
 import { quarticStratumParameter } from './fixtures/verify-deligne-lusztig-quartic-strata.ts';
+import { doubleNegativeCases } from './fixtures/deligne-lusztig-double-negative.ts';
+import { doubleNegativeParameter } from './fixtures/verify-deligne-lusztig-double-negative.ts';
 
 for (const c of symplecticSymbolicCases) {
   it(`exact formal symplectic expression: ${c.name}`, () => {
@@ -129,16 +131,27 @@ it('keeps a failed norm assignment separate from regularity and characteristic c
   expect(() => mixed.specialize({ fieldSize: 2, eigenvalues: {} })).toThrow(/characteristic/);
 });
 
-it('rejects unsupported strata and tori explicitly', () => {
+it('certifies empty intersections and rejects unsupported nonzero Green combinations', () => {
   const G = api.rootdatum('sp', 4);
   const a = api.symbolicElement('a', { fieldDegree: 2 });
+  const empty = api.deligneLusztigExpression(G, [0, 1], {
+    kind: 'symplectic',
+    stratum: 'quadratic',
+    element: a,
+  });
+  expect(empty.terms).toEqual([]);
+  expect(empty.conditions).toHaveLength(3);
+  expect(
+    empty.specialize({ fieldSize: 3, eigenvalues: { a: new api.Rational(1, 8) } }).value.toBigInt(),
+  ).toBe(0n);
   expect(() =>
     api.deligneLusztigExpression(G, [0, 1], {
       kind: 'symplectic',
       stratum: 'quadratic',
-      element: a,
+      relation: 'scalar',
+      element: api.symbolicElement('a', { fieldDegree: 1 }),
     }),
-  ).toThrow(/tori/);
+  ).toThrow(/verified quartic stratum/);
   expect(() =>
     api.deligneLusztigExpression(api.rootdatum('psp', 4), [0], {
       kind: 'symplectic',
@@ -227,6 +240,9 @@ for (const form of ['sp', 'csp'] as const) {
           }
           return entries;
         }),
+      ...doubleNegativeCases
+        .filter((c) => c.form === form)
+        .map((c) => ({ word: c.word, parameter: doubleNegativeParameter(api, c) })),
     ];
     for (const c of cases) {
       const parameter = c.parameter;

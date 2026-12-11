@@ -182,11 +182,20 @@ export function deligneLusztigExpression(
  * Quartic data with N_(4/2)(a)=mu support the regular orbit, scalar a^2=mu,
  * F(a)=a, and the odd outside-field branch F(a)=-a. Scalar unipotent labels
  * reuse the ambient Green provider; exchanged factors select identity or regular unipotence.
- * @throws RangeError for unsupported lattices, tori, strata, or an exceeded orbit bound.
+ * regular-norm supplies two disjoint quadratic norm pairs. The existing quadratic
+ * prescribed-norm parameter represents a repeated pair on either signed torus.
+ * An exact empty intersection gives no terms; specialization still validates its class conditions.
+ * @throws RangeError for unsupported lattices, nonzero Green combinations or strata,
+ * or an exceeded orbit bound.
  * @example
  * const mu = symbolicElement('mu', {fieldDegree:1});
  * const a = symbolicElement('a', {fieldDegree:4, norm:mu, normToDegree:2});
  * deligneLusztigExpression(rootdatum('csp',4), [0,1], {kind:'symplectic',stratum:'quartic',element:a,multiplier:mu,relation:'square-multiplier'}).terms.length; // 2
+ * @example
+ * const one = symbolicConstant(1);
+ * const a = symbolicElement('a', {fieldDegree:2, norm:one});
+ * const b = symbolicElement('b', {fieldDegree:2, norm:one});
+ * deligneLusztigExpression(rootdatum('sp',4), [0,1,0,1], {kind:'symplectic',stratum:'regular-norm',eigenvalues:[a,b]}).terms.length; // 8
  */
 export function deligneLusztigExpression(
   input: RootDatum | RootDatumCoset,

@@ -174,9 +174,17 @@ it('rejects incompatible norm targets and unsupported quartic chart selections',
     api.symbolicElement('a', { fieldDegree: 4, norm: invalidNorm, normToDegree: 2 }),
   ).toThrow(/target field/);
   const parameter = quarticSymbolicParameter(api, quarticSymbolicCases[0]);
-  expect(() => api.deligneLusztigExpression(api.rootdatum('sp', 4), [], parameter)).toThrow(
-    /quartic torus/,
-  );
+  const empty = api.deligneLusztigExpression(api.rootdatum('sp', 4), [], parameter);
+  expect(empty.terms).toEqual([]);
+  expect(empty.conditions).toHaveLength(6);
+  expect(
+    empty
+      .specialize({ fieldSize: 3, eigenvalues: { a: new api.Rational(1, 10) } })
+      .value.toBigInt(),
+  ).toBe(0n);
+  expect(() =>
+    api.deligneLusztigExpression(api.rootdatum('sp', 4), [], { ...parameter, relation: 'scalar' }),
+  ).toThrow(/verified quartic torus/);
   expect((): void => {
     const result: unknown = Reflect.apply(api.deligneLusztigExpression, undefined, [
       api.rootdatum('sp', 4),

@@ -962,3 +962,11 @@ from the anisotropic A₁ Green polynomial over q². The implementation shares
 class-relation reduction and existing exact Green factors. Every named scalar
 coefficient is also compared with the existing attributed Julia fixtures in
 both defining-characteristic branches, with their original metadata intact.
+
+Double-negative symplectic formulas use original MIT signed-cycle coordinate
+construction and regression data. The eight arguments follow the signed Weyl
+action on two reciprocal pairs. A repeated pair uses the existing attributed
+A₁ Green factors, anisotropic on two negative one-cycles and split on a positive
+two-cycle. Independent cyclic norm-fiber counts distinguish the field-three
+multiplier branches. Later exact phase comparisons reuse the existing mixed
+evaluator, retaining individual arguments and transport weights.

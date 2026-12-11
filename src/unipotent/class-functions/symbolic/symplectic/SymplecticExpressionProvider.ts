@@ -71,14 +71,6 @@ export function symplecticExpressionData(
   const normalized = normalizedParameter(parameter);
   const torus = subspets(input, [], word);
   const chart = symplecticChart(frame, torus.F);
-  if (chart.kind === 'quartic' && normalized.stratum !== 'quartic') {
-    throw new RangeError(
-      'Existing strata require their verified C2 tori; use the regular quartic stratum for a quartic torus',
-    );
-  }
-  if (normalized.stratum === 'quartic' && chart.kind !== 'quartic') {
-    throw new RangeError('Regular quartic parameters require a quartic torus');
-  }
   const stratum = symplecticStratum(normalized, frame.similitude);
   const points = rationalWeylExpressionPoints(
     group,
@@ -88,6 +80,20 @@ export function symplecticExpressionData(
     maximumTerms,
     stratum.normalize,
   );
+  // An empty exact intersection needs no Green provider. Keep its class
+  // conditions on the result so invalid specializations still fail separately.
+  if (points.length !== 0) {
+    if (chart.kind === 'quartic' && normalized.stratum !== 'quartic') {
+      throw new RangeError(
+        'Nonzero Green terms on a quartic torus require a verified quartic stratum',
+      );
+    }
+    if (normalized.stratum === 'quartic' && chart.kind !== 'quartic') {
+      throw new RangeError(
+        'Nonzero Green terms for quartic parameters require a verified quartic torus',
+      );
+    }
+  }
   const roots = multiply(group.roots.slice(0, group.N), integerInverse(frame.weights));
   const terms = points.map((point) => {
     let coefficient: LaurentPolynomial;

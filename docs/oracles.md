@@ -3976,3 +3976,29 @@ both regular rational labels of the exchanged factors, invalid JavaScript
 selections, field-free construction, immutable selections, and transported
 root frames. The packed public API runs the same formal and exact phase checks;
 routine tests require no reference process.
+
+## Double-negative symplectic tori
+
+`test/fixtures/deligne-lusztig-double-negative.ts` gives independent original
+MIT expectations for the eight signed-Weyl arguments of disjoint quadratic
+norm pairs and the four arguments of a repeated nonfixed pair. The latter use
+the anisotropic A₁ factor 1−q, with the positive two-cycle's two q+1 terms as
+a separate control. Regular unipotence has coefficient one in both cases.
+Both Sp₄ and GSp₄ retain exact norm equations and separate class inequalities.
+
+The initial public tests had eight intended failures and five passing controls:
+the regular-norm stratum was unrecognized and the double-negative chart was
+absent; positive-cycle identities and the independent field-three count passed.
+Six further exact zero-formula checks failed at an early chart-compatibility
+guard. That guard now applies when a nonempty intersection needs unverified
+Green data. Empty formulas retain their class domains and specialize to zero
+only at valid assignments.
+
+All 18 formulas compare complete coefficient vectors in the canonical v=√q
+schema and every formal θ argument. The same verifiers run against the packed
+public API, with 313 later exact comparisons at q=2,3,4,5,7. Independent q=3
+norm-fiber enumeration finds no regular multiplier-one pair and eight ordered
+regular pairs for a nonsquare multiplier. The cancellation control retains
+eight terms while the incompatible torus has none. Paired-root and full-lattice
+transport, immutable tuples and invalid-class guards have separate regressions.
+Routine tests use the committed mathematical fixtures and require no Julia.

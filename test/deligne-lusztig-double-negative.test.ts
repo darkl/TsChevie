@@ -84,8 +84,12 @@ it('independent norm-fiber counting distinguishes the field-three multiplier bra
 
 for (const form of ['sp', 'csp'] as const) {
   it(`keeps the q-free regular formula while rejecting every impossible field-three unit-multiplier class: ${form}`, () => {
-    const expression = verifyDoubleNegativeCase(api, regularCase(form));
-    expect(expression.terms).toHaveLength(8);
+    const expressions = [
+      verifyDoubleNegativeCase(api, regularCase(form)),
+      verifyDoubleNegativeCase(api, regularCase(form, 'positive-two-cycle')),
+      verifyDoubleNegativeCase(api, regularCase(form, 'quartic')),
+    ];
+    expect(expressions.map((expression) => expression.terms.length)).toEqual([8, 0, 0]);
     const values = normFiber(3, new api.Rational(0));
     const spy = vi.spyOn(api.CyclotomicNumber, 'rootOfUnity').mockImplementation(() => {
       throw new Error('Theta was evaluated before class existence was checked');
@@ -93,9 +97,11 @@ for (const form of ['sp', 'csp'] as const) {
     try {
       for (const a of values) {
         for (const b of values) {
-          expect(() =>
-            expression.specialize({ fieldSize: 3, eigenvalues: { a, b, mu: 0 } }),
-          ).toThrow(/regularity/);
+          for (const expression of expressions) {
+            expect(() =>
+              expression.specialize({ fieldSize: 3, eigenvalues: { a, b, mu: 0 } }),
+            ).toThrow(/regularity/);
+          }
         }
       }
       expect(spy).not.toHaveBeenCalled();
@@ -175,6 +181,12 @@ it('requires both declared quadratic norms and a base-field multiplier', () => {
       }),
     ).toThrow(/prescribed.*norm|norm.*parameters/);
   }
+  expect(() =>
+    api.deligneLusztigExpression(api.rootdatum('csp', 4), [0, 1, 0, 1], {
+      ...parameter,
+      multiplier: api.symbolicElement('other', { fieldDegree: 2 }),
+    }),
+  ).toThrow(/multiplier.*F_q/);
 });
 
 it('snapshots the norm-pair tuple and rejects a nontrivial unipotent choice on a regular class', () => {

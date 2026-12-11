@@ -21,6 +21,7 @@ export interface SymbolicUnipotentClass {
 /** Two reciprocal pairs with the common symplectic multiplier. */
 interface SymplecticRegularPairs {
   readonly kind: 'symplectic';
+  /** Representatives a,b; class conditions exclude a=b, ab=mu, a^2=mu and b^2=mu. */
   readonly eigenvalues: readonly [SymbolicElement, SymbolicElement];
   /** A base-field multiplier; omission means one, as required in Sp4. */
   readonly multiplier?: SymbolicElement;

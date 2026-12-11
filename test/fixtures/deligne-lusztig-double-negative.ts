@@ -13,7 +13,7 @@ export interface DoubleNegativeCase {
   readonly name: string;
   readonly form: 'sp' | 'csp';
   readonly stratum: 'regular' | 'repeated';
-  readonly torus: 'double-negative' | 'positive-two-cycle';
+  readonly torus: 'double-negative' | 'positive-two-cycle' | 'quartic';
   readonly word: readonly number[];
   readonly unipotent: 'identity' | 'regular';
   readonly coefficient: readonly CanonicalCyclotomicTerm[];
@@ -50,10 +50,12 @@ for (const form of ['sp', 'csp'] as const) {
     { kind: 'not-equal', left: { kind: 'power', value: b, exponent: 2 }, right: multiplier },
   ];
   const repeatedConditions: readonly SymbolicClassCondition[] = [regularConditions[2]];
-  for (const torus of ['double-negative', 'positive-two-cycle'] as const) {
+  for (const torus of ['double-negative', 'positive-two-cycle', 'quartic'] as const) {
     let word = [0, 1, 0, 1];
     if (torus === 'positive-two-cycle') {
       word = [0, 1, 0];
+    } else if (torus === 'quartic') {
+      word = [0, 1];
     }
     let regularArguments: readonly (readonly EigenvalueExpression[])[] = [];
     if (torus === 'double-negative') {
@@ -91,6 +93,8 @@ for (const form of ['sp', 'csp'] as const) {
     ];
     if (torus === 'positive-two-cycle') {
       repeatedArguments = [[a], [da]];
+    } else if (torus === 'quartic') {
+      repeatedArguments = [];
     }
     if (form === 'csp') {
       repeatedArguments = repeatedArguments.map((argument) => [...argument, mu]);
@@ -103,7 +107,7 @@ for (const form of ['sp', 'csp'] as const) {
             [0, ['1']],
             [2, ['-1']],
           ];
-        } else {
+        } else if (torus === 'positive-two-cycle') {
           coefficient = [
             [0, ['1']],
             [2, ['1']],
