@@ -127,8 +127,12 @@ export function runBrowserSmoke(): BrowserSmokeResult {
   const catalog = library.symplecticClassTypes(rootdatum('csp', 6), {
     multiplierSquareClass: 'nonsquare',
   });
+  const evenCatalog = library.symplecticClassTypes(rootdatum('csp', 6), { characteristic: 2 });
   check(
-    catalog.classCount(3) === 45n && catalog.classCount(5) === 165n,
+    catalog.classCount(3) === 45n &&
+      catalog.classCount(5) === 165n &&
+      evenCatalog.classCount(2) === 30n &&
+      evenCatalog.classCount(4) === 120n,
     'q-free symplectic primary catalogs',
   );
   return { checks };

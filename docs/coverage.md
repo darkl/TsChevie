@@ -130,15 +130,18 @@ lazy caches are checked. See the [F₄ Schur guide](hecke-schur.md#f₄-ordered-
 ## Full Deligne–Lusztig class functions
 
 `symplecticClassTypes` supplies a lazy q-free primary catalog for arbitrary-rank
-split Sp/GSp in odd characteristic, with exact multiplicities per fixed
-multiplier, trace-orbit keys and parameters for the existing symbolic evaluator.
+split Sp/GSp in characteristic two and odd characteristic, with exact
+multiplicities per fixed multiplier, trace-orbit keys and parameters for the existing symbolic evaluator.
 It retains common GSp similitude fusion, exact rooted Sp component labels and
 quadratic return fields. Independent full counts include GSp₆ per square/nonsquare
 multiplier: 93/45 at q=3 and 257/165 at q=5, plus ranks four/five. Exact trace-pool
 coefficients and independent quotient-field tests cover degrees one through four;
-a rank-twenty prefix verifies laziness. This is a primary-type catalog with
-conditional class counts; concrete representatives, individual class sizes,
-other isogenies, ambient twists and characteristic two are further layers.
+a rank-twenty prefix verifies laziness. Characteristic-two full count polynomials
+agree with the independent class-number generating function through rank six;
+Sp/GSp₄ and Sp/GSp₆ parameters replay complete ordinary Green rows. The unique
+multiplier square root and exact characteristic-two rational labels remain
+symbolic. Concrete representatives, individual class sizes, other isogenies and
+ambient twists are further layers.
 See the [catalog API and verification](symbolic-deligne-lusztig.md#q-free-symplectic-primary-catalogs).
 
 The `regular-cycles` overload supports regular semisimple classes in certified

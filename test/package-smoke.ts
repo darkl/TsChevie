@@ -983,3 +983,10 @@ const primaryCatalog = values.symplecticClassTypes(data.rootdatum('csp', 6), {
 });
 assert.equal(primaryCatalog.classCount(3), 45n);
 assert.equal(primaryCatalog.classCount(5), 165n);
+
+const evenPrimaryCatalog = values.symplecticClassTypes(data.rootdatum('csp', 6), {
+  characteristic: 2,
+});
+assert.equal(evenPrimaryCatalog.classCount(2), 30n);
+assert.equal(evenPrimaryCatalog.classCount(4), 120n);
+assert.equal(evenPrimaryCatalog.characteristic, 2);

@@ -13,6 +13,7 @@ import {
 } from './fixtures/EvenSymplecticOracle.ts';
 import { evenTraceOrbitPolynomials } from './fixtures/symplectic-even-class-types.ts';
 import { polynomialSymplecticPrimaryCounts } from './fixtures/SymplecticPolynomialOracle.ts';
+import { verifyEvenSymplecticCatalogs } from './fixtures/verify-symplectic-even-class-types.ts';
 import { sp4CycleColumns, sp4CycleTypes } from './fixtures/sp4-two.ts';
 import { repeatedTorusWord } from './fixtures/deligne-lusztig-repeated-cycles.ts';
 
@@ -274,4 +275,35 @@ it('rejects incompatible roots, multiplier branches, and fields while preserving
       .classInfo({ primary: [], selfDual: [{ root: 'unique', rank: 2, unipotentLabel: '22' }] }),
   ).toThrow(/root/);
   expect(api.symplecticClassTypes(api.rootdatum('sp', 2)).classCount(3)).toBe(7n);
+});
+
+it('replays exact count polynomials and all stored ordinary Green rows through catalog parameters', () => {
+  expect(verifyEvenSymplecticCatalogs(api)).toBe(320);
+});
+
+it('specializes a formal nontrivial multiplier using its unique base-field square root', () => {
+  const catalog = api.symplecticClassTypes(api.rootdatum('csp', 2), { characteristic: 2 });
+  const info = catalog.classInfo({
+    primary: [],
+    selfDual: [{ root: 'unique', rank: 1, unipotentLabel: '11' }],
+  });
+  const formula = api.deligneLusztigExpression(catalog.group, [], info.parameter);
+  expect(formula.terms.map((term) => term.coefficient.toString())).toEqual(['q + 1']);
+  expect(formula.terms.map((term) => term.theta.argument)).toEqual([
+    [catalog.squareRoot.expression, catalog.multiplier.expression],
+  ]);
+  expect(
+    formula
+      .specialize({
+        fieldSize: 4,
+        eigenvalues: { mu: new api.Rational(1, 3), rho: new api.Rational(2, 3) },
+      })
+      .value.toBigInt(),
+  ).toBe(5n);
+  expect(() =>
+    formula.specialize({
+      fieldSize: 4,
+      eigenvalues: { mu: new api.Rational(1, 3), rho: new api.Rational(1, 3) },
+    }),
+  ).toThrow(RangeError);
 });

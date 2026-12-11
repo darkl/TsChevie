@@ -89,9 +89,9 @@ validity across other field branches requires its own certificate and chart.
 
 ## Q-free symplectic primary catalogs
 
-`symplecticClassTypes(G, options)` covers odd-characteristic split Sp₂ₙ and
-GSp₂ₙ in their certified defining lattices. It follows the primary-type model
-of GL's `classTypes`: each record groups actual classes with one collection of
+`symplecticClassTypes(G, options)` covers split Sp₂ₙ and GSp₂ₙ in characteristic
+two and odd characteristic in their certified defining lattices. It follows
+the primary-type model of GL's `classTypes`: each record groups actual classes with one collection of
 Jordan decorations. Its `classTypes` property is a fresh lazy iterable; `classInfo`
 queries one profile, and `specialize(q)` filters by exact multiplicity while
 keeping eigenvalues formal.
@@ -135,9 +135,9 @@ separation conditions. Keep both condition lists with the formula: class
 existence, torus nonintersection and cancellation of nonempty θ sums are
 separate questions.
 
-GSp counts refer to **one fixed multiplier**, rather than all multipliers at
-once. The default is a formal square multiplier; select `nonsquare` explicitly
-for the other branch:
+GSp counts refer to **one fixed multiplier**. The default characteristic
+branch is odd (`characteristic: 0`), with a formal square multiplier; select
+`nonsquare` explicitly for its other branch:
 
 ```js
 import { rootdatum, symplecticClassTypes } from 'tschevie';
@@ -155,9 +155,9 @@ for (const q of [3, 5]) {
 257 165
 ```
 
-The catalog fixes one square root ρ of μ for all profiles. Square multipliers
-have distinct `plus` and `minus` roots ρ and −ρ in F_q. Changing the chosen
-orientation permutes profiles. A nonsquare multiplier gives one `exchanged`
+In odd characteristic the catalog fixes one square root ρ of μ for all profiles.
+Square multipliers have distinct `plus` and `minus` roots ρ and −ρ in F_q.
+Changing the chosen orientation permutes profiles. A nonsquare multiplier gives one `exchanged`
 orbit over F\_(q²); a rank-r block contributes 2r to the defining rank and
 returns the Sp₂r(q²) labels. Self-dual entries specify `root`, `rank` and
 `unipotentLabel`. `selfDualClasses` exposes the exact Jordan partition,
@@ -170,11 +170,39 @@ orbits as distinct classes. Over the quadratic return field the action is
 trivial. These operations reuse the symbolic evaluator's existing Sp labels
 and joint descent.
 
+### Characteristic two
+
+Select `characteristic: 2` to use the unique square root ρ of μ in F_q. Its
+self-dual block has `root: 'unique'` and an exact characteristic-two Sp label.
+The same rational labels apply to Sp and GSp at a fixed multiplier: every
+similitude multiplier is a square, so the simultaneous action fixes them.
+
+```js
+import { rootdatum, symplecticClassTypes, deligneLusztigExpression } from 'tschevie';
+
+const catalog = symplecticClassTypes(rootdatum('csp', 4), { characteristic: 2 });
+const info = catalog.classInfo({
+  primary: [],
+  selfDual: [{ root: 'unique', rank: 2, unipotentLabel: '4(11)' }],
+});
+const formula = deligneLusztigExpression(catalog.group, [], info.parameter);
+console.log(formula.terms.map((term) => term.coefficient.toString())); // ['1']
+console.log(catalog.classCount(4).toString()); // '27', at one fixed multiplier
+```
+
+The formula retains formal μ and ρ, the relation ρ²=μ, and the characteristic
+condition. Constructing it chooses neither q nor a concrete multiplier. The
+`classInfo` record carries finite-pool existence conditions independently of
+torus nonintersection or character cancellation. Numeric `specialize(q)` and
+`classCount(q)` then require q to be a power of two. Counts for the whole GSp
+group multiply the fixed-multiplier count by q−1.
+
 ### Trace-pool calculation and verification
 
 The primary classification follows
 [Taylor's conformal symplectic classification](https://www.maths.usyd.edu.au/u/don/code/Magma/CSpConjugacy.pdf).
-For e dividing d, let z_e be 2 if μ is square in F\_(q^e), and 0 otherwise.
+In odd characteristic, for e dividing d, let z_e be 2 if μ is square in
+F\_(q^e), and 0 otherwise.
 If d/e is odd, the numbers of y in that subfield with positive/negative
 quadratic discriminant are `(q^e-z_e-1)/2` and `(q^e-z_e+1)/2`. If d/e is
 even, all `q^e-z_e` nonzero discriminants become squares in F\_(q^d).
@@ -189,11 +217,20 @@ for the common action independently check full counts, including the rank-three
 controls above and ranks four/five. The iterator's rank-twenty prefix is checked
 with field selection and Green/value-data construction blocked.
 
-| Scope                               | Support                                                                                            | Further layers                                                                             |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Primary profiles and multiplicities | Arbitrary rank, odd-characteristic split Sp/GSp; identity cosets and transported defining lattices | Other isogenies and ambient twists                                                         |
-| Class parameters                    | GL/unitary Jordan blocks, fixed/exchanged symplectic blocks, exact joint rational labels           | Concrete finite-field eigenvalues, matrix representatives and individual class enumeration |
-| Cardinalities                       | Exact conditional number of classes per profile                                                    | Class sizes and full centralizer orders                                                    |
+In characteristic two, exclude y=0. The Artin–Schreier trace of μ/y² gives
+`(q^e−2)/2` positive and `q^e/2` negative values for an odd extension index;
+an even index makes all `q^e−1` values positive. Apply the same Möbius inversion
+and division by d. Tests compare full class-count polynomials through rank six
+with [Fulman–Guralnick, Theorem 3.13(1)](https://arxiv.org/pdf/0902.2238v1#page=17),
+independently extract the trace pools over F₂, and check Sp₂(2) ≅ S₃ and
+Sp₄(2) ≅ S₆. Every ordinary Green coefficient at ranks two and three is replayed
+from the committed Chevie.jl fixtures through the catalog's symbolic parameters.
+
+| Scope                               | Support                                                                                                            | Further layers                                                                             |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| Primary profiles and multiplicities | Arbitrary-rank split Sp/GSp in characteristic two and odd characteristic; identity cosets and transported lattices | Other isogenies and ambient twists                                                         |
+| Class parameters                    | GL/unitary Jordan blocks; fixed/exchanged odd blocks or the unique characteristic-two block; exact rational labels | Concrete finite-field eigenvalues, matrix representatives and individual class enumeration |
+| Cardinalities                       | Exact conditional number of classes per profile                                                                    | Class sizes and full centralizer orders                                                    |
 
 ## Choose the class parameters
 

@@ -56,8 +56,8 @@ Each namespace includes TypeScript declarations and editor documentation.
 | `tschevie/unipotent` | `unipotentClasses`, `unipotentCharacters`, `greenTable`, `unipotentValues`, `iccTable`, `symplecticClassTypes`; Deligne–Lusztig and Levi maps |
 
 The [symplectic class catalog](docs/symbolic-deligne-lusztig.md#q-free-symplectic-primary-catalogs)
-supplies q-free primary profiles, exact multiplicities and parameters for
-symbolic character formulas.
+supplies q-free primary profiles in characteristic two and odd characteristic,
+exact multiplicities and parameters for symbolic character formulas.
 
 ## Exact Hecke calculations
 

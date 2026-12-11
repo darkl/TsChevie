@@ -614,3 +614,14 @@ fixture schedules replay the committed exact controls via
 `verify-symplectic-class-types.ts`; installed declaration tests and the native
 browser smoke also use the exported catalog API. Routine catalog tests use
 these mathematical fixtures independently of Julia.
+
+`test/symplectic-even-class-types.test.ts` adds the characteristic-two branch.
+`EvenSymplecticOracle.ts` extracts the published class-number generating
+function independently of production metadata, comparing complete rational
+coefficient polynomials through rank six. Quotient-field arithmetic checks
+primitive trace pools over F₂; S₃/S₆ class counts and S₆ fixed flags provide
+small-group controls. `verify-symplectic-even-class-types.ts` replays every
+ordinary Green coefficient and exact rational label in the rank-two/rank-three
+committed characteristic-two oracles through catalog parameters. Both installed
+fixture schedules run these same checks, including GSp's unique multiplier
+square root; normal tests require no Julia process.

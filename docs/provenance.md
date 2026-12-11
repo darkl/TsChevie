@@ -1021,3 +1021,11 @@ The independent test oracle uses trial polynomial factorization, quotient-field
 quadratic tests and signed-partition counts. Rational Sp labels and simultaneous
 similitude descent reuse the existing attributed MIT provider. See the
 [catalog verification](symbolic-deligne-lusztig.md#trace-pool-calculation-and-verification).
+
+The characteristic-two catalog extension uses the Artin–Schreier trace and
+Möbius inversion for primary counts, and reuses the attributed symplectic
+rational labels. Its independent class-count oracle extracts coefficients of
+the generating function in [Fulman–Guralnick, Theorem 3.13(1)](https://arxiv.org/pdf/0902.2238v1#page=17).
+The S₆ fixed-flag control is an original duad/syntheme computation; complete
+ordinary Green coefficients reuse the existing MIT Chevie.jl fixtures with
+their recorded revision and label conventions. No external implementation is copied.
