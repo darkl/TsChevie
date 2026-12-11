@@ -237,7 +237,9 @@ export type SymplecticRankTwoParameter =
 /**
  * A q-free expression with explicit domains and class conditions. Theta coordinates
  * are the declared torus chart; coordinateWeights translates integral character
- * exponents into the unchanged caller lattice. All data are immutable records.
+ * exponents into the unchanged caller lattice. The supplied parameter specifies
+ * one class family, with field/norm assumptions and existence conditions retained
+ * separately from the terms. All data are immutable records.
  */
 export interface ConstrainedDeligneLusztigExpression {
   readonly group: RootDatum;
@@ -249,6 +251,7 @@ export interface ConstrainedDeligneLusztigExpression {
   readonly coordinateWeights: Matrix;
   /** Torus chart elements, retaining field degrees and coupled norm relations. */
   readonly coordinates: readonly SymbolicElement[];
+  /** Normalized supplied class description, including its chosen unipotent partitions or labels. */
   readonly parameter: SymplecticExpressionParameter;
   /** Embedded A1 x A1 centralizer for self-dual-pair, including a possible Frobenius exchange. */
   readonly connectedCentralizer?: RootDatumSubcoset;
@@ -260,7 +263,9 @@ export interface ConstrainedDeligneLusztigExpression {
   readonly elements: readonly SymbolicElement[];
   /** Class equalities, inequalities and characteristic conditions; no finite q is selected. */
   readonly conditions: readonly SymbolicClassCondition[];
+  /** Formal determinant in the original eigenvalue parameters, including the GSp multiplier. */
   readonly determinant: EigenvalueExpression;
+  /** Ordered point contributions. Empty terms record torus nonintersection under conditions; specialization can cancel nonempty terms. */
   readonly terms: readonly DeligneLusztigExpressionTerm[];
   /**
    * Choose a prime-power q and exact multiplicative phases after constructing the formula.

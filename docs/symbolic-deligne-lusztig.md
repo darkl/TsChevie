@@ -1,12 +1,91 @@
 # Symbolic Deligne–Lusztig formulas
 
-`deligneLusztigExpression` constructs a sum of exact Green polynomials in q
-multiplied by formal torus-character values θ(t). Construction uses symbolic
-eigenvalues, their field/norm declarations and a rational torus Weyl word.
-Specialization supplies q, multiplicative eigenvalue phases and a character later.
-The function and its types are exported from `tschevie` and `tschevie/unipotent`.
-The [contribution adapter](#component-transport-contribution-expressions) reuses
-an existing rational matching certificate with an explicit formal theta chart.
+Start with a group, a rational torus Weyl word and one class description.
+`deligneLusztigExpression(G, word, parameter)` returns exact Green-polynomial
+coefficients in q multiplied by formal torus-character values θ(t). Eigenvalues,
+Frobenius conjugates and norm maps remain symbolic. Import the API from
+`tschevie` or `tschevie/unipotent`.
+
+## Start with a supplied class
+
+This Sp₄ class has a quadratic norm-one eigenvalue z repeated twice. The
+partition `[1,1]` selects identity unipotence in its U₂ centralizer. The
+positive two-cycle torus is word `[1]` in the native paired-root frame.
+
+```js
+import {
+  rootdatum,
+  symbolicElement,
+  symbolicConstant,
+  deligneLusztigExpression,
+  Rational,
+} from 'tschevie';
+
+const G = rootdatum('sp', 4);
+const torusWord = [1];
+const z = symbolicElement('z', { fieldDegree: 2, norm: symbolicConstant(1) });
+const formula = deligneLusztigExpression(G, torusWord, {
+  kind: 'symplectic',
+  stratum: 'semisimple-cycles',
+  cycles: [{ length: 1, sign: -1, element: z, multiplicity: 2, unipotentPartition: [1, 1] }],
+});
+
+console.log(formula.terms.map((term) => term.coefficient.toString()).join('; '));
+console.log(formula.terms.map((term) => term.theta.argument[0].kind).join('; '));
+console.log(formula.conditions.length);
+
+// Choose a field, eigenvalue phase and torus character after constructing the formula.
+const value = formula.specialize({
+  fieldSize: 5,
+  eigenvalues: { z: new Rational(1, 6) },
+  character: [1],
+});
+console.log(value.value.toString());
+```
+
+```text
+q + 1; q + 1
+eigenvalue; power
+1
+6
+```
+
+The formal result is `(q+1)θ(z) + (q+1)θ(z⁻¹)`. The element declaration retains
+N\_(2/1)(z)=1, while `conditions` separately requires z²≠1. Those assumptions
+hold for the chosen phase 1/6 at q=5. Changing the partition to `[2]` selects
+regular unipotence and gives coefficient one at both torus points.
+
+Follow the same route for other supported inputs: choose the group and torus,
+describe the eigenvalue cycles and centralizer unipotence, inspect `terms`,
+`conditions` and the chart, then specialize when an exact finite-field value
+is needed. An empty `terms` array records torus nonintersection under the
+conditions. Class-existence conditions are checked even for that empty sum;
+nonempty terms can separately cancel after θ is specialized.
+
+## Supplied classes and class catalogs
+
+The symbolic parameter describes one chosen class family. Finite-field class
+enumeration is a separate operation with a specified q:
+
+| Starting data                                                       | Operation                                                        | Result                                                                                 |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Group, torus word and eigenvalue class description                  | `deligneLusztigExpression(G, word, parameter)`                   | Formal terms and class conditions; exact specialization is a later step                |
+| Group and field size                                                | `semisimpleClasses(G, q)`                                        | Semisimple class catalog with rational labels                                          |
+| One rational semisimple class                                       | `mixedClasses(splitting, i)`                                     | Rational mixed labels above that semisimple part, including certified component fusion |
+| Chosen mixed label and torus at that field                          | `deligneLusztigMixedValue(mixed, T, j)`                          | Exact cyclotomic value on the supplied entry                                           |
+| Owned rational torus intersection, connected label and formal chart | `deligneLusztigContributionExpression(match, uc, label, charts)` | Formal Green terms for that supplied certificate, retaining every component transport  |
+
+`rationalSemisimpleClasses` also splits a supplied geometric orbit at q. Select
+one of its rational labels before calling `mixedClasses(splitting, i)`; the latter enumerates
+the unipotent classes above that chosen semisimple part. The
+[mixed-class guide](mixed-classes.md) gives a complete example. The
+[finite-field evaluator](deligne-lusztig.md#exact-values-on-a-rational-mixed-class)
+consumes a selected mixed entry. The
+[contribution adapter](#component-transport-contribution-expressions) retains
+formal coefficients from an existing reference-field matching certificate;
+validity across other field branches requires its own certificate and chart.
+
+## Choose the class parameters
 
 | Workflow                                                   | Parameter                      | Guide section                                                |
 | ---------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------ |
@@ -16,11 +95,9 @@ an existing rational matching certificate with an explicit formal theta chart.
 | Split Sp₂ₙ/GSp₂ₙ, self-dual symplectic blocks              | `stratum:'semisimple-cycles'`  | [Symplectic blocks](#self-dual-symplectic-blocks)            |
 | Sp₄/GSp₄, repeated eigenvalues and mixed classes           | Named rank-two stratum         | [Rank-two charts](symbolic-symplectic.md)                    |
 
-Inspect `terms`, `conditions` and the torus coordinates before calling
-`specialize`. Class existence, an empty torus intersection and cancellation
-of nonzero θ terms are separate outcomes. The [coverage inventory](coverage.md)
-records supported lattices and Frobenius actions. For exact values on a supplied
-rational mixed class, use the [finite-field evaluator](deligne-lusztig.md#exact-values-on-a-rational-mixed-class).
+The [coverage inventory](coverage.md) records supported lattices, Frobenius
+actions and remaining certification gaps. The following sections explain the
+parameter conventions used by the same input-to-formula workflow.
 
 ## GL primary parameters
 

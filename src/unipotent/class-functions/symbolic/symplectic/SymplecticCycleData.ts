@@ -16,6 +16,7 @@ import {
   expressionKey,
   expressionPower,
   immutableElement,
+  thetaExpression,
 } from '../SymbolicElementArithmetic.js';
 import { symbolicConstant, symbolicFrobenius } from '../SymbolicElements.js';
 import type { SymbolicClassCondition, SymbolicElement } from '../SymbolicElementTypes.js';
@@ -165,7 +166,7 @@ export function cycleExpressionData(
     }
     return Object.freeze({
       coefficient,
-      theta: Object.freeze({ kind: 'theta' as const, argument: Object.freeze(argument) }),
+      theta: thetaExpression(argument),
     });
   });
   let extra: { readonly coset?: RootDatumCoset } = {};

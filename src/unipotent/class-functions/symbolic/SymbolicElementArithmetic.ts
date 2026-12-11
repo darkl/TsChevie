@@ -1,5 +1,5 @@
 import { lcm, safeNumber } from '../../../algebra/Rational.js';
-import type { EigenvalueExpression } from './ExpressionTypes.js';
+import type { DeligneLusztigExpressionTerm, EigenvalueExpression } from './ExpressionTypes.js';
 import type {
   SymbolicElement,
   SymbolicElementConstraint,
@@ -29,6 +29,22 @@ export function expressionKey(value: EigenvalueExpression): string {
     ]);
   }
   return JSON.stringify([value.kind, value.factors.map(expressionKey).sort()]);
+}
+
+/** Ordered point identity after multiplicative and class-relation normalization. */
+export function symbolicPointKey(point: readonly SymbolicElement[]): string {
+  return point.map((value) => expressionKey(value.expression)).join('|');
+}
+
+/**
+ * Snapshot ordered formal torus-character arguments. Coordinates retain their
+ * normalized expression nodes; point ownership, grouping and cancellation stay
+ * with the caller. Equal arguments at different points get separate records.
+ */
+export function thetaExpression(
+  argument: readonly EigenvalueExpression[],
+): DeligneLusztigExpressionTerm['theta'] {
+  return Object.freeze({ kind: 'theta', argument: Object.freeze([...argument]) });
 }
 
 /** Collect exponents of formal atoms; zero powers and unit factors disappear. */

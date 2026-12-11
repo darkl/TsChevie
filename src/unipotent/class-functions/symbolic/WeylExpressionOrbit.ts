@@ -1,7 +1,7 @@
 import { integerInverse, multiply, type Matrix } from '../../../algebra/Matrix.js';
 import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import { symbolicFrobenius } from './SymbolicElements.js';
-import { elementPower, elementProduct, expressionKey } from './SymbolicElementArithmetic.js';
+import { elementPower, elementProduct, symbolicPointKey } from './SymbolicElementArithmetic.js';
 import type { SymbolicElement } from './SymbolicElementTypes.js';
 import type { SymbolicElementNormalizer } from './SymbolicRelations.js';
 
@@ -27,10 +27,8 @@ export function symbolicMatrixImage(
   );
 }
 
-/** Stable Weyl-orbit identity in the multiplicative normal form. */
-export function symbolicPointKey(point: readonly SymbolicElement[]): string {
-  return point.map((value) => expressionKey(value.expression)).join('|');
-}
+// Retain the existing implementation import path while sharing the arithmetic key.
+export { symbolicPointKey } from './SymbolicElementArithmetic.js';
 
 /**
  * Enumerate an exact geometric Weyl orbit, then keep points fixed by the full qF_T.

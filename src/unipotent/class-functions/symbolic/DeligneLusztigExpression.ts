@@ -163,7 +163,12 @@ export class DeligneLusztigExpression {
 
 /**
  * Construct sum Q(q)*theta(t) for a named GL_n Jordan stratum and rational torus.
- * Returns formal terms, Frobenius/norm nodes, and separate field-existence conditions.
+ * The primary parameters describe one supplied class family. Returns formal
+ * terms, Frobenius/norm nodes, and separate field-existence conditions.
+ * @param input Certified split GL datum or its identity Frobenius coset.
+ * @param word Zero-based simple-reflection word specifying the embedded rational torus.
+ * @param parameter Chosen primary eigenvalue orbits and their Jordan partitions.
+ * @param maximumTerms Bound on emitted formal torus terms; defaults to 100,000.
  * @throws RangeError for invalid GL/primary/word data or exceeded maximumTerms.
  * @example
  * const expression = deligneLusztigExpression(rootdatum('gl', 2), [0], [{eigenvalue:'a', degree:1, partition:[1,1]}]);
@@ -181,6 +186,10 @@ export function deligneLusztigExpression(
  * Degree-one a gives fixed A1 factors; degree two imposes F(a)=-a and exchanges them.
  * The result retains the embedded centralizer, exact rational label and rooted factor partitions.
  * Identity/regular selections follow that label; an exchanged factor cycle uses one Green factor at q^2.
+ * @param input Certified split Sp4/GSp4 datum or its identity coset, in the caller's root frame.
+ * @param word Zero-based torus Weyl word; the returned torus retains the full lattice.
+ * @param parameter Supplied self-dual eigenvalues and optional connected rational unipotent label.
+ * @param maximumTerms Bound on the geometric matching orbit; defaults to 100,000.
  * @throws RangeError for an invalid multiplier branch, rational label, characteristic or orbit bound.
  * @example
  * const mu = symbolicElement('mu',{fieldDegree:1});
@@ -195,7 +204,10 @@ export function deligneLusztigExpression(
 ): SelfDualDeligneLusztigExpression;
 
 /**
- * Construct a symbolic Sp_(2n)/GSp_(2n) formula from constrained eigenvalues.
+ * Construct a symbolic Sp_(2n)/GSp_(2n) formula for a supplied class description.
+ * The parameter selects a class family; finite-field catalogs are obtained
+ * separately with semisimpleClasses and mixedClasses. No q, eigenvalue phases
+ * or torus-character exponents are chosen until specialize is called.
  * regular-cycles supports arbitrary rank: positive length-d cycles lie in
  * F_(q^d); negative cycles retain N_(2d/d)=mu. Equal signed class/torus types
  * give coefficient-one Weyl sums, and distinct types give empty intersections.
@@ -224,6 +236,10 @@ export function deligneLusztigExpression(
  * maximumTerms defaults to 100,000. Cycle strata bound distinct returned
  * matches; named rank-two strata bound the geometric Weyl orbit before
  * imposing the rational torus equations.
+ * @param input Certified split Sp/GSp datum or its identity Frobenius coset.
+ * @param word Zero-based simple-reflection word specifying the embedded rational torus.
+ * @param parameter Chosen eigenvalue cycles or rank-two stratum, with optional centralizer unipotence.
+ * @param maximumTerms Enumeration budget for the selected matching path; defaults to 100,000.
  * @throws RangeError for unsupported lattices, nonzero Green combinations or strata,
  * or an exceeded orbit bound.
  * @example

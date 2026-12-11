@@ -2,7 +2,11 @@ import { integerInverse, multiply } from '../../../../algebra/Matrix.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import { subspets } from '../../../../rootdata/RootDatumSubcoset.js';
-import { immutableElement, expressionPower } from '../SymbolicElementArithmetic.js';
+import {
+  immutableElement,
+  expressionPower,
+  thetaExpression,
+} from '../SymbolicElementArithmetic.js';
 import { rationalWeylExpressionPoints, symbolicMatrixImage } from '../WeylExpressionOrbit.js';
 import type {
   ConstrainedExpressionData,
@@ -171,14 +175,9 @@ export function symplecticExpressionData(
     }
     return Object.freeze({
       coefficient,
-      theta: Object.freeze({
-        kind: 'theta' as const,
-        argument: Object.freeze(
-          symbolicMatrixImage(chart.rows, point, stratum.normalize).map(
-            (value) => value.expression,
-          ),
-        ),
-      }),
+      theta: thetaExpression(
+        symbolicMatrixImage(chart.rows, point, stratum.normalize).map((value) => value.expression),
+      ),
     });
   });
   let determinant: EigenvalueExpression = Object.freeze({ kind: 'constant', value: 1 });

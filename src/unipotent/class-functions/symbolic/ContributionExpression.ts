@@ -10,7 +10,7 @@ import type {
   DeligneLusztigUnipotentClassIndex,
 } from '../DeligneLusztigMixedTypes.js';
 import type { DeligneLusztigExpressionTerm } from './ExpressionTypes.js';
-import { immutableElement } from './SymbolicElementArithmetic.js';
+import { immutableElement, thetaExpression } from './SymbolicElementArithmetic.js';
 import type { SymbolicElement } from './SymbolicElementTypes.js';
 
 /** An explicit formal theta chart for one owned, distinct torus point. */
@@ -25,8 +25,9 @@ export type DeligneLusztigSymbolicContribution = DeligneLusztigGreenContribution
   DeligneLusztigExpressionTerm;
 
 /**
- * Symbolic Green/theta assembly on a certified rational torus intersection.
- * The reference field fixes the rational branch and transport pattern; Green
+ * Assemble formal Green/theta terms for a supplied connected unipotent label
+ * above a rational semisimple class, using its existing matching certificate.
+ * The reference field fixes the rational branch and transport pattern. Green
  * coefficients remain polynomials in q. The caller supplies an explicit theta
  * chart. Every component transport is retained, and only contributions at the
  * same actual torus point are added. Equal formal arguments at distinct points
@@ -53,8 +54,9 @@ export class DeligneLusztigContributionExpression {
    * connected centralizer's actual owner and Frobenius. Supply exactly one
    * argument record for each owned point, even when arguments coincide.
    * An empty intersection validates the label and constructs no Green table.
-   * Class existence is recorded by intersection; chart fields/norms remain
-   * on pointArguments. No numerical theta or Green value is substituted.
+   * The intersection identifies an existing rational semisimple class at its
+   * reference field. Empty points mean that this torus misses that class.
+   * Chart fields/norms remain on pointArguments; coefficients stay formal in q.
    * @throws RangeError for a foreign datum/Frobenius, absent label, missing or
    * repeated points, inconsistent chart widths, unavailable Green rows or
    * coefficients outside integral polynomials in q.
@@ -74,8 +76,7 @@ export class DeligneLusztigContributionExpression {
         'A contribution expression requires a rational intersection and connected class record',
       );
     }
-    const supplied = pointArguments;
-    if (!Array.isArray(supplied) || pointArguments.length !== intersection.points.length) {
+    if (!Array.isArray(pointArguments) || pointArguments.length !== intersection.points.length) {
       throw new RangeError('Supply one formal argument for every distinct torus point');
     }
     const argumentsByPoint = new Map<SemisimpleTorusPoint, readonly SymbolicElement[]>();
@@ -97,13 +98,7 @@ export class DeligneLusztigContributionExpression {
     this.pointArguments = Object.freeze(
       intersection.points.map((point) => {
         const argument = argumentsByPoint.get(point)!;
-        theta.set(
-          point,
-          Object.freeze({
-            kind: 'theta',
-            argument: Object.freeze(argument.map((element) => element.expression)),
-          }),
-        );
+        theta.set(point, thetaExpression(argument.map((element) => element.expression)));
         sums.set(point, ZERO);
         return Object.freeze({ point, argument });
       }),
@@ -135,7 +130,13 @@ export class DeligneLusztigContributionExpression {
  * The connected label is selected without requiring a full mixed-class fusion
  * catalog. Coefficients stay formal in q, and individual transports remain
  * available beside the pointwise sum. The supplied chart is explicit; this
- * adapter does not infer a generic eigenvalue family from one finite field.
+ * adapter combines an already chosen class and certificate. Generic validity
+ * across fields requires the same rational branch and a verified chart.
+ * @param intersection Owned rational class/torus matching certificate at a reference field.
+ * @param classes Class metadata of its embedded connected centralizer and full Frobenius.
+ * @param selected Exact connected rational label or original geometric/component index pair.
+ * @param pointArguments One ordered formal theta chart for each distinct owned point.
+ * @returns The individual transports and their pointwise polynomial sums, with zero coefficients retained.
  * @throws RangeError for incompatible owners, labels, point charts or Green coefficients.
  * @throws TypeError for an invalid intersection or class record.
  */

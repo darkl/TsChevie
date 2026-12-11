@@ -1,6 +1,6 @@
 import type { Matrix } from '../../../../algebra/Matrix.js';
 import type { SymplecticRegularCycle } from '../ConstrainedExpressionTypes.js';
-import { elementPower, elementProduct, expressionKey } from '../SymbolicElementArithmetic.js';
+import { elementPower, elementProduct, symbolicPointKey } from '../SymbolicElementArithmetic.js';
 import { symbolicFrobenius } from '../SymbolicElements.js';
 import type { SymbolicElement } from '../SymbolicElementTypes.js';
 
@@ -128,7 +128,7 @@ export function regularSignedCycleMatches(
   const point: SymbolicElement[] = [];
   const visit = (position: number): void => {
     if (position === torus.length) {
-      const key = point.map((value) => expressionKey(value.expression)).join('|');
+      const key = symbolicPointKey(point);
       if (!seen.has(key)) {
         if (result.length >= maximumTerms) {
           throw new RangeError('The signed-cycle matches exceed maximumTerms');

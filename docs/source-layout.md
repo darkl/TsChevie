@@ -337,3 +337,11 @@ The orthogonal capability requires a certified semisimple SO ambient vector
 lattice. This supplies rational isometries on the eigenspaces. General
 similitude and central-quotient component actions need their own certificate,
 even when their root permutations agree with an orthogonal one.
+
+Symbolic point identity and formal theta snapshots are shared by
+`SymbolicElementArithmetic.ts`. Weyl-orbit, regular-cycle and repeated-block
+matchers use its same ordered point key; expression builders use its immutable
+theta record without combining distinct point identities. `WeylExpressionOrbit.ts`
+retains its existing key re-export. Mathematical providers own Green coefficients,
+rational class descent and component fusion; the shallow folder groups class
+validation, matching and specialization by responsibility.

@@ -1,4 +1,5 @@
-import { ONE, LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
+import { ONE, type LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
+import { thetaExpression } from './SymbolicElementArithmetic.js';
 import { generalLinearGreenValue } from '../GeneralLinearDeligneLusztig.js';
 import type {
   DeligneLusztigExpressionTerm,
@@ -92,7 +93,7 @@ export function generalLinearExpressionTerms(
       terms.push(
         Object.freeze({
           coefficient,
-          theta: Object.freeze({ kind: 'theta', argument: Object.freeze([...argument]) }),
+          theta: thetaExpression(argument),
         }),
       );
       return;

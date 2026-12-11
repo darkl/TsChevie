@@ -95,5 +95,34 @@ export function runBrowserSmoke(): BrowserSmokeResult {
       .value.toString() === '6',
     'exact cyclotomic specialization',
   );
+  const orthogonal = rootdatum('so', 5);
+  const splitting = library.rationalSemisimpleClasses(
+    orthogonal,
+    library.ss(orthogonal, [new library.Rational(1, 2), new library.Rational(1, 2)]),
+    3,
+  );
+  const nonsplit = library.mixedClasses(splitting, 1);
+  const intersection = library.semisimpleTorusIntersection(
+    splitting,
+    library.subspets(orthogonal, [], [0]),
+    1,
+  );
+  const contribution = library.deligneLusztigContributionExpression(
+    intersection,
+    nonsplit.unipotentClasses,
+    '11,11',
+    intersection.points.map((point) => ({
+      point,
+      argument: [library.symbolicConstant(-1), library.symbolicConstant(-1)],
+    })),
+  );
+  check(
+    library.mixedClasses(splitting, 0).classes.length === 4 &&
+      nonsplit.classes.length === 3 &&
+      contribution.contributions.length === 2 &&
+      contribution.terms.length === 1 &&
+      contribution.terms[0].coefficient.equals(new library.LaurentPolynomial([2, 0, 2])),
+    'orthogonal component contributions',
+  );
   return { checks };
 }

@@ -1,5 +1,5 @@
 import { ONE, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
-import { expressionKey } from '../SymbolicElementArithmetic.js';
+import { symbolicPointKey } from '../SymbolicElementArithmetic.js';
 import type { SymbolicElement } from '../SymbolicElementTypes.js';
 import type { TorusSignedCycle } from './SignedCycleMatching.js';
 import type { SymplecticCycleMatch } from './SymplecticCycleData.js';
@@ -38,7 +38,7 @@ export function symplecticBlockMatches(
       if (remaining.some((value) => value !== 0)) {
         return;
       }
-      const key = point.map((value) => expressionKey(value.expression)).join('|');
+      const key = symbolicPointKey(point);
       if (result.has(key)) {
         return;
       }
