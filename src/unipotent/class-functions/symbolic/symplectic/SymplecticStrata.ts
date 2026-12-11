@@ -37,7 +37,24 @@ function isUnit(expression: EigenvalueExpression): boolean {
   return expression.kind === 'constant' && expression.value === 1;
 }
 
-/** Class regularity is the same for split representatives and quadratic norm representatives. */
+/** Require a split reciprocal-pair representative in the base field. */
+function requireBaseField(element: SymbolicElement): void {
+  if (element.field.degree !== 1) {
+    throw new RangeError('A split or self-dual eigenvalue must belong to the base field F_q');
+  }
+}
+
+/** A negative one-cycle retains its containing field and prescribed norm. */
+function requireQuadraticNorm(element: SymbolicElement, mu: SymbolicElement): void {
+  if (
+    element.field.degree !== 2 ||
+    expressionKey(elementNorm(element)) !== expressionKey(mu.expression)
+  ) {
+    throw new RangeError('A quadratic norm pair requires prescribed N_(2/1)=mu');
+  }
+}
+
+/** Disjoint reciprocal pairs have the same class guards for all split/norm combinations. */
 function regularPairConditions(
   parameter: Extract<
     SymplecticExpressionParameter,
@@ -47,20 +64,14 @@ function regularPairConditions(
 ): readonly SymbolicClassCondition[] {
   const [a, b] = parameter.eigenvalues;
   if (parameter.stratum === 'regular-split') {
-    if (a.field.degree !== 1 || b.field.degree !== 1) {
-      throw new RangeError('The split regular eigenvalue parameters must belong to F_q');
-    }
+    requireBaseField(a);
+    requireBaseField(b);
+  } else if (parameter.stratum === 'regular-norm') {
+    requireQuadraticNorm(a, mu);
+    requireQuadraticNorm(b, mu);
   } else {
-    for (const element of parameter.eigenvalues) {
-      if (
-        element.field.degree !== 2 ||
-        expressionKey(elementNorm(element)) !== expressionKey(mu.expression)
-      ) {
-        throw new RangeError(
-          'Regular norm parameters require prescribed quadratic norms N_(2/1)=mu',
-        );
-      }
-    }
+    requireBaseField(a);
+    requireQuadraticNorm(b, mu);
   }
   if ('unipotent' in parameter || 'unipotentClass' in parameter) {
     throw new RangeError('Regular reciprocal-pair classes have torus centralizers');
@@ -93,25 +104,28 @@ function selfDualNormalizer(
 }
 
 /** A fixed symplectic plane contributes one A1 factor, with its actual torus action. */
-function fixedNormStratum(
-  parameter: Extract<SymplecticExpressionParameter, { readonly stratum: 'fixed-norm' }>,
+function fixedPairStratum(
+  parameter: Extract<
+    SymplecticExpressionParameter,
+    { readonly stratum: 'fixed-norm' | 'fixed-split' }
+  >,
   mu: SymbolicElement,
 ): CentralizerStratum {
   const a = parameter.element;
   const b = parameter.fixed;
-  if (a.field.degree !== 2 || expressionKey(elementNorm(a)) !== expressionKey(mu.expression)) {
-    throw new RangeError('The nonfixed pair requires a prescribed quadratic norm N_(2/1)(a)=mu');
+  if (parameter.stratum === 'fixed-split') {
+    requireBaseField(a);
+  } else {
+    requireQuadraticNorm(a, mu);
   }
-  if (b.field.degree !== 1) {
-    throw new RangeError('The fixed eigenvalue must belong to the base field F_q');
-  }
+  requireBaseField(b);
   if (
     'unipotentClass' in parameter ||
     (parameter.unipotent !== undefined &&
       parameter.unipotent !== 'identity' &&
       parameter.unipotent !== 'regular')
   ) {
-    throw new RangeError('The fixed/norm stratum selects identity or regular unipotence');
+    throw new RangeError('A fixed reciprocal pair selects identity or regular unipotence');
   }
   return {
     centralizerRank: 1,
@@ -346,8 +360,8 @@ export function symplecticStratum(
     initial = [a, b];
     elements = [a, b, mu];
     conditions = regularPairConditions(parameter, mu);
-  } else if (parameter.stratum === 'fixed-norm') {
-    const data = fixedNormStratum(parameter, mu);
+  } else if (parameter.stratum === 'fixed-norm' || parameter.stratum === 'fixed-split') {
+    const data = fixedPairStratum(parameter, mu);
     initial = [parameter.element, parameter.fixed];
     elements = [parameter.element, parameter.fixed, mu];
     conditions = data.conditions;

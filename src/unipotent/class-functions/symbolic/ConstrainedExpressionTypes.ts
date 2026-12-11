@@ -40,6 +40,19 @@ interface SymplecticRegularPairs {
   readonly multiplier?: SymbolicElement;
 }
 
+/** A nonfixed reciprocal pair together with a self-dual base-field plane. */
+interface SymplecticFixedPair {
+  readonly kind: 'symplectic';
+  /** Nonfixed representative a; the stratum specifies its field and any prescribed norm. */
+  readonly element: SymbolicElement;
+  /** Base-field variable or constant b; conditions impose b^2=multiplier and a^2!=multiplier. */
+  readonly fixed: SymbolicElement;
+  /** Omission means one, as required in Sp4. */
+  readonly multiplier?: SymbolicElement;
+  /** Identity or regular unipotence in the rank-one connected-centralizer factor. */
+  readonly unipotent?: 'identity' | 'regular';
+}
+
 /** Shared hyperbolic quadratic chart t(a,mu)=(a,mu/F(a)). */
 interface SymplecticQuadraticParameter {
   readonly kind: 'symplectic';
@@ -78,6 +91,10 @@ export type SymplecticExpressionParameter =
       /** Each representative lies in F_(q^2) with prescribed N_(2/1)=multiplier. */
       readonly stratum: 'regular-norm';
     })
+  | (SymplecticRegularPairs & {
+      /** Ordered representatives: a in F_q and b in F_(q^2) with prescribed N_(2/1)(b)=multiplier. */
+      readonly stratum: 'regular-split-norm';
+    })
   | {
       readonly kind: 'symplectic';
       /** Distinct self-dual eigenvalues a,-a in odd characteristic, with a^2=multiplier. */
@@ -89,19 +106,14 @@ export type SymplecticExpressionParameter =
       /** Exact rational label in the connected centralizer; omission selects identity in both factors. */
       readonly unipotentClass?: SymbolicUnipotentClass & { readonly characteristic: 0 };
     }
-  | {
-      readonly kind: 'symplectic';
-      /** One self-dual base-field eigenvalue and one nonfixed quadratic norm pair. */
+  | (SymplecticFixedPair & {
+      /** The nonfixed a lies in F_(q^2) with prescribed N_(2/1)(a)=multiplier. */
       readonly stratum: 'fixed-norm';
-      /** Nonzero a in F_(q^2), with prescribed N_(2/1)(a)=multiplier. */
-      readonly element: SymbolicElement;
-      /** Base-field variable or constant b; conditions impose b^2=multiplier and a^2!=multiplier. */
-      readonly fixed: SymbolicElement;
-      /** Omission means one, as required in Sp4. */
-      readonly multiplier?: SymbolicElement;
-      /** Identity or regular unipotence in the rank-one connected-centralizer factor. */
-      readonly unipotent?: 'identity' | 'regular';
-    }
+    })
+  | (SymplecticFixedPair & {
+      /** The nonfixed a lies in F_q, giving a split reciprocal pair separate from the fixed plane. */
+      readonly stratum: 'fixed-split';
+    })
   | (SymplecticQuadraticParameter & {
       /**
        * Field-degree-one inputs select the base-field A1 stratum automatically.

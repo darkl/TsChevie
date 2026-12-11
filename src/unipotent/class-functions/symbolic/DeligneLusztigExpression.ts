@@ -205,6 +205,10 @@ export function deligneLusztigExpression(
  * prescribed-norm parameter represents a repeated pair on either signed torus.
  * fixed-norm supplies a quadratic norm element and a self-dual base-field eigenvalue;
  * its class conditions retain b^2=mu and a^2!=mu, with identity or regular A1 unipotence.
+ * regular-split-norm takes ordered representatives in F_q and a quadratic field
+ * with prescribed norm mu; its mixed-torus formula has four coefficient-one terms.
+ * fixed-split uses a nonfixed base-field reciprocal pair and a self-dual plane;
+ * the shared A1 Green factor is q+1 on the split torus and 1-q on the mixed torus.
  * self-dual-pair retains both distinct self-dual planes, their full rational centralizer labels
  * and a possible Frobenius factor exchange. All rational labels remain distinct when values agree.
  * An exact empty intersection gives no terms; specialization still validates its class conditions.

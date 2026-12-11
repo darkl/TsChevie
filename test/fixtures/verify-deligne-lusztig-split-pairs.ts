@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import type {
   ConstrainedDeligneLusztigExpression,
+  CyclotomicNumber,
   EigenvalueExpression,
   Rational,
   SymbolicElement,
@@ -173,7 +174,7 @@ export function verifySplitPairSpecialization(api: PublicAPI, c: SplitPairCase, 
   const terms = (
     items: readonly {
       readonly coefficient: bigint;
-      readonly theta: ReturnType<PublicAPI['CyclotomicNumber']['of']>;
+      readonly theta: CyclotomicNumber;
     }[],
   ): readonly string[] =>
     items
@@ -185,7 +186,7 @@ export function verifySplitPairSpecialization(api: PublicAPI, c: SplitPairCase, 
       )
       .sort();
   for (const character of characters) {
-    const result = expression.specialize({ fieldSize: q, eigenvalues: values, character });
+    const result = expression.specialize({ fieldSize: q, eigenvalues: { ...values }, character });
     const expected = c.arguments.map((argument) => {
       let exponent = new api.Rational(0);
       for (const [i, value] of argument.entries()) {
@@ -251,7 +252,11 @@ export function verifySplitPairMixed(api: PublicAPI, form: 'sp' | 'csp', q: numb
       unipotent = 'regular';
     }
     const parameter = splitPairParameter(api, { ...c, unipotent });
-    const formula = api.deligneLusztigExpression(expression.group, c.word, parameter);
+    const formula: ConstrainedDeligneLusztigExpression = api.deligneLusztigExpression(
+      expression.group,
+      c.word,
+      parameter,
+    );
     const character = Array.from({ length: formula.coordinateWeights.length }, (_, index) =>
       BigInt(index + 1),
     );
@@ -261,7 +266,7 @@ export function verifySplitPairMixed(api: PublicAPI, form: 'sp' | 'csp', q: numb
         ambient[j] += character[i] * BigInt(value);
       }
     }
-    const result = formula.specialize({ fieldSize: q, eigenvalues: values, character });
+    const result = formula.specialize({ fieldSize: q, eigenvalues: { ...values }, character });
     const reference = api.deligneLusztigMixedValue(mixed, formula.torus, selected, {
       character: ambient,
     });
@@ -273,9 +278,7 @@ export function verifySplitPairMixed(api: PublicAPI, form: 'sp' | 'csp', q: numb
     }
     assert(reference.terms.every((term) => term.greenValue.toBigInt() === coefficient));
     const conductor = q * q - 1;
-    const phases = (
-      values: readonly ReturnType<PublicAPI['CyclotomicNumber']['of']>[],
-    ): readonly string[] =>
+    const phases = (values: readonly CyclotomicNumber[]): readonly string[] =>
       values.map((value) => JSON.stringify(value.toCanonical(conductor))).sort();
     assert.deepEqual(
       phases(reference.terms.map((term) => term.theta)),

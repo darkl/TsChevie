@@ -35,7 +35,7 @@ function normalizedParameter(
     ]);
     return Object.freeze({ ...parameter, ...extra, eigenvalues });
   }
-  if (parameter.stratum === 'fixed-norm') {
+  if (parameter.stratum === 'fixed-norm' || parameter.stratum === 'fixed-split') {
     return Object.freeze({
       ...parameter,
       ...extra,
