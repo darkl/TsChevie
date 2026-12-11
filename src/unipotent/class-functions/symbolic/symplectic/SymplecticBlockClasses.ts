@@ -29,9 +29,9 @@ function blockProvider(rank: number, characteristic: 0 | 2): ClassicalBCUnipoten
   return provider;
 }
 
-/** Exact odd-characteristic rational labels; metadata access leaves Green and ICC factors lazy. */
-export function symplecticBlockLabels(rank: number): readonly string[] {
-  return blockProvider(rank, 0).columnNames;
+/** Exact rational labels in the selected characteristic; metadata access leaves Green and ICC factors lazy. */
+export function symplecticBlockLabels(rank: number, characteristic: 0 | 2 = 0): readonly string[] {
+  return blockProvider(rank, characteristic).columnNames;
 }
 
 /**

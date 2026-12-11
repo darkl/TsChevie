@@ -107,7 +107,7 @@ it('retains the six Sp4(2) rational labels and evaluates their independent flag 
       });
       const formula = api.deligneLusztigExpression(catalog.group, [], info.parameter);
       expect(formula.terms).toHaveLength(1);
-      expect(formula.terms[0].coefficient.evaluate(2)).toBe(
+      expect(formula.terms[0].coefficient.evaluate(2).toBigInt()).toBe(
         symmetricSixFixedFlags(sp4CycleTypes[i]),
       );
       let eigenvalues: Readonly<Record<string, number>> = {};

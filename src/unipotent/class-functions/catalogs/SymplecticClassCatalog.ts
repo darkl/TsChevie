@@ -27,17 +27,20 @@ import type {
 } from './SymplecticClassTypes.js';
 
 /**
- * Lazy rational primary profiles in odd-characteristic split Sp_(2n) or GSp_(2n).
+ * Lazy rational primary profiles in split Sp_(2n) or GSp_(2n).
  * Multiplicities count classes at one fixed multiplier. GL/unitary blocks are
  * indexed by irreducible trace polynomials in y=x+mu/x. Self-dual blocks retain
  * the existing exact Sp labels, modulo one common GSp similitude. Profiles,
- * formal parameters and finite-field realization are separate operations.
+ * formal parameters and finite-field realization are separate operations. The
+ * characteristic-two branch has one self-dual eigenvalue and trivial similitude fusion.
  */
 export class SymplecticClassCatalog {
   /** Original paired root datum, including its full character and cocharacter lattices. */
   readonly group: RootDatum;
   /** Original explicit identity Frobenius coset, when supplied. */
   readonly coset?: RootDatumCoset;
+  /** Characteristic branch: 0 for odd characteristic, or 2. */
+  readonly characteristic: 0 | 2;
   /** Half the defining dimension; excludes the central torus dimension in GSp. */
   readonly rank: number;
   /** Defining-weight basis in the caller's lattice, followed by the GSp multiplier. */
@@ -46,14 +49,15 @@ export class SymplecticClassCatalog {
   readonly multiplier: SymbolicElement;
   /** Selected branch; Sp always has square multiplier one. */
   readonly multiplierSquareClass: MultiplierSquareClass;
-  /** Chosen once for every profile: a^2=mu, with a in F_q or F_(q^2) by branch. */
+  /** Chosen once for every profile: a^2=mu; unique in F_q in characteristic two. */
   readonly squareRoot: SymbolicElement;
   readonly #domain: SymplecticCatalogDomain;
 
   /**
    * Certify a split Sp/GSp defining lattice, retaining an explicit identity coset.
    * Default square-root orientation is shared by the whole catalog; changing it
-   * permutes plus/minus profiles without changing class counts.
+   * permutes odd-characteristic plus/minus profiles without changing class counts.
+   * In characteristic two the square root is unique and lies in the base field.
    * @throws RangeError for another lattice, nonidentity Frobenius, invalid branch,
    * a non-base-field multiplier, or a nonsquare Sp multiplier.
    */
@@ -68,9 +72,16 @@ export class SymplecticClassCatalog {
       group = input;
     }
     const frame = symplecticFrame(group, this.coset);
+    const characteristic = options.characteristic ?? 0;
+    if (characteristic !== 0 && characteristic !== 2) {
+      throw new RangeError('Select characteristic branch 0 (odd) or 2');
+    }
     const branch = options.multiplierSquareClass ?? 'square';
     if (branch !== 'square' && branch !== 'nonsquare') {
       throw new RangeError('Select multiplier square class square or nonsquare');
+    }
+    if (characteristic === 2 && branch !== 'square') {
+      throw new RangeError('Every multiplier is square in characteristic two');
     }
     if (!frame.similitude && branch !== 'square') {
       throw new RangeError('Sp has multiplier one');
@@ -80,6 +91,14 @@ export class SymplecticClassCatalog {
       supplied = symbolicElement('mu', { fieldDegree: 1 });
     }
     const multiplier = cycleMultiplier(frame, supplied);
+    if (
+      characteristic === 2 &&
+      multiplier.constraints.some(
+        (constraint) => constraint.kind === 'characteristic-not' && constraint.prime === 2,
+      )
+    ) {
+      throw new RangeError('The multiplier constraints exclude characteristic two');
+    }
     const unit = multiplier.expression.kind === 'constant' && multiplier.expression.value === 1;
     if (unit && branch === 'nonsquare') {
       throw new RangeError('Multiplier one is square');
@@ -97,6 +116,7 @@ export class SymplecticClassCatalog {
       squareRoot = symbolicElement(name, { fieldDegree: degree });
     }
     this.group = group;
+    this.characteristic = characteristic;
     this.rank = group.semisimpleRank;
     this.weightFrame = frame.weights;
     this.multiplier = multiplier;
@@ -105,6 +125,7 @@ export class SymplecticClassCatalog {
     this.#domain = Object.freeze({
       ...extra,
       group,
+      characteristic,
       rank: this.rank,
       weightFrame: frame.weights,
       similitude: frame.similitude,
@@ -141,11 +162,11 @@ export class SymplecticClassCatalog {
 
   /**
    * Exact primitive trace-orbit supply by degree and splitting sign. The result
-   * lies in Q[q] and takes nonnegative integer values at allowed odd fields.
+   * lies in Q[q] and takes nonnegative integer values at compatible finite fields.
    * @throws RangeError for a nonpositive/unsafe degree or sign other than +1/-1.
    */
   orbitCount(degree: number, sign: 1 | -1): RationalLaurentPolynomial {
-    return symplecticOrbitCount(degree, sign, this.multiplierSquareClass);
+    return symplecticOrbitCount(degree, sign, this.multiplierSquareClass, this.characteristic);
   }
 
   /**
@@ -179,8 +200,12 @@ export class SymplecticClassCatalog {
       pool.push(block);
       pools.set(key, pool);
     }
+    let characteristicKind: 'characteristic-not' | 'characteristic-is' = 'characteristic-not';
+    if (this.characteristic === 2) {
+      characteristicKind = 'characteristic-is';
+    }
     const conditions: SymplecticClassExistenceCondition[] = [
-      Object.freeze({ kind: 'characteristic-not', prime: 2 }),
+      Object.freeze({ kind: characteristicKind, prime: 2 }),
       Object.freeze({
         kind: 'multiplier-square-class',
         squareClass: this.multiplierSquareClass,
@@ -229,14 +254,14 @@ export class SymplecticClassCatalog {
   }
 
   /**
-   * Lazily retain every realizable profile at one odd prime-power field size.
-   * Multiplicities are bigint; eigenvalues remain formal. Counts are conditional
-   * on the selected multiplier branch, with constant -1 checked using q mod 4.
-   * @throws RangeError for a non-prime-power/even field or incompatible constant multiplier.
+   * Lazily retain every realizable profile at one compatible prime-power field size.
+   * Multiplicities are bigint; eigenvalues remain formal. Counts use the
+   * selected characteristic and multiplier branch; odd constant -1 uses q mod 4.
+   * @throws RangeError for a non-prime-power, a different characteristic branch, or an incompatible constant multiplier.
    */
   specialize(fieldSize: number | bigint): Iterable<NumericSymplecticClassInfo, void, undefined> {
-    const field = finiteField(fieldSize, 0);
-    if (field.characteristic === 2) {
+    const field = finiteField(fieldSize, this.characteristic);
+    if (this.characteristic === 0 && field.characteristic === 2) {
       throw new RangeError('The symplectic class catalog requires odd characteristic');
     }
     if (this.multiplier.expression.kind === 'constant' && this.multiplier.expression.value === -1) {
@@ -294,7 +319,7 @@ export class SymplecticClassCatalog {
 }
 
 /**
- * Construct the q-free odd-characteristic split Sp/GSp class-side catalog.
+ * Construct the q-free split Sp/GSp class-side catalog in characteristic two or odd characteristic.
  * Use classTypes for lazy primary profiles, classInfo(profile) for one type,
  * and specialize(q) for finite-field multiplicities. Each info.parameter feeds
  * deligneLusztigExpression directly; class existence stays in info.conditions.

@@ -9,7 +9,7 @@ import type {
   SymplecticSemisimpleCycleParameter,
 } from '../symbolic/ConstrainedExpressionTypes.js';
 
-/** Square class of one fixed nonzero base-field multiplier in odd characteristic. */
+/** Square class of one fixed nonzero base-field multiplier; always square in characteristic two. */
 export type MultiplierSquareClass = 'square' | 'nonsquare';
 
 /** One distinct irreducible trace polynomial h(y), with y=x+mu/x. */
@@ -24,11 +24,11 @@ export interface SymplecticPrimaryType {
 
 /** A self-dual root of x^2=mu with its exact rational symplectic unipotent label. */
 export interface SymplecticSelfDualPrimaryType {
-  /** plus/minus use one globally chosen square root; exchanged is its quadratic orbit. */
-  readonly root: 'plus' | 'minus' | 'exchanged';
+  /** plus/minus orient odd square roots; exchanged is their quadratic orbit; unique is the characteristic-two root. */
+  readonly root: 'plus' | 'minus' | 'exchanged' | 'unique';
   /** Half the dimension of each eigenspace; exchanged contributes twice this rank. */
   readonly rank: number;
-  /** Existing odd-characteristic Sp_(2*rank) rational column, over its return field. */
+  /** Existing Sp_(2*rank) rational column in the catalog characteristic, over its return field. */
   readonly unipotentLabel: string;
 }
 
@@ -49,12 +49,12 @@ export interface SymplecticTraceOrbitKey {
 
 /** Domain and finite-pool requirements for a q-free profile. */
 export type SymplecticClassExistenceCondition =
-  | { readonly kind: 'characteristic-not'; readonly prime: 2 }
+  | { readonly kind: 'characteristic-not' | 'characteristic-is'; readonly prime: 2 }
   | {
       readonly kind: 'multiplier-square-class';
       readonly squareClass: MultiplierSquareClass;
       readonly multiplier: SymbolicElement;
-      /** Chosen once for the whole catalog; its sign permutes plus/minus profiles. */
+      /** Chosen once for the whole catalog; unique in characteristic two, oriented by sign otherwise. */
       readonly squareRoot: SymbolicElement;
     }
   | {
@@ -71,7 +71,7 @@ export interface SymplecticSelfDualClassInfo extends SymplecticSelfDualPrimaryTy
   readonly partition: readonly number[];
   readonly geometricClassIndex: number;
   readonly componentRepresentative: number;
-  /** Non-square base-field similitude partner; degree two makes this action trivial. */
+  /** Non-square base-field similitude partner; characteristic two or degree two makes this action trivial. */
   readonly similitudePartner: string;
 }
 
@@ -93,7 +93,7 @@ export interface SymplecticClassInfo {
   readonly selfDualUnipotentOrbit?: SymbolicSelfDualUnipotentOrbit;
 }
 
-/** A realizable profile at one odd prime-power size, still with formal eigenvalue parameters. */
+/** A realizable profile at one compatible prime-power size, still with formal eigenvalue parameters. */
 export interface NumericSymplecticClassInfo extends Omit<SymplecticClassInfo, 'classMultiplicity'> {
   readonly fieldSize: bigint;
   readonly classMultiplicity: bigint;
@@ -101,7 +101,9 @@ export interface NumericSymplecticClassInfo extends Omit<SymplecticClassInfo, 'c
 
 /** Options select one fixed-multiplier branch, rather than summing over all GSp multipliers. */
 export interface SymplecticClassCatalogOptions {
-  /** Defaults to square; Sp requires square because its multiplier is one. */
+  /** Defaults to 0, the odd-characteristic branch; 2 selects characteristic two. */
+  readonly characteristic?: 0 | 2;
+  /** Defaults to square; Sp and characteristic two require square. */
   readonly multiplierSquareClass?: MultiplierSquareClass;
   /** Defaults to 1 in Sp and a formal base-field variable mu in GSp. */
   readonly multiplier?: SymbolicElement;
@@ -109,6 +111,7 @@ export interface SymplecticClassCatalogOptions {
 
 /** Internal certified domain shared by profile enumeration and parameter construction. */
 export interface SymplecticCatalogDomain {
+  readonly characteristic: 0 | 2;
   readonly group: RootDatum;
   readonly coset?: RootDatumCoset;
   readonly rank: number;
