@@ -15,7 +15,7 @@ import {
   type UnipotentFamily,
   type RootedTypeAClassParameters,
 } from '../UnipotentFamily.js';
-import { familyClassMetadata, familyOrdinaryGreenRow } from '../green/ClassProviders.js';
+import { familyClassMetadata, familyOrdinaryGreenRow, providers } from '../green/ClassProviders.js';
 import { exactICCSeriesData } from '../green/ICCTable.js';
 import type { ExactICCSeriesData, ICCSeriesData } from '../green/ICCTypes.js';
 import { unipotentClasses, type UnipotentClasses } from '../green/UnipotentClasses.js';
@@ -80,7 +80,7 @@ export class ProductUnipotentFamily implements UnipotentFamily {
    * Optional return degrees select factor metadata/ICC at q^d while geometric copies
    * are assembled separately by the cyclic adapter. Default degrees are one. */
   constructor(
-    group: RootDatum,
+    private readonly group: RootDatum,
     characteristic: number,
     coset?: RootDatumCoset,
     factors?: readonly DirectFactor[],
@@ -318,7 +318,11 @@ export class ProductUnipotentFamily implements UnipotentFamily {
     // Its largest hc index therefore need not determine the global mixed radix.
     // Standalone catalog lengths supply the exact indexing without Green or ICC.
     this.almostSeriesLengths ??= Object.freeze(
-      this.decomposition.map((f) => unipotentCharacters(f.input).almostHarishChandraSeries.length),
+      this.decomposition.map(
+        (f, i) =>
+          providers.get(this.factors[i])?.almostSeriesLength ??
+          unipotentCharacters(f.input).almostHarishChandraSeries.length,
+      ),
     );
     const hcLengths = this.almostSeriesLengths;
 
@@ -423,6 +427,7 @@ export class ProductUnipotentFamily implements UnipotentFamily {
     ambient: RootDatum,
   ): readonly number[] | undefined {
     return productClassPermutation(
+      this.group,
       this.factors,
       this.decomposition,
       this.degrees,

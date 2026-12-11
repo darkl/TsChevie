@@ -3,6 +3,7 @@ import { rootRowPermutation } from '../../rootdata/RootActions.js';
 import { directFactorOrbits } from '../../rootdata/DirectFactorOrbits.js';
 import { RootDatum } from '../../rootdata/RootDatum.js';
 import { RootDatumCoset } from '../../rootdata/RootDatumCoset.js';
+import { unipotentCharacters } from '../UnipotentCharacters.js';
 import type { FiniteField } from '../FiniteField.js';
 import type {
   RootedTypeAClassParameters,
@@ -13,6 +14,7 @@ import type {
 } from '../UnipotentFamily.js';
 import {
   familyClassMetadata,
+  familyRationalClassPermutation,
   familyValueProvider,
   familyOrdinaryGreenRow,
   type ScalarPolynomial,
@@ -81,6 +83,21 @@ export class CentralTorusClassFamily implements UnipotentFamily<ScalarPolynomial
       );
     }
     return metadata;
+  }
+
+  /** Product Springer indices use the same quotient catalog as the local systems. */
+  get almostSeriesLength(): number {
+    return unipotentCharacters(this.model.coset ?? this.model.group).almostHarishChandraSeries
+      .length;
+  }
+
+  /** The connected quotient retains the simple-root base and the rational class order. */
+  rationalClassPermutation(
+    rootPermutation: readonly number[],
+    field: FiniteField,
+    ambient: RootDatum,
+  ): readonly number[] | undefined {
+    return familyRationalClassPermutation(this.model, rootPermutation, field, ambient);
   }
 
   /** Count rational classes with the original geometric indexing. */

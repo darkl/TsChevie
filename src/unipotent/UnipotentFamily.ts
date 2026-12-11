@@ -206,6 +206,8 @@ export interface UnipotentFamily<P = ValuePolynomial> {
   readonly typeAClassParameters?: RootedTypeAClassParameters | undefined;
   readonly geometricClasses: readonly UnipotentClass[];
   readonly classMetadata?: UnipotentClassMetadata;
+  /** Almost-series radix for product Springer indices when classes use a quotient model. */
+  readonly almostSeriesLength?: number;
   /** Field-aware class and Springer metadata preserving full geometric component indices and family-specific descent. */
   classMetadataAt?(field: FiniteField): UnipotentClassMetadata;
   /**

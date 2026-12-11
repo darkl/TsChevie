@@ -14,6 +14,7 @@ import type { ExactICCSeriesData, ICCSeriesData } from '../green/ICCTypes.js';
 import { factorOrbitGreenRows, ordinaryProductGreenRow } from './FactorOrbitGreen.js';
 import { FactorOrbitGeometry } from './FactorOrbitGeometry.js';
 import { factorOrbitField } from './FactorOrbitSubstitution.js';
+import { returnClassAction } from './ProductClassActions.js';
 import { ProductUnipotentFamily } from './ProductFamily.js';
 import { productColumns, type Pairs } from './ProductColumns.js';
 import { ProductValues } from './ProductValues.js';
@@ -181,7 +182,7 @@ export class FactorOrbitUnipotentFamily implements UnipotentFamily {
   }
 
   /**
-   * Descend a component fixing each orbit representative as a factor.
+   * Descend a component preserving each orbit, including rotations inside it.
    * Commutation with Frobenius determines its action on all other copies.
    * Inflation in metadata() changes supports and names but preserves the
    * reduced rational column order, so the returned permutation acts directly.
@@ -191,12 +192,18 @@ export class FactorOrbitUnipotentFamily implements UnipotentFamily {
     field: FiniteField,
     ambient: RootDatum,
   ): readonly number[] | undefined {
-    const phi = this.coset.phi;
-    if (rootPermutation.some((image, i) => rootPermutation[phi[i]] !== phi[image])) {
+    const returned = returnClassAction(
+      this.geometry.orbits,
+      this.geometry.returned,
+      this.coset,
+      rootPermutation,
+      field,
+    );
+    if (returned === undefined) {
       return undefined;
     }
 
-    return this.reduced.rationalClassPermutation(rootPermutation, field, ambient);
+    return this.reduced.rationalClassPermutation(returned, field, ambient);
   }
 
   /** Fold each ordinary word to its ordered return at q^d, using the existing tensor axis. */

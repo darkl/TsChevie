@@ -37,10 +37,10 @@ for (const [phi, action] of [
     // even though every ordinary row has value 1 on both.
     const table = api.greenTable(classes, { fieldSize: 3, exact: true });
     const q2 = new api.LaurentPolynomial([0, 0, 1]);
-    expect(table.scalar[4][3].equals(q2)).toBe(true);
-    expect(table.scalar[4][4].equals(q2.neg())).toBe(true);
-    expect(table.scalar[1][1].equals(q2.add(1))).toBe(true);
-    expect(table.scalar[1][2].equals(q2.neg().add(1))).toBe(true);
+    expect(table.scalar[4][3].toRationalPolynomial().equals(q2)).toBe(true);
+    expect(table.scalar[4][4].toRationalPolynomial().equals(q2.neg())).toBe(true);
+    expect(table.scalar[1][1].toRationalPolynomial().equals(q2.add(1))).toBe(true);
+    expect(table.scalar[1][2].toRationalPolynomial().equals(q2.neg().add(1))).toBe(true);
   });
 }
 

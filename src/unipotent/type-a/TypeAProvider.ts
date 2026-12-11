@@ -103,13 +103,25 @@ export class TypeAUnipotentFamily extends RationalValueProvider implements Unipo
     Object.freeze(this);
   }
 
-  /** Certify an isometry on a vector lattice presented in a type-A root frame. */
+  /** Descend chain automorphisms on Jordan partitions, or certify an isometry on a vector lattice. */
   rationalClassPermutation(
     rootPermutation: readonly number[],
     field: FiniteField,
     ambient: RootDatum,
   ): readonly number[] | undefined {
-    if (field.characteristic === 2 || this.connectedCenter || !ordinaryOrthogonalAmbient(ambient)) {
+    if (this.connectedCenter) {
+      // Contragredience preserves Jordan sizes. There is one rational label
+      // per partition, also on the unitary form.
+      const chain = this.group.components[0].indices;
+      if (
+        chain.every((r, i) => rootPermutation[r] === r) ||
+        chain.every((r, i) => rootPermutation[r] === chain[chain.length - i - 1])
+      ) {
+        return Object.freeze(this.geometricClasses.map((_, i) => i));
+      }
+      return undefined;
+    }
+    if (field.characteristic === 2 || !ordinaryOrthogonalAmbient(ambient)) {
       return undefined;
     }
 
