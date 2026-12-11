@@ -88,7 +88,7 @@ export function normalizedSymplecticCycle(
   return Object.freeze({ length: cycle.length, sign: cycle.sign, element });
 }
 
-/** Certify primitive, non-self-dual reciprocal orbits and pairwise disjoint blocks, before multiplicity. */
+/** Certify primitive disjoint cycles with no self-dual eigenvalue, before applying multiplicity. */
 export function nonSelfDualCycleConditions(
   cycles: readonly SymplecticRegularCycle[],
   mu: SymbolicElement,

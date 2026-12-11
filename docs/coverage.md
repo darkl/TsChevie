@@ -138,7 +138,7 @@ types in ranks one through three at q=2,3,5, including nonsquare GSp multipliers
 Rank-ten tests verify direct matching with no full Weyl-group enumeration.
 See [regular signed cycles](symbolic-deligne-lusztig.md#regular-symplectic-signed-cycles).
 The [semisimple-cycle extension](symbolic-deligne-lusztig.md#repeated-non-self-dual-symplectic-cycles)
-supports arbitrary multiplicities of non-self-dual reciprocal orbits in the same
+supports arbitrary multiplicities of cycles of non-self-dual eigenvalues in the same
 split Sp/GSp lattices. It groups equal orbits into GL or unitary rational
 centralizer blocks, allocates compatible torus cycles by sign parity and emits
 each point once with its exact signed identity Green degree. Independent

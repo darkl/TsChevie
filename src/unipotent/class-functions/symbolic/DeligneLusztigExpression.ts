@@ -199,7 +199,7 @@ export function deligneLusztigExpression(
  * regular-cycles supports arbitrary rank: positive length-d cycles lie in
  * F_(q^d); negative cycles retain N_(2d/d)=mu. Equal signed class/torus types
  * give coefficient-one Weyl sums, and distinct types give empty intersections.
- * semisimple-cycles adds multiplicities of non-self-dual orbits, merging equal
+ * semisimple-cycles adds multiplicities of non-self-dual eigenvalue cycles, merging equal
  * Frobenius/reciprocal representatives. Their connected-centralizer blocks are
  * GL_m(q^d) for positive cycles and U_m(q^d) for negative cycles; each distinct
  * torus point receives its signed identity Green degree exactly once.

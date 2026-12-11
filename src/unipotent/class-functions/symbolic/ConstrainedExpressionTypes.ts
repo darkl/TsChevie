@@ -101,7 +101,7 @@ export interface SymplecticRegularCycleParameter {
   readonly multiplier?: SymbolicElement;
 }
 
-/** A primitive non-self-dual reciprocal orbit, repeated with a positive multiplicity. */
+/** A primitive reciprocal eigenvalue cycle with a^2 != mu, repeated with positive multiplicity. */
 export interface SymplecticSemisimpleCycle extends SymplecticRegularCycle {
   /** Number of copies of every eigenvalue in this orbit; length*multiplicity contributes to rank. */
   readonly multiplicity: number;
@@ -110,8 +110,8 @@ export interface SymplecticSemisimpleCycle extends SymplecticRegularCycle {
 /**
  * Semisimple classes with GL or unitary connected-centralizer blocks in split Sp/GSp.
  * Equal Frobenius/reciprocal orbits are merged, adding their multiplicities.
- * The element domains and separate class conditions certify primitive, disjoint,
- * non-self-dual orbits. Unipotence in the centralizer is the identity.
+ * Domains and class conditions certify primitive, disjoint cycles whose
+ * eigenvalues satisfy x^2 != mu. Unipotence in the centralizer is the identity.
  */
 export interface SymplecticSemisimpleCycleParameter {
   readonly kind: 'symplectic';

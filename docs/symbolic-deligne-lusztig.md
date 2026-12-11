@@ -250,7 +250,9 @@ unipotence and nonidentity ambient Frobenius remain separate gaps.
 semisimple eigenvalues in split Sp₂ₙ and GSp₂ₙ. Each cycle has the same
 `length`, `sign` and `element` domain as a regular cycle, together with a
 positive integer `multiplicity`. The rank is `sum(length * multiplicity)`.
-Unipotence in the connected centralizer is the identity.
+Unipotence in the connected centralizer is the identity. Here non-self-dual
+means x²≠μ for each eigenvalue; a negative Frobenius orbit still contains its
+reciprocal partner.
 
 Equal reciprocal Frobenius orbits merge by adding multiplicities. This includes
 supplying a, F(a), or μ/a as different representatives of the same orbit. The
@@ -259,7 +261,7 @@ domains retain every original field and norm assumption. Independent named
 orbits have separate disjointness conditions; choosing coincident values later
 raises `RangeError` at specialization.
 
-For a primitive orbit of length d and multiplicity m:
+For a signed cycle with `length:d` and multiplicity m:
 
 | Orbit    | Rational centralizer block | Compatible torus cycle of length L=d·k |
 | -------- | -------------------------- | -------------------------------------- |
