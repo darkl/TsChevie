@@ -11,9 +11,10 @@ npm run check:fast
 This builds the package, strictly type-checks tests, fixture helpers and tooling without
 emitting JavaScript, audits source and declaration types, runs fast unit
 tests, compares representative complete exact matrices, installs the package
-in a separate consumer, and executes the README and guide examples. CI runs
-this command on Node 26.14.0 with a fifteen-minute fast-job deadline. Routine tests use committed oracle fixtures;
-Julia is used by the explicit fixture-generation scripts.
+in a separate consumer, and executes the README and guide examples. Hosted CI runs
+these same stages concurrently on Node 26.14.0; the local command remains serial.
+Routine tests use committed oracle fixtures; Julia is used by the explicit
+fixture-generation scripts.
 
 ## Packed browser check
 
@@ -51,9 +52,26 @@ git push origin HEAD:refs/heads/codex/ready-$(git rev-parse HEAD)-temp
 ```
 
 This uses repository push permission. The ready ref names the full commit SHA,
-and GitHub runs the same `npm run check:fast` against that exact commit. Verify
-the run's SHA and successful fast job before updating main. A pull request from
-a draft branch runs the normal PR checks as well.
+and GitHub runs every fast stage against that exact commit. Verify the run's
+SHA and successful `fast` gate before updating main. A pull request from a draft
+branch runs the normal PR checks as well.
+
+The hosted lanes run on separate runners with independent builds:
+
+| Job              | Checks                                                                                                           |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `fast_checks`    | Formatting, build, strict test/tooling types, source and declaration quality                                     |
+| `fast_unit`      | Build and the complete fast Vitest selection                                                                     |
+| `fast_installed` | Build, fresh package installation, exports/declarations, every fast fixture batch and all documentation examples |
+
+The required `fast` job waits for all three lanes and accepts only explicit
+success from each. Failure, cancellation, a skipped lane or a missing result
+fails the gate. Vitest and installed-package comparisons run concurrently;
+fixtures and their exact coefficient assertions stay unchanged. Each computation
+lane retains its fifteen-minute deadline. The static lane has five minutes and
+the final gate has two. `test/fast-ci-gate.test.ts` exercises success and every
+non-success lane state through the actual gate program, and checks that the
+workflow preserves the local fast stage list and dependency wiring.
 
 The push filters retain ordinary branches, exclude draft refs, and then
 include `codex/ready-*-temp` explicitly. Their order follows GitHub's

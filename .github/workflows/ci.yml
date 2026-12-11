@@ -19,7 +19,22 @@ on:
 permissions:
   contents: read
 jobs:
-  fast:
+  fast_checks:
+    timeout-minutes: 5
+    if: github.event_name != 'workflow_dispatch' || inputs.suite == 'fast'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run format:check
+      - run: npm run build
+      - run: npm run check:types
+      - run: npm run test:quality
+  fast_unit:
     timeout-minutes: 15
     if: github.event_name != 'workflow_dispatch' || inputs.suite == 'fast'
     runs-on: ubuntu-latest
@@ -30,7 +45,39 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: npm run check:fast
+      - run: npm run build
+      - run: npm run test:fast
+  fast_installed:
+    timeout-minutes: 15
+    if: github.event_name != 'workflow_dispatch' || inputs.suite == 'fast'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm run test:installed:fast
+  fast:
+    timeout-minutes: 2
+    needs: [fast_checks, fast_unit, fast_installed]
+    # Run after failed or skipped lanes so the required fast check cannot pass silently.
+    if: >-
+      ${{ always() &&
+          (github.event_name != 'workflow_dispatch' || inputs.suite == 'fast') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: node scripts/fast-ci-gate.ts
+        env:
+          FAST_CHECKS_RESULT: ${{ needs.fast_checks.result }}
+          FAST_UNIT_RESULT: ${{ needs.fast_unit.result }}
+          FAST_INSTALLED_RESULT: ${{ needs.fast_installed.result }}
   exhaustive_gate:
     timeout-minutes: 2
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !github.event.deleted
