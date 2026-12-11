@@ -502,7 +502,7 @@ console.log(JSON.stringify(formula.selfDualUnipotentOrbit?.representatives));
 ```
 
 ```text
-3*q + 1; 3*q + 1; 3*q + 1
+3q + 1; 3q + 1; 3q + 1
 [["22(11)","2(11)"],["22(11)","2(2)"]]
 ```
 
