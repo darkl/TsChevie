@@ -44,11 +44,33 @@ for (const [phi, action] of [
   });
 }
 
+it('retains both regular labels when the return itself exchanges the two rulings', () => {
+  const H = api.rootdatum('so', 4);
+  const W = H.product(H);
+  const ambient = api.rootdatum('so', 9);
+  // Interchanging the starting block moves the single reversal to the other leg.
+  for (const phi of [
+    [2, 3, 1, 0],
+    [3, 2, 0, 1],
+  ]) {
+    const classes = api.unipotentClasses(api.spets(W, phi), 3);
+    expect(classes.rationalClassNamesAt(3)).toEqual(['11,11,11,11', '2,2,2,2(11)', '2,2,2,2(2)']);
+    const returned = familyRationalClassPermutation(classes, phi, field, ambient);
+    expect(returned).toEqual([0, 1, 2]);
+    const table = api.greenTable(classes, { fieldSize: 3, exact: true });
+    const q2 = new api.LaurentPolynomial([0, 0, 1]);
+    expect(table.scalar[0][0].toRationalPolynomial().equals(q2.mul(q2).add(1))).toBe(true);
+    expect(table.scalar[2][returned![1]].toRationalPolynomial().equals(q2)).toBe(true);
+    expect(table.scalar[2][returned![2]].toRationalPolynomial().equals(q2.neg())).toBe(true);
+  }
+});
+
 it('returns a rotation through the full length of a three-copy orbit', () => {
   const H = api.rootdatum('so', 4);
   const W = H.product(H).product(H);
   const classes = api.unipotentClasses(api.spets(W, [2, 3, 4, 5, 0, 1]), 3);
-  const ambient = api.rootdatum('so', 12);
+  // A reflection on the perpendicular line balances three fork swaps.
+  const ambient = api.rootdatum('so', 13);
   expect(familyRationalClassPermutation(classes, [5, 4, 1, 0, 3, 2], field, ambient)).toEqual([
     0, 2, 1, 3, 4,
   ]);
@@ -61,6 +83,22 @@ it('does not identify distinct Frobenius cycles or assume diagonal actions are t
   expect(
     familyRationalClassPermutation(classes, [4, 5, 6, 7, 0, 1, 2, 3], field, W),
   ).toBeUndefined();
+
+  const so = api.rootdatum('so', 4);
+  const orthogonal = api.unipotentClasses(api.spets(so.product(so), swap), 3);
+  // Moving one A1 of each SO4 breaks both integral lattice blocks.
+  expect(
+    familyRationalClassPermutation(orthogonal, [2, 1, 0, 3], field, api.rootdatum('so', 8)),
+  ).toBeUndefined();
+  // A projective ambient lattice cannot certify the natural isometry.
+  expect(
+    familyRationalClassPermutation(orthogonal, swap, field, api.rootdatum('pso', 8)),
+  ).toBeUndefined();
+
+  // An SO factor in the last two coordinates cannot certify the paired
+  // roots of the first block, even with the right total ambient rank.
+  const unrelated = api.rootdatum('pso', 4).product(api.rootdatum('so', 5));
+  expect(familyRationalClassPermutation(orthogonal, swap, field, unrelated)).toBeUndefined();
 
   const sl = api.rootdatum('sl', 3);
   const pair = sl.product(sl);

@@ -4302,3 +4302,15 @@ leaving 4×3×4² = 192 matching points. Each point is checked at both GL₂(F�
 unipotent labels, with coefficients kept symbolic in q. The SO₁₀, SO₁₂
 and SO₁₄ controls retain the seven separate six-space labels on each
 rational branch.
+
+`verify-orthogonal-cycle-transport.ts` uses both choices of starting triple
+in PSO₁₂ over F₃. A primitive eighth root a gives triples at a and a³,
+together with their duals. Negation takes a to (a³)⁻¹. The three positive
+two-cycles have 4³ choices of starting eigenvalues, paired by simultaneous
+negation in the projective quotient. Each of the 32 points gives a split
+torus on the GL₃ return over Q=q². A transvection fixes Q+1 flags through
+its image and one through each of Q other lines in its kernel. The SO₅
+factor contributes 1 on either regular SO₄ label, giving 4(1+2q²) per
+point after the four component transports. Source and installed tests
+check every term before specializing at q=3. Separate normalizer checks
+distinguish the two regular labels by opposite cuspidal values ±q².

@@ -1076,6 +1076,9 @@ D₄×SO₃ product verify this action. The same odd-block and very-even rules
 cover SO₁₂ and vector lattices in A₃ frames. The
 [simultaneous SO₄×SO₄ action](mixed-classes.md#simultaneous-orthogonal-transport)
 retains both relative orientations even alongside a GL₂(q²) factor.
+[Transport around a Frobenius cycle](mixed-classes.md#rotations-within-a-frobenius-cycle)
+keeps the two regular SO₄ labels distinct in SO₅×PSO₁₂ while a projective
+component exchanges the two A₂ factors.
 Generic eigenvalue-chart inference and validity over other
 field branches are separate from this supplied-certificate operation. See the
 [workflow and example](symbolic-deligne-lusztig.md#component-transport-contribution-expressions).

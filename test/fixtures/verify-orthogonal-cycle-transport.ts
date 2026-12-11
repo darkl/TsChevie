@@ -56,6 +56,23 @@ export function verifyOrthogonalCycleTransport(api: FixtureAPI): void {
     assert.equal(mixed.unipotentClasses.group.simpleroots[1][order[3]], 1);
     assert.equal(mixed.connectedClasses.length, 5 * 3);
     assert.equal(mixed.classes.length, 4 * 3);
+    // In the connected basis, roots 1,2 and 3,4 form the two A2 chains.
+    // Check the actual component on X, independently of its enumeration index.
+    const roots = mixed.unipotentClasses.group.simpleroots;
+    assert.deepEqual(mixed.connectedCentralizer.phi.slice(0, 6), [0, 3, 4, 1, 2, 5]);
+    const dualSwap = mixed.componentActions.find(({ representative }) => {
+      const matrix = representative.matrix;
+      return [0, 4, 3, 2, 1, 5].every((image, i) =>
+        roots[image].every(
+          (entry, j) => roots[i].reduce((sum, x, k) => sum + x * matrix[k][j], 0) === entry,
+        ),
+      );
+    });
+    assert(dualSwap);
+    assert.deepEqual(
+      dualSwap.permutation,
+      mixed.connectedClasses.map((r) => r.index),
+    );
     // In GL3(Q), Q=q^2, a transvection fixes Q+1 flags through its image
     // line and one flag through each of the Q other lines in its kernel.
     // The SO4 ordinary Green function is 1 on either regular label.

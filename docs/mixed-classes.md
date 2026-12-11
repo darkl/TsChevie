@@ -223,13 +223,33 @@ The other embedding, word `[0, 3]`, interchanges the two coefficients.
 Both tori miss the nonsplit class. On the split class a character can also
 cancel the two distinct point contributions after evaluation.
 
-For an independent length-d Frobenius orbit, a commuting component that
-preserves the representative factor acts on its rational labels over q^d.
-The product uses this same component on all factors. For example, adjoining
-a GL₂(q²) return in SO₁₆ doubles the number of mixed labels. Its split
-return torus multiplies each coefficient above by 1+q² at the identity
-and by 1 at a regular unipotent. Components moving the chosen return factor
-need a separate certificate, such as the rooted type-A tuple action.
+Adjoining a GL₂(q²) return in SO₁₆ doubles the number of mixed labels. Its
+split return torus multiplies each coefficient above by 1+q² at the identity
+and by 1 at a regular unipotent.
+
+## Rotations within a Frobenius cycle
+
+Choose a factor B in a length-d cycle of independent factors. Write φ for
+the pullback of Frobenius on the simple roots. The rational labels on B
+belong to its return group over q^d. When a commuting component σ sends B
+to φ^k(B), the remaining d−k steps bring the image back to B. For k > 0
+the resulting root action is `φ^(d−k) σ` restricted to B. For k = 0 use σ
+directly. One extra turn acts by return Frobenius and fixes the rational
+tuple. Starting at φ^j(B) conjugates the calculation by φ^j.
+
+The field power preserves Jordan partitions in connected-center type A.
+For ordinary orthogonal isometries in odd characteristic it preserves the
+square class of each form on an odd Jordan multiplicity space. The returned
+graph action determines the orientation of a very-even class. Each ambient
+isometry certificate comes from the integral factor containing the paired
+roots. Actions between distinct cycles and field actions on other component
+labels require a separate certificate.
+
+For example, in SO₅×PSO₁₂ over F₃ a projective component exchanges two
+A₂ factors and dualizes them. The returned GL₃ partition stays fixed.
+For partition (2,1) and either regular rational label in the SO₄
+eigenspace, all four transports contribute 1+2q² each at every matching
+point. The two rational labels remain distinct.
 
 ## Embedded orthogonal D frames
 
