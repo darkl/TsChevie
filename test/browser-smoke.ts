@@ -1,0 +1,99 @@
+import * as library from 'tschevie';
+import { Coxeter } from 'tschevie/coxeter';
+import { rootdatum } from 'tschevie/rootdata';
+import { unipotentCharacters, deligneLusztigExpression } from 'tschevie/unipotent';
+import {
+  HeckeAlgebra,
+  heckeCharacterTable,
+  MultivariateLaurentPolynomial as P,
+} from 'tschevie/hecke';
+
+/** Successful native-browser checks, returned to the disposable local runner. */
+export interface BrowserSmokeResult {
+  readonly checks: readonly string[];
+}
+
+/** Import every packed entry point and compute exact values without Node globals or shims. */
+export function runBrowserSmoke(): BrowserSmokeResult {
+  const checks: string[] = [];
+  const check = (condition: boolean, label: string): void => {
+    if (!condition) {
+      throw new Error(label);
+    }
+    checks.push(label);
+  };
+  check(
+    !Reflect.has(globalThis, 'process') && !Reflect.has(globalThis, 'Buffer'),
+    'native browser globals',
+  );
+  check(
+    library.Coxeter === Coxeter &&
+      library.rootdatum === rootdatum &&
+      library.unipotentCharacters === unipotentCharacters &&
+      library.HeckeAlgebra === HeckeAlgebra,
+    'five public ESM entry points',
+  );
+  check(new Coxeter('A', 2).order === 6, 'Coxeter order');
+  check(
+    unipotentCharacters(rootdatum('gl', 3))
+      .characters.map((character) => character.degree.toString())
+      .join('; ') === 'q^3; q^2 + q; 1',
+    'exact unipotent degrees',
+  );
+  const H = new HeckeAlgebra(new Coxeter('B', 2), [
+    [P.variable('Q'), -1],
+    [P.variable('q'), -1],
+  ]);
+  check(H.T([0, 0]).coefficient([]).toString() === 'Q', 'unequal-parameter quadratic relation');
+  check(heckeCharacterTable(H).value(1, 2).toString() === '-2*Q*q', 'exact Hecke character');
+
+  const a = library.symbolicElement('a', { fieldDegree: 1 });
+  const b = library.symbolicElement('b', {
+    fieldDegree: 4,
+    norm: library.symbolicConstant(1),
+    normToDegree: 2,
+  });
+  const regular = deligneLusztigExpression(rootdatum('sp', 6), [2, 1, 0, 1], {
+    kind: 'symplectic',
+    stratum: 'regular-cycles',
+    cycles: [
+      { length: 1, sign: 1, element: a },
+      { length: 2, sign: -1, element: b },
+    ],
+  });
+  check(
+    regular.terms.length === 8 &&
+      regular.conditions.length === 9 &&
+      regular.terms.every((term) => term.coefficient.toString() === '1'),
+    'rank-three symbolic signed cycles',
+  );
+  check(
+    regular.coordinates[1].constraints.some(
+      (constraint) => constraint.kind === 'norm' && constraint.toDegree === 2,
+    ),
+    'intermediate norm target',
+  );
+  const repeated = deligneLusztigExpression(rootdatum('sp', 4), [0, 1, 0], {
+    kind: 'symplectic',
+    stratum: 'quadratic',
+    element: library.symbolicElement('z', {
+      fieldDegree: 2,
+      norm: library.symbolicConstant(1),
+    }),
+  });
+  check(
+    repeated.terms.map((term) => term.coefficient.toString()).join('; ') === 'q + 1; q + 1',
+    'rank-one centralizer Green coefficients',
+  );
+  check(
+    repeated
+      .specialize({
+        fieldSize: 5,
+        eigenvalues: { z: new library.Rational(1, 6) },
+        character: [1],
+      })
+      .value.toString() === '6',
+    'exact cyclotomic specialization',
+  );
+  return { checks };
+}

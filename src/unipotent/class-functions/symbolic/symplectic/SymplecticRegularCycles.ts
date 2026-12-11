@@ -15,9 +15,10 @@ import {
   expressionPower,
   immutableElement,
 } from '../SymbolicElementArithmetic.js';
-import { symbolicConstant, symbolicElement, symbolicFrobenius } from '../SymbolicElements.js';
+import { symbolicConstant, symbolicFrobenius } from '../SymbolicElements.js';
 import type { SymbolicClassCondition, SymbolicElement } from '../SymbolicElementTypes.js';
 import type { SymplecticFrame } from './SymplecticFrame.js';
+import { symbolicCycleElement } from './SymplecticCharts.js';
 import { regularSignedCycleMatches, torusSignedCycles } from './SignedCycleMatching.js';
 
 /** Resolved split datum and actual embedded torus, shared with the C2 provider. */
@@ -108,8 +109,8 @@ function normalizedCycles(
 /**
  * Construct the regular Sp_(2n)/GSp_(2n) Weyl sum in cycle coordinates.
  * Torus cycles are ordered by their first defining-weight position. Each uses
- * that weight and one extension-field coordinate; GSp appends mu. Class regularity remains separate from the
- * containing fields and prescribed norms. Distinct signed types give an empty
+ * that weight and one extension-field coordinate; GSp appends mu. Class regularity
+ * remains separate from the containing fields and prescribed norms. Distinct signed types give an empty
  * intersection. Equal types are matched directly, with coefficient one at
  * every point because a regular connected centralizer is a torus.
  * @throws RangeError for incompatible fields, norms, rank, multiplier or term budget.
@@ -149,14 +150,7 @@ export function regularSymplecticCycleData(
   };
   const coordinates = target.map((cycle, index) => {
     const name = coordinateName(index);
-    if (cycle.sign === 1) {
-      return symbolicElement(name, { fieldDegree: cycle.length });
-    }
-    return symbolicElement(name, {
-      fieldDegree: 2 * cycle.length,
-      norm: mu,
-      normToDegree: cycle.length,
-    });
+    return symbolicCycleElement(name, cycle.length, cycle.sign, mu);
   });
   if (frame.similitude) {
     weights.push(frame.weights[rank]);

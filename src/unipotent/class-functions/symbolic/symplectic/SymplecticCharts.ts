@@ -24,7 +24,7 @@ export interface SymplecticChart {
  * has coordinates in F_(q^(2d)) with N_(2d/d)=mu. Keep d as the norm target,
  * including when mu belongs to F_q. The shared element factory validates degrees.
  */
-function cycleElement(
+export function symbolicCycleElement(
   name: string,
   length: number,
   sign: 1 | -1,
@@ -47,8 +47,8 @@ export function symplecticChart(frame: SymplecticFrame, F: Matrix): SymplecticCh
   const action = multiply(multiply(frame.weights, F), integerInverse(frame.weights));
   const size = frame.weights.length;
   const unit = symbolicConstant(1);
-  const x = cycleElement('x', 1, 1, unit);
-  const y = cycleElement('y', 1, 1, unit);
+  const x = symbolicCycleElement('x', 1, 1, unit);
+  const y = symbolicCycleElement('y', 1, 1, unit);
   let mu = unit;
   if (frame.similitude) {
     mu = symbolicElement('m', { fieldDegree: 1 });
@@ -66,7 +66,7 @@ export function symplecticChart(frame: SymplecticFrame, F: Matrix): SymplecticCh
   } else if (action[0][0] === -1 && action[1][1] === -1) {
     kind = 'double-negative';
     rows = identity(size);
-    coordinates = [cycleElement('x', 1, -1, mu), cycleElement('y', 1, -1, mu)];
+    coordinates = [symbolicCycleElement('x', 1, -1, mu), symbolicCycleElement('y', 1, -1, mu)];
     if (frame.similitude) {
       coordinates = [...coordinates, mu];
     }
@@ -82,19 +82,19 @@ export function symplecticChart(frame: SymplecticFrame, F: Matrix): SymplecticCh
     const last = Array<number>(size).fill(0);
     last[other] = 1;
     rows = [first, last];
-    coordinates = [x, cycleElement('z', 1, -1, unit)];
+    coordinates = [x, symbolicCycleElement('z', 1, -1, unit)];
     if (frame.similitude) {
       const second = first.map((value) => -value);
       second[2] = 1;
       rows = [first, second, last];
-      coordinates = [x, y, cycleElement('z', 1, -1, elementProduct([x, y]))];
+      coordinates = [x, y, symbolicCycleElement('z', 1, -1, elementProduct([x, y]))];
     }
   } else if (action[0][1] * action[1][0] === 1) {
     kind = 'quadratic';
     const first = Array<number>(size).fill(0);
     first[0] = 1;
     rows = [first];
-    coordinates = [cycleElement('z', 2, 1, mu)];
+    coordinates = [symbolicCycleElement('z', 2, 1, mu)];
     if (frame.similitude) {
       rows = [first, [0, 0, 1]];
       coordinates = [coordinates[0], mu];
@@ -104,7 +104,7 @@ export function symplecticChart(frame: SymplecticFrame, F: Matrix): SymplecticCh
     const first = Array<number>(size).fill(0);
     first[0] = 1;
     rows = [first];
-    coordinates = [cycleElement('z', 2, -1, mu)];
+    coordinates = [symbolicCycleElement('z', 2, -1, mu)];
     if (frame.similitude) {
       rows = [first, [0, 0, 1]];
       coordinates = [coordinates[0], mu];

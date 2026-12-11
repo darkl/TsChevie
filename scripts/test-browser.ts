@@ -1,0 +1,130 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { join, resolve, sep } from 'node:path';
+import ts from 'typescript';
+import { isJsonObject, parseJson } from '../test/fixtures/JsonValues.ts';
+import { readPackageManifest } from './PackageManifest.ts';
+import { repository, withInstalledPackage } from './package-consumer.ts';
+
+/** Serve a fresh package to native Chromium, with an import map and no bundler or Node shims. */
+async function verifyBrowser(consumer: string): Promise<void> {
+  const installed = join(consumer, 'node_modules/tschevie');
+  const manifest = readPackageManifest(installed);
+  const imports = Object.fromEntries(
+    Object.entries(manifest.exports).map(([subpath, entry]) => {
+      assert(entry.import !== undefined);
+      let name = 'tschevie';
+      if (subpath !== '.') {
+        name += subpath.slice(1);
+      }
+      return [name, '/package/' + entry.import.slice(2)];
+    }),
+  );
+  const source = await readFile(join(repository, 'test/browser-smoke.ts'), 'utf8');
+  const smoke = ts.transpileModule(source, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 },
+  }).outputText;
+  const html = `<!doctype html><meta charset="utf-8">
+<script type="importmap">${JSON.stringify({ imports })}</script>
+<script type="module">
+try {
+  const { runBrowserSmoke } = await import('/smoke.js');
+  const { checks } = runBrowserSmoke();
+  await fetch('/result', {method:'POST', body:JSON.stringify({ok:true, checks})});
+} catch (error) {
+  await fetch('/result', {method:'POST', body:JSON.stringify({ok:false, error:String(error)})});
+}
+</script>`;
+  let report: (body: string) => void = () => {};
+  const result = new Promise<string>((resolveResult) => {
+    report = resolveResult;
+  });
+  const serve = async (request: IncomingMessage, response: ServerResponse): Promise<void> => {
+    if (request.method === 'POST' && request.url === '/result') {
+      let body = '';
+      request.setEncoding('utf8');
+      request.on('data', (chunk: string) => {
+        body += chunk;
+      });
+      request.on('end', () => {
+        response.end('received');
+        report(body);
+      });
+      return;
+    }
+    if (request.url === '/') {
+      response.setHeader('Content-Type', 'text/html');
+      response.end(html);
+      return;
+    }
+    response.setHeader('Content-Type', 'text/javascript');
+    if (request.url === '/smoke.js') {
+      response.end(smoke);
+      return;
+    }
+    const url = new URL(request.url ?? '/', 'http://127.0.0.1');
+    const file = resolve(
+      installed,
+      '.' + decodeURIComponent(url.pathname.slice('/package'.length)),
+    );
+    if (
+      !url.pathname.startsWith('/package/dist/') ||
+      !file.startsWith(installed + sep) ||
+      !file.endsWith('.js')
+    ) {
+      response.writeHead(404).end();
+      return;
+    }
+    response.end(await readFile(file));
+  };
+  const server = createServer((request, response) => {
+    void serve(request, response).catch((error: unknown) => {
+      response.writeHead(500).end(String(error));
+    });
+  });
+  await new Promise<void>((resolveListen, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolveListen);
+  });
+  const address = server.address();
+  assert(address !== null && typeof address !== 'string');
+  const args = [
+    '--headless',
+    '--disable-gpu',
+    '--no-first-run',
+    '--no-default-browser-check',
+    '--user-data-dir=' + join(consumer, 'browser-profile'),
+  ];
+  if (process.env.BROWSER_NO_SANDBOX === '1') {
+    args.push('--no-sandbox');
+  }
+  args.push(`http://127.0.0.1:${address.port}/`);
+  const browser = spawn(process.env.BROWSER_BIN ?? 'chromium', args, {
+    stdio: ['ignore', 'ignore', 'pipe'],
+  });
+  let stderr = '';
+  browser.stderr.on('data', (chunk: Buffer) => {
+    stderr = (stderr + chunk.toString()).slice(-4000);
+  });
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const stopped = new Promise<never>((_resolve, reject) => {
+    browser.on('error', reject);
+    browser.on('exit', (code) => reject(new Error(`Chromium exited with code ${code}: ${stderr}`)));
+    timer = setTimeout(() => reject(new Error('Browser smoke timed out: ' + stderr)), 60_000);
+  });
+  try {
+    const output = parseJson(await Promise.race([result, stopped]));
+    assert(isJsonObject(output));
+    assert.equal(output.ok, true, String(output.error));
+    assert(Array.isArray(output.checks) && output.checks.length === 10);
+    console.log('Packed native-browser checks passed: ' + output.checks.join(', '));
+  } finally {
+    clearTimeout(timer);
+    browser.kill();
+    await new Promise<void>((resolveClose) => server.close(() => resolveClose()));
+  }
+}
+
+await withInstalledPackage(verifyBrowser);

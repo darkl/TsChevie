@@ -37,9 +37,10 @@ export interface DeligneLusztigExpressionTerm {
   /** Integer polynomial in the ambient field-size variable q. */
   readonly coefficient: LaurentPolynomial;
   /**
-   * theta evaluated at one coordinate per ordered rational-torus cycle.
-   * A degree-d eigenvalue in a length-l coordinate uses F_(q^d) -> F_(q^l).
-   * Coordinate order is DeligneLusztigExpression.torusCycles.
+   * theta evaluated in the expression's ordered torus chart. GL uses one
+   * coordinate per torusCycles entry, with F_(q^d) -> F_(q^l) when d divides l.
+   * Constrained expressions use coordinates and coordinateWeights, including
+   * the GSp multiplier and any coupled norm relation in that chart.
    */
   readonly theta: {
     readonly kind: 'theta';
@@ -54,7 +55,8 @@ export interface DeligneLusztigExpressionSpecialization {
   /** Multiplicative eigenvalues as phases r in Q/Z, representing exp(2*pi*i*r). */
   readonly eigenvalues: Readonly<Record<string, Rational | number | bigint>>;
   /**
-   * Integral character exponent on each torus-cycle coordinate; defaults to zero.
+   * Integral exponent on each ordered theta coordinate; omission means zero.
+   * GL uses torusCycles; constrained expressions use coordinateWeights.
    * A character pulled back along Norm_(l/1) has exponent 1+q+...+q^(l-1).
    */
   readonly character?: readonly (number | bigint)[];

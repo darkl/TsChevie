@@ -82,6 +82,8 @@ export async function withInstalledPackage(
       'docs/products.md',
       'docs/harish-chandra.md',
       'docs/deligne-lusztig.md',
+      'docs/symbolic-deligne-lusztig.md',
+      'docs/symbolic-symplectic.md',
       'docs/hecke.md',
       'docs/hecke-f4.md',
       'docs/hecke-schur.md',
@@ -99,7 +101,7 @@ export async function withInstalledPackage(
     }
     assert(
       pack.files.every((x) =>
-        /^(dist\/|src\/|LICENSES\/|docs\/(coverage|provenance|green-values|root-data|mixed-classes|torus-intersection|green-algorithm|unipotent-data|unipotent-characters|icc|products|harish-chandra|deligne-lusztig|hecke|hecke-f4|hecke-schur|source-layout|oracles|testing|even-twisted-d-normalization)\.md$|package\.json$|README\.md$|LICENSE$|NOTICE$)/.test(
+        /^(dist\/|src\/|LICENSES\/|docs\/(coverage|provenance|green-values|root-data|mixed-classes|torus-intersection|green-algorithm|unipotent-data|unipotent-characters|icc|products|harish-chandra|deligne-lusztig|symbolic-deligne-lusztig|symbolic-symplectic|hecke|hecke-f4|hecke-schur|source-layout|oracles|testing|even-twisted-d-normalization)\.md$|package\.json$|README\.md$|LICENSE$|NOTICE$)/.test(
           x.path,
         ),
       ),

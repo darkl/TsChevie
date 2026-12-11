@@ -195,30 +195,21 @@ export function deligneLusztigExpression(
 ): SelfDualDeligneLusztigExpression;
 
 /**
- * Construct a q-free symplectic formula from constrained elements and an embedded torus.
- * regular-cycles supports split Sp_(2n)/GSp_(2n) in arbitrary rank. A positive
- * length-d representative lies in F_(q^d); a negative one has prescribed
- * N_(2d/d)=mu. Each theta coordinate uses the first defining weight on one
- * torus cycle, ordered by defining-weight position and followed by mu in GSp.
- * Equal signed types give the exact
- * coefficient-one Weyl sum; distinct types give an empty intersection.
- * The remaining named strata retain their established rank-two charts.
- * Field/norm declarations stay in elements; class regularity stays in conditions.
- * Theta arguments refer to coordinateWeights in the caller's original lattice.
- * Quartic data with N_(4/2)(a)=mu support the regular orbit, scalar a^2=mu,
- * F(a)=a, and the odd outside-field branch F(a)=-a. Scalar unipotent labels
- * reuse the ambient Green provider; exchanged factors select identity or regular unipotence.
- * regular-norm supplies two disjoint quadratic norm pairs. The existing quadratic
- * prescribed-norm parameter represents a repeated pair on either signed torus.
- * fixed-norm supplies a quadratic norm element and a self-dual base-field eigenvalue;
- * its class conditions retain b^2=mu and a^2!=mu, with identity or regular A1 unipotence.
- * regular-split-norm takes ordered representatives in F_q and a quadratic field
- * with prescribed norm mu; its mixed-torus formula has four coefficient-one terms.
- * fixed-split uses a nonfixed base-field reciprocal pair and a self-dual plane;
- * the shared A1 Green factor is q+1 on the split torus and 1-q on the mixed torus.
- * self-dual-pair retains both distinct self-dual planes, their full rational centralizer labels
- * and a possible Frobenius factor exchange. All rational labels remain distinct when values agree.
- * An exact empty intersection gives no terms; specialization still validates its class conditions.
+ * Construct a q-free Sp_(2n)/GSp_(2n) formula from constrained eigenvalues.
+ * regular-cycles supports arbitrary rank: positive length-d cycles lie in
+ * F_(q^d); negative cycles retain N_(2d/d)=mu. Equal signed class/torus types
+ * give coefficient-one Weyl sums, and distinct types give empty intersections.
+ * The named rank-two strata also allow repeated eigenvalues, scalar classes
+ * and rational unipotent selections in their connected centralizers.
+ *
+ * The immutable result keeps the caller's lattice and actual embedded torus.
+ * coordinateWeights records each theta argument's ambient character; regular
+ * cycle coordinates are ordered by their first defining-weight position,
+ * followed by mu in GSp. Named rank-two strata use their documented torus charts.
+ * Field and norm declarations stay in elements; class equations, regularity
+ * and characteristic assumptions stay in conditions. specialize validates
+ * both before evaluating any term, including an empty intersection.
+ * maximumTerms defaults to 100,000 and bounds distinct returned torus points.
  * @throws RangeError for unsupported lattices, nonzero Green combinations or strata,
  * or an exceeded orbit bound.
  * @example

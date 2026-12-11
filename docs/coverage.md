@@ -136,7 +136,7 @@ the original torus lattice and n² separate regularity conditions. Rank-three
 formal fixtures and independent characteristic-polynomial counts cover all signed
 types in ranks one through three at q=2,3,5, including nonsquare GSp multipliers.
 Rank-ten tests verify direct matching with no full Weyl-group enumeration.
-See [regular signed cycles](deligne-lusztig.md#regular-symplectic-signed-cycles).
+See [regular signed cycles](symbolic-deligne-lusztig.md#regular-symplectic-signed-cycles).
 
 The constrained rank-two overload of `deligneLusztigExpression` covers certified Sp₄
 and GSp₄ lattices with split ambient Frobenius. Shared symbolic-element records
@@ -185,7 +185,7 @@ All other torus intersections are exactly empty. Complete symbolic fixtures,
 transported frames and q=4,5,7 phase checks retain their class conditions;
 q=3 checks distinguish empty Sp₄ strata from nonsquare-multiplier GSp₄ classes.
 See the
-[constrained formula guide](deligne-lusztig.md#constrained-sp4-and-gsp4-expressions).
+[constrained formula guide](symbolic-symplectic.md).
 
 `deligneLusztigExpression` supplies q-free formulas on named primary strata of
 certified split GLₙ lattices. It retains exact Green coefficients, individual
@@ -196,7 +196,7 @@ specializations at q=3,4,5 agree with the exact mixed evaluator, including
 nontrivial characters. Supplemental checks cover the GL₃ torus orientations,
 transported lattices, a GL₄ extension-field coefficient and trivial-character
 coefficient sums through dimension four. See the
-[symbolic formula guide](deligne-lusztig.md#symbolic-formulas-in-eigenvalue-parameters).
+[symbolic formula guide](symbolic-deligne-lusztig.md).
 
 `deligneLusztigCharacter` computes R_T^GLₙ(1) on every rational Jordan type,
 including semisimple and mixed classes, for certified natural split GL lattices

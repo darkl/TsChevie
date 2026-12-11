@@ -75,7 +75,10 @@ function normalizedParameter(parameter: SymplecticRankTwoParameter): SymplecticR
   return Object.freeze({ ...parameter, ...extra, element: immutableElement(parameter.element) });
 }
 
-/** Build C2 formulas by exact Weyl-orbit matching and shared exact Green providers. */
+/**
+ * Route regular signed cycles to direct matching and rank-two strata to Weyl
+ * matching with the shared exact Green providers, keeping the original datum.
+ */
 export function symplecticExpressionData(
   input: RootDatum | RootDatumCoset,
   word: readonly number[],

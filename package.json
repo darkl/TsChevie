@@ -32,6 +32,8 @@
     "docs/products.md",
     "docs/harish-chandra.md",
     "docs/deligne-lusztig.md",
+    "docs/symbolic-deligne-lusztig.md",
+    "docs/symbolic-symplectic.md",
     "docs/hecke.md",
     "docs/hecke-f4.md",
     "docs/hecke-schur.md",
@@ -187,7 +189,8 @@
     "fixtures:semisimple-enumeration": "node scripts/generate-semisimple-enumeration-fixtures.ts",
     "fixtures:mixed-classes": "node scripts/generate-mixed-class-fixtures.ts",
     "fixtures:coupled-green": "node scripts/generate-coupled-green-fixtures.ts",
-    "fixtures:torus-intersection": "node scripts/generate-torus-intersection-fixtures.ts"
+    "fixtures:torus-intersection": "node scripts/generate-torus-intersection-fixtures.ts",
+    "test:browser": "node scripts/test-browser.ts"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

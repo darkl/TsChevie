@@ -288,3 +288,11 @@ selection. The quartic shorter-orbit relation retains the intermediate norm;
 the existing signed root-line cycles determine its anisotropic rank-one return.
 Coupled SO₄ centralizers expose ordinary-row classification
 in their existing family provider, keeping public value dispatch polymorphic.
+
+`SymplecticStrata.ts` assembles the starting torus point and class metadata;
+`SymplecticClassRelations.ts` owns quadratic/quartic/scalar class equations and
+monomial normalization. `SymplecticCharts.ts` supplies the common signed-cycle
+field/norm constructor for both established rank-two charts and regular cycles.
+The [symbolic workflow guide](symbolic-deligne-lusztig.md) and
+[rank-two chart reference](symbolic-symplectic.md) document those coordinate
+conventions separately from finite-field evaluation.

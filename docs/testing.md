@@ -15,6 +15,24 @@ in a separate consumer, and executes the README and guide examples. CI runs
 this command on Node 26.14.0 with a fifteen-minute fast-job deadline. Routine tests use committed oracle fixtures;
 Julia is used by the explicit fixture-generation scripts.
 
+## Packed browser check
+
+With Chromium installed, run the optional native-browser check after building:
+
+```sh
+npm run build
+npm run test:browser
+```
+
+`BROWSER_BIN` selects another Chromium executable. Root containers whose
+Chromium setup requires it can set `BROWSER_NO_SANDBOX=1`. The runner packs and
+installs a fresh copy, serves its compiled ESM on loopback and imports all five
+public entry points through a browser import map. It checks exact character
+degrees, unequal-parameter Hecke arithmetic, symbolic signed cycles, prescribed
+norms and cyclotomic specialization. It supplies no bundler or Node polyfills.
+The browser and temporary installation are released when the check finishes.
+This opt-in command leaves the hosted fast/exhaustive cadence unchanged.
+
 ## Hosted checks and checkpoints
 
 Main pushes, pull requests, tags and ordinary branch pushes run fast CI.
