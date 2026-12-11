@@ -256,6 +256,13 @@ specialization check.
 The symbolic layer shares multiplicative element normalization, field/norm
 constraints with explicit intermediate targets, exact specialization and
 `WeylExpressionOrbit.ts` across strata.
+`symplectic/SignedCycleMatching.ts` certifies the actual torus action as a signed
+permutation and matches compatible cycle types directly. `SymplecticRegularCycles.ts`
+validates arbitrary-rank class fields and intermediate norms, exposes one θ coordinate
+per torus cycle, and records the full regularity conditions. Its Green coefficient is
+one. The defining-weight frame is certified against both roots and coroots in the
+original lattice, including the primitive GSp multiplier. The independent test oracle
+factors xⁿh(x+μ/x) and never imports production matching.
 `SymbolicRelations.ts` reduces monomials under separately declared class
 equalities. Its `symplectic/` group separates integral defining-weight
 certification, constrained torus charts, class strata and the C₂ provider.

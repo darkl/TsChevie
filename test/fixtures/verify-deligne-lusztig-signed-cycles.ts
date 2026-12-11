@@ -176,6 +176,15 @@ export function verifyPolynomialCounts(
       shapeWord(shape),
       parameter,
     );
+    let expectedMatches = 1;
+    const multiplicities = new Map<string, number>();
+    for (const cycle of cycles) {
+      const key = `${cycle.sign}:${cycle.length}`;
+      const multiplicity = (multiplicities.get(key) ?? 0) + 1;
+      multiplicities.set(key, multiplicity);
+      expectedMatches *= 2 * cycle.length * multiplicity;
+    }
+    assert.equal(expression.terms.length, expectedMatches);
     const fibers = cycles.map((cycle) => {
       let size = q ** cycle.length - 1;
       let shift = new api.Rational(0);
@@ -220,17 +229,24 @@ export function verifyPolynomialCounts(
 }
 
 /** Reuse every exact rank-three formula and all independent small-field type counts in a consumer. */
-export function verifySignedCycleFixtures(api: PublicAPI): { formulas: number; counts: number } {
+export function verifySignedCycleFixtures(api: PublicAPI): {
+  formulas: number;
+  polynomialCases: number;
+  regularClasses: number;
+} {
   const formulas = verifyRegularCycleFixtures(api);
-  let counts = 0;
+  let regularClasses = 0;
+  let polynomialCases = 0;
   for (const q of [2, 3, 5]) {
     for (const rank of [1, 2, 3]) {
-      counts += verifyPolynomialCounts(api, q, rank, 1, 'sp');
-      counts += verifyPolynomialCounts(api, q, rank, 1, 'csp');
+      regularClasses += verifyPolynomialCounts(api, q, rank, 1, 'sp');
+      regularClasses += verifyPolynomialCounts(api, q, rank, 1, 'csp');
+      polynomialCases += 2;
       if (q !== 2) {
-        counts += verifyPolynomialCounts(api, q, rank, 2, 'csp');
+        regularClasses += verifyPolynomialCounts(api, q, rank, 2, 'csp');
+        polynomialCases++;
       }
     }
   }
-  return { formulas, counts };
+  return { formulas, polynomialCases, regularClasses };
 }

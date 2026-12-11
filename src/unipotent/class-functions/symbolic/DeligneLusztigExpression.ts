@@ -199,7 +199,8 @@ export function deligneLusztigExpression(
  * regular-cycles supports split Sp_(2n)/GSp_(2n) in arbitrary rank. A positive
  * length-d representative lies in F_(q^d); a negative one has prescribed
  * N_(2d/d)=mu. Each theta coordinate uses the first defining weight on one
- * torus cycle, followed by mu in GSp. Equal signed types give the exact
+ * torus cycle, ordered by defining-weight position and followed by mu in GSp.
+ * Equal signed types give the exact
  * coefficient-one Weyl sum; distinct types give an empty intersection.
  * The remaining named strata retain their established rank-two charts.
  * Field/norm declarations stay in elements; class regularity stays in conditions.

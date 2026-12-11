@@ -4083,3 +4083,33 @@ intersections and nonempty cancellation have separate regressions. Small-field
 checks distinguish absent Sp₄ classes from a valid nonsquare-multiplier GSp₄
 class at q=3. Fresh installed-package checks reuse the same complete assertions.
 Routine tests require no Julia.
+
+## Rank-general regular symplectic cycles
+
+`test/fixtures/deligne-lusztig-signed-cycles.ts` contains six complete original
+rank-three formal formulas: positive-one/negative-two and either sign of a
+three-cycle, in Sp₆ and GSp₆. Canonical coefficients, all θ argument trees and
+n² regularity conditions are compared exactly. C₂ comparisons transport the
+coordinate basis explicitly, preserving the established charts. Rank-ten tests
+verify the 20 terms of a single cycle and the output budget while finite-field,
+Green-factorization and full Weyl-orbit constructors are disabled.
+
+`SymplecticPolynomialOracle.ts` is a separate original MIT reference algorithm.
+Writing the characteristic polynomial as xⁿh(x+μ/x) factors it into quadratics
+x²−yx+μ over the roots of h. The oracle enumerates monic squarefree h coprime
+to y²−4μ and factors h by trial division. A degree-d factor contributes a
+positive cycle when its quadratic splits over F\_(q^d), and a negative cycle
+otherwise. Euler's criterion handles odd characteristic; the absolute trace
+of μ/y² handles characteristic two. This oracle imports no production matching.
+Its explicit small-prime size bound limits fixture verification only.
+
+Public specialization on complete torus fibers is compared by every signed
+type in ranks one through three at q=2,3,5, with square and nonsquare GSp
+multipliers. The independent normalizer count ∏(2d)^m m! fixes the orbit divisor.
+Literal controls include the three regular Sp₆(2) classes, and rank-three counts
+11/15 at q=3 and 71/95 at q=5 for square/nonsquare multipliers. The initial
+baseline had one passing oracle test and 29 intended API failures. Later tests
+cover intermediate norms, Frobenius-conjugate inputs, fixed-field absence,
+nonempty character cancellation, exact empty intersections, transported integral
+bases, the μⁿ determinant and immutable input snapshots. Ordinary tests and fresh
+installed-package checks use these exact fixtures without Julia.

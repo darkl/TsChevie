@@ -61,6 +61,8 @@ rank two; its unipotent characters are labeled by partitions of three.
 retain exact polynomials in q and formal torus-character values in eigenvalue
 parameters. Field and norm constraints describe nonsplit parameters directly;
 specialization supplies a finite field and character afterward.
+[Regular symplectic formulas](docs/deligne-lusztig.md#regular-symplectic-signed-cycles)
+use signed Frobenius cycles in arbitrary rank.
 
 Character degrees and table entries retain symbolic coefficients. Rational
 mixed-class evaluation combines exact semisimple descent, embedded tori and

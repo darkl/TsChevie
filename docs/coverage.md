@@ -129,7 +129,16 @@ lazy caches are checked. See the [F₄ Schur guide](hecke-schur.md#f₄-ordered-
 
 ## Full Deligne–Lusztig class functions
 
-The constrained overload of `deligneLusztigExpression` covers certified Sp₄
+The `regular-cycles` overload supports regular semisimple classes in certified
+split Sp₂ₙ/GSp₂ₙ lattices at any rank. Positive length-d cycles use F\_(q^d);
+negative cycles retain N\_(2d/d)=μ. Exact cycle matching preserves every θ term,
+the original torus lattice and n² separate regularity conditions. Rank-three
+formal fixtures and independent characteristic-polynomial counts cover all signed
+types in ranks one through three at q=2,3,5, including nonsquare GSp multipliers.
+Rank-ten tests verify direct matching with no full Weyl-group enumeration.
+See [regular signed cycles](deligne-lusztig.md#regular-symplectic-signed-cycles).
+
+The constrained rank-two overload of `deligneLusztigExpression` covers certified Sp₄
 and GSp₄ lattices with split ambient Frobenius. Shared symbolic-element records
 retain containing fields and prescribed quadratic norms. The provider supports
 regular split spectra, the mixed J₂ ⊕ (−I₂) stratum, and the hyperbolic quadratic
@@ -142,8 +151,8 @@ and transported paired roots/integral bases. Scalar-times-unipotent coefficients
 reuse the complete recorded ordinary Green row: seven odd-characteristic Sp₄
 labels, five odd-characteristic GSp₄ labels and six characteristic-two labels
 for each form. The identity coefficient 1−q⁴ is characteristic-independent.
-Other isogenies, higher ranks and further non-scalar unipotent strata
-remain explicit gaps. The regular quartic chart
+Other isogenies, nonregular strata in higher ranks and further non-scalar
+unipotent strata remain coverage gaps. The regular quartic chart
 retains N\_(4/2)(a)=μ and four coefficient-one θ terms, with all six pairwise
 Frobenius inequalities separate. Both torus orientations and isogeny forms
 have exact formal assertions, q=2,3,4,5 phase checks, collision rejection and

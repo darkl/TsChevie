@@ -107,8 +107,8 @@ function normalizedCycles(
 
 /**
  * Construct the regular Sp_(2n)/GSp_(2n) Weyl sum in cycle coordinates.
- * Each torus cycle uses its first defining weight and one extension-field
- * coordinate; GSp appends mu. Class regularity remains separate from the
+ * Torus cycles are ordered by their first defining-weight position. Each uses
+ * that weight and one extension-field coordinate; GSp appends mu. Class regularity remains separate from the
  * containing fields and prescribed norms. Distinct signed types give an empty
  * intersection. Equal types are matched directly, with coefficient one at
  * every point because a regular connected centralizer is a torus.

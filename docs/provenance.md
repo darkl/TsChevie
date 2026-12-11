@@ -994,3 +994,12 @@ validation and fixed-plane normalization across the two pair types. It reuses
 the existing exact signed-cycle Green solver and caller-lattice torus embedding.
 Independent flag counts and centralizer orders control normalization before
 later comparisons with the exact mixed evaluator.
+
+The rank-general regular symplectic signed-cycle matcher and its symbolic
+fixtures are original MIT work. Matching uses signed Frobenius cycle types and
+reciprocal eigenvalue phases; roots and coroots certify the defining-weight
+embedding in the caller's lattice. The separate test oracle uses the elementary
+identity xⁿh(x+μ/x)=∏(x²−yᵢx+μ), trial polynomial factorization and finite-field
+quadratic tests. These identities supply the exact test counts and coefficients.
+The existing attributed root-datum and exact-arithmetic code
+supplies lattice operations and specialization.

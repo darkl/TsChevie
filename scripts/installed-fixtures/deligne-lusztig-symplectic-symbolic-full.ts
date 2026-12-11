@@ -7,6 +7,7 @@ import { verifyQuarticStratumFixtures } from '../../test/fixtures/verify-deligne
 import { verifyDoubleNegativeFixtures } from '../../test/fixtures/verify-deligne-lusztig-double-negative.ts';
 import { verifyFixedNormFixtures } from '../../test/fixtures/verify-deligne-lusztig-fixed-norm.ts';
 import { verifySplitPairFixtures } from '../../test/fixtures/verify-deligne-lusztig-split-pairs.ts';
+import { verifySignedCycleFixtures } from '../../test/fixtures/verify-deligne-lusztig-signed-cycles.ts';
 import { verifySelfDualFixtures } from '../../test/fixtures/verify-deligne-lusztig-self-dual.ts';
 
 console.log(
@@ -35,4 +36,7 @@ console.log(
 );
 console.log(
   `Installed split/norm and fixed/split formulas passed: ${JSON.stringify(verifySplitPairFixtures(api))}`,
+);
+console.log(
+  `Installed rank-general signed-cycle formulas passed: ${JSON.stringify(verifySignedCycleFixtures(api))}`,
 );

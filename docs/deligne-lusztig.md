@@ -6,7 +6,7 @@ functions. They are exported from `tschevie/unipotent` and `tschevie`:
 | API                        | Inputs                                                                            | Result                                                                                   |
 | -------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | `deligneLusztigCharacter`  | Split GLₙ datum and a Weyl word for T                                             | Symbolic R_T(1) on all primary class types, with exact specialization                    |
-| `deligneLusztigExpression` | GLₙ primary parameters or constrained Sp₄/GSp₄ strata, with a torus Weyl word     | q-free sum of exact Green coefficients times formal θ(t), with separate class conditions |
+| `deligneLusztigExpression` | GLₙ primary parameters, regular Sp₂ₙ/GSp₂ₙ signed cycles or constrained C₂ strata | q-free sum of exact Green coefficients times formal θ(t), with separate class conditions |
 | `deligneLusztigMixedValue` | Rational mixed-class catalog, embedded T, class selection and optional integral θ | Exact cyclotomic R_T(θ)(su), retaining each point, transport and symbolic Green term     |
 
 The mixed-class interface uses the existing connected-centralizer providers;
@@ -132,6 +132,82 @@ at q^degree. Each Frobenius phase gives its own argument. This expands the
 normalizer multiplicities of `deligneLusztigCharacter` into individual terms.
 The optional fourth argument `maximumTerms` defaults to 100,000; exceeding it
 raises `RangeError` and returns no partial expression.
+
+### Regular symplectic signed cycles
+
+`stratum:'regular-cycles'` constructs exact formulas for regular semisimple
+classes in split Sp₂ₙ and GSp₂ₙ. Use `rootdatum('sp',2*n)` or
+`rootdatum('csp',2*n)` and supply a fixed multiplier μ in the base field;
+Sp fixes μ=1. Each `SymplecticRegularCycle` has a positive integer `length:d`,
+a `sign` and a shared symbolic `element`:
+
+| Sign | Domain of a                                 | Frobenius return |
+| ---- | ------------------------------------------- | ---------------- |
+| `1`  | `F_(q^d)`                                   | Fᵈ(a)=a          |
+| `-1` | `F_(q^(2d))` with prescribed N\_(2d/d)(a)=μ | Fᵈ(a)=μ/a        |
+
+Lengths sum to n. The formula separately records n² inequalities: for the n
+half-orbit representatives xᵢ, require xᵢ²≠μ, xᵢ≠xⱼ and xᵢxⱼ≠μ for i<j.
+They keep all 2n defining eigenvalues distinct, including at specialization
+where a containing field may have shorter orbits. A structurally known
+collision is rejected at construction.
+
+The actual torus Frobenius is decomposed into signed cycles in the certified
+defining-weight frame. Equal class and torus types are matched directly;
+different types have an empty intersection. Each matched length-d cycle has
+2d choices of phase and reciprocal orientation, and equal-type cycles may be
+permuted. Every term has Green coefficient one, since a regular connected
+centralizer is a torus. The number of terms is ∏(2d)^m m! over signed cycle
+types with multiplicity m. `maximumTerms` bounds the distinct returned matches.
+
+One θ coordinate represents each torus cycle. Cycles are ordered by their
+least defining-weight position; `coordinateWeights` records those exact
+characters in the caller's integral lattice. GSp appends μ, and its
+`determinant` is μⁿ. The established C₂ charts retain their coordinate order:
+on the mixed torus their (x,z) and (x,y,z) become (z,x) and (z,x,μ) in the cycle
+chart, respectively, with μ=xy in GSp. A negative cycle retains its intermediate
+norm target d even when μ belongs to `F_q`.
+
+```js
+import { rootdatum, symbolicElement, deligneLusztigExpression } from 'tschevie';
+
+const mu = symbolicElement('mu', { fieldDegree: 1 });
+const a = symbolicElement('a', { fieldDegree: 1 });
+const b = symbolicElement('b', { fieldDegree: 4, norm: mu, normToDegree: 2 });
+const G = rootdatum('csp', 6);
+const formula = deligneLusztigExpression(G, [2, 1, 0, 1], {
+  kind: 'symplectic',
+  stratum: 'regular-cycles',
+  multiplier: mu,
+  cycles: [
+    { length: 1, sign: 1, element: a },
+    { length: 2, sign: -1, element: b },
+  ],
+});
+console.log(formula.terms.length, formula.conditions.length);
+console.log(formula.coordinates.map((element) => element.field.degree).join(', '));
+for (const constraint of formula.coordinates[1].constraints) {
+  if (constraint.kind === 'norm') {
+    console.log(constraint.toDegree);
+  }
+}
+console.log(deligneLusztigExpression(G, [], formula.parameter).terms.length);
+```
+
+```text
+8 9
+1, 4, 1
+2
+0
+```
+
+The eight terms have first argument a or μ/a and second argument b, F(b), μ/b
+or μ/F(b), followed by μ. Class existence, empty intersection and θ cancellation
+are separate outcomes. Exact tests include rank-three formulas, all signed types
+in ranks one through three at q=2,3,5, transported paired roots and integral bases,
+and rank-ten cycles constructed without a finite field, Green table or Weyl-group
+orbit enumeration. Nonregular strata in higher rank and nonidentity ambient
+Frobenius remain coverage gaps.
 
 ### Constrained Sp4 and GSp4 expressions
 
@@ -767,7 +843,7 @@ bounds construction of the geometric orbit.
 | Current scope                                                                     | Verified cases                                                                                                                                                                                            | Explicit gaps                                                                                                   |
 | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Sp₄ and GSp₄, split ambient Frobenius                                             | Complete formal formulas above, transported root frames, prescribed norms, base-field, exchanged-factor and scalar quadratic strata; named scalar-times-unipotent classes in both characteristic branches | Other isogenies, further non-scalar unipotent strata, higher symplectic ranks and nonidentity ambient Frobenius |
-| Split, mixed split/norm-one, double-negative, positive two-cycle and quartic tori | Native words [], [0], [0,1,0,1], [0,1,0], [0,1] and [1,0]; regular, repeated, fixed/nonfixed and distinct self-dual pairs; exact empty intersections retain their class conditions                        | Other isogenies, higher ranks and remaining nonzero cross-chart quartic Green combinations                      |
+| Split, mixed split/norm-one, double-negative, positive two-cycle and quartic tori | Native words [], [0], [0,1,0,1], [0,1,0], [0,1] and [1,0]; regular, repeated, fixed/nonfixed and distinct self-dual pairs; exact empty intersections retain their class conditions                        | Other isogenies, nonregular higher-rank strata and remaining cross-chart quartic combinations                   |
 
 ## Primary types and exact values
 
