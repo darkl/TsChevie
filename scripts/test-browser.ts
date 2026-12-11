@@ -104,6 +104,9 @@ try {
   const browser = spawn(process.env.BROWSER_BIN ?? 'chromium', args, {
     stdio: ['ignore', 'ignore', 'pipe'],
   });
+  const browserClosed = new Promise<void>((resolveClose) => {
+    browser.once('close', () => resolveClose());
+  });
   let stderr = '';
   browser.stderr.on('data', (chunk: Buffer) => {
     stderr = (stderr + chunk.toString()).slice(-4000);
@@ -123,6 +126,9 @@ try {
   } finally {
     clearTimeout(timer);
     browser.kill();
+    // Chromium may still flush its profile after SIGTERM. Wait for its streams
+    // to close before the consumer helper removes the disposable installation.
+    await browserClosed;
     await new Promise<void>((resolveClose) => server.close(() => resolveClose()));
   }
 }

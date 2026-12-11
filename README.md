@@ -53,7 +53,7 @@ Each namespace includes TypeScript declarations and editor documentation.
 | `tschevie/coxeter`   | `Coxeter`, `allwords`, `bruhat`: roots, reduced words and Bruhat order                                                        |
 | `tschevie/rootdata`  | `rootdatum`, `subspets`, `twistings`, `ss`, `centralizer`, `semisimpleClasses`: integral lattices, tori and Frobenius descent |
 | `tschevie/hecke`     | `HeckeAlgebra`, `KazhdanLusztigBasis`, `KazhdanLusztigCells`, `heckeCharacterTable`, `schurElements`                          |
-| `tschevie/unipotent` | Class and character catalogs; Green, value and ICC tables; Deligne–Lusztig expressions and Levi maps                          |
+| `tschevie/unipotent` | `unipotentClasses`, `unipotentCharacters`, `greenTable`, `unipotentValues`, `iccTable`; Deligne–Lusztig and Levi maps         |
 
 ## Exact Hecke calculations
 

@@ -24,9 +24,10 @@ npm run build
 npm run test:browser
 ```
 
-`BROWSER_BIN` selects another Chromium executable. Root containers whose
-Chromium setup requires it can set `BROWSER_NO_SANDBOX=1`. The runner packs and
-installs a fresh copy, serves its compiled ESM on loopback and imports all five
+`BROWSER_BIN` selects another Chromium executable, including `chrome-headless-shell`.
+Containers whose Chromium setup requires it can set `BROWSER_NO_SANDBOX=1`.
+The runner packs and installs a fresh copy, serves its compiled ESM on loopback
+and imports all five
 public entry points through a browser import map. It checks exact character
 degrees, unequal-parameter Hecke arithmetic, symbolic signed cycles, prescribed
 norms and cyclotomic specialization. It supplies no bundler or Node polyfills.
