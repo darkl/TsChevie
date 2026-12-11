@@ -5,6 +5,10 @@ import {
   verifyOrthogonalD4FrameTables,
 } from '../../test/fixtures/verify-orthogonal-centralizer-frame.ts';
 import { verifyOrthogonalMixedFixtures } from '../../test/fixtures/verify-orthogonal-mixed-classes.ts';
+import {
+  verifySimultaneousReturn,
+  verifySimultaneousTransport,
+} from '../../test/fixtures/verify-simultaneous-transport.ts';
 import * as api from 'tschevie';
 import * as unipotent from 'tschevie/unipotent';
 import { verifyContributionFixtures } from '../../test/fixtures/verify-deligne-lusztig-contributions.ts';
@@ -40,7 +44,10 @@ console.log(
 
 for (const q of [3, 5]) {
   assert.equal(verifyOrthogonalD4FrameContributions(api, q, true), 2);
+  verifySimultaneousTransport(api, q);
 }
+verifySimultaneousReturn(api);
+console.log('Installed simultaneous orthogonal actions and signed Green sums passed');
 const halfSpinFrames = readFixture(
   'half-spin-values.json',
   new URL('../../test/fixtures/oracles/half-spin-values.json', import.meta.url),

@@ -180,6 +180,25 @@ export class FactorOrbitUnipotentFamily implements UnipotentFamily {
     return result;
   }
 
+  /**
+   * Descend a component fixing each orbit representative as a factor.
+   * Commutation with Frobenius determines its action on all other copies.
+   * Inflation in metadata() changes supports and names but preserves the
+   * reduced rational column order, so the returned permutation acts directly.
+   */
+  rationalClassPermutation(
+    rootPermutation: readonly number[],
+    field: FiniteField,
+    ambient: RootDatum,
+  ): readonly number[] | undefined {
+    const phi = this.coset.phi;
+    if (rootPermutation.some((image, i) => rootPermutation[phi[i]] !== phi[image])) {
+      return undefined;
+    }
+
+    return this.reduced.rationalClassPermutation(rootPermutation, field, ambient);
+  }
+
   /** Fold each ordinary word to its ordered return at q^d, using the existing tensor axis. */
   ordinaryGreenRow(word: readonly number[], field: FiniteField): number {
     const rows = factorOrbitGreenRows(

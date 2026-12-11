@@ -3,15 +3,15 @@ import type { DirectFactor } from '../../rootdata/DirectFactors.js';
 import type { FiniteField } from '../FiniteField.js';
 import { familyRationalClassPermutation } from '../green/ClassProviders.js';
 import type { UnipotentClasses } from '../green/UnipotentClasses.js';
+import { factorOrbitField } from './FactorOrbitSubstitution.js';
 import { productColumns } from './ProductColumns.js';
 
 /**
  * Compose one supplied component action on certified independent factors.
- * Restrict the same root action to every embedding, rather than quotienting
- * by each factor's full outer group independently. The shared product-column
- * enumeration preserves geometric/component grouping and all rational labels.
- * Factor-exchanging actions and extension-field returns need their own descent
- * certificate and return undefined here, leaving existing fallbacks explicit.
+ * Restrict the same action to every representative and use each return
+ * field q^d for both its permutation and its rational columns. Each image
+ * must lie in the original embedded factor. Exchanging factors or changing
+ * the chosen representative requires a separate transport certificate.
  */
 export function productClassPermutation(
   factors: readonly UnipotentClasses[],
@@ -21,9 +21,7 @@ export function productClassPermutation(
   field: FiniteField,
   ambient: RootDatum,
 ): readonly number[] | undefined {
-  if (degrees.some((degree) => degree !== 1)) {
-    return undefined;
-  }
+  const fields = factors.map((_, i) => factorOrbitField(field, degrees[i] ?? 1));
   const permutations: (readonly number[])[] = [];
   for (const [i, factor] of factors.entries()) {
     const roots = embeddings[i].rootIndices;
@@ -31,7 +29,7 @@ export function productClassPermutation(
     if (local.some((image) => image < 0)) {
       return undefined;
     }
-    const permutation = familyRationalClassPermutation(factor, local, field, ambient);
+    const permutation = familyRationalClassPermutation(factor, local, fields[i], ambient);
     if (permutation === undefined) {
       return undefined;
     }
@@ -40,7 +38,7 @@ export function productClassPermutation(
 
   const columns = productColumns(
     factors,
-    factors.map((factor) => factor.rationalClassesAt(field.q)),
+    factors.map((factor, i) => factor.rationalClassesAt(fields[i].q)),
   );
   const byTuple = new Map(columns.map((column, i) => [JSON.stringify(column.factors), i]));
   return Object.freeze(
