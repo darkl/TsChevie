@@ -1,4 +1,5 @@
 import * as api from 'tschevie';
+import { verifyMixedCycleFixtures } from '../../test/fixtures/verify-deligne-lusztig-mixed-cycles.ts';
 import { verifyRepeatedCycleFixtures } from '../../test/fixtures/verify-deligne-lusztig-repeated-cycles.ts';
 import { verifySymplecticSymbolicFixtures } from '../../test/fixtures/verify-deligne-lusztig-symplectic.ts';
 import { verifyQuadraticStratumFixtures } from '../../test/fixtures/verify-deligne-lusztig-quadratic-strata.ts';
@@ -45,3 +46,5 @@ console.log(
 console.log(
   `Installed repeated non-self-dual cycle formulas passed: ${verifyRepeatedCycleFixtures(api)}`,
 );
+
+console.log(`Installed mixed GL/unitary cycle formulas passed: ${verifyMixedCycleFixtures(api)}`);
