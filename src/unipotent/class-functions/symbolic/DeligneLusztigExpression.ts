@@ -199,6 +199,10 @@ export function deligneLusztigExpression(
  * regular-cycles supports arbitrary rank: positive length-d cycles lie in
  * F_(q^d); negative cycles retain N_(2d/d)=mu. Equal signed class/torus types
  * give coefficient-one Weyl sums, and distinct types give empty intersections.
+ * semisimple-cycles adds multiplicities of non-self-dual orbits, merging equal
+ * Frobenius/reciprocal representatives. Their connected-centralizer blocks are
+ * GL_m(q^d) for positive cycles and U_m(q^d) for negative cycles; each distinct
+ * torus point receives its signed identity Green degree exactly once.
  * The named rank-two strata also allow repeated eigenvalues, scalar classes
  * and rational unipotent selections in their connected centralizers.
  *
@@ -209,11 +213,14 @@ export function deligneLusztigExpression(
  * Field and norm declarations stay in elements; class equations, regularity
  * and characteristic assumptions stay in conditions. specialize validates
  * both before evaluating any term, including an empty intersection.
- * maximumTerms defaults to 100,000. Regular cycles bound distinct returned
+ * maximumTerms defaults to 100,000. Cycle strata bound distinct returned
  * matches; named rank-two strata bound the geometric Weyl orbit before
  * imposing the rational torus equations.
  * @throws RangeError for unsupported lattices, nonzero Green combinations or strata,
  * or an exceeded orbit bound.
+ * @example
+ * const a = symbolicElement('a', {fieldDegree:2, norm:symbolicConstant(1)});
+ * deligneLusztigExpression(rootdatum('sp',6),[1,2,1,0,1,2],{kind:'symplectic',stratum:'semisimple-cycles',cycles:[{length:1,sign:-1,element:a,multiplicity:3}]}).terms[0].coefficient.toString(); // "q^3 + 1"
  * @example
  * const one = symbolicConstant(1);
  * const a = symbolicElement('a',{fieldDegree:1});

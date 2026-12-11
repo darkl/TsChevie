@@ -120,7 +120,7 @@ true
 The eight formal θ arguments retain their Frobenius and reciprocal phases.
 The nine conditions record regular semisimplicity separately from the field
 and norm declarations. The [symbolic guide](docs/symbolic-deligne-lusztig.md)
-covers GLₙ, regular Sp₂ₙ/GSp₂ₙ and the supported rank-two mixed strata, with
+covers GLₙ, regular and repeated Sp₂ₙ/GSp₂ₙ eigenvalue cycles, and rank-two mixed strata, with
 exact specialization as a later step.
 
 ## Guides

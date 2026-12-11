@@ -137,6 +137,15 @@ formal fixtures and independent characteristic-polynomial counts cover all signe
 types in ranks one through three at q=2,3,5, including nonsquare GSp multipliers.
 Rank-ten tests verify direct matching with no full Weyl-group enumeration.
 See [regular signed cycles](symbolic-deligne-lusztig.md#regular-symplectic-signed-cycles).
+The [semisimple-cycle extension](symbolic-deligne-lusztig.md#repeated-non-self-dual-symplectic-cycles)
+supports arbitrary multiplicities of non-self-dual reciprocal orbits in the same
+split Sp/GSp lattices. It groups equal orbits into GL or unitary rational
+centralizer blocks, allocates compatible torus cycles by sign parity and emits
+each point once with its exact signed identity Green degree. Independent
+coefficient fixtures cover ranks two through four, extension degrees one and
+two, multiple block assignments and C₂ parity; multiplicity twelve tests
+certify the same construction without full Weyl or Green-table enumeration.
+Higher-rank nonidentity unipotence and self-dual factors remain separate gaps.
 
 The constrained rank-two overload of `deligneLusztigExpression` covers certified Sp₄
 and GSp₄ lattices with split ambient Frobenius. Shared symbolic-element records

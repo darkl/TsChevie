@@ -4115,3 +4115,24 @@ bases, the μⁿ determinant and immutable input snapshots. A separate red regre
 checks multiplier/coordinate name collisions and exact later specialization.
 Ordinary tests and fresh
 installed-package checks use these exact fixtures without Julia.
+
+## Repeated symbolic symplectic eigenvalue cycles
+
+`test/fixtures/deligne-lusztig-repeated-cycles.ts` contains original exact
+symbolic fixtures from ε*C ε_T |C^F|*(p')/|T^F|, with GL and unitary block orders.
+They are mathematical fixtures rather than Julia exports. Literal integer
+coefficients are serialized to the same canonical cyclotomic Laurent schema
+as the actual results; all theta trees and separate class conditions compare
+exactly. Rooted rank-two repeated-pair formulas provide an additional independent
+API regression, including both signs on the two torus types.
+
+The source and installed verifiers compare higher-rank positive/negative blocks,
+extension degree two and independent block assignments. Further tests check
+Frobenius and reciprocal representatives, zero semantics, field/norm validation,
+original-lattice transport and multiplicity twelve without full Weyl enumeration
+or a Green table. Numerical specialization is supplemental. The baseline
+checkpoint had 30 intended public-API failures before production changes.
+
+The [symbolic guide](symbolic-deligne-lusztig.md#repeated-non-self-dual-symplectic-cycles)
+records the allocation and rank signs, with public literature references.
+Higher-rank nonidentity centralizer unipotence remains outside this fixture scope.

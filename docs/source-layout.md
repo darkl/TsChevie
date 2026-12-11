@@ -295,3 +295,10 @@ in their existing family provider, keeping public value dispatch polymorphic.
 The [symbolic workflow guide](symbolic-deligne-lusztig.md) and
 [rank-two chart reference](symbolic-symplectic.md) document those coordinate
 conventions separately from finite-field evaluation.
+
+`SymplecticCycleData.ts` shares immutable orbit domains, class inequalities,
+fresh torus coordinates and full-lattice assembly between regular and repeated
+cycle strata. `SymplecticSemisimpleCycles.ts` merges reciprocal Frobenius orbits,
+allocates torus cycles to multiplicity capacities and computes signed GL/unitary
+identity Green degrees by exact order-quotient division. The existing regular
+matcher retains its point order; both paths share reciprocal phase construction.

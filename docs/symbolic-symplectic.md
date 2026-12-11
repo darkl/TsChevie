@@ -6,7 +6,9 @@ certified split Sp₄ or GSp₄ lattice. Use `rootdatum('sp',4)` or
 planes and scalar-times-unipotent classes, retaining their exact Green factors.
 The [symbolic guide](symbolic-deligne-lusztig.md#field-and-norm-declarations)
 introduces the shared element, norm and specialization records. Arbitrary-rank
-regular classes use [signed cycles](symbolic-deligne-lusztig.md#regular-symplectic-signed-cycles).
+regular classes use [signed cycles](symbolic-deligne-lusztig.md#regular-symplectic-signed-cycles),
+and repeated non-self-dual semisimple classes use
+[cycle multiplicities](symbolic-deligne-lusztig.md#repeated-non-self-dual-symplectic-cycles).
 
 Choose a stratum below, declare its parameters and construct the expression.
 Read its `coordinates`, `coordinateWeights` and `conditions` before supplying
@@ -587,7 +589,7 @@ contributes once. Integral basis changes and reordered paired roots are
 certified before the calculation. The fourth `maximumTerms` argument also
 bounds construction of the geometric orbit.
 
-| Current scope                                                                     | Verified cases                                                                                                                                                                                            | Explicit gaps                                                                                                         |
-| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Sp₄ and GSp₄, split ambient Frobenius                                             | Complete formal formulas above, transported root frames, prescribed norms, base-field, exchanged-factor and scalar quadratic strata; named scalar-times-unipotent classes in both characteristic branches | Other isogenies, further non-scalar unipotent strata, nonregular higher-rank strata and nonidentity ambient Frobenius |
-| Split, mixed split/norm-one, double-negative, positive two-cycle and quartic tori | Native words [], [0], [0,1,0,1], [0,1,0], [0,1] and [1,0]; regular, repeated, fixed/nonfixed and distinct self-dual pairs; exact empty intersections retain their class conditions                        | Other isogenies, nonregular higher-rank strata and remaining cross-chart quartic combinations                         |
+| Current scope                                                                     | Verified cases                                                                                                                                                                                            | Explicit gaps                                                                                                                                 |
+| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sp₄ and GSp₄, split ambient Frobenius                                             | Complete formal formulas above, transported root frames, prescribed norms, base-field, exchanged-factor and scalar quadratic strata; named scalar-times-unipotent classes in both characteristic branches | Other isogenies, further non-scalar unipotent strata, higher-rank self-dual or nonidentity-unipotent strata and nonidentity ambient Frobenius |
+| Split, mixed split/norm-one, double-negative, positive two-cycle and quartic tori | Native words [], [0], [0,1,0,1], [0,1,0], [0,1] and [1,0]; regular, repeated, fixed/nonfixed and distinct self-dual pairs; exact empty intersections retain their class conditions                        | Other isogenies, higher-rank self-dual or nonidentity-unipotent strata and remaining cross-chart quartic combinations                         |

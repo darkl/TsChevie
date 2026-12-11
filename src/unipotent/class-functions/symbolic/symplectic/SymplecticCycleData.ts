@@ -99,7 +99,9 @@ export function nonSelfDualCycleConditions(
   const result: SymbolicClassCondition[] = [];
   const different = (left: SymbolicElement, right: SymbolicElement): void => {
     if (expressionKey(left.expression) === expressionKey(right.expression)) {
-      throw new RangeError('A known symbolic eigenvalue collision violates regular semisimplicity');
+      throw new RangeError(
+        'A known symbolic eigenvalue collision violates primitive non-self-dual orbit conditions',
+      );
     }
     result.push(
       Object.freeze({ kind: 'not-equal', left: left.expression, right: right.expression }),

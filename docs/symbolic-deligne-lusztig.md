@@ -6,11 +6,12 @@ eigenvalues, their field/norm declarations and a rational torus Weyl word.
 Specialization supplies q, multiplicative eigenvalue phases and a character later.
 The function and its types are exported from `tschevie` and `tschevie/unipotent`.
 
-| Workflow                                         | Parameter                      | Guide section                                      |
-| ------------------------------------------------ | ------------------------------ | -------------------------------------------------- |
-| Split GLₙ, arbitrary Jordan types                | Array of named primary factors | [GL primary parameters](#gl-primary-parameters)    |
-| Split Sp₂ₙ/GSp₂ₙ, regular semisimple classes     | `stratum:'regular-cycles'`     | [Signed cycles](#regular-symplectic-signed-cycles) |
-| Sp₄/GSp₄, repeated eigenvalues and mixed classes | Named rank-two stratum         | [Rank-two charts](symbolic-symplectic.md)          |
+| Workflow                                                   | Parameter                      | Guide section                                                |
+| ---------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------ |
+| Split GLₙ, arbitrary Jordan types                          | Array of named primary factors | [GL primary parameters](#gl-primary-parameters)              |
+| Split Sp₂ₙ/GSp₂ₙ, regular semisimple classes               | `stratum:'regular-cycles'`     | [Signed cycles](#regular-symplectic-signed-cycles)           |
+| Split Sp₂ₙ/GSp₂ₙ, repeated non-self-dual semisimple orbits | `stratum:'semisimple-cycles'`  | [Repeated cycles](#repeated-non-self-dual-symplectic-cycles) |
+| Sp₄/GSp₄, repeated eigenvalues and mixed classes           | Named rank-two stratum         | [Rank-two charts](symbolic-symplectic.md)                    |
 
 Inspect `terms`, `conditions` and the torus coordinates before calling
 `specialize`. Class existence, an empty torus intersection and cancellation
@@ -239,5 +240,87 @@ or μ/F(b), followed by μ. Class existence, empty intersection and θ cancellat
 are separate outcomes. Exact tests include rank-three formulas, all signed types
 in ranks one through three at q=2,3,5, transported paired roots and integral bases,
 and rank-ten cycles constructed without a finite field, Green table or Weyl-group
-orbit enumeration. Nonregular strata in higher rank and nonidentity ambient
-Frobenius remain coverage gaps.
+orbit enumeration. Repeated non-self-dual orbits use the semisimple-cycle
+workflow below; higher-rank self-dual factors, nonidentity centralizer
+unipotence and nonidentity ambient Frobenius remain separate gaps.
+
+## Repeated non-self-dual symplectic cycles
+
+`stratum:'semisimple-cycles'` extends signed-cycle matching to repeated
+semisimple eigenvalues in split Sp₂ₙ and GSp₂ₙ. Each cycle has the same
+`length`, `sign` and `element` domain as a regular cycle, together with a
+positive integer `multiplicity`. The rank is `sum(length * multiplicity)`.
+Unipotence in the connected centralizer is the identity.
+
+Equal reciprocal Frobenius orbits merge by adding multiplicities. This includes
+supplying a, F(a), or μ/a as different representatives of the same orbit. The
+first representative remains in the immutable normalized `parameter`. Its
+domains retain every original field and norm assumption. Independent named
+orbits have separate disjointness conditions; choosing coincident values later
+raises `RangeError` at specialization.
+
+For a primitive orbit of length d and multiplicity m:
+
+| Orbit    | Rational centralizer block | Compatible torus cycle of length L=d·k |
+| -------- | -------------------------- | -------------------------------------- |
+| Positive | GLₘ(qᵈ)                    | Positive, consuming k copies           |
+| Negative | Uₘ(qᵈ)                     | Sign (−1)ᵏ, consuming k copies         |
+
+Every compatible torus coordinate has 2d reciprocal Frobenius phases. Matching
+uses multiplicity capacities, with each distinct torus point emitted once.
+Equal copies contribute no factorial weight. The exact coefficient at each
+point is the product of the blocks' identity Green values, in signed
+Deligne–Lusztig normalization:
+
+```text
+r = q^d; rho = the consumed cycle lengths k in one block
+GL_m: (-1)^(m-length(rho)) * product_(i=1..m)(r^i-1) / product_(k in rho)(r^k-1)
+U_m:  (-1)^(floor(m/2)+number of even parts of rho)
+      * product_(i=1..m)(r^i-(-1)^i) / product_(k in rho)(r^k-(-1)^k)
+```
+
+These are ε_C ε_T times the prime-to-p order quotient, computed by exact
+polynomial division. The unitary formula also equals the GL formula with
+r replaced by −r. The rank signs refer to each rational centralizer block,
+including its Frobenius return degree. The common GSp multiplier torus cancels
+from this quotient, and remains an explicit final θ coordinate.
+See the [degree formula](https://encyclopediaofmath.org/wiki/Deligne-Lusztig_characters#Degree)
+and the conformal symplectic centralizer calculation in
+[Feng–Li–Zhang, Lemma 3.1](https://arxiv.org/pdf/2011.08476v2#page=8).
+
+For example, a norm-one orbit repeated three times has a U₃(q) centralizer.
+A positive two-cycle and negative one-cycle give its rational Borel torus;
+each of the four points has coefficient q³+1:
+
+```js
+import { rootdatum, symbolicElement, symbolicConstant, deligneLusztigExpression } from 'tschevie';
+
+const a = symbolicElement('a', { fieldDegree: 2, norm: symbolicConstant(1) });
+const formula = deligneLusztigExpression(rootdatum('sp', 6), [1, 2, 1, 0, 1, 2], {
+  kind: 'symplectic',
+  stratum: 'semisimple-cycles',
+  cycles: [{ length: 1, sign: -1, element: a, multiplicity: 3 }],
+});
+console.log(formula.terms.length, formula.conditions.length);
+console.log(formula.terms.map((term) => term.coefficient.toString()).join('; '));
+console.log(formula.coordinates.map((coordinate) => coordinate.field.degree).join(', '));
+```
+
+```text
+4 1
+q^3 + 1; q^3 + 1; q^3 + 1; q^3 + 1
+2, 2
+```
+
+The separate conditions require primitive, disjoint, non-self-dual orbits before
+multiplicity is applied. They are checked even for an empty intersection.
+A nonempty character-weighted sum may also cancel to zero. Exact tests cover
+both phenomena, positive and negative blocks over extension fields, multiple
+block assignments, root-frame changes and large multiplicities. Their independent
+order-quotient fixtures are compared coefficientwise through both source and
+installed public imports, without Julia or a chosen q at construction.
+
+| Scope                                      | Supported workflow                                                                                          | Remaining gap                                                      |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Split Sp₂ₙ/GSp₂ₙ with non-self-dual orbits | Semisimple classes with arbitrary positive multiplicities and exact GL/unitary block degrees                | Nonidentity unipotence in higher-rank blocks and self-dual factors |
+| Torus and class domains                    | The regular-cycle field/norm rules, unchanged lattice and full torus Frobenius; duplicate orbits are merged | Other central isogenies and nonidentity ambient Frobenius          |

@@ -141,7 +141,9 @@ function semisimpleMatches(
       if (result.size >= maximumTerms) {
         throw new RangeError('The semisimple signed-cycle matches exceed maximumTerms');
       }
-      const cycleKey = JSON.stringify(cycles);
+      const cycleKey = JSON.stringify(
+        cycles.map((partition) => [...partition].sort((a, b) => b - a)),
+      );
       let coefficient = coefficients.get(cycleKey);
       if (coefficient === undefined) {
         coefficient = ONE;

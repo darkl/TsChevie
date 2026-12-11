@@ -6,7 +6,7 @@ functions. They are exported from `tschevie/unipotent` and `tschevie`:
 | API                        | Inputs                                                                            | Result                                                                                   |
 | -------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | `deligneLusztigCharacter`  | Split GLₙ datum and a Weyl word for T                                             | Symbolic R_T(1) on all primary class types, with exact specialization                    |
-| `deligneLusztigExpression` | GLₙ primary parameters, regular Sp₂ₙ/GSp₂ₙ signed cycles or constrained C₂ strata | q-free sum of exact Green coefficients times formal θ(t), with separate class conditions |
+| `deligneLusztigExpression` | GLₙ primary parameters, Sp₂ₙ/GSp₂ₙ eigenvalue cycles or constrained C₂ strata     | q-free sum of exact Green coefficients times formal θ(t), with separate class conditions |
 | `deligneLusztigMixedValue` | Rational mixed-class catalog, embedded T, class selection and optional integral θ | Exact cyclotomic R_T(θ)(su), retaining each point, transport and symbolic Green term     |
 
 The mixed-class interface uses the existing connected-centralizer providers;
