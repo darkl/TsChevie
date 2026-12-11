@@ -4111,5 +4111,7 @@ Literal controls include the three regular Sp₆(2) classes, and rank-three coun
 baseline had one passing oracle test and 29 intended API failures. Later tests
 cover intermediate norms, Frobenius-conjugate inputs, fixed-field absence,
 nonempty character cancellation, exact empty intersections, transported integral
-bases, the μⁿ determinant and immutable input snapshots. Ordinary tests and fresh
+bases, the μⁿ determinant and immutable input snapshots. A separate red regression
+checks multiplier/coordinate name collisions and exact later specialization.
+Ordinary tests and fresh
 installed-package checks use these exact fixtures without Julia.

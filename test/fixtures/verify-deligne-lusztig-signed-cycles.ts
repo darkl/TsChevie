@@ -228,6 +228,45 @@ export function verifyPolynomialCounts(
   return [...seen.values()].reduce((sum, value) => sum + value, 0);
 }
 
+/** Keep chart declarations fresh while retaining the caller's exact theta variables and norms. */
+export function verifyRegularCycleNames(api: PublicAPI): void {
+  const mu = api.symbolicElement('z1', { fieldDegree: 1 });
+  const a = api.symbolicElement('_z1', { fieldDegree: 6, norm: mu, normToDegree: 3 });
+  const expression = api.deligneLusztigExpression(api.rootdatum('csp', 6), [0, 1, 2], {
+    kind: 'symplectic',
+    stratum: 'regular-cycles',
+    multiplier: mu,
+    cycles: [{ length: 3, sign: -1, element: a }],
+  });
+  assert.equal(expression.terms.length, 6);
+  const coordinate = expression.coordinates[0].expression;
+  assert.equal(coordinate.kind, 'eigenvalue');
+  if (coordinate.kind !== 'eigenvalue') {
+    throw new Error('A torus cycle requires its coordinate declaration');
+  }
+  assert.notEqual(coordinate.name, 'z1');
+  assert.notEqual(coordinate.name, '_z1');
+  assert(
+    expression.terms.some(
+      (term) => JSON.stringify(term.theta.argument[0]) === JSON.stringify(a.expression),
+    ),
+  );
+  assert(
+    expression.terms.every(
+      (term) => JSON.stringify(term.theta.argument[1]) === JSON.stringify(mu.expression),
+    ),
+  );
+  assert.equal(
+    expression
+      .specialize({
+        fieldSize: 3,
+        eigenvalues: { z1: new api.Rational(1, 2), _z1: new api.Rational(1, 56) },
+      })
+      .value.toBigInt(),
+    6n,
+  );
+}
+
 /** Reuse every exact rank-three formula and all independent small-field type counts in a consumer. */
 export function verifySignedCycleFixtures(api: PublicAPI): {
   formulas: number;
@@ -235,6 +274,7 @@ export function verifySignedCycleFixtures(api: PublicAPI): {
   regularClasses: number;
 } {
   const formulas = verifyRegularCycleFixtures(api);
+  verifyRegularCycleNames(api);
   let regularClasses = 0;
   let polynomialCases = 0;
   for (const q of [2, 3, 5]) {

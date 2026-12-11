@@ -166,7 +166,8 @@ characters in the caller's integral lattice. GSp appends μ, and its
 `determinant` is μⁿ. The established C₂ charts retain their coordinate order:
 on the mixed torus their (x,z) and (x,y,z) become (z,x) and (z,x,μ) in the cycle
 chart, respectively, with μ=xy in GSp. A negative cycle retains its intermediate
-norm target d even when μ belongs to `F_q`.
+norm target d even when μ belongs to `F_q`. Chart placeholders receive fresh
+names; θ arguments keep the caller's original variables.
 
 ```js
 import { rootdatum, symbolicElement, deligneLusztigExpression } from 'tschevie';

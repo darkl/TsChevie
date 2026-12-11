@@ -9,6 +9,7 @@ import { signedCycleFixtures } from './fixtures/deligne-lusztig-signed-cycles.ts
 import {
   regularCycleParameter,
   verifyRegularCycleFixtures,
+  verifyRegularCycleNames,
   verifyPolynomialCounts,
 } from './fixtures/verify-deligne-lusztig-signed-cycles.ts';
 
@@ -443,4 +444,8 @@ it('retains the rank-general determinant and a genuine nonsquare-multiplier regu
   });
   expect(result.value.toBigInt()).toBe(8n);
   expect(result.determinant.toBigInt()).toBe(-1n);
+});
+
+it('keeps torus coordinate names fresh for caller-supplied variables', () => {
+  verifyRegularCycleNames(api);
 });

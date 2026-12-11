@@ -133,11 +133,26 @@ export function regularSymplecticCycleData(
   const action = multiply(multiply(frame.weights, torus.F), integerInverse(frame.weights));
   const target = torusSignedCycles(action, rank, frame.similitude);
   const weights = target.map((cycle) => frame.weights[cycle.indices[0]]);
-  const coordinates = target.map((cycle, index) => {
-    if (cycle.sign === 1) {
-      return symbolicElement('z' + String(index + 1), { fieldDegree: cycle.length });
+  // Fresh chart placeholders keep norm records in one consistent declaration namespace.
+  const names = new Set(
+    [...mu.variables, ...cycles.flatMap((cycle) => cycle.element.variables)].map(
+      (variable) => variable.name,
+    ),
+  );
+  const coordinateName = (index: number): string => {
+    let name = 'z' + String(index + 1);
+    while (names.has(name)) {
+      name = '_' + name;
     }
-    return symbolicElement('z' + String(index + 1), {
+    names.add(name);
+    return name;
+  };
+  const coordinates = target.map((cycle, index) => {
+    const name = coordinateName(index);
+    if (cycle.sign === 1) {
+      return symbolicElement(name, { fieldDegree: cycle.length });
+    }
+    return symbolicElement(name, {
       fieldDegree: 2 * cycle.length,
       norm: mu,
       normToDegree: cycle.length,
