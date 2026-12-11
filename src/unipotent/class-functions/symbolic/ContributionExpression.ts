@@ -76,7 +76,9 @@ export class DeligneLusztigContributionExpression {
         'A contribution expression requires a rational intersection and connected class record',
       );
     }
-    if (!Array.isArray(pointArguments) || pointArguments.length !== intersection.points.length) {
+    // Validate an alias so the readonly parameter keeps its precise element type.
+    const supplied = pointArguments;
+    if (!Array.isArray(supplied) || pointArguments.length !== intersection.points.length) {
       throw new RangeError('Supply one formal argument for every distinct torus point');
     }
     const argumentsByPoint = new Map<SemisimpleTorusPoint, readonly SymbolicElement[]>();
