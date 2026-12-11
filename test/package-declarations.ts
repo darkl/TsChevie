@@ -854,7 +854,8 @@ const approximateClassCount: number = symplecticCount;
 // @ts-expect-error Splitting signs are exactly +1 or -1.
 symplecticCatalog.orbitCount(2, 0);
 
-const evenSymplecticCatalog = mixedAPI.symplecticClassTypes(rootdatum('csp', 4), {
+const evenCatalogAPI = await import('tschevie/unipotent');
+const evenSymplecticCatalog = evenCatalogAPI.symplecticClassTypes(rootdatum('csp', 4), {
   characteristic: 2,
 });
 const evenSymplecticProfile: import('tschevie').SymplecticClassProfile = {
@@ -865,4 +866,4 @@ const evenSymplecticParameter: import('tschevie').SymplecticSemisimpleCycleParam
   evenSymplecticCatalog.classInfo(evenSymplecticProfile).parameter;
 const catalogCharacteristic: 0 | 2 = evenSymplecticCatalog.characteristic;
 // @ts-expect-error Catalogs select exactly the odd or characteristic-two branch.
-mixedAPI.symplecticClassTypes(rootdatum('sp', 4), { characteristic: 3 });
+evenCatalogAPI.symplecticClassTypes(rootdatum('sp', 4), { characteristic: 3 });
