@@ -216,6 +216,7 @@ export class SymplecticClassCatalog {
       ...extra,
       name: this.multiplierSquareClass + '|' + JSON.stringify(profile),
       profile,
+      selfDualClasses: selfDual.classes,
       classMultiplicity: primaryMultiplicity(choices),
       conditions: Object.freeze(conditions),
       get parameter(): SymplecticSemisimpleCycleParameter {
@@ -264,6 +265,7 @@ export class SymplecticClassCatalog {
         ...extra,
         name: info.name,
         profile: info.profile,
+        selfDualClasses: info.selfDualClasses,
         conditions: info.conditions,
         fieldSize: q,
         classMultiplicity: count,

@@ -1012,3 +1012,12 @@ individual rational labels, and exchanges the two very-even SO supports.
 The implementation reuses the existing attributed class and Green providers;
 no upstream character or class table is copied. Product composition applies
 one supplied component through the certified factor embeddings.
+
+The odd-characteristic symplectic primary catalog is an original implementation
+of the primary-polynomial and signed-partition classification in
+[D. E. Taylor, _Conjugacy Classes in Finite Conformal Symplectic Groups_ (2021)](https://www.maths.usyd.edu.au/u/don/code/Magma/CSpConjugacy.pdf).
+Its trace-orbit counting formulas use direct character sums and Möbius inversion.
+The independent test oracle uses trial polynomial factorization, quotient-field
+quadratic tests and signed-partition counts. Rational Sp labels and simultaneous
+similitude descent reuse the existing attributed MIT provider. See the
+[catalog verification](symbolic-deligne-lusztig.md#trace-pool-calculation-and-verification).

@@ -47,13 +47,17 @@ are labeled by partitions of three; their degrees are polynomials in q.
 
 Each namespace includes TypeScript declarations and editor documentation.
 
-| Import               | Computations and principal APIs                                                                                               |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `tschevie`           | Complete public API, including `mixedClasses`                                                                                 |
-| `tschevie/coxeter`   | `Coxeter`, `allwords`, `bruhat`: roots, reduced words and Bruhat order                                                        |
-| `tschevie/rootdata`  | `rootdatum`, `subspets`, `twistings`, `ss`, `centralizer`, `semisimpleClasses`: integral lattices, tori and Frobenius descent |
-| `tschevie/hecke`     | `HeckeAlgebra`, `KazhdanLusztigBasis`, `KazhdanLusztigCells`, `heckeCharacterTable`, `schurElements`                          |
-| `tschevie/unipotent` | `unipotentClasses`, `unipotentCharacters`, `greenTable`, `unipotentValues`, `iccTable`; Deligne–Lusztig and Levi maps         |
+| Import               | Computations and principal APIs                                                                                                               |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tschevie`           | Complete public API, including `mixedClasses`                                                                                                 |
+| `tschevie/coxeter`   | `Coxeter`, `allwords`, `bruhat`: roots, reduced words and Bruhat order                                                                        |
+| `tschevie/rootdata`  | `rootdatum`, `subspets`, `twistings`, `ss`, `centralizer`, `semisimpleClasses`: integral lattices, tori and Frobenius descent                 |
+| `tschevie/hecke`     | `HeckeAlgebra`, `KazhdanLusztigBasis`, `KazhdanLusztigCells`, `heckeCharacterTable`, `schurElements`                                          |
+| `tschevie/unipotent` | `unipotentClasses`, `unipotentCharacters`, `greenTable`, `unipotentValues`, `iccTable`, `symplecticClassTypes`; Deligne–Lusztig and Levi maps |
+
+The [symplectic class catalog](docs/symbolic-deligne-lusztig.md#q-free-symplectic-primary-catalogs)
+supplies q-free primary profiles, exact multiplicities and parameters for
+symbolic character formulas.
 
 ## Exact Hecke calculations
 

@@ -32,7 +32,7 @@ and imports all five
 public entry points through a browser import map. It checks exact character
 degrees, unequal-parameter Hecke arithmetic, symbolic signed cycles, prescribed
 norms and cyclotomic specialization. It supplies no bundler or Node polyfills.
-The smoke also checks split/nonsplit SO₅ mixed labels and the exact
+The smoke checks q-free symplectic primary catalogs, split/nonsplit SO₅ mixed labels and the exact
 `2(q²+1)θ(-1,-1)` contribution through the same packed public imports.
 The browser and temporary installation are released when the check finishes.
 This opt-in command leaves the hosted fast/exhaustive cadence unchanged.
@@ -605,3 +605,12 @@ return-factor labels, degrees and phases. The same verifier runs as its own
 default-heap installed batch in both schedules. `test/levi-degrees.test.ts`
 also checks rational Laurent substitution at q^d and invalid field degrees;
 previous fixed-product, coupled SO₄ and explicit twisted-D₂ regressions remain active.
+
+`test/symplectic-class-types.test.ts` checks q-free Sp/GSp primary profiles,
+coefficientwise trace-pool formulas, conditional full class counts, common
+similitude orbits and symbolic parameter reuse. The independent polynomial
+oracle shares no production matching or enumeration code. Both installed
+fixture schedules replay the committed exact controls via
+`verify-symplectic-class-types.ts`; installed declaration tests and the native
+browser smoke also use the exported catalog API. Routine catalog tests use
+these mathematical fixtures independently of Julia.

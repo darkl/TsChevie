@@ -7,10 +7,12 @@ import { symbolicConstant } from '../symbolic/SymbolicElements.js';
 import {
   selfDualUnipotentOrbit,
   symplecticBlockLabels,
+  symplecticBlockClass,
 } from '../symbolic/symplectic/SymplecticBlockClasses.js';
 import type {
   SymplecticCatalogDomain,
   SymplecticSelfDualPrimaryType,
+  SymplecticSelfDualClassInfo,
 } from './SymplecticClassTypes.js';
 
 const roots = ['plus', 'minus', 'exchanged'] as const;
@@ -37,6 +39,7 @@ export function normalizedSelfDual(
   domain: SymplecticCatalogDomain,
 ): {
   readonly blocks: readonly SymplecticSelfDualPrimaryType[];
+  readonly classes: readonly SymplecticSelfDualClassInfo[];
   readonly orbit?: SymbolicSelfDualUnipotentOrbit;
 } {
   const supplied = input;
@@ -46,7 +49,12 @@ export function normalizedSelfDual(
   const seen = new Set<string>();
   const blocks = input
     .map((block) => {
-      if (!Number.isSafeInteger(block.rank) || block.rank < 1 || seen.has(block.root)) {
+      if (
+        !Number.isSafeInteger(block.rank) ||
+        block.rank < 1 ||
+        block.rank > domain.rank ||
+        seen.has(block.root)
+      ) {
         throw new RangeError('Self-dual blocks require positive rank and distinct rooted factors');
       }
       if (
@@ -56,12 +64,15 @@ export function normalizedSelfDual(
       ) {
         throw new RangeError('Self-dual roots must match the multiplier square class');
       }
+      if (block.root === 'exchanged' && 2 * block.rank > domain.rank) {
+        throw new RangeError('An exchanged self-dual block exceeds the defining rank');
+      }
       seen.add(block.root);
       return Object.freeze({ ...block });
     })
     .sort((a, b) => roots.indexOf(a.root) - roots.indexOf(b.root));
   if (blocks.length === 0) {
-    return { blocks: Object.freeze(blocks) };
+    return { blocks: Object.freeze(blocks), classes: Object.freeze([]) };
   }
   const { orbit } = selfDualUnipotentOrbit(
     blocks.map((block) => selfDualParameter(block, domain)),
@@ -75,7 +86,26 @@ export function normalizedSelfDual(
       unipotentLabel: orbit.representatives[0][i],
     }),
   );
-  return { blocks: Object.freeze(canonical), orbit };
+  const classes = canonical.map((block): SymplecticSelfDualClassInfo => {
+    let degree: 1 | 2 = 1;
+    if (block.root === 'exchanged') {
+      degree = 2;
+    }
+    const choice = symplecticBlockClass(block.rank, degree, 0, {
+      label: block.unipotentLabel,
+      characteristic: 0,
+    });
+    const [geometric, component] = choice.provider.rationalClasses[choice.column];
+    return Object.freeze({
+      ...block,
+      returnDegree: degree,
+      partition: Object.freeze([...choice.provider.geometricClasses[geometric].partition]),
+      geometricClassIndex: geometric,
+      componentRepresentative: component,
+      similitudePartner: choice.partner,
+    });
+  });
+  return { blocks: Object.freeze(canonical), classes: Object.freeze(classes), orbit };
 }
 
 /** Omit zero-rank factors; fixed roots are ordered relative to one chosen square root. */

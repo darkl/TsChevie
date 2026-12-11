@@ -975,3 +975,11 @@ assert.deepEqual(
   hecke.schurElements(new hecke.HeckeAlgebra(new core.Coxeter('B', 2), 1)).map((s) => s.toString()),
   ['8', '4', '8', '8', '8'],
 );
+
+assert.equal(api.symplecticClassTypes, values.symplecticClassTypes);
+assert.equal(api.SymplecticClassCatalog, values.SymplecticClassCatalog);
+const primaryCatalog = values.symplecticClassTypes(data.rootdatum('csp', 6), {
+  multiplierSquareClass: 'nonsquare',
+});
+assert.equal(primaryCatalog.classCount(3), 45n);
+assert.equal(primaryCatalog.classCount(5), 165n);

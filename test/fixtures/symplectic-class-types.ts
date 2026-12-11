@@ -13,16 +13,98 @@ export const symplecticCatalogCounts = [
   { form: 'csp', rank: 1, q: 3, mu: 2, branch: 'nonsquare', count: 3n },
 ] as const;
 
-// Exact rational coefficient strings in ascending powers of q, including zeros.
+// Canonical nonzero terms in t=sqrt(q), conductor one, with exact rational coefficients.
 export const traceOrbitPolynomials = [
-  { branch: 'square', valuation: 0, degree: 1, sign: 1, coefficients: ['-3/2', '1/2'] },
-  { branch: 'square', valuation: 0, degree: 1, sign: -1, coefficients: ['-1/2', '1/2'] },
-  { branch: 'nonsquare', valuation: 0, degree: 1, sign: 1, coefficients: ['-1/2', '1/2'] },
-  { branch: 'nonsquare', valuation: 0, degree: 1, sign: -1, coefficients: ['1/2', '1/2'] },
-  { branch: 'square', valuation: 0, degree: 2, sign: 1, coefficients: ['1/4', '-1/2', '1/4'] },
-  { branch: 'nonsquare', valuation: 0, degree: 2, sign: 1, coefficients: ['-3/4', '-1/2', '1/4'] },
-  { branch: 'square', valuation: 0, degree: 2, sign: -1, coefficients: ['-1/4', '0', '1/4'] },
-  { branch: 'nonsquare', valuation: 0, degree: 2, sign: -1, coefficients: ['-1/4', '0', '1/4'] },
-  { branch: 'square', valuation: 1, degree: 3, sign: 1, coefficients: ['-1/6', '0', '1/6'] },
-  { branch: 'nonsquare', valuation: 1, degree: 3, sign: -1, coefficients: ['-1/6', '0', '1/6'] },
+  {
+    branch: 'square',
+    degree: 1,
+    sign: 1,
+    terms: [
+      [0, ['-3/2']],
+      [2, ['1/2']],
+    ],
+  },
+  {
+    branch: 'square',
+    degree: 1,
+    sign: -1,
+    terms: [
+      [0, ['-1/2']],
+      [2, ['1/2']],
+    ],
+  },
+  {
+    branch: 'nonsquare',
+    degree: 1,
+    sign: 1,
+    terms: [
+      [0, ['-1/2']],
+      [2, ['1/2']],
+    ],
+  },
+  {
+    branch: 'nonsquare',
+    degree: 1,
+    sign: -1,
+    terms: [
+      [0, ['1/2']],
+      [2, ['1/2']],
+    ],
+  },
+  {
+    branch: 'square',
+    degree: 2,
+    sign: 1,
+    terms: [
+      [0, ['1/4']],
+      [2, ['-1/2']],
+      [4, ['1/4']],
+    ],
+  },
+  {
+    branch: 'nonsquare',
+    degree: 2,
+    sign: 1,
+    terms: [
+      [0, ['-3/4']],
+      [2, ['-1/2']],
+      [4, ['1/4']],
+    ],
+  },
+  {
+    branch: 'square',
+    degree: 2,
+    sign: -1,
+    terms: [
+      [0, ['-1/4']],
+      [4, ['1/4']],
+    ],
+  },
+  {
+    branch: 'nonsquare',
+    degree: 2,
+    sign: -1,
+    terms: [
+      [0, ['-1/4']],
+      [4, ['1/4']],
+    ],
+  },
+  {
+    branch: 'square',
+    degree: 3,
+    sign: 1,
+    terms: [
+      [2, ['-1/6']],
+      [6, ['1/6']],
+    ],
+  },
+  {
+    branch: 'nonsquare',
+    degree: 3,
+    sign: -1,
+    terms: [
+      [2, ['-1/6']],
+      [6, ['1/6']],
+    ],
+  },
 ] as const;

@@ -13,6 +13,7 @@ import {
   symplecticCatalogCounts,
   traceOrbitPolynomials,
 } from './fixtures/symplectic-class-types.ts';
+import { verifySymplecticCatalogs } from './fixtures/verify-symplectic-class-types.ts';
 import { repeatedTorusWord } from './fixtures/deligne-lusztig-repeated-cycles.ts';
 
 it('reproduces the fixed-multiplier reference counts with an independent polynomial oracle', () => {
@@ -41,10 +42,11 @@ for (const oracle of traceOrbitPolynomials) {
     const catalog = api.symplecticClassTypes(api.rootdatum('csp', 8), {
       multiplierSquareClass: oracle.branch,
     });
-    expect(catalog.orbitCount(oracle.degree, oracle.sign).toJSON()).toEqual({
-      coefficients: oracle.coefficients,
-      valuation: oracle.valuation,
-    });
+    expect(
+      api.CyclotomicHalfPolynomial.of(catalog.orbitCount(oracle.degree, oracle.sign)).toCanonical(
+        1,
+      ),
+    ).toEqual(oracle.terms);
   });
 }
 
@@ -280,4 +282,105 @@ it('rejects unsupported lattices, even fields, invalid dimensions and multiplier
     catalog.classInfo({ primary: [{ degree: 2, sign: 1, partition: [1] }], selfDual: [] }),
   ).toThrow(/rank/);
   expect(() => catalog.orbitCount(0, 1)).toThrow(RangeError);
+});
+
+for (const [q, rank] of [
+  [3, 4],
+  [3, 5],
+  [5, 4],
+] as const) {
+  for (const branch of ['square', 'nonsquare'] as const) {
+    it(`checks complete higher-rank GSp primary counts: q=${q}, rank=${rank}, ${branch}`, () => {
+      let mu = 1;
+      if (branch === 'nonsquare') {
+        mu = 2;
+      }
+      const expected = polynomialSymplecticClassCount(q, rank, mu, true);
+      const catalog = api.symplecticClassTypes(api.rootdatum('csp', 2 * rank), {
+        multiplierSquareClass: branch,
+      });
+      expect(catalog.classCount(q)).toBe(expected);
+    });
+  }
+}
+
+it('keeps an existing class separate from a genuinely empty torus intersection', () => {
+  const catalog = api.symplecticClassTypes(api.rootdatum('csp', 6), {
+    multiplierSquareClass: 'nonsquare',
+  });
+  const info = catalog.classInfo({
+    primary: [{ degree: 3, sign: -1, partition: [1] }],
+    selfDual: [],
+  });
+  expect(info.classMultiplicity.evaluate(3).toBigInt()).toBe(4n);
+  expect(api.deligneLusztigExpression(catalog.group, [], info.parameter).terms).toEqual([]);
+});
+
+it('snapshots primary input and exposes exact self-dual partitions without parsing labels', () => {
+  const primary = [{ degree: 1, sign: -1 as const, partition: [2, 1] }];
+  const catalog = api.symplecticClassTypes(api.rootdatum('sp', 6));
+  const info = catalog.classInfo({ primary, selfDual: [] });
+  primary[0].partition[0] = 3;
+  expect(info.profile.primary[0].partition).toEqual([2, 1]);
+  expect(info.parameter).toBe(info.parameter);
+  expect(Object.isFrozen(info.traceOrbits[0].terms)).toBe(true);
+  expect(Object.isFrozen(info.conditions)).toBe(true);
+  const selected = api.symplecticClassTypes(api.rootdatum('csp', 6)).classInfo({
+    primary: [],
+    selfDual: [
+      { root: 'plus', rank: 2, unipotentLabel: '22(2)' },
+      { root: 'minus', rank: 1, unipotentLabel: '2(2)' },
+    ],
+  });
+  expect(selected.selfDualClasses.map((block) => block.partition)).toEqual([[2, 2], [2]]);
+  expect(
+    selected.selfDualClasses.every(
+      (block) => block.returnDegree === 1 && Number.isSafeInteger(block.componentRepresentative),
+    ),
+  ).toBe(true);
+  expect(selected.selfDualUnipotentOrbit?.representatives).toEqual([
+    ['22(2)', '2(11)'],
+    ['22(2)', '2(2)'],
+  ]);
+});
+
+it('checks known constant multipliers and rejects invalid ranks before loading class metadata', () => {
+  const G = api.rootdatum('csp', 6);
+  const square = api.symplecticClassTypes(G, { multiplier: api.symbolicConstant(-1) });
+  expect(square.classCount(5)).toBe(257n);
+  expect(() => square.specialize(3)).toThrow(/square class/);
+  const nonsquare = api.symplecticClassTypes(G, {
+    multiplier: api.symbolicConstant(-1),
+    multiplierSquareClass: 'nonsquare',
+  });
+  expect(nonsquare.classCount(3)).toBe(45n);
+  expect(() => nonsquare.specialize(5)).toThrow(/square class/);
+  expect(() =>
+    api.symplecticClassTypes(G, {
+      multiplier: api.symbolicConstant(1),
+      multiplierSquareClass: 'nonsquare',
+    }),
+  ).toThrow(/one is square/);
+  expect(() =>
+    square.classInfo({
+      primary: [],
+      selfDual: [{ root: 'plus', rank: Number.MAX_SAFE_INTEGER, unipotentLabel: '2' }],
+    }),
+  ).toThrow(/rank/);
+  expect(() =>
+    nonsquare.classInfo({
+      primary: [],
+      selfDual: [{ root: 'exchanged', rank: 2, unipotentLabel: '22' }],
+    }),
+  ).toThrow(/rank/);
+  expect(() =>
+    square.classInfo({
+      primary: [],
+      selfDual: [{ root: 'exchanged', rank: 1, unipotentLabel: '2' }],
+    }),
+  ).toThrow(/square class/);
+});
+
+it('shares every exact count and coefficient assertion with the installed verifier', () => {
+  expect(verifySymplecticCatalogs(api)).toBe(19);
 });

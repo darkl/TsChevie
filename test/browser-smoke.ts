@@ -124,5 +124,12 @@ export function runBrowserSmoke(): BrowserSmokeResult {
       contribution.terms[0].coefficient.equals(new library.LaurentPolynomial([2, 0, 2])),
     'orthogonal component contributions',
   );
+  const catalog = library.symplecticClassTypes(rootdatum('csp', 6), {
+    multiplierSquareClass: 'nonsquare',
+  });
+  check(
+    catalog.classCount(3) === 45n && catalog.classCount(5) === 165n,
+    'q-free symplectic primary catalogs',
+  );
   return { checks };
 }

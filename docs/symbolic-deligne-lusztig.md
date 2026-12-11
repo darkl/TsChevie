@@ -64,12 +64,14 @@ nonempty terms can separately cancel after θ is specialized.
 
 ## Supplied classes and class catalogs
 
-The symbolic parameter describes one chosen class family. Finite-field class
-enumeration is a separate operation with a specified q:
+A symbolic parameter describes one chosen class family. The symplectic primary
+catalog supplies such parameters without choosing q. Finite-field enumeration
+supplies individual classes at a specified q:
 
 | Starting data                                                       | Operation                                                        | Result                                                                                 |
 | ------------------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | Group, torus word and eigenvalue class description                  | `deligneLusztigExpression(G, word, parameter)`                   | Formal terms and class conditions; exact specialization is a later step                |
+| Split Sp/GSp and a multiplier square class                          | `symplecticClassTypes(G, options)`                               | Lazy q-free primary profiles, exact multiplicities and symbolic parameters             |
 | Group and field size                                                | `semisimpleClasses(G, q)`                                        | Semisimple class catalog with rational labels                                          |
 | One rational semisimple class                                       | `mixedClasses(splitting, i)`                                     | Rational mixed labels above that semisimple part, including certified component fusion |
 | Chosen mixed label and torus at that field                          | `deligneLusztigMixedValue(mixed, T, j)`                          | Exact cyclotomic value on the supplied entry                                           |
@@ -84,6 +86,114 @@ consumes a selected mixed entry. The
 [contribution adapter](#component-transport-contribution-expressions) retains
 formal coefficients from an existing reference-field matching certificate;
 validity across other field branches requires its own certificate and chart.
+
+## Q-free symplectic primary catalogs
+
+`symplecticClassTypes(G, options)` covers odd-characteristic split Sp₂ₙ and
+GSp₂ₙ in their certified defining lattices. It follows the primary-type model
+of GL's `classTypes`: each record groups actual classes with one collection of
+Jordan decorations. Its `classTypes` property is a fresh lazy iterable; `classInfo`
+queries one profile, and `specialize(q)` filters by exact multiplicity while
+keeping eigenvalues formal.
+
+Construct a class parameter, then feed it to the existing evaluator:
+
+```js
+import { rootdatum, symplecticClassTypes, deligneLusztigExpression } from 'tschevie';
+
+const catalog = symplecticClassTypes(rootdatum('sp', 4));
+const info = catalog.classInfo({
+  primary: [{ degree: 1, sign: -1, partition: [1, 1] }],
+  selfDual: [],
+});
+const formula = deligneLusztigExpression(catalog.group, [1], info.parameter);
+console.log(info.classMultiplicity.toString());
+console.log(info.parameter.cycles[0].element.field.degree);
+console.log(formula.terms.map((term) => term.coefficient.toString()).join('; '));
+console.log(info.classMultiplicity.evaluate(3).toString());
+```
+
+```text
+(q - 1)/2
+2
+q + 1; q + 1
+1
+```
+
+Here `degree` is the Frobenius degree of the trace y=x+μ/x. The sign records
+whether x²−yx+μ splits over F\_(q^degree): +1 gives GL and −1 gives a unitary
+centralizer block. `partition` gives its Jordan sizes. Repeated primary entries
+denote distinct trace polynomials, including when their partitions agree.
+`traceOrbits` records the additive keys as two summands `[x, μ/x]`, parallel to
+`parameter.cycles`; θ coordinates remain multiplicative expressions.
+
+The multiplicity counts distinct polynomial choices from each signed degree
+pool by a falling factorial, divided by factorials of identical decorations.
+`info.conditions` records odd characteristic, the multiplier square class and
+required pool capacities. The evaluator adds the exact eigenvalue-orbit
+separation conditions. Keep both condition lists with the formula: class
+existence, torus nonintersection and cancellation of nonempty θ sums are
+separate questions.
+
+GSp counts refer to **one fixed multiplier**, rather than all multipliers at
+once. The default is a formal square multiplier; select `nonsquare` explicitly
+for the other branch:
+
+```js
+import { rootdatum, symplecticClassTypes } from 'tschevie';
+
+const G = rootdatum('csp', 6);
+const square = symplecticClassTypes(G);
+const nonsquare = symplecticClassTypes(G, { multiplierSquareClass: 'nonsquare' });
+for (const q of [3, 5]) {
+  console.log(square.classCount(q).toString(), nonsquare.classCount(q).toString());
+}
+```
+
+```text
+93 45
+257 165
+```
+
+The catalog fixes one square root ρ of μ for all profiles. Square multipliers
+have distinct `plus` and `minus` roots ρ and −ρ in F_q. Changing the chosen
+orientation permutes profiles. A nonsquare multiplier gives one `exchanged`
+orbit over F\_(q²); a rank-r block contributes 2r to the defining rank and
+returns the Sp₂r(q²) labels. Self-dual entries specify `root`, `rank` and
+`unipotentLabel`. `selfDualClasses` exposes the exact Jordan partition,
+geometric/component indices, return degree and similitude partner.
+
+GSp takes the **one simultaneous** nonsquare-similitude action on all fixed
+blocks. `selfDualUnipotentOrbit` retains every tuple representative. In
+particular, two regular Sp₂ factors retain the equal-sign and opposite-sign
+orbits as distinct classes. Over the quadratic return field the action is
+trivial. These operations reuse the symbolic evaluator's existing Sp labels
+and joint descent.
+
+### Trace-pool calculation and verification
+
+The primary classification follows
+[Taylor's conformal symplectic classification](https://www.maths.usyd.edu.au/u/don/code/Magma/CSpConjugacy.pdf).
+For e dividing d, let z_e be 2 if μ is square in F\_(q^e), and 0 otherwise.
+If d/e is odd, the numbers of y in that subfield with positive/negative
+quadratic discriminant are `(q^e-z_e-1)/2` and `(q^e-z_e+1)/2`. If d/e is
+even, all `q^e-z_e` nonzero discriminants become squares in F\_(q^d).
+Möbius inversion removes proper subfields; division by d counts trace
+Frobenius orbits. The reciprocal identification is already present in y.
+
+Tests compare every coefficient of the resulting rational polynomials,
+including the lowest degree-three exponent, with committed exact expectations. A
+separate small-field oracle factors trace polynomials and tests the quadratic
+in each quotient field. Signed-partition enumeration and a Burnside average
+for the common action independently check full counts, including the rank-three
+controls above and ranks four/five. The iterator's rank-twenty prefix is checked
+with field selection and Green/value-data construction blocked.
+
+| Scope                               | Support                                                                                            | Further layers                                                                             |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Primary profiles and multiplicities | Arbitrary rank, odd-characteristic split Sp/GSp; identity cosets and transported defining lattices | Other isogenies and ambient twists                                                         |
+| Class parameters                    | GL/unitary Jordan blocks, fixed/exchanged symplectic blocks, exact joint rational labels           | Concrete finite-field eigenvalues, matrix representatives and individual class enumeration |
+| Cardinalities                       | Exact conditional number of classes per profile                                                    | Class sizes and full centralizer orders                                                    |
 
 ## Choose the class parameters
 

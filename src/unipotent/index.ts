@@ -199,6 +199,7 @@ export type {
   SymplecticClassCatalogOptions,
   SymplecticPrimaryType,
   SymplecticSelfDualPrimaryType,
+  SymplecticSelfDualClassInfo,
   SymplecticClassProfile,
   SymplecticTraceOrbitKey,
   SymplecticClassExistenceCondition,

@@ -345,3 +345,13 @@ theta record without combining distinct point identities. `WeylExpressionOrbit.t
 retains its existing key re-export. Mathematical providers own Green coefficients,
 rational class descent and component fusion; the shallow folder groups class
 validation, matching and specialization by responsibility.
+
+`unipotent/class-functions/catalogs/` owns q-free primary profiles.
+`PrimaryCounting.ts` shares Möbius and falling-factorial arithmetic with the
+GL class catalog. The symplectic modules separate exact trace pools, lazy
+primary and self-dual enumeration, symbolic parameter construction, public
+contracts and the catalog facade. Self-dual labels and the common similitude
+operation come from `symbolic/symplectic/SymplecticBlockClasses.ts`; class-side
+iteration constructs no Green, ICC or character-value factors. Public imports
+are `SymplecticClassCatalog` and `symplecticClassTypes` in the root and unipotent
+namespaces.

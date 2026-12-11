@@ -65,11 +65,23 @@ export type SymplecticClassExistenceCondition =
       readonly available: RationalLaurentPolynomial;
     };
 
+/** Canonical self-dual block metadata in the existing Sp geometric/component basis. */
+export interface SymplecticSelfDualClassInfo extends SymplecticSelfDualPrimaryType {
+  readonly returnDegree: 1 | 2;
+  readonly partition: readonly number[];
+  readonly geometricClassIndex: number;
+  readonly componentRepresentative: number;
+  /** Non-square base-field similitude partner; degree two makes this action trivial. */
+  readonly similitudePartner: string;
+}
+
 /** A family of actual classes with the same primary decorations at a fixed multiplier. */
 export interface SymplecticClassInfo {
   /** Canonical primary/rational-label name, independent of field size and eigenvalue names. */
   readonly name: string;
   readonly profile: SymplecticClassProfile;
+  /** Exact rooted Jordan partitions and component indices, parallel to profile.selfDual. */
+  readonly selfDualClasses: readonly SymplecticSelfDualClassInfo[];
   /** Exact number of actual classes; evaluate only under the recorded existence conditions. */
   readonly classMultiplicity: RationalLaurentPolynomial;
   readonly conditions: readonly SymplecticClassExistenceCondition[];

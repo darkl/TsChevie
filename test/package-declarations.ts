@@ -832,3 +832,24 @@ matchSemisimpleTorus(mixedSplitting, plainTorusCoset);
   // @ts-expect-error The torus must retain an explicit ambient embedding.
   mixedAPI.deligneLusztigMixedValue(mixedCatalog, mixedAPI.spets(mixedTorus.W));
 }
+
+const symplecticCatalog: import('tschevie').SymplecticClassCatalog = (
+  await import('tschevie/unipotent')
+).symplecticClassTypes(rootdatum('sp', 4));
+const symplecticProfile: import('tschevie').SymplecticClassProfile = {
+  primary: [{ degree: 1, sign: -1, partition: [1, 1] }],
+  selfDual: [],
+};
+const symplecticInfo: import('tschevie/unipotent').SymplecticClassInfo =
+  symplecticCatalog.classInfo(symplecticProfile);
+const symbolicPrimaryParameter: import('tschevie').SymplecticSemisimpleCycleParameter =
+  symplecticInfo.parameter;
+const primaryMultiplicity: import('tschevie').RationalLaurentPolynomial =
+  symplecticInfo.classMultiplicity;
+const symplecticCount: bigint = symplecticCatalog.classCount(3);
+// @ts-expect-error The class catalog retains immutable Jordan partitions.
+symplecticInfo.profile.primary[0].partition.push(2);
+// @ts-expect-error Conditional class counts retain bigint precision.
+const approximateClassCount: number = symplecticCount;
+// @ts-expect-error Splitting signs are exactly +1 or -1.
+symplecticCatalog.orbitCount(2, 0);

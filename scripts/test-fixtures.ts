@@ -1,6 +1,7 @@
 import { runInstalledFixtureBatches } from './fixture-consumer.ts';
 
 await runInstalledFixtureBatches([
+  { name: 'symplectic-class-types', file: 'symplectic-class-types.ts' },
   {
     name: 'deligne-lusztig-symplectic-symbolic',
     file: 'deligne-lusztig-symplectic-symbolic-full.ts',
