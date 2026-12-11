@@ -16,9 +16,9 @@ for (const q of [3, 5, 7, 9]) {
   }
 }
 
-it('records the separate SO5 mixed-catalog component-action gap', () => {
+it('enumerates the complete SO5 mixed catalog alongside contribution expressions', () => {
   const { splitting } = so5ContributionInput(api, 3, 0);
-  expect(() => api.mixedClasses(splitting, 0)).toThrow(/component action on multiple rational/);
+  expect(api.mixedClasses(splitting, 0).classes).toHaveLength(4);
 });
 
 it('reuses all stored labeled PGL4 components and agrees with the exact evaluator', () => {

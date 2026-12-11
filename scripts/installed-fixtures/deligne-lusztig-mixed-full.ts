@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { verifyOrthogonalMixedFixtures } from '../../test/fixtures/verify-orthogonal-mixed-classes.ts';
 import * as api from 'tschevie';
 import * as unipotent from 'tschevie/unipotent';
 import { verifyContributionFixtures } from '../../test/fixtures/verify-deligne-lusztig-contributions.ts';
@@ -26,4 +27,8 @@ assert.equal(
 );
 console.log(
   `Installed exact component contribution expressions passed: ${verifyContributionFixtures(api)}`,
+);
+
+console.log(
+  `Installed exact orthogonal mixed classes and contribution formulas passed: ${verifyOrthogonalMixedFixtures(api)}`,
 );
