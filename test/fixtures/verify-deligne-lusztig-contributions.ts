@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
-import type { DeligneLusztigContributionExpression } from '../../src/index.js';
+import type { DeligneLusztigContributionExpression, SymbolicElement } from '../../src/index.js';
 import type { FixtureAPI } from './FixtureAPI.ts';
+import {
+  deligneLusztigMixedFixture,
+  deligneLusztigMixedInput,
+} from './verify-deligne-lusztig-mixed.ts';
 import {
   so5ContributionFixtures,
   type ContributionFixture,
@@ -71,9 +75,93 @@ export function verifySO5ContributionCase(
   return expression;
 }
 
-/** Check several odd fields without substituting them into the expected symbolic formulas. */
+/** Compare the adapter with every stored split/missed PGL4 contribution and exact value. */
+export function verifyPGL4ContributionFixtures(api: FixtureAPI): number {
+  const cases = deligneLusztigMixedFixture().cases.filter(
+    (c) => c.family === 'pgl' && c.dimension === 4,
+  );
+  for (const c of cases) {
+    const { mixed, torus } = deligneLusztigMixedInput(api, c);
+    const intersection = api.semisimpleTorusIntersection(
+      mixed.semisimple,
+      torus,
+      mixed.semisimpleClass,
+    );
+    let selected = mixed.classes[c.mixedIndex].representative;
+    if (c.representativeIndex !== undefined) {
+      selected = mixed.connectedClasses[c.representativeIndex];
+    }
+    const pointArguments = intersection.points.map((point) => ({
+      point,
+      argument: point.point.toJSON().map((phase): SymbolicElement => {
+        if (phase === '0') {
+          return api.symbolicConstant(1);
+        }
+        assert.equal(phase, '1/2');
+        return api.symbolicConstant(-1);
+      }),
+    }));
+    const expression = api.deligneLusztigContributionExpression(
+      intersection,
+      mixed.unipotentClasses,
+      selected,
+      pointArguments,
+    );
+    const numeric = api.deligneLusztigMixedValue(mixed, torus, c.mixedIndex, {
+      character: c.character,
+      representative: selected,
+    });
+    assert.equal(expression.contributions.length, c.terms.length);
+    for (const [i, expected] of c.terms.entries()) {
+      const actual = expression.contributions[i];
+      assert.deepEqual(actual.green.toCanonical(1), expected.green);
+      assert.deepEqual(actual.point.point.toJSON(), expected.point);
+      assert.equal(actual.transport.componentIndex, expected.component);
+      assert.equal(actual.weight.toString(), '1');
+      assert.deepEqual(actual.green.toCanonical(1), numeric.terms[i].green.toCanonical(1));
+    }
+    let value = api.CyclotomicNumber.of(0);
+    assert.equal(expression.terms.length, intersection.points.length);
+    for (const [i, point] of intersection.points.entries()) {
+      let expected = new api.LaurentPolynomial([]);
+      for (const entry of c.terms.filter(
+        (t) => JSON.stringify(t.point) === JSON.stringify(point.point.toJSON()),
+      )) {
+        for (const [exponent, basis] of entry.green) {
+          assert(exponent % 2 === 0);
+          assert(basis.slice(1).every((coordinate) => coordinate === '0'));
+          expected = expected.add(new api.LaurentPolynomial([BigInt(basis[0])], exponent / 2));
+        }
+      }
+      assert.deepEqual(
+        api.CyclotomicHalfPolynomial.of(expression.terms[i].coefficient).toCanonical(1),
+        api.CyclotomicHalfPolynomial.of(expected).toCanonical(1),
+      );
+      assert.deepEqual(
+        expression.terms[i].theta.argument,
+        pointArguments[i].argument.map((element) => element.expression),
+      );
+      const phase = point.point.evaluate(c.character);
+      const theta = api.CyclotomicNumber.rootOfUnity(
+        Number(phase.denominator),
+        Number(phase.numerator),
+      );
+      value = value.add(
+        theta.mul(expression.terms[i].coefficient.evaluate(c.fieldSize).toBigInt()),
+      );
+    }
+    assert.deepEqual(value.toCanonical(c.cyclotomicOrder), c.expected);
+    assert.deepEqual(
+      value.toCanonical(c.cyclotomicOrder),
+      numeric.value.toCanonical(c.cyclotomicOrder),
+    );
+  }
+  return cases.length;
+}
+
+/** Check odd reference fields while expected coefficients remain polynomials, then reuse PGL4 data. */
 export function verifyContributionFixtures(api: FixtureAPI): number {
-  let count = 0;
+  let count = verifyPGL4ContributionFixtures(api);
   for (const q of [3, 5, 7, 9]) {
     for (const fixture of so5ContributionFixtures) {
       verifySO5ContributionCase(api, fixture, q);

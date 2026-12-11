@@ -21,12 +21,15 @@ export interface DeligneLusztigMixedOptions extends SemisimpleTorusIntersectionO
 
 /** Original geometric and component indices of one connected rational unipotent class. */
 export interface DeligneLusztigUnipotentClassIndex {
+  /** Zero-based index in the connected UnipotentClasses.classes array. */
   readonly geometricIndex: number;
+  /** Full geometric component representative, as in rationalClassesAt(referenceField). */
   readonly componentIndex: number;
 }
 
 /** Field-aware connected label, before fusion by semisimple centralizer components. */
 export interface DeligneLusztigUnipotentClass extends DeligneLusztigUnipotentClassIndex {
+  /** Exact rationalClassNamesAt(referenceField) entry, with component suffix retained. */
   readonly label: string;
 }
 

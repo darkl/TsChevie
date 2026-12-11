@@ -31,13 +31,30 @@ export function connectedGreenContributions(
   selected: string | DeligneLusztigUnipotentClassIndex,
 ): ConnectedGreenContributions {
   const centralizer = intersection.semisimpleClass.connectedFrobenius;
-  const action = uc.coset?.F ?? identity(uc.group.rank);
-  if (uc.group !== centralizer.W || !equalMatrices(action, centralizer.F)) {
-    throw new RangeError(
-      'Connected classes must retain the selected centralizer owner and Frobenius',
-    );
+  if (uc.group !== centralizer.W) {
+    throw new RangeError('Connected classes must retain the selected centralizer owner');
   }
   const field = finiteField(intersection.fieldSize, uc.characteristic);
+  const pullbackOwner = uc.productFrobenius ?? uc.frobeniusIsogeny;
+  let sameFrobenius: boolean;
+  if (pullbackOwner !== undefined) {
+    // A one-factor explicit product can keep W while storing its action
+    // outside uc.coset. Compare the actual exact pullback with q*F.
+    const pullback = pullbackOwner.pullback(field.q);
+    sameFrobenius =
+      pullback.length === centralizer.W.rank &&
+      pullback.every(
+        (row, i) =>
+          row.length === centralizer.W.rank &&
+          row.every((value, j) => value === field.q * BigInt(centralizer.F[i][j])),
+      );
+  } else {
+    const action = uc.coset?.F ?? identity(uc.group.rank);
+    sameFrobenius = equalMatrices(action, centralizer.F);
+  }
+  if (!sameFrobenius) {
+    throw new RangeError('Connected classes must retain the selected centralizer Frobenius');
+  }
   const pairs = uc.rationalClassesAt(field.q);
   const names = uc.rationalClassNamesAt(field.q);
   let indices: number[];

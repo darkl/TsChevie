@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import * as api from 'tschevie';
 import * as unipotent from 'tschevie/unipotent';
+import { verifyContributionFixtures } from '../../test/fixtures/verify-deligne-lusztig-contributions.ts';
 import {
   deligneLusztigMixedFixture,
   verifyDeligneLusztigMixedCase,
@@ -13,4 +14,16 @@ for (const c of deligneLusztigMixedFixture().cases) {
 }
 console.log(
   'Installed exact mixed Deligne-Lusztig values passed: 24 cases, all individual symbolic Green terms and exact torus-character phases',
+);
+
+assert.equal(
+  api.deligneLusztigContributionExpression,
+  unipotent.deligneLusztigContributionExpression,
+);
+assert.equal(
+  api.DeligneLusztigContributionExpression,
+  unipotent.DeligneLusztigContributionExpression,
+);
+console.log(
+  `Installed exact component contribution expressions passed: ${verifyContributionFixtures(api)}`,
 );

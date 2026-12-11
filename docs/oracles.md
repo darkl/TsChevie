@@ -4221,3 +4221,38 @@ identity-only rejection. Subsequent checks cover shared characteristic guards,
 invalid rational labels, immutable selections, empty intersections and exact
 specialization/cancellation. The symplectic solver and original Julia fixtures
 are unchanged.
+
+## Disconnected symbolic component contributions
+
+`deligne-lusztig-contributions.ts` gives original exact SO₅ fixtures in odd
+characteristic. Native coordinates `(1/2,1/2)` mean −1 on the split four-space;
+the ambient torus word `[1]` is the positive two-cycle. One matched point has
+two weight-one transports. Their words `[0]` and `[1]` in the connected SO₄
+root frame twist the two A₁ factors separately. For label `2,11` the coefficients
+are `1+q` and `1-q`; `11,2` reverses them. Identity `11,11` gives `1-q²` twice.
+These are the signed A₁ Green degrees, with regular-unipotent value one.
+The connected-coset normalization is the same
+[character formula (7.1)](https://londmathsoc.onlinelibrary.wiley.com/doi/full/10.1112/blms.12899)
+used by the existing numeric evaluator.
+
+Expected and actual coefficients are serialized in the same exact canonical
+basis, with exponents in v=√q and rational power-basis coordinates. The sixteen
+cases use reference fields 3,5,7,9 but compare the full polynomial in q, the
+literal theta argument −1, and both individual component transports. The
+nonsplit rational class retains an identity unipotent label and an empty
+intersection. Fourteen stored PGL₄ cases from `value-deligne-lusztig-mixed.json`
+add exact original Green coefficients, row/column labels and component indices;
+the aggregated expression agrees with their exact cyclotomic values.
+
+The initial baseline had sixteen intended missing-adapter failures and one
+passing gap characterization. The latter records the separate SO₅ mixed-class
+fusion gate on multiple connected SO₄ rational labels. The new adapter selects
+one connected label and preserves every transport without claiming a full
+fusion catalog. Ordinary and installed tests require no Julia process.
+
+An additional red regression wraps the nonsplit connected datum in a one-factor
+explicit product while retaining the same W owner. The ordinary coset slot is
+empty in this representation. The adapter now compares the actual exact
+pullback with qF; the wrong twist is rejected and the matching product wrapper
+agrees with the ordinary class record. This verifies full Frobenius ownership
+independently of the input representation.

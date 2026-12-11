@@ -5,6 +5,8 @@ multiplied by formal torus-character values θ(t). Construction uses symbolic
 eigenvalues, their field/norm declarations and a rational torus Weyl word.
 Specialization supplies q, multiplicative eigenvalue phases and a character later.
 The function and its types are exported from `tschevie` and `tschevie/unipotent`.
+The [contribution adapter](#component-transport-contribution-expressions) reuses
+an existing rational matching certificate with an explicit formal theta chart.
 
 | Workflow                                                   | Parameter                      | Guide section                                                |
 | ---------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------ |
@@ -514,3 +516,88 @@ coefficient to `q+1` and retains a different rational-class orbit.
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | Split Sp/GSp self-dual blocks | Arbitrary rank and exact rational unipotent labels in odd/even characteristic; q² return fields for exchanged blocks; joint GSp descent | Other central isogenies and nonidentity ambient Frobenius                 |
 | Rational metadata             | Canonical Sp-label tuples for the selected symplectic orbit, including unequal and equal Green columns                                  | A general explicit embedded connected-centralizer datum for the cycle API |
+
+## Component-transport contribution expressions
+
+`deligneLusztigContributionExpression(intersection, classes, selected, pointArguments)`
+assembles a certified rational torus intersection using the shared Green provider.
+`classes` is the unipotent record of the selected connected centralizer, with
+its original lattice and Frobenius. `selected` is an exact rational label or
+`{geometricIndex,componentIndex}`. Each point argument is
+`{point,argument:[symbolicElement,...]}`, with an actual owned point and an
+explicit theta chart. Fields and norm assumptions remain in those elements.
+
+The result keeps every component in `contributions`, with its original transport,
+exact `green`, weight one and formal theta argument. `terms` adds coefficients
+at the same actual torus point. Distinct points remain separate when their
+formal arguments happen to agree. An empty intersection has no terms and still
+validates the connected rational label. The numeric mixed-value evaluator uses
+the same contribution plan.
+
+For split SO₅ in odd characteristic, let s act by −1 on a split four-space and
+by +1 on its perpendicular line. The positive two-cycle torus contains one
+matching point. Its two component transports give `q+1` and `1-q` at a regular
+unipotent in one A₁ factor and identity in the other. Their sum is `2θ(-1)`.
+At identity they both give `1-q²`, so the result is `2(1-q²)θ(-1)`.
+
+```js
+import {
+  rootdatum,
+  ss,
+  Rational,
+  rationalSemisimpleClasses,
+  subspets,
+  semisimpleTorusIntersection,
+  unipotentClasses,
+  symbolicConstant,
+  deligneLusztigContributionExpression,
+} from 'tschevie';
+
+const G = rootdatum('so', 5);
+const s = ss(G, [new Rational(1, 2), new Rational(1, 2)]);
+const splitting = rationalSemisimpleClasses(G, s, 3);
+const T = subspets(G, [], [1]);
+const match = semisimpleTorusIntersection(splitting, T, 0);
+const classes = unipotentClasses(splitting.classes[0].connectedFrobenius, 0);
+const argumentsByPoint = match.points.map((point) => ({
+  point,
+  argument: [symbolicConstant(-1)],
+}));
+const mixed = deligneLusztigContributionExpression(match, classes, '2,11', argumentsByPoint);
+const identity = deligneLusztigContributionExpression(match, classes, '11,11', argumentsByPoint);
+console.log(
+  mixed.contributions.length,
+  mixed.contributions.map((c) => c.weight.toString()).join(','),
+);
+console.log(mixed.terms[0].coefficient.toString());
+console.log(JSON.stringify(mixed.terms[0].theta.argument));
+console.log(identity.terms[0].coefficient.toString());
+
+const missed = semisimpleTorusIntersection(splitting, T, 1);
+const nonsplit = unipotentClasses(splitting.classes[1].connectedFrobenius, 0);
+console.log(
+  nonsplit.rationalClassNamesAt(3).includes('11,11'),
+  deligneLusztigContributionExpression(missed, nonsplit, '11,11', []).terms.length,
+);
+```
+
+```text
+2 1,1
+2
+[{"kind":"constant","value":-1}]
+-2q^2 + 2
+true 0
+```
+
+The reference field records the rational branch and matching certificate; it
+is never substituted in the Green coefficients. Here the independent A₁
+calculation proves the formula for every odd q, and exact tests repeat the
+same symbolic comparison at reference fields 3,5,7,9. For general inputs the
+adapter combines the supplied certificate and chart; generic validity over
+other fields requires its own branch and chart verification.
+
+| Path                        | Scope                                                                                                                           |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Contribution expressions    | Existing rational matching certificate, exact connected label, integral ordinary Green polynomials, explicit formal theta chart |
+| Full mixed catalog for SO₅  | Requires a component action on the two connected regular SO₄ labels; the current catalog rejects that unverified fusion         |
+| General eigenvalue families | Use the family-specific symbolic parameter API; this adapter retains a supplied discrete certificate                            |

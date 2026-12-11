@@ -455,3 +455,13 @@ records the exact coefficient format and field controls.
 | Independent symplectic mixed coverage                | Sp₄ split at q=3,5,9 and reflection tori at q=3,5, both central parts and rational labels; split Sp₆ at q=3,5               |
 | Further ordinary-table cross-checks                  | Corrected Srinivasan/Przygocki recomposition and Shinoda CSp₄ comparisons are separate reference gaps                       |
 | General class-function arithmetic                    | A broader shared domain is needed for functions that distinguish primary polynomials                                        |
+
+## Symbolic component contributions
+
+The [contribution adapter](symbolic-deligne-lusztig.md#component-transport-contribution-expressions)
+combines the same ordinary Green plan with an explicit formal theta chart.
+It accepts a rational torus intersection and an exact connected unipotent
+label, independently of full mixed-class fusion. Raw component transports
+remain visible beside the pointwise polynomial sum. Native SO₅ controls give
+`2θ(-1)` on the regular/identity A₁ pair and `2(1-q²)θ(-1)` at identity;
+the nonsplit four-space class exists and misses the positive two-cycle torus.

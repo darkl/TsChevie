@@ -1038,3 +1038,19 @@ The [class metadata matrix](unipotent-data.md#coverage-matrix) tracks
 `UnipotentClasses`, `UnipotentCharacters` and `ICCTable` separately by form,
 characteristic and twist. Implementation sources and licensing are recorded
 in [provenance](provenance.md).
+
+## Symbolic component contribution adapter
+
+`deligneLusztigContributionExpression` reuses a rational matching certificate
+and the connected centralizer's existing ordinary Green provider. It retains
+all weight-one component transports and adds only terms at the same actual
+point. Formal chart arguments retain their fields and norms. Independent
+native SO₅ fixtures give `2θ(-1)` and `2(1-q²)θ(-1)` in odd characteristic;
+the nonsplit four-space label exists but has no match in the positive two-cycle
+torus. Stored PGL₄ cases compare every original transport and coefficient.
+
+The adapter works on an exact connected label. A full SO₅ `MixedClasses`
+catalog still requires a certified component action on multiple connected
+rational labels. Generic eigenvalue-chart inference and validity over other
+field branches are separate from this supplied-certificate operation. See the
+[workflow and example](symbolic-deligne-lusztig.md#component-transport-contribution-expressions).

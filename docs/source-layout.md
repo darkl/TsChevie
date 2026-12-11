@@ -320,3 +320,10 @@ binary component basis. `SymplecticBlockGreen.ts` requests the shared
 symplectic Green factors for a nonidentity label and substitutes the return
 field q^d. Identity retains the exact order-quotient shortcut. Both operations
 leave the caller's lattice and torus-chart assembly in `SymplecticCycleData.ts`.
+
+`class-functions/DeligneLusztigContributions.ts` shares connected-label lookup,
+ordinary Green rows and every weight-one component transport between the
+numeric mixed-value evaluator and `symbolic/ContributionExpression.ts`. The
+symbolic adapter retains raw transports and adds Green polynomials only at an
+owned torus point. Full component fusion stays in `conjugacy/MixedClassActions.ts`;
+its multiple-rational-label gate is independent of this contribution operation.

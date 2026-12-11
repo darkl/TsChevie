@@ -123,3 +123,20 @@ explains the Jordan reduction and distinguishes class types from individual
 classes; the [unipotent guide](https://jmichel7.github.io/Chevie.jl/stable/ucl/)
 records geometric component and Springer conventions. This API classifies
 rational labels above a supplied semisimple class.
+
+## Connected labels and contribution expressions
+
+The SO₅ involution with native torus coordinates `(1/2,1/2)` is a compact
+instance of the multiple-label gap. Its split connected SO₄ centralizer has
+labels `11,11`, `11,2`, `2,11`, `2,2(11)` and `2,2(2)`. The full constructor
+requires a certified component action on all five labels and currently raises
+`RangeError` at the two regular labels. The nonsplit connected form retains
+three labels and reaches the same gate. This is a class-fusion prerequisite,
+separate from the available root data, rational matching and Green tables.
+
+The [symbolic contribution adapter](symbolic-deligne-lusztig.md#component-transport-contribution-expressions)
+uses a supplied connected label and all certified torus transports directly.
+Its SO₅ fixtures keep the split and nonsplit rational labels distinct, and
+retain both connected regular labels without asserting their fusion. The full
+catalog gap remains covered by a regression until that component action is
+independently certified.
