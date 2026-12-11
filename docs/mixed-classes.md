@@ -242,14 +242,46 @@ For ordinary orthogonal isometries in odd characteristic it preserves the
 square class of each form on an odd Jordan multiplicity space. The returned
 graph action determines the orientation of a very-even class. Each ambient
 isometry certificate comes from the integral factor containing the paired
-roots. Actions between distinct cycles and field actions on other component
-labels require a separate certificate.
+roots. Field actions on other rational labels require a separate certificate.
 
 For example, in SO₅×PSO₁₂ over F₃ a projective component exchanges two
 A₂ factors and dualizes them. The returned GL₃ partition stays fixed.
 For partition (2,1) and either regular rational label in the SO₄
 eigenspace, all four transports contribute 1+2q² each at every matching
 point. The two rational labels remain distinct.
+
+## Exchanging Frobenius cycles
+
+Suppose the pullback σ sends the output factor B to φ^k(C) on another
+length-d cycle. The label for B comes from C. For k > 0 apply φ^(d−k)
+to the image to reach C's chosen base. For k = 0 the image already lies
+there. Commutation with φ determines the action on every other copy.
+Changing either starting factor introduces the corresponding change of
+frame and, at most, a full turn of return Frobenius on the rational label.
+
+The root map must preserve the Cartan pairings and intertwine the return
+diagrams. In connected-center type A, Jordan partitions identify the
+columns in the split and unitary catalogs. For ordinary SO isometries in
+odd characteristic, the two providers must agree on the integral weight
+lattice and the Frobenius action in their canonical diagrams. The residual
+graph map then transports the orientations and retains the individual
+component labels. Each exchange moves whole columns, including their
+rational indices.
+
+For example, in SO₅×PGL₈ over F₃ take the split orthogonal involution
+and two copies of each primitive eighth root in the projective spectrum.
+Negation swaps the two GL₂(F₉) factors. The projective torus of type
+(4,2,2) has eight matching points. Its four-cycle gives the nonsplit
+GL₂ torus and its two two-cycles give the split one. With either regular
+SO₄ label, the following coefficients multiply each point's own θ(t).
+
+| GL₂ unipotent labels                  | Four transports at one point | Coefficient |
+| ------------------------------------- | ---------------------------- | ----------- |
+| Identity and regular, in either order | Two each of 1+q² and 1−q²    | 4           |
+| Both identity                         | Four copies of (1+q²)(1−q²)  | 4(1−q⁴)     |
+
+In the first row, trivial θ gives 32. The first projective simple-root
+character gives zero by cancellation across the eight points.
 
 ## Embedded orthogonal D frames
 

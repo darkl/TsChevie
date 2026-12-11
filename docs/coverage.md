@@ -1078,7 +1078,9 @@ cover SO₁₂ and vector lattices in A₃ frames. The
 retains both relative orientations even alongside a GL₂(q²) factor.
 [Transport around a Frobenius cycle](mixed-classes.md#rotations-within-a-frobenius-cycle)
 keeps the two regular SO₄ labels distinct in SO₅×PSO₁₂ while a projective
-component exchanges the two A₂ factors.
+component exchanges the two A₂ factors. [Exchanges between cycles](mixed-classes.md#exchanging-frobenius-cycles)
+carry complete rational labels through matching return diagrams. SO₅×PGL₈
+checks both GL₂(F₉) factors from all four choices of starting roots.
 Generic eigenvalue-chart inference and validity over other
 field branches are separate from this supplied-certificate operation. See the
 [workflow and example](symbolic-deligne-lusztig.md#component-transport-contribution-expressions).

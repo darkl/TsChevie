@@ -45,11 +45,11 @@ export class MixedClasses {
    * exchanged, including triality-related D4 frames. Provider class names and
    * geometric/component indices retain their original canonical root frame.
    * A vector lattice in a chain frame keeps its individual rational labels.
-   * Independent factors compose the same component action. Within a length-d
-   * Frobenius cycle, a commuting component can rotate the starting factor.
-   * Transport back along the cycle acts on its labels over q^d when the
-   * intervening field power preserves them, as for connected-center type A
-   * and odd-field orthogonal isometries on the natural vector lattice.
+   * A commuting component may rotate or exchange whole length-d Frobenius
+   * cycles of independent factors. The action reads the corresponding input
+   * label over q^d and transports it to the chosen output frame. Exchanges
+   * use Jordan partitions for connected-center type A and compatible integral
+   * vector frames for ordinary odd-field orthogonal isometries.
    * Rooted type-A tuples certify actions when each support has one rational
    * label. Singleton lists are fixed.
    * Queries construct class metadata independently of Green and ICC tables.

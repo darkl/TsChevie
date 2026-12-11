@@ -182,7 +182,7 @@ export class FactorOrbitUnipotentFamily implements UnipotentFamily {
   }
 
   /**
-   * Descend a component preserving each orbit, including rotations inside it.
+   * Descend a component mapping whole orbits, including shifts between starting factors.
    * Commutation with Frobenius determines its action on all other copies.
    * Inflation in metadata() changes supports and names but preserves the
    * reduced rational column order, so the returned permutation acts directly.

@@ -4314,3 +4314,16 @@ factor contributes 1 on either regular SO₄ label, giving 4(1+2q²) per
 point after the four component transports. Source and installed tests
 check every term before specializing at q=3. Separate normalizer checks
 distinguish the two regular labels by opposite cuspidal values ±q².
+
+`verify-component-cycle-exchange.ts` derives the SO₅×PGL₈ points from the
+two Frobenius pairs of primitive eighth roots over F₃. The projective
+four-cycle has four choices of first eigenvalue. The remaining two-cycles
+each have two choices in the other pair. Simultaneous negation gives
+4×2×2/2 = 8 points. Their simple-root ratios determine the formal character
+arguments. The square of each transported torus pullback acts by ±1 on a
+GL₂ root, so its identity Green polynomial is 1±q² and its regular value
+is 1. The fixture checks all 32 transports for both members of each
+[exchanged pair](mixed-classes.md#exchanging-frobenius-cycles), changing
+both starting roots independently. A separate three-cycle of GL₃ returns
+checks the direction of the pullback, which a transposition alone cannot
+distinguish.

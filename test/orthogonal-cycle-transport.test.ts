@@ -76,13 +76,13 @@ it('returns a rotation through the full length of a three-copy orbit', () => {
   ]);
 });
 
-it('does not identify distinct Frobenius cycles or assume diagonal actions are trivial', () => {
+it('exchanges the complete PGL3 cycles and keeps the isogeny guards', () => {
   const H = api.rootdatum('pgl', 3);
   const W = H.product(H).product(H).product(H);
   const classes = api.unipotentClasses(api.spets(W, [2, 3, 0, 1, 6, 7, 4, 5]), 3);
-  expect(
-    familyRationalClassPermutation(classes, [4, 5, 6, 7, 0, 1, 2, 3], field, W),
-  ).toBeUndefined();
+  expect(familyRationalClassPermutation(classes, [4, 5, 6, 7, 0, 1, 2, 3], field, W)).toEqual([
+    0, 3, 6, 1, 4, 7, 2, 5, 8,
+  ]);
 
   const so = api.rootdatum('so', 4);
   const orthogonal = api.unipotentClasses(api.spets(so.product(so), swap), 3);
