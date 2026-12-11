@@ -27,7 +27,7 @@ function normalizedParameter(
   if (parameter.multiplier !== undefined) {
     extra = { multiplier: immutableElement(parameter.multiplier) };
   }
-  if (parameter.stratum === 'regular-split') {
+  if ('eigenvalues' in parameter) {
     const eigenvalues: readonly [SymbolicElement, SymbolicElement] = Object.freeze([
       immutableElement(parameter.eigenvalues[0]),
       immutableElement(parameter.eigenvalues[1]),

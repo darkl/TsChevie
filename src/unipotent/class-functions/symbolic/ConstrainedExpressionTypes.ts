@@ -18,6 +18,14 @@ export interface SymbolicUnipotentClass {
   readonly characteristic: 0 | 2;
 }
 
+/** Two reciprocal pairs with the common symplectic multiplier. */
+interface SymplecticRegularPairs {
+  readonly kind: 'symplectic';
+  readonly eigenvalues: readonly [SymbolicElement, SymbolicElement];
+  /** A base-field multiplier; omission means one, as required in Sp4. */
+  readonly multiplier?: SymbolicElement;
+}
+
 /** Shared hyperbolic quadratic chart t(a,mu)=(a,mu/F(a)). */
 interface SymplecticQuadraticParameter {
   readonly kind: 'symplectic';
@@ -48,12 +56,14 @@ interface SymplecticScalarSelection {
 
 /** Supported C2 strata, with variables supplied as shared constrained symbolic elements. */
 export type SymplecticExpressionParameter =
-  | {
-      readonly kind: 'symplectic';
+  | (SymplecticRegularPairs & {
+      /** Two disjoint nonfixed reciprocal pairs with representatives in F_q. */
       readonly stratum: 'regular-split';
-      readonly eigenvalues: readonly [SymbolicElement, SymbolicElement];
-      readonly multiplier?: SymbolicElement;
-    }
+    })
+  | (SymplecticRegularPairs & {
+      /** Each representative lies in F_(q^2) with prescribed N_(2/1)=multiplier. */
+      readonly stratum: 'regular-norm';
+    })
   | (SymplecticQuadraticParameter & {
       /**
        * Field-degree-one inputs select the base-field A1 stratum automatically.

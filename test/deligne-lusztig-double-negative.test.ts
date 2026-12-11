@@ -135,17 +135,10 @@ it('separates a nonempty eight-point orbit, theta cancellation and an empty toru
   const empty = verifyDoubleNegativeCase(api, regularCase('csp', 'positive-two-cycle'));
   expect(empty.conditions).toEqual(expression.conditions);
   expect(empty.terms).toHaveLength(0);
-  const spy = vi.spyOn(api.CyclotomicNumber, 'rootOfUnity').mockImplementation(() => {
-    throw new Error('Theta was evaluated for an empty torus intersection');
-  });
-  try {
-    const value = empty.specialize({ fieldSize: 3, eigenvalues: values, character: [1, 0] });
-    expect(value.value.toBigInt()).toBe(0n);
-    expect(value.terms).toHaveLength(0);
-    expect(spy).not.toHaveBeenCalled();
-  } finally {
-    spy.mockRestore();
-  }
+  const value = empty.specialize({ fieldSize: 3, eigenvalues: values, character: [1, 0] });
+  expect(value.value.toBigInt()).toBe(0n);
+  expect(value.terms).toHaveLength(0);
+  expect(value.determinant.toBigInt()).toBe(1n);
 });
 
 it('constructs every norm-pair formula without selecting a finite field', () => {

@@ -37,6 +37,42 @@ function isUnit(expression: EigenvalueExpression): boolean {
   return expression.kind === 'constant' && expression.value === 1;
 }
 
+/** Class regularity is the same for split representatives and quadratic norm representatives. */
+function regularPairConditions(
+  parameter: Extract<
+    SymplecticExpressionParameter,
+    { readonly eigenvalues: readonly [SymbolicElement, SymbolicElement] }
+  >,
+  mu: SymbolicElement,
+): readonly SymbolicClassCondition[] {
+  const [a, b] = parameter.eigenvalues;
+  if (parameter.stratum === 'regular-split') {
+    if (a.field.degree !== 1 || b.field.degree !== 1) {
+      throw new RangeError('The split regular eigenvalue parameters must belong to F_q');
+    }
+  } else {
+    for (const element of parameter.eigenvalues) {
+      if (
+        element.field.degree !== 2 ||
+        expressionKey(elementNorm(element)) !== expressionKey(mu.expression)
+      ) {
+        throw new RangeError(
+          'Regular norm parameters require prescribed quadratic norms N_(2/1)=mu',
+        );
+      }
+    }
+  }
+  if ('unipotent' in parameter || 'unipotentClass' in parameter) {
+    throw new RangeError('Regular reciprocal-pair classes have torus centralizers');
+  }
+  return [
+    different(a.expression, b.expression),
+    different(elementProduct([a, b]).expression, mu.expression),
+    different(expressionPower(a.expression, 2), mu.expression),
+    different(expressionPower(b.expression, 2), mu.expression),
+  ];
+}
+
 type CentralizerStratum = Pick<SymplecticStratum, 'conditions' | 'centralizerRank' | 'normalize'>;
 
 /**
@@ -262,19 +298,11 @@ export function symplecticStratum(
     elements = [minus, unit];
     conditions = [Object.freeze({ kind: 'characteristic-not', prime: 2 })];
     centralizerRank = 2;
-  } else if (parameter.stratum === 'regular-split') {
+  } else if ('eigenvalues' in parameter) {
     const [a, b] = parameter.eigenvalues;
-    if (a.field.degree !== 1 || b.field.degree !== 1) {
-      throw new RangeError('The split regular eigenvalue parameters must belong to F_q');
-    }
     initial = [a, b];
     elements = [a, b, mu];
-    conditions = [
-      different(a.expression, b.expression),
-      different(elementProduct([a, b]).expression, mu.expression),
-      different(expressionPower(a.expression, 2), mu.expression),
-      different(expressionPower(b.expression, 2), mu.expression),
-    ];
+    conditions = regularPairConditions(parameter, mu);
   } else if (parameter.stratum === 'quartic') {
     const a = parameter.element;
     const data = quarticStratum(parameter, mu);
