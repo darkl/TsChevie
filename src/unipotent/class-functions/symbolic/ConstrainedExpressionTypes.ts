@@ -11,7 +11,7 @@ import type {
 import type { SymbolicElement, SymbolicClassCondition } from './SymbolicElementTypes.js';
 import type { TypeAClassParameter } from '../../UnipotentFamily.js';
 
-/** A rational unipotent column in a fixed symbolic Sp4/GSp4 characteristic branch. */
+/** A rational symplectic unipotent column in a fixed symbolic characteristic branch. */
 export interface SymbolicUnipotentClass {
   /** Exact rational column label, including any component suffix. */
   readonly label: string;
@@ -122,9 +122,31 @@ export interface SymplecticSelfDualBlock {
    * A root of a^2=multiplier. Degree one fixes its factor; degree two
    * exchanges a and -a, contributing 2*rank and a return field q^2.
    * The latter requires an odd-characteristic nonsquare GSp multiplier.
-   * Identity unipotence is selected in these symplectic factors.
    */
   readonly element: SymbolicElement;
+  /**
+   * Exact rational label from unipotentClasses(rootdatum("sp",2*rank), characteristic),
+   * measured over the return field q^degree. Omission selects identity.
+   * In GSp the tuple is taken modulo one simultaneous similitude action;
+   * selfDualUnipotentOrbit records its representatives in the same Sp labels.
+   * Supply one complete block per eigenvalue orbit when selecting a named class.
+   */
+  readonly unipotentClass?: SymbolicUnipotentClass;
+}
+
+/** A rational unipotent class in the symplectic part of a symbolic connected centralizer. */
+export interface SymbolicSelfDualUnipotentOrbit {
+  /** All selected blocks share this odd (0) or even (2) characteristic branch. */
+  readonly characteristic: 0 | 2;
+  /**
+   * Lexicographically ordered tuples of exact Sp labels, parallel to normalized
+   * parameter.selfDualBlocks. Sp keeps one tuple. GSp has at most two, related
+   * by a single common nonsquare similitude on the fixed factors. The action
+   * is trivial on factors over q^2 and in characteristic two. Distinct tuples
+   * in this list represent the same GSp rational class; different lists retain
+   * distinct classes even when every ordinary Green coefficient agrees.
+   */
+  readonly representatives: readonly (readonly string[])[];
 }
 
 /**
@@ -133,8 +155,9 @@ export interface SymplecticSelfDualBlock {
  * Equal Frobenius/reciprocal orbits are merged, adding multiplicities and Jordan blocks.
  * Non-self-dual cycles are primitive and disjoint with x^2 != mu. Optional
  * selfDualBlocks retain the symplectic eigenspaces with x^2=mu, including
- * exchanged factors over q^2. Those blocks select identity unipotence.
- * Omitting all GL/U partitions selects a semisimple class.
+ * exchanged factors over q^2, with exact rational Sp unipotent labels.
+ * Named symplectic labels share one characteristic branch. Omitting all
+ * GL/U partitions and symplectic labels selects a semisimple class.
  */
 export interface SymplecticSemisimpleCycleParameter {
   readonly kind: 'symplectic';
@@ -231,6 +254,8 @@ export interface ConstrainedDeligneLusztigExpression {
   readonly connectedCentralizer?: RootDatumSubcoset;
   /** Exact rational column and rooted factor partitions selected in that centralizer. */
   readonly centralizerUnipotentClass?: SymbolicCentralizerUnipotentClass;
+  /** Joint rational class of named self-dual blocks, retaining the common GSp similitude action. */
+  readonly selfDualUnipotentOrbit?: SymbolicSelfDualUnipotentOrbit;
   /** Original class parameter elements, with their field/norm assumptions preserved. */
   readonly elements: readonly SymbolicElement[];
   /** Class equalities, inequalities and characteristic conditions; no finite q is selected. */

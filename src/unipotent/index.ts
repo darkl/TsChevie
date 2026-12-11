@@ -171,6 +171,7 @@ export type {
   SymplecticRegularCycleParameter,
   SymplecticSemisimpleCycle,
   SymplecticSelfDualBlock,
+  SymbolicSelfDualUnipotentOrbit,
   SymplecticSemisimpleCycleParameter,
   SymbolicUnipotentClass,
   SymbolicCentralizerUnipotentClass,

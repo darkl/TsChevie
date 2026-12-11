@@ -212,6 +212,7 @@ export function semisimpleSymplecticCycleData(
     parameter.selfDualBlocks ?? [],
     mu,
     context.group.semisimpleRank,
+    context.frame.similitude,
   );
   const { blocks, elements } = normalizedBlocks(
     parameter,
@@ -228,6 +229,7 @@ export function semisimpleSymplecticCycleData(
     {
       parameter: Object.freeze({ ...parameter, ...extra, multiplier: mu, cycles: blocks }),
       multiplier: mu,
+      selfDualUnipotentOrbit: selfDual.unipotentOrbit,
       elements: Object.freeze([...elements, ...selfDual.elements]),
       conditions: Object.freeze([
         ...nonSelfDualCycleConditions(blocks, mu),

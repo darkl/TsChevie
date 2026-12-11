@@ -8,6 +8,7 @@ import type {
   SymplecticRegularCycle,
   SymplecticRegularCycleParameter,
   SymplecticSemisimpleCycleParameter,
+  SymbolicSelfDualUnipotentOrbit,
 } from '../ConstrainedExpressionTypes.js';
 import {
   elementPower,
@@ -42,6 +43,7 @@ export interface SymplecticCycleClass {
   readonly multiplier: SymbolicElement;
   readonly elements: readonly SymbolicElement[];
   readonly conditions: readonly SymbolicClassCondition[];
+  readonly selfDualUnipotentOrbit?: SymbolicSelfDualUnipotentOrbit | undefined;
 }
 
 /** Retain the base-field multiplier and certify the Sp/GSp lattice convention. */
@@ -170,8 +172,13 @@ export function cycleExpressionData(
   if (context.coset !== undefined) {
     extra = { coset: context.coset };
   }
+  let unipotence: Pick<ConstrainedExpressionData, 'selfDualUnipotentOrbit'> = {};
+  if (data.selfDualUnipotentOrbit !== undefined) {
+    unipotence = { selfDualUnipotentOrbit: data.selfDualUnipotentOrbit };
+  }
   return Object.freeze({
     ...extra,
+    ...unipotence,
     group,
     torus,
     weightFrame: frame.weights,

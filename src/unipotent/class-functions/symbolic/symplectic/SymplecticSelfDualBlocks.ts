@@ -15,7 +15,8 @@ import {
   type SymbolicElementNormalizer,
   type SymbolicSubstitution,
 } from '../SymbolicRelations.js';
-import { symplecticIdentityGreenDegree } from './SymplecticGreen.js';
+import { symplecticBlockGreenValue } from './SymplecticBlockGreen.js';
+import { selfDualUnipotentOrbit } from './SymplecticBlockClasses.js';
 import type {
   SymplecticMatchingBlock,
   SymplecticRelativeCycle,
@@ -80,6 +81,7 @@ export function selfDualBlockData(
   inputs: readonly SymplecticSelfDualBlock[],
   mu: SymbolicElement,
   rank: number,
+  similitude: boolean,
 ) {
   const supplied = inputs;
   if (!Array.isArray(supplied)) {
@@ -88,6 +90,21 @@ export function selfDualBlockData(
   const elements = inputs.map((input) => immutableElement(input.element));
   const normalize = selfDualNormalizer(inputs, mu);
   const blocks: SymplecticSelfDualBlock[] = [];
+  let characteristic: 0 | 2 | undefined;
+  for (const input of inputs) {
+    if (input.unipotentClass !== undefined) {
+      const branch = input.unipotentClass.characteristic;
+      if (
+        (branch !== 0 && branch !== 2) ||
+        (characteristic !== undefined && characteristic !== branch)
+      ) {
+        throw new RangeError(
+          'Named self-dual classes must share one characteristic branch, 0 or 2',
+        );
+      }
+      characteristic = branch;
+    }
+  }
   const indices = new Map<string, number>();
   let total = 0;
   for (const [index, input] of inputs.entries()) {
@@ -98,8 +115,8 @@ export function selfDualBlockData(
         'A self-dual block requires positive integral rank and field degree one or two',
       );
     }
-    if ('unipotentPartition' in input || 'unipotentClass' in input || 'unipotent' in input) {
-      throw new RangeError('Self-dual symplectic blocks currently select identity unipotence');
+    if ('unipotentPartition' in input || 'unipotent' in input) {
+      throw new RangeError('Select an exact rational unipotentClass on each self-dual block');
     }
     if (degree === 2 && mu.expression.kind === 'constant' && mu.expression.value === 1) {
       throw new RangeError('An exchanged self-dual block requires a nonsquare multiplier');
@@ -120,8 +137,17 @@ export function selfDualBlockData(
     const previous = indices.get(key);
     if (previous === undefined) {
       indices.set(key, blocks.length);
-      blocks.push(Object.freeze({ rank: input.rank, element }));
+      let selection: Pick<SymplecticSelfDualBlock, 'unipotentClass'> = {};
+      if (input.unipotentClass !== undefined) {
+        selection = { unipotentClass: Object.freeze({ ...input.unipotentClass }) };
+      }
+      blocks.push(Object.freeze({ rank: input.rank, element, ...selection }));
     } else {
+      if (input.unipotentClass !== undefined || blocks[previous].unipotentClass !== undefined) {
+        throw new RangeError(
+          'Select one complete self-dual block per eigenvalue orbit for named unipotence',
+        );
+      }
       blocks[previous] = Object.freeze({
         ...blocks[previous],
         rank: blocks[previous].rank + input.rank,
@@ -142,8 +168,13 @@ export function selfDualBlockData(
       conditions.push(Object.freeze(condition));
     }
   };
-  if (count === 2) {
+  if (characteristic === 2 && count === 2) {
+    throw new RangeError('Distinct self-dual eigenvalues require odd characteristic');
+  }
+  if (count === 2 || characteristic === 0) {
     add({ kind: 'characteristic-not', prime: 2 });
+  } else if (characteristic === 2) {
+    add({ kind: 'characteristic-is', prime: 2 });
   }
   for (const block of blocks) {
     const a = block.element;
@@ -165,7 +196,11 @@ export function selfDualBlockData(
     });
   }
 
-  const matching: SymplecticMatchingBlock[] = blocks.map((block) => {
+  let classData: ReturnType<typeof selfDualUnipotentOrbit> | undefined;
+  if (characteristic !== undefined) {
+    classData = selfDualUnipotentOrbit(blocks, characteristic, similitude);
+  }
+  const matching: SymplecticMatchingBlock[] = blocks.map((block, index) => {
     const degree = block.element.field.degree;
     const first = normalize(block.element);
     let phases = [first];
@@ -182,7 +217,7 @@ export function selfDualBlockData(
         return { length: torus.length / degree, sign: torus.sign };
       },
       greenValue(cycles: readonly SymplecticRelativeCycle[]): LaurentPolynomial {
-        return symplecticIdentityGreenDegree(block.rank, degree, cycles);
+        return symplecticBlockGreenValue(block.rank, degree, classData?.classes[index], cycles);
       },
     });
   });
@@ -192,5 +227,6 @@ export function selfDualBlockData(
     conditions: Object.freeze(conditions),
     elements: Object.freeze(elements),
     rank: total,
+    unipotentOrbit: classData?.orbit,
   };
 }
