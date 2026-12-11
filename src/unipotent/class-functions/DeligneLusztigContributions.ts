@@ -1,0 +1,96 @@
+import { equalMatrices, identity } from '../../algebra/Matrix.js';
+import { Rational } from '../../algebra/Rational.js';
+import type { SemisimpleTorusIntersection } from '../../rootdata/semisimple/tori/SemisimpleTorusIntersection.js';
+import { finiteField } from '../FiniteField.js';
+import { familyOrdinaryGreenRow } from '../green/ClassProviders.js';
+import type { UnipotentClasses } from '../green/UnipotentClasses.js';
+import { greenTable } from '../green/ValueTables.js';
+import type {
+  DeligneLusztigGreenContribution,
+  DeligneLusztigUnipotentClass,
+  DeligneLusztigUnipotentClassIndex,
+} from './DeligneLusztigMixedTypes.js';
+
+/** A verified connected label and every component-corrected Green term in point order. */
+interface ConnectedGreenContributions {
+  readonly unipotentClass: DeligneLusztigUnipotentClass;
+  readonly entries: readonly DeligneLusztigGreenContribution[];
+}
+
+/**
+ * Share exact class-column and ordinary-row selection between numeric values
+ * and symbolic contribution expressions. The supplied class record must keep
+ * the selected centralizer's original owner and full Frobenius. Validate a
+ * connected rational label even when the ambient torus misses the semisimple
+ * class; an empty intersection requests no Green factors. A nonempty point
+ * contributes every individual component transport with weight one.
+ */
+export function connectedGreenContributions(
+  intersection: SemisimpleTorusIntersection,
+  uc: UnipotentClasses,
+  selected: string | DeligneLusztigUnipotentClassIndex,
+): ConnectedGreenContributions {
+  const centralizer = intersection.semisimpleClass.connectedFrobenius;
+  const action = uc.coset?.F ?? identity(uc.group.rank);
+  if (uc.group !== centralizer.W || !equalMatrices(action, centralizer.F)) {
+    throw new RangeError(
+      'Connected classes must retain the selected centralizer owner and Frobenius',
+    );
+  }
+  const field = finiteField(intersection.fieldSize, uc.characteristic);
+  const pairs = uc.rationalClassesAt(field.q);
+  const names = uc.rationalClassNamesAt(field.q);
+  let indices: number[];
+  if (typeof selected === 'string') {
+    indices = names.flatMap((name, i) => {
+      if (name === selected) {
+        return [i];
+      }
+      return [];
+    });
+  } else {
+    indices = pairs.flatMap(([c, a], i) => {
+      if (c === selected.geometricIndex && a === selected.componentIndex) {
+        return [i];
+      }
+      return [];
+    });
+  }
+  if (indices.length !== 1) {
+    throw new RangeError(
+      'Select one exact connected rational unipotent label or its original index pair',
+    );
+  }
+  const index = indices[0];
+  const [geometricIndex, componentIndex] = pairs[index];
+  const unipotentClass = Object.freeze({ label: names[index], geometricIndex, componentIndex });
+  if (intersection.points.length === 0) {
+    return Object.freeze({ unipotentClass, entries: Object.freeze([]) });
+  }
+  const rows = intersection.points.map((point) =>
+    point.transports.map((transport) => familyOrdinaryGreenRow(uc, transport.relativeWord, field)),
+  );
+  const table = greenTable(uc, { exact: true, fieldSize: field.q });
+  const column = table.classes.findIndex(([c, a]) => c === geometricIndex && a === componentIndex);
+  if (column < 0) {
+    throw new RangeError('The connected rational unipotent label is absent from the Green table');
+  }
+  const entries = intersection.points.flatMap((point, i) =>
+    point.transports.map((transport, j): DeligneLusztigGreenContribution => {
+      const row = rows[i][j];
+      const green = table.scalar[row]?.[column];
+      if (green === undefined) {
+        throw new Error('An ordinary Green row must index the selected exact table');
+      }
+      return Object.freeze({
+        point,
+        transport,
+        greenRow: row,
+        greenColumn: column,
+        green,
+        weight: new Rational(1),
+      });
+    }),
+  );
+  return Object.freeze({ unipotentClass, entries: Object.freeze(entries) });
+}

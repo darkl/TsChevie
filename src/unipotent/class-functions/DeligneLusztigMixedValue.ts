@@ -1,5 +1,5 @@
 import { CyclotomicNumber } from '../../algebra/CyclotomicNumber.js';
-import { integer, Rational, safeNumber } from '../../algebra/Rational.js';
+import { integer, safeNumber } from '../../algebra/Rational.js';
 import { MixedClasses } from '../../conjugacy/MixedClasses.js';
 import type { MixedClass, MixedUnipotentClass } from '../../conjugacy/MixedClassTypes.js';
 import type { RootDatumSubcoset } from '../../rootdata/RootDatumSubcoset.js';
@@ -7,9 +7,8 @@ import {
   semisimpleTorusIntersection,
   type SemisimpleTorusIntersection,
 } from '../../rootdata/semisimple/tori/SemisimpleTorusIntersection.js';
-import { finiteField } from '../FiniteField.js';
-import { familyOrdinaryGreenRow } from '../green/ClassProviders.js';
-import { greenTable } from '../green/ValueTables.js';
+import { connectedGreenContributions } from './DeligneLusztigContributions.js';
+import type { SemisimpleTorusPoint } from '../../rootdata/semisimple/tori/TorusIntersectionTypes.js';
 import type {
   DeligneLusztigMixedOptions,
   DeligneLusztigMixedTerm,
@@ -108,54 +107,26 @@ export class DeligneLusztigMixedValue {
     );
     const terms: DeligneLusztigMixedTerm[] = [];
     let value = CyclotomicNumber.of(0);
-    if (this.intersection.points.length !== 0) {
-      const uc = mixed.unipotentClasses;
-      const field = finiteField(this.fieldSize, uc.characteristic);
-      const rows = this.intersection.points.map((point) =>
-        point.transports.map((transport) =>
-          familyOrdinaryGreenRow(uc, transport.relativeWord, field),
-        ),
-      );
-      const table = greenTable(uc, { exact: true, fieldSize: this.fieldSize });
-      const column = table.classes.findIndex(
-        ([c, a]) => c === representative.geometricIndex && a === representative.componentIndex,
-      );
-      if (column < 0) {
-        throw new RangeError(
-          'The connected rational unipotent label is absent from the Green table',
-        );
-      }
-      for (const [i, point] of this.intersection.points.entries()) {
-        const phase = point.point.evaluate(this.character);
-        const theta = CyclotomicNumber.rootOfUnity(
+    const plan = connectedGreenContributions(
+      this.intersection,
+      mixed.unipotentClasses,
+      representative,
+    );
+    const characters = new Map<SemisimpleTorusPoint, CyclotomicNumber>();
+    for (const entry of plan.entries) {
+      let theta = characters.get(entry.point);
+      if (theta === undefined) {
+        const phase = entry.point.point.evaluate(this.character);
+        theta = CyclotomicNumber.rootOfUnity(
           safeNumber(phase.denominator),
           safeNumber(phase.numerator),
         );
-        for (const [j, transport] of point.transports.entries()) {
-          const row = rows[i][j];
-          const green = table.scalar[row]?.[column];
-          if (green === undefined) {
-            throw new Error('An ordinary Green row must index the selected exact table');
-          }
-          const greenValue = CyclotomicNumber.of(green.evaluate(this.fieldSize).toBigInt());
-          const weight = new Rational(1);
-          const contribution = theta.mul(greenValue).mul(weight);
-          terms.push(
-            Object.freeze({
-              point,
-              transport,
-              greenRow: row,
-              greenColumn: column,
-              green,
-              greenValue,
-              theta,
-              weight,
-              contribution,
-            }),
-          );
-          value = value.add(contribution);
-        }
+        characters.set(entry.point, theta);
       }
+      const greenValue = CyclotomicNumber.of(entry.green.evaluate(this.fieldSize).toBigInt());
+      const contribution = theta.mul(greenValue).mul(entry.weight);
+      terms.push(Object.freeze({ ...entry, greenValue, theta, contribution }));
+      value = value.add(contribution);
     }
     this.terms = Object.freeze(terms);
     this.value = value;

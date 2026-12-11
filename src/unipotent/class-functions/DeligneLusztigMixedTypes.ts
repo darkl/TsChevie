@@ -19,8 +19,19 @@ export interface DeligneLusztigMixedOptions extends SemisimpleTorusIntersectionO
   readonly representative?: MixedUnipotentClass;
 }
 
-/** One connected-centralizer coset contribution, retaining its individual component transport. */
-export interface DeligneLusztigMixedTerm {
+/** Original geometric and component indices of one connected rational unipotent class. */
+export interface DeligneLusztigUnipotentClassIndex {
+  readonly geometricIndex: number;
+  readonly componentIndex: number;
+}
+
+/** Field-aware connected label, before fusion by semisimple centralizer components. */
+export interface DeligneLusztigUnipotentClass extends DeligneLusztigUnipotentClassIndex {
+  readonly label: string;
+}
+
+/** One symbolic connected-centralizer contribution, before evaluating q or theta. */
+export interface DeligneLusztigGreenContribution {
   /** Original distinct torus point from the complete rational intersection. */
   readonly point: SemisimpleTorusPoint;
   /** Specific component correction and embedded connected-centralizer torus. */
@@ -31,12 +42,16 @@ export interface DeligneLusztigMixedTerm {
   readonly greenColumn: number;
   /** Symbolic Green polynomial in sqrt(q), preserving its exact coefficients. */
   readonly green: CyclotomicHalfPolynomial;
+  /** Connected-coset normalization, equal to one for every separately enumerated transport. */
+  readonly weight: Rational;
+}
+
+/** One evaluated coset term, retaining its original symbolic Green polynomial and transport. */
+export interface DeligneLusztigMixedTerm extends DeligneLusztigGreenContribution {
   /** Exact ordinary Green value at the splitting's field size; integral in the supported scope. */
   readonly greenValue: CyclotomicNumber;
   /** Exact theta(t), with positive exponential phase. */
   readonly theta: CyclotomicNumber;
-  /** Connected-coset normalization, equal to one for every separately enumerated transport. */
-  readonly weight: Rational;
   /** weight*theta*greenValue; the result is the sum of these contributions. */
   readonly contribution: CyclotomicNumber;
 }

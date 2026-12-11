@@ -1,49 +1,12 @@
 import assert from 'node:assert/strict';
-import type {
-  CyclotomicHalfPolynomial,
-  DeligneLusztigExpressionTerm,
-  Rational,
-  SemisimpleTorusIntersection,
-  SemisimpleTorusPoint,
-  SemisimpleTorusTransport,
-  SymbolicElement,
-  UnipotentClasses,
-} from '../../src/index.js';
+import type { DeligneLusztigContributionExpression } from '../../src/index.js';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import {
   so5ContributionFixtures,
   type ContributionFixture,
 } from './deligne-lusztig-contributions.ts';
 
-/** Minimal test-first boundary, replaced by public types once the adapter exists. */
-export interface ContributionResult {
-  readonly intersection: SemisimpleTorusIntersection;
-  readonly uc: UnipotentClasses;
-  readonly unipotentClass: {
-    readonly label: string;
-    readonly geometricIndex: number;
-    readonly componentIndex: number;
-  };
-  readonly contributions: readonly {
-    readonly point: SemisimpleTorusPoint;
-    readonly transport: SemisimpleTorusTransport;
-    readonly green: CyclotomicHalfPolynomial;
-    readonly weight: Rational;
-  }[];
-  readonly terms: readonly DeligneLusztigExpressionTerm[];
-}
-
-interface ContributionExports {
-  deligneLusztigContributionExpression(
-    intersection: SemisimpleTorusIntersection,
-    classes: UnipotentClasses,
-    selected: string,
-    points: readonly {
-      readonly point: SemisimpleTorusPoint;
-      readonly argument: readonly SymbolicElement[];
-    }[],
-  ): ContributionResult;
-}
+export type ContributionResult = DeligneLusztigContributionExpression;
 
 /** Build only root/class metadata; the full mixed catalog has an independent fusion gap. */
 export function so5ContributionInput(api: FixtureAPI, fieldSize: number, rationalIndex: 0 | 1) {
@@ -64,8 +27,7 @@ export function verifySO5ContributionCase(
 ): ContributionResult {
   const { intersection, uc } = so5ContributionInput(api, fieldSize, fixture.rationalIndex);
   assert.ok(uc.rationalClassNamesAt(fieldSize).includes(fixture.label));
-  const extended = api as FixtureAPI & ContributionExports;
-  const expression = extended.deligneLusztigContributionExpression(
+  const expression = api.deligneLusztigContributionExpression(
     intersection,
     uc,
     fixture.label,

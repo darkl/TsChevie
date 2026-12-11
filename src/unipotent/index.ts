@@ -136,6 +136,9 @@ export {
 export type {
   DeligneLusztigMixedOptions,
   DeligneLusztigMixedTerm,
+  DeligneLusztigGreenContribution,
+  DeligneLusztigUnipotentClass,
+  DeligneLusztigUnipotentClassIndex,
 } from './class-functions/DeligneLusztigMixedTypes.js';
 
 export {
@@ -177,3 +180,12 @@ export type {
   SymbolicCentralizerUnipotentClass,
   SelfDualDeligneLusztigExpression,
 } from './class-functions/symbolic/ConstrainedExpressionTypes.js';
+
+export {
+  DeligneLusztigContributionExpression,
+  deligneLusztigContributionExpression,
+} from './class-functions/symbolic/ContributionExpression.js';
+export type {
+  DeligneLusztigPointArgument,
+  DeligneLusztigSymbolicContribution,
+} from './class-functions/symbolic/ContributionExpression.js';
