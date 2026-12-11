@@ -29,7 +29,7 @@ function normalizedPartition(cycle: SymplecticSemisimpleCycle): readonly number[
   }
 
   if (
-    !Array.isArray(partition) ||
+    !Array.isArray(cycle.unipotentPartition) ||
     [...partition].some((part) => !Number.isSafeInteger(part) || part < 1) ||
     partition.reduce((sum, part) => sum + part, 0) !== cycle.multiplicity
   ) {

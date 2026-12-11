@@ -73,7 +73,16 @@ it('validates Jordan partitions before matching even an empty torus intersection
   const fixture = mixedCycleFixtures[0];
   const parameter = mixedCycleParameter(api, fixture, false);
   const block = parameter.cycles[0];
-  for (const unipotentPartition of [[], [0, 2], [-1, 3], [1.5, 0.5], [NaN], [1], [3]]) {
+  for (const unipotentPartition of [
+    [],
+    Array<number>(2),
+    [0, 2],
+    [-1, 3],
+    [1.5, 0.5],
+    [NaN],
+    [1],
+    [3],
+  ]) {
     expect(() =>
       api.deligneLusztigExpression(api.rootdatum('sp', 4), [0, 1], {
         ...parameter,
