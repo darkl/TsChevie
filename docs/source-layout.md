@@ -299,6 +299,9 @@ conventions separately from finite-field evaluation.
 `SymplecticCycleData.ts` shares immutable orbit domains, class inequalities,
 fresh torus coordinates and full-lattice assembly between regular and repeated
 cycle strata. `SymplecticSemisimpleCycles.ts` merges reciprocal Frobenius orbits,
-allocates torus cycles to multiplicity capacities and computes signed GL/unitary
-identity Green degrees by exact order-quotient division. The existing regular
+allocates torus cycles to multiplicity capacities and combines Jordan partitions
+by direct sum. Identity Green degrees use exact order-quotient division;
+nonidentity blocks use `type-a/TypeAGreenValues.ts`, shared with numerical GL
+Deligne–Lusztig evaluation. That lookup selects the cached ordinary factor,
+applies the unitary return twist, then substitutes q^d. The existing regular
 matcher retains its point order; both paths share reciprocal phase construction.

@@ -32,9 +32,11 @@ export function typeAGreenValue(
   if (row < 0 || column < 0) {
     throw new Error('Primary Green factors require partitions of the same dimension');
   }
+
   let value = typeAValueData(n).green[row][column];
   if (block.frobenius === -1) {
     value = typeAEnnola(value);
   }
+
   return integralLeviPolynomialPower(value, block.degree);
 }

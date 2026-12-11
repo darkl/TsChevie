@@ -56,7 +56,7 @@ for (const sign of [1, -1] as const) {
         ...parameter,
         cycles: [
           { ...block, multiplicity: 2, unipotentPartition: [2] },
-          { ...block, element: other, multiplicity: 1, unipotentPartition: undefined },
+          { length: block.length, sign: block.sign, element: other, multiplicity: 1 },
         ],
       };
       const result = api.deligneLusztigExpression(group, word, split);
@@ -81,4 +81,72 @@ it('validates Jordan partitions before matching even an empty torus intersection
       }),
     ).toThrow(/partition/);
   }
+});
+
+it('snapshots unordered Jordan parts and preserves separate class-existence guards', () => {
+  const a = api.symbolicElement('a', { fieldDegree: 1 });
+  const partition = [1, 2];
+  const group = api.rootdatum('sp', 6);
+  const parameter: api.SymplecticSemisimpleCycleParameter = {
+    kind: 'symplectic',
+    stratum: 'semisimple-cycles',
+    cycles: [{ length: 1, sign: 1, element: a, multiplicity: 3, unipotentPartition: partition }],
+  };
+  const expression = api.deligneLusztigExpression(group, [], parameter);
+  expect(expression.parameter).toMatchObject({ cycles: [{ unipotentPartition: [2, 1] }] });
+  partition.splice(0, 2, 3);
+  expect(expression.parameter).toMatchObject({ cycles: [{ unipotentPartition: [2, 1] }] });
+  if (expression.parameter.stratum !== 'semisimple-cycles') {
+    throw new Error('Expected repeated-cycle metadata');
+  }
+  expect(Object.isFrozen(expression.parameter.cycles[0].unipotentPartition)).toBe(true);
+  expect(expression.terms[0].coefficient.toJSON()).toEqual(
+    new api.LaurentPolynomial([1, 2]).toJSON(),
+  );
+  expect(
+    expression
+      .specialize({
+        fieldSize: 5,
+        eigenvalues: { a: new api.Rational(1, 4) },
+        character: [0, 0, 0],
+      })
+      .value.equals(88),
+  ).toBe(true);
+  expect(
+    expression
+      .specialize({
+        fieldSize: 5,
+        eigenvalues: { a: new api.Rational(1, 4) },
+        character: [1, 0, 0],
+      })
+      .value.equals(0),
+  ).toBe(true);
+  const empty = api.deligneLusztigExpression(group, [0], parameter);
+  expect(empty.terms).toHaveLength(0);
+  expect(() =>
+    empty.specialize({ fieldSize: 5, eigenvalues: { a: 0 }, character: [0, 0, 0] }),
+  ).toThrow(RangeError);
+});
+
+it('retains the unitary return twist when the extension degree is even', () => {
+  const fixture = mixedCycleFixtures.find(
+    (c) => c.cycles[0].sign === -1 && c.cycles[0].length === 2 && c.torus.length === 3,
+  );
+  if (fixture === undefined) {
+    throw new Error('Missing unitary q-squared fixture');
+  }
+  const expression = verifyMixedCycleCase(api, fixture, 'sp');
+  expect(expression.terms).toHaveLength(64);
+  expect(expression.terms[0].coefficient.toJSON()).toEqual(
+    new api.LaurentPolynomial([1, 0, -2]).toJSON(),
+  );
+  expect(
+    expression
+      .specialize({
+        fieldSize: 2,
+        eigenvalues: { a: new api.Rational(1, 5) },
+        character: [0, 0, 0],
+      })
+      .value.equals(-448),
+  ).toBe(true);
 });

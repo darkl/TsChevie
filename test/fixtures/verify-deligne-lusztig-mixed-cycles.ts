@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import type {
   ConstrainedDeligneLusztigExpression,
   SymbolicElement,
-  SymplecticSemisimpleCycle,
   SymplecticSemisimpleCycleParameter,
 } from '../../src/index.js';
 import {
@@ -22,9 +21,6 @@ type PublicAPI = Parameters<typeof repeatedCycleParameter>[0];
 
 export interface MixedCycleParameter extends SymplecticSemisimpleCycleParameter {
   readonly multiplier: SymbolicElement;
-  readonly cycles: readonly (SymplecticSemisimpleCycle & {
-    readonly unipotentPartition?: readonly number[];
-  })[];
 }
 
 /** Add the independently specified Jordan partition to every repeated eigenvalue block. */
@@ -36,10 +32,13 @@ export function mixedCycleParameter(
   const parameter = repeatedCycleParameter(api, fixture, similitude);
   return {
     ...parameter,
-    cycles: parameter.cycles.map((cycle, index) => ({
-      ...cycle,
-      unipotentPartition: fixture.cycles[index].unipotentPartition,
-    })),
+    cycles: parameter.cycles.map((cycle, index) => {
+      const partition = fixture.cycles[index].unipotentPartition;
+      if (partition === undefined) {
+        return cycle;
+      }
+      return { ...cycle, unipotentPartition: partition };
+    }),
   };
 }
 

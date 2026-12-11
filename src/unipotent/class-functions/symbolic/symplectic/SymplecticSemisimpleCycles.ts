@@ -27,15 +27,17 @@ function normalizedPartition(cycle: SymplecticSemisimpleCycle): readonly number[
   if (partition === undefined) {
     return Object.freeze(Array<number>(cycle.multiplicity).fill(1));
   }
+
   if (
     !Array.isArray(partition) ||
-    partition.some((part) => !Number.isSafeInteger(part) || part < 1) ||
+    [...partition].some((part) => !Number.isSafeInteger(part) || part < 1) ||
     partition.reduce((sum, part) => sum + part, 0) !== cycle.multiplicity
   ) {
     throw new RangeError(
       'A unipotent partition must have positive integer parts summing to multiplicity',
     );
   }
+
   return Object.freeze([...partition].sort((a, b) => b - a));
 }
 
@@ -54,9 +56,11 @@ function normalizedBlocks(
       'Select unipotentPartition on each cycle; top-level unipotent selectors are unsupported',
     );
   }
+
   if (!Array.isArray(parameter.cycles) || parameter.cycles.length === 0) {
     throw new RangeError('Semisimple signed cycles must fill the defining rank');
   }
+
   const blocks: NormalizedBlock[] = [];
   const elements: SymbolicElement[] = [];
   const indices = new Map<string, number>();
@@ -71,8 +75,10 @@ function normalizedBlocks(
     if (total > rank) {
       throw new RangeError('Sum of cycle length times multiplicity must equal the defining rank');
     }
+
     const partition = normalizedPartition(input);
     elements.push(cycle.element);
+
     const key = JSON.stringify([
       cycle.length,
       cycle.sign,
@@ -80,6 +86,7 @@ function normalizedBlocks(
         .map((value) => expressionKey(value.expression))
         .sort(),
     ]);
+
     const index = indices.get(key);
     if (index === undefined) {
       indices.set(key, blocks.length);
@@ -101,9 +108,11 @@ function normalizedBlocks(
       });
     }
   }
+
   if (total !== rank) {
     throw new RangeError('Sum of cycle length times multiplicity must equal the defining rank');
   }
+
   return { blocks: Object.freeze(blocks), elements: Object.freeze([...elements, mu]) };
 }
 
@@ -151,6 +160,7 @@ function blockGreenValue(block: NormalizedBlock, cycles: readonly number[]): Lau
   if (block.unipotentPartition.every((part) => part === 1)) {
     return identityGreenDegree(block, cycles);
   }
+
   return typeAGreenValue(
     {
       degree: block.length,

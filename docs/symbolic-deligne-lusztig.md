@@ -10,7 +10,7 @@ The function and its types are exported from `tschevie` and `tschevie/unipotent`
 | ---------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------ |
 | Split GLₙ, arbitrary Jordan types                          | Array of named primary factors | [GL primary parameters](#gl-primary-parameters)              |
 | Split Sp₂ₙ/GSp₂ₙ, regular semisimple classes               | `stratum:'regular-cycles'`     | [Signed cycles](#regular-symplectic-signed-cycles)           |
-| Split Sp₂ₙ/GSp₂ₙ, repeated non-self-dual semisimple orbits | `stratum:'semisimple-cycles'`  | [Repeated cycles](#repeated-non-self-dual-symplectic-cycles) |
+| Split Sp₂ₙ/GSp₂ₙ, repeated non-self-dual eigenvalue orbits | `stratum:'semisimple-cycles'`  | [Repeated cycles](#repeated-non-self-dual-symplectic-cycles) |
 | Sp₄/GSp₄, repeated eigenvalues and mixed classes           | Named rank-two stratum         | [Rank-two charts](symbolic-symplectic.md)                    |
 
 Inspect `terms`, `conditions` and the torus coordinates before calling
@@ -241,8 +241,9 @@ are separate outcomes. Exact tests include rank-three formulas, all signed types
 in ranks one through three at q=2,3,5, transported paired roots and integral bases,
 and rank-ten cycles constructed without a finite field, Green table or Weyl-group
 orbit enumeration. Repeated non-self-dual orbits use the semisimple-cycle
-workflow below; higher-rank self-dual factors, nonidentity centralizer
-unipotence and nonidentity ambient Frobenius remain separate gaps.
+workflow below, including arbitrary Jordan partitions in their GL and unitary
+centralizer blocks. Higher-rank self-dual factors and nonidentity ambient
+Frobenius remain separate gaps.
 
 ## Repeated non-self-dual symplectic cycles
 
@@ -250,12 +251,16 @@ unipotence and nonidentity ambient Frobenius remain separate gaps.
 semisimple eigenvalues in split Sp₂ₙ and GSp₂ₙ. Each cycle has the same
 `length`, `sign` and `element` domain as a regular cycle, together with a
 positive integer `multiplicity`. The rank is `sum(length * multiplicity)`.
-Unipotence in the connected centralizer is the identity. Here non-self-dual
-means x²≠μ for each eigenvalue; a negative Frobenius orbit still contains its
-reciprocal partner.
+An optional `unipotentPartition` selects the Jordan block sizes in that
+orbit's rational centralizer block. Its positive integer parts sum to
+`multiplicity`; omission means the identity partition `[1,...,1]`, preserving
+semisimple input. Here non-self-dual means x²≠μ for each eigenvalue; a negative
+Frobenius orbit still contains its reciprocal partner.
 
-Equal reciprocal Frobenius orbits merge by adding multiplicities. This includes
-supplying a, F(a), or μ/a as different representatives of the same orbit. The
+Equal reciprocal Frobenius orbits merge by adding multiplicities and taking the
+direct sum of their Jordan blocks: concatenate the partitions, then sort their
+parts in decreasing order. This includes supplying a, F(a), or μ/a as different
+representatives of the same orbit. The
 first representative remains in the immutable normalized `parameter`. Its
 domains retain every original field and norm assumption. Independent named
 orbits have separate disjointness conditions; choosing coincident values later
@@ -271,8 +276,8 @@ For a signed cycle with `length:d` and multiplicity m:
 Every compatible torus coordinate has 2d reciprocal Frobenius phases. Matching
 uses multiplicity capacities, with each distinct torus point emitted once.
 Equal copies contribute no factorial weight. The exact coefficient at each
-point is the product of the blocks' identity Green values, in signed
-Deligne–Lusztig normalization:
+point is the product of the blocks' ordinary Green values. At identity
+unipotence these have the signed Deligne–Lusztig degree formulas:
 
 ```text
 r = q^d; rho = the consumed cycle lengths k in one block
@@ -314,15 +319,54 @@ q^3 + 1; q^3 + 1; q^3 + 1; q^3 + 1
 2, 2
 ```
 
+For mixed classes, give a Jordan partition on each nonidentity block.
+The coefficient is `Q_rho^lambda(r)` for a positive block and
+`Q_rho^lambda(-r)` for a negative block, where `r=q^d`. The shared ordinary
+type-A Green factors supply these polynomials. Apply the unitary return twist
+before substituting `r=q^d`: a U₃(q²) block at partition `(2,1)` on three
+negative relative one-cycles has coefficient `1-2q²`, including when d is even.
+The torus partition rho consists of the consumed lengths k, not the ambient
+lengths d·k. This is the Green-function Ennola convention described by
+[Thiem–Vinroot, §4](https://arxiv.org/pdf/math/0511220).
+
+For U₃(q) at unipotent partition `(2,1)` and the three-negative-cycle torus,
+each of the eight distinct character arguments has coefficient `1-2q`:
+
+```js
+import { rootdatum, symbolicElement, symbolicConstant, deligneLusztigExpression } from 'tschevie';
+
+const a = symbolicElement('a', { fieldDegree: 2, norm: symbolicConstant(1) });
+const mixed = deligneLusztigExpression(rootdatum('sp', 6), [0, 1, 0, 1, 2, 1, 0, 1, 2], {
+  kind: 'symplectic',
+  stratum: 'semisimple-cycles',
+  cycles: [{ length: 1, sign: -1, element: a, multiplicity: 3, unipotentPartition: [2, 1] }],
+});
+console.log(mixed.terms.length, mixed.conditions.length);
+console.log(mixed.terms[0].coefficient.coefficients.map(String).join(', '));
+```
+
+```text
+8 1
+1, -2
+```
+
+GL and unitary unipotent partitions give a unique rational class within each
+block, in every characteristic. The input partition is copied, sorted and frozen;
+invalid parts are rejected even when the torus intersection is empty. Partitions
+in independent blocks remain separate, so different allocations of the same
+torus cycles can have different Green coefficients. Identity partitions retain
+the direct order-quotient calculation and avoid constructing a full Green table.
+
 The separate conditions require primitive, disjoint, non-self-dual orbits before
 multiplicity is applied. They are checked even for an empty intersection.
 A nonempty character-weighted sum may also cancel to zero. Exact tests cover
 both phenomena, positive and negative blocks over extension fields, multiple
-block assignments, root-frame changes and large multiplicities. Their independent
-order-quotient fixtures are compared coefficientwise through both source and
-installed public imports, without Julia or a chosen q at construction.
+block assignments, root-frame changes and large multiplicities. Independent
+order-quotient fixtures and committed Julia Green coefficients compare exactly
+through both source and installed public imports, without Julia or a chosen q
+at construction.
 
-| Scope                                      | Supported workflow                                                                                          | Remaining gap                                                      |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Split Sp₂ₙ/GSp₂ₙ with non-self-dual orbits | Semisimple classes with arbitrary positive multiplicities and exact GL/unitary block degrees                | Nonidentity unipotence in higher-rank blocks and self-dual factors |
-| Torus and class domains                    | The regular-cycle field/norm rules, unchanged lattice and full torus Frobenius; duplicate orbits are merged | Other central isogenies and nonidentity ambient Frobenius          |
+| Scope                                      | Supported workflow                                                                                          | Remaining gap                                             |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Split Sp₂ₙ/GSp₂ₙ with non-self-dual orbits | Arbitrary multiplicities and Jordan partitions in GL/unitary blocks, with exact Green values over q^d       | Higher-rank self-dual factors                             |
+| Torus and class domains                    | The regular-cycle field/norm rules, unchanged lattice and full torus Frobenius; duplicate orbits are merged | Other central isogenies and nonidentity ambient Frobenius |

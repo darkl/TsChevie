@@ -141,11 +141,15 @@ The [semisimple-cycle extension](symbolic-deligne-lusztig.md#repeated-non-self-d
 supports arbitrary multiplicities of cycles of non-self-dual eigenvalues in the same
 split Sp/GSp lattices. It groups equal orbits into GL or unitary rational
 centralizer blocks, allocates compatible torus cycles by sign parity and emits
-each point once with its exact signed identity Green degree. Independent
-coefficient fixtures cover ranks two through four, extension degrees one and
-two, multiple block assignments and C₂ parity; multiplicity twelve tests
-certify the same construction without full Weyl or Green-table enumeration.
-Higher-rank nonidentity unipotence and self-dual factors remain separate gaps.
+each point once with its exact Green coefficient. Each block accepts an arbitrary
+Jordan `unipotentPartition`, defaulting to identity. Shared GL/unitary factors
+apply the return twist before substituting q^d. Committed Julia coefficients
+verify nonidentity partitions in rank-three and rank-four blocks, extension
+degree two, independent products and allocation-dependent coefficients; C₂
+regular-unipotent charts provide an additional regression. Identity multiplicity
+twelve remains lazy, with no full Weyl or Green-table enumeration. Higher-rank
+self-dual factors, other central isogenies and nonidentity ambient Frobenius
+remain separate gaps.
 
 The constrained rank-two overload of `deligneLusztigExpression` covers certified Sp₄
 and GSp₄ lattices with split ambient Frobenius. Shared symbolic-element records

@@ -202,7 +202,9 @@ export function deligneLusztigExpression(
  * semisimple-cycles adds multiplicities of non-self-dual eigenvalue cycles, merging equal
  * Frobenius/reciprocal representatives. Their connected-centralizer blocks are
  * GL_m(q^d) for positive cycles and U_m(q^d) for negative cycles; each distinct
- * torus point receives its signed identity Green degree exactly once.
+ * torus point receives its exact Green value once. Each block accepts a Jordan
+ * unipotentPartition (default [1,...,1]); the shared type-A factors give
+ * Q_rho^lambda(q^d) or Q_rho^lambda(-q^d) with the unitary return twist.
  * The named rank-two strata also allow repeated eigenvalues, scalar classes
  * and rational unipotent selections in their connected centralizers.
  *
@@ -221,6 +223,9 @@ export function deligneLusztigExpression(
  * @example
  * const a = symbolicElement('a', {fieldDegree:2, norm:symbolicConstant(1)});
  * deligneLusztigExpression(rootdatum('sp',6),[1,2,1,0,1,2],{kind:'symplectic',stratum:'semisimple-cycles',cycles:[{length:1,sign:-1,element:a,multiplicity:3}]}).terms[0].coefficient.toString(); // "q^3 + 1"
+ * @example
+ * const a = symbolicElement('a', {fieldDegree:2, norm:symbolicConstant(1)});
+ * deligneLusztigExpression(rootdatum('sp',6),[0,1,0,1,2,1,0,1,2],{kind:'symplectic',stratum:'semisimple-cycles',cycles:[{length:1,sign:-1,element:a,multiplicity:3,unipotentPartition:[2,1]}]}).terms[0].coefficient.coefficients.map(String); // ["1", "-2"]
  * @example
  * const one = symbolicConstant(1);
  * const a = symbolicElement('a',{fieldDegree:1});

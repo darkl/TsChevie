@@ -4135,4 +4135,32 @@ checkpoint had 30 intended public-API failures before production changes.
 
 The [symbolic guide](symbolic-deligne-lusztig.md#repeated-non-self-dual-symplectic-cycles)
 records the allocation and rank signs, with public literature references.
-Higher-rank nonidentity centralizer unipotence remains outside this fixture scope.
+Those order-quotient fixtures retain the semisimple default. Mixed blocks use
+the separate exact coefficient selections below.
+
+## Mixed symbolic symplectic eigenvalue cycles
+
+`test/fixtures/deligne-lusztig-mixed-cycles.ts` stores compact coefficient
+selections from the committed MIT Chevie.jl files `type-a.json` (revision
+`00aacd4d90da277a3ea1567802c254d94c052cc9`) and `unitary-values.json`
+(revision `a0a6890387c924be4e12cf6857c9ede87456be10`). Their original source
+URLs, generators, notices and schemas remain in those JSON files. Each
+selection records the block sign, extension degree, unipotent partition and
+physical relative torus partition. The verifier checks every literal coefficient
+against its source before using it through the public symbolic API.
+
+The selected GL₃/U₃ entries cover both nonidentity partitions and every torus
+partition. GL₄/U₄ includes `(2,2)` on all five torus types. Further GL₃/U₃ cases
+substitute q², preserving the negative unitary return twist. The regular U₂
+column is one on both physical torus types, so its native A₁ row convention
+does not affect that regression. Tests use the same canonical exact Laurent
+format for actual and expected coefficients, and compare complete formal theta
+trees and class conditions. Independent GL/U block products and two-block
+allocation examples check multiplication without conflating distinct points.
+
+As an independent low-rank control, the GL₃ split Green polynomial at `(2,1)`
+is `1+2q`: its stable full flags consist of q+1 choices over the image line and
+one over each of the other q fixed lines. The existing rank-two regular-unipotent
+charts give coefficient one in both return twists. The first baseline run had
+76 intended API assertion failures; the pinned oracle-selection test already
+passed. Routine and fresh installed-package tests require no Julia process.
