@@ -1,6 +1,7 @@
 import { ONE, q, LaurentPolynomial } from '../../algebra/LaurentPolynomial.js';
 import { RationalLaurentPolynomial } from '../../algebra/RationalLaurentPolynomial.js';
-import { factorial, integerPartitions } from '../classical/characters/SymmetricCharacters.js';
+import { integerPartitions } from '../classical/characters/SymmetricCharacters.js';
+import { mobius, primaryMultiplicity } from './catalogs/PrimaryCounting.js';
 import { typeAOrderProduct } from '../type-a/TypeAProducts.js';
 import type {
   GeneralLinearClassInfo,
@@ -57,23 +58,6 @@ export function generalLinearClassParameter(
   return Object.freeze(result.sort(compare));
 }
 
-function mobius(n: number): number {
-  let result = 1;
-  for (let p = 2; p * p <= n; p++) {
-    if (n % p === 0) {
-      n /= p;
-      result = -result;
-      if (n % p === 0) {
-        return 0;
-      }
-    }
-  }
-  if (n > 1) {
-    result = -result;
-  }
-  return result;
-}
-
 /** Number of nonzero monic irreducible polynomials of degree d over F_q. */
 export function generalLinearIrreducibleCount(d: number): RationalLaurentPolynomial {
   let numerator = new LaurentPolynomial([]);
@@ -115,25 +99,12 @@ function centralizer(primary: GeneralLinearPrimaryType): LaurentPolynomial {
 }
 
 function multiplicity(parameter: GeneralLinearClassType): RationalLaurentPolynomial {
-  let numerator = ONE;
-  let denominator = 1n;
-  for (const degree of new Set(parameter.map((p) => p.degree))) {
-    const parts = parameter.filter((p) => p.degree === degree);
-    const count = generalLinearIrreducibleCount(degree);
-    for (let j = 0; j < parts.length; j++) {
-      numerator = numerator.mul(count.numerator.sub(BigInt(j) * count.denominator));
-      denominator *= count.denominator;
-    }
-    const equal = new Map<string, number>();
-    for (const p of parts) {
-      const key = p.partition.join(',');
-      equal.set(key, (equal.get(key) ?? 0) + 1);
-    }
-    for (const m of equal.values()) {
-      denominator *= factorial(m);
-    }
-  }
-  return new RationalLaurentPolynomial(numerator, denominator);
+  return primaryMultiplicity(
+    [...new Set(parameter.map((p) => p.degree))].map((degree) => ({
+      count: generalLinearIrreducibleCount(degree),
+      decorations: parameter.filter((p) => p.degree === degree).map((p) => p.partition.join(',')),
+    })),
+  );
 }
 
 /** Cardinalities of all actual classes sharing one rational Jordan type. */

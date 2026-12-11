@@ -15,14 +15,14 @@ export const symplecticCatalogCounts = [
 
 // Exact rational coefficient strings in ascending powers of q, including zeros.
 export const traceOrbitPolynomials = [
-  { branch: 'square', degree: 1, sign: 1, coefficients: ['-3/2', '1/2'] },
-  { branch: 'square', degree: 1, sign: -1, coefficients: ['-1/2', '1/2'] },
-  { branch: 'nonsquare', degree: 1, sign: 1, coefficients: ['-1/2', '1/2'] },
-  { branch: 'nonsquare', degree: 1, sign: -1, coefficients: ['1/2', '1/2'] },
-  { branch: 'square', degree: 2, sign: 1, coefficients: ['1/4', '-1/2', '1/4'] },
-  { branch: 'nonsquare', degree: 2, sign: 1, coefficients: ['-3/4', '-1/2', '1/4'] },
-  { branch: 'square', degree: 2, sign: -1, coefficients: ['-1/4', '0', '1/4'] },
-  { branch: 'nonsquare', degree: 2, sign: -1, coefficients: ['-1/4', '0', '1/4'] },
-  { branch: 'square', degree: 3, sign: 1, coefficients: ['0', '-1/6', '0', '1/6'] },
-  { branch: 'nonsquare', degree: 3, sign: -1, coefficients: ['0', '-1/6', '0', '1/6'] },
+  { branch: 'square', valuation: 0, degree: 1, sign: 1, coefficients: ['-3/2', '1/2'] },
+  { branch: 'square', valuation: 0, degree: 1, sign: -1, coefficients: ['-1/2', '1/2'] },
+  { branch: 'nonsquare', valuation: 0, degree: 1, sign: 1, coefficients: ['-1/2', '1/2'] },
+  { branch: 'nonsquare', valuation: 0, degree: 1, sign: -1, coefficients: ['1/2', '1/2'] },
+  { branch: 'square', valuation: 0, degree: 2, sign: 1, coefficients: ['1/4', '-1/2', '1/4'] },
+  { branch: 'nonsquare', valuation: 0, degree: 2, sign: 1, coefficients: ['-3/4', '-1/2', '1/4'] },
+  { branch: 'square', valuation: 0, degree: 2, sign: -1, coefficients: ['-1/4', '0', '1/4'] },
+  { branch: 'nonsquare', valuation: 0, degree: 2, sign: -1, coefficients: ['-1/4', '0', '1/4'] },
+  { branch: 'square', valuation: 1, degree: 3, sign: 1, coefficients: ['-1/6', '0', '1/6'] },
+  { branch: 'nonsquare', valuation: 1, degree: 3, sign: -1, coefficients: ['-1/6', '0', '1/6'] },
 ] as const;

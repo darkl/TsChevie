@@ -212,7 +212,10 @@ export function polynomialSymplecticPrimaryCounts(
   return { positive, negative };
 }
 
-function* jordanPartitions(size: number, maximum: number = size): Generator<readonly number[]> {
+function* jordanPartitions(
+  size: number,
+  maximum: number = size,
+): Generator<readonly number[], void, undefined> {
   if (size === 0) {
     yield [];
     return;

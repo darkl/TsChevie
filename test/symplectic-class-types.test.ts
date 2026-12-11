@@ -43,7 +43,7 @@ for (const oracle of traceOrbitPolynomials) {
     });
     expect(catalog.orbitCount(oracle.degree, oracle.sign).toJSON()).toEqual({
       coefficients: oracle.coefficients,
-      valuation: 0,
+      valuation: oracle.valuation,
     });
   });
 }
@@ -88,9 +88,12 @@ it('divides only permutations of identical primary decorations and records capac
     coefficients: ['15/8', '-1', '1/8'],
     valuation: 0,
   });
-  expect(info.conditions).toContainEqual(
-    expect.objectContaining({ kind: 'orbit-capacity', degree: 1, sign: 1, required: 2 }),
-  );
+  expect(info.conditions.find((condition) => condition.kind === 'orbit-capacity')).toMatchObject({
+    kind: 'orbit-capacity',
+    degree: 1,
+    sign: 1,
+    required: 2,
+  });
   expect(info.classMultiplicity.evaluate(3).toBigInt()).toBe(0n);
   expect(info.classMultiplicity.evaluate(5).toBigInt()).toBe(0n);
   expect(info.classMultiplicity.evaluate(7).toBigInt()).toBe(1n);
@@ -222,7 +225,10 @@ it('keeps construction and arbitrary-rank prefixes lazy, with no finite field or
     const large = api.symplecticClassTypes(api.rootdatum('sp', 40));
     const first = large.classTypes[Symbol.iterator]().next();
     expect(first.done).toBe(false);
-    expect(first.value?.profile.primary).toHaveLength(20);
+    if (first.done === true) {
+      throw new Error('The lazy catalog is empty');
+    }
+    expect(first.value.profile.primary).toHaveLength(20);
     const small = api.symplecticClassTypes(api.rootdatum('csp', 6));
     for (const entry of small.classTypes) {
       expect(entry.parameter.kind).toBe('symplectic');

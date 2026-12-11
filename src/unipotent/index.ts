@@ -189,3 +189,19 @@ export type {
   DeligneLusztigPointArgument,
   DeligneLusztigSymbolicContribution,
 } from './class-functions/symbolic/ContributionExpression.js';
+
+export {
+  SymplecticClassCatalog,
+  symplecticClassTypes,
+} from './class-functions/catalogs/SymplecticClassCatalog.js';
+export type {
+  MultiplierSquareClass,
+  SymplecticClassCatalogOptions,
+  SymplecticPrimaryType,
+  SymplecticSelfDualPrimaryType,
+  SymplecticClassProfile,
+  SymplecticTraceOrbitKey,
+  SymplecticClassExistenceCondition,
+  SymplecticClassInfo,
+  NumericSymplecticClassInfo,
+} from './class-functions/catalogs/SymplecticClassTypes.js';

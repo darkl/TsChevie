@@ -29,6 +29,11 @@ function blockProvider(rank: number, characteristic: 0 | 2): ClassicalBCUnipoten
   return provider;
 }
 
+/** Exact odd-characteristic rational labels; metadata access leaves Green and ICC factors lazy. */
+export function symplecticBlockLabels(rank: number): readonly string[] {
+  return blockProvider(rank, 0).columnNames;
+}
+
 /**
  * In odd characteristic the CSp fusion kernel annihilates precisely those
  * component characters trivial on Z(Sp): their relative ranks have even

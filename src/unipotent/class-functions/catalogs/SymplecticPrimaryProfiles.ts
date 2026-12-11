@@ -1,0 +1,91 @@
+import { integerPartitions } from '../../classical/characters/SymmetricCharacters.js';
+import type { SymplecticPrimaryType } from './SymplecticClassTypes.js';
+
+/** Rank occupied by one non-self-dual primary block. */
+export function primaryRank(primary: SymplecticPrimaryType): number {
+  return primary.degree * primary.partition.reduce((sum, part) => sum + part, 0);
+}
+
+/** Fixed degree, sign, size and lexicographic order; independent of parameter variable names. */
+export function comparePrimary(a: SymplecticPrimaryType, b: SymplecticPrimaryType): number {
+  if (a.degree !== b.degree) {
+    return a.degree - b.degree;
+  }
+  if (a.sign !== b.sign) {
+    return b.sign - a.sign;
+  }
+  const size = primaryRank(a) - primaryRank(b);
+  if (size !== 0) {
+    return size;
+  }
+  for (let i = 0; i < Math.max(a.partition.length, b.partition.length); i++) {
+    const difference = (a.partition[i] ?? 0) - (b.partition[i] ?? 0);
+    if (difference !== 0) {
+      return difference;
+    }
+  }
+  return 0;
+}
+
+/** Validate and snapshot distinct primary entries; repeated identical entries remain distinct. */
+export function normalizedPrimary(
+  input: readonly SymplecticPrimaryType[],
+): readonly SymplecticPrimaryType[] {
+  const supplied = input;
+  if (!Array.isArray(supplied)) {
+    throw new RangeError('Primary blocks must be an array');
+  }
+  return Object.freeze(
+    input
+      .map((block) => {
+        const partition = block.partition;
+        if (
+          !Number.isSafeInteger(block.degree) ||
+          block.degree < 1 ||
+          (block.sign !== 1 && block.sign !== -1) ||
+          !Array.isArray(partition) ||
+          partition.length === 0 ||
+          block.partition.some((part) => !Number.isSafeInteger(part) || part < 1)
+        ) {
+          throw new RangeError('A primary block requires degree, sign and a positive partition');
+        }
+        return Object.freeze({
+          degree: block.degree,
+          sign: block.sign,
+          partition: Object.freeze([...block.partition].sort((a, b) => b - a)),
+        });
+      })
+      .sort(comparePrimary),
+  );
+}
+
+/**
+ * Enumerate nondecreasing primary multisets. Candidates are produced only as
+ * visited, so requesting a prefix never constructs every partition at the rank.
+ * Equal entries can repeat: they refer to distinct trace polynomials. Their
+ * finite supply is handled by the exact falling-factorial multiplicity.
+ */
+export function* primaryProfiles(
+  remaining: number,
+  minimum?: SymplecticPrimaryType,
+): Generator<readonly SymplecticPrimaryType[], void, undefined> {
+  if (remaining === 0) {
+    yield Object.freeze([]);
+    return;
+  }
+  for (let degree = 1; degree <= remaining; degree++) {
+    for (const sign of [1, -1] as const) {
+      for (let size = 1; degree * size <= remaining; size++) {
+        for (const partition of integerPartitions(size)) {
+          const block = Object.freeze({ degree, sign, partition });
+          if (minimum !== undefined && comparePrimary(block, minimum) < 0) {
+            continue;
+          }
+          for (const rest of primaryProfiles(remaining - degree * size, block)) {
+            yield Object.freeze([block, ...rest]);
+          }
+        }
+      }
+    }
+  }
+}
