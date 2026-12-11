@@ -4058,3 +4058,28 @@ Other regressions cover transported paired roots and integral bases, immutable
 rational selections, default identity, invalid characteristics, nonstable labels,
 empty intersections and nonempty cancellation. Construction chooses neither a
 field nor a Green factorization; ordinary tests and CI require no Julia.
+
+## Split pairs with norm pairs and fixed planes
+
+`test/fixtures/deligne-lusztig-split-pairs.ts` records 30 original MIT formulas
+for Sp₄ and GSp₄ across all five torus classes. Each θ argument tree and each
+canonical coefficient in v=√q is compared exactly, together with the separate
+class-existence conditions. The regular split/norm pair has four coefficient-one
+matches on the mixed torus. A self-dual plane and a split pair have four split
+matches of coefficient q+1 and two mixed matches of coefficient 1−q. Regular
+unipotence replaces that factor by one; the remaining intersections are empty.
+These follow directly from signed Weyl permutations and the split/anisotropic
+rank-one Green polynomials. The independent split-flag count is 4(q+1).
+
+All 131 initial tests failed on the pre-feature baseline, exposing the missing
+mixed-field stratum and the lost fixed-plane data. Later specializations at
+q=4,5,7 compare every character phase and coefficient after the formula exists.
+The exact mixed evaluator checks all rational centralizer labels over q=4,5,
+including the two regular Sp₂ labels in odd characteristic. Centralizer orders
+(q²−1)(q−1)^(r−2) and q(q²−1)(q−1)^(r−1), for ambient lattice rank r,
+independently control the regular and fixed/split forms. Root/frame transport,
+constants ±1, immutable inputs, invalid norms and field declarations, empty
+intersections and nonempty cancellation have separate regressions. Small-field
+checks distinguish absent Sp₄ classes from a valid nonsquare-multiplier GSp₄
+class at q=3. Fresh installed-package checks reuse the same complete assertions.
+Routine tests require no Julia.

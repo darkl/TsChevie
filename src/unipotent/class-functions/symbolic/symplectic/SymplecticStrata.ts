@@ -50,7 +50,7 @@ function requireQuadraticNorm(element: SymbolicElement, mu: SymbolicElement): vo
     element.field.degree !== 2 ||
     expressionKey(elementNorm(element)) !== expressionKey(mu.expression)
   ) {
-    throw new RangeError('A quadratic norm pair requires prescribed N_(2/1)=mu');
+    throw new RangeError('Quadratic norm parameters require prescribed N_(2/1)=mu');
   }
 }
 

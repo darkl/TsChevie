@@ -212,12 +212,17 @@ export function verifySplitPairSpecialization(api: PublicAPI, c: SplitPairCase, 
   return characters.length;
 }
 
-/** Verify all rational rank-one labels against the existing exact mixed evaluator. */
-export function verifySplitPairMixed(api: PublicAPI, form: 'sp' | 'csp', q: number): number {
+/** Compare every rational centralizer label and individual term with the exact mixed evaluator. */
+export function verifySplitPairMixed(
+  api: PublicAPI,
+  form: 'sp' | 'csp',
+  q: number,
+  stratum: SplitPairCase['stratum'] = 'fixed-split',
+): number {
   const c = splitPairCases.find(
     (item) =>
       item.form === form &&
-      item.stratum === 'fixed-split' &&
+      item.stratum === stratum &&
       item.torus === 'mixed' &&
       item.unipotent === 'identity',
   );
@@ -233,14 +238,20 @@ export function verifySplitPairMixed(api: PublicAPI, form: 'sp' | 'csp', q: numb
     api.ss(expression.group, coordinates),
     q,
   );
-  const expectedOrder =
-    BigInt(q) * (BigInt(q) ** 2n - 1n) * BigInt(q - 1) ** BigInt(expression.group.rank - 1);
+  let expectedOrder = (BigInt(q) ** 2n - 1n) * BigInt(q - 1) ** BigInt(expression.group.rank - 2);
+  if (stratum === 'fixed-split') {
+    expectedOrder *= BigInt(q) * BigInt(q - 1);
+  }
   assert.equal(splitting.classes.length, 1);
   assert.equal(splitting.classes[0].connectedOrder, expectedOrder);
+  assert.equal(splitting.classes[0].componentCentralizerOrder, 1n);
   const mixed = api.mixedClasses(splitting);
-  let labels = ['11', '2'];
-  if (form === 'sp' && q % 2 !== 0) {
-    labels = ['11', '2(11)', '2(2)'];
+  let labels = ['1'];
+  if (stratum === 'fixed-split') {
+    labels = ['11', '2'];
+    if (form === 'sp' && q % 2 !== 0) {
+      labels = ['11', '2(11)', '2(2)'];
+    }
   }
   assert.deepEqual(
     mixed.classes.map((cl) => cl.representative.name),
@@ -271,9 +282,13 @@ export function verifySplitPairMixed(api: PublicAPI, form: 'sp' | 'csp', q: numb
       character: ambient,
     });
     assert(reference.value.equals(result.value));
-    assert.equal(reference.terms.length, 2);
+    let points = 4;
+    if (stratum === 'fixed-split') {
+      points = 2;
+    }
+    assert.equal(reference.terms.length, points);
     let coefficient = 1n;
-    if (i === 0) {
+    if (stratum === 'fixed-split' && i === 0) {
       coefficient = 1n - BigInt(q);
     }
     assert(reference.terms.every((term) => term.greenValue.toBigInt() === coefficient));
@@ -305,6 +320,7 @@ export function verifySplitPairFixtures(api: PublicAPI): {
   for (const form of ['sp', 'csp'] as const) {
     for (const q of [4, 5]) {
       mixedClasses += verifySplitPairMixed(api, form, q);
+      mixedClasses += verifySplitPairMixed(api, form, q, 'regular-split-norm');
     }
   }
   return { formulas: splitPairCases.length, specializations, mixedClasses };

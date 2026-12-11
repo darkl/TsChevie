@@ -198,6 +198,8 @@ The supported strata are:
 | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `regular-split`                             | Independent parameters a,b in `F_q`, with multiplier μ in GSp₄ and μ=1 in Sp₄                               | Eight coefficient-one terms: permute the reciprocal pairs {a,μ/a} and {b,μ/b}. Conditions: a≠b, ab≠μ, a²≠μ and b²≠μ.                                                   |
 | `regular-norm`                              | Independent a,b in `F_(q²)` with prescribed N(a)=N(b)=μ                                                     | Eight coefficient-one terms on the double-negative torus, with the same four disjointness conditions as the split regular case.                                        |
+| `regular-split-norm`                        | Ordered a in `F_q` and b in `F_(q²)` with prescribed N(b)=μ                                                 | Four coefficient-one terms on the mixed torus. The same four disjointness conditions keep both reciprocal pairs nonfixed and distinct.                                 |
+| `fixed-split`                               | A nonfixed a in `F_q` and a self-dual base-field b with b²=μ                                                | Four split-torus terms of coefficient q+1, or two mixed-torus terms of coefficient 1−q. Regular centralizer unipotence gives coefficient one.                          |
 | `fixed-norm`                                | A quadratic norm element a and base-field variable or constant b with b²=μ and a²≠μ                         | Four double-negative terms of coefficient 1−q, or two mixed-torus terms of coefficient q+1. Regular centralizer unipotence has coefficient one.                        |
 | `self-dual-pair`                            | Distinct a,−a with a²=μ in odd characteristic; degree one fixes the two factors, degree two selects F(a)=−a | Exact rational centralizer labels select identity or regular unipotence on each stable factor. The exchanged cycle uses Green polynomials at q².                       |
 | `mixed-involution`                          | Multiplier one, with unipotent J₂ on the +1 plane and identity on the −1 plane                              | The two terms below; characteristic odd.                                                                                                                               |
@@ -438,6 +440,67 @@ are validated even for an empty formula. Regular norm-pair classes have empty
 intersections with the positive two-cycle and quartic tori; repeated nonfixed
 norm pairs also have empty intersections with the quartic torus. Nonzero
 quartic/class combinations outside the verified Green scope remain explicit errors.
+
+#### A split pair with a norm pair or a fixed plane
+
+`regular-split-norm` takes ordered `eigenvalues:[a,b]`: a lies in the base
+field and b has prescribed quadratic norm μ. Both are variable elements.
+The class conditions a≠b, ab≠μ, a²≠μ and b²≠μ keep their reciprocal pairs
+disjoint and nonfixed. In particular b≠F(b). On the mixed torus, the four
+arguments in Sp₄ are (a,b), (a,μ/b), (μ/a,b), (μ/a,μ/b), each of coefficient one.
+GSp₄ uses (x,μ/x,z), keeping its norm relation N(z)=μ. The other four torus
+classes have empty intersections with this regular class.
+
+`fixed-split` takes `element:a` in the base field and `fixed:b` in the base
+field, with separate class conditions b²=μ and a²≠μ. The fixed plane has an
+A₁ connected-centralizer factor. The split torus has four arguments
+(a,b), (μ/a,b), (b,a), (b,μ/a), with μ appended in GSp₄, each of coefficient q+1.
+The mixed torus has two arguments (a,b), (μ/a,b) in Sp₄ and
+(a,μ/a,b), (μ/a,a,b) in GSp₄, each of coefficient 1−q. Setting
+`unipotent:'regular'` replaces the A₁ factor by one. Double-negative,
+positive-two-cycle and quartic tori have empty intersections.
+
+```js
+import { rootdatum, symbolicElement, deligneLusztigExpression } from 'tschevie';
+
+const G = rootdatum('csp', 4);
+const mu = symbolicElement('mu', { fieldDegree: 1 });
+const a = symbolicElement('a', { fieldDegree: 1 });
+const b = symbolicElement('b', { fieldDegree: 2, norm: mu });
+const regular = deligneLusztigExpression(G, [0], {
+  kind: 'symplectic',
+  stratum: 'regular-split-norm',
+  eigenvalues: [a, b],
+  multiplier: mu,
+});
+console.log(regular.elements.map((element) => element.field.degree).join(', '));
+console.log(regular.terms.map((term) => term.coefficient.toString()).join('; '));
+console.log(deligneLusztigExpression(G, [], regular.parameter).terms.length);
+
+const fixed = deligneLusztigExpression(rootdatum('sp', 4), [0], {
+  kind: 'symplectic',
+  stratum: 'fixed-split',
+  element: a,
+  fixed: symbolicElement('c', { fieldDegree: 1 }),
+});
+console.log(fixed.terms.map((term) => term.coefficient.toString()).join('; '));
+```
+
+```text
+1, 2, 1
+1; 1; 1; 1
+0
+-q + 1; -q + 1
+```
+
+The split pair carries base-field membership; the quadratic pair carries its
+norm assumption and F(b)=μ/b. Class existence is checked when specializing the
+formula, including when the torus intersection is empty. Over `F_3` the
+split/norm regular stratum is empty in Sp₄, while a nonsquare multiplier gives
+four matches in GSp₄. The fixed/split branch requires a base-field square root
+of μ. Both strata have characteristic-two controls over `F_4`, with no odd-
+characteristic restriction. Exact mixed-evaluator checks retain both rational
+regular Sp₂ labels when they exist; their Green values agree.
 
 #### One fixed pair and one nonfixed norm pair
 

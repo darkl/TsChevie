@@ -168,6 +168,13 @@ GSp₄ form. Rooted partitions select identity/regular factors, including the tw
 SO₄ supports with the same orthogonal partition. The exchanged factor cycle
 uses q²+1 or 1−q², with both regular rational labels retained. All five torus
 types have complete symbolic and later q=3,5,9 comparisons for this stratum.
+The variable regular split/norm stratum keeps one base-field pair and one
+quadratic prescribed-norm pair; only its four mixed-torus matches survive.
+The fixed/split stratum has four split-torus matches with A₁ coefficient q+1
+and two mixed-torus matches with coefficient 1−q, or one at regular unipotence.
+All other torus intersections are exactly empty. Complete symbolic fixtures,
+transported frames and q=4,5,7 phase checks retain their class conditions;
+q=3 checks distinguish empty Sp₄ strata from nonsquare-multiplier GSp₄ classes.
 See the
 [constrained formula guide](deligne-lusztig.md#constrained-sp4-and-gsp4-expressions).
 

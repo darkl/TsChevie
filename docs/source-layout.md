@@ -264,7 +264,9 @@ degree d; negative length d gives degree 2d and norm target d. The two negative
 one-cycles retain their common multiplier. Exact empty Weyl intersections bypass
 Green lookup while retaining all class conditions for specialization.
 Self-dual class normalization is shared by scalar strata and the fixed/nonfixed
-norm-pair stratum; it reduces b²=μ without dropping the separate class equality.
+split- and norm-pair strata; it reduces b²=μ while retaining the separate class equality.
+Base-field and quadratic prescribed-norm validation is shared by regular and
+fixed-plane pairs. Mixed regular pairs keep one of each containing-field type.
 `SymplecticPairClasses.ts` constructs the embedded two-long-root centralizer
 and selects its exact rational label through pure rooted class metadata. The
 coupled SO₄ provider supplies both native A₁ partitions; the exchanged form

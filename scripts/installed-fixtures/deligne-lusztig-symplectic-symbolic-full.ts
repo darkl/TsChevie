@@ -6,6 +6,7 @@ import { verifyQuarticSymbolicFixtures } from '../../test/fixtures/verify-delign
 import { verifyQuarticStratumFixtures } from '../../test/fixtures/verify-deligne-lusztig-quartic-strata.ts';
 import { verifyDoubleNegativeFixtures } from '../../test/fixtures/verify-deligne-lusztig-double-negative.ts';
 import { verifyFixedNormFixtures } from '../../test/fixtures/verify-deligne-lusztig-fixed-norm.ts';
+import { verifySplitPairFixtures } from '../../test/fixtures/verify-deligne-lusztig-split-pairs.ts';
 import { verifySelfDualFixtures } from '../../test/fixtures/verify-deligne-lusztig-self-dual.ts';
 
 console.log(
@@ -31,4 +32,7 @@ console.log(
 );
 console.log(
   `Installed distinct self-dual symplectic formulas passed: ${JSON.stringify(verifySelfDualFixtures(api))}`,
+);
+console.log(
+  `Installed split/norm and fixed/split formulas passed: ${JSON.stringify(verifySplitPairFixtures(api))}`,
 );

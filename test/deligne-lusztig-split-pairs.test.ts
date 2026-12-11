@@ -158,6 +158,36 @@ for (const form of ['sp', 'csp'] as const) {
       expect(verifySplitPairMixed(api, form, q)).toBe(count);
     });
   }
+  for (const q of [4, 5]) {
+    it(`retains the regular split/norm torus centralizer: ${form} q=${q}`, () => {
+      expect(verifySplitPairMixed(api, form, q, 'regular-split-norm')).toBe(1);
+    });
+  }
+  it(`accepts both constant fixed planes with the independent flag count: ${form}`, () => {
+    for (const sign of [1, -1] as const) {
+      const parameter = {
+        kind: 'symplectic' as const,
+        stratum: 'fixed-split' as const,
+        element: api.symbolicElement('a', { fieldDegree: 1 }),
+        fixed: api.symbolicConstant(sign),
+      };
+      const G = api.rootdatum(form, 4);
+      const split = api.deligneLusztigExpression(G, [], parameter);
+      const mixed = api.deligneLusztigExpression(G, [0], parameter);
+      const specialization = { fieldSize: 5, eigenvalues: { a: new api.Rational(1, 4) } };
+      expect(split.terms).toHaveLength(4);
+      expect(split.specialize(specialization).value.toBigInt()).toBe(24n);
+      expect(mixed.terms).toHaveLength(2);
+      expect(mixed.specialize(specialization).value.toBigInt()).toBe(-8n);
+      const regular = { ...parameter, unipotent: 'regular' as const };
+      expect(
+        api.deligneLusztigExpression(G, [], regular).specialize(specialization).value.toBigInt(),
+      ).toBe(4n);
+      expect(
+        api.deligneLusztigExpression(G, [0], regular).specialize(specialization).value.toBigInt(),
+      ).toBe(2n);
+    }
+  });
   it(`keeps nonempty theta cancellation distinct from an empty intersection: ${form}`, () => {
     const a = api.symbolicElement('a', { fieldDegree: 1 });
     const parameter = {
@@ -207,4 +237,49 @@ it('snapshots fixed/split inputs and defaults to identity without imposing a nor
     Array<string>(4).fill('q + 1'),
   );
   expect(Object.isFrozen(formula.parameter)).toBe(true);
+});
+
+it('keeps small-field class existence separate from the formal mixed-torus expression', () => {
+  const a = api.symbolicElement('a', { fieldDegree: 1 });
+  const one = api.symbolicConstant(1);
+  const parameter = {
+    kind: 'symplectic' as const,
+    stratum: 'regular-split-norm' as const,
+    eigenvalues: [a, api.symbolicElement('b', { fieldDegree: 2, norm: one })] as const,
+  };
+  for (const word of [[], [0]]) {
+    const formula = api.deligneLusztigExpression(api.rootdatum('sp', 4), word, parameter);
+    for (const phase of [0, new api.Rational(1, 2)]) {
+      expect(() =>
+        formula.specialize({ fieldSize: 3, eigenvalues: { a: phase, b: new api.Rational(1, 4) } }),
+      ).toThrow(/regularity/);
+    }
+  }
+  const mu = api.symbolicElement('mu', { fieldDegree: 1 });
+  const regular = api.deligneLusztigExpression(api.rootdatum('csp', 4), [0], {
+    ...parameter,
+    multiplier: mu,
+    eigenvalues: [a, api.symbolicElement('b', { fieldDegree: 2, norm: mu })],
+  });
+  expect(regular.terms).toHaveLength(4);
+  expect(
+    regular
+      .specialize({
+        fieldSize: 3,
+        eigenvalues: { a: 0, b: new api.Rational(1, 8), mu: new api.Rational(1, 2) },
+      })
+      .value.toBigInt(),
+  ).toBe(4n);
+  const fixed = api.deligneLusztigExpression(api.rootdatum('csp', 4), [], {
+    kind: 'symplectic',
+    stratum: 'fixed-split',
+    element: a,
+    fixed: api.symbolicElement('b', { fieldDegree: 1 }),
+    multiplier: mu,
+  });
+  for (const b of [0, new api.Rational(1, 2)]) {
+    expect(() =>
+      fixed.specialize({ fieldSize: 3, eigenvalues: { a: 0, b, mu: new api.Rational(1, 2) } }),
+    ).toThrow(/equality/);
+  }
 });

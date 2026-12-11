@@ -986,3 +986,11 @@ from its established native A₁ tuples. The shared signed-cycle solver uses one
 A₁ Green factor per Frobenius cycle, at q^d. Independent fixed-flag counts and
 connected orders provide normalization controls before later phase comparisons
 with the exact mixed evaluator.
+
+Split/norm and fixed/split C₂ symbolic fixtures are original MIT work, obtained
+by permuting reciprocal pairs, checking their Frobenius membership and applying
+the rank-one Green polynomials q+1 and 1−q. The implementation shares field/norm
+validation and fixed-plane normalization across the two pair types. It reuses
+the existing exact signed-cycle Green solver and caller-lattice torus embedding.
+Independent flag counts and centralizer orders control normalization before
+later comparisons with the exact mixed evaluator.

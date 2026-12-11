@@ -22,6 +22,8 @@ import { doubleNegativeCases } from './fixtures/deligne-lusztig-double-negative.
 import { doubleNegativeParameter } from './fixtures/verify-deligne-lusztig-double-negative.ts';
 import { fixedNormCases } from './fixtures/deligne-lusztig-fixed-norm.ts';
 import { fixedNormParameter } from './fixtures/verify-deligne-lusztig-fixed-norm.ts';
+import { splitPairCases } from './fixtures/deligne-lusztig-split-pairs.ts';
+import { splitPairParameter } from './fixtures/verify-deligne-lusztig-split-pairs.ts';
 import { selfDualCases } from './fixtures/deligne-lusztig-self-dual.ts';
 import { selfDualParameter } from './fixtures/verify-deligne-lusztig-self-dual.ts';
 
@@ -250,6 +252,9 @@ for (const form of ['sp', 'csp'] as const) {
       ...fixedNormCases
         .filter((c) => c.form === form)
         .map((c) => ({ word: c.word, parameter: fixedNormParameter(api, c) })),
+      ...splitPairCases
+        .filter((c) => c.form === form)
+        .map((c) => ({ word: c.word, parameter: splitPairParameter(api, c) })),
       ...selfDualCases
         .filter((c) => c.form === form)
         .map((c) => ({ word: c.word, parameter: selfDualParameter(api, c) })),
