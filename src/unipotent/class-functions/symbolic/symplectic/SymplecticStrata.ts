@@ -353,6 +353,40 @@ export function symplecticStratum(
     conditions = data.conditions;
     centralizerRank = data.centralizerRank;
     normalize = data.normalize;
+  } else if (parameter.stratum === 'self-dual-pair') {
+    const a = parameter.element;
+    let data: CentralizerStratum;
+    if (a.field.degree === 1) {
+      data = scalarStratum(
+        {
+          kind: 'symplectic',
+          stratum: 'quadratic',
+          element: a,
+          multiplier: mu,
+          relation: 'scalar',
+        },
+        mu,
+      );
+      conditions = [Object.freeze({ kind: 'characteristic-not', prime: 2 }), ...data.conditions];
+    } else if (a.field.degree === 2) {
+      data = quadraticStratum(
+        {
+          kind: 'symplectic',
+          stratum: 'quadratic',
+          element: a,
+          multiplier: mu,
+          relation: 'square-multiplier',
+        },
+        mu,
+      );
+      conditions = data.conditions;
+    } else {
+      throw new RangeError('A self-dual pair uses a base-field or quadratic element');
+    }
+    initial = [a, elementProduct([symbolicConstant(-1), a])];
+    elements = [a, mu];
+    centralizerRank = 2;
+    normalize = data.normalize;
   } else if (parameter.stratum === 'quartic') {
     const a = parameter.element;
     const data = quarticStratum(parameter, mu);

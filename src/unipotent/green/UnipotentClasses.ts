@@ -172,7 +172,7 @@ export class UnipotentClasses {
    * Rooted type-A Jordan tuples parallel to classes, when the provider certifies
    * them. Each root index refers to group.simpleroots, including product and
    * Frobenius-cycle embeddings. Tori have an empty tuple. Available for split/
-   * unitary A, their supported products and odd twisted D2; other families
+   * unitary A, their supported products, coupled split SO4 and odd twisted D2; other families
    * return undefined. The tuple separates factors sharing the same partition.
    */
   get typeAClassParameters(): RootedTypeAClassParameters | undefined {

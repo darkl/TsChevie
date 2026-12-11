@@ -13,6 +13,7 @@ import type {
   UnipotentClassMetadata,
   UnipotentFamily,
   ValueRowParameters,
+  RootedTypeAClassParameters,
 } from '../../UnipotentFamily.js';
 import { splitSO4Datum } from './SO4Datum.js';
 import {
@@ -25,6 +26,7 @@ import {
 
 /** The coupled SO4 form supplies D2 data in its native A1 x A1 axes. */
 class SplitSO4UnipotentFamily extends ClassicalUnipotentFamily {
+  readonly #rootedPartitions: RootedTypeAClassParameters;
   /** Retain the true quotient component groups while deferring all Green/ICC matrices. */
   constructor(group: RootDatum, characteristic: number) {
     const roots = group.components.flatMap((c) => [...c.indices]);
@@ -86,6 +88,27 @@ class SplitSO4UnipotentFamily extends ClassicalUnipotentFamily {
       },
       { allowDisconnectedClasses: true, allowDisconnectedValues: true },
     );
+    this.#rootedPartitions = Object.freeze(
+      so4RootTuples.map((tuple) =>
+        Object.freeze(
+          group.components.map((component, i) => {
+            let partition = [1, 1];
+            if (tuple[i] === 1) {
+              partition = [2];
+            }
+            return Object.freeze({
+              rootIndices: Object.freeze([...component.indices]),
+              partition: Object.freeze(partition),
+            });
+          }),
+        ),
+      ),
+    );
+  }
+
+  /** Rooted A1 Jordan tuples distinguish the two very-even supports without splitting the lattice. */
+  get typeAClassParameters(): RootedTypeAClassParameters {
+    return this.#rootedPartitions;
   }
 
   /**

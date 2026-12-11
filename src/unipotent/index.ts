@@ -168,4 +168,5 @@ export type {
   ConstrainedDeligneLusztigExpression,
   SymplecticExpressionParameter,
   SymbolicUnipotentClass,
+  SymbolicCentralizerUnipotentClass,
 } from './class-functions/symbolic/ConstrainedExpressionTypes.js';

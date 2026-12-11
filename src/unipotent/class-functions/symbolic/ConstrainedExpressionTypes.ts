@@ -9,6 +9,7 @@ import type {
   SpecializedDeligneLusztigExpression,
 } from './ExpressionTypes.js';
 import type { SymbolicElement, SymbolicClassCondition } from './SymbolicElementTypes.js';
+import type { TypeAClassParameter } from '../../UnipotentFamily.js';
 
 /** A rational unipotent column in a fixed symbolic Sp4/GSp4 characteristic branch. */
 export interface SymbolicUnipotentClass {
@@ -16,6 +17,18 @@ export interface SymbolicUnipotentClass {
   readonly label: string;
   /** 0 selects the odd-characteristic branch; 2 selects characteristic two. */
   readonly characteristic: 0 | 2;
+}
+
+/** One rational unipotent class in an embedded symbolic connected centralizer. */
+export interface SymbolicCentralizerUnipotentClass {
+  /** Exact provider label, retaining component suffixes even when Green values agree. */
+  readonly label: string;
+  /** Zero-based geometric index in unipotentClasses(connectedCentralizer,0).classes. */
+  readonly geometricClassIndex: number;
+  /** Full component representative index in that provider's rationalClasses pair. */
+  readonly componentRepresentative: number;
+  /** Jordan partitions on the centralizer's original simple-root indices. */
+  readonly factorClassParameters: readonly TypeAClassParameter[];
 }
 
 /** Two reciprocal pairs with the common symplectic multiplier. */
@@ -65,6 +78,17 @@ export type SymplecticExpressionParameter =
       /** Each representative lies in F_(q^2) with prescribed N_(2/1)=multiplier. */
       readonly stratum: 'regular-norm';
     })
+  | {
+      readonly kind: 'symplectic';
+      /** Distinct self-dual eigenvalues a,-a in odd characteristic, with a^2=multiplier. */
+      readonly stratum: 'self-dual-pair';
+      /** A base-field variable/constant gives fixed factors; degree two imposes F(a)=-a outside F_q. */
+      readonly element: SymbolicElement;
+      /** Omission means one, so only the fixed-factor branch occurs in Sp4. */
+      readonly multiplier?: SymbolicElement;
+      /** Exact rational label in the connected centralizer; omission selects identity in both factors. */
+      readonly unipotentClass?: SymbolicUnipotentClass & { readonly characteristic: 0 };
+    }
   | {
       readonly kind: 'symplectic';
       /** One self-dual base-field eigenvalue and one nonfixed quadratic norm pair. */
@@ -119,6 +143,10 @@ export interface ConstrainedDeligneLusztigExpression {
   /** Torus chart elements, retaining field degrees and coupled norm relations. */
   readonly coordinates: readonly SymbolicElement[];
   readonly parameter: SymplecticExpressionParameter;
+  /** Embedded A1 x A1 centralizer for self-dual-pair, including a possible Frobenius exchange. */
+  readonly connectedCentralizer?: RootDatumSubcoset;
+  /** Exact rational column and rooted factor partitions selected in that centralizer. */
+  readonly centralizerUnipotentClass?: SymbolicCentralizerUnipotentClass;
   /** Original class parameter elements, with their field/norm assumptions preserved. */
   readonly elements: readonly SymbolicElement[];
   /** Class equalities, inequalities and characteristic conditions; no finite q is selected. */

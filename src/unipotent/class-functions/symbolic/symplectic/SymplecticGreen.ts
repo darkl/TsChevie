@@ -48,6 +48,7 @@ export function symplecticGreenCoefficient(
   roots: Matrix,
   action: Matrix,
   point: readonly SymbolicElement[],
+  regularAt?: (eigenvalue: SymbolicElement) => boolean,
 ): LaurentPolynomial {
   const lines = roots.filter((root) =>
     isUnit(symbolicMatrixImage([root], point, stratum.normalize)[0]),
@@ -60,6 +61,13 @@ export function symplecticGreenCoefficient(
 
   const permutation = lineAction(lines, action);
   const regular = (root: readonly number[]): boolean => {
+    if (regularAt !== undefined) {
+      const axis = root.slice(0, 2).findIndex((value) => value !== 0);
+      if (axis < 0) {
+        throw new RangeError('A selected centralizer factor requires its eigenspace root line');
+      }
+      return regularAt(point[axis]);
+    }
     if (parameter.stratum === 'mixed-involution') {
       const axis = root.slice(0, 2).findIndex((value) => value !== 0);
       return isUnit(point[axis]);

@@ -15,6 +15,7 @@ import { symplecticChart } from './SymplecticCharts.js';
 import { symplecticStratum } from './SymplecticStrata.js';
 import { symplecticGreenCoefficient } from './SymplecticGreen.js';
 import { symplecticScalarGreenCoefficient } from './SymplecticScalarGreen.js';
+import { symplecticPairClass, type SymplecticPairClassData } from './SymplecticPairClasses.js';
 import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 
 function normalizedParameter(
@@ -40,6 +41,20 @@ function normalizedParameter(
       ...extra,
       element: immutableElement(parameter.element),
       fixed: immutableElement(parameter.fixed),
+    });
+  }
+  if (parameter.stratum === 'self-dual-pair') {
+    let selection: {
+      readonly unipotentClass?: { readonly label: string; readonly characteristic: 0 };
+    } = {};
+    if (parameter.unipotentClass !== undefined) {
+      selection = { unipotentClass: Object.freeze({ ...parameter.unipotentClass }) };
+    }
+    return Object.freeze({
+      ...parameter,
+      ...extra,
+      ...selection,
+      element: immutableElement(parameter.element),
     });
   }
   if (
@@ -80,6 +95,18 @@ export function symplecticExpressionData(
   const torus = subspets(input, [], word);
   const chart = symplecticChart(frame, torus.F);
   const stratum = symplecticStratum(normalized, frame.similitude);
+  let pair: SymplecticPairClassData | undefined;
+  let centralizer: Pick<
+    ConstrainedExpressionData,
+    'connectedCentralizer' | 'centralizerUnipotentClass'
+  > = {};
+  if (normalized.stratum === 'self-dual-pair') {
+    pair = symplecticPairClass(input, frame, normalized, stratum.normalize);
+    centralizer = {
+      connectedCentralizer: pair.connectedCentralizer,
+      centralizerUnipotentClass: pair.centralizerUnipotentClass,
+    };
+  }
   const points = rationalWeylExpressionPoints(
     group,
     frame.weights,
@@ -91,7 +118,11 @@ export function symplecticExpressionData(
   // An empty exact intersection needs no Green provider. Keep its class
   // conditions on the result so invalid specializations still fail separately.
   if (points.length !== 0) {
-    if (chart.kind === 'quartic' && normalized.stratum !== 'quartic') {
+    if (
+      chart.kind === 'quartic' &&
+      normalized.stratum !== 'quartic' &&
+      normalized.stratum !== 'self-dual-pair'
+    ) {
       throw new RangeError(
         'Nonzero Green terms on a quartic torus require a verified quartic stratum',
       );
@@ -108,7 +139,14 @@ export function symplecticExpressionData(
     if ('relation' in normalized && normalized.relation === 'scalar') {
       coefficient = symplecticScalarGreenCoefficient(input, word, frame, normalized);
     } else {
-      coefficient = symplecticGreenCoefficient(normalized, stratum, roots, chart.action, point);
+      coefficient = symplecticGreenCoefficient(
+        normalized,
+        stratum,
+        roots,
+        chart.action,
+        point,
+        pair?.regularAt,
+      );
     }
     return Object.freeze({
       coefficient,
@@ -128,6 +166,7 @@ export function symplecticExpressionData(
   }
   return Object.freeze({
     ...extra,
+    ...centralizer,
     group,
     torus,
     weightFrame: frame.weights,
