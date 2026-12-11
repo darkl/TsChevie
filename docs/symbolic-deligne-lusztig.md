@@ -11,6 +11,7 @@ The function and its types are exported from `tschevie` and `tschevie/unipotent`
 | Split GLₙ, arbitrary Jordan types                          | Array of named primary factors | [GL primary parameters](#gl-primary-parameters)              |
 | Split Sp₂ₙ/GSp₂ₙ, regular semisimple classes               | `stratum:'regular-cycles'`     | [Signed cycles](#regular-symplectic-signed-cycles)           |
 | Split Sp₂ₙ/GSp₂ₙ, repeated non-self-dual eigenvalue orbits | `stratum:'semisimple-cycles'`  | [Repeated cycles](#repeated-non-self-dual-symplectic-cycles) |
+| Split Sp₂ₙ/GSp₂ₙ, self-dual symplectic blocks              | `stratum:'semisimple-cycles'`  | [Symplectic blocks](#self-dual-symplectic-blocks)            |
 | Sp₄/GSp₄, repeated eigenvalues and mixed classes           | Named rank-two stratum         | [Rank-two charts](symbolic-symplectic.md)                    |
 
 Inspect `terms`, `conditions` and the torus coordinates before calling
@@ -243,8 +244,8 @@ and rank-ten cycles constructed without a finite field, Green table or Weyl-grou
 orbit enumeration. Repeated non-self-dual orbits use the semisimple-cycle
 workflow below, including arbitrary Jordan partitions in their GL and unitary
 centralizer blocks. Self-dual eigenspaces use the symplectic blocks described
-next. Nonidentity unipotence in those factors and nonidentity ambient Frobenius
-remain separate gaps.
+next, including named rational unipotent classes in those factors. Nonidentity
+ambient Frobenius is tracked separately in the coverage table.
 
 ## Repeated non-self-dual symplectic cycles
 
@@ -369,7 +370,7 @@ at construction.
 
 | Scope                                      | Supported workflow                                                                                          | Remaining gap                                             |
 | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| Split Sp₂ₙ/GSp₂ₙ with non-self-dual orbits | Arbitrary multiplicities and Jordan partitions in GL/unitary blocks, with exact Green values over q^d       | Nonidentity unipotence in self-dual symplectic factors    |
+| Split Sp₂ₙ/GSp₂ₙ with non-self-dual orbits | Arbitrary multiplicities and Jordan partitions in GL/unitary blocks, with exact Green values over q^d       | Other central isogenies and nonidentity ambient Frobenius |
 | Torus and class domains                    | The regular-cycle field/norm rules, unchanged lattice and full torus Frobenius; duplicate orbits are merged | Other central isogenies and nonidentity ambient Frobenius |
 
 ## Self-dual symplectic blocks
@@ -394,9 +395,10 @@ A degree-two entry describes the whole orbit {a,−a}, with equal rank on its tw
 geometric factors. It retains F(a)=−a and the q² return field, rather than
 replacing them by split factors over q. Distinct base-field eigenvalues remain
 separate entries, even when their centralizer types and Green degrees agree.
-Identical orbit entries merge by adding ranks; Frobenius and reciprocal aliases
-are normalized under the declared square-root relations. The parameter keeps
-the first representative and all original field/norm domains.
+At identity, identical orbit entries merge by adding ranks; Frobenius and
+reciprocal aliases are normalized under the declared square-root relations.
+Named unipotent classes use one complete block per eigenvalue orbit. The
+parameter keeps the first representative and all original field/norm domains.
 
 Each torus cycle of length L must be divisible by the orbit degree d. It consumes
 L/d units of symplectic rank and retains its sign. A fixed block has one phase;
@@ -444,6 +446,71 @@ Class-existence conditions remain separate from the expression. A valid class
 may have an empty intersection with another torus, and a nonempty theta sum may
 cancel; invalid specializations still raise `RangeError` in either situation.
 The result retains the original lattice, ambient Frobenius, torus and character
-weights. This block API selects identity unipotence in symplectic factors;
-GL/unitary blocks keep their arbitrary Jordan partitions, and the named rank-two
-charts retain their existing rational unipotent labels.
+weights. GL/unitary blocks keep their arbitrary Jordan partitions, and the named
+rank-two charts retain their existing rational unipotent labels.
+
+### Rational unipotence in symplectic blocks
+
+Set `unipotentClass:{label,characteristic}` on each self-dual block to select an
+exact rational Sp₂r column over its return field. Use `characteristic:0` for odd
+characteristic or `2` for characteristic two; all named blocks share that branch.
+Omitted selections mean identity. The expression adds the corresponding field
+condition and takes its ordinary Green entry from the cached symplectic solver,
+then substitutes q→q^d while keeping q formal.
+
+In Sp, each tuple of labels specifies an independent rational class. In GSp,
+one common base-field similitude acts simultaneously on every fixed block.
+The immutable `selfDualUnipotentOrbit.representatives` lists the equivalent
+Sp-label tuples, parallel to `parameter.selfDualBlocks`. For example, two regular
+Sp₂ factors give the two distinct GSp classes
+
+```text
+[["2(11)","2(11)"], ["2(2)","2(2)"]]
+[["2(11)","2(2)"],  ["2(2)","2(11)"]]
+```
+
+Both have the same ordinary Green values. Quotienting the blocks separately
+would lose this distinction. The common action is trivial in characteristic two
+and on exchanged factors over q²: every base-field multiplier is a square in
+that return field. This follows the common centralizer extension in
+[Feng–Li–Zhang, Lemma 3.3](https://arxiv.org/pdf/2011.08476v2#page=9).
+The component translation is recovered from the existing Springer characters
+trivial on Z(Sp), retaining their exact provider indices.
+
+The two `(2,2)` labels in Sp₄ remain distinct under similitudes and have unequal
+Green polynomials. This GSp₆ example combines one of them with regular Sp₂
+unipotence on the other eigenspace:
+
+```js
+import { rootdatum, symbolicElement, deligneLusztigExpression } from 'tschevie';
+
+const a = symbolicElement('a', { fieldDegree: 1 });
+const b = symbolicElement('b', { fieldDegree: 1 });
+const mu = symbolicElement('mu', { fieldDegree: 1 });
+const formula = deligneLusztigExpression(rootdatum('csp', 6), [], {
+  kind: 'symplectic',
+  stratum: 'semisimple-cycles',
+  cycles: [],
+  selfDualBlocks: [
+    { rank: 2, element: a, unipotentClass: { label: '22(11)', characteristic: 0 } },
+    { rank: 1, element: b, unipotentClass: { label: '2(11)', characteristic: 0 } },
+  ],
+  multiplier: mu,
+});
+console.log(formula.terms.map((term) => term.coefficient.toString()).join('; '));
+console.log(JSON.stringify(formula.selfDualUnipotentOrbit?.representatives));
+```
+
+```text
+3*q + 1; 3*q + 1; 3*q + 1
+[["22(11)","2(11)"],["22(11)","2(2)"]]
+```
+
+The three theta arguments place b in each of the three split torus coordinates,
+with a in the other two and μ last. Changing `22(11)` to `22(2)` changes each
+coefficient to `q+1` and retains a different rational-class orbit.
+
+| Scope                         | Verified symbolic behavior                                                                                                              | Remaining gap                                                             |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Split Sp/GSp self-dual blocks | Arbitrary rank and exact rational unipotent labels in odd/even characteristic; q² return fields for exchanged blocks; joint GSp descent | Other central isogenies and nonidentity ambient Frobenius                 |
+| Rational metadata             | Canonical Sp-label tuples for the selected symplectic orbit, including unequal and equal Green columns                                  | A general explicit embedded connected-centralizer datum for the cycle API |

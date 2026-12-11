@@ -312,3 +312,11 @@ rule, phases and Green operation. `SymplecticSelfDualBlocks.ts` validates square
 roots, keeps independent eigenspace labels and certifies the fixed or exchanged
 factor orbit. `SymplecticGreen.ts` supplies the exact symplectic identity degree
 in that return field; general GL/U partitions retain the shared type-A lookup.
+
+`SymplecticBlockClasses.ts` selects full Sp rational columns and computes one
+joint similitude orbit for GSp. The component translation is the annihilator
+of the Springer characters descending through the center, in the existing
+binary component basis. `SymplecticBlockGreen.ts` requests the shared
+symplectic Green factors for a nonidentity label and substitutes the return
+field q^d. Identity retains the exact order-quotient shortcut. Both operations
+leave the caller's lattice and torus-chart assembly in `SymplecticCycleData.ts`.

@@ -14,7 +14,7 @@ import { readFixture, requiredFixture } from './FixtureIO.ts';
 import { repeatedTorusWord } from './deligne-lusztig-repeated-cycles.ts';
 import { symplecticIdentityOracles } from './deligne-lusztig-self-dual-cycles.ts';
 
-type SelectedBlock = SymplecticSelfDualBlock & {
+export type SelectedBlock = SymplecticSelfDualBlock & {
   readonly unipotentClass: SymbolicUnipotentClass;
 };
 
@@ -157,10 +157,84 @@ export function verifySelfDualValueOracle(api: FixtureAPI, fixture: SelfDualValu
   return count;
 }
 
+/**
+ * Independent coupled rank-one controls: one common similitude fuses both
+ * labels together, while Sp and the q^2 return-field classes stay separate.
+ * The literal orbit lists agree with the established embedded C2 class catalog.
+ */
+export function verifySelfDualRationalOrbits(api: FixtureAPI): number {
+  const labels = ['2(11)', '2(2)'] as const;
+  let count = 0;
+  for (const form of ['sp', 'csp'] as const) {
+    for (const first of labels) {
+      for (const second of labels) {
+        const blocks = [
+          selectedSelfDualBlock(api, 1, 1, first),
+          selectedSelfDualBlock(api, 1, 1, second, 0, true),
+        ];
+        const expression = selfDualValueExpression(api, form, blocks, [
+          { length: 1, sign: 1 },
+          { length: 1, sign: -1 },
+        ]);
+        let expected: readonly (readonly string[])[] = [[first, second]];
+        if (form === 'csp') {
+          if (first === second) {
+            expected = [
+              ['2(11)', '2(11)'],
+              ['2(2)', '2(2)'],
+            ];
+          } else {
+            expected = [
+              ['2(11)', '2(2)'],
+              ['2(2)', '2(11)'],
+            ];
+          }
+        }
+        assert.deepEqual(expression.selfDualUnipotentOrbit, {
+          characteristic: 0,
+          representatives: expected,
+        });
+        assert.equal(expression.terms.length, 2);
+        assert(expression.terms.every((term) => term.coefficient.equals(1)));
+        count++;
+      }
+    }
+  }
+  for (const label of labels) {
+    const expression = selfDualValueExpression(
+      api,
+      'csp',
+      [selectedSelfDualBlock(api, 1, 2, label)],
+      [{ length: 2, sign: -1 }],
+    );
+    assert.deepEqual(expression.selfDualUnipotentOrbit, {
+      characteristic: 0,
+      representatives: [[label]],
+    });
+    assert.equal(expression.terms.length, 2);
+    assert(expression.terms.every((term) => term.coefficient.equals(1)));
+    count++;
+  }
+  for (const label of ['4(11)', '4(2)']) {
+    const expression = selfDualValueExpression(
+      api,
+      'csp',
+      [selectedSelfDualBlock(api, 2, 1, label, 2)],
+      [{ length: 2, sign: -1 }],
+    );
+    assert.deepEqual(expression.selfDualUnipotentOrbit, {
+      characteristic: 2,
+      representatives: [[label]],
+    });
+    count++;
+  }
+  return count;
+}
+
 /** Complete installed-package coefficient checks in the existing canonical exact schema. */
 export function verifySelfDualValueFixtures(api: FixtureAPI): number {
   return selfDualValueOracles.reduce(
     (count, fixture) => count + verifySelfDualValueOracle(api, fixture),
-    0,
+    verifySelfDualRationalOrbits(api),
   );
 }

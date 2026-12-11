@@ -205,7 +205,10 @@ export function deligneLusztigExpression(
  * torus point receives its exact Green value once. Each block accepts a Jordan
  * unipotentPartition (default [1,...,1]); the shared type-A factors give
  * Q_rho^lambda(q^d) or Q_rho^lambda(-q^d) with the unitary return twist.
- * selfDualBlocks adds symplectic eigenspaces a^2=mu at identity unipotence.
+ * selfDualBlocks adds symplectic eigenspaces a^2=mu, with exact rational Sp
+ * labels for nonidentity unipotence. All named labels share characteristic 0
+ * (odd) or 2. selfDualUnipotentOrbit records the simultaneous GSp similitude
+ * action; exchanged factors use the same Green solver over q^2.
  * Each rank-r block contributes Sp_(2r)(q); degree-two a exchanges two factors
  * and contributes Sp_(2r)(q^2). Conditions retain the nonsquare/odd branch.
  * The named rank-two strata also allow repeated eigenvalues, scalar classes

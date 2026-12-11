@@ -1,4 +1,5 @@
 import * as api from 'tschevie';
+import { verifySelfDualValueFixtures } from '../../test/fixtures/verify-deligne-lusztig-self-dual-values.ts';
 import { verifySelfDualCycleFixtures } from '../../test/fixtures/verify-deligne-lusztig-self-dual-cycles.ts';
 import { verifyMixedCycleFixtures } from '../../test/fixtures/verify-deligne-lusztig-mixed-cycles.ts';
 import { verifyRepeatedCycleFixtures } from '../../test/fixtures/verify-deligne-lusztig-repeated-cycles.ts';
@@ -52,4 +53,8 @@ console.log(`Installed mixed GL/unitary cycle formulas passed: ${verifyMixedCycl
 
 console.log(
   `Installed self-dual symplectic cycle formulas passed: ${verifySelfDualCycleFixtures(api)}`,
+);
+
+console.log(
+  `Installed mixed self-dual symplectic formulas passed: ${verifySelfDualValueFixtures(api)}`,
 );

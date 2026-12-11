@@ -108,7 +108,7 @@ it('retains two independent self-dual eigenvalue labels when their Green degrees
   ).toThrow(RangeError);
 });
 
-it('validates symplectic ranks, orbit fields and the identity-only selection', () => {
+it('validates symplectic ranks, orbit fields and exact-label selection', () => {
   const group = api.rootdatum('csp', 4);
   const a = api.symbolicElement('a', { fieldDegree: 1 });
   const mu = api.symbolicElement('mu', { fieldDegree: 1 });
@@ -137,7 +137,9 @@ it('validates symplectic ranks, orbit fields and the identity-only selection', (
     ...parameter,
     selfDualBlocks: [{ rank: 2, element: a, unipotentPartition: [2, 2] }],
   };
-  expect(() => api.deligneLusztigExpression(group, [], selected)).toThrow(/identity/);
+  expect(() => api.deligneLusztigExpression(group, [], selected)).toThrow(
+    /rational unipotentClass/,
+  );
   expect(() =>
     api.deligneLusztigExpression(api.rootdatum('sp', 4), [], {
       ...parameter,

@@ -4191,3 +4191,33 @@ with 2835 stable full flags and an exchanged Sp₄(q²) example. Original lattic
 transport, immutable nested conditions, orbit aliases and rank-twelve laziness
 are checked. The coefficients come from committed Julia outputs and the signed
 symplectic order formula; no Julia process is used by routine tests or CI.
+
+## Mixed self-dual symbolic symplectic blocks
+
+`verify-deligne-lusztig-self-dual-values.ts` selects the complete ordinary
+signed-cycle rows and every rational column for Sp₄ and Sp₆ from the committed
+MIT `classical-sp.json` and `classical-characteristic-two.json` fixtures,
+Chevie.jl revision `a0a6890387c924be4e12cf6857c9ede87456be10`. Row names
+`Cr:positive|negative` determine the signed torus partition; column names
+retain the full Sp component suffix in the recorded odd/even branch.
+The expected and actual coefficients use the same canonical sparse basis:
+ascending exponents in v=√q and exact rational coordinates. Return-field
+fixtures scale those exponents by two, leaving labels and coefficients exact.
+Literal Cartesian phase lists check every distinct theta point, independently
+of the production capacity matcher. The test makes 885 complete coefficient
+and argument comparisons across the two forms and the exchanged return cases.
+
+The established rank-two coupled-centralizer fixtures give independent controls
+for simultaneous GSp descent: four regular Sp₂×Sp₂ tuples form two orbits,
+while the two exchanged Sp₂(q²) regular classes stay separate. Characteristic
+two has trivial similitude action. A higher-rank `(2,2)` versus `(2,2)`
+rational-label contrast retains unequal coefficients; its other Sp₂ factor
+still undergoes the one common action. These orbit tests check class identity,
+separately from coefficients that can agree. Ordinary tests and installed
+fixture checks use these committed sources without running Julia.
+
+All thirteen initial public-API tests failed on unchanged production at the
+identity-only rejection. Subsequent checks cover shared characteristic guards,
+invalid rational labels, immutable selections, empty intersections and exact
+specialization/cancellation. The symplectic solver and original Julia fixtures
+are unchanged.

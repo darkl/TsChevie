@@ -149,12 +149,15 @@ degree two, independent products and allocation-dependent coefficients; C₂
 regular-unipotent charts provide an additional regression. Identity multiplicity
 twelve remains lazy, with no full Weyl or Green-table enumeration.
 [Self-dual blocks](symbolic-deligne-lusztig.md#self-dual-symplectic-blocks)
-add Sp₂r(q) factors and exchanged Sp₂r(q²) factors at identity unipotence.
-Exact identity columns cover every signed torus type in ranks two and three;
-exchanged rank-two factors, independent eigenspace labels, mixed GL/U factors
-and transported root frames are checked. Scalar Sp₆(2) gives the independent
-flag count 2835. Remaining gaps are nonidentity unipotence in general self-dual
-factors, other central isogenies and nonidentity ambient Frobenius.
+add Sp₂r(q) factors and exchanged Sp₂r(q²) factors, with exact rational
+unipotent labels. Complete ordinary Green rows and rational columns for Sp₄/Sp₆
+are compared coefficientwise in odd/even characteristic. Odd-characteristic
+exchanged blocks also cover both q² return-field ranks. GSp retains the single simultaneous similitude orbit,
+including distinct labels with equal values and a rank-three unequal-value
+contrast. Independent eigenspace labels, mixed GL/U factors and transported
+root frames remain checked; scalar Sp₆(2) gives the flag count 2835.
+Remaining gaps are other central isogenies, nonidentity ambient Frobenius,
+and a general embedded connected-centralizer datum in this symbolic cycle API.
 
 The constrained rank-two overload of `deligneLusztigExpression` covers certified Sp₄
 and GSp₄ lattices with split ambient Frobenius. Shared symbolic-element records
