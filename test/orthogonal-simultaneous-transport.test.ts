@@ -17,14 +17,14 @@ it('composes the same orthogonal action with a degree-two return factor', () => 
   verifySimultaneousReturn(api);
 }, 60_000);
 
-it('requires a commuting action that preserves the chosen return factor', () => {
+it('accepts rotation on PGL3 partitions and rejects a noncommuting action', () => {
   const H = api.rootdatum('pgl', 3);
   const W = H.product(H);
   const classes = api.unipotentClasses(api.spets(W, [2, 3, 0, 1]), 3);
   const field = finiteField(3, 3);
   // The first action reverses just the second copy. The second rotates the orbit.
   expect(familyRationalClassPermutation(classes, [0, 1, 3, 2], field, W)).toBeUndefined();
-  expect(familyRationalClassPermutation(classes, [2, 3, 0, 1], field, W)).toBeUndefined();
+  expect(familyRationalClassPermutation(classes, [2, 3, 0, 1], field, W)).toEqual([0, 1, 2]);
 });
 
 it('tests uniqueness on the return field before certifying a root-fixing action', () => {

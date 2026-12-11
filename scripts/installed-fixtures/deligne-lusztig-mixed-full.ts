@@ -4,6 +4,7 @@ import {
   verifyOrthogonalD4FrameContributions,
   verifyOrthogonalD4FrameTables,
 } from '../../test/fixtures/verify-orthogonal-centralizer-frame.ts';
+import { verifyOrthogonalCycleTransport } from '../../test/fixtures/verify-orthogonal-cycle-transport.ts';
 import { verifyOrthogonalMixedFixtures } from '../../test/fixtures/verify-orthogonal-mixed-classes.ts';
 import {
   verifySimultaneousReturn,
@@ -47,6 +48,7 @@ for (const q of [3, 5]) {
   verifySimultaneousTransport(api, q);
 }
 verifySimultaneousReturn(api);
+verifyOrthogonalCycleTransport(api);
 console.log('Installed simultaneous orthogonal actions and signed Green sums passed');
 const halfSpinFrames = readFixture(
   'half-spin-values.json',
