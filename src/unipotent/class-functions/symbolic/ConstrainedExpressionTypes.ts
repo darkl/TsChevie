@@ -114,6 +114,19 @@ export interface SymplecticSemisimpleCycle extends SymplecticRegularCycle {
   readonly unipotentPartition?: readonly number[];
 }
 
+/** A self-dual eigenvalue orbit with symplectic connected-centralizer factors. */
+export interface SymplecticSelfDualBlock {
+  /** Half the dimension of each eigenspace; the factor is Sp_(2*rank). */
+  readonly rank: number;
+  /**
+   * A root of a^2=multiplier. Degree one fixes its factor; degree two
+   * exchanges a and -a, contributing 2*rank and a return field q^2.
+   * The latter requires an odd-characteristic nonsquare GSp multiplier.
+   * Identity unipotence is selected in these symplectic factors.
+   */
+  readonly element: SymbolicElement;
+}
+
 /**
  * Semisimple eigenvalue data and optional centralizer unipotence in split Sp/GSp.
  * Repeated positive/negative cycles give GL_m(q^d)/U_m(q^d) blocks.
@@ -126,6 +139,8 @@ export interface SymplecticSemisimpleCycleParameter {
   readonly stratum: 'semisimple-cycles';
   /** Sum(length*multiplicity) is half the defining dimension. */
   readonly cycles: readonly SymplecticSemisimpleCycle[];
+  /** Self-dual symplectic eigenspaces, added to the rank sum; use cycles:[] when alone. */
+  readonly selfDualBlocks?: readonly SymplecticSelfDualBlock[];
   /** Omission means one; GSp accepts a base-field variable and Sp requires one. */
   readonly multiplier?: SymbolicElement;
 }

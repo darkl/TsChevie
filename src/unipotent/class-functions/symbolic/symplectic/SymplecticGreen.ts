@@ -1,10 +1,11 @@
-import { ONE, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
+import { ONE, LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import { equalMatrices, multiply, type Matrix } from '../../../../algebra/Matrix.js';
 import { generalLinearGreenValue } from '../../GeneralLinearDeligneLusztig.js';
 import type { SymplecticExpressionParameter } from '../ConstrainedExpressionTypes.js';
 import type { SymbolicElement } from '../SymbolicElementTypes.js';
 import { symbolicMatrixImage } from '../WeylExpressionOrbit.js';
 import type { SymplecticStratum } from './SymplecticStrata.js';
+import type { SymplecticRelativeCycle } from './SymplecticBlockMatching.js';
 
 function isUnit(element: SymbolicElement): boolean {
   return element.expression.kind === 'constant' && element.expression.value === 1;
@@ -106,6 +107,34 @@ export function symplecticGreenCoefficient(
     }
 
     result = result.mul(generalLinearGreenValue({ degree: length, partition }, cycles));
+  }
+  return result;
+}
+
+/**
+ * Ordinary identity Green value for Sp_(2m)(q^d), with signed torus cycles
+ * measured over the return field. The p-prime numerator is product(r^(2i)-1),
+ * r=q^d, and the sign is (-1)^(m-number of positive cycles). A common central
+ * multiplier torus cancels from the order quotient for GSp centralizers.
+ */
+export function symplecticIdentityGreenDegree(
+  rank: number,
+  degree: number,
+  cycles: readonly SymplecticRelativeCycle[],
+): LaurentPolynomial {
+  let numerator = ONE;
+  for (let i = 1; i <= rank; i++) {
+    numerator = numerator.mul(new LaurentPolynomial([1], 2 * degree * i).sub(1));
+  }
+  let denominator = ONE;
+  for (const cycle of cycles) {
+    denominator = denominator.mul(
+      new LaurentPolynomial([1], degree * cycle.length).sub(cycle.sign),
+    );
+  }
+  const result = numerator.divExact(denominator);
+  if ((rank - cycles.filter((cycle) => cycle.sign === 1).length) % 2 !== 0) {
+    return result.neg();
   }
   return result;
 }

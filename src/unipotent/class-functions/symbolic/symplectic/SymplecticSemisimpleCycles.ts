@@ -4,6 +4,7 @@ import type {
   ConstrainedExpressionData,
   SymplecticSemisimpleCycle,
   SymplecticSemisimpleCycleParameter,
+  SymplecticSelfDualBlock,
 } from '../ConstrainedExpressionTypes.js';
 import { expressionKey } from '../SymbolicElementArithmetic.js';
 import type { SymbolicElement } from '../SymbolicElementTypes.js';
@@ -14,8 +15,13 @@ import {
   nonSelfDualCycleConditions,
   cycleExpressionData,
   type SymplecticCycleContext,
-  type SymplecticCycleMatch,
 } from './SymplecticCycleData.js';
+import { selfDualBlockData } from './SymplecticSelfDualBlocks.js';
+import {
+  symplecticBlockMatches,
+  type SymplecticMatchingBlock,
+  type SymplecticRelativeCycle,
+} from './SymplecticBlockMatching.js';
 
 interface NormalizedBlock extends SymplecticSemisimpleCycle {
   readonly unipotentPartition: readonly number[];
@@ -57,7 +63,7 @@ function normalizedBlocks(
     );
   }
 
-  if (!Array.isArray(parameter.cycles) || parameter.cycles.length === 0) {
+  if (!Array.isArray(parameter.cycles) || (parameter.cycles.length === 0 && rank !== 0)) {
     throw new RangeError('Semisimple signed cycles must fill the defining rank');
   }
 
@@ -171,72 +177,28 @@ function blockGreenValue(block: NormalizedBlock, cycles: readonly number[]): Lau
   );
 }
 
-/**
- * Allocate each actual torus cycle to one centralizer block. A length-L cycle
- * consumes k=L/d copies: positive blocks require a positive torus cycle;
- * negative blocks require sign (-1)^k. Each allocated coordinate has 2d
- * reciprocal phases. One point gives one Green term, with no permutation
- * multiplicity from equal eigenvalues. The budget counts distinct output points.
- */
-function semisimpleMatches(
-  blocks: readonly NormalizedBlock[],
-  target: readonly TorusSignedCycle[],
-  mu: SymbolicElement,
-  maximumTerms: number,
-): readonly SymplecticCycleMatch[] {
-  const remaining = blocks.map((block) => block.multiplicity);
-  const cycles = blocks.map((): number[] => []);
-  const phases = blocks.map((block) => reciprocalCyclePhases(block, mu));
-  const point: SymbolicElement[] = [];
-  const result = new Map<string, SymplecticCycleMatch>();
-  const coefficients = new Map<string, LaurentPolynomial>();
-  const visit = (position: number): void => {
-    if (position === target.length) {
-      if (remaining.some((value) => value !== 0)) {
-        return;
-      }
-      const key = point.map((value) => expressionKey(value.expression)).join('|');
-      if (result.has(key)) {
-        return;
-      }
-      if (result.size >= maximumTerms) {
-        throw new RangeError('The semisimple signed-cycle matches exceed maximumTerms');
-      }
-      const cycleKey = JSON.stringify(
-        cycles.map((partition) => [...partition].sort((a, b) => b - a)),
-      );
-      let coefficient = coefficients.get(cycleKey);
-      if (coefficient === undefined) {
-        coefficient = ONE;
-        for (const [index, block] of blocks.entries()) {
-          coefficient = coefficient.mul(blockGreenValue(block, cycles[index]));
-        }
-        coefficients.set(cycleKey, coefficient);
-      }
-      result.set(key, Object.freeze({ point: Object.freeze([...point]), coefficient }));
-      return;
-    }
-    const torus = target[position];
-    for (const [index, block] of blocks.entries()) {
+/** Retain the GL/U signed return rule behind the common centralizer-block matcher. */
+function linearMatchingBlock(block: NormalizedBlock, mu: SymbolicElement): SymplecticMatchingBlock {
+  return Object.freeze({
+    capacity: block.multiplicity,
+    phases: reciprocalCyclePhases(block, mu),
+    relativeCycle(torus: TorusSignedCycle): SymplecticRelativeCycle | undefined {
       if (torus.length % block.length !== 0) {
-        continue;
+        return undefined;
       }
       const copies = torus.length / block.length;
-      if (copies > remaining[index] || torus.sign !== block.sign ** copies) {
-        continue;
+      if (torus.sign !== block.sign ** copies) {
+        return undefined;
       }
-      remaining[index] -= copies;
-      cycles[index].push(copies);
-      for (const value of phases[index]) {
-        point[position] = value;
-        visit(position + 1);
-      }
-      cycles[index].pop();
-      remaining[index] += copies;
-    }
-  };
-  visit(0);
-  return Object.freeze([...result.values()]);
+      return { length: copies, sign: torus.sign };
+    },
+    greenValue(cycles: readonly SymplecticRelativeCycle[]): LaurentPolynomial {
+      return blockGreenValue(
+        block,
+        cycles.map((cycle) => cycle.length),
+      );
+    },
+  });
 }
 
 /** Construct arbitrary-rank mixed expressions with repeated non-self-dual eigenvalue orbits. */
@@ -246,15 +208,32 @@ export function semisimpleSymplecticCycleData(
   maximumTerms: number,
 ): ConstrainedExpressionData {
   const mu = cycleMultiplier(context.frame, parameter.multiplier);
-  const { blocks, elements } = normalizedBlocks(parameter, context.group.semisimpleRank, mu);
+  const selfDual = selfDualBlockData(
+    parameter.selfDualBlocks ?? [],
+    mu,
+    context.group.semisimpleRank,
+  );
+  const { blocks, elements } = normalizedBlocks(
+    parameter,
+    context.group.semisimpleRank - selfDual.rank,
+    mu,
+  );
+  let extra: { readonly selfDualBlocks?: readonly SymplecticSelfDualBlock[] } = {};
+  if (parameter.selfDualBlocks !== undefined) {
+    extra = { selfDualBlocks: selfDual.blocks };
+  }
+  const matching = [...blocks.map((block) => linearMatchingBlock(block, mu)), ...selfDual.matching];
   return cycleExpressionData(
     context,
     {
-      parameter: Object.freeze({ ...parameter, multiplier: mu, cycles: blocks }),
+      parameter: Object.freeze({ ...parameter, ...extra, multiplier: mu, cycles: blocks }),
       multiplier: mu,
-      elements,
-      conditions: nonSelfDualCycleConditions(blocks, mu),
+      elements: Object.freeze([...elements, ...selfDual.elements]),
+      conditions: Object.freeze([
+        ...nonSelfDualCycleConditions(blocks, mu),
+        ...selfDual.conditions,
+      ]),
     },
-    (target) => semisimpleMatches(blocks, target, mu, maximumTerms),
+    (target) => symplecticBlockMatches(matching, target, maximumTerms),
   );
 }
