@@ -81,8 +81,33 @@ interface SymplecticScalarSelection {
   readonly unipotent?: 'identity';
 }
 
-/** Supported C2 strata, with variables supplied as shared constrained symbolic elements. */
+/** One reciprocal Frobenius orbit in a regular symplectic semisimple class. */
+export interface SymplecticRegularCycle {
+  /** Number of reciprocal pairs, a positive integer. */
+  readonly length: number;
+  /** Positive: a in F_(q^d). Negative: a in F_(q^(2d)), N_(2d/d)(a)=mu. */
+  readonly sign: 1 | -1;
+  /** Shared symbolic element retaining its containing field and prescribed norm. */
+  readonly element: SymbolicElement;
+}
+
+/** Rank-general regular semisimple input at a fixed base-field multiplier. */
+export interface SymplecticRegularCycleParameter {
+  readonly kind: 'symplectic';
+  readonly stratum: 'regular-cycles';
+  /** Cycle lengths sum to half the defining dimension; distinctness is a separate class condition. */
+  readonly cycles: readonly SymplecticRegularCycle[];
+  /** Omission means one; Sp requires one. A GSp multiplier belongs to the base field. */
+  readonly multiplier?: SymbolicElement;
+}
+
+/** Supported symplectic classes, including arbitrary-rank regular signed cycles. */
 export type SymplecticExpressionParameter =
+  | SymplecticRankTwoParameter
+  | SymplecticRegularCycleParameter;
+
+/** C2 strata with their established theta charts and local-system selections. */
+export type SymplecticRankTwoParameter =
   | (SymplecticRegularPairs & {
       /** Two disjoint nonfixed reciprocal pairs with representatives in F_q. */
       readonly stratum: 'regular-split';
@@ -148,7 +173,7 @@ export interface ConstrainedDeligneLusztigExpression {
   readonly group: RootDatum;
   readonly coset?: RootDatumCoset;
   readonly torus: RootDatumSubcoset;
-  /** Full integral (first eigenvalue, second eigenvalue, optional multiplier) weight basis. */
+  /** Full integral defining-eigenvalue weight basis, followed by the multiplier in GSp. */
   readonly weightFrame: Matrix;
   /** Character weight of each theta argument, in the original ambient X basis. */
   readonly coordinateWeights: Matrix;

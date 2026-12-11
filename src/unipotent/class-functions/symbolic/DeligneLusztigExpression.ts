@@ -195,7 +195,13 @@ export function deligneLusztigExpression(
 ): SelfDualDeligneLusztigExpression;
 
 /**
- * Construct a q-free Sp4/GSp4 formula from constrained elements and a supported torus.
+ * Construct a q-free symplectic formula from constrained elements and an embedded torus.
+ * regular-cycles supports split Sp_(2n)/GSp_(2n) in arbitrary rank. A positive
+ * length-d representative lies in F_(q^d); a negative one has prescribed
+ * N_(2d/d)=mu. Each theta coordinate uses the first defining weight on one
+ * torus cycle, followed by mu in GSp. Equal signed types give the exact
+ * coefficient-one Weyl sum; distinct types give an empty intersection.
+ * The remaining named strata retain their established rank-two charts.
  * Field/norm declarations stay in elements; class regularity stays in conditions.
  * Theta arguments refer to coordinateWeights in the caller's original lattice.
  * Quartic data with N_(4/2)(a)=mu support the regular orbit, scalar a^2=mu,
@@ -214,6 +220,11 @@ export function deligneLusztigExpression(
  * An exact empty intersection gives no terms; specialization still validates its class conditions.
  * @throws RangeError for unsupported lattices, nonzero Green combinations or strata,
  * or an exceeded orbit bound.
+ * @example
+ * const one = symbolicConstant(1);
+ * const a = symbolicElement('a',{fieldDegree:1});
+ * const b = symbolicElement('b',{fieldDegree:4,norm:one,normToDegree:2});
+ * deligneLusztigExpression(rootdatum('sp',6),[2,1,0,1],{kind:'symplectic',stratum:'regular-cycles',cycles:[{length:1,sign:1,element:a},{length:2,sign:-1,element:b}]}).terms.length; // 8
  * @example
  * const mu = symbolicElement('mu', {fieldDegree:1});
  * const a = symbolicElement('a', {fieldDegree:4, norm:mu, normToDegree:2});

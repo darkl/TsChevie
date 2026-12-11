@@ -7,6 +7,7 @@ import { rationalWeylExpressionPoints, symbolicMatrixImage } from '../WeylExpres
 import type {
   ConstrainedExpressionData,
   SymplecticExpressionParameter,
+  SymplecticRankTwoParameter,
 } from '../ConstrainedExpressionTypes.js';
 import type { EigenvalueExpression } from '../ExpressionTypes.js';
 import type { SymbolicElement } from '../SymbolicElementTypes.js';
@@ -16,11 +17,10 @@ import { symplecticStratum } from './SymplecticStrata.js';
 import { symplecticGreenCoefficient } from './SymplecticGreen.js';
 import { symplecticScalarGreenCoefficient } from './SymplecticScalarGreen.js';
 import { symplecticPairClass, type SymplecticPairClassData } from './SymplecticPairClasses.js';
+import { regularSymplecticCycleData } from './SymplecticRegularCycles.js';
 import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 
-function normalizedParameter(
-  parameter: SymplecticExpressionParameter,
-): SymplecticExpressionParameter {
+function normalizedParameter(parameter: SymplecticRankTwoParameter): SymplecticRankTwoParameter {
   if (parameter.stratum === 'mixed-involution') {
     return Object.freeze({ ...parameter });
   }
@@ -91,6 +91,16 @@ export function symplecticExpressionData(
     group = input;
   }
   const frame = symplecticFrame(group, extra.coset);
+  if (parameter.stratum === 'regular-cycles') {
+    return regularSymplecticCycleData(
+      { group, frame, torus: subspets(input, [], word), ...extra },
+      parameter,
+      maximumTerms,
+    );
+  }
+  if (group.semisimpleRank !== 2) {
+    throw new RangeError('The selected nonregular symplectic chart requires rank two');
+  }
   const normalized = normalizedParameter(parameter);
   const torus = subspets(input, [], word);
   const chart = symplecticChart(frame, torus.F);

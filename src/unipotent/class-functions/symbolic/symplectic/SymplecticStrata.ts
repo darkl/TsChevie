@@ -1,5 +1,5 @@
 import type { EigenvalueExpression } from '../ExpressionTypes.js';
-import type { SymplecticExpressionParameter } from '../ConstrainedExpressionTypes.js';
+import type { SymplecticRankTwoParameter } from '../ConstrainedExpressionTypes.js';
 import type { SymbolicClassCondition, SymbolicElement } from '../SymbolicElementTypes.js';
 import {
   elementNorm,
@@ -57,7 +57,7 @@ function requireQuadraticNorm(element: SymbolicElement, mu: SymbolicElement): vo
 /** Disjoint reciprocal pairs have the same class guards for all split/norm combinations. */
 function regularPairConditions(
   parameter: Extract<
-    SymplecticExpressionParameter,
+    SymplecticRankTwoParameter,
     { readonly eigenvalues: readonly [SymbolicElement, SymbolicElement] }
   >,
   mu: SymbolicElement,
@@ -106,7 +106,7 @@ function selfDualNormalizer(
 /** A fixed symplectic plane contributes one A1 factor, with its actual torus action. */
 function fixedPairStratum(
   parameter: Extract<
-    SymplecticExpressionParameter,
+    SymplecticRankTwoParameter,
     { readonly stratum: 'fixed-norm' | 'fixed-split' }
   >,
   mu: SymbolicElement,
@@ -147,7 +147,7 @@ function fixedPairStratum(
  * retain explicit class equations, rather than changing the element's field.
  */
 function quarticStratum(
-  parameter: Extract<SymplecticExpressionParameter, { readonly stratum: 'quartic' }>,
+  parameter: Extract<SymplecticRankTwoParameter, { readonly stratum: 'quartic' }>,
   mu: SymbolicElement,
 ): CentralizerStratum {
   const a = parameter.element;
@@ -206,7 +206,7 @@ function quarticStratum(
 
 /** Share scalar class equations, characteristic selection and monomial reduction across tori. */
 function scalarStratum(
-  parameter: Extract<SymplecticExpressionParameter, { readonly relation: 'scalar' }>,
+  parameter: Extract<SymplecticRankTwoParameter, { readonly relation: 'scalar' }>,
   mu: SymbolicElement,
 ): CentralizerStratum {
   const a = parameter.element;
@@ -244,7 +244,7 @@ function scalarStratum(
 }
 
 function quadraticStratum(
-  parameter: Extract<SymplecticExpressionParameter, { readonly stratum: 'quadratic' }>,
+  parameter: Extract<SymplecticRankTwoParameter, { readonly stratum: 'quadratic' }>,
   mu: SymbolicElement,
 ): CentralizerStratum {
   const a = parameter.element;
@@ -332,7 +332,7 @@ function quadraticStratum(
  * No generator or concrete field is chosen to normalize the formal Weyl orbit.
  */
 export function symplecticStratum(
-  parameter: SymplecticExpressionParameter,
+  parameter: SymplecticRankTwoParameter,
   similitude: boolean,
 ): SymplecticStratum {
   const unit = symbolicConstant(1);

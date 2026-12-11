@@ -167,6 +167,8 @@ export type {
 export type {
   ConstrainedDeligneLusztigExpression,
   SymplecticExpressionParameter,
+  SymplecticRegularCycle,
+  SymplecticRegularCycleParameter,
   SymbolicUnipotentClass,
   SymbolicCentralizerUnipotentClass,
   SelfDualDeligneLusztigExpression,

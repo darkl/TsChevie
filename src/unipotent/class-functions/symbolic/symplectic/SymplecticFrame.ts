@@ -16,38 +16,41 @@ import { signedRootFrame } from '../../../classical/characters/SignedWords.js';
 export interface SymplecticFrame {
   readonly weights: Matrix;
   readonly similitude: boolean;
-  /** Original simple-root indices in the certified C2 order: long root, then short root. */
+  /** Original simple-root indices along the C chain, starting at the long-root tip. */
   readonly rootOrder: readonly number[];
 }
 
 /**
- * Solve alpha_long=2*x-mu and alpha_short=y-x in the integral character lattice.
- * In Sp4 mu is zero. In GSp4 it is the primitive central character. Requiring
+ * Solve alpha_long=2*x_1-mu and recover successive weights along the short-root chain.
+ * In Sp mu is zero. In GSp it is the primitive central character. Requiring
  * a unimodular weight basis and both paired Cartan relations distinguishes the
- * central quotient from Sp4 x Gm and transports reordered roots/integral bases.
+ * central quotient from Sp x Gm and transports reordered roots/integral bases.
  */
 export function symplecticFrame(group: RootDatum, coset?: RootDatumCoset): SymplecticFrame {
   const reject = (): never => {
     throw new RangeError(
-      'Symbolic symplectic expressions require a certified split Sp4 or GSp4 lattice',
+      'Symbolic symplectic expressions require a certified split Sp or GSp lattice',
     );
   };
-  if (
-    group.semisimpleRank !== 2 ||
-    group.components.length !== 1 ||
-    (group.rank !== 2 && group.rank !== 3) ||
-    !['B', 'C'].includes(group.components[0].type)
-  ) {
+  const n = group.semisimpleRank;
+  if (n < 1 || group.components.length !== 1 || (group.rank !== n && group.rank !== n + 1)) {
     return reject();
   }
   if (coset !== undefined && !equalMatrices(coset.F, identity(group.rank))) {
     return reject();
   }
-  const chain = signedRootFrame(group, 'C');
+  const type = group.components[0].type;
+  if (type !== 'C' && !(n === 2 && type === 'B') && !(n === 1 && type === 'A')) {
+    return reject();
+  }
+  let chain = group.components[0].indices;
+  if (n > 1) {
+    chain = signedRootFrame(group, 'C');
+  }
   const roots = chain.map((i) => group.simpleroots[i]);
   const coroots = chain.map((i) => group.simplecoroots[i]);
   let mu = Array<number>(group.rank).fill(0);
-  if (group.rank === 3) {
+  if (group.rank === n + 1) {
     const center = integerKernel(coroots, group.rank);
     if (center.rank !== 1) {
       return reject();
@@ -59,9 +62,11 @@ export function symplecticFrame(group: RootDatum, coset?: RootDatumCoset): Sympl
     return reject();
   }
   const x = twiceX.map((value) => value / 2);
-  const y = x.map((value, i) => value + roots[1][i]);
-  const weights = [x, y];
-  if (group.rank === 3) {
+  const weights = [x];
+  for (let i = 1; i < n; i++) {
+    weights.push(weights[i - 1].map((value, j) => value + roots[i][j]));
+  }
+  if (group.rank === n + 1) {
     weights.push(mu);
   }
   let inverse: Matrix;
@@ -70,23 +75,16 @@ export function symplecticFrame(group: RootDatum, coset?: RootDatumCoset): Sympl
   } catch {
     return reject();
   }
-  let expectedRoots: Matrix = [
-    [2, 0],
-    [-1, 1],
-  ];
-  let expectedCoroots: Matrix = [
-    [1, 0],
-    [-1, 1],
-  ];
-  if (group.rank === 3) {
-    expectedRoots = [
-      [2, 0, -1],
-      [-1, 1, 0],
-    ];
-    expectedCoroots = [
-      [1, 0, 0],
-      [-1, 1, 0],
-    ];
+  const expectedRoots = Array.from({ length: n }, () => Array<number>(group.rank).fill(0));
+  const expectedCoroots = Array.from({ length: n }, () => Array<number>(group.rank).fill(0));
+  expectedRoots[0][0] = 2;
+  expectedCoroots[0][0] = 1;
+  for (let i = 1; i < n; i++) {
+    expectedRoots[i][i] = expectedCoroots[i][i] = 1;
+    expectedRoots[i][i - 1] = expectedCoroots[i][i - 1] = -1;
+  }
+  if (group.rank === n + 1) {
+    expectedRoots[0][n] = -1;
   }
   if (
     !equalMatrices(multiply(roots, inverse), expectedRoots) ||
@@ -96,7 +94,7 @@ export function symplecticFrame(group: RootDatum, coset?: RootDatumCoset): Sympl
   }
   return Object.freeze({
     weights: freezeMatrix(weights),
-    similitude: group.rank === 3,
+    similitude: group.rank === n + 1,
     rootOrder: chain,
   });
 }
