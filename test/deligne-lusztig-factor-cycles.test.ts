@@ -1,5 +1,4 @@
-import { expect, it, vi } from 'vitest';
-import * as kernel from '../src/unipotent/green/GreenKernel.js';
+import { expect, it } from 'vitest';
 import { readFixture } from './fixtures/FixtureIO.ts';
 import * as api from '../src/index.js';
 import {
@@ -89,23 +88,26 @@ for (const reversed of [false, true]) {
   });
 }
 
-it('keeps unsupported within-factor return twists explicit without constructing Green matrices', () => {
+it('uses the unitary return over q squared on exchanged A2 factors', () => {
   const H = api.rootdatum('pgl', 3);
   const G = H.product(H);
   const F = api.spets(G, [2, 3, 1, 0]);
   const mixed = api.mixedClasses(api.rationalSemisimpleClasses(F, api.ss(G), 2));
+  // The rational flags are the Q^3+1 isotropic lines on a unitary
+  // three-space at Q=q^2. A nonidentity unipotent fixes exactly one.
   const torus = api.subspets(F, []);
-  const blocked = vi.spyOn(kernel, 'greenFactorization').mockImplementation((): never => {
-    throw new Error('Unexpected Green matrix');
-  });
-  try {
-    expect(() => api.deligneLusztigMixedValue(mixed, torus)).toThrow(
-      /split root Frobenius on the return factor/,
-    );
-    expect(blocked).not.toHaveBeenCalled();
-  } finally {
-    blocked.mockRestore();
-  }
+  expect(
+    mixed.classes.map((c) =>
+      api.deligneLusztigMixedValue(mixed, torus, c).terms[0].green.toCanonical(1),
+    ),
+  ).toEqual([
+    [
+      [0, ['1']],
+      [12, ['1']],
+    ],
+    [[0, ['1']]],
+    [[0, ['1']]],
+  ]);
 });
 
 it('normalizes a three-cycle in a coupled PGL6 connected centralizer through its connected central torus', () => {

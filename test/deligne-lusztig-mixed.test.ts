@@ -1,6 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import { integerInverse, multiply, transpose } from '../src/algebra/Matrix.js';
+import { readFixture, requiredFixture } from './fixtures/FixtureIO.ts';
 import * as api from '../src/index.js';
 import {
   deligneLusztigMixedFixture,
@@ -143,20 +144,29 @@ it('returns certified empty-intersection zero before requesting any Green matrix
   }
 });
 
-it('rejects unsupported nonempty diagram-twisted Green lookup before building matrices', () => {
+it('reads all three unitary rows by the cycle type of w times reversal', () => {
   const G = api.rootdatum('u', 3);
   const mixed = api.mixedClasses(api.rationalSemisimpleClasses(G, api.ss(G.W), 3));
-  const torus = api.subspets(G, []);
-  const blocked = vi.spyOn(kernel, 'greenFactorization').mockImplementation((): never => {
-    throw new Error('Unexpected Green factorization');
-  });
-  try {
-    expect(() => api.deligneLusztigMixedValue(mixed, torus)).toThrow(
-      /requires split root Frobenius/,
-    );
-    expect(blocked).not.toHaveBeenCalled();
-  } finally {
-    blocked.mockRestore();
+  const cases = readFixture(
+    'unitary-values.json',
+    new URL('./fixtures/oracles/unitary-values.json', import.meta.url),
+  ).cases;
+  const oracle = requiredFixture(
+    cases.find((c) => c.family === 'u' && c.dimension === 3 && c.fieldBranch === 3),
+  );
+  expect(mixed.connectedClasses.map((c) => c.name)).toEqual(oracle.columnNames);
+  for (const [word, row] of [
+    [[], '21'],
+    [[0], '3'],
+    [[0, 1, 0], '111'],
+  ] as const) {
+    const torus = api.subspets(G, [], word);
+    const values = mixed.classes.map((c) => {
+      const result = api.deligneLusztigMixedValue(mixed, torus, c);
+      expect(result.terms).toHaveLength(1);
+      return result.terms[0].green.toCanonical(oracle.cyclotomicOrder);
+    });
+    expect(values).toEqual(oracle.green[oracle.greenRowNames.indexOf(row)]);
   }
 });
 
