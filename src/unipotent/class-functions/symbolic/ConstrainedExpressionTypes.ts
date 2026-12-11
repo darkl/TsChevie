@@ -131,13 +131,15 @@ export interface SymplecticSelfDualBlock {
  * Semisimple eigenvalue data and optional centralizer unipotence in split Sp/GSp.
  * Repeated positive/negative cycles give GL_m(q^d)/U_m(q^d) blocks.
  * Equal Frobenius/reciprocal orbits are merged, adding multiplicities and Jordan blocks.
- * Domains and class conditions certify primitive, disjoint cycles whose
- * eigenvalues satisfy x^2 != mu. Omitting all partitions selects the semisimple class.
+ * Non-self-dual cycles are primitive and disjoint with x^2 != mu. Optional
+ * selfDualBlocks retain the symplectic eigenspaces with x^2=mu, including
+ * exchanged factors over q^2. Those blocks select identity unipotence.
+ * Omitting all GL/U partitions selects a semisimple class.
  */
 export interface SymplecticSemisimpleCycleParameter {
   readonly kind: 'symplectic';
   readonly stratum: 'semisimple-cycles';
-  /** Sum(length*multiplicity) is half the defining dimension. */
+  /** GL/U rank contribution sum(length*multiplicity); add degree*rank for each self-dual block. */
   readonly cycles: readonly SymplecticSemisimpleCycle[];
   /** Self-dual symplectic eigenspaces, added to the rank sum; use cycles:[] when alone. */
   readonly selfDualBlocks?: readonly SymplecticSelfDualBlock[];

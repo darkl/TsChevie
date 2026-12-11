@@ -30,7 +30,7 @@ export interface SymplecticCycleContext {
   readonly torus: RootDatumSubcoset;
 }
 
-/** One distinct torus point, with the identity Green coefficient of its centralizer torus. */
+/** One distinct torus point with the exact Green coefficient of its centralizer torus. */
 export interface SymplecticCycleMatch {
   readonly point: readonly SymbolicElement[];
   readonly coefficient: LaurentPolynomial;
@@ -123,7 +123,7 @@ export function nonSelfDualCycleConditions(
  * Assemble ordered torus coordinates, exact terms and immutable domains in the
  * original lattice. Chart names are fresh relative to every class variable;
  * GSp appends its multiplier character and determinant mu^n. The supplied
- * matcher distinguishes regular torus centralizers from repeated GL/U blocks.
+ * matcher supplies torus, GL/U and symplectic centralizer-block coefficients.
  */
 export function cycleExpressionData(
   context: SymplecticCycleContext,

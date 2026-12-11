@@ -205,6 +205,9 @@ export function deligneLusztigExpression(
  * torus point receives its exact Green value once. Each block accepts a Jordan
  * unipotentPartition (default [1,...,1]); the shared type-A factors give
  * Q_rho^lambda(q^d) or Q_rho^lambda(-q^d) with the unitary return twist.
+ * selfDualBlocks adds symplectic eigenspaces a^2=mu at identity unipotence.
+ * Each rank-r block contributes Sp_(2r)(q); degree-two a exchanges two factors
+ * and contributes Sp_(2r)(q^2). Conditions retain the nonsquare/odd branch.
  * The named rank-two strata also allow repeated eigenvalues, scalar classes
  * and rational unipotent selections in their connected centralizers.
  *
@@ -226,6 +229,10 @@ export function deligneLusztigExpression(
  * @example
  * const a = symbolicElement('a', {fieldDegree:2, norm:symbolicConstant(1)});
  * deligneLusztigExpression(rootdatum('sp',6),[0,1,0,1,2,1,0,1,2],{kind:'symplectic',stratum:'semisimple-cycles',cycles:[{length:1,sign:-1,element:a,multiplicity:3,unipotentPartition:[2,1]}]}).terms[0].coefficient.coefficients.map(String); // ["1", "-2"]
+ * @example
+ * const mu = symbolicElement('mu',{fieldDegree:1});
+ * const a = symbolicElement('a',{fieldDegree:2});
+ * deligneLusztigExpression(rootdatum('csp',8),[1,2,3],{kind:'symplectic',stratum:'semisimple-cycles',cycles:[],selfDualBlocks:[{rank:2,element:a}],multiplier:mu}).terms.length; // 2
  * @example
  * const one = symbolicConstant(1);
  * const a = symbolicElement('a',{fieldDegree:1});

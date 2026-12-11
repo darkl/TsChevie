@@ -267,5 +267,85 @@ export function verifySelfDualCycleFixtures(api: PublicAPI): number {
       count++;
     }
   }
-  return count + verifySelfDualCycleRankTwo(api);
+  return count + verifySelfDualCycleRankTwo(api) + verifySelfDualCycleSpecializations(api);
+}
+
+/** Separate valid classes, absent classes, empty intersections and nonempty theta cancellation. */
+export function verifySelfDualCycleSpecializations(api: PublicAPI): number {
+  const scalar = requiredFixture(
+    selfDualCycleFixtures.find(
+      (c) =>
+        c.blocks.length === 1 &&
+        c.blocks[0].rank === 3 &&
+        c.blocks[0].degree === 1 &&
+        c.torus.length === 3 &&
+        c.torus.every((cycle) => cycle.sign === 1),
+    ),
+  );
+  const split = verifySelfDualCycleCase(api, scalar, 'sp');
+  assert(
+    split
+      .specialize({ fieldSize: 2, eigenvalues: { a: 0 }, character: [0, 0, 0] })
+      .value.equals(2835),
+  );
+
+  const exchanged = requiredFixture(
+    selfDualCycleFixtures.find(
+      (c) =>
+        c.blocks.length === 1 &&
+        c.blocks[0].rank === 2 &&
+        c.blocks[0].degree === 2 &&
+        c.torus.length === 1 &&
+        c.torus[0].sign === 1,
+    ),
+  );
+  const expression = verifySelfDualCycleCase(api, exchanged, 'csp');
+  const eigenvalues = { a: new api.Rational(1, 4), mu: new api.Rational(1, 2) };
+  assert.equal(expression.terms.length, 2);
+  assert(
+    expression.specialize({ fieldSize: 3, eigenvalues, character: [0, 0] }).value.equals(-13120),
+  );
+  assert(expression.specialize({ fieldSize: 3, eigenvalues, character: [1, 0] }).value.equals(0));
+  assert(
+    expression.specialize({ fieldSize: 3, eigenvalues, character: [0, 1] }).value.equals(13120),
+  );
+  const empty = api.deligneLusztigExpression(
+    expression.group,
+    [],
+    selfDualCycleParameter(api, exchanged, true),
+  );
+  assert.equal(empty.terms.length, 0);
+  assert(
+    empty.specialize({ fieldSize: 3, eigenvalues, character: [0, 0, 0, 0, 0] }).value.equals(0),
+  );
+  assert.throws(
+    () =>
+      empty.specialize({ fieldSize: 3, eigenvalues: { a: 0, mu: 0 }, character: [0, 0, 0, 0, 0] }),
+    RangeError,
+  );
+  assert.throws(
+    () =>
+      empty.specialize({ fieldSize: 2, eigenvalues: { a: 0, mu: 0 }, character: [0, 0, 0, 0, 0] }),
+    RangeError,
+  );
+
+  const asymmetric = selfDualCycleFixtures.filter((c) =>
+    c.name.startsWith('independent eigenspace labels'),
+  );
+  const values = asymmetric.map((c) => {
+    const result = verifySelfDualCycleCase(api, c, 'sp');
+    assert(
+      result
+        .specialize({ fieldSize: 3, eigenvalues: { a: 0 }, character: [0, 0] })
+        .value.equals(-320),
+    );
+    assert.throws(
+      () => result.specialize({ fieldSize: 2, eigenvalues: { a: 0 }, character: [0, 0] }),
+      RangeError,
+    );
+    return result.specialize({ fieldSize: 3, eigenvalues: { a: 0 }, character: [1, 0] }).value;
+  });
+  assert.equal(values.length, 2);
+  assert(values[0].equals(320) && values[1].equals(-320));
+  return 3;
 }

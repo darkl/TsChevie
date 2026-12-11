@@ -147,9 +147,14 @@ apply the return twist before substituting q^d. Committed Julia coefficients
 verify nonidentity partitions in rank-three and rank-four blocks, extension
 degree two, independent products and allocation-dependent coefficients; C₂
 regular-unipotent charts provide an additional regression. Identity multiplicity
-twelve remains lazy, with no full Weyl or Green-table enumeration. Higher-rank
-self-dual factors, other central isogenies and nonidentity ambient Frobenius
-remain separate gaps.
+twelve remains lazy, with no full Weyl or Green-table enumeration.
+[Self-dual blocks](symbolic-deligne-lusztig.md#self-dual-symplectic-blocks)
+add Sp₂r(q) factors and exchanged Sp₂r(q²) factors at identity unipotence.
+Exact identity columns cover every signed torus type in ranks two and three;
+exchanged rank-two factors, independent eigenspace labels, mixed GL/U factors
+and transported root frames are checked. Scalar Sp₆(2) gives the independent
+flag count 2835. Remaining gaps are nonidentity unipotence in general self-dual
+factors, other central isogenies and nonidentity ambient Frobenius.
 
 The constrained rank-two overload of `deligneLusztigExpression` covers certified Sp₄
 and GSp₄ lattices with split ambient Frobenius. Shared symbolic-element records

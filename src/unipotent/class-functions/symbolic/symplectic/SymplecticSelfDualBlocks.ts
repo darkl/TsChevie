@@ -152,7 +152,7 @@ export function selfDualBlockData(
       add({ kind: 'not-equal', left: a.expression, right: symbolicFrobenius(a).expression });
       add({
         kind: 'equal',
-        left: { kind: 'norm', value: a.expression, fromDegree: 2, toDegree: 1 },
+        left: Object.freeze({ kind: 'norm', value: a.expression, fromDegree: 2, toDegree: 1 }),
         right: expressionProduct([symbolicConstant(-1).expression, mu.expression]),
       });
     }

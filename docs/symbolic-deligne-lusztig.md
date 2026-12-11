@@ -242,8 +242,9 @@ in ranks one through three at q=2,3,5, transported paired roots and integral bas
 and rank-ten cycles constructed without a finite field, Green table or Weyl-group
 orbit enumeration. Repeated non-self-dual orbits use the semisimple-cycle
 workflow below, including arbitrary Jordan partitions in their GL and unitary
-centralizer blocks. Higher-rank self-dual factors and nonidentity ambient
-Frobenius remain separate gaps.
+centralizer blocks. Self-dual eigenspaces use the symplectic blocks described
+next. Nonidentity unipotence in those factors and nonidentity ambient Frobenius
+remain separate gaps.
 
 ## Repeated non-self-dual symplectic cycles
 
@@ -368,5 +369,81 @@ at construction.
 
 | Scope                                      | Supported workflow                                                                                          | Remaining gap                                             |
 | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| Split Sp₂ₙ/GSp₂ₙ with non-self-dual orbits | Arbitrary multiplicities and Jordan partitions in GL/unitary blocks, with exact Green values over q^d       | Higher-rank self-dual factors                             |
+| Split Sp₂ₙ/GSp₂ₙ with non-self-dual orbits | Arbitrary multiplicities and Jordan partitions in GL/unitary blocks, with exact Green values over q^d       | Nonidentity unipotence in self-dual symplectic factors    |
 | Torus and class domains                    | The regular-cycle field/norm rules, unchanged lattice and full torus Frobenius; duplicate orbits are merged | Other central isogenies and nonidentity ambient Frobenius |
+
+## Self-dual symplectic blocks
+
+Add `selfDualBlocks` to the same `semisimple-cycles` parameter for eigenvalues
+with a²=μ. Each entry is `{rank, element}`: `rank:r` means that each eigenspace
+has dimension 2r and symplectic factor Sp₂r. The total defining rank is
+`sum(cycle.length * cycle.multiplicity) + sum(block.element.field.degree * block.rank)`.
+Use `cycles:[]` for classes consisting entirely of these blocks.
+
+| Element domain      | Rational derived centralizer factor            | Rank contribution | Class conditions                             |
+| ------------------- | ---------------------------------------------- | ----------------- | -------------------------------------------- |
+| a in Fq             | Sp₂r(q)                                        | r                 | a²=μ                                         |
+| a in Fq² outside Fq | Sp₂r(q²), from two exchanged geometric factors | 2r                | Odd characteristic, a²=μ, F(a)≠a and N(a)=−μ |
+
+The second row exists for nonsquare GSp multipliers. Sp has μ=1 and supports
+the first row. In characteristic two there is one self-dual eigenvalue, since
+squaring is bijective in a finite field. Two distinct fixed eigenspaces and an
+exchanged pair retain an explicit odd-characteristic condition.
+
+A degree-two entry describes the whole orbit {a,−a}, with equal rank on its two
+geometric factors. It retains F(a)=−a and the q² return field, rather than
+replacing them by split factors over q. Distinct base-field eigenvalues remain
+separate entries, even when their centralizer types and Green degrees agree.
+Identical orbit entries merge by adding ranks; Frobenius and reciprocal aliases
+are normalized under the declared square-root relations. The parameter keeps
+the first representative and all original field/norm domains.
+
+Each torus cycle of length L must be divisible by the orbit degree d. It consumes
+L/d units of symplectic rank and retains its sign. A fixed block has one phase;
+an exchanged block has the two distinct phases a and −a. No reciprocal duplicate
+is emitted when a²=μ. At identity unipotence its coefficient is the exact
+symplectic order quotient, with relative signed cycles `(k,epsilon)`:
+
+```text
+r = block rank; t = q^d
+(-1)^(r - number of positive cycles)
+  * product_(i=1..r)(t^(2i)-1) / product_(k,epsilon)(t^k-epsilon)
+```
+
+These are symplectic factors. The common central multiplier torus in GSp cancels
+from the order quotient and remains an explicit theta coordinate. See
+[Feng–Li–Zhang, Lemma 3.1](https://arxiv.org/pdf/2011.08476v2#page=8)
+for the fixed and exchanged centralizers.
+
+For example, two exchanged Sp₄ factors over Fq give Sp₄(q²). An ambient positive
+four-cycle becomes a positive two-cycle in that return field. Both character
+arguments have coefficient `1-q^8`:
+
+```js
+import { rootdatum, symbolicElement, deligneLusztigExpression } from 'tschevie';
+
+const mu = symbolicElement('mu', { fieldDegree: 1 });
+const a = symbolicElement('a', { fieldDegree: 2 });
+const formula = deligneLusztigExpression(rootdatum('csp', 8), [1, 2, 3], {
+  kind: 'symplectic',
+  stratum: 'semisimple-cycles',
+  cycles: [],
+  selfDualBlocks: [{ rank: 2, element: a }],
+  multiplier: mu,
+});
+console.log(formula.terms.length, formula.conditions.length);
+console.log(formula.terms.map((term) => term.coefficient.toString()).join('; '));
+```
+
+```text
+2 4
+-q^8 + 1; -q^8 + 1
+```
+
+Class-existence conditions remain separate from the expression. A valid class
+may have an empty intersection with another torus, and a nonempty theta sum may
+cancel; invalid specializations still raise `RangeError` in either situation.
+The result retains the original lattice, ambient Frobenius, torus and character
+weights. This block API selects identity unipotence in symplectic factors;
+GL/unitary blocks keep their arbitrary Jordan partitions, and the named rank-two
+charts retain their existing rational unipotent labels.

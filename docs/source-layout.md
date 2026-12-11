@@ -305,3 +305,10 @@ nonidentity blocks use `type-a/TypeAGreenValues.ts`, shared with numerical GL
 Deligne–Lusztig evaluation. That lookup selects the cached ordinary factor,
 applies the unitary return twist, then substitutes q^d. The existing regular
 matcher retains its point order; both paths share reciprocal phase construction.
+
+`SymplecticBlockMatching.ts` performs one capacity-based point enumeration for
+GL, unitary and symplectic blocks. Each block supplies its relative signed-cycle
+rule, phases and Green operation. `SymplecticSelfDualBlocks.ts` validates square
+roots, keeps independent eigenspace labels and certifies the fixed or exchanged
+factor orbit. `SymplecticGreen.ts` supplies the exact symplectic identity degree
+in that return field; general GL/U partitions retain the shared type-A lookup.
