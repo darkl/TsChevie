@@ -4002,3 +4002,27 @@ regular pairs for a nonsquare multiplier. The cancellation control retains
 eight terms while the incompatible torus has none. Paired-root and full-lattice
 transport, immutable tuples and invalid-class guards have separate regressions.
 Routine tests use the committed mathematical fixtures and require no Julia.
+
+## One fixed pair and one nonfixed norm pair
+
+`test/fixtures/deligne-lusztig-fixed-norm.ts` contains 20 independent original
+MIT formulas for Sp₄ and GSp₄. Each includes every θ argument, canonical
+v=√q coefficient and class condition. The double-negative torus has four
+1−q terms, the mixed torus has two q+1 terms, and regular unipotence replaces
+either coefficient by one. The other three C₂ torus types have empty intersections.
+
+Before implementation, 127 new tests failed while the independent field-nine
+arithmetic and existing repeated-pair control passed. The baseline reused the
+repeated-pair stratum, ignoring the fixed eigenvalue and its class equation.
+The new public parameter reuses exact Weyl matching, shared self-dual monomial
+normalization and the existing A₁ Green factors.
+
+The packed public API runs all 20 formulas and 510 later phase/character checks
+over q=2,3,4,5,7. At q=3, g=1+i generates `F_3[i]` and z=g² has phase 1/4.
+For θ(x,y)=χ(x)⁻¹χ(y)² with χ(g)=ζ₈, the four phases 6,2,4,4 modulo eight
+give the semisimple value 4 and regular-unipotent value −2. Five rational mixed
+labels across Sp₄ and GSp₄ are checked against the existing exact evaluator,
+including both Sp₄ regular labels. Equality failures, regularity failures,
+empty intersections and nonempty cancellation remain separate regressions.
+Paired-root transport, immutable fixed inputs, constants ±1 and construction
+without a finite-field selector also have exact checks. Routine tests require no Julia.

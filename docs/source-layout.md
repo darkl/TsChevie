@@ -263,6 +263,8 @@ Torus coordinates share the signed-cycle rule: positive length d gives field
 degree d; negative length d gives degree 2d and norm target d. The two negative
 one-cycles retain their common multiplier. Exact empty Weyl intersections bypass
 Green lookup while retaining all class conditions for specialization.
+Self-dual class normalization is shared by scalar strata and the fixed/nonfixed
+norm-pair stratum; it reduces b²=μ without dropping the separate class equality.
 `SymplecticGreen.ts` reuses existing A₁ Green factors over q^d along signed
 Frobenius cycles. `SymplecticScalarGreen.ts` selects named rational columns
 from the ambient exact provider, transporting roots and torus words to the

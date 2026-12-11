@@ -6,6 +6,7 @@ import {
   fixedNormParameter,
   verifyFixedNormCase,
   verifyFixedNormSpecialization,
+  verifyFixedNormQ3,
 } from './fixtures/verify-deligne-lusztig-fixed-norm.ts';
 
 for (const c of fixedNormCases) {
@@ -177,6 +178,41 @@ it('requires the prescribed norm, a base-field fixed element, and a valid unipot
 });
 
 for (const form of ['sp', 'csp'] as const) {
+  it(`retains every regular rational label in the existing exact mixed evaluator: ${form}`, () => {
+    let count = 3;
+    if (form === 'csp') {
+      count = 2;
+    }
+    expect(verifyFixedNormQ3(api, form)).toBe(count);
+  });
+
+  it(`distinguishes four-term cancellation from an empty torus intersection: ${form}`, () => {
+    const c = fixedNormCases.find((item) => item.form === form && item.torus === 'double-negative');
+    if (c === undefined) {
+      throw new Error('Missing double-negative case');
+    }
+    const parameter = fixedNormParameter(api, c);
+    const formula = api.deligneLusztigExpression(api.rootdatum(form, 4), c.word, parameter);
+    let character = [1, 1];
+    if (form === 'csp') {
+      character = [...character, 0];
+    }
+    const eigenvalues = { a: new api.Rational(1, 4), b: 0, mu: 0 };
+    const cancelled = formula.specialize({ fieldSize: 3, eigenvalues, character });
+    expect(cancelled.terms).toHaveLength(4);
+    expect(cancelled.value.toBigInt()).toBe(0n);
+    const empty = api.deligneLusztigExpression(api.rootdatum(form, 4), [0, 1, 0], parameter);
+    expect(empty.conditions).toEqual(formula.conditions);
+    expect(empty.terms).toHaveLength(0);
+    expect(empty.specialize({ fieldSize: 3, eigenvalues }).value.toBigInt()).toBe(0n);
+    expect(() =>
+      empty.specialize({
+        fieldSize: 3,
+        eigenvalues: { ...eigenvalues, a: new api.Rational(1, 8) },
+      }),
+    ).toThrow(/norm/);
+  });
+
   it(`accepts either constant fixed eigenvalue and snapshots its public input: ${form}`, () => {
     const c = fixedNormCases.find((item) => item.form === form && item.torus === 'double-negative');
     if (c === undefined) {

@@ -16,6 +16,10 @@ type PublicAPI = Pick<
   | 'CyclotomicHalfPolynomial'
   | 'CyclotomicNumber'
   | 'Rational'
+  | 'ss'
+  | 'rationalSemisimpleClasses'
+  | 'mixedClasses'
+  | 'deligneLusztigMixedValue'
 >;
 
 interface FixedNormParameter {
@@ -176,10 +180,75 @@ export function verifyFixedNormSpecialization(api: PublicAPI, c: FixedNormCase, 
   return characters.length;
 }
 
+/** Compare the independent F9 character sum with every rational rank-one unipotent label. */
+export function verifyFixedNormQ3(api: PublicAPI, form: 'sp' | 'csp'): number {
+  const G = api.rootdatum(form, 4);
+  const one = api.symbolicConstant(1);
+  const parameter = {
+    kind: 'symplectic' as const,
+    stratum: 'fixed-norm' as const,
+    element: api.symbolicElement('a', { fieldDegree: 2, norm: one }),
+    fixed: one,
+  };
+  const expression = api.deligneLusztigExpression(G, [0, 1, 0, 1], parameter);
+  const a = new api.Rational(1, 4);
+  let coordinates = [a, new api.Rational(0)];
+  let character = [-1, 2];
+  let labels = ['11', '2(11)', '2(2)'];
+  if (form === 'csp') {
+    coordinates = [new api.Rational(0), a.neg(), new api.Rational(0)];
+    character = [...character, 0];
+    labels = ['11', '2'];
+  }
+  const mixed = api.mixedClasses(api.rationalSemisimpleClasses(G, api.ss(G, coordinates), 3));
+  assert.deepEqual(
+    mixed.classes.map((cl) => cl.representative.name),
+    labels,
+  );
+  const ambient = Array<bigint>(G.rank).fill(0n);
+  for (const [i, row] of expression.coordinateWeights.entries()) {
+    for (const [j, value] of row.entries()) {
+      ambient[j] += BigInt(character[i]) * BigInt(value);
+    }
+  }
+  for (const [index, cl] of mixed.classes.entries()) {
+    let unipotent: 'identity' | 'regular' = 'regular';
+    let coefficient = 1n;
+    let expected = -2n;
+    if (index === 0) {
+      unipotent = 'identity';
+      coefficient = -2n;
+      expected = 4n;
+    }
+    const formula = api.deligneLusztigExpression(G, [0, 1, 0, 1], { ...parameter, unipotent });
+    const result = formula.specialize({ fieldSize: 3, eigenvalues: { a }, character });
+    const reference = api.deligneLusztigMixedValue(mixed, expression.torus, cl, {
+      character: ambient,
+    });
+    assert.equal(result.value.toBigInt(), expected);
+    assert.equal(reference.value.toBigInt(), expected);
+    assert.equal(reference.terms.length, 4);
+    assert(reference.terms.every((term) => term.greenValue.toBigInt() === coefficient));
+    const actualTheta = result.terms
+      .map((term) => JSON.stringify(term.theta.toCanonical(8)))
+      .sort();
+    const referenceTheta = reference.terms
+      .map((term) => JSON.stringify(term.theta.toCanonical(8)))
+      .sort();
+    const independentTheta = [6, 2, 4, 4]
+      .map((power) => JSON.stringify(api.CyclotomicNumber.rootOfUnity(8, power).toCanonical(8)))
+      .sort();
+    assert.deepEqual(actualTheta, independentTheta);
+    assert.deepEqual(referenceTheta, independentTheta);
+  }
+  return mixed.classes.length;
+}
+
 /** Verify all symbolic identities and their separate small-field specializations via public exports. */
 export function verifyFixedNormFixtures(api: PublicAPI): {
   formulas: number;
   specializations: number;
+  mixedClasses: number;
 } {
   let specializations = 0;
   for (const c of fixedNormCases) {
@@ -188,5 +257,6 @@ export function verifyFixedNormFixtures(api: PublicAPI): {
       specializations += verifyFixedNormSpecialization(api, c, q);
     }
   }
-  return { formulas: fixedNormCases.length, specializations };
+  const mixedClasses = verifyFixedNormQ3(api, 'sp') + verifyFixedNormQ3(api, 'csp');
+  return { formulas: fixedNormCases.length, specializations, mixedClasses };
 }

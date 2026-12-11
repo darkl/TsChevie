@@ -5,6 +5,7 @@ import { verifyScalarSymbolicFixtures } from '../../test/fixtures/verify-deligne
 import { verifyQuarticSymbolicFixtures } from '../../test/fixtures/verify-deligne-lusztig-quartic.ts';
 import { verifyQuarticStratumFixtures } from '../../test/fixtures/verify-deligne-lusztig-quartic-strata.ts';
 import { verifyDoubleNegativeFixtures } from '../../test/fixtures/verify-deligne-lusztig-double-negative.ts';
+import { verifyFixedNormFixtures } from '../../test/fixtures/verify-deligne-lusztig-fixed-norm.ts';
 
 console.log(
   `Installed constrained symbolic symplectic expressions passed: ${JSON.stringify(verifySymplecticSymbolicFixtures(api))}`,
@@ -23,4 +24,7 @@ console.log(
 );
 console.log(
   `Installed double-negative norm-pair formulas passed: ${JSON.stringify(verifyDoubleNegativeFixtures(api))}`,
+);
+console.log(
+  `Installed fixed/norm symplectic formulas passed: ${JSON.stringify(verifyFixedNormFixtures(api))}`,
 );

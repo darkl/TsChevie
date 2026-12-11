@@ -184,6 +184,8 @@ export function deligneLusztigExpression(
  * reuse the ambient Green provider; exchanged factors select identity or regular unipotence.
  * regular-norm supplies two disjoint quadratic norm pairs. The existing quadratic
  * prescribed-norm parameter represents a repeated pair on either signed torus.
+ * fixed-norm supplies a quadratic norm element and a self-dual base-field eigenvalue;
+ * its class conditions retain b^2=mu and a^2!=mu, with identity or regular A1 unipotence.
  * An exact empty intersection gives no terms; specialization still validates its class conditions.
  * @throws RangeError for unsupported lattices, nonzero Green combinations or strata,
  * or an exceeded orbit bound.
@@ -196,6 +198,11 @@ export function deligneLusztigExpression(
  * const a = symbolicElement('a', {fieldDegree:2, norm:one});
  * const b = symbolicElement('b', {fieldDegree:2, norm:one});
  * deligneLusztigExpression(rootdatum('sp',4), [0,1,0,1], {kind:'symplectic',stratum:'regular-norm',eigenvalues:[a,b]}).terms.length; // 8
+ * @example
+ * const one = symbolicConstant(1);
+ * const a = symbolicElement('a', {fieldDegree:2, norm:one});
+ * const b = symbolicElement('b', {fieldDegree:1});
+ * deligneLusztigExpression(rootdatum('sp',4), [0,1,0,1], {kind:'symplectic',stratum:'fixed-norm',element:a,fixed:b,unipotent:'regular'}).terms[0].coefficient.toString(); // "1"
  */
 export function deligneLusztigExpression(
   input: RootDatum | RootDatumCoset,

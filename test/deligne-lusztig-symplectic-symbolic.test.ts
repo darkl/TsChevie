@@ -20,6 +20,8 @@ import { quarticStratumCases } from './fixtures/deligne-lusztig-quartic-strata.t
 import { quarticStratumParameter } from './fixtures/verify-deligne-lusztig-quartic-strata.ts';
 import { doubleNegativeCases } from './fixtures/deligne-lusztig-double-negative.ts';
 import { doubleNegativeParameter } from './fixtures/verify-deligne-lusztig-double-negative.ts';
+import { fixedNormCases } from './fixtures/deligne-lusztig-fixed-norm.ts';
+import { fixedNormParameter } from './fixtures/verify-deligne-lusztig-fixed-norm.ts';
 
 for (const c of symplecticSymbolicCases) {
   it(`exact formal symplectic expression: ${c.name}`, () => {
@@ -243,6 +245,9 @@ for (const form of ['sp', 'csp'] as const) {
       ...doubleNegativeCases
         .filter((c) => c.form === form)
         .map((c) => ({ word: c.word, parameter: doubleNegativeParameter(api, c) })),
+      ...fixedNormCases
+        .filter((c) => c.form === form)
+        .map((c) => ({ word: c.word, parameter: fixedNormParameter(api, c) })),
     ];
     for (const c of cases) {
       const parameter = c.parameter;

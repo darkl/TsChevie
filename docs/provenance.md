@@ -970,3 +970,10 @@ A₁ Green factors, anisotropic on two negative one-cycles and split on a positi
 two-cycle. Independent cyclic norm-fiber counts distinguish the field-three
 multiplier branches. Later exact phase comparisons reuse the existing mixed
 evaluator, retaining individual arguments and transport weights.
+
+Fixed/nonfixed norm-pair formulas use original MIT mathematical fixtures.
+The fixed plane supplies one A₁ factor and the signed torus action selects its
+existing exact split or anisotropic Green polynomial. Independent arithmetic
+in `F_3[i]`, with i²=−1 and g=1+i, fixes the field-nine generator and character
+phases. Those phases are also checked against every rational regular label in
+the existing mixed evaluator.

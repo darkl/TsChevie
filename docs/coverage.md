@@ -158,7 +158,11 @@ nonfixed pair gives four terms of coefficient 1−q, or 1 at regular unipotence.
 The same repeated class has two terms of coefficient q+1 or 1 on the positive
 two-cycle. Exact empty intersections, invalid class assignments and θ cancellation
 are checked separately, including the q=3 nonsquare-multiplier existence control.
-Mixed self-dual/nonfixed norm-pair strata still need a public class parameter.
+The fixed/nonfixed norm-pair parameter retains b²=μ and a²≠μ. Its four
+double-negative terms have coefficients 1−q or one; the mixed torus has two
+q+1 or one terms. Both rational regular Sp₄ labels and the GSp₄ multiplier-one
+control agree with the independent field-nine sum. Further non-scalar
+centralizer-unipotent selections remain gaps.
 See the
 [constrained formula guide](deligne-lusztig.md#constrained-sp4-and-gsp4-expressions).
 

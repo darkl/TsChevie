@@ -198,6 +198,7 @@ The supported strata are:
 | ------------------------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `regular-split`                             | Independent parameters a,b in `F_q`, with multiplier μ in GSp₄ and μ=1 in Sp₄                | Eight coefficient-one terms: permute the reciprocal pairs {a,μ/a} and {b,μ/b}. Conditions: a≠b, ab≠μ, a²≠μ and b²≠μ.                                                   |
 | `regular-norm`                              | Independent a,b in `F_(q²)` with prescribed N(a)=N(b)=μ                                      | Eight coefficient-one terms on the double-negative torus, with the same four disjointness conditions as the split regular case.                                        |
+| `fixed-norm`                                | A quadratic norm element a and base-field variable or constant b with b²=μ and a²≠μ          | Four double-negative terms of coefficient 1−q, or two mixed-torus terms of coefficient q+1. Regular centralizer unipotence has coefficient one.                        |
 | `mixed-involution`                          | Multiplier one, with unipotent J₂ on the +1 plane and identity on the −1 plane               | The two terms below; characteristic odd.                                                                                                                               |
 | `quadratic`, free a                         | Hyperbolic quadratic input t(a,μ)=(a,μ/F(a)) over `F_(q^2)`                                  | Four coefficient-one terms with a,F(a),μ/a,μ/F(a). Conditions: a≠F(a), a²≠μ and N(a)≠μ.                                                                                |
 | `quadratic`, prescribed N(a)=μ              | The two eigenvalues in the displayed quadratic input coincide                                | Two terms at a and μ/a, each with coefficient q+1 for the semisimple class, or coefficient 1 with `unipotent:'regular'`. Additional condition: a²≠μ.                   |
@@ -437,6 +438,68 @@ intersections with the positive two-cycle and quartic tori; repeated nonfixed
 norm pairs also have empty intersections with the quartic torus. Nonzero
 quartic/class combinations outside the verified Green scope remain explicit errors.
 
+#### One fixed pair and one nonfixed norm pair
+
+Use `stratum:'fixed-norm'`, `element:a` and `fixed:b`. The element a has the
+prescribed quadratic norm μ; b is a base-field variable or the constant 1 or −1.
+The separate class conditions impose b²=μ and a²≠μ. Thus b is self-dual while
+F(a)=μ/a differs from a. The variable b remains in the output, with its square
+relation used to identify duplicate torus points.
+
+On the double-negative torus there are four arguments:
+(a,b), (μ/a,b), (b,a), (b,μ/a), with μ appended in GSp₄. Each has coefficient
+1−q at the identity of the rank-one centralizer factor, and coefficient one
+at regular unipotence. The mixed split/norm torus has two arguments (b,a),
+(b,μ/a) in Sp₄ and (b,b,a), (b,b,μ/a) in GSp₄, with coefficients q+1 or one.
+Split, positive-two-cycle and quartic tori have empty intersections with this
+class stratum; their zero formulas retain both class conditions.
+
+```js
+import {
+  rootdatum,
+  symbolicElement,
+  symbolicConstant,
+  deligneLusztigExpression,
+  Rational,
+} from 'tschevie';
+
+const one = symbolicConstant(1);
+const a = symbolicElement('a', { fieldDegree: 2, norm: one });
+const b = symbolicElement('b', { fieldDegree: 1 });
+const formula = deligneLusztigExpression(rootdatum('sp', 4), [0, 1, 0, 1], {
+  kind: 'symplectic',
+  stratum: 'fixed-norm',
+  element: a,
+  fixed: b,
+});
+console.log(formula.terms.length);
+console.log(formula.terms.map((term) => term.coefficient.toString()).join('; '));
+console.log(formula.conditions.map((condition) => condition.kind).join(', '));
+
+// Later choose the F9 phases z=g^2, 1, with chi(g)=zeta_8 and theta=chi(x)^-1 chi(y)^2.
+const value = formula.specialize({
+  fieldSize: 3,
+  eigenvalues: { a: new Rational(1, 4), b: 0 },
+  character: [-1, 2],
+});
+console.log(value.value.toBigInt());
+```
+
+```text
+4
+-q + 1; -q + 1; -q + 1; -q + 1
+equal, not-equal
+4n
+```
+
+For this specialization take `F_9=F_3[i]`, i²=−1 and g=1+i of order eight.
+The four θ values are ζ₈⁶, ζ₈², −1 and −1, summing to −2. Multiplication
+by 1−q gives 4; regular unipotence gives −2. Both regular rational Sp₄ labels
+agree, and the GSp₄ control has the same values at multiplier one. A nonsquare
+base-field multiplier in odd characteristic gives no assignment to b²=μ;
+specialization reports that failed class equality, including on an empty formula.
+Character cancellation retains four terms, separately from an empty intersection.
+
 #### Regular quartic torus
 
 The quartic chart uses the negative two-cycle torus, with native word `[0,1]`
@@ -556,10 +619,10 @@ contributes once. Integral basis changes and reordered paired roots are
 certified before the calculation. The fourth `maximumTerms` argument also
 bounds construction of the geometric orbit.
 
-| Current scope                                                                     | Verified cases                                                                                                                                                                                            | Explicit gaps                                                                                                                               |
-| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sp₄ and GSp₄, split ambient Frobenius                                             | Complete formal formulas above, transported root frames, prescribed norms, base-field, exchanged-factor and scalar quadratic strata; named scalar-times-unipotent classes in both characteristic branches | Other isogenies, further non-scalar unipotent strata, higher symplectic ranks and nonidentity ambient Frobenius                             |
-| Split, mixed split/norm-one, double-negative, positive two-cycle and quartic tori | Native words [], [0], [0,1,0,1], [0,1,0], [0,1] and [1,0]; regular norm pairs, repeated pairs and exact empty intersections retain their class conditions                                                 | Mixed self-dual/nonfixed norm-pair strata have no public parameter yet; nonzero cross-chart quartic Green combinations remain explicit gaps |
+| Current scope                                                                     | Verified cases                                                                                                                                                                                            | Explicit gaps                                                                                                   |
+| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Sp₄ and GSp₄, split ambient Frobenius                                             | Complete formal formulas above, transported root frames, prescribed norms, base-field, exchanged-factor and scalar quadratic strata; named scalar-times-unipotent classes in both characteristic branches | Other isogenies, further non-scalar unipotent strata, higher symplectic ranks and nonidentity ambient Frobenius |
+| Split, mixed split/norm-one, double-negative, positive two-cycle and quartic tori | Native words [], [0], [0,1,0,1], [0,1,0], [0,1] and [1,0]; regular, repeated and fixed/nonfixed norm pairs; exact empty intersections retain their class conditions                                       | Further non-scalar unipotent selections and nonzero cross-chart quartic Green combinations remain explicit gaps |
 
 ## Primary types and exact values
 
