@@ -18,6 +18,7 @@ import { symplecticGreenCoefficient } from './SymplecticGreen.js';
 import { symplecticScalarGreenCoefficient } from './SymplecticScalarGreen.js';
 import { symplecticPairClass, type SymplecticPairClassData } from './SymplecticPairClasses.js';
 import { regularSymplecticCycleData } from './SymplecticRegularCycles.js';
+import { semisimpleSymplecticCycleData } from './SymplecticSemisimpleCycles.js';
 import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 
 function normalizedParameter(parameter: SymplecticRankTwoParameter): SymplecticRankTwoParameter {
@@ -96,6 +97,13 @@ export function symplecticExpressionData(
   const frame = symplecticFrame(group, extra.coset);
   if (parameter.stratum === 'regular-cycles') {
     return regularSymplecticCycleData(
+      { group, frame, torus: subspets(input, [], word), ...extra },
+      parameter,
+      maximumTerms,
+    );
+  }
+  if (parameter.stratum === 'semisimple-cycles') {
+    return semisimpleSymplecticCycleData(
       { group, frame, torus: subspets(input, [], word), ...extra },
       parameter,
       maximumTerms,

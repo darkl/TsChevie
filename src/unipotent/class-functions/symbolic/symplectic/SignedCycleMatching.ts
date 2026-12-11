@@ -83,6 +83,19 @@ export function torusSignedCycles(
   return Object.freeze(result);
 }
 
+/** Frobenius phases and reciprocal orientations of one primitive non-self-dual orbit. */
+export function reciprocalCyclePhases(
+  cycle: SymplecticRegularCycle,
+  mu: SymbolicElement,
+): readonly SymbolicElement[] {
+  const values: SymbolicElement[] = [];
+  for (let power = 0; power < cycle.length; power++) {
+    const value = symbolicFrobenius(cycle.element, power);
+    values.push(value, elementProduct([mu, elementPower(value, -1)]));
+  }
+  return Object.freeze(values);
+}
+
 function signature(cycles: readonly { readonly length: number; readonly sign: 1 | -1 }[]): string {
   return cycles
     .map((cycle) => `${cycle.sign}:${cycle.length}`)
@@ -108,14 +121,7 @@ export function regularSignedCycleMatches(
   if (signature(cycles) !== signature(torus)) {
     return Object.freeze([]);
   }
-  const variants = cycles.map((cycle) => {
-    const values: SymbolicElement[] = [];
-    for (let power = 0; power < cycle.length; power++) {
-      const value = symbolicFrobenius(cycle.element, power);
-      values.push(value, elementProduct([mu, elementPower(value, -1)]));
-    }
-    return values;
-  });
+  const variants = cycles.map((cycle) => reciprocalCyclePhases(cycle, mu));
   const result: (readonly SymbolicElement[])[] = [];
   const seen = new Set<string>();
   const used = new Set<number>();

@@ -169,6 +169,8 @@ export type {
   SymplecticExpressionParameter,
   SymplecticRegularCycle,
   SymplecticRegularCycleParameter,
+  SymplecticSemisimpleCycle,
+  SymplecticSemisimpleCycleParameter,
   SymbolicUnipotentClass,
   SymbolicCentralizerUnipotentClass,
   SelfDualDeligneLusztigExpression,

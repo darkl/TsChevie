@@ -197,7 +197,7 @@ export function repeatedArguments(
     const a: EigenvalueExpression = { kind: 'eigenvalue', name: cycle.name, degree };
     const result: EigenvalueExpression[] = [];
     for (let power = 0; power < cycle.length; power++) {
-      let value = a;
+      let value: EigenvalueExpression = a;
       if (power !== 0) {
         value = { kind: 'frobenius', value: a, power };
       }

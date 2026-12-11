@@ -101,10 +101,32 @@ export interface SymplecticRegularCycleParameter {
   readonly multiplier?: SymbolicElement;
 }
 
-/** Supported symplectic classes, including arbitrary-rank regular signed cycles. */
+/** A primitive non-self-dual reciprocal orbit, repeated with a positive multiplicity. */
+export interface SymplecticSemisimpleCycle extends SymplecticRegularCycle {
+  /** Number of copies of every eigenvalue in this orbit; length*multiplicity contributes to rank. */
+  readonly multiplicity: number;
+}
+
+/**
+ * Semisimple classes with GL or unitary connected-centralizer blocks in split Sp/GSp.
+ * Equal Frobenius/reciprocal orbits are merged, adding their multiplicities.
+ * The element domains and separate class conditions certify primitive, disjoint,
+ * non-self-dual orbits. Unipotence in the centralizer is the identity.
+ */
+export interface SymplecticSemisimpleCycleParameter {
+  readonly kind: 'symplectic';
+  readonly stratum: 'semisimple-cycles';
+  /** Sum(length*multiplicity) is half the defining dimension. */
+  readonly cycles: readonly SymplecticSemisimpleCycle[];
+  /** Omission means one; GSp accepts a base-field variable and Sp requires one. */
+  readonly multiplier?: SymbolicElement;
+}
+
+/** Supported symplectic classes, including arbitrary-rank reciprocal eigenvalue cycles. */
 export type SymplecticExpressionParameter =
   | SymplecticRankTwoParameter
-  | SymplecticRegularCycleParameter;
+  | SymplecticRegularCycleParameter
+  | SymplecticSemisimpleCycleParameter;
 
 /** C2 strata with their established theta charts and local-system selections. */
 export type SymplecticRankTwoParameter =

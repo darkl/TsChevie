@@ -1,4 +1,5 @@
 import * as api from 'tschevie';
+import { verifyRepeatedCycleFixtures } from '../../test/fixtures/verify-deligne-lusztig-repeated-cycles.ts';
 import { verifySymplecticSymbolicFixtures } from '../../test/fixtures/verify-deligne-lusztig-symplectic.ts';
 import { verifyQuadraticStratumFixtures } from '../../test/fixtures/verify-deligne-lusztig-quadratic-strata.ts';
 import { verifyScalarSymbolicFixtures } from '../../test/fixtures/verify-deligne-lusztig-scalar.ts';
@@ -39,4 +40,8 @@ console.log(
 );
 console.log(
   `Installed rank-general signed-cycle formulas passed: ${JSON.stringify(verifySignedCycleFixtures(api))}`,
+);
+
+console.log(
+  `Installed repeated non-self-dual cycle formulas passed: ${verifyRepeatedCycleFixtures(api)}`,
 );
