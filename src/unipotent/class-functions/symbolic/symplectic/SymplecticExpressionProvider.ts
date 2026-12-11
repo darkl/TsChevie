@@ -34,6 +34,14 @@ function normalizedParameter(
     ]);
     return Object.freeze({ ...parameter, ...extra, eigenvalues });
   }
+  if (parameter.stratum === 'fixed-norm') {
+    return Object.freeze({
+      ...parameter,
+      ...extra,
+      element: immutableElement(parameter.element),
+      fixed: immutableElement(parameter.fixed),
+    });
+  }
   if (
     'relation' in parameter &&
     parameter.relation === 'scalar' &&

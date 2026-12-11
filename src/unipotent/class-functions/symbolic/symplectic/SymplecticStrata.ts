@@ -75,6 +75,58 @@ function regularPairConditions(
 
 type CentralizerStratum = Pick<SymplecticStratum, 'conditions' | 'centralizerRank' | 'normalize'>;
 
+/** Reduce a self-dual eigenvalue b under b^2=mu, also allowing b=+/-1. */
+function selfDualNormalizer(
+  element: SymbolicElement,
+  mu: SymbolicElement,
+  substitutions: readonly SymbolicSubstitution[] = [],
+): SymbolicElementNormalizer {
+  if (element.expression.kind === 'constant') {
+    if (mu.expression.kind === 'constant' && mu.expression.value !== 1) {
+      throw new RangeError('A constant scalar requires multiplier one');
+    }
+    return symbolicSubstitutionNormalizer([
+      { value: mu.expression, equals: expressionPower(element.expression, 2) },
+    ]);
+  }
+  return symbolicPowerRelationNormalizer(element.expression, 2, mu.expression, substitutions);
+}
+
+/** A fixed symplectic plane contributes one A1 factor, with its actual torus action. */
+function fixedNormStratum(
+  parameter: Extract<SymplecticExpressionParameter, { readonly stratum: 'fixed-norm' }>,
+  mu: SymbolicElement,
+): CentralizerStratum {
+  const a = parameter.element;
+  const b = parameter.fixed;
+  if (a.field.degree !== 2 || expressionKey(elementNorm(a)) !== expressionKey(mu.expression)) {
+    throw new RangeError('The nonfixed pair requires a prescribed quadratic norm N_(2/1)(a)=mu');
+  }
+  if (b.field.degree !== 1) {
+    throw new RangeError('The fixed eigenvalue must belong to the base field F_q');
+  }
+  if (
+    'unipotentClass' in parameter ||
+    (parameter.unipotent !== undefined &&
+      parameter.unipotent !== 'identity' &&
+      parameter.unipotent !== 'regular')
+  ) {
+    throw new RangeError('The fixed/norm stratum selects identity or regular unipotence');
+  }
+  return {
+    centralizerRank: 1,
+    conditions: [
+      Object.freeze({
+        kind: 'equal',
+        left: expressionPower(b.expression, 2),
+        right: mu.expression,
+      }),
+      different(expressionPower(a.expression, 2), mu.expression),
+    ],
+    normalize: selfDualNormalizer(b, mu),
+  };
+}
+
 /**
  * The intermediate norm gives F^2(a)=mu/a. A proper orbit therefore has
  * a^2=mu and lies in F_(q^2). Its scalar and odd outside-field branches
@@ -170,19 +222,10 @@ function scalarStratum(
       throw new RangeError('Scalar unipotent classes select characteristic 0 (odd) or 2');
     }
   }
-  let normalize: SymbolicElementNormalizer;
-  if (a.expression.kind === 'constant') {
-    if (mu.expression.kind === 'constant' && mu.expression.value !== 1) {
-      throw new RangeError('A constant scalar requires multiplier one');
-    }
-    normalize = symbolicSubstitutionNormalizer([{ value: mu.expression, equals: square }]);
-  } else {
-    normalize = symbolicPowerRelationNormalizer(a.expression, 2, mu.expression, substitutions);
-  }
   return {
     conditions,
     centralizerRank: 2,
-    normalize,
+    normalize: selfDualNormalizer(a, mu, substitutions),
   };
 }
 
@@ -303,6 +346,13 @@ export function symplecticStratum(
     initial = [a, b];
     elements = [a, b, mu];
     conditions = regularPairConditions(parameter, mu);
+  } else if (parameter.stratum === 'fixed-norm') {
+    const data = fixedNormStratum(parameter, mu);
+    initial = [parameter.element, parameter.fixed];
+    elements = [parameter.element, parameter.fixed, mu];
+    conditions = data.conditions;
+    centralizerRank = data.centralizerRank;
+    normalize = data.normalize;
   } else if (parameter.stratum === 'quartic') {
     const a = parameter.element;
     const data = quarticStratum(parameter, mu);

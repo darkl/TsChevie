@@ -65,6 +65,19 @@ export type SymplecticExpressionParameter =
       /** Each representative lies in F_(q^2) with prescribed N_(2/1)=multiplier. */
       readonly stratum: 'regular-norm';
     })
+  | {
+      readonly kind: 'symplectic';
+      /** One self-dual base-field eigenvalue and one nonfixed quadratic norm pair. */
+      readonly stratum: 'fixed-norm';
+      /** Nonzero a in F_(q^2), with prescribed N_(2/1)(a)=multiplier. */
+      readonly element: SymbolicElement;
+      /** Base-field variable or constant b; conditions impose b^2=multiplier and a^2!=multiplier. */
+      readonly fixed: SymbolicElement;
+      /** Omission means one, as required in Sp4. */
+      readonly multiplier?: SymbolicElement;
+      /** Identity or regular unipotence in the rank-one connected-centralizer factor. */
+      readonly unipotent?: 'identity' | 'regular';
+    }
   | (SymplecticQuadraticParameter & {
       /**
        * Field-degree-one inputs select the base-field A1 stratum automatically.

@@ -134,7 +134,7 @@ it('validates the class before evaluating theta, even when its torus intersectio
             fieldSize: 3,
             eigenvalues: { a: new api.Rational(1, 8), b, mu: new api.Rational(1, 2) },
           }),
-        ).toThrow(/regularity/);
+        ).toThrow(/equality/);
       }
     }
     expect(spy).not.toHaveBeenCalled();
@@ -164,11 +164,14 @@ it('requires the prescribed norm, a base-field fixed element, and a valid unipot
     { unipotentClass: { label: '2', characteristic: 0 } },
   ]) {
     expect((): void => {
-      Reflect.apply(api.deligneLusztigExpression, undefined, [
+      const result: unknown = Reflect.apply(api.deligneLusztigExpression, undefined, [
         G,
         c.word,
         { ...parameter, ...extra },
       ]);
+      if (result !== undefined) {
+        throw new Error('An invalid unipotent selector was accepted');
+      }
     }).toThrow(/identity or regular/);
   }
 });

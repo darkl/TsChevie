@@ -141,7 +141,7 @@ export function verifyFixedNormSpecialization(api: PublicAPI, c: FixedNormCase, 
   ];
   const conductor = q * q - 1;
   for (const character of characters) {
-    const result = expression.specialize({ fieldSize: q, eigenvalues: values, character });
+    const result = expression.specialize({ fieldSize: q, eigenvalues: { a, b, mu }, character });
     const expected = points.map((point) => {
       let phase = new api.Rational(0);
       for (const [index, value] of point.entries()) {
@@ -151,7 +151,10 @@ export function verifyFixedNormSpecialization(api: PublicAPI, c: FixedNormCase, 
       assert.equal(exponent.denominator, 1n);
       return {
         coefficient,
-        theta: api.CyclotomicNumber.rootOfUnity(conductor, exponent.numerator),
+        theta: api.CyclotomicNumber.rootOfUnity(
+          conductor,
+          Number(exponent.numerator % BigInt(conductor)),
+        ),
       };
     });
     const terms = (items: Readonly<typeof expected>): readonly string[] =>
