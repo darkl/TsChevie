@@ -157,7 +157,7 @@ Source and installed-package tests compare every connected key, orbit member
 and exact order. They preserve original semisimple/connected datum identities
 and verify that all rational labels occur once after fusion. The public
 [API guide](mixed-classes.md) records the certification boundary and the
-explicit SO₈ multiple-rational-label action gap.
+orthogonal multiple-rational-label certificates described below.
 
 ## Rational torus intersections
 
@@ -4245,10 +4245,10 @@ add exact original Green coefficients, row/column labels and component indices;
 the aggregated expression agrees with their exact cyclotomic values.
 
 The initial baseline had sixteen intended missing-adapter failures and one
-passing gap characterization. The latter records the separate SO₅ mixed-class
-fusion gate on multiple connected SO₄ rational labels. The new adapter selects
-one connected label and preserves every transport without claiming a full
-fusion catalog. Ordinary and installed tests require no Julia process.
+passing gap characterization. That baseline recorded the separate SO₅
+mixed-class fusion gate on multiple connected SO₄ rational labels. The adapter
+selects one connected label and preserves every transport. The orthogonal
+component certificate below now closes that particular catalog gap. Ordinary and installed tests require no Julia process.
 
 An additional red regression wraps the nonsplit connected datum in a one-factor
 explicit product while retaining the same W owner. The ordinary coset slot is
@@ -4256,3 +4256,35 @@ empty in this representation. The adapter now compares the actual exact
 pullback with qF; the wrong twist is rejected and the matching product wrapper
 agrees with the ordinary class record. This verifies full Frobenius ownership
 independently of the input representation.
+
+## Odd orthogonal rational component action
+
+`orthogonal-mixed-classes.ts` contains original exact coefficient fixtures.
+The class action follows the finite-field O-to-SO splitting criterion in
+[Gonshaw–Liebeck–O’Brien, Proposition 2.4(i)](https://www.math.auckland.ac.nz/~obrien/research/unipotent.pdf#page=6):
+only a very-even support has two SO orbits exchanged by a reflection. On an
+odd nondegenerate Jordan summand, −I is a rational determinant-minus-one
+centralizer element, so every rational odd-block label is fixed individually.
+
+SO₅ native coordinates `(1/2,1/2)` and ambient word `[0]` give signed one-cycles;
+word `[1]` gives the positive two-cycle. Their equal orders q²−1 do not identify
+their rational intersections. The signed torus misses the split four-space and
+meets the nonsplit label once, with two separate weight-one component transports.
+Each has identity Green coefficient q²+1; either connected regular label has
+coefficient one. The complete formal sums are `2(q²+1)θ(-1,-1)` and
+`2θ(-1,-1)`. The split fixture retains the unequal coefficients q+1 and 1−q.
+The eight cases at reference fields 3,5,9 compare every canonical polynomial
+coefficient, formal argument, point and transport before numeric specialization.
+
+Source and installed tests compare full component permutations and fusion
+members. Higher SO₁₂ supports exchange exactly the `222222`, `4422` and `66`
+very-even pairs. The SO₄×SO₄ case distinguishes one simultaneous component
+from independent quotients of the factors: 25 split labels give 17 mixed
+orbits, while nine nonsplit labels remain distinct. Reordered paired roots,
+class-only laziness and the uncertified diagonal-action boundary are checked.
+
+Before implementation the new tests had 31 intended failures at the missing
+rational component-action gates and one passing torus-intersection control.
+Fixtures use the established class/Green providers and mathematical proofs;
+normal tests neither regenerate fixtures nor start Julia. Embedded D₄ frames
+whose selected class basis is half-spin-oriented remain outside this certificate.

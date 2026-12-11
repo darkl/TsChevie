@@ -599,5 +599,10 @@ other fields requires its own branch and chart verification.
 | Path                        | Scope                                                                                                                           |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | Contribution expressions    | Existing rational matching certificate, exact connected label, integral ordinary Green polynomials, explicit formal theta chart |
-| Full mixed catalog for SO₅  | Requires a component action on the two connected regular SO₄ labels; the current catalog rejects that unverified fusion         |
+| Full mixed catalog for SO₅  | Four split and three nonsplit classes in odd characteristic; the two regular SO₄ rational labels stay distinct                  |
 | General eigenvalue families | Use the family-specific symbolic parameter API; this adapter retains a supplied discrete certificate                            |
+
+The [orthogonal mixed-class example](mixed-classes.md#odd-characteristic-orthogonal-components)
+uses the signed one-cycle torus on the nonsplit label: at t=(−1,−1) its two
+weight-one transports give `2(q²+1)θ(t)` at identity and `2θ(t)` at either
+regular rational label. This complements the unequal q+1 and 1−q split case.

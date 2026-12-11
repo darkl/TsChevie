@@ -75,6 +75,30 @@ export const reeFamilyFactories: ReadonlyMap<string, (frobenius: ReeFrobenius) =
 /** One selected family per immutable class record, shared by metadata, ICC and value boundaries. */
 export const providers = new WeakMap<UnipotentClasses, Family>();
 
+/**
+ * Request a pure family-certified forward action on field-aware rational labels.
+ * rootPermutation is the pullback on this datum's positive simple base.
+ * An explicit provider rule is required even for a root-fixing action: root
+ * permutations alone do not certify diagonal actions on rational classes.
+ */
+export function familyRationalClassPermutation(
+  uc: UnipotentClasses,
+  rootPermutation: readonly number[],
+  field: FiniteField,
+  ambient: RootDatum,
+): readonly number[] | undefined {
+  finiteField(field.q, uc.characteristic);
+  const rank = uc.group.semisimpleRank;
+  if (
+    rootPermutation.length !== rank ||
+    new Set(rootPermutation).size !== rank ||
+    rootPermutation.some((image) => !Number.isSafeInteger(image) || image < 0 || image >= rank)
+  ) {
+    throw new RangeError('A class action requires a permutation of the connected simple roots');
+  }
+  return providers.get(uc)!.rationalClassPermutation?.(rootPermutation, field, ambient);
+}
+
 /** Return pure family metadata, using the field-specific capability when implemented. */
 export function familyClassMetadata(
   uc: UnipotentClasses,

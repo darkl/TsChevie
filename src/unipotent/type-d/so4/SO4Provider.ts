@@ -1,6 +1,10 @@
 // Generalized Springer and ICC conventions follow MIT Chevie.jl Ucl.jl / weyld.jl.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import {
+  orthogonalClassPermutation,
+  ordinaryOrthogonalAmbient,
+} from '../OrthogonalClassActions.js';
 import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
 import { cartanmat } from '../../../coxeter/CartanFamilies.js';
@@ -109,6 +113,24 @@ class SplitSO4UnipotentFamily extends ClassicalUnipotentFamily {
   /** Rooted A1 Jordan tuples distinguish the two very-even supports without splitting the lattice. */
   get typeAClassParameters(): RootedTypeAClassParameters {
     return this.#rootedPartitions;
+  }
+
+  /** Orthogonal outer conjugation fixes each odd-block label and exchanges very-even supports. */
+  rationalClassPermutation(
+    rootPermutation: readonly number[],
+    field: FiniteField,
+    ambient: RootDatum,
+  ): readonly number[] | undefined {
+    this.validateField(field);
+    if (field.characteristic === 2 || !ordinaryOrthogonalAmbient(ambient)) {
+      return undefined;
+    }
+    return orthogonalClassPermutation(
+      rootPermutation,
+      [0, 1],
+      this.geometricClasses,
+      this.rationalClasses,
+    );
   }
 
   /**

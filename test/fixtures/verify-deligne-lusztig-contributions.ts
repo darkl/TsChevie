@@ -12,7 +12,7 @@ import {
 
 export type ContributionResult = DeligneLusztigContributionExpression;
 
-/** Build only root/class metadata; the full mixed catalog has an independent fusion gap. */
+/** Build the contribution input directly from root/class metadata, independently of fusion. */
 export function so5ContributionInput(api: FixtureAPI, fieldSize: number, rationalIndex: 0 | 1) {
   const group = api.rootdatum('so', 5);
   const s = api.ss(group, [new api.Rational(1, 2), new api.Rational(1, 2)]);

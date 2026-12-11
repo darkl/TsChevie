@@ -1003,3 +1003,12 @@ identity xⁿh(x+μ/x)=∏(x²−yᵢx+μ), trial polynomial factorization and f
 quadratic tests. These identities supply the exact test counts and coefficients.
 The existing attributed root-datum and exact-arithmetic code
 supplies lattice operations and specialization.
+
+The odd orthogonal rational component rule and its exact mixed-class fixtures
+are original MIT work based on
+[Gonshaw–Liebeck–O’Brien, Proposition 2.4(i)](https://www.math.auckland.ac.nz/~obrien/research/unipotent.pdf#page=6).
+The determinant argument uses an odd nondegenerate Jordan summand to fix
+individual rational labels, and exchanges the two very-even SO supports.
+The implementation reuses the existing attributed class and Green providers;
+no upstream character or class table is copied. Product composition applies
+one supplied component through the certified factor embeddings.

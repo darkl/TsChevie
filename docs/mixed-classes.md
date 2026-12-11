@@ -78,9 +78,9 @@ Connected choices of lifts act by inner automorphisms on C^F class labels.
 A trivial rational component group therefore retains every connected label,
 including distinct rational classes with the same partition.
 
-For a nontrivial action, the first implementation certifies rooted type-A
-Jordan tuples when each stable geometric support has exactly one rational
-class. `unipotentClasses.typeAClassParameters` records each partition with
+For a nontrivial action, family capabilities certify the full rational-label
+permutation. Rooted type-A Jordan tuples apply when each stable geometric
+support has exactly one rational class. `unipotentClasses.typeAClassParameters` records each partition with
 its actual simple-root indices in the connected datum. Character rows use
 pullback, so the left action transports a rooted factor by the inverse
 simple-root permutation. The complete tuple determines the image label.
@@ -107,15 +107,17 @@ Green, value and ICC capabilities to their certified providers.
 | Connected rational centralizers          | Reuse supported field-aware unipotent providers; GL, SL and unitary controls retain split/nonsplit Frobenius and central rational labels |
 | Disconnected torus centralizers          | PGL₂ split/nonsplit involutions and all three PGL₃ C₃ cocycles over F₄                                                                   |
 | Rooted type-A component action           | Two-, three- and four-block PGL centralizers through PGL₉, including exchanged blocks and C₃/C₄ fusion                                   |
-| Multiple rational classes on one support | Retained for a trivial rational component group; nontrivial actions require an additional certificate                                    |
+| Odd orthogonal component action          | SO fork involutions in odd characteristic; every odd-block rational label is fixed and very-even supports are exchanged                  |
+| Independent orthogonal factors           | Compose the same supplied component on the actual factors; split and nonsplit SO₄×SO₄ controls preserve simultaneous fusion              |
+| Multiple rational classes on one support | Retain all original indices; nonorthogonal diagonal actions require their own certificate                                                |
 | Other nontrivial component actions       | Explicit `RangeError` until a family supplies a verified rational-label action                                                           |
 | Rational p-components                    | Explicit `RangeError`; unipotents outside the connected component need their own construction                                            |
 
-In particular, projective and orthogonal components can act differently on
-rational labels of the same geometric class. The SO₈ point with coordinates
-(1/2,1/2,0,0) is an explicit unsupported regression: its two SO₄ factors
-have split rational labels whose action is not determined by their partitions.
-A failed certificate raises an error before returning a partial catalog.
+The SO₈ point with coordinates (1/2,1/2,0,0) has connected centralizer
+SO₄×SO₄. Its one outer component acts simultaneously on both factors: the
+25 split connected labels give 17 mixed classes, while the nine nonsplit labels
+remain distinct. Quotienting each factor independently would give the wrong
+fusion. A failed certificate raises an error before returning a partial catalog.
 
 The [oracle guide](oracles.md#mixed-jordan-classes) describes the independent
 finite-matrix and cyclic-normalizer fixtures. The [CHEVIE class-type guide](https://jmichel7.github.io/Chevie.jl/stable/ct/)
@@ -124,19 +126,78 @@ classes; the [unipotent guide](https://jmichel7.github.io/Chevie.jl/stable/ucl/)
 records geometric component and Springer conventions. This API classifies
 rational labels above a supplied semisimple class.
 
-## Connected labels and contribution expressions
+## Odd-characteristic orthogonal components
 
-The SO₅ involution with native torus coordinates `(1/2,1/2)` is a compact
-instance of the multiple-label gap. Its split connected SO₄ centralizer has
-labels `11,11`, `11,2`, `2,11`, `2,2(11)` and `2,2(2)`. The full constructor
-requires a certified component action on all five labels and currently raises
-`RangeError` at the two regular labels. The nonsplit connected form retains
-three labels and reaches the same gate. This is a class-fusion prerequisite,
-separate from the available root data, rational matching and Green tables.
+For an even-dimensional orthogonal space in odd characteristic, an odd Jordan
+block gives a rational nondegenerate odd-dimensional summand. Minus the identity
+on that summand centralizes the unipotent and has determinant −1. Multiplying
+an outer conjugator by it gives an SO-rational conjugator. Thus the component
+fixes each individual rational label, including the different quadratic-form
+labels on the same geometric support. For a very-even partition the two SO
+supports are exchanged. This is the finite-field splitting criterion in
+[Gonshaw–Liebeck–O’Brien, Proposition 2.4(i)](https://www.math.auckland.ac.nz/~obrien/research/unipotent.pdf#page=6).
 
-The [symbolic contribution adapter](symbolic-deligne-lusztig.md#component-transport-contribution-expressions)
-uses a supplied connected label and all certified torus transports directly.
-Its SO₅ fixtures keep the split and nonsplit rational labels distinct, and
-retain both connected regular labels without asserting their fusion. The full
-catalog gap remains covered by a regression until that component action is
-independently certified.
+The SO₅ involution with native coordinates `(1/2,1/2)` illustrates both effects.
+Its split connected SO₄ labels are `11,11`, `11,2`, `2,11`, `2,2(11)`, `2,2(2)`.
+The component exchanges `11,2` and `2,11`, while fixing both regular labels
+`2,2(11)` and `2,2(2)` separately. There are four split mixed classes and three
+nonsplit ones. The latter retain `11,11` and the same two regular suffixes.
+
+The ambient positive two-cycle, word `[1]`, and the signed one-cycles, word `[0]`,
+both have order q²−1. They meet different rational semisimple labels. The first
+meets the split four-space; its two transports give q+1 and 1−q on `2,11`.
+The signed torus meets the nonsplit four-space. Both transports give q²+1 at
+identity and one at either regular rational label. Exact polynomial sums are
+therefore `2(1−q²)θ(t)` and `2(q²+1)θ(t)` at identity in the two cases, and
+`2θ(t)` for the stated mixed/regular classes.
+
+```js
+import {
+  rootdatum,
+  Rational,
+  ss,
+  rationalSemisimpleClasses,
+  mixedClasses,
+  subspets,
+  semisimpleTorusIntersection,
+  symbolicConstant,
+  deligneLusztigContributionExpression,
+} from 'tschevie';
+
+const G = rootdatum('so', 5);
+const splitting = rationalSemisimpleClasses(G, ss(G, [new Rational(1, 2), new Rational(1, 2)]), 3);
+const nonsplit = mixedClasses(splitting, 1);
+const match = semisimpleTorusIntersection(splitting, subspets(G, [], [0]), 1);
+const formula = deligneLusztigContributionExpression(
+  match,
+  nonsplit.unipotentClasses,
+  '11,11',
+  match.points.map((point) => ({
+    point,
+    argument: [symbolicConstant(-1), symbolicConstant(-1)],
+  })),
+);
+console.log(mixedClasses(splitting, 0).classes.length, nonsplit.classes.length);
+console.log(formula.contributions.length, formula.terms[0].coefficient.toString());
+```
+
+```text
+4 3
+2 2q^2 + 2
+```
+
+The [symbolic adapter](symbolic-deligne-lusztig.md#component-transport-contribution-expressions)
+retains both individual transports and their exact coefficients. Its reference
+field selects the rational label and transport certificate; Green polynomials
+stay formal. The odd-block proof establishes these SO₅ formulas for every odd q.
+
+| Additional boundary                 | Status                                                                                                                              |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Higher ordinary SO                  | The same partition rule is verified on split/nonsplit SO₁₂ centralizers in SO₁₃; 57/51 connected labels give 54/51 mixed classes    |
+| Embedded triality-related D₄ frames | The SO₉ involution routes to a half-spin-oriented class basis; natural-vector component transport in that basis remains uncertified |
+| Other isogenies and actions         | Spin, half-spin and nonorthogonal diagonal actions require their own rational-label certificates                                    |
+
+The orthogonal capability requires a certified semisimple SO ambient vector
+lattice. This supplies rational isometries on the eigenspaces. General
+similitude and central-quotient component actions need their own certificate,
+even when their root permutations agree with an orthogonal one.

@@ -1,3 +1,4 @@
+import type { RootDatum } from '../rootdata/RootDatum.js';
 import type { CyclotomicLaurentPolynomial } from '../algebra/CyclotomicLaurentPolynomial.js';
 import type { ExactICCSeriesData, ICCSeriesData } from './green/ICCTypes.js';
 import { CyclotomicHalfPolynomial } from '../algebra/CyclotomicHalfPolynomial.js';
@@ -205,6 +206,18 @@ export interface UnipotentFamily<P = ValuePolynomial> {
   readonly classMetadata?: UnipotentClassMetadata;
   /** Field-aware class and Springer metadata preserving full geometric component indices and family-specific descent. */
   classMetadataAt?(field: FiniteField): UnipotentClassMetadata;
+  /**
+   * Forward rational-class permutation for a certified positive-base pullback.
+   * Indices are parallel to classMetadataAt(field).rationalClasses. Return
+   * undefined when the supplied root permutation has no certified class action.
+   * The original ambient datum certifies the kind of conjugation (isometry,
+   * for the ordinary SO rule). This pure operation retains all rational labels.
+   */
+  rationalClassPermutation?(
+    rootPermutation: readonly number[],
+    field: FiniteField,
+    ambient: RootDatum,
+  ): readonly number[] | undefined;
   /** Select table operations, optionally fixing a finite-field branch while keeping the polynomial variable formal. */
   valueProvider(field?: FiniteField): UnipotentValueProvider<P>;
   /** Ordinary Green row for a word in this datum’s simple roots; field selects the table branch. */

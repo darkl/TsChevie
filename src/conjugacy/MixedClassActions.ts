@@ -1,9 +1,11 @@
+import { equalMatrices, identity } from '../algebra/Matrix.js';
+import { finiteField } from '../unipotent/FiniteField.js';
+import { familyRationalClassPermutation } from '../unipotent/green/ClassProviders.js';
 import { inversePermutation } from '../coxeter/WeylEnumeration.js';
 import { rootRowPermutation } from '../rootdata/RootActions.js';
 import { descendComponents } from '../rootdata/semisimple/rational/ComponentDescent.js';
 import type { RationalSemisimpleClasses } from '../rootdata/semisimple/rational/RationalSemisimpleClasses.js';
 import type { RationalSemisimpleClass } from '../rootdata/semisimple/rational/RationalSemisimpleTypes.js';
-import type { SemisimpleComponent } from '../rootdata/semisimple/geometric/SemisimpleTypes.js';
 import type { TypeAClassParameter } from '../unipotent/UnipotentFamily.js';
 import type { UnipotentClasses } from '../unipotent/green/UnipotentClasses.js';
 import type { MixedComponentAction, MixedUnipotentClass } from './MixedClassTypes.js';
@@ -20,7 +22,7 @@ function parameterKey(parameters: readonly TypeAClassParameter[]): string {
 function rootedAction(
   uc: UnipotentClasses,
   rows: readonly MixedUnipotentClass[],
-  component: SemisimpleComponent,
+  rootAction: readonly number[],
 ): readonly number[] {
   const parameters = uc.typeAClassParameters;
   if (parameters === undefined) {
@@ -39,11 +41,6 @@ function rootedAction(
     bySupport.set(row.geometricIndex, row.index);
   }
 
-  const rootAction = rootRowPermutation(
-    uc.group.simpleroots,
-    component.matrix,
-    'A semisimple component must preserve the connected positive base',
-  );
   // Character rows use pullback: alpha_i*a=alpha_sigma(i). Under the left
   // action on classes, a rooted Jordan factor moves by sigma^-1. The complete
   // embedded tuple, rather than its flattened partition or name, identifies it.
@@ -90,12 +87,30 @@ export function mixedComponentActions(
     fixed.map((componentIndex) => {
       const representative = owner.centralizer.componentRepresentatives[componentIndex];
       let permutation: readonly number[];
-      if (fixed.length === 1 || rows.length <= 1) {
+      if (
+        fixed.length === 1 ||
+        rows.length <= 1 ||
+        equalMatrices(representative.matrix, identity(uc.group.rank))
+      ) {
         permutation = Object.freeze(rows.map((row) => row.index));
       } else {
-        permutation = rootedAction(uc, rows, representative);
+        const rootAction = rootRowPermutation(
+          uc.group.simpleroots,
+          representative.matrix,
+          'A semisimple component must preserve the connected positive base',
+        );
+        const field = finiteField(owner.fieldSize, uc.characteristic);
+        permutation =
+          familyRationalClassPermutation(uc, rootAction, field, owner.W) ??
+          rootedAction(uc, rows, rootAction);
       }
-      if (new Set(permutation).size !== rows.length) {
+      if (
+        permutation.length !== rows.length ||
+        new Set(permutation).size !== rows.length ||
+        permutation.some(
+          (image) => !Number.isSafeInteger(image) || image < 0 || image >= rows.length,
+        )
+      ) {
         throw new Error('A component action must permute all connected rational classes');
       }
       return Object.freeze({ componentIndex, representative, permutation });

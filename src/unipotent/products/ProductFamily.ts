@@ -19,6 +19,7 @@ import { familyClassMetadata, familyOrdinaryGreenRow } from '../green/ClassProvi
 import { exactICCSeriesData } from '../green/ICCTable.js';
 import type { ExactICCSeriesData, ICCSeriesData } from '../green/ICCTypes.js';
 import { unipotentClasses, type UnipotentClasses } from '../green/UnipotentClasses.js';
+import { productClassPermutation } from './ProductClassActions.js';
 import { productColumns } from './ProductColumns.js';
 import {
   productCartan,
@@ -413,6 +414,22 @@ export class ProductUnipotentFamily implements UnipotentFamily {
   /** Formal factorwise Springer and rational-class catalog, with immediate product closure covers. */
   get classMetadata(): UnipotentClassMetadata {
     return this.metadata();
+  }
+
+  /** Compose one root action through the actual independent-factor embeddings and rational columns. */
+  rationalClassPermutation(
+    rootPermutation: readonly number[],
+    field: FiniteField,
+    ambient: RootDatum,
+  ): readonly number[] | undefined {
+    return productClassPermutation(
+      this.factors,
+      this.decomposition,
+      this.degrees,
+      rootPermutation,
+      field,
+      ambient,
+    );
   }
 
   /** Select each factor's finite-field descent without computing any value matrix. */

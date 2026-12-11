@@ -39,8 +39,11 @@ export class MixedClasses {
    * Classify mixed classes above one rational semisimple class at the splitting's
    * field size. selected is its zero-based index (default 0) or its actual record.
    * A connected rational centralizer uses its supported unipotent class provider.
-   * Nontrivial component actions use complete rooted type-A tuples when each
-   * stable geometric support has one rational class; singleton lists are fixed.
+   * Nontrivial component actions use certified family rules on full rational
+   * labels. Ordinary odd SO fixes odd-block labels and exchanges very-even
+   * supports; independent factors compose the same actual component action.
+   * Rooted type-A tuples certify actions when each support has one rational
+   * label. Singleton lists are fixed.
    * Queries construct class metadata independently of Green and ICC tables.
    * @throws RangeError for an invalid selection, unavailable connected metadata,
    * p-torsion rational components, or an uncertified rational component action.

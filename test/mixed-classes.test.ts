@@ -115,16 +115,17 @@ describe('mixed classes in one rational semisimple centralizer', () => {
     ]);
   });
 
-  it('rejects unverified actions on multiple rational classes of one unipotent support', () => {
+  it('preserves rational component labels in the two SO4 factors of an SO8 involution', () => {
     const W = api.rootdatum('so', 8);
     const splitting = api.rationalSemisimpleClasses(
       W,
       api.ss(W, [new api.Rational(1, 2), new api.Rational(1, 2), 0, 0]),
       3,
     );
-    expect(() => api.mixedClasses(splitting, 0)).toThrow(
-      /rational unipotent.*action|component action.*certified/i,
-    );
+    const result = api.mixedClasses(splitting, 0);
+    expect(result.connectedClasses).toHaveLength(25);
+    expect(result.classes).toHaveLength(17);
+    expect(result.classes.filter((cl) => cl.members.length === 1)).toHaveLength(9);
   });
 
   it('constructs mixed labels without Green or ICC factors', () => {

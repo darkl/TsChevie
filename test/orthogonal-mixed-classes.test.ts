@@ -2,6 +2,8 @@ import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
 import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import * as icc from '../src/unipotent/green/ICCTable.js';
+import { familyRationalClassPermutation } from '../src/unipotent/green/ClassProviders.js';
+import { finiteField } from '../src/unipotent/FiniteField.js';
 import { orthogonalContributionFixtures } from './fixtures/orthogonal-mixed-classes.ts';
 import {
   orthogonalMixedInput,
@@ -106,4 +108,35 @@ it('enumerates orthogonal labels independently of Green and ICC factorization', 
     green.mockRestore();
     factors.mockRestore();
   }
+});
+
+it('keeps uncertified diagonal actions outside the orthogonal rule', () => {
+  const classes = api.unipotentClasses(api.rootdatum('sl', 2), 3);
+  expect(
+    familyRationalClassPermutation(classes, [0], finiteField(3, 3), api.rootdatum('pgl', 2)),
+  ).toBeUndefined();
+});
+
+it('keeps an uncertified embedded D4 half-spin-oriented frame explicit', () => {
+  const group = api.rootdatum('so', 9);
+  const splitting = api.rationalSemisimpleClasses(
+    group,
+    api.ss(
+      group,
+      Array.from({ length: 4 }, () => new api.Rational(1, 2)),
+    ),
+    3,
+  );
+  for (const selected of [0, 1]) {
+    expect(() => api.mixedClasses(splitting, selected)).toThrow(
+      /requires certified rooted class parameters/,
+    );
+  }
+});
+
+it('requires an orthogonal isometry certificate rather than guessing a similitude action', () => {
+  const classes = api.unipotentClasses(api.rootdatum('so', 4), 3);
+  expect(
+    familyRationalClassPermutation(classes, [1, 0], finiteField(3, 3), api.rootdatum('pgl', 4)),
+  ).toBeUndefined();
 });

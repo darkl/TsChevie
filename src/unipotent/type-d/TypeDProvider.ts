@@ -1,6 +1,7 @@
 // Type D data follow MIT Chevie.jl Symbols.jl, Families.jl and tbl/weyld.jl.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import { orthogonalClassPermutation, ordinaryOrthogonalAmbient } from './OrthogonalClassActions.js';
 import { classicalICCSeries, signedICCCharacters } from '../classical/springer/ClassicalICC.js';
 import { splitDICCCharacters, twistedDICCCharacters } from './TypeDConventions.js';
 import type { ICCSeriesData } from '../green/ICCTypes.js';
@@ -160,6 +161,40 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
 
 /** Ordinary field metadata is available for split D and odd-characteristic order-two D. */
 class FieldAwareTypeDUnipotentFamily extends TypeDUnipotentFamily {
+  readonly #orthogonalFork: readonly [number, number] | undefined;
+
+  /** Retain the natural SO fork in this paired-root frame for rational outer actions. */
+  constructor(group: RootDatum, characteristic: number, coset?: RootDatumCoset) {
+    super(group, characteristic, coset);
+    if (isSpecialOrthogonal(group)) {
+      const roots = group.components[0].indices;
+      this.#orthogonalFork = Object.freeze([roots[0], roots[1]]);
+    }
+  }
+
+  /** Certify ordinary SO outer actions without constructing any Green or ICC factor. */
+  rationalClassPermutation(
+    rootPermutation: readonly number[],
+    field: FiniteField,
+    ambient: RootDatum,
+  ): readonly number[] | undefined {
+    const columns = this.ordinaryClassMetadataAt(field).rationalClasses;
+    if (
+      this.#orthogonalFork === undefined ||
+      field.characteristic === 2 ||
+      columns === undefined ||
+      !ordinaryOrthogonalAmbient(ambient)
+    ) {
+      return undefined;
+    }
+    return orthogonalClassPermutation(
+      rootPermutation,
+      this.#orthogonalFork,
+      this.geometricClasses,
+      columns,
+    );
+  }
+
   /**
    * Return the immutable ordinary correspondence at a compatible prime-power field.
    * Geometric classes and component-character indices retain their formal ordering.

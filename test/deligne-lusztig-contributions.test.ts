@@ -39,7 +39,7 @@ it('constructs SO5 contributions without evaluating a Green polynomial at the re
   }
 });
 
-it('keeps distinct connected regular-pair labels without claiming their component fusion', () => {
+it('keeps distinct connected regular-pair labels after orthogonal component descent', () => {
   const { intersection, uc } = so5ContributionInput(api, 3, 0);
   const points = intersection.points.map((point) => ({
     point,

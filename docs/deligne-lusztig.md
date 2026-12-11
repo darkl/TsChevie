@@ -465,3 +465,9 @@ label, independently of full mixed-class fusion. Raw component transports
 remain visible beside the pointwise polynomial sum. Native SO₅ controls give
 `2θ(-1)` on the regular/identity A₁ pair and `2(1-q²)θ(-1)` at identity;
 the nonsplit four-space class exists and misses the positive two-cycle torus.
+
+The full SO₅ mixed catalog is also available in odd characteristic. Its signed
+one-cycle torus meets the nonsplit four-space label, giving `2(q²+1)θ(t)` at
+identity and `2θ(t)` on either regular rational label. The two tori have the
+same order q²−1; their intersections retain the different rational labels.
+See the [orthogonal component rule](mixed-classes.md#odd-characteristic-orthogonal-components).

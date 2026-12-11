@@ -1,6 +1,10 @@
 // Springer and ICC conventions follow MIT Chevie.jl Ucl.jl and weyl2d.jl.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
+import {
+  orthogonalClassPermutation,
+  ordinaryOrthogonalAmbient,
+} from '../OrthogonalClassActions.js';
 import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
 import { cartanmat } from '../../../coxeter/CartanFamilies.js';
@@ -109,6 +113,28 @@ class TwistedD2UnipotentFamily extends ClassicalUnipotentFamily {
           ),
         ),
       ),
+    );
+  }
+
+  /** Orthogonal outer conjugation fixes each odd-block label and exchanges very-even supports. */
+  rationalClassPermutation(
+    rootPermutation: readonly number[],
+    field: FiniteField,
+    ambient: RootDatum,
+  ): readonly number[] | undefined {
+    this.validateField(field);
+    if (
+      this.#datum.form !== 'so' ||
+      field.characteristic === 2 ||
+      !ordinaryOrthogonalAmbient(ambient)
+    ) {
+      return undefined;
+    }
+    return orthogonalClassPermutation(
+      rootPermutation,
+      [0, 1],
+      this.geometricClasses,
+      this.rationalClasses,
     );
   }
 

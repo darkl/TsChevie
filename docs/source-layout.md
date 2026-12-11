@@ -326,4 +326,14 @@ ordinary Green rows and every weight-one component transport between the
 numeric mixed-value evaluator and `symbolic/ContributionExpression.ts`. The
 symbolic adapter retains raw transports and adds Green polynomials only at an
 owned torus point. Full component fusion stays in `conjugacy/MixedClassActions.ts`;
-its multiple-rational-label gate is independent of this contribution operation.
+its rational-label action is independent of this contribution operation.
+`type-d/OrthogonalClassActions.ts` fixes odd-block SO labels and exchanges
+very-even supports. The SO providers expose this pure capability through
+`ClassProviders.ts`. `products/ProductClassActions.ts` composes one action
+through independent embeddings and the shared product-column ordering,
+retaining the simultaneous action across factors.
+
+The orthogonal capability requires a certified semisimple SO ambient vector
+lattice. This supplies rational isometries on the eigenspaces. General
+similitude and central-quotient component actions need their own certificate,
+even when their root permutations agree with an orthogonal one.
