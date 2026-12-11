@@ -114,7 +114,7 @@ function fixedPairStratum(
  * Form the q-free class conditions and starting point of a supported C2 stratum.
  * In the outside-field square-multiplier stratum, odd characteristic implies
  * F(a)=-a and N(a)=-mu; these class equalities are retained for specialization.
- * No generator or concrete field is chosen to normalize the formal Weyl orbit.
+ * Formal Weyl-orbit normalization uses only the recorded class relations.
  */
 export function symplecticStratum(
   parameter: SymplecticRankTwoParameter,

@@ -266,7 +266,10 @@ factors xⁿh(x+μ/x) and never imports production matching.
 `SymbolicRelations.ts` reduces monomials under separately declared class
 equalities. Its `symplectic/` group separates integral defining-weight
 certification, constrained torus charts, class strata and the C₂ provider.
-Torus coordinates share the signed-cycle rule: positive length d gives field
+`SymplecticStrata.ts` assembles the starting torus point and class metadata;
+`SymplecticClassRelations.ts` owns quadratic/quartic/scalar class equations and
+monomial normalization. `SymplecticCharts.ts` shares the field/norm constructor
+between established rank-two charts and regular signed cycles. Positive length d gives field
 degree d; negative length d gives degree 2d and norm target d. The two negative
 one-cycles retain their common multiplier. Exact empty Weyl intersections bypass
 Green lookup while retaining all class conditions for specialization.
@@ -289,10 +292,6 @@ the existing signed root-line cycles determine its anisotropic rank-one return.
 Coupled SO₄ centralizers expose ordinary-row classification
 in their existing family provider, keeping public value dispatch polymorphic.
 
-`SymplecticStrata.ts` assembles the starting torus point and class metadata;
-`SymplecticClassRelations.ts` owns quadratic/quartic/scalar class equations and
-monomial normalization. `SymplecticCharts.ts` supplies the common signed-cycle
-field/norm constructor for both established rank-two charts and regular cycles.
 The [symbolic workflow guide](symbolic-deligne-lusztig.md) and
 [rank-two chart reference](symbolic-symplectic.md) document those coordinate
 conventions separately from finite-field evaluation.

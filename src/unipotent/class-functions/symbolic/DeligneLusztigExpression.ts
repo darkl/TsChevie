@@ -195,7 +195,7 @@ export function deligneLusztigExpression(
 ): SelfDualDeligneLusztigExpression;
 
 /**
- * Construct a q-free Sp_(2n)/GSp_(2n) formula from constrained eigenvalues.
+ * Construct a symbolic Sp_(2n)/GSp_(2n) formula from constrained eigenvalues.
  * regular-cycles supports arbitrary rank: positive length-d cycles lie in
  * F_(q^d); negative cycles retain N_(2d/d)=mu. Equal signed class/torus types
  * give coefficient-one Weyl sums, and distinct types give empty intersections.
@@ -209,7 +209,9 @@ export function deligneLusztigExpression(
  * Field and norm declarations stay in elements; class equations, regularity
  * and characteristic assumptions stay in conditions. specialize validates
  * both before evaluating any term, including an empty intersection.
- * maximumTerms defaults to 100,000 and bounds distinct returned torus points.
+ * maximumTerms defaults to 100,000. Regular cycles bound distinct returned
+ * matches; named rank-two strata bound the geometric Weyl orbit before
+ * imposing the rational torus equations.
  * @throws RangeError for unsupported lattices, nonzero Green combinations or strata,
  * or an exceeded orbit bound.
  * @example

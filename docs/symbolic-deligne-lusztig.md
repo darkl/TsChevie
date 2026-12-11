@@ -122,8 +122,8 @@ expression's `conditions` array.
 `symbolicFrobenius(a)` uses those assumptions. For a quadratic element with
 `N(a)=μ`, it returns the formal expression μ/a, retaining the norm constraint;
 for norm one it returns a⁻¹. Field membership gives F²(a)=a. A free quadratic
-variable retains F(a) as a `frobenius` node. None of these operations selects q
-or a finite-field generator.
+variable retains F(a) as a `frobenius` node. These operations act on formal
+records before a field size or finite-field generator is chosen.
 
 ```js
 import {

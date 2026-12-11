@@ -54,7 +54,7 @@ export function selfDualNormalizer(
 /**
  * The intermediate norm gives F^2(a)=mu/a. A proper orbit therefore has
  * a^2=mu and lies in F_(q^2). Its scalar and odd outside-field branches
- * retain explicit class equations, rather than changing the element's field.
+ * retain explicit class equations and the original containing field.
  */
 export function quarticStratum(
   parameter: Extract<SymplecticRankTwoParameter, { readonly stratum: 'quartic' }>,
