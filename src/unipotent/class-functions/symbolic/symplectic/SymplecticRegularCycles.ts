@@ -74,7 +74,7 @@ function normalizedCycles(
     throw new RangeError('Regular signed cycles must fill the defining rank');
   }
   let total = 0;
-  const cycles = parameter.cycles.map((cycle) => {
+  const cycles = parameter.cycles.map((cycle: SymplecticRegularCycle) => {
     if (
       !Number.isSafeInteger(cycle.length) ||
       cycle.length < 1 ||
