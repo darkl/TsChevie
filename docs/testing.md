@@ -54,6 +54,10 @@ specialize an exact value in the original projective lattice. The shared
 also compare exact q-free count terms, retain availability conditions beside
 the formula, and distinguish an absent scalar stratum from a valid torus miss.
 They run through the packed browser entry points and fast Vitest suite.
+Field-condition acceptance also checks the scalar-order-three PGL₃/PGU₃
+congruences, using the count's typed `divisibilitySign` before q is selected.
+Committed Green fixtures pin the Sp₄ odd/characteristic-two coefficients;
+tests distinguish those branches, absent families, torus misses and theta cancellation.
 The TypeScript torus/character acceptance checks select GL₆ and GL₉ cyclic
 tori, compare exact residue moduli and Green coefficients, and inspect
 Frobenius and norm nodes. They run in Vitest and the installed symbolic

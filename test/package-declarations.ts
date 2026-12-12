@@ -1113,3 +1113,14 @@ const gspArgumentExponents: readonly bigint[] = gspFiniteCharacters.argumentExpo
 const gspAmbientCharacter: readonly bigint[] = gspFiniteCharacters.ambientCharacter([1n, 0n]);
 // @ts-expect-error Coupled determinant-kernel charts need a separate basis certificate.
 gspCharacterAPI.torusCharacterPresentation(coupledUnitaryCyclic);
+
+const scalarThreeProfile = {
+  primary: Array.from({ length: 3 }, () => ({ degree: 1, partition: [1] })),
+  scalarOrder: 3,
+};
+const symbolicFieldCount: import('tschevie/unipotent').ProjectiveLinearCount =
+  projectiveLinearClassTypes(rootdatum('pgl', 3)).classInfo(scalarThreeProfile).classMultiplicity;
+const fieldDivisibilitySign: 1 | -1 = symbolicFieldCount.divisibilitySign;
+const fieldConditionOrders: readonly number[] = symbolicFieldCount.terms.map((term) => term.order);
+// @ts-expect-error The exposed condition sign is exactly +1 or -1.
+const unsupportedFieldSign: 2 = symbolicFieldCount.divisibilitySign;

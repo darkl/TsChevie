@@ -39,8 +39,9 @@ expose the same selection workflow:
 - `entry.classMultiplicity` is the exact q-free class count. The family is
   available precisely when this count is positive at a prime power q.
 
-For PGL, a count term of order r is active when r divides q−1; for PGU,
-when r divides q+1. Sum the active rational polynomials before testing
+Each count exposes `divisibilitySign`: +1 in PGL and −1 in PGU.
+A term of order r is active when r divides q−`divisibilitySign`.
+Sum the active rational polynomials before testing
 positivity. Primary orbit capacity alone can hold while the requested
 scalar stratum is empty. These count conditions stay separate from the
 eigenvalue conditions in `formula.conditions` and the Green sum in
@@ -118,6 +119,96 @@ specialize to zero while `classExists(q)` remains true. A nonempty sum
 can also cancel after choosing theta, as in the
 [full-unitary example](#full-unitary-torus-sums). Retain the selected
 profile and its count condition alongside either kind of zero.
+
+### Congruences, characteristics and zero values
+
+Read `classMultiplicity.divisibilitySign` together with each term's `order`
+to inspect a congruence before choosing q. In the scalar-order-three stratum
+below, the sole active polynomial is exactly one: the PGL₃ family exists when
+q ≡ 1 mod 3, while the PGU₃ family exists when q ≡ 2 mod 3. The formulas
+are constructed before any field-size check.
+
+```ts
+import { rootdatum, projectiveLinearClassTypes, projectiveUnitaryClassTypes } from 'tschevie';
+
+const profile = {
+  primary: Array.from({ length: 3 }, () => ({ degree: 1, partition: [1] })),
+  scalarOrder: 3,
+};
+const choices = [
+  { name: 'PGL3', catalog: projectiveLinearClassTypes(rootdatum('pgl', 3)), word: [] },
+  { name: 'PGU3', catalog: projectiveUnitaryClassTypes(rootdatum('psu', 3)), word: [0, 1, 0] },
+];
+for (const { name, catalog, word } of choices) {
+  const entry = catalog.classInfo(profile);
+  const formula = catalog.expression(word, entry.profile);
+  const count = entry.classMultiplicity;
+  const sign: 1 | -1 = count.divisibilitySign;
+  const modulus = count.terms[0].order;
+  const residue = ((sign % modulus) + modulus) % modulus;
+  console.log(name, modulus, residue, formula.terms.length);
+  console.log(entry.classExists(2), entry.classExists(4));
+}
+```
+
+```text
+PGL3 3 1 6
+false true
+PGU3 3 2 6
+true false
+```
+
+These are conditions on the selected rational scalar stratum. The same typed
+count representation also includes congruence corrections in SL and SU counts.
+For general profiles, sum every active term and use `classExists(q)` for the
+complete availability test, including small-field orbit capacities.
+
+Characteristic-dependent Green branches already carry typed predicates in
+`formula.conditions`. For example, the Sp₄ two-cycle torus gives coefficients
+1+q on the odd-characteristic label `22(11)` and 1+q² on the characteristic-two
+label `(22)`. Their Jordan partition is (2,2), with the rational/refinement
+labels selected in their respective characteristic branches:
+
+```ts
+import { rootdatum, deligneLusztigExpression, symbolicElement } from 'tschevie';
+
+const labels = [
+  { label: '22(11)', characteristic: 0 },
+  { label: '(22)', characteristic: 2 },
+] as const;
+for (const unipotentClass of labels) {
+  const formula = deligneLusztigExpression(rootdatum('sp', 4), [0, 1, 0], {
+    kind: 'symplectic',
+    stratum: 'quadratic',
+    relation: 'scalar',
+    element: symbolicElement('a', { fieldDegree: 1 }),
+    unipotentClass,
+  });
+  const guard = formula.conditions.find((condition) => 'prime' in condition);
+  if (guard !== undefined) {
+    console.log(
+      unipotentClass.label,
+      guard.kind,
+      guard.prime,
+      formula.terms[0].coefficient.coefficients,
+    );
+  }
+}
+```
+
+```text
+22(11) characteristic-not 2 [ 1n, 1n ]
+(22) characteristic-is 2 [ 1n, 0n, 1n ]
+```
+
+Use the count predicate for family availability and the characteristic guard
+for the selected class/Green branch. A valid class can still have an empty
+torus intersection, or a nonempty sum can cancel under theta. For the existing
+PGL₂ family above at q=5, the split-torus sum has two terms and value 2 for
+trivial theta, but value zero for the exponent-one character at the reciprocal
+marked ratios i and i⁻¹.
+The class remains available in both evaluations. Specialization validates
+field, norm and characteristic guards before evaluating even an empty sum.
 
 ## Select a torus and character parameters
 

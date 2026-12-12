@@ -20,3 +20,18 @@ for (const degree of [2, 3]) {
 verifyTorusCharacterCoordinates(api);
 verifyTorusCharacterSpecialization(api);
 console.log('Installed typed torus/character selection and exact term inspection passed');
+
+import {
+  verifyCongruenceSpecialization,
+  verifyCharacteristicSpecialization,
+  verifyExistingZeroValue,
+} from '../../test/fixtures/verify-symbolic-field-conditions.ts';
+
+for (const unitary of [false, true]) {
+  verifyCongruenceSpecialization(api, unitary);
+}
+verifyCharacteristicSpecialization(api);
+verifyExistingZeroValue(api);
+console.log(
+  'Installed symbolic congruences, characteristic branches and zero-value distinctions passed',
+);

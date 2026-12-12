@@ -393,7 +393,9 @@ validation, matching and specialization by responsibility.
 - `SpecialLinearClassCatalog.ts` and `SpecialUnitaryClassCatalog.ts` share
   regular semisimple profiles and lattice transport in `DeterminantOneDomain.ts`.
   `DeterminantCounts.ts` averages determinant characters over the cyclic
-  groups of orders q−1 and q+1. `symbolic/PrimarySpectrum.ts` records exact
+  groups of orders q−1 and q+1. Counts expose the evaluator's `divisibilitySign`
+  alongside each term's order so consumers can inspect the same congruence
+  predicate before choosing q. `symbolic/PrimarySpectrum.ts` records exact
   periods, disjointness and the determinant equation. The all-class
   scopes share `DeterminantOneJordanCatalog.ts` for relative labels and
   `DeterminantJordanCounts.ts` for the splitting index, class sizes and

@@ -79,7 +79,7 @@ false true
 
 Each coefficient multiplies θ at the point in `term.theta.argument`.
 The family first exists at q = 3. [Specialize a unitary formula](docs/symbolic-deligne-lusztig.md#full-unitary-torus-sums)
-or [select a class family before q](docs/symbolic-deligne-lusztig.md#select-a-class-family-before-q).
+or [inspect symbolic class and field conditions](docs/symbolic-deligne-lusztig.md#congruences-characteristics-and-zero-values).
 
 - [Select a torus and formal character parameters](docs/symbolic-deligne-lusztig.md#select-a-torus-and-character-parameters)
   for full GL, U, split Sp or GSp, and inspect exact relations, polynomial coefficients and theta argument trees.

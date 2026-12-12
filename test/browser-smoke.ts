@@ -516,5 +516,28 @@ export function checkClassFamilySelection(): readonly string[] {
     }
     checks.push(input.name);
   }
+  const scalarThree = {
+    primary: Array.from({ length: 3 }, () => ({ degree: 1, partition: [1] })),
+    scalarOrder: 3,
+  };
+  const linearCount = projectiveLinearClassTypes(rootdatum('pgl', 3)).classInfo(
+    scalarThree,
+  ).classMultiplicity;
+  const unitaryCount = projectiveUnitaryClassTypes(rootdatum('psu', 3)).classInfo(
+    scalarThree,
+  ).classMultiplicity;
+  if (
+    linearCount.divisibilitySign !== 1 ||
+    unitaryCount.divisibilitySign !== -1 ||
+    linearCount.terms.length !== 1 ||
+    unitaryCount.terms.length !== 1 ||
+    linearCount.terms[0].order !== 3 ||
+    unitaryCount.terms[0].order !== 3 ||
+    linearCount.terms[0].polynomial.numerator.coefficient(0) !== 1n ||
+    unitaryCount.terms[0].polynomial.numerator.coefficient(0) !== 1n
+  ) {
+    throw new Error('Typed q-free scalar congruence conditions');
+  }
+  checks.push('q-free linear/unitary divisibility conditions');
   return Object.freeze(checks);
 }
