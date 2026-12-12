@@ -88,7 +88,8 @@ Use the [family map](#supplied-classes-and-class-catalogs) for constructors and
 scopes. Focused routes cover [full GL](#select-a-torus-and-character-parameters),
 [full U](#full-unitary-torus-sums), [SL/SU](#determinant-one-class-formulas),
 [PGL](#projective-linear-torus-sums), [PGU](#projective-unitary-torus-sums),
-[Sp/GSp](#q-free-symplectic-primary-catalogs) and
+[Sp/GSp](#q-free-symplectic-primary-catalogs),
+[PGSp regular class metadata](projective-symplectic-classes.md) and
 [SO](#even-orthogonal-jordan-families). To evaluate an individual class after
 choosing its field, use the [exact mixed-class evaluator](deligne-lusztig.md#exact-values-on-a-rational-mixed-class).
 
@@ -1711,6 +1712,11 @@ their repeated Jordan sizes are already structured arrays. Its availability
 condition is positivity of the exact count q(q−1)²/2. These records choose
 neither q nor concrete eigenvalues, and reading them builds no Green/value
 tables. A consumer can use them as input to its own presentation.
+
+`projectiveSymplecticClassTypes` supplies the [regular PGSp catalog](projective-symplectic-classes.md)
+from the adjoint PSp root datum. It retains both odd-characteristic multiplier
+square classes and the common scalar stabilizer. Its `lift` metadata refers
+explicitly to the covering GSp group.
 
 GSp counts refer to **one fixed multiplier**. The default characteristic
 branch is odd (`characteristic: 0`), with a formal square multiplier; select

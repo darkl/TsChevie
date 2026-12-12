@@ -3,6 +3,10 @@ import * as api from '../src/index.js';
 import * as field from '../src/unipotent/FiniteField.js';
 import { multiply, integerInverse, transpose } from '../src/algebra/Matrix.js';
 import { fixedTorusLattice } from '../src/rootdata/semisimple/tori/RationalTorusPoints.js';
+import {
+  verifyProjectiveSymplecticCounts,
+  verifyProjectiveSymplecticRepresentatives,
+} from './fixtures/verify-projective-symplectic-catalog.ts';
 import { polynomialProjectiveSymplecticCounts } from './fixtures/SymplecticPolynomialOracle.ts';
 
 for (const q of [2, 3, 5, 7]) {
@@ -319,4 +323,26 @@ it('checks a held-out rank-six polynomial inventory with the first odd-divisor i
     expect(info.classMultiplicity.evaluate(3).toBigInt(), key).toBe(expected.get(key)?.count ?? 0n);
   }
   expect(catalog.classCount(3)).toBe([...expected.values()].reduce((sum, c) => sum + c.count, 0n));
+});
+
+it('runs the shared installed-API count and independent small-group controls', () => {
+  verifyProjectiveSymplecticCounts(api);
+});
+
+it('runs the shared installed-API rational-label and common-scalar controls', () => {
+  verifyProjectiveSymplecticRepresentatives(api);
+});
+
+it('keeps numerical inventory and total-count construction independent of lazy lift records', () => {
+  const spy = vi.spyOn(api.SymplecticClassCatalog.prototype, 'classInfo').mockImplementation(() => {
+    throw new Error('A lift record was requested');
+  });
+  try {
+    const catalog = api.projectiveSymplecticClassTypes(api.rootdatum('psp', 6));
+    expect(catalog.classCount(3)).toBe(14n);
+    expect(catalog.classCountFormula.evaluate(3).toBigInt()).toBe(14n);
+    expect(spy).not.toHaveBeenCalled();
+  } finally {
+    spy.mockRestore();
+  }
 });

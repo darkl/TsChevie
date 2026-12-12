@@ -211,3 +211,48 @@ export function checkMixedClassMetadata(): readonly string[] {
   );
   return Object.freeze(checks);
 }
+
+/** Select an adjoint symplectic family before q, then retain its exact rational Frobenius label. */
+export function checkProjectiveSymplecticSelection(): readonly string[] {
+  const catalog = library.projectiveSymplecticClassTypes(rootdatum('psp', 6));
+  const info = catalog.classInfo({
+    primary: [
+      { degree: 2, sign: 1 },
+      { degree: 1, sign: -1 },
+    ],
+    multiplierSquareClass: 'square',
+    scalarOrder: 2,
+  });
+  if (
+    info.classMultiplicity.branches.length !== 2 ||
+    !info.classMultiplicity.branches.every((branch) => branch.modulus === 4) ||
+    'fieldSize' in info ||
+    !info.classExists(3) ||
+    info.classExists(5) ||
+    info.lift.parameter.cycles[0].length !== 1 ||
+    info.lift.parameter.cycles[0].sign !== -1
+  ) {
+    throw new Error('Q-free PGSp profile and congruence conditions');
+  }
+  const value = info.rationalRepresentative({
+    fieldSize: 3,
+    eigenvalues: {
+      mu: new library.Rational(0),
+      x1: new library.Rational(1, 4),
+      x2: new library.Rational(1, 8),
+    },
+  });
+  const even = library.projectiveSymplecticClassTypes(rootdatum('psp', 4), { characteristic: 2 });
+  if (
+    value.element.W !== catalog.group ||
+    value.scalarStabilizer.rationalOrder !== 2 ||
+    value.centralizerOrder !== 64n ||
+    !value.element.pow(3).act(value.frobeniusWord).equals(value.element) ||
+    even.classCount(2) !== 1n
+  ) {
+    throw new Error('Original-lattice PGSp rational label and exact component centralizer');
+  }
+  return Object.freeze([
+    'PGSp q-free regular classes, simultaneous scalar strata and rational Frobenius',
+  ]);
+}

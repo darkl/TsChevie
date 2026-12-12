@@ -699,3 +699,17 @@ factors, and all split/twisted torus rows at ranks four/five check the shared
 transport rule. Metadata tests block Green factorization. Both installed-fixture
 schedules replay the new contribution and table checks in the existing mixed
 batch; packed-browser smoke adds the embedded D₄ case without Node polyfills.
+
+## Adjoint symplectic regular class catalogs
+
+`test/projective-symplectic-class-types.test.ts` compares the rank-general
+catalog with independently enumerated monic squarefree trace polynomials and
+all nonzero multipliers at small primes. The oracle takes actual scalar orbits
+of (mu,h) and counts stabilizers jointly, retaining the multiplier with weight
+two. Exact count-branch coefficients, full centralizer orders, PGSp₂/PGL₂
+agreement, S₄/S₆ regular-element masses, common scalar covariance, frame
+transport and lazy counting have separate controls. The existing installed
+symplectic batch replays the new public API; the native browser inspects its
+q-free conditions and a marked mixed signed-cycle family. No Julia process is
+started. The [catalog guide](projective-symplectic-classes.md) gives the exact
+fixed-primary derivation and verified scope.

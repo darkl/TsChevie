@@ -51,7 +51,7 @@ export interface ProjectiveSymplecticRepresentative {
   readonly connectedCentralizer: RootDatumSubcoset;
   /** Scalar components must preserve both the spectrum and the multiplier. */
   readonly scalarStabilizer: ProjectiveScalarStabilizer;
-  /** Full rational class key, including the multiplier's weight-two covariance under scalars. */
+  /** Rational class key within one catalog, including the multiplier's weight-two scalar covariance. */
   readonly rationalKey: string;
   readonly centralizerOrder: bigint;
   readonly classSize: bigint;
@@ -72,6 +72,7 @@ export interface ProjectiveSymplecticClassInfo {
   readonly connectedOrderPolynomial: LaurentPolynomial;
   /** Full projective rational centralizer, including scalar components once. */
   readonly centralizerOrder: LaurentPolynomial;
+  /** Size of one class, integral whenever the family is realizable. */
   readonly classSize: RationalLaurentPolynomial;
   /** Test availability independently of torus intersection or character values. @throws RangeError for an incompatible field. */
   classExists(fieldSize: number | bigint): boolean;

@@ -11,7 +11,10 @@ import {
 import { signedRootFrame } from '../../../classical/characters/SignedWords.js';
 import type { ProjectiveSymplecticFrame } from './ProjectiveSymplecticTypes.js';
 
-/** Certify the adjoint C root basis, retaining a reordered or integrally transported paired frame. */
+/**
+ * Certify the adjoint C root basis, retaining a reordered or integrally transported paired frame.
+ * @throws RangeError for a different family, isogeny or Frobenius action.
+ */
 export function projectiveSymplecticFrame(
   input: RootDatum | RootDatumCoset,
 ): ProjectiveSymplecticFrame & { readonly coset: RootDatumCoset } {

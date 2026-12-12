@@ -1201,3 +1201,32 @@ for (const formula of projectiveCharacterFormulas) {
   // @ts-expect-error Projective charts retain coupled relations rather than independent cyclic residues.
   projectiveCharacterAPI.cyclicTorusCharacterParameters(formula);
 }
+
+const pgspAPI = await import('tschevie/unipotent');
+const pgspCatalog: import('tschevie').ProjectiveSymplecticClassCatalog =
+  pgspAPI.projectiveSymplecticClassTypes(rootdatum('psp', 6));
+const pgspProfile: import('tschevie').ProjectiveSymplecticClassProfile = {
+  primary: [
+    { degree: 2, sign: 1 },
+    { degree: 1, sign: -1 },
+  ],
+  multiplierSquareClass: 'square',
+  scalarOrder: 2,
+};
+const pgspInfo: import('tschevie/unipotent').ProjectiveSymplecticClassInfo =
+  pgspCatalog.classInfo(pgspProfile);
+const pgspCount: import('tschevie').ProjectiveSymplecticCount = pgspInfo.classMultiplicity;
+const pgspBranches: readonly import('tschevie').ProjectiveSymplecticCountBranch[] =
+  pgspCount.branches;
+const pgspLift: import('tschevie').SymplecticSemisimpleCycleParameter = pgspInfo.lift.parameter;
+const pgspOptions: import('tschevie').ProjectiveSymplecticSpecialization = {
+  fieldSize: 3,
+  eigenvalues: { mu: new Rational(0), x1: new Rational(1, 4), x2: new Rational(1, 8) },
+};
+const pgspRepresentative: import('tschevie').ProjectiveSymplecticRepresentative =
+  pgspInfo.rationalRepresentative(pgspOptions);
+const pgspEmbedding: Matrix = pgspCatalog.coveringWeights;
+// @ts-expect-error The scalar stabilizer preserves the multiplier, so its order is 1 or 2.
+pgspCatalog.classInfo({ ...pgspProfile, scalarOrder: 4 });
+// @ts-expect-error The class-side catalog keeps its covering GSp parameter explicit.
+pgspAPI.deligneLusztigExpression(pgspCatalog.group, [], pgspInfo);

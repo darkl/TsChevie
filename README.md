@@ -54,7 +54,8 @@ label its unipotent characters, with degrees expressed in the field size q.
 
 ## From a class profile to a character formula
 
-A class catalog describes profiles and symbolic existence conditions.
+A class catalog describes profiles and symbolic existence conditions, including
+[regular adjoint symplectic classes](docs/projective-symplectic-classes.md).
 The [class-to-formula workflow](docs/symbolic-deligne-lusztig.md#choose-a-class-and-torus)
 shows how supported entries become exact sums, including [SL and SU](docs/symbolic-deligne-lusztig.md#determinant-one-class-formulas).
 

@@ -1,4 +1,8 @@
-import { checkClassFamilySelection, checkMixedClassMetadata } from './browser/ClassSelection.ts';
+import {
+  checkClassFamilySelection,
+  checkMixedClassMetadata,
+  checkProjectiveSymplecticSelection,
+} from './browser/ClassSelection.ts';
 import { checkSymbolicFieldBranches } from './browser/FieldConditions.ts';
 import {
   checkCharacterWorkflow,
@@ -404,6 +408,7 @@ export function runBrowserSmoke(): BrowserSmokeResult {
     'unitary odd/even cyclic moduli and inverse Frobenius arguments',
   );
   checks.push(...checkMixedClassMetadata());
+  checks.push(...checkProjectiveSymplecticSelection());
   checks.push(...checkClassFamilySelection());
   checks.push(...checkSymbolicFieldBranches());
   checks.push(...checkCharacterWorkflow());

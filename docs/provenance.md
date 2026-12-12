@@ -1050,3 +1050,12 @@ Chevie.jl half-spin fixtures at revision
 `a0a6890387c924be4e12cf6857c9ede87456be10`.
 Ordinary D row selection reuses the existing MIT signed-cycle conventions and
 shared Green factors. Routine tests require no Julia process.
+
+The regular PGSp class catalog is original MIT work using the existing GSp
+trace-primary classification and exact polynomial arithmetic. It quotients
+all multiplier classes by one rational scalar action, with exact
+trace-negation fixed-point counts and weight-two multiplier covariance.
+The [derivation](projective-symplectic-classes.md#exact-fixed-primary-calculation)
+records the Möbius and Burnside steps. Independent tests enumerate finite-field
+polynomials and scalar orbits; no external implementation or new reference
+worker output is copied.

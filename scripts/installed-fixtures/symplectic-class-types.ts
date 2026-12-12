@@ -18,3 +18,11 @@ import {
 verifyGSpMixedClassMetadata(api);
 verifyGLMixedClassMetadata(api);
 console.log('Installed q-free GSp and GL mixed-class metadata passed');
+
+import {
+  verifyProjectiveSymplecticCounts,
+  verifyProjectiveSymplecticRepresentatives,
+} from '../../test/fixtures/verify-projective-symplectic-catalog.ts';
+verifyProjectiveSymplecticCounts(api);
+verifyProjectiveSymplecticRepresentatives(api);
+console.log('Installed PGSp regular classes, exact scalar strata and rational centralizers passed');
