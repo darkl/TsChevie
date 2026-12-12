@@ -53,8 +53,13 @@ export function verifyProjectiveMixedFormula(api: FixtureAPI): void {
   };
   const f = catalog.expression([0], profile);
   const one: EigenvalueExpression = { kind: 'constant', value: 1 };
-  const a = variable('x1');
-  const b = variable('x2');
+  // Catalog order puts (1,1) before (2); x2 is the regular block.
+  assert.deepEqual(
+    f.parameter.primary.map((p) => p.partition),
+    [[1, 1], [2]],
+  );
+  const a = variable('x2');
+  const b = variable('x1');
   assert.equal(f.group, G);
   assert.equal(f.coset, catalog.coset);
   assert.equal(f.torus.parent, catalog.coset);

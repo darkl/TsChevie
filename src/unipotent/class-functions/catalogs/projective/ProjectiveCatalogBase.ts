@@ -22,6 +22,10 @@ import {
   projectiveRegularTotal,
   projectiveJordanTotal,
 } from './ScalarOrbitCounts.js';
+import {
+  projectiveTorusFormula,
+  type ProjectiveLinearExpression,
+} from './ProjectiveExpressions.js';
 import { projectiveFamily, type ProjectiveRecordContext } from './ProjectiveClassRecords.js';
 import type {
   ProjectiveLinearFamily,
@@ -115,6 +119,25 @@ export abstract class ProjectiveCatalogBase<
         yield this.record(Object.freeze({ primary, scalarOrder }));
       }
     }
+  }
+
+  /**
+   * Form the exact projective torus sum on this regular or mixed Jordan family.
+   * Theta exponents use the original X basis, so they are trivial on scalars in GL.
+   * Equal projected lift arguments combine their Green contributions once.
+   * @throws RangeError for invalid profiles, words or exceeded maximumTerms (default 100,000).
+   */
+  expression(
+    word: readonly number[],
+    profile: ProjectiveLinearClassProfile,
+    maximumTerms?: number,
+  ): ProjectiveLinearExpression<Info> {
+    return projectiveTorusFormula(
+      this.coset,
+      word,
+      this.record(this.normalize(profile)),
+      maximumTerms,
+    );
   }
 
   protected abstract record(profile: ProjectiveLinearClassProfile): Info;

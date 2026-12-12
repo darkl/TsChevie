@@ -107,7 +107,15 @@ export function projectiveSpectrum(
   if (stabilizer.rationalOrder !== parameter.scalarOrder) {
     throw new RangeError('The marked spectrum has a different rational scalar stabilizer order');
   }
-  return { fieldSize: q, phases, eigenvaluePhases, partitions, stabilizer, semisimpleStabilizer };
+  return {
+    fieldSize: q,
+    values,
+    phases,
+    eigenvaluePhases,
+    partitions,
+    stabilizer,
+    semisimpleStabilizer,
+  };
 }
 
 function compare(a: Rational, b: Rational): number {

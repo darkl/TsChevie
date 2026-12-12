@@ -1,3 +1,5 @@
+import type { ProjectiveLinearParameter } from '../catalogs/projective/ProjectiveLinearTypes.js';
+import type { ProjectiveDeligneLusztigExpression } from '../catalogs/projective/ProjectiveExpressions.js';
 import type { SpecialLinearParameter } from '../catalogs/SpecialLinearClassCatalog.js';
 import type { SpecialUnitaryParameter } from '../catalogs/SpecialUnitaryDomain.js';
 import type { UnitaryJordanParameter } from '../catalogs/UnitaryClassCatalog.js';
@@ -188,6 +190,24 @@ export function deligneLusztigExpression(
   parameter: readonly GeneralLinearEigenvalueType[],
   maximumTerms?: number,
 ): DeligneLusztigExpression;
+
+/**
+ * Compute a split PGL torus sum on a marked regular or mixed Jordan family.
+ * Arguments use the original adjoint character lattice. The common scalar
+ * quotient is applied once to GL lift matches, retaining all component weights.
+ * The rational scalar-stabilizer condition is checked even for an empty sum.
+ * @param input Split adjoint type-A datum or its identity Frobenius coset.
+ * @param word Zero-based Weyl word specifying the actual embedded torus.
+ * @param parameter Marks from projectiveLinearClassTypes, including their exact decorated scalar order.
+ * @param maximumTerms Bound on lifted GL matches; defaults to 100,000.
+ * @throws RangeError for incompatible lattices, malformed marks or exceeded point bounds.
+ */
+export function deligneLusztigExpression(
+  input: RootDatum | RootDatumCoset,
+  word: readonly number[],
+  parameter: ProjectiveLinearParameter,
+  maximumTerms?: number,
+): ProjectiveDeligneLusztigExpression;
 
 /**
  * Compute a uniform Deligne–Lusztig sum on the determinant kernel in split SL.

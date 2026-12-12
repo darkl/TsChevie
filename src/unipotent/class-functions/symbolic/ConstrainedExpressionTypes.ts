@@ -1,3 +1,4 @@
+import type { ProjectiveLinearParameter } from '../catalogs/projective/ProjectiveLinearTypes.js';
 import type { SpecialLinearParameter } from '../catalogs/SpecialLinearClassCatalog.js';
 import type { SpecialUnitaryParameter } from '../catalogs/SpecialUnitaryDomain.js';
 import type { UnitaryJordanParameter } from '../catalogs/UnitaryClassCatalog.js';
@@ -319,6 +320,7 @@ export type SymplecticRankTwoParameter =
   | { readonly kind: 'symplectic'; readonly stratum: 'mixed-involution' };
 
 export type ConstrainedParameter =
+  | ProjectiveLinearParameter
   | UnitaryJordanParameter
   | SpecialLinearParameter
   | SpecialUnitaryParameter
@@ -389,4 +391,7 @@ export interface SelfDualDeligneLusztigExpression extends ConstrainedDeligneLusz
 /** Pure provider output; the shared boundary adds exact specialization. */
 export type ConstrainedExpressionData<
   P extends ConstrainedParameter = SymplecticExpressionParameter,
-> = Omit<ConstrainedDeligneLusztigExpression<P>, 'specialize'>;
+> = Omit<ConstrainedDeligneLusztigExpression<P>, 'specialize'> & {
+  /** Optional provider operation for rational conditions beyond the shared field/norm validator. */
+  specialize?(options: DeligneLusztigExpressionSpecialization): SpecializedDeligneLusztigExpression;
+};

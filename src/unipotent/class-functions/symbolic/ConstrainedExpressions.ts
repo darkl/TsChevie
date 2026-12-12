@@ -1,3 +1,6 @@
+import { projectiveExpressionData } from './signed-cycles/ProjectiveCycles.js';
+import type { ProjectiveLinearParameter } from '../catalogs/projective/ProjectiveLinearTypes.js';
+import type { ProjectiveDeligneLusztigExpression } from '../catalogs/projective/ProjectiveExpressions.js';
 import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
 import { enumerationBudget } from '../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
@@ -33,6 +36,7 @@ type Providers = {
   ) => ConstrainedExpressionData<ParameterByFamily[K]>;
 };
 const providers: Providers = {
+  'projective-linear': projectiveExpressionData,
   unitary: unitaryExpressionData,
   'special-linear': specialLinearExpressionData,
   'special-unitary': specialUnitaryExpressionData,
@@ -41,7 +45,22 @@ const providers: Providers = {
   'even-orthogonal': evenOrthogonalExpressionData,
 };
 
+/** Retain rational scalar conditions and projective class identity through specialization. */
+export function constrainedExpression(
+  input: RootDatum | RootDatumCoset,
+  word: readonly number[],
+  parameter: ProjectiveLinearParameter,
+  maximumTerms: number,
+): ProjectiveDeligneLusztigExpression;
+
 /** Select one family provider and retain its exact parameter type through specialization. */
+export function constrainedExpression<K extends keyof ParameterByFamily>(
+  input: RootDatum | RootDatumCoset,
+  word: readonly number[],
+  parameter: ParameterByFamily[K] & { readonly kind: K },
+  maximumTerms: number,
+): ConstrainedDeligneLusztigExpression<ParameterByFamily[K]>;
+
 export function constrainedExpression<K extends keyof ParameterByFamily>(
   input: RootDatum | RootDatumCoset,
   word: readonly number[],
@@ -59,6 +78,9 @@ export function constrainedExpression<K extends keyof ParameterByFamily>(
     specialize(
       options: DeligneLusztigExpressionSpecialization,
     ): SpecializedDeligneLusztigExpression {
+      if (data.specialize !== undefined) {
+        return data.specialize(options);
+      }
       return specializeConstrainedExpression(data, options);
     },
   });

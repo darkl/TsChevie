@@ -121,6 +121,11 @@ export {
   ProjectiveLinearClassCatalog,
   projectiveLinearClassTypes,
 } from './class-functions/catalogs/projective/ProjectiveLinearCatalog.js';
+export type {
+  ProjectiveDeligneLusztigExpression,
+  ProjectiveLinearExpression,
+  SpecializedProjectiveExpression,
+} from './class-functions/catalogs/projective/ProjectiveExpressions.js';
 export { ProjectiveLinearJordanCatalog } from './class-functions/catalogs/projective/ProjectiveLinearJordanCatalog.js';
 export type {
   ProjectiveLinearJordanInfo,
