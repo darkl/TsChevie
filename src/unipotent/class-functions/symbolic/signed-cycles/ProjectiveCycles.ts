@@ -1,3 +1,4 @@
+import { projectedExpressionTerms } from './ProjectiveExpressionTerms.js';
 import {
   identity as identityMatrix,
   freezeMatrix,
@@ -6,7 +7,6 @@ import {
   type Matrix,
 } from '../../../../algebra/Matrix.js';
 import { lcm, safeNumber } from '../../../../algebra/Rational.js';
-import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import { subspets } from '../../../../rootdata/RootDatumSubcoset.js';
@@ -41,8 +41,6 @@ import {
   elementPower,
   immutableElement,
   elementRecord,
-  symbolicPointKey,
-  thetaExpression,
 } from '../SymbolicElementArithmetic.js';
 import { symbolicConstant, symbolicElement, symbolicFrobenius } from '../SymbolicElements.js';
 import { symbolicMatrixImage } from '../WeylExpressionOrbit.js';
@@ -61,11 +59,6 @@ import {
 } from './TypeAPrimaryMatching.js';
 import { signedBlockMatches } from './SignedBlockMatching.js';
 import type { SignedCycleMatch } from './SignedCycleData.js';
-
-interface Contribution {
-  readonly point: readonly SymbolicElement[];
-  readonly coefficient: LaurentPolynomial;
-}
 
 /**
  * Lift one fixed GL or U Jordan class, then project its matches to the
@@ -158,37 +151,27 @@ function projectiveData<P extends ProjectiveParameter>(
   } else {
     matches = signedBlockMatches(typeAMatchingBlocks(primary, step, orbits), cycles, maximumTerms);
   }
-  const contributions = new Map<string, Contribution>();
-  for (const term of matches) {
-    const natural = Array<SymbolicElement>(dimension);
-    for (const [i, cycle] of cycles.entries()) {
-      const seed = term.point[i];
-      for (const [j, position] of cycle.indices.entries()) {
-        // qF_T(t)=t: forward edges read the inverse primary step,
-        // q-power Frobenius in GL and x -> x^(-q) in U.
-        const power = (cycle.length - j) % cycle.length;
-        let phase = symbolicFrobenius(seed, power);
-        if (step === -1 && power % 2 !== 0) {
-          phase = elementPower(phase, -1);
+  const terms = projectedExpressionTerms(
+    matches.map((term) => {
+      const natural = Array<SymbolicElement>(dimension);
+      for (const [i, cycle] of cycles.entries()) {
+        const seed = term.point[i];
+        for (const [j, position] of cycle.indices.entries()) {
+          // qF_T(t)=t: forward edges read the inverse primary step,
+          // q-power Frobenius in GL and x -> x^(-q) in U.
+          const power = (cycle.length - j) % cycle.length;
+          let phase = symbolicFrobenius(seed, power);
+          if (step === -1 && power % 2 !== 0) {
+            phase = elementPower(phase, -1);
+          }
+          natural[position] = phase;
         }
-        natural[position] = phase;
       }
-    }
-    const last = elementPower(natural[dimension - 1], -1);
-    const ratios = natural.slice(0, -1).map((value) => elementProduct([value, last]));
-    const point = symbolicMatrixImage(inverse, ratios);
-    const key = symbolicPointKey(point);
-    const previous = contributions.get(key);
-    let coefficient = term.coefficient;
-    if (previous !== undefined) {
-      coefficient = previous.coefficient.add(coefficient);
-    }
-    contributions.set(key, { point, coefficient });
-  }
-  const terms = Object.freeze(
-    [...contributions.values()].map(({ point, coefficient }) =>
-      Object.freeze({ coefficient, theta: thetaExpression(point.map((p) => p.expression)) }),
-    ),
+      const last = elementPower(natural[dimension - 1], -1);
+      const ratios = natural.slice(0, -1).map((value) => elementProduct([value, last]));
+      const point = symbolicMatrixImage(inverse, ratios);
+      return { point, coefficient: term.coefficient };
+    }),
   );
   let degree = 1n;
   for (const cycle of cycles) {

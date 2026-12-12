@@ -12,7 +12,10 @@ import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import { ProjectiveSymplecticClassCatalog } from '../../catalogs/projective/ProjectiveSymplecticCatalog.js';
 import { projectiveSymplecticFrame } from '../../catalogs/projective/ProjectiveSymplecticFrame.js';
-import { projectiveSymplecticSpectrum } from '../../catalogs/projective/ProjectiveSymplecticSpectrum.js';
+import {
+  projectiveSymplecticSpectrum,
+  projectiveSymplecticConditions,
+} from '../../catalogs/projective/ProjectiveSymplecticSpectrum.js';
 import { projectiveRationalKey } from '../../catalogs/projective/ScalarStabilizer.js';
 import type {
   ProjectiveSymplecticExpression,
@@ -194,7 +197,7 @@ export function projectiveSymplecticExpressionData(
     torusConditions,
     parameter,
     elements: lifted.elements,
-    conditions: lifted.conditions,
+    conditions: projectiveSymplecticConditions(parameter),
     determinant: one,
     terms,
     classInfo,

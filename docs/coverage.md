@@ -315,8 +315,12 @@ multiplier square classes. Mixed centralizer orders use the common GSp
 similitude orbit once. Independent small-field checks include all S₄/S₆ classes,
 rank-one PGL₂ parity, rank-three class-size sums and a rank-four pair exchange
 broken by rational Witt labels. Marked adjoint Frobenius representatives belong
-to the regular scope; mixed records expose covering GSp parameters and exact
-projective counts and sizes. See the [catalog guide](projective-symplectic-classes.md).
+to the regular scope. Its `expression` method projects exact GSp regular matches
+into the original adjoint torus lattice, combining equal points once and retaining
+all component weights. Tests compare scalar-trivial GSp characters, nonsquare
+multipliers, stabilized lifts, return cycles and transported root frames. Mixed
+records expose covering GSp parameters and exact projective counts and sizes;
+mixed PGSp formulas remain a later adapter. See the [catalog guide](projective-symplectic-classes.md).
 
 `symplecticClassTypes` supplies a lazy q-free primary catalog for arbitrary-rank
 split Sp/GSp in characteristic two and odd characteristic, with exact

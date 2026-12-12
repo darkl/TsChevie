@@ -132,6 +132,77 @@ in the [Magma handbook](https://magma.maths.usyd.edu.au/magma/handbook/text/726)
 The scalar-orbit reduction and trace-negation formulas above are original
 mathematical derivations implemented with exact arithmetic.
 
+## Regular character formulas
+
+The regular catalog supplies `expression(word, profile)`. It returns exact
+Green coefficients and theta arguments in the original adjoint X basis. Each
+row of `coveringWeights` expresses that basis in natural GSp weights
+(λ₁,…,λₙ,μ). Its scalar weight is zero: a scalar c acts with weights one on
+each λ and two on μ. Thus an integral character in this chart already descends
+to PGSp; the multiplier is retained in the class parameters, rather than as an
+extra adjoint character coordinate.
+
+```ts
+import {
+  projectiveSymplecticClassTypes,
+  rootdatum,
+  Rational,
+  torusCharacterPresentation,
+} from 'tschevie';
+
+const catalog = projectiveSymplecticClassTypes(rootdatum('psp', 2));
+const formula = catalog.expression([], {
+  primary: [{ degree: 1, sign: 1 }],
+  multiplierSquareClass: 'nonsquare',
+  scalarOrder: 2,
+});
+console.log(formula.terms.length, formula.coordinateWeights);
+console.log(formula.terms.map((term) => term.coefficient.coefficients.map(String)));
+console.log(torusCharacterPresentation(formula).specialize(3).order);
+const result = formula.specialize({
+  fieldSize: 3,
+  eigenvalues: { mu: new Rational(1, 2), x1: 0 },
+  character: [1],
+});
+console.log(result.terms.length, result.value.toString());
+```
+
+```text
+2 [ [ 1 ] ]
+[ [ '1' ], [ '1' ] ]
+2n
+1 -2
+```
+
+Before specialization, the two arguments are λ²/μ and μ/λ², each with
+coefficient one. At μ=−1, λ=1 they give the same adjoint torus point −1, so
+the specialized result has one term with coefficient two. The original GSp
+character has exponents (2,−1) on (λ,μ) and gives the same value. Supplying those
+constant marks through `deligneLusztigExpression(G, word, parameter)` also gives
+one formal term with coefficient two, without choosing q.
+
+`formula.parameter` is a `ProjectiveSymplecticParameter`. A regular catalog
+record supplies default marks through `catalog.classInfo(profile).parameter`;
+pass them to the global constructor or replace its eigenvalue elements explicitly. It contains primitive
+signed cycles, the common multiplier, characteristic branch, multiplier square
+class and scalar order. The result retains `classInfo`, `scalarCondition` and
+`classExists(q)` separately from its terms. `conditions` exposes regularity and
+characteristic guards; `torusConditions` records the coupled qF equations on
+original-X chart placeholders. `torusCharacterPresentation(formula)` presents
+that exact lattice by qF−I, including nonsplit signed cycles.
+
+The provider reuses the regular GSp signed-cycle matcher, reconstructs the full
+half-spectrum with the inverse Frobenius along each torus edge, and projects
+through `coveringWeights`. Equal formal points receive the sum of their lift
+contributions. Specialization also combines points that become equal at the
+chosen marks, before applying theta; distinct points stay separate when their
+character values agree or cancel. The covering computation already provides
+the component weights. There is no additional scalar-orbit sum or averaging.
+
+This regular adapter works in arbitrary rank in either catalog characteristic
+branch, preserving reordered roots and integral basis changes. Mixed formulas
+remain a separate entry in the coverage table.
+
 ## Mixed Jordan profiles
 
 Select `{ scope: 'all' }` for arbitrary unipotent partitions in the GL and unitary
@@ -201,19 +272,20 @@ GSp parameter getters construct no Green or ICC factors.
 `lift.parameter` retains its covering GSp lattice, rational labels, eigenvalue
 relations and return fields. Its projective class metadata stays in the original
 `catalog.group`. This stage provides mixed class families and sizes; marked mixed
-projective representatives and direct PGSp symbolic character formulas remain in
+projective representatives and mixed PGSp symbolic character formulas remain in
 the coverage table below.
 
 ## Verified coverage
 
-| Operation                                                 | Coverage                                                                            |
-| --------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Regular semisimple and mixed PGSp catalogs                | Arbitrary rank, split adjoint lattice, odd characteristic and characteristic two    |
-| Scalar strata and full mixed centralizer orders           | Common scalar action preserving rational unipotent labels and partitions            |
-| Marked rational class and connected-centralizer Frobenius | Regular scope; exact phases, reordered roots and integral basis changes             |
-| Covering GSp metadata                                     | Existing primary parameters and rational self-dual label tuples through `info.lift` |
-| Marked mixed projective representatives                   | Future extension                                                                    |
-| Direct symbolic PGSp character formulas                   | Future formula adapter                                                              |
+| Operation                                                 | Coverage                                                                               |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Regular semisimple and mixed PGSp catalogs                | Arbitrary rank, split adjoint lattice, odd characteristic and characteristic two       |
+| Scalar strata and full mixed centralizer orders           | Common scalar action preserving rational unipotent labels and partitions               |
+| Marked rational class and connected-centralizer Frobenius | Regular scope; exact phases, reordered roots and integral basis changes                |
+| Covering GSp metadata                                     | Existing primary parameters and rational self-dual label tuples through `info.lift`    |
+| Marked mixed projective representatives                   | Future extension                                                                       |
+| Direct symbolic PGSp character formulas                   | Regular scope in arbitrary rank; exact adjoint theta arguments and GSp pullback parity |
+| Mixed PGSp character formulas                             | Future formula adapter                                                                 |
 
 Tests enumerate small-prime trace polynomials and all multipliers, then take
 actual common scalar orbits independently of production. Regular signed-type
@@ -223,4 +295,7 @@ centralizer multisets, class-size sums in ranks two and three, and independent
 colored trace orbits over F₃, F₅, F₇ and F₁₁ check mixed counts and sizes. The
 rank-four rational decoration control enumerates O₂ forms directly over F₃:
 the two Sp₄ centralizers have orders 108 and 216. Installed-package and native
-browser tests replay the public class-side workflow. Routine tests are Julia-free.
+browser tests replay the public class-side and regular formula workflows. Regular
+formula checks compare exact arguments and GSp scalar-trivial characters, including
+scalar-stabilized lifts, both odd multiplier branches, a noninvolutive return cycle
+and characteristic two. Routine tests are Julia-free.

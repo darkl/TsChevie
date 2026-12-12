@@ -297,3 +297,38 @@ export function checkProjectiveSymplecticJordanSelection(): readonly string[] {
   }
   return Object.freeze(['PGSp mixed Jordan labels, scalar obstruction and exact centralizers']);
 }
+
+/** Request a regular adjoint formula and inspect exact quotient-point coefficients in a browser. */
+export function checkProjectiveSymplecticFormula(): readonly string[] {
+  const catalog = library.projectiveSymplecticClassTypes(rootdatum('psp', 2));
+  const f = catalog.expression([], {
+    primary: [{ degree: 1, sign: 1 }],
+    multiplierSquareClass: 'nonsquare',
+    scalarOrder: 2,
+  });
+  const parameter: library.ProjectiveSymplecticParameter = {
+    ...f.parameter,
+    multiplier: library.symbolicConstant(-1),
+    cycles: [{ length: 1, sign: 1, element: library.symbolicConstant(1) }],
+  };
+  const marked = library.deligneLusztigExpression(catalog.coset, [], parameter);
+  const value = marked.specialize({ fieldSize: 3, eigenvalues: {}, character: [1] });
+  if (
+    f.terms.length !== 2 ||
+    marked.terms.length !== 1 ||
+    !marked.terms[0].coefficient.equals(2) ||
+    marked.terms[0].theta.argument[0].kind !== 'constant' ||
+    !value.value.equals(-2) ||
+    value.terms.length !== 1 ||
+    library.torusCharacterPresentation(marked).specialize(3).order !== 2n ||
+    marked.coveringWeights[0][0] !== 2 ||
+    marked.coveringWeights[0][1] !== -1 ||
+    marked.torus.parent !== catalog.coset ||
+    'fieldSize' in marked
+  ) {
+    throw new Error(
+      'Regular PGSp adjoint formula, scalar-trivial character and component coefficient',
+    );
+  }
+  return Object.freeze(['regular PGSp original-lattice formula and exact scalar-lift projection']);
+}

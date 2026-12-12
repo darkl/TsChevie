@@ -1068,3 +1068,11 @@ supply the mixed orders; the common multiplier index is applied once. The new
 independent regressions count two-dimensional quadratic isometries and decorated
 trace assignments directly, with full S₄/S₆ centralizer controls. No new upstream
 code or Julia-generated fixture is introduced by this scalar-orbit reduction.
+
+The regular PGSp formula adapter is original MIT work using the existing GSp
+signed-cycle matcher. Original-lattice pullback has scalar weights (1,…,1,2)
+and reconstructs the torus coordinates with the full return action. The shared
+projective aggregator adds covering contributions at equal projected points;
+no separate scalar-lift sum or stabilizer multiplier is introduced. Exact
+rank-one and rank-two formulas and scalar-trivial GSp comparisons verify the
+normalization. Mixed PGSp formulas remain a separate extension.

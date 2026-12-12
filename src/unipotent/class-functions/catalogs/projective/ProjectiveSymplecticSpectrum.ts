@@ -3,8 +3,23 @@ import { validatedEigenvalues } from '../../symbolic/ConstrainedSpecialization.j
 import { eigenvaluePhase } from '../../symbolic/EigenvalueSpecialization.js';
 import { nonSelfDualCycleConditions } from '../../symbolic/signed-cycles/SignedCycleData.js';
 import { scalarStabilizer } from './ScalarStabilizer.js';
+import type { SymbolicClassCondition } from '../../symbolic/SymbolicElementTypes.js';
 import type { ProjectiveSymplecticParameter } from './ProjectiveSymplecticExpressions.js';
 import type { ProjectiveSymplecticSpecialization } from './ProjectiveSymplecticTypes.js';
+
+/** Class conditions shared by marked representatives and q-free formula metadata. */
+export function projectiveSymplecticConditions(
+  parameter: ProjectiveSymplecticParameter,
+): readonly SymbolicClassCondition[] {
+  let kind: 'characteristic-not' | 'characteristic-is' = 'characteristic-not';
+  if (parameter.characteristic === 2) {
+    kind = 'characteristic-is';
+  }
+  return Object.freeze([
+    Object.freeze({ kind, prime: 2 }),
+    ...nonSelfDualCycleConditions(parameter.cycles, parameter.multiplier),
+  ]);
+}
 
 /** Share exact marked-lift validation between class representatives and symbolic formulas. */
 export function projectiveSymplecticSpectrum(
@@ -12,13 +27,9 @@ export function projectiveSymplecticSpectrum(
   options: ProjectiveSymplecticSpecialization,
 ) {
   const { multiplier: mu, cycles } = parameter;
-  let characteristicKind: 'characteristic-not' | 'characteristic-is' = 'characteristic-not';
-  if (parameter.characteristic === 2) {
-    characteristicKind = 'characteristic-is';
-  }
   const { q, values } = validatedEigenvalues(
     [mu, ...cycles.map((cycle) => cycle.element)],
-    [{ kind: characteristicKind, prime: 2 }, ...nonSelfDualCycleConditions(cycles, mu)],
+    projectiveSymplecticConditions(parameter),
     options,
   );
   const multiplier = eigenvaluePhase(mu.expression, q, values);

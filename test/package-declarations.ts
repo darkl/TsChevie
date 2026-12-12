@@ -1258,3 +1258,38 @@ const pgspAllDefaultOptions = new pgspAPI.ProjectiveSymplecticJordanCatalog(root
 pgspJordanCatalog.classInfo(pgspProfile);
 // @ts-expect-error The mixed catalog is class metadata, not a projective symbolic formula adapter.
 pgspAPI.deligneLusztigExpression(pgspJordanCatalog.group, [], pgspJordanInfo);
+
+const pgspFormula: import('tschevie').ProjectiveSymplecticExpression = pgspCatalog.expression(
+  [0, 2],
+  pgspProfile,
+);
+const pgspParameter: import('tschevie/unipotent').ProjectiveSymplecticParameter =
+  pgspInfo.parameter;
+const pgspDirectFormula: import('tschevie').ProjectiveSymplecticExpression =
+  pgspAPI.deligneLusztigExpression(pgspCatalog.group, [0, 2], pgspParameter);
+const pgspCharacterPresentation: import('tschevie').TorusCharacterPresentation =
+  pgspAPI.torusCharacterPresentation(pgspFormula);
+const pgspSpecializedFormula: import('tschevie').SpecializedProjectiveExpression =
+  pgspFormula.specialize({ ...pgspOptions, character: [1, 0, 0] });
+// @ts-expect-error The all-Jordan catalog keeps mixed formulas outside the regular provider.
+pgspJordanCatalog.expression([], pgspJordanProfile);
+// @ts-expect-error A projective regular parameter retains its multiplier square class.
+const missingPGSpBranch: import('tschevie').ProjectiveSymplecticParameter = {
+  kind: 'projective-symplectic',
+  cycles: [],
+  multiplier: pgspParameter.multiplier,
+  scalarOrder: 1,
+  characteristic: 0,
+};
+const mixedPGSpCycle: import('tschevie').ProjectiveSymplecticParameter = {
+  ...pgspParameter,
+  cycles: [
+    {
+      length: 1,
+      sign: 1,
+      element: pgspParameter.multiplier,
+      // @ts-expect-error Regular projective cycles have no unipotent partition selection.
+      unipotentPartition: [2],
+    },
+  ],
+};

@@ -16,7 +16,8 @@ browser through `tschevie` or `tschevie/unipotent`.
    word specifies w in the full Frobenius wF, in the caller's root frame.
 3. Build the formula from the same word and selected class. U, SL, SU, PGL,
    PGU and SO catalogs provide `expression(word, entry.profile)`. For Sp/GSp,
-   pass `entry.parameter` to `deligneLusztigExpression`.
+   pass `entry.parameter` to `deligneLusztigExpression`. The regular PGSp catalog
+   provides the same `expression` route in the original adjoint torus lattice.
 4. Select formal [character parameters](#select-a-torus-and-character-parameters),
    then inspect each `term.coefficient` and `term.theta.argument`. Keep the
    [class availability condition](#select-a-class-family-before-q) beside
@@ -89,14 +90,14 @@ scopes. Focused routes cover [full GL](#select-a-torus-and-character-parameters)
 [full U](#full-unitary-torus-sums), [SL/SU](#determinant-one-class-formulas),
 [PGL](#projective-linear-torus-sums), [PGU](#projective-unitary-torus-sums),
 [Sp/GSp](#q-free-symplectic-primary-catalogs),
-[PGSp regular class metadata](projective-symplectic-classes.md) and
+[regular PGSp formulas](projective-symplectic-classes.md#regular-character-formulas) and
 [SO](#even-orthogonal-jordan-families). To evaluate an individual class after
 choosing its field, use the [exact mixed-class evaluator](deligne-lusztig.md#exact-values-on-a-rational-mixed-class).
 
 ## Select a class family before q
 
 A catalog entry describes a rational class family with varying eigenvalues.
-Choose its primary profile and scalar stratum first. Both projective catalogs
+Choose its primary profile and scalar stratum first. The type-A projective catalogs
 expose the same selection workflow:
 
 - `entry.profile` is the normalized input to `catalog.expression(word, profile)`.
@@ -348,7 +349,7 @@ This parameter helper covers independent cyclic factors in full GL, U, split Sp
 and SO vector torus charts in arbitrary rank, including split and nonsplit even SO.
 For GSp, use the
 [full character presentation](#similitude-character-presentations) below.
-`torusCharacterPresentation` handles SL/SU determinant coupling, PGL/PGU scalar descent, and the shared GSp multiplier.
+`torusCharacterPresentation` handles SL/SU determinant coupling, PGL/PGU scalar descent, the original adjoint PGSp lattice, and the shared GSp multiplier.
 
 ### Unitary odd and even cycles
 
@@ -1716,7 +1717,11 @@ tables. A consumer can use them as input to its own presentation.
 `projectiveSymplecticClassTypes` supplies the [regular PGSp catalog](projective-symplectic-classes.md)
 from the adjoint PSp root datum. It retains both odd-characteristic multiplier
 square classes and the common scalar stabilizer. Its `lift` metadata refers
-explicitly to the covering GSp group.
+explicitly to the covering GSp group. In the regular scope, use
+`catalog.expression(word, profile)` for a formula in the original adjoint torus
+lattice. The [PGSp example](projective-symplectic-classes.md#regular-character-formulas)
+shows a nonsquare multiplier and a scalar-stabilized lift, where projected
+contributions combine without an extra scalar factor.
 
 GSp counts refer to **one fixed multiplier**. The default characteristic
 branch is odd (`characteristic: 0`), with a formal square multiplier; select

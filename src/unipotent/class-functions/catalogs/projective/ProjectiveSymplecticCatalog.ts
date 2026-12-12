@@ -134,6 +134,7 @@ export class ProjectiveSymplecticClassCatalog extends ProjectiveSymplecticDomain
     );
     const cover = this.liftCatalog(branch);
     let lift: SymplecticClassInfo | undefined;
+    let parameter: ProjectiveSymplecticParameter | undefined;
     let connected = ONE;
     for (const p of primary) {
       connected = connected.mul(q.pow(p.degree).sub(p.sign));
@@ -163,12 +164,15 @@ export class ProjectiveSymplecticClassCatalog extends ProjectiveSymplecticDomain
         return lift;
       },
       get parameter(): ProjectiveSymplecticParameter {
+        if (parameter !== undefined) {
+          return parameter;
+        }
         lift ??= cover.classInfo({ primary, selfDual: [] });
         const multiplier = lift.parameter.multiplier;
         if (multiplier === undefined) {
           throw new Error('A GSp class retains its multiplier');
         }
-        return Object.freeze({
+        parameter = Object.freeze({
           kind: 'projective-symplectic',
           cycles: Object.freeze(
             lift.parameter.cycles.map(({ length, sign, element }) =>
@@ -180,6 +184,7 @@ export class ProjectiveSymplecticClassCatalog extends ProjectiveSymplecticDomain
           scalarOrder,
           characteristic,
         });
+        return parameter;
       },
       connectedOrderPolynomial: connected,
       centralizerOrder: connected.mul(scalarOrder),
@@ -202,6 +207,9 @@ export class ProjectiveSymplecticClassCatalog extends ProjectiveSymplecticDomain
    * GSp matches project to distinct formal points; equal projected contributions
    * are added once. Class existence and rational scalar strata remain separate.
    * @throws RangeError for an invalid family, torus word or exceeded lifted point budget.
+   * @example
+   * const catalog = projectiveSymplecticClassTypes(rootdatum('psp',2));
+   * catalog.expression([],{primary:[{degree:1,sign:1}],multiplierSquareClass:'nonsquare',scalarOrder:2}).terms.length; // 2
    */
   expression(
     word: readonly number[],

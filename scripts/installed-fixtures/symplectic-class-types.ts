@@ -32,3 +32,9 @@ verifyProjectiveSymplecticJordan(api);
 console.log(
   'Installed PGSp mixed classes, rational decorations and full centralizer orders passed',
 );
+
+import { verifyProjectiveSymplecticExpressions } from '../../test/fixtures/verify-projective-symplectic-expressions.ts';
+verifyProjectiveSymplecticExpressions(api);
+console.log(
+  'Installed regular PGSp torus formulas, adjoint theta arguments and scalar-trivial GSp controls passed',
+);

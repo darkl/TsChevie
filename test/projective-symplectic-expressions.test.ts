@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { verifyProjectiveSymplecticExpressions } from './fixtures/verify-projective-symplectic-expressions.ts';
 import * as api from '../src/index.js';
 import { fixedTorusLattice } from '../src/rootdata/semisimple/tori/RationalTorusPoints.js';
 import { identity, integerInverse, multiply, transpose } from '../src/algebra/Matrix.js';
@@ -198,4 +199,195 @@ it('validates scalar and field branches even for a genuinely empty torus interse
     miss.specialize({ fieldSize: 3, eigenvalues: { mu: 0, x1: new api.Rational(1, 4) } }),
   ).toThrow();
   expect(() => miss.specialize({ fieldSize: 4, eigenvalues: { mu: 0, x1: 0 } })).toThrow();
+});
+
+it('preserves the root frame, integral basis and scalar covariance', () => {
+  const native = api.rootdatum('psp', 6);
+  const change = [
+      [1, 1, 0],
+      [0, 1, -1],
+      [0, 0, 1],
+    ],
+    order = [2, 0, 1];
+  const group = new api.RootDatum(
+    multiply(
+      order.map((i) => native.simpleroots[i]),
+      change,
+    ),
+    multiply(
+      order.map((i) => native.simplecoroots[i]),
+      transpose(integerInverse(change)),
+    ),
+  );
+  const coset = api.spets(group);
+  const profile = {
+    primary: [
+      { degree: 1, sign: -1 as const },
+      { degree: 2, sign: 1 as const },
+    ],
+    multiplierSquareClass: 'nonsquare' as const,
+    scalarOrder: 1 as const,
+  };
+  const a = api.projectiveSymplecticClassTypes(native).expression([0, 2], profile);
+  const b = api
+    .projectiveSymplecticClassTypes(coset)
+    .expression([order.indexOf(0), order.indexOf(2)], profile);
+  const mark = {
+    fieldSize: 5,
+    eigenvalues: {
+      mu: new api.Rational(1, 4),
+      x1: new api.Rational(1, 24),
+      x2: new api.Rational(1, 12),
+    },
+  };
+  const character = [1, 2, -1];
+  const first = a.specialize({ ...mark, character });
+  const second = b.specialize({ ...mark, character: multiply([character], change)[0] });
+  expect(first.value.equals(second.value)).toBe(true);
+  expect(first.rationalKey).toBe(second.rationalKey);
+  expect(b.group).toBe(group);
+  expect(b.coset).toBe(coset);
+  expect(b.torus.parent).toBe(coset);
+  const rescaled = a.specialize({
+    fieldSize: 5,
+    eigenvalues: {
+      mu: new api.Rational(3, 4),
+      x1: new api.Rational(7, 24),
+      x2: new api.Rational(1, 3),
+    },
+    character,
+  });
+  expect(first.value.equals(rescaled.value)).toBe(true);
+  expect(first.rationalKey).toBe(rescaled.rationalKey);
+});
+
+it('handles a noninvolutive return cycle and the characteristic-two quotient', () => {
+  for (const characteristic of [0, 2] as const) {
+    let word = [1, 2],
+      degree = 3,
+      sign: 1 | -1 = 1,
+      fieldSize = 3,
+      period = 26;
+    let multiplierSquareClass: 'square' | 'nonsquare' = 'nonsquare';
+    let mu = new api.Rational(1, 2);
+    if (characteristic === 2) {
+      word = [0, 1];
+      degree = 2;
+      sign = -1;
+      fieldSize = 2;
+      period = 5;
+      multiplierSquareClass = 'square';
+      mu = new api.Rational(0);
+    }
+    const catalog = api.projectiveSymplecticClassTypes(api.rootdatum('psp', 2 * degree), {
+      characteristic,
+    });
+    const formula = catalog.expression(word, {
+      primary: [{ degree, sign }],
+      multiplierSquareClass,
+      scalarOrder: 1,
+    });
+    const mark = { fieldSize, eigenvalues: { mu, x1: new api.Rational(1, period) } };
+    const value = formula.specialize(mark);
+    expect(value.value.equals(2 * degree)).toBe(true);
+    expect(value.terms).toHaveLength(2 * degree);
+    const coordinates = Array.from({ length: degree }, (_, i) =>
+      formula
+        .specialize({
+          ...mark,
+          character: Array.from({ length: degree }, (_, j) => Number(i === j)),
+        })
+        .terms.map((term) => term.theta),
+    );
+    for (let point = 0; point < value.terms.length; point++) {
+      for (let i = 0; i < degree; i++) {
+        let result = api.CyclotomicNumber.of(1);
+        for (let j = 0; j < degree; j++) {
+          result = result.mul(coordinates[j][point].pow(fieldSize * formula.torus.F[i][j]));
+        }
+        expect(result.equals(coordinates[i][point])).toBe(true);
+      }
+    }
+  }
+});
+
+it('coalesces actual points before theta without merging distinct points of equal character value', () => {
+  const catalog = api.projectiveSymplecticClassTypes(api.rootdatum('psp', 4));
+  const f = catalog.expression([], {
+    primary: [
+      { degree: 1, sign: 1 },
+      { degree: 1, sign: 1 },
+    ],
+    multiplierSquareClass: 'nonsquare',
+    scalarOrder: 2,
+  });
+  expect(f.terms).toHaveLength(8);
+  const mark = {
+    fieldSize: 5,
+    eigenvalues: { mu: new api.Rational(1, 4), x1: 0, x2: new api.Rational(1, 2) },
+  };
+  const value = f.specialize(mark);
+  expect(value.terms).toHaveLength(4);
+  expect(value.terms.every((term) => term.coefficient === 2n)).toBe(true);
+  expect(value.value.equals(8)).toBe(true);
+  expect(f.specialize({ ...mark, character: [1, 0] }).value.equals(0)).toBe(true);
+  expect(f.parameter).toEqual(f.classInfo.parameter);
+  expect(f.classInfo.parameter).toBe(f.classInfo.parameter);
+});
+
+it('keeps mixed PGSp formulas outside the regular provider and checks budgets', () => {
+  const catalog = api.projectiveSymplecticClassTypes(api.rootdatum('psp', 2));
+  const profile = {
+    primary: [{ degree: 1, sign: 1 as const }],
+    multiplierSquareClass: 'nonsquare' as const,
+    scalarOrder: 2 as const,
+  };
+  const formula = catalog.expression([], profile);
+  expect(() => catalog.expression([], profile, 1)).toThrow(/maximumTerms/);
+  expect(() => api.deligneLusztigExpression(api.rootdatum('sp', 2), [], formula.parameter)).toThrow(
+    /adjoint/,
+  );
+  const invalid = {
+    ...formula.parameter,
+    cycles: formula.parameter.cycles.map((cycle) => ({ ...cycle, multiplicity: 2 })),
+  };
+  expect(() => {
+    const result: unknown = Reflect.apply(api.deligneLusztigExpression, undefined, [
+      catalog.group,
+      [],
+      invalid,
+    ]);
+    expect(result).toBeUndefined();
+  }).toThrow(/regular/);
+  const all = api.projectiveSymplecticClassTypes(catalog.group, { scope: 'all' });
+  expect('expression' in all).toBe(false);
+  expect(
+    formula.conditions.some(
+      (condition) =>
+        condition.kind === 'characteristic-not' && 'prime' in condition && condition.prime === 2,
+    ),
+  ).toBe(true);
+});
+
+it('replays the installed regular PGSp formula and scalar-descent controls', () => {
+  verifyProjectiveSymplecticExpressions(api);
+});
+
+it('retains the adjoint torus lattice when its finite character group differs from Sp', () => {
+  const catalog = api.projectiveSymplecticClassTypes(api.rootdatum('psp', 4));
+  const f = catalog.expression([1], {
+    primary: [{ degree: 2, sign: 1 }],
+    multiplierSquareClass: 'square',
+    scalarOrder: 2,
+  });
+  expect(api.torusCharacterPresentation(f).specialize(3).invariantFactors).toEqual([2n, 4n]);
+  const cover = api.deligneLusztigExpression(api.rootdatum('sp', 4), [1], {
+    kind: 'symplectic',
+    stratum: 'regular-cycles',
+    cycles: [{ length: 2, sign: 1, element: api.symbolicElement('a', { fieldDegree: 2 }) }],
+  });
+  expect(api.torusCharacterPresentation(cover).specialize(3).invariantFactors).toEqual([8n]);
+  const result = f.specialize({ fieldSize: 3, eigenvalues: { mu: 0, x1: new api.Rational(1, 8) } });
+  expect(result.terms.map((term) => term.coefficient)).toEqual([2n, 2n]);
+  expect(result.value.equals(4)).toBe(true);
 });

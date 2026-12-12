@@ -1,3 +1,4 @@
+import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
 import type { Matrix } from '../../../../algebra/Matrix.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import type {
@@ -44,9 +45,7 @@ export interface ProjectiveSymplecticExpression
    * stay separate even when their theta values agree or cancel.
    * @throws RangeError for invalid marks, rational branches or character coordinates.
    */
-  specialize(
-    options: Parameters<ConstrainedDeligneLusztigExpression['specialize']>[0],
-  ): SpecializedProjectiveExpression;
+  specialize(options: DeligneLusztigExpressionSpecialization): SpecializedProjectiveExpression;
 }
 
 /** Retain the selected catalog family while using the shared original-lattice provider. */

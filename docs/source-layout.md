@@ -435,6 +435,11 @@ validation, matching and specialization by responsibility.
   negation with the shared colored-subset counter; `ProjectiveSymplecticJordanData.ts`
   normalizes the rational self-dual tuple and computes its lazy exact centralizer.
   Regular marked representatives retain their separate Frobenius transport module.
+  `ProjectiveSymplecticSpectrum.ts` shares their marked-lift checks with regular
+  formulas; `signed-cycles/ProjectiveSymplecticCycles.ts` reconstructs covering
+  natural weights before projecting to the original adjoint lattice.
+  `ProjectiveExpressionTerms.ts` combines projected contributions for PGSp and
+  both projective type-A providers, leaving their mathematical matching paths separate.
 - `PrimaryProfiles.ts` streams signed degrees and Jordan partitions. Its
   partition ordering also fixes the primary order in GL and U.
   `TraceOrbits.ts` assigns eigenvalue names, forms the keys x + μ/x and

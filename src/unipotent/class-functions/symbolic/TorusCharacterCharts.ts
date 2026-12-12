@@ -145,7 +145,7 @@ const chartProviders: Partial<Record<ConstrainedParameter['kind'], ChartProvider
 };
 
 /**
- * Resolve a GL/U, SL/SU, PGL/PGU, split Sp/GSp or supported SO chart in the caller's integral lattice.
+ * Resolve a GL/U, SL/SU, PGL/PGU, regular PGSp, split Sp/GSp or supported SO chart in the caller's integral lattice.
  * The paired-lattice certificates preserve the SO vector form and the coupled GSp multiplier row.
  * Even SO charts use the expression's full torus Frobenius, including a nonsplit outer sign.
  * @throws RangeError for a chart without a certified primitive lattice basis.

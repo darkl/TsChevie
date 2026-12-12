@@ -4370,3 +4370,21 @@ Green or component-group data. The GSp classification and labels retain the
 [Taylor reference](https://www.maths.usyd.edu.au/u/don/code/Magma/CSpConjugacy.pdf)
 and the existing exact symplectic class/Green fixtures. No new Julia output is
 claimed for the projective scalar reduction.
+
+### Regular PGSp formula checks
+
+`verify-projective-symplectic-expressions.ts` checks original adjoint theta
+arguments and exact integer-polynomial coefficients through source and fresh
+installed exports. In rank one the two covering values λ and μ/λ project to
+λ²/μ and μ/λ². With symbolic constants λ=1 and μ=−1 the projected point is
+−1 and its coefficient is two, equal to the scalar-trivial GSp character with
+exponents (2,−1). These formulas are constructed before choosing q. The
+rank-two stabilized lift has four distinct projected arguments with coefficient
+two, checked separately from specialization and theta cancellation.
+
+Higher-rank tests use both positive and negative cycles, full root-frame and
+integral basis transport, and a length-three return. They compare the finite
+qF−I character lattice and the GSp pullback, whose natural scalar weight is
+zero, in both multiplier square classes and characteristic two. The expected
+monomials use an independent product/power normal form. No new Julia table or
+numerical approximation is used for these regular projection identities.
