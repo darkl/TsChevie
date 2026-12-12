@@ -160,3 +160,49 @@ export function verifyOddSOMixedCharacters(api: OddSOCharacterAPI): void {
   assert(formula.specialize(options).value.equals(12));
   assert(formula.specialize({ ...options, character: [0n, 7n, 0n] }).value.equals(12));
 }
+
+/** Higher-rank positive and negative two-cycles share the same certified signed-return algorithm. */
+export function oddSOHigherCharacterFormula(
+  api: OddSOCharacterAPI,
+): ConstrainedDeligneLusztigExpression<OddOrthogonalRegularCycleParameter> {
+  return api.deligneLusztigExpression(api.rootdatum('so', 9), [1, 2, 1, 0, 1, 2, 3], {
+    kind: 'odd-orthogonal',
+    stratum: 'regular-cycles',
+    minusOne: 'absent',
+    cycles: [
+      { length: 2, sign: 1, element: api.symbolicElement('a', { fieldDegree: 2 }) },
+      {
+        length: 2,
+        sign: -1,
+        element: api.symbolicElement('b', {
+          fieldDegree: 4,
+          norm: api.symbolicConstant(1),
+          normToDegree: 2,
+        }),
+      },
+    ],
+  });
+}
+
+/** SO9 independently distinguishes q²-1 from q²+1 and retains all sixteen formal points. */
+export function verifyOddSOHigherCharacters(api: OddSOCharacterAPI): void {
+  const formula = oddSOHigherCharacterFormula(api);
+  assertCyclicCharacterParameters(api.cyclicTorusCharacterParameters(formula), [
+    [-1n, 0n, 1n],
+    [1n, 0n, 1n],
+  ]);
+  const a: EigenvalueExpression = { kind: 'eigenvalue', name: 'a', degree: 2 };
+  const b: EigenvalueExpression = { kind: 'eigenvalue', name: 'b', degree: 4 };
+  const phases = (value: EigenvalueExpression): readonly EigenvalueExpression[] => [
+    value,
+    { kind: 'power', value, exponent: -1 },
+    { kind: 'frobenius', value, power: 1 },
+    { kind: 'power', value: { kind: 'frobenius', value, power: 1 }, exponent: -1 },
+  ];
+  assert.deepEqual(
+    formula.terms.map((term) => term.theta.argument),
+    phases(a).flatMap((x) => phases(b).map((y) => [x, y])),
+  );
+  assert(formula.terms.every((term) => term.coefficient.equals(1)));
+  assert.equal(api.torusCharacterPresentation(formula).specialize(3).order, 80n);
+}

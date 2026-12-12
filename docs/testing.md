@@ -77,6 +77,10 @@ fixture batch, with a later exact period check. Unitary controls cover both
 orders of the mixed (2,3) chart, U₁, U₂ and the higher-rank U₈ allocations.
 They distinguish inverse-q argument transport from the signed torus return
 and check an integral change of root frame.
+Odd-SO character controls cover signed cycles in SO₃, SO₇ and SO₉, the
+mixed U₂/SO₃ Green coefficient, exact reciprocal arguments and character
+evaluations on every point of the finite torus lattice at q=3,5. The installed
+and browser checks also exercise the public mixed-class workflow.
 The runtime uses native ESM without a bundler or Node polyfills.
 The browser and temporary installation are released when the check finishes.
 This opt-in command leaves the hosted fast/exhaustive cadence unchanged.

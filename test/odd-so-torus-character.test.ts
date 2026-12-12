@@ -9,6 +9,8 @@ import {
 import { verifyFiniteCharacterAgreement } from './fixtures/verify-similitude-torus-character.ts';
 import {
   oddSOCharacterFormula,
+  oddSOHigherCharacterFormula,
+  verifyOddSOHigherCharacters,
   oddSOMixedCharacterFormula,
   verifyOddSOCharacterParameters,
   verifyOddSOCharacterSpecialization,
@@ -33,6 +35,7 @@ for (const q of [3, 5]) {
       oddSOCharacterFormula(api, true),
       oddSOMixedCharacterFormula(api),
     ]) {
+      // This torus-lattice comparison is independent of whether the marked class occurs at q.
       const lattice = fixedTorusLattice(formula.torus.F, BigInt(q));
       verifyFiniteCharacterAgreement(formula, api.torusCharacterPresentation(formula), q, api, {
         order: lattice.order,
@@ -116,4 +119,15 @@ it('constructs the odd-SO character metadata without selecting a finite field', 
   } finally {
     spy.mockRestore();
   }
+});
+
+it('checks SO9 positive/negative two-cycles against the finite lattice', () => {
+  verifyOddSOHigherCharacters(api);
+  const formula = oddSOHigherCharacterFormula(api);
+  const lattice = fixedTorusLattice(formula.torus.F, 3n);
+  verifyFiniteCharacterAgreement(formula, api.torusCharacterPresentation(formula), 3, api, {
+    order: lattice.order,
+    invariantFactors: lattice.diagonal.filter((d) => d > 1n),
+    points: fixedTorusPoints(formula.group, lattice),
+  });
 });

@@ -1124,3 +1124,17 @@ const fieldDivisibilitySign: 1 | -1 = symbolicFieldCount.divisibilitySign;
 const fieldConditionOrders: readonly number[] = symbolicFieldCount.terms.map((term) => term.order);
 // @ts-expect-error The exposed condition sign is exactly +1 or -1.
 const unsupportedFieldSign: 2 = symbolicFieldCount.divisibilitySign;
+
+const oddSOCharacterAPI = await import('tschevie');
+const oddSOMixedCharacterExpression = oddSOCharacterAPI
+  .oddOrthogonalClassTypes(rootdatum('so', 7), { scope: 'all' })
+  .expression([1, 0, 1, 2, 1, 0, 1, 2], {
+    primary: [{ degree: 1, sign: -1, partition: [2] }],
+    plusOne: { rank: 1, unipotentLabel: '11' },
+  });
+const oddSOCyclicParameters: readonly import('tschevie/unipotent').CyclicTorusCharacterParameter[] =
+  (await import('tschevie/unipotent')).cyclicTorusCharacterParameters(
+    oddSOMixedCharacterExpression,
+  );
+const oddSOPresentation: import('tschevie').TorusCharacterPresentation =
+  oddSOCharacterAPI.torusCharacterPresentation(oddSOMixedCharacterExpression);

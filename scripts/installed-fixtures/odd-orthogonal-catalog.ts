@@ -27,3 +27,17 @@ verifyOddJordanExpressions(api);
 verifyMixedCatalogFormulas(api);
 verifySO9GreenAllocations(api);
 console.log('Installed odd orthogonal catalogs and rational torus expressions passed');
+
+import {
+  verifyOddSOCharacterParameters,
+  verifyOddSOCharacterSpecialization,
+  verifyOddSOMixedCharacters,
+  verifyOddSOHigherCharacters,
+} from '../../test/fixtures/verify-odd-so-torus-character.ts';
+for (const swapped of [false, true]) {
+  verifyOddSOCharacterParameters(api, swapped);
+  verifyOddSOCharacterSpecialization(api, swapped);
+}
+verifyOddSOMixedCharacters(api);
+verifyOddSOHigherCharacters(api);
+console.log('Installed odd SO cyclic character parameters and mixed typed arguments passed');

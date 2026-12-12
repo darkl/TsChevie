@@ -201,9 +201,12 @@ export interface FiniteCharacterOracle {
   readonly points: Iterable<SemisimpleElement>;
 }
 
+/** Ordered character weights used by the family-independent finite-lattice comparison. */
+export type FiniteCharacterChart = Pick<ConstrainedDeligneLusztigExpression, 'coordinateWeights'>;
+
 /** Shared finite-lattice control, also used for transported caller bases. */
 export function verifyFiniteCharacterAgreement(
-  formula: ConstrainedDeligneLusztigExpression,
+  formula: FiniteCharacterChart,
   presentation: TorusCharacterPresentation,
   q: number,
   api: Pick<PublicAPI, 'Rational'>,

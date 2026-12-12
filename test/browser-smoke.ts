@@ -1,6 +1,9 @@
 import { checkClassFamilySelection, checkMixedClassMetadata } from './browser/ClassSelection.ts';
 import { checkSymbolicFieldBranches } from './browser/FieldConditions.ts';
-import { checkCharacterWorkflow } from './browser/CharacterWorkflow.ts';
+import {
+  checkCharacterWorkflow,
+  checkOddSOCharacterWorkflow,
+} from './browser/CharacterWorkflow.ts';
 import * as library from 'tschevie';
 import { Coxeter } from 'tschevie/coxeter';
 import { rootdatum } from 'tschevie/rootdata';
@@ -401,5 +404,6 @@ export function runBrowserSmoke(): BrowserSmokeResult {
   checks.push(...checkClassFamilySelection());
   checks.push(...checkSymbolicFieldBranches());
   checks.push(...checkCharacterWorkflow());
+  checks.push(...checkOddSOCharacterWorkflow());
   return { checks };
 }

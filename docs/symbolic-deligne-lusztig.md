@@ -277,14 +277,14 @@ field, norm and characteristic guards before evaluating even an empty sum.
 
 ## Select a torus and character parameters
 
-For full GL, U, split Sp or GSp, choose a rational maximal torus with `subspets(G, [], word)`.
+For full GL, U, split Sp/GSp or split odd SO, choose a rational maximal torus with `subspets(G, [], word)`.
 Its full lattice and written wF remain available on the resulting subcoset.
 Pass that same word to `deligneLusztigExpression` to form a q-free character sum.
 
 `cyclicTorusCharacterParameters(formula, names)` labels the character residues
 in the formula's ordered torus chart. Its modulus comes from the signed
 Frobenius return: q^d−1 for GL, q^d−(−1)^d for U, and q^d−epsilon
-for a signed Sp cycle of sign epsilon. The returned
+for a signed Sp or odd-SO cycle of sign epsilon. The returned
 `coordinate` is its position in
 `term.theta.argument` and in the later `specialize({ character })` tuple.
 Keep the named parameters beside the formula: theta represents the arbitrary
@@ -342,8 +342,8 @@ Norm\_(2/1)(a) factors. The `EigenvalueExpression` union also represents
 powers, products and norm maps; inspect its `kind` rather than parsing a
 display string.
 
-This parameter helper covers independent cyclic factors in full GL, U and split Sp
-torus charts in arbitrary rank. For GSp, use the
+This parameter helper covers independent cyclic factors in full GL, U, split Sp
+and split odd-SO torus charts in arbitrary rank. For GSp, use the
 [full character presentation](#similitude-character-presentations) below.
 Determinant and central quotients retain their coupled character-lattice presentations.
 
@@ -456,10 +456,59 @@ The same metadata works with nonidentity unipotence whenever the expression's
 Green provider supports the selected centralizer label; it depends on the
 torus chart rather than the class value.
 
+### Odd special orthogonal characters
+
+Split SO₂ₙ₊₁ uses the same signed-cycle moduli q^d−1 and q^d+1 in its
+certified primitive vector-weight lattice. Both character helpers retain the
+written torus Frobenius and the caller's integral root frame. The symbolic
+class formulas carry their odd-characteristic conditions separately.
+
+This mixed SO₇ class has a regular unipotent in a U₂ block and identity in
+the +1 SO₃ block. On the (+1,−1,−1) torus the four arguments are
+(1,x,x), (1,x,x⁻¹), (1,x⁻¹,x), (1,x⁻¹,x⁻¹), each of coefficient q+1.
+Their character residues have independent moduli q−1, q+1, q+1.
+
+```ts
+import { rootdatum, oddOrthogonalClassTypes, cyclicTorusCharacterParameters } from 'tschevie';
+
+const catalog = oddOrthogonalClassTypes(rootdatum('so', 7), { scope: 'all' });
+const formula = catalog.expression([1, 0, 1, 2, 1, 0, 1, 2], {
+  primary: [{ degree: 1, sign: -1, partition: [2] }],
+  plusOne: { rank: 1, unipotentLabel: '11' },
+});
+const parameters = cyclicTorusCharacterParameters(formula, ['r', 's', 't']);
+console.log(parameters.map(({ modulus }) => modulus.coefficients));
+console.log(formula.terms.length);
+const inverse = formula.terms[1].theta.argument[2];
+if (inverse.kind === 'power') {
+  console.log(inverse.exponent, inverse.value.kind);
+}
+for (const { coefficient } of formula.terms) {
+  console.log(coefficient.coefficient(0), coefficient.coefficient(1));
+}
+```
+
+```text
+[ [ -1n, 1n ], [ 1n, 1n ], [ 1n, 1n ] ]
+4
+-1 eigenvalue
+1n 1n
+1n 1n
+1n 1n
+1n 1n
+```
+
+At q=5, x a primitive sixth root and character exponents (0,1,0) give the
+exact value 12. Tests compare the generic coefficients and typed arguments
+before specializing, and compare generator evaluations with the independent
+finite torus lattice at q=3,5. The (+1,−2) and (+2,−2) controls distinguish
+ordinary Frobenius phases from inversion. SO₃, reordered roots and sheared
+integral bases are covered. The input lattice remains the SO vector form.
+
 ### Similitude character presentations
 
 `torusCharacterPresentation(formula, names)` gives the exact q-symbolic
-presentation for full GL, U, Sp or GSp. Its generators are a primitive
+presentation for full GL, U, Sp, GSp or split odd SO. Its generators are a primitive
 defining-weight basis in the caller's lattice; `relations` contains qA−I
 with A the torus Frobenius in that basis. For GSp the final generator is
 the common multiplier m, marked by `similitudeCoordinate`.
