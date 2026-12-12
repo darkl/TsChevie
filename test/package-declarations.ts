@@ -1012,3 +1012,17 @@ const evenSymplecticParameter: import('tschevie').SymplecticSemisimpleCycleParam
 const catalogCharacteristic: 0 | 2 = evenSymplecticCatalog.characteristic;
 // @ts-expect-error Catalogs select exactly the odd or characteristic-two branch.
 evenCatalogAPI.symplecticClassTypes(rootdatum('sp', 4), { characteristic: 3 });
+
+const torusCharacterFormula = deligneLusztigExpression(
+  rootdatum('gl', 6),
+  [0, 1, 2, 3, 4],
+  [{ eigenvalue: 'a', degree: 2, partition: [2, 1] }],
+);
+const torusCharacterParameters: readonly import('tschevie/unipotent').CyclicTorusCharacterParameter[] =
+  (await import('tschevie/unipotent')).cyclicTorusCharacterParameters(torusCharacterFormula, ['r']);
+const rootTorusParameters: readonly import('tschevie').CyclicTorusCharacterParameter[] =
+  torusCharacterParameters;
+const torusCharacterModulus: import('tschevie').LaurentPolynomial = rootTorusParameters[0].modulus;
+const torusCharacterCoordinate: number = rootTorusParameters[0].coordinate;
+// @ts-expect-error Select parameters from an expression's certified cycle chart.
+(await import('tschevie')).cyclicTorusCharacterParameters(rootdatum('gl', 6), ['r']);

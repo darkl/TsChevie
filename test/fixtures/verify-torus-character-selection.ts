@@ -98,6 +98,12 @@ export function verifyTorusCharacterCoordinates(api: PublicAPI): void {
       { eigenvalue: 'b', degree: 1, partition: [1] },
     ],
   );
+  assert.deepEqual(formula.torusDegrees, [2, 1]);
+  assert.equal(formula.terms.length, 1);
+  assert.deepEqual(formula.terms[0].theta.argument, [
+    { kind: 'eigenvalue', name: 'a', degree: 1 },
+    { kind: 'eigenvalue', name: 'b', degree: 1 },
+  ]);
   const names = ['r', 's'];
   const selected = api.cyclicTorusCharacterParameters(formula, names);
   names[0] = 'changed';

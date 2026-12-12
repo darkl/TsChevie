@@ -47,6 +47,10 @@ specialize an exact value in the original projective lattice. The shared
 also compare exact q-free count terms, retain availability conditions beside
 the formula, and distinguish an absent scalar stratum from a valid torus miss.
 They run through the packed browser entry points and fast Vitest suite.
+The TypeScript torus/character acceptance checks select GL₆ and GL₉ cyclic
+tori, compare exact residue moduli and Green coefficients, and inspect
+Frobenius and norm nodes. They run in Vitest and the installed symbolic
+fixture batch, with a later exact period check.
 The runtime uses native ESM without a bundler or Node polyfills.
 The browser and temporary installation are released when the check finishes.
 This opt-in command leaves the hosted fast/exhaustive cadence unchanged.

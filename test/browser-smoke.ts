@@ -311,6 +311,22 @@ export function runBrowserSmoke(): BrowserSmokeResult {
       unitaryFormula.specialize({ ...marks, character: [1, 0, 0] }).value.toString() === '-2',
     'PGU norm-one scalar class and exact unitary formula',
   );
+  const linear = library.deligneLusztigExpression(
+    rootdatum('gl', 6),
+    [0, 1, 2, 3, 4],
+    [{ eigenvalue: 'a', degree: 2, partition: [2, 1] }],
+  );
+  const [residue] = library.cyclicTorusCharacterParameters(linear, ['r']);
+  const conjugate = linear.terms[1].theta.argument[0];
+  check(
+    residue.coordinate === 0 &&
+      residue.modulus.coefficient(6) === 1n &&
+      residue.modulus.coefficient(0) === -1n &&
+      linear.terms[0].coefficient.coefficient(2) === -1n &&
+      conjugate.kind === 'frobenius' &&
+      conjugate.power === 1,
+    'q-free cyclic torus character parameters and typed terms',
+  );
   checks.push(...checkClassFamilySelection());
   return { checks };
 }

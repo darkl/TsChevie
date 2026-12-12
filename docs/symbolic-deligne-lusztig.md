@@ -119,6 +119,69 @@ can also cancel after choosing theta, as in the
 [full-unitary example](#full-unitary-torus-sums). Retain the selected
 profile and its count condition alongside either kind of zero.
 
+## Select a torus and character parameters
+
+For split GL, choose a rational maximal torus with `subspets(G, [], word)`.
+Its full lattice and written wF remain available on the resulting subcoset.
+Pass that same word to `deligneLusztigExpression` to form a q-free character sum.
+
+`cyclicTorusCharacterParameters(formula, names)` labels the character residues
+in the formula's ordered torus chart. A cycle of length d has a parameter
+modulo q^d−1. The returned `coordinate` is its position in
+`term.theta.argument` and in the later `specialize({ character })` tuple.
+Keep the named parameters beside the formula: theta represents the arbitrary
+character with those residues until a specialization is supplied.
+
+In GL₆, take the six-cycle torus and an eigenvalue a of exact degree two
+with partition (2,1). The rational centralizer is GL₃(q²), and its Coxeter
+Green coefficient is 1−q². The two torus points give
+**(1−q²)(θ(a) + θ(a^q))**. This consumer reads exact coefficients and typed
+argument nodes directly:
+
+```ts
+import {
+  rootdatum,
+  subspets,
+  deligneLusztigExpression,
+  cyclicTorusCharacterParameters,
+} from 'tschevie';
+
+const group = rootdatum('gl', 6);
+const torus = subspets(group, [], [0, 1, 2, 3, 4]);
+const formula = deligneLusztigExpression(group, torus.twistWord, [
+  { eigenvalue: 'a', degree: 2, partition: [2, 1] },
+]);
+const [r] = cyclicTorusCharacterParameters(formula, ['r']);
+console.log(r.name, r.coordinate, r.modulus.coefficient(6), r.modulus.coefficient(0));
+console.log(
+  formula.terms.map(({ coefficient }) => [coefficient.coefficient(0), coefficient.coefficient(2)]),
+);
+console.log(formula.terms.map(({ theta }) => theta.argument[0].kind).join(', '));
+const conjugate = formula.terms[1].theta.argument[0];
+if (conjugate.kind === 'frobenius' && conjugate.value.kind === 'eigenvalue') {
+  console.log(conjugate.value.name, conjugate.value.degree, conjugate.power);
+}
+```
+
+```text
+r 0 1n -1n
+[ [ 1n, -1n ], [ 1n, -1n ] ]
+eigenvalue, frobenius
+a 2 1
+```
+
+The formal parameter r has modulus q⁶−1. Later assign its integral residue
+in `character[r.coordinate]`, together with a field size and exact eigenvalue
+phases. `formula.determinant` separately retains three explicit
+Norm\_(2/1)(a) factors. The `EigenvalueExpression` union also represents
+powers, products and norm maps; inspect its `kind` rather than parsing a
+display string.
+
+This parameter helper covers the independent cyclic factors of split GL
+torus charts in arbitrary rank. Other families retain their typed
+`coordinates` and `coordinateWeights`, including any coupled lattice or
+norm relations; use those conventions for their character tuples.
+
 ## From a class label to a formula
 
 In SO₅ over a field of odd characteristic, let −1 act on a split four-space

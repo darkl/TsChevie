@@ -15,6 +15,7 @@ export interface CyclicTorusCharacterParameter {
  * Label the independent character residues of a q-free split GL torus expression.
  * A length-d coordinate is in F_(q^d)^×, so its character exponent is taken
  * modulo q^d−1. Names default to k1, k2, ... in theta-argument order.
+ * Names start with an ASCII letter and continue with letters, digits or underscores.
  * The result describes formal parameters; no field, eigenvalues or residues
  * are selected. Later pass chosen integral residues to expression.specialize
  * in coordinate order, using the existing exact multiplicative-phase convention.

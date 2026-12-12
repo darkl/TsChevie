@@ -4,3 +4,19 @@ import { verifySymbolicGL2Fixtures } from '../../test/fixtures/verify-deligne-lu
 console.log(
   `Installed q-free symbolic Deligne-Lusztig formulas passed: ${JSON.stringify(verifySymbolicGL2Fixtures(api))}`,
 );
+
+import { cyclicTorusCharacterParameters } from 'tschevie/unipotent';
+import assert from 'node:assert/strict';
+import {
+  verifyTorusCharacterSelection,
+  verifyTorusCharacterCoordinates,
+  verifyTorusCharacterSpecialization,
+} from '../../test/fixtures/verify-torus-character-selection.ts';
+
+assert.equal(api.cyclicTorusCharacterParameters, cyclicTorusCharacterParameters);
+for (const degree of [2, 3]) {
+  verifyTorusCharacterSelection(api, degree);
+}
+verifyTorusCharacterCoordinates(api);
+verifyTorusCharacterSpecialization(api);
+console.log('Installed typed torus/character selection and exact term inspection passed');
