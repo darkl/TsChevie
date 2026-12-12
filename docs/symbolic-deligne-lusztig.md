@@ -1347,6 +1347,73 @@ separation conditions. Keep both condition lists with the formula: class
 existence, torus nonintersection and cancellation of nonempty θ sums are
 separate questions.
 
+### Inspect mixed-class metadata
+
+A consumer can read Jordan data and rational labels directly from the class
+record. `profile.primary` pairs each trace degree and sign with its partition;
+`parameter.cycles` adds the formal eigenvalue and its field/norm constraints.
+`selfDualClasses` records each rooted symplectic factor's partition, return
+field degree and geometric/component indices. Treat `name` and
+`unipotentLabel` as opaque identifiers.
+
+For example, these GSp₈ families have a repeated norm-pair eigenvalue and the
+same Jordan partitions on the two self-dual factors. Their relative rational
+labels differ. The two tuples in each `selfDualUnipotentOrbit` are identified
+by the single common similitude; the two displayed families remain distinct.
+
+```ts
+import { rootdatum, symplecticClassTypes, deligneLusztigCharacter } from 'tschevie';
+
+const catalog = symplecticClassTypes(rootdatum('csp', 8));
+for (const label of ['2(11)', '2(2)']) {
+  const entry = catalog.classInfo({
+    primary: [{ degree: 1, sign: -1, partition: [2] }],
+    selfDual: [
+      { root: 'plus', rank: 1, unipotentLabel: '2(11)' },
+      { root: 'minus', rank: 1, unipotentLabel: label },
+    ],
+  });
+  const [primary] = entry.parameter.cycles;
+  console.log(
+    primary.element.field.degree,
+    primary.multiplicity,
+    primary.element.constraints[0].kind,
+  );
+  console.log(
+    JSON.stringify(
+      entry.selfDualClasses.map((block) => ({
+        partition: block.partition,
+        component: block.componentRepresentative,
+      })),
+    ),
+  );
+}
+const gl = deligneLusztigCharacter(rootdatum('gl', 6)).classInfo([
+  { degree: 1, partition: [2] },
+  { degree: 2, partition: [2] },
+]);
+console.log(JSON.stringify(gl.parameter));
+```
+
+```text
+2 2 norm
+[{"partition":[2],"component":0},{"partition":[2],"component":0}]
+2 2 norm
+[{"partition":[2],"component":0},{"partition":[2],"component":1}]
+[{"degree":1,"partition":[2]},{"degree":2,"partition":[2]}]
+```
+
+The GSp domain records odd characteristic, a square multiplier μ with the
+catalog's chosen root ρ²=μ, and enough distinct trace orbits. Its primary
+variable has N\_(q²/q)(x₁)=μ; the self-dual eigenvalues are ρ and −ρ. Read these
+relations from `conditions`, `parameter` and `traceOrbits`. Each family's
+`classMultiplicity` is (q−1)/2 on that domain. The GL primary entries specify
+distinct nonzero irreducible orbits, with exact Frobenius degrees one and two;
+their repeated Jordan sizes are already structured arrays. Its availability
+condition is positivity of the exact count q(q−1)²/2. These records choose
+neither q nor concrete eigenvalues, and reading them builds no Green/value
+tables. A consumer can use them as input to its own presentation.
+
 GSp counts refer to **one fixed multiplier**. The default characteristic
 branch is odd (`characteristic: 0`), with a formal square multiplier; select
 `nonsquare` explicitly for its other branch:

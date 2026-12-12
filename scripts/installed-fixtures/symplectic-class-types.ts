@@ -9,3 +9,12 @@ console.log(
 console.log(
   `Installed characteristic-two symplectic catalogs passed: ${verifyEvenSymplecticCatalogs(api)} exact controls`,
 );
+
+import {
+  verifyGSpMixedClassMetadata,
+  verifyGLMixedClassMetadata,
+} from '../../test/fixtures/verify-mixed-class-metadata.ts';
+
+verifyGSpMixedClassMetadata(api);
+verifyGLMixedClassMetadata(api);
+console.log('Installed q-free GSp and GL mixed-class metadata passed');

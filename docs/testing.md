@@ -62,6 +62,10 @@ coefficients, and reject specialization in the wrong characteristic. A nonempty
 PGL₂ sum has value two for trivial theta and cancels for the exponent-one
 character while the class remains available. Together with the absent-family
 and torus-miss cases, these checks keep all four outcomes distinct.
+Mixed-class metadata acceptance inspects GSp₈ norm relations, rooted Jordan
+partitions and the two joint rational component orbits, plus a GL₆ primary
+control. The same exact cases run against the public API and a fresh package;
+the packed browser also reads the structured records before choosing q.
 The TypeScript torus/character acceptance checks select GL₆ and GL₉ cyclic
 tori, compare exact residue moduli and Green coefficients, and inspect
 Frobenius and norm nodes. They run in Vitest and the installed symbolic

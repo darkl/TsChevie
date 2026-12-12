@@ -399,6 +399,61 @@ export function runBrowserSmoke(): BrowserSmokeResult {
       inverseUnitary.value.power === 1,
     'unitary odd/even cyclic moduli and inverse Frobenius arguments',
   );
+  const mixedCatalog = library.symplecticClassTypes(rootdatum('csp', 8));
+  const mixedLabels = ['2(11)', '2(2)'].map((label) =>
+    mixedCatalog.classInfo({
+      primary: [{ degree: 1, sign: -1, partition: [2] }],
+      selfDual: [
+        { root: 'plus', rank: 1, unipotentLabel: '2(11)' },
+        { root: 'minus', rank: 1, unipotentLabel: label },
+      ],
+    }),
+  );
+  const primary = mixedLabels[0].parameter.cycles[0];
+  const norm = primary.element.constraints[0];
+  check(
+    mixedLabels.every(
+      (entry) =>
+        !('fieldSize' in entry) &&
+        entry.selfDualClasses.every(
+          (block) => block.partition.length === 1 && block.partition[0] === 2,
+        ) &&
+        entry.selfDualUnipotentOrbit?.representatives.length === 2 &&
+        entry.conditions.some(
+          (condition) => condition.kind === 'characteristic-not' && condition.prime === 2,
+        ),
+    ) &&
+      primary.element.field.degree === 2 &&
+      primary.multiplicity === 2 &&
+      primary.unipotentPartition?.[0] === 2 &&
+      norm.kind === 'norm' &&
+      norm.fromDegree === 2 &&
+      norm.toDegree === 1 &&
+      mixedLabels[0].selfDualClasses[1].componentRepresentative === 0 &&
+      mixedLabels[1].selfDualClasses[1].componentRepresentative === 1 &&
+      mixedLabels[0].classMultiplicity.denominator === 2n &&
+      mixedLabels[0].classMultiplicity.numerator.equals(new library.LaurentPolynomial([-1, 1])),
+    'q-free GSp mixed eigenvalues, Jordan partitions and joint rational labels',
+  );
+  const glMetadata = library.deligneLusztigCharacter(rootdatum('gl', 6)).classInfo([
+    { degree: 1, partition: [2] },
+    { degree: 2, partition: [2] },
+  ]);
+  check(
+    !('fieldSize' in glMetadata) &&
+      glMetadata.parameter[0].degree === 1 &&
+      glMetadata.parameter[1].degree === 2 &&
+      glMetadata.parameter.every(
+        (block) => block.partition.length === 1 && block.partition[0] === 2,
+      ) &&
+      glMetadata.classMultiplicity.denominator === 2n &&
+      glMetadata.classMultiplicity.numerator.valuation === 1 &&
+      glMetadata.classMultiplicity.numerator.coefficient(1) === 1n &&
+      glMetadata.classMultiplicity.numerator.coefficient(2) === -2n &&
+      glMetadata.classMultiplicity.numerator.coefficient(3) === 1n,
+    'q-free GL mixed primary degrees, partitions and availability',
+  );
+
   checks.push(...checkClassFamilySelection());
   checks.push(...checkSymbolicFieldBranches());
   return { checks };
