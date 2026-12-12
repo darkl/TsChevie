@@ -10,15 +10,15 @@ jobs:
     env:
       CHEVIE_JULIA_PROJECT: ${{ github.workspace }}/.upstream-chevie
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version-file: .node-version
           cache: npm
       - uses: julia-actions/setup-julia@v2
         with:
           version: '1.11'
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           repository: jmichel7/Chevie.jl
           ref: 00aacd4d90da277a3ea1567802c254d94c052cc9

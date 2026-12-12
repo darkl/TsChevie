@@ -69,6 +69,16 @@ describe('required hosted fast gate', () => {
     }
   });
 
+  it('keeps the npm cache on install jobs and disables automatic caching on the gates', () => {
+    for (const name of [...lanes, 'exhaustive']) {
+      expect(job(name)).toContain('cache: npm');
+    }
+    for (const name of ['fast', 'exhaustive_gate']) {
+      expect(job(name)).toContain('package-manager-cache: false');
+      expect(job(name)).not.toContain('cache: npm');
+    }
+  });
+
   it('runs every existing fast stage with failures propagated', () => {
     const stages = [
       ['fast_checks', ['format:check', 'build', 'check:types', 'test:quality']],
