@@ -170,6 +170,47 @@ export function specialLinearClassDomain(input: RootDatum | RootDatumCoset) {
   return { group: coset.W, coset, frame: { weights, similitude: false } };
 }
 
+/**
+ * Recover lambda_i/lambda_n from an adjoint type-A root basis.
+ * The roots must be a unimodular basis of X, which distinguishes PGL
+ * from simply connected or intermediate isogenies in every root frame.
+ */
+export function projectiveLinearClassDomain(input: RootDatum | RootDatumCoset) {
+  let coset: RootDatumCoset;
+  if (input instanceof RootDatumCoset) {
+    coset = input;
+  } else {
+    coset = spets(input);
+  }
+  const group = coset.W;
+  const rank = group.rank;
+  const reject = (): never => {
+    throw new RangeError('Expected a split PGL_n adjoint lattice with identity Frobenius');
+  };
+  if (!isSplit(coset) || group.semisimpleRank !== rank) {
+    return reject();
+  }
+  if (rank === 0) {
+    return { group, coset, weights: freezeMatrix([[]]), chain: Object.freeze([]) };
+  }
+  if (group.components.length !== 1 || group.components[0].type !== 'A') {
+    return reject();
+  }
+  const chain = Object.freeze([...typeAStandardLevi(group, []).chain]);
+  const roots = toBig(chain.map((i) => group.simpleroots[i]));
+  const index = determinant(roots);
+  if (index !== 1n && index !== -1n) {
+    return reject();
+  }
+  let row = Array<bigint>(rank).fill(0n);
+  const weights: BigMatrix = [row];
+  for (const root of [...roots].reverse()) {
+    row = root.map((x, j) => x + row[j]);
+    weights.unshift(row);
+  }
+  return { group, coset, weights: freezeMatrix(toNumbers(weights)), chain };
+}
+
 /** Keep the n natural SU weights in their original rank n−1 character lattice. */
 export function specialUnitaryClassDomain(coset: RootDatum | RootDatumCoset) {
   if (!(coset instanceof RootDatumCoset)) {

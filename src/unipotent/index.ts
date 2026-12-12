@@ -118,6 +118,22 @@ export type {
 } from './levi/lusztig/LusztigTypes.js';
 
 export {
+  ProjectiveLinearClassCatalog,
+  projectiveLinearClassTypes,
+} from './class-functions/catalogs/projective/ProjectiveLinearCatalog.js';
+export type {
+  ProjectiveLinearCount,
+  ProjectiveLinearClassProfile,
+  ProjectiveLinearParameter,
+  ProjectiveLinearSpecialization,
+  ProjectiveScalarCondition,
+  ProjectiveScalarStabilizer,
+  ProjectiveLinearRepresentative,
+  ProjectiveLinearClassInfo,
+  NumericProjectiveLinearClassInfo,
+} from './class-functions/catalogs/projective/ProjectiveLinearTypes.js';
+
+export {
   SpecialLinearClassCatalog,
   SpecialLinearJordanCatalog,
   specialLinearClassTypes,

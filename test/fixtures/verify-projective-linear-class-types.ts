@@ -118,6 +118,7 @@ export function verifyProjectiveLinearStabilizers(api: FixtureAPI): void {
     eigenvalues: { x1: new api.Rational(2, 9) },
   });
   assert.equal(cubic.classMultiplicity.evaluate(4).toBigInt(), 2n);
+  assert(one.element.equals(rational.element));
   assert.equal(one.centralizerOrder, 63n);
   assert.equal(two.centralizerOrder, 63n);
   assert.equal(new Set([rational.rationalKey, one.rationalKey, two.rationalKey]).size, 3);
@@ -153,5 +154,5 @@ export function verifyProjectiveLinearStabilizers(api: FixtureAPI): void {
   assert.equal(marked.scalarStabilizer.frobeniusPower, 2);
   assert.equal(marked.centralizerOrder, 3n);
   assert.equal(api.centralizer(G, marked.element).componentGroupOrder, 3n);
-  assert.throws(() => atTwo.representative(atSplit), /scalar|orbit|variable/);
+  assert.throws(() => atTwo.representative(atSplit), /regularity/);
 }

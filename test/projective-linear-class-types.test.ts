@@ -65,13 +65,14 @@ it('computes the total without traversing the catalog and keeps profile data laz
 });
 
 it('keeps the projective spectrum and transporter in a reordered integral frame', () => {
-  const G = api.rootdatum('pgl', 3);
+  const G = api.rootdatum('pgl', 4);
   const change = [
-    [1, 2],
-    [0, 1],
+    [1, 2, 0],
+    [0, 1, 0],
+    [0, 1, 1],
   ];
   const inverse = toNumbers(bigInverse(toBig(change)));
-  const order = [1, 0];
+  const order = [1, 0, 2];
   const moved = new api.RootDatum(
     multiply(
       order.map((i) => G.simpleroots[i]),
@@ -88,8 +89,8 @@ it('keeps the projective spectrum and transporter in a reordered integral frame'
   expect(catalog.group).toBe(moved);
   expect(catalog.coset).toBe(coset);
   expect(catalog.weightFrame).toEqual(multiply(original.weightFrame, change));
-  const profile = { primary: [{ degree: 3, partition: [1] }], scalarOrder: 1 };
-  const at = { fieldSize: 3, eigenvalues: { x1: new api.Rational(1, 26) } };
+  const profile = { primary: [{ degree: 4, partition: [1] }], scalarOrder: 1 };
+  const at = { fieldSize: 3, eigenvalues: { x1: new api.Rational(1, 80) } };
   const point = original.classInfo(profile).rationalRepresentative(at);
   const transported = catalog.classInfo(profile).rationalRepresentative(at);
   expect(transported.element.toJSON()).toEqual(point.element.pullback(inverse).toJSON());
