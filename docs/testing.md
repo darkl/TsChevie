@@ -85,6 +85,11 @@ Even-SO character checks cover both Witt forms through rank five, including
 both exact order-ten SO₄⁻ orientations, mixed inverse phases and full outer
 Frobenius transport. The finite-lattice controls compare generators and relations
 on every rational torus point; the browser and installed API retain both labels.
+SL/SU character checks compare the primitive determinant-one lattice with
+every fixed torus point at q=2,3,5. Exact (2,3) determinant polynomials
+distinguish ordinary and inverse-q transport; mixed (2,4) cases retain
+both rational labels and agree after a determinant twist. The installed
+and browser workflows inspect this metadata before specialization.
 The runtime uses native ESM without a bundler or Node polyfills.
 The browser and temporary installation are released when the check finishes.
 This opt-in command leaves the hosted fast/exhaustive cadence unchanged.

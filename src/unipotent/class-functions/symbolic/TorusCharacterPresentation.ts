@@ -157,6 +157,11 @@ function specializePresentation(
  *   }) }],
  * });
  * torusCharacterPresentation(f, ['r', 'm']).specialize(3).invariantFactors; // [8n]
+ * @example
+ * const f = specialUnitaryClassTypes(rootdatum('su', 5)).expression([1], {
+ *   primary: [{ degree: 2, partition: [1] }, { degree: 3, partition: [1] }],
+ * });
+ * torusCharacterPresentation(f).determinantRelation?.[0].coefficient(1); // -1n
  */
 export function torusCharacterPresentation(
   expression: TorusCharacterPresentationInput,

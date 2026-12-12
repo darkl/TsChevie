@@ -277,7 +277,7 @@ field, norm and characteristic guards before evaluating even an empty sum.
 
 ## Select a torus and character parameters
 
-For full GL, U, split Sp/GSp, split odd SO or either even-SO vector form,
+For GL, U, SL, SU, split Sp/GSp, split odd SO or either even-SO vector form,
 choose a rational maximal torus with `subspets(G, [], word)`.
 Its full lattice and written wF remain available on the resulting subcoset.
 Pass that same word to `deligneLusztigExpression` to form a q-free character sum.
@@ -347,7 +347,7 @@ This parameter helper covers independent cyclic factors in full GL, U, split Sp
 and SO vector torus charts in arbitrary rank, including split and nonsplit even SO.
 For GSp, use the
 [full character presentation](#similitude-character-presentations) below.
-Determinant and central quotients retain their coupled character-lattice presentations.
+`torusCharacterPresentation` handles SL/SU determinant coupling and the shared GSp multiplier.
 
 ### Unitary odd and even cycles
 
@@ -562,10 +562,68 @@ retains its reciprocal norm-one argument alongside unequal coefficients
 the finite torus lattice and preserve the original Frobenius under integral
 basis changes. The SO₂ boundary uses the split or norm-one rank-one torus.
 
+### Determinant-one character presentations
+
+For SL and SU, use `torusCharacterPresentation(formula, names)`. The n
+natural weights sum to zero; the first n−1 give its primitive character
+generators in the original lattice. Their relation matrix already incorporates
+determinant one. `argumentWeights` maps the ordered theta coordinates to
+this basis, and `determinantRelation` records equivalence of extending
+GL or U characters in theta-coordinate order.
+
+On a length-d torus cycle the determinant exponent is
+1+q+…+q^(d−1) for SL and 1−q+…+(−q)^(d−1) for SU.
+Adding any integer multiple of this row to the extending character exponents
+gives the same restricted character. The determinant groups have orders
+q−1 and q+1 respectively. The same signed natural-weight cycle calculation
+works in the SL₂/SU₂ boundary, where opposite natural weights are dependent.
+
+```ts
+import { rootdatum, specialUnitaryClassTypes, torusCharacterPresentation } from 'tschevie';
+
+const formula = specialUnitaryClassTypes(rootdatum('su', 5)).expression([1], {
+  primary: [
+    { degree: 2, partition: [1] },
+    { degree: 3, partition: [1] },
+  ],
+});
+const presentation = torusCharacterPresentation(formula, ['r', 's', 't', 'u']);
+console.log(presentation.generators.length);
+console.log(presentation.argumentWeights.length);
+console.log(presentation.determinantRelation?.map(({ coefficients }) => coefficients));
+```
+
+```text
+4
+2
+[ [ 1n, -1n ], [ 1n, -1n, 1n ] ]
+```
+
+This record keeps q, eigenvalues and character residues symbolic.
+After choosing q, `presentation.specialize(q).argumentExponents(generators)`
+transports a tuple on the n−1 primitive generators to the formula's theta
+coordinates. Supply that tuple to `formula.specialize({ character, ... })`.
+Alternatively, choose extending GL/U exponents in theta-coordinate order and
+use `determinantRelation` to identify their restrictions.
+
+For this SU (2,3) chart the relation is (1−q,1−q+q²); in split SL it is
+(1+q,1+q+q²). At q=3, adding (−2,7) to a U character gives the same SU
+character on every torus point. Exact tests compare both presentations with
+the finite torus lattice at q=2,3,5, check the signed symbolic coefficients,
+and retain ordinary or inverse Frobenius nodes in the arguments.
+
+Mixed class formulas keep their `classInfo`, existence conditions and
+relative rational labels. On the mixed (2,4) torus, take SL₆ at q=7 with
+g a generator of F₄₉×, a=g⁻⁸, b=g and character exponents (0,6). Both
+labels have value √2. In SU₆ at q=3, take a=1, b=i and exponents (0,1);
+both labels have value 4i. Determinant twists agree term by term on each label.
+See [determinant-one class formulas](#determinant-one-class-formulas) for the
+class-side splitting and its relation to the full GL/U catalog.
+
 ### Similitude character presentations
 
 `torusCharacterPresentation(formula, names)` gives the exact q-symbolic
-presentation for full GL, U, Sp, GSp or supported SO vector forms. Its generators are a primitive
+presentation for GL, U, SL, SU, Sp, GSp or supported SO vector forms. Its generators are a primitive
 defining-weight basis in the caller's lattice; `relations` contains qA−I
 with A the torus Frobenius in that basis. For GSp the final generator is
 the common multiplier m, marked by `similitudeCoordinate`.

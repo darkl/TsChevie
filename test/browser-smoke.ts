@@ -4,6 +4,7 @@ import {
   checkCharacterWorkflow,
   checkOddSOCharacterWorkflow,
   checkEvenSOCharacterWorkflow,
+  checkDeterminantCharacterWorkflow,
 } from './browser/CharacterWorkflow.ts';
 import * as library from 'tschevie';
 import { Coxeter } from 'tschevie/coxeter';
@@ -407,5 +408,6 @@ export function runBrowserSmoke(): BrowserSmokeResult {
   checks.push(...checkCharacterWorkflow());
   checks.push(...checkOddSOCharacterWorkflow());
   checks.push(...checkEvenSOCharacterWorkflow());
+  checks.push(...checkDeterminantCharacterWorkflow());
   return { checks };
 }

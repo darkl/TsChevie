@@ -54,3 +54,15 @@ verifyProjectiveMixedFormula(api);
 verifyProjectiveReturnFormula(api);
 verifyProjectiveFormulaLabels(api);
 console.log('Installed linear character, SL and projective formula fixtures passed');
+
+import {
+  verifyDeterminantCharacterRelation,
+  verifyDeterminantCharacterRestriction,
+  verifyMixedDeterminantCharacters,
+} from '../../test/fixtures/verify-determinant-torus-character.ts';
+verifyDeterminantCharacterRelation(api, false);
+verifyDeterminantCharacterRestriction(api, false);
+verifyMixedDeterminantCharacters(api, false);
+console.log(
+  'Installed determinant-kernel character presentation, twists and rational labels passed',
+);

@@ -98,3 +98,15 @@ for (const swapped of [false, true]) {
 verifyUnitaryCharacterBoundaries(api);
 verifyUnitaryCharacterScope(api);
 console.log('Installed unitary cyclic character moduli and inverse Frobenius arguments passed');
+
+import {
+  verifyDeterminantCharacterRelation,
+  verifyDeterminantCharacterRestriction,
+  verifyMixedDeterminantCharacters,
+} from '../../test/fixtures/verify-determinant-torus-character.ts';
+verifyDeterminantCharacterRelation(api, true);
+verifyDeterminantCharacterRestriction(api, true);
+verifyMixedDeterminantCharacters(api, true);
+console.log(
+  'Installed determinant-kernel character presentation, twists and rational labels passed',
+);
