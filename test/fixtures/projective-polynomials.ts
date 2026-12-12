@@ -1,12 +1,12 @@
 /** Finite polynomial arithmetic for independent projective-class counts over F2, F3, F4, F5 and F7. */
-interface SmallField {
+export interface SmallField {
   readonly order: number;
   add(a: number, b: number): number;
   multiply(a: number, b: number): number;
   negate(a: number): number;
 }
 
-function smallField(q: number): SmallField {
+export function smallField(q: number): SmallField {
   if (q === 4) {
     return {
       order: q,
@@ -39,7 +39,7 @@ function smallField(q: number): SmallField {
   };
 }
 
-function monic(code: number, degree: number, q: number): number[] {
+export function monic(code: number, degree: number, q: number): number[] {
   const result: number[] = [];
   for (let i = 0; i < degree; i++) {
     result.push(code % q);
@@ -49,11 +49,14 @@ function monic(code: number, degree: number, q: number): number[] {
   return result;
 }
 
-function divide(
+export function divide(
   f: readonly number[],
   g: readonly number[],
   field: SmallField,
 ): number[] | undefined {
+  if (f.length < g.length) {
+    return undefined;
+  }
   const remainder = [...f];
   const quotient = Array<number>(f.length - g.length + 1).fill(0);
   for (let j = quotient.length - 1; j >= 0; j--) {
@@ -94,7 +97,11 @@ function squarefreeDegrees(polynomial: readonly number[], field: SmallField): nu
   return degrees;
 }
 
-function scalarImage(f: readonly number[], scalar: number, field: SmallField): readonly number[] {
+export function scalarImage(
+  f: readonly number[],
+  scalar: number,
+  field: SmallField,
+): readonly number[] {
   let power = 1;
   const result = Array<number>(f.length).fill(0);
   for (let i = f.length - 1; i >= 0; i--) {
