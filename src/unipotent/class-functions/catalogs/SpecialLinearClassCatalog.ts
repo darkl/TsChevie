@@ -6,11 +6,10 @@ import { typeAOrderProduct } from '../../type-a/TypeAProducts.js';
 import type { GeneralLinearClassType } from '../DeligneLusztigTypes.js';
 import { specialLinearClassDomain } from '../GeneralLinearClassFrame.js';
 import { generalLinearCentralizerOrder } from '../GeneralLinearClasses.js';
-import { deligneLusztigExpression } from '../symbolic/DeligneLusztigExpression.js';
 import { specialLinearSpectrum } from '../symbolic/signed-cycles/TypeACycles.js';
 import { symbolicElement } from '../symbolic/SymbolicElements.js';
 import {
-  labeledTorusFormula,
+  determinantTorusFormula,
   type DeterminantExpression,
   type LabeledDeterminantValue,
 } from './DeterminantExpressions.js';
@@ -71,16 +70,6 @@ type SpecialLinearFamily = SpecialLinearClassInfo | SpecialLinearJordanInfo;
 /** A uniform SL torus sum with the selected family and its determinant-one existence test. */
 export type SpecialLinearExpression<Info extends SpecialLinearFamily = SpecialLinearFamily> =
   DeterminantExpression<SpecialLinearParameter, Info>;
-
-function torusFormula<Info extends SpecialLinearFamily>(
-  coset: RootDatumCoset,
-  word: readonly number[],
-  classInfo: Info,
-  maximumTerms?: number,
-): SpecialLinearExpression<Info> {
-  const formula = deligneLusztigExpression(coset, word, classInfo.parameter, maximumTerms);
-  return labeledTorusFormula(coset, classInfo, formula);
-}
 
 function markSpectrum(profile: LinearProfile) {
   const primary = Object.freeze(
@@ -158,6 +147,7 @@ export class SpecialLinearClassCatalog extends RegularDeterminantCatalog<Special
   /**
    * Form the regular semisimple sum on the SL torus of a zero-based Weyl word.
    * The theta arguments use the marked cycle order and one global determinant relation.
+   * maximumTerms bounds distinct torus points and defaults to 100,000.
    * @throws RangeError for invalid words, nonregular profiles or exceeded point budgets.
    */
   expression(
@@ -165,7 +155,7 @@ export class SpecialLinearClassCatalog extends RegularDeterminantCatalog<Special
     profile: SpecialLinearClassProfile | GeneralLinearClassType,
     maximumTerms?: number,
   ): SpecialLinearExpression<SpecialLinearClassInfo> {
-    return torusFormula(this.coset, word, this.classInfo(profile), maximumTerms);
+    return determinantTorusFormula(this.coset, word, this.classInfo(profile), maximumTerms);
   }
 }
 
@@ -192,7 +182,9 @@ export class SpecialLinearJordanCatalog extends DeterminantOneJordanCatalog<Spec
 
   /**
    * Form the SL torus sum for a zero-based Weyl word and Jordan profile.
-   * Use specializeLabels to retain all relative SL labels for one marking.
+   * specializeLabels retains all relative SL labels for one marking, each with
+   * the same uniform sum. Labels are relative to a chosen GL representative
+   * and determinant generator. Eigenvalues and theta remain symbolic until specialize.
    * @throws RangeError for invalid words, profiles or exceeded point budgets (default 100,000).
    * @example
    * const catalog = specialLinearClassTypes(rootdatum('sl', 2), {scope:'all'});
@@ -204,7 +196,7 @@ export class SpecialLinearJordanCatalog extends DeterminantOneJordanCatalog<Spec
     profile: SpecialLinearClassProfile | GeneralLinearClassType,
     maximumTerms?: number,
   ): SpecialLinearExpression<SpecialLinearJordanInfo> {
-    return torusFormula(this.coset, word, this.classInfo(profile), maximumTerms);
+    return determinantTorusFormula(this.coset, word, this.classInfo(profile), maximumTerms);
   }
 }
 

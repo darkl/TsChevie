@@ -1,4 +1,5 @@
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
+import { constrainedExpression } from '../symbolic/ConstrainedExpressions.js';
 import type { ConstrainedDeligneLusztigExpression } from '../symbolic/ConstrainedExpressionTypes.js';
 import type {
   DeligneLusztigExpressionSpecialization,
@@ -29,11 +30,17 @@ export interface DeterminantExpression<P extends Parameter, Info extends Family<
   readonly coset: RootDatumCoset;
   /** Canonical regular or Jordan family used for this expression. */
   readonly classInfo: Info;
-  /** Test the determinant-one fiber independently of torus intersection or theta cancellation. */
+  /**
+   * Test whether the selected profile has at least one determinant-one marking at q.
+   * This existence test includes all global determinant conditions.
+   * @throws RangeError for an invalid finite field size.
+   */
   classExists(fieldSize: number | bigint): boolean;
   /**
    * Evaluate once and return one record per relative class at the chosen marking.
    * Each label receives the full uniform value, including for a split ambient class.
+   * Relative label powers use a chosen ambient representative and determinant generator.
+   * The returned array and records are frozen. Shared terms are evaluated once.
    * @throws RangeError for invalid field, marks, determinant or character coordinates.
    */
   specializeLabels(
@@ -41,16 +48,34 @@ export interface DeterminantExpression<P extends Parameter, Info extends Family<
   ): readonly LabeledDeterminantValue[];
 }
 
-/**
- * The rational GL or U torus surjects onto the determinant group. Conjugation
- * by its elements permutes the relative labels while fixing the determinant
- * kernel pointwise. All labels therefore share the same torus terms and theta.
- */
-export function labeledTorusFormula<P extends Parameter, Info extends Family<P>>(
+/** Construct the SL formula and retain the selected regular or Jordan family type. */
+export function determinantTorusFormula<Info extends Family<SpecialLinearParameter>>(
   coset: RootDatumCoset,
+  word: readonly number[],
   classInfo: Info,
-  formula: ConstrainedDeligneLusztigExpression<P>,
-): DeterminantExpression<P, Info> {
+  maximumTerms?: number,
+): DeterminantExpression<SpecialLinearParameter, Info>;
+
+/** Construct the SU formula and retain the selected regular or Jordan family type. */
+export function determinantTorusFormula<Info extends Family<SpecialUnitaryParameter>>(
+  coset: RootDatumCoset,
+  word: readonly number[],
+  classInfo: Info,
+  maximumTerms?: number,
+): DeterminantExpression<SpecialUnitaryParameter, Info>;
+
+/**
+ * The rational GL or U torus surjects onto its determinant group. Conjugation
+ * by its elements permutes the relative labels and fixes the determinant-one
+ * subtorus pointwise. Thus every label has the same terms and theta values.
+ */
+export function determinantTorusFormula(
+  coset: RootDatumCoset,
+  word: readonly number[],
+  classInfo: Family<Parameter>,
+  maximumTerms: number = 100_000,
+): DeterminantExpression<Parameter, Family<Parameter>> {
+  const formula = constrainedExpression(coset, word, classInfo.parameter, maximumTerms);
   return Object.freeze({
     ...formula,
     coset,

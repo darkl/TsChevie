@@ -55,8 +55,9 @@ export interface JordanClassInfo<P extends DeterminantParameter>
    */
   labelsAt(fieldSize: number | bigint): readonly DeterminantLabel[];
   /**
-   * Place the repeated spectrum in the original determinant-one torus, forgetting the unipotent part
-   * and relative determinant label. Its Weyl orbit is Frobenius stable.
+   * Return the semisimple part common to all relative labels at this marking,
+   * expressed in the original determinant-one torus. Each eigenvalue repeats
+   * according to its Jordan partition; its Weyl orbit is Frobenius stable.
    * @throws RangeError for invalid fields, norms, periods, collisions or determinant.
    */
   semisimplePart(options: SpectrumSpecialization): SemisimpleElement;
@@ -108,7 +109,11 @@ export abstract class DeterminantOneJordanCatalog<
     this.#sign = form.sign;
   }
 
-  /** Stream primary profiles with symbolic determinant and splitting conditions. */
+  /**
+   * Stream all symbolic Jordan profiles in canonical primary order, with one slot
+   * per distinct eigenvalue orbit. Counts and marks are computed lazily.
+   * Each entry's classExists(q) tests its determinant-one existence conditions.
+   */
   get classTypes(): Iterable<JordanClassInfo<P>, void, undefined> {
     return this.#entries();
   }
@@ -165,7 +170,9 @@ export abstract class DeterminantOneJordanCatalog<
   }
 
   /**
-   * Stream positive-multiplicity families with numerical counts and labels at q.
+   * Stream realizable Jordan families with exact counts and relative labels at q.
+   * Field validation is immediate. Iteration follows classTypes order and filters
+   * zero multiplicities without enumerating individual eigenvalue assignments.
    * @throws RangeError for an invalid finite field size.
    */
   specialize(fieldSize: number | bigint): Iterable<NumericJordanClassInfo<P>, void, undefined> {

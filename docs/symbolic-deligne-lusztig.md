@@ -264,13 +264,32 @@ console.log(value.toCanonical(4).join(', ')); // coefficients of 1 and i
 2240, -3584
 ```
 
-## Special linear torus sums
+## Determinant-one class formulas
 
-Choose `specialLinearClassTypes(G)` for regular semisimple classes or
-`{ scope: 'all' }` for [all Jordan profiles](mixed-classes.md#special-linear-jordan-families).
-In both scopes `catalog.expression(word, profile)` uses the supplied SL
-lattice. For an existing class record, `deligneLusztigExpression(G, word, entry.parameter)`
-returns the same formal terms.
+SL and SU share the catalog-to-formula workflow in the original rank n−1 lattice.
+
+| Group     | Catalog                                        | Orbit step | Determinant scalars            |
+| --------- | ---------------------------------------------- | ---------- | ------------------------------ |
+| Split SLₙ | `specialLinearClassTypes(rootdatum('sl', n))`  | x ↦ x^q    | F_q×, of order q−1             |
+| SUₙ       | `specialUnitaryClassTypes(rootdatum('su', n))` | x ↦ x^(−q) | Norm-one scalars, of order q+1 |
+
+The default scope gives regular semisimple profiles. `{ scope: 'all' }` includes
+arbitrary Jordan partitions. Select an entry with `catalog.classInfo(profile)`,
+then form `catalog.expression(word, entry.profile)`. Its `parameter` records
+the orbit conditions and one global determinant equation. Passing that record
+to `deligneLusztigExpression(G, word, entry.parameter)` gives the same terms.
+
+Use `formula.classExists(q)` for profile availability, `specialize(options)`
+for the common uniform value, and `specializeLabels(options)` to retain each
+relative class label. Labels use generator powers relative to a chosen ambient
+GL or U representative and determinant generator. The extending rational torus
+realizes every determinant and fixes its determinant-one subtorus pointwise,
+so its conjugation reaches all those labels and preserves theta.
+
+### Special linear torus sums
+
+The [SL Jordan catalog](mixed-classes.md#special-linear-jordan-families)
+uses q-power primaries with one product-of-norms equation.
 
 Take a scalar a and a quadratic eigenvalue b, each with one Jordan block
 of size two. The SL₆ condition is (a·N(b))² = 1. The word [0, 2, 4]
@@ -312,18 +331,13 @@ the character by a power of the determinant, trivial on this torus.
 
 Each cycle of length l assigned to an orbit of degree d gives a cycle
 of length l/d for the GL Green calculation over F\_(q^d). The marked
-arguments satisfy one global determinant equation. The extending GL
-torus realizes every determinant by the field norm and centralizes its
-SL subtorus. Its conjugation therefore reaches all the relative class
-labels while preserving θ. Use `specialize` for the common value and
-`specializeLabels` for one copy on each label.
+arguments satisfy one global determinant equation. Each cyclic factor's
+norm surjects onto F_q×, as required by the shared label argument.
 
-## Special unitary torus sums
+### Special unitary torus sums
 
-Use `specialUnitaryClassTypes(G)` for regular semisimple families or
-`{ scope: 'all' }` for [all Jordan profiles](mixed-classes.md#special-unitary-jordan-families).
-Both accept `catalog.expression(word, profile)`. With a marked entry,
-`deligneLusztigExpression(G, word, entry.parameter)` gives the same terms.
+The [SU Jordan catalog](mixed-classes.md#special-unitary-jordan-families)
+uses inverse-Frobenius primaries with one determinant equation.
 
 In SU₆ let x and y be distinct norm-one eigenvalues with partitions (2)
 and (2,2). The determinant condition is x²y⁴ = 1. For the empty word
@@ -373,8 +387,6 @@ x2, x2, x1
 At q = 2 the determinant condition forces x = y. At q = 3 the choice
 x = 1, y = i gives two SU classes. The first coordinate takes values
 1, i, i, so the uniform value on each label is 22 + 44i.
-`specialize(options)` gives this value once. `specializeLabels(options)`
-pairs it with each relative label.
 
 The n rows of `weightFrame` sum to zero in the supplied rank n−1 lattice.
 `coordinateWeights` selects the first weight in each cycle. A cycle of
@@ -383,11 +395,9 @@ D = 1 − q + q² − ⋯ + (−q)^(ℓ−1). The product over all cycles is one
 Adding the same multiple of the vector of these D values to `character`
 therefore preserves every θ value.
 
-The extending U torus surjects onto the norm-one scalars by determinant.
-Indeed, each cyclic factor has order (q+1)|D| and its D-th powers have
-order q+1. Conjugation by this torus reaches each SU label in the U
-class and fixes the SU torus pointwise. This explains why the same sum
-works for every label and why each matching point contributes once.
+Each cyclic factor of the extending U torus has order (q+1)|D|. Its
+D-th powers therefore have order q+1, which gives determinant surjectivity
+onto the norm-one scalars for the shared label argument.
 
 ## Regular even orthogonal class families
 

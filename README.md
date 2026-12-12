@@ -44,15 +44,19 @@ label its unipotent characters, with degrees expressed in the field size q.
 
 ## API map
 
-| Import               | What to compute                                                          | Examples                                                                                                                                                                                                              |
-| -------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tschevie`           | All public APIs, including `mixedClasses`                                | [Mixed classes in PGL₄](docs/mixed-classes.md), [product tables](docs/products.md)                                                                                                                                    |
-| `tschevie/coxeter`   | Roots, reduced words and Bruhat order                                    | [Group words](docs/hecke.md#group-words-and-written-products)                                                                                                                                                         |
-| `tschevie/rootdata`  | Integral root data, Frobenius, rational tori and semisimple classes      | [Rational splitting](docs/root-data.md#rational-splitting-of-a-given-semisimple-orbit), [torus intersections](docs/torus-intersection.md)                                                                             |
-| `tschevie/hecke`     | Standard and Kazhdan–Lusztig bases, cells and character tables           | [Unequal parameters in B₂](docs/hecke.md#type-b-unequal-parameter-character-tables), [Schur elements](docs/hecke-schur.md)                                                                                            |
-| `tschevie/unipotent` | Characters, Green tables, ICC matrices, induction and character formulas | [Class labels](docs/unipotent-data.md), [characters](docs/unipotent-characters.md), [Green values](docs/green-values.md#symbolic-and-numeric-calls), [ICC matrices](docs/icc.md), [Levi maps](docs/harish-chandra.md) |
+| Import               | What to compute                                                     | Examples                                                                                                                                                                                                              |
+| -------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tschevie`           | All public APIs, including `mixedClasses`                           | [Mixed classes in PGL₄](docs/mixed-classes.md), [product tables](docs/products.md)                                                                                                                                    |
+| `tschevie/coxeter`   | Roots, reduced words and Bruhat order                               | [Group words](docs/hecke.md#group-words-and-written-products)                                                                                                                                                         |
+| `tschevie/rootdata`  | Integral root data, Frobenius, rational tori and semisimple classes | [Rational splitting](docs/root-data.md#rational-splitting-of-a-given-semisimple-orbit), [torus intersections](docs/torus-intersection.md)                                                                             |
+| `tschevie/hecke`     | Standard and Kazhdan–Lusztig bases, cells and character tables      | [Unequal parameters in B₂](docs/hecke.md#type-b-unequal-parameter-character-tables), [Schur elements](docs/hecke-schur.md)                                                                                            |
+| `tschevie/unipotent` | Classes, characters, Green and ICC tables, Levi maps and formulas   | [Class labels](docs/unipotent-data.md), [characters](docs/unipotent-characters.md), [Green values](docs/green-values.md#symbolic-and-numeric-calls), [ICC matrices](docs/icc.md), [Levi maps](docs/harish-chandra.md) |
 
 ## From a class profile to a character formula
+
+A class catalog supplies profiles, symbolic existence conditions and formula
+parameters. Follow the [class-to-formula workflow](docs/symbolic-deligne-lusztig.md#choose-a-class-and-torus)
+for the supported families, including [SL and SU](docs/symbolic-deligne-lusztig.md#determinant-one-class-formulas).
 
 Choose a Jordan profile and a torus word before choosing the field size q.
 In U₄ the word `[0]` gives a four-cycle. A period-two eigenvalue orbit

@@ -386,8 +386,9 @@ validation, matching and specialization by responsibility.
   periods, disjointness and the determinant equation. The all-class
   scopes share `DeterminantOneJordanCatalog.ts` for relative labels and
   `DeterminantJordanCounts.ts` for the splitting index, class sizes and
-  Macdonald totals. `DeterminantExpressions.ts` associates one uniform
-  torus sum with all the relative labels of a marking.
+  Macdonald totals. `DeterminantExpressions.ts` constructs the torus sum through the shared
+  provider registry and associates it with all the relative labels of a marking.
+  Its SL and SU overloads retain each catalog's precise family type.
   The GL and U generating products in
   `GeneralLinearClasses.ts` provide the full-group counts.
 - `PrimaryProfiles.ts` streams signed degrees and Jordan partitions. Its

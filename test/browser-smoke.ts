@@ -189,6 +189,47 @@ export function runBrowserSmoke(): BrowserSmokeResult {
     'mixed U8 torus allocations and character',
   );
 
+  const sl = library.specialLinearClassTypes(rootdatum('sl', 6), { scope: 'all' });
+  const slFormula = sl.expression([0, 2, 4], {
+    primary: [
+      { degree: 1, partition: [2] },
+      { degree: 2, partition: [2] },
+    ],
+  });
+  const slValues = slFormula.specializeLabels({
+    fieldSize: 7,
+    eigenvalues: { x1: new library.Rational(-1, 6), x2: new library.Rational(1, 48) },
+    character: [6, 0, 0],
+  });
+  check(
+    slFormula.terms.length === 12 &&
+      slFormula.terms.every((term) => term.coefficient.toString() === '1') &&
+      slValues.map((row) => row.label.power).join(',') === '0,1' &&
+      slValues.every((row) => row.value.toCanonical(8).join(',') === '4,4,0,-4'),
+    'SL6 determinant-one torus sum on both labels',
+  );
+
+  const su = library.specialUnitaryClassTypes(rootdatum('su', 6), { scope: 'all' });
+  const suValues = su
+    .expression([], {
+      primary: [
+        { degree: 1, partition: [2] },
+        { degree: 1, partition: [2, 2] },
+      ],
+    })
+    .specializeLabels({
+      fieldSize: 3,
+      eigenvalues: { x1: 0, x2: new library.Rational(1, 4) },
+      character: [1, 0, 0],
+    });
+  check(
+    suValues.map((row) => row.label.power).join(',') === '0,1' &&
+      suValues.every(
+        (row) => row.terms.length === 3 && row.value.toCanonical(4).join(',') === '22,44',
+      ),
+    'SU6 determinant-one torus sum on both labels',
+  );
+
   const orthogonalD4 = rootdatum('so', 9);
   const d4Splitting = library.rationalSemisimpleClasses(
     orthogonalD4,

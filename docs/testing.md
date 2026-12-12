@@ -36,7 +36,9 @@ The browser also exercises Sp/GSp counts, the two SO₄ orientations,
 the nonsplit `2(q²+1)θ(−1,−1)` contribution and the embedded D₄ frame.
 It verifies the [joint SO₈ labels](symbolic-deligne-lusztig.md#even-orthogonal-jordan-families)
 and the [mixed U₈ character](symbolic-deligne-lusztig.md#two-allocations-on-one-unitary-torus)
-through the installed class catalogs.
+through the installed class catalogs. The shared SL/SU formula constructor is
+checked on the [SL₆ and SU₆ relative labels](symbolic-deligne-lusztig.md#determinant-one-class-formulas),
+with exact cyclotomic values on both labels.
 The runtime uses native ESM without a bundler or Node polyfills.
 The browser and temporary installation are released when the check finishes.
 This opt-in command leaves the hosted fast/exhaustive cadence unchanged.

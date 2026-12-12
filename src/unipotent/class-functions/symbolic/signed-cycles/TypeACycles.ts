@@ -24,7 +24,7 @@ import {
   frobeniusExpression,
 } from '../SymbolicElementArithmetic.js';
 import { determinantOneConditions, orbitConditions } from '../PrimarySpectrum.js';
-import type { SymbolicElement } from '../SymbolicElementTypes.js';
+import type { SymbolicClassCondition, SymbolicElement } from '../SymbolicElementTypes.js';
 import { symbolicConstant, symbolicFrobenius } from '../SymbolicElements.js';
 import { linearMatchingBlock } from './LinearBlocks.js';
 import { typeATorusCycles } from './SignedCycleMatching.js';
@@ -78,7 +78,9 @@ function unitarySpectrum(primary: UnitaryJordanParameter['primary']) {
 }
 
 /** Recompute the determinant equation from the same marks used to construct theta arguments. */
-export function specialUnitarySpectrum(primary: UnitaryJordanParameter['primary']) {
+export function specialUnitarySpectrum(
+  primary: UnitaryJordanParameter['primary'],
+): MarkedSpectrum<SpecialUnitaryParameter> {
   const { orbits, conditions, determinant } = unitarySpectrum(primary);
   const parameter: SpecialUnitaryParameter = Object.freeze({
     kind: 'special-unitary',
@@ -90,7 +92,9 @@ export function specialUnitarySpectrum(primary: UnitaryJordanParameter['primary'
 }
 
 /** Apply q-power Frobenius and constrain the product of the orbit norms in SL. */
-export function specialLinearSpectrum(primary: SpecialLinearParameter['primary']) {
+export function specialLinearSpectrum(
+  primary: SpecialLinearParameter['primary'],
+): MarkedSpectrum<SpecialLinearParameter> {
   const orbits = primary.map(({ element, degree }) =>
     Array.from({ length: degree }, (_, i) => symbolicFrobenius(element, i)),
   );
@@ -106,12 +110,12 @@ export function specialLinearSpectrum(primary: SpecialLinearParameter['primary']
 }
 
 type TypeAParameter = UnitaryJordanParameter | SpecialUnitaryParameter | SpecialLinearParameter;
-type MarkedSpectrum<P extends TypeAParameter> = Omit<
-  ReturnType<typeof unitarySpectrum>,
-  'parameter'
-> & {
+interface MarkedSpectrum<P extends TypeAParameter> {
   readonly parameter: P;
-};
+  readonly orbits: readonly (readonly SymbolicElement[])[];
+  readonly conditions: readonly SymbolicClassCondition[];
+  readonly determinant: EigenvalueExpression;
+}
 
 /**
  * A cycle of length l admits a degree-d primary when d divides l. Its

@@ -1,7 +1,5 @@
-import type { LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
-import { labeledTorusFormula, type DeterminantExpression } from './DeterminantExpressions.js';
-import { deligneLusztigExpression } from '../symbolic/DeligneLusztigExpression.js';
+import { determinantTorusFormula, type DeterminantExpression } from './DeterminantExpressions.js';
 import type {
   DeligneLusztigExpressionSpecialization,
   SpecializedDeligneLusztigExpression,
@@ -65,6 +63,7 @@ export class SpecialUnitaryClassCatalog extends RegularDeterminantCatalog<Specia
   /**
    * Form the regular semisimple torus sum for a zero-based Weyl word and orbit profile.
    * The formal theta arguments retain the cycle order and global determinant equation.
+   * maximumTerms bounds distinct torus points and defaults to 100,000.
    * @throws RangeError for an invalid word, nonregular profile or exceeded point bound.
    */
   expression(
@@ -72,7 +71,7 @@ export class SpecialUnitaryClassCatalog extends RegularDeterminantCatalog<Specia
     profile: UnitaryClassProfile,
     maximumTerms?: number,
   ): SpecialUnitaryExpression<SpecialUnitaryClassInfo> {
-    return torusFormula(this.coset, word, this.classInfo(profile), maximumTerms);
+    return determinantTorusFormula(this.coset, word, this.classInfo(profile), maximumTerms);
   }
 }
 
@@ -113,16 +112,6 @@ export interface SpecialUnitaryExpression<Info extends SpecialUnitaryFamily = Sp
   ): readonly LabeledSpecialUnitaryValue[];
 }
 
-function torusFormula<Info extends SpecialUnitaryFamily>(
-  coset: RootDatumCoset,
-  word: readonly number[],
-  classInfo: Info,
-  maximumTerms?: number,
-): SpecialUnitaryExpression<Info> {
-  const formula = deligneLusztigExpression(coset, word, classInfo.parameter, maximumTerms);
-  return labeledTorusFormula(coset, classInfo, formula);
-}
-
 /** All SU_n Jordan families in either characteristic, with relative determinant-coset labels. */
 export class SpecialUnitaryJordanCatalog extends DeterminantOneJordanCatalog<SpecialUnitaryParameter> {
   /**
@@ -144,7 +133,9 @@ export class SpecialUnitaryJordanCatalog extends DeterminantOneJordanCatalog<Spe
 
   /**
    * Build a symbolic Deligne–Lusztig sum for a zero-based torus word and Jordan profile.
-   * Use specializeLabels to retain every relative SU label at one determinant-one marking.
+   * specializeLabels retains all relative SU labels for one marking, each with
+   * the same uniform sum. Labels are relative to a chosen U representative
+   * and determinant generator. Eigenvalues and theta remain symbolic until specialize.
    * @throws RangeError for an invalid word, profile or point budget (default 100,000).
    * @example
    * const catalog = specialUnitaryClassTypes(rootdatum('su', 4),{scope:'all'});
@@ -156,7 +147,7 @@ export class SpecialUnitaryJordanCatalog extends DeterminantOneJordanCatalog<Spe
     profile: UnitaryClassProfile,
     maximumTerms?: number,
   ): SpecialUnitaryExpression<SpecialUnitaryJordanInfo> {
-    return torusFormula(this.coset, word, this.classInfo(profile), maximumTerms);
+    return determinantTorusFormula(this.coset, word, this.classInfo(profile), maximumTerms);
   }
 }
 

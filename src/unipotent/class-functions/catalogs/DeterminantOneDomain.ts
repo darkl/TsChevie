@@ -50,7 +50,10 @@ export interface DeterminantParameter {
   readonly conditions: readonly SymbolicClassCondition[];
 }
 
-/** Multiplicative phases in Q/Z at a prime power q. */
+/**
+ * Choose a prime-power field size and exact multiplicative phases in Q/Z.
+ * An eigenvalue mark r means exp(2πir). Keys are the variable names in parameter.primary.
+ */
 export type SpectrumSpecialization = Pick<
   DeligneLusztigExpressionSpecialization,
   'fieldSize' | 'eigenvalues'
@@ -110,13 +113,17 @@ export abstract class DeterminantOneDomain<P extends DeterminantParameter> {
       .shift((this.dimension * this.rank) / 2));
   }
 
-  /** Symbolic count of the selected classes, computed without traversing the profiles. */
+  /**
+   * Symbolic count for the catalog's scope. Terms retain their divisibility
+   * conditions on q−1 or q+1 and are computed without traversing classTypes.
+   */
   get classCountFormula(): DeterminantCount {
     return (this.#total ??= this.#totalFormula(this.dimension));
   }
 
   /**
-   * Count the selected classes at the prime power q.
+   * Count individual rational classes in this catalog's scope at the prime power q.
+   * This sums all realizable profiles, including their relative determinant labels.
    * @throws RangeError for an invalid finite field size.
    */
   classCount(fieldSize: number | bigint): bigint {
@@ -194,7 +201,11 @@ export interface RegularClassInfo<P> {
   readonly isSemisimple: true;
   /** Formal eigenvalue marks with the global determinant-one equation. */
   readonly parameter: P;
-  /** Orbit supplies before the determinant restriction. Use classExists for the full test. */
+  /**
+   * Individual eigenvalue-orbit supplies, before the determinant restriction.
+   * parameter.conditions also includes the global determinant equation.
+   * classExists(q) tests availability with that equation imposed.
+   */
   readonly conditions: readonly LinearOrbitSupply[];
   /** Number of distinct classes after the determinant restriction. */
   readonly classMultiplicity: DeterminantCount;
@@ -208,8 +219,9 @@ export interface RegularClassInfo<P> {
    */
   classExists(fieldSize: number | bigint): boolean;
   /**
-   * Place a validated spectrum in the original diagonal torus. Its Weyl orbit
-   * is Frobenius stable. The displayed point can require an extension field.
+   * Place the marked spectrum in the original diagonal torus. Its Weyl orbit
+   * is Frobenius stable and the point itself can require an extension field.
+   * Validates exact orbit periods, disjointness and determinant one.
    * @throws RangeError for invalid fields, norms, periods, collisions or determinant.
    */
   representative(options: SpectrumSpecialization): SemisimpleElement;
@@ -218,9 +230,13 @@ export interface RegularClassInfo<P> {
 /** One positive-multiplicity family with cardinalities evaluated at q. */
 export interface NumericRegularClassInfo<P>
   extends Pick<RegularClassInfo<P>, 'name' | 'profile' | 'parameter' | 'isSemisimple'> {
+  /** Prime-power field size q at which the family is realizable. */
   readonly fieldSize: bigint;
+  /** Number of individual classes across all eigenvalue markings in this family. */
   readonly classMultiplicity: bigint;
+  /** Order of the determinant-one centralizing torus of one class. */
   readonly centralizerOrder: bigint;
+  /** Number of group elements in one class. */
   readonly classSize: bigint;
 }
 
@@ -231,7 +247,11 @@ export interface NumericRegularClassInfo<P>
 export abstract class RegularDeterminantCatalog<
   P extends DeterminantParameter,
 > extends DeterminantOneDomain<P> {
-  /** Lazy orbit-length profiles, including families absent over small fields. */
+  /**
+   * Stream symbolic orbit-length profiles in canonical primary order.
+   * Availability is tested separately by each entry's classExists(q).
+   * Symbolic marks and polynomial counts are computed lazily when requested.
+   */
   get classTypes(): Iterable<RegularClassInfo<P>, void, undefined> {
     return this.#entries();
   }
@@ -278,6 +298,8 @@ export abstract class RegularDeterminantCatalog<
 
   /**
    * Stream realizable regular semisimple families with exact sizes and multiplicities.
+   * Field validation is immediate. Iteration computes positive-multiplicity entries
+   * in the same primary order as classTypes without enumerating their eigenvalues.
    * @throws RangeError for an invalid finite field size.
    */
   specialize(fieldSize: number | bigint): Iterable<NumericRegularClassInfo<P>, void, undefined> {
