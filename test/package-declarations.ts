@@ -8,6 +8,8 @@ import {
   type ProjectiveUnitaryJordanRepresentative,
   type NumericProjectiveUnitaryJordanInfo,
   projectiveUnitaryClassTypes,
+  type ProjectiveUnitaryExpression,
+  type ProjectiveUnitaryDeligneLusztigExpression,
   type ProjectiveUnitaryClassInfo,
   type ProjectiveUnitaryParameter,
   type ProjectiveUnitaryRepresentative,
@@ -55,8 +57,17 @@ const pguPoint: ProjectiveUnitaryRepresentative = pguInfo.rationalRepresentative
 });
 const pguOrder: bigint = pguPoint.centralizerOrder;
 const pguKey: string = pguPoint.rationalKey;
-// @ts-expect-error The regular PGU catalog does not expose a formula provider.
-projectiveUnitary.expression([]);
+const pguFormula: ProjectiveUnitaryExpression<ProjectiveUnitaryClassInfo> =
+  projectiveUnitary.expression([0], pguInfo.profile);
+const pguDirect: ProjectiveUnitaryDeligneLusztigExpression = deligneLusztigExpression(
+  projectiveUnitary.coset,
+  [0],
+  pguParameter,
+);
+const pguFormulaKey: string = pguFormula.specialize({
+  fieldSize: 2,
+  eigenvalues: { x1: new Rational(1, 9) },
+}).rationalKey;
 // @ts-expect-error Unitary primary marks remain immutable.
 pguParameter.primary[0].partition.push(2);
 // @ts-expect-error A unitary projective parameter has a distinct family identity.
@@ -85,8 +96,9 @@ const pguAllScope: 'all' = new ProjectiveUnitaryJordanCatalog(rootdatum('psu', 4
 pguMixedPartition.push(3);
 // @ts-expect-error Mixed families expose their semisimple part explicitly.
 pguMixedInfo.representative({});
-// @ts-expect-error PGU torus formulas have a separate provider boundary.
-mixedUnitary.expression([]);
+const pguMixedFormula: ProjectiveUnitaryExpression<ProjectiveUnitaryJordanInfo> =
+  mixedUnitary.expression([], pguMixedInfo.profile);
+const pguRetainedFamily: ProjectiveUnitaryJordanInfo = pguMixedFormula.classInfo;
 // @ts-expect-error Scopes are exact discriminants.
 projectiveUnitaryClassTypes(rootdatum('psu', 3), { scope: 'mixed' });
 

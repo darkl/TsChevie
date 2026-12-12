@@ -90,7 +90,8 @@ or [choose a class catalog](docs/symbolic-deligne-lusztig.md#supplied-classes-an
   [torus sums in the projective lattice](docs/symbolic-deligne-lusztig.md#projective-linear-torus-sums).
 - Classify [regular PGUₙ spectra](docs/mixed-classes.md#regular-projective-unitary-families)
   and [mixed Jordan classes](docs/mixed-classes.md#projective-unitary-jordan-families)
-  with norm-one scalar symmetries and rational labels.
+  with norm-one scalar symmetries, rational labels and
+  [projective torus formulas](docs/symbolic-deligne-lusztig.md#projective-unitary-torus-sums).
 - Start with [a connected SO₄ label in SO₅](docs/symbolic-deligne-lusztig.md#from-a-class-label-to-a-formula)
   or [a pair of orientations in SO₈](docs/symbolic-deligne-lusztig.md#even-orthogonal-jordan-families).
 - [Supply eigenvalues directly](docs/symbolic-deligne-lusztig.md#start-with-a-supplied-class)

@@ -601,6 +601,11 @@ replaces its variable by its r-th power. The resulting count stays q-symbolic
 and lazy. PGU₃(2), for example, has ten classes in all, including its three
 regular semisimple labels.
 
+Both PGU scopes provide
+[`expression(word, profile)`](symbolic-deligne-lusztig.md#projective-unitary-torus-sums).
+Its character arguments use the original projective lattice and its
+specialized value retains the decorated rational class key.
+
 ## Regular special unitary families
 
 Use `specialUnitaryClassTypes(rootdatum('su', n))` for regular semisimple

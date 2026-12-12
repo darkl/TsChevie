@@ -45,6 +45,17 @@ import {
   verifyProjectiveUnitaryJordanFrobenius,
 } from '../../test/fixtures/verify-projective-unitary-jordan.ts';
 
+import {
+  verifyProjectiveUnitaryMixedFormula,
+  verifyProjectiveUnitaryAllocation,
+  verifyProjectiveUnitaryFormulaLabels,
+  verifyProjectiveUnitaryReturnPolynomials,
+} from '../../test/fixtures/verify-projective-unitary-expressions.ts';
+
+verifyProjectiveUnitaryMixedFormula(api);
+verifyProjectiveUnitaryAllocation(api);
+verifyProjectiveUnitaryFormulaLabels(api);
+verifyProjectiveUnitaryReturnPolynomials(api);
 assert.equal(api.ProjectiveUnitaryJordanCatalog, ProjectiveUnitaryJordanCatalog);
 verifyProjectiveUnitaryJordanDescent(api);
 verifyProjectiveUnitaryJordanFrobenius(api);

@@ -264,6 +264,8 @@ the roots, coroots and integral lattice of split Sp, GSp or odd SO. In GSp
 it also certifies the primitive multiplier.
 `signed-cycles/SignedCycleMatching.ts` recovers the signed permutation from
 the torus action and matches compatible cycle types directly.
+`signed-cycles/TypeAPrimaryMatching.ts` shares primary validation, exact phases
+and GL/U Green blocks with the projective providers.
 `signed-cycles/TypeACycles.ts` follows each marked orbit under q-power
 Frobenius in SL or inverse Frobenius in U and SU. It recovers the
 permutation directly on the defining weights with the prescribed sign.
@@ -399,14 +401,16 @@ validation, matching and specialization by responsibility.
   `ScalarStabilizer.ts` distinguishes semisimple and decoration-preserving
   scalar groups. `ProjectiveLinearTypes.ts` defines the class-side API.
   `ProjectiveExpressions.ts` retains the selected family and rational labels.
-  `signed-cycles/ProjectiveCycles.ts` projects shared GL matches into the
+  `signed-cycles/ProjectiveCycles.ts` projects shared GL and U matches into the
   original adjoint lattice, adding Green contributions at equal projected
   arguments and retaining the coupled torus equations.
   `ProjectiveUnitaryCatalog.ts` preserves the regular PGU facade; its
   `{scope: 'all'}` overload selects `ProjectiveUnitaryJordanCatalog.ts`.
   `ProjectiveUnitaryBase.ts` owns the lazy original-lattice frame and counts;
   `ProjectiveUnitaryRecords.ts` builds both scopes with their full unitary
-  transport. These reuse signed scalar counts, decorated rational keys,
+  transport. Both scopes share the projective formula adapter, which retains
+  the norm-one scalar condition and rational class key. These reuse signed
+  scalar counts, decorated rational keys,
   projective point/block conversion and unitary primary marks.
   `ProjectiveUnitaryTypes.ts` keeps the distinct parameter identity and
   separates semisimple from decoration-preserving component groups.

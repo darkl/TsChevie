@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
 import { integerInverse, multiply, transpose } from '../src/algebra/Matrix.js';
 import {
+  verifyProjectiveUnitaryReturnPolynomials,
   verifyProjectiveUnitaryMixedFormula,
   verifyProjectiveUnitaryAllocation,
   verifyProjectiveUnitaryFormulaLabels,
@@ -10,6 +11,8 @@ it('combines unequal unitary Green contributions and applies the scalar quotient
   verifyProjectiveUnitaryMixedFormula(api));
 it('projects the six U8 allocations with exact coefficients and scalar-trivial characters', () =>
   verifyProjectiveUnitaryAllocation(api));
+it('matches complete stored GL3 and U3 Green coefficient fixtures through projective return blocks', () =>
+  verifyProjectiveUnitaryReturnPolynomials(api));
 it('distinguishes rational labels, torus misses, absent classes and theta cancellation', () =>
   verifyProjectiveUnitaryFormulaLabels(api));
 it('retains cubic inverse Frobenius and checks qF(t)=t in the original projective lattice', () => {

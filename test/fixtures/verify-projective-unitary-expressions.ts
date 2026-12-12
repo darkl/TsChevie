@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import type { EigenvalueExpression } from '../../src/index.js';
 import type { FixtureAPI } from './FixtureAPI.ts';
+import { readFixture, requiredFixture } from './FixtureIO.ts';
 import { canonicalPolynomial } from './canonical.ts';
 import { formalArgumentsKey } from './verify-projective-linear-expressions.ts';
 
@@ -246,4 +247,126 @@ export function verifyProjectiveUnitaryFormulaLabels(api: FixtureAPI): void {
       }),
     { name: 'RangeError', message: /regularity/ },
   );
+}
+
+/** All stored GL3(q²) and U3(q³) Green entries retain their projected inverse-Frobenius phases. */
+export function verifyProjectiveUnitaryReturnPolynomials(api: FixtureAPI): void {
+  const relative = [[1, 1, 1], [2, 1], [3]];
+  const linear = requiredFixture(
+    readFixture('type-a.json', new URL('./oracles/type-a.json', import.meta.url)).cases.find(
+      (c) => c.family === 'gl' && c.dimension === 3 && c.fieldSize === 'symbolic',
+    ),
+  );
+  const unitary = requiredFixture(
+    readFixture(
+      'unitary-values.json',
+      new URL('./oracles/unitary-values.json', import.meta.url),
+    ).cases.find((c) => c.family === 'u' && c.dimension === 3 && c.fieldBranch === 2),
+  );
+  assert.deepEqual(linear.classPartitions, relative);
+  assert.deepEqual(unitary.greenPartitions, relative);
+  const linearWords = [[], [0], [1, 0]];
+  const unitaryWords = [
+    [0, 1, 0, 2, 1, 0, 3, 2, 1, 4, 3, 2],
+    [0, 1, 3],
+    [3, 2, 1, 0],
+  ];
+  for (const degree of [2, 3]) {
+    const n = 3 * degree;
+    const catalog = api.projectiveUnitaryClassTypes(api.rootdatum('psu', n), { scope: 'all' });
+    let words = linearWords;
+    if (degree === 3) {
+      words = unitaryWords;
+    }
+    const x = variable('x1', degree);
+    const orbit: EigenvalueExpression[] = [
+      x,
+      { kind: 'power', value: { kind: 'frobenius', value: x, power: 1 }, exponent: -1 },
+    ];
+    if (degree === 3) {
+      orbit[0] = variable('x1', 6);
+      orbit[1] = {
+        kind: 'power',
+        value: { kind: 'frobenius', value: orbit[0], power: 1 },
+        exponent: -1,
+      };
+      orbit.push({ kind: 'frobenius', value: orbit[0], power: 2 });
+    }
+    for (const [i, row] of relative.entries()) {
+      // Independent adjacent transpositions followed by negative reversal.
+      // These are defining-vector permutations, not a projective ratio permutation.
+      const permutation = Array.from({ length: n }, (_, k) => k);
+      for (const s of words[i]) {
+        for (let k = 0; k < n; k++) {
+          if (permutation[k] === s) {
+            permutation[k] = s + 1;
+          } else if (permutation[k] === s + 1) {
+            permutation[k] = s;
+          }
+        }
+      }
+      for (let k = 0; k < n; k++) {
+        permutation[k] = n - 1 - permutation[k];
+      }
+      const seen = new Set<number>();
+      const cycles: number[][] = [];
+      for (let k = 0; k < n; k++) {
+        if (seen.has(k)) {
+          continue;
+        }
+        const cycle: number[] = [];
+        let position = k;
+        do {
+          cycle.push(position);
+          seen.add(position);
+          position = permutation[position];
+        } while (position !== k);
+        cycles.push(cycle);
+      }
+      assert.deepEqual(
+        cycles.map((c) => c.length).sort((a, b) => a - b),
+        row.map((length) => degree * length).sort((a, b) => a - b),
+      );
+      const expected = new Set<string>();
+      const point = Array<EigenvalueExpression>(n);
+      const choose = (index: number): void => {
+        if (index === cycles.length) {
+          expected.add(formalArgumentsKey(adjacent(point)));
+          return;
+        }
+        const cycle = cycles[index];
+        for (let seed = 0; seed < degree; seed++) {
+          for (const [j, position] of cycle.entries()) {
+            point[position] = orbit[(seed + cycle.length - j) % degree];
+          }
+          choose(index + 1);
+        }
+      };
+      choose(0);
+      for (const [j, partition] of relative.entries()) {
+        const f = catalog.expression(words[i], {
+          primary: [{ degree, partition }],
+          scalarOrder: 1,
+        });
+        let coefficient: ReturnType<typeof canonicalPolynomial>;
+        if (degree === 2) {
+          coefficient = canonicalPolynomial(linear.green[i][j]).map(([e, a, b]) => [2 * e, a, b]);
+        } else {
+          coefficient = unitary.green[i][j].map(([e, coords]) => {
+            assert.equal(e % 2, 0);
+            assert.deepEqual(coords.slice(1), ['0']);
+            return [(3 * e) / 2, coords[0], '0'];
+          });
+        }
+        assert.equal(f.terms.length, expected.size);
+        assert.deepEqual(
+          new Set(f.terms.map((t) => formalArgumentsKey(t.theta.argument))),
+          expected,
+        );
+        for (const t of f.terms) {
+          assert.deepEqual(canonicalPolynomial(t.coefficient), coefficient);
+        }
+      }
+    }
+  }
 }

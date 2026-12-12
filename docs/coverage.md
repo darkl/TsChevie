@@ -219,11 +219,11 @@ unitary datum, including its low-rank forms. Its scalar group has order
 q+1 and Frobenius acts by −q on the geometric cyclic component group.
 The original paired lattice and full embedded torus action are retained.
 
-| Scope                                 | Status                                   |
-| ------------------------------------- | ---------------------------------------- |
-| Regular semisimple PGU catalog        | Rank-general norm-one scalar quotient    |
-| Mixed PGU Jordan catalog              | Rank-general decorated norm-one quotient |
-| Symbolic PGU torus-character formulas | Open                                     |
+| Scope                                 | Status                                     |
+| ------------------------------------- | ------------------------------------------ |
+| Regular semisimple PGU catalog        | Rank-general norm-one scalar quotient      |
+| Mixed PGU Jordan catalog              | Rank-general decorated norm-one quotient   |
+| Symbolic PGU torus-character formulas | Rank-general projection of unitary matches |
 
 Independent inverse-Frobenius spectra check every regular and mixed
 primary/scalar stratum and centralizer for n ≤ 6 at q=2,3 and n ≤ 5
@@ -236,6 +236,15 @@ primaries test the exact linear and unitary return maps. Lattice and
 paired-root changes check the full embedded Frobenius.
 The conditional count polynomials are compared coefficient by coefficient;
 routine tests use the committed independent oracles without Julia.
+
+Both scopes provide [symbolic PGU torus sums](symbolic-deligne-lusztig.md#projective-unitary-torus-sums).
+Exact regressions cover unequal U₂ Green weights, a scalar-stabilized mixed
+class, six U₈ allocations, and rational PGU₂/PGU₃ labels. The complete stored
+GL₃(q²) and U₃(q³) Green fixtures check all nine polynomial entries of each
+return block through PGU₆ and PGU₉, including their marked phase arguments.
+Scalar-trivial U characters check the quotient normalization independently.
+Changed integral/root frames preserve values; torus misses, impossible
+scalar strata and theta cancellation have separate tests.
 
 ## Special unitary class catalog
 
