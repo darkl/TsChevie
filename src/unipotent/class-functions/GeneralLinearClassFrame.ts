@@ -112,7 +112,7 @@ export function generalLinearClassFrame(group: RootDatum, coset?: RootDatumCoset
 }
 
 /** Unitary Frobenius negates and reverses all weights, including the central direction in U1 and U2. */
-export function unitaryClassFrame(coset: RootDatumCoset): Matrix {
+export function unitaryClassDomain(coset: RootDatum | RootDatumCoset) {
   const reject = (): never => {
     throw new RangeError('Expected a full unitary U_n lattice with negative-reversal Frobenius');
   };
@@ -124,5 +124,5 @@ export function unitaryClassFrame(coset: RootDatumCoset): Matrix {
   if (!equalMatrices(multiply(weights, coset.F), expected)) {
     return reject();
   }
-  return weights;
+  return { group: coset.W, coset, frame: { weights, similitude: false } };
 }

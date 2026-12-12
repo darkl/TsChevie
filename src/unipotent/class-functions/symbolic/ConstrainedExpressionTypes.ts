@@ -1,3 +1,4 @@
+import type { UnitaryJordanParameter } from '../catalogs/UnitaryClassCatalog.js';
 import type { EvenOrthogonalJordanParameter } from '../catalogs/EvenOrthogonalJordanTypes.js';
 import type { Matrix } from '../../../algebra/Matrix.js';
 import type { RootDatum } from '../../../rootdata/RootDatum.js';
@@ -316,6 +317,7 @@ export type SymplecticRankTwoParameter =
   | { readonly kind: 'symplectic'; readonly stratum: 'mixed-involution' };
 
 export type ConstrainedParameter =
+  | UnitaryJordanParameter
   | SymplecticExpressionParameter
   | EvenOrthogonalRegularCycleParameter
   | EvenOrthogonalJordanParameter

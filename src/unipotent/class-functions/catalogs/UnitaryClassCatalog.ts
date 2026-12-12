@@ -5,7 +5,10 @@ import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
 import { finiteField } from '../../FiniteField.js';
 import { unitaryOrderProduct } from '../../type-a/TypeAProducts.js';
-import { unitaryClassFrame } from '../GeneralLinearClassFrame.js';
+import { unitaryClassDomain } from '../GeneralLinearClassFrame.js';
+import { deligneLusztigExpression } from '../symbolic/DeligneLusztigExpression.js';
+import type { ConstrainedDeligneLusztigExpression } from '../symbolic/ConstrainedExpressionTypes.js';
+import { unitaryReturnSign } from '../symbolic/signed-cycles/UnitaryCycles.js';
 import {
   generalLinearClassParameter,
   linearCentralizerOrder,
@@ -33,13 +36,14 @@ export interface UnitaryClassProfile {
   readonly primary: readonly UnitaryPrimaryType[];
 }
 
-/** Marked eigenvalues for a unitary family, before choosing q or field generators. */
+/** Marked eigenvalues for deligneLusztigExpression on a full unitary coset. */
 export interface UnitaryJordanParameter {
   readonly kind: 'unitary';
   /**
-   * The i-th representative is x(i+1) in canonical order. Each has exact
-   * period degree under x ↦ x^(−q), and their orbits must be disjoint.
-   * The field and norm of element give the containing domain.
+   * Catalog entries use x1, x2, ... in canonical order. Each mark has
+   * exact period d under x ↦ x^(−q), disjoint from the other marked orbits.
+   * Declare a degree-d field for even d, or a degree-2d field with norm
+   * one to the degree-d subfield for odd d.
    */
   readonly primary: readonly (UnitaryPrimaryType & { readonly element: SymbolicElement })[];
 }
@@ -80,6 +84,20 @@ export interface UnitaryClassInfo {
   classExists(fieldSize: number | bigint): boolean;
 }
 
+/** A torus sum together with the field-size conditions of its full unitary class family. */
+export interface UnitaryJordanExpression
+  extends ConstrainedDeligneLusztigExpression<UnitaryJordanParameter> {
+  /** Original unitary Frobenius on the full integral lattice. */
+  readonly coset: RootDatumCoset;
+  /** Canonical Jordan profile with orbit counts and centralizer order. */
+  readonly classInfo: UnitaryClassInfo;
+  /**
+   * Test the availability of the primary orbits independently of this torus and character.
+   * @throws RangeError unless fieldSize is a prime power in the safe integer range.
+   */
+  classExists(fieldSize: number | bigint): boolean;
+}
+
 /** A realizable Jordan family at one prime power. Its marked eigenvalues remain formal. */
 export interface NumericUnitaryClassInfo
   extends Pick<UnitaryClassInfo, 'name' | 'profile' | 'parameter' | 'isSemisimple'> {
@@ -110,21 +128,17 @@ function countPolynomial(n: number): LaurentPolynomial {
   return counts[n];
 }
 
-// The d-th return acts on each multiplicity space by a unitary
-// involution for odd d and by split Frobenius for even d (§6.2).
-function returnSign(degree: number): 1 | -1 {
-  if (degree % 2 === 0) {
-    return 1;
-  }
-  return -1;
-}
-
 function markPrimary(profile: UnitaryClassProfile): UnitaryJordanParameter {
   const one = symbolicConstant(1);
   const primary = profile.primary.map((block, index) =>
     Object.freeze({
       ...block,
-      element: symbolicCycleElement('x' + (index + 1), block.degree, returnSign(block.degree), one),
+      element: symbolicCycleElement(
+        'x' + (index + 1),
+        block.degree,
+        unitaryReturnSign(block.degree),
+        one,
+      ),
     }),
   );
   return Object.freeze({ kind: 'unitary', primary: Object.freeze(primary) });
@@ -133,7 +147,7 @@ function markPrimary(profile: UnitaryClassProfile): UnitaryJordanParameter {
 function centralizer(profile: UnitaryClassProfile): LaurentPolynomial {
   let order = ONE;
   for (const block of profile.primary) {
-    order = order.mul(linearCentralizerOrder(block, returnSign(block.degree)));
+    order = order.mul(linearCentralizerOrder(block, unitaryReturnSign(block.degree)));
   }
   return order;
 }
@@ -161,7 +175,7 @@ export class UnitaryClassCatalog {
    * @throws RangeError for a different lattice or Frobenius action.
    */
   constructor(input: RootDatumCoset) {
-    this.weightFrame = unitaryClassFrame(input);
+    this.weightFrame = unitaryClassDomain(input).frame.weights;
     this.group = input.W;
     this.coset = input;
     this.rank = input.W.rank;
@@ -212,6 +226,33 @@ export class UnitaryClassCatalog {
    */
   classInfo(input: UnitaryClassProfile): UnitaryClassInfo {
     return this.#record(generalLinearClassParameter(this.rank, input.primary, 'U'));
+  }
+
+  /**
+   * Compute the symbolic Deligne–Lusztig formula on one Jordan family.
+   * The zero-based Weyl word specifies the torus in this catalog's weight frame.
+   * Each term uses one theta coordinate per cycle of the permutation underlying
+   * wF. Empty terms mean the torus misses this class whenever the family exists.
+   * @throws RangeError for an invalid word, profile or point budget, including
+   * a sum exceeding maximumTerms (default 100,000).
+   * @example
+   * const catalog = unitaryClassTypes(rootdatum('u', 6));
+   * const f = catalog.expression([1,0], {primary:[{degree:2,partition:[2,1]}]});
+   * f.terms.map(t => t.coefficient.toString()); // ["-q^2 + 1", "-q^2 + 1"]
+   */
+  expression(
+    word: readonly number[],
+    profile: UnitaryClassProfile,
+    maximumTerms?: number,
+  ): UnitaryJordanExpression {
+    const classInfo = this.classInfo(profile);
+    const formula = deligneLusztigExpression(this.coset, word, classInfo.parameter, maximumTerms);
+    return Object.freeze({
+      ...formula,
+      coset: this.coset,
+      classInfo,
+      classExists: classInfo.classExists,
+    });
   }
 
   #record(primary: readonly UnitaryPrimaryType[]): UnitaryClassInfo {

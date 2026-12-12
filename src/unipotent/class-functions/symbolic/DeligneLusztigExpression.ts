@@ -1,3 +1,4 @@
+import type { UnitaryJordanParameter } from '../catalogs/UnitaryClassCatalog.js';
 import type { EvenOrthogonalJordanParameter } from '../catalogs/EvenOrthogonalJordanTypes.js';
 import { constrainedExpression } from './ConstrainedExpressions.js';
 import type {
@@ -185,6 +186,24 @@ export function deligneLusztigExpression(
   parameter: readonly GeneralLinearEigenvalueType[],
   maximumTerms?: number,
 ): DeligneLusztigExpression;
+
+/**
+ * Compute a full unitary torus sum on the marked parameter of a Jordan family.
+ * Each coordinate starts at the least natural weight in its torus cycle. A
+ * degree-d primary allows d phases under x ↦ x^(−q). Norm and orbit conditions
+ * are checked at specialization, including when the intersection is empty.
+ * @param input Full U_n coset with its integral central direction.
+ * @param word Zero-based torus Weyl word in the supplied frame.
+ * @param parameter A unitaryClassTypes record's parameter or compatible marked data.
+ * @param maximumTerms Limit on distinct matches, default 100,000.
+ * @throws RangeError for incompatible unitary, torus or primary data or an exceeded limit.
+ */
+export function deligneLusztigExpression(
+  input: RootDatumCoset,
+  word: readonly number[],
+  parameter: UnitaryJordanParameter,
+  maximumTerms?: number,
+): ConstrainedDeligneLusztigExpression<UnitaryJordanParameter>;
 
 /**
  * Construct the regular semisimple formula in split or nonsplit even SO at odd q.

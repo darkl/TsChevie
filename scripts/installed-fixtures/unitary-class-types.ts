@@ -5,9 +5,17 @@ import {
   verifyUnitarySupply,
   verifyUnitaryTotals,
 } from '../../test/fixtures/verify-unitary-class-types.ts';
+import {
+  verifyEvenUnitaryReturn,
+  verifyOddUnitaryReturn,
+  verifyUnitaryMiss,
+} from '../../test/fixtures/verify-unitary-expressions.ts';
 
 assert.equal(api.UnitaryClassCatalog, UnitaryClassCatalog);
 assert.equal(api.unitaryClassTypes, unitaryClassTypes);
 verifyUnitaryTotals(api);
 verifyUnitarySupply(api);
-console.log('Installed unitary Jordan polynomials, orbit conditions and class sizes passed');
+verifyEvenUnitaryReturn(api);
+verifyOddUnitaryReturn(api);
+verifyUnitaryMiss(api);
+console.log('Installed unitary Jordan polynomials, class sizes and exact torus formulas passed');

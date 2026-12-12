@@ -126,6 +126,7 @@ export type {
   UnitaryClassExistenceCondition,
   UnitaryClassInfo,
   UnitaryClassProfile,
+  UnitaryJordanExpression,
   UnitaryJordanParameter,
   UnitaryPrimaryType,
 } from './class-functions/catalogs/UnitaryClassCatalog.js';

@@ -175,6 +175,9 @@ of degree one with partition `[1]` need four distinct elements.
   belongs to 𝔽(q^d)×. In both cases the marks stand for disjoint orbits
   of exact period d.
 
+Use [`catalog.expression(word, family.profile)`](symbolic-deligne-lusztig.md#full-unitary-torus-sums)
+to obtain the Green coefficients and formal character arguments on an embedded torus.
+
 The e-th iterate fixes q^e − (−1)^e eigenvalues. Möbius inversion removes
 shorter periods, and division by d gives `orbitCount(d)`. On a multiplicity
 space the return group is unitary over q^d for odd d and general linear over

@@ -153,6 +153,19 @@ it('certifies a transported lattice with reordered paired roots', () => {
   expect(catalog.group).toBe(group);
   expect(multiply(basis, transported.F)).toEqual(multiply(original.F, basis));
   expect(catalog.classCount(3)).toBe(188n);
+
+  const profile = {
+    primary: [
+      { degree: 1, partition: [1, 1] },
+      { degree: 2, partition: [1] },
+    ],
+  };
+  const formula = catalog.expression([order.indexOf(1)], profile);
+  const standard = api.unitaryClassTypes(original).expression([1], profile);
+  expect(formula.terms).toEqual(standard.terms);
+  expect(formula.terms).toHaveLength(2);
+  expect(formula.coordinateWeights).toEqual(basis.slice(0, 3));
+  expect(multiply(basis, formula.torus.F)).toEqual(multiply(standard.torus.F, basis));
 });
 
 it('normalizes and freezes profiles and validates dimensions, orbit lengths and fields', () => {

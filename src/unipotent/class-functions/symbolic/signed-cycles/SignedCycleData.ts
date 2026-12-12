@@ -1,3 +1,5 @@
+import type { UnitaryJordanParameter } from '../../catalogs/UnitaryClassCatalog.js';
+import type { EigenvalueExpression } from '../ExpressionTypes.js';
 import type { EvenOrthogonalJordanParameter } from '../../catalogs/EvenOrthogonalJordanTypes.js';
 import { freezeMatrix, integerInverse, multiply } from '../../../../algebra/Matrix.js';
 import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
@@ -48,7 +50,7 @@ export function symbolicCycleElement(
 export interface SignedCycleContext {
   readonly group: RootDatum;
   readonly coset?: RootDatumCoset;
-  readonly frame: SignedCycleFrame;
+  readonly frame: Pick<SignedCycleFrame, 'weights' | 'similitude'>;
   readonly torus: RootDatumSubcoset;
 }
 
@@ -59,6 +61,7 @@ export interface SignedCycleMatch {
 }
 
 type CycleParameter =
+  | UnitaryJordanParameter
   | SymplecticRegularCycleParameter
   | SymplecticSemisimpleCycleParameter
   | EvenOrthogonalRegularCycleParameter
@@ -72,12 +75,14 @@ interface SignedCycleClass<P extends CycleParameter> {
   readonly multiplier: SymbolicElement;
   readonly elements: readonly SymbolicElement[];
   readonly conditions: readonly SymbolicClassCondition[];
+  /** Full unitary determinants use the norms of the marked eigenvalue orbits. */
+  readonly determinant?: EigenvalueExpression;
   readonly selfDualUnipotentOrbit?: SymbolicSelfDualUnipotentOrbit | undefined;
 }
 
 /** Retain the base-field multiplier and certify the Sp/GSp lattice convention. */
 export function cycleMultiplier(
-  frame: SignedCycleFrame,
+  frame: SignedCycleContext['frame'],
   supplied?: SymbolicElement,
 ): SymbolicElement {
   const mu = immutableElement(supplied ?? symbolicConstant(1));
@@ -217,7 +222,7 @@ export function cycleExpressionData<P extends CycleParameter>(
     parameter,
     elements: Object.freeze([...elements]),
     conditions,
-    determinant: expressionPower(mu.expression, rank),
+    determinant: data.determinant ?? expressionPower(mu.expression, rank),
     terms: Object.freeze(terms),
   });
 }

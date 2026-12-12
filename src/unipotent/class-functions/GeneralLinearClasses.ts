@@ -30,8 +30,8 @@ function compare(a: GeneralLinearPrimaryType, b: GeneralLinearPrimaryType): numb
   return 0;
 }
 
-/** Validate the primary decomposition and canonicalize component and Jordan-block order. */
-export function generalLinearClassParameter(
+/** Normalize partitions in input order so named eigenvalues retain their assigned Jordan data. */
+export function linearClassEntries(
   n: number,
   parameter: GeneralLinearClassType,
   family: 'GL' | 'U' = 'GL',
@@ -61,7 +61,16 @@ export function generalLinearClassParameter(
   if (result.reduce((m, p) => m + p.degree * size(p.partition), 0) !== n) {
     throw new RangeError(`The primary type must have the ${family} natural dimension`);
   }
-  return Object.freeze(result.sort(compare));
+  return Object.freeze(result);
+}
+
+/** Catalog entries use a canonical order independent of the supplied orbit names. */
+export function generalLinearClassParameter(
+  n: number,
+  parameter: GeneralLinearClassType,
+  family: 'GL' | 'U' = 'GL',
+): GeneralLinearClassType {
+  return Object.freeze([...linearClassEntries(n, parameter, family)].sort(compare));
 }
 
 /**

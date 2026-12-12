@@ -133,8 +133,14 @@ lazy caches are checked. See the [F₄ Schur guide](hecke-schur.md#f₄-ordered-
 Uₙ vector form for every positive n and either characteristic. It counts
 Jordan families, individual classes and centralizers over symbolic q. Tests
 compare the count polynomials through n = 9, sum the class equation through
-n = 7 and check finite rational classes through U₄. SU, central quotients
-and symbolic unitary Deligne–Lusztig evaluation remain separate work.
+n = 7 and check finite rational classes through U₄.
+
+[Symbolic torus formulas](symbolic-deligne-lusztig.md#full-unitary-torus-sums)
+cover every Jordan profile in the full unitary catalog. Exact tests compare
+all nine entries of each stored GL₃ and U₃ Green table after substitution
+of q² and q³ respectively, with all torus-point arguments. Independent
+finite-field checks reach U₆ and include nontrivial characters. Special
+unitary groups and central quotients require separate class catalogs.
 
 ## Full Deligne–Lusztig class functions
 

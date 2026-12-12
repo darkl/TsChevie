@@ -264,6 +264,9 @@ the roots, coroots and integral lattice of split Sp, GSp or odd SO. In GSp
 it also certifies the primitive multiplier.
 `signed-cycles/SignedCycleMatching.ts` recovers the signed permutation from
 the torus action and matches compatible cycle types directly.
+`signed-cycles/UnitaryCycles.ts` follows the single inverse-Frobenius
+orbit of each marked unitary primary. It sends these phases to the same
+`LinearBlocks.ts` matcher that uses reciprocal pairs in Sp and SO.
 `orthogonal/OddOrthogonalCycles.ts` handles the optional −1 plane in the
 regular case. `OrthogonalJordanCycles.ts` matches Jordan profiles for
 both SO catalogs. `OrthogonalBlockClasses.ts` identifies native SO labels

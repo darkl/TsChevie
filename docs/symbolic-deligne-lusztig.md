@@ -55,11 +55,11 @@ shows direct lookup when you already know both eigenspaces.
 
 Keep the three kinds of data separate.
 
-| What you have                                                                                 | How to use it                                                                                                                                                   |
-| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Connected label from [`rationalClassNames`](unipotent-data.md#class-and-springer-conventions) | Match the eigenspace, Witt form and label. The same label can occur in several families.                                                                        |
-| Catalog entry                                                                                 | Use `entry.name` as a family key within the catalog. Save `entry.profile` for `catalog.classInfo(profile)` or either SO Jordan catalog's `expression` method.   |
-| Evaluator input                                                                               | For Sp/GSp and both SO catalogs, use `deligneLusztigExpression(G, word, entry.parameter)` with the original group or coset to preserve the frame and Frobenius. |
+| What you have                                                                                 | How to use it                                                                                                                                                                             |
+| --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Connected label from [`rationalClassNames`](unipotent-data.md#class-and-springer-conventions) | Match the eigenspace, Witt form and label. The same label can occur in several families.                                                                                                  |
+| Catalog entry                                                                                 | Use `entry.name` as a family key within the catalog. Save `entry.profile` for `catalog.classInfo(profile)` or `catalog.expression(word, entry.profile)` in U and both SO Jordan catalogs. |
+| Evaluator input                                                                               | For U, Sp/GSp and both SO forms, use `deligneLusztigExpression(G, word, entry.parameter)` with the original group or coset to preserve the frame and Frobenius.                           |
 
 A family's `classMultiplicity` counts individual classes at a compatible q.
 [Class existence, an empty intersection and character cancellation](#existence-and-vanishing-in-so₅)
@@ -121,7 +121,7 @@ when assigning eigenvalues, including when the torus misses the class and
 
 ## Supplied classes and class catalogs
 
-A symbolic parameter describes one chosen class family. The symplectic and
+A symbolic parameter describes one chosen class family. The unitary, symplectic and
 orthogonal catalogs supply these parameters before you choose q.
 Finite-field enumeration supplies individual classes at a specified q.
 
@@ -131,7 +131,7 @@ Finite-field enumeration supplies individual classes at a specified q.
 | Split or nonsplit SO(2n) in odd characteristic                      | [`evenOrthogonalClassTypes(G)`](#regular-even-orthogonal-class-families)  | Regular families by default, [semisimple and mixed scopes](#even-orthogonal-jordan-families) with joint SO labels |
 | Split SO(2n+1) in odd characteristic                                | [`oddOrthogonalClassTypes(G)`](#regular-odd-orthogonal-class-families)    | Regular families by default, [semisimple and mixed scopes](#odd-orthogonal-jordan-families) with rational labels  |
 | Split Sp/GSp and a multiplier square class                          | [`symplecticClassTypes(G, options)`](#q-free-symplectic-primary-catalogs) | Lazy q-free primary profiles, exact multiplicities and symbolic parameters                                        |
-| Full Uₙ in any characteristic                                       | [`unitaryClassTypes(G)`](mixed-classes.md#full-unitary-jordan-families)   | Symbolic Jordan profiles, primary availability, class counts and centralizer orders                               |
+| Full Uₙ in any characteristic                                       | [`unitaryClassTypes(G)`](mixed-classes.md#full-unitary-jordan-families)   | Jordan profiles, class counts and [symbolic torus sums](#full-unitary-torus-sums)                                 |
 | Group and field size                                                | `semisimpleClasses(G, q)`                                                 | Semisimple class catalog with rational labels                                                                     |
 | One rational semisimple class                                       | `mixedClasses(splitting, i)`                                              | Rational mixed labels above that semisimple part, including certified component fusion                            |
 | Chosen mixed label and torus at that field                          | `deligneLusztigMixedValue(mixed, T, j)`                                   | Exact cyclotomic value on the supplied entry                                                                      |
@@ -146,6 +146,69 @@ consumes a selected mixed entry. The
 [contribution adapter](#component-transport-contribution-expressions) retains
 formal coefficients from an existing reference-field matching certificate;
 validity across other field branches requires its own certificate and chart.
+
+## Full unitary torus sums
+
+Start with a [unitary Jordan profile](mixed-classes.md#full-unitary-jordan-families).
+The catalog's `expression(word, profile)` keeps the profile, class counts
+and symbolic eigenvalues alongside the formula. For a marked record
+`entry`, the equivalent direct call is
+`deligneLusztigExpression(G, word, entry.parameter)`.
+
+In U₆ take a primary of period two with partition (2,1). The word
+`[1, 0]` gives one cycle of length six after including the reversing
+Frobenius. The connected centralizer is GL₃(q²), where this torus has
+cycle type (3). Its Green coefficient on (2,1) is 1−q² at each of the
+two matching points. For a representative a the formula is
+**(1−q²)(θ(a) + θ(a^(−q)))**.
+
+```js
+import { Rational, rootdatum, unitaryClassTypes } from 'tschevie';
+
+const catalog = unitaryClassTypes(rootdatum('u', 6));
+const profile = { primary: [{ degree: 2, partition: [2, 1] }] };
+const f = catalog.expression([1, 0], profile);
+console.log(f.terms.map((t) => t.coefficient.toString()).join(', '));
+console.log(f.classExists(2), f.classExists(3));
+console.log(catalog.expression([0, 1, 2], profile).terms.length);
+
+const point = { fieldSize: 3, eigenvalues: { x1: new Rational(1, 8) } };
+console.log(f.specialize(point).value.toString());
+console.log(f.specialize({ ...point, character: [1] }).value.toString());
+```
+
+```text
+-q^2 + 1, -q^2 + 1
+false true
+0
+-16
+0
+```
+
+At q = 2 there is no primary of period two. At q = 3 it exists, but
+a torus with an odd cycle misses this family. The six-cycle torus meets
+it twice. Its two terms cancel for the chosen exponent one.
+
+For any n, let τ(x) = x^(−q). Each torus cycle starts at its least
+natural-weight index. `coordinateWeights` gives these characters in the
+original lattice. A cycle of length ℓ can use a degree-d primary
+when d divides ℓ and the block has room for ℓ/d copies. Its θ argument is one
+of the d phases τʲ(a), embedded in the cycle field. Each labeled cycle
+chooses its phase independently. For odd ℓ the coordinate has norm one
+from 𝔽(q^(2ℓ)) to 𝔽(q^ℓ). For even ℓ it lies in 𝔽(q^ℓ)×.
+
+| Primary period d | Rational factor for multiplicity m | Product of the d eigenvalues                           |
+| ---------------- | ---------------------------------- | ------------------------------------------------------ |
+| Odd              | Uₘ(q^d)                            | Norm of a from 𝔽(q^(2d)) to 𝔽(q²)                      |
+| Even             | GLₘ(q^d)                           | b / b^q, where b is the norm of a from 𝔽(q^d) to 𝔽(q²) |
+
+The determinant uses each product to power m. The
+[character formula](https://publications.ias.edu/node/372) assigns the
+ordinary Green value of each rational factor at the supplied partition,
+with relative cycle lengths ℓ/d. Multiply these values for a given point.
+The [unitary centralizer description](https://arxiv.org/pdf/0902.2238#page=37)
+explains the two return groups. Specialization checks exact periods,
+disjointness of marked orbits, and prescribed norms even for an empty sum.
 
 ## Regular even orthogonal class families
 

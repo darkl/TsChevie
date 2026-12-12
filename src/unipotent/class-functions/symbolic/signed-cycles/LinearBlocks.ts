@@ -161,15 +161,20 @@ function blockGreenValue(block: NormalizedBlock, cycles: readonly number[]): Lau
   );
 }
 
-/** Retain the GL/U signed return rule behind the common centralizer-block matcher. */
+/**
+ * The return sign and relative torus cycle lengths determine the GL/U Green row.
+ * A trace orbit allows both reciprocal choices. Full U supplies its own single
+ * orbit of inverse-Frobenius phases in the same coordinate chart.
+ */
 export function linearMatchingBlock(
   block: NormalizedBlock,
   mu: SymbolicElement,
+  phases: readonly SymbolicElement[] = reciprocalCyclePhases(block, mu),
 ): SignedMatchingBlock {
   return Object.freeze({
     primary: block,
     capacity: block.multiplicity,
-    phases: reciprocalCyclePhases(block, mu),
+    phases,
     relativeCycle(torus: TorusSignedCycle): RelativeSignedCycle | undefined {
       if (torus.length % block.length !== 0) {
         return undefined;
