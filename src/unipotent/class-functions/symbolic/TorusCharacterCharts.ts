@@ -1,5 +1,6 @@
 import type { Matrix } from '../../../algebra/Matrix.js';
 import type { UnitaryJordanParameter } from '../catalogs/UnitaryClassCatalog.js';
+import type { EvenOrthogonalJordanParameter } from '../catalogs/EvenOrthogonalJordanTypes.js';
 import type { DeligneLusztigExpression } from './DeligneLusztigExpression.js';
 import type {
   ConstrainedDeligneLusztigExpression,
@@ -7,8 +8,9 @@ import type {
   SymplecticExpressionParameter,
   OddOrthogonalRegularCycleParameter,
   OddOrthogonalJordanParameter,
+  EvenOrthogonalRegularCycleParameter,
 } from './ConstrainedExpressionTypes.js';
-import { signedCycleFrame } from './signed-cycles/SignedCycleFrame.js';
+import { evenOrthogonalFrame, signedCycleFrame } from './signed-cycles/SignedCycleFrame.js';
 
 /** Supported formulas with a certified full defining-weight character basis. */
 export type TorusCharacterExpression =
@@ -18,6 +20,8 @@ export type TorusCharacterExpression =
       | SymplecticExpressionParameter
       | OddOrthogonalRegularCycleParameter
       | OddOrthogonalJordanParameter
+      | EvenOrthogonalRegularCycleParameter
+      | EvenOrthogonalJordanParameter
     >;
 
 /** Original integral basis and the formula's possibly shorter torus-coordinate chart. */
@@ -40,6 +44,10 @@ const chartProviders: Partial<Record<ConstrainedParameter['kind'], ChartProvider
     frame: signedCycleFrame(expression.group, expression.coset, 'B').weights,
     coordinates: expression.coordinateWeights,
   }),
+  'even-orthogonal': (expression) => ({
+    frame: evenOrthogonalFrame(expression.group).weights,
+    coordinates: expression.coordinateWeights,
+  }),
   symplectic: (expression) => {
     const frame = signedCycleFrame(expression.group, expression.coset, 'C');
     if (frame.similitude) {
@@ -54,8 +62,9 @@ const chartProviders: Partial<Record<ConstrainedParameter['kind'], ChartProvider
 };
 
 /**
- * Resolve a GL, U, split Sp/GSp or odd SO chart in the caller's integral lattice.
+ * Resolve a GL, U, split Sp/GSp or supported SO chart in the caller's integral lattice.
  * The paired-lattice certificates preserve the SO vector form and the coupled GSp multiplier row.
+ * Even SO charts use the expression's full torus Frobenius, including a nonsplit outer sign.
  * @throws RangeError for determinant-kernel or central-quotient charts without this basis.
  */
 export function torusCharacterChart(expression: TorusCharacterExpression): TorusCharacterChart {
@@ -68,7 +77,7 @@ export function torusCharacterChart(expression: TorusCharacterExpression): Torus
   const provider = chartProviders[expression.parameter.kind];
   if (provider === undefined) {
     throw new RangeError(
-      'Character parameters require a full GL or U expression or certified split Sp/GSp or odd SO chart',
+      'Character parameters require a full GL or U expression or certified split Sp/GSp or SO vector chart',
     );
   }
   return provider(expression);
