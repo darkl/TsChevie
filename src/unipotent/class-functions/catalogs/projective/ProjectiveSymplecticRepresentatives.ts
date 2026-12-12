@@ -3,7 +3,10 @@ import { Rational, safeNumber } from '../../../../algebra/Rational.js';
 import { fractions, inverse, multiply, rationalMultiply } from '../../../../algebra/Matrix.js';
 import { subspets } from '../../../../rootdata/RootDatumSubcoset.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
-import { ss } from '../../../../rootdata/semisimple/geometric/SemisimpleElement.js';
+import {
+  ss,
+  type SemisimpleElement,
+} from '../../../../rootdata/semisimple/geometric/SemisimpleElement.js';
 import { reducedWord } from '../../../../rootdata/semisimple/geometric/SemisimpleWeyl.js';
 import { projectiveRationalKey } from './ScalarStabilizer.js';
 import type {
@@ -13,28 +16,42 @@ import type {
   ProjectiveSymplecticSpecialization,
 } from './ProjectiveSymplecticTypes.js';
 
+/** One signed Frobenius orbit of equal-multiplicity eigenspaces in natural half-spectrum order. */
+export interface ProjectiveSymplecticReturnBlock {
+  readonly degree: number;
+  readonly multiplicity: number;
+  readonly sign: 1 | -1;
+}
+
 /**
- * The marked half-spectrum is x,x^q,... in each block. Frobenius rotates a
- * positive block and returns through mu/x in a negative one. On 2*lambda_i-mu
- * this is an ordinary signed permutation. Convert its exact root permutation
- * to a word by Coxeter descent, preserving the actual ambient root indices.
+ * Frobenius cycles eigenvalue blocks while keeping each vector position inside
+ * its multiplicity block. Negative returns replace lambda by mu/lambda. On
+ * 2*lambda-mu this is a signed permutation; Coxeter descent converts its full
+ * root action to an ambient word in the caller's actual simple-root indices.
  */
-function frobeniusWord(
+export function projectiveSymplecticFrobeniusWord(
   frame: ProjectiveSymplecticFrame,
-  info: ProjectiveSymplecticClassInfo,
+  blocks: readonly ProjectiveSymplecticReturnBlock[],
 ): readonly number[] {
   const n = frame.group.rank;
   const image = Array.from({ length: n }, () => Array<number>(n).fill(0));
   let offset = 0;
-  for (const block of info.profile.primary) {
+  for (const block of blocks) {
     for (let j = 0; j < block.degree; j++) {
       let sign = 1;
       if (j + 1 === block.degree) {
         sign = block.sign;
       }
-      image[offset + j][offset + ((j + 1) % block.degree)] = sign;
+      for (let k = 0; k < block.multiplicity; k++) {
+        image[offset + j * block.multiplicity + k][
+          offset + ((j + 1) % block.degree) * block.multiplicity + k
+        ] = sign;
+      }
     }
-    offset += block.degree;
+    offset += block.degree * block.multiplicity;
+  }
+  if (offset !== n) {
+    throw new Error('The signed return blocks must fill the natural half-spectrum');
   }
   const action = rationalMultiply(
     rationalMultiply(inverse(fractions(frame.doubledWeights)), fractions(image)),
@@ -49,6 +66,24 @@ function frobeniusWord(
     return target;
   });
   return Object.freeze([...reducedWord(frame.group, permutation)].reverse());
+}
+
+/** Evaluate the original adjoint X basis on a full natural half-spectrum and its common multiplier. */
+export function projectiveSymplecticPoint(
+  frame: ProjectiveSymplecticFrame,
+  half: readonly Rational[],
+  multiplier: Rational,
+): SemisimpleElement {
+  if (half.length !== frame.group.rank) {
+    throw new Error('A projective point needs one natural half-eigenvalue per rank');
+  }
+  const cover = [...half, multiplier];
+  return ss(
+    frame.group,
+    frame.coveringWeights.map((row) =>
+      row.reduce((sum, value, j) => sum.add(cover[j].mul(value)), new Rational(0)),
+    ),
+  );
 }
 
 /** Resolve the marked GSp lift, preserving multiplier covariance and the rational projective label. */
@@ -66,13 +101,7 @@ export function projectiveSymplecticRepresentative(
     info.parameter,
     options,
   );
-  const cover = [...half, multiplier];
-  const element = ss(
-    frame.group,
-    frame.coveringWeights.map((row) =>
-      row.reduce((sum, value, j) => sum.add(cover[j].mul(value)), new Rational(0)),
-    ),
-  );
+  const element = projectiveSymplecticPoint(frame, half, multiplier);
   if (!element.pow(q).act(word).equals(element)) {
     throw new Error('The signed return must transport the Frobenius image to its marked point');
   }
@@ -99,7 +128,14 @@ export function projectiveSymplecticRepresentativeFactory(
 ): (options: ProjectiveSymplecticSpecialization) => ProjectiveSymplecticRepresentative {
   let word: readonly number[] | undefined;
   return (options: ProjectiveSymplecticSpecialization): ProjectiveSymplecticRepresentative => {
-    word ??= frobeniusWord(frame, info);
+    word ??= projectiveSymplecticFrobeniusWord(
+      frame,
+      info.profile.primary.map((block) => ({
+        degree: block.degree,
+        sign: block.sign,
+        multiplicity: 1,
+      })),
+    );
     return projectiveSymplecticRepresentative(frame, coset, info, word, options);
   };
 }

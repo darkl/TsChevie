@@ -88,7 +88,7 @@ interface SignedCycleClass<P extends CycleParameter> {
 
 /** Retain the base-field multiplier and certify the Sp/GSp lattice convention. */
 export function cycleMultiplier(
-  frame: SignedCycleContext['frame'],
+  frame: Pick<SignedCycleContext['frame'], 'similitude'>,
   supplied?: SymbolicElement,
 ): SymbolicElement {
   const mu = immutableElement(supplied ?? symbolicConstant(1));

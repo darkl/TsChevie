@@ -1,4 +1,4 @@
-import type { Rational } from '../../../../algebra/Rational.js';
+import { Rational } from '../../../../algebra/Rational.js';
 import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
@@ -90,22 +90,25 @@ interface MarkedJordanEigenvalue {
 export function projectiveSymplecticMixedSpectrum(
   parameter: ProjectiveSymplecticJordanParameter,
   info: ProjectiveSymplecticJordanInfo,
-  lifted: ConstrainedExpressionData<SymplecticSemisimpleCycleParameter>,
+  lifted: Pick<
+    ConstrainedExpressionData<SymplecticSemisimpleCycleParameter>,
+    'parameter' | 'elements' | 'conditions'
+  >,
   options: DeligneLusztigExpressionSpecialization,
 ) {
   let kind: 'characteristic-is' | 'characteristic-not' = 'characteristic-not';
   if (parameter.characteristic === 2) {
     kind = 'characteristic-is';
   }
-  const { q, values } = validatedEigenvalues(
-    lifted.elements,
-    [{ kind, prime: 2 }, ...lifted.conditions],
-    options,
-  );
   const mu = lifted.parameter.multiplier;
   if (mu === undefined) {
     throw new Error('A GSp lift must retain its multiplier');
   }
+  const { q, values } = validatedEigenvalues(
+    [mu, ...lifted.elements],
+    [{ kind, prime: 2 }, ...lifted.conditions],
+    options,
+  );
   const multiplier = eigenvaluePhase(mu.expression, q, values);
   if (q % 2n !== 0n) {
     const square = moduloOne(multiplier.mul((q - 1n) / 2n)).equals(0);
@@ -114,11 +117,13 @@ export function projectiveSymplecticMixedSpectrum(
     }
   }
   const points: MarkedJordanEigenvalue[] = [];
+  const half: Rational[] = [];
   for (const cycle of lifted.parameter.cycles) {
     const partition = cycle.unipotentPartition ?? Array<number>(cycle.multiplicity).fill(1);
     const phase = eigenvaluePhase(cycle.element.expression, q, values);
     for (let j = 0; j < cycle.length; j++) {
       const first = moduloOne(phase.mul(q ** BigInt(j)));
+      half.push(...Array<Rational>(cycle.multiplicity).fill(first));
       points.push({ phase: first, partition });
       points.push({ phase: moduloOne(multiplier.sub(first)), partition });
     }
@@ -127,13 +132,22 @@ export function projectiveSymplecticMixedSpectrum(
     const phase = eigenvaluePhase(block.element.expression, q, values);
     const partition = info.lift.selfDualClasses[index].partition;
     for (let j = 0; j < block.element.field.degree; j++) {
-      points.push({ phase: moduloOne(phase.mul(q ** BigInt(j))), partition, selfDualIndex: index });
+      const value = moduloOne(phase.mul(q ** BigInt(j)));
+      half.push(...Array<Rational>(block.rank).fill(value));
+      points.push({ phase: value, partition, selfDualIndex: index });
     }
   }
   const phases = points.map((point) => point.phase);
   const geometricLabels = points.map((point) => point.partition.join(','));
-  const geometric = scalarStabilizer(phases, q, geometricLabels, 1, [2]);
-  let order = geometric.rationalOrder;
+  const partitionStabilizer = scalarStabilizer(phases, q, geometricLabels, 1, [2]);
+  const semisimpleStabilizer = scalarStabilizer(
+    phases,
+    q,
+    points.map((point) => String(point.partition.reduce((sum, part) => sum + part, 0))),
+    1,
+    [2],
+  );
+  let order = partitionStabilizer.rationalOrder;
   if (!info.rationalScalarAction.selfDualFixed) {
     order = 1;
   }
@@ -142,38 +156,63 @@ export function projectiveSymplecticMixedSpectrum(
       'The marked mixed class has a different Jordan-preserving scalar stabilizer',
     );
   }
+  const positions = new Map(phases.map((phase, index) => [phase.toString(), index]));
+  const generator = new Rational(1, order);
+  const generatorPermutation = phases.map((phase) => {
+    const index = positions.get(moduloOne(phase.add(generator)).toString());
+    if (index === undefined) {
+      throw new Error('The rational scalar image must permute the marked eigenvalues');
+    }
+    return index;
+  });
+  const rationalScalars = Object.freeze(
+    Array.from({ length: order }, (_, i) => new Rational(i, order)),
+  );
+  const stabilizer = Object.freeze({
+    rationalOrder: parameter.profile.scalarOrder,
+    rationalScalars,
+    generatorPermutation: Object.freeze(generatorPermutation),
+  });
   const covariants = [{ phase: multiplier, weight: 2 }];
+  let rationalKey: string;
   if (info.lift.selfDualClasses.length === 0) {
-    // The all-Jordan scope agrees with the unchanged regular class key when
-    // every multiplicity is one, while full partitions still distinguish mixed classes.
-    return {
-      q,
-      values,
-      rationalKey: projectiveRationalKey(
-        phases,
-        q,
-        points.map((point) => point.partition),
-        1,
-        covariants,
-      ),
-    };
-  }
-  const representatives = info.lift.selfDualUnipotentOrbit?.representatives ?? [[]];
-  const keys = representatives.map((labels) =>
-    projectiveRationalKey(
+    // Keep the regular-scope identity when all multiplicities are one.
+    rationalKey = projectiveRationalKey(
       phases,
       q,
-      undefined,
+      points.map((point) => point.partition),
       1,
       covariants,
-      points.map((point) => {
-        if (point.selfDualIndex !== undefined) {
-          return 'Sp:' + labels[point.selfDualIndex];
-        }
-        return 'GL/U:' + point.partition.join(',');
-      }),
-    ),
-  );
-  keys.sort();
-  return { q, values, rationalKey: keys[0] };
+    );
+  } else {
+    const representatives = info.lift.selfDualUnipotentOrbit?.representatives ?? [[]];
+    const keys = representatives.map((labels) =>
+      projectiveRationalKey(
+        phases,
+        q,
+        undefined,
+        1,
+        covariants,
+        points.map((point) => {
+          if (point.selfDualIndex !== undefined) {
+            return 'Sp:' + labels[point.selfDualIndex];
+          }
+          return 'GL/U:' + point.partition.join(',');
+        }),
+      ),
+    );
+    keys.sort();
+    rationalKey = keys[0];
+  }
+  return {
+    q,
+    values,
+    rationalKey,
+    multiplier,
+    half: Object.freeze(half),
+    eigenvaluePhases: Object.freeze(phases),
+    unipotentPartitions: Object.freeze(points.map((point) => point.partition)),
+    semisimpleStabilizer,
+    stabilizer,
+  };
 }

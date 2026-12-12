@@ -332,6 +332,8 @@ export type {
   ProjectiveSymplecticJordanInfo,
   NumericProjectiveSymplecticJordanInfo,
   ProjectiveSymplecticJordanScalarAction,
+  ProjectiveSymplecticJordanScalarStabilizer,
+  ProjectiveSymplecticJordanRepresentative,
 } from './class-functions/catalogs/projective/ProjectiveSymplecticJordanTypes.js';
 export type {
   ProjectiveSymplecticClassProfile,

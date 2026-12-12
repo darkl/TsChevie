@@ -1,3 +1,4 @@
+import { ClassicalUnipotentFamily } from '../src/unipotent/classical/ClassicalFamily.js';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
 import { multiply, transpose, integerInverse } from '../src/algebra/Matrix.js';
@@ -198,6 +199,11 @@ it('marks exact class data without constructing Green or ICC factors', () => {
   const spy = vi.spyOn(kernel, 'greenFactorization').mockImplementation(() => {
     throw new Error('Green construction');
   });
+  const sizes = vi
+    .spyOn(ClassicalUnipotentFamily.prototype, 'classSizes', 'get')
+    .mockImplementation(() => {
+      throw new Error('Class sizes requested');
+    });
   try {
     const catalog = api.projectiveSymplecticClassTypes(api.rootdatum('psp', 8), { scope: 'all' });
     const record = catalog
@@ -225,7 +231,9 @@ it('marks exact class data without constructing Green or ICC factors', () => {
       expect(Object.isFrozen(value)).toBe(true);
     }
     expect(spy).not.toHaveBeenCalled();
+    expect(sizes).not.toHaveBeenCalled();
   } finally {
+    sizes.mockRestore();
     spy.mockRestore();
   }
 });

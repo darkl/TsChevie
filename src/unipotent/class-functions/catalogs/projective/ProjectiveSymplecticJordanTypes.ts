@@ -1,3 +1,5 @@
+import type { Rational } from '../../../../algebra/Rational.js';
+import type { ProjectiveScalarStabilizer } from './ProjectiveLinearTypes.js';
 import type { ProjectiveSymplecticJordanParameter } from './ProjectiveSymplecticExpressions.js';
 import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import type { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
@@ -10,6 +12,8 @@ import type {
   ProjectiveSymplecticCatalogOptions,
   ProjectiveSymplecticClassInfo,
   ProjectiveSymplecticCount,
+  ProjectiveSymplecticRepresentative,
+  ProjectiveSymplecticSpecialization,
 } from './ProjectiveSymplecticTypes.js';
 
 /** A full Jordan profile, modulo one common rational scalar action on its GSp lift. */
@@ -33,6 +37,41 @@ export interface ProjectiveSymplecticJordanScalarAction {
   readonly similitudeOrbitSize: 1 | 2;
 }
 
+/**
+ * Image of the rational mixed centralizer in the semisimple scalar component
+ * group. Rational Sp decorations can reduce this image even when their
+ * geometric Jordan partitions agree; it is not the full mixed component group.
+ */
+export interface ProjectiveSymplecticJordanScalarStabilizer {
+  readonly rationalOrder: 1 | 2;
+  readonly rationalScalars: readonly Rational[];
+  /** Permutation of distinct eigenvalues by the rational scalar generator; identity for order one. */
+  readonly generatorPermutation: readonly number[];
+}
+
+/** A semisimple torus point together with the rational unipotent decorations marking a mixed class. */
+export interface ProjectiveSymplecticJordanRepresentative
+  extends Omit<ProjectiveSymplecticRepresentative, 'scalarStabilizer'> {
+  readonly classInfo: ProjectiveSymplecticJordanInfo;
+  readonly parameter: ProjectiveSymplecticJordanParameter;
+  /** Exact normalized phases for the parameter's named variables, reusable in formula.specialize. */
+  readonly eigenvalues: Readonly<Record<string, Rational>>;
+  /** Distinct eigenvalues in primary/Frobenius/reciprocal order, followed by the rooted self-dual factors. */
+  readonly eigenvaluePhases: readonly Rational[];
+  /** Full Jordan partition at each distinct eigenvalue, parallel to eigenvaluePhases. */
+  readonly unipotentPartitions: readonly (readonly number[])[];
+  /** Scalar component group of the semisimple part, retaining eigenvalue multiplicities. */
+  readonly semisimpleScalarStabilizer: ProjectiveScalarStabilizer;
+  /** Rational scalar image preserving the full mixed decoration, including joint Sp labels. */
+  readonly scalarStabilizer: ProjectiveSymplecticJordanScalarStabilizer;
+  /** Full rational semisimple centralizer order, including its scalar components. */
+  readonly semisimpleCentralizerOrder: bigint;
+  /** Full mixed centralizer order; the existing class-size computation stays lazy until requested. */
+  readonly centralizerOrder: bigint;
+  /** Size of the full mixed class, evaluated lazily from the catalog's exact polynomial. */
+  readonly classSize: bigint;
+}
+
 /** A mixed rational family. Its centralizer uses the decoration-preserving scalar subgroup. */
 export interface ProjectiveSymplecticJordanInfo {
   readonly name: string;
@@ -51,6 +90,15 @@ export interface ProjectiveSymplecticJordanInfo {
   readonly classSize: RationalLaurentPolynomial;
   /** Test availability separately from any character formula or torus intersection. */
   classExists(fieldSize: number | bigint): boolean;
+  /**
+   * Resolve a marked mixed class in the original projective lattice. The element
+   * is its semisimple part; exact partitions and joint rational Sp-label orbits
+   * remain on classInfo. Marking builds no Green table; full mixed orders stay lazy.
+   * @throws RangeError for invalid fields, collisions, norms or a different decorated scalar order.
+   */
+  rationalRepresentative(
+    options: ProjectiveSymplecticSpecialization,
+  ): ProjectiveSymplecticJordanRepresentative;
 }
 
 /** A nonempty family with formal eigenvalues and an exact finite-field multiplicity. */

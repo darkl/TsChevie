@@ -1,3 +1,4 @@
+import { projectiveSymplecticMixedRepresentativeFactory } from './ProjectiveSymplecticMixedRepresentatives.js';
 import {
   projectiveSymplecticJordanTorusFormula,
   type ProjectiveSymplecticJordanParameter,
@@ -12,6 +13,7 @@ import { realizableProfiles, totalMultiplicity } from '../PrimaryCounting.js';
 import { traceOrbitMultiplicity } from '../TraceOrbits.js';
 import type {
   ProjectiveSymplecticCatalogOptions,
+  ProjectiveSymplecticSpecialization,
   ProjectiveSymplecticCount,
 } from './ProjectiveSymplecticTypes.js';
 import { ProjectiveSymplecticDomain } from './ProjectiveSymplecticDomain.js';
@@ -29,6 +31,7 @@ import type {
   NumericProjectiveSymplecticJordanInfo,
   ProjectiveSymplecticJordanInfo,
   ProjectiveSymplecticJordanProfile,
+  ProjectiveSymplecticJordanRepresentative,
 } from './ProjectiveSymplecticJordanTypes.js';
 
 /**
@@ -121,6 +124,11 @@ export class ProjectiveSymplecticJordanCatalog extends ProjectiveSymplecticDomai
     let centralizer: LaurentPolynomial | undefined;
     let size: RationalLaurentPolynomial | undefined;
     let parameter: ProjectiveSymplecticJordanParameter | undefined;
+    let representative:
+      | ReturnType<typeof projectiveSymplecticMixedRepresentativeFactory>
+      | undefined;
+    const frame = this.frame;
+    const coset = this.coset;
     const order = (): LaurentPolynomial => {
       centralizer ??= projectiveSymplecticJordanCentralizer(
         lift,
@@ -130,7 +138,7 @@ export class ProjectiveSymplecticJordanCatalog extends ProjectiveSymplecticDomai
       );
       return centralizer;
     };
-    return Object.freeze({
+    const info: ProjectiveSymplecticJordanInfo = Object.freeze({
       name: JSON.stringify(profile),
       isSemisimple,
       profile,
@@ -161,7 +169,14 @@ export class ProjectiveSymplecticJordanCatalog extends ProjectiveSymplecticDomai
       classExists(fieldSize: number | bigint): boolean {
         return multiplicity.evaluate(fieldSize).toBigInt() > 0n;
       },
+      rationalRepresentative(
+        options: ProjectiveSymplecticSpecialization,
+      ): ProjectiveSymplecticJordanRepresentative {
+        representative ??= projectiveSymplecticMixedRepresentativeFactory(frame, coset, info);
+        return representative(options);
+      },
     });
+    return info;
   }
 
   /**
@@ -226,6 +241,7 @@ export class ProjectiveSymplecticJordanCatalog extends ProjectiveSymplecticDomai
           return info.classSize;
         },
         classExists: info.classExists,
+        rationalRepresentative: info.rationalRepresentative,
       });
     }
   }
