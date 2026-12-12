@@ -3,20 +3,15 @@ import type { Matrix } from '../../../../algebra/Matrix.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import { finiteField } from '../../../FiniteField.js';
+import {
+  projectiveProfiles,
+  normalizedProjectiveProfile,
+  projectiveScopeCount,
+  numericProjectiveFamilies,
+} from './ProjectiveCatalogOperations.js';
 import { projectiveLinearClassDomain } from '../../GeneralLinearClassFrame.js';
-import {
-  generalLinearClassParameter,
-  generalLinearOrder,
-  linearOrbitCounter,
-  linearPrimaryProfiles,
-} from '../../GeneralLinearClasses.js';
-import { divisors } from '../DeterminantCounts.js';
-import { realizableProfiles } from '../PrimaryCounting.js';
-import {
-  scalarFixedProfileCounter,
-  projectiveRegularTotal,
-  projectiveJordanTotal,
-} from './ScalarOrbitCounts.js';
+import { generalLinearOrder, linearOrbitCounter } from '../../GeneralLinearClasses.js';
+import { scalarFixedProfileCounter } from './ScalarOrbitCounts.js';
 import {
   projectiveTorusFormula,
   type ProjectiveLinearExpression,
@@ -84,14 +79,7 @@ export abstract class ProjectiveCatalogBase<
 
   /** Closed Burnside count for this scope, computed without visiting the profiles. */
   get classCountFormula(): ProjectiveLinearCount {
-    if (this.#count === undefined) {
-      if (this.#scope === 'regular') {
-        this.#count = projectiveRegularTotal(this.dimension);
-      } else {
-        this.#count = projectiveJordanTotal(this.dimension);
-      }
-    }
-    return this.#count;
+    return (this.#count ??= projectiveScopeCount(this.dimension, this.#scope, 1));
   }
 
   /**
@@ -108,14 +96,8 @@ export abstract class ProjectiveCatalogBase<
   }
 
   *#entries(): Generator<Info, void, undefined> {
-    for (const primary of linearPrimaryProfiles(
-      this.dimension,
-      undefined,
-      this.#scope === 'regular',
-    )) {
-      for (const scalarOrder of divisors(this.dimension)) {
-        yield this.record(Object.freeze({ primary, scalarOrder }));
-      }
+    for (const profile of projectiveProfiles(this.dimension, this.#scope)) {
+      yield this.record(profile);
     }
   }
 
@@ -144,22 +126,7 @@ export abstract class ProjectiveCatalogBase<
   protected abstract record(profile: ProjectiveLinearClassProfile): Info;
 
   protected normalize(input: ProjectiveLinearClassProfile): ProjectiveLinearClassProfile {
-    const primary = generalLinearClassParameter(this.dimension, input.primary);
-    if (
-      this.#scope === 'regular' &&
-      primary.some((p) => p.partition.length !== 1 || p.partition[0] !== 1)
-    ) {
-      throw new RangeError('A regular semisimple projective class requires partition [1]');
-    }
-    const scalarOrder = input.scalarOrder;
-    if (
-      !Number.isSafeInteger(scalarOrder) ||
-      scalarOrder < 1 ||
-      this.dimension % scalarOrder !== 0
-    ) {
-      throw new RangeError('A rational scalar stabilizer order must be a positive divisor of n');
-    }
-    return Object.freeze({ primary, scalarOrder });
+    return normalizedProjectiveProfile(this.dimension, input, this.#scope, 'GL');
   }
 
   protected regularFamily(profile: ProjectiveLinearClassProfile): ProjectiveLinearClassInfo {
@@ -178,23 +145,9 @@ export abstract class ProjectiveCatalogBase<
   specialize(
     fieldSize: number | bigint,
   ): Iterable<NumericProjectiveLinearFamily<S>, void, undefined> {
-    return this.#numeric(finiteField(fieldSize, 0).q);
-  }
-
-  *#numeric(fieldSize: bigint): Generator<NumericProjectiveLinearFamily<S>, void, undefined> {
-    for (const [info, classMultiplicity] of realizableProfiles(this.classTypes, fieldSize)) {
-      yield Object.freeze({
-        name: info.name,
-        profile: info.profile,
-        isSemisimple: info.isSemisimple,
-        fieldSize,
-        classMultiplicity,
-        get parameter(): ProjectiveLinearParameter {
-          return info.parameter;
-        },
-        centralizerOrder: info.centralizerOrder.evaluate(fieldSize).toBigInt(),
-        classSize: info.classSize.evaluate(fieldSize).toBigInt(),
-      });
-    }
+    return numericProjectiveFamilies<S, ProjectiveLinearParameter>(
+      this.classTypes,
+      finiteField(fieldSize, 0).q,
+    );
   }
 }

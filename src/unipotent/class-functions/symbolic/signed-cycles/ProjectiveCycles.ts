@@ -32,6 +32,7 @@ import {
   projectiveSpectrum,
   projectiveRationalKey,
 } from '../../catalogs/projective/ScalarStabilizer.js';
+import { projectiveScalarOrder } from '../../catalogs/projective/ProjectiveCatalogOperations.js';
 import { generalLinearExpressionTerms } from '../GeneralLinearTerms.js';
 import { specializeExpressionTerms } from '../EigenvalueSpecialization.js';
 import { orbitConditions } from '../PrimarySpectrum.js';
@@ -109,13 +110,7 @@ function projectiveData<P extends ProjectiveParameter>(
     family = 'U';
   }
   const entries = linearClassEntries(dimension, supplied.primary, family);
-  if (
-    !Number.isSafeInteger(supplied.scalarOrder) ||
-    supplied.scalarOrder < 1 ||
-    dimension % supplied.scalarOrder !== 0
-  ) {
-    throw new RangeError('A rational scalar stabilizer order must be a positive divisor of n');
-  }
+  projectiveScalarOrder(dimension, supplied.scalarOrder);
   let primary = Object.freeze(
     entries.map((entry, i) => {
       const element = immutableElement(supplied.primary[i].element);

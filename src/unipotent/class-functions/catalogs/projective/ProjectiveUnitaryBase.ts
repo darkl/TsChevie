@@ -3,20 +3,16 @@ import type { Matrix } from '../../../../algebra/Matrix.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import { finiteField } from '../../../FiniteField.js';
+import {
+  projectiveProfiles,
+  normalizedProjectiveProfile,
+  projectiveScopeCount,
+  numericProjectiveFamilies,
+} from './ProjectiveCatalogOperations.js';
 import { unitaryOrderProduct } from '../../../type-a/TypeAProducts.js';
 import { projectiveUnitaryClassDomain } from '../../GeneralLinearClassFrame.js';
-import {
-  generalLinearClassParameter,
-  linearOrbitCounter,
-  linearPrimaryProfiles,
-} from '../../GeneralLinearClasses.js';
-import { divisors } from '../DeterminantCounts.js';
-import { realizableProfiles } from '../PrimaryCounting.js';
-import {
-  projectiveRegularTotal,
-  projectiveJordanTotal,
-  scalarFixedProfileCounter,
-} from './ScalarOrbitCounts.js';
+import { linearOrbitCounter } from '../../GeneralLinearClasses.js';
+import { scalarFixedProfileCounter } from './ScalarOrbitCounts.js';
 import {
   projectiveUnitaryTorusFormula,
   type ProjectiveUnitaryExpression,
@@ -84,14 +80,7 @@ export abstract class ProjectiveUnitaryBase<
 
   /** Burnside total over norm-one scalars, computed without visiting the primary profiles. */
   get classCountFormula(): ProjectiveUnitaryCount {
-    if (this.#count === undefined) {
-      if (this.#scope === 'regular') {
-        this.#count = projectiveRegularTotal(this.dimension, -1);
-      } else {
-        this.#count = projectiveJordanTotal(this.dimension, -1);
-      }
-    }
-    return this.#count;
+    return (this.#count ??= projectiveScopeCount(this.dimension, this.#scope, -1));
   }
 
   /**
@@ -108,14 +97,8 @@ export abstract class ProjectiveUnitaryBase<
   }
 
   *#entries(): Generator<Info, void, undefined> {
-    for (const primary of linearPrimaryProfiles(
-      this.dimension,
-      undefined,
-      this.#scope === 'regular',
-    )) {
-      for (const scalarOrder of divisors(this.dimension)) {
-        yield this.record(Object.freeze({ primary, scalarOrder }));
-      }
+    for (const profile of projectiveProfiles(this.dimension, this.#scope)) {
+      yield this.record(profile);
     }
   }
 
@@ -142,22 +125,7 @@ export abstract class ProjectiveUnitaryBase<
   }
 
   protected normalize(input: ProjectiveUnitaryClassProfile): ProjectiveUnitaryClassProfile {
-    const primary = generalLinearClassParameter(this.dimension, input.primary, 'U');
-    if (
-      this.#scope === 'regular' &&
-      primary.some((p) => p.partition.length !== 1 || p.partition[0] !== 1)
-    ) {
-      throw new RangeError('A regular semisimple PGU class requires partition [1]');
-    }
-    const scalarOrder = input.scalarOrder;
-    if (
-      !Number.isSafeInteger(scalarOrder) ||
-      scalarOrder < 1 ||
-      this.dimension % scalarOrder !== 0
-    ) {
-      throw new RangeError('A rational scalar stabilizer order must be a positive divisor of n');
-    }
-    return Object.freeze({ primary, scalarOrder });
+    return normalizedProjectiveProfile(this.dimension, input, this.#scope, 'U');
   }
 
   protected abstract record(profile: ProjectiveUnitaryClassProfile): Info;
@@ -178,23 +146,9 @@ export abstract class ProjectiveUnitaryBase<
   specialize(
     fieldSize: number | bigint,
   ): Iterable<NumericProjectiveUnitaryFamily<S>, void, undefined> {
-    return this.#numeric(finiteField(fieldSize, 0).q);
-  }
-
-  *#numeric(fieldSize: bigint): Generator<NumericProjectiveUnitaryFamily<S>, void, undefined> {
-    for (const [info, classMultiplicity] of realizableProfiles(this.classTypes, fieldSize)) {
-      yield Object.freeze({
-        name: info.name,
-        profile: info.profile,
-        isSemisimple: info.isSemisimple,
-        fieldSize,
-        classMultiplicity,
-        get parameter(): ProjectiveUnitaryParameter {
-          return info.parameter;
-        },
-        centralizerOrder: info.centralizerOrder.evaluate(fieldSize).toBigInt(),
-        classSize: info.classSize.evaluate(fieldSize).toBigInt(),
-      });
-    }
+    return numericProjectiveFamilies<S, ProjectiveUnitaryParameter>(
+      this.classTypes,
+      finiteField(fieldSize, 0).q,
+    );
   }
 }
