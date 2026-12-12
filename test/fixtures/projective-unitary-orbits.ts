@@ -1,4 +1,4 @@
-type Phase = readonly [number, number];
+export type Phase = readonly [number, number];
 
 function phase(numerator: number, denominator: number): Phase {
   let a = ((numerator % denominator) + denominator) % denominator;
@@ -11,7 +11,7 @@ function phase(numerator: number, denominator: number): Phase {
   return [a, denominator / x];
 }
 
-interface Orbit {
+export interface Orbit {
   readonly degree: number;
   readonly phases: readonly Phase[];
 }
@@ -20,19 +20,23 @@ export interface ProjectiveUnitaryOracle {
   readonly centralizers: ReadonlyMap<string, bigint>;
 }
 
-function key(phases: readonly Phase[]): string {
+export function unitaryPhaseKey(phases: readonly Phase[]): string {
   return phases
     .map(([a, b]) => a + '/' + b)
     .sort()
     .join(',');
 }
 
-function shifted(phases: readonly Phase[], scalar: number, order: number): readonly Phase[] {
+export function shiftedUnitaryPhases(
+  phases: readonly Phase[],
+  scalar: number,
+  order: number,
+): readonly Phase[] {
   return phases.map(([a, b]) => phase(a * order + scalar * b, b * order));
 }
 
 /** Independent cyclic eigenvalue orbit enumeration under x -> x^(-q). */
-function orbits(q: number, degree: number): readonly Orbit[] {
+export function unitaryEigenvalueOrbits(q: number, degree: number): readonly Orbit[] {
   const order = q ** degree - (-1) ** degree;
   const seen = new Set<number>();
   const result: Orbit[] = [];
@@ -73,20 +77,20 @@ export function projectiveUnitaryProfileKey(
  * scalar orbits. This uses no polynomial fixed-point or Burnside formulas.
  */
 export function projectiveUnitaryCounts(n: number, q: number): ProjectiveUnitaryOracle {
-  const pools = Array.from({ length: n }, (_, i) => orbits(q, i + 1));
+  const pools = Array.from({ length: n }, (_, i) => unitaryEigenvalueOrbits(q, i + 1));
   const counts = new Map<string, bigint>();
   const centralizers = new Map<string, bigint>();
   const seen = new Set<string>();
   const selected: Orbit[] = [];
   const record = (): void => {
     const phases = selected.flatMap((orbit) => orbit.phases);
-    const original = key(phases);
+    const original = unitaryPhaseKey(phases);
     if (seen.has(original)) {
       return;
     }
     let stabilizer = 0;
     for (let scalar = 0; scalar < q + 1; scalar++) {
-      const image = key(shifted(phases, scalar, q + 1));
+      const image = unitaryPhaseKey(shiftedUnitaryPhases(phases, scalar, q + 1));
       seen.add(image);
       if (image === original) {
         stabilizer++;
