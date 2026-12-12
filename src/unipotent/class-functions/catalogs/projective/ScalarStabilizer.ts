@@ -5,6 +5,7 @@ import type {
   ProjectiveLinearParameter,
   ProjectiveScalarStabilizer,
 } from './ProjectiveLinearTypes.js';
+import { primaryBlockSize } from '../PrimaryProfiles.js';
 import { orbitConditions } from '../../symbolic/PrimarySpectrum.js';
 import { symbolicElement, symbolicFrobenius } from '../../symbolic/SymbolicElements.js';
 import { validatedEigenvalues } from '../../symbolic/ConstrainedSpecialization.js';
@@ -37,17 +38,25 @@ export function projectiveParameter(
 
 /**
  * Every scalar symmetry translates the first eigenvalue to another one.
+ * Labels are either multiplicities or full Jordan partitions. Only matching
+ * labels can be permuted, which distinguishes the two centralizers.
  * Testing these n candidates gives the entire finite subgroup of Q/Z;
  * a subgroup of size h has generator 1/h. Frobenius raises it to q.
  */
 function scalarStabilizer(
   phases: readonly Rational[],
   fieldSize: bigint,
+  labels: readonly string[],
 ): ProjectiveScalarStabilizer {
   const positions = new Map(phases.map((x, i) => [x.toString(), i]));
   const matches = phases
     .map((x) => moduloOne(x.sub(phases[0])))
-    .filter((shift) => phases.every((x) => positions.has(moduloOne(x.add(shift)).toString())));
+    .filter((shift) =>
+      phases.every((x, i) => {
+        const target = positions.get(moduloOne(x.add(shift)).toString());
+        return target !== undefined && labels[i] === labels[target];
+      }),
+    );
   const geometricOrder = matches.length;
   const rationalOrder = Number(gcd(BigInt(geometricOrder), fieldSize - 1n));
   const generator = moduloOne(new Rational(1, geometricOrder));
@@ -79,17 +88,26 @@ export function projectiveSpectrum(
 ) {
   const elements = parameter.primary.map((p) => p.element);
   const { q, values } = validatedEigenvalues(elements, parameter.conditions, options);
-  const phases = Object.freeze(
+  const eigenvaluePhases = Object.freeze(
     parameter.primary.flatMap(({ degree, element }) => {
       const phase = eigenvaluePhase(element.expression, q, values);
       return Array.from({ length: degree }, (_, i) => moduloOne(phase.mul(q ** BigInt(i))));
     }),
   );
-  const stabilizer = scalarStabilizer(phases, q);
+  const partitions = Object.freeze(
+    parameter.primary.flatMap((p) => Array.from({ length: p.degree }, () => p.partition)),
+  );
+  const labels = partitions.map((partition) => partition.join(','));
+  const sizes = partitions.map((partition) => primaryBlockSize({ partition }));
+  const stabilizer = scalarStabilizer(eigenvaluePhases, q, labels);
+  const semisimpleStabilizer = scalarStabilizer(eigenvaluePhases, q, sizes.map(String));
+  const phases = Object.freeze(
+    eigenvaluePhases.flatMap((phase, i) => Array.from({ length: sizes[i] }, () => phase)),
+  );
   if (stabilizer.rationalOrder !== parameter.scalarOrder) {
     throw new RangeError('The marked spectrum has a different rational scalar stabilizer order');
   }
-  return { fieldSize: q, phases, stabilizer };
+  return { fieldSize: q, phases, eigenvaluePhases, partitions, stabilizer, semisimpleStabilizer };
 }
 
 function compare(a: Rational, b: Rational): number {
@@ -108,15 +126,26 @@ function compare(a: Rational, b: Rational): number {
  * A minimum phase after rescaling lies in [0,1/(q−1)). Shifting each
  * eigenvalue to that interval tests at most n candidates, for every q.
  */
-export function projectiveRationalKey(phases: readonly Rational[], fieldSize: bigint): string {
+export function projectiveRationalKey(
+  phases: readonly Rational[],
+  fieldSize: bigint,
+  partitions?: readonly (readonly number[])[],
+): string {
+  const decorated =
+    partitions !== undefined && partitions.some((p) => p.length !== 1 || p[0] !== 1);
   const order = fieldSize - 1n;
   const candidates = phases.map((phase) => {
     const integer = (phase.numerator * order) / phase.denominator;
     const shift = new Rational(integer, order);
     return phases
-      .map((p) => moduloOne(p.sub(shift)))
-      .sort(compare)
-      .map(String)
+      .map((p, index) => ({ phase: moduloOne(p.sub(shift)), index }))
+      .sort((a, b) => compare(a.phase, b.phase))
+      .map(({ phase, index }) => {
+        if (decorated && partitions !== undefined) {
+          return phase + '[' + partitions[index].join(',') + ']';
+        }
+        return phase.toString();
+      })
       .join(',');
   });
   candidates.sort();

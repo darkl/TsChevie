@@ -121,7 +121,11 @@ export {
   ProjectiveLinearClassCatalog,
   projectiveLinearClassTypes,
 } from './class-functions/catalogs/projective/ProjectiveLinearCatalog.js';
+export { ProjectiveLinearJordanCatalog } from './class-functions/catalogs/projective/ProjectiveLinearJordanCatalog.js';
 export type {
+  ProjectiveLinearJordanInfo,
+  ProjectiveLinearJordanRepresentative,
+  NumericProjectiveLinearJordanInfo,
   ProjectiveLinearCount,
   ProjectiveLinearClassProfile,
   ProjectiveLinearParameter,

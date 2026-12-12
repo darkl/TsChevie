@@ -1,10 +1,16 @@
 // Original scalar-cycle counting from fixed-point inversion and Burnside's lemma.
 // The squarefree GL total is Fulman–Guralnick, arXiv:1209.3345, Theorem 2.2.
-import { ONE, ZERO, q, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
+import { ZERO, q, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import { gcd } from '../../../../algebra/Rational.js';
 import { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import type { GeneralLinearClassType } from '../../DeligneLusztigTypes.js';
-import { linearOrbitCount, linearPrimaryPools } from '../../GeneralLinearClasses.js';
+import { primaryBlockSize } from '../PrimaryProfiles.js';
+import { factorial } from '../../../classical/characters/SymmetricCharacters.js';
+import {
+  linearClassCounts,
+  linearOrbitCount,
+  linearPrimaryPools,
+} from '../../GeneralLinearClasses.js';
 import {
   determinantCount,
   divisors,
@@ -55,28 +61,85 @@ function fixedIrreducibles(degree: number, order: number): Polynomial {
   return new RationalLaurentPolynomial(numerator, degree);
 }
 
-/** Coefficients of product_l (1+u^l)^c_l, with binomials computed exactly in Q[q]. */
+interface Selection {
+  readonly counts: readonly number[];
+  readonly value: Polynomial;
+}
+
+/** One scalar cycle carries a single partition decoration on all its irreducibles. */
+function* cycleSelections(
+  required: readonly number[],
+  length: number,
+  count: Polynomial,
+): Generator<Selection, void, undefined> {
+  const falling = [new RationalLaurentPolynomial(1)];
+  const maximum = required.reduce((sum, m) => sum + Math.floor(m / length), 0);
+  for (let k = 0; k < maximum; k++) {
+    falling.push(
+      multiply(
+        falling[k],
+        new RationalLaurentPolynomial(
+          count.numerator.sub(BigInt(k) * count.denominator),
+          count.denominator,
+        ),
+      ),
+    );
+  }
+  function* visit(
+    index: number,
+    counts: readonly number[],
+    chosen: number,
+    denominator: bigint,
+  ): Generator<Selection, void, undefined> {
+    if (index === required.length) {
+      const value = falling[chosen];
+      yield {
+        counts,
+        value: new RationalLaurentPolynomial(value.numerator, value.denominator * denominator),
+      };
+      return;
+    }
+    for (let k = 0; length * k <= required[index]; k++) {
+      yield* visit(index + 1, [...counts, length * k], chosen + k, denominator * factorial(k));
+    }
+  }
+  yield* visit(0, [], 0, 1n);
+}
+
+/**
+ * Extract the coefficient of the required partition colors from
+ * product_l (1+sum_color u_color^l)^c_l. Different partitions compete
+ * for the same distinct irreducible cycles, so colors are allocated jointly.
+ */
 function invariantSubsets(
   cycles: readonly (readonly [length: number, count: Polynomial])[],
-  required: number,
+  required: readonly number[],
 ): Polynomial {
-  let values = Array.from({ length: required + 1 }, () => new RationalLaurentPolynomial(0));
-  values[0] = new RationalLaurentPolynomial(1);
+  const zero = required.map(() => 0);
+  let values = new Map<string, Selection>([
+    [zero.join(','), { counts: zero, value: new RationalLaurentPolynomial(1) }],
+  ]);
   for (const [length, count] of cycles) {
-    const next = Array.from({ length: required + 1 }, () => new RationalLaurentPolynomial(0));
-    let choose = new RationalLaurentPolynomial(1);
-    for (let k = 0; length * k <= required; k++) {
-      for (let m = 0; m + length * k <= required; m++) {
-        next[m + length * k] = add(next[m + length * k], multiply(values[m], choose));
+    const next = new Map<string, Selection>();
+    const selections = [...cycleSelections(required, length, count)];
+    for (const old of values.values()) {
+      for (const selection of selections) {
+        const counts = old.counts.map((m, i) => m + selection.counts[i]);
+        if (counts.some((m, i) => m > required[i])) {
+          continue;
+        }
+        const key = counts.join(',');
+        let value = multiply(old.value, selection.value);
+        const previous = next.get(key);
+        if (previous !== undefined) {
+          value = add(previous.value, value);
+        }
+        next.set(key, { counts, value });
       }
-      choose = new RationalLaurentPolynomial(
-        choose.numerator.mul(count.numerator.sub(BigInt(k) * count.denominator)),
-        choose.denominator * count.denominator * BigInt(k + 1),
-      );
     }
     values = next;
   }
-  return values[required];
+  return values.get(required.join(','))?.value ?? new RationalLaurentPolynomial(0);
 }
 
 /** Share scalar-action cycles and invariant subsets across the lazy profiles of one catalog. */
@@ -93,15 +156,20 @@ export function scalarFixedProfileCounter(): ScalarProfileCount {
     }
     return value;
   };
-  function subset(degree: number, required: number, order: number): Polynomial {
-    const key = degree + '/' + required + '/' + order;
+  function subset(degree: number, decorations: readonly string[], order: number): Polynomial {
+    const colors = new Map<string, number>();
+    for (const decoration of decorations) {
+      colors.set(decoration, (colors.get(decoration) ?? 0) + 1);
+    }
+    const required = [...colors.values()];
+    const key = degree + '/' + required.join(',') + '/' + order;
     const previous = subsets.get(key);
     if (previous !== undefined) {
       return previous;
     }
     const cycles: (readonly [number, Polynomial])[] = [];
     for (const length of divisors(order)) {
-      if (length > required) {
+      if (required.every((m) => length > m)) {
         continue;
       }
       let sum = new RationalLaurentPolynomial(0);
@@ -122,7 +190,8 @@ export function scalarFixedProfileCounter(): ScalarProfileCount {
     return value;
   }
   return (primary: GeneralLinearClassType, order: number): Polynomial => {
-    const key = primary.map((p) => p.degree).join(',') + '/' + order;
+    const key =
+      primary.map((p) => p.degree + '[' + p.partition.join(',') + ']').join('|') + '/' + order;
     const previous = profiles.get(key);
     if (previous !== undefined) {
       return previous;
@@ -133,7 +202,7 @@ export function scalarFixedProfileCounter(): ScalarProfileCount {
       value = primaryMultiplicity(pools);
     } else {
       for (const { degree, decorations } of pools) {
-        value = multiply(value, subset(degree, decorations.length, order));
+        value = multiply(value, subset(degree, decorations, order));
       }
     }
     profiles.set(key, value);
@@ -151,7 +220,7 @@ export function projectiveClassMultiplicity(
   scalarOrder: number,
   fixed: ScalarProfileCount,
 ): ProjectiveLinearCount {
-  const n = primary.reduce((sum, p) => sum + p.degree, 0);
+  const n = primary.reduce((sum, p) => sum + p.degree * primaryBlockSize(p), 0);
   const terms: DeterminantCountTerm[] = [];
   for (const e of divisors(n / scalarOrder)) {
     const coefficient = scalarOrder * mobius(e);
@@ -186,4 +255,24 @@ export function projectiveRegularTotal(n: number): ProjectiveLinearCount {
     };
   });
   return determinantCount(1, terms);
+}
+
+/**
+ * Each Jordan size has an independent polynomial factor. Scalar order r
+ * replaces its variable by u^r, so the fixed count is the GL_(n/r)
+ * class count. Burnside then takes the common F_q-scalar quotient.
+ */
+export function projectiveJordanTotal(n: number): ProjectiveLinearCount {
+  const counts = linearClassCounts(n, 1);
+  return determinantCount(
+    1,
+    divisors(n).map(
+      (order): DeterminantCountTerm => ({
+        order,
+        polynomial: new RationalLaurentPolynomial(
+          counts[n / order].divExact(q.sub(1)).mul(jordanTotient(order, 1)),
+        ),
+      }),
+    ),
+  );
 }
