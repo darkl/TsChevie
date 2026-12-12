@@ -35,7 +35,7 @@ export interface BreedingQPolynomial {
 
 /** Expanded row of Table 8, with literal monomials and exact polynomial coefficients. */
 export interface BreedingBorelRow {
-  readonly row: 'C1' | 'C3';
+  readonly row: 'C1' | 'C3' | 'C4' | 'C5' | 'C6';
   readonly coefficient: BreedingQPolynomial;
   readonly monomials: readonly BreedingCharacterPowers[];
 }
@@ -65,7 +65,79 @@ const c13: readonly BreedingCharacterPowers[] = [
   ],
 ];
 
+// C4/C5: chi1(z)*chi2(z)*sigma(z^2) times the four reciprocal r terms.
+const c45: readonly BreedingCharacterPowers[] = [
+  [
+    [1, 1, 0],
+    [1, 0, 0],
+    [2, 0, 0],
+  ],
+  [
+    [1, -1, 0],
+    [1, 0, 0],
+    [2, 0, 0],
+  ],
+  [
+    [1, 0, 0],
+    [1, 1, 0],
+    [2, 0, 0],
+  ],
+  [
+    [1, 0, 0],
+    [1, -1, 0],
+    [2, 0, 0],
+  ],
+];
+
+// C6: z=gamma^k, r=gamma^i, s=gamma^j. Expand the printed bracket,
+// retaining its common chi1(z)*chi2(z)*sigma(z^2*r*s) factor exactly.
+const c6: readonly BreedingCharacterPowers[] = [
+  [
+    [1, 1, 0],
+    [1, 0, 0],
+    [2, 1, 1],
+  ],
+  [
+    [1, 0, 1],
+    [1, 0, 0],
+    [2, 1, 1],
+  ],
+  [
+    [1, 0, 0],
+    [1, 1, 0],
+    [2, 1, 1],
+  ],
+  [
+    [1, 0, 0],
+    [1, 0, 1],
+    [2, 1, 1],
+  ],
+  [
+    [1, 1, 1],
+    [1, 1, 0],
+    [2, 1, 1],
+  ],
+  [
+    [1, 1, 1],
+    [1, 0, 1],
+    [2, 1, 1],
+  ],
+  [
+    [1, 1, 0],
+    [1, 1, 1],
+    [2, 1, 1],
+  ],
+  [
+    [1, 0, 1],
+    [1, 1, 1],
+    [2, 1, 1],
+  ],
+];
+
 export const breedingBorelRows: readonly BreedingBorelRow[] = [
   { row: 'C1', coefficient: { valuation: 0, coefficients: ['1', '1'] }, monomials: c13 },
   { row: 'C3', coefficient: { valuation: 0, coefficients: ['1'] }, monomials: c13 },
+  { row: 'C4', coefficient: { valuation: 0, coefficients: ['1'] }, monomials: c45 },
+  { row: 'C5', coefficient: { valuation: 0, coefficients: ['1', '1'] }, monomials: c45 },
+  { row: 'C6', coefficient: { valuation: 0, coefficients: ['1'] }, monomials: c6 },
 ];

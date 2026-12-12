@@ -80,3 +80,10 @@ console.log(
 console.log(
   `Installed mixed self-dual symplectic formulas passed: ${verifySelfDualValueFixtures(api)}`,
 );
+
+import { breedingBorelRows } from '../../test/fixtures/BreedingTable8.ts';
+import { verifyBreedingBorelRow } from '../../test/fixtures/verify-breeding-table-eight.ts';
+for (const row of breedingBorelRows) {
+  verifyBreedingBorelRow(api, row);
+}
+console.log('Installed Breeding Table 8 formal GSp4 coefficients and character monomials passed');

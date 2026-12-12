@@ -20,7 +20,7 @@ it('pins the published row, coordinate and field conventions independently of q'
   expect(breedingBorelReference.characters).toEqual(['chi1', 'chi2', 'sigma']);
   expect(breedingBorelReference.eigenvalueBasis).toEqual(['z', 'r', 's']);
   expect(breedingBorelReference.characteristic).toBe('odd');
-  expect(breedingBorelRows.map((row) => row.row)).toEqual(['C1', 'C3']);
+  expect(breedingBorelRows.map((row) => row.row)).toEqual(['C1', 'C3', 'C4', 'C5', 'C6']);
 });
 
 it('canonicalizes products, negative powers, row order and exact q coefficient collection', () => {

@@ -1076,3 +1076,15 @@ projective aggregator adds covering contributions at equal projected points;
 no separate scalar-lift sum or stabilizer multiplier is introduced. Exact
 rank-one and rank-two formulas and scalar-trivial GSp comparisons verify the
 normalization. Mixed PGSp formulas remain a separate extension.
+
+### Published symbolic GSp₄ comparisons
+
+`test/fixtures/BreedingTable8.ts` transcribes the mathematical coefficients and
+expanded formal character monomials for C1, C3, C4, C5 and C6 from Jeffery
+Breeding II, _Irreducible characters of GSp(4,q) and dimensions of spaces of fixed
+vectors_, [arXiv:1104.0705v2](https://arxiv.org/pdf/1104.0705v2#page=22)
+(24 April 2016), §4.2, Table 8, printed page 22. Table 1 on printed page 9 and
+the torus in equation (1) determine the independently documented class and
+coordinate alignment. These are mathematical reference values; no source
+code or PDF is included. Tests retain q and all three multiplicative
+characters formally and use the existing public symbolic provider unchanged.

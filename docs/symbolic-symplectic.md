@@ -595,3 +595,84 @@ bounds construction of the geometric orbit.
 | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Sp₄ and GSp₄, split ambient Frobenius                                             | Complete formal formulas above, transported root frames, prescribed norms, base-field, exchanged-factor and scalar quadratic strata; named scalar-times-unipotent classes in both characteristic branches | Other isogenies, further non-scalar unipotent strata, nonidentity unipotence in general self-dual factors and nonidentity ambient Frobenius |
 | Split, mixed split/norm-one, double-negative, positive two-cycle and quartic tori | Native words [], [0], [0,1,0,1], [0,1,0], [0,1] and [1,0]; regular, repeated, fixed/nonfixed and distinct self-dual pairs; exact empty intersections retain their class conditions                        | Other isogenies, nonidentity unipotence in general self-dual factors and remaining cross-chart quartic combinations                         |
+
+## Published split-torus comparisons
+
+Exact independent comparisons use Breeding, [§4.2, Table 8](https://arxiv.org/pdf/1104.0705v2#page=22),
+arXiv:1104.0705v2 (24 April 2016), printed page 22. His split Borel torus is
+`diag(a,b,c/b,c/a)` and its character is χ₁(a)χ₂(b)σ(c). For the empty Weyl
+word, the public GSp₄ theta coordinates are (λ₁,λ₂,μ)=(a,b,c).
+The split Deligne–Lusztig character is this Borel-induced character, with
+positive sign. The multiplier character σ remains arbitrary throughout.
+
+Write z=γ^k, r=γ^i and, for C6, s=γ^j. These names denote formal nonzero
+base-field variables; no field size, eigenvalue or generator is chosen by the
+test. Breeding's odd-characteristic parameter ranges specify distinct class
+representatives. For C1/C3 and C4/C5 they imply r≠±1. For C6 they imply
+r,s≠1, r≠s and rs≠1. The symbolic API retains its own collision and field
+conditions separately from the sum.
+
+| Table 8 row | Semisimple spectrum and multiplier | Public class input                                                      |
+| ----------- | ---------------------------------- | ----------------------------------------------------------------------- |
+| C1          | (z,z,zr,zr), μ=z²r                 | One positive primary x=z, multiplicity 2, partition [1,1] in GL₂        |
+| C3          | Same semisimple part as C1         | The same primary with partition [2], regular unipotence in GL₂          |
+| C5          | (zr,z,z,z/r), μ=z²                 | One primary x=zr and one self-dual rank-one block ρ=z at identity       |
+| C4          | Same semisimple part as C5         | The self-dual block has regular Sp₂ label `2(11)` in odd characteristic |
+| C6          | (z,zr,zs,zrs), μ=z²rs              | Two distinct positive multiplicity-one primaries x=z and y=zr           |
+
+Table 1 on printed page 9 supplies the matrices used for this alignment.
+The two regular Sp₂ labels belong to one GSp class; `2(11)` selects a
+representative of that existing rational orbit for C4.
+
+For C1 and C3, set
+A=χ₁(z)χ₂(z)σ(z²r). The published values are respectively
+(q+1)A and A times
+`1 + χ₁(r)χ₂(r) + χ₁(r) + χ₂(r)`.
+This public construction selects the same two classes before any specialization:
+
+```ts
+import { rootdatum, symbolicElement, deligneLusztigExpression } from 'tschevie';
+
+const group = rootdatum('csp', 4);
+const x = symbolicElement('x', { fieldDegree: 1 });
+const mu = symbolicElement('mu', { fieldDegree: 1 });
+for (const partition of [[1, 1], [2]]) {
+  const formula = deligneLusztigExpression(group, [], {
+    kind: 'symplectic',
+    stratum: 'semisimple-cycles',
+    multiplier: mu,
+    cycles: [{ length: 1, sign: 1, multiplicity: 2, element: x, unipotentPartition: partition }],
+  });
+  console.log(formula.terms.length);
+  console.log(formula.terms.map((term) => term.coefficient.coefficients.map(String).join(',')));
+}
+```
+
+```text
+4
+[ '1,1', '1,1', '1,1', '1,1' ]
+4
+[ '1', '1', '1', '1' ]
+```
+
+Substitute x=z and μ=z²r symbolically in the argument trees. The four terms
+are all pairs (z,z), (zr,zr), (zr,z), (z,zr), each with third argument z²r.
+No character has been evaluated: χ₁, χ₂ and σ act independently on those
+three arguments. This also tests nonsquare multipliers without replacing σ
+by the trivial character.
+
+For C4 and C5, put B=χ₁(z)χ₂(z)σ(z²). Their common four-term bracket is
+`χ₁(r) + χ₁(r⁻¹) + χ₂(r) + χ₂(r⁻¹)`; its coefficient is B for C4 and
+(q+1)B for C5. C6 has coefficient χ₁(z)χ₂(z)σ(z²rs) multiplying
+`χ₁(r)+χ₁(s)+χ₂(r)+χ₂(s)+χ₁(rs)(χ₂(r)+χ₂(s))+χ₂(rs)(χ₁(r)+χ₁(s))`.
+
+`test/fixtures/BreedingTable8.ts` records these five expanded mathematical
+rows, their source version, character order and eigenvalue basis. The verifier
+reduces the typed argument trees to integer powers in (z,r,s), one row for
+each formal character. Equal monomials collect exact q polynomials; zero terms
+are omitted and the result is sorted before comparison. Both actual and
+expected coefficients use the same exact valuation/coefficient schema.
+A regression checks different product associations, negative powers and term
+orders. Source and freshly installed-package tests run without Julia or any
+numerical substitution for q or theta. Other Table 8 rows await their own
+class-coordinate alignment.
