@@ -29,3 +29,20 @@ verifyEvenMarkedFormulas(api);
 verifyEvenNonsplitFormulas(api);
 verifyEvenPrimaryOrientation(api);
 console.log('Installed even SO counts, Jordan labels and marked expressions passed');
+
+import {
+  evenSOCharacterCases,
+  verifyEvenSOSignedParameters,
+  verifyEvenSOOrientations,
+  verifyEvenSOMixedCharacters,
+} from '../../test/fixtures/verify-even-so-torus-character.ts';
+for (const fork of [0, 1] as const) {
+  verifyEvenSOOrientations(api, fork);
+}
+for (const fixture of evenSOCharacterCases) {
+  verifyEvenSOSignedParameters(api, fixture);
+}
+verifyEvenSOMixedCharacters(api);
+console.log(
+  'Installed split/nonsplit even SO character parameters and exact theta orientations passed',
+);

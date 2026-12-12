@@ -1138,3 +1138,27 @@ const oddSOCyclicParameters: readonly import('tschevie/unipotent').CyclicTorusCh
   );
 const oddSOPresentation: import('tschevie').TorusCharacterPresentation =
   oddSOCharacterAPI.torusCharacterPresentation(oddSOMixedCharacterExpression);
+
+const evenSOCharacterAPI = await import('tschevie');
+const evenSOCharacterCatalog = evenSOCharacterAPI.evenOrthogonalClassTypes(rootdatum('so-', 4));
+const evenSOCharacterInfo = evenSOCharacterCatalog.classInfo({
+  primary: [{ degree: 2, sign: -1 }],
+  plusOne: 'absent',
+  minusOne: 'absent',
+  orientation: 'even',
+});
+const evenSOCharacterExpression = evenSOCharacterAPI.deligneLusztigExpression(
+  rootdatum('so-', 4),
+  [0],
+  evenSOCharacterInfo.parameter,
+);
+const evenSOCyclicParameters: readonly import('tschevie/unipotent').CyclicTorusCharacterParameter[] =
+  (await import('tschevie/unipotent')).cyclicTorusCharacterParameters(evenSOCharacterExpression);
+const evenSOMixedCharacterExpression = evenSOCharacterAPI
+  .evenOrthogonalClassTypes(rootdatum('so-', 6), { scope: 'all' })
+  .expression([2], {
+    primary: [{ degree: 1, sign: -1, partition: [1] }],
+    minusOne: { rank: 2, form: 'split', unipotentLabel: '11,2' },
+  });
+const evenSOCharacterPresentation: import('tschevie').TorusCharacterPresentation =
+  evenSOCharacterAPI.torusCharacterPresentation(evenSOMixedCharacterExpression);

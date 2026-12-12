@@ -3,6 +3,7 @@ import { checkSymbolicFieldBranches } from './browser/FieldConditions.ts';
 import {
   checkCharacterWorkflow,
   checkOddSOCharacterWorkflow,
+  checkEvenSOCharacterWorkflow,
 } from './browser/CharacterWorkflow.ts';
 import * as library from 'tschevie';
 import { Coxeter } from 'tschevie/coxeter';
@@ -405,5 +406,6 @@ export function runBrowserSmoke(): BrowserSmokeResult {
   checks.push(...checkSymbolicFieldBranches());
   checks.push(...checkCharacterWorkflow());
   checks.push(...checkOddSOCharacterWorkflow());
+  checks.push(...checkEvenSOCharacterWorkflow());
   return { checks };
 }

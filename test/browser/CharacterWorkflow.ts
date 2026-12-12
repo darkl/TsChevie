@@ -2,6 +2,11 @@ import {
   rootdatum,
   unitaryClassTypes,
   oddOrthogonalClassTypes,
+  evenOrthogonalClassTypes,
+  deligneLusztigExpression,
+  torusCharacterPresentation,
+  Rational,
+  CyclotomicNumber,
   subspets,
   cyclicTorusCharacterParameters,
   LaurentPolynomial,
@@ -94,4 +99,66 @@ export function checkOddSOCharacterWorkflow(): readonly string[] {
     throw new Error('Odd SO mixed character moduli and typed inversion');
   }
   return Object.freeze(['odd SO mixed torus character parameters and reciprocal arguments']);
+}
+
+/** Retain SO4− orientations, the full torus Frobenius and exact primitive character values. */
+export function checkEvenSOCharacterWorkflow(): readonly string[] {
+  const splitInput = rootdatum('so', 4);
+  const splitInfo = evenOrthogonalClassTypes(splitInput).classInfo({
+    primary: [{ degree: 2, sign: 1 }],
+    plusOne: 'absent',
+    minusOne: 'absent',
+    orientation: 'even',
+  });
+  const split = deligneLusztigExpression(splitInput, [1], splitInfo.parameter);
+  const splitCharacter = cyclicTorusCharacterParameters(split)[0];
+  if (
+    splitCharacter.modulus.coefficient(0) !== -1n ||
+    splitCharacter.modulus.coefficient(2) !== 1n ||
+    split.terms.length !== 4 ||
+    torusCharacterPresentation(split).specialize(3).order !== 8n
+  ) {
+    throw new Error('Split even SO positive-cycle character chart');
+  }
+  const input = rootdatum('so-', 4);
+  const catalog = evenOrthogonalClassTypes(input);
+  const z = CyclotomicNumber.rootOfUnity(5);
+  const trace = z.add(z.pow(-1));
+  const expected = [trace.add(1), trace.mul(-1)];
+  for (const [index, orientation] of (['even', 'odd'] as const).entries()) {
+    const info = catalog.classInfo({
+      primary: [{ degree: 2, sign: -1 }],
+      plusOne: 'absent',
+      minusOne: 'absent',
+      orientation,
+    });
+    const formula = deligneLusztigExpression(input, [0], info.parameter);
+    const character = cyclicTorusCharacterParameters(formula, ['r']);
+    let firstKind = 'eigenvalue';
+    if (orientation === 'odd') {
+      firstKind = 'frobenius';
+    }
+    if (
+      character.length !== 1 ||
+      character[0].modulus.valuation !== 0 ||
+      character[0].modulus.coefficients.length !== 3 ||
+      character[0].modulus.coefficient(0) !== 1n ||
+      character[0].modulus.coefficient(1) !== 0n ||
+      character[0].modulus.coefficient(2) !== 1n ||
+      formula.terms.length !== 2 ||
+      formula.terms[0].theta.argument[0].kind !== firstKind ||
+      !formula.terms.every((term) => term.coefficient.equals(1)) ||
+      torusCharacterPresentation(formula).specialize(3).order !== 10n ||
+      !formula
+        .specialize({
+          fieldSize: 3,
+          eigenvalues: { x1: new Rational(1, 10) },
+          character: [1],
+        })
+        .value.equals(expected[index])
+    ) {
+      throw new Error('Even SO outer Frobenius, oriented theta arguments and exact values');
+    }
+  }
+  return Object.freeze(['even SO split/nonsplit character chart and oriented primitive theta']);
 }
