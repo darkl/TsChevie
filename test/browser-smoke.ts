@@ -124,6 +124,36 @@ export function runBrowserSmoke(): BrowserSmokeResult {
       contribution.terms[0].coefficient.equals(new library.LaurentPolynomial([2, 0, 2])),
     'orthogonal component contributions',
   );
+  const jordan = library.oddOrthogonalClassTypes(orthogonal, { scope: 'all' });
+  const mixed = jordan.expression([1], {
+    primary: [],
+    plusOne: { rank: 0 },
+    minusOne: { rank: 2, form: 'split', unipotentLabel: '2,11' },
+  });
+  check(
+    mixed.classInfo.minusOne?.labels.join(' / ') === '11,2 / 2,11' &&
+      mixed.terms.length === 1 &&
+      mixed.terms[0].coefficient.toString() === '2',
+    'odd SO label fusion and Green coefficient',
+  );
+
+  const so4 = rootdatum('so', 4);
+  const regularSO = library.evenOrthogonalClassTypes(so4);
+  const even = regularSO.classInfo({
+    primary: [{ degree: 2, sign: 1 }],
+    plusOne: 'absent',
+    minusOne: 'absent',
+    orientation: 'even',
+  });
+  const odd = regularSO.classInfo({ ...even.profile, orientation: 'odd' });
+  check(
+    even.name !== odd.name &&
+      even.orthogonalName === odd.orthogonalName &&
+      deligneLusztigExpression(so4, [0], even.parameter).terms.length === 0 &&
+      deligneLusztigExpression(so4, [0], odd.parameter).terms.length === 4,
+    'even SO orientation and torus intersection',
+  );
+
   const orthogonalD4 = rootdatum('so', 9);
   const d4Splitting = library.rationalSemisimpleClasses(
     orthogonalD4,

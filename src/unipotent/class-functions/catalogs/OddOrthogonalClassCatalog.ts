@@ -7,14 +7,18 @@ import type {
   MinusOnePlane,
   OddOrthogonalRegularCycleParameter,
 } from '../symbolic/ConstrainedExpressionTypes.js';
-import { oddOrthogonalDomain } from '../symbolic/orthogonal/OddOrthogonalCycles.js';
+import {
+  oddOrthogonalComponents,
+  oddOrthogonalDomain,
+} from '../symbolic/orthogonal/OddOrthogonalCycles.js';
 import { OddOrthogonalJordanCatalog } from './OddOrthogonalJordanCatalog.js';
+import { realizableProfiles, totalMultiplicity } from './PrimaryCounting.js';
 import { primaryProfiles } from './PrimaryProfiles.js';
 import {
+  numericRegularRecord,
   orthogonalFieldSize,
   regularOrthogonalRecord,
   regularPrimary,
-  specializeRegularRecord,
 } from './RegularOrthogonalClasses.js';
 import { traceOrbitCount } from './TraceOrbitCounts.js';
 import type {
@@ -136,16 +140,12 @@ export class OddOrthogonalClassCatalog {
   }
 
   #record(blocks: readonly DecoratedTraceOrbit[], minusOne: MinusOnePlane): OddOrthogonalClassInfo {
-    let components: 1n | 2n = 1n;
-    if (minusOne !== 'absent') {
-      components = 2n;
-    }
     return Object.freeze(
       regularOrthogonalRecord(
         this.rank,
         blocks,
         { minusOne },
-        components,
+        oddOrthogonalComponents(minusOne),
         (cycles): OddOrthogonalRegularCycleParameter =>
           Object.freeze({
             kind: 'odd-orthogonal',
@@ -167,11 +167,9 @@ export class OddOrthogonalClassCatalog {
   }
 
   *#numericEntries(fieldSize: bigint): Generator<NumericOddOrthogonalClassInfo, void, undefined> {
-    for (const info of this.classTypes) {
-      const numeric = specializeRegularRecord(info, fieldSize);
-      if (numeric !== undefined) {
-        yield Object.freeze(numeric);
-      }
+    for (const [info, count] of realizableProfiles(this.classTypes, fieldSize)) {
+      const numeric = numericRegularRecord(info, fieldSize, count);
+      yield Object.freeze(numeric);
     }
   }
 
@@ -180,11 +178,7 @@ export class OddOrthogonalClassCatalog {
    * @throws RangeError for an invalid field or even characteristic.
    */
   classCount(fieldSize: number | bigint): bigint {
-    let count = 0n;
-    for (const info of this.specialize(fieldSize)) {
-      count += info.classMultiplicity;
-    }
-    return count;
+    return totalMultiplicity(this.specialize(fieldSize));
   }
 }
 
@@ -203,7 +197,8 @@ export function oddOrthogonalClassTypes(
 /**
  * Include repeated eigenvalues and arbitrary orthogonal eigenspaces in odd characteristic.
  * Use scope 'semisimple' for identity unipotence and 'all' for every rational
- * mixed class. The default overload retains the regular semisimple catalog.
+ * mixed class. Pass an entry's profile to catalog.expression(word, profile)
+ * to retain its canonical class information alongside the symbolic formula.
  * @throws RangeError for another isogeny, nonidentity Frobenius or invalid scope.
  * @example oddOrthogonalClassTypes(rootdatum('so',5),{scope:'all'}).classCount(3); // 25n
  */

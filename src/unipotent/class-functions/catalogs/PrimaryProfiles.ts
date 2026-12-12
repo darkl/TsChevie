@@ -1,9 +1,14 @@
 import { integerPartitions } from '../../classical/characters/SymmetricCharacters.js';
 import type { DecoratedTraceOrbit } from './TraceOrbits.js';
 
-/** Rank occupied by one non-self-dual primary block. */
+/** Dimension of the GL or unitary factor over the trace field. */
+export function primaryBlockSize(primary: DecoratedTraceOrbit): number {
+  return primary.partition.reduce((sum, part) => sum + part, 0);
+}
+
+/** Rank occupied by one non-self-dual primary block over the base field. */
 export function primaryRank(primary: DecoratedTraceOrbit): number {
-  return primary.degree * primary.partition.reduce((sum, part) => sum + part, 0);
+  return primary.degree * primaryBlockSize(primary);
 }
 
 /** Fixed degree, sign, size and lexicographic order; independent of parameter variable names. */

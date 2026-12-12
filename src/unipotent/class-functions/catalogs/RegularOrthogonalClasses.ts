@@ -9,10 +9,9 @@ import { symbolicConstant } from '../symbolic/SymbolicElements.js';
 import { planeSign } from '../symbolic/orthogonal/RegularOrthogonalCycles.js';
 import { symbolicCycleElement } from '../symbolic/signed-cycles/SignedCycleData.js';
 import { normalizedPrimary } from './PrimaryProfiles.js';
-import { traceOrbitCount } from './TraceOrbitCounts.js';
 import {
+  orthogonalTraceSupply,
   traceOrbitKeys,
-  traceOrbitMultiplicity,
   type DecoratedTraceOrbit,
   type SignedTraceOrbit,
   type TraceOrbitKey,
@@ -94,27 +93,20 @@ export function regularOrthogonalRecord<Label extends RegularLabel, P extends Re
       connected = connected.mul(q.sub(sign));
     }
   }
-  for (const block of primary) {
-    occupied += block.degree;
-  }
+  occupied += primary.reduce((rank, block) => rank + block.degree, 0);
   if (occupied !== rank) {
     throw new RangeError('The trace degrees and orthogonal planes must fill the defining rank');
   }
   for (const block of primary) {
     connected = connected.mul(q.pow(block.degree).sub(block.sign));
   }
-  const supply = traceOrbitMultiplicity(blocks, (degree, sign) =>
-    traceOrbitCount(degree, sign, 'square'),
-  );
+  const supply = orthogonalTraceSupply(blocks);
   let parameter: P | undefined;
   let keys: readonly TraceOrbitKey[] | undefined;
   return {
     name: JSON.stringify(profile),
     profile,
-    conditions: Object.freeze([
-      Object.freeze({ kind: 'characteristic-not' as const, prime: 2 as const }),
-      ...supply.conditions,
-    ]),
+    conditions: supply.conditions,
     classMultiplicity: supply.multiplicity,
     connectedOrderPolynomial: connected,
     componentGroupOrder,
@@ -131,17 +123,11 @@ export function regularOrthogonalRecord<Label extends RegularLabel, P extends Re
 }
 
 /** Keep the parameter and trace keys lazy when only a numerical count is requested. */
-export function specializeRegularRecord<Label extends RegularLabel, P extends RegularParameter>(
+export function numericRegularRecord<Label extends RegularLabel, P extends RegularParameter>(
   info: ReturnType<typeof regularOrthogonalRecord<Label, P>>,
   fieldSize: bigint,
+  count: bigint,
 ) {
-  const count = info.classMultiplicity.evaluate(fieldSize).toBigInt();
-  if (count === 0n) {
-    return undefined;
-  }
-  if (count < 0n) {
-    throw new Error('A class multiplicity must be nonnegative');
-  }
   return {
     name: info.name,
     profile: info.profile,

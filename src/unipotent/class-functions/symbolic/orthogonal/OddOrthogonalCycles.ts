@@ -21,6 +21,16 @@ export function oddOrthogonalDomain(
   return { group: input, frame: signedCycleFrame(input, undefined, 'B') };
 }
 
+/** On a present −1 plane, inversion can be compensated by −I on the odd +1 space. */
+export function oddOrthogonalComponents(
+  plane: OddOrthogonalRegularCycleParameter['minusOne'],
+): 1n | 2n {
+  if (plane === 'absent') {
+    return 1n;
+  }
+  return 2n;
+}
+
 /**
  * In type B the short roots are x_i, so x_i = -1 is regular if it occurs
  * just once. Inverting this coordinate fixes the point and gives a second
@@ -38,10 +48,6 @@ export function oddOrthogonalExpressionData(
     return oddOrthogonalJordanData(context, parameter, maximumTerms);
   }
   const cycles = regularOrthogonalCycles(parameter);
-  let components: 1n | 2n = 1n;
-  if (parameter.minusOne !== 'absent') {
-    components = 2n;
-  }
   return regularOrthogonalData(
     context,
     Object.freeze({
@@ -50,7 +56,7 @@ export function oddOrthogonalExpressionData(
       cycles,
       minusOne: parameter.minusOne,
     }),
-    components,
+    oddOrthogonalComponents(parameter.minusOne),
     maximumTerms,
   );
 }

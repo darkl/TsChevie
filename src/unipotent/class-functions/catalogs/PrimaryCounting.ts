@@ -44,3 +44,35 @@ export function primaryMultiplicity(pools: readonly PrimaryPool[]): RationalLaur
   }
   return new RationalLaurentPolynomial(numerator, denominator);
 }
+
+interface ClassMultiplicity<Count extends RationalLaurentPolynomial | bigint> {
+  readonly classMultiplicity: Count;
+}
+
+/**
+ * Filter by trace supply after the catalog has checked the field. Keep the
+ * original record so counting never reads its lazy parameters or Green data.
+ */
+export function* realizableProfiles<Info extends ClassMultiplicity<RationalLaurentPolynomial>>(
+  families: Iterable<Info>,
+  fieldSize: bigint,
+): Generator<readonly [info: Info, count: bigint], void, undefined> {
+  for (const info of families) {
+    const count = info.classMultiplicity.evaluate(fieldSize).toBigInt();
+    if (count < 0n) {
+      throw new Error('A class multiplicity must be nonnegative');
+    }
+    if (count > 0n) {
+      yield [info, count];
+    }
+  }
+}
+
+/** Each realized profile can represent several rational classes over the same field. */
+export function totalMultiplicity(families: Iterable<ClassMultiplicity<bigint>>): bigint {
+  let total = 0n;
+  for (const info of families) {
+    total += info.classMultiplicity;
+  }
+  return total;
+}

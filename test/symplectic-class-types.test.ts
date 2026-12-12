@@ -118,6 +118,32 @@ it('divides only permutations of identical primary decorations and records capac
   });
 });
 
+it('reserves multiplier names when assigning split and unitary primary variables', () => {
+  const multiplier = api.symbolicElement('x1', { fieldDegree: 1 });
+  const catalog = api.symplecticClassTypes(api.rootdatum('csp', 6), { multiplier });
+  const { parameter } = catalog.classInfo({
+    primary: [
+      { degree: 1, sign: 1, partition: [1, 1] },
+      { degree: 1, sign: -1, partition: [1] },
+    ],
+    selfDual: [],
+  });
+
+  expect(parameter.cycles.map((cycle) => cycle.element.expression)).toEqual([
+    { kind: 'eigenvalue', name: 'x2', degree: 1 },
+    { kind: 'eigenvalue', name: 'x3', degree: 2 },
+  ]);
+  expect(parameter.cycles[1].element.constraints).toEqual([
+    {
+      kind: 'norm',
+      value: parameter.cycles[1].element.expression,
+      fromDegree: 2,
+      toDegree: 1,
+      equals: multiplier.expression,
+    },
+  ]);
+});
+
 it('preserves the two simultaneous GSp rational orbits on a pair of regular Sp2 blocks', () => {
   const catalog = api.symplecticClassTypes(api.rootdatum('csp', 4));
   const entries = [...catalog.classTypes].filter(

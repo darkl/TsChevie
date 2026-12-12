@@ -24,7 +24,7 @@ export interface OddOrthogonalJordanProfile {
 export interface OddOrthogonalJordanInfo {
   /** Stable key of the canonical profile, with both very-even labels represented by one orbit. */
   readonly name: string;
-  /** Canonical trace order and connected label representatives for classInfo. */
+  /** Canonical trace order and connected label representatives for classInfo or expression. */
   readonly profile: OddOrthogonalJordanProfile;
   /** True exactly when all unipotent parts are identity. */
   readonly isSemisimple: boolean;
@@ -73,6 +73,8 @@ export interface OddOrthogonalJordanExpression
 /** A realizable family with its positive integer multiplicity at an odd prime power. */
 export interface NumericOddOrthogonalJordanInfo
   extends Omit<OddOrthogonalJordanInfo, 'classMultiplicity'> {
+  /** Odd prime power used to check the trace pools. */
   readonly fieldSize: bigint;
+  /** Number of rational classes represented after component fusion at fieldSize. */
   readonly classMultiplicity: bigint;
 }

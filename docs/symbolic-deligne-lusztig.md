@@ -6,6 +6,65 @@ coefficients in q multiplied by formal torus-character values θ(t). Eigenvalues
 Frobenius conjugates and norm maps remain symbolic. Import the API from
 `tschevie` or `tschevie/unipotent`.
 
+Choose a starting point.
+
+- **A rational unipotent label** — [find its family and compute the formula](#from-a-class-label-to-a-formula).
+- **A primary profile** — [choose the catalog](#supplied-classes-and-class-catalogs) for the group and scope.
+- **Named eigenvalues** — [supply the class directly](#start-with-a-supplied-class) using
+  the [parameter guide](#choose-the-class-parameters).
+- **A mixed class over a specific field** — [evaluate its exact value](deligne-lusztig.md#exact-values-on-a-rational-mixed-class).
+
+## From a class label to a formula
+
+In SO₅ over a field of odd characteristic, let −1 act on a split four-space
+and +1 on the remaining line.
+The connected SO₄ factor has two unipotent labels for vector partition
+(2,2). Starting with the native label `'2,11'`, select its orbit in the
+full centralizer and evaluate the positive two-cycle torus (word `[1]`).
+
+```js
+import { rootdatum, unipotentClasses, oddOrthogonalClassTypes } from 'tschevie';
+
+const label = '2,11';
+const block = unipotentClasses(rootdatum('so', 4));
+console.log(block.rationalClassNames.includes(label));
+
+const catalog = oddOrthogonalClassTypes(rootdatum('so', 5), { scope: 'all' });
+for (const entry of catalog.classTypes) {
+  if (entry.minusOne?.form !== 'split' || !entry.minusOne.labels.includes(label)) {
+    continue;
+  }
+  const formula = catalog.expression([1], entry.profile);
+  console.log(entry.minusOne.labels.join(' / '));
+  console.log(formula.terms.map((term) => term.coefficient.toString()).join(', '));
+  console.log(formula.specialize({ fieldSize: 3, eigenvalues: {} }).value.toString());
+}
+```
+
+```text
+true
+11,2 / 2,11
+2
+2
+```
+
+Both labels lead to the same family. The two component transports give
+`(q+1) + (1−q) = 2` at one point, so the formula is **2θ(−1)**.
+Specializing with the trivial character gives 2. The [SO₇ example](#odd-orthogonal-jordan-families)
+shows direct lookup when you already know both eigenspaces.
+
+Keep the three kinds of data separate.
+
+| What you have                                                                                 | How to use it                                                                                                                                                                         |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Connected label from [`rationalClassNames`](unipotent-data.md#class-and-springer-conventions) | Match the eigenspace, Witt form and label. The same label can occur in several families.                                                                                              |
+| Catalog entry                                                                                 | Use `entry.name` as a family key within the catalog. Save `entry.profile` for `catalog.classInfo(profile)` or an odd SO Jordan catalog's `expression` method.                         |
+| Evaluator input                                                                               | Pass `entry.parameter` to `deligneLusztigExpression(G, word, entry.parameter)` with the original group or coset. This preserves the Frobenius and the orientation of even SO classes. |
+
+A family's `classMultiplicity` counts individual classes at a compatible q.
+[Class existence, an empty intersection and character cancellation](#existence-and-vanishing-in-so₅)
+answer different questions.
+
 ## Start with a supplied class
 
 This Sp₄ class has a quadratic norm-one eigenvalue z repeated twice. The
@@ -55,12 +114,10 @@ N\_(2/1)(z)=1, while `conditions` separately requires z²≠1. Those assumptions
 hold for the chosen phase 1/6 at q=5. Changing the partition to `[2]` selects
 regular unipotence and gives coefficient one at both torus points.
 
-Follow the same route for other supported inputs: choose the group and torus,
-describe the eigenvalue cycles and centralizer unipotence, inspect `terms`,
-`conditions` and the chart, then specialize when an exact finite-field value
-is needed. An empty `terms` array records torus nonintersection under the
-conditions. Class-existence conditions are checked even for that empty sum;
-nonempty terms can separately cancel after θ is specialized.
+For each term, read `coefficient` together with `theta.argument`. Keep the
+torus coordinates in the order returned by the formula. Check `conditions`
+when assigning eigenvalues, including when the torus misses the class and
+`terms` is empty.
 
 ## Supplied classes and class catalogs
 
@@ -68,16 +125,16 @@ A symbolic parameter describes one chosen class family. The symplectic and
 orthogonal catalogs supply these parameters before you choose q.
 Finite-field enumeration supplies individual classes at a specified q.
 
-| Starting data                                                       | Operation                                                        | Result                                                                                 |
-| ------------------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Group, torus word and eigenvalue class description                  | `deligneLusztigExpression(G, word, parameter)`                   | Formal terms and class conditions; exact specialization is a later step                |
-| Split or nonsplit SO(2n) in odd characteristic                      | `evenOrthogonalClassTypes(G)`                                    | Regular semisimple families with SO orientations and rational ±1 planes                |
-| Split SO(2n+1) in odd characteristic                                | `oddOrthogonalClassTypes(G)`                                     | Regular, semisimple and mixed families with rational Witt forms and unipotent labels   |
-| Split Sp/GSp and a multiplier square class                          | `symplecticClassTypes(G, options)`                               | Lazy q-free primary profiles, exact multiplicities and symbolic parameters             |
-| Group and field size                                                | `semisimpleClasses(G, q)`                                        | Semisimple class catalog with rational labels                                          |
-| One rational semisimple class                                       | `mixedClasses(splitting, i)`                                     | Rational mixed labels above that semisimple part, including certified component fusion |
-| Chosen mixed label and torus at that field                          | `deligneLusztigMixedValue(mixed, T, j)`                          | Exact cyclotomic value on the supplied entry                                           |
-| Owned rational torus intersection, connected label and formal chart | `deligneLusztigContributionExpression(match, uc, label, charts)` | Formal Green terms for that supplied certificate, retaining every component transport  |
+| Starting data                                                       | Operation                                                                 | Result                                                                                                           |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Group, torus word and eigenvalue class description                  | `deligneLusztigExpression(G, word, parameter)`                            | Formal terms and class conditions; exact specialization is a later step                                          |
+| Split or nonsplit SO(2n) in odd characteristic                      | [`evenOrthogonalClassTypes(G)`](#regular-even-orthogonal-class-families)  | Regular semisimple families with SO orientations and rational ±1 planes                                          |
+| Split SO(2n+1) in odd characteristic                                | [`oddOrthogonalClassTypes(G)`](#regular-odd-orthogonal-class-families)    | Regular families by default, [semisimple and mixed scopes](#odd-orthogonal-jordan-families) with rational labels |
+| Split Sp/GSp and a multiplier square class                          | [`symplecticClassTypes(G, options)`](#q-free-symplectic-primary-catalogs) | Lazy q-free primary profiles, exact multiplicities and symbolic parameters                                       |
+| Group and field size                                                | `semisimpleClasses(G, q)`                                                 | Semisimple class catalog with rational labels                                                                    |
+| One rational semisimple class                                       | `mixedClasses(splitting, i)`                                              | Rational mixed labels above that semisimple part, including certified component fusion                           |
+| Chosen mixed label and torus at that field                          | `deligneLusztigMixedValue(mixed, T, j)`                                   | Exact cyclotomic value on the supplied entry                                                                     |
+| Owned rational torus intersection, connected label and formal chart | `deligneLusztigContributionExpression(match, uc, label, charts)`          | Formal Green terms for that supplied certificate, retaining every component transport                            |
 
 `rationalSemisimpleClasses` also splits a supplied geometric orbit at q. Select
 one of its rational labels before calling `mixedClasses(splitting, i)`; the latter enumerates
@@ -233,10 +290,10 @@ classes. Both accept the following profile format.
   Omit it when −1 is absent. The sign product of the torus cycles assigned
   to this space must equal its Witt sign.
 
-Both orthogonal blocks accept `unipotentLabel` from the corresponding
-`unipotentClasses` rational names. Omission selects the identity. The record
-retains the vector partition and connected labels even when a low-rank
-isomorphism gives the group type-A names.
+Both orthogonal blocks accept a [connected label](#from-a-class-label-to-a-formula)
+from `unipotentClasses(G).rationalClassNames` for the corresponding factor.
+Omission selects the identity. The record retains the vector partition and
+connected labels even when a low-rank isomorphism gives the group type-A names.
 
 Use `catalog.expression(word, profile)` for either Jordan scope. The
 zero-based Weyl word specifies the torus in the catalog's root frame.
@@ -336,7 +393,7 @@ Jordan decorations. Its `classTypes` property is a fresh lazy iterable; `classIn
 queries one profile, and `specialize(q)` filters by exact multiplicity while
 keeping eigenvalues formal.
 
-Construct a class parameter, then feed it to the existing evaluator:
+This profile produces the [same Sp₄ formula](#start-with-a-supplied-class) with the catalog's eigenvalue name `x1`.
 
 ```js
 import { rootdatum, symplecticClassTypes, deligneLusztigExpression } from 'tschevie';
@@ -369,7 +426,7 @@ denote distinct trace polynomials, including when their partitions agree.
 
 The multiplicity counts distinct polynomial choices from each signed degree
 pool by a falling factorial, divided by factorials of identical decorations.
-`info.conditions` records odd characteristic, the multiplier square class and
+`info.conditions` records the chosen characteristic branch, the multiplier square class and
 required pool capacities. The evaluator adds the exact eigenvalue-orbit
 separation conditions. Keep both condition lists with the formula: class
 existence, torus nonintersection and cancellation of nonempty θ sums are
@@ -479,13 +536,16 @@ from the committed Chevie.jl fixtures through the catalog's symbolic parameters.
 
 ## Choose the class parameters
 
-| Workflow                                                   | Parameter                      | Guide section                                                |
-| ---------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------ |
-| Split GLₙ, arbitrary Jordan types                          | Array of named primary factors | [GL primary parameters](#gl-primary-parameters)              |
-| Split Sp₂ₙ/GSp₂ₙ, regular semisimple classes               | `stratum:'regular-cycles'`     | [Signed cycles](#regular-symplectic-signed-cycles)           |
-| Split Sp₂ₙ/GSp₂ₙ, repeated non-self-dual eigenvalue orbits | `stratum:'semisimple-cycles'`  | [Repeated cycles](#repeated-non-self-dual-symplectic-cycles) |
-| Split Sp₂ₙ/GSp₂ₙ, self-dual symplectic blocks              | `stratum:'semisimple-cycles'`  | [Symplectic blocks](#self-dual-symplectic-blocks)            |
-| Sp₄/GSp₄, repeated eigenvalues and mixed classes           | Named rank-two stratum         | [Rank-two charts](symbolic-symplectic.md)                    |
+| Workflow                                                   | Parameter                                | Guide section                                                   |
+| ---------------------------------------------------------- | ---------------------------------------- | --------------------------------------------------------------- |
+| Split GLₙ, arbitrary Jordan types                          | Array of named primary factors           | [GL primary parameters](#gl-primary-parameters)                 |
+| Split Sp₂ₙ/GSp₂ₙ, regular semisimple classes               | `stratum:'regular-cycles'`               | [Signed cycles](#regular-symplectic-signed-cycles)              |
+| Split Sp₂ₙ/GSp₂ₙ, repeated non-self-dual eigenvalue orbits | `stratum:'semisimple-cycles'`            | [Repeated cycles](#repeated-non-self-dual-symplectic-cycles)    |
+| Split Sp₂ₙ/GSp₂ₙ, self-dual symplectic blocks              | `stratum:'semisimple-cycles'`            | [Symplectic blocks](#self-dual-symplectic-blocks)               |
+| Split SO(2n+1), regular semisimple                         | `entry.parameter`                        | [Odd SO planes](#regular-odd-orthogonal-class-families)         |
+| Split SO(2n+1), semisimple or mixed                        | `entry.profile` for `catalog.expression` | [Jordan profiles](#odd-orthogonal-jordan-families)              |
+| Split and nonsplit SO(2n), regular semisimple              | `entry.parameter`                        | [Even SO orientations](#regular-even-orthogonal-class-families) |
+| Sp₄/GSp₄, repeated eigenvalues and mixed classes           | Named rank-two stratum                   | [Rank-two charts](symbolic-symplectic.md)                       |
 
 The [coverage inventory](coverage.md) records supported lattices, Frobenius
 actions and remaining certification gaps. The following sections explain the

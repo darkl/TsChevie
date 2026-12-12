@@ -3,7 +3,6 @@ import type { Matrix } from '../../../algebra/Matrix.js';
 import type { RationalLaurentPolynomial } from '../../../algebra/RationalLaurentPolynomial.js';
 import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
-import { orthogonalFieldSize } from './RegularOrthogonalClasses.js';
 import { linearCentralizerOrder } from '../GeneralLinearClasses.js';
 import type { OddOrthogonalJordanParameter } from '../symbolic/ConstrainedExpressionTypes.js';
 import { deligneLusztigExpression } from '../symbolic/DeligneLusztigExpression.js';
@@ -16,12 +15,19 @@ import {
   type OrthogonalBlockChoice,
 } from '../symbolic/orthogonal/OrthogonalBlockClasses.js';
 import { orthogonalUnipotentOrder } from '../symbolic/orthogonal/OrthogonalBlockGreen.js';
-import { symbolicCycleElement } from '../symbolic/signed-cycles/SignedCycleData.js';
-import { normalizedPrimary, primaryProfiles, primaryRank } from './PrimaryProfiles.js';
+import { realizableProfiles, totalMultiplicity } from './PrimaryCounting.js';
+import {
+  normalizedPrimary,
+  primaryBlockSize,
+  primaryProfiles,
+  primaryRank,
+} from './PrimaryProfiles.js';
+import { orthogonalFieldSize } from './RegularOrthogonalClasses.js';
 import { traceOrbitCount } from './TraceOrbitCounts.js';
 import {
+  jordanCycles,
+  orthogonalTraceSupply,
   traceOrbitKeys,
-  traceOrbitMultiplicity,
   type DecoratedTraceOrbit,
   type TraceOrbitKey,
 } from './TraceOrbits.js';
@@ -35,21 +41,11 @@ import type {
 type Scope = 'semisimple' | 'all';
 
 function parameterFor(profile: OddOrthogonalJordanProfile): OddOrthogonalJordanParameter {
-  const unit = symbolicConstant(1);
   const { primary, ...orthogonal } = profile;
-  const cycles = primary.map(({ degree, sign, partition }, i) =>
-    Object.freeze({
-      length: degree,
-      sign,
-      element: symbolicCycleElement('x' + String(i + 1), degree, sign, unit),
-      multiplicity: partition.reduce((m, k) => m + k, 0),
-      unipotentPartition: partition,
-    }),
-  );
   return Object.freeze({
     kind: 'odd-orthogonal',
     stratum: 'semisimple-cycles',
-    cycles: Object.freeze(cycles),
+    cycles: jordanCycles(primary, symbolicConstant(1)),
     ...orthogonal,
   });
 }
@@ -64,7 +60,7 @@ function lineSign(primary: readonly DecoratedTraceOrbit[], minus?: OrthogonalBlo
   }
   for (const p of primary) {
     if (p.sign === -1) {
-      parity += p.partition.reduce((s, x) => s + x, 0);
+      parity += primaryBlockSize(p);
     }
   }
   if (parity % 2 === 0) {
@@ -94,7 +90,7 @@ function orderOfElement(
   for (const p of primary) {
     let partition = p.partition;
     if (semisimple) {
-      partition = Array<number>(p.partition.reduce((s, k) => s + k, 0)).fill(1);
+      partition = Array<number>(primaryBlockSize(p)).fill(1);
     }
     order = order.mul(linearCentralizerOrder({ degree: p.degree, partition }, p.sign));
   }
@@ -121,9 +117,7 @@ function record(
     plus.identity &&
     (minus === undefined || minus.identity) &&
     primary.every((b) => b.partition[0] === 1);
-  const supply = traceOrbitMultiplicity(primary, (degree, sign) =>
-    traceOrbitCount(degree, sign, 'square'),
-  );
+  const supply = orthogonalTraceSupply(primary);
   let parameter: OddOrthogonalJordanParameter | undefined;
   let keys: readonly TraceOrbitKey[] | undefined;
   let connected: LaurentPolynomial | undefined;
@@ -137,10 +131,7 @@ function record(
     componentGroupOrder,
     componentStabilizerOrder,
     classMultiplicity: supply.multiplicity,
-    conditions: Object.freeze([
-      Object.freeze({ kind: 'characteristic-not' as const, prime: 2 as const }),
-      ...supply.conditions,
-    ]),
+    conditions: supply.conditions,
     get parameter(): OddOrthogonalJordanParameter {
       return (parameter ??= parameterFor(canonical));
     },
@@ -201,7 +192,9 @@ export class OddOrthogonalJordanCatalog {
   }
 
   /**
-   * Look up one family in any primary order. Omitted orthogonal labels mean identity.
+   * Look up one family in any primary order. Use rationalClassNames from the
+   * connected factor for each unipotentLabel. Omission selects identity.
+   * For a very-even pair either orientation gives the same canonical profile.
    * @throws RangeError for a wrong rank, an invalid label or a profile outside this scope.
    */
   classInfo(input: OddOrthogonalJordanProfile): OddOrthogonalJordanInfo {
@@ -230,8 +223,11 @@ export class OddOrthogonalJordanCatalog {
    * @throws RangeError for an invalid word, a profile outside the catalog
    * scope or more than maximumTerms distinct points (default 100,000).
    * @example
-   * const catalog = oddOrthogonalClassTypes(rootdatum('so',5),{scope:'all'});
-   * const formula = catalog.expression([0],{primary:[{degree:1,sign:1,partition:[1]}], plusOne:{rank:1,unipotentLabel:'2'}});
+   * const catalog = oddOrthogonalClassTypes(rootdatum('so', 5), { scope: 'all' });
+   * const formula = catalog.expression([0], {
+   *   primary: [{ degree: 1, sign: 1, partition: [1] }],
+   *   plusOne: { rank: 1, unipotentLabel: '2' },
+   * });
    * formula.terms.length; // 2
    */
   expression(
@@ -289,14 +285,7 @@ export class OddOrthogonalJordanCatalog {
   }
 
   *#numericEntries(fieldSize: bigint): Generator<NumericOddOrthogonalJordanInfo, void, undefined> {
-    for (const info of this.classTypes) {
-      const count = info.classMultiplicity.evaluate(fieldSize).toBigInt();
-      if (count === 0n) {
-        continue;
-      }
-      if (count < 0n) {
-        throw new Error('Class multiplicities must be nonnegative');
-      }
+    for (const [info, count] of realizableProfiles(this.classTypes, fieldSize)) {
       let extra: Pick<OddOrthogonalJordanInfo, 'minusOne'> = {};
       if (info.minusOne !== undefined) {
         extra = { minusOne: info.minusOne };
@@ -330,11 +319,7 @@ export class OddOrthogonalJordanCatalog {
 
   /** Sum exact multiplicities over the selected scope at one odd prime power. */
   classCount(fieldSize: number | bigint): bigint {
-    let total = 0n;
-    for (const info of this.specialize(fieldSize)) {
-      total += info.classMultiplicity;
-    }
-    return total;
+    return totalMultiplicity(this.specialize(fieldSize));
   }
 }
 

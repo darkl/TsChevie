@@ -13,12 +13,13 @@ import {
   evenOrthogonalForm,
   evenOrthogonalLabels,
 } from '../symbolic/orthogonal/EvenOrthogonalCycles.js';
+import { realizableProfiles, totalMultiplicity } from './PrimaryCounting.js';
 import { primaryProfiles } from './PrimaryProfiles.js';
 import {
+  numericRegularRecord,
   orthogonalFieldSize,
   regularOrthogonalRecord,
   regularPrimary,
-  specializeRegularRecord,
 } from './RegularOrthogonalClasses.js';
 import { traceOrbitCount } from './TraceOrbitCounts.js';
 import type {
@@ -41,7 +42,7 @@ export type EvenOrthogonalClassExistenceCondition =
 
 /** A single SO family. Opposite orientations share an O family and trace multiplicity. */
 export interface EvenOrthogonalClassInfo {
-  /** Canonical family key including the SO orientation. */
+  /** Canonical SO family key. Use orthogonalName to group orientations under O. */
   readonly name: string;
   /** Family key after fusion in the full orthogonal group, retaining both Witt signs. */
   readonly orthogonalName: string;
@@ -108,7 +109,10 @@ export class EvenOrthogonalClassCatalog {
     Object.freeze(this);
   }
 
-  /** Stream profiles, retaining both orientations even when their class counts agree. */
+  /**
+   * Stream both SO orientations when the class splits in SO. For torus matching
+   * pass the original group or coset and the entry's parameter to deligneLusztigExpression.
+   */
   get classTypes(): Iterable<EvenOrthogonalClassInfo, void, undefined> {
     return this.#entries();
   }
@@ -192,11 +196,9 @@ export class EvenOrthogonalClassCatalog {
   }
 
   *#numericEntries(fieldSize: bigint): Generator<NumericEvenOrthogonalClassInfo, void, undefined> {
-    for (const info of this.classTypes) {
-      const numeric = specializeRegularRecord(info, fieldSize);
-      if (numeric !== undefined) {
-        yield Object.freeze(Object.assign(numeric, { orthogonalName: info.orthogonalName }));
-      }
+    for (const [info, count] of realizableProfiles(this.classTypes, fieldSize)) {
+      const numeric = numericRegularRecord(info, fieldSize, count);
+      yield Object.freeze(Object.assign(numeric, { orthogonalName: info.orthogonalName }));
     }
   }
 
@@ -205,11 +207,7 @@ export class EvenOrthogonalClassCatalog {
    * @throws RangeError for an invalid field size or characteristic two.
    */
   classCount(fieldSize: number | bigint): bigint {
-    let count = 0n;
-    for (const info of this.specialize(fieldSize)) {
-      count += info.classMultiplicity;
-    }
-    return count;
+    return totalMultiplicity(this.specialize(fieldSize));
   }
 }
 
@@ -217,7 +215,10 @@ export class EvenOrthogonalClassCatalog {
  * Construct the regular semisimple catalog of a split or nonsplit even special
  * orthogonal group. Use rootdatum('so',2*n) or rootdatum('so-',2*n) for n ≥ 2.
  * The rank-one forms are the split and norm-one tori GL₁ and U₁.
+ * To test a torus word, pass the original input and classInfo(profile).parameter
+ * to deligneLusztigExpression. The coset retains the nonsplit Frobenius.
  * @throws RangeError unless the input carries the required integral vector frame.
+ * @example evenOrthogonalClassTypes(rootdatum('so-',4)).classCount(3); // 8n
  */
 export function evenOrthogonalClassTypes(
   input: RootDatum | RootDatumCoset,

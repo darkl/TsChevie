@@ -15,7 +15,24 @@ import type {
   SymplecticSelfDualClassInfo,
 } from './SymplecticClassTypes.js';
 
-const roots = ['plus', 'minus', 'exchanged', 'unique'] as const;
+type Root = SymplecticSelfDualPrimaryType['root'];
+
+function allowedRoots(domain: SymplecticCatalogDomain): readonly Root[] {
+  if (domain.characteristic === 2) {
+    return ['unique'];
+  }
+  if (domain.multiplierSquareClass === 'nonsquare') {
+    return ['exchanged'];
+  }
+  return ['plus', 'minus'];
+}
+
+function returnDegree(root: Root): 1 | 2 {
+  if (root === 'exchanged') {
+    return 2;
+  }
+  return 1;
+}
 
 /** Convert rooted class metadata to the existing symbolic centralizer selection. */
 export function selfDualParameter(
@@ -36,25 +53,24 @@ export function selfDualParameter(
   });
 }
 
-/** Normalize by the one existing simultaneous action, retaining rooted factor order. */
-export function normalizedSelfDual(
-  input: readonly SymplecticSelfDualPrimaryType[],
-  domain: SymplecticCatalogDomain,
-): {
+/** One simultaneous similitude orbit, with the total rank of its eigenspaces. */
+export interface SelfDualSelection {
   readonly blocks: readonly SymplecticSelfDualPrimaryType[];
   readonly classes: readonly SymplecticSelfDualClassInfo[];
   readonly orbit?: SymbolicSelfDualUnipotentOrbit;
-} {
+  readonly rank: number;
+}
+
+/** Normalize the entire tuple together and retain its rooted factor order. */
+export function normalizedSelfDual(
+  input: readonly SymplecticSelfDualPrimaryType[],
+  domain: SymplecticCatalogDomain,
+): SelfDualSelection {
   const supplied = input;
   if (!Array.isArray(supplied)) {
     throw new RangeError('Self-dual blocks must be an array');
   }
-  let allowed: readonly SymplecticSelfDualPrimaryType['root'][] = ['plus', 'minus'];
-  if (domain.characteristic === 2) {
-    allowed = ['unique'];
-  } else if (domain.multiplierSquareClass === 'nonsquare') {
-    allowed = ['exchanged'];
-  }
+  const allowed = allowedRoots(domain);
   const seen = new Set<string>();
   const blocks = input
     .map((block) => {
@@ -77,9 +93,9 @@ export function normalizedSelfDual(
       seen.add(block.root);
       return Object.freeze({ ...block });
     })
-    .sort((a, b) => roots.indexOf(a.root) - roots.indexOf(b.root));
+    .sort((a, b) => allowed.indexOf(a.root) - allowed.indexOf(b.root));
   if (blocks.length === 0) {
-    return { blocks: Object.freeze(blocks), classes: Object.freeze([]) };
+    return { blocks: Object.freeze(blocks), classes: Object.freeze([]), rank: 0 };
   }
   const { orbit } = selfDualUnipotentOrbit(
     blocks.map((block) => selfDualParameter(block, domain)),
@@ -94,10 +110,7 @@ export function normalizedSelfDual(
     }),
   );
   const classes = canonical.map((block): SymplecticSelfDualClassInfo => {
-    let degree: 1 | 2 = 1;
-    if (block.root === 'exchanged') {
-      degree = 2;
-    }
+    const degree = returnDegree(block.root);
     const choice = symplecticBlockClass(block.rank, degree, domain.characteristic, {
       label: block.unipotentLabel,
       characteristic: domain.characteristic,
@@ -112,12 +125,15 @@ export function normalizedSelfDual(
       similitudePartner: choice.partner,
     });
   });
-  return { blocks: Object.freeze(canonical), classes: Object.freeze(classes), orbit };
+  // A Frobenius-exchanged pair has one label over F_(q²) and consumes two
+  // copies of its rank in the defining representation over the base field.
+  const rank = classes.reduce((sum, block) => sum + block.returnDegree * block.rank, 0);
+  return { blocks: Object.freeze(canonical), classes: Object.freeze(classes), orbit, rank };
 }
 
 /** Omit zero-rank factors; fixed roots are ordered relative to one chosen square root. */
 function* rootedBlocks(
-  root: SymplecticSelfDualPrimaryType['root'],
+  root: Root,
   rank: number,
   characteristic: 0 | 2,
 ): Generator<readonly SymplecticSelfDualPrimaryType[], void, undefined> {
@@ -130,30 +146,32 @@ function* rootedBlocks(
   }
 }
 
-/** Class-only enumeration; return-field degree two leaves the base-field similitude action trivial. */
+/** Compute label descent once per tuple and reuse it for every choice of the remaining trace orbits. */
 export function* selfDualProfiles(
   domain: SymplecticCatalogDomain,
-): Generator<readonly SymplecticSelfDualPrimaryType[], void, undefined> {
-  if (domain.characteristic === 2) {
-    for (let rank = 0; rank <= domain.rank; rank++) {
-      yield* rootedBlocks('unique', rank, domain.characteristic);
+): Generator<SelfDualSelection, void, undefined> {
+  const allowed = allowedRoots(domain);
+  if (allowed.length === 1) {
+    const root = allowed[0];
+    const degree = returnDegree(root);
+    for (let rank = 0; degree * rank <= domain.rank; rank++) {
+      for (const blocks of rootedBlocks(root, rank, domain.characteristic)) {
+        yield normalizedSelfDual(blocks, domain);
+      }
     }
     return;
   }
-  if (domain.multiplierSquareClass === 'nonsquare') {
-    for (let rank = 0; 2 * rank <= domain.rank; rank++) {
-      yield* rootedBlocks('exchanged', rank, domain.characteristic);
-    }
-    return;
-  }
+
   for (let plus = 0; plus <= domain.rank; plus++) {
     for (let minus = 0; plus + minus <= domain.rank; minus++) {
       for (const first of rootedBlocks('plus', plus, domain.characteristic)) {
         for (const second of rootedBlocks('minus', minus, domain.characteristic)) {
           const blocks = Object.freeze([...first, ...second]);
-          const canonical = normalizedSelfDual(blocks, domain).blocks;
-          if (blocks.every((block, i) => block.unipotentLabel === canonical[i].unipotentLabel)) {
-            yield canonical;
+          const selection = normalizedSelfDual(blocks, domain);
+          if (
+            blocks.every((block, i) => block.unipotentLabel === selection.blocks[i].unipotentLabel)
+          ) {
+            yield selection;
           }
         }
       }

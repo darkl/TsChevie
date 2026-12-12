@@ -363,20 +363,22 @@ retains its existing key re-export. Mathematical providers own Green coefficient
 rational class descent and component fusion; the shallow folder groups class
 validation, matching and specialization by responsibility.
 
-`unipotent/class-functions/catalogs/` owns q-free primary profiles.
-`PrimaryCounting.ts` shares Möbius and falling-factorial arithmetic with the
-GL class catalog. `TraceOrbitCounts.ts`, `TraceOrbits.ts` and `PrimaryProfiles.ts`
-supply signed trace counts, keys and lazy primary enumeration for the symplectic
-and odd orthogonal catalogs.
-`OddOrthogonalClassCatalog.ts` uses multiplicity one and records the rational
-type of the optional −1 plane. The same `oddOrthogonalClassTypes` factory
-routes the semisimple and all-class scopes to `OddOrthogonalJordanCatalog.ts`,
-which combines orthogonal component orbits with decorated trace profiles.
-Its `expression` method binds the profile to the existing signed-cycle
-evaluator in the original frame. The field-existence test uses the profile
-multiplicity independently of the resulting torus terms.
-The symplectic modules add Jordan partitions and self-dual enumeration.
-Self-dual labels and the common similitude operation come from `symbolic/symplectic/SymplecticBlockClasses.ts`; class-side
-iteration constructs no Green, ICC or character-value factors. Symplectic imports
-are `SymplecticClassCatalog` and `symplecticClassTypes` in the root and unipotent
-namespaces.
+`unipotent/class-functions/catalogs/` owns the
+[class profiles used by the symbolic evaluator](symbolic-deligne-lusztig.md#from-a-class-label-to-a-formula).
+
+- `PrimaryProfiles.ts` streams signed degrees and Jordan partitions.
+  `TraceOrbits.ts` assigns eigenvalue names, forms the keys x + μ/x and
+  groups the profiles by trace pool. `TraceOrbitCounts.ts` counts primitive
+  traces. `PrimaryCounting.ts` shares multiplicity arithmetic with GL and
+  filters the signed profiles by field size without reading lazy parameters.
+- `RegularOrthogonalClasses.ts` builds the regular SO records. The odd
+  catalog tracks an optional −1 plane. The even catalog retains the Witt
+  form and the SO orientation over each full orthogonal family.
+- `OddOrthogonalJordanCatalog.ts` handles the semisimple and all-class
+  scopes. Its `expression` method combines the canonical profile with a
+  torus word in the original root frame. Field existence depends on the
+  profile multiplicity, independently of the torus intersection.
+- `SymplecticSelfDualProfiles.ts` normalizes each tuple of self-dual labels
+  under the common similitude action from `symbolic/symplectic/SymplecticBlockClasses.ts`.
+  The catalog reuses that tuple across choices of the remaining trace orbits.
+  The root and unipotent namespaces export all three catalog factories.

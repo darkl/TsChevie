@@ -70,6 +70,9 @@ console.log(uc.closureCovers[0].join(', '));
 ```
 
 All class, component-character, Levi and series indices are zero based.
+To use a rational name as a centralizer label, follow the
+[SO₅ example from label to formula](symbolic-deligne-lusztig.md#from-a-class-label-to-a-formula).
+The catalog records which connected labels fuse in the full centralizer.
 
 - `springerSeries` follows CHEVIE order. Each series records its relative rank
   and Cartan matrix, symbol defect, cuspidal Levi, central character,

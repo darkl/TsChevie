@@ -28,12 +28,13 @@ npm run test:browser
 `BROWSER_BIN` selects another Chromium executable, including `chrome-headless-shell`.
 Containers whose Chromium setup requires it can set `BROWSER_NO_SANDBOX=1`.
 The runner packs and installs a fresh copy, serves its compiled ESM on loopback
-and imports all five
-public entry points through a browser import map. It checks exact character
-degrees, unequal-parameter Hecke arithmetic, symbolic signed cycles, prescribed
-norms and cyclotomic specialization. It supplies no bundler or Node polyfills.
-The smoke checks q-free symplectic primary catalogs, split/nonsplit SO₅ mixed labels and the exact
-`2(q²+1)θ(-1,-1)` contribution through the same packed public imports.
+and imports all five public entry points through a browser import map.
+The checks cover character degrees, unequal-parameter Hecke arithmetic,
+symbolic signed cycles, prescribed norms and cyclotomic specialization.
+The browser also exercises Sp/GSp counts, the two SO₄ orientations,
+[SO₅ label fusion](symbolic-deligne-lusztig.md#from-a-class-label-to-a-formula),
+the nonsplit `2(q²+1)θ(−1,−1)` contribution and the embedded D₄ frame.
+The runtime uses native ESM without a bundler or Node polyfills.
 The browser and temporary installation are released when the check finishes.
 This opt-in command leaves the hosted fast/exhaustive cadence unchanged.
 

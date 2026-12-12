@@ -32,6 +32,11 @@ classes and fixes the identity and two-regular-block classes. The second
 rational semisimple class has exchanged factors under Frobenius and is
 selected with `mixedClasses(splitting, 1)`.
 
+For a symbolic family before choosing q, use the
+[class catalogs](symbolic-deligne-lusztig.md#supplied-classes-and-class-catalogs).
+The [SO₅ example](symbolic-deligne-lusztig.md#from-a-class-label-to-a-formula)
+starts with a connected unipotent label and keeps the torus character formal.
+
 ## Records and indexing
 
 `selected` accepts a zero-based index or the actual record from

@@ -8,12 +8,19 @@ import type { SymplecticSemisimpleCycleParameter } from '../symbolic/Constrained
 import { symbolicElement, symbolicConstant } from '../symbolic/SymbolicElements.js';
 import { cycleMultiplier } from '../symbolic/signed-cycles/SignedCycleData.js';
 import { signedCycleFrame } from '../symbolic/signed-cycles/SignedCycleFrame.js';
-import { traceOrbitMultiplicity } from './TraceOrbits.js';
+import { traceOrbitMultiplicity, type DecoratedTraceOrbit } from './TraceOrbits.js';
+import { realizableProfiles, totalMultiplicity } from './PrimaryCounting.js';
 import { normalizedPrimary, primaryProfiles, primaryRank } from './PrimaryProfiles.js';
-import { normalizedSelfDual, selfDualProfiles } from './SymplecticSelfDualProfiles.js';
+import {
+  normalizedSelfDual,
+  selfDualProfiles,
+  type SelfDualSelection,
+} from './SymplecticSelfDualProfiles.js';
 import { traceOrbitCount } from './TraceOrbitCounts.js';
-import { symplecticClassParameters } from './SymplecticClassParameters.js';
-import type { SymplecticParameterData } from './SymplecticClassParameters.js';
+import {
+  symplecticClassParameters,
+  type SymplecticParameterData,
+} from './SymplecticClassParameters.js';
 import type {
   MultiplierSquareClass,
   NumericSymplecticClassInfo,
@@ -146,15 +153,8 @@ export class SymplecticClassCatalog {
 
   *#entries(): Generator<SymplecticClassInfo, void, undefined> {
     for (const selfDual of selfDualProfiles(this.#domain)) {
-      const weight = selfDual.reduce((sum, block) => {
-        let degree = 1;
-        if (block.root === 'exchanged') {
-          degree = 2;
-        }
-        return sum + degree * block.rank;
-      }, 0);
-      for (const primary of primaryProfiles(this.rank - weight)) {
-        yield this.classInfo({ primary, selfDual });
+      for (const primary of primaryProfiles(this.rank - selfDual.rank)) {
+        yield this.#record(primary, selfDual);
       }
     }
   }
@@ -179,19 +179,20 @@ export class SymplecticClassCatalog {
   classInfo(input: SymplecticClassProfile): SymplecticClassInfo {
     const primary = normalizedPrimary(input.primary);
     const selfDual = normalizedSelfDual(input.selfDual, this.#domain);
-    const profile = Object.freeze({ primary, selfDual: selfDual.blocks });
-    const rank =
-      primary.reduce((sum, block) => sum + primaryRank(block), 0) +
-      selfDual.blocks.reduce((sum, block) => {
-        let degree = 1;
-        if (block.root === 'exchanged') {
-          degree = 2;
-        }
-        return sum + degree * block.rank;
-      }, 0);
+    const rank = primary.reduce((sum, block) => sum + primaryRank(block), selfDual.rank);
     if (!Number.isSafeInteger(rank) || rank !== this.rank) {
       throw new RangeError('A primary profile must have the defining symplectic rank');
     }
+    return this.#record(primary, selfDual);
+  }
+
+  // Iteration supplies canonical profiles directly. Only caller-supplied profiles
+  // need to be validated, sorted and normalized before reaching this step.
+  #record(
+    primary: readonly DecoratedTraceOrbit[],
+    selfDual: SelfDualSelection,
+  ): SymplecticClassInfo {
+    const profile = Object.freeze({ primary, selfDual: selfDual.blocks });
     let characteristicKind: 'characteristic-not' | 'characteristic-is' = 'characteristic-not';
     if (this.characteristic === 2) {
       characteristicKind = 'characteristic-is';
@@ -254,14 +255,7 @@ export class SymplecticClassCatalog {
   }
 
   *#numericEntries(q: bigint): Generator<NumericSymplecticClassInfo, void, undefined> {
-    for (const info of this.classTypes) {
-      const count = info.classMultiplicity.evaluate(q).toBigInt();
-      if (count === 0n) {
-        continue;
-      }
-      if (count < 0n) {
-        throw new Error('A primary class multiplicity must be nonnegative');
-      }
+    for (const [info, count] of realizableProfiles(this.classTypes, q)) {
       let extra: Pick<SymplecticClassInfo, 'selfDualUnipotentOrbit'> = {};
       if (info.selfDualUnipotentOrbit !== undefined) {
         extra = { selfDualUnipotentOrbit: info.selfDualUnipotentOrbit };
@@ -290,11 +284,7 @@ export class SymplecticClassCatalog {
    * @throws RangeError for an unsupported field or incompatible constant multiplier.
    */
   classCount(fieldSize: number | bigint): bigint {
-    let result = 0n;
-    for (const info of this.specialize(fieldSize)) {
-      result += info.classMultiplicity;
-    }
-    return result;
+    return totalMultiplicity(this.specialize(fieldSize));
   }
 }
 
