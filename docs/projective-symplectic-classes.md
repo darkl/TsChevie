@@ -420,6 +420,101 @@ computation. Availability, field membership, norms, primitive orbit conditions
 and the decoration-preserving scalar order are checked before returning a
 record. The same method is available on records from `catalog.specialize(q)`.
 
+## Choose torus-character parameters
+
+Both catalog scopes use the shared `torusCharacterPresentation(formula)` API.
+Read `generators` for parameter names and original-X weights, `relations` for
+the complete polynomial qF−I domain, and `argumentWeights` for the map to the
+ordered theta arguments. This works before selecting a field size. The same
+presentation applies to every class evaluated on that torus.
+
+`formula.coveringWeights` gives the pullback to the natural GSp weights
+(λ₁,…,λₙ,μ). For a row (v₁,…,vₙ,m), the scalar weight is
+Σvᵢ+2m=0. Thus every integral character in the adjoint presentation already
+kills the common scalar torus. For a presentation-generator tuple k, first
+apply `generators[i].weight` to obtain its original-X character, then apply
+`coveringWeights` to obtain the natural GSp character. There is one multiplier
+weight in this calculation. No extra scalar quotient is applied to the domain.
+`formula.scalarCondition` specifies the selected class stabilizer; character
+descent and the torus-character domain are separate data.
+
+This example selects a repeated norm primary with regular unipotence in U₂(q)
+and a regular rational Sp₂ label, then inspects its (+2,−1) torus and character
+parameters. The two Green coefficients are one; the theta arguments retain
+reciprocal eigenvalues as typed expression trees.
+
+```ts
+import {
+  rootdatum,
+  projectiveSymplecticClassTypes,
+  torusCharacterPresentation,
+  Rational,
+} from 'tschevie';
+
+const catalog = projectiveSymplecticClassTypes(rootdatum('psp', 6), { scope: 'all' });
+const selected = catalog.classInfo({
+  primary: [{ degree: 1, sign: -1, partition: [2] }],
+  selfDual: [{ root: 'plus', rank: 1, unipotentLabel: '2(11)' }],
+  multiplierSquareClass: 'square',
+  scalarOrder: 1,
+});
+const formula = catalog.expression([0, 2], selected.profile);
+const character = torusCharacterPresentation(formula, ['r', 's', 't']);
+console.log(character.generators.map(({ name, index }) => name + ':' + index).join(','));
+console.log(character.relations.map((row) => row.map((p) => p.coefficient(1))));
+console.log(
+  formula.coveringWeights.map((row) => row.slice(0, 3).reduce((sum, v) => sum + v, 2 * row[3])),
+);
+console.log(
+  formula.terms.map(({ coefficient, theta }) => [
+    coefficient.coefficient(0),
+    theta.argument[1].kind,
+  ]),
+);
+
+// Choose q and exact eigenvalue phases after inspecting the symbolic records.
+const marked = selected.rationalRepresentative({
+  fieldSize: 3,
+  eigenvalues: { mu: 0, rho: 0, x1: new Rational(1, 4) },
+});
+const finite = character.specialize(marked.fieldSize);
+const value = formula.specialize({
+  fieldSize: marked.fieldSize,
+  eigenvalues: marked.eigenvalues,
+  character: finite.argumentExponents([0n, 0n, 1n]),
+});
+console.log(finite.invariantFactors);
+console.log(value.value.toString(), value.rationalKey === marked.rationalKey);
+```
+
+```text
+r:0,s:1,t:2
+[ [ -1n, 0n, 0n ], [ 1n, 1n, 1n ], [ 0n, 0n, -1n ] ]
+[ 0, 0, 0 ]
+[ [ 1n, 'product' ], [ 1n, 'product' ] ]
+[ 4n, 8n ]
+-2 true
+```
+
+The relation rows are (−q−1,0,0), (q,q−1,q), (0,0,−q−1). They describe
+the character group of order (q−1)(q+1)², with Smith factors q+1 and q²−1.
+Adding a relation row to k gives the same finite character and every theta
+value is unchanged. Use `finite.argumentExponents(k)` to pass from the
+presentation tuple to `formula.specialize({ character })`.
+
+Domains can depend on parity even when torus orders agree. In PGSp₄ the
+positive two-cycle has relation rows (q−1,2q), (0,−q−1). Its group is cyclic
+of order q²−1 for even q; for odd q its Smith factors are 2 and (q²−1)/2.
+The polynomial relation matrix exposes both possibilities without selecting q
+or imposing separate moduli on its coordinates.
+
+Keep class availability alongside this torus domain. For example, the single
+negative primary with partition [2], square multiplier and scalar order one
+in PGSp₄ is absent at q=3 and present at q=7, while its positive two-cycle
+torus exists at both fields. Rational labels also remain independent of the
+chosen character: the two exchanged-Sp₂ regular labels at q=3 have distinct
+`rationalKey` values and both give −2 for the same descending character.
+
 ## Verified coverage
 
 | Operation                                                 | Coverage                                                                                               |

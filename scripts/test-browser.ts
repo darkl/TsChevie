@@ -28,6 +28,10 @@ async function verifyBrowser(consumer: string): Promise<void> {
     ['/browser/ClassSelection.js', 'test/browser/ClassSelection.ts'],
     ['/browser/FieldConditions.js', 'test/browser/FieldConditions.ts'],
     ['/browser/CharacterWorkflow.js', 'test/browser/CharacterWorkflow.ts'],
+    [
+      '/browser/ProjectiveSymplecticCharacters.js',
+      'test/browser/ProjectiveSymplecticCharacters.ts',
+    ],
   ] as const) {
     const source = await readFile(join(repository, file), 'utf8');
     modules.set(
@@ -137,7 +141,7 @@ try {
     const output = parseJson(await Promise.race([result, stopped]));
     assert(isJsonObject(output));
     assert.equal(output.ok, true, String(output.error));
-    assert(Array.isArray(output.checks) && output.checks.length === 42);
+    assert(Array.isArray(output.checks) && output.checks.length === 45);
     console.log('Packed native-browser checks passed: ' + output.checks.join(', '));
   } finally {
     clearTimeout(timer);

@@ -96,6 +96,14 @@ The scalar fibers have orders q−1 and q+1. Mixed C₂-stabilized classes retai
 their rational labels and agree with covering GL/U characters.
 Installed-package and native-browser checks replay the character transport and
 verify that scalar lifts contribute once.
+PGSp character checks use the existing original-X presentation in both catalog
+scopes. Independent defining-weight actions pin every coefficient of qF−I in
+ranks two and three, including parity-dependent Smith factors. Source tests
+compare all generators and relations on every torus point at q=3,4,5 and in a
+transported root frame. Installed and browser workflows retain scalar-trivial
+GSp pullback, typed reciprocal arguments and the separate class-availability
+predicate. Marked mixed classes keep exact rational keys, including two labels
+with equal values under the same descending character.
 The runtime uses native ESM without a bundler or Node polyfills.
 The browser and temporary installation are released when the check finishes.
 This opt-in command leaves the hosted fast/exhaustive cadence unchanged.

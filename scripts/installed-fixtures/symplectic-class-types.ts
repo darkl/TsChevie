@@ -54,3 +54,13 @@ verifyProjectiveSymplecticMixedRepresentatives(api);
 console.log(
   'Installed marked mixed PGSp classes, decorated scalar images and connected Frobenius passed',
 );
+
+import {
+  verifyPGSpCharacterDomain,
+  verifyPGSpMixedCharacterTransport,
+  verifyPGSpCharacterLabels,
+} from '../../test/fixtures/verify-pgsp-torus-character.ts';
+verifyPGSpCharacterDomain(api);
+verifyPGSpMixedCharacterTransport(api);
+verifyPGSpCharacterLabels(api);
+console.log('Installed PGSp scalar-trivial character domains and marked mixed transport passed');
