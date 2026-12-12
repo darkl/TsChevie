@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {
   specialLinearClassTypes,
+  ProjectiveLinearClassCatalog,
+  projectiveLinearClassTypes,
   SpecialLinearClassCatalog,
   SpecialLinearJordanCatalog,
 } from 'tschevie/unipotent';
@@ -15,6 +17,10 @@ import {
   verifySpecialLinearObstruction,
   verifySpecialLinearGreen,
 } from '../../test/fixtures/verify-special-linear-expressions.ts';
+import {
+  verifyProjectiveLinearCounts,
+  verifyProjectiveLinearStabilizers,
+} from '../../test/fixtures/verify-projective-linear-class-types.ts';
 import { verifyDeligneLusztigGLFixtures } from '../../test/fixtures/verify-deligne-lusztig-gl.ts';
 
 assert.equal(api.SpecialLinearClassCatalog, SpecialLinearClassCatalog);
@@ -27,4 +33,8 @@ verifySplitLinearFormula(api);
 verifySpecialLinearObstruction(api);
 verifySpecialLinearGreen(api);
 verifyDeligneLusztigGLFixtures(api);
-console.log('Installed GL character and SL class and torus formula fixtures passed');
+assert.equal(api.ProjectiveLinearClassCatalog, ProjectiveLinearClassCatalog);
+assert.equal(api.projectiveLinearClassTypes, projectiveLinearClassTypes);
+verifyProjectiveLinearCounts(api);
+verifyProjectiveLinearStabilizers(api);
+console.log('Installed linear character, SL formula and projective class fixtures passed');

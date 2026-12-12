@@ -2,6 +2,12 @@ import { Coxeter, rootdatum, Rational, type Matrix } from 'tschevie';
 import { cartanmat } from 'tschevie/coxeter';
 import { RootDatum, type RootDatumCoset } from 'tschevie/rootdata';
 import {
+  ProjectiveLinearClassCatalog,
+  projectiveLinearClassTypes,
+  type ProjectiveLinearClassInfo,
+  type ProjectiveLinearParameter,
+  type ProjectiveScalarStabilizer,
+  type ProjectiveLinearRepresentative,
   greenTable,
   unipotentValues,
   type SpringerSeries,
@@ -18,6 +24,25 @@ import {
   type CyclotomicNumericValueTable,
   type CyclotomicSymbolicValueTable,
 } from 'tschevie/unipotent';
+
+const projectiveCatalog: ProjectiveLinearClassCatalog = projectiveLinearClassTypes(
+  rootdatum('pgl', 3),
+);
+const projectiveInfo: ProjectiveLinearClassInfo = projectiveCatalog.classInfo({
+  primary: [{ degree: 3, partition: [1] }],
+  scalarOrder: 3,
+});
+const projectiveParameter: ProjectiveLinearParameter = projectiveInfo.parameter;
+const projectivePoint: ProjectiveLinearRepresentative = projectiveInfo.rationalRepresentative({
+  fieldSize: 4,
+  eigenvalues: { x1: new Rational(1, 9) },
+});
+const projectiveComponents: ProjectiveScalarStabilizer = projectivePoint.scalarStabilizer;
+const projectiveCount: bigint = projectiveCatalog.classCount(4);
+// @ts-expect-error Projective counts preserve exact bigint precision.
+const projectiveApproximation: number = projectiveCount;
+// @ts-expect-error Marked primary partitions retain their immutable structure.
+projectiveParameter.primary[0].partition.push(2);
 
 const ree: import('tschevie/rootdata').ReeFrobenius = rootdatum('2F4');
 const reePullback: import('tschevie').ReePullbackMatrix = ree.pullback(2n ** 201n);

@@ -155,4 +155,34 @@ export function verifyProjectiveLinearStabilizers(api: FixtureAPI): void {
   assert.equal(marked.centralizerOrder, 3n);
   assert.equal(api.centralizer(G, marked.element).componentGroupOrder, 3n);
   assert.throws(() => atTwo.representative(atSplit), /regularity/);
+
+  const six = api.projectiveLinearClassTypes(api.rootdatum('pgl', 6));
+  const sixth = six.classInfo({ primary: [{ degree: 6, partition: [1] }], scalarOrder: 6 });
+  const sixthMark = sixth.rationalRepresentative({
+    fieldSize: 7,
+    eigenvalues: { x1: new api.Rational(1, 36) },
+  });
+  assert.equal(sixth.classMultiplicity.evaluate(7).toBigInt(), 2n);
+  assert.equal(sixthMark.scalarStabilizer.geometricOrder, 6);
+  assert.equal(sixthMark.scalarStabilizer.rationalOrder, 6);
+  assert.deepEqual(sixthMark.scalarStabilizer.generatorPermutation, [1, 2, 3, 4, 5, 0]);
+  assert.equal(sixthMark.centralizerOrder, 117648n);
+
+  // The roots of x^4+1 over F3 form two quadratic factors. The
+  // geometric C4 has only C2 rational points and Frobenius inverts it.
+  const fourth = api.projectiveLinearClassTypes(api.rootdatum('pgl', 4)).classInfo({
+    primary: [
+      { degree: 2, partition: [1] },
+      { degree: 2, partition: [1] },
+    ],
+    scalarOrder: 2,
+  });
+  const fourthMark = fourth.rationalRepresentative({
+    fieldSize: 3,
+    eigenvalues: { x1: new api.Rational(1, 8), x2: new api.Rational(5, 8) },
+  });
+  assert.equal(fourthMark.scalarStabilizer.geometricOrder, 4);
+  assert.equal(fourthMark.scalarStabilizer.rationalOrder, 2);
+  assert.equal(fourthMark.scalarStabilizer.frobeniusPower, 3);
+  assert.equal(fourthMark.centralizerOrder, 64n);
 }

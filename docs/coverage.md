@@ -167,7 +167,29 @@ in the supplied SL lattice. Tests compare all five ordinary SL₄ Green rows
 with the Chevie.jl rational columns at q = 2, 3, 5 and the (2,3) torus
 in SL₅(3) with direct rational-class evaluation. The mixed SL₆ example
 checks 12 marked arguments, both labels at q = 7 and invariance under a
-determinant twist. Central quotient catalogs remain open.
+determinant twist. Intermediate SL quotient catalogs remain open.
+
+## Projective linear class catalog
+
+[`projectiveLinearClassTypes`](mixed-classes.md#regular-projective-linear-families)
+covers regular semisimple split PGLₙ in either characteristic. It quotients
+the existing GL primary profiles by the common base-field scalar action
+and retains the exact rational scalar stabilizer. Marked spectra include
+the full geometric cyclic stabilizer, its Frobenius power and the embedded
+connected-centralizer torus in the original projective lattice.
+
+Independent polynomial enumeration checks every profile and rational scalar
+stratum for n ≤ 6 at q = 2, 3, 4, 5 and n ≤ 4 at q = 7. Exact coefficient
+tests cover the conditional count polynomials and individual class sizes.
+Composite C₄ and C₆ controls check component descent. The PGL₃ controls retain
+the three F₄ rational classes with centralizer orders 27, 63, 63 and the
+F₂ class with geometric C₃ and rational centralizer order 3.
+
+| Scope                                 | Status                                 |
+| ------------------------------------- | -------------------------------------- |
+| Regular semisimple PGL class catalog  | Rank-general scalar-orbit construction |
+| Mixed PGL Jordan catalog              | Open                                   |
+| Symbolic PGL torus-character formulas | Open                                   |
 
 ## Special unitary class catalog
 

@@ -308,6 +308,92 @@ To count all SL
 classes directly, `catalog.classCount(q)` evaluates
 [Macdonald’s formula](https://arxiv.org/pdf/0902.2238#page=11).
 
+## Regular projective linear families
+
+`projectiveLinearClassTypes(rootdatum('pgl', n))` streams regular semisimple
+families in the original projective lattice, in either characteristic.
+Each profile uses the existing GL primary degrees with partition [1] and
+a `scalarOrder`. This is the exact order of the subgroup of F_q× that
+preserves the unordered lifted spectrum. The common scalar action is taken
+once across the whole spectrum.
+
+```js
+import { Rational, rootdatum, projectiveLinearClassTypes } from 'tschevie';
+
+const catalog = projectiveLinearClassTypes(rootdatum('pgl', 3));
+const split = catalog.classInfo({
+  primary: [
+    { degree: 1, partition: [1] },
+    { degree: 1, partition: [1] },
+    { degree: 1, partition: [1] },
+  ],
+  scalarOrder: 3,
+});
+const cubic = catalog.classInfo({
+  primary: [{ degree: 3, partition: [1] }],
+  scalarOrder: 3,
+});
+const s = split.rationalRepresentative({
+  fieldSize: 4,
+  eigenvalues: { x1: 0, x2: new Rational(1, 3), x3: new Rational(2, 3) },
+});
+const c = cubic.rationalRepresentative({
+  fieldSize: 4,
+  eigenvalues: { x1: new Rational(1, 9) },
+});
+console.log(
+  split.classMultiplicity.evaluate(4).toString(),
+  cubic.classMultiplicity.evaluate(4).toString(),
+);
+console.log(s.centralizerOrder.toString(), c.centralizerOrder.toString());
+console.log(s.element.equals(c.element), s.rationalKey === c.rationalKey);
+console.log(s.scalarStabilizer.geometricOrder, s.scalarStabilizer.rationalOrder);
+```
+
+```text
+1 2
+27 63
+true false
+3 3
+```
+
+The split profile gives one rational class over F₄ and the cubic profile gives
+two. They have the same geometric projective spectrum. Their rational keys
+and connected-centralizer Frobenius retain the three rational classes separately.
+The second cubic mark x1 = 2/9 gives the other cubic class.
+
+- `classTypes` streams primary profiles and scalar strata without choosing q.
+  `classExists(q)` tests exact multiplicity; `specialize(q)` streams positive
+  multiplicities and individual class sizes.
+- `classMultiplicity.terms` contains exact polynomials active when their
+  `order` divides q−1. `classCountFormula` gives the total without walking
+  the profiles.
+- `rationalRepresentative(options)` gives the projective point, a word w
+  with wF(s) = s, the embedded connected-centralizer torus with that Frobenius,
+  and a `rationalKey` for the unordered lift modulo F_q×. Compare keys using
+  the same field and identification of multiplicative phases in Q/Z.
+- `scalarStabilizer(options)` gives the geometric cyclic order h, its
+  generator permutation on the lifted eigenvalues, Frobenius power q mod h
+  and the rational subgroup of order gcd(h,q−1). That rational subgroup is
+  `profile.scalarOrder`. Over F₂ a geometric C₃ can have only one rational point.
+
+The `weightFrame` rows represent λ_i/λ_n and the final row is zero.
+The lower-numbered endpoint of the supplied type-A chain fixes the orientation.
+A different isogeny or nonidentity Frobenius is rejected by the lattice certificate.
+
+For a regular GL lift with torus order T, the full rational projective
+centralizer has order `scalarOrder*T/(q−1)`. Its class size is the GL class
+size divided by `scalarOrder`. This includes the disconnected centralizer
+components.
+
+The counts use Burnside's lemma on the scalar action on GL primary data.
+A scalar of order r permutes the irreducible polynomials of each degree.
+Exact fixed-point inversion determines its cycles; the coefficient of u^m
+in ∏(1+u^l)^c_l counts invariant selections of m distinct primaries.
+Möbius inversion on scalar subgroups then selects the exact stabilizer.
+The closed total uses the squarefree GL polynomial count from
+[Fulman–Guralnick, Theorem 2.2](https://arxiv.org/pdf/1209.3345#page=3).
+
 ## Regular special unitary families
 
 Use `specialUnitaryClassTypes(rootdatum('su', n))` for regular semisimple

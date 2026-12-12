@@ -85,6 +85,7 @@ or [choose a class catalog](docs/symbolic-deligne-lusztig.md#supplied-classes-an
   and [SUₙ](docs/mixed-classes.md#special-unitary-jordan-families),
   then evaluate a torus sum on each [SL label](docs/symbolic-deligne-lusztig.md#special-linear-torus-sums)
   or [SU label](docs/symbolic-deligne-lusztig.md#special-unitary-torus-sums).
+- Retain [scalar symmetries and rational classes in PGLₙ](docs/mixed-classes.md#regular-projective-linear-families).
 - Start with [a connected SO₄ label in SO₅](docs/symbolic-deligne-lusztig.md#from-a-class-label-to-a-formula)
   or [a pair of orientations in SO₈](docs/symbolic-deligne-lusztig.md#even-orthogonal-jordan-families).
 - [Supply eigenvalues directly](docs/symbolic-deligne-lusztig.md#start-with-a-supplied-class)
