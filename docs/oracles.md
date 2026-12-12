@@ -4348,3 +4348,25 @@ four-cycle gives a nonsplit torus over F₂₅, with Green polynomial 1−q².
 The two two-cycles give the split torus, with polynomial 1+q². The regular
 factor contributes one. The check compares both polynomials before adding
 the contributions at each point.
+
+### Mixed projective symplectic catalog controls
+
+`ProjectiveSymplecticJordanOracle.ts` independently enumerates two-color trace
+assignments over small odd prime fields and the isometry groups of the two
+nondegenerate diagonal quadratic forms on F₃². For
+`u_B = [[I₂,B],[0,I₂]]` in Sp₄, the centralizer has a free three-dimensional
+symmetric upper block and Levi factor O(B). The split and nonsplit orders are
+therefore `27*4=108` and `27*8=216`. The projective rank-four regression puts
+these two rational classes on the two self-dual eigenspaces. Negation preserves
+the geometric partitions but exchanges different rational labels, so its image
+in the rational mixed centralizer is trivial.
+
+The tests also compare all centralizer orders for PGSp₂(3)=S₄ and
+PGSp₄(2)=S₆, using `product_i i^m_i m_i!` for symmetric-group cycle types.
+Class-size sums in ranks two and three and rank-one parity with the separate
+PGL catalog supplement those independent controls. Expected colored trace
+counts and quadratic isometry orders are computed without production catalog,
+Green or component-group data. The GSp classification and labels retain the
+[Taylor reference](https://www.maths.usyd.edu.au/u/don/code/Magma/CSpConjugacy.pdf)
+and the existing exact symplectic class/Green fixtures. No new Julia output is
+claimed for the projective scalar reduction.

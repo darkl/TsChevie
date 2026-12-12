@@ -256,3 +256,44 @@ export function checkProjectiveSymplecticSelection(): readonly string[] {
     'PGSp q-free regular classes, simultaneous scalar strata and rational Frobenius',
   ]);
 }
+
+/** Inspect rational Jordan labels and scalar availability in an installed browser package. */
+export function checkProjectiveSymplecticJordanSelection(): readonly string[] {
+  const catalog = library.projectiveSymplecticClassTypes(rootdatum('psp', 8), { scope: 'all' });
+  const input: library.ProjectiveSymplecticJordanProfile = {
+    primary: [],
+    selfDual: [
+      { root: 'plus', rank: 2, unipotentLabel: '22(11)' },
+      { root: 'minus', rank: 2, unipotentLabel: '22(2)' },
+    ],
+    multiplierSquareClass: 'square',
+    scalarOrder: 1,
+  };
+  const info = catalog.classInfo(input);
+  const blocked = catalog.classInfo({ ...input, scalarOrder: 2 });
+  const labels = info.lift.selfDualClasses;
+  if (
+    catalog.scope !== 'all' ||
+    info.isSemisimple ||
+    info.rationalScalarAction.selfDualFixed ||
+    labels.length !== 2 ||
+    labels[0].unipotentLabel === labels[1].unipotentLabel ||
+    !labels.every(
+      (block) => block.partition.length === 2 && block.partition.every((part) => part === 2),
+    ) ||
+    !info.classMultiplicity.branches.every((branch) => branch.polynomial.equals(1)) ||
+    !blocked.classMultiplicity.branches.every((branch) => branch.polynomial.isZero) ||
+    !info.centralizerOrder.equals(library.q.pow(6).mul(library.q.pow(2).sub(1)).mul(4)) ||
+    'fieldSize' in info
+  ) {
+    throw new Error('PGSp rational Jordan decorations and exact common scalar quotient');
+  }
+  const even = library.projectiveSymplecticClassTypes(rootdatum('psp', 4), {
+    scope: 'all',
+    characteristic: 2,
+  });
+  if (!info.classExists(3) || blocked.classExists(3) || even.classCount(2) !== 11n) {
+    throw new Error('Mixed PGSp class availability and full characteristic-two inventory');
+  }
+  return Object.freeze(['PGSp mixed Jordan labels, scalar obstruction and exact centralizers']);
+}

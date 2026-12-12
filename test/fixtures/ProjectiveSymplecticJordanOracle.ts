@@ -28,3 +28,37 @@ export function orthogonalPlaneOrder(prime: number, diagonal: readonly [number, 
   }
   return count;
 }
+
+/** Enumerate two distinctly colored degree-one negative trace primaries over an odd prime. */
+export function differentlyDecoratedTraceOrbits(
+  prime: number,
+  nonsquare: boolean,
+): readonly [bigint, bigint] {
+  const squares = new Set(Array.from({ length: prime - 1 }, (_, i) => (i + 1) ** 2 % prime));
+  let multiplier = 1;
+  if (nonsquare) {
+    while (squares.has(multiplier)) {
+      multiplier++;
+    }
+  }
+  const traces = Array.from({ length: prime }, (_, y) => y).filter((y) => {
+    const discriminant = (((y * y - 4 * multiplier) % prime) + prime) % prime;
+    return discriminant !== 0 && !squares.has(discriminant);
+  });
+  const orbits = [new Set<string>(), new Set<string>()];
+  for (const first of traces) {
+    for (const second of traces) {
+      if (first === second) {
+        continue;
+      }
+      const original = [first, second].join(',');
+      const negated = [(prime - first) % prime, (prime - second) % prime].join(',');
+      let index = 0;
+      if (original === negated) {
+        index = 1;
+      }
+      orbits[index].add([original, negated].sort()[0]);
+    }
+  }
+  return [BigInt(orbits[0].size), BigInt(orbits[1].size)];
+}

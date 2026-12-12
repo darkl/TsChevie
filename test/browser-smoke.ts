@@ -2,6 +2,7 @@ import {
   checkClassFamilySelection,
   checkMixedClassMetadata,
   checkProjectiveSymplecticSelection,
+  checkProjectiveSymplecticJordanSelection,
 } from './browser/ClassSelection.ts';
 import { checkSymbolicFieldBranches } from './browser/FieldConditions.ts';
 import {
@@ -409,6 +410,7 @@ export function runBrowserSmoke(): BrowserSmokeResult {
   );
   checks.push(...checkMixedClassMetadata());
   checks.push(...checkProjectiveSymplecticSelection());
+  checks.push(...checkProjectiveSymplecticJordanSelection());
   checks.push(...checkClassFamilySelection());
   checks.push(...checkSymbolicFieldBranches());
   checks.push(...checkCharacterWorkflow());

@@ -428,6 +428,13 @@ validation, matching and specialization by responsibility.
   bases; each family retains its lattice certification and group-order formula.
   `ProjectiveUnitaryTypes.ts` keeps the distinct parameter identity and
   separates semisimple from decoration-preserving component groups.
+- `projective/ProjectiveSymplecticCatalog.ts` retains the regular PGSp facade;
+  `ProjectiveSymplecticJordanCatalog.ts` adds the all-Jordan scope. Their shared
+  `ProjectiveSymplecticDomain.ts` certifies the original adjoint lattice and owns
+  lazy covering GSp catalogs. `ProjectiveSymplecticCounts.ts` combines trace
+  negation with the shared colored-subset counter; `ProjectiveSymplecticJordanData.ts`
+  normalizes the rational self-dual tuple and computes its lazy exact centralizer.
+  Regular marked representatives retain their separate Frobenius transport module.
 - `PrimaryProfiles.ts` streams signed degrees and Jordan partitions. Its
   partition ordering also fixes the primary order in GL and U.
   `TraceOrbits.ts` assigns eigenvalue names, forms the keys x + μ/x and

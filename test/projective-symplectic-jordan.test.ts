@@ -1,7 +1,12 @@
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
+import { multiply, transpose, integerInverse } from '../src/algebra/Matrix.js';
 import * as green from '../src/unipotent/green/GreenKernel.js';
-import { orthogonalPlaneOrder } from './fixtures/ProjectiveSymplecticJordanOracle.ts';
+import { verifyProjectiveSymplecticJordan } from './fixtures/verify-projective-symplectic-jordan.ts';
+import {
+  orthogonalPlaneOrder,
+  differentlyDecoratedTraceOrbits,
+} from './fixtures/ProjectiveSymplecticJordanOracle.ts';
 
 it('keeps the regular default and enables all Jordan profiles explicitly', () => {
   const group = api.rootdatum('psp', 2);
@@ -163,4 +168,86 @@ it('counts mixed families without constructing Green factors', () => {
   } finally {
     spy.mockRestore();
   }
+});
+
+for (const prime of [3, 5, 7, 11]) {
+  it('agrees with independent decorated trace orbits over F' + prime, () => {
+    const catalog = api.projectiveSymplecticClassTypes(api.rootdatum('psp', 8), { scope: 'all' });
+    for (const branch of ['square', 'nonsquare'] as const) {
+      const expected = differentlyDecoratedTraceOrbits(prime, branch === 'nonsquare');
+      for (const scalarOrder of [1, 2] as const) {
+        const info = catalog.classInfo({
+          primary: [
+            { degree: 1, sign: -1, partition: [2] },
+            { degree: 1, sign: -1, partition: [1, 1] },
+          ],
+          selfDual: [],
+          multiplierSquareClass: branch,
+          scalarOrder,
+        });
+        expect(info.classMultiplicity.evaluate(prime).toBigInt()).toBe(expected[scalarOrder - 1]);
+      }
+    }
+  });
+}
+
+it('replays the installed mixed catalog, class-size sums and quotient-label controls', () => {
+  verifyProjectiveSymplecticJordan(api);
+});
+
+it('retains two relative rational labels after a single common nonsquare similitude quotient', () => {
+  const all = api.projectiveSymplecticClassTypes(api.rootdatum('psp', 4), { scope: 'all' });
+  const profile = {
+    primary: [],
+    selfDual: [
+      { root: 'plus' as const, rank: 1, unipotentLabel: '2(11)' },
+      { root: 'minus' as const, rank: 1, unipotentLabel: '2(11)' },
+    ],
+    multiplierSquareClass: 'square' as const,
+    scalarOrder: 2 as const,
+  };
+  const same = all.classInfo(profile);
+  const different = all.classInfo({
+    ...profile,
+    selfDual: [profile.selfDual[0], { ...profile.selfDual[1], unipotentLabel: '2(2)' }],
+  });
+  expect(same.name).not.toBe(different.name);
+  expect(same.lift.selfDualClasses.map((block) => block.partition)).toEqual(
+    different.lift.selfDualClasses.map((block) => block.partition),
+  );
+  expect([
+    same.classMultiplicity.evaluate(3).toBigInt(),
+    different.classMultiplicity.evaluate(3).toBigInt(),
+  ]).toEqual([1n, 1n]);
+  expect(same.centralizerOrder.equals(different.centralizerOrder)).toBe(true);
+});
+
+it('uses the original projective lattice and snapshots supplied Jordan decorations', () => {
+  const native = api.rootdatum('psp', 6);
+  const change = [
+    [1, 1, 0],
+    [0, 1, -1],
+    [0, 0, 1],
+  ];
+  const group = new api.RootDatum(
+    multiply(native.simpleroots, change),
+    multiply(native.simplecoroots, transpose(integerInverse(change))),
+  );
+  const coset = api.spets(group);
+  const all = api.projectiveSymplecticClassTypes(coset, { scope: 'all' });
+  const partition = [2];
+  const selfDual = [{ root: 'plus' as const, rank: 1, unipotentLabel: '2(11)' }];
+  const info = all.classInfo({
+    primary: [{ degree: 1, sign: -1, partition }],
+    selfDual,
+    multiplierSquareClass: 'square',
+    scalarOrder: 1,
+  });
+  partition.push(1);
+  selfDual[0].unipotentLabel = 'invalid';
+  expect(all.group).toBe(group);
+  expect(all.coset).toBe(coset);
+  expect(info.profile.primary[0].partition).toEqual([2]);
+  expect(info.lift.selfDualClasses[0].partition).toEqual([2]);
+  expect(Object.isFrozen(info.profile)).toBe(true);
 });

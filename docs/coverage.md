@@ -306,15 +306,17 @@ SO₅ labels, very-even fusion, and mixed GL and unitary blocks. Field checks
 use all tori in SO₅(5) and SO₇(5) for the selected planes. Spin lattices and
 characteristic two are outside this catalog.
 
-`projectiveSymplecticClassTypes` covers regular semisimple classes in arbitrary-rank
-split PGSp, using `rootdatum('psp',2*n)`, in odd characteristic and characteristic two.
-It keeps the original adjoint lattice, both odd-characteristic multiplier square
-classes, simultaneous scalar stabilizers, exact count branches, full projective
-centralizer orders and marked rational Frobenius. Independent polynomial orbits
-cover ranks one through four and a held-out rank-six case; rank one agrees with
-PGL₂. See the [focused catalog guide](projective-symplectic-classes.md) for the
-precise boundary between adjoint class records, covering GSp parameters and future
-nonregular catalog/formula extensions.
+`projectiveSymplecticClassTypes` covers arbitrary-rank split PGSp, using
+`rootdatum('psp',2*n)`, in odd characteristic and characteristic two. The default
+is regular semisimple; `{ scope: 'all' }` adds mixed Jordan profiles, exact
+rational self-dual labels and decorated scalar stabilizers. Both retain the
+original adjoint lattice and the full rational group, including both odd
+multiplier square classes. Mixed centralizer orders use the common GSp
+similitude orbit once. Independent small-field checks include all S₄/S₆ classes,
+rank-one PGL₂ parity, rank-three class-size sums and a rank-four pair exchange
+broken by rational Witt labels. Marked adjoint Frobenius representatives belong
+to the regular scope; mixed records expose covering GSp parameters and exact
+projective counts and sizes. See the [catalog guide](projective-symplectic-classes.md).
 
 `symplecticClassTypes` supplies a lazy q-free primary catalog for arbitrary-rank
 split Sp/GSp in characteristic two and odd characteristic, with exact

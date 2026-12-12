@@ -35,6 +35,8 @@ export interface ProjectiveSymplecticJordanScalarAction {
 /** A mixed rational family. Its centralizer uses the decoration-preserving scalar subgroup. */
 export interface ProjectiveSymplecticJordanInfo {
   readonly name: string;
+  /** Whether every GL/U and self-dual Sp unipotent decoration is the identity. */
+  readonly isSemisimple: boolean;
   readonly profile: ProjectiveSymplecticJordanProfile;
   readonly classMultiplicity: ProjectiveSymplecticCount;
   readonly conditions: ProjectiveSymplecticClassInfo['conditions'];

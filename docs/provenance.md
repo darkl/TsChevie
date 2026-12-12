@@ -1051,7 +1051,7 @@ Chevie.jl half-spin fixtures at revision
 Ordinary D row selection reuses the existing MIT signed-cycle conventions and
 shared Green factors. Routine tests require no Julia process.
 
-The regular PGSp class catalog is original MIT work using the existing GSp
+The regular and mixed PGSp class catalogs are original MIT work using the existing GSp
 trace-primary classification and exact polynomial arithmetic. It quotients
 all multiplier classes by one rational scalar action, with exact
 trace-negation fixed-point counts and weight-two multiplier covariance.
@@ -1059,3 +1059,12 @@ The [derivation](projective-symplectic-classes.md#exact-fixed-primary-calculatio
 records the Möbius and Burnside steps. Independent tests enumerate finite-field
 polynomials and scalar orbits; no external implementation or new reference
 worker output is copied.
+
+The mixed extension reuses the existing rational Sp labels and their simultaneous
+GSp similitude action. Its scalar cycles preserve full partition colors, and
+negation compares entire rooted label tuples modulo that single action. Exact
+GL/unitary centralizer formulas and the attributed Sp class-size/Green factors
+supply the mixed orders; the common multiplier index is applied once. The new
+independent regressions count two-dimensional quadratic isometries and decorated
+trace assignments directly, with full S₄/S₆ centralizer controls. No new upstream
+code or Julia-generated fixture is introduced by this scalar-orbit reduction.

@@ -1230,3 +1230,31 @@ const pgspEmbedding: Matrix = pgspCatalog.coveringWeights;
 pgspCatalog.classInfo({ ...pgspProfile, scalarOrder: 4 });
 // @ts-expect-error The class-side catalog keeps its covering GSp parameter explicit.
 pgspAPI.deligneLusztigExpression(pgspCatalog.group, [], pgspInfo);
+
+const pgspJordanOptions: import('tschevie').ProjectiveSymplecticJordanCatalogOptions = {
+  scope: 'all',
+};
+const pgspJordanCatalog: import('tschevie').ProjectiveSymplecticJordanCatalog =
+  pgspAPI.projectiveSymplecticClassTypes(rootdatum('psp', 8), pgspJordanOptions);
+const pgspJordanProfile: import('tschevie').ProjectiveSymplecticJordanProfile = {
+  primary: [],
+  selfDual: [
+    { root: 'plus', rank: 2, unipotentLabel: '22(11)' },
+    { root: 'minus', rank: 2, unipotentLabel: '22(2)' },
+  ],
+  multiplierSquareClass: 'square',
+  scalarOrder: 1,
+};
+const pgspJordanInfo: import('tschevie/unipotent').ProjectiveSymplecticJordanInfo =
+  pgspJordanCatalog.classInfo(pgspJordanProfile);
+const pgspScalarAction: import('tschevie').ProjectiveSymplecticJordanScalarAction =
+  pgspJordanInfo.rationalScalarAction;
+const pgspJordanParameter: import('tschevie').SymplecticSemisimpleCycleParameter =
+  pgspJordanInfo.lift.parameter;
+const pgspJordanEntries: Iterable<import('tschevie').NumericProjectiveSymplecticJordanInfo> =
+  pgspJordanCatalog.specialize(3);
+const pgspAllDefaultOptions = new pgspAPI.ProjectiveSymplecticJordanCatalog(rootdatum('psp', 4));
+// @ts-expect-error A full Jordan profile requires its rooted self-dual label tuple.
+pgspJordanCatalog.classInfo(pgspProfile);
+// @ts-expect-error The mixed catalog is class metadata, not a projective symbolic formula adapter.
+pgspAPI.deligneLusztigExpression(pgspJordanCatalog.group, [], pgspJordanInfo);

@@ -218,13 +218,14 @@ export class ProjectiveSymplecticClassCatalog extends ProjectiveSymplecticDomain
 }
 
 /**
- * Construct the q-free regular catalog for split PGSp_(2n), the full rational
- * adjoint group. Profiles retain multiplier square class, signed trace cycles
- * and a simultaneous scalar stabilizer; connected and full centralizer orders
- * are separate. Use info.lift for existing GSp parameters and info.rationalRepresentative
- * for a marked class in the original adjoint lattice.
+ * Construct the q-free catalog for split PGSp_(2n), the full rational adjoint
+ * group. The regular default retains signed trace cycles and marked rational
+ * representatives. Select scope: 'all' for arbitrary Jordan partitions and
+ * self-dual Sp labels, modulo one common scalar and similitude action.
+ * info.lift always names the covering GSp metadata explicitly; mixed families
+ * expose exact counts, rational-label orbits and full centralizer orders.
  * @throws RangeError for an incompatible root datum or characteristic branch.
- * @example projectiveSymplecticClassTypes(rootdatum('psp',2)).classCount(3); // 3n
+ * @example projectiveSymplecticClassTypes(rootdatum('psp',2),{scope:'all'}).classCount(3); // 5n
  */
 export function projectiveSymplecticClassTypes(
   input: RootDatum | RootDatumCoset,
@@ -246,7 +247,7 @@ export function projectiveSymplecticClassTypes(
   options: ProjectiveSymplecticCatalogOptions & { readonly scope?: 'regular' | 'all' } = {},
 ): ProjectiveSymplecticClassCatalog | ProjectiveSymplecticJordanCatalog {
   if (options.scope === 'all') {
-    return new ProjectiveSymplecticJordanCatalog(input, { ...options, scope: 'all' });
+    return new ProjectiveSymplecticJordanCatalog(input, options);
   }
   if (options.scope !== undefined && options.scope !== 'regular') {
     throw new RangeError('Choose regular or all projective symplectic classes');

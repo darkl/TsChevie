@@ -5,7 +5,10 @@ import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import type { MultiplierSquareClass, SymplecticClassInfo } from '../SymplecticClassTypes.js';
 import { realizableProfiles, totalMultiplicity } from '../PrimaryCounting.js';
 import { traceOrbitMultiplicity } from '../TraceOrbits.js';
-import type { ProjectiveSymplecticCount } from './ProjectiveSymplecticTypes.js';
+import type {
+  ProjectiveSymplecticCatalogOptions,
+  ProjectiveSymplecticCount,
+} from './ProjectiveSymplecticTypes.js';
 import { ProjectiveSymplecticDomain } from './ProjectiveSymplecticDomain.js';
 import {
   projectiveSymplecticField,
@@ -19,7 +22,6 @@ import {
 } from './ProjectiveSymplecticJordanData.js';
 import type {
   NumericProjectiveSymplecticJordanInfo,
-  ProjectiveSymplecticJordanCatalogOptions,
   ProjectiveSymplecticJordanInfo,
   ProjectiveSymplecticJordanProfile,
 } from './ProjectiveSymplecticJordanTypes.js';
@@ -34,10 +36,7 @@ export class ProjectiveSymplecticJordanCatalog extends ProjectiveSymplecticDomai
   #count?: ProjectiveSymplecticCount;
 
   /** Enable all Jordan partitions in the chosen characteristic. @throws RangeError for an incompatible adjoint lattice or Frobenius. */
-  constructor(
-    input: RootDatum | RootDatumCoset,
-    options: ProjectiveSymplecticJordanCatalogOptions,
-  ) {
+  constructor(input: RootDatum | RootDatumCoset, options: ProjectiveSymplecticCatalogOptions = {}) {
     super(input, options);
     Object.freeze(this);
   }
@@ -110,6 +109,9 @@ export class ProjectiveSymplecticJordanCatalog extends ProjectiveSymplecticDomai
       this.characteristic,
       { primary: lift.profile.primary, selfDualFixed: action.selfDualFixed },
     );
+    const isSemisimple =
+      lift.profile.primary.every((block) => block.partition.every((part) => part === 1)) &&
+      lift.selfDualClasses.every((block) => block.partition.every((part) => part === 1));
     const groupOrder = this.groupOrder;
     let centralizer: LaurentPolynomial | undefined;
     let size: RationalLaurentPolynomial | undefined;
@@ -124,6 +126,7 @@ export class ProjectiveSymplecticJordanCatalog extends ProjectiveSymplecticDomai
     };
     return Object.freeze({
       name: JSON.stringify(profile),
+      isSemisimple,
       profile,
       classMultiplicity: multiplicity,
       conditions: Object.freeze([
@@ -168,6 +171,7 @@ export class ProjectiveSymplecticJordanCatalog extends ProjectiveSymplecticDomai
     for (const [info, count] of realizableProfiles(this.classTypes, size)) {
       yield Object.freeze({
         name: info.name,
+        isSemisimple: info.isSemisimple,
         profile: info.profile,
         conditions: info.conditions,
         fieldSize: size,

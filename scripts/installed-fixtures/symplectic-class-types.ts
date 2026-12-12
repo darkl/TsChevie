@@ -26,3 +26,9 @@ import {
 verifyProjectiveSymplecticCounts(api);
 verifyProjectiveSymplecticRepresentatives(api);
 console.log('Installed PGSp regular classes, exact scalar strata and rational centralizers passed');
+
+import { verifyProjectiveSymplecticJordan } from '../../test/fixtures/verify-projective-symplectic-jordan.ts';
+verifyProjectiveSymplecticJordan(api);
+console.log(
+  'Installed PGSp mixed classes, rational decorations and full centralizer orders passed',
+);

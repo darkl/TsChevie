@@ -1,7 +1,7 @@
-# Regular classes in the adjoint symplectic group
+# Classes in the adjoint symplectic group
 
 `projectiveSymplecticClassTypes(rootdatum('psp', 2*n))` describes regular
-semisimple classes of the full rational adjoint group PGSp₂ₙ(q). Its rational
+semisimple classes by default in the full rational adjoint group PGSp₂ₙ(q). Its rational
 points are GSp₂ₙ(q)/F_q×. At odd q this includes both multiplier square classes;
 the image of Sp₂ₙ(q) is the square-multiplier subgroup of index two.
 In characteristic two the square map is bijective and there is one branch.
@@ -132,21 +132,95 @@ in the [Magma handbook](https://magma.maths.usyd.edu.au/magma/handbook/text/726)
 The scalar-orbit reduction and trace-negation formulas above are original
 mathematical derivations implemented with exact arithmetic.
 
+## Mixed Jordan profiles
+
+Select `{ scope: 'all' }` for arbitrary unipotent partitions in the GL and unitary
+primary factors, together with the existing exact rational labels in self-dual
+Sp factors. The multiplier branch and all eigenvalue parameters remain symbolic.
+The regular default and its marked representative API retain their existing types.
+
+```ts
+import { projectiveSymplecticClassTypes, rootdatum } from 'tschevie';
+
+const catalog = projectiveSymplecticClassTypes(rootdatum('psp', 8), { scope: 'all' });
+const profile = {
+  primary: [],
+  selfDual: [
+    { root: 'plus' as const, rank: 2, unipotentLabel: '22(11)' },
+    { root: 'minus' as const, rank: 2, unipotentLabel: '22(2)' },
+  ],
+  multiplierSquareClass: 'square' as const,
+  scalarOrder: 1 as const,
+};
+const mixed = catalog.classInfo(profile);
+const exchanged = catalog.classInfo({ ...profile, scalarOrder: 2 });
+console.log(mixed.isSemisimple, mixed.rationalScalarAction.selfDualFixed);
+console.log(mixed.lift.selfDualClasses.map((block) => block.partition));
+console.log(mixed.classExists(3), exchanged.classExists(3));
+console.log(mixed.centralizerOrder.evaluate(3).toBigInt());
+```
+
+```text
+false false
+[ [ 2, 2 ], [ 2, 2 ] ]
+true false
+23328n
+```
+
+Both self-dual factors have Jordan partition (2,2). Their rational quadratic forms
+are different. Multiplying a lift by −1 exchanges the factors and preserves its
+semisimple spectrum, but breaks the rational unipotent decoration. Accordingly
+`scalarOrder: 1` occurs and `scalarOrder: 2` is absent. Swapping the two input
+rooted factors gives the same normalized projective family. The label comparison
+uses one joint GSp similitude orbit: two different literal Sp labels can be
+exchanged when a common nonsquare similitude also exchanges both labels.
+
+Every equal signed primary entry means a distinct trace polynomial. Negation
+must preserve its entire partition decoration. The exact fixed-set calculation
+therefore assigns partition colors jointly to fixed single primaries and to
+negation pairs. If the self-dual tuple is fixed under exchange modulo the common
+similitude orbit, the two scalar strata still have counts F and (T−F)/2. If the
+tuple is not fixed, its partner is a different profile type: the normalized
+scalar-order-one family has T classes and the order-two stratum is empty.
+Characteristic two has a unique self-dual root and no residual negation.
+
+For each mixed profile, let r be the size of its common nonsquare-similitude
+orbit of Sp labels, and let h be its decoration-preserving rational scalar order.
+The full rational projective centralizer has order
+
+`(h/r) × product C_GL_or_U(u) × product C_Sp(u)`.
+
+Use q raised to the trace degree in a GL/unitary factor, and q² in an exchanged
+self-dual Sp factor. The index r concerns the image of the common multiplier in
+the lifted mixed centralizer; it is not an independent quotient of each Sp
+factor. `rationalScalarAction.similitudeOrbitSize` records r. Existing exact Sp
+class sizes supply the unipotent centralizers lazily. Counts, profiles and formal
+GSp parameter getters construct no Green or ICC factors.
+
+`classCountFormula` sums all scalar strata without selecting a field. The mixed
+`lift.parameter` retains its covering GSp lattice, rational labels, eigenvalue
+relations and return fields. Its projective class metadata stays in the original
+`catalog.group`. This stage provides mixed class families and sizes; marked mixed
+projective representatives and direct PGSp symbolic character formulas remain in
+the coverage table below.
+
 ## Verified coverage
 
-| Operation                                                 | Coverage                                                                                   |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Regular semisimple PGSp catalog                           | Arbitrary rank, split adjoint lattice, odd characteristic and characteristic two           |
-| Scalar strata and full centralizer orders                 | Common scalar action preserving spectrum and multiplier                                    |
-| Marked rational class and connected-centralizer Frobenius | Exact phases in the original lattice, including reordered roots and integral basis changes |
-| Covering GSp metadata                                     | Lazy existing primary parameters through `info.lift`                                       |
-| Nonregular PGSp Jordan profiles                           | Future catalog extension                                                                   |
-| Direct symbolic PGSp character formulas                   | Future formula adapter                                                                     |
+| Operation                                                 | Coverage                                                                            |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Regular semisimple and mixed PGSp catalogs                | Arbitrary rank, split adjoint lattice, odd characteristic and characteristic two    |
+| Scalar strata and full mixed centralizer orders           | Common scalar action preserving rational unipotent labels and partitions            |
+| Marked rational class and connected-centralizer Frobenius | Regular scope; exact phases, reordered roots and integral basis changes             |
+| Covering GSp metadata                                     | Existing primary parameters and rational self-dual label tuples through `info.lift` |
+| Marked mixed projective representatives                   | Future extension                                                                    |
+| Direct symbolic PGSp character formulas                   | Future formula adapter                                                              |
 
 Tests enumerate small-prime trace polynomials and all multipliers, then take
-actual common scalar orbits independently of production. Complete signed-type
-counts cover ranks one through four and a held-out rank-six case. Rank-one
-inventories and centralizer components agree with PGL₂ at q=2,3,4,5,7,8,9.
-Independent S₄ and S₆ size controls, noninvolutive signed return maps,
-multiplier covariance, a bare-spectrum C₄ control and congruence coefficients
-are replayed through the installed public API. Routine tests are Julia-free.
+actual common scalar orbits independently of production. Regular signed-type
+counts cover ranks one through four and a held-out rank-six case. The mixed
+rank-one inventories agree with PGL₂ at q=2,3,4,5,7,8,9. Complete S₄ and S₆
+centralizer multisets, class-size sums in ranks two and three, and independent
+colored trace orbits over F₃, F₅, F₇ and F₁₁ check mixed counts and sizes. The
+rank-four rational decoration control enumerates O₂ forms directly over F₃:
+the two Sp₄ centralizers have orders 108 and 216. Installed-package and native
+browser tests replay the public class-side workflow. Routine tests are Julia-free.
