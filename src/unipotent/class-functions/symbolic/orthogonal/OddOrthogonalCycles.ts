@@ -1,3 +1,4 @@
+import { oddOrthogonalJordanData } from './OddOrthogonalJordanCycles.js';
 import { ONE } from '../../../../algebra/LaurentPolynomial.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
@@ -6,6 +7,7 @@ import type {
   ConstrainedExpressionData,
   MinusOnePlane,
   OddOrthogonalRegularCycleParameter,
+  OddOrthogonalJordanParameter,
   SignedEigenvalueCycle,
 } from '../ConstrainedExpressionTypes.js';
 import { symbolicConstant } from '../SymbolicElements.js';
@@ -14,9 +16,9 @@ import {
   nonSelfDualCycleConditions,
   normalizedSignedCycle,
   type SignedCycleContext,
-} from './SignedCycleData.js';
-import { signedCycleFrame } from './SignedCycleFrame.js';
-import { regularSignedCycleMatches } from './SignedCycleMatching.js';
+} from '../signed-cycles/SignedCycleData.js';
+import { signedCycleFrame } from '../signed-cycles/SignedCycleFrame.js';
+import { regularSignedCycleMatches } from '../signed-cycles/SignedCycleMatching.js';
 
 /** Certify the natural SO_(2n+1) lattice before building a torus or a class catalog. */
 export function oddOrthogonalDomain(
@@ -51,10 +53,17 @@ export function minusOnePlaneSign(plane: MinusOnePlane): 1 | -1 | undefined {
 export function oddOrthogonalExpressionData(
   input: RootDatum | RootDatumCoset,
   word: readonly number[],
-  parameter: OddOrthogonalRegularCycleParameter,
+  parameter: OddOrthogonalRegularCycleParameter | OddOrthogonalJordanParameter,
   maximumTerms: number,
-): ConstrainedExpressionData<OddOrthogonalRegularCycleParameter> {
+): ConstrainedExpressionData<OddOrthogonalRegularCycleParameter | OddOrthogonalJordanParameter> {
   const domain = oddOrthogonalDomain(input);
+  if (parameter.stratum === 'semisimple-cycles') {
+    return oddOrthogonalJordanData(
+      { ...domain, torus: subspets(input, [], word) },
+      parameter,
+      maximumTerms,
+    );
+  }
   const sign = minusOnePlaneSign(parameter.minusOne);
   const unit = symbolicConstant(1);
   if (

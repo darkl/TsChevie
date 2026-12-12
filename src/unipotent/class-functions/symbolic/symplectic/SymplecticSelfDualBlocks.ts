@@ -18,9 +18,9 @@ import {
 import { symplecticBlockGreenValue } from './SymplecticBlockGreen.js';
 import { selfDualUnipotentOrbit } from './SymplecticBlockClasses.js';
 import type {
-  SymplecticMatchingBlock,
-  SymplecticRelativeCycle,
-} from './SymplecticBlockMatching.js';
+  SignedMatchingBlock,
+  RelativeSignedCycle,
+} from '../signed-cycles/SignedBlockMatching.js';
 import type { TorusSignedCycle } from '../signed-cycles/SignedCycleMatching.js';
 
 /** The named square root underlying a, -a or one of their Frobenius conjugates. */
@@ -200,7 +200,7 @@ export function selfDualBlockData(
   if (characteristic !== undefined) {
     classData = selfDualUnipotentOrbit(blocks, characteristic, similitude);
   }
-  const matching: SymplecticMatchingBlock[] = blocks.map((block, index) => {
+  const matching: SignedMatchingBlock[] = blocks.map((block, index) => {
     const degree = block.element.field.degree;
     const first = normalize(block.element);
     let phases = [first];
@@ -210,13 +210,13 @@ export function selfDualBlockData(
     return Object.freeze({
       capacity: block.rank,
       phases: Object.freeze(phases),
-      relativeCycle(torus: TorusSignedCycle): SymplecticRelativeCycle | undefined {
+      relativeCycle(torus: TorusSignedCycle): RelativeSignedCycle | undefined {
         if (torus.length % degree !== 0) {
           return undefined;
         }
         return { length: torus.length / degree, sign: torus.sign };
       },
-      greenValue(cycles: readonly SymplecticRelativeCycle[]): LaurentPolynomial {
+      greenValue(cycles: readonly RelativeSignedCycle[]): LaurentPolynomial {
         return symplecticBlockGreenValue(block.rank, degree, classData?.classes[index], cycles);
       },
     });

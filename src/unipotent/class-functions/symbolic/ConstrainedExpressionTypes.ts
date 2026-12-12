@@ -137,6 +137,37 @@ export interface SymplecticSemisimpleCycle extends SymplecticRegularCycle {
   readonly unipotentPartition?: readonly number[];
 }
 
+/** A GL or unitary primary block in a symplectic or odd orthogonal expression. */
+export type SignedJordanCycle = SymplecticSemisimpleCycle;
+
+/** One odd-dimensional +1 eigenspace of dimension 2*rank+1. */
+export interface OddOrthogonalPlusBlock {
+  readonly rank: number;
+  /** Connected SO label in the native root frame. Omission selects identity. */
+  readonly unipotentLabel?: string;
+}
+
+/** A nonempty even-dimensional −1 eigenspace, of dimension 2*rank. */
+export interface OddOrthogonalMinusBlock {
+  readonly rank: number;
+  /** Hyperbolic or nonsplit quadratic space, including the torus in rank one. */
+  readonly form: 'split' | 'nonsplit';
+  /** Native SO label. Both very-even orientations give the same full orbit. */
+  readonly unipotentLabel?: string;
+}
+
+/** Rational Jordan class for a split odd SO group over fields of odd characteristic. */
+export interface OddOrthogonalJordanParameter {
+  readonly kind: 'odd-orthogonal';
+  readonly stratum: 'semisimple-cycles';
+  /** Reciprocal eigenvalues outside ±1, with their Jordan partitions. */
+  readonly cycles: readonly SignedJordanCycle[];
+  /** The +1 space is always present, including a line in rank zero. */
+  readonly plusOne: OddOrthogonalPlusBlock;
+  /** Omit this field when −1 is absent. */
+  readonly minusOne?: OddOrthogonalMinusBlock;
+}
+
 /** A self-dual eigenvalue orbit with symplectic connected-centralizer factors. */
 export interface SymplecticSelfDualBlock {
   /** Half the dimension of each eigenspace; the factor is Sp_(2*rank). */
@@ -259,7 +290,8 @@ export type SymplecticRankTwoParameter =
 
 export type ConstrainedParameter =
   | SymplecticExpressionParameter
-  | OddOrthogonalRegularCycleParameter;
+  | OddOrthogonalRegularCycleParameter
+  | OddOrthogonalJordanParameter;
 
 /**
  * A q-free expression with explicit domains and class conditions. Theta coordinates

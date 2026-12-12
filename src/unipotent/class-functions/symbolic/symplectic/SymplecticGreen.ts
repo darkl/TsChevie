@@ -5,7 +5,7 @@ import type { SymplecticExpressionParameter } from '../ConstrainedExpressionType
 import type { SymbolicElement } from '../SymbolicElementTypes.js';
 import { symbolicMatrixImage } from '../WeylExpressionOrbit.js';
 import type { SymplecticStratum } from './SymplecticStrata.js';
-import type { SymplecticRelativeCycle } from './SymplecticBlockMatching.js';
+import type { RelativeSignedCycle } from '../signed-cycles/SignedBlockMatching.js';
 
 function isUnit(element: SymbolicElement): boolean {
   return element.expression.kind === 'constant' && element.expression.value === 1;
@@ -120,7 +120,7 @@ export function symplecticGreenCoefficient(
 export function symplecticIdentityGreenDegree(
   rank: number,
   degree: number,
-  cycles: readonly SymplecticRelativeCycle[],
+  cycles: readonly RelativeSignedCycle[],
 ): LaurentPolynomial {
   let numerator = ONE;
   for (let i = 1; i <= rank; i++) {

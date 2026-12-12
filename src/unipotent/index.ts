@@ -172,6 +172,10 @@ export type {
   SignedEigenvalueCycle,
   MinusOnePlane,
   OddOrthogonalRegularCycleParameter,
+  OddOrthogonalPlusBlock,
+  OddOrthogonalMinusBlock,
+  OddOrthogonalJordanParameter,
+  SignedJordanCycle,
   SymplecticExpressionParameter,
   SymplecticRegularCycle,
   SymplecticRegularCycleParameter,
@@ -222,6 +226,15 @@ export type {
 } from './class-functions/catalogs/OddOrthogonalClassCatalog.js';
 export type {
   SignedTraceOrbit,
+  DecoratedTraceOrbit,
   TraceOrbitKey,
   TraceOrbitCapacity,
 } from './class-functions/catalogs/TraceOrbits.js';
+
+export { OddOrthogonalJordanCatalog } from './class-functions/catalogs/OddOrthogonalJordanCatalog.js';
+export type {
+  OddOrthogonalJordanInfo,
+  NumericOddOrthogonalJordanInfo,
+  OddOrthogonalJordanProfile,
+} from './class-functions/catalogs/OddOrthogonalJordanTypes.js';
+export type { OrthogonalBlockOrbit } from './class-functions/symbolic/orthogonal/OrthogonalBlockClasses.js';

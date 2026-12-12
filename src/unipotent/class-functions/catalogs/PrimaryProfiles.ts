@@ -69,26 +69,32 @@ export function normalizedPrimary(
  */
 export function* primaryProfiles(
   remaining: number,
+  scope: 'regular' | 'semisimple' | 'all' = 'all',
   minimum?: DecoratedTraceOrbit,
-  maximumMultiplicity: number = remaining,
 ): Generator<readonly DecoratedTraceOrbit[], void, undefined> {
   if (remaining === 0) {
     yield Object.freeze([]);
     return;
   }
+  let maximumMultiplicity = remaining;
+  if (scope === 'regular') {
+    maximumMultiplicity = 1;
+  }
   for (let degree = 1; degree <= remaining; degree++) {
     for (const sign of [1, -1] as const) {
       for (let size = 1; degree * size <= remaining && size <= maximumMultiplicity; size++) {
-        for (const partition of integerPartitions(size)) {
+        let partitions: readonly (readonly number[])[] = [];
+        if (scope === 'semisimple') {
+          partitions = [Object.freeze(Array<number>(size).fill(1))];
+        } else {
+          partitions = integerPartitions(size);
+        }
+        for (const partition of partitions) {
           const block = Object.freeze({ degree, sign, partition });
           if (minimum !== undefined && comparePrimary(block, minimum) < 0) {
             continue;
           }
-          for (const rest of primaryProfiles(
-            remaining - degree * size,
-            block,
-            maximumMultiplicity,
-          )) {
+          for (const rest of primaryProfiles(remaining - degree * size, scope, block)) {
             yield Object.freeze([block, ...rest]);
           }
         }

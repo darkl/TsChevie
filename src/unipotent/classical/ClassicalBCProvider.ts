@@ -1,5 +1,6 @@
 // Jean Michel & Goetz Pfeiffer (C) 1994-2012 (upstream weylbc notice).
 // B/C data follow MIT Chevie.jl. Copyright (c) 2025 Jean Michel and contributors.
+import { ordinaryOrthogonalAmbient } from '../type-d/OrthogonalClassActions.js';
 import { classicalICCSeries } from './springer/ClassicalICC.js';
 import type { ICCSeriesData } from '../green/ICCTypes.js';
 import type { FiniteField } from '../FiniteField.js';
@@ -24,6 +25,7 @@ import { signedImageCycles, signedRootFrame, signedWordImage } from './character
  */
 export class ClassicalBCUnipotentFamily extends ClassicalUnipotentFamily {
   readonly #ordinaryFrame: readonly number[];
+  readonly #adjoint: boolean;
 
   /**
    * Supply B/C-specific Springer data and signed-cycle row labels to the common provider.
@@ -73,6 +75,7 @@ export class ClassicalBCUnipotentFamily extends ClassicalUnipotentFamily {
     );
     // Private slots retain the caller's frame on the frozen provider.
     this.#ordinaryFrame = signedRootFrame(group, type);
+    this.#adjoint = group.rootLattice.quotient.torsion.length === 0;
   }
 
   /**
@@ -103,6 +106,30 @@ export class ClassicalBCUnipotentFamily extends ClassicalUnipotentFamily {
       throw new Error('A signed Weyl word must determine a principal Green row');
     }
     return row;
+  }
+
+  /**
+   * Certify a component fixing the simple roots of an odd orthogonal factor.
+   * Its action on the derived group is inner over the algebraic closure.
+   * On the adjoint quotient the conjugating element is unique, hence rational.
+   * This includes a reversed B2 frame recognized as adjoint C2. A nontrivial
+   * centre would require a separate certificate for the diagonal action.
+   */
+  rationalClassPermutation(
+    rootPermutation: readonly number[],
+    field: FiniteField,
+    ambient: RootDatum,
+  ): readonly number[] | undefined {
+    if (
+      !this.#adjoint ||
+      field.characteristic === 2 ||
+      !ordinaryOrthogonalAmbient(ambient) ||
+      rootPermutation.some((image, i) => image !== i)
+    ) {
+      return undefined;
+    }
+    this.validateField(field);
+    return Object.freeze(this.rationalClasses.map((_, i) => i));
   }
 
   /**

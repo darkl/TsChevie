@@ -59,7 +59,9 @@ const rationalColumnCache = new WeakMap<
 
 // Springer inputs already encode the Frobenius-effective component quotient.
 // Enumerate it once for metadata and values; full geometric components can be larger.
-function effectiveRationalColumns(data: ClassicalSpringerData) {
+export function effectiveRationalColumns(
+  data: ClassicalSpringerData,
+): readonly (readonly [number, number])[] {
   let columns = rationalColumnCache.get(data);
 
   if (columns === undefined) {

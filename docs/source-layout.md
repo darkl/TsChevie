@@ -264,8 +264,13 @@ the roots, coroots and integral lattice of split Sp, GSp or odd SO. In GSp
 it also certifies the primitive multiplier.
 `signed-cycles/SignedCycleMatching.ts` recovers the signed permutation from
 the torus action and matches compatible cycle types directly.
-`signed-cycles/OddOrthogonalCycles.ts` adds the signed one-cycle of a −1
-plane and accounts for both component transports at each distinct point. `SymplecticRegularCycles.ts`
+`orthogonal/OddOrthogonalCycles.ts` handles the optional −1 plane in the
+regular case. `OddOrthogonalJordanCycles.ts` matches general primary blocks.
+`OrthogonalBlockClasses.ts` identifies native SO labels and their full
+component orbits. `OrthogonalBlockGreen.ts` sums the two transports on a
+nonempty −1 space after checking the Witt form.
+
+`SymplecticRegularCycles.ts`
 validates arbitrary-rank class fields and intermediate norms, exposes one θ coordinate
 per torus cycle, and records the full regularity conditions. Its Green coefficient is
 one. The independent test oracle
@@ -305,16 +310,16 @@ conventions separately from finite-field evaluation.
 
 `signed-cycles/SignedCycleData.ts` shares immutable orbit domains, class inequalities,
 fresh torus coordinates and full-lattice assembly between regular and repeated
-cycle strata. `SymplecticSemisimpleCycles.ts` merges reciprocal Frobenius orbits,
-allocates torus cycles to multiplicity capacities and combines Jordan partitions
-by direct sum. Identity Green degrees use exact order-quotient division;
+cycle strata. `signed-cycles/LinearBlocks.ts` merges reciprocal Frobenius orbits
+and combines Jordan partitions by direct sum for both orthogonal and
+symplectic classes. Identity Green degrees use exact order-quotient division;
 nonidentity blocks use `type-a/TypeAGreenValues.ts`, shared with numerical GL
 Deligne–Lusztig evaluation. That lookup selects the cached ordinary factor,
 applies the unitary return twist, then substitutes q^d. The existing regular
 matcher retains its point order; both paths share reciprocal phase construction.
 
-`SymplecticBlockMatching.ts` performs one capacity-based point enumeration for
-GL, unitary and symplectic blocks. Each block supplies its relative signed-cycle
+`signed-cycles/SignedBlockMatching.ts` performs one capacity-based point enumeration for
+GL, unitary, symplectic and orthogonal blocks. Each block supplies its relative signed-cycle
 rule, phases and Green operation. `SymplecticSelfDualBlocks.ts` validates square
 roots, keeps independent eigenspace labels and certifies the fixed or exchanged
 factor orbit. `SymplecticGreen.ts` supplies the exact symplectic identity degree
@@ -364,7 +369,9 @@ GL class catalog. `TraceOrbitCounts.ts`, `TraceOrbits.ts` and `PrimaryProfiles.t
 supply signed trace counts, keys and lazy primary enumeration for the symplectic
 and odd orthogonal catalogs.
 `OddOrthogonalClassCatalog.ts` uses multiplicity one and records the rational
-type of the optional −1 plane. Its public factory is `oddOrthogonalClassTypes`.
+type of the optional −1 plane. The same `oddOrthogonalClassTypes` factory
+routes the semisimple and all-class scopes to `OddOrthogonalJordanCatalog.ts`,
+which combines orthogonal component orbits with decorated trace profiles.
 The symplectic modules add Jordan partitions and self-dual enumeration.
 Self-dual labels and the common similitude operation come from `symbolic/symplectic/SymplecticBlockClasses.ts`; class-side
 iteration constructs no Green, ICC or character-value factors. Symplectic imports

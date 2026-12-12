@@ -6,7 +6,18 @@ import {
   verifyOddRegularPolynomial,
 } from '../../test/fixtures/verify-odd-orthogonal-regular.ts';
 
+import {
+  verifyOddJordanExpressions,
+  verifyOddJordanLabels,
+  verifyOddJordanTotals,
+} from '../../test/fixtures/verify-odd-orthogonal-jordan.ts';
+
 assert.equal(oddOrthogonalClassTypes, api.oddOrthogonalClassTypes);
 verifyOddRegularExpressions(api);
 verifyOddRegularPolynomial(api, 5);
-console.log('Installed regular odd orthogonal catalog and rational torus expressions passed');
+for (const rank of [2, 3] as const) {
+  verifyOddJordanTotals(api, rank);
+  verifyOddJordanLabels(api, rank);
+}
+verifyOddJordanExpressions(api);
+console.log('Installed odd orthogonal catalogs and rational torus expressions passed');

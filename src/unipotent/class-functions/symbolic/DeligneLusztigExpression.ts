@@ -3,6 +3,7 @@ import type {
   ConstrainedDeligneLusztigExpression,
   ConstrainedParameter,
   OddOrthogonalRegularCycleParameter,
+  OddOrthogonalJordanParameter,
   SymplecticExpressionParameter,
   SelfDualDeligneLusztigExpression,
 } from './ConstrainedExpressionTypes.js';
@@ -182,6 +183,20 @@ export function deligneLusztigExpression(
   parameter: readonly GeneralLinearEigenvalueType[],
   maximumTerms?: number,
 ): DeligneLusztigExpression;
+
+/**
+ * Construct a symbolic formula for an odd SO Jordan family. The signed torus
+ * word uses zero-based simple roots. Each distinct point retains the sum of
+ * its component transports, including both orientations on very-even supports.
+ * Use the parameter returned by the semisimple or full catalog.
+ * @throws RangeError for invalid labels, incompatible ranks or a term-budget overflow.
+ */
+export function deligneLusztigExpression(
+  input: RootDatum | RootDatumCoset,
+  word: readonly number[],
+  parameter: OddOrthogonalJordanParameter,
+  maximumTerms?: number,
+): ConstrainedDeligneLusztigExpression<OddOrthogonalJordanParameter>;
 
 /**
  * Construct the regular semisimple formula in split SO(2n+1) for odd q.

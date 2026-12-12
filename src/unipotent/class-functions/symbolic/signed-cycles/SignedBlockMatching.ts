@@ -1,21 +1,23 @@
 import { ONE, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import { symbolicPointKey } from '../SymbolicElementArithmetic.js';
 import type { SymbolicElement } from '../SymbolicElementTypes.js';
-import type { TorusSignedCycle } from '../signed-cycles/SignedCycleMatching.js';
-import type { SignedCycleMatch } from '../signed-cycles/SignedCycleData.js';
+import type { TorusSignedCycle } from './SignedCycleMatching.js';
+import type { SignedCycleMatch } from './SignedCycleData.js';
 
 /** A torus cycle measured in the return field of one rational centralizer block. */
-export interface SymplecticRelativeCycle {
+export interface RelativeSignedCycle {
   readonly length: number;
   readonly sign: 1 | -1;
 }
 
 /** Family-specific capacities, phases and Green operation for the common point matcher. */
-export interface SymplecticMatchingBlock {
+export interface SignedMatchingBlock {
   readonly capacity: number;
   readonly phases: readonly SymbolicElement[];
-  relativeCycle(torus: TorusSignedCycle): SymplecticRelativeCycle | undefined;
-  greenValue(cycles: readonly SymplecticRelativeCycle[]): LaurentPolynomial;
+  relativeCycle(torus: TorusSignedCycle): RelativeSignedCycle | undefined;
+  /** The product of cycle signs must match the rational form of an even orthogonal block. */
+  readonly requiredSign?: 1 | -1;
+  greenValue(cycles: readonly RelativeSignedCycle[]): LaurentPolynomial;
 }
 
 /**
@@ -23,13 +25,13 @@ export interface SymplecticMatchingBlock {
  * repeated eigenvalues. Each distinct point is emitted once; its coefficient
  * is the product of the blocks' Green values. The budget counts output points.
  */
-export function symplecticBlockMatches(
-  blocks: readonly SymplecticMatchingBlock[],
+export function signedBlockMatches(
+  blocks: readonly SignedMatchingBlock[],
   target: readonly TorusSignedCycle[],
   maximumTerms: number,
 ): readonly SignedCycleMatch[] {
   const remaining = blocks.map((block) => block.capacity);
-  const cycles = blocks.map((): SymplecticRelativeCycle[] => []);
+  const cycles = blocks.map((): RelativeSignedCycle[] => []);
   const point: SymbolicElement[] = [];
   const result = new Map<string, SignedCycleMatch>();
   const coefficients = new Map<string, LaurentPolynomial>();
@@ -37,6 +39,16 @@ export function symplecticBlockMatches(
     if (position === target.length) {
       if (remaining.some((value) => value !== 0)) {
         return;
+      }
+      // Witt type is a condition on the whole subtorus. Check it before
+      // emitting a point or touching any of the block's Green factors.
+      for (const [i, block] of blocks.entries()) {
+        if (
+          block.requiredSign !== undefined &&
+          cycles[i].reduce((sign, cycle) => sign * cycle.sign, 1) !== block.requiredSign
+        ) {
+          return;
+        }
       }
       const key = symbolicPointKey(point);
       if (result.has(key)) {

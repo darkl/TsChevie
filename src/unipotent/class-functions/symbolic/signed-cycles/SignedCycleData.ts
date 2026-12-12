@@ -7,6 +7,7 @@ import type {
   ConstrainedExpressionData,
   SignedEigenvalueCycle,
   OddOrthogonalRegularCycleParameter,
+  OddOrthogonalJordanParameter,
   SymplecticRegularCycleParameter,
   SymplecticSemisimpleCycleParameter,
   SymbolicSelfDualUnipotentOrbit,
@@ -58,7 +59,8 @@ export interface SignedCycleMatch {
 type CycleParameter =
   | SymplecticRegularCycleParameter
   | SymplecticSemisimpleCycleParameter
-  | OddOrthogonalRegularCycleParameter;
+  | OddOrthogonalRegularCycleParameter
+  | OddOrthogonalJordanParameter;
 
 /** Certified symbolic domains and class conditions shared by cycle-based providers. */
 interface SignedCycleClass<P extends CycleParameter> {

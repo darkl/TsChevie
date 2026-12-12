@@ -1,3 +1,4 @@
+import { OddOrthogonalJordanCatalog } from './OddOrthogonalJordanCatalog.js';
 import { ONE, q, type LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
 import type { Matrix } from '../../../algebra/Matrix.js';
 import type { RationalLaurentPolynomial } from '../../../algebra/RationalLaurentPolynomial.js';
@@ -13,7 +14,7 @@ import { symbolicCycleElement } from '../symbolic/signed-cycles/SignedCycleData.
 import {
   minusOnePlaneSign,
   oddOrthogonalDomain,
-} from '../symbolic/signed-cycles/OddOrthogonalCycles.js';
+} from '../symbolic/orthogonal/OddOrthogonalCycles.js';
 import { normalizedPrimary, primaryProfiles } from './PrimaryProfiles.js';
 import { traceOrbitCount } from './TraceOrbitCounts.js';
 import {
@@ -128,7 +129,7 @@ export class OddOrthogonalClassCatalog {
       if (minusOne !== 'absent') {
         remaining--;
       }
-      for (const primary of primaryProfiles(remaining, undefined, 1)) {
+      for (const primary of primaryProfiles(remaining, 'regular')) {
         yield this.#record(primary, minusOne);
       }
     }
@@ -280,6 +281,27 @@ export class OddOrthogonalClassCatalog {
  */
 export function oddOrthogonalClassTypes(
   input: RootDatum | RootDatumCoset,
-): OddOrthogonalClassCatalog {
+  options?: { readonly scope: 'regular' },
+): OddOrthogonalClassCatalog;
+
+/**
+ * Include repeated eigenvalues and arbitrary orthogonal eigenspaces in odd characteristic.
+ * Use scope 'semisimple' for identity unipotence and 'all' for every rational
+ * mixed class. The default overload retains the regular semisimple catalog.
+ * @throws RangeError for another isogeny, nonidentity Frobenius or invalid scope.
+ * @example oddOrthogonalClassTypes(rootdatum('so',5),{scope:'all'}).classCount(3); // 25n
+ */
+export function oddOrthogonalClassTypes(
+  input: RootDatum | RootDatumCoset,
+  options: { readonly scope: 'semisimple' | 'all' },
+): OddOrthogonalJordanCatalog;
+
+export function oddOrthogonalClassTypes(
+  input: RootDatum | RootDatumCoset,
+  options?: { readonly scope: 'regular' | 'semisimple' | 'all' },
+): OddOrthogonalClassCatalog | OddOrthogonalJordanCatalog {
+  if (options !== undefined && options.scope !== 'regular') {
+    return new OddOrthogonalJordanCatalog(input, options.scope);
+  }
   return new OddOrthogonalClassCatalog(input);
 }

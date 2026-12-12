@@ -77,7 +77,15 @@ export function generalLinearOrder(n: number): LaurentPolynomial {
   return typeAOrderProduct(n).shift((n * (n - 1)) / 2);
 }
 
-function centralizer(primary: GeneralLinearPrimaryType): LaurentPolynomial {
+/**
+ * Centralizer order on a degree-d GL or unitary Jordan block. For a unitary
+ * return, a multiplicity space of size m contributes factors r^k−(−1)^k,
+ * r=q^d. The unipotent radical has the same dimension in both forms.
+ */
+export function linearCentralizerOrder(
+  primary: GeneralLinearPrimaryType,
+  sign: 1 | -1 = 1,
+): LaurentPolynomial {
   const p = primary.partition;
   const counts = new Map<number, number>();
   for (const r of p) {
@@ -92,7 +100,7 @@ function centralizer(primary: GeneralLinearPrimaryType): LaurentPolynomial {
   for (const count of counts.values()) {
     exponent -= (count * (count + 1)) / 2;
     for (let k = 1; k <= count; k++) {
-      product = product.mul(q.pow(primary.degree * k).sub(1));
+      product = product.mul(q.pow(primary.degree * k).sub(sign ** k));
     }
   }
   return product.shift(primary.degree * exponent);
@@ -113,7 +121,7 @@ export function generalLinearClassInfo(
   input: GeneralLinearClassType,
 ): GeneralLinearClassInfo {
   const parameter = generalLinearClassParameter(n, input);
-  const centralizerOrder = parameter.reduce((p, c) => p.mul(centralizer(c)), ONE);
+  const centralizerOrder = parameter.reduce((p, c) => p.mul(linearCentralizerOrder(c)), ONE);
   return Object.freeze({
     name: parameter.map((p) => `${p.degree}:[${p.partition.join(',')}]`).join(' | '),
     parameter,

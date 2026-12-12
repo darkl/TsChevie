@@ -2,7 +2,7 @@ import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
 import { enumerationBudget } from '../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { specializeConstrainedExpression } from './ConstrainedSpecialization.js';
-import { oddOrthogonalExpressionData } from './signed-cycles/OddOrthogonalCycles.js';
+import { oddOrthogonalExpressionData } from './orthogonal/OddOrthogonalCycles.js';
 import { symplecticExpressionData } from './symplectic/SymplecticExpressionProvider.js';
 import type {
   ConstrainedDeligneLusztigExpression,

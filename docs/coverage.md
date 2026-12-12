@@ -129,15 +129,17 @@ lazy caches are checked. See the [F₄ Schur guide](hecke-schur.md#f₄-ordered-
 
 ## Full Deligne–Lusztig class functions
 
-[`oddOrthogonalClassTypes`](symbolic-deligne-lusztig.md#regular-odd-orthogonal-class-families)
-covers regular semisimple classes of split SO(2n+1) in odd characteristic on
-the integral vector lattice, including reordered root frames and identity
-Frobenius cosets. It distinguishes the two rational −1 planes, counts each
-profile and gives exact centralizer orders and signed-cycle expressions.
-Tests check the total count polynomials through rank eight, individual
-profiles over F₃ and F₅ through rank four, and exact character values in SO₅.
-Nonregular profiles, Spin lattices and characteristic two remain outside
-this catalog.
+[`oddOrthogonalClassTypes`](symbolic-deligne-lusztig.md#odd-orthogonal-jordan-families)
+covers split SO(2n+1) in odd characteristic on the integral vector lattice,
+including reordered root frames and identity Frobenius cosets. The regular
+default and the `semisimple` and `all` scopes provide exact multiplicities,
+centralizer orders and signed-cycle expressions. The Jordan scopes record
+rational Witt forms, connected SO labels and very-even fusion.
+Tests check regular count polynomials through rank eight and full counts
+through rank five. In SO₅ and SO₇ the class sizes sum to the group order over
+F₃ and F₅. In SO₇(3) all tori are checked against the finite-field evaluator
+for semisimple part of order one or two. Spin lattices and characteristic
+two are outside this catalog.
 
 `symplecticClassTypes` supplies a lazy q-free primary catalog for arbitrary-rank
 split Sp/GSp in characteristic two and odd characteristic, with exact

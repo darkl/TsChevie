@@ -1,7 +1,7 @@
 import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import { integralLeviPolynomialPower } from '../../../levi/shared/LeviCharacters.js';
 import type { SymplecticBlockClass } from './SymplecticBlockClasses.js';
-import type { SymplecticRelativeCycle } from './SymplecticBlockMatching.js';
+import type { RelativeSignedCycle } from '../signed-cycles/SignedBlockMatching.js';
 import { symplecticIdentityGreenDegree } from './SymplecticGreen.js';
 
 /**
@@ -15,7 +15,7 @@ export function symplecticBlockGreenValue(
   rank: number,
   degree: number,
   choice: SymplecticBlockClass | undefined,
-  cycles: readonly SymplecticRelativeCycle[],
+  cycles: readonly RelativeSignedCycle[],
 ): LaurentPolynomial {
   if (choice === undefined || choice.identity) {
     return symplecticIdentityGreenDegree(rank, degree, cycles);
