@@ -21,6 +21,7 @@ export type ProjectiveCharacterAPI = Pick<
   | 'torusCharacterPresentation'
   | 'cyclicTorusCharacterParameters'
   | 'symbolicConstant'
+  | 'LaurentPolynomial'
   | 'Rational'
   | 'CyclotomicNumber'
 >;
@@ -115,6 +116,21 @@ export function verifyProjectiveCharacterLattice(
     [0, [constant, 1n]],
   );
   assert.deepEqual(pullback.frobenius, coveringCharacterFormula(api, unitary).torus.F);
+  // On e_i−e_n, the covering action is row_i(F)−row_n(F).
+  // Compare the complete symbolic relation, including valuation and zero terms.
+  const expectedRelations = pullback.weights.map((_, i) =>
+    pullback.weights.map(
+      (_, j) =>
+        new api.LaurentPolynomial([
+          -Number(i === j),
+          pullback.frobenius[i][j] - pullback.frobenius[4][j],
+        ]),
+    ),
+  );
+  assert.deepEqual(
+    presentation.relations.map((row) => row.map((p) => [p.valuation, p.coefficients])),
+    expectedRelations.map((row) => row.map((p) => [p.valuation, p.coefficients])),
+  );
   assert.deepEqual(pullback.character([1, -2, 3, -4]), [1n, -2n, 3n, -4n, 2n]);
   assert.equal(
     pullback.character([1, -2, 3, -4]).reduce((s, k) => s + k, 0n),

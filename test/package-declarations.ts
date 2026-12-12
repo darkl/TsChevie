@@ -1166,3 +1166,38 @@ const evenSOMixedCharacterExpression = evenSOCharacterAPI
   });
 const evenSOCharacterPresentation: import('tschevie').TorusCharacterPresentation =
   evenSOCharacterAPI.torusCharacterPresentation(evenSOMixedCharacterExpression);
+
+const projectiveCharacterAPI = await import('tschevie');
+const projectiveCharacterFormulas = [
+  projectiveCharacterAPI.projectiveLinearClassTypes(rootdatum('pgl', 5)).expression([0, 2, 3], {
+    primary: [
+      { degree: 2, partition: [1] },
+      { degree: 3, partition: [1] },
+    ],
+    scalarOrder: 1,
+  }),
+  projectiveCharacterAPI.projectiveUnitaryClassTypes(rootdatum('psu', 5)).expression([1], {
+    primary: [
+      { degree: 2, partition: [1] },
+      { degree: 3, partition: [1] },
+    ],
+    scalarOrder: 1,
+  }),
+];
+for (const formula of projectiveCharacterFormulas) {
+  const input: import('tschevie/unipotent').TorusCharacterPresentationInput = formula;
+  const presentation = projectiveCharacterAPI.torusCharacterPresentation(input);
+  const scalar: import('tschevie').ScalarTorusCharacterPullback | undefined =
+    presentation.scalarPullback;
+  if (scalar !== undefined) {
+    const sameScalar: import('tschevie/unipotent').ScalarTorusCharacterPullback = scalar;
+    const scalarOrder: import('tschevie').LaurentPolynomial = sameScalar.scalarModulus;
+    const coveringWeights: Matrix = sameScalar.weights;
+    const coveringFrobenius: Matrix = sameScalar.frobenius;
+    const pulledCharacter: readonly bigint[] = sameScalar.character([1n, 0n, 0n, 0n]);
+    // @ts-expect-error Character exponents are exact integers, not identifiers.
+    sameScalar.character(['r']);
+  }
+  // @ts-expect-error Projective charts retain coupled relations rather than independent cyclic residues.
+  projectiveCharacterAPI.cyclicTorusCharacterParameters(formula);
+}

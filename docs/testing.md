@@ -90,6 +90,12 @@ every fixed torus point at q=2,3,5. Exact (2,3) determinant polynomials
 distinguish ordinary and inverse-q transport; mixed (2,4) cases retain
 both rational labels and agree after a determinant twist. The installed
 and browser workflows inspect this metadata before specialization.
+PGL/PGU character checks compare complete symbolic relation coefficients and
+scalar-trivial pullbacks, then enumerate every covering torus point at q=2,3,5.
+The scalar fibers have orders q−1 and q+1. Mixed C₂-stabilized classes retain
+their rational labels and agree with covering GL/U characters.
+Installed-package and native-browser checks replay the character transport and
+verify that scalar lifts contribute once.
 The runtime uses native ESM without a bundler or Node polyfills.
 The browser and temporary installation are released when the check finishes.
 This opt-in command leaves the hosted fast/exhaustive cadence unchanged.

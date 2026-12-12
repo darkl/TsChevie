@@ -66,3 +66,13 @@ verifyMixedDeterminantCharacters(api, false);
 console.log(
   'Installed determinant-kernel character presentation, twists and rational labels passed',
 );
+
+import {
+  verifyProjectiveCharacterLattice,
+  verifyProjectiveCharacterTransport,
+  verifyProjectiveMixedCharacters,
+} from '../../test/fixtures/verify-projective-torus-character.ts';
+verifyProjectiveCharacterLattice(api, false);
+verifyProjectiveCharacterTransport(api, false);
+verifyProjectiveMixedCharacters(api, false);
+console.log('Installed projective character lattice, scalar pullback and mixed transport passed');

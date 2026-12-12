@@ -1,6 +1,8 @@
 import {
   rootdatum,
   unitaryClassTypes,
+  projectiveLinearClassTypes,
+  projectiveUnitaryClassTypes,
   specialLinearClassTypes,
   specialUnitaryClassTypes,
   oddOrthogonalClassTypes,
@@ -13,7 +15,10 @@ import {
   cyclicTorusCharacterParameters,
   LaurentPolynomial,
 } from 'tschevie';
-import type { CyclicTorusCharacterParameter } from 'tschevie/unipotent';
+import type {
+  CyclicTorusCharacterParameter,
+  ScalarTorusCharacterPullback,
+} from 'tschevie/unipotent';
 
 /** Follow the guide from a mixed U4 class and a rational torus to typed coefficients and theta trees. */
 export function checkCharacterWorkflow(): readonly string[] {
@@ -272,5 +277,68 @@ export function checkDeterminantCharacterWorkflow(): readonly string[] {
   }
   return Object.freeze([
     'SL/SU symbolic determinant relations, character restriction and distinct rational labels',
+  ]);
+}
+
+/** Inspect scalar-trivial PGL/PGU characters and evaluate a C2-stabilized mixed class. */
+export function checkProjectiveCharacterWorkflow(): readonly string[] {
+  const profile = {
+    primary: [
+      { degree: 1, partition: [2] },
+      { degree: 1, partition: [2] },
+    ],
+    scalarOrder: 2,
+  };
+  const linear = projectiveLinearClassTypes(rootdatum('pgl', 4), { scope: 'all' }).expression(
+    [0],
+    profile,
+  );
+  const unitary = projectiveUnitaryClassTypes(rootdatum('psu', 4), { scope: 'all' }).expression(
+    [1],
+    profile,
+  );
+  const cases = [
+    { formula: linear, tuple: [0, 1, -1], scalarConstant: -1n, order: 16n },
+    { formula: unitary, tuple: [1, -1, 0], scalarConstant: 1n, order: 32n },
+  ];
+  for (const entry of cases) {
+    const presentation = torusCharacterPresentation(entry.formula, ['r', 's', 't']);
+    const pullback: ScalarTorusCharacterPullback | undefined = presentation.scalarPullback;
+    if (
+      pullback === undefined ||
+      pullback.scalarModulus.valuation !== 0 ||
+      pullback.scalarModulus.degree !== 1 ||
+      pullback.scalarModulus.coefficient(0) !== entry.scalarConstant ||
+      pullback.scalarModulus.coefficient(1) !== 1n ||
+      pullback.character(entry.tuple).reduce((s, k) => s + k, 0n) !== 0n ||
+      presentation.determinantRelation !== undefined ||
+      entry.formula.parameter.scalarOrder !== 2 ||
+      entry.formula.terms.length !== 2 ||
+      !entry.formula.terms.every((term) => term.coefficient.equals(1))
+    ) {
+      throw new Error('Projective scalar-trivial symbolic character presentation');
+    }
+    const finite = presentation.specialize(3);
+    const options = {
+      fieldSize: 3,
+      eigenvalues: { x1: new Rational(0), x2: new Rational(1, 2) },
+      character: finite.argumentExponents(entry.tuple),
+    };
+    const value = entry.formula.specialize(options);
+    const shifted = entry.formula.specialize({
+      ...options,
+      eigenvalues: { x1: options.eigenvalues.x2, x2: options.eigenvalues.x1 },
+    });
+    if (
+      finite.order !== entry.order ||
+      !value.value.equals(-2) ||
+      !shifted.value.equals(value.value) ||
+      shifted.rationalKey !== value.rationalKey
+    ) {
+      throw new Error('Projective scalar-stabilized mixed class counted once');
+    }
+  }
+  return Object.freeze([
+    'PGL/PGU scalar-trivial character presentations and mixed rational labels',
   ]);
 }

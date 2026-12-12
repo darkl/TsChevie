@@ -347,7 +347,7 @@ This parameter helper covers independent cyclic factors in full GL, U, split Sp
 and SO vector torus charts in arbitrary rank, including split and nonsplit even SO.
 For GSp, use the
 [full character presentation](#similitude-character-presentations) below.
-`torusCharacterPresentation` handles SL/SU determinant coupling and the shared GSp multiplier.
+`torusCharacterPresentation` handles SL/SU determinant coupling, PGL/PGU scalar descent, and the shared GSp multiplier.
 
 ### Unitary odd and even cycles
 
@@ -620,10 +620,72 @@ both labels have value 4i. Determinant twists agree term by term on each label.
 See [determinant-one class formulas](#determinant-one-class-formulas) for the
 class-side splitting and its relation to the full GL/U catalog.
 
+### Projective character presentations
+
+Use `torusCharacterPresentation` for PGL and PGU formulas. The n−1
+primitive generators are the natural ratios λᵢ/λₙ in the caller's adjoint
+character lattice. `relations` records the full qF−I action in this basis;
+`argumentWeights` transports it to the formula's ordered theta arguments.
+The relation matrix retains the coupling between torus cycles.
+
+`scalarPullback` describes the same character on the covering GL or U torus.
+Its `weights` are the rows eᵢ−eₙ, and `character(generators)` returns an exact
+natural-weight tuple with sum zero before choosing q. The `frobenius` matrix
+is the unscaled covering action, including inverse Frobenius for U.
+`scalarModulus` is q−1 for PGL and q+1 for PGU: the pullback is trivial on
+split scalar matrices or norm-one scalar matrices, respectively. Here PGU
+means the full rational adjoint unitary group represented by `rootdatum('psu', n)`;
+its character lattice is retained independently of the image of SU.
+
+```ts
+import {
+  rootdatum,
+  projectiveUnitaryClassTypes,
+  torusCharacterPresentation,
+  Rational,
+} from 'tschevie';
+
+const catalog = projectiveUnitaryClassTypes(rootdatum('psu', 4), { scope: 'all' });
+const selected = catalog.classInfo({
+  primary: [
+    { degree: 1, partition: [2] },
+    { degree: 1, partition: [2] },
+  ],
+  scalarOrder: 2,
+});
+const formula = catalog.expression([1], selected.profile);
+const presentation = torusCharacterPresentation(formula, ['r', 's', 't']);
+const pullback = presentation.scalarPullback;
+console.log(pullback?.scalarModulus.coefficients);
+console.log(pullback?.character([1, -1, 0]));
+
+// Choose a field and marks later; the class availability and formula stay separate.
+const finite = presentation.specialize(3);
+const value = formula.specialize({
+  fieldSize: 3,
+  eigenvalues: { x1: new Rational(0), x2: new Rational(1, 2) },
+  character: finite.argumentExponents([1, -1, 0]),
+});
+console.log(selected.classExists(3), finite.order, value.value.toString());
+```
+
+```text
+[ 1n, 1n ]
+[ 1n, -1n, 0n, 0n ]
+true 32n -2
+```
+
+This class has a Jordan-preserving scalar stabilizer of order two. Its two
+covering contributions combine at the same projective torus point once.
+Common scalar changes preserve `value.rationalKey`. The same workflow applies
+to split PGL, with `projectiveLinearClassTypes` and scalar modulus q−1.
+See the [PGL](#projective-linear-torus-sums) and [PGU](#projective-unitary-torus-sums)
+class formulas for rational labels and class-existence conditions.
+
 ### Similitude character presentations
 
 `torusCharacterPresentation(formula, names)` gives the exact q-symbolic
-presentation for GL, U, SL, SU, Sp, GSp or supported SO vector forms. Its generators are a primitive
+presentation for GL, U, SL, SU, PGL, PGU, Sp, GSp or supported SO vector forms. Its generators are a primitive
 defining-weight basis in the caller's lattice; `relations` contains qA−I
 with A the torus Frobenius in that basis. For GSp the final generator is
 the common multiplier m, marked by `similitudeCoordinate`.
