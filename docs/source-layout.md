@@ -365,10 +365,12 @@ lattice. This supplies rational isometries on the eigenspaces. General
 similitude and central-quotient component actions need their own certificate,
 even when their root permutations agree with an orthogonal one.
 
-`CyclicTorusCharacters.ts` labels independent GL and U character residues.
+`CyclicTorusCharacters.ts` labels independent GL, U and split Sp character residues.
 One exact lattice-return calculation follows each coordinate's character weight
 under the full torus Frobenius, giving q^d−epsilon in theta-coordinate order.
-It reuses the certified chart and leaves formula assembly unchanged.
+Its small chart registry reuses the existing paired-root certificate for Sp;
+the shared calculation also handles integral changes of the character basis.
+GSp and determinant/central quotients retain their coupled lattice presentations.
 
 Symbolic point identity and formal theta snapshots are shared by
 `SymbolicElementArithmetic.ts`. Weyl-orbit, regular-cycle and repeated-block

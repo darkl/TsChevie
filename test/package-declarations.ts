@@ -1050,3 +1050,32 @@ const coupledUnitaryCyclic = (await import('tschevie'))
   .expression([1], fullUnitaryCyclic.classInfo.profile);
 // @ts-expect-error Determinant-kernel charts have coupled character lattices.
 (await import('tschevie')).cyclicTorusCharacterParameters(coupledUnitaryCyclic);
+
+const symplecticCharacterAPI = await import('tschevie');
+const splitSymplecticCyclic = deligneLusztigExpression(rootdatum('sp', 6), [2, 1, 0, 1], {
+  kind: 'symplectic',
+  stratum: 'regular-cycles',
+  cycles: [
+    {
+      length: 1,
+      sign: 1,
+      element: symplecticCharacterAPI.symbolicElement('a', { fieldDegree: 1 }),
+    },
+    {
+      length: 2,
+      sign: -1,
+      element: symplecticCharacterAPI.symbolicElement('b', {
+        fieldDegree: 4,
+        norm: symplecticCharacterAPI.symbolicConstant(1),
+        normToDegree: 2,
+      }),
+    },
+  ],
+});
+const symplecticCyclicParameters: readonly import('tschevie/unipotent').CyclicTorusCharacterParameter[] =
+  (await import('tschevie/unipotent')).cyclicTorusCharacterParameters(splitSymplecticCyclic, [
+    'r',
+    's',
+  ]);
+const negativeCycleModulus: import('tschevie').LaurentPolynomial =
+  symplecticCyclicParameters[1].modulus;

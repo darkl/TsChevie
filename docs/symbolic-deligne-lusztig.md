@@ -121,13 +121,14 @@ profile and its count condition alongside either kind of zero.
 
 ## Select a torus and character parameters
 
-For full GL or U, choose a rational maximal torus with `subspets(G, [], word)`.
+For full GL, U or split Sp, choose a rational maximal torus with `subspets(G, [], word)`.
 Its full lattice and written wF remain available on the resulting subcoset.
 Pass that same word to `deligneLusztigExpression` to form a q-free character sum.
 
 `cyclicTorusCharacterParameters(formula, names)` labels the character residues
 in the formula's ordered torus chart. Its modulus comes from the signed
-Frobenius return: q^d−1 for GL, and q^d−(−1)^d for U. The returned
+Frobenius return: q^d−1 for GL, q^d−(−1)^d for U, and q^d−epsilon
+for a signed Sp cycle of sign epsilon. The returned
 `coordinate` is its position in
 `term.theta.argument` and in the later `specialize({ character })` tuple.
 Keep the named parameters beside the formula: theta represents the arbitrary
@@ -178,8 +179,8 @@ Norm\_(2/1)(a) factors. The `EigenvalueExpression` union also represents
 powers, products and norm maps; inspect its `kind` rather than parsing a
 display string.
 
-This parameter helper covers independent cyclic factors in full GL and U
-torus charts in arbitrary rank. Determinant and central quotients retain
+This parameter helper covers independent cyclic factors in full GL, U and split Sp
+torus charts in arbitrary rank. GSp, determinant and central quotients retain
 their coupled character-lattice presentations.
 
 ### Unitary odd and even cycles
@@ -231,6 +232,65 @@ Word `[0,1,0]` gives the marked (3,2) torus instead. The same two parameters
 then have moduli q³+1 and q²−1 in that order, alongside the swapped theta
 arguments. The helper follows `torus.F` and the actual character-weight
 rows, including after an integral change of root frame.
+
+### Symplectic signed cycles
+
+For split Sp(2n), a positive length-d cycle has modulus q^d−1 and a negative
+one has q^d+1. A negative coordinate lies in F*(q^(2d)) with norm one to
+F*(q^d). Its ordinary Frobenius phase and its reciprocal are distinct theta
+arguments until that norm return applies. This differs from the inverse-q
+transport of a unitary primary.
+
+The marked (+1,−2) torus in Sp₆ has eight points: independently choose a or
+a⁻¹ and b, b⁻¹, b^q or b^(−q). Each Green coefficient is one for these regular
+semisimple classes. The formula keeps its eigenvalue-distinctness conditions
+separate from the character residues.
+
+```ts
+import {
+  rootdatum,
+  subspets,
+  deligneLusztigExpression,
+  symbolicElement,
+  symbolicConstant,
+  cyclicTorusCharacterParameters,
+} from 'tschevie';
+
+const group = rootdatum('sp', 6);
+const torus = subspets(group, [], [2, 1, 0, 1]);
+const formula = deligneLusztigExpression(group, torus.twistWord, {
+  kind: 'symplectic',
+  stratum: 'regular-cycles',
+  cycles: [
+    { length: 1, sign: 1, element: symbolicElement('a', { fieldDegree: 1 }) },
+    {
+      length: 2,
+      sign: -1,
+      element: symbolicElement('b', {
+        fieldDegree: 4,
+        norm: symbolicConstant(1),
+        normToDegree: 2,
+      }),
+    },
+  ],
+});
+const parameters = cyclicTorusCharacterParameters(formula, ['r', 's']);
+console.log(parameters.map(({ modulus }) => modulus.coefficients));
+const ordinary = formula.terms[2].theta.argument[1];
+const reciprocal = formula.terms[1].theta.argument[1];
+console.log(formula.terms.length, ordinary.kind, reciprocal.kind);
+```
+
+```text
+[ [ -1n, 1n ], [ 1n, 0n, 1n ] ]
+8 frobenius power
+```
+
+The residues r and s have periods q−1 and q²+1 in that coordinate order.
+At specialization the tuple `character: [r, s]` supplies their integral values.
+The same metadata works with nonidentity unipotence whenever the expression's
+Green provider supports the selected centralizer label; it depends on the
+torus chart rather than the class value.
 
 ## From a class label to a formula
 

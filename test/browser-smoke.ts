@@ -85,6 +85,23 @@ export function runBrowserSmoke(): BrowserSmokeResult {
     ),
     'intermediate norm target',
   );
+  const signedParameters = library.cyclicTorusCharacterParameters(regular, ['r', 's']);
+  const ordinary = regular.terms[2].theta.argument[1];
+  const reciprocal = regular.terms[1].theta.argument[1];
+  check(
+    signedParameters[0].coordinate === 0 &&
+      signedParameters[0].modulus.coefficient(0) === -1n &&
+      signedParameters[0].modulus.coefficient(1) === 1n &&
+      signedParameters[1].coordinate === 1 &&
+      signedParameters[1].modulus.coefficient(0) === 1n &&
+      signedParameters[1].modulus.coefficient(2) === 1n &&
+      ordinary.kind === 'frobenius' &&
+      ordinary.power === 1 &&
+      reciprocal.kind === 'power' &&
+      reciprocal.exponent === -1 &&
+      reciprocal.value.kind === 'eigenvalue',
+    'Sp signed character moduli and distinct Frobenius/reciprocal trees',
+  );
   const repeated = deligneLusztigExpression(rootdatum('sp', 4), [0, 1, 0], {
     kind: 'symplectic',
     stratum: 'quadratic',

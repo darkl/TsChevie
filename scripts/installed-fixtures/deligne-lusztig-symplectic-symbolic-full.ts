@@ -13,6 +13,20 @@ import { verifyFixedNormFixtures } from '../../test/fixtures/verify-deligne-lusz
 import { verifySplitPairFixtures } from '../../test/fixtures/verify-deligne-lusztig-split-pairs.ts';
 import { verifySignedCycleFixtures } from '../../test/fixtures/verify-deligne-lusztig-signed-cycles.ts';
 import { verifySelfDualFixtures } from '../../test/fixtures/verify-deligne-lusztig-self-dual.ts';
+import {
+  verifyMixedSymplecticCharacterParameters,
+  verifySymplecticCharacterBoundaries,
+  verifySymplecticCharacterSpecialization,
+  verifySymplecticCharacterScope,
+} from '../../test/fixtures/verify-symplectic-torus-character.ts';
+
+for (const swapped of [false, true]) {
+  verifyMixedSymplecticCharacterParameters(api, swapped);
+  verifySymplecticCharacterSpecialization(api, swapped);
+}
+verifySymplecticCharacterBoundaries(api);
+verifySymplecticCharacterScope(api);
+console.log('Installed Sp cyclic character parameters passed in both coordinate orders');
 
 console.log(
   `Installed constrained symbolic symplectic expressions passed: ${JSON.stringify(verifySymplecticSymbolicFixtures(api))}`,

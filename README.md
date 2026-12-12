@@ -82,7 +82,7 @@ The family first exists at q = 3. [Specialize a unitary formula](docs/symbolic-d
 or [select a class family before q](docs/symbolic-deligne-lusztig.md#select-a-class-family-before-q).
 
 - [Select a torus and formal character parameters](docs/symbolic-deligne-lusztig.md#select-a-torus-and-character-parameters)
-  for full GL or U, and inspect exact polynomial coefficients and theta argument trees.
+  for full GL, U or split Sp, and inspect exact polynomial coefficients and theta argument trees.
 - Count Jordan classes in [SLₙ](docs/mixed-classes.md#special-linear-jordan-families)
   and [SUₙ](docs/mixed-classes.md#special-unitary-jordan-families),
   then evaluate a torus sum on each [SL label](docs/symbolic-deligne-lusztig.md#special-linear-torus-sums)

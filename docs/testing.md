@@ -33,6 +33,9 @@ The runner packs and installs a fresh copy, serves its compiled ESM on loopback
 and imports all five public entry points through a browser import map.
 The checks cover character degrees, unequal-parameter Hecke arithmetic,
 symbolic signed cycles, prescribed norms and cyclotomic specialization.
+The Sp₆ (+1,−2) chart checks q−1 and q²+1 character moduli alongside distinct
+ordinary-Frobenius and reciprocal theta nodes. Source and installed tests also
+cover both coordinate orders, Sp₂/Sp₈, exact periods and transported root frames.
 The browser also exercises Sp/GSp counts, the two SO₄ orientations,
 [SO₅ label fusion](symbolic-deligne-lusztig.md#from-a-class-label-to-a-formula),
 the nonsplit `2(q²+1)θ(−1,−1)` contribution and the embedded D₄ frame.
