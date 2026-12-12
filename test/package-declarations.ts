@@ -3,6 +3,10 @@ import { cartanmat } from 'tschevie/coxeter';
 import { RootDatum, type RootDatumCoset } from 'tschevie/rootdata';
 import {
   ProjectiveLinearClassCatalog,
+  type ProjectiveDeligneLusztigExpression,
+  type ProjectiveLinearExpression,
+  type SpecializedProjectiveExpression,
+  deligneLusztigExpression,
   ProjectiveLinearJordanCatalog,
   type ProjectiveLinearJordanInfo,
   type ProjectiveLinearJordanRepresentative,
@@ -69,6 +73,26 @@ const semisimpleScalarGroup: ProjectiveScalarStabilizer =
 const mixedSemisimple: boolean = projectiveMixedInfo.isSemisimple;
 // @ts-expect-error The mixed representative retains immutable Jordan partitions.
 projectiveMixedPoint.unipotentPartitions[0].push(3);
+
+const projectiveFormula: ProjectiveLinearExpression<ProjectiveLinearJordanInfo> =
+  projectiveMixed.expression([0], projectiveMixedInfo.profile);
+const projectiveDirect: ProjectiveDeligneLusztigExpression = deligneLusztigExpression(
+  projectiveMixed.group,
+  [0],
+  projectiveMixedInfo.parameter,
+);
+const projectiveValue: SpecializedProjectiveExpression = projectiveFormula.specialize({
+  fieldSize: 3,
+  eigenvalues: { x1: 0, x2: new Rational(1, 2) },
+  character: [0, 1, 0],
+});
+const projectiveKey: string = projectiveValue.rationalKey;
+const preciseRegularProjective: ProjectiveLinearExpression<ProjectiveLinearClassInfo> =
+  projectiveCatalog.expression([0, 1], projectiveInfo.profile);
+// @ts-expect-error Exact projective values retain their scalar type.
+const projectiveApproximateValue: number = projectiveValue.value;
+// @ts-expect-error Projective chart equations are immutable.
+projectiveDirect.torusConditions.push(projectiveDirect.torusConditions[0]);
 
 const ree: import('tschevie/rootdata').ReeFrobenius = rootdatum('2F4');
 const reePullback: import('tschevie').ReePullbackMatrix = ree.pullback(2n ** 201n);

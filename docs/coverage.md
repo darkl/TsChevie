@@ -189,7 +189,7 @@ F₂ class with geometric C₃ and rational centralizer order 3.
 | ------------------------------------- | -------------------------------------- |
 | Regular semisimple PGL class catalog  | Rank-general scalar-orbit construction |
 | Mixed PGL Jordan catalog              | Rank-general decorated scalar quotient |
-| Symbolic PGL torus-character formulas | Open                                   |
+| Symbolic PGL torus-character formulas | Rank-general projection of GL matches  |
 
 The [all-class scope](mixed-classes.md#projective-jordan-families) includes
 arbitrary Jordan partitions with their exact decoration-preserving stabilizer.
@@ -203,6 +203,13 @@ at q = 4, 5. Exact coefficient regressions cover the broken C₂ symmetry in
 PGL₄ and a C₃ semisimple symmetry broken by unipotent partitions in PGL₆.
 A quadratic primary with partition (2) checks Frobenius exchange between
 the two rank-one connected-centralizer factors.
+
+Both scopes provide [exact projective torus formulas](symbolic-deligne-lusztig.md#projective-linear-torus-sums).
+Tests compare symbolic coefficients and original-lattice arguments for mixed
+PGL₄ and PGL₆, including decorated scalar stabilizers and unequal component
+weights. Scalar-trivial GL characters give an independent normalization
+control at q = 3 and 5. Split/nonsplit PGL₂ involutions retain distinct
+rational labels, and changed integral frames preserve character values.
 
 ## Special unitary class catalog
 

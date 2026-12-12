@@ -26,6 +26,11 @@ import {
   verifyProjectiveJordanDescent,
   verifyProjectiveJordanFrobenius,
 } from '../../test/fixtures/verify-projective-linear-jordan.ts';
+import {
+  verifyProjectiveMixedFormula,
+  verifyProjectiveReturnFormula,
+  verifyProjectiveFormulaLabels,
+} from '../../test/fixtures/verify-projective-linear-expressions.ts';
 import { verifyDeligneLusztigGLFixtures } from '../../test/fixtures/verify-deligne-lusztig-gl.ts';
 
 assert.equal(api.SpecialLinearClassCatalog, SpecialLinearClassCatalog);
@@ -45,4 +50,7 @@ verifyProjectiveLinearStabilizers(api);
 assert.equal(api.ProjectiveLinearJordanCatalog, ProjectiveLinearJordanCatalog);
 verifyProjectiveJordanDescent(api);
 verifyProjectiveJordanFrobenius(api);
-console.log('Installed linear character, SL formula and projective class fixtures passed');
+verifyProjectiveMixedFormula(api);
+verifyProjectiveReturnFormula(api);
+verifyProjectiveFormulaLabels(api);
+console.log('Installed linear character, SL and projective formula fixtures passed');

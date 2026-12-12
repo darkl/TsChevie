@@ -16,6 +16,40 @@ it('retains the twelve quadratic arguments and agrees with scalar-trivial GL cha
 it('keeps rational lift labels, impossible strata, torus misses and cancellation distinct', () =>
   verifyProjectiveFormulaLabels(api));
 
+it('preserves a cubic scalar symmetry without multiplying its lift contributions twice', () => {
+  const G = api.rootdatum('pgl', 3);
+  const catalog = api.projectiveLinearClassTypes(G);
+  const f = catalog.expression([0, 1], {
+    primary: [{ degree: 3, partition: [1] }],
+    scalarOrder: 3,
+  });
+  expect(f.terms).toHaveLength(3);
+  expect(f.terms.every((term) => term.coefficient.equals(1))).toBe(true);
+  const first = { fieldSize: 4, eigenvalues: { x1: new api.Rational(1, 9) } };
+  const second = { fieldSize: 4, eigenvalues: { x1: new api.Rational(2, 9) } };
+  const a = f.specialize(first);
+  const b = f.specialize(second);
+  expect(a.rationalKey).not.toBe(b.rationalKey);
+  expect(a.value.toString()).toBe('3');
+  expect(b.value.toString()).toBe('3');
+  const coordinates = [
+    [1, 0],
+    [0, 1],
+  ].map((character) => f.specialize({ ...first, character }).terms.map((term) => term.theta));
+  for (let t = 0; t < f.terms.length; t++) {
+    for (let i = 0; i < G.rank; i++) {
+      let image = api.CyclotomicNumber.of(1);
+      for (let j = 0; j < G.rank; j++) {
+        image = image.mul(coordinates[j][t].pow(4 * f.torus.F[i][j]));
+      }
+      expect(image.equals(coordinates[i][t])).toBe(true);
+    }
+  }
+  for (const value of [f, f.parameter, f.terms, f.coordinateWeights, f.torusConditions]) {
+    expect(Object.isFrozen(value)).toBe(true);
+  }
+});
+
 it('uses the original projective lattice after a root-frame and integral basis change', () => {
   const G = api.rootdatum('pgl', 4);
   const change = [

@@ -126,6 +126,9 @@ export abstract class ProjectiveCatalogBase<
    * Theta exponents use the original X basis, so they are trivial on scalars in GL.
    * Equal projected lift arguments combine their Green contributions once.
    * @throws RangeError for invalid profiles, words or exceeded maximumTerms (default 100,000).
+   * @example
+   * const catalog = projectiveLinearClassTypes(rootdatum('pgl',2));
+   * catalog.expression([], {primary:[{degree:1,partition:[1]},{degree:1,partition:[1]}],scalarOrder:2}).terms.length; // 2
    */
   expression(
     word: readonly number[],

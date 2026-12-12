@@ -388,7 +388,7 @@ export interface SelfDualDeligneLusztigExpression extends ConstrainedDeligneLusz
   readonly centralizerUnipotentClass: SymbolicCentralizerUnipotentClass;
 }
 
-/** Pure provider output; the shared boundary adds exact specialization. */
+/** Provider data; an optional operation handles additional rational conditions before exact specialization. */
 export type ConstrainedExpressionData<
   P extends ConstrainedParameter = SymplecticExpressionParameter,
 > = Omit<ConstrainedDeligneLusztigExpression<P>, 'specialize'> & {

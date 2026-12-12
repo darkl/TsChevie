@@ -136,20 +136,20 @@ A symbolic parameter describes one chosen class family. The unitary, symplectic 
 orthogonal catalogs supply these parameters before you choose q.
 Finite-field enumeration supplies individual classes at a specified q.
 
-| Starting data                                                       | Operation                                                                              | Result                                                                                                                                         |
-| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Group, torus word and eigenvalue class description                  | `deligneLusztigExpression(G, word, parameter)`                                         | Formal terms and class conditions; exact specialization is a later step                                                                        |
-| Split or nonsplit SO(2n) in odd characteristic                      | [`evenOrthogonalClassTypes(G)`](#regular-even-orthogonal-class-families)               | Regular families by default, [semisimple and mixed scopes](#even-orthogonal-jordan-families) with joint SO labels                              |
-| Split SO(2n+1) in odd characteristic                                | [`oddOrthogonalClassTypes(G)`](#regular-odd-orthogonal-class-families)                 | Regular families by default, [semisimple and mixed scopes](#odd-orthogonal-jordan-families) with rational labels                               |
-| Split Sp/GSp and a multiplier square class                          | [`symplecticClassTypes(G, options)`](#q-free-symplectic-primary-catalogs)              | Lazy q-free primary profiles, exact multiplicities and symbolic parameters                                                                     |
-| Full Uₙ in any characteristic                                       | [`unitaryClassTypes(G)`](mixed-classes.md#full-unitary-jordan-families)                | Jordan profiles, class counts and [symbolic torus sums](#full-unitary-torus-sums)                                                              |
-| Split PGLₙ in any characteristic                                    | [`projectiveLinearClassTypes(G)`](mixed-classes.md#regular-projective-linear-families) | Regular and [mixed class catalogs](mixed-classes.md#projective-jordan-families), with separate scalar stabilizers and rational representatives |
-| Split SLₙ in any characteristic                                     | [`specialLinearClassTypes(G)`](mixed-classes.md#regular-special-linear-families)       | Regular and mixed families with [determinant-one torus sums and SL labels](#special-linear-torus-sums)                                         |
-| Special unitary SUₙ in any characteristic                           | [`specialUnitaryClassTypes(G)`](mixed-classes.md#regular-special-unitary-families)     | Regular and mixed families with [determinant-one torus sums and SU labels](#special-unitary-torus-sums)                                        |
-| Group and field size                                                | `semisimpleClasses(G, q)`                                                              | Semisimple class catalog with rational labels                                                                                                  |
-| One rational semisimple class                                       | `mixedClasses(splitting, i)`                                                           | Rational mixed labels above that semisimple part, including certified component fusion                                                         |
-| Chosen mixed label and torus at that field                          | `deligneLusztigMixedValue(mixed, T, j)`                                                | Exact cyclotomic value on the supplied entry                                                                                                   |
-| Owned rational torus intersection, connected label and formal chart | `deligneLusztigContributionExpression(match, uc, label, charts)`                       | Formal Green terms for that supplied certificate, retaining every component transport                                                          |
+| Starting data                                                       | Operation                                                                              | Result                                                                                                                                                                 |
+| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Group, torus word and eigenvalue class description                  | `deligneLusztigExpression(G, word, parameter)`                                         | Formal terms and class conditions; exact specialization is a later step                                                                                                |
+| Split or nonsplit SO(2n) in odd characteristic                      | [`evenOrthogonalClassTypes(G)`](#regular-even-orthogonal-class-families)               | Regular families by default, [semisimple and mixed scopes](#even-orthogonal-jordan-families) with joint SO labels                                                      |
+| Split SO(2n+1) in odd characteristic                                | [`oddOrthogonalClassTypes(G)`](#regular-odd-orthogonal-class-families)                 | Regular families by default, [semisimple and mixed scopes](#odd-orthogonal-jordan-families) with rational labels                                                       |
+| Split Sp/GSp and a multiplier square class                          | [`symplecticClassTypes(G, options)`](#q-free-symplectic-primary-catalogs)              | Lazy q-free primary profiles, exact multiplicities and symbolic parameters                                                                                             |
+| Full Uₙ in any characteristic                                       | [`unitaryClassTypes(G)`](mixed-classes.md#full-unitary-jordan-families)                | Jordan profiles, class counts and [symbolic torus sums](#full-unitary-torus-sums)                                                                                      |
+| Split PGLₙ in any characteristic                                    | [`projectiveLinearClassTypes(G)`](mixed-classes.md#regular-projective-linear-families) | Regular and [mixed class catalogs](mixed-classes.md#projective-jordan-families) with [projective torus sums](#projective-linear-torus-sums) and rational scalar labels |
+| Split SLₙ in any characteristic                                     | [`specialLinearClassTypes(G)`](mixed-classes.md#regular-special-linear-families)       | Regular and mixed families with [determinant-one torus sums and SL labels](#special-linear-torus-sums)                                                                 |
+| Special unitary SUₙ in any characteristic                           | [`specialUnitaryClassTypes(G)`](mixed-classes.md#regular-special-unitary-families)     | Regular and mixed families with [determinant-one torus sums and SU labels](#special-unitary-torus-sums)                                                                |
+| Group and field size                                                | `semisimpleClasses(G, q)`                                                              | Semisimple class catalog with rational labels                                                                                                                          |
+| One rational semisimple class                                       | `mixedClasses(splitting, i)`                                                           | Rational mixed labels above that semisimple part, including certified component fusion                                                                                 |
+| Chosen mixed label and torus at that field                          | `deligneLusztigMixedValue(mixed, T, j)`                                                | Exact cyclotomic value on the supplied entry                                                                                                                           |
+| Owned rational torus intersection, connected label and formal chart | `deligneLusztigContributionExpression(match, uc, label, charts)`                       | Formal Green terms for that supplied certificate, retaining every component transport                                                                                  |
 
 `rationalSemisimpleClasses` also splits a supplied geometric orbit at q. Select
 one of its rational labels before calling `mixedClasses(splitting, i)`; the latter enumerates
@@ -160,6 +160,73 @@ consumes a selected mixed entry. The
 [contribution adapter](#component-transport-contribution-expressions) retains
 formal coefficients from an existing reference-field matching certificate;
 validity across other field branches requires its own certificate and chart.
+
+## Projective linear torus sums
+
+Both scopes of `projectiveLinearClassTypes` provide `expression(word, profile)`.
+The class remains a Jordan-decorated GL lift modulo one common F_q scalar.
+The formula uses the original PGL character lattice: there is one theta
+argument per ambient X basis vector, and `coordinateWeights` is the identity.
+
+```js
+import { Rational, rootdatum, projectiveLinearClassTypes } from 'tschevie';
+
+const catalog = projectiveLinearClassTypes(rootdatum('pgl', 4), { scope: 'all' });
+const formula = catalog.expression([0, 2], {
+  primary: [
+    { degree: 1, partition: [2] },
+    { degree: 1, partition: [2] },
+  ],
+  scalarOrder: 2,
+});
+console.log(formula.terms.map((term) => term.coefficient.toString()));
+console.log(formula.classExists(2), formula.classExists(3));
+const value = formula.specialize({
+  fieldSize: 3,
+  eigenvalues: { x1: 0, x2: new Rational(1, 2) },
+  character: [0, 1, 0],
+});
+console.log(value.value.toString());
+```
+
+```text
+[ '1', '1' ]
+false true
+-2
+```
+
+Write a = x1 and b = x2. The two formal arguments are
+`(1,a/b,1)` and `(1,b/a,1)`. Each has coefficient one.
+At the opposite eigenvalues above they agree, and their two component
+contributions give `2 theta(1,-1,1)`. A marked parameter supplied directly
+to `deligneLusztigExpression` can use `symbolicConstant(1)` and
+`symbolicConstant(-1)`; known equal arguments are then combined before
+specialization.
+
+The map GLₙ → PGLₙ has connected kernel G_m and identifies their flag
+varieties. A projective torus character pulls back to a GL character trivial
+on that kernel, so its Deligne–Lusztig value is the value of the pulled-back
+GL character. The shared GL formula can therefore be projected directly: it sums matches
+for **one fixed lift**, then adds the Green coefficients at equal projected
+arguments. There is no second sum over scalar lifts or scalar average.
+For a size-two regular block and a size-two identity block on a (2,1,1)
+torus, the two contributions are q+1 and 1−q. At opposite eigenvalues their
+sum is two, preserving the unequal component weights.
+
+`conditions` records the primary periods and disjointness;
+`scalarCondition` records the exact Jordan-preserving rational scalar order.
+`classExists(q)` tests profile availability, while `specialize` validates
+the actual marks even when the torus sum is empty. Distinct rational labels
+are retained as `rationalKey` on specialized values. A valid missed class
+and a nonempty sum cancelled by theta both have value zero; their terms and
+existence conditions retain that distinction.
+
+The original embedded torus supplies its full Frobenius. `coordinates`
+are chart placeholders in a common splitting field, and `torusConditions`
+records their coupled qF_T(t)=t equations separately from the class.
+Character exponents use the original X basis, including after a basis change.
+`determinant` is one, since a defining determinant of a GL lift is not a
+PGL character. `maximumTerms` bounds lifted GL matches before projection.
 
 ## Full unitary torus sums
 

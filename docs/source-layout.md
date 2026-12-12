@@ -398,6 +398,10 @@ validation, matching and specialization by responsibility.
   `ScalarOrbitCounts.ts` computes scalar cycles and colored primary selections;
   `ScalarStabilizer.ts` distinguishes semisimple and decoration-preserving
   scalar groups. `ProjectiveLinearTypes.ts` defines the class-side API.
+  `ProjectiveExpressions.ts` retains the selected family and rational labels.
+  `signed-cycles/ProjectiveCycles.ts` projects shared GL matches into the
+  original adjoint lattice, adding Green contributions at equal projected
+  arguments and retaining the coupled torus equations.
 - `PrimaryProfiles.ts` streams signed degrees and Jordan partitions. Its
   partition ordering also fixes the primary order in GL and U.
   `TraceOrbits.ts` assigns eigenvalue names, forms the keys x + μ/x and

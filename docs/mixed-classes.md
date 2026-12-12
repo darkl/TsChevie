@@ -455,6 +455,10 @@ and its own scalar stabilizer. The rational key retains the partition at
 each eigenvalue and identifies only common F_q-scalar multiples of the
 decorated spectrum.
 
+Both scopes provide [projective torus sums](symbolic-deligne-lusztig.md#projective-linear-torus-sums)
+through `expression(word, profile)`. They retain the original projective
+character coordinates, exact Green coefficients and rational class keys.
+
 The same scalar cycles used by the regular catalog carry partition colors.
 Selecting one cycle consumes distinct irreducibles of a single color.
 Exact multinomial coefficients enforce competition between different partitions.
