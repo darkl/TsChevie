@@ -326,7 +326,10 @@ export function polynomialProjectiveSymplecticCounts(
     for (let index = 0; index < q ** rank; index++) {
       const h = monic(index, rank, q);
       const derivative = h.slice(1).map((value, i) => mod((i + 1) * value, q));
-      if (gcd(h, trim(derivative), q).length !== 1 || gcd(h, [mod(-4 * mu, q), 0, 1], q).length !== 1) {
+      if (
+        gcd(h, trim(derivative), q).length !== 1 ||
+        gcd(h, [mod(-4 * mu, q), 0, 1], q).length !== 1
+      ) {
         continue;
       }
       const original = JSON.stringify([mu, h]);
@@ -349,15 +352,26 @@ export function polynomialProjectiveSymplecticCounts(
       if (q !== 2 && mod(mu ** ((q - 1) / 2), q) !== 1) {
         branch = 'nonsquare';
       }
-      const primary = factors(h, q).map((factor) => {
-        let sign = -1;
-        if (splits(factor, q, mu)) {
-          sign = 1;
-        }
-        return { degree: factor.length - 1, sign };
-      }).sort((a, b) => a.degree - b.degree || b.sign - a.sign);
-      const profileKey = branch + '|' + primary.map((p) => p.degree + ':' + p.sign).join(',') + '|' + stabilizer;
-      const connected = primary.reduce((size, p) => size * (BigInt(q) ** BigInt(p.degree) - BigInt(p.sign)), 1n);
+      const primary = factors(h, q)
+        .map((factor) => {
+          let sign = -1;
+          if (splits(factor, q, mu)) {
+            sign = 1;
+          }
+          return { degree: factor.length - 1, sign };
+        })
+        .sort((a, b) => {
+          if (a.degree !== b.degree) {
+            return a.degree - b.degree;
+          }
+          return b.sign - a.sign;
+        });
+      const profileKey =
+        branch + '|' + primary.map((p) => p.degree + ':' + p.sign).join(',') + '|' + stabilizer;
+      const connected = primary.reduce(
+        (size, p) => size * (BigInt(q) ** BigInt(p.degree) - BigInt(p.sign)),
+        1n,
+      );
       const previous = result.get(profileKey);
       const centralizerOrder = connected * BigInt(stabilizer);
       if (previous !== undefined && previous.centralizerOrder !== centralizerOrder) {

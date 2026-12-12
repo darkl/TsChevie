@@ -316,6 +316,21 @@ export type {
 } from './class-functions/symbolic/ContributionExpression.js';
 
 export {
+  ProjectiveSymplecticClassCatalog,
+  projectiveSymplecticClassTypes,
+} from './class-functions/catalogs/projective/ProjectiveSymplecticCatalog.js';
+export type {
+  ProjectiveSymplecticClassProfile,
+  ProjectiveSymplecticCountBranch,
+  ProjectiveSymplecticCount,
+  ProjectiveSymplecticSpecialization,
+  ProjectiveSymplecticRepresentative,
+  ProjectiveSymplecticClassInfo,
+  NumericProjectiveSymplecticClassInfo,
+  ProjectiveSymplecticCatalogOptions,
+} from './class-functions/catalogs/projective/ProjectiveSymplecticTypes.js';
+
+export {
   SymplecticClassCatalog,
   symplecticClassTypes,
 } from './class-functions/catalogs/SymplecticClassCatalog.js';

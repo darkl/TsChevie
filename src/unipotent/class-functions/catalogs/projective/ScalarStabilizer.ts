@@ -40,23 +40,27 @@ export function projectiveParameter(
  * Every scalar symmetry translates the first eigenvalue to another one.
  * Labels are either multiplicities or full Jordan partitions. Only matching
  * labels can be permuted, which distinguishes the two centralizers.
+ * Optional scalarWeights retain invariant forms such as the multiplier of weight two.
  * Testing these n candidates gives the entire finite subgroup of Q/Z;
  * a subgroup of size h has generator 1/h. Frobenius raises it to sign*q.
  */
-function scalarStabilizer(
+export function scalarStabilizer(
   phases: readonly Rational[],
   fieldSize: bigint,
   labels: readonly string[],
   sign: 1 | -1,
+  scalarWeights: readonly number[] = [],
 ): ProjectiveScalarStabilizer {
   const positions = new Map(phases.map((x, i) => [x.toString(), i]));
   const matches = phases
     .map((x) => moduloOne(x.sub(phases[0])))
-    .filter((shift) =>
-      phases.every((x, i) => {
-        const target = positions.get(moduloOne(x.add(shift)).toString());
-        return target !== undefined && labels[i] === labels[target];
-      }),
+    .filter(
+      (shift) =>
+        scalarWeights.every((weight) => moduloOne(shift.mul(weight)).equals(0)) &&
+        phases.every((x, i) => {
+          const target = positions.get(moduloOne(x.add(shift)).toString());
+          return target !== undefined && labels[i] === labels[target];
+        }),
     );
   const geometricOrder = matches.length;
   const rationalOrder = Number(gcd(BigInt(geometricOrder), fieldSize - BigInt(sign)));
@@ -136,16 +140,25 @@ function compare(a: Rational, b: Rational): number {
   return 0;
 }
 
+/** A phase that scales by c^weight under the same scalar as every eigenvalue. */
+export interface ScalarCovariant {
+  readonly phase: Rational;
+  readonly weight: number;
+}
+
 /**
  * Canonicalize by rational scalars: F_q scalars for sign +1 or norm-one
  * scalars for sign -1. A minimum rescaled phase lies in [0,1/(q-sign)). Shifting each
  * eigenvalue to that interval tests at most n candidates, for every q.
+ * Covariant phases such as the GSp multiplier transform with their prescribed
+ * weight; keeping them prevents a spectrum-only quotient from losing the form.
  */
 export function projectiveRationalKey(
   phases: readonly Rational[],
   fieldSize: bigint,
   partitions?: readonly (readonly number[])[],
   sign: 1 | -1 = 1,
+  covariants: readonly ScalarCovariant[] = [],
 ): string {
   const decorated =
     partitions !== undefined && partitions.some((p) => p.length !== 1 || p[0] !== 1);
@@ -153,7 +166,7 @@ export function projectiveRationalKey(
   const candidates = phases.map((phase) => {
     const integer = (phase.numerator * order) / phase.denominator;
     const shift = new Rational(integer, order);
-    return phases
+    const spectrum = phases
       .map((p, index) => ({ phase: moduloOne(p.sub(shift)), index }))
       .sort((a, b) => compare(a.phase, b.phase))
       .map(({ phase, index }) => {
@@ -163,6 +176,16 @@ export function projectiveRationalKey(
         return phase.toString();
       })
       .join(',');
+    if (covariants.length === 0) {
+      return spectrum;
+    }
+    return (
+      spectrum +
+      '|' +
+      covariants
+        .map(({ phase, weight }) => moduloOne(phase.sub(shift.mul(weight))).toString())
+        .join(',')
+    );
   });
   candidates.sort();
   return fieldSize + ':' + candidates[0];
