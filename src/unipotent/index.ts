@@ -322,6 +322,8 @@ export {
 export type {
   ProjectiveSymplecticParameter,
   ProjectiveSymplecticExpression,
+  ProjectiveSymplecticJordanParameter,
+  ProjectiveSymplecticJordanExpression,
 } from './class-functions/catalogs/projective/ProjectiveSymplecticExpressions.js';
 export { ProjectiveSymplecticJordanCatalog } from './class-functions/catalogs/projective/ProjectiveSymplecticJordanCatalog.js';
 export type {

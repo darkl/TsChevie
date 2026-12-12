@@ -223,3 +223,84 @@ it('validates decorated marks on an existing class that the torus misses', () =>
   ).toBe(true);
   expect(() => formula.specialize({ fieldSize: 7, eigenvalues: { mu: 0, x1: 0 } })).toThrow();
 });
+
+it('preserves the two joint rational labels under a single common similitude quotient', () => {
+  const catalog = api.projectiveSymplecticClassTypes(api.rootdatum('psp', 4), { scope: 'all' });
+  const formulas = ['2(11)', '2(2)'].map((label) =>
+    catalog.expression([], {
+      primary: [],
+      selfDual: [
+        { root: 'plus', rank: 1, unipotentLabel: '2(11)' },
+        { root: 'minus', rank: 1, unipotentLabel: label },
+      ],
+      multiplierSquareClass: 'square',
+      scalarOrder: 2,
+    }),
+  );
+  const mark = { fieldSize: 3, eigenvalues: { mu: 0, rho: 0 } };
+  for (const formula of formulas) {
+    expect(formula.terms).toHaveLength(1);
+    expect(formula.terms[0].coefficient.equals(2)).toBe(true);
+    expect(formula.classInfo.lift.selfDualUnipotentOrbit?.representatives).toHaveLength(2);
+    expect(formula.specialize(mark).value.equals(2)).toBe(true);
+  }
+  expect(formulas[0].specialize(mark).rationalKey).not.toBe(
+    formulas[1].specialize(mark).rationalKey,
+  );
+});
+
+it('keeps characteristic-two mixed Green coefficients and its single scalar stratum', () => {
+  const catalog = api.projectiveSymplecticClassTypes(api.rootdatum('psp', 4), {
+    scope: 'all',
+    characteristic: 2,
+  });
+  const formula = catalog.expression([1], {
+    primary: [{ degree: 1, sign: 1, partition: [1, 1] }],
+    selfDual: [],
+    multiplierSquareClass: 'square',
+    scalarOrder: 1,
+  });
+  expect(formula.terms).toHaveLength(2);
+  expect(formula.terms.every((term) => term.coefficient.equals(api.q.mul(-1).add(1)))).toBe(true);
+  expect(
+    formula
+      .specialize({ fieldSize: 4, eigenvalues: { mu: 0, x1: new api.Rational(1, 3) } })
+      .value.equals(-6),
+  ).toBe(true);
+  expect(() =>
+    formula.specialize({ fieldSize: 3, eigenvalues: { mu: 0, x1: new api.Rational(1, 2) } }),
+  ).toThrow();
+});
+
+it('checks mixed scalar covariance and rejects inconsistent decoration metadata', () => {
+  const catalog = api.projectiveSymplecticClassTypes(api.rootdatum('psp', 8), { scope: 'all' });
+  const formula = catalog.expression([], {
+    primary: [],
+    selfDual: [
+      { root: 'plus', rank: 2, unipotentLabel: '22(11)' },
+      { root: 'minus', rank: 2, unipotentLabel: '22(2)' },
+    ],
+    multiplierSquareClass: 'square',
+    scalarOrder: 1,
+  });
+  const original = formula.specialize({ fieldSize: 5, eigenvalues: { mu: 0, rho: 0 } });
+  const rescaled = formula.specialize({
+    fieldSize: 5,
+    eigenvalues: { mu: new api.Rational(1, 2), rho: new api.Rational(1, 4) },
+  });
+  expect(rescaled.value.equals(original.value)).toBe(true);
+  expect(rescaled.rationalKey).toBe(original.rationalKey);
+  const changed = {
+    ...formula.parameter,
+    lift: {
+      ...formula.parameter.lift,
+      selfDualBlocks: formula.parameter.lift.selfDualBlocks?.map((block) => ({
+        ...block,
+        unipotentClass: { label: '4(11)', characteristic: 0 as const },
+      })),
+    },
+  };
+  expect(() => api.deligneLusztigExpression(catalog.group, [], changed)).toThrow(
+    /partitions|labels/,
+  );
+});

@@ -9,7 +9,7 @@ import type { ProjectiveSymplecticSpecialization } from './ProjectiveSymplecticT
 
 /** Class conditions shared by marked representatives and q-free formula metadata. */
 export function projectiveSymplecticConditions(
-  parameter: ProjectiveSymplecticParameter,
+  parameter: Pick<ProjectiveSymplecticParameter, 'characteristic' | 'cycles' | 'multiplier'>,
 ): readonly SymbolicClassCondition[] {
   let kind: 'characteristic-not' | 'characteristic-is' = 'characteristic-not';
   if (parameter.characteristic === 2) {

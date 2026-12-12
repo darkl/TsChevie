@@ -2,6 +2,8 @@ import { projectiveSymplecticExpressionData } from './signed-cycles/ProjectiveSy
 import type {
   ProjectiveSymplecticExpression,
   ProjectiveSymplecticParameter,
+  ProjectiveSymplecticJordanParameter,
+  ProjectiveSymplecticJordanExpression,
 } from '../catalogs/projective/ProjectiveSymplecticExpressions.js';
 import {
   projectiveUnitaryExpressionData,
@@ -58,6 +60,19 @@ const providers: Providers = {
   'odd-orthogonal': oddOrthogonalExpressionData,
   'even-orthogonal': evenOrthogonalExpressionData,
 };
+
+/**
+ * Compute a mixed PGSp sum from a catalog parameter, retaining rational labels
+ * and every covering Green contribution in the original adjoint torus lattice.
+ * The profile's scalar order preserves the full Jordan decoration.
+ * @throws RangeError for incompatible marks, rational branches or point bounds.
+ */
+export function constrainedExpression(
+  input: RootDatum | RootDatumCoset,
+  word: readonly number[],
+  parameter: ProjectiveSymplecticJordanParameter,
+  maximumTerms: number,
+): ProjectiveSymplecticJordanExpression;
 
 /** Preserve the full rational PGSp lift branch in the original adjoint lattice. */
 export function constrainedExpression(

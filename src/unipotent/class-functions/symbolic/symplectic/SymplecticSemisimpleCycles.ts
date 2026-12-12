@@ -18,7 +18,7 @@ export function semisimpleSymplecticCycleData(
   context: SignedCycleContext,
   parameter: SymplecticSemisimpleCycleParameter,
   maximumTerms: number,
-): ConstrainedExpressionData {
+): ConstrainedExpressionData<SymplecticSemisimpleCycleParameter> {
   const mu = cycleMultiplier(context.frame, parameter.multiplier);
   const selfDual = selfDualBlockData(
     parameter.selfDualBlocks ?? [],

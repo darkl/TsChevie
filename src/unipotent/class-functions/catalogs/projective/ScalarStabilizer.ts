@@ -159,6 +159,7 @@ export function projectiveRationalKey(
   partitions?: readonly (readonly number[])[],
   sign: 1 | -1 = 1,
   covariants: readonly ScalarCovariant[] = [],
+  labels?: readonly string[],
 ): string {
   const decorated =
     partitions !== undefined && partitions.some((p) => p.length !== 1 || p[0] !== 1);
@@ -170,6 +171,9 @@ export function projectiveRationalKey(
       .map((p, index) => ({ phase: moduloOne(p.sub(shift)), index }))
       .sort((a, b) => compare(a.phase, b.phase))
       .map(({ phase, index }) => {
+        if (labels !== undefined) {
+          return phase + '[' + labels[index] + ']';
+        }
         if (decorated && partitions !== undefined) {
           return phase + '[' + partitions[index].join(',') + ']';
         }

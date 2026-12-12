@@ -1,0 +1,148 @@
+import type { Rational } from '../../../../algebra/Rational.js';
+import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
+import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
+import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
+import type {
+  ConstrainedExpressionData,
+  SymplecticSemisimpleCycleParameter,
+} from '../../symbolic/ConstrainedExpressionTypes.js';
+import { validatedEigenvalues } from '../../symbolic/ConstrainedSpecialization.js';
+import { eigenvaluePhase } from '../../symbolic/EigenvalueSpecialization.js';
+import { ProjectiveSymplecticJordanCatalog } from './ProjectiveSymplecticJordanCatalog.js';
+import type { ProjectiveSymplecticJordanParameter } from './ProjectiveSymplecticExpressions.js';
+import type { ProjectiveSymplecticJordanInfo } from './ProjectiveSymplecticJordanTypes.js';
+import { projectiveRationalKey, scalarStabilizer } from './ScalarStabilizer.js';
+
+/**
+ * Match the profile's parallel partition and rational-label metadata before
+ * accepting replacement eigenvalue marks. The existing GSp provider validates
+ * fields, norms, square roots and the single simultaneous similitude orbit.
+ */
+export function projectiveSymplecticMixedInfo(
+  coset: RootDatumCoset,
+  parameter: ProjectiveSymplecticJordanParameter,
+): ProjectiveSymplecticJordanInfo {
+  const catalog = new ProjectiveSymplecticJordanCatalog(coset, {
+    characteristic: parameter.characteristic,
+  });
+  const info = catalog.classInfo(parameter.profile);
+  const expected = info.lift.parameter;
+  const lift = parameter.lift;
+  if (lift.kind !== 'symplectic' || lift.stratum !== 'semisimple-cycles') {
+    throw new RangeError('A mixed projective class requires a mixed GSp lift');
+  }
+  const primary = (input: SymplecticSemisimpleCycleParameter): string =>
+    JSON.stringify(
+      input.cycles.map((cycle) => [
+        cycle.length,
+        cycle.sign,
+        cycle.multiplicity,
+        [...(cycle.unipotentPartition ?? Array<number>(cycle.multiplicity).fill(1))].sort(
+          (a, b) => b - a,
+        ),
+      ]),
+    );
+  const selfDual = (input: SymplecticSemisimpleCycleParameter): string =>
+    JSON.stringify(
+      (input.selfDualBlocks ?? []).map((block) => [
+        block.rank,
+        block.element.field.degree,
+        block.unipotentClass?.label,
+        block.unipotentClass?.characteristic,
+      ]),
+    );
+  if (primary(lift) !== primary(expected) || selfDual(lift) !== selfDual(expected)) {
+    throw new RangeError(
+      "Mixed marks must retain the profile's parallel partitions and rational labels",
+    );
+  }
+  return info;
+}
+
+interface MarkedJordanEigenvalue {
+  readonly phase: Rational;
+  readonly partition: readonly number[];
+  readonly selfDualIndex?: number;
+}
+
+/**
+ * Scalar symmetries act on distinct eigenvalues decorated by full partitions.
+ * For self-dual factors, negation must also preserve the joint rational Sp-label
+ * orbit under one common GSp similitude. Repeated eigenvalue multiplicities are
+ * not extra scalar candidates. Rational keys minimize over that same joint
+ * orbit and over base-field scalar lifts, keeping multiplier weight two.
+ */
+export function projectiveSymplecticMixedSpectrum(
+  parameter: ProjectiveSymplecticJordanParameter,
+  info: ProjectiveSymplecticJordanInfo,
+  lifted: ConstrainedExpressionData<SymplecticSemisimpleCycleParameter>,
+  options: DeligneLusztigExpressionSpecialization,
+) {
+  let kind: 'characteristic-is' | 'characteristic-not' = 'characteristic-not';
+  if (parameter.characteristic === 2) {
+    kind = 'characteristic-is';
+  }
+  const { q, values } = validatedEigenvalues(
+    lifted.elements,
+    [{ kind, prime: 2 }, ...lifted.conditions],
+    options,
+  );
+  const mu = lifted.parameter.multiplier;
+  if (mu === undefined) {
+    throw new Error('A GSp lift must retain its multiplier');
+  }
+  const multiplier = eigenvaluePhase(mu.expression, q, values);
+  if (q % 2n !== 0n) {
+    const square = moduloOne(multiplier.mul((q - 1n) / 2n)).equals(0);
+    if (square !== (parameter.profile.multiplierSquareClass === 'square')) {
+      throw new RangeError('The marked multiplier has a different square class');
+    }
+  }
+  const points: MarkedJordanEigenvalue[] = [];
+  for (const cycle of lifted.parameter.cycles) {
+    const partition = cycle.unipotentPartition ?? Array<number>(cycle.multiplicity).fill(1);
+    const phase = eigenvaluePhase(cycle.element.expression, q, values);
+    for (let j = 0; j < cycle.length; j++) {
+      const first = moduloOne(phase.mul(q ** BigInt(j)));
+      points.push({ phase: first, partition });
+      points.push({ phase: moduloOne(multiplier.sub(first)), partition });
+    }
+  }
+  for (const [index, block] of (lifted.parameter.selfDualBlocks ?? []).entries()) {
+    const phase = eigenvaluePhase(block.element.expression, q, values);
+    const partition = info.lift.selfDualClasses[index].partition;
+    for (let j = 0; j < block.element.field.degree; j++) {
+      points.push({ phase: moduloOne(phase.mul(q ** BigInt(j))), partition, selfDualIndex: index });
+    }
+  }
+  const phases = points.map((point) => point.phase);
+  const geometricLabels = points.map((point) => point.partition.join(','));
+  const geometric = scalarStabilizer(phases, q, geometricLabels, 1, [2]);
+  let order = geometric.rationalOrder;
+  if (!info.rationalScalarAction.selfDualFixed) {
+    order = 1;
+  }
+  if (order !== parameter.profile.scalarOrder) {
+    throw new RangeError(
+      'The marked mixed class has a different Jordan-preserving scalar stabilizer',
+    );
+  }
+  const representatives = info.lift.selfDualUnipotentOrbit?.representatives ?? [[]];
+  const keys = representatives.map((labels) =>
+    projectiveRationalKey(
+      phases,
+      q,
+      undefined,
+      1,
+      [{ phase: multiplier, weight: 2 }],
+      points.map((point) => {
+        if (point.selfDualIndex !== undefined) {
+          return 'Sp:' + labels[point.selfDualIndex];
+        }
+        return 'GL/U:' + point.partition.join(',');
+      }),
+    ),
+  );
+  keys.sort();
+  return { q, values, rationalKey: keys[0] };
+}

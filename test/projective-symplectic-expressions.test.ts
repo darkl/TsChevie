@@ -335,7 +335,7 @@ it('coalesces actual points before theta without merging distinct points of equa
   expect(f.classInfo.parameter).toBe(f.classInfo.parameter);
 });
 
-it('keeps mixed PGSp formulas outside the regular provider and checks budgets', () => {
+it('keeps mixed marks in their explicit scope and checks regular-provider budgets', () => {
   const catalog = api.projectiveSymplecticClassTypes(api.rootdatum('psp', 2));
   const profile = {
     primary: [{ degree: 1, sign: 1 as const }],
@@ -360,7 +360,7 @@ it('keeps mixed PGSp formulas outside the regular provider and checks budgets', 
     expect(result).toBeUndefined();
   }).toThrow(/regular/);
   const all = api.projectiveSymplecticClassTypes(catalog.group, { scope: 'all' });
-  expect('expression' in all).toBe(false);
+  expect(typeof all.expression).toBe('function');
   expect(
     formula.conditions.some(
       (condition) =>

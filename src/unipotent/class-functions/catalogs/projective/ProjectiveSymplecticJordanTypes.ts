@@ -1,3 +1,4 @@
+import type { ProjectiveSymplecticJordanParameter } from './ProjectiveSymplecticExpressions.js';
 import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import type { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import type {
@@ -43,6 +44,8 @@ export interface ProjectiveSymplecticJordanInfo {
   /** Covering GSp data, retaining geometric partitions and exact rational Sp labels. */
   readonly lift: SymplecticClassInfo;
   readonly rationalScalarAction: ProjectiveSymplecticJordanScalarAction;
+  /** Lazy covering marks and exact rational decorations for the original-lattice formula API. */
+  readonly parameter: ProjectiveSymplecticJordanParameter;
   /** Full rational projective centralizer of the mixed element, evaluated lazily. */
   readonly centralizerOrder: LaurentPolynomial;
   readonly classSize: RationalLaurentPolynomial;

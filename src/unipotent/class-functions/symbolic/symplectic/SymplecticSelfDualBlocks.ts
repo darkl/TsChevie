@@ -41,7 +41,7 @@ function squareRootVariable(value: EigenvalueExpression): EigenvalueExpression |
 }
 
 /** Normalize declared square-root relations while retaining every original field and norm. */
-function selfDualNormalizer(
+export function selfDualNormalizer(
   inputs: readonly SymplecticSelfDualBlock[],
   mu: SymbolicElement,
 ): SymbolicElementNormalizer {

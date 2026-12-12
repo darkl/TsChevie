@@ -1,3 +1,8 @@
+import {
+  projectiveSymplecticJordanTorusFormula,
+  type ProjectiveSymplecticJordanParameter,
+  type ProjectiveSymplecticJordanExpression,
+} from './ProjectiveSymplecticExpressions.js';
 import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import type { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
@@ -115,6 +120,7 @@ export class ProjectiveSymplecticJordanCatalog extends ProjectiveSymplecticDomai
     const groupOrder = this.groupOrder;
     let centralizer: LaurentPolynomial | undefined;
     let size: RationalLaurentPolynomial | undefined;
+    let parameter: ProjectiveSymplecticJordanParameter | undefined;
     const order = (): LaurentPolynomial => {
       centralizer ??= projectiveSymplecticJordanCentralizer(
         lift,
@@ -135,6 +141,16 @@ export class ProjectiveSymplecticJordanCatalog extends ProjectiveSymplecticDomai
       ]),
       lift,
       rationalScalarAction: action,
+      get parameter(): ProjectiveSymplecticJordanParameter {
+        parameter ??= Object.freeze({
+          kind: 'projective-symplectic',
+          stratum: 'semisimple-cycles',
+          profile,
+          characteristic: cover.characteristic,
+          lift: lift.parameter,
+        });
+        return parameter;
+      },
       get centralizerOrder(): LaurentPolynomial {
         return order();
       },
@@ -146,6 +162,26 @@ export class ProjectiveSymplecticJordanCatalog extends ProjectiveSymplecticDomai
         return multiplicity.evaluate(fieldSize).toBigInt() > 0n;
       },
     });
+  }
+
+  /**
+   * Compute a mixed PGSp torus formula in the original adjoint lattice. The GSp
+   * matcher supplies the GL/U and symplectic Green factors, including return
+   * fields and joint rational-label orbits. Equal projected contributions add
+   * once; class availability remains separate from an empty torus intersection.
+   * @throws RangeError for invalid decorations, torus words or an exceeded match budget.
+   */
+  expression(
+    word: readonly number[],
+    profile: ProjectiveSymplecticJordanProfile,
+    maximumTerms: number = 100_000,
+  ): ProjectiveSymplecticJordanExpression {
+    return projectiveSymplecticJordanTorusFormula(
+      this.coset,
+      word,
+      this.classInfo(profile),
+      maximumTerms,
+    );
   }
 
   /** Total exact count, retaining field congruence branches and rational labels. */
@@ -177,6 +213,9 @@ export class ProjectiveSymplecticJordanCatalog extends ProjectiveSymplecticDomai
         fieldSize: size,
         classMultiplicity: count,
         rationalScalarAction: info.rationalScalarAction,
+        get parameter(): ProjectiveSymplecticJordanParameter {
+          return info.parameter;
+        },
         get lift(): SymplecticClassInfo {
           return info.lift;
         },
