@@ -1,31 +1,96 @@
 # Symbolic Deligne–Lusztig formulas
 
-Start with a group, a rational torus Weyl word and one class description.
-`deligneLusztigExpression(G, word, parameter)` returns exact Green-polynomial
-coefficients in q multiplied by formal torus-character values θ(t). Eigenvalues,
-Frobenius conjugates and norm maps remain symbolic. Import the API from
-`tschevie` or `tschevie/unipotent`.
+Construct a character formula from a class profile and a rational maximal
+torus before choosing q. The result is a sum of exact Green-polynomial
+coefficients times formal values θ(t), with eigenvalues, Frobenius conjugates
+and norm maps kept as typed records. The dependency-free ESM API works in a
+browser through `tschevie` or `tschevie/unipotent`.
 
 ## Choose a class and torus
 
-1. Pick the [class catalog](#supplied-classes-and-class-catalogs) for your group.
-   In full U use `unitaryClassTypes(G)`. In SL, SU and SO choose `{ scope: 'all' }` for
-   mixed classes. Use `catalog.classInfo(profile)` for a known profile or
-   iterate `catalog.classTypes` to find the relevant rational labels.
-2. In these Jordan catalogs call `catalog.expression(word, entry.profile)`.
-   The zero-based word specifies the Weyl element w. The torus uses wF,
-   including the group's Frobenius. Read each `term.coefficient` together
-   with the ordered coordinates in `term.theta.argument`.
-3. Retain the [q-free availability condition](#select-a-class-family-before-q)
-   with the formula. Later, `formula.classExists(q)` checks a supplied field size.
-   To evaluate one class, assign the marked eigenvalues and a character in
-   `formula.specialize(...)`.
-   The [U₆ example](#full-unitary-torus-sums) separates an unavailable family,
-   an empty intersection and cancellation of nonzero terms.
+1. Select a [class catalog](#supplied-classes-and-class-catalogs) for the group.
+   Read the normalized profile, Jordan partitions and rational labels from its
+   class record. [Mixed-class metadata](#inspect-mixed-class-metadata) shows how
+   to inspect equal geometric partitions with distinct rational labels.
+2. Select a rational torus with `subspets(G, [], word)`. The zero-based Weyl
+   word specifies w in the full Frobenius wF, in the caller's root frame.
+3. Build the formula from the same word and selected class. U, SL, SU, PGL,
+   PGU and SO catalogs provide `expression(word, entry.profile)`. For Sp/GSp,
+   pass `entry.parameter` to `deligneLusztigExpression`.
+4. Select formal [character parameters](#select-a-torus-and-character-parameters),
+   then inspect each `term.coefficient` and `term.theta.argument`. Keep the
+   [class availability condition](#select-a-class-family-before-q) beside
+   the formula. Choose a numerical field and character only when specializing.
 
-For [named eigenvalues](#start-with-a-supplied-class), pass the marked
-parameter directly. For [an individual mixed class](deligne-lusztig.md#exact-values-on-a-rational-mixed-class)
-over a chosen field, use the finite-field evaluator.
+This complete U₄ workflow selects a repeated eigenvalue orbit, its four-cycle
+torus and one formal character residue. The rational centralizer is GL₂(q²),
+whose nonsplit Green coefficient at identity is 1−q²:
+
+```ts
+import {
+  rootdatum,
+  unitaryClassTypes,
+  subspets,
+  cyclicTorusCharacterParameters,
+  type CyclicTorusCharacterParameter,
+} from 'tschevie';
+
+const group = rootdatum('u', 4);
+const catalog = unitaryClassTypes(group);
+const selected = catalog.classInfo({ primary: [{ degree: 2, partition: [1, 1] }] });
+const torus = subspets(group, [], [0]);
+const formula = catalog.expression(torus.twistWord, selected.profile);
+const character: readonly CyclicTorusCharacterParameter[] = cyclicTorusCharacterParameters(
+  formula,
+  ['r'],
+);
+
+const capacity = selected.conditions[0];
+const [r] = character;
+console.log(capacity.kind, capacity.degree, capacity.required);
+console.log(r.name, r.coordinate, r.modulus.degree, r.modulus.coefficient(0));
+for (const { coefficient, theta } of formula.terms) {
+  console.log(coefficient.coefficient(0), coefficient.coefficient(2), theta.argument[0].kind);
+}
+const transported = formula.terms[1].theta.argument[0];
+if (transported.kind === 'power' && transported.value.kind === 'frobenius') {
+  console.log(transported.exponent, transported.value.power);
+}
+
+// Availability can be checked later, independently of the formal sum.
+console.log(selected.classExists(2), selected.classExists(3));
+```
+
+```text
+orbit-capacity 2 1
+r 0 4 -1n
+1n -1n eigenvalue
+1n -1n power
+-1 1
+false true
+```
+
+The formal expression is **(1−q²)(θ(x₁)+θ(x₁^(−q)))**. The second argument
+retains inversion and Frobenius as separate nodes, and r has modulus q⁴−1.
+Every field-independent object is constructed before the final availability
+check. An unavailable class, a valid class missed by the torus, and a nonempty
+sum that cancels under θ remain [separate outcomes](#congruences-characteristics-and-zero-values).
+
+| Record                                        | What a consumer reads                                                           |
+| --------------------------------------------- | ------------------------------------------------------------------------------- |
+| `selected.profile`                            | The normalized combinatorial data and rational label.                           |
+| `selected.parameter`                          | Marked symbolic input, including field and norm data where applicable.          |
+| `selected.conditions` and `classMultiplicity` | Availability of the selected family at a field size.                            |
+| `formula.conditions`                          | Conditions on the marked class, including equalities and characteristic guards. |
+| `term.coefficient` and `term.theta.argument`  | Exact polynomial coefficients and ordered expression trees.                     |
+
+Use the [family map](#supplied-classes-and-class-catalogs) for constructors and
+scopes. Focused routes cover [full GL](#select-a-torus-and-character-parameters),
+[full U](#full-unitary-torus-sums), [SL/SU](#determinant-one-class-formulas),
+[PGL](#projective-linear-torus-sums), [PGU](#projective-unitary-torus-sums),
+[Sp/GSp](#q-free-symplectic-primary-catalogs) and
+[SO](#even-orthogonal-jordan-families). To evaluate an individual class after
+choosing its field, use the [exact mixed-class evaluator](deligne-lusztig.md#exact-values-on-a-rational-mixed-class).
 
 ## Select a class family before q
 
@@ -224,6 +289,13 @@ for a signed Sp cycle of sign epsilon. The returned
 `term.theta.argument` and in the later `specialize({ character })` tuple.
 Keep the named parameters beside the formula: theta represents the arbitrary
 character with those residues until a specialization is supplied.
+
+Cyclic `coordinate` indexes a theta argument and the eventual `character`
+tuple. In a [full presentation](#similitude-character-presentations), generator
+`index` instead indexes the primitive-weight exponent tuple. Rows of
+`argumentWeights` follow theta coordinates and columns follow generator
+indices; `argumentExponents` performs that transport after specializing q.
+This distinction matters for long cycles and the shared GSp multiplier.
 
 In GL₆, take the six-cycle torus and an eigenvalue a of exact degree two
 with partition (2,1). The rational centralizer is GL₃(q²), and its Coxeter

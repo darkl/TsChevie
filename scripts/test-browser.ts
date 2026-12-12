@@ -22,10 +22,25 @@ async function verifyBrowser(consumer: string): Promise<void> {
       return [name, '/package/' + entry.import.slice(2)];
     }),
   );
-  const source = await readFile(join(repository, 'test/browser-smoke.ts'), 'utf8');
-  const smoke = ts.transpileModule(source, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 },
-  }).outputText;
+  const modules = new Map<string, string>();
+  for (const [url, file] of [
+    ['/smoke.js', 'test/browser-smoke.ts'],
+    ['/browser/ClassSelection.js', 'test/browser/ClassSelection.ts'],
+    ['/browser/FieldConditions.js', 'test/browser/FieldConditions.ts'],
+    ['/browser/CharacterWorkflow.js', 'test/browser/CharacterWorkflow.ts'],
+  ] as const) {
+    const source = await readFile(join(repository, file), 'utf8');
+    modules.set(
+      url,
+      ts.transpileModule(source, {
+        compilerOptions: {
+          target: ts.ScriptTarget.ES2022,
+          module: ts.ModuleKind.ES2022,
+          rewriteRelativeImportExtensions: true,
+        },
+      }).outputText,
+    );
+  }
   const html = `<!doctype html><meta charset="utf-8">
 <script type="importmap">${JSON.stringify({ imports })}</script>
 <script type="module">
@@ -60,8 +75,9 @@ try {
       return;
     }
     response.setHeader('Content-Type', 'text/javascript');
-    if (request.url === '/smoke.js') {
-      response.end(smoke);
+    const module = modules.get(request.url ?? '/');
+    if (module !== undefined) {
+      response.end(module);
       return;
     }
     const url = new URL(request.url ?? '/', 'http://127.0.0.1');
@@ -121,7 +137,7 @@ try {
     const output = parseJson(await Promise.race([result, stopped]));
     assert(isJsonObject(output));
     assert.equal(output.ok, true, String(output.error));
-    assert(Array.isArray(output.checks) && output.checks.length === 32);
+    assert(Array.isArray(output.checks) && output.checks.length === 33);
     console.log('Packed native-browser checks passed: ' + output.checks.join(', '));
   } finally {
     clearTimeout(timer);

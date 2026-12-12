@@ -81,23 +81,12 @@ Each coefficient multiplies θ at the point in `term.theta.argument`.
 The family first exists at q = 3. [Specialize a unitary formula](docs/symbolic-deligne-lusztig.md#full-unitary-torus-sums)
 or [inspect symbolic class and field conditions](docs/symbolic-deligne-lusztig.md#congruences-characteristics-and-zero-values).
 
-- [Select a torus and formal character parameters](docs/symbolic-deligne-lusztig.md#select-a-torus-and-character-parameters)
-  for full GL, U, split Sp or GSp, and inspect exact relations, polynomial coefficients and theta argument trees.
-- Count Jordan classes in [SLₙ](docs/mixed-classes.md#special-linear-jordan-families)
-  and [SUₙ](docs/mixed-classes.md#special-unitary-jordan-families),
-  then evaluate a torus sum on each [SL label](docs/symbolic-deligne-lusztig.md#special-linear-torus-sums)
-  or [SU label](docs/symbolic-deligne-lusztig.md#special-unitary-torus-sums).
-- Retain [scalar symmetries in regular](docs/mixed-classes.md#regular-projective-linear-families)
-  and [mixed PGLₙ classes](docs/mixed-classes.md#projective-jordan-families), then form
-  [torus sums in the projective lattice](docs/symbolic-deligne-lusztig.md#projective-linear-torus-sums).
-- Classify [regular PGUₙ spectra](docs/mixed-classes.md#regular-projective-unitary-families)
-  and [mixed Jordan classes](docs/mixed-classes.md#projective-unitary-jordan-families)
-  with norm-one scalar symmetries, rational labels and
-  [a typed class-to-formula example](docs/symbolic-deligne-lusztig.md#projective-unitary-torus-sums).
-- Start with [a connected SO₄ label in SO₅](docs/symbolic-deligne-lusztig.md#from-a-class-label-to-a-formula)
-  or [a pair of orientations in SO₈](docs/symbolic-deligne-lusztig.md#even-orthogonal-jordan-families).
-- [Supply eigenvalues directly](docs/symbolic-deligne-lusztig.md#start-with-a-supplied-class)
-  or [evaluate an individual class over a finite field](docs/deligne-lusztig.md#exact-values-on-a-rational-mixed-class).
+The guide includes a [complete typed class-and-torus example](docs/symbolic-deligne-lusztig.md#choose-a-class-and-torus),
+[formal character parameters](docs/symbolic-deligne-lusztig.md#select-a-torus-and-character-parameters),
+and [mixed Jordan metadata with rational labels](docs/symbolic-deligne-lusztig.md#inspect-mixed-class-metadata).
+Use its [family map](docs/symbolic-deligne-lusztig.md#supplied-classes-and-class-catalogs)
+for constructors and scopes, or the [exact mixed-class evaluator](docs/deligne-lusztig.md#exact-values-on-a-rational-mixed-class)
+once the field and eigenvalues are chosen.
 
 ## Development
 

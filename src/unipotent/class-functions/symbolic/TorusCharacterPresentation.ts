@@ -21,7 +21,10 @@ import {
 export interface TorusCharacterGenerator {
   /** Distinct caller-supplied identifier, defaulting to k1, k2, ... . */
   readonly name: string;
-  /** Zero-based position in the presentation's character-exponent tuple. */
+  /**
+   * Zero-based position in the generator-exponent tuple passed to
+   * ambientCharacter or argumentExponents.
+   */
   readonly index: number;
   /** Integral character row in the caller's original ambient X basis. */
   readonly weight: readonly number[];
@@ -59,9 +62,12 @@ export interface TorusCharacterPresentation {
   readonly generators: readonly TorusCharacterGenerator[];
   /** Exact relation rows qA−I, where A is torus.F in the generator basis. */
   readonly relations: readonly (readonly LaurentPolynomial[])[];
-  /** Each theta argument's character weight, expressed in presentation generators. */
+  /** Rows follow theta-argument coordinates; columns follow presentation-generator indices. */
   readonly argumentWeights: Matrix;
-  /** Index of the shared GSp multiplier generator; absent for GL, U and Sp. */
+  /**
+   * Index of the shared GSp multiplier in generators; absent for GL, U and Sp.
+   * Theta-argument coordinates are given separately by argumentWeights rows.
+   */
   readonly similitudeCoordinate?: number;
   /**
    * Specialize the relations at a prime-power field size using exact integer Smith operations.
@@ -71,7 +77,7 @@ export interface TorusCharacterPresentation {
   specialize(fieldSize: number | bigint): FiniteTorusCharacterPresentation;
 }
 
-function integralCharacter(exponents: readonly (number | bigint)[], size: number): bigint[] {
+function generatorExponents(exponents: readonly (number | bigint)[], size: number): bigint[] {
   if (exponents.length !== size) {
     throw new RangeError('A torus character needs one exponent per presentation generator');
   }
@@ -94,7 +100,7 @@ function specializePresentation(
     throw new RangeError('A finite torus character presentation must have full-rank relations');
   }
   const diagonal = Array.from({ length: size }, (_, i) => smith.diagonal[i][i]);
-  const weights = toBig(generators.map((generator) => generator.weight));
+  const ambientWeights = toBig(generators.map((generator) => generator.weight));
 
   // Solve t = a*C + b*M integrally, with C the theta-coordinate weights and M=qA−I.
   // In U*[C;M]*V=D, t*V=z*D and [a,b]=z*U. A unit Smith diagonal certifies
@@ -109,11 +115,11 @@ function specializePresentation(
     invariantFactors: Object.freeze(diagonal.filter((d) => d > 1n)),
     order: diagonal.reduce((product, d) => product * d, 1n),
     ambientCharacter(exponents: readonly (number | bigint)[]): readonly bigint[] {
-      const row = integralCharacter(exponents, size);
-      return Object.freeze(bigMultiply([row], weights)[0]);
+      const row = generatorExponents(exponents, size);
+      return Object.freeze(bigMultiply([row], ambientWeights)[0]);
     },
     argumentExponents(exponents: readonly (number | bigint)[]): readonly bigint[] {
-      const row = integralCharacter(exponents, size);
+      const row = generatorExponents(exponents, size);
       const transformed = bigMultiply([row], chart.right)[0];
       const padded = [...transformed, ...Array<bigint>(argumentWeights.length).fill(0n)];
       return Object.freeze(bigMultiply([padded], chart.left)[0].slice(0, argumentWeights.length));

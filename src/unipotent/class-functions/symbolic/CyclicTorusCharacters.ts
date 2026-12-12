@@ -10,14 +10,17 @@ import {
 export interface CyclicTorusCharacterParameter {
   /** Caller-selected identifier for the eventual integral character exponent. */
   readonly name: string;
-  /** Zero-based position in each term.theta.argument and in specialize({ character }). */
+  /**
+   * Zero-based position in each theta argument and specialize({ character }) tuple.
+   * A full presentation uses separate generator indices.
+   */
   readonly coordinate: number;
   /** Exact modulus q^d−epsilon for the coordinate weight's length-d signed Frobenius return. */
   readonly modulus: LaurentPolynomial;
 }
 
 /** Adapt the existing ordered charts while rejecting determinant and central-quotient couplings. */
-function coordinateWeights(expression: TorusCharacterExpression): Matrix {
+function independentCharacterWeights(expression: TorusCharacterExpression): Matrix {
   const chart = torusCharacterChart(expression);
   if (chart.similitudeCoordinate !== undefined) {
     throw new RangeError('Similitude character charts require a coupled lattice presentation');
@@ -83,7 +86,7 @@ export function cyclicTorusCharacterParameters(
   expression: TorusCharacterExpression,
   names?: readonly string[],
 ): readonly CyclicTorusCharacterParameter[] {
-  const weights = coordinateWeights(expression);
+  const weights = independentCharacterWeights(expression);
   const labels = characterParameterNames(weights.length, names);
   return Object.freeze(
     weights.map((weight, coordinate) => {
