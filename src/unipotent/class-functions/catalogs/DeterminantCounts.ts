@@ -5,7 +5,7 @@ import { finiteField } from '../../FiniteField.js';
 import { linearOrbitNumerator, type linearPrimaryPools } from '../GeneralLinearClasses.js';
 import { decorationSymmetry, mobius } from './PrimaryCounting.js';
 
-/** One term, active when its order divides q−1 in SL or q+1 in SU. */
+/** One term, active when its order divides q−divisibilitySign in its parent count. */
 export interface DeterminantCountTerm {
   /** Divisibility condition on the order of the cyclic determinant group. */
   readonly order: number;
@@ -15,6 +15,12 @@ export interface DeterminantCountTerm {
 
 /** A sum of exact polynomials with congruence conditions on the field size. */
 export interface DeterminantCount {
+  /**
+   * Term orders divide q−divisibilitySign: +1 for linear groups and −1 for unitary groups.
+   * Read with terms[i].order to inspect the congruence condition before choosing q.
+   * This is the same sign used by evaluate; the complete count sums all active terms.
+   */
+  readonly divisibilitySign: 1 | -1;
   /** Nonzero contributions in ascending order. Order one always contributes. */
   readonly terms: readonly DeterminantCountTerm[];
   /**
@@ -28,6 +34,7 @@ export interface DeterminantCount {
 export function determinantCount(sign: 1 | -1, entries: DeterminantCountTerm[]): DeterminantCount {
   const terms = Object.freeze(entries.map((term) => Object.freeze(term)));
   return Object.freeze({
+    divisibilitySign: sign,
     terms,
     evaluate(fieldSize: number | bigint): Rational {
       const field = finiteField(fieldSize, 0);
