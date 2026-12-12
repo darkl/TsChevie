@@ -56,8 +56,12 @@ the formula, and distinguish an absent scalar stratum from a valid torus miss.
 They run through the packed browser entry points and fast Vitest suite.
 Field-condition acceptance also checks the scalar-order-three PGL₃/PGU₃
 congruences, using the count's typed `divisibilitySign` before q is selected.
-Committed Green fixtures pin the Sp₄ odd/characteristic-two coefficients;
-tests distinguish those branches, absent families, torus misses and theta cancellation.
+Committed Green fixtures pin the Sp₄ odd/characteristic-two coefficients.
+The packed browser checks inspect their typed characteristic guards, compare the exact
+coefficients, and reject specialization in the wrong characteristic. A nonempty
+PGL₂ sum has value two for trivial theta and cancels for the exponent-one
+character while the class remains available. Together with the absent-family
+and torus-miss cases, these checks keep all four outcomes distinct.
 The TypeScript torus/character acceptance checks select GL₆ and GL₉ cyclic
 tori, compare exact residue moduli and Green coefficients, and inspect
 Frobenius and norm nodes. They run in Vitest and the installed symbolic
