@@ -6,7 +6,7 @@ import {
   type TorusCharacterExpression,
 } from './TorusCharacterCharts.js';
 
-/** One formal residue parameter for a cyclic factor of a full GL, U or split Sp torus. */
+/** One formal residue parameter for a cyclic factor of a full GL, U, split Sp or odd SO torus. */
 export interface CyclicTorusCharacterParameter {
   /** Caller-selected identifier for the eventual integral character exponent. */
   readonly name: string;
@@ -48,11 +48,12 @@ function cyclicModulus(weight: readonly number[], F: Matrix): LaurentPolynomial 
 }
 
 /**
- * Label independent character residues of a q-free full GL, U or split Sp expression.
+ * Label independent character residues of a q-free full GL, U, split Sp or odd SO expression.
  * The signed return is computed from the original torus lattice and ordered character
  * weights. GL cycles have modulus q^d−1. In U, even cycles have q^d−1 and odd
  * cycles have q^d+1, including their norm-one coordinate constraint.
- * In Sp, positive signed cycles have q^d−1 and negative cycles have q^d+1.
+ * In Sp and odd SO, positive signed cycles have q^d−1 and negative cycles have q^d+1.
+ * Odd SO uses its certified primitive vector-weight lattice; the class formula retains its characteristic conditions.
  * Their theta arguments retain ordinary Frobenius and reciprocal phases separately.
  * Names default to k1, k2, ... in theta-argument order and start with an ASCII
  * letter followed by letters, digits or underscores.

@@ -65,7 +65,7 @@ export interface TorusCharacterPresentation {
   /** Rows follow theta-argument coordinates; columns follow presentation-generator indices. */
   readonly argumentWeights: Matrix;
   /**
-   * Index of the shared GSp multiplier in generators; absent for GL, U and Sp.
+   * Index of the shared GSp multiplier in generators; absent for GL, U, Sp and odd SO.
    * Theta-argument coordinates are given separately by argumentWeights rows.
    */
   readonly similitudeCoordinate?: number;
@@ -128,7 +128,7 @@ function specializePresentation(
 }
 
 /**
- * Present the characters of a GL, U or split Sp/GSp rational torus without choosing q.
+ * Present the characters of a GL, U, split Sp/GSp or odd SO rational torus without choosing q.
  * Relations are rows of qA−I in a certified primitive defining-weight basis;
  * generator indices differ from theta-coordinate indices when Frobenius cycles have length >1.
  * The original theta argument trees and class-existence conditions remain on expression.

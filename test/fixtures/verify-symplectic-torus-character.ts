@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import type { CyclicTorusCharacterParameter, EigenvalueExpression } from '../../src/index.js';
+import { assertCyclicCharacterParameters } from './TorusCharacterAssertions.ts';
+import type { EigenvalueExpression } from '../../src/index.js';
 
 type PublicAPI = Pick<
   typeof import('../../src/index.js'),
@@ -14,20 +15,6 @@ type PublicAPI = Pick<
 
 function inverse(value: EigenvalueExpression): EigenvalueExpression {
   return { kind: 'power', exponent: -1, value };
-}
-
-function assertParameters(
-  parameters: readonly CyclicTorusCharacterParameter[],
-  coefficients: readonly (readonly bigint[])[],
-): void {
-  assert.equal(parameters.length, coefficients.length);
-  assert(Object.isFrozen(parameters));
-  for (const [coordinate, parameter] of parameters.entries()) {
-    assert(Object.isFrozen(parameter));
-    assert.equal(parameter.coordinate, coordinate);
-    assert.equal(parameter.modulus.valuation, 0);
-    assert.deepEqual(parameter.modulus.coefficients, coefficients[coordinate]);
-  }
 }
 
 function mixedFormula(api: PublicAPI, swapped: boolean) {
@@ -69,7 +56,7 @@ export function verifyMixedSymplecticCharacterParameters(api: PublicAPI, swapped
     negativeCoordinate = 0;
   }
   const parameters = api.cyclicTorusCharacterParameters(formula, ['r', 's']);
-  assertParameters(parameters, coefficients);
+  assertCyclicCharacterParameters(parameters, coefficients);
   assert.deepEqual(
     parameters.map(({ name }) => name),
     ['r', 's'],
@@ -124,7 +111,7 @@ export function verifySymplecticCharacterBoundaries(api: PublicAPI): void {
       },
     ],
   });
-  assertParameters(api.cyclicTorusCharacterParameters(formula), [
+  assertCyclicCharacterParameters(api.cyclicTorusCharacterParameters(formula), [
     [-1n, 0n, 1n],
     [1n, 0n, 1n],
   ]);
@@ -151,7 +138,9 @@ export function verifySymplecticCharacterBoundaries(api: PublicAPI): void {
       stratum: 'regular-cycles',
       cycles: [{ length: 1, sign, element }],
     });
-    assertParameters(api.cyclicTorusCharacterParameters(line), [[-BigInt(sign), 1n]]);
+    assertCyclicCharacterParameters(api.cyclicTorusCharacterParameters(line), [
+      [-BigInt(sign), 1n],
+    ]);
   }
 }
 
