@@ -36,7 +36,7 @@ function monomial(expression: EigenvalueExpression): string {
   return JSON.stringify([sign, [...powers].filter(([, p]) => p !== 0).sort()]);
 }
 
-function argumentsKey(argument: readonly EigenvalueExpression[]): string {
+export function formalArgumentsKey(argument: readonly EigenvalueExpression[]): string {
   return argument.map(monomial).join('|');
 }
 
@@ -76,15 +76,15 @@ export function verifyProjectiveMixedFormula(api: FixtureAPI): void {
   assert.equal(f.terms.length, 2);
   const observed = new Map(
     f.terms.map((term) => [
-      argumentsKey(term.theta.argument),
+      formalArgumentsKey(term.theta.argument),
       canonicalPolynomial(term.coefficient),
     ]),
   );
-  assert.deepEqual(observed.get(argumentsKey([one, quotient(a, b), one])), [
+  assert.deepEqual(observed.get(formalArgumentsKey([one, quotient(a, b), one])), [
     [0, '1', '0'],
     [1, '1', '0'],
   ]);
-  assert.deepEqual(observed.get(argumentsKey([one, quotient(b, a), one])), [
+  assert.deepEqual(observed.get(formalArgumentsKey([one, quotient(b, a), one])), [
     [0, '1', '0'],
     [1, '-1', '0'],
   ]);
@@ -167,12 +167,14 @@ export function verifyProjectiveReturnFormula(api: FixtureAPI): void {
         const blocks = [left, right];
         blocks.splice(slot, 0, [a, a]);
         const point = blocks.flat();
-        expected.add(argumentsKey(point.slice(0, -1).map((x, i) => quotient(x, point[i + 1]))));
+        expected.add(
+          formalArgumentsKey(point.slice(0, -1).map((x, i) => quotient(x, point[i + 1]))),
+        );
       }
     }
   }
   assert.equal(f.terms.length, 12);
-  assert.deepEqual(new Set(f.terms.map((t) => argumentsKey(t.theta.argument))), expected);
+  assert.deepEqual(new Set(f.terms.map((t) => formalArgumentsKey(t.theta.argument))), expected);
   for (const term of f.terms) {
     assert.deepEqual(canonicalPolynomial(term.coefficient), [
       [0, '1', '0'],
