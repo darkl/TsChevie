@@ -56,7 +56,7 @@ export interface ProjectiveScalarStabilizer {
   readonly frobeniusPower: number;
   /** Phases of the geometric scalar subgroup, in consecutive generator powers. */
   readonly scalars: readonly Rational[];
-  /** Phases of the base-field subgroup, in consecutive generator powers. */
+  /** Phases of the rational scalar subgroup for the selected Frobenius, in consecutive generator powers. */
   readonly rationalScalars: readonly Rational[];
   /** Multiplication by exp(2πi/geometricOrder) on the ordered distinct lifted eigenvalues. */
   readonly generatorPermutation: readonly number[];

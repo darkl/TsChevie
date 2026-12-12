@@ -5,6 +5,8 @@ import {
   verifySpecialUnitaryMarks,
 } from '../../test/fixtures/verify-special-unitary-class-types.ts';
 import {
+  ProjectiveUnitaryClassCatalog,
+  projectiveUnitaryClassTypes,
   SpecialUnitaryClassCatalog,
   SpecialUnitaryJordanCatalog,
   specialUnitaryClassTypes,
@@ -32,6 +34,15 @@ import {
   verifyUnitaryMiss,
 } from '../../test/fixtures/verify-unitary-expressions.ts';
 
+import {
+  verifyProjectiveUnitaryLabels,
+  verifyProjectiveUnitaryScalars,
+} from '../../test/fixtures/verify-projective-unitary-class-types.ts';
+
+assert.equal(api.ProjectiveUnitaryClassCatalog, ProjectiveUnitaryClassCatalog);
+assert.equal(api.projectiveUnitaryClassTypes, projectiveUnitaryClassTypes);
+verifyProjectiveUnitaryLabels(api);
+verifyProjectiveUnitaryScalars(api);
 assert.equal(api.UnitaryClassCatalog, UnitaryClassCatalog);
 assert.equal(api.unitaryClassTypes, unitaryClassTypes);
 assert.equal(api.SpecialUnitaryClassCatalog, SpecialUnitaryClassCatalog);
@@ -51,4 +62,4 @@ verifyEvenUnitaryReturn(api);
 verifyOddUnitaryReturn(api);
 verifyUnitaryMixedAllocation(api);
 verifyUnitaryMiss(api);
-console.log('Installed U and SU class counts, determinant constraints and torus formulas passed');
+console.log('Installed U, SU and PGU class records and supported torus formulas passed');

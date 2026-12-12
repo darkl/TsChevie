@@ -24,6 +24,14 @@ export function verifyProjectiveUnitaryLabels(api: FixtureAPI): void {
     [1, '-3', '0'],
     [2, '3', '0'],
   ]);
+  assert.deepEqual(
+    split.classMultiplicity.terms.map((t) => [t.order, canonicalPolynomial(t.polynomial)]),
+    [[3, [[0, '1', '0']]]],
+  );
+  assert.deepEqual(
+    cubic.classMultiplicity.terms.map((t) => [t.order, canonicalPolynomial(t.polynomial)]),
+    [[3, [[0, '2', '0']]]],
+  );
   assert.equal(split.classMultiplicity.evaluate(2).toBigInt(), 1n);
   assert.equal(cubic.classMultiplicity.evaluate(2).toBigInt(), 2n);
   const a = split.rationalRepresentative({

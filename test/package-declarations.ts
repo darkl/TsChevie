@@ -2,6 +2,11 @@ import { Coxeter, rootdatum, Rational, type Matrix } from 'tschevie';
 import { cartanmat } from 'tschevie/coxeter';
 import { RootDatum, type RootDatumCoset } from 'tschevie/rootdata';
 import {
+  ProjectiveUnitaryClassCatalog,
+  projectiveUnitaryClassTypes,
+  type ProjectiveUnitaryClassInfo,
+  type ProjectiveUnitaryParameter,
+  type ProjectiveUnitaryRepresentative,
   ProjectiveLinearClassCatalog,
   type ProjectiveDeligneLusztigExpression,
   type ProjectiveLinearExpression,
@@ -31,6 +36,27 @@ import {
   type CyclotomicNumericValueTable,
   type CyclotomicSymbolicValueTable,
 } from 'tschevie/unipotent';
+
+const projectiveUnitary: ProjectiveUnitaryClassCatalog = projectiveUnitaryClassTypes(
+  rootdatum('psu', 3),
+);
+const pguInfo: ProjectiveUnitaryClassInfo = projectiveUnitary.classInfo({
+  primary: [{ degree: 3, partition: [1] }],
+  scalarOrder: 3,
+});
+const pguParameter: ProjectiveUnitaryParameter = pguInfo.parameter;
+const pguPoint: ProjectiveUnitaryRepresentative = pguInfo.rationalRepresentative({
+  fieldSize: 2,
+  eigenvalues: { x1: new Rational(1, 9) },
+});
+const pguOrder: bigint = pguPoint.centralizerOrder;
+const pguKey: string = pguPoint.rationalKey;
+// @ts-expect-error The regular PGU catalog does not expose a formula provider.
+projectiveUnitary.expression([]);
+// @ts-expect-error Unitary primary marks remain immutable.
+pguParameter.primary[0].partition.push(2);
+// @ts-expect-error A unitary projective parameter has a distinct family identity.
+const wrongProjectiveKind: ProjectiveLinearParameter = pguParameter;
 
 const projectiveCatalog: ProjectiveLinearClassCatalog = projectiveLinearClassTypes(
   rootdatum('pgl', 3),

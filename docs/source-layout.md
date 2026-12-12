@@ -402,6 +402,10 @@ validation, matching and specialization by responsibility.
   `signed-cycles/ProjectiveCycles.ts` projects shared GL matches into the
   original adjoint lattice, adding Green contributions at equal projected
   arguments and retaining the coupled torus equations.
+  `ProjectiveUnitaryCatalog.ts` supplies regular PGU records and their full
+  unitary transport. It shares signed scalar counts, rational-key normalization,
+  projective point conversion and the unitary primary marks with the existing
+  catalogs; `ProjectiveUnitaryTypes.ts` keeps its distinct parameter identity.
 - `PrimaryProfiles.ts` streams signed degrees and Jordan partitions. Its
   partition ordering also fixes the primary order in GL and U.
   `TraceOrbits.ts` assigns eigenvalue names, forms the keys x + μ/x and

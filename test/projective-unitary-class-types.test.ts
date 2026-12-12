@@ -67,6 +67,28 @@ it('has exact q-symbolic totals without visiting profiles or constructing value 
     [3, [[0, '2', '0']]],
   ]);
   expect([2, 3, 4, 5].map((q) => catalog.classCount(q))).toEqual([3n, 5n, 11n, 21n]);
+  const four = api.projectiveUnitaryClassTypes(api.rootdatum('psu', 4));
+  expect(
+    four.classCountFormula.terms.map((t) => [t.order, canonicalPolynomial(t.polynomial)]),
+  ).toEqual([
+    [
+      1,
+      [
+        [0, '1', '0'],
+        [1, '-1', '0'],
+        [2, '-1', '0'],
+        [3, '1', '0'],
+      ],
+    ],
+    [
+      2,
+      [
+        [0, '-1', '0'],
+        [1, '1', '0'],
+      ],
+    ],
+    [4, [[0, '2', '0']]],
+  ]);
   const profiles = vi.spyOn(linear, 'linearPrimaryProfiles');
   try {
     expect(api.projectiveUnitaryClassTypes(api.rootdatum('psu', 9)).classCount(3) > 0n).toBe(true);

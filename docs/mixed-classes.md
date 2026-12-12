@@ -467,6 +467,77 @@ factor of the [GL class generating product](https://arxiv.org/pdf/0902.2238#page
 Its fixed-class count is k(GL\_(n/r)(q)); Burnside then takes the common scalar
 quotient.
 
+## Regular projective unitary families
+
+Use `projectiveUnitaryClassTypes(rootdatum('psu', n))` for regular
+semisimple classes in PGUₙ(q). The native `psu` name follows the adjoint
+unitary root datum: its **full fixed-point group is PGU**. The image of
+SUₙ(q) has index gcd(n,q+1) in that finite group.
+
+A primary degree is an exact orbit length under x ↦ x^(−q).
+The common scalar quotient is the norm-one group of order q+1.
+Every profile retains its exact rational scalar stabilizer, while an
+individual marking also records the full geometric cyclic stabilizer.
+
+```js
+import { Rational, rootdatum, projectiveUnitaryClassTypes } from 'tschevie';
+
+const catalog = projectiveUnitaryClassTypes(rootdatum('psu', 3));
+const family = catalog.classInfo({
+  primary: [{ degree: 3, partition: [1] }],
+  scalarOrder: 3,
+});
+const marked = family.rationalRepresentative({
+  fieldSize: 2,
+  eigenvalues: { x1: new Rational(1, 9) },
+});
+console.log(
+  catalog.classCount(2).toString(),
+  family.classMultiplicity.evaluate(2).toString(),
+  marked.centralizerOrder.toString(),
+);
+console.log(marked.scalarStabilizer.frobeniusPower);
+console.log(
+  marked.element.pow(2).pullback(catalog.coset.F).act(marked.frobeniusWord).equals(marked.element),
+);
+```
+
+```text
+3 2 9
+1
+true
+```
+
+The other cubic mark x1 = 2/9 gives a distinct rational label.
+Together with the three degree-one primaries at 1, ζ₃, ζ₃², these
+are the three regular classes over F₂, with full centralizer orders
+9, 9 and 27. Their rational keys retain the distinct norm-one scalar
+orbits of unitary lifts.
+
+- `classTypes` and `classInfo(profile)` expose symbolic families.
+  `classExists(q)` tests their scalar stratum; `specialize(q)` streams
+  positive multiplicities and exact individual class sizes.
+- `parameter` retains inverse-Frobenius orbits with their containing
+  fields and odd-degree norm constraints, using the [full-unitary conventions](#full-unitary-jordan-families).
+- `representative(options)` gives the geometric point.
+  `rationalRepresentative(options)` also gives its rational key, scalar
+  components and the embedded connected-centralizer torus with full wF.
+- `scalarStabilizer(options)` gives cyclic order h, generator permutation,
+  Frobenius power −q modulo h and rational order gcd(h,q+1).
+
+For a unitary lift with torus centralizer T, the full centralizer order is
+`scalarOrder * |T| / (q+1)`. A degree-d primary contributes q^d−(−1)^d
+to |T|. The geometric C₄ spectrum of fourth roots of unity illustrates
+descent: at q=3 all four scalar components are rational, while at q=5
+Frobenius inverts C₄ and leaves a rational C₂.
+
+The rank-general counter uses fixed points of inverse Frobenius and the
+same scalar-cycle inversion as split PGL. A scalar of order r fixes
+squarefree characteristic polynomials g(x^r). Burnside's lemma therefore
+uses the regular Uₙ(q) counts of
+[Fulman–Guralnick, Theorem 3.2](https://arxiv.org/pdf/1209.3345#page=5)
+and divides by q+1. The total stays lazy and independent of profile enumeration.
+
 ## Regular special unitary families
 
 Use `specialUnitaryClassTypes(rootdatum('su', n))` for regular semisimple
