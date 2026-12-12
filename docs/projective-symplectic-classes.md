@@ -317,7 +317,7 @@ console.log(formula.specialize({ fieldSize: 3, eigenvalues: { mu: 0, rho: 0 } })
 
 ```text
 true false
-3 {"valuation":0,"coefficients":["2","8","6"]}
+3 {"coefficients":["2","8","6"],"valuation":0}
 true
 240
 ```
