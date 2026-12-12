@@ -3,8 +3,9 @@ import { q, ZERO } from '../../../../algebra/LaurentPolynomial.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import { RationalLaurentPolynomial as Polynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import { finiteField } from '../../../FiniteField.js';
-import { mobius, primaryMultiplicity } from '../PrimaryCounting.js';
-import type { TraceOrbitCapacity } from '../TraceOrbits.js';
+import { mobius } from '../PrimaryCounting.js';
+import type { DecoratedTraceOrbit, TraceOrbitCapacity } from '../TraceOrbits.js';
+import { invariantSubsets } from './ScalarOrbitCounts.js';
 import type { MultiplierSquareClass } from '../SymplecticClassTypes.js';
 import type {
   ProjectiveSymplecticCount,
@@ -24,10 +25,6 @@ function multiply(a: Polynomial, b: Polynomial): Polynomial {
 
 function scale(a: Polynomial, n: number, d: number = 1): Polynomial {
   return new Polynomial(a.numerator.mul(n), a.denominator * BigInt(d));
-}
-
-function choose(pool: Polynomial, k: number): Polynomial {
-  return primaryMultiplicity([{ count: pool, decorations: Array<string>(k).fill('1') }]);
 }
 
 /** Compatible field size for an ordinary or characteristic-two projective catalog. */
@@ -107,18 +104,30 @@ function fixedSelection(
   pools: readonly TraceOrbitCapacity[],
   branch: MultiplierSquareClass,
   residue: 1 | 3,
+  primary?: readonly DecoratedTraceOrbit[],
 ): Polynomial {
   let total = new Polynomial(1);
   for (const pool of pools) {
     const fixed = fixedTracePool(pool.degree, pool.sign, branch, residue);
     const paired = scale(add(pool.available, scale(fixed, -1)), 1, 2);
-    let sum = new Polynomial(0);
-    for (let singles = pool.required % 2; singles <= pool.required; singles += 2) {
-      sum = add(
-        sum,
-        multiply(choose(fixed, singles), choose(paired, (pool.required - singles) / 2)),
-      );
+    const colors = new Map<string, number>();
+    if (primary === undefined) {
+      colors.set('1', pool.required);
+    } else {
+      for (const block of primary) {
+        if (block.degree === pool.degree && block.sign === pool.sign) {
+          const key = block.partition.join(',');
+          colors.set(key, (colors.get(key) ?? 0) + 1);
+        }
+      }
     }
+    const sum = invariantSubsets(
+      [
+        [1, fixed],
+        [2, paired],
+      ],
+      [...colors.values()],
+    );
     total = multiply(total, sum);
   }
   return total;
@@ -131,6 +140,10 @@ export function projectiveSymplecticMultiplicity(
   branch: MultiplierSquareClass,
   order: 1 | 2,
   characteristic: 0 | 2,
+  decoration?: {
+    readonly primary: readonly DecoratedTraceOrbit[];
+    readonly selfDualFixed: boolean;
+  },
 ): ProjectiveSymplecticCount {
   if (characteristic === 2) {
     return projectiveSymplecticCount(2, [{ modulus: 1, residue: 0, polynomial: total }]);
@@ -138,7 +151,14 @@ export function projectiveSymplecticMultiplicity(
   return projectiveSymplecticCount(
     0,
     ([1, 3] as const).map((residue) => {
-      const fixed = fixedSelection(pools, branch, residue);
+      if (decoration !== undefined && !decoration.selfDualFixed) {
+        let polynomial = new Polynomial(0);
+        if (order === 1) {
+          polynomial = total;
+        }
+        return { modulus: 4 as const, residue, polynomial };
+      }
+      const fixed = fixedSelection(pools, branch, residue, decoration?.primary);
       let polynomial = fixed;
       if (order === 1) {
         polynomial = scale(add(total, scale(fixed, -1)), 1, 2);

@@ -112,7 +112,7 @@ function* cycleSelections(
  * product_l (1+sum_color u_color^l)^c_l. Different partitions compete
  * for the same distinct irreducible cycles, so colors are allocated jointly.
  */
-function invariantSubsets(
+export function invariantSubsets(
   cycles: readonly (readonly [length: number, count: Polynomial])[],
   required: readonly number[],
 ): Polynomial {

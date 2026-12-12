@@ -319,6 +319,14 @@ export {
   ProjectiveSymplecticClassCatalog,
   projectiveSymplecticClassTypes,
 } from './class-functions/catalogs/projective/ProjectiveSymplecticCatalog.js';
+export { ProjectiveSymplecticJordanCatalog } from './class-functions/catalogs/projective/ProjectiveSymplecticJordanCatalog.js';
+export type {
+  ProjectiveSymplecticJordanCatalogOptions,
+  ProjectiveSymplecticJordanProfile,
+  ProjectiveSymplecticJordanInfo,
+  NumericProjectiveSymplecticJordanInfo,
+  ProjectiveSymplecticJordanScalarAction,
+} from './class-functions/catalogs/projective/ProjectiveSymplecticJordanTypes.js';
 export type {
   ProjectiveSymplecticClassProfile,
   ProjectiveSymplecticCountBranch,

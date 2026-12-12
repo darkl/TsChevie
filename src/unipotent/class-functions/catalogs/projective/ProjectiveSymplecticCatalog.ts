@@ -1,16 +1,15 @@
-import { q, ONE, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
+import { q, ONE } from '../../../../algebra/LaurentPolynomial.js';
 import { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
-import type { Matrix } from '../../../../algebra/Matrix.js';
-import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
-import { SymplecticClassCatalog } from '../SymplecticClassCatalog.js';
 import type { MultiplierSquareClass, SymplecticClassInfo } from '../SymplecticClassTypes.js';
 import { primaryProfiles, normalizedPrimary } from '../PrimaryProfiles.js';
 import { traceOrbitMultiplicity } from '../TraceOrbits.js';
 import { traceOrbitCount } from '../TraceOrbitCounts.js';
 import { realizableProfiles, totalMultiplicity } from '../PrimaryCounting.js';
-import { projectiveSymplecticFrame } from './ProjectiveSymplecticFrame.js';
+import { ProjectiveSymplecticDomain } from './ProjectiveSymplecticDomain.js';
+import { ProjectiveSymplecticJordanCatalog } from './ProjectiveSymplecticJordanCatalog.js';
+import type { ProjectiveSymplecticJordanCatalogOptions } from './ProjectiveSymplecticJordanTypes.js';
 import {
   projectiveSymplecticField,
   projectiveSymplecticMultiplicity,
@@ -35,19 +34,7 @@ import type {
  * the rational component group and full centralizer. Characteristic two has
  * one multiplier class and no residual negation.
  */
-export class ProjectiveSymplecticClassCatalog {
-  readonly group: RootDatum;
-  readonly coset: RootDatumCoset;
-  readonly rank: number;
-  readonly characteristic: 0 | 2;
-  /** Original X characters in ordered natural covering weights and the shared multiplier. */
-  readonly coveringWeights: Matrix;
-  /** Standard GSp datum used solely for the explicitly named lift metadata. */
-  readonly coveringGroup: RootDatum;
-  /** Order of the full rational adjoint group, equal to the Sp order, not its central image order. */
-  readonly groupOrder: LaurentPolynomial;
-  readonly #frame: ReturnType<typeof projectiveSymplecticFrame>;
-  readonly #lifts = new Map<MultiplierSquareClass, SymplecticClassCatalog>();
+export class ProjectiveSymplecticClassCatalog extends ProjectiveSymplecticDomain {
   #count?: ProjectiveSymplecticCount;
 
   /**
@@ -56,36 +43,8 @@ export class ProjectiveSymplecticClassCatalog {
    * @throws RangeError for another isogeny, nonidentity Frobenius or characteristic other than 0/2.
    */
   constructor(input: RootDatum | RootDatumCoset, options: ProjectiveSymplecticCatalogOptions = {}) {
-    const frame = projectiveSymplecticFrame(input);
-    const characteristic = options.characteristic ?? 0;
-    if (characteristic !== 0 && characteristic !== 2) {
-      throw new RangeError('Choose characteristic 0 (odd) or 2');
-    }
-    this.#frame = frame;
-    this.group = frame.group;
-    this.coset = frame.coset;
-    this.rank = frame.group.rank;
-    this.characteristic = characteristic;
-    this.coveringWeights = frame.coveringWeights;
-    this.coveringGroup = rootdatum('csp', 2 * this.rank);
-    let order = q.pow(this.rank * this.rank);
-    for (let i = 1; i <= this.rank; i++) {
-      order = order.mul(q.pow(2 * i).sub(1));
-    }
-    this.groupOrder = order;
+    super(input, options);
     Object.freeze(this);
-  }
-
-  #lift(branch: MultiplierSquareClass): SymplecticClassCatalog {
-    let catalog = this.#lifts.get(branch);
-    if (catalog === undefined) {
-      catalog = new SymplecticClassCatalog(this.coveringGroup, {
-        characteristic: this.characteristic,
-        multiplierSquareClass: branch,
-      });
-      this.#lifts.set(branch, catalog);
-    }
-    return catalog;
   }
 
   /** Reiterable regular profiles and rational scalar strata; no Green or ICC data is constructed. */
@@ -167,7 +126,7 @@ export class ProjectiveSymplecticClassCatalog {
       scalarOrder,
       this.characteristic,
     );
-    const cover = this.#lift(branch);
+    const cover = this.liftCatalog(branch);
     let lift: SymplecticClassInfo | undefined;
     let connected = ONE;
     for (const p of primary) {
@@ -206,7 +165,7 @@ export class ProjectiveSymplecticClassCatalog {
       rationalRepresentative: (
         options: ProjectiveSymplecticSpecialization,
       ): ProjectiveSymplecticRepresentative => {
-        representative ??= projectiveSymplecticRepresentativeFactory(this.#frame, this.coset, info);
+        representative ??= projectiveSymplecticRepresentativeFactory(this.frame, this.coset, info);
         return representative(options);
       },
     });
@@ -269,7 +228,28 @@ export class ProjectiveSymplecticClassCatalog {
  */
 export function projectiveSymplecticClassTypes(
   input: RootDatum | RootDatumCoset,
-  options: ProjectiveSymplecticCatalogOptions = {},
-): ProjectiveSymplecticClassCatalog {
+  options: ProjectiveSymplecticJordanCatalogOptions,
+): ProjectiveSymplecticJordanCatalog;
+/** Construct the regular catalog with its original profile and representative types. */
+export function projectiveSymplecticClassTypes(
+  input: RootDatum | RootDatumCoset,
+  options?: ProjectiveSymplecticCatalogOptions & { readonly scope?: 'regular' },
+): ProjectiveSymplecticClassCatalog;
+/** Select regular or all Jordan families; omitting scope preserves the regular default. */
+export function projectiveSymplecticClassTypes(
+  input: RootDatum | RootDatumCoset,
+  options: ProjectiveSymplecticCatalogOptions & { readonly scope?: 'regular' | 'all' },
+): ProjectiveSymplecticClassCatalog | ProjectiveSymplecticJordanCatalog;
+/** Construct the requested adjoint symplectic class scope. */
+export function projectiveSymplecticClassTypes(
+  input: RootDatum | RootDatumCoset,
+  options: ProjectiveSymplecticCatalogOptions & { readonly scope?: 'regular' | 'all' } = {},
+): ProjectiveSymplecticClassCatalog | ProjectiveSymplecticJordanCatalog {
+  if (options.scope === 'all') {
+    return new ProjectiveSymplecticJordanCatalog(input, { ...options, scope: 'all' });
+  }
+  if (options.scope !== undefined && options.scope !== 'regular') {
+    throw new RangeError('Choose regular or all projective symplectic classes');
+  }
   return new ProjectiveSymplecticClassCatalog(input, options);
 }
