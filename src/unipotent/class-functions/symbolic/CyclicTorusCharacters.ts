@@ -1,13 +1,10 @@
 import { q, type LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
 import { multiply, type Matrix } from '../../../algebra/Matrix.js';
-import type { UnitaryJordanParameter } from '../catalogs/UnitaryClassCatalog.js';
-import type { DeligneLusztigExpression } from './DeligneLusztigExpression.js';
-import type {
-  ConstrainedDeligneLusztigExpression,
-  ConstrainedParameter,
-  SymplecticExpressionParameter,
-} from './ConstrainedExpressionTypes.js';
-import { signedCycleFrame } from './signed-cycles/SignedCycleFrame.js';
+import {
+  characterParameterNames,
+  torusCharacterChart,
+  type TorusCharacterExpression,
+} from './TorusCharacterCharts.js';
 
 /** One formal residue parameter for a cyclic factor of a full GL, U or split Sp torus. */
 export interface CyclicTorusCharacterParameter {
@@ -19,33 +16,13 @@ export interface CyclicTorusCharacterParameter {
   readonly modulus: LaurentPolynomial;
 }
 
-type ConstrainedChart = ConstrainedDeligneLusztigExpression<ConstrainedParameter>;
-type CoordinateProvider = (expression: ConstrainedChart) => Matrix;
-
-/** Chart providers certify independence before the shared signed-return calculation. */
-const coordinateProviders: Partial<Record<ConstrainedParameter['kind'], CoordinateProvider>> = {
-  unitary: (expression) => expression.coordinateWeights,
-  symplectic: (expression) => {
-    const frame = signedCycleFrame(expression.group, expression.coset, 'C');
-    if (frame.similitude) {
-      throw new RangeError('Similitude character charts require a coupled lattice presentation');
-    }
-    return expression.coordinateWeights;
-  },
-};
-
 /** Adapt the existing ordered charts while rejecting determinant and central-quotient couplings. */
-function coordinateWeights(expression: DeligneLusztigExpression | ConstrainedChart): Matrix {
-  if ('torusCycles' in expression) {
-    return expression.torusCycles.map((cycle) => expression.naturalWeights[cycle[0]]);
+function coordinateWeights(expression: TorusCharacterExpression): Matrix {
+  const chart = torusCharacterChart(expression);
+  if (chart.similitudeCoordinate !== undefined) {
+    throw new RangeError('Similitude character charts require a coupled lattice presentation');
   }
-  const provider = coordinateProviders[expression.parameter.kind];
-  if (provider === undefined) {
-    throw new RangeError(
-      'Independent cyclic character parameters require a full GL or U expression or certified split Sp chart',
-    );
-  }
-  return provider(expression);
+  return chart.coordinates;
 }
 
 /**
@@ -103,33 +80,14 @@ function cyclicModulus(weight: readonly number[], F: Matrix): LaurentPolynomial 
  * cyclicTorusCharacterParameters(f)[0].modulus.coefficient(0); // 1n
  */
 export function cyclicTorusCharacterParameters(
-  expression:
-    | DeligneLusztigExpression
-    | ConstrainedDeligneLusztigExpression<UnitaryJordanParameter | SymplecticExpressionParameter>,
+  expression: TorusCharacterExpression,
   names?: readonly string[],
 ): readonly CyclicTorusCharacterParameter[] {
   const weights = coordinateWeights(expression);
-  let labels: readonly string[];
-  if (names === undefined) {
-    labels = weights.map((_, i) => 'k' + (i + 1));
-  } else {
-    labels = names;
-  }
-  if (labels.length !== weights.length) {
-    throw new RangeError('A cyclic torus character needs one name per coordinate');
-  }
-
-  const used = new Set<string>();
+  const labels = characterParameterNames(weights.length, names);
   return Object.freeze(
     weights.map((weight, coordinate) => {
       const name = labels[coordinate];
-      if (typeof name !== 'string' || !/^[A-Za-z][A-Za-z0-9_]*$/.test(name)) {
-        throw new RangeError('A character parameter name must be an identifier');
-      }
-      if (used.has(name)) {
-        throw new RangeError('Character parameter names must be distinct');
-      }
-      used.add(name);
       return Object.freeze({
         name,
         coordinate,

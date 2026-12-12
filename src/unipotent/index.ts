@@ -249,6 +249,13 @@ export {
 } from './class-functions/symbolic/DeligneLusztigExpression.js';
 export { cyclicTorusCharacterParameters } from './class-functions/symbolic/CyclicTorusCharacters.js';
 export type { CyclicTorusCharacterParameter } from './class-functions/symbolic/CyclicTorusCharacters.js';
+export { torusCharacterPresentation } from './class-functions/symbolic/TorusCharacterPresentation.js';
+export type {
+  TorusCharacterGenerator,
+  TorusCharacterPresentation,
+  FiniteTorusCharacterPresentation,
+} from './class-functions/symbolic/TorusCharacterPresentation.js';
+export type { TorusCharacterExpression } from './class-functions/symbolic/TorusCharacterCharts.js';
 export type {
   GeneralLinearEigenvalueType,
   EigenvalueExpression,

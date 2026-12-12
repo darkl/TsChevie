@@ -1,0 +1,179 @@
+import { smithNormalForm } from '../../../algebra/IntegerLattice.js';
+import { q, type LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
+import {
+  bigMultiply,
+  freezeMatrix,
+  integerInverse,
+  multiply,
+  toBig,
+  type Matrix,
+} from '../../../algebra/Matrix.js';
+import { integer } from '../../../algebra/Rational.js';
+import type { RootDatumSubcoset } from '../../../rootdata/RootDatumSubcoset.js';
+import { finiteField } from '../../FiniteField.js';
+import {
+  characterParameterNames,
+  torusCharacterChart,
+  type TorusCharacterExpression,
+} from './TorusCharacterCharts.js';
+
+/** One formal exponent on a primitive defining weight, before imposing the torus relations. */
+export interface TorusCharacterGenerator {
+  /** Distinct caller-supplied identifier, defaulting to k1, k2, ... . */
+  readonly name: string;
+  /** Zero-based position in the presentation's character-exponent tuple. */
+  readonly index: number;
+  /** Integral character row in the caller's original ambient X basis. */
+  readonly weight: readonly number[];
+}
+
+/** Exact finite character group of a specialized symbolic torus presentation. */
+export interface FiniteTorusCharacterPresentation {
+  readonly fieldSize: bigint;
+  /** Relation rows in the unchanged presentation-generator order. */
+  readonly relations: readonly (readonly bigint[])[];
+  /** Positive Smith factors greater than one; a factor one is omitted. */
+  readonly invariantFactors: readonly bigint[];
+  /** Order of the character group, equal to the rational torus order. */
+  readonly order: bigint;
+  /**
+   * Lift an integral generator tuple to a character in the caller's ambient X lattice.
+   * Equivalent tuples differ by relation rows and evaluate equally on every rational torus point.
+   * @throws RangeError for a wrong length or nonintegral/unsafe numeric exponent.
+   */
+  ambientCharacter(exponents: readonly (number | bigint)[]): readonly bigint[];
+  /**
+   * Express the same finite character in the formula's ordered theta coordinates.
+   * Pass the result to formula.specialize({ character }); representatives need not be canonical.
+   * @throws RangeError for a wrong length or nonintegral/unsafe numeric exponent.
+   */
+  argumentExponents(exponents: readonly (number | bigint)[]): readonly bigint[];
+}
+
+/** A q-free presentation of X(T)/(qF−I)X(T), before choosing a field or character. */
+export interface TorusCharacterPresentation {
+  /** Original embedded rational torus, including its full ambient lattice action. */
+  readonly torus: RootDatumSubcoset;
+  /** One generator per defining-weight basis row, including the common GSp multiplier. */
+  readonly generators: readonly TorusCharacterGenerator[];
+  /** Exact relation rows qA−I, where A is torus.F in the generator basis. */
+  readonly relations: readonly (readonly LaurentPolynomial[])[];
+  /** Each theta argument's character weight, expressed in presentation generators. */
+  readonly argumentWeights: Matrix;
+  /** Index of the shared GSp multiplier generator; absent for GL, U and Sp. */
+  readonly similitudeCoordinate?: number;
+  /**
+   * Specialize the relations at a prime-power field size using exact integer Smith operations.
+   * Returns the finite quotient and its transport to the formula's existing theta chart.
+   * @throws RangeError for an invalid field size or a chart that does not generate the finite character group.
+   */
+  specialize(fieldSize: number | bigint): FiniteTorusCharacterPresentation;
+}
+
+function integralCharacter(exponents: readonly (number | bigint)[], size: number): bigint[] {
+  if (exponents.length !== size) {
+    throw new RangeError('A torus character needs one exponent per presentation generator');
+  }
+  return exponents.map(integer);
+}
+
+function specializePresentation(
+  generators: readonly TorusCharacterGenerator[],
+  relations: TorusCharacterPresentation['relations'],
+  argumentWeights: Matrix,
+  fieldSize: number | bigint,
+): FiniteTorusCharacterPresentation {
+  const field = finiteField(fieldSize, 0);
+  const matrix = Object.freeze(
+    relations.map((row) => Object.freeze(row.map((p) => p.evaluate(field.q).toBigInt()))),
+  );
+  const size = generators.length;
+  const smith = smithNormalForm(matrix, size);
+  if (smith.rank !== size) {
+    throw new RangeError('A finite torus character presentation must have full-rank relations');
+  }
+  const diagonal = Array.from({ length: size }, (_, i) => smith.diagonal[i][i]);
+  const weights = toBig(generators.map((generator) => generator.weight));
+
+  // Solve t = a*C + b*M integrally, with C the theta-coordinate weights and M=qA−I.
+  // In U*[C;M]*V=D, t*V=z*D and [a,b]=z*U. A unit Smith diagonal certifies
+  // that the existing chart represents every finite character, without enumerating characters.
+  const chart = smithNormalForm([...toBig(argumentWeights), ...matrix], size);
+  if (chart.rank !== size || diagonal.some((_, i) => chart.diagonal[i][i] !== 1n)) {
+    throw new RangeError('The expression chart does not generate every finite torus character');
+  }
+  return Object.freeze({
+    fieldSize: field.q,
+    relations: matrix,
+    invariantFactors: Object.freeze(diagonal.filter((d) => d > 1n)),
+    order: diagonal.reduce((product, d) => product * d, 1n),
+    ambientCharacter(exponents: readonly (number | bigint)[]): readonly bigint[] {
+      const row = integralCharacter(exponents, size);
+      return Object.freeze(bigMultiply([row], weights)[0]);
+    },
+    argumentExponents(exponents: readonly (number | bigint)[]): readonly bigint[] {
+      const row = integralCharacter(exponents, size);
+      const transformed = bigMultiply([row], chart.right)[0];
+      const padded = [...transformed, ...Array<bigint>(argumentWeights.length).fill(0n)];
+      return Object.freeze(bigMultiply([padded], chart.left)[0].slice(0, argumentWeights.length));
+    },
+  });
+}
+
+/**
+ * Present the characters of a GL, U or split Sp/GSp rational torus without choosing q.
+ * Relations are rows of qA−I in a certified primitive defining-weight basis;
+ * generator indices differ from theta-coordinate indices when Frobenius cycles have length >1.
+ * The original theta argument trees and class-existence conditions remain on expression.
+ *
+ * GSp retains its final multiplier weight m. A negative length-d cycle gives
+ * (q^d+1)x=q^d*m, equivalently (q^d+1)x=m modulo (q−1)m=0.
+ * Thus the Sp cycle residues and multiplier are generally coupled. Use specialize(q)
+ * and argumentExponents to transport a chosen generator tuple to the expression's chart.
+ * @throws RangeError for an unsupported chart or invalid/duplicate generator names.
+ * @example
+ * const f = deligneLusztigExpression(rootdatum('csp', 2), [0], {
+ *   kind: 'symplectic', stratum: 'regular-cycles',
+ *   multiplier: symbolicElement('mu', { fieldDegree: 1 }),
+ *   cycles: [{ length: 1, sign: -1, element: symbolicElement('a', {
+ *     fieldDegree: 2, norm: symbolicElement('mu', { fieldDegree: 1 }),
+ *   }) }],
+ * });
+ * torusCharacterPresentation(f, ['r', 'm']).specialize(3).invariantFactors; // [8n]
+ */
+export function torusCharacterPresentation(
+  expression: TorusCharacterExpression,
+  names?: readonly string[],
+): TorusCharacterPresentation {
+  const chart = torusCharacterChart(expression);
+  const labels = characterParameterNames(chart.frame.length, names);
+  const inverse = integerInverse(chart.frame);
+  const action = multiply(multiply(chart.frame, expression.torus.F), inverse);
+  const argumentWeights = freezeMatrix(multiply(chart.coordinates, inverse));
+  const relations = Object.freeze(
+    action.map((row, i) => Object.freeze(row.map((value, j) => q.mul(value).sub(Number(i === j))))),
+  );
+  const generators = Object.freeze(
+    chart.frame.map((weight, index) =>
+      Object.freeze({
+        name: labels[index],
+        index,
+        weight: Object.freeze([...weight]),
+      }),
+    ),
+  );
+  let multiplier: Pick<TorusCharacterPresentation, 'similitudeCoordinate'> = {};
+  if (chart.similitudeCoordinate !== undefined) {
+    multiplier = { similitudeCoordinate: chart.similitudeCoordinate };
+  }
+  return Object.freeze({
+    torus: expression.torus,
+    generators,
+    relations,
+    argumentWeights,
+    ...multiplier,
+    specialize(fieldSize: number | bigint): FiniteTorusCharacterPresentation {
+      return specializePresentation(generators, relations, argumentWeights, fieldSize);
+    },
+  });
+}

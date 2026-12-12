@@ -50,7 +50,7 @@ export function similitudeCharacterFormula(
       multiplier: mu,
       cycles: ['a', 'b'].map((name) => ({
         length: 1,
-        sign: -1,
+        sign: -1 as const,
         element: api.symbolicElement(name, {
           fieldDegree: 2,
           norm: mu,
@@ -172,8 +172,20 @@ export function verifyMixedSimilitudeCharacters(api: PublicAPI): void {
     argumentsBefore,
   );
   assert.equal(mixed.terms.length, 8);
-  assert.equal(mixed.terms[2].theta.argument[1].kind, 'frobenius');
-  assert.equal(mixed.terms[1].theta.argument[1].kind, 'product');
+  const a: EigenvalueExpression = { kind: 'eigenvalue', name: 'a', degree: 1 };
+  const b: EigenvalueExpression = { kind: 'eigenvalue', name: 'b', degree: 4 };
+  const mu: EigenvalueExpression = { kind: 'eigenvalue', name: 'mu', degree: 1 };
+  const qb: EigenvalueExpression = { kind: 'frobenius', value: b, power: 1 };
+  const reciprocal = (value: EigenvalueExpression): EigenvalueExpression => ({
+    kind: 'product',
+    factors: [mu, { kind: 'power', value, exponent: -1 }],
+  });
+  assert.deepEqual(
+    mixed.terms.map((term) => term.theta.argument),
+    [a, reciprocal(a)].flatMap((x) =>
+      [b, reciprocal(b), qb, reciprocal(qb)].map((y) => [x, y, mu]),
+    ),
+  );
   const double = api.torusCharacterPresentation(similitudeCharacterFormula(api, 'double'));
   assertRelations(double, [
     [-1, 0, 1],
@@ -220,6 +232,9 @@ export function verifyFiniteCharacterAgreement(
   ];
   let points = 0n;
   for (const point of fixedTorusPoints(formula.group, oracle)) {
+    for (const relation of finite.relations) {
+      assert(point.evaluate(finite.ambientCharacter(relation)).equals(0));
+    }
     for (const exponents of characters) {
       const actual = point.evaluate(finite.ambientCharacter(exponents));
       const reduced = finite.argumentExponents(exponents);
