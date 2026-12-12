@@ -3,6 +3,7 @@ import * as api from '../src/index.js';
 import {
   verifyEvenUnitaryReturn,
   verifyOddUnitaryReturn,
+  verifyUnitaryMixedAllocation,
   verifyUnitaryMiss,
 } from './fixtures/verify-unitary-expressions.ts';
 
@@ -10,6 +11,8 @@ it('matches the nine GL3(q²) coefficients on the degree-two U6 family', () =>
   verifyEvenUnitaryReturn(api));
 it('matches the nine U3(q³) coefficients on the degree-three U9 family', () =>
   verifyOddUnitaryReturn(api));
+it('distinguishes the two U4 × GL2 allocations on the marked U8 torus (4,2,2)', () =>
+  verifyUnitaryMixedAllocation(api));
 it('keeps an empty (3,1) intersection distinct from a missing period-two primary', () =>
   verifyUnitaryMiss(api));
 

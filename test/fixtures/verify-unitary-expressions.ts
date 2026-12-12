@@ -15,8 +15,8 @@ const unitaryWords = [
   [3, 2, 1, 0],
 ];
 
-function phases(fieldDegree: 2 | 6): readonly EigenvalueExpression[] {
-  const x = { kind: 'eigenvalue', name: 'x1', degree: fieldDegree } as const;
+function phases(fieldDegree: 2 | 6, name: string = 'x1'): readonly EigenvalueExpression[] {
+  const x = { kind: 'eigenvalue', name, degree: fieldDegree } as const;
   const inverseF = {
     kind: 'power',
     exponent: -1,
@@ -106,6 +106,58 @@ export function verifyOddUnitaryReturn(api: FixtureAPI): void {
       );
     }
   }
+}
+
+/** Two allocations in U4(q) × GL2(q²), with a character on the first short cycle. */
+export function verifyUnitaryMixedAllocation(api: FixtureAPI): void {
+  const catalog = api.unitaryClassTypes(api.rootdatum('u', 8));
+  const f = catalog.expression([0], {
+    primary: [
+      { degree: 1, partition: [1, 1, 1, 1] },
+      { degree: 2, partition: [2] },
+    ],
+  });
+
+  // The marked cycles of the negative permutation are (0617), (25), (34).
+  assert.deepEqual(
+    f.torus.F.map((row) => row.indexOf(-1)),
+    [6, 7, 5, 4, 3, 2, 1, 0],
+  );
+  assert.deepEqual(f.coordinateWeights, [
+    catalog.weightFrame[0],
+    catalog.weightFrame[2],
+    catalog.weightFrame[3],
+  ]);
+  assert.deepEqual(
+    f.coordinates.map((z) => z.field.degree),
+    [4, 2, 2],
+  );
+
+  const a = { kind: 'eigenvalue', name: 'x1', degree: 2 } as const;
+  const [b, conjugate] = phases(2, 'x2');
+  // Both GL2 rows give 1 on a regular unipotent. The U4 identity degrees
+  // on (4) and (2,2) are (q+1)(q³+1) times 1−q² and 1+q² respectively.
+  const long = canonicalPolynomial(new api.LaurentPolynomial([1, 1, -1, 0, 1, -1, -1]));
+  const shorts = canonicalPolynomial(new api.LaurentPolynomial([1, 1, 1, 2, 1, 1, 1]));
+  assert.deepEqual(
+    f.terms.map((term) => [term.theta.argument, canonicalPolynomial(term.coefficient)]),
+    [
+      [[a, b, b], long],
+      [[a, b, conjugate], long],
+      [[a, conjugate, b], long],
+      [[a, conjugate, conjugate], long],
+      [[b, a, a], shorts],
+      [[conjugate, a, a], shorts],
+    ],
+  );
+
+  // With b primitive in F9×, the square character takes both b and b^(-3) to i.
+  const atThree = f.specialize({
+    fieldSize: 3,
+    eigenvalues: { x1: 0, x2: new api.Rational(1, 8) },
+    character: [0, 2, 0],
+  });
+  assert.deepEqual(atThree.value.toCanonical(4), ['2240', '-3584']);
 }
 
 /** Existence depends on the exact orbit supply even when the torus misses the class. */
