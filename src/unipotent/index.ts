@@ -247,6 +247,8 @@ export {
   DeligneLusztigExpression,
   deligneLusztigExpression,
 } from './class-functions/symbolic/DeligneLusztigExpression.js';
+export { cyclicTorusCharacterParameters } from './class-functions/symbolic/CyclicTorusCharacters.js';
+export type { CyclicTorusCharacterParameter } from './class-functions/symbolic/CyclicTorusCharacters.js';
 export type {
   GeneralLinearEigenvalueType,
   EigenvalueExpression,
