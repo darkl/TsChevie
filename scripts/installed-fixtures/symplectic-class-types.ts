@@ -48,3 +48,9 @@ verifyEvenProjectiveSymplecticMixedExpressions(api);
 console.log(
   'Installed mixed PGSp formulas, rational Sp labels and scalar-trivial GSp parity passed',
 );
+
+import { verifyProjectiveSymplecticMixedRepresentatives } from '../../test/fixtures/verify-projective-symplectic-mixed-representatives.ts';
+verifyProjectiveSymplecticMixedRepresentatives(api);
+console.log(
+  'Installed marked mixed PGSp classes, decorated scalar images and connected Frobenius passed',
+);

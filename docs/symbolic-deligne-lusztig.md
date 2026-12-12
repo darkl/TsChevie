@@ -1723,7 +1723,10 @@ lattice. The [PGSp example](projective-symplectic-classes.md#regular-character-f
 shows a nonsquare multiplier and a scalar-stabilized lift, where projected
 contributions combine without an extra scalar factor. The
 [mixed workflow](projective-symplectic-classes.md#mixed-character-formulas) retains
-rational Sp labels and the Jordan-preserving scalar subgroup.
+rational Sp labels and the Jordan-preserving scalar subgroup. Its
+[marked-class operation](projective-symplectic-classes.md#mark-a-mixed-class)
+resolves exact phases and connected Frobenius at a chosen field size while
+retaining the q-free parameter for formula reuse.
 
 GSp counts refer to **one fixed multiplier**. The default characteristic
 branch is odd (`characteristic: 0`), with a formal square multiplier; select

@@ -1,3 +1,4 @@
+import type { RootDatumSubcoset } from '../../../../rootdata/RootDatumSubcoset.js';
 import type { Rational } from '../../../../algebra/Rational.js';
 import type { ProjectiveScalarStabilizer } from './ProjectiveLinearTypes.js';
 import type { ProjectiveSymplecticJordanParameter } from './ProjectiveSymplecticExpressions.js';
@@ -40,7 +41,8 @@ export interface ProjectiveSymplecticJordanScalarAction {
 /**
  * Image of the rational mixed centralizer in the semisimple scalar component
  * group. Rational Sp decorations can reduce this image even when their
- * geometric Jordan partitions agree; it is not the full mixed component group.
+ * geometric Jordan partitions agree. Other unipotent component data remain
+ * in classInfo.lift.
  */
 export interface ProjectiveSymplecticJordanScalarStabilizer {
   readonly rationalOrder: 1 | 2;
@@ -56,6 +58,8 @@ export interface ProjectiveSymplecticJordanRepresentative
   readonly parameter: ProjectiveSymplecticJordanParameter;
   /** Exact normalized phases for the parameter's named variables, reusable in formula.specialize. */
   readonly eigenvalues: Readonly<Record<string, Rational>>;
+  /** Connected centralizer of the semisimple part, embedded in the original full lattice with its Frobenius. */
+  readonly connectedCentralizer: RootDatumSubcoset;
   /** Distinct eigenvalues in primary/Frobenius/reciprocal order, followed by the rooted self-dual factors. */
   readonly eigenvaluePhases: readonly Rational[];
   /** Full Jordan partition at each distinct eigenvalue, parallel to eigenvaluePhases. */
@@ -95,6 +99,10 @@ export interface ProjectiveSymplecticJordanInfo {
    * is its semisimple part; exact partitions and joint rational Sp-label orbits
    * remain on classInfo. Marking builds no Green table; full mixed orders stay lazy.
    * @throws RangeError for invalid fields, collisions, norms or a different decorated scalar order.
+   * @example
+   * const G = projectiveSymplecticClassTypes(rootdatum('psp',2), {scope:'all'});
+   * const c = G.classInfo({primary:[],selfDual:[{root:'plus',rank:1,unipotentLabel:'2(11)'}],multiplierSquareClass:'square',scalarOrder:1});
+   * c.rationalRepresentative({fieldSize:3,eigenvalues:{mu:0,rho:0}}).scalarStabilizer.rationalOrder; // 1
    */
   rationalRepresentative(
     options: ProjectiveSymplecticSpecialization,

@@ -1277,6 +1277,23 @@ const pgspMixedParameter: import('tschevie/unipotent').ProjectiveSymplecticJorda
   pgspJordanInfo.parameter;
 const pgspMixedDirect: import('tschevie').ProjectiveSymplecticJordanExpression =
   pgspAPI.deligneLusztigExpression(pgspJordanCatalog.group, [], pgspMixedParameter);
+const pgspMarkedMixed: import('tschevie').ProjectiveSymplecticJordanRepresentative =
+  pgspJordanInfo.rationalRepresentative({ fieldSize: 3, eigenvalues: { mu: 0, rho: 0 } });
+const pgspMarkedImage: import('tschevie/unipotent').ProjectiveSymplecticJordanScalarStabilizer =
+  pgspMarkedMixed.scalarStabilizer;
+const pgspMarkedValues: Readonly<Record<string, import('tschevie').Rational>> =
+  pgspMarkedMixed.eigenvalues;
+const pgspMarkedFormula = pgspAPI.deligneLusztigExpression(
+  pgspMarkedMixed.group,
+  [],
+  pgspMarkedMixed.parameter,
+);
+pgspMarkedFormula.specialize({
+  fieldSize: pgspMarkedMixed.fieldSize,
+  eigenvalues: pgspMarkedValues,
+});
+// @ts-expect-error The rational mixed scalar image is separate from the semisimple geometric component group.
+pgspMarkedImage.geometricOrder;
 const pgspMixedCharacters: import('tschevie').TorusCharacterPresentation =
   pgspAPI.torusCharacterPresentation(pgspMixedFormula);
 // @ts-expect-error A mixed class keeps its distinct marked-lift and profile shape.

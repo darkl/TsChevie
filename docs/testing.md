@@ -733,3 +733,21 @@ installed symplectic batch. The packed browser inspects the same mixed rational
 profile, polynomial coefficients and typed theta arguments through public ESM
 imports. These quotient controls reuse the already fixture-verified GSp Green
 solver; normal tests start no Julia process.
+
+## Marked mixed adjoint symplectic classes
+
+`test/projective-symplectic-mixed-representatives.test.ts` checks original-lattice
+semisimple points together with full Jordan partitions and joint rational Sp
+labels. Exact controls use Sp₄(3), O₂ split/anisotropic centralizers, U₂(3), and
+unitary and symplectic return factors over q². The tests distinguish semisimple
+scalar components from the image preserving the rational mixed decoration.
+Equal points, orders or uniform values retain separate rational keys when the
+unipotent labels differ. Root reordering, an integral shear, characteristic two,
+invalid marks and repeated calls at different fields have separate regressions.
+
+Green-factorization and class-size getter spies prove that marking and
+semisimple-order queries stay independent of value-table computation, even
+when caches are warm. `verify-projective-symplectic-mixed-representatives.ts`
+replays the exact class marks, centralizer orders and formula-key comparisons
+through the fresh installed package. The packed browser passes the normalized
+mark dictionary back to the public symbolic formula specialization.

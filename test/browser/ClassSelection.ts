@@ -360,5 +360,28 @@ export function checkProjectiveSymplecticMixedFormula(): readonly string[] {
   ) {
     throw new Error('Mixed PGSp rational labels and exact projective Green terms');
   }
-  return Object.freeze(['mixed PGSp scalar descent and rational-label formula']);
+  const marked = formula.classInfo.rationalRepresentative({
+    fieldSize: 3,
+    eigenvalues: { mu: 0, rho: 0 },
+  });
+  const value = library.deligneLusztigExpression(marked.group, [], marked.parameter).specialize({
+    fieldSize: marked.fieldSize,
+    eigenvalues: marked.eigenvalues,
+  });
+  if (
+    marked.scalarStabilizer.rationalOrder !== 1 ||
+    marked.semisimpleScalarStabilizer.rationalOrder !== 2 ||
+    marked.semisimpleCentralizerOrder !== 5374771200n ||
+    marked.centralizerOrder !== 23328n ||
+    marked.connectedCentralizer.parent !== catalog.coset ||
+    !marked.element.pow(marked.fieldSize).act(marked.frobeniusWord).equals(marked.element) ||
+    value.rationalKey !== marked.rationalKey ||
+    !value.value.equals(240)
+  ) {
+    throw new Error('Marked mixed PGSp class, rational scalar image and formula reuse');
+  }
+  return Object.freeze([
+    'mixed PGSp scalar descent and rational-label formula',
+    'marked mixed PGSp rational class and formula workflow',
+  ]);
 }

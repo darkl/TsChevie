@@ -434,10 +434,14 @@ validation, matching and specialization by responsibility.
   lazy covering GSp catalogs. `ProjectiveSymplecticCounts.ts` combines trace
   negation with the shared colored-subset counter; `ProjectiveSymplecticJordanData.ts`
   normalizes the rational self-dual tuple and computes its lazy exact centralizer.
-  Regular marked representatives retain their separate Frobenius transport module.
+  `ProjectiveSymplecticRepresentatives.ts` shares the original-lattice point
+  map and signed Frobenius return words. `ProjectiveSymplecticMixedRepresentatives.ts`
+  adds repeated eigenspaces, embedded connected centralizers and retained rational
+  Jordan data; mixed class orders reuse the catalog's lazy size computation.
   `ProjectiveSymplecticSpectrum.ts` shares their marked-lift checks with regular
   formulas. `ProjectiveSymplecticMixedSpectrum.ts` validates the parallel mixed
-  profile, computes its decorated scalar subgroup and canonical rational key.
+  profile, computes its decorated scalar subgroup and canonical rational key
+  for both formulas and standalone markers.
   `signed-cycles/ProjectiveSymplecticCycles.ts` shares regular/mixed projection,
   reconstructing covering
   natural weights before projecting to the original adjoint lattice.

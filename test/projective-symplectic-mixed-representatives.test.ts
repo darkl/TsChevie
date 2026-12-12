@@ -1,3 +1,4 @@
+import { verifyProjectiveSymplecticMixedRepresentatives } from './fixtures/verify-projective-symplectic-mixed-representatives.ts';
 import { ClassicalUnipotentFamily } from '../src/unipotent/classical/ClassicalFamily.js';
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
@@ -324,4 +325,71 @@ it('keeps regular marking and characteristic-two self-dual marking compatible wi
   expect(record.semisimpleCentralizerOrder).toBe(720n);
   expect(record.scalarStabilizer.rationalOrder).toBe(1);
   expect(record.parameter.characteristic).toBe(2);
+});
+
+it('preserves higher-rank exchanged symplectic blocks and can reuse a marker at another field', () => {
+  const catalog = api.projectiveSymplecticClassTypes(api.rootdatum('psp', 8), { scope: 'all' });
+  const info = catalog.classInfo({
+    primary: [],
+    selfDual: [{ root: 'exchanged', rank: 2, unipotentLabel: '4(11)' }],
+    multiplierSquareClass: 'nonsquare',
+    scalarOrder: 2,
+  });
+  for (const fieldSize of [3, 9]) {
+    const q = BigInt(fieldSize);
+    const record = info.rationalRepresentative({
+      fieldSize,
+      eigenvalues: { mu: new api.Rational(1, q - 1n), rho: new api.Rational(1, 2n * (q - 1n)) },
+    });
+    expect(record.connectedCentralizer.W.components.map((c) => c.indices.length)).toEqual([2, 2]);
+    expect(record.semisimpleCentralizerOrder).toBe(2n * q ** 8n * (q ** 4n - 1n) * (q ** 8n - 1n));
+    expect(record.centralizerOrder).toBe(4n * q ** 4n);
+    expect(record.element.pow(q).act(record.frobeniusWord).equals(record.element)).toBe(true);
+  }
+});
+
+it('checks exact marks before returning a class and snapshots the normalized variable values', () => {
+  const catalog = api.projectiveSymplecticClassTypes(api.rootdatum('psp', 8), { scope: 'all' });
+  const profile = {
+    primary: [
+      { degree: 1, sign: -1 as const, partition: [1, 1] },
+      { degree: 1, sign: -1 as const, partition: [2] },
+    ],
+    selfDual: [],
+    multiplierSquareClass: 'nonsquare' as const,
+    scalarOrder: 1 as const,
+  };
+  const info = catalog.classInfo(profile);
+  const options = {
+    fieldSize: 3,
+    eigenvalues: {
+      mu: new api.Rational(1, 2),
+      x1: new api.Rational(1, 8),
+      x2: new api.Rational(5, 8),
+    },
+  };
+  const marked = info.rationalRepresentative(options);
+  options.eigenvalues.x1 = new api.Rational(3, 8);
+  expect(marked.eigenvalues.x1.equals(new api.Rational(1, 8))).toBe(true);
+  expect(info.rationalRepresentative(options).rationalKey).toBe(marked.rationalKey);
+  expect(() =>
+    info.rationalRepresentative({
+      ...options,
+      eigenvalues: { ...options.eigenvalues, x2: options.eigenvalues.x1 },
+    }),
+  ).toThrow(RangeError);
+  expect(() => info.rationalRepresentative({ ...options, fieldSize: 2 })).toThrow(RangeError);
+  expect(() =>
+    info.rationalRepresentative({
+      ...options,
+      eigenvalues: { ...options.eigenvalues, mu: new api.Rational(0) },
+    }),
+  ).toThrow(RangeError);
+  expect(() =>
+    catalog.classInfo({ ...profile, scalarOrder: 2 }).rationalRepresentative(options),
+  ).toThrow(/absent/);
+});
+
+it('replays the fresh-package rational label, order and transport controls', () => {
+  verifyProjectiveSymplecticMixedRepresentatives(api);
 });

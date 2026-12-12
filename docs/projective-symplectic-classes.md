@@ -347,15 +347,87 @@ projective points combine before theta is applied. The scalar quotient introduce
 no additional sum or averaging: a character pulled back through `coveringWeights`
 gives the same value on the GSp lift.
 
+## Mark a mixed class
+
+After selecting a q-free family, use `info.rationalRepresentative(options)` to
+resolve exact eigenvalue phases at a compatible field size. This follows the
+marked PGL/PGU convention: `element` is the semisimple torus point, and structured
+Jordan partitions plus rational Sp-label tuples specify the unipotent part.
+The record retains the supplied projective lattice and the full Frobenius of
+its embedded connected semisimple centralizer.
+
+```ts
+import { rootdatum, projectiveSymplecticClassTypes, deligneLusztigExpression } from 'tschevie';
+
+const catalog = projectiveSymplecticClassTypes(rootdatum('psp', 8), { scope: 'all' });
+const info = catalog.classInfo({
+  primary: [],
+  selfDual: [
+    { root: 'plus', rank: 2, unipotentLabel: '22(11)' },
+    { root: 'minus', rank: 2, unipotentLabel: '22(2)' },
+  ],
+  multiplierSquareClass: 'square',
+  scalarOrder: 1,
+});
+const formula = deligneLusztigExpression(catalog.group, [], info.parameter);
+const marked = info.rationalRepresentative({ fieldSize: 3, eigenvalues: { mu: 0, rho: 0 } });
+console.log(marked.element.coordinates.map(String).join(','));
+console.log(marked.semisimpleScalarStabilizer.rationalOrder, marked.scalarStabilizer.rationalOrder);
+console.log(marked.semisimpleCentralizerOrder, marked.centralizerOrder);
+console.log(marked.element.pow(marked.fieldSize).act(marked.frobeniusWord).equals(marked.element));
+console.log(
+  formula.specialize({ fieldSize: marked.fieldSize, eigenvalues: marked.eigenvalues })
+    .rationalKey === marked.rationalKey,
+);
+```
+
+```text
+0,0,1/2,0
+2 1
+5374771200n 23328n
+true
+true
+```
+
+`semisimpleScalarStabilizer` describes the scalar components of C(s), retaining
+semisimple eigenvalue multiplicities. `scalarStabilizer` is the image of the
+full rational mixed centralizer C(su)^F in those scalar components. In the
+example, negation exchanges the two semisimple eigenspaces, but their split and
+anisotropic rational unipotent forms give scalar image order one. Its type,
+`ProjectiveSymplecticJordanScalarStabilizer`, records this rational image
+without conflating it with the other unipotent components. A scalar-order-two
+mixed label instead keeps the exchange, modulo the single common similitude.
+
+`eigenvaluePhases` lists distinct eigenvalues; `unipotentPartitions` gives the
+parallel Jordan partitions. `classInfo.lift.selfDualClasses` retains the exact
+rooted Sp partitions, geometric indices and component representatives in each
+native covering factor. `classInfo.lift.selfDualUnipotentOrbit` retains their
+joint GSp orbit. These indices follow the catalog's rooted factors; the
+embedded `connectedCentralizer` has its own root inclusion and normalization.
+Use `parameter` to reuse the selected class in a formula, and `eigenvalues` to
+reuse the immutable normalized mark dictionary during specialization.
+
+The transporter repeats every eigenspace's vector positions through its signed
+Frobenius cycle. A negative return takes λ to μ/λ. An exchanged self-dual pair
+swaps its Sp factors and has return field q². Vanishing ambient roots produce
+`connectedCentralizer` in the unchanged full lattice; its `inputF` retains the
+written return action and `F` is its positive-chamber normalization.
+
+Marking and `semisimpleCentralizerOrder` use class metadata and root data,
+independently of Green and ICC tables. `centralizerOrder` and `classSize` belong
+to the full mixed class and retain the catalog's existing lazy unipotent-size
+computation. Availability, field membership, norms, primitive orbit conditions
+and the decoration-preserving scalar order are checked before returning a
+record. The same method is available on records from `catalog.specialize(q)`.
+
 ## Verified coverage
 
 | Operation                                                 | Coverage                                                                                               |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | Regular semisimple and mixed PGSp catalogs                | Arbitrary rank, split adjoint lattice, odd characteristic and characteristic two                       |
 | Scalar strata and full mixed centralizer orders           | Common scalar action preserving rational unipotent labels and partitions                               |
-| Marked rational class and connected-centralizer Frobenius | Regular scope; exact phases, reordered roots and integral basis changes                                |
+| Marked rational class and connected-centralizer Frobenius | Both scopes; exact phases, rational Jordan labels, reordered roots and integral basis changes          |
 | Covering GSp metadata                                     | Existing primary parameters and rational self-dual label tuples through `info.lift`                    |
-| Marked mixed projective representatives                   | Future extension                                                                                       |
 | Direct symbolic PGSp character formulas                   | Regular and all-Jordan scopes in arbitrary rank; exact adjoint theta arguments and GSp pullback parity |
 
 Tests enumerate small-prime trace polynomials and all multipliers, then take
@@ -378,3 +450,11 @@ flag counts, characteristic two and valid empty
 intersections. Decorated negative primaries over F₃ test a semisimple scalar
 symmetry broken by different Jordan partitions. The same controls compare
 scalar-trivial covering characters and run against a fresh package installation.
+
+Marked mixed controls also distinguish equal semisimple points with different
+rational unipotent labels or connected Frobenius forms, verify component images
+that shrink under decorations, and compare exact centralizer orders. Repeated
+unitary primaries and higher-rank exchanged Sp factors exercise ordered return
+maps at q=3 and q=9. Spies reject any Green factorization or cached class-size
+access during marking; fresh-package and browser tests replay the picker-to-
+formula workflow.

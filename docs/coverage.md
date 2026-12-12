@@ -314,8 +314,10 @@ original adjoint lattice and the full rational group, including both odd
 multiplier square classes. Mixed centralizer orders use the common GSp
 similitude orbit once. Independent small-field checks include all S₄/S₆ classes,
 rank-one PGL₂ parity, rank-three class-size sums and a rank-four pair exchange
-broken by rational Witt labels. Marked adjoint Frobenius representatives belong
-to the regular scope. Both catalog scopes provide `expression`, projecting
+broken by rational Witt labels. Both scopes provide marked adjoint rational
+representatives, retaining the semisimple point, connected Frobenius and exact
+Jordan/rational-label decorations. Mixed records distinguish the full
+semisimple scalar group from its decoration-preserving rational image. Both catalog scopes provide `expression`, projecting
 exact GSp matches into the original adjoint torus lattice, combining equal points
 once and retaining all Green contributions and component weights. Tests compare scalar-trivial GSp characters, nonsquare
 multipliers, stabilized lifts, return cycles and transported root frames. Mixed
