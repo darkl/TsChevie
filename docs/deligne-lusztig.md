@@ -47,8 +47,9 @@ console.log(split.scalarProduct(elliptic), elliptic.scalarProduct(elliptic));
 
 The [symbolic workflow guide](symbolic-deligne-lusztig.md) constructs formulas
 in q and formal θ(t) before choosing a field size, eigenvalues or character.
-It covers arbitrary Jordan types in split GLₙ and regular signed cycles in
-split Sp₂ₙ/GSp₂ₙ, with field/norm declarations and separate class conditions.
+It covers arbitrary Jordan types in split GLₙ, signed cycles in split Sp₂ₙ/GSp₂ₙ
+and [regular semisimple classes in split SO(2n+1)](symbolic-deligne-lusztig.md#regular-odd-orthogonal-class-families)
+in odd characteristic. Field and norm declarations accompany the separate class conditions.
 
 ### Regular symplectic signed cycles
 

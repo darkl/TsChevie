@@ -5,7 +5,7 @@ import { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import { familySymbolicOrdinaryGreenRow } from '../../../green/ClassProviders.js';
 import { unipotentClasses, greenTable } from '../../../green/ValueTables.js';
 import type { SymplecticExpressionParameter } from '../ConstrainedExpressionTypes.js';
-import type { SymplecticFrame } from './SymplecticFrame.js';
+import type { SignedCycleFrame } from '../signed-cycles/SignedCycleFrame.js';
 
 /**
  * Reuse the ambient exact Green provider for a scalar-times-unipotent class.
@@ -22,7 +22,7 @@ import type { SymplecticFrame } from './SymplecticFrame.js';
 export function symplecticScalarGreenCoefficient(
   input: RootDatum | RootDatumCoset,
   word: readonly number[],
-  frame: SymplecticFrame,
+  frame: SignedCycleFrame,
   parameter: Extract<SymplecticExpressionParameter, { readonly relation: 'scalar' }>,
 ): LaurentPolynomial {
   let characteristic: 0 | 2 = 0;

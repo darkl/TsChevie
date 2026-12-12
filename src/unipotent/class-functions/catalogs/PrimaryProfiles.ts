@@ -1,13 +1,13 @@
 import { integerPartitions } from '../../classical/characters/SymmetricCharacters.js';
-import type { SymplecticPrimaryType } from './SymplecticClassTypes.js';
+import type { DecoratedTraceOrbit } from './TraceOrbits.js';
 
 /** Rank occupied by one non-self-dual primary block. */
-export function primaryRank(primary: SymplecticPrimaryType): number {
+export function primaryRank(primary: DecoratedTraceOrbit): number {
   return primary.degree * primary.partition.reduce((sum, part) => sum + part, 0);
 }
 
 /** Fixed degree, sign, size and lexicographic order; independent of parameter variable names. */
-export function comparePrimary(a: SymplecticPrimaryType, b: SymplecticPrimaryType): number {
+export function comparePrimary(a: DecoratedTraceOrbit, b: DecoratedTraceOrbit): number {
   if (a.degree !== b.degree) {
     return a.degree - b.degree;
   }
@@ -29,8 +29,8 @@ export function comparePrimary(a: SymplecticPrimaryType, b: SymplecticPrimaryTyp
 
 /** Validate and snapshot distinct primary entries; repeated identical entries remain distinct. */
 export function normalizedPrimary(
-  input: readonly SymplecticPrimaryType[],
-): readonly SymplecticPrimaryType[] {
+  input: readonly DecoratedTraceOrbit[],
+): readonly DecoratedTraceOrbit[] {
   const supplied = input;
   if (!Array.isArray(supplied)) {
     throw new RangeError('Primary blocks must be an array');
@@ -64,24 +64,31 @@ export function normalizedPrimary(
  * visited, so requesting a prefix never constructs every partition at the rank.
  * Equal entries can repeat: they refer to distinct trace polynomials. Their
  * finite supply is handled by the exact falling-factorial multiplicity.
+ * Bound the multiplicity by one for the regular locus, so nonregular
+ * partitions are never generated and filtered after enumeration.
  */
 export function* primaryProfiles(
   remaining: number,
-  minimum?: SymplecticPrimaryType,
-): Generator<readonly SymplecticPrimaryType[], void, undefined> {
+  minimum?: DecoratedTraceOrbit,
+  maximumMultiplicity: number = remaining,
+): Generator<readonly DecoratedTraceOrbit[], void, undefined> {
   if (remaining === 0) {
     yield Object.freeze([]);
     return;
   }
   for (let degree = 1; degree <= remaining; degree++) {
     for (const sign of [1, -1] as const) {
-      for (let size = 1; degree * size <= remaining; size++) {
+      for (let size = 1; degree * size <= remaining && size <= maximumMultiplicity; size++) {
         for (const partition of integerPartitions(size)) {
           const block = Object.freeze({ degree, sign, partition });
           if (minimum !== undefined && comparePrimary(block, minimum) < 0) {
             continue;
           }
-          for (const rest of primaryProfiles(remaining - degree * size, block)) {
+          for (const rest of primaryProfiles(
+            remaining - degree * size,
+            block,
+            maximumMultiplicity,
+          )) {
             yield Object.freeze([block, ...rest]);
           }
         }

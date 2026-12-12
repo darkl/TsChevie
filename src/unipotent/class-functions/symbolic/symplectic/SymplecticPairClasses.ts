@@ -11,7 +11,7 @@ import { expressionKey, elementProduct } from '../SymbolicElementArithmetic.js';
 import { symbolicConstant } from '../SymbolicElements.js';
 import type { SymbolicElement } from '../SymbolicElementTypes.js';
 import type { SymbolicElementNormalizer } from '../SymbolicRelations.js';
-import type { SymplecticFrame } from './SymplecticFrame.js';
+import type { SignedCycleFrame } from '../signed-cycles/SignedCycleFrame.js';
 
 /** Pure class data; the shared signed-cycle Green solver consumes regularAt. */
 export interface SymplecticPairClassData {
@@ -30,7 +30,7 @@ export interface SymplecticPairClassData {
  */
 export function symplecticPairClass(
   input: RootDatum | RootDatumCoset,
-  frame: SymplecticFrame,
+  frame: SignedCycleFrame,
   parameter: Extract<SymplecticExpressionParameter, { readonly stratum: 'self-dual-pair' }>,
   normalize: SymbolicElementNormalizer,
 ): SymplecticPairClassData {

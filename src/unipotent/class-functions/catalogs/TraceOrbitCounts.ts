@@ -14,7 +14,7 @@ import type { MultiplierSquareClass } from './SymplecticClassTypes.js';
  * (q^e-2)/2 split and q^e/2 nonsplit values; an even index makes all q^e-1
  * values split. The same inversion applies. No finite field is selected.
  */
-export function symplecticOrbitCount(
+export function traceOrbitCount(
   degree: number,
   sign: 1 | -1,
   branch: MultiplierSquareClass,

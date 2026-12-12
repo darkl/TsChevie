@@ -64,18 +64,19 @@ nonempty terms can separately cancel after θ is specialized.
 
 ## Supplied classes and class catalogs
 
-A symbolic parameter describes one chosen class family. The symplectic primary
-catalog supplies such parameters without choosing q. Finite-field enumeration
-supplies individual classes at a specified q:
+A symbolic parameter describes one chosen class family. The symplectic and
+odd orthogonal catalogs supply these parameters before you choose q.
+Finite-field enumeration supplies individual classes at a specified q.
 
-| Starting data                                                       | Operation                                                        | Result                                                                                 |
-| ------------------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Group, torus word and eigenvalue class description                  | `deligneLusztigExpression(G, word, parameter)`                   | Formal terms and class conditions; exact specialization is a later step                |
-| Split Sp/GSp and a multiplier square class                          | `symplecticClassTypes(G, options)`                               | Lazy q-free primary profiles, exact multiplicities and symbolic parameters             |
-| Group and field size                                                | `semisimpleClasses(G, q)`                                        | Semisimple class catalog with rational labels                                          |
-| One rational semisimple class                                       | `mixedClasses(splitting, i)`                                     | Rational mixed labels above that semisimple part, including certified component fusion |
-| Chosen mixed label and torus at that field                          | `deligneLusztigMixedValue(mixed, T, j)`                          | Exact cyclotomic value on the supplied entry                                           |
-| Owned rational torus intersection, connected label and formal chart | `deligneLusztigContributionExpression(match, uc, label, charts)` | Formal Green terms for that supplied certificate, retaining every component transport  |
+| Starting data                                                       | Operation                                                        | Result                                                                                     |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Group, torus word and eigenvalue class description                  | `deligneLusztigExpression(G, word, parameter)`                   | Formal terms and class conditions; exact specialization is a later step                    |
+| Split SO(2n+1) in odd characteristic                                | `oddOrthogonalClassTypes(G)`                                     | Regular semisimple families, rational plane labels, multiplicities and symbolic parameters |
+| Split Sp/GSp and a multiplier square class                          | `symplecticClassTypes(G, options)`                               | Lazy q-free primary profiles, exact multiplicities and symbolic parameters                 |
+| Group and field size                                                | `semisimpleClasses(G, q)`                                        | Semisimple class catalog with rational labels                                              |
+| One rational semisimple class                                       | `mixedClasses(splitting, i)`                                     | Rational mixed labels above that semisimple part, including certified component fusion     |
+| Chosen mixed label and torus at that field                          | `deligneLusztigMixedValue(mixed, T, j)`                          | Exact cyclotomic value on the supplied entry                                               |
+| Owned rational torus intersection, connected label and formal chart | `deligneLusztigContributionExpression(match, uc, label, charts)` | Formal Green terms for that supplied certificate, retaining every component transport      |
 
 `rationalSemisimpleClasses` also splits a supplied geometric orbit at q. Select
 one of its rational labels before calling `mixedClasses(splitting, i)`; the latter enumerates
@@ -86,6 +87,69 @@ consumes a selected mixed entry. The
 [contribution adapter](#component-transport-contribution-expressions) retains
 formal coefficients from an existing reference-field matching certificate;
 validity across other field branches requires its own certificate and chart.
+
+## Regular odd orthogonal class families
+
+For split SO(2n+1) over odd fields, `oddOrthogonalClassTypes(G)` describes the
+regular semisimple classes. Use `classTypes` to iterate profiles lazily or
+`classInfo` to choose one. Each profile supplies a parameter for the symbolic
+evaluator, a polynomial counting its classes and exact centralizer orders.
+
+The +1 eigenspace must be a line. A larger one contains another pair of
++1 eigenvalues, so a short root takes value 1. A single −1 plane
+is allowed since the corresponding short root takes value −1.
+A second −1 pair would make a long root take value 1. Set `minusOne` to
+`'absent'`, `'split'` for a hyperbolic plane, or `'nonsplit'` for an
+anisotropic plane. The two planes have the same eigenvalues and different
+rational torus types.
+
+Here the nonsplit plane matches the negative one-cycle in the first torus
+coordinate. Inversion on that plane contributes a second transport to each
+of the two points (−1, x₁) and (−1, x₁⁻¹). The split torus misses this class.
+
+```js
+import { rootdatum, oddOrthogonalClassTypes, deligneLusztigExpression, Rational } from 'tschevie';
+
+const G = rootdatum('so', 5);
+const catalog = oddOrthogonalClassTypes(G);
+const info = catalog.classInfo({
+  primary: [{ degree: 1, sign: 1 }],
+  minusOne: 'nonsplit',
+});
+const formula = deligneLusztigExpression(G, [0], info.parameter);
+console.log(formula.terms.map((term) => term.coefficient.toString()).join(', '));
+console.log(deligneLusztigExpression(G, [], info.parameter).terms.length);
+console.log(catalog.classCount(5).toString(), info.classMultiplicity.evaluate(5).toString());
+const value = formula.specialize({
+  fieldSize: 5,
+  eigenvalues: { x1: new Rational(1, 4) },
+  character: [1, 0],
+});
+console.log(value.value.toString());
+```
+
+```text
+2, 2
+0
+19 1
+-4
+```
+
+Each `primary` entry selects a distinct irreducible trace orbit y = x + 1/x away
+from ±2. Degree d records the Frobenius orbit length of y. Sign +1 means that
+x² − yx + 1 splits over the degree-d field. Sign −1 gives a norm-one pair
+in its quadratic extension. Degrees sum to n, counting a −1 plane as one.
+The corresponding connected torus factors have orders qᵈ − sign, including
+q − 1 or q + 1 for a split or nonsplit plane. The full centralizer has two
+components exactly when a −1 plane occurs.
+
+`info.conditions` records the characteristic and how many distinct traces
+each pool must supply. `catalog.specialize(q)` keeps the profiles with positive
+multiplicity. The formula checks its eigenvalue conditions even for an empty
+torus intersection. The class counts follow
+[Fulman and Guralnick, Section 5.1](https://arxiv.org/pdf/1209.3345#page=10).
+The tests sum the profile polynomials through rank eight and compare every
+coefficient with Theorem 5.6(1).
 
 ## Q-free symplectic primary catalogs
 

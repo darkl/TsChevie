@@ -1,6 +1,6 @@
 import type { SymplecticSemisimpleCycleParameter } from '../symbolic/ConstrainedExpressionTypes.js';
-import { elementPower, elementProduct } from '../symbolic/SymbolicElementArithmetic.js';
-import { symbolicElement } from '../symbolic/SymbolicElements.js';
+import { symbolicCycleElement } from '../symbolic/signed-cycles/SignedCycleData.js';
+import { traceOrbitKeys } from './TraceOrbits.js';
 import { selfDualParameter } from './SymplecticSelfDualProfiles.js';
 import type {
   SymplecticCatalogDomain,
@@ -38,14 +38,12 @@ export function symplecticClassParameters(
     return name;
   };
   const cycles = profile.primary.map((primary) => {
-    let element = symbolicElement(nextName(), { fieldDegree: primary.degree });
-    if (primary.sign === -1) {
-      element = symbolicElement(element.variables[0].name, {
-        fieldDegree: 2 * primary.degree,
-        norm: domain.multiplier,
-        normToDegree: primary.degree,
-      });
-    }
+    const element = symbolicCycleElement(
+      nextName(),
+      primary.degree,
+      primary.sign,
+      domain.multiplier,
+    );
     return Object.freeze({
       length: primary.degree,
       sign: primary.sign,
@@ -54,17 +52,6 @@ export function symplecticClassParameters(
       element,
     });
   });
-  const traceOrbits = cycles.map(
-    (cycle): SymplecticTraceOrbitKey =>
-      Object.freeze({
-        kind: 'trace-orbit',
-        degree: cycle.length,
-        terms: Object.freeze([
-          cycle.element.expression,
-          elementProduct([domain.multiplier, elementPower(cycle.element, -1)]).expression,
-        ] as const),
-      }),
-  );
   return Object.freeze({
     parameter: Object.freeze({
       kind: 'symplectic',
@@ -75,6 +62,6 @@ export function symplecticClassParameters(
         profile.selfDual.map((block) => selfDualParameter(block, domain)),
       ),
     }),
-    traceOrbits: Object.freeze(traceOrbits),
+    traceOrbits: traceOrbitKeys(cycles, domain.multiplier),
   });
 }

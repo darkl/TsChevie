@@ -1,8 +1,8 @@
 import { ONE, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import { symbolicPointKey } from '../SymbolicElementArithmetic.js';
 import type { SymbolicElement } from '../SymbolicElementTypes.js';
-import type { TorusSignedCycle } from './SignedCycleMatching.js';
-import type { SymplecticCycleMatch } from './SymplecticCycleData.js';
+import type { TorusSignedCycle } from '../signed-cycles/SignedCycleMatching.js';
+import type { SignedCycleMatch } from '../signed-cycles/SignedCycleData.js';
 
 /** A torus cycle measured in the return field of one rational centralizer block. */
 export interface SymplecticRelativeCycle {
@@ -27,11 +27,11 @@ export function symplecticBlockMatches(
   blocks: readonly SymplecticMatchingBlock[],
   target: readonly TorusSignedCycle[],
   maximumTerms: number,
-): readonly SymplecticCycleMatch[] {
+): readonly SignedCycleMatch[] {
   const remaining = blocks.map((block) => block.capacity);
   const cycles = blocks.map((): SymplecticRelativeCycle[] => []);
   const point: SymbolicElement[] = [];
-  const result = new Map<string, SymplecticCycleMatch>();
+  const result = new Map<string, SignedCycleMatch>();
   const coefficients = new Map<string, LaurentPolynomial>();
   const visit = (position: number): void => {
     if (position === target.length) {

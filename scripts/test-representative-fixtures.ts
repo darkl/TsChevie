@@ -3,6 +3,7 @@ import type { FixtureBatch } from './fixture-consumer.ts';
 
 /** Complete exact fixture batches selected for ordinary push and pull-request checks. */
 export const representativeFixtureBatches: readonly FixtureBatch[] = [
+  { name: 'odd-orthogonal-regular', file: 'odd-orthogonal-regular.ts' },
   { name: 'symplectic-class-types', file: 'symplectic-class-types.ts' },
   {
     name: 'deligne-lusztig-symplectic-symbolic',

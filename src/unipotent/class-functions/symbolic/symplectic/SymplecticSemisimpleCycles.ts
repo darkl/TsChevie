@@ -8,14 +8,17 @@ import type {
 } from '../ConstrainedExpressionTypes.js';
 import { expressionKey } from '../SymbolicElementArithmetic.js';
 import type { SymbolicElement } from '../SymbolicElementTypes.js';
-import { reciprocalCyclePhases, type TorusSignedCycle } from './SignedCycleMatching.js';
+import {
+  reciprocalCyclePhases,
+  type TorusSignedCycle,
+} from '../signed-cycles/SignedCycleMatching.js';
 import {
   cycleMultiplier,
-  normalizedSymplecticCycle,
+  normalizedSignedCycle,
   nonSelfDualCycleConditions,
   cycleExpressionData,
-  type SymplecticCycleContext,
-} from './SymplecticCycleData.js';
+  type SignedCycleContext,
+} from '../signed-cycles/SignedCycleData.js';
 import { selfDualBlockData } from './SymplecticSelfDualBlocks.js';
 import {
   symplecticBlockMatches,
@@ -73,7 +76,7 @@ function normalizedBlocks(
   let total = 0;
   const inputCycles: readonly SymplecticSemisimpleCycle[] = parameter.cycles;
   for (const input of inputCycles) {
-    const cycle = normalizedSymplecticCycle(input, mu);
+    const cycle = normalizedSignedCycle(input, mu);
     if (!Number.isSafeInteger(input.multiplicity) || input.multiplicity < 1) {
       throw new RangeError('A semisimple cycle multiplicity must be a positive safe integer');
     }
@@ -203,7 +206,7 @@ function linearMatchingBlock(block: NormalizedBlock, mu: SymbolicElement): Sympl
 
 /** Construct arbitrary-rank mixed expressions with repeated non-self-dual eigenvalue orbits. */
 export function semisimpleSymplecticCycleData(
-  context: SymplecticCycleContext,
+  context: SignedCycleContext,
   parameter: SymplecticSemisimpleCycleParameter,
   maximumTerms: number,
 ): ConstrainedExpressionData {

@@ -3,7 +3,7 @@ import type { Matrix } from '../../../algebra/Matrix.js';
 import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
 import type { SymbolicElement } from '../symbolic/SymbolicElementTypes.js';
-import type { EigenvalueExpression } from '../symbolic/ExpressionTypes.js';
+import type { DecoratedTraceOrbit, TraceOrbitKey, TraceOrbitCapacity } from './TraceOrbits.js';
 import type {
   SymbolicSelfDualUnipotentOrbit,
   SymplecticSemisimpleCycleParameter,
@@ -13,14 +13,7 @@ import type {
 export type MultiplierSquareClass = 'square' | 'nonsquare';
 
 /** One distinct irreducible trace polynomial h(y), with y=x+mu/x. */
-export interface SymplecticPrimaryType {
-  /** Degree of h, contributing degree*sum(partition) to the symplectic rank. */
-  readonly degree: number;
-  /** +1 gives a GL block; -1 gives a unitary block over F_(q^degree). */
-  readonly sign: 1 | -1;
-  /** Jordan sizes on this block; positive and normalized in descending order. */
-  readonly partition: readonly number[];
-}
+export type SymplecticPrimaryType = DecoratedTraceOrbit;
 
 /** A self-dual root of x^2=mu with its exact rational symplectic unipotent label. */
 export interface SymplecticSelfDualPrimaryType {
@@ -40,14 +33,8 @@ export interface SymplecticClassProfile {
   readonly selfDual: readonly SymplecticSelfDualPrimaryType[];
 }
 
-/** An additive trace-orbit key, separate from the multiplicative theta-coordinate language. */
-export interface SymplecticTraceOrbitKey {
-  readonly kind: 'trace-orbit';
-  /** Exact Frobenius degree of the trace, under the profile's class conditions. */
-  readonly degree: number;
-  /** The two summands x and mu/x; their sum is invariant under reciprocal orientation. */
-  readonly terms: readonly [EigenvalueExpression, EigenvalueExpression];
-}
+/** The two summands of x + mu/x in a symplectic primary block. */
+export type SymplecticTraceOrbitKey = TraceOrbitKey;
 
 /** Domain and finite-pool requirements for a q-free profile. */
 export type SymplecticClassExistenceCondition =
@@ -59,13 +46,7 @@ export type SymplecticClassExistenceCondition =
       /** Chosen once for the whole catalog; unique in characteristic two, oriented by sign otherwise. */
       readonly squareRoot: SymbolicElement;
     }
-  | {
-      readonly kind: 'orbit-capacity';
-      readonly degree: number;
-      readonly sign: 1 | -1;
-      readonly required: number;
-      readonly available: RationalLaurentPolynomial;
-    };
+  | TraceOrbitCapacity;
 
 /** Canonical self-dual block metadata in the existing Sp geometric/component basis. */
 export interface SymplecticSelfDualClassInfo extends SymplecticSelfDualPrimaryType {

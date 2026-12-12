@@ -3,7 +3,10 @@ import { moduloOne } from '../../../rootdata/semisimple/geometric/TorsionCoordin
 import { finiteField } from '../../FiniteField.js';
 import { eigenvaluePhase, specializeExpressionTerms } from './EigenvalueSpecialization.js';
 import { elementRecord } from './SymbolicElementArithmetic.js';
-import type { ConstrainedExpressionData } from './ConstrainedExpressionTypes.js';
+import type {
+  ConstrainedExpressionData,
+  ConstrainedParameter,
+} from './ConstrainedExpressionTypes.js';
 import type {
   DeligneLusztigExpressionSpecialization,
   SpecializedDeligneLusztigExpression,
@@ -11,7 +14,7 @@ import type {
 
 /** Validate symbolic domains first, then the separate class stratum, before exact evaluation. */
 export function specializeConstrainedExpression(
-  data: ConstrainedExpressionData,
+  data: ConstrainedExpressionData<ConstrainedParameter>,
   options: DeligneLusztigExpressionSpecialization,
 ): SpecializedDeligneLusztigExpression {
   const field = finiteField(options.fieldSize, 0);

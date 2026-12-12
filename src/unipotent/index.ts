@@ -169,6 +169,9 @@ export type {
 
 export type {
   ConstrainedDeligneLusztigExpression,
+  SignedEigenvalueCycle,
+  MinusOnePlane,
+  OddOrthogonalRegularCycleParameter,
   SymplecticExpressionParameter,
   SymplecticRegularCycle,
   SymplecticRegularCycleParameter,
@@ -206,3 +209,19 @@ export type {
   SymplecticClassInfo,
   NumericSymplecticClassInfo,
 } from './class-functions/catalogs/SymplecticClassTypes.js';
+
+export {
+  OddOrthogonalClassCatalog,
+  oddOrthogonalClassTypes,
+} from './class-functions/catalogs/OddOrthogonalClassCatalog.js';
+export type {
+  OddOrthogonalClassProfile,
+  OddOrthogonalClassInfo,
+  NumericOddOrthogonalClassInfo,
+  OddOrthogonalClassExistenceCondition,
+} from './class-functions/catalogs/OddOrthogonalClassCatalog.js';
+export type {
+  SignedTraceOrbit,
+  TraceOrbitKey,
+  TraceOrbitCapacity,
+} from './class-functions/catalogs/TraceOrbits.js';

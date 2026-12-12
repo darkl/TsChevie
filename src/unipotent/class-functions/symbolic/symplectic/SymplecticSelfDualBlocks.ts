@@ -21,7 +21,7 @@ import type {
   SymplecticMatchingBlock,
   SymplecticRelativeCycle,
 } from './SymplecticBlockMatching.js';
-import type { TorusSignedCycle } from './SignedCycleMatching.js';
+import type { TorusSignedCycle } from '../signed-cycles/SignedCycleMatching.js';
 
 /** The named square root underlying a, -a or one of their Frobenius conjugates. */
 function squareRootVariable(value: EigenvalueExpression): EigenvalueExpression | undefined {

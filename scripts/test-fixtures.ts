@@ -1,6 +1,7 @@
 import { runInstalledFixtureBatches } from './fixture-consumer.ts';
 
 await runInstalledFixtureBatches([
+  { name: 'odd-orthogonal-regular', file: 'odd-orthogonal-regular.ts' },
   { name: 'symplectic-class-types', file: 'symplectic-class-types.ts' },
   {
     name: 'deligne-lusztig-symplectic-symbolic',

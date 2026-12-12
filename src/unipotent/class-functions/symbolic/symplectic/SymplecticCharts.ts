@@ -8,7 +8,8 @@ import {
 import { elementProduct } from '../SymbolicElementArithmetic.js';
 import { symbolicConstant, symbolicElement } from '../SymbolicElements.js';
 import type { SymbolicElement } from '../SymbolicElementTypes.js';
-import type { SymplecticFrame } from './SymplecticFrame.js';
+import { symbolicCycleElement } from '../signed-cycles/SignedCycleData.js';
+import type { SignedCycleFrame } from '../signed-cycles/SignedCycleFrame.js';
 
 /** A torus chart together with its unchanged integral character embedding. */
 export interface SymplecticChart {
@@ -20,30 +21,13 @@ export interface SymplecticChart {
 }
 
 /**
- * A positive cycle of length d has coordinates in F_(q^d). A negative cycle
- * has coordinates in F_(q^(2d)) with N_(2d/d)=mu. Keep d as the norm target,
- * including when mu belongs to F_q. The shared element factory validates degrees.
- */
-export function symbolicCycleElement(
-  name: string,
-  length: number,
-  sign: 1 | -1,
-  mu: SymbolicElement,
-): SymbolicElement {
-  if (sign === 1) {
-    return symbolicElement(name, { fieldDegree: length });
-  }
-  return symbolicElement(name, { fieldDegree: 2 * length, norm: mu, normToDegree: length });
-}
-
-/**
  * Use the actual signed Weyl matrix, including its multiplier column. The mixed
  * GSp chart (x,y,z) retains the coupled relation xy=N(z). A
  * hyperbolic quadratic torus uses (a,mu), or a alone in Sp, with no imposed norm.
  * The quartic chart retains N_(4/2)(a)=mu, with intermediate target degree two.
  * Two negative one-cycles share mu and retain both quadratic norm equations.
  */
-export function symplecticChart(frame: SymplecticFrame, F: Matrix): SymplecticChart {
+export function symplecticChart(frame: SignedCycleFrame, F: Matrix): SymplecticChart {
   const action = multiply(multiply(frame.weights, F), integerInverse(frame.weights));
   const size = frame.weights.length;
   const unit = symbolicConstant(1);

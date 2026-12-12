@@ -15,7 +15,7 @@ import type {
 } from '../ConstrainedExpressionTypes.js';
 import type { EigenvalueExpression } from '../ExpressionTypes.js';
 import type { SymbolicElement } from '../SymbolicElementTypes.js';
-import { symplecticFrame } from './SymplecticFrame.js';
+import { signedCycleFrame } from '../signed-cycles/SignedCycleFrame.js';
 import { symplecticChart } from './SymplecticCharts.js';
 import { symplecticStratum } from './SymplecticStrata.js';
 import { symplecticGreenCoefficient } from './SymplecticGreen.js';
@@ -98,7 +98,7 @@ export function symplecticExpressionData(
   } else {
     group = input;
   }
-  const frame = symplecticFrame(group, extra.coset);
+  const frame = signedCycleFrame(group, extra.coset, 'C');
   if (parameter.stratum === 'regular-cycles') {
     return regularSymplecticCycleData(
       { group, frame, torus: subspets(input, [], word), ...extra },

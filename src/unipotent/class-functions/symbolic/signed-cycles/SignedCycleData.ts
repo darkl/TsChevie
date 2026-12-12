@@ -5,7 +5,8 @@ import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import type { RootDatumSubcoset } from '../../../../rootdata/RootDatumSubcoset.js';
 import type {
   ConstrainedExpressionData,
-  SymplecticRegularCycle,
+  SignedEigenvalueCycle,
+  OddOrthogonalRegularCycleParameter,
   SymplecticRegularCycleParameter,
   SymplecticSemisimpleCycleParameter,
   SymbolicSelfDualUnipotentOrbit,
@@ -18,29 +19,50 @@ import {
   immutableElement,
   thetaExpression,
 } from '../SymbolicElementArithmetic.js';
-import { symbolicConstant, symbolicFrobenius } from '../SymbolicElements.js';
+import { symbolicConstant, symbolicElement, symbolicFrobenius } from '../SymbolicElements.js';
 import type { SymbolicClassCondition, SymbolicElement } from '../SymbolicElementTypes.js';
-import type { SymplecticFrame } from './SymplecticFrame.js';
-import { symbolicCycleElement } from './SymplecticCharts.js';
+import type { SignedCycleFrame } from './SignedCycleFrame.js';
 import { torusSignedCycles, type TorusSignedCycle } from './SignedCycleMatching.js';
 
-/** Resolved split datum and actual embedded torus, shared with the C2 provider. */
-export interface SymplecticCycleContext {
+/**
+ * A positive cycle of length d has coordinates in F_(q^d). A negative cycle
+ * has coordinates in F_(q^(2d)) with N_(2d/d)=mu. Keep d as the norm target,
+ * including when mu belongs to F_q. The shared element factory validates degrees.
+ */
+export function symbolicCycleElement(
+  name: string,
+  length: number,
+  sign: 1 | -1,
+  mu: SymbolicElement,
+): SymbolicElement {
+  if (sign === 1) {
+    return symbolicElement(name, { fieldDegree: length });
+  }
+  return symbolicElement(name, { fieldDegree: 2 * length, norm: mu, normToDegree: length });
+}
+
+/** Resolved split datum and actual embedded torus in the original integral basis. */
+export interface SignedCycleContext {
   readonly group: RootDatum;
   readonly coset?: RootDatumCoset;
-  readonly frame: SymplecticFrame;
+  readonly frame: SignedCycleFrame;
   readonly torus: RootDatumSubcoset;
 }
 
 /** One distinct torus point with the exact Green coefficient of its centralizer torus. */
-export interface SymplecticCycleMatch {
+export interface SignedCycleMatch {
   readonly point: readonly SymbolicElement[];
   readonly coefficient: LaurentPolynomial;
 }
 
+type CycleParameter =
+  | SymplecticRegularCycleParameter
+  | SymplecticSemisimpleCycleParameter
+  | OddOrthogonalRegularCycleParameter;
+
 /** Certified symbolic domains and class conditions shared by cycle-based providers. */
-export interface SymplecticCycleClass {
-  readonly parameter: SymplecticRegularCycleParameter | SymplecticSemisimpleCycleParameter;
+interface SignedCycleClass<P extends CycleParameter> {
+  readonly parameter: P;
   readonly multiplier: SymbolicElement;
   readonly elements: readonly SymbolicElement[];
   readonly conditions: readonly SymbolicClassCondition[];
@@ -49,7 +71,7 @@ export interface SymplecticCycleClass {
 
 /** Retain the base-field multiplier and certify the Sp/GSp lattice convention. */
 export function cycleMultiplier(
-  frame: SymplecticFrame,
+  frame: SignedCycleFrame,
   supplied?: SymbolicElement,
 ): SymbolicElement {
   const mu = immutableElement(supplied ?? symbolicConstant(1));
@@ -63,10 +85,10 @@ export function cycleMultiplier(
 }
 
 /** Validate a primitive cycle's containing field and signed return norm, preserving its domain. */
-export function normalizedSymplecticCycle(
-  cycle: SymplecticRegularCycle,
+export function normalizedSignedCycle(
+  cycle: SignedEigenvalueCycle,
   mu: SymbolicElement,
-): SymplecticRegularCycle {
+): SignedEigenvalueCycle {
   if (
     !Number.isSafeInteger(cycle.length) ||
     cycle.length < 1 ||
@@ -93,7 +115,7 @@ export function normalizedSymplecticCycle(
 
 /** Certify primitive disjoint cycles with no self-dual eigenvalue, before applying multiplicity. */
 export function nonSelfDualCycleConditions(
-  cycles: readonly SymplecticRegularCycle[],
+  cycles: readonly SignedEigenvalueCycle[],
   mu: SymbolicElement,
 ): readonly SymbolicClassCondition[] {
   const values = cycles.flatMap((cycle) =>
@@ -128,11 +150,11 @@ export function nonSelfDualCycleConditions(
  * GSp appends its multiplier character and determinant mu^n. The supplied
  * matcher supplies torus, GL/U and symplectic centralizer-block coefficients.
  */
-export function cycleExpressionData(
-  context: SymplecticCycleContext,
-  data: SymplecticCycleClass,
-  matches: (target: readonly TorusSignedCycle[]) => readonly SymplecticCycleMatch[],
-): ConstrainedExpressionData {
+export function cycleExpressionData<P extends CycleParameter>(
+  context: SignedCycleContext,
+  data: SignedCycleClass<P>,
+  matches: (target: readonly TorusSignedCycle[]) => readonly SignedCycleMatch[],
+): ConstrainedExpressionData<P> {
   const { group, frame, torus } = context;
   const { parameter, elements, conditions, multiplier: mu } = data;
   const rank = group.semisimpleRank;

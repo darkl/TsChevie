@@ -55,8 +55,9 @@ label its unipotent characters, with degrees expressed in the field size q.
 ## Character calculations
 
 - Compute a [symbolic formula for a supplied class](docs/symbolic-deligne-lusztig.md#start-with-a-supplied-class)
-  or use the [symplectic class catalog](docs/symbolic-deligne-lusztig.md#q-free-symplectic-primary-catalogs)
-  to enumerate profiles and their multiplicities before choosing q.
+  or count class families before choosing q with the
+  [symplectic](docs/symbolic-deligne-lusztig.md#q-free-symplectic-primary-catalogs) and
+  [regular odd orthogonal](docs/symbolic-deligne-lusztig.md#regular-odd-orthogonal-class-families) catalogs.
 - Follow the [component transports in SO₅](docs/symbolic-deligne-lusztig.md#component-transport-contribution-expressions)
   or evaluate [an exact character on a rational mixed class](docs/deligne-lusztig.md#exact-values-on-a-rational-mixed-class).
 - Inspect [unipotent character records](docs/unipotent-characters.md) and

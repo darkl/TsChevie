@@ -81,7 +81,7 @@ interface SymplecticScalarSelection {
   readonly unipotent?: 'identity';
 }
 
-/** One reciprocal Frobenius orbit in a regular symplectic semisimple class. */
+/** One reciprocal Frobenius orbit outside the self-dual eigenvalues. */
 export interface SymplecticRegularCycle {
   /** Number of reciprocal pairs, a positive integer. */
   readonly length: number;
@@ -89,6 +89,29 @@ export interface SymplecticRegularCycle {
   readonly sign: 1 | -1;
   /** Shared symbolic element retaining its containing field and prescribed norm. */
   readonly element: SymbolicElement;
+}
+
+/**
+ * A reciprocal cycle of non-self-dual eigenvalues, with multiplier one in SO.
+ * Its length counts pairs and the sign records the Frobenius return on the two roots.
+ */
+export type SignedEigenvalueCycle = SymplecticRegularCycle;
+
+/** Rational type of the possible two-dimensional minus-one eigenspace in regular odd SO. */
+export type MinusOnePlane = 'absent' | 'split' | 'nonsplit';
+
+/**
+ * Regular semisimple class in split SO(2n+1) in odd characteristic.
+ * The one-dimensional +1 space is forced. A −1 plane occupies one rank
+ * and is specified separately from the disjoint non-self-dual cycles.
+ */
+export interface OddOrthogonalRegularCycleParameter {
+  readonly kind: 'odd-orthogonal';
+  readonly stratum: 'regular-cycles';
+  /** One primitive reciprocal orbit for each distinct irreducible trace polynomial. */
+  readonly cycles: readonly SignedEigenvalueCycle[];
+  /** Split means a hyperbolic plane, nonsplit means an anisotropic plane. */
+  readonly minusOne: MinusOnePlane;
 }
 
 /** Rank-general regular semisimple input at a fixed base-field multiplier. */
@@ -234,6 +257,10 @@ export type SymplecticRankTwoParameter =
     })
   | { readonly kind: 'symplectic'; readonly stratum: 'mixed-involution' };
 
+export type ConstrainedParameter =
+  | SymplecticExpressionParameter
+  | OddOrthogonalRegularCycleParameter;
+
 /**
  * A q-free expression with explicit domains and class conditions. Theta coordinates
  * are the declared torus chart; coordinateWeights translates integral character
@@ -241,7 +268,9 @@ export type SymplecticRankTwoParameter =
  * one class family, with field/norm assumptions and existence conditions retained
  * separately from the terms. All data are immutable records.
  */
-export interface ConstrainedDeligneLusztigExpression {
+export interface ConstrainedDeligneLusztigExpression<
+  P extends ConstrainedParameter = SymplecticExpressionParameter,
+> {
   readonly group: RootDatum;
   readonly coset?: RootDatumCoset;
   readonly torus: RootDatumSubcoset;
@@ -252,7 +281,7 @@ export interface ConstrainedDeligneLusztigExpression {
   /** Torus chart elements, retaining field degrees and coupled norm relations. */
   readonly coordinates: readonly SymbolicElement[];
   /** Normalized supplied class description, including its chosen unipotent partitions or labels. */
-  readonly parameter: SymplecticExpressionParameter;
+  readonly parameter: P;
   /** Embedded A1 x A1 centralizer for self-dual-pair, including a possible Frobenius exchange. */
   readonly connectedCentralizer?: RootDatumSubcoset;
   /** Exact rational column and rooted factor partitions selected in that centralizer. */
@@ -291,4 +320,6 @@ export interface SelfDualDeligneLusztigExpression extends ConstrainedDeligneLusz
 }
 
 /** Pure provider output; the shared boundary adds exact specialization. */
-export type ConstrainedExpressionData = Omit<ConstrainedDeligneLusztigExpression, 'specialize'>;
+export type ConstrainedExpressionData<
+  P extends ConstrainedParameter = SymplecticExpressionParameter,
+> = Omit<ConstrainedDeligneLusztigExpression<P>, 'specialize'>;

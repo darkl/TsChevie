@@ -6,12 +6,12 @@ import { finiteField } from '../../FiniteField.js';
 import type { SymbolicElement } from '../symbolic/SymbolicElementTypes.js';
 import type { SymplecticSemisimpleCycleParameter } from '../symbolic/ConstrainedExpressionTypes.js';
 import { symbolicElement, symbolicConstant } from '../symbolic/SymbolicElements.js';
-import { cycleMultiplier } from '../symbolic/symplectic/SymplecticCycleData.js';
-import { symplecticFrame } from '../symbolic/symplectic/SymplecticFrame.js';
-import { primaryMultiplicity } from './PrimaryCounting.js';
-import { normalizedPrimary, primaryProfiles, primaryRank } from './SymplecticPrimaryProfiles.js';
+import { cycleMultiplier } from '../symbolic/signed-cycles/SignedCycleData.js';
+import { signedCycleFrame } from '../symbolic/signed-cycles/SignedCycleFrame.js';
+import { traceOrbitMultiplicity } from './TraceOrbits.js';
+import { normalizedPrimary, primaryProfiles, primaryRank } from './PrimaryProfiles.js';
 import { normalizedSelfDual, selfDualProfiles } from './SymplecticSelfDualProfiles.js';
-import { symplecticOrbitCount } from './SymplecticOrbitCounts.js';
+import { traceOrbitCount } from './TraceOrbitCounts.js';
 import { symplecticClassParameters } from './SymplecticClassParameters.js';
 import type { SymplecticParameterData } from './SymplecticClassParameters.js';
 import type {
@@ -22,7 +22,6 @@ import type {
   SymplecticClassExistenceCondition,
   SymplecticClassInfo,
   SymplecticClassProfile,
-  SymplecticPrimaryType,
   SymplecticTraceOrbitKey,
 } from './SymplecticClassTypes.js';
 
@@ -71,7 +70,7 @@ export class SymplecticClassCatalog {
     } else {
       group = input;
     }
-    const frame = symplecticFrame(group, this.coset);
+    const frame = signedCycleFrame(group, this.coset, 'C');
     const characteristic = options.characteristic ?? 0;
     if (characteristic !== 0 && characteristic !== 2) {
       throw new RangeError('Select characteristic branch 0 (odd) or 2');
@@ -166,7 +165,7 @@ export class SymplecticClassCatalog {
    * @throws RangeError for a nonpositive/unsafe degree or sign other than +1/-1.
    */
   orbitCount(degree: number, sign: 1 | -1): RationalLaurentPolynomial {
-    return symplecticOrbitCount(degree, sign, this.multiplierSquareClass, this.characteristic);
+    return traceOrbitCount(degree, sign, this.multiplierSquareClass, this.characteristic);
   }
 
   /**
@@ -193,13 +192,6 @@ export class SymplecticClassCatalog {
     if (!Number.isSafeInteger(rank) || rank !== this.rank) {
       throw new RangeError('A primary profile must have the defining symplectic rank');
     }
-    const pools = new Map<string, SymplecticPrimaryType[]>();
-    for (const block of primary) {
-      const key = `${block.degree}:${block.sign}`;
-      const pool = pools.get(key) ?? [];
-      pool.push(block);
-      pools.set(key, pool);
-    }
     let characteristicKind: 'characteristic-not' | 'characteristic-is' = 'characteristic-not';
     if (this.characteristic === 2) {
       characteristicKind = 'characteristic-is';
@@ -213,20 +205,8 @@ export class SymplecticClassCatalog {
         squareRoot: this.squareRoot,
       }),
     ];
-    const choices = [...pools.values()].map((blocks) => {
-      const first = blocks[0];
-      const count = this.orbitCount(first.degree, first.sign);
-      conditions.push(
-        Object.freeze({
-          kind: 'orbit-capacity',
-          degree: first.degree,
-          sign: first.sign,
-          required: blocks.length,
-          available: count,
-        }),
-      );
-      return { count, decorations: blocks.map((block) => block.partition.join(',')) };
-    });
+    const supply = traceOrbitMultiplicity(primary, (degree, sign) => this.orbitCount(degree, sign));
+    conditions.push(...supply.conditions);
     let parameters: SymplecticParameterData | undefined;
     const domain = this.#domain;
     const expressions = (): SymplecticParameterData => {
@@ -242,7 +222,7 @@ export class SymplecticClassCatalog {
       name: this.multiplierSquareClass + '|' + JSON.stringify(profile),
       profile,
       selfDualClasses: selfDual.classes,
-      classMultiplicity: primaryMultiplicity(choices),
+      classMultiplicity: supply.multiplicity,
       conditions: Object.freeze(conditions),
       get parameter(): SymplecticSemisimpleCycleParameter {
         return expressions().parameter;

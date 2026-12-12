@@ -1,6 +1,8 @@
 import { constrainedExpression } from './ConstrainedExpressions.js';
 import type {
   ConstrainedDeligneLusztigExpression,
+  ConstrainedParameter,
+  OddOrthogonalRegularCycleParameter,
   SymplecticExpressionParameter,
   SelfDualDeligneLusztigExpression,
 } from './ConstrainedExpressionTypes.js';
@@ -182,6 +184,29 @@ export function deligneLusztigExpression(
 ): DeligneLusztigExpression;
 
 /**
+ * Construct the regular semisimple formula in split SO(2n+1) for odd q.
+ * A −1 plane selects a positive or negative one-cycle. Its two rational
+ * component transports give coefficient two at each distinct matching point.
+ * Without the plane, every coefficient is one. A different signed torus
+ * returns an empty sum and retains the class conditions.
+ * @param input Split odd SO vector datum or its identity Frobenius coset.
+ * @param word Zero-based torus word in the supplied root frame.
+ * @param parameter A regular class, for example the parameter of an oddOrthogonalClassTypes record.
+ * @param maximumTerms Bound on distinct returned torus points, default 100,000.
+ * @throws RangeError for an unsupported lattice, invalid cycle data or an exceeded term budget.
+ * @example
+ * const G = rootdatum('so', 5);
+ * const info = oddOrthogonalClassTypes(G).classInfo({primary:[{degree:1,sign:1}],minusOne:'nonsplit'});
+ * deligneLusztigExpression(G,[0],info.parameter).terms.map(t=>t.coefficient.toString()); // ["2","2"]
+ */
+export function deligneLusztigExpression(
+  input: RootDatum | RootDatumCoset,
+  word: readonly number[],
+  parameter: OddOrthogonalRegularCycleParameter,
+  maximumTerms?: number,
+): ConstrainedDeligneLusztigExpression<OddOrthogonalRegularCycleParameter>;
+
+/**
  * Construct the odd-characteristic Sp4/GSp4 formula on distinct self-dual eigenspaces a,-a.
  * Degree-one a gives fixed A1 factors; degree two imposes F(a)=-a and exchanges them.
  * The result retains the embedded centralizer, exact rational label and rooted factor partitions.
@@ -283,9 +308,9 @@ export function deligneLusztigExpression(
 export function deligneLusztigExpression(
   input: RootDatum | RootDatumCoset,
   word: readonly number[],
-  parameter: readonly GeneralLinearEigenvalueType[] | SymplecticExpressionParameter,
+  parameter: readonly GeneralLinearEigenvalueType[] | ConstrainedParameter,
   maximumTerms: number = 100_000,
-): DeligneLusztigExpression | ConstrainedDeligneLusztigExpression {
+): DeligneLusztigExpression | ConstrainedDeligneLusztigExpression<ConstrainedParameter> {
   if ('kind' in parameter) {
     return constrainedExpression(input, word, parameter, maximumTerms);
   }

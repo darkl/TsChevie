@@ -5,14 +5,14 @@ import type {
   SymplecticRegularCycleParameter,
 } from '../ConstrainedExpressionTypes.js';
 import type { SymbolicElement } from '../SymbolicElementTypes.js';
-import { regularSignedCycleMatches } from './SignedCycleMatching.js';
+import { regularSignedCycleMatches } from '../signed-cycles/SignedCycleMatching.js';
 import {
   cycleMultiplier,
-  normalizedSymplecticCycle,
+  normalizedSignedCycle,
   nonSelfDualCycleConditions,
   cycleExpressionData,
-  type SymplecticCycleContext,
-} from './SymplecticCycleData.js';
+  type SignedCycleContext,
+} from '../signed-cycles/SignedCycleData.js';
 
 /** Validate the regular stratum's rank and keep its original orbit ordering. */
 function normalizedCycles(
@@ -27,7 +27,7 @@ function normalizedCycles(
     throw new RangeError('Regular signed cycles must fill the defining rank');
   }
   const cycles = parameter.cycles.map((cycle: SymplecticRegularCycle) =>
-    normalizedSymplecticCycle(cycle, mu),
+    normalizedSignedCycle(cycle, mu),
   );
   if (cycles.reduce((sum, cycle) => sum + cycle.length, 0) !== rank) {
     throw new RangeError('Signed cycle lengths must sum to the defining rank');
@@ -37,7 +37,7 @@ function normalizedCycles(
 
 /** Construct the regular coefficient-one Weyl sum using the shared cycle domains and chart. */
 export function regularSymplecticCycleData(
-  context: SymplecticCycleContext,
+  context: SignedCycleContext,
   parameter: SymplecticRegularCycleParameter,
   maximumTerms: number,
 ): ConstrainedExpressionData {

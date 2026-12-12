@@ -1,5 +1,5 @@
 import type { Matrix } from '../../../../algebra/Matrix.js';
-import type { SymplecticRegularCycle } from '../ConstrainedExpressionTypes.js';
+import type { SignedEigenvalueCycle } from '../ConstrainedExpressionTypes.js';
 import { elementPower, elementProduct, symbolicPointKey } from '../SymbolicElementArithmetic.js';
 import { symbolicFrobenius } from '../SymbolicElements.js';
 import type { SymbolicElement } from '../SymbolicElementTypes.js';
@@ -37,7 +37,7 @@ export function torusSignedCycles(
       return [index];
     });
     if (nonzero.length !== 1 || Math.abs(row[nonzero[0]]) !== 1) {
-      throw new RangeError('A regular symplectic torus requires a signed permutation');
+      throw new RangeError('The torus requires a signed permutation');
     }
     const target = nonzero[0];
     let sign: 1 | -1 = 1;
@@ -83,9 +83,9 @@ export function torusSignedCycles(
   return Object.freeze(result);
 }
 
-/** Frobenius phases and reciprocal orientations of one primitive non-self-dual orbit. */
+/** Frobenius phases and reciprocal orientations of one signed eigenvalue orbit. */
 export function reciprocalCyclePhases(
-  cycle: SymplecticRegularCycle,
+  cycle: SignedEigenvalueCycle,
   mu: SymbolicElement,
 ): readonly SymbolicElement[] {
   const values: SymbolicElement[] = [];
@@ -107,13 +107,13 @@ function signature(cycles: readonly { readonly length: number; readonly sign: 1 
  * Match equal signed cycles directly. Each length-d cycle permits 2d choices
  * of Frobenius phase and reciprocal orientation; cycles of the same type may
  * be assigned in any order. Every returned tuple is one distinct torus point
- * in the cycle chart. A regular centralizer is a torus, hence no multiplicity
- * or nonconstant Green factor is needed. The search enumerates compatible cycle
- * assignments and their phases directly.
+ * in the cycle chart. For the optional −1 plane in odd SO both orientations
+ * give one value. The caller accounts for its two component transports.
+ * The search enumerates compatible cycle assignments and their phases directly.
  * @throws RangeError when distinct matches exceed maximumTerms.
  */
 export function regularSignedCycleMatches(
-  cycles: readonly SymplecticRegularCycle[],
+  cycles: readonly SignedEigenvalueCycle[],
   torus: readonly TorusSignedCycle[],
   mu: SymbolicElement,
   maximumTerms: number,

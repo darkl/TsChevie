@@ -259,20 +259,24 @@ specialization check.
 The symbolic layer shares multiplicative element normalization, field/norm
 constraints with explicit intermediate targets, exact specialization and
 `WeylExpressionOrbit.ts` across strata.
-`symplectic/SignedCycleMatching.ts` certifies the actual torus action as a signed
-permutation and matches compatible cycle types directly. `SymplecticRegularCycles.ts`
+`signed-cycles/SignedCycleFrame.ts` certifies the defining weights against
+the roots, coroots and integral lattice of split Sp, GSp or odd SO. In GSp
+it also certifies the primitive multiplier.
+`signed-cycles/SignedCycleMatching.ts` recovers the signed permutation from
+the torus action and matches compatible cycle types directly.
+`signed-cycles/OddOrthogonalCycles.ts` adds the signed one-cycle of a −1
+plane and accounts for both component transports at each distinct point. `SymplecticRegularCycles.ts`
 validates arbitrary-rank class fields and intermediate norms, exposes one θ coordinate
 per torus cycle, and records the full regularity conditions. Its Green coefficient is
-one. The defining-weight frame is certified against both roots and coroots in the
-original lattice, including the primitive GSp multiplier. The independent test oracle
+one. The independent test oracle
 factors xⁿh(x+μ/x) and never imports production matching.
 `SymbolicRelations.ts` reduces monomials under separately declared class
-equalities. Its `symplectic/` group separates integral defining-weight
-certification, constrained torus charts, class strata and the C₂ provider.
+equalities. The `symplectic/` group separates constrained torus
+charts, class strata and the C₂ provider.
 `SymplecticStrata.ts` assembles the starting torus point and class metadata;
 `SymplecticClassRelations.ts` owns quadratic/quartic/scalar class equations and
-monomial normalization. `SymplecticCharts.ts` shares the field/norm constructor
-between established rank-two charts and regular signed cycles. Positive length d gives field
+monomial normalization. `SymplecticCharts.ts` uses the shared field and norm
+constructor in `signed-cycles/SignedCycleData.ts`. Positive length d gives field
 degree d; negative length d gives degree 2d and norm target d. The two negative
 one-cycles retain their common multiplier. Exact empty Weyl intersections bypass
 Green lookup while retaining all class conditions for specialization.
@@ -299,7 +303,7 @@ The [symbolic workflow guide](symbolic-deligne-lusztig.md) and
 [rank-two chart reference](symbolic-symplectic.md) document those coordinate
 conventions separately from finite-field evaluation.
 
-`SymplecticCycleData.ts` shares immutable orbit domains, class inequalities,
+`signed-cycles/SignedCycleData.ts` shares immutable orbit domains, class inequalities,
 fresh torus coordinates and full-lattice assembly between regular and repeated
 cycle strata. `SymplecticSemisimpleCycles.ts` merges reciprocal Frobenius orbits,
 allocates torus cycles to multiplicity capacities and combines Jordan partitions
@@ -322,7 +326,7 @@ of the Springer characters descending through the center, in the existing
 binary component basis. `SymplecticBlockGreen.ts` requests the shared
 symplectic Green factors for a nonidentity label and substitutes the return
 field q^d. Identity retains the exact order-quotient shortcut. Both operations
-leave the caller's lattice and torus-chart assembly in `SymplecticCycleData.ts`.
+leave the caller's lattice and torus-chart assembly in `signed-cycles/SignedCycleData.ts`.
 
 `class-functions/DeligneLusztigContributions.ts` shares connected-label lookup,
 ordinary Green rows and every weight-one component transport between the
@@ -356,10 +360,13 @@ validation, matching and specialization by responsibility.
 
 `unipotent/class-functions/catalogs/` owns q-free primary profiles.
 `PrimaryCounting.ts` shares Möbius and falling-factorial arithmetic with the
-GL class catalog. The symplectic modules separate exact trace pools, lazy
-primary and self-dual enumeration, symbolic parameter construction, public
-contracts and the catalog facade. Self-dual labels and the common similitude
-operation come from `symbolic/symplectic/SymplecticBlockClasses.ts`; class-side
-iteration constructs no Green, ICC or character-value factors. Public imports
+GL class catalog. `TraceOrbitCounts.ts`, `TraceOrbits.ts` and `PrimaryProfiles.ts`
+supply signed trace counts, keys and lazy primary enumeration for the symplectic
+and odd orthogonal catalogs.
+`OddOrthogonalClassCatalog.ts` uses multiplicity one and records the rational
+type of the optional −1 plane. Its public factory is `oddOrthogonalClassTypes`.
+The symplectic modules add Jordan partitions and self-dual enumeration.
+Self-dual labels and the common similitude operation come from `symbolic/symplectic/SymplecticBlockClasses.ts`; class-side
+iteration constructs no Green, ICC or character-value factors. Symplectic imports
 are `SymplecticClassCatalog` and `symplecticClassTypes` in the root and unipotent
 namespaces.

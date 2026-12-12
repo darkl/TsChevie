@@ -2,36 +2,45 @@ import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
 import { enumerationBudget } from '../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { specializeConstrainedExpression } from './ConstrainedSpecialization.js';
+import { oddOrthogonalExpressionData } from './signed-cycles/OddOrthogonalCycles.js';
 import { symplecticExpressionData } from './symplectic/SymplecticExpressionProvider.js';
 import type {
   ConstrainedDeligneLusztigExpression,
   ConstrainedExpressionData,
-  SymplecticExpressionParameter,
+  ConstrainedParameter,
 } from './ConstrainedExpressionTypes.js';
 import type {
   DeligneLusztigExpressionSpecialization,
   SpecializedDeligneLusztigExpression,
 } from './ExpressionTypes.js';
 
-type Provider = (
-  input: RootDatum | RootDatumCoset,
-  word: readonly number[],
-  parameter: SymplecticExpressionParameter,
-  maximumTerms: number,
-) => ConstrainedExpressionData;
-const providers: ReadonlyMap<string, Provider> = new Map([
-  ['symplectic', symplecticExpressionData],
-]);
+type ParameterByFamily = {
+  [K in ConstrainedParameter['kind']]: Extract<ConstrainedParameter, { readonly kind: K }>;
+};
 
-/** Select one family provider; exact specialization is shared across its constrained strata. */
-export function constrainedExpression(
+type Providers = {
+  [K in keyof ParameterByFamily]: (
+    input: RootDatum | RootDatumCoset,
+    word: readonly number[],
+    parameter: ParameterByFamily[K],
+    maximumTerms: number,
+  ) => ConstrainedExpressionData<ParameterByFamily[K]>;
+};
+const providers: Providers = {
+  symplectic: symplecticExpressionData,
+  'odd-orthogonal': oddOrthogonalExpressionData,
+};
+
+/** Select one family provider and retain its exact parameter type through specialization. */
+export function constrainedExpression<K extends keyof ParameterByFamily>(
   input: RootDatum | RootDatumCoset,
   word: readonly number[],
-  parameter: SymplecticExpressionParameter,
+  parameter: ParameterByFamily[K] & { readonly kind: K },
   maximumTerms: number,
-): ConstrainedDeligneLusztigExpression {
-  const provider = providers.get(parameter.kind);
-  if (provider === undefined) {
+): ConstrainedDeligneLusztigExpression<ParameterByFamily[K]> {
+  const kind: K = parameter.kind;
+  const provider = providers[kind];
+  if (!Object.hasOwn(providers, kind)) {
     throw new RangeError('No constrained symbolic expression provider supports this parameter');
   }
   const data = provider(input, word, parameter, enumerationBudget(maximumTerms, 'maximumTerms'));
