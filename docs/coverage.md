@@ -214,22 +214,26 @@ rational labels, and changed integral frames preserve character values.
 ## Projective unitary class catalog
 
 [`projectiveUnitaryClassTypes`](mixed-classes.md#regular-projective-unitary-families)
-constructs regular semisimple PGUₙ(q) families in the native adjoint
+constructs regular and [mixed PGUₙ(q) families](mixed-classes.md#projective-unitary-jordan-families) in the native adjoint
 unitary datum, including its low-rank forms. Its scalar group has order
 q+1 and Frobenius acts by −q on the geometric cyclic component group.
 The original paired lattice and full embedded torus action are retained.
 
-| Scope                                 | Status                                |
-| ------------------------------------- | ------------------------------------- |
-| Regular semisimple PGU catalog        | Rank-general norm-one scalar quotient |
-| Mixed PGU Jordan catalog              | Open                                  |
-| Symbolic PGU torus-character formulas | Open                                  |
+| Scope                                 | Status                                   |
+| ------------------------------------- | ---------------------------------------- |
+| Regular semisimple PGU catalog        | Rank-general norm-one scalar quotient    |
+| Mixed PGU Jordan catalog              | Rank-general decorated norm-one quotient |
+| Symbolic PGU torus-character formulas | Open                                     |
 
-Independent inverse-Frobenius spectra check every primary/scalar stratum
-and centralizer for n ≤ 6 at q=2,3 and n ≤ 5 at q=4,5.
+Independent inverse-Frobenius spectra check every regular and mixed
+primary/scalar stratum and centralizer for n ≤ 6 at q=2,3 and n ≤ 5
+at q=4,5. The mixed class sizes sum to the full group order in all 22 cases.
 Exact regressions retain PGU₃(2)'s three regular labels and centralizers
 27, 9, 9, and distinguish the C₄ component action at q=3 and q=5.
-Lattice and paired-root changes check the transported Frobenius.
+Mixed PGU₄ and PGU₆ regressions distinguish semisimple scalar symmetries
+from the subgroup preserving Jordan partitions. Repeated quadratic and cubic
+primaries test the exact linear and unitary return maps. Lattice and
+paired-root changes check the full embedded Frobenius.
 The conditional count polynomials are compared coefficient by coefficient;
 routine tests use the committed independent oracles without Julia.
 

@@ -1,5 +1,5 @@
 import type { SemisimpleElement } from '../../../../rootdata/semisimple/geometric/SemisimpleElement.js';
-import type { UnitaryJordanParameter } from '../UnitaryClassCatalog.js';
+import type { UnitaryClassProfile, UnitaryJordanParameter } from '../UnitaryClassCatalog.js';
 import type { SpectrumSpecialization } from '../DeterminantOneDomain.js';
 import type { DeterminantCount } from '../DeterminantCounts.js';
 import type { SymbolicClassCondition } from '../../symbolic/SymbolicElementTypes.js';
@@ -17,6 +17,8 @@ export type ProjectiveUnitaryCount = DeterminantCount;
 
 /** Distinct inverse-Frobenius primaries with their Jordan-preserving norm-one scalar subgroup. */
 export interface ProjectiveUnitaryClassProfile extends ProjectiveLinearClassProfile {
+  /** Distinct x -> x^(-q) orbits, each with the partition on one eigenspace. */
+  readonly primary: UnitaryClassProfile['primary'];
   /** Order of the rational norm-one scalars preserving every partition, a divisor of n. */
   readonly scalarOrder: number;
 }

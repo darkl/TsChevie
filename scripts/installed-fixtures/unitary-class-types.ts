@@ -6,6 +6,7 @@ import {
 } from '../../test/fixtures/verify-special-unitary-class-types.ts';
 import {
   ProjectiveUnitaryClassCatalog,
+  ProjectiveUnitaryJordanCatalog,
   projectiveUnitaryClassTypes,
   SpecialUnitaryClassCatalog,
   SpecialUnitaryJordanCatalog,
@@ -39,6 +40,14 @@ import {
   verifyProjectiveUnitaryScalars,
 } from '../../test/fixtures/verify-projective-unitary-class-types.ts';
 
+import {
+  verifyProjectiveUnitaryJordanDescent,
+  verifyProjectiveUnitaryJordanFrobenius,
+} from '../../test/fixtures/verify-projective-unitary-jordan.ts';
+
+assert.equal(api.ProjectiveUnitaryJordanCatalog, ProjectiveUnitaryJordanCatalog);
+verifyProjectiveUnitaryJordanDescent(api);
+verifyProjectiveUnitaryJordanFrobenius(api);
 assert.equal(api.ProjectiveUnitaryClassCatalog, ProjectiveUnitaryClassCatalog);
 assert.equal(api.projectiveUnitaryClassTypes, projectiveUnitaryClassTypes);
 verifyProjectiveUnitaryLabels(api);

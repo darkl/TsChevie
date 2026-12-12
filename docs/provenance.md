@@ -1030,6 +1030,16 @@ The S₆ fixed-flag control is an original duad/syntheme computation; complete
 ordinary Green coefficients reuse the existing MIT Chevie.jl fixtures with
 their recorded revision and label conventions. No external implementation is copied.
 
+The mixed PGU catalog is original MIT work on unitary primary orbits under
+x ↦ x^(−q), partition decorations and one common norm-one scalar quotient.
+The total uses
+[Macdonald's class-count formula, recorded in Fulman–Guralnick §3.3](https://arxiv.org/pdf/0902.2238#page=14);
+centralizer factors follow the unitary Jordan classification in §6.2.
+Independent fixtures enumerate finite cyclic primary orbits and their
+decorated scalar translates, checking the full class equation in small fields.
+Shared lattice transport and scalar-cycle code are reused from the existing
+MIT catalog; no external tables or implementation are copied.
+
 The embedded orthogonal D component action is an original weighted-diagram
 transport anchored by the integral vector weight and its parabolic orbit size.
 Its rational-label certificate uses the odd-block isometry argument and

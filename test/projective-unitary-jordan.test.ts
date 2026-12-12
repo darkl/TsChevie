@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import * as api from '../src/index.js';
 import * as linear from '../src/unipotent/class-functions/GeneralLinearClasses.js';
-import { multiply } from '../src/algebra/Matrix.js';
+import { identity, integerInverse, multiply, transpose } from '../src/algebra/Matrix.js';
 import { canonicalPolynomial } from './fixtures/canonical.ts';
 import { projectiveJordanProfileKey } from './fixtures/projective-jordan-orbits.ts';
 import { projectiveUnitaryJordanCounts } from './fixtures/projective-unitary-jordan-orbits.ts';
@@ -89,6 +89,79 @@ it('keeps regular defaults and q-symbolic full totals without visiting the profi
   } finally {
     vi.restoreAllMocks();
   }
+});
+
+it('has linear even-degree and unitary odd-degree returns on nontrivial A2 blocks', () => {
+  for (const [degree, q, denominator, scalarOrder] of [
+    [2, 3, 8, 2],
+    [3, 2, 9, 3],
+  ] as const) {
+    const catalog = api.projectiveUnitaryClassTypes(api.rootdatum('psu', degree * 3), {
+      scope: 'all',
+    });
+    const r = catalog
+      .classInfo({ primary: [{ degree, partition: [2, 1] }], scalarOrder })
+      .rationalRepresentative({
+        fieldSize: q,
+        eigenvalues: { x1: new api.Rational(1, denominator) },
+      });
+    const centralizer = r.connectedCentralizer;
+    const roots = centralizer.W.simpleroots;
+    let action = identity(catalog.rank);
+    for (let i = 0; i < degree; i++) {
+      action = multiply(action, centralizer.F);
+    }
+    const expected = [...roots];
+    for (const component of centralizer.W.components) {
+      expect(component.type).toBe('A');
+      expect(component.indices.length).toBe(2);
+      if (degree % 2 !== 0) {
+        const [i, j] = component.indices;
+        [expected[i], expected[j]] = [expected[j], expected[i]];
+      }
+    }
+    expect(multiply(roots, action)).toEqual(expected);
+  }
+});
+
+it('transports mixed centralizer roots and full Frobenius in a reordered integral frame', () => {
+  const original = api.rootdatum('psu', 4);
+  if (!(original instanceof api.RootDatumCoset)) {
+    throw new Error('Expected an adjoint unitary coset');
+  }
+  const change = [
+    [1, 2, 0],
+    [0, 1, 3],
+    [0, 0, 1],
+  ];
+  const inverse = integerInverse(change);
+  const order = [0, 2, 1];
+  const moved = new api.RootDatum(
+    multiply(
+      order.map((i) => original.W.simpleroots[i]),
+      change,
+    ),
+    multiply(
+      order.map((i) => original.W.simplecoroots[i]),
+      transpose(inverse),
+    ),
+  );
+  const coset = api.spets(moved, multiply(multiply(inverse, original.F), change));
+  const first = api.projectiveUnitaryClassTypes(original, { scope: 'all' });
+  const second = api.projectiveUnitaryClassTypes(coset, { scope: 'all' });
+  const profile = { primary: [{ degree: 2, partition: [2] }], scalarOrder: 2 };
+  const at = { fieldSize: 3, eigenvalues: { x1: new api.Rational(1, 8) } };
+  const a = first.classInfo(profile).rationalRepresentative(at);
+  const b = second.classInfo(profile).rationalRepresentative(at);
+  expect(b.group).toBe(moved);
+  expect(b.connectedCentralizer.parent).toBe(coset);
+  expect(b.element.toJSON()).toEqual(a.element.pullback(inverse).toJSON());
+  expect(b.frobeniusWord).toEqual(a.frobeniusWord.map((i) => order.indexOf(i)));
+  expect(b.connectedCentralizer.inputF).toEqual(
+    multiply(multiply(inverse, a.connectedCentralizer.inputF), change),
+  );
+  expect(b.rationalKey).toBe(a.rationalKey);
+  expect(b.unipotentPartitions).toEqual(a.unipotentPartitions);
 });
 
 it('retains the complete embedded Frobenius on the quadratic mixed primary', () => {

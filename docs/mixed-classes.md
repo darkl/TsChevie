@@ -538,6 +538,69 @@ uses the regular Uₙ(q) counts of
 [Fulman–Guralnick, Theorem 3.2](https://arxiv.org/pdf/1209.3345#page=5)
 and divides by q+1. The total stays lazy and independent of profile enumeration.
 
+## Projective unitary Jordan families
+
+Use `projectiveUnitaryClassTypes(G, {scope: 'all'})` for all Jordan
+families in the same PGU datum. The default scope stays regular semisimple.
+Each primary carries an arbitrary positive partition on one eigenspace.
+
+The scalar subgroup for a mixed class preserves the **partitions**, as
+well as the eigenvalues. A scalar can swap two equal-dimensional eigenspaces
+in the semisimple part and fail to preserve their different Jordan partitions.
+
+```js
+import { Rational, rootdatum, projectiveUnitaryClassTypes } from 'tschevie';
+
+const catalog = projectiveUnitaryClassTypes(rootdatum('psu', 4), { scope: 'all' });
+const family = catalog.classInfo({
+  primary: [
+    { degree: 1, partition: [2] },
+    { degree: 1, partition: [1, 1] },
+  ],
+  scalarOrder: 1,
+});
+const marked = family.rationalRepresentative({
+  fieldSize: 3,
+  eigenvalues: { x1: 0, x2: new Rational(1, 2) },
+});
+console.log(marked.semisimpleScalarStabilizer.rationalOrder, marked.scalarStabilizer.rationalOrder);
+console.log(marked.semisimpleCentralizerOrder.toString(), marked.centralizerOrder.toString());
+```
+
+```text
+2 1
+4608 288
+```
+
+Both eigenspaces have dimension two. Their semisimple scalar C₂ exchanges
+them, but only the identity preserves partitions (2) and (1,1). Replacing
+both partitions by (2) retains C₂ and gives mixed centralizer order 72 at q=3.
+
+- `semisimplePart(options)` returns the geometric semisimple point.
+- `rationalRepresentative(options)` also retains the distinct eigenvalue
+  phases, their unipotent partitions, and the full connected semisimple
+  centralizer in the original lattice. Its rational key uses the decorated
+  norm-one scalar orbit.
+- `semisimpleScalarStabilizer(options)` uses eigenspace multiplicities;
+  `scalarStabilizer(options)` uses full partitions. Both retain the −q
+  action on geometric components.
+- `centralizerOrder` belongs to the full mixed class:
+  `scalarOrder * |C_U(g)| / (q+1)`. The quotient by q+1 is taken once.
+  `semisimpleCentralizerOrder` uses the larger semisimple stabilizer.
+
+On a repeated degree-d primary, the connected centralizer has d linear
+blocks permuted by Frobenius. Their return is unitary for odd d and linear
+for even d, over F\_(q^d). The written `frobeniusWord` and embedded
+`inputF` retain the full action, before choosing the positive chamber.
+
+The full count is
+`k(PGU_n(q)) = sum_{r | gcd(n,q+1)} phi(r) * k(U_(n/r)(q)) / (q+1)`,
+[Macdonald's formula as recorded by Fulman–Guralnick, §3.3](https://arxiv.org/pdf/0902.2238#page=14).
+Each Jordan size contributes a unitary polynomial factor; scalar order r
+replaces its variable by its r-th power. The resulting count stays q-symbolic
+and lazy. PGU₃(2), for example, has ten classes in all, including its three
+regular semisimple labels.
+
 ## Regular special unitary families
 
 Use `specialUnitaryClassTypes(rootdatum('su', n))` for regular semisimple

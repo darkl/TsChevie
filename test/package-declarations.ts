@@ -3,6 +3,10 @@ import { cartanmat } from 'tschevie/coxeter';
 import { RootDatum, type RootDatumCoset } from 'tschevie/rootdata';
 import {
   ProjectiveUnitaryClassCatalog,
+  ProjectiveUnitaryJordanCatalog,
+  type ProjectiveUnitaryJordanInfo,
+  type ProjectiveUnitaryJordanRepresentative,
+  type NumericProjectiveUnitaryJordanInfo,
   projectiveUnitaryClassTypes,
   type ProjectiveUnitaryClassInfo,
   type ProjectiveUnitaryParameter,
@@ -57,6 +61,34 @@ projectiveUnitary.expression([]);
 pguParameter.primary[0].partition.push(2);
 // @ts-expect-error A unitary projective parameter has a distinct family identity.
 const wrongProjectiveKind: ProjectiveLinearParameter = pguParameter;
+
+const mixedUnitary: ProjectiveUnitaryJordanCatalog = projectiveUnitaryClassTypes(
+  rootdatum('psu', 4),
+  { scope: 'all' },
+);
+const pguMixedInfo: ProjectiveUnitaryJordanInfo = mixedUnitary.classInfo({
+  primary: [{ degree: 2, partition: [2] }],
+  scalarOrder: 2,
+});
+const pguMixedPoint: ProjectiveUnitaryJordanRepresentative = pguMixedInfo.rationalRepresentative({
+  fieldSize: 3,
+  eigenvalues: { x1: new Rational(1, 8) },
+});
+const pguMixedPartition: readonly number[] = pguMixedPoint.unipotentPartitions[0];
+const pguSemisimpleGroup: ProjectiveScalarStabilizer = pguMixedInfo.semisimpleScalarStabilizer({
+  fieldSize: 3,
+  eigenvalues: { x1: new Rational(1, 8) },
+});
+const pguMixedNumeric: Iterable<NumericProjectiveUnitaryJordanInfo> = mixedUnitary.specialize(3);
+const pguAllScope: 'all' = new ProjectiveUnitaryJordanCatalog(rootdatum('psu', 4)).scope;
+// @ts-expect-error Mixed unipotent partitions retain their immutable shape.
+pguMixedPartition.push(3);
+// @ts-expect-error Mixed families expose their semisimple part explicitly.
+pguMixedInfo.representative({});
+// @ts-expect-error PGU torus formulas have a separate provider boundary.
+mixedUnitary.expression([]);
+// @ts-expect-error Scopes are exact discriminants.
+projectiveUnitaryClassTypes(rootdatum('psu', 3), { scope: 'mixed' });
 
 const projectiveCatalog: ProjectiveLinearClassCatalog = projectiveLinearClassTypes(
   rootdatum('pgl', 3),
