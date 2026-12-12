@@ -1,3 +1,4 @@
+import type { SpecialLinearParameter } from '../../catalogs/SpecialLinearClassCatalog.js';
 import type { SpecialUnitaryParameter } from '../../catalogs/SpecialUnitaryDomain.js';
 import type { UnitaryJordanParameter } from '../../catalogs/UnitaryClassCatalog.js';
 import type { EigenvalueExpression } from '../ExpressionTypes.js';
@@ -65,6 +66,7 @@ export interface SignedCycleMatch {
 
 type CycleParameter =
   | UnitaryJordanParameter
+  | SpecialLinearParameter
   | SpecialUnitaryParameter
   | SymplecticRegularCycleParameter
   | SymplecticSemisimpleCycleParameter
@@ -79,7 +81,7 @@ interface SignedCycleClass<P extends CycleParameter> {
   readonly multiplier: SymbolicElement;
   readonly elements: readonly SymbolicElement[];
   readonly conditions: readonly SymbolicClassCondition[];
-  /** Unitary determinants use the norms of the marked eigenvalue orbits. */
+  /** Type-A determinants use the norms of the marked eigenvalue orbits. */
   readonly determinant?: EigenvalueExpression;
   readonly selfDualUnipotentOrbit?: SymbolicSelfDualUnipotentOrbit | undefined;
 }

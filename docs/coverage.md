@@ -160,8 +160,14 @@ and centralizer orders. Independent assignments of actual orbits and
 centralizer determinant images check every profile through n = 6 at
 q = 2, 3, 4, 5. Symbolic totals and class equations agree through n = 8.
 The SL₆ degree-one and degree-two example checks the change in splitting
-at fixed determinant inventory over q = 7 and 4. Central quotient catalogs
-and symbolic SL torus sums remain open.
+at fixed determinant inventory over q = 7 and 4.
+
+Both scopes support [symbolic torus sums](symbolic-deligne-lusztig.md#special-linear-torus-sums)
+in the supplied SL lattice. Tests compare all five ordinary SL₄ Green rows
+with the Chevie.jl rational columns at q = 2, 3, 5 and the (2,3) torus
+in SL₅(3) with direct rational-class evaluation. The mixed SL₆ example
+checks 12 marked arguments, both labels at q = 7 and invariance under a
+determinant twist. Central quotient catalogs remain open.
 
 ## Special unitary class catalog
 

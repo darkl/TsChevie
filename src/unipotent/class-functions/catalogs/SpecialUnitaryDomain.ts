@@ -4,7 +4,7 @@ import { specialUnitaryClassDomain } from '../GeneralLinearClassFrame.js';
 import type { DeterminantForm, SpectrumSpecialization } from './DeterminantOneDomain.js';
 import type { EigenvalueExpression } from '../symbolic/ExpressionTypes.js';
 import type { SymbolicClassCondition } from '../symbolic/SymbolicElementTypes.js';
-import { specialUnitarySpectrum } from '../symbolic/signed-cycles/UnitaryCycles.js';
+import { specialUnitarySpectrum } from '../symbolic/signed-cycles/TypeACycles.js';
 import {
   markUnitaryPrimary,
   unitaryCentralizerOrder,

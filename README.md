@@ -79,7 +79,8 @@ or [choose a class catalog](docs/symbolic-deligne-lusztig.md#supplied-classes-an
 
 - Count Jordan classes in [SLₙ](docs/mixed-classes.md#special-linear-jordan-families)
   and [SUₙ](docs/mixed-classes.md#special-unitary-jordan-families),
-  or [evaluate a mixed class on each SU label](docs/symbolic-deligne-lusztig.md#special-unitary-torus-sums).
+  then evaluate a torus sum on each [SL label](docs/symbolic-deligne-lusztig.md#special-linear-torus-sums)
+  or [SU label](docs/symbolic-deligne-lusztig.md#special-unitary-torus-sums).
 - Start with [a connected SO₄ label in SO₅](docs/symbolic-deligne-lusztig.md#from-a-class-label-to-a-formula)
   or [a pair of orientations in SO₈](docs/symbolic-deligne-lusztig.md#even-orthogonal-jordan-families).
 - [Supply eigenvalues directly](docs/symbolic-deligne-lusztig.md#start-with-a-supplied-class)

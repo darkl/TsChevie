@@ -1,3 +1,4 @@
+import type { SpecialLinearParameter } from '../catalogs/SpecialLinearClassCatalog.js';
 import type { SpecialUnitaryParameter } from '../catalogs/SpecialUnitaryDomain.js';
 import type { UnitaryJordanParameter } from '../catalogs/UnitaryClassCatalog.js';
 import type { EvenOrthogonalJordanParameter } from '../catalogs/EvenOrthogonalJordanTypes.js';
@@ -187,6 +188,24 @@ export function deligneLusztigExpression(
   parameter: readonly GeneralLinearEigenvalueType[],
   maximumTerms?: number,
 ): DeligneLusztigExpression;
+
+/**
+ * Compute a uniform Deligne–Lusztig sum on the determinant kernel in split SL.
+ * A degree-d orbit contributes its q-power conjugates and a GL Green factor over
+ * q^d. The product of norms, with Jordan multiplicities, must equal one.
+ * @param input Simply connected split type-A datum or its identity Frobenius coset.
+ * @param word Zero-based Weyl word specifying the marked torus.
+ * @param parameter Marks from specialLinearClassTypes. The formula reconstructs
+ * the orbit and determinant conditions from these marks.
+ * @param maximumTerms Upper bound on distinct torus arguments (default 100,000).
+ * @throws RangeError for incompatible lattice, word, primary data or point budget.
+ */
+export function deligneLusztigExpression(
+  input: RootDatum | RootDatumCoset,
+  word: readonly number[],
+  parameter: SpecialLinearParameter,
+  maximumTerms?: number,
+): ConstrainedDeligneLusztigExpression<SpecialLinearParameter>;
 
 /**
  * Compute the uniform torus sum for a marked SU family in its determinant-one lattice.

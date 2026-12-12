@@ -1,4 +1,5 @@
 import { ONE, type LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
+import type { GeneralLinearPrimaryType } from '../DeligneLusztigTypes.js';
 import { thetaExpression } from './SymbolicElementArithmetic.js';
 import { generalLinearGreenValue } from '../GeneralLinearDeligneLusztig.js';
 import type {
@@ -45,9 +46,17 @@ function eigenvalue(primary: GeneralLinearEigenvalueType): EigenvalueExpression 
 export function eigenvalueDeterminant(
   parameter: readonly GeneralLinearEigenvalueType[],
 ): EigenvalueExpression {
+  return splitSpectrumDeterminant(parameter, eigenvalue);
+}
+
+/** GL names and marked SL elements use the same product of norms with multiplicity. */
+export function splitSpectrumDeterminant<P extends GeneralLinearPrimaryType>(
+  parameter: readonly P[],
+  eigenvalueOf: (primary: P) => EigenvalueExpression,
+): EigenvalueExpression {
   const factors: EigenvalueExpression[] = [];
   for (const primary of parameter) {
-    let value = eigenvalue(primary);
+    let value = eigenvalueOf(primary);
     if (primary.degree > 1) {
       value = Object.freeze({ kind: 'norm', value, fromDegree: primary.degree, toDegree: 1 });
     }

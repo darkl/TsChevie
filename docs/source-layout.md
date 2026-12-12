@@ -264,11 +264,11 @@ the roots, coroots and integral lattice of split Sp, GSp or odd SO. In GSp
 it also certifies the primitive multiplier.
 `signed-cycles/SignedCycleMatching.ts` recovers the signed permutation from
 the torus action and matches compatible cycle types directly.
-`signed-cycles/UnitaryCycles.ts` follows the single inverse-Frobenius
-orbit of each marked unitary primary. U and SU recover the negative
-permutation on their natural weights directly, so the SU weights can
-satisfy their determinant relation. Both send the phases to the same
-`LinearBlocks.ts` matcher that uses reciprocal pairs in Sp and SO.
+`signed-cycles/TypeACycles.ts` follows each marked orbit under q-power
+Frobenius in SL or inverse Frobenius in U and SU. It recovers the
+permutation directly on the defining weights with the prescribed sign.
+This works even when the weights sum to zero. The marked orbits pass
+to the same `LinearBlocks.ts` matcher that uses reciprocal pairs in Sp and SO.
 `orthogonal/OddOrthogonalCycles.ts` handles the optional −1 plane in the
 regular case. `OrthogonalJordanCycles.ts` matches Jordan profiles for
 both SO catalogs. `OrthogonalBlockClasses.ts` identifies native SO labels
@@ -386,7 +386,9 @@ validation, matching and specialization by responsibility.
   periods, disjointness and the determinant equation. The all-class
   scopes share `DeterminantOneJordanCatalog.ts` for relative labels and
   `DeterminantJordanCounts.ts` for the splitting index, class sizes and
-  Macdonald totals. The GL and U generating products in
+  Macdonald totals. `DeterminantExpressions.ts` associates one uniform
+  torus sum with all the relative labels of a marking.
+  The GL and U generating products in
   `GeneralLinearClasses.ts` provide the full-group counts.
 - `PrimaryProfiles.ts` streams signed degrees and Jordan partitions. Its
   partition ordering also fixes the primary order in GL and U.

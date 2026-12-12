@@ -163,8 +163,8 @@ function blockGreenValue(block: NormalizedBlock, cycles: readonly number[]): Lau
 
 /**
  * The return sign and relative torus cycle lengths determine the GL/U Green row.
- * A trace orbit allows both reciprocal choices. Full U supplies its own single
- * orbit of inverse-Frobenius phases in the same coordinate chart.
+ * A trace orbit allows both reciprocal choices. Type A supplies just one orbit
+ * under q-power Frobenius (SL) or inverse Frobenius (U and SU).
  */
 export function linearMatchingBlock(
   block: NormalizedBlock,

@@ -60,18 +60,24 @@ export function torusSignedCycles(
 }
 
 /**
- * On U and SU, wF sends each natural weight to the negative of another.
- * Match these rows directly, since the n SU weights sum to zero. The
- * prescribed negative sign also resolves the opposite weights of SU2.
+ * The n weights in SL and SU sum to zero, so match wF on the rows
+ * themselves. The prescribed sign (+ for SL, − for U and SU) resolves
+ * opposite weights in dimension two and the zero weight in dimension one.
  */
-export function unitaryTorusCycles(weights: Matrix, action: Matrix): readonly TorusSignedCycle[] {
-  const negatives = new Map(weights.map((row, i) => [row.map((x) => -x).join(','), i]));
+export function typeATorusCycles(
+  weights: Matrix,
+  action: Matrix,
+  step: 1 | -1,
+): readonly TorusSignedCycle[] {
+  const targets = new Map(weights.map((row, i) => [row.map((x) => step * x).join(','), i]));
   const image = multiply(weights, action).map((row) => {
-    const target = negatives.get(row.join(','));
+    const target = targets.get(row.join(','));
     if (target === undefined) {
-      throw new RangeError('Expected a negative permutation of the natural unitary weights');
+      throw new RangeError(
+        'Expected the prescribed signed permutation of the natural type-A weights',
+      );
     }
-    return { target, sign: -1 as const };
+    return { target, sign: step };
   });
   return permutationCycles(image);
 }

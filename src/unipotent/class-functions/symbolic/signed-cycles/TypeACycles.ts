@@ -1,12 +1,19 @@
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import { subspets } from '../../../../rootdata/RootDatumSubcoset.js';
+import type { SpecialLinearParameter } from '../../catalogs/SpecialLinearClassCatalog.js';
+import type { DeterminantParameter } from '../../catalogs/DeterminantOneDomain.js';
 import type { SpecialUnitaryParameter } from '../../catalogs/SpecialUnitaryDomain.js';
 import type { UnitaryJordanParameter } from '../../catalogs/UnitaryClassCatalog.js';
-import { specialUnitaryClassDomain, unitaryClassDomain } from '../../GeneralLinearClassFrame.js';
+import {
+  specialLinearClassDomain,
+  specialUnitaryClassDomain,
+  unitaryClassDomain,
+} from '../../GeneralLinearClassFrame.js';
 import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
 import { linearClassEntries, unitaryReturnSign } from '../../GeneralLinearClasses.js';
 import type { ConstrainedExpressionData } from '../ConstrainedExpressionTypes.js';
+import { splitSpectrumDeterminant } from '../GeneralLinearTerms.js';
 import type { EigenvalueExpression } from '../ExpressionTypes.js';
 import {
   elementNorm,
@@ -20,7 +27,7 @@ import { determinantOneConditions, orbitConditions } from '../PrimarySpectrum.js
 import type { SymbolicElement } from '../SymbolicElementTypes.js';
 import { symbolicConstant, symbolicFrobenius } from '../SymbolicElements.js';
 import { linearMatchingBlock } from './LinearBlocks.js';
-import { unitaryTorusCycles } from './SignedCycleMatching.js';
+import { typeATorusCycles } from './SignedCycleMatching.js';
 import { signedBlockMatches } from './SignedBlockMatching.js';
 import { cycleExpressionData, normalizedSignedCycle } from './SignedCycleData.js';
 
@@ -82,8 +89,24 @@ export function specialUnitarySpectrum(primary: UnitaryJordanParameter['primary'
   return { orbits, parameter, conditions: parameter.conditions, determinant };
 }
 
-type UnitaryParameter = UnitaryJordanParameter | SpecialUnitaryParameter;
-type MarkedSpectrum<P extends UnitaryParameter> = Omit<
+/** Apply q-power Frobenius and constrain the product of the orbit norms in SL. */
+export function specialLinearSpectrum(primary: SpecialLinearParameter['primary']) {
+  const orbits = primary.map(({ element, degree }) =>
+    Array.from({ length: degree }, (_, i) => symbolicFrobenius(element, i)),
+  );
+  const determinant = splitSpectrumDeterminant(primary, (mark) => mark.element.expression);
+  const conditions = determinantOneConditions(orbitConditions(orbits), determinant);
+  const parameter: SpecialLinearParameter = Object.freeze({
+    kind: 'special-linear',
+    primary,
+    determinant,
+    conditions,
+  });
+  return { orbits, parameter, conditions, determinant };
+}
+
+type TypeAParameter = UnitaryJordanParameter | SpecialUnitaryParameter | SpecialLinearParameter;
+type MarkedSpectrum<P extends TypeAParameter> = Omit<
   ReturnType<typeof unitarySpectrum>,
   'parameter'
 > & {
@@ -93,30 +116,37 @@ type MarkedSpectrum<P extends UnitaryParameter> = Omit<
 /**
  * A cycle of length l admits a degree-d primary when d divides l. Its
  * l/d returns give one cycle in GL_m(q^d) or U_m(q^d). Intersecting
- * with SU imposes one equation on the whole spectrum, so it preserves
- * the allocations, inverse Frobenius phases and ordinary Green factors.
+ * with SL or SU imposes one equation on the whole spectrum, preserving
+ * the allocations, Frobenius phases and ordinary Green factors.
  */
-function matchUnitary<P extends UnitaryParameter>(
+function matchTypeA<P extends TypeAParameter>(
   domain: ReturnType<typeof unitaryClassDomain>,
   word: readonly number[],
-  supplied: UnitaryJordanParameter['primary'],
+  family: 'GL' | 'U',
+  supplied: DeterminantParameter['primary'],
   maximumTerms: number,
-  spectrum: (primary: UnitaryJordanParameter['primary']) => MarkedSpectrum<P>,
+  spectrum: (primary: DeterminantParameter['primary']) => MarkedSpectrum<P>,
 ): ConstrainedExpressionData<P> {
   const torus = subspets(domain.coset, [], word);
-  const entries = linearClassEntries(domain.frame.weights.length, supplied, 'U');
+  const entries = linearClassEntries(domain.frame.weights.length, supplied, family);
+  let step: 1 | -1 = 1;
+  if (family === 'U') {
+    step = -1;
+  }
+
   const one = symbolicConstant(1);
   const blocks = entries.map((entry, index) => {
     const { degree, partition } = entry;
     const element = supplied[index].element;
     if (element === undefined) {
-      throw new RangeError('Each unitary orbit needs a marked eigenvalue');
+      throw new RangeError('Each type-A orbit needs a marked eigenvalue');
     }
 
-    const cycle = normalizedSignedCycle(
-      { length: degree, sign: unitaryReturnSign(degree), element },
-      one,
-    );
+    let sign: 1 | -1 = 1;
+    if (step === -1) {
+      sign = unitaryReturnSign(degree);
+    }
+    const cycle = normalizedSignedCycle({ length: degree, sign, element }, one);
     return Object.freeze({
       ...cycle,
       multiplicity: primaryBlockSize(entry),
@@ -137,7 +167,7 @@ function matchUnitary<P extends UnitaryParameter>(
   );
   const { orbits, conditions, determinant, parameter } = spectrum(Object.freeze(primary));
   const matching = blocks.map((block, i) => linearMatchingBlock(block, one, orbits[i]));
-  const cycles = unitaryTorusCycles(domain.frame.weights, torus.F);
+  const cycles = typeATorusCycles(domain.frame.weights, torus.F, step);
   return cycleExpressionData(
     { ...domain, torus, cycles },
     { parameter, multiplier: one, elements, conditions, determinant },
@@ -152,9 +182,10 @@ export function unitaryExpressionData(
   parameter: UnitaryJordanParameter,
   maximumTerms: number,
 ): ConstrainedExpressionData<UnitaryJordanParameter> {
-  return matchUnitary(
+  return matchTypeA(
     unitaryClassDomain(input),
     word,
+    'U',
     parameter.primary,
     maximumTerms,
     unitarySpectrum,
@@ -168,11 +199,29 @@ export function specialUnitaryExpressionData(
   parameter: SpecialUnitaryParameter,
   maximumTerms: number,
 ): ConstrainedExpressionData<SpecialUnitaryParameter> {
-  return matchUnitary(
+  return matchTypeA(
     specialUnitaryClassDomain(input),
     word,
+    'U',
     parameter.primary,
     maximumTerms,
     specialUnitarySpectrum,
+  );
+}
+
+/** Match positive q-power cycles in the original determinant-one lattice. */
+export function specialLinearExpressionData(
+  input: RootDatum | RootDatumCoset,
+  word: readonly number[],
+  parameter: SpecialLinearParameter,
+  maximumTerms: number,
+): ConstrainedExpressionData<SpecialLinearParameter> {
+  return matchTypeA(
+    specialLinearClassDomain(input),
+    word,
+    'GL',
+    parameter.primary,
+    maximumTerms,
+    specialLinearSpectrum,
   );
 }

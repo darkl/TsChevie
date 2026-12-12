@@ -123,6 +123,8 @@ export {
   specialLinearClassTypes,
 } from './class-functions/catalogs/SpecialLinearClassCatalog.js';
 export type {
+  LabeledSpecialLinearValue,
+  SpecialLinearExpression,
   NumericSpecialLinearClassInfo,
   NumericSpecialLinearJordanInfo,
   SpecialLinearJordanInfo,

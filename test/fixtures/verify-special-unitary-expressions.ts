@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import type { FixtureAPI } from './FixtureAPI.ts';
+import { verifyDeterminantGreen } from './verify-determinant-green.ts';
 import { readFixture, requiredFixture } from './FixtureIO.ts';
 import { canonicalPolynomial } from './canonical.ts';
 import { canonicalUnitaryPolynomial } from './verify-unitary-values.ts';
@@ -152,24 +153,7 @@ export function verifySpecialUnitaryGreen(api: FixtureAPI): void {
     const table = requiredFixture(
       oracle.cases.find((c) => c.family === 'su' && c.dimension === 4 && c.fieldBranch === q),
     );
-    for (const [row, [name, word]] of tori.entries()) {
-      assert.equal(table.greenRowNames[row], name);
-      const columns: string[] = [];
-      for (const { partition, name: className } of table.geometricClasses) {
-        const f = catalog.expression(word, { primary: [{ degree: 1, partition }] });
-        assert.equal(f.terms.length, 1);
-        const coefficient = canonicalUnitaryPolynomial(api, f.terms[0].coefficient, table);
-        for (const { label } of f.specializeLabels({ fieldSize: q, eigenvalues: { x1: 0 } })) {
-          let column = className;
-          if (label.order > 1) {
-            column += '(' + label.name + ')';
-          }
-          assert.deepEqual(coefficient, table.green[row][columns.length], name + ' on ' + column);
-          columns.push(column);
-        }
-      }
-      assert.deepEqual(columns, table.columnNames);
-    }
+    verifyDeterminantGreen(api, catalog, table, tori);
   }
 }
 

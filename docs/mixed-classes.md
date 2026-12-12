@@ -301,7 +301,10 @@ See [De Franceschi, Liebeck and O’Brien, Theorem 2.3.1](https://arxiv.org/pdf/
 `labelsAt(q)` returns generator powers relative to a chosen GL representative
 and determinant generator. It returns an empty list if the determinant
 condition has no solution. `semisimplePart(options)` uses the original
-SL lattice and is common to all labels at one marking. To count all SL
+SL lattice and is common to all labels at one marking. For a torus word,
+`catalog.expression(word, entry.profile).specializeLabels(options)` gives
+the [uniform value on each SL label](symbolic-deligne-lusztig.md#special-linear-torus-sums).
+To count all SL
 classes directly, `catalog.classCount(q)` evaluates
 [Macdonald’s formula](https://arxiv.org/pdf/0902.2238#page=11).
 

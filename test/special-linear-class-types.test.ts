@@ -173,6 +173,17 @@ it('transports a determinant-one spectrum in a reordered unimodular root frame',
   expect(transported.classInfo(profile).representative(options).toJSON()).toEqual(
     point.pullback(inverse).toJSON(),
   );
+
+  const word = [0, 1, 2];
+  const fixed = original.expression(word, profile);
+  const formula = transported.expression(
+    word.map((i) => order.indexOf(i)),
+    profile,
+  );
+  expect(formula.torus.parent).toBe(coset);
+  expect(formula.coordinateWeights).toEqual(multiply(fixed.coordinateWeights, change));
+  expect(formula.terms).toEqual(fixed.terms);
+  expect(formula.terms).toHaveLength(4);
 });
 
 it('rejects non-SL lattices, invalid periods, collisions, and repeated eigenvalues', () => {
