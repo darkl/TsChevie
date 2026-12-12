@@ -374,10 +374,12 @@ validation, matching and specialization by responsibility.
 - `RegularOrthogonalClasses.ts` builds the regular SO records. The odd
   catalog tracks an optional −1 plane. The even catalog retains the Witt
   form and the SO orientation over each full orthogonal family.
-- `OddOrthogonalJordanCatalog.ts` handles the semisimple and all-class
-  scopes. Its `expression` method combines the canonical profile with a
-  torus word in the original root frame. Field existence depends on the
-  profile multiplicity, independently of the torus intersection.
+- `OrthogonalJordanData.ts` distributes rank across the ±1 spaces and the
+  signed primaries, tracks Witt signs and defers centralizer orders until
+  requested. `EvenOrthogonalJordanCatalog.ts` keeps the joint label tuples
+  under simultaneous reversal. `OddOrthogonalJordanCatalog.ts` pairs its
+  canonical profile with a torus word in the original frame for `expression`.
+  Field existence depends on the profile multiplicity in both catalogs.
 - `SymplecticSelfDualProfiles.ts` normalizes each tuple of self-dual labels
   under the common similitude action from `symbolic/symplectic/SymplecticBlockClasses.ts`.
   The catalog reuses that tuple across choices of the remaining trace orbits.

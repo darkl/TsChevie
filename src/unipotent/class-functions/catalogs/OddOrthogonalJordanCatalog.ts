@@ -1,9 +1,8 @@
-import { ONE, type LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
+import type { LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
 import type { Matrix } from '../../../algebra/Matrix.js';
 import type { RationalLaurentPolynomial } from '../../../algebra/RationalLaurentPolynomial.js';
 import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
-import { linearCentralizerOrder } from '../GeneralLinearClasses.js';
 import type { OddOrthogonalJordanParameter } from '../symbolic/ConstrainedExpressionTypes.js';
 import { deligneLusztigExpression } from '../symbolic/DeligneLusztigExpression.js';
 import { symbolicConstant } from '../symbolic/SymbolicElements.js';
@@ -14,23 +13,16 @@ import {
   orthogonalSelections,
   type OrthogonalBlockChoice,
 } from '../symbolic/orthogonal/OrthogonalBlockClasses.js';
-import { orthogonalUnipotentOrder } from '../symbolic/orthogonal/OrthogonalBlockGreen.js';
-import { realizableProfiles, totalMultiplicity } from './PrimaryCounting.js';
 import {
-  normalizedPrimary,
-  primaryBlockSize,
-  primaryProfiles,
-  primaryRank,
-} from './PrimaryProfiles.js';
+  orthogonalJordanBlocks,
+  orthogonalJordanRecord,
+  orthogonalWittSign,
+} from './OrthogonalJordanData.js';
+import { realizableProfiles, totalMultiplicity } from './PrimaryCounting.js';
+import { normalizedPrimary, primaryRank } from './PrimaryProfiles.js';
 import { orthogonalFieldSize } from './RegularOrthogonalClasses.js';
 import { traceOrbitCount } from './TraceOrbitCounts.js';
-import {
-  jordanCycles,
-  orthogonalTraceSupply,
-  traceOrbitKeys,
-  type DecoratedTraceOrbit,
-  type TraceOrbitKey,
-} from './TraceOrbits.js';
+import { jordanCycles, type DecoratedTraceOrbit, type TraceOrbitKey } from './TraceOrbits.js';
 import type {
   NumericOddOrthogonalJordanInfo,
   OddOrthogonalJordanExpression,
@@ -50,53 +42,6 @@ function parameterFor(profile: OddOrthogonalJordanProfile): OddOrthogonalJordanP
   });
 }
 
-// A GL pair is hyperbolic. Each copy of a unitary orbit contributes one
-// nonsplit plane modulo hyperbolic summands. The remaining line is then
-// determined by the discriminant of the ambient odd-dimensional space.
-function lineSign(primary: readonly DecoratedTraceOrbit[], minus?: OrthogonalBlockChoice): 1 | -1 {
-  let parity = 0;
-  if (minus?.form === 'nonsplit') {
-    parity++;
-  }
-  for (const p of primary) {
-    if (p.sign === -1) {
-      parity += primaryBlockSize(p);
-    }
-  }
-  if (parity % 2 === 0) {
-    return 1;
-  }
-  return -1;
-}
-
-function orderOfElement(
-  primary: readonly DecoratedTraceOrbit[],
-  plus: OrthogonalBlockChoice,
-  minus: OrthogonalBlockChoice | undefined,
-  stabilizer: bigint,
-  semisimple: boolean,
-): LaurentPolynomial {
-  let order = ONE.mul(stabilizer);
-  for (const block of [plus, minus]) {
-    if (block === undefined) {
-      continue;
-    }
-    if (semisimple) {
-      order = order.mul(block.order);
-    } else {
-      order = order.mul(orthogonalUnipotentOrder(block));
-    }
-  }
-  for (const p of primary) {
-    let partition = p.partition;
-    if (semisimple) {
-      partition = Array<number>(primaryBlockSize(p)).fill(1);
-    }
-    order = order.mul(linearCentralizerOrder({ degree: p.degree, partition }, p.sign));
-  }
-  return order;
-}
-
 function record(
   primary: readonly DecoratedTraceOrbit[],
   plus: OrthogonalBlockChoice,
@@ -113,41 +58,22 @@ function record(
     }
     extra = { minusOne: Object.freeze({ ...minus.orbit, form: minus.form }) };
   }
-  const isSemisimple =
-    plus.identity &&
-    (minus === undefined || minus.identity) &&
-    primary.every((b) => b.partition[0] === 1);
-  const supply = orthogonalTraceSupply(primary);
-  let parameter: OddOrthogonalJordanParameter | undefined;
-  let keys: readonly TraceOrbitKey[] | undefined;
-  let connected: LaurentPolynomial | undefined;
-  let full: LaurentPolynomial | undefined;
-  return Object.freeze({
-    name: JSON.stringify(canonical),
-    profile: canonical,
-    isSemisimple,
-    plusOne: Object.freeze({ ...plus.orbit, discriminantSign: lineSign(primary, minus) }),
-    ...extra,
-    componentGroupOrder,
-    componentStabilizerOrder,
-    classMultiplicity: supply.multiplicity,
-    conditions: supply.conditions,
-    get parameter(): OddOrthogonalJordanParameter {
-      return (parameter ??= parameterFor(canonical));
+  return orthogonalJordanRecord(
+    {
+      name: JSON.stringify(canonical),
+      profile: canonical,
+      plusOne: Object.freeze({
+        ...plus.orbit,
+        discriminantSign: orthogonalWittSign(primary, minus),
+      }),
+      ...extra,
+      componentGroupOrder,
+      componentStabilizerOrder,
     },
-    get traceOrbits(): readonly TraceOrbitKey[] {
-      return (keys ??= traceOrbitKeys(this.parameter.cycles, symbolicConstant(1)));
-    },
-    get connectedOrderPolynomial(): LaurentPolynomial {
-      return (connected ??= orderOfElement(primary, plus, minus, 1n, true));
-    },
-    get centralizerOrderPolynomial(): LaurentPolynomial {
-      if (isSemisimple) {
-        return (full ??= this.connectedOrderPolynomial.mul(componentGroupOrder));
-      }
-      return (full ??= orderOfElement(primary, plus, minus, componentStabilizerOrder, false));
-    },
-  });
+    plus,
+    minus,
+    () => parameterFor(canonical),
+  );
 }
 
 /**
@@ -258,18 +184,11 @@ export class OddOrthogonalJordanCatalog {
   }
 
   *#entries(): Generator<OddOrthogonalJordanInfo, void, undefined> {
-    const identity = this.scope === 'semisimple';
-    for (let plus = 0; plus <= this.rank; plus++) {
-      for (const positive of orthogonalBlockChoices(plus, undefined, identity)) {
-        for (let minus = 0; minus + plus <= this.rank; minus++) {
-          const remaining = this.rank - plus - minus;
-          for (const negative of negativeChoices(minus, identity)) {
-            for (const primary of primaryProfiles(remaining, this.scope)) {
-              yield record(primary, positive, negative);
-            }
-          }
-        }
-      }
+    const candidates = orthogonalJordanBlocks(this.rank, this.scope, (rank, identity) =>
+      orthogonalBlockChoices(rank, undefined, identity),
+    );
+    for (const { primary, plus, minus } of candidates) {
+      yield record(primary, plus, minus);
     }
   }
 
@@ -320,18 +239,5 @@ export class OddOrthogonalJordanCatalog {
   /** Sum exact multiplicities over the selected scope at one odd prime power. */
   classCount(fieldSize: number | bigint): bigint {
     return totalMultiplicity(this.specialize(fieldSize));
-  }
-}
-
-function* negativeChoices(
-  rank: number,
-  identity: boolean,
-): Generator<OrthogonalBlockChoice | undefined, void, undefined> {
-  if (rank === 0) {
-    yield undefined;
-    return;
-  }
-  for (const form of ['split', 'nonsplit'] as const) {
-    yield* orthogonalBlockChoices(rank, form, identity);
   }
 }

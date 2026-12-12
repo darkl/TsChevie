@@ -221,6 +221,17 @@ export {
   EvenOrthogonalClassCatalog,
   evenOrthogonalClassTypes,
 } from './class-functions/catalogs/EvenOrthogonalClassCatalog.js';
+export { EvenOrthogonalJordanCatalog } from './class-functions/catalogs/EvenOrthogonalJordanCatalog.js';
+export type {
+  EvenOrthogonalJordanBlock,
+  EvenOrthogonalConnectedLabels,
+  EvenOrthogonalBlockOrbit,
+  EvenOrthogonalJordanProfile,
+  CanonicalEvenOrthogonalJordanProfile,
+  EvenOrthogonalJordanParameter,
+  EvenOrthogonalJordanInfo,
+  NumericEvenOrthogonalJordanInfo,
+} from './class-functions/catalogs/EvenOrthogonalJordanTypes.js';
 export type {
   EvenOrthogonalClassProfile,
   EvenOrthogonalClassInfo,

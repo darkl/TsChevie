@@ -49,7 +49,9 @@ The [symbolic guide](symbolic-deligne-lusztig.md#from-a-class-label-to-a-formula
 takes a class label and torus word to a formula in q and formal θ(t).
 Choose a [class catalog](symbolic-deligne-lusztig.md#supplied-classes-and-class-catalogs)
 for split Sp/GSp, split odd SO or regular semisimple classes in either
-even SO vector form. Both SO catalogs use odd characteristic. You can also
+even SO vector form. For [even SO Jordan families](symbolic-deligne-lusztig.md#even-orthogonal-jordan-families),
+the catalog supplies class counts, labels and centralizer orders.
+Both SO catalogs use odd characteristic. You can also
 [supply named eigenvalues](symbolic-deligne-lusztig.md#choose-the-class-parameters),
 including arbitrary Jordan types in split GLₙ.
 

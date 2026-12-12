@@ -159,10 +159,9 @@ function rootedBlocks(
   let cache: ClassicalFamilyData | undefined;
   const family = (): ClassicalFamilyData => (cache ??= build());
 
-  // S(O(V+) × O(V−)) contains (-I on V+, reflection on V−). Its first
-  // factor has odd dimension, so this compensates determinant without
-  // moving any +1 label. The reflection on V− acts by the natural fork.
-  // Use the same certified action as rational mixed-class enumeration.
+  // A reflection on an even space acts by the natural fork. Retain
+  // both connected labels of a very-even partition so a larger group
+  // can impose its determinant constraint on the joint tuple.
   let action: readonly number[] = raw.map((_, i) => i);
   if (form !== undefined) {
     const fork = Array.from({ length: rank }, (_, i) => i);
@@ -259,6 +258,23 @@ export function orthogonalParameters(
   };
 }
 
+/** Accept either native label in a full isometry orbit. Defer class data for identity. */
+export function selectOrthogonalBlock(
+  size: number,
+  label?: string,
+  form?: WittForm,
+): OrthogonalBlockChoice {
+  const [identity] = orthogonalBlockChoices(size, form, true);
+  if (label === undefined || label === identity.orbit.unipotentLabel) {
+    return identity;
+  }
+  const choice = orthogonalBlockChoices(size, form).find((c) => c.orbit.labels.includes(label));
+  if (choice === undefined) {
+    throw new RangeError('Select a native rational unipotent label on this orthogonal space');
+  }
+  return choice;
+}
+
 /** Validate the two eigenspace ranks before constructing any class metadata. */
 export function orthogonalSelections(
   rank: number,
@@ -279,20 +295,9 @@ export function orthogonalSelections(
   ) {
     throw new RangeError('The −1 space requires a positive rank and a split or nonsplit form');
   }
-  function select(size: number, label?: string, form?: WittForm): OrthogonalBlockChoice {
-    const [identity] = orthogonalBlockChoices(size, form, true);
-    if (label === undefined || label === identity.orbit.unipotentLabel) {
-      return identity;
-    }
-    const choice = orthogonalBlockChoices(size, form).find((c) => c.orbit.labels.includes(label));
-    if (choice === undefined) {
-      throw new RangeError('Select a native rational unipotent label on this orthogonal space');
-    }
-    return choice;
-  }
   let negative: OrthogonalBlockChoice | undefined;
   if (minus !== undefined) {
-    negative = select(minus.rank, minus.unipotentLabel, minus.form);
+    negative = selectOrthogonalBlock(minus.rank, minus.unipotentLabel, minus.form);
   }
-  return { positive: select(plus.rank, plus.unipotentLabel), negative };
+  return { positive: selectOrthogonalBlock(plus.rank, plus.unipotentLabel), negative };
 }

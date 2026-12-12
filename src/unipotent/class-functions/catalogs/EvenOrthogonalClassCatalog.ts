@@ -13,6 +13,7 @@ import {
   evenOrthogonalForm,
   evenOrthogonalLabels,
 } from '../symbolic/orthogonal/EvenOrthogonalCycles.js';
+import { EvenOrthogonalJordanCatalog } from './EvenOrthogonalJordanCatalog.js';
 import { realizableProfiles, totalMultiplicity } from './PrimaryCounting.js';
 import { primaryProfiles } from './PrimaryProfiles.js';
 import {
@@ -222,6 +223,27 @@ export class EvenOrthogonalClassCatalog {
  */
 export function evenOrthogonalClassTypes(
   input: RootDatum | RootDatumCoset,
-): EvenOrthogonalClassCatalog {
+  options?: { readonly scope: 'regular' },
+): EvenOrthogonalClassCatalog;
+
+/**
+ * Include repeated eigenvalues and orthogonal Jordan labels for either Witt form.
+ * Select 'semisimple' for identity unipotence or 'all' for every Jordan type.
+ * Each record groups connected label tuples under the simultaneous component action.
+ * @throws RangeError for an unsupported vector datum, Frobenius or scope.
+ * @example evenOrthogonalClassTypes(rootdatum('so', 8), { scope: 'all' }).classCount(3); // 250n
+ */
+export function evenOrthogonalClassTypes(
+  input: RootDatum | RootDatumCoset,
+  options: { readonly scope: 'semisimple' | 'all' },
+): EvenOrthogonalJordanCatalog;
+
+export function evenOrthogonalClassTypes(
+  input: RootDatum | RootDatumCoset,
+  options?: { readonly scope: 'regular' | 'semisimple' | 'all' },
+): EvenOrthogonalClassCatalog | EvenOrthogonalJordanCatalog {
+  if (options !== undefined && options.scope !== 'regular') {
+    return new EvenOrthogonalJordanCatalog(input, options.scope);
+  }
   return new EvenOrthogonalClassCatalog(input);
 }

@@ -55,11 +55,11 @@ shows direct lookup when you already know both eigenspaces.
 
 Keep the three kinds of data separate.
 
-| What you have                                                                                 | How to use it                                                                                                                                                                         |
-| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Connected label from [`rationalClassNames`](unipotent-data.md#class-and-springer-conventions) | Match the eigenspace, Witt form and label. The same label can occur in several families.                                                                                              |
-| Catalog entry                                                                                 | Use `entry.name` as a family key within the catalog. Save `entry.profile` for `catalog.classInfo(profile)` or an odd SO Jordan catalog's `expression` method.                         |
-| Evaluator input                                                                               | Pass `entry.parameter` to `deligneLusztigExpression(G, word, entry.parameter)` with the original group or coset. This preserves the Frobenius and the orientation of even SO classes. |
+| What you have                                                                                 | How to use it                                                                                                                                                          |
+| --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Connected label from [`rationalClassNames`](unipotent-data.md#class-and-springer-conventions) | Match the eigenspace, Witt form and label. The same label can occur in several families.                                                                               |
+| Catalog entry                                                                                 | Use `entry.name` as a family key within the catalog. Save `entry.profile` for `catalog.classInfo(profile)` or an odd SO Jordan catalog's `expression` method.          |
+| Evaluator input                                                                               | For Sp/GSp, odd SO and regular even SO, use `deligneLusztigExpression(G, word, entry.parameter)` with the original group or coset to preserve the frame and Frobenius. |
 
 A family's `classMultiplicity` counts individual classes at a compatible q.
 [Class existence, an empty intersection and character cancellation](#existence-and-vanishing-in-so₅)
@@ -125,16 +125,16 @@ A symbolic parameter describes one chosen class family. The symplectic and
 orthogonal catalogs supply these parameters before you choose q.
 Finite-field enumeration supplies individual classes at a specified q.
 
-| Starting data                                                       | Operation                                                                 | Result                                                                                                           |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Group, torus word and eigenvalue class description                  | `deligneLusztigExpression(G, word, parameter)`                            | Formal terms and class conditions; exact specialization is a later step                                          |
-| Split or nonsplit SO(2n) in odd characteristic                      | [`evenOrthogonalClassTypes(G)`](#regular-even-orthogonal-class-families)  | Regular semisimple families with SO orientations and rational ±1 planes                                          |
-| Split SO(2n+1) in odd characteristic                                | [`oddOrthogonalClassTypes(G)`](#regular-odd-orthogonal-class-families)    | Regular families by default, [semisimple and mixed scopes](#odd-orthogonal-jordan-families) with rational labels |
-| Split Sp/GSp and a multiplier square class                          | [`symplecticClassTypes(G, options)`](#q-free-symplectic-primary-catalogs) | Lazy q-free primary profiles, exact multiplicities and symbolic parameters                                       |
-| Group and field size                                                | `semisimpleClasses(G, q)`                                                 | Semisimple class catalog with rational labels                                                                    |
-| One rational semisimple class                                       | `mixedClasses(splitting, i)`                                              | Rational mixed labels above that semisimple part, including certified component fusion                           |
-| Chosen mixed label and torus at that field                          | `deligneLusztigMixedValue(mixed, T, j)`                                   | Exact cyclotomic value on the supplied entry                                                                     |
-| Owned rational torus intersection, connected label and formal chart | `deligneLusztigContributionExpression(match, uc, label, charts)`          | Formal Green terms for that supplied certificate, retaining every component transport                            |
+| Starting data                                                       | Operation                                                                 | Result                                                                                                            |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Group, torus word and eigenvalue class description                  | `deligneLusztigExpression(G, word, parameter)`                            | Formal terms and class conditions; exact specialization is a later step                                           |
+| Split or nonsplit SO(2n) in odd characteristic                      | [`evenOrthogonalClassTypes(G)`](#regular-even-orthogonal-class-families)  | Regular families by default, [semisimple and mixed scopes](#even-orthogonal-jordan-families) with joint SO labels |
+| Split SO(2n+1) in odd characteristic                                | [`oddOrthogonalClassTypes(G)`](#regular-odd-orthogonal-class-families)    | Regular families by default, [semisimple and mixed scopes](#odd-orthogonal-jordan-families) with rational labels  |
+| Split Sp/GSp and a multiplier square class                          | [`symplecticClassTypes(G, options)`](#q-free-symplectic-primary-catalogs) | Lazy q-free primary profiles, exact multiplicities and symbolic parameters                                        |
+| Group and field size                                                | `semisimpleClasses(G, q)`                                                 | Semisimple class catalog with rational labels                                                                     |
+| One rational semisimple class                                       | `mixedClasses(splitting, i)`                                              | Rational mixed labels above that semisimple part, including certified component fusion                            |
+| Chosen mixed label and torus at that field                          | `deligneLusztigMixedValue(mixed, T, j)`                                   | Exact cyclotomic value on the supplied entry                                                                      |
+| Owned rational torus intersection, connected label and formal chart | `deligneLusztigContributionExpression(match, uc, label, charts)`          | Formal Green terms for that supplied certificate, retaining every component transport                             |
 
 `rationalSemisimpleClasses` also splits a supplied geometric orbit at q. Select
 one of its rational labels before calling `mixedClasses(splitting, i)`; the latter enumerates
@@ -208,6 +208,61 @@ The polynomial `classMultiplicity` counts SO classes for **one** label.
 `conditions` records the available trace pools. `specialize(q)` lists
 the families present at q, independently of the chosen torus. The count
 and fusion rules follow [Fulman and Guralnick, §5.1](https://arxiv.org/pdf/1209.3345#page=10).
+
+## Even orthogonal Jordan families
+
+For either vector form at odd q, select `{ scope: 'semisimple' }` to include
+repeated eigenvalues or `{ scope: 'all' }` to include every unipotent part.
+Use these scopes for class counts, labels and centralizer orders. For
+symbolic torus matching, use the [regular catalog](#regular-even-orthogonal-class-families).
+
+In split SO₈ take two hyperbolic four-spaces with eigenvalues +1 and −1.
+On each space the partition (2,2) has two connected SO₄ labels. An element
+of the semisimple centralizer can reverse both orientations together.
+The four connected tuples therefore give two SO₈ classes. Here is the
+class with opposite orientations.
+
+```js
+import { rootdatum, evenOrthogonalClassTypes } from 'tschevie';
+
+const catalog = evenOrthogonalClassTypes(rootdatum('so', 8), { scope: 'all' });
+const info = catalog.classInfo({
+  primary: [],
+  plusOne: { rank: 2, form: 'split', unipotentLabel: '11,2' },
+  minusOne: { rank: 2, form: 'split', unipotentLabel: '2,11' },
+});
+console.log(info.profile.orientation);
+for (const pair of info.connectedLabels) {
+  console.log(pair.plusOne, pair.minusOne);
+}
+console.log(catalog.classCount(3).toString());
+```
+
+```text
+odd
+11,2 2,11
+2,11 11,2
+250
+```
+
+- Use one `{ degree, sign, partition }` in `primary` per distinct trace
+  orbit away from ±2. Each copy of a negative cycle reverses the Witt sign,
+  so its contribution is (−1) raised to the sum of the parts. Multiply
+  those signs by the signs of the two occupied spaces to get the ambient form.
+- Omit an absent eigenspace. For each occupied space give half its
+  dimension as `rank`, the Witt `form` and a connected SO label. Omitting
+  `unipotentLabel` selects the identity. Use `info.connectedLabels` for the
+  joint tuples and `info.profile` to look up the same SO family again.
+- One `orthogonalName` gives two SO names exactly when neither ±1 partition
+  has an odd part. An absent space counts as empty. With both absent,
+  supply `orientation: 'even'` or `'odd'` in the marked weight frame.
+  Otherwise the connected labels determine the orientation. An odd part
+  on either space gives `'unique'`.
+
+Each record counts one SO family. The polynomial `centralizerOrderPolynomial`
+includes the rational components stabilizing its connected tuple.
+The splitting rule and total class counts follow
+[Fulman–Guralnick, Lemma 3.15 and Theorem 3.16](https://arxiv.org/pdf/0902.2238#page=20).
 
 ## Regular odd orthogonal class families
 
