@@ -1,4 +1,9 @@
 import * as library from 'tschevie';
+import type {
+  ProjectiveLinearClassCatalog,
+  ProjectiveLinearClassProfile,
+  ProjectiveUnitaryClassCatalog,
+} from 'tschevie/unipotent';
 import { Coxeter } from 'tschevie/coxeter';
 import { rootdatum } from 'tschevie/rootdata';
 import {
@@ -306,5 +311,122 @@ export function runBrowserSmoke(): BrowserSmokeResult {
       unitaryFormula.specialize({ ...marks, character: [1, 0, 0] }).value.toString() === '-2',
     'PGU norm-one scalar class and exact unitary formula',
   );
+  checks.push(...checkClassFamilySelection());
   return { checks };
+}
+
+interface ProjectiveSelectionCase {
+  readonly name: string;
+  readonly catalog: ProjectiveLinearClassCatalog | ProjectiveUnitaryClassCatalog;
+  readonly profile: ProjectiveLinearClassProfile;
+  readonly matchingWord: readonly number[];
+  readonly missedWord: readonly number[];
+  readonly absentField: number;
+  readonly existingField: number;
+  readonly orbitConstant: -1 | 1;
+  readonly coefficients: readonly string[];
+  readonly countTerms: readonly {
+    readonly order: number;
+    readonly coefficients: readonly number[];
+    readonly denominator: bigint;
+  }[];
+  readonly eigenvalues: Readonly<Record<string, library.Rational | number>>;
+}
+
+/** Select q-free PGL and PGU families, retaining availability independently of torus values. */
+export function checkClassFamilySelection(): readonly string[] {
+  const primary = [
+    { degree: 1, partition: [1] },
+    { degree: 1, partition: [1] },
+  ];
+  const cases: readonly ProjectiveSelectionCase[] = [
+    {
+      name: 'PGL q-free class availability and zero values',
+      catalog: projectiveLinearClassTypes(rootdatum('pgl', 2)),
+      profile: { primary, scalarOrder: 1 },
+      matchingWord: [],
+      missedWord: [0],
+      absentField: 3,
+      existingField: 5,
+      orbitConstant: -1,
+      countTerms: [
+        { order: 1, coefficients: [-2, 1], denominator: 2n },
+        { order: 2, coefficients: [-1], denominator: 2n },
+      ],
+      coefficients: ['1', '1'],
+      eigenvalues: { x1: 0, x2: new library.Rational(1, 4) },
+    },
+    {
+      name: 'PGU q-free class availability and zero values',
+      catalog: projectiveUnitaryClassTypes(rootdatum('psu', 2)),
+      profile: { primary, scalarOrder: 2 },
+      matchingWord: [0],
+      missedWord: [],
+      absentField: 2,
+      existingField: 3,
+      orbitConstant: 1,
+      countTerms: [{ order: 2, coefficients: [1], denominator: 1n }],
+      coefficients: ['1', '1'],
+      eigenvalues: { x1: 0, x2: new library.Rational(1, 2) },
+    },
+  ];
+  const checks: string[] = [];
+  for (const input of cases) {
+    const selected = input.catalog.classInfo(input.profile);
+    const supply = selected.conditions.find((condition) => condition.kind === 'orbit-capacity');
+    const scalar = selected.conditions.find(
+      (condition) => condition.kind === 'rational-scalar-order',
+    );
+    if (
+      supply === undefined ||
+      supply.degree !== 1 ||
+      supply.required !== 2 ||
+      supply.available.denominator !== 1n ||
+      !supply.available.numerator.equals(new library.LaurentPolynomial([input.orbitConstant, 1])) ||
+      scalar?.order !== input.profile.scalarOrder
+    ) {
+      throw new Error(input.name + ': separate symbolic availability conditions');
+    }
+
+    // Reciprocal ratios form inversion orbits; exclude ratio -1 for the trivial scalar stratum.
+    const counts = selected.classMultiplicity.terms;
+    if (
+      counts.length !== input.countTerms.length ||
+      counts.some((term, i) => {
+        const expected = input.countTerms[i];
+        return (
+          term.order !== expected.order ||
+          term.polynomial.denominator !== expected.denominator ||
+          !term.polynomial.numerator.equals(new library.LaurentPolynomial(expected.coefficients))
+        );
+      })
+    ) {
+      throw new Error(input.name + ': complete q-free positive-count predicate');
+    }
+
+    // Construct both formulas before any finite-field or character specialization.
+    const formula = input.catalog.expression(input.matchingWord, selected.profile);
+    const missed = input.catalog.expression(input.missedWord, selected.profile);
+    if (
+      formula.classInfo.name !== selected.name ||
+      formula.terms.map((term) => term.coefficient.toString()).join(';') !==
+        input.coefficients.join(';') ||
+      selected.classExists(input.absentField) ||
+      formula.classExists(input.absentField) ||
+      !selected.classExists(input.existingField) ||
+      !formula.classExists(input.existingField) ||
+      !missed.classExists(input.existingField) ||
+      missed.terms.length !== 0 ||
+      missed
+        .specialize({
+          fieldSize: input.existingField,
+          eigenvalues: input.eigenvalues,
+        })
+        .value.toString() !== '0'
+    ) {
+      throw new Error(input.name + ': absent family and valid zero-valued class');
+    }
+    checks.push(input.name);
+  }
+  return Object.freeze(checks);
 }
