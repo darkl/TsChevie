@@ -1,6 +1,6 @@
-import type { DirectFactor } from '../../rootdata/DirectFactors.js';
-import type { RootedTypeAClassParameters, TypeAClassParameter } from '../UnipotentFamily.js';
-import type { UnipotentClasses } from '../green/UnipotentClasses.js';
+import type { DirectFactor } from '../../../rootdata/DirectFactors.js';
+import type { RootedTypeAClassParameters, TypeAClassParameter } from '../../UnipotentFamily.js';
+import type { UnipotentClasses } from '../../green/UnipotentClasses.js';
 
 /** Transport complete factor parameters through their certified simple-root embeddings. */
 export function rootedProductParameters(

@@ -20,7 +20,7 @@ import {
   factorOrbitPolynomial,
   factorOrbitResidue,
 } from './FactorOrbitSubstitution.js';
-import { productColumns, type Pairs, type ProductColumn } from './ProductColumns.js';
+import { productColumns, type Pairs, type ProductColumn } from './classes/ProductColumns.js';
 import { productIndices, productName } from './ProductCombinatorics.js';
 
 /** Lazy tensor table capability; ordinary row and component bases come from factor operations. */

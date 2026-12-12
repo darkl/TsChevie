@@ -416,16 +416,24 @@ const H = new HeckeAlgebra(new Coxeter('B', 2), [
   [q, -1],
 ]);
 const characters = heckeCharacterTable(H);
+console.log(H.T([0, 0]).coefficient([]).toString());
+console.log(characters.value(1, 2).toString());
 console.log(characters.rowLabels.join(' '));
 console.log(JSON.stringify(characters.value(1, 2).toCanonical(['Q', 'q'])));
 console.log(characters.value(1, 4).toString());
 ```
 
 ```text
+Q
+-2*Q*q
 11. 1.1 .11 2. .2
 [[[1,1],"-2"]]
 0
 ```
+
+The first two lines give the identity coefficient of T₀² and a character
+trace on a minimal class word. The canonical coefficient array records the
+same trace with variables ordered as `[Q, q]`.
 
 ### Labels, lifts and normalization
 

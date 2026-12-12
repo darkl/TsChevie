@@ -1,8 +1,9 @@
 // Tensor products and Springer normalizations follow Chevie.jl src/Ucl.jl (MIT).
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
-import { type UnipotentClass } from '../UnipotentFamily.js';
-import { type UnipotentClasses } from '../green/UnipotentClasses.js';
-import { productIndex, productIndices } from './ProductCombinatorics.js';
+import type { UnipotentClass } from '../../UnipotentFamily.js';
+import type { UnipotentClasses } from '../../green/UnipotentClasses.js';
+import { componentBasisSize } from './ProductGeometry.js';
+import { productIndex, productIndices } from '../ProductCombinatorics.js';
 
 /** Factor-local [geometric class, component representative] pairs in rational column order. */
 export type Pairs = readonly (readonly [number, number])[];
@@ -15,9 +16,7 @@ export interface ProductColumn {
 
 function componentCount(c: UnipotentClass, pairs: Pairs, support: number): number {
   return (
-    c.rationalComponentBasisSize ??
-    c.componentFrobenius?.twistedClassNames.length ??
-    c.componentClassNames?.length ??
+    componentBasisSize(c) ??
     1 + Math.max(-1, ...pairs.filter((p) => p[0] === support).map((p) => p[1]))
   );
 }
@@ -38,19 +37,24 @@ export function productColumns(
     const component = selected.map((p) => p[1]);
     const sizes = support.map((c, i) => componentCount(factors[i].classes[c], pairs[i], c));
 
-    return {
+    return Object.freeze({
       factors: tuple,
-      support,
-      component,
       pair: Object.freeze([
         productIndex(support, lengths),
         productIndex(component, sizes),
       ] as const),
-    };
+    });
   });
   columns.sort((a, b) => a.pair[0] - b.pair[0] || a.pair[1] - b.pair[1]);
 
-  return Object.freeze(
-    columns.map(({ factors: tuple, pair }) => Object.freeze({ factors: tuple, pair })),
-  );
+  return Object.freeze(columns);
+}
+
+/** Count descended columns in one pass, keeping zeros for nonstable geometric supports. */
+export function rationalSupportCounts(size: number, pairs: Pairs): readonly number[] {
+  const counts = Array<number>(size).fill(0);
+  for (const [support] of pairs) {
+    counts[support]++;
+  }
+  return Object.freeze(counts);
 }

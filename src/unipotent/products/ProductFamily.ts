@@ -1,8 +1,6 @@
 // Tensor products and Springer normalizations follow Chevie.jl src/Ucl.jl (MIT).
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
-import { IntegerLattice } from '../../algebra/IntegerLattice.js';
 import { freezeMatrix } from '../../algebra/Matrix.js';
-import { safeNumber } from '../../algebra/Rational.js';
 import { directFactors, type DirectFactor } from '../../rootdata/DirectFactors.js';
 import type { RootDatum } from '../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../rootdata/RootDatumCoset.js';
@@ -19,8 +17,9 @@ import { familyClassMetadata, familyOrdinaryGreenRow, providers } from '../green
 import { exactICCSeriesData } from '../green/ICCTable.js';
 import type { ExactICCSeriesData, ICCSeriesData } from '../green/ICCTypes.js';
 import { unipotentClasses, type UnipotentClasses } from '../green/UnipotentClasses.js';
-import { productClassPermutation } from './ProductClassActions.js';
-import { productColumns } from './ProductColumns.js';
+import { productClassPermutation } from './classes/ProductClassActions.js';
+import { componentCharacterCount, productGeometricClass } from './classes/ProductGeometry.js';
+import { productColumns, rationalSupportCounts } from './classes/ProductColumns.js';
 import {
   productCartan,
   productIndex,
@@ -29,11 +28,12 @@ import {
   productName,
   productPermutation,
   productPhase,
+  rationalProductICC,
 } from './ProductCombinatorics.js';
 import { factorOrbitField, factorOrbitPolynomial } from './FactorOrbitSubstitution.js';
 import { ordinaryProductGreenRow } from './FactorOrbitGreen.js';
 import { ProductValues } from './ProductValues.js';
-import { rootedProductParameters } from './RootedPartitions.js';
+import { rootedProductParameters } from './classes/RootedPartitions.js';
 
 function fieldOption(field?: FiniteField): { readonly fieldSize?: bigint } {
   if (field === undefined) {
@@ -41,27 +41,6 @@ function fieldOption(field?: FiniteField): { readonly fieldSize?: bigint } {
   }
 
   return { fieldSize: field.q };
-}
-
-function invariants(values: readonly number[]): readonly number[] {
-  if (values.length === 0) {
-    return Object.freeze([] as number[]);
-  }
-
-  const relation = values.map((v, i) => values.map((_, j) => (i === j ? v : 0)));
-  return Object.freeze(new IntegerLattice(relation).quotient.torsion.map(safeNumber));
-}
-
-function characterCount(c: UnipotentClass): number {
-  const count = c.componentCharacterNames?.length;
-
-  if (count === undefined) {
-    throw new RangeError(
-      'Product local-system metadata requires factor component-character indices',
-    );
-  }
-
-  return count;
 }
 
 /** Direct products reuse each factor's class capability and leave its Green factors lazy. */
@@ -97,155 +76,12 @@ export class ProductUnipotentFamily implements UnipotentFamily {
       this.tuples,
     );
     this.geometricClasses = Object.freeze(
-      this.tuples.map((tuple) => {
-        const classes = tuple.map((v, i) => this.factors[i].classes[v]);
-        const order = classes.reduce((n, c) => n * c.componentGroupOrder, 1);
-
-        if (!Number.isSafeInteger(order)) {
-          throw new RangeError('Product component-group order exceeds safe integer precision');
-        }
-
-        let record: UnipotentClass = {
-          name: classes.map((c) => c.name).join(','),
-          partition: Object.freeze([] as number[]),
-          factorClassIndices: tuple,
-          dimension: classes.reduce((n, c) => n + c.dimension, 0),
-          dimBu: classes.reduce((n, c) => n + c.dimBu, 0),
-          componentGroupOrder: order,
-        };
-
-        if (classes.some((c) => c.rationalComponentBasisSize !== undefined)) {
-          const sizes = classes.map(
-            (c) =>
-              c.rationalComponentBasisSize ??
-              c.componentFrobenius?.twistedClassNames.length ??
-              c.componentClassNames?.length,
-          );
-          if (sizes.some((n) => n === undefined)) {
-            throw new RangeError('Product norm-component columns require component basis sizes');
-          }
-          record = {
-            ...record,
-            rationalComponentBasisSize: sizes.reduce<number>((n, size) => n * size!, 1),
-          };
-        }
-
-        if (classes.every((c) => c.componentClassNames !== undefined)) {
-          record = {
-            ...record,
-            componentClassNames: Object.freeze(
-              productIndices(classes.map((c) => c.componentClassNames!.length)).map((a) =>
-                productName(a.map((v, i) => classes[i].componentClassNames![v])),
-              ),
-            ),
-          };
-        }
-
-        if (classes.every((c) => c.componentCharacterNames !== undefined)) {
-          record = {
-            ...record,
-            componentCharacterNames: Object.freeze(
-              productIndices(classes.map((c) => c.componentCharacterNames!.length)).map((a) =>
-                productName(a.map((v, i) => classes[i].componentCharacterNames![v])),
-              ),
-            ),
-          };
-        }
-
-        if (classes.every((c) => c.componentGroupIsAbelian !== undefined)) {
-          record = {
-            ...record,
-            componentGroupIsAbelian: classes.every((c) => c.componentGroupIsAbelian === true),
-          };
-        }
-
-        if (classes.every((c) => c.componentGroupInvariantFactors !== undefined)) {
-          record = {
-            ...record,
-            componentGroupInvariantFactors: invariants(
-              classes.flatMap((c) => [...c.componentGroupInvariantFactors!]),
-            ),
-          };
-        }
-
-        if (classes.every((c) => c.componentGroupCenterInvariantFactors !== undefined)) {
-          record = {
-            ...record,
-            componentGroupCenterInvariantFactors: invariants(
-              classes.flatMap((c) => [...c.componentGroupCenterInvariantFactors!]),
-            ),
-          };
-        }
-
-        if (
-          classes.some((c) => c.componentFrobenius !== undefined) &&
-          classes.every(
-            (c) =>
-              c.componentClassNames !== undefined &&
-              c.componentCharacterNames !== undefined &&
-              (c.componentFrobenius !== undefined || c.componentGroupOrder === 1),
-          )
-        ) {
-          const classLengths = classes.map((c) => c.componentClassNames!.length);
-          const charLengths = classes.map(characterCount);
-          const twisted = classes.map(
-            (c) => c.componentFrobenius?.twistedClassNames ?? c.componentClassNames!,
-          );
-          const sizes = classes.map((c) => c.componentFrobenius?.twistedClassSizes);
-
-          if (
-            sizes.every(
-              (s, i) => s !== undefined || classes[i].componentGroupOrder === classLengths[i],
-            )
-          ) {
-            const rows = productIndices(twisted.map((t) => t.length));
-            record = {
-              ...record,
-              componentFrobenius: Object.freeze({
-                classPermutation: Object.freeze(
-                  productIndices(classLengths).map((a) =>
-                    productIndex(
-                      a.map((v, i) => classes[i].componentFrobenius?.classPermutation[v] ?? v),
-                      classLengths,
-                    ),
-                  ),
-                ),
-                characterPermutation: Object.freeze(
-                  productIndices(charLengths).map((a) =>
-                    productIndex(
-                      a.map((v, i) => classes[i].componentFrobenius?.characterPermutation[v] ?? v),
-                      charLengths,
-                    ),
-                  ),
-                ),
-                stableCharacterIndices: Object.freeze(
-                  productIndices(
-                    classes.map(
-                      (c) =>
-                        c.componentFrobenius?.stableCharacterIndices.length ?? characterCount(c),
-                    ),
-                  ).map((a) =>
-                    productIndex(
-                      a.map(
-                        (v, i) => classes[i].componentFrobenius?.stableCharacterIndices[v] ?? v,
-                      ),
-                      charLengths,
-                    ),
-                  ),
-                ),
-                twistedClassNames: Object.freeze(
-                  rows.map((a) => productName(a.map((v, i) => twisted[i][v]))),
-                ),
-                twistedClassSizes: Object.freeze(
-                  rows.map((a) => a.reduce((n, v, i) => n * (sizes[i]?.[v] ?? 1), 1)),
-                ),
-              }),
-            };
-          }
-        }
-
-        return Object.freeze(record);
-      }),
+      this.tuples.map((tuple) =>
+        productGeometricClass(
+          tuple,
+          tuple.map((index, i) => this.factors[i].classes[index]),
+        ),
+      ),
     );
   }
 
@@ -338,7 +174,7 @@ export class ProductUnipotentFamily implements UnipotentFamily {
             ),
             productIndex(
               pairs.map((p) => p[1]),
-              pairs.map((p, i) => characterCount(this.factors[i].classes[p[0]])),
+              pairs.map((p, i) => componentCharacterCount(this.factors[i].classes[p[0]])),
             ),
           ] as const);
         });
@@ -452,9 +288,7 @@ export class ProductUnipotentFamily implements UnipotentFamily {
       );
     }
 
-    return Object.freeze(
-      this.geometricClasses.map((_, i) => columns.filter((p) => p[0] === i).length),
-    );
+    return rationalSupportCounts(this.geometricClasses.length, columns);
   }
 
   /** Use the actual defining prime to select every factor's characteristic-dependent geometry. */
@@ -561,15 +395,7 @@ export class ProductUnipotentFamily implements UnipotentFamily {
 
   /** Project the exact tensor factors to Q[q,q^-1], preserving the existing rational ICC API. */
   iccSeries(index: number, field?: FiniteField): ICCSeriesData {
-    const data = this.exactICCSeries(index, field);
-    const project = (m: ExactICCSeriesData['scalar']): ICCSeriesData['scalar'] =>
-      Object.freeze(m.map((r) => Object.freeze(r.map((p) => p.toRationalPolynomial()))));
-    return Object.freeze({
-      ...data,
-      scalar: project(data.scalar),
-      L: project(data.L),
-      omega: project(data.omega),
-    });
+    return rationalProductICC(this.exactICCSeries(index, field));
   }
 }
 

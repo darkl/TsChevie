@@ -17,6 +17,33 @@ interface ConnectedGreenContributions {
   readonly entries: readonly DeligneLusztigGreenContribution[];
 }
 
+// A label can be ambiguous. Match the original pair when supplied and
+// require uniqueness before selecting a Green column, even for a missed torus.
+function uniqueColumn(
+  pairs: readonly (readonly [number, number])[],
+  names: readonly string[],
+  selected: string | DeligneLusztigUnipotentClassIndex,
+): number {
+  const matches: number[] = [];
+  for (const [i, [support, component]] of pairs.entries()) {
+    if (typeof selected === 'string') {
+      if (names[i] === selected) {
+        matches.push(i);
+      }
+    } else if (support === selected.geometricIndex && component === selected.componentIndex) {
+      matches.push(i);
+    }
+  }
+
+  if (matches.length !== 1) {
+    throw new RangeError(
+      'Select one exact connected rational unipotent label or its original index pair',
+    );
+  }
+
+  return matches[0];
+}
+
 /**
  * Share exact class-column and ordinary-row selection between numeric values
  * and symbolic contribution expressions. The supplied class record must keep
@@ -55,35 +82,16 @@ export function connectedGreenContributions(
   if (!sameFrobenius) {
     throw new RangeError('Connected classes must retain the selected centralizer Frobenius');
   }
+
   const pairs = uc.rationalClassesAt(field.q);
   const names = uc.rationalClassNamesAt(field.q);
-  let indices: number[];
-  if (typeof selected === 'string') {
-    indices = names.flatMap((name, i) => {
-      if (name === selected) {
-        return [i];
-      }
-      return [];
-    });
-  } else {
-    indices = pairs.flatMap(([c, a], i) => {
-      if (c === selected.geometricIndex && a === selected.componentIndex) {
-        return [i];
-      }
-      return [];
-    });
-  }
-  if (indices.length !== 1) {
-    throw new RangeError(
-      'Select one exact connected rational unipotent label or its original index pair',
-    );
-  }
-  const index = indices[0];
+  const index = uniqueColumn(pairs, names, selected);
   const [geometricIndex, componentIndex] = pairs[index];
   const unipotentClass = Object.freeze({ label: names[index], geometricIndex, componentIndex });
   if (intersection.points.length === 0) {
     return Object.freeze({ unipotentClass, entries: Object.freeze([]) });
   }
+
   const rows = intersection.points.map((point) =>
     point.transports.map((transport) => familyOrdinaryGreenRow(uc, transport.relativeWord, field)),
   );

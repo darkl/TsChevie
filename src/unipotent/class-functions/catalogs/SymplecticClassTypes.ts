@@ -34,7 +34,9 @@ export interface SymplecticSelfDualPrimaryType {
 
 /** Rational primary profile; repeated primary entries still denote distinct trace polynomials. */
 export interface SymplecticClassProfile {
+  /** One entry per non-self-dual trace orbit, retaining its Jordan partition. */
   readonly primary: readonly SymplecticPrimaryType[];
+  /** Occupied roots of x² = μ, with one entry for a Frobenius-exchanged pair. */
   readonly selfDual: readonly SymplecticSelfDualPrimaryType[];
 }
 
@@ -67,9 +69,13 @@ export type SymplecticClassExistenceCondition =
 
 /** Canonical self-dual block metadata in the existing Sp geometric/component basis. */
 export interface SymplecticSelfDualClassInfo extends SymplecticSelfDualPrimaryType {
+  /** The factor is defined over F_(q^d), with d = 2 for exchanged roots and 1 otherwise. */
   readonly returnDegree: 1 | 2;
+  /** Jordan block sizes on one eigenspace. */
   readonly partition: readonly number[];
+  /** Zero-based support in the symplectic factor’s geometric class list. */
   readonly geometricClassIndex: number;
+  /** Component index within that support, before the common GSp similitude action. */
   readonly componentRepresentative: number;
   /** Non-square base-field similitude partner; characteristic two or degree two makes this action trivial. */
   readonly similitudePartner: string;
@@ -79,11 +85,13 @@ export interface SymplecticSelfDualClassInfo extends SymplecticSelfDualPrimaryTy
 export interface SymplecticClassInfo {
   /** Canonical primary/rational-label name, independent of field size and eigenvalue names. */
   readonly name: string;
+  /** Trace orbits and self-dual blocks, including their unipotent decorations. */
   readonly profile: SymplecticClassProfile;
   /** Exact rooted Jordan partitions and component indices, parallel to profile.selfDual. */
   readonly selfDualClasses: readonly SymplecticSelfDualClassInfo[];
   /** Exact number of actual classes; evaluate only under the recorded existence conditions. */
   readonly classMultiplicity: RationalLaurentPolynomial;
+  /** Field, multiplier and orbit-capacity tests for the profile to occur at a given q. */
   readonly conditions: readonly SymplecticClassExistenceCondition[];
   /** Existing evaluator input, created on first access with formal eigenvalues and no selected q. */
   readonly parameter: SymplecticSemisimpleCycleParameter;

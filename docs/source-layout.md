@@ -68,11 +68,11 @@ registry insertion order: split names first, followed by twisted names.
 
 `conjugacy/MixedClasses.ts` composes rational semisimple descent with lazy
 unipotent metadata on the original connected-centralizer datum.
-`MixedClassActions.ts` certifies the rational component permutations from
-rooted type-A tuples; `MixedClassTypes.ts` defines connected labels and
-fusion orbits. The facade is exported from `tschevie`.
+`MixedClassActions.ts` certifies the component permutations using family
+actions and rooted type-A tuples. `MixedClassTypes.ts` defines connected labels
+and fusion orbits. The facade is exported from `tschevie`.
 
-`unipotent/products/RootedPartitions.ts` transports factor parameters through
+`unipotent/products/classes/RootedPartitions.ts` transports factor parameters through
 certified root embeddings. `CentralTorusClasses.ts` supplies a class-only
 adjoint quotient model when saturated root characters certify a connected
 central torus kernel; the public record keeps the original lattice and F.
@@ -135,19 +135,19 @@ The exact named-variable coefficient ring lives in
 
 `src/unipotent` keeps its barrel, shared family/character contracts, standalone
 character entry points and finite-field validation at the root. Eight sibling
-folders contain the mathematical implementations. Cohesive classical, Levi and
-triality clusters use one additional level:
+folders contain the mathematical implementations. Classical data, Levi maps,
+triality, products and class functions use one extra level for related modules.
 
-| Folder            | Responsibility                                                                                 | Representative modules                                                         |
-| ----------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `type-a`          | Split/unitary partitions, cyclic centers, class metadata and exact type-A factors              | `TypeAProvider`, `UnitaryProvider`, `CyclicTypeAValues`, `TypeAFactorization`  |
-| `type-d`          | Even orthogonal data, graph twists, triality and preferred Weyl extensions                     | `TypeDProvider`, `TwistedDSymbols`, `TrialityProvider`, `EvenSignedCharacters` |
-| `classical`       | B/C providers and shared partitions, symbols, Spin and Clifford components                     | `ClassicalFamily`, `ClassicalSymbols`, `SpinComponents`, `SpinSpringer`        |
-| `exceptional`     | G₂, F₄ and Ree family data and scalar conventions                                              | `G2Provider`, `F4Provider`, `ReeF4Provider`, `F4WeylTable`                     |
-| `levi`            | Typed Harish–Chandra/Lusztig providers and shared character-map, Schur and Fourier operations  | `HarishChandra`, `Lusztig`, `SignedSchur`, `LeviFourier`                       |
-| `green`           | Class capability selection, uniform Green factorization, ICC and scalar-aware table boundaries | `UnipotentClasses`, `ClassProviders`, `GreenKernel`, `ICCTable`, `ValueTables` |
-| `class-functions` | GL class-type formulas and exact given-mixed-class evaluation through typed Green providers    | `DeligneLusztigCharacter`, `DeligneLusztigMixedValue`, `GeneralLinearClasses`  |
-| `products`        | Certified factorwise class, character, Green, value and ICC composition                        | `ProductFamily`, `ProductColumns`, `ProductValues`, `ProductCharacters`        |
+| Folder            | Responsibility                                                                                 | Representative modules                                                          |
+| ----------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `type-a`          | Split/unitary partitions, cyclic centers, class metadata and exact type-A factors              | `TypeAProvider`, `UnitaryProvider`, `CyclicTypeAValues`, `TypeAFactorization`   |
+| `type-d`          | Even orthogonal data, graph twists, triality and preferred Weyl extensions                     | `TypeDProvider`, `TwistedDSymbols`, `TrialityProvider`, `EvenSignedCharacters`  |
+| `classical`       | B/C providers and shared partitions, symbols, Spin and Clifford components                     | `ClassicalFamily`, `ClassicalSymbols`, `SpinComponents`, `SpinSpringer`         |
+| `exceptional`     | G₂, F₄ and Ree family data and scalar conventions                                              | `G2Provider`, `F4Provider`, `ReeF4Provider`, `F4WeylTable`                      |
+| `levi`            | Typed Harish–Chandra/Lusztig providers and shared character-map, Schur and Fourier operations  | `HarishChandra`, `Lusztig`, `SignedSchur`, `LeviFourier`                        |
+| `green`           | Class capability selection, uniform Green factorization, ICC and scalar-aware table boundaries | `UnipotentClasses`, `ClassProviders`, `GreenKernel`, `ICCTable`, `ValueTables`  |
+| `class-functions` | GL and symplectic catalogs, symbolic expressions and values on rational mixed classes          | `DeligneLusztigCharacter`, `DeligneLusztigMixedValue`, `GeneralLinearClasses`   |
+| `products`        | Certified factorwise class, character, Green, value and ICC composition                        | `ProductFamily`, `classes/ProductColumns`, `ProductValues`, `ProductCharacters` |
 
 Family-specific Levi providers stay with the common Levi operations, and use
 family catalogs and root-frame helpers through explicit imports. Shared
@@ -205,15 +205,19 @@ elimination, divided differences and rational reconstruction. Family code
 supplies mathematical data and degree bounds. The
 [Green algorithm guide](green-algorithm.md) records the conventions.
 
-Products use one `ProductColumns.ts` traversal for metadata and matrix columns.
-`ProductFamily.ts` owns class/Springer/ICC assembly; `ProductValues.ts` owns the
-lazy tensor matrices. `FactorOrbitGeometry.ts` retains full geometric copies
-and component-character descent; `FactorOrbitFamily.ts` adapts cached return
-providers and norm columns. `FactorOrbitSubstitution.ts` shares exact q^d
-substitution with `FactorOrbitCharacters.ts`. `ProductValues.ts` uses one
-return-residue selection for table construction and field validation. The fixed F₄ Weyl matrix is kept
-in `F4WeylTable.ts`, with
-one exact row per line in its documented class order and its upstream notices.
+The `products/classes` group assembles the geometric supports and component
+bases in `ProductGeometry.ts`. `ProductColumns.ts` orders the rational columns
+for metadata, transport and value matrices. `ProductFamily.ts` combines
+Springer and ICC data. `ProductValues.ts` builds the tensor matrices lazily
+and uses the same field residue for construction and validation.
+
+`FactorOrbitGeometry.ts` retains full geometric copies and component-character
+descent. `FactorOrbitFamily.ts` adapts cached return providers and norm columns.
+`FactorOrbitSubstitution.ts` shares exact q^d substitution with
+`FactorOrbitCharacters.ts`.
+
+`F4WeylTable.ts` keeps the fixed F₄ Weyl matrix in its documented class order,
+with one exact row per line and its upstream notices.
 
 `F4ClassData.ts` keeps the component bases, geometric class definitions, closure
 covers and Springer profiles in native order. `F4Provider.ts` grades roots and
@@ -225,10 +229,9 @@ factors and component expansions.
 
 ## Readability and verification
 
-Source modules stay below roughly 450 nonblank code lines, excluding whole-line
-comments. `ReeF4Green.ts` and `ProductFamily.ts` retain longer physical files so
-that mathematical conventions, examples and JSDoc remain beside the relevant
-factor and assembly operations.
+Source modules group related operations and aim for about 450 nonblank code
+lines or fewer. Longer files such as `ReeF4Green.ts` keep conventions, worked
+examples and JSDoc beside the relevant factor operations.
 
 Tests that spy on the solver, factor cache or class entry point import its
 implementation module directly. The public barrels provide application
@@ -324,16 +327,17 @@ leave the caller's lattice and torus-chart assembly in `SymplecticCycleData.ts`.
 `class-functions/DeligneLusztigContributions.ts` shares connected-label lookup,
 ordinary Green rows and every weight-one component transport between the
 numeric mixed-value evaluator and `symbolic/ContributionExpression.ts`. The
-symbolic adapter retains raw transports and adds Green polynomials only at an
-owned torus point. Full component fusion stays in `conjugacy/MixedClassActions.ts`;
-its rational-label action is independent of this contribution operation.
+symbolic adapter checks point ownership by identity, orders the supplied
+charts by point index and adds Green polynomials at each point. Two points
+can share a formal θ argument. `conjugacy/MixedClassActions.ts` computes the
+component action on rational labels independently of this sum.
 `type-d/OrthogonalClassActions.ts` transports SO component actions through
 weighted Dynkin diagrams while retaining rational indices. `TypeDClassFrames.ts`
 selects the vector weight from the integral lattice and its orbit size;
 `TypeDGreenRows.ts` classifies split and order-two torus words, including split
 Weyl classes and canonical preferred extensions. The SO and triality-related D₄
 providers expose these pure capabilities through
-`ClassProviders.ts`. `products/ProductClassActions.ts` composes one action
+`ClassProviders.ts`. `products/classes/ProductClassActions.ts` composes one action
 through independent embeddings and the shared product-column ordering,
 retaining the simultaneous action across factors.
 

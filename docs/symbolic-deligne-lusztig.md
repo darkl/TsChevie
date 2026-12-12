@@ -434,6 +434,40 @@ chart, respectively, with μ=xy in GSp. A negative cycle retains its intermediat
 norm target d even when μ belongs to `F_q`. Chart placeholders receive fresh
 names; θ arguments keep the caller's original variables.
 
+Construct a Deligne–Lusztig expression before choosing q, eigenvalues or a
+torus character. This Sp₆ class has one positive cycle and one negative cycle
+with prescribed intermediate norm N₄/₂(b) = 1.
+
+```js
+import { rootdatum, symbolicElement, symbolicConstant, deligneLusztigExpression } from 'tschevie';
+
+const a = symbolicElement('a', { fieldDegree: 1 });
+const b = symbolicElement('b', {
+  fieldDegree: 4,
+  norm: symbolicConstant(1),
+  normToDegree: 2,
+});
+const formula = deligneLusztigExpression(rootdatum('sp', 6), [2, 1, 0, 1], {
+  kind: 'symplectic',
+  stratum: 'regular-cycles',
+  cycles: [
+    { length: 1, sign: 1, element: a },
+    { length: 2, sign: -1, element: b },
+  ],
+});
+console.log(formula.terms.length, formula.conditions.length);
+console.log(formula.terms.every((term) => term.coefficient.toString() === '1'));
+```
+
+```text
+8 9
+true
+```
+
+The eight formal θ arguments retain their Frobenius and reciprocal phases.
+The nine conditions test regularity. For GSp₆ the multiplier μ becomes the
+norm target and an additional torus coordinate.
+
 ```js
 import { rootdatum, symbolicElement, deligneLusztigExpression } from 'tschevie';
 
@@ -748,20 +782,22 @@ coefficient to `q+1` and retains a different rational-class orbit.
 
 ## Component-transport contribution expressions
 
-`deligneLusztigContributionExpression(intersection, classes, selected, pointArguments)`
-assembles a certified rational torus intersection using the shared Green provider.
-`classes` is the unipotent record of the selected connected centralizer, with
-its original lattice and Frobenius. `selected` is an exact rational label or
-`{geometricIndex,componentIndex}`. Each point argument is
-`{point,argument:[symbolicElement,...]}`, with an actual owned point and an
-explicit theta chart. Fields and norm assumptions remain in those elements.
+Use `deligneLusztigContributionExpression` when a rational class is already
+selected at a reference field and the Green coefficients should stay formal.
 
-The result keeps every component in `contributions`, with its original transport,
-exact `green`, weight one and formal theta argument. `terms` adds coefficients
-at the same actual torus point. Distinct points remain separate when their
-formal arguments happen to agree. An empty intersection has no terms and still
-validates the connected rational label. The numeric mixed-value evaluator uses
-the same contribution plan.
+1. Build a [torus intersection](torus-intersection.md) for the selected
+   rational semisimple class. Retain its connected centralizer and Frobenius.
+2. Choose a connected unipotent label by name or by its
+   `{geometricIndex, componentIndex}` pair. A member returned by
+   [`mixedClasses`](mixed-classes.md#records-and-indexing) supplies both indices.
+3. Assign a formal θ argument to each record in `intersection.points`. Use
+   the original point objects in any order. Each argument retains the fields
+   and norm assumptions on its elements.
+
+`contributions` lists the separate transports, each with its Green polynomial
+and weight one. `terms` sums those coefficients at each point in intersection
+order. Distinct points with equal arguments keep separate terms. A torus that
+misses the selected class yields an empty sum after label validation.
 
 For split SO₅ in odd characteristic, let s act by −1 on a split four-space and
 by +1 on its perpendicular line. The positive two-cycle torus contains one
@@ -818,8 +854,8 @@ console.log(
 true 0
 ```
 
-The reference field records the rational branch and matching certificate; it
-is never substituted in the Green coefficients. Here the independent A₁
+The reference field fixes the rational branch and matching certificate.
+The Green coefficients still depend on the indeterminate q. Here the independent A₁
 calculation proves the formula for every odd q, and exact tests repeat the
 same symbolic comparison at reference fields 3,5,7,9. For general inputs the
 adapter combines the supplied certificate and chart; generic validity over

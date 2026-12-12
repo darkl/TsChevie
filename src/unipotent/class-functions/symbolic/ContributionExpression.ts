@@ -1,4 +1,4 @@
-import { ZERO, type LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
+import { ZERO } from '../../../algebra/LaurentPolynomial.js';
 import { SemisimpleTorusIntersection } from '../../../rootdata/semisimple/tori/SemisimpleTorusIntersection.js';
 import type { SemisimpleTorusPoint } from '../../../rootdata/semisimple/tori/TorusIntersectionTypes.js';
 import { UnipotentClasses } from '../../green/UnipotentClasses.js';
@@ -15,6 +15,7 @@ import type { SymbolicElement } from './SymbolicElementTypes.js';
 
 /** An explicit formal theta chart for one owned, distinct torus point. */
 export interface DeligneLusztigPointArgument {
+  /** The exact record from intersection.points. Its index determines the output position. */
   readonly point: SemisimpleTorusPoint;
   /** Ordered nonzero chart elements, retaining their fields and norm assumptions. */
   readonly argument: readonly SymbolicElement[];
@@ -24,15 +25,42 @@ export interface DeligneLusztigPointArgument {
 export type DeligneLusztigSymbolicContribution = DeligneLusztigGreenContribution &
   DeligneLusztigExpressionTerm;
 
+// Point indices are dense within one intersection. Verify ownership by object
+// identity before using the index, since a different intersection reuses it.
+function orderedArguments(
+  intersection: SemisimpleTorusIntersection,
+  pointArguments: readonly DeligneLusztigPointArgument[],
+): readonly DeligneLusztigPointArgument[] {
+  // Validate an alias so the readonly parameter keeps its precise element type.
+  const supplied = pointArguments;
+  if (!Array.isArray(supplied) || pointArguments.length !== intersection.points.length) {
+    throw new RangeError('Supply one formal argument for every distinct torus point');
+  }
+
+  const remaining = new Set(intersection.points);
+  const ordered: DeligneLusztigPointArgument[] = [];
+  let width: number | undefined;
+  for (const record of pointArguments) {
+    if (!remaining.delete(record.point)) {
+      throw new RangeError('Formal arguments must select each owned torus point exactly once');
+    }
+
+    const elements = Object.freeze(record.argument.map(immutableElement));
+    if (width !== undefined && elements.length !== width) {
+      throw new RangeError('Formal theta arguments must have one consistent chart width');
+    }
+    width = elements.length;
+    ordered[record.point.index] = Object.freeze({ point: record.point, argument: elements });
+  }
+
+  return Object.freeze(ordered);
+}
+
 /**
- * Assemble formal Green/theta terms for a supplied connected unipotent label
- * above a rational semisimple class, using its existing matching certificate.
- * The reference field fixes the rational branch and transport pattern. Green
- * coefficients remain polynomials in q. The caller supplies an explicit theta
- * chart. Every component transport is retained, and only contributions at the
- * same actual torus point are added. Equal formal arguments at distinct points
- * keep separate terms. Generic validity at other fields needs an independent
- * certificate for the same rational branch and chart.
+ * Formal Deligne–Lusztig sum above one rational semisimple class.
+ * The reference field fixes the branch and transport pattern. Green factors
+ * stay polynomial in q. Each point has one term and may have several
+ * contributions, even when a second point has the same formal θ argument.
  */
 export class DeligneLusztigContributionExpression {
   /** Original rational matching certificate, retaining the owner, lattice and full Frobenius. */
@@ -49,14 +77,10 @@ export class DeligneLusztigContributionExpression {
   readonly terms: readonly DeligneLusztigExpressionTerm[];
 
   /**
-   * Assemble a connected rational unipotent label (or original index pair)
-   * through the existing ordinary Green provider. Classes keep the selected
-   * connected centralizer's actual owner and Frobenius. Supply exactly one
-   * argument record for each owned point, even when arguments coincide.
-   * An empty intersection validates the label and constructs no Green table.
-   * The intersection identifies an existing rational semisimple class at its
-   * reference field. Empty points mean that this torus misses that class.
-   * Chart fields/norms remain on pointArguments; coefficients stay formal in q.
+   * Select a connected rational class by name or geometric/component index
+   * pair. Use the centralizer and Frobenius from the intersection. Supply one
+   * chart per point, in any order. An empty intersection still validates the
+   * class and returns empty terms without constructing a Green table.
    * @throws RangeError for a foreign datum/Frobenius, absent label, missing or
    * repeated points, inconsistent chart widths, unavailable Green rows or
    * coefficients outside integral polynomials in q.
@@ -76,50 +100,28 @@ export class DeligneLusztigContributionExpression {
         'A contribution expression requires a rational intersection and connected class record',
       );
     }
-    // Validate an alias so the readonly parameter keeps its precise element type.
-    const supplied = pointArguments;
-    if (!Array.isArray(supplied) || pointArguments.length !== intersection.points.length) {
-      throw new RangeError('Supply one formal argument for every distinct torus point');
-    }
-    const argumentsByPoint = new Map<SemisimpleTorusPoint, readonly SymbolicElement[]>();
-    let width: number | undefined;
-    for (const record of pointArguments) {
-      if (!intersection.points.includes(record.point) || argumentsByPoint.has(record.point)) {
-        throw new RangeError('Formal arguments must select each owned torus point exactly once');
-      }
-      const elements = Object.freeze(record.argument.map(immutableElement));
-      if (width !== undefined && elements.length !== width) {
-        throw new RangeError('Formal theta arguments must have one consistent chart width');
-      }
-      width = elements.length;
-      argumentsByPoint.set(record.point, elements);
-    }
+
+    this.pointArguments = orderedArguments(intersection, pointArguments);
     const plan = connectedGreenContributions(intersection, classes, selected);
-    const theta = new Map<SemisimpleTorusPoint, DeligneLusztigExpressionTerm['theta']>();
-    const sums = new Map<SemisimpleTorusPoint, LaurentPolynomial>();
-    this.pointArguments = Object.freeze(
-      intersection.points.map((point) => {
-        const argument = argumentsByPoint.get(point)!;
-        theta.set(point, thetaExpression(argument.map((element) => element.expression)));
-        sums.set(point, ZERO);
-        return Object.freeze({ point, argument });
-      }),
-    );
+    const terms = this.pointArguments.map(({ argument }) => ({
+      coefficient: ZERO,
+      theta: thetaExpression(argument.map((element) => element.expression)),
+    }));
+
+    // Different components can give different Green rows at the same point.
+    // Add by certified point index, never by equality of the formal arguments.
     this.contributions = Object.freeze(
       plan.entries.map((entry) => {
         const coefficient = integralLeviPolynomialPower(
           entry.green.scale(entry.weight).toRationalPolynomial(),
           1,
         );
-        sums.set(entry.point, sums.get(entry.point)!.add(coefficient));
-        return Object.freeze({ ...entry, coefficient, theta: theta.get(entry.point)! });
+        const term = terms[entry.point.index];
+        term.coefficient = term.coefficient.add(coefficient);
+        return Object.freeze({ ...entry, coefficient, theta: term.theta });
       }),
     );
-    this.terms = Object.freeze(
-      intersection.points.map((point) =>
-        Object.freeze({ coefficient: sums.get(point)!, theta: theta.get(point)! }),
-      ),
-    );
+    this.terms = Object.freeze(terms.map((term) => Object.freeze(term)));
     this.intersection = intersection;
     this.uc = classes;
     this.unipotentClass = plan.unipotentClass;
@@ -128,12 +130,11 @@ export class DeligneLusztigContributionExpression {
 }
 
 /**
- * Reuse exact component transports in a symbolic Deligne-Lusztig sum.
- * The connected label is selected without requiring a full mixed-class fusion
- * catalog. Coefficients stay formal in q, and individual transports remain
- * available beside the pointwise sum. The supplied chart is explicit; this
- * adapter combines an already chosen class and certificate. Generic validity
- * across fields requires the same rational branch and a verified chart.
+ * Sum the component transports over each actual matching torus point.
+ * A member of a mixed class can be passed directly as selected. The field
+ * and norm constraints on each chart remain available in pointArguments.
+ * Reusing the polynomial at another field requires the same rational branch
+ * and a valid chart there.
  * @param intersection Owned rational class/torus matching certificate at a reference field.
  * @param classes Class metadata of its embedded connected centralizer and full Frobenius.
  * @param selected Exact connected rational label or original geometric/component index pair.

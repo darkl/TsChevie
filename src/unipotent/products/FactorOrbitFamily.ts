@@ -14,9 +14,10 @@ import type { ExactICCSeriesData, ICCSeriesData } from '../green/ICCTypes.js';
 import { factorOrbitGreenRows, ordinaryProductGreenRow } from './FactorOrbitGreen.js';
 import { FactorOrbitGeometry } from './FactorOrbitGeometry.js';
 import { factorOrbitField } from './FactorOrbitSubstitution.js';
-import { returnClassAction } from './ProductClassActions.js';
+import { returnClassAction } from './classes/ProductClassActions.js';
 import { ProductUnipotentFamily } from './ProductFamily.js';
-import { productColumns, type Pairs } from './ProductColumns.js';
+import { rationalProductICC } from './ProductCombinatorics.js';
+import { productColumns, rationalSupportCounts, type Pairs } from './classes/ProductColumns.js';
 import { ProductValues } from './ProductValues.js';
 
 class OrbitValues extends ProductValues {
@@ -234,9 +235,7 @@ export class FactorOrbitUnipotentFamily implements UnipotentFamily {
   /** Count rational classes on F-stable supports; nonstable geometric classes contribute zero. */
   rationalClassCounts(field: FiniteField): readonly number[] {
     const pairs = this.metadata(field).rationalClasses!;
-    return Object.freeze(
-      this.geometricClasses.map((_, i) => pairs.filter(([c]) => c === i).length),
-    );
+    return rationalSupportCounts(this.geometricClasses.length, pairs);
   }
 
   /** Select characteristic-dependent geometry in every return provider. */
@@ -281,15 +280,7 @@ export class FactorOrbitUnipotentFamily implements UnipotentFamily {
 
   /** Project cached exact factors to rational Laurent coefficients when their exponents are integral. */
   iccSeries(index: number, field?: FiniteField): ICCSeriesData {
-    const data = this.exactICCSeries(index, field);
-    const project = (m: ExactICCSeriesData['scalar']): ICCSeriesData['scalar'] =>
-      Object.freeze(m.map((r) => Object.freeze(r.map((p) => p.toRationalPolynomial()))));
-    return Object.freeze({
-      ...data,
-      scalar: project(data.scalar),
-      L: project(data.L),
-      omega: project(data.omega),
-    });
+    return rationalProductICC(this.exactICCSeries(index, field));
   }
 }
 

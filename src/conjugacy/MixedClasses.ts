@@ -36,23 +36,13 @@ export class MixedClasses {
   readonly classes: readonly MixedClass[];
 
   /**
-   * Classify mixed classes above one rational semisimple class at the splitting's
-   * field size. selected is its zero-based index (default 0) or its actual record.
-   * A connected rational centralizer uses its supported unipotent class provider.
-   * Nontrivial component actions use certified family rules on full rational
-   * labels. Ordinary odd SO uses its natural vector weight and weighted Dynkin
-   * transport: odd-block rational labels are fixed and very-even supports are
-   * exchanged, including triality-related D4 frames. Provider class names and
-   * geometric/component indices retain their original canonical root frame.
-   * A vector lattice in a chain frame keeps its individual rational labels.
-   * A commuting component may rotate or exchange whole length-d Frobenius
-   * cycles of independent factors. The action reads the corresponding input
-   * label over q^d and transports it to the chosen output frame. Exchanges
-   * use Jordan partitions for connected-center type A and compatible integral
-   * vector frames for ordinary odd-field orthogonal isometries.
-   * Rooted type-A tuples certify actions when each support has one rational
-   * label. Singleton lists are fixed.
-   * Queries construct class metadata independently of Green and ICC tables.
+   * Classify the rational unipotent labels of the connected centralizer
+   * under its rational components. A component may rotate or exchange
+   * Frobenius cycles. Its permutation acts on labels over the return field
+   * of each cycle, keeping the original geometric and component indices.
+   * This uses class metadata independently of Green and ICC tables.
+   * @param semisimple Splitting of a geometric orbit at the desired field size.
+   * @param selected Zero-based index (default 0) or a record from semisimple.classes.
    * @throws RangeError for an invalid selection, unavailable connected metadata,
    * p-torsion rational components, or an uncertified rational component action.
    * @throws TypeError when semisimple is not a rational semisimple splitting.
@@ -134,9 +124,11 @@ export class MixedClasses {
 }
 
 /**
- * Return rational mixed classes above selected in a rational semisimple splitting.
- * Uses the splitting's field size and embedded connected-centralizer Frobenius;
- * every connected rational unipotent label occurs in exactly one fusion orbit.
+ * Enumerate the mixed conjugacy classes with a given rational semisimple part.
+ * Each result groups the connected unipotent labels fused by rational components.
+ * @param semisimple Rational splitting at the desired field size.
+ * @param selected Index (default 0) or the corresponding record from semisimple.classes.
+ * @returns The connected labels, component permutations and resulting orbits.
  * @throws RangeError for an invalid selection or unsupported class/component data.
  * @throws TypeError when semisimple is not a rational semisimple splitting.
  * @example

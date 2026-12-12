@@ -6,7 +6,7 @@ export interface MixedUnipotentClass {
   readonly index: number;
   /** Original geometric index in MixedClasses.unipotentClasses.classes. */
   readonly geometricIndex: number;
-  /** Full geometric component representative index, with field descent retained. */
+  /** Index of the unipotent component representative on this support, before fusion. */
   readonly componentIndex: number;
   /** Field-aware unipotent label in the connected centralizer. */
   readonly name: string;
@@ -14,11 +14,11 @@ export interface MixedUnipotentClass {
 
 /** Action of one rational semisimple-centralizer component on connected rational classes. */
 export interface MixedComponentAction {
-  /** Index in the semisimple centralizer's full geometric component complement. */
+  /** Index in A(s) of the acting semisimple-centralizer component. */
   readonly componentIndex: number;
   /** Original ambient Weyl word and full lattice action. */
   readonly representative: SemisimpleComponent;
-  /** Forward permutation of MixedClasses.connectedClasses indices. */
+  /** Forward action on connectedClasses. Input index i maps to permutation[i]. */
   readonly permutation: readonly number[];
 }
 
@@ -28,10 +28,10 @@ export interface MixedClass {
   readonly index: number;
   /** Exact label containing the semisimple point, rational cocycle and unipotent indices. */
   readonly label: string;
-  /** First connected-centralizer rational class in this component orbit. */
+  /** Member with the least connectedClasses index, used in the mixed label. */
   readonly representative: MixedUnipotentClass;
   /** Distinct connected rational classes fused by the rational component group. */
   readonly members: readonly MixedUnipotentClass[];
-  /** Stabilizer order in A(s)^F; this is not the full mixed centralizer order. */
+  /** Order of the representative’s stabilizer in A(s)^F, equal to |A(s)^F| / members.length. */
   readonly componentStabilizerOrder: bigint;
 }

@@ -136,6 +136,21 @@ it('preserves each actual PGL4 point when chart arguments coincide and checks du
       }),
     ),
   ).toThrow(/consistent chart width/);
+  // The right numeric index alone cannot certify a point from this intersection.
+  expect(() =>
+    api.deligneLusztigContributionExpression(
+      intersection,
+      uc,
+      selected,
+      points.map(({ point, argument }) => ({ point: { ...point }, argument })),
+    ),
+  ).toThrow(/owned torus point/);
+
+  for (const contribution of expression.contributions) {
+    const term = expression.terms[contribution.point.index];
+    expect(contribution.theta).toBe(term.theta);
+    expect(Object.isFrozen(term)).toBe(true);
+  }
   expect(Object.isFrozen(expression.pointArguments)).toBe(true);
   expect(
     expression.pointArguments.every(

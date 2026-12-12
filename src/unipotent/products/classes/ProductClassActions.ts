@@ -1,20 +1,20 @@
-import { rowHermite } from '../../algebra/IntegerLattice.js';
-import { equalMatrices, transpose } from '../../algebra/Matrix.js';
-import type { RootDatum } from '../../rootdata/RootDatum.js';
+import { rowHermite } from '../../../algebra/IntegerLattice.js';
+import { equalMatrices, transpose } from '../../../algebra/Matrix.js';
+import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import {
   directFactorFrame,
   IntegralFactorizationError,
   type DirectFactor,
-} from '../../rootdata/DirectFactors.js';
-import type { DirectFactorOrbit } from '../../rootdata/DirectFactorOrbits.js';
-import type { RootDatumCoset } from '../../rootdata/RootDatumCoset.js';
-import { ordinaryOrthogonalAmbient } from '../type-d/OrthogonalClassActions.js';
-import { isCoupledSO4 } from '../type-d/so4/SO4Datum.js';
-import { orthogonalVectorNode } from '../type-d/TypeDClassFrames.js';
-import type { FiniteField } from '../FiniteField.js';
-import { familyRationalClassPermutation } from '../green/ClassProviders.js';
-import type { UnipotentClasses } from '../green/UnipotentClasses.js';
-import { factorOrbitField } from './FactorOrbitSubstitution.js';
+} from '../../../rootdata/DirectFactors.js';
+import type { DirectFactorOrbit } from '../../../rootdata/DirectFactorOrbits.js';
+import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
+import { ordinaryOrthogonalAmbient } from '../../type-d/OrthogonalClassActions.js';
+import { isCoupledSO4 } from '../../type-d/so4/SO4Datum.js';
+import { orthogonalVectorNode } from '../../type-d/TypeDClassFrames.js';
+import type { FiniteField } from '../../FiniteField.js';
+import { familyRationalClassPermutation } from '../../green/ClassProviders.js';
+import type { UnipotentClasses } from '../../green/UnipotentClasses.js';
+import { factorOrbitField } from '../FactorOrbitSubstitution.js';
 import { productColumns } from './ProductColumns.js';
 
 // Field powers preserve Jordan partitions in connected-center type A.
@@ -54,6 +54,7 @@ export function returnClassAction(
   if (permutation.some((image, i) => permutation[phi[i]] !== phi[image])) {
     return undefined;
   }
+
   const copies = new Map<number, { orbit: number; step: number }>();
   for (const [orbit, entry] of orbits.entries()) {
     for (const [step, copy] of entry.rootCycle.entries()) {
@@ -69,10 +70,12 @@ export function returnClassAction(
     if (roots.length === 0) {
       continue;
     }
+
     const image = copies.get(permutation[roots[0]]);
     if (image === undefined) {
       return undefined;
     }
+
     const source = orbits[image.orbit];
     const copy = source.rootCycle[image.step];
     if (
@@ -88,6 +91,7 @@ export function returnClassAction(
     if (labelModel(factors[image.orbit].group, field) === undefined) {
       return undefined;
     }
+
     // frobeniusRoot uses inverse powers of the pullback phi.
     for (const block of orbit.rootCycle) {
       for (const root of block) {
@@ -98,6 +102,7 @@ export function returnClassAction(
       }
     }
   }
+
   return adjusted;
 }
 
@@ -107,6 +112,7 @@ function ambientFactor(group: RootDatum, roots: readonly number[], ambient: Root
   if (ambient.components.length === 1 || group.rank !== ambient.rank || roots.length === 0) {
     return ambient;
   }
+
   const images = roots.map((r) =>
     ambient.roots.findIndex(
       (root, j) =>
@@ -117,6 +123,7 @@ function ambientFactor(group: RootDatum, roots: readonly number[], ambient: Root
   if (images.includes(-1)) {
     return ambient;
   }
+
   try {
     const frame = directFactorFrame(ambient);
     return (
@@ -204,6 +211,7 @@ function exchangedColumns(
   ) {
     return undefined;
   }
+
   const graph = pullback.map((r) => output.roots[input.roots.indexOf(r)]);
   return familyRationalClassPermutation(target, graph, field, ambient);
 }
@@ -245,6 +253,7 @@ export function productClassPermutation(
     if (inputs.length !== roots.length || local.some((image) => image < 0)) {
       return undefined;
     }
+
     let permutation: readonly number[] | undefined;
     if (source === i) {
       permutation = familyRationalClassPermutation(
@@ -256,6 +265,7 @@ export function productClassPermutation(
     } else {
       permutation = exchangedColumns(factors[source], factor, local, fields[i], ambient);
     }
+
     if (permutation === undefined) {
       return undefined;
     }

@@ -1,6 +1,7 @@
 import { CyclotomicHalfPolynomial } from '../../algebra/CyclotomicHalfPolynomial.js';
 import { blockDiagonal, freezeMatrix, type Matrix } from '../../algebra/Matrix.js';
 import { gcd, lcm, safeNumber } from '../../algebra/Rational.js';
+import type { ExactICCSeriesData, ICCSeriesData } from '../green/ICCTypes.js';
 import type { CentralCharacterValue } from '../UnipotentFamily.js';
 
 /** Cartesian indices with the last factor varying fastest; the empty product has one tuple. */
@@ -91,4 +92,16 @@ export function productPermutation(
 /** Tensor display label; distinct factor parameters remain separated even for singleton factors. */
 export function productName(names: readonly string[]): string {
   return names.join('\\otimes ').trim();
+}
+
+/** Project cached tensor factors to rational Laurent coefficients for the rational ICC API. */
+export function rationalProductICC(data: ExactICCSeriesData): ICCSeriesData {
+  const project = (m: ExactICCSeriesData['scalar']): ICCSeriesData['scalar'] =>
+    Object.freeze(m.map((r) => Object.freeze(r.map((p) => p.toRationalPolynomial()))));
+  return Object.freeze({
+    ...data,
+    scalar: project(data.scalar),
+    L: project(data.L),
+    omega: project(data.omega),
+  });
 }
