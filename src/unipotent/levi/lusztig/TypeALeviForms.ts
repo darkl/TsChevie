@@ -5,9 +5,9 @@ import type { LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
 import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
 import { rootdatum } from '../../../rootdata/RootDatumConstructors.js';
-import { typeAEnnola, type TypeADegreeBounds } from '../../type-a/TypeADegrees.js';
+import type { TypeADegreeBounds } from '../../type-a/TypeADegrees.js';
 import { typeAFrobeniusAction } from '../../type-a/TypeAFrobenius.js';
-import { typeAOrderProduct } from '../../type-a/TypeAProducts.js';
+import { typeAOrderProduct, unitaryOrderProduct } from '../../type-a/TypeAProducts.js';
 import type { RationalLeviFactor } from './LusztigTypes.js';
 
 /** Split/unitary operations used by the common rational-Levi Schur calculation. */
@@ -19,20 +19,6 @@ export interface TypeALeviForm {
   characterSign(bounds: TypeADegreeBounds): bigint;
   naturalPermutation(image: readonly number[]): readonly number[];
   orbitForm(length: number): TypeALeviForm;
-}
-
-const unitaryOrders = new Map<number, LaurentPolynomial>();
-
-function unitaryOrderProduct(size: number): LaurentPolynomial {
-  let product = unitaryOrders.get(size);
-
-  if (product === undefined) {
-    // prod(q^i-(-1)^i) = (-1)^(sum i) prod((-q)^i-1).
-    product = typeAEnnola(typeAOrderProduct(size), (size * (size + 1)) / 2);
-    unitaryOrders.set(size, product);
-  }
-
-  return product;
 }
 
 const splitForm: TypeALeviForm = Object.freeze({

@@ -34,17 +34,23 @@ function compare(a: GeneralLinearPrimaryType, b: GeneralLinearPrimaryType): numb
 export function generalLinearClassParameter(
   n: number,
   parameter: GeneralLinearClassType,
+  family: 'GL' | 'U' = 'GL',
 ): GeneralLinearClassType {
+  const supplied = parameter;
+  if (!Array.isArray(supplied)) {
+    throw new RangeError('Expected a list of primary types');
+  }
   const result = Array.from(parameter, (p: GeneralLinearPrimaryType): GeneralLinearPrimaryType => {
+    const partition = p?.partition;
     if (
-      p === undefined ||
-      !Number.isSafeInteger(p.degree) ||
+      !Number.isSafeInteger(p?.degree) ||
       p.degree <= 0 ||
-      p.partition.length === 0 ||
+      !Array.isArray(partition) ||
+      partition.length === 0 ||
       Array.from(p.partition).some((v) => !Number.isSafeInteger(v) || v <= 0)
     ) {
       throw new RangeError(
-        'A GL primary type requires a positive degree and a nonempty positive partition',
+        `A ${family} primary type requires a positive degree and a nonempty positive partition`,
       );
     }
     return Object.freeze({
@@ -53,21 +59,30 @@ export function generalLinearClassParameter(
     });
   });
   if (result.reduce((m, p) => m + p.degree * size(p.partition), 0) !== n) {
-    throw new RangeError('The primary type must have the GL natural dimension');
+    throw new RangeError(`The primary type must have the ${family} natural dimension`);
   }
   return Object.freeze(result.sort(compare));
 }
 
-/** Number of nonzero monic irreducible polynomials of degree d over F_q. */
-export function generalLinearIrreducibleCount(d: number): RationalLaurentPolynomial {
-  let numerator = new LaurentPolynomial([]);
-  for (let k = 1; k <= d; k++) {
-    if (d % k === 0) {
-      numerator = numerator.add(q.pow(d / k).mul(mobius(k)));
-    }
+/**
+ * Exact length-d orbits of x ↦ x^(sign*q) on nonzero eigenvalues.
+ * The e-th iterate fixes q^e − sign^e elements. Möbius inversion
+ * removes shorter orbits before division by the orbit length.
+ */
+export function linearOrbitCount(d: number, sign: 1 | -1): RationalLaurentPolynomial {
+  if (!Number.isSafeInteger(d) || d < 1) {
+    throw new RangeError('A primary orbit needs a positive integer degree');
   }
-  if (d === 1) {
-    numerator = numerator.sub(1);
+  let numerator = new LaurentPolynomial([]);
+  for (let e = 1; e <= d; e++) {
+    if (d % e === 0) {
+      numerator = numerator.add(
+        q
+          .pow(e)
+          .sub(sign ** e)
+          .mul(mobius(d / e)),
+      );
+    }
   }
   return new RationalLaurentPolynomial(numerator, d);
 }
@@ -106,13 +121,30 @@ export function linearCentralizerOrder(
   return product.shift(primary.degree * exponent);
 }
 
-function multiplicity(parameter: GeneralLinearClassType): RationalLaurentPolynomial {
-  return primaryMultiplicity(
-    [...new Set(parameter.map((p) => p.degree))].map((degree) => ({
-      count: generalLinearIrreducibleCount(degree),
-      decorations: parameter.filter((p) => p.degree === degree).map((p) => p.partition.join(',')),
-    })),
-  );
+/**
+ * Each degree has its own pool of distinct orbits. The partition of a
+ * single orbit affects its stabilizer, never how many orbits it consumes.
+ */
+export function linearPrimaryPools(
+  parameter: GeneralLinearClassType,
+  count: (degree: number) => RationalLaurentPolynomial,
+) {
+  const byDegree = new Map<number, string[]>();
+  for (const { degree, partition } of parameter) {
+    const decorations = byDegree.get(degree) ?? [];
+    decorations.push(partition.join(','));
+    byDegree.set(degree, decorations);
+  }
+  return [...byDegree].map(([degree, decorations]) => ({
+    degree,
+    count: count(degree),
+    decorations,
+  }));
+}
+
+/** Format the canonical primary list in the GL and U class catalogs. */
+export function linearProfileName(parameter: GeneralLinearClassType): string {
+  return parameter.map((p) => `${p.degree}:[${p.partition.join(',')}]`).join(' | ');
 }
 
 /** Cardinalities of all actual classes sharing one rational Jordan type. */
@@ -123,12 +155,46 @@ export function generalLinearClassInfo(
   const parameter = generalLinearClassParameter(n, input);
   const centralizerOrder = parameter.reduce((p, c) => p.mul(linearCentralizerOrder(c)), ONE);
   return Object.freeze({
-    name: parameter.map((p) => `${p.degree}:[${p.partition.join(',')}]`).join(' | '),
+    name: linearProfileName(parameter),
     parameter,
     centralizerOrder,
     classSize: generalLinearOrder(n).divExact(centralizerOrder),
-    classMultiplicity: multiplicity(parameter),
+    classMultiplicity: primaryMultiplicity(
+      linearPrimaryPools(parameter, (d: number) => linearOrbitCount(d, 1)),
+    ),
   });
+}
+
+/**
+ * Stream the primary multisets shared by GL and U. The minimum entry
+ * removes permutations of identical factors while retaining repetitions.
+ * Increasing partitions in each size agree with the GL table row order.
+ */
+export function* linearPrimaryProfiles(
+  remaining: number,
+  minimum?: GeneralLinearPrimaryType,
+): Generator<GeneralLinearClassType, void, undefined> {
+  if (remaining === 0) {
+    yield Object.freeze([]);
+    return;
+  }
+  for (let degree = minimum?.degree ?? 1; degree <= remaining; degree++) {
+    let firstSize = 1;
+    if (minimum?.degree === degree) {
+      firstSize = size(minimum.partition);
+    }
+    for (let count = firstSize; count * degree <= remaining; count++) {
+      for (const partition of integerPartitions(count)) {
+        const block = Object.freeze({ degree, partition });
+        if (minimum !== undefined && compare(block, minimum) < 0) {
+          continue;
+        }
+        for (const rest of linearPrimaryProfiles(remaining - degree * count, block)) {
+          yield Object.freeze([block, ...rest]);
+        }
+      }
+    }
+  }
 }
 
 const catalogs = new Map<number, readonly GeneralLinearClassInfo[]>();
@@ -139,30 +205,9 @@ export function generalLinearClassTypes(n: number): readonly GeneralLinearClassI
   if (cached !== undefined) {
     return cached;
   }
-  const entries: GeneralLinearPrimaryType[] = [];
-  for (let d = 1; d <= n; d++) {
-    for (let m = 1; m * d <= n; m++) {
-      for (const partition of integerPartitions(m)) {
-        entries.push({ degree: d, partition });
-      }
-    }
-  }
-  const result: GeneralLinearClassInfo[] = [];
-  const visit = (remaining: number, start: number, prefix: GeneralLinearClassType): void => {
-    if (remaining === 0) {
-      result.push(generalLinearClassInfo(n, prefix));
-      return;
-    }
-    for (let i = start; i < entries.length; i++) {
-      const p = entries[i];
-      const weight = p.degree * size(p.partition);
-      if (weight <= remaining) {
-        visit(remaining - weight, i, [...prefix, p]);
-      }
-    }
-  };
-  visit(n, 0, []);
-  const frozen = Object.freeze(result);
+  const frozen = Object.freeze(
+    Array.from(linearPrimaryProfiles(n), (primary) => generalLinearClassInfo(n, primary)),
+  );
   catalogs.set(n, frozen);
   return frozen;
 }

@@ -3,6 +3,7 @@ import type { FixtureBatch } from './fixture-consumer.ts';
 
 /** Complete exact fixture batches selected for ordinary push and pull-request checks. */
 export const representativeFixtureBatches: readonly FixtureBatch[] = [
+  { name: 'unitary-class-types', file: 'unitary-class-types.ts' },
   { name: 'even-orthogonal-catalog', file: 'even-orthogonal-catalog.ts' },
   { name: 'odd-orthogonal-catalog', file: 'odd-orthogonal-catalog.ts' },
   { name: 'symplectic-class-types', file: 'symplectic-class-types.ts' },

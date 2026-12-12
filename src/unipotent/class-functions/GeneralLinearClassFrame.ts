@@ -2,6 +2,8 @@ import { smithNormalForm } from '../../algebra/IntegerLattice.js';
 import {
   bigInverse,
   bigMultiply,
+  equalMatrices,
+  multiply,
   freezeMatrix,
   toBig,
   toNumbers,
@@ -10,7 +12,7 @@ import {
   type Matrix,
 } from '../../algebra/Matrix.js';
 import type { RootDatum } from '../../rootdata/RootDatum.js';
-import type { RootDatumCoset } from '../../rootdata/RootDatumCoset.js';
+import { RootDatumCoset } from '../../rootdata/RootDatumCoset.js';
 import { typeAStandardLevi } from '../levi/shared/TypeALevi.js';
 
 function determinant(matrix: BigMatrix): bigint {
@@ -38,24 +40,18 @@ function determinant(matrix: BigMatrix): bigint {
 }
 
 /**
- * Certify a genuine split GL_n paired lattice, including transported bases.
+ * Certify the full GL_n paired lattice, including transported bases.
  * A natural weight v satisfies <alpha_j^vee,v>=delta_(j,0); its translates
  * v, v-alpha_0, ... must form a unimodular basis. Merely having connected
  * center or the correct rational Cartan matrix does not certify this lattice.
  */
-export function generalLinearClassFrame(group: RootDatum, coset?: RootDatumCoset): Matrix {
+function naturalWeights(group: RootDatum, reject: () => never): Matrix {
   const n = group.rank;
-  const reject = (): never => {
-    throw new RangeError('Full class functions require a certified split GL_n root datum');
-  };
   if (
     n < 1 ||
     group.semisimpleRank !== n - 1 ||
     (n > 1 && (group.components.length !== 1 || group.components[0].type !== 'A'))
   ) {
-    return reject();
-  }
-  if (coset !== undefined && coset.F.some((r, i) => r.some((v, j) => v !== Number(i === j)))) {
     return reject();
   }
   if (n === 1) {
@@ -102,4 +98,31 @@ export function generalLinearClassFrame(group: RootDatum, coset?: RootDatumCoset
     }
   }
   return freezeMatrix(toNumbers(B));
+}
+
+/** A split class function requires identity on the whole lattice. */
+export function generalLinearClassFrame(group: RootDatum, coset?: RootDatumCoset): Matrix {
+  const reject = (): never => {
+    throw new RangeError('Full class functions require a certified split GL_n root datum');
+  };
+  if (coset !== undefined && coset.F.some((r, i) => r.some((v, j) => v !== Number(i === j)))) {
+    return reject();
+  }
+  return naturalWeights(group, reject);
+}
+
+/** Unitary Frobenius negates and reverses all weights, including the central direction in U1 and U2. */
+export function unitaryClassFrame(coset: RootDatumCoset): Matrix {
+  const reject = (): never => {
+    throw new RangeError('Expected a full unitary U_n lattice with negative-reversal Frobenius');
+  };
+  if (!(coset instanceof RootDatumCoset)) {
+    return reject();
+  }
+  const weights = naturalWeights(coset.W, reject);
+  const expected = [...weights].reverse().map((row) => row.map((v) => -v));
+  if (!equalMatrices(multiply(weights, coset.F), expected)) {
+    return reject();
+  }
+  return weights;
 }

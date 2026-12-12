@@ -146,7 +146,7 @@ triality, products and class functions use one extra level for related modules.
 | `exceptional`     | G₂, F₄ and Ree family data and scalar conventions                                              | `G2Provider`, `F4Provider`, `ReeF4Provider`, `F4WeylTable`                      |
 | `levi`            | Typed Harish–Chandra/Lusztig providers and shared character-map, Schur and Fourier operations  | `HarishChandra`, `Lusztig`, `SignedSchur`, `LeviFourier`                        |
 | `green`           | Class capability selection, uniform Green factorization, ICC and scalar-aware table boundaries | `UnipotentClasses`, `ClassProviders`, `GreenKernel`, `ICCTable`, `ValueTables`  |
-| `class-functions` | GL and symplectic catalogs, symbolic expressions and values on rational mixed classes          | `DeligneLusztigCharacter`, `DeligneLusztigMixedValue`, `GeneralLinearClasses`   |
+| `class-functions` | Jordan catalogs, symbolic expressions and values on rational mixed classes                     | `DeligneLusztigCharacter`, `DeligneLusztigMixedValue`, `GeneralLinearClasses`   |
 | `products`        | Certified factorwise class, character, Green, value and ICC composition                        | `ProductFamily`, `classes/ProductColumns`, `ProductValues`, `ProductCharacters` |
 
 Family-specific Levi providers stay with the common Levi operations, and use
@@ -366,9 +366,13 @@ retains its existing key re-export. Mathematical providers own Green coefficient
 rational class descent and component fusion; the shallow folder groups class
 validation, matching and specialization by responsibility.
 
-`unipotent/class-functions/catalogs/` owns the
-[class profiles used by the symbolic evaluator](symbolic-deligne-lusztig.md#from-a-class-label-to-a-formula).
+`unipotent/class-functions/catalogs/` groups the
+[symbolic class catalogs](symbolic-deligne-lusztig.md#supplied-classes-and-class-catalogs).
 
+- `UnitaryClassCatalog.ts` counts unitary Frobenius orbits and marks each
+  primary with its field and norm. It shares the integral weight frame in
+  `GeneralLinearClassFrame.ts` and the Jordan profiles, Möbius inversion and
+  centralizer products in `GeneralLinearClasses.ts` with split GL.
 - `PrimaryProfiles.ts` streams signed degrees and Jordan partitions.
   `TraceOrbits.ts` assigns eigenvalue names, forms the keys x + μ/x and
   groups the profiles by trace pool. `TraceOrbitCounts.ts` counts primitive
@@ -385,4 +389,5 @@ validation, matching and specialization by responsibility.
 - `SymplecticSelfDualProfiles.ts` normalizes each tuple of self-dual labels
   under the common similitude action from `symbolic/symplectic/SymplecticBlockClasses.ts`.
   The catalog reuses that tuple across choices of the remaining trace orbits.
-  The root and unipotent namespaces export all three catalog factories.
+
+The root and unipotent namespaces export all four catalog factories.

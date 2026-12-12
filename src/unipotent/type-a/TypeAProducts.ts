@@ -1,4 +1,5 @@
 import { ONE, q, type LaurentPolynomial } from '../../algebra/LaurentPolynomial.js';
+import { typeAEnnola } from './TypeADegrees.js';
 
 const cache = new Map<number, LaurentPolynomial>();
 
@@ -28,4 +29,19 @@ export function typeAOrderProduct(n: number): LaurentPolynomial {
   cache.set(n, result);
 
   return result;
+}
+
+const unitaryOrders = new Map<number, LaurentPolynomial>();
+
+/** Prime-to-p factor of |U_n(q)|, shared by the class catalog and Levi maps. */
+export function unitaryOrderProduct(size: number): LaurentPolynomial {
+  let product = unitaryOrders.get(size);
+
+  if (product === undefined) {
+    // prod(q^i-(-1)^i) = (-1)^(sum i) prod((-q)^i-1).
+    product = typeAEnnola(typeAOrderProduct(size), (size * (size + 1)) / 2);
+    unitaryOrders.set(size, product);
+  }
+
+  return product;
 }

@@ -1,0 +1,299 @@
+import { ONE, ZERO, type LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
+import type { Matrix } from '../../../algebra/Matrix.js';
+import type { RationalLaurentPolynomial } from '../../../algebra/RationalLaurentPolynomial.js';
+import type { RootDatum } from '../../../rootdata/RootDatum.js';
+import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
+import { finiteField } from '../../FiniteField.js';
+import { unitaryOrderProduct } from '../../type-a/TypeAProducts.js';
+import { unitaryClassFrame } from '../GeneralLinearClassFrame.js';
+import {
+  generalLinearClassParameter,
+  linearCentralizerOrder,
+  linearOrbitCount,
+  linearPrimaryPools,
+  linearPrimaryProfiles,
+  linearProfileName,
+} from '../GeneralLinearClasses.js';
+import type { SymbolicElement } from '../symbolic/SymbolicElementTypes.js';
+import { symbolicConstant } from '../symbolic/SymbolicElements.js';
+import { symbolicCycleElement } from '../symbolic/signed-cycles/SignedCycleData.js';
+import { primaryMultiplicity, realizableProfiles } from './PrimaryCounting.js';
+
+/** A single orbit of nonzero eigenvalues under x ↦ x^(−q). */
+export interface UnitaryPrimaryType {
+  /** Exact orbit length. An even length d pairs two degree-d/2 irreducibles over F_(q²). */
+  readonly degree: number;
+  /** Jordan block sizes on one eigenspace, the same at every point of this orbit. */
+  readonly partition: readonly number[];
+}
+
+/** Rational Jordan data in the full unitary group. */
+export interface UnitaryClassProfile {
+  /** One entry per distinct orbit, including repeated degree/partition pairs. */
+  readonly primary: readonly UnitaryPrimaryType[];
+}
+
+/** Marked eigenvalues for a unitary family, before choosing q or field generators. */
+export interface UnitaryJordanParameter {
+  readonly kind: 'unitary';
+  /**
+   * The i-th representative is x(i+1) in canonical order. Each has exact
+   * period degree under x ↦ x^(−q), and their orbits must be disjoint.
+   * The field and norm of element give the containing domain.
+   */
+  readonly primary: readonly (UnitaryPrimaryType & { readonly element: SymbolicElement })[];
+}
+
+/** One field-size requirement, shared by all partitions of a given orbit length. */
+export interface UnitaryClassExistenceCondition {
+  readonly kind: 'orbit-capacity';
+  /** Exact period under the unitary Frobenius. */
+  readonly degree: number;
+  /** Number of distinct orbits needed, one per primary. */
+  readonly required: number;
+  /** Number of such orbits over the given q, as an exact polynomial. */
+  readonly available: RationalLaurentPolynomial;
+}
+
+/** One family of U_n(q) classes with fixed Jordan data and varying eigenvalues. */
+export interface UnitaryClassInfo {
+  /** Canonical label in degree, partition size and lexicographic order. */
+  readonly name: string;
+  /** Immutable normalized profile for a subsequent classInfo lookup. */
+  readonly profile: UnitaryClassProfile;
+  /** True exactly when all Jordan blocks have size one. */
+  readonly isSemisimple: boolean;
+  /** Symbolic orbit representatives in the order of profile.primary. */
+  readonly parameter: UnitaryJordanParameter;
+  /** The family exists exactly when available(q) ≥ required in every degree. */
+  readonly conditions: readonly UnitaryClassExistenceCondition[];
+  /** Number of individual classes with this profile, counting equal decorations once. */
+  readonly classMultiplicity: RationalLaurentPolynomial;
+  /** Full centralizer order of one class representative, including its unipotent radical. */
+  readonly centralizerOrder: LaurentPolynomial;
+  /** Number of elements in one individual class. */
+  readonly classSize: LaurentPolynomial;
+  /**
+   * Test orbit availability without enumerating eigenvalues or the other profiles.
+   * @throws RangeError unless fieldSize is a prime power in the safe integer range.
+   */
+  classExists(fieldSize: number | bigint): boolean;
+}
+
+/** A realizable Jordan family at one prime power. Its marked eigenvalues remain formal. */
+export interface NumericUnitaryClassInfo
+  extends Pick<UnitaryClassInfo, 'name' | 'profile' | 'parameter' | 'isSemisimple'> {
+  /** Prime power q, so the natural module is over F_(q²). */
+  readonly fieldSize: bigint;
+  /** Positive number of individual classes of this type. */
+  readonly classMultiplicity: bigint;
+  /** Order of the centralizer in U_n(q). */
+  readonly centralizerOrder: bigint;
+  /** Size of each individual class. */
+  readonly classSize: bigint;
+}
+
+// Wall's product, Fulman–Guralnick (arXiv:0902.2238), §3.3.
+// Multiply by 1+t^d downwards, then divide by 1−q t^d upwards.
+// This gives the aggregate count without enumerating the Jordan profiles.
+function countPolynomial(n: number): LaurentPolynomial {
+  const counts = Array<LaurentPolynomial>(n + 1).fill(ZERO);
+  counts[0] = ONE;
+  for (let d = 1; d <= n; d++) {
+    for (let j = n; j >= d; j--) {
+      counts[j] = counts[j].add(counts[j - d]);
+    }
+    for (let j = d; j <= n; j++) {
+      counts[j] = counts[j].add(counts[j - d].shift(1));
+    }
+  }
+  return counts[n];
+}
+
+// The d-th return acts on each multiplicity space by a unitary
+// involution for odd d and by split Frobenius for even d (§6.2).
+function returnSign(degree: number): 1 | -1 {
+  if (degree % 2 === 0) {
+    return 1;
+  }
+  return -1;
+}
+
+function markPrimary(profile: UnitaryClassProfile): UnitaryJordanParameter {
+  const one = symbolicConstant(1);
+  const primary = profile.primary.map((block, index) =>
+    Object.freeze({
+      ...block,
+      element: symbolicCycleElement('x' + (index + 1), block.degree, returnSign(block.degree), one),
+    }),
+  );
+  return Object.freeze({ kind: 'unitary', primary: Object.freeze(primary) });
+}
+
+function centralizer(profile: UnitaryClassProfile): LaurentPolynomial {
+  let order = ONE;
+  for (const block of profile.primary) {
+    order = order.mul(linearCentralizerOrder(block, returnSign(block.degree)));
+  }
+  return order;
+}
+
+/**
+ * Lazy Jordan catalog for full U_n(q), in any characteristic.
+ * The degree of a primary counts eigenvalues in one unitary orbit.
+ * Its dimension contribution is degree times the sum of its Jordan sizes.
+ */
+export class UnitaryClassCatalog {
+  /** Original full type-A lattice, with its central direction. */
+  readonly group: RootDatum;
+  /** Original coset including the action on the center. */
+  readonly coset: RootDatumCoset;
+  /** Natural dimension n, equal to the rank including the center. */
+  readonly rank: number;
+  /** Certified natural weights in the supplied integral basis. */
+  readonly weightFrame: Matrix;
+  readonly #orbits = new Map<number, RationalLaurentPolynomial>();
+  #order?: LaurentPolynomial;
+  #total?: LaurentPolynomial;
+
+  /**
+   * Certify the integral weight basis and its negative-reversal Frobenius.
+   * @throws RangeError for a different lattice or Frobenius action.
+   */
+  constructor(input: RootDatumCoset) {
+    this.weightFrame = unitaryClassFrame(input);
+    this.group = input.W;
+    this.coset = input;
+    this.rank = input.W.rank;
+    Object.freeze(this);
+  }
+
+  /** Order of U_n(q), including the q-power from its positive roots. */
+  get groupOrder(): LaurentPolynomial {
+    return (this.#order ??= unitaryOrderProduct(this.rank).shift(
+      (this.rank * (this.rank - 1)) / 2,
+    ));
+  }
+
+  /** Total number of conjugacy classes as a polynomial in q, computed without listing profiles. */
+  get classCountPolynomial(): LaurentPolynomial {
+    return (this.#total ??= countPolynomial(this.rank));
+  }
+
+  /**
+   * Count the nonzero eigenvalue orbits of exact period degree under x ↦ x^(−q).
+   * @throws RangeError unless degree is a positive safe integer.
+   * @example unitaryClassTypes(rootdatum('u', 2)).orbitCount(2).evaluate(2).toString(); // "0"
+   */
+  orbitCount(degree: number): RationalLaurentPolynomial {
+    let count = this.#orbits.get(degree);
+    if (count === undefined) {
+      count = linearOrbitCount(degree, -1);
+      this.#orbits.set(degree, count);
+    }
+    return count;
+  }
+
+  /** Stream every symbolic profile, including those unavailable over small fields. */
+  get classTypes(): Iterable<UnitaryClassInfo, void, undefined> {
+    return this.#entries();
+  }
+
+  *#entries(): Generator<UnitaryClassInfo, void, undefined> {
+    for (const blocks of linearPrimaryProfiles(this.rank)) {
+      yield this.#record(blocks);
+    }
+  }
+
+  /**
+   * Look up one Jordan family. Reordering the primary entries or the parts
+   * of a partition preserves the family. Repeated entries require distinct orbits.
+   * @throws RangeError for invalid degrees, partitions or total dimension.
+   */
+  classInfo(input: UnitaryClassProfile): UnitaryClassInfo {
+    return this.#record(generalLinearClassParameter(this.rank, input.primary, 'U'));
+  }
+
+  #record(primary: readonly UnitaryPrimaryType[]): UnitaryClassInfo {
+    const profile = Object.freeze({ primary });
+    const pools = linearPrimaryPools(primary, (degree: number) => this.orbitCount(degree));
+    const conditions = Object.freeze(
+      pools.map(({ degree, count, decorations }) =>
+        Object.freeze({
+          kind: 'orbit-capacity' as const,
+          degree,
+          required: decorations.length,
+          available: count,
+        }),
+      ),
+    );
+    let parameter: UnitaryJordanParameter | undefined;
+    let order: LaurentPolynomial | undefined;
+    let size: LaurentPolynomial | undefined;
+    const catalog = this;
+    return Object.freeze({
+      name: linearProfileName(primary),
+      profile,
+      isSemisimple: primary.every((block) => block.partition[0] === 1),
+      classMultiplicity: primaryMultiplicity(pools),
+      conditions,
+      classExists(fieldSize: number | bigint): boolean {
+        const { q } = finiteField(fieldSize, 0);
+        return conditions.every(
+          ({ available, required }) => available.evaluate(q).toBigInt() >= BigInt(required),
+        );
+      },
+      get parameter(): UnitaryJordanParameter {
+        return (parameter ??= markPrimary(profile));
+      },
+      get centralizerOrder(): LaurentPolynomial {
+        return (order ??= centralizer(profile));
+      },
+      get classSize(): LaurentPolynomial {
+        return (size ??= catalog.groupOrder.divExact(this.centralizerOrder));
+      },
+    });
+  }
+
+  /**
+   * Stream the families of positive multiplicity and exact cardinalities at q.
+   * @throws RangeError unless fieldSize is a prime power in the safe integer range.
+   */
+  specialize(fieldSize: number | bigint): Iterable<NumericUnitaryClassInfo, void, undefined> {
+    return this.#numeric(finiteField(fieldSize, 0).q);
+  }
+
+  *#numeric(fieldSize: bigint): Generator<NumericUnitaryClassInfo, void, undefined> {
+    for (const [info, classMultiplicity] of realizableProfiles(this.classTypes, fieldSize)) {
+      yield Object.freeze({
+        name: info.name,
+        profile: info.profile,
+        isSemisimple: info.isSemisimple,
+        fieldSize,
+        classMultiplicity,
+        get parameter(): UnitaryJordanParameter {
+          return info.parameter;
+        },
+        centralizerOrder: info.centralizerOrder.evaluate(fieldSize).toBigInt(),
+        classSize: info.classSize.evaluate(fieldSize).toBigInt(),
+      });
+    }
+  }
+
+  /**
+   * Count all individual conjugacy classes of U_n(fieldSize).
+   * @throws RangeError unless fieldSize is a prime power in the safe integer range.
+   */
+  classCount(fieldSize: number | bigint): bigint {
+    return this.classCountPolynomial.evaluate(finiteField(fieldSize, 0).q).toBigInt();
+  }
+}
+
+/**
+ * Construct the symbolic class catalog of the full unitary group, including U1 and U2.
+ * @throws RangeError unless the supplied coset is the full unitary vector form.
+ * @example unitaryClassTypes(rootdatum('u', 4)).classCount(2); // 60n
+ */
+export function unitaryClassTypes(input: RootDatumCoset): UnitaryClassCatalog {
+  return new UnitaryClassCatalog(input);
+}

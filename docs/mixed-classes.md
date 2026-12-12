@@ -131,6 +131,58 @@ classes; the [unipotent guide](https://jmichel7.github.io/Chevie.jl/stable/ucl/)
 records geometric component and Springer conventions. This API classifies
 rational labels above a supplied semisimple class.
 
+## Full unitary Jordan families
+
+Use `unitaryClassTypes(rootdatum('u', n))` to count conjugacy classes in
+Uₙ(q) before choosing a field. The natural module has dimension n over
+𝔽(q²). Each primary describes one orbit of nonzero eigenvalues under
+x ↦ x^(−q). Its `degree` is the exact period and its `partition` lists the
+Jordan block sizes on **one** eigenspace. The orbit contributes
+`degree × sum(partition)` dimensions.
+
+```js
+import { rootdatum, unitaryClassTypes } from 'tschevie';
+
+const catalog = unitaryClassTypes(rootdatum('u', 4));
+const family = catalog.classInfo({ primary: [{ degree: 2, partition: [2] }] });
+console.log(catalog.classCountPolynomial.toString());
+console.log(catalog.classCount(2).toString());
+console.log(family.conditions[0].available.toString());
+console.log(family.classExists(2), family.classExists(3));
+console.log(family.centralizerOrder.toString());
+```
+
+```text
+q^4 + 2q^3 + 4q^2 + 5q + 2
+60
+(q^2 - q - 2)/2
+false true
+q^4 - q^2
+```
+
+At q = 2 all three elements of 𝔽₄× have period one, so the degree-two
+family is absent. A single primary of degree one with partition
+`[1, 1, 1, 1]` needs just one of those elements. Four separate primaries
+of degree one with partition `[1]` need four distinct elements.
+
+- `catalog.classTypes` streams symbolic profiles. `catalog.specialize(q)`
+  keeps the realizable families and returns exact bigint counts and orders.
+- `classMultiplicity` counts individual classes in a family. Assignments of
+  distinct orbits to identical partitions count once. `classSize` counts
+  the elements of each individual class.
+- `parameter.primary` marks each orbit with a formal representative.
+  For odd d it has norm one from 𝔽(q^(2d)) to 𝔽(q^d). For even d it
+  belongs to 𝔽(q^d)×. In both cases the marks stand for disjoint orbits
+  of exact period d.
+
+The e-th iterate fixes q^e − (−1)^e eigenvalues. Möbius inversion removes
+shorter periods, and division by d gives `orbitCount(d)`. On a multiplicity
+space the return group is unitary over q^d for odd d and general linear over
+q^d for even d. See [Fulman–Guralnick, §6.2](https://arxiv.org/pdf/0902.2238#page=37).
+For totals, `classCountPolynomial` takes the coefficient of t^n in
+[Wall's product](https://arxiv.org/pdf/0902.2238#page=13)
+`∏_{i≥1} (1+t^i)/(1−qt^i)`, avoiding a traversal of the profiles.
+
 ## Odd-characteristic orthogonal components
 
 For an even-dimensional orthogonal space in odd characteristic, an odd Jordan

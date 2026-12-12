@@ -127,6 +127,15 @@ trace against the separate character table. Weighted Weyl enumeration checks
 the four linear rows; group dimensions, paired-frame transport and independent
 lazy caches are checked. See the [F₄ Schur guide](hecke-schur.md#f₄-ordered-root-factor-models).
 
+## Full unitary class catalog
+
+[`unitaryClassTypes`](mixed-classes.md#full-unitary-jordan-families) covers the full
+Uₙ vector form for every positive n and either characteristic. It counts
+Jordan families, individual classes and centralizers over symbolic q. Tests
+compare the count polynomials through n = 9, sum the class equation through
+n = 7 and check finite rational classes through U₄. SU, central quotients
+and symbolic unitary Deligne–Lusztig evaluation remain separate work.
+
 ## Full Deligne–Lusztig class functions
 
 [`evenOrthogonalClassTypes`](symbolic-deligne-lusztig.md#regular-even-orthogonal-class-families)

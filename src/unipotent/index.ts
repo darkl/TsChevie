@@ -118,6 +118,19 @@ export type {
 } from './levi/lusztig/LusztigTypes.js';
 
 export {
+  UnitaryClassCatalog,
+  unitaryClassTypes,
+} from './class-functions/catalogs/UnitaryClassCatalog.js';
+export type {
+  NumericUnitaryClassInfo,
+  UnitaryClassExistenceCondition,
+  UnitaryClassInfo,
+  UnitaryClassProfile,
+  UnitaryJordanParameter,
+  UnitaryPrimaryType,
+} from './class-functions/catalogs/UnitaryClassCatalog.js';
+
+export {
   DeligneLusztigCharacter,
   deligneLusztigCharacter,
 } from './class-functions/DeligneLusztigCharacter.js';
