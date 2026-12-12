@@ -48,9 +48,9 @@ export interface ProjectiveScalarCondition {
 
 /** Scalar translations preserving the geometric spectrum and their rational fixed subgroup. */
 export interface ProjectiveScalarStabilizer {
-  /** Order of the full geometric component group, including non-F_q scalars. */
+  /** Order of the full geometric cyclic component group, including nonrational scalars. */
   readonly geometricOrder: number;
-  /** Order of its F_q-rational subgroup, gcd(geometricOrder,q−1). */
+  /** Order of the rational scalar subgroup: gcd(h,q−1) in PGL or gcd(h,q+1) in PGU. */
   readonly rationalOrder: number;
   /** Frobenius sends a generator to this power modulo geometricOrder. Zero for the trivial group. */
   readonly frobeniusPower: number;

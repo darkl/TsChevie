@@ -1,12 +1,7 @@
 import { q, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
-import { bigInverse, toBig, type BigMatrix, type Matrix } from '../../../../algebra/Matrix.js';
-import type { Rational } from '../../../../algebra/Rational.js';
+import type { Matrix } from '../../../../algebra/Matrix.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
-import {
-  ss,
-  type SemisimpleElement,
-} from '../../../../rootdata/semisimple/geometric/SemisimpleElement.js';
 import { finiteField } from '../../../FiniteField.js';
 import { projectiveLinearClassDomain } from '../../GeneralLinearClassFrame.js';
 import {
@@ -26,7 +21,11 @@ import {
   projectiveTorusFormula,
   type ProjectiveLinearExpression,
 } from './ProjectiveExpressions.js';
-import { projectiveFamily, type ProjectiveRecordContext } from './ProjectiveClassRecords.js';
+import {
+  projectiveFamily,
+  projectivePointFactory,
+  type ProjectiveRecordContext,
+} from './ProjectiveClassRecords.js';
 import type {
   ProjectiveLinearFamily,
   ProjectiveLinearClassProfile,
@@ -59,7 +58,6 @@ export abstract class ProjectiveCatalogBase<
   readonly #scope: 'regular' | 'all';
   #order?: LaurentPolynomial;
   #count?: ProjectiveLinearCount;
-  #inverse?: BigMatrix;
 
   /** Certify and retain one projective frame for either class scope. */
   protected constructor(input: RootDatum | RootDatumCoset, scope: 'regular' | 'all') {
@@ -75,7 +73,7 @@ export abstract class ProjectiveCatalogBase<
       dimension: this.dimension,
       fixed: scalarFixedProfileCounter(),
       orbits: linearOrbitCounter(1),
-      point: (phases: readonly Rational[]): SemisimpleElement => this.#point(phases),
+      point: projectivePointFactory(this.group, frame.weights),
     };
   }
 
@@ -170,17 +168,6 @@ export abstract class ProjectiveCatalogBase<
 
   protected jordanFamily(profile: ProjectiveLinearClassProfile): ProjectiveLinearJordanInfo {
     return projectiveFamily(this.#context, profile, 'all');
-  }
-
-  #point(phases: readonly Rational[]): SemisimpleElement {
-    if (this.rank === 0) {
-      return ss(this.group);
-    }
-    const inverse = (this.#inverse ??= bigInverse(toBig(this.weightFrame.slice(0, -1))));
-    return ss(
-      this.group,
-      phases.slice(0, -1).map((p) => p.sub(phases[phases.length - 1])),
-    ).pullback(inverse);
   }
 
   /**

@@ -126,6 +126,19 @@ export type {
   ProjectiveLinearExpression,
   SpecializedProjectiveExpression,
 } from './class-functions/catalogs/projective/ProjectiveExpressions.js';
+export {
+  ProjectiveUnitaryClassCatalog,
+  projectiveUnitaryClassTypes,
+} from './class-functions/catalogs/projective/ProjectiveUnitaryCatalog.js';
+export type {
+  ProjectiveUnitaryCount,
+  ProjectiveUnitaryClassProfile,
+  ProjectiveUnitaryClassInfo,
+  ProjectiveUnitaryParameter,
+  ProjectiveUnitaryRepresentative,
+  ProjectiveUnitarySpecialization,
+  NumericProjectiveUnitaryClassInfo,
+} from './class-functions/catalogs/projective/ProjectiveUnitaryTypes.js';
 export { ProjectiveLinearJordanCatalog } from './class-functions/catalogs/projective/ProjectiveLinearJordanCatalog.js';
 export type {
   ProjectiveLinearJordanInfo,

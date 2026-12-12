@@ -1,10 +1,14 @@
 import { q, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
+import { bigInverse, toBig, type BigMatrix, type Matrix } from '../../../../algebra/Matrix.js';
 import type { Rational } from '../../../../algebra/Rational.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import { subspets } from '../../../../rootdata/RootDatumSubcoset.js';
-import type { SemisimpleElement } from '../../../../rootdata/semisimple/geometric/SemisimpleElement.js';
+import {
+  ss,
+  type SemisimpleElement,
+} from '../../../../rootdata/semisimple/geometric/SemisimpleElement.js';
 import type { GeneralLinearClassType } from '../../DeligneLusztigTypes.js';
 import {
   generalLinearCentralizerOrder,
@@ -44,6 +48,45 @@ export interface ProjectiveRecordContext {
 }
 
 /**
+ * Convert natural eigenvalue ratios into a certified projective X basis.
+ * The inverse frame stays lazy and is shared by every mark of one catalog.
+ */
+export function projectivePointFactory(
+  group: RootDatum,
+  weights: Matrix,
+): (phases: readonly Rational[]) => SemisimpleElement {
+  let inverse: BigMatrix | undefined;
+  return (phases: readonly Rational[]): SemisimpleElement => {
+    if (group.rank === 0) {
+      return ss(group);
+    }
+    inverse ??= bigInverse(toBig(weights.slice(0, -1)));
+    return ss(
+      group,
+      phases.slice(0, -1).map((p) => p.sub(phases[phases.length - 1])),
+    ).pullback(inverse);
+  };
+}
+
+/** Adjacent swaps realizing the inverse of a certified natural-position permutation. */
+export function projectivePermutationWord(
+  chain: readonly number[],
+  permutation: readonly number[],
+): readonly number[] {
+  const current = Array.from({ length: permutation.length }, (_, i) => i);
+  const word: number[] = [];
+  for (let i = 0; i < permutation.length; i++) {
+    let position = current.indexOf(permutation[i], i);
+    while (position > i) {
+      [current[position - 1], current[position]] = [current[position], current[position - 1]];
+      word.push(chain[position - 1]);
+      position--;
+    }
+  }
+  return Object.freeze(word);
+}
+
+/**
  * Frobenius cycles the d eigenvalue blocks while retaining the m vector
  * positions inside each block. Positive simple roots inside a block
  * give the connected centralizer in the same full projective lattice.
@@ -64,17 +107,7 @@ function blockTransport(primary: GeneralLinearClassType, chain: readonly number[
     }
     offset += p.degree * size;
   }
-  const current = Array.from({ length: offset }, (_, i) => i);
-  const word: number[] = [];
-  for (let i = 0; i < offset; i++) {
-    let position = current.indexOf(permutation[i], i);
-    while (position > i) {
-      [current[position - 1], current[position]] = [current[position], current[position - 1]];
-      word.push(chain[position - 1]);
-      position--;
-    }
-  }
-  return { roots, word: Object.freeze(word) };
+  return { roots, word: projectivePermutationWord(chain, permutation) };
 }
 
 /** Preserve the regular point constructor and its exact public family type. */

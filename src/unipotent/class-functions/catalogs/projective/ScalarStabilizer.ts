@@ -41,12 +41,13 @@ export function projectiveParameter(
  * Labels are either multiplicities or full Jordan partitions. Only matching
  * labels can be permuted, which distinguishes the two centralizers.
  * Testing these n candidates gives the entire finite subgroup of Q/Z;
- * a subgroup of size h has generator 1/h. Frobenius raises it to q.
+ * a subgroup of size h has generator 1/h. Frobenius raises it to sign*q.
  */
 function scalarStabilizer(
   phases: readonly Rational[],
   fieldSize: bigint,
   labels: readonly string[],
+  sign: 1 | -1,
 ): ProjectiveScalarStabilizer {
   const positions = new Map(phases.map((x, i) => [x.toString(), i]));
   const matches = phases
@@ -58,7 +59,7 @@ function scalarStabilizer(
       }),
     );
   const geometricOrder = matches.length;
-  const rationalOrder = Number(gcd(BigInt(geometricOrder), fieldSize - 1n));
+  const rationalOrder = Number(gcd(BigInt(geometricOrder), fieldSize - BigInt(sign)));
   const generator = moduloOne(new Rational(1, geometricOrder));
   const generatorPermutation = phases.map((x) => {
     const target = positions.get(moduloOne(x.add(generator)).toString());
@@ -70,7 +71,10 @@ function scalarStabilizer(
   return Object.freeze({
     geometricOrder,
     rationalOrder,
-    frobeniusPower: Number(fieldSize % BigInt(geometricOrder)),
+    frobeniusPower: Number(
+      (((BigInt(sign) * fieldSize) % BigInt(geometricOrder)) + BigInt(geometricOrder)) %
+        BigInt(geometricOrder),
+    ),
     scalars: Object.freeze(
       Array.from({ length: geometricOrder }, (_, i) => new Rational(i, geometricOrder)),
     ),
@@ -81,17 +85,20 @@ function scalarStabilizer(
   });
 }
 
-/** Validate the individual GL periods, disjointness and selected rational scalar subgroup. */
+/** Validate signed primary periods, disjointness and the selected rational scalar subgroup. */
 export function projectiveSpectrum(
-  parameter: ProjectiveLinearParameter,
+  parameter: Pick<ProjectiveLinearParameter, 'primary' | 'conditions' | 'scalarOrder'>,
   options: ProjectiveLinearSpecialization,
+  sign: 1 | -1 = 1,
 ) {
   const elements = parameter.primary.map((p) => p.element);
   const { q, values } = validatedEigenvalues(elements, parameter.conditions, options);
   const eigenvaluePhases = Object.freeze(
     parameter.primary.flatMap(({ degree, element }) => {
       const phase = eigenvaluePhase(element.expression, q, values);
-      return Array.from({ length: degree }, (_, i) => moduloOne(phase.mul(q ** BigInt(i))));
+      return Array.from({ length: degree }, (_, i) =>
+        moduloOne(phase.mul((BigInt(sign) * q) ** BigInt(i))),
+      );
     }),
   );
   const partitions = Object.freeze(
@@ -99,8 +106,8 @@ export function projectiveSpectrum(
   );
   const labels = partitions.map((partition) => partition.join(','));
   const sizes = partitions.map((partition) => primaryBlockSize({ partition }));
-  const stabilizer = scalarStabilizer(eigenvaluePhases, q, labels);
-  const semisimpleStabilizer = scalarStabilizer(eigenvaluePhases, q, sizes.map(String));
+  const stabilizer = scalarStabilizer(eigenvaluePhases, q, labels, sign);
+  const semisimpleStabilizer = scalarStabilizer(eigenvaluePhases, q, sizes.map(String), sign);
   const phases = Object.freeze(
     eigenvaluePhases.flatMap((phase, i) => Array.from({ length: sizes[i] }, () => phase)),
   );
@@ -130,18 +137,19 @@ function compare(a: Rational, b: Rational): number {
 }
 
 /**
- * Canonicalize only by F_q scalars, not by arbitrary geometric rescaling.
- * A minimum phase after rescaling lies in [0,1/(q−1)). Shifting each
+ * Canonicalize by rational scalars: F_q scalars for sign +1 or norm-one
+ * scalars for sign -1. A minimum rescaled phase lies in [0,1/(q-sign)). Shifting each
  * eigenvalue to that interval tests at most n candidates, for every q.
  */
 export function projectiveRationalKey(
   phases: readonly Rational[],
   fieldSize: bigint,
   partitions?: readonly (readonly number[])[],
+  sign: 1 | -1 = 1,
 ): string {
   const decorated =
     partitions !== undefined && partitions.some((p) => p.length !== 1 || p[0] !== 1);
-  const order = fieldSize - 1n;
+  const order = fieldSize - BigInt(sign);
   const candidates = phases.map((phase) => {
     const integer = (phase.numerator * order) / phase.denominator;
     const shift = new Rational(integer, order);

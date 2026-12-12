@@ -33,7 +33,11 @@ import { cycleExpressionData, normalizedSignedCycle } from './SignedCycleData.js
 
 // Each step on the defining spectrum is tau(x) = x^(-q). The reciprocal
 // is a separate primary unless it already lies in this particular orbit.
-function unitaryPhases(element: SymbolicElement, degree: number): readonly SymbolicElement[] {
+/** Exact inverse-Frobenius eigenvalue phases, retaining the declared fields and norms. */
+export function unitaryPhases(
+  element: SymbolicElement,
+  degree: number,
+): readonly SymbolicElement[] {
   return Object.freeze(
     Array.from({ length: degree }, (_, i) => {
       const conjugate = symbolicFrobenius(element, i);

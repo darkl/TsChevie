@@ -35,14 +35,15 @@ function multiply(a: Polynomial, b: Polynomial): Polynomial {
 }
 
 /**
- * Degree-d irreducibles fixed by a scalar of order r | q−1.
- * Such an orbit has one j with x^(q^j)=a*x. In the e-th subfield
- * this equation has q^g−1 solutions precisely when r | e/g,
- * g=gcd(j,e). Mobius inversion excludes all proper subfields.
+ * Degree-d orbits under x -> x^(sign*q), fixed by scalar order r | q-sign.
+ * The e-th fixed cyclic group has order q^e-sign^e. The equation
+ * x^((sign*q)^j)=a*x has q^g-sign^g solutions precisely when r | e/g,
+ * g=gcd(j,e): reduce the cyclic image index modulo r using sign*q=1.
+ * Mobius inversion excludes shorter orbits before division by degree.
  */
-function fixedIrreducibles(degree: number, order: number): Polynomial {
+function fixedIrreducibles(degree: number, order: number, sign: 1 | -1): Polynomial {
   if (order === 1) {
-    return linearOrbitCount(degree, 1);
+    return linearOrbitCount(degree, sign);
   }
   let numerator = ZERO;
   for (let j = 0; j < degree; j++) {
@@ -52,7 +53,7 @@ function fixedIrreducibles(degree: number, order: number): Polynomial {
         numerator = numerator.add(
           q
             .pow(common)
-            .sub(1)
+            .sub(sign ** common)
             .mul(mobius(degree / e)),
         );
       }
@@ -143,7 +144,7 @@ function invariantSubsets(
 }
 
 /** Share scalar-action cycles and invariant subsets across the lazy profiles of one catalog. */
-export function scalarFixedProfileCounter(): ScalarProfileCount {
+export function scalarFixedProfileCounter(sign: 1 | -1 = 1): ScalarProfileCount {
   const irreducibles = new Map<string, Polynomial>();
   const subsets = new Map<string, Polynomial>();
   const profiles = new Map<string, Polynomial>();
@@ -151,7 +152,7 @@ export function scalarFixedProfileCounter(): ScalarProfileCount {
     const key = degree + '/' + order;
     let value = irreducibles.get(key);
     if (value === undefined) {
-      value = fixedIrreducibles(degree, order);
+      value = fixedIrreducibles(degree, order, sign);
       irreducibles.set(key, value);
     }
     return value;
@@ -197,7 +198,7 @@ export function scalarFixedProfileCounter(): ScalarProfileCount {
       return previous;
     }
     let value = new RationalLaurentPolynomial(1);
-    const pools = linearPrimaryPools(primary, (d) => linearOrbitCount(d, 1));
+    const pools = linearPrimaryPools(primary, (d) => linearOrbitCount(d, sign));
     if (order === 1) {
       value = primaryMultiplicity(pools);
     } else {
@@ -212,13 +213,14 @@ export function scalarFixedProfileCounter(): ScalarProfileCount {
 
 /**
  * Invert the scalar subgroup lattice to retain exact stabilizer order d.
- * Divide the GL count by orbit size (q−1)/d. The term with order de
- * contributes only when de divides q−1, including in defining characteristic.
+ * Divide the lift count by orbit size (q-sign)/d. The term with order de
+ * contributes only when de divides q-sign, including in defining characteristic.
  */
 export function projectiveClassMultiplicity(
   primary: GeneralLinearClassType,
   scalarOrder: number,
   fixed: ScalarProfileCount,
+  sign: 1 | -1 = 1,
 ): ProjectiveLinearCount {
   const n = primary.reduce((sum, p) => sum + p.degree * primaryBlockSize(p), 0);
   const terms: DeterminantCountTerm[] = [];
@@ -232,29 +234,47 @@ export function projectiveClassMultiplicity(
       terms.push({
         order: scalarOrder * e,
         polynomial: new RationalLaurentPolynomial(
-          value.numerator.divExact(q.sub(1)).mul(coefficient),
+          value.numerator.divExact(q.sub(sign)).mul(coefficient),
           value.denominator,
         ),
       });
     }
   }
-  return determinantCount(1, terms);
+  return determinantCount(sign, terms);
 }
 
-/** Burnside's total: a scalar of order r fixes the squarefree polynomials g(x^r). */
-export function projectiveRegularTotal(n: number): ProjectiveLinearCount {
+/**
+ * Burnside's total for squarefree GL or unitary lift polynomials.
+ * Scalar order r fixes g(x^r). The quotients S_m(q)/(q-sign) are
+ * Fulman–Guralnick, arXiv:1209.3345, Theorems 2.2 and 3.2.
+ */
+export function projectiveRegularTotal(n: number, sign: 1 | -1 = 1): ProjectiveLinearCount {
   const terms = divisors(n).map((order): DeterminantCountTerm => {
     const degree = n / order;
-    const quotient: LaurentPolynomial = q
-      .pow(degree)
-      .sub((-1) ** degree)
-      .divExact(q.add(1));
+    let quotient: LaurentPolynomial;
+    if (sign === 1) {
+      quotient = q
+        .pow(degree)
+        .sub((-1) ** degree)
+        .divExact(q.add(1));
+    } else {
+      const parity = (degree + 1 + Math.floor(degree / 2)) % 2;
+      let correction = q.sub((-1) ** degree);
+      if (parity !== 0) {
+        correction = correction.neg();
+      }
+      quotient = q
+        .pow(degree + 1)
+        .sub(q.pow(degree))
+        .add(correction)
+        .divExact(q.pow(2).add(1));
+    }
     return {
       order,
       polynomial: new RationalLaurentPolynomial(quotient.mul(jordanTotient(order, 1))),
     };
   });
-  return determinantCount(1, terms);
+  return determinantCount(sign, terms);
 }
 
 /**

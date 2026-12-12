@@ -175,7 +175,7 @@ export function specialLinearClassDomain(input: RootDatum | RootDatumCoset) {
  * The roots must be a unimodular basis of X, which distinguishes PGL
  * from simply connected or intermediate isogenies in every root frame.
  */
-export function projectiveLinearClassDomain(input: RootDatum | RootDatumCoset) {
+function projectiveClassFrame(input: RootDatum | RootDatumCoset, name: string) {
   let coset: RootDatumCoset;
   if (input instanceof RootDatumCoset) {
     coset = input;
@@ -185,9 +185,9 @@ export function projectiveLinearClassDomain(input: RootDatum | RootDatumCoset) {
   const group = coset.W;
   const rank = group.rank;
   const reject = (): never => {
-    throw new RangeError('Expected a split PGL_n adjoint lattice with identity Frobenius');
+    throw new RangeError('Expected a ' + name + ' adjoint type-A lattice');
   };
-  if (!isSplit(coset) || group.semisimpleRank !== rank) {
+  if (group.semisimpleRank !== rank) {
     return reject();
   }
   if (rank === 0) {
@@ -209,6 +209,29 @@ export function projectiveLinearClassDomain(input: RootDatum | RootDatumCoset) {
     weights.unshift(row);
   }
   return { group, coset, weights: freezeMatrix(toNumbers(weights)), chain };
+}
+
+/** Certify the full split adjoint lattice and retain the caller's root ordering. */
+export function projectiveLinearClassDomain(input: RootDatum | RootDatumCoset) {
+  const frame = projectiveClassFrame(input, 'PGL_n');
+  if (!isSplit(frame.coset)) {
+    throw new RangeError('Expected a split PGL_n datum with identity Frobenius');
+  }
+  return frame;
+}
+
+/**
+ * Certify inverse-reversal Frobenius modulo the common scalar character.
+ * Ratios satisfy F(lambda_i/lambda_n)=lambda_1/lambda_(n+1-i), including PGU2.
+ */
+export function projectiveUnitaryClassDomain(input: RootDatum | RootDatumCoset) {
+  const frame = projectiveClassFrame(input, 'PGU_n');
+  const weights = frame.weights;
+  const expected = [...weights].reverse().map((row) => row.map((v, j) => weights[0][j] - v));
+  if (!equalMatrices(multiply(weights, frame.coset.F), expected)) {
+    throw new RangeError('Expected an adjoint PGU_n lattice with unitary Frobenius');
+  }
+  return frame;
 }
 
 /** Keep the n natural SU weights in their original rank n−1 character lattice. */
