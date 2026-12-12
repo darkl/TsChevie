@@ -1,5 +1,10 @@
 import { integerInverse, type Matrix } from '../../../algebra/Matrix.js';
 import { q, LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
+import type { ProjectiveParameter } from '../catalogs/projective/ProjectiveExpressions.js';
+import {
+  projectiveCharacterLattice,
+  type ProjectiveCharacterLattice,
+} from './signed-cycles/ProjectiveTorusLattice.js';
 import type { SpecialLinearParameter } from '../catalogs/SpecialLinearClassCatalog.js';
 import type { SpecialUnitaryParameter } from '../catalogs/SpecialUnitaryDomain.js';
 import { typeATorusCycles } from './signed-cycles/SignedCycleMatching.js';
@@ -28,10 +33,12 @@ export type TorusCharacterExpression =
       | EvenOrthogonalJordanParameter
     >;
 
-/** Formula accepted by a full character-lattice presentation, including SL/SU determinant kernels. */
+/** Formula accepted by a full character-lattice presentation, including determinant kernels and projective scalar quotients. */
 export type TorusCharacterPresentationInput =
   | TorusCharacterExpression
-  | ConstrainedDeligneLusztigExpression<SpecialLinearParameter | SpecialUnitaryParameter>;
+  | ConstrainedDeligneLusztigExpression<
+      SpecialLinearParameter | SpecialUnitaryParameter | ProjectiveParameter
+    >;
 
 /** Original integral basis and the formula's possibly shorter torus-coordinate chart. */
 export interface TorusCharacterChart {
@@ -41,6 +48,8 @@ export interface TorusCharacterChart {
   readonly similitudeCoordinate?: number;
   /** Polynomial theta-coordinate exponents of an extending GL/U determinant character. */
   readonly determinantRelation?: readonly LaurentPolynomial[];
+  /** Covering natural weights and scalar modulus for the adjoint type-A quotient. */
+  readonly scalarPullback?: ProjectiveCharacterLattice;
 }
 
 type ConstrainedChart = ConstrainedDeligneLusztigExpression<ConstrainedParameter>;
@@ -88,7 +97,18 @@ function determinantCharacterChart(
   return { frame, coordinates: expression.coordinateWeights, determinantRelation };
 }
 
+/** The first n−1 natural ratios are a primitive basis of the adjoint character lattice. */
+function projectiveCharacterChart(expression: ConstrainedChart, step: 1 | -1): TorusCharacterChart {
+  return {
+    frame: expression.weightFrame.slice(0, -1),
+    coordinates: expression.coordinateWeights,
+    scalarPullback: projectiveCharacterLattice(expression.weightFrame, expression.torus.F, step),
+  };
+}
+
 const chartProviders: Partial<Record<ConstrainedParameter['kind'], ChartProvider>> = {
+  'projective-linear': (expression) => projectiveCharacterChart(expression, 1),
+  'projective-unitary': (expression) => projectiveCharacterChart(expression, -1),
   'special-linear': (expression) => determinantCharacterChart(expression, 1),
   'special-unitary': (expression) => determinantCharacterChart(expression, -1),
   unitary: (expression) => ({
@@ -117,7 +137,7 @@ const chartProviders: Partial<Record<ConstrainedParameter['kind'], ChartProvider
 };
 
 /**
- * Resolve a GL/U, SL/SU, split Sp/GSp or supported SO chart in the caller's integral lattice.
+ * Resolve a GL/U, SL/SU, PGL/PGU, split Sp/GSp or supported SO chart in the caller's integral lattice.
  * The paired-lattice certificates preserve the SO vector form and the coupled GSp multiplier row.
  * Even SO charts use the expression's full torus Frobenius, including a nonsplit outer sign.
  * @throws RangeError for a chart without a certified primitive lattice basis.

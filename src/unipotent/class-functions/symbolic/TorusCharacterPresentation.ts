@@ -54,18 +54,34 @@ export interface FiniteTorusCharacterPresentation {
   argumentExponents(exponents: readonly (number | bigint)[]): readonly bigint[];
 }
 
+/** Scalar-trivial pullback of a projective torus character to its covering GL/U torus. */
+export interface ScalarTorusCharacterPullback {
+  /** Order q−1 of split scalars or q+1 of norm-one unitary scalars. */
+  readonly scalarModulus: LaurentPolynomial;
+  /** Rows e_i−e_n in natural covering-weight order, one per presentation generator. */
+  readonly weights: Matrix;
+  /** Unscaled covering torus Frobenius in the n natural GL/U weights. */
+  readonly frobenius: Matrix;
+  /**
+   * Pull a generator-exponent tuple back to an integral natural GL/U weight, without choosing q.
+   * Its entries sum to zero, so it is trivial on all scalar matrices.
+   * @throws RangeError for a wrong length or nonintegral/unsafe numeric exponent.
+   */
+  character(exponents: readonly (number | bigint)[]): readonly bigint[];
+}
+
 /** A q-free presentation of X(T)/(qF−I)X(T), before choosing a field or character. */
 export interface TorusCharacterPresentation {
   /** Original embedded rational torus, including its full ambient lattice action. */
   readonly torus: RootDatumSubcoset;
-  /** One generator per primitive weight-basis row; SL/SU omit the last dependent natural weight. */
+  /** One generator per primitive weight-basis row; SL/SU and PGL/PGU omit their last dependent natural weight or ratio. */
   readonly generators: readonly TorusCharacterGenerator[];
   /** Exact relation rows qA−I, where A is torus.F in the generator basis. */
   readonly relations: readonly (readonly LaurentPolynomial[])[];
   /** Rows follow theta-argument coordinates; columns follow presentation-generator indices. */
   readonly argumentWeights: Matrix;
   /**
-   * Index of the shared GSp multiplier in generators; absent for GL, U, SL, SU, Sp and SO.
+   * Index of the shared GSp multiplier in generators; present only for GSp.
    * Theta-argument coordinates are given separately by argumentWeights rows.
    */
   readonly similitudeCoordinate?: number;
@@ -77,6 +93,11 @@ export interface TorusCharacterPresentation {
    * Other families omit this field; the primitive-basis relations remain qA−I.
    */
   readonly determinantRelation?: readonly LaurentPolynomial[];
+  /**
+   * For PGL/PGU, pullback to scalar-trivial GL/U weights; other families omit this field.
+   * The projective relations remain qA−I in the original lattice, with no extra scalar quotient.
+   */
+  readonly scalarPullback?: ScalarTorusCharacterPullback;
   /**
    * Specialize the relations at a prime-power field size using exact integer Smith operations.
    * Returns the finite quotient and its transport to the formula's existing theta chart.
@@ -136,10 +157,12 @@ function specializePresentation(
 }
 
 /**
- * Present characters of a GL/U, SL/SU, split Sp/GSp or supported SO torus without choosing q.
+ * Present characters of a GL/U, SL/SU, PGL/PGU, split Sp/GSp or supported SO torus without choosing q.
  * Relations are rows of qA−I in a certified primitive defining-weight basis;
  * generator indices differ from theta-coordinate indices when Frobenius cycles have length >1.
  * SL/SU use n−1 independent natural weights and expose the extending determinantRelation.
+ * PGL/PGU use primitive natural ratios and expose their scalar-trivial GL/U pullback.
+ * PGU retains the full adjoint lattice, independently of the image of SU.
  * Both even SO Witt forms retain the full outer action in torus.F.
  * The original theta argument trees and class-existence conditions remain on expression.
  *
@@ -184,13 +207,33 @@ export function torusCharacterPresentation(
       }),
     ),
   );
-  let coupling: Pick<TorusCharacterPresentation, 'similitudeCoordinate' | 'determinantRelation'> =
-    {};
+  let coupling: Pick<
+    TorusCharacterPresentation,
+    'similitudeCoordinate' | 'determinantRelation' | 'scalarPullback'
+  > = {};
   if (chart.similitudeCoordinate !== undefined) {
     coupling = { similitudeCoordinate: chart.similitudeCoordinate };
   }
   if (chart.determinantRelation !== undefined) {
     coupling = { ...coupling, determinantRelation: chart.determinantRelation };
+  }
+  if (chart.scalarPullback !== undefined) {
+    const lattice = chart.scalarPullback;
+    const weights = toBig(lattice.weights);
+    coupling = {
+      ...coupling,
+      scalarPullback: Object.freeze({
+        ...lattice,
+        character(exponents: readonly (number | bigint)[]): readonly bigint[] {
+          const row = generatorExponents(exponents, generators.length);
+          // A rank-zero projective torus still covers the one-dimensional scalar torus.
+          if (row.length === 0) {
+            return Object.freeze(Array<bigint>(lattice.frobenius.length).fill(0n));
+          }
+          return Object.freeze(bigMultiply([row], weights)[0]);
+        },
+      }),
+    };
   }
   return Object.freeze({
     torus: expression.torus,

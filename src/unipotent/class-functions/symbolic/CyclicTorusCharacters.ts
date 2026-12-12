@@ -28,6 +28,9 @@ function independentCharacterWeights(expression: TorusCharacterExpression): Matr
   if (chart.determinantRelation !== undefined) {
     throw new RangeError('Determinant-one character charts require a coupled lattice presentation');
   }
+  if (chart.scalarPullback !== undefined) {
+    throw new RangeError('Projective character charts require a coupled lattice presentation');
+  }
   return chart.coordinates;
 }
 

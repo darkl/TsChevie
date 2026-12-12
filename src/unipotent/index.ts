@@ -251,6 +251,7 @@ export { cyclicTorusCharacterParameters } from './class-functions/symbolic/Cycli
 export type { CyclicTorusCharacterParameter } from './class-functions/symbolic/CyclicTorusCharacters.js';
 export { torusCharacterPresentation } from './class-functions/symbolic/TorusCharacterPresentation.js';
 export type {
+  ScalarTorusCharacterPullback,
   TorusCharacterGenerator,
   TorusCharacterPresentation,
   FiniteTorusCharacterPresentation,
