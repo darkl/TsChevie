@@ -54,9 +54,9 @@ label its unipotent characters, with degrees expressed in the field size q.
 
 ## From a class profile to a character formula
 
-A class catalog supplies profiles, symbolic existence conditions and formula
-parameters. Follow the [class-to-formula workflow](docs/symbolic-deligne-lusztig.md#choose-a-class-and-torus)
-for the supported families, including [SL and SU](docs/symbolic-deligne-lusztig.md#determinant-one-class-formulas).
+A class catalog describes profiles and symbolic existence conditions.
+The [class-to-formula workflow](docs/symbolic-deligne-lusztig.md#choose-a-class-and-torus)
+shows how supported entries become exact sums, including [SL and SU](docs/symbolic-deligne-lusztig.md#determinant-one-class-formulas).
 
 Choose a Jordan profile and a torus word before choosing the field size q.
 In U₄ the word `[0]` gives a four-cycle. A period-two eigenvalue orbit
@@ -85,7 +85,8 @@ or [choose a class catalog](docs/symbolic-deligne-lusztig.md#supplied-classes-an
   and [SUₙ](docs/mixed-classes.md#special-unitary-jordan-families),
   then evaluate a torus sum on each [SL label](docs/symbolic-deligne-lusztig.md#special-linear-torus-sums)
   or [SU label](docs/symbolic-deligne-lusztig.md#special-unitary-torus-sums).
-- Retain [scalar symmetries and rational classes in PGLₙ](docs/mixed-classes.md#regular-projective-linear-families).
+- Retain [scalar symmetries in regular](docs/mixed-classes.md#regular-projective-linear-families)
+  and [mixed PGLₙ classes](docs/mixed-classes.md#projective-jordan-families).
 - Start with [a connected SO₄ label in SO₅](docs/symbolic-deligne-lusztig.md#from-a-class-label-to-a-formula)
   or [a pair of orientations in SO₈](docs/symbolic-deligne-lusztig.md#even-orthogonal-jordan-families).
 - [Supply eigenvalues directly](docs/symbolic-deligne-lusztig.md#start-with-a-supplied-class)

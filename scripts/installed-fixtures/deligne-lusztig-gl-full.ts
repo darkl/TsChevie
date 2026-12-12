@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {
   specialLinearClassTypes,
   ProjectiveLinearClassCatalog,
+  ProjectiveLinearJordanCatalog,
   projectiveLinearClassTypes,
   SpecialLinearClassCatalog,
   SpecialLinearJordanCatalog,
@@ -21,6 +22,10 @@ import {
   verifyProjectiveLinearCounts,
   verifyProjectiveLinearStabilizers,
 } from '../../test/fixtures/verify-projective-linear-class-types.ts';
+import {
+  verifyProjectiveJordanDescent,
+  verifyProjectiveJordanFrobenius,
+} from '../../test/fixtures/verify-projective-linear-jordan.ts';
 import { verifyDeligneLusztigGLFixtures } from '../../test/fixtures/verify-deligne-lusztig-gl.ts';
 
 assert.equal(api.SpecialLinearClassCatalog, SpecialLinearClassCatalog);
@@ -37,4 +42,7 @@ assert.equal(api.ProjectiveLinearClassCatalog, ProjectiveLinearClassCatalog);
 assert.equal(api.projectiveLinearClassTypes, projectiveLinearClassTypes);
 verifyProjectiveLinearCounts(api);
 verifyProjectiveLinearStabilizers(api);
+assert.equal(api.ProjectiveLinearJordanCatalog, ProjectiveLinearJordanCatalog);
+verifyProjectiveJordanDescent(api);
+verifyProjectiveJordanFrobenius(api);
 console.log('Installed linear character, SL formula and projective class fixtures passed');

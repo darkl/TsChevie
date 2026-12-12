@@ -394,6 +394,75 @@ Möbius inversion on scalar subgroups then selects the exact stabilizer.
 The closed total uses the squarefree GL polynomial count from
 [Fulman–Guralnick, Theorem 2.2](https://arxiv.org/pdf/1209.3345#page=3).
 
+## Projective Jordan families
+
+Use `projectiveLinearClassTypes(G, { scope: 'all' })` to include all positive
+Jordan partitions. The regular semisimple catalog remains the default.
+Each primary is a distinct irreducible polynomial with one partition on
+each of its Frobenius-conjugate eigenspaces.
+
+The profile's `scalarOrder` refers to the stabilizer of the **full Jordan
+data**. A symmetry of the semisimple spectrum can exchange eigenspaces of
+equal dimension while moving unequal unipotent partitions.
+
+```js
+import { Rational, rootdatum, projectiveLinearClassTypes } from 'tschevie';
+
+const all = projectiveLinearClassTypes(rootdatum('pgl', 4), { scope: 'all' });
+const family = all.classInfo({
+  primary: [
+    { degree: 1, partition: [2] },
+    { degree: 1, partition: [1, 1] },
+  ],
+  scalarOrder: 1,
+});
+const marked = family.rationalRepresentative({
+  fieldSize: 3,
+  eigenvalues: { x1: 0, x2: new Rational(1, 2) },
+});
+console.log(marked.semisimpleScalarStabilizer.rationalOrder, marked.scalarStabilizer.rationalOrder);
+console.log(marked.semisimpleCentralizerOrder.toString(), marked.centralizerOrder.toString());
+console.log(
+  family.classMultiplicity.evaluate(3).toString(),
+  family.classMultiplicity.evaluate(5).toString(),
+);
+```
+
+```text
+2 1
+2304 144
+1 3
+```
+
+Here −1 swaps the two size-two eigenspaces of the semisimple part.
+The partitions (2) and (1,1) differ, so the full class has trivial scalar
+stabilizer. With partition (2) on both eigenspaces, the swap survives and
+the full centralizer has order 36 at q = 3. The semisimple centralizer
+has order 2304 in both cases.
+
+`semisimplePart(options)` returns the point in the original projective lattice.
+`rationalRepresentative(options)` adds the unipotent partitions, distinct
+eigenvalue phases and separate scalar stabilizers. Its `connectedCentralizer`
+is the connected centralizer of the semisimple part, with the full Frobenius
+transport. Its `centralizerOrder` and `classSize` refer to the full mixed class.
+A degree-d primary of multiplicity m cycles d blocks of m vector positions,
+so return-field factors and the coupled projective lattice are retained.
+
+The full-class centralizer formula is
+`scalarOrder * |C_GL(g)| / (q−1)`. It uses the Jordan-preserving stabilizer.
+The semisimple order is computed separately from the eigenspace dimensions
+and its own scalar stabilizer. The rational key retains the partition at
+each eigenvalue and identifies only common F_q-scalar multiples of the
+decorated spectrum.
+
+The same scalar cycles used by the regular catalog carry partition colors.
+Selecting one cycle consumes distinct irreducibles of a single color.
+Exact multinomial coefficients enforce competition between different partitions.
+For the closed total, scalar order r replaces u by u^r in each Jordan-size
+factor of the [GL class generating product](https://arxiv.org/pdf/0902.2238#page=9).
+Its fixed-class count is k(GL\_(n/r)(q)); Burnside then takes the common scalar
+quotient.
+
 ## Regular special unitary families
 
 Use `specialUnitaryClassTypes(rootdatum('su', n))` for regular semisimple

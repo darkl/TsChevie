@@ -391,11 +391,13 @@ validation, matching and specialization by responsibility.
   Its SL and SU overloads retain each catalog's precise family type.
   The GL and U generating products in
   `GeneralLinearClasses.ts` provide the full-group counts.
-- `projective/ProjectiveLinearCatalog.ts` applies the common scalar quotient to
-  the regular GL primary profiles. `ScalarOrbitCounts.ts` computes scalar cycles,
-  invariant subsets and exact stabilizer strata. `ScalarStabilizer.ts` retains
-  the full geometric subgroup, its rational part and the identity of a marked
-  scalar orbit. `ProjectiveLinearTypes.ts` defines the class-side API.
+- `projective/ProjectiveLinearCatalog.ts` and `ProjectiveLinearJordanCatalog.ts`
+  expose the regular and all-class scopes. `ProjectiveCatalogBase.ts` shares the
+  original frame and lazy iteration. `ProjectiveClassRecords.ts` builds the
+  rational representatives and connected semisimple centralizers.
+  `ScalarOrbitCounts.ts` computes scalar cycles and colored primary selections;
+  `ScalarStabilizer.ts` distinguishes semisimple and decoration-preserving
+  scalar groups. `ProjectiveLinearTypes.ts` defines the class-side API.
 - `PrimaryProfiles.ts` streams signed degrees and Jordan partitions. Its
   partition ordering also fixes the primary order in GL and U.
   `TraceOrbits.ts` assigns eigenvalue names, forms the keys x + μ/x and

@@ -3,6 +3,9 @@ import { cartanmat } from 'tschevie/coxeter';
 import { RootDatum, type RootDatumCoset } from 'tschevie/rootdata';
 import {
   ProjectiveLinearClassCatalog,
+  ProjectiveLinearJordanCatalog,
+  type ProjectiveLinearJordanInfo,
+  type ProjectiveLinearJordanRepresentative,
   projectiveLinearClassTypes,
   type ProjectiveLinearClassInfo,
   type ProjectiveLinearParameter,
@@ -43,6 +46,29 @@ const projectiveCount: bigint = projectiveCatalog.classCount(4);
 const projectiveApproximation: number = projectiveCount;
 // @ts-expect-error Marked primary partitions retain their immutable structure.
 projectiveParameter.primary[0].partition.push(2);
+
+const projectiveMixed: ProjectiveLinearJordanCatalog = projectiveLinearClassTypes(
+  rootdatum('pgl', 4),
+  { scope: 'all' },
+);
+const projectiveMixedInfo: ProjectiveLinearJordanInfo = projectiveMixed.classInfo({
+  primary: [
+    { degree: 1, partition: [2] },
+    { degree: 1, partition: [1, 1] },
+  ],
+  scalarOrder: 1,
+});
+const projectiveMixedPoint: ProjectiveLinearJordanRepresentative =
+  projectiveMixedInfo.rationalRepresentative({
+    fieldSize: 3,
+    eigenvalues: { x1: 0, x2: new Rational(1, 2) },
+  });
+const mixedScalarGroup: ProjectiveScalarStabilizer = projectiveMixedPoint.scalarStabilizer;
+const semisimpleScalarGroup: ProjectiveScalarStabilizer =
+  projectiveMixedPoint.semisimpleScalarStabilizer;
+const mixedSemisimple: boolean = projectiveMixedInfo.isSemisimple;
+// @ts-expect-error The mixed representative retains immutable Jordan partitions.
+projectiveMixedPoint.unipotentPartitions[0].push(3);
 
 const ree: import('tschevie/rootdata').ReeFrobenius = rootdatum('2F4');
 const reePullback: import('tschevie').ReePullbackMatrix = ree.pullback(2n ** 201n);

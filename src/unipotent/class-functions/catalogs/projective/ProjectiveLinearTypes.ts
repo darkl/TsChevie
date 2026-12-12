@@ -31,7 +31,7 @@ export interface ProjectiveLinearClassProfile {
 export interface ProjectiveLinearParameter {
   readonly kind: 'projective-linear';
   readonly primary: readonly (GeneralLinearPrimaryType & { readonly element: SymbolicElement })[];
-  /** Required rational scalar stabilizer, tested after choosing the field and marks. */
+  /** Required Jordan-preserving rational scalar stabilizer, tested after choosing the field and marks. */
   readonly scalarOrder: number;
   /** Exact periods and pairwise disjointness before the common scalar quotient. */
   readonly conditions: readonly SymbolicClassCondition[];

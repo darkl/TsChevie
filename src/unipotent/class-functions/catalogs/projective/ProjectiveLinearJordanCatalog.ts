@@ -22,7 +22,7 @@ export class ProjectiveLinearJordanCatalog extends ProjectiveCatalogBase<
   }
   /**
    * Select a GL primary profile and its full Jordan-preserving rational scalar order.
-   * A semisimple symmetry can move unequal unipotent partitions and leave this stabilizer.
+   * Scalars must preserve the partitions as they permute eigenspaces.
    * @throws RangeError for invalid partitions, dimension or a scalar order not dividing n.
    */
   classInfo(input: ProjectiveLinearClassProfile): ProjectiveLinearJordanInfo {
