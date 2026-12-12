@@ -2,7 +2,10 @@ import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
 import { enumerationBudget } from '../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { specializeConstrainedExpression } from './ConstrainedSpecialization.js';
-import { unitaryExpressionData } from './signed-cycles/UnitaryCycles.js';
+import {
+  specialUnitaryExpressionData,
+  unitaryExpressionData,
+} from './signed-cycles/UnitaryCycles.js';
 import { evenOrthogonalExpressionData } from './orthogonal/EvenOrthogonalCycles.js';
 import { oddOrthogonalExpressionData } from './orthogonal/OddOrthogonalCycles.js';
 import { symplecticExpressionData } from './symplectic/SymplecticExpressionProvider.js';
@@ -30,6 +33,7 @@ type Providers = {
 };
 const providers: Providers = {
   unitary: unitaryExpressionData,
+  'special-unitary': specialUnitaryExpressionData,
   symplectic: symplecticExpressionData,
   'odd-orthogonal': oddOrthogonalExpressionData,
   'even-orthogonal': evenOrthogonalExpressionData,

@@ -1,3 +1,4 @@
+import type { SpecialUnitaryParameter } from '../catalogs/SpecialUnitaryDomain.js';
 import type { UnitaryJordanParameter } from '../catalogs/UnitaryClassCatalog.js';
 import type { EvenOrthogonalJordanParameter } from '../catalogs/EvenOrthogonalJordanTypes.js';
 import { constrainedExpression } from './ConstrainedExpressions.js';
@@ -186,6 +187,25 @@ export function deligneLusztigExpression(
   parameter: readonly GeneralLinearEigenvalueType[],
   maximumTerms?: number,
 ): DeligneLusztigExpression;
+
+/**
+ * Compute the uniform torus sum for a marked SU family in its determinant-one lattice.
+ * The n natural weights sum to zero. One theta argument per wF cycle suffices,
+ * and the product of the inverse-Frobenius orbit determinants must be one.
+ * Every SU label inside the marked U class has this same value.
+ * @param input Simply connected unitary coset in the supplied integral basis.
+ * @param word Zero-based torus Weyl word in that basis.
+ * @param parameter A specialUnitaryClassTypes record's parameter. Its primary marks
+ * determine the periods, disjointness conditions and determinant relation.
+ * @param maximumTerms Bound on distinct matching points, default 100,000.
+ * @throws RangeError for an incompatible lattice, invalid marks or exceeded point bound.
+ */
+export function deligneLusztigExpression(
+  input: RootDatumCoset,
+  word: readonly number[],
+  parameter: SpecialUnitaryParameter,
+  maximumTerms?: number,
+): ConstrainedDeligneLusztigExpression<SpecialUnitaryParameter>;
 
 /**
  * Compute a full unitary torus sum on the marked parameter of a Jordan family.

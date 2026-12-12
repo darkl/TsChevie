@@ -159,7 +159,14 @@ SU labels, individual class sizes and centralizer orders. The tests compare
 every profile with finite orbit assignments and centralizer determinant
 images through n = 6 at q = 2, 3, 4, 5. Symbolic counts and class equations
 agree through n = 8. The point returned for a mixed class represents its
-semisimple part. Special unitary torus formulas and central quotient
+semisimple part.
+
+Both scopes support [symbolic torus sums](symbolic-deligne-lusztig.md#special-unitary-torus-sums)
+in the supplied SU lattice. Tests check all five ordinary SU₄ Green rows
+against the labeled Chevie.jl columns at q = 2, 3, 4, 5, the embedded
+(2,3) torus in SU₅(3), and the two relative labels of a mixed SU₆(3)
+class. The SU₄ period-two example separates a determinant obstruction,
+an empty intersection and character cancellation. Central quotient
 catalogs remain open.
 
 ## Full Deligne–Lusztig class functions

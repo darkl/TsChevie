@@ -1,4 +1,4 @@
-import type { Matrix } from '../../../../algebra/Matrix.js';
+import { multiply, type Matrix } from '../../../../algebra/Matrix.js';
 import type { SignedEigenvalueCycle } from '../ConstrainedExpressionTypes.js';
 import { elementPower, elementProduct, symbolicPointKey } from '../SymbolicElementArithmetic.js';
 import { symbolicFrobenius } from '../SymbolicElements.js';
@@ -53,10 +53,34 @@ export function torusSignedCycles(
     }
     return { target, sign };
   });
-  if (
-    new Set(image.map((entry) => entry.target)).size !== rank ||
-    (similitude && action[rank].some((value, i) => value !== Number(i === rank)))
-  ) {
+  if (similitude && action[rank].some((value, i) => value !== Number(i === rank))) {
+    throw new RangeError('A torus action must permute the eigenvalue positions and fix mu');
+  }
+  return permutationCycles(image);
+}
+
+/**
+ * On U and SU, wF sends each natural weight to the negative of another.
+ * Match these rows directly, since the n SU weights sum to zero. The
+ * prescribed negative sign also resolves the opposite weights of SU2.
+ */
+export function unitaryTorusCycles(weights: Matrix, action: Matrix): readonly TorusSignedCycle[] {
+  const negatives = new Map(weights.map((row, i) => [row.map((x) => -x).join(','), i]));
+  const image = multiply(weights, action).map((row) => {
+    const target = negatives.get(row.join(','));
+    if (target === undefined) {
+      throw new RangeError('Expected a negative permutation of the natural unitary weights');
+    }
+    return { target, sign: -1 as const };
+  });
+  return permutationCycles(image);
+}
+
+function permutationCycles(
+  image: readonly { readonly target: number; readonly sign: 1 | -1 }[],
+): readonly TorusSignedCycle[] {
+  const rank = image.length;
+  if (new Set(image.map((entry) => entry.target)).size !== rank) {
     throw new RangeError('A torus action must permute the eigenvalue positions and fix mu');
   }
   const seen = new Set<number>();

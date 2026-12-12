@@ -1,3 +1,4 @@
+import type { SpecialUnitaryParameter } from '../catalogs/SpecialUnitaryDomain.js';
 import type { UnitaryJordanParameter } from '../catalogs/UnitaryClassCatalog.js';
 import type { EvenOrthogonalJordanParameter } from '../catalogs/EvenOrthogonalJordanTypes.js';
 import type { Matrix } from '../../../algebra/Matrix.js';
@@ -318,6 +319,7 @@ export type SymplecticRankTwoParameter =
 
 export type ConstrainedParameter =
   | UnitaryJordanParameter
+  | SpecialUnitaryParameter
   | SymplecticExpressionParameter
   | EvenOrthogonalRegularCycleParameter
   | EvenOrthogonalJordanParameter
@@ -337,7 +339,7 @@ export interface ConstrainedDeligneLusztigExpression<
   readonly group: RootDatum;
   readonly coset?: RootDatumCoset;
   readonly torus: RootDatumSubcoset;
-  /** Full integral defining-eigenvalue weight basis, followed by the multiplier in GSp. */
+  /** Integral defining weights, with sum zero in SU and a final multiplier row in GSp. */
   readonly weightFrame: Matrix;
   /** Character weight of each theta argument, in the original ambient X basis. */
   readonly coordinateWeights: Matrix;

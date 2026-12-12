@@ -122,14 +122,10 @@ function hasUnitaryAction(weights: Matrix, coset: RootDatumCoset): boolean {
  * weights with zero endpoints. This builds in the single relation
  * sum(lambda_i) = 0, even after an integral change of basis.
  */
-export function specialUnitaryWeights(input: RootDatumCoset): Matrix {
+function specialUnitaryWeights(group: RootDatum): Matrix {
   const reject = (): never => {
     throw new RangeError('Expected a simply connected SU_n lattice with unitary Frobenius');
   };
-  if (!(input instanceof RootDatumCoset)) {
-    return reject();
-  }
-  const group = input.W;
   const rank = group.rank;
   if (rank === 0) {
     return freezeMatrix([[]]);
@@ -150,13 +146,21 @@ export function specialUnitaryWeights(input: RootDatumCoset): Matrix {
   }
   const zero = Array<bigint>(rank).fill(0n);
   const omega = [zero, ...transpose(bigInverse(coroots)), zero];
-  const weights = freezeMatrix(
+  return freezeMatrix(
     toNumbers(omega.slice(1).map((row, i) => row.map((x, j) => x - omega[i][j]))),
   );
-  if (!hasUnitaryAction(weights, input)) {
-    return reject();
+}
+
+/** Keep the n natural SU weights in their original rank n−1 character lattice. */
+export function specialUnitaryClassDomain(coset: RootDatum | RootDatumCoset) {
+  if (!(coset instanceof RootDatumCoset)) {
+    throw new RangeError('Expected an SU_n coset with unitary Frobenius');
   }
-  return weights;
+  const weights = specialUnitaryWeights(coset.W);
+  if (!hasUnitaryAction(weights, coset)) {
+    throw new RangeError('Expected an SU_n lattice with unitary Frobenius');
+  }
+  return { group: coset.W, coset, frame: { weights, similitude: false } };
 }
 
 /** Unitary Frobenius negates and reverses all weights, including the central direction in U1 and U2. */

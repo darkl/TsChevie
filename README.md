@@ -78,7 +78,7 @@ The family first exists at q = 3. [Specialize a unitary formula](docs/symbolic-d
 or [choose a class catalog](docs/symbolic-deligne-lusztig.md#supplied-classes-and-class-catalogs).
 
 - [Impose determinant one in SUₙ](docs/mixed-classes.md#regular-special-unitary-families)
-  or [find the SU labels of a mixed class](docs/mixed-classes.md#special-unitary-jordan-families).
+  or [evaluate a mixed class on each SU label](docs/symbolic-deligne-lusztig.md#special-unitary-torus-sums).
 - Start with [a connected SO₄ label in SO₅](docs/symbolic-deligne-lusztig.md#from-a-class-label-to-a-formula)
   or [a pair of orientations in SO₈](docs/symbolic-deligne-lusztig.md#even-orthogonal-jordan-families).
 - [Supply eigenvalues directly](docs/symbolic-deligne-lusztig.md#start-with-a-supplied-class)

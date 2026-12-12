@@ -1,3 +1,4 @@
+import type { SpecialUnitaryParameter } from '../../catalogs/SpecialUnitaryDomain.js';
 import type { UnitaryJordanParameter } from '../../catalogs/UnitaryClassCatalog.js';
 import type { EigenvalueExpression } from '../ExpressionTypes.js';
 import type { EvenOrthogonalJordanParameter } from '../../catalogs/EvenOrthogonalJordanTypes.js';
@@ -52,6 +53,8 @@ export interface SignedCycleContext {
   readonly coset?: RootDatumCoset;
   readonly frame: Pick<SignedCycleFrame, 'weights' | 'similitude'>;
   readonly torus: RootDatumSubcoset;
+  /** Cycles recovered directly from defining weights when those weights can be dependent. */
+  readonly cycles?: readonly TorusSignedCycle[];
 }
 
 /** One distinct torus point with the exact Green coefficient of its centralizer torus. */
@@ -62,6 +65,7 @@ export interface SignedCycleMatch {
 
 type CycleParameter =
   | UnitaryJordanParameter
+  | SpecialUnitaryParameter
   | SymplecticRegularCycleParameter
   | SymplecticSemisimpleCycleParameter
   | EvenOrthogonalRegularCycleParameter
@@ -75,7 +79,7 @@ interface SignedCycleClass<P extends CycleParameter> {
   readonly multiplier: SymbolicElement;
   readonly elements: readonly SymbolicElement[];
   readonly conditions: readonly SymbolicClassCondition[];
-  /** Full unitary determinants use the norms of the marked eigenvalue orbits. */
+  /** Unitary determinants use the norms of the marked eigenvalue orbits. */
   readonly determinant?: EigenvalueExpression;
   readonly selfDualUnipotentOrbit?: SymbolicSelfDualUnipotentOrbit | undefined;
 }
@@ -170,8 +174,13 @@ export function cycleExpressionData<P extends CycleParameter>(
   const { parameter, elements, conditions, multiplier: mu } = data;
   // SO₂ has one defining pair and no roots. Only GSp has a separate multiplier row.
   const rank = frame.weights.length - Number(frame.similitude);
-  const action = multiply(multiply(frame.weights, torus.F), integerInverse(frame.weights));
-  const target = torusSignedCycles(action, rank, frame.similitude);
+  const target =
+    context.cycles ??
+    torusSignedCycles(
+      multiply(multiply(frame.weights, torus.F), integerInverse(frame.weights)),
+      rank,
+      frame.similitude,
+    );
   const weights = target.map((cycle) => frame.weights[cycle.indices[0]]);
   // Fresh chart placeholders keep norm records in one consistent declaration namespace.
   const names = new Set(

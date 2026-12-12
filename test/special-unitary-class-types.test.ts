@@ -117,6 +117,11 @@ it('retains the integral relation after transporting and reordering paired roots
     fieldSize: 3,
     eigenvalues: { x1: new api.Rational(1, 8), x2: new api.Rational(1, 28) },
   };
+  const formula = catalog.expression([order.indexOf(1)], profile);
+  const standard = original.expression([1], profile);
+  expect(formula.torus.parent).toBe(transported);
+  expect(formula.coordinateWeights).toEqual(multiply(standard.coordinateWeights, change));
+  expect(formula.terms).toEqual(standard.terms);
   const element = catalog.classInfo(profile).representative(input);
   const reference = original.classInfo(profile).representative(input);
   expect(element.toJSON()).toEqual(reference.pullback(inverse).toJSON());

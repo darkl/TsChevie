@@ -9,7 +9,7 @@ Frobenius conjugates and norm maps remain symbolic. Import the API from
 ## Choose a class and torus
 
 1. Pick the [class catalog](#supplied-classes-and-class-catalogs) for your group.
-   In full U use `unitaryClassTypes(G)`. In SO choose `{ scope: 'all' }` for
+   In full U use `unitaryClassTypes(G)`. In SU and SO choose `{ scope: 'all' }` for
    mixed classes. Use `catalog.classInfo(profile)` for a known profile or
    iterate `catalog.classTypes` to find the relevant rational labels.
 2. In these Jordan catalogs call `catalog.expression(word, entry.profile)`.
@@ -136,18 +136,18 @@ A symbolic parameter describes one chosen class family. The unitary, symplectic 
 orthogonal catalogs supply these parameters before you choose q.
 Finite-field enumeration supplies individual classes at a specified q.
 
-| Starting data                                                       | Operation                                                                          | Result                                                                                                             |
-| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Group, torus word and eigenvalue class description                  | `deligneLusztigExpression(G, word, parameter)`                                     | Formal terms and class conditions; exact specialization is a later step                                            |
-| Split or nonsplit SO(2n) in odd characteristic                      | [`evenOrthogonalClassTypes(G)`](#regular-even-orthogonal-class-families)           | Regular families by default, [semisimple and mixed scopes](#even-orthogonal-jordan-families) with joint SO labels  |
-| Split SO(2n+1) in odd characteristic                                | [`oddOrthogonalClassTypes(G)`](#regular-odd-orthogonal-class-families)             | Regular families by default, [semisimple and mixed scopes](#odd-orthogonal-jordan-families) with rational labels   |
-| Split Sp/GSp and a multiplier square class                          | [`symplecticClassTypes(G, options)`](#q-free-symplectic-primary-catalogs)          | Lazy q-free primary profiles, exact multiplicities and symbolic parameters                                         |
-| Full Uₙ in any characteristic                                       | [`unitaryClassTypes(G)`](mixed-classes.md#full-unitary-jordan-families)            | Jordan profiles, class counts and [symbolic torus sums](#full-unitary-torus-sums)                                  |
-| Special unitary SUₙ in any characteristic                           | [`specialUnitaryClassTypes(G)`](mixed-classes.md#regular-special-unitary-families) | Regular counts and [all Jordan profiles](mixed-classes.md#special-unitary-jordan-families) with relative SU labels |
-| Group and field size                                                | `semisimpleClasses(G, q)`                                                          | Semisimple class catalog with rational labels                                                                      |
-| One rational semisimple class                                       | `mixedClasses(splitting, i)`                                                       | Rational mixed labels above that semisimple part, including certified component fusion                             |
-| Chosen mixed label and torus at that field                          | `deligneLusztigMixedValue(mixed, T, j)`                                            | Exact cyclotomic value on the supplied entry                                                                       |
-| Owned rational torus intersection, connected label and formal chart | `deligneLusztigContributionExpression(match, uc, label, charts)`                   | Formal Green terms for that supplied certificate, retaining every component transport                              |
+| Starting data                                                       | Operation                                                                          | Result                                                                                                            |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Group, torus word and eigenvalue class description                  | `deligneLusztigExpression(G, word, parameter)`                                     | Formal terms and class conditions; exact specialization is a later step                                           |
+| Split or nonsplit SO(2n) in odd characteristic                      | [`evenOrthogonalClassTypes(G)`](#regular-even-orthogonal-class-families)           | Regular families by default, [semisimple and mixed scopes](#even-orthogonal-jordan-families) with joint SO labels |
+| Split SO(2n+1) in odd characteristic                                | [`oddOrthogonalClassTypes(G)`](#regular-odd-orthogonal-class-families)             | Regular families by default, [semisimple and mixed scopes](#odd-orthogonal-jordan-families) with rational labels  |
+| Split Sp/GSp and a multiplier square class                          | [`symplecticClassTypes(G, options)`](#q-free-symplectic-primary-catalogs)          | Lazy q-free primary profiles, exact multiplicities and symbolic parameters                                        |
+| Full Uₙ in any characteristic                                       | [`unitaryClassTypes(G)`](mixed-classes.md#full-unitary-jordan-families)            | Jordan profiles, class counts and [symbolic torus sums](#full-unitary-torus-sums)                                 |
+| Special unitary SUₙ in any characteristic                           | [`specialUnitaryClassTypes(G)`](mixed-classes.md#regular-special-unitary-families) | Regular and mixed families with [determinant-one torus sums and SU labels](#special-unitary-torus-sums)           |
+| Group and field size                                                | `semisimpleClasses(G, q)`                                                          | Semisimple class catalog with rational labels                                                                     |
+| One rational semisimple class                                       | `mixedClasses(splitting, i)`                                                       | Rational mixed labels above that semisimple part, including certified component fusion                            |
+| Chosen mixed label and torus at that field                          | `deligneLusztigMixedValue(mixed, T, j)`                                            | Exact cyclotomic value on the supplied entry                                                                      |
+| Owned rational torus intersection, connected label and formal chart | `deligneLusztigContributionExpression(match, uc, label, charts)`                   | Formal Green terms for that supplied certificate, retaining every component transport                             |
 
 `rationalSemisimpleClasses` also splits a supplied geometric orbit at q. Select
 one of its rational labels before calling `mixedClasses(splitting, i)`; the latter enumerates
@@ -262,6 +262,77 @@ console.log(value.toCanonical(4).join(', ')); // coefficients of 1 and i
 6
 2240, -3584
 ```
+
+## Special unitary torus sums
+
+Use `specialUnitaryClassTypes(G)` for regular semisimple families or
+`{ scope: 'all' }` for [all Jordan profiles](mixed-classes.md#special-unitary-jordan-families).
+Both accept `catalog.expression(word, profile)`. With a marked entry,
+`deligneLusztigExpression(G, word, entry.parameter)` gives the same terms.
+
+In SU₆ let x and y be distinct norm-one eigenvalues with partitions (2)
+and (2,2). The determinant condition is x²y⁴ = 1. For the empty word
+the reversing Frobenius gives three two-cycles. Exactly one receives x.
+Each placement has coefficient 1+q+2q², the product of the regular U₂
+Green value and the U₄ value for (2,2) on a torus of type (2,2).
+
+```js
+import { Rational, rootdatum, specialUnitaryClassTypes } from 'tschevie';
+
+const catalog = specialUnitaryClassTypes(rootdatum('su', 6), { scope: 'all' });
+const f = catalog.expression([], {
+  primary: [
+    { degree: 1, partition: [2] },
+    { degree: 1, partition: [2, 2] },
+  ],
+});
+console.log(f.classExists(2), f.classExists(3));
+for (const term of f.terms) {
+  const names = term.theta.argument.map((x) => {
+    if (x.kind !== 'eigenvalue') {
+      throw new Error('Expected a period-one eigenvalue');
+    }
+    return x.name;
+  });
+  console.log(names.join(', '));
+}
+const values = f.specializeLabels({
+  fieldSize: 3,
+  eigenvalues: { x1: 0, x2: new Rational(1, 4) },
+  character: [1, 0, 0],
+});
+for (const { label, value } of values) {
+  console.log(label.power, value.toCanonical(4).join(', '));
+}
+```
+
+```text
+false true
+x1, x2, x2
+x2, x1, x2
+x2, x2, x1
+0 22, 44
+1 22, 44
+```
+
+At q = 2 the determinant condition forces x = y. At q = 3 the choice
+x = 1, y = i gives two SU classes. The first coordinate takes values
+1, i, i, so the uniform value on each label is 22 + 44i.
+`specialize(options)` gives this value once. `specializeLabels(options)`
+pairs it with each relative label.
+
+The n rows of `weightFrame` sum to zero in the supplied rank n−1 lattice.
+`coordinateWeights` selects the first weight in each cycle. A cycle of
+length ℓ with coordinate z contributes z^D to the determinant, where
+D = 1 − q + q² − ⋯ + (−q)^(ℓ−1). The product over all cycles is one.
+Adding the same multiple of the vector of these D values to `character`
+therefore preserves every θ value.
+
+The extending U torus surjects onto the norm-one scalars by determinant.
+Indeed, each cyclic factor has order (q+1)|D| and its D-th powers have
+order q+1. Conjugation by this torus reaches each SU label in the U
+class and fixes the SU torus pointwise. This explains why the same sum
+works for every label and why each matching point contributes once.
 
 ## Regular even orthogonal class families
 
@@ -732,6 +803,7 @@ from the committed Chevie.jl fixtures through the catalog's symbolic parameters.
 | Workflow                                                   | Parameter                                | Guide section                                                        |
 | ---------------------------------------------------------- | ---------------------------------------- | -------------------------------------------------------------------- |
 | Full Uₙ, arbitrary Jordan types                            | `entry.profile` for `catalog.expression` | [Unitary orbits and torus cycles](#full-unitary-torus-sums)          |
+| SUₙ, arbitrary Jordan types                                | `entry.profile` for `catalog.expression` | [Determinant and relative labels](#special-unitary-torus-sums)       |
 | Split GLₙ, arbitrary Jordan types                          | Array of named primary factors           | [GL primary parameters](#gl-primary-parameters)                      |
 | Split Sp₂ₙ/GSp₂ₙ, regular semisimple classes               | `stratum:'regular-cycles'`               | [Signed cycles](#regular-symplectic-signed-cycles)                   |
 | Split Sp₂ₙ/GSp₂ₙ, repeated non-self-dual eigenvalue orbits | `stratum:'semisimple-cycles'`            | [Repeated cycles](#repeated-non-self-dual-symplectic-cycles)         |

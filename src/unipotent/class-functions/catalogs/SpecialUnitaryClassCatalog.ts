@@ -4,6 +4,12 @@ import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
 import type { SemisimpleElement } from '../../../rootdata/semisimple/geometric/SemisimpleElement.js';
 import { finiteField } from '../../FiniteField.js';
 import { cyclicTypeAComponentNames } from '../../type-a/CyclicTypeAData.js';
+import type { ConstrainedDeligneLusztigExpression } from '../symbolic/ConstrainedExpressionTypes.js';
+import { deligneLusztigExpression } from '../symbolic/DeligneLusztigExpression.js';
+import type {
+  DeligneLusztigExpressionSpecialization,
+  SpecializedDeligneLusztigExpression,
+} from '../symbolic/ExpressionTypes.js';
 import { generalLinearClassParameter, linearPrimaryProfiles } from '../GeneralLinearClasses.js';
 import { realizableProfiles } from './PrimaryCounting.js';
 import {
@@ -106,6 +112,19 @@ export class SpecialUnitaryClassCatalog extends SpecialUnitaryDomain {
       throw new RangeError('A regular semisimple spectrum requires partition [1] at every orbit');
     }
     return this.#record(primary);
+  }
+
+  /**
+   * Form the regular semisimple torus sum for a zero-based Weyl word and orbit profile.
+   * The formal theta arguments retain the cycle order and global determinant equation.
+   * @throws RangeError for an invalid word, nonregular profile or exceeded point bound.
+   */
+  expression(
+    word: readonly number[],
+    profile: UnitaryClassProfile,
+    maximumTerms?: number,
+  ): SpecialUnitaryExpression<SpecialUnitaryClassInfo> {
+    return torusFormula(this.coset, word, this.classInfo(profile), maximumTerms);
   }
 
   #record(primary: readonly UnitaryPrimaryType[]): SpecialUnitaryClassInfo {
@@ -230,6 +249,62 @@ function relativeLabels(index: bigint): readonly SpecialUnitaryLabel[] {
   );
 }
 
+/** One exact specialization with its relative SU class label inside the chosen U class. */
+export interface LabeledSpecialUnitaryValue extends SpecializedDeligneLusztigExpression {
+  /** Determinant coset relative to the chosen representative and generator. */
+  readonly label: SpecialUnitaryLabel;
+}
+
+type SpecialUnitaryFamily = SpecialUnitaryClassInfo | SpecialUnitaryJordanInfo;
+
+/** A uniform SU torus sum with the selected family and its determinant-one existence test. */
+export interface SpecialUnitaryExpression<Info extends SpecialUnitaryFamily = SpecialUnitaryFamily>
+  extends ConstrainedDeligneLusztigExpression<SpecialUnitaryParameter> {
+  /** Original Frobenius on the rank n−1 lattice. */
+  readonly coset: RootDatumCoset;
+  /** Canonical regular or Jordan family used for this expression. */
+  readonly classInfo: Info;
+  /** Test the determinant-one fiber independently of torus intersection or theta cancellation. */
+  classExists(fieldSize: number | bigint): boolean;
+  /**
+   * Evaluate once and return one record per relative SU label at the chosen marking.
+   * Each record has the same exact terms and value as specialize(options).
+   * @throws RangeError for invalid field, marks, determinant or character coordinates.
+   */
+  specializeLabels(
+    options: DeligneLusztigExpressionSpecialization,
+  ): readonly LabeledSpecialUnitaryValue[];
+}
+
+function torusFormula<Info extends SpecialUnitaryFamily>(
+  coset: RootDatumCoset,
+  word: readonly number[],
+  classInfo: Info,
+  maximumTerms?: number,
+): SpecialUnitaryExpression<Info> {
+  const formula = deligneLusztigExpression(coset, word, classInfo.parameter, maximumTerms);
+  return Object.freeze({
+    ...formula,
+    coset,
+    classInfo,
+    classExists: classInfo.classExists,
+    specializeLabels(
+      options: DeligneLusztigExpressionSpecialization,
+    ): readonly LabeledSpecialUnitaryValue[] {
+      // The extending rational U torus realizes every determinant and centralizes
+      // its SU subtorus. Its conjugations permute the labels and fix theta.
+      const result = formula.specialize(options);
+      let index = 1n;
+      if ('splittingIndex' in classInfo) {
+        index = classInfo.splittingIndex.evaluate(result.fieldSize).toBigInt();
+      }
+      return Object.freeze(
+        relativeLabels(index).map((label) => Object.freeze({ ...result, label })),
+      );
+    },
+  });
+}
+
 /** All SU_n Jordan families in either characteristic, with relative determinant-coset labels. */
 export class SpecialUnitaryJordanCatalog extends SpecialUnitaryDomain {
   /** Include all Jordan profiles, with repeated eigenvalues and nontrivial unipotent parts. */
@@ -261,6 +336,23 @@ export class SpecialUnitaryJordanCatalog extends SpecialUnitaryDomain {
    */
   classInfo(input: UnitaryClassProfile): SpecialUnitaryJordanInfo {
     return this.#record(generalLinearClassParameter(this.dimension, input.primary, 'U'));
+  }
+
+  /**
+   * Build a symbolic Deligne–Lusztig sum for a zero-based torus word and Jordan profile.
+   * Use specializeLabels to retain every relative SU label at one determinant-one marking.
+   * @throws RangeError for an invalid word, profile or point budget (default 100,000).
+   * @example
+   * const catalog = specialUnitaryClassTypes(rootdatum('su', 4),{scope:'all'});
+   * const f = catalog.expression([], {primary:[{degree:1,partition:[4]}]});
+   * f.specializeLabels({fieldSize:3,eigenvalues:{x1:0}}).map(r=>r.label.name); // ["1","E4","-1","E4^3"]
+   */
+  expression(
+    word: readonly number[],
+    profile: UnitaryClassProfile,
+    maximumTerms?: number,
+  ): SpecialUnitaryExpression<SpecialUnitaryJordanInfo> {
+    return torusFormula(this.coset, word, this.classInfo(profile), maximumTerms);
   }
 
   #record(primary: readonly UnitaryPrimaryType[]): SpecialUnitaryJordanInfo {

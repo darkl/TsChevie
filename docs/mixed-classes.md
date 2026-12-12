@@ -307,6 +307,9 @@ divided by q+1. See [De Franceschi, Liebeck and O’Brien, Proposition 7.1.2(i)]
   condition. `family.semisimplePart({ fieldSize, eigenvalues })` returns
   the point in the SU lattice shared by the labels. Keep the Jordan
   partitions and the relative label alongside this point.
+- `catalog.expression(word, family.profile)` gives the
+  [uniform torus sum](symbolic-deligne-lusztig.md#special-unitary-torus-sums).
+  Use `specializeLabels(options)` on that formula to keep a value for each label.
 - `catalog.specialize(q)` streams one record per realizable profile.
   `classMultiplicity` includes all its labels. `classSize` counts the
   elements of one SU class.

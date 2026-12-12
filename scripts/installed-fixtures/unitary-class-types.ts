@@ -16,6 +16,12 @@ import {
   verifyRegularUnitarySplitting,
 } from '../../test/fixtures/verify-special-unitary-jordan.ts';
 import {
+  verifySpecialUnitaryGreen,
+  verifySpecialUnitaryTorus,
+  verifySpecialUnitarySplitFormula,
+  verifySpecialUnitaryObstruction,
+} from '../../test/fixtures/verify-special-unitary-expressions.ts';
+import {
   verifyUnitarySupply,
   verifyUnitaryTotals,
 } from '../../test/fixtures/verify-unitary-class-types.ts';
@@ -35,10 +41,14 @@ verifySpecialUnitaryCounts(api);
 verifySpecialUnitaryMarks(api);
 verifyRegularUnitarySplitting(api);
 verifyMixedUnitarySplitting(api);
+verifySpecialUnitaryGreen(api);
+verifySpecialUnitaryTorus(api);
+verifySpecialUnitarySplitFormula(api);
+verifySpecialUnitaryObstruction(api);
 verifyUnitaryTotals(api);
 verifyUnitarySupply(api);
 verifyEvenUnitaryReturn(api);
 verifyOddUnitaryReturn(api);
 verifyUnitaryMixedAllocation(api);
 verifyUnitaryMiss(api);
-console.log('Installed U and SU class counts, determinant constraints and U torus formulas passed');
+console.log('Installed U and SU class counts, determinant constraints and torus formulas passed');

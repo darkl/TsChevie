@@ -7,7 +7,7 @@ import {
   type SemisimpleElement,
 } from '../../../rootdata/semisimple/geometric/SemisimpleElement.js';
 import { unitaryOrderProduct } from '../../type-a/TypeAProducts.js';
-import { specialUnitaryWeights } from '../GeneralLinearClassFrame.js';
+import { specialUnitaryClassDomain } from '../GeneralLinearClassFrame.js';
 import { linearProfileName } from '../GeneralLinearClasses.js';
 import { validatedEigenvalues } from '../symbolic/ConstrainedSpecialization.js';
 import { eigenvaluePhase } from '../symbolic/EigenvalueSpecialization.js';
@@ -16,8 +16,7 @@ import type {
   EigenvalueExpression,
 } from '../symbolic/ExpressionTypes.js';
 import type { SymbolicClassCondition } from '../symbolic/SymbolicElementTypes.js';
-import { symbolicConstant } from '../symbolic/SymbolicElements.js';
-import { unitarySpectrum } from '../symbolic/signed-cycles/UnitaryCycles.js';
+import { specialUnitarySpectrum } from '../symbolic/signed-cycles/UnitaryCycles.js';
 import { primaryBlockSize } from './PrimaryProfiles.js';
 import { determinantOneMultiplicity, type SpecialUnitaryCount } from './SpecialUnitaryCounts.js';
 import {
@@ -48,20 +47,7 @@ export type SpecialUnitarySpecialization = Pick<
 >;
 
 function markSpectrum(profile: UnitaryClassProfile) {
-  const { primary } = markUnitaryPrimary(profile);
-  const { orbits, conditions, determinant } = unitarySpectrum(primary);
-  const equality = Object.freeze({
-    kind: 'equal' as const,
-    left: determinant,
-    right: symbolicConstant(1).expression,
-  });
-  const parameter: SpecialUnitaryParameter = Object.freeze({
-    kind: 'special-unitary',
-    primary,
-    determinant,
-    conditions: Object.freeze([...conditions, equality]),
-  });
-  return { orbits, parameter };
+  return specialUnitarySpectrum(markUnitaryPrimary(profile).primary);
 }
 
 /** Integral lattice and determinant-one projection shared by the two SU scopes. */
@@ -85,7 +71,7 @@ export abstract class SpecialUnitaryDomain {
   /** Validate the SU frame and retain the symbolic count for this catalog's scope. */
   protected constructor(input: RootDatumCoset, totalFormula: (n: number) => SpecialUnitaryCount) {
     this.#totalFormula = totalFormula;
-    this.weightFrame = specialUnitaryWeights(input);
+    this.weightFrame = specialUnitaryClassDomain(input).frame.weights;
     this.coset = input;
     this.group = input.W;
     this.rank = input.W.rank;

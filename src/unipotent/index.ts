@@ -123,6 +123,8 @@ export {
   specialUnitaryClassTypes,
 } from './class-functions/catalogs/SpecialUnitaryClassCatalog.js';
 export type {
+  LabeledSpecialUnitaryValue,
+  SpecialUnitaryExpression,
   NumericSpecialUnitaryClassInfo,
   NumericSpecialUnitaryJordanInfo,
   SpecialUnitaryJordanInfo,
