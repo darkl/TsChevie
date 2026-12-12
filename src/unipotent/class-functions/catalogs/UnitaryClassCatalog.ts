@@ -11,8 +11,8 @@ import type { ConstrainedDeligneLusztigExpression } from '../symbolic/Constraine
 import {
   generalLinearClassParameter,
   linearCentralizerOrder,
-  linearOrbitCount,
-  linearPrimaryPools,
+  linearOrbitCounter,
+  linearProfileData,
   linearPrimaryProfiles,
   linearProfileName,
   unitaryReturnSign,
@@ -128,39 +128,6 @@ export function unitaryClassCountPolynomial(n: number): LaurentPolynomial {
   return counts[n];
 }
 
-/** Share the exact-period supply across all profiles of one catalog. */
-export function unitaryOrbitCounter(): (degree: number) => RationalLaurentPolynomial {
-  const orbits = new Map<number, RationalLaurentPolynomial>();
-  return (degree: number) => {
-    let count = orbits.get(degree);
-    if (count === undefined) {
-      count = linearOrbitCount(degree, -1);
-      orbits.set(degree, count);
-    }
-    return count;
-  };
-}
-
-/** The same orbit capacities govern U and SU before imposing determinant one. */
-export function unitaryProfileData(
-  primary: readonly UnitaryPrimaryType[],
-  orbitCount: (degree: number) => RationalLaurentPolynomial,
-) {
-  const profile = Object.freeze({ primary });
-  const pools = linearPrimaryPools(primary, orbitCount);
-  const conditions = Object.freeze(
-    pools.map(({ degree, count, decorations }) =>
-      Object.freeze({
-        kind: 'orbit-capacity' as const,
-        degree,
-        required: decorations.length,
-        available: count,
-      }),
-    ),
-  );
-  return { profile, pools, conditions };
-}
-
 /** Assign formal orbit representatives and their unitary field constraints in profile order. */
 export function markUnitaryPrimary(profile: UnitaryClassProfile): UnitaryJordanParameter {
   const one = symbolicConstant(1);
@@ -201,7 +168,7 @@ export class UnitaryClassCatalog {
   readonly rank: number;
   /** Certified natural weights in the supplied integral basis. */
   readonly weightFrame: Matrix;
-  readonly #countOrbits = unitaryOrbitCounter();
+  readonly #countOrbits = linearOrbitCounter(-1);
   #order?: LaurentPolynomial;
   #total?: LaurentPolynomial;
 
@@ -287,7 +254,7 @@ export class UnitaryClassCatalog {
   }
 
   #record(primary: readonly UnitaryPrimaryType[]): UnitaryClassInfo {
-    const { profile, pools, conditions } = unitaryProfileData(primary, this.#countOrbits);
+    const { profile, pools, conditions } = linearProfileData(primary, this.#countOrbits);
     let parameter: UnitaryJordanParameter | undefined;
     let order: LaurentPolynomial | undefined;
     let size: LaurentPolynomial | undefined;

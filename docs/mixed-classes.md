@@ -38,7 +38,8 @@ Start with a [unitary primary profile](#full-unitary-jordan-families),
 [a connected SO₄ label in SO₅](symbolic-deligne-lusztig.md#from-a-class-label-to-a-formula)
 or [two connected labels in SO₈](symbolic-deligne-lusztig.md#even-orthogonal-jordan-families).
 Each example links the class data to a symbolic torus sum.
-For SUₙ, [impose determinant one on a regular family](#regular-special-unitary-families)
+Impose determinant one on regular families in [SLₙ](#regular-special-linear-families)
+or [SUₙ](#regular-special-unitary-families),
 or [find the SU labels of a Jordan profile](#special-unitary-jordan-families).
 
 ## Records and indexing
@@ -189,6 +190,63 @@ q^d for even d. See [Fulman–Guralnick, §6.2](https://arxiv.org/pdf/0902.2238#
 For totals, `classCountPolynomial` takes the coefficient of t^n in
 [Wall's product](https://arxiv.org/pdf/0902.2238#page=13)
 `∏_{i≥1} (1+t^i)/(1−qt^i)`, avoiding a traversal of the profiles.
+
+## Regular special linear families
+
+Use `specialLinearClassTypes(rootdatum('sl', n))` to count regular semisimple
+classes of split SLₙ(q) in either characteristic. Each primary describes
+a distinct irreducible polynomial of degree d with partition `[1]`.
+The degrees sum to n. You can pass a GL primary array directly to
+`classInfo` or use a profile from the lazy `catalog.classTypes` iterable.
+
+```js
+import { Rational, rootdatum, specialLinearClassTypes } from 'tschevie';
+
+const four = specialLinearClassTypes(rootdatum('sl', 4));
+const split = four.classInfo(Array.from({ length: 4 }, () => ({ degree: 1, partition: [1] })));
+console.log(split.classExists(5), split.classExists(7));
+console.log(split.classMultiplicity.evaluate(7).toString());
+
+const five = specialLinearClassTypes(rootdatum('sl', 5));
+const family = five.classInfo({
+  primary: [
+    { degree: 2, partition: [1] },
+    { degree: 3, partition: [1] },
+  ],
+});
+const point = family.representative({
+  fieldSize: 3,
+  eigenvalues: { x1: new Rational(1, 8), x2: new Rational(1, 26) },
+});
+console.log(point.toJSON().join(', '));
+console.log(family.centralizerOrder.evaluate(3).toString());
+```
+
+```text
+false true
+3
+1/8, 1/2, 7/13, 17/26
+104
+```
+
+At q = 5 the four distinct scalars exhaust the nonzero field elements.
+Their product is −1, so this GL₄ family has no SL₄ class. The orbit
+supplies in `split.conditions` allow the four choices. The count in
+`split.classMultiplicity` also imposes determinant one. Sum its polynomial
+terms of orders dividing q−1, or use `.evaluate(q)`.
+
+In the SL₅ example, `family.parameter.determinant` is the product of the
+degree-two and degree-three field norms. Both norms are −1, so the product
+is one. The representative checks exact periods, disjointness and this
+joint equation before returning coordinates in the supplied rank-four
+lattice. Each determinant-one GL class here gives one SL class because
+the centralizing torus realizes every determinant.
+
+`catalog.specialize(q)` streams families with positive multiplicity.
+For the total, `catalog.classCount(q)` uses
+[Fulman–Guralnick, Theorem 2.4](https://arxiv.org/pdf/1209.3345#page=4)
+directly. It evaluates `(qⁿ − (−1)ⁿ)/(q + 1)` and subtracts one when n is
+even and q is odd.
 
 ## Regular special unitary families
 

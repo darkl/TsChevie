@@ -1,177 +1,27 @@
-import { ONE, q, ZERO, type LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
-import { Rational, gcd, lcm, safeNumber } from '../../../algebra/Rational.js';
+import { q, type LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
+import { gcd, lcm, safeNumber } from '../../../algebra/Rational.js';
 import { RationalLaurentPolynomial } from '../../../algebra/RationalLaurentPolynomial.js';
-import { finiteField } from '../../FiniteField.js';
-import { linearOrbitNumerator, type linearPrimaryPools } from '../GeneralLinearClasses.js';
-import { decorationSymmetry, mobius } from './PrimaryCounting.js';
+import { mobius } from './PrimaryCounting.js';
 import { unitaryClassCountPolynomial, type UnitaryPrimaryType } from './UnitaryClassCatalog.js';
+import {
+  determinantCount,
+  divisors,
+  jordanTotient,
+  type DeterminantCount,
+  type DeterminantCountTerm,
+} from './DeterminantCounts.js';
 
-/** One term in a special unitary count, active exactly when order divides q+1. */
-export interface SpecialUnitaryCountTerm {
-  /** Divisibility condition on the order of the cyclic determinant group. */
-  readonly order: number;
-  /** Exact contribution when the divisibility condition holds. */
-  readonly polynomial: RationalLaurentPolynomial;
-}
+/** Term in an SU class count, active exactly when order divides q+1. */
+export interface SpecialUnitaryCountTerm extends DeterminantCountTerm {}
 
-/** A sum of exact polynomials with congruence conditions on the field size. */
-export interface SpecialUnitaryCount {
-  /** Nonzero contributions in ascending order. Order one always contributes. */
+/** Exact unitary count with divisibility conditions on the norm-one group. */
+export interface SpecialUnitaryCount extends DeterminantCount {
+  /** Contributions grouped by determinant character orders dividing q+1. */
   readonly terms: readonly SpecialUnitaryCountTerm[];
-  /**
-   * Sum the terms active at the prime power q. The result includes all active congruence corrections.
-   * @throws RangeError for an invalid finite field size.
-   */
-  evaluate(fieldSize: number | bigint): Rational;
 }
 
 function countFormula(entries: SpecialUnitaryCountTerm[]): SpecialUnitaryCount {
-  const terms = Object.freeze(entries.map((term) => Object.freeze(term)));
-  return Object.freeze({
-    terms,
-    evaluate(fieldSize: number | bigint): Rational {
-      const field = finiteField(fieldSize, 0);
-      let sum = new Rational(0);
-      for (const { order, polynomial } of terms) {
-        if ((field.q + 1n) % BigInt(order) === 0n) {
-          sum = sum.add(polynomial.evaluate(field.q));
-        }
-      }
-      return sum;
-    },
-  });
-}
-
-function divisors(n: number): number[] {
-  const result: number[] = [];
-  for (let d = 1; d <= n; d++) {
-    if (n % d === 0) {
-      result.push(d);
-    }
-  }
-  return result;
-}
-
-// Newton's identities choose r distinct orbits carrying equal powers.
-// Store d^k k! e_k to stay in Z[q] and to count ordered assignments.
-function equalPowerSum(
-  degree: number,
-  required: number,
-  power: (j: number) => LaurentPolynomial,
-): LaurentPolynomial {
-  const scaled = [ONE];
-  for (let k = 1; k <= required; k++) {
-    let sum = ZERO;
-    let factor = 1n;
-    for (let j = 1; j <= k; j++) {
-      sum = sum.add(scaled[k - j].mul(power(j)).mul(factor));
-      factor *= -BigInt(degree) * BigInt(k - j);
-    }
-    scaled.push(sum);
-  }
-  return scaled[required];
-}
-
-// Each mark enters det with the sum of its partition. The j-th power
-// sum of a determinant character of order m is computed on the points
-// fixed by tau^e, e | d. The length-d determinant repeats the length-e
-// one d/e times. Surjectivity kills the sum unless m | j*d/e.
-// Inversion gives d times the character sum over exact d-orbits.
-function assignmentNumerator(
-  degree: number,
-  sizes: readonly number[],
-  order: number,
-): LaurentPolynomial {
-  const memo = new Map<string, LaurentPolynomial>();
-  const powers = new Map<number, LaurentPolynomial>();
-
-  function power(j: number): LaurentPolynomial {
-    const residue = j % order;
-    let sum = powers.get(residue);
-    if (sum === undefined) {
-      sum = linearOrbitNumerator(degree, -1, order, residue);
-      powers.set(residue, sum);
-    }
-    return sum;
-  }
-
-  function inject(weights: number[]): LaurentPolynomial {
-    weights.sort((a, b) => a - b);
-    const key = weights.join(',');
-    const previous = memo.get(key);
-    if (previous !== undefined) {
-      return previous;
-    }
-    const [first, ...rest] = weights;
-    let result: LaurentPolynomial;
-    if (first === weights.at(-1)) {
-      result = equalPowerSum(degree, weights.length, (j: number) => power(first * j));
-    } else {
-      // Assign the first mark freely, leaving the rest distinct. Subtract
-      // its disjoint collisions by adding the two exponents on one orbit.
-      // Merging loses one factor of d in the scaled sum.
-      result = power(first).mul(inject(rest));
-      for (let i = 0; i < rest.length; ) {
-        let end = i + 1;
-        while (end < rest.length && rest[end] === rest[i]) {
-          end++;
-        }
-        const merged = rest.slice();
-        merged[i] = (first + rest[i]) % order;
-        result = result.sub(inject(merged).mul(BigInt(degree) * BigInt(end - i)));
-        i = end;
-      }
-    }
-    memo.set(key, result);
-    return result;
-  }
-
-  return inject(sizes.map((size) => size % order));
-}
-
-// Counts generators of the cyclic group (k=1) or ordered pairs
-// generating it (k=2), by subtracting proper subgroups.
-function jordanTotient(order: number, k: 1 | 2): bigint {
-  return divisors(order).reduce(
-    (sum, d) => sum + BigInt(d) ** BigInt(k) * BigInt(mobius(order / d)),
-    0n,
-  );
-}
-
-/**
- * Average weighted choices over the cyclic determinant group. Scaling
- * one period by a norm-one scalar preserves all assignments, so the
- * character order must divide the total dimension of each period.
- * Divide out permutations of identical partitions only after enforcing
- * distinct eigenvalue orbits for every entry of the same degree.
- */
-export function determinantOneMultiplicity(
-  dimension: number,
-  pools: ReturnType<typeof linearPrimaryPools>,
-): SpecialUnitaryCount {
-  const terms: SpecialUnitaryCountTerm[] = [];
-  let denominator = 1n;
-  for (const { degree, decorations } of pools) {
-    denominator *= BigInt(degree) ** BigInt(decorations.length) * decorationSymmetry(decorations);
-  }
-  for (const order of divisors(dimension)) {
-    let numerator = ONE;
-    for (const { degree, sizes } of pools) {
-      if ((degree * sizes.reduce((a, b) => a + b, 0)) % order !== 0) {
-        numerator = ZERO;
-        break;
-      }
-      numerator = numerator.mul(assignmentNumerator(degree, sizes, order));
-    }
-    if (!numerator.isZero) {
-      const polynomial = new RationalLaurentPolynomial(
-        numerator.divExact(q.add(1)).mul(jordanTotient(order, 1)),
-        denominator,
-      );
-      terms.push({ order, polynomial });
-    }
-  }
-  return countFormula(terms);
+  return determinantCount(-1, entries);
 }
 
 /**

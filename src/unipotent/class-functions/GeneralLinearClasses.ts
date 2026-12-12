@@ -161,9 +161,47 @@ export function linearPrimaryPools(
   }));
 }
 
+/** Share the exact-period supply across all profiles of one catalog. */
+export function linearOrbitCounter(sign: 1 | -1): (degree: number) => RationalLaurentPolynomial {
+  const orbits = new Map<number, RationalLaurentPolynomial>();
+  return (degree: number) => {
+    let count = orbits.get(degree);
+    if (count === undefined) {
+      count = linearOrbitCount(degree, sign);
+      orbits.set(degree, count);
+    }
+    return count;
+  };
+}
+
+/** Record orbit supplies before imposing a determinant relation on the spectrum. */
+export function linearProfileData(
+  primary: GeneralLinearClassType,
+  orbitCount: (degree: number) => RationalLaurentPolynomial,
+) {
+  const profile = Object.freeze({ primary });
+  const pools = linearPrimaryPools(primary, orbitCount);
+  const conditions = Object.freeze(
+    pools.map(({ degree, count, decorations }) =>
+      Object.freeze({
+        kind: 'orbit-capacity' as const,
+        degree,
+        required: decorations.length,
+        available: count,
+      }),
+    ),
+  );
+  return { profile, pools, conditions };
+}
+
 /** Format the canonical primary list in the GL and U class catalogs. */
 export function linearProfileName(parameter: GeneralLinearClassType): string {
   return parameter.map((p) => `${p.degree}:[${p.partition.join(',')}]`).join(' | ');
+}
+
+/** Multiply the full GL centralizers of distinct primary summands. */
+export function generalLinearCentralizerOrder(primary: GeneralLinearClassType): LaurentPolynomial {
+  return primary.reduce((p, c) => p.mul(linearCentralizerOrder(c)), ONE);
 }
 
 /** Cardinalities of all actual classes sharing one rational Jordan type. */
@@ -172,7 +210,7 @@ export function generalLinearClassInfo(
   input: GeneralLinearClassType,
 ): GeneralLinearClassInfo {
   const parameter = generalLinearClassParameter(n, input);
-  const centralizerOrder = parameter.reduce((p, c) => p.mul(linearCentralizerOrder(c)), ONE);
+  const centralizerOrder = generalLinearCentralizerOrder(parameter);
   return Object.freeze({
     name: linearProfileName(parameter),
     parameter,

@@ -12,12 +12,12 @@ import {
   elementNorm,
   elementPower,
   elementRecord,
-  expressionKey,
   expressionPower,
   expressionProduct,
   frobeniusExpression,
 } from '../SymbolicElementArithmetic.js';
-import type { SymbolicClassCondition, SymbolicElement } from '../SymbolicElementTypes.js';
+import { determinantOneConditions, orbitConditions } from '../PrimarySpectrum.js';
+import type { SymbolicElement } from '../SymbolicElementTypes.js';
 import { symbolicConstant, symbolicFrobenius } from '../SymbolicElements.js';
 import { linearMatchingBlock } from './LinearBlocks.js';
 import { unitaryTorusCycles } from './SignedCycleMatching.js';
@@ -58,35 +58,6 @@ function orbitDeterminant(element: SymbolicElement, degree: number): EigenvalueE
   ]);
 }
 
-// The field and norm certify tau^d(x) = x. Comparing a representative
-// to its earlier returns imposes exact period. Two exact orbits can
-// intersect only at the same degree, and then share every phase.
-function orbitConditions(
-  orbits: readonly (readonly SymbolicElement[])[],
-): readonly SymbolicClassCondition[] {
-  const result: SymbolicClassCondition[] = [];
-  const different = (left: EigenvalueExpression, right: EigenvalueExpression): void => {
-    if (expressionKey(left) === expressionKey(right)) {
-      throw new RangeError('Unitary primaries require distinct orbits of exact period');
-    }
-    result.push(Object.freeze({ kind: 'not-equal', left, right }));
-  };
-  for (const [i, orbit] of orbits.entries()) {
-    const first = orbit[0].expression;
-    for (const other of orbit.slice(1)) {
-      different(first, other.expression);
-    }
-    for (const previous of orbits.slice(0, i)) {
-      if (previous.length === orbit.length) {
-        for (const phase of previous) {
-          different(first, phase.expression);
-        }
-      }
-    }
-  }
-  return Object.freeze(result);
-}
-
 function unitarySpectrum(primary: UnitaryJordanParameter['primary']) {
   const orbits = primary.map((block) => unitaryPhases(block.element, block.degree));
   const conditions = orbitConditions(orbits);
@@ -102,16 +73,11 @@ function unitarySpectrum(primary: UnitaryJordanParameter['primary']) {
 /** Recompute the determinant equation from the same marks used to construct theta arguments. */
 export function specialUnitarySpectrum(primary: UnitaryJordanParameter['primary']) {
   const { orbits, conditions, determinant } = unitarySpectrum(primary);
-  const equality = Object.freeze({
-    kind: 'equal' as const,
-    left: determinant,
-    right: symbolicConstant(1).expression,
-  });
   const parameter: SpecialUnitaryParameter = Object.freeze({
     kind: 'special-unitary',
     primary,
     determinant,
-    conditions: Object.freeze([...conditions, equality]),
+    conditions: determinantOneConditions(conditions, determinant),
   });
   return { orbits, parameter, conditions: parameter.conditions, determinant };
 }

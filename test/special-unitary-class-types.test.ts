@@ -170,7 +170,7 @@ it('checks the SU lattice, Frobenius, exact periods and squarefree spectrum', ()
   }
 });
 
-it('gets the symbolic total without generating profiles and cancels higher character orders across profiles', () => {
+it('gets the symbolic SU total without generating profiles', () => {
   const profiles = vi.spyOn(linear, 'linearPrimaryProfiles');
   try {
     const large = api.specialUnitaryClassTypes(api.rootdatum('su', 16));
@@ -185,28 +185,34 @@ it('gets the symbolic total without generating profiles and cancels higher chara
   } finally {
     vi.restoreAllMocks();
   }
+});
 
+it('recovers each determinant character contribution across all SL and SU profiles', () => {
   let factorial = 1n;
   for (let n = 1; n <= 9; n++) {
     factorial *= BigInt(n);
-    const catalog = api.specialUnitaryClassTypes(api.rootdatum('su', n));
-    const totals = new Map<number, api.LaurentPolynomial>();
-    const zero = new api.LaurentPolynomial([]);
-    for (const info of catalog.classTypes) {
-      for (const { order, polynomial: p } of info.classMultiplicity.terms) {
-        expect(factorial % p.denominator).toBe(0n);
-        totals.set(
-          order,
-          (totals.get(order) ?? zero).add(p.numerator.mul(factorial / p.denominator)),
-        );
+    for (const catalog of [
+      api.specialUnitaryClassTypes(api.rootdatum('su', n)),
+      api.specialLinearClassTypes(api.rootdatum('sl', n)),
+    ]) {
+      const totals = new Map<number, api.LaurentPolynomial>();
+      const zero = new api.LaurentPolynomial([]);
+      for (const info of catalog.classTypes) {
+        for (const { order, polynomial: p } of info.classMultiplicity.terms) {
+          expect(factorial % p.denominator).toBe(0n);
+          totals.set(
+            order,
+            (totals.get(order) ?? zero).add(p.numerator.mul(factorial / p.denominator)),
+          );
+        }
       }
-    }
-    for (const { order, polynomial: p } of catalog.classCountFormula.terms) {
-      expect(totals.get(order)?.equals(p.numerator.mul(factorial / p.denominator))).toBe(true);
-      totals.delete(order);
-    }
-    for (const value of totals.values()) {
-      expect(value.equals(zero)).toBe(true);
+      for (const { order, polynomial: p } of catalog.classCountFormula.terms) {
+        expect(totals.get(order)?.equals(p.numerator.mul(factorial / p.denominator))).toBe(true);
+        totals.delete(order);
+      }
+      for (const value of totals.values()) {
+        expect(value.equals(zero)).toBe(true);
+      }
     }
   }
 });

@@ -12,7 +12,7 @@ import {
   type Matrix,
 } from '../../algebra/Matrix.js';
 import type { RootDatum } from '../../rootdata/RootDatum.js';
-import { RootDatumCoset } from '../../rootdata/RootDatumCoset.js';
+import { RootDatumCoset, spets } from '../../rootdata/RootDatumCoset.js';
 import { typeAStandardLevi } from '../levi/shared/TypeALevi.js';
 
 function determinant(matrix: BigMatrix): bigint {
@@ -100,12 +100,16 @@ function naturalWeights(group: RootDatum, reject: () => never): Matrix {
   return freezeMatrix(toNumbers(B));
 }
 
+function isSplit(coset: RootDatumCoset): boolean {
+  return coset.F.every((row, i) => row.every((x, j) => x === Number(i === j)));
+}
+
 /** A split class function requires identity on the whole lattice. */
 export function generalLinearClassFrame(group: RootDatum, coset?: RootDatumCoset): Matrix {
   const reject = (): never => {
     throw new RangeError('Full class functions require a certified split GL_n root datum');
   };
-  if (coset !== undefined && coset.F.some((r, i) => r.some((v, j) => v !== Number(i === j)))) {
+  if (coset !== undefined && !isSplit(coset)) {
     return reject();
   }
   return naturalWeights(group, reject);
@@ -117,14 +121,14 @@ function hasUnitaryAction(weights: Matrix, coset: RootDatumCoset): boolean {
 }
 
 /**
- * On SU_n the coroots are an integral basis. The weights of the
+ * In SL_n and SU_n the coroots are an integral basis. The weights of the
  * defining representation are consecutive differences of fundamental
  * weights with zero endpoints. This builds in the single relation
  * sum(lambda_i) = 0, even after an integral change of basis.
  */
-function specialUnitaryWeights(group: RootDatum): Matrix {
+function determinantOneWeights(group: RootDatum, name: string): Matrix {
   const reject = (): never => {
-    throw new RangeError('Expected a simply connected SU_n lattice with unitary Frobenius');
+    throw new RangeError('Expected a simply connected ' + name + ' lattice');
   };
   const rank = group.rank;
   if (rank === 0) {
@@ -151,12 +155,27 @@ function specialUnitaryWeights(group: RootDatum): Matrix {
   );
 }
 
+/** The identity on the full lattice is required for split q-power orbits. */
+export function specialLinearClassDomain(input: RootDatum | RootDatumCoset) {
+  let coset: RootDatumCoset;
+  if (input instanceof RootDatumCoset) {
+    coset = input;
+  } else {
+    coset = spets(input);
+  }
+  if (!isSplit(coset)) {
+    throw new RangeError('Expected a split SL_n datum or identity coset');
+  }
+  const weights = determinantOneWeights(coset.W, 'SL_n');
+  return { group: coset.W, coset, frame: { weights, similitude: false } };
+}
+
 /** Keep the n natural SU weights in their original rank n−1 character lattice. */
 export function specialUnitaryClassDomain(coset: RootDatum | RootDatumCoset) {
   if (!(coset instanceof RootDatumCoset)) {
     throw new RangeError('Expected an SU_n coset with unitary Frobenius');
   }
-  const weights = specialUnitaryWeights(coset.W);
+  const weights = determinantOneWeights(coset.W, 'SU_n');
   if (!hasUnitaryAction(weights, coset)) {
     throw new RangeError('Expected an SU_n lattice with unitary Frobenius');
   }

@@ -1,5 +1,15 @@
+import assert from 'node:assert/strict';
+import { specialLinearClassTypes, SpecialLinearClassCatalog } from 'tschevie/unipotent';
+import {
+  verifySpecialLinearCounts,
+  verifySpecialLinearMarks,
+} from '../../test/fixtures/verify-special-linear-class-types.ts';
 import * as api from 'tschevie';
 import { verifyDeligneLusztigGLFixtures } from '../../test/fixtures/verify-deligne-lusztig-gl.ts';
 
+assert.equal(api.SpecialLinearClassCatalog, SpecialLinearClassCatalog);
+assert.equal(api.specialLinearClassTypes, specialLinearClassTypes);
+verifySpecialLinearCounts(api);
+verifySpecialLinearMarks(api);
 verifyDeligneLusztigGLFixtures(api);
-console.log('Installed exact full GL Deligne--Lusztig class functions passed');
+console.log('Installed GL character and regular SL class fixtures passed');

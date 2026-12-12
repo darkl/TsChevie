@@ -144,6 +144,17 @@ finite-field comparisons with the embedded evaluator reach U₆. The
 checks six ordered arguments, both Green coefficients and the exact
 value 2240 − 3584i at q = 3.
 
+## Split special linear class catalog
+
+[`specialLinearClassTypes`](mixed-classes.md#regular-special-linear-families)
+covers regular semisimple SLₙ(q) for every positive n in either characteristic.
+It gives the symbolic product of field norms, multiplicities by profile,
+total counts, centralizer orders, class sizes and representatives in the
+original lattice. Independent factorization of squarefree polynomials checks
+every profile through n = 6 at q = 2, 3, 5. Symbolic profile sums agree
+through n = 9. Mixed SL profiles, central quotients and symbolic SL torus
+sums remain open.
+
 ## Special unitary class catalog
 
 [`specialUnitaryClassTypes`](mixed-classes.md#regular-special-unitary-families)

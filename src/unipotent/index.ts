@@ -118,6 +118,21 @@ export type {
 } from './levi/lusztig/LusztigTypes.js';
 
 export {
+  SpecialLinearClassCatalog,
+  specialLinearClassTypes,
+} from './class-functions/catalogs/SpecialLinearClassCatalog.js';
+export type {
+  NumericSpecialLinearClassInfo,
+  SpecialLinearClassExistenceCondition,
+  SpecialLinearClassInfo,
+  SpecialLinearClassProfile,
+  SpecialLinearCount,
+  SpecialLinearCountTerm,
+  SpecialLinearParameter,
+  SpecialLinearSpecialization,
+} from './class-functions/catalogs/SpecialLinearClassCatalog.js';
+
+export {
   SpecialUnitaryClassCatalog,
   SpecialUnitaryJordanCatalog,
   specialUnitaryClassTypes,

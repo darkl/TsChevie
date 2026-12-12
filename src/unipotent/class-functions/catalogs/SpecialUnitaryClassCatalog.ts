@@ -1,4 +1,4 @@
-import { q, type LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
+import type { LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
 import { safeNumber } from '../../../algebra/Rational.js';
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
 import type { SemisimpleElement } from '../../../rootdata/semisimple/geometric/SemisimpleElement.js';
@@ -11,6 +11,12 @@ import type {
   SpecializedDeligneLusztigExpression,
 } from '../symbolic/ExpressionTypes.js';
 import { generalLinearClassParameter, linearPrimaryProfiles } from '../GeneralLinearClasses.js';
+import {
+  DeterminantOneDomain,
+  RegularDeterminantCatalog,
+  type RegularClassInfo,
+  type NumericRegularClassInfo,
+} from './DeterminantOneDomain.js';
 import { realizableProfiles } from './PrimaryCounting.js';
 import {
   specialUnitaryTotal,
@@ -22,57 +28,27 @@ import {
   type SpecialUnitaryCount,
 } from './SpecialUnitaryCounts.js';
 import {
-  SpecialUnitaryDomain,
+  specialUnitaryForm,
   type SpecialUnitaryParameter,
   type SpecialUnitarySpecialization,
 } from './SpecialUnitaryDomain.js';
-import type {
-  UnitaryClassProfile,
-  UnitaryPrimaryType,
-  UnitaryClassExistenceCondition,
-} from './UnitaryClassCatalog.js';
+import type { UnitaryClassProfile, UnitaryPrimaryType } from './UnitaryClassCatalog.js';
 export type {
   SpecialUnitaryParameter,
   SpecialUnitarySpecialization,
 } from './SpecialUnitaryDomain.js';
 
 /** One family of regular semisimple SU_n(q) classes with fixed unitary orbit lengths. */
-export interface SpecialUnitaryClassInfo {
-  /** Canonical full-unitary profile label. */
-  readonly name: string;
-  /** One Jordan partition per distinct orbit. Regular semisimple profiles use [1]. */
+export interface SpecialUnitaryClassInfo extends RegularClassInfo<SpecialUnitaryParameter> {
+  /** Distinct orbits under x ↦ x^(−q), each with partition [1]. */
   readonly profile: UnitaryClassProfile;
-  readonly isSemisimple: true;
-  /** Formal eigenvalue marks with the global determinant-one equation. */
-  readonly parameter: SpecialUnitaryParameter;
-  /** Orbit supplies before the determinant restriction. Use classExists for the full test. */
-  readonly conditions: readonly UnitaryClassExistenceCondition[];
-  /** Number of distinct SU classes after the determinant restriction. */
-  readonly classMultiplicity: SpecialUnitaryCount;
-  /** Order of the determinant-one centralizing torus. */
-  readonly centralizerOrder: LaurentPolynomial;
-  /** Number of elements in an individual class. */
-  readonly classSize: LaurentPolynomial;
-  /**
-   * Test whether this profile admits a determinant-one marking over the given field.
-   * @throws RangeError for an invalid finite field size.
-   */
-  classExists(fieldSize: number | bigint): boolean;
-  /**
-   * Place a validated spectrum in the original diagonal torus. Its Weyl orbit
-   * is Frobenius stable. The displayed point can require an extension field.
-   * @throws RangeError for invalid fields, norms, periods, collisions or determinant.
-   */
-  representative(options: SpecialUnitarySpecialization): SemisimpleElement;
 }
 
-/** One positive-multiplicity family with cardinalities evaluated at q. */
+/** One positive-multiplicity SU family with cardinalities evaluated at q. */
 export interface NumericSpecialUnitaryClassInfo
-  extends Pick<SpecialUnitaryClassInfo, 'name' | 'profile' | 'parameter' | 'isSemisimple'> {
-  readonly fieldSize: bigint;
-  readonly classMultiplicity: bigint;
-  readonly centralizerOrder: bigint;
-  readonly classSize: bigint;
+  extends NumericRegularClassInfo<SpecialUnitaryParameter> {
+  /** Distinct orbits under x ↦ x^(−q), each with partition [1]. */
+  readonly profile: UnitaryClassProfile;
 }
 
 /**
@@ -81,25 +57,14 @@ export interface NumericSpecialUnitaryClassInfo
  * unitary torus surjects onto the norm-one scalars, so every qualifying
  * full-unitary class gives one SU class of the same size.
  */
-export class SpecialUnitaryClassCatalog extends SpecialUnitaryDomain {
+export class SpecialUnitaryClassCatalog extends RegularDeterminantCatalog<SpecialUnitaryParameter> {
   /**
    * Recover the natural weights from a simply connected type-A coset.
    * @throws RangeError unless the lattice and Frobenius are those of SU_n.
    */
   constructor(input: RootDatumCoset) {
-    super(input, specialUnitaryTotal);
+    super(specialUnitaryForm(input), specialUnitaryTotal);
     Object.freeze(this);
-  }
-
-  /** Lazy orbit-length profiles, including families absent over small fields. */
-  get classTypes(): Iterable<SpecialUnitaryClassInfo, void, undefined> {
-    return this.#entries();
-  }
-
-  *#entries(): Generator<SpecialUnitaryClassInfo, void, undefined> {
-    for (const primary of linearPrimaryProfiles(this.dimension, undefined, true)) {
-      yield this.#record(primary);
-    }
   }
 
   /**
@@ -107,11 +72,7 @@ export class SpecialUnitaryClassCatalog extends SpecialUnitaryDomain {
    * @throws RangeError unless all partitions are [1] and the degrees sum to n.
    */
   classInfo(input: UnitaryClassProfile): SpecialUnitaryClassInfo {
-    const primary = generalLinearClassParameter(this.dimension, input.primary, 'U');
-    if (primary.some(({ partition }) => partition.length !== 1 || partition[0] !== 1)) {
-      throw new RangeError('A regular semisimple spectrum requires partition [1] at every orbit');
-    }
-    return this.#record(primary);
+    return this.regularFamily(input.primary, 'U');
   }
 
   /**
@@ -125,58 +86,6 @@ export class SpecialUnitaryClassCatalog extends SpecialUnitaryDomain {
     maximumTerms?: number,
   ): SpecialUnitaryExpression<SpecialUnitaryClassInfo> {
     return torusFormula(this.coset, word, this.classInfo(profile), maximumTerms);
-  }
-
-  #record(primary: readonly UnitaryPrimaryType[]): SpecialUnitaryClassInfo {
-    const family = this.family(primary);
-    let order: LaurentPolynomial | undefined;
-    return Object.freeze({
-      name: family.name,
-      profile: family.profile,
-      isSemisimple: true as const,
-      conditions: family.conditions,
-      get classMultiplicity(): SpecialUnitaryCount {
-        return family.determinantOneMultiplicity;
-      },
-      classExists: family.classExists,
-      get parameter(): SpecialUnitaryParameter {
-        return family.parameter;
-      },
-      get centralizerOrder(): LaurentPolynomial {
-        return (order ??= family.centralizerInU.divExact(q.add(1)));
-      },
-      get classSize(): LaurentPolynomial {
-        return family.sizeInU;
-      },
-      representative: family.semisimplePart,
-    });
-  }
-
-  /**
-   * Stream realizable regular semisimple families with exact sizes and multiplicities.
-   * @throws RangeError for an invalid finite field size.
-   */
-  specialize(
-    fieldSize: number | bigint,
-  ): Iterable<NumericSpecialUnitaryClassInfo, void, undefined> {
-    return this.#numeric(finiteField(fieldSize, 0).q);
-  }
-
-  *#numeric(fieldSize: bigint): Generator<NumericSpecialUnitaryClassInfo, void, undefined> {
-    for (const [info, classMultiplicity] of realizableProfiles(this.classTypes, fieldSize)) {
-      yield Object.freeze({
-        name: info.name,
-        profile: info.profile,
-        isSemisimple: info.isSemisimple,
-        fieldSize,
-        classMultiplicity,
-        get parameter(): SpecialUnitaryParameter {
-          return info.parameter;
-        },
-        centralizerOrder: info.centralizerOrder.evaluate(fieldSize).toBigInt(),
-        classSize: info.classSize.evaluate(fieldSize).toBigInt(),
-      });
-    }
   }
 }
 
@@ -306,7 +215,7 @@ function torusFormula<Info extends SpecialUnitaryFamily>(
 }
 
 /** All SU_n Jordan families in either characteristic, with relative determinant-coset labels. */
-export class SpecialUnitaryJordanCatalog extends SpecialUnitaryDomain {
+export class SpecialUnitaryJordanCatalog extends DeterminantOneDomain<SpecialUnitaryParameter> {
   /** Include all Jordan profiles, with repeated eigenvalues and nontrivial unipotent parts. */
   readonly scope = 'all' as const;
 
@@ -315,7 +224,7 @@ export class SpecialUnitaryJordanCatalog extends SpecialUnitaryDomain {
    * @throws RangeError for an incompatible lattice or Frobenius.
    */
   constructor(input: RootDatumCoset) {
-    super(input, specialUnitaryJordanTotal);
+    super(specialUnitaryForm(input), specialUnitaryJordanTotal);
     Object.freeze(this);
   }
 
@@ -378,10 +287,10 @@ export class SpecialUnitaryJordanCatalog extends SpecialUnitaryDomain {
         return (total ??= splitMultiplicity(family.determinantOneMultiplicity, index));
       },
       get centralizerOrder(): SpecialUnitaryCount {
-        return (centralizer ??= splitCentralizerOrder(family.centralizerInU, index));
+        return (centralizer ??= splitCentralizerOrder(family.centralizerInAmbient, index));
       },
       get classSize(): SpecialUnitaryCount {
-        return (size ??= splitClassSize(family.sizeInU, index));
+        return (size ??= splitClassSize(family.sizeInAmbient, index));
       },
       classExists: family.classExists,
       labelsAt(fieldSize: number | bigint): readonly SpecialUnitaryLabel[] {
