@@ -230,6 +230,7 @@ export type {
   CanonicalEvenOrthogonalJordanProfile,
   EvenOrthogonalJordanParameter,
   EvenOrthogonalJordanInfo,
+  EvenOrthogonalJordanExpression,
   NumericEvenOrthogonalJordanInfo,
 } from './class-functions/catalogs/EvenOrthogonalJordanTypes.js';
 export type {

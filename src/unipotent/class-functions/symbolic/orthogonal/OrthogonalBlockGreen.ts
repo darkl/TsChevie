@@ -1,7 +1,9 @@
 import { q, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
+import { so4PositiveSwapRow } from '../../../type-d/so4/SO4Data.js';
 import { classicalValueData } from '../../../classical/ClassicalFamily.js';
 import { integralLeviPolynomialPower } from '../../../levi/shared/LeviCharacters.js';
 import type {
+  OrientedGreenValues,
   RelativeSignedCycle,
   SignedMatchingBlock,
 } from '../signed-cycles/SignedBlockMatching.js';
@@ -47,22 +49,21 @@ function identityGreen(
 }
 
 /**
- * A very-even SO orbit has two orientations. On a split D torus class
- * either constituent row can be used provided both component transports
- * are included: the outer isometry swaps rows and columns simultaneously.
- * For a fixed rational column its two contributions agree.
+ * Use the pure permutation representative when a positive all-even
+ * partition splits. The caller accounts for the diagonal change of
+ * signs to this representative in the joint transport parity.
  */
-function greenSum(
+function greenTransports(
   block: OrthogonalBlockChoice,
   cycles: readonly RelativeSignedCycle[],
-): LaurentPolynomial {
+): LaurentPolynomial | OrientedGreenValues {
   const even = block.form !== undefined;
   if (block.identity) {
-    const value = identityGreen(block, cycles);
+    const direct = identityGreen(block, cycles);
     if (even) {
-      return value.mul(2);
+      return { direct, reversed: direct };
     }
-    return value;
+    return direct;
   }
   if (block.family === undefined) {
     throw new Error('Expected a rooted orthogonal factor');
@@ -74,26 +75,43 @@ function greenSum(
       .map((c) => c.length)
       .sort((a, b) => b - a);
   const key = JSON.stringify([parts(1), parts(-1)]);
-  const row = family.series[0].rowBipartitions.findIndex((pair) => JSON.stringify(pair) === key);
+  const principal = family.series[0];
+  let row = principal.rowBipartitions.findIndex((pair, i) => {
+    if (JSON.stringify(pair) !== key) {
+      return false;
+    }
+    // In the D fork a pure permutation meets the second-end parabolic.
+    return principal.rowDegeneracies?.[i] !== 0;
+  });
+  if (principal.rowDegeneracies?.[row] === 1 && block.orbit.rank === 2) {
+    // D2 uses the native product order on A1 x A1, just as for SO4
+    // class lookup. Its swap row is specified by the same axis map.
+    row = so4PositiveSwapRow;
+  }
   if (row < 0) {
     throw new Error('The prescribed orthogonal torus has no ordinary Green row');
   }
   const values = classicalValueData(family).green[row];
   const value = (index: number) =>
     integralLeviPolynomialPower(values[index].toRationalPolynomial(), 1);
-  const first = value(block.greenColumns[0]);
+  const direct = value(block.greenColumns[0]);
   if (!even) {
-    return first;
+    return direct;
   }
-  return first.add(value(block.greenColumns[1] ?? block.greenColumns[0]));
+  let reversed = direct;
+  if (block.greenColumns.length === 2) {
+    reversed = value(block.greenColumns[1]);
+  }
+  return { direct, reversed };
 }
 
-/** Allocate a ±1 eigenspace subject to its full Witt sign and return its component sum. */
-export function orthogonalMatchingBlock(block: OrthogonalBlockChoice): SignedMatchingBlock {
-  let eigenvalue: 1 | -1 = 1;
+/** Allocate one ±1 eigenspace with its own Witt sign. Keep the two determinant actions separate. */
+export function orthogonalMatchingBlock(
+  block: OrthogonalBlockChoice,
+  eigenvalue: 1 | -1,
+): SignedMatchingBlock {
   let sign: { readonly requiredSign?: 1 | -1 } = {};
   if (block.form !== undefined) {
-    eigenvalue = -1;
     sign = { requiredSign: 1 };
     if (block.form === 'nonsplit') {
       sign = { requiredSign: -1 };
@@ -106,8 +124,8 @@ export function orthogonalMatchingBlock(block: OrthogonalBlockChoice): SignedMat
     relativeCycle(cycle: RelativeSignedCycle): RelativeSignedCycle {
       return cycle;
     },
-    greenValue(cycles: readonly RelativeSignedCycle[]): LaurentPolynomial {
-      return greenSum(block, cycles);
+    greenValue(cycles: readonly RelativeSignedCycle[]): LaurentPolynomial | OrientedGreenValues {
+      return greenTransports(block, cycles);
     },
   });
 }

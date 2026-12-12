@@ -1,3 +1,4 @@
+import type { EvenOrthogonalJordanParameter } from '../catalogs/EvenOrthogonalJordanTypes.js';
 import { constrainedExpression } from './ConstrainedExpressions.js';
 import type {
   ConstrainedDeligneLusztigExpression,
@@ -200,6 +201,22 @@ export function deligneLusztigExpression(
   parameter: EvenOrthogonalRegularCycleParameter,
   maximumTerms?: number,
 ): ConstrainedDeligneLusztigExpression<EvenOrthogonalRegularCycleParameter>;
+
+/**
+ * Compute the signed Green sum for a marked even SO Jordan family at odd q.
+ * The zero-based word specifies a torus in the supplied split or nonsplit
+ * vector datum. Use the parameter of a semisimple or all-class catalog record.
+ * The SO orientation couples reciprocal phases to the connected ±1 labels.
+ * An empty sum records a torus miss under the returned class conditions.
+ * @throws RangeError for incompatible labels, rank, Frobenius or trace parameters,
+ * or more than maximumTerms distinct points (default 100,000).
+ */
+export function deligneLusztigExpression(
+  input: RootDatum | RootDatumCoset,
+  word: readonly number[],
+  parameter: EvenOrthogonalJordanParameter,
+  maximumTerms?: number,
+): ConstrainedDeligneLusztigExpression<EvenOrthogonalJordanParameter>;
 
 /**
  * Construct a symbolic formula for an odd SO Jordan family. The signed torus

@@ -1,3 +1,4 @@
+import type { EvenOrthogonalJordanParameter } from '../../catalogs/EvenOrthogonalJordanTypes.js';
 import { freezeMatrix, integerInverse, multiply } from '../../../../algebra/Matrix.js';
 import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
@@ -61,6 +62,7 @@ type CycleParameter =
   | SymplecticRegularCycleParameter
   | SymplecticSemisimpleCycleParameter
   | EvenOrthogonalRegularCycleParameter
+  | EvenOrthogonalJordanParameter
   | OddOrthogonalRegularCycleParameter
   | OddOrthogonalJordanParameter;
 
@@ -152,7 +154,7 @@ export function nonSelfDualCycleConditions(
  * Assemble ordered torus coordinates, exact terms and immutable domains in the
  * original lattice. Chart names are fresh relative to every class variable;
  * GSp appends its multiplier character and determinant mu^n. The supplied
- * matcher supplies torus, GL/U and symplectic centralizer-block coefficients.
+ * matcher supplies torus, GL/U, symplectic and orthogonal Green coefficients.
  */
 export function cycleExpressionData<P extends CycleParameter>(
   context: SignedCycleContext,

@@ -1,3 +1,5 @@
+import type { EvenOrthogonalJordanParameter } from '../../catalogs/EvenOrthogonalJordanTypes.js';
+import { evenOrthogonalJordanData } from './OrthogonalJordanCycles.js';
 import { equalMatrices, identity, multiply } from '../../../../algebra/Matrix.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
@@ -97,10 +99,17 @@ export function evenOrthogonalComponents(
 export function evenOrthogonalExpressionData(
   input: RootDatum | RootDatumCoset,
   word: readonly number[],
-  parameter: EvenOrthogonalRegularCycleParameter,
+  parameter: EvenOrthogonalRegularCycleParameter | EvenOrthogonalJordanParameter,
   maximumTerms: number,
-): ConstrainedExpressionData<EvenOrthogonalRegularCycleParameter> {
+): ConstrainedExpressionData<EvenOrthogonalRegularCycleParameter | EvenOrthogonalJordanParameter> {
   const domain = evenOrthogonalDomain(input);
+  if (parameter.stratum === 'semisimple-cycles') {
+    return evenOrthogonalJordanData(
+      { ...domain, torus: subspets(input, [], word) },
+      parameter,
+      maximumTerms,
+    );
+  }
   const cycles = regularOrthogonalCycles(parameter);
   const { plusOne, minusOne, orientation } = parameter;
   const components = evenOrthogonalComponents(domain.form, cycles, parameter);

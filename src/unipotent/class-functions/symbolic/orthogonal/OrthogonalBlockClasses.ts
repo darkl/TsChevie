@@ -15,12 +15,46 @@ import { orthogonalClassPermutation } from '../../../type-d/OrthogonalClassActio
 import { typeDFamilyData } from '../../../type-d/TypeDData.js';
 import { typeDSpringerData } from '../../../type-d/TypeDSpringer.js';
 import type {
+  SignedJordanCycle,
   OddOrthogonalJordanParameter,
   OddOrthogonalMinusBlock,
   OddOrthogonalPlusBlock,
 } from '../ConstrainedExpressionTypes.js';
 
+import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
+import type { DecoratedTraceOrbit } from '../../catalogs/TraceOrbits.js';
+
 type WittForm = OddOrthogonalMinusBlock['form'];
+
+/**
+ * A GL pair is hyperbolic. Every copy of a unitary orbit reverses the
+ * Witt sign, regardless of the trace degree. In odd dimension this same
+ * product determines the discriminant of the remaining odd space.
+ */
+export function orthogonalWittSign(
+  primary: readonly (DecoratedTraceOrbit | SignedJordanCycle)[],
+  ...blocks: readonly (OrthogonalBlockChoice | undefined)[]
+): 1 | -1 {
+  let parity = 0;
+  for (const block of blocks) {
+    if (block?.form === 'nonsplit') {
+      parity++;
+    }
+  }
+  for (const p of primary) {
+    if (p.sign === -1) {
+      if ('multiplicity' in p) {
+        parity += p.multiplicity;
+      } else {
+        parity += primaryBlockSize(p);
+      }
+    }
+  }
+  if (parity % 2 === 0) {
+    return 1;
+  }
+  return -1;
+}
 
 /** A full isometry orbit of rational unipotent classes in one connected SO factor. */
 export interface OrthogonalBlockOrbit {

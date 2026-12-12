@@ -1,3 +1,4 @@
+import type { EvenOrthogonalJordanParameter } from '../catalogs/EvenOrthogonalJordanTypes.js';
 import type { Matrix } from '../../../algebra/Matrix.js';
 import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
@@ -317,6 +318,7 @@ export type SymplecticRankTwoParameter =
 export type ConstrainedParameter =
   | SymplecticExpressionParameter
   | EvenOrthogonalRegularCycleParameter
+  | EvenOrthogonalJordanParameter
   | OddOrthogonalRegularCycleParameter
   | OddOrthogonalJordanParameter;
 

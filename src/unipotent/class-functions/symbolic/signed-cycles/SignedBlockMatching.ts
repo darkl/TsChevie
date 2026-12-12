@@ -1,7 +1,8 @@
-import { ONE, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
+import { ONE, ZERO, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import { symbolicPointKey } from '../SymbolicElementArithmetic.js';
 import type { SymbolicElement } from '../SymbolicElementTypes.js';
-import type { TorusSignedCycle } from './SignedCycleMatching.js';
+import type { SignedEigenvalueCycle } from '../ConstrainedExpressionTypes.js';
+import { reciprocalPhaseIsOdd, type TorusSignedCycle } from './SignedCycleMatching.js';
 import type { SignedCycleMatch } from './SignedCycleData.js';
 
 /** A torus cycle measured in the return field of one rational centralizer block. */
@@ -10,33 +11,94 @@ export interface RelativeSignedCycle {
   readonly sign: 1 | -1;
 }
 
+/** The two component transports of an even orthogonal space before imposing determinant one. */
+export interface OrientedGreenValues {
+  readonly direct: LaurentPolynomial;
+  readonly reversed: LaurentPolynomial;
+}
+
 /** Family-specific capacities, phases and Green operation for the common point matcher. */
 export interface SignedMatchingBlock {
+  /** GL/U trace orbit whose Frobenius phases contribute to the orientation. */
+  readonly primary?: SignedEigenvalueCycle;
   readonly capacity: number;
   readonly phases: readonly SymbolicElement[];
   relativeCycle(torus: TorusSignedCycle): RelativeSignedCycle | undefined;
   /** The product of cycle signs must match the rational form of an even orthogonal block. */
   readonly requiredSign?: 1 | -1;
-  greenValue(cycles: readonly RelativeSignedCycle[]): LaurentPolynomial;
+  greenValue(cycles: readonly RelativeSignedCycle[]): LaurentPolynomial | OrientedGreenValues;
+}
+
+/**
+ * Multiply Green factors in the group ring of determinant signs.
+ * Two even spaces give AC+BD and AD+BC for pairs (A,B) and (C,D).
+ * Even SO selects one coefficient. In odd SO the +1 line compensates
+ * either determinant and the two contributions are added.
+ */
+function greenProducts(
+  blocks: readonly SignedMatchingBlock[],
+  cycles: readonly (readonly RelativeSignedCycle[])[],
+): OrientedGreenValues {
+  let direct = ONE;
+  let reversed = ZERO;
+  for (const [index, block] of blocks.entries()) {
+    const green = block.greenValue(cycles[index]);
+    if ('reversed' in green) {
+      const even = direct.mul(green.direct).add(reversed.mul(green.reversed));
+      reversed = direct.mul(green.reversed).add(reversed.mul(green.direct));
+      direct = even;
+    } else {
+      direct = direct.mul(green);
+      reversed = reversed.mul(green);
+    }
+  }
+  return { direct, reversed };
 }
 
 /**
  * Allocate actual torus cycles to rational centralizer blocks without labeling
  * repeated eigenvalues. Each distinct point is emitted once; its coefficient
- * is the product of the blocks' Green values. The budget counts output points.
+ * combines all allowed component transports. The budget counts output points.
  */
 export function signedBlockMatches(
   blocks: readonly SignedMatchingBlock[],
   target: readonly TorusSignedCycle[],
   maximumTerms: number,
+  orientation?: 'even' | 'odd' | 'unique',
 ): readonly SignedCycleMatch[] {
+  const oriented = orientation !== undefined;
+  const fixedSpace = blocks.some((block) => block.requiredSign !== undefined);
+  const reverse =
+    oriented && target.reduce((odd, cycle) => odd !== cycle.oddFrame, orientation === 'odd');
+
+  // With only even positive torus cycles each unitary trace orbit must
+  // return an even number of times. Its parity is then independent of
+  // phases and allocations. Reject the other fork before enumerating it.
+  if (oriented && !fixedSpace && target.every((c) => c.sign === 1 && c.length % 2 === 0)) {
+    let odd = reverse;
+    for (const block of blocks) {
+      if (block.primary?.sign === -1) {
+        if (block.capacity % 2 !== 0) {
+          return Object.freeze([]);
+        }
+        odd = odd !== reciprocalPhaseIsOdd(block.primary, 0, block.capacity);
+      }
+    }
+    if (odd) {
+      return Object.freeze([]);
+    }
+  }
+
   const remaining = blocks.map((block) => block.capacity);
   const cycles = blocks.map((): RelativeSignedCycle[] => []);
   const point: SymbolicElement[] = [];
   const result = new Map<string, SignedCycleMatch>();
-  const coefficients = new Map<string, LaurentPolynomial>();
-  const visit = (position: number): void => {
+  const coefficients = new Map<string, OrientedGreenValues>();
+  const visit = (position: number, odd: boolean): void => {
     if (position === target.length) {
+      if (oriented && !fixedSpace && odd) {
+        return;
+      }
       if (remaining.some((value) => value !== 0)) {
         return;
       }
@@ -60,13 +122,18 @@ export function signedBlockMatches(
       const cycleKey = JSON.stringify(
         cycles.map((parts) => parts.map((part) => `${part.length}:${part.sign}`).sort()),
       );
-      let coefficient = coefficients.get(cycleKey);
-      if (coefficient === undefined) {
-        coefficient = ONE;
-        for (const [index, block] of blocks.entries()) {
-          coefficient = coefficient.mul(block.greenValue(cycles[index]));
-        }
-        coefficients.set(cycleKey, coefficient);
+      // Cache both signs. Two phases of the same allocation can require
+      // opposite transports even though their Green row partitions agree.
+      let products = coefficients.get(cycleKey);
+      if (products === undefined) {
+        products = greenProducts(blocks, cycles);
+        coefficients.set(cycleKey, products);
+      }
+      let coefficient = products.direct;
+      if (!oriented) {
+        coefficient = coefficient.add(products.reversed);
+      } else if (odd) {
+        coefficient = products.reversed;
       }
       result.set(key, Object.freeze({ point: Object.freeze([...point]), coefficient }));
       return;
@@ -79,14 +146,18 @@ export function signedBlockMatches(
       }
       remaining[index] -= relative.length;
       cycles[index].push(relative);
-      for (const value of block.phases) {
+      for (const [variant, value] of block.phases.entries()) {
+        let next = odd;
+        if (oriented && block.primary !== undefined) {
+          next = odd !== reciprocalPhaseIsOdd(block.primary, variant, relative.length);
+        }
         point[position] = value;
-        visit(position + 1);
+        visit(position + 1, next);
       }
       cycles[index].pop();
       remaining[index] += relative.length;
     }
   };
-  visit(0);
+  visit(0, reverse);
   return Object.freeze([...result.values()]);
 }

@@ -1,6 +1,12 @@
 import { ONE, type LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
 import { linearCentralizerOrder } from '../GeneralLinearClasses.js';
-import type { SignedJordanCycle } from '../symbolic/ConstrainedExpressionTypes.js';
+import { orthogonalFieldSize } from './RegularOrthogonalClasses.js';
+import type { RationalLaurentPolynomial } from '../../../algebra/RationalLaurentPolynomial.js';
+import type {
+  ConstrainedDeligneLusztigExpression,
+  ConstrainedParameter,
+  SignedJordanCycle,
+} from '../symbolic/ConstrainedExpressionTypes.js';
 import { symbolicConstant } from '../symbolic/SymbolicElements.js';
 import {
   orthogonalBlockChoices,
@@ -59,30 +65,22 @@ export function* orthogonalJordanBlocks<Positive extends OrthogonalBlockChoice |
   }
 }
 
-/**
- * A GL pair is hyperbolic. Every copy of a unitary orbit reverses the
- * Witt sign, regardless of the trace degree. In odd dimension this same
- * product determines the discriminant of the remaining odd space.
- */
-export function orthogonalWittSign(
-  primary: readonly DecoratedTraceOrbit[],
-  ...blocks: readonly (OrthogonalBlockChoice | undefined)[]
-): 1 | -1 {
-  let parity = 0;
-  for (const block of blocks) {
-    if (block?.form === 'nonsplit') {
-      parity++;
-    }
-  }
-  for (const p of primary) {
-    if (p.sign === -1) {
-      parity += primaryBlockSize(p);
-    }
-  }
-  if (parity % 2 === 0) {
-    return 1;
-  }
-  return -1;
+/** Keep field availability independent of the torus, the marking and any theta cancellation. */
+export function withOrthogonalClass<
+  Parameter extends ConstrainedParameter,
+  Info extends {
+    readonly classMultiplicity: RationalLaurentPolynomial;
+    readonly parameter: Parameter;
+  },
+>(formula: ConstrainedDeligneLusztigExpression<Parameter>, classInfo: Info) {
+  return Object.freeze({
+    ...formula,
+    classInfo,
+    classExists(fieldSize: number | bigint): boolean {
+      const q = orthogonalFieldSize(fieldSize);
+      return classInfo.classMultiplicity.evaluate(q).toBigInt() > 0n;
+    },
+  });
 }
 
 function orderOfElement(

@@ -8,7 +8,7 @@ import type {
 } from '../ConstrainedExpressionTypes.js';
 import type { SignedCycleContext } from '../signed-cycles/SignedCycleData.js';
 import { signedCycleFrame } from '../signed-cycles/SignedCycleFrame.js';
-import { oddOrthogonalJordanData } from './OddOrthogonalJordanCycles.js';
+import { oddOrthogonalJordanData } from './OrthogonalJordanCycles.js';
 import { regularOrthogonalCycles, regularOrthogonalData } from './RegularOrthogonalCycles.js';
 
 /** Certify the natural SO_(2n+1) lattice before building a torus or a class catalog. */

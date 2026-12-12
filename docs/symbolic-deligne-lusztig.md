@@ -55,11 +55,11 @@ shows direct lookup when you already know both eigenspaces.
 
 Keep the three kinds of data separate.
 
-| What you have                                                                                 | How to use it                                                                                                                                                          |
-| --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Connected label from [`rationalClassNames`](unipotent-data.md#class-and-springer-conventions) | Match the eigenspace, Witt form and label. The same label can occur in several families.                                                                               |
-| Catalog entry                                                                                 | Use `entry.name` as a family key within the catalog. Save `entry.profile` for `catalog.classInfo(profile)` or an odd SO Jordan catalog's `expression` method.          |
-| Evaluator input                                                                               | For Sp/GSp, odd SO and regular even SO, use `deligneLusztigExpression(G, word, entry.parameter)` with the original group or coset to preserve the frame and Frobenius. |
+| What you have                                                                                 | How to use it                                                                                                                                                   |
+| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Connected label from [`rationalClassNames`](unipotent-data.md#class-and-springer-conventions) | Match the eigenspace, Witt form and label. The same label can occur in several families.                                                                        |
+| Catalog entry                                                                                 | Use `entry.name` as a family key within the catalog. Save `entry.profile` for `catalog.classInfo(profile)` or either SO Jordan catalog's `expression` method.   |
+| Evaluator input                                                                               | For Sp/GSp and both SO catalogs, use `deligneLusztigExpression(G, word, entry.parameter)` with the original group or coset to preserve the frame and Frobenius. |
 
 A family's `classMultiplicity` counts individual classes at a compatible q.
 [Class existence, an empty intersection and character cancellation](#existence-and-vanishing-in-so₅)
@@ -213,8 +213,10 @@ and fusion rules follow [Fulman and Guralnick, §5.1](https://arxiv.org/pdf/1209
 
 For either vector form at odd q, select `{ scope: 'semisimple' }` to include
 repeated eigenvalues or `{ scope: 'all' }` to include every unipotent part.
-Use these scopes for class counts, labels and centralizer orders. For
-symbolic torus matching, use the [regular catalog](#regular-even-orthogonal-class-families).
+Call `catalog.expression(word, profile)` to compute a Green sum and keep
+the class record alongside it. If you already have a record, pass
+`entry.parameter` to `deligneLusztigExpression(G, word, entry.parameter)`
+with the original group or coset.
 
 In split SO₈ take two hyperbolic four-spaces with eigenvalues +1 and −1.
 On each space the partition (2,2) has two connected SO₄ labels. An element
@@ -235,15 +237,32 @@ console.log(info.profile.orientation);
 for (const pair of info.connectedLabels) {
   console.log(pair.plusOne, pair.minusOne);
 }
-console.log(catalog.classCount(3).toString());
+const formula = catalog.expression([1, 3], info.profile);
+console.log(formula.terms.length, formula.classExists(3));
+console.log(formula.specialize({ fieldSize: 3, eigenvalues: {} }).value.toString());
 ```
 
 ```text
 odd
 11,2 2,11
 2,11 11,2
-250
+2 true
+-32
 ```
+
+The word `[1, 3]` gives two positive two-cycles. At each of the two
+points (1, −1) and (−1, 1), opposite orientations give the coefficient
+`(1+q)(1−q) + (1−q)(1+q) = 2(1−q²)`. Reversing both labels preserves
+the result. Reversing just one gives `(1+q)² + (1−q)² = 2(1+q²)`.
+The other fork word `[0, 3]` interchanges these coefficients. At q = 3
+the character `[1, 0]` cancels the two terms in either case.
+
+For SO₈⁻, keep the split +1 block and take `minusOne: { rank: 2, form:
+'nonsplit' }` with identity unipotence. Word `[3]` gives one point
+(−1, −1, 1) with coefficient `2(1+q²)`. Word `[1, 2, 3]` misses this
+class, so its terms are empty even though `classExists(3)` is true.
+Choosing two split blocks here contradicts the ambient Witt form and
+raises a `RangeError`.
 
 - Use one `{ degree, sign, partition }` in `primary` per distinct trace
   orbit away from ±2. Each copy of a negative cycle reverses the Witt sign,
@@ -591,16 +610,17 @@ from the committed Chevie.jl fixtures through the catalog's symbolic parameters.
 
 ## Choose the class parameters
 
-| Workflow                                                   | Parameter                                | Guide section                                                   |
-| ---------------------------------------------------------- | ---------------------------------------- | --------------------------------------------------------------- |
-| Split GLₙ, arbitrary Jordan types                          | Array of named primary factors           | [GL primary parameters](#gl-primary-parameters)                 |
-| Split Sp₂ₙ/GSp₂ₙ, regular semisimple classes               | `stratum:'regular-cycles'`               | [Signed cycles](#regular-symplectic-signed-cycles)              |
-| Split Sp₂ₙ/GSp₂ₙ, repeated non-self-dual eigenvalue orbits | `stratum:'semisimple-cycles'`            | [Repeated cycles](#repeated-non-self-dual-symplectic-cycles)    |
-| Split Sp₂ₙ/GSp₂ₙ, self-dual symplectic blocks              | `stratum:'semisimple-cycles'`            | [Symplectic blocks](#self-dual-symplectic-blocks)               |
-| Split SO(2n+1), regular semisimple                         | `entry.parameter`                        | [Odd SO planes](#regular-odd-orthogonal-class-families)         |
-| Split SO(2n+1), semisimple or mixed                        | `entry.profile` for `catalog.expression` | [Jordan profiles](#odd-orthogonal-jordan-families)              |
-| Split and nonsplit SO(2n), regular semisimple              | `entry.parameter`                        | [Even SO orientations](#regular-even-orthogonal-class-families) |
-| Sp₄/GSp₄, repeated eigenvalues and mixed classes           | Named rank-two stratum                   | [Rank-two charts](symbolic-symplectic.md)                       |
+| Workflow                                                   | Parameter                                | Guide section                                                        |
+| ---------------------------------------------------------- | ---------------------------------------- | -------------------------------------------------------------------- |
+| Split GLₙ, arbitrary Jordan types                          | Array of named primary factors           | [GL primary parameters](#gl-primary-parameters)                      |
+| Split Sp₂ₙ/GSp₂ₙ, regular semisimple classes               | `stratum:'regular-cycles'`               | [Signed cycles](#regular-symplectic-signed-cycles)                   |
+| Split Sp₂ₙ/GSp₂ₙ, repeated non-self-dual eigenvalue orbits | `stratum:'semisimple-cycles'`            | [Repeated cycles](#repeated-non-self-dual-symplectic-cycles)         |
+| Split Sp₂ₙ/GSp₂ₙ, self-dual symplectic blocks              | `stratum:'semisimple-cycles'`            | [Symplectic blocks](#self-dual-symplectic-blocks)                    |
+| Split SO(2n+1), regular semisimple                         | `entry.parameter`                        | [Odd SO planes](#regular-odd-orthogonal-class-families)              |
+| Split SO(2n+1), semisimple or mixed                        | `entry.profile` for `catalog.expression` | [Jordan profiles](#odd-orthogonal-jordan-families)                   |
+| Split and nonsplit SO(2n), regular semisimple              | `entry.parameter`                        | [Even SO orientations](#regular-even-orthogonal-class-families)      |
+| Split and nonsplit SO(2n), semisimple or mixed             | `entry.profile` for `catalog.expression` | [Jordan profiles and orientations](#even-orthogonal-jordan-families) |
+| Sp₄/GSp₄, repeated eigenvalues and mixed classes           | Named rank-two stratum                   | [Rank-two charts](symbolic-symplectic.md)                            |
 
 The [coverage inventory](coverage.md) records supported lattices, Frobenius
 actions and remaining certification gaps. The following sections explain the

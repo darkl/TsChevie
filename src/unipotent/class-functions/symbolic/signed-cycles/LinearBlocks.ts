@@ -167,6 +167,7 @@ export function linearMatchingBlock(
   mu: SymbolicElement,
 ): SignedMatchingBlock {
   return Object.freeze({
+    primary: block,
     capacity: block.multiplicity,
     phases: reciprocalCyclePhases(block, mu),
     relativeCycle(torus: TorusSignedCycle): RelativeSignedCycle | undefined {

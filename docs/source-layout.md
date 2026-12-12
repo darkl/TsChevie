@@ -265,10 +265,13 @@ it also certifies the primitive multiplier.
 `signed-cycles/SignedCycleMatching.ts` recovers the signed permutation from
 the torus action and matches compatible cycle types directly.
 `orthogonal/OddOrthogonalCycles.ts` handles the optional −1 plane in the
-regular case. `OddOrthogonalJordanCycles.ts` matches general primary blocks.
-`OrthogonalBlockClasses.ts` identifies native SO labels and their full
-component orbits. `OrthogonalBlockGreen.ts` sums the two transports on a
-nonempty −1 space after checking the Witt form.
+regular case. `OrthogonalJordanCycles.ts` matches Jordan profiles for
+both SO catalogs. `OrthogonalBlockClasses.ts` identifies native SO labels
+and their component orbits. `EvenOrthogonalJordanLabels.ts` normalizes
+the joint SO orientation for catalog and direct inputs.
+`OrthogonalBlockGreen.ts` keeps the two determinant transports separate.
+`SignedBlockMatching.ts` combines them with the parity of the marked
+torus phases before assigning a coefficient to each distinct point.
 
 `SymplecticRegularCycles.ts`
 validates arbitrary-rank class fields and intermediate norms, exposes one θ coordinate
@@ -376,9 +379,8 @@ validation, matching and specialization by responsibility.
   form and the SO orientation over each full orthogonal family.
 - `OrthogonalJordanData.ts` distributes rank across the ±1 spaces and the
   signed primaries, tracks Witt signs and defers centralizer orders until
-  requested. `EvenOrthogonalJordanCatalog.ts` keeps the joint label tuples
-  under simultaneous reversal. `OddOrthogonalJordanCatalog.ts` pairs its
-  canonical profile with a torus word in the original frame for `expression`.
+  requested. `EvenOrthogonalJordanCatalog.ts` and `OddOrthogonalJordanCatalog.ts`
+  pair a canonical profile with a torus word in the caller's frame.
   Field existence depends on the profile multiplicity in both catalogs.
 - `SymplecticSelfDualProfiles.ts` normalizes each tuple of self-dual labels
   under the common similitude action from `symbolic/symplectic/SymplecticBlockClasses.ts`.

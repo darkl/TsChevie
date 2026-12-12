@@ -2,6 +2,7 @@ import type { LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
 import type { RationalLaurentPolynomial } from '../../../algebra/RationalLaurentPolynomial.js';
 import type {
   EvenOrthogonalLabel,
+  ConstrainedDeligneLusztigExpression,
   OrthogonalPlane,
   SignedJordanCycle,
 } from '../symbolic/ConstrainedExpressionTypes.js';
@@ -82,7 +83,7 @@ export interface EvenOrthogonalJordanInfo {
   readonly classMultiplicity: RationalLaurentPolynomial;
   /** Field characteristic and trace availability requirements. */
   readonly conditions: readonly EvenOrthogonalClassExistenceCondition[];
-  /** Marked eigenvalues, with Jordan partitions and a canonical SO orientation. */
+  /** Marked Jordan data and canonical SO orientation for deligneLusztigExpression. */
   readonly parameter: EvenOrthogonalJordanParameter;
   /** Additive trace keys parallel to parameter.cycles. */
   readonly traceOrbits: readonly TraceOrbitKey[];
@@ -94,6 +95,19 @@ export interface EvenOrthogonalJordanInfo {
   readonly componentStabilizerOrder: 1n | 2n;
   /** Order of the full centralizer of the element su on rational points. */
   readonly centralizerOrderPolynomial: LaurentPolynomial;
+}
+
+/** A symbolic Green sum with the rational SO label used to select its component transports. */
+export interface EvenOrthogonalJordanExpression
+  extends ConstrainedDeligneLusztigExpression<EvenOrthogonalJordanParameter> {
+  /** Catalog record with its native label tuples and exact trace-pool multiplicities. */
+  readonly classInfo: EvenOrthogonalJordanInfo;
+  /**
+   * True if at least one class of this family exists at the given field size,
+   * including when the chosen torus misses it or theta cancels the sum.
+   * @throws RangeError unless fieldSize is an odd prime power.
+   */
+  classExists(fieldSize: number | bigint): boolean;
 }
 
 /** One realizable SO family with formal eigenvalues at the specified field size. */

@@ -136,12 +136,16 @@ count polynomials through rank eight, rational centralizers in both forms
 of SO₄(3) and SO₆(3), and a reordered D₄ frame as checks.
 
 The [Jordan catalog](symbolic-deligne-lusztig.md#even-orthogonal-jordan-families)
-adds semisimple and all-class scopes for counting and lookup. It records
+adds semisimple and all-class scopes for counting, lookup and symbolic torus matching. It records
 the two Witt forms on occupied ±1 spaces, joint connected labels, SO
 orientations, multiplicities and full centralizer orders. Exact tests check
 both count polynomials through rank six, the four SO₈ fixed-space sign
 strata and the class equations in ranks two through four at q = 3 and 5.
-Symbolic torus matching for the new Jordan scopes remains open.
+In both Witt forms the formulas recover all ordinary Green rows on
+unipotent classes of SO₄ and SO₈ and the regular formulas on every SO₆
+torus. The split SO₈(3) tests compare both orientations on the two positive
+two-cycle embeddings with the finite-field evaluator. Nonsplit fixtures
+check the exchanged SO₄ factors and distinct rational labels.
 
 [`oddOrthogonalClassTypes`](symbolic-deligne-lusztig.md#odd-orthogonal-jordan-families)
 covers split SO(2n+1) in odd characteristic on the integral vector lattice,

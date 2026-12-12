@@ -10,13 +10,14 @@ import { oddOrthogonalDomain } from '../symbolic/orthogonal/OddOrthogonalCycles.
 import {
   orthogonalBlockChoices,
   orthogonalParameters,
+  orthogonalWittSign,
   orthogonalSelections,
   type OrthogonalBlockChoice,
 } from '../symbolic/orthogonal/OrthogonalBlockClasses.js';
 import {
   orthogonalJordanBlocks,
   orthogonalJordanRecord,
-  orthogonalWittSign,
+  withOrthogonalClass,
 } from './OrthogonalJordanData.js';
 import { realizableProfiles, totalMultiplicity } from './PrimaryCounting.js';
 import { normalizedPrimary, primaryRank } from './PrimaryProfiles.js';
@@ -168,14 +169,7 @@ export class OddOrthogonalJordanCatalog {
       classInfo.parameter,
       maximumTerms,
     );
-    return Object.freeze({
-      ...formula,
-      classInfo,
-      classExists(fieldSize: number | bigint): boolean {
-        const q = orthogonalFieldSize(fieldSize);
-        return classInfo.classMultiplicity.evaluate(q).toBigInt() > 0n;
-      },
-    });
+    return withOrthogonalClass(formula, classInfo);
   }
 
   /** A fresh lazy iterator over the symbolic families, before small-field restrictions. */

@@ -113,6 +113,31 @@ export function reciprocalCyclePhases(
   return Object.freeze(values);
 }
 
+/**
+ * Variant 2i+b starts at F^i(x), inverted when b=1. A torus cycle
+ * covering k copies of a negative orbit inverts every second copy,
+ * then i further entries when k is odd. An inverted seed toggles all
+ * d*k positions. Only the parity of these counts enters W(D).
+ */
+export function reciprocalPhaseIsOdd(
+  cycle: SignedEigenvalueCycle,
+  variant: number,
+  copies: number,
+): boolean {
+  const oddLength = cycle.length % 2 !== 0;
+  const oddCopies = copies % 2 !== 0;
+  let odd = oddLength && oddCopies && variant % 2 !== 0;
+  if (cycle.sign === -1) {
+    if (oddLength && Math.floor(copies / 2) % 2 !== 0) {
+      odd = !odd;
+    }
+    if (oddCopies && Math.floor(variant / 2) % 2 !== 0) {
+      odd = !odd;
+    }
+  }
+  return odd;
+}
+
 function signature(cycles: readonly { readonly length: number; readonly sign: 1 | -1 }[]): string {
   return cycles
     .map((cycle) => `${cycle.sign}:${cycle.length}`)
@@ -177,16 +202,7 @@ export function regularSignedCycleMatches(
       }
       used.add(index);
       for (const [variant, value] of variants[index].entries()) {
-        // Variant 2k+b starts at F^k(x), inverted if b=1. A negative
-        // return wraps k entries across F^d(x)=1/x. Inverting the
-        // starting value changes all d entries, independently of k.
-        let next = odd;
-        if (cycle.sign === -1 && Math.floor(variant / 2) % 2 !== 0) {
-          next = !next;
-        }
-        if (variant % 2 !== 0 && cycle.length % 2 !== 0) {
-          next = !next;
-        }
+        const next = odd !== reciprocalPhaseIsOdd(cycle, variant, 1);
         point[position] = value;
         visit(position + 1, next);
       }

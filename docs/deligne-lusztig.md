@@ -48,9 +48,9 @@ console.log(split.scalarProduct(elliptic), elliptic.scalarProduct(elliptic));
 The [symbolic guide](symbolic-deligne-lusztig.md#from-a-class-label-to-a-formula)
 takes a class label and torus word to a formula in q and formal θ(t).
 Choose a [class catalog](symbolic-deligne-lusztig.md#supplied-classes-and-class-catalogs)
-for split Sp/GSp, split odd SO or regular semisimple classes in either
-even SO vector form. For [even SO Jordan families](symbolic-deligne-lusztig.md#even-orthogonal-jordan-families),
-the catalog supplies class counts, labels and centralizer orders.
+for split Sp/GSp, split odd SO or either even SO vector form. The
+[even SO Jordan example](symbolic-deligne-lusztig.md#even-orthogonal-jordan-families)
+shows how the two fixed-space orientations determine each Green coefficient.
 Both SO catalogs use odd characteristic. You can also
 [supply named eigenvalues](symbolic-deligne-lusztig.md#choose-the-class-parameters),
 including arbitrary Jordan types in split GLₙ.

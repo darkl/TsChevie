@@ -21,6 +21,10 @@ export const so4CharacterNames: readonly string[] = Object.freeze(
 // Native Weyl classes are 1,s1,s0,s0*s1. Their character axes are sign,
 // the two periodic constituents (positive on s1 and s0), and trivial.
 const classAxis = Object.freeze([0, 2, 3, 1]);
+
+/** The pure coordinate swap is (identity, reflection) on the native pair of A1 axes. */
+export const so4PositiveSwapRow =
+  classAxis[so4RootTuples.findIndex(([a, b]) => a === 0 && b === 1)];
 export const so4CharacterAxis: readonly number[] = Object.freeze([2, 0, 1, 3]);
 const springerCache = new Map<boolean, ClassicalSpringerData>();
 const valueCache = new WeakMap<ClassicalSpringerData, ClassicalFamilyData>();
