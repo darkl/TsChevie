@@ -181,15 +181,26 @@ character has exponents (2,−1) on (λ,μ) and gives the same value. Supplying 
 constant marks through `deligneLusztigExpression(G, word, parameter)` also gives
 one formal term with coefficient two, without choosing q.
 
-`formula.parameter` is a `ProjectiveSymplecticParameter`. A regular catalog
-record supplies default marks through `catalog.classInfo(profile).parameter`;
-pass them to the global constructor or replace its eigenvalue elements explicitly. It contains primitive
-signed cycles, the common multiplier, characteristic branch, multiplier square
-class and scalar order. The result retains `classInfo`, `scalarCondition` and
-`classExists(q)` separately from its terms. `conditions` exposes regularity and
-characteristic guards; `torusConditions` records the coupled qF equations on
-original-X chart placeholders. `torusCharacterPresentation(formula)` presents
-that exact lattice by qF−I, including nonsplit signed cycles.
+There are two constructor routes:
+
+| Input                         | Constructor                                               | Marks                                                           |
+| ----------------------------- | --------------------------------------------------------- | --------------------------------------------------------------- |
+| A catalog profile             | `catalog.expression(word, profile)`                       | Default names such as μ and x₁, x₂, …                           |
+| An explicit regular parameter | `deligneLusztigExpression(groupOrCoset, word, parameter)` | The supplied symbolic variables, constants and norm constraints |
+
+`formula.parameter` retains the actual `ProjectiveSymplecticParameter` used
+for the formula: primitive signed cycles, multiplier, characteristic branch,
+multiplier square class and scalar order. A catalog record supplies default
+marks through `catalog.classInfo(profile).parameter`. Replace its cycle
+elements or multiplier to select explicit marks for the global constructor.
+`formula.classInfo` describes the normalized q-free family; its own parameter
+uses the catalog defaults. Inspect `formula.parameter` for the supplied marks.
+
+The result retains `scalarCondition` and `classExists(q)` separately from its
+terms. `conditions` exposes regularity and characteristic guards;
+`torusConditions` records the coupled qF equations on original-X chart
+placeholders. `torusCharacterPresentation(formula)` presents that exact lattice
+by qF−I, including nonsplit signed cycles.
 
 The provider reuses the regular GSp signed-cycle matcher, reconstructs the full
 half-spectrum with the inverse Frobenius along each torus edge, and projects

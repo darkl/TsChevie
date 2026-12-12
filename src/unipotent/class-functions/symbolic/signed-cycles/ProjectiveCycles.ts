@@ -6,7 +6,6 @@ import {
   multiply,
   type Matrix,
 } from '../../../../algebra/Matrix.js';
-import { lcm, safeNumber } from '../../../../algebra/Rational.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import { subspets } from '../../../../rootdata/RootDatumSubcoset.js';
@@ -42,7 +41,7 @@ import {
   immutableElement,
   elementRecord,
 } from '../SymbolicElementArithmetic.js';
-import { symbolicConstant, symbolicElement, symbolicFrobenius } from '../SymbolicElements.js';
+import { symbolicConstant, symbolicFrobenius } from '../SymbolicElements.js';
 import { symbolicMatrixImage } from '../WeylExpressionOrbit.js';
 import type { ConstrainedExpressionData } from '../ConstrainedExpressionTypes.js';
 import type {
@@ -50,7 +49,7 @@ import type {
   EigenvalueExpression,
 } from '../ExpressionTypes.js';
 import type { SymbolicClassCondition, SymbolicElement } from '../SymbolicElementTypes.js';
-import { projectiveTorusAction } from './ProjectiveTorusLattice.js';
+import { projectiveTorusAction, projectiveTorusChart } from './ProjectiveTorusLattice.js';
 import { typeATorusCycles } from './SignedCycleMatching.js';
 import {
   normalizedTypeAPrimary,
@@ -173,46 +172,18 @@ function projectiveData<P extends ProjectiveParameter>(
       return { point, coefficient: term.coefficient };
     }),
   );
-  let degree = 1n;
-  for (const cycle of cycles) {
-    let period = cycle.length;
-    if (cycle.sign === -1) {
-      period *= 2;
-    }
-    degree = lcm(degree, BigInt(period));
-  }
-  const names = new Set(elements.flatMap((element) => element.variables.map((v) => v.name)));
-  const coordinates = Object.freeze(
-    Array.from({ length: group.rank }, (_, i) => {
-      let name = 'z' + (i + 1);
-      while (names.has(name)) {
-        name = '_' + name;
-      }
-      return symbolicElement(name, { fieldDegree: safeNumber(degree) });
-    }),
-  );
-  const image = symbolicMatrixImage(
-    torus.F,
-    coordinates.map((c) => symbolicFrobenius(c)),
-  );
-  const torusConditions = Object.freeze(
-    image.map((value, i) =>
-      Object.freeze({
-        kind: 'equal' as const,
-        left: value.expression,
-        right: coordinates[i].expression,
-      }),
-    ),
-  );
+
+  const chart = projectiveTorusChart(torus, elements, cycles);
   let count: ReturnType<typeof projectiveClassMultiplicity> | undefined;
+
   return Object.freeze({
     group,
     coset,
     torus,
     weightFrame: weights,
     coordinateWeights: freezeMatrix(identityMatrix(group.rank)),
-    coordinates,
-    torusConditions,
+    coordinates: chart.coordinates,
+    torusConditions: chart.torusConditions,
     parameter,
     elements,
     conditions,

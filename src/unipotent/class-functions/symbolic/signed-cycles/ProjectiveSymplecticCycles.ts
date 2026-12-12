@@ -1,3 +1,4 @@
+import { projectiveTorusChart } from './ProjectiveTorusLattice.js';
 import {
   equalMatrices,
   freezeMatrix,
@@ -5,7 +6,6 @@ import {
   integerInverse,
   multiply,
 } from '../../../../algebra/Matrix.js';
-import { lcm, safeNumber } from '../../../../algebra/Rational.js';
 import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
 import { subspets } from '../../../../rootdata/RootDatumSubcoset.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
@@ -29,7 +29,7 @@ import {
   elementRecord,
   immutableElement,
 } from '../SymbolicElementArithmetic.js';
-import { symbolicConstant, symbolicElement, symbolicFrobenius } from '../SymbolicElements.js';
+import { symbolicConstant, symbolicFrobenius } from '../SymbolicElements.js';
 import { eigenvaluePhase, specializeExpressionTerms } from '../EigenvalueSpecialization.js';
 import { symbolicMatrixImage } from '../WeylExpressionOrbit.js';
 import type { ConstrainedExpressionData } from '../ConstrainedExpressionTypes.js';
@@ -42,7 +42,8 @@ import { signedCycleFrame } from './SignedCycleFrame.js';
 import { torusSignedCycles } from './SignedCycleMatching.js';
 import { projectedExpressionTerms } from './ProjectiveExpressionTerms.js';
 
-function specializedTerms(
+/** Combine actual point collisions; equal theta values alone never merge distinct points. */
+function combineSpecializedPoints(
   terms: readonly DeligneLusztigExpressionTerm[],
   spectrum: ReturnType<typeof projectiveSymplecticSpectrum>,
 ): readonly DeligneLusztigExpressionTerm[] {
@@ -156,36 +157,10 @@ export function projectiveSymplecticExpressionData(
       };
     }),
   );
-  let degree = 1n;
-  for (const cycle of target) {
-    degree = lcm(degree, BigInt(cycle.length * (1 + Number(cycle.sign === -1))));
-  }
-  const names = new Set(
-    lifted.elements.flatMap((element) => element.variables.map((variable) => variable.name)),
-  );
-  const coordinates = Object.freeze(
-    Array.from({ length: catalog.rank }, (_, i) => {
-      let name = 'z' + (i + 1);
-      while (names.has(name)) {
-        name = '_' + name;
-      }
-      return symbolicElement(name, { fieldDegree: safeNumber(degree) });
-    }),
-  );
-  const image = symbolicMatrixImage(
-    torus.F,
-    coordinates.map((value) => symbolicFrobenius(value)),
-  );
-  const torusConditions = Object.freeze(
-    image.map((value, i) =>
-      Object.freeze({
-        kind: 'equal' as const,
-        left: value.expression,
-        right: coordinates[i].expression,
-      }),
-    ),
-  );
+
+  const chart = projectiveTorusChart(torus, lifted.elements, target);
   const one = symbolicConstant(1).expression;
+
   return Object.freeze({
     group: frame.group,
     coset: frame.coset,
@@ -193,8 +168,8 @@ export function projectiveSymplecticExpressionData(
     weightFrame: freezeMatrix(identity(catalog.rank)),
     coordinateWeights: freezeMatrix(identity(catalog.rank)),
     coveringWeights: frame.coveringWeights,
-    coordinates,
-    torusConditions,
+    coordinates: chart.coordinates,
+    torusConditions: chart.torusConditions,
     parameter,
     elements: lifted.elements,
     conditions: projectiveSymplecticConditions(parameter),
@@ -216,7 +191,7 @@ export function projectiveSymplecticExpressionData(
         spectrum.values,
         one,
         catalog.rank,
-        specializedTerms(terms, spectrum),
+        combineSpecializedPoints(terms, spectrum),
         options.character,
       );
       return Object.freeze({

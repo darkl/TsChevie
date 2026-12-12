@@ -30,6 +30,7 @@ export interface ProjectiveSymplecticParameter {
 export interface ProjectiveSymplecticExpression
   extends ConstrainedDeligneLusztigExpression<ProjectiveSymplecticParameter> {
   readonly coset: RootDatumCoset;
+  /** Normalized family metadata with its catalog-default marks; parameter retains the actual supplied marks. */
   readonly classInfo: ProjectiveSymplecticClassInfo;
   /** Original X basis pulled back to natural GSp weights (lambda_1,...,lambda_n,mu). */
   readonly coveringWeights: Matrix;

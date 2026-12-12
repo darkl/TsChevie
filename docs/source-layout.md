@@ -440,6 +440,9 @@ validation, matching and specialization by responsibility.
   natural weights before projecting to the original adjoint lattice.
   `ProjectiveExpressionTerms.ts` combines projected contributions for PGSp and
   both projective type-A providers, leaving their mathematical matching paths separate.
+  `ProjectiveTorusLattice.ts` also owns their shared original-X placeholders,
+  name-collision handling and coupled qF equations; it keeps lattice metadata
+  separate from the covering point matchers.
 - `PrimaryProfiles.ts` streams signed degrees and Jordan partitions. Its
   partition ordering also fixes the primary order in GL and U.
   `TraceOrbits.ts` assigns eigenvalue names, forms the keys x + μ/x and
