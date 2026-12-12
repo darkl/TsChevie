@@ -1,7 +1,10 @@
 import * as api from 'tschevie';
 import { oddOrthogonalClassTypes } from 'tschevie/unipotent';
 import assert from 'node:assert/strict';
-import { verifyMixedCatalogFormulas } from '../../test/fixtures/verify-odd-orthogonal-formula.ts';
+import {
+  verifyMixedCatalogFormulas,
+  verifySO9GreenAllocations,
+} from '../../test/fixtures/verify-odd-orthogonal-formula.ts';
 import {
   verifyOddRegularExpressions,
   verifyOddRegularPolynomial,
@@ -22,4 +25,5 @@ for (const rank of [2, 3] as const) {
 }
 verifyOddJordanExpressions(api);
 verifyMixedCatalogFormulas(api);
+verifySO9GreenAllocations(api);
 console.log('Installed odd orthogonal catalogs and rational torus expressions passed');

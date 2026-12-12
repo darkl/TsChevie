@@ -7,6 +7,7 @@ import type {
 } from '../../src/index.js';
 import type { FixtureAPI } from './FixtureAPI.ts';
 import { readFixture, requiredFixture } from './FixtureIO.ts';
+import { repeatedTorusWord } from './deligne-lusztig-repeated-cycles.ts';
 
 type Formula = ConstrainedDeligneLusztigExpression<OddOrthogonalJordanParameter>;
 
@@ -218,4 +219,112 @@ export function verifyMixedCatalogFormulas(api: FixtureAPI): void {
     assert(formula.classExists(5));
     assert.equal(formula.classExists(3), item.profile.primary[0].sign === -1);
   }
+}
+
+/** Pair each SO9 torus argument with the Green product for its own allocation. */
+export function verifySO9GreenAllocations(api: FixtureAPI): void {
+  const group = api.rootdatum('so', 9);
+  const catalog = api.oddOrthogonalClassTypes(group, { scope: 'all' });
+  const word = repeatedTorusWord([
+    { length: 2, sign: 1 },
+    { length: 1, sign: -1 },
+    { length: 1, sign: -1 },
+  ]);
+  const primary = [{ degree: 1, sign: -1, partition: [1, 1] }] as const;
+  const common = { primary, plusOne: { rank: 0 } };
+  const formula = catalog.expression(word, {
+    ...common,
+    minusOne: { rank: 2, form: 'split', unipotentLabel: '2,11' },
+  });
+  // The positive cycle uses weights 1 and 2. The two negative cycles
+  // have independent norm-one coordinates in weights 3 and 4.
+  assert.deepEqual(formula.coordinateWeights, [
+    [1, 0, 0, 0],
+    [0, 0, 1, 0],
+    [0, 0, 0, 1],
+  ]);
+  assert.deepEqual(formula.classInfo.minusOne?.partition, [2, 2]);
+  const z = formula.parameter.cycles[0].element;
+  assert.deepEqual(z.constraints, [
+    { kind: 'norm', value: unitary[0], fromDegree: 2, toDegree: 1, equals: one },
+  ]);
+  assert.deepEqual(formula.conditions, [
+    { kind: 'characteristic-not', prime: 2 },
+    { kind: 'not-equal', left: { kind: 'power', value: unitary[0], exponent: 2 }, right: one },
+  ]);
+
+  const expected = new Map<string, readonly bigint[]>();
+  for (const x of unitary) {
+    // SO4 takes the positive two-cycle. Its orientations sum to 2,
+    // and U2 contributes 1−q on the two negative one-cycles.
+    for (const y of unitary) {
+      expected.set(JSON.stringify([minus, x, y]), [2n, -2n]);
+    }
+    // U2 takes the positive two-cycle and contributes 1+q. Each
+    // SO4 orientation now contributes 1−q on the two negative cycles.
+    expected.set(JSON.stringify([x, minus, minus]), [2n, 0n, -2n]);
+  }
+  assert.equal(formula.terms.length, 6);
+  for (const term of formula.terms) {
+    const key = JSON.stringify(term.theta.argument);
+    assert.equal(term.coefficient.valuation, 0);
+    assert.deepEqual(term.coefficient.coefficients, expected.get(key), key);
+    assert(expected.delete(key));
+  }
+  assert.equal(expected.size, 0);
+
+  const options = { fieldSize: 3, eigenvalues: { x1: new api.Rational(1, 4) } };
+  assert(formula.classExists(3));
+  const value = formula.specialize(options);
+  assert.equal(value.terms.length, 6);
+  assert(value.value.equals(-48));
+
+  // Check the six actual points by Weyl transport in SO9(3). Keys are
+  // the four defining weight phases in quarters, so a positive two-cycle
+  // with first coordinate z has second coordinate z³.
+  const half = new api.Rational(1, 2);
+  const quarter = options.eigenvalues.x1;
+  const s = api.ss(group, [half, half, quarter, quarter]);
+  const splitting = api.rationalSemisimpleClasses(group, s, 3);
+  const mixed = api.mixedClasses(splitting, 0);
+  const selected = requiredFixture(
+    mixed.classes.find((c) => c.members.some((m) => m.name === '2,11,11')),
+  );
+  const numeric = api.deligneLusztigMixedValue(mixed, formula.torus, selected.index);
+  assert.equal(numeric.terms.length, 12);
+  const totals = new Map<string, bigint>();
+  for (const term of numeric.terms) {
+    const key = term.point.point.coordinates.map((x) => x.mul(4).toBigInt()).join('');
+    totals.set(key, (totals.get(key) ?? 0n) + term.contribution.toBigInt());
+  }
+  assert.deepEqual(
+    totals,
+    new Map([
+      ['2211', -4n],
+      ['2213', -4n],
+      ['2231', -4n],
+      ['2233', -4n],
+      ['1322', -16n],
+      ['3122', -16n],
+    ]),
+  );
+  assert(numeric.value.equals(value.value));
+
+  // Both possible assignments to the four-space have positive sign.
+  // The nonsplit identity exists but neither assignment reaches it.
+  const nonsplit = { ...common, minusOne: { rank: 2, form: 'nonsplit' } } as const;
+  const miss = catalog.expression(word, nonsplit);
+  assert(miss.classExists(3));
+  assert(miss.classInfo.isSemisimple);
+  assert.deepEqual(api.semisimpleTorusIntersection(splitting, formula.torus, 1).points, []);
+  assert.deepEqual(miss.terms, []);
+  assert(miss.specialize(options).value.equals(0));
+  assert.throws(
+    () =>
+      catalog.expression(word, {
+        ...common,
+        minusOne: { ...nonsplit.minusOne, unipotentLabel: '2,11' },
+      }),
+    /rational unipotent label/,
+  );
 }

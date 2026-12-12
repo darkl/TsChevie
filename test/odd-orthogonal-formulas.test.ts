@@ -4,6 +4,7 @@ import {
   mixedPlane,
   verifyMixedCatalogFormulas,
   verifyMixedParameters,
+  verifySO9GreenAllocations,
 } from './fixtures/verify-odd-orthogonal-formula.ts';
 
 it('pins the exact mixed SO5 and SO7 sums on the existing parameter route', () => {
@@ -12,6 +13,10 @@ it('pins the exact mixed SO5 and SO7 sums on the existing parameter route', () =
 
 it('carries the rational labels and finite trace supply alongside each formal sum', () => {
   verifyMixedCatalogFormulas(api);
+});
+
+it('keeps the two SO9 Green products attached to their six distinct torus points', () => {
+  verifySO9GreenAllocations(api);
 });
 
 it('distinguishes absent classes, empty intersections and cancellation at two points', () => {
