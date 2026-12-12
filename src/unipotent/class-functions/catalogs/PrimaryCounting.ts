@@ -45,15 +45,17 @@ export function primaryMultiplicity(pools: readonly PrimaryPool[]): RationalLaur
   return new RationalLaurentPolynomial(numerator, denominator);
 }
 
-interface ClassMultiplicity<Count extends RationalLaurentPolynomial | bigint> {
+type FieldCount = Pick<RationalLaurentPolynomial, 'evaluate'>;
+
+interface ClassMultiplicity<Count extends FieldCount | bigint> {
   readonly classMultiplicity: Count;
 }
 
 /**
- * Filter by trace supply after the catalog has checked the field. Keep the
+ * Filter by exact multiplicity after the catalog has checked the field. Keep the
  * original record so counting never reads its lazy parameters or Green data.
  */
-export function* realizableProfiles<Info extends ClassMultiplicity<RationalLaurentPolynomial>>(
+export function* realizableProfiles<Info extends ClassMultiplicity<FieldCount>>(
   families: Iterable<Info>,
   fieldSize: bigint,
 ): Generator<readonly [info: Info, count: bigint], void, undefined> {

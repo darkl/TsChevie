@@ -1,5 +1,6 @@
 import { Rational } from '../../../algebra/Rational.js';
 import { moduloOne } from '../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
+import type { SymbolicClassCondition, SymbolicElement } from './SymbolicElementTypes.js';
 import { finiteField } from '../../FiniteField.js';
 import { eigenvaluePhase, specializeExpressionTerms } from './EigenvalueSpecialization.js';
 import { elementRecord } from './SymbolicElementArithmetic.js';
@@ -12,14 +13,15 @@ import type {
   SpecializedDeligneLusztigExpression,
 } from './ExpressionTypes.js';
 
-/** Validate symbolic domains first, then the separate class stratum, before exact evaluation. */
-export function specializeConstrainedExpression(
-  data: ConstrainedExpressionData<ConstrainedParameter>,
-  options: DeligneLusztigExpressionSpecialization,
-): SpecializedDeligneLusztigExpression {
+/** Resolve the eigenvalue phases only after checking the field, norms and class conditions. */
+export function validatedEigenvalues(
+  elements: readonly SymbolicElement[],
+  conditions: readonly SymbolicClassCondition[],
+  options: Pick<DeligneLusztigExpressionSpecialization, 'fieldSize' | 'eigenvalues'>,
+) {
   const field = finiteField(options.fieldSize, 0);
   const q = field.q;
-  const domain = elementRecord(Object.freeze({ kind: 'constant', value: 1 }), 1, data.elements);
+  const domain = elementRecord(Object.freeze({ kind: 'constant', value: 1 }), 1, elements);
   const values = new Map<string, Rational>();
   for (const variable of domain.variables) {
     if (!Object.hasOwn(options.eigenvalues, variable.name)) {
@@ -48,7 +50,7 @@ export function specializeConstrainedExpression(
       }
     }
   }
-  for (const condition of data.conditions) {
+  for (const condition of conditions) {
     if ('prime' in condition) {
       const equal = field.characteristic === condition.prime;
       if (
@@ -69,6 +71,15 @@ export function specializeConstrainedExpression(
       }
     }
   }
+  return { q, values };
+}
+
+/** Validate symbolic domains first, then the separate class stratum, before exact evaluation. */
+export function specializeConstrainedExpression(
+  data: ConstrainedExpressionData<ConstrainedParameter>,
+  options: DeligneLusztigExpressionSpecialization,
+): SpecializedDeligneLusztigExpression {
+  const { q, values } = validatedEigenvalues(data.elements, data.conditions, options);
   return specializeExpressionTerms(
     q,
     values,

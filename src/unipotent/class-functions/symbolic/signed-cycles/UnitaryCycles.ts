@@ -85,6 +85,18 @@ function orbitConditions(
   return Object.freeze(result);
 }
 
+/** The defining spectrum, with exact periods, distinct orbits and the total determinant. */
+export function unitarySpectrum(primary: UnitaryJordanParameter['primary']) {
+  const orbits = primary.map((block) => unitaryPhases(block.element, block.degree));
+  const conditions = orbitConditions(orbits);
+  const determinant = expressionProduct(
+    primary.map((block) =>
+      expressionPower(orbitDeterminant(block.element, block.degree), primaryBlockSize(block)),
+    ),
+  );
+  return { orbits, conditions, determinant };
+}
+
 /**
  * Match a full unitary class against the torus in the caller's lattice.
  * On the natural weights wF is a negative permutation. A cycle of
@@ -130,14 +142,8 @@ export function unitaryExpressionData(
       element: block.element,
     }),
   );
-  const orbits = blocks.map((block) => unitaryPhases(block.element, block.length));
-  const conditions = orbitConditions(orbits);
+  const { orbits, conditions, determinant } = unitarySpectrum(primary);
   const matching = blocks.map((block, i) => linearMatchingBlock(block, one, orbits[i]));
-  const determinant = expressionProduct(
-    blocks.map((block) =>
-      expressionPower(orbitDeterminant(block.element, block.length), block.multiplicity),
-    ),
-  );
 
   return cycleExpressionData(
     { ...domain, torus },

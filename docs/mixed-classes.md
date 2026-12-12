@@ -38,6 +38,7 @@ Start with a [unitary primary profile](#full-unitary-jordan-families),
 [a connected SO₄ label in SO₅](symbolic-deligne-lusztig.md#from-a-class-label-to-a-formula)
 or [two connected labels in SO₈](symbolic-deligne-lusztig.md#even-orthogonal-jordan-families).
 Each example links the class data to a symbolic torus sum.
+For SUₙ, [select a regular family and impose determinant one](#regular-special-unitary-families).
 
 ## Records and indexing
 
@@ -187,6 +188,61 @@ q^d for even d. See [Fulman–Guralnick, §6.2](https://arxiv.org/pdf/0902.2238#
 For totals, `classCountPolynomial` takes the coefficient of t^n in
 [Wall's product](https://arxiv.org/pdf/0902.2238#page=13)
 `∏_{i≥1} (1+t^i)/(1−qt^i)`, avoiding a traversal of the profiles.
+
+## Regular special unitary families
+
+Use `specialUnitaryClassTypes(rootdatum('su', n))` for regular semisimple
+classes of SUₙ(q) in either characteristic. A profile lists the exact
+periods under x ↦ x^(−q), with partition `[1]` on every orbit. The degrees
+sum to n. The natural weights sum to zero in the supplied rank n−1 lattice,
+so **the product across the whole spectrum is one**.
+
+```js
+import { Rational, rationalSemisimpleClasses, rootdatum, specialUnitaryClassTypes } from 'tschevie';
+
+const G = rootdatum('su', 5);
+const catalog = specialUnitaryClassTypes(G);
+const family = catalog.classInfo({
+  primary: [
+    { degree: 2, partition: [1] },
+    { degree: 3, partition: [1] },
+  ],
+});
+console.log(family.classMultiplicity.terms[0].polynomial.toString());
+console.log(family.centralizerOrder.toString());
+
+const point = family.representative({
+  fieldSize: 3,
+  eigenvalues: { x1: new Rational(1, 8), x2: new Rational(1, 28) },
+});
+console.log(point.toJSON().join(', '));
+console.log(rationalSemisimpleClasses(G, point, 3).classes[0].centralizerOrder.toString());
+```
+
+```text
+(q^4 - 2q^3 - q^2 + 2q)/6
+q^4 - q^3 + q - 1
+1/8, 3/4, 11/14, 19/28
+56
+```
+
+The symbolic equation in `family.parameter.conditions` is
+`x1 / x1^q × Norm_(6/2)(x2) = 1`. At q = 3 the two factors have phases
+3/4 and 1/4 in ℚ/ℤ. Their product is one. The representative uses the
+original lattice coordinates and its Weyl orbit is Frobenius stable.
+
+`family.conditions` gives the full unitary orbit supplies. Use
+`family.classExists(q)` for the determinant test too. For instance, the
+four period-one eigenvalues at q = 3 have product −1, so the corresponding
+regular family exists in U₄(3) and is absent from SU₄(3).
+
+`classMultiplicity.terms` and `catalog.classCountFormula.terms` record
+polynomial contributions by determinant character order m. Sum the terms
+with m dividing q+1, or call `.evaluate(q)`. The example above has just
+the order-one term. Equal periods require distinct orbits, counted by
+Newton's identities applied to determinant character sums. The total
+`catalog.classCount(q)` uses [Fulman–Guralnick, §3, Theorem 3.4](https://arxiv.org/pdf/1209.3345#page=7)
+directly. `catalog.specialize(q)` streams the families of positive count.
 
 ## Odd-characteristic orthogonal components
 

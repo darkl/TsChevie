@@ -77,9 +77,23 @@ export function linearOrbitCount(d: number, sign: 1 | -1): RationalLaurentPolyno
   if (!Number.isSafeInteger(d) || d < 1) {
     throw new RangeError('A primary orbit needs a positive integer degree');
   }
+  return new RationalLaurentPolynomial(linearOrbitNumerator(d, sign), d);
+}
+
+/**
+ * Weighted fixed-point inversion, before division by the period. An
+ * orbit of length e contributes its determinant d/e times. Summing the
+ * indicated power of a determinant character kills nontrivial powers.
+ */
+export function linearOrbitNumerator(
+  d: number,
+  sign: 1 | -1,
+  characterOrder: number = 1,
+  power: number = 1,
+): LaurentPolynomial {
   let numerator = new LaurentPolynomial([]);
   for (let e = 1; e <= d; e++) {
-    if (d % e === 0) {
+    if (d % e === 0 && (power * (d / e)) % characterOrder === 0) {
       numerator = numerator.add(
         q
           .pow(e)
@@ -88,7 +102,7 @@ export function linearOrbitCount(d: number, sign: 1 | -1): RationalLaurentPolyno
       );
     }
   }
-  return new RationalLaurentPolynomial(numerator, d);
+  return numerator;
 }
 
 /** Full order of GL_n(q), including its defining-characteristic part. */
@@ -177,6 +191,7 @@ export function generalLinearClassInfo(
 export function* linearPrimaryProfiles(
   remaining: number,
   minimum?: GeneralLinearPrimaryType,
+  regularOnly: boolean = false,
 ): Generator<GeneralLinearClassType, void, undefined> {
   if (remaining === 0) {
     yield Object.freeze([]);
@@ -187,13 +202,17 @@ export function* linearPrimaryProfiles(
     if (minimum?.degree === degree) {
       firstSize = primaryBlockSize(minimum);
     }
-    for (let count = firstSize; count * degree <= remaining; count++) {
+    let lastSize = Math.floor(remaining / degree);
+    if (regularOnly) {
+      lastSize = 1;
+    }
+    for (let count = firstSize; count <= lastSize; count++) {
       for (const partition of integerPartitions(count)) {
         const block = Object.freeze({ degree, partition });
         if (minimum !== undefined && compare(block, minimum) < 0) {
           continue;
         }
-        for (const rest of linearPrimaryProfiles(remaining - degree * count, block)) {
+        for (const rest of linearPrimaryProfiles(remaining - degree * count, block, regularOnly)) {
           yield Object.freeze([block, ...rest]);
         }
       }

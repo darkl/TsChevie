@@ -142,8 +142,18 @@ of q² and q³ respectively, with all torus-point arguments. Independent
 finite-field comparisons with the embedded evaluator reach U₆. The
 [U₈ regression](symbolic-deligne-lusztig.md#two-allocations-on-one-unitary-torus)
 checks six ordered arguments, both Green coefficients and the exact
-value 2240 − 3584i at q = 3. Special unitary groups and central quotients
-require separate class catalogs.
+value 2240 − 3584i at q = 3.
+
+## Special unitary class catalog
+
+[`specialUnitaryClassTypes`](mixed-classes.md#regular-special-unitary-families)
+covers regular semisimple SUₙ(q) for every positive n in either characteristic.
+It supplies exact counts by profile and in total, symbolic determinant and
+period conditions, centralizer orders and representatives in the supplied
+lattice. Independent orbit counts check every profile through n = 6 at
+q = 2, 3, 4, 5. Symbolic profile sums check the total through n = 9.
+Further work includes repeated eigenvalues, special unitary torus formulas
+and central quotients.
 
 ## Full Deligne–Lusztig class functions
 

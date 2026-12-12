@@ -118,6 +118,21 @@ export type {
 } from './levi/lusztig/LusztigTypes.js';
 
 export {
+  SpecialUnitaryClassCatalog,
+  specialUnitaryClassTypes,
+} from './class-functions/catalogs/SpecialUnitaryClassCatalog.js';
+export type {
+  NumericSpecialUnitaryClassInfo,
+  SpecialUnitaryClassInfo,
+  SpecialUnitaryParameter,
+  SpecialUnitarySpecialization,
+} from './class-functions/catalogs/SpecialUnitaryClassCatalog.js';
+export type {
+  SpecialUnitaryCount,
+  SpecialUnitaryCountTerm,
+} from './class-functions/catalogs/SpecialUnitaryCounts.js';
+
+export {
   UnitaryClassCatalog,
   unitaryClassTypes,
 } from './class-functions/catalogs/UnitaryClassCatalog.js';

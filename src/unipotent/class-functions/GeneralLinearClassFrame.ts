@@ -111,6 +111,54 @@ export function generalLinearClassFrame(group: RootDatum, coset?: RootDatumCoset
   return naturalWeights(group, reject);
 }
 
+function hasUnitaryAction(weights: Matrix, coset: RootDatumCoset): boolean {
+  const expected = [...weights].reverse().map((row) => row.map((v) => -v));
+  return equalMatrices(multiply(weights, coset.F), expected);
+}
+
+/**
+ * On SU_n the coroots are an integral basis. The weights of the
+ * defining representation are consecutive differences of fundamental
+ * weights with zero endpoints. This builds in the single relation
+ * sum(lambda_i) = 0, even after an integral change of basis.
+ */
+export function specialUnitaryWeights(input: RootDatumCoset): Matrix {
+  const reject = (): never => {
+    throw new RangeError('Expected a simply connected SU_n lattice with unitary Frobenius');
+  };
+  if (!(input instanceof RootDatumCoset)) {
+    return reject();
+  }
+  const group = input.W;
+  const rank = group.rank;
+  if (rank === 0) {
+    return freezeMatrix([[]]);
+  }
+  if (
+    group.semisimpleRank !== rank ||
+    group.components.length !== 1 ||
+    group.components[0].type !== 'A'
+  ) {
+    return reject();
+  }
+
+  const chain = typeAStandardLevi(group, []).chain;
+  const coroots = toBig(chain.map((i) => group.simplecoroots[i]));
+  const index = determinant(coroots);
+  if (index !== 1n && index !== -1n) {
+    return reject();
+  }
+  const zero = Array<bigint>(rank).fill(0n);
+  const omega = [zero, ...transpose(bigInverse(coroots)), zero];
+  const weights = freezeMatrix(
+    toNumbers(omega.slice(1).map((row, i) => row.map((x, j) => x - omega[i][j]))),
+  );
+  if (!hasUnitaryAction(weights, input)) {
+    return reject();
+  }
+  return weights;
+}
+
 /** Unitary Frobenius negates and reverses all weights, including the central direction in U1 and U2. */
 export function unitaryClassDomain(coset: RootDatum | RootDatumCoset) {
   const reject = (): never => {
@@ -120,8 +168,7 @@ export function unitaryClassDomain(coset: RootDatum | RootDatumCoset) {
     return reject();
   }
   const weights = naturalWeights(coset.W, reject);
-  const expected = [...weights].reverse().map((row) => row.map((v) => -v));
-  if (!equalMatrices(multiply(weights, coset.F), expected)) {
+  if (!hasUnitaryAction(weights, coset)) {
     return reject();
   }
   return { group: coset.W, coset, frame: { weights, similitude: false } };

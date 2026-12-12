@@ -128,7 +128,41 @@ function countPolynomial(n: number): LaurentPolynomial {
   return counts[n];
 }
 
-function markPrimary(profile: UnitaryClassProfile): UnitaryJordanParameter {
+/** Share the exact-period supply across all profiles of one catalog. */
+export function unitaryOrbitCounter(): (degree: number) => RationalLaurentPolynomial {
+  const orbits = new Map<number, RationalLaurentPolynomial>();
+  return (degree: number) => {
+    let count = orbits.get(degree);
+    if (count === undefined) {
+      count = linearOrbitCount(degree, -1);
+      orbits.set(degree, count);
+    }
+    return count;
+  };
+}
+
+/** The same orbit capacities govern U and SU before imposing determinant one. */
+export function unitaryProfileData(
+  primary: readonly UnitaryPrimaryType[],
+  orbitCount: (degree: number) => RationalLaurentPolynomial,
+) {
+  const profile = Object.freeze({ primary });
+  const pools = linearPrimaryPools(primary, orbitCount);
+  const conditions = Object.freeze(
+    pools.map(({ degree, count, decorations }) =>
+      Object.freeze({
+        kind: 'orbit-capacity' as const,
+        degree,
+        required: decorations.length,
+        available: count,
+      }),
+    ),
+  );
+  return { profile, pools, conditions };
+}
+
+/** Assign formal orbit representatives and their unitary field constraints in profile order. */
+export function markUnitaryPrimary(profile: UnitaryClassProfile): UnitaryJordanParameter {
   const one = symbolicConstant(1);
   const primary = profile.primary.map((block, index) =>
     Object.freeze({
@@ -144,7 +178,8 @@ function markPrimary(profile: UnitaryClassProfile): UnitaryJordanParameter {
   return Object.freeze({ kind: 'unitary', primary: Object.freeze(primary) });
 }
 
-function centralizer(profile: UnitaryClassProfile): LaurentPolynomial {
+/** Product of the linear and unitary centralizer factors in the full group. */
+export function unitaryCentralizerOrder(profile: UnitaryClassProfile): LaurentPolynomial {
   let order = ONE;
   for (const block of profile.primary) {
     order = order.mul(linearCentralizerOrder(block, unitaryReturnSign(block.degree)));
@@ -166,7 +201,7 @@ export class UnitaryClassCatalog {
   readonly rank: number;
   /** Certified natural weights in the supplied integral basis. */
   readonly weightFrame: Matrix;
-  readonly #orbits = new Map<number, RationalLaurentPolynomial>();
+  readonly #countOrbits = unitaryOrbitCounter();
   #order?: LaurentPolynomial;
   #total?: LaurentPolynomial;
 
@@ -200,12 +235,7 @@ export class UnitaryClassCatalog {
    * @example unitaryClassTypes(rootdatum('u', 2)).orbitCount(2).evaluate(2).toString(); // "0"
    */
   orbitCount(degree: number): RationalLaurentPolynomial {
-    let count = this.#orbits.get(degree);
-    if (count === undefined) {
-      count = linearOrbitCount(degree, -1);
-      this.#orbits.set(degree, count);
-    }
-    return count;
+    return this.#countOrbits(degree);
   }
 
   /** Stream every symbolic profile, including those unavailable over small fields. */
@@ -257,18 +287,7 @@ export class UnitaryClassCatalog {
   }
 
   #record(primary: readonly UnitaryPrimaryType[]): UnitaryClassInfo {
-    const profile = Object.freeze({ primary });
-    const pools = linearPrimaryPools(primary, (degree: number) => this.orbitCount(degree));
-    const conditions = Object.freeze(
-      pools.map(({ degree, count, decorations }) =>
-        Object.freeze({
-          kind: 'orbit-capacity' as const,
-          degree,
-          required: decorations.length,
-          available: count,
-        }),
-      ),
-    );
+    const { profile, pools, conditions } = unitaryProfileData(primary, this.#countOrbits);
     let parameter: UnitaryJordanParameter | undefined;
     let order: LaurentPolynomial | undefined;
     let size: LaurentPolynomial | undefined;
@@ -286,10 +305,10 @@ export class UnitaryClassCatalog {
         );
       },
       get parameter(): UnitaryJordanParameter {
-        return (parameter ??= markPrimary(profile));
+        return (parameter ??= markUnitaryPrimary(profile));
       },
       get centralizerOrder(): LaurentPolynomial {
-        return (order ??= centralizer(profile));
+        return (order ??= unitaryCentralizerOrder(profile));
       },
       get classSize(): LaurentPolynomial {
         return (size ??= catalog.groupOrder.divExact(this.centralizerOrder));
