@@ -171,6 +171,9 @@ export type {
   ConstrainedDeligneLusztigExpression,
   SignedEigenvalueCycle,
   MinusOnePlane,
+  OrthogonalPlane,
+  EvenOrthogonalLabel,
+  EvenOrthogonalRegularCycleParameter,
   OddOrthogonalRegularCycleParameter,
   OddOrthogonalPlusBlock,
   OddOrthogonalMinusBlock,
@@ -213,6 +216,17 @@ export type {
   SymplecticClassInfo,
   NumericSymplecticClassInfo,
 } from './class-functions/catalogs/SymplecticClassTypes.js';
+
+export {
+  EvenOrthogonalClassCatalog,
+  evenOrthogonalClassTypes,
+} from './class-functions/catalogs/EvenOrthogonalClassCatalog.js';
+export type {
+  EvenOrthogonalClassProfile,
+  EvenOrthogonalClassInfo,
+  NumericEvenOrthogonalClassInfo,
+  EvenOrthogonalClassExistenceCondition,
+} from './class-functions/catalogs/EvenOrthogonalClassCatalog.js';
 
 export {
   OddOrthogonalClassCatalog,

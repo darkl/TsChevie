@@ -2,6 +2,7 @@ import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
 import { enumerationBudget } from '../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { specializeConstrainedExpression } from './ConstrainedSpecialization.js';
+import { evenOrthogonalExpressionData } from './orthogonal/EvenOrthogonalCycles.js';
 import { oddOrthogonalExpressionData } from './orthogonal/OddOrthogonalCycles.js';
 import { symplecticExpressionData } from './symplectic/SymplecticExpressionProvider.js';
 import type {
@@ -29,6 +30,7 @@ type Providers = {
 const providers: Providers = {
   symplectic: symplecticExpressionData,
   'odd-orthogonal': oddOrthogonalExpressionData,
+  'even-orthogonal': evenOrthogonalExpressionData,
 };
 
 /** Select one family provider and retain its exact parameter type through specialization. */

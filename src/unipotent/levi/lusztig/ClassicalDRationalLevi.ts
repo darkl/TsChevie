@@ -6,7 +6,7 @@ import { identity, multiply, type Matrix } from '../../../algebra/Matrix.js';
 import { RootDatum } from '../../../rootdata/RootDatum.js';
 import { RootDatumCoset, spets } from '../../../rootdata/RootDatumCoset.js';
 import { rootdatum } from '../../../rootdata/RootDatumConstructors.js';
-import { classicalDGraphFrames } from '../../type-d/ClassicalDCharacters.js';
+import { classicalDGraphFrames, doubledVectorWeights } from '../../type-d/TypeDClassFrames.js';
 import { bipartitions, type Bipartition } from '../../classical/characters/ClassicalSymbols.js';
 import type { ClassicalDStandardLevi } from '../shared/ClassicalDLevi.js';
 import { weylFactorClasses, type WeylClasses } from '../shared/EvenSignedInduction.js';
@@ -38,14 +38,7 @@ function naturalImage(
   chain: readonly number[],
   action: Matrix,
 ): readonly number[] {
-  const [a, b] = chain.map((i) => group.simpleroots[i]);
-  // Twice the natural coordinates are integral even on adjoint and half-spin lattices.
-  const natural = [a.map((v, j) => v - b[j]), a.map((v, j) => v + b[j])];
-
-  for (const root of chain.slice(2)) {
-    natural.push(natural[natural.length - 1].map((v, j) => v + 2 * group.simpleroots[root][j]));
-  }
-
+  const natural = doubledVectorWeights(group, chain);
   const locate = new Map<string, number>();
 
   for (const [i, row] of natural.entries()) {

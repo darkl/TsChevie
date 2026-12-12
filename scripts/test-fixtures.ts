@@ -1,6 +1,7 @@
 import { runInstalledFixtureBatches } from './fixture-consumer.ts';
 
 await runInstalledFixtureBatches([
+  { name: 'even-orthogonal-catalog', file: 'even-orthogonal-catalog.ts' },
   { name: 'odd-orthogonal-catalog', file: 'odd-orthogonal-catalog.ts' },
   { name: 'symplectic-class-types', file: 'symplectic-class-types.ts' },
   {

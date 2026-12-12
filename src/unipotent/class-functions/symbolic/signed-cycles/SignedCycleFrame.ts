@@ -10,13 +10,15 @@ import {
 } from '../../../../algebra/Matrix.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
+import { classicalDGraphFrames, doubledVectorWeights } from '../../../type-d/TypeDClassFrames.js';
+import { isD2RootSystem } from '../../../type-d/so4/SO4Datum.js';
 import { signedRootFrame } from '../../../classical/characters/SignedWords.js';
 
 /** An integral defining-weight basis certified against the paired roots and coroots. */
 export interface SignedCycleFrame {
   readonly weights: Matrix;
   readonly similitude: boolean;
-  /** Original simple-root indices along the B or C chain, starting at the special tip. */
+  /** Original root indices starting with the special tip or the two D fork ends. */
   readonly rootOrder: readonly number[];
 }
 
@@ -115,4 +117,59 @@ export function signedCycleFrame(
     similitude,
     rootOrder: chain,
   });
+}
+
+/** Resolve accidental diagram isomorphisms before testing the paired integral lattice. */
+function vectorForks(group: RootDatum): readonly (readonly number[])[] {
+  if (isD2RootSystem(group)) {
+    return classicalDGraphFrames(group);
+  }
+  if (group.components.length !== 1) {
+    return [];
+  }
+  const { type, indices } = group.components[0];
+  if (type === 'A' && indices.length === 3) {
+    return [[indices[0], indices[2], indices[1]]];
+  }
+  if (type === 'D') {
+    return classicalDGraphFrames(group);
+  }
+  return [];
+}
+
+/**
+ * Identify the vector form in any integral basis. A D₄ diagram has three
+ * candidate forks. Only the fork for which the defining weights form a
+ * lattice basis supplies the SO coordinates, including after triality.
+ * A rank-one torus is the SO₂ boundary.
+ */
+export function evenOrthogonalFrame(group: RootDatum): SignedCycleFrame {
+  if (group.rank === 1 && group.semisimpleRank === 0) {
+    return Object.freeze({
+      weights: freezeMatrix(identity(1)),
+      similitude: false,
+      rootOrder: Object.freeze([]),
+    });
+  }
+
+  if (group.rank === group.semisimpleRank) {
+    for (const chain of vectorForks(group)) {
+      const weights = doubledVectorWeights(group, chain).map((row) => row.map((x) => x / 2));
+      if (!weights.every((row) => row.every(Number.isSafeInteger))) {
+        continue;
+      }
+      // Spin also contains vector weights, but their span has index two.
+      try {
+        integerInverse(weights);
+      } catch {
+        continue;
+      }
+      return Object.freeze({
+        weights: freezeMatrix(weights),
+        similitude: false,
+        rootOrder: Object.freeze([...chain]),
+      });
+    }
+  }
+  throw new RangeError('Regular even orthogonal classes require the SO(2n) vector lattice');
 }

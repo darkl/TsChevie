@@ -65,12 +65,13 @@ nonempty terms can separately cancel after θ is specialized.
 ## Supplied classes and class catalogs
 
 A symbolic parameter describes one chosen class family. The symplectic and
-odd orthogonal catalogs supply these parameters before you choose q.
+orthogonal catalogs supply these parameters before you choose q.
 Finite-field enumeration supplies individual classes at a specified q.
 
 | Starting data                                                       | Operation                                                        | Result                                                                                 |
 | ------------------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | Group, torus word and eigenvalue class description                  | `deligneLusztigExpression(G, word, parameter)`                   | Formal terms and class conditions; exact specialization is a later step                |
+| Split or nonsplit SO(2n) in odd characteristic                      | `evenOrthogonalClassTypes(G)`                                    | Regular semisimple families with SO orientations and rational ±1 planes                |
 | Split SO(2n+1) in odd characteristic                                | `oddOrthogonalClassTypes(G)`                                     | Regular, semisimple and mixed families with rational Witt forms and unipotent labels   |
 | Split Sp/GSp and a multiplier square class                          | `symplecticClassTypes(G, options)`                               | Lazy q-free primary profiles, exact multiplicities and symbolic parameters             |
 | Group and field size                                                | `semisimpleClasses(G, q)`                                        | Semisimple class catalog with rational labels                                          |
@@ -87,6 +88,69 @@ consumes a selected mixed entry. The
 [contribution adapter](#component-transport-contribution-expressions) retains
 formal coefficients from an existing reference-field matching certificate;
 validity across other field branches requires its own certificate and chart.
+
+## Regular even orthogonal class families
+
+For odd q, `evenOrthogonalClassTypes(G)` takes the vector datum
+`rootdatum('so', 2*n)` or its nonsplit form `rootdatum('so-', 2*n)` for n ≥ 2.
+The rank-one forms SO₂⁺ and SO₂⁻ use `rootdatum('gl', 1)` and `rootdatum('u', 1)`.
+Use `classTypes` for a lazy sequence of profiles or `classInfo` for one choice.
+
+In SO₄⁺ a positive two-cycle has two torus classes. The same trace
+polynomial gives two SO classes that fuse in O. Each orientation meets
+one of the two tori. The example counts the formal θ arguments on each.
+
+```js
+import { rootdatum, evenOrthogonalClassTypes, deligneLusztigExpression } from 'tschevie';
+
+const G = rootdatum('so', 4);
+const catalog = evenOrthogonalClassTypes(G);
+const even = catalog.classInfo({
+  primary: [{ degree: 2, sign: 1 }],
+  plusOne: 'absent',
+  minusOne: 'absent',
+  orientation: 'even',
+});
+const odd = catalog.classInfo({ ...even.profile, orientation: 'odd' });
+console.log(even.name === odd.name, even.orthogonalName === odd.orthogonalName);
+for (const info of [even, odd]) {
+  const first = deligneLusztigExpression(G, [0], info.parameter);
+  const second = deligneLusztigExpression(G, [1], info.parameter);
+  console.log(info.profile.orientation, first.terms.length, second.terms.length);
+}
+console.log(catalog.classCount(3).toString());
+```
+
+```text
+false true
+even 0 4
+odd 4 0
+6
+```
+
+Each `primary` entry selects a distinct degree-d trace orbit y = x + 1/x
+away from ±2. A positive sign gives x in the degree-d field, a negative
+sign gives x with x^(qᵈ) = 1/x. Each of `plusOne` and `minusOne` is
+`'absent'`, `'split'` or `'nonsplit'`. A present plane contributes one
+to the rank. The product of primary and plane signs must be +1 in SO⁺
+and −1 in SO⁻. The connected centralizer has a factor of order qᵈ − sign
+for each primary and q − sign for each plane.
+
+- With neither plane, mark each orbit by x and take x, x^q, …, x^(q^(d−1))
+  as its reference list in `catalog.weightFrame`. The SO label records
+  whether the number of entries replaced by reciprocals is even or odd.
+  Replacing the mark by its reciprocal changes this parity for odd d.
+  Moving the mark forward by one Frobenius step changes it for a negative
+  cycle. Adjust the orientation accordingly to describe the same class.
+- With either plane, use `'unique'`. An inversion on a plane fixes the
+  eigenvalues and absorbs an orientation change. With both planes,
+  simultaneous inversion gives a second rational centralizer component.
+  Each matching point then has coefficient two.
+
+The polynomial `classMultiplicity` counts SO classes for **one** label.
+`conditions` records the available trace pools. `specialize(q)` lists
+the families present at q, independently of the chosen torus. The count
+and fusion rules follow [Fulman and Guralnick, §5.1](https://arxiv.org/pdf/1209.3345#page=10).
 
 ## Regular odd orthogonal class families
 

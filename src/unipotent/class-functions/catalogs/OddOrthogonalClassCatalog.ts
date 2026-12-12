@@ -1,4 +1,4 @@
-import { ONE, q, type LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
+import type { LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
 import type { Matrix } from '../../../algebra/Matrix.js';
 import type { RationalLaurentPolynomial } from '../../../algebra/RationalLaurentPolynomial.js';
 import type { RootDatum } from '../../../rootdata/RootDatum.js';
@@ -7,25 +7,21 @@ import type {
   MinusOnePlane,
   OddOrthogonalRegularCycleParameter,
 } from '../symbolic/ConstrainedExpressionTypes.js';
-import { symbolicConstant } from '../symbolic/SymbolicElements.js';
-import { symbolicCycleElement } from '../symbolic/signed-cycles/SignedCycleData.js';
+import { oddOrthogonalDomain } from '../symbolic/orthogonal/OddOrthogonalCycles.js';
+import { OddOrthogonalJordanCatalog } from './OddOrthogonalJordanCatalog.js';
+import { primaryProfiles } from './PrimaryProfiles.js';
 import {
-  minusOnePlaneSign,
-  oddOrthogonalDomain,
-} from '../symbolic/orthogonal/OddOrthogonalCycles.js';
-import {
-  OddOrthogonalJordanCatalog,
-  oddOrthogonalFieldSize,
-} from './OddOrthogonalJordanCatalog.js';
-import { normalizedPrimary, primaryProfiles } from './PrimaryProfiles.js';
+  orthogonalFieldSize,
+  regularOrthogonalRecord,
+  regularPrimary,
+  specializeRegularRecord,
+} from './RegularOrthogonalClasses.js';
 import { traceOrbitCount } from './TraceOrbitCounts.js';
-import {
-  traceOrbitKeys,
-  traceOrbitMultiplicity,
-  type DecoratedTraceOrbit,
-  type SignedTraceOrbit,
-  type TraceOrbitCapacity,
-  type TraceOrbitKey,
+import type {
+  DecoratedTraceOrbit,
+  SignedTraceOrbit,
+  TraceOrbitCapacity,
+  TraceOrbitKey,
 } from './TraceOrbits.js';
 
 /** Regular semisimple data in split odd SO. The +1 eigenspace is always a line. */
@@ -70,23 +66,6 @@ export interface NumericOddOrthogonalClassInfo
   readonly fieldSize: bigint;
   /** Exact positive number of rational classes at fieldSize. */
   readonly classMultiplicity: bigint;
-}
-
-function parameterFor(profile: OddOrthogonalClassProfile): OddOrthogonalRegularCycleParameter {
-  const unit = symbolicConstant(1);
-  const cycles = profile.primary.map(({ degree, sign }, i) =>
-    Object.freeze({
-      length: degree,
-      sign,
-      element: symbolicCycleElement('x' + String(i + 1), degree, sign, unit),
-    }),
-  );
-  return Object.freeze({
-    kind: 'odd-orthogonal',
-    stratum: 'regular-cycles',
-    cycles: Object.freeze(cycles),
-    minusOne: profile.minusOne,
-  });
 }
 
 /**
@@ -153,71 +132,29 @@ export class OddOrthogonalClassCatalog {
    * an invalid plane type or a total rank different from the catalog's.
    */
   classInfo(input: OddOrthogonalClassProfile): OddOrthogonalClassInfo {
-    const supplied = input.primary;
-    if (!Array.isArray(supplied)) {
-      throw new RangeError('A regular orthogonal profile requires an array of trace orbits');
-    }
-    const blocks = normalizedPrimary(
-      input.primary.map((block) => {
-        if (
-          block === null ||
-          typeof block !== 'object' ||
-          'partition' in block ||
-          'multiplicity' in block
-        ) {
-          throw new RangeError('A regular orthogonal profile uses one copy of each trace orbit');
-        }
-        return { degree: block.degree, sign: block.sign, partition: [1] };
-      }),
-    );
-    return this.#record(blocks, input.minusOne);
+    return this.#record(regularPrimary(input.primary), input.minusOne);
   }
 
-  // Both direct lookup and lazy enumeration supply sorted, unit-multiplicity blocks.
   #record(blocks: readonly DecoratedTraceOrbit[], minusOne: MinusOnePlane): OddOrthogonalClassInfo {
-    const sign = minusOnePlaneSign(minusOne);
-    const primary = Object.freeze(
-      blocks.map(({ degree, sign }) => Object.freeze({ degree, sign })),
+    let components: 1n | 2n = 1n;
+    if (minusOne !== 'absent') {
+      components = 2n;
+    }
+    return Object.freeze(
+      regularOrthogonalRecord(
+        this.rank,
+        blocks,
+        { minusOne },
+        components,
+        (cycles): OddOrthogonalRegularCycleParameter =>
+          Object.freeze({
+            kind: 'odd-orthogonal',
+            stratum: 'regular-cycles',
+            cycles,
+            minusOne,
+          }),
+      ),
     );
-    const profile = Object.freeze({ primary, minusOne });
-    let rank = primary.reduce((n, p) => n + p.degree, 0);
-    let connected = ONE;
-    let componentGroupOrder: 1n | 2n = 1n;
-    if (sign !== undefined) {
-      rank++;
-      connected = q.sub(sign);
-      componentGroupOrder = 2n;
-    }
-    if (rank !== this.rank) {
-      throw new RangeError('The trace degrees and minus-one plane must fill the defining rank');
-    }
-
-    for (const block of primary) {
-      connected = connected.mul(q.pow(block.degree).sub(block.sign));
-    }
-    const supply = traceOrbitMultiplicity(blocks, (d, epsilon) => this.orbitCount(d, epsilon));
-    let parameter: OddOrthogonalRegularCycleParameter | undefined;
-    let keys: readonly TraceOrbitKey[] | undefined;
-    return Object.freeze({
-      name: JSON.stringify(profile),
-      profile,
-      conditions: Object.freeze([
-        Object.freeze({ kind: 'characteristic-not' as const, prime: 2 as const }),
-        ...supply.conditions,
-      ]),
-      classMultiplicity: supply.multiplicity,
-      connectedOrderPolynomial: connected,
-      componentGroupOrder,
-      centralizerOrderPolynomial: connected.mul(componentGroupOrder),
-      get parameter(): OddOrthogonalRegularCycleParameter {
-        parameter ??= parameterFor(profile);
-        return parameter;
-      },
-      get traceOrbits(): readonly TraceOrbitKey[] {
-        keys ??= traceOrbitKeys(this.parameter.cycles, symbolicConstant(1));
-        return keys;
-      },
-    });
   }
 
   /**
@@ -226,34 +163,15 @@ export class OddOrthogonalClassCatalog {
    * @throws RangeError for a non-prime-power or a field of characteristic two.
    */
   specialize(fieldSize: number | bigint): Iterable<NumericOddOrthogonalClassInfo, void, undefined> {
-    return this.#numericEntries(oddOrthogonalFieldSize(fieldSize));
+    return this.#numericEntries(orthogonalFieldSize(fieldSize));
   }
 
   *#numericEntries(fieldSize: bigint): Generator<NumericOddOrthogonalClassInfo, void, undefined> {
     for (const info of this.classTypes) {
-      const count = info.classMultiplicity.evaluate(fieldSize).toBigInt();
-      if (count === 0n) {
-        continue;
+      const numeric = specializeRegularRecord(info, fieldSize);
+      if (numeric !== undefined) {
+        yield Object.freeze(numeric);
       }
-      if (count < 0n) {
-        throw new Error('A class multiplicity must be nonnegative');
-      }
-      yield Object.freeze({
-        name: info.name,
-        profile: info.profile,
-        fieldSize,
-        classMultiplicity: count,
-        conditions: info.conditions,
-        connectedOrderPolynomial: info.connectedOrderPolynomial,
-        componentGroupOrder: info.componentGroupOrder,
-        centralizerOrderPolynomial: info.centralizerOrderPolynomial,
-        get parameter(): OddOrthogonalRegularCycleParameter {
-          return info.parameter;
-        },
-        get traceOrbits(): readonly TraceOrbitKey[] {
-          return info.traceOrbits;
-        },
-      });
     }
   }
 

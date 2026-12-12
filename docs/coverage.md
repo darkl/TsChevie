@@ -129,6 +129,15 @@ lazy caches are checked. See the [F₄ Schur guide](hecke-schur.md#f₄-ordered-
 
 ## Full Deligne–Lusztig class functions
 
+[`evenOrthogonalClassTypes`](symbolic-deligne-lusztig.md#regular-even-orthogonal-class-families)
+covers regular semisimple classes in both even SO vector forms in odd
+characteristic. It records the two SO orientations over one O family when
+neither ±1 occurs, the rational planes otherwise, and the full centralizer
+order. Symbolic torus matching respects the orientation in the original
+lattice. Tests check exact count polynomials through rank eight, rational
+centralizers in both forms of SO₄(3) and SO₆(3), and a reordered D₄ frame.
+Nonregular and mixed even SO families remain outside this catalog.
+
 [`oddOrthogonalClassTypes`](symbolic-deligne-lusztig.md#odd-orthogonal-jordan-families)
 covers split SO(2n+1) in odd characteristic on the integral vector lattice,
 including reordered root frames and identity Frobenius cosets. The regular

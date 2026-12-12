@@ -6,6 +6,7 @@ import type { RootDatumSubcoset } from '../../../../rootdata/RootDatumSubcoset.j
 import type {
   ConstrainedExpressionData,
   SignedEigenvalueCycle,
+  EvenOrthogonalRegularCycleParameter,
   OddOrthogonalRegularCycleParameter,
   OddOrthogonalJordanParameter,
   SymplecticRegularCycleParameter,
@@ -42,7 +43,7 @@ export function symbolicCycleElement(
   return symbolicElement(name, { fieldDegree: 2 * length, norm: mu, normToDegree: length });
 }
 
-/** Resolved split datum and actual embedded torus in the original integral basis. */
+/** Resolved datum and actual embedded torus in the original integral basis. */
 export interface SignedCycleContext {
   readonly group: RootDatum;
   readonly coset?: RootDatumCoset;
@@ -59,6 +60,7 @@ export interface SignedCycleMatch {
 type CycleParameter =
   | SymplecticRegularCycleParameter
   | SymplecticSemisimpleCycleParameter
+  | EvenOrthogonalRegularCycleParameter
   | OddOrthogonalRegularCycleParameter
   | OddOrthogonalJordanParameter;
 
@@ -159,7 +161,8 @@ export function cycleExpressionData<P extends CycleParameter>(
 ): ConstrainedExpressionData<P> {
   const { group, frame, torus } = context;
   const { parameter, elements, conditions, multiplier: mu } = data;
-  const rank = group.semisimpleRank;
+  // SO₂ has one defining pair and no roots. Only GSp has a separate multiplier row.
+  const rank = frame.weights.length - Number(frame.similitude);
   const action = multiply(multiply(frame.weights, torus.F), integerInverse(frame.weights));
   const target = torusSignedCycles(action, rank, frame.similitude);
   const weights = target.map((cycle) => frame.weights[cycle.indices[0]]);

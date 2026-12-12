@@ -7,6 +7,8 @@ import type { SymbolicElement } from '../SymbolicElementTypes.js';
 /** One ordered cycle of defining-weight positions with its signed return action. */
 export interface TorusSignedCycle {
   readonly indices: readonly number[];
+  /** Reciprocal parity of the ordered torus coordinates relative to a forward Frobenius list. */
+  readonly oddFrame: boolean;
   readonly length: number;
   readonly sign: 1 | -1;
 }
@@ -78,7 +80,22 @@ export function torusSignedCycles(
       }
       current = image[current].target;
     } while (current !== first);
-    result.push(Object.freeze({ indices: Object.freeze(indices), length: indices.length, sign }));
+    // qF(t)=t. Walk backwards from the first weight to read t, t^q,
+    // t^(q²), ... . A negative edge inverts all subsequent coordinates,
+    // so accumulate its effect on the whole half-spectrum.
+    let inverted = false;
+    let oddFrame = false;
+    for (let j = indices.length - 1; j > 0; j--) {
+      if (image[indices[j]].sign === -1) {
+        inverted = !inverted;
+      }
+      if (inverted) {
+        oddFrame = !oddFrame;
+      }
+    }
+    result.push(
+      Object.freeze({ indices: Object.freeze(indices), length: indices.length, sign, oddFrame }),
+    );
   }
   return Object.freeze(result);
 }
@@ -109,7 +126,8 @@ function signature(cycles: readonly { readonly length: number; readonly sign: 1 
  * be assigned in any order. Every returned tuple is one distinct torus point
  * in the cycle chart. For the optional −1 plane in odd SO both orientations
  * give one value. The caller accounts for its two component transports.
- * The search enumerates compatible cycle assignments and their phases directly.
+ * In even SO with neither ±1 eigenvalue the optional parity selects one
+ * of the two SO orbits. A self-dual coordinate absorbs any parity change.
  * @throws RangeError when distinct matches exceed maximumTerms.
  */
 export function regularSignedCycleMatches(
@@ -117,17 +135,31 @@ export function regularSignedCycleMatches(
   torus: readonly TorusSignedCycle[],
   mu: SymbolicElement,
   maximumTerms: number,
+  requiredParity?: 'even' | 'odd',
 ): readonly (readonly SymbolicElement[])[] {
   if (signature(cycles) !== signature(torus)) {
     return Object.freeze([]);
   }
+  const oriented = requiredParity !== undefined;
+  const wantOdd = requiredParity === 'odd';
+  const frameOdd = torus.reduce((odd, cycle) => odd !== cycle.oddFrame, false);
+
+  // If all cycles are positive and even, the other D torus class misses
+  // every point. Reject it before traversing factorially many assignments.
+  if (oriented && frameOdd !== wantOdd && torus.every((t) => t.sign === 1 && t.length % 2 === 0)) {
+    return Object.freeze([]);
+  }
+
   const variants = cycles.map((cycle) => reciprocalCyclePhases(cycle, mu));
   const result: (readonly SymbolicElement[])[] = [];
   const seen = new Set<string>();
   const used = new Set<number>();
   const point: SymbolicElement[] = [];
-  const visit = (position: number): void => {
+  const visit = (position: number, odd: boolean): void => {
     if (position === torus.length) {
+      if (oriented && odd !== wantOdd) {
+        return;
+      }
       const key = symbolicPointKey(point);
       if (!seen.has(key)) {
         if (result.length >= maximumTerms) {
@@ -144,13 +176,23 @@ export function regularSignedCycleMatches(
         continue;
       }
       used.add(index);
-      for (const value of variants[index]) {
+      for (const [variant, value] of variants[index].entries()) {
+        // Variant 2k+b starts at F^k(x), inverted if b=1. A negative
+        // return wraps k entries across F^d(x)=1/x. Inverting the
+        // starting value changes all d entries, independently of k.
+        let next = odd;
+        if (cycle.sign === -1 && Math.floor(variant / 2) % 2 !== 0) {
+          next = !next;
+        }
+        if (variant % 2 !== 0 && cycle.length % 2 !== 0) {
+          next = !next;
+        }
         point[position] = value;
-        visit(position + 1);
+        visit(position + 1, next);
       }
       used.delete(index);
     }
   };
-  visit(0);
+  visit(0, frameOdd);
   return Object.freeze(result);
 }

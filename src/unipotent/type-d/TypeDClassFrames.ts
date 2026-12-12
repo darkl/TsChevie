@@ -2,7 +2,7 @@
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
 import { IntegerLattice } from '../../algebra/IntegerLattice.js';
-import { transpose } from '../../algebra/Matrix.js';
+import { transpose, type Matrix } from '../../algebra/Matrix.js';
 import { RootDatum } from '../../rootdata/RootDatum.js';
 import { isD2RootSystem } from './so4/SO4Datum.js';
 
@@ -45,6 +45,21 @@ export function classicalDGraphFrames(group: RootDatum): readonly (readonly numb
   }
 
   return orders;
+}
+
+/**
+ * Twice the defining weights of a D fork, in the ambient lattice.
+ * For roots e₂+e₁ and e₂−e₁ the difference and sum give 2e₁ and 2e₂.
+ * Doubling also works on the adjoint and half-spin lattices.
+ */
+export function doubledVectorWeights(group: RootDatum, chain: readonly number[]): Matrix {
+  const [a, b] = chain.map((i) => group.simpleroots[i]);
+  const natural = [a.map((v, j) => v - b[j]), a.map((v, j) => v + b[j])];
+
+  for (const root of chain.slice(2)) {
+    natural.push(natural[natural.length - 1].map((v, j) => v + 2 * group.simpleroots[root][j]));
+  }
+  return natural;
 }
 
 const vectorNodes = new WeakMap<RootDatum, number | undefined>();

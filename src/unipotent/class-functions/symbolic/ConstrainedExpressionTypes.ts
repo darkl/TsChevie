@@ -97,8 +97,34 @@ export interface SymplecticRegularCycle {
  */
 export type SignedEigenvalueCycle = SymplecticRegularCycle;
 
+/** A regular ±1 eigenspace in even SO is absent, hyperbolic or anisotropic. */
+export type OrthogonalPlane = 'absent' | 'split' | 'nonsplit';
+
 /** Rational type of the possible two-dimensional minus-one eigenspace in regular odd SO. */
-export type MinusOnePlane = 'absent' | 'split' | 'nonsplit';
+export type MinusOnePlane = OrthogonalPlane;
+
+/**
+ * The rational SO label over a fixed orthogonal trace profile.
+ * With neither ±1 plane, choose even or odd parity of reciprocal changes
+ * from the half-spectrum x, x^q, …, x^(q^(d−1)) for each marked orbit.
+ * Either plane makes this orientation unique.
+ */
+export interface EvenOrthogonalLabel {
+  /** Witt type of the +1 plane, or absent. */
+  readonly plusOne: OrthogonalPlane;
+  /** Witt type of the −1 plane, or absent. */
+  readonly minusOne: OrthogonalPlane;
+  /** Parity relative to the chosen cycle representatives and defining-weight frame. */
+  readonly orientation: 'even' | 'odd' | 'unique';
+}
+
+/** A regular semisimple class of SO⁺(2n) or SO⁻(2n) in odd characteristic. */
+export interface EvenOrthogonalRegularCycleParameter extends EvenOrthogonalLabel {
+  readonly kind: 'even-orthogonal';
+  readonly stratum: 'regular-cycles';
+  /** Distinct trace orbits away from ±2, marked by a choice of root of each quadratic. */
+  readonly cycles: readonly SignedEigenvalueCycle[];
+}
 
 /**
  * Regular semisimple class in split SO(2n+1) in odd characteristic.
@@ -290,6 +316,7 @@ export type SymplecticRankTwoParameter =
 
 export type ConstrainedParameter =
   | SymplecticExpressionParameter
+  | EvenOrthogonalRegularCycleParameter
   | OddOrthogonalRegularCycleParameter
   | OddOrthogonalJordanParameter;
 

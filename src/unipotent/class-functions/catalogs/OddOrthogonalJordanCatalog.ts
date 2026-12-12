@@ -3,7 +3,7 @@ import type { Matrix } from '../../../algebra/Matrix.js';
 import type { RationalLaurentPolynomial } from '../../../algebra/RationalLaurentPolynomial.js';
 import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
-import { finiteField } from '../../FiniteField.js';
+import { orthogonalFieldSize } from './RegularOrthogonalClasses.js';
 import { linearCentralizerOrder } from '../GeneralLinearClasses.js';
 import type { OddOrthogonalJordanParameter } from '../symbolic/ConstrainedExpressionTypes.js';
 import { deligneLusztigExpression } from '../symbolic/DeligneLusztigExpression.js';
@@ -33,15 +33,6 @@ import type {
 } from './OddOrthogonalJordanTypes.js';
 
 type Scope = 'semisimple' | 'all';
-
-/** Validate a field for the regular, semisimple and mixed odd SO catalogs. */
-export function oddOrthogonalFieldSize(fieldSize: number | bigint): bigint {
-  const field = finiteField(fieldSize, 0);
-  if (field.characteristic === 2) {
-    throw new RangeError('The odd orthogonal catalog requires odd characteristic');
-  }
-  return field.q;
-}
 
 function parameterFor(profile: OddOrthogonalJordanProfile): OddOrthogonalJordanParameter {
   const unit = symbolicConstant(1);
@@ -259,7 +250,7 @@ export class OddOrthogonalJordanCatalog {
       ...formula,
       classInfo,
       classExists(fieldSize: number | bigint): boolean {
-        const q = oddOrthogonalFieldSize(fieldSize);
+        const q = orthogonalFieldSize(fieldSize);
         return classInfo.classMultiplicity.evaluate(q).toBigInt() > 0n;
       },
     });
@@ -294,7 +285,7 @@ export class OddOrthogonalJordanCatalog {
   specialize(
     fieldSize: number | bigint,
   ): Iterable<NumericOddOrthogonalJordanInfo, void, undefined> {
-    return this.#numericEntries(oddOrthogonalFieldSize(fieldSize));
+    return this.#numericEntries(orthogonalFieldSize(fieldSize));
   }
 
   *#numericEntries(fieldSize: bigint): Generator<NumericOddOrthogonalJordanInfo, void, undefined> {

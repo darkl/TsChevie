@@ -2,6 +2,7 @@ import { constrainedExpression } from './ConstrainedExpressions.js';
 import type {
   ConstrainedDeligneLusztigExpression,
   ConstrainedParameter,
+  EvenOrthogonalRegularCycleParameter,
   OddOrthogonalRegularCycleParameter,
   OddOrthogonalJordanParameter,
   SymplecticExpressionParameter,
@@ -183,6 +184,22 @@ export function deligneLusztigExpression(
   parameter: readonly GeneralLinearEigenvalueType[],
   maximumTerms?: number,
 ): DeligneLusztigExpression;
+
+/**
+ * Construct the regular semisimple formula in split or nonsplit even SO at odd q.
+ * The torus word uses the caller's zero-based root indices. With no ±1 plane,
+ * the SO orientation selects even or odd reciprocal parity in the defining frame.
+ * With both planes the two simultaneous component transports contribute twice.
+ * @param parameter A marked class, for example from evenOrthogonalClassTypes.
+ * @param maximumTerms Bound on distinct matching points, default 100,000.
+ * @throws RangeError for an incompatible form, invalid label or exceeded point budget.
+ */
+export function deligneLusztigExpression(
+  input: RootDatum | RootDatumCoset,
+  word: readonly number[],
+  parameter: EvenOrthogonalRegularCycleParameter,
+  maximumTerms?: number,
+): ConstrainedDeligneLusztigExpression<EvenOrthogonalRegularCycleParameter>;
 
 /**
  * Construct a symbolic formula for an odd SO Jordan family. The signed torus
