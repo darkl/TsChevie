@@ -255,7 +255,10 @@ export type {
   TorusCharacterPresentation,
   FiniteTorusCharacterPresentation,
 } from './class-functions/symbolic/TorusCharacterPresentation.js';
-export type { TorusCharacterExpression } from './class-functions/symbolic/TorusCharacterCharts.js';
+export type {
+  TorusCharacterExpression,
+  TorusCharacterPresentationInput,
+} from './class-functions/symbolic/TorusCharacterCharts.js';
 export type {
   GeneralLinearEigenvalueType,
   EigenvalueExpression,

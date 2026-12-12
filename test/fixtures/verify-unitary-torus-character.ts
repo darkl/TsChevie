@@ -167,6 +167,6 @@ export function verifyUnitaryCharacterScope(api: PublicAPI): void {
         throw new Error('A coupled chart unexpectedly exposed independent character parameters');
       }
     },
-    { name: 'RangeError', message: /full GL or U/ },
+    { name: 'RangeError', message: /determinant|coupled/i },
   );
 }

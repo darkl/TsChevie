@@ -25,6 +25,9 @@ function independentCharacterWeights(expression: TorusCharacterExpression): Matr
   if (chart.similitudeCoordinate !== undefined) {
     throw new RangeError('Similitude character charts require a coupled lattice presentation');
   }
+  if (chart.determinantRelation !== undefined) {
+    throw new RangeError('Determinant-one character charts require a coupled lattice presentation');
+  }
   return chart.coordinates;
 }
 
@@ -64,7 +67,7 @@ function cyclicModulus(weight: readonly number[], F: Matrix): LaurentPolynomial 
  * are selected. Later pass chosen integral residues to expression.specialize
  * in coordinate order, using the existing exact multiplicative-phase convention.
  * Full-group chart providers certify independence; determinant and central
- * quotients and GSp retain their coupled character lattice presentations.
+ * quotients and GSp use torusCharacterPresentation for their coupled character lattices.
  * @throws RangeError for coupled charts, unsupported returns or invalid/duplicate coordinate names.
  * @example
  * const f = deligneLusztigExpression(rootdatum('gl', 2), [0], [

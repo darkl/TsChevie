@@ -14,7 +14,7 @@ import { finiteField } from '../../FiniteField.js';
 import {
   characterParameterNames,
   torusCharacterChart,
-  type TorusCharacterExpression,
+  type TorusCharacterPresentationInput,
 } from './TorusCharacterCharts.js';
 
 /** One formal exponent on a primitive defining weight, before imposing the torus relations. */
@@ -58,17 +58,25 @@ export interface FiniteTorusCharacterPresentation {
 export interface TorusCharacterPresentation {
   /** Original embedded rational torus, including its full ambient lattice action. */
   readonly torus: RootDatumSubcoset;
-  /** One generator per defining-weight basis row, including the common GSp multiplier. */
+  /** One generator per primitive weight-basis row; SL/SU omit the last dependent natural weight. */
   readonly generators: readonly TorusCharacterGenerator[];
   /** Exact relation rows qA−I, where A is torus.F in the generator basis. */
   readonly relations: readonly (readonly LaurentPolynomial[])[];
   /** Rows follow theta-argument coordinates; columns follow presentation-generator indices. */
   readonly argumentWeights: Matrix;
   /**
-   * Index of the shared GSp multiplier in generators; absent for GL, U, Sp and SO.
+   * Index of the shared GSp multiplier in generators; absent for GL, U, SL, SU, Sp and SO.
    * Theta-argument coordinates are given separately by argumentWeights rows.
    */
   readonly similitudeCoordinate?: number;
+  /**
+   * For SL/SU, one polynomial exponent per ordered theta coordinate.
+   * Adding a multiple of this row gives the same restricted character.
+   * A length-d extending cycle has exponent 1+q+…+q^(d−1) in SL and
+   * 1−q+…+(−q)^(d−1) in SU. The determinant group has order q−1 or q+1.
+   * Other families omit this field; the primitive-basis relations remain qA−I.
+   */
+  readonly determinantRelation?: readonly LaurentPolynomial[];
   /**
    * Specialize the relations at a prime-power field size using exact integer Smith operations.
    * Returns the finite quotient and its transport to the formula's existing theta chart.
@@ -128,9 +136,10 @@ function specializePresentation(
 }
 
 /**
- * Present the characters of a GL, U, split Sp/GSp or supported SO rational torus without choosing q.
+ * Present characters of a GL/U, SL/SU, split Sp/GSp or supported SO torus without choosing q.
  * Relations are rows of qA−I in a certified primitive defining-weight basis;
  * generator indices differ from theta-coordinate indices when Frobenius cycles have length >1.
+ * SL/SU use n−1 independent natural weights and expose the extending determinantRelation.
  * Both even SO Witt forms retain the full outer action in torus.F.
  * The original theta argument trees and class-existence conditions remain on expression.
  *
@@ -150,7 +159,7 @@ function specializePresentation(
  * torusCharacterPresentation(f, ['r', 'm']).specialize(3).invariantFactors; // [8n]
  */
 export function torusCharacterPresentation(
-  expression: TorusCharacterExpression,
+  expression: TorusCharacterPresentationInput,
   names?: readonly string[],
 ): TorusCharacterPresentation {
   const chart = torusCharacterChart(expression);
@@ -170,16 +179,20 @@ export function torusCharacterPresentation(
       }),
     ),
   );
-  let multiplier: Pick<TorusCharacterPresentation, 'similitudeCoordinate'> = {};
+  let coupling: Pick<TorusCharacterPresentation, 'similitudeCoordinate' | 'determinantRelation'> =
+    {};
   if (chart.similitudeCoordinate !== undefined) {
-    multiplier = { similitudeCoordinate: chart.similitudeCoordinate };
+    coupling = { similitudeCoordinate: chart.similitudeCoordinate };
+  }
+  if (chart.determinantRelation !== undefined) {
+    coupling = { ...coupling, determinantRelation: chart.determinantRelation };
   }
   return Object.freeze({
     torus: expression.torus,
     generators,
     relations,
     argumentWeights,
-    ...multiplier,
+    ...coupling,
     specialize(fieldSize: number | bigint): FiniteTorusCharacterPresentation {
       return specializePresentation(generators, relations, argumentWeights, fieldSize);
     },

@@ -1111,8 +1111,12 @@ const gspFiniteCharacters: import('tschevie/unipotent').FiniteTorusCharacterPres
   gspPresentation.specialize(3);
 const gspArgumentExponents: readonly bigint[] = gspFiniteCharacters.argumentExponents([1n, 0n]);
 const gspAmbientCharacter: readonly bigint[] = gspFiniteCharacters.ambientCharacter([1n, 0n]);
-// @ts-expect-error Coupled determinant-kernel charts need a separate basis certificate.
-gspCharacterAPI.torusCharacterPresentation(coupledUnitaryCyclic);
+const determinantPresentationInput: import('tschevie').TorusCharacterPresentationInput =
+  coupledUnitaryCyclic;
+const determinantPresentation: import('tschevie/unipotent').TorusCharacterPresentation =
+  gspCharacterAPI.torusCharacterPresentation(determinantPresentationInput);
+const determinantCharacterRelation: readonly import('tschevie').LaurentPolynomial[] | undefined =
+  determinantPresentation.determinantRelation;
 
 const scalarThreeProfile = {
   primary: Array.from({ length: 3 }, () => ({ degree: 1, partition: [1] })),

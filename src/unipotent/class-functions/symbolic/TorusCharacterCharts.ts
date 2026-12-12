@@ -1,4 +1,8 @@
-import type { Matrix } from '../../../algebra/Matrix.js';
+import { integerInverse, type Matrix } from '../../../algebra/Matrix.js';
+import { q, LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
+import type { SpecialLinearParameter } from '../catalogs/SpecialLinearClassCatalog.js';
+import type { SpecialUnitaryParameter } from '../catalogs/SpecialUnitaryDomain.js';
+import { typeATorusCycles } from './signed-cycles/SignedCycleMatching.js';
 import type { UnitaryJordanParameter } from '../catalogs/UnitaryClassCatalog.js';
 import type { EvenOrthogonalJordanParameter } from '../catalogs/EvenOrthogonalJordanTypes.js';
 import type { DeligneLusztigExpression } from './DeligneLusztigExpression.js';
@@ -12,7 +16,7 @@ import type {
 } from './ConstrainedExpressionTypes.js';
 import { evenOrthogonalFrame, signedCycleFrame } from './signed-cycles/SignedCycleFrame.js';
 
-/** Supported formulas with a certified full defining-weight character basis. */
+/** Supported formulas with a certified defining-weight chart in the original character lattice. */
 export type TorusCharacterExpression =
   | DeligneLusztigExpression
   | ConstrainedDeligneLusztigExpression<
@@ -24,18 +28,69 @@ export type TorusCharacterExpression =
       | EvenOrthogonalJordanParameter
     >;
 
+/** Formula accepted by a full character-lattice presentation, including SL/SU determinant kernels. */
+export type TorusCharacterPresentationInput =
+  | TorusCharacterExpression
+  | ConstrainedDeligneLusztigExpression<SpecialLinearParameter | SpecialUnitaryParameter>;
+
 /** Original integral basis and the formula's possibly shorter torus-coordinate chart. */
 export interface TorusCharacterChart {
   readonly frame: Matrix;
   readonly coordinates: Matrix;
   /** Index of the common multiplier weight in frame, when present. */
   readonly similitudeCoordinate?: number;
+  /** Polynomial theta-coordinate exponents of an extending GL/U determinant character. */
+  readonly determinantRelation?: readonly LaurentPolynomial[];
 }
 
 type ConstrainedChart = ConstrainedDeligneLusztigExpression<ConstrainedParameter>;
 type ChartProvider = (expression: ConstrainedChart) => TorusCharacterChart;
 
+/**
+ * The n natural weights in SL/SU sum to zero; the first n−1 are a primitive basis.
+ * On a length-d cycle the determinant is the product of x, x^(step*q), … .
+ * Its exponent sum records the determinant twist that becomes trivial after restriction.
+ */
+function determinantCharacterChart(
+  expression: ConstrainedChart,
+  step: 1 | -1,
+): TorusCharacterChart {
+  const weights = expression.weightFrame;
+  const rank = expression.group.rank;
+  if (
+    weights.length !== rank + 1 ||
+    !weights[0].every((_, i) => weights.reduce((sum, row) => sum + BigInt(row[i]), 0n) === 0n)
+  ) {
+    throw new RangeError('A determinant-one chart needs the n natural weights with sum zero');
+  }
+  const frame = weights.slice(0, -1);
+  integerInverse(frame);
+  const cycles = typeATorusCycles(weights, expression.torus.F, step);
+  if (
+    cycles.length !== expression.coordinateWeights.length ||
+    cycles.some((cycle, i) =>
+      weights[cycle.indices[0]].some((value, j) => value !== expression.coordinateWeights[i][j]),
+    )
+  ) {
+    throw new RangeError('Determinant character coordinates must follow the natural torus cycles');
+  }
+  const determinantRelation = Object.freeze(
+    cycles.map((cycle) => {
+      let sum = new LaurentPolynomial([0]);
+      let power = new LaurentPolynomial([1]);
+      for (let i = 0; i < cycle.length; i++) {
+        sum = sum.add(power);
+        power = power.mul(q).mul(step);
+      }
+      return sum;
+    }),
+  );
+  return { frame, coordinates: expression.coordinateWeights, determinantRelation };
+}
+
 const chartProviders: Partial<Record<ConstrainedParameter['kind'], ChartProvider>> = {
+  'special-linear': (expression) => determinantCharacterChart(expression, 1),
+  'special-unitary': (expression) => determinantCharacterChart(expression, -1),
   unitary: (expression) => ({
     frame: expression.weightFrame,
     coordinates: expression.coordinateWeights,
@@ -62,12 +117,14 @@ const chartProviders: Partial<Record<ConstrainedParameter['kind'], ChartProvider
 };
 
 /**
- * Resolve a GL, U, split Sp/GSp or supported SO chart in the caller's integral lattice.
+ * Resolve a GL/U, SL/SU, split Sp/GSp or supported SO chart in the caller's integral lattice.
  * The paired-lattice certificates preserve the SO vector form and the coupled GSp multiplier row.
  * Even SO charts use the expression's full torus Frobenius, including a nonsplit outer sign.
- * @throws RangeError for determinant-kernel or central-quotient charts without this basis.
+ * @throws RangeError for a chart without a certified primitive lattice basis.
  */
-export function torusCharacterChart(expression: TorusCharacterExpression): TorusCharacterChart {
+export function torusCharacterChart(
+  expression: TorusCharacterPresentationInput,
+): TorusCharacterChart {
   if ('torusCycles' in expression) {
     return {
       frame: expression.naturalWeights,
@@ -76,9 +133,7 @@ export function torusCharacterChart(expression: TorusCharacterExpression): Torus
   }
   const provider = chartProviders[expression.parameter.kind];
   if (provider === undefined) {
-    throw new RangeError(
-      'Character parameters require a full GL or U expression or certified split Sp/GSp or SO vector chart',
-    );
+    throw new RangeError('Character parameters require a certified defining-weight torus chart');
   }
   return provider(expression);
 }
