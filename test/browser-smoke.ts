@@ -154,6 +154,41 @@ export function runBrowserSmoke(): BrowserSmokeResult {
     'even SO orientation and torus intersection',
   );
 
+  const oriented = library.evenOrthogonalClassTypes(rootdatum('so', 8), { scope: 'all' });
+  const pair = oriented.expression([1, 3], {
+    primary: [],
+    plusOne: { rank: 2, form: 'split', unipotentLabel: '11,2' },
+    minusOne: { rank: 2, form: 'split', unipotentLabel: '2,11' },
+  });
+  check(
+    pair.classInfo.profile.orientation === 'odd' &&
+      pair.classInfo.connectedLabels.length === 2 &&
+      pair.terms.length === 2 &&
+      pair.terms.every((term) =>
+        term.coefficient.equals(new library.LaurentPolynomial([2, 0, -2])),
+      ),
+    'joint SO8 labels and torus terms',
+  );
+
+  const unitary = library.unitaryClassTypes(rootdatum('u', 8));
+  const formula = unitary.expression([0], {
+    primary: [
+      { degree: 1, partition: [1, 1, 1, 1] },
+      { degree: 2, partition: [2] },
+    ],
+  });
+  const atThree = formula.specialize({
+    fieldSize: 3,
+    eigenvalues: { x1: 0, x2: new library.Rational(1, 8) },
+    character: [0, 2, 0],
+  });
+  check(
+    !formula.classExists(2) &&
+      formula.terms.length === 6 &&
+      atThree.value.toCanonical(4).join(',') === '2240,-3584',
+    'mixed U8 torus allocations and character',
+  );
+
   const orthogonalD4 = rootdatum('so', 9);
   const d4Splitting = library.rationalSemisimpleClasses(
     orthogonalD4,

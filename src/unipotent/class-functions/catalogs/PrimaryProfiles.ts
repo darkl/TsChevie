@@ -1,9 +1,21 @@
+import { comparePartitions } from '../../classical/characters/ClassicalSymbols.js';
 import { integerPartitions } from '../../classical/characters/SymmetricCharacters.js';
 import type { DecoratedTraceOrbit } from './TraceOrbits.js';
 
-/** Dimension of the GL or unitary factor over the trace field. */
-export function primaryBlockSize(primary: DecoratedTraceOrbit): number {
+type PartitionedPrimary = Pick<DecoratedTraceOrbit, 'partition'>;
+
+/** Dimension of the multiplicity space on a single eigenvalue. */
+export function primaryBlockSize(primary: PartitionedPrimary): number {
   return primary.partition.reduce((sum, part) => sum + part, 0);
+}
+
+/** After the degree and any sign, order by multiplicity and then by Jordan parts. */
+export function comparePrimaryPartitions(a: PartitionedPrimary, b: PartitionedPrimary): number {
+  const difference = primaryBlockSize(a) - primaryBlockSize(b);
+  if (difference !== 0) {
+    return difference;
+  }
+  return comparePartitions(a.partition, b.partition);
 }
 
 /** Rank occupied by one non-self-dual primary block over the base field. */
@@ -19,17 +31,7 @@ export function comparePrimary(a: DecoratedTraceOrbit, b: DecoratedTraceOrbit): 
   if (a.sign !== b.sign) {
     return b.sign - a.sign;
   }
-  const size = primaryRank(a) - primaryRank(b);
-  if (size !== 0) {
-    return size;
-  }
-  for (let i = 0; i < Math.max(a.partition.length, b.partition.length); i++) {
-    const difference = (a.partition[i] ?? 0) - (b.partition[i] ?? 0);
-    if (difference !== 0) {
-      return difference;
-    }
-  }
-  return 0;
+  return comparePrimaryPartitions(a, b);
 }
 
 /** Validate and snapshot distinct primary entries; repeated identical entries remain distinct. */

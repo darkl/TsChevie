@@ -1,4 +1,3 @@
-import type { LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
 import type { Matrix } from '../../../algebra/Matrix.js';
 import type { RationalLaurentPolynomial } from '../../../algebra/RationalLaurentPolynomial.js';
 import type { RootDatum } from '../../../rootdata/RootDatum.js';
@@ -15,6 +14,7 @@ import {
   type OrthogonalBlockChoice,
 } from '../symbolic/orthogonal/OrthogonalBlockClasses.js';
 import {
+  numericJordanRecord,
   orthogonalJordanBlocks,
   orthogonalJordanRecord,
   withOrthogonalClass,
@@ -23,7 +23,7 @@ import { realizableProfiles, totalMultiplicity } from './PrimaryCounting.js';
 import { normalizedPrimary, primaryRank } from './PrimaryProfiles.js';
 import { orthogonalFieldSize } from './RegularOrthogonalClasses.js';
 import { traceOrbitCount } from './TraceOrbitCounts.js';
-import { jordanCycles, type DecoratedTraceOrbit, type TraceOrbitKey } from './TraceOrbits.js';
+import { jordanCycles, type DecoratedTraceOrbit } from './TraceOrbits.js';
 import type {
   NumericOddOrthogonalJordanInfo,
   OddOrthogonalJordanExpression,
@@ -49,14 +49,8 @@ function record(
   minus: OrthogonalBlockChoice | undefined,
 ): OddOrthogonalJordanInfo {
   const canonical = Object.freeze({ primary, ...orthogonalParameters(plus, minus) });
-  let componentGroupOrder: 1n | 2n = 1n;
-  let componentStabilizerOrder: 1n | 2n = 1n;
   let extra: Pick<OddOrthogonalJordanInfo, 'minusOne'> = {};
   if (minus !== undefined && minus.form !== undefined) {
-    componentGroupOrder = 2n;
-    if (minus.orbit.labels.length === 1) {
-      componentStabilizerOrder = 2n;
-    }
     extra = { minusOne: Object.freeze({ ...minus.orbit, form: minus.form }) };
   }
   return orthogonalJordanRecord(
@@ -68,11 +62,10 @@ function record(
         discriminantSign: orthogonalWittSign(primary, minus),
       }),
       ...extra,
-      componentGroupOrder,
-      componentStabilizerOrder,
     },
     plus,
     minus,
+    minus?.orbit.labels.length ?? 1,
     () => parameterFor(canonical),
   );
 }
@@ -203,30 +196,7 @@ export class OddOrthogonalJordanCatalog {
       if (info.minusOne !== undefined) {
         extra = { minusOne: info.minusOne };
       }
-      yield Object.freeze({
-        name: info.name,
-        profile: info.profile,
-        isSemisimple: info.isSemisimple,
-        plusOne: info.plusOne,
-        ...extra,
-        fieldSize,
-        classMultiplicity: count,
-        conditions: info.conditions,
-        componentGroupOrder: info.componentGroupOrder,
-        componentStabilizerOrder: info.componentStabilizerOrder,
-        get parameter(): OddOrthogonalJordanParameter {
-          return info.parameter;
-        },
-        get traceOrbits(): readonly TraceOrbitKey[] {
-          return info.traceOrbits;
-        },
-        get connectedOrderPolynomial(): LaurentPolynomial {
-          return info.connectedOrderPolynomial;
-        },
-        get centralizerOrderPolynomial(): LaurentPolynomial {
-          return info.centralizerOrderPolynomial;
-        },
-      });
+      yield numericJordanRecord(info, fieldSize, count, { plusOne: info.plusOne, ...extra });
     }
   }
 

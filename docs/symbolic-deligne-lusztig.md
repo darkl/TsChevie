@@ -6,13 +6,24 @@ coefficients in q multiplied by formal torus-character values θ(t). Eigenvalues
 Frobenius conjugates and norm maps remain symbolic. Import the API from
 `tschevie` or `tschevie/unipotent`.
 
-Choose a starting point.
+## Choose a class and torus
 
-- **A rational unipotent label** — [find its family and compute the formula](#from-a-class-label-to-a-formula).
-- **A primary profile** — [choose the catalog](#supplied-classes-and-class-catalogs) for the group and scope.
-- **Named eigenvalues** — [supply the class directly](#start-with-a-supplied-class) using
-  the [parameter guide](#choose-the-class-parameters).
-- **A mixed class over a specific field** — [evaluate its exact value](deligne-lusztig.md#exact-values-on-a-rational-mixed-class).
+1. Pick the [class catalog](#supplied-classes-and-class-catalogs) for your group.
+   In full U use `unitaryClassTypes(G)`. In SO choose `{ scope: 'all' }` for
+   mixed classes. Use `catalog.classInfo(profile)` for a known profile or
+   iterate `catalog.classTypes` to find the relevant rational labels.
+2. In these Jordan catalogs call `catalog.expression(word, entry.profile)`.
+   The zero-based word specifies the Weyl element w. The torus uses wF,
+   including the group's Frobenius. Read each `term.coefficient` together
+   with the ordered coordinates in `term.theta.argument`.
+3. Check `formula.classExists(q)` for the family. To evaluate one class,
+   assign the marked eigenvalues and a character in `formula.specialize(...)`.
+   The [U₆ example](#full-unitary-torus-sums) separates an unavailable family,
+   an empty intersection and cancellation of nonzero terms.
+
+For [named eigenvalues](#start-with-a-supplied-class), pass the marked
+parameter directly. For [an individual mixed class](deligne-lusztig.md#exact-values-on-a-rational-mixed-class)
+over a chosen field, use the finite-field evaluator.
 
 ## From a class label to a formula
 
@@ -210,6 +221,47 @@ The [unitary centralizer description](https://arxiv.org/pdf/0902.2238#page=37)
 explains the two return groups. Specialization checks exact periods,
 disjointness of marked orbits, and prescribed norms even for an empty sum.
 
+### Two allocations on one unitary torus
+
+In U₈ take a period-one eigenvalue a with partition (1,1,1,1) and a
+period-two orbit {b, b^(−q)} with partition (2). The centralizer of the
+semisimple part is U₄(q) × GL₂(q²). Word `[0]` marks the cycles in order
+(4,2,2). The regular unipotent in GL₂ contributes 1 in either allocation,
+so the two Green coefficients come from the identity in U₄.
+
+| θ argument  | Cycles assigned to U₄ | Coefficient at each point |
+| ----------- | --------------------- | ------------------------- |
+| (bᵢ, a, a)  | (2,2)                 | (q+1)(q³+1)(q²+1)         |
+| (a, bᵢ, bⱼ) | (4)                   | (q+1)(q³+1)(1−q²)         |
+
+Each bᵢ or bⱼ ranges independently over the two phases. At q = 3 set
+a = 1 and choose a primitive b in 𝔽₉×. Exponent two on the first short
+cycle sends both phases to i. The sum is 2·1120 − 4·896i.
+
+```js
+import { Rational, rootdatum, unitaryClassTypes } from 'tschevie';
+
+const catalog = unitaryClassTypes(rootdatum('u', 8));
+const formula = catalog.expression([0], {
+  primary: [
+    { degree: 1, partition: [1, 1, 1, 1] },
+    { degree: 2, partition: [2] },
+  ],
+});
+console.log(formula.terms.length);
+const { value } = formula.specialize({
+  fieldSize: 3,
+  eigenvalues: { x1: 0, x2: new Rational(1, 8) },
+  character: [0, 2, 0],
+});
+console.log(value.toCanonical(4).join(', ')); // coefficients of 1 and i
+```
+
+```text
+6
+2240, -3584
+```
+
 ## Regular even orthogonal class families
 
 For odd q, `evenOrthogonalClassTypes(G)` takes the vector datum
@@ -302,6 +354,7 @@ for (const pair of info.connectedLabels) {
   console.log(pair.plusOne, pair.minusOne);
 }
 const formula = catalog.expression([1, 3], info.profile);
+console.log(formula.terms.map((term) => term.coefficient.toString()).join(', '));
 console.log(formula.terms.length, formula.classExists(3));
 console.log(formula.specialize({ fieldSize: 3, eigenvalues: {} }).value.toString());
 ```
@@ -310,6 +363,7 @@ console.log(formula.specialize({ fieldSize: 3, eigenvalues: {} }).value.toString
 odd
 11,2 2,11
 2,11 11,2
+-2q^2 + 2, -2q^2 + 2
 2 true
 -32
 ```
@@ -676,6 +730,7 @@ from the committed Chevie.jl fixtures through the catalog's symbolic parameters.
 
 | Workflow                                                   | Parameter                                | Guide section                                                        |
 | ---------------------------------------------------------- | ---------------------------------------- | -------------------------------------------------------------------- |
+| Full Uₙ, arbitrary Jordan types                            | `entry.profile` for `catalog.expression` | [Unitary orbits and torus cycles](#full-unitary-torus-sums)          |
 | Split GLₙ, arbitrary Jordan types                          | Array of named primary factors           | [GL primary parameters](#gl-primary-parameters)                      |
 | Split Sp₂ₙ/GSp₂ₙ, regular semisimple classes               | `stratum:'regular-cycles'`               | [Signed cycles](#regular-symplectic-signed-cycles)                   |
 | Split Sp₂ₙ/GSp₂ₙ, repeated non-self-dual eigenvalue orbits | `stratum:'semisimple-cycles'`            | [Repeated cycles](#repeated-non-self-dual-symplectic-cycles)         |

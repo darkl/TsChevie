@@ -8,7 +8,6 @@ import { unitaryOrderProduct } from '../../type-a/TypeAProducts.js';
 import { unitaryClassDomain } from '../GeneralLinearClassFrame.js';
 import { deligneLusztigExpression } from '../symbolic/DeligneLusztigExpression.js';
 import type { ConstrainedDeligneLusztigExpression } from '../symbolic/ConstrainedExpressionTypes.js';
-import { unitaryReturnSign } from '../symbolic/signed-cycles/UnitaryCycles.js';
 import {
   generalLinearClassParameter,
   linearCentralizerOrder,
@@ -16,6 +15,7 @@ import {
   linearPrimaryPools,
   linearPrimaryProfiles,
   linearProfileName,
+  unitaryReturnSign,
 } from '../GeneralLinearClasses.js';
 import type { SymbolicElement } from '../symbolic/SymbolicElementTypes.js';
 import { symbolicConstant } from '../symbolic/SymbolicElements.js';
@@ -230,9 +230,10 @@ export class UnitaryClassCatalog {
 
   /**
    * Compute the symbolic Deligne–Lusztig formula on one Jordan family.
-   * The zero-based Weyl word specifies the torus in this catalog's weight frame.
-   * Each term uses one theta coordinate per cycle of the permutation underlying
-   * wF. Empty terms mean the torus misses this class whenever the family exists.
+   * Supply a zero-based Weyl word w and the profile of a catalog entry.
+   * The torus cycles come from wF, including the reversing Frobenius. Each
+   * theta argument follows the order of coordinateWeights. Use classExists(q)
+   * to test the profile even when the torus has no matching points.
    * @throws RangeError for an invalid word, profile or point budget, including
    * a sum exceeding maximumTerms (default 100,000).
    * @example

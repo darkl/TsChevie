@@ -44,24 +44,43 @@ label its unipotent characters, with degrees expressed in the field size q.
 
 ## API map
 
-| Import               | What to compute                                                          | Examples                                                                                                                                                                  |
-| -------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tschevie`           | All public APIs, including `mixedClasses`                                | [Mixed classes in PGL₄](docs/mixed-classes.md)                                                                                                                            |
-| `tschevie/coxeter`   | Roots, reduced words and Bruhat order                                    | [Group words](docs/hecke.md#group-words-and-written-products)                                                                                                             |
-| `tschevie/rootdata`  | Integral root data, Frobenius, rational tori and semisimple classes      | [Rational splitting](docs/root-data.md#rational-splitting-of-a-given-semisimple-orbit), [torus intersections](docs/torus-intersection.md)                                 |
-| `tschevie/hecke`     | Standard and Kazhdan–Lusztig bases, cells and character tables           | [Unequal parameters in B₂](docs/hecke.md#type-b-unequal-parameter-character-tables), [Schur elements](docs/hecke-schur.md)                                                |
-| `tschevie/unipotent` | Characters, Green tables, ICC matrices, induction and character formulas | [Class labels](docs/unipotent-data.md), [Green values](docs/green-values.md#symbolic-and-numeric-calls), [ICC matrices](docs/icc.md), [Levi maps](docs/harish-chandra.md) |
+| Import               | What to compute                                                          | Examples                                                                                                                                                                                                              |
+| -------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tschevie`           | All public APIs, including `mixedClasses`                                | [Mixed classes in PGL₄](docs/mixed-classes.md), [product tables](docs/products.md)                                                                                                                                    |
+| `tschevie/coxeter`   | Roots, reduced words and Bruhat order                                    | [Group words](docs/hecke.md#group-words-and-written-products)                                                                                                                                                         |
+| `tschevie/rootdata`  | Integral root data, Frobenius, rational tori and semisimple classes      | [Rational splitting](docs/root-data.md#rational-splitting-of-a-given-semisimple-orbit), [torus intersections](docs/torus-intersection.md)                                                                             |
+| `tschevie/hecke`     | Standard and Kazhdan–Lusztig bases, cells and character tables           | [Unequal parameters in B₂](docs/hecke.md#type-b-unequal-parameter-character-tables), [Schur elements](docs/hecke-schur.md)                                                                                            |
+| `tschevie/unipotent` | Characters, Green tables, ICC matrices, induction and character formulas | [Class labels](docs/unipotent-data.md), [characters](docs/unipotent-characters.md), [Green values](docs/green-values.md#symbolic-and-numeric-calls), [ICC matrices](docs/icc.md), [Levi maps](docs/harish-chandra.md) |
 
-## Character calculations
+## From a class profile to a character formula
 
-- Go [from a class label to a symbolic formula](docs/symbolic-deligne-lusztig.md#from-a-class-label-to-a-formula)
-  or [supply eigenvalues and Jordan blocks](docs/symbolic-deligne-lusztig.md#start-with-a-supplied-class).
-  [Compare the catalogs](docs/symbolic-deligne-lusztig.md#supplied-classes-and-class-catalogs)
-  for Sp, GSp and SO or [count full unitary Jordan families](docs/mixed-classes.md#full-unitary-jordan-families) before choosing a field.
-- Follow the [component transports in SO₅](docs/symbolic-deligne-lusztig.md#component-transport-contribution-expressions)
-  or evaluate [an exact character on a rational mixed class](docs/deligne-lusztig.md#exact-values-on-a-rational-mixed-class).
-- Inspect [unipotent character records](docs/unipotent-characters.md) and
-  [product tables with Frobenius cycles](docs/products.md).
+Choose a Jordan profile and a torus word before choosing the field size q.
+In U₄ the word `[0]` gives a four-cycle. A period-two eigenvalue orbit
+with multiplicity two meets this torus at two points.
+
+```js
+import { rootdatum, unitaryClassTypes } from 'tschevie';
+
+const catalog = unitaryClassTypes(rootdatum('u', 4));
+const profile = { primary: [{ degree: 2, partition: [1, 1] }] };
+const formula = catalog.expression([0], profile);
+console.log(formula.terms.map((term) => term.coefficient.toString()).join(', '));
+console.log(formula.classExists(2), formula.classExists(3));
+```
+
+```text
+-q^2 + 1, -q^2 + 1
+false true
+```
+
+Each coefficient multiplies θ at the point in `term.theta.argument`.
+The family first exists at q = 3. [Specialize a unitary formula](docs/symbolic-deligne-lusztig.md#full-unitary-torus-sums)
+or [choose a class catalog](docs/symbolic-deligne-lusztig.md#supplied-classes-and-class-catalogs).
+
+- Start with [a connected SO₄ label in SO₅](docs/symbolic-deligne-lusztig.md#from-a-class-label-to-a-formula)
+  or [a pair of orientations in SO₈](docs/symbolic-deligne-lusztig.md#even-orthogonal-jordan-families).
+- [Supply eigenvalues directly](docs/symbolic-deligne-lusztig.md#start-with-a-supplied-class)
+  or [evaluate an individual class over a finite field](docs/deligne-lusztig.md#exact-values-on-a-rational-mixed-class).
 
 ## Development
 

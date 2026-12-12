@@ -34,8 +34,10 @@ selected with `mixedClasses(splitting, 1)`.
 
 For a symbolic family before choosing q, use the
 [class catalogs](symbolic-deligne-lusztig.md#supplied-classes-and-class-catalogs).
-The [SO₅ example](symbolic-deligne-lusztig.md#from-a-class-label-to-a-formula)
-starts with a connected unipotent label and keeps the torus character formal.
+Start with a [unitary primary profile](#full-unitary-jordan-families),
+[a connected SO₄ label in SO₅](symbolic-deligne-lusztig.md#from-a-class-label-to-a-formula)
+or [two connected labels in SO₈](symbolic-deligne-lusztig.md#even-orthogonal-jordan-families).
+Each example links the class data to a symbolic torus sum.
 
 ## Records and indexing
 

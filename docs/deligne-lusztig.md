@@ -45,15 +45,13 @@ console.log(split.scalarProduct(elliptic), elliptic.scalarProduct(elliptic));
 
 ## Symbolic formulas in eigenvalue parameters
 
-The [symbolic guide](symbolic-deligne-lusztig.md#from-a-class-label-to-a-formula)
-takes a class label and torus word to a formula in q and formal θ(t).
-Choose a [class catalog](symbolic-deligne-lusztig.md#supplied-classes-and-class-catalogs)
-for split Sp/GSp, split odd SO or either even SO vector form. The
-[even SO Jordan example](symbolic-deligne-lusztig.md#even-orthogonal-jordan-families)
-shows how the two fixed-space orientations determine each Green coefficient.
-Both SO catalogs use odd characteristic. You can also
-[supply named eigenvalues](symbolic-deligne-lusztig.md#choose-the-class-parameters),
-including arbitrary Jordan types in split GLₙ.
+Use the [class-to-formula guide](symbolic-deligne-lusztig.md#choose-a-class-and-torus)
+to choose a torus word, inspect the Green polynomials and specialize
+the ordered θ arguments. The [unitary example](symbolic-deligne-lusztig.md#two-allocations-on-one-unitary-torus)
+shows how the same torus receives two coefficients. In odd characteristic
+the [SO₈ example](symbolic-deligne-lusztig.md#even-orthogonal-jordan-families)
+shows how connected labels select an orientation. For split GLₙ use
+[named primary factors](symbolic-deligne-lusztig.md#gl-primary-parameters).
 
 ### Regular symplectic signed cycles
 

@@ -2,6 +2,7 @@ import { ONE, q, LaurentPolynomial } from '../../algebra/LaurentPolynomial.js';
 import { RationalLaurentPolynomial } from '../../algebra/RationalLaurentPolynomial.js';
 import { integerPartitions } from '../classical/characters/SymmetricCharacters.js';
 import { mobius, primaryMultiplicity } from './catalogs/PrimaryCounting.js';
+import { comparePrimaryPartitions, primaryBlockSize } from './catalogs/PrimaryProfiles.js';
 import { typeAOrderProduct } from '../type-a/TypeAProducts.js';
 import type {
   GeneralLinearClassInfo,
@@ -9,25 +10,19 @@ import type {
   GeneralLinearPrimaryType,
 } from './DeligneLusztigTypes.js';
 
-function size(p: readonly number[]): number {
-  return p.reduce((n, v) => n + v, 0);
-}
-
 function compare(a: GeneralLinearPrimaryType, b: GeneralLinearPrimaryType): number {
   if (a.degree !== b.degree) {
     return a.degree - b.degree;
   }
-  const first = size(a.partition) - size(b.partition);
-  if (first !== 0) {
-    return first;
+  return comparePrimaryPartitions(a, b);
+}
+
+/** The d-th return of x ↦ x^(−q) is split for even d and unitary for odd d. */
+export function unitaryReturnSign(degree: number): 1 | -1 {
+  if (degree % 2 === 0) {
+    return 1;
   }
-  for (let i = 0; i < Math.max(a.partition.length, b.partition.length); i++) {
-    const difference = (a.partition[i] ?? 0) - (b.partition[i] ?? 0);
-    if (difference !== 0) {
-      return difference;
-    }
-  }
-  return 0;
+  return -1;
 }
 
 /** Normalize partitions in input order so named eigenvalues retain their assigned Jordan data. */
@@ -58,7 +53,7 @@ export function linearClassEntries(
       partition: Object.freeze([...p.partition].sort((a, b) => b - a)),
     });
   });
-  if (result.reduce((m, p) => m + p.degree * size(p.partition), 0) !== n) {
+  if (result.reduce((m, p) => m + p.degree * primaryBlockSize(p), 0) !== n) {
     throw new RangeError(`The primary type must have the ${family} natural dimension`);
   }
   return Object.freeze(result);
@@ -190,7 +185,7 @@ export function* linearPrimaryProfiles(
   for (let degree = minimum?.degree ?? 1; degree <= remaining; degree++) {
     let firstSize = 1;
     if (minimum?.degree === degree) {
-      firstSize = size(minimum.partition);
+      firstSize = primaryBlockSize(minimum);
     }
     for (let count = firstSize; count * degree <= remaining; count++) {
       for (const partition of integerPartitions(count)) {

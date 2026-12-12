@@ -1,4 +1,3 @@
-import type { LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
 import type { Matrix } from '../../../algebra/Matrix.js';
 import type { RationalLaurentPolynomial } from '../../../algebra/RationalLaurentPolynomial.js';
 import type { RootDatum } from '../../../rootdata/RootDatum.js';
@@ -19,12 +18,13 @@ import { normalizedPrimary, primaryRank } from './PrimaryProfiles.js';
 import { orthogonalFieldSize } from './RegularOrthogonalClasses.js';
 import {
   evenBlockChoices,
+  numericJordanRecord,
   orthogonalJordanBlocks,
   orthogonalJordanRecord,
   withOrthogonalClass,
 } from './OrthogonalJordanData.js';
 import { traceOrbitCount } from './TraceOrbitCounts.js';
-import { jordanCycles, type DecoratedTraceOrbit, type TraceOrbitKey } from './TraceOrbits.js';
+import { jordanCycles, type DecoratedTraceOrbit } from './TraceOrbits.js';
 import type {
   CanonicalEvenOrthogonalJordanProfile,
   EvenOrthogonalBlockOrbit,
@@ -49,14 +49,6 @@ function record(
     minus,
     orientation,
   );
-  let componentGroupOrder: 1n | 2n = 1n;
-  let componentStabilizerOrder: 1n | 2n = 1n;
-  if (plus !== undefined && minus !== undefined) {
-    componentGroupOrder = 2n;
-    if (connectedLabels.length === 1) {
-      componentStabilizerOrder = 2n;
-    }
-  }
 
   const profile = Object.freeze({ primary, ...chosen, orientation });
   const orthogonalName = JSON.stringify({ primary, ...orthogonal });
@@ -67,11 +59,10 @@ function record(
       profile,
       ...orbits,
       connectedLabels,
-      componentGroupOrder,
-      componentStabilizerOrder,
     },
     plus,
     minus,
+    connectedLabels.length,
     (): EvenOrthogonalJordanParameter =>
       Object.freeze({
         kind: 'even-orthogonal',
@@ -163,8 +154,9 @@ export class EvenOrthogonalJordanCatalog {
   /**
    * Compute the signed Deligne–Lusztig sum on a catalog profile in the
    * original vector frame. Supply a zero-based torus word. Each distinct
-   * point carries the sum over its determinant-one transports. Use
-   * classExists(q) to check the profile independently of the torus.
+   * point carries the sum over its determinant-one transports. Read the
+   * simultaneous label orbit in classInfo.connectedLabels. Use classExists(q)
+   * to check the profile independently of the torus.
    * @throws RangeError for an invalid word or profile, or more than
    * maximumTerms distinct points (default 100,000).
    * @example
@@ -209,30 +201,10 @@ export class EvenOrthogonalJordanCatalog {
         orbits.minusOne = info.minusOne;
       }
 
-      yield Object.freeze({
-        name: info.name,
+      yield numericJordanRecord(info, fieldSize, count, {
         orthogonalName: info.orthogonalName,
-        profile: info.profile,
-        isSemisimple: info.isSemisimple,
         ...orbits,
         connectedLabels: info.connectedLabels,
-        componentGroupOrder: info.componentGroupOrder,
-        componentStabilizerOrder: info.componentStabilizerOrder,
-        fieldSize,
-        classMultiplicity: count,
-        conditions: info.conditions,
-        get parameter(): EvenOrthogonalJordanParameter {
-          return info.parameter;
-        },
-        get traceOrbits(): readonly TraceOrbitKey[] {
-          return info.traceOrbits;
-        },
-        get connectedOrderPolynomial(): LaurentPolynomial {
-          return info.connectedOrderPolynomial;
-        },
-        get centralizerOrderPolynomial(): LaurentPolynomial {
-          return info.centralizerOrderPolynomial;
-        },
       });
     }
   }

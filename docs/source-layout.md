@@ -375,8 +375,10 @@ validation, matching and specialization by responsibility.
 - `UnitaryClassCatalog.ts` counts unitary Frobenius orbits and marks each
   primary with its field and norm. It shares the integral weight frame in
   `GeneralLinearClassFrame.ts` and the Jordan profiles, Möbius inversion and
-  centralizer products in `GeneralLinearClasses.ts` with split GL.
-- `PrimaryProfiles.ts` streams signed degrees and Jordan partitions.
+  centralizer products in `GeneralLinearClasses.ts` with split GL. The
+  catalog and torus matcher use the same `unitaryReturnSign` for each period.
+- `PrimaryProfiles.ts` streams signed degrees and Jordan partitions. Its
+  partition ordering also fixes the primary order in GL and U.
   `TraceOrbits.ts` assigns eigenvalue names, forms the keys x + μ/x and
   groups the profiles by trace pool. `TraceOrbitCounts.ts` counts primitive
   traces. `PrimaryCounting.ts` shares multiplicity arithmetic with GL and
@@ -385,8 +387,8 @@ validation, matching and specialization by responsibility.
   catalog tracks an optional −1 plane. The even catalog retains the Witt
   form and the SO orientation over each full orthogonal family.
 - `OrthogonalJordanData.ts` distributes rank across the ±1 spaces and the
-  signed primaries, tracks Witt signs and defers centralizer orders until
-  requested. `EvenOrthogonalJordanCatalog.ts` and `OddOrthogonalJordanCatalog.ts`
+  signed primaries. It computes component stabilizers from connected label
+  orbits and keeps marks and centralizer orders lazy during specialization. `EvenOrthogonalJordanCatalog.ts` and `OddOrthogonalJordanCatalog.ts`
   pair a canonical profile with a torus word in the caller's frame.
   Field existence depends on the profile multiplicity in both catalogs.
 - `SymplecticSelfDualProfiles.ts` normalizes each tuple of self-dual labels

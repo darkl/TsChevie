@@ -139,8 +139,11 @@ n = 7 and check finite rational classes through U₄.
 cover every Jordan profile in the full unitary catalog. Exact tests compare
 all nine entries of each stored GL₃ and U₃ Green table after substitution
 of q² and q³ respectively, with all torus-point arguments. Independent
-finite-field checks reach U₆ and include nontrivial characters. Special
-unitary groups and central quotients require separate class catalogs.
+finite-field comparisons with the embedded evaluator reach U₆. The
+[U₈ regression](symbolic-deligne-lusztig.md#two-allocations-on-one-unitary-torus)
+checks six ordered arguments, both Green coefficients and the exact
+value 2240 − 3584i at q = 3. Special unitary groups and central quotients
+require separate class catalogs.
 
 ## Full Deligne–Lusztig class functions
 

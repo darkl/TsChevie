@@ -3,7 +3,8 @@ import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import { subspets } from '../../../../rootdata/RootDatumSubcoset.js';
 import type { UnitaryJordanParameter } from '../../catalogs/UnitaryClassCatalog.js';
 import { unitaryClassDomain } from '../../GeneralLinearClassFrame.js';
-import { linearClassEntries } from '../../GeneralLinearClasses.js';
+import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
+import { linearClassEntries, unitaryReturnSign } from '../../GeneralLinearClasses.js';
 import type { ConstrainedExpressionData } from '../ConstrainedExpressionTypes.js';
 import type { EigenvalueExpression } from '../ExpressionTypes.js';
 import {
@@ -20,14 +21,6 @@ import { symbolicConstant, symbolicFrobenius } from '../SymbolicElements.js';
 import { linearMatchingBlock } from './LinearBlocks.js';
 import { signedBlockMatches } from './SignedBlockMatching.js';
 import { cycleExpressionData, normalizedSignedCycle } from './SignedCycleData.js';
-
-/** The d-th return on the multiplicity space is unitary for odd d and split for even d. */
-export function unitaryReturnSign(degree: number): 1 | -1 {
-  if (degree % 2 === 0) {
-    return 1;
-  }
-  return -1;
-}
 
 // Each step on the defining spectrum is tau(x) = x^(-q). The reciprocal
 // is a separate primary unless it already lies in this particular orbit.
@@ -108,7 +101,8 @@ export function unitaryExpressionData(
   const torus = subspets(domain.coset, [], word);
   const entries = linearClassEntries(domain.group.rank, parameter.primary, 'U');
   const one = symbolicConstant(1);
-  const blocks = entries.map(({ degree, partition }, index) => {
+  const blocks = entries.map((entry, index) => {
+    const { degree, partition } = entry;
     const element = parameter.primary[index].element;
     if (element === undefined) {
       throw new RangeError('Each unitary orbit needs a marked eigenvalue');
@@ -120,7 +114,7 @@ export function unitaryExpressionData(
     );
     return Object.freeze({
       ...cycle,
-      multiplicity: partition.reduce((sum, part) => sum + part, 0),
+      multiplicity: primaryBlockSize(entry),
       unipotentPartition: partition,
     });
   });

@@ -1,5 +1,7 @@
 import { ONE, type LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
 import { linearCentralizerOrder } from '../GeneralLinearClasses.js';
+import type { EvenOrthogonalJordanInfo } from './EvenOrthogonalJordanTypes.js';
+import type { OddOrthogonalJordanInfo } from './OddOrthogonalJordanTypes.js';
 import { orthogonalFieldSize } from './RegularOrthogonalClasses.js';
 import type { RationalLaurentPolynomial } from '../../../algebra/RationalLaurentPolynomial.js';
 import type {
@@ -113,8 +115,6 @@ function orderOfElement(
 
 interface JordanSelection {
   readonly profile: { readonly primary: readonly DecoratedTraceOrbit[] };
-  readonly componentGroupOrder: 1n | 2n;
-  readonly componentStabilizerOrder: 1n | 2n;
 }
 
 /**
@@ -129,13 +129,23 @@ export function orthogonalJordanRecord<
   selection: Selection,
   plus: OrthogonalBlockChoice | undefined,
   minus: OrthogonalBlockChoice | undefined,
+  connectedTupleCount: number,
   parameterFor: () => Parameter,
 ) {
-  const {
-    profile: { primary },
-    componentGroupOrder,
-    componentStabilizerOrder,
-  } = selection;
+  const { primary } = selection.profile;
+
+  // With both eigenspaces present the second component reverses both
+  // orientations. It stabilizes the connected class exactly when its
+  // orbit of label tuples has one element.
+  let componentGroupOrder: 1n | 2n = 1n;
+  let componentStabilizerOrder: 1n | 2n = 1n;
+  if (plus !== undefined && minus !== undefined) {
+    componentGroupOrder = 2n;
+    if (connectedTupleCount === 1) {
+      componentStabilizerOrder = 2n;
+    }
+  }
+
   const isSemisimple =
     (plus === undefined || plus.identity) &&
     (minus === undefined || minus.identity) &&
@@ -148,6 +158,8 @@ export function orthogonalJordanRecord<
 
   return Object.freeze({
     ...selection,
+    componentGroupOrder,
+    componentStabilizerOrder,
     isSemisimple,
     classMultiplicity: supply.multiplicity,
     conditions: supply.conditions,
@@ -165,6 +177,42 @@ export function orthogonalJordanRecord<
         return (full ??= this.connectedOrderPolynomial.mul(componentGroupOrder));
       }
       return (full ??= orderOfElement(primary, plus, minus, componentStabilizerOrder, false));
+    },
+  });
+}
+
+type JordanInfo = OddOrthogonalJordanInfo | EvenOrthogonalJordanInfo;
+
+/**
+ * Specialize the count and keep the original label data. Forward the lazy
+ * fields explicitly so counting classes never builds marks or Green factors.
+ */
+export function numericJordanRecord<
+  Info extends JordanInfo,
+  Labels extends Pick<Info, 'plusOne' | 'minusOne'>,
+>(info: Info, fieldSize: bigint, classMultiplicity: bigint, labels: Labels) {
+  const profile: Info['profile'] = info.profile;
+  return Object.freeze({
+    name: info.name,
+    profile,
+    isSemisimple: info.isSemisimple,
+    ...labels,
+    fieldSize,
+    classMultiplicity,
+    conditions: info.conditions,
+    componentGroupOrder: info.componentGroupOrder,
+    componentStabilizerOrder: info.componentStabilizerOrder,
+    get parameter(): Info['parameter'] {
+      return info.parameter;
+    },
+    get traceOrbits(): readonly TraceOrbitKey[] {
+      return info.traceOrbits;
+    },
+    get connectedOrderPolynomial(): LaurentPolynomial {
+      return info.connectedOrderPolynomial;
+    },
+    get centralizerOrderPolynomial(): LaurentPolynomial {
+      return info.centralizerOrderPolynomial;
     },
   });
 }

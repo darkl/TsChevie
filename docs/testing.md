@@ -34,6 +34,9 @@ symbolic signed cycles, prescribed norms and cyclotomic specialization.
 The browser also exercises Sp/GSp counts, the two SO₄ orientations,
 [SO₅ label fusion](symbolic-deligne-lusztig.md#from-a-class-label-to-a-formula),
 the nonsplit `2(q²+1)θ(−1,−1)` contribution and the embedded D₄ frame.
+It verifies the [joint SO₈ labels](symbolic-deligne-lusztig.md#even-orthogonal-jordan-families)
+and the [mixed U₈ character](symbolic-deligne-lusztig.md#two-allocations-on-one-unitary-torus)
+through the installed class catalogs.
 The runtime uses native ESM without a bundler or Node polyfills.
 The browser and temporary installation are released when the check finishes.
 This opt-in command leaves the hosted fast/exhaustive cadence unchanged.
