@@ -332,3 +332,33 @@ export function checkProjectiveSymplecticFormula(): readonly string[] {
   }
   return Object.freeze(['regular PGSp original-lattice formula and exact scalar-lift projection']);
 }
+
+/** Select mixed rational PGSp labels and inspect exact original-lattice formula terms. */
+export function checkProjectiveSymplecticMixedFormula(): readonly string[] {
+  const catalog = library.projectiveSymplecticClassTypes(rootdatum('psp', 8), { scope: 'all' });
+  const formula = catalog.expression([], {
+    primary: [],
+    selfDual: [
+      { root: 'plus', rank: 2, unipotentLabel: '22(11)' },
+      { root: 'minus', rank: 2, unipotentLabel: '22(2)' },
+    ],
+    multiplierSquareClass: 'square',
+    scalarOrder: 1,
+  });
+  if (
+    formula.parameter.kind !== 'projective-symplectic' ||
+    formula.parameter.lift.selfDualBlocks?.length !== 2 ||
+    formula.classInfo.rationalScalarAction.selfDualFixed ||
+    formula.terms.length !== 3 ||
+    formula.terms.some(
+      (term) =>
+        term.coefficient.valuation !== 0 ||
+        term.coefficient.coefficients.map(String).join(',') !== '2,8,6' ||
+        term.theta.argument.some((argument) => argument.kind !== 'constant'),
+    ) ||
+    formula.specialize({ fieldSize: 3, eigenvalues: { mu: 0, rho: 0 } }).value.toString() !== '240'
+  ) {
+    throw new Error('Mixed PGSp rational labels and exact projective Green terms');
+  }
+  return Object.freeze(['mixed PGSp scalar descent and rational-label formula']);
+}

@@ -57,7 +57,7 @@ label its unipotent characters, with degrees expressed in the field size q.
 A class catalog describes profiles and symbolic existence conditions, including
 [adjoint symplectic Jordan classes](docs/projective-symplectic-classes.md).
 The [class-to-formula workflow](docs/symbolic-deligne-lusztig.md#choose-a-class-and-torus)
-shows how supported entries become exact sums, including [SL and SU](docs/symbolic-deligne-lusztig.md#determinant-one-class-formulas) and [regular PGSp](docs/projective-symplectic-classes.md#regular-character-formulas).
+shows how supported entries become exact sums, including [SL and SU](docs/symbolic-deligne-lusztig.md#determinant-one-class-formulas) and [PGSp](docs/projective-symplectic-classes.md#mixed-character-formulas).
 
 Choose a Jordan profile and a torus word before choosing the field size q.
 In U₄ the word `[0]` gives a four-cycle. A period-two eigenvalue orbit

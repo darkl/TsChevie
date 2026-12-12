@@ -1,3 +1,7 @@
+import {
+  verifyProjectiveSymplecticMixedExpressions,
+  verifyEvenProjectiveSymplecticMixedExpressions,
+} from './fixtures/verify-projective-symplectic-mixed-expressions.ts';
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
 import { multiply } from '../src/algebra/Matrix.js';
@@ -32,6 +36,34 @@ for (const sign of [1, -1] as const) {
       expected.toJSON(),
     ]);
     expect(regular.terms).toHaveLength(2);
+    const a = regular.parameter.lift.cycles[0].element.expression;
+    const mu = regular.parameter.lift.multiplier;
+    expect(mu).toBeDefined();
+    if (mu === undefined) {
+      throw new Error('Missing GSp multiplier');
+    }
+    const ratio: api.EigenvalueExpression = {
+      kind: 'product',
+      factors: [
+        { kind: 'power', value: a, exponent: 2 },
+        { kind: 'power', value: mu.expression, exponent: -1 },
+      ],
+    };
+    const inverse: api.EigenvalueExpression = { kind: 'power', value: ratio, exponent: -1 };
+    let expectedArguments: readonly (readonly api.EigenvalueExpression[])[] = [
+      [ratio, { kind: 'constant', value: 1 }],
+      [inverse, { kind: 'constant', value: 1 }],
+    ];
+    if (sign === -1) {
+      expectedArguments = [
+        [ratio, inverse],
+        [inverse, ratio],
+      ];
+    }
+    expect(regular.terms.map((term) => formalArgumentsKey(term.theta.argument)).sort()).toEqual(
+      expectedArguments.map(formalArgumentsKey).sort(),
+    );
+
     expect(regular.terms.every((term) => term.coefficient.equals(1))).toBe(true);
     expect(api.deligneLusztigExpression(catalog.group, [1], regular.parameter).terms).toEqual(
       regular.terms,
@@ -294,7 +326,7 @@ it('checks mixed scalar covariance and rejects inconsistent decoration metadata'
     ...formula.parameter,
     lift: {
       ...formula.parameter.lift,
-      selfDualBlocks: formula.parameter.lift.selfDualBlocks?.map((block) => ({
+      selfDualBlocks: (formula.parameter.lift.selfDualBlocks ?? []).map((block) => ({
         ...block,
         unipotentClass: { label: '4(11)', characteristic: 0 as const },
       })),
@@ -303,4 +335,72 @@ it('checks mixed scalar covariance and rejects inconsistent decoration metadata'
   expect(() => api.deligneLusztigExpression(catalog.group, [], changed)).toThrow(
     /partitions|labels/,
   );
+});
+
+it('uses the extension-field Green polynomial for a repeated degree-two primary', () => {
+  const catalog = api.projectiveSymplecticClassTypes(api.rootdatum('psp', 8), { scope: 'all' });
+  const formula = catalog.expression([1, 2, 3], {
+    primary: [{ degree: 2, sign: 1, partition: [1, 1] }],
+    selfDual: [],
+    multiplierSquareClass: 'square',
+    scalarOrder: 1,
+  });
+  expect(formula.terms).toHaveLength(4);
+  expect(formula.terms.map((term) => term.coefficient.toJSON())).toEqual(
+    Array.from({ length: 4 }, () => ({ valuation: 0, coefficients: ['1', '0', '-1'] })),
+  );
+  expect(formula.parameter.lift.cycles[0].element.field.degree).toBe(2);
+  expect(JSON.stringify(formula.terms).includes('frobenius')).toBe(true);
+});
+
+it('replays exact mixed coefficient and scalar-descent controls at the installed boundary', () => {
+  verifyProjectiveSymplecticMixedExpressions(api);
+});
+
+it('rejects known primary collisions instead of silently changing the selected profile', () => {
+  const catalog = api.projectiveSymplecticClassTypes(api.rootdatum('psp', 8), { scope: 'all' });
+  const info = catalog.classInfo({
+    primary: [
+      { degree: 1, sign: 1, partition: [2] },
+      { degree: 1, sign: 1, partition: [2] },
+    ],
+    selfDual: [],
+    multiplierSquareClass: 'square',
+    scalarOrder: 1,
+  });
+  const parameter = {
+    ...info.parameter,
+    lift: {
+      ...info.parameter.lift,
+      cycles: info.parameter.lift.cycles.map((cycle) => ({
+        ...cycle,
+        element: info.parameter.lift.cycles[0].element,
+      })),
+    },
+  };
+  expect(() => api.deligneLusztigExpression(catalog.group, [], parameter)).toThrow(
+    /profile|distinct/,
+  );
+});
+
+it('gives the same regular class identity in the default and all-Jordan scopes', () => {
+  const group = api.rootdatum('psp', 4);
+  const regular = api.projectiveSymplecticClassTypes(group).expression([1], {
+    primary: [{ degree: 2, sign: 1 }],
+    multiplierSquareClass: 'square',
+    scalarOrder: 1,
+  });
+  const mixed = api.projectiveSymplecticClassTypes(group, { scope: 'all' }).expression([1], {
+    primary: [{ degree: 2, sign: 1, partition: [1] }],
+    selfDual: [],
+    multiplierSquareClass: 'square',
+    scalarOrder: 1,
+  });
+  const mark = { fieldSize: 5, eigenvalues: { mu: 0, x1: new api.Rational(1, 24) } };
+  expect(mixed.terms).toEqual(regular.terms);
+  expect(mixed.specialize(mark).rationalKey).toBe(regular.specialize(mark).rationalKey);
+});
+
+it('checks all six characteristic-two self-dual labels against independent S6 flag counts', () => {
+  verifyEvenProjectiveSymplecticMixedExpressions(api);
 });

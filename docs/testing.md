@@ -713,3 +713,23 @@ symplectic batch replays the new public API; the native browser inspects its
 q-free conditions and a marked mixed signed-cycle family. No Julia process is
 started. The [catalog guide](projective-symplectic-classes.md) gives the exact
 fixed-primary derivation and verified scope.
+
+## Adjoint symplectic mixed formulas
+
+`test/projective-symplectic-mixed-expressions.test.ts` starts from public catalog
+profiles and compares polynomial coefficients and formal original-X arguments.
+Independent controls use GL₂/U₂ signed degrees and isotropic flags for the two
+rational Sp₄ classes of Jordan type (2,2). Tests distinguish the semisimple scalar
+stabilizer from the subgroup preserving rational Jordan decorations. Degree-two
+GL return fields, exchanged symplectic factors, the common similitude action,
+all six self-dual Sp₄(2) labels via independent S₆ flag counts, scalar covariance
+and valid empty intersections have separate
+checks. A known-primary-collision regression prevents GSp normalization from
+silently changing the selected projective family.
+
+`verify-projective-symplectic-mixed-expressions.ts` replays literal exact
+coefficient arrays and scalar-trivial GSp pullback comparisons in the existing
+installed symplectic batch. The packed browser inspects the same mixed rational
+profile, polynomial coefficients and typed theta arguments through public ESM
+imports. These quotient controls reuse the already fixture-verified GSp Green
+solver; normal tests start no Julia process.

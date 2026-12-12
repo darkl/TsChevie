@@ -16,8 +16,8 @@ browser through `tschevie` or `tschevie/unipotent`.
    word specifies w in the full Frobenius wF, in the caller's root frame.
 3. Build the formula from the same word and selected class. U, SL, SU, PGL,
    PGU and SO catalogs provide `expression(word, entry.profile)`. For Sp/GSp,
-   pass `entry.parameter` to `deligneLusztigExpression`. The regular PGSp catalog
-   provides the same `expression` route in the original adjoint torus lattice.
+   pass `entry.parameter` to `deligneLusztigExpression`. Both PGSp catalog scopes
+   provide the same `expression` route in the original adjoint torus lattice.
 4. Select formal [character parameters](#select-a-torus-and-character-parameters),
    then inspect each `term.coefficient` and `term.theta.argument`. Keep the
    [class availability condition](#select-a-class-family-before-q) beside
@@ -90,7 +90,7 @@ scopes. Focused routes cover [full GL](#select-a-torus-and-character-parameters)
 [full U](#full-unitary-torus-sums), [SL/SU](#determinant-one-class-formulas),
 [PGL](#projective-linear-torus-sums), [PGU](#projective-unitary-torus-sums),
 [Sp/GSp](#q-free-symplectic-primary-catalogs),
-[regular PGSp formulas](projective-symplectic-classes.md#regular-character-formulas) and
+[PGSp formulas](projective-symplectic-classes.md#regular-character-formulas) and
 [SO](#even-orthogonal-jordan-families). To evaluate an individual class after
 choosing its field, use the [exact mixed-class evaluator](deligne-lusztig.md#exact-values-on-a-rational-mixed-class).
 
@@ -1714,14 +1714,16 @@ condition is positivity of the exact count q(q−1)²/2. These records choose
 neither q nor concrete eigenvalues, and reading them builds no Green/value
 tables. A consumer can use them as input to its own presentation.
 
-`projectiveSymplecticClassTypes` supplies the [regular PGSp catalog](projective-symplectic-classes.md)
+`projectiveSymplecticClassTypes` supplies the [regular and mixed PGSp catalogs](projective-symplectic-classes.md)
 from the adjoint PSp root datum. It retains both odd-characteristic multiplier
 square classes and the common scalar stabilizer. Its `lift` metadata refers
-explicitly to the covering GSp group. In the regular scope, use
+explicitly to the covering GSp group. In either scope, use
 `catalog.expression(word, profile)` for a formula in the original adjoint torus
 lattice. The [PGSp example](projective-symplectic-classes.md#regular-character-formulas)
 shows a nonsquare multiplier and a scalar-stabilized lift, where projected
-contributions combine without an extra scalar factor.
+contributions combine without an extra scalar factor. The
+[mixed workflow](projective-symplectic-classes.md#mixed-character-formulas) retains
+rational Sp labels and the Jordan-preserving scalar subgroup.
 
 GSp counts refer to **one fixed multiplier**. The default characteristic
 branch is odd (`characteristic: 0`), with a formal square multiplier; select

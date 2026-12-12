@@ -38,3 +38,13 @@ verifyProjectiveSymplecticExpressions(api);
 console.log(
   'Installed regular PGSp torus formulas, adjoint theta arguments and scalar-trivial GSp controls passed',
 );
+
+import {
+  verifyProjectiveSymplecticMixedExpressions,
+  verifyEvenProjectiveSymplecticMixedExpressions,
+} from '../../test/fixtures/verify-projective-symplectic-mixed-expressions.ts';
+verifyProjectiveSymplecticMixedExpressions(api);
+verifyEvenProjectiveSymplecticMixedExpressions(api);
+console.log(
+  'Installed mixed PGSp formulas, rational Sp labels and scalar-trivial GSp parity passed',
+);

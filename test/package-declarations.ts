@@ -1271,8 +1271,16 @@ const pgspCharacterPresentation: import('tschevie').TorusCharacterPresentation =
   pgspAPI.torusCharacterPresentation(pgspFormula);
 const pgspSpecializedFormula: import('tschevie').SpecializedProjectiveExpression =
   pgspFormula.specialize({ ...pgspOptions, character: [1, 0, 0] });
-// @ts-expect-error The all-Jordan catalog keeps mixed formulas outside the regular provider.
-pgspJordanCatalog.expression([], pgspJordanProfile);
+const pgspMixedFormula: import('tschevie').ProjectiveSymplecticJordanExpression =
+  pgspJordanCatalog.expression([], pgspJordanProfile);
+const pgspMixedParameter: import('tschevie/unipotent').ProjectiveSymplecticJordanParameter =
+  pgspJordanInfo.parameter;
+const pgspMixedDirect: import('tschevie').ProjectiveSymplecticJordanExpression =
+  pgspAPI.deligneLusztigExpression(pgspJordanCatalog.group, [], pgspMixedParameter);
+const pgspMixedCharacters: import('tschevie').TorusCharacterPresentation =
+  pgspAPI.torusCharacterPresentation(pgspMixedFormula);
+// @ts-expect-error A mixed class keeps its distinct marked-lift and profile shape.
+const mixedAsRegularPGSp: import('tschevie').ProjectiveSymplecticParameter = pgspMixedParameter;
 // @ts-expect-error A projective regular parameter retains its multiplier square class.
 const missingPGSpBranch: import('tschevie').ProjectiveSymplecticParameter = {
   kind: 'projective-symplectic',

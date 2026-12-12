@@ -21,7 +21,11 @@ export type ProjectiveParameter = ProjectiveLinearParameter | ProjectiveUnitaryP
 
 /** Exact value retaining the individual rational projective class identity. */
 export interface SpecializedProjectiveExpression extends SpecializedDeligneLusztigExpression {
-  /** Decorated lift modulo base-field scalars (PGL) or norm-one scalars (PGU), within one catalog. */
+  /**
+   * Decorated lift modulo base-field scalars (PGL/PGSp) or norm-one scalars
+   * (PGU), within one catalog. PGSp retains multiplier weight two and the
+   * joint rational Sp-label orbit.
+   */
   readonly rationalKey: string;
 }
 

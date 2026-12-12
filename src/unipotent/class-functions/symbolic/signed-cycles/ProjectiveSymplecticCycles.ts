@@ -26,6 +26,7 @@ import type { SpecializedProjectiveExpression } from '../../catalogs/projective/
 import {
   projectiveSymplecticMixedInfo,
   projectiveSymplecticMixedSpectrum,
+  validateProjectiveSymplecticMixedLift,
 } from '../../catalogs/projective/ProjectiveSymplecticMixedSpectrum.js';
 import { semisimpleSymplecticCycleData } from '../symplectic/SymplecticSemisimpleCycles.js';
 import { selfDualNormalizer } from '../symplectic/SymplecticSelfDualBlocks.js';
@@ -81,6 +82,7 @@ function prepareClass(
   if ('lift' in supplied) {
     const classInfo = projectiveSymplecticMixedInfo(coset, supplied);
     const lifted = semisimpleSymplecticCycleData(context, supplied.lift, maximumTerms);
+    validateProjectiveSymplecticMixedLift(classInfo, lifted.parameter);
     const multiplier = lifted.parameter.multiplier;
     if (multiplier === undefined) {
       throw new Error('A GSp lift must retain its multiplier');

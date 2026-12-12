@@ -436,7 +436,10 @@ validation, matching and specialization by responsibility.
   normalizes the rational self-dual tuple and computes its lazy exact centralizer.
   Regular marked representatives retain their separate Frobenius transport module.
   `ProjectiveSymplecticSpectrum.ts` shares their marked-lift checks with regular
-  formulas; `signed-cycles/ProjectiveSymplecticCycles.ts` reconstructs covering
+  formulas. `ProjectiveSymplecticMixedSpectrum.ts` validates the parallel mixed
+  profile, computes its decorated scalar subgroup and canonical rational key.
+  `signed-cycles/ProjectiveSymplecticCycles.ts` shares regular/mixed projection,
+  reconstructing covering
   natural weights before projecting to the original adjoint lattice.
   `ProjectiveExpressionTerms.ts` combines projected contributions for PGSp and
   both projective type-A providers, leaving their mathematical matching paths separate.

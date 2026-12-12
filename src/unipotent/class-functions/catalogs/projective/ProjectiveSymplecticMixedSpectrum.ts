@@ -26,8 +26,24 @@ export function projectiveSymplecticMixedInfo(
     characteristic: parameter.characteristic,
   });
   const info = catalog.classInfo(parameter.profile);
+  if (parameter.stratum !== 'semisimple-cycles') {
+    throw new RangeError('A mixed projective parameter requires its Jordan stratum');
+  }
+  validateProjectiveSymplecticMixedLift(info, parameter.lift);
+  return info;
+}
+
+/**
+ * Require the selected distinct-primary profile both before and after GSp
+ * normalization. A covering expression may merge equal marked orbits; a
+ * catalog selection instead keeps those primaries distinct and rejects the
+ * collision, including when it is known without choosing a finite field.
+ */
+export function validateProjectiveSymplecticMixedLift(
+  info: ProjectiveSymplecticJordanInfo,
+  lift: SymplecticSemisimpleCycleParameter,
+): void {
   const expected = info.lift.parameter;
-  const lift = parameter.lift;
   if (lift.kind !== 'symplectic' || lift.stratum !== 'semisimple-cycles') {
     throw new RangeError('A mixed projective class requires a mixed GSp lift');
   }
@@ -56,7 +72,6 @@ export function projectiveSymplecticMixedInfo(
       "Mixed marks must retain the profile's parallel partitions and rational labels",
     );
   }
-  return info;
 }
 
 interface MarkedJordanEigenvalue {
@@ -127,6 +142,22 @@ export function projectiveSymplecticMixedSpectrum(
       'The marked mixed class has a different Jordan-preserving scalar stabilizer',
     );
   }
+  const covariants = [{ phase: multiplier, weight: 2 }];
+  if (info.lift.selfDualClasses.length === 0) {
+    // The all-Jordan scope agrees with the unchanged regular class key when
+    // every multiplicity is one, while full partitions still distinguish mixed classes.
+    return {
+      q,
+      values,
+      rationalKey: projectiveRationalKey(
+        phases,
+        q,
+        points.map((point) => point.partition),
+        1,
+        covariants,
+      ),
+    };
+  }
   const representatives = info.lift.selfDualUnipotentOrbit?.representatives ?? [[]];
   const keys = representatives.map((labels) =>
     projectiveRationalKey(
@@ -134,7 +165,7 @@ export function projectiveSymplecticMixedSpectrum(
       q,
       undefined,
       1,
-      [{ phase: multiplier, weight: 2 }],
+      covariants,
       points.map((point) => {
         if (point.selfDualIndex !== undefined) {
           return 'Sp:' + labels[point.selfDualIndex];

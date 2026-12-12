@@ -211,8 +211,8 @@ character values agree or cancel. The covering computation already provides
 the component weights. There is no additional scalar-orbit sum or averaging.
 
 This regular adapter works in arbitrary rank in either catalog characteristic
-branch, preserving reordered roots and integral basis changes. Mixed formulas
-remain a separate entry in the coverage table.
+branch, preserving reordered roots and integral basis changes. The all-Jordan
+scope below uses the same projection for mixed classes.
 
 ## Mixed Jordan profiles
 
@@ -282,21 +282,81 @@ GSp parameter getters construct no Green or ICC factors.
 `classCountFormula` sums all scalar strata without selecting a field. The mixed
 `lift.parameter` retains its covering GSp lattice, rational labels, eigenvalue
 relations and return fields. Its projective class metadata stays in the original
-`catalog.group`. This stage provides mixed class families and sizes; marked mixed
-projective representatives and mixed PGSp symbolic character formulas remain in
-the coverage table below.
+`catalog.group`. Each mixed record also exposes `parameter`, which pairs the
+normalized projective `profile` with these marked covering data in `lift`.
+Reading either parameter constructs no Green or ICC factors.
+
+## Mixed character formulas
+
+Use `catalog.expression(word, profile)` in the all-Jordan scope. The original
+adjoint lattice supplies scalar-trivial character coordinates, while the
+covering GSp matcher supplies the GL/unitary and symplectic Green factors.
+Repeated degree-d primaries use the return field q^d; exchanged self-dual
+factors use q². One common similitude acts on the entire tuple of rational Sp
+labels. The resulting `ProjectiveSymplecticJordanExpression` keeps its selected
+`classInfo`, marked `parameter`, exact coefficients and formal theta arguments.
+
+```ts
+import { rootdatum, projectiveSymplecticClassTypes } from 'tschevie';
+
+const catalog = projectiveSymplecticClassTypes(rootdatum('psp', 8), { scope: 'all' });
+const formula = catalog.expression([], {
+  primary: [],
+  selfDual: [
+    { root: 'plus', rank: 2, unipotentLabel: '22(11)' },
+    { root: 'minus', rank: 2, unipotentLabel: '22(2)' },
+  ],
+  multiplierSquareClass: 'square',
+  scalarOrder: 1,
+});
+console.log(formula.classExists(3), formula.classInfo.rationalScalarAction.selfDualFixed);
+console.log(formula.terms.length, JSON.stringify(formula.terms[0].coefficient.toJSON()));
+console.log(formula.terms[0].theta.argument.every((argument) => argument.kind === 'constant'));
+console.log(formula.specialize({ fieldSize: 3, eigenvalues: { mu: 0, rho: 0 } }).value.toString());
+```
+
+```text
+true false
+3 {"valuation":0,"coefficients":["2","8","6"]}
+true
+240
+```
+
+Here the split and anisotropic (2,2) classes have respectively 3q+1 and q+1
+stable isotropic flags on a symplectic four-space. The split symmetric form has
+two isotropic lines, giving 2(q+1)+(q−1) flags; the anisotropic form has none,
+giving q+1. Six covering matches project in pairs to three points, each with
+coefficient 2(3q+1)(q+1). Equal rational labels instead give a different class
+and can restore the scalar-order-two symmetry, even when their Jordan
+partitions agree. These are coefficient identities before choosing q.
+
+For explicit marks, start from `info.parameter`, replace eigenvalue elements or
+the multiplier inside its `lift`, and pass the whole parameter to
+`deligneLusztigExpression(catalog.group, word, parameter)`. Preserve the parallel
+primary/block order and the profile's partitions and rational labels. Conditions
+retain distinct primitive orbits, square-root relations and signed norms.
+Known symbolic collisions are rejected instead of merging the selected profile
+into another family. An allowed class can still have an empty torus intersection;
+`classExists(q)` and `scalarCondition` remain separate from its terms.
+
+Specialization validates the multiplier square class and the scalar subgroup
+preserving the full mixed decoration. It canonicalizes `rationalKey` over base-field
+scalars and the single joint similitude orbit, so different rational Sp-label
+tuples remain distinct when their uniform values happen to agree. Equal actual
+projective points combine before theta is applied. The scalar quotient introduces
+no additional sum or averaging: a character pulled back through `coveringWeights`
+gives the same value on the GSp lift.
 
 ## Verified coverage
 
-| Operation                                                 | Coverage                                                                               |
-| --------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Regular semisimple and mixed PGSp catalogs                | Arbitrary rank, split adjoint lattice, odd characteristic and characteristic two       |
-| Scalar strata and full mixed centralizer orders           | Common scalar action preserving rational unipotent labels and partitions               |
-| Marked rational class and connected-centralizer Frobenius | Regular scope; exact phases, reordered roots and integral basis changes                |
-| Covering GSp metadata                                     | Existing primary parameters and rational self-dual label tuples through `info.lift`    |
-| Marked mixed projective representatives                   | Future extension                                                                       |
-| Direct symbolic PGSp character formulas                   | Regular scope in arbitrary rank; exact adjoint theta arguments and GSp pullback parity |
-| Mixed PGSp character formulas                             | Future formula adapter                                                                 |
+| Operation                                                 | Coverage                                                                                               |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Regular semisimple and mixed PGSp catalogs                | Arbitrary rank, split adjoint lattice, odd characteristic and characteristic two                       |
+| Scalar strata and full mixed centralizer orders           | Common scalar action preserving rational unipotent labels and partitions                               |
+| Marked rational class and connected-centralizer Frobenius | Regular scope; exact phases, reordered roots and integral basis changes                                |
+| Covering GSp metadata                                     | Existing primary parameters and rational self-dual label tuples through `info.lift`                    |
+| Marked mixed projective representatives                   | Future extension                                                                                       |
+| Direct symbolic PGSp character formulas                   | Regular and all-Jordan scopes in arbitrary rank; exact adjoint theta arguments and GSp pullback parity |
 
 Tests enumerate small-prime trace polynomials and all multipliers, then take
 actual common scalar orbits independently of production. Regular signed-type
@@ -306,7 +366,15 @@ centralizer multisets, class-size sums in ranks two and three, and independent
 colored trace orbits over F₃, F₅, F₇ and F₁₁ check mixed counts and sizes. The
 rank-four rational decoration control enumerates O₂ forms directly over F₃:
 the two Sp₄ centralizers have orders 108 and 216. Installed-package and native
-browser tests replay the public class-side and regular formula workflows. Regular
+browser tests replay the public class-side, regular and mixed formula workflows. Regular
 formula checks compare exact arguments and GSp scalar-trivial characters, including
 scalar-stabilized lifts, both odd multiplier branches, a noninvolutive return cycle
 and characteristic two. Routine tests are Julia-free.
+
+Mixed formula controls compare exact GL/U coefficient arrays, a degree-two
+return field, the independent (2,2) flag counts above, distinct joint rational
+labels with equal values, scalar covariance, all six Sp₄(2) labels via S₆
+flag counts, characteristic two and valid empty
+intersections. Decorated negative primaries over F₃ test a semisimple scalar
+symmetry broken by different Jordan partitions. The same controls compare
+scalar-trivial covering characters and run against a fresh package installation.

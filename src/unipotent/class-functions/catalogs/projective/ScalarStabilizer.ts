@@ -152,6 +152,7 @@ export interface ScalarCovariant {
  * eigenvalue to that interval tests at most n candidates, for every q.
  * Covariant phases such as the GSp multiplier transform with their prescribed
  * weight; keeping them prevents a spectrum-only quotient from losing the form.
+ * Optional exact labels encode rational component data beyond Jordan partitions.
  */
 export function projectiveRationalKey(
   phases: readonly Rational[],
