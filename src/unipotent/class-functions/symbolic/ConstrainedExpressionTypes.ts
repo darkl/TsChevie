@@ -1,3 +1,4 @@
+import type { ProjectiveSymplecticParameter } from '../catalogs/projective/ProjectiveSymplecticExpressions.js';
 import type { ProjectiveUnitaryParameter } from '../catalogs/projective/ProjectiveUnitaryTypes.js';
 import type { ProjectiveLinearParameter } from '../catalogs/projective/ProjectiveLinearTypes.js';
 import type { SpecialLinearParameter } from '../catalogs/SpecialLinearClassCatalog.js';
@@ -321,6 +322,7 @@ export type SymplecticRankTwoParameter =
   | { readonly kind: 'symplectic'; readonly stratum: 'mixed-involution' };
 
 export type ConstrainedParameter =
+  | ProjectiveSymplecticParameter
   | ProjectiveUnitaryParameter
   | ProjectiveLinearParameter
   | UnitaryJordanParameter

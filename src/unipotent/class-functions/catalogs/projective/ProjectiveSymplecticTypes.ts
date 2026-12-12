@@ -1,3 +1,4 @@
+import type { ProjectiveSymplecticParameter } from './ProjectiveSymplecticExpressions.js';
 import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import type { Matrix } from '../../../../algebra/Matrix.js';
 import type { Rational } from '../../../../algebra/Rational.js';
@@ -69,6 +70,8 @@ export interface ProjectiveSymplecticClassInfo {
   )[];
   /** Existing fixed-multiplier GSp class metadata, constructed lazily; its parameter uses the covering lattice. */
   readonly lift: SymplecticClassInfo;
+  /** Marked regular adjoint formula input, with the rational scalar and multiplier branch. */
+  readonly parameter: ProjectiveSymplecticParameter;
   readonly connectedOrderPolynomial: LaurentPolynomial;
   /** Full projective rational centralizer, including scalar components once. */
   readonly centralizerOrder: LaurentPolynomial;

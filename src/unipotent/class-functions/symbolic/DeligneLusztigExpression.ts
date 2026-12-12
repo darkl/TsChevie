@@ -1,3 +1,7 @@
+import type {
+  ProjectiveSymplecticExpression,
+  ProjectiveSymplecticParameter,
+} from '../catalogs/projective/ProjectiveSymplecticExpressions.js';
 import type { ProjectiveUnitaryParameter } from '../catalogs/projective/ProjectiveUnitaryTypes.js';
 import type { ProjectiveLinearParameter } from '../catalogs/projective/ProjectiveLinearTypes.js';
 import type {
@@ -212,6 +216,22 @@ export function deligneLusztigExpression(
   parameter: ProjectiveLinearParameter,
   maximumTerms?: number,
 ): ProjectiveDeligneLusztigExpression;
+
+/**
+ * Construct a regular PGSp formula from a marked GSp lift, projected into the
+ * caller's adjoint torus lattice. Theta exponents are original X coordinates.
+ * Equal projected lift contributions are added once, including scalar-stabilized
+ * classes; multiplier square class and rational scalar order are checked even
+ * on an empty intersection. Mixed PGSp classes have their own catalog scope.
+ * @throws RangeError for a nonadjoint lattice, nonregular marks, invalid field
+ * branches, a malformed torus word or an exceeded lifted-match bound.
+ */
+export function deligneLusztigExpression(
+  input: RootDatum | RootDatumCoset,
+  word: readonly number[],
+  parameter: ProjectiveSymplecticParameter,
+  maximumTerms?: number,
+): ProjectiveSymplecticExpression;
 
 /**
  * Compute a PGU torus sum on a marked regular or mixed Jordan family.

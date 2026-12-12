@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
+import { fixedTorusLattice } from '../src/rootdata/semisimple/tori/RationalTorusPoints.js';
 import { identity, integerInverse, multiply, transpose } from '../src/algebra/Matrix.js';
 import { formalArgumentsKey } from './fixtures/verify-projective-linear-expressions.ts';
 
@@ -124,7 +125,7 @@ it('checks mixed signed cycles, nonsquare multipliers and finite adjoint charact
   expect(f.terms.every((term) => term.coefficient.equals(1))).toBe(true);
   expect(f.coordinateWeights).toEqual(identity(3));
   const presentation = api.torusCharacterPresentation(f);
-  const lattice = new api.FiniteTorusCharacterLattice(f.torus, 5);
+  const lattice = fixedTorusLattice(f.torus.F, 5n);
   expect(presentation.specialize(5).order).toBe(lattice.order);
   expect(presentation.specialize(5).order).toBe(144n);
   const cover = api.deligneLusztigExpression(catalog.coveringGroup, [0, 2], {
@@ -144,7 +145,7 @@ it('checks mixed signed cycles, nonsquare multipliers and finite adjoint charact
   const character = [1, 2, -1];
   const natural = multiply([character], f.coveringWeights)[0];
   expect(natural.slice(0, 3).reduce((sum, value) => sum + value, 2 * natural[3])).toBe(0);
-  const finite = new api.FiniteTorusCharacterLattice(cover.torus, 5);
+  const finite = fixedTorusLattice(cover.torus.F, 5n);
   expect(finite.order).toBe(4n * lattice.order);
   const extendingCharacter = api
     .torusCharacterPresentation(cover)

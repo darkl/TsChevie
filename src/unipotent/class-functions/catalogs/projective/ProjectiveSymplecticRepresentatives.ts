@@ -1,14 +1,11 @@
+import { projectiveSymplecticSpectrum } from './ProjectiveSymplecticSpectrum.js';
 import { Rational, safeNumber } from '../../../../algebra/Rational.js';
 import { fractions, inverse, multiply, rationalMultiply } from '../../../../algebra/Matrix.js';
 import { subspets } from '../../../../rootdata/RootDatumSubcoset.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import { ss } from '../../../../rootdata/semisimple/geometric/SemisimpleElement.js';
 import { reducedWord } from '../../../../rootdata/semisimple/geometric/SemisimpleWeyl.js';
-import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
-import { validatedEigenvalues } from '../../symbolic/ConstrainedSpecialization.js';
-import { eigenvaluePhase } from '../../symbolic/EigenvalueSpecialization.js';
-import { nonSelfDualCycleConditions } from '../../symbolic/signed-cycles/SignedCycleData.js';
-import { projectiveRationalKey, scalarStabilizer } from './ScalarStabilizer.js';
+import { projectiveRationalKey } from './ScalarStabilizer.js';
 import type {
   ProjectiveSymplecticClassInfo,
   ProjectiveSymplecticFrame,
@@ -65,39 +62,10 @@ export function projectiveSymplecticRepresentative(
   if (!info.classExists(options.fieldSize)) {
     throw new RangeError('The requested projective symplectic family is absent at this field');
   }
-  const parameter = info.lift.parameter;
-  const mu = parameter.multiplier;
-  if (mu === undefined) {
-    throw new Error('A GSp lift retains its multiplier');
-  }
-  const cycles = parameter.cycles;
-  const { q, values } = validatedEigenvalues(
-    [mu, ...cycles.map((c) => c.element)],
-    nonSelfDualCycleConditions(cycles, mu),
+  const { q, half, phases, multiplier, stabilizer } = projectiveSymplecticSpectrum(
+    info.parameter,
     options,
   );
-  const multiplier = eigenvaluePhase(mu.expression, q, values);
-  if (q % 2n !== 0n) {
-    const square = moduloOne(multiplier.mul((q - 1n) / 2n)).equals(0);
-    if (square !== (info.profile.multiplierSquareClass === 'square')) {
-      throw new RangeError('The marked multiplier has a different square class');
-    }
-  }
-  const half = cycles.flatMap((cycle) => {
-    const phase = eigenvaluePhase(cycle.element.expression, q, values);
-    return Array.from({ length: cycle.length }, (_, j) => moduloOne(phase.mul(q ** BigInt(j))));
-  });
-  const phases = [...half, ...half.map((phase) => moduloOne(multiplier.sub(phase)))];
-  const stabilizer = scalarStabilizer(
-    phases,
-    q,
-    phases.map(() => '1'),
-    1,
-    [2],
-  );
-  if (stabilizer.rationalOrder !== info.profile.scalarOrder) {
-    throw new RangeError('The marked lift has a different simultaneous scalar stabilizer');
-  }
   const cover = [...half, multiplier];
   const element = ss(
     frame.group,

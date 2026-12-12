@@ -1,3 +1,4 @@
+import type { ProjectiveSymplecticParameter } from '../catalogs/projective/ProjectiveSymplecticExpressions.js';
 import { integerInverse, type Matrix } from '../../../algebra/Matrix.js';
 import { q, LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
 import type { ProjectiveParameter } from '../catalogs/projective/ProjectiveExpressions.js';
@@ -37,7 +38,10 @@ export type TorusCharacterExpression =
 export type TorusCharacterPresentationInput =
   | TorusCharacterExpression
   | ConstrainedDeligneLusztigExpression<
-      SpecialLinearParameter | SpecialUnitaryParameter | ProjectiveParameter
+      | SpecialLinearParameter
+      | SpecialUnitaryParameter
+      | ProjectiveParameter
+      | ProjectiveSymplecticParameter
     >;
 
 /** Original integral basis and the formula's possibly shorter torus-coordinate chart. */
@@ -107,6 +111,10 @@ function projectiveCharacterChart(expression: ConstrainedChart, step: 1 | -1): T
 }
 
 const chartProviders: Partial<Record<ConstrainedParameter['kind'], ChartProvider>> = {
+  'projective-symplectic': (expression) => ({
+    frame: expression.weightFrame,
+    coordinates: expression.coordinateWeights,
+  }),
   'projective-linear': (expression) => projectiveCharacterChart(expression, 1),
   'projective-unitary': (expression) => projectiveCharacterChart(expression, -1),
   'special-linear': (expression) => determinantCharacterChart(expression, 1),

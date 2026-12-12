@@ -7,6 +7,11 @@ import { primaryProfiles, normalizedPrimary } from '../PrimaryProfiles.js';
 import { traceOrbitMultiplicity } from '../TraceOrbits.js';
 import { traceOrbitCount } from '../TraceOrbitCounts.js';
 import { realizableProfiles, totalMultiplicity } from '../PrimaryCounting.js';
+import {
+  projectiveSymplecticTorusFormula,
+  type ProjectiveSymplecticExpression,
+  type ProjectiveSymplecticParameter,
+} from './ProjectiveSymplecticExpressions.js';
 import { ProjectiveSymplecticDomain } from './ProjectiveSymplecticDomain.js';
 import { ProjectiveSymplecticJordanCatalog } from './ProjectiveSymplecticJordanCatalog.js';
 import type { ProjectiveSymplecticJordanCatalogOptions } from './ProjectiveSymplecticJordanTypes.js';
@@ -111,6 +116,7 @@ export class ProjectiveSymplecticClassCatalog extends ProjectiveSymplecticDomain
     ) {
       throw new RangeError('Choose a compatible rational scalar order 1 or 2');
     }
+    const characteristic = this.characteristic;
     const profile = Object.freeze({
       primary: Object.freeze(primary.map(({ degree, sign }) => Object.freeze({ degree, sign }))),
       multiplierSquareClass: branch,
@@ -156,6 +162,25 @@ export class ProjectiveSymplecticClassCatalog extends ProjectiveSymplecticDomain
         lift ??= cover.classInfo({ primary, selfDual: [] });
         return lift;
       },
+      get parameter(): ProjectiveSymplecticParameter {
+        lift ??= cover.classInfo({ primary, selfDual: [] });
+        const multiplier = lift.parameter.multiplier;
+        if (multiplier === undefined) {
+          throw new Error('A GSp class retains its multiplier');
+        }
+        return Object.freeze({
+          kind: 'projective-symplectic',
+          cycles: Object.freeze(
+            lift.parameter.cycles.map(({ length, sign, element }) =>
+              Object.freeze({ length, sign, element }),
+            ),
+          ),
+          multiplier,
+          multiplierSquareClass: branch,
+          scalarOrder,
+          characteristic,
+        });
+      },
       connectedOrderPolynomial: connected,
       centralizerOrder: connected.mul(scalarOrder),
       classSize: new RationalLaurentPolynomial(this.groupOrder.divExact(connected), scalarOrder),
@@ -170,6 +195,25 @@ export class ProjectiveSymplecticClassCatalog extends ProjectiveSymplecticDomain
       },
     });
     return info;
+  }
+
+  /**
+   * Construct the regular PGSp torus formula in the original adjoint X basis.
+   * GSp matches project to distinct formal points; equal projected contributions
+   * are added once. Class existence and rational scalar strata remain separate.
+   * @throws RangeError for an invalid family, torus word or exceeded lifted point budget.
+   */
+  expression(
+    word: readonly number[],
+    profile: ProjectiveSymplecticClassProfile,
+    maximumTerms: number = 100_000,
+  ): ProjectiveSymplecticExpression {
+    return projectiveSymplecticTorusFormula(
+      this.coset,
+      word,
+      this.classInfo(profile),
+      maximumTerms,
+    );
   }
 
   /** Exact total for this regular catalog, retaining congruence branches without selecting q. */
@@ -204,6 +248,9 @@ export class ProjectiveSymplecticClassCatalog extends ProjectiveSymplecticDomain
         classMultiplicity: count,
         rationalRepresentative: info.rationalRepresentative,
         classExists: info.classExists,
+        get parameter(): ProjectiveSymplecticParameter {
+          return info.parameter;
+        },
         get lift(): SymplecticClassInfo {
           return info.lift;
         },

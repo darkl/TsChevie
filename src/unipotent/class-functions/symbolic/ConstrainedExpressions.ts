@@ -1,3 +1,8 @@
+import { projectiveSymplecticExpressionData } from './signed-cycles/ProjectiveSymplecticCycles.js';
+import type {
+  ProjectiveSymplecticExpression,
+  ProjectiveSymplecticParameter,
+} from '../catalogs/projective/ProjectiveSymplecticExpressions.js';
 import {
   projectiveUnitaryExpressionData,
   projectiveExpressionData,
@@ -43,6 +48,7 @@ type Providers = {
   ) => ConstrainedExpressionData<ParameterByFamily[K]>;
 };
 const providers: Providers = {
+  'projective-symplectic': projectiveSymplecticExpressionData,
   'projective-linear': projectiveExpressionData,
   'projective-unitary': projectiveUnitaryExpressionData,
   unitary: unitaryExpressionData,
@@ -52,6 +58,14 @@ const providers: Providers = {
   'odd-orthogonal': oddOrthogonalExpressionData,
   'even-orthogonal': evenOrthogonalExpressionData,
 };
+
+/** Preserve the full rational PGSp lift branch in the original adjoint lattice. */
+export function constrainedExpression(
+  input: RootDatum | RootDatumCoset,
+  word: readonly number[],
+  parameter: ProjectiveSymplecticParameter,
+  maximumTerms: number,
+): ProjectiveSymplecticExpression;
 
 /** Retain rational scalar conditions and projective class identity through specialization. */
 export function constrainedExpression(
