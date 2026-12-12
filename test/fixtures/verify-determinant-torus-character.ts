@@ -192,10 +192,10 @@ export function verifyMixedDeterminantCharacters(
     expected = api.CyclotomicNumber.rootOfUnity(4).mul(4);
   }
   assert.deepEqual(
-    relation.map((p) => p.coefficients),
+    relation.map((p) => [p.valuation, p.coefficients]),
     [
-      [1n, sign],
-      [1n, sign, 1n, sign],
+      [0, [1n, sign]],
+      [0, [1n, sign, 1n, sign]],
     ],
   );
   const a: EigenvalueExpression = { kind: 'eigenvalue', name: 'x1', degree: 1 };
@@ -214,8 +214,8 @@ export function verifyMixedDeterminantCharacters(
     points,
   );
   assert.deepEqual(
-    formula.terms.map((term) => term.coefficient.coefficients),
-    points.map(() => coefficients),
+    formula.terms.map((term) => [term.coefficient.valuation, term.coefficient.coefficients]),
+    points.map(() => [0, coefficients]),
   );
   const options = { fieldSize, eigenvalues: { x1: x, x2: y }, character };
   const labels = formula.specializeLabels(options);
