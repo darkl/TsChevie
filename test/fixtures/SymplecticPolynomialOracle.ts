@@ -300,3 +300,71 @@ export function polynomialSymplecticClassCount(
   }
   return result;
 }
+
+/** One independent projective scalar orbit count, with its full rational centralizer order. */
+export interface ProjectiveSymplecticPolynomialCount {
+  readonly count: bigint;
+  readonly centralizerOrder: bigint;
+}
+
+/**
+ * Enumerate all regular h and all nonzero multipliers, then quotient by actual
+ * base-field scalars: (mu,h(y)) -> (c²mu,c^n h(y/c)). Production counts never
+ * enumerate these polynomials. This bounded prime-field oracle retains both
+ * multiplier square classes and tests one common scalar across every primary.
+ */
+export function polynomialProjectiveSymplecticCounts(
+  q: number,
+  rank: number,
+): ReadonlyMap<string, ProjectiveSymplecticPolynomialCount> {
+  if (![2, 3, 5, 7].includes(q) || rank < 1 || q ** rank > 10000) {
+    throw new RangeError('The independent projective oracle uses small prime fields');
+  }
+  const seen = new Set<string>();
+  const result = new Map<string, ProjectiveSymplecticPolynomialCount>();
+  for (let mu = 1; mu < q; mu++) {
+    for (let index = 0; index < q ** rank; index++) {
+      const h = monic(index, rank, q);
+      const derivative = h.slice(1).map((value, i) => mod((i + 1) * value, q));
+      if (gcd(h, trim(derivative), q).length !== 1 || gcd(h, [mod(-4 * mu, q), 0, 1], q).length !== 1) {
+        continue;
+      }
+      const original = JSON.stringify([mu, h]);
+      const orbit: string[] = [];
+      let stabilizer = 0;
+      for (let c = 1; c < q; c++) {
+        const scaled = h.map((value, j) => mod(value * c ** (rank - j), q));
+        const key = JSON.stringify([mod(mu * c * c, q), scaled]);
+        orbit.push(key);
+        if (key === original) {
+          stabilizer++;
+        }
+      }
+      const key = orbit.sort()[0];
+      if (seen.has(key)) {
+        continue;
+      }
+      seen.add(key);
+      let branch = 'square';
+      if (q !== 2 && mod(mu ** ((q - 1) / 2), q) !== 1) {
+        branch = 'nonsquare';
+      }
+      const primary = factors(h, q).map((factor) => {
+        let sign = -1;
+        if (splits(factor, q, mu)) {
+          sign = 1;
+        }
+        return { degree: factor.length - 1, sign };
+      }).sort((a, b) => a.degree - b.degree || b.sign - a.sign);
+      const profileKey = branch + '|' + primary.map((p) => p.degree + ':' + p.sign).join(',') + '|' + stabilizer;
+      const connected = primary.reduce((size, p) => size * (BigInt(q) ** BigInt(p.degree) - BigInt(p.sign)), 1n);
+      const previous = result.get(profileKey);
+      const centralizerOrder = connected * BigInt(stabilizer);
+      if (previous !== undefined && previous.centralizerOrder !== centralizerOrder) {
+        throw new Error('One scalar stratum must have a fixed centralizer order');
+      }
+      result.set(profileKey, { count: (previous?.count ?? 0n) + 1n, centralizerOrder });
+    }
+  }
+  return result;
+}
