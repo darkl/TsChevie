@@ -156,7 +156,7 @@ it('validates adjoint unitary data, regularity, scalar strata and small-field ma
   expect(() =>
     family.representative({ fieldSize: 2, eigenvalues: { x1: new api.Rational(1, 9) } }),
   ).toThrow(/scalar/);
-  expect('expression' in catalog).toBe(false);
+  expect(typeof catalog.expression).toBe('function');
   for (const value of [
     catalog,
     family,

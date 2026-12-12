@@ -11,13 +11,17 @@ import {
   unitaryClassDomain,
 } from '../../GeneralLinearClassFrame.js';
 import { primaryBlockSize } from '../../catalogs/PrimaryProfiles.js';
-import { linearClassEntries, unitaryReturnSign } from '../../GeneralLinearClasses.js';
+import {
+  normalizedTypeAPrimary,
+  typeAMatchingBlocks,
+  unitaryPhases,
+} from './TypeAPrimaryMatching.js';
+export { unitaryPhases } from './TypeAPrimaryMatching.js';
 import type { ConstrainedExpressionData } from '../ConstrainedExpressionTypes.js';
 import { splitSpectrumDeterminant } from '../GeneralLinearTerms.js';
 import type { EigenvalueExpression } from '../ExpressionTypes.js';
 import {
   elementNorm,
-  elementPower,
   elementRecord,
   expressionPower,
   expressionProduct,
@@ -26,28 +30,9 @@ import {
 import { determinantOneConditions, orbitConditions } from '../PrimarySpectrum.js';
 import type { SymbolicClassCondition, SymbolicElement } from '../SymbolicElementTypes.js';
 import { symbolicConstant, symbolicFrobenius } from '../SymbolicElements.js';
-import { linearMatchingBlock } from './LinearBlocks.js';
 import { typeATorusCycles } from './SignedCycleMatching.js';
 import { signedBlockMatches } from './SignedBlockMatching.js';
-import { cycleExpressionData, normalizedSignedCycle } from './SignedCycleData.js';
-
-// Each step on the defining spectrum is tau(x) = x^(-q). The reciprocal
-// is a separate primary unless it already lies in this particular orbit.
-/** Exact inverse-Frobenius eigenvalue phases, retaining the declared fields and norms. */
-export function unitaryPhases(
-  element: SymbolicElement,
-  degree: number,
-): readonly SymbolicElement[] {
-  return Object.freeze(
-    Array.from({ length: degree }, (_, i) => {
-      const conjugate = symbolicFrobenius(element, i);
-      if (i % 2 !== 0) {
-        return elementPower(conjugate, -1);
-      }
-      return conjugate;
-    }),
-  );
-}
+import { cycleExpressionData } from './SignedCycleData.js';
 
 /**
  * Product of the d distinct eigenvalues, before Jordan multiplicity.
@@ -136,45 +121,18 @@ function matchTypeA<P extends TypeAParameter>(
   spectrum: (primary: DeterminantParameter['primary']) => MarkedSpectrum<P>,
 ): ConstrainedExpressionData<P> {
   const torus = subspets(domain.coset, [], word);
-  const entries = linearClassEntries(domain.frame.weights.length, supplied, family);
+  const primary = normalizedTypeAPrimary(domain.frame.weights.length, supplied, family);
   let step: 1 | -1 = 1;
   if (family === 'U') {
     step = -1;
   }
 
   const one = symbolicConstant(1);
-  const blocks = entries.map((entry, index) => {
-    const { degree, partition } = entry;
-    const element = supplied[index].element;
-    if (element === undefined) {
-      throw new RangeError('Each type-A orbit needs a marked eigenvalue');
-    }
-
-    let sign: 1 | -1 = 1;
-    if (step === -1) {
-      sign = unitaryReturnSign(degree);
-    }
-    const cycle = normalizedSignedCycle({ length: degree, sign, element }, one);
-    return Object.freeze({
-      ...cycle,
-      multiplicity: primaryBlockSize(entry),
-      unipotentPartition: partition,
-    });
-  });
-
-  const elements = blocks.map((block) => block.element);
+  const elements = primary.map((p) => p.element);
   // Detect conflicting declarations before producing any symbolic terms.
   elementRecord(one.expression, 1, elements);
-
-  const primary = blocks.map((block) =>
-    Object.freeze({
-      degree: block.length,
-      partition: block.unipotentPartition,
-      element: block.element,
-    }),
-  );
   const { orbits, conditions, determinant, parameter } = spectrum(Object.freeze(primary));
-  const matching = blocks.map((block, i) => linearMatchingBlock(block, one, orbits[i]));
+  const matching = typeAMatchingBlocks(primary, step, orbits);
   const cycles = typeATorusCycles(domain.frame.weights, torus.F, step);
   return cycleExpressionData(
     { ...domain, torus, cycles },

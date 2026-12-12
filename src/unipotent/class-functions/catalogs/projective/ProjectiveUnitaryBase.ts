@@ -17,6 +17,10 @@ import {
   projectiveJordanTotal,
   scalarFixedProfileCounter,
 } from './ScalarOrbitCounts.js';
+import {
+  projectiveUnitaryTorusFormula,
+  type ProjectiveUnitaryExpression,
+} from './ProjectiveExpressions.js';
 import { projectivePointFactory } from './ProjectiveClassRecords.js';
 import {
   projectiveUnitaryFamily,
@@ -113,6 +117,28 @@ export abstract class ProjectiveUnitaryBase<
         yield this.record(Object.freeze({ primary, scalarOrder }));
       }
     }
+  }
+
+  /**
+   * Form the exact PGU torus sum on this regular or mixed Jordan family.
+   * Theta exponents use the original X basis and are trivial on norm-one
+   * scalars in U. Equal projected lift arguments add their Green contributions.
+   * @throws RangeError for invalid profiles, words or exceeded maximumTerms (default 100,000).
+   * @example
+   * const catalog=projectiveUnitaryClassTypes(rootdatum('psu',3));
+   * catalog.expression([0],{primary:[{degree:3,partition:[1]}],scalarOrder:3}).terms.length; // 3
+   */
+  expression(
+    word: readonly number[],
+    profile: ProjectiveUnitaryClassProfile,
+    maximumTerms?: number,
+  ): ProjectiveUnitaryExpression<Info> {
+    return projectiveUnitaryTorusFormula(
+      this.coset,
+      word,
+      this.record(this.normalize(profile)),
+      maximumTerms,
+    );
   }
 
   protected normalize(input: ProjectiveUnitaryClassProfile): ProjectiveUnitaryClassProfile {

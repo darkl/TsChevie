@@ -244,6 +244,6 @@ export function verifyProjectiveUnitaryFormulaLabels(api: FixtureAPI): void {
         fieldSize: 3,
         eigenvalues: { x1: 0 },
       }),
-    /orbit|period/,
+    { name: 'RangeError', message: /regularity/ },
   );
 }

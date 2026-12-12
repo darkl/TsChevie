@@ -1,6 +1,13 @@
-import { projectiveExpressionData } from './signed-cycles/ProjectiveCycles.js';
+import {
+  projectiveUnitaryExpressionData,
+  projectiveExpressionData,
+} from './signed-cycles/ProjectiveCycles.js';
+import type { ProjectiveUnitaryParameter } from '../catalogs/projective/ProjectiveUnitaryTypes.js';
 import type { ProjectiveLinearParameter } from '../catalogs/projective/ProjectiveLinearTypes.js';
-import type { ProjectiveDeligneLusztigExpression } from '../catalogs/projective/ProjectiveExpressions.js';
+import type {
+  ProjectiveDeligneLusztigExpression,
+  ProjectiveUnitaryDeligneLusztigExpression,
+} from '../catalogs/projective/ProjectiveExpressions.js';
 import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
 import { enumerationBudget } from '../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
@@ -37,6 +44,7 @@ type Providers = {
 };
 const providers: Providers = {
   'projective-linear': projectiveExpressionData,
+  'projective-unitary': projectiveUnitaryExpressionData,
   unitary: unitaryExpressionData,
   'special-linear': specialLinearExpressionData,
   'special-unitary': specialUnitaryExpressionData,
@@ -52,6 +60,14 @@ export function constrainedExpression(
   parameter: ProjectiveLinearParameter,
   maximumTerms: number,
 ): ProjectiveDeligneLusztigExpression;
+
+/** Preserve the norm-one scalar condition and individual rational PGU label. */
+export function constrainedExpression(
+  input: RootDatum | RootDatumCoset,
+  word: readonly number[],
+  parameter: ProjectiveUnitaryParameter,
+  maximumTerms: number,
+): ProjectiveUnitaryDeligneLusztigExpression;
 
 /** Select one family provider and retain its exact parameter type through specialization. */
 export function constrainedExpression<K extends keyof ParameterByFamily>(

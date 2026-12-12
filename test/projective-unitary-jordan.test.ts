@@ -182,5 +182,5 @@ it('retains the complete embedded Frobenius on the quadratic mixed primary', () 
   const profile = { primary: [{ degree: 2, partition: [1, 1] }], scalarOrder: 2 };
   expect(all.classInfo(profile).isSemisimple).toBe(true);
   expect(() => api.projectiveUnitaryClassTypes(all.coset).classInfo(profile)).toThrow(/regular/);
-  expect('expression' in all).toBe(false);
+  expect(typeof all.expression).toBe('function');
 });

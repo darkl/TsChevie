@@ -1,5 +1,9 @@
+import type { ProjectiveUnitaryParameter } from '../catalogs/projective/ProjectiveUnitaryTypes.js';
 import type { ProjectiveLinearParameter } from '../catalogs/projective/ProjectiveLinearTypes.js';
-import type { ProjectiveDeligneLusztigExpression } from '../catalogs/projective/ProjectiveExpressions.js';
+import type {
+  ProjectiveDeligneLusztigExpression,
+  ProjectiveUnitaryDeligneLusztigExpression,
+} from '../catalogs/projective/ProjectiveExpressions.js';
 import type { SpecialLinearParameter } from '../catalogs/SpecialLinearClassCatalog.js';
 import type { SpecialUnitaryParameter } from '../catalogs/SpecialUnitaryDomain.js';
 import type { UnitaryJordanParameter } from '../catalogs/UnitaryClassCatalog.js';
@@ -208,6 +212,24 @@ export function deligneLusztigExpression(
   parameter: ProjectiveLinearParameter,
   maximumTerms?: number,
 ): ProjectiveDeligneLusztigExpression;
+
+/**
+ * Compute a PGU torus sum on a marked regular or mixed Jordan family.
+ * Arguments use the caller's adjoint lattice, so theta descends through
+ * norm-one scalars. The unitary lift supplies inverse-Frobenius phases and
+ * all Green contributions, with no extra scalar sum or stabilizer multiplier.
+ * @param input Adjoint unitary datum or compatible coset in the original root frame.
+ * @param word Zero-based word specifying the actual embedded rational torus.
+ * @param parameter Marks from projectiveUnitaryClassTypes, with the exact decorated scalar order.
+ * @param maximumTerms Bound on lifted matching points; defaults to 100,000.
+ * @throws RangeError for incompatible lattices, periods, norms or exceeded point bounds.
+ */
+export function deligneLusztigExpression(
+  input: RootDatum | RootDatumCoset,
+  word: readonly number[],
+  parameter: ProjectiveUnitaryParameter,
+  maximumTerms?: number,
+): ProjectiveUnitaryDeligneLusztigExpression;
 
 /**
  * Compute a uniform Deligne–Lusztig sum on the determinant kernel in split SL.

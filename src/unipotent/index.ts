@@ -122,6 +122,8 @@ export {
   projectiveLinearClassTypes,
 } from './class-functions/catalogs/projective/ProjectiveLinearCatalog.js';
 export type {
+  ProjectiveUnitaryDeligneLusztigExpression,
+  ProjectiveUnitaryExpression,
   ProjectiveDeligneLusztigExpression,
   ProjectiveLinearExpression,
   SpecializedProjectiveExpression,
