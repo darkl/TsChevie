@@ -5,9 +5,11 @@ import type { DeligneLusztigExpression } from './DeligneLusztigExpression.js';
 import type {
   ConstrainedDeligneLusztigExpression,
   ConstrainedParameter,
+  SymplecticExpressionParameter,
 } from './ConstrainedExpressionTypes.js';
+import { signedCycleFrame } from './signed-cycles/SignedCycleFrame.js';
 
-/** One formal residue parameter for a cyclic factor of a full GL or U rational torus. */
+/** One formal residue parameter for a cyclic factor of a full GL, U or split Sp torus. */
 export interface CyclicTorusCharacterParameter {
   /** Caller-selected identifier for the eventual integral character exponent. */
   readonly name: string;
@@ -17,19 +19,33 @@ export interface CyclicTorusCharacterParameter {
   readonly modulus: LaurentPolynomial;
 }
 
+type ConstrainedChart = ConstrainedDeligneLusztigExpression<ConstrainedParameter>;
+type CoordinateProvider = (expression: ConstrainedChart) => Matrix;
+
+/** Chart providers certify independence before the shared signed-return calculation. */
+const coordinateProviders: Partial<Record<ConstrainedParameter['kind'], CoordinateProvider>> = {
+  unitary: (expression) => expression.coordinateWeights,
+  symplectic: (expression) => {
+    const frame = signedCycleFrame(expression.group, expression.coset, 'C');
+    if (frame.similitude) {
+      throw new RangeError('Similitude character charts require a coupled lattice presentation');
+    }
+    return expression.coordinateWeights;
+  },
+};
+
 /** Adapt the existing ordered charts while rejecting determinant and central-quotient couplings. */
-function coordinateWeights(
-  expression: DeligneLusztigExpression | ConstrainedDeligneLusztigExpression<ConstrainedParameter>,
-): Matrix {
+function coordinateWeights(expression: DeligneLusztigExpression | ConstrainedChart): Matrix {
   if ('torusCycles' in expression) {
     return expression.torusCycles.map((cycle) => expression.naturalWeights[cycle[0]]);
   }
-  if (expression.parameter.kind !== 'unitary') {
+  const provider = coordinateProviders[expression.parameter.kind];
+  if (provider === undefined) {
     throw new RangeError(
-      'Independent cyclic character parameters require a full GL or U expression',
+      'Independent cyclic character parameters require a full GL or U expression or certified split Sp chart',
     );
   }
-  return expression.coordinateWeights;
+  return provider(expression);
 }
 
 /**
@@ -52,10 +68,12 @@ function cyclicModulus(weight: readonly number[], F: Matrix): LaurentPolynomial 
 }
 
 /**
- * Label independent character residues of a q-free full GL or U torus expression.
+ * Label independent character residues of a q-free full GL, U or split Sp expression.
  * The signed return is computed from the original torus lattice and ordered character
  * weights. GL cycles have modulus q^d−1. In U, even cycles have q^d−1 and odd
  * cycles have q^d+1, including their norm-one coordinate constraint.
+ * In Sp, positive signed cycles have q^d−1 and negative cycles have q^d+1.
+ * Their theta arguments retain ordinary Frobenius and reciprocal phases separately.
  * Names default to k1, k2, ... in theta-argument order and start with an ASCII
  * letter followed by letters, digits or underscores.
  *
@@ -63,7 +81,7 @@ function cyclicModulus(weight: readonly number[], F: Matrix): LaurentPolynomial 
  * are selected. Later pass chosen integral residues to expression.specialize
  * in coordinate order, using the existing exact multiplicative-phase convention.
  * Full-group chart providers certify independence; determinant and central
- * quotients retain their coupled character lattice presentations.
+ * quotients and GSp retain their coupled character lattice presentations.
  * @throws RangeError for coupled charts, unsupported returns or invalid/duplicate coordinate names.
  * @example
  * const f = deligneLusztigExpression(rootdatum('gl', 2), [0], [
@@ -75,11 +93,19 @@ function cyclicModulus(weight: readonly number[], F: Matrix): LaurentPolynomial 
  *   primary: [{ degree: 1, partition: [1] }],
  * });
  * cyclicTorusCharacterParameters(f)[0].modulus.coefficient(0); // 1n
+ * @example
+ * const f = deligneLusztigExpression(rootdatum('sp', 2), [0], {
+ *   kind: 'symplectic', stratum: 'regular-cycles',
+ *   cycles: [{ length: 1, sign: -1, element: symbolicElement('a', {
+ *     fieldDegree: 2, norm: symbolicConstant(1),
+ *   }) }],
+ * });
+ * cyclicTorusCharacterParameters(f)[0].modulus.coefficient(0); // 1n
  */
 export function cyclicTorusCharacterParameters(
   expression:
     | DeligneLusztigExpression
-    | ConstrainedDeligneLusztigExpression<UnitaryJordanParameter>,
+    | ConstrainedDeligneLusztigExpression<UnitaryJordanParameter | SymplecticExpressionParameter>,
   names?: readonly string[],
 ): readonly CyclicTorusCharacterParameter[] {
   const weights = coordinateWeights(expression);

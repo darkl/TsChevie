@@ -183,8 +183,13 @@ export function verifySymplecticCharacterSpecialization(api: PublicAPI, swapped:
 
 /** Fixing the multiplier value does not decouple a GSp character lattice. */
 export function verifySymplecticCharacterScope(api: PublicAPI): void {
+  const parameter = mixedFormula(api, false).parameter;
+  assert.equal(parameter.stratum, 'regular-cycles');
+  if (parameter.stratum !== 'regular-cycles') {
+    throw new Error('The coupling control requires regular signed cycles');
+  }
   const coupled = api.deligneLusztigExpression(api.rootdatum('csp', 6), [2, 1, 0, 1], {
-    ...mixedFormula(api, false).parameter,
+    ...parameter,
     multiplier: api.symbolicConstant(1),
   });
   assert.throws(() => api.cyclicTorusCharacterParameters(coupled), {
