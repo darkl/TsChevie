@@ -350,6 +350,10 @@ and SO vector torus charts in arbitrary rank, including split and nonsplit even 
 For GSp, use the
 [full character presentation](#similitude-character-presentations) below.
 `torusCharacterPresentation` handles SL/SU determinant coupling, PGL/PGU scalar descent, the original adjoint PGSp lattice, and the shared GSp multiplier.
+The [PGSp picker walkthrough](projective-symplectic-classes.md#choose-torus-character-parameters)
+combines its scalar-trivial covering weights and q-dependent relation domain
+with a marked mixed class. Parameter selection preserves the class's rational
+label independently of the resulting character value.
 
 ### Unitary odd and even cycles
 

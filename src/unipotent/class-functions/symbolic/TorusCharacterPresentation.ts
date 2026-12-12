@@ -157,13 +157,14 @@ function specializePresentation(
 }
 
 /**
- * Present characters of a GL/U, SL/SU, PGL/PGU, regular PGSp, split Sp/GSp or supported SO torus without choosing q.
+ * Present characters of a GL/U, SL/SU, PGL/PGU, PGSp, split Sp/GSp or supported SO torus without choosing q.
  * Relations are rows of qA−I in a certified primitive defining-weight basis;
  * generator indices differ from theta-coordinate indices when Frobenius cycles have length >1.
  * SL/SU use n−1 independent natural weights and expose the extending determinantRelation.
  * PGL/PGU use primitive natural ratios and expose their scalar-trivial GL/U pullback.
  * PGU retains the full adjoint lattice, independently of the image of SU.
- * PGSp uses the original adjoint X basis, with scalar-trivial GSp pullback on its formula.
+ * Both PGSp catalog scopes use the original adjoint X basis. Their formula.coveringWeights
+ * gives scalar-trivial GSp pullback; the coupled relations describe its q-dependent domain.
  * Both even SO Witt forms retain the full outer action in torus.F.
  * The original theta argument trees and class-existence conditions remain on expression.
  *

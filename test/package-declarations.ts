@@ -1296,6 +1296,20 @@ pgspMarkedFormula.specialize({
 pgspMarkedImage.geometricOrder;
 const pgspMixedCharacters: import('tschevie').TorusCharacterPresentation =
   pgspAPI.torusCharacterPresentation(pgspMixedFormula);
+const pgspMixedGenerators: readonly import('tschevie/unipotent').TorusCharacterGenerator[] =
+  pgspMixedCharacters.generators;
+const pgspMixedDomain: readonly (readonly import('tschevie').LaurentPolynomial[])[] =
+  pgspMixedCharacters.relations;
+const pgspMarkedPullback: Matrix = pgspMarkedFormula.coveringWeights;
+const pgspMarkedFinite: import('tschevie/unipotent').FiniteTorusCharacterPresentation = pgspAPI
+  .torusCharacterPresentation(pgspMarkedFormula)
+  .specialize(pgspMarkedMixed.fieldSize);
+const pgspMarkedCharacter: readonly bigint[] = pgspMarkedFinite.argumentExponents([0n, 1n, 0n, 0n]);
+pgspMarkedFormula.specialize({
+  fieldSize: pgspMarkedMixed.fieldSize,
+  eigenvalues: pgspMarkedValues,
+  character: pgspMarkedCharacter,
+});
 // @ts-expect-error A mixed class keeps its distinct marked-lift and profile shape.
 const mixedAsRegularPGSp: import('tschevie').ProjectiveSymplecticParameter = pgspMixedParameter;
 // @ts-expect-error A projective regular parameter retains its multiplier square class.

@@ -1,3 +1,4 @@
+import { checkPGSpCharacterWorkflow } from './browser/ProjectiveSymplecticCharacters.ts';
 import {
   checkClassFamilySelection,
   checkMixedClassMetadata,
@@ -422,5 +423,6 @@ export function runBrowserSmoke(): BrowserSmokeResult {
   checks.push(...checkEvenSOCharacterWorkflow());
   checks.push(...checkDeterminantCharacterWorkflow());
   checks.push(...checkProjectiveCharacterWorkflow());
+  checks.push(...checkPGSpCharacterWorkflow());
   return { checks };
 }

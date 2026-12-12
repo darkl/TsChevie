@@ -57,10 +57,16 @@ interface ProjectiveSymplecticFormula<
   readonly coset: RootDatumCoset;
   /** Normalized family metadata with its catalog-default marks; parameter retains the actual supplied marks. */
   readonly classInfo: Info;
-  /** Original X basis pulled back to natural GSp weights (lambda_1,...,lambda_n,mu). */
+  /**
+   * Original X basis pulled back to natural GSp weights (lambda_1,...,lambda_n,mu).
+   * Each row (v,m) satisfies sum(v_i)+2m=0, so every integral X character
+   * is scalar-trivial before q is chosen. Combine these rows with the generator
+   * weights from torusCharacterPresentation; its qF-I relations give the domain.
+   */
   readonly coveringWeights: Matrix;
   /** Coupled qF_T equations on the original-lattice chart placeholders. */
   readonly torusConditions: readonly SymbolicClassCondition[];
+  /** Scalar component order of the selected class; character descent is certified separately by coveringWeights. */
   readonly scalarCondition: { readonly kind: 'rational-scalar-order'; readonly order: 1 | 2 };
   /** Test the selected rational family independently of torus intersection and theta. */
   classExists(fieldSize: number | bigint): boolean;
