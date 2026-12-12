@@ -283,6 +283,35 @@ SO₄ label, the following coefficients multiply each point's own θ(t).
 In the first row, trivial θ gives 32. The first projective simple-root
 character gives zero by cancellation across the eight points.
 
+## Projective orthogonal lift signs
+
+A rational projective element has a vector lift on which Frobenius acts
+by a common sign ε. For ε=1 the lift is rational. For ε=−1 Frobenius
+interchanges the two lifts. Keep the selected rational class with its
+torus intersection even when the two centralizers have equal orders.
+
+In PSO₁₆ over F₅, take a root a of a²+a+2 in F₂₅. On an isotropic eight-space take
+two copies each of a, a⁵, −a, −a⁵ in that order, and use the inverse
+transpose on the dual. In the native `rootdatum('pso', 16)` frame the
+phases are `[1/12, 0, 1/6, 0, 1/3, 0, 1/6, 0]`. Supply the fractions
+using `new Rational(1, 12)` and the corresponding denominators.
+The transporter `[2,1,3,2,6,5,7,6]` exchanges conjugate eigenspaces
+without changing the lift sign. With this choice, the mixed orbit with
+one regular GL₂ factor has the following connected members.
+
+| Rational index | ε   | Connected labels            | Matching points |
+| -------------- | --- | --------------------------- | --------------- |
+| 0              | +1  | `11,11,2,2` and `2,2,11,11` | 64              |
+| 1              | −1  | `11,2,2,11` and `2,11,11,2` | 64              |
+
+The positive (2,2,4) torus has word `[1,3,5,6,7]`. Pass
+`{ maximumPoints: 359424, maximumElements: 161280 }` to cover its full
+order and the geometric orbit size. Each point contributes
+`(1+q²)θ(t) + (1−q²)θ(t)`. The two rational classes have disjoint
+sets of arguments. In simple-root coordinates the character
+`[-2,3,0,0,0,0,0,0]` reads ε at each point, giving values +128 and
+−128 respectively. See the [independent count](oracles.md#projective-orthogonal-lift-signs).
+
 ## Embedded orthogonal D frames
 
 For an ordinary SO ambient group, the integral character lattice and the Weyl

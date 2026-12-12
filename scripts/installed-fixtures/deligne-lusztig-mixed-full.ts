@@ -6,6 +6,7 @@ import {
 } from '../../test/fixtures/verify-orthogonal-centralizer-frame.ts';
 import { verifyComponentCycleExchange } from '../../test/fixtures/verify-component-cycle-exchange.ts';
 import { verifyOrthogonalCycleTransport } from '../../test/fixtures/verify-orthogonal-cycle-transport.ts';
+import { verifyProjectiveLifts } from '../../test/fixtures/verify-projective-orthogonal-lifts.ts';
 import { verifyOrthogonalMixedFixtures } from '../../test/fixtures/verify-orthogonal-mixed-classes.ts';
 import {
   verifySimultaneousReturn,
@@ -60,3 +61,6 @@ assert.equal(verifyOrthogonalD4FrameTables(api, halfSpinFrames), 520);
 console.log(
   'Installed embedded orthogonal D frames passed: exact degree formulas, component transports and 520 generalized Green coefficients',
 );
+
+verifyProjectiveLifts(api);
+console.log('Installed PSO16 lift and nonlift values passed for two disjoint sets of 64 points');

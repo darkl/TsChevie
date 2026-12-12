@@ -4327,3 +4327,24 @@ is 1. The fixture checks all 32 transports for both members of each
 both starting roots independently. A separate three-cycle of GL₃ returns
 checks the direction of the pullback, which a transposition alone cannot
 distinguish.
+
+## Projective orthogonal lift signs
+
+`verify-projective-orthogonal-lifts.ts` checks the
+[PSO₁₆ example](mixed-classes.md#projective-orthogonal-lift-signs) by arithmetic
+in F₅[a]/(a²+a+2). Multiplication by a sends (x,y) to (−2y,x−y).
+It gives 24 distinct powers and a¹²=−1. For a fixed sign ε the vector
+coordinates on every positive torus cycle obey xᵢ₊₁=εxᵢ⁵. The four-cycle
+repeats a pair twice and has eight choices of starting eigenvalue.
+Each two-cycle has four choices from the remaining pair and its inverses.
+All choices invert an even number of coordinates. Simultaneous negation
+identifies the 128 tuples in pairs, leaving 64 projective points per sign.
+
+The installed check compares the complete sets in the adjoint simple-root
+basis (x₀x₁, x₁/x₀, …, x₇/x₆). The character (x₀x₁)⁻²(x₁/x₀)³=x₁/x₀⁵
+therefore recovers ε. For each connected member, the ambient transporter
+word identifies which torus slots feed its identity GL₂ factor. The
+four-cycle gives a nonsplit torus over F₂₅, with Green polynomial 1−q².
+The two two-cycles give the split torus, with polynomial 1+q². The regular
+factor contributes one. The check compares both polynomials before adding
+the contributions at each point.
