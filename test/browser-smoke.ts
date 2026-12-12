@@ -327,6 +327,27 @@ export function runBrowserSmoke(): BrowserSmokeResult {
       conjugate.power === 1,
     'q-free cyclic torus character parameters and typed terms',
   );
+  const cyclicUnitary = library.unitaryClassTypes(rootdatum('u', 5)).expression([1], {
+    primary: [
+      { degree: 2, partition: [1] },
+      { degree: 3, partition: [1] },
+    ],
+  });
+  const unitaryResidues = library.cyclicTorusCharacterParameters(cyclicUnitary, ['r', 's']);
+  const inverseUnitary = cyclicUnitary.terms[1].theta.argument[1];
+  check(
+    unitaryResidues[0].coordinate === 0 &&
+      unitaryResidues[0].modulus.coefficient(0) === -1n &&
+      unitaryResidues[0].modulus.coefficient(2) === 1n &&
+      unitaryResidues[1].coordinate === 1 &&
+      unitaryResidues[1].modulus.coefficient(0) === 1n &&
+      unitaryResidues[1].modulus.coefficient(3) === 1n &&
+      inverseUnitary.kind === 'power' &&
+      inverseUnitary.exponent === -1 &&
+      inverseUnitary.value.kind === 'frobenius' &&
+      inverseUnitary.value.power === 1,
+    'unitary odd/even cyclic moduli and inverse Frobenius arguments',
+  );
   checks.push(...checkClassFamilySelection());
   return { checks };
 }

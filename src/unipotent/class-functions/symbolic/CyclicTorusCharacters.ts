@@ -70,6 +70,11 @@ function cyclicModulus(weight: readonly number[], F: Matrix): LaurentPolynomial 
  *   { eigenvalue: 'a', degree: 2, partition: [1] },
  * ]);
  * cyclicTorusCharacterParameters(f, ['r'])[0].modulus.coefficient(2); // 1n
+ * @example
+ * const f = unitaryClassTypes(rootdatum('u', 1)).expression([], {
+ *   primary: [{ degree: 1, partition: [1] }],
+ * });
+ * cyclicTorusCharacterParameters(f)[0].modulus.coefficient(0); // 1n
  */
 export function cyclicTorusCharacterParameters(
   expression:

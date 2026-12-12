@@ -1026,3 +1026,27 @@ const torusCharacterModulus: import('tschevie').LaurentPolynomial = rootTorusPar
 const torusCharacterCoordinate: number = rootTorusParameters[0].coordinate;
 // @ts-expect-error Select parameters from an expression's certified cycle chart.
 (await import('tschevie')).cyclicTorusCharacterParameters(rootdatum('gl', 6), ['r']);
+
+const fullUnitaryCyclic = (await import('tschevie'))
+  .unitaryClassTypes(rootdatum('u', 5))
+  .expression([1], {
+    primary: [
+      { degree: 2, partition: [1] },
+      { degree: 3, partition: [1] },
+    ],
+  });
+const unitaryCyclicParameters: readonly import('tschevie').CyclicTorusCharacterParameter[] = (
+  await import('tschevie/unipotent')
+).cyclicTorusCharacterParameters(fullUnitaryCyclic, ['r', 's']);
+const directUnitaryCyclic = deligneLusztigExpression(
+  rootdatum('u', 5),
+  [1],
+  fullUnitaryCyclic.parameter,
+);
+const directUnitaryParameters: readonly import('tschevie/unipotent').CyclicTorusCharacterParameter[] =
+  (await import('tschevie')).cyclicTorusCharacterParameters(directUnitaryCyclic);
+const coupledUnitaryCyclic = (await import('tschevie'))
+  .specialUnitaryClassTypes(rootdatum('su', 5))
+  .expression([1], fullUnitaryCyclic.classInfo.profile);
+// @ts-expect-error Determinant-kernel charts have coupled character lattices.
+(await import('tschevie')).cyclicTorusCharacterParameters(coupledUnitaryCyclic);

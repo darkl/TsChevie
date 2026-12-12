@@ -50,7 +50,10 @@ They run through the packed browser entry points and fast Vitest suite.
 The TypeScript torus/character acceptance checks select GL₆ and GL₉ cyclic
 tori, compare exact residue moduli and Green coefficients, and inspect
 Frobenius and norm nodes. They run in Vitest and the installed symbolic
-fixture batch, with a later exact period check.
+fixture batch, with a later exact period check. Unitary controls cover both
+orders of the mixed (2,3) chart, U₁, U₂ and the higher-rank U₈ allocations.
+They distinguish inverse-q argument transport from the signed torus return
+and check an integral change of root frame.
 The runtime uses native ESM without a bundler or Node polyfills.
 The browser and temporary installation are released when the check finishes.
 This opt-in command leaves the hosted fast/exhaustive cadence unchanged.

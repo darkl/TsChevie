@@ -83,3 +83,18 @@ verifyOddUnitaryReturn(api);
 verifyUnitaryMixedAllocation(api);
 verifyUnitaryMiss(api);
 console.log('Installed U, SU and PGU class records and supported torus formulas passed');
+
+import {
+  verifyMixedUnitaryCharacterParameters,
+  verifyUnitaryCharacterBoundaries,
+  verifyUnitaryCharacterSpecialization,
+  verifyUnitaryCharacterScope,
+} from '../../test/fixtures/verify-unitary-torus-character.ts';
+
+for (const swapped of [false, true]) {
+  verifyMixedUnitaryCharacterParameters(api, swapped);
+  verifyUnitaryCharacterSpecialization(api, swapped);
+}
+verifyUnitaryCharacterBoundaries(api);
+verifyUnitaryCharacterScope(api);
+console.log('Installed unitary cyclic character moduli and inverse Frobenius arguments passed');

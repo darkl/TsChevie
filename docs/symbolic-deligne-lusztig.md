@@ -121,13 +121,14 @@ profile and its count condition alongside either kind of zero.
 
 ## Select a torus and character parameters
 
-For split GL, choose a rational maximal torus with `subspets(G, [], word)`.
+For full GL or U, choose a rational maximal torus with `subspets(G, [], word)`.
 Its full lattice and written wF remain available on the resulting subcoset.
 Pass that same word to `deligneLusztigExpression` to form a q-free character sum.
 
 `cyclicTorusCharacterParameters(formula, names)` labels the character residues
-in the formula's ordered torus chart. A cycle of length d has a parameter
-modulo q^d−1. The returned `coordinate` is its position in
+in the formula's ordered torus chart. Its modulus comes from the signed
+Frobenius return: q^d−1 for GL, and q^d−(−1)^d for U. The returned
+`coordinate` is its position in
 `term.theta.argument` and in the later `specialize({ character })` tuple.
 Keep the named parameters beside the formula: theta represents the arbitrary
 character with those residues until a specialization is supplied.
@@ -177,10 +178,59 @@ Norm\_(2/1)(a) factors. The `EigenvalueExpression` union also represents
 powers, products and norm maps; inspect its `kind` rather than parsing a
 display string.
 
-This parameter helper covers the independent cyclic factors of split GL
-torus charts in arbitrary rank. Other families retain their typed
-`coordinates` and `coordinateWeights`, including any coupled lattice or
-norm relations; use those conventions for their character tuples.
+This parameter helper covers independent cyclic factors in full GL and U
+torus charts in arbitrary rank. Determinant and central quotients retain
+their coupled character-lattice presentations.
+
+### Unitary odd and even cycles
+
+Use the same helper and parameter records for full U(n). A length-d torus
+cycle has modulus q^d−1 when d is even and q^d+1 when d is odd. In the odd
+case the coordinate lies in F*(q^(2d)) with norm one to F*(q^d); its ambient
+field degree is therefore twice the degree of its character modulus.
+
+For the marked (2,3) torus in U₅, the six terms independently select the
+two inverse-Frobenius phases of x1 and the three phases of x2. The primary
+transport is tau(x)=x^(−q): the tree retains an inverse q-power, while
+tau²(x)=x^(q²). These returns and the torus lattice determine the metadata
+before any field size or residue is chosen.
+
+```ts
+import { rootdatum, unitaryClassTypes, cyclicTorusCharacterParameters } from 'tschevie';
+
+const formula = unitaryClassTypes(rootdatum('u', 5)).expression([1], {
+  primary: [
+    { degree: 2, partition: [1] },
+    { degree: 3, partition: [1] },
+  ],
+});
+const parameters = cyclicTorusCharacterParameters(formula, ['r', 's']);
+for (const parameter of parameters) {
+  console.log(
+    parameter.name,
+    parameter.coordinate,
+    parameter.modulus.degree,
+    parameter.modulus.coefficient(0),
+  );
+}
+console.log(formula.coordinates.map((coordinate) => coordinate.field.degree).join(', '));
+const inverse = formula.terms[1].theta.argument[1];
+if (inverse.kind === 'power' && inverse.value.kind === 'frobenius') {
+  console.log(inverse.exponent, inverse.value.power);
+}
+```
+
+```text
+r 0 2 -1n
+s 1 3 1n
+2, 6
+-1 1
+```
+
+Word `[0,1,0]` gives the marked (3,2) torus instead. The same two parameters
+then have moduli q³+1 and q²−1 in that order, alongside the swapped theta
+arguments. The helper follows `torus.F` and the actual character-weight
+rows, including after an integral change of root frame.
 
 ## From a class label to a formula
 
