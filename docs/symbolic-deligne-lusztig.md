@@ -236,17 +236,25 @@ Use the [PGU class catalog](mixed-classes.md#projective-unitary-jordan-families)
 to select the Jordan partitions and their rational norm-one scalar order.
 The formula keeps the original adjoint lattice and full unitary Frobenius.
 
-```js
-import { Rational, rootdatum, projectiveUnitaryClassTypes } from 'tschevie';
+```ts
+import {
+  Rational,
+  rootdatum,
+  projectiveUnitaryClassTypes,
+  type ProjectiveUnitaryClassProfile,
+} from 'tschevie';
 
 const catalog = projectiveUnitaryClassTypes(rootdatum('psu', 4), { scope: 'all' });
-const formula = catalog.expression([1], {
+const profile: ProjectiveUnitaryClassProfile = {
   primary: [
     { degree: 1, partition: [2] },
     { degree: 1, partition: [1, 1] },
   ],
   scalarOrder: 1,
-});
+};
+const selectedClass = catalog.classInfo(profile);
+const formula = catalog.expression([1], selectedClass.profile);
+console.log(selectedClass.isSemisimple, formula.terms.length);
 console.log(formula.terms.map((t) => t.coefficient.toString()).sort());
 console.log(
   formula
@@ -260,9 +268,15 @@ console.log(
 ```
 
 ```text
+false 2
 [ '-q + 1', 'q + 1' ]
 -2
 ```
+
+The typed profile selects a class family; `classInfo` supplies its normalized
+partitions, scalar conditions and exact counts. Passing that selected profile
+to `expression` forms the q-symbolic character sum. Choosing a field and
+character happens afterward, in `specialize`.
 
 In the native adjacent-root coordinates, write a = x2 for the regular
 block and b = x1 for the identity block. The (2,1,1) torus has arguments

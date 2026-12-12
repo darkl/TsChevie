@@ -5,6 +5,7 @@ import ts from 'typescript';
 import { requiredFixture } from '../test/fixtures/FixtureIO.ts';
 import { auditDocumentation } from './documentation-audit.ts';
 import { repository, run, withInstalledPackage } from './package-consumer.ts';
+import { guideExamples } from './GuideExamples.ts';
 import { readPackageManifest } from './PackageManifest.ts';
 
 /** Compare source and installed hovers, run every documented example and check packaged links. */
@@ -76,25 +77,18 @@ export async function verifyInstalledDocumentation(consumer: string): Promise<vo
   let examples = 0;
   for (const file of files) {
     const markdown = await readFile(join(installed, file), 'utf8');
-    const fences = [...markdown.matchAll(/^```(\w*)\n([\s\S]*?)^```/gm)];
-    for (let index = 0; index < fences.length; index++) {
-      const [, language, code] = fences[index];
-      if (language !== 'js') {
-        continue;
-      }
-
-      const expected = fences[index + 1];
-      assert.equal(
-        expected?.[1],
-        'text',
-        `${file}: executable examples need an expected-output text fence`,
-      );
+    for (const { language, code, expected } of guideExamples(markdown, file)) {
       const name = join(consumer, `example-${++examples}`);
-      await writeFile(name + '.mjs', code);
       await writeFile(name + '.mts', code);
+      let runtime = name + '.mjs';
+      if (language === 'ts') {
+        runtime = name + '.mts';
+      } else {
+        await writeFile(runtime, code);
+      }
       assert.equal(
-        run(process.execPath, [name + '.mjs'], { cwd: consumer }).trim(),
-        requiredFixture(expected)[2].trim(),
+        run(process.execPath, [runtime], { cwd: consumer }).trim(),
+        expected,
         `${file}: example ${examples}`,
       );
       types.push(name + '.mts');

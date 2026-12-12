@@ -1,7 +1,12 @@
 import * as library from 'tschevie';
 import { Coxeter } from 'tschevie/coxeter';
 import { rootdatum } from 'tschevie/rootdata';
-import { unipotentCharacters, deligneLusztigExpression } from 'tschevie/unipotent';
+import {
+  unipotentCharacters,
+  deligneLusztigExpression,
+  projectiveLinearClassTypes,
+  projectiveUnitaryClassTypes,
+} from 'tschevie/unipotent';
 import {
   HeckeAlgebra,
   heckeCharacterTable,
@@ -30,6 +35,8 @@ export function runBrowserSmoke(): BrowserSmokeResult {
     library.Coxeter === Coxeter &&
       library.rootdatum === rootdatum &&
       library.unipotentCharacters === unipotentCharacters &&
+      library.projectiveLinearClassTypes === projectiveLinearClassTypes &&
+      library.projectiveUnitaryClassTypes === projectiveUnitaryClassTypes &&
       library.HeckeAlgebra === HeckeAlgebra,
     'five public ESM entry points',
   );
@@ -269,6 +276,35 @@ export function runBrowserSmoke(): BrowserSmokeResult {
       evenCatalog.classCount(2) === 30n &&
       evenCatalog.classCount(4) === 120n,
     'q-free symplectic primary catalogs',
+  );
+  const projective = projectiveLinearClassTypes(rootdatum('pgl', 4), { scope: 'all' });
+  const profile = {
+    primary: [
+      { degree: 1, partition: [2] },
+      { degree: 1, partition: [1, 1] },
+    ],
+    scalarOrder: 1,
+  };
+  const selected = projective.classInfo(profile);
+  const linearFormula = projective.expression([0], selected.profile);
+  const marks = { fieldSize: 3, eigenvalues: { x1: 0, x2: new library.Rational(1, 2) } };
+  check(
+    selected.classMultiplicity.evaluate(3).toBigInt() === 1n &&
+      linearFormula.terms.length === 2 &&
+      linearFormula.specialize({ ...marks, character: [0, 1, 0] }).value.toString() === '-2',
+    'PGL class selection and exact projective formula',
+  );
+  const pgu = projectiveUnitaryClassTypes(rootdatum('psu', 4), { scope: 'all' });
+  const unitaryClass = pgu.classInfo(profile);
+  const unitaryFormula = pgu.expression([1], unitaryClass.profile);
+  check(
+    unitaryClass.classMultiplicity.evaluate(3).toBigInt() === 3n &&
+      unitaryFormula.terms
+        .map((term) => term.coefficient.toString())
+        .sort()
+        .join('; ') === '-q + 1; q + 1' &&
+      unitaryFormula.specialize({ ...marks, character: [1, 0, 0] }).value.toString() === '-2',
+    'PGU norm-one scalar class and exact unitary formula',
   );
   return { checks };
 }

@@ -412,6 +412,9 @@ validation, matching and specialization by responsibility.
   the norm-one scalar condition and rational class key. These reuse signed
   scalar counts, decorated rational keys,
   projective point/block conversion and unitary primary marks.
+  `ProjectiveCatalogOperations.ts` shares lazy profile/scalar iteration,
+  scope totals, validation and frozen numeric records between the catalog
+  bases; each family retains its lattice certification and group-order formula.
   `ProjectiveUnitaryTypes.ts` keeps the distinct parameter identity and
   separates semisimple from decoration-preserving component groups.
 - `PrimaryProfiles.ts` streams signed degrees and Jordan partitions. Its

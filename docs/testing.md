@@ -11,7 +11,9 @@ npm run check:fast
 This builds the package, strictly type-checks tests, fixture helpers and tooling without
 emitting JavaScript, audits source and declaration types, runs fast unit
 tests, compares representative complete exact matrices, installs the package
-in a separate consumer, and executes the README and guide examples. Hosted CI runs
+in a separate consumer, and executes the README and guide examples. JavaScript
+and TypeScript guide fences both run against that installation and pass the
+strict no-emit compiler check. Hosted CI runs
 these same stages concurrently on Node 26.14.0; the local command remains serial.
 Routine tests use committed oracle fixtures; Julia is used by the explicit
 fixture-generation scripts.
@@ -39,6 +41,8 @@ and the [mixed U₈ character](symbolic-deligne-lusztig.md#two-allocations-on-on
 through the installed class catalogs. The shared SL/SU formula constructor is
 checked on the [SL₆ and SU₆ relative labels](symbolic-deligne-lusztig.md#determinant-one-class-formulas),
 with exact cyclotomic values on both labels.
+Mixed PGL and PGU checks select a class, form its symbolic torus sum and
+specialize an exact value in the original projective lattice.
 The runtime uses native ESM without a bundler or Node polyfills.
 The browser and temporary installation are released when the check finishes.
 This opt-in command leaves the hosted fast/exhaustive cadence unchanged.
