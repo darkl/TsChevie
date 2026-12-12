@@ -16,14 +16,108 @@ Frobenius conjugates and norm maps remain symbolic. Import the API from
    The zero-based word specifies the Weyl element w. The torus uses wF,
    including the group's Frobenius. Read each `term.coefficient` together
    with the ordered coordinates in `term.theta.argument`.
-3. Check `formula.classExists(q)` for the family. To evaluate one class,
-   assign the marked eigenvalues and a character in `formula.specialize(...)`.
+3. Retain the [q-free availability condition](#select-a-class-family-before-q)
+   with the formula. Later, `formula.classExists(q)` checks a supplied field size.
+   To evaluate one class, assign the marked eigenvalues and a character in
+   `formula.specialize(...)`.
    The [U₆ example](#full-unitary-torus-sums) separates an unavailable family,
    an empty intersection and cancellation of nonzero terms.
 
 For [named eigenvalues](#start-with-a-supplied-class), pass the marked
 parameter directly. For [an individual mixed class](deligne-lusztig.md#exact-values-on-a-rational-mixed-class)
 over a chosen field, use the finite-field evaluator.
+
+## Select a class family before q
+
+A catalog entry describes a rational class family with varying eigenvalues.
+Choose its primary profile and scalar stratum first. Both projective catalogs
+expose the same selection workflow:
+
+- `entry.profile` is the normalized input to `catalog.expression(word, profile)`.
+- `entry.conditions` records orbit-capacity requirements and the rational
+  scalar-stabilizer order.
+- `entry.classMultiplicity` is the exact q-free class count. The family is
+  available precisely when this count is positive at a prime power q.
+
+For PGL, a count term of order r is active when r divides q−1; for PGU,
+when r divides q+1. Sum the active rational polynomials before testing
+positivity. Primary orbit capacity alone can hold while the requested
+scalar stratum is empty. These count conditions stay separate from the
+eigenvalue conditions in `formula.conditions` and the Green sum in
+`formula.terms`.
+
+This example selects two regular families and constructs their formulas
+without a field size, concrete eigenvalues or a character:
+
+```ts
+import {
+  rootdatum,
+  projectiveLinearClassTypes,
+  projectiveUnitaryClassTypes,
+  type ProjectiveLinearClassProfile,
+} from 'tschevie';
+
+const pair: ProjectiveLinearClassProfile = {
+  primary: [
+    { degree: 1, partition: [1] },
+    { degree: 1, partition: [1] },
+  ],
+  scalarOrder: 1,
+};
+const choices = [
+  {
+    name: 'PGL2',
+    catalog: projectiveLinearClassTypes(rootdatum('pgl', 2)),
+    profile: pair,
+    word: [],
+  },
+  {
+    name: 'PGU2',
+    catalog: projectiveUnitaryClassTypes(rootdatum('psu', 2)),
+    profile: { ...pair, scalarOrder: 2 },
+    word: [0],
+  },
+];
+for (const { name, catalog, profile, word } of choices) {
+  const entry = catalog.classInfo(profile);
+  const formula = catalog.expression(word, entry.profile);
+  console.log(name, entry.conditions.map((condition) => condition.kind).join(','));
+  console.log(
+    JSON.stringify(
+      entry.classMultiplicity.terms.map(({ order, polynomial }) => [
+        order,
+        polynomial.numerator.toString(),
+        polynomial.denominator.toString(),
+      ]),
+    ),
+  );
+  console.log(formula.terms.map((term) => term.coefficient.toString()).join('; '));
+}
+```
+
+```text
+PGL2 orbit-capacity,rational-scalar-order
+[[1,"q - 2","2"],[2,"-1","2"]]
+1; 1
+PGU2 orbit-capacity,rational-scalar-order
+[[2,"1","1"]]
+1; 1
+```
+
+The PGL₂ family has no classes at q=3 and one at q=5. Its two required
+degree-one orbits are already available at q=3, but every such pair then
+has scalar stabilizer order two. The selected PGU₂ stratum has one class
+at odd q and none at even q. `entry.classExists(q)` and
+`formula.classExists(q)` evaluate the complete count predicate when a field
+size becomes available.
+
+Availability and the character value answer different questions. On the
+existing PGL₂ family, word `[0]` has no matching points; on the existing
+PGU₂ family, word `[]` has none. Their formulas have empty `terms` and
+specialize to zero while `classExists(q)` remains true. A nonempty sum
+can also cancel after choosing theta, as in the
+[full-unitary example](#full-unitary-torus-sums). Retain the selected
+profile and its count condition alongside either kind of zero.
 
 ## From a class label to a formula
 

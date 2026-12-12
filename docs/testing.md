@@ -42,7 +42,11 @@ through the installed class catalogs. The shared SL/SU formula constructor is
 checked on the [SL₆ and SU₆ relative labels](symbolic-deligne-lusztig.md#determinant-one-class-formulas),
 with exact cyclotomic values on both labels.
 Mixed PGL and PGU checks select a class, form its symbolic torus sum and
-specialize an exact value in the original projective lattice.
+specialize an exact value in the original projective lattice. The shared
+[class-selection acceptance cases](symbolic-deligne-lusztig.md#select-a-class-family-before-q)
+also compare exact q-free count terms, retain availability conditions beside
+the formula, and distinguish an absent scalar stratum from a valid torus miss.
+They run through the packed browser entry points and fast Vitest suite.
 The runtime uses native ESM without a bundler or Node polyfills.
 The browser and temporary installation are released when the check finishes.
 This opt-in command leaves the hosted fast/exhaustive cadence unchanged.

@@ -65,12 +65,14 @@ export interface ProjectiveUnitaryDeligneLusztigExpression
 /** A projective torus formula retaining the exact selected regular or mixed family. */
 export interface ProjectiveLinearExpression<Info extends ProjectiveLinearFamily<boolean>>
   extends ProjectiveDeligneLusztigExpression {
+  /** Selected family's q-free availability conditions and exact count, separate from the torus sum. */
   readonly classInfo: Info;
 }
 
 /** A PGU torus formula retaining the exact selected regular or mixed family. */
 export interface ProjectiveUnitaryExpression<Info extends ProjectiveUnitaryFamily<boolean>>
   extends ProjectiveUnitaryDeligneLusztigExpression {
+  /** Selected family's q-free availability conditions and exact count, separate from the torus sum. */
   readonly classInfo: Info;
 }
 

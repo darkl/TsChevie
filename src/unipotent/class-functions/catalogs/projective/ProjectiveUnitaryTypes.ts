@@ -51,7 +51,10 @@ export interface ProjectiveUnitaryFamily<S extends boolean>
   > {
   readonly profile: ProjectiveUnitaryClassProfile;
   readonly parameter: ProjectiveUnitaryParameter;
-  /** Number of rational classes on this norm-one scalar stratum, with active orders dividing q+1. */
+  /**
+   * Exact q-free count on this norm-one scalar stratum.
+   * Sum terms whose order divides q+1; a positive result means this family exists.
+   */
   readonly classMultiplicity: ProjectiveUnitaryCount;
   /**
    * Mark one rational class in the original lattice, retaining the full wF action.

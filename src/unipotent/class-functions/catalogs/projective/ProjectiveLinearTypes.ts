@@ -87,15 +87,23 @@ export interface ProjectiveLinearFamily<IsSemisimple extends boolean> {
   readonly profile: ProjectiveLinearClassProfile;
   readonly isSemisimple: IsSemisimple;
   readonly parameter: ProjectiveLinearParameter;
+  /**
+   * Primary orbit supplies and the requested rational scalar order, before choosing q.
+   * The complete availability criterion is positivity of classMultiplicity.
+   */
   readonly conditions: readonly (LinearOrbitSupply | ProjectiveScalarCondition)[];
-  /** Number of rational PGL classes after the common base-field scalar quotient. */
+  /**
+   * Exact q-free rational class count after the common scalar quotient.
+   * Sum terms whose order divides q−1; a positive result means this family exists.
+   */
   readonly classMultiplicity: ProjectiveLinearCount;
   /** Full rational centralizer order on this scalar stratum. */
   readonly centralizerOrder: LaurentPolynomial;
   /** Individual class size, integral whenever this stratum is realizable. */
   readonly classSize: RationalLaurentPolynomial;
   /**
-   * Test profile and scalar-stratum availability without choosing individual eigenvalues.
+   * Evaluate the positive-count availability criterion at a prime power.
+   * This is independent of the chosen torus, theta and any resulting zero value.
    * @throws RangeError for an invalid finite field size.
    */
   classExists(fieldSize: number | bigint): boolean;

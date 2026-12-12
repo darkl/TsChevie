@@ -79,7 +79,7 @@ false true
 
 Each coefficient multiplies θ at the point in `term.theta.argument`.
 The family first exists at q = 3. [Specialize a unitary formula](docs/symbolic-deligne-lusztig.md#full-unitary-torus-sums)
-or [choose a class catalog](docs/symbolic-deligne-lusztig.md#supplied-classes-and-class-catalogs).
+or [select a class family before q](docs/symbolic-deligne-lusztig.md#select-a-class-family-before-q).
 
 - Count Jordan classes in [SLₙ](docs/mixed-classes.md#special-linear-jordan-families)
   and [SUₙ](docs/mixed-classes.md#special-unitary-jordan-families),
