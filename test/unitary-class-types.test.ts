@@ -3,6 +3,7 @@ import { bigInverse, multiply, toBig, toNumbers, transpose } from '../src/algebr
 import * as linear from '../src/unipotent/class-functions/GeneralLinearClasses.js';
 import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import * as api from '../src/index.js';
+import { unitaryOrbitDeterminants } from './fixtures/unitary-orbits.ts';
 import { verifyUnitarySupply, verifyUnitaryTotals } from './fixtures/verify-unitary-class-types.ts';
 
 it('recovers the full unitary class-count and class-equation polynomials', () => {
@@ -93,35 +94,13 @@ it('checks finite rational orbits and their unipotent fibers against the catalog
   }
 });
 
-// Enumerate the permutation induced by −q on the roots fixed by its
-// d-th power. This counts actual cycles without using Möbius inversion.
-function countOrbits(q: number, degree: number): number {
-  const order = q ** degree - (-1) ** degree;
-  const seen = new Set<number>();
-  let count = 0;
-  for (let seed = 0; seed < order; seed++) {
-    if (seen.has(seed)) {
-      continue;
-    }
-    let length = 0;
-    let current = seed;
-    do {
-      seen.add(current);
-      current = (((-q * current) % order) + order) % order;
-      length++;
-    } while (current !== seed);
-    if (length === degree) {
-      count++;
-    }
-  }
-  return count;
-}
-
 it('counts exact unitary periods in odd and even fields', () => {
   const catalog = api.unitaryClassTypes(api.rootdatum('u', 6));
   for (const q of [2, 3, 4, 5]) {
     for (let d = 1; d <= 6; d++) {
-      expect(catalog.orbitCount(d).evaluate(q).toBigInt()).toBe(BigInt(countOrbits(q, d)));
+      expect(catalog.orbitCount(d).evaluate(q).toBigInt()).toBe(
+        BigInt(unitaryOrbitDeterminants(q, d).length),
+      );
     }
   }
 });

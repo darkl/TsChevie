@@ -114,7 +114,7 @@ export interface NumericUnitaryClassInfo
 // Wall's product, Fulman–Guralnick (arXiv:0902.2238), §3.3.
 // Multiply by 1+t^d downwards, then divide by 1−q t^d upwards.
 // This gives the aggregate count without enumerating the Jordan profiles.
-function countPolynomial(n: number): LaurentPolynomial {
+export function unitaryClassCountPolynomial(n: number): LaurentPolynomial {
   const counts = Array<LaurentPolynomial>(n + 1).fill(ZERO);
   counts[0] = ONE;
   for (let d = 1; d <= n; d++) {
@@ -226,7 +226,7 @@ export class UnitaryClassCatalog {
 
   /** Total number of conjugacy classes as a polynomial in q, computed without listing profiles. */
   get classCountPolynomial(): LaurentPolynomial {
-    return (this.#total ??= countPolynomial(this.rank));
+    return (this.#total ??= unitaryClassCountPolynomial(this.rank));
   }
 
   /**

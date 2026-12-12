@@ -147,16 +147,17 @@ export function linearPrimaryPools(
   parameter: GeneralLinearClassType,
   count: (degree: number) => RationalLaurentPolynomial,
 ) {
-  const byDegree = new Map<number, string[]>();
-  for (const { degree, partition } of parameter) {
-    const decorations = byDegree.get(degree) ?? [];
-    decorations.push(partition.join(','));
-    byDegree.set(degree, decorations);
+  const byDegree = new Map<number, GeneralLinearPrimaryType[]>();
+  for (const entry of parameter) {
+    const entries = byDegree.get(entry.degree) ?? [];
+    entries.push(entry);
+    byDegree.set(entry.degree, entries);
   }
-  return [...byDegree].map(([degree, decorations]) => ({
+  return [...byDegree].map(([degree, entries]) => ({
     degree,
     count: count(degree),
-    decorations,
+    decorations: entries.map((entry) => entry.partition.join(',')),
+    sizes: entries.map(primaryBlockSize),
   }));
 }
 

@@ -152,8 +152,15 @@ It supplies exact counts by profile and in total, symbolic determinant and
 period conditions, centralizer orders and representatives in the supplied
 lattice. Independent orbit counts check every profile through n = 6 at
 q = 2, 3, 4, 5. Symbolic profile sums check the total through n = 9.
-Further work includes repeated eigenvalues, special unitary torus formulas
-and central quotients.
+
+The [all-class scope](mixed-classes.md#special-unitary-jordan-families)
+adds arbitrary Jordan partitions, the determinant-one U count, relative
+SU labels, individual class sizes and centralizer orders. The tests compare
+every profile with finite orbit assignments and centralizer determinant
+images through n = 6 at q = 2, 3, 4, 5. Symbolic counts and class equations
+agree through n = 8. The point returned for a mixed class represents its
+semisimple part. Special unitary torus formulas and central quotient
+catalogs remain open.
 
 ## Full Deligne–Lusztig class functions
 

@@ -119,10 +119,14 @@ export type {
 
 export {
   SpecialUnitaryClassCatalog,
+  SpecialUnitaryJordanCatalog,
   specialUnitaryClassTypes,
 } from './class-functions/catalogs/SpecialUnitaryClassCatalog.js';
 export type {
   NumericSpecialUnitaryClassInfo,
+  NumericSpecialUnitaryJordanInfo,
+  SpecialUnitaryJordanInfo,
+  SpecialUnitaryLabel,
   SpecialUnitaryClassInfo,
   SpecialUnitaryParameter,
   SpecialUnitarySpecialization,

@@ -1,6 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import { bigInverse, multiply, toBig, toNumbers, transpose } from '../src/algebra/Matrix.js';
 import * as api from '../src/index.js';
+import { unitaryOrbitDeterminants } from './fixtures/unitary-orbits.ts';
 import * as linear from '../src/unipotent/class-functions/GeneralLinearClasses.js';
 import {
   verifySpecialUnitaryCounts,
@@ -13,31 +14,11 @@ it('counts determinant-one classes with exact congruence corrections', () =>
 it('imposes a single global determinant relation in the supplied SU lattice', () =>
   verifySpecialUnitaryMarks(api));
 
-// Independent finite check. Visit the actual cycles of e -> -q e on
-// the M-th roots, summing exponents to get a residue in Z/(q+1).
 // An orbit can be selected once, hence the descending subset update.
 function subsets(q: number, degree: number, limit: number): bigint[][] {
-  const M = q ** degree - (-1) ** degree;
-  const seen = new Set<number>();
   const counts = Array.from({ length: limit + 1 }, () => Array<bigint>(q + 1).fill(0n));
   counts[0][0] = 1n;
-  for (let seed = 0; seed < M; seed++) {
-    if (seen.has(seed)) {
-      continue;
-    }
-    let exponent = seed;
-    let sum = 0;
-    let period = 0;
-    do {
-      seen.add(exponent);
-      sum += exponent;
-      period++;
-      exponent = (((-q * exponent) % M) + M) % M;
-    } while (exponent !== seed);
-    if (period !== degree) {
-      continue;
-    }
-    const determinant = ((sum % M) * (q + 1)) / M;
+  for (const determinant of unitaryOrbitDeterminants(q, degree)) {
     for (let k = limit; k >= 1; k--) {
       for (let i = 0; i <= q; i++) {
         counts[k][(i + determinant) % (q + 1)] += counts[k - 1][i];

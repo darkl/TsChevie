@@ -6,10 +6,15 @@ import {
 } from '../../test/fixtures/verify-special-unitary-class-types.ts';
 import {
   SpecialUnitaryClassCatalog,
+  SpecialUnitaryJordanCatalog,
   specialUnitaryClassTypes,
   UnitaryClassCatalog,
   unitaryClassTypes,
 } from 'tschevie/unipotent';
+import {
+  verifyMixedUnitarySplitting,
+  verifyRegularUnitarySplitting,
+} from '../../test/fixtures/verify-special-unitary-jordan.ts';
 import {
   verifyUnitarySupply,
   verifyUnitaryTotals,
@@ -24,9 +29,12 @@ import {
 assert.equal(api.UnitaryClassCatalog, UnitaryClassCatalog);
 assert.equal(api.unitaryClassTypes, unitaryClassTypes);
 assert.equal(api.SpecialUnitaryClassCatalog, SpecialUnitaryClassCatalog);
+assert.equal(api.SpecialUnitaryJordanCatalog, SpecialUnitaryJordanCatalog);
 assert.equal(api.specialUnitaryClassTypes, specialUnitaryClassTypes);
 verifySpecialUnitaryCounts(api);
 verifySpecialUnitaryMarks(api);
+verifyRegularUnitarySplitting(api);
+verifyMixedUnitarySplitting(api);
 verifyUnitaryTotals(api);
 verifyUnitarySupply(api);
 verifyEvenUnitaryReturn(api);

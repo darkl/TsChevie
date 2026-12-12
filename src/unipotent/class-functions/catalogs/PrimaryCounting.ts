@@ -25,6 +25,19 @@ interface PrimaryPool {
   readonly decorations: readonly string[];
 }
 
+/** Number of relabelings of the primary slots that preserve every Jordan partition. */
+export function decorationSymmetry(decorations: readonly string[]): bigint {
+  const equal = new Map<string, number>();
+  for (const decoration of decorations) {
+    equal.set(decoration, (equal.get(decoration) ?? 0) + 1);
+  }
+  let result = 1n;
+  for (const m of equal.values()) {
+    result *= factorial(m);
+  }
+  return result;
+}
+
 /** Distinct primary choices, divided only by permutations carrying identical decorations. */
 export function primaryMultiplicity(pools: readonly PrimaryPool[]): RationalLaurentPolynomial {
   let numerator = ONE;
@@ -34,13 +47,7 @@ export function primaryMultiplicity(pools: readonly PrimaryPool[]): RationalLaur
       numerator = numerator.mul(count.numerator.sub(BigInt(j) * count.denominator));
       denominator *= count.denominator;
     }
-    const equal = new Map<string, number>();
-    for (const decoration of decorations) {
-      equal.set(decoration, (equal.get(decoration) ?? 0) + 1);
-    }
-    for (const m of equal.values()) {
-      denominator *= factorial(m);
-    }
+    denominator *= decorationSymmetry(decorations);
   }
   return new RationalLaurentPolynomial(numerator, denominator);
 }

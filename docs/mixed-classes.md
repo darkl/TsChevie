@@ -38,7 +38,8 @@ Start with a [unitary primary profile](#full-unitary-jordan-families),
 [a connected SO₄ label in SO₅](symbolic-deligne-lusztig.md#from-a-class-label-to-a-formula)
 or [two connected labels in SO₈](symbolic-deligne-lusztig.md#even-orthogonal-jordan-families).
 Each example links the class data to a symbolic torus sum.
-For SUₙ, [select a regular family and impose determinant one](#regular-special-unitary-families).
+For SUₙ, [impose determinant one on a regular family](#regular-special-unitary-families)
+or [find the SU labels of a Jordan profile](#special-unitary-jordan-families).
 
 ## Records and indexing
 
@@ -243,6 +244,75 @@ the order-one term. Equal periods require distinct orbits, counted by
 Newton's identities applied to determinant character sums. The total
 `catalog.classCount(q)` uses [Fulman–Guralnick, §3, Theorem 3.4](https://arxiv.org/pdf/1209.3345#page=7)
 directly. `catalog.specialize(q)` streams the families of positive count.
+
+## Special unitary Jordan families
+
+Pass `{ scope: 'all' }` to include repeated eigenvalues and nontrivial
+Jordan blocks. Use the same primary profiles as [full Uₙ](#full-unitary-jordan-families).
+The catalog first counts U classes satisfying determinant one, then determines
+how many SU classes lie inside each of them.
+
+```js
+import { rootdatum, specialUnitaryClassTypes } from 'tschevie';
+
+const catalog = specialUnitaryClassTypes(rootdatum('su', 6), { scope: 'all' });
+for (const partition of [[2], [1, 1]]) {
+  const family = catalog.classInfo({
+    primary: [
+      { degree: 1, partition },
+      { degree: 1, partition: [4] },
+    ],
+  });
+  console.log(family.name, family.classExists(2));
+  console.log(
+    family.determinantOneMultiplicity.evaluate(3).toString(),
+    family.splittingIndex.evaluate(3).toString(),
+    family.classMultiplicity.evaluate(3).toString(),
+  );
+  console.log(
+    family
+      .labelsAt(3)
+      .map((label) => label.power)
+      .join(', '),
+  );
+}
+```
+
+```text
+1:[2] | 1:[4] false
+6 2 12
+0, 1
+1:[1,1] | 1:[4] false
+6 1 6
+0
+```
+
+Both profiles require distinct norm-one eigenvalues x and y with
+x²y⁴ = 1. At q = 2 this forces x = y. At q = 3 six ordered pairs
+qualify. Each orbit determinant enters the equation raised to the
+**sum** of its partition. Equal partitions at the same period are
+interchangeable.
+
+The splitting index r is the **gcd of q+1 and all individual Jordan
+parts**. A block of size j contributes j-th powers to the determinant
+image of the centralizer. Each qualifying U class splits into r equal
+SU classes. The SU centralizer order is r times the U centralizer order
+divided by q+1. See [De Franceschi, Liebeck and O’Brien, Proposition 7.1.2(i)](https://arxiv.org/pdf/2401.07557#page=138).
+
+- `labelsAt(q)` gives a set of relative determinant cosets for each
+  qualifying U class. Power zero denotes a chosen representative.
+  Other powers use a common generator of the cyclic norm-one group.
+  The list is empty for an absent family.
+- `family.parameter` retains the symbolic spectrum and its determinant
+  condition. `family.semisimplePart({ fieldSize, eigenvalues })` returns
+  the point in the SU lattice shared by the labels. Keep the Jordan
+  partitions and the relative label alongside this point.
+- `catalog.specialize(q)` streams one record per realizable profile.
+  `classMultiplicity` includes all its labels. `classSize` counts the
+  elements of one SU class.
+- `catalog.classCountFormula` counts all SU classes without visiting
+  profiles. A term of order d contributes when d divides q+1, using
+  the same divisibility convention as the [regular catalog](#regular-special-unitary-families).
 
 ## Odd-characteristic orthogonal components
 

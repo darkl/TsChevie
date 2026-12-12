@@ -377,10 +377,11 @@ validation, matching and specialization by responsibility.
   `GeneralLinearClassFrame.ts` and the Jordan profiles, Möbius inversion and
   centralizer products in `GeneralLinearClasses.ts` with split GL. The
   catalog and torus matcher use the same `unitaryReturnSign` for each period.
-- `SpecialUnitaryClassCatalog.ts` applies the determinant relation to these
-  marked orbits and converts their phases to the supplied SU basis.
-  `SpecialUnitaryCounts.ts` projects squarefree orbit choices to determinant
-  one by averaging characters of the cyclic determinant group.
+- `SpecialUnitaryClassCatalog.ts` offers the regular and all-class scopes.
+  `SpecialUnitaryDomain.ts` shares orbit marks, field constraints and
+  the original SU weight frame. `SpecialUnitaryCounts.ts` averages
+  determinant characters with the eigenvalue multiplicities, then uses
+  individual Jordan parts to split the qualifying U classes.
 - `PrimaryProfiles.ts` streams signed degrees and Jordan partitions. Its
   partition ordering also fixes the primary order in GL and U.
   `TraceOrbits.ts` assigns eigenvalue names, forms the keys x + μ/x and
