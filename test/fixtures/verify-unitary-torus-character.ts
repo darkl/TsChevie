@@ -60,8 +60,12 @@ export function verifyMixedUnitaryCharacterParameters(api: PublicAPI, swapped: b
 
   const x: EigenvalueExpression = { kind: 'eigenvalue', name: 'x1', degree: 2 };
   const y: EigenvalueExpression = { kind: 'eigenvalue', name: 'x2', degree: 6 };
-  const linearPhases = [x, inverseFrobenius(x)];
-  const unitaryPhases = [y, inverseFrobenius(y), { kind: 'frobenius', value: y, power: 2 }];
+  const linearPhases: readonly EigenvalueExpression[] = [x, inverseFrobenius(x)];
+  const unitaryPhases: readonly EigenvalueExpression[] = [
+    y,
+    inverseFrobenius(y),
+    { kind: 'frobenius', value: y, power: 2 },
+  ];
   let expected = linearPhases.flatMap((a) => unitaryPhases.map((b) => [a, b]));
   if (swapped) {
     expected = unitaryPhases.flatMap((b) => linearPhases.map((a) => [b, a]));
@@ -155,8 +159,13 @@ export function verifyUnitaryCharacterScope(api: PublicAPI): void {
   });
   assert.throws(
     () => {
-      // @ts-expect-error The independent cyclic helper accepts full GL and U charts.
-      api.cyclicTorusCharacterParameters(coupled);
+      // Exercise the JavaScript boundary without weakening the checked public signature.
+      const result: unknown = Reflect.apply(api.cyclicTorusCharacterParameters, undefined, [
+        coupled,
+      ]);
+      if (result !== undefined) {
+        throw new Error('A coupled chart unexpectedly exposed independent character parameters');
+      }
     },
     { name: 'RangeError', message: /full GL or U/ },
   );
