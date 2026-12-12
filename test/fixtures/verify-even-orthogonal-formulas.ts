@@ -113,6 +113,100 @@ export function verifyEvenMarkedFormulas(api: FixtureAPI): void {
   }
 }
 
+/**
+ * In SO10− the two positive swaps consume a regular GL2 block and an
+ * identity GL2 block in either order. Their Green factors are 1 and
+ * 1−q. Inverting either seed changes two entries, so only the negative
+ * singleton distinguishes the two SO lifts of this full isometry orbit.
+ */
+export function verifyEvenPrimaryOrientation(api: FixtureAPI): void {
+  const catalog = api.evenOrthogonalClassTypes(api.rootdatum('so-', 10), { scope: 'all' });
+  const primary = [
+    { degree: 1, sign: 1, partition: [2] },
+    { degree: 1, sign: 1, partition: [1, 1] },
+    { degree: 1, sign: -1, partition: [1] },
+  ] as const;
+  // The suffix moves the graph inversion from the first weight to the last.
+  const word = [1, 3, 4, 3, 2, 0, 1, 2, 3, 4];
+  const even = catalog.expression(word, { primary, orientation: 'even' }, 8);
+  const odd = catalog.expression(word, { primary, orientation: 'odd' }, 8);
+  assert.equal(even.classInfo.orthogonalName, odd.classInfo.orthogonalName);
+  assert.notEqual(even.classInfo.name, odd.classInfo.name);
+  assert.deepEqual(even.torus.F, [
+    [0, 1, 0, 0, 0],
+    [1, 0, 0, 0, 0],
+    [0, 0, 0, 1, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 0, 0, -1],
+  ]);
+
+  // Catalog order is [1,1], [2], then the norm-one singleton.
+  const x = { kind: 'eigenvalue', name: 'x1', degree: 1 } as const;
+  const y = { kind: 'eigenvalue', name: 'x2', degree: 1 } as const;
+  const z = { kind: 'eigenvalue', name: 'x3', degree: 2 } as const;
+  const inverse = (value: EigenvalueExpression): EigenvalueExpression => ({
+    kind: 'power',
+    value,
+    exponent: -1,
+  });
+  const pairs: [EigenvalueExpression, EigenvalueExpression][] = [];
+  for (const a of [x, inverse(x)]) {
+    for (const b of [y, inverse(y)]) {
+      pairs.push([a, b], [b, a]);
+    }
+  }
+  for (const [formula, last] of [
+    [even, z],
+    [odd, inverse(z)],
+  ] as const) {
+    assert.deepEqual(formula.coordinateWeights, [
+      [1, 0, 0, 0, 0],
+      [0, 0, 1, 0, 0],
+      [0, 0, 0, 0, 1],
+    ]);
+    assert.deepEqual(
+      formula.parameter.cycles.map((block) => block.unipotentPartition),
+      [[1, 1], [2], [1]],
+    );
+    checkTerms(
+      api,
+      formula,
+      pairs.map(([a, b]) => [
+        [a, b, last],
+        [1, -1],
+      ]),
+    );
+  }
+
+  // In F7 choose the generator 3. The seeds 3 and 2 = 3² correspond to
+  // phases 1/6 and 1/3. On the order-eight singleton, exponent 2 gives i.
+  const options = {
+    fieldSize: 7,
+    eigenvalues: {
+      x1: new api.Rational(1, 6),
+      x2: new api.Rational(1, 3),
+      x3: new api.Rational(1, 8),
+    },
+    character: [0, 0, 2],
+  };
+  const i = api.CyclotomicNumber.rootOfUnity(4);
+  for (const [formula, theta, expected] of [
+    [even, i, i.mul(-48)],
+    [odd, i.mul(-1), i.mul(48)],
+  ] as const) {
+    // F5 has just one positive reciprocal pair away from ±1.
+    assert.equal(formula.classExists(5), false);
+    assert.equal(formula.classExists(7), true);
+    const result = formula.specialize(options);
+    assert.equal(result.terms.length, 8);
+    for (const term of result.terms) {
+      assert.equal(term.coefficient, -6n);
+      assert(term.theta.equals(theta));
+    }
+    assert(result.value.equals(expected));
+  }
+}
+
 /** SO4− has one rational A1 factor over q². A (+1,−1) torus gives 1+q² on identity. */
 export function verifyEvenNonsplitFormulas(api: FixtureAPI): void {
   const ambient = api.rootdatum('so-', 8);

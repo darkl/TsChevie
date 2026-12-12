@@ -4,6 +4,7 @@ import { EvenOrthogonalJordanCatalog, evenOrthogonalClassTypes } from 'tschevie/
 import {
   verifyEvenMarkedFormulas,
   verifyEvenNonsplitFormulas,
+  verifyEvenPrimaryOrientation,
   verifyEvenSimultaneousFormulas,
 } from '../../test/fixtures/verify-even-orthogonal-formulas.ts';
 import {
@@ -26,4 +27,5 @@ verifyEvenJordanStrata(api);
 verifyEvenSimultaneousFormulas(api);
 verifyEvenMarkedFormulas(api);
 verifyEvenNonsplitFormulas(api);
+verifyEvenPrimaryOrientation(api);
 console.log('Installed even SO counts, Jordan labels and marked expressions passed');

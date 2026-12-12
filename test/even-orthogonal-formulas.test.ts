@@ -8,6 +8,7 @@ import {
   secondFour,
   verifyEvenMarkedFormulas,
   verifyEvenNonsplitFormulas,
+  verifyEvenPrimaryOrientation,
   verifyEvenSimultaneousFormulas,
 } from './fixtures/verify-even-orthogonal-formulas.ts';
 
@@ -121,6 +122,10 @@ it('couples the reciprocal phase to the fixed-space Green column in both SO6 for
 
 it('distinguishes the SO8− rational labels, empty tori and impossible classes', () => {
   verifyEvenNonsplitFormulas(api);
+});
+
+it('separates the mixed SO10− orientations by the last theta argument without ±1 spaces', () => {
+  verifyEvenPrimaryOrientation(api);
 });
 
 it('checks direct parameters against the normalized orientation, scope and emitted point budget', () => {
