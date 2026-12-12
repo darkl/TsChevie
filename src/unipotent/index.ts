@@ -233,6 +233,7 @@ export type {
 
 export { OddOrthogonalJordanCatalog } from './class-functions/catalogs/OddOrthogonalJordanCatalog.js';
 export type {
+  OddOrthogonalJordanExpression,
   OddOrthogonalJordanInfo,
   NumericOddOrthogonalJordanInfo,
   OddOrthogonalJordanProfile,

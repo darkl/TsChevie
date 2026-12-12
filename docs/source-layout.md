@@ -372,6 +372,9 @@ and odd orthogonal catalogs.
 type of the optional −1 plane. The same `oddOrthogonalClassTypes` factory
 routes the semisimple and all-class scopes to `OddOrthogonalJordanCatalog.ts`,
 which combines orthogonal component orbits with decorated trace profiles.
+Its `expression` method binds the profile to the existing signed-cycle
+evaluator in the original frame. The field-existence test uses the profile
+multiplicity independently of the resulting torus terms.
 The symplectic modules add Jordan partitions and self-dual enumeration.
 Self-dual labels and the common similitude operation come from `symbolic/symplectic/SymplecticBlockClasses.ts`; class-side
 iteration constructs no Green, ICC or character-value factors. Symplectic imports

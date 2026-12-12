@@ -138,8 +138,11 @@ rational Witt forms, connected SO labels and very-even fusion.
 Tests check regular count polynomials through rank eight and full counts
 through rank five. In SO₅ and SO₇ the class sizes sum to the group order over
 F₃ and F₅. In SO₇(3) all tori are checked against the finite-field evaluator
-for semisimple part of order one or two. Spin lattices and characteristic
-two are outside this catalog.
+for semisimple part of order one or two. The [catalog formula](symbolic-deligne-lusztig.md#existence-and-vanishing-in-so₅)
+checks cover variable reciprocal planes with regular SO₃ and both subregular
+SO₅ labels, very-even fusion, and mixed GL and unitary blocks. Field checks
+use all tori in SO₅(5) and SO₇(5) for the selected planes. Spin lattices and
+characteristic two are outside this catalog.
 
 `symplecticClassTypes` supplies a lazy q-free primary catalog for arbitrary-rank
 split Sp/GSp in characteristic two and odd characteristic, with exact

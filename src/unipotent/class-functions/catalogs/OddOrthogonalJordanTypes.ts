@@ -1,6 +1,7 @@
 import type { LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
 import type { RationalLaurentPolynomial } from '../../../algebra/RationalLaurentPolynomial.js';
 import type {
+  ConstrainedDeligneLusztigExpression,
   OddOrthogonalJordanParameter,
   OddOrthogonalPlusBlock,
   OddOrthogonalMinusBlock,
@@ -50,6 +51,23 @@ export interface OddOrthogonalJordanInfo {
   readonly componentStabilizerOrder: 1n | 2n;
   /** Order of the rational centralizer of the whole element su, computed on demand. */
   readonly centralizerOrderPolynomial: LaurentPolynomial;
+}
+
+/**
+ * A signed Deligne–Lusztig sum attached to one rational orthogonal family.
+ * The catalog conditions describe how many trace orbits are available. The
+ * formula conditions test a particular assignment of the eigenvalues.
+ */
+export interface OddOrthogonalJordanExpression
+  extends ConstrainedDeligneLusztigExpression<OddOrthogonalJordanParameter> {
+  /** Canonical profile, Witt forms and connected labels, even for an empty torus intersection. */
+  readonly classInfo: OddOrthogonalJordanInfo;
+  /**
+   * Whether at least one class in this family exists over the given field,
+   * independently of the torus, the eigenvalue assignment and the character.
+   * @throws RangeError unless the field size is an odd prime power.
+   */
+  classExists(fieldSize: number | bigint): boolean;
 }
 
 /** A realizable family with its positive integer multiplicity at an odd prime power. */

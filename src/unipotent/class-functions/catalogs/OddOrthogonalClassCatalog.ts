@@ -1,10 +1,8 @@
-import { OddOrthogonalJordanCatalog } from './OddOrthogonalJordanCatalog.js';
 import { ONE, q, type LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
 import type { Matrix } from '../../../algebra/Matrix.js';
 import type { RationalLaurentPolynomial } from '../../../algebra/RationalLaurentPolynomial.js';
 import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
-import { finiteField } from '../../FiniteField.js';
 import type {
   MinusOnePlane,
   OddOrthogonalRegularCycleParameter,
@@ -15,6 +13,10 @@ import {
   minusOnePlaneSign,
   oddOrthogonalDomain,
 } from '../symbolic/orthogonal/OddOrthogonalCycles.js';
+import {
+  OddOrthogonalJordanCatalog,
+  oddOrthogonalFieldSize,
+} from './OddOrthogonalJordanCatalog.js';
 import { normalizedPrimary, primaryProfiles } from './PrimaryProfiles.js';
 import { traceOrbitCount } from './TraceOrbitCounts.js';
 import {
@@ -224,11 +226,7 @@ export class OddOrthogonalClassCatalog {
    * @throws RangeError for a non-prime-power or a field of characteristic two.
    */
   specialize(fieldSize: number | bigint): Iterable<NumericOddOrthogonalClassInfo, void, undefined> {
-    const field = finiteField(fieldSize, 0);
-    if (field.characteristic === 2) {
-      throw new RangeError('The odd orthogonal catalog requires odd characteristic');
-    }
-    return this.#numericEntries(field.q);
+    return this.#numericEntries(oddOrthogonalFieldSize(fieldSize));
   }
 
   *#numericEntries(fieldSize: bigint): Generator<NumericOddOrthogonalClassInfo, void, undefined> {

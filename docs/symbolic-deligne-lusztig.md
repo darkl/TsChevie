@@ -174,6 +174,11 @@ Both orthogonal blocks accept `unipotentLabel` from the corresponding
 retains the vector partition and connected labels even when a low-rank
 isomorphism gives the group type-A names.
 
+Use `catalog.expression(word, profile)` for either Jordan scope. The
+zero-based Weyl word specifies the torus in the catalog's root frame.
+The result combines `deligneLusztigExpression` with the canonical record
+`formula.classInfo`. An entry from `catalog.classTypes` supplies `entry.profile`.
+
 Here the −1 space is split of dimension four. Its vector partition (2,2) has
 two connected labels. A determinant −1 isometry interchanges them. Pairing
 that isometry with −I on the odd +1 space preserves the total determinant
@@ -181,16 +186,16 @@ and fixes every +1 label. Either orientation therefore selects the same
 mixed class.
 
 ```js
-import { rootdatum, oddOrthogonalClassTypes, deligneLusztigExpression } from 'tschevie';
+import { rootdatum, oddOrthogonalClassTypes } from 'tschevie';
 
 const G = rootdatum('so', 7);
 const catalog = oddOrthogonalClassTypes(G, { scope: 'all' });
-const info = catalog.classInfo({
+const formula = catalog.expression([0, 2], {
   primary: [],
   plusOne: { rank: 1, unipotentLabel: '11' },
   minusOne: { rank: 2, form: 'split', unipotentLabel: '2,11' },
 });
-const formula = deligneLusztigExpression(G, [0, 2], info.parameter);
+const info = formula.classInfo;
 console.log(info.minusOne?.labels.join(' / '));
 console.log(info.componentGroupOrder.toString(), info.componentStabilizerOrder.toString());
 console.log(formula.terms[0].coefficient.toString());
@@ -217,6 +222,46 @@ the chosen torus misses them. The tests check the orthogonal fusion rule of
 [Gonshaw, Liebeck and O’Brien, Proposition 2.4](https://www.math.auckland.ac.nz/~obrien/research/unipotent.pdf#page=6)
 and compare total counts with the generating function in
 [Fulman and Guralnick, proof of Theorem 3.17](https://arxiv.org/pdf/0902.2238#page=23).
+
+### Existence and vanishing in SO₅
+
+For a split reciprocal pair x, x⁻¹ away from ±1 there are (q − 3)/2
+choices of trace. `classExists(q)` checks the supply of traces before you
+choose any eigenvalues. Over F₅ the family exists, but the positive
+two-cycle `[1]` misses it. The torus `[0]` meets the semisimple class at
+two points. Regular unipotence in the +1 space gives coefficient one at
+each point, so the sum is θ(1,x) + θ(1,x⁻¹). These terms cancel for the
+character below.
+
+```js
+import { rootdatum, oddOrthogonalClassTypes, Rational } from 'tschevie';
+
+const catalog = oddOrthogonalClassTypes(rootdatum('so', 5), { scope: 'all' });
+const { profile } = catalog.classInfo({
+  primary: [{ degree: 1, sign: 1, partition: [1] }],
+  plusOne: { rank: 1, unipotentLabel: '2' },
+});
+const hit = catalog.expression([0], profile);
+const miss = catalog.expression([1], profile);
+console.log(hit.classExists(3), hit.classExists(5));
+console.log(miss.classExists(5), miss.terms.length);
+const value = hit.specialize({
+  fieldSize: 5,
+  eigenvalues: { x1: new Rational(1, 4) },
+  character: [0, 1],
+});
+console.log(value.terms.length, value.value.toString());
+```
+
+```text
+false true
+true 0
+2 0
+```
+
+`formula.classInfo.conditions` records the field and trace capacities.
+`formula.conditions` constrains the eigenvalues themselves. Specialization
+checks the assignment even when `terms` is empty.
 
 ## Q-free symplectic primary catalogs
 

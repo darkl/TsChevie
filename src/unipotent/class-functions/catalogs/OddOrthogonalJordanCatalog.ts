@@ -6,6 +6,7 @@ import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
 import { finiteField } from '../../FiniteField.js';
 import { linearCentralizerOrder } from '../GeneralLinearClasses.js';
 import type { OddOrthogonalJordanParameter } from '../symbolic/ConstrainedExpressionTypes.js';
+import { deligneLusztigExpression } from '../symbolic/DeligneLusztigExpression.js';
 import { symbolicConstant } from '../symbolic/SymbolicElements.js';
 import { oddOrthogonalDomain } from '../symbolic/orthogonal/OddOrthogonalCycles.js';
 import {
@@ -26,11 +27,21 @@ import {
 } from './TraceOrbits.js';
 import type {
   NumericOddOrthogonalJordanInfo,
+  OddOrthogonalJordanExpression,
   OddOrthogonalJordanInfo,
   OddOrthogonalJordanProfile,
 } from './OddOrthogonalJordanTypes.js';
 
 type Scope = 'semisimple' | 'all';
+
+/** Validate a field for the regular, semisimple and mixed odd SO catalogs. */
+export function oddOrthogonalFieldSize(fieldSize: number | bigint): bigint {
+  const field = finiteField(fieldSize, 0);
+  if (field.characteristic === 2) {
+    throw new RangeError('The odd orthogonal catalog requires odd characteristic');
+  }
+  return field.q;
+}
 
 function parameterFor(profile: OddOrthogonalJordanProfile): OddOrthogonalJordanParameter {
   const unit = symbolicConstant(1);
@@ -219,6 +230,41 @@ export class OddOrthogonalJordanCatalog {
     return info;
   }
 
+  /**
+   * Compute the symbolic Deligne–Lusztig sum for a Jordan profile in this
+   * catalog's original lattice. Pass a zero-based Weyl word for the torus
+   * and a profile accepted by classInfo, including any entry's profile.
+   * The result keeps the class data alongside the formal Green coefficients
+   * and theta arguments. An empty sum means that the torus misses the class.
+   * @throws RangeError for an invalid word, a profile outside the catalog
+   * scope or more than maximumTerms distinct points (default 100,000).
+   * @example
+   * const catalog = oddOrthogonalClassTypes(rootdatum('so',5),{scope:'all'});
+   * const formula = catalog.expression([0],{primary:[{degree:1,sign:1,partition:[1]}], plusOne:{rank:1,unipotentLabel:'2'}});
+   * formula.terms.length; // 2
+   */
+  expression(
+    word: readonly number[],
+    profile: OddOrthogonalJordanProfile,
+    maximumTerms?: number,
+  ): OddOrthogonalJordanExpression {
+    const classInfo = this.classInfo(profile);
+    const formula = deligneLusztigExpression(
+      this.coset ?? this.group,
+      word,
+      classInfo.parameter,
+      maximumTerms,
+    );
+    return Object.freeze({
+      ...formula,
+      classInfo,
+      classExists(fieldSize: number | bigint): boolean {
+        const q = oddOrthogonalFieldSize(fieldSize);
+        return classInfo.classMultiplicity.evaluate(q).toBigInt() > 0n;
+      },
+    });
+  }
+
   /** A fresh lazy iterator over the symbolic families, before small-field restrictions. */
   get classTypes(): Iterable<OddOrthogonalJordanInfo, void, undefined> {
     return this.#entries();
@@ -248,11 +294,7 @@ export class OddOrthogonalJordanCatalog {
   specialize(
     fieldSize: number | bigint,
   ): Iterable<NumericOddOrthogonalJordanInfo, void, undefined> {
-    const field = finiteField(fieldSize, 0);
-    if (field.characteristic === 2) {
-      throw new RangeError('The odd orthogonal catalog requires odd characteristic');
-    }
-    return this.#numericEntries(field.q);
+    return this.#numericEntries(oddOrthogonalFieldSize(fieldSize));
   }
 
   *#numericEntries(fieldSize: bigint): Generator<NumericOddOrthogonalJordanInfo, void, undefined> {
