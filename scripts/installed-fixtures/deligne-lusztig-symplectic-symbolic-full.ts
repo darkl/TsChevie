@@ -19,6 +19,14 @@ import {
   verifySymplecticCharacterSpecialization,
   verifySymplecticCharacterScope,
 } from '../../test/fixtures/verify-symplectic-torus-character.ts';
+import {
+  verifyNegativeSimilitudeCharacters,
+  verifyMixedSimilitudeCharacters,
+} from '../../test/fixtures/verify-similitude-torus-character.ts';
+
+verifyNegativeSimilitudeCharacters(api);
+verifyMixedSimilitudeCharacters(api);
+console.log('Installed coupled GSp torus presentations and exact character values passed');
 
 for (const swapped of [false, true]) {
   verifyMixedSymplecticCharacterParameters(api, swapped);

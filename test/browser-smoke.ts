@@ -102,6 +102,40 @@ export function runBrowserSmoke(): BrowserSmokeResult {
       reciprocal.value.kind === 'eigenvalue',
     'Sp signed character moduli and distinct Frobenius/reciprocal trees',
   );
+  const mu = library.symbolicElement('mu', { fieldDegree: 1 });
+  const similitude = deligneLusztigExpression(rootdatum('csp', 2), [0], {
+    kind: 'symplectic',
+    stratum: 'regular-cycles',
+    multiplier: mu,
+    cycles: [
+      {
+        length: 1,
+        sign: -1,
+        element: library.symbolicElement('a', {
+          fieldDegree: 2,
+          norm: mu,
+        }),
+      },
+    ],
+  });
+  const coupled = library.torusCharacterPresentation(similitude, ['r', 'm']);
+  const finiteCharacters = coupled.specialize(3);
+  const zeta8 = library.CyclotomicNumber.rootOfUnity(8);
+  check(
+    coupled.similitudeCoordinate === 1 &&
+      coupled.relations[0][0].coefficient(1) === -1n &&
+      coupled.relations[0][1].coefficient(1) === 1n &&
+      finiteCharacters.invariantFactors.length === 1 &&
+      finiteCharacters.invariantFactors[0] === 8n &&
+      similitude
+        .specialize({
+          fieldSize: 3,
+          eigenvalues: { a: new library.Rational(1, 8), mu: new library.Rational(1, 2) },
+          character: finiteCharacters.argumentExponents([1n, 0n]),
+        })
+        .value.equals(zeta8.add(zeta8.pow(3))),
+    'coupled GSp character presentation and exact theta specialization',
+  );
   const repeated = deligneLusztigExpression(rootdatum('sp', 4), [0, 1, 0], {
     kind: 'symplectic',
     stratum: 'quadratic',

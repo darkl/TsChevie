@@ -36,6 +36,10 @@ symbolic signed cycles, prescribed norms and cyclotomic specialization.
 The Sp₆ (+1,−2) chart checks q−1 and q²+1 character moduli alongside distinct
 ordinary-Frobenius and reciprocal theta nodes. Source and installed tests also
 cover both coordinate orders, Sp₂/Sp₈, exact periods and transported root frames.
+GSp checks retain the common multiplier in qF−I. Source tests compare every
+generator and relation on the existing finite-torus lattice at q=2,3,5;
+installed and browser checks include the negative GSp₂ torus's cyclic C₈
+character group and its exact theta value at q=3.
 The browser also exercises Sp/GSp counts, the two SO₄ orientations,
 [SO₅ label fusion](symbolic-deligne-lusztig.md#from-a-class-label-to-a-formula),
 the nonsplit `2(q²+1)θ(−1,−1)` contribution and the embedded D₄ frame.

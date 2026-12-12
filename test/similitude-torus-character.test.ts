@@ -2,12 +2,28 @@ import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
 import { integerInverse, multiply, transpose } from '../src/algebra/Matrix.js';
 import {
+  fixedTorusLattice,
+  fixedTorusPoints,
+} from '../src/rootdata/semisimple/tori/RationalTorusPoints.js';
+import {
   similitudeCharacterFormula,
   verifyNegativeSimilitudeCharacters,
   verifyMixedSimilitudeCharacters,
-  verifyFiniteSimilitudeCharacters,
   verifyFiniteCharacterAgreement,
+  type FiniteCharacterOracle,
 } from './fixtures/verify-similitude-torus-character.ts';
+
+function finiteOracle(
+  formula: api.ConstrainedDeligneLusztigExpression,
+  q: number,
+): FiniteCharacterOracle {
+  const lattice = fixedTorusLattice(formula.torus.F, BigInt(q));
+  return {
+    order: lattice.order,
+    invariantFactors: lattice.diagonal.filter((d) => d > 1n),
+    points: fixedTorusPoints(formula.group, lattice),
+  };
+}
 
 it('retains the negative-cycle multiplier relation and its exact character value', () => {
   verifyNegativeSimilitudeCharacters(api);
@@ -20,7 +36,14 @@ it('couples all negative cycles to one multiplier and preserves formal arguments
 for (const kind of ['negative', 'mixed', 'double'] as const) {
   for (const q of [2, 3, 5]) {
     it('matches every finite torus character: ' + kind + ', q=' + q, () => {
-      verifyFiniteSimilitudeCharacters(api, kind, q);
+      const formula = similitudeCharacterFormula(api, kind);
+      verifyFiniteCharacterAgreement(
+        formula,
+        api.torusCharacterPresentation(formula),
+        q,
+        api,
+        finiteOracle(formula, q),
+      );
     });
   }
 }
@@ -50,7 +73,7 @@ it('retains the caller lattice after an integral similitude-frame change', () =>
   expect(transported.relations).toEqual(native.relations);
   expect(transported.argumentWeights).toEqual(native.argumentWeights);
   expect(formula.terms).toEqual(original.terms);
-  verifyFiniteCharacterAgreement(formula, transported, 3, api);
+  verifyFiniteCharacterAgreement(formula, transported, 3, api, finiteOracle(formula, 3));
 });
 
 it('validates names, field sizes and integral character tuples', () => {
@@ -77,7 +100,7 @@ it('transports the common multiplier through the existing coupled x,y,z chart', 
     [0, -1, 1],
     [1, 0, 0],
   ]);
-  verifyFiniteCharacterAgreement(formula, presentation, 3, api);
+  verifyFiniteCharacterAgreement(formula, presentation, 3, api, finiteOracle(formula, 3));
 });
 
 it('retains exact presentation specializations for GL, U and Sp', () => {

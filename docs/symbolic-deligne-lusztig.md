@@ -121,7 +121,7 @@ profile and its count condition alongside either kind of zero.
 
 ## Select a torus and character parameters
 
-For full GL, U or split Sp, choose a rational maximal torus with `subspets(G, [], word)`.
+For full GL, U, split Sp or GSp, choose a rational maximal torus with `subspets(G, [], word)`.
 Its full lattice and written wF remain available on the resulting subcoset.
 Pass that same word to `deligneLusztigExpression` to form a q-free character sum.
 
@@ -180,8 +180,9 @@ powers, products and norm maps; inspect its `kind` rather than parsing a
 display string.
 
 This parameter helper covers independent cyclic factors in full GL, U and split Sp
-torus charts in arbitrary rank. GSp, determinant and central quotients retain
-their coupled character-lattice presentations.
+torus charts in arbitrary rank. For GSp, use the
+[full character presentation](#similitude-character-presentations) below.
+Determinant and central quotients retain their coupled character-lattice presentations.
 
 ### Unitary odd and even cycles
 
@@ -291,6 +292,81 @@ At specialization the tuple `character: [r, s]` supplies their integral values.
 The same metadata works with nonidentity unipotence whenever the expression's
 Green provider supports the selected centralizer label; it depends on the
 torus chart rather than the class value.
+
+### Similitude character presentations
+
+`torusCharacterPresentation(formula, names)` gives the exact q-symbolic
+presentation for full GL, U, Sp or GSp. Its generators are a primitive
+defining-weight basis in the caller's lattice; `relations` contains qA−I
+with A the torus Frobenius in that basis. For GSp the final generator is
+the common multiplier m, marked by `similitudeCoordinate`.
+
+A negative length-d cycle gives (q^d+1)x=q^d m, or equivalently
+(q^d+1)x=m after imposing (q−1)m=0. All negative cycles share this m.
+For example, the negative torus in GSp₂ has character group C₈ at q=3.
+Retaining the multiplier relation is essential to its character values.
+
+```ts
+import {
+  rootdatum,
+  deligneLusztigExpression,
+  symbolicElement,
+  torusCharacterPresentation,
+  Rational,
+  CyclotomicNumber,
+} from 'tschevie';
+
+const mu = symbolicElement('mu', { fieldDegree: 1 });
+const formula = deligneLusztigExpression(rootdatum('csp', 2), [0], {
+  kind: 'symplectic',
+  stratum: 'regular-cycles',
+  multiplier: mu,
+  cycles: [
+    {
+      length: 1,
+      sign: -1,
+      element: symbolicElement('a', {
+        fieldDegree: 2,
+        norm: mu,
+      }),
+    },
+  ],
+});
+const presentation = torusCharacterPresentation(formula, ['r', 'm']);
+console.log(presentation.generators.map(({ name }) => name).join(', '));
+console.log(presentation.relations[0].map((entry) => [entry.coefficient(0), entry.coefficient(1)]));
+
+const finite = presentation.specialize(3);
+console.log(finite.order, finite.invariantFactors);
+const character = finite.argumentExponents([1n, 0n]);
+const value = formula.specialize({
+  fieldSize: 3,
+  eigenvalues: { a: new Rational(1, 8), mu: new Rational(1, 2) },
+  character,
+}).value;
+const z = CyclotomicNumber.rootOfUnity(8);
+console.log(value.equals(z.add(z.pow(3))));
+```
+
+```text
+r, m
+[ [ -1n, -1n ], [ 0n, 1n ] ]
+8n [ 8n ]
+true
+```
+
+The formula and its presentation are constructed before selecting q. Generator
+`index` refers to the formal character tuple, while theta arguments retain the
+expression's existing chart and its eigenvalue transports. `argumentWeights`
+expresses those chart weights in the generator basis. Once q is chosen,
+`argumentExponents` converts integral generator exponents to the tuple accepted
+by `formula.specialize`; `ambientCharacter` returns the same character in the
+original X lattice. Equivalent tuples differ by specialized relation rows.
+This also handles the coupled GSp chart (x,y,z) with multiplier xy.
+
+Names, relations and character specialization describe the torus character;
+class-existence conditions remain on the formula. Empty torus intersections
+and cancellation of theta terms keep their existing meanings.
 
 ## From a class label to a formula
 

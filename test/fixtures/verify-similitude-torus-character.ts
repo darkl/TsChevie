@@ -2,12 +2,9 @@ import assert from 'node:assert/strict';
 import type {
   ConstrainedDeligneLusztigExpression,
   EigenvalueExpression,
+  SemisimpleElement,
   TorusCharacterPresentation,
 } from '../../src/index.js';
-import {
-  fixedTorusLattice,
-  fixedTorusPoints,
-} from '../../src/rootdata/semisimple/tori/RationalTorusPoints.js';
 
 type PublicAPI = Pick<
   typeof import('../../src/index.js'),
@@ -197,15 +194,11 @@ export function verifyMixedSimilitudeCharacters(api: PublicAPI): void {
   assert.equal(double.specialize(3).order, 32n);
 }
 
-/** Compare every character generator and relation on every point of the independent qF−I lattice. */
-export function verifyFiniteSimilitudeCharacters(
-  api: PublicAPI,
-  kind: 'negative' | 'mixed' | 'double',
-  q: number,
-): void {
-  const formula = similitudeCharacterFormula(api, kind);
-  const presentation = api.torusCharacterPresentation(formula);
-  verifyFiniteCharacterAgreement(formula, presentation, q, api);
+/** Independent finite-torus data supplied by the test's lattice oracle. */
+export interface FiniteCharacterOracle {
+  readonly order: bigint;
+  readonly invariantFactors: readonly bigint[];
+  readonly points: Iterable<SemisimpleElement>;
 }
 
 /** Shared finite-lattice control, also used for transported caller bases. */
@@ -214,14 +207,11 @@ export function verifyFiniteCharacterAgreement(
   presentation: TorusCharacterPresentation,
   q: number,
   api: Pick<PublicAPI, 'Rational'>,
+  oracle: FiniteCharacterOracle,
 ): void {
   const finite = presentation.specialize(q);
-  const oracle = fixedTorusLattice(formula.torus.F, BigInt(q));
   assert.equal(finite.order, oracle.order);
-  assert.deepEqual(
-    finite.invariantFactors,
-    oracle.diagonal.filter((d) => d > 1n),
-  );
+  assert.deepEqual(finite.invariantFactors, oracle.invariantFactors);
   const size = presentation.generators.length;
   const characters = [
     ...Array.from({ length: size }, (_, i) =>
@@ -231,7 +221,7 @@ export function verifyFiniteCharacterAgreement(
     Array.from({ length: size }, (_, i) => BigInt(2 * i - 3)),
   ];
   let points = 0n;
-  for (const point of fixedTorusPoints(formula.group, oracle)) {
+  for (const point of oracle.points) {
     for (const relation of finite.relations) {
       assert(point.evaluate(finite.ambientCharacter(relation)).equals(0));
     }

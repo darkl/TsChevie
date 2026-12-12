@@ -1079,3 +1079,37 @@ const symplecticCyclicParameters: readonly import('tschevie/unipotent').CyclicTo
   ]);
 const negativeCycleModulus: import('tschevie').LaurentPolynomial =
   symplecticCyclicParameters[1].modulus;
+
+const gspCharacterAPI = await import('tschevie/unipotent');
+const gspMultiplier = symplecticCharacterAPI.symbolicElement('mu', { fieldDegree: 1 });
+const gspCharacterFormula: import('tschevie').TorusCharacterExpression = deligneLusztigExpression(
+  rootdatum('csp', 2),
+  [0],
+  {
+    kind: 'symplectic',
+    stratum: 'regular-cycles',
+    multiplier: gspMultiplier,
+    cycles: [
+      {
+        length: 1,
+        sign: -1,
+        element: symplecticCharacterAPI.symbolicElement('a', {
+          fieldDegree: 2,
+          norm: gspMultiplier,
+        }),
+      },
+    ],
+  },
+);
+const gspPresentation: import('tschevie').TorusCharacterPresentation =
+  gspCharacterAPI.torusCharacterPresentation(gspCharacterFormula, ['r', 'm']);
+const gspGenerators: readonly import('tschevie/unipotent').TorusCharacterGenerator[] =
+  gspPresentation.generators;
+const gspRelationCoefficients: readonly (readonly import('tschevie').LaurentPolynomial[])[] =
+  gspPresentation.relations;
+const gspFiniteCharacters: import('tschevie/unipotent').FiniteTorusCharacterPresentation =
+  gspPresentation.specialize(3);
+const gspArgumentExponents: readonly bigint[] = gspFiniteCharacters.argumentExponents([1n, 0n]);
+const gspAmbientCharacter: readonly bigint[] = gspFiniteCharacters.ambientCharacter([1n, 0n]);
+// @ts-expect-error Coupled determinant-kernel charts need a separate basis certificate.
+gspCharacterAPI.torusCharacterPresentation(coupledUnitaryCyclic);

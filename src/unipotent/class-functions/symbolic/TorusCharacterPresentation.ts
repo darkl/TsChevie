@@ -29,6 +29,7 @@ export interface TorusCharacterGenerator {
 
 /** Exact finite character group of a specialized symbolic torus presentation. */
 export interface FiniteTorusCharacterPresentation {
+  /** Chosen prime-power field size q, retained exactly. */
   readonly fieldSize: bigint;
   /** Relation rows in the unchanged presentation-generator order. */
   readonly relations: readonly (readonly bigint[])[];
