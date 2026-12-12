@@ -3,7 +3,7 @@ import { bigInverse, multiply, toBig, toNumbers, transpose } from '../src/algebr
 import * as linear from '../src/unipotent/class-functions/GeneralLinearClasses.js';
 import * as kernel from '../src/unipotent/green/GreenKernel.js';
 import * as api from '../src/index.js';
-import { unitaryOrbitDeterminants } from './fixtures/unitary-orbits.ts';
+import { linearOrbitDeterminants } from './fixtures/linear-orbits.ts';
 import { verifyUnitarySupply, verifyUnitaryTotals } from './fixtures/verify-unitary-class-types.ts';
 
 it('recovers the full unitary class-count and class-equation polynomials', () => {
@@ -99,7 +99,7 @@ it('counts exact unitary periods in odd and even fields', () => {
   for (const q of [2, 3, 4, 5]) {
     for (let d = 1; d <= 6; d++) {
       expect(catalog.orbitCount(d).evaluate(q).toBigInt()).toBe(
-        BigInt(unitaryOrbitDeterminants(q, d).length),
+        BigInt(linearOrbitDeterminants(q, d, -1).length),
       );
     }
   }

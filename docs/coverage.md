@@ -152,8 +152,16 @@ It gives the symbolic product of field norms, multiplicities by profile,
 total counts, centralizer orders, class sizes and representatives in the
 original lattice. Independent factorization of squarefree polynomials checks
 every profile through n = 6 at q = 2, 3, 5. Symbolic profile sums agree
-through n = 9. Mixed SL profiles, central quotients and symbolic SL torus
-sums remain open.
+through n = 9.
+
+The [all-class scope](mixed-classes.md#special-linear-jordan-families)
+adds arbitrary Jordan profiles, relative determinant labels, class sizes
+and centralizer orders. Independent assignments of actual orbits and
+centralizer determinant images check every profile through n = 6 at
+q = 2, 3, 4, 5. Symbolic totals and class equations agree through n = 8.
+The SL₆ degree-one and degree-two example checks the change in splitting
+at fixed determinant inventory over q = 7 and 4. Central quotient catalogs
+and symbolic SL torus sums remain open.
 
 ## Special unitary class catalog
 

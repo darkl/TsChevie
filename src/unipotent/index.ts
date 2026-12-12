@@ -119,10 +119,14 @@ export type {
 
 export {
   SpecialLinearClassCatalog,
+  SpecialLinearJordanCatalog,
   specialLinearClassTypes,
 } from './class-functions/catalogs/SpecialLinearClassCatalog.js';
 export type {
   NumericSpecialLinearClassInfo,
+  NumericSpecialLinearJordanInfo,
+  SpecialLinearJordanInfo,
+  SpecialLinearLabel,
   SpecialLinearClassExistenceCondition,
   SpecialLinearClassInfo,
   SpecialLinearClassProfile,

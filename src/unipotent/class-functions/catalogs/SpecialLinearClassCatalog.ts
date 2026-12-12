@@ -15,7 +15,14 @@ import {
   type DeterminantCountTerm,
 } from './DeterminantCounts.js';
 import {
+  DeterminantOneJordanCatalog,
+  type DeterminantLabel,
+  type JordanClassInfo,
+  type NumericJordanClassInfo,
+} from './DeterminantOneJordanCatalog.js';
+import {
   RegularDeterminantCatalog,
+  type DeterminantForm,
   type LinearProfile,
   type DeterminantParameter,
   type RegularClassInfo,
@@ -33,7 +40,7 @@ export interface SpecialLinearParameter extends DeterminantParameter {
 export type SpecialLinearCount = DeterminantCount;
 /** Contribution of the determinant characters of one order. */
 export type SpecialLinearCountTerm = DeterminantCountTerm;
-/** GL primary data with one partition [1] per distinct irreducible factor. */
+/** GL primary data with one partition per distinct irreducible factor. */
 export type SpecialLinearClassProfile = LinearProfile;
 /** Number of available q-power orbits before the determinant test. */
 export type SpecialLinearClassExistenceCondition = LinearOrbitSupply;
@@ -43,6 +50,13 @@ export type SpecialLinearClassInfo = RegularClassInfo<SpecialLinearParameter>;
 export type NumericSpecialLinearClassInfo = NumericRegularClassInfo<SpecialLinearParameter>;
 /** Field size and eigenvalue marks as multiplicative phases in Q/Z. */
 export type SpecialLinearSpecialization = SpectrumSpecialization;
+
+/** Relative SL class label in the cyclic determinant quotient of a GL centralizer. */
+export type SpecialLinearLabel = DeterminantLabel;
+/** A GL profile with determinant-one multiplicity and relative SL class data. */
+export type SpecialLinearJordanInfo = JordanClassInfo<SpecialLinearParameter>;
+/** A realizable SL Jordan family with numeric cardinalities and relative labels. */
+export type NumericSpecialLinearJordanInfo = NumericJordanClassInfo<SpecialLinearParameter>;
 
 function markSpectrum(profile: LinearProfile) {
   const named = profile.primary.map((p, i) => ({ ...p, eigenvalue: 'x' + (i + 1) }));
@@ -67,6 +81,27 @@ function markSpectrum(profile: LinearProfile) {
     conditions: determinantOneConditions(orbitConditions(orbits), determinant),
   });
   return { orbits, parameter };
+}
+
+function specialLinearForm(
+  input: RootDatum | RootDatumCoset,
+): DeterminantForm<SpecialLinearParameter> {
+  return {
+    ...specialLinearClassDomain(input),
+    sign: 1,
+    orderProduct: typeAOrderProduct,
+    mark: markSpectrum,
+    centralizer: (profile) => generalLinearCentralizerOrder(profile.primary),
+  };
+}
+
+function primaryData(
+  input: SpecialLinearClassProfile | GeneralLinearClassType,
+): GeneralLinearClassType {
+  if ('primary' in input) {
+    return input.primary;
+  }
+  return input;
 }
 
 // Fulman–Guralnick, Theorem 2.4. The quadratic character contributes
@@ -95,16 +130,7 @@ export class SpecialLinearClassCatalog extends RegularDeterminantCatalog<Special
    * @throws RangeError for an incompatible lattice or Frobenius.
    */
   constructor(input: RootDatum | RootDatumCoset) {
-    super(
-      {
-        ...specialLinearClassDomain(input),
-        sign: 1,
-        orderProduct: typeAOrderProduct,
-        mark: markSpectrum,
-        centralizer: (profile) => generalLinearCentralizerOrder(profile.primary),
-      },
-      specialLinearTotal,
-    );
+    super(specialLinearForm(input), specialLinearTotal);
     Object.freeze(this);
   }
 
@@ -114,10 +140,29 @@ export class SpecialLinearClassCatalog extends RegularDeterminantCatalog<Special
    * @throws RangeError unless all partitions are [1] and the degrees sum to n.
    */
   classInfo(input: SpecialLinearClassProfile | GeneralLinearClassType): SpecialLinearClassInfo {
-    if ('primary' in input) {
-      return this.regularFamily(input.primary, 'GL');
-    }
-    return this.regularFamily(input, 'GL');
+    return this.regularFamily(primaryData(input), 'GL');
+  }
+}
+
+/** All rational Jordan families of split SL_n with relative determinant-coset labels. */
+export class SpecialLinearJordanCatalog extends DeterminantOneJordanCatalog<SpecialLinearParameter> {
+  /**
+   * Recover the natural weights and use the determinant group of order q−1.
+   * @throws RangeError for an incompatible lattice or Frobenius.
+   */
+  constructor(input: RootDatum | RootDatumCoset) {
+    super(specialLinearForm(input));
+    Object.freeze(this);
+  }
+
+  /**
+   * Select a profile or GL primary array. The partition on one eigenspace
+   * repeats on the entire orbit. Each label is relative to a choice of GL
+   * representative and a generator of the determinant quotient.
+   * @throws RangeError for invalid orbit lengths, partitions or total dimension.
+   */
+  classInfo(input: SpecialLinearClassProfile | GeneralLinearClassType): SpecialLinearJordanInfo {
+    return this.jordanFamily(primaryData(input), 'GL');
   }
 }
 
@@ -128,6 +173,27 @@ export class SpecialLinearClassCatalog extends RegularDeterminantCatalog<Special
  */
 export function specialLinearClassTypes(
   input: RootDatum | RootDatumCoset,
-): SpecialLinearClassCatalog {
+  options?: { readonly scope: 'regular' },
+): SpecialLinearClassCatalog;
+/**
+ * Include every Jordan profile, counting determinant-one GL classes
+ * and the relative SL labels within each class separately.
+ * @throws RangeError for an incompatible lattice, Frobenius or scope.
+ * @example specialLinearClassTypes(rootdatum('sl', 4), {scope:'all'}).classCount(3); // 51n
+ */
+export function specialLinearClassTypes(
+  input: RootDatum | RootDatumCoset,
+  options: { readonly scope: 'all' },
+): SpecialLinearJordanCatalog;
+export function specialLinearClassTypes(
+  input: RootDatum | RootDatumCoset,
+  options?: { readonly scope: 'regular' | 'all' },
+): SpecialLinearClassCatalog | SpecialLinearJordanCatalog {
+  if (options?.scope === 'all') {
+    return new SpecialLinearJordanCatalog(input);
+  }
+  if (options !== undefined && options.scope !== 'regular') {
+    throw new RangeError('Expected regular or all SL class scope');
+  }
   return new SpecialLinearClassCatalog(input);
 }

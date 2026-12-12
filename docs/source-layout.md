@@ -383,9 +383,11 @@ validation, matching and specialization by responsibility.
   regular semisimple profiles and lattice transport in `DeterminantOneDomain.ts`.
   `DeterminantCounts.ts` averages determinant characters over the cyclic
   groups of orders q−1 and q+1. `symbolic/PrimarySpectrum.ts` records exact
-  periods, disjointness and the determinant equation. The SU all-class
-  scope uses `SpecialUnitaryCounts.ts` to split qualifying U classes by
-  their Jordan parts.
+  periods, disjointness and the determinant equation. The all-class
+  scopes share `DeterminantOneJordanCatalog.ts` for relative labels and
+  `DeterminantJordanCounts.ts` for the splitting index, class sizes and
+  Macdonald totals. The GL and U generating products in
+  `GeneralLinearClasses.ts` provide the full-group counts.
 - `PrimaryProfiles.ts` streams signed degrees and Jordan partitions. Its
   partition ordering also fixes the primary order in GL and U.
   `TraceOrbits.ts` assigns eigenvalue names, forms the keys x + μ/x and

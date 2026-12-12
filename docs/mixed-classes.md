@@ -38,9 +38,8 @@ Start with a [unitary primary profile](#full-unitary-jordan-families),
 [a connected SO₄ label in SO₅](symbolic-deligne-lusztig.md#from-a-class-label-to-a-formula)
 or [two connected labels in SO₈](symbolic-deligne-lusztig.md#even-orthogonal-jordan-families).
 Each example links the class data to a symbolic torus sum.
-Impose determinant one on regular families in [SLₙ](#regular-special-linear-families)
-or [SUₙ](#regular-special-unitary-families),
-or [find the SU labels of a Jordan profile](#special-unitary-jordan-families).
+For determinant-one groups, find the relative labels of a Jordan profile
+in [SLₙ](#special-linear-jordan-families) or [SUₙ](#special-unitary-jordan-families).
 
 ## Records and indexing
 
@@ -247,6 +246,64 @@ For the total, `catalog.classCount(q)` uses
 [Fulman–Guralnick, Theorem 2.4](https://arxiv.org/pdf/1209.3345#page=4)
 directly. It evaluates `(qⁿ − (−1)ⁿ)/(q + 1)` and subtracts one when n is
 even and q is odd.
+
+## Special linear Jordan families
+
+Pass `{ scope: 'all' }` to include every Jordan partition. The default
+catalog keeps the [regular semisimple families](#regular-special-linear-families).
+Use `determinantOneMultiplicity` to count qualifying GL classes and
+`splittingIndex` to count the SL labels inside each one. Their product
+is `classMultiplicity`.
+
+```js
+import { rootdatum, specialLinearClassTypes } from 'tschevie';
+
+const catalog = specialLinearClassTypes(rootdatum('sl', 6), { scope: 'all' });
+for (const partition of [[2], [1, 1]]) {
+  const family = catalog.classInfo([
+    { degree: 1, partition },
+    { degree: 2, partition: [2] },
+  ]);
+  console.log(family.name);
+  for (const q of [7, 4]) {
+    console.log(
+      q,
+      family.determinantOneMultiplicity.evaluate(q).toString(),
+      family.labelsAt(q).length,
+      family.classMultiplicity.evaluate(q).toString(),
+      family.centralizerOrder.evaluate(q).toString(),
+    );
+  }
+}
+```
+
+```text
+1:[2] | 2:[2]
+7 42 2 84 32928
+4 6 1 6 960
+1:[1,1] | 2:[2]
+7 42 1 42 790272
+4 6 1 6 14400
+```
+
+Both profiles require a scalar a and a quadratic orbit represented by b
+with **(a · Norm(b))² = 1**. The q(q−1)/2 exact quadratic orbits each
+allow two scalars for odd q and one for even q. This uses the **sum** of
+each partition.
+
+Splitting depends on the **individual parts**. Their gcd with q−1 gives
+the index r of the centralizer determinant image. The two chains of size
+two give r = 2 for odd q. Replacing one chain by two singletons forces
+r = 1. Each SL class has the GL class size divided by r, and its
+centralizer order is the GL centralizer order times r/(q−1).
+See [De Franceschi, Liebeck and O’Brien, Theorem 2.3.1](https://arxiv.org/pdf/2401.07557#page=29).
+
+`labelsAt(q)` returns generator powers relative to a chosen GL representative
+and determinant generator. It returns an empty list if the determinant
+condition has no solution. `semisimplePart(options)` uses the original
+SL lattice and is common to all labels at one marking. To count all SL
+classes directly, `catalog.classCount(q)` evaluates
+[Macdonald’s formula](https://arxiv.org/pdf/0902.2238#page=11).
 
 ## Regular special unitary families
 

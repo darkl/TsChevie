@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import { bigInverse, multiply, toBig, toNumbers, transpose } from '../src/algebra/Matrix.js';
 import * as api from '../src/index.js';
-import { unitaryOrbitDeterminants } from './fixtures/unitary-orbits.ts';
+import { linearOrbitDeterminants } from './fixtures/linear-orbits.ts';
 import * as linear from '../src/unipotent/class-functions/GeneralLinearClasses.js';
 import {
   verifySpecialUnitaryCounts,
@@ -18,7 +18,7 @@ it('imposes a single global determinant relation in the supplied SU lattice', ()
 function subsets(q: number, degree: number, limit: number): bigint[][] {
   const counts = Array.from({ length: limit + 1 }, () => Array<bigint>(q + 1).fill(0n));
   counts[0][0] = 1n;
-  for (const determinant of unitaryOrbitDeterminants(q, degree)) {
+  for (const determinant of linearOrbitDeterminants(q, degree, -1)) {
     for (let k = limit; k >= 1; k--) {
       for (let i = 0; i <= q; i++) {
         counts[k][(i + determinant) % (q + 1)] += counts[k - 1][i];

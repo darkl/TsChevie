@@ -1,38 +1,26 @@
 import type { LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
-import { safeNumber } from '../../../algebra/Rational.js';
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
-import type { SemisimpleElement } from '../../../rootdata/semisimple/geometric/SemisimpleElement.js';
-import { finiteField } from '../../FiniteField.js';
-import { cyclicTypeAComponentNames } from '../../type-a/CyclicTypeAData.js';
 import type { ConstrainedDeligneLusztigExpression } from '../symbolic/ConstrainedExpressionTypes.js';
 import { deligneLusztigExpression } from '../symbolic/DeligneLusztigExpression.js';
 import type {
   DeligneLusztigExpressionSpecialization,
   SpecializedDeligneLusztigExpression,
 } from '../symbolic/ExpressionTypes.js';
-import { generalLinearClassParameter, linearPrimaryProfiles } from '../GeneralLinearClasses.js';
 import {
-  DeterminantOneDomain,
+  DeterminantOneJordanCatalog,
+  relativeLabels,
+  type DeterminantLabel,
+  type JordanClassInfo,
+  type NumericJordanClassInfo,
+} from './DeterminantOneJordanCatalog.js';
+import {
   RegularDeterminantCatalog,
   type RegularClassInfo,
   type NumericRegularClassInfo,
 } from './DeterminantOneDomain.js';
-import { realizableProfiles } from './PrimaryCounting.js';
-import {
-  specialUnitaryTotal,
-  specialUnitaryJordanTotal,
-  splittingIndex,
-  splitMultiplicity,
-  splitCentralizerOrder,
-  splitClassSize,
-  type SpecialUnitaryCount,
-} from './SpecialUnitaryCounts.js';
-import {
-  specialUnitaryForm,
-  type SpecialUnitaryParameter,
-  type SpecialUnitarySpecialization,
-} from './SpecialUnitaryDomain.js';
-import type { UnitaryClassProfile, UnitaryPrimaryType } from './UnitaryClassCatalog.js';
+import { specialUnitaryTotal } from './SpecialUnitaryCounts.js';
+import { specialUnitaryForm, type SpecialUnitaryParameter } from './SpecialUnitaryDomain.js';
+import type { UnitaryClassProfile } from './UnitaryClassCatalog.js';
 export type {
   SpecialUnitaryParameter,
   SpecialUnitarySpecialization,
@@ -89,73 +77,20 @@ export class SpecialUnitaryClassCatalog extends RegularDeterminantCatalog<Specia
   }
 }
 
-/** One determinant coset relative to a chosen full-unitary representative and cyclic generator. */
-export interface SpecialUnitaryLabel {
-  /** Order of the determinant quotient at this field size. */
-  readonly order: number;
-  /** Consecutive generator power, starting at zero for the chosen representative. */
-  readonly power: number;
-  /** Type-A component label, empty for an unsplit class. */
-  readonly name: string;
+/** Relative determinant-coset label above a chosen full-unitary class. */
+export type SpecialUnitaryLabel = DeterminantLabel;
+
+/** A full-unitary Jordan profile with counts before and after SU splitting. */
+export interface SpecialUnitaryJordanInfo extends JordanClassInfo<SpecialUnitaryParameter> {
+  /** Exact periods under the unitary Frobenius and partitions on each eigenspace. */
+  readonly profile: UnitaryClassProfile;
 }
 
-/** One full-unitary Jordan profile, with counts before and after SU splitting. */
-export interface SpecialUnitaryJordanInfo
-  extends Pick<
-    SpecialUnitaryClassInfo,
-    'name' | 'profile' | 'conditions' | 'parameter' | 'classExists'
-  > {
-  /** True when every Jordan block has size one, including repeated eigenvalues. */
-  readonly isSemisimple: boolean;
-  /** Number of U classes whose eigenvalues have total determinant one. */
-  readonly determinantOneMultiplicity: SpecialUnitaryCount;
-  /** Number of SU classes inside each qualifying U class. */
-  readonly splittingIndex: SpecialUnitaryCount;
-  /** Total number of SU classes with this profile. */
-  readonly classMultiplicity: SpecialUnitaryCount;
-  /** Order of the SU centralizer for any one label. */
-  readonly centralizerOrder: SpecialUnitaryCount;
-  /** Size of one SU class, with the splitting index divided out. */
-  readonly classSize: SpecialUnitaryCount;
-  /**
-   * Return the relative labels over each qualifying U class, or an empty array when absent.
-   * @throws RangeError for an invalid finite field size.
-   */
-  labelsAt(fieldSize: number | bigint): readonly SpecialUnitaryLabel[];
-  /**
-   * Place the repeated spectrum in the original SU torus, forgetting the unipotent part
-   * and relative determinant label. Its Weyl orbit is Frobenius stable.
-   * @throws RangeError for invalid fields, norms, periods, collisions or determinant.
-   */
-  semisimplePart(options: SpecialUnitarySpecialization): SemisimpleElement;
-}
-
-/** One realizable family with exact counts and a relative label set for each determinant-one U class. */
+/** A realizable SU family with labels over each determinant-one U class. */
 export interface NumericSpecialUnitaryJordanInfo
-  extends Pick<SpecialUnitaryJordanInfo, 'name' | 'profile' | 'parameter' | 'isSemisimple'> {
-  /** Prime power q specifying the unitary Frobenius. */
-  readonly fieldSize: bigint;
-  /** Number of determinant-one U classes in this profile. */
-  readonly determinantOneMultiplicity: bigint;
-  /** Number of labels per qualifying U class. */
-  readonly splittingIndex: bigint;
-  /** Reuse this set of relative labels separately for each qualifying U class. */
-  readonly labels: readonly SpecialUnitaryLabel[];
-  /** Number of SU classes across all markings and labels in the family. */
-  readonly classMultiplicity: bigint;
-  /** Centralizer order in SU for one label. */
-  readonly centralizerOrder: bigint;
-  /** Number of elements in a single SU class. */
-  readonly classSize: bigint;
-}
-
-function relativeLabels(index: bigint): readonly SpecialUnitaryLabel[] {
-  const order = safeNumber(index);
-  return Object.freeze(
-    cyclicTypeAComponentNames(order).classes.map((name, power) =>
-      Object.freeze({ order, power, name }),
-    ),
-  );
+  extends NumericJordanClassInfo<SpecialUnitaryParameter> {
+  /** Exact periods under the unitary Frobenius and partitions on each eigenspace. */
+  readonly profile: UnitaryClassProfile;
 }
 
 /** One exact specialization with its relative SU class label inside the chosen U class. */
@@ -215,28 +150,14 @@ function torusFormula<Info extends SpecialUnitaryFamily>(
 }
 
 /** All SU_n Jordan families in either characteristic, with relative determinant-coset labels. */
-export class SpecialUnitaryJordanCatalog extends DeterminantOneDomain<SpecialUnitaryParameter> {
-  /** Include all Jordan profiles, with repeated eigenvalues and nontrivial unipotent parts. */
-  readonly scope = 'all' as const;
-
+export class SpecialUnitaryJordanCatalog extends DeterminantOneJordanCatalog<SpecialUnitaryParameter> {
   /**
    * Certify the supplied SU lattice before counting or marking spectra.
    * @throws RangeError for an incompatible lattice or Frobenius.
    */
   constructor(input: RootDatumCoset) {
-    super(specialUnitaryForm(input), specialUnitaryJordanTotal);
+    super(specialUnitaryForm(input));
     Object.freeze(this);
-  }
-
-  /** Stream full-unitary profiles with symbolic determinant and splitting conditions. */
-  get classTypes(): Iterable<SpecialUnitaryJordanInfo, void, undefined> {
-    return this.#entries();
-  }
-
-  *#entries(): Generator<SpecialUnitaryJordanInfo, void, undefined> {
-    for (const primary of linearPrimaryProfiles(this.dimension)) {
-      yield this.#record(primary);
-    }
   }
 
   /**
@@ -244,7 +165,7 @@ export class SpecialUnitaryJordanCatalog extends DeterminantOneDomain<SpecialUni
    * @throws RangeError for invalid degrees, partitions or total dimension.
    */
   classInfo(input: UnitaryClassProfile): SpecialUnitaryJordanInfo {
-    return this.#record(generalLinearClassParameter(this.dimension, input.primary, 'U'));
+    return this.jordanFamily(input.primary, 'U');
   }
 
   /**
@@ -262,76 +183,6 @@ export class SpecialUnitaryJordanCatalog extends DeterminantOneDomain<SpecialUni
     maximumTerms?: number,
   ): SpecialUnitaryExpression<SpecialUnitaryJordanInfo> {
     return torusFormula(this.coset, word, this.classInfo(profile), maximumTerms);
-  }
-
-  #record(primary: readonly UnitaryPrimaryType[]): SpecialUnitaryJordanInfo {
-    const family = this.family(primary);
-    const index = splittingIndex(primary);
-    let total: SpecialUnitaryCount | undefined;
-    let centralizer: SpecialUnitaryCount | undefined;
-    let size: SpecialUnitaryCount | undefined;
-
-    return Object.freeze({
-      name: family.name,
-      profile: family.profile,
-      conditions: family.conditions,
-      isSemisimple: primary.every((block) => block.partition[0] === 1),
-      get parameter(): SpecialUnitaryParameter {
-        return family.parameter;
-      },
-      get determinantOneMultiplicity(): SpecialUnitaryCount {
-        return family.determinantOneMultiplicity;
-      },
-      splittingIndex: index,
-      get classMultiplicity(): SpecialUnitaryCount {
-        return (total ??= splitMultiplicity(family.determinantOneMultiplicity, index));
-      },
-      get centralizerOrder(): SpecialUnitaryCount {
-        return (centralizer ??= splitCentralizerOrder(family.centralizerInAmbient, index));
-      },
-      get classSize(): SpecialUnitaryCount {
-        return (size ??= splitClassSize(family.sizeInAmbient, index));
-      },
-      classExists: family.classExists,
-      labelsAt(fieldSize: number | bigint): readonly SpecialUnitaryLabel[] {
-        if (!family.classExists(fieldSize)) {
-          return Object.freeze([]);
-        }
-        return relativeLabels(index.evaluate(fieldSize).toBigInt());
-      },
-      semisimplePart: family.semisimplePart,
-    });
-  }
-
-  /**
-   * Stream positive-multiplicity families with numerical counts and labels at q.
-   * @throws RangeError for an invalid finite field size.
-   */
-  specialize(
-    fieldSize: number | bigint,
-  ): Iterable<NumericSpecialUnitaryJordanInfo, void, undefined> {
-    return this.#numeric(finiteField(fieldSize, 0).q);
-  }
-
-  *#numeric(fieldSize: bigint): Generator<NumericSpecialUnitaryJordanInfo, void, undefined> {
-    for (const [info, classMultiplicity] of realizableProfiles(this.classTypes, fieldSize)) {
-      const index = info.splittingIndex.evaluate(fieldSize).toBigInt();
-      yield Object.freeze({
-        name: info.name,
-        profile: info.profile,
-        isSemisimple: info.isSemisimple,
-        fieldSize,
-        classMultiplicity,
-        determinantOneMultiplicity: info.determinantOneMultiplicity.evaluate(fieldSize).toBigInt(),
-        splittingIndex: index,
-        labels: relativeLabels(index),
-        get parameter(): SpecialUnitaryParameter {
-          return info.parameter;
-        },
-        centralizerOrder: info.centralizerOrder.evaluate(fieldSize).toBigInt(),
-        classSize: info.classSize.evaluate(fieldSize).toBigInt(),
-      });
-    }
   }
 }
 

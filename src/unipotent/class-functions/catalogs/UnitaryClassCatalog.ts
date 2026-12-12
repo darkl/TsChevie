@@ -1,4 +1,4 @@
-import { ONE, ZERO, type LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
+import { ONE, type LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
 import type { Matrix } from '../../../algebra/Matrix.js';
 import type { RationalLaurentPolynomial } from '../../../algebra/RationalLaurentPolynomial.js';
 import type { RootDatum } from '../../../rootdata/RootDatum.js';
@@ -11,6 +11,7 @@ import type { ConstrainedDeligneLusztigExpression } from '../symbolic/Constraine
 import {
   generalLinearClassParameter,
   linearCentralizerOrder,
+  linearClassCounts,
   linearOrbitCounter,
   linearProfileData,
   linearPrimaryProfiles,
@@ -111,23 +112,6 @@ export interface NumericUnitaryClassInfo
   readonly classSize: bigint;
 }
 
-// Wall's product, Fulman–Guralnick (arXiv:0902.2238), §3.3.
-// Multiply by 1+t^d downwards, then divide by 1−q t^d upwards.
-// This gives the aggregate count without enumerating the Jordan profiles.
-export function unitaryClassCountPolynomial(n: number): LaurentPolynomial {
-  const counts = Array<LaurentPolynomial>(n + 1).fill(ZERO);
-  counts[0] = ONE;
-  for (let d = 1; d <= n; d++) {
-    for (let j = n; j >= d; j--) {
-      counts[j] = counts[j].add(counts[j - d]);
-    }
-    for (let j = d; j <= n; j++) {
-      counts[j] = counts[j].add(counts[j - d].shift(1));
-    }
-  }
-  return counts[n];
-}
-
 /** Assign formal orbit representatives and their unitary field constraints in profile order. */
 export function markUnitaryPrimary(profile: UnitaryClassProfile): UnitaryJordanParameter {
   const one = symbolicConstant(1);
@@ -193,7 +177,7 @@ export class UnitaryClassCatalog {
 
   /** Total number of conjugacy classes as a polynomial in q, computed without listing profiles. */
   get classCountPolynomial(): LaurentPolynomial {
-    return (this.#total ??= unitaryClassCountPolynomial(this.rank));
+    return (this.#total ??= linearClassCounts(this.rank, -1)[this.rank]);
   }
 
   /**

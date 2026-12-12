@@ -1,4 +1,4 @@
-import { ONE, q, LaurentPolynomial } from '../../algebra/LaurentPolynomial.js';
+import { ONE, q, ZERO, LaurentPolynomial } from '../../algebra/LaurentPolynomial.js';
 import { RationalLaurentPolynomial } from '../../algebra/RationalLaurentPolynomial.js';
 import { integerPartitions } from '../classical/characters/SymmetricCharacters.js';
 import { mobius, primaryMultiplicity } from './catalogs/PrimaryCounting.js';
@@ -103,6 +103,26 @@ export function linearOrbitNumerator(
     }
   }
   return numerator;
+}
+
+/**
+ * Class counts through dimension n for GL (sign 1) and U (sign −1).
+ * Wall's product has a factor (1−sign·t^d)/(1−q t^d) per Jordan size d.
+ * Multiply downwards and divide upwards to obtain all coefficients in
+ * one pass over the sizes, independently of the primary catalog.
+ */
+export function linearClassCounts(n: number, sign: 1 | -1): readonly LaurentPolynomial[] {
+  const counts = Array<LaurentPolynomial>(n + 1).fill(ZERO);
+  counts[0] = ONE;
+  for (let d = 1; d <= n; d++) {
+    for (let j = n; j >= d; j--) {
+      counts[j] = counts[j].sub(counts[j - d].mul(sign));
+    }
+    for (let j = d; j <= n; j++) {
+      counts[j] = counts[j].add(counts[j - d].shift(1));
+    }
+  }
+  return Object.freeze(counts);
 }
 
 /** Full order of GL_n(q), including its defining-characteristic part. */
