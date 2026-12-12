@@ -130,7 +130,13 @@ export {
   ProjectiveUnitaryClassCatalog,
   projectiveUnitaryClassTypes,
 } from './class-functions/catalogs/projective/ProjectiveUnitaryCatalog.js';
+export { ProjectiveUnitaryJordanCatalog } from './class-functions/catalogs/projective/ProjectiveUnitaryJordanCatalog.js';
 export type {
+  ProjectiveUnitaryFamily,
+  NumericProjectiveUnitaryFamily,
+  ProjectiveUnitaryJordanInfo,
+  ProjectiveUnitaryJordanRepresentative,
+  NumericProjectiveUnitaryJordanInfo,
   ProjectiveUnitaryCount,
   ProjectiveUnitaryClassProfile,
   ProjectiveUnitaryClassInfo,

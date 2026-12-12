@@ -279,18 +279,19 @@ export function projectiveRegularTotal(n: number, sign: 1 | -1 = 1): ProjectiveL
 
 /**
  * Each Jordan size has an independent polynomial factor. Scalar order r
- * replaces its variable by u^r, so the fixed count is the GL_(n/r)
- * class count. Burnside then takes the common F_q-scalar quotient.
+ * replaces its variable by u^r, so the fixed count is the GL or U
+ * class count in dimension n/r (according to sign). Burnside then takes
+ * the common rational scalar quotient of order q-sign.
  */
-export function projectiveJordanTotal(n: number): ProjectiveLinearCount {
-  const counts = linearClassCounts(n, 1);
+export function projectiveJordanTotal(n: number, sign: 1 | -1 = 1): ProjectiveLinearCount {
+  const counts = linearClassCounts(n, sign);
   return determinantCount(
-    1,
+    sign,
     divisors(n).map(
       (order): DeterminantCountTerm => ({
         order,
         polynomial: new RationalLaurentPolynomial(
-          counts[n / order].divExact(q.sub(1)).mul(jordanTotient(order, 1)),
+          counts[n / order].divExact(q.sub(sign)).mul(jordanTotient(order, 1)),
         ),
       }),
     ),

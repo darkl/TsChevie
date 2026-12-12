@@ -86,12 +86,22 @@ export function projectivePermutationWord(
   return Object.freeze(word);
 }
 
+/** Roots and ambient wF word for a connected primary-block centralizer. */
+export interface ProjectiveBlockTransport {
+  readonly roots: readonly number[];
+  readonly word: readonly number[];
+}
+
 /**
  * Frobenius cycles the d eigenvalue blocks while retaining the m vector
  * positions inside each block. Positive simple roots inside a block
  * give the connected centralizer in the same full projective lattice.
  */
-function blockTransport(primary: GeneralLinearClassType, chain: readonly number[]) {
+export function projectiveBlockTransport(
+  primary: GeneralLinearClassType,
+  chain: readonly number[],
+  sign: 1 | -1 = 1,
+): ProjectiveBlockTransport {
   const permutation: number[] = [];
   const roots: number[] = [];
   let offset = 0;
@@ -107,7 +117,14 @@ function blockTransport(primary: GeneralLinearClassType, chain: readonly number[
     }
     offset += p.degree * size;
   }
-  return { roots, word: projectivePermutationWord(chain, permutation) };
+  let word = projectivePermutationWord(chain, permutation);
+  if (sign === -1) {
+    // Remove the ambient negative reversal before applying the unitary
+    // primary cycles. Keep all m vector positions of each eigenspace together.
+    const reverse = Array.from({ length: offset }, (_, i) => offset - 1 - i);
+    word = Object.freeze([...word, ...projectivePermutationWord(chain, reverse)]);
+  }
+  return { roots, word };
 }
 
 /** Preserve the regular point constructor and its exact public family type. */
@@ -138,7 +155,7 @@ export function projectiveFamily(
   let ambient: LaurentPolynomial | undefined;
   let centralizer: LaurentPolynomial | undefined;
   let size: RationalLaurentPolynomial | undefined;
-  let transport: ReturnType<typeof blockTransport> | undefined;
+  let transport: ReturnType<typeof projectiveBlockTransport> | undefined;
   const mark = (): ProjectiveLinearParameter => (parameter ??= projectiveParameter(profile));
   const spectrum = (options: ProjectiveLinearSpecialization) => projectiveSpectrum(mark(), options);
   const point = (options: ProjectiveLinearSpecialization): SemisimpleElement =>
@@ -197,7 +214,7 @@ export function projectiveFamily(
     ): ProjectiveLinearJordanRepresentative {
       const { fieldSize, phases, eigenvaluePhases, partitions, stabilizer, semisimpleStabilizer } =
         spectrum(options);
-      const { roots, word } = (transport ??= blockTransport(primary, context.chain));
+      const { roots, word } = (transport ??= projectiveBlockTransport(primary, context.chain));
       const semisimple = primary.map((p) => ({
         degree: p.degree,
         partition: Array<number>(primaryBlockSize(p)).fill(1),
