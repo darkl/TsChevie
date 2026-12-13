@@ -185,7 +185,7 @@ series built from the Sp4 cuspidal row gives values 2 and 0 on the two rational
 regular labels. Ordinary torus Green rows cannot distinguish those labels.
 
 The public reproduction script is
-[`scripts/oracles/even-symplectic-characters.g`](../scripts/oracles/even-symplectic-characters.g),
+[`scripts/oracles/even-symplectic-characters.g`](https://github.com/darkl/TsChevie/blob/fb89221822381a285bc0e560875e1bb275e0af24/scripts/oracles/even-symplectic-characters.g),
 run against [gap3-jm at the recorded pin](https://github.com/jmichel7/gap3-jm/tree/64365f30757f5374c86511b377d7d98eb15c1e02).
 For example, with `GAP3_ROOT` pointing to that checkout:
 
