@@ -443,6 +443,13 @@ export type {
 } from './class-functions/irreducible/even-symplectic/EvenCharacterTypes.js';
 
 export {
+  symplecticWeilExpression,
+  type SymplecticWeilExpression,
+  type SymplecticWeilBranch,
+  type SymplecticWeilCharacter,
+} from './class-functions/irreducible/odd-symplectic/IndividualWeil.js';
+
+export {
   projectiveSymplecticWeilExpression,
   type ProjectiveSymplecticWeilExpression,
   type ProjectiveWeilBranch,

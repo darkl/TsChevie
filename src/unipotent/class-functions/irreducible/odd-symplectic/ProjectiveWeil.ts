@@ -48,6 +48,22 @@ export interface ProjectiveSymplecticWeilExpression
   };
 }
 
+/** Free primary factors shared by the oscillator and the induced projective row. */
+export function weilPrimaries(parameter: SymplecticJordanValueData['parameter']) {
+  const freeRank = parameter.cycles.reduce((sum, c) => sum + c.length * c.multiplicity, 0);
+  const odd = parameter.cycles.filter((c) => c.multiplicity % 2 === 1);
+  const sign = odd.reduce((prod, c) => prod * c.sign, 1);
+  const quadraticArguments = Object.freeze(
+    odd.map((c) =>
+      Object.freeze({
+        eigenvalue: c.element.expression,
+        order: q.pow(c.length).sub(c.sign),
+      }),
+    ),
+  );
+  return { freeRank, sign, quadraticArguments };
+}
+
 /**
  * The two diagonal-conjugate Weil characters average to the even-rank Wall trace.
  * On a unipotent block it is the coordinate-sign almost character E. On a free
@@ -66,17 +82,7 @@ export function projectiveSymplecticWeilExpression(
   }
   const blocks = data.parameter.selfDualBlocks ?? [];
   const rank = form.group.semisimpleRank;
-  const freeRank = data.parameter.cycles.reduce((sum, c) => sum + c.length * c.multiplicity, 0);
-  const odd = data.parameter.cycles.filter((c) => c.multiplicity % 2 === 1);
-  const sign = odd.reduce((prod, c) => prod * c.sign, 1);
-  const quadraticArguments = Object.freeze(
-    odd.map((c) =>
-      Object.freeze({
-        eigenvalue: c.element.expression,
-        order: q.pow(c.length).sub(c.sign),
-      }),
-    ),
-  );
+  const { freeRank, sign, quadraticArguments } = weilPrimaries(data.parameter);
   let multiplierSquareClass: ProjectiveSymplecticWeilExpression['multiplierSquareClass'] = 'either';
   if (projective?.kind === 'mixed') {
     multiplierSquareClass = projective.parameter.profile.multiplierSquareClass;
