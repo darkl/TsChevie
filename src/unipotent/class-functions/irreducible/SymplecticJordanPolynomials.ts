@@ -12,10 +12,7 @@ import { valueProduct } from './even-symplectic/EvenPolynomials.js';
 import { symplecticCoreValues } from './odd-symplectic/CoreValues.js';
 import { primaryUnipotentValue } from './odd-symplectic/TypeAValues.js';
 import { jordanFourierSymbol } from './odd-symplectic/JordanCharacters.js';
-import type {
-  SymplecticInvolutionBlock,
-  UnipotentCharacterValueOptions,
-} from './UnipotentCharacterValueTypes.js';
+import type { UnipotentCharacterValueOptions } from './UnipotentCharacterValueTypes.js';
 import type { SymplecticJordanValueData } from './odd-symplectic/OddTypes.js';
 
 type JordanCharacterRecord = SymplecticJordanValueData['characters'][number];
@@ -46,15 +43,9 @@ export function symplecticJordanPolynomials(
   } else {
     group = input;
   }
-  const choices: SymplecticInvolutionBlock[] = (parameter.selfDualBlocks ?? []).map((block) => {
-    if (block.unipotentClass === undefined) {
-      throw new Error('A normalized self-dual factor must retain its rational unipotent label');
-    }
-    return { rank: block.rank, unipotentLabel: block.unipotentClass.label };
-  });
-  const [plus, minus] = choices;
-  const rank = (plus?.rank ?? 0) + (minus?.rank ?? 0),
-    core = symplecticCoreValues(plus, minus, characteristic);
+  const blocks = parameter.selfDualBlocks ?? [];
+  const rank = blocks.reduce((total, block) => total + block.rank * block.element.field.degree, 0);
+  const core = symplecticCoreValues(rank, blocks, characteristic);
   const factors = parameter.cycles.map((block) => ({
     size: block.multiplicity,
     degree: block.length,

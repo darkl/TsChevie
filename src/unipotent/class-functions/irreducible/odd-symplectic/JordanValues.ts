@@ -21,8 +21,8 @@ import type {
 /**
  * Actual unipotent values on supplied split Sp, GSp and adjoint-C Jordan classes.
  * The exact spectral Levi and residual-core reconstruction is shared across
- * forms. Odd nonsquare multipliers with Frobenius-exchanged self-dual factors
- * remain explicit unsupported cases; no uniform projection substitutes for them.
+ * forms. A nonsquare multiplier uses one return-field label for a pair
+ * of geometric symplectic factors exchanged by Frobenius.
  */
 export class SymbolicSymplecticJordanValues implements SymplecticJordanValueData {
   readonly group: RootDatum;

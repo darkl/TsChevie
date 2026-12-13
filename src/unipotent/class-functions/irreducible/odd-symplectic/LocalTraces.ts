@@ -4,37 +4,23 @@ import {
   type ValuePolynomial,
 } from '../../../../algebra/RationalLaurentPolynomial.js';
 import { SquareRootLaurentPolynomial } from '../../../../algebra/SquareRootLaurentPolynomial.js';
-import type {
-  ClassicalSymbol,
-  Bipartition,
+import {
+  bipartitions,
+  type ClassicalSymbol,
 } from '../../../classical/characters/ClassicalSymbols.js';
-import { bipartitions } from '../../../classical/characters/ClassicalSymbols.js';
+import { symbolBipartition } from '../../../levi/shared/ClassicalLeviCharacters.js';
 import { signedCharacterData } from '../../../classical/characters/SignedCharacters.js';
 import { classicalSpringerData } from '../../../classical/springer/ClassicalSpringer.js';
 import { littlewoodRichardson } from '../../../levi/shared/LittlewoodRichardson.js';
 import { polynomialCombination } from '../../../green/GreenKernel.js';
 import { springerGreenBlock } from '../../../green/SpringerGreen.js';
 import type { InvolutionBlockData } from '../SymplecticInvolution.js';
-
-function rationalPolynomial(value: ValuePolynomial): RationalLaurentPolynomial {
-  if (value instanceof RationalLaurentPolynomial) {
-    return value;
-  }
-  return new RationalLaurentPolynomial(value);
-}
+import { rationalValue } from '../even-symplectic/EvenPolynomials.js';
 
 const localCache = new Map<string, readonly ValuePolynomial[]>();
 
-/** Remove each beta-set staircase in the longer-first, unordered-symbol convention. */
-function relativeCharacter(symbol: ClassicalSymbol): Bipartition {
-  const rows = symbol.rows.map((row) =>
-    row
-      .map((v, i) => v - i)
-      .reverse()
-      .filter((v) => v !== 0),
-  );
-  return [rows[0], rows[1]];
-}
+/** Indices of one geometric class and its rational component representative. */
+export type LocalComponent = Pick<InvolutionBlockData, 'geometric' | 'component'>;
 
 /**
  * Local normalized intersection-cohomology traces Z_(h,alpha) in signed-character order.
@@ -42,8 +28,11 @@ function relativeCharacter(symbol: ClassicalSymbol): Bipartition {
  * so the only conversion is this integral shift. Its sgn_CD^h twist is already
  * encoded by the existing symplectic Springer bipartition convention.
  */
-function localTraces(choice: InvolutionBlockData, h: number): readonly ValuePolynomial[] {
-  const m = choice.block.rank;
+export function localTraces(
+  m: number,
+  choice: LocalComponent,
+  h: number,
+): readonly ValuePolynomial[] {
   const t = (h * (h + 1)) / 2;
   const e = (h * (h + 1) * (2 * h + 1)) / 6;
   const key = [m, h, choice.geometric, choice.component].join(':');
@@ -102,11 +91,11 @@ export function localizedInvolutionAlmost(
     return ZERO;
   }
   const e = (h * (h + 1) * (2 * h + 1)) / 6;
-  const left = localTraces(plus, h),
-    right = localTraces(minus, h);
+  const left = localTraces(plus.block.rank, plus, h),
+    right = localTraces(minus.block.rank, minus, h);
   const alpha = bipartitions(a),
     beta = bipartitions(b);
-  const pair = relativeCharacter(symbol);
+  const pair = symbolBipartition(symbol);
   const terms: (readonly [ValuePolynomial, bigint])[] = [];
   for (const [i, x] of alpha.entries()) {
     if (left[i].isZero) {
@@ -119,8 +108,8 @@ export function localizedInvolutionAlmost(
       const multiplicity =
         littlewoodRichardson(pair[0], x[0], y[0]) * littlewoodRichardson(pair[1], x[1], y[1]);
       if (multiplicity !== 0n) {
-        const x = rationalPolynomial(left[i]),
-          y = rationalPolynomial(right[j]);
+        const x = rationalValue(left[i]),
+          y = rationalValue(right[j]);
         const value = new RationalLaurentPolynomial(
           x.numerator.mul(y.numerator).shift(e),
           x.denominator * y.denominator,

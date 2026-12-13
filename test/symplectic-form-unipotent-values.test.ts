@@ -183,31 +183,6 @@ it('retains mixed unitary partitions in the nonsquare-multiplier Levi route', ()
   }
 });
 
-it('rejects the unverified odd nonsquare return-two symplectic trace explicitly', () => {
-  const mu = a.symbolicElement('mu', { fieldDegree: 1 });
-  const parameter: a.SymplecticSemisimpleCycleParameter = {
-    kind: 'symplectic',
-    stratum: 'semisimple-cycles',
-    cycles: [],
-    multiplier: mu,
-    selfDualBlocks: [fixed(1, a.symbolicElement('rho', { fieldDegree: 2 }), '2(11)')],
-  };
-  expect(() => a.unipotentCharacterValues(a.rootdatum('csp', 4), parameter)).toThrow(
-    /Frobenius-exchanged.*self-dual/,
-  );
-  const catalog = a.projectiveSymplecticClassTypes(a.rootdatum('psp', 4), { scope: 'all' });
-  const info = catalog.classInfo({
-    primary: [],
-    selfDual: [{ root: 'exchanged', rank: 1, unipotentLabel: '2(11)' }],
-    multiplierSquareClass: 'nonsquare',
-    scalarOrder: 2,
-  });
-  expect(info.classExists(3)).toBe(true);
-  expect(() => a.unipotentCharacterValues(catalog.group, info.parameter)).toThrow(
-    /Frobenius-exchanged.*self-dual/,
-  );
-});
-
 it('keeps projective mixed labels, scalar stabilizers and class availability separate from values', () => {
   const group = a.rootdatum('psp', 4);
   const catalog = a.projectiveSymplecticClassTypes(group, { scope: 'all' });

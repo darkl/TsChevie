@@ -3,12 +3,15 @@ import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynom
 import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
 import { unipotentValues } from '../../../green/ValueTables.js';
 import { UnipotentClasses } from '../../../green/UnipotentClasses.js';
-import { unipotentCharacters } from '../../../UnipotentCharacters.js';
-import { classicalFourier } from '../../../classical/characters/ClassicalSymbols.js';
-import type { ClassicalSymbol } from '../../../classical/characters/ClassicalSymbols.js';
+import {
+  classicalFourier,
+  classicalSymbols,
+} from '../../../classical/characters/ClassicalSymbols.js';
+import { symplecticBlockClass } from '../../symbolic/symplectic/SymplecticBlockClasses.js';
+import type { SymplecticSelfDualBlock } from '../../symbolic/ConstrainedExpressionTypes.js';
+import { localizedExchangedAlmost } from './ExchangedTraces.js';
 import { polynomialCombination } from '../../../green/GreenKernel.js';
 import { involutionBlock } from '../SymplecticInvolution.js';
-import type { SymplecticInvolutionBlock } from '../UnipotentCharacterValueTypes.js';
 import { localizedInvolutionAlmost } from './LocalTraces.js';
 
 /**
@@ -17,21 +20,19 @@ import { localizedInvolutionAlmost } from './LocalTraces.js';
  * fixes all cuspidal comparison phases, including higher-defect columns.
  */
 export function symplecticCoreValues(
-  plus: SymplecticInvolutionBlock | undefined,
-  minus: SymplecticInvolutionBlock | undefined,
-  characteristic: 0 | 2 = 0,
+  rank: number,
+  blocks: readonly SymplecticSelfDualBlock[],
+  characteristic: 0 | 2,
 ): readonly ValuePolynomial[] {
-  const rank = (plus?.rank ?? 0) + (minus?.rank ?? 0);
   if (rank === 0) {
     return Object.freeze([ONE]);
   }
-  if (plus === undefined || minus === undefined) {
-    const block = plus ?? minus;
-    if (block === undefined) {
-      throw new Error('Missing nonzero residual block');
-    }
+
+  const [first, second] = blocks;
+  const exchanged = first.element.field.degree === 2;
+  if (!exchanged && second === undefined) {
     const table = unipotentValues(new UnipotentClasses(rootdatum('sp', 2 * rank), characteristic));
-    const column = table.columnNames.indexOf(block.unipotentLabel);
+    const column = table.columnNames.findIndex((label) => label === first.unipotentClass?.label);
     if (column < 0) {
       throw new RangeError('Select an exact Sp rational label in the recorded characteristic');
     }
@@ -40,17 +41,24 @@ export function symplecticCoreValues(
   if (characteristic === 2) {
     throw new RangeError('Characteristic two has a single self-dual eigenvalue');
   }
-  const left = involutionBlock(plus),
-    right = involutionBlock(minus);
-  const symbols = unipotentCharacters(rootdatum('sp', 2 * rank)).characters.map(
-    (character): ClassicalSymbol => {
-      if (character.parameter.kind !== 'symbol') {
-        throw new Error('A symplectic row requires its symbol');
+
+  const symbols = classicalSymbols(rank);
+  let almost: readonly ValuePolynomial[];
+  if (exchanged) {
+    const choice = symplecticBlockClass(first.rank, 2, 0, first.unipotentClass);
+    const [geometric, component] = choice.provider.rationalClasses[choice.column];
+    almost = symbols.map((symbol) =>
+      localizedExchangedAlmost(symbol, first.rank, { geometric, component }),
+    );
+  } else {
+    const [left, right] = blocks.map((block) => {
+      if (block.unipotentClass === undefined) {
+        throw new Error('A normalized self-dual factor must retain its rational unipotent label');
       }
-      return character.parameter.symbol;
-    },
-  );
-  const almost = symbols.map((symbol) => localizedInvolutionAlmost(symbol, left, right));
+      return involutionBlock({ rank: block.rank, unipotentLabel: block.unipotentClass.label });
+    });
+    almost = symbols.map((symbol) => localizedInvolutionAlmost(symbol, left, right));
+  }
   const scalar = classicalFourier(symbols).map((row) =>
     polynomialCombination(row.map((coefficient, i) => [almost[i], coefficient] as const)),
   );

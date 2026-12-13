@@ -215,11 +215,6 @@ export function prepareSymplecticValueClass(
     ...lift,
     selfDualBlocks,
   });
-  if (data.parameter.selfDualBlocks?.some((block) => block.element.field.degree === 2)) {
-    throw new RangeError(
-      'Frobenius-exchanged self-dual factors require a normalized nonsquare-multiplier local trace',
-    );
-  }
   if (projective?.kind === 'mixed') {
     validateProjectiveSymplecticMixedLift(projective.classInfo, data.parameter);
     projective = Object.freeze({
