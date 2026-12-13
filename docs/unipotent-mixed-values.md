@@ -1,9 +1,10 @@
 # Irreducible character values on Jordan classes
 
-`unipotentCharacterValues` evaluates actual unipotent irreducibles on a supplied
-symplectic involution section. Its coefficients are exact polynomials in q.
-The rational unipotent labels are the existing odd-characteristic Sp labels,
-including their component suffixes.
+`unipotentCharacterValues` evaluates actual unipotent irreducibles on supplied
+Jordan classes of split symplectic groups in odd characteristic. Its coefficients
+are exact polynomials in q. The rational unipotent labels are the existing Sp
+labels, including their component suffixes. The involution input below selects
+the four-symbol family; the general Jordan input selects all unipotent rows.
 
 ```ts
 import { rootdatum, unipotentCharacterValues } from 'tschevie';
@@ -62,12 +63,88 @@ give its uniform projection. Combining that projection with the incidence
 operator on symplectic lines gives the displayed fourth column, with the
 Gauss square roots cancelling between the two eigenspaces.
 
-## Coverage
+## Arbitrary odd-characteristic Jordan classes
 
-This entry point supports split Sp(2n) for n >= 2 and every odd prime power,
-including all rational unipotent parts in both nonzero ±1 eigenspaces. It
-returns the four irreducibles in this family. Other unipotent rows and the
-GSp, PSp and PGSp forms remain separate extensions.
+The `semisimple-cycles` input uses the same supplied class parameters as the
+[symplectic symbolic evaluator](symbolic-symplectic.md). Non-self-dual primary
+blocks carry a return degree, a sign, a multiplicity and a unipotent partition.
+The two possible self-dual blocks carry their exact rational Sp labels.
+Constructing the result leaves q and the eigenvalues symbolic.
+
+```ts
+import { rootdatum, symbolicConstant, symbolicElement, unipotentCharacterValues } from 'tschevie';
+
+const values = unipotentCharacterValues(rootdatum('sp', 6), {
+  kind: 'symplectic',
+  stratum: 'semisimple-cycles',
+  cycles: [
+    {
+      length: 1,
+      sign: -1,
+      multiplicity: 1,
+      element: symbolicElement('a', { fieldDegree: 2, norm: symbolicConstant(1) }),
+    },
+  ],
+  selfDualBlocks: [
+    {
+      rank: 2,
+      element: symbolicConstant(1),
+      unipotentClass: { characteristic: 0, label: '4(11)' },
+    },
+  ],
+});
+console.log(values.characters.length);
+console.log(values.scalar[8].toString());
+```
+
+```text
+12
+1
+```
+
+`scalar`, `uniform` and `almost` retain the complete catalog order. Optional
+`scope: 'four-symbols'` selects the original family. `characters` and
+`characterIndices` preserve the caller's catalog records. In rank one, Sp2 and
+SL2 retain their partition parameters and labels `11`, `2`; the internal Fourier
+calculation uses the common C1/A1 degree identification.
+
+`classConditions` describe existence of the supplied eigenvalue and rational
+unipotent data. `conditions` state the hypotheses for the character-value
+calculation. Specialize only afterward with
+`values.specialize({ fieldSize, eigenvalues })`; this checks both sets of
+conditions, including the field's characteristic.
+
+The calculation removes non-self-dual primaries through rational Levi
+restriction. The type-A unipotent tables use the actual return field q^d. If
+r is the sum of the two self-dual ranks, the remaining core has these scopes:
+
+- With at most one nonzero self-dual block, all unipotent rows work at every odd q.
+- With two nonzero blocks and r = 2, all six core rows work at every odd q.
+- With two nonzero blocks and r >= 3, the full-row comparison retains the
+  sufficient hypothesis q > 2r. This uses the residual core rank, independently
+  of the ambient rank.
+
+The original four-symbol involution input continues to work for every odd q.
+GSp, PSp and PGSp actual irreducible values remain separate extensions.
+
+### Normalization and the small-field boundary
+
+The full core uses [Waldspurger, Theorem 5.1 and Proposition 13.2](https://www.numdam.org/item/MSMF_2004_2_96__1_0.pdf)
+and the complete family Fourier matrix. Exact regressions compare the
+defect-five seed and induced block with committed Julia ICC coefficients,
+including its off-diagonal q^2 term. The defect-seven seed checks the next
+cuspidal shift without constructing every rank-twelve character. Both checks
+retain rational component characters and their signs.
+
+These ICC comparisons certify the conversion of the stored local IC traces;
+they do not establish the small-field comparison with ordinary almost
+characters. Published connected-center results of
+[Shoji](https://doi.org/10.1007/BF01190328) give a route through a regular
+embedding. Matching those normalized traces to this implementation's split
+component representatives and preferred relative-Weyl extensions remains
+unverified here. Thus general two-sign cores at q <= 2r remain outside the
+certified specialization domain. Agreement at selected fields does not remove
+that condition.
 
 ## Even-characteristic ordinary characters
 
