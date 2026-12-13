@@ -110,7 +110,7 @@ export class SymbolicUnipotentCharacterValues implements UnipotentCharacterValue
     const orbit = selfDualUnipotentOrbit(
       blocks.map((block, i) => ({
         rank: block.rank,
-        element: symbolicConstant(i === 0 ? 1 : -1),
+        element: [symbolicConstant(1), symbolicConstant(-1)][i],
         unipotentClass: { characteristic: 0, label: block.unipotentLabel },
       })),
       0,

@@ -49,7 +49,7 @@ it('keeps the adjoint lattice, input Frobenius, original labels and canonical ch
   ]);
   const opposite = a.unipotentCharacterValues(group, {
     ...parameter,
-    selfDualBlocks: parameter.selfDualBlocks?.map((block) => ({
+    selfDualBlocks: (parameter.selfDualBlocks ?? []).map((block) => ({
       ...block,
       element: negative(block.element),
     })),
@@ -238,7 +238,7 @@ it('keeps projective mixed labels, scalar stabilizers and class availability sep
     ...info.parameter,
     lift: {
       ...info.parameter.lift,
-      selfDualBlocks: info.parameter.lift.selfDualBlocks?.map((block) => ({
+      selfDualBlocks: (info.parameter.lift.selfDualBlocks ?? []).map((block) => ({
         ...block,
         unipotentClass: { characteristic: 0 as const, label: '2(11)' },
       })),
@@ -269,6 +269,37 @@ it('accepts existing regular projective marks without counting scalar lifts twic
   expect(exact(values.scalar)).toEqual(exact(cover.scalar));
   expect(values.classInfo?.profile).toEqual(info.profile);
   expect(values.projectiveParameter).toEqual(info.parameter);
+  const marked = a.unipotentCharacterValues(group, {
+    ...info.parameter,
+    cycles: info.parameter.cycles.map((cycle, i) => ({
+      ...cycle,
+      element: a.symbolicElement(`x${i + 1}`, {
+        fieldDegree: 2,
+        norm: info.parameter.multiplier,
+      }),
+    })),
+  });
+  const numeric = marked.specialize({
+    fieldSize: 3,
+    eigenvalues: {
+      mu: new a.Rational(1, 2),
+      x1: new a.Rational(1, 8),
+      x2: new a.Rational(5, 8),
+    },
+  });
+  // The central Weyl torus has values (1,St,paired,paired,wide,cusp)=(1,1,-1,-1,0,-2).
+  const expected = new Map<bigint, bigint>([
+    [1n, 1n],
+    [81n, 1n],
+    [15n, -1n],
+    [24n, 0n],
+    [6n, -2n],
+  ]);
+  expect(numeric.scalar).toEqual(
+    marked.characters.map((character) =>
+      expected.get(a.Rational.of(character.degree.evaluate(3)).toBigInt()),
+    ),
+  );
 });
 
 it('keeps characteristic-two nonprincipal values and distinct regular labels in every form', () => {
@@ -339,5 +370,32 @@ it('retains the legacy four-symbol API on the symplectic image in the other form
     expect(exact(values.scalar)).toEqual(exact(reference.scalar));
     expect(values.classOrbit.representatives.length).toBeGreaterThanOrEqual(2);
     expect(values.specialize(3).scalar).toEqual(reference.specialize(3).scalar);
+  }
+});
+
+it('keeps the characteristic-two A1 boundary in every symplectic form', () => {
+  for (const family of ['sp', 'psp', 'csp'] as const) {
+    for (const label of ['11', '2']) {
+      const values = a.unipotentCharacterValues(a.rootdatum(family, 2), {
+        kind: 'symplectic',
+        stratum: 'semisimple-cycles',
+        cycles: [],
+        selfDualBlocks: [fixed(1, a.symbolicConstant(1), label, 2)],
+      });
+      expect(values.characters).toHaveLength(2);
+      for (const [i, character] of values.characters.entries()) {
+        expect(character.parameter.kind).toBe('partition');
+        let expected = a.LaurentPolynomial.of(1);
+        if (character.degree.equals(a.q)) {
+          expected = a.LaurentPolynomial.of(0);
+          if (label === '11') {
+            expected = a.q;
+          }
+        } else {
+          expect(character.degree.equals(1)).toBe(true);
+        }
+        expect(canonicalPolynomial(values.scalar[i])).toEqual(canonicalPolynomial(expected));
+      }
+    }
   }
 });

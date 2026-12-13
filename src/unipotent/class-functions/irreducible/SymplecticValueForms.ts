@@ -39,14 +39,24 @@ export interface SymplecticValueForm {
 
 /** Resolve the existing natural-weight or adjoint-C certificate, without changing the input lattice. */
 export function symplecticValueForm(input: RootDatum | RootDatumCoset): SymplecticValueForm {
-  const group = input instanceof RootDatumCoset ? input.W : input;
-  const coset = input instanceof RootDatumCoset ? input : undefined;
+  let group: RootDatum;
+  let coset: RootDatumCoset | undefined;
+  if (input instanceof RootDatumCoset) {
+    group = input.W;
+    coset = input;
+  } else {
+    group = input;
+  }
   try {
     const frame = signedCycleFrame(group, coset, 'C');
+    let kind: 'sp' | 'gsp' = 'sp';
+    if (frame.similitude) {
+      kind = 'gsp';
+    }
     return Object.freeze({
       group,
       coset,
-      kind: frame.similitude ? 'gsp' : 'sp',
+      kind,
       similitude: frame.similitude,
     });
   } catch (error) {
@@ -117,12 +127,13 @@ function regularProjectiveLift(
   coset: RootDatumCoset,
   supplied: ProjectiveSymplecticParameter,
 ): { readonly lift: SymplecticSemisimpleCycleParameter; readonly source: ProjectiveValueSource } {
+  const candidateCycles = supplied.cycles;
   if (
     'selfDualBlocks' in supplied ||
     'unipotent' in supplied ||
     'unipotentClass' in supplied ||
-    !Array.isArray(supplied.cycles) ||
-    supplied.cycles.some((cycle) => 'multiplicity' in cycle || 'unipotentPartition' in cycle)
+    !Array.isArray(candidateCycles) ||
+    candidateCycles.some((cycle) => 'multiplicity' in cycle || 'unipotentPartition' in cycle)
   ) {
     throw new RangeError('Projective regular marks require primitive multiplicity-one cycles');
   }
@@ -248,7 +259,10 @@ export function specializeSymplecticValueClass(
     }
     return projectiveSymplecticSpectrum(projective.parameter, options).q;
   }
-  const kind = prepared.characteristic === 2 ? 'characteristic-is' : 'characteristic-not';
+  let kind: 'characteristic-is' | 'characteristic-not' = 'characteristic-not';
+  if (prepared.characteristic === 2) {
+    kind = 'characteristic-is';
+  }
   return validatedEigenvalues(
     prepared.data.elements,
     [{ kind, prime: 2 }, ...prepared.data.conditions],

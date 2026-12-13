@@ -40,7 +40,12 @@ export function symplecticJordanPolynomials(
   characteristic: 0 | 2,
   scope: UnipotentCharacterValueOptions['scope'],
 ): SymplecticJordanPolynomials {
-  const group = input instanceof RootDatumCoset ? input.W : input;
+  let group: RootDatum;
+  if (input instanceof RootDatumCoset) {
+    group = input.W;
+  } else {
+    group = input;
+  }
   const choices: SymplecticInvolutionBlock[] = (parameter.selfDualBlocks ?? []).map((block) => {
     if (block.unipotentClass === undefined) {
       throw new Error('A normalized self-dual factor must retain its rational unipotent label');

@@ -29,6 +29,10 @@ it('matches all twelve unipotent and six nonunipotent rows on the Sp6(2) mixed s
   const table = oracle.tables[1];
   const columns = [0, 1, 2, 3, 4, 5, 6, 8, 7, 9, 10];
   expect(columns.slice(5).map((i) => table.cube[i])).toEqual([1, 4, 3, 2, 10, 11]);
+  const referenceRows = table.values.map((row, index) => ({
+    index,
+    values: columns.map((c) => cyclotomic(row[c], table.conductor)),
+  }));
   const used = new Set<number>();
   for (const character of characters) {
     const actual = points.map(
@@ -39,12 +43,9 @@ it('matches all twelve unipotent and six nonunipotent rows on the Sp6(2) mixed s
           character: character.factors.map(() => 1),
         }).value,
     );
-    const matches = table.values
-      .map((row, index) => ({
-        index,
-        values: columns.map((c) => cyclotomic(row[c], table.conductor)),
-      }))
-      .filter((row) => actual.slice(0, 5).every((value, i) => value.equals(row.values[i])));
+    const matches = referenceRows.filter((row) =>
+      actual.slice(0, 5).every((value, i) => value.equals(row.values[i])),
+    );
     // Degrees and four involutions identify one ordinary row, before any mixed comparison.
     expect(matches).toHaveLength(1);
     used.add(matches[0].index);
