@@ -2583,3 +2583,113 @@ at one torus point, each with coefficient `−(q²−1)(q⁴−1)(q⁶−1)` at 
 unipotence. Canonical labels and geometric/component indices remain on the
 returned mixed record; the example also checks the nonsplit rational label and
 regular unipotence.
+
+## G₂ supplied-class literature comparisons
+
+The contribution API accepts the order-three semisimple class in split G₂
+with its embedded long-root A₂ centralizer. For characteristic p > 3, the
+unipotent partition (2,1) in that centralizer gives the following exact formulas.
+Here z denotes an order-three torus point, and θ remains unevaluated.
+
+| Field branch | Ambient word in the native paired frame | Torus order | Mixed value        |
+| ------------ | --------------------------------------- | ----------- | ------------------ |
+| q ≡ 1 mod 3  | `[0,1,0,1]`                             | q²+q+1      | (1−q)(θ(z)+θ(z⁻¹)) |
+| q ≡ −1 mod 3 | `[0,1]`                                 | q²−q+1      | (1+q)(θ(z)+θ(z⁻¹)) |
+
+The other rotation torus misses this valid mixed class in each branch.
+[Geck, Example 2.6 and Lemmas 2.5, 3.1–3.2](https://arxiv.org/pdf/2105.00722v2#page=7)
+give the torus fusion and the ambient/centralizer rational Weyl orders 6 and 3.
+Their two cosets give the distinct points z and z⁻¹, each with weight one.
+The A₂ Green value is Q\_(3)^((2,1))(q) = 1−q: use p₃ = s₍₃₎−s₍₂,₁₎+s₍₁,₁,₁₎
+and the (2,1) Hall–Littlewood coefficient t−1 in
+[Thiem–Vinroot (4.3)](https://www.math.wm.edu/~vinroot/charunitary.pdf#page=8).
+Their Theorem 4.1 gives the unitary value 1+q by replacing q with −q.
+These are literature-derived mixed fixtures, rather than quoted generic-table rows.
+
+The native simple roots are Geck's long α₁ and short α₂, indexed 0 and 1.
+The exact point with X-dual phases (0,1/3) has connected roots
+α₁ and α₁+3α₂. In the negative branch the short reflection exchanges
+these A₂ simple roots; it retains the original ambient lattice. The two
+formal theta arguments are `[1,z]` and `[1,z^-1]` in that lattice.
+
+This TypeScript example uses reference field 7 to certify the split branch.
+Its output retains the polynomial in q, so 7 is not substituted in the Green
+coefficient. The chart variable z represents the supplied order-three point;
+z³ = 1 and z ≠ 1 are part of that class choice.
+
+```ts
+import {
+  rootdatum,
+  ss,
+  Rational,
+  rationalSemisimpleClasses,
+  subspets,
+  semisimpleTorusIntersection,
+  unipotentClasses,
+  symbolicElement,
+  symbolicConstant,
+  deligneLusztigContributionExpression,
+} from 'tschevie';
+import type { SymbolicElement } from 'tschevie';
+
+const G = rootdatum('G2');
+const s = ss(G, [0, new Rational(1, 3)]);
+const splitting = rationalSemisimpleClasses(G, s, 7);
+const torus = subspets(G, [], [0, 1, 0, 1]);
+const intersection = semisimpleTorusIntersection(splitting, torus, 0);
+const classes = unipotentClasses(splitting.classes[0].connectedFrobenius, 0);
+const z = symbolicElement('z', { fieldDegree: 1 });
+const inverse: SymbolicElement = {
+  ...z,
+  expression: { kind: 'power', value: z.expression, exponent: -1 },
+};
+const charts = intersection.points.map((point) => {
+  if (point.point.equals(s)) {
+    return { point, argument: [symbolicConstant(1), z] };
+  }
+  if (!point.point.equals(s.inverse())) {
+    throw new Error('Expected one of the two order-three torus points');
+  }
+  return { point, argument: [symbolicConstant(1), inverse] };
+});
+const f = deligneLusztigContributionExpression(intersection, classes, '21', charts);
+console.log(f.terms.length, f.terms[0].coefficient.coefficients.map(String).join(', '));
+console.log(f.contributions.map((term) => term.weight.toString()).join(', '));
+```
+
+```text
+2 1, -1
+1, 1
+```
+
+The independent generic-row control uses the selected entry `X_3` on `k_{3,1}`
+of [GenericCharacterTables `G2.111`](https://github.com/oscar-system/GenericCharacterTables.jl/blob/406ba0d0bc69f8738a03e81a145b96335608d47f/data/Tables/G2/G2.111.jl),
+which records Chang–Ree's table for q ≡ 1 mod 12. The class has order-three
+semisimple part, A₂ partition (2,1) and centralizer order q³(q−1).
+`X_3` has degree (q−1)(q²−1)(q³+1), identifying the order-three torus family
+with the positive Deligne–Lusztig sign. The primitive character λ₂ of that torus
+has period M = q²+q+1 and λ₁ = −(q+2)λ₂. Align its dual generator a so that
+z = a^(M/3); the source parameter k then gives θₖ(z) = exp(2πik/3).
+For the irreducible row retain its domain: k is modulo M, excluding multiples
+of M/3, with the six ±q-power identifications. The tests compare the two
+formal terms, exact degree and class centralizer order; they cover a selected
+entry and its normalization, rather than the entire generic row.
+
+The separate [Oï Coxeter-torus check](https://masaooi.github.io/DL.pdf#page=95)
+uses the order q²−q+1 and rational Weyl order six from Table 3, together with
+his p.95 degree and transport calculation. In the native `[0,1]` lattice,
+λ₁ = −(q+1)λ₂. The inverse Coxeter word acts on its primitive coordinate by
+a ↦ a^q. Modulo q²−q+1, its six powers are 1, q, q−1, −1, −q, 1−q.
+This is a q-free transport check, kept distinct from the generic-row fixture.
+Oï's finite q=3 Xₙ numbering is separate from the Chang–Ree generic family labels.
+
+| Available workflow      | Verified scope                                                                                                                                                       |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Supplied G₂ mixed class | Reference-field rational certificate, full original X lattice, formal Green coefficients and separate θ arguments; both q residues and paired-root reversal          |
+| Literature scope        | p > 3; the long-root A₂ partition (2,1), two matched points and the valid empty intersection                                                                         |
+| G₂ family selection     | A q-free G₂ class catalog and torus-character picker remain outside the current public family APIs; the contribution adapter retains a supplied discrete certificate |
+
+The source tests repeat the same polynomial comparison at reference fields
+7,13 and 5,11. These fields certify the two matching patterns. The expected
+polynomials and character monomials come from the stated formulas, with no
+numerical character or field evaluation used as the oracle.

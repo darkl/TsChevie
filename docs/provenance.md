@@ -1110,3 +1110,29 @@ primitive character presentation, determinant twists, centralizers and
 class conditions before comparing the literal entries. No numerical field
 or character values supply the oracle; no paper scan or upstream code is
 included. The runtime provider is unchanged.
+
+### G₂ transport and mixed literature controls
+
+`test/fixtures/G2Literature.ts` separates three mathematical references.
+[Oï's course notes](https://masaooi.github.io/DL.pdf#page=95), Table 3 and §13.3,
+control the Coxeter torus, its rational Weyl order and the degree. Original
+integer-lattice calculations in the test harness prove its six formal transports.
+
+The mixed long-root A₂ fixtures follow
+[Geck, arXiv:2105.00722v2](https://arxiv.org/pdf/2105.00722v2), Example 2.6 and
+Lemmas 2.5, 3.1–3.2, combined with the classical Green identity in
+[Thiem–Vinroot (4.3) and Theorem 4.1](https://www.math.wm.edu/~vinroot/charunitary.pdf#page=8).
+These are original literature-derived checks of the two coefficients 1−q and
+1+q, not transcriptions of an exceptional-group character row. PDF hashes pin
+the reviewed public documents; no scans are included.
+
+A separate normalization check records the mathematical `X_3`/`k_{3,1}` entry,
+its degree and class centralizer order from the public
+[GenericCharacterTables `G2.111` reference](https://github.com/oscar-system/GenericCharacterTables.jl/blob/406ba0d0bc69f8738a03e81a145b96335608d47f/data/Tables/G2/G2.111.jl)
+at revision `406ba0d0bc69f8738a03e81a145b96335608d47f`. The fixture records its
+file hash, one-based row/column indices, Chang–Ree labels, q-congruence and
+character domain. The original typed verifier aligns the primitive torus
+coordinate before comparing coefficients and formal arguments. No GPL-covered
+implementation, raw generic table or full row is bundled. The
+[G₂ guide](symbolic-deligne-lusztig.md#g₂-supplied-class-literature-comparisons)
+records the scope and distinguishes these three checks. Runtime code is unchanged.

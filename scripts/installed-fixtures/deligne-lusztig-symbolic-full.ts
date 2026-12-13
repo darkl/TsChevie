@@ -43,3 +43,22 @@ for (const row of simpsonFrameSU3Rows) {
   verifySU3PublishedRow(api, row);
 }
 console.log('Installed symbolic SU3 Simpson-Frame C4, C5 and C7 comparisons passed');
+
+import { g2MixedLiteratureRows } from '../../test/fixtures/G2Literature.ts';
+import {
+  verifyG2CoxeterTransport,
+  verifyG2GenericCharacterEntry,
+  verifyG2MixedLiterature,
+} from '../../test/fixtures/verify-g2-literature.ts';
+
+verifyG2CoxeterTransport(api);
+for (const row of g2MixedLiteratureRows) {
+  for (const field of row.referenceFields) {
+    verifyG2MixedLiterature(api, row, field);
+  }
+  verifyG2MixedLiterature(api, row, row.referenceFields[0], true);
+}
+verifyG2GenericCharacterEntry(api);
+console.log(
+  'Installed G2 Coxeter transport, mixed literature formulas and X3/k_{3,1} entry passed',
+);

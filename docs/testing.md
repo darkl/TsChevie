@@ -117,6 +117,13 @@ q-polynomial coefficients, full formal theta points, determinant twists,
 centralizer orders and class inequalities. The same verifier runs in the
 installed symbolic fixture batch. Character admissibility and the distinction
 between finite PSU and adjoint PGU are recorded beside the oracle.
+G₂ checks separate [Coxeter transport, derived mixed formulas and a generic-row entry](symbolic-deligne-lusztig.md#g₂-supplied-class-literature-comparisons).
+`npx vitest run test/g2-literature-comparisons.test.ts` compares the full formal
+arguments and exact coefficients through the existing supplied-class adapter.
+It verifies long-root A₂ labels, two matched points, weight-one transports,
+the two missing rotation tori and paired-root reversal. The selected
+`X_3`/`k_{3,1}` entry also checks the degree, centralizer order and primitive
+character calibration. All checks run again in the installed symbolic batch.
 The runtime uses native ESM without a bundler or Node polyfills.
 The browser and temporary installation are released when the check finishes.
 This opt-in command leaves the hosted fast/exhaustive cadence unchanged.
