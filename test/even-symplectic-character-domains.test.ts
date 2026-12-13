@@ -110,3 +110,51 @@ it('keeps disjoint dual orbits, term budgets and unsupported forms explicit', ()
     a.symplecticCharacterExpression(a.rootdatum('csp', 4), character, identity(2)),
   ).toThrow(/isometry|similitude/);
 });
+
+it('retains exact norm and inverse-Frobenius determinant arguments for variable eigenvalues', () => {
+  const group = a.rootdatum('sp', 4);
+  const parameter: a.SymplecticSemisimpleCycleParameter = {
+    kind: 'symplectic',
+    stratum: 'semisimple-cycles',
+    cycles: [
+      { length: 2, sign: 1, multiplicity: 1, element: a.symbolicElement('a', { fieldDegree: 2 }) },
+    ],
+  };
+  const eigenvalue = { kind: 'eigenvalue', name: 'a', degree: 2 } as const;
+  const conjugate = { kind: 'frobenius', value: eigenvalue, power: 1 } as const;
+  const character = (sign: 1 | -1): a.SymplecticJordanCharacter => ({
+    factors: [{ degree: 1, sign, partition: [2], character: 'eta' }],
+  });
+  const linear = a.symplecticCharacterExpression(group, character(1), parameter);
+  // Half the four signed phases gives eta(N(a)) + eta(N(a)^-1).
+  const phases = [
+    eigenvalue,
+    conjugate,
+    { kind: 'power', value: eigenvalue, exponent: -1 },
+    { kind: 'power', value: conjugate, exponent: -1 },
+  ] as const;
+  expect(linear.terms.map((t) => t.theta.argument)).toEqual(
+    phases.map((value) => [{ kind: 'norm', value, fromDegree: 2, toDegree: 1 }]),
+  );
+  expect(linear.terms.map((t) => String(t.coefficient.coefficient(0)))).toEqual([
+    '1/2',
+    '1/2',
+    '1/2',
+    '1/2',
+  ]);
+  const unitary = a.symplecticCharacterExpression(group, character(-1), parameter);
+  expect(unitary.terms.map((t) => t.theta.argument)).toEqual([
+    [{ kind: 'product', factors: [eigenvalue, { kind: 'power', value: conjugate, exponent: -1 }] }],
+    [{ kind: 'product', factors: [conjugate, { kind: 'power', value: eigenvalue, exponent: -1 }] }],
+  ]);
+  expect(unitary.terms.map((t) => String(t.coefficient.coefficient(0)))).toEqual(['-1', '-1']);
+  const marks = { fieldSize: 4, eigenvalues: { a: new a.Rational(1, 15) }, character: [1] };
+  expect(linear.specialize(marks).value.equals(-1)).toBe(true);
+  expect(
+    unitary
+      .specialize(marks)
+      .value.equals(
+        a.CyclotomicNumber.rootOfUnity(5).add(a.CyclotomicNumber.rootOfUnity(5, -1)).neg(),
+      ),
+  ).toBe(true);
+});

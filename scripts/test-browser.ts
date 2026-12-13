@@ -28,6 +28,7 @@ async function verifyBrowser(consumer: string): Promise<void> {
     ['/browser/ClassSelection.js', 'test/browser/ClassSelection.ts'],
     ['/browser/FieldConditions.js', 'test/browser/FieldConditions.ts'],
     ['/browser/CharacterWorkflow.js', 'test/browser/CharacterWorkflow.ts'],
+    ['/browser/EvenSymplecticCharacters.js', 'test/browser/EvenSymplecticCharacters.ts'],
     [
       '/browser/ProjectiveSymplecticCharacters.js',
       'test/browser/ProjectiveSymplecticCharacters.ts',
