@@ -16,6 +16,7 @@ import { symplecticLeviModel, characterParameterKey } from '../SymplecticLeviMod
 import { valueProduct } from '../even-symplectic/EvenPolynomials.js';
 import { symplecticCoreValues } from './CoreValues.js';
 import { primaryUnipotentValue } from './TypeAValues.js';
+import { jordanFourierSymbol } from './JordanCharacters.js';
 import type {
   SymplecticInvolutionBlock,
   UnipotentCharacterValueOptions,
@@ -27,7 +28,7 @@ import type {
   SpecializedSymplecticJordanValues,
 } from './OddTypes.js';
 
-type FullSymbolCharacter = SymplecticJordanValueData['characters'][number];
+type JordanCharacterRecord = SymplecticJordanValueData['characters'][number];
 
 /**
  * Actual unipotent values on arbitrary supplied Jordan classes of split Sp in odd characteristic.
@@ -109,9 +110,12 @@ export class SymbolicSymplecticJordanValues implements SymplecticJordanValueData
       sign: block.sign,
     }));
     const levi = symplecticLeviModel(group.semisimpleRank, rank, factors);
-    const symbols = unipotentCharacters(rootdatum('sp', 2 * group.semisimpleRank)).characters.map(
-      (character): FullSymbolCharacter => {
-        if (character.parameter.kind !== 'symbol') {
+    const characters = unipotentCharacters(input).characters.map(
+      (character): JordanCharacterRecord => {
+        if (
+          character.parameter.kind !== 'symbol' &&
+          !(group.semisimpleRank === 1 && character.parameter.kind === 'partition')
+        ) {
           throw new Error('A symplectic row requires its symbol');
         }
         return Object.freeze({ ...character, parameter: character.parameter });
@@ -153,10 +157,11 @@ export class SymbolicSymplecticJordanValues implements SymplecticJordanValueData
       }
       return valueProduct(values);
     });
-    const scalar = symbols.map((_, i) =>
+    const scalar = characters.map((_, i) =>
       polynomialCombination(inputs.map((value, j) => [value, levi.scalar[j][i]] as const)),
     );
-    const fourier = classicalFourier(symbols.map((c) => c.parameter.symbol));
+    const symbols = characters.map((c) => jordanFourierSymbol(c, group.semisimpleRank));
+    const fourier = classicalFourier(symbols);
     const almost = fourier.map((row) =>
       polynomialCombination(row.map((c, i) => [scalar[i], c] as const)),
     );
@@ -164,7 +169,7 @@ export class SymbolicSymplecticJordanValues implements SymplecticJordanValueData
       polynomialCombination(
         row.map((c, i) => {
           let value: ValuePolynomial = ZERO;
-          if (symbols[i].parameter.symbol.defect === 1) {
+          if (symbols[i].defect === 1) {
             value = almost[i];
           }
           return [value, c] as const;
@@ -181,7 +186,7 @@ export class SymbolicSymplecticJordanValues implements SymplecticJordanValueData
         [[0, 1, n], []],
       ].map((rows) => JSON.stringify(rows));
       indices = keys.map((key) =>
-        symbols.findIndex((c) => JSON.stringify(c.parameter.symbol.rows) === key),
+        symbols.findIndex((symbol) => JSON.stringify(symbol.rows) === key),
       );
       if (indices.some((i) => i < 0)) {
         throw new RangeError('The four-symbol family requires rank at least two');
@@ -190,7 +195,7 @@ export class SymbolicSymplecticJordanValues implements SymplecticJordanValueData
     this.group = group;
     this.parameter = data.parameter;
     this.elements = data.elements;
-    this.characters = Object.freeze(indices.map((i) => symbols[i]));
+    this.characters = Object.freeze(indices.map((i) => characters[i]));
     this.characterIndices = Object.freeze(indices);
     this.scalar = Object.freeze(indices.map((i) => scalar[i]));
     this.uniform = Object.freeze(indices.map((i) => uniform[i]));

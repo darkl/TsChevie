@@ -11,6 +11,7 @@ import type {
 import type {
   UnipotentCharacter,
   SymbolCharacterParameter,
+  PartitionCharacterParameter,
 } from '../../../UnipotentCharacterTypes.js';
 
 /** Field and eigenvalue choices, applied only after the q-symbolic row vector is constructed. */
@@ -19,12 +20,21 @@ export type SymplecticUnipotentValueSpecialization = Pick<
   'fieldSize' | 'eigenvalues'
 >;
 
+/** Original catalog parameters, including the type-A partition at the C1/A1 boundary. */
+export type SymplecticUnipotentCharacterParameter =
+  | SymbolCharacterParameter
+  | PartitionCharacterParameter;
+
+/** An actual unipotent catalog record with its original symbol or partition metadata. */
+export type SymplecticUnipotentCharacterRecord =
+  UnipotentCharacter<SymplecticUnipotentCharacterParameter>;
+
 /** Actual unipotent values on a supplied odd-characteristic symplectic Jordan class. */
 export interface SymplecticJordanValueData {
   readonly group: RootDatum;
   readonly coset?: RootDatumCoset;
   readonly parameter: SymplecticSemisimpleCycleParameter;
-  readonly characters: readonly UnipotentCharacter<SymbolCharacterParameter>[];
+  readonly characters: readonly SymplecticUnipotentCharacterRecord[];
   readonly characterIndices: readonly number[];
   readonly scalar: readonly ValuePolynomial[];
   readonly uniform: readonly ValuePolynomial[];
