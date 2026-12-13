@@ -32,6 +32,7 @@ function symmetricCentralizer(parts: readonly number[]): bigint {
 /** Recover actual GL/U unipotents from their orthogonal torus basis, with preferred unitary signs. */
 export function evenCharacterExpansions(
   factors: readonly SymplecticCharacterFactor[],
+  maximumTerms: number,
 ): readonly EvenCharacterExpansion[] {
   let result: readonly EvenCharacterExpansion[] = [{ coefficient: new Rational(1), cycles: [] }];
   for (const [factorIndex, factor] of factors.entries()) {
@@ -60,6 +61,9 @@ export function evenCharacterExpansions(
           relativeLength: length,
         })),
       });
+    }
+    if (result.length * pieces.length > maximumTerms) {
+      throw new RangeError('Character torus expansion exceeds maximumTerms');
     }
     result = result.flatMap((before) =>
       pieces.map((piece) => ({
@@ -92,7 +96,10 @@ export function evenCharacterArguments(
           continue;
         }
         const value = point[i];
-        if (cycle.relativeLength === 1) {
+        if (
+          cycle.relativeLength === 1 ||
+          (value.expression.kind === 'constant' && value.expression.value === 1)
+        ) {
           values.push(value.expression);
         } else if (factor.sign === 1) {
           values.push(

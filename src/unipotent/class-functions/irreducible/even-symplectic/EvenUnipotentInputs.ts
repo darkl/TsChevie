@@ -109,10 +109,6 @@ export function typeATorusLevi(
     }
   }
   const roots = Array.from({ length: Math.max(0, residual - 1) }, (_, i) => i);
-  let form: 'u' | 'gl' = 'gl';
-  if (unitary) {
-    form = 'u';
-  }
   let group: RootDatum | RootDatumCoset;
   if (unitary) {
     group = rootdatum('u', size);
@@ -126,17 +122,21 @@ export function typeATorusLevi(
 
 /** Select a type-A source row by its partition tuple, in the actual rational-factor order. */
 export function typeARow(table: LusztigTable, partitions: readonly (readonly number[])[]): number {
-  const key = JSON.stringify(partitions);
+  // Central tori have one unipotent row, irrespective of their lattice splitting.
+  const nontrivial = (parts: readonly number[]): boolean => parts.reduce((a, b) => a + b, 0) > 1;
+  const key = JSON.stringify(partitions.filter(nontrivial));
   const row = table.sourceCharacters.findIndex(
     (c) =>
       c.parameter.kind === 'product' &&
       JSON.stringify(
-        c.parameter.factors.map((p) => {
-          if (p.kind !== 'partition') {
-            throw new Error('Type-A Levi factors require partition parameters');
-          }
-          return p.parts;
-        }),
+        c.parameter.factors
+          .map((p) => {
+            if (p.kind !== 'partition') {
+              throw new Error('Type-A Levi factors require partition parameters');
+            }
+            return p.parts;
+          })
+          .filter(nontrivial),
       ) === key,
   );
   if (row < 0) {

@@ -1,3 +1,4 @@
+import { checkEvenSymplecticCharacters } from './browser/EvenSymplecticCharacters.ts';
 import { checkPGSpCharacterWorkflow } from './browser/ProjectiveSymplecticCharacters.ts';
 import {
   checkClassFamilySelection,
@@ -435,5 +436,6 @@ export function runBrowserSmoke(): BrowserSmokeResult {
   checks.push(...checkDeterminantCharacterWorkflow());
   checks.push(...checkProjectiveCharacterWorkflow());
   checks.push(...checkPGSpCharacterWorkflow());
+  checks.push(...checkEvenSymplecticCharacters());
   return { checks };
 }

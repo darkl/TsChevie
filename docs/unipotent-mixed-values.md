@@ -1,4 +1,4 @@
-# Unipotent irreducible values on mixed classes
+# Irreducible character values on Jordan classes
 
 `unipotentCharacterValues` evaluates actual unipotent irreducibles on a supplied
 symplectic involution section. Its coefficients are exact polynomials in q.
@@ -68,3 +68,137 @@ This entry point supports split Sp(2n) for n >= 2 and every odd prime power,
 including all rational unipotent parts in both nonzero ±1 eigenspaces. It
 returns the four irreducibles in this family. Other unipotent rows and the
 GSp, PSp and PGSp forms remain separate extensions.
+
+## Even-characteristic ordinary characters
+
+`symplecticCharacterExpression` computes an actual ordinary irreducible on a
+supplied arbitrary Jordan class of split Sp(2n), in every even prime-power field.
+The character may belong to any Lusztig series. No field size, eigenvalue, or
+character residue is selected while constructing the expression.
+
+A dual Jordan parameter consists of a residual Sp(2r) unipotent row and factors
+GL_m(q^d) or U_m(q^d). A factor records `degree: d`, `sign: 1` or `-1`, its
+unipotent `partition` of m, and the name of its determinant character.
+These fill n = r + sum(d*m). The residual row uses the zero-based
+`unipotentCharacters(rootdatum('sp', 2*r))` catalog index.
+
+```ts
+import {
+  rootdatum,
+  symplecticCharacterExpression,
+  symbolicElement,
+  symbolicConstant,
+  Rational,
+} from 'tschevie';
+
+const expression = symplecticCharacterExpression(
+  rootdatum('sp', 4),
+  {
+    residual: { rank: 1, characterIndex: 1 }, // trivial Sp2 row
+    factors: [{ degree: 1, sign: -1, partition: [1], character: 'eta' }],
+  },
+  {
+    kind: 'symplectic',
+    stratum: 'semisimple-cycles',
+    cycles: [
+      {
+        length: 1,
+        sign: -1,
+        multiplicity: 1,
+        element: symbolicElement('a', { fieldDegree: 2, norm: symbolicConstant(1) }),
+      },
+    ],
+    selfDualBlocks: [
+      {
+        rank: 1,
+        element: symbolicConstant(1),
+        unipotentClass: { label: '2', characteristic: 2 },
+      },
+    ],
+  },
+);
+console.log(expression.degree.toString());
+console.log(expression.terms.map((term) => term.coefficient.toString()).join(', '));
+console.log(expression.characterCoordinates[0].modulus.toString());
+console.log(
+  expression.specialize({
+    fieldSize: 4,
+    eigenvalues: { a: new Rational(1, 5) },
+    character: [1],
+  }).fieldSize,
+);
+```
+
+```text
+q^3 - q^2 + q - 1
+-1, -1, -1
+q + 1
+4n
+```
+
+The three terms are -eta(1), -eta(a), and -eta(a^-1). Each coefficient is an
+exact `ValuePolynomial`; `theta.argument` contains its expression trees.
+With the Steinberg residual row (index 0), this mixed value is 1.
+
+The class parameter is shared with the
+[characteristic-two symplectic catalog](symbolic-symplectic.md). Non-self-dual
+primary blocks carry arbitrary `unipotentPartition`s. The unit eigenspace carries
+its exact characteristic-two rational unipotent label. Omitting that label
+selects identity unipotence. A catalog's `classInfo(profile).parameter` can be
+passed directly. Rational labels remain distinct even when uniform values agree.
+
+`conditions` describe class existence and characteristic two, separately from
+`terms`. `characterCoordinates` expose the determinant-character moduli q^d-1 or
+q^d+1. `characterConditions` require each dual reciprocal orbit to have length 2d,
+and equal-degree, equal-sign factors to have disjoint dual orbits.
+`specialize` checks both domains before evaluating, including when `terms` is
+empty. Character residues use a common calibrated root-of-unity convention with
+the supplied eigenvalue phases. Invalid dual parameters do not define an
+irreducible by this API. `maximumTerms` bounds partial positions and the type-A
+torus expansion.
+
+### Reduction and independent checks
+
+The normalization is epsilon*G epsilon_M R_M^G(lambda tensor rho), with M the
+full dual-centralizer Levi. Type-A unipotents are expanded in the rational torus
+basis, retaining their preferred unitary signs. For each partial torus matching,
+the leftover spectrum defines a rational Levi K of the residual symplectic
+factor. Its local coefficient is assembled from the restriction matrix
+B*(M,K), the induction matrix B\_(H,K), and the full unipotent values U_H,
+where H is the element centralizer. This retains the nonprincipal rows.
+Return fields substitute q^d; unitary determinant arguments retain alternating
+Frobenius transport.
+
+The local induction formula and unipotent restriction basis are discussed in
+[Geck, Lemma 3.5 and Proposition 3.6](https://arxiv.org/pdf/2403.02434#page=8).
+In characteristic two all semisimple centralizers in this symplectic reduction
+are connected Levi groups. No large-q cutoff is imposed. The implementation
+uses the natural odd-orthogonal/symplectic finite-point identification for its
+canonical induction model, preserving the caller's original Sp datum and
+compatible identity Frobenius.
+
+The checked-in GAP3 fixtures compare all 11 ordinary rows on all 11 classes of
+Sp4(2), 18 rows on 11 selected classes of Sp6(2), and the noninteger cyclotomic
+values of the quadratic series in Sp4(4). A single class alignment is used for
+each table; power maps fix the mixed-section labels. In Sp6(2), the degree-21
+series built from the Sp4 cuspidal row gives values 2 and 0 on the two rational
+regular labels. Ordinary torus Green rows cannot distinguish those labels.
+
+The public reproduction script is
+[`scripts/oracles/even-symplectic-characters.g`](../scripts/oracles/even-symplectic-characters.g),
+run against [gap3-jm at the recorded pin](https://github.com/jmichel7/gap3-jm/tree/64365f30757f5374c86511b377d7d98eb15c1e02).
+For example, with `GAP3_ROOT` pointing to that checkout:
+
+```sh
+"$GAP3_ROOT/bin/gap.linux" -m 256m -q -b -r -x 240 \
+  -l "$GAP3_ROOT/lib/" -h "$GAP3_ROOT/doc/" \
+  < scripts/oracles/even-symplectic-characters.g > ordinary.json
+```
+
+The output matches `test/fixtures/oracles/even-symplectic-ordinary.json` as JSON.
+Ordinary tests use that stored data without GAP3 or Julia.
+
+This entry point accepts split Sp lattices and compatible identity Frobenius
+cosets, at arbitrary rank. Similitude and projective lattices and odd
+characteristic remain separate extensions. It evaluates a supplied irreducible
+parameter and class; it does not enumerate ordinary irreducibles.

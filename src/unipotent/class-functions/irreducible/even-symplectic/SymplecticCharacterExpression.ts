@@ -170,7 +170,7 @@ export class SymplecticCharacterExpression implements SymplecticCharacterExpress
         values: (readonly [SymplecticCharacterTerm['coefficient'], Rational])[];
       }
     >();
-    for (const expansion of evenCharacterExpansions(normalized.factors)) {
+    for (const expansion of evenCharacterExpansions(normalized.factors, budget)) {
       for (const position of evenMixedPositions(
         classBlocks,
         expansion.cycles,
