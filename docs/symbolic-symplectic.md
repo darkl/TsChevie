@@ -676,3 +676,58 @@ A regression checks different product associations, negative powers and term
 orders. Source and freshly installed-package tests run without Julia or any
 numerical substitution for q or theta. Other Table 8 rows await their own
 class-coordinate alignment.
+
+## Published positive-two-cycle comparisons
+
+Breeding's [§4.3, Table 9, D2/D5](https://arxiv.org/pdf/1104.0705v2#page=23)
+gives Siegel-induced characters π ⋊ σ. The following comparisons derive
+Deligne–Lusztig values from those published entries, with the GL₂ cuspidal
+sign conversion stated explicitly. They apply in odd characteristic.
+
+In §2, printed p.3, Breeding chooses κ primitive in F\_(q⁴), then
+ϑ=κ^(q²+1) and γ=ϑ^(q+1). Here ϑ denotes the paper's generator θ,
+keeping it separate from the torus character. Set
+
+```text
+a = γ^k ϑ^i,       a^q = γ^k ϑ^(qi),       μ = γ^(2k+i) = N(a).
+```
+
+The ranges i∈{1,…,(q−1)/2}, k∈{1,…,q−1} imply a∉Fq. Thus
+a²≠μ and a^q=μ/a≠a. Table 1, printed p.9, identifies D2 as the
+semisimple spectrum (a,a^q,a,a^q); D5 has a size-two Jordan block on
+each eigenspace. The connected centralizer is U₂, with identity and
+regular unipotent selections, respectively.
+
+The positive two-cycle torus in the Siegel Levi has coordinates (z,m),
+with z∈F\_(q²)× and m∈Fq×, and character Λ(z)σ(m). In Breeding's
+diagonal frame it is (z,z^q,m/z^q,m/z). The public native word
+`[0,1,0]` uses the Weyl-conjugate frame (z,m/z^q,z^q,m/z), obtained
+by interchanging the second reciprocal pair. This leaves z and m
+unchanged, so the two formal character arguments are (a,μ) and
+(a^q,μ), in that order of coordinates.
+
+For Λ^q≠Λ, the positive-degree cuspidal GL₂ character `π_Λ` has
+`χ_π(diag(a,a^q))=−Λ(a)−Λ(a^q)`. Oï's
+[Lemma 2.14(4)](https://masaooi.github.io/DL.pdf#page=14) and
+[Exercise 8.9](https://masaooi.github.io/DL.pdf#page=56)
+identify `R_S^GL₂(Λ)=−π_Λ`. Its degree is 1−q, fixing the negative
+sign independently. [Proposition 11.14](https://masaooi.github.io/DL.pdf#page=80)
+then gives `R_T^G(Λ⊗σ)=−(π_Λ ⋊ σ)`. Applying these two negative
+signs to the printed rows gives
+
+```text
+D2: (q+1) [Λ(a)σ(μ) + Λ(a^q)σ(μ)]
+D5:         Λ(a)σ(μ) + Λ(a^q)σ(μ).
+```
+
+The multiplier character σ remains arbitrary. Its factor appears once in
+each summand; Λ(a) already contains the source's γ^k factor. These are
+two distinct torus points, with no specialization of q, a, Λ or σ.
+
+`test/fixtures/BreedingTable9.ts` stores literal coefficients for both
+the Siegel-induced and Deligne–Lusztig normalizations. The verifier
+checks the original torus lattice, prescribed norm and a²≠μ guard,
+then reduces the full typed arguments using a^q=μ/a. Separate public
+GL₂ checks pin the cuspidal sign at the identity and at an elliptic
+element. Source and installed-package tests also ensure that collapsing
+the two arguments or discarding σ changes the expected expression.

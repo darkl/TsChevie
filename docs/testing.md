@@ -118,6 +118,7 @@ character domain and Deligne–Lusztig normalization.
 | Evidence                      | Cases and source notes                                                                            | Normalization                                                                   |
 | ----------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | Published table entries       | [GSp₄, Breeding Table 8 C1/C3/C4/C5/C6](symbolic-symplectic.md#published-split-torus-comparisons) | Split-torus `R_T` is Borel induction; χ₁, χ₂ and σ remain independent.          |
+| Literature-derived formulas   | [GSp₄, Breeding Table 9 D2/D5](symbolic-symplectic.md#published-positive-two-cycle-comparisons)   | Positive two-cycle: `R_T = −(π_Λ ⋊ σ)`; the GL₂ cuspidal sign cancels.          |
 | Published table entries       | [SU₃, Simpson–Frame C4/C5/C7](symbolic-deligne-lusztig.md#published-su₃-borel-comparisons)        | Rational Borel `R_T = χ_rt` on admissible indices; inverse-q transport.         |
 | Published table entries       | [SL₃, Simpson–Frame C4/C5/C7](symbolic-deligne-lusztig.md#published-sl₃-nonsplit-comparisons)     | Nonsplit (2,1) torus: `R_T = −χ_rt` in the stated subfamily.                    |
 | Published constituent entries | [SL₃ elliptic C8](symbolic-deligne-lusztig.md#frobenius-fixed-elliptic-character)                 | Nontrivial Frobenius-fixed θ: the three constituents sum to 3 θ(hᵏ).            |
@@ -128,7 +129,7 @@ character domain and Deligne–Lusztig normalization.
 Run the focused comparisons with:
 
 ```sh
-npx vitest run test/breeding-symbolic-comparisons.test.ts test/su3-published-comparisons.test.ts test/sl3-published-comparisons.test.ts test/g2-literature-comparisons.test.ts
+npx vitest run test/breeding-symbolic-comparisons.test.ts test/breeding-siegel-comparisons.test.ts test/su3-published-comparisons.test.ts test/sl3-published-comparisons.test.ts test/g2-literature-comparisons.test.ts
 ```
 
 The same verifiers run in the installed symbolic fixture batches selected by

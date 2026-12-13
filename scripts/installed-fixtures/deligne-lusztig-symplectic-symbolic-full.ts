@@ -87,3 +87,16 @@ for (const row of breedingBorelRows) {
   verifyBreedingBorelRow(api, row);
 }
 console.log('Installed Breeding Table 8 formal GSp4 coefficients and character monomials passed');
+
+import { breedingSiegelRows } from '../../test/fixtures/BreedingTable9.ts';
+import {
+  verifyBreedingGL2Sign,
+  verifyBreedingSiegelRow,
+} from '../../test/fixtures/verify-breeding-table-nine.ts';
+verifyBreedingGL2Sign(api);
+for (const row of breedingSiegelRows) {
+  verifyBreedingSiegelRow(api, row);
+}
+console.log(
+  'Installed Breeding Table 9 D2/D5 coefficients, norm arguments and cuspidal sign passed',
+);

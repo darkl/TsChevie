@@ -1089,6 +1089,19 @@ coordinate alignment. These are mathematical reference values; no source
 code or PDF is included. Tests retain q and all three multiplicative
 characters formally and use the existing public symbolic provider unchanged.
 
+`test/fixtures/BreedingTable9.ts` derives the positive-two-cycle D2/D5
+comparisons from the same paper, §4.3, Table 9, printed p.23. It records
+the public PDF's SHA-256 and the generator and class-table locations.
+These are literature-derived Deligne–Lusztig expressions: the printed
+rows give Siegel induction, and [Oï, Lemma 2.14(4), Exercise 8.9 and
+Proposition 11.14](https://masaooi.github.io/DL.pdf) supply the cuspidal
+GL₂ character and the negative induction normalization. The
+[comparison guide](symbolic-symplectic.md#published-positive-two-cycle-comparisons)
+aligns a=γ^kϑ^i, μ=N(a) and the two native theta coordinates.
+Literal coefficient and character-monomial fixtures retain both Λ and σ;
+the original test adapter performs elementary multiplicative algebra
+without constructing its expected values through a Green provider.
+
 ### Published symbolic SU₃ comparisons
 
 `test/fixtures/SimpsonFrameSU3.ts` records the mathematical C4/C5/C7 entries
