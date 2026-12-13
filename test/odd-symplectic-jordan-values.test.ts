@@ -75,26 +75,27 @@ it('preserves the four-family involution formula as a coefficientwise regression
     expect(coefficients(complete.scalar[index])).toEqual(coefficients(old.scalar[i]));
   }
 });
-it('retains the local comparison bound when higher cuspidal columns contribute', () => {
+it('uses the all-defect comparison on the first active higher cuspidal core', () => {
   const values = a.unipotentCharacterValues(
     a.rootdatum('sp', 12),
     point([fixed(3, 1, '42(11,11)'), fixed(3, -1, '42(11,11)')]),
     { scope: 'all' },
   );
-  expect(values.conditions).toContainEqual({ kind: 'field-size-greater-than', bound: 12 });
-  expect(() => values.specialize({ fieldSize: 11, eigenvalues: {} })).toThrow(/bound|greater/);
-  expect(values.specialize({ fieldSize: 13, eigenvalues: {} }).scalar).toHaveLength(86);
+  expect(values.conditions).toEqual([{ kind: 'characteristic-not', prime: 2 }]);
+  for (const fieldSize of [3, 5, 7, 9, 11, 13]) {
+    expect(values.specialize({ fieldSize, eigenvalues: {} }).scalar).toHaveLength(86);
+  }
+  expect(() => values.specialize({ fieldSize: 4, eigenvalues: {} })).toThrow(/characteristic/);
 });
-it('reduces the field bound to the two-sign core, independently of the ambient rank', () => {
+it('peels a primary while retaining an all-q higher-defect two-sign core', () => {
   const values = a.unipotentCharacterValues(
     a.rootdatum('sp', 14),
     point([fixed(3, 1, '42(11,11)'), fixed(3, -1, '42(11,11)')], true),
     { scope: 'all' },
   );
-  expect(values.conditions).toContainEqual({ kind: 'field-size-greater-than', bound: 12 });
-  expect(values.conditions).not.toContainEqual({ kind: 'field-size-greater-than', bound: 14 });
+  expect(values.conditions).toEqual([{ kind: 'characteristic-not', prime: 2 }]);
   expect(
-    values.specialize({ fieldSize: 13, eigenvalues: { a: new a.Rational(1, 14) } }).scalar,
+    values.specialize({ fieldSize: 3, eigenvalues: { a: new a.Rational(1, 4) } }).scalar,
   ).toHaveLength(148);
 });
 

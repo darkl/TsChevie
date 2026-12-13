@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
 import { involutionBlock } from '../src/unipotent/class-functions/irreducible/SymplecticInvolution.js';
 import { localizedInvolutionAlmost } from '../src/unipotent/class-functions/irreducible/odd-symplectic/LocalTraces.js';
+import { classicalFourier } from '../src/unipotent/classical/characters/ClassicalSymbols.js';
 import { canonicalPolynomial } from './fixtures/canonical.ts';
 import { readFixture, requiredFixture } from './fixtures/FixtureIO.ts';
 import type { OracleFixtureMap } from './fixtures/OracleFixtureTypes.ts';
@@ -117,6 +118,26 @@ function symbolIndex(value: a.SymbolicSymplecticJordanValues, symbol: a.Classica
   return index;
 }
 
+/** Recompose an almost value from the public numeric ordinary rows, exactly. */
+function specializedAlmost(
+  values: a.SymbolicSymplecticJordanValues,
+  symbol: a.ClassicalSymbol,
+  fieldSize: number,
+): a.Rational {
+  const symbols = values.characters.map((character): a.ClassicalSymbol => {
+    if (character.parameter.kind !== 'symbol') {
+      throw new Error('A higher-defect check requires symbol records');
+    }
+    return character.parameter.symbol;
+  });
+  const coefficients = classicalFourier(symbols)[symbolIndex(values, symbol)];
+  const ordinary = values.specialize({ fieldSize, eigenvalues: {} }).scalar;
+  return coefficients.reduce(
+    (sum, coefficient, i) => sum.add(coefficient.mul(ordinary[i])),
+    new a.Rational(0),
+  );
+}
+
 it('normalizes the defect-five cuspidal seed from the stored Sp6 ICC block', () => {
   const symbol = a.ClassicalSymbol.fromBipartition([[], []], 5);
   expect(symbol.rank).toBe(6);
@@ -136,10 +157,32 @@ it('normalizes the defect-five cuspidal seed from the stored Sp6 ICC block', () 
       expect(canonicalPolynomial(values.almost[symbolIndex(values, symbol)])).toEqual(
         canonicalPolynomial(expected),
       );
-      expect(values.conditions).toContainEqual({ kind: 'field-size-greater-than', bound: 12 });
+      expect(values.conditions).toEqual([{ kind: 'characteristic-not', prime: 2 }]);
+      expect(String(specializedAlmost(values, symbol, 3))).toBe(String(expected.evaluate(3)));
     }
   }
 }, 60000);
+
+it('keeps the cusp stalk normalization and rational indices over coprime odd extensions', () => {
+  // Geck Prop. 3.4 uses the iterated Frobenius structure. Degrees 3 and 5
+  // both enter the large-field range and are coprime; the proof also needs
+  // the same component labels and preferred extension, not just substitution.
+  const symbol = a.ClassicalSymbol.fromBipartition([[], []], 5);
+  const uc = a.unipotentClasses(a.rootdatum('sp', 6), 0);
+  const label = rationalLabel(3, [4, 2], 0);
+  const values = a.unipotentCharacterValues(a.rootdatum('sp', 12), involution(3, label, 3, label));
+  expect(canonicalPolynomial(values.almost[symbolIndex(values, symbol)])).toEqual([[5, '1', '0']]);
+  const classes = uc.rationalClassesAt(3);
+  const names = uc.rationalClassNamesAt(3);
+  for (const degree of [1, 3, 5]) {
+    const fieldSize = 3 ** degree;
+    expect(uc.rationalClassesAt(fieldSize)).toEqual(classes);
+    expect(uc.rationalClassNamesAt(fieldSize)).toEqual(names);
+    expect(String(specializedAlmost(values, symbol, fieldSize))).toBe(
+      String(3n ** BigInt(5 * degree)),
+    );
+  }
+});
 
 it('pins both defect-five induced rows, including the off-diagonal q-squared coefficient', () => {
   const { series } = oracle(4, 1);
@@ -167,6 +210,7 @@ it('pins both defect-five induced rows, including the off-diagonal q-squared coe
         expect(canonicalPolynomial(values.almost[symbolIndex(values, symbol)])).toEqual(
           canonicalPolynomial(expected),
         );
+        expect(String(specializedAlmost(values, symbol, 3))).toBe(String(expected.evaluate(3)));
       }
     }
   }

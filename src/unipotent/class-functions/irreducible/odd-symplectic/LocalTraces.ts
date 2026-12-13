@@ -86,8 +86,8 @@ function localTraces(choice: InvolutionBlockData, h: number): readonly ValuePoly
 /**
  * Waldspurger §§5.1,13.2 specialized to the empty second symbol and ±1 eigenspaces.
  * A defect 2h+1 column has cuspidal rank h(h+1), one allocation, local seed ranks
- * t_h in both factors and scalar q^e_h. The two comparison phases cancel.
- * This is the q>2n comparison, before the full family Fourier transform.
+ * t_h in both factors and scalar q^e_h. The two quadratic local phases cancel.
+ * Frobenius power compatibility extends the normalization to every odd q.
  */
 export function localizedInvolutionAlmost(
   symbol: ClassicalSymbol,

@@ -32,8 +32,8 @@ type JordanCharacterRecord = SymplecticJordanValueData['characters'][number];
 
 /**
  * Actual unipotent values on arbitrary supplied Jordan classes of split Sp in odd characteristic.
- * Spectral Levi restriction leaves the two-sign symplectic core; its full normalized
- * Fourier reconstruction records the sufficient q>2*coreRank comparison hypothesis.
+ * Spectral Levi restriction leaves the two-sign symplectic core. Its normalized
+ * Fourier reconstruction includes every defect and has no field-size cutoff.
  */
 export class SymbolicSymplecticJordanValues implements SymplecticJordanValueData {
   readonly group: RootDatum;
@@ -140,7 +140,7 @@ export class SymbolicSymplecticJordanValues implements SymplecticJordanValueData
       if (index < 0) {
         throw new Error('Missing residual symplectic row');
       }
-      const values: ValuePolynomial[] = [core.scalar[index]];
+      const values: ValuePolynomial[] = [core[index]];
       for (const block of data.parameter.cycles) {
         const parameter = product.factors[at++];
         if (parameter.kind !== 'partition') {
@@ -204,27 +204,17 @@ export class SymbolicSymplecticJordanValues implements SymplecticJordanValueData
     const conditions: UnipotentCharacterValueCondition[] = [
       Object.freeze({ kind: 'characteristic-not', prime: 2 }),
     ];
-    if (core.bound > 0) {
-      conditions.push(Object.freeze({ kind: 'field-size-greater-than', bound: core.bound }));
-    }
     this.conditions = Object.freeze(conditions);
     Object.freeze(this);
   }
 
-  /** Validate class existence and the recorded comparison bound before evaluating every row. */
+  /** Validate the odd field and class existence before evaluating every row. */
   specialize(options: SymplecticUnipotentValueSpecialization): SpecializedSymplecticJordanValues {
     const { q } = validatedEigenvalues(
       this.elements,
       [{ kind: 'characteristic-not', prime: 2 }, ...this.classConditions],
       options,
     );
-    for (const condition of this.conditions) {
-      if (condition.kind === 'field-size-greater-than' && q <= BigInt(condition.bound)) {
-        throw new RangeError(
-          'The full character-sheaf comparison requires q greater than the recorded core bound',
-        );
-      }
-    }
     return Object.freeze({
       fieldSize: q,
       scalar: Object.freeze(this.scalar.map((value) => Rational.of(value.evaluate(q)).toBigInt())),
