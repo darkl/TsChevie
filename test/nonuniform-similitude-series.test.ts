@@ -77,7 +77,7 @@ it('matches the four labeled split SO8 rows over the (4,2) and (2) column', () =
   for (const [i, name, cubic, linear, value] of expected) {
     expect(rows[i].name).toBe(name);
     const row = a.symplecticCharacterExpression(pgsp, dual(i), prescribed());
-    expect(row.squareRestriction?.qGreaterThan).toBe(8);
+    expect(row.squareRestriction?.qGreaterThan).toBe(0);
     const terms = row.terms.filter((t) => t.qMod4 === 1);
     expect(terms).toHaveLength(1);
     const polynomial = new a.RationalLaurentPolynomial(
@@ -100,7 +100,80 @@ it('matches the four labeled split SO8 rows over the (4,2) and (2) column', () =
       other.specialize({ fieldSize: 11, eigenvalues: {} }).value.equals(opposite.evaluate(11)),
     ).toBe(true);
     expect(row.specialize({ fieldSize: 13, eigenvalues: {} }).value.equals(value)).toBe(true);
-    expect(() => row.specialize({ fieldSize: 7, eigenvalues: {} })).toThrow(/q > 8/);
+    expect(
+      row.specialize({ fieldSize: 5, eigenvalues: {} }).value.equals(polynomial.evaluate(5)),
+    ).toBe(true);
+    expect(
+      other.specialize({ fieldSize: 7, eigenvalues: {} }).value.equals(opposite.evaluate(7)),
+    ).toBe(true);
+  }
+});
+
+// CTblLib 1.3.11, S8(3). These are sums of ordinary constituents on
+// PSp8(3), the square subgroup of PGSp8(3). Columns 169–176 have order
+// 18, centralizer 2916 and ninth power 2 (the 6+2 involution). Squaring
+// joins the two size-two chains. The anisotropic plane has |O₂⁻|=8
+// versus |O₂⁺|=4 for the split plane, identifying the two rational cuts.
+it('matches ordinary constituent sums on both rational cuts in PSp8(3)', () => {
+  // SO index, constituent degree, columns 169–172 and 173–176.
+  const cases = [
+    [13, 115128, 15, -12], // rows 32 + 33
+    [9, 387450, -12, 15], // rows 53 + 54
+    [4, 719550, -15, 12], // rows 68 + 69
+    [5, 991872, 12, -15], // rows 82 + 83
+  ] as const;
+  for (const [index, degree, anisotropic, split] of cases) {
+    for (const [small, expected] of [
+      ['2(11)', anisotropic],
+      ['2(2)', split],
+    ] as const) {
+      const row = a.symplecticCharacterExpression(
+        pgsp,
+        dual(index),
+        prescribed('42(11,11)', small),
+      );
+      expect(row.degree.evaluate(3).equals(2 * degree)).toBe(true);
+      expect(row.specialize({ fieldSize: 3, eigenvalues: {} }).value.equals(expected)).toBe(true);
+    }
+  }
+});
+
+// Six singles, defect six. Removing the unique 5-cohook of ^2D9 gives
+// D4 with cohook sign −1 and type-D correction −1 (Lübeck–Malle,
+// Thm 3.2). The negative cycle reverses the relative split-rank sign.
+// Its quadratic character on the element remains a separate phase.
+it('retains the cuspidal label and a quadratic torus phase on the nonsplit D9 series', () => {
+  const x = a.symbolicElement('x', { fieldDegree: 10, norm: plus, normToDegree: 5 });
+  const group = a.rootdatum('csp', 18);
+  const index = 185;
+  expect(a.unipotentCharacters(a.rootdatum('so-', 18)).characters[index].name).toBe('^2D9');
+  const row = a.symplecticCharacterExpression(
+    group,
+    { characteristic: 0, factors: [], orthogonal: { rank: 9, sign: -1, characterIndex: index } },
+    {
+      ...prescribed(),
+      cycles: [{ length: 5, sign: -1, multiplicity: 1, element: x }],
+    },
+  );
+  expect(row.terms.map((term) => term.qMod4)).toEqual([1, 3]);
+  for (const [i, linear] of [1, -1].entries()) {
+    const term = row.terms[i];
+    const expected = new a.RationalLaurentPolynomial(a.q.mul(linear).sub(a.q.pow(3)), 2);
+    expect(expected.equals(term.coefficient)).toBe(true);
+    expect(term.orthogonalPhase).toEqual([
+      {
+        argument: x.expression,
+        exponent: new a.RationalLaurentPolynomial(a.q.pow(5).add(1), 2),
+      },
+    ]);
+  }
+  // A generator and its square both have full reciprocal orbit.
+  for (const [k, expected] of [
+    [1, 15],
+    [2, -15],
+  ] as const) {
+    const marks = { fieldSize: 3, eigenvalues: { x: new a.Rational(k, 244) } };
+    expect(row.specialize(marks).value.equals(expected)).toBe(true);
   }
 });
 
@@ -183,19 +256,21 @@ it('matches the two rational SO8 torus columns and removes the unmarked square r
         expect(correction.equals(t.orthogonalPhase![2].exponent)).toBe(true);
       }
       if (sign === 1) {
-        // x is primitive in F27, and μ is nonsquare. A square at q=5 is
-        // a valid class too, but outside the ordered Fourier range.
+        // The q=3 multiplier is nonsquare. At q=5 the multiplier is 1
+        // and both primary coordinates have quadratic sign −1.
         const marks = {
           fieldSize: 3,
           eigenvalues: { mu: new a.Rational(1, 2), s: 0, x: new a.Rational(1, 26) },
         };
         expect(row.specialize(marks).value.equals(0)).toBe(true);
-        expect(() =>
-          row.specialize({
-            fieldSize: 5,
-            eigenvalues: { mu: 0, s: new a.Rational(1, 4), x: new a.Rational(1, 124) },
-          }),
-        ).toThrow(/q > 8/);
+        expect(
+          row
+            .specialize({
+              fieldSize: 5,
+              eigenvalues: { mu: 0, s: new a.Rational(1, 4), x: new a.Rational(1, 124) },
+            })
+            .value.equals(weight),
+        ).toBe(true);
         // At q=13 normalize by c with exponent 1/12. Both normalized
         // primary coordinates are primitive, hence the quadratic product is +1.
         const at13 = {
@@ -265,7 +340,7 @@ it('adds the two actual Sp10 constituents, retaining the outer determinant and s
       multiplier: mu,
       selfDualBlocks,
     });
-    expect(row.squareRestriction?.qGreaterThan).toBe(8);
+    expect(row.squareRestriction?.qGreaterThan).toBe(0);
     expect(row.terms.every((t) => t.theta.argument[1].kind === 'eigenvalue')).toBe(true);
     expect(row.specialize(marks).value.equals(sum)).toBe(true);
     expect(() => row.specialize({ ...marks, character: [1, -1] })).toThrow(/scalar/);
@@ -285,7 +360,10 @@ it('checks the full symbolic identity degree with a positive A1 factor and a lar
     { characteristic: 0, factors: [], orthogonal: { rank: 5, sign: -1, characterIndex: 2 } },
   ] as const) {
     const row = a.symplecticCharacterExpression(g, character, identity);
-    expect(row.squareRestriction?.qGreaterThan).toBe(10);
+    expect(row.squareRestriction?.qGreaterThan).toBe(0);
+    expect(
+      row.specialize({ fieldSize: 3, eigenvalues: {} }).value.equals(row.degree.evaluate(3)),
+    ).toBe(true);
     expect(row.terms.map((t) => t.qMod4)).toEqual([1, 3]);
     for (const term of row.terms) {
       expect(term.coefficient).toEqual(row.degree);

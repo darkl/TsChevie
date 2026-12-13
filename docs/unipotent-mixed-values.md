@@ -490,16 +490,25 @@ the input fixes the coset or admits either one.
 - For a square multiplier, the formula uses the sum of the two
   [ordered Sp rows](#individual-sp-and-psp-rows) times the central character.
   Use terms with `qMod4` equal to the field residue, including their
-  `orthogonalPhase` powers. The same comparison caveat below applies.
-  `squareRestriction.qGreaterThan` is twice the sum of the residual and
-  orthogonal ranks. The GL and unitary factors sit outside this bound.
+  `orthogonalPhase` powers. The sum works for every odd q, so
+  `squareRestriction.qGreaterThan` is zero.
+
+The [Jordan torus multiplicities](https://arxiv.org/pdf/2005.03916#page=8)
+identify the GSp row. [Prime-degree base change](https://arxiv.org/pdf/2609.22331#page=2)
+and the [Glauberman congruence](https://arxiv.org/pdf/2612.10910#page=3)
+carry its ordinary trace from sufficiently large extensions back to the
+original field. This comparison applies to the sum. The individual Sp
+constituents below retain their own field bound.
 
 For example, on PGSp₈ take split orthogonal index 13 (`D4`), no free
 factors, and the +1 and −1 blocks labeled `42(11,11)` and `2(11)`.
-For q > 8 with q ≡ 1 modulo four the value is (q³−q)/2.
+For q ≡ 1 modulo four the value is (q³−q)/2.
 The regression derived from
 [Waldspurger, §13.6](https://www.numdam.org/item/MSMF_2004_2_96__1_0/)
 checks all four split labels, both field residues and the rational marks.
+At q = 3, rows 32 and 33 of the [GAP S8(3) table](https://www.math.rwth-aachen.de/homes/sam/ctbllib/ctbltoc/data/S8%283%29.html)
+sum to 15 on columns 169–172 and −12 on columns 173–176. These are the
+two choices of the relative rational sign on the square subgroup PSp₈(3).
 
 ### Individual Sp and PSp rows
 

@@ -112,10 +112,6 @@ export function specializeEvenCharacter(
     if (!moduloOne(mu.mul((q - 1n) / 2n)).equals(0)) {
       return Object.freeze({ fieldSize: q, value, terms: Object.freeze([]) });
     }
-    const { qGreaterThan } = data.squareRestriction;
-    if (q <= BigInt(qGreaterThan)) {
-      throw new RangeError('The square-multiplier involution series requires q > ' + qGreaterThan);
-    }
     terms = terms.filter((term) => term.qMod4 === Number(q % 4n));
   }
   const evaluated = terms.map((term) => {

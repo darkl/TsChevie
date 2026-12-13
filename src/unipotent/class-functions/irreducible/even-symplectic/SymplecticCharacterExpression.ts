@@ -320,8 +320,8 @@ export class SymplecticCharacterExpression implements SymplecticCharacterExpress
 /**
  * Compute actual irreducible values for an arbitrary supplied Jordan class of Sp_(2n), GSp or PGSp.
  * Free parameters select determinant and multiplier characters. An orthogonal row adds fixed character powers.
- * Nonuniform orthogonal factors vanish off the square coset and use the ordered
- * Sp pair for q greater than twice the involution core rank on the square coset.
+ * For every odd q, nonuniform orthogonal factors vanish off the square
+ * coset and use the sum of the two ordered Sp rows on the square coset.
  * Use characteristic 0 for odd fields. PGSp additionally requires scalar-trivial pullback.
  * @throws RangeError for unsupported lattices, invalid Jordan data or exceeded term budgets.
  */

@@ -109,7 +109,7 @@ export interface SpecializedSymplecticCharacterExpression {
 export interface SymplecticSquareRestriction {
   /** The supplied class may leave the multiplier square class open. */
   readonly multiplierSquareClass: SymplecticMultiplierBranch;
-  /** Exclusive lower bound for the square-multiplier Fourier calculation. */
+  /** Exclusive lower bound. Zero means no extra field-size condition beyond oddness. */
   readonly qGreaterThan: number;
 }
 

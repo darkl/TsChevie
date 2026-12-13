@@ -94,7 +94,10 @@ export function nonuniformSimilitude(
   const residual = character.residual ?? { rank: 0, characterIndex: 0 };
   const squareRestriction = Object.freeze({
     multiplierSquareClass: multiplierBranch(prepared),
-    qGreaterThan: 2 * (negative.rank + residual.rank),
+    // In GSp, Jordan torus multiplicities distinguish the unordered label.
+    // Prime-degree Glauberman descent preserves this row and its scalar
+    // phase. The two ordered Sp constituents need not be distinguished.
+    qGreaterThan: 0,
   });
   if (squareRestriction.multiplierSquareClass === 'nonsquare') {
     return { squareRestriction, terms: Object.freeze([]) };
