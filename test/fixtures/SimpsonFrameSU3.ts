@@ -7,11 +7,16 @@
  */
 export const simpsonFrameSU3Reference = Object.freeze({
   source: 'https://doi.org/10.4153/CJM-1973-049-7',
+  sourcePDF:
+    'https://www.cambridge.org/core/services/aop-cambridge-core/content/view/S0008414X00050513',
+  sourcePDFSHA256: 'cc542e0cf9a4bb497905dad9a9d38315c892ed9ebcb939c500eaa97707cbdad1',
   classTable: 'Table 1a, p.487',
   characterTable: 'Table 1b, p.488, chi_rt^(v) column',
   generatorDefinitions: 'section 7, p.493',
   inductionSource: 'https://www.math.rwth-aachen.de/~Gabriele.Nebe/papers/ODSL3SU3.pdf#page=7',
-  inductionProposition: '4.6(b)',
+  inductionProposition: '4.6(a)-(b), with equations (3)-(4)',
+  inductionPDFSHA256: '7295d42c6a66d7744a769243ffcd50ebb5137173f7add4e47f3fc5666d22b762',
+  originalGroupNotation: 'SU(3,q^2), with fixed-field size q',
   group: 'SU3(q)',
   delta: -1,
   hoyerNebeTorusGenerator: 'tau',

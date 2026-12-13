@@ -235,6 +235,23 @@ export function verifySU3PublishedRow(api: SU3PublishedAPI, oracle: SU3Published
       );
     }
   }
+  // The distinct-primary guards give a^3!=1 on C4/C5 and a^(q+1)!=1 on C7.
+  // This is an eigenvalue condition, separate from profile availability at any field size.
+  const exclusions = formula.conditions.filter((condition) => condition.kind === 'not-equal');
+  assert.equal(exclusions.length, 1);
+  const exclusion = exclusions[0];
+  assert(exclusion.kind === 'not-equal');
+  let expectedPower = new api.LaurentPolynomial([3]);
+  if (oracle.row === 'C7') {
+    expectedPower = api.q.add(1);
+  }
+  assert(
+    reduceSU3Power(
+      api,
+      power(api, exclusion.left, alignment).sub(power(api, exclusion.right, alignment)),
+      oracle.eigenvalueOrder,
+    ).equals(expectedPower),
+  );
   const actual = canonicalSU3PublishedTerms(api, formula.terms, alignment, oracle.eigenvalueOrder);
   const expected = [...oracle.terms].sort((a, b) =>
     compareKeys(pointKey(a.arguments), pointKey(b.arguments)),

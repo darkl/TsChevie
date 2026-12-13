@@ -35,3 +35,11 @@ verifyExistingZeroValue(api);
 console.log(
   'Installed symbolic congruences, characteristic branches and zero-value distinctions passed',
 );
+
+import { simpsonFrameSU3Rows } from '../../test/fixtures/SimpsonFrameSU3.ts';
+import { verifySU3PublishedRow } from '../../test/fixtures/verify-su3-published.ts';
+
+for (const row of simpsonFrameSU3Rows) {
+  verifySU3PublishedRow(api, row);
+}
+console.log('Installed symbolic SU3 Simpson-Frame C4, C5 and C7 comparisons passed');

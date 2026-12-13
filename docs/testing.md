@@ -109,6 +109,14 @@ Published GSp₄ comparisons replay [Breeding Table 8](symbolic-symplectic.md#pu
 rows C1, C3, C4, C5 and C6 against formal χ₁, χ₂ and σ monomials. Expected q
 coefficients are literal exact fixture data; the verifier uses argument trees,
 not evaluated theta values. It runs against both source and installed APIs.
+Published SU₃ comparisons replay
+[Simpson–Frame C4/C5/C7](symbolic-deligne-lusztig.md#published-su₃-borel-comparisons)
+in the rational Borel torus, with the Hoyer–Nebe generator alignment.
+`npx vitest run test/su3-published-comparisons.test.ts` checks the exact
+q-polynomial coefficients, full formal theta points, determinant twists,
+centralizer orders and class inequalities. The same verifier runs in the
+installed symbolic fixture batch. Character admissibility and the distinction
+between finite PSU and adjoint PGU are recorded beside the oracle.
 The runtime uses native ESM without a bundler or Node polyfills.
 The browser and temporary installation are released when the check finishes.
 This opt-in command leaves the hosted fast/exhaustive cadence unchanged.

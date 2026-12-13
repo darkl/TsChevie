@@ -1088,3 +1088,25 @@ the torus in equation (1) determine the independently documented class and
 coordinate alignment. These are mathematical reference values; no source
 code or PDF is included. Tests retain q and all three multiplicative
 characters formally and use the existing public symbolic provider unchanged.
+
+### Published symbolic SU₃ comparisons
+
+`test/fixtures/SimpsonFrameSU3.ts` records the mathematical C4/C5/C7 entries
+from W. A. Simpson and J. S. Frame, _The Character Tables for SL(3,q),
+SU(3,q²), PSL(3,q), PSU(3,q²)_, Canadian Journal of Mathematics 25 (1973),
+486–494, [DOI 10.4153/CJM-1973-049-7](https://doi.org/10.4153/CJM-1973-049-7).
+Class representatives and centralizers are in Table 1a, printed p.487;
+χ_rt^(v) values are in Table 1b, p.488, with δ = −1. Section 7, p.493,
+identifies the primitive generators. Hoyer–Nebe's
+[equations (3)–(4) and Proposition 4.6](https://www.math.rwth-aachen.de/~Gabriele.Nebe/papers/ODSL3SU3.pdf#page=7)
+calibrate the rational Borel torus and the real character subfamily, retaining
+the genericity qualification explained in the
+[SU₃ comparison guide](symbolic-deligne-lusztig.md#published-su₃-borel-comparisons).
+
+The fixture records SHA-256 hashes of both source PDFs. The original MIT
+test adapter normalizes exact q coefficients and full formal torus arguments
+from typed expression trees, using the original SU lattice. It checks the
+primitive character presentation, determinant twists, centralizers and
+class conditions before comparing the literal entries. No numerical field
+or character values supply the oracle; no paper scan or upstream code is
+included. The runtime provider is unchanged.

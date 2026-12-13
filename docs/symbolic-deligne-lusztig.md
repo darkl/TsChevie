@@ -1289,6 +1289,103 @@ Each cyclic factor of the extending U torus has order (q+1)|D|. Its
 D-th powers therefore have order q+1, which gives determinant surjectivity
 onto the norm-one scalars for the shared label argument.
 
+### Published SU₃ Borel comparisons
+
+For `rootdatum('su', 3)`, the empty Weyl word gives the rational Borel torus
+
+```text
+t(a) = diag(a, a^(q−1), a^(−q)),   a ∈ F_(q²)×.
+```
+
+Its character αᵛ has period q²−1. The relative Weyl action sends a to a^(−q)
+and v to −qv. [Hoyer–Nebe, equations (3)–(4) and Proposition 4.6](https://www.math.rwth-aachen.de/~Gabriele.Nebe/papers/ODSL3SU3.pdf#page=7)
+identify this Borel induction with the generic character family used in
+[Simpson–Frame, Table 1b](https://doi.org/10.4153/CJM-1973-049-7).
+The following comparisons retain q and the torus character formally.
+
+Simpson–Frame write SU(3,q²) for the group here denoted SU₃(q): q is the
+fixed-field size. Set their δ = −1, r = q+1 and s = q−1. Hoyer–Nebe's τ is
+Simpson–Frame's σ, a primitive element of F\_(q²)×. With α(σ) = η, their
+norm-one generators are ρ = σˢ and ε = ηˢ. Simpson–Frame's own τ has order
+q²−q+1 and plays no role in this Borel chart.
+
+Table 1a (printed p.487) supplies the classes; Table 1b (p.488), column χ_rt^(v),
+supplies these character values. Section 7 (p.493) fixes the generators.
+
+| Class | Semisimple eigenvalues     | Repeated-block unipotence | Eigenvalue condition | Borel-torus formula           |
+| ----- | -------------------------- | ------------------------- | -------------------- | ----------------------------- |
+| C4ᵏ   | (a,a,a⁻²), a = ρᵏ          | Identity in U₂            | a³ ≠ 1               | (q+1) θᵥ(t(a)) = (q+1) ε^(kv) |
+| C5ᵏ   | (a,a,a⁻²), a = ρᵏ          | Regular in U₂             | a³ ≠ 1               | θᵥ(t(a)) = ε^(kv)             |
+| C7ᵏ   | (a,a^(q−1),a^(−q)), a = σᵏ | Identity in the torus     | a^(q+1) ≠ 1          | θᵥ(t(a)) + θᵥ(t(a^(−q)))      |
+
+The corresponding SU centralizer orders are q(q+1)²(q−1), q(q+1) and q²−1.
+C7 calibrates the full q²−1 generator and the inverse-q transport, beyond
+the norm-one subgroup sampled by C4 and C5.
+
+This TypeScript example constructs the repeated-eigenvalue pair before
+selecting q, eigenvalues or a character:
+
+```ts
+import { rootdatum, specialUnitaryClassTypes } from 'tschevie';
+
+const catalog = specialUnitaryClassTypes(rootdatum('su', 3), { scope: 'all' });
+for (const partition of [[1, 1], [2]]) {
+  const f = catalog.expression([], {
+    primary: [
+      { degree: 1, partition: [1] },
+      { degree: 1, partition },
+    ],
+  });
+  console.log(f.terms[0].coefficient.coefficients.map(String).join(', '));
+  console.log(
+    f.terms[0].theta.argument
+      .map((argument) => {
+        if (argument.kind !== 'eigenvalue') {
+          throw new Error('Expected the two marked primary eigenvalues');
+        }
+        return argument.name;
+      })
+      .join(', '),
+  );
+}
+```
+
+```text
+1, 1
+x2, x1
+1
+x2, x1
+```
+
+These are ascending q coefficients, with valuation zero. The determinant
+equation is x₁x₂² = 1; align x₂ = a and x₁ = a⁻² to obtain C4 and C5.
+The typed inequality x₂ ≠ x₁ becomes a³ ≠ 1. `classExists(q)` concerns
+profile availability, while these eigenvalue conditions select a class
+within the profile.
+
+The two displayed theta coordinates use the first and second natural weights
+λ₁, λ₂ in the original SU lattice. Their presentation has relation rows
+(q−1,q) and (0,−q−1). Their sum gives λ₂ = (q−1)λ₁, and the combination
+(q+1)row₁ + q row₂ gives (q²−1)λ₁ = 0. Thus λ₁ is a full cyclic generator;
+the extending character exponents (v,0) realize αᵛ. Adding a multiple of
+the determinant-twist vector (1−q,1) preserves every theta argument.
+
+For the irreducible identification with χ_rt^(v), retain Simpson–Frame's
+admissibility q−1 ∤ v, with v modulo q²−1 and v ∼ −qv. Hoyer–Nebe
+Proposition 4.6(b) selects the real subfamily v = (q+1)u. Its printed
+range 1 ≤ u < q+1 includes Weyl-fixed parameters, so apply the admissibility
+condition as well: for instance u = q−1 gives v = q²−1 and the reducible
+trivial Borel induction 1+St from Proposition 4.6(a). For admissible members,
+C4/C5's norm-one relation forces αᵛ(a) = 1 algebraically. The tests first
+retain the full generic θᵥ, then check this reduction separately.
+
+All these comparisons use SU₃ itself. If d = gcd(3,q+1), αᵛ is central-trivial
+exactly when d divides v; those characters descend to the finite group
+PSU₃(q) = SU₃(q)/Z(SU₃(q)). The rational points of the adjoint algebraic
+datum `rootdatum('psu', 3)` give PGU₃(q), which also contains the diagonal
+outer cosets when d > 1. These tables retain the original SU lattice and
+its class labels.
+
 ## Regular even orthogonal class families
 
 For odd q, `evenOrthogonalClassTypes(G)` takes the vector datum
