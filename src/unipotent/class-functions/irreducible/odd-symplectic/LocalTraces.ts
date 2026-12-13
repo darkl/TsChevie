@@ -1,3 +1,8 @@
+import type { RelativeSignedCycle } from '../../symbolic/signed-cycles/SignedBlockMatching.js';
+import {
+  rationalSignedLeviSchurProduct,
+  bipartitionKey,
+} from '../../../levi/shared/SignedSchur.js';
 import { ZERO } from '../../../../algebra/LaurentPolynomial.js';
 import {
   RationalLaurentPolynomial,
@@ -72,6 +77,42 @@ export function localTraces(
   return values;
 }
 
+export function remainingRank(full: number, cycles: readonly RelativeSignedCycle[]): number {
+  return full - cycles.reduce((sum, c) => sum + c.length, 0);
+}
+
+/**
+ * Induce a local trace together with the assigned torus cycles. The signed
+ * power sums act in the relative Weyl group of the SAME Springer block.
+ * The preferred extension contributes the coordinate sign to power h on
+ * the added cycles, even when the return field is quadratic.
+ */
+export function inducedLocalTraces(
+  full: number,
+  choice: LocalComponent,
+  h: number,
+  cycles: readonly RelativeSignedCycle[],
+): readonly ValuePolynomial[] {
+  const traces = localTraces(full, choice, h);
+  if (cycles.length === 0) {
+    return traces;
+  }
+  const relative = full - (h * (h + 1)) / 2;
+  const keys = bipartitions(relative).map(bipartitionKey);
+  const factors = cycles.map((c) => ({
+    parts: [1],
+    extensionDegree: c.length,
+    negative: c.sign === -1,
+  }));
+  const phase = cycles.reduce((prod, c) => prod * BigInt(c.sign) ** BigInt(h), 1n);
+  return bipartitions(remainingRank(relative, cycles)).map((pair) => {
+    const expanded = rationalSignedLeviSchurProduct(pair, factors);
+    return polynomialCombination(
+      keys.map((key, j) => [traces[j], phase * (expanded.get(key) ?? 0n)] as const),
+    );
+  });
+}
+
 /**
  * Waldspurger §§5.1,13.2 specialized to the empty second symbol and ±1 eigenspaces.
  * A defect 2h+1 column has cuspidal rank h(h+1), one allocation, local seed ranks
@@ -82,17 +123,19 @@ export function localizedInvolutionAlmost(
   symbol: ClassicalSymbol,
   plus: InvolutionBlockData,
   minus: InvolutionBlockData,
+  plusCycles: readonly RelativeSignedCycle[] = [],
+  minusCycles: readonly RelativeSignedCycle[] = [],
 ): ValuePolynomial {
   const h = (symbol.defect - 1) / 2;
   const t = (h * (h + 1)) / 2;
-  const a = plus.block.rank - t;
-  const b = minus.block.rank - t;
+  const a = remainingRank(plus.block.rank, plusCycles) - t;
+  const b = remainingRank(minus.block.rank, minusCycles) - t;
   if (a < 0 || b < 0) {
     return ZERO;
   }
   const e = (h * (h + 1) * (2 * h + 1)) / 6;
-  const left = localTraces(plus.block.rank, plus, h),
-    right = localTraces(minus.block.rank, minus, h);
+  const left = inducedLocalTraces(plus.block.rank, plus, h, plusCycles),
+    right = inducedLocalTraces(minus.block.rank, minus, h, minusCycles);
   const alpha = bipartitions(a),
     beta = bipartitions(b);
   const pair = symbolBipartition(symbol);

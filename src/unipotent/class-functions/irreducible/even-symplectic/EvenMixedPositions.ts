@@ -1,3 +1,5 @@
+import { symplecticCoreValues } from '../odd-symplectic/CoreValues.js';
+import type { SymplecticSelfDualBlock } from '../../symbolic/ConstrainedExpressionTypes.js';
 import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
 import type { UnipotentCharacterParameter } from '../../../UnipotentCharacterTypes.js';
@@ -31,8 +33,8 @@ export type EvenClassBlock =
   | {
       readonly kind: 'symplectic';
       readonly size: number;
-      readonly degree: 1;
-      readonly label: string;
+      readonly degree: number;
+      readonly source: SymplecticSelfDualBlock;
       readonly matching: SignedMatchingBlock;
     };
 
@@ -46,7 +48,7 @@ export interface EvenMixedPosition {
   readonly coefficient: ValuePolynomial;
 }
 
-/** Preserve primary partitions and the rational unit-eigenspace label alongside the matcher. */
+/** Preserve primary partitions and the rational self-dual labels alongside the matcher. */
 export function evenClassBlocks(data: SymplecticSemisimpleClassData): readonly EvenClassBlock[] {
   const result: EvenClassBlock[] = data.parameter.cycles.map((cycle, i) => ({
     kind: 'linear',
@@ -57,20 +59,14 @@ export function evenClassBlocks(data: SymplecticSemisimpleClassData): readonly E
     matching: data.matching[i],
   }));
   for (const [i, block] of (data.parameter.selfDualBlocks ?? []).entries()) {
-    if (
-      block.unipotentClass?.characteristic !== 2 ||
-      block.element.expression.kind !== 'constant' ||
-      block.element.expression.value !== 1
-    ) {
-      throw new RangeError(
-        'Even Sp uses one unit-eigenvalue block with a characteristic-two rational label',
-      );
+    if (!block.unipotentClass) {
+      throw new Error('A normalized symplectic block must have a rational label');
     }
     result.push({
       kind: 'symplectic',
       size: block.rank,
-      degree: 1,
-      label: block.unipotentClass.label,
+      degree: block.element.field.degree,
+      source: block,
       matching: data.matching[data.parameter.cycles.length + i],
     });
   }
@@ -85,10 +81,23 @@ function positionValue(
   remaining: readonly number[],
   cycles: readonly (readonly RelativeSignedCycle[])[],
 ): ValuePolynomial {
-  const fixed = blocks.findIndex((block) => block.kind === 'symplectic');
-  let residual = 0;
-  if (fixed >= 0) {
-    residual = remaining[fixed];
+  const fixed = blocks.flatMap((block, i) => {
+    if (block.kind !== 'symplectic' || remaining[i] === 0) {
+      return [];
+    }
+    return [{ source: block.source, cycles: cycles[i], rank: block.degree * remaining[i] }];
+  });
+  const residual = fixed.reduce((sum, b) => sum + b.rank, 0);
+  // The two local systems in a nonprincipal almost character are paired.
+  // Retain this pairing until all the assigned torus cycles have been induced.
+  let joint: readonly ValuePolynomial[] | undefined;
+  if (fixed.length === 2 || fixed[0]?.source.element.field.degree === 2) {
+    joint = symplecticCoreValues(
+      residual,
+      fixed.map((b) => b.source),
+      0,
+      fixed.map((b) => b.cycles),
+    );
   }
   const linear: EvenLeviFactor[] = blocks.flatMap((block, i) => {
     if (block.kind !== 'linear' || remaining[i] === 0) {
@@ -122,9 +131,35 @@ function positionValue(
         throw new Error('A residual symplectic parameter lost its catalog index');
       }
     }
-    const values = blocks.map((block, i) => {
+    const values: ValuePolynomial[] = [];
+    if (joint !== undefined) {
+      values.push(joint[spIndex]);
+    }
+    for (const [i, block] of blocks.entries()) {
       if (block.kind === 'symplectic') {
-        return localSymplecticInduction(block.size, remaining[i], spIndex, cycles[i], block.label);
+        if (remaining[i] === 0) {
+          const green = block.matching.greenValue(cycles[i]);
+          if ('reversed' in green) {
+            throw new Error('Unexpected oriented symplectic Green value');
+          }
+          values.push(green);
+        } else if (joint === undefined) {
+          const choice = block.source.unipotentClass;
+          if (!choice) {
+            throw new Error('Missing rational Sp label');
+          }
+          values.push(
+            localSymplecticInduction(
+              block.size,
+              remaining[i],
+              spIndex,
+              cycles[i],
+              choice.label,
+              choice.characteristic,
+            ),
+          );
+        }
+        continue;
       }
       let partition: readonly number[] = [];
       if (remaining[i] > 0) {
@@ -134,8 +169,10 @@ function positionValue(
         }
         partition = parameter.parts;
       }
-      return localLinearInduction(block.degree, block.sign, block.partition, partition, cycles[i]);
-    });
+      values.push(
+        localLinearInduction(block.degree, block.sign, block.partition, partition, cycles[i]),
+      );
+    }
     terms.push([valueProduct(values), multiplicity]);
   }
   return polynomialCombination(terms);
@@ -143,7 +180,7 @@ function positionValue(
 
 /**
  * Match only the inducing torus coordinates. Unused primary multiplicities form
- * the residual rational Levi; connectedness in p=2 gives one position for each
+ * the residual rational Levi; connectedness gives one position for each
  * such point and leftover spectrum. No binomial factor labels identical copies.
  */
 export function evenMixedPositions(

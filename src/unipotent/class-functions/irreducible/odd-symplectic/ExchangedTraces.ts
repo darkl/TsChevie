@@ -1,3 +1,4 @@
+import type { RelativeSignedCycle } from '../../symbolic/signed-cycles/SignedBlockMatching.js';
 import { q, ZERO } from '../../../../algebra/LaurentPolynomial.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
@@ -13,7 +14,7 @@ import { symbolBipartition } from '../../../levi/shared/ClassicalLeviCharacters.
 import { rationalLeviPolynomialPower } from '../../../levi/shared/LeviCharacters.js';
 import { adamsSchur } from '../../../levi/shared/SchurAdams.js';
 import { valueProduct } from '../even-symplectic/EvenPolynomials.js';
-import { localTraces, type LocalComponent } from './LocalTraces.js';
+import { inducedLocalTraces, remainingRank, type LocalComponent } from './LocalTraces.js';
 
 // The principal series and the negative two-cycle flag count fix the two initial signs.
 const signs = new Map<number, bigint>([
@@ -75,15 +76,16 @@ export function localizedExchangedAlmost(
   symbol: ClassicalSymbol,
   rank: number,
   label: LocalComponent,
+  cycles: readonly RelativeSignedCycle[] = [],
 ): ValuePolynomial {
   const h = (symbol.defect - 1) / 2;
-  const relative = rank - (h * (h + 1)) / 2;
+  const relative = remainingRank(rank, cycles) - (h * (h + 1)) / 2;
   if (relative < 0) {
     return ZERO;
   }
 
   const [left, right] = symbolBipartition(symbol).map((parts) => parts.join(','));
-  const traces = localTraces(rank, label, h);
+  const traces = inducedLocalTraces(rank, label, h, cycles);
   const terms: (readonly [ValuePolynomial, bigint])[] = [];
   for (const [i, [a, b]] of bipartitions(relative).entries()) {
     if (traces[i].isZero) {

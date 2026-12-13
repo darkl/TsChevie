@@ -1,4 +1,5 @@
-import { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
+import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
+import { prepareSymplecticValueClass } from '../SymplecticValueForms.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { Rational } from '../../../../algebra/Rational.js';
 import { q } from '../../../../algebra/LaurentPolynomial.js';
@@ -6,9 +7,6 @@ import { polynomialCombination } from '../../../green/GreenKernel.js';
 import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { unipotentCharacters } from '../../../UnipotentCharacters.js';
 import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
-import { signedCycleFrame } from '../../symbolic/signed-cycles/SignedCycleFrame.js';
-import { symplecticSemisimpleClassData } from '../../symbolic/symplectic/SymplecticSemisimpleCycles.js';
-import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
 import { expressionKey } from '../../symbolic/SymbolicElementArithmetic.js';
 import type { SymbolicElement } from '../../symbolic/SymbolicElementTypes.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
@@ -80,14 +78,19 @@ function normalizeCharacter(
   ) {
     throw new RangeError('Jordan character factors must fill the ambient symplectic rank');
   }
+  const branch: { characteristic?: 0 | 2 } = {};
+  if (input.characteristic !== undefined) {
+    branch.characteristic = input.characteristic;
+  }
   return Object.freeze({
+    ...branch,
     residual: Object.freeze({ ...residual }),
     factors: Object.freeze(factors),
   });
 }
 
 /**
- * Exact ordinary irreducible values in every Lusztig series of split Sp in p=2.
+ * Exact ordinary irreducible values in the Levi-centralizer series of split Sp.
  * The Jordan parameter is epsilon_G epsilon_M R_M^G(lambda tensor rho), under
  * the recorded full dual orbit conditions. The class side accepts the existing
  * arbitrary-rank symplectic Jordan parameters, including rational unipotent labels.
@@ -111,30 +114,17 @@ export class SymplecticCharacterExpression implements SymplecticCharacterExpress
     parameter: SymplecticSemisimpleCycleParameter,
     maximumTerms: number = 100_000,
   ) {
-    let group: RootDatum;
-    if (input instanceof RootDatumCoset) {
-      group = input.W;
-      this.coset = input;
-    } else {
-      group = input;
+    const characteristic = character.characteristic ?? 2;
+    const { form, data } = prepareSymplecticValueClass(input, parameter, { characteristic });
+    const { group } = form;
+    if (form.coset !== undefined) {
+      this.coset = form.coset;
     }
-    const frame = signedCycleFrame(group, this.coset, 'C');
-    if (frame.similitude) {
+    if (form.similitude) {
       throw new RangeError('This reduction requires the split symplectic isometry lattice');
     }
     const normalized = normalizeCharacter(character, group.semisimpleRank);
     const residual = normalized.residual ?? { rank: 0, characterIndex: 0 };
-    const blocks = (parameter.selfDualBlocks ?? []).map((block) => ({
-      ...block,
-      unipotentClass: block.unipotentClass ?? {
-        characteristic: 2 as const,
-        label: '1'.repeat(2 * block.rank),
-      },
-    }));
-    const data = symplecticSemisimpleClassData(frame, group.semisimpleRank, {
-      ...parameter,
-      selfDualBlocks: blocks,
-    });
     const classBlocks = evenClassBlocks(data);
     const budget = enumerationBudget(maximumTerms, 'maximumTerms');
     let sign = 1n;
@@ -200,8 +190,15 @@ export class SymplecticCharacterExpression implements SymplecticCharacterExpress
     this.parameter = data.parameter;
     this.elements = data.elements;
     this.degree = polynomialCombination([[levi.inducedDegrees[source], sign]]);
+    let kind: 'characteristic-not' | 'characteristic-is' = 'characteristic-not';
+    if (characteristic === 2) {
+      kind = 'characteristic-is';
+    }
     this.conditions = Object.freeze([
-      Object.freeze({ kind: 'characteristic-is', prime: 2 } as const),
+      Object.freeze({
+        kind,
+        prime: 2,
+      } as const),
       ...data.conditions,
     ]);
     this.characterCoordinates = Object.freeze(
@@ -253,7 +250,7 @@ export class SymplecticCharacterExpression implements SymplecticCharacterExpress
     Object.freeze(this);
   }
 
-  /** Choose an even prime-power field and calibrated character residues after constructing the formula. */
+  /** Choose a compatible prime-power field and calibrated character residues after constructing the formula. */
   specialize(
     options: DeligneLusztigExpressionSpecialization,
   ): SpecializedSymplecticCharacterExpression {
@@ -262,7 +259,7 @@ export class SymplecticCharacterExpression implements SymplecticCharacterExpress
 }
 
 /**
- * Compute actual irreducible values for an arbitrary supplied Jordan class of Sp_(2n) in p=2.
+ * Compute actual irreducible values for an arbitrary supplied Jordan class of Sp_(2n).
  * Character coordinates are central determinant characters of its rational dual Levi.
  * Their full reciprocal and disjoint orbit conditions ensure irreducibility.
  * @throws RangeError for unsupported lattices, invalid Jordan data or exceeded term budgets.

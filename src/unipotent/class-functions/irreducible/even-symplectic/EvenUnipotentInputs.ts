@@ -15,26 +15,34 @@ import { evenSymplecticLevi, evenLeviRow } from './EvenLeviModels.js';
 
 const tables = new Map<string, SymbolicValueTable>();
 
-function localTable(kind: 'sp' | 'gl' | 'u', size: number): SymbolicValueTable {
-  const key = kind + size;
+function localTable(
+  kind: 'sp' | 'gl' | 'u',
+  size: number,
+  characteristic: 0 | 2 = 2,
+): SymbolicValueTable {
+  const key = kind + size + ':' + characteristic;
   let table = tables.get(key);
   if (table === undefined) {
     let dimension = size;
     if (kind === 'sp') {
       dimension *= 2;
     }
-    table = unipotentValues(new UnipotentClasses(rootdatum(kind, dimension), 2));
+    table = unipotentValues(new UnipotentClasses(rootdatum(kind, dimension), characteristic));
     tables.set(key, table);
   }
   return table;
 }
 
-/** Full unipotent column, including every nonprincipal p=2 block, in catalog row order. */
-export function evenSpUnipotentColumn(rank: number, label: string): readonly ValuePolynomial[] {
-  const table = localTable('sp', rank);
+/** Full unipotent column, including every nonprincipal block, in catalog row order. */
+export function evenSpUnipotentColumn(
+  rank: number,
+  label: string,
+  characteristic: 0 | 2 = 2,
+): readonly ValuePolynomial[] {
+  const table = localTable('sp', rank, characteristic);
   const column = table.columnNames.indexOf(label);
   if (column < 0) {
-    throw new RangeError('Select an exact characteristic-two rational Sp label');
+    throw new RangeError('Select an exact rational Sp label in this characteristic');
   }
   return Object.freeze(table.scalar.map((row) => row[column]));
 }
@@ -46,6 +54,7 @@ export function localSymplecticInduction(
   characterIndex: number,
   cycles: readonly RelativeSignedCycle[],
   label: string,
+  characteristic: 0 | 2 = 2,
 ): ValuePolynomial {
   const factors = cycles.map((cycle) => ({ size: 1, degree: cycle.length, sign: cycle.sign }));
   const table = evenSymplecticLevi(rank, residual, factors);
@@ -55,7 +64,7 @@ export function localSymplecticInduction(
     characterIndex,
     factors.map(() => [1]),
   );
-  const values = evenSpUnipotentColumn(rank, label);
+  const values = evenSpUnipotentColumn(rank, label, characteristic);
   return polynomialCombination(values.map((value, i) => [value, table.scalar[row][i]] as const));
 }
 

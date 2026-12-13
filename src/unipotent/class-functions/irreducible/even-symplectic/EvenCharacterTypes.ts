@@ -19,6 +19,8 @@ export interface SymplecticCharacterFactor {
 
 /** Jordan parameter defined by epsilon_G epsilon_M R_M^G(lambda tensor rho). */
 export interface SymplecticJordanCharacter {
+  /** Zero selects odd characteristic. Omission preserves the characteristic-two convention. */
+  readonly characteristic?: 0 | 2;
   /** Unipotent row of Sp_(2r), indexed by unipotentCharacters(rootdatum('sp',2*r)). */
   readonly residual?: { readonly rank: number; readonly characterIndex: number };
   readonly factors: readonly SymplecticCharacterFactor[];
@@ -59,7 +61,7 @@ export interface SpecializedSymplecticCharacterExpression {
   }[];
 }
 
-/** Retained public data for a q-symbolic even-characteristic ordinary character value. */
+/** Retained public data for a q-symbolic ordinary character value. */
 export interface SymplecticCharacterExpressionData {
   readonly group: RootDatum;
   readonly coset?: RootDatumCoset;

@@ -1,3 +1,4 @@
+import type { RelativeSignedCycle } from '../../symbolic/signed-cycles/SignedBlockMatching.js';
 import { ONE } from '../../../../algebra/LaurentPolynomial.js';
 import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
@@ -23,6 +24,7 @@ export function symplecticCoreValues(
   rank: number,
   blocks: readonly SymplecticSelfDualBlock[],
   characteristic: 0 | 2,
+  cycles: readonly (readonly RelativeSignedCycle[])[] = [],
 ): readonly ValuePolynomial[] {
   if (rank === 0) {
     return Object.freeze([ONE]);
@@ -48,7 +50,7 @@ export function symplecticCoreValues(
     const choice = symplecticBlockClass(first.rank, 2, 0, first.unipotentClass);
     const [geometric, component] = choice.provider.rationalClasses[choice.column];
     almost = symbols.map((symbol) =>
-      localizedExchangedAlmost(symbol, first.rank, { geometric, component }),
+      localizedExchangedAlmost(symbol, first.rank, { geometric, component }, cycles[0]),
     );
   } else {
     const [left, right] = blocks.map((block) => {
@@ -57,7 +59,9 @@ export function symplecticCoreValues(
       }
       return involutionBlock({ rank: block.rank, unipotentLabel: block.unipotentClass.label });
     });
-    almost = symbols.map((symbol) => localizedInvolutionAlmost(symbol, left, right));
+    almost = symbols.map((symbol) =>
+      localizedInvolutionAlmost(symbol, left, right, cycles[0], cycles[1]),
+    );
   }
   const scalar = classicalFourier(symbols).map((row) =>
     polynomialCombination(row.map((coefficient, i) => [almost[i], coefficient] as const)),
