@@ -439,3 +439,10 @@ export type {
   SpecializedSymplecticCharacterExpression,
   SymplecticCharacterExpressionData,
 } from './class-functions/irreducible/even-symplectic/EvenCharacterTypes.js';
+
+export { SymbolicSymplecticJordanValues } from './class-functions/irreducible/odd-symplectic/JordanValues.js';
+export type {
+  SymplecticJordanValueData,
+  SymplecticUnipotentValueSpecialization,
+  SpecializedSymplecticJordanValues,
+} from './class-functions/irreducible/odd-symplectic/OddTypes.js';

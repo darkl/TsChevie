@@ -1,3 +1,5 @@
+import type { SymplecticSemisimpleCycleParameter } from '../symbolic/ConstrainedExpressionTypes.js';
+import { SymbolicSymplecticJordanValues } from './odd-symplectic/JordanValues.js';
 import { Rational } from '../../../algebra/Rational.js';
 import { ZERO } from '../../../algebra/LaurentPolynomial.js';
 import type { ValuePolynomial } from '../../../algebra/RationalLaurentPolynomial.js';
@@ -123,15 +125,31 @@ export class SymbolicUnipotentCharacterValues implements UnipotentCharacterValue
 }
 
 /**
- * Evaluate actual unipotent irreducibles at X perpendicular to -Y with q left formal.
- * The default returns the four symbols with entries 0,1,n in canonical family order.
- * The uniform property retains the torus projection separately from the full values.
+ * Evaluate actual unipotent irreducibles on supplied split-Sp Jordan classes, with q formal.
+ * General Jordan input returns every row and records any core field-size bound.
+ * Legacy involution input retains the all-odd-q four-symbol family.
+ * The uniform property keeps the torus projection separate from the actual values.
  * @throws RangeError for unsupported lattices, invalid rational labels or a rank mismatch.
  */
 export function unipotentCharacterValues(
   input: RootDatum | RootDatumCoset,
+  parameter: SymplecticSemisimpleCycleParameter,
+  options?: UnipotentCharacterValueOptions,
+): SymbolicSymplecticJordanValues;
+/** Preserve the all-odd-q four-family involution entry point. */
+export function unipotentCharacterValues(
+  input: RootDatum | RootDatumCoset,
   parameter: SymplecticInvolutionParameter,
+  options?: UnipotentCharacterValueOptions,
+): SymbolicUnipotentCharacterValues;
+/** Dispatch supplied Jordan classes through the full spectral reduction. */
+export function unipotentCharacterValues(
+  input: RootDatum | RootDatumCoset,
+  parameter: SymplecticInvolutionParameter | SymplecticSemisimpleCycleParameter,
   options: UnipotentCharacterValueOptions = {},
-): SymbolicUnipotentCharacterValues {
+): SymbolicUnipotentCharacterValues | SymbolicSymplecticJordanValues {
+  if (parameter.kind === 'symplectic') {
+    return new SymbolicSymplecticJordanValues(input, parameter, options);
+  }
   return new SymbolicUnipotentCharacterValues(input, parameter, options);
 }
