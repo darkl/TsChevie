@@ -115,44 +115,45 @@ calculation. Specialize only afterward with
 conditions, including the field's characteristic.
 
 The calculation removes non-self-dual primaries through rational Levi
-restriction. The type-A unipotent tables use the actual return field q^d. If
-r is the sum of the two self-dual ranks, the remaining core has these scopes:
+restriction. The type-A unipotent tables use the actual return field q^d.
+Every residual symplectic core works at every odd q, including two nonzero
+self-dual blocks and nonzero higher-defect almost-character columns.
+The field hypothesis in `conditions` is odd characteristic; `classConditions`
+continue to describe the supplied rational class separately.
 
-- With at most one nonzero self-dual block, all unipotent rows work at every odd q.
-- With two nonzero blocks, all rows work at every odd q if every localized
-  almost-character column of defect at least five vanishes. This includes
-  r < 6, either self-dual rank less than three, and larger classes satisfying
-  the same exact vanishing test.
-- If a higher-defect column contributes, the full-row comparison retains the
-  sufficient hypothesis q > 2r. This uses the residual core rank, independently
-  of the ambient rank. The result records that bound in `conditions`, and
-  `specialize` enforces it.
-
-The original four-symbol involution input continues to work for every odd q.
+The original four-symbol involution input also works for every odd q.
 GSp, PSp and PGSp actual irreducible values remain separate extensions.
 
-### Normalization and the small-field boundary
+### Normalization across odd fields
 
-The full core uses [Waldspurger, Theorem 5.1 and Proposition 13.2](https://www.numdam.org/item/MSMF_2004_2_96__1_0.pdf)
-and the complete family Fourier matrix. Exact regressions compare the
-defect-five seed and induced block with committed Julia ICC coefficients,
-including its off-diagonal q^2 term. The defect-seven seed checks the next
-cuspidal shift without constructing every rank-twelve character. Both checks
-retain rational component characters and their signs.
+The full core combines
+[Waldspurger, Theorem 5.1 and Proposition 13.2](https://www.numdam.org/item/MSMF_2004_2_96__1_0.pdf)
+with the complete family Fourier matrix.
+[Geck, §§3.2–3.3 and Proposition 3.4](https://arxiv.org/pdf/1711.05778v2#page=6)
+provides the power compatibility for comparison scalars under iterated
+Frobenius. The split cuspidal stalk normalization and odd-extension rational
+labels give a field-compatible comparison for every defect. This uses the
+regular embedding Sp -> GSp and connected-center induction compatibility,
+summarized in [Taylor–Tiep, §§1.9–1.12](https://arxiv.org/pdf/1809.00173).
 
-The defect-three normalization uses the all-odd-q Sp4 seed and
-connected-center induction comparison through Sp -> GSp. The preferred
-signed-defect convention exchanges the two relative bipartition alphabets
-for defect three. Its correction is the coordinate-sign character sgn_CD,
-which is trivial on ordinary adjacent transpositions; it is distinct from
-the full Coxeter sign. The relative-Weyl correction is described in
+For defect 2h+1, the preferred signed-defect convention exchanges the
+relative bipartition alphabets when h is odd. Its correction is sgn_CD^h,
+where sgn_CD is the coordinate-sign character, trivial on ordinary adjacent
+transpositions. The relative-Weyl correction is described in
 [Bonnafé, Corollary 6.5 and Example 6.6](https://arxiv.org/pdf/math/0304500#page=30)
 (preprint numbering), with the IC conventions in
 [Taylor, Proposition 5.6 and Theorem 9.4](https://arxiv.org/pdf/1403.7606).
-The connected-center comparison and induction compatibility are summarized in
-[Taylor–Tiep, §§1.9–1.12](https://arxiv.org/pdf/1809.00173).
 Local rational phases retain the product of the two component characters,
 including the simultaneous common-similitude action.
+
+Exact regressions compare the defect-five seed and induced block with
+committed Julia ICC coefficients, including its off-diagonal q^2 term.
+For the first higher cuspidal core in Sp12, local partition (4,2) in both
+Sp6 factors gives q^5 times the two component signs. All sixteen rational
+component pairs are checked through public small-field specialization;
+odd extensions retain the same rational class indices. The defect-seven
+seed checks the next cuspidal shift without constructing every rank-twelve
+character. These checks retain all coefficients and component phases.
 
 Independent GAP3 controls compare all twelve unipotent rows on the 42 mixed
 columns of Sp6(3) whose ninth powers are noncentral involutions. A single
@@ -164,13 +165,9 @@ the mixed values. Reproduce the stored fixture with
 [gap3-jm pin](https://github.com/jmichel7/gap3-jm/tree/64365f30757f5374c86511b377d7d98eb15c1e02)
 used below.
 
-The ICC comparisons alone do not fix the higher cuspidal almost-character
-scalars in the small-field range. The first remaining normalization is the
-defect-five seed in Sp12, with local partition (4,2) in both Sp6 factors.
-Its geometric value is q^5 times the two component signs. Its ordinary
-comparison at q = 3,5,7,9,11 remains uncertified here, so the bound stays
-whenever that or a higher column contributes. Exact polynomial vanishing
-removes the need for such a scalar; agreement at selected fields does not.
+The higher-defect regressions use the stored ICC coefficients together with
+the power-compatible normalization. The independent ordinary-table comparison
+is the complete Sp6(3) mixed section above.
 
 ## Even-characteristic ordinary characters
 
