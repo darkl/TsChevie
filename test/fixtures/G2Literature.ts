@@ -1,3 +1,5 @@
+import type { ExactIntegerPolynomialData } from './canonical.ts';
+
 /** Public mathematical controls; reference PDFs and generic-table source stay outside Git. */
 export const g2LiteratureReference = Object.freeze({
   transport: {
@@ -44,10 +46,7 @@ export const g2LiteratureReference = Object.freeze({
 });
 
 /** Canonical integer polynomial in q, with low-to-high coefficients and exact decimal integers. */
-export interface G2ExactQPolynomial {
-  readonly valuation: number;
-  readonly coefficients: readonly string[];
-}
+export type G2ExactQPolynomial = ExactIntegerPolynomialData;
 
 /** A branch proved by the long-root A2 torus fusion and the classical/unitary Green identity. */
 export interface G2MixedLiteratureRow {

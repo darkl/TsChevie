@@ -1,3 +1,4 @@
+import type { ExactIntegerPolynomialData } from './canonical.ts';
 import type { EigenvalueExpression } from '../../src/index.js';
 
 /** Literal mathematical data from Simpson–Frame Tables 1a–1b, with delta=+1. */
@@ -23,10 +24,7 @@ export const simpsonFrameSL3Reference = Object.freeze({
 });
 
 /** Exact ascending integer coefficients in q, independent of all character phases. */
-export interface SL3QPolynomial {
-  readonly valuation: number;
-  readonly coefficients: readonly string[];
-}
+export type SL3QPolynomial = ExactIntegerPolynomialData;
 
 /** Full determinant-kernel torus point before restricting the character subfamily. */
 export interface SL3PublishedTerm {

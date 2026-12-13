@@ -105,36 +105,44 @@ GSp pullback, typed reciprocal arguments and the separate class-availability
 predicate. Marked mixed classes keep exact rational keys, including two labels
 with equal values under the same descending character.
 
-Published GSp₄ comparisons replay [Breeding Table 8](symbolic-symplectic.md#published-split-torus-comparisons)
-rows C1, C3, C4, C5 and C6 against formal χ₁, χ₂ and σ monomials. Expected q
-coefficients are literal exact fixture data; the verifier uses argument trees,
-not evaluated theta values. It runs against both source and installed APIs.
-Published SU₃ comparisons replay
-[Simpson–Frame C4/C5/C7](symbolic-deligne-lusztig.md#published-su₃-borel-comparisons)
-in the rational Borel torus, with the Hoyer–Nebe generator alignment.
-`npx vitest run test/su3-published-comparisons.test.ts` checks the exact
-q-polynomial coefficients, full formal theta points, determinant twists,
-centralizer orders and class inequalities. The same verifier runs in the
-installed symbolic fixture batch. Character admissibility and the distinction
-between finite PSU and adjoint PGU are recorded beside the oracle.
-Published SL₃ nonsplit comparisons replay
-[Simpson–Frame C4/C5/C7](symbolic-deligne-lusztig.md#published-sl₃-nonsplit-comparisons)
-for the admissible `χ_rt^((q−1)v)` subfamily.
-`npx vitest run test/sl3-published-comparisons.test.ts` checks the negative
-Deligne–Lusztig degree, exact Green coefficients, both theta coordinates,
-positive-q Frobenius transport, centralizers and class guards. It also
-checks that sign errors and replacing b^q by b⁻¹ fail the full-point
-comparison. The installed symbolic batch replays the same source fixture.
-G₂ checks separate [Coxeter transport, derived mixed formulas and a generic-row entry](symbolic-deligne-lusztig.md#g₂-supplied-class-literature-comparisons).
-`npx vitest run test/g2-literature-comparisons.test.ts` compares the full formal
-arguments and exact coefficients through the existing supplied-class adapter.
-It verifies long-root A₂ labels, two matched points, weight-one transports,
-the two missing rotation tori and paired-root reversal. The selected
-`X_3`/`k_{3,1}` entry also checks the degree, centralizer order and primitive
-character calibration. All checks run again in the installed symbolic batch.
 The runtime uses native ESM without a bundler or Node polyfills.
 The browser and temporary installation are released when the check finishes.
 This opt-in command leaves the hosted fast/exhaustive cadence unchanged.
+
+## Independent symbolic comparisons
+
+These fixtures retain exact q coefficients and formal theta arguments. The
+source notes linked below give the literal row, class and generator alignment,
+character domain and Deligne–Lusztig normalization.
+
+| Evidence                      | Cases and source notes                                                                            | Normalization                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Published table entries       | [GSp₄, Breeding Table 8 C1/C3/C4/C5/C6](symbolic-symplectic.md#published-split-torus-comparisons) | Split-torus `R_T` is Borel induction; χ₁, χ₂ and σ remain independent.          |
+| Published table entries       | [SU₃, Simpson–Frame C4/C5/C7](symbolic-deligne-lusztig.md#published-su₃-borel-comparisons)        | Rational Borel `R_T = χ_rt` on admissible indices; inverse-q transport.         |
+| Published table entries       | [SL₃, Simpson–Frame C4/C5/C7](symbolic-deligne-lusztig.md#published-sl₃-nonsplit-comparisons)     | Nonsplit (2,1) torus: `R_T = −χ_rt` in the stated subfamily.                    |
+| Published constituent entries | [SL₃ elliptic C8](symbolic-deligne-lusztig.md#frobenius-fixed-elliptic-character)                 | Nontrivial Frobenius-fixed θ: the three constituents sum to 3 θ(hᵏ).            |
+| Selected generic-table entry  | [G₂, G2.111 X₃ on k₍₃,₁₎](symbolic-deligne-lusztig.md#g₂-supplied-class-literature-comparisons)   | q ≡ 1 modulo 12; exact primitive-character calibration, degree and centralizer. |
+| Literature-derived formulas   | [G₂ mixed long-root A₂](symbolic-deligne-lusztig.md#g₂-supplied-class-literature-comparisons)     | Geck's geometry and the classical Green identity give the two 1∓q branches.     |
+| Transport control             | [G₂ Coxeter torus, Oï](symbolic-deligne-lusztig.md#g₂-supplied-class-literature-comparisons)      | Six formal Φ₆ transports and a degree check.                                    |
+
+Run the focused comparisons with:
+
+```sh
+npx vitest run test/breeding-symbolic-comparisons.test.ts test/su3-published-comparisons.test.ts test/sl3-published-comparisons.test.ts test/g2-literature-comparisons.test.ts
+```
+
+The same verifiers run in the installed symbolic fixture batches selected by
+fast CI. The comparisons check typed argument trees, full torus points and
+class guards before applying a stated character restriction. They collect
+phases separately from Green coefficients: a valid torus miss, a theta
+cancellation and an unavailable class retain separate checks.
+
+Literal expected expressions stay in their named source fixtures. Shared
+test code supplies the exact integer schema and elementary phase arithmetic;
+source-specific generator alignments and mathematically different quotient
+relations stay in their own verifiers. [Provenance](provenance.md#published-symbolic-gsp₄-comparisons)
+records the public sources and the distinction between transcribed entries,
+literature-derived formulas and transport checks.
 
 ## Hosted checks and checkpoints
 

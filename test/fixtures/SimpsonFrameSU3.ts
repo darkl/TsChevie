@@ -1,3 +1,5 @@
+import type { ExactIntegerPolynomialData } from './canonical.ts';
+
 /**
  * Mathematical entries of Simpson-Frame, Can. J. Math. 25 (1973), 486-494,
  * DOI 10.4153/CJM-1973-049-7: Table 1a (p.487), Table 1b (p.488),
@@ -29,10 +31,7 @@ export const simpsonFrameSU3Reference = Object.freeze({
 });
 
 /** Canonical exact integer polynomial in q, used separately for coefficients and theta powers. */
-export interface SU3QPolynomial {
-  readonly valuation: number;
-  readonly coefficients: readonly string[];
-}
+export type SU3QPolynomial = ExactIntegerPolynomialData;
 
 /** Two extending U3 coordinates, restricted by (1-q)*lambda1+lambda2=0. */
 export type SU3TorusPowers = readonly [SU3QPolynomial, SU3QPolynomial];

@@ -1,3 +1,4 @@
+import { integerPolynomialAtMinusOne } from './canonical.ts';
 import assert from 'node:assert/strict';
 import type {
   EigenvalueExpression,
@@ -50,15 +51,7 @@ function polynomial(api: SL3PublishedAPI, value: SL3QPolynomial): LaurentPolynom
 
 /** Reduce only formal character powers modulo q+1; Green coefficients remain unreduced. */
 export function sl3CharacterPhase(value: LaurentPolynomial): bigint {
-  let result = 0n;
-  for (const [i, coefficient] of value.coefficients.entries()) {
-    if ((value.valuation + i) % 2 === 0) {
-      result += coefficient;
-    } else {
-      result -= coefficient;
-    }
-  }
-  return result;
+  return integerPolynomialAtMinusOne(value);
 }
 
 /** Compare formal eta^((q-1)*k*v) powers without choosing a field size, k or v. */

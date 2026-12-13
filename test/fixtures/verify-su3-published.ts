@@ -1,3 +1,4 @@
+import { integerPolynomialAtMinusOne } from './canonical.ts';
 import assert from 'node:assert/strict';
 import type {
   DeligneLusztigExpressionTerm,
@@ -27,15 +28,7 @@ export function reduceSU3Power(
   order: SU3PublishedRow['eigenvalueOrder'],
 ): LaurentPolynomial {
   if (order === 'q+1') {
-    let sum = 0n;
-    for (const [i, coefficient] of value.coefficients.entries()) {
-      if ((value.valuation + i) % 2 === 0) {
-        sum += coefficient;
-      } else {
-        sum -= coefficient;
-      }
-    }
-    return new api.LaurentPolynomial([sum]);
+    return new api.LaurentPolynomial([integerPolynomialAtMinusOne(value)]);
   }
   const coefficients = [0n, 0n];
   for (const [i, coefficient] of value.coefficients.entries()) {

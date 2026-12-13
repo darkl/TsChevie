@@ -87,7 +87,9 @@ The guide includes a [complete typed class-and-torus example](docs/symbolic-deli
 and [mixed Jordan metadata with rational labels](docs/symbolic-deligne-lusztig.md#inspect-mixed-class-metadata).
 Use its [family map](docs/symbolic-deligne-lusztig.md#supplied-classes-and-class-catalogs)
 for constructors and scopes, or the [exact mixed-class evaluator](docs/deligne-lusztig.md#exact-values-on-a-rational-mixed-class)
-once the field and eigenvalues are chosen.
+once the field and eigenvalues are chosen. The
+[independent comparison index](docs/testing.md#independent-symbolic-comparisons)
+links published theta formulas to their source and normalization.
 
 ## Development
 

@@ -1,6 +1,25 @@
 import type { Cyclotomic3 } from '../../src/algebra/Cyclotomic3.js';
 import type { Rational } from '../../src/algebra/Rational.js';
 
+/** Exact integer Laurent data, serialized as decimal strings or held as runtime bigints. */
+export interface ExactIntegerPolynomialData<Coefficient extends string | bigint = string> {
+  readonly valuation: number;
+  readonly coefficients: readonly Coefficient[];
+}
+
+/** Reduce multiplicative character exponents at q=-1; coefficient fixtures remain unchanged. */
+export function integerPolynomialAtMinusOne(value: ExactIntegerPolynomialData<bigint>): bigint {
+  let result = 0n;
+  for (const [i, coefficient] of value.coefficients.entries()) {
+    if ((value.valuation + i) % 2 === 0) {
+      result += coefficient;
+    } else {
+      result -= coefficient;
+    }
+  }
+  return result;
+}
+
 /** Exact rational coordinate accepted by the Q(zeta3) oracle schema. */
 export type RationalCoordinate = string | number | bigint | Rational;
 

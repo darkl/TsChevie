@@ -1,3 +1,5 @@
+import type { ExactIntegerPolynomialData } from './canonical.ts';
+
 /**
  * Mathematical values transcribed from J. Breeding II, arXiv:1104.0705v2
  * (24 April 2016), section 4.2, Table 8, printed page 22. Class matrices
@@ -28,10 +30,7 @@ export type BreedingCharacterPowers = readonly [
 ];
 
 /** Canonical integer q polynomial, using the library's exact coefficient schema. */
-export interface BreedingQPolynomial {
-  readonly valuation: number;
-  readonly coefficients: readonly string[];
-}
+export type BreedingQPolynomial = ExactIntegerPolynomialData;
 
 /** Expanded row of Table 8, with literal monomials and exact polynomial coefficients. */
 export interface BreedingBorelRow {
