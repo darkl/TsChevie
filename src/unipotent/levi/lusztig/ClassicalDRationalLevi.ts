@@ -57,7 +57,8 @@ function naturalImage(
   });
 }
 
-function cycleImage(pair: Bipartition): number[] {
+/** Canonical signed cycle representative with one negative edge per negative cycle. */
+export function signedCycleImage(pair: Bipartition): number[] {
   const image: number[] = [];
   let offset = 0;
 
@@ -107,7 +108,7 @@ function twistedClasses(
       .filter((pair) => pair[1].length % 2 !== 0)
       .map((pair) => {
         // A representative g in B\D gives the subgroup word g*tau; normalized F acts as tau.
-        const image = cycleImage(pair).map((v) => (Math.abs(v) === 1 ? -v : v));
+        const image = signedCycleImage(pair).map((v) => (Math.abs(v) === 1 ? -v : v));
         const values = Array<bigint>(basis.symbols.length).fill(0n);
 
         for (const [i, j] of basis.almostSeries[0].entries()) {

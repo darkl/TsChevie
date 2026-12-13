@@ -9,6 +9,15 @@ import type {
   SymplecticJordanValueParameter,
   SymplecticJordanValueData,
 } from '../odd-symplectic/OddTypes.js';
+import { q, ONE } from '../../../../algebra/LaurentPolynomial.js';
+import { classicalDOrderProduct } from '../../../type-d/ClassicalDProducts.js';
+import { valueProduct } from './EvenPolynomials.js';
+import {
+  orthogonalCharacterPhase,
+  orthogonalExpansion,
+  phaseKey,
+  withOrthogonalCycles,
+} from '../odd-symplectic/OrthogonalSeries.js';
 import { dualCharacterDomain } from './DualCharacterDomain.js';
 import { polynomialCombination } from '../../../green/GreenKernel.js';
 import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
@@ -34,6 +43,20 @@ function normalizeCharacter(
   input: SymplecticJordanCharacter,
   rank: number,
 ): SymplecticJordanCharacter {
+  const orthogonal = input.orthogonal;
+  if (
+    orthogonal &&
+    (!Number.isSafeInteger(orthogonal.rank) ||
+      orthogonal.rank < 2 ||
+      orthogonal.rank > rank ||
+      (orthogonal.sign !== 1 && orthogonal.sign !== -1) ||
+      !Number.isSafeInteger(orthogonal.characterIndex) ||
+      orthogonal.characterIndex < 0)
+  ) {
+    throw new RangeError(
+      'A dual orthogonal block needs rank at least two, Witt sign and a valid unipotent row',
+    );
+  }
   const residual = input.residual ?? { rank: 0, characterIndex: 0 };
   if (
     !Number.isSafeInteger(residual.rank) ||
@@ -79,7 +102,7 @@ function normalizeCharacter(
   if (
     factors.reduce(
       (sum, factor) => sum + factor.degree * factor.partition.reduce((a, b) => a + b, 0),
-      residual.rank,
+      residual.rank + (orthogonal?.rank ?? 0),
     ) !== rank
   ) {
     throw new RangeError('Jordan character factors must fill the ambient symplectic rank');
@@ -96,14 +119,15 @@ function normalizeCharacter(
   }
   return Object.freeze({
     ...branch,
+    ...(orthogonal ? { orthogonal: Object.freeze({ ...orthogonal }) } : {}),
     residual: Object.freeze({ ...residual }),
     factors: Object.freeze(factors),
   });
 }
 
 /**
- * Exact ordinary irreducible values in the Levi-centralizer series of split Sp and odd-characteristic GSp and PGSp.
- * The Jordan parameter is epsilon_G epsilon_M R_M^G(lambda tensor rho), under
+ * Exact ordinary values for Levi series and supported orthogonal factors in the dual of odd GSp and PGSp.
+ * For Levi centralizers use epsilon_G epsilon_M R_M^G(lambda tensor rho), under
  * the recorded full dual orbit conditions. The class side accepts the existing
  * arbitrary-rank symplectic Jordan parameters, including rational unipotent labels.
  */
@@ -155,40 +179,54 @@ export class SymplecticCharacterExpression implements SymplecticCharacterExpress
     this.characterConditions = domain.conditions;
     const classBlocks = evenClassBlocks(data);
     const budget = enumerationBudget(maximumTerms, 'maximumTerms');
-    let sign = 1n;
+    const orthogonal = normalized.orthogonal;
+    const rank = group.semisimpleRank - (orthogonal?.rank ?? 0);
     const leviSplitRank = normalized.factors.reduce((sum, factor) => {
       const size = factor.partition.reduce((a, b) => a + b, 0);
-      if (factor.sign === 1) {
-        return sum + size;
-      }
-      return sum + Math.floor(size / 2);
+      return sum + (factor.sign === 1 ? size : Math.floor(size / 2));
     }, residual.rank);
-    if ((group.semisimpleRank - leviSplitRank) % 2 !== 0) {
-      sign = -1n;
+    const leviSign = (rank - leviSplitRank) % 2 === 0 ? 1n : -1n;
+    const sign = leviSign * BigInt(orthogonal?.sign ?? 1);
+    let degree: SymplecticCharacterExpressionData['degree'] = ONE;
+    if (rank > 0) {
+      const levi = evenSymplecticLevi(
+        rank,
+        residual.rank,
+        normalized.factors.map((factor) => ({
+          size: factor.partition.reduce((a, b) => a + b, 0),
+          degree: factor.degree,
+          sign: factor.sign,
+        })),
+      );
+      const source = evenLeviRow(
+        levi,
+        residual.rank,
+        residual.characterIndex,
+        normalized.factors.map((factor) => factor.partition),
+      );
+      degree = polynomialCombination([[levi.inducedDegrees[source], leviSign]]);
     }
-    const levi = evenSymplecticLevi(
-      group.semisimpleRank,
-      residual.rank,
-      normalized.factors.map((factor) => ({
-        size: factor.partition.reduce((a, b) => a + b, 0),
-        degree: factor.degree,
-        sign: factor.sign,
-      })),
-    );
-    const source = evenLeviRow(
-      levi,
-      residual.rank,
-      residual.characterIndex,
-      normalized.factors.map((factor) => factor.partition),
-    );
+    if (orthogonal) {
+      let index = ONE;
+      for (let i = rank + 1; i <= group.semisimpleRank; i++) {
+        index = index.mul(q.pow(2 * i).sub(1));
+      }
+      degree = valueProduct([
+        degree,
+        index.divExact(classicalDOrderProduct(orthogonal.rank, orthogonal.sign === -1)),
+        orthogonalExpansion(orthogonal).degree,
+      ]);
+    }
     const terms = new Map<
       string,
       {
         argument: SymplecticCharacterTerm['theta']['argument'];
         values: (readonly [SymplecticCharacterTerm['coefficient'], Rational])[];
+        phase: SymplecticCharacterTerm['orthogonalPhase'];
       }
     >();
-    for (const expansion of evenCharacterExpansions(normalized.factors, budget)) {
+    const base = evenCharacterExpansions(normalized.factors, budget);
+    for (const expansion of withOrthogonalCycles(base, orthogonal, budget)) {
       for (const position of evenMixedPositions(
         classBlocks,
         expansion.cycles,
@@ -203,13 +241,16 @@ export class SymplecticCharacterExpression implements SymplecticCharacterExpress
           data.multiplier,
           normalized.multiplierCharacter !== undefined,
         );
-        const key = argument.map(expressionKey).join('|');
+        const phase = orthogonal
+          ? orthogonalCharacterPhase(orthogonal, expansion, position.point, data.multiplier)
+          : undefined;
+        const key = argument.map(expressionKey).join('|') + (phase ? phaseKey(phase) : '');
         let term = terms.get(key);
         if (term === undefined) {
           if (terms.size >= budget) {
             throw new RangeError('Mixed character expression exceeds maximumTerms');
           }
-          term = { argument, values: [] };
+          term = { argument, values: [], phase };
           terms.set(key, term);
         }
         term.values.push([position.coefficient, expansion.coefficient.mul(sign)]);
@@ -218,7 +259,7 @@ export class SymplecticCharacterExpression implements SymplecticCharacterExpress
     this.group = group;
     this.character = normalized;
     this.parameter = data.parameter;
-    this.degree = polynomialCombination([[levi.inducedDegrees[source], sign]]);
+    this.degree = degree;
     let kind: 'characteristic-not' | 'characteristic-is' = 'characteristic-not';
     if (characteristic === 2) {
       kind = 'characteristic-is';
@@ -241,6 +282,7 @@ export class SymplecticCharacterExpression implements SymplecticCharacterExpress
           return [
             Object.freeze({
               coefficient,
+              ...(term.phase?.length ? { orthogonalPhase: term.phase } : {}),
               theta: Object.freeze({ kind: 'theta' as const, argument: term.argument }),
             }),
           ];
@@ -259,7 +301,7 @@ export class SymplecticCharacterExpression implements SymplecticCharacterExpress
 
 /**
  * Compute actual irreducible values for an arbitrary supplied Jordan class of Sp_(2n), GSp or PGSp.
- * Character coordinates are central determinant characters of its rational dual Levi.
+ * Free parameters select determinant and multiplier characters. A uniform orthogonal row adds fixed character powers.
  * Use characteristic 0 for odd fields. PGSp additionally requires scalar-trivial pullback.
  * @throws RangeError for unsupported lattices, invalid Jordan data or exceeded term budgets.
  */

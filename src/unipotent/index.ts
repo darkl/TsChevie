@@ -433,6 +433,8 @@ export {
 export type {
   SymplecticCharacterFactor,
   SymplecticJordanCharacter,
+  SymplecticOrthogonalCharacter,
+  OrthogonalCharacterPower,
   SymplecticCharacterCoordinate,
   SymplecticCharacterCondition,
   SymplecticCharacterTerm,

@@ -41,7 +41,8 @@ function characterOrbits(
   for (const condition of data.characterConditions) {
     if (condition.kind === 'scalar-trivial') {
       const scalar = condition.weights.reduce((sum, m, i) => sum + BigInt(m) * exponents[i], 0n);
-      if (scalar % condition.modulus.evaluate(q).toBigInt() !== 0n) {
+      const fixed = condition.offset?.evaluate(q).toBigInt() ?? 0n;
+      if ((scalar + fixed) % condition.modulus.evaluate(q).toBigInt() !== 0n) {
         throw new RangeError(
           'The character must be trivial on the specified scalar subgroup to descend',
         );
@@ -71,10 +72,17 @@ export function specializeEvenCharacter(
   characterOrbits(data, q, exponents);
   let value = CyclotomicNumber.of(0);
   const terms = data.terms.map((term) => {
+    const prescribed = (term.orthogonalPhase ?? []).reduce(
+      (sum, power) =>
+        sum.add(
+          eigenvaluePhase(power.argument, q, values).mul(power.exponent.evaluate(q).toBigInt()),
+        ),
+      new Rational(0),
+    );
     const phase = moduloOne(
       term.theta.argument.reduce(
         (sum, argument, i) => sum.add(eigenvaluePhase(argument, q, values).mul(exponents[i])),
-        new Rational(0),
+        prescribed,
       ),
     );
     const theta = CyclotomicNumber.rootOfUnity(

@@ -7,7 +7,10 @@ import type { Rational } from '../../../../algebra/Rational.js';
 import type { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import type { SymbolicClassCondition } from '../../symbolic/SymbolicElementTypes.js';
 import type { SymplecticSemisimpleCycleParameter } from '../../symbolic/ConstrainedExpressionTypes.js';
-import type { DeligneLusztigExpressionTerm } from '../../symbolic/ExpressionTypes.js';
+import type {
+  DeligneLusztigExpressionTerm,
+  EigenvalueExpression,
+} from '../../symbolic/ExpressionTypes.js';
 
 /** A central-dual GL_m(q^d) or U_m(q^d) factor, with its unipotent partition. */
 export interface SymplecticCharacterFactor {
@@ -18,7 +21,17 @@ export interface SymplecticCharacterFactor {
   readonly character: string;
 }
 
-/** Jordan parameter defined by epsilon_G epsilon_M R_M^G(lambda tensor rho). */
+/** Projected −1 space of dimension 2*rank in the connected dual of a similitude form. */
+export interface SymplecticOrthogonalCharacter {
+  readonly rank: number;
+  /** Witt sign of the orthogonal factor. +1 selects SO+, −1 selects SO−. */
+  readonly sign: 1 | -1;
+  /** Zero-based ordinary unipotent index in unipotentCharacters(rootdatum('so' or 'so-', 2*rank)). */
+  readonly characterIndex: number;
+}
+
+/** Jordan parameter in odd characteristic or the characteristic-two Levi series. */
+
 export interface SymplecticJordanCharacter {
   /** Zero selects odd characteristic. Omission preserves the characteristic-two convention. */
   readonly characteristic?: 0 | 2;
@@ -28,6 +41,8 @@ export interface SymplecticJordanCharacter {
   readonly multiplierCharacter?: string;
   /** Unipotent row of Sp_(2r), indexed by unipotentCharacters(rootdatum('sp',2*r)). */
   readonly residual?: { readonly rank: number; readonly characterIndex: number };
+  /** Odd GSp/PGSp only. The selected orthogonal row must have full torus projection. */
+  readonly orthogonal?: SymplecticOrthogonalCharacter;
   readonly factors: readonly SymplecticCharacterFactor[];
 }
 
@@ -42,7 +57,7 @@ export interface SymplecticCharacterCoordinate {
   readonly multiplierPower?: number;
 }
 
-/** Inspectable conditions making the dual Levi the full semisimple centralizer. */
+/** Inspectable conditions for the marked dual centralizer and scalar descent. */
 export type SymplecticCharacterCondition =
   | {
       readonly kind: 'full-reciprocal-orbit' | 'full-or-isolated-quadratic';
@@ -53,14 +68,25 @@ export type SymplecticCharacterCondition =
   | {
       readonly kind: 'scalar-trivial';
       readonly weights: readonly number[];
+      /** Add this fixed exponent to the dot product before reducing modulo the scalar order. */
+      readonly offset?: ValuePolynomial;
       readonly modulus: LaurentPolynomial;
     }
   | { readonly kind: 'distinct-dual-orbits'; readonly left: number; readonly right: number };
+
+/** A fixed character power in the common calibrated eigenvalue chart, independent of the free exponents. */
+export interface OrthogonalCharacterPower {
+  readonly argument: EigenvalueExpression;
+  /** Integer-valued on odd prime powers, e.g. (q^d − sign)/2. */
+  readonly exponent: ValuePolynomial;
+}
 
 /** A full ordinary irreducible contribution, including nonuniform unipotent terms. */
 export interface SymplecticCharacterTerm {
   readonly coefficient: ValuePolynomial;
   readonly theta: DeligneLusztigExpressionTerm['theta'];
+  /** Multiply theta by these prescribed powers of the torus coordinates. */
+  readonly orthogonalPhase?: readonly OrthogonalCharacterPower[];
 }
 
 /** Exact values after the separate field, class and dual-character conditions pass. */

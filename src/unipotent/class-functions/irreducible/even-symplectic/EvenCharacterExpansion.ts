@@ -16,6 +16,8 @@ import {
 export interface EvenCharacterExpansion {
   readonly coefficient: Rational;
   readonly cycles: readonly EvenTorusCycle[];
+  /** Odd marking of an all-positive, even-length class in the dual D factor. */
+  readonly reverseOrthogonalFrame?: boolean;
 }
 
 function symmetricCentralizer(parts: readonly number[]): bigint {

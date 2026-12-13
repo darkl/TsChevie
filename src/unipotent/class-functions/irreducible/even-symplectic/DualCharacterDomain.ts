@@ -1,3 +1,4 @@
+import { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import { LaurentPolynomial, q } from '../../../../algebra/LaurentPolynomial.js';
 import type { SymplecticValueForm } from '../SymplecticValueForms.js';
 import type {
@@ -18,6 +19,9 @@ export function dualCharacterDomain(
   readonly coordinates: readonly SymplecticCharacterCoordinate[];
   readonly conditions: readonly SymplecticCharacterCondition[];
 } {
+  if (input.orthogonal && (!form.similitude || input.characteristic !== 0)) {
+    throw new RangeError('A dual orthogonal factor requires odd-characteristic GSp or PGSp');
+  }
   const coordinates: SymplecticCharacterCoordinate[] = [];
   const conditions: SymplecticCharacterCondition[] = [];
   const weights: number[] = [];
@@ -41,7 +45,7 @@ export function dualCharacterDomain(
     // In GSpin and Spin a single projected -1 plane has toral connected
     // centralizer. In SO it also has a determinant-reversing component.
     let kind: 'full-reciprocal-orbit' | 'full-or-isolated-quadratic' = 'full-reciprocal-orbit';
-    if (form.similitude && degree === 1 && size === 1) {
+    if (form.similitude && !input.orthogonal && degree === 1 && size === 1) {
       kind = 'full-or-isolated-quadratic';
     }
     conditions.push(Object.freeze({ kind, coordinate: i, degree, sign }));
@@ -79,8 +83,24 @@ export function dualCharacterDomain(
     );
   }
   if (form.kind === 'pgsp') {
+    const offset = input.orthogonal
+      ? {
+          offset: new RationalLaurentPolynomial(
+            q
+              .sub(1)
+              .mul(input.orthogonal.rank)
+              .add(1 - input.orthogonal.sign),
+            2,
+          ),
+        }
+      : {};
     conditions.push(
-      Object.freeze({ kind: 'scalar-trivial', weights: Object.freeze(weights), modulus: q.sub(1) }),
+      Object.freeze({
+        kind: 'scalar-trivial',
+        weights: Object.freeze(weights),
+        modulus: q.sub(1),
+        ...offset,
+      }),
     );
   }
   return { coordinates: Object.freeze(coordinates), conditions: Object.freeze(conditions) };
