@@ -1309,8 +1309,10 @@ Simpson–Frame's σ, a primitive element of F\_(q²)×. With α(σ) = η, their
 norm-one generators are ρ = σˢ and ε = ηˢ. Simpson–Frame's own τ has order
 q²−q+1 and plays no role in this Borel chart.
 
-Table 1a (printed p.487) supplies the classes; Table 1b (p.488), column χ_rt^(v),
-supplies these character values. Section 7 (p.493) fixes the generators.
+Table 1a (printed p.487) supplies the classes; Table 1b (p.488), column χ_rt^(u),
+supplies these character values. We write that character parameter as v below,
+keeping it separate from Hoyer–Nebe's subfamily index u. Section 7 (p.493) fixes
+the generators.
 
 | Class | Semisimple eigenvalues     | Repeated-block unipotence | Eigenvalue condition | Borel-torus formula           |
 | ----- | -------------------------- | ------------------------- | -------------------- | ----------------------------- |

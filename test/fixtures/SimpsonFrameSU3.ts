@@ -11,7 +11,7 @@ export const simpsonFrameSU3Reference = Object.freeze({
     'https://www.cambridge.org/core/services/aop-cambridge-core/content/view/S0008414X00050513',
   sourcePDFSHA256: 'cc542e0cf9a4bb497905dad9a9d38315c892ed9ebcb939c500eaa97707cbdad1',
   classTable: 'Table 1a, p.487',
-  characterTable: 'Table 1b, p.488, chi_rt^(v) column',
+  characterTable: 'Table 1b, p.488, chi_rt^(u) column; u is renamed v here',
   generatorDefinitions: 'section 7, p.493',
   inductionSource: 'https://www.math.rwth-aachen.de/~Gabriele.Nebe/papers/ODSL3SU3.pdf#page=7',
   inductionProposition: '4.6(a)-(b), with equations (3)-(4)',
