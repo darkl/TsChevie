@@ -52,6 +52,9 @@ label its unipotent characters, with degrees expressed in the field size q.
 | `tschevie/hecke`     | Standard and Kazhdan–Lusztig bases, cells and character tables      | [Unequal parameters in B₂](docs/hecke.md#type-b-unequal-parameter-character-tables), [Schur elements](docs/hecke-schur.md)                                                                                            |
 | `tschevie/unipotent` | Classes, characters, Green and ICC tables, Levi maps and formulas   | [Class labels](docs/unipotent-data.md), [characters](docs/unipotent-characters.md), [Green values](docs/green-values.md#symbolic-and-numeric-calls), [ICC matrices](docs/icc.md), [Levi maps](docs/harish-chandra.md) |
 
+Actual [unipotent irreducible values on mixed symplectic classes](docs/unipotent-mixed-values.md)
+include the nonuniform Fourier contribution.
+
 ## From a class profile to a character formula
 
 A class catalog describes profiles and symbolic existence conditions, including

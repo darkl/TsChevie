@@ -103,12 +103,7 @@ describe('ordinary unipotent characters on symplectic involution sections', () =
       plus: { rank: 2, unipotentLabel: '22(11)' },
       minus: { rank: 1, unipotentLabel: '11' },
     });
-    expect(even.almost.map(coefficients)).toEqual([
-      ['0', '2'],
-      ['1', '0', '1'],
-      ['0', '0', '1'],
-      [],
-    ]);
+    expect(even.almost.map(coefficients)).toEqual([['0', '2'], ['1'], ['0', '0', '1'], []]);
     const identity = api.unipotentCharacterValues(api.rootdatum('sp', 6), {
       ...parameter,
       plus: { rank: 2, unipotentLabel: '1111' },

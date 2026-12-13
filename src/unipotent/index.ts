@@ -411,3 +411,17 @@ export type {
   OddOrthogonalJordanProfile,
 } from './class-functions/catalogs/OddOrthogonalJordanTypes.js';
 export type { OrthogonalBlockOrbit } from './class-functions/symbolic/orthogonal/OrthogonalBlockClasses.js';
+
+export {
+  SymbolicUnipotentCharacterValues,
+  unipotentCharacterValues,
+} from './class-functions/irreducible/UnipotentCharacterValues.js';
+export type {
+  SymplecticInvolutionBlock,
+  SymplecticInvolutionParameter,
+  UnipotentCharacterValueCondition,
+  UnipotentCharacterValueOptions,
+  UnipotentInvolutionOrbit,
+  NumericUnipotentCharacterValues,
+  UnipotentCharacterValueData,
+} from './class-functions/irreducible/UnipotentCharacterValueTypes.js';
