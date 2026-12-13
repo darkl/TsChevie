@@ -87,43 +87,53 @@ export function evenCharacterArguments(
   factors: readonly SymplecticCharacterFactor[],
   cycles: readonly EvenTorusCycle[],
   point: readonly SymbolicElement[],
+  multiplier: SymbolicElement,
+  includeMultiplier: boolean,
 ): readonly EigenvalueExpression[] {
-  return Object.freeze(
-    factors.map((factor, index) => {
-      const values: EigenvalueExpression[] = [];
-      for (const [i, cycle] of cycles.entries()) {
-        if (cycle.factor !== index) {
-          continue;
-        }
-        const value = point[i];
-        if (
-          cycle.relativeLength === 1 ||
-          (value.expression.kind === 'constant' && value.expression.value === 1)
-        ) {
-          values.push(value.expression);
-        } else if (factor.sign === 1) {
-          values.push(
-            Object.freeze({
-              kind: 'norm',
-              value: value.expression,
-              fromDegree: cycle.length,
-              toDegree: factor.degree,
-            }),
-          );
-        } else {
-          const product: SymbolicElement[] = [];
-          for (let power = 0; power < cycle.relativeLength; power++) {
-            product.push(
-              elementPower(symbolicFrobenius(value, factor.degree * power), (-1) ** power),
-            );
+  const argumentsList = factors.map((factor, index) => {
+    const values: EigenvalueExpression[] = [];
+    for (const [i, cycle] of cycles.entries()) {
+      if (cycle.factor !== index) {
+        continue;
+      }
+      const value = point[i];
+      if (
+        cycle.relativeLength === 1 ||
+        (value.expression.kind === 'constant' &&
+          value.expression.value === 1 &&
+          multiplier.expression.kind === 'constant' &&
+          multiplier.expression.value === 1)
+      ) {
+        values.push(value.expression);
+      } else if (factor.sign === 1) {
+        values.push(
+          Object.freeze({
+            kind: 'norm',
+            value: value.expression,
+            fromDegree: cycle.length,
+            toDegree: factor.degree,
+          }),
+        );
+      } else {
+        const product: SymbolicElement[] = [];
+        for (let power = 0; power < cycle.relativeLength; power++) {
+          if (power % 2 === 1) {
+            product.push(multiplier);
           }
-          values.push(elementProduct(product).expression);
+          product.push(
+            elementPower(symbolicFrobenius(value, factor.degree * power), (-1) ** power),
+          );
         }
+        values.push(elementProduct(product).expression);
       }
-      if (values.length === 0) {
-        return symbolicConstant(1).expression;
-      }
-      return expressionProduct(values);
-    }),
-  );
+    }
+    if (values.length === 0) {
+      return symbolicConstant(1).expression;
+    }
+    return expressionProduct(values);
+  });
+  if (includeMultiplier) {
+    argumentsList.push(multiplier.expression);
+  }
+  return Object.freeze(argumentsList);
 }

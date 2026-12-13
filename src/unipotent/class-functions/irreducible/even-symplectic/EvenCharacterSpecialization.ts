@@ -16,7 +16,8 @@ function characterOrbits(
   q: bigint,
   exponents: readonly bigint[],
 ): void {
-  const orbits = data.characterCoordinates.map((coordinate, i) => {
+  const orbits = data.character.factors.map((_, i) => {
+    const coordinate = data.characterCoordinates[i];
     const modulus = coordinate.modulus.evaluate(q).toBigInt();
     const phase = new Rational(exponents[i], modulus);
     const values: string[] = [];
@@ -24,7 +25,11 @@ function characterOrbits(
       const value = phase.mul(q ** BigInt(power));
       values.push(String(moduloOne(value)), String(moduloOne(value.neg())));
     }
-    if (new Set(values).size !== 2 * coordinate.degree) {
+    const isolated =
+      data.characterConditions.some(
+        (c) => c.kind === 'full-or-isolated-quadratic' && c.coordinate === i,
+      ) && moduloOne(phase).equals(new Rational(1, 2));
+    if (!isolated && new Set(values).size !== 2 * coordinate.degree) {
       throw new RangeError(
         'The selected character does not have the required full reciprocal dual orbit',
       );
@@ -32,6 +37,12 @@ function characterOrbits(
     return new Set(values);
   });
   for (const condition of data.characterConditions) {
+    if (condition.kind === 'scalar-trivial') {
+      const scalar = condition.weights.reduce((sum, m, i) => sum + BigInt(m) * exponents[i], 0n);
+      if (scalar % condition.modulus.evaluate(q).toBigInt() !== 0n) {
+        throw new RangeError('The character must be trivial on scalar matrices to descend to PGSp');
+      }
+    }
     if (
       condition.kind === 'distinct-dual-orbits' &&
       [...orbits[condition.left]].some((value) => orbits[condition.right].has(value))

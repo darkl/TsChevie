@@ -1,3 +1,4 @@
+import type { SymplecticJordanValueData } from '../odd-symplectic/OddTypes.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
@@ -21,6 +22,8 @@ export interface SymplecticCharacterFactor {
 export interface SymplecticJordanCharacter {
   /** Zero selects odd characteristic. Omission preserves the characteristic-two convention. */
   readonly characteristic?: 0 | 2;
+  /** Name the shared multiplier character, appended after the determinants. Omission fixes its exponent at zero. */
+  readonly multiplierCharacter?: string;
   /** Unipotent row of Sp_(2r), indexed by unipotentCharacters(rootdatum('sp',2*r)). */
   readonly residual?: { readonly rank: number; readonly characterIndex: number };
   readonly factors: readonly SymplecticCharacterFactor[];
@@ -31,16 +34,24 @@ export interface SymplecticCharacterCoordinate {
   readonly name: string;
   readonly degree: number;
   readonly sign: 1 | -1;
+  /** Order on the isometry kernel, or the full order for a pure multiplier. */
   readonly modulus: LaurentPolynomial;
+  /** If present, modulus times this generator equals multiplierPower times the common multiplier generator. */
+  readonly multiplierPower?: number;
 }
 
 /** Inspectable conditions making the dual Levi the full semisimple centralizer. */
 export type SymplecticCharacterCondition =
   | {
-      readonly kind: 'full-reciprocal-orbit';
+      readonly kind: 'full-reciprocal-orbit' | 'full-or-isolated-quadratic';
       readonly coordinate: number;
       readonly degree: number;
       readonly sign: 1 | -1;
+    }
+  | {
+      readonly kind: 'scalar-trivial';
+      readonly weights: readonly number[];
+      readonly modulus: LaurentPolynomial;
     }
   | { readonly kind: 'distinct-dual-orbits'; readonly left: number; readonly right: number };
 
@@ -62,7 +73,11 @@ export interface SpecializedSymplecticCharacterExpression {
 }
 
 /** Retained public data for a q-symbolic ordinary character value. */
-export interface SymplecticCharacterExpressionData {
+export interface SymplecticCharacterExpressionData
+  extends Pick<
+    SymplecticJordanValueData,
+    'projectiveParameter' | 'classInfo' | 'selfDualUnipotentOrbit'
+  > {
   readonly group: RootDatum;
   readonly coset?: RootDatumCoset;
   readonly character: SymplecticJordanCharacter;

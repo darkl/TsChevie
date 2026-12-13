@@ -1,0 +1,75 @@
+import { q } from '../../../../algebra/LaurentPolynomial.js';
+import type { SymplecticValueForm } from '../SymplecticValueForms.js';
+import type {
+  SymplecticCharacterCondition,
+  SymplecticCharacterCoordinate,
+  SymplecticJordanCharacter,
+} from './EvenCharacterTypes.js';
+
+/**
+ * The determinant of a unitary similitude block of size m has norm mu^m.
+ * Consequently its character generator has (q^d+1)-st power omega^m.
+ * One multiplier generator serves the entire Levi.
+ */
+export function dualCharacterDomain(
+  form: SymplecticValueForm,
+  input: SymplecticJordanCharacter,
+): {
+  readonly coordinates: readonly SymplecticCharacterCoordinate[];
+  readonly conditions: readonly SymplecticCharacterCondition[];
+} {
+  const coordinates: SymplecticCharacterCoordinate[] = [];
+  const conditions: SymplecticCharacterCondition[] = [];
+  const weights: number[] = [];
+  for (const [i, factor] of input.factors.entries()) {
+    const { degree, sign, partition } = factor;
+    const size = partition.reduce((sum, x) => sum + x, 0);
+    weights.push(size);
+    const extra: { multiplierPower?: number } = {};
+    if (form.similitude && sign === -1) {
+      extra.multiplierPower = size;
+    }
+    coordinates.push(
+      Object.freeze({
+        name: factor.character,
+        degree,
+        sign,
+        modulus: q.pow(degree).sub(sign),
+        ...extra,
+      }),
+    );
+    // In GSpin and Spin a single projected -1 plane has toral connected
+    // centralizer. In SO it also has a determinant-reversing component.
+    let kind: 'full-reciprocal-orbit' | 'full-or-isolated-quadratic' = 'full-reciprocal-orbit';
+    if (form.similitude && degree === 1 && size === 1) {
+      kind = 'full-or-isolated-quadratic';
+    }
+    conditions.push(Object.freeze({ kind, coordinate: i, degree, sign }));
+  }
+  for (const [left, a] of input.factors.entries()) {
+    for (let right = left + 1; right < input.factors.length; right++) {
+      const b = input.factors[right];
+      if (a.degree === b.degree && (a.sign === b.sign || (form.similitude && a.degree === 1))) {
+        conditions.push(Object.freeze({ kind: 'distinct-dual-orbits', left, right }));
+      }
+    }
+  }
+  if (input.multiplierCharacter !== undefined) {
+    const name = input.multiplierCharacter;
+    if (
+      !form.similitude ||
+      !/^[\p{L}_][\p{L}\p{N}_]*$/u.test(name) ||
+      coordinates.some((c) => c.name === name)
+    ) {
+      throw new RangeError('Select a distinct multiplier character name on a similitude form');
+    }
+    coordinates.push(Object.freeze({ name, degree: 1, sign: 1, modulus: q.sub(1) }));
+    weights.push(2);
+  }
+  if (form.kind === 'pgsp') {
+    conditions.push(
+      Object.freeze({ kind: 'scalar-trivial', weights: Object.freeze(weights), modulus: q.sub(1) }),
+    );
+  }
+  return { coordinates: Object.freeze(coordinates), conditions: Object.freeze(conditions) };
+}

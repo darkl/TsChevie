@@ -94,6 +94,15 @@ export function evenLeviRow(
   residualIndex: number,
   partitions: readonly (readonly number[])[],
 ): number {
+  // Toral factors have a unique unipotent row. A rank-one A frame can
+  // present the split torus by two marked GL1 coordinates.
+  if (
+    residualRank === 0 &&
+    partitions.every((parts) => parts.length === 1 && parts[0] === 1) &&
+    table.sourceCharacters.length === 1
+  ) {
+    return 0;
+  }
   const keys = partitions.map((parts) => 'p' + parts.join(','));
   if (residualRank > 0) {
     const model = rootdatum('sp', 2 * residualRank);

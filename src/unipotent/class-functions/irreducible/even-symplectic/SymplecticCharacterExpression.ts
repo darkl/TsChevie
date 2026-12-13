@@ -1,14 +1,21 @@
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
-import { prepareSymplecticValueClass } from '../SymplecticValueForms.js';
+import {
+  prepareSymplecticValueClass,
+  specializeSymplecticValueClass,
+  type PreparedSymplecticValueClass,
+} from '../SymplecticValueForms.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { Rational } from '../../../../algebra/Rational.js';
-import { q } from '../../../../algebra/LaurentPolynomial.js';
+import type {
+  SymplecticJordanValueParameter,
+  SymplecticJordanValueData,
+} from '../odd-symplectic/OddTypes.js';
+import { dualCharacterDomain } from './DualCharacterDomain.js';
 import { polynomialCombination } from '../../../green/GreenKernel.js';
 import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { unipotentCharacters } from '../../../UnipotentCharacters.js';
 import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
 import { expressionKey } from '../../symbolic/SymbolicElementArithmetic.js';
-import type { SymbolicElement } from '../../symbolic/SymbolicElementTypes.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
 import type { SymplecticSemisimpleCycleParameter } from '../../symbolic/ConstrainedExpressionTypes.js';
 import { evenSymplecticLevi, evenLeviRow } from './EvenLeviModels.js';
@@ -78,7 +85,10 @@ function normalizeCharacter(
   ) {
     throw new RangeError('Jordan character factors must fill the ambient symplectic rank');
   }
-  const branch: { characteristic?: 0 | 2 } = {};
+  const branch: { characteristic?: 0 | 2; multiplierCharacter?: string } = {};
+  if (input.multiplierCharacter !== undefined) {
+    branch.multiplierCharacter = input.multiplierCharacter;
+  }
   if (input.characteristic !== undefined) {
     branch.characteristic = input.characteristic;
   }
@@ -90,7 +100,7 @@ function normalizeCharacter(
 }
 
 /**
- * Exact ordinary irreducible values in the Levi-centralizer series of split Sp.
+ * Exact ordinary irreducible values in the Levi-centralizer series of split Sp and odd-characteristic GSp and PGSp.
  * The Jordan parameter is epsilon_G epsilon_M R_M^G(lambda tensor rho), under
  * the recorded full dual orbit conditions. The class side accepts the existing
  * arbitrary-rank symplectic Jordan parameters, including rational unipotent labels.
@@ -105,26 +115,42 @@ export class SymplecticCharacterExpression implements SymplecticCharacterExpress
   readonly characterConditions: readonly SymplecticCharacterCondition[];
   readonly conditions: SymplecticCharacterExpressionData['conditions'];
   readonly terms: readonly SymplecticCharacterTerm[];
-  private readonly elements: readonly SymbolicElement[];
+  readonly selfDualUnipotentOrbit?: NonNullable<
+    SymplecticJordanValueData['selfDualUnipotentOrbit']
+  >;
+  readonly projectiveParameter?: NonNullable<SymplecticJordanValueData['projectiveParameter']>;
+  readonly classInfo?: NonNullable<SymplecticJordanValueData['classInfo']>;
+  private readonly prepared: PreparedSymplecticValueClass;
 
   /** Build the formula without selecting q, eigenvalues, or residues of the dual characters. */
   constructor(
     input: RootDatum | RootDatumCoset,
     character: SymplecticJordanCharacter,
-    parameter: SymplecticSemisimpleCycleParameter,
+    parameter: SymplecticJordanValueParameter,
     maximumTerms: number = 100_000,
   ) {
     const characteristic = character.characteristic ?? 2;
-    const { form, data } = prepareSymplecticValueClass(input, parameter, { characteristic });
+    this.prepared = prepareSymplecticValueClass(input, parameter, { characteristic });
+    const { form, data, projective } = this.prepared;
+    if (data.selfDualUnipotentOrbit !== undefined) {
+      this.selfDualUnipotentOrbit = data.selfDualUnipotentOrbit;
+    }
+    if (projective !== undefined) {
+      this.projectiveParameter = projective.parameter;
+      this.classInfo = projective.classInfo;
+    }
     const { group } = form;
     if (form.coset !== undefined) {
       this.coset = form.coset;
     }
-    if (form.similitude) {
+    if (form.similitude && characteristic === 2) {
       throw new RangeError('This reduction requires the split symplectic isometry lattice');
     }
     const normalized = normalizeCharacter(character, group.semisimpleRank);
     const residual = normalized.residual ?? { rank: 0, characterIndex: 0 };
+    const domain = dualCharacterDomain(form, normalized);
+    this.characterCoordinates = domain.coordinates;
+    this.characterConditions = domain.conditions;
     const classBlocks = evenClassBlocks(data);
     const budget = enumerationBudget(maximumTerms, 'maximumTerms');
     let sign = 1n;
@@ -172,6 +198,8 @@ export class SymplecticCharacterExpression implements SymplecticCharacterExpress
           normalized.factors,
           expansion.cycles,
           position.point,
+          data.multiplier,
+          normalized.multiplierCharacter !== undefined,
         );
         const key = argument.map(expressionKey).join('|');
         let term = terms.get(key);
@@ -188,7 +216,6 @@ export class SymplecticCharacterExpression implements SymplecticCharacterExpress
     this.group = group;
     this.character = normalized;
     this.parameter = data.parameter;
-    this.elements = data.elements;
     this.degree = polynomialCombination([[levi.inducedDegrees[source], sign]]);
     let kind: 'characteristic-not' | 'characteristic-is' = 'characteristic-not';
     if (characteristic === 2) {
@@ -201,36 +228,6 @@ export class SymplecticCharacterExpression implements SymplecticCharacterExpress
       } as const),
       ...data.conditions,
     ]);
-    this.characterCoordinates = Object.freeze(
-      normalized.factors.map((factor) =>
-        Object.freeze({
-          name: factor.character,
-          degree: factor.degree,
-          sign: factor.sign,
-          modulus: q.pow(factor.degree).sub(factor.sign),
-        }),
-      ),
-    );
-    const conditions: SymplecticCharacterCondition[] = this.characterCoordinates.map(
-      (coordinate, i) =>
-        Object.freeze({
-          kind: 'full-reciprocal-orbit',
-          coordinate: i,
-          degree: coordinate.degree,
-          sign: coordinate.sign,
-        }),
-    );
-    for (let left = 0; left < normalized.factors.length; left++) {
-      for (let right = left + 1; right < normalized.factors.length; right++) {
-        if (
-          normalized.factors[left].degree === normalized.factors[right].degree &&
-          normalized.factors[left].sign === normalized.factors[right].sign
-        ) {
-          conditions.push(Object.freeze({ kind: 'distinct-dual-orbits', left, right }));
-        }
-      }
-    }
-    this.characterConditions = Object.freeze(conditions);
     this.terms = Object.freeze(
       [...terms.entries()]
         .sort(([a], [b]) => a.localeCompare(b))
@@ -254,20 +251,23 @@ export class SymplecticCharacterExpression implements SymplecticCharacterExpress
   specialize(
     options: DeligneLusztigExpressionSpecialization,
   ): SpecializedSymplecticCharacterExpression {
-    return specializeEvenCharacter(this, this.elements, options);
+    if (this.prepared.projective !== undefined) {
+      specializeSymplecticValueClass(this.prepared, options);
+    }
+    return specializeEvenCharacter(this, this.prepared.data.elements, options);
   }
 }
 
 /**
- * Compute actual irreducible values for an arbitrary supplied Jordan class of Sp_(2n).
+ * Compute actual irreducible values for an arbitrary supplied Jordan class of Sp_(2n), GSp or PGSp.
  * Character coordinates are central determinant characters of its rational dual Levi.
- * Their full reciprocal and disjoint orbit conditions ensure irreducibility.
+ * Use characteristic 0 for odd fields. PGSp additionally requires scalar-trivial pullback.
  * @throws RangeError for unsupported lattices, invalid Jordan data or exceeded term budgets.
  */
 export function symplecticCharacterExpression(
   input: RootDatum | RootDatumCoset,
   character: SymplecticJordanCharacter,
-  parameter: SymplecticSemisimpleCycleParameter,
+  parameter: SymplecticJordanValueParameter,
   maximumTerms: number = 100_000,
 ): SymplecticCharacterExpression {
   return new SymplecticCharacterExpression(input, character, parameter, maximumTerms);
