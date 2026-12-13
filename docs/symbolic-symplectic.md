@@ -695,8 +695,9 @@ a = γ^k ϑ^i,       a^q = γ^k ϑ^(qi),       μ = γ^(2k+i) = N(a).
 The ranges i∈{1,…,(q−1)/2}, k∈{1,…,q−1} imply a∉Fq. Thus
 a²≠μ and a^q=μ/a≠a. Table 1, printed p.9, identifies D2 as the
 semisimple spectrum (a,a^q,a,a^q); D5 has a size-two Jordan block on
-each eigenspace. The connected centralizer is U₂, with identity and
-regular unipotent selections, respectively.
+each eigenspace. The connected GSp centralizer is the unitary similitude
+group of degree two, with order q(q²−1)² in the source table. Its
+unipotent selections are identity and regular, respectively.
 
 The positive two-cycle torus in the Siegel Levi has coordinates (z,m),
 with z∈F\_(q²)× and m∈Fq×, and character Λ(z)σ(m). In Breeding's
