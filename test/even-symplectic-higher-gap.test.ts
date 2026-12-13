@@ -1,6 +1,10 @@
 import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
 import oracle from './fixtures/oracles/even-symplectic-ordinary.json' with { type: 'json' };
+import {
+  evenSymplecticPoint as point,
+  sp6EvenMixedClasses,
+} from './fixtures/SymplecticJordanCases.ts';
 
 function cyclotomic(coefficients: readonly number[], conductor: number): a.CyclotomicNumber {
   return coefficients.reduce(
@@ -8,25 +12,6 @@ function cyclotomic(coefficients: readonly number[], conductor: number): a.Cyclo
       sum.add(a.CyclotomicNumber.rootOfUnity(conductor, power).mul(coefficient)),
     a.CyclotomicNumber.of(0),
   );
-}
-function point(rank: number, label: string, mixed: boolean): a.SymplecticSemisimpleCycleParameter {
-  const cycles: a.SymplecticSemisimpleCycleParameter['cycles'][number][] = [];
-  if (mixed) {
-    cycles.push({
-      length: 1,
-      sign: -1,
-      multiplicity: 1,
-      element: a.symbolicElement('a', { fieldDegree: 2, norm: a.symbolicConstant(1) }),
-    });
-  }
-  return {
-    kind: 'symplectic',
-    stratum: 'semisimple-cycles',
-    cycles,
-    selfDualBlocks: [
-      { rank, element: a.symbolicConstant(1), unipotentClass: { label, characteristic: 2 } },
-    ],
-  };
 }
 it('matches all twelve unipotent and six nonunipotent rows on the Sp6(2) mixed section', () => {
   const group = a.rootdatum('sp', 6);
@@ -40,10 +25,7 @@ it('matches all twelve unipotent and six nonunipotent rows on the Sp6(2) mixed s
       factors: [{ degree: 1, sign: -1 as const, partition: [1], character: 'eta' }],
     })),
   ];
-  const points = [
-    ...['111111', '21111', '(22)11', '2211', '222'].map((label) => point(3, label, false)),
-    ...['1111', '22', '(22)', '211', '4(11)', '4(2)'].map((label) => point(2, label, true)),
-  ];
+  const points = sp6EvenMixedClasses();
   const table = oracle.tables[1];
   const columns = [0, 1, 2, 3, 4, 5, 6, 8, 7, 9, 10];
   expect(columns.slice(5).map((i) => table.cube[i])).toEqual([1, 4, 3, 2, 10, 11]);

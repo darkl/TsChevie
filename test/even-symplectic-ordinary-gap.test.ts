@@ -2,41 +2,8 @@ import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
 import oracle from './fixtures/oracles/even-symplectic-ordinary.json' with { type: 'json' };
 
-const unit = a.symbolicConstant(1);
-function primary(
-  name: string,
-  degree: number,
-  multiplicity: number,
-  partition: readonly number[],
-): a.SymplecticSemisimpleCycleParameter['cycles'][number] {
-  return {
-    length: degree,
-    sign: -1,
-    multiplicity,
-    unipotentPartition: partition,
-    element: a.symbolicElement(name, { fieldDegree: 2 * degree, norm: unit, normToDegree: degree }),
-  };
-}
-function fixed(
-  rank: number,
-  label: string,
-): NonNullable<a.SymplecticSemisimpleCycleParameter['selfDualBlocks']>[number] {
-  return { rank, element: unit, unipotentClass: { label, characteristic: 2 } };
-}
-function sp4Classes(): readonly a.SymplecticSemisimpleCycleParameter[] {
-  return [
-    ...['1111', '22', '(22)', '211', '4(11)', '4(2)'].map((label) => ({
-      cycles: [],
-      selfDualBlocks: [fixed(2, label)],
-    })),
-    ...['11', '2'].map((label) => ({
-      cycles: [primary('a', 1, 1, [1])],
-      selfDualBlocks: [fixed(1, label)],
-    })),
-    ...[[1, 1], [2]].map((partition) => ({ cycles: [primary('a', 1, 2, partition)] })),
-    { cycles: [primary('b', 2, 1, [1])] },
-  ].map((point) => ({ kind: 'symplectic', stratum: 'semisimple-cycles', ...point }));
-}
+import { sp4EvenClasses } from './fixtures/SymplecticJordanCases.ts';
+
 function sp4Characters(): readonly a.SymplecticJordanCharacter[] {
   return [
     ...Array.from({ length: 6 }, (_, characterIndex) => ({
@@ -57,7 +24,7 @@ it('recovers all eleven ordinary rows on all classes of Sp4(2), including repeat
   const group = a.rootdatum('sp', 4);
   const actual = sp4Characters()
     .map((character) =>
-      sp4Classes()
+      sp4EvenClasses()
         .map((point) =>
           a
             .symplecticCharacterExpression(group, character, point)
