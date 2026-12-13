@@ -4,7 +4,9 @@
 Jordan classes of split Sp, GSp and adjoint symplectic groups. Its coefficients
 are exact polynomials in q, in either characteristic branch. The rational
 unipotent labels are the existing Sp labels, including their component suffixes. The involution input below selects
-the four-symbol family; the general Jordan input selects all unipotent rows.
+the four-symbol family. The general Jordan input selects all unipotent rows.
+For other irreducibles, see [odd-characteristic Levi series](#odd-characteristic-levi-series),
+[the projective Weil row](#the-projective-weil-row) and [even-characteristic ordinary characters](#even-characteristic-ordinary-characters).
 
 ```ts
 import { rootdatum, unipotentCharacterValues } from 'tschevie';
@@ -383,7 +385,134 @@ For example, with `GAP3_ROOT` pointing to that checkout:
 The output matches `test/fixtures/oracles/even-symplectic-ordinary.json` as JSON.
 Ordinary tests use that stored data without GAP3 or Julia.
 
-This entry point accepts split Sp lattices and compatible identity Frobenius
-cosets, at arbitrary rank. Similitude and projective lattices and odd
-characteristic remain separate extensions. It evaluates a supplied irreducible
-parameter and class; it does not enumerate ordinary irreducibles.
+The even-characteristic branch accepts split Sp lattices and compatible
+identity Frobenius cosets. Its default remains characteristic two.
+
+## Odd-characteristic Levi series
+
+Use `characteristic: 0` on the character to evaluate an ordinary irreducible
+of Sp, GSp or PGSp when the **full dual centralizer is a Levi**. The same
+rank and partition conventions apply. Supply any Jordan class from the
+[classes guide](symbolic-symplectic.md) or the [PGSp catalog](projective-symplectic-classes.md).
+The construction keeps q, eigenvalues and character arguments formal.
+
+```ts
+import { rootdatum, symbolicConstant, symplecticCharacterExpression } from 'tschevie';
+
+const row = symplecticCharacterExpression(
+  rootdatum('sp', 6),
+  {
+    characteristic: 0,
+    residual: { rank: 2, characterIndex: 5 }, // Sp4 cuspidal unipotent
+    factors: [{ degree: 1, sign: -1, partition: [1], character: 'eta' }],
+  },
+  {
+    kind: 'symplectic',
+    stratum: 'semisimple-cycles',
+    cycles: [],
+    selfDualBlocks: [
+      {
+        rank: 1,
+        element: symbolicConstant(-1),
+        unipotentClass: { characteristic: 0, label: '2(11)' },
+      },
+      {
+        rank: 2,
+        element: symbolicConstant(1),
+        unipotentClass: { characteristic: 0, label: '211(11)' },
+      },
+    ],
+  },
+);
+console.log(row.terms.map((term) => term.coefficient.toString()).join(', '));
+console.log(row.specialize({ fieldSize: 3, eigenvalues: {}, character: [1] }).value.toString());
+```
+
+```text
+(q^2 - q)/2, (-q^3 + 2q^2 - 2q + 1)/2
+-10
+```
+
+The arguments are `eta(-1)` and `eta(1)`. Changing `211(11)` to `211(2)`
+gives 8 at the same specialization. The two rational labels have equal
+ordinary torus Green values. The calculation retains the nonprincipal local
+systems of the residual unipotent character through induction. This also
+applies to exchanged symplectic factors over the quadratic return field.
+
+### Character coordinates and descent
+
+Each determinant exponent k belongs to a block of size m and return degree d.
+The dual parameter has phase k/(q^d−sign). Its Frobenius and reciprocal orbit
+must have 2d elements and be disjoint from the other orbits. GSp and PGSp
+also admit one isolated quadratic parameter of degree one and size one.
+The corresponding plane in the projected odd orthogonal group has a toral
+centralizer in the spin cover. On Sp the full dual centralizer in SO has an
+extra component. `specialize` rejects that parameter on Sp.
+
+- On Sp, add `descent: 'psp'` to check a finite-image PSp character on an Sp
+  lift. The sum of m times k must be even. Either central lift then gives
+  the same answer.
+- On GSp or PGSp, `multiplierCharacter` optionally names the final coordinate
+  with exponent b on the common multiplier μ. Omitting it fixes b at zero.
+  A positive block uses the ordinary determinant norm. A negative block uses
+  the alternating transport x, μ/x^(q^d), x^(q^(2d)), … in the determinant D.
+  The relation D^(q^d+1) = μ^m is recorded by `multiplierPower`. Adding q^d+1
+  to k requires subtracting m from b to preserve the character.
+- The adjoint `rootdatum('psp', 2*n)` evaluates PGSp on either multiplier
+  coset. Its `scalar-trivial` condition requires sum(m k) + 2b = 0 modulo q−1.
+  Marked scalar stabilizers contribute no multiplicity. The result retains
+  the supplied `projectiveParameter`, `classInfo` and simultaneous rational
+  label orbit where applicable.
+
+These are supplied character parameters. Different Weyl representatives can
+label the same row. The reduction uses signed Lusztig induction in the
+Levi-centralizer case (Digne–Michel, _Representations of Finite Groups of Lie
+Type_, 1991, Theorem 13.25) and the
+[local character formula](https://arxiv.org/pdf/2003.14231#page=2).
+A larger projected −1 space carries an even orthogonal factor of type D.
+General rows for this factor and the component extensions in disconnected
+centralizers are outside the current parameterization.
+
+### The projective Weil row
+
+`projectiveSymplecticWeilExpression(group, parameter)` evaluates one further
+odd-characteristic irreducible of PGSp and its inflation to GSp.
+Its degree is q^n + κ(−1)^n with κ the quadratic character. The value is zero
+on nonsquare multipliers. On the square coset choose the branch for q modulo
+four and multiply `squareCoefficient` by the quadratic characters listed in
+`quadraticArguments`. Divide each eigenvalue by the common `multiplierRoot`,
+or by either base-field square root of μ when no self-dual block fixes the root.
+The indicated order is q^d−1 or q^d+1. The two root choices give the same
+sum. `specialize({fieldSize, eigenvalues})` checks the class and returns
+the exact degree and value as big integers.
+
+```ts
+import {
+  projectiveSymplecticClassTypes,
+  projectiveSymplecticWeilExpression,
+  rootdatum,
+} from 'tschevie';
+
+const catalog = projectiveSymplecticClassTypes(rootdatum('psp', 4), { scope: 'all' });
+const info = catalog.classInfo({
+  primary: [],
+  selfDual: [
+    { root: 'plus', rank: 1, unipotentLabel: '2(11)' },
+    { root: 'minus', rank: 1, unipotentLabel: '11' },
+  ],
+  multiplierSquareClass: 'square',
+  scalarOrder: 1,
+});
+const row = projectiveSymplecticWeilExpression(catalog.group, info.parameter);
+console.log(row.specialize({ fieldSize: 3, eigenvalues: { mu: 0, rho: 0 } }).value);
+```
+
+```text
+-3n
+```
+
+The normalization uses [Ladisch, Theorems B–C](https://arxiv.org/pdf/2303.09676#page=3)
+and [Pan, Proposition 4.9 and Corollary 4.11](https://arxiv.org/pdf/1906.01158#page=22).
+Exact checks use the GAP3 pin above. They include `2.S6(3)` row 87 on mixed
+classes, `U4(2).2` rows 3, 22 and 23 on all 25 classes, and `S6(3).2`
+row 3 on two rank-three mixed classes.
