@@ -75,7 +75,12 @@ it('checks the nonuniform two-sign core on four rational Sp6(3) mixed classes un
     oracle.orders[i] === 12 && oracle.centralizers[i] === 144 ? [i] : [],
   );
   expect(columns).toHaveLength(4);
-  expect(columns.every((i) => oracle.ninth[i] === 24)).toBe(true);
+  expect(columns.every((i) => oracle.ninth[i] === 22)).toBe(true);
+  const semisimple = oracle.columns.indexOf(22);
+  const lineTrace = exact(oracle.values[oracle.degrees.indexOf(168)][semisimple])
+    .add(exact(oracle.values[oracle.degrees.indexOf(195)][semisimple]))
+    .add(1);
+  expect(lineTrace.equals(8)).toBe(true);
   const expected = columns
     .map((column) =>
       rows.map((row) => exact(oracle.values[row.candidates[0]][column]).toString()).join('|'),
