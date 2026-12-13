@@ -1,3 +1,4 @@
+import type { Rational } from '../../../algebra/Rational.js';
 import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
 import { projectiveSymplecticFrame } from '../catalogs/projective/ProjectiveSymplecticFrame.js';
@@ -238,7 +239,7 @@ export function prepareSymplecticValueClass(
 export function specializeSymplecticValueClass(
   prepared: PreparedSymplecticValueClass,
   options: SymplecticUnipotentValueSpecialization,
-): bigint {
+): { readonly q: bigint; readonly values: ReadonlyMap<string, Rational> } {
   const { projective } = prepared;
   if (projective !== undefined) {
     if (!projective.classInfo.classExists(options.fieldSize)) {
@@ -250,9 +251,9 @@ export function specializeSymplecticValueClass(
         projective.classInfo,
         prepared.data,
         options,
-      ).q;
+      );
     }
-    return projectiveSymplecticSpectrum(projective.parameter, options).q;
+    return projectiveSymplecticSpectrum(projective.parameter, options);
   }
   let kind: 'characteristic-is' | 'characteristic-not' = 'characteristic-not';
   if (prepared.characteristic === 2) {
@@ -262,5 +263,5 @@ export function specializeSymplecticValueClass(
     prepared.data.elements,
     [{ kind, prime: 2 }, ...prepared.data.conditions],
     options,
-  ).q;
+  );
 }

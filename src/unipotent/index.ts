@@ -440,6 +440,12 @@ export type {
   SymplecticCharacterExpressionData,
 } from './class-functions/irreducible/even-symplectic/EvenCharacterTypes.js';
 
+export {
+  projectiveSymplecticWeilExpression,
+  type ProjectiveSymplecticWeilExpression,
+  type ProjectiveWeilBranch,
+} from './class-functions/irreducible/odd-symplectic/ProjectiveWeil.js';
+
 export { SymbolicSymplecticJordanValues } from './class-functions/irreducible/odd-symplectic/JordanValues.js';
 export type {
   SymplecticJordanValueData,

@@ -87,7 +87,7 @@ export class SymbolicSymplecticJordanValues implements SymplecticJordanValueData
 
   /** Validate the field, supplied marks and rational family before evaluating every row. */
   specialize(options: SymplecticUnipotentValueSpecialization): SpecializedSymplecticJordanValues {
-    const q = specializeSymplecticValueClass(this.prepared, options);
+    const { q } = specializeSymplecticValueClass(this.prepared, options);
     return Object.freeze({
       fieldSize: q,
       scalar: Object.freeze(this.scalar.map((value) => Rational.of(value.evaluate(q)).toBigInt())),

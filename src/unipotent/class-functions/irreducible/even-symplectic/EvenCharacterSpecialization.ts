@@ -2,8 +2,10 @@ import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { Rational, integer, safeNumber } from '../../../../algebra/Rational.js';
 import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { eigenvaluePhase } from '../../symbolic/EigenvalueSpecialization.js';
-import { validatedEigenvalues } from '../../symbolic/ConstrainedSpecialization.js';
-import type { SymbolicElement } from '../../symbolic/SymbolicElementTypes.js';
+import {
+  specializeSymplecticValueClass,
+  type PreparedSymplecticValueClass,
+} from '../SymplecticValueForms.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
 import type {
   SymplecticCharacterExpressionData,
@@ -55,10 +57,10 @@ function characterOrbits(
 /** Specialize polynomial and character phases only after both independent domains are validated. */
 export function specializeEvenCharacter(
   data: SymplecticCharacterExpressionData,
-  elements: readonly SymbolicElement[],
+  prepared: PreparedSymplecticValueClass,
   options: DeligneLusztigExpressionSpecialization,
 ): SpecializedSymplecticCharacterExpression {
-  const { q, values } = validatedEigenvalues(elements, data.conditions, options);
+  const { q, values } = specializeSymplecticValueClass(prepared, options);
   const selected = options.character ?? Array<bigint>(data.characterCoordinates.length).fill(0n);
   if (selected.length !== data.characterCoordinates.length) {
     throw new RangeError('Select one exponent for each determinant character coordinate');

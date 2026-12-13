@@ -1,7 +1,6 @@
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import {
   prepareSymplecticValueClass,
-  specializeSymplecticValueClass,
   type PreparedSymplecticValueClass,
 } from '../SymplecticValueForms.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
@@ -251,10 +250,7 @@ export class SymplecticCharacterExpression implements SymplecticCharacterExpress
   specialize(
     options: DeligneLusztigExpressionSpecialization,
   ): SpecializedSymplecticCharacterExpression {
-    if (this.prepared.projective !== undefined) {
-      specializeSymplecticValueClass(this.prepared, options);
-    }
-    return specializeEvenCharacter(this, this.prepared.data.elements, options);
+    return specializeEvenCharacter(this, this.prepared, options);
   }
 }
 
