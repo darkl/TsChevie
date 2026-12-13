@@ -130,3 +130,66 @@ it('recovers signed rank-six bitraces from ordinary rows on all return labels', 
     }
   }
 });
+
+// In the relative B1 induction the preferred pair exchanges its two
+// alphabets for defect three. A unitary singleton changes just the first sign.
+it('retains the exchanged factor when removing a linear or unitary primary', () => {
+  const group = a.rootdatum('csp', 6);
+  const mu = a.symbolicElement('mu', { fieldDegree: 1 });
+  for (const sign of [1, -1] as const) {
+    const element =
+      sign === 1
+        ? a.symbolicElement('z', { fieldDegree: 1 })
+        : a.symbolicElement('z', { fieldDegree: 2, norm: mu });
+    for (const [label, phase] of [
+      ['2(11)', 1],
+      ['2(2)', -1],
+    ] as const) {
+      const values = a.unipotentCharacterValues(group, {
+        ...exchanged(1, label),
+        cycles: [{ length: 1, multiplicity: 1, sign, element }],
+      });
+      expect(values.selfDualUnipotentOrbit?.representatives).toEqual([[label]]);
+      for (const [name, value] of [
+        ['B2:2', sign * phase],
+        ['B2:11', phase],
+      ] as const) {
+        const row = values.characters.findIndex((c) => c.name === name);
+        expect(canonicalPolynomial(values.almost[row])).toEqual([[1, String(value), '0']]);
+      }
+      const z = sign === 1 ? 0 : new a.Rational(1, 8);
+      expect(
+        values.specialize({ fieldSize: 3, eigenvalues: { ...mark.eigenvalues, z } }).scalar,
+      ).toHaveLength(12);
+    }
+  }
+});
+
+it('has the signed Steinberg degree of a single return group at identity unipotence', () => {
+  for (const rank of [1, 2, 3]) {
+    const values = projective(rank, '1'.repeat(2 * rank));
+    const steinberg = values.characters.findIndex((c) => c.degree.equals(a.q.pow((2 * rank) ** 2)));
+    expect(canonicalPolynomial(values.scalar[steinberg])).toEqual([
+      [2 * rank ** 2, String((-1) ** rank), '0'],
+    ]);
+  }
+});
+
+it('rejects impossible return fields even when a valid odd label is supplied', () => {
+  const point = exchanged(1, '2(11)');
+  expect(() =>
+    a.unipotentCharacterValues(a.rootdatum('sp', 4), {
+      ...point,
+      multiplier: a.symbolicConstant(1),
+    }),
+  ).toThrow(/nonsquare/);
+  expect(() =>
+    a.unipotentCharacterValues(a.rootdatum('csp', 4), {
+      ...point,
+      selfDualBlocks: (point.selfDualBlocks ?? []).map((b) => ({
+        ...b,
+        unipotentClass: { characteristic: 2 as const, label: '2' },
+      })),
+    }),
+  ).toThrow(/odd characteristic/);
+});

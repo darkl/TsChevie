@@ -16,8 +16,8 @@ import { localizedInvolutionAlmost } from './LocalTraces.js';
 
 /**
  * Normalize a residual core in its recorded rational-label characteristic branch.
- * A missing sign leaves a central unipotent class. Frobenius power compatibility
- * fixes all cuspidal comparison phases, including higher-defect columns.
+ * One fixed eigenvalue leaves a central unipotent class. Two geometric
+ * eigenvalues use either the split trace product or the single return trace.
  */
 export function symplecticCoreValues(
   rank: number,

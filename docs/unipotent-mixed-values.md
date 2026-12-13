@@ -194,12 +194,26 @@ representatives are evaluated once, without summing them or fusing each block
 independently. Changing just one local rational label can change actual values
 while preserving their uniform projections.
 
-The nonsquare odd-q multiplier coset is supported when all primary factors
-are GL or unitary: the same rational Levi restriction and return-field tables
-apply. A degree-two self-dual block, whose two geometric symplectic factors
-are exchanged by Frobenius, raises an explicit error. Its class labels and
-ordinary Green factors exist, but actual irreducible evaluation still requires
-the normalized nonuniform local trace on this factor-exchanging fibre.
+For odd q and a nonsquare multiplier μ, a root ρ of ρ² = μ satisfies
+ρ^q = −ρ. Supply one degree-two self-dual block of rank r for the exchanged
+pair, or select `root: 'exchanged'` in the [PGSp catalog](projective-symplectic-classes.md).
+It contributes 2r to the ambient rank. Use the rational Sp(2r) unipotent
+label over q². Both choices of ρ give the same character values. Other
+GL and unitary primaries retain their own return fields.
+
+The calculation uses one local IC trace over q². Signed cycles double
+in length and keep their signs. The exchange phase is normalized on the
+cuspidal support using the flag count at defect three and the integral
+special Fourier row at higher defects. For example, a rank-one return
+block labeled `2(11)` gives the almost-character entry q at `B2` in GSp₄,
+while `2(2)` gives −q. Their uniform projections coincide.
+
+The regressions check the six unipotent rows on columns 16, 21 and 20 of
+[the GAP3 table U4(2).2](https://github.com/jmichel7/gap3-jm/blob/64365f30757f5374c86511b377d7d98eb15c1e02/tbl/ctounit3.tbl#L1451).
+In rank six, the flag bitrace of [Shoji, §6.5](https://arxiv.org/pdf/0712.2296)
+uses the Hecke parameters (q, −1). On return partition (4,2) the tests compare
+the signed cycles (−2,−4) and (−3,−3) with direct flag counts at q = 3
+for all four rational labels.
 
 In characteristic two every base-field multiplier has a unique square root.
 Sp and PGSp have the same finite points under the central isogeny, and dividing

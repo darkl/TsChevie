@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
 import { involutionBlock } from '../src/unipotent/class-functions/irreducible/SymplecticInvolution.js';
+import { localizedExchangedAlmost } from '../src/unipotent/class-functions/irreducible/odd-symplectic/ExchangedTraces.js';
 import { localizedInvolutionAlmost } from '../src/unipotent/class-functions/irreducible/odd-symplectic/LocalTraces.js';
 import { classicalFourier } from '../src/unipotent/classical/characters/ClassicalSymbols.js';
 import { canonicalPolynomial } from './fixtures/canonical.ts';
@@ -216,6 +217,39 @@ it('pins both defect-five induced rows, including the off-diagonal q-squared coe
   }
 }, 60000);
 
+// A return cycle doubles in length. At defect five the two B1 rows
+// lift by p2 = s2 - s11 in their own alphabets and vanish on (1).(1).
+it('uses a single stored Sp8 ICC trace over q squared on induced exchanged factors', () => {
+  for (const partition of [
+    [4, 2, 1, 1],
+    [6, 2],
+  ]) {
+    for (const component of [0, 2]) {
+      const choice = involutionBlock({
+        rank: 4,
+        unipotentLabel: rationalLabel(4, partition, component),
+      });
+      for (const [pair, name, sign] of [
+        [[[2], []], '2', 1],
+        [[[1, 1], []], '2', -1],
+        [[[1], [1]], '2', 0],
+        [[[], [2]], '11', 1],
+        [[[], [1, 1]], '11', -1],
+      ] as const) {
+        const symbol = a.ClassicalSymbol.fromBipartition(pair, 5);
+        const local = oracleTrace(4, 2, partition, component, name);
+        const expected = local.coefficients.reduce(
+          (sum, c, i) => sum.add(a.q.pow(5 + 2 * (i + local.valuation)).mul(c * BigInt(sign))),
+          a.q.mul(0),
+        );
+        expect(canonicalPolynomial(localizedExchangedAlmost(symbol, 4, choice))).toEqual(
+          canonicalPolynomial(expected),
+        );
+      }
+    }
+  }
+});
+
 it('normalizes the defect-seven seed using the stored Sp12 ICC block without a rank-12 sweep', () => {
   const symbol = a.ClassicalSymbol.fromBipartition([[], []], 7);
   const { series } = oracle(6, 0);
@@ -238,8 +272,12 @@ it('normalizes the defect-seven seed using the stored Sp12 ICC block without a r
     expect(canonicalPolynomial(localizedInvolutionAlmost(symbol, left, right))).toEqual(
       canonicalPolynomial(expected),
     );
+    const returned = oracleTrace(6, 3, [6, 4, 2], component, 'Id').shift(14);
+    expect(canonicalPolynomial(localizedExchangedAlmost(symbol, 6, left))).toEqual(
+      canonicalPolynomial(returned),
+    );
   }
-});
+}, 60000);
 
 it('vanishes outside the higher-defect local support and below its seed rank', () => {
   const symbol = a.ClassicalSymbol.fromBipartition([[], []], 5);
