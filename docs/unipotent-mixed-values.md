@@ -6,6 +6,7 @@ are exact polynomials in q, in either characteristic branch. The rational
 unipotent labels are the existing Sp labels, including their component suffixes. The involution input below selects
 the four-symbol family. The general Jordan input selects all unipotent rows.
 For other irreducibles, see [odd-characteristic Levi series](#odd-characteristic-levi-series),
+[individual Sp and PSp rows](#individual-sp-and-psp-rows),
 [the projective Weil row](#the-projective-weil-row) and [even-characteristic ordinary characters](#even-characteristic-ordinary-characters).
 
 ```ts
@@ -470,8 +471,101 @@ Levi-centralizer case (Digne–Michel, _Representations of Finite Groups of Lie
 Type_, 1991, Theorem 13.25) and the
 [local character formula](https://arxiv.org/pdf/2003.14231#page=2).
 A larger projected −1 space carries an even orthogonal factor of type D.
-General rows for this factor and the component extensions in disconnected
-centralizers are outside the current parameterization.
+On the similitude forms, this route requires the selected orthogonal row
+to have full torus projection. For Sp with a disconnected dual centralizer,
+use the ordered symbols below.
+
+### Individual Sp and PSp rows
+
+Use an Sp lift and mark self-dual eigenspaces by `symbolicConstant(1)` and
+`symbolicConstant(-1)`. The negative symbol below belongs to the **character**.
+The supplied **element** can have any supported Jordan profile.
+
+```ts
+import {
+  Rational,
+  rootdatum,
+  symbolicConstant,
+  symbolicElement,
+  symplecticInvolutionSeriesExpression,
+  symplecticWeilExpression,
+  type SymplecticSemisimpleCycleParameter,
+} from 'tschevie';
+
+const sp = rootdatum('sp', 4);
+const point: SymplecticSemisimpleCycleParameter = {
+  kind: 'symplectic',
+  stratum: 'semisimple-cycles',
+  cycles: [
+    { length: 1, sign: 1, multiplicity: 1, element: symbolicElement('a', { fieldDegree: 1 }) },
+  ],
+  selfDualBlocks: [
+    {
+      rank: 1,
+      element: symbolicConstant(1),
+      unipotentClass: { characteristic: 0, label: '2(11)' },
+    },
+  ],
+};
+const specialization = { fieldSize: 9, eigenvalues: { a: new Rational(1, 8) } };
+for (const phase of [1, -1] as const) {
+  const row = symplecticWeilExpression(sp, { phase, parity: 'even', descent: 'psp' }, point);
+  const { degree, value } = row.specialize(specialization);
+  console.log(String(degree), String(value.toBigInt()));
+}
+
+const row = symplecticInvolutionSeriesExpression(
+  sp,
+  { negative: [[2], [0]], factors: [], descent: 'psp' },
+  point,
+);
+console.log(String(row.degree), String(row.specialize(specialization).value.toBigInt()));
+```
+
+```text
+41 -2
+41 1
+(q^2 + 1)/2 -2
+```
+
+`symplecticWeilExpression` covers both parities and both phases at every odd q.
+Choose the phase by the full oscillator's trace on the split two-dimensional
+transvection, in units of the positive real or positive imaginary square root
+of κ(−1)q. Each branch multiplies its exact half-power coefficient by the
+quadratic character at each entry of `quadraticArguments`.
+Changing the label above to `2(2)` swaps the two answers. The two sums
+coincide even though the individual entries differ.
+
+`symplecticInvolutionSeriesExpression` uses the ordered symbols of
+[Waldspurger, §§2.1, 3.10, 4.11, 5.1 and 13.2](https://www.numdam.org/item/MSMF_2004_2_96__1_0/).
+Supply the two increasing beta sets of the even-defect `negative` symbol in
+order. Row exchange gives the diagonal conjugate. The two orders coincide
+for equal rows. The optional `positive` is an odd-defect `ClassicalSymbol`,
+defaulting to rank zero. The two ranks sum to the core rank m. The branch
+convention uses the same square root as above in the split IC normalization.
+The evaluator uses the published range **odd q > 2m**, recorded as
+`qGreaterThan`, separately from class existence.
+[Taylor–Tiep, §1.13](https://arxiv.org/pdf/1809.00173#page=3) flag a gap
+in the justification of this numerical cutoff for the geometric induction
+comparison. The general route assumes Waldspurger's stated bound.
+The direct Weil calculation works independently of that comparison.
+
+Use `factors` for the remaining GL and unitary factors as in the
+[Levi series](#odd-characteristic-levi-series). These are included by signed
+induction from the rational Levi as in
+[Schaeffer Fry–Taylor, Theorem 16.4 and §16.6](https://arxiv.org/pdf/2005.14088#page=43).
+Each branch term combines a coefficient in Q(i)[√q,1/√q], the free
+`theta.argument` list, and any `orthogonalPhase` powers. The option
+`descent: 'psp'` checks that `coreCentralSign` times (−1) to the sum of the
+partition-size-weighted determinant exponents is +1.
+This selects the finite image PSp inside PGSp.
+
+The [GAP Character Table Library S4(9) table](https://www.math.rwth-aachen.de/homes/sam/ctbllib/ctbltoc/data/S4%289%29.html)
+gives the example in rows 2 and 3. On the four order-24 columns the eighth
+power identifies the transvection label and the ninth identifies the
+semisimple part. We name the split label by column 4 and calibrate the first
+row by its trace 14 there. Neither choice of primitive reciprocal pair affects
+the example.
 
 ### The projective Weil row
 

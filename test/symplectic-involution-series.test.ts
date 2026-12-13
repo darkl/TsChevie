@@ -202,3 +202,55 @@ it('preserves the order of the negative symbol under simultaneous beta-set shift
     expect(actual.branches).toEqual(expected.branches);
   }
 });
+
+// GAP3 2.S6(3), pin 64365f30757f5374c86511b377d7d98eb15c1e02.
+// In order 30, columns 134..137 have noncentral 15th power. This selects
+// the two possible involution types. A primitive order-ten four-space
+// and a positive transvection give one of them, with both transvection labels. Rows 49/50
+// are the conjugate degree-5824 central-trivial pair. Their entries on
+// these four columns are −E(3), −E(3), −E(3)^2, −E(3)^2 or the reverse.
+it('matches the Sp6(3) pair on an anisotropic degree-two orbit beyond the core', () => {
+  const g = a.rootdatum('sp', 6);
+  const z = a.symbolicElement('z', {
+    fieldDegree: 4,
+    norm: a.symbolicConstant(1),
+    normToDegree: 2,
+  });
+  for (const [j, negative] of (
+    [
+      [[0, 1], []],
+      [[], [0, 1]],
+    ] as const
+  ).entries()) {
+    for (const [k, label] of ['2(11)', '2(2)'].entries()) {
+      const f = a.symplecticInvolutionSeriesExpression(
+        g,
+        {
+          negative,
+          factors: [{ degree: 2, sign: -1, partition: [1], character: 'eta' }],
+          descent: 'psp',
+        },
+        { ...mixed(label), cycles: [{ length: 2, sign: -1, multiplicity: 1, element: z }] },
+      );
+      expect(f.qGreaterThan).toBe(2);
+      expect(f.branches[1].terms).toHaveLength(4);
+      expect(String(f.characterCoordinates[0].modulus)).toBe('q^2 + 1');
+      for (const exponent of [1, 3]) {
+        // The two markings are Frobenius conjugates.
+        const { degree, value } = f.specialize({
+          fieldSize: 3,
+          eigenvalues: { z: new a.Rational(exponent, 10) },
+          character: [2],
+        });
+        expect(degree).toBe(5824n);
+        expect(value.a.equals(new a.Rational(1, 2))).toBe(true);
+        expect(value.radicand).toBe(3n);
+        expect(
+          value.b.equals(
+            a.CyclotomicNumber.rootOfUnity(4).mul(new a.Rational(j === k ? -1 : 1, 2)),
+          ),
+        ).toBe(true);
+      }
+    }
+  }
+});
