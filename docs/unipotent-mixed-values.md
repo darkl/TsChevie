@@ -1,9 +1,9 @@
 # Irreducible character values on Jordan classes
 
 `unipotentCharacterValues` evaluates actual unipotent irreducibles on supplied
-Jordan classes of split symplectic groups in odd characteristic. Its coefficients
-are exact polynomials in q. The rational unipotent labels are the existing Sp
-labels, including their component suffixes. The involution input below selects
+Jordan classes of split Sp, GSp and adjoint symplectic groups. Its coefficients
+are exact polynomials in q, in either characteristic branch. The rational
+unipotent labels are the existing Sp labels, including their component suffixes. The involution input below selects
 the four-symbol family; the general Jordan input selects all unipotent rows.
 
 ```ts
@@ -121,8 +121,8 @@ self-dual blocks and nonzero higher-defect almost-character columns.
 The field hypothesis in `conditions` is odd characteristic; `classConditions`
 continue to describe the supplied rational class separately.
 
-The original four-symbol involution input also works for every odd q.
-GSp, PSp and PGSp actual irreducible values remain separate extensions.
+The original four-symbol involution input also works for every odd q,
+including its central-trivial transport to GSp and the symplectic image in PGSp.
 
 ### Normalization across odd fields
 
@@ -168,6 +168,77 @@ used below.
 The higher-defect regressions use the stored ICC coefficients together with
 the power-compatible normalization. The independent ordinary-table comparison
 is the complete Sp6(3) mixed section above.
+
+## Symplectic forms and characteristic two
+
+The general Jordan entry point retains the caller's `group`, identity Frobenius
+`coset`, canonical character records and original covering eigenvalue marks.
+Use `rootdatum('csp', 2*n)` for GSp. The datum `rootdatum('psp', 2*n)` is adjoint:
+its full rational points are PGSp(2n,q). For odd q the finite image PSp(2n,q)
+is an index-two subgroup, selected by a square covering multiplier. A plain
+symplectic input with omitted multiplier uses multiplier one. Existing regular
+and mixed PGSp catalog parameters also work directly; the result retains
+`projectiveParameter` and `classInfo`, including `classInfo.classExists(q)`.
+
+All unipotent characters are central-trivial. Their canonical GSp extensions
+restrict irreducibly to Sp; see the proof of
+[Geck, Lemma 4.4](https://arxiv.org/pdf/2105.00722#page=16).
+A GSp value therefore descends unchanged to PGSp. Scalar stabilizers govern
+class sizes, never an extra factor in the character value.
+
+For odd q, a base-field square multiplier is removed by a central scalar.
+The two square roots differ by central -I, which leaves every unipotent value
+unchanged. Rational labels on different self-dual blocks undergo one common
+similitude action. `selfDualUnipotentOrbit` exposes that joint orbit; its
+representatives are evaluated once, without summing them or fusing each block
+independently. Changing just one local rational label can change actual values
+while preserving their uniform projections.
+
+The nonsquare odd-q multiplier coset is supported when all primary factors
+are GL or unitary: the same rational Levi restriction and return-field tables
+apply. A degree-two self-dual block, whose two geometric symplectic factors
+are exchanged by Frobenius, raises an explicit error. Its class labels and
+ordinary Green factors exist, but actual irreducible evaluation still requires
+the normalized nonuniform local trace on this factor-exchanging fibre.
+
+In characteristic two every base-field multiplier has a unique square root.
+Sp and PGSp have the same finite points under the central isogeny, and dividing
+a GSp element by that root gives the same central-trivial values. Rational Sp
+labels remain distinct, and the simultaneous similitude orbit is a singleton.
+The residual core uses the full characteristic-two unipotent table, including
+its nonprincipal rows. Select `{ characteristic: 2 }` if no named self-dual
+label records the branch; otherwise it is inferred from those labels.
+
+```ts
+import { rootdatum, symbolicConstant, unipotentCharacterValues } from 'tschevie';
+
+const values = unipotentCharacterValues(rootdatum('psp', 4), {
+  kind: 'symplectic',
+  stratum: 'semisimple-cycles',
+  cycles: [],
+  selfDualBlocks: [
+    {
+      rank: 2,
+      element: symbolicConstant(1),
+      unipotentClass: { characteristic: 2, label: '4(11)' },
+    },
+  ],
+});
+console.log(values.characteristic, values.characters.length);
+```
+
+```text
+2 6
+```
+
+Exact quotient checks use the pinned GAP3 fusion from `2.S6(3)` to `S6(3)`.
+Each of the twelve quotient rows is identified by inflation on the complete
+ordinary table before comparing the 21 selected mixed columns (252 entries).
+`S6(3)` denotes finite-image PSp6(3), rather than full PGSp6(3). The reproduction
+script above retains the full selected cover section unchanged. In even
+characteristic the same public evaluator is checked against the stored Sp4(2)
+and Sp6(2) ordinary tables, with rows calibrated on unipotent classes first.
+Normal tests need neither GAP3 nor Julia.
 
 ## Even-characteristic ordinary characters
 

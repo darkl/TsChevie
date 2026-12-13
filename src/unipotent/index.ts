@@ -443,6 +443,7 @@ export type {
 export { SymbolicSymplecticJordanValues } from './class-functions/irreducible/odd-symplectic/JordanValues.js';
 export type {
   SymplecticJordanValueData,
+  SymplecticJordanValueParameter,
   SymplecticUnipotentCharacterParameter,
   SymplecticUnipotentCharacterRecord,
   SymplecticUnipotentValueSpecialization,

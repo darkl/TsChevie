@@ -12,13 +12,14 @@ import type { SymplecticInvolutionBlock } from '../UnipotentCharacterValueTypes.
 import { localizedInvolutionAlmost } from './LocalTraces.js';
 
 /**
- * Normalize a complete residual core at every odd field size.
+ * Normalize a residual core in its recorded rational-label characteristic branch.
  * A missing sign leaves a central unipotent class. Frobenius power compatibility
  * fixes all cuspidal comparison phases, including higher-defect columns.
  */
 export function symplecticCoreValues(
   plus: SymplecticInvolutionBlock | undefined,
   minus: SymplecticInvolutionBlock | undefined,
+  characteristic: 0 | 2 = 0,
 ): readonly ValuePolynomial[] {
   const rank = (plus?.rank ?? 0) + (minus?.rank ?? 0);
   if (rank === 0) {
@@ -29,12 +30,15 @@ export function symplecticCoreValues(
     if (block === undefined) {
       throw new Error('Missing nonzero residual block');
     }
-    const table = unipotentValues(new UnipotentClasses(rootdatum('sp', 2 * rank), 0));
+    const table = unipotentValues(new UnipotentClasses(rootdatum('sp', 2 * rank), characteristic));
     const column = table.columnNames.indexOf(block.unipotentLabel);
     if (column < 0) {
-      throw new RangeError('Select an exact odd-characteristic Sp rational label');
+      throw new RangeError('Select an exact Sp rational label in the recorded characteristic');
     }
     return Object.freeze(table.scalar.map((row) => row[column]));
+  }
+  if (characteristic === 2) {
+    throw new RangeError('Characteristic two has a single self-dual eigenvalue');
   }
   const left = involutionBlock(plus),
     right = involutionBlock(minus);

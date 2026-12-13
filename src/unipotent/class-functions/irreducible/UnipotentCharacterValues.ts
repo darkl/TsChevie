@@ -1,4 +1,4 @@
-import type { SymplecticSemisimpleCycleParameter } from '../symbolic/ConstrainedExpressionTypes.js';
+import type { SymplecticJordanValueParameter } from './odd-symplectic/OddTypes.js';
 import { SymbolicSymplecticJordanValues } from './odd-symplectic/JordanValues.js';
 import { Rational } from '../../../algebra/Rational.js';
 import { ZERO } from '../../../algebra/LaurentPolynomial.js';
@@ -13,7 +13,9 @@ import type {
   SymbolCharacterParameter,
   UnipotentCharacter,
 } from '../../UnipotentCharacterTypes.js';
-import { signedCycleFrame } from '../symbolic/signed-cycles/SignedCycleFrame.js';
+import { symplecticValueForm } from './SymplecticValueForms.js';
+import { selfDualUnipotentOrbit } from '../symbolic/symplectic/SymplecticBlockClasses.js';
+import { symbolicConstant } from '../symbolic/SymbolicElements.js';
 import {
   involutionBlock,
   involutionFourAlmost,
@@ -22,6 +24,7 @@ import {
 import type {
   NumericUnipotentCharacterValues,
   SymplecticInvolutionParameter,
+  SymplecticInvolutionBlock,
   UnipotentCharacterValueData,
   UnipotentCharacterValueOptions,
 } from './UnipotentCharacterValueTypes.js';
@@ -56,9 +59,12 @@ export class SymbolicUnipotentCharacterValues implements UnipotentCharacterValue
     } else {
       group = input;
     }
-    const frame = signedCycleFrame(group, this.coset, 'C');
-    if (frame.similitude || (options.scope !== undefined && options.scope !== 'four-symbols')) {
-      throw new RangeError('Mixed irreducible values currently support the four-symbol Sp family');
+    const form = symplecticValueForm(input);
+    if (options.scope !== undefined && options.scope !== 'four-symbols') {
+      throw new RangeError('Legacy involution input supports the four-symbol family');
+    }
+    if (options.characteristic === 2) {
+      throw new RangeError('Involution sections require odd characteristic');
     }
     if (parameter.kind !== 'symplectic-involution') {
       throw new RangeError('Select a symplectic involution class');
@@ -100,8 +106,36 @@ export class SymbolicUnipotentCharacterValues implements UnipotentCharacterValue
     this.almost = almost;
     this.scalar = combine(almost);
     this.uniform = combine([almost[0], almost[1], almost[2], ZERO]);
+    const blocks = [plus.block, minus.block];
+    const orbit = selfDualUnipotentOrbit(
+      blocks.map((block, i) => ({
+        rank: block.rank,
+        element: symbolicConstant(i === 0 ? 1 : -1),
+        unipotentClass: { characteristic: 0, label: block.unipotentLabel },
+      })),
+      0,
+      form.similitude,
+    ).orbit;
+    const representatives = orbit.representatives.map((labels) =>
+      Object.freeze([
+        Object.freeze({ ...plus.block, unipotentLabel: labels[0] }),
+        Object.freeze({ ...minus.block, unipotentLabel: labels[1] }),
+      ] as const),
+    );
+    if (form.kind === 'pgsp') {
+      for (const [left, right] of [...representatives]) {
+        representatives.push(Object.freeze([right, left] as const));
+      }
+    }
+    const distinct = new Map<
+      string,
+      readonly [SymplecticInvolutionBlock, SymplecticInvolutionBlock]
+    >();
+    for (const representative of representatives) {
+      distinct.set(JSON.stringify(representative), representative);
+    }
     this.classOrbit = Object.freeze({
-      representatives: Object.freeze([Object.freeze([plus.block, minus.block] as const)]),
+      representatives: Object.freeze([...distinct.values()]),
     });
     this.conditions = Object.freeze([Object.freeze({ kind: 'characteristic-not', prime: 2 })]);
     Object.freeze(this);
@@ -125,15 +159,15 @@ export class SymbolicUnipotentCharacterValues implements UnipotentCharacterValue
 }
 
 /**
- * Evaluate actual unipotent irreducibles on supplied split-Sp Jordan classes, with q formal.
- * General Jordan input returns every row and records any core field-size bound.
+ * Evaluate actual unipotent irreducibles on supplied symplectic Jordan classes, with q formal.
+ * General Jordan input returns every row and retains the original lattice and rational labels.
  * Legacy involution input retains the all-odd-q four-symbol family.
  * The uniform property keeps the torus projection separate from the actual values.
  * @throws RangeError for unsupported lattices, invalid rational labels or a rank mismatch.
  */
 export function unipotentCharacterValues(
   input: RootDatum | RootDatumCoset,
-  parameter: SymplecticSemisimpleCycleParameter,
+  parameter: SymplecticJordanValueParameter,
   options?: UnipotentCharacterValueOptions,
 ): SymbolicSymplecticJordanValues;
 /** Preserve the all-odd-q four-family involution entry point. */
@@ -145,10 +179,10 @@ export function unipotentCharacterValues(
 /** Dispatch supplied Jordan classes through the full spectral reduction. */
 export function unipotentCharacterValues(
   input: RootDatum | RootDatumCoset,
-  parameter: SymplecticInvolutionParameter | SymplecticSemisimpleCycleParameter,
+  parameter: SymplecticInvolutionParameter | SymplecticJordanValueParameter,
   options: UnipotentCharacterValueOptions = {},
 ): SymbolicUnipotentCharacterValues | SymbolicSymplecticJordanValues {
-  if (parameter.kind === 'symplectic') {
+  if (parameter.kind !== 'symplectic-involution') {
     return new SymbolicSymplecticJordanValues(input, parameter, options);
   }
   return new SymbolicUnipotentCharacterValues(input, parameter, options);

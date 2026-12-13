@@ -26,12 +26,15 @@ export interface SymplecticInvolutionParameter {
 /** Field hypotheses for a symbolic irreducible value, independently of its polynomial. */
 export type UnipotentCharacterValueCondition =
   | { readonly kind: 'characteristic-not'; readonly prime: 2 }
+  | { readonly kind: 'characteristic-is'; readonly prime: 2 }
   | { readonly kind: 'field-size-greater-than'; readonly bound: number };
 
 /** Requested set of unipotent rows on the supported mixed stratum. */
 export interface UnipotentCharacterValueOptions {
   /** Legacy involutions default to four-symbols; supplied Jordan classes default to all rows. */
   readonly scope?: 'four-symbols' | 'all';
+  /** Infer from named self-dual labels, or select explicitly; omission otherwise means odd characteristic. */
+  readonly characteristic?: 0 | 2;
 }
 
 /** The supplied rational mixed-class tuple, retaining both eigenspace ranks and labels. */
