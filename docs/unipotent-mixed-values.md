@@ -13,7 +13,11 @@ const values = unipotentCharacterValues(rootdatum('sp', 6), {
   plus: { rank: 2, unipotentLabel: '211(11)' },
   minus: { rank: 1, unipotentLabel: '2(11)' },
 });
-console.log(values.specialize(5).scalar); // [28n, 3n, -23n, 2n]
+console.log(values.specialize(5).scalar);
+```
+
+```text
+[ 28n, 3n, -23n, 2n ]
 ```
 
 The input denotes X perpendicular to -Y, with X and Y in the indicated rational
@@ -57,3 +61,10 @@ trace, and [Pan, Proposition 4.9 and Corollary 4.11](https://arxiv.org/pdf/1906.
 give its uniform projection. Combining that projection with the incidence
 operator on symplectic lines gives the displayed fourth column, with the
 Gauss square roots cancelling between the two eigenspaces.
+
+## Coverage
+
+This entry point supports split Sp(2n) for n >= 2 and every odd prime power,
+including all rational unipotent parts in both nonzero ±1 eigenspaces. It
+returns the four irreducibles in this family. Other unipotent rows and the
+GSp, PSp and PGSp forms remain separate extensions.

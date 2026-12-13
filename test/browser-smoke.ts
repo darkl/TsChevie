@@ -64,6 +64,17 @@ export function runBrowserSmoke(): BrowserSmokeResult {
       .join('; ') === 'q^3; q^2 + q; 1',
     'exact unipotent degrees',
   );
+  const mixedIrreducibles = library.unipotentCharacterValues(rootdatum('sp', 6), {
+    kind: 'symplectic-involution',
+    plus: { rank: 2, unipotentLabel: '211(11)' },
+    minus: { rank: 1, unipotentLabel: '2(11)' },
+  });
+  check(
+    mixedIrreducibles.scalar[0].coefficient(2).toString() === '1' &&
+      mixedIrreducibles.almost[3].equals(library.q.pow(2)) &&
+      mixedIrreducibles.specialize(5).scalar.join(',') === '28,3,-23,2',
+    'nonuniform symplectic irreducible values',
+  );
   const H = new HeckeAlgebra(new Coxeter('B', 2), [
     [P.variable('Q'), -1],
     [P.variable('q'), -1],

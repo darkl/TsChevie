@@ -47,13 +47,16 @@ export class SymbolicUnipotentCharacterValues implements UnipotentCharacterValue
     parameter: SymplecticInvolutionParameter,
     options: UnipotentCharacterValueOptions = {},
   ) {
-    const group = input instanceof RootDatumCoset ? input.W : input;
+    let group: RootDatum;
     if (input instanceof RootDatumCoset) {
+      group = input.W;
       this.coset = input;
+    } else {
+      group = input;
     }
     const frame = signedCycleFrame(group, this.coset, 'C');
     if (frame.similitude || (options.scope !== undefined && options.scope !== 'four-symbols')) {
-      throw new RangeError('This checkpoint supports the four-symbol Sp family');
+      throw new RangeError('Mixed irreducible values currently support the four-symbol Sp family');
     }
     if (parameter.kind !== 'symplectic-involution') {
       throw new RangeError('Select a symplectic involution class');

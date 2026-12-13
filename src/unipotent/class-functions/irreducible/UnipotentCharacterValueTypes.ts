@@ -24,17 +24,18 @@ export interface SymplecticInvolutionParameter {
 }
 
 /** Field hypotheses for a symbolic irreducible value, independently of its polynomial. */
-export type UnipotentCharacterValueCondition =
-  | { readonly kind: 'characteristic-not'; readonly prime: 2 }
-  | { readonly kind: 'field-size-greater-than'; readonly bound: number };
+export interface UnipotentCharacterValueCondition {
+  readonly kind: 'characteristic-not';
+  readonly prime: 2;
+}
 
 /** Requested set of unipotent rows on the supported mixed stratum. */
 export interface UnipotentCharacterValueOptions {
   /** Default four-symbols selects the family with entries 0,1,n in its canonical order. */
-  readonly scope?: 'four-symbols' | 'all';
+  readonly scope?: 'four-symbols';
 }
 
-/** The rational mixed-class orbit, retaining the ranks when a central quotient swaps the blocks. */
+/** The supplied rational mixed-class tuple, retaining both eigenspace ranks and labels. */
 export interface UnipotentInvolutionOrbit {
   readonly representatives: readonly (readonly [
     SymplecticInvolutionBlock,
