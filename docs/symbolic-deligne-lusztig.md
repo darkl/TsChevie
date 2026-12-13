@@ -1289,6 +1289,80 @@ Each cyclic factor of the extending U torus has order (q+1)|D|. Its
 D-th powers therefore have order q+1, which gives determinant surjectivity
 onto the norm-one scalars for the shared label argument.
 
+### Published SL₃ nonsplit comparisons
+
+For `rootdatum('sl', 3)`, Weyl word `[0]` selects the rational torus of type
+(2,1), in its original determinant-one lattice:
+
+```text
+t(b) = diag(b, b^q, N(b)^(-1)),   b ∈ F_(q²)×.
+```
+
+[Simpson–Frame](https://doi.org/10.4153/CJM-1973-049-7), Table 1a (printed
+p.487), Table 1b (p.488), and §7 (p.493), use δ = +1, r = q−1, s = q+1
+and t = q²+q+1. Take their admissible character subfamily `χ_rt^((q−1)v)`.
+If σ generates F\_(q²)×, write ρ = σ^(q+1), ε = η^(q+1), and
+βᵥ(σ) = η^((q−1)v). The corresponding torus character is
+θᵥ(t(b)) = βᵥ(b). It is trivial on Fq× and has parameter v modulo q+1.
+Retain the table's admissibility `(q+1) ∤ (q−1)v`; equivalently `2v ≠ 0`
+modulo q+1. For odd q, this excludes both v = 0 and v = (q+1)/2.
+The Weyl action identifies v with −v.
+
+The library returns the signed Deligne–Lusztig character `R_T(θᵥ) = −χ_rt^((q−1)v)`.
+Its degree is 1−q³, whereas the printed irreducible degree is
+rt = (q−1)(q²+q+1) = q³−1. The split ranks are 2 for SL₃ and 1 for T;
+[Oï, Corollary 8.5 and Theorem 9.13](https://masaooi.github.io/DL.pdf#page=63)
+give the irreducibility qualification and this degree sign.
+
+| Class | Semisimple eigenvalues  | Repeated-block unipotence | Class condition | Full torus expression | Printed `χ_rt` entry in this subfamily |
+| ----- | ----------------------- | ------------------------- | --------------- | --------------------- | -------------------------------------- |
+| C4ᵏ   | (a,a,a⁻²), a = ρᵏ       | Identity in GL₂           | a³ ≠ 1          | (1−q) θᵥ(t(a))        | q−1                                    |
+| C5ᵏ   | (a,a,a⁻²), a = ρᵏ       | Regular in GL₂            | a³ ≠ 1          | θᵥ(t(a))              | −1                                     |
+| C7ᵏ   | (b,b^q,N(b)⁻¹), b = σ⁻ᵏ | Identity in the torus     | b^q ≠ b         | θᵥ(t(b)) + θᵥ(t(b^q)) | −(η^((q−1)vk) + η^(q(q−1)vk))          |
+
+The centralizer orders are q(q−1)²(q+1), q(q−1) and q²−1, respectively.
+On C4/C5, θᵥ(t(a)) = 1 follows algebraically from a ∈ Fq×. On C7, the
+source uses b = σ⁻ᵏ. The two formal character powers are therefore −1 and
+−q; modulo q+1 they are q and 1, matching the unordered printed powers.
+This phase reduction applies to character exponents alone. Every Green
+coefficient remains an exact polynomial in q.
+
+The full theta chart keeps both coordinates `(b,N(b)⁻¹)` before applying the
+subfamily. Its original SL presentation has relation rows (−1,q), (q,−1)
+and argument weights (1,0), (−1,−1). Thus the first generator is primitive
+of order q²−1 and the determinant-twist vector is (q+1,1).
+The full chart distinguishes b^q from b⁻¹ until N(b) = 1 is imposed,
+even though βᵥ has the same value on them. The exact tests compare both coordinates first,
+then apply the printed character restriction.
+
+```ts
+import { rootdatum, specialLinearClassTypes } from 'tschevie';
+
+const catalog = specialLinearClassTypes(rootdatum('sl', 3), { scope: 'all' });
+for (const partition of [[1, 1], [2]]) {
+  const formula = catalog.expression(
+    [0],
+    [
+      { degree: 1, partition: [1] },
+      { degree: 1, partition },
+    ],
+  );
+  console.log(formula.terms[0].coefficient.coefficients.map(String).join(', '));
+}
+```
+
+```text
+1, -1
+1
+```
+
+Here the catalog marks the repeated eigenvalue x₂ and the singleton x₁;
+align x₂ = a and x₁ = a⁻². For C7 the marking is x₂ = b and
+x₁ = N(b)⁻¹. The catalog retains the class inequalities and determinant
+condition separately from the expression and from `classExists(q)`.
+The comparison covers the stated admissible subfamily; a general `χ_rt` index
+requires its own source-generator calibration.
+
 ### Published SU₃ Borel comparisons
 
 For `rootdatum('su', 3)`, the empty Weyl word gives the rational Borel torus

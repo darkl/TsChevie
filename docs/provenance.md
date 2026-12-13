@@ -1111,6 +1111,24 @@ class conditions before comparing the literal entries. No numerical field
 or character values supply the oracle; no paper scan or upstream code is
 included. The runtime provider is unchanged.
 
+### Published symbolic SL₃ nonsplit comparisons
+
+`test/fixtures/SimpsonFrameSL3.ts` records the C4/C5/C7 geometry and the
+`χ_rt^((q−1)v)` subfamily from [Simpson–Frame](https://doi.org/10.4153/CJM-1973-049-7),
+Tables 1a–1b (printed pp.487–488), with δ = +1 and the §7 generator
+conventions (p.493). It pins the reviewed public PDF by SHA-256. The
+[SL₃ comparison guide](symbolic-deligne-lusztig.md#published-sl₃-nonsplit-comparisons)
+records the admissibility, the C7 inverse generator, and the negative
+Deligne–Lusztig normalization. [Oï, Corollary 8.5 and Theorem 9.13](https://masaooi.github.io/DL.pdf#page=63)
+supply the general regular-character qualification and degree sign.
+
+The original typed verifier checks the full determinant-one torus points,
+centralizer orders and class guards before reducing character phases in
+this subfamily. Literal exact coefficient fixtures keep q and v formal.
+The same verifier runs against the installed package. Committed content
+consists of mathematical entries, original test code and source notes;
+runtime providers and public imports retain their existing behavior.
+
 ### G₂ transport and mixed literature controls
 
 `test/fixtures/G2Literature.ts` separates three mathematical references.

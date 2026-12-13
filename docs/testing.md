@@ -117,6 +117,14 @@ q-polynomial coefficients, full formal theta points, determinant twists,
 centralizer orders and class inequalities. The same verifier runs in the
 installed symbolic fixture batch. Character admissibility and the distinction
 between finite PSU and adjoint PGU are recorded beside the oracle.
+Published SL₃ nonsplit comparisons replay
+[Simpson–Frame C4/C5/C7](symbolic-deligne-lusztig.md#published-sl₃-nonsplit-comparisons)
+for the admissible `χ_rt^((q−1)v)` subfamily.
+`npx vitest run test/sl3-published-comparisons.test.ts` checks the negative
+Deligne–Lusztig degree, exact Green coefficients, both theta coordinates,
+positive-q Frobenius transport, centralizers and class guards. It also
+checks that sign errors and replacing b^q by b⁻¹ fail the full-point
+comparison. The installed symbolic batch replays the same source fixture.
 G₂ checks separate [Coxeter transport, derived mixed formulas and a generic-row entry](symbolic-deligne-lusztig.md#g₂-supplied-class-literature-comparisons).
 `npx vitest run test/g2-literature-comparisons.test.ts` compares the full formal
 arguments and exact coefficients through the existing supplied-class adapter.
