@@ -1129,6 +1129,13 @@ The same verifier runs against the installed package. Committed content
 consists of mathematical entries, original test code and source notes;
 runtime providers and public imports retain their existing behavior.
 
+The elliptic C8 fixture uses Table 1b's unprimed `χ_(r²s')^(u)` column,
+with u = 0,1,2. Each printed C8 entry is δ ωᵏ, independent of u. Table 1a
+and §7 align h = τ and γ = γ₁^(q−1), with θ(h) = ω = γ^(N/3).
+For q ≡ 1 modulo 3, exact polynomial divisibility proves that all three
+Frobenius-related theta terms coincide. The source and installed tests
+retain their total multiplicity three, with q and θ symbolic.
+
 ### G₂ transport and mixed literature controls
 
 `test/fixtures/G2Literature.ts` separates three mathematical references.

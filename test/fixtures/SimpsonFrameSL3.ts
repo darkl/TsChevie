@@ -92,3 +92,23 @@ export const simpsonFrameSL3Rows: readonly SL3PublishedRow[] = [
     ],
   },
 ];
+
+/** Fixed nontrivial elliptic character; the C8 entry is independent of constituent index u. */
+export const simpsonFrameSL3Elliptic = Object.freeze({
+  source: simpsonFrameSL3Reference.source,
+  sourcePDFSHA256: simpsonFrameSL3Reference.sourcePDFSHA256,
+  class: 'C8^k, Table 1a p.487: (tau^k,tau^(q*k),tau^(q^2*k))',
+  characterColumn: "Table 1b p.488, unprimed chi_(r^2*s')^(u), u=0,1,2",
+  generatorDefinitions: 'section 7 p.493: t=N, r=q-1, gamma=gamma1^r',
+  torusGenerator: 'h=tau, of order N=q^2+q+1',
+  characterCalibration: 'theta(h)=omega=gamma^(N/3)',
+  characterCondition: { modulus: 3, residue: 1 },
+  exponent: { numerator: { valuation: 0, coefficients: ['1', '1', '1'] }, denominator: 3 },
+  constituents: [
+    { index: 0, coefficient: { valuation: 0, coefficients: ['1'] }, phasePower: 1 },
+    { index: 1, coefficient: { valuation: 0, coefficients: ['1'] }, phasePower: 1 },
+    { index: 2, coefficient: { valuation: 0, coefficients: ['1'] }, phasePower: 1 },
+  ],
+  // The coefficient multiplies the unevaluated theta(h^k), not a chosen root of unity.
+  expectedCoefficient: { valuation: 0, coefficients: ['3'] },
+});

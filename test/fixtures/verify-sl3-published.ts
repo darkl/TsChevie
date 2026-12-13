@@ -5,7 +5,7 @@ import type {
   SpecialLinearExpression,
   SpecialLinearJordanInfo,
 } from '../../src/index.js';
-import { simpsonFrameSL3Reference } from './SimpsonFrameSL3.ts';
+import { simpsonFrameSL3Elliptic, simpsonFrameSL3Reference } from './SimpsonFrameSL3.ts';
 import type { SL3CharacterTerm, SL3PublishedRow, SL3QPolynomial } from './SimpsonFrameSL3.ts';
 
 /** Public operations shared by the source and installed Simpson–Frame comparisons. */
@@ -260,4 +260,92 @@ export function verifySL3PublishedNormalization(api: SL3PublishedAPI): void {
   assert(api.q.sub(1).mul(api.q.add(1)).equals(api.q.pow(2).sub(1)));
   assert.equal(sl3CharacterPhase(api.q.add(1)), 0n);
   assert.equal(sl3CharacterPhase(api.q.sub(1)), -2n);
+}
+
+/** Compare the fixed order-three elliptic theta with the three published C8 constituent entries. */
+export function verifySL3EllipticFixedCharacter(api: SL3PublishedAPI): void {
+  const source = simpsonFrameSL3Elliptic;
+  const group = api.rootdatum('sl', 3);
+  const formula = api
+    .specialLinearClassTypes(group)
+    .expression([0, 1], [{ degree: 3, partition: [1] }]);
+  assert.equal(formula.group, group);
+  assert(!('fieldSize' in formula));
+  const x: EigenvalueExpression = { kind: 'eigenvalue', name: 'x1', degree: 3 };
+  const one = { valuation: 0, coefficients: ['1'] };
+  assert.deepEqual(
+    formula.terms.map((term) => ({
+      coefficient: term.coefficient.toJSON(),
+      argument: term.theta.argument,
+    })),
+    [
+      { coefficient: one, argument: [x] },
+      { coefficient: one, argument: [{ kind: 'frobenius', value: x, power: 1 }] },
+      { coefficient: one, argument: [{ kind: 'frobenius', value: x, power: 2 }] },
+    ],
+  );
+  const norm: EigenvalueExpression = { kind: 'norm', value: x, fromDegree: 3, toDegree: 1 };
+  assert.deepEqual(formula.determinant, norm);
+  assert.deepEqual(formula.conditions, [
+    { kind: 'not-equal', left: x, right: { kind: 'frobenius', value: x, power: 1 } },
+    { kind: 'not-equal', left: x, right: { kind: 'frobenius', value: x, power: 2 } },
+    { kind: 'equal', left: norm, right: { kind: 'constant', value: 1 } },
+  ]);
+
+  const N = polynomial(api, source.exponent.numerator);
+  const presentation = api.torusCharacterPresentation(formula);
+  assert.deepEqual(presentation.argumentWeights, [[1, 0]]);
+  assert.deepEqual(
+    presentation.determinantRelation?.map((value) => value.toJSON()),
+    [N.toJSON()],
+  );
+  // row2 gives lambda2=q*lambda1; row1-q*row2 gives -N*lambda1=0.
+  assert(presentation.relations[1][0].equals(api.q));
+  assert(presentation.relations[1][1].equals(new api.LaurentPolynomial([-1])));
+  for (const j of [0, 1]) {
+    let target = new api.LaurentPolynomial([0]);
+    if (j === 0) {
+      target = N.neg();
+    }
+    assert(
+      presentation.relations[0][j].sub(presentation.relations[1][j].mul(api.q)).equals(target),
+    );
+  }
+
+  // Use an indeterminate m, not a finite field: q=3m+1 makes N/3 integral.
+  // Exact divisibility witnesses show that multiplying the exponent by q or
+  // q^2 preserves it modulo N. The three actual points remain distinct.
+  assert.deepEqual(source.characterCondition, { modulus: 3, residue: 1 });
+  const m = new api.LaurentPolynomial([0, 1]);
+  const fieldParameter = m.mul(3).add(1);
+  const order = fieldParameter.pow(2).add(fieldParameter).add(1);
+  const exponent = m.pow(2).mul(3).add(m.mul(3)).add(1);
+  assert.equal(source.exponent.denominator, 3);
+  assert(exponent.mul(3).equals(order));
+  assert(!exponent.isZero);
+  const witnesses = [new api.LaurentPolynomial([0]), m, m.mul(fieldParameter.add(1))];
+  for (const [i, witness] of witnesses.entries()) {
+    assert(exponent.mul(fieldParameter.pow(i).sub(1)).equals(order.mul(witness)));
+  }
+
+  // delta=+1 and d=3: every entry in the unprimed constituent column
+  // is omega^k, with no u in that exponent. Keep theta(h^k) formal.
+  assert.deepEqual(
+    source.constituents.map((entry) => entry.index),
+    [0, 1, 2],
+  );
+  assert.deepEqual(
+    source.constituents.map((entry) => entry.phasePower),
+    [1, 1, 1],
+  );
+  const printedSum = source.constituents.reduce(
+    (sum, entry) => sum.add(polynomial(api, entry.coefficient)),
+    new api.LaurentPolynomial([0]),
+  );
+  const actualSum = formula.terms.reduce(
+    (sum, term) => sum.add(term.coefficient),
+    new api.LaurentPolynomial([0]),
+  );
+  assert.deepEqual(printedSum.toJSON(), source.expectedCoefficient);
+  assert.deepEqual(actualSum.toJSON(), source.expectedCoefficient);
 }

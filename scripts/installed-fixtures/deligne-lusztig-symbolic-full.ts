@@ -65,6 +65,7 @@ console.log(
 
 import { simpsonFrameSL3Rows } from '../../test/fixtures/SimpsonFrameSL3.ts';
 import {
+  verifySL3EllipticFixedCharacter,
   verifySL3PublishedNormalization,
   verifySL3PublishedRow,
 } from '../../test/fixtures/verify-sl3-published.ts';
@@ -74,3 +75,6 @@ for (const row of simpsonFrameSL3Rows) {
   verifySL3PublishedRow(api, row);
 }
 console.log('Installed symbolic SL3 nonsplit Simpson-Frame C4, C5 and C7 comparisons passed');
+
+verifySL3EllipticFixedCharacter(api);
+console.log('Installed symbolic SL3 elliptic C8 fixed-character multiplicity passed');

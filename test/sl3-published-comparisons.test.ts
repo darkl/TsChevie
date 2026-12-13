@@ -4,6 +4,7 @@ import { simpsonFrameSL3Reference, simpsonFrameSL3Rows } from './fixtures/Simpso
 import {
   canonicalSL3CharacterTerms,
   sl3CharacterPhase,
+  verifySL3EllipticFixedCharacter,
   verifySL3PublishedNormalization,
   verifySL3PublishedRow,
 } from './fixtures/verify-sl3-published.ts';
@@ -58,4 +59,8 @@ it('retains the full C7 point when the restricted character cannot distinguish i
   expect(() => verifySL3PublishedRow(api, { ...row, terms: [first, first] })).toThrow(
     /Full Simpson-Frame/,
   );
+});
+
+it('matches the three C8 constituents for a nontrivial Frobenius-fixed elliptic theta', () => {
+  verifySL3EllipticFixedCharacter(api);
 });

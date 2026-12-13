@@ -1363,6 +1363,30 @@ condition separately from the expression and from `classExists(q)`.
 The comparison covers the stated admissible subfamily; a general `χ_rt` index
 requires its own source-generator calibration.
 
+#### Frobenius-fixed elliptic character
+
+For the elliptic word `[0,1]`, the norm-one torus has order N = q²+q+1.
+When q ≡ 1 modulo 3, choose the nontrivial character of exponent N/3 on
+its generator h. The source convention is h = τ in Table 1a's C8 class,
+with eigenvalues hᵏ, h^(qk), h^(q²k). Section 7 gives γ = γ₁^(q−1), a
+primitive N-th character root and prints ω³ = 1. The fixture fixes the
+primitive-root alignment by θ(h) = ω = γ^(N/3).
+
+The public regular SL catalog returns three distinct points, with coefficient
+one on each: θ(hᵏ) + θ(h^(qk)) + θ(h^(q²k)). Frobenius fixes this θ, so
+the expression becomes **3 θ(hᵏ)**. This preserves the multiplicity of
+three even though the character values coincide. The norm-one and regularity
+conditions remain class conditions; q ≡ 1 modulo 3 qualifies this choice
+of character.
+
+In Table 1b, printed p.488, use the **unprimed** column labelled
+`χ_(r²s')^(u)`, with u = 0,1,2. Its C8 entry is δ ωᵏ on each constituent,
+independent of u. Here δ = +1 and d = 3, so the three entries sum to
+3 ωᵏ, matching the positive Deligne–Lusztig sum. The test verifies the
+full argument trees first and proves the fixed-character relation over the
+indeterminate m with q = 3m+1, N/3 = 3m²+3m+1. It chooses neither a
+numerical field size nor a value of θ and uses no ordinary-character API.
+
 ### Published SU₃ Borel comparisons
 
 For `rootdatum('su', 3)`, the empty Weyl word gives the rational Borel torus
