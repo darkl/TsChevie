@@ -732,3 +732,45 @@ then reduces the full typed arguments using a^q=μ/a. Separate public
 GL₂ checks pin the cuspidal sign at the identity and at an elliptic
 element. Source and installed-package tests also ensure that collapsing
 the two arguments or discarding σ changes the expected expression.
+
+## Published even-characteristic quartic comparison
+
+[Enomoto, Table IV-2, printed p.94](https://ir.library.osaka-u.ac.jp/repo/ouka/all/8596/ojm09_01_07.pdf#page=21)
+gives χ₅(k) on B₅(i). This comparison uses even q≥4. In §1, pp.75–77,
+κ generates F\_(q⁴)× and τ=κ^(q²−1) has order q²+1. Table IV-1, p.92,
+represents B₅(i) by h(τⁱ,τ^(qi)), where h(x,y)=diag(x,y,y⁻¹,x⁻¹).
+The nonzero parameters i and k are each taken modulo q²+1 and the action
+of {1,q,−1,−q}. Section 4, p.85, calibrates the inducing character by
+ρ(k)(h(τ,τ^q))=τ̃^k, with τ̃ the fixed complex image of τ.
+
+Use the public quartic chart above with multiplier 1, a=τⁱ and
+N\_(4/2)(a)=1, and calibrate θ(h(τ,τ^q))=τ̃^k. The printed entry becomes
+
+```text
+R_T(theta)(B5(i)) = theta(a) + theta(a^q) + theta(a^-1) + theta(a^-q).
+```
+
+Here T is the negative two-cycle torus, with native word `[0,1]` or `[1,0]`.
+Its rational Weyl group has order four. Every nonzero k is regular because
+q²+1 is odd and coprime to q−1 and q+1. Thus `R_T(theta)` is irreducible;
+[Oï, Corollary 8.5, Theorem 9.13 and Proposition 11.17](https://masaooi.github.io/DL.pdf)
+fix its positive sign and cuspidality. The degree is (q²−1)², identifying
+the generic χ₅ family; the calibrated four-term entry identifies its k orbit.
+The ordinary-row identification here is scoped to q≥4, where the degree
+separates the family; the library's existing q=2 tests remain separate checks.
+
+The same column gives (q²−1)² at A₁ and 1−q² at A₂. The root matrix
+x\_(2a+b)(1) in §1, p.76, has a rank-one square-zero nilpotent part, so A₂
+has natural-vector Jordan label `211`. The symbolic scalar chart imposes
+a²=1 and a^q=a, hence a=1 in characteristic two, leaving θ(1)=1.
+
+These three selected entries agree with Lübeck's corrected
+[`Sp4.0` table](https://github.com/oscar-system/GenericCharacterTables.jl/blob/21f3c10e11ceca94b56d21a6aecfa2891a9abae8/data/Tables/C2/Sp4.0.jl):
+character `chi5`, classes `B5`, `A1` and `A2`. The
+[table documentation](https://oscar-system.github.io/GenericCharacterTables.jl/stable/tables_list/#Table-Sp4.0)
+records misprints elsewhere in Enomoto; p.85 also prints R₂ where the final
+table and corrected parameter list use R₃. This fixture asserts the selected
+entries and their normalization. `test/fixtures/EnomotoSp4.ts` stores their
+literal coefficients and full typed θ arguments independently of the
+production Green helpers; source and installed-package tests replay both
+Coxeter orientations without choosing q, eigenvalues or θ.

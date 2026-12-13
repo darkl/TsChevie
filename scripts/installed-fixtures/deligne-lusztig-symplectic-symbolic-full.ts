@@ -100,3 +100,7 @@ for (const row of breedingSiegelRows) {
 console.log(
   'Installed Breeding Table 9 D2/D5 coefficients, norm arguments and cuspidal sign passed',
 );
+
+import { verifyEnomotoSp4 } from '../../test/fixtures/verify-enomoto-sp4.ts';
+verifyEnomotoSp4(api);
+console.log('Installed Enomoto Sp4 quartic character terms, degree and transvection entry passed');

@@ -115,22 +115,23 @@ These fixtures retain exact q coefficients and formal theta arguments. The
 source notes linked below give the literal row, class and generator alignment,
 character domain and Deligne–Lusztig normalization.
 
-| Evidence                      | Cases and source notes                                                                            | Normalization                                                                                |
-| ----------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Published table entries       | [GSp₄, Breeding Table 8 C1/C3/C4/C5/C6](symbolic-symplectic.md#published-split-torus-comparisons) | Split-torus `R_T` is Borel induction; χ₁, χ₂ and σ remain independent.                       |
-| Literature-derived formulas   | [GSp₄, Breeding Table 9 D2/D5](symbolic-symplectic.md#published-positive-two-cycle-comparisons)   | Positive two-cycle: `R_T = −(π_Λ ⋊ σ)`; the GL₂ cuspidal sign cancels.                       |
-| Literature-derived formulas   | [SO₅ norm-plane pair](symbolic-deligne-lusztig.md#literature-derived-so₅-comparison)              | Breeding D2/D5 under Zinoviev's full scalar quotient; paired-root and Frobenius certificate. |
-| Published table entries       | [SU₃, Simpson–Frame C4/C5/C7](symbolic-deligne-lusztig.md#published-su₃-borel-comparisons)        | Rational Borel `R_T = χ_rt` on admissible indices; inverse-q transport.                      |
-| Published table entries       | [SL₃, Simpson–Frame C4/C5/C7](symbolic-deligne-lusztig.md#published-sl₃-nonsplit-comparisons)     | Nonsplit (2,1) torus: `R_T = −χ_rt` in the stated subfamily.                                 |
-| Published constituent entries | [SL₃ elliptic C8](symbolic-deligne-lusztig.md#frobenius-fixed-elliptic-character)                 | Nontrivial Frobenius-fixed θ: the three constituents sum to 3 θ(hᵏ).                         |
-| Selected generic-table entry  | [G₂, G2.111 X₃ on k₍₃,₁₎](symbolic-deligne-lusztig.md#g₂-supplied-class-literature-comparisons)   | q ≡ 1 modulo 12; exact primitive-character calibration, degree and centralizer.              |
-| Literature-derived formulas   | [G₂ mixed long-root A₂](symbolic-deligne-lusztig.md#g₂-supplied-class-literature-comparisons)     | Geck's geometry and the classical Green identity give the two 1∓q branches.                  |
-| Transport control             | [G₂ Coxeter torus, Oï](symbolic-deligne-lusztig.md#g₂-supplied-class-literature-comparisons)      | Six formal Φ₆ transports and a degree check.                                                 |
+| Evidence                      | Cases and source notes                                                                                  | Normalization                                                                                                 |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Published table entries       | [GSp₄, Breeding Table 8 C1/C3/C4/C5/C6](symbolic-symplectic.md#published-split-torus-comparisons)       | Split-torus `R_T` is Borel induction; χ₁, χ₂ and σ remain independent.                                        |
+| Literature-derived formulas   | [GSp₄, Breeding Table 9 D2/D5](symbolic-symplectic.md#published-positive-two-cycle-comparisons)         | Positive two-cycle: `R_T = −(π_Λ ⋊ σ)`; the GL₂ cuspidal sign cancels.                                        |
+| Published table entries       | [Sp₄, Enomoto χ₅ / B₅, A₁, A₂](symbolic-symplectic.md#published-even-characteristic-quartic-comparison) | Even q≥4; quartic torus has positive sign, four formal phases; selected entries agree with corrected `Sp4.0`. |
+| Literature-derived formulas   | [SO₅ norm-plane pair](symbolic-deligne-lusztig.md#literature-derived-so₅-comparison)                    | Breeding D2/D5 under Zinoviev's full scalar quotient; paired-root and Frobenius certificate.                  |
+| Published table entries       | [SU₃, Simpson–Frame C4/C5/C7](symbolic-deligne-lusztig.md#published-su₃-borel-comparisons)              | Rational Borel `R_T = χ_rt` on admissible indices; inverse-q transport.                                       |
+| Published table entries       | [SL₃, Simpson–Frame C4/C5/C7](symbolic-deligne-lusztig.md#published-sl₃-nonsplit-comparisons)           | Nonsplit (2,1) torus: `R_T = −χ_rt` in the stated subfamily.                                                  |
+| Published constituent entries | [SL₃ elliptic C8](symbolic-deligne-lusztig.md#frobenius-fixed-elliptic-character)                       | Nontrivial Frobenius-fixed θ: the three constituents sum to 3 θ(hᵏ).                                          |
+| Selected generic-table entry  | [G₂, G2.111 X₃ on k₍₃,₁₎](symbolic-deligne-lusztig.md#g₂-supplied-class-literature-comparisons)         | q ≡ 1 modulo 12; exact primitive-character calibration, degree and centralizer.                               |
+| Literature-derived formulas   | [G₂ mixed long-root A₂](symbolic-deligne-lusztig.md#g₂-supplied-class-literature-comparisons)           | Geck's geometry and the classical Green identity give the two 1∓q branches.                                   |
+| Transport control             | [G₂ Coxeter torus, Oï](symbolic-deligne-lusztig.md#g₂-supplied-class-literature-comparisons)            | Six formal Φ₆ transports and a degree check.                                                                  |
 
 Run the focused comparisons with:
 
 ```sh
-npx vitest run test/breeding-symbolic-comparisons.test.ts test/breeding-siegel-comparisons.test.ts test/so5-literature-comparisons.test.ts test/su3-published-comparisons.test.ts test/sl3-published-comparisons.test.ts test/g2-literature-comparisons.test.ts
+npx vitest run test/breeding-symbolic-comparisons.test.ts test/breeding-siegel-comparisons.test.ts test/so5-literature-comparisons.test.ts test/enomoto-sp4-comparisons.test.ts test/su3-published-comparisons.test.ts test/sl3-published-comparisons.test.ts test/g2-literature-comparisons.test.ts
 ```
 
 The same verifiers run in the installed symbolic fixture batches selected by

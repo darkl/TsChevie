@@ -1102,6 +1102,21 @@ Literal coefficient and character-monomial fixtures retain both Λ and σ;
 the original test adapter performs elementary multiplicative algebra
 without constructing its expected values through a Green provider.
 
+### Published even-characteristic Sp₄ comparison
+
+`test/fixtures/EnomotoSp4.ts` records selected mathematical entries from
+H. Enomoto, _The characters of the finite symplectic group Sp(4,q), q=2^f_,
+Osaka J. Math. 9 (1972), 75–94, [DOI 10.18910/8596](https://doi.org/10.18910/8596),
+Table IV-2, printed p.94: χ₅(k) on B₅(i), A₁ and A₂. The
+[source notes](symbolic-symplectic.md#published-even-characteristic-quartic-comparison)
+align the quartic generator, ordinary row and positive Deligne–Lusztig sign
+for even q≥4. A pinned Lübeck-recomputed `Sp4.0` table cross-checks these
+selected entries and the corrected R₃ parameter range. The fixture records
+both reference hashes; scans and upstream source code stay outside Git.
+Original verifiers inspect literal q coefficients, formal θ arguments,
+intermediate norms and class guards through the public API. No production
+helper constructs the expected expression, and no ordinary-character API is added.
+
 ### Literature-derived symbolic SO₅ comparison
 
 `test/fixtures/SO5Literature.ts` records the SO₅ norm-plane images of the
