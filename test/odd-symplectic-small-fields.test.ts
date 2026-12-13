@@ -39,8 +39,9 @@ function rowOrder(value: a.SymbolicSymplecticJordanValues): readonly number[] {
 
 function candidate(value: a.SymbolicSymplecticJordanValues, order: readonly number[]): string {
   const vector = Array<string>(order.length);
+  const values = value.specialize({ fieldSize: 3, eigenvalues: {} }).scalar;
   for (const [i, row] of order.entries()) {
-    vector[row] = String(value.scalar[i].evaluate(3));
+    vector[row] = String(values[i]);
   }
   return vector.join('|');
 }
@@ -81,8 +82,8 @@ it('calibrates all twelve Sp6(3) rows on known unipotent inputs before inspectin
   expect(oracle.rows[oracle.degrees.indexOf(2457)]).toBe(candidates[0]);
 });
 
-// These tests evaluate the formal candidate polynomials for comparison only.
-// The public specialization guard is retained until the all-q comparison is proved.
+// The classes and coefficients are constructed before selecting q. The exact
+// ordinary table then checks their public small-field specialization.
 it('checks every rational two-sign Sp6(3) section under one shared twelve-row column alignment', () => {
   const group = a.rootdatum('sp', 6);
   const left = a.unipotentClasses(a.rootdatum('sp', 2), 0).rationalClassNames;
@@ -91,8 +92,7 @@ it('checks every rational two-sign Sp6(3) section under one shared twelve-row co
     .flatMap((x) =>
       right.map((y) => {
         const value = a.unipotentCharacterValues(group, point(x, y));
-        expect(value.conditions).toContainEqual({ kind: 'field-size-greater-than', bound: 6 });
-        expect(() => value.specialize({ fieldSize: 3, eigenvalues: {} })).toThrow(/bound|greater/);
+        expect(value.conditions).toEqual([{ kind: 'characteristic-not', prime: 2 }]);
         return (
           candidate(value, rowOrder(value)) + ':' + String(centralizer(1, x) * centralizer(2, y))
         );

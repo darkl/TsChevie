@@ -75,25 +75,56 @@ it('preserves the four-family involution formula as a coefficientwise regression
     expect(coefficients(complete.scalar[index])).toEqual(coefficients(old.scalar[i]));
   }
 });
-it('states and enforces the local comparison bound for all nonuniform core columns', () => {
+it('retains the local comparison bound when higher cuspidal columns contribute', () => {
   const values = a.unipotentCharacterValues(
-    a.rootdatum('sp', 6),
-    point([fixed(1, 1, '2(11)'), fixed(2, -1, '211(11)')]),
+    a.rootdatum('sp', 12),
+    point([fixed(3, 1, '42(11,11)'), fixed(3, -1, '42(11,11)')]),
     { scope: 'all' },
   );
-  expect(values.conditions).toContainEqual({ kind: 'field-size-greater-than', bound: 6 });
-  expect(() => values.specialize({ fieldSize: 5, eigenvalues: {} })).toThrow(/bound|greater/);
-  expect(values.specialize({ fieldSize: 7, eigenvalues: {} }).scalar).toHaveLength(12);
+  expect(values.conditions).toContainEqual({ kind: 'field-size-greater-than', bound: 12 });
+  expect(() => values.specialize({ fieldSize: 11, eigenvalues: {} })).toThrow(/bound|greater/);
+  expect(values.specialize({ fieldSize: 13, eigenvalues: {} }).scalar).toHaveLength(86);
 });
 it('reduces the field bound to the two-sign core, independently of the ambient rank', () => {
   const values = a.unipotentCharacterValues(
-    a.rootdatum('sp', 8),
-    point([fixed(1, 1, '2(11)'), fixed(2, -1, '211(11)')], true),
+    a.rootdatum('sp', 14),
+    point([fixed(3, 1, '42(11,11)'), fixed(3, -1, '42(11,11)')], true),
     { scope: 'all' },
   );
-  expect(values.conditions).toContainEqual({ kind: 'field-size-greater-than', bound: 6 });
-  expect(values.conditions).not.toContainEqual({ kind: 'field-size-greater-than', bound: 8 });
+  expect(values.conditions).toContainEqual({ kind: 'field-size-greater-than', bound: 12 });
+  expect(values.conditions).not.toContainEqual({ kind: 'field-size-greater-than', bound: 14 });
   expect(
-    values.specialize({ fieldSize: 7, eigenvalues: { a: new a.Rational(1, 8) } }).scalar,
-  ).toHaveLength(25);
+    values.specialize({ fieldSize: 13, eigenvalues: { a: new a.Rational(1, 14) } }).scalar,
+  ).toHaveLength(148);
+});
+
+it('uses the all-q defect-three comparison at arbitrary ambient rank', () => {
+  const group = a.rootdatum('sp', 14);
+  const uc = a.unipotentClasses(a.rootdatum('sp', 10), 0);
+  const support = uc.classes.findIndex((c) => c.partition.length === 1);
+  const column = uc.rationalClasses.findIndex(([c, j]) => c === support && j === 0);
+  const regular = uc.rationalClassNames[column];
+  const complete = a.unipotentCharacterValues(
+    group,
+    point([fixed(2, 1, '4(11)'), fixed(5, -1, regular)]),
+  );
+  expect(complete.conditions).toEqual([{ kind: 'characteristic-not', prime: 2 }]);
+  expect(complete.specialize({ fieldSize: 3, eigenvalues: {} }).scalar).toHaveLength(148);
+  const four = a.unipotentCharacterValues(group, {
+    kind: 'symplectic-involution',
+    plus: { rank: 2, unipotentLabel: '4(11)' },
+    minus: { rank: 5, unipotentLabel: regular },
+  });
+  for (const [i, index] of four.characterIndices.entries()) {
+    expect(coefficients(complete.scalar[index])).toEqual(coefficients(four.scalar[i]));
+  }
+});
+it('requires no higher comparison phase when every higher localized column vanishes', () => {
+  const values = a.unipotentCharacterValues(
+    a.rootdatum('sp', 12),
+    point([fixed(3, 1, '111111'), fixed(3, -1, '42(11,11)')]),
+  );
+  expect(values.conditions).toEqual([{ kind: 'characteristic-not', prime: 2 }]);
+  expect(values.scalar.map(coefficients)).toEqual(values.uniform.map(coefficients));
+  expect(values.specialize({ fieldSize: 3, eigenvalues: {} }).scalar).toHaveLength(86);
 });

@@ -55,9 +55,12 @@ export function symplecticCoreValues(
   const scalar = classicalFourier(symbols).map((row) =>
     polynomialCombination(row.map((coefficient, i) => [almost[i], coefficient] as const)),
   );
-  // Rank two has only the previously proved four-family column, plus 1 and St.
+  // Torus columns and the defect-three series have an all-odd-q normalization.
+  // The latter transports the known Sp4 seed through connected-center induction.
+  // A vanished higher column needs no comparison scalar; retain the large-field
+  // condition exactly when a higher cuspidal normalization can affect the value.
   let bound = 0;
-  if (rank > 2) {
+  if (almost.some((value, i) => symbols[i].defect > 3 && !value.isZero)) {
     bound = 2 * rank;
   }
   return Object.freeze({ scalar: Object.freeze(scalar), bound });
