@@ -1,0 +1,122 @@
+import { Rational } from '../../../../algebra/Rational.js';
+import { integerPartitions } from '../../../classical/characters/SymmetricCharacters.js';
+import { typeATorusLevi } from './EvenUnipotentInputs.js';
+import type { SymplecticCharacterFactor } from './EvenCharacterTypes.js';
+import type { EvenTorusCycle } from './EvenMixedPositions.js';
+import type { SymbolicElement } from '../../symbolic/SymbolicElementTypes.js';
+import type { EigenvalueExpression } from '../../symbolic/ExpressionTypes.js';
+import { symbolicConstant, symbolicFrobenius } from '../../symbolic/SymbolicElements.js';
+import {
+  elementPower,
+  elementProduct,
+  expressionProduct,
+} from '../../symbolic/SymbolicElementArithmetic.js';
+
+/** A product of exact type-A torus expansions, leaving the Sp unipotent factor intact. */
+export interface EvenCharacterExpansion {
+  readonly coefficient: Rational;
+  readonly cycles: readonly EvenTorusCycle[];
+}
+
+function symmetricCentralizer(parts: readonly number[]): bigint {
+  let value = 1n;
+  for (const length of new Set(parts)) {
+    const count = parts.filter((part) => part === length).length;
+    for (let i = 1; i <= count; i++) {
+      value *= BigInt(length * i);
+    }
+  }
+  return value;
+}
+
+/** Recover actual GL/U unipotents from their orthogonal torus basis, with preferred unitary signs. */
+export function evenCharacterExpansions(
+  factors: readonly SymplecticCharacterFactor[],
+): readonly EvenCharacterExpansion[] {
+  let result: readonly EvenCharacterExpansion[] = [{ coefficient: new Rational(1), cycles: [] }];
+  for (const [factorIndex, factor] of factors.entries()) {
+    const size = factor.partition.reduce((sum, part) => sum + part, 0);
+    const pieces: EvenCharacterExpansion[] = [];
+    for (const parts of integerPartitions(size)) {
+      const table = typeATorusLevi(size, 0, parts, factor.sign === -1);
+      const row = table.targetCharacters.findIndex(
+        (c) =>
+          c.parameter.kind === 'partition' &&
+          JSON.stringify(c.parameter.parts) === JSON.stringify(factor.partition),
+      );
+      if (row < 0) {
+        throw new Error('Missing full type-A unipotent partition in the torus transform');
+      }
+      const coefficient = table.scalar[0][row];
+      if (coefficient === 0n) {
+        continue;
+      }
+      pieces.push({
+        coefficient: new Rational(coefficient, symmetricCentralizer(parts)),
+        cycles: parts.map((length) => ({
+          length: length * factor.degree,
+          sign: (factor.sign ** length) as 1 | -1,
+          factor: factorIndex,
+          relativeLength: length,
+        })),
+      });
+    }
+    result = result.flatMap((before) =>
+      pieces.map((piece) => ({
+        coefficient: before.coefficient.mul(piece.coefficient),
+        cycles: [...before.cycles, ...piece.cycles],
+      })),
+    );
+  }
+  return Object.freeze(
+    result.map((piece) =>
+      Object.freeze({
+        coefficient: piece.coefficient,
+        cycles: Object.freeze(piece.cycles.map((cycle) => Object.freeze(cycle))),
+      }),
+    ),
+  );
+}
+
+/** Determinant transport for an original central character, keeping inverse Frobenius in U. */
+export function evenCharacterArguments(
+  factors: readonly SymplecticCharacterFactor[],
+  cycles: readonly EvenTorusCycle[],
+  point: readonly SymbolicElement[],
+): readonly EigenvalueExpression[] {
+  return Object.freeze(
+    factors.map((factor, index) => {
+      const values: EigenvalueExpression[] = [];
+      for (const [i, cycle] of cycles.entries()) {
+        if (cycle.factor !== index) {
+          continue;
+        }
+        const value = point[i];
+        if (cycle.relativeLength === 1) {
+          values.push(value.expression);
+        } else if (factor.sign === 1) {
+          values.push(
+            Object.freeze({
+              kind: 'norm',
+              value: value.expression,
+              fromDegree: cycle.length,
+              toDegree: factor.degree,
+            }),
+          );
+        } else {
+          const product: SymbolicElement[] = [];
+          for (let power = 0; power < cycle.relativeLength; power++) {
+            product.push(
+              elementPower(symbolicFrobenius(value, factor.degree * power), (-1) ** power),
+            );
+          }
+          values.push(elementProduct(product).expression);
+        }
+      }
+      if (values.length === 0) {
+        return symbolicConstant(1).expression;
+      }
+      return expressionProduct(values);
+    }),
+  );
+}

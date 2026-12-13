@@ -425,3 +425,17 @@ export type {
   NumericUnipotentCharacterValues,
   UnipotentCharacterValueData,
 } from './class-functions/irreducible/UnipotentCharacterValueTypes.js';
+
+export {
+  SymplecticCharacterExpression,
+  symplecticCharacterExpression,
+} from './class-functions/irreducible/even-symplectic/SymplecticCharacterExpression.js';
+export type {
+  SymplecticCharacterFactor,
+  SymplecticJordanCharacter,
+  SymplecticCharacterCoordinate,
+  SymplecticCharacterCondition,
+  SymplecticCharacterTerm,
+  SpecializedSymplecticCharacterExpression,
+  SymplecticCharacterExpressionData,
+} from './class-functions/irreducible/even-symplectic/EvenCharacterTypes.js';
