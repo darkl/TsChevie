@@ -41,3 +41,7 @@ for (const swapped of [false, true]) {
 verifyOddSOMixedCharacters(api);
 verifyOddSOHigherCharacters(api);
 console.log('Installed odd SO cyclic character parameters and mixed typed arguments passed');
+
+import { verifySO5Literature } from '../../test/fixtures/verify-so5-literature.ts';
+verifySO5Literature(api);
+console.log('Installed SO5 symbolic literature values and scalar-quotient frame passed');

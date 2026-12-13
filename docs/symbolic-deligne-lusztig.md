@@ -1800,6 +1800,68 @@ true 0
 `formula.conditions` constrains the eigenvalues themselves. Specialization
 checks the assignment even when `terms` is empty.
 
+### Literature-derived SO₅ comparison
+
+An independent orthogonal comparison uses Breeding's
+[Table 9, D2/D5](https://arxiv.org/pdf/1104.0705v2#page=23) through the
+algebraic vector representation in [Zinoviev, I.2, equation (3) and
+Lemma 1.2](https://arxiv.org/pdf/0711.3849v1#page=9). This is a derived
+SO₅ formula from published symplectic entries. The full GSp₄ scalar
+quotient realizes the full SO₅ group of rational points in odd characteristic.
+
+For the source diagonal (A,B,m/B,m/A), Zinoviev's ordered vector weights
+are (AB/m,B/A,1,A/B,m/(AB)). Write X=AB/m and Y=B/A. The test certifies
+the actual integral pullback in the public native lattices:
+
+```text
+P = [ 1 -1 -1 ]       scalar cocharacter = (2,1,1).
+    [ 0  1 -1 ]
+```
+
+Its rows annihilate the scalars, a unit minor proves primitiveness, and
+all paired roots and coroots match. The total torus action satisfies
+`P F_GSp = diag(-1,1) P`: the source positive two-cycle `[0,1,0]`
+becomes SO₅ word `[0]`, with a negative singleton followed by a positive
+singleton. On source torus coordinates (z,m), the target coordinates are
+(z/z^q,m/N(z)). Thus a formal SO₅ character ψ(X)χ(Y) pulls back to
+
+```text
+Λ(z)σ(m),     Λ(z) = ψ(z/z^q) χ(N(z))^(-1),     σ(m) = χ(m).
+```
+
+This character is trivial on scalar matrices. The source's cuspidal
+domain Λ^q≠Λ becomes ψ²≠1; χ remains arbitrary. Scalar lifts contribute
+through the quotient once. The connected scalar kernel leaves the flag
+varieties unchanged, so inflation preserves the Deligne–Lusztig normalization.
+Both groups have signed degree 1−q⁴ for these tori, also checked independently
+using the [Deligne–Lusztig degree formula](https://masaooi.github.io/DL.pdf#page=63).
+
+In Breeding's notation, a=γ^kϑ^i, μ=N(a), and x=a/a^q. His ranges give
+N(x)=1 and x≠±1. D2 maps to spectrum (x,1,1,1,x⁻¹). D5 has the same
+semisimple part and regular unipotence on the +1 three-space:
+`Sym²(J₂)` has partition [3] in every odd characteristic. The matching
+class profiles in the public catalog are:
+
+| Source class | Primary profile                       | +1 block                        |
+| ------------ | ------------------------------------- | ------------------------------- |
+| D2           | `degree: 1, sign: -1, partition: [1]` | `rank: 1, unipotentLabel: '11'` |
+| D5           | The same negative primary             | `rank: 1, unipotentLabel: '2'`  |
+
+Their full rational centralizer orders are q(q−1)(q+1)² and q(q+1),
+respectively, obtained from Table 1 by dividing the source orders by q−1.
+For `catalog.expression([0], profile)`, the literal independent expectations are
+
+```text
+D2 image: (q+1) [θ(x,1) + θ(x⁻¹,1)]
+D5 image:         θ(x,1) + θ(x⁻¹,1).
+```
+
+The arguments use the ordered fields F\_(q²), Fq and retain the norm-one
+constraint. Their exact Green coefficients and the class labels are checked
+before choosing q or a character. `test/fixtures/SO5Literature.ts` stores
+the source alignment and literal values; the verifier uses the SO₅ public
+catalog directly. The same checks run against a fresh installed package.
+
 ## Q-free symplectic primary catalogs
 
 `symplecticClassTypes(G, options)` covers split Sp₂ₙ and GSp₂ₙ in characteristic

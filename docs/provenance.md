@@ -1102,6 +1102,24 @@ Literal coefficient and character-monomial fixtures retain both Λ and σ;
 the original test adapter performs elementary multiplicative algebra
 without constructing its expected values through a Green provider.
 
+### Literature-derived symbolic SO₅ comparison
+
+`test/fixtures/SO5Literature.ts` records the SO₅ norm-plane images of the
+same Breeding D2/D5 entries. The independent bridge is the algebraic matrix
+construction in D. Zinoviev, _Relation of orbital integrals on SO(5) and
+PGL(2)_, Israel J. Math. 106 (1998), 29–77,
+[DOI 10.1007/BF02773460](https://doi.org/10.1007/BF02773460), I.2, equation (3)
+and Lemma 1.2; the reviewed [arXiv scan](https://arxiv.org/pdf/0711.3849v1#page=9)
+is pinned by SHA-256. Its matrix construction is used over fields of odd
+characteristic. The [source notes](symbolic-deligne-lusztig.md#literature-derived-so₅-comparison)
+give the precise torus and character pullback, class labels and signed degree.
+
+The original MIT verifier certifies the primitive scalar-annihilating lattice,
+paired roots and coroots, total Frobenius, and the regular Jordan label.
+The expected q coefficients and theta arguments remain literal reference
+data, independent of the Green provider. No upstream implementation or paper
+scan enters the package.
+
 ### Published symbolic SU₃ comparisons
 
 `test/fixtures/SimpsonFrameSU3.ts` records the mathematical C4/C5/C7 entries
