@@ -53,7 +53,7 @@ label its unipotent characters, with degrees expressed in the field size q.
 | `tschevie/unipotent` | Classes, characters, Green and ICC tables, Levi maps and formulas   | [Class labels](docs/unipotent-data.md), [characters](docs/unipotent-characters.md), [Green values](docs/green-values.md#symbolic-and-numeric-calls), [ICC matrices](docs/icc.md), [Levi maps](docs/harish-chandra.md) |
 
 Actual [irreducible values on symplectic Jordan classes](docs/unipotent-mixed-values.md)
-include every Lusztig series in characteristic two and a four-symbol unipotent family on odd-characteristic involution sections.
+include every Lusztig series in characteristic two and unipotent rows in odd characteristic, with the supported domains recorded in the guide.
 
 ## From a class profile to a character formula
 

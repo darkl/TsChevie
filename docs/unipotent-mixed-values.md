@@ -119,10 +119,14 @@ restriction. The type-A unipotent tables use the actual return field q^d. If
 r is the sum of the two self-dual ranks, the remaining core has these scopes:
 
 - With at most one nonzero self-dual block, all unipotent rows work at every odd q.
-- With two nonzero blocks and r = 2, all six core rows work at every odd q.
-- With two nonzero blocks and r >= 3, the full-row comparison retains the
+- With two nonzero blocks, all rows work at every odd q if every localized
+  almost-character column of defect at least five vanishes. This includes
+  r < 6, either self-dual rank less than three, and larger classes satisfying
+  the same exact vanishing test.
+- If a higher-defect column contributes, the full-row comparison retains the
   sufficient hypothesis q > 2r. This uses the residual core rank, independently
-  of the ambient rank.
+  of the ambient rank. The result records that bound in `conditions`, and
+  `specialize` enforces it.
 
 The original four-symbol involution input continues to work for every odd q.
 GSp, PSp and PGSp actual irreducible values remain separate extensions.
@@ -136,15 +140,37 @@ including its off-diagonal q^2 term. The defect-seven seed checks the next
 cuspidal shift without constructing every rank-twelve character. Both checks
 retain rational component characters and their signs.
 
-These ICC comparisons certify the conversion of the stored local IC traces;
-they do not establish the small-field comparison with ordinary almost
-characters. Published connected-center results of
-[Shoji](https://doi.org/10.1007/BF01190328) give a route through a regular
-embedding. Matching those normalized traces to this implementation's split
-component representatives and preferred relative-Weyl extensions remains
-unverified here. Thus general two-sign cores at q <= 2r remain outside the
-certified specialization domain. Agreement at selected fields does not remove
-that condition.
+The defect-three normalization uses the all-odd-q Sp4 seed and
+connected-center induction comparison through Sp -> GSp. The preferred
+signed-defect convention exchanges the two relative bipartition alphabets
+for defect three. Its correction is the coordinate-sign character sgn_CD,
+which is trivial on ordinary adjacent transpositions; it is distinct from
+the full Coxeter sign. The relative-Weyl correction is described in
+[Bonnafé, Corollary 6.5 and Example 6.6](https://arxiv.org/pdf/math/0304500#page=30)
+(preprint numbering), with the IC conventions in
+[Taylor, Proposition 5.6 and Theorem 9.4](https://arxiv.org/pdf/1403.7606).
+The connected-center comparison and induction compatibility are summarized in
+[Taylor–Tiep, §§1.9–1.12](https://arxiv.org/pdf/1809.00173).
+Local rational phases retain the product of the two component characters,
+including the simultaneous common-similitude action.
+
+Independent GAP3 controls compare all twelve unipotent rows on the 42 mixed
+columns of Sp6(3) whose ninth powers are noncentral involutions. A single
+column alignment uses all row values and centralizer orders; a square-map
+check additionally distinguishes relative rational signs. The degree-2457
+row is calibrated first on known unipotent transvections, independently of
+the mixed values. Reproduce the stored fixture with
+`scripts/oracles/odd-symplectic-small-fields.g` and the same
+[gap3-jm pin](https://github.com/jmichel7/gap3-jm/tree/64365f30757f5374c86511b377d7d98eb15c1e02)
+used below.
+
+The ICC comparisons alone do not fix the higher cuspidal almost-character
+scalars in the small-field range. The first remaining normalization is the
+defect-five seed in Sp12, with local partition (4,2) in both Sp6 factors.
+Its geometric value is q^5 times the two component signs. Its ordinary
+comparison at q = 3,5,7,9,11 remains uncertified here, so the bound stays
+whenever that or a higher column contributes. Exact polynomial vanishing
+removes the need for such a scalar; agreement at selected fields does not.
 
 ## Even-characteristic ordinary characters
 
