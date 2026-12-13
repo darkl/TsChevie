@@ -12,12 +12,14 @@ import type {
   SpecializedSymplecticCharacterExpression,
 } from './EvenCharacterTypes.js';
 
-/** Validate a full dual orbit in the common calibrated root-of-unity convention. */
-function characterOrbits(
-  data: SymplecticCharacterExpressionData,
-  q: bigint,
-  exponents: readonly bigint[],
-): void {
+type CharacterDomain = Pick<
+  SymplecticCharacterExpressionData,
+  'characterConditions' | 'characterCoordinates'
+> & {
+  readonly character: Pick<SymplecticCharacterExpressionData['character'], 'factors'>;
+};
+
+function characterOrbits(data: CharacterDomain, q: bigint, exponents: readonly bigint[]): void {
   const orbits = data.character.factors.map((_, i) => {
     const coordinate = data.characterCoordinates[i];
     const modulus = coordinate.modulus.evaluate(q).toBigInt();
@@ -57,6 +59,44 @@ function characterOrbits(
   }
 }
 
+/** Validate all determinant coordinates, reciprocal orbits and any central descent condition. */
+export function characterExponents(
+  data: CharacterDomain,
+  q: bigint,
+  options: DeligneLusztigExpressionSpecialization,
+): readonly bigint[] {
+  const selected = options.character ?? Array<bigint>(data.characterCoordinates.length).fill(0n);
+  if (selected.length !== data.characterCoordinates.length) {
+    throw new RangeError('Select one exponent for each determinant character coordinate');
+  }
+  const exponents = selected.map(integer);
+  characterOrbits(data, q, exponents);
+  return exponents;
+}
+
+/** Evaluate free determinant and fixed character powers in the same calibrated root-of-unity convention. */
+export function characterTermPhase(
+  term: Pick<SymplecticCharacterExpressionData['terms'][number], 'orthogonalPhase' | 'theta'>,
+  q: bigint,
+  values: Parameters<typeof eigenvaluePhase>[2],
+  exponents: readonly bigint[],
+): CyclotomicNumber {
+  const prescribed = (term.orthogonalPhase ?? []).reduce(
+    (sum, power) =>
+      sum.add(
+        eigenvaluePhase(power.argument, q, values).mul(power.exponent.evaluate(q).toBigInt()),
+      ),
+    new Rational(0),
+  );
+  const phase = moduloOne(
+    term.theta.argument.reduce(
+      (sum, argument, i) => sum.add(eigenvaluePhase(argument, q, values).mul(exponents[i])),
+      prescribed,
+    ),
+  );
+  return CyclotomicNumber.rootOfUnity(safeNumber(phase.denominator), safeNumber(phase.numerator));
+}
+
 /** Specialize polynomial and character phases only after both independent domains are validated. */
 export function specializeEvenCharacter(
   data: SymplecticCharacterExpressionData,
@@ -64,31 +104,10 @@ export function specializeEvenCharacter(
   options: DeligneLusztigExpressionSpecialization,
 ): SpecializedSymplecticCharacterExpression {
   const { q, values } = specializeSymplecticValueClass(prepared, options);
-  const selected = options.character ?? Array<bigint>(data.characterCoordinates.length).fill(0n);
-  if (selected.length !== data.characterCoordinates.length) {
-    throw new RangeError('Select one exponent for each determinant character coordinate');
-  }
-  const exponents = selected.map(integer);
-  characterOrbits(data, q, exponents);
+  const exponents = characterExponents(data, q, options);
   let value = CyclotomicNumber.of(0);
   const terms = data.terms.map((term) => {
-    const prescribed = (term.orthogonalPhase ?? []).reduce(
-      (sum, power) =>
-        sum.add(
-          eigenvaluePhase(power.argument, q, values).mul(power.exponent.evaluate(q).toBigInt()),
-        ),
-      new Rational(0),
-    );
-    const phase = moduloOne(
-      term.theta.argument.reduce(
-        (sum, argument, i) => sum.add(eigenvaluePhase(argument, q, values).mul(exponents[i])),
-        prescribed,
-      ),
-    );
-    const theta = CyclotomicNumber.rootOfUnity(
-      safeNumber(phase.denominator),
-      safeNumber(phase.numerator),
-    );
+    const theta = characterTermPhase(term, q, values, exponents);
     const coefficient = Rational.of(term.coefficient.evaluate(q));
     const contribution = theta.mul(coefficient);
     value = value.add(contribution);

@@ -190,6 +190,22 @@ export function evenMixedPositions(
   characterIndex: number,
   maximumTerms: number,
 ): readonly EvenMixedPosition[] {
+  return mixedTorusPositions(blocks, target, residualRank, maximumTerms, (remaining, cycles) =>
+    positionValue(residualRank, characterIndex, blocks, remaining, cycles),
+  );
+}
+
+/** Match signed positions once, then evaluate the residual rational blocks in the chosen local series. */
+export function mixedTorusPositions(
+  blocks: readonly EvenClassBlock[],
+  target: readonly EvenTorusCycle[],
+  residualRank: number,
+  maximumTerms: number,
+  local: (
+    remaining: readonly number[],
+    cycles: readonly (readonly RelativeSignedCycle[])[],
+  ) => ValuePolynomial,
+): readonly EvenMixedPosition[] {
   const remaining = blocks.map((block) => block.size);
   const cycles = blocks.map((): RelativeSignedCycle[] => []);
   const point: SymbolicElement[] = [];
@@ -210,7 +226,7 @@ export function evenMixedPositions(
       const allocation = JSON.stringify([remaining, cycles]);
       let coefficient = coefficients.get(allocation);
       if (coefficient === undefined) {
-        coefficient = positionValue(residualRank, characterIndex, blocks, remaining, cycles);
+        coefficient = local(remaining, cycles);
         coefficients.set(allocation, coefficient);
       }
       if (!coefficient.isZero) {

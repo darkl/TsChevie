@@ -18,7 +18,7 @@ import {
   phaseKey,
   withOrthogonalCycles,
 } from '../odd-symplectic/OrthogonalSeries.js';
-import { dualCharacterDomain } from './DualCharacterDomain.js';
+import { dualCharacterDomain, symplecticLeviSign } from './DualCharacterDomain.js';
 import { polynomialCombination } from '../../../green/GreenKernel.js';
 import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { unipotentCharacters } from '../../../UnipotentCharacters.js';
@@ -39,7 +39,7 @@ import type {
   SpecializedSymplecticCharacterExpression,
 } from './EvenCharacterTypes.js';
 
-function normalizeCharacter(
+export function normalizeCharacter(
   input: SymplecticJordanCharacter,
   rank: number,
 ): SymplecticJordanCharacter {
@@ -117,9 +117,13 @@ function normalizeCharacter(
   if (input.characteristic !== undefined) {
     branch.characteristic = input.characteristic;
   }
+  const extra: { orthogonal?: NonNullable<SymplecticJordanCharacter['orthogonal']> } = {};
+  if (orthogonal) {
+    extra.orthogonal = Object.freeze({ ...orthogonal });
+  }
   return Object.freeze({
     ...branch,
-    ...(orthogonal ? { orthogonal: Object.freeze({ ...orthogonal }) } : {}),
+    ...extra,
     residual: Object.freeze({ ...residual }),
     factors: Object.freeze(factors),
   });
@@ -181,11 +185,7 @@ export class SymplecticCharacterExpression implements SymplecticCharacterExpress
     const budget = enumerationBudget(maximumTerms, 'maximumTerms');
     const orthogonal = normalized.orthogonal;
     const rank = group.semisimpleRank - (orthogonal?.rank ?? 0);
-    const leviSplitRank = normalized.factors.reduce((sum, factor) => {
-      const size = factor.partition.reduce((a, b) => a + b, 0);
-      return sum + (factor.sign === 1 ? size : Math.floor(size / 2));
-    }, residual.rank);
-    const leviSign = (rank - leviSplitRank) % 2 === 0 ? 1n : -1n;
+    const leviSign = BigInt(symplecticLeviSign(normalized.factors));
     const sign = leviSign * BigInt(orthogonal?.sign ?? 1);
     let degree: SymplecticCharacterExpressionData['degree'] = ONE;
     if (rank > 0) {
@@ -241,10 +241,12 @@ export class SymplecticCharacterExpression implements SymplecticCharacterExpress
           data.multiplier,
           normalized.multiplierCharacter !== undefined,
         );
-        const phase = orthogonal
-          ? orthogonalCharacterPhase(orthogonal, expansion, position.point, data.multiplier)
-          : undefined;
-        const key = argument.map(expressionKey).join('|') + (phase ? phaseKey(phase) : '');
+        let phase: SymplecticCharacterTerm['orthogonalPhase'];
+        let key = argument.map(expressionKey).join('|');
+        if (orthogonal) {
+          phase = orthogonalCharacterPhase(orthogonal, expansion, position.point, data.multiplier);
+          key += phaseKey(phase);
+        }
         let term = terms.get(key);
         if (term === undefined) {
           if (terms.size >= budget) {
@@ -279,10 +281,14 @@ export class SymplecticCharacterExpression implements SymplecticCharacterExpress
           if (coefficient.isZero) {
             return [];
           }
+          const extra: { orthogonalPhase?: NonNullable<typeof term.phase> } = {};
+          if (term.phase !== undefined && term.phase.length > 0) {
+            extra.orthogonalPhase = term.phase;
+          }
           return [
             Object.freeze({
               coefficient,
-              ...(term.phase?.length ? { orthogonalPhase: term.phase } : {}),
+              ...extra,
               theta: Object.freeze({ kind: 'theta' as const, argument: term.argument }),
             }),
           ];

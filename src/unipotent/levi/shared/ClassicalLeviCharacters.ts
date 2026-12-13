@@ -11,7 +11,7 @@ export interface ClassicalRelativeCharacter {
 }
 
 /** Remove the beta-set staircase, retaining the longer-row-first symbol convention. */
-export function symbolBipartition(symbol: ClassicalSymbol): Bipartition {
+export function symbolBipartition(symbol: Pick<ClassicalSymbol, 'rows'>): Bipartition {
   const partition = (row: readonly number[]): readonly number[] =>
     row
       .map((x, i) => x - i)

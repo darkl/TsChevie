@@ -19,7 +19,7 @@ import {
 import type { SymplecticUnipotentValueSpecialization } from './OddTypes.js';
 import { weilPrimaries, type ProjectiveSymplecticWeilExpression } from './ProjectiveWeil.js';
 
-/** One oscillator constituent of Sp over an odd field, optionally descended to its simple central quotient. */
+/** One oscillator constituent of Sp over an odd field, optionally descended to its central quotient. */
 export interface SymplecticWeilCharacter {
   /** Even and odd functions have dimensions (q^n + 1)/2 and (q^n − 1)/2 respectively. */
   readonly parity: 'even' | 'odd';
@@ -102,17 +102,19 @@ export function symplecticWeilExpression(
     throw new RangeError('Choose an even or odd Weil character with phase +1 or −1');
   }
   const rank = form.group.semisimpleRank;
-  const epsilon = parity === 'even' ? 1 : -1;
+  const epsilon = (-1) ** Number(parity === 'odd');
   const degree = new RationalLaurentPolynomial(q.pow(rank).add(epsilon), 2);
   const plus = localBlock(data.parameter, 1),
     minus = localBlock(data.parameter, -1);
   const { freeRank, sign, quadraticArguments } = weilPrimaries(data.parameter);
   const branches = Object.freeze(
     ([1, 3] as const).map((qMod4): SymplecticWeilBranch => {
-      const delta = qMod4 === 1 ? 1 : -1;
-      const centralSign = epsilon * delta ** rank === 1 ? 1 : -1;
-      const gauss =
-        qMod4 === 1 ? CyclotomicNumber.of(phase) : CyclotomicNumber.rootOfUnity(4, phase);
+      const delta = (-1) ** Number(qMod4 === 3);
+      let centralSign: 1 | -1 = 1;
+      if (epsilon * delta ** rank === -1) {
+        centralSign = -1;
+      }
+      const gauss = CyclotomicNumber.rootOfUnity(4, Number(qMod4 === 3)).mul(phase);
       // Projection uses the traces at g and −g. The signed primary
       // discriminants interchange, while their common quadratic part remains.
       const direct = sign * delta ** minus.rank;
@@ -147,16 +149,20 @@ export function symplecticWeilExpression(
       value: branch.coefficient.scale(scalar).evaluate(fieldSize),
     });
   };
+  const frame: { coset?: RootDatumCoset } = {};
+  if (form.coset !== undefined) {
+    frame.coset = form.coset;
+  }
   return Object.freeze({
     group: form.group,
-    ...(form.coset === undefined ? {} : { coset: form.coset }),
+    ...frame,
     parameter: data.parameter,
     character: Object.freeze({ ...character }),
     degree,
     branches,
     quadraticArguments,
     conditions: Object.freeze([
-      { kind: 'characteristic-not', prime: 2 } as const,
+      Object.freeze({ kind: 'characteristic-not', prime: 2 } as const),
       ...data.conditions,
     ]),
     specialize,

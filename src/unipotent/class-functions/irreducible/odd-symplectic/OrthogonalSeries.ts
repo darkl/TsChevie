@@ -1,3 +1,5 @@
+import type { RootDatum } from '../../../../rootdata/RootDatum.js';
+import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import { q, ONE } from '../../../../algebra/LaurentPolynomial.js';
 import {
@@ -62,7 +64,12 @@ export function orthogonalExpansion(input: SymplecticOrthogonalCharacter): Ortho
     return cached;
   }
   const twisted = sign === -1;
-  const model = twisted ? rootdatum('so-', 2 * rank) : rootdatum('so', 2 * rank);
+  let model: RootDatum | RootDatumCoset;
+  if (twisted) {
+    model = rootdatum('so-', 2 * rank);
+  } else {
+    model = rootdatum('so', 2 * rank);
+  }
   const row = unipotentCharacters(model).characters[characterIndex];
   if (!row) {
     throw new RangeError('Invalid even orthogonal unipotent character index');
@@ -84,7 +91,12 @@ export function orthogonalExpansion(input: SymplecticOrthogonalCharacter): Ortho
     const cycles: EvenTorusCycle[] = [];
     for (const [index, parts] of c.partitions.entries()) {
       for (const length of parts) {
-        cycles.push({ length, sign: index === 0 ? 1 : -1, relativeLength: length, factor: -1 });
+        cycles.push({
+          length,
+          sign: ([1, -1] as const)[index],
+          relativeLength: length,
+          factor: -1,
+        });
       }
     }
     terms.push({ coefficient, cycles, reverseOrthogonalFrame: c.degeneracy === 0 });
@@ -138,7 +150,9 @@ export function orthogonalCharacterPhase(
     if (cycle.factor !== -1) {
       continue;
     }
-    if (cycle.sign === -1) correction--;
+    if (cycle.sign === -1) {
+      correction--;
+    }
     powers.push({
       argument: point[i].expression,
       exponent: new RationalLaurentPolynomial(q.pow(cycle.length).sub(cycle.sign), 2),
@@ -147,10 +161,10 @@ export function orthogonalCharacterPhase(
   if (correction % 2 !== 0) {
     throw new Error('Inconsistent signed coset for the orthogonal character');
   }
-  const central = ONE.mul(correction / 2);
-  const exponent = expansion.reverseOrthogonalFrame
-    ? new RationalLaurentPolynomial(q.sub(1).add(correction), 2)
-    : central;
+  let exponent: ValuePolynomial = ONE.mul(correction / 2);
+  if (expansion.reverseOrthogonalFrame) {
+    exponent = new RationalLaurentPolynomial(q.sub(1).add(correction), 2);
+  }
   if (!exponent.isZero) {
     powers.push({ argument: mu.expression, exponent });
   }

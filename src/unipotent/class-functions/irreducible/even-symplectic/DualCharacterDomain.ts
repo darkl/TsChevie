@@ -83,17 +83,16 @@ export function dualCharacterDomain(
     );
   }
   if (form.kind === 'pgsp') {
-    const offset = input.orthogonal
-      ? {
-          offset: new RationalLaurentPolynomial(
-            q
-              .sub(1)
-              .mul(input.orthogonal.rank)
-              .add(1 - input.orthogonal.sign),
-            2,
-          ),
-        }
-      : {};
+    const offset: { offset?: RationalLaurentPolynomial } = {};
+    if (input.orthogonal) {
+      offset.offset = new RationalLaurentPolynomial(
+        q
+          .sub(1)
+          .mul(input.orthogonal.rank)
+          .add(1 - input.orthogonal.sign),
+        2,
+      );
+    }
     conditions.push(
       Object.freeze({
         kind: 'scalar-trivial',
@@ -104,4 +103,18 @@ export function dualCharacterDomain(
     );
   }
   return { coordinates: Object.freeze(coordinates), conditions: Object.freeze(conditions) };
+}
+
+/** The sign epsilon_G epsilon_L for the GL and unitary factors outside the core. */
+export function symplecticLeviSign(factors: SymplecticJordanCharacter['factors']): number {
+  let difference = 0;
+  for (const factor of factors) {
+    const size = factor.partition.reduce((a, b) => a + b, 0);
+    let split = size;
+    if (factor.sign === -1) {
+      split = Math.floor(size / 2);
+    }
+    difference += factor.degree * size - split;
+  }
+  return (-1) ** difference;
 }

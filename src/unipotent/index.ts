@@ -464,3 +464,11 @@ export type {
   SymplecticUnipotentValueSpecialization,
   SpecializedSymplecticJordanValues,
 } from './class-functions/irreducible/odd-symplectic/OddTypes.js';
+
+export {
+  symplecticInvolutionSeriesExpression,
+  type SymplecticInvolutionSeriesExpression,
+  type SymplecticInvolutionSeriesCharacter,
+  type SymplecticInvolutionSeriesBranch,
+  type SymplecticInvolutionSeriesTerm,
+} from './class-functions/irreducible/odd-symplectic/InvolutionSeries.js';
