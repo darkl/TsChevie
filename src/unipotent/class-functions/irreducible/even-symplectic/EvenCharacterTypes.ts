@@ -22,6 +22,8 @@ export interface SymplecticCharacterFactor {
 export interface SymplecticJordanCharacter {
   /** Zero selects odd characteristic. Omission preserves the characteristic-two convention. */
   readonly characteristic?: 0 | 2;
+  /** On odd Sp, impose trivial central sign for evaluation on the finite image PSp via an Sp lift. */
+  readonly descent?: 'psp';
   /** Name the shared multiplier character, appended after the determinants. Omission fixes its exponent at zero. */
   readonly multiplierCharacter?: string;
   /** Unipotent row of Sp_(2r), indexed by unipotentCharacters(rootdatum('sp',2*r)). */

@@ -91,3 +91,52 @@ it('induces the nonuniform residual row off the involution stratum and keeps bot
       .value.equals(3),
   ).toBe(true);
 });
+
+it('checks the finite-image PSp central sign on an Sp lift, with both choices of lift', () => {
+  const group = api.rootdatum('sp', 6);
+  const row = api.symplecticCharacterExpression(
+    group,
+    { ...dual, descent: 'psp' },
+    mixed('211(11)'),
+  );
+  expect(row.characterConditions).toContainEqual({
+    kind: 'scalar-trivial',
+    weights: [1],
+    modulus: api.q.mul(0).add(2),
+  });
+  expect(() => row.specialize({ fieldSize: 3, character: [1], eigenvalues: {} })).toThrow(/scalar/);
+  const lift = mixed('211(11)');
+  const other = api.symplecticCharacterExpression(
+    group,
+    { ...dual, descent: 'psp' },
+    {
+      ...lift,
+      selfDualBlocks: lift.selfDualBlocks!.map((block, i) => ({
+        ...block,
+        element: api.symbolicConstant(i === 0 ? 1 : -1),
+      })),
+    },
+  );
+  const spec = { fieldSize: 5, character: [2], eigenvalues: {} };
+  expect(row.specialize(spec).value.equals(other.specialize(spec).value)).toBe(true);
+  expect(() =>
+    api.symplecticCharacterExpression(api.rootdatum('psp', 6), { ...dual, descent: 'psp' }, lift),
+  ).toThrow(/Sp lift/);
+});
+
+it('retains the rank-one nonsplit sign for the scalar-normalized toral row', () => {
+  const row = api.symplecticCharacterExpression(
+    api.rootdatum('sp', 2),
+    { characteristic: 0, factors: dual.factors },
+    {
+      kind: 'symplectic',
+      stratum: 'semisimple-cycles',
+      cycles: [],
+      selfDualBlocks: [{ rank: 1, element: api.symbolicConstant(-1) }],
+    },
+  );
+  expect(String(row.degree)).toBe('q - 1');
+  expect(row.specialize({ fieldSize: 3, character: [1], eigenvalues: {} }).value.equals(-2)).toBe(
+    true,
+  );
+});

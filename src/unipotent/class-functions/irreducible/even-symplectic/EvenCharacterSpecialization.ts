@@ -42,7 +42,9 @@ function characterOrbits(
     if (condition.kind === 'scalar-trivial') {
       const scalar = condition.weights.reduce((sum, m, i) => sum + BigInt(m) * exponents[i], 0n);
       if (scalar % condition.modulus.evaluate(q).toBigInt() !== 0n) {
-        throw new RangeError('The character must be trivial on scalar matrices to descend to PGSp');
+        throw new RangeError(
+          'The character must be trivial on the specified scalar subgroup to descend',
+        );
       }
     }
     if (

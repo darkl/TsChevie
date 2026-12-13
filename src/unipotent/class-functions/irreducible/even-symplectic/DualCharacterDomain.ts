@@ -1,4 +1,4 @@
-import { q } from '../../../../algebra/LaurentPolynomial.js';
+import { LaurentPolynomial, q } from '../../../../algebra/LaurentPolynomial.js';
 import type { SymplecticValueForm } from '../SymplecticValueForms.js';
 import type {
   SymplecticCharacterCondition,
@@ -65,6 +65,18 @@ export function dualCharacterDomain(
     }
     coordinates.push(Object.freeze({ name, degree: 1, sign: 1, modulus: q.sub(1) }));
     weights.push(2);
+  }
+  if (input.descent !== undefined) {
+    if (input.descent !== 'psp' || form.kind !== 'sp' || input.characteristic !== 0) {
+      throw new RangeError('Finite-image PSp descent requires an odd-characteristic Sp lift');
+    }
+    conditions.push(
+      Object.freeze({
+        kind: 'scalar-trivial',
+        weights: Object.freeze(weights),
+        modulus: LaurentPolynomial.of(2),
+      }),
+    );
   }
   if (form.kind === 'pgsp') {
     conditions.push(

@@ -150,3 +150,35 @@ it('allows one isolated projected quadratic plane only for the connected dual co
     /disjoint/,
   );
 });
+
+it('pairs the two nonuniform signs after induction over the quadratic return field', () => {
+  // The residual cuspidal restriction is (1−Q)/2 on identity and
+  // (1 ± q)/2 on a regular element of SL2(Q), Q=q². For a return
+  // transvection, every stable line lies in its fixed hyperplane.
+  // Split and anisotropic torus induction have opposite sign-local terms.
+  const group = api.rootdatum('psp', 8);
+  for (const [label, sign] of [
+    ['211(11)', 1],
+    ['211(2)', -1],
+  ] as const) {
+    const row = api.symplecticCharacterExpression(
+      group,
+      { ...coxeter, residual: { rank: 2, characterIndex: 5 } },
+      exchanged(2, label),
+    );
+    const Q = api.q.pow(2);
+    const twice = Q.sub(1).mul(Q.sub(1).add(api.q.mul(Q).mul(sign)));
+    expect(row.terms).toHaveLength(2);
+    for (const term of row.terms) {
+      expect(term.coefficient.degree).toBe(5);
+      for (let i = 0; i <= 5; i++) {
+        expect(api.Rational.of(term.coefficient.coefficient(i)).mul(2).toBigInt()).toBe(
+          twice.coefficient(i),
+        );
+      }
+    }
+    expect(
+      row.specialize({ ...marks, character: [2, -1] }).value.equals(sign === 1 ? 280 : -152),
+    ).toBe(true);
+  }
+});

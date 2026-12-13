@@ -84,7 +84,10 @@ function normalizeCharacter(
   ) {
     throw new RangeError('Jordan character factors must fill the ambient symplectic rank');
   }
-  const branch: { characteristic?: 0 | 2; multiplierCharacter?: string } = {};
+  const branch: { characteristic?: 0 | 2; multiplierCharacter?: string; descent?: 'psp' } = {};
+  if (input.descent !== undefined) {
+    branch.descent = input.descent;
+  }
   if (input.multiplierCharacter !== undefined) {
     branch.multiplierCharacter = input.multiplierCharacter;
   }
