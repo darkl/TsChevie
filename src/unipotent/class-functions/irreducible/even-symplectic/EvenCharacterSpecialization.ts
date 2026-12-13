@@ -106,12 +106,24 @@ export function specializeEvenCharacter(
   const { q, values } = specializeSymplecticValueClass(prepared, options);
   const exponents = characterExponents(data, q, options);
   let value = CyclotomicNumber.of(0);
-  const terms = data.terms.map((term) => {
+  let terms = data.terms;
+  if (data.squareRestriction) {
+    const mu = eigenvaluePhase(prepared.data.multiplier.expression, q, values);
+    if (!moduloOne(mu.mul((q - 1n) / 2n)).equals(0)) {
+      return Object.freeze({ fieldSize: q, value, terms: Object.freeze([]) });
+    }
+    const { qGreaterThan } = data.squareRestriction;
+    if (q <= BigInt(qGreaterThan)) {
+      throw new RangeError('The square-multiplier involution series requires q > ' + qGreaterThan);
+    }
+    terms = terms.filter((term) => term.qMod4 === Number(q % 4n));
+  }
+  const evaluated = terms.map((term) => {
     const theta = characterTermPhase(term, q, values, exponents);
     const coefficient = Rational.of(term.coefficient.evaluate(q));
     const contribution = theta.mul(coefficient);
     value = value.add(contribution);
     return Object.freeze({ coefficient, theta, contribution });
   });
-  return Object.freeze({ fieldSize: q, value, terms: Object.freeze(terms) });
+  return Object.freeze({ fieldSize: q, value, terms: Object.freeze(evaluated) });
 }

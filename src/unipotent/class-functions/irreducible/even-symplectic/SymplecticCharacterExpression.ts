@@ -18,6 +18,7 @@ import {
   phaseKey,
   withOrthogonalCycles,
 } from '../odd-symplectic/OrthogonalSeries.js';
+import { nonuniformSimilitude } from '../odd-symplectic/SimilitudeSeries.js';
 import { dualCharacterDomain, symplecticLeviSign } from './DualCharacterDomain.js';
 import { polynomialCombination } from '../../../green/GreenKernel.js';
 import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
@@ -36,6 +37,7 @@ import type {
   SymplecticCharacterCoordinate,
   SymplecticCharacterCondition,
   SymplecticCharacterTerm,
+  SymplecticSquareRestriction,
   SpecializedSymplecticCharacterExpression,
 } from './EvenCharacterTypes.js';
 
@@ -144,6 +146,8 @@ export class SymplecticCharacterExpression implements SymplecticCharacterExpress
   readonly characterCoordinates: readonly SymplecticCharacterCoordinate[];
   readonly characterConditions: readonly SymplecticCharacterCondition[];
   readonly conditions: SymplecticCharacterExpressionData['conditions'];
+  /** For a nonuniform D factor, apply the residue terms on square multipliers only. */
+  readonly squareRestriction?: SymplecticSquareRestriction;
   readonly terms: readonly SymplecticCharacterTerm[];
   readonly selfDualUnipotentOrbit?: NonNullable<
     SymplecticJordanValueData['selfDualUnipotentOrbit']
@@ -181,7 +185,6 @@ export class SymplecticCharacterExpression implements SymplecticCharacterExpress
     const domain = dualCharacterDomain(form, normalized);
     this.characterCoordinates = domain.coordinates;
     this.characterConditions = domain.conditions;
-    const classBlocks = evenClassBlocks(data);
     const budget = enumerationBudget(maximumTerms, 'maximumTerms');
     const orthogonal = normalized.orthogonal;
     const rank = group.semisimpleRank - (orthogonal?.rank ?? 0);
@@ -206,7 +209,8 @@ export class SymplecticCharacterExpression implements SymplecticCharacterExpress
       );
       degree = polynomialCombination([[levi.inducedDegrees[source], leviSign]]);
     }
-    if (orthogonal) {
+    const projection = orthogonal && orthogonalExpansion(orthogonal);
+    if (orthogonal && projection) {
       let index = ONE;
       for (let i = rank + 1; i <= group.semisimpleRank; i++) {
         index = index.mul(q.pow(2 * i).sub(1));
@@ -214,9 +218,32 @@ export class SymplecticCharacterExpression implements SymplecticCharacterExpress
       degree = valueProduct([
         degree,
         index.divExact(classicalDOrderProduct(orthogonal.rank, orthogonal.sign === -1)),
-        orthogonalExpansion(orthogonal).degree,
+        projection.degree,
       ]);
     }
+    this.group = group;
+    this.character = normalized;
+    this.parameter = data.parameter;
+    this.degree = degree;
+    let kind: 'characteristic-not' | 'characteristic-is' = 'characteristic-not';
+    if (characteristic === 2) {
+      kind = 'characteristic-is';
+    }
+    this.conditions = Object.freeze([
+      Object.freeze({
+        kind,
+        prime: 2,
+      } as const),
+      ...data.conditions,
+    ]);
+    if (projection?.kind === 'nonuniform') {
+      const pair = nonuniformSimilitude(this.prepared, normalized, projection.symbol, budget);
+      this.squareRestriction = pair.squareRestriction;
+      this.terms = pair.terms;
+      Object.freeze(this);
+      return;
+    }
+    const classBlocks = evenClassBlocks(data);
     const terms = new Map<
       string,
       {
@@ -226,7 +253,7 @@ export class SymplecticCharacterExpression implements SymplecticCharacterExpress
       }
     >();
     const base = evenCharacterExpansions(normalized.factors, budget);
-    for (const expansion of withOrthogonalCycles(base, orthogonal, budget)) {
+    for (const expansion of withOrthogonalCycles(base, projection?.terms, budget)) {
       for (const position of evenMixedPositions(
         classBlocks,
         expansion.cycles,
@@ -258,21 +285,6 @@ export class SymplecticCharacterExpression implements SymplecticCharacterExpress
         term.values.push([position.coefficient, expansion.coefficient.mul(sign)]);
       }
     }
-    this.group = group;
-    this.character = normalized;
-    this.parameter = data.parameter;
-    this.degree = degree;
-    let kind: 'characteristic-not' | 'characteristic-is' = 'characteristic-not';
-    if (characteristic === 2) {
-      kind = 'characteristic-is';
-    }
-    this.conditions = Object.freeze([
-      Object.freeze({
-        kind,
-        prime: 2,
-      } as const),
-      ...data.conditions,
-    ]);
     this.terms = Object.freeze(
       [...terms.entries()]
         .sort(([a], [b]) => a.localeCompare(b))
@@ -307,7 +319,9 @@ export class SymplecticCharacterExpression implements SymplecticCharacterExpress
 
 /**
  * Compute actual irreducible values for an arbitrary supplied Jordan class of Sp_(2n), GSp or PGSp.
- * Free parameters select determinant and multiplier characters. A uniform orthogonal row adds fixed character powers.
+ * Free parameters select determinant and multiplier characters. An orthogonal row adds fixed character powers.
+ * Nonuniform orthogonal factors vanish off the square coset and use the ordered
+ * Sp pair for q greater than twice the involution core rank on the square coset.
  * Use characteristic 0 for odd fields. PGSp additionally requires scalar-trivial pullback.
  * @throws RangeError for unsupported lattices, invalid Jordan data or exceeded term budgets.
  */

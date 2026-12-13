@@ -2,8 +2,7 @@ import {
   CyclotomicHalfPolynomial,
   type CyclotomicRadicalValue,
 } from '../../../../algebra/CyclotomicHalfPolynomial.js';
-import { ZERO, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
-import type { Rational } from '../../../../algebra/Rational.js';
+import { ZERO } from '../../../../algebra/LaurentPolynomial.js';
 import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
@@ -15,17 +14,11 @@ import {
 import { polynomialCombination } from '../../../green/GreenKernel.js';
 import type { SymplecticSemisimpleCycleParameter } from '../../symbolic/ConstrainedExpressionTypes.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
-import { expressionKey, thetaExpression } from '../../symbolic/SymbolicElementArithmetic.js';
-import { symplecticIdentityGreenDegree } from '../../symbolic/symplectic/SymplecticGreen.js';
 import {
   prepareSymplecticValueClass,
   specializeSymplecticValueClass,
 } from '../SymplecticValueForms.js';
-import { dualCharacterDomain, symplecticLeviSign } from '../even-symplectic/DualCharacterDomain.js';
-import {
-  evenCharacterArguments,
-  evenCharacterExpansions,
-} from '../even-symplectic/EvenCharacterExpansion.js';
+import { dualCharacterDomain } from '../even-symplectic/DualCharacterDomain.js';
 import {
   characterExponents,
   characterTermPhase,
@@ -35,17 +28,8 @@ import type {
   SymplecticCharacterTerm,
   SymplecticCharacterExpressionData,
 } from '../even-symplectic/EvenCharacterTypes.js';
-import { evenClassBlocks, mixedTorusPositions } from '../even-symplectic/EvenMixedPositions.js';
 import { normalizeCharacter } from '../even-symplectic/SymplecticCharacterExpression.js';
-import { phaseKey } from './OrthogonalSeries.js';
-import { orderedSymbolTerms } from './OrderedSymbolExpansion.js';
-import {
-  localPositionValue,
-  quadraticAssignments,
-  residualSize,
-  seedCoefficient,
-  supportIndices,
-} from './InvolutionSeriesPositions.js';
+import { involutionFourierSum } from './InvolutionFourier.js';
 
 /** Ordinary Sp character with a nonzero dual −1 space, in Waldspurger's ordered symbol convention. */
 export interface SymplecticInvolutionSeriesCharacter {
@@ -151,64 +135,16 @@ export function symplecticInvolutionSeriesExpression(
   });
   const domain = dualCharacterDomain(form, { characteristic: 0, factors });
   const weights = factors.map((f) => f.partition.reduce((sum, p) => sum + p, 0));
-  const leviSign = symplecticLeviSign(factors);
   const budget = enumerationBudget(maximumTerms, 'maximumTerms');
-  const blocks = evenClassBlocks(data);
-  const powers = quadraticAssignments(data, blocks);
-  const outer = evenCharacterExpansions(factors, budget);
-  const zero = CyclotomicHalfPolynomial.of(ZERO);
-  const values = ([1, 3] as const).map(() => new Map<string, SymplecticInvolutionSeriesTerm>());
-  const degrees: [LaurentPolynomial, Rational][] = [];
-  let count = 0;
-  for (const term of orderedSymbolTerms(positive, negative, budget)) {
-    const residual = residualSize(term);
-    const indices = supportIndices(blocks, term);
-    if (indices === undefined) {
-      continue;
-    }
-    const seeds = [seedCoefficient(term, 1), seedCoefficient(term, -1)];
-    for (const piece of outer) {
-      if (++count > budget) {
-        throw new RangeError('Combined torus expansion exceeds maximumTerms');
-      }
-      const cycles = [...piece.cycles, ...term.cycles];
-      const scalar = piece.coefficient.mul(leviSign);
-      if (residual === 0) {
-        degrees.push([symplecticIdentityGreenDegree(rank, 1, cycles), term.weight.mul(scalar)]);
-      }
-      const positions = mixedTorusPositions(blocks, cycles, residual, budget, (remaining, local) =>
-        localPositionValue(blocks, indices, remaining, local),
-      );
-      for (const position of positions) {
-        const argument = evenCharacterArguments(
-          factors,
-          cycles,
-          position.point,
-          data.multiplier,
-          false,
-        );
-        const phase = powers(cycles, position.point);
-        const key = JSON.stringify([argument.map(expressionKey), phaseKey(phase.powers)]);
-        for (const [i, map] of values.entries()) {
-          if (map.size >= budget && !map.has(key)) {
-            throw new RangeError('Character formula exceeds maximumTerms');
-          }
-          const sign = phase.sign * (-1) ** (i * phase.degree);
-          const partial = seeds[i].mul(position.coefficient).scale(scalar.mul(sign));
-          const coefficient = (map.get(key)?.coefficient ?? zero).add(partial);
-          const fixed: { orthogonalPhase?: typeof phase.powers } = {};
-          if (phase.powers.length > 0) {
-            fixed.orthogonalPhase = phase.powers;
-          }
-          map.set(key, {
-            coefficient,
-            theta: thetaExpression(argument),
-            ...fixed,
-          });
-        }
-      }
-    }
-  }
+  const { values, degrees } = involutionFourierSum(
+    data,
+    rank,
+    positive,
+    negative,
+    factors,
+    budget,
+    'individual',
+  );
   const degree: ValuePolynomial = polynomialCombination(degrees);
   const branches = Object.freeze(
     ([1, 3] as const).map((qMod4, i): SymplecticInvolutionSeriesBranch => {
@@ -244,7 +180,7 @@ export function symplecticInvolutionSeriesExpression(
     }
     const value = branch.terms.reduce(
       (sum, t) => sum.add(t.coefficient.scale(characterTermPhase(t, q, marks, exponents))),
-      zero,
+      CyclotomicHalfPolynomial.of(ZERO),
     );
     return Object.freeze({
       fieldSize: q,

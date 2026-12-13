@@ -470,10 +470,36 @@ label the same row. The reduction uses signed Lusztig induction in the
 Levi-centralizer case (Digne–Michel, _Representations of Finite Groups of Lie
 Type_, 1991, Theorem 13.25) and the
 [local character formula](https://arxiv.org/pdf/2003.14231#page=2).
-A larger projected −1 space carries an even orthogonal factor of type D.
-On the similitude forms, this route requires the selected orthogonal row
-to have full torus projection. For Sp with a disconnected dual centralizer,
-use the ordered symbols below.
+
+### Even orthogonal factors in the dual of GSp and PGSp
+
+For a projected −1 space of dimension 2j with j ≥ 2, supply
+`orthogonal: { rank: j, sign, characterIndex }`. Use the zero-based
+unipotent row of `rootdatum('so', 2*j)` for sign +1 or
+`rootdatum('so-', 2*j)` for sign −1. On PGSp add
+`(j*(q−1) + 1 − sign)/2` to the scalar-triviality sum above.
+The row's `characterConditions` include this offset.
+
+Uniform rows retain the rational torus calculation. A nonuniform orthogonal
+row has a `squareRestriction`. Read `multiplierSquareClass` to see whether
+the input fixes the coset or admits either one.
+
+- A nonsquare multiplier gives zero for every odd q by the
+  [quadratic self-twist](https://arxiv.org/pdf/2005.03916#page=9).
+  Specialization still checks class availability and character descent.
+- For a square multiplier, the formula uses the sum of the two
+  [ordered Sp rows](#individual-sp-and-psp-rows) times the central character.
+  Use terms with `qMod4` equal to the field residue, including their
+  `orthogonalPhase` powers. The same comparison caveat below applies.
+  `squareRestriction.qGreaterThan` is twice the sum of the residual and
+  orthogonal ranks. The GL and unitary factors sit outside this bound.
+
+For example, on PGSp₈ take split orthogonal index 13 (`D4`), no free
+factors, and the +1 and −1 blocks labeled `42(11,11)` and `2(11)`.
+For q > 8 with q ≡ 1 modulo four the value is (q³−q)/2.
+The regression derived from
+[Waldspurger, §13.6](https://www.numdam.org/item/MSMF_2004_2_96__1_0/)
+checks all four split labels, both field residues and the rational marks.
 
 ### Individual Sp and PSp rows
 

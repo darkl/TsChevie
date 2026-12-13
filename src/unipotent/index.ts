@@ -438,6 +438,7 @@ export type {
   SymplecticCharacterCoordinate,
   SymplecticCharacterCondition,
   SymplecticCharacterTerm,
+  SymplecticSquareRestriction,
   SpecializedSymplecticCharacterExpression,
   SymplecticCharacterExpressionData,
 } from './class-functions/irreducible/even-symplectic/EvenCharacterTypes.js';

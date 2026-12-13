@@ -16,6 +16,35 @@ import type { OrthogonalCharacterPower } from '../even-symplectic/EvenCharacterT
 import { inducedLocalTraces } from './LocalTraces.js';
 import type { OrderedSymbolTerm } from './OrderedSymbolExpansion.js';
 
+// In a similitude choose the first base-field root c of μ as +c. The
+// second fixed block, if present, has eigenvalue −c by the class conditions.
+export function fixedSigns(
+  blocks: readonly EvenClassBlock[],
+  similitude: boolean,
+): readonly (1 | -1 | undefined)[] {
+  let seen = false;
+  return blocks.map((b) => {
+    if (b.kind === 'linear') {
+      return undefined;
+    }
+    if (similitude) {
+      if (b.degree !== 1) {
+        throw new Error('Only the square coset has an Sp normalization');
+      }
+      if (seen) {
+        return -1;
+      }
+      seen = true;
+      return 1;
+    }
+    const element = b.source.element.expression;
+    if (element.kind !== 'constant') {
+      throw new RangeError('Mark the Sp eigenspaces explicitly by +1 and −1');
+    }
+    return element.value;
+  });
+}
+
 function triangular(r: number): number {
   return (r * (r + 1)) / 2;
 }
@@ -27,17 +56,14 @@ export function residualSize(term: OrderedSymbolTerm): number {
 /** Only self-dual blocks can contain part of the cuspidal support. */
 export function supportIndices(
   blocks: readonly EvenClassBlock[],
+  signs: ReturnType<typeof fixedSigns>,
   term: OrderedSymbolTerm,
 ): readonly number[] | undefined {
-  const indices = blocks.map((block) => {
-    if (block.kind === 'linear') {
+  const indices = signs.map((sign) => {
+    if (sign === undefined) {
       return 0;
     }
-    const element = block.source.element.expression;
-    if (element.kind !== 'constant') {
-      throw new RangeError('Mark the Sp eigenspaces explicitly by +1 and −1');
-    }
-    if (element.value === 1) {
+    if (sign === 1) {
       return term.plus;
     }
     return term.minus;
@@ -109,13 +135,12 @@ interface QuadraticAssignment {
 export function quadraticAssignments(
   data: SymplecticSemisimpleClassData,
   blocks: readonly EvenClassBlock[],
+  signs: ReturnType<typeof fixedSigns>,
 ): (cycles: readonly EvenTorusCycle[], point: readonly SymbolicElement[]) => QuadraticAssignment {
   const indices = new Map<string, number>();
   for (const [i, b] of blocks.entries()) {
-    if (b.kind === 'linear') {
-      for (const phase of b.matching.phases) {
-        indices.set(expressionKey(phase.expression), i);
-      }
+    for (const phase of b.matching.phases) {
+      indices.set(expressionKey(phase.expression), i);
     }
   }
   return (cycles, point) => {
@@ -126,17 +151,16 @@ export function quadraticAssignments(
       if (c.factor !== -1) {
         continue;
       }
-      const arg = point[i].expression;
-      if (arg.kind === 'constant') {
-        if (arg.value === -1) {
+      const index = indices.get(expressionKey(point[i].expression));
+      if (index === undefined) {
+        throw new Error('Missing signed primary for the quadratic character');
+      }
+      if (signs[index] !== undefined) {
+        if (signs[index] === -1) {
           sign *= c.sign;
           degree += c.length;
         }
         continue;
-      }
-      const index = indices.get(expressionKey(arg));
-      if (index === undefined) {
-        throw new Error('Missing signed primary for the quadratic character');
       }
       if ((c.length / blocks[index].degree) % 2 === 1 && !odd.delete(index)) {
         odd.add(index);

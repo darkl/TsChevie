@@ -12,6 +12,8 @@ import { signedCycleImage } from '../../../levi/lusztig/ClassicalDRationalLevi.j
 import { lusztigInduction } from '../../../levi/lusztig/Lusztig.js';
 import { evenSignedClassWord, evenSignedImageWord } from '../../../type-d/EvenSignedWords.js';
 import {
+  type ClassicalSymbol,
+  symbolFamilyData,
   evenSignedParameters,
   bipartitions,
   type EvenSignedParameter,
@@ -45,16 +47,16 @@ function word(c: EvenSignedParameter, twisted: boolean): readonly number[] {
   return evenSignedImageWord(image);
 }
 
-interface OrthogonalExpansion {
-  readonly terms: readonly EvenCharacterExpansion[];
-  readonly degree: ValuePolynomial;
-}
+type OrthogonalExpansion = { readonly degree: ValuePolynomial } & (
+  | { readonly kind: 'uniform'; readonly terms: readonly EvenCharacterExpansion[] }
+  | { readonly kind: 'nonuniform'; readonly symbol: ClassicalSymbol }
+);
 const cache = new Map<string, OrthogonalExpansion>();
 
 /**
- * Decompose an ordinary SO label in its rational torus rows. The squared
- * projection norm must be exactly one. This check excludes every missing
- * almost-character direction before looking at the supplied element.
+ * A D symbol with at least four singles has columns of absolute defect four.
+ * Its restriction needs the ordered Sp pair. For the remaining labels
+ * certify the full projection norm before using rational tori alone.
  */
 export function orthogonalExpansion(input: SymplecticOrthogonalCharacter): OrthogonalExpansion {
   const { rank, sign, characterIndex } = input;
@@ -73,6 +75,18 @@ export function orthogonalExpansion(input: SymplecticOrthogonalCharacter): Ortho
   const row = unipotentCharacters(model).characters[characterIndex];
   if (!row) {
     throw new RangeError('Invalid even orthogonal unipotent character index');
+  }
+  if (
+    row.parameter.kind === 'symbol' &&
+    symbolFamilyData(row.parameter.symbol).singles.length >= 4
+  ) {
+    const result = {
+      kind: 'nonuniform' as const,
+      symbol: row.parameter.symbol,
+      degree: row.degree,
+    };
+    cache.set(key, result);
+    return result;
   }
   const terms: EvenCharacterExpansion[] = [];
   let norm = new Rational(0);
@@ -104,7 +118,7 @@ export function orthogonalExpansion(input: SymplecticOrthogonalCharacter): Ortho
   if (!norm.equals(1)) {
     throw new RangeError('Nonuniform orthogonal character requires additional local traces');
   }
-  const result = { terms, degree: row.degree };
+  const result = { kind: 'uniform' as const, terms, degree: row.degree };
   cache.set(key, result);
   return result;
 }
@@ -112,13 +126,12 @@ export function orthogonalExpansion(input: SymplecticOrthogonalCharacter): Ortho
 /** Include the rational D tori after all freely marked GL/U cycles. */
 export function withOrthogonalCycles(
   base: readonly EvenCharacterExpansion[],
-  input: SymplecticOrthogonalCharacter | undefined,
+  terms: readonly EvenCharacterExpansion[] | undefined,
   budget: number,
 ): readonly EvenCharacterExpansion[] {
-  if (!input) {
+  if (!terms) {
     return base;
   }
-  const { terms } = orthogonalExpansion(input);
   if (terms.length * base.length > budget) {
     throw new RangeError('Character torus expansion exceeds maximumTerms');
   }

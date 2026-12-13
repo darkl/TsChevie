@@ -95,6 +95,30 @@ export interface PreparedSymplecticValueClass {
   readonly projective: ProjectiveValueSource | undefined;
 }
 
+export type SymplecticMultiplierBranch = 'square' | 'nonsquare' | 'either';
+
+/** Determine the odd-field multiplier coset forced by the supplied rational class marks. */
+export function multiplierBranch({
+  data,
+  projective,
+}: PreparedSymplecticValueClass): SymplecticMultiplierBranch {
+  const blocks = data.parameter.selfDualBlocks ?? [];
+  let multiplierSquareClass: SymplecticMultiplierBranch = 'either';
+  if (projective?.kind === 'mixed') {
+    multiplierSquareClass = projective.parameter.profile.multiplierSquareClass;
+  } else if (projective?.kind === 'regular') {
+    multiplierSquareClass = projective.parameter.multiplierSquareClass;
+  } else if (blocks[0]?.element.field.degree === 2) {
+    multiplierSquareClass = 'nonsquare';
+  } else if (
+    blocks.length > 0 ||
+    (data.multiplier.expression.kind === 'constant' && data.multiplier.expression.value === 1)
+  ) {
+    multiplierSquareClass = 'square';
+  }
+  return multiplierSquareClass;
+}
+
 /** Infer a branch from explicit rational labels, checking every independent selection. */
 function classCharacteristic(
   supplied: SymplecticJordanValueParameter,

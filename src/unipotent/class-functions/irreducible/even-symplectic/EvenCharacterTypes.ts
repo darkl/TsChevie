@@ -1,3 +1,4 @@
+import type { SymplecticMultiplierBranch } from '../SymplecticValueForms.js';
 import type { SymplecticJordanValueData } from '../odd-symplectic/OddTypes.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
@@ -31,7 +32,6 @@ export interface SymplecticOrthogonalCharacter {
 }
 
 /** Jordan parameter in odd characteristic or the characteristic-two Levi series. */
-
 export interface SymplecticJordanCharacter {
   /** Zero selects odd characteristic. Omission preserves the characteristic-two convention. */
   readonly characteristic?: 0 | 2;
@@ -41,7 +41,7 @@ export interface SymplecticJordanCharacter {
   readonly multiplierCharacter?: string;
   /** Unipotent row of Sp_(2r), indexed by unipotentCharacters(rootdatum('sp',2*r)). */
   readonly residual?: { readonly rank: number; readonly characterIndex: number };
-  /** Odd GSp/PGSp only. The selected orthogonal row must have full torus projection. */
+  /** Odd GSp/PGSp only. Nonuniform symbols use the ordered Sp pair on the square coset. */
   readonly orthogonal?: SymplecticOrthogonalCharacter;
   readonly factors: readonly SymplecticCharacterFactor[];
 }
@@ -83,6 +83,8 @@ export interface OrthogonalCharacterPower {
 
 /** A full ordinary irreducible contribution, including nonuniform unipotent terms. */
 export interface SymplecticCharacterTerm {
+  /** When present, take this term only on the indicated odd field residue modulo four. */
+  readonly qMod4?: 1 | 3;
   readonly coefficient: ValuePolynomial;
   readonly theta: DeligneLusztigExpressionTerm['theta'];
   /** Multiply theta by these prescribed powers of the torus coordinates. */
@@ -100,6 +102,17 @@ export interface SpecializedSymplecticCharacterExpression {
   }[];
 }
 
+/**
+ * Domain of the ordered-pair calculation. Nonsquare multipliers give zero
+ * for all odd q after checking character descent and the class conditions.
+ */
+export interface SymplecticSquareRestriction {
+  /** The supplied class may leave the multiplier square class open. */
+  readonly multiplierSquareClass: SymplecticMultiplierBranch;
+  /** Exclusive lower bound for the square-multiplier Fourier calculation. */
+  readonly qGreaterThan: number;
+}
+
 /** Retained public data for a q-symbolic ordinary character value. */
 export interface SymplecticCharacterExpressionData
   extends Pick<
@@ -114,6 +127,8 @@ export interface SymplecticCharacterExpressionData
   readonly characterCoordinates: readonly SymplecticCharacterCoordinate[];
   readonly characterConditions: readonly SymplecticCharacterCondition[];
   readonly conditions: readonly SymbolicClassCondition[];
+  /** Present on nonuniform orthogonal rows. Terms apply on square multipliers only. */
+  readonly squareRestriction?: SymplecticSquareRestriction;
   readonly terms: readonly SymplecticCharacterTerm[];
 }
 

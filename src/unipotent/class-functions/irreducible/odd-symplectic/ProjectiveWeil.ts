@@ -6,6 +6,8 @@ import type { EigenvalueExpression } from '../../symbolic/ExpressionTypes.js';
 import { eigenvaluePhase } from '../../symbolic/EigenvalueSpecialization.js';
 import type { SymbolicClassCondition } from '../../symbolic/SymbolicElementTypes.js';
 import {
+  type SymplecticMultiplierBranch,
+  multiplierBranch,
   prepareSymplecticValueClass,
   specializeSymplecticValueClass,
 } from '../SymplecticValueForms.js';
@@ -31,7 +33,7 @@ export interface ProjectiveSymplecticWeilExpression
     'group' | 'coset' | 'parameter' | 'projectiveParameter' | 'classInfo' | 'selfDualUnipotentOrbit'
   > {
   readonly conditions: readonly SymbolicClassCondition[];
-  readonly multiplierSquareClass: 'square' | 'nonsquare' | 'either';
+  readonly multiplierSquareClass: SymplecticMultiplierBranch;
   readonly branches: readonly ProjectiveWeilBranch[];
   /** On the square coset, normalize by this root, or either base-field root if no block fixes it. */
   readonly multiplierRoot?: EigenvalueExpression;
@@ -83,19 +85,7 @@ export function projectiveSymplecticWeilExpression(
   const blocks = data.parameter.selfDualBlocks ?? [];
   const rank = form.group.semisimpleRank;
   const { freeRank, sign, quadraticArguments } = weilPrimaries(data.parameter);
-  let multiplierSquareClass: ProjectiveSymplecticWeilExpression['multiplierSquareClass'] = 'either';
-  if (projective?.kind === 'mixed') {
-    multiplierSquareClass = projective.parameter.profile.multiplierSquareClass;
-  } else if (projective?.kind === 'regular') {
-    multiplierSquareClass = projective.parameter.multiplierSquareClass;
-  } else if (blocks[0]?.element.field.degree === 2) {
-    multiplierSquareClass = 'nonsquare';
-  } else if (
-    blocks.length > 0 ||
-    (data.multiplier.expression.kind === 'constant' && data.multiplier.expression.value === 1)
-  ) {
-    multiplierSquareClass = 'square';
-  }
+  const multiplierSquareClass = multiplierBranch(prepared);
   const extra: {
     coset?: RootDatumCoset;
     projectiveParameter?: NonNullable<SymplecticJordanValueData['projectiveParameter']>;

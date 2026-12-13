@@ -5,7 +5,21 @@ import type {
   SymplecticCharacterCondition,
   SymplecticCharacterCoordinate,
   SymplecticJordanCharacter,
+  SymplecticOrthogonalCharacter,
 } from './EvenCharacterTypes.js';
+
+/** Central scalar weight of the negative dual factor, in the marked determinant frame. */
+export function orthogonalScalarExponent(
+  input: SymplecticOrthogonalCharacter,
+): RationalLaurentPolynomial {
+  return new RationalLaurentPolynomial(
+    q
+      .sub(1)
+      .mul(input.rank)
+      .add(1 - input.sign),
+    2,
+  );
+}
 
 /**
  * The determinant of a unitary similitude block of size m has norm mu^m.
@@ -85,13 +99,7 @@ export function dualCharacterDomain(
   if (form.kind === 'pgsp') {
     const offset: { offset?: RationalLaurentPolynomial } = {};
     if (input.orthogonal) {
-      offset.offset = new RationalLaurentPolynomial(
-        q
-          .sub(1)
-          .mul(input.orthogonal.rank)
-          .add(1 - input.orthogonal.sign),
-        2,
-      );
+      offset.offset = orthogonalScalarExponent(input.orthogonal);
     }
     conditions.push(
       Object.freeze({
