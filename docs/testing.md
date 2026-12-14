@@ -147,6 +147,14 @@ relations stay in their own verifiers. [Provenance](provenance.md#published-symb
 records the public sources and the distinction between transcribed entries,
 literature-derived formulas and transport checks.
 
+### Ordinary Sp₄ rows
+
+Run `npx vitest run test/sp4-ordinary-literature-comparisons.test.ts` for
+[the two odd-field ordinary character checks](unipotent-mixed-values.md#two-symbolic-checks-in-sp₄).
+The ordered Weil phases come from the published An–Hiss table. The mixed
+cuspidal value follows from Deshpande's projection. Both comparisons retain
+q symbolically, including the two residue classes modulo four for the Weil row.
+
 ## Hosted checks and checkpoints
 
 Main pushes, pull requests, tags and ordinary branch pushes run fast CI.

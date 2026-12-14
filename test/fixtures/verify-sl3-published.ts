@@ -38,6 +38,7 @@ function alignArgument(
     }
     case 'power':
     case 'frobenius':
+    case 'even-square-root':
     case 'norm':
       return { ...value, value: alignArgument(value.value, alignment) };
     case 'product':

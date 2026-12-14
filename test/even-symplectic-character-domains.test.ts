@@ -76,7 +76,7 @@ it('gives the induced degree at identity and retains the original root frame', (
     a.symplecticCharacterExpression(original, character, identity(3)).terms,
   );
 });
-it('keeps disjoint dual orbits, term budgets and unsupported forms explicit', () => {
+it('keeps disjoint dual orbits, term budgets and unsupported dual factors explicit', () => {
   const group = a.rootdatum('sp', 4);
   const character: a.SymplecticJordanCharacter = {
     factors: [
@@ -106,9 +106,20 @@ it('keeps disjoint dual orbits, term budgets and unsupported forms explicit', ()
   expect(() => a.symplecticCharacterExpression(group, character, identity(2), 0)).toThrow(
     /maximumTerms/,
   );
+  const gsp = a.rootdatum('csp', 4);
+  expect(a.symplecticCharacterExpression(gsp, character, identity(2)).terms).toEqual(
+    expression.terms,
+  );
   expect(() =>
-    a.symplecticCharacterExpression(a.rootdatum('csp', 4), character, identity(2)),
-  ).toThrow(/isometry|similitude/);
+    a.symplecticCharacterExpression(
+      gsp,
+      {
+        orthogonal: { rank: 2, sign: 1, characterIndex: 0 },
+        factors: [],
+      },
+      identity(2),
+    ),
+  ).toThrow(/odd-characteristic/);
 });
 
 it('retains exact norm and inverse-Frobenius determinant arguments for variable eigenvalues', () => {

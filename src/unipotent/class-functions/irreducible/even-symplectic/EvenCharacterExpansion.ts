@@ -84,13 +84,14 @@ export function evenCharacterExpansions(
   );
 }
 
-/** Determinant transport for an original central character, keeping inverse Frobenius in U. */
+/** Transport the determinants in the matching chart and append the original multiplier if selected. */
 export function evenCharacterArguments(
   factors: readonly SymplecticCharacterFactor[],
   cycles: readonly EvenTorusCycle[],
   point: readonly SymbolicElement[],
   multiplier: SymbolicElement,
   includeMultiplier: boolean,
+  determinantMultiplier: SymbolicElement = multiplier,
 ): readonly EigenvalueExpression[] {
   const argumentsList = factors.map((factor, index) => {
     const values: EigenvalueExpression[] = [];
@@ -103,8 +104,8 @@ export function evenCharacterArguments(
         cycle.relativeLength === 1 ||
         (value.expression.kind === 'constant' &&
           value.expression.value === 1 &&
-          multiplier.expression.kind === 'constant' &&
-          multiplier.expression.value === 1)
+          determinantMultiplier.expression.kind === 'constant' &&
+          determinantMultiplier.expression.value === 1)
       ) {
         values.push(value.expression);
       } else if (factor.sign === 1) {
@@ -120,7 +121,7 @@ export function evenCharacterArguments(
         const product: SymbolicElement[] = [];
         for (let power = 0; power < cycle.relativeLength; power++) {
           if (power % 2 === 1) {
-            product.push(multiplier);
+            product.push(determinantMultiplier);
           }
           product.push(
             elementPower(symbolicFrobenius(value, factor.degree * power), (-1) ** power),

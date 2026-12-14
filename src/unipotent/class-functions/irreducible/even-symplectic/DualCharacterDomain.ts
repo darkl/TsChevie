@@ -22,7 +22,8 @@ export function orthogonalScalarExponent(
 }
 
 /**
- * The determinant of a unitary similitude block of size m has norm mu^m.
+ * In characteristic two every determinant is taken on the normalized isometry.
+ * In odd characteristic a unitary similitude block of size m has determinant norm mu^m.
  * Consequently its character generator has (q^d+1)-st power omega^m.
  * One multiplier generator serves the entire Levi.
  */
@@ -39,12 +40,18 @@ export function dualCharacterDomain(
   const coordinates: SymplecticCharacterCoordinate[] = [];
   const conditions: SymplecticCharacterCondition[] = [];
   const weights: number[] = [];
+  const oddSimilitude = form.similitude && input.characteristic === 0;
   for (const [i, factor] of input.factors.entries()) {
     const { degree, sign, partition } = factor;
     const size = partition.reduce((sum, x) => sum + x, 0);
-    weights.push(size);
+    // Z acts on the normalized isometry trivially and on mu by z^2.
+    if (form.similitude && !oddSimilitude) {
+      weights.push(0);
+    } else {
+      weights.push(size);
+    }
     const extra: { multiplierPower?: number } = {};
-    if (form.similitude && sign === -1) {
+    if (oddSimilitude && sign === -1) {
       extra.multiplierPower = size;
     }
     coordinates.push(
@@ -59,7 +66,7 @@ export function dualCharacterDomain(
     // In GSpin and Spin a single projected -1 plane has toral connected
     // centralizer. In SO it also has a determinant-reversing component.
     let kind: 'full-reciprocal-orbit' | 'full-or-isolated-quadratic' = 'full-reciprocal-orbit';
-    if (form.similitude && !input.orthogonal && degree === 1 && size === 1) {
+    if (oddSimilitude && !input.orthogonal && degree === 1 && size === 1) {
       kind = 'full-or-isolated-quadratic';
     }
     conditions.push(Object.freeze({ kind, coordinate: i, degree, sign }));
@@ -67,7 +74,7 @@ export function dualCharacterDomain(
   for (const [left, a] of input.factors.entries()) {
     for (let right = left + 1; right < input.factors.length; right++) {
       const b = input.factors[right];
-      if (a.degree === b.degree && (a.sign === b.sign || (form.similitude && a.degree === 1))) {
+      if (a.degree === b.degree && (a.sign === b.sign || (oddSimilitude && a.degree === 1))) {
         conditions.push(Object.freeze({ kind: 'distinct-dual-orbits', left, right }));
       }
     }

@@ -58,6 +58,8 @@ function monomial(
     case 'frobenius':
       // Frobenius fixes these declared Fq variables; no exponent is evaluated at a field size.
       return monomial(value.value, alignment);
+    case 'even-square-root':
+      throw new RangeError('Unexpected characteristic-two similitude in this character comparison');
     case 'norm':
       throw new RangeError(
         'The split Table 8 oracle does not identify extension-field norm arguments',

@@ -66,6 +66,8 @@ function power(
       const exponent = ((value.power % 2) + 2) % 2;
       return power(api, value.value, alignment).mul(api.q.pow(exponent));
     }
+    case 'even-square-root':
+      throw new RangeError('Unexpected characteristic-two similitude in this character comparison');
     case 'norm':
       assert.equal(value.fromDegree, 2);
       assert.equal(value.toDegree, 1);

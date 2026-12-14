@@ -6,7 +6,15 @@ import type { UnipotentCharacterParameter } from '../../../UnipotentCharacterTyp
 import { unipotentCharacters } from '../../../UnipotentCharacters.js';
 import { polynomialCombination } from '../../../green/GreenKernel.js';
 import type { SymplecticSemisimpleClassData } from '../../symbolic/symplectic/SymplecticSemisimpleCycles.js';
-import { symbolicPointKey } from '../../symbolic/SymbolicElementArithmetic.js';
+import {
+  elementPower,
+  elementProduct,
+  elementRecord,
+  symbolicPointKey,
+} from '../../symbolic/SymbolicElementArithmetic.js';
+import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
+import { reciprocalCyclePhases } from '../../symbolic/signed-cycles/SignedCycleMatching.js';
+import type { PreparedSymplecticValueClass } from '../SymplecticValueForms.js';
 import type { SymbolicElement } from '../../symbolic/SymbolicElementTypes.js';
 import type {
   RelativeSignedCycle,
@@ -71,6 +79,45 @@ export function evenClassBlocks(data: SymplecticSemisimpleClassData): readonly E
     });
   }
   return Object.freeze(result.map((block) => Object.freeze(block)));
+}
+
+/**
+ * For even q, g maps to (g/c, mu) in Sp x F_q^*, where c^2 = mu.
+ * Rescaling preserves the rational centralizers and all their unipotent labels.
+ * Change only the matching phases, before taking any GL or U determinants.
+ * The original class marks and constraints still govern specialization.
+ */
+export function ordinaryClassChart({ form, characteristic, data }: PreparedSymplecticValueClass): {
+  readonly blocks: readonly EvenClassBlock[];
+  readonly determinantMultiplier: SymbolicElement;
+} {
+  const blocks = evenClassBlocks(data);
+  const mu = data.multiplier;
+  if (characteristic !== 2 || !form.similitude) {
+    return { blocks, determinantMultiplier: mu };
+  }
+  const one = symbolicConstant(1);
+  let root = data.parameter.selfDualBlocks?.[0]?.element;
+  if (mu.expression.kind === 'constant' && mu.expression.value === 1) {
+    root = one;
+  }
+  root ??= elementRecord(Object.freeze({ kind: 'even-square-root', value: mu.expression }), 1, [
+    mu,
+  ]);
+  const inverse = elementPower(root, -1);
+  const normalized = blocks.map((block) => {
+    let phases: readonly SymbolicElement[] = [one];
+    if (block.kind === 'linear') {
+      const cycle = block.matching.primary;
+      if (cycle === undefined) {
+        throw new Error('A linear matching block requires a marked signed primary');
+      }
+      const element = elementProduct([cycle.element, inverse]);
+      phases = reciprocalCyclePhases({ ...cycle, element }, one);
+    }
+    return { ...block, matching: { ...block.matching, phases } };
+  });
+  return { blocks: normalized, determinantMultiplier: one };
 }
 
 /** Evaluate B_(M,K) B_(H,K)^T U_H for one partial torus allocation. */

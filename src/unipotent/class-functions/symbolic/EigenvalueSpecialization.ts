@@ -21,6 +21,14 @@ export function eigenvaluePhase(
     }
     return new Rational(0);
   }
+  if (expression.kind === 'even-square-root') {
+    const mu = eigenvaluePhase(expression.value, q, eigenvalues);
+    if (q % 2n !== 0n || !moduloOne(mu.mul(q - 1n)).equals(0)) {
+      throw new RangeError('The unique multiplier root requires a base-field element and even q');
+    }
+    // 2*(q/2) = 1 modulo q-1. Halving a rational phase could give order 2(q-1).
+    return moduloOne(mu.mul(q / 2n));
+  }
   if (expression.kind === 'power') {
     return moduloOne(eigenvaluePhase(expression.value, q, eigenvalues).mul(expression.exponent));
   }

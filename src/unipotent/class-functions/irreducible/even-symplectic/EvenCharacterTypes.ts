@@ -18,7 +18,7 @@ export interface SymplecticCharacterFactor {
   readonly degree: number;
   readonly sign: 1 | -1;
   readonly partition: readonly number[];
-  /** Name of its formal determinant character. */
+  /** Name of its determinant character. On even-field similitudes it acts on the isometry g/sqrt(mu). */
   readonly character: string;
 }
 
@@ -37,7 +37,11 @@ export interface SymplecticJordanCharacter {
   readonly characteristic?: 0 | 2;
   /** On odd Sp, impose trivial central sign for evaluation on the finite image PSp via an Sp lift. */
   readonly descent?: 'psp';
-  /** Name the shared multiplier character, appended after the determinants. Omission fixes its exponent at zero. */
+  /**
+   * Name the shared multiplier character, appended once after the determinants.
+   * In characteristic two this is an independent character of F_q^* on GSp
+   * and must be trivial on PGSp. Omission fixes its exponent at zero.
+   */
   readonly multiplierCharacter?: string;
   /** Unipotent row of Sp_(2r), indexed by unipotentCharacters(rootdatum('sp',2*r)). */
   readonly residual?: { readonly rank: number; readonly characterIndex: number };

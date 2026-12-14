@@ -28,7 +28,7 @@ import { expressionKey } from '../../symbolic/SymbolicElementArithmetic.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
 import type { SymplecticSemisimpleCycleParameter } from '../../symbolic/ConstrainedExpressionTypes.js';
 import { evenSymplecticLevi, evenLeviRow } from './EvenLeviModels.js';
-import { evenClassBlocks, evenMixedPositions } from './EvenMixedPositions.js';
+import { ordinaryClassChart, evenMixedPositions } from './EvenMixedPositions.js';
 import { evenCharacterExpansions, evenCharacterArguments } from './EvenCharacterExpansion.js';
 import { specializeEvenCharacter } from './EvenCharacterSpecialization.js';
 import type {
@@ -132,7 +132,8 @@ export function normalizeCharacter(
 }
 
 /**
- * Exact ordinary values for Levi series and supported orthogonal factors in the dual of odd GSp and PGSp.
+ * Exact ordinary values for all even-field symplectic series, odd-field Levi series
+ * and supported orthogonal factors in the dual of odd GSp and PGSp.
  * For Levi centralizers use epsilon_G epsilon_M R_M^G(lambda tensor rho), under
  * the recorded full dual orbit conditions. The class side accepts the existing
  * arbitrary-rank symplectic Jordan parameters, including rational unipotent labels.
@@ -176,9 +177,6 @@ export class SymplecticCharacterExpression implements SymplecticCharacterExpress
     const { group } = form;
     if (form.coset !== undefined) {
       this.coset = form.coset;
-    }
-    if (form.similitude && characteristic === 2) {
-      throw new RangeError('This reduction requires the split symplectic isometry lattice');
     }
     const normalized = normalizeCharacter(character, group.semisimpleRank);
     const residual = normalized.residual ?? { rank: 0, characterIndex: 0 };
@@ -243,7 +241,7 @@ export class SymplecticCharacterExpression implements SymplecticCharacterExpress
       Object.freeze(this);
       return;
     }
-    const classBlocks = evenClassBlocks(data);
+    const { blocks: classBlocks, determinantMultiplier } = ordinaryClassChart(this.prepared);
     const terms = new Map<
       string,
       {
@@ -267,6 +265,7 @@ export class SymplecticCharacterExpression implements SymplecticCharacterExpress
           position.point,
           data.multiplier,
           normalized.multiplierCharacter !== undefined,
+          determinantMultiplier,
         );
         let phase: SymplecticCharacterTerm['orthogonalPhase'];
         let key = argument.map(expressionKey).join('|');
@@ -322,7 +321,9 @@ export class SymplecticCharacterExpression implements SymplecticCharacterExpress
  * Free parameters select determinant and multiplier characters. An orthogonal row adds fixed character powers.
  * For every odd q, nonuniform orthogonal factors vanish off the square
  * coset and use the sum of the two ordered Sp rows on the square coset.
- * Use characteristic 0 for odd fields. PGSp additionally requires scalar-trivial pullback.
+ * In characteristic two the determinants act on g/sqrt(mu) and the optional
+ * last coordinate acts on mu. Use characteristic 0 for odd fields.
+ * PGSp additionally requires scalar-trivial pullback.
  * @throws RangeError for unsupported lattices, invalid Jordan data or exceeded term budgets.
  */
 export function symplecticCharacterExpression(

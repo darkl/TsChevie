@@ -60,6 +60,7 @@ function monomial(value: EigenvalueExpression): BreedingSiegelPowers {
       }
       return [a, mu];
     }
+    case 'even-square-root':
     case 'norm':
       throw new RangeError('The aligned Table 9 arguments use a, a^q and mu directly');
   }

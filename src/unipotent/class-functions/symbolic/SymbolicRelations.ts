@@ -38,7 +38,7 @@ export function symbolicSubstitutionNormalizer(
     if (value.kind === 'power') {
       return expressionPower(substitute(value.value), value.exponent);
     }
-    if (value.kind === 'frobenius' || value.kind === 'norm') {
+    if (value.kind === 'frobenius' || value.kind === 'norm' || value.kind === 'even-square-root') {
       return Object.freeze({ ...value, value: substitute(value.value) });
     }
     return value;

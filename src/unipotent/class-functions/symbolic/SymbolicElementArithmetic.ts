@@ -11,6 +11,9 @@ export function expressionKey(value: EigenvalueExpression): string {
   if (value.kind === 'constant') {
     return JSON.stringify([value.kind, value.value]);
   }
+  if (value.kind === 'even-square-root') {
+    return JSON.stringify([value.kind, expressionKey(value.value)]);
+  }
   if (value.kind === 'eigenvalue') {
     return JSON.stringify([value.kind, value.name, value.degree]);
   }
@@ -240,7 +243,7 @@ export function frobeniusExpression(
   power: number,
   constraints: readonly SymbolicElementConstraint[],
 ): EigenvalueExpression {
-  if (value.kind === 'constant') {
+  if (value.kind === 'constant' || value.kind === 'even-square-root') {
     return value;
   }
   if (value.kind === 'power') {

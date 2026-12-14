@@ -260,7 +260,7 @@ Normal tests need neither GAP3 nor Julia.
 ## Even-characteristic ordinary characters
 
 `symplecticCharacterExpression` computes an actual ordinary irreducible on a
-supplied arbitrary Jordan class of split Sp(2n), in every even prime-power field.
+supplied Jordan class of split Sp(2n), GSp(2n) or PGSp(2n) over any even field.
 The character may belong to any Lusztig series. No field size, eigenvalue, or
 character residue is selected while constructing the expression.
 
@@ -386,8 +386,62 @@ For example, with `GAP3_ROOT` pointing to that checkout:
 The output matches `test/fixtures/oracles/even-symplectic-ordinary.json` as JSON.
 Ordinary tests use that stored data without GAP3 or Julia.
 
-The even-characteristic branch accepts split Sp lattices and compatible
-identity Frobenius cosets. Its default remains characteristic two.
+### Similitudes and the adjoint group in even characteristic
+
+Use `rootdatum('csp', 2*n)` for GSp or `rootdatum('psp', 2*n)` for PGSp.
+The multiplier μ has a unique root c with c² = μ in the base field.
+The map g ↦ (g/c, μ) identifies GSp with Sp × F_q^×. Each primary
+eigenvalue x becomes x/c, the reciprocal μ/x becomes c/x, and the
+self-dual block goes to the unit eigenspace with its rational label intact.
+This scalar change commutes with Frobenius, so all determinant characters
+use the same moduli and orbit tests as on Sp.
+
+The optional `multiplierCharacter` adds one independent coordinate of
+modulus q−1, evaluated at μ. Omitting it selects the trivial character.
+On PGSp each scalar z contributes z² to this coordinate alone. The
+`scalar-trivial` condition therefore forces its exponent to vanish modulo
+q−1. Both a marked lift and a [projective catalog parameter](projective-symplectic-classes.md)
+are accepted. The result retains the supplied class conditions, including
+the original norm relations.
+
+The formula uses the marked c when a self-dual block is present. With no
+such block, the `even-square-root` node in `theta.argument` represents the
+root of the variable multiplier. At specialization it raises μ to q/2,
+the inverse of squaring in F_q^×. A unit multiplier gives c = 1 directly.
+
+```ts
+import { projectiveSymplecticClassTypes, rootdatum, symplecticCharacterExpression } from 'tschevie';
+
+const classes = projectiveSymplecticClassTypes(rootdatum('psp', 6), {
+  characteristic: 2,
+  scope: 'all',
+});
+const mixed = classes.classInfo({
+  primary: [{ degree: 1, sign: -1, partition: [1] }],
+  selfDual: [{ root: 'unique', rank: 2, unipotentLabel: '4(11)' }],
+  multiplierSquareClass: 'square',
+  scalarOrder: 1,
+});
+const row = symplecticCharacterExpression(
+  rootdatum('csp', 6),
+  {
+    residual: { rank: 2, characterIndex: 5 },
+    factors: [{ degree: 1, sign: -1, partition: [1], character: 'eta' }],
+    multiplierCharacter: 'omega',
+  },
+  mixed.parameter.lift,
+);
+console.log(row.terms.map((term) => term.coefficient.toString()).join(', '));
+console.log(row.characterCoordinates.map((c) => c.modulus.toString()).join(', '));
+```
+
+```text
+1, (-q)/2, (-q)/2
+q + 1, q - 1
+```
+
+Here the value is ω(μ) times 1 − q/2 · (η(x/c) + η(c/x)).
+The rational label `4(2)` changes the minus to a plus.
 
 ## Odd-characteristic Levi series
 
@@ -616,7 +670,7 @@ the example.
 
 ### Two symbolic checks in Sp₄
 
-The [ordinary-character tests](../test/sp4-ordinary-literature-comparisons.test.ts)
+The [ordinary-character tests](https://github.com/darkl/TsChevie/blob/eb9f842f3d157cd4b1d01189a465739f6b0ab854/test/sp4-ordinary-literature-comparisons.test.ts)
 use upper transvections t_b with off-diagonal entry b. Write κ for the quadratic
 character and δ = κ(−1).
 
