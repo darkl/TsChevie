@@ -109,14 +109,22 @@ export function localPositionValue(
   );
 }
 
+// Waldspurger §3.9 uses the product of multiplicity signs at 2i for
+// odd i. In the split IC frame the chain 2i has sign δ^(h−i) in
+// (2h,...,2). Only heights congruent to 2 mod 4 contribute a δ.
+function splitSeedParity(height: number): number {
+  return Number(height % 4 === 2);
+}
+
 /** Power of the chosen Gauss root in the split IC normalization of §13.2. */
 export function seedCoefficient(term: OrderedSymbolTerm, delta: 1 | -1): CyclotomicHalfPolynomial {
   const exponent = (r: number) => (r * (r + 1) * (2 * r + 1)) / 6;
   const e = exponent(term.plus) + exponent(term.minus);
   const unit = CyclotomicNumber.rootOfUnity(4, Number(delta === -1) * e);
+  const parity = triangular(term.plus) + splitSeedParity(term.plus) + splitSeedParity(term.minus);
   return CyclotomicHalfPolynomial.of(q.pow(0))
     .shift(e / 2)
-    .scale(unit.mul(delta ** triangular(term.plus)))
+    .scale(unit.mul(delta ** parity))
     .scale(term.weight);
 }
 

@@ -70,10 +70,10 @@ export interface SymplecticInvolutionSeriesExpression
     | 'degree'
   > {
   readonly character: SymplecticInvolutionSeriesCharacter;
-  /** Exclusive lower bound on odd q for the chosen core, separate from class existence. */
+  /** Zero for all odd fields. Class and character conditions still apply. */
   readonly qGreaterThan: number;
   readonly branches: readonly SymplecticInvolutionSeriesBranch[];
-  /** Check the comparison range, orbit, class and descent before evaluating exactly. */
+  /** Check the odd field, dual orbit, class and descent before evaluating exactly. */
   specialize(options: DeligneLusztigExpressionSpecialization): {
     readonly fieldSize: bigint;
     readonly degree: bigint;
@@ -86,8 +86,8 @@ export interface SymplecticInvolutionSeriesExpression
  * The character's involution core and the element's semisimple part are independent.
  * The Fourier normalization uses Waldspurger §§2.1, 3.10, 4.11, 5.1 and 13.2,
  * with positive real or positive imaginary sqrt(κ(−1)q) on the split IC frame.
- * The odd field must satisfy q > twice the core rank. The Weil API also
- * covers smaller odd fields for its four constituents.
+ * For small odd fields the order is continued by prime extension with
+ * the same normalized Harish–Chandra generators.
  */
 export function symplecticInvolutionSeriesExpression(
   input: RootDatum | RootDatumCoset,
@@ -114,7 +114,6 @@ export function symplecticInvolutionSeriesExpression(
     );
   }
   const coreRank = positive.rank + orthogonal.rank;
-  const qGreaterThan = 2 * coreRank;
   const negative: SymbolRows = Object.freeze([
     Object.freeze([...character.negative[0]]),
     Object.freeze([...character.negative[1]]),
@@ -166,9 +165,6 @@ export function symplecticInvolutionSeriesExpression(
   };
   const specialize: SymplecticInvolutionSeriesExpression['specialize'] = (options) => {
     const { q, values: marks } = specializeSymplecticValueClass(prepared, options);
-    if (q <= BigInt(qGreaterThan)) {
-      throw new RangeError('The involution series requires q > ' + qGreaterThan);
-    }
     const branch = branches[Number(q % 4n === 3n)];
     const exponents = characterExponents(characterData, q, options);
     const parity = weights.reduce((sum, w, i) => sum + BigInt(w) * exponents[i], 0n);
@@ -197,7 +193,7 @@ export function symplecticInvolutionSeriesExpression(
     ...frame,
     parameter: data.parameter,
     ...characterData,
-    qGreaterThan,
+    qGreaterThan: 0,
     degree,
     branches,
     conditions: Object.freeze([

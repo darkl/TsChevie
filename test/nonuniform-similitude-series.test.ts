@@ -86,9 +86,9 @@ it('matches the four labeled split SO8 rows over the (4,2) and (2) column', () =
     );
     expect(polynomial.equals(terms[0].coefficient)).toBe(true);
     expect(terms[0].theta.argument).toEqual([]);
-    // In the other residue the prescribed sign at the rank-one factor
-    // changes, and the two surviving almost characters both acquire −1.
-    const other = a.symplecticCharacterExpression(pgsp, dual(i), prescribed('42(11,11)', '2(2)'));
+    // For q = 3 mod 4 the split origin for (4,2) has signs −,+ on
+    // lengths 2,4. Mark +,− there and − on the rank-one block (§13.6).
+    const other = a.symplecticCharacterExpression(pgsp, dual(i), prescribed('42(2,2)', '2(2)'));
     const conjugate = other.terms.filter((t) => t.qMod4 === 3);
     expect(conjugate).toHaveLength(1);
     const opposite = new a.RationalLaurentPolynomial(
@@ -127,11 +127,7 @@ it('matches ordinary constituent sums on both rational cuts in PSp8(3)', () => {
       ['2(11)', anisotropic],
       ['2(2)', split],
     ] as const) {
-      const row = a.symplecticCharacterExpression(
-        pgsp,
-        dual(index),
-        prescribed('42(11,11)', small),
-      );
+      const row = a.symplecticCharacterExpression(pgsp, dual(index), prescribed('42(2,2)', small));
       expect(row.degree.evaluate(3).equals(2 * degree)).toBe(true);
       expect(row.specialize({ fieldSize: 3, eigenvalues: {} }).value.equals(expected)).toBe(true);
     }
@@ -147,17 +143,20 @@ it('retains the cuspidal label and a quadratic torus phase on the nonsplit D9 se
   const group = a.rootdatum('csp', 18);
   const index = 185;
   expect(a.unipotentCharacters(a.rootdatum('so-', 18)).characters[index].name).toBe('^2D9');
-  const row = a.symplecticCharacterExpression(
-    group,
-    { characteristic: 0, factors: [], orthogonal: { rank: 9, sign: -1, characterIndex: index } },
-    {
-      ...prescribed(),
-      cycles: [{ length: 5, sign: -1, multiplicity: 1, element: x }],
-    },
-  );
-  expect(row.terms.map((term) => term.qMod4)).toEqual([1, 3]);
+  const marked = (large: string) =>
+    a.symplecticCharacterExpression(
+      group,
+      { characteristic: 0, factors: [], orthogonal: { rank: 9, sign: -1, characterIndex: index } },
+      {
+        ...prescribed(large),
+        cycles: [{ length: 5, sign: -1, multiplicity: 1, element: x }],
+      },
+    );
+  // Hold the primitive sign at length two fixed as κ(−1) changes.
+  const rows = [marked('42(11,11)'), marked('42(2,2)')];
   for (const [i, linear] of [1, -1].entries()) {
-    const term = row.terms[i];
+    expect(rows[i].terms.map((term) => term.qMod4)).toEqual([1, 3]);
+    const term = rows[i].terms[i];
     const expected = new a.RationalLaurentPolynomial(a.q.mul(linear).sub(a.q.pow(3)), 2);
     expect(expected.equals(term.coefficient)).toBe(true);
     expect(term.orthogonalPhase).toEqual([
@@ -173,7 +172,7 @@ it('retains the cuspidal label and a quadratic torus phase on the nonsplit D9 se
     [2, -15],
   ] as const) {
     const marks = { fieldSize: 3, eigenvalues: { x: new a.Rational(k, 244) } };
-    expect(row.specialize(marks).value.equals(expected)).toBe(true);
+    expect(rows[1].specialize(marks).value.equals(expected)).toBe(true);
   }
 });
 
@@ -181,7 +180,7 @@ it('preserves simultaneous similitude and detects a single label change in the t
   const value = (p: a.SymplecticSemisimpleCycleParameter, q: number) =>
     a.symplecticCharacterExpression(pgsp, dual(13), p).specialize({ fieldSize: q, eigenvalues: {} })
       .value;
-  expect(value(prescribed(), 11).equals(671)).toBe(true);
+  expect(value(prescribed('42(2,2)'), 11).equals(671)).toBe(true);
   expect(value(prescribed('42(2,2)', '2(2)'), 13).equals(1092)).toBe(true);
   expect(value(prescribed('42(11,11)', '2(2)'), 13).equals(-1105)).toBe(true);
   const p = prescribed();

@@ -497,8 +497,8 @@ The [Jordan torus multiplicities](https://arxiv.org/pdf/2005.03916#page=8)
 identify the GSp row. [Prime-degree base change](https://arxiv.org/pdf/2609.22331#page=2)
 and the [Glauberman congruence](https://arxiv.org/pdf/2612.10910#page=3)
 carry its ordinary trace from sufficiently large extensions back to the
-original field. This comparison applies to the sum. The individual Sp
-constituents below retain their own field bound.
+original field. The sum is independent of the order of the Sp constituents.
+The individual calculation below also fixes that order.
 
 For example, on PGSp₈ take split orthogonal index 13 (`D4`), no free
 factors, and the +1 and −1 blocks labeled `42(11,11)` and `2(11)`.
@@ -509,6 +509,9 @@ checks all four split labels, both field residues and the rational marks.
 At q = 3, rows 32 and 33 of the [GAP S8(3) table](https://www.math.rwth-aachen.de/homes/sam/ctbllib/ctbltoc/data/S8%283%29.html)
 sum to 15 on columns 169–172 and −12 on columns 173–176. These are the
 two choices of the relative rational sign on the square subgroup PSp₈(3).
+In the split IC frame at q = 3, `42(11,11)` has opposite multiplicity
+signs at lengths two and four. Pairing it with `2(11)` gives column 173
+and sum −12. Pairing it with `2(2)` gives column 172 and sum 15.
 
 ### Individual Sp and PSp rows
 
@@ -578,12 +581,21 @@ order. Row exchange gives the diagonal conjugate. The two orders coincide
 for equal rows. The optional `positive` is an odd-defect `ClassicalSymbol`,
 defaulting to rank zero. The two ranks sum to the core rank m. The branch
 convention uses the same square root as above in the split IC normalization.
-The evaluator uses the published range **odd q > 2m**, recorded as
-`qGreaterThan`, separately from class existence.
-[Taylor–Tiep, §1.13](https://arxiv.org/pdf/1809.00173#page=3) flag a gap
-in the justification of this numerical cutoff for the geometric induction
-comparison. The general route assumes Waldspurger's stated bound.
-The direct Weil calculation works independently of that comparison.
+Every odd prime power is supported (`qGreaterThan` is zero).
+The individual labels continue the large-field ordering under prime
+extension. This uses the same normalized Harish–Chandra generators
+[as in §§4.1–4.2 and 4.9–4.11](https://www.numdam.org/item/MSMF_2004_2_96__1_0/),
+including the chosen Gauss root when the reflection parameter is one.
+The cuspidal choice is the continuation of §5.1. The comparison needs
+the geometric formula only over sufficiently large extensions, avoiding
+the numerical cutoff discussed in [Taylor–Tiep, §1.13](https://arxiv.org/pdf/1809.00173#page=3).
+
+For the [split IC convention](https://arxiv.org/pdf/math/0611415#page=25),
+count chains from the largest. At the cuspidal partition (2h,…,2)
+the primitive sign of the chain 2i is κ(−1)^(h−i) at the split origin.
+Thus the product over odd i in §3.9 contributes κ(−1) at heights
+h ≡ 2 modulo four and 1 otherwise. Apply this conversion separately
+in the +1 and −1 blocks.
 
 Use `factors` for the remaining GL and unitary factors as in the
 [Levi series](#odd-characteristic-levi-series). These are included by signed

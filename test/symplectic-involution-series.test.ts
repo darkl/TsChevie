@@ -114,7 +114,7 @@ it('induces an individual exceptional SL2 character with a free determinant phas
     ),
   );
   for (const f of rows) {
-    expect(f.qGreaterThan).toBe(2);
+    expect(f.qGreaterThan).toBe(0);
     expect(f.characterCoordinates.map((c) => String(c.modulus))).toEqual(['q - 1']);
     expect(f.branches[0].terms).toHaveLength(2);
     expect(f.specialize({ ...q9, character: [1] }).degree).toBe(3280n);
@@ -129,14 +129,15 @@ it('induces an individual exceptional SL2 character with a free determinant phas
   expect(values.some((v) => v.equals(sum.mul(-2)))).toBe(true);
 });
 
-it('records the theorem range separately from the class domain and rejects malformed symbols', () => {
+it('accepts small odd fields and still rejects even fields and malformed symbols', () => {
   const row = a.symplecticInvolutionSeriesExpression(
     sp4,
     { negative: [[2], [0]], factors: [] },
     scalar(2, '211(11)'),
   );
-  expect(row.qGreaterThan).toBe(4);
-  expect(() => row.specialize({ fieldSize: 3, eigenvalues: {} })).toThrow(/q > 4/);
+  expect(row.qGreaterThan).toBe(0);
+  expect(row.specialize({ fieldSize: 3, eigenvalues: {} }).degree).toBe(5n);
+  expect(() => row.specialize({ fieldSize: 4, eigenvalues: {} })).toThrow();
   expect(() =>
     a.symplecticInvolutionSeriesExpression(sp4, { negative: [[2], []], factors: [] }, mixed('11')),
   ).toThrow(/even defect/);
@@ -145,7 +146,8 @@ it('records the theorem range separately from the class domain and rejects malfo
 // Recover the unique cuspidal stalk on a (4,2) block using the two
 // independent four-by-four Fourier rows in Waldspurger §§2.1 and 13.2.
 // The stored C3 ICC reference gives the signs +,+,−,− in this order.
-// These + and − signs concern the rational class, not the choice of sqrt(q).
+// At height two the split origin contributes κ(−1) to the multiplicity
+// sign. This cancels the extra −1 from the triangular exponent at q = 3 mod 4.
 it('recovers the one-sided cuspidal trace on all four rational (4,2) classes', () => {
   const g = a.rootdatum('sp', 6);
   const plus = [
@@ -179,7 +181,7 @@ it('recovers the one-sided cuspidal trace on all four rational (4,2) classes', (
     }
     const sign = k < 2 ? 1 : -1;
     expect(sums[0].toCanonical(4)).toEqual([[5, [String(sign), '0']]]);
-    expect(sums[1].toCanonical(4)).toEqual([[5, ['0', String(-sign)]]]);
+    expect(sums[1].toCanonical(4)).toEqual([[5, ['0', String(sign)]]]);
   }
 });
 
@@ -232,7 +234,7 @@ it('matches the Sp6(3) pair on an anisotropic degree-two orbit beyond the core',
         },
         { ...mixed(label), cycles: [{ length: 2, sign: -1, multiplicity: 1, element: z }] },
       );
-      expect(f.qGreaterThan).toBe(2);
+      expect(f.qGreaterThan).toBe(0);
       expect(f.branches[1].terms).toHaveLength(4);
       expect(String(f.characterCoordinates[0].modulus)).toBe('q^2 + 1');
       for (const exponent of [1, 3]) {
