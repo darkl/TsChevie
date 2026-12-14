@@ -1,5 +1,10 @@
 # Irreducible character values on Jordan classes
 
+See [Symplectic character formulas on rational Jordan classes](symplectic-character-formulas.md)
+for the hypotheses, proofs, rational sign conventions and references. Its
+[four-row theorem](symplectic-character-formulas.md#four-ordinary-unipotent-characters-on-every-rational-jordan-class)
+gives closed expressions for arbitrary odd-characteristic Jordan classes.
+
 `unipotentCharacterValues` evaluates actual unipotent irreducibles on supplied
 Jordan classes of split Sp, GSp and adjoint symplectic groups. Its coefficients
 are exact polynomials in q, in either characteristic branch. The rational
@@ -62,9 +67,9 @@ description in [Pan, §2.2](https://arxiv.org/pdf/2208.01246).
 The local normalization follows [Waldspurger, §§1.8, 3.9, 13.2](https://www.numdam.org/item/MSMF_2004_2_96__1_0.pdf).
 [Thomas, Theorem 1A](https://arxiv.org/pdf/math/0610644) gives the oscillator
 trace, and [Pan, Proposition 4.9 and Corollary 4.11](https://arxiv.org/pdf/1906.01158)
-give its uniform projection. Combining that projection with the incidence
-operator on symplectic lines gives the displayed fourth column, with the
-Gauss square roots cancelling between the two eigenspaces.
+give its uniform projection. The signed Weyl averages give the first three
+columns. The fourth uses the product of two height-one Springer traces,
+with normalization fixed by the oscillator difference on unipotents.
 
 ## Arbitrary odd-characteristic Jordan classes
 
@@ -642,7 +647,11 @@ The individual labels continue the large-field ordering under prime
 extension. This uses the same normalized Harish–Chandra generators
 [as in §§4.1–4.2 and 4.9–4.11](https://www.numdam.org/item/MSMF_2004_2_96__1_0/),
 including the chosen Gauss root when the reflection parameter is one.
-The cuspidal choice is the continuation of §5.1. The comparison needs
+The cuspidal choice is the continuation of §5.1. This specifies the row
+without identifying a separately pinned Gelfand–Graev or database label.
+The [proof of continuation](symplectic-character-formulas.md#continuation-to-all-odd-fields)
+uses the prime-degree base change and Glauberman preprints cited there.
+The comparison needs
 the geometric formula only over sufficiently large extensions, avoiding
 the numerical cutoff discussed in [Taylor–Tiep, §1.13](https://arxiv.org/pdf/1809.00173#page=3).
 
