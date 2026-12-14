@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
 import type {
+  SymbolicElement,
   SymbolRows,
   SymplecticCharacterFactor,
   SymplecticJordanCharacter,
@@ -45,6 +46,99 @@ it('identifies even-field PSp with Sp without a parity cut on the dual exponents
     ).toBe(true);
   }
 });
+
+it('transports the chosen square root when the PGSp6 catalog puts the single plane first', () => {
+  const group = a.rootdatum('csp', 6);
+  const adjoint = a.rootdatum('psp', 6);
+  const profile = {
+    primary: [{ degree: 2, sign: -1 as const, partition: [1] }],
+    selfDual: [{ root: 'minus' as const, rank: 1, unipotentLabel: '2(11)' }],
+  };
+  const lift = a
+    .symplecticClassTypes(group, { characteristic: 0, multiplierSquareClass: 'square' })
+    .classInfo(profile);
+  const info = a
+    .projectiveSymplecticClassTypes(adjoint, { characteristic: 0, scope: 'all' })
+    .classInfo({ ...profile, multiplierSquareClass: 'square', scalarOrder: 1 });
+  expect(info.profile.selfDual[0].root).toBe('plus');
+  const dual: SymplecticJordanCharacter = {
+    characteristic: 0,
+    orthogonal: { rank: 3, sign: -1, characterIndex: 0 },
+    factors: [],
+  };
+  const up = a.symplecticCharacterExpression(group, dual, lift.parameter);
+  const down = a.symplecticCharacterExpression(adjoint, dual, info.parameter);
+  const at = (rho: number, k: number) => ({
+    fieldSize: 3,
+    eigenvalues: { mu: 0, rho: new a.Rational(rho, 2), x1: new a.Rational(k, 10) },
+  });
+  const expected = up.specialize(at(0, 1)).value;
+  expect(expected.toBigInt()).toBe(1n);
+  // Same lift, then its negative. Negating just the plane changes the projective class.
+  expect(down.specialize(at(1, 1)).value.equals(expected)).toBe(true);
+  expect(down.specialize(at(0, 6)).value.equals(expected)).toBe(true);
+  expect(down.specialize(at(0, 1)).value.toBigInt()).toBe(-1n);
+});
+
+it('retains the four ordinary rows with linear, unitary and rational symplectic factors', () => {
+  // GL2 at identity and U1 at the only partition. The free terms for the
+  // reflection are (1+q)-1. The GL pair supplies 2(1+q) rational lines.
+  // Both oscillator odd parts survive, and the U1 reverses the seed sign.
+  for (const exchanged of [false, true]) {
+    const group = a.rootdatum(exchanged ? 'csp' : 'sp', 10);
+    const mu = exchanged ? a.symbolicElement('mu', { fieldDegree: 1 }) : a.symbolicConstant(1);
+    const fixed = (element: SymbolicElement, label: string) => ({
+      rank: 1,
+      element,
+      unipotentClass: { characteristic: 0 as const, label },
+    });
+    const B = a.q.add(exchanged ? 1 : 3);
+    for (const label of ['2(11)', '2(2)']) {
+      const D = label === '2(11)' ? a.q.neg() : a.q;
+      const result = a.unipotentCharacterValues(
+        group,
+        {
+          kind: 'symplectic',
+          stratum: 'semisimple-cycles',
+          ...(exchanged ? { multiplier: mu } : {}),
+          selfDualBlocks: exchanged
+            ? [fixed(a.symbolicElement('rho', { fieldDegree: 2 }), label)]
+            : [fixed(a.symbolicConstant(1), '2(11)'), fixed(a.symbolicConstant(-1), label)],
+          cycles: [
+            {
+              length: 1,
+              sign: 1,
+              multiplicity: 2,
+              element: a.symbolicElement('x', { fieldDegree: 1 }),
+              unipotentPartition: [1, 1],
+            },
+            {
+              length: 1,
+              sign: -1,
+              multiplicity: 1,
+              element: a.symbolicElement('z', { fieldDegree: 2, norm: mu }),
+            },
+          ],
+        },
+        { scope: 'four-symbols' },
+      );
+      const plus = a.q.add(B),
+        minus = a.q.sub(B);
+      const doubled = [plus.add(D), plus.sub(D), minus.sub(D), minus.add(D)];
+      for (const [i, value] of result.scalar.entries()) {
+        for (const d of [0, 1]) {
+          expect(a.Rational.of(value.coefficient(d)).mul(2).equals(doubled[i].coefficient(d))).toBe(
+            true,
+          );
+        }
+        expect(value.degree).toBe(1);
+      }
+      expect(result.almost[2].isZero).toBe(true);
+      expect(result.almost[3].equals(D)).toBe(true);
+    }
+  }
+});
+
 // Small independent inventories only. Representatives k for q-power and inversion
 // on the characters of order dividing q^d - sign, excluding the fixed roots ±1.
 // There is only one degree-one orbit, so two free blocks must have degrees 1 and 2.
@@ -77,7 +171,7 @@ interface FreeBlocks {
   factors: SymplecticCharacterFactor[];
   exponents: number[];
 }
-function* freeBlocks(n: number, field: 2 | 3): Generator<FreeBlocks> {
+function* freeBlocks(n: number, field: 2 | 3): Generator<FreeBlocks, void, void> {
   yield { remaining: n, factors: [], exponents: [] };
   for (const [degree, sign, k] of orbits[field]) {
     for (let m = 1; degree * m <= n; m++)
@@ -97,7 +191,7 @@ function* freeBlocks(n: number, field: 2 | 3): Generator<FreeBlocks> {
 
 // Through rank three only defects 0 and ±2 occur. Order the rows even at
 // defect zero. A degenerate pair occurs just once.
-function* orderedSymbols(rank: number): Generator<SymbolRows> {
+function* orderedSymbols(rank: number): Generator<SymbolRows, void, void> {
   for (const h of [0, 1]) {
     const rest = rank - h * h;
     for (let i = 0; i <= rest; i++)
