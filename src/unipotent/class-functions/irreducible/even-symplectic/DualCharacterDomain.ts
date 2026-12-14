@@ -91,10 +91,11 @@ export function dualCharacterDomain(
     coordinates.push(Object.freeze({ name, degree: 1, sign: 1, modulus: q.sub(1) }));
     weights.push(2);
   }
-  if (input.descent !== undefined) {
-    if (input.descent !== 'psp' || form.kind !== 'sp' || input.characteristic !== 0) {
-      throw new RangeError('Finite-image PSp descent requires an odd-characteristic Sp lift');
-    }
+  if (input.descent !== undefined && (input.descent !== 'psp' || form.kind !== 'sp')) {
+    throw new RangeError('Finite-image PSp descent requires an Sp lift');
+  }
+  // In characteristic two the scalar kernel has only the identity rational point.
+  if (input.descent === 'psp' && input.characteristic === 0) {
     conditions.push(
       Object.freeze({
         kind: 'scalar-trivial',

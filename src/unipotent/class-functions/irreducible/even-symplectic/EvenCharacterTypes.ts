@@ -35,7 +35,7 @@ export interface SymplecticOrthogonalCharacter {
 export interface SymplecticJordanCharacter {
   /** Zero selects odd characteristic. Omission preserves the characteristic-two convention. */
   readonly characteristic?: 0 | 2;
-  /** On odd Sp, impose trivial central sign for evaluation on the finite image PSp via an Sp lift. */
+  /** Use an Sp lift of the finite image PSp. Only odd fields require a central sign check. */
   readonly descent?: 'psp';
   /**
    * Name the shared multiplier character, appended once after the determinants.

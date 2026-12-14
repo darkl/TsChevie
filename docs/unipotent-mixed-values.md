@@ -389,6 +389,8 @@ Ordinary tests use that stored data without GAP3 or Julia.
 ### Similitudes and the adjoint group in even characteristic
 
 Use `rootdatum('csp', 2*n)` for GSp or `rootdatum('psp', 2*n)` for PGSp.
+An Sp input with `descent: 'psp'` also works. In characteristic two its
+central kernel on rational points is trivial, so every Sp row descends.
 The multiplier μ has a unique root c with c² = μ in the base field.
 The map g ↦ (g/c, μ) identifies GSp with Sp × F_q^×. Each primary
 eigenvalue x becomes x/c, the reciprocal μ/x becomes c/x, and the
