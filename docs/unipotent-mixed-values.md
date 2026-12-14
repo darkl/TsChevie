@@ -614,6 +614,34 @@ semisimple part. We name the split label by column 4 and calibrate the first
 row by its trace 14 there. Neither choice of primitive reciprocal pair affects
 the example.
 
+### Two symbolic checks in Sp₄
+
+The [ordinary-character tests](../test/sp4-ordinary-literature-comparisons.test.ts)
+use upper transvections t_b with off-diagonal entry b. Write κ for the quadratic
+character and δ = κ(−1).
+
+- **Published values.** [An–Hiss, §4 and Remark 5.2](https://www.math.rwth-aachen.de/homes/Gerhard.Hiss/Preprints/restunipotI.pdf#page=18)
+  take the two classes of u₄(0,b) in the outer hyperbolic plane. In the square
+  upper-entry frame C₁ is `211(11)` and C₂ is `211(2)`. Their θ₃ column
+  corresponds to `negative: [[0], [2]]` with empty positive core. Its value
+  is (1 − κ(b) q δ √(δq))/2 with the root chosen above. Transposing the
+  symbol interchanges the two values.
+- **Derived values.** [Deshpande, Propositions 4.7, 4.12 and 6.4](https://arxiv.org/pdf/0804.2722v2#page=5)
+  identify θ₁₀ with the cuspidal unipotent row `B2` of degree q(q−1)²/2.
+  At t_b ⊥ (−t_d) its value is (q κ(bd) − 1)/2. Each plane has label
+  `2(11)` for a square entry and `2(2)` for a nonsquare entry.
+
+For the second check, [equation (11)](https://arxiv.org/pdf/0804.2722v2#page=7)
+projects the Weil trace onto the sign of the anisotropic plane E. In the
+function model on E ⊕ E (Propositions 4.5 and 4.11), an isometry t acts on
+the two coordinates by t and −t with total determinant one. Only fixed
+vectors contribute. Of the rotations, q−1 fix only zero and each of ±I
+contributes the anisotropic plane sum −q. For a reflection, the fixed
+coordinates lie on orthogonal lines of norms r and s with κ(rs) = −δ.
+The two one-dimensional Gauss sums give δ q κ(bd rs) = −q κ(bd).
+Subtracting the q+1 reflection traces from the rotation sum −(q+1) and
+dividing by 2(q+1) gives the claimed value.
+
 ### The projective Weil row
 
 `projectiveSymplecticWeilExpression(group, parameter)` evaluates one further
