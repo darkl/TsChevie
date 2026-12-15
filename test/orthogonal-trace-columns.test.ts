@@ -1,3 +1,4 @@
+import { twistedDCharacterBasis } from '../src/unipotent/type-d/TwistedDSymbols.js';
 import { expect, it } from 'vitest';
 import { effectiveRationalColumns } from '../src/unipotent/classical/ClassicalFamily.js';
 import { typeDSpringerData } from '../src/unipotent/type-d/TypeDSpringer.js';
@@ -30,4 +31,25 @@ it('uses one linear system of component signs on the 7531 support, including def
       }
     }
   }
+});
+
+// Waldspurger §2.1. In the eight-singleton family the special upper
+// row is {1,3,5,7}. Actual symbols differ on an odd set and almost
+// symbols on an even set. Restriction to SO pairs the two orders.
+it('pairs every twisted D16 column with the ordered Fourier signs', () => {
+  const basis = twistedDCharacterBasis(16);
+  const family = basis.families.find((f) => f.singles.length === 8)!;
+  expect(family.singles).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+  const indices = family.characterIndices;
+  expect(indices.filter((i) => basis.symbols[i].defect === 6)).toHaveLength(8);
+  const flips = (row: readonly number[]) =>
+    family.singles.filter((x) => row.includes(x) !== (x % 2 === 1));
+  const expected = indices.map((i) => {
+    const A = flips(basis.almostSymbols[i][0]);
+    return indices.map((j) => {
+      const B = flips(basis.symbols[j].rows[0]);
+      return String((-1) ** A.filter((x) => B.includes(x)).length) + '/8';
+    });
+  });
+  expect(family.fourier.map((row) => row.map(String))).toEqual(expected);
 });

@@ -58,8 +58,9 @@ function actualSymbol(rows: SymbolRows): ClassicalSymbol {
  * The defect-zero almost series uses preferred extensions; subsequent defects
  * are multiples of four with alternating orientation. Pair each basis inside
  * a similarity family by the parity of the intersection of its sharp subsets.
- * CHEVIE fixes the last vector's sign in a sixteen-character family in both
- * bases; this family convention is independent of the ambient rank.
+ * Pair the ordered almost row with the actual column directly (Waldspurger
+ * §§2.1, 3.6). This includes the two sign changes on the last vector
+ * in CHEVIE's sixteen-character family and works with any number of singles.
  */
 export function twistedDCharacterBasis(rank: number): TwistedDCharacterBasis {
   const prior = basisCache.get(rank);
@@ -140,26 +141,16 @@ export function twistedDCharacterBasis(rank: number): TwistedDCharacterBasis {
       );
       const denominator = 2n ** BigInt(Math.floor((singles.length - 1) / 2));
       const fourier = members.map((i) => {
-        const actual = sharp(symbols[i].rows, singles);
+        const almost = sharp(almostSymbols[i], singles);
 
         return Object.freeze(
           members.map((j) => {
-            const almost = sharp(almostSymbols[j], singles);
+            const actual = sharp(symbols[j].rows, singles);
             const intersection = [...actual].filter((x) => almost.has(x)).length;
             let sign = 1;
 
             if (intersection % 2 !== 0) {
               sign = -sign;
-            }
-
-            if (members.length === 16) {
-              if (i === members.at(-1)) {
-                sign = -sign;
-              }
-
-              if (j === members.at(-1)) {
-                sign = -sign;
-              }
             }
 
             return new Rational(sign, denominator);
