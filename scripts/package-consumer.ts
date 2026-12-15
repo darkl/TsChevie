@@ -80,6 +80,7 @@ export async function withInstalledPackage(
       'docs/unipotent-characters.md',
       'docs/unipotent-mixed-values.md',
       'docs/symplectic-character-formulas.md',
+      'docs/orthogonal-character-values.md',
       'docs/icc.md',
       'docs/products.md',
       'docs/harish-chandra.md',
@@ -104,7 +105,7 @@ export async function withInstalledPackage(
     }
     assert(
       pack.files.every((x) =>
-        /^(dist\/|src\/|LICENSES\/|docs\/(coverage|provenance|green-values|root-data|mixed-classes|torus-intersection|green-algorithm|unipotent-data|unipotent-characters|unipotent-mixed-values|symplectic-character-formulas|icc|products|harish-chandra|deligne-lusztig|symbolic-deligne-lusztig|symbolic-symplectic|projective-symplectic-classes|hecke|hecke-f4|hecke-schur|source-layout|oracles|testing|even-twisted-d-normalization)\.md$|package\.json$|README\.md$|LICENSE$|NOTICE$)/.test(
+        /^(dist\/|src\/|LICENSES\/|docs\/(coverage|provenance|green-values|root-data|mixed-classes|torus-intersection|green-algorithm|unipotent-data|unipotent-characters|unipotent-mixed-values|symplectic-character-formulas|orthogonal-character-values|icc|products|harish-chandra|deligne-lusztig|symbolic-deligne-lusztig|symbolic-symplectic|projective-symplectic-classes|hecke|hecke-f4|hecke-schur|source-layout|oracles|testing|even-twisted-d-normalization)\.md$|package\.json$|README\.md$|LICENSE$|NOTICE$)/.test(
           x.path,
         ),
       ),

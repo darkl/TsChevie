@@ -1,5 +1,9 @@
 # Irreducible character values on Jordan classes
 
+For vector special orthogonal groups, see [ordinary SO values](orthogonal-character-values.md).
+The public entry point covers type-A Levi series and certified uniform cores on
+supplied rational classes, including split and nonsplit even SO at odd q.
+
 See [Symplectic character formulas on rational Jordan classes](symplectic-character-formulas.md)
 for the hypotheses, proofs, rational sign conventions and references. Its
 [four-row theorem](symplectic-character-formulas.md#four-ordinary-unipotent-characters-on-every-rational-jordan-class)

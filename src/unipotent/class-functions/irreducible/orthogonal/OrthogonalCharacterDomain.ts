@@ -4,7 +4,7 @@ import {
   type ValuePolynomial,
 } from '../../../../algebra/RationalLaurentPolynomial.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
-import { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
+import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import { oddOrthogonalDomain } from '../../symbolic/orthogonal/OddOrthogonalCycles.js';
 import { evenOrthogonalDomain } from '../../symbolic/orthogonal/EvenOrthogonalCycles.js';
 import type { SignedCycleFrame } from '../../symbolic/signed-cycles/SignedCycleFrame.js';
@@ -14,10 +14,31 @@ import { rationalLeviPolynomialPower } from '../../../levi/shared/LeviCharacters
 import { rationalValue, valueProduct } from '../even-symplectic/EvenPolynomials.js';
 import type {
   OrthogonalJordanCharacter,
+  OrthogonalCharacterCore,
   OrthogonalValueParameter,
   OrthogonalCharacterCoordinate,
   OrthogonalCharacterCondition,
 } from './OrthogonalCharacterTypes.js';
+
+/** The native vector group used for residual unipotent labels, degrees and torus coefficients. */
+export function orthogonalCoreGroup(
+  even: boolean,
+  core: OrthogonalCharacterCore,
+): RootDatum | RootDatumCoset {
+  if (!even) {
+    return rootdatum('so', 2 * core.rank + 1);
+  }
+  if (core.rank === 1) {
+    if (core.form === 'nonsplit') {
+      return rootdatum('u', 1);
+    }
+    return rootdatum('gl', 1);
+  }
+  if (core.form === 'nonsplit') {
+    return rootdatum('so-', 2 * core.rank);
+  }
+  return rootdatum('so', 2 * core.rank);
+}
 
 /** Actual vector frame and total rational Witt form, recovered from the caller's datum. */
 export interface OrthogonalCharacterDomain {
@@ -32,7 +53,7 @@ export interface OrthogonalCharacterDomain {
 /** Certify an SO vector lattice before selecting the dual Levi or building its tori. */
 export function orthogonalCharacterDomain(
   input: RootDatum | RootDatumCoset,
-  parameter: OrthogonalValueParameter,
+  parameter: Pick<OrthogonalValueParameter, 'kind'>,
 ): OrthogonalCharacterDomain {
   if (parameter.kind === 'odd-orthogonal') {
     const data = oddOrthogonalDomain(input);
@@ -54,7 +75,7 @@ export function normalizedOrthogonalCharacter(
 ): OrthogonalJordanCharacter {
   if (
     !Array.isArray(input.factors) ||
-    input.factors.length === 0 ||
+    (input.factors.length === 0 && input.residual === undefined) ||
     (input.orientation !== undefined &&
       input.orientation !== 'even' &&
       input.orientation !== 'odd') ||
@@ -62,9 +83,22 @@ export function normalizedOrthogonalCharacter(
   ) {
     throw new RangeError('Select type-A dual factors and a compatible SO orientation');
   }
+  const core = input.residual;
+  if (
+    core !== undefined &&
+    (!Number.isSafeInteger(core.rank) ||
+      core.rank < 1 ||
+      core.rank > domain.rank ||
+      !Number.isSafeInteger(core.characterIndex) ||
+      core.characterIndex < 0 ||
+      (core.form !== undefined && core.form !== 'split' && core.form !== 'nonsplit') ||
+      (!domain.even && core.form === 'nonsplit'))
+  ) {
+    throw new RangeError('Select a valid residual orthogonal rank, form and unipotent row');
+  }
   const names = new Set<string>();
-  let rank = 0,
-    form = 1;
+  let rank = core?.rank ?? 0,
+    form = 1 - 2 * Number(core?.form === 'nonsplit');
   const factors = input.factors.map((factor) => {
     const { degree, sign, partition, character } = factor;
     if (
@@ -98,7 +132,12 @@ export function normalizedOrthogonalCharacter(
   if (domain.even && form !== 1 - 2 * Number(domain.nonsplit)) {
     throw new RangeError('The dual primary Witt signs must give the ambient SO form');
   }
+  let extra: Pick<OrthogonalJordanCharacter, 'residual'> = {};
+  if (core !== undefined) {
+    extra = { residual: Object.freeze({ ...core }) };
+  }
   return Object.freeze({
+    ...extra,
     factors: Object.freeze(factors),
     orientation: input.orientation ?? 'even',
   });
@@ -151,6 +190,22 @@ export function orthogonalCharacterDegree(
     numerator = numerator.mul(q.pow(n).sub(1 - 2 * Number(domain.nonsplit)));
   }
   const degrees: ValuePolynomial[] = [];
+  const core = character.residual;
+  if (core !== undefined) {
+    for (let i = 1; i <= core.rank - Number(domain.even); i++) {
+      denominator = denominator.mul(q.pow(2 * i).sub(1));
+    }
+    if (domain.even) {
+      denominator = denominator.mul(q.pow(core.rank).sub(1 - 2 * Number(core.form === 'nonsplit')));
+    }
+    const row = unipotentCharacters(orthogonalCoreGroup(domain.even, core)).characters[
+      core.characterIndex
+    ];
+    if (!row) {
+      throw new RangeError('Invalid residual orthogonal unipotent character index');
+    }
+    degrees.push(row.degree);
+  }
   for (const factor of character.factors) {
     const m = factor.partition.reduce((sum, p) => sum + p, 0);
     for (let i = 1; i <= m; i++) {

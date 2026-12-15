@@ -23,10 +23,21 @@ import type {
 /** A GL_m(q^d) or U_m(q^d) unipotent partition twisted by a determinant character. */
 export type OrthogonalCharacterFactor = SymplecticCharacterFactor;
 
-/** An odd-characteristic series with full dual centralizer consisting of type-A factors. */
+/** A positive dual eigenspace whose unipotent row has certified full torus projection. */
+export interface OrthogonalCharacterCore {
+  readonly rank: number;
+  /** Even SO only. Omission selects the split return form. */
+  readonly form?: 'split' | 'nonsplit';
+  /** Zero-based unipotentCharacters index on the corresponding SO vector group. */
+  readonly characterIndex: number;
+}
+
+/** An odd-characteristic series induced from type-A factors and a certified orthogonal core. */
 export interface OrthogonalJordanCharacter {
-  /** Distinct reciprocal dual orbits. Sum degree * partition size equals the vector rank. */
+  /** Distinct reciprocal dual orbits. Sum degree * partition size plus the residual rank equals the vector rank. */
   readonly factors: readonly OrthogonalCharacterFactor[];
+  /** Positive dual eigenspace. Nonuniform rows require normalized mixed traces and remain guarded. */
+  readonly residual?: OrthogonalCharacterCore;
   /**
    * Even SO has two embeddings related by one coordinate inversion.
    * Omission selects even. Odd SO permits only even, as its Weyl group contains that inversion.
@@ -76,6 +87,8 @@ export interface OrthogonalCharacterExpressionData {
   readonly characterConditions: readonly OrthogonalCharacterCondition[];
   /** Class conditions, including odd characteristic, kept separately from dual character conditions. */
   readonly conditions: readonly SymbolicClassCondition[];
+  /** Exact coefficient and formal determinant arguments, including cancellation between tori. */
+  readonly terms: readonly OrthogonalCharacterTerm[];
   specialize(
     options: DeligneLusztigExpressionSpecialization,
   ): SpecializedOrthogonalCharacterExpression;

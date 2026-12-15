@@ -21,9 +21,10 @@ import {
 type WittForm = Exclude<OrthogonalPlane, 'absent'>;
 
 /** On the natural weights, the normalized nonsplit Frobenius inverts the first pair. */
-export function evenOrthogonalDomain(
-  input: RootDatum | RootDatumCoset,
-): Omit<SignedCycleContext, 'torus' | 'frame'> & {
+export function evenOrthogonalDomain(input: RootDatum | RootDatumCoset): Omit<
+  SignedCycleContext,
+  'torus' | 'frame'
+> & {
   readonly form: WittForm;
   readonly frame: SignedCycleFrame;
 } {

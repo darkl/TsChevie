@@ -271,6 +271,21 @@ class. The SU₄ period-two example separates a determinant obstruction,
 an empty intersection and character cancellation. Central quotient
 catalogs remain open.
 
+## Ordinary orthogonal characters
+
+The [orthogonal character evaluator](orthogonal-character-values.md) supports
+odd-characteristic vector SO groups in split B and both D forms. Its full dual
+centralizer must be a Levi with GL/unitary factors and an optional positive core.
+The core's unipotent row is accepted after an exact norm-one torus projection
+certificate. Supplied element classes can have arbitrary supported Jordan
+partitions, rational Witt signs, and component or SO orientation labels.
+
+Exact symbolic regressions use isotropic-subspace counts and PGL₂ character
+values. A separate q=5 test compares every SO₃ class with S₅ representations.
+Nonuniform cores, non-Levi or disconnected dual centralizers and characteristic-two
+class providers remain explicit gaps. The guide records the SO₅ distinguishing
+test and the normalized local trace needed for the next extension.
+
 ## Full Deligne–Lusztig class functions
 
 [`evenOrthogonalClassTypes`](symbolic-deligne-lusztig.md#regular-even-orthogonal-class-families)

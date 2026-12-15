@@ -31,6 +31,9 @@ export function orthogonalDeterminantArgument(
   const base = orthogonalDeterminantArgument(value.value, sources);
   const norm = (v: EigenvalueExpression) =>
     orthogonalDeterminantArgument({ ...value, value: v }, sources);
+  if (base.kind === 'frobenius') {
+    return frobeniusExpression(norm(base.value), base.power, constraints);
+  }
   if (base.kind === 'power') {
     return expressionPower(norm(base.value), base.exponent);
   }

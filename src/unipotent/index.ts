@@ -432,6 +432,7 @@ export {
 } from './class-functions/irreducible/orthogonal/OrthogonalCharacterExpression.js';
 export type {
   OrthogonalCharacterFactor,
+  OrthogonalCharacterCore,
   OrthogonalJordanCharacter,
   OrthogonalValueParameter,
   OrthogonalCharacterCoordinate,

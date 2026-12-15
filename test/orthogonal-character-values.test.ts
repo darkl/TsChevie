@@ -217,3 +217,59 @@ it('constructs the public formula with no numerical field input', () => {
     spy.mockRestore();
   }
 });
+
+it('retains the GL2 Steinberg source on a mixed reciprocal pair in SO5', () => {
+  const G = a.rootdatum('so', 5);
+  for (const [partition, coefficients] of [
+    [
+      [1, 1],
+      ['q', 'q + 1', 'q'],
+    ],
+    [[2], ['0', '1', '0']],
+  ] as const) {
+    const p = {
+      kind: 'odd-orthogonal' as const,
+      stratum: 'semisimple-cycles' as const,
+      cycles: [
+        { length: 1, sign: 1 as const, multiplicity: 2, element: x, unipotentPartition: partition },
+      ],
+      plusOne: { rank: 0 },
+    };
+    const f = a.orthogonalCharacterExpression(G, factor(1, 1, [1, 1]), p);
+    const expected = [-2, 0, 2].flatMap((k, i) =>
+      coefficients[i] === '0' ? [] : [[[power(k)], coefficients[i]]],
+    );
+    expect(table(f)).toEqual(expected);
+    expect(f.degree.equals(a.q.mul(a.q.add(1)).mul(a.q.pow(2).add(1)))).toBe(true);
+  }
+});
+
+it('keeps ordinary norms and alternating unitary determinant transport on a positive two-cycle', () => {
+  const G = a.rootdatum('so', 5),
+    b = a.symbolicElement('b', { fieldDegree: 2 });
+  const p = {
+    kind: 'odd-orthogonal' as const,
+    stratum: 'semisimple-cycles' as const,
+    cycles: [{ length: 2, sign: 1 as const, multiplicity: 1, element: b }],
+    plusOne: { rank: 0 },
+  };
+  const linear = a.orthogonalCharacterExpression(G, factor(1, 1, [2]), p);
+  const unitary = a.orthogonalCharacterExpression(G, factor(1, -1, [2]), p);
+  const N: EigenvalueExpression = { kind: 'norm', value: b.expression, fromDegree: 2, toDegree: 1 };
+  expect(linear.terms.map((t) => t.theta.argument)).toEqual([
+    [N],
+    [{ kind: 'power', value: N, exponent: -1 }],
+  ]);
+  const quotient: EigenvalueExpression = {
+    kind: 'product',
+    factors: [
+      b.expression,
+      { kind: 'power', value: { kind: 'frobenius', value: b.expression, power: 1 }, exponent: -1 },
+    ],
+  };
+  expect(unitary.terms).toHaveLength(2);
+  // The positive two-cycle has split rank one in rank-two SO. Its
+  // Deligne–Lusztig degree is negative, hence the irreducible uses −R.
+  expect(unitary.terms.every((t) => t.coefficient.equals(-1))).toBe(true);
+  expect(unitary.terms.map((t) => t.theta.argument)).toContainEqual([quotient]);
+});

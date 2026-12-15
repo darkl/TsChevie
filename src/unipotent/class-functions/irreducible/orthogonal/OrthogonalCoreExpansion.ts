@@ -1,0 +1,120 @@
+import { Rational } from '../../../../algebra/Rational.js';
+import {
+  evenSignedParameters,
+  bipartitions,
+} from '../../../classical/characters/ClassicalSymbols.js';
+import type { EvenSignedParameter } from '../../../classical/characters/ClassicalSymbols.js';
+import { partitionCentralizer } from '../../../classical/characters/SymmetricCharacters.js';
+import { unipotentCharacters } from '../../../UnipotentCharacters.js';
+import { lusztigInduction } from '../../../levi/lusztig/Lusztig.js';
+import { orthogonalCharacterDomain, orthogonalCoreGroup } from './OrthogonalCharacterDomain.js';
+import type { OrthogonalCharacterDomain } from './OrthogonalCharacterDomain.js';
+import { orthogonalCharacterWord } from './OrthogonalCharacterTori.js';
+import type { OrthogonalJordanCharacter } from './OrthogonalCharacterTypes.js';
+import type { EvenCharacterExpansion } from '../even-symplectic/EvenCharacterExpansion.js';
+
+const cache = new Map<string, readonly EvenCharacterExpansion[]>();
+
+/**
+ * Exact torus projection of one residual SO row. A norm of one certifies
+ * equality to the actual irreducible. Lower norms require additional mixed
+ * traces, which cannot be reconstructed from these torus coefficients.
+ */
+export function orthogonalCoreExpansion(
+  domain: OrthogonalCharacterDomain,
+  character: OrthogonalJordanCharacter,
+  budget: number,
+): readonly EvenCharacterExpansion[] {
+  const core = character.residual;
+  if (core === undefined) {
+    return Object.freeze([{ coefficient: new Rational(1), cycles: [] }]);
+  }
+  const key = JSON.stringify([domain.even, core]);
+  const prior = cache.get(key);
+  if (prior !== undefined) {
+    if (prior.length > budget) {
+      throw new RangeError('Orthogonal core expansion exceeds maximumTerms');
+    }
+    return prior;
+  }
+  const G = orthogonalCoreGroup(domain.even, core);
+  const record = unipotentCharacters(G).characters[core.characterIndex];
+  if (record === undefined) {
+    throw new RangeError('Invalid residual SO unipotent character index');
+  }
+  let local: OrthogonalCharacterDomain;
+  if (domain.even) {
+    local = orthogonalCharacterDomain(G, {
+      kind: 'even-orthogonal',
+    });
+  } else {
+    local = orthogonalCharacterDomain(G, {
+      kind: 'odd-orthogonal',
+    });
+  }
+  let classes: readonly EvenSignedParameter[] = bipartitions(core.rank).map((partitions) => ({
+    partitions,
+  }));
+  if (domain.even && core.rank > 1) {
+    if (core.form === 'nonsplit') {
+      classes = classes.filter((c) => c.partitions[1].length % 2 === 1);
+    } else {
+      classes = evenSignedParameters(core.rank).classes;
+    }
+  } else if (domain.even) {
+    const sign = 1 - 2 * Number(core.form === 'nonsplit');
+    classes = classes.filter((c) => c.partitions[Number(sign === -1)].length === 1);
+  }
+  if (classes.length > budget) {
+    throw new RangeError('Orthogonal core expansion exceeds maximumTerms');
+  }
+  const result: EvenCharacterExpansion[] = [];
+  let norm = new Rational(0);
+  for (const c of classes) {
+    const cycles = c.partitions.flatMap((parts, i) =>
+      parts.map((length) => ({
+        length,
+        relativeLength: length,
+        sign: ([1, -1] as const)[i],
+        factor: -1,
+      })),
+    );
+    let orientation: 'even' | 'odd' = 'even';
+    if (c.degeneracy === 0) {
+      orientation = 'odd';
+    }
+    const word = orthogonalCharacterWord(local, cycles, orientation);
+    const a = lusztigInduction(G, [], word).scalar[0][core.characterIndex];
+    const [plus, minus] = c.partitions;
+    let centralizer =
+      partitionCentralizer(plus) *
+      partitionCentralizer(minus) *
+      2n ** BigInt(plus.length + minus.length);
+    const splitClass = minus.length === 0 && plus.every((length) => length % 2 === 0);
+    if (domain.even && !splitClass) {
+      centralizer /= 2n;
+    }
+    const weight = new Rational(a, centralizer);
+    norm = norm.add(weight.mul(a));
+    if (a !== 0n) {
+      result.push({ coefficient: weight, cycles, reverseOrthogonalFrame: orientation === 'odd' });
+    }
+  }
+  if (norm.numerator > norm.denominator || norm.numerator < 0n) {
+    throw new Error('Orthogonal torus projection has an invalid exact norm');
+  }
+  if (!norm.equals(1)) {
+    throw new RangeError(
+      'A nonuniform orthogonal core needs normalized mixed traces (torus projection norm ' +
+        norm +
+        ')',
+    );
+  }
+  const frozen = Object.freeze(
+    result.map((r) =>
+      Object.freeze({ ...r, cycles: Object.freeze(r.cycles.map((c) => Object.freeze(c))) }),
+    ),
+  );
+  cache.set(key, frozen);
+  return frozen;
+}

@@ -13,6 +13,7 @@ import {
   evenCharacterArguments,
   evenCharacterExpansions,
 } from '../even-symplectic/EvenCharacterExpansion.js';
+import { orthogonalCoreExpansion } from './OrthogonalCoreExpansion.js';
 import { characterExponents } from '../even-symplectic/EvenCharacterSpecialization.js';
 import { oddOrthogonalExpressionData } from '../../symbolic/orthogonal/OddOrthogonalCycles.js';
 import { evenOrthogonalExpressionData } from '../../symbolic/orthogonal/EvenOrthogonalCycles.js';
@@ -56,7 +57,7 @@ function valueData(
 }
 
 /**
- * Exact ordinary SO irreducibles whose full dual centralizer is a type-A Levi.
+ * Exact ordinary SO irreducibles whose full dual centralizer is a Levi with a certified uniform core.
  * Constructing the expression selects no field or eigenvalues. The formula uses
  * signed Lusztig induction and the existing rational Green and transport providers.
  */
@@ -74,7 +75,7 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
 
   /**
    * Preserve the supplied vector lattice, Frobenius and rational Jordan label.
-   * @param character Distinct full reciprocal dual primaries, with a partition on each.
+   * @param character Distinct full reciprocal dual primaries and an optional norm-one orthogonal core.
    * @param parameter A marked record from oddOrthogonalClassTypes or evenOrthogonalClassTypes.
    * @param maximumTerms Bound on torus expansion and emitted contributions, default 100,000.
    * @throws RangeError for unsupported lattices, fixed dual spaces, invalid labels or term limits.
@@ -89,9 +90,19 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
     const normalized = normalizedOrthogonalCharacter(character, domain);
     const { coordinates, conditions } = orthogonalCharacterCoordinates(normalized);
     const budget = enumerationBudget(maximumTerms, 'maximumTerms');
-    const expansions = evenCharacterExpansions(normalized.factors, budget);
-    const orientation = normalized.orientation ?? 'even';
-    const sign = orthogonalInductionSign(domain, normalized.factors);
+    const free = evenCharacterExpansions(normalized.factors, budget);
+    const core = orthogonalCoreExpansion(domain, normalized, budget);
+    if (core.length * free.length > budget) {
+      throw new RangeError('Orthogonal character expansion exceeds maximumTerms');
+    }
+    const expansions = core.flatMap((c) =>
+      free.map((f) => ({
+        coefficient: c.coefficient.mul(f.coefficient),
+        cycles: [...c.cycles, ...f.cycles],
+        reverseOrthogonalFrame: c.reverseOrthogonalFrame === true,
+      })),
+    );
+    const sign = orthogonalInductionSign(domain, normalized.factors, normalized.residual);
     const unit = symbolicConstant(1);
     const sums = new Map<
       string,
@@ -103,6 +114,14 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
     let data: ConstrainedExpressionData<OrthogonalValueParameter> | undefined;
     let count = 0;
     for (const expansion of expansions) {
+      let orientation = normalized.orientation ?? 'even';
+      if (expansion.reverseOrthogonalFrame) {
+        if (orientation === 'even') {
+          orientation = 'odd';
+        } else {
+          orientation = 'even';
+        }
+      }
       const word = orthogonalCharacterWord(domain, expansion.cycles, orientation);
       const current = valueData(input, parameter, word, budget);
       data ??= current;
@@ -204,9 +223,10 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
 
 /**
  * Evaluate a marked ordinary irreducible of odd SO or either even SO vector form at odd q.
- * The dual centralizer must be a Levi consisting of GL and unitary factors. Distinct
- * SO embeddings are retained by character.orientation. Fixed dual spaces require
- * additional orthogonal local traces and are outside this entry point's current domain.
+ * The full dual centralizer must be a Levi of GL/unitary factors and an optional
+ * positive orthogonal core. Its unipotent row is accepted only after an exact
+ * norm-one torus projection certificate. The orientation retains the two SO embeddings.
+ * Nonuniform cores and non-Levi/disconnected dual centralizers require extra mixed traces.
  * @throws RangeError for invalid vector data, dual rank, Witt form or a term-budget overflow.
  */
 export function orthogonalCharacterExpression(

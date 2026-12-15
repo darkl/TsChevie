@@ -1,6 +1,7 @@
 import { signedPermutationWord } from '../../../classical/characters/SignedWords.js';
 import { evenSignedImageWord } from '../../../type-d/EvenSignedWords.js';
 import type { EvenTorusCycle } from '../even-symplectic/EvenMixedPositions.js';
+import type { OrthogonalCharacterCore } from './OrthogonalCharacterTypes.js';
 import type { OrthogonalCharacterDomain } from './OrthogonalCharacterDomain.js';
 
 /**
@@ -52,15 +53,19 @@ export function orthogonalCharacterWord(
 export function orthogonalInductionSign(
   domain: OrthogonalCharacterDomain,
   factors: readonly { readonly sign: 1 | -1; readonly partition: readonly number[] }[],
+  core?: OrthogonalCharacterCore,
 ): 1 | -1 {
-  const leviRank = factors.reduce((sum, f) => {
-    const m = f.partition.reduce((a, b) => a + b, 0);
-    let r = m;
-    if (f.sign === -1) {
-      r = Math.floor(m / 2);
-    }
-    return sum + r;
-  }, 0);
+  const coreRank = (core?.rank ?? 0) - Number(core?.form === 'nonsplit');
+  const leviRank =
+    coreRank +
+    factors.reduce((sum, f) => {
+      const m = f.partition.reduce((a, b) => a + b, 0);
+      let r = m;
+      if (f.sign === -1) {
+        r = Math.floor(m / 2);
+      }
+      return sum + r;
+    }, 0);
   if ((domain.rank - Number(domain.nonsplit) - leviRank) % 2 === 0) {
     return 1;
   }
