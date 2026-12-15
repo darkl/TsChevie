@@ -149,7 +149,7 @@ it('induces the ordered cuspidal residual through a marked free factor', () => {
   for (const t of f.terms) expect(degree.equals(t.coefficient)).toBe(true);
 });
 
-it('descends past folded rank three and rejects an unresolved elliptic remainder', () => {
+it('descends past folded rank three in both Witt forms', () => {
   for (const form of forms) {
     const G = group(6, form);
     const split = withPlane(5, 'split', form);
@@ -161,6 +161,43 @@ it('descends past folded rank three and rejects an unresolved elliptic remainder
     // Removing the positive 2-cycle leaves the elliptic 3-cycle.
     const row = regularDual(form, 2, -3);
     expect(outer(G, row, nonsplit, 1).terms[0].coefficient.equals(q.add(1))).toBe(true);
-    expect(() => outer(G, regularDual(form, -5), nonsplit, 1)).toThrow(/Green/);
+    const f = outer(G, regularDual(form, -5), nonsplit, 1);
+    expect(f.terms[0].coefficient.equals(q.add(1).neg())).toBe(true);
+    expect(f.specialize({ fieldSize: 2, eigenvalues: {}, character: [1] }).value.equals(-3)).toBe(
+      true,
+    );
+  }
+});
+
+it('uses a single unitary factor for repeated negatives even over the two-element field', () => {
+  // There is just one reciprocal orbit of order three. Vary the U4 row,
+  // so four independent negative singleton characters are unnecessary.
+  for (const form of forms) {
+    const G = group(5, form);
+    const cls = withPlane(4, 'nonsplit', form);
+    for (const [partition, value] of [
+      [[4], q.neg().add(1)],
+      [[3, 1], q.mul(2)],
+      [[1, 1, 1, 1], q.mul(0)],
+    ] as const) {
+      const row = {
+        characteristic: 2,
+        factors: [{ degree: 1, sign: -1, partition, character: 'xi' }],
+        residual: { rank: 1, form, characterIndex: 0 },
+      } as const;
+      const f = outer(G, row, cls, 1);
+      // On S4 average 1+q-2q*fix against 1, 1-fix and sign.
+      if (value.isZero) {
+        expect(f.terms).toEqual([]);
+      } else {
+        expect(f.terms.map((t) => t.theta.argument)).toEqual([[one.expression]]);
+        expect(f.terms[0].coefficient.equals(value)).toBe(true);
+      }
+      expect(
+        f
+          .specialize({ fieldSize: 2, eigenvalues: {}, character: [1] })
+          .value.equals(value.evaluate(2).toBigInt()),
+      ).toBe(true);
+    }
   }
 });

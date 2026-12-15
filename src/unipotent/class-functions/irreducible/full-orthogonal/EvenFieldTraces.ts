@@ -1,5 +1,5 @@
 import { Rational } from '../../../../algebra/Rational.js';
-import { OuterGreenAverages, twistedWeight } from './OuterGreenAverages.js';
+import { cyclicPlaneTrace, OuterGreenAverages, twistedWeight } from './OuterGreenAverages.js';
 import { cuspidalWeight } from './OuterCuspidal.js';
 import { lineRow, outerLineTerms } from './SingularLines.js';
 import { ONE, q } from '../../../../algebra/LaurentPolynomial.js';
@@ -28,7 +28,10 @@ import type { EvenFieldData } from './OuterTypes.js';
 
 // A symmetry has fixed connected group of type B/C on the polar
 // quotient. At a cyclic outer unipotent every twisted torus gives 1.
-function foldedBlock(data: EvenFieldData): SignedMatchingBlock {
+function foldedBlock(
+  data: EvenFieldData,
+  plane: SignedMatchingBlock['greenValue'] | undefined,
+): SignedMatchingBlock {
   const capacity = data.fixedRank - 1;
   if (data.shape === 'reflection') {
     return orthogonalMatchingBlock(selectOrthogonalBlock(capacity), 1);
@@ -37,7 +40,7 @@ function foldedBlock(data: EvenFieldData): SignedMatchingBlock {
     capacity,
     phases: [symbolicConstant(1)],
     relativeCycle: (c) => c,
-    greenValue: () => ONE,
+    greenValue: plane ?? (() => ONE),
   };
 }
 
@@ -93,11 +96,12 @@ export function evenOuterTerms(
       return outerLineTerms(data, extension, budget, factors[0].sign);
     }
   }
-  const blocks = [...data.linear, foldedBlock(data)];
+  const plane = cyclicPlaneTrace(data);
+  const blocks = [...data.linear, foldedBlock(data, plane)];
   // For other fixed primaries the matcher supplies only the type-A
   // coefficients. Resolve the remaining linear form after all allocations.
   let averages: OuterGreenAverages | undefined;
-  if (data.shape === 'other') {
+  if (data.shape === 'other' && !plane) {
     averages = new OuterGreenAverages(data, budget);
   }
   // The ambient and residual ranks on the outer component are n−1

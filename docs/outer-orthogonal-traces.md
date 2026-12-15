@@ -40,8 +40,7 @@ q^2 + 1 q - 1
   or the [split D₄ cuspidal core](#inverting-the-elliptic-cuspidal-coefficients).
   This also holds for every fixed primary of dimension at most six.
   For a [cyclic block and a fixed plane](#a-cyclic-block-and-a-fixed-plane)
-  all twisted torus traces are available with a split plane. An
-  anisotropic plane allows negative cycles of total length at most three.
+  all twisted torus traces are available in both plane types.
   The nonfixed element primaries can have any Jordan partitions.
 - At even q on **every** supplied outer class the trivial and Steinberg
   extensions, both nonconstant singular-line rows, the split and
@@ -680,7 +679,7 @@ are already available. Otherwise, for each formal determinant
 argument separately collect the coefficients of the unknown
 $Q_w(u)$, multiplying by the other primary Green factors and the
 ambient Weyl weights. Row reduction over the rationals on the
-five vectors and any individually certified columns, with polynomial right hand sides, tests the requested
+five vectors, with polynomial right hand sides, tests the requested
 functional for exact membership in their span. Only a zero
 remainder authorizes evaluation. This step works in any rank
 and respects each individual rational summand. In folded rank
@@ -825,8 +824,7 @@ $$
  Q_w(u)=F_\tau(w)=1-\tau q+2\tau q p_\tau
 $$
 
-for a split plane, and for an anisotropic plane whenever the total
-length of the negative cycles is at most three. The sign of E is an
+for both plane types, every signed cycle type and every even q. The sign of E is an
 intrinsic mark since it is the sign of the polar quotient of the
 fixed space. Only the length of the cyclic block and this mark
 enter the answer.
@@ -936,8 +934,156 @@ $$
  (q+1)(2q^2+q+2)c^2/2-2q^2(q+1)c\le0.
 $$
 
-This forces $0\le c<2$, hence zero. Positive descent now gives
-the stated anisotropic range in every ambient rank.
+This forces $0\le c<2$, hence zero. Positive descent already covers
+all types with total negative length at most three in any ambient rank.
+
+### The plane congruence and large fields
+
+Here is a uniform way to settle the remaining elliptic traces. It
+also gives a second proof of the preceding bounded-rank calculation.
+In fact the following argument applies to **both** signs. At fixed r
+let $D=Q-F_\tau$ on all w. The trivial and two singleton averages
+give $\mathbb E[D]=\mathbb E[p_\tau D]=0$ (for the positive
+singleton the common trace is $1+q(1+\tau)$).
+Put $a_w=t_w/q^r$. Bessel and the computed norm of $F_\tau$ give
+
+$$
+ \mathbb E[a_wD^2]\le -2\mathbb E[(a_w-1)F_\tau D].
+$$
+
+Uniformly in w, $a_w=1+O_r(q^{-1})$ and $F_\tau=O_r(q)$.
+For sufficiently large q we have $a_w\ge1/2$, so Cauchy–Schwarz
+bounds the ordinary mean square of D by a constant depending only
+on r. Each individual D is bounded too, since there are finitely
+many positive weights $1/z_w$.
+
+The rational rotations of E form a cyclic group A of order
+$q-\tau$ commuting with u. At every nonidentity $x\in A$ the
+torus trace $R_w(1)(xu)$ equals $2p_\tau$. Indeed the two distinct
+nonidentity eigenvalues of x form a reciprocal pair of type
+$\tau$. The mixed formula of DM, Proposition 2.5(ii), assigns
+one matching singleton with two choices of phase. The centralizer
+in H is the plane torus times SO on the cyclic complement.
+The type-A factor is a torus and the remaining outer trace is one
+by the cyclic lemma. In particular **every** nonidentity rotation
+gives the same value, regardless of its order. Averaging over A
+computes the trace of u on A-invariants in a virtual representation,
+an algebraic integer. Thus
+
+$$
+ \frac{Q_w(u)+(q-\tau-1)2p_\tau}{q-\tau}\in\mathbb Z
+$$
+
+by rationality. Since $F_\tau\equiv 2p_\tau\bmod(q-\tau)$,
+the bounded integer $D(w)$ is divisible by $q-\tau$. It vanishes
+for every sufficiently large even q at fixed rank.
+
+### Passing to every even field
+
+We give the descent argument because a list of distinct regular
+torus characters need not exist over the small field. No congruence
+for disconnected Green functions is assumed.
+
+**A separating set of actual rows.** By positive descent and induction
+on r, it suffices to determine the purely negative w. For the target
+negative lengths let $m_d$ count occurrences of d. Choose, for each
+distinct d, a primitive character of the cyclic group of order
+$q^d+1$. Its reciprocal Frobenius orbit has length $2d$. Indeed
+$q^d\equiv-1$ and no smaller positive power can be $\pm1$ modulo
+$q^d+1$, by size. Different lengths give disjoint orbits. Use it once
+as determinant twist on $\mathrm U_{m_d}(q^d)$, with arbitrary
+unipotent partition $\lambda_d$. Use the trivial character on a
+residual plane of complementary Witt sign. The [free-factor
+argument](#adding-free-dual-primaries) applies. The connected dual
+centralizer is exactly this Levi and the connected row is irreducible,
+including at $q=2$. Order its extension f by positivity at a symmetry
+$\sigma$ as [above](#extension-choice-and-application).
+The extension trace at u has the form
+
+$$
+ f(u)=\epsilon \sum_{(\rho_d)}
+    \left(\prod_d\frac{a_{\lambda_d,\rho_d}}{z^{S}_{\rho_d}}\right)
+     Q_{w(\rho)}(u).
+$$
+
+Here $\epsilon$ is the component induction sign, $\rho_d$ runs over
+partitions of $m_d$, and $z^S$ is the symmetric group centralizer.
+A part j gives length $dj$ with sign $(-1)^j$. The coefficients a
+are the unitary torus multiplicities (symmetric group characters
+with preferred extension signs). The matrices $a/z^S$ are invertible
+by type-A torus orthogonality. See [Thiem–Vinroot, §4](https://arxiv.org/pdf/math/0511220#page=14)
+and the [type-A expansion](orthogonal-character-values.md#reduction-and-proof).
+All character arguments at u are one. In particular the target
+column uses $\rho_d=(1^{m_d})$ for every d. We shall recover the
+entire vector of torus values for this list of multiplicities.
+
+**Connected congruence.** Fix q. Take arbitrarily large primes
+$\ell\equiv1\bmod M$ where M is a multiple of $2$, all Weyl and
+diagram periods involved and the base orders of the tori, groups
+and semisimple centralizers in the finite calculation below.
+Write $Q'=q^\ell$. Base change the determinant characters by
+norm on the same rational tori. Indeed on each such torus the
+restriction of the norm to base points is the $\ell$th power.
+Norm is onto by Lang's theorem (also directly by the cyclic
+order ratios). Thus the lifted characters have the same orders,
+and $Q'\equiv q$ modulo these orders keeps the orbits distinct
+and of the same length. All Witt signs persist and the cyclic and
+plane summands stay in their marked classes.
+
+Write $\chi'$ and $\chi$ for the lifted and base **connected**
+rows. For every $g\in H(q)$ we have $\chi'(g)\equiv\chi(g)$
+modulo primes above $\ell$. To see this, both rows are uniform
+by the same free-factor expansion on H, with connected induction
+sign and the ordinary residual plane torus. Every constituent
+torus term uses an F-stable torus, now with $F^\ell$ and norm lift.
+Indeed the determinant maps are defined over the base field on
+the rational Levi factors, so restriction to a torus commutes with norm.
+Its type persists by choice of $\ell$ and its character is
+F-invariant upstairs. In the connected Deligne–Lusztig character
+formula for $g=sv$, the connected centralizer of s is a product
+of SO and general linear groups geometrically, by the
+[characteristic-two centralizer calculation](orthogonal-character-values.md#why-the-connected-labels-survive).
+Frobenius permutes the upstairs conjugators carrying s into the
+torus. Summands on an orbit of length $\ell$ agree by equivariance.
+For the fixed conjugators the phases are unchanged. The Green
+values agree modulo $\ell$ by [Geck's proof of the Hartley–Turull
+congruence, §§1, 5](https://arxiv.org/pdf/1904.04586#page=2)
+in this **connected** centralizer. Its hypothesis holds since the
+order at $Q'$ is congruent to the order at q, using the same type
+and $Q'\equiv q\bmod\ell$. Discard primes dividing base orders
+or the fixed denominators. The same order argument handles the
+denominator in the character formula. This proves the congruence
+and also shows that $\chi'$ is F-invariant.
+
+**The outer sign.** Let $f'$ be the positive extension upstairs.
+Apply Schur averaging to the two outer elements u and $\sigma$,
+
+$$
+ f'(u)f'(\sigma)=
+ \frac{\chi'(1)}{|H(Q')|}
+ \sum_{h\in H(Q')}\chi'(uh\sigma h^{-1}).
+$$
+
+The length-$\ell$ orbits of h again disappear modulo $\ell$.
+The connected congruence on fixed summands gives $f(u)f(\sigma)$.
+The symmetry formula and the type-A averages give
+$f'(\sigma)\equiv f(\sigma)$, since the same rational expressions
+are evaluated at $Q'$ and q. This value is nonzero by DM,
+Corollary 5.2, or the folded prime-to-p index times the source
+degree. Hence we may cancel it outside a finite set of primes.
+This step fixes the sign before inversion.
+
+By the large-field result $f'(u)$ is the displayed type-A sum
+with $F_\tau(w;Q')$ in place of each Green value. Reduction modulo
+$\ell$ replaces $Q'$ by q. Since this holds for infinitely many
+primes, the corresponding equality holds exactly at q. Inverting
+the tensor product of the type-A matrices gives $Q_w=F_\tau(w)$
+on every target, including repeated lengths in the smallest field.
+For example four negative singletons over $\mathbb F_2$ use just
+one primitive orbit of order three. The $\mathrm U_4$ rows $(4)$,
+$(3,1)$ and $(1^4)$ on an anisotropic plane give $1-q,2q,0$
+respectively by averaging $1+q-2q\,\mathrm{fix}$ against the
+trivial, negative standard and sign characters of $S_4$.
 
 ## Inverting the elliptic cuspidal coefficients
 
@@ -1000,13 +1146,7 @@ to the torus span. The evaluator requires a signed coefficient
 determination and a norm certificate or a separate complementary
 trace. It does not infer them from the connected restriction.
 
-On the element side the anisotropic plane proof leaves the
-negative-only partition columns in folded rank four and above
-unresolved in general. At rank four there are five such columns
-and only two independent unweighted moments on this support.
-The weighted first moment adds at most one equation. A bound on
-the remaining quadratic form still needs an integral uniqueness
-argument. More general fixed summands also require further input.
+On the element side general fixed summands still require further input.
 For example on $C_4\perp C_2\perp C_2$ a positive three-cycle
 indicator is outside the five-average span. Ordered by determinant
 $+1,-1$, the pairs $(+3),(-3)$ and $(-2,-1),(+2,-1)$ have equal

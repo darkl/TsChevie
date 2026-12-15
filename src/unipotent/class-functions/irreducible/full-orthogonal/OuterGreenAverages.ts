@@ -75,35 +75,34 @@ function difference(a: ValuePolynomial, b: ValuePolynomial, scale: Rational): Va
   ]);
 }
 
-// C(2r) plus an identity plane. Rational parabolic descent removes
-// positive cycles. The elliptic base follows from column orthogonality
-// for a split plane, and from the norm bound through folded rank three
-// otherwise. See docs/outer-orthogonal-traces.md.
-function planeTrace(
+// Evaluate this fixed primary before averaging over dual Weyl types.
+// See the descent, plane congruence and extension argument in the guide.
+export function cyclicPlaneTrace(
   data: EvenFieldData,
-  cycles: readonly RelativeSignedCycle[],
-): LaurentPolynomial | undefined {
+): ((cycles: readonly RelativeSignedCycle[]) => LaurentPolynomial) | undefined {
   const { fixed } = data.parameter;
-  if (typeof fixed === 'string' || fixed.length !== 2 || !fixed.some((c) => c.kind === 'cyclic')) {
+  if (
+    data.shape !== 'other' ||
+    typeof fixed === 'string' ||
+    fixed.length !== 2 ||
+    !fixed.some((c) => c.kind === 'cyclic')
+  ) {
     return undefined;
   }
   const plane = fixed.find((c) => c.kind === 'paired' && c.length === 1);
   if (!plane) {
     return undefined;
   }
-  const { positive, negative } = statistics(cycles);
-  if (plane.form === 'split') {
-    return q.mul(2 * positive - 1).add(1);
-  }
-  const ellipticRank = cycles.reduce((n, c) => n + c.length * Number(c.sign === -1), 0);
-  if (ellipticRank <= 3) {
+  return (cycles) => {
+    const { positive, negative } = statistics(cycles);
+    if (plane.form === 'split') {
+      return q.mul(2 * positive - 1).add(1);
+    }
     return q.mul(1 - 2 * negative).add(1);
-  }
-  return undefined;
+  };
 }
 
-// Start with certified columns, then eliminate in the five known averages.
-// The latter are functionals on torus values Q_w(u), including 1/z_w.
+// Eliminate in the five known averages, functionals on Q_w(u) including 1/z_w.
 function pivots(data: EvenFieldData, budget: number): Pivot[] {
   const rank = data.fixedRank - 1;
   const traces = fixedLineTraces(data);
@@ -117,10 +116,6 @@ function pivots(data: EvenFieldData, budget: number): Pivot[] {
     }
     const key = cycleKey(cycles);
     const { positive, negative, determinant } = statistics(cycles);
-    const trace = planeTrace(data, cycles);
-    if (trace) {
-      basis.push({ key, weights: new Map([[key, new Rational(1)]]), trace });
-    }
     const vector = [1, determinant, 2 * positive, 2 * negative, 2 * positive * determinant];
     rows.forEach((r, i) => r.set(key, weight.mul(vector[i])));
   }
