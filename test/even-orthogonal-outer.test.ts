@@ -264,9 +264,9 @@ it('retains the dual orbit conditions for an induced row without fixed dual spac
 it('rejects unproved folded rows and incompatible outer labels before evaluating', () => {
   const G = vector(3, 'split');
   const c = { characteristic: 2, factors: [], residual: { rank: 3, characterIndex: 2 } } as const;
-  expect(() => outer(G, { ...c, residual: { rank: 3, characterIndex: 1 } }, reflection, 1)).toThrow(
-    /Steinberg/,
-  );
+  expect(() =>
+    outer(vector(4, 'split'), { ...c, residual: { rank: 4, characterIndex: 13 } }, reflection, 1),
+  ).toThrow(/Steinberg/);
   expect(() => outer(G, c, odd, 1)).toThrow(/characteristic/);
   expect(() => outer(G, { factors: [], residual: core(3, 'split') }, odd, 1)).toThrow(/rank/);
   expect(() =>
@@ -506,4 +506,126 @@ it('identifies the two shorthands for a single fixed plane in a mixed class', ()
       expect(f.terms[0].coefficient.equals(characterIndex === 2 ? a.q.add(1) : a.q)).toBe(true);
     }
   }
+});
+
+// The signed singleton with Steinberg residual counts fixed singular lines
+// whose perpendicular quotient carries a symmetry. On a cyclic four-block
+// plus identity planes, only the bottom of the four-chain contributes.
+it('counts the quotient symmetries in both Witt forms in every tested rank', () => {
+  for (const n of [3, 4, 6])
+    for (const form of forms) {
+      const plane = { kind: 'paired', length: 1, form: 'split' } as const;
+      const p = {
+        ...reflection,
+        fixed: [
+          { kind: 'cyclic' as const, length: 4, form },
+          ...Array.from({ length: n - 2 }, () => plane),
+        ],
+      };
+      const row = {
+        characteristic: 2,
+        factors: [{ degree: 1, sign: 1, partition: [1], character: 'chi' }],
+        residual: core(n - 1, form, true),
+      } as const;
+      const f = outer(vector(n, form), row, p, 1);
+      expect(f.terms.map((t) => t.theta.argument)).toEqual([[one.expression]]);
+      expect(f.terms[0].coefficient.equals(a.q.pow((n - 2) ** 2))).toBe(true);
+    }
+});
+
+it('recovers the two-cycle Green traces from flags and incidence in folded rank two', () => {
+  for (const form of forms) {
+    const G = vector(3, form);
+    const v = { kind: 'cyclic', length: 2, form: 'split' } as const;
+    const triple = { ...reflection, fixed: [{ ...v, form }, v, v] };
+    const dual = {
+      characteristic: 2,
+      factors: [],
+      residual: { rank: 3, characterIndex: 1, form },
+    } as const;
+    // q+1 possible quotient symmetries each have trace q. Remove q
+    // from the self-dual 22 constituent and zero from Steinberg.
+    expect(outer(G, dual, triple, 1).terms[0].coefficient.equals(a.q.pow(2))).toBe(true);
+    expect(outer(G, dual, reflection, 1).terms[0].coefficient.equals(a.q.pow(2))).toBe(true);
+    for (const sign of [1, -1] as const) {
+      const row = {
+        characteristic: 2,
+        factors: [{ degree: 2, sign, partition: [1], character: 'chi' }],
+        residual: {
+          rank: 1,
+          characterIndex: 0,
+          form: (form === 'split') === (sign === 1) ? 'split' : 'nonsplit',
+        },
+      } as const;
+      // Split induction has sign −, anisotropic induction sign +.
+      // On three swaps Q_(+2)=1+q² and Q_(−2)=1−q².
+      expect(outer(G, row, triple, 1).terms[0].coefficient.equals(a.q.pow(2).neg().sub(sign))).toBe(
+        true,
+      );
+      for (const plane of forms) {
+        const p: a.EvenFieldOrthogonalOuterClass = {
+          ...reflection,
+          fixed: [
+            { kind: 'cyclic', length: 4, form: plane === form ? 'split' : 'nonsplit' },
+            { kind: 'paired', length: 1, form: plane },
+          ],
+        };
+        expect(outer(G, dual, p, 1).terms).toEqual([]);
+        const expected = a.q
+          .mul(plane === 'split' ? 1 : -1)
+          .sub(1)
+          .mul(sign);
+        expect(outer(G, row, p, 1).terms[0].coefficient.equals(expected)).toBe(true);
+      }
+    }
+  }
+});
+
+it('localizes the twisted line coefficients with a free GL factor and both reciprocal arguments', () => {
+  const row = {
+    characteristic: 2,
+    factors: [{ degree: 1, sign: 1, partition: [1], character: 'xi' }],
+    residual: { rank: 3, characterIndex: 2 },
+  } as const;
+  const G = vector(4, 'split');
+  // At a symmetry the extensions have positive trace. Rational
+  // parabolic induction multiplies by the mirror's line count.
+  expect(
+    outer(G, row, reflection, 1).terms[0].coefficient.equals(
+      a.q
+        .pow(3)
+        .add(a.q)
+        .mul(a.q.pow(6).sub(1).divExact(a.q.sub(1))),
+    ),
+  ).toBe(true);
+  const p: a.EvenFieldOrthogonalOuterClass = {
+    ...reflection,
+    fixed: [
+      { kind: 'cyclic', length: 4, form: 'split' },
+      { kind: 'paired', length: 1, form: 'split' },
+    ],
+    cycles: [{ length: 1, sign: 1, element: x, multiplicity: 1 }],
+  };
+  const f = outer(G, row, p, 1);
+  // The two eigenlines have the same 22 trace q on the quotient.
+  for (const value of [x.expression, { kind: 'power', value: x.expression, exponent: -1 }]) {
+    const t = f.terms.find((t) => JSON.stringify(t.theta.argument) === JSON.stringify([value]));
+    expect(t?.coefficient.equals(a.q)).toBe(true);
+  }
+});
+
+it('keeps the guard for an undetermined individual twisted Green function', () => {
+  const p: a.EvenFieldOrthogonalOuterClass = {
+    ...reflection,
+    fixed: [
+      { kind: 'cyclic', length: 6, form: 'split' },
+      { kind: 'paired', length: 1, form: 'split' },
+    ],
+  };
+  const row = {
+    characteristic: 2,
+    factors: [{ degree: 3, sign: 1, partition: [1], character: 'xi' }],
+    residual: { rank: 1, characterIndex: 0 },
+  } as const;
+  expect(() => outer(vector(4, 'split'), row, p, 1)).toThrow(/Green/);
 });

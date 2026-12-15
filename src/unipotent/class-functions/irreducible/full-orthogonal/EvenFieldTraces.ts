@@ -1,4 +1,5 @@
 import { Rational } from '../../../../algebra/Rational.js';
+import { OuterGreenAverages, twistedWeight } from './OuterGreenAverages.js';
 import { lineRow, outerLineTerms } from './SingularLines.js';
 import { ONE, q } from '../../../../algebra/LaurentPolynomial.js';
 import { unipotentCharacters } from '../../../UnipotentCharacters.js';
@@ -39,7 +40,7 @@ function foldedBlock(data: EvenFieldData): SignedMatchingBlock {
   };
 }
 
-/** Twisted uniform projection with trivial or Steinberg fixed dual label. */
+/** Ordered twisted averages with a certified unipotent core. */
 export function evenOuterTerms(
   domain: OrthogonalCharacterDomain,
   character: OrthogonalJordanCharacter,
@@ -60,17 +61,20 @@ export function evenOuterTerms(
   if (data.shape === 'regular' && data.parameter.cycles.length === 0 && !degree.equals(1)) {
     return Object.freeze([]);
   }
+  const line = lineRow(residual);
+  const dual = lineRow(residual, true);
   if (!steinberg && !degree.equals(1)) {
-    const line = lineRow(residual);
     if (line && factors.length === 0) {
       return outerLineTerms(data, extension, budget, line);
     }
-    throw new RangeError(
-      'Characteristic-two outer traces require a trivial or Steinberg fixed dual label',
-    );
+    if (!line && !dual) {
+      throw new RangeError(
+        'The fixed dual label needs a twisted expansion beyond the trivial, Steinberg and line families',
+      );
+    }
   }
   if (data.shape === 'other') {
-    if (factors.length === 0) {
+    if (factors.length === 0 && !dual) {
       const terms = new OrthogonalCharacterTerms();
       if (!steinberg) {
         terms.add([], ONE, new Rational(extension));
@@ -78,7 +82,7 @@ export function evenOuterTerms(
       return terms.finish();
     }
     if (
-      !steinberg &&
+      degree.equals(1) &&
       factors.length === 1 &&
       factors[0].degree === 1 &&
       factors[0].partition[0] === 1 &&
@@ -86,9 +90,14 @@ export function evenOuterTerms(
     ) {
       return outerLineTerms(data, extension, budget, factors[0].sign);
     }
-    throw new RangeError('The twisted Green trace on these fixed summands is not implemented');
   }
   const blocks = [...data.linear, foldedBlock(data)];
+  // For other fixed primaries the matcher supplies only the type-A
+  // coefficients. Resolve the remaining linear form after all allocations.
+  let averages: OuterGreenAverages | undefined;
+  if (data.shape === 'other') {
+    averages = new OuterGreenAverages(data, budget);
+  }
   // The ambient and residual ranks on the outer component are n−1
   // and r−1 in both forms. Their shifts cancel in the induction sign.
   const sign = orthogonalInductionSign({ ...domain, form: 'split' }, factors, {
@@ -107,25 +116,32 @@ export function evenOuterTerms(
     if (++columns * free.length > budget) {
       throw new RangeError('Folded torus expansion exceeds maximumTerms');
     }
-    let determinant = 1;
-    if (steinberg) {
-      determinant = (-1) ** (rank - 1 - core.cycles.filter((c) => c.sign === 1).length);
+    const trace = twistedWeight(
+      core.cycles,
+      line || dual || 'trivial',
+      steinberg || (dual !== undefined && line === undefined),
+    );
+    if (trace === 0) {
+      continue;
     }
     for (const extra of free) {
       const cycles = [...core.cycles, ...extra.cycles];
       const target = cycles.map((c) => ({ ...c, indices: [], oddFrame: false }));
-      const weight = core.weight.mul(extra.coefficient).mul(extension * sign * determinant);
+      const weight = core.weight.mul(extra.coefficient).mul(extension * sign * trace);
       for (const { point, coefficient } of signedBlockMatches(blocks, target, budget)) {
         if (++terms > budget) {
           throw new RangeError('Outer orthogonal expression exceeds maximumTerms');
         }
-        sums.add(
-          orthogonalCharacterArguments(factors, cycles, point, data.elements),
-          coefficient,
-          weight,
-        );
+        const argument = orthogonalCharacterArguments(factors, cycles, point, data.elements);
+        if (averages) {
+          const fixed = cycles.filter((_, i) => point[i].expression.kind === 'constant');
+          averages.add(argument, fixed, coefficient, weight);
+        } else {
+          sums.add(argument, coefficient, weight);
+        }
       }
     }
   }
+  averages?.collect(sums);
   return sums.finish();
 }

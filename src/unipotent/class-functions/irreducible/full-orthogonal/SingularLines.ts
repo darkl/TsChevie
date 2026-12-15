@@ -1,4 +1,4 @@
-import { q, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
+import { q, ZERO, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import { OrthogonalCharacterTerms } from '../orthogonal/OrthogonalCharacterTerms.js';
 import { expressionPower } from '../../symbolic/SymbolicElementArithmetic.js';
@@ -9,22 +9,48 @@ import type {
 import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
 import type { EvenFieldData } from './OuterTypes.js';
 import { markedSymbol } from '../orthogonal/OrthogonalPairedExpansion.js';
+import type { SymbolRows } from '../../../classical/characters/ClassicalSymbols.js';
 
 export type LineRow = 'reflection' | 'standard';
 
+function dualSymbol(rows: SymbolRows): SymbolRows {
+  const top = Math.max(...rows.flat());
+  const reverse = (row: readonly number[]) =>
+    Array.from({ length: top + 1 }, (_, i) => i).filter((i) => !row.includes(top - i));
+  return [reverse(rows[1]), reverse(rows[0])];
+}
+
 // The two nonconstant constituents of the singular-line permutation module.
 // In D4 two further rows of the same degree have fork labels.
-export function lineRow(core: OrthogonalCharacterCore): LineRow | undefined {
+export function lineRow(core: OrthogonalCharacterCore, dual: boolean = false): LineRow | undefined {
   const n = core.rank;
-  if (n < 3) return undefined;
-  const [a, b] = markedSymbol(core).rows;
-  const nonsplit = core.form === 'nonsplit';
+  if (n < 3) {
+    return undefined;
+  }
+  const rows = markedSymbol(core).rows;
+  let [a, b] = rows;
+  if (dual) {
+    [a, b] = dualSymbol(rows);
+  }
+  if (a.length === b.length && a.at(-1)! < b.at(-1)!) {
+    [a, b] = [b, a];
+  }
+
   const same = (row: readonly number[], expected: readonly number[]) =>
     row.length === expected.length && row.every((v, i) => v === expected[i]);
-  if (same(a, nonsplit ? [1, n - 1] : [n - 1]) && same(b, nonsplit ? [] : [1])) {
+  if (core.form === 'nonsplit') {
+    if (same(a, [1, n - 1]) && b.length === 0) {
+      return 'standard';
+    }
+    if (same(a, [0, 1, n]) && same(b, [1])) {
+      return 'reflection';
+    }
+    return undefined;
+  }
+  if (same(a, [n - 1]) && same(b, [1])) {
     return 'standard';
   }
-  if (same(a, nonsplit ? [0, 1, n] : [1, n]) && same(b, nonsplit ? [1] : [0, 1])) {
+  if (same(a, [1, n]) && same(b, [0, 1])) {
     return 'reflection';
   }
   return undefined;
@@ -32,7 +58,11 @@ export function lineRow(core: OrthogonalCharacterCore): LineRow | undefined {
 
 // See docs/outer-orthogonal-traces.md. The polar radical of the kernel
 // has nonzero quadratic form exactly when there is a cyclic two-block.
-function fixedTrace(data: EvenFieldData, sign: 1 | -1): LaurentPolynomial {
+export function fixedLineTraces(data: EvenFieldData): {
+  readonly positive: LaurentPolynomial;
+  readonly negative: LaurentPolynomial;
+  readonly steinberg: LaurentPolynomial;
+} {
   const { fixed } = data.parameter;
   let dim = 0,
     planes = 0,
@@ -42,7 +72,9 @@ function fixedTrace(data: EvenFieldData, sign: 1 | -1): LaurentPolynomial {
     mark = 0;
   } else if (fixed === 'regular') {
     dim = 1;
-    if (data.fixedRank === 1) mark = 0;
+    if (data.fixedRank === 1) {
+      mark = 0;
+    }
   } else {
     for (const b of fixed) {
       dim += 1 + Number(b.kind === 'paired');
@@ -54,11 +86,30 @@ function fixedTrace(data: EvenFieldData, sign: 1 | -1): LaurentPolynomial {
       }
     }
   }
-  return q
-    .pow(dim - 1)
-    .sub(1)
-    .divExact(q.mul(sign).sub(1))
-    .add(q.pow(dim - planes - 1).mul(mark));
+  const count = (sign: 1 | -1) =>
+    q
+      .pow(dim - 1)
+      .sub(1)
+      .divExact(q.mul(sign).sub(1))
+      .add(q.pow(dim - planes - 1).mul(mark));
+  // On the perpendicular quotient of a singular fixed line, rank(u-1)
+  // drops by two exactly on lines in im(u-1). The polar radical has
+  // dimension dim - 2*planes, with one further equation for a cyclic 2.
+  const rank = 2 * data.fixedRank - dim;
+  let lines = ZERO;
+  if (rank === 3) {
+    lines = q
+      .pow(dim - 2 * planes - Number(mark === 0))
+      .sub(1)
+      .divExact(q.sub(1));
+  } else if (rank === 1) {
+    lines = count(1);
+  }
+  return {
+    positive: count(1),
+    negative: count(-1),
+    steinberg: lines.mul(q.pow((data.fixedRank - 2) ** 2)),
+  };
 }
 
 // Raw twisted induction from one signed singleton with trivial residual.
@@ -71,10 +122,16 @@ function lineAverage(
   extension: 1 | -1 = 1,
 ): LaurentPolynomial {
   const weight = new Rational(sign * extension);
-  let value = fixedTrace(data, sign);
+  const traces = fixedLineTraces(data);
+  let value = traces.positive;
+  if (sign === -1) {
+    value = traces.negative;
+  }
   terms?.add([symbolicConstant(1).expression], value, weight);
   for (const c of data.parameter.cycles) {
-    if (c.sign !== sign || c.length !== 1) continue;
+    if (c.sign !== sign || c.length !== 1) {
+      continue;
+    }
     const t = q.mul(sign);
     const lines = t
       .pow(c.unipotentPartition?.length ?? c.multiplicity)
@@ -102,7 +159,10 @@ export function outerLineTerms(
     const standard = selection === 'standard';
     const plus = lineAverage(data, 1);
     const minus = lineAverage(data, -1);
-    const numerator = standard ? plus.add(minus).sub(2) : plus.sub(minus);
+    let numerator = plus.sub(minus);
+    if (standard) {
+      numerator = plus.add(minus).sub(2);
+    }
     terms.add([], numerator, new Rational(extension, 2));
   }
   const result = terms.finish();
