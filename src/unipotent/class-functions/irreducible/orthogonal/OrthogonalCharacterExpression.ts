@@ -13,6 +13,8 @@ import {
   evenCharacterArguments,
   evenCharacterExpansions,
 } from '../even-symplectic/EvenCharacterExpansion.js';
+import { orthogonalTraceMatches } from './OrthogonalTraceMatches.js';
+import type { SignedCycleMatch } from '../../symbolic/signed-cycles/SignedCycleData.js';
 import { orthogonalCoreExpansion } from './OrthogonalCoreExpansion.js';
 import { characterExponents } from '../even-symplectic/EvenCharacterSpecialization.js';
 import { oddOrthogonalExpressionData } from '../../symbolic/orthogonal/OddOrthogonalCycles.js';
@@ -97,6 +99,7 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
     }
     const expansions = core.flatMap((c) =>
       free.map((f) => ({
+        height: c.height ?? 0,
         coefficient: c.coefficient.mul(f.coefficient),
         cycles: [...c.cycles, ...f.cycles],
         reverseOrthogonalFrame: c.reverseOrthogonalFrame === true,
@@ -122,30 +125,43 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
           orientation = 'even';
         }
       }
-      const word = orthogonalCharacterWord(domain, expansion.cycles, orientation);
-      const current = valueData(input, parameter, word, budget);
-      data ??= current;
-      for (const term of current.terms) {
+      let matches: readonly SignedCycleMatch[];
+      if (expansion.height === 0) {
+        const word = orthogonalCharacterWord(domain, expansion.cycles, orientation);
+        const current = valueData(input, parameter, word, budget);
+        data ??= current;
+        matches = current.terms.map((term) => ({
+          coefficient: term.coefficient,
+          point: term.theta.argument.map((argument, i) => {
+            const cycle = expansion.cycles[i];
+            const degree = cycle.length * (1 + Number(cycle.sign === -1));
+            const element = elementRecord(argument, degree, current.elements);
+            // Transport the character together with the torus in the other embedding.
+            return orientation === 'odd' && i === 0 ? elementPower(element, -1) : element;
+          }),
+        }));
+      } else {
+        if (data === undefined) throw new Error('An SO row needs a nonempty uniform projection');
+        matches = orthogonalTraceMatches(
+          domain,
+          data.parameter,
+          expansion.height,
+          expansion.cycles,
+          budget,
+        );
+      }
+      const elements = data.elements;
+      for (const term of matches) {
         if (++count > budget) {
           throw new RangeError('Ordinary orthogonal expression exceeds maximumTerms');
         }
-        const point = term.theta.argument.map((argument, i) => {
-          const cycle = expansion.cycles[i];
-          const degree = cycle.length * (1 + Number(cycle.sign === -1));
-          const element = elementRecord(argument, degree, current.elements);
-          // Transport the character as well as its torus when changing the SO embedding.
-          if (orientation === 'odd' && i === 0) {
-            return elementPower(element, -1);
-          }
-          return element;
-        });
         const argument = evenCharacterArguments(
           normalized.factors,
           expansion.cycles,
-          point,
+          term.point,
           unit,
           false,
-        ).map((v) => orthogonalDeterminantArgument(v, current.elements));
+        ).map((v) => orthogonalDeterminantArgument(v, elements));
         const key = argument.map(expressionKey).join('|');
         const coefficient = new RationalLaurentPolynomial(
           term.coefficient.mul(expansion.coefficient.numerator * BigInt(sign)),
@@ -165,7 +181,7 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
       }
     }
     if (data === undefined) {
-      throw new Error('A type-A unipotent row has no torus expansion');
+      throw new Error('An SO row needs a nonempty uniform projection');
     }
     this.group = domain.group;
     if (domain.coset !== undefined) {

@@ -57,28 +57,52 @@ it('uses certified uniform orthogonal cores on rational mixed classes', () => {
   }
 });
 
-it('exposes the nonuniform SO5 core obstruction instead of using its torus projection as a value', () => {
+// The primitive exterior square identifies the norm of the one-chain with bd.
+// Deshpande's sign projection gives (q kappa(bd)-1)/2 independently of
+// the SO Green calculation. See docs/orthogonal-character-values.md.
+it('orders the two split SO5 regular negative labels even though every torus agrees', () => {
   const G = a.rootdatum('so', 5);
   const cusp = a.unipotentCharacters(G).characters.findIndex((c) => c.name === 'B2');
   const classes = a.oddOrthogonalClassTypes(G, { scope: 'all' });
+  const projective = a.projectiveSymplecticClassTypes(a.rootdatum('psp', 4), { scope: 'all' });
   const parameters: a.OddOrthogonalJordanParameter[] = [];
-  for (const label of ['2,2(11)', '2,2(2)']) {
+  for (const [label, d, sign] of [
+    ['2,2(11)', '2(11)', 1],
+    ['2,2(2)', '2(2)', -1],
+  ] as const) {
     const p = classes.classInfo({
       primary: [],
       plusOne: { rank: 0 },
       minusOne: { rank: 2, form: 'split', unipotentLabel: label },
     }).parameter;
     parameters.push(p);
-    expect(() =>
-      a.orthogonalCharacterExpression(
-        G,
-        {
-          factors: [],
-          residual: { rank: 2, characterIndex: cusp },
-        },
-        p,
-      ),
-    ).toThrow(/nonuniform.*mixed traces/i);
+    const expected = new a.RationalLaurentPolynomial(a.q.mul(sign).sub(1), 2);
+    const lift = projective.classInfo({
+      primary: [],
+      selfDual: [
+        { root: 'plus', rank: 1, unipotentLabel: '2(11)' },
+        { root: 'minus', rank: 1, unipotentLabel: d },
+      ],
+      multiplierSquareClass: 'square',
+      scalarOrder: 2,
+    });
+    const image = a.unipotentCharacterValues(projective.group, lift.parameter);
+    expect(image.scalar[image.characters.findIndex((c) => c.name === 'B2')]).toEqual(expected);
+    const f = a.orthogonalCharacterExpression(
+      G,
+      {
+        factors: [],
+        residual: { rank: 2, characterIndex: cusp },
+      },
+      p,
+    );
+    expect(f.terms).toEqual([{ coefficient: expected, theta: { kind: 'theta', argument: [] } }]);
+    expect(f.parameter).toEqual(p);
+    expect(
+      f
+        .specialize({ fieldSize: 3, eigenvalues: {}, character: [] })
+        .value.equals(sign === 1 ? 1 : -2),
+    ).toBe(true);
   }
   expect(parameters[0]).not.toEqual(parameters[1]);
   for (const torus of a.twistings(G, [])) {
@@ -169,5 +193,71 @@ it('recovers the exact unipotent input tables, including the two D4 degenerate r
       accepted += Number(supported);
     }
     expect(accepted).toBeGreaterThan(2);
+  }
+});
+
+it('transports the nonsplit origin through the two Frobenius-exchanged symplectic planes', () => {
+  const G = a.rootdatum('so', 5);
+  const classes = a.oddOrthogonalClassTypes(G, { scope: 'all' });
+  const projective = a.projectiveSymplecticClassTypes(a.rootdatum('psp', 4), { scope: 'all' });
+  const cusp = a.unipotentCharacters(G).characters.findIndex((c) => c.name === 'B2');
+  for (const [label, b, sign] of [
+    ['2,2(11)', '2(2)', -1],
+    ['2,2(2)', '2(11)', 1],
+  ] as const) {
+    const p = classes.classInfo({
+      primary: [],
+      plusOne: { rank: 0 },
+      minusOne: { rank: 2, form: 'nonsplit', unipotentLabel: label },
+    }).parameter;
+    const exchanged = projective.classInfo({
+      primary: [],
+      selfDual: [{ root: 'exchanged', rank: 1, unipotentLabel: b }],
+      multiplierSquareClass: 'nonsquare',
+      scalarOrder: 2,
+    });
+    const image = a.unipotentCharacterValues(projective.group, exchanged.parameter);
+    const expected = new a.RationalLaurentPolynomial(a.q.mul(sign).add(1), 2);
+    expect(image.scalar[image.characters.findIndex((c) => c.name === 'B2')]).toEqual(expected);
+    const f = a.orthogonalCharacterExpression(
+      G,
+      { factors: [], residual: { rank: 2, characterIndex: cusp } },
+      p,
+    );
+    expect(f.terms).toEqual([{ coefficient: expected, theta: { kind: 'theta', argument: [] } }]);
+  }
+});
+
+// Rational line parabolic. The two nonfixed eigenlines leave the SO5
+// quotient above. A stable line in the negative block leaves no SO4
+// negative eigenspace in the quotient, so it cannot see this label change.
+it('transports a nonuniform core through a line Levi with two formal determinant arguments', () => {
+  const G = a.rootdatum('so', 7);
+  const cusp = a
+    .unipotentCharacters(a.rootdatum('so', 5))
+    .characters.findIndex((c) => c.name === 'B2');
+  const x = a.symbolicElement('x', { fieldDegree: 1 });
+  const rows = ['2,2(11)', '2,2(2)'].map((unipotentLabel) =>
+    a.orthogonalCharacterExpression(
+      G,
+      {
+        factors: [{ degree: 1, sign: 1, partition: [1], character: 'eta' }],
+        residual: { rank: 2, characterIndex: cusp },
+      },
+      {
+        kind: 'odd-orthogonal',
+        stratum: 'semisimple-cycles',
+        cycles: [{ length: 1, sign: 1, multiplicity: 1, element: x }],
+        plusOne: { rank: 0 },
+        minusOne: { rank: 2, form: 'split', unipotentLabel },
+      },
+    ),
+  );
+  const args = [x.expression, { kind: 'power', value: x.expression, exponent: -1 }];
+  for (const [i, f] of rows.entries()) {
+    const coefficient = new a.RationalLaurentPolynomial(a.q.mul(1 - 2 * i).sub(1), 2);
+    for (const arg of args)
+      expect(f.terms).toContainEqual({ theta: { kind: 'theta', argument: [arg] }, coefficient });
+    expect(f.terms).toHaveLength(2);
   }
 });

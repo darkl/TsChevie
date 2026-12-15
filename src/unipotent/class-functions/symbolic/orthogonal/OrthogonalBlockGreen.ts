@@ -48,6 +48,47 @@ function identityGreen(
   return result;
 }
 
+/** A shifted Green row on the connected vector labels, in the specified Springer series. */
+export function orthogonalGreenRow(
+  block: OrthogonalBlockChoice,
+  cycles: readonly RelativeSignedCycle[],
+  defect: number,
+): (column: number) => LaurentPolynomial {
+  if (block.family === undefined) {
+    throw new Error('Expected a rooted orthogonal factor');
+  }
+  const family = block.family();
+  const parts = (sign: 1 | -1) =>
+    cycles
+      .filter((c) => c.sign === sign)
+      .map((c) => c.length)
+      .sort((a, b) => b - a);
+  const key = JSON.stringify([parts(1), parts(-1)]);
+  const index = family.springer.series.findIndex((s) => s.defect === defect);
+  if (index < 0) throw new Error('Missing orthogonal Springer defect');
+  const series = family.series[index];
+  let row = series.rowBipartitions.findIndex((pair, i) => {
+    if (JSON.stringify(pair) !== key) {
+      return false;
+    }
+    // In the D fork a pure permutation meets the second-end parabolic.
+    return series.rowDegeneracies?.[i] !== 0;
+  });
+  if (series.rowDegeneracies?.[row] === 1 && block.orbit.rank === 2) {
+    // D2 uses the native product order on A1 x A1, just as for SO4
+    // class lookup. Its swap row is specified by the same axis map.
+    row = so4PositiveSwapRow;
+  }
+  if (row < 0) {
+    throw new Error('The prescribed orthogonal torus has no Green row in this series');
+  }
+  const offset = family.series
+    .slice(0, index)
+    .reduce((sum, s) => sum + s.rowBipartitions.length, 0);
+  const values = classicalValueData(family).green[offset + row];
+  return (index: number) => integralLeviPolynomialPower(values[index].toRationalPolynomial(), 1);
+}
+
 /**
  * Use the pure permutation representative when a positive all-even
  * partition splits. The caller accounts for the diagonal change of
@@ -65,35 +106,7 @@ function greenTransports(
     }
     return direct;
   }
-  if (block.family === undefined) {
-    throw new Error('Expected a rooted orthogonal factor');
-  }
-  const family = block.family();
-  const parts = (sign: 1 | -1) =>
-    cycles
-      .filter((c) => c.sign === sign)
-      .map((c) => c.length)
-      .sort((a, b) => b - a);
-  const key = JSON.stringify([parts(1), parts(-1)]);
-  const principal = family.series[0];
-  let row = principal.rowBipartitions.findIndex((pair, i) => {
-    if (JSON.stringify(pair) !== key) {
-      return false;
-    }
-    // In the D fork a pure permutation meets the second-end parabolic.
-    return principal.rowDegeneracies?.[i] !== 0;
-  });
-  if (principal.rowDegeneracies?.[row] === 1 && block.orbit.rank === 2) {
-    // D2 uses the native product order on A1 x A1, just as for SO4
-    // class lookup. Its swap row is specified by the same axis map.
-    row = so4PositiveSwapRow;
-  }
-  if (row < 0) {
-    throw new Error('The prescribed orthogonal torus has no ordinary Green row');
-  }
-  const values = classicalValueData(family).green[row];
-  const value = (index: number) =>
-    integralLeviPolynomialPower(values[index].toRationalPolynomial(), 1);
+  const value = orthogonalGreenRow(block, cycles, Number(!even));
   const direct = value(block.greenColumns[0]);
   if (!even) {
     return direct;

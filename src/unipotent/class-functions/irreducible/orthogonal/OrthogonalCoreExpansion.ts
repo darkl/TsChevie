@@ -13,18 +13,24 @@ import { orthogonalCharacterWord } from './OrthogonalCharacterTori.js';
 import type { OrthogonalJordanCharacter } from './OrthogonalCharacterTypes.js';
 import type { EvenCharacterExpansion } from '../even-symplectic/EvenCharacterExpansion.js';
 
-const cache = new Map<string, readonly EvenCharacterExpansion[]>();
+import { symbolFourier, signedTerms } from '../ClassicalSymbolExpansion.js';
+
+/** Nonzero height reserves two cuspidal supports before matching the remaining cycles. */
+export interface OrthogonalExpansion extends EvenCharacterExpansion {
+  readonly height?: number;
+}
+
+const cache = new Map<string, readonly OrthogonalExpansion[]>();
 
 /**
- * Exact torus projection of one residual SO row. A norm of one certifies
- * equality to the actual irreducible. Lower norms require additional mixed
- * traces, which cannot be reconstructed from these torus coefficients.
+ * Expand one residual row. The torus projection includes both D orientations.
+ * A norm deficit must be filled exactly by the other Fourier columns.
  */
 export function orthogonalCoreExpansion(
   domain: OrthogonalCharacterDomain,
   character: OrthogonalJordanCharacter,
   budget: number,
-): readonly EvenCharacterExpansion[] {
+): readonly OrthogonalExpansion[] {
   const core = character.residual;
   if (core === undefined) {
     return Object.freeze([{ coefficient: new Rational(1), cycles: [] }]);
@@ -68,7 +74,7 @@ export function orthogonalCoreExpansion(
   if (classes.length > budget) {
     throw new RangeError('Orthogonal core expansion exceeds maximumTerms');
   }
-  const result: EvenCharacterExpansion[] = [];
+  const result: OrthogonalExpansion[] = [];
   let norm = new Rational(0);
   for (const c of classes) {
     const cycles = c.partitions.flatMap((parts, i) =>
@@ -102,6 +108,19 @@ export function orthogonalCoreExpansion(
   }
   if (norm.numerator > norm.denominator || norm.numerator < 0n) {
     throw new Error('Orthogonal torus projection has an invalid exact norm');
+  }
+  if (!norm.equals(1) && !domain.even && record.parameter.kind === 'symbol') {
+    for (const { h, pair, weight } of symbolFourier(record.parameter.symbol.rows, false, budget)) {
+      if (h === 0) continue;
+      norm = norm.add(weight.mul(weight));
+      // The coordinate sign in §3.8 is combined with the local Witt
+      // signs in orthogonalTraceMatches, after adding the free cycles.
+      for (const term of signedTerms(pair, 0, -1)) {
+        if (result.length >= budget)
+          throw new RangeError('Orthogonal core expansion exceeds maximumTerms');
+        result.push({ height: h, cycles: term.cycles, coefficient: weight.mul(term.weight) });
+      }
+    }
   }
   if (!norm.equals(1)) {
     throw new RangeError(
