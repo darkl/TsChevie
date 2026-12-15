@@ -282,17 +282,14 @@ The residual Witt form must match its dual embedding. An orientation
 marks the two even-SO embeddings. Negative dual eigenspaces,
 spinor twists and odd-characteristic constituent selectors are invalid.
 
-The implemented mixed route applies when the residual row has no
-nonuniform Fourier column. Such a row equals its exact torus expansion.
-GL/U unipotents are uniform as well, so transitivity of Lusztig
-induction reduces its actual values to the Green sums just described,
-with the sign ε_G ε_L and the transported determinant characters.
-This uses the ordinary torus expansion from the existing
-[Lusztig-induction API](harish-chandra.md#rational-levis-and-lusztig-induction), rather
-than identifying a nonuniform row from its uniform projection.
-On pure-unipotent classes, every row of the unipotent series is
-read directly from the existing full value table, including both
-connected orientations. Provider rank/domain guards still apply.
+The evaluator combines the oriented torus projection with
+[nonuniform localization](#nonuniform-localization-at-every-even-q)
+by signed restriction on actual symbols. Its inputs are the GL/U
+Green rows and the rational unipotent column on the fixed space.
+The construction works at every even q. The existing full-table
+limit for a nonsplit fixed factor is rank eight whenever that
+column is needed. On pure unipotent classes the unipotent series
+uses the native full value table directly.
 
 ```ts
 import { rootdatum, evenOrthogonalClassTypes, orthogonalCharacterExpression } from 'tschevie';
@@ -340,48 +337,323 @@ group orders. Both SO₈ unipotent bases are checked against every
 existing actual unipotent row. The packed-browser test exercises
 class selection, separate SO orientations and the ordinary formula.
 
-### Remaining nonuniform comparison
+### Nonuniform localization at every even q
 
-Mixed rows with a nonzero nonuniform Fourier column throw an explicit
-error. Extending them requires an independently normalized comparison,
-in characteristic two, between each preferred family almost character
-and the localized cuspidal character-sheaf trace on the connected SO
-factor. In notation where X_ι is the normalized local trace, the
-needed identity is
+Write $D_r^\delta$ for the connected vector group of rank $r$ and
+Witt sign $\delta$. In this section $q=2^a$, $a\geq1$. We give a
+reduction to **actual local unipotent values**. It applies to both Witt
+forms and does not require a new comparison between character sheaves
+on different ranks.
+
+**Inputs.** The same eigenspace argument as on the element side
+applies to the vector dual. In characteristic two the only self-reciprocal
+eigenvalue is 1. Centralizing the torus which scales each chosen
+nonfixed eigenspace against its dual gives the full connected dual
+centralizer. Thus it is a rational Levi. Use the signed Lusztig
+induction theorem of Digne–Michel (1991), Theorem 13.25, as in the
+[general reduction](#reduction-and-proof). Expand every GL/U row in
+the rational torus basis, keeping its determinant character. It remains
+to evaluate
 
 $$
- A^G_\rho(su)=
- \sum_{\iota,\boldsymbol\nu}
- c_{\rho,\iota,\boldsymbol\nu}(F)\,
- X^{\mathrm{SO}(V_1),F}_\iota(u_1)
- \prod_\Gamma Q^{H_\Gamma}_{\nu_\Gamma}(u_\Gamma).
+ R_{T\times M}^{G}(\theta\boxtimes v)(su),
+ \qquad M=D_r^\xi .
 $$
 
-Here c must include the extension of Frobenius on the relative Weyl
-representation and the comparison scalar between A and the chosen
-character-sheaf Frobenius structure. Knowing the unipotent Green
-coefficients or the torus projection alone does not verify that
-scalar, especially on the graph-twisted local SO factor. This round
-does not assert the identity with an inferred sign.
+Here $T$ is the product of the selected signed cycles and $v$ is the
+nonuniform part of the chosen unipotent row in $M$. The original
+induction sign $\epsilon_G\epsilon_L$ and the GL/U expansion coefficients
+multiply the answer once. The torus projection of the row is already
+evaluated by the oriented torus formula above.
 
-A first distinguishing supplied class in split SO₁₀ has a degree-one
-negative primary of partition [1] and a nonsplit SO₈ fixed block
-with label `62(11)` or `62(2)`. The natural fixed partition is
-(6,2), but the component marks differ. At q=2 these have order 24
-and centralizer order 96. The two ordinary-table columns 74,75 of
-O₁₀⁺(2) give [2,−2] in degree 868 and [−2,2] in degree 13888,
-the D₄ Harish–Chandra series. The fixture deliberately keeps the two
-columns unordered: common order and centralizer order do not fix
-their assignment to the 11/2 marks. Determining the ordered local
-trace in the displayed identity is the remaining normalization test.
-Both supplied labels are preserved even though ordinary evaluation
-of this pair is guarded.
+**Coordinates.** In each Lusztig family let $S$ have almost characters
+as rows and actual unipotent characters as columns. These are real
+orthogonal matrices. The principal **almost** series spans the uniform
+unipotent subspace by the Weyl coset character transform. See Lusztig,
+_Characters of Reductive Groups over a Finite Field_, §§4.23–4.24,
+and [Geck, §§2.1 and 3.8](https://arxiv.org/pdf/2403.02434v2#page=10).
+Writing $N$ for the other rows, the correction to the actual row $j$
+is $v=N^{\mathsf t}N e_j$. This also works in a nonsymmetric family.
+In split D, degenerate symbols are singleton uniform families and the
+graph automorphism induced by a full isometry fixes the other symbols.
+In twisted D the actual symbols all have defect $2\bmod4$ and are
+fixed. Thus $v$ is graph invariant, including for the vector
+involution of $D_4$. Any distinction between the degenerate rows
+stays in the uniform term.
 
-The exact entries and reproduction script are recorded in
-[the oracle guide](oracles.md#characteristic-two-even-so-jordan-and-ordinary-controls).
-The odd-characteristic trace formula is not applied to this
-bad-characteristic domain. Nonsplit characteristic-two ICC retains its
-existing separate guard.
+**Signed restriction.** Let $B_c$ be Lusztig restriction for a signed
+cycle $c$ with trivial torus character, deleting its torus factor
+after restriction. Rows index the smaller group, columns the larger.
+On actual symbols, use [Asai's rule in Lübeck–Malle, Theorem 3.2](https://arxiv.org/pdf/1508.01627v4#page=7).
+A symbol with equal rows denotes the **sum** of its two characters.
+For each choice of row $X$, other row $Y$ and $x\in X$, put
+$y=x-d\geq0$ for length $d$. Sum the following moves, omitting a move
+if the destination already contains $y$.
+
+| Cycle | Destination of $y$ after deleting $x$ | Exponent of $-1$                      | Smaller Witt sign |
+| ----- | ------------------------------------- | ------------------------------------- | ----------------- |
+| $+d$  | $X$                                   | $\#\{t\in X:y<t<x\}$                  | unchanged         |
+| $-d$  | $Y$                                   | $1+\#\{t\in X:t<x\}+\#\{t\in Y:t<y\}$ | reversed          |
+
+The leading 1 in the second exponent is the type D sign. For a list
+$\sigma$, $B_\sigma$ applies the restrictions successively. By
+transitivity this is the restriction for the product of the slots.
+
+For clarity about the range, [Malle's proof, Theorem 1](https://agag-malle.math.rptu.de/~malle/download/asai.pdf)
+covers all negative lengths and odd positive lengths. Here is also
+the positive-length argument for the graph-invariant subspace used
+here, including even $d$. In the only nonzero cases below the
+remaining rank is at least four. Factor restriction through the
+rational parabolic Levi $\mathrm{GL}_d\times D_{r-d}^\xi$.
+By the Howlett–Lehrer comparison and the symbol labeling in §3 of
+that proof, each nonzero-defect series restricts by the relative
+Weyl inclusion $S_d\times W(B_{m-d})\subset W(B_m)$, with $m$
+the rank above the cuspidal source. If $m<d$ it contributes zero.
+Restriction to the cyclic torus in $\mathrm{GL}_d$ then contracts
+the first character with a $d$-cycle. In the induced model of a
+signed-permutation representation labeled by a bipartition, the
+basis of summands is indexed by the subset assigned to the first
+alphabet. A summand contributing to this trace assigns the entire
+cycle to one alphabet, since the subset must be invariant. Each
+choice therefore gives the symmetric-group rim-hook rule on that
+alphabet, with the unchanged representation on the other. In beta
+sets these are exactly the moves in the first row of the table.
+For defect zero use the split principal series and restrict the
+signed-permutation representation to the even subgroup. This gives
+one nondegenerate character or the sum of the degenerate pair.
+Restriction further to $S_d\times W(D_{m-d})$ commutes with the
+same trace, giving the stated convention also in this case.
+
+**The contribution at a position.** Put
+$H=C_G(s)=D_f^\delta\times\prod_i A_i(m_i)$, where $A_i(m)$ is
+$\mathrm{GL}_m(q^{d_i})$ or $\mathrm U_m(q^{d_i})$ with sign
+$e_i=+1$ or $-1$. Let $\pi_i$ be the class partition there.
+Place the marked torus slots of $T$ on the primary spaces. A slot
+placed on $A_i$ has absolute length $d_i b$ and sign $e_i^b$.
+Record its relative length $b$ in $\sigma_i$. Slots on the fixed
+space retain their signed lengths in $\sigma_0$. Write
+$\ell_i=m_i-|\sigma_i|$ and $k=f-|\sigma_0|$, using the sum of
+lengths without signs. The unused part of $s$ in $M$ has centralizer
+
+$$
+ K=D_k^\gamma\times\prod_i A_i(\ell_i),\qquad
+ \gamma=\delta\prod_{c\in\sigma_0}\operatorname{sign}(c)
+       =\xi\prod_i e_i^{\ell_i}.
+$$
+
+A rank-zero orthogonal factor means the trivial group. For
+$\lambda_i\vdash\ell_i$ let $\widehat\lambda_i$ replace each part
+$b$ by the signed slot $(d_i b,e_i^b)$. Put
+$z_\lambda=\prod_b b^{m_b(\lambda)}m_b(\lambda)!$.
+Let $E_{u_1}$ be the evaluation column of actual unipotent characters
+at the supplied rational fixed-space label, projected onto the
+graph-invariant subspace. Write $Q^i_\nu(\pi_i)$ for the ordinary
+GL/U Green row on $A_i(m_i)$ at field size $q^{d_i}$, with its
+own Frobenius and the Deligne–Lusztig sign.
+
+For $k<4$ the correction is zero. Otherwise the contribution to the
+displayed induction from this torus point $t$ is
+
+$$
+ \theta(t)\sum_{\lambda_i\vdash\ell_i}
+ \left\langle B_{\bigsqcup_i\widehat\lambda_i}v,\,
+                 B_{\sigma_0}E_{u_1}\right\rangle_{D_k^\gamma}
+ \prod_i\frac{Q^i_{\sigma_i\cup\lambda_i}(\pi_i)}{z_{\lambda_i}}.
+$$
+
+The pairing is the ordinary real character pairing. A degenerate
+sum has squared norm two. Accordingly its coefficient in $E_{u_1}$
+is the average of the two actual entries. The empty partition has
+weight one. One sums over the distinct marked torus points, keeping
+all allowed Frobenius phases in $\theta(t)$.
+
+**Proof.** Apply [Malle–Rotilio, Theorem 2.1](https://arxiv.org/pdf/2003.14231#page=2)
+to $L'=T\times M$. Group the conjugating elements into
+$H^F,L'^F$ double cosets. For a position with centralizer $K'$ in
+the transported Levi, its orbit size $|H^F||L'^F|/|K'^F|$ cancels
+the prefactor. Each position gives one local induction from $K'$
+to $H$, evaluated at $u$. Here $K'$ is the assigned tori times $K$.
+
+To count the positions, use the equivalent description as rational
+$L'$-classes of conjugates of $s$ in $L'$. A marked point fixes the
+torus components, and the remaining multiplicities and Witt form
+determine the full-isometry orbit in $M$. For $k>0$ an isometry of
+nonzero Dickson invariant on the residual fixed space belongs to the
+centralizer, so the conjugator can be chosen in connected SO. The
+same adjustment is possible in $G$. Connectedness of both centralizers
+and Lang's theorem give a single rational position. In particular
+there is no choice of a numbered copy among identical primary spaces.
+Changing the residual frame acts by the graph automorphism, which
+fixes $v$. When $k=0$, either orientation can be considered separately
+in the vanishing argument below.
+
+Write $s_0$ for the residual semisimple element. On $K$-unipotents
+$w$, [Schewe's formula as stated by Geck, §2.4](https://arxiv.org/pdf/2403.02434v2#page=4)
+gives
+
+$$
+ v(s_0 w)=({}^*R_K^M v)(s_0 w)=({}^*R_K^M v)(w).
+$$
+
+For $K=M$ the first equality is immediate. The second uses preservation
+of the unipotent series and trivial central character of each
+unipotent row on $K$. Only these values are needed in the local
+induction formula. By adjointness and transitivity the restriction is
+orthogonal to every torus row of $K$. When $k<4$ all its unipotent
+characters are uniform, giving zero even if the position splits.
+For $k\geq4$ the restriction is graph invariant on $D_k^\gamma$,
+since an outer isometry supported there commutes with $s_0$.
+
+Expand the $A_i(\ell_i)$ parts in their trivial-character torus
+rows. These form an orthogonal basis of their unipotent characters
+with squared norms $z_{\lambda_i}$. Pairing against the product
+of these rows amounts by adjunction and transitivity to
+$B_{\bigsqcup_i\widehat\lambda_i}v$. Indeed the $d_i$-step return
+acts directly or by inverse transpose on the chosen half, so a
+relative $b$-cycle has exactly the indicated absolute length and sign.
+Inducing in $H$ joins the assigned and residual cycles on each
+$A_i$, giving the indicated Green values. On the fixed space one
+induces with the trivial characters of $\sigma_0$. The induced row
+is graph invariant by equivariance under an outer isometry supported
+on the remaining $D_k^\gamma$. Evaluation is consequently the
+displayed pairing by adjunction. This proves the formula. At $u_1=1$
+the correction vanishes as well. The identity indicator is uniform
+and its Lusztig restriction is uniform by the torus case of the
+[Mackey formula](https://arxiv.org/pdf/1003.4922#page=1), so that
+the pairing is zero. The classical groups here satisfy the full
+Mackey hypothesis even at $q=2$.
+
+### Preferred extensions and the local input
+
+For an individual normalized almost row, take
+$v=S_M^{\mathsf t} e_j$ with $j$ outside the principal almost series.
+If $B$ is a restriction from $X$ to $Y$ on actual orthonormal bases,
+its matrix on almost characters is
+
+$$
+ S_Y B S_X^{\mathsf t}.
+$$
+
+For a graph-invariant linear combination the same identity holds by
+expanding degenerate sums first. This is the explicit transport of
+the preferred extensions. The twisted D convention puts the least
+unpaired beta entry in the second row of a defect-zero symbol,
+extending to the signed permutation group and evaluating on the odd
+coset. The actual defects are $2\bmod4$, the almost defects $4j$.
+For $j>0$ the relative group is split $B_{r-4j^2}$. In the catalog
+the ordered almost rows interchange the two beta sets for odd $j$.
+In relative rank one the catalog lists the $A_1$ order and the value
+solver restores the $B_1$ bipartition order once. See the
+[preferred coset convention](harish-chandra.md) and the
+[unipotent comparison certificates](even-twisted-d-normalization.md).
+The transpose in the formula follows from orthogonality, with no
+symmetry assumption on $S$. A signed permutation of intermediate
+almost rows cancels with its inverse at the next change of basis.
+The same cancellation in $N^{\mathsf t}N$ shows that **no additional
+mixed comparison scalar** is needed. A change to the local actual
+unipotent column, in contrast, can change the answer.
+
+This calculation is a deduction from the cited character identities
+for **every** even $q$. It leaves the local table normalization as
+an explicit input. For split local D the library uses its existing
+rank-general values. For twisted local D it uses Geck and Hetz in
+ranks four and five, and the verified Hecke comparisons in ranks
+six through eight. The first unavailable full table is twisted
+rank nine. For example, in split SO₂₀ the row `D4:6.` and one
+negative degree-one primary with a twisted SO₁₈ fixed block call for
+the actual twisted rank-nine column. There are 150 uniform and 36
+other almost coordinates there. The separate rank-nine certificate
+does not enable that provider. The bound concerns the fixed-space
+table required by the contraction, independently of the ambient rank
+and field size. Pure unipotent table lookups retain the same provider
+limits. The separate nonsplit ICC guard is unchanged.
+
+### Ordering the two SO10 columns
+
+Take split SO₁₀, one degree-one negative primary of multiplicity one
+and a nonsplit SO₈ fixed block of type $(6,2)$. In the notation of
+[Geck, §3.8(b) and Proposition 3.9](https://arxiv.org/pdf/2403.02434v2#page=10),
+write $\rho_{X,Y}$ for the symbol with beta sets $X,Y$. The normalized
+nonuniform function is
+
+$$
+ f_0=(\rho_{123,0}-\rho_{012,3}+\rho_{013,2}-\rho_{023,1})/2.
+$$
+
+It takes $+q^2$ on the regular simple-root product $u_0$ and
+$-q^2$ on the other rational regular class. These are the marks
+`62(11)` and `62(2)`, respectively. All torus Green rows take the
+value one on a regular unipotent element. The trivial character is
+uniform and pairs to one with each such torus row, so evaluation of
+the uniform projection on this column gives just the trivial-row
+coefficient. The two signed restrictions below contain no trivial
+row. Write $B_{-1}$ for restriction along the negative singleton.
+Applying the cohook rule gives
+
+$$
+\begin{aligned}
+ B_{-1}\rho_{0124,\varnothing}
+   &=\rho_{13,\varnothing}-\rho_{014,1}+\rho_{012,3},\\
+ B_{-1}\rho_{01234,1}
+   &=\rho_{123,0}-\rho_{0124,12}+\rho_{0123,13}.
+\end{aligned}
+$$
+
+Pairing with $f_0$ and multiplying by its value proves the ordered
+symbolic predictions.
+
+| Split SO₁₀ row | `62(11)` | `62(2)`  |
+| -------------- | -------- | -------- |
+| `D4:2`         | $-q^2/2$ | $q^2/2$  |
+| `D4:11`        | $q^2/2$  | $-q^2/2$ |
+
+**Independent identification at $q=2$.** In the vector model use
+coordinates $(a,b,c,d,e,f,z,w)\in\mathbb F_2^6\oplus\mathbb F_4^2$
+with quadratic form $ad+be+cf+N(z)+N(w)$. The two anisotropic
+planes give split total type. The semisimple part has order three
+on the $w$-plane and fixes its complement. On the complement the
+commuting fork roots of $u_0$ act by
+$(c,z)\mapsto(c+\mathrm{Tr}(z)+f,z+f)$. Indeed over the splitting
+field the two coordinates of this hyperbolic pair are $z,z^2$.
+The two roots separately add $f$ to one coordinate and the opposite
+coordinate to $c$, giving the cross term $f$ in their product.
+The remaining two simple roots replace $(b,f)$ by $(b+c,f+e)$
+and then $(a,e)$ by $(a+b,e+d)$ in that order.
+
+The sixth power kills the semisimple part. Its fixed space equals
+that of $u_0^2$ since cubing a 2-element preserves its generated
+subgroup. Applying the displayed operations twice gives $c=d=e=0$
+and $f=\mathrm{Tr}(z)$. Thus $a,b$ are free and singularity requires
+$N(z)=N(w)$. There are $4(1+3^2)-1=39$ nonzero singular vectors.
+
+The action on 527 singular points has rank three. A distinct pair
+is perpendicular or nonperpendicular, and Witt extension gives
+transitivity in each case with the Dickson invariant adjustable
+on the complement. The permutation character therefore has the
+trivial constituent and two distinct nontrivial constituents. Of
+the GAP table degrees at most 527 only 186 and 340 add to 526.
+Evaluating $1+\chi_{186}+\chi_{340}$ on sixth powers gives 23 and
+39 fixed points for the order-24 columns 74 and 75 of centralizer
+order 96. Hence **75 is the 11 mark and 74 the 2 mark** before
+consulting the degree-868 and degree-13888 entries. Those entries
+give $(-2,2)$ and $(2,-2)$ in mark order. This last comparison checks
+one field independently. The symbolic signs above follow from
+restriction and Geck's normalization.
+
+For a second twisted local input see [Hetz, Appendix §§7.1–7.6](https://arxiv.org/pdf/2403.02434v2#page=24).
+Induce the split D₄ cuspidal row with one negative torus into
+twisted D₅. Its induction sign is positive. The cohook rule gives
+$\rho_{1234,01}-\rho_{123,1}+\rho_{023,2}-\rho_{013,3}+\rho_{012,4}$.
+Taking scalar products with Hetz's $f_1,f_2$ gives $-1/2,+1/2$,
+respectively. The five relative labels are `1111.`, `111.1`, `11.2`, `1.3` and `.4`.
+By §§7.4(b) and 7.5(b) only the trivial row and, for `6211`, also
+`31.` and `3.1` have nonzero uniform values on these columns.
+None occurs here. Thus the values on `82(11)` and `6211(11)` are
+$-q^2/2$ and $(q^4-q^3)/2$, with the opposite signs on the other
+mark. The regression also reaches this induction through an initial
+positive restriction from split D₅, in a mixed class of twisted D₆.
+
+See the [ordinary table inputs and reproduction script](oracles.md#characteristic-two-even-so-jordan-and-ordinary-controls).
 
 ## Character and class parameters
 

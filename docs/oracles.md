@@ -4407,9 +4407,8 @@ From that checkout run `bin/gap.linux -r -q -b -l "$PWD/lib/" -h "$PWD/doc/"`
 with `scripts/oracles/even-so-ordinary.g` on stdin. This script uses only
 public ordinary tables. A8 row 9, column 10 is uniquely selected by degree
 35, element order 6 and centralizer order 6. The O10+(2) degree-868/13888
-rows on the two order-24, centralizer-96 columns are kept as an unordered
-pair; the fixture makes no ordered rational-label assertion from that data.
-They motivate the explicitly guarded nonuniform mixed comparison in the
-[ordinary-value guide](orthogonal-character-values.md#remaining-nonuniform-comparison).
+rows retain GAP column order 74,75. The sixth powers have 23 and 39 fixed
+singular points, identifying the rational marks 2 and 11, respectively.
+See the [independent vector calculation and symbolic signs](orthogonal-character-values.md#ordering-the-two-so10-columns).
 The installed browser test selects a connected SO class, inspects typed
 coefficients and determinant arguments, and retains its two SO orientations.

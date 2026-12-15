@@ -1323,7 +1323,8 @@ Both vector forms have a lazy field-aware Jordan catalog via
 It retains connected SO labels and paired-block invariants, including
 full-isometry orbits which split into two SO orientations. Nonsplit
 unipotent field getters share the native exact basis. Supplied classes
-support symbolic Green sums, uniform-series ordinary values and the
-existing full unipotent-series value tables on unipotent classes.
-Nonuniform mixed ordinary traces and nonsplit ICC keep explicit guards.
-See [coverage, proof and remaining normalization](orthogonal-character-values.md#even-so-in-characteristic-two).
+support symbolic Green sums and ordinary values including the
+nonuniform D series at every even q. A required nonsplit fixed-space
+unipotent value table is available through rank eight. The separate
+nonsplit ICC guard remains in force.
+See [coverage, normalization and proof](orthogonal-character-values.md#even-so-in-characteristic-two).

@@ -9,8 +9,10 @@ import type { EvenTorusCycle } from '../../irreducible/even-symplectic/EvenMixed
 import type { SymbolicElement } from '../../symbolic/SymbolicElementTypes.js';
 import { ZERO } from '../../../../algebra/LaurentPolynomial.js';
 import { Rational } from '../../../../algebra/Rational.js';
-import { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
-import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
+import type {
+  RationalLaurentPolynomial,
+  ValuePolynomial,
+} from '../../../../algebra/RationalLaurentPolynomial.js';
 import { polynomialCombination } from '../../../green/GreenKernel.js';
 import { rationalValue } from '../../irreducible/even-symplectic/EvenPolynomials.js';
 import { validatedEigenvalues } from '../../symbolic/ConstrainedSpecialization.js';

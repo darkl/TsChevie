@@ -808,5 +808,7 @@ power of two. Their [Jordan catalog](orthogonal-character-values.md#even-so-in-c
 reuses those labels, natural partitions and paired-block invariants on the
 fixed eigenspace. It keeps separate SO orientations when a full-isometry
 orbit splits. This metadata extension leaves the nonsplit characteristic-two
-ICC guard unchanged. Full ordinary values on mixed classes remain limited to
-the verified uniform-series route described in the linked guide.
+ICC guard unchanged. Mixed ordinary values use
+[signed restriction](orthogonal-character-values.md#nonuniform-localization-at-every-even-q)
+for the nonuniform part. The existing rank-eight bound applies to
+a required nonsplit fixed-space unipotent table.

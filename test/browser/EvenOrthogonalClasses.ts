@@ -3,6 +3,9 @@ import {
   evenOrthogonalClassTypes,
   orthogonalCharacterExpression,
   Rational,
+  RationalLaurentPolynomial,
+  unipotentCharacters,
+  q,
 } from 'tschevie';
 import type { EvenOrthogonalCharacteristicTwoCharacter } from 'tschevie';
 
@@ -51,7 +54,26 @@ export function checkEvenOrthogonalClasses(): readonly string[] {
   ) {
     throw new Error('Packed characteristic-two SO connected orientations were fused');
   }
+  const H = rootdatum('so', 10);
+  const mixed = evenOrthogonalClassTypes(H, { characteristic: 2, scope: 'all' }).classInfo({
+    primary: [{ degree: 1, sign: -1, partition: [1] }],
+    plusOne: { rank: 4, form: 'nonsplit', unipotentLabel: '62(11)' },
+  });
+  const characterIndex = unipotentCharacters(H).characters.findIndex((c) => c.name === 'D4:2');
+  const value = orthogonalCharacterExpression(
+    H,
+    { characteristic: 2, factors: [], residual: { rank: 5, characterIndex } },
+    mixed.parameter,
+  );
+  if (
+    value.terms.length !== 1 ||
+    !new RationalLaurentPolynomial(q.pow(2).neg(), 2).equals(value.terms[0].coefficient) ||
+    !value.specialize({ fieldSize: 2, eigenvalues: { x1: new Rational(1, 3) } }).value.equals(-2)
+  ) {
+    throw new Error('Packed characteristic-two nonsplit SO localization failed');
+  }
   return [
+    'even SO mixed nonuniform term on the pinned twisted D4 class',
     'even SO characteristic-two mixed ordinary formula',
     'even SO connected class orientations',
   ];
