@@ -287,8 +287,13 @@ torus phases before assigning a coefficient to each distinct point.
 `class-functions/irreducible/orthogonal/` evaluates ordinary rows.
 `OrthogonalCharacterExpression.ts` dispatches the three routes described
 in the [SO coverage matrix](orthogonal-character-values.md#coverage-of-supplied-labels-and-classes).
-Odd SO in characteristic two uses the symplectic evaluator through
-`PolarOrthogonalExpression.ts`. The other two routes share determinant
+The six `class-functions/irreducible/orthogonal-variants/` modules keep
+finite-group transport separate from the SO character computation.
+`OrthogonalVariantTransport.ts` certifies the root frame and central factors.
+`OrthogonalVariantExpression.ts` composes the source expression and scalar
+characters. Odd SO in characteristic two uses the symplectic evaluator through
+`PolarOrthogonalExpression.ts` and retains its rational quotient marks in
+`PolarOrthogonalClass.ts`. The two vector SO routes share determinant
 arguments and exact specialization in `OrthogonalCharacterArguments.ts`
 and `OrthogonalCharacterTerms.ts`. Their local traces use `OrthogonalTraceMatches.ts`
 at odd q and `CharacteristicTwoLocalization.ts` at even q.
@@ -296,6 +301,12 @@ The [outer trace evaluator](outer-orthogonal-traces.md) in
 `class-functions/irreducible/full-orthogonal/` uses the opposite parity
 of the same ordered symbol expansion at odd q. At even q it matches
 folded tori and counts fixed singular lines on explicit rational summands.
+`OuterTorusWeights.ts` owns signed-cycle statistics, keys and normalized Weyl
+weights. `OuterGreenColumns.ts` supplies complete certified element columns.
+`OuterGreenAverages.ts` tests the remaining functionals against the five
+known averages, separately for each character argument. `OuterCuspidal.ts`
+certifies character-side coefficients by their integral kernel, norm and parity.
+The character-side guard also applies when a complete Green column is available.
 
 `SymplecticRegularCycles.ts`
 validates arbitrary-rank class fields and intermediate norms, exposes one θ coordinate

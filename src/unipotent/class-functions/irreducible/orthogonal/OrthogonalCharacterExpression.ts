@@ -3,11 +3,11 @@ import type {
   EvenOrthogonalCharacteristicTwoCharacter,
   EvenOrthogonalCharacteristicTwoParameter,
 } from '../../catalogs/orthogonal/CharacteristicTwoTypes.js';
-import { OddOrthogonalPolarExpression } from './PolarOrthogonalExpression.js';
+import { OddOrthogonalPolarExpression } from '../orthogonal-variants/PolarOrthogonalExpression.js';
 import type {
   OddOrthogonalPolarCharacter,
   OddOrthogonalPolarParameter,
-} from './PolarOrthogonalTypes.js';
+} from '../orthogonal-variants/PolarOrthogonalTypes.js';
 import { q } from '../../../../algebra/LaurentPolynomial.js';
 import { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';

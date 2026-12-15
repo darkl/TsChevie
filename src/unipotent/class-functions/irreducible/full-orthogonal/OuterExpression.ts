@@ -54,15 +54,19 @@ export class EvenOrthogonalOuterCharacterExpression {
   readonly coset?: RootDatumCoset;
   /** An SO label, with the original characteristic and determinant coordinates. */
   readonly character: OrthogonalJordanCharacter | EvenOrthogonalCharacteristicTwoCharacter;
+  /** Rational fixed-space marks and nonfixed primaries of the supplied outer class. */
   readonly parameter: OddFieldOrthogonalOuterClass | EvenFieldOrthogonalOuterClass;
   /** Two extensions differ by the determinant or Dickson character. */
   readonly extension: OrthogonalExtension;
   /** The O degree. Induction doubles the SO degree. */
   readonly degree: ValuePolynomial;
+  /** Determinant-character exponents on the free GL/unitary dual factors, in factor order. */
   readonly characterCoordinates: readonly OrthogonalCharacterCoordinate[];
+  /** Full-orbit and disjointness constraints on those dual character exponents. */
   readonly characterConditions: readonly OrthogonalCharacterCondition[];
   /** Field and eigenvalue constraints are checked even on a zero trace. */
   readonly conditions: readonly SymbolicClassCondition[];
+  /** Nonzero traces with exact polynomial coefficients and formal determinant arguments. */
   readonly terms: readonly OrthogonalCharacterTerm[];
   readonly #elements: readonly SymbolicElement[];
 
@@ -145,8 +149,10 @@ export class EvenOrthogonalOuterCharacterExpression {
 /**
  * Evaluate an O(2n) irreducible on a determinant-negative or Dickson-odd class.
  * In odd characteristic +1 uses the marked Waldspurger extension. In characteristic
- * two the folded family has positive trace at a symmetry. On a single
- * cyclic block the remaining invariant rows vanish for either sign.
+ * two the certified torus expansions have positive trace at a symmetry.
+ * Complete element-side Green columns and character-side expansion coefficients
+ * have separate guards, as described in docs/outer-orthogonal-traces.md.
+ * On a single cyclic block the remaining invariant rows vanish for either sign.
  * Induction from a noninvariant SO row gives zero throughout the outer component.
  * @throws RangeError for incompatible extension choices or unsupported labels.
  */

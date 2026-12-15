@@ -10,7 +10,7 @@ import type {
 import type {
   OrthogonalJordanCharacter,
   OrthogonalValueParameter,
-} from './OrthogonalCharacterTypes.js';
+} from '../orthogonal/OrthogonalCharacterTypes.js';
 
 /** Odd-dimensional O or GO, specified by its underlying special orthogonal vector datum. */
 export interface OddOrthogonalScalarExtension {

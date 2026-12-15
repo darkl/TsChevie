@@ -1,4 +1,5 @@
 import {
+  equalMatrices,
   fractions,
   freezeMatrix,
   identity,
@@ -15,7 +16,7 @@ import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
 import { classicalDGraphFrames } from '../../../type-d/TypeDClassFrames.js';
 import { isD2RootSystem } from '../../../type-d/so4/SO4Datum.js';
 import { signedRootFrame } from '../../../classical/characters/SignedWords.js';
-import { orthogonalCharacterDomain } from './OrthogonalCharacterDomain.js';
+import { orthogonalCharacterDomain } from '../orthogonal/OrthogonalCharacterDomain.js';
 import type {
   OrthogonalVariantInput,
   OrthogonalVariantTransport,
@@ -29,13 +30,6 @@ export interface OrthogonalVariantDomain {
   readonly transport: OrthogonalVariantTransport;
   readonly scalarCount: number;
   readonly finiteSign: boolean;
-}
-
-function same(a: Matrix, b: Matrix): boolean {
-  return (
-    a.length === b.length &&
-    a.every((row, i) => row.length === b[i].length && row.every((x, j) => x === b[i][j]))
-  );
 }
 
 /** Recognize pinned B/D roots and their total Frobenius action, independent of the lattice basis. */
@@ -110,12 +104,12 @@ export function orthogonalVariantDomain(
   const source = rootdatum('so', 2 * n + Number(!even));
   const central = group.centralCocharacters.basis;
   const F = coset?.F ?? identity(group.rank);
-  if (!same(multiply(central, transpose(integerInverse(F))), central)) {
+  if (!equalMatrices(multiply(central, transpose(integerInverse(F))), central)) {
     throw new RangeError('The connected scalar center must have split Frobenius');
   }
   for (const rootOrder of frames) {
     if (
-      !same(
+      !equalMatrices(
         rootOrder.map((i) => rootOrder.map((j) => group.cartan[i][j])),
         source.cartan,
       )

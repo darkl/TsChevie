@@ -51,6 +51,56 @@ q^2 + 1 q - 1
   Uncertified requests raise `RangeError`. These are evaluations of supplied labels.
   All field and orbit conditions still apply when `terms` is empty.
 
+### Inspect a complete Green column
+
+This example uses a long cyclic block and two short cyclic blocks in split
+O₁₀. The two negative dual cycles leave a rank-one fixed dual space.
+Their character coordinates have moduli q³+1 and q+1, in that order.
+The normalized ordinary trace is 1−q−q² for every even q.
+
+```ts
+import { rootdatum, evenOrthogonalOuterCharacterExpression } from 'tschevie';
+
+const value = evenOrthogonalOuterCharacterExpression(
+  rootdatum('so', 10),
+  {
+    characteristic: 2,
+    factors: [
+      { degree: 3, sign: -1, partition: [1], character: 'xi' },
+      { degree: 1, sign: -1, partition: [1], character: 'eta' },
+    ],
+    residual: { rank: 1, form: 'split', characterIndex: 0 },
+  },
+  {
+    kind: 'even-field',
+    cycles: [],
+    fixed: [
+      { kind: 'cyclic', length: 6, form: 'split' },
+      { kind: 'cyclic', length: 2, form: 'split' },
+      { kind: 'cyclic', length: 2, form: 'split' },
+    ],
+  },
+  1,
+);
+console.log(String(value.terms[0].coefficient));
+console.log(value.terms[0].theta.argument.length);
+console.log(String(value.specialize({ fieldSize: 2, eigenvalues: {}, character: [1, 1] }).value));
+```
+
+```text
+-q^2 - q + 1
+2
+-5
+```
+
+The [two-symmetry proof](#a-cyclic-block-and-two-symmetries) explains the
+dependence on the rational short-space mark. Replacing the short four-space
+by a paired W(2) summand gives a different quadratic fixed space and keeps
+the guard. Complete element-side columns still use the separately certified
+[character-side coefficients](#inverting-the-elliptic-cuspidal-coefficients).
+
+### Character and extension labels
+
 Write $A,B$ for the fixed dual symbols at $+1,-1$. An absent symbol is
 the empty degenerate symbol. At even q only A occurs. The graph action
 on a D symbol exchanges the two degenerate indices and fixes each

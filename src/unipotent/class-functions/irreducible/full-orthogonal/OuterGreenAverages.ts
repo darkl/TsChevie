@@ -1,4 +1,4 @@
-import { ONE, ZERO, q, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
+import { ONE, ZERO, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import { polynomialCombination } from '../../../green/GreenKernel.js';
@@ -8,54 +8,9 @@ import type { RelativeSignedCycle } from '../../symbolic/signed-cycles/SignedBlo
 import { valueProduct } from '../even-symplectic/EvenPolynomials.js';
 import { signedTerms } from '../ClassicalSymbolExpansion.js';
 import { OrthogonalCharacterTerms } from '../orthogonal/OrthogonalCharacterTerms.js';
-import { fixedLineTraces, type LineRow } from './SingularLines.js';
+import { fixedLineTraces } from './SingularLines.js';
 import type { EvenFieldData } from './OuterTypes.js';
-
-type WeylRow = 'trivial' | LineRow;
-
-function statistics(cycles: readonly RelativeSignedCycle[]) {
-  let positive = 0,
-    negative = 0,
-    determinant = 1;
-  for (const c of cycles) {
-    if (c.length === 1) {
-      if (c.sign === 1) {
-        positive++;
-      } else {
-        negative++;
-      }
-    }
-    determinant *= (-1) ** (c.length - 1) * c.sign;
-  }
-  return { positive, negative, determinant };
-}
-
-/** Twisted Weyl coefficients in the positive-at-a-symmetry convention. */
-export function twistedWeight(
-  cycles: readonly RelativeSignedCycle[],
-  row: WeylRow,
-  dual: boolean,
-): number {
-  const { positive, negative, determinant } = statistics(cycles);
-  let trace = 1;
-  if (row === 'reflection') {
-    trace = positive - negative;
-  }
-  if (row === 'standard') {
-    trace = positive + negative - 1;
-  }
-  if (dual) {
-    return determinant * trace;
-  }
-  return trace;
-}
-
-function cycleKey(cycles: readonly RelativeSignedCycle[]): string {
-  return cycles
-    .map((c) => c.length * c.sign)
-    .sort((a, b) => a - b)
-    .join(',');
-}
+import { outerCycleStatistics, outerCycleKey } from './OuterTorusWeights.js';
 
 interface Pivot {
   readonly key: string;
@@ -75,63 +30,6 @@ function difference(a: ValuePolynomial, b: ValuePolynomial, scale: Rational): Va
   ]);
 }
 
-// A cyclic chain with two symmetries. Only singleton and double
-// counts survive the two descents and the elliptic determination.
-function shortPairTrace(cycles: readonly RelativeSignedCycle[], tau: 1 | -1): LaurentPolynomial {
-  const { positive, negative } = statistics(cycles);
-  const signed = positive - negative;
-  const singles = positive + negative;
-  let signedDoubles = 0;
-  let doubles = 0;
-  for (const c of cycles) {
-    if (c.length === 2) {
-      signedDoubles += c.sign;
-      doubles++;
-    }
-  }
-  const common = (signed ** 2 - singles) / 2 + signedDoubles;
-  const marked = (singles * (singles - 3)) / 2 + doubles;
-  return q
-    .pow(2)
-    .mul(common + tau * marked)
-    .add(q.mul(signed))
-    .add(1);
-}
-
-/** Complete twisted Green columns on a cyclic chain with a marked small complement. */
-export function cyclicComplementTrace(
-  data: EvenFieldData,
-): ((cycles: readonly RelativeSignedCycle[]) => LaurentPolynomial) | undefined {
-  const { fixed } = data.parameter;
-  if (data.shape !== 'other' || typeof fixed === 'string') {
-    return undefined;
-  }
-  if (fixed.length === 3 && fixed.every((c) => c.kind === 'cyclic')) {
-    const pair = fixed.filter((c) => c.length === 2);
-    if (pair.length === 2) {
-      let tau: 1 | -1 = 1;
-      if (pair[0].form !== pair[1].form) {
-        tau = -1;
-      }
-      return (cycles) => shortPairTrace(cycles, tau);
-    }
-  }
-  if (fixed.length !== 2 || !fixed.some((c) => c.kind === 'cyclic')) {
-    return undefined;
-  }
-  const plane = fixed.find((c) => c.kind === 'paired' && c.length === 1);
-  if (!plane) {
-    return undefined;
-  }
-  return (cycles) => {
-    const { positive, negative } = statistics(cycles);
-    if (plane.form === 'split') {
-      return q.mul(2 * positive - 1).add(1);
-    }
-    return q.mul(1 - 2 * negative).add(1);
-  };
-}
-
 // Eliminate in the five known averages, functionals on Q_w(u) including 1/z_w.
 function pivots(data: EvenFieldData, budget: number): Pivot[] {
   const rank = data.fixedRank - 1;
@@ -144,8 +42,8 @@ function pivots(data: EvenFieldData, budget: number): Pivot[] {
     if (++count > budget) {
       throw new RangeError('Twisted Green averages exceed maximumTerms');
     }
-    const key = cycleKey(cycles);
-    const { positive, negative, determinant } = statistics(cycles);
+    const key = outerCycleKey(cycles);
+    const { positive, negative, determinant } = outerCycleStatistics(cycles);
     const vector = [1, determinant, 2 * positive, 2 * negative, 2 * positive * determinant];
     rows.forEach((r, i) => r.set(key, weight.mul(vector[i])));
   }
@@ -182,7 +80,7 @@ function pivots(data: EvenFieldData, budget: number): Pivot[] {
 }
 
 /**
- * A fixed primary away from a symmetry or a cyclic block. Keep each
+ * A fixed primary without a certified complete Green column. Keep each
  * character argument separate until its entire torus functional is known.
  */
 export class OuterGreenAverages {
@@ -205,7 +103,7 @@ export class OuterGreenAverages {
       argument,
       weights: new Map<string, ValuePolynomial>(),
     };
-    const key = cycleKey(cycles);
+    const key = outerCycleKey(cycles);
     request.weights.set(
       key,
       difference(request.weights.get(key) ?? ZERO, coefficient, weight.neg()),

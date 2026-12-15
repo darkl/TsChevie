@@ -17,16 +17,16 @@ import type {
   SymbolicElement,
 } from '../../symbolic/SymbolicElementTypes.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
-import { OrthogonalCharacterExpression } from './OrthogonalCharacterExpression.js';
+import { OrthogonalCharacterExpression } from '../orthogonal/OrthogonalCharacterExpression.js';
 import { OddOrthogonalPolarExpression } from './PolarOrthogonalExpression.js';
-import { CharacteristicTwoOrthogonalCharacterExpression } from './CharacteristicTwoCharacters.js';
+import { CharacteristicTwoOrthogonalCharacterExpression } from '../orthogonal/CharacteristicTwoCharacters.js';
 import { orthogonalVariantDomain } from './OrthogonalVariantTransport.js';
 import type {
   OrthogonalCharacterCoordinate,
   OrthogonalCharacterCondition,
   OrthogonalCharacterTerm,
   SpecializedOrthogonalCharacterExpression,
-} from './OrthogonalCharacterTypes.js';
+} from '../orthogonal/OrthogonalCharacterTypes.js';
 import type {
   OrthogonalVariantCharacter,
   OrthogonalVariantInput,
@@ -93,7 +93,9 @@ export class OrthogonalVariantCharacterExpression {
   readonly input: OrthogonalVariantInput;
   readonly character: OrthogonalVariantCharacter;
   readonly parameter: OrthogonalVariantParameter;
+  /** Vector datum and Frobenius of the SO source in the certified root frame. */
   readonly specialOrthogonal: RootDatum | RootDatumCoset;
+  /** Exact root pullback and central-cocharacter basis used by this reduction. */
   readonly transport: OrthogonalVariantTransport;
   /** Delegated SO expression, with every rational component and orientation retained. */
   readonly source: SourceExpression;

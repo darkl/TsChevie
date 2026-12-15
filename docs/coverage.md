@@ -307,6 +307,22 @@ also support rational Jordan classes and ordinary values at even q. The
 [coverage matrix](orthogonal-character-values.md#coverage-of-supplied-labels-and-classes)
 lists the public character labels, class parameters and enumeration options.
 
+The [variant evaluator](orthogonal-character-values.md#orthogonal-variants-with-a-direct-so-reduction)
+adds odd-dimensional O and GO at odd q by their scalar factors. At even q it
+transports compatible Spin, adjoint, half-spin and connected central-torus data
+through certified finite-group identifications, preserving the original lattice
+and Frobenius. Odd-q adjoint fixed points need their own character and class data.
+
+For full even-dimensional O, the
+[outer-component evaluator](outer-orthogonal-traces.md#domain-and-ordering) handles
+every supplied ordinary row at odd q. At even q its domain has two independent
+parts. The fixed dual row needs certified twisted coefficients, and the supplied
+element needs certified Green traces. Complete columns cover a symmetry, a cyclic
+block, a cyclic block plus an identity plane, and a long cyclic block plus two
+cyclic two-blocks. Other columns use the five proved averages for each formal
+character argument. Trivial, Steinberg and singular-line traces also have direct
+routes. The guide lists the exact [remaining guards](outer-orthogonal-traces.md#what-remains-undetermined-in-characteristic-two).
+
 ## Full Deligne–Lusztig class functions
 
 [`evenOrthogonalClassTypes`](symbolic-deligne-lusztig.md#regular-even-orthogonal-class-families)

@@ -464,14 +464,14 @@ export type {
   OrthogonalCharacterExpressionData,
 } from './class-functions/irreducible/orthogonal/OrthogonalCharacterTypes.js';
 
-export { oddOrthogonalPolarClass } from './class-functions/irreducible/orthogonal/PolarOrthogonalClass.js';
-export { OddOrthogonalPolarExpression } from './class-functions/irreducible/orthogonal/PolarOrthogonalExpression.js';
+export { oddOrthogonalPolarClass } from './class-functions/irreducible/orthogonal-variants/PolarOrthogonalClass.js';
+export { OddOrthogonalPolarExpression } from './class-functions/irreducible/orthogonal-variants/PolarOrthogonalExpression.js';
 export type {
   OddOrthogonalPolarCharacter,
   OddOrthogonalPolarParameter,
   OddOrthogonalPolarFixedSpace,
   OddOrthogonalPolarClass,
-} from './class-functions/irreducible/orthogonal/PolarOrthogonalTypes.js';
+} from './class-functions/irreducible/orthogonal-variants/PolarOrthogonalTypes.js';
 
 export {
   SymplecticCharacterExpression,
@@ -524,7 +524,7 @@ export {
 export {
   OrthogonalVariantCharacterExpression,
   orthogonalVariantCharacterExpression,
-} from './class-functions/irreducible/orthogonal/OrthogonalVariantExpression.js';
+} from './class-functions/irreducible/orthogonal-variants/OrthogonalVariantExpression.js';
 export type {
   OddOrthogonalScalarExtension,
   OrthogonalVariantInput,
@@ -533,4 +533,4 @@ export type {
   OrthogonalVariantCharacter,
   OrthogonalVariantParameter,
   OrthogonalVariantTransport,
-} from './class-functions/irreducible/orthogonal/OrthogonalVariantTypes.js';
+} from './class-functions/irreducible/orthogonal-variants/OrthogonalVariantTypes.js';

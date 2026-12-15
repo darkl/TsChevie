@@ -1,5 +1,7 @@
 import { Rational } from '../../../../algebra/Rational.js';
-import { cyclicComplementTrace, OuterGreenAverages, twistedWeight } from './OuterGreenAverages.js';
+import { OuterGreenAverages } from './OuterGreenAverages.js';
+import { cyclicComplementTrace } from './OuterGreenColumns.js';
+import { twistedWeight } from './OuterTorusWeights.js';
 import { cuspidalWeight } from './OuterCuspidal.js';
 import { lineRow, outerLineTerms } from './SingularLines.js';
 import { ONE, q } from '../../../../algebra/LaurentPolynomial.js';
