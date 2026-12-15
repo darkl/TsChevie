@@ -1351,6 +1351,9 @@ transport and are excluded from this reduction.
 uses `evenOrthogonalOuterCharacterExpression` in both Witt forms. In odd
 characteristic all supplied SO labels and outer Jordan classes are covered.
 In characteristic two the cyclic column is complete. General GL/U factors
-with a trivial or Steinberg residual are supported on a symmetry or cyclic
-fixed primary. The trivial, Steinberg, split line and induced-zero rules
-apply on every supplied Dickson-odd class.
+can accompany trivial, Steinberg, singular-line and dual line labels
+at a symmetry, a cyclic fixed primary or any fixed primary of dimension
+at most six. On arbitrary Dickson-odd classes the two singular-line
+rows and signed singleton series with trivial residual join the trivial,
+Steinberg and induced-zero rules. Further allocations are checked against
+[exact twisted Green averages](outer-orthogonal-traces.md#five-green-averages-and-their-transport).

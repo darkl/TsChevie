@@ -35,13 +35,16 @@ q^2 + 1 q - 1
   are available on all supplied determinant-negative classes.
 - At even q all characters are available on a single cyclic block of
   length $2n$. On classes whose 1-primary is a symmetry or a single cyclic
-  block, arbitrary dual GL and unitary factors can accompany a trivial
-  or Steinberg fixed dual label. The nonfixed element primaries can
-  have any Jordan partitions.
+  block, arbitrary dual GL and unitary factors can accompany the
+  trivial, Steinberg, [two singular-line constituents and their duals](#ordered-line-constituents-in-characteristic-two).
+  This also holds for every fixed primary of dimension at most six.
+  The nonfixed element primaries can have any Jordan partitions.
 - At even q on **every** supplied outer class the trivial and Steinberg
-  extensions, the line series with trivial residual, and induction from
-  a noninvariant row are available. Other cases outside the preceding
-  rules raise `RangeError`. These are evaluations of supplied labels.
+  extensions, both nonconstant singular-line rows, the split and
+  anisotropic singleton series with trivial residual, and induction
+  from a noninvariant row are available. Other allocations use the
+  [five proved Green averages](#five-green-averages-and-their-transport).
+  Uncertified requests raise `RangeError`. These are evaluations of supplied labels.
   All field and orbit conditions still apply when `terms` is empty.
 
 Write $A,B$ for the fixed dual symbols at $+1,-1$. An absent symbol is
@@ -450,6 +453,300 @@ For $[4,1,1]$ this yields $2q+1$ or 1 according to the identity
 plane. The two rational labels matter even though the partitions
 agree.
 
+### Ordered line constituents in characteristic two
+
+Let the fixed **dual** rank be $n\ge3$, initially with no free
+factors. In either Witt form put $r=n-1$. For $w\in W(B_r)$ let
+$p_+,p_-$ count its positive and negative singleton cycles, and let
+$e=\det w$. Use the average
+$A(f)=\sum_{[w]} f(w)R_w(1)/z_w$. The extensions positive at a
+symmetry of the two nonconstant constituents on singular lines are
+
+$$
+ R=A(p_+-p_-),\qquad S=A(p_++p_--1).
+$$
+
+Their Alvis–Curtis partners use the same two weights multiplied
+by e. The complementary nonuniform projection is **zero** for
+each of these extensions. Here are the SO labels, with the top
+and bottom beta sets separated by a slash.
+
+| Row | Split         | Nonsplit              | Connected degree                        |
+| --- | ------------- | --------------------- | --------------------------------------- |
+| R   | $(1,n)/(0,1)$ | $(0,1,n)/(1)$         | $\sum_{j=1}^{n-1} q^{2j}$               |
+| S   | $(n-1)/(1)$   | $(1,n-1)/\varnothing$ | $\eta q^{n-1}+\sum_{j=1}^{n-1}q^{2j-1}$ |
+
+For duals take the reflected complements in $[0,M]$, interchange
+the two sets and normalize, with M the largest entry. In particular
+equal degree in type $D_4$ is insufficient to select a row.
+We give the proof since using the connected Weyl coefficients
+directly on the outer coset would interchange the two answers.
+
+**Connected calculation.** On the rank n Weyl coset of total sign
+$\eta$, let $P_\pm$ count signed singletons. The two connected
+torus coefficients in the table are $P_++P_--1$ and $P_+-P_-$.
+Indeed the [connected symbol transform](orthogonal-character-values.md#reduction-and-proof)
+uses singleton families here. In the principal almost series the
+two bipartitions are $((n-1,1),\varnothing)$ and $((n-1),(1))$,
+in the order giving the trivial character on the first component.
+These are the inflated permutation augmentation and the signed
+coordinate representation. To check the nonsplit indexing directly,
+moving the two single entries of the defect-two symbol to opposite
+rows gives the displayed split symbol. Of the two possible orders
+use the one giving positive degree. Equivalently the trivial row
+plus their sum is $2P_+$, the multiplicity for the connected line
+parabolic. For duals multiply by the relative rank sign, since
+tensoring a signed permutation character with determinant conjugates
+both partitions and exchanges them. Reflected beta complements give
+just this operation up to ordering. The overall sign is immaterial
+for parity. The degrees also follow by evaluation at identity. The
+connected averages for marking a split and a nonsplit singleton are
+respectively
+$(q^n-\eta)(q^{n-1}+\eta)/(q-1)$ and
+$(q^n-\eta)(q^{n-1}-\eta)/(q+1)$
+by the signed prime-to-p order ratio. Their connected characters
+are $1+R_H+S_H$ and $1+R_H-S_H$, using subscripts for the restrictions.
+The same label check can be made by deleting one hook or cohook
+into the trivial symbol in [Asai's rule](https://arxiv.org/pdf/1508.01627v4#page=7).
+
+**Ordering on the coset.** For $b=\pm1$ put $U_b=A(2p_b)$.
+Transitivity identifies these with disconnected induction from a
+marked singleton and the trivial residual. The $2p_b$ is the ratio
+of centralizers for deleting this slot. Their analogues with a
+Steinberg residual are $b A(2p_b e)$, since deleting the singleton
+changes the determinant by b. Each is the coset trace of a virtual
+O module by simultaneous action on cohomology. For any invariant H
+constituent its coset coefficient in either extension is congruent
+modulo two to its connected multiplicity. Indeed the latter sums the
+two extension multiplicities and the former subtracts them. This
+argument requires no concentration for a trivial torus parameter.
+
+By the twisted torus scalar product the squared norms of $U_b$ are
+three. Their inner products with 1 are one and with each other one.
+These are the first two factorial moments of signed fixed points,
+$\mathbb E p_b=1/2$, $\mathbb E p_b(p_b-1)=1/4$ and
+$\mathbb E p_+p_-=1/4$, valid for $r\ge2$. Thus the three odd
+multiplicities already exhaust the norm. In particular there is no
+unaccounted component orthogonal to the torus span. The positive
+line permutation extension is $U_+$. The two nonconstant
+constituents occur with opposite signs relative to each other in
+$U_-$. Taking half the difference and half the sum minus 1 gives
+the two displayed weights. To assign their names, test parity on
+the individual torus $R_w(1)$, whose connected torus appends
+one singleton to w with sign forced by $\eta$. The connected
+R multiplicity reduces to $p_++p_-$, the S multiplicity to
+$p_++p_-+1$. These distinguish the two weights, in either form.
+
+The same norm and parity argument with the Steinberg residual
+uses the three connected duals, with the coefficient of $A(e)$
+in $A(2p_b e)$ equal to one. For clarity, connected induction
+of the residual Steinberg multiplies the connected singleton
+weight by the torus rank sign up to a constant sign, so exactly
+those three duals occur. The positive sign for all four
+extensions now follows by evaluating the torus formula at a
+symmetry. There $U_b=(q^{2r}-1)/(bq-1)$, by deleting that slot
+in the symmetry formula. Hence
+$R=q+q^3+\cdots+q^{2r-1}$ and $S=q^2+q^4+\cdots+q^{2r-2}$.
+Multiplication by e changes either symmetry value $P(q)$ to
+$q^{r^2}P(q^{-1})$ by inverting q in the same product formula.
+This also handles the self-dual coincidence at $r=2$.
+
+### Separating the fixed-space traces
+
+Work now on the **element** 1-primary of dimension $2m$ and sign
+$\omega$. Suppose u belongs to its outer component. Write Q for
+the quadratic form, B for its polar form, $T=u-1$, $K=\ker T$,
+$D=\dim K$, and $2l$ for the dimension of the identity planes.
+Put $\tau$ equal to their product Witt sign (empty product one),
+replacing it by zero if any cyclic two-block occurs. In particular
+D is odd. On this primary the two raw singleton averages equal
+
+$$
+ U_b(u)=\frac{q^{D-1}-1}{bq-1}+\tau q^{D-l-1}.
+$$
+
+The first, $U_+$, is the preceding fixed-line count. To obtain
+the second we calculate R independently in the singular-line
+permutation representation. This step is needed away from a
+symmetry.
+
+**Opposite lines.** Let N be the zero-one matrix for nonorthogonal
+singular lines. It commutes with O. Its eigenvalues on the constants,
+R and S are respectively $q^{2m-2},\omega q^{m-2},-\omega q^{m-1}$
+for $m\ge3$. Here are details. Normalize a vector opposite x to
+pair to 1 with x. In a hyperbolic pair extending x, this leaves an
+arbitrary vector of the orthogonal complement and determines the
+last coefficient by singularity. For a distinct perpendicular
+line the second nonvanishing condition excludes a hyperplane,
+giving $(q-1)q^{2m-3}$ common neighbors. For a nonperpendicular
+line use it as the partner, so the complement vector must have
+nonzero norm. This gives $(q-1)(q^{2m-3}-\omega q^{m-2})$.
+Consequently on the augmentation space
+
+$$
+ N^2=q^{2m-3}I-\omega(q-1)q^{m-2}N.
+$$
+
+The zero trace of N and the two degrees above assign the roots
+to the two constituents. At a symmetry the lines moved are
+exactly the lines opposite their image, giving
+$\operatorname{Tr}(Nu)=q^{2m-2}+\omega q^{m-1}$.
+Solving together with the fixed-line count recovers the positive
+symmetry values above, so the actual permutation summands carry
+the chosen extensions.
+
+**A quadratic pencil.** For any u as above let $Z$ count vectors v
+satisfying $Q(v)=P(v)=0$, where $P(v)=Q(Tv)=B(v,uv)$.
+Take $\psi$ the standard absolute-trace additive character.
+The Gauss sum of Q is $\omega q^m$, by the plane count. For
+$t\ne0$ the Gauss sum of $tQ+P$ is $\omega q^m\psi(1/t)$.
+Here is a proof. Its polar operator relative to B is
+$tI+u+u^{-1}$, invertible since $u+u^{-1}$ is nilpotent. A singular
+fixed line is singular for the pencil too, with the same perpendicular
+space. Reducing by it multiplies both sums by q and preserves
+the Witt sign of Q. The residual isometry still has odd Dickson
+invariant since the rank of T drops by zero or two on passing
+to the quotient. More explicitly, the rank drops by two exactly
+when the line is in $\operatorname{im} T=K^\perp$. In that case
+a preimage v of its generator belongs to the perpendicular by
+$B(v,Tv)=Q(Tv)=0$. Otherwise the kernel loses a dimension upon
+restriction to the perpendicular and the image avoids the line.
+If there is no singular fixed line then D is one, since a quadratic
+form over a finite field in at least three variables is isotropic.
+A fixed nonsingular vector in this case must come from a cyclic
+two-block, so the remaining space is a plane. On a symmetry
+of vector a we have $P(v)=B(v,a)^2/Q(a)$. Completing the square
+for the absolute trace translates v by $a/(t\sqrt{Q(a)})$ and
+gives precisely $\psi(1/t)$.
+
+At $t=0$ the sum for P is
+$\omega q^m\sum_{x\in K}\psi(Q(x))=\omega\tau q^{m+D-l}$.
+Indeed sum Q on $K^\perp$ by additive orthogonality, translating
+by each $x\in K$, and multiply by the fiber size $q^D$ of T.
+The zero mark is exactly the cancellation by a nonsingular radical
+direction. Grouping the two additive multipliers for Z into
+projective directions, each nonzero scalar multiple has the same
+sum by unique square roots. The Q direction cancels the total
+from $t\ne0$. Thus
+
+$$
+ Z=q^{2m-2}+(q-1)\omega\tau q^{m+D-l-2},\qquad
+ \operatorname{Tr}(Nu)=q^{2m-2}+\omega q^{m-1}
+                     -\omega\tau q^{m+D-l-2}.
+$$
+
+The last equality subtracts $(Z-1)/(q-1)$ from the number of
+singular lines. Hence $R-qS=q-\tau q^{D-l}$ and
+$R+S=U_+-1$. This gives $R=q(q^{D-1}-1)/(q^2-1)$, proving the
+formula for $U_-=U_+-2R$. For $m=2$ the cyclic and symmetry
+calculations prove both singleton formulas directly. For $m=1$
+both averages are zero, as there is no available slot.
+
+### Five Green averages and their transport
+
+For a positive singleton carrying residual Steinberg, the additional
+weight is $2p_+ e$. Its trace on the outer unipotent is
+
+$$
+ q^{(m-2)^2}
+ \begin{cases}
+ U_+(u)&\operatorname{rank}T=1,\\
+ (q^{D-2l-[\tau=0]}-1)/(q-1)&\operatorname{rank}T=3,\\
+ 0&\text{otherwise}.
+ \end{cases}
+$$
+
+Indeed rational line induction sums the residual Steinberg trace
+on $L^\perp/L$ over stable singular lines L. The rank drop proved
+above and DM, Proposition 2.13 select exactly the quotients with
+rank one. At initial rank three the allowed lines are the singular
+lines in $K\cap K^\perp$. Its dimension is $D-2l$, and nonzero Q
+on that radical imposes one linear equation after a square root.
+
+For an arbitrary allocation use these five weights, each with
+the ordinary factor $1/z_w$ on the **local** Weyl group,
+
+$$
+ 1,\quad e,\quad 2p_+,\quad 2p_-,\quad 2p_+e .
+$$
+
+The first two values are 1 and the disconnected Steinberg trace.
+At a symmetry or a cyclic primary all individual Green traces
+are already available. Otherwise, for each formal determinant
+argument separately collect the coefficients of the unknown
+$Q_w(u)$, multiplying by the other primary Green factors and the
+ambient Weyl weights. Row reduction over the rationals on the
+five vectors, with polynomial right hand sides, tests the requested
+functional for exact membership in their span. Only a zero
+remainder authorizes evaluation. This step works in any rank
+and respects each individual rational summand. In folded rank
+two the five vectors are independent. For example on the two
+length-two classes a vanishing combination forces both constant
+and determinant coefficients to vanish. The two negative
+singletons then kill the fourth coefficient, and the other two
+singleton classes separate the remaining pair. This recovers
+every individual Green trace on that primary, including in
+arbitrary ambient rank.
+
+There is also a direct singleton calculation with arbitrary
+other element primaries. At a fixed slot the torus argument is
+one and the average is $U_b(u)$. A nonfixed primary can take
+the marked slot only at degree one and sign b. Each of the phases
+$x,x^{-1}$ then contributes
+$((bq)^j-1)/(bq-1)$ where j is its number of Jordan blocks.
+In GL the marked cycle average is rational line induction evaluated
+by counting eigenlines. For U the same symmetric group average
+substitutes $-q$ in each Green polynomial by
+[Thiem–Vinroot, (4.3) and Theorem 4.1](https://arxiv.org/pdf/math/0511220#page=14).
+All remaining slots sum to the trivial character. These are exactly
+the terms of the allocation above, since marking the singleton
+cancels its relative centralizer factor. A free character $\xi$
+multiplies each term by its own $\xi(x)$ and the raw sum by b
+for the positive extension. With trivial parameter take the two
+raw averages and their half combinations for R and S.
+
+**Checks independent of numerical specialization.** In split rank
+three the Klein quadric identifies the points with two-spaces of
+a four-space. A symmetry corresponds to a symplectic polarity.
+Indeed the exterior-square polarity interchanges one complementary
+basis pair and fixes the other four basis elements in a symplectic
+frame. The fixed two-spaces are the Lagrangians, numbering
+$(q+1)(q^2+1)$. On the point augmentation module inside the
+two-space module the intertwiner is point-to-polar-hyperplane
+incidence divided by q. To see this, sum the polar hyperplane
+indicator over points of a two-space. The answer is one plus q
+times the indicator that the polar point lies in that two-space.
+Incidence embeds the point module since its Gram matrix has
+positive constant eigenvalue on the augmentation. Thus the trace
+on the augmentation of degree $q^3+q^2+q$ is
+$((q^3+q^2+q+1)-(q^2+q+1))/q=q^2$.
+Subtracting this and 1 gives $q^3+q$ on the row of degree $q^4+q^2$.
+
+For a second check on $[4,1,1]$, write the space as a cyclic
+four-block C and an identity plane E of sign $\tau$. In C use
+$v,Tv,T^2v,T^3v$ and scale so $B(v,T^3v)=1$.
+Then $B(Tv,T^2v)=Q(T^2v)=1$ and $Q(T^3v)=0$ by adjunction
+and invariance. Put $h=Q(Tv)$. The perpendicular quotient by
+the bottom line has binary form $h a^2+ab+b^2$ and sign
+$\omega\tau$. Consequently
+$P(av+bTv+cT^2v+dT^3v)=h a^2+ab+b^2$.
+For $a=0$ the equation $P=0$ forces $b=0$ and
+$Q(cT^2v+dT^3v)=c^2$ determines c uniquely for each vector
+in E. For $a\ne0$ there are $1+\omega\tau$ choices for $b/a$
+and then exactly one d gives the required norm. Summing gives
+$Z=q^3+(q-1)(1+\omega\tau)q^3=q^4+(q-1)\omega\tau q^3$.
+The two eigenvalue equations now give $R=q,\ S=\tau q$.
+The anisotropic positive extension has trace $q-1-\tau q$,
+namely $-1$ or $2q-1$. This distinguishes the planes even though
+Steinberg vanishes on both.
+
+Three perpendicular swaps in dimension eight give $D=5,\tau=0$,
+so $R=q^3+q,\ S=q^2$. For the collinearity adjacency
+$J-I-N$, the positive eigenvalue belongs to S in the split
+form and to R in the nonsplit form. This is another check away
+from a symmetry, where the trace depends on more than the square
+of the element.
+
 ## Steinberg benchmark
 
 [DM, Proposition 2.13](https://msp.org/pjm/2015/279-1/pjm-v279-n1-p10-p.pdf#page=11)
@@ -464,7 +761,7 @@ of rank three after subtracting the identity. A quasi-semisimple
 outer unipotent would have rank one there. Thus this trace is zero
 even though both elements square to one.
 
-## Independent rank-two checks and remaining input
+## Independent rank-two checks
 
 For even q the determinant form on two-by-two matrices identifies
 split SO₄ with $\mathrm{SL}_2(q)^2$. In tensor coordinates an outer
@@ -507,12 +804,27 @@ torus. The Steinberg checks give q and 0 at the first two classes.
 Both models test these expressions before field specialization.
 The algorithm uses the same folded torus sum in every rank.
 
-The first extra even-field fixed dual input already occurs in
-split SO₆, for example the unipotent row of degree $q^4+q^2$ at
-a symmetry. A general implementation needs its ordered twisted
-Weyl coefficients and any complementary nonuniform functions.
-On the element side, for an anisotropic GL₁-type dual factor and a
-trivial residual, one already needs the weighted twisted Green
-sum at the two $[4,1,1]$ classes. The singular-line argument
-computes the **split** factor there. The code rejects the
-anisotropic request instead of assigning its sign by analogy.
+## What remains undetermined in characteristic two
+
+Two independent problems remain. First, for an invariant SO row
+$\rho$ beyond these families the expansion requires the **signed**
+pairings of one consistently ordered extension with each $R_w(1)$,
+and the value of the residual function after subtracting their
+orthogonal projection. For example in split rank four the symbol
+$(0,1,2,3)/\varnothing$ is cuspidal. Connected parity alone does
+not supply its signed twisted coefficients. [Lusztig, §2.21](https://arxiv.org/pdf/1108.5468#page=23)
+describes a family sum with unspecified extensions and defers the
+proof. We do not use that announcement to order individual rows.
+
+Second, already for a trivial residual on a plane, a free positive
+degree-three primary in split rank four needs $Q_{(+3)}(u)$ at
+$[6,1,1]$. It is the coefficient of the identity argument, with
+positive induction sign. Every combination of the five
+weights takes the same difference on $(+3),(-3)$ as on
+$(+2,-1),(-2,-1)$ in the appropriate determinant order.
+In detail, order both pairs by $e=+1,-1$. Neither contains a
+positive singleton and each pair has constant $p_-$. Thus each
+difference is twice the coefficient of e. The indicator of $(+3)$
+fails this test, also after the common $1/z_w$ factors are cleared.
+A new Green identity is needed even independently of the extension
+problem. The evaluator rejects uncertified requests.
