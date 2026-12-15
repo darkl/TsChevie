@@ -274,9 +274,9 @@ catalogs remain open.
 ## Ordinary orthogonal characters
 
 The [orthogonal character evaluator](orthogonal-character-values.md) supports
-odd-characteristic vector SO groups in split B and both D forms. Its full dual
-centralizer must be a Levi with GL/unitary factors and an optional positive core.
-Every unipotent core row is included. The evaluator adds the localized
+odd-characteristic vector SO groups in split B and both D forms. It accepts GL/unitary
+factors, positive cores, spinor twists and, in even SO, both fixed dual
+spaces together. Every unipotent core row is included. The evaluator adds the localized
 Fourier terms to its torus projection and retains the rational Witt,
 component and orientation labels. The [normalization proof](orthogonal-character-values.md#localizing-the-other-fourier-columns)
 states the large-field comparison and the base-change inputs for all odd q.
@@ -288,8 +288,11 @@ labels and keep their quadratic powers symbolic. In even SO an
 isolated negative dual plane is supported when no positive fixed dual
 space is present, using its prescribed quadratic torus character.
 Mixed parabolic counts check this route through rank four in both
-Witt forms. Simultaneous fixed dual spaces requiring a non-Levi or
-disconnected dual centralizer and characteristic-two SO remain open.
+Witt forms. [Ordered even SO constituents](orthogonal-character-values.md#choosing-an-individual-even-so-constituent)
+use the full two-symbol Fourier expansion. Tests cover the mixed SO₆
+difference, both relative forks in SO₈ and nonsplit SO₁₀ local-system
+transport. Simultaneous fixed dual spaces in odd-dimensional SO and
+characteristic-two SO remain open.
 
 ## Full Deligne–Lusztig class functions
 

@@ -52,8 +52,9 @@ label its unipotent characters, with degrees expressed in the field size q.
 | `tschevie/hecke`     | Standard and Kazhdan–Lusztig bases, cells and character tables      | [Unequal parameters in B₂](docs/hecke.md#type-b-unequal-parameter-character-tables), [Schur elements](docs/hecke-schur.md)                                                                                            |
 | `tschevie/unipotent` | Classes, characters, Green and ICC tables, Levi maps and formulas   | [Class labels](docs/unipotent-data.md), [characters](docs/unipotent-characters.md), [Green values](docs/green-values.md#symbolic-and-numeric-calls), [ICC matrices](docs/icc.md), [Levi maps](docs/harish-chandra.md) |
 
-Exact [ordinary orthogonal Levi-series values](docs/orthogonal-character-values.md)
-retain the vector lattice, rational class labels and formal determinant characters.
+Exact [ordinary orthogonal character values](docs/orthogonal-character-values.md)
+retain rational class labels, formal determinant characters and the
+two [ordered SO constituents](docs/orthogonal-character-values.md#choosing-an-individual-even-so-constituent).
 
 Actual [irreducible values on symplectic Jordan classes](docs/unipotent-mixed-values.md)
 include every Sp series in characteristic two. For odd fields, the guide covers

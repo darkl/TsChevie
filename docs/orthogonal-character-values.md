@@ -5,9 +5,10 @@ irreducibles on supplied rational Jordan classes, with q and the
 determinant characters left formal. The current domain consists of the
 vector forms SO(2n+1), SO(2n) and SO⁻(2n) at odd prime powers. It includes
 all unipotent rows, and series with nonfixed dual primaries and an
-optional positive unipotent core. Their [spinor-norm twists](#spinor-norm-twists)
-and [isolated negative dual planes](#isolated-negative-dual-planes) in even SO
-are also supported. See the [local trace proof](#localizing-the-other-fourier-columns)
+optional positive unipotent core. Their [spinor-norm twists](#spinor-norm-twists),
+[isolated negative planes](#isolated-negative-dual-planes) and
+[ordered constituents with both fixed dual spaces](#choosing-an-individual-even-so-constituent)
+in even SO are also supported. See the [local trace proof](#localizing-the-other-fourier-columns)
 and the [SO₅ calibration](#fixing-the-two-so₅-labels).
 
 ```ts
@@ -68,11 +69,12 @@ adding all the nonuniform Fourier columns.
 In odd SO this row labels the corresponding unipotent of the dual
 symplectic factor through the common classical symbols.
 
-The residual rank plus the sum of d\*m must equal the vector rank.
-With `negativePlane`, add one to that sum and omit `residual`.
-In even SO its residual Witt sign times the product of sign^m
-must be the ambient Witt sign. With no residual factor its Witt
-sign is +1.
+The sum of d\*m and all fixed ranks must equal the vector rank.
+In even SO the fixed-space Witt signs times the product of sign^m
+must give the ambient sign. Absent factors have sign +1. With a
+positive `residual`, `negativePlane: { form }` abbreviates
+`negative: { rank: 1, form, characterIndex: 0 }`. Each plane uses its
+prescribed quadratic or trivial character and needs no free exponent.
 
 The class input is a marked parameter from
 [the odd and even SO catalogs](symbolic-deligne-lusztig.md),
@@ -169,14 +171,14 @@ from the spin covering lattice: its nontrivial obstruction character
 on a rational torus is dual to the central order-two mark. On a
 signed cycle its exponent is $(q^d-\tau)/2$, exactly as above.
 This covers rows with a negative core and no positive fixed dual
-space by twisting the existing positive-core construction. It does
-not introduce an ordering of constituents in other Lusztig series.
+space by twisting the existing positive-core construction. With two fixed dual spaces the spinor twist exchanges
+the two symbols on their combined core.
 
 ## Isolated negative dual planes
 
 In even SO, `negativePlane: { form }` prescribes a negative dual
-eigenspace of dimension two. All other dual eigenvalues must be in
-the nonfixed `factors`, so `residual` is omitted. Both Witt forms of
+eigenspace of dimension two. For an isolated plane omit `residual`
+and put all other dual eigenvalues in the nonfixed `factors`. Both Witt forms of
 the plane are allowed. It contributes rank one and its Witt sign to
 the ambient rank and form equations. It contributes no free character
 coordinate, and `spinorTwist` can be applied as well.
@@ -243,16 +245,54 @@ Its determinant is the same and the residual plane coordinate is
 always −1. The tests assert these expressions for m = 1, 2 and 3,
 before choosing a field.
 
-### The remaining constituent identity
+## Choosing an individual even SO constituent
 
-If a positive fixed dual space is present as well, the full
-centralizer is $S(O(V_+)\times O(V_-))$ times the nonfixed factors.
-Simultaneous determinant reversal contributes a second component.
-Its connected subgroup can still be toral on the negative plane,
-but the full-centralizer Levi theorem above no longer applies.
-The API rejects that input explicitly. In odd SO the dual negative
-plane is symplectic of dimension two and is not a torus, so it
-does not satisfy the plane hypothesis even without a positive core.
+When both fixed dual spaces are nonzero, enter the positive one in
+`residual` and the negative one in `negative`, using the same rank,
+form and unipotent row conventions. The following example selects
+the two irreducibles over the same dual pair of split planes.
+
+```ts
+import { rootdatum, evenOrthogonalClassTypes, orthogonalCharacterExpression } from 'tschevie';
+
+const G = rootdatum('so', 4);
+const point = evenOrthogonalClassTypes(G, { scope: 'all' }).classInfo({
+  primary: [],
+  plusOne: { rank: 2, form: 'split', unipotentLabel: '2,2(11)' },
+}).parameter;
+const plane = { rank: 1, form: 'split', characterIndex: 0 } as const;
+for (const constituent of ['+', '-'] as const) {
+  const row = { factors: [], residual: plane, negative: plane, constituent };
+  const formula = orthogonalCharacterExpression(G, row, point);
+  const v = formula.specialize({ fieldSize: 3, eigenvalues: {} });
+  console.log(constituent, v.value.toString());
+}
+```
+
+```text
++ -1
+- 2
+```
+
+A symbol is degenerate if its two rows coincide. For a nondegenerate
+symbol put the longer row on top, breaking a tie by putting the
+largest entry outside the intersection on top. This is independent
+of a simultaneous symbol shift. The two degree-q rows in the split
+SO₄ catalog carry the two degenerate fork labels. The plane symbols
+are $((1),(0))$ and $((0,1),\varnothing)$ in split and nonsplit order.
+
+| Fixed dual symbols     | Selector                             | Meaning                                                            |
+| ---------------------- | ------------------------------------ | ------------------------------------------------------------------ |
+| Both nondegenerate     | `constituent: '+'` or `'-'` required | Keep both marked orders or transpose the second                    |
+| Exactly one degenerate | Omit `constituent`                   | Either choice of the single fork gives the same SO row             |
+| Both degenerate        | Omit `constituent`                   | Reversing one fork changes the SO row, reversing both preserves it |
+
+This convention names the rows by normalized traces. It makes no
+assumption about signs in a different character table. In particular
+the `orientation` of the entire dual embedding acts by an isometry of
+determinant −1. A nonsquare similitude acts differently.
+
+### Tensor check in dimension four
 
 The smallest constituent separation occurs already in split SO₄.
 Take the dual parameter with one positive plane and one negative
@@ -275,30 +315,47 @@ and unequal-sign tensor pairs. Indeed the rational SO₄ component
 outside the image of Spin₄ acts by the nonsquare diagonal
 automorphism on both SL₂ factors and exchanges both exceptional
 pairs. Clifford theory pairs $(++),(--)$ and $(+-),(-+)$.
-Multiplying the two traces gives the unordered values
+Multiplying the two traces gives the respective values
 
 $$
  \frac{1+\delta q\kappa(bc)}2,\qquad
  \frac{1-\delta q\kappa(bc)}2 .
 $$
 
-They differ even though the torus sum is one. This specifies the
-missing identity precisely: an ordered component intertwiner must
-identify the difference of the two ordinary constituents with a
-normalized local trace, beginning with
-$\chi_+(t_b\otimes t_c)-\chi_-(t_b\otimes t_c)
-=\delta q\kappa(bc)$ in this tensor marking, and transport that
-ordering through higher-rank induction and both Witt forms. The
-current calculation proves the toral connected route and the
-spinor twist. It does not assert that this rank-two ordering
-already supplies that family-wide trace.
+In this order they are the `+` and `-` rows. To fix the rational
+mark, take half the product of the two alternating forms. On a
+generator $v=f\otimes f'$ of the long chain,
+$B(v,(g-1)^2v)=bc$. Thus $\kappa(bc)$ is +1 on `2,2(11)` and −1
+on `2,2(2)` by the chain normalization below. The signed formula
+in the [two-symbol calculation](#the-two-symbol-calculation) has
+$h=k=1$ as its only separating column here. Its coefficient for
+`+` is $2(1/2)^2=1/2$, and its local trace is
+$\delta q\kappa(bc)$. This identifies the equal-sign tensor pair.
+
+For positive split and negative nonsplit planes the degree is
+$(q^2+1)/2$. Over the tensor cover Frobenius exchanges the factors.
+The fixed spin group is $\mathrm{SL}_2(q^2)$, acting by the tensor of
+the natural representation with its conjugate. On $t_b$ the same
+calculation gives $B(v,(g-1)^2v)=N(b)$, so the mark is
+$\kappa_{q^2}(b)$. The trace of the two exceptional principal rows
+there is $(1\pm\kappa_{q^2}(b)\mathfrak g_{q^2})/2$ for the additive
+character lifted by trace. Indeed a rational Borel gives the usual
+quadratic principal series on the spin cover. Its two summands factor
+through the image of Spin and the remaining central sign is fixed by
+the negative plane. If $j^2=c$ is nonsquare in the base, then
+$\mathrm{Tr}((x+jy)^2)=2x^2+2cy^2$. Factoring the Gauss sum gives
+$\mathfrak g_{q^2}=\kappa(4c)\mathfrak g_q^2=-\delta q$.
+For the stated negative symbol the Fourier weight at $k=1$ is
+$1/2$ again. The nonsplit origin supplies the additional minus sign.
+Both forms therefore give an independent check of the separating
+term, with the sign of the ordered row fixed by the trace convention.
 
 ## Reduction and proof
 
 Let G be one of these connected algebraic groups with its specified
 Frobenius. Write epsilon_K = (−1)^(rational split rank of K).
 Assume a rational semisimple element s* in the dual group has full
-centralizer a Levi L*. In the implemented domain L\* consists of
+centralizer a Levi L*. For this first reduction L\* consists of
 the positive fixed-space factor, if present, and the stated GL and
 unitary factors. There is no negative fixed dual eigenspace. On the
 element side g can be any supported rational class, including one
@@ -532,7 +589,7 @@ length. Subtract the staircase in each row to obtain its bipartition ρ
 already evaluated. A degenerate D pair has no higher column and is
 resolved by the two marked torus classes.
 
-In D take the second symbol of W to be empty. By W, §§3.6(iii),(vii)
+For one positive core in D take the second symbol of W to be empty. By W, §§3.6(iii),(vii)
 and 4.4, odd h vanishes on SO. Interchanging the two rows of C
 multiplies its trace by the Witt sign of the **residual** group.
 It multiplies the Fourier coefficient by the same sign
@@ -561,7 +618,176 @@ row and column sign correction relative to the reversed pairing. The
 ordered formula also covers larger families. The rank-16 test checks
 all entries of the eight-singleton family.
 
+### The two-symbol calculation
+
+Here is the formula for the disconnected dual centralizer in even SO.
+Start with the fixed core of rank $n_0=a+b$, with $a,b>0$ and Witt
+sign $\eta=\eta_A\eta_B$. Its dual involution has spaces of dimensions
+$2a,2b$. Write $A,B$ for the marked symbols, of respective Witt signs
+$(-1)^{\mathrm{def}(A)/2}$ and $(-1)^{\mathrm{def}(B)/2}$.
+We use W, §§2.1–2.2, 3.1–3.6, 4.3–4.4, 5.1 and 9.7–9.8 over large
+fields first. The [descent below](#passing-from-large-fields-to-every-odd-q)
+specifies the same ordering in each odd characteristic.
+
+**Which rows.** In the full orthogonal group, W labels quadratic-unipotent
+characters by ordered symbols and normalizes the cuspidal choices by
+Theorem 5.1. Write $\sigma$ for transposition of a symbol. Tensoring by
+determinant acts by $(\sigma A,\sigma B)$, a proper similitude of nonsquare
+multiplier by $(A,\sigma B)$, and the spinor character by $(B,A)$.
+On this core the central character at $-I$ is $\eta_B\delta^b$.
+For an O irreducible $\pi$, Frobenius reciprocity gives
+
+$$
+ \langle\pi|_{\mathrm{SO}},\pi|_{\mathrm{SO}}\rangle
+ =1+\langle\pi,\det\otimes\pi\rangle.
+$$
+
+Thus restriction is irreducible unless both symbols are degenerate.
+Two irreducible restrictions agree exactly up to simultaneous
+transposition. This proves the two choices in the first row of the
+selector table and uniqueness in the second. In the third case
+restriction has two inequivalent summands interchanged by an isometry
+of determinant −1. The argument below resolves them individually.
+
+**Uniform part and degree.** The connected dual centralizer is
+$H=\mathrm{SO}(V_+)\times\mathrm{SO}(V_-)$ and the full one is
+$S(\mathrm O(V_+)\times\mathrm O(V_-))$. Let $\gamma$ be the simultaneous
+graph action on H, realized by a rational reflection in each space.
+Let $\alpha,\beta$ be the two connected labels with their forks, and
+$c$ the order of the stabilizer of $(\alpha,\beta)$ in $\langle\gamma\rangle$,
+understood as the group of order two even when its action is trivial.
+Then $c=2$ when both symbols are nondegenerate and 1 otherwise.
+The $\gamma$-orbits of two degenerate connected labels are precisely
+the two relative forks. By
+[Lusztig, Proposition 5.1](https://www.numdam.org/item/AST_1988__168__157_0/)
+in the form used in W, §§9.7–9.8, each orbit gives c SO rows.
+Their degrees are
+
+$$
+ \frac{|{\rm SO}_{2n_0}^\eta(q)|_{p'}}{c\,|H^F|_{p'}}
+ \alpha(1)\beta(1).
+$$
+
+For the projection take the product of the two connected unipotent
+torus expansions above, divide by c, concatenate the marked cycles
+and put the quadratic character on every second-factor cycle. The
+two fork parities add modulo two. To prove this, write $a(t)$ for
+the product of the connected scalar products at a marked pair of
+tori t and $z(t)$ for the product of their rational Weyl centralizers.
+The SO scalar product with the resulting torus row is
+$(a(t)+a(\gamma t))/c$ by the same proposition. The norm squared
+of that row is $z(t)|\mathrm{Stab}(t)|$ by torus orthogonality.
+Indeed an element centralizing the dual point either normalizes both
+tori in H or lies in the extra component, and that coset contributes
+precisely when $\gamma$ preserves the connected torus class. Dividing
+and summing by orbits gives exactly the sum over all marked t with
+coefficient $a(t)/(cz(t))$. If both labels are degenerate their
+connected projections are orthogonal to their respective graph
+images and have norm one. Hence the orbit calculation gives norm
+one for each selected SO projection, proving that it is the full
+row. One graph reversal exchanges these two projections.
+
+**Other columns.** Suppose at least one symbol is nondegenerate.
+For a pair of output symbols $C,D$ in the two families put
+
+$$
+ h=\mathrm{def}(C)/2,\quad k=\mathrm{def}(D)/2,\quad
+ d=h+k,\quad e=h-k .
+$$
+
+Keep $h+k$ even, with $h>0$ or $h=0,k>0$. The balanced pair
+$h=k=0$ is already included in the projection. For each retained pair
+use the weight
+
+$$
+ 2 F(A,C) F(B,D)\,
+ \frac{\nu(w_1)^{[h<0]}\operatorname{tr}\rho_C(w_1)}{|Z(w_1)|}
+ \frac{\nu(w_2)^{[k<0]}\operatorname{tr}\rho_D(w_2)}{|Z(w_2)|}.
+$$
+
+Here the signed permutation classes have ranks $a-h^2,b-k^2$,
+Z is their signed-group centralizer, $\nu$ is the product of cycle
+signs and $\rho$ is obtained as above with the longer row first.
+For `-` replace B by $\sigma B$. Apply the allocation rule below to
+the concatenation of $w_1,w_2$ and any free cycles. A length-l
+cycle of sign $\tau$ in $w_2$ contributes its evaluation
+$x^{(q^l-\tau)/2}$. On −1 this is $\tau\delta^l$. On a primary of
+degree j with return sign s, write $l=jm$, $\tau=s^m$.
+The quotient $(q^l-\tau)/(q^j-s)$ is congruent to m modulo two.
+Thus even m gives one and odd m gives the primary quadratic character,
+unchanged by inversion or Frobenius. This proves the symbolic phase
+reduction even for a point defined over a smaller field.
+
+For each fixed element block define $L_r$ with signed index r,
+using its own assigned cycles w, Witt sign $\epsilon$ and unipotent u.
+
+- For $r>0$ take $\epsilon\mathcal G_r(w,u)$.
+- For $r<0$ take $\nu(w)\mathcal G_{-r}(w,u)$.
+- For $r=0$ use one on an absent space. On a nonempty space require
+  $\nu(w)=\epsilon$ and sum the two connected torus values related
+  by a determinant reversal. Retain both even when equal.
+
+The fixed-block contribution is
+$\delta^{|d|/2}L_d(w_+,u_+)L_e(w_-,u_-)$.
+The positive-defect Green rows here include the
+[nonsplit transport](#the-full-orthogonal-lift-on-nonsplit-blocks).
+For two nondegenerate symbols let U be the projection, E the sum
+of these contributions with even h and k, and J the sum with odd
+h and k, using B in its marked order. Include the free factors and
+rational induction sign in each. Then
+
+$$
+ \chi_+=U+E+J,\qquad \chi_-=U+E-J,\qquad \chi_+-\chi_-=2J.
+$$
+
+**Proof.** W, Theorem 5.1 and the involutivity in §2.1 express the
+O character by the tensor Fourier transform. The determinant of the
+semisimple seed is $(-1)^{e^2}$, so the other parity has zero restriction.
+By §3.6(vii) simultaneous transposition multiplies the column by
+$\eta$, and by §2.1 it multiplies the Fourier product by the same
+sign. Pairing these two terms gives the factor 2. Transposing B
+alone multiplies the Fourier product by $(-1)^k$, proving the
+difference formula. The two signed weights are W, §3.3(1).
+The perverse shift cancels the common $(-1)^{n_0}$ since
+$h^2+k^2$ is even. The remaining induction has a single connected
+trace by W, §3.2. This also explains why one may omit the ambient
+frame reversal on these columns.
+
+The allocation proof below handles two nonempty seeds. When exactly
+one seed is empty, the other still permits determinant correction
+for an embedding. If the zero-seed element space is nonempty, the
+extra component of its full centralizer in G is no longer present
+in the inducing centralizer. The same transporter count now has
+two cosets. Their isometries reverse the two fixed spaces together.
+On the positive-defect side the resulting trace is invariant under
+the full isometry group. On the zero-defect side they give the two
+indicated Green values. If that space is absent both centralizers
+are connected and only one term occurs. This is the component factor
+of W, Lemma 7.1, with the two marked torus embeddings retained.
+
+To see the signs, write $i=2j+1$ on a seed with $|r|$ chains. W,
+§3.1 selects j even for $r>0$ and j odd for $r<0$. The latter
+choice complements the former. The product of the normalized chain
+signs $\delta^j\eta_i$ is the seed sign $\epsilon\nu(w)$ by §1.6,
+since $\sum_{j=0}^{|r|-1}j\equiv |r|/2\bmod 2$. Complementation
+therefore replaces the leading $\epsilon$ by $\nu(w)$. The extra
+$\delta$ on the positive element side occurs exactly $|d|/2$ times
+in either selection. This proves the local rule including negative
+indices.
+
+Finally, centralizing the nonfixed pairs by inverse scalings gives
+a rational Levi with a single SO factor on $V_+\perp V_-$. This
+Levi contains the **full** dual centralizer, including the reflection
+pair. The reduction theorem therefore applies after the two fixed
+spaces have been handled together. Apply the signed induction once
+with the rational rank of this combined core, append the free
+determinant characters and use transitivity. In particular it is
+the combined rank and Witt sign that enter the outer induction sign.
+
 ### Relative tori and local rows
+
+We give the single-symbol case here. For two symbols use the
+signed indices and two sets of cycles just derived.
 
 Write $\nu(w)$ for the product of the cycle signs of a signed
 permutation. The relative Weyl group is the full signed permutation
@@ -659,10 +885,11 @@ shift for a pair on u relative to this seed is
 $\dim\mathcal B_u-(E_r-t_r)/2$ (subtract the two centralizer dimensions
 and the dimension of the relative torus, then divide by two).
 Multiplying by the seed value gives exactly the kernel shift for
-every stalk. S, Theorems 3.8, 4.2–4.3 and Corollary 4.4 identify the
-relative characters and normalize the rational local systems to one
-at the chosen origins. For positive defect in nonsplit even SO the
-relative Weyl action of Frobenius is trivial.
+every stalk. S, Theorems 3.8 and 4.2 give the correspondence and
+split normalization. Use Theorem 4.3(ii) for principal nonsplit
+extensions. For positive defect in nonsplit even SO the relative
+Weyl action is trivial, and we compute the full isometry action
+on each local system separately below.
 
 One must still identify the lift used in twisting this normalization.
 In [Waldspurger, _Astérisque_ 269, VIII.8–10](https://www.numdam.org/item/AST_2001__269__1_0/)
@@ -751,6 +978,143 @@ tables and all uniform columns unchanged. The test on (7,5,3,1)
 checks all eight points in both forms. For other supports the raw
 interval basis applies except for the two-bit change described above.
 
+### The full orthogonal lift on nonsplit blocks
+
+This step matters even for a single separating coefficient. The
+cached Green matrix uses ordinary binary component characters on
+every support. We must transport them to one common Frobenius
+normalization before using a positive even defect on a nonsplit
+element block. The following gives the full-isometry lift of
+[Waldspurger, _Astérisque_ 269, VIII.11–12](https://www.numdam.org/item/AST_2001__269__1_0/),
+with the change of rational representative made explicit. We give
+the line-restriction argument because that volume imposes a large
+characteristic hypothesis. Here p need only be odd.
+
+Fix a defect $r>0$ even. On a support $\lambda$, write $m_i$ for
+the multiplicity of odd size i. A local character has an interval
+mask $b_i$ modulo simultaneous complementation. List the sizes with
+$m_i$ odd in **increasing** order $j_1,\ldots,j_{2t}$ and set
+
+$$
+ N(b)=\sum_{l=1}^{2t}(-1)^{l+1}b_{j_l}.
+$$
+
+Use the unique lift $\tilde b$ with $N(\tilde b)=r/2$. Indeed
+the distinguished symbol starts with the first entry in the top row
+and alternates. Each odd size gives an interval of length $m_i$,
+and an even pair gives a double. A flip in an even-length interval
+leaves the defect unchanged and flipping an odd-length interval
+changes it by minus twice its initial row surplus. Thus the signed
+defect after flipping is $-2N(b)$, and complementation changes its
+sign. This is precisely VIII.11 in reversed list order. The positive
+seed selects the first, third and subsequent alternate odd sizes.
+
+**Transport lemma.** Normalize the cuspidal system to one on the
+split representative and extend it to the full isometry group by
+that seed mask. On each top local system the corresponding lift is
+$\tilde b$. In particular changing Frobenius by a reflection in
+the multiplicity space of size i contributes $(-1)^{\tilde b_i}$
+relative to the split normalization.
+
+**Proof.** The action on an SO local system has exactly two possible
+extensions because the component groups consist of sign tuples with
+and without the product-one condition. On the seed the statement
+is the chosen extension. For positive defect the residual rank-zero
+seed space has dimension $r^2>0$. Use a reflection there when
+extending to a disconnected isometry. It commutes with the relative
+signed permutations up to connected Levi action, as the signed
+permutations permute hyperbolic pairs and correct determinant on
+the longest chain. The seed reflection can itself be chosen on that
+chain. In particular the relative modules have no additional graph
+permutation.
+
+If the relative rank is positive, restrict the bipartition by removing
+a corner. The branching is multiplicity one. By S, (4.14.1–2), one
+entry of the Springer symbol decreases by one, keeping the same
+ordered rows. Use the order of defect $-r$ at both ends. In the
+ordered list of entries there is no crossing of unequal entries
+except the formation or separation of a double. In terms of chains
+(S, §§3.6(b), 4.9) one odd chain shortens by two, two equal odd
+chains shorten by one to an even pair, or an even pair shortens
+by one to two odd chains. A pair of zero entries can be dropped.
+There is an untouched odd chain in each move. In the first case
+there were at least two odd chains. In the second the two removed
+chains at one size leave the parity of its multiplicity unchanged,
+so there remain at least two odd-multiplicity odd sizes. In the
+third the old odd chains remain. On such a surviving chain the two
+masks agree. In fact its single stays in its original row and its
+position in the alternating order is unchanged modulo two. When
+intervals join or split, the row of each surviving single still
+reads the flip of its new interval. Dropping a leading double
+shifts both rows equally.
+
+Choose the line of S, §4.9 in the changed summand, leaving that
+surviving chain orthogonal to it. The induced quotient is split with
+the stated normal form. For a shortened odd chain, removing its ends
+changes the anti-diagonal sign as required by (2.9.1). For a pair
+the two primitive lines make a hyperbolic plane. Reflect on the
+untouched chain, acting by −1 there and trivially elsewhere. This
+common determinant-reversing isometry fixes the line and acts by the
+same reflection on its quotient. It fixes a top incidence component
+(the closure of the identity double orbit in these adapted frames).
+It fixes them all because the two connected-group component groups
+act transitively on that set and commute with the reflection
+(S, §§4.7–4.8 and the argument of Lemma 4.13). Split Frobenius
+also fixes them by Proposition 4.10.
+
+Now use the twisted restriction identity S, Corollary 1.9, on
+Frobenius composed with this reflection. With the two local
+characters extended by their proposed signs, the reflection factors
+on the two fibres cancel. The trace on the multiplicity space is
+therefore the split trace with the same power of q. Since the
+restricted relative summand has multiplicity one and the action on
+the relative Weyl group is trivial, this determines the scalar on
+the entire relative module by (1.6.2) and induction. Equivalently,
+the two proposed lifts agree on the common reflection, which
+distinguishes the two extensions. This proves the lemma. The proof
+only needs a **common** reflection for each restriction step. The
+smallest odd size of the source need not give the chosen reflection
+on the quotient. Thus we use the restriction identity directly here
+rather than assigning a common trivial sign to all nonprincipal
+systems at the smallest-chain representatives.
+
+**Conversion to the cached row.** The nonsplit origin in this guide
+changes the shortest odd chain on each support. Changing the seed
+there contributes −1. Consequently the multiplier on the cached
+interval character, relative to that seed, is
+
+$$
+ (-1)^{1+\tilde b_{i_{\min}}}.
+$$
+
+The relative Weyl pairing and IC transition coefficients are unchanged.
+Indeed the relative action is split and all its irreducibles have
+identity extension, so the same triangular factorization computes
+the transition between compatibly normalized functions. Only the
+expansion of local systems into rational columns changes. If $R(x)$
+is the row in the linear marking and B the set of masks acquiring a
+minus sign, subtract
+
+$$
+ \frac{2}{|A(u)|}\sum_{y\in A(u)}R(y)\sum_{b\in B} b(x)b(y)
+$$
+
+from $R(x)$ by binary character orthogonality, writing b also for
+its sign character. This works even if no translation of points
+realizes all multipliers. It preserves the supplied Green table and
+the principal series. In particular the sign is applied separately
+to each element block, even when the **ambient** space is split.
+
+For example, on $(5,3,1,1)$ the defect-two systems, in the increasing
+size order $1,3,5$ with last bit suppressed, are 01 and 11. Their
+positive lifts select $\{3\}$ and $\{1,3\}$. The correction on the
+nonsplit space is respectively −1 and +1. For the dual positive
+rank-four row `.3` in the nonsplit form and a split negative plane,
+the two values at `5311(11,11)` are $(q^3\pm\delta q^4)/2$.
+Changing the second component reverses their order. Changing just
+the first from `11` to `2` gives two zeroes. Omitting the transport
+would give a rational noninteger $q^3/2$ on the first class.
+
 ### Passing from large fields to every odd q
 
 We spell out the hypotheses of this step. W, introduction and
@@ -820,6 +1184,55 @@ have nonzero integral norm divisible by infinitely many primes.
 This proves equality at q. No small-field phase is selected by a
 numerical fit.
 
+For two fixed dual spaces, torus multiplicities identify the
+connected-label orbit but are constant on the two members of a
+nondegenerate pair. We descend **each function**, as follows.
+
+First omit the free primaries. For sufficiently large $\ell$ the
+large-field functions are irreducibles. The field automorphism of
+order $\ell$ permutes the quadratic-unipotent irreducibles, a set
+of bounded size in fixed rank by the ordered-symbol list and
+Clifford restriction. Hence it fixes each row. The congruence of
+Geck, Lemma 2.2, identifies each value on the base group modulo
+$\ell$ with that of a signed irreducible of the base group. The
+candidate itself specializes compatibly at every element. Indeed
+quadratic powers are unchanged because their cyclic order ratios
+are odd, the interval lifts use only the Jordan data, and
+$\delta_Q=\delta_q$. All remaining operations are fixed rational
+polynomials and finite sums with fixed denominators.
+
+There are finitely many signed irreducibles of the base group.
+Take a common infinite subsequence of primes with constant descents
+for the finite list of ordered rows. For every base element the
+difference from the symbolic candidate is now zero modulo infinitely
+many primes in a fixed number field. Clearing denominators and taking
+norms proves equality. The sign is positive by the degree formula:
+the value at 1 agrees with that rational function at infinitely many
+extension sizes and hence identically, and the group factors and
+generic degrees are positive at q. The two descents are distinct by
+injectivity of signed base change for each such prime. Every recurring
+subsequence gives those same functions. This defines the ordering at
+small q without making a choice between two equal projections.
+
+To see that the connected labels persist, apply Cotner's theorem to
+each marked torus. Norm pullback preserves its dual point because
+the lattice norm $1+F^*+\cdots+(F^*)^{\ell-1}$ divided by
+$(F^*)^\ell-1$ is $(F^*-1)^{-1}$. A nonzero pairing identifies the
+rational series. The orbit sum of the two tensor projections
+determines the individual graph-invariant factors up to scale by
+taking the two tensor factors. If a factor is degenerate its graph
+sum retains the underlying equal bipartition by Weyl orthogonality.
+In the case of two degenerate factors the graph-anti-invariant
+tensor also survives, with a sign recording the relative fork.
+These projections thus recover exactly the connected-label orbit
+by the injectivity argument above. The factor c gives the full
+number of rows over it. Finally signed base change commutes with
+induction from the combined rational Levi. This carries the result
+to all admissible free primaries with their given determinant
+characters, in either orientation. It also preserves the spinor
+exchange since the torus signs and all fixed-space discriminants
+persist.
+
 ## Limits and verification
 
 The tests recover the unipotent input tables in both SO₈ forms and
@@ -829,11 +1242,15 @@ formal determinant arguments. These are consistency checks. The
 parabolic calculation at SO₅ supplies an independent ordered check.
 The verification does not enumerate arbitrary-rank character tables.
 
-The character-side hypothesis permits an isolated negative plane in
-even SO and the spinor twists described above. It still excludes
-simultaneous fixed dual spaces requiring a non-Levi or disconnected
-dual-centralizer calculation. Characteristic-two SO
-requires a separate class provider. These restrictions concern the
-dual series and characteristic. Both fixed signs, mixed unipotent
-parts and disconnected centralizers are permitted on the element
-side in the supported odd-characteristic groups.
+The even SO tests retain both constituents on regular unipotents,
+induce their difference through a marked GL₁, compare both relative
+forks on a very-even pair, and check the four rational labels on
+(5,3,1,1). These are tests of the calculation, independent of the
+prime-extension argument.
+
+The two-symbol result concerns the even vector groups in odd
+characteristic. In odd-dimensional SO, simultaneous positive and
+negative dual spaces in the dual symplectic group still require
+their own trace calculation. Characteristic-two SO requires a
+separate class provider. The supplied element may have both fixed
+signs, mixed unipotent parts and disconnected centralizer.

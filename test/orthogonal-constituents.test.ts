@@ -162,3 +162,117 @@ it('transports the two local systems separately at 5311 in SO10', () => {
       }
   }
 });
+
+// The stable lines in the hyperbolic plane have eigenvalues x and x^-1.
+// The only remaining stable isotropic line is the bottom of the 3-chain.
+// Its quotient has no separating defect, so it drops out of the difference.
+it('induces the ordered difference through a free determinant factor', () => {
+  for (const [form, epsilon] of forms) {
+    const G = group(3, form);
+    const catalog = a.evenOrthogonalClassTypes(G, { scope: 'all' });
+    const p = catalog.classInfo({
+      primary: [{ degree: 1, sign: 1, partition: [1] }],
+      plusOne: { rank: 2, form, unipotentLabel: '2,2(11)' },
+    }).parameter;
+    const x = p.cycles[0].element.expression;
+    const [plus, minus] = orders.map(([constituent, sign]) => {
+      const f = a.orthogonalCharacterExpression(
+        G,
+        {
+          factors: [{ degree: 1, sign: 1, partition: [1], character: 'eta' }],
+          residual: plane('split'),
+          negativePlane: { form },
+          constituent,
+        },
+        p,
+      );
+      expect(f.terms.filter((t) => t.quadraticMinusOne)).toEqual(
+        [x, { kind: 'power', value: x, exponent: -1 }].map((argument) => ({
+          theta: { kind: 'theta', argument: [argument] },
+          coefficient: half(a.q.mul(epsilon * sign)),
+          quadraticMinusOne: true,
+        })),
+      );
+      return f;
+    });
+    const shared = (f: a.OrthogonalCharacterExpression) =>
+      f.terms.filter((t) => !t.quadraticMinusOne);
+    expect(shared(plus)).toEqual(shared(minus));
+    // At q=7 a primitive sixth root and its inverse sum to 1.
+    const options = { fieldSize: 7, eigenvalues: { x1: new a.Rational(1, 6) }, character: [1] };
+    expect(
+      plus
+        .specialize(options)
+        .value.sub(minus.specialize(options).value)
+        .equals(-7 * epsilon),
+    ).toBe(true);
+  }
+});
+
+it('uses the relative fork of two degenerate labels and no constituent selector', () => {
+  const G = group(4, 'split');
+  const catalog = a.evenOrthogonalClassTypes(G, { scope: 'all' });
+  const fork = (characterIndex: number) => ({ rank: 2, characterIndex });
+  for (const label of ['2,11', '11,2']) {
+    const p = catalog.classInfo({
+      primary: [],
+      plusOne: { rank: 2, form: 'split', unipotentLabel: '2,11' },
+      minusOne: { rank: 2, form: 'split', unipotentLabel: label },
+    }).parameter;
+    for (const i of [1, 2])
+      for (const j of [1, 2]) {
+        const row = { factors: [], residual: fork(i), negative: fork(j) };
+        const v = a.orthogonalCharacterExpression(G, row, p);
+        expect(v.terms).toEqual([
+          ...((i === j) === (label === '2,11')
+            ? [{ coefficient: new a.RationalLaurentPolynomial(a.q.pow(2).mul(2)), theta }]
+            : []),
+          {
+            coefficient: new a.RationalLaurentPolynomial(a.q.mul(2)),
+            theta,
+            quadraticMinusOne: true,
+          },
+        ]);
+        expect(() => a.orthogonalCharacterExpression(G, { ...row, constituent: '+' }, p)).toThrow(
+          /nondegenerate/,
+        );
+      }
+  }
+});
+
+// Waldspurger 4.4(b)(iv). Interchanging the two dual signs twists
+// by the spinor norm, even when the relative defects have opposite signs.
+it('keeps the order under spinor exchange on a mixed SO10 class', () => {
+  for (const [form] of forms) {
+    const G = group(5, form);
+    const p = a.evenOrthogonalClassTypes(G, { scope: 'all' }).classInfo({
+      primary: [{ degree: 1, sign: 1, partition: [1] }],
+      plusOne: { rank: 2, form: 'split', unipotentLabel: '2,2(11)' },
+      minusOne: { rank: 2, form, unipotentLabel: '2,2(11)' },
+    }).parameter;
+    const four = {
+      rank: 4,
+      form,
+      characterIndex: a
+        .unipotentCharacters(group(4, form))
+        .characters.findIndex((c) => c.name === (form === 'split' ? 'D4' : '.3')),
+    };
+    for (const [constituent] of orders) {
+      const source = a.orthogonalCharacterExpression(
+        G,
+        { factors: [], residual: four, negative: plane('split'), constituent },
+        p,
+      );
+      const target = a.orthogonalCharacterExpression(
+        G,
+        { factors: [], residual: plane('split'), negative: four, constituent, spinorTwist: true },
+        p,
+      );
+      expect(target.degree).toEqual(source.degree);
+      expect(target.terms).toHaveLength(source.terms.length);
+      for (const term of source.terms) {
+        expect(target.terms).toContainEqual(term);
+      }
+    }
+  }
+});

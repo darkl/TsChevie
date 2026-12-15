@@ -149,7 +149,7 @@ it('allows an isolated negative dual plane with a connected toral centralizer in
   }
 });
 
-it('rejects a negative plane alongside a positive fixed dual space instead of returning a constituent sum', () => {
+it('requires an explicit constituent for two nondegenerate dual planes', () => {
   for (const form of ['split', 'nonsplit'] as const) {
     const G = form === 'split' ? a.rootdatum('so', 4) : a.rootdatum('so-', 4);
     const p = a
