@@ -56,9 +56,10 @@ export function typeDFamilyData(
           // twistedDSymbols orders these series by defect/4. Retaining
           // this block gives Geck's f0 / Hetz's f1,f2 at ranks four/five,
           // with the cuspidal-Levi q shift applied by the common assembly.
-          // At ranks six through eight, independent affine Hecke/Bruhat certificates
-          // fix every nonuniform comparison sign; see docs/even-twisted-d-normalization.md.
-          // Higher ranks remain gated by the provider until separately certified.
+          // Positive one-cycle restriction propagates Geck's normalized D4 input
+          // through the whole relative B series. Independent Hecke/Bruhat
+          // certificates check it through rank nine. Further cuspidal sources
+          // remain guarded; see docs/even-twisted-d-normalization.md.
           almostCharacterRows = symbolData.almostSeries[ss.defect / 2];
 
           // The exported almost-series inventory uses CHEVIE's A1 order

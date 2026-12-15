@@ -1,24 +1,166 @@
 # Characteristic-two twisted D normalization
 
-The normalization method uses one exact affine reduction for the ordinary
-Green data, Fourier coefficients and Hecke traces. It reuses the shared Green
-kernel and concatenates every nonprincipal Springer block. Complete unipotent
-values are certified at ranks 4 through 8. The rank-nine regression tests the
-first additional actual Harish–Chandra series. An automatically generated
-elliptic comparison system determines its relative signs; the all-rank success
-condition and runtime Hecke inputs remain explicit prerequisites.
+The local value input uses exact Green factors and the inverse family
+Fourier transform. The normalized D₄ cuspidal source propagates through
+its complete relative B series at every even q. This enables full
+unipotent tables for both column conventions through rank fifteen.
+The first additional cuspidal source, at rank sixteen, retains an
+explicit comparison guard.
 
-An explicit Julia step generates the exact inputs and certificates. Routine
-tests use committed data, compare coefficients and verify each implication.
-A sound certificate verifier establishes the consequences of a supplied
-certificate; a separate argument is needed to prove that a search will find
-such a certificate at every rank.
+The derivation below fixes the ordered symbol convention. Existing
+independent affine Hecke and elliptic certificates check the
+normalization through rank nine. They remain separate exact controls
+of the proof, with all 36 nonuniform coordinates retained in D₉.
 
 | Rank | Ordinary rows | Actual characters | Nonuniform functions | Certificate                                      |
 | ---- | ------------- | ----------------- | -------------------- | ------------------------------------------------ |
 | 6    | 31            | 36                | 5                    | 30 explicit mixed-sign exclusions                |
 | 7    | 55            | 65                | 10                   | 1,022 explicit mixed-sign exclusions             |
 | 8    | 90            | 110               | 20                   | 19 forcing bounds using ten opposite trace pairs |
+
+## Propagation from the normalized D4 source
+
+The following is a deduction from the published comparison and restriction
+theorems, with an explicit check of the symbol convention. It applies for
+every $q=2^a$, $a\geq1$, in both vector Witt forms. Write $A_{r,E}^\delta$
+for the almost character of signed defect four and bipartition $E$ of
+$r-4$, in the ordered Fourier convention of the conventions below.
+Write $\Gamma_{r,E}^\delta$ for the corresponding generalized Green
+function on unipotent elements. Its cuspidal D₄ stalk is normalized by
+Geck's regular root product, and Frobenius acts as identity on the
+relative $B_{r-4}$ representation, after removing its prescribed q-power.
+Then
+
+$$
+ A_{r,E}^\delta|_{\mathrm{uni}}=\Gamma_{r,E}^\delta
+ \qquad(r\geq4,\ \delta=+,-).
+$$
+
+This statement concerns the whole D₄-source series, at every relative
+rank. For $4\leq r<16$ it supplies every nonprincipal almost coordinate,
+and hence the complete actual unipotent table by the existing inverse
+Fourier transform. The additional actual cuspidal character at rank nine
+is retained in that transform. It creates no new generalized Springer
+source.
+
+**Published inputs.** [Geck, §§3.8–3.9](https://arxiv.org/pdf/2403.02434v2#page=10)
+normalizes the cuspidal D₄ function in both Witt forms, with value $+q^2$
+on the simple-root product and $-q^2$ on the other regular rational class.
+[Shoji, Theorem 1.5 and Lemma 1.8](https://arxiv.org/pdf/0712.2296#page=4)
+give the character-sheaf comparison and its behavior under induction.
+We use the comparison up to a scalar at first. We do not apply that
+paper's split-type Theorem 6.2 to a nonsplit group.
+[Shoji, Theorem 4.3(i) and Corollary 4.4](https://arxiv.org/pdf/math/0611415#page=23)
+give identity Frobenius on the non-torus relative B modules and the split
+local-system normalization in nonsplit even SO. The torus source uses
+the distinct preferred extension in Theorem 4.3(ii).
+Positive one-cycle restriction on actual characters is Asai's hook
+rule, [Lübeck–Malle, Theorem 3.2](https://arxiv.org/pdf/1508.01627v4#page=7).
+
+**The ordered Fourier convention.** Actual twisted D symbols have
+defect $2\bmod4$. The almost symbols of defect four put the longer beta
+set in the second row. Within a similarity family write its singles as
+$s_0<\cdots<s_{2m-1}$. For a beta-set pair $\Lambda$ let
+
+$$
+ J(\Lambda)=\{i:\ \mathbf1_{\{s_i\text{ in the second row of }\Lambda\}}
+                    \ne\mathbf1_{\{i\text{ even}\}}\}.
+$$
+
+The almost-by-actual coefficient is
+$2^{1-m}(-1)^{|J(\Lambda)\cap J(\Sigma)|}$.
+Actual symbols are unordered. Their sharp subsets have odd size, while
+the almost sharp subsets have even size. Thus exchanging the actual
+rows leaves the coefficient invariant, and exchanging the almost rows
+negates it. This specifies the sign as well as the bipartition.
+The catalog's relative B₁/A₁ order conversion is applied once, with no
+change to the coefficient itself.
+
+**Fourier and branching.** Let $b$ remove a positive one-hook from
+either beta set, summing all legal removals. Every such move has sign
++1. The Fourier transform above intertwines $b$ on actual symbols
+with $b$ on the ordered almost symbols of fixed nonzero defect.
+
+Here is a local verification. Only the two adjacent integers $x-1,x$
+in a removal can change. Denote their multiplicities in the two rows
+by $(l,h)$. The possible changes are
+
+| Before  | After   | Fourier calculation                                      |
+| ------- | ------- | -------------------------------------------------------- |
+| $(0,1)$ | $(1,0)$ | One single changes position with its sharp bit unchanged |
+| $(1,2)$ | $(2,1)$ | The same calculation with the complementary row          |
+| $(0,2)$ | $(1,1)$ | Sum the two row choices                                  |
+| $(1,1)$ | $(2,0)$ | Sum the two opposite-row choices                         |
+
+In the third case the new singles are adjacent and belong to opposite
+rows. Their two sharp-bit patterns are 00 and 11. Summing their Walsh
+factors gives 2 for the matching patterns and zero for 01 or 10.
+The denominator changes from $2^{m-1}$ to $2^m$, canceling the factor
+two. The fourth case is the transposed calculation. Same-row singles
+give no legal removal and the corresponding sum is zero. All other
+multiplicity pairs admit no move. The unchanged singles keep their
+sharp bits, since their indices shift by either zero or two. This proves
+the identity coefficient by coefficient, including changes of family.
+A one-hook preserves the signed row-length difference. Thus the
+defect-four rows remain closed, and the longer-row convention introduces
+no additional sign. On the bipartition of the relative B group, this
+operator removes one box from either partition.
+
+**Comparison of the two restrictions.** Put
+$M=D_{r-1}^\delta\times\mathbb G_m$ inside the rational line parabolic
+of $D_r^\delta$. Harish–Chandra restriction of $A_{r,E}^\delta$,
+followed by projection to the trivial torus character, is
+$\sum_{F\nearrow E}A_{r-1,F}^\delta$. This follows from the actual
+hook rule and the Fourier identity just proved. On the induced
+cuspidal character-sheaf complex the same restriction is the relative
+Weyl inclusion $B_{r-5}\subset B_{r-4}$. Terms in which the cuspidal
+source is cut by a proper parabolic vanish by cuspidality. The remaining
+multiplicity spaces give $\sum_{F\nearrow E}\Gamma_{r-1,F}^\delta$.
+This is the induction/restriction comparison used in Shoji's Lemma 1.8.
+The Frobenius operators introduce no sign on these spaces by
+Theorem 4.3(i). The powers from unipotent-radical averaging and the
+normalized cohomology cancel. Harish–Chandra restriction at a unipotent
+element only uses unipotent values, so both assertions hold after the
+displayed restrictions to the unipotent set.
+
+By the comparison theorem write
+$A_{r,E}^\delta|_{\mathrm{uni}}=\zeta_{r,E}^\delta\Gamma_{r,E}^\delta$.
+The preceding two restrictions and independence of the generalized
+Green functions imply
+$\zeta_{r,E}^\delta=\zeta_{r-1,F}^\delta$ for every box-removal edge.
+Independence follows also from their triangular IC transition matrix
+and the independent component-character functions.
+Every nonempty bipartition has such an edge and every removal path
+ends at the empty bipartition in rank four. Geck gives
+$\zeta_{4,\varnothing}^\delta=1$. Induction proves the assertion.
+It also fixes the possible signs of the twisted almost characters in
+the explicit Fourier convention, rather than leaving a choice of
+extension implicit. There is no condition on the size of the even
+field.
+
+### First additional cuspidal comparison
+
+The next generalized Springer source has almost defect eight and
+semisimple rank $8^2/4=16$. Its relative representation is trivial at
+that rank and its positive one-cycle restriction is zero. The argument
+above has no edge reaching the D₄ base from this new source.
+
+The exact missing identity is the equality, in nonsplit D₁₆, between
+the ordered defect-eight cuspidal almost character and its normalized
+cuspidal IC function. The cuspidal support has natural partition
+$(14,10,6,2)$ and every even refinement equal to one. The local-system
+normalization and IC coefficients are computable. What is still needed
+is the scalar comparing that function with the ordered Fourier row,
+with its rational component mark fixed independently. Shoji's split-type
+comparison does not supply this nonsplit scalar. After that scalar is
+proved, the same branching argument propagates it through every relative
+rank of this source. Subsequent new sources occur at ranks $4j^2$.
+
+The public full-table guard therefore checks the first unnormalized
+cuspidal source, at rank 16. This is a remaining mathematical input.
+It places no bound on an ambient mixed-class evaluation whose required
+fixed-space table uses only the normalized D₄ source. The separate
+characteristic-two twisted ICC restriction is unchanged.
 
 ## Shared affine reduction
 
@@ -245,13 +387,12 @@ same absolute conjugacy class. Public class tests check the boundary and the
 regular label `[16]2(11)`.
 
 This is a rank-parameterized construction and a sound verifier for supplied
-exact inputs. Its first unresolved general condition is a proof that the
-generated matrix has the required one-dimensional kernel at every rank,
-especially when further cuspidal sources occur. A runtime implementation also
-needs rank-general exact Hecke trace inputs and integration of the certified
-normalization. Incomplete systems retain their row space and return no guessed
-comparison vector. The rank-nine record certifies this symbolic input; public
-UnipotentValues coverage remains ranks 4 through 8.
+exact inputs. A proof that its matrix has a one-dimensional kernel at every
+rank remains open in this method. The source-propagation argument above
+supplies the runtime normalization of the D₄-source series independently
+of that search. The first new cuspidal source still needs its base comparison.
+Incomplete certificate systems retain their row space and return no guessed
+comparison vector.
 
 ## Canonical global sign
 
@@ -280,7 +421,8 @@ record remain separate regressions; their signs are not extrapolated to the late
 
 ## Verified scope
 
-Characteristic-two ²D unipotent values are enabled at ranks 4 through 8.
+Characteristic-two ²D unipotent values are enabled while every cuspidal
+source is normalized, currently at ranks 4 through 15.
 The rank-six/seven and rank-eight fixtures check PSO, SO, Spin, CSO with an
 integral graph action, and the named gpin datum separately, retaining their paired root
 matrices and Frobenius. Tests compare full 36×36, 65×65 and 110×110 tables in
@@ -295,9 +437,9 @@ the five nonuniform combinations. This finite-field check is separate from the
 symbolic certificates. The raw ordinary table and its export are excluded from
 the repository.
 
-| Remaining case                  | Required verification                                                                                                                                                                                   |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Characteristic-two ²D, rank ≥ 9 | All-rank success proof for the generated elliptic constraints, normalization of later cuspidal sources, and exact runtime Hecke inputs; the rank-nine symbolic comparison input is certified separately |
+| Remaining case                                           | Required verification                                                                                                                                                     |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Characteristic-two ²D, cuspidal source rank 16 and later | Ordered nonsplit cuspidal almost/IC comparison on the new source, with an independently fixed rational mark. Its relative series then follows by the same branching proof |
 
 Generate ranks six/seven with `npm run fixtures:even-twisted-d-higher` and
 rank eight with `npm run fixtures:even-twisted-d-rank-eight`. A warm Julia process

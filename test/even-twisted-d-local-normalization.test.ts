@@ -2,8 +2,11 @@ import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
 import { readFixture } from './fixtures/FixtureIO.ts';
 import { verifyEllipticComparison } from './fixtures/verify-elliptic-comparison.ts';
-import { canonicalHalfPolynomial } from './fixtures/canonical.ts';
 
+const fraction = (text: string) => {
+  const [n, d = '1'] = text.split('/');
+  return new a.Rational(BigInt(n), BigInt(d));
+};
 const elliptic = readFixture(
   'twisted-d-elliptic.json',
   new URL('./fixtures/oracles/twisted-d-elliptic.json', import.meta.url),
@@ -31,7 +34,7 @@ it('normalizes all thirty-six D9 coordinates and exposes the local unipotent inp
     ),
   );
   expect(ht.classWords).toEqual(elliptic.heckeWords);
-  const traces = new Map<string, ReturnType<typeof canonicalHalfPolynomial>>();
+  const traces = new Set<string>();
   const actual = ht.rowParameters.map((p) => {
     if (p.family !== 'B') throw new Error('Expected B character labels');
     const symbol = a.ClassicalSymbol.fromBipartition(p.bipartition, 2);
@@ -61,7 +64,7 @@ it('normalizes all thirty-six D9 coordinates and exposes the local unipotent inp
     for (const p of [frame.base, ...frame.coefficients])
       for (const [k, n, b] of p) {
         expect(b).toBe('0');
-        expected.set(k, (expected.get(k) ?? new a.Rational(0)).add(a.Rational.of(n)));
+        expected.set(k, (expected.get(k) ?? new a.Rational(0)).add(fraction(n)));
       }
     expect(got).toEqual(
       [...expected.entries()]
@@ -69,10 +72,7 @@ it('normalizes all thirty-six D9 coordinates and exposes the local unipotent inp
         .sort((a, b) => a[0] - b[0])
         .map(([k, c]) => [k, c.toString(), '0']),
     );
-    traces.set(
-      frame.heckeClass + ':' + frame.column,
-      canonicalHalfPolynomial(values.scalar[0][frame.column]),
-    );
+    traces.add(frame.heckeClass + ':' + frame.column);
   }
   expect(traces.size).toBe(Object.keys(elliptic.frames).length);
 }, 120000);

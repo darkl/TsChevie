@@ -22,6 +22,7 @@ import type { RootDatumCoset } from '../../rootdata/RootDatumCoset.js';
 import { isSpecialOrthogonal, spinIsogeny } from '../classical/isogeny/OrthogonalIsogeny.js';
 import type { RootDatum } from '../../rootdata/RootDatum.js';
 import { ClassicalUnipotentFamily } from '../classical/ClassicalFamily.js';
+import { twistedDValueRestriction } from './TypeDNormalization.js';
 import { typeDFamilyData } from './TypeDData.js';
 import { typeDSpringerData } from './TypeDSpringer.js';
 import type { ClassicalSpringerSeries } from '../classical/springer/ClassicalSpringer.js';
@@ -32,7 +33,7 @@ import type { ClassicalSpringerSeries } from '../classical/springer/ClassicalSpr
  * constituents and split Weyl classes. Nonprincipal series use signed relative Weyl groups;
  * twisted principal series use preferred extensions on odd signed-cycle classes.
  * Twisted unipotent values use distinct actual and almost symbol bases. In characteristic two,
- * the verified rank-four through rank-eight tables retain the nonprincipal almost characters as well.
+ * the normalized D4-source series retains every relative-rank nonprincipal almost character.
  */
 class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
   readonly #ordinaryGroup: RootDatum;
@@ -60,9 +61,8 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
 
     let unipotentRestriction: string | undefined;
 
-    if (coset !== undefined && characteristic === 2 && rank > 8) {
-      unipotentRestriction =
-        'Characteristic-two twisted D unipotent values are verified in ranks 4 through 8';
+    if (coset !== undefined && characteristic === 2) {
+      unipotentRestriction = twistedDValueRestriction(rank);
     }
 
     let centralGenerators = 1;
