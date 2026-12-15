@@ -53,8 +53,9 @@ label its unipotent characters, with degrees expressed in the field size q.
 | `tschevie/unipotent` | Classes, characters, Green and ICC tables, Levi maps and formulas   | [Class labels](docs/unipotent-data.md), [characters](docs/unipotent-characters.md), [Green values](docs/green-values.md#symbolic-and-numeric-calls), [ICC matrices](docs/icc.md), [Levi maps](docs/harish-chandra.md) |
 
 Exact [ordinary orthogonal character values](docs/orthogonal-character-values.md)
-retain rational class labels, formal determinant characters and the
-two [ordered SO constituents](docs/orthogonal-character-values.md#choosing-an-individual-even-so-constituent).
+retain rational class labels and formal determinant characters. Select
+[both dual eigenspaces in odd SO](docs/orthogonal-character-values.md#choosing-both-dual-eigenspaces-in-odd-so)
+or [individual constituents in even SO](docs/orthogonal-character-values.md#choosing-an-individual-even-so-constituent).
 
 Actual [irreducible values on symplectic Jordan classes](docs/unipotent-mixed-values.md)
 include every Sp series in characteristic two. For odd fields, the guide covers

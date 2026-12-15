@@ -275,8 +275,7 @@ catalogs remain open.
 
 The [orthogonal character evaluator](orthogonal-character-values.md) supports
 odd-characteristic vector SO groups in split B and both D forms. It accepts GL/unitary
-factors, positive cores, spinor twists and, in even SO, both fixed dual
-spaces together. Every unipotent core row is included. The evaluator adds the localized
+factors, positive cores, spinor twists and both fixed dual spaces together. Every unipotent core row is included. The evaluator adds the localized
 Fourier terms to its torus projection and retains the rational Witt,
 component and orientation labels. The [normalization proof](orthogonal-character-values.md#localizing-the-other-fourier-columns)
 states the large-field comparison and the base-change inputs for all odd q.
@@ -291,8 +290,11 @@ Mixed parabolic counts check this route through rank four in both
 Witt forms. [Ordered even SO constituents](orthogonal-character-values.md#choosing-an-individual-even-so-constituent)
 use the full two-symbol Fourier expansion. Tests cover the mixed SO₆
 difference, both relative forks in SO₈ and nonsplit SO₁₀ local-system
-transport. Simultaneous fixed dual spaces in odd-dimensional SO and
-characteristic-two SO remain open.
+transport. In [odd SO](orthogonal-character-values.md#choosing-both-dual-eigenspaces-in-odd-so)
+two independent symplectic labels determine one row. Tests check
+the mixed SO₇ rational signs, free SO₉ determinant arguments and
+the two orders of a defect-four contribution on SO₁₇. The SO class
+providers require odd characteristic.
 
 ## Full Deligne–Lusztig class functions
 

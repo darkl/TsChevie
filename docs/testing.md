@@ -155,6 +155,15 @@ The ordered Weil phases come from the published An–Hiss table. The mixed
 cuspidal value follows from Deshpande's projection. Both comparisons retain
 q symbolically, including the two residue classes modulo four for the Weil row.
 
+### Ordinary odd SO rows
+
+Run `npx vitest run test/orthogonal-odd-dual.test.ts` for the
+[two symplectic factors](orthogonal-character-values.md#two-symplectic-factors-in-odd-so).
+The fast checks include mixed linear and unitary torus phases.
+The exhaustive suite adds `test/orthogonal-odd-dual-higher.test.ts`,
+which averages all eight rational marks on (7,5,3,1) for both orders
+of the dual symbols and both negative-space Witt signs in SO₁₇.
+
 ## Hosted checks and checkpoints
 
 Main pushes, pull requests, tags and ordinary branch pushes run fast CI.

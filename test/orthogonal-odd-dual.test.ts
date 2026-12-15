@@ -178,3 +178,61 @@ it('separates absent and occupied zero-defect spaces in SO9 and SO11', () => {
     }
   }
 });
+
+// Assign x to the quadratic singleton and y to the free rank-one factor.
+// The outer induction sign is lambda. In the localized term the seed sign
+// also gains lambda. Only a negative y can occupy a B2 singleton instead.
+it('retains the free determinant argument and return sign on SO9', () => {
+  const G = a.rootdatum('so', 9);
+  const catalog = a.oddOrthogonalClassTypes(G, { scope: 'all' });
+  for (const [form, epsilon] of forms) {
+    for (const [unipotentLabel, mark] of marks) {
+      for (const sign of [1, -1] as const) {
+        const p = catalog.classInfo({
+          primary: [
+            { degree: 1, sign: 1, partition: [1] },
+            { degree: 1, sign, partition: [1] },
+          ],
+          plusOne: { rank: 0 },
+          minusOne: { rank: 2, form, unipotentLabel },
+        }).parameter;
+        const f = a.orthogonalCharacterExpression(
+          G,
+          {
+            residual: cusp,
+            negative: trivial,
+            factors: [{ degree: 1, sign, partition: [1], character: 'eta' }],
+          },
+          p,
+        );
+        const [x, y] = p.cycles.map((c) => c.element.expression);
+        const coefficient = half(q.mul(mark).sub(sign).mul(epsilon));
+        const allocations =
+          sign === 1
+            ? [
+                [x, y],
+                [y, x],
+              ]
+            : [[x, y]];
+        for (const [argument, free] of allocations) {
+          for (const phase of [free, { kind: 'power', value: free, exponent: -1 }]) {
+            expect(f.terms).toContainEqual({
+              coefficient,
+              theta: { kind: 'theta', argument: [phase] },
+              orthogonalPhase: [{ argument, exponent: half(q.sub(1)) }],
+            });
+          }
+        }
+        const extra = sign === -1 && epsilon === 1;
+        expect(f.terms).toHaveLength(2 * allocations.length + Number(extra));
+        if (extra) {
+          expect(f.terms).toContainEqual({
+            coefficient: new a.RationalLaurentPolynomial(q.pow(0).mul(2)),
+            theta: { kind: 'theta', argument: [{ kind: 'constant', value: -1 }] },
+            orthogonalPhase: [{ argument: x, exponent: half(q.sub(1)) }],
+          });
+        }
+      }
+    }
+  }
+});

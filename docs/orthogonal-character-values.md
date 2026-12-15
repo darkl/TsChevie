@@ -4,11 +4,10 @@
 irreducibles on supplied rational Jordan classes, with q and the
 determinant characters left formal. The current domain consists of the
 vector forms SO(2n+1), SO(2n) and SO⁻(2n) at odd prime powers. It includes
-all unipotent rows, and series with nonfixed dual primaries and an
-optional positive unipotent core. Their [spinor-norm twists](#spinor-norm-twists),
-[isolated negative planes](#isolated-negative-dual-planes) and
-[ordered constituents with both fixed dual spaces](#choosing-an-individual-even-so-constituent)
-in even SO are also supported. See the [local trace proof](#localizing-the-other-fourier-columns)
+all unipotent rows, nonfixed dual primaries and [spinor-norm twists](#spinor-norm-twists).
+For two fixed dual spaces choose [two symplectic labels in odd SO](#choosing-both-dual-eigenspaces-in-odd-so)
+or [an ordered constituent in even SO](#choosing-an-individual-even-so-constituent).
+Even SO also supports [isolated negative planes](#isolated-negative-dual-planes). See the [local trace proof](#localizing-the-other-fourier-columns)
 and the [SO₅ calibration](#fixing-the-two-so₅-labels).
 
 ```ts
@@ -69,7 +68,7 @@ adding all the nonuniform Fourier columns.
 In odd SO this row labels the corresponding unipotent of the dual
 symplectic factor through the common classical symbols.
 
-The sum of d\*m and all fixed ranks must equal the vector rank.
+The sum of all d\*m and all fixed ranks must equal the vector rank.
 In even SO the fixed-space Witt signs times the product of sign^m
 must give the ambient sign. Absent factors have sign +1. With a
 positive `residual`, `negativePlane: { form }` abbreviates
@@ -89,7 +88,7 @@ sets of conditions before evaluating the exact cyclotomic sum.
 Supply one exponent for each factor in its original order. An
 invalid dual exponent is rejected even if the sum has no terms.
 The returned degree is a positive integer on admissible parameters.
-In even dimension a term with `quadraticMinusOne: true` has the
+In either dimension a term with `quadraticMinusOne: true` has the
 additional factor κ(−1) = (−1)^((q−1)/2). Terms with the same determinant
 argument and different quadratic phases stay separate until specialization.
 The specialized coefficient already includes that sign.
@@ -173,6 +172,56 @@ signed cycle its exponent is $(q^d-\tau)/2$, exactly as above.
 This covers rows with a negative core and no positive fixed dual
 space by twisting the existing positive-core construction. With two fixed dual spaces the spinor twist exchanges
 the two symbols on their combined core.
+
+## Choosing both dual eigenspaces in odd SO
+
+Use `residual` for the +1 space and `negative` for the −1 space.
+Each rank r is half the dimension of a symplectic eigenspace.
+Both indices use the corresponding SO(2r+1) catalog. Leave
+`constituent` and `negativePlane` unset. To select only a negative
+space use the [spinor twist](#spinor-norm-twists) of a positive core,
+twisting the free characters as well if they are present.
+
+Here the dual labels are the rank-two cuspidal row and the rank-one
+trivial row. The element has a nonfixed norm-one pair, a positive
+line and a negative four-space. Changing the rational unipotent
+mark changes the ordinary value. The [trace calculation](#two-symplectic-factors-in-odd-so)
+gives both polynomials before specialization.
+
+```ts
+import {
+  rootdatum,
+  unipotentCharacters,
+  oddOrthogonalClassTypes,
+  orthogonalCharacterExpression,
+  Rational,
+} from 'tschevie';
+
+const G = rootdatum('so', 7);
+const classes = oddOrthogonalClassTypes(G, { scope: 'all' });
+const index = (r: number, name: string) =>
+  unipotentCharacters(rootdatum('so', 2 * r + 1)).characters.findIndex((c) => c.name === name);
+const row = {
+  factors: [],
+  residual: { rank: 2, characterIndex: index(2, 'B2') },
+  negative: { rank: 1, characterIndex: index(1, '2') },
+};
+for (const unipotentLabel of ['2,2(11)', '2,2(2)']) {
+  const { parameter } = classes.classInfo({
+    primary: [{ degree: 1, sign: -1, partition: [1] }],
+    plusOne: { rank: 0 },
+    minusOne: { rank: 2, form: 'split', unipotentLabel },
+  });
+  const f = orthogonalCharacterExpression(G, row, parameter);
+  const x1 = new Rational(1, 4);
+  console.log(unipotentLabel, f.specialize({ fieldSize: 3, eigenvalues: { x1 } }).value.toString());
+}
+```
+
+```text
+2,2(11) 1
+2,2(2) -2
+```
 
 ## Isolated negative dual planes
 
@@ -618,6 +667,162 @@ row and column sign correction relative to the reversed pairing. The
 ordered formula also covers larger families. The rank-16 test checks
 all entries of the eight-singleton family.
 
+### Two symplectic factors in odd SO
+
+Let $G=\mathrm{SO}_{2n+1}$ with odd q. Fix a dual involution on the
+core of rank $a+b$ with eigenspace dimensions $2a,2b>0$ in the order
+$+1,-1$. Its full centralizer there is
+$\mathrm{Sp}_{2a}\times\mathrm{Sp}_{2b}$. Indeed each eigenspace is
+nondegenerate and a commuting isometry preserves each one, even for
+$a=b$. Thus the centralizer is connected. The two odd symbols $A,B$
+give **one** character. The core degree is
+
+$$
+ \frac{\prod_{j=1}^{a+b}(q^{2j}-1)}
+ {\prod_{j=1}^a(q^{2j}-1)\prod_{j=1}^b(q^{2j}-1)}
+ \,\chi_A(1)\chi_B(1)
+$$
+
+by the Jordan degree formula (Lusztig, _Characters of Reductive
+Groups over a Finite Field_, §4.23). Type B and C share the symbol degrees.
+The core row and the spinor interchange are W, §§4.7–4.8. In the
+presence of other primaries the inverse scalings on their reciprocal
+pairs centralize a Levi with a **single** remaining classical factor.
+This Levi contains the full dual centralizer. Apply the signed
+reduction above to this combined core and the free type-A factors.
+
+**Trace rule.** For each pair of Fourier outputs $C,D$ of heights $h,k$
+form two signed permutations $w_1,w_2$ of ranks $a-h(h+1),b-k(k+1)$.
+Sum over their conjugacy classes with coefficient
+
+$$
+ F(A,C)F(B,D)
+ \frac{\operatorname{tr}\rho_C(w_1)}{|C_W(w_1)|}
+ \frac{\operatorname{tr}\rho_D(w_2)}{|C_W(w_2)|},
+$$
+
+where each W in a denominator is the full signed group of that rank.
+Include the free torus expansion f with its determinant characters
+and the outer induction sign as above. On $w_1$ use the trivial
+character. On every cycle of $w_2$ of length l and sign t use the
+quadratic character of the cyclic group of order $q^l-t$. Thus −1
+contributes $t\delta^l$. On a matched primary x of degree j and sign
+$\tau$, put $l=jv$, $t=\tau^v$. The quotient
+$(q^{jv}-\tau^v)/(q^j-\tau)$ has parity v by the geometric sum.
+The phase is therefore $(x^{(q^j-\tau)/2})^v$, invariant under
+Frobenius and inversion. At $h=k=0$ evaluate the ordinary marked
+torus sum. For every other term take
+
+$$
+ \{d,|e|\}=\{h+k+1,|h-k|\},\qquad
+ d\text{ odd},\quad e\text{ even},\quad e<0\iff h<k .
+$$
+
+Reserve dimensions $d^2,e^2$ in the positive and negative **element**
+spaces. Allocate all remaining cycles as in the
+[local rule](#relative-tori-and-local-rows), keeping every matched point
+and the nonfixed Green values. Write $\nu$ for the product of cycle signs,
+$w_\pm$ for the lists assigned to the two fixed element spaces, and
+$m=\max(h,k)$. Multiply by
+
+$$
+ \nu(f)^m\nu(w_1)^{m+h}\nu(w_2)^{m+k}
+ \eta_+^{(d-1)/2}\mathcal G_d(w_+,u_+)\,L_e(w_-,u_-).
+$$
+
+Here $\eta_+$ is the discriminant sign of the positive space in the
+ambient normalization $\eta(V)=1$, and $\eta_-$ is the Witt sign of
+the negative space. The rows use the
+[rational marks and shifts](#signs-and-local-system-coordinates).
+For $e>0$ take $L_e=\eta_-\mathcal G_e$, for $e<0$ take
+$L_e=\nu(w_-)\mathcal G_{|e|}$. For $e=0$ and absent negative space
+take 1. For $e=0$ and occupied negative space require
+$\nu(w_-)=\eta_-$ and sum the two ordinary Green transports, related
+by determinant reversal, even if equal. An impossible allocation
+contributes zero.
+
+**Proof.** Use W, Theorem 5.1 first over sufficiently large fields.
+Its odd SO statement is $k=\pi\circ(F\otimes F)$, so invert the
+involution separately on the two factors. By W, §§2.2 and 3.8, each
+output uses the indicated bipartition and Weyl average with the
+additional signs $\nu(w_1)^h\nu(w_2)^k$. The torus characters follow
+from §3.8 referring to §3.3. For a height-zero factor one can sum
+its balanced symbols first, giving the ordinary unipotent torus
+scalar product divided by the Weyl centralizer size. This remains
+valid when the other height is positive since everything after the
+average depends only on the heights and the marked cycles. There
+is no component divisor on this dual side. Orthogonality of the
+columns is W, §3.8.
+
+The two seed dimensions in §3.8 sum to
+$2h(h+1)+2k(k+1)+1$. The perverse induction shift cancels the
+prefactor $(-1)^{a+b}$ since the torus rank removed from the core
+has parity $a+b$ and the orbit dimension is even. On the seed, W,
+§3.7 gives the power $(d+e-1)/2$ of the discriminant sign. This
+exponent is congruent to m modulo two. For $h\ge k$ it is h, and
+for $h<k$ it is h when the gap is even and $-h-1$ otherwise.
+Orthogonal subtraction gives the seed sign
+$\nu(f)\nu(w_1)\nu(w_2)$. This proves the three cycle factors, in
+particular the sign on the lower-height list when the gap is odd.
+
+On an odd chain of size $2i+1$, §3.7 uses $\delta^i\eta_{2i+1}$.
+The positive mask selects i odd and gives $\eta_+^{(d-1)/2}$ by
+the chain normalization below. On the negative seed the positive
+choice of e selects i even, giving $\eta_-$ after transport. The
+negative choice selects exactly the complementary chains. Multiplying
+all the chain signs gives the discriminant of this even seed, by W, §1.6(2), since
+$\sum_{i=0}^{|e|-1}i\equiv |e|/2\bmod 2$. By
+orthogonal subtraction that sign is $\eta_-\nu(w_-)$. Thus the
+complement changes $\eta_-$ to $\nu(w_-)$. On the connected group
+the two masks restrict identically, and the complementary extension
+differs by determinant. This is why the same corrected Green row
+serves both signs, including the
+[full-isometry lift on nonsplit supports](#the-full-orthogonal-lift-on-nonsplit-blocks).
+
+For $e\ne0$ both seed spaces admit rational reflections. The
+simultaneous reflection realizes the extra centralizer component
+already in the inducing group, so the local formula counts one
+connected trace per point. For $e=0$ the seed centralizer is
+connected. If the full negative space is present, the extra
+component now supplies a second transport. Its action on the odd
+positive factor is inner, since a reflection there differs by the
+central scalar −1 from a special isometry. The two actions on the
+negative block give exactly the stated sum. With no negative space
+both centralizers are connected. This accounts for every component
+factor. As a check, swapping the two heights changes the seed term
+by $\eta_-\nu(w_-)$ for $e\ne0$. It exchanges trivial and quadratic
+characters on both lists. Without free factors their combined
+quadratic character supplies the spinor norm on the torus part,
+and $\eta_-\nu(w_-)$ is the spinor norm on the remaining negative
+seed since $e^2/2$ is even. For $e=0$ the same factor is one by
+the Witt condition. This proves the spinor interchange directly. The [prime-extension argument](#passing-from-large-fields-to-every-odd-q)
+below removes the initial field bound.
+
+**A mixed coefficient.** On SO₇ take a positive line, a negative
+four-space of sign $\epsilon$ with partition $(3,1)$, and one
+nonfixed pair x of sign $\tau$. Let $b=1$ for `2,2(11)` and
+$b=-1$ for `2,2(2)`. Take the positive cuspidal $B_2$ and on the
+negative rank-one dual space the trivial ($j=0$) or Steinberg
+($j=1$) row. The value is
+
+$$
+ \epsilon\tau^j\frac{\tau b q-1}{2}\,x^{(q-\tau)/2}
+ +{\bf1}_{\tau=-1}\epsilon(-\epsilon)^j\delta .
+$$
+
+Indeed, placing x on the quadratic singleton gives its two phases
+with weight $\tau^j/2$ each. The [SO₅ calculation](#fixing-the-two-so₅-labels)
+gives the uniform part $-\epsilon/2$ and correction $\epsilon b q/2$.
+Only the correction picks up the singleton sign $\tau$. The uniform
+$B_2$ projection is $(R_{(-2)}-R_{(-1,-1)})/4$, by the rank-two Weyl
+average. A second placement requires $\tau=-1$ and uses either
+negative singleton, either phase and both component transports.
+The remaining quadratic cycle has sign $-\epsilon$, value
+$-\epsilon\delta$ and weight $(-\epsilon)^j/2$. Regular Green values
+are one. Multiplication by $-1/4$ and the eight choices gives the
+second summand. This also separates the Witt sign from the two
+rational marks.
+
 ### The two-symbol calculation
 
 Here is the formula for the disconnected dual centralizer in even SO.
@@ -937,7 +1142,7 @@ the torus is twisted, the lift just proved changes only the
 **largest** seed chain. This distinguishes the origin change from
 the change of lift.
 
-In B, W, §3.7 selects k odd on the positive space and k even on
+For a single positive symbol in B, W, §3.7 selects k odd on the positive space and k even on
 the negative space, with factors $\delta^k\eta_i$. Neither largest
 chain is selected, since d is odd and e even. Thus the product on
 the transported origins is $\eta_+^{(d-1)/2}\eta_-$. In addition W
@@ -1184,7 +1389,26 @@ have nonzero integral norm divisible by infinitely many primes.
 This proves equality at q. No small-field phase is selected by a
 numerical fit.
 
-For two fixed dual spaces, torus multiplicities identify the
+For the odd SO core with two fixed dual spaces, use the marked
+torus with trivial characters on the first list and quadratic
+characters on the second. Odd extension preserves both marks.
+A nonzero pairing identifies the involution series. By the
+connected-centralizer Jordan decomposition (Lusztig, §4.23)
+the torus multiplicities in that series are the tensor product
+of the two unipotent multiplicity lists. The rational rank sign
+is positive because the core and its split dual centralizer both
+have rank $a+b$. No Weyl element fixing the dual point exchanges
+the lists. Both lists are nonzero and their lines identify their
+rows by the single-symbol argument above (the same flip argument
+works for proportional lists since the nonzero entries in a family
+have fixed absolute value). Equality up to sign of two nonzero pure
+tensors implies proportionality in each factor by contraction with
+a linear functional on the other. Thus signed base change identifies
+both labels and a nonzero product fixes the overall sign. The same
+congruence and norm argument proves the formula for every odd q,
+including after adding the free factors.
+
+In even SO with two fixed dual spaces, torus multiplicities identify the
 connected-label orbit but are constant on the two members of a
 nondegenerate pair. We descend **each function**, as follows.
 
@@ -1248,9 +1472,14 @@ forks on a very-even pair, and check the four rational labels on
 (5,3,1,1). These are tests of the calculation, independent of the
 prime-extension argument.
 
-The two-symbol result concerns the even vector groups in odd
-characteristic. In odd-dimensional SO, simultaneous positive and
-negative dual spaces in the dual symplectic group still require
-their own trace calculation. Characteristic-two SO requires a
-separate class provider. The supplied element may have both fixed
-signs, mixed unipotent parts and disconnected centralizer.
+The odd SO tests also check both symplectic labels on SO₅, the
+two rational marks with a nonfixed pair on SO₇ and the additional
+free linear and unitary arguments on SO₉. Component averages on
+SO₉ and SO₁₁ distinguish an absent negative space from an occupied
+plane at zero negative defect. The SO₁₇ test isolates the signed
+defect-four term in both Witt forms of the negative element space.
+
+These formulas apply to the vector groups in odd characteristic.
+The supplied element may have both fixed signs, mixed unipotent
+parts and disconnected centralizer. Characteristic-two SO requires
+a separate class provider.
