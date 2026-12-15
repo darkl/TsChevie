@@ -1346,3 +1346,11 @@ primitive central-cocharacter coordinates exactly once. The total Frobenius,
 original datum and chosen root frame are retained. Full adjoint fixed points
 in odd characteristic, disconnected even O/GO and triality require separate
 transport and are excluded from this reduction.
+
+[Even-dimensional O on the outer component](outer-orthogonal-traces.md)
+uses `evenOrthogonalOuterCharacterExpression` in both Witt forms. In odd
+characteristic all supplied SO labels and outer Jordan classes are covered.
+In characteristic two the cyclic column is complete. General GL/U factors
+with a trivial or Steinberg residual are supported on a symmetry or cyclic
+fixed primary. The trivial, Steinberg, split line and induced-zero rules
+apply on every supplied Dickson-odd class.

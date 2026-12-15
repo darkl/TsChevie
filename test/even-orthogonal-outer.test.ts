@@ -367,3 +367,34 @@ it('annihilates every nontrivial residual at a single cyclic block, even outside
     expect(() => outer(G, cusp, reflection, 1)).toThrow(/Steinberg/);
   }
 });
+
+// Digne–Michel, Prop. 2.13. The connected centralizers in odd
+// characteristic are B2 and B1 x B1. In characteristic two three
+// hyperbolic swaps square to one but are not quasi-semisimple.
+it('checks the disconnected Steinberg sign and support independently of the square', () => {
+  const G = vector(3, 'split');
+  const row = { factors: [], residual: core(3, 'split', true) };
+  for (const beta of [1, -1] as const) {
+    for (const [r, s, power] of [
+      [2, 0, 4],
+      [1, 1, 2],
+    ] as const) {
+      const p = { ...odd, plusOne: { rank: r }, minusOne: { rank: s }, minusDiscriminant: beta };
+      expect(outer(G, row, p, 1).terms[0].coefficient.equals(a.q.pow(power))).toBe(true);
+      expect(outer(G, row, p, -1).terms[0].coefficient.equals(a.q.pow(power).neg())).toBe(true);
+    }
+  }
+  const swap = { kind: 'cyclic', length: 2, form: 'split' } as const;
+  const plane = { kind: 'paired', length: 1, form: 'split' } as const;
+  for (const n of [3, 4, 6]) {
+    const H = vector(n, 'split');
+    const st = { characteristic: 2, factors: [], residual: core(n, 'split', true) } as const;
+    const single = { ...reflection, fixed: [swap, ...Array<typeof plane>(n - 1).fill(plane)] };
+    const triple = {
+      ...reflection,
+      fixed: [swap, swap, swap, ...Array<typeof plane>(n - 3).fill(plane)],
+    };
+    expect(outer(H, st, single, 1).terms[0].coefficient.equals(a.q.pow((n - 1) ** 2))).toBe(true);
+    expect(outer(H, st, triple, 1).terms).toEqual([]);
+  }
+});

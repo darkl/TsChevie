@@ -5,6 +5,7 @@ irreducibles on supplied rational Jordan classes, with q and the
 determinant characters left formal. At even q, [odd SO uses its polar quotient](#odd-so-in-characteristic-two)
 to evaluate arbitrary supplied classes and irreducibles in the symplectic domain.
 [Even SO has its own characteristic-two class translation and verified ordinary routes](#even-so-in-characteristic-two).
+For even-dimensional O, see [ordinary traces on the outer component](outer-orthogonal-traces.md).
 [Orthogonal variants with a direct SO reduction](#orthogonal-variants-with-a-direct-so-reduction) retain these individual labels and add the certified scalar factors.
 The odd-characteristic domain consists of the vector forms SO(2n+1), SO(2n)
 and SO⁻(2n). It includes
@@ -263,12 +264,11 @@ full adjoint fixed-point group and is absent from that image.
 Transport from SO alone supplies no value there. Covering groups also
 have irreducibles with nontrivial action of their finite center.
 
-Even-dimensional disconnected O/GO, triality Frobenius, and nonsplit
-central tori need further character and class transport. For an
-F-stable SO row extended across an outer component, the two
-extensions can have opposite values on that component. Its SO
-restriction does not select an extension sign. These are separate
-inputs to establish before extending the public variant adapter.
+The [outer-component evaluator](outer-orthogonal-traces.md) takes
+a separate extension choice for even-dimensional O. It covers both
+Witt forms, with explicit limits in characteristic two. Disconnected
+even GO, triality Frobenius and nonsplit central tori require further
+character and class transport.
 
 ## Odd SO in characteristic two
 

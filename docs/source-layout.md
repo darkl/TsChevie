@@ -292,6 +292,10 @@ Odd SO in characteristic two uses the symplectic evaluator through
 arguments and exact specialization in `OrthogonalCharacterArguments.ts`
 and `OrthogonalCharacterTerms.ts`. Their local traces use `OrthogonalTraceMatches.ts`
 at odd q and `CharacteristicTwoLocalization.ts` at even q.
+The [outer trace evaluator](outer-orthogonal-traces.md) in
+`class-functions/irreducible/full-orthogonal/` uses the opposite parity
+of the same ordered symbol expansion at odd q. At even q it matches
+folded tori and counts fixed singular lines on explicit rational summands.
 
 `SymplecticRegularCycles.ts`
 validates arbitrary-rank class fields and intermediate norms, exposes one θ coordinate
