@@ -1,5 +1,5 @@
 import { Rational } from '../../../../algebra/Rational.js';
-import { outerLineTerms } from './SingularLines.js';
+import { lineRow, outerLineTerms } from './SingularLines.js';
 import { ONE, q } from '../../../../algebra/LaurentPolynomial.js';
 import { unipotentCharacters } from '../../../UnipotentCharacters.js';
 import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
@@ -61,6 +61,10 @@ export function evenOuterTerms(
     return Object.freeze([]);
   }
   if (!steinberg && !degree.equals(1)) {
+    const line = lineRow(residual);
+    if (line && factors.length === 0) {
+      return outerLineTerms(data, extension, budget, line);
+    }
     throw new RangeError(
       'Characteristic-two outer traces require a trivial or Steinberg fixed dual label',
     );
@@ -77,11 +81,10 @@ export function evenOuterTerms(
       !steinberg &&
       factors.length === 1 &&
       factors[0].degree === 1 &&
-      factors[0].sign === 1 &&
       factors[0].partition[0] === 1 &&
       factors[0].partition.length === 1
     ) {
-      return outerLineTerms(data, extension, budget);
+      return outerLineTerms(data, extension, budget, factors[0].sign);
     }
     throw new RangeError('The twisted Green trace on these fixed summands is not implemented');
   }

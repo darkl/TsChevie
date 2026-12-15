@@ -264,7 +264,9 @@ it('retains the dual orbit conditions for an induced row without fixed dual spac
 it('rejects unproved folded rows and incompatible outer labels before evaluating', () => {
   const G = vector(3, 'split');
   const c = { characteristic: 2, factors: [], residual: { rank: 3, characterIndex: 2 } } as const;
-  expect(() => outer(G, c, reflection, 1)).toThrow(/Steinberg/);
+  expect(() => outer(G, { ...c, residual: { rank: 3, characterIndex: 1 } }, reflection, 1)).toThrow(
+    /Steinberg/,
+  );
   expect(() => outer(G, c, odd, 1)).toThrow(/characteristic/);
   expect(() => outer(G, { factors: [], residual: core(3, 'split') }, odd, 1)).toThrow(/rank/);
   expect(() =>
@@ -315,7 +317,19 @@ it('retains the rational summands of a Dickson-odd (4,1,1) and counts fixed isot
         factors: [{ ...line.factors[0], sign: -1 as const }],
         residual: core(2, form === 'split' ? 'nonsplit' : 'split'),
       };
-      expect(() => outer(G, folded, p, 1)).toThrow(/Green/);
+      // On this column the signed anisotropic virtual induction is 1−q±q.
+      // The positive extension has the opposite sign.
+      const expected = plane === 'split' ? a.q.pow(0).neg() : a.q.mul(2).sub(1);
+      for (const sign of [1, -1] as const) {
+        const trace = outer(G, folded, p, sign);
+        expect(trace.terms.map((t) => t.theta.argument)).toEqual([[one.expression]]);
+        expect(trace.terms[0].coefficient.equals(expected.mul(sign))).toBe(true);
+        expect(
+          trace
+            .specialize({ fieldSize: 2, eigenvalues: {}, character: [1] })
+            .value.equals(sign * (plane === 'split' ? -1 : 3)),
+        ).toBe(true);
+      }
     }
   }
 });
@@ -396,5 +410,100 @@ it('checks the disconnected Steinberg sign and support independently of the squa
     };
     expect(outer(H, st, single, 1).terms[0].coefficient.equals(a.q.pow((n - 1) ** 2))).toBe(true);
     expect(outer(H, st, triple, 1).terms).toEqual([]);
+  }
+});
+
+// The Klein quadric identifies singular lines with 2-spaces in 4-space.
+// A symplectic polarity fixes (q+1)(q²+1) of these. The point/hyperplane
+// incidence trace on the 31 constituent is q², leaving q³+q on 22.
+it('orders the two singular-line constituents at a symmetry in O6', () => {
+  for (const form of forms) {
+    const G = vector(3, form);
+    for (const [characterIndex, expected] of [
+      [2, a.q.pow(3).add(a.q)],
+      [3, a.q.pow(2)],
+    ] as const) {
+      const row = {
+        characteristic: 2,
+        factors: [],
+        residual: { rank: 3, form, characterIndex },
+      } as const;
+      for (const extension of [1, -1] as const) {
+        const f = outer(G, row, reflection, extension);
+        if (characterIndex === 2) expect(f.degree.equals(a.q.pow(4).add(a.q.pow(2)))).toBe(true);
+        expect(f.terms.map((t) => t.theta.argument)).toEqual([[]]);
+        expect(f.terms[0].coefficient.equals(expected.mul(extension))).toBe(true);
+      }
+    }
+  }
+});
+
+it('uses invariant line summands at higher rank and keeps the D4 forks separate', () => {
+  const v = { kind: 'cyclic', length: 2, form: 'split' } as const;
+  const w = { kind: 'paired', length: 1, form: 'split' } as const;
+  for (const form of forms) {
+    const G = vector(4, form);
+    const p = { ...reflection, fixed: [{ ...v, form }, v, v, w] };
+    const row = {
+      characteristic: 2,
+      factors: [],
+      residual: { rank: 4, form, characterIndex: form === 'split' ? 11 : 6 },
+    } as const;
+    // Three interchanges leave five fixed coordinates. For the opposite
+    // relation the quadratic test is one nonzero linear form squared.
+    expect(outer(G, row, p, 1).terms[0].coefficient.equals(a.q.pow(3).add(a.q))).toBe(true);
+    const other = {
+      ...row,
+      residual: { ...row.residual, characterIndex: form === 'split' ? 10 : 4 },
+    };
+    expect(outer(G, other, p, 1).terms[0].coefficient.equals(a.q.pow(2))).toBe(true);
+    if (form === 'split')
+      for (const characterIndex of [7, 8]) {
+        expect(
+          outer(G, { ...row, residual: { ...row.residual, characterIndex } }, p, 'induced').terms,
+        ).toEqual([]);
+      }
+  }
+});
+
+it('transports the negative singleton through arbitrary fixed summands and a mixed norm pair', () => {
+  const row = {
+    characteristic: 2,
+    factors: [{ degree: 1, sign: -1, partition: [1], character: 'xi' }],
+    residual: core(6, 'nonsplit'),
+  } as const;
+  const p = {
+    ...reflection,
+    cycles: [{ length: 1, sign: -1, multiplicity: 4, unipotentPartition: [3, 1], element: y }],
+    fixed: [
+      { kind: 'cyclic', length: 4, form: 'nonsplit' },
+      { kind: 'paired', length: 1, form: 'nonsplit' },
+    ],
+  } as const;
+  const f = outer(vector(7, 'split'), row, p, 1);
+  // The U4(31) Green average for a distinguished negative singleton
+  // gives q−1 for each of the two norm phases.
+  expect(f.terms.map((t) => t.theta.argument)).toEqual([
+    [one.expression],
+    [y.expression],
+    [{ kind: 'power', value: y.expression, exponent: -1 }],
+  ]);
+  expect(f.terms.map((t) => String(t.coefficient))).toEqual(['2q - 1', 'q - 1', 'q - 1']);
+  expect(
+    f
+      .specialize({ fieldSize: 2, eigenvalues: { y: new a.Rational(1, 3) }, character: [1] })
+      .value.equals(2),
+  ).toBe(true);
+});
+
+it('identifies the two shorthands for a single fixed plane in a mixed class', () => {
+  const G = vector(3, 'split');
+  const cycles = [{ length: 1, sign: 1, multiplicity: 2, element: x }] as const;
+  for (const characterIndex of [2, 3]) {
+    const row = { characteristic: 2, factors: [], residual: { rank: 3, characterIndex } } as const;
+    for (const fixed of ['regular', 'reflection'] as const) {
+      const f = outer(G, row, { kind: 'even-field', fixed, cycles }, 1);
+      expect(f.terms[0].coefficient.equals(characterIndex === 2 ? a.q.add(1) : a.q)).toBe(true);
+    }
   }
 });
