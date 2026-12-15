@@ -276,15 +276,15 @@ catalogs remain open.
 The [orthogonal character evaluator](orthogonal-character-values.md) supports
 odd-characteristic vector SO groups in split B and both D forms. Its full dual
 centralizer must be a Levi with GL/unitary factors and an optional positive core.
-The core's unipotent row is accepted after an exact norm-one torus projection
-certificate. Supplied element classes can have arbitrary supported Jordan
-partitions, rational Witt signs, and component or SO orientation labels.
+Every unipotent core row is included. The evaluator adds the localized
+Fourier terms to its torus projection and retains the rational Witt,
+component and orientation labels. The [normalization proof](orthogonal-character-values.md#localizing-the-other-fourier-columns)
+states the large-field comparison and the base-change inputs for all odd q.
 
-Exact symbolic regressions use isotropic-subspace counts and PGL₂ character
-values. A separate q=5 test compares every SO₃ class with S₅ representations.
-Nonuniform cores, non-Levi or disconnected dual centralizers and characteristic-two
-class providers remain explicit gaps. The guide records the SO₅ distinguishing
-test and the normalized local trace needed for the next extension.
+Tests include fixed-subspace counts, SO₃ against S₅ at q=5, the two
+regular negative-space labels in SO₅, both Witt forms of SO₈ and a
+defect-five SO₁₃ coefficient. Dual negative eigenspaces, disconnected
+dual centralizers and characteristic-two SO remain outside this route.
 
 ## Full Deligne–Lusztig class functions
 
@@ -1103,7 +1103,8 @@ records the all-rank success condition and the runtime Hecke-input prerequisite.
 The 28 complete records are in `twisted-d-values.json`. Additional exact data
 check preferred characters, signed-cycle classes and actual/almost Fourier
 bases at ranks 4,5,6,7,8,9, including the first defect-six symbols and CHEVIE's
-sixteen-character family sign convention. These basis checks are separate from
+sixteen-character family sign convention. The rank-sixteen test checks the
+64-member family against the ordered-symbol pairing. These basis checks are separate from
 full value-table parity. Independent tests derive twisted flag counts and the
 total unipotent count at q=2,4,7,11, and the characteristic-two cuspidal D₄ Green
 entries ±q². `even-twisted-d-values.json` independently reconstructs complete
