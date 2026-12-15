@@ -17,7 +17,10 @@ export function orthogonalSpinorPhase(
   }
   const powers: OrthogonalCharacterPower[] = [];
   for (const c of parameter.cycles) {
-    const multiplicity = 'multiplicity' in c ? c.multiplicity : 1;
+    let multiplicity = 1;
+    if ('multiplicity' in c) {
+      multiplicity = c.multiplicity;
+    }
     if (multiplicity % 2 === 0) {
       continue;
     }
@@ -38,8 +41,12 @@ export function orthogonalSpinorPhase(
     rank = minus.rank;
     nonsplit = minus.form === 'nonsplit';
   }
+  let sign: 1 | -1 = 1;
+  if (nonsplit) {
+    sign = -1;
+  }
   return {
-    sign: nonsplit ? -1 : 1,
+    sign,
     quadraticMinusOne: rank % 2 === 1,
     powers: Object.freeze(powers),
   };

@@ -224,10 +224,10 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
       [...sums.values()]
         .filter((t) => !t.coefficient.isZero)
         .map((t) => {
-          const phase: Pick<OrthogonalCharacterTerm, 'orthogonalPhase'> =
-            t.orthogonalPhase.length === 0
-              ? {}
-              : { orthogonalPhase: Object.freeze(t.orthogonalPhase) };
+          let phase: Pick<OrthogonalCharacterTerm, 'orthogonalPhase'> = {};
+          if (t.orthogonalPhase.length !== 0) {
+            phase = { orthogonalPhase: Object.freeze(t.orthogonalPhase) };
+          }
           const term = { ...phase, coefficient: t.coefficient, theta: thetaExpression(t.argument) };
           if (t.quadraticMinusOne) {
             return Object.freeze({ ...term, quadraticMinusOne: true as const });

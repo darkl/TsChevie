@@ -283,8 +283,13 @@ states the large-field comparison and the base-change inputs for all odd q.
 
 Tests include fixed-subspace counts, SO₃ against S₅ at q=5, the two
 regular negative-space labels in SO₅, both Witt forms of SO₈ and a
-defect-five SO₁₃ coefficient. Dual negative eigenspaces, disconnected
-dual centralizers and characteristic-two SO remain outside this route.
+defect-five SO₁₃ coefficient. Spinor-norm twists preserve the rational
+labels and keep their quadratic powers symbolic. In even SO an
+isolated negative dual plane is supported when no positive fixed dual
+space is present, using its prescribed quadratic torus character.
+Mixed parabolic counts check this route through rank four in both
+Witt forms. Simultaneous fixed dual spaces requiring a non-Levi or
+disconnected dual centralizer and characteristic-two SO remain open.
 
 ## Full Deligne–Lusztig class functions
 

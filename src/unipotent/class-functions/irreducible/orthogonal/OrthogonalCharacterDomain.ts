@@ -176,7 +176,10 @@ export function orthogonalLeviFactors(
   if (character.negativePlane === undefined) {
     return character.factors;
   }
-  const sign = character.negativePlane.form === 'split' ? 1 : -1;
+  let sign: 1 | -1 = 1;
+  if (character.negativePlane.form === 'nonsplit') {
+    sign = -1;
+  }
   return [...character.factors, { degree: 1, sign, partition: [1], character: '_negative_plane' }];
 }
 

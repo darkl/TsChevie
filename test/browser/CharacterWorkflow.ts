@@ -8,6 +8,7 @@ import {
   oddOrthogonalClassTypes,
   evenOrthogonalClassTypes,
   deligneLusztigExpression,
+  orthogonalCharacterExpression,
   torusCharacterPresentation,
   Rational,
   CyclotomicNumber,
@@ -167,7 +168,38 @@ export function checkEvenSOCharacterWorkflow(): readonly string[] {
       throw new Error('Even SO outer Frobenius, oriented theta arguments and exact values');
     }
   }
-  return Object.freeze(['even SO split/nonsplit character chart and oriented primitive theta']);
+  const mixed = evenOrthogonalClassTypes(splitInput, { scope: 'all' }).classInfo({
+    primary: [{ degree: 1, sign: 1, partition: [2] }],
+    orientation: 'even',
+  });
+  const ordinary = orthogonalCharacterExpression(
+    splitInput,
+    {
+      factors: [{ degree: 1, sign: 1, partition: [1], character: 'eta' }],
+      negativePlane: { form: 'split' },
+      spinorTwist: true,
+    },
+    mixed.parameter,
+  );
+  if (
+    ordinary.characterCoordinates.length !== 1 ||
+    ordinary.terms.length !== 2 ||
+    !ordinary.terms.every(
+      (t) =>
+        t.coefficient.equals(1) &&
+        t.orthogonalPhase?.length === 1 &&
+        String(t.orthogonalPhase[0].exponent.coefficient(1)) === '1/2',
+    ) ||
+    !ordinary
+      .specialize({ fieldSize: 7, eigenvalues: { x1: new Rational(1, 6) }, character: [1] })
+      .value.equals(-1)
+  ) {
+    throw new Error('Ordinary SO mixed values and prescribed quadratic phases');
+  }
+  return Object.freeze([
+    'even SO split/nonsplit character chart and oriented primitive theta',
+    'ordinary SO mixed negative-plane character and spinor twist',
+  ]);
 }
 
 /** Select coupled SL/SU characters symbolically and retain both rational labels on mixed classes. */

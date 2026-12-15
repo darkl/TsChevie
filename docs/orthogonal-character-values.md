@@ -5,7 +5,9 @@ irreducibles on supplied rational Jordan classes, with q and the
 determinant characters left formal. The current domain consists of the
 vector forms SO(2n+1), SO(2n) and SO⁻(2n) at odd prime powers. It includes
 all unipotent rows, and series with nonfixed dual primaries and an
-optional positive unipotent core. See the [local trace proof](#localizing-the-other-fourier-columns)
+optional positive unipotent core. Their [spinor-norm twists](#spinor-norm-twists)
+and [isolated negative dual planes](#isolated-negative-dual-planes) in even SO
+are also supported. See the [local trace proof](#localizing-the-other-fourier-columns)
 and the [SO₅ calibration](#fixing-the-two-so₅-labels).
 
 ```ts
@@ -67,6 +69,7 @@ In odd SO this row labels the corresponding unipotent of the dual
 symplectic factor through the common classical symbols.
 
 The residual rank plus the sum of d\*m must equal the vector rank.
+With `negativePlane`, add one to that sum and omit `residual`.
 In even SO its residual Witt sign times the product of sign^m
 must be the ambient Witt sign. With no residual factor its Witt
 sign is +1.
@@ -88,6 +91,10 @@ In even dimension a term with `quadraticMinusOne: true` has the
 additional factor κ(−1) = (−1)^((q−1)/2). Terms with the same determinant
 argument and different quadratic phases stay separate until specialization.
 The specialized coefficient already includes that sign.
+Prescribed quadratic powers appear separately in `orthogonalPhase`, with
+typed eigenvalue `argument` and integer-valued polynomial `exponent`.
+They multiply the free determinant-character product in `theta`.
+Specialization includes both phases in its returned `theta` value.
 
 The character's `orientation` selects the embedding of its
 Levi in even SO. The default is `'even'`. The other embedding is
@@ -105,6 +112,186 @@ frame. Its even element orientation gives z^q and z^−q in the
 character arguments, while the other gives z and z⁻¹. Changing the
 character orientation exchanges them. This calibration specifies the
 generator convention completely.
+
+## Spinor-norm twists
+
+Set `spinorTwist: true` to tensor the selected row by
+$\lambda=\kappa\circ\mathrm{sn}$, where sn is the spinor norm and
+$\kappa$ is the quadratic character of the base field. The degree and
+all supplied rational class labels remain the same. No additional
+free character coordinate is needed. This applies to every supported
+row, including its nonuniform terms.
+
+Here is the exact multiplier on a Jordan class. Write $2r_-$ for
+the dimension of its negative eigenspace and $\epsilon_-$ for that
+space's Witt sign, taking both to be zero and one respectively when
+it is absent. For each nonfixed primary let $d_i,\tau_i,m_i,x_i$
+be its signed degree, sign, total partition size and marked eigenvalue.
+Then, with $\delta=\kappa(-1)$,
+
+$$
+ \lambda(su)=\epsilon_-\delta^{r_-}
+       \prod_i \left(x_i^{(q^{d_i}-\tau_i)/2}\right)^{m_i} .
+$$
+
+Each parenthesis is a sign. Even multiplicities therefore disappear.
+The constant Witt sign multiplies the polynomial coefficient and the
+power of delta toggles `quadraticMinusOne`. All other factors stay
+as prescribed `orthogonalPhase` powers until specialization. Thus q,
+eigenvalues and free character exponents stay symbolic.
+
+**Proof.** The spinor norm is a homomorphism to a group of exponent
+two. Every unipotent element has odd order, so sn(u) is one. It is
+multiplicative on orthogonal sums. On the negative space, decompose
+the form into orthogonal lines and express $-I$ as the product of
+their reflections. Their norms multiply to its determinant. Its
+quadratic character is $\epsilon_-\delta^{r_-}$. The positive space
+contributes one.
+
+On a positive primary the hyperbolic action of A on L and $A^{-t}$
+on its dual has spinor norm det(A). Transfer from the degree-d field
+takes this determinant to its field norm. Its quadratic character is
+$x^{m(q^d-1)/2}$. For a negative primary the action is unitary over
+the degree-d field. Its spinor norm factors through the determinant
+in the norm-one group. On a norm-one plane the simply connected
+cover Spin₂ to SO₂ is squaring, so the resulting character is its
+unique quadratic character $x^{(q^d+1)/2}$. Taking m copies gives
+the stated exponent, and field transfer preserves this sign. These
+hyperbolic, unitary and transfer rules are the published inputs
+[Fintzen–Kaletha–Spice, Lemma 5.2.4 and Remark 5.2.5](https://www.math.uni-bonn.de/people/kaletha/fks3.pdf#page=30).
+They apply in every odd characteristic. Multiplication by a linear
+character preserves irreducibility, proving the evaluator's twist.
+
+In Jordan parameters tensoring by lambda multiplies the dual
+semisimple parameter by the central element $-I$. In particular it
+exchanges positive and negative fixed dual spaces. This also follows
+from the spin covering lattice: its nontrivial obstruction character
+on a rational torus is dual to the central order-two mark. On a
+signed cycle its exponent is $(q^d-\tau)/2$, exactly as above.
+This covers rows with a negative core and no positive fixed dual
+space by twisting the existing positive-core construction. It does
+not introduce an ordering of constituents in other Lusztig series.
+
+## Isolated negative dual planes
+
+In even SO, `negativePlane: { form }` prescribes a negative dual
+eigenspace of dimension two. All other dual eigenvalues must be in
+the nonfixed `factors`, so `residual` is omitted. Both Witt forms of
+the plane are allowed. It contributes rank one and its Witt sign to
+the ambient rank and form equations. It contributes no free character
+coordinate, and `spinorTwist` can be applied as well.
+
+```ts
+import { rootdatum, evenOrthogonalClassTypes, orthogonalCharacterExpression } from 'tschevie';
+
+const G = rootdatum('so', 4);
+const mixed = evenOrthogonalClassTypes(G, { scope: 'all' }).classInfo({
+  primary: [{ degree: 1, sign: 1, partition: [2] }],
+  orientation: 'even',
+});
+const formula = orthogonalCharacterExpression(
+  G,
+  {
+    factors: [{ degree: 1, sign: 1, partition: [1], character: 'eta' }],
+    negativePlane: { form: 'split' },
+  },
+  mixed.parameter,
+);
+console.log(formula.degree.toString());
+console.log(formula.terms.map((t) => t.coefficient.toString()).join(', '));
+console.log(formula.terms[0].orthogonalPhase![0].exponent.toString());
+```
+
+```text
+q^2 + 2q + 1
+1, 1
+(q - 1)/2
+```
+
+If x is the marked eigenvalue, the two summands are
+$\eta(x)x^{(q-1)/2}$ and $\eta(x^{-1})(x^{-1})^{(q-1)/2}$.
+These are the two invariant lines on a regular Jordan block and its
+dual, with their induced residual plane characters.
+
+**Proof of the route.** The connected centralizer of $-I$ in this
+plane is SO₂, a one-dimensional torus of order $q-\epsilon$. Every
+other eigenvalue lies away from plus and minus one and contributes
+a GL or unitary block. An element in its orthogonal centralizer
+has determinant one on each paired nonfixed block. It must therefore
+also have determinant one on the plane. The full dual centralizer
+is connected and is a Levi with this torus factor. This determinant
+argument is essential. The usual full-centralizer reduction stated
+below applies, with the quadratic character on this torus and the
+chosen type-A unipotents on the remaining factors. Its value is
+computed by the existing torus formula with the prescribed phase
+$t^{(q-\epsilon)/2}$. Its degree uses the denominator $q-\epsilon$.
+The rational split-rank induction sign includes this factor once.
+No component multiplicity or halving of a value is introduced.
+
+The mixed tests also admit an elementary parabolic count in all
+ranks $m+1$ tested. On $xJ_{m+1}\oplus x^{-1}J_{m+1}^{-t}$ in
+split SO₂ₘ₊₂, an invariant isotropic m-space chooses j dimensions
+on the x half and m−j on the reciprocal half. Each invariant
+subspace of a regular block is unique. Its determinant is
+$x^{2j-m}$, and the marked residual split plane has coordinate
+$x^{(-1)^{m-j}}$. Thus each j from zero through m contributes
+one term with this determinant and the plane's quadratic character.
+In nonsplit SO₂ₘ₊₂ use $xJ_m\oplus x^{-1}J_m^{-t}$ and an
+anisotropic negative plane. The isotropic m-space is L together
+with its annihilator; each dimension j is again possible once.
+Its determinant is the same and the residual plane coordinate is
+always −1. The tests assert these expressions for m = 1, 2 and 3,
+before choosing a field.
+
+### The remaining constituent identity
+
+If a positive fixed dual space is present as well, the full
+centralizer is $S(O(V_+)\times O(V_-))$ times the nonfixed factors.
+Simultaneous determinant reversal contributes a second component.
+Its connected subgroup can still be toral on the negative plane,
+but the full-centralizer Levi theorem above no longer applies.
+The API rejects that input explicitly. In odd SO the dual negative
+plane is symplectic of dimension two and is not a torus, so it
+does not satisfy the plane hypothesis even without a positive core.
+
+The smallest constituent separation occurs already in split SO₄.
+Take the dual parameter with one positive plane and one negative
+plane, both split. The split-torus induction with one quadratic
+and one trivial coordinate has norm two. It is the sum of two
+degree-$(q+1)^2/2$ irreducibles. This sum is one at either regular
+unipotent rational class and does not order the two rows.
+
+For an explicit separating element use the tensor action of two
+SL₂ factors on $\mathbb F_q^2\otimes\mathbb F_q^2$ and let
+$g=t_b\otimes t_c$, where $t_b$ is the upper transvection. The
+two exceptional principal SL₂ characters have values
+$(1\pm\kappa(b)\mathfrak g)/2$, with
+$\mathfrak g^2=\delta q$. Their quadratic principal-series
+splitting is [Prasad, §2.5](https://arxiv.org/pdf/0712.4051v1#page=19);
+the values also follow by taking even traces in the one-dimensional
+Schrödinger model, whose quadratic Gauss sum has this square.
+The two SO₄ constituents restrict respectively to the equal-sign
+and unequal-sign tensor pairs. Indeed the rational SO₄ component
+outside the image of Spin₄ acts by the nonsquare diagonal
+automorphism on both SL₂ factors and exchanges both exceptional
+pairs. Clifford theory pairs $(++),(--)$ and $(+-),(-+)$.
+Multiplying the two traces gives the unordered values
+
+$$
+ \frac{1+\delta q\kappa(bc)}2,\qquad
+ \frac{1-\delta q\kappa(bc)}2 .
+$$
+
+They differ even though the torus sum is one. This specifies the
+missing identity precisely: an ordered component intertwiner must
+identify the difference of the two ordinary constituents with a
+normalized local trace, beginning with
+$\chi_+(t_b\otimes t_c)-\chi_-(t_b\otimes t_c)
+=\delta q\kappa(bc)$ in this tensor marking, and transport that
+ordering through higher-rank induction and both Witt forms. The
+current calculation proves the toral connected route and the
+spinor twist. It does not assert that this rank-two ordering
+already supplies that family-wide trace.
 
 ## Reduction and proof
 
@@ -642,10 +829,10 @@ formal determinant arguments. These are consistency checks. The
 parabolic calculation at SO₅ supplies an independent ordered check.
 The verification does not enumerate arbitrary-rank character tables.
 
-The character-side hypothesis still excludes a negative dual
-eigenspace. This includes even SO plane cases where a different
-torus parameter would suffice, as well as non-Levi or disconnected
-dual centralizers and spinor-norm twists. Characteristic-two SO
+The character-side hypothesis permits an isolated negative plane in
+even SO and the spinor twists described above. It still excludes
+simultaneous fixed dual spaces requiring a non-Levi or disconnected
+dual-centralizer calculation. Characteristic-two SO
 requires a separate class provider. These restrictions concern the
 dual series and characteristic. Both fixed signs, mixed unipotent
 parts and disconnected centralizers are permitted on the element

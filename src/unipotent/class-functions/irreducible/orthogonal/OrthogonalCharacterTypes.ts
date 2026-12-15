@@ -33,9 +33,9 @@ export interface OrthogonalCharacterCore {
   readonly characterIndex: number;
 }
 
-/** An odd-characteristic series induced from type-A factors and a certified orthogonal core. */
+/** An odd-characteristic full dual Levi series and its optional spinor-norm twist. */
 export interface OrthogonalJordanCharacter {
-  /** Distinct reciprocal dual orbits. Sum degree * partition size plus the residual rank equals the vector rank. */
+  /** Distinct reciprocal dual orbits. Add degree * partition size, the residual rank and one for a negative plane to get the vector rank. */
   readonly factors: readonly OrthogonalCharacterFactor[];
   /** Positive dual eigenspace with its full unipotent character, including nonuniform terms. */
   readonly residual?: OrthogonalCharacterCore;
@@ -67,7 +67,7 @@ export type OrthogonalCharacterCoordinate = SymplecticCharacterCoordinate;
 /** A dual-orbit condition applied before specializing any term, including an empty sum. */
 export type OrthogonalCharacterCondition = SymplecticCharacterCondition;
 
-/** One rational polynomial times a formal product of determinant-character evaluations. */
+/** One rational polynomial times formal determinant evaluations and any prescribed quadratic phases. */
 export interface OrthogonalCharacterTerm {
   readonly coefficient: ValuePolynomial;
   /** When present, multiply the coefficient by the quadratic character of −1 in the base field. */
