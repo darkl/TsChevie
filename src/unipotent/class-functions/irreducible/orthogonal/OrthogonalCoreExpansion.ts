@@ -15,18 +15,14 @@ import {
 } from './OrthogonalCharacterTori.js';
 import type { OrthogonalJordanCharacter } from './OrthogonalCharacterTypes.js';
 import type { EvenCharacterExpansion } from '../even-symplectic/EvenCharacterExpansion.js';
-
 import { symbolFourier, signedTerms } from '../ClassicalSymbolExpansion.js';
-
 /** Height of one Fourier column, or the larger of two heights in odd SO. */
 export interface OrthogonalExpansion extends EvenCharacterExpansion {
   readonly height?: number;
   /** Local defects on the +1 and −1 element spaces. In odd SO the first is positive odd and the second signed even. */
   readonly defects?: readonly [number, number];
 }
-
 const cache = new Map<string, readonly OrthogonalExpansion[]>();
-
 /**
  * Expand one residual row. The torus projection includes both D orientations.
  * A norm deficit must be filled exactly by the other Fourier columns.
@@ -81,15 +77,17 @@ export function orthogonalCoreExpansion(
   if (classes.length > budget) {
     throw new RangeError('Orthogonal core expansion exceeds maximumTerms');
   }
-  const coefficient =
-    domain.even && core.rank >= 4
-      ? orthogonalCoreTorusCoefficient(
-          catalog,
-          core.rank,
-          core.form === 'nonsplit',
-          core.characterIndex,
-        )
-      : undefined;
+  let coefficient;
+  if (domain.even && core.rank >= 4) {
+    coefficient = orthogonalCoreTorusCoefficient(
+      catalog,
+      core.rank,
+      core.form === 'nonsplit',
+      core.characterIndex,
+    );
+  } else {
+    coefficient = undefined;
+  }
   const result: OrthogonalExpansion[] = [];
   let norm = new Rational(0);
   for (const c of classes) {
@@ -105,11 +103,14 @@ export function orthogonalCoreExpansion(
     if (c.degeneracy === 0) {
       orientation = 'odd';
     }
-    const a = coefficient
-      ? coefficient(c)
-      : lusztigInduction(G, [], orthogonalCharacterWord(local, cycles, orientation)).scalar[0][
-          core.characterIndex
-        ];
+    let a;
+    if (coefficient) {
+      a = coefficient(c);
+    } else {
+      a = lusztigInduction(G, [], orthogonalCharacterWord(local, cycles, orientation)).scalar[0][
+        core.characterIndex
+      ];
+    }
     const [plus, minus] = c.partitions;
     let centralizer =
       partitionCentralizer(plus) *

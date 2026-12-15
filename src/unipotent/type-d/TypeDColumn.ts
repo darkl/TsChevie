@@ -21,7 +21,6 @@ import { twistedDCharacterParameters } from './TwistedDCharacters.js';
 import { twistedDCharacterBasis } from './TwistedDSymbols.js';
 import { typeDSpringerData } from './TypeDSpringer.js';
 import { twistedDComparisonSign } from './TypeDNormalization.js';
-
 interface ColumnFrame {
   readonly classes: readonly EvenSignedParameter[];
   readonly parameters: readonly EvenSignedParameter[];
@@ -45,11 +44,12 @@ export interface TypeDUnipotentColumn {
 const frames = new Map<string, ColumnFrame>();
 const factors = new Map<string, ColumnFactors>();
 const columns = new Map<string, TypeDUnipotentColumn>();
-
 function frame(rank: number, twisted: boolean, defect: number): ColumnFrame {
   const key = JSON.stringify([rank, twisted, defect]);
   const prior = frames.get(key);
-  if (prior) return prior;
+  if (prior) {
+    return prior;
+  }
   const relative = rank - defect ** 2;
   const principal = defect === 0;
   let parameters: readonly EvenSignedParameter[], classes: readonly EvenSignedParameter[];
@@ -90,9 +90,15 @@ function frame(rank: number, twisted: boolean, defect: number): ColumnFrame {
   let almost: readonly number[];
   if (twisted) {
     almost = twistedDCharacterBasis(rank).almostSeries[defect / 2];
-    if (!principal && relative === 1) almost = [...almost].reverse();
+    if (!principal && relative === 1) {
+      almost = [...almost].reverse();
+    }
   } else {
     almost = typeDSymbols(rank).flatMap((s, i) => (s.defect === 2 * defect ? [i] : []));
+  }
+  let sign: 1 | -1 = 1;
+  if (twisted) {
+    sign = twistedDComparisonSign(defect);
   }
   const result: ColumnFrame = {
     parameters,
@@ -103,12 +109,11 @@ function frame(rank: number, twisted: boolean, defect: number): ColumnFrame {
     determinants,
     almost,
     shift: (rank - relative) / 2,
-    sign: twisted ? twistedDComparisonSign(defect) : 1,
+    sign,
   };
   frames.set(key, result);
   return result;
 }
-
 /**
  * Evaluate a supplied characteristic-two D column via reciprocal Weyl pairings.
  * The selected dimensions include their complete boundary blocks. Actual values
@@ -122,16 +127,27 @@ export function typeDUnipotentColumn(
 ): TypeDUnipotentColumn {
   const key = JSON.stringify([rank, twisted, column]);
   const prior = columns.get(key);
-  if (prior) return prior;
+  if (prior) {
+    return prior;
+  }
   const data = typeDSpringerData(rank, 2, false, twisted);
   const target = effectiveRationalColumns(data)[column];
-  if (!target) throw new RangeError('Invalid characteristic-two D rational column');
+  if (!target) {
+    throw new RangeError('Invalid characteristic-two D rational column');
+  }
   const [support, point] = target;
   const bound = data.classes[support].dimBu;
   const almost = new Map<number, ValuePolynomial>();
-  let principal: { frame: ColumnFrame; values: readonly ValuePolynomial[] } | undefined;
+  let principal:
+    | {
+        frame: ColumnFrame;
+        values: readonly ValuePolynomial[];
+      }
+    | undefined;
   for (const ss of data.series) {
-    if (!ss.localSystems.some(([c]) => c === support)) continue;
+    if (!ss.localSystems.some(([c]) => c === support)) {
+      continue;
+    }
     const f = frame(rank, twisted, ss.defect);
     const k = JSON.stringify([rank, twisted, ss.defect, bound]);
     let cached = factors.get(k);
@@ -155,24 +171,39 @@ export function typeDUnipotentColumn(
     const selectedValues = cached.solver.column(
       cached.selected.map((i) => {
         const [c, chi] = ss.localSystems[i];
-        return c === support ? data.classes[c].componentCharacters[chi][point] : 0n;
+        if (c === support) {
+          return data.classes[c].componentCharacters[chi][point];
+        } else {
+          return 0n;
+        }
       }),
     );
     const values = Array<ValuePolynomial>(ss.localSystems.length).fill(ZERO);
     for (const [j, i] of cached.selected.entries()) {
       const v = selectedValues[j];
-      const shifted =
-        'denominator' in v
-          ? polynomialCombination([
-              [v.numerator.shift(f.shift), new Rational(f.sign, v.denominator)],
-            ])
-          : v.shift(f.shift).mul(f.sign);
+      let shifted;
+      if ('denominator' in v) {
+        shifted = polynomialCombination([
+          [v.numerator.shift(f.shift), new Rational(f.sign, v.denominator)],
+        ]);
+      } else {
+        shifted = v.shift(f.shift).mul(f.sign);
+      }
       values[i] = shifted;
-      if (!shifted.isZero) almost.set(f.almost[i], shifted);
+      if (!shifted.isZero) {
+        almost.set(f.almost[i], shifted);
+      }
     }
-    if (ss.defect === 0) principal = { frame: f, values };
+    if (ss.defect === 0) {
+      principal = { frame: f, values };
+    }
   }
-  const G = twisted ? rootdatum('so-', 2 * rank) : rootdatum('so', 2 * rank);
+  let G;
+  if (twisted) {
+    G = rootdatum('so-', 2 * rank);
+  } else {
+    G = rootdatum('so', 2 * rank);
+  }
   const catalog = unipotentCharacters(G);
   const values = Array<ValuePolynomial>(catalog.characters.length).fill(ZERO);
   for (const family of catalog.families) {
@@ -180,25 +211,35 @@ export function typeDUnipotentColumn(
       values[actual] = polynomialCombination(
         family.characterIndices.flatMap((i, k) => {
           const v = almost.get(i);
-          return v ? [[v, family.fourier[k][j]] as const] : [];
+          if (v) {
+            return [[v, family.fourier[k][j]] as const];
+          } else {
+            return [];
+          }
         }),
       );
     }
   }
   const result: TypeDUnipotentColumn = {
     values: Object.freeze(values),
-    green(cycles, degeneracy) {
-      if (!principal) return ZERO;
+    green(cycles: Bipartition, degeneracy?: 0 | 1): ValuePolynomial {
+      if (!principal) {
+        return ZERO;
+      }
       const p = principal;
       return polynomialCombination(
         p.values.flatMap((v, i) => {
-          if (v.isZero) return [];
+          if (v.isZero) {
+            return [];
+          }
           let coefficient = signedCharacter(p.frame.parameters[i].partitions, cycles);
           if (!twisted) {
-            const c: EvenSignedParameter =
-              degeneracy === undefined
-                ? { partitions: cycles }
-                : { partitions: cycles, degeneracy };
+            let c: EvenSignedParameter;
+            if (degeneracy === undefined) {
+              c = { partitions: cycles };
+            } else {
+              c = { partitions: cycles, degeneracy };
+            }
             coefficient = evenSignedCharacterValue(p.frame.parameters[i], c);
           }
           return [[v, coefficient] as const];

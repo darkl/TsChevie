@@ -177,18 +177,24 @@ export function characteristicTwoUnipotentOrder(block: CharacteristicTwoBlock): 
 }
 /** One exact actual-character column in the native connected vector order. */
 export function characteristicTwoColumn(block: CharacteristicTwoBlock): readonly ValuePolynomial[] {
-  if (block.info.rank === 1) return Object.freeze([ONE]);
+  if (block.info.rank === 1) {
+    return Object.freeze([ONE]);
+  }
   if (block.info.rank >= 4) {
     return typeDUnipotentColumn(block.info.rank, block.info.form === 'nonsplit', block.column)
       .values;
   }
-  const G =
-    block.info.form === 'nonsplit'
-      ? rootdatum('so-', 2 * block.info.rank)
-      : rootdatum('so', 2 * block.info.rank);
+  let G;
+  if (block.info.form === 'nonsplit') {
+    G = rootdatum('so-', 2 * block.info.rank);
+  } else {
+    G = rootdatum('so', 2 * block.info.rank);
+  }
   const table = unipotentValues(unipotentClasses(G, 2));
   const j = table.columnNames.indexOf(block.info.unipotentLabel);
-  if (j < 0) throw new Error('Missing native connected unipotent column');
+  if (j < 0) {
+    throw new Error('Missing native connected unipotent column');
+  }
   return table.scalar.map((row) => row[j]);
 }
 /** Signed ordinary Green values for a marked connected label and either D torus orientation. */
@@ -220,7 +226,12 @@ export function characteristicTwoGreen(
         .filter((c) => c.sign === sign)
         .map((c) => c.length)
         .sort((a, b) => b - a);
-    const column = reverse && block.columns.length === 2 ? block.columns[1] : block.columns[0];
+    let column;
+    if (reverse && block.columns.length === 2) {
+      column = block.columns[1];
+    } else {
+      column = block.columns[0];
+    }
     return integralLeviPolynomialPower(
       typeDUnipotentColumn(block.info.rank, block.info.form === 'nonsplit', column).green(
         [parts(1), parts(-1)],

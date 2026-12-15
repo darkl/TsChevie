@@ -1,3 +1,4 @@
+import { signedBlockMatches } from '../../symbolic/signed-cycles/SignedBlockMatching.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
@@ -16,7 +17,6 @@ import { polynomialCombination } from '../../../green/GreenKernel.js';
 import { rationalValue } from '../../irreducible/even-symplectic/EvenPolynomials.js';
 import { validatedEigenvalues } from '../../symbolic/ConstrainedSpecialization.js';
 import {
-  elementRecord,
   elementPower,
   expressionKey,
   thetaExpression,
@@ -38,7 +38,7 @@ import {
 } from '../../irreducible/orthogonal/OrthogonalCharacterDomain.js';
 import { orthogonalCoreExpansion } from '../../irreducible/orthogonal/OrthogonalCoreExpansion.js';
 import {
-  orthogonalCharacterWord,
+  orthogonalCharacterCycles,
   orthogonalInductionSign,
 } from '../../irreducible/orthogonal/OrthogonalCharacterTori.js';
 import { orthogonalDeterminantArgument } from '../../irreducible/orthogonal/OrthogonalCharacterArguments.js';
@@ -51,10 +51,7 @@ import type {
   SpecializedOrthogonalCharacterExpression,
   OrthogonalCharacterTerm,
 } from '../../irreducible/orthogonal/OrthogonalCharacterTypes.js';
-import {
-  characteristicTwoClassData,
-  characteristicTwoOrthogonalData,
-} from './CharacteristicTwoExpressions.js';
+import { characteristicTwoClassData } from './CharacteristicTwoExpressions.js';
 import type {
   EvenOrthogonalCharacteristicTwoCharacter,
   EvenOrthogonalCharacteristicTwoParameter,
@@ -116,9 +113,12 @@ export class CharacteristicTwoOrthogonalCharacterExpression {
         const label = fixed.info.orthogonalLabels.find((x) => x !== fixed.info.unipotentLabel)!;
         selected = characteristicTwoBlock(fixed.info.rank, fixed.info.form, label);
       }
-      const value = fixed.identity
-        ? this.degree
-        : characteristicTwoColumn(selected)[normalized.residual.characterIndex];
+      let value;
+      if (fixed.identity) {
+        value = this.degree;
+      } else {
+        value = characteristicTwoColumn(selected)[normalized.residual.characterIndex];
+      }
       this.terms = Object.freeze(
         [{ coefficient: value, theta: thetaExpression([]) }]
           .filter((t) => !t.coefficient.isZero)
@@ -181,20 +181,16 @@ export class CharacteristicTwoOrthogonalCharacterExpression {
             orientation = 'even';
           }
         }
-        const word = orthogonalCharacterWord(domain, cycles, orientation);
-        const data = characteristicTwoOrthogonalData(input, word, this.parameter, budget);
-        for (const t of data.terms) {
-          const point = t.theta.argument.map((argument, i) => {
-            let value = elementRecord(
-              argument,
-              cycles[i].length * (1 + Number(cycles[i].sign === -1)),
-              data.elements,
-            );
-            if (orientation === 'odd' && i === 0) {
-              value = elementPower(value, -1);
-            }
-            return value;
-          });
+        const target = orthogonalCharacterCycles(domain, cycles, orientation);
+        for (const t of signedBlockMatches(
+          this.#data.matching,
+          target,
+          budget,
+          this.parameter.orientation,
+        )) {
+          const point = t.point.map((value, i) =>
+            orientation === 'odd' && i === 0 ? elementPower(value, -1) : value,
+          );
           addPoint(cycles, point, t.coefficient, weight);
         }
       }

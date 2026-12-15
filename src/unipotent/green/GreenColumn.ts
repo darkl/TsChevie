@@ -4,7 +4,6 @@ import { ZERO, q, LaurentPolynomial } from '../../algebra/LaurentPolynomial.js';
 import type { ValuePolynomial } from '../../algebra/RationalLaurentPolynomial.js';
 import { greenFactorization, polynomialCombination } from './GreenKernel.js';
 import type { WeylCharacterData } from './GreenKernel.js';
-
 /**
  * One column of X in M=X*Y*Xᵀ, computed from the reciprocal Weyl pairing.
  * The selected rows contain every Springer dimension at most bound. Inverting
@@ -17,13 +16,11 @@ export interface GreenColumnInput {
   readonly dimensions: readonly number[];
   readonly bound: number;
 }
-
 /** A reusable selected-column solver for one dimension boundary. */
 export interface GreenColumnSolver {
   /** Combine target columns at the boundary with exact component-character weights. */
   column(weights: readonly bigint[]): readonly ValuePolynomial[];
 }
-
 /**
  * Factor the reciprocal pairing in reverse dimension order. If R is its
  * triangular factor with diagonal q^(bound-b), then X=q^bound*R^(-transpose).
@@ -40,14 +37,20 @@ export function greenColumnSolver(input: GreenColumnInput): GreenColumnSolver {
   const localDegree = reciprocal.gradedRegular.reduce((degree, p) => Math.max(degree, p.degree), 0);
   const pairing = reciprocal.characters.map((row, i) =>
     reciprocal.characters.map((other, j) => {
-      if (j > i) return ZERO;
+      if (j > i) {
+        return ZERO;
+      }
       const coefficients = Array<bigint>(localDegree + 1).fill(0n);
       for (let c = 0; c < reciprocal.classSizes.length; c++) {
         const weight = row[c] * other[c] * reciprocal.classSizes[c];
-        if (weight === 0n) continue;
+        if (weight === 0n) {
+          continue;
+        }
         const polynomial = reciprocal.gradedRegular[c];
         for (const [e, coefficient] of polynomial.coefficients.entries()) {
-          if (coefficient !== 0n) coefficients[e + polynomial.valuation] += weight * coefficient;
+          if (coefficient !== 0n) {
+            coefficients[e + polynomial.valuation] += weight * coefficient;
+          }
         }
       }
       if (coefficients.some((x) => x % reciprocal.order !== 0n)) {
@@ -60,7 +63,9 @@ export function greenColumnSolver(input: GreenColumnInput): GreenColumnSolver {
     }),
   );
   for (let i = 0; i < pairing.length; i++) {
-    for (let j = 0; j < i; j++) pairing[j][i] = pairing[i][j];
+    for (let j = 0; j < i; j++) {
+      pairing[j][i] = pairing[i][j];
+    }
   }
   const degree = 2 * bound + localDegree;
   const reversed = greenFactorization(
@@ -70,7 +75,7 @@ export function greenColumnSolver(input: GreenColumnInput): GreenColumnSolver {
   ).X;
   const order = dimensions.map((_, i) => i).sort((i, j) => dimensions[j] - dimensions[i]);
   return {
-    column(weights): readonly ValuePolynomial[] {
+    column(weights: readonly bigint[]): readonly ValuePolynomial[] {
       if (
         weights.length !== dimensions.length ||
         weights.some((w, i) => w !== 0n && dimensions[i] !== bound)
@@ -85,10 +90,30 @@ export function greenColumnSolver(input: GreenColumnInput): GreenColumnSolver {
           ...solved.map((j) => {
             const a = values[j],
               b = reversed[j][i];
-            const an: LaurentPolynomial = 'denominator' in a ? a.numerator : a;
-            const bn: LaurentPolynomial = 'denominator' in b ? b.numerator : b;
-            const ad = 'denominator' in a ? a.denominator : 1n;
-            const bd = 'denominator' in b ? b.denominator : 1n;
+            let an: LaurentPolynomial;
+            if ('denominator' in a) {
+              an = a.numerator;
+            } else {
+              an = a;
+            }
+            let bn: LaurentPolynomial;
+            if ('denominator' in b) {
+              bn = b.numerator;
+            } else {
+              bn = b;
+            }
+            let ad;
+            if ('denominator' in a) {
+              ad = a.denominator;
+            } else {
+              ad = 1n;
+            }
+            let bd;
+            if ('denominator' in b) {
+              bd = b.denominator;
+            } else {
+              bd = 1n;
+            }
             return [an.mul(bn), new Rational(-1n, ad * bd)] as const;
           }),
         ]);

@@ -685,6 +685,19 @@ The exact Fourier combination gives $-q^{20}$ at the independently
 marked split representative. The D₁₇ test checks its positive
 one-hook successor on $(16,10,6,2)$.
 
+The mixed regression uses the actual symbol $(012345\mid68)$ in
+split SO₃₄. Take one degree-one negative primary and a nonsplit
+D₁₆ fixed space on the same cuspidal support. Negative one-cohook
+restriction has just one term in that cuspidal family,
+$(0123457\mid6)$, with coefficient $+1$. Its entry in the ordered
+cuspidal Fourier row is $-1/8$. Multiplying by $-q^{20}$ and summing
+with the cuspidal component character on all eight rational marks
+therefore gives $q^{20}$. The other local systems cancel by character
+orthogonality. This checks the new normalization through the mixed
+ordinary-value path. The uniform torus part uses the same certified
+signed cycle action as its ambient reflection word, with no repeated
+root-datum construction.
+
 ### Ordering the two SO10 columns
 
 Take split SO₁₀, one degree-one negative primary of multiplicity one

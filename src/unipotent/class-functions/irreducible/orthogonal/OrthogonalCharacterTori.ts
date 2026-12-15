@@ -1,3 +1,5 @@
+import { torusSignedCycles } from '../../symbolic/signed-cycles/SignedCycleMatching.js';
+import type { TorusSignedCycle } from '../../symbolic/signed-cycles/SignedCycleMatching.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import type { UnipotentCharacterProvider } from '../../../UnipotentCharacterTypes.js';
 import { evenSignedParameters } from '../../../classical/characters/ClassicalSymbols.js';
@@ -10,12 +12,11 @@ import { evenSignedImageWord } from '../../../type-d/EvenSignedWords.js';
 import type { EvenTorusCycle } from '../even-symplectic/EvenMixedPositions.js';
 import type { OrthogonalCharacterCore } from './OrthogonalCharacterTypes.js';
 import type { OrthogonalCharacterDomain } from './OrthogonalCharacterDomain.js';
-
 /**
  * One rational torus of the embedded dual type-A Levi in the original SO frame.
  * The input cycles are ordered by factor and then by their relative partition.
  */
-export function orthogonalCharacterWord(
+function characterImage(
   domain: OrthogonalCharacterDomain,
   cycles: readonly EvenTorusCycle[],
   orientation: 'even' | 'odd',
@@ -34,13 +35,36 @@ export function orthogonalCharacterWord(
   if (image.length !== domain.rank) {
     throw new Error('Character torus did not fill the vector rank');
   }
-  if (!domain.even) {
-    return signedPermutationWord(image, domain.frame.rootOrder);
-  }
-  if (orientation === 'odd') {
+  if (domain.even && orientation === 'odd') {
     for (const [i, value] of image.entries()) {
       image[i] = value * (1 - 2 * Number(i === 0)) * (1 - 2 * Number(Math.abs(value) === 1));
     }
+  }
+  return image;
+}
+/** The total signed Frobenius cycles of the marked torus, including its SO orientation. */
+export function orthogonalCharacterCycles(
+  domain: OrthogonalCharacterDomain,
+  cycles: readonly EvenTorusCycle[],
+  orientation: 'even' | 'odd',
+): readonly TorusSignedCycle[] {
+  const image = characterImage(domain, cycles, orientation);
+  const action = image.map((target) =>
+    Array.from({ length: domain.rank }, (_, j) =>
+      Math.abs(target) === j + 1 ? Math.sign(target) : 0,
+    ),
+  );
+  return torusSignedCycles(action, domain.rank, false);
+}
+/** Construct the same signed action as an ambient simple-reflection word. */
+export function orthogonalCharacterWord(
+  domain: OrthogonalCharacterDomain,
+  cycles: readonly EvenTorusCycle[],
+  orientation: 'even' | 'odd',
+): readonly number[] {
+  const image = [...characterImage(domain, cycles, orientation)];
+  if (!domain.even) {
+    return signedPermutationWord(image, domain.frame.rootOrder);
   }
   // wF is the signed action above. Remove the nonsplit outer sign from its output.
   if (domain.nonsplit) {
@@ -55,11 +79,13 @@ export function orthogonalCharacterWord(
   }
   return Object.freeze(evenSignedImageWord(image).map((i) => domain.frame.rootOrder[i]));
 }
-
 /** The sign epsilon_G epsilon_L for the actual rational Levi, including the nonsplit D rank. */
 export function orthogonalInductionSign(
   domain: OrthogonalCharacterDomain,
-  factors: readonly { readonly sign: 1 | -1; readonly partition: readonly number[] }[],
+  factors: readonly {
+    readonly sign: 1 | -1;
+    readonly partition: readonly number[];
+  }[],
   core?: OrthogonalCharacterCore,
   negative?: OrthogonalCharacterCore,
 ): 1 | -1 {
@@ -82,7 +108,6 @@ export function orthogonalInductionSign(
   }
   return -1;
 }
-
 /**
  * Read the torus multiplicity of one actual D row from its sparse Fourier
  * family and the principal Weyl characters. This is the same decomposition
@@ -96,26 +121,36 @@ export function orthogonalCoreTorusCoefficient(
   characterIndex: number,
 ): (cycle: EvenSignedParameter) => bigint {
   const family = catalog.families.find((f) => f.characterIndices.includes(characterIndex));
-  if (!family) throw new Error('Missing orthogonal Fourier family');
+  if (!family) {
+    throw new Error('Missing orthogonal Fourier family');
+  }
   const j = family.characterIndices.indexOf(characterIndex);
   const principal = new Map(
     catalog.almostHarishChandraSeries[0].characterIndices.map((i, k) => [i, k]),
   );
-  const parameters: readonly EvenSignedParameter[] = twisted
-    ? twistedDCharacterParameters(rank).map((partitions) => ({ partitions }))
-    : evenSignedParameters(rank).characters;
+  let parameters: readonly EvenSignedParameter[];
+  if (twisted) {
+    parameters = twistedDCharacterParameters(rank).map((partitions) => ({ partitions }));
+  } else {
+    parameters = evenSignedParameters(rank).characters;
+  }
   const weights = family.characterIndices.flatMap((i, k) => {
     const position = principal.get(i);
-    return position === undefined
-      ? []
-      : [{ parameter: parameters[position], weight: family.fourier[k][j] }];
+    if (position === undefined) {
+      return [];
+    } else {
+      return [{ parameter: parameters[position], weight: family.fourier[k][j] }];
+    }
   });
   return (cycle) =>
     weights
       .reduce((sum, { parameter, weight }) => {
-        const value = twisted
-          ? signedCharacter(parameter.partitions, cycle.partitions)
-          : evenSignedCharacterValue(parameter, cycle);
+        let value;
+        if (twisted) {
+          value = signedCharacter(parameter.partitions, cycle.partitions);
+        } else {
+          value = evenSignedCharacterValue(parameter, cycle);
+        }
         return sum.add(weight.mul(value));
       }, new Rational(0))
       .toBigInt();
