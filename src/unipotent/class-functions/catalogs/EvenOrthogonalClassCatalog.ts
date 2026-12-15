@@ -1,3 +1,4 @@
+import { EvenOrthogonalCharacteristicTwoCatalog } from './orthogonal/CharacteristicTwoCatalog.js';
 import type { LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
 import type { Matrix } from '../../../algebra/Matrix.js';
 import type { RationalLaurentPolynomial } from '../../../algebra/RationalLaurentPolynomial.js';
@@ -238,11 +239,29 @@ export function evenOrthogonalClassTypes(
   options: { readonly scope: 'semisimple' | 'all' },
 ): EvenOrthogonalJordanCatalog;
 
+/**
+ * Construct connected even SO Jordan families in characteristic two.
+ * The native local label retains each orientation of a split full-isometry class.
+ * @throws RangeError for an unsupported vector datum, Frobenius or scope.
+ */
 export function evenOrthogonalClassTypes(
   input: RootDatum | RootDatumCoset,
-  options?: { readonly scope: 'regular' | 'semisimple' | 'all' },
-): EvenOrthogonalClassCatalog | EvenOrthogonalJordanCatalog {
-  if (options !== undefined && options.scope !== 'regular') {
+  options: { readonly characteristic: 2; readonly scope?: 'all' | 'semisimple' },
+): EvenOrthogonalCharacteristicTwoCatalog;
+export function evenOrthogonalClassTypes(
+  input: RootDatum | RootDatumCoset,
+  options?: { readonly characteristic?: 2; readonly scope?: 'regular' | 'semisimple' | 'all' },
+):
+  | EvenOrthogonalClassCatalog
+  | EvenOrthogonalJordanCatalog
+  | EvenOrthogonalCharacteristicTwoCatalog {
+  if (options?.characteristic === 2) {
+    if (options.scope === 'regular') {
+      throw new RangeError('Select all or semisimple characteristic-two SO profiles');
+    }
+    return new EvenOrthogonalCharacteristicTwoCatalog(input, options.scope);
+  }
+  if (options?.scope !== undefined && options.scope !== 'regular') {
     return new EvenOrthogonalJordanCatalog(input, options.scope);
   }
   return new EvenOrthogonalClassCatalog(input);

@@ -54,6 +54,8 @@ export interface EvenOrthogonalJordanParameter
   extends Omit<CanonicalEvenOrthogonalJordanProfile, 'primary'> {
   readonly kind: 'even-orthogonal';
   readonly stratum: 'semisimple-cycles';
+  /** Two selects connected characteristic-two labels; omission selects the odd branch. */
+  readonly characteristic?: 2;
   /** Marked GL and unitary blocks in canonical primary order. */
   readonly cycles: readonly SignedJordanCycle[];
 }

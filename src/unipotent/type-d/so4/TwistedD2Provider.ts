@@ -1,3 +1,4 @@
+import { typeDProvider } from '../TypeDProvider.js';
 // Springer and ICC conventions follow MIT Chevie.jl Ucl.jl and weyl2d.jl.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
@@ -237,11 +238,14 @@ class TwistedD2UnipotentFamily extends ClassicalUnipotentFamily {
   }
 }
 
-/** Select odd-characteristic twisted D2 on its actual integral central quotient. */
+/** Select twisted D2 on its actual lattice; characteristic two uses the D Springer provider. */
 export function twistedD2Provider(
   group: RootDatum,
   characteristic: number,
   coset?: RootDatumCoset,
 ): UnipotentFamily {
+  if (characteristic === 2) {
+    return typeDProvider(group, characteristic, coset);
+  }
   return new TwistedD2UnipotentFamily(twistedD2Datum(group, coset), characteristic);
 }

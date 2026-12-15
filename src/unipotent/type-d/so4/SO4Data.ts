@@ -20,11 +20,12 @@ export const so4CharacterNames: readonly string[] = Object.freeze(
 // In the D2 frame, s0 is the negative two-cycle and s1 the positive two-cycle.
 // Native Weyl classes are 1,s1,s0,s0*s1. Their character axes are sign,
 // the two periodic constituents (positive on s1 and s0), and trivial.
-const classAxis = Object.freeze([0, 2, 3, 1]);
+/** Native geometric supports mapped to the canonical D2 Springer list. */
+export const so4ClassAxis = Object.freeze([0, 2, 3, 1]);
 
 /** The pure coordinate swap is (identity, reflection) on the native pair of A1 axes. */
 export const so4PositiveSwapRow =
-  classAxis[so4RootTuples.findIndex(([a, b]) => a === 0 && b === 1)];
+  so4ClassAxis[so4RootTuples.findIndex(([a, b]) => a === 0 && b === 1)];
 export const so4CharacterAxis: readonly number[] = Object.freeze([2, 0, 1, 3]);
 const springerCache = new Map<boolean, ClassicalSpringerData>();
 const valueCache = new WeakMap<ClassicalSpringerData, ClassicalFamilyData>();
@@ -44,16 +45,16 @@ export function splitSO4SpringerData(characteristic: number): ClassicalSpringerD
   }
 
   const raw = typeDSpringerData(2, characteristic, false);
-  const inverse = Array<number>(classAxis.length);
+  const inverse = Array<number>(so4ClassAxis.length);
 
-  for (const [native, original] of classAxis.entries()) {
+  for (const [native, original] of so4ClassAxis.entries()) {
     inverse[original] = native;
   }
 
   const result: ClassicalSpringerData = Object.freeze({
     ...raw,
     classes: Object.freeze(
-      classAxis.map((i, native) =>
+      so4ClassAxis.map((i, native) =>
         Object.freeze({ ...raw.classes[i], name: so4ClassNames[native] }),
       ),
     ),
@@ -118,17 +119,17 @@ export function splitSO4ValueData(
           almostCharacterRows: Object.freeze(so4CharacterAxis.map((_, j) => j)),
           weyl: Object.freeze({
             order: s.weyl.order,
-            classSizes: Object.freeze(classAxis.map((j) => s.weyl.classSizes[j])),
-            gradedRegular: Object.freeze(classAxis.map((j) => s.weyl.gradedRegular[j])),
+            classSizes: Object.freeze(so4ClassAxis.map((j) => s.weyl.classSizes[j])),
+            gradedRegular: Object.freeze(so4ClassAxis.map((j) => s.weyl.gradedRegular[j])),
             characters: Object.freeze(
               so4CharacterAxis.map((j) =>
-                Object.freeze(classAxis.map((k) => s.weyl.characters[j][k])),
+                Object.freeze(so4ClassAxis.map((k) => s.weyl.characters[j][k])),
               ),
             ),
           }),
           rowNames: so4ClassNames,
-          rowBipartitions: Object.freeze(classAxis.map((j) => s.rowBipartitions[j])),
-          rowDegeneracies: Object.freeze(classAxis.map((j) => s.rowDegeneracies?.[j] ?? null)),
+          rowBipartitions: Object.freeze(so4ClassAxis.map((j) => s.rowBipartitions[j])),
+          rowDegeneracies: Object.freeze(so4ClassAxis.map((j) => s.rowDegeneracies?.[j] ?? null)),
         });
       }),
     ),

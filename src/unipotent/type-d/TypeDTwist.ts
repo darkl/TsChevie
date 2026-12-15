@@ -1,9 +1,13 @@
+import { isD2RootSystem } from './so4/SO4Datum.js';
 import type { RootDatum } from '../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../rootdata/RootDatumCoset.js';
 
 /** Return the supported graph-action order in the datum's actual simple-root indices. */
 export function validateTypeDTwist(group: RootDatum, coset: RootDatumCoset): 2 | 3 {
-  const indices = group.components[0].indices;
+  let indices = group.components[0].indices;
+  if (isD2RootSystem(group)) {
+    indices = group.components.flatMap((component) => [...component.indices]);
+  }
 
   if (indices.every((root, i) => coset.phi[root] === indices[i < 2 ? 1 - i : i])) {
     return 2;

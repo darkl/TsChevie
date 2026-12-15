@@ -179,7 +179,7 @@ class TypeDUnipotentFamily extends ClassicalUnipotentFamily {
   }
 }
 
-/** Ordinary field metadata is available for split D and odd-characteristic order-two D. */
+/** Field metadata retains the fixed class/component basis in both characteristics. */
 class FieldAwareTypeDUnipotentFamily extends TypeDUnipotentFamily {
   readonly #orthogonalGroup: RootDatum;
 
@@ -269,10 +269,6 @@ export function typeDProvider(
     if (form !== undefined) {
       return new SpinUnipotentFamily(group, form, coset);
     }
-  }
-
-  if (characteristic === 2 && coset !== undefined) {
-    return new TypeDUnipotentFamily(group, characteristic, coset);
   }
 
   return new FieldAwareTypeDUnipotentFamily(group, characteristic, coset);
