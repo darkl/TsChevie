@@ -318,8 +318,9 @@ For full even-dimensional O, the
 every supplied ordinary row at odd q. At even q its domain has two independent
 parts. The fixed dual row needs certified twisted coefficients, and the supplied
 element needs certified Green traces. Complete columns cover a symmetry, a cyclic
-block, a cyclic block plus an identity plane, and a long cyclic block plus two
-cyclic two-blocks. Other columns use the five proved averages for each formal
+block, and a cyclic block with an identity plane, two symmetries or
+[paired length-two chains](outer-orthogonal-traces.md#a-cyclic-block-and-paired-length-two-chains).
+Other columns use the five proved averages for each formal
 character argument. Trivial, Steinberg and singular-line traces also have direct
 routes. The guide lists the exact [remaining guards](outer-orthogonal-traces.md#what-remains-undetermined-in-characteristic-two).
 
@@ -1370,8 +1371,10 @@ In characteristic two the cyclic column is complete. General GL/U factors
 can accompany trivial, Steinberg, singular-line, dual line and
 [split D₄ cuspidal](outer-orthogonal-traces.md#inverting-the-elliptic-cuspidal-coefficients) labels
 at a symmetry, a cyclic fixed primary or any fixed primary of dimension
-at most six. A [cyclic block with an identity plane](outer-orthogonal-traces.md#a-cyclic-block-and-a-fixed-plane)
-also admits all twisted torus traces for either plane type and every even q.
+at most six. A cyclic block with an [identity plane](outer-orthogonal-traces.md#a-cyclic-block-and-a-fixed-plane),
+[two symmetries](outer-orthogonal-traces.md#a-cyclic-block-and-two-symmetries)
+or a [paired W(2)](outer-orthogonal-traces.md#a-cyclic-block-and-paired-length-two-chains)
+also admits all twisted torus traces for either ambient Witt form and every even q.
 On arbitrary Dickson-odd classes the two singular-line
 rows and signed singleton series with trivial residual join the trivial,
 Steinberg and induced-zero rules. Further allocations are checked against

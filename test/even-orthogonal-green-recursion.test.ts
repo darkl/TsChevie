@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { signedCharacterData } from '../src/unipotent/classical/characters/SignedCharacters.js';
 import {
   evenOrthogonalOuterCharacterExpression as outer,
   q,
@@ -335,6 +336,25 @@ function withPairedChains(r: number, form: Form): EvenFieldOrthogonalOuterClass 
   };
 }
 
+it('agrees with the five rank-two averages when all three chains have length two', () => {
+  const positive = q.add(1);
+  const negative = q.neg().add(1);
+  for (const form of forms) {
+    const G = group(3, form);
+    for (const [signed, raw] of [
+      [[1, 1], positive.pow(2)],
+      [[1, -1], positive.mul(negative)],
+      [[-1, -1], negative.pow(2)],
+      [[2], q.pow(2).add(1)],
+      [[-2], positive.mul(negative)],
+    ] as const) {
+      const f = outer(G, regularDual(form, ...signed), withPairedChains(2, form), 1);
+      const sign = (-1) ** signed.filter((x) => x > 0).length;
+      expect(f.terms[0].coefficient.equals(raw.mul(sign))).toBe(true);
+    }
+  }
+});
+
 it('distinguishes W(2) from two symmetries on the same natural partition', () => {
   // Intersection of dimension one gives (q+1)(q-1) two-block spaces.
   // Dimension two adds q+1 two-block spaces and a single three-block space.
@@ -400,4 +420,41 @@ it('determines the elliptic traces with a paired W(2), including the cubic term'
         expect(v.value.equals(3)).toBe(true);
       }
     }
+});
+
+it('attains the SO centralizer bound over all signed types with a longer cyclic block', () => {
+  for (const r of [3, 4, 5]) {
+    const W = signedCharacterData(r);
+    const G = group(r + 1, 'split');
+    const cls = withPairedChains(r, 'split');
+    let norm = q.mul(0);
+    for (const [i, [positive, negative]] of W.partitions.entries()) {
+      const signed = [...positive, ...negative.map((x) => -x)];
+      const f = outer(G, regularDual('split', ...signed), cls, 1);
+      const value = f.terms[0].coefficient;
+      const numerator = 'denominator' in value ? value.numerator : value;
+      expect(value.equals(numerator)).toBe(true);
+      // The ordinary induction sign disappears on squaring.
+      const torus = signed.reduce((t, j) => t.mul(q.pow(Math.abs(j)).sub(Math.sign(j))), q.pow(0));
+      norm = norm.add(torus.mul(numerator.pow(2)).mul(W.classSizes[i]));
+    }
+    expect(
+      norm.equals(
+        q
+          .pow(r + 4)
+          .mul(q.pow(2).sub(1))
+          .mul(W.order),
+      ),
+    ).toBe(true);
+  }
+});
+
+it('combines the three elliptic traces with the ordered split D4 cuspidal weights', () => {
+  const row = { characteristic: 2, factors: [], residual: cuspidal() } as const;
+  for (const extension of [1, -1] as const) {
+    const f = outer(group(4, 'split'), row, withPairedChains(3, 'split'), extension);
+    // Weights -4/48, 2/8 and -1/6 on the three negative partitions.
+    const expected = new RationalLaurentPolynomial(q.pow(2).mul(q.sub(1)).mul(extension), 2);
+    expect(expected.equals(f.terms[0].coefficient)).toBe(true);
+  }
 });
