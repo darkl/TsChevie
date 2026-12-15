@@ -819,8 +819,8 @@ assert.equal(
   4n ** 112n,
 );
 assert.throws(
-  () => values.unipotentValues(api.rootdatum('pso-', 18), 4),
-  /verified in ranks 4 through 8/,
+  () => values.unipotentValues(api.rootdatum('pso-', 32), 4),
+  /normalized cuspidal source of rank 16/,
 );
 const triality = api.rootdatum('3D4');
 assert.equal(values.greenTable(triality, 3).scalar.length, 7);

@@ -287,8 +287,8 @@ The evaluator combines the oriented torus projection with
 by signed restriction on actual symbols. Its inputs are the GL/U
 Green rows and the rational unipotent column on the fixed space.
 The construction works at every even q. The existing full-table
-limit for a nonsplit fixed factor is rank eight whenever that
-column is needed. On pure unipotent classes the unipotent series
+limit for a nonsplit fixed factor is the first unnormalized
+cuspidal source, currently at rank sixteen, whenever that column is needed. On pure unipotent classes the unipotent series
 uses the native full value table directly.
 
 ```ts
@@ -557,15 +557,16 @@ This calculation is a deduction from the cited character identities
 for **every** even $q$. It leaves the local table normalization as
 an explicit input. For split local D the library uses its existing
 rank-general values. For twisted local D it uses Geck and Hetz in
-ranks four and five, and the verified Hecke comparisons in ranks
-six through eight. The first unavailable full table is twisted
-rank nine. For example, in split SO₂₀ the row `D4:6.` and one
-negative degree-one primary with a twisted SO₁₈ fixed block call for
-the actual twisted rank-nine column. There are 150 uniform and 36
-other almost coordinates there. The separate rank-nine certificate
-does not enable that provider. The bound concerns the fixed-space
-table required by the contraction, independently of the ambient rank
-and field size. Pure unipotent table lookups retain the same provider
+ranks four and five, followed by the
+[source-propagation proof](even-twisted-d-normalization.md#propagation-from-the-normalized-d4-source).
+This gives full tables through rank fifteen. In split SO₂₀ the row
+`D4:6.`, one negative degree-one primary, and fixed-space marks
+`[16]2(11)`, `[16]2(2)` now give $-q^2/2,+q^2/2$.
+All 36 nonuniform rank-nine coordinates have independent elliptic
+comparison checks. The first remaining input is the new nonsplit
+cuspidal-source comparison at rank sixteen on support $(14,10,6,2)$.
+This concerns the table required by the contraction, independently
+of the ambient rank and field size. Pure unipotent table lookups retain the same provider
 limits. The separate nonsplit ICC guard is unchanged.
 
 ### Ordering the two SO10 columns

@@ -206,7 +206,7 @@ it('preserves coupled lattices and the full Frobenius under paired ambient shear
 });
 
 it('retains the verified characteristic-two twisted-D unipotent boundary', () => {
-  expect(() => api.unipotentValues(api.rootdatum('gspin-', 18), 2)).toThrow(
-    /verified in ranks 4 through 8/,
+  expect(() => api.unipotentValues(api.rootdatum('gspin-', 32), 2)).toThrow(
+    /normalized cuspidal source of rank 16/,
   );
-});
+}, 60000);

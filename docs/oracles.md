@@ -813,6 +813,16 @@ Generate this profile with `npm run fixtures:even-twisted-d-rank-eight`, or use
 `--from` to import its saved warm-reference output. Routine tests never start
 Julia.
 
+The D₄-source extension is proved in the
+[normalization guide](even-twisted-d-normalization.md#propagation-from-the-normalized-d4-source).
+`even-twisted-d-local-normalization.test.ts` compares the public D₉
+table with every source affine frame, including each of its 36
+nonuniform coordinate polynomials and the regular sign anchor. The
+expected coefficients remain those of the pinned independent elliptic
+fixture. The test also evaluates both regular fixed-space marks through
+the mixed SO₂₀ public API. The Fourier/one-hook identity is checked
+coefficientwise at ranks five, six, nine and ten, without choosing q.
+
 Generate explicitly with `npm run fixtures:even-twisted-d`. For a warm process,
 set `etd_definitions_only=true`, include
 `scripts/oracles/even-twisted-d-values.jl`, and call `etd_export(io)` on a dedicated

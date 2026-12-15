@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
+import { twistedDValueRestriction } from '../src/unipotent/type-d/TypeDNormalization.js';
 import { readFixture } from './fixtures/FixtureIO.ts';
 import {
   verifyEllipticComparison,
@@ -93,7 +94,7 @@ it('checks source rational-column indices and the published boundary through the
     (c) => JSON.stringify(c.partition) === '[10,4,2,2]' && c.epsilonZeroParts?.length === 0,
   );
   expect(boundary?.dimBu).toBe(5);
-  expect(() => api.unipotentValues(classes)).toThrow(/verified in ranks 4 through 8/);
+  expect(twistedDValueRestriction(9)).toBeUndefined();
 }, 60000);
 
 it('rejects an omitted independent row and an inconsistent constant', () => {

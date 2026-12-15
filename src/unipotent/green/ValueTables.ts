@@ -221,7 +221,7 @@ export function greenTable(
  * Its nonuniform S4 sign on F4(a3) survives the transpose Fourier transform;
  * select those named rows by rowNames or use standalone character parameters.
  * G2 options.qMod3 selects residue 1 (default) or 2 in characteristic 2 or p>3.
- * @throws RangeError for unsupported input, characteristic-two order-two D above rank eight,
+ * @throws RangeError for unsupported input, a characteristic-two order-two D cuspidal source without a normalized comparison,
  * or characteristic-3 G2 (use cyclotomicUnipotentValues).
  * @example unipotentValues(rootdatum("F4")).scalar.length; // 37
  * @example unipotentValues(rootdatum("pso-", 8), 2).scalar.length; // 10

@@ -29,6 +29,11 @@ Write $\Gamma_{r,E}^\delta$ for the corresponding generalized Green
 function on unipotent elements. Its cuspidal D₄ stalk is normalized by
 Geck's regular root product, and Frobenius acts as identity on the
 relative $B_{r-4}$ representation, after removing its prescribed q-power.
+In Shoji's perverse-sheaf convention this is
+$\Gamma_{r,E}^\delta=(-1)^{\dim\Sigma}\chi_{A_E}|_{\mathrm{uni}}$,
+with the sign in Lemma 1.8 and $\dim\Sigma=24+(r-4)$.
+The Green assembly uses the same IC normalization and the cuspidal shift
+$q^{(r-(r-4))/2}=q^2$.
 Then
 
 $$
@@ -119,7 +124,9 @@ multiplicity spaces give $\sum_{F\nearrow E}\Gamma_{r-1,F}^\delta$.
 This is the induction/restriction comparison used in Shoji's Lemma 1.8.
 The Frobenius operators introduce no sign on these spaces by
 Theorem 4.3(i). The powers from unipotent-radical averaging and the
-normalized cohomology cancel. Harish–Chandra restriction at a unipotent
+normalized cohomology cancel. The perverse shift for the removed
+one-dimensional torus cancels the change of $(-1)^{\dim\Sigma}$
+in the definition of $\Gamma$, leaving positive branching coefficients. Harish–Chandra restriction at a unipotent
 element only uses unipotent values, so both assertions hold after the
 displayed restrictions to the unipotent set.
 
@@ -149,9 +156,20 @@ The exact missing identity is the equality, in nonsplit D₁₆, between
 the ordered defect-eight cuspidal almost character and its normalized
 cuspidal IC function. The cuspidal support has natural partition
 $(14,10,6,2)$ and every even refinement equal to one. The local-system
-normalization and IC coefficients are computable. What is still needed
-is the scalar comparing that function with the ordered Fourier row,
-with its rational component mark fixed independently. Shoji's split-type
+normalization and IC coefficients are computable. The new ordered
+almost symbol is $(0,1,2,3,4,5,6,7\mid\varnothing)$.
+Its IC function on this support is $q^{20}Y_{\mathrm{cusp}}$, since
+the Borel-fiber dimension is twelve and the cuspidal shift is eight.
+Thus the first missing equality, at Shoji's split component mark, is
+
+$$
+ A^-_{16,(01234567\mid\varnothing)}(u_0)=+q^{20}.
+$$
+
+The other rational marks are then $q^{20}$ times the corresponding
+cuspidal component character. What is still needed is the scalar
+comparing this normalized function with the ordered Fourier row,
+with that rational mark fixed independently. Shoji's split-type
 comparison does not supply this nonsplit scalar. After that scalar is
 proved, the same branching argument propagates it through every relative
 rank of this source. Subsequent new sources occur at ranks $4j^2$.
@@ -417,7 +435,9 @@ The exact trace is **2q^rank** for global plus and **0** for global minus.
 Nonemptiness selects plus. The comparisons therefore fix all five, ten or
 twenty signs symbolically, and all 36 signs in the separate rank-nine input
 certificate. Rank-four/five formulas and the unchanged rank-six
-record remain separate regressions; their signs are not extrapolated to the later ranks.
+record remain separate regressions; their certificates are not extrapolated to later ranks.
+The source-propagation proof supplies the separate argument for every
+later relative rank above the D₄ base.
 
 ## Verified scope
 
