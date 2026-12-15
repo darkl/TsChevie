@@ -59,7 +59,7 @@ function valueData(
 }
 
 /**
- * Exact ordinary SO irreducibles whose full dual centralizer is a Levi with a certified uniform core.
+ * Exact ordinary SO irreducibles whose full dual centralizer is a Levi with an optional orthogonal core.
  * Constructing the expression selects no field or eigenvalues. The formula uses
  * signed Lusztig induction and the existing rational Green and transport providers.
  */
@@ -77,7 +77,7 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
 
   /**
    * Preserve the supplied vector lattice, Frobenius and rational Jordan label.
-   * @param character Distinct full reciprocal dual primaries and an optional norm-one orthogonal core.
+   * @param character Distinct full reciprocal dual primaries and an optional unipotent orthogonal core.
    * @param parameter A marked record from oddOrthogonalClassTypes or evenOrthogonalClassTypes.
    * @param maximumTerms Bound on torus expansion and emitted contributions, default 100,000.
    * @throws RangeError for unsupported lattices, fixed dual spaces, invalid labels or term limits.
@@ -112,6 +112,7 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
       {
         argument: OrthogonalCharacterTerm['theta']['argument'];
         coefficient: RationalLaurentPolynomial;
+        quadraticMinusOne: boolean;
       }
     >();
     let data: ConstrainedExpressionData<OrthogonalValueParameter> | undefined;
@@ -137,11 +138,16 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
             const degree = cycle.length * (1 + Number(cycle.sign === -1));
             const element = elementRecord(argument, degree, current.elements);
             // Transport the character together with the torus in the other embedding.
-            return orientation === 'odd' && i === 0 ? elementPower(element, -1) : element;
+            if (orientation === 'odd' && i === 0) {
+              return elementPower(element, -1);
+            }
+            return element;
           }),
         }));
       } else {
-        if (data === undefined) throw new Error('An SO row needs a nonempty uniform projection');
+        if (data === undefined) {
+          throw new Error('An SO row needs a nonempty uniform projection');
+        }
         matches = orthogonalTraceMatches(
           domain,
           data.parameter,
@@ -162,7 +168,8 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
           unit,
           false,
         ).map((v) => orthogonalDeterminantArgument(v, elements));
-        const key = argument.map(expressionKey).join('|');
+        const quadraticMinusOne = domain.even && expansion.height % 4 === 2;
+        const key = JSON.stringify([quadraticMinusOne, argument.map(expressionKey)]);
         const coefficient = new RationalLaurentPolynomial(
           term.coefficient.mul(expansion.coefficient.numerator * BigInt(sign)),
           expansion.coefficient.denominator,
@@ -177,7 +184,7 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
             ]),
           );
         }
-        sums.set(key, { argument, coefficient: combined });
+        sums.set(key, { argument, coefficient: combined, quadraticMinusOne });
       }
     }
     if (data === undefined) {
@@ -196,9 +203,13 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
     this.terms = Object.freeze(
       [...sums.values()]
         .filter((t) => !t.coefficient.isZero)
-        .map((t) =>
-          Object.freeze({ coefficient: t.coefficient, theta: thetaExpression(t.argument) }),
-        ),
+        .map((t) => {
+          const term = { coefficient: t.coefficient, theta: thetaExpression(t.argument) };
+          if (t.quadraticMinusOne) {
+            return Object.freeze({ ...term, quadraticMinusOne: true as const });
+          }
+          return Object.freeze(term);
+        }),
     );
     this.data = data;
     Object.freeze(this);
@@ -223,7 +234,10 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
         safeNumber(phase.denominator),
         safeNumber(phase.numerator),
       );
-      const coefficient = Rational.of(term.coefficient.evaluate(q));
+      let coefficient = Rational.of(term.coefficient.evaluate(q));
+      if (term.quadraticMinusOne && q % 4n === 3n) {
+        coefficient = coefficient.neg();
+      }
       const contribution = theta.mul(coefficient);
       value = value.add(contribution);
       return Object.freeze({ coefficient, theta, contribution });
@@ -240,9 +254,9 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
 /**
  * Evaluate a marked ordinary irreducible of odd SO or either even SO vector form at odd q.
  * The full dual centralizer must be a Levi of GL/unitary factors and an optional
- * positive orthogonal core. Its unipotent row is accepted only after an exact
- * norm-one torus projection certificate. The orientation retains the two SO embeddings.
- * Nonuniform cores and non-Levi/disconnected dual centralizers require extra mixed traces.
+ * positive orthogonal core. The projection and localized Fourier columns must
+ * recover the full norm. The orientation retains the two SO embeddings.
+ * Dual negative eigenspaces and disconnected dual centralizers are outside this route.
  * @throws RangeError for invalid vector data, dual rank, Witt form or a term-budget overflow.
  */
 export function orthogonalCharacterExpression(

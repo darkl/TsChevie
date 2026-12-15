@@ -23,7 +23,7 @@ import type {
 /** A GL_m(q^d) or U_m(q^d) unipotent partition twisted by a determinant character. */
 export type OrthogonalCharacterFactor = SymplecticCharacterFactor;
 
-/** A positive dual eigenspace whose unipotent row has certified full torus projection. */
+/** The unipotent label on the positive dual eigenspace. */
 export interface OrthogonalCharacterCore {
   readonly rank: number;
   /** Even SO only. Omission selects the split return form. */
@@ -36,7 +36,7 @@ export interface OrthogonalCharacterCore {
 export interface OrthogonalJordanCharacter {
   /** Distinct reciprocal dual orbits. Sum degree * partition size plus the residual rank equals the vector rank. */
   readonly factors: readonly OrthogonalCharacterFactor[];
-  /** Positive dual eigenspace. Nonuniform rows require normalized mixed traces and remain guarded. */
+  /** Positive dual eigenspace with its full unipotent character, including nonuniform terms. */
   readonly residual?: OrthogonalCharacterCore;
   /**
    * Even SO has two embeddings related by one coordinate inversion.
@@ -61,6 +61,8 @@ export type OrthogonalCharacterCondition = SymplecticCharacterCondition;
 /** One rational polynomial times a formal product of determinant-character evaluations. */
 export interface OrthogonalCharacterTerm {
   readonly coefficient: ValuePolynomial;
+  /** When present, multiply the coefficient by the quadratic character of −1 in the base field. */
+  readonly quadraticMinusOne?: true;
   readonly theta: { readonly kind: 'theta'; readonly argument: readonly EigenvalueExpression[] };
 }
 

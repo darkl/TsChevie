@@ -65,7 +65,9 @@ export function orthogonalGreenRow(
       .sort((a, b) => b - a);
   const key = JSON.stringify([parts(1), parts(-1)]);
   const index = family.springer.series.findIndex((s) => s.defect === defect);
-  if (index < 0) throw new Error('Missing orthogonal Springer defect');
+  if (index < 0) {
+    throw new Error('Missing orthogonal Springer defect');
+  }
   const series = family.series[index];
   let row = series.rowBipartitions.findIndex((pair, i) => {
     if (JSON.stringify(pair) !== key) {

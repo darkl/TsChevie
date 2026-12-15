@@ -155,9 +155,7 @@ it('recovers the exact unipotent input tables, including the two D4 degenerate r
     const table = a.unipotentValues(classes);
     const records = a.unipotentCharacters(G).characters;
     const catalog = a.evenOrthogonalClassTypes(G, { scope: 'all' });
-    let accepted = 0;
     for (const [index, record] of records.entries()) {
-      let supported = false;
       for (const [j, label] of table.columnNames.entries()) {
         const p = catalog.classInfo({
           primary: [],
@@ -167,32 +165,23 @@ it('recovers the exact unipotent input tables, including the two D4 degenerate r
             unipotentLabel: label,
           },
         }).parameter;
-        let f: a.OrthogonalCharacterExpression;
-        try {
-          f = a.orthogonalCharacterExpression(
-            G,
-            {
-              factors: [],
-              residual: {
-                rank: 4,
-                characterIndex: index,
-                form: split ? 'split' : 'nonsplit',
-              },
+        const f = a.orthogonalCharacterExpression(
+          G,
+          {
+            factors: [],
+            residual: {
+              rank: 4,
+              characterIndex: index,
+              form: split ? 'split' : 'nonsplit',
             },
-            p,
-          );
-        } catch (error) {
-          if (error instanceof RangeError && /nonuniform/.test(error.message)) break;
-          throw error;
-        }
-        supported = true;
+          },
+          p,
+        );
         const value = f.terms[0]?.coefficient ?? a.q.mul(0);
         expect(f.terms.length).toBeLessThanOrEqual(1);
         expect(coeff(value), record.name + ' on ' + label).toEqual(coeff(table.scalar[index][j]));
       }
-      accepted += Number(supported);
     }
-    expect(accepted).toBeGreaterThan(2);
   }
 });
 
@@ -260,4 +249,77 @@ it('transports a nonuniform core through a line Levi with two formal determinant
       expect(f.terms).toContainEqual({ theta: { kind: 'theta', argument: [arg] }, coefficient });
     expect(f.terms).toHaveLength(2);
   }
+});
+
+// Waldspurger §§3.1, 3.3, 3.6, 5.1. Each factor has only the
+// (3,1) seed. The two choices of the ordered Fourier column give
+// 2/4. The extra kappa(-1) is on the positive space only.
+it('pairs the two ordered D4 columns on SO in both rational forms', () => {
+  for (const form of ['split', 'nonsplit'] as const) {
+    const G = form === 'split' ? a.rootdatum('so', 8) : a.rootdatum('so-', 8);
+    const name = form === 'split' ? 'D4' : '.3';
+    const characterIndex = a.unipotentCharacters(G).characters.findIndex((c) => c.name === name);
+    const catalog = a.evenOrthogonalClassTypes(G, { scope: 'all' });
+    for (const [unipotentLabel, sign] of [
+      ['2,2(11)', 1],
+      ['2,2(2)', -1],
+    ] as const) {
+      const p = catalog.classInfo({
+        primary: [],
+        plusOne: { rank: 2, form: 'split', unipotentLabel: '2,2(11)' },
+        minusOne: { rank: 2, form, unipotentLabel },
+      }).parameter;
+      const f = a.orthogonalCharacterExpression(
+        G,
+        { factors: [], residual: { rank: 4, form, characterIndex } },
+        p,
+      );
+      const s = form === 'split' ? sign : -sign;
+      const theta = { kind: 'theta', argument: [] };
+      expect(f.terms).toEqual([
+        { coefficient: new a.RationalLaurentPolynomial(a.q.pow(0).neg(), 2), theta },
+        {
+          coefficient: new a.RationalLaurentPolynomial(a.q.pow(2).mul(s), 2),
+          quadraticMinusOne: true,
+          theta,
+        },
+      ]);
+      for (const [fieldSize, signedSquare] of [
+        [3, -9],
+        [5, 25],
+      ] as const) {
+        const result = f.specialize({ fieldSize, eigenvalues: {}, character: [] });
+        expect(result.value.equals((s * signedSquare - 1) / 2)).toBe(true);
+      }
+    }
+  }
+});
+
+// The component character on the middle chain kills every smaller
+// height in this sum. The height-two seed contributes q^4 q / 4.
+it('isolates the defect-five SO13 seed with four rational labels', () => {
+  const G = a.rootdatum('so', 13);
+  const characterIndex = a.unipotentCharacters(G).characters.findIndex((c) => c.name === 'B6');
+  const catalog = a.oddOrthogonalClassTypes(G, { scope: 'all' });
+  let value = a.q.mul(0);
+  for (const i of ['11', '2'])
+    for (const j of ['11', '2']) {
+      const p = catalog.classInfo({
+        primary: [],
+        plusOne: { rank: 4, unipotentLabel: `531(${i},${j})` },
+        minusOne: { rank: 2, form: 'split', unipotentLabel: '2,2(11)' },
+      }).parameter;
+      const f = a.orthogonalCharacterExpression(
+        G,
+        { factors: [], residual: { rank: 6, characterIndex } },
+        p,
+      );
+      const contribution = f.terms[0].coefficient;
+      const scaled =
+        'denominator' in contribution
+          ? contribution.numerator.mul(4n / contribution.denominator)
+          : contribution.mul(4);
+      value = value.add(scaled.mul(i === '11' ? 1 : -1));
+    }
+  expect(value.equals(a.q.pow(5).mul(4))).toBe(true);
 });

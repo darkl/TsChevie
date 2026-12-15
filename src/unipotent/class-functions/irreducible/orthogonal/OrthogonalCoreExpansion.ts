@@ -109,15 +109,26 @@ export function orthogonalCoreExpansion(
   if (norm.numerator > norm.denominator || norm.numerator < 0n) {
     throw new Error('Orthogonal torus projection has an invalid exact norm');
   }
-  if (!norm.equals(1) && !domain.even && record.parameter.kind === 'symbol') {
-    for (const { h, pair, weight } of symbolFourier(record.parameter.symbol.rows, false, budget)) {
-      if (h === 0) continue;
+  if (!norm.equals(1) && record.parameter.kind === 'symbol') {
+    for (const { h, pair, weight: orderedWeight } of symbolFourier(
+      record.parameter.symbol.rows,
+      domain.even,
+      budget,
+    )) {
+      // On SO the odd heights in type D vanish. Transposition
+      // multiplies the trace and its Fourier entry by the same Witt
+      // sign, so the two orders give one column with twice the weight.
+      if (h <= 0 || (domain.even && h % 2 !== 0)) {
+        continue;
+      }
+      const weight = orderedWeight.mul(1 + Number(domain.even));
       norm = norm.add(weight.mul(weight));
       // The coordinate sign in §3.8 is combined with the local Witt
       // signs in orthogonalTraceMatches, after adding the free cycles.
       for (const term of signedTerms(pair, 0, -1)) {
-        if (result.length >= budget)
+        if (result.length >= budget) {
           throw new RangeError('Orthogonal core expansion exceeds maximumTerms');
+        }
         result.push({ height: h, cycles: term.cycles, coefficient: weight.mul(term.weight) });
       }
     }
