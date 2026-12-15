@@ -1,3 +1,4 @@
+import { ONE } from '../../../../algebra/LaurentPolynomial.js';
 import type { OrthogonalCharacterDomain } from './OrthogonalCharacterDomain.js';
 import type { OrthogonalValueParameter } from './OrthogonalCharacterTypes.js';
 import type { EvenTorusCycle } from '../even-symplectic/EvenMixedPositions.js';
@@ -42,7 +43,7 @@ function traceBlock(
     relativeCycle: (c) => c,
     greenValue(cycles: readonly RelativeSignedCycle[]) {
       const defect = Math.abs(r);
-      const value = orthogonalGreenRow(block, cycles, defect)(orthogonalTraceColumn(block, defect));
+      const value = localTrace(block, cycles, defect);
       if (block.form === undefined) {
         return value;
       }
@@ -127,7 +128,17 @@ export function orthogonalTraceMatches(
 
 /** Column of the cached Green row in the common interval character frame. */
 export function orthogonalTraceColumn(block: OrthogonalBlockChoice, defect: number): number {
-  const column = block.greenColumns[0];
+  const point = block.orbit.columns[0][1];
+  return traceColumn(block.greenColumns[0] - point, point, block, defect);
+}
+
+function traceColumn(
+  offset: number,
+  point: number,
+  block: OrthogonalBlockChoice,
+  defect: number,
+): number {
+  const column = offset + point;
   if (defect !== 2 || block.form === undefined) {
     return column;
   }
@@ -140,7 +151,78 @@ export function orthogonalTraceColumn(block: OrthogonalBlockChoice, defect: numb
   // odd blocks is not additive on interval flips. Extend the principal
   // signs and 001 -> 100 linearly. Only defect two changes: the last
   // two character masks exchange. Dualize that change on the point.
-  const point = block.orbit.columns[0][1];
   const transported = point ^ ((point & 1) << 1);
-  return column - point + transported;
+  return offset + transported;
+}
+
+// Waldspurger, Astérisque 269, VIII.11–12. Lift an SO interval character
+// to O with N positive. The nonsplit origin reflects the shortest odd
+// chain. Relative to the seed, which selects that chain, its sign changes
+// precisely when the lifted character omits it.
+function correctedMasks(partition: readonly number[], defect: number) {
+  const odd = partition.filter((x) => x % 2 === 1);
+  const sizes = [...new Set(odd)].sort((a, b) => a - b);
+  const order = 2 ** Math.max(0, sizes.length - 1);
+  let alternating = -1;
+  const weights = sizes.map((i) => {
+    if (odd.filter((j) => j === i).length % 2 === 0) {
+      return 0;
+    }
+    alternating *= -1;
+    return alternating;
+  });
+  const masks: number[] = [];
+  for (let m = 1; m < order; m++) {
+    // The final bit is zero before lifting. Complementation negates N.
+    const N = weights.reduce((n, w, j) => n + w * (Math.floor((m * 2 ** (j + 1)) / order) % 2), 0);
+    const selectsShortest = m >= order / 2;
+    if (2 * Math.abs(N) !== defect || N > 0 === selectsShortest) {
+      continue;
+    }
+    if (odd.length === 4 && sizes.length === 4) {
+      // Dual to orthogonalTraceColumn, now in the linear character frame.
+      masks.push([0, 4, 6, 2, 7, 3, 1, 5][m]);
+    } else {
+      masks.push(m);
+    }
+  }
+  return { masks, order };
+}
+
+// A single point translation need not realize these signs. Project the
+// affected interval characters out of the cached Green row, then negate
+// their contributions. Keep the public Green-table column order intact.
+function localTrace(
+  block: OrthogonalBlockChoice,
+  cycles: readonly RelativeSignedCycle[],
+  defect: number,
+) {
+  const row = orthogonalGreenRow(block, cycles, defect);
+  const direct = row(orthogonalTraceColumn(block, defect));
+  if (block.form !== 'nonsplit') {
+    return direct;
+  }
+  const { masks, order } = correctedMasks(block.orbit.partition, defect);
+  if (masks.length === 0) {
+    return direct;
+  }
+  const point = block.orbit.columns[0][1];
+  const offset = block.greenColumns[0] - point;
+  let projection = ONE.mul(0);
+  for (let i = 0; i < order; i++) {
+    const weight = masks.reduce((v, m) => {
+      let sign = 1;
+      for (let bit = 1; bit < order; bit *= 2) {
+        const flips = (Math.floor(point / bit) + Math.floor(i / bit)) % 2;
+        if (Math.floor(m / bit) % 2 === 1 && flips === 1) {
+          sign = -sign;
+        }
+      }
+      return v + sign;
+    }, 0);
+    if (weight !== 0) {
+      projection = projection.add(row(traceColumn(offset, i, block, defect)).mul(weight));
+    }
+  }
+  return direct.sub(projection.divExact(ONE.mul(order / 2)));
 }

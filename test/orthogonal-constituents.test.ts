@@ -110,3 +110,55 @@ it('keeps the separating coefficient on a mixed SO6 class and its central transl
     }
   }
 });
+
+// The defect-two interval characters at 5311 are 01 and 11 (odd
+// sizes 1,3,5). In the nonsplit form the chosen origin changes the
+// first space, so the two signs at the origin are opposite. Forgetting
+// this would give a half-integral rational value at q=3.
+it('transports the two local systems separately at 5311 in SO10', () => {
+  for (const [form, epsilon] of forms) {
+    const G = group(5, form);
+    const catalog = a.evenOrthogonalClassTypes(G, { scope: 'all' });
+    const name = epsilon === 1 ? 'D4' : '.3';
+    const characterIndex = a
+      .unipotentCharacters(group(4, form))
+      .characters.findIndex((c) => c.name === name);
+    for (const [x, sx] of [
+      ['11', 1],
+      ['2', -1],
+    ] as const)
+      for (const [y, sy] of [
+        ['11', 1],
+        ['2', -1],
+      ] as const) {
+        const p = catalog.classInfo({
+          primary: [],
+          plusOne: { rank: 5, form, unipotentLabel: `5311(${x},${y})` },
+        }).parameter;
+        for (const [constituent, sign] of orders) {
+          const f = a.orthogonalCharacterExpression(
+            G,
+            {
+              factors: [],
+              residual: { rank: 4, form, characterIndex },
+              negative: plane('split'),
+              constituent,
+            },
+            p,
+          );
+          expect(f.terms).toEqual(
+            sx === epsilon
+              ? []
+              : [
+                  { coefficient: half(a.q.pow(3)), theta },
+                  {
+                    coefficient: half(a.q.pow(4).mul(-epsilon * sy * sign)),
+                    quadraticMinusOne: true,
+                    theta,
+                  },
+                ],
+          );
+        }
+      }
+  }
+});
