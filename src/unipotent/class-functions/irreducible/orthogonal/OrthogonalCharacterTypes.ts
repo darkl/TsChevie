@@ -89,6 +89,7 @@ export interface OrthogonalCharacterExpressionData {
   readonly conditions: readonly SymbolicClassCondition[];
   /** Exact coefficient and formal determinant arguments, including cancellation between tori. */
   readonly terms: readonly OrthogonalCharacterTerm[];
+  /** Validate the odd field, rational class and dual orbit conditions, then evaluate exact values. */
   specialize(
     options: DeligneLusztigExpressionSpecialization,
   ): SpecializedOrthogonalCharacterExpression;
