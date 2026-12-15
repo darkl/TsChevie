@@ -324,3 +324,80 @@ it('descends a positive double through a short chain collision and a longer chai
         expect(f.terms[0].coefficient.equals(raw.neg())).toBe(true);
       }
 });
+
+function withPairedChains(r: number, form: Form): EvenFieldOrthogonalOuterClass {
+  return {
+    ...symmetry,
+    fixed: [
+      { kind: 'paired', length: 2, form: 'split' },
+      { kind: 'cyclic', length: 2 * r - 2, form },
+    ],
+  };
+}
+
+it('distinguishes W(2) from two symmetries on the same natural partition', () => {
+  // Intersection of dimension one gives (q+1)(q-1) two-block spaces.
+  // Dimension two adds q+1 two-block spaces and a single three-block space.
+  const two = q.add(1).mul(q.sub(1)).add(q.add(1));
+  const expected = q
+    .neg()
+    .add(1)
+    .mul(two.add(1).sub(q.pow(2)));
+  expect(expected.equals(q.pow(2).neg().add(1))).toBe(true);
+  for (const form of forms)
+    for (const r of [3, 4, 6, 8]) {
+      const G = group(r + 1, form);
+      const row = regularDual(form, r);
+      const f = outer(G, row, withPairedChains(r, form), 1);
+      const g = outer(G, row, shortPair(r, 'split', form), 1);
+      const sign = (-1) ** (r - 1);
+      expect(f.terms.map((t) => t.theta.argument)).toEqual([[one.expression]]);
+      expect(f.terms[0].coefficient.equals(expected.mul(sign))).toBe(true);
+      expect(g.terms[0].coefficient.equals(sign)).toBe(true);
+    }
+});
+
+it('descends lines and planes with a paired W(2) in either Witt form', () => {
+  for (const form of forms)
+    for (const r of [4, 5, 7]) {
+      const G = group(r + 1, form);
+      const cls = withPairedChains(r, form);
+      // The bottom line shortens the chain. Every other line leaves a split plane.
+      const residual = q.pow(2).neg().add(1);
+      const line = residual.add(q.mul(q.add(1)).mul(q.neg().add(1)));
+      const plane = residual.add(q.pow(2).mul(2));
+      const sign = (-1) ** (r - 1);
+      expect(
+        outer(G, regularDual(form, 1, 1 - r), cls, 1).terms[0].coefficient.equals(line.mul(sign)),
+      ).toBe(true);
+      expect(
+        outer(G, regularDual(form, 2, 2 - r), cls, 1).terms[0].coefficient.equals(plane.mul(sign)),
+      ).toBe(true);
+    }
+});
+
+it('determines the elliptic traces with a paired W(2), including the cubic term', () => {
+  for (const form of forms)
+    for (const [signed, linear, quadratic, cubic] of [
+      [[-3], 0, -1, 0],
+      [[-2, -1], -1, -1, 1],
+      [[-1, -1, -1], -3, 5, -3],
+      [[-3, -1], -1, -1, 1],
+      [[-3, -1, -1], -2, 1, 0],
+      [[-5, -2, -1], -1, -1, 1],
+    ] as const) {
+      const r = -signed.reduce<number>((sum, x) => sum + x, 0);
+      const f = outer(
+        group(r + 1, form),
+        regularDual(form, ...signed),
+        withPairedChains(r, form),
+        1,
+      );
+      const raw = q.pow(3).mul(cubic).add(q.pow(2).mul(quadratic)).add(q.mul(linear)).add(1);
+      expect(f.terms[0].coefficient.equals(raw.mul((-1) ** r))).toBe(true);
+      if (r === 4) {
+        const v = f.specialize({ fieldSize: 2, eigenvalues: {}, character: [1, 1] });
+        expect(v.value.equals(3)).toBe(true);
+      }
+    }
+});

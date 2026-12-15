@@ -26,10 +26,24 @@ function shortPairTrace(cycles: readonly RelativeSignedCycle[], tau: 1 | -1): La
     .add(1);
 }
 
+// The fixed plane inside W(2) is totally singular. Its column differs
+// from the two-symmetry column even at a full positive cycle.
+function pairedTrace(cycles: readonly RelativeSignedCycle[]): LaurentPolynomial {
+  const { positive: a, negative: b } = outerCycleStatistics(cycles);
+  const c = cycles.filter((cycle) => cycle.length === 2 && cycle.sign === 1).length;
+  const quadratic = a * (a - 1) + b * (b - 1) + 2 * c - 1;
+  return q
+    .pow(3)
+    .mul((a - b) * (a + b - 2))
+    .add(q.pow(2).mul(quadratic))
+    .add(q.mul(a - b))
+    .add(1);
+}
+
 /**
- * Complete columns for a cyclic chain plus an identity plane or two symmetries.
- * Keep the rational complement mark. A paired W(2) does not certify this formula.
- * See the descent and elliptic congruence proofs in docs/outer-orthogonal-traces.md.
+ * Complete columns for a cyclic chain with a fixed plane, two symmetries
+ * or a paired W(2). Match the quadratic summands before using cycle counts.
+ * See the descent and orthogonality proofs in docs/outer-orthogonal-traces.md.
  */
 export function cyclicComplementTrace(
   data: EvenFieldData,
@@ -51,8 +65,11 @@ export function cyclicComplementTrace(
   if (fixed.length !== 2 || !fixed.some((c) => c.kind === 'cyclic')) {
     return undefined;
   }
-  const plane = fixed.find((c) => c.kind === 'paired' && c.length === 1);
-  if (!plane) {
+  const plane = fixed.find((c) => c.kind === 'paired');
+  if (plane?.length === 2) {
+    return pairedTrace;
+  }
+  if (plane?.length !== 1) {
     return undefined;
   }
   return (cycles) => {
