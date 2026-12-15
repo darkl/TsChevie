@@ -4388,3 +4388,28 @@ qF−I character lattice and the GSp pullback, whose natural scalar weight is
 zero, in both multiplier square classes and characteristic two. The expected
 monomials use an independent product/power normal form. No new Julia table or
 numerical approximation is used for these regular projection identities.
+
+## Characteristic-two even SO Jordan and ordinary controls
+
+`test/even-so-characteristic-two.test.ts` compares the field-aware nonsplit
+unipotent axes with `even-twisted-d-values.json`. It preserves the split
+SO8 labels `2222`, `(2222)+`, `(2222)-` and their paired-block invariants.
+The independent connected-group class counts at q=2, ranks 2,3,4 are
+9/5, 14/20, 53/39 for the split/nonsplit forms; complete class-size sums
+recover their group orders. Low-rank split tensor and nonsplit return-field
+identities fix the Green row and column orientations symbolically.
+
+`test/even-so-ordinary-values.test.ts` checks both SO8 unipotent value
+bases and the exact q-free SO6 mixed formula. The compact ordinary control
+`test/fixtures/oracles/even-so-ordinary.json` comes from
+[jmichel7/gap3-jm at 64365f30757f5374c86511b377d7d98eb15c1e02](https://github.com/jmichel7/gap3-jm/tree/64365f30757f5374c86511b377d7d98eb15c1e02).
+From that checkout run `bin/gap.linux -r -q -b -l "$PWD/lib/" -h "$PWD/doc/"`
+with `scripts/oracles/even-so-ordinary.g` on stdin. This script uses only
+public ordinary tables. A8 row 9, column 10 is uniquely selected by degree
+35, element order 6 and centralizer order 6. The O10+(2) degree-868/13888
+rows on the two order-24, centralizer-96 columns are kept as an unordered
+pair; the fixture makes no ordered rational-label assertion from that data.
+They motivate the explicitly guarded nonuniform mixed comparison in the
+[ordinary-value guide](orthogonal-character-values.md#remaining-nonuniform-comparison).
+The installed browser test selects a connected SO class, inspects typed
+coefficients and determinant arguments, and retains its two SO orientations.

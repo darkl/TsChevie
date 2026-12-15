@@ -799,3 +799,14 @@ coverage in the stages below.
 
 See [fixture regeneration](oracles.md) for the explicit Julia
 jobs, canonical exact schemas, attribution and source pins.
+
+## Field-aware even SO labels in characteristic two
+
+The vector SO providers in both Witt forms retain connected rational labels
+in `rationalClassNamesAt`, `rationalClassesAt` and `springerSeriesAt` at every
+power of two. Their [Jordan catalog](orthogonal-character-values.md#even-so-in-characteristic-two)
+reuses those labels, natural partitions and paired-block invariants on the
+fixed eigenspace. It keeps separate SO orientations when a full-isometry
+orbit splits. This metadata extension leaves the nonsplit characteristic-two
+ICC guard unchanged. Full ordinary values on mixed classes remain limited to
+the verified uniform-series route described in the linked guide.

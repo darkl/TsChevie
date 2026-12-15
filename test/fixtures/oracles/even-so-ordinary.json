@@ -1,0 +1,48 @@
+{
+  "source": {
+    "repository": "https://github.com/jmichel7/gap3-jm",
+    "commit": "64365f30757f5374c86511b377d7d98eb15c1e02",
+    "script": "scripts/oracles/even-so-ordinary.g",
+    "method": "CharTable, exact integer entries; one-based GAP indices"
+  },
+  "so6Plus": {
+    "fieldSize": 2,
+    "table": "A8",
+    "row": 9,
+    "degree": 35,
+    "column": 10,
+    "elementOrder": 6,
+    "centralizerOrder": 6,
+    "value": 0
+  },
+  "nonuniformBoundary": {
+    "fieldSize": 2,
+    "table": "O10+(2)",
+    "rows": [
+      5,
+      13
+    ],
+    "degrees": [
+      868,
+      13888
+    ],
+    "columns": [
+      74,
+      75
+    ],
+    "elementOrder": 24,
+    "centralizerOrder": 96,
+    "values": [
+      [
+        2,
+        -2
+      ],
+      [
+        -2,
+        2
+      ]
+    ],
+    "columnIdentification": "Unordered pair only; no ordered rational-label assignment from orders and centralizers."
+  }
+}
+

@@ -1,0 +1,58 @@
+import {
+  rootdatum,
+  evenOrthogonalClassTypes,
+  orthogonalCharacterExpression,
+  Rational,
+} from 'tschevie';
+import type { EvenOrthogonalCharacteristicTwoCharacter } from 'tschevie';
+
+/** Select an even SO rational class and inspect its q-free ordinary formula. */
+export function checkEvenOrthogonalClasses(): readonly string[] {
+  const G = rootdatum('so', 6);
+  const C = evenOrthogonalClassTypes(G, { characteristic: 2, scope: 'all' });
+  const info = C.classInfo({
+    primary: [{ degree: 1, sign: -1, partition: [2] }],
+    plusOne: { rank: 1, form: 'split' },
+  });
+  const row: EvenOrthogonalCharacteristicTwoCharacter = {
+    characteristic: 2,
+    factors: [{ degree: 1, sign: -1, partition: [2], character: 'eta' }],
+    residual: { rank: 1, characterIndex: 0 },
+  };
+  const f = orthogonalCharacterExpression(G, row, info.parameter);
+  const powers = f.terms.map((t) => t.theta.argument[0]);
+  if (
+    f.group !== G ||
+    !info.conditions.some((c) => c.kind === 'characteristic-is' && c.prime === 2) ||
+    f.terms.length !== 3 ||
+    !f.terms.every((t) => t.coefficient.toString() === '-1') ||
+    !powers.some((p) => p.kind === 'constant' && p.value === 1) ||
+    !powers.some((p) => p.kind === 'power' && p.exponent === 2) ||
+    !powers.some((p) => p.kind === 'power' && p.exponent === -2) ||
+    !f
+      .specialize({ fieldSize: 2, eigenvalues: { x1: new Rational(1, 3) }, character: [1] })
+      .value.equals(0)
+  ) {
+    throw new Error('Packed characteristic-two even SO ordinary formula failed');
+  }
+  const D = evenOrthogonalClassTypes(rootdatum('so', 8), { characteristic: 2, scope: 'all' });
+  const pair = ['(2222)+', '(2222)-'].map((unipotentLabel) =>
+    D.classInfo({
+      primary: [],
+      plusOne: { rank: 4, form: 'split', unipotentLabel },
+    }),
+  );
+  if (
+    pair[0].profile.orientation !== 'even' ||
+    pair[1].profile.orientation !== 'odd' ||
+    pair[0].orthogonalName !== pair[1].orthogonalName ||
+    pair[0].connectedLabels[0].plusOne === pair[1].connectedLabels[0].plusOne ||
+    !pair.every((i) => i.classMultiplicity.equals(1))
+  ) {
+    throw new Error('Packed characteristic-two SO connected orientations were fused');
+  }
+  return [
+    'even SO characteristic-two mixed ordinary formula',
+    'even SO connected class orientations',
+  ];
+}

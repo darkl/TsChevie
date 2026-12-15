@@ -4,6 +4,7 @@
 irreducibles on supplied rational Jordan classes, with q and the
 determinant characters left formal. At even q, [odd SO uses its polar quotient](#odd-so-in-characteristic-two)
 to evaluate arbitrary supplied classes and irreducibles in the symplectic domain.
+[Even SO has its own characteristic-two class translation and verified ordinary routes](#even-so-in-characteristic-two).
 The odd-characteristic domain consists of the vector forms SO(2n+1), SO(2n)
 and SO⁻(2n). It includes
 all unipotent rows, nonfixed dual primaries and [spinor-norm twists](#spinor-norm-twists).
@@ -194,53 +195,193 @@ on five unipotent classes and then checks their six mixed values.
 The distinct labels `4(11)` and `4(2)` retain different values
 despite the same natural partition (4,1).
 
-### First gap for even SO in characteristic two
+## Even SO in characteristic two
 
-The polar form on an even-dimensional nonsingular quadratic space
-is nondegenerate, so there is no radical quotient giving this
-isomorphism. The existing unipotent providers already supply
-characteristic-two D labels, Springer data and split Green factors.
-For example the split SO₈ provider distinguishes `2222`,
-`(2222)+` and `(2222)-` on the same natural partition (2,2,2,2).
-The nonsplit provider keeps only `2222` of those three.
-These are exact class-provider data, with the paired-block invariant
-and Frobenius action already recorded.
+Use `evenOrthogonalClassTypes(G, { characteristic: 2, scope: 'all' })`
+for the connected vector groups SO(2n) and SO⁻(2n). The catalog is lazy
+and q-free. `classInfo` retains the original lattice, total Frobenius,
+Witt form, natural partition, paired-block invariant and exact rational
+unipotent label. `specialize(q)` streams the families available at a
+power of two, and `classCount(q)` counts them without constructing
+Green or ICC factors. The field-aware nonsplit unipotent getters
+`rationalClassesAt`, `rationalClassNamesAt` and `springerSeriesAt`
+now use the same connected labels.
 
-For split SO₈ the field-aware class API gives fourteen rational
-unipotent columns at q=2 and both ICC blocks are available.
-For nonsplit SO₈⁻ the geometric and Frobenius-stable data are present,
-and the provider can construct ten-column Green/value objects.
-The first field-aware call,
-`unipotentClasses(rootdatum('so-',8),2).rationalClassesAt(2)`,
-throws `Field-dependent class metadata is unavailable for this family`.
-Its ICC provider also retains the guard
-`Order-two type D ICC is verified in odd characteristic`.
-Construction of those Green/value objects supplies no new validation
-of their coefficients in this round.
+There is one self-dual eigenvalue, 1; `minusOne` is invalid.
+On its even-dimensional space select `plusOne: { rank, form,
+unipotentLabel }`. Omitting the label selects identity. On each
+nonfixed primary retain its signed degree and Jordan partition.
+The product of the block Witt signs must equal the ambient form.
+Availability conditions use the characteristic-two trace pools
+y=x+1/x and remain separate from a zero character value.
 
-The mixed interface in both Witt forms is a further gap.
-The current `evenOrthogonalClassTypes` requires odd characteristic,
-and fixed-space matching uses its odd-characteristic labels and
-component rule. A first distinguishing requirement is that identity
-semisimple part in split SO₈ must admit all three labels above and
-keep the two oriented classes separate. Their partitions alone
-cannot select them.
+The label `2222` and the two labels `(2222)+`, `(2222)-`
+are three split SO₈ classes with natural partition (2,2,2,2).
+The last two form one full-isometry orbit, with SO orientations
+`even` and `odd`. Their `orthogonalName` agrees, while their
+connected labels remain distinct. SO₈⁻ retains only `2222`
+of these three. With no fixed space, supply one of the two
+SO orientations explicitly. The local connected labels and paired-block
+invariant come from the existing unipotent providers; they are not
+reconstructed from the natural partition.
+The classification input is [Gonshaw–Liebeck–O'Brien, Theorem 3.1
+and Proposition 3.2](https://www.math.auckland.ac.nz/~obrien/research/unipotent.pdf).
 
-There is just one possible self-dual eigenvalue, 1. Its space is
-even-dimensional. The semisimple centralizer in the connected
-vector SO is the product of its connected SO factor and the
-nonfixed GL/unitary factors. To see connectedness, the latter
-preserve a maximal singular half after scalar extension and have
-zero Dickson invariant. Intersecting the full fixed-space
-isometry group with the ambient connected SO therefore keeps its
-identity component. There is no second fixed-sign space to
-compensate a component change. A translation must retain the
-connected SO orientations and the rational Frobenius action.
-The [bad-characteristic representatives and splitting theorem of
-Gonshaw–Liebeck–O'Brien, §3, Theorem 3.1 and Proposition 3.2](https://www.math.auckland.ac.nz/~obrien/research/unipotent.pdf)
-give reusable full-isometry and connected-group class information.
-This translation is needed before the mixed evaluator can use
-the characteristic-two D labels.
+### Why the connected labels survive
+
+Let g=su be in connected SO(V) over an even field. Over the algebraic
+closure, decompose V into its 1-eigenspace V₁ and its nonfixed
+reciprocal eigenspaces. An isometry commuting with s preserves this
+decomposition. On a reciprocal pair its action has the form
+A⊕A⁻ᵗ and hence lies in a connected GL group. Rational Frobenius
+orbits give GL or unitary groups over the appropriate return fields.
+The only possible disconnected factor of the full isometry centralizer
+is O(V₁). Its nonidentity component has nonzero Dickson invariant,
+while every GL factor has zero invariant. Intersecting with connected
+SO(V) therefore gives
+
+$$
+ C_{\mathrm{SO}(V)}(s)=\mathrm{SO}(V_1)
+       \times\prod_\Gamma H_\Gamma,\qquad
+ H_\Gamma=\mathrm{GL}_{m_\Gamma}(q^{d_\Gamma})
+          \text{ or }\mathrm U_{m_\Gamma}(q^{d_\Gamma})
+$$
+
+on rational points. In particular this semisimple centralizer is
+connected. There is no second fixed space whose component can
+compensate an orientation reversal on V₁. Conjugating u inside this
+centralizer retains its connected SO(V₁) label and its rational GL/U
+partitions. Its full centralizer order is the product of these local
+unipotent centralizer orders.
+
+If V₁ is absent, the full-isometry centralizer of s is already
+contained in SO. Its isometry orbit consequently splits into the two
+SO orientations, since SO has index two in O on rational points.
+If V₁ is present, the index-two orbit-stabilizer criterion reduces
+the splitting question for g to the connected splitting question
+for u₁ in O(V₁). This proves the catalog translation from the
+published unipotent classification. The argument also proves the
+absence of a component-fusion factor in its class multiplicity.
+
+Green evaluation allocates the actual torus cycles to these factors.
+The signed-permutation inversion parity is its Dickson invariant:
+permuting hyperbolic pairs lies in the connected GL subgroup, whereas
+exchanging one member with its dual represents the other component.
+It selects the direct or reversed local SO Green column, retaining
+the chosen connected label. GL/U blocks use their existing Green
+provider with q replaced by q^d. This proves the matching rule
+without reusing the odd-characteristic two-fixed-space component sum.
+
+### Ordinary values currently enabled
+
+Pass an `EvenOrthogonalCharacteristicTwoCharacter` with
+`characteristic: 2` to `orthogonalCharacterExpression`.
+Type-A factors keep their determinant characters of modulus
+q^d−sign; the residual index is in the native SO unipotent catalog.
+The residual Witt form must match its dual embedding. An orientation
+marks the two even-SO embeddings. Negative dual eigenspaces,
+spinor twists and odd-characteristic constituent selectors are invalid.
+
+The implemented mixed route applies when the residual row has no
+nonuniform Fourier column. Such a row equals its exact torus expansion.
+GL/U unipotents are uniform as well, so transitivity of Lusztig
+induction reduces its actual values to the Green sums just described,
+with the sign ε_G ε_L and the transported determinant characters.
+This uses the ordinary torus expansion from the existing
+[Lusztig-induction API](harish-chandra.md#rational-levis-and-lusztig-induction), rather
+than identifying a nonuniform row from its uniform projection.
+On pure-unipotent classes, every row of the unipotent series is
+read directly from the existing full value table, including both
+connected orientations. Provider rank/domain guards still apply.
+
+```ts
+import { rootdatum, evenOrthogonalClassTypes, orthogonalCharacterExpression } from 'tschevie';
+import type { EvenOrthogonalCharacteristicTwoCharacter } from 'tschevie';
+
+const G = rootdatum('so', 6);
+const C = evenOrthogonalClassTypes(G, { characteristic: 2, scope: 'all' });
+const info = C.classInfo({
+  primary: [{ degree: 1, sign: -1, partition: [2] }],
+  plusOne: { rank: 1, form: 'split' },
+});
+const row: EvenOrthogonalCharacteristicTwoCharacter = {
+  characteristic: 2,
+  factors: [{ degree: 1, sign: -1, partition: [2], character: 'eta' }],
+  residual: { rank: 1, characterIndex: 0 },
+};
+const f = orthogonalCharacterExpression(G, row, info.parameter);
+console.log(f.terms.length);
+console.log(f.terms.map((t) => t.coefficient.toString()).join(', '));
+```
+
+```text
+3
+-1, -1, -1
+```
+
+Here x₁ is a norm-one variable with x₁≠1. The three terms give
+−η(1)−η(x₁²)−η(x₁⁻²); each θ argument is a typed expression tree.
+The determinant-one term is required. Indeed the U₂ trivial row is half
+the sum of its two torus rows. The ambient tori have signed cycles
+(−1,−1,+1) and (+2,+1). On this regular U₂-unipotent class all local
+Green values are one. The first torus has four points with determinant
+arguments x₁²,1,1,x₁⁻²; the second has two with arguments x₁²,x₁⁻².
+Multiplying their half-sum by ε_G ε_L=−1 gives the displayed expression.
+This derivation keeps the two rational torus embeddings and the formal
+character unchanged. At q=2 the degree is 35,
+the mixed element has order 6 and centralizer order 6, and a nontrivial
+η gives zero. These uniquely select A₈ ordinary row 9 and column 10
+in the pinned GAP table. This is a numerical control of the symbolic
+expression, not a numerical construction of it.
+
+Independent counts for SO₄±, SO₆± and SO₈± at q=2 are
+9/5, 14/20 and 53/39. Complete class-size sums give the corresponding
+group orders. Both SO₈ unipotent bases are checked against every
+existing actual unipotent row. The packed-browser test exercises
+class selection, separate SO orientations and the ordinary formula.
+
+### Remaining nonuniform comparison
+
+Mixed rows with a nonzero nonuniform Fourier column throw an explicit
+error. Extending them requires an independently normalized comparison,
+in characteristic two, between each preferred family almost character
+and the localized cuspidal character-sheaf trace on the connected SO
+factor. In notation where X_ι is the normalized local trace, the
+needed identity is
+
+$$
+ A^G_\rho(su)=
+ \sum_{\iota,\boldsymbol\nu}
+ c_{\rho,\iota,\boldsymbol\nu}(F)\,
+ X^{\mathrm{SO}(V_1),F}_\iota(u_1)
+ \prod_\Gamma Q^{H_\Gamma}_{\nu_\Gamma}(u_\Gamma).
+$$
+
+Here c must include the extension of Frobenius on the relative Weyl
+representation and the comparison scalar between A and the chosen
+character-sheaf Frobenius structure. Knowing the unipotent Green
+coefficients or the torus projection alone does not verify that
+scalar, especially on the graph-twisted local SO factor. This round
+does not assert the identity with an inferred sign.
+
+A first distinguishing supplied class in split SO₁₀ has a degree-one
+negative primary of partition [1] and a nonsplit SO₈ fixed block
+with label `62(11)` or `62(2)`. The natural fixed partition is
+(6,2), but the component marks differ. At q=2 these have order 24
+and centralizer order 96. The two ordinary-table columns 74,75 of
+O₁₀⁺(2) give [2,−2] in degree 868 and [−2,2] in degree 13888,
+the D₄ Harish–Chandra series. The fixture deliberately keeps the two
+columns unordered: common order and centralizer order do not fix
+their assignment to the 11/2 marks. Determining the ordered local
+trace in the displayed identity is the remaining normalization test.
+Both supplied labels are preserved even though ordinary evaluation
+of this pair is guarded.
+
+The exact entries and reproduction script are recorded in
+[the oracle guide](oracles.md#characteristic-two-even-so-jordan-and-ordinary-controls).
+The odd-characteristic trace formula is not applied to this
+bad-characteristic domain. Nonsplit characteristic-two ICC retains its
+existing separate guard.
 
 ## Character and class parameters
 

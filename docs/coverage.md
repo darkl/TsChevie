@@ -1315,3 +1315,15 @@ checks both GL₂(F₉) factors from all four choices of starting roots.
 Generic eigenvalue-chart inference and validity over other
 field branches are separate from this supplied-certificate operation. See the
 [workflow and example](symbolic-deligne-lusztig.md#component-transport-contribution-expressions).
+
+## Characteristic-two even SO class translation
+
+Both vector forms have a lazy field-aware Jordan catalog via
+`evenOrthogonalClassTypes(G, { characteristic: 2, scope: 'all' })`.
+It retains connected SO labels and paired-block invariants, including
+full-isometry orbits which split into two SO orientations. Nonsplit
+unipotent field getters share the native exact basis. Supplied classes
+support symbolic Green sums, uniform-series ordinary values and the
+existing full unipotent-series value tables on unipotent classes.
+Nonuniform mixed ordinary traces and nonsplit ICC keep explicit guards.
+See [coverage, proof and remaining normalization](orthogonal-character-values.md#even-so-in-characteristic-two).

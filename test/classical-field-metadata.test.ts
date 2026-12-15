@@ -61,11 +61,11 @@ it('validates prime powers and keeps generic odd and characteristic-two records 
   }
 });
 
-it('keeps characteristic-two triality separate from the deferred order-two field API', () => {
+it('keeps characteristic-two triality and order-two field bases distinct', () => {
   const triality = api.unipotentClasses(api.rootdatum('3D4'), 2);
   expect(triality.rationalClassNamesAt(4)).toHaveLength(8);
   expect(triality.springerSeriesAt(4).map((s) => s.localSystems.length)).toEqual([7, 1]);
   const twisted = api.unipotentClasses(api.rootdatum('so-', 8), 2);
-  expect(() => twisted.springerSeriesAt(4)).toThrow(/unavailable/);
-  expect(() => twisted.rationalClassCounts(4)).toThrow(/unavailable/);
+  expect(twisted.springerSeriesAt(4)).toEqual(twisted.springerSeries);
+  expect(twisted.rationalClassCounts(4)).toEqual([1, 1, 1, 1, 2, 1, 2, 1]);
 });

@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
+import oracle from './fixtures/oracles/even-so-ordinary.json' with { type: 'json' };
 
 const fixed = (
   form: 'split' | 'nonsplit',
@@ -49,6 +50,9 @@ it('evaluates all unipotent rows directly on either SO8 characteristic-two class
         expect(f.degree.toString()).toBe(
           a.unipotentCharacters(G).characters[characterIndex].degree.toString(),
         );
+        expect(f.terms[0]?.coefficient.toString() ?? '0').toBe(
+          V.scalar[characterIndex][column].toString(),
+        );
         expect(
           f
             .specialize({ fieldSize: 2, eigenvalues: {} })
@@ -58,6 +62,9 @@ it('evaluates all unipotent rows directly on either SO8 characteristic-two class
   }
 });
 
+// Independently expand 1_U2 = (R_(1,1) + R_(2))/2. On this mixed
+// class the two ambient tori give determinant arguments (x^2,1,1,x^-2)
+// and (x^2,x^-2), all Green values 1, with induction sign -1.
 it('preserves formal determinants in even SO6 Levi series', () => {
   const G = a.rootdatum('so', 6),
     C = a.evenOrthogonalClassTypes(G, { characteristic: 2, scope: 'all' });
@@ -88,8 +95,12 @@ it('preserves formal determinants in even SO6 Levi series', () => {
         eigenvalues: { x1: new a.Rational(1, 3) },
         character: [1],
       })
-      .value.equals(0),
+      .value.equals(oracle.so6Plus.value),
   ).toBe(true);
+  expect(f.degree.evaluate(2).toBigInt()).toBe(BigInt(oracle.so6Plus.degree));
+  expect(info.centralizerOrderPolynomial.evaluate(2).toBigInt()).toBe(
+    BigInt(oracle.so6Plus.centralizerOrder),
+  );
   for (const exponent of [-2, 2]) {
     expect(f.terms).toContainEqual({
       coefficient: new a.RationalLaurentPolynomial(a.q.pow(0).neg()),
@@ -101,4 +112,38 @@ it('preserves formal determinants in even SO6 Levi series', () => {
       },
     });
   }
+});
+
+it('guards the genuinely nonuniform mixed trace without fusing its rational SO8-minus labels', () => {
+  const G = a.rootdatum('so', 10);
+  const C = a.evenOrthogonalClassTypes(G, { characteristic: 2, scope: 'all' });
+  const index = a.unipotentCharacters(G).characters.findIndex((c) => c.name === 'D4:2');
+  expect(index).toBeGreaterThanOrEqual(0);
+  const infos = ['62(11)', '62(2)'].map((unipotentLabel) =>
+    C.classInfo({
+      primary: [{ degree: 1, sign: -1, partition: [1] }],
+      plusOne: { rank: 4, form: 'nonsplit', unipotentLabel },
+    }),
+  );
+  expect(infos.map((i) => i.plusOne?.partition)).toEqual([
+    [6, 2],
+    [6, 2],
+  ]);
+  expect(infos.map((i) => i.plusOne?.componentRepresentative)).toEqual([0, 1]);
+  for (const info of infos) {
+    expect(info.classMultiplicity.evaluate(2).toBigInt()).toBe(1n);
+    expect(info.centralizerOrderPolynomial.evaluate(2).toBigInt()).toBe(
+      BigInt(oracle.nonuniformBoundary.centralizerOrder),
+    );
+    expect(() =>
+      a.orthogonalCharacterExpression(
+        G,
+        { characteristic: 2, factors: [], residual: { rank: 5, characterIndex: index } },
+        info.parameter,
+      ),
+    ).toThrow(/nonuniform mixed SO trace/);
+  }
+  // This is an unordered independent table control, not an assignment of
+  // the two GAP columns to the marked 11/2 labels by their common partition.
+  expect(oracle.nonuniformBoundary.values[0].slice().sort((a, b) => a - b)).toEqual([-2, 2]);
 });

@@ -146,7 +146,7 @@ it('keeps coordinate isogenies and explicit products on their own certified prod
   expect(api.iccTable(uc).seriesCount).toBe(2);
 });
 
-it('selects odd twisted D2 before the product path while keeping characteristic two explicit', () => {
+it('selects twisted D2 before the product path in both characteristics', () => {
   const input = api.spets(api.rootdatum('so', 4), [1, 0]);
   const uc = api.unipotentClasses(input, 3);
   expect(uc.coset).toBe(input);
@@ -155,5 +155,9 @@ it('selects odd twisted D2 before the product path while keeping characteristic 
   expect(api.unipotentValues(uc).scalar).toHaveLength(2);
   expect(api.iccTable(uc).seriesCount).toBe(2);
   expect(api.unipotentCharacters(input).characters).toHaveLength(2);
-  expect(() => api.unipotentClasses(input, 2)).toThrow(/odd characteristic/);
+  const even = api.unipotentClasses(input, 2);
+  expect(even.coset).toBe(input);
+  expect(even.rationalClassCounts(4)).toEqual([1, 1]);
+  expect(even.springerSeriesAt(4).map((s) => s.localSystems.length)).toEqual([2]);
+  expect(() => api.iccTable(even)).toThrow(/odd characteristic/);
 });

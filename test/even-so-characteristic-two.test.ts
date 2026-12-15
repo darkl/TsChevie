@@ -126,3 +126,26 @@ it('counts classes without constructing Green or ICC factors', () => {
     spy.mockRestore();
   }
 });
+
+// Independent group orders and complete class-size sums check the single
+// connected centralizer factor, including both connected SO orientations.
+it('accounts for every element exactly once in the connected SO class inventory', () => {
+  for (const [rank, plus, minus] of [
+    [2, 36, 60],
+    [3, 20160, 25920],
+    [4, 174182400, 197406720],
+  ]) {
+    for (const form of ['split', 'nonsplit'] as const) {
+      const G = form === 'split' ? a.rootdatum('so', 2 * rank) : a.rootdatum('so-', 2 * rank);
+      const C = a.evenOrthogonalClassTypes(G, { characteristic: 2, scope: 'all' });
+      const order = BigInt(form === 'split' ? plus : minus);
+      let sum = 0n;
+      for (const info of C.specialize(2)) {
+        const centralizer = info.centralizerOrderPolynomial.evaluate(2).toBigInt();
+        expect(order % centralizer).toBe(0n);
+        sum += info.classMultiplicity * (order / centralizer);
+      }
+      expect(sum).toBe(order);
+    }
+  }
+});

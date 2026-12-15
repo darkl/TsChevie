@@ -140,8 +140,13 @@ it('keeps actual and almost series distinct and does not flatten the root swap',
   );
 
   for (const form of ['so-', 'spin-', 'pso-'] as const) {
-    expect(() => api.unipotentClasses(api.rootdatum(form, 4), 2)).toThrow(/odd characteristic/);
-    expect(() => api.greenTable(api.rootdatum(form, 4), 2)).toThrow(/odd characteristic/);
+    const even = api.unipotentClasses(api.rootdatum(form, 4), 2);
+    expect(even.rationalClassNamesAt(4)).toEqual(['1111', '22']);
+    expect(api.greenTable(even).scalar.map((r) => r.map((v) => v.toString()))).toEqual([
+      ['q^2 + 1', '1'],
+      ['-q^2 + 1', '1'],
+    ]);
+    expect(() => api.iccTable(even)).toThrow(/odd characteristic/);
   }
 });
 
