@@ -274,3 +274,96 @@ it('rejects unproved folded rows and incompatible outer labels before evaluating
     /maximumTerms/,
   );
 });
+
+// A cyclic four-block has a singular fixed line. Add an identity
+// plane to it. Its two isotropic lines or none give 2q+1 or 1 in
+// the full kernel, including the cyclic radical.
+it('retains the rational summands of a Dickson-odd (4,1,1) and counts fixed isotropic lines', () => {
+  for (const form of forms) {
+    const G = vector(3, form);
+    const line = {
+      characteristic: 2,
+      factors: [{ degree: 1, sign: 1, partition: [1], character: 'lambda' }],
+      residual: core(2, form),
+    } as const;
+    for (const plane of forms) {
+      const p: a.EvenFieldOrthogonalOuterClass = {
+        kind: 'even-field',
+        cycles: [],
+        fixed: [
+          { kind: 'cyclic', length: 4, form: plane === form ? 'split' : 'nonsplit' },
+          { kind: 'paired', length: 1, form: plane },
+        ],
+      };
+      const f = outer(G, line, p, 1);
+      expect(f.parameter).toEqual(p);
+      expect(f.terms).toHaveLength(1);
+      expect(f.terms[0].coefficient.equals(plane === 'split' ? a.q.mul(2).add(1) : 1)).toBe(true);
+      expect(
+        outer(G, { characteristic: 2, factors: [], residual: core(3, form, true) }, p, -1).terms,
+      ).toEqual([]);
+      expect(
+        outer(
+          G,
+          { characteristic: 2, factors: [], residual: core(3, form) },
+          p,
+          -1,
+        ).terms[0].coefficient.equals(-1),
+      ).toBe(true);
+      const folded = {
+        ...line,
+        factors: [{ ...line.factors[0], sign: -1 as const }],
+        residual: core(2, form === 'split' ? 'nonsplit' : 'split'),
+      };
+      expect(() => outer(G, folded, p, 1)).toThrow(/Green/);
+    }
+  }
+});
+it('validates the Witt sum, fixed dimension and Dickson parity before an induced zero', () => {
+  const G = vector(3, 'split');
+  const row = {
+    characteristic: 2,
+    factors: [{ degree: 1, sign: 1, partition: [3], character: 'rho' }],
+  } as const;
+  const v = { kind: 'cyclic', length: 2, form: 'split' } as const;
+  const paired = { kind: 'paired', length: 2, form: 'split' } as const;
+  expect(outer(G, row, { ...regular, fixed: [v, paired] }, 'induced').terms).toEqual([]);
+  expect(() =>
+    outer(G, row, { ...regular, fixed: [v, { ...paired, form: 'nonsplit' }] }, 'induced'),
+  ).toThrow(/paired/);
+  expect(() => outer(G, row, { ...regular, fixed: [v, { ...v, length: 4 }] }, 'induced')).toThrow(
+    /Dickson/,
+  );
+  expect(() =>
+    outer(G, row, { ...regular, fixed: [{ ...v, form: 'nonsplit' }, paired] }, 'induced'),
+  ).toThrow(/Witt/);
+  expect(() => outer(G, row, { ...regular, fixed: [v] }, 'induced')).toThrow(/dimension/);
+});
+
+// The q^(n−1) stable semisimple rows exhaust the cyclic column.
+it('annihilates every nontrivial residual at a single cyclic block, even outside the folded series', () => {
+  for (const form of forms) {
+    const row = {
+      characteristic: 2,
+      factors: [],
+      residual: { rank: 3, form, characterIndex: 2 },
+    } as const;
+    expect(outer(vector(3, form), row, regular, 1).terms).toEqual([]);
+    const withLine = {
+      ...row,
+      factors: [{ degree: 1, sign: 1, partition: [1], character: 'xi' }],
+    } as const;
+    expect(outer(vector(4, form), withLine, regular, -1).terms).toEqual([]);
+    const G = vector(5, form);
+    const characterIndex = a
+      .unipotentCharacters(vector(4, 'split'))
+      .characters.findIndex((c) => c.name === 'D4');
+    const cusp = {
+      characteristic: 2,
+      factors: [{ degree: 1, sign: form === 'split' ? 1 : -1, partition: [1], character: 'psi' }],
+      residual: { rank: 4, characterIndex },
+    } as const;
+    expect(outer(G, cusp, regular, -1).terms).toEqual([]);
+    expect(() => outer(G, cusp, reflection, 1)).toThrow(/Steinberg/);
+  }
+});

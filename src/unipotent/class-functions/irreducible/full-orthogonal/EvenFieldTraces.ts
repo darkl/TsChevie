@@ -1,3 +1,5 @@
+import { Rational } from '../../../../algebra/Rational.js';
+import { outerLineTerms } from './SingularLines.js';
 import { ONE, q } from '../../../../algebra/LaurentPolynomial.js';
 import { unipotentCharacters } from '../../../UnipotentCharacters.js';
 import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
@@ -26,7 +28,7 @@ import type { EvenFieldData } from './OuterTypes.js';
 // quotient. At a cyclic outer unipotent every twisted torus gives 1.
 function foldedBlock(data: EvenFieldData): SignedMatchingBlock {
   const capacity = data.fixedRank - 1;
-  if (data.parameter.fixed === 'reflection') {
+  if (data.shape === 'reflection') {
     return orthogonalMatchingBlock(selectOrthogonalBlock(capacity), 1);
   }
   return {
@@ -53,10 +55,35 @@ export function evenOuterTerms(
   const degree = unipotentCharacters(orthogonalCoreGroup(true, residual)).characters[characterIndex]
     .degree;
   const steinberg = rank > 1 && degree.equals(q.pow(rank * (rank - 1)));
+  // The semisimple rows exhaust column orthogonality at a single
+  // cyclic block. This vanishing needs no choice of extension sign.
+  if (data.shape === 'regular' && data.parameter.cycles.length === 0 && !degree.equals(1)) {
+    return Object.freeze([]);
+  }
   if (!steinberg && !degree.equals(1)) {
     throw new RangeError(
       'Characteristic-two outer traces require a trivial or Steinberg fixed dual label',
     );
+  }
+  if (data.shape === 'other') {
+    if (factors.length === 0) {
+      const terms = new OrthogonalCharacterTerms();
+      if (!steinberg) {
+        terms.add([], ONE, new Rational(extension));
+      }
+      return terms.finish();
+    }
+    if (
+      !steinberg &&
+      factors.length === 1 &&
+      factors[0].degree === 1 &&
+      factors[0].sign === 1 &&
+      factors[0].partition[0] === 1 &&
+      factors[0].partition.length === 1
+    ) {
+      return outerLineTerms(data, extension, budget);
+    }
+    throw new RangeError('The twisted Green trace on these fixed summands is not implemented');
   }
   const blocks = [...data.linear, foldedBlock(data)];
   // The ambient and residual ranks on the outer component are n−1

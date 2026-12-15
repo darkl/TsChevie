@@ -97,7 +97,7 @@ export class EvenOrthogonalOuterCharacterExpression {
     }
     const row = normalizedOrthogonalCharacter(character, domain);
     const symbols = outerSymbols(row);
-    const data = outerClassData(domain.rank, parameter);
+    const data = outerClassData(domain, parameter);
     this.group = domain.group;
     if (domain.coset !== undefined) {
       this.coset = domain.coset;
@@ -145,7 +145,8 @@ export class EvenOrthogonalOuterCharacterExpression {
 /**
  * Evaluate an O(2n) irreducible on a determinant-negative or Dickson-odd class.
  * In odd characteristic +1 uses the marked Waldspurger extension. In characteristic
- * two it uses the folded torus convention with positive trace at a symmetry.
+ * two the folded family has positive trace at a symmetry. On a single
+ * cyclic block the remaining invariant rows vanish for either sign.
  * Induction from a noninvariant SO row gives zero throughout the outer component.
  * @throws RangeError for incompatible extension choices or unsupported labels.
  */

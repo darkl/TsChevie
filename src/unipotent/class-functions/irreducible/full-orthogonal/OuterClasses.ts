@@ -4,18 +4,81 @@ import {
   linearMatchingBlock,
   normalizedLinearBlocks,
 } from '../../symbolic/signed-cycles/LinearBlocks.js';
-import { selectOrthogonalBlock } from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
+import type { OrthogonalCharacterDomain } from '../orthogonal/OrthogonalCharacterDomain.js';
+import {
+  selectOrthogonalBlock,
+  orthogonalWittSign,
+} from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
 import type {
   OddFieldOrthogonalOuterClass,
+  EvenFieldData,
+  OrthogonalOuterSummand,
   EvenFieldOrthogonalOuterClass,
   OuterClassData,
 } from './OuterTypes.js';
 
+// Accept actual orthogonal sums. These need not be canonical representatives.
+function fixedPrimary(
+  fixed: EvenFieldOrthogonalOuterClass['fixed'],
+  rank: number,
+  sign: number,
+): {
+  readonly fixed: EvenFieldOrthogonalOuterClass['fixed'];
+  readonly shape: EvenFieldData['shape'];
+} {
+  if (fixed === 'reflection' || fixed === 'regular') {
+    return { fixed, shape: fixed };
+  }
+  if (!Array.isArray(fixed)) {
+    throw new RangeError('Select a symmetry, a cyclic unipotent or rational fixed summands');
+  }
+  const summands: OrthogonalOuterSummand[] = [];
+  let dimension = 0,
+    dickson = 0,
+    witt = 1,
+    chains = 0;
+  for (const block of fixed) {
+    const { kind, length, form }: OrthogonalOuterSummand = block;
+    if (
+      (form !== 'split' && form !== 'nonsplit') ||
+      !Number.isSafeInteger(length) ||
+      length < 1 ||
+      (kind !== 'cyclic' && kind !== 'paired') ||
+      (kind === 'cyclic' && length % 2 !== 0) ||
+      (kind === 'paired' && form === 'nonsplit' && length % 2 === 0)
+    ) {
+      throw new RangeError('Use even cyclic blocks or paired blocks with a compatible Witt form');
+    }
+    dimension += length * (1 + Number(kind === 'paired'));
+    chains += 1 + Number(kind === 'paired');
+    dickson += Number(kind === 'cyclic');
+    witt *= 1 - 2 * Number(form === 'nonsplit');
+    summands.push(Object.freeze({ kind, length, form }));
+  }
+  if (dimension !== 2 * rank) {
+    throw new RangeError('The fixed summands must fill the remaining dimension');
+  }
+  if (dickson % 2 !== 1) {
+    throw new RangeError('The fixed summands must have odd Dickson parity');
+  }
+  if (witt !== sign) {
+    throw new RangeError('The fixed primary has the wrong Witt sign');
+  }
+  let shape: EvenFieldData['shape'] = 'other';
+  if (chains === dimension - 1) {
+    shape = 'reflection';
+  } else if (chains === 1) {
+    shape = 'regular';
+  }
+  return { fixed: Object.freeze(summands), shape };
+}
+
 /** Keep rational labels and the field conditions even for an identically zero trace. */
 export function outerClassData(
-  rank: number,
+  domain: OrthogonalCharacterDomain,
   parameter: OddFieldOrthogonalOuterClass | EvenFieldOrthogonalOuterClass,
 ): OuterClassData {
+  const { rank } = domain;
   let freeRank = 0;
   if (parameter.kind === 'odd-field') {
     const r = parameter.plusOne?.rank,
@@ -32,11 +95,7 @@ export function outerClassData(
     }
     freeRank = rank - 1 - r - s;
   } else {
-    if (
-      parameter.kind !== 'even-field' ||
-      (parameter.fixed !== 'reflection' && parameter.fixed !== 'regular') ||
-      !Array.isArray(parameter.cycles)
-    ) {
+    if (parameter.kind !== 'even-field' || !Array.isArray(parameter.cycles)) {
       throw new RangeError(
         'Select a symmetry or a cyclic unipotent on the characteristic-two fixed space',
       );
@@ -53,11 +112,14 @@ export function outerClassData(
   const linear = cycles.map((b) => linearMatchingBlock(b, unit));
   const conditions = nonSelfDualCycleConditions(cycles, unit);
   if (parameter.kind === 'even-field') {
+    const sign = (1 - 2 * Number(domain.form === 'nonsplit')) * orthogonalWittSign(cycles);
+    const { fixed, shape } = fixedPrimary(parameter.fixed, rank - freeRank, sign);
     return {
       elements,
       linear,
+      shape,
       fixedRank: rank - freeRank,
-      parameter: Object.freeze({ kind: parameter.kind, cycles, fixed: parameter.fixed }),
+      parameter: Object.freeze({ kind: parameter.kind, cycles, fixed }),
       conditions: Object.freeze([
         Object.freeze({ kind: 'characteristic-is', prime: 2 } as const),
         ...conditions,

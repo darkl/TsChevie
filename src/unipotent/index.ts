@@ -433,6 +433,7 @@ export {
 export type {
   OddFieldOrthogonalOuterClass,
   EvenFieldOrthogonalOuterClass,
+  OrthogonalOuterSummand,
   OrthogonalExtension,
 } from './class-functions/irreducible/full-orthogonal/OuterTypes.js';
 export { CharacteristicTwoOrthogonalCharacterExpression } from './class-functions/irreducible/orthogonal/CharacteristicTwoCharacters.js';

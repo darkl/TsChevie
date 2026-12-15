@@ -24,13 +24,26 @@ export interface OddFieldOrthogonalOuterClass {
   readonly minusDiscriminant: 1 | -1;
 }
 
-/** A Dickson-odd class with a symmetry or one cyclic block on its fixed primary. */
+/**
+ * One orthogonal summand on the 1-primary in characteristic two.
+ * Cyclic V has one even Jordan block, paired W has two equal blocks.
+ * The nonsplit W form is available only at odd length.
+ */
+export interface OrthogonalOuterSummand {
+  readonly kind: 'cyclic' | 'paired';
+  /** Size of each Jordan block on this summand. */
+  readonly length: number;
+  /** Witt form of this summand, including the two choices for an identity plane. */
+  readonly form: 'split' | 'nonsplit';
+}
+
+/** A Dickson-odd class with the rational summands on its fixed primary. */
 export interface EvenFieldOrthogonalOuterClass {
   readonly kind: 'even-field';
   /** Nonfixed GL/U primaries. Their complement has the unique remaining Witt sign. */
   readonly cycles: readonly SignedJordanCycle[];
-  /** On a 2m-space, [2,1^(2m−2)] or [2m]. These agree when m=1. */
-  readonly fixed: 'reflection' | 'regular';
+  /** Explicit summands, or shorthands for [2,1^(2m−2)] and [2m]. */
+  readonly fixed: 'reflection' | 'regular' | readonly OrthogonalOuterSummand[];
 }
 
 /** The two extensions of an invariant row, or induction of a noninvariant SO row. */
@@ -60,6 +73,7 @@ export interface OddFieldData extends ClassData {
 export interface EvenFieldData extends ClassData {
   readonly parameter: EvenFieldOrthogonalOuterClass;
   readonly fixedRank: number;
+  readonly shape: 'reflection' | 'regular' | 'other';
 }
 
 export type OuterClassData = OddFieldData | EvenFieldData;
