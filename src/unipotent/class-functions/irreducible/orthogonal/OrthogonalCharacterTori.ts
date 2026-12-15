@@ -54,8 +54,12 @@ export function orthogonalInductionSign(
   domain: OrthogonalCharacterDomain,
   factors: readonly { readonly sign: 1 | -1; readonly partition: readonly number[] }[],
   core?: OrthogonalCharacterCore,
+  negative?: OrthogonalCharacterCore,
 ): 1 | -1 {
-  const coreRank = (core?.rank ?? 0) - Number(core?.form === 'nonsplit');
+  const coreRank =
+    (core?.rank ?? 0) +
+    (negative?.rank ?? 0) -
+    Number((core?.form === 'nonsplit') !== (negative?.form === 'nonsplit'));
   const leviRank =
     coreRank +
     factors.reduce((sum, f) => {

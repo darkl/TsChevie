@@ -10,6 +10,7 @@ import {
 import {
   signedBlockMatches,
   type SignedMatchingBlock,
+  type RelativeSignedCycle,
 } from '../../symbolic/signed-cycles/SignedBlockMatching.js';
 import type { SignedCycleMatch } from '../../symbolic/signed-cycles/SignedCycleData.js';
 import {
@@ -32,14 +33,26 @@ function traceBlock(
   eigenvalue: 1 | -1,
   r: number,
 ): SignedMatchingBlock {
-  if (r === 1) {
+  if (r === 0 || r === 1) {
     return orthogonalMatchingBlock(block, eigenvalue);
   }
   return {
     capacity: block.orbit.rank - Math.floor((r * r) / 2),
     phases: [symbolicConstant(eigenvalue)],
     relativeCycle: (c) => c,
-    greenValue: (cycles) => orthogonalGreenRow(block, cycles, r)(orthogonalTraceColumn(block, r)),
+    greenValue(cycles: readonly RelativeSignedCycle[]) {
+      const defect = Math.abs(r);
+      const value = orthogonalGreenRow(block, cycles, defect)(orthogonalTraceColumn(block, defect));
+      if (block.form === undefined) {
+        return value;
+      }
+      // Positive even defect selects the shortest chain. Negative
+      // defect selects its complement, including the lifted longest chain.
+      if (r > 0) {
+        return value.mul(orthogonalWittSign([], block));
+      }
+      return value.mul(cycles.reduce((product, c) => product * c.sign, 1));
+    },
   };
 }
 
@@ -50,6 +63,7 @@ export function orthogonalTraceMatches(
   h: number,
   cycles: readonly EvenTorusCycle[],
   budget: number,
+  defects?: readonly [number, number],
 ): readonly SignedCycleMatch[] {
   if (parameter.stratum !== 'semisimple-cycles') {
     return [];
@@ -69,42 +83,40 @@ export function orthogonalTraceMatches(
     }
     ({ plus: positive, minus: negative } = evenJordanSelection(parameter, parameter.cycles, form));
   }
-  let d = h,
-    e = h;
+  let [d, e] = defects ?? [h, h];
   if (!domain.even) {
     d += 1 - (h % 2);
     e += h % 2;
   }
-  if (
-    !positive ||
-    !negative ||
-    negative.orbit.rank < (e * e) / 2 ||
-    positive.orbit.rank < Math.floor((d * d) / 2) ||
-    negative.identity ||
-    (d > 1 && positive.identity)
-  ) {
-    return [];
-  }
   const unit = symbolicConstant(1);
   const linear = normalizedLinearBlocks(
     parameter,
-    domain.rank - positive.orbit.rank - negative.orbit.rank,
+    domain.rank - (positive?.orbit.rank ?? 0) - (negative?.orbit.rank ?? 0),
     unit,
   );
   const blocks = linear.blocks.map((b) => linearMatchingBlock(b, unit));
-  blocks.push(traceBlock(positive, 1, d), traceBlock(negative, -1, e));
-
-  // Waldspurger §§3.7–3.8. The lift of a negative cycle changes
-  // the largest chain. Neither alternating character selects it.
-  // The remaining relative sign cancels on the internal cycles.
-  const etaMinus = orthogonalWittSign([], negative);
-  // In type D both defects are h. The remaining quadratic sign
-  // kappa(-1)^(h/2) from §3.1 stays formal in the expression.
-  let sign: number = orthogonalWittSign([], positive) * etaMinus;
+  for (const [block, eigenvalue, r] of [
+    [positive, 1, d],
+    [negative, -1, e],
+  ] as const) {
+    if (!block) {
+      if (r !== 0) {
+        return [];
+      }
+      continue;
+    }
+    if (block.orbit.rank < Math.floor((r * r) / 2) || (Math.abs(r) > 1 && block.identity)) {
+      return [];
+    }
+    blocks.push(traceBlock(block, eigenvalue, r));
+  }
+  // In D each block supplies its signed-defect factor above. In B
+  // the positive odd space also carries the global discriminant.
+  let sign = 1;
   if (!domain.even) {
     const etaPlus = orthogonalWittSign(parameter.cycles, negative);
     const freeSign = cycles.reduce((v, c) => (c.factor >= 0 ? v * c.sign : v), 1);
-    sign = etaPlus ** ((d - 1) / 2) * etaMinus * freeSign ** h;
+    sign = etaPlus ** ((d - 1) / 2) * freeSign ** h;
   }
   const target = cycles.map((c) => ({ ...c, indices: [], oddFrame: false }));
   return signedBlockMatches(blocks, target, budget).map(({ coefficient, point }) => ({

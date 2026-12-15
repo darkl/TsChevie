@@ -88,33 +88,45 @@ export function normalizedOrthogonalCharacter(
     throw new RangeError('Select type-A dual factors and a compatible SO orientation');
   }
   const core = input.residual;
-  const plane = input.negativePlane;
+  let plane = input.negativePlane;
+  let negative = input.negative;
+  if (negative !== undefined && (!domain.even || core === undefined || plane !== undefined)) {
+    throw new RangeError('Select one negative space alongside a positive residual in even SO');
+  }
   if (plane !== undefined) {
     if (!domain.even || (plane.form !== 'split' && plane.form !== 'nonsplit')) {
       throw new RangeError('A negative dual plane requires even SO and its split or nonsplit form');
     }
     if (core !== undefined) {
-      throw new RangeError(
-        'Both fixed dual spaces require individual constituents of a disconnected dual centralizer',
-      );
+      negative = { rank: 1, form: plane.form, characterIndex: 0 };
+      plane = undefined;
     }
   }
   if (
-    core !== undefined &&
-    (!Number.isSafeInteger(core.rank) ||
-      core.rank < 1 ||
-      core.rank > domain.rank ||
-      !Number.isSafeInteger(core.characterIndex) ||
-      core.characterIndex < 0 ||
-      (core.form !== undefined && core.form !== 'split' && core.form !== 'nonsplit') ||
-      (!domain.even && core.form === 'nonsplit'))
+    input.constituent !== undefined &&
+    (negative === undefined || (input.constituent !== '+' && input.constituent !== '-'))
   ) {
-    throw new RangeError('Select a valid residual orthogonal rank, form and unipotent row');
+    throw new RangeError('Choose + or - only for a disconnected dual centralizer');
+  }
+  for (const space of [core, negative]) {
+    if (
+      space !== undefined &&
+      (!Number.isSafeInteger(space.rank) ||
+        space.rank < 1 ||
+        space.rank > domain.rank ||
+        !Number.isSafeInteger(space.characterIndex) ||
+        space.characterIndex < 0 ||
+        (space.form !== undefined && space.form !== 'split' && space.form !== 'nonsplit') ||
+        (!domain.even && space.form === 'nonsplit'))
+    ) {
+      throw new RangeError('Select a valid residual orthogonal rank, form and unipotent row');
+    }
   }
   const names = new Set<string>();
-  let rank = (core?.rank ?? 0) + Number(plane !== undefined),
+  let rank = (core?.rank ?? 0) + (negative?.rank ?? Number(plane !== undefined)),
     form =
-      (1 - 2 * Number(core?.form === 'nonsplit')) * (1 - 2 * Number(plane?.form === 'nonsplit'));
+      (1 - 2 * Number(core?.form === 'nonsplit')) *
+      (1 - 2 * Number((negative ?? plane)?.form === 'nonsplit'));
   const factors = input.factors.map((factor) => {
     const { degree, sign, partition, character } = factor;
     if (
@@ -152,12 +164,20 @@ export function normalizedOrthogonalCharacter(
     residual?: OrthogonalCharacterCore;
     negativePlane?: NonNullable<OrthogonalJordanCharacter['negativePlane']>;
     spinorTwist?: boolean;
+    negative?: OrthogonalCharacterCore;
+    constituent?: '+' | '-';
   } = {};
   if (core !== undefined) {
     extra.residual = Object.freeze({ ...core });
   }
   if (plane !== undefined) {
     extra.negativePlane = Object.freeze({ ...plane });
+  }
+  if (negative !== undefined) {
+    extra.negative = Object.freeze({ ...negative });
+  }
+  if (input.constituent !== undefined) {
+    extra.constituent = input.constituent;
   }
   if (input.spinorTwist !== undefined) {
     extra.spinorTwist = input.spinorTwist;
@@ -215,7 +235,7 @@ export function orthogonalCharacterCoordinates(character: OrthogonalJordanCharac
   return { coordinates: Object.freeze(coordinates), conditions: Object.freeze(conditions) };
 }
 
-/** Jordan p-prime index times the exact unipotent degrees of the rational type-A centralizer. */
+/** Jordan degree, divided by the order of the stabilizer of the connected labels. */
 export function orthogonalCharacterDegree(
   character: OrthogonalJordanCharacter,
   domain: OrthogonalCharacterDomain,
@@ -230,8 +250,10 @@ export function orthogonalCharacterDegree(
     numerator = numerator.mul(q.pow(n).sub(1 - 2 * Number(domain.nonsplit)));
   }
   const degrees: ValuePolynomial[] = [];
-  const core = character.residual;
-  if (core !== undefined) {
+  for (const core of [character.residual, character.negative]) {
+    if (core === undefined) {
+      continue;
+    }
     for (let i = 1; i <= core.rank - Number(domain.even); i++) {
       denominator = denominator.mul(q.pow(2 * i).sub(1));
     }
@@ -271,6 +293,6 @@ export function orthogonalCharacterDegree(
   const product = rationalValue(valueProduct([numerator, ...degrees]));
   return new RationalLaurentPolynomial(
     product.numerator.divExact(denominator),
-    product.denominator,
+    product.denominator * (1n + BigInt(character.constituent !== undefined)),
   );
 }

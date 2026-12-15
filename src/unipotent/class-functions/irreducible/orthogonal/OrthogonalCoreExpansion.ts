@@ -18,6 +18,8 @@ import { symbolFourier, signedTerms } from '../ClassicalSymbolExpansion.js';
 /** Nonzero height reserves two cuspidal supports before matching the remaining cycles. */
 export interface OrthogonalExpansion extends EvenCharacterExpansion {
   readonly height?: number;
+  /** Signed even defects on the two element spaces of a quadratic-unipotent column. */
+  readonly defects?: readonly [number, number];
 }
 
 const cache = new Map<string, readonly OrthogonalExpansion[]>();

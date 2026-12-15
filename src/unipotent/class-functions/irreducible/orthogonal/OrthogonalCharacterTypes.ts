@@ -24,7 +24,7 @@ import type {
 /** A GL_m(q^d) or U_m(q^d) unipotent partition twisted by a determinant character. */
 export type OrthogonalCharacterFactor = SymplecticCharacterFactor;
 
-/** The unipotent label on the positive dual eigenspace. */
+/** The unipotent label on one fixed dual eigenspace. */
 export interface OrthogonalCharacterCore {
   readonly rank: number;
   /** Even SO only. Omission selects the split return form. */
@@ -33,18 +33,25 @@ export interface OrthogonalCharacterCore {
   readonly characterIndex: number;
 }
 
-/** An odd-characteristic full dual Levi series and its optional spinor-norm twist. */
+/** An odd-characteristic SO series with its optional spinor-norm twist. */
 export interface OrthogonalJordanCharacter {
-  /** Distinct reciprocal dual orbits. Add degree * partition size, the residual rank and one for a negative plane to get the vector rank. */
+  /** Distinct reciprocal dual orbits. Their total rank plus both fixed ranks must fill the vector rank. */
   readonly factors: readonly OrthogonalCharacterFactor[];
   /** Positive dual eigenspace with its full unipotent character, including nonuniform terms. */
   readonly residual?: OrthogonalCharacterCore;
+  /** Negative fixed dual space alongside a positive residual in even SO. */
+  readonly negative?: OrthogonalCharacterCore;
+  /**
+   * For two nondegenerate fixed symbols, + keeps the marked orders and −
+   * transposes the negative symbol. Required exactly in this case.
+   * This choice is distinct from the orientation of the SO embedding.
+   */
+  readonly constituent?: '+' | '-';
   /** Tensor the selected irreducible by the quadratic spinor-norm character. Odd characteristic only. */
   readonly spinorTwist?: boolean;
   /**
-   * Even SO only. A two-dimensional negative dual eigenspace, with no positive
-   * fixed dual space. Its quadratic torus character is prescribed, not a free coordinate.
-   * Both fixed spaces together require individual disconnected-centralizer constituents.
+   * Even SO only. An isolated negative dual plane has a prescribed quadratic character.
+   * Alongside a residual this abbreviates negative with rank 1 and characterIndex 0.
    */
   readonly negativePlane?: { readonly form: 'split' | 'nonsplit' };
   /**
