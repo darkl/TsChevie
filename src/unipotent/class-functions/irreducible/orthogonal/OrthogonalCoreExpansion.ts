@@ -15,10 +15,10 @@ import type { EvenCharacterExpansion } from '../even-symplectic/EvenCharacterExp
 
 import { symbolFourier, signedTerms } from '../ClassicalSymbolExpansion.js';
 
-/** Nonzero height reserves two cuspidal supports before matching the remaining cycles. */
+/** Height of one Fourier column, or the larger of two heights in odd SO. */
 export interface OrthogonalExpansion extends EvenCharacterExpansion {
   readonly height?: number;
-  /** Signed even defects on the two element spaces of a quadratic-unipotent column. */
+  /** Local defects on the +1 and −1 element spaces. In odd SO the first is positive odd and the second signed even. */
   readonly defects?: readonly [number, number];
 }
 

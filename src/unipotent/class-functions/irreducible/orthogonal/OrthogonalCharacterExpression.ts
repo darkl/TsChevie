@@ -280,8 +280,8 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
 
 /**
  * Evaluate a marked ordinary irreducible of odd SO or either even SO vector form at odd q.
- * Combine GL/unitary primaries with a positive core or an isolated negative plane.
- * Even SO also permits simultaneous fixed spaces with a marked constituent.
+ * Combine GL/unitary primaries with both fixed dual spaces. Odd SO uses two independent symplectic symbols.
+ * Even SO permits an isolated negative plane and uses a constituent selector for paired nondegenerate symbols.
  * Spinor-norm twists tensor the resulting irreducible. The projection and localized
  * Fourier columns recover the full norm. The orientation retains the two SO embeddings.
  * @throws RangeError for invalid vector data, dual rank, Witt form or a term-budget overflow.

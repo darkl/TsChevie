@@ -85,7 +85,7 @@ export function orthogonalTraceMatches(
     ({ plus: positive, minus: negative } = evenJordanSelection(parameter, parameter.cycles, form));
   }
   let [d, e] = defects ?? [h, h];
-  if (!domain.even) {
+  if (!domain.even && !defects) {
     d += 1 - (h % 2);
     e += h % 2;
   }
@@ -112,7 +112,8 @@ export function orthogonalTraceMatches(
     blocks.push(traceBlock(block, eigenvalue, r));
   }
   // In D each block supplies its signed-defect factor above. In B
-  // the positive odd space also carries the global discriminant.
+  // the odd space carries its discriminant, and the sign of the
+  // free torus has exponent max(h1,h2) modulo two (W, §§3.7–3.8).
   let sign = 1;
   if (!domain.even) {
     const etaPlus = orthogonalWittSign(parameter.cycles, negative);

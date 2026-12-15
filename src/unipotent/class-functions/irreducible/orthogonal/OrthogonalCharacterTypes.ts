@@ -39,10 +39,10 @@ export interface OrthogonalJordanCharacter {
   readonly factors: readonly OrthogonalCharacterFactor[];
   /** Positive dual eigenspace with its full unipotent character, including nonuniform terms. */
   readonly residual?: OrthogonalCharacterCore;
-  /** Negative fixed dual space alongside a positive residual in even SO. */
+  /** Negative fixed dual space alongside a positive residual. In odd SO both labels use the corresponding odd vector groups. */
   readonly negative?: OrthogonalCharacterCore;
   /**
-   * For two nondegenerate fixed symbols, + keeps the marked orders and −
+   * In even SO with two nondegenerate fixed symbols, + keeps the marked orders and −
    * transposes the negative symbol. Required exactly in this case.
    * This choice is distinct from the orientation of the SO embedding.
    */

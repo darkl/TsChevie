@@ -71,8 +71,42 @@ function markedSymbol(core: OrthogonalCharacterCore) {
   return { rows, degenerate: order === 0 };
 }
 
+// W, §§3.7–3.8. The two symplectic centralizer factors have independent
+// odd symbols. Start with both full single-symbol averages, including
+// their toral terms (this also covers the A1 labels of SO3).
+function oddPair(left: OrthogonalExpansion, right: OrthogonalExpansion): OrthogonalExpansion {
+  const h = left.height ?? 0;
+  const k = right.height ?? 0;
+  const sum = h + k + 1;
+  const gap = Math.abs(h - k);
+  let d = sum,
+    e = gap;
+  // The seed sign has exponent (d+e-1)/2, congruent to max(h,k).
+  // The two Weyl signs have exponents h and k, leaving only the
+  // lower-height sign for an odd gap. Free cycles enter at matching.
+  let coefficient = left.coefficient.mul(right.coefficient);
+  if (gap % 2 === 1) {
+    d = gap;
+    e = sum;
+    let lower = right;
+    if (h < k) {
+      lower = left;
+    }
+    coefficient = coefficient.mul(lower.cycles.reduce((v, c) => v * c.sign, 1));
+  }
+  if (h < k) {
+    e = -e;
+  }
+  const cycles = [...left.cycles.map((c) => ({ ...c, factor: -2 })), ...right.cycles];
+  if (h === 0 && k === 0) {
+    return { coefficient, cycles };
+  }
+  return { coefficient, cycles, height: Math.max(h, k), defects: [d, e] };
+}
+
 /**
- * Restrict Waldspurger's ordered O symbols to SO. The two torus projections
+ * In odd SO the connected dual centralizer gives a full tensor product.
+ * In even SO restrict Waldspurger's ordered O symbols to SO. The two torus projections
  * descend with the connected-label stabilizer. Nonzero signed defects retain
  * the order lost by that projection. See docs/orthogonal-character-values.md.
  */
@@ -84,6 +118,14 @@ export function orthogonalPairedExpansion(
   const { residual, negative, constituent } = character;
   if (!residual || !negative) {
     throw new Error('A paired expansion needs both fixed dual spaces');
+  }
+  const first = orthogonalCoreExpansion(domain, { factors: [], residual }, budget);
+  const other = orthogonalCoreExpansion(domain, { factors: [], residual: negative }, budget);
+  if (!domain.even) {
+    if (first.length * other.length > budget) {
+      throw new RangeError('Orthogonal paired expansion exceeds maximumTerms');
+    }
+    return first.flatMap((left) => other.map((right) => oddPair(left, right)));
   }
   const a = markedSymbol(residual);
   const b = markedSymbol(negative);
@@ -100,13 +142,9 @@ export function orthogonalPairedExpansion(
     }
     result.push(term);
   }
-  const toral = (space: OrthogonalCharacterCore) =>
-    orthogonalCoreExpansion(domain, { factors: [], residual: space }, budget).filter(
-      (t) => !t.height,
-    );
   const weight = new Rational(1, 1 + Number(paired));
-  const positive = toral(residual);
-  const minus = toral(negative);
+  const positive = first.filter((t) => !t.height);
+  const minus = other.filter((t) => !t.height);
   for (const left of positive) {
     for (const right of minus) {
       add({

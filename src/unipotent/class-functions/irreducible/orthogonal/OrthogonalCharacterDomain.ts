@@ -90,8 +90,8 @@ export function normalizedOrthogonalCharacter(
   const core = input.residual;
   let plane = input.negativePlane;
   let negative = input.negative;
-  if (negative !== undefined && (!domain.even || core === undefined || plane !== undefined)) {
-    throw new RangeError('Select one negative space alongside a positive residual in even SO');
+  if (negative !== undefined && (core === undefined || plane !== undefined)) {
+    throw new RangeError('Select one negative space alongside a positive residual');
   }
   if (plane !== undefined) {
     if (!domain.even || (plane.form !== 'split' && plane.form !== 'nonsplit')) {
@@ -104,7 +104,9 @@ export function normalizedOrthogonalCharacter(
   }
   if (
     input.constituent !== undefined &&
-    (negative === undefined || (input.constituent !== '+' && input.constituent !== '-'))
+    (!domain.even ||
+      negative === undefined ||
+      (input.constituent !== '+' && input.constituent !== '-'))
   ) {
     throw new RangeError('Choose + or - only for a disconnected dual centralizer');
   }
