@@ -9,7 +9,10 @@ import { unipotentCharacters } from '../../../UnipotentCharacters.js';
 import { lusztigInduction } from '../../../levi/lusztig/Lusztig.js';
 import { orthogonalCharacterDomain, orthogonalCoreGroup } from './OrthogonalCharacterDomain.js';
 import type { OrthogonalCharacterDomain } from './OrthogonalCharacterDomain.js';
-import { orthogonalCharacterWord } from './OrthogonalCharacterTori.js';
+import {
+  orthogonalCoreTorusCoefficient,
+  orthogonalCharacterWord,
+} from './OrthogonalCharacterTori.js';
 import type { OrthogonalJordanCharacter } from './OrthogonalCharacterTypes.js';
 import type { EvenCharacterExpansion } from '../even-symplectic/EvenCharacterExpansion.js';
 
@@ -47,7 +50,8 @@ export function orthogonalCoreExpansion(
     return prior;
   }
   const G = orthogonalCoreGroup(domain.even, core);
-  const record = unipotentCharacters(G).characters[core.characterIndex];
+  const catalog = unipotentCharacters(G);
+  const record = catalog.characters[core.characterIndex];
   if (record === undefined) {
     throw new RangeError('Invalid residual SO unipotent character index');
   }
@@ -77,6 +81,15 @@ export function orthogonalCoreExpansion(
   if (classes.length > budget) {
     throw new RangeError('Orthogonal core expansion exceeds maximumTerms');
   }
+  const coefficient =
+    domain.even && core.rank >= 4
+      ? orthogonalCoreTorusCoefficient(
+          catalog,
+          core.rank,
+          core.form === 'nonsplit',
+          core.characterIndex,
+        )
+      : undefined;
   const result: OrthogonalExpansion[] = [];
   let norm = new Rational(0);
   for (const c of classes) {
@@ -92,8 +105,11 @@ export function orthogonalCoreExpansion(
     if (c.degeneracy === 0) {
       orientation = 'odd';
     }
-    const word = orthogonalCharacterWord(local, cycles, orientation);
-    const a = lusztigInduction(G, [], word).scalar[0][core.characterIndex];
+    const a = coefficient
+      ? coefficient(c)
+      : lusztigInduction(G, [], orthogonalCharacterWord(local, cycles, orientation)).scalar[0][
+          core.characterIndex
+        ];
     const [plus, minus] = c.partitions;
     let centralizer =
       partitionCentralizer(plus) *

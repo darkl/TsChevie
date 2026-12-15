@@ -15,8 +15,7 @@ import { ClassicalSymbol } from '../../../classical/characters/ClassicalSymbols.
 import { valueProduct } from '../../irreducible/even-symplectic/EvenPolynomials.js';
 import { polynomialCombination } from '../../../green/GreenKernel.js';
 import { unipotentCharacters } from '../../../UnipotentCharacters.js';
-import { unipotentClasses } from '../../../green/UnipotentClasses.js';
-import { unipotentValues } from '../../../green/ValueTables.js';
+import { characteristicTwoColumn } from './CharacteristicTwoBlocks.js';
 import type { RelativeSignedCycle } from '../../symbolic/signed-cycles/SignedBlockMatching.js';
 import { orthogonalCoreGroup } from '../../irreducible/orthogonal/OrthogonalCharacterDomain.js';
 import type { OrthogonalCharacterCore } from '../../irreducible/orthogonal/OrthogonalCharacterTypes.js';
@@ -137,18 +136,14 @@ function fixedColumn(block: CharacteristicTwoBlock): Expansion {
   }
   const group = orthogonalCoreGroup(true, { ...block.info, characterIndex: 0 });
   const catalog = unipotentCharacters(group);
-  const table = unipotentValues(unipotentClasses(group, 2));
-  const j = table.columnNames.indexOf(block.info.unipotentLabel);
-  if (j < 0) {
-    throw new Error('Missing rational fixed SO label');
-  }
+  const column = characteristicTwoColumn(block);
   const values = new Map<string, Component>();
   for (const [i, c] of catalog.characters.entries()) {
     if (c.parameter.kind !== 'symbol') {
       throw new Error('Expected a D symbol on the fixed space');
     }
     const { symbol } = c.parameter;
-    const value = table.scalar[i][j];
+    const value = column[i];
     if (symbol.degeneracy === undefined) {
       add(values, symbol, value, 1);
     } else {

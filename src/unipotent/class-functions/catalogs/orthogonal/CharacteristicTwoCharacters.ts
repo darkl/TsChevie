@@ -1,8 +1,7 @@
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
-import { unipotentClasses } from '../../../green/UnipotentClasses.js';
-import { unipotentValues } from '../../../green/ValueTables.js';
+import { characteristicTwoBlock, characteristicTwoColumn } from './CharacteristicTwoBlocks.js';
 import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { nonuniformPart, nonuniformPositions } from './CharacteristicTwoLocalization.js';
 import type { EvenTorusCycle } from '../../irreducible/even-symplectic/EvenMixedPositions.js';
@@ -112,17 +111,14 @@ export class CharacteristicTwoOrthogonalCharacterExpression {
       fixed !== undefined &&
       fixed.info.rank === domain.rank
     ) {
-      const U = unipotentClasses(input, 2),
-        V = unipotentValues(U);
-      let label = fixed.info.unipotentLabel;
+      let selected = fixed;
       if (normalized.orientation === 'odd' && fixed.info.orthogonalLabels.length === 2) {
-        label = fixed.info.orthogonalLabels.find((x) => x !== label)!;
+        const label = fixed.info.orthogonalLabels.find((x) => x !== fixed.info.unipotentLabel)!;
+        selected = characteristicTwoBlock(fixed.info.rank, fixed.info.form, label);
       }
-      const column = U.rationalClassNames.indexOf(label);
-      if (column < 0) {
-        throw new RangeError('Missing native connected unipotent class label');
-      }
-      const value = V.scalar[normalized.residual.characterIndex][column];
+      const value = fixed.identity
+        ? this.degree
+        : characteristicTwoColumn(selected)[normalized.residual.characterIndex];
       this.terms = Object.freeze(
         [{ coefficient: value, theta: thetaExpression([]) }]
           .filter((t) => !t.coefficient.isZero)

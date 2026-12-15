@@ -12,6 +12,9 @@ import {
 } from '../../../classical/ClassicalFamily.js';
 import { effectiveRationalColumns } from '../../../classical/ClassicalFamily.js';
 import { classicalDOrderProduct } from '../../../type-d/ClassicalDProducts.js';
+import { typeDUnipotentColumn } from '../../../type-d/TypeDColumn.js';
+import { unipotentValues } from '../../../green/ValueTables.js';
+import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import { unipotentClasses } from '../../../green/UnipotentClasses.js';
 import type { EvenOrthogonalCharacteristicTwoBlock } from './CharacteristicTwoTypes.js';
 export interface CharacteristicTwoBlock {
@@ -172,6 +175,22 @@ export function characteristicTwoUnipotentOrder(block: CharacteristicTwoBlock): 
   }
   return block.order.divExact(size);
 }
+/** One exact actual-character column in the native connected vector order. */
+export function characteristicTwoColumn(block: CharacteristicTwoBlock): readonly ValuePolynomial[] {
+  if (block.info.rank === 1) return Object.freeze([ONE]);
+  if (block.info.rank >= 4) {
+    return typeDUnipotentColumn(block.info.rank, block.info.form === 'nonsplit', block.column)
+      .values;
+  }
+  const G =
+    block.info.form === 'nonsplit'
+      ? rootdatum('so-', 2 * block.info.rank)
+      : rootdatum('so', 2 * block.info.rank);
+  const table = unipotentValues(unipotentClasses(G, 2));
+  const j = table.columnNames.indexOf(block.info.unipotentLabel);
+  if (j < 0) throw new Error('Missing native connected unipotent column');
+  return table.scalar.map((row) => row[j]);
+}
 /** Signed ordinary Green values for a marked connected label and either D torus orientation. */
 export function characteristicTwoGreen(
   block: CharacteristicTwoBlock,
@@ -194,6 +213,21 @@ export function characteristicTwoGreen(
       result = result.neg();
     }
     return result;
+  }
+  if (block.info.rank >= 4) {
+    const parts = (sign: 1 | -1) =>
+      cycles
+        .filter((c) => c.sign === sign)
+        .map((c) => c.length)
+        .sort((a, b) => b - a);
+    const column = reverse && block.columns.length === 2 ? block.columns[1] : block.columns[0];
+    return integralLeviPolynomialPower(
+      typeDUnipotentColumn(block.info.rank, block.info.form === 'nonsplit', column).green(
+        [parts(1), parts(-1)],
+        1,
+      ),
+      1,
+    );
   }
   if (block.family === undefined) {
     throw new Error('Expected a rooted connected orthogonal factor');

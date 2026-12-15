@@ -13,6 +13,58 @@ or [an ordered constituent in even SO](#choosing-an-individual-even-so-constitue
 Even SO also supports [isolated negative planes](#isolated-negative-dual-planes). See the [local trace proof](#localizing-the-other-fourier-columns)
 and the [SO₅ calibration](#fixing-the-two-so₅-labels).
 
+## Coverage of supplied labels and classes
+
+The public entry point accepts the following complete Jordan label types
+for the native vector forms. Here $n\ge1$ in odd dimension and $n\ge2$
+in even dimension. Field and dual-orbit conditions remain part of the
+expression. Specialization checks them before evaluating even an empty
+sum.
+
+| Vector group and field                                      | Supplied irreducible label                                                                                                                           | Supplied rational class                                                                                                                                       |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Split $\mathrm{SO}_{2n+1}$, odd $q$                         | GL/unitary dual primaries and both fixed dual symplectic labels, including nonuniform rows and spinor twists                                         | GL/unitary primary partitions and the odd positive and even negative fixed-space labels, with their Witt and component marks                                  |
+| Split $\mathrm{SO}_{2n+1}$, even $q$                        | All ordinary Sp labels, pulled back through the polar quotient                                                                                       | Every marked Sp Jordan parameter, with the additional polar radical recorded by `oddOrthogonalPolarClass`                                                     |
+| $\mathrm{SO}_{2n}^{+}$ and $\mathrm{SO}_{2n}^{-}$, odd $q$  | GL/unitary dual primaries, fixed dual SO symbols, degenerate indices, and the required ordered constituent when both fixed symbols are nondegenerate | Both fixed-space Witt forms, rational unipotent marks and connected SO orientations, including simultaneous full-isometry fusion                              |
+| $\mathrm{SO}_{2n}^{+}$ and $\mathrm{SO}_{2n}^{-}$, even $q$ | GL/unitary dual primaries and the single positive fixed dual SO symbol, including its nonuniform rows                                                | Native connected SO unipotent labels on the 1-space, their paired-block invariants and the connected orientations, with arbitrary nonfixed primary partitions |
+
+These are evaluations of supplied labels. There is no field-size lower
+bound in these routes. A zero-dimensional dual fixed space is omitted.
+In odd characteristic a series with just the negative fixed space can
+be selected by the spinor twist of the positive-core series. The free
+dual characters still have to satisfy the stated full-orbit and
+disjointness conditions. Selecting a connected-label stabilizer
+constituent is independent of selecting an SO embedding orientation.
+
+Enumeration has a separate scope.
+
+| Operation                                                 | Public coverage                                                                                                                              |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| List unipotent irreducible labels                         | `unipotentCharacters` lists the full native unipotent catalog in each form                                                                   |
+| List arbitrary ordinary irreducibles at a numerical field | No ordinary-character enumerator is provided. Supply the dual factors, local unipotent indices and allowed character residues                |
+| Select odd-characteristic rational class families         | `oddOrthogonalClassTypes` and `evenOrthogonalClassTypes` with `scope: 'all'` retain multiplicities, rational labels and existence conditions |
+| Select characteristic-two even SO families                | `evenOrthogonalClassTypes` with `characteristic: 2, scope: 'all'` retains the native connected labels                                        |
+| Select characteristic-two odd SO families                 | Select a symplectic class and use `oddOrthogonalPolarClass`. This is the finite-group isomorphism described below                            |
+| Enumerate concrete eigenvalues for every class            | The symbolic catalogs describe families. Individual supplied eigenvalues are checked at specialization                                       |
+
+The audit includes all eleven classes and all eleven irreducibles of
+$\mathrm{SO}_5(2)$, higher-rank mixed polar examples, both SO₄
+constituent orders, spinor twists, and complete small-rank
+characteristic-two unipotent and Green tables. The D₁₆/D₁₇ public
+regressions recover the signed cuspidal almost row by its exact
+Fourier combination of individual ordinary rows. These pointwise
+checks supplement the rank-general reductions proved below. They do
+not enumerate every field and rank.
+
+A supplied characteristic-two fixed-space column is evaluated directly
+through the [reciprocal Green pairing](#evaluation-of-a-supplied-unipotent-column).
+Thus the D₁₆ source comparison reaches the public ordinary evaluator.
+The separate characteristic-two nonsplit `iccTable` restriction has
+no role in this path. Tests disable both ICC and full-table construction
+while evaluating the public expressions. The contribution budget
+`maximumTerms` still bounds the expansion size. Large ranks and
+unipotent supports can require substantial computation.
+
 ```ts
 import { rootdatum, oddOrthogonalClassTypes, orthogonalCharacterExpression } from 'tschevie';
 
@@ -288,7 +340,7 @@ by signed restriction on actual symbols. Its inputs are the GL/U
 Green rows and the rational unipotent column on the fixed space.
 The construction works at every even q, including nonsplit fixed factors
 of arbitrary rank. On pure unipotent classes the unipotent series
-uses the native full value table directly.
+uses a native rational column directly.
 
 ```ts
 import { rootdatum, evenOrthogonalClassTypes, orthogonalCharacterExpression } from 'tschevie';
@@ -565,6 +617,73 @@ All 36 nonuniform rank-nine coordinates have independent elliptic
 comparison checks. On support $(14,10,6,2)$ at rank sixteen,
 the ordered almost value is $-q^{20}$ on Shoji's split representative.
 The separate nonsplit ICC guard is unchanged.
+
+### Evaluation of a supplied unipotent column
+
+The following linear-algebra deduction lets the ordinary evaluator
+request one local column without constructing the full unipotent
+table. It uses the same Green factorization and comparison signs.
+
+Write the Weyl pairing in one Springer series as $M=XYX^{\mathsf t}$,
+with $X$ lower triangular in decreasing Borel-fiber dimension $b$ and
+diagonal $q^b$. The factor $Y$ is block diagonal in $b$. Let $C$ be
+the Weyl character table, $W$ its diagonal class weights divided by
+the group order, and $\Pi$ the common numerator of the graded regular
+characters. Orthogonality gives $CWC^{\mathsf t}=1$. Therefore
+
+$$
+ M=q^e CW\operatorname{diag}\left(
+   \frac{\Pi}{\det(qI-wF)}\right)C^{\mathsf t},
+ \qquad
+ q^e\Pi M^{-1}
+   =CW\operatorname{diag}\bigl(\det(qI-wF)\bigr)C^{\mathsf t}.
+$$
+
+The same identity holds for preferred real extensions on the twisted
+coset and for the relative signed Weyl groups. In all three cases the
+determinants are products of $q^d-1$ or $q^d+1$ in the existing
+signed-cycle order.
+
+For a desired support with dimension $B$, retain every local system
+with $b\le B$, including the whole boundary block, and call this
+suffix $I$. Since $X^{-1}$ is lower triangular, its columns in $I$
+have no entries before $I$. Hence
+
+$$
+ (M^{-1})_{I,I}
+   =X_{I,I}^{-\mathsf t}(Y^{-1})_{I,I}X_{I,I}^{-1}.
+$$
+
+Factor the restricted reciprocal pairing after multiplying it by
+$q^{2B}$, in increasing original dimension. Its diagonal normalization
+is $q^{B-b}$, so its triangular factor is
+$R=q^B X_{I,I}^{-\mathsf t}$. The common scalar changes only the
+middle factor. The exact polynomial certificate used by the Green
+solver verifies this factorization.
+
+Let $w_i$ be the component-character weight of the chosen rational
+mark on the target support, zero on all other supports. All nonzero
+entries have $b_i=B$. Solve
+
+$$
+ R^{\mathsf t}v=q^B w.
+$$
+
+This gives $v=X_{I,I}w$. The omitted rows have zero value on the
+target column by triangularity. Applying the cuspidal shift and the
+[ordered source sign](even-twisted-d-normalization.md#all-cuspidal-sources),
+then the transpose family Fourier transform, recovers the individual
+actual-character values. Principal Weyl-character combinations of the
+same column give the ordinary Green values needed by torus matching.
+
+The public tests compare every column with the existing split and
+nonsplit D₄/D₅ tables, including degenerate labels. At the new D₁₆
+support $(14,10,6,2)$ the selected systems number 116 in the principal
+series, 100 in the D₄-source series, and one in the D₁₆ source.
+This replaces a dense 4,066-square table for this supplied column.
+The exact Fourier combination gives $-q^{20}$ at the independently
+marked split representative. The D₁₇ test checks its positive
+one-hook successor on $(16,10,6,2)$.
 
 ### Ordering the two SO10 columns
 

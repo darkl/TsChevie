@@ -14,6 +14,7 @@ export default defineConfig({
       'test/icc-twisted-d.test.ts',
       'test/d-eight-values.test.ts',
       'test/orthogonal-odd-dual-higher.test.ts',
+      'test/orthogonal-ordinary-higher.test.ts',
       'test/spin-values.test.ts',
       'test/gspin-values.test.ts',
       'test/spin-b-values.test.ts',

@@ -1,3 +1,10 @@
+import { Rational } from '../../../../algebra/Rational.js';
+import type { UnipotentCharacterProvider } from '../../../UnipotentCharacterTypes.js';
+import { evenSignedParameters } from '../../../classical/characters/ClassicalSymbols.js';
+import type { EvenSignedParameter } from '../../../classical/characters/ClassicalSymbols.js';
+import { signedCharacter } from '../../../classical/characters/SignedCharacters.js';
+import { evenSignedCharacterValue } from '../../../type-d/EvenSignedCharacters.js';
+import { twistedDCharacterParameters } from '../../../type-d/TwistedDCharacters.js';
 import { signedPermutationWord } from '../../../classical/characters/SignedWords.js';
 import { evenSignedImageWord } from '../../../type-d/EvenSignedWords.js';
 import type { EvenTorusCycle } from '../even-symplectic/EvenMixedPositions.js';
@@ -74,4 +81,42 @@ export function orthogonalInductionSign(
     return 1;
   }
   return -1;
+}
+
+/**
+ * Read the torus multiplicity of one actual D row from its sparse Fourier
+ * family and the principal Weyl characters. This is the same decomposition
+ * as torus Lusztig induction, without constructing its complete character table.
+ * The preferred nonsplit extensions and both split D class indices are retained.
+ */
+export function orthogonalCoreTorusCoefficient(
+  catalog: UnipotentCharacterProvider,
+  rank: number,
+  twisted: boolean,
+  characterIndex: number,
+): (cycle: EvenSignedParameter) => bigint {
+  const family = catalog.families.find((f) => f.characterIndices.includes(characterIndex));
+  if (!family) throw new Error('Missing orthogonal Fourier family');
+  const j = family.characterIndices.indexOf(characterIndex);
+  const principal = new Map(
+    catalog.almostHarishChandraSeries[0].characterIndices.map((i, k) => [i, k]),
+  );
+  const parameters: readonly EvenSignedParameter[] = twisted
+    ? twistedDCharacterParameters(rank).map((partitions) => ({ partitions }))
+    : evenSignedParameters(rank).characters;
+  const weights = family.characterIndices.flatMap((i, k) => {
+    const position = principal.get(i);
+    return position === undefined
+      ? []
+      : [{ parameter: parameters[position], weight: family.fourier[k][j] }];
+  });
+  return (cycle) =>
+    weights
+      .reduce((sum, { parameter, weight }) => {
+        const value = twisted
+          ? signedCharacter(parameter.partitions, cycle.partitions)
+          : evenSignedCharacterValue(parameter, cycle);
+        return sum.add(weight.mul(value));
+      }, new Rational(0))
+      .toBigInt();
 }
