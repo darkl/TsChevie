@@ -274,3 +274,53 @@ it('gets the full positive cycle by counting the three possible intersection dim
         expect(f.terms[0].coefficient.equals(count.mul((-1) ** (r - 1)))).toBe(true);
       }
 });
+
+it('separates the elliptic columns by the rational type of the shorter summands', () => {
+  // No positive cycles to descend. At folded rank four the two
+  // centralizer bounds and the nonsplit torus congruences separate
+  // the two signs, even at the same ambient sign and Jordan partition.
+  for (const form of forms)
+    for (const pair of forms) {
+      const tau = pair === 'split' ? 1 : -1;
+      for (const [signed, linear, quadratic] of [
+        [[-4], 0, 0],
+        [[-3, -1], -1, -tau],
+        [[-2, -2], 0, -2 + 2 * tau],
+        [[-2, -1, -1], -2, 0],
+        [[-1, -1, -1, -1], -4, 6 + 2 * tau],
+        [[-5, -2, -1], -1, -1],
+      ] as const) {
+        const rank = -signed.reduce<number>((sum, x) => sum + x, 0);
+        const cls = shortPair(rank, pair, form);
+        const f = outer(group(rank + 1, form), regularDual(form, ...signed), cls, 1);
+        const expected = q.pow(2).mul(quadratic).add(q.mul(linear)).add(1);
+        expect(f.terms[0].coefficient.equals(expected)).toBe(true);
+        if (signed[0] === -3) {
+          // The primitive order-nine and order-three characters are disjoint.
+          const value = f.specialize({ fieldSize: 2, eigenvalues: {}, character: [1, 1] });
+          expect(value.value.equals(-1 - 4 * tau)).toBe(true);
+        }
+      }
+    }
+});
+
+it('descends a positive double through a short chain collision and a longer chain', () => {
+  for (const form of forms)
+    for (const pair of forms)
+      for (const r of [4, 6]) {
+        const tau = pair === 'split' ? 1 : -1;
+        // On (+2,−(r−2)) the two singular-plane families leave
+        // a net addition of (1+tau)q² to the shortened elliptic value.
+        const residual =
+          r === 4
+            ? q
+                .pow(2)
+                .mul(tau - 1)
+                .add(1)
+            : q.mul(0).add(1);
+        const raw = residual.add(q.pow(2).mul(1 + tau));
+        const row = regularDual(form, 2, 2 - r);
+        const f = outer(group(r + 1, form), row, shortPair(r, pair, form), 1);
+        expect(f.terms[0].coefficient.equals(raw.neg())).toBe(true);
+      }
+});
