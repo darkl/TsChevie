@@ -15,7 +15,7 @@
     "centralizerOrder": 6,
     "value": 0
   },
-  "nonuniformBoundary": {
+  "so10Plus": {
     "fieldSize": 2,
     "table": "O10+(2)",
     "rows": [
@@ -42,7 +42,19 @@
         2
       ]
     ],
-    "columnIdentification": "Unordered pair only; no ordered rational-label assignment from orders and centralizers."
+    "smallDegrees": [
+      1,
+      155,
+      186,
+      340
+    ],
+    "sixthPowerColumns": [
+      10,
+      11
+    ],
+    "fixedSingularPointsAtSixthPower": [
+      23,
+      39
+    ]
   }
 }
-

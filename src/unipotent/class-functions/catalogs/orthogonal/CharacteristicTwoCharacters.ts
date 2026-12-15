@@ -4,6 +4,10 @@ import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/Tor
 import { unipotentClasses } from '../../../green/UnipotentClasses.js';
 import { unipotentValues } from '../../../green/ValueTables.js';
 import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
+import { nonuniformPart, nonuniformPositions } from './CharacteristicTwoLocalization.js';
+import type { EvenTorusCycle } from '../../irreducible/even-symplectic/EvenMixedPositions.js';
+import type { SymbolicElement } from '../../symbolic/SymbolicElementTypes.js';
+import { ZERO } from '../../../../algebra/LaurentPolynomial.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
@@ -55,9 +59,8 @@ import type {
   EvenOrthogonalCharacteristicTwoParameter,
 } from './CharacteristicTwoTypes.js';
 /**
- * Actual ordinary values on characteristic-two SO classes in the verified uniform domain.
- * The pure-unipotent unipotent-series route uses every row of the existing full value table.
- * A nonuniform mixed term remains guarded until its local trace is normalized.
+ * Ordinary characteristic-two SO values on connected Jordan classes in both Witt forms.
+ * Nonuniform terms use actual D-symbol restriction and the local unipotent column.
  */
 export class CharacteristicTwoOrthogonalCharacterExpression {
   readonly group: RootDatum;
@@ -71,7 +74,7 @@ export class CharacteristicTwoOrthogonalCharacterExpression {
   readonly terms: readonly OrthogonalCharacterTerm[];
   readonly #data: ReturnType<typeof characteristicTwoClassData>;
   /** Retain the vector lattice and all rational connected labels.
-   * @throws RangeError for invalid data, an unsupported nonuniform mixed trace or a term-budget overflow. */
+   * @throws RangeError for invalid data, an unavailable local unipotent table or a term-budget overflow. */
   constructor(
     input: RootDatum | RootDatumCoset,
     character: EvenOrthogonalCharacteristicTwoCharacter,
@@ -126,12 +129,9 @@ export class CharacteristicTwoOrthogonalCharacterExpression {
       Object.freeze(this);
       return;
     }
-    const core = orthogonalCoreExpansion(domain, normalized, budget);
-    if (core.some((c) => c.height !== undefined && c.height !== 0)) {
-      throw new RangeError(
-        'A characteristic-two nonuniform mixed SO trace needs an independently normalized generalized Green comparison',
-      );
-    }
+    const core = orthogonalCoreExpansion(domain, normalized, budget, true);
+    const residual = normalized.residual;
+    const correction = residual && nonuniformPart(residual);
     const free = evenCharacterExpansions(normalized.factors, budget);
     if (core.length * free.length > budget) {
       throw new RangeError('SO character expansion exceeds maximumTerms');
@@ -145,10 +145,33 @@ export class CharacteristicTwoOrthogonalCharacterExpression {
       }
     >();
     let terms = 0;
-    for (const c of core) {
-      if (c.height) {
-        continue;
+    const addPoint = (
+      cycles: readonly EvenTorusCycle[],
+      point: readonly SymbolicElement[],
+      value: ValuePolynomial,
+      weight: Rational,
+    ): void => {
+      if (++terms > budget) {
+        throw new RangeError('SO character contributions exceed maximumTerms');
       }
+      const argument = evenCharacterArguments(
+        normalized.factors,
+        cycles,
+        point,
+        symbolicConstant(1),
+        false,
+      ).map((x) => orthogonalDeterminantArgument(x, this.#data.elements));
+      const key = JSON.stringify(argument.map(expressionKey));
+      const previous = sums.get(key);
+      const coefficient = rationalValue(
+        polynomialCombination([
+          [value, weight.mul(sign)],
+          [previous?.coefficient ?? ZERO, 1],
+        ]),
+      );
+      sums.set(key, { argument, coefficient });
+    };
+    for (const c of core) {
       for (const f of free) {
         const cycles = [...c.cycles, ...f.cycles],
           weight = c.coefficient.mul(f.coefficient);
@@ -163,9 +186,6 @@ export class CharacteristicTwoOrthogonalCharacterExpression {
         const word = orthogonalCharacterWord(domain, cycles, orientation);
         const data = characteristicTwoOrthogonalData(input, word, this.parameter, budget);
         for (const t of data.terms) {
-          if (++terms > budget) {
-            throw new RangeError('SO character contributions exceed maximumTerms');
-          }
           const point = t.theta.argument.map((argument, i) => {
             let value = elementRecord(
               argument,
@@ -177,28 +197,20 @@ export class CharacteristicTwoOrthogonalCharacterExpression {
             }
             return value;
           });
-          const argument = evenCharacterArguments(
-            normalized.factors,
-            cycles,
-            point,
-            symbolicConstant(1),
-            false,
-          ).map((x) => orthogonalDeterminantArgument(x, data.elements));
-          const key = JSON.stringify(argument.map(expressionKey));
-          let coefficient = new RationalLaurentPolynomial(
-            t.coefficient.mul(weight.numerator * BigInt(sign)),
-            weight.denominator,
-          );
-          const previous = sums.get(key);
-          if (previous !== undefined) {
-            coefficient = rationalValue(
-              polynomialCombination([
-                [previous.coefficient, 1],
-                [coefficient, 1],
-              ]),
-            );
-          }
-          sums.set(key, { argument, coefficient });
+          addPoint(cycles, point, t.coefficient, weight);
+        }
+      }
+    }
+    if (residual && correction?.size) {
+      for (const f of free) {
+        for (const t of nonuniformPositions(
+          this.#data,
+          residual.rank,
+          correction,
+          f.cycles,
+          budget,
+        )) {
+          addPoint(f.cycles, t.point, t.coefficient, f.coefficient);
         }
       }
     }

@@ -32,12 +32,13 @@ export function orthogonalCoreExpansion(
   domain: OrthogonalCharacterDomain,
   character: OrthogonalJordanCharacter,
   budget: number,
+  torusOnly: boolean = false,
 ): readonly OrthogonalExpansion[] {
   const core = character.residual;
   if (core === undefined) {
     return Object.freeze([{ coefficient: new Rational(1), cycles: [] }]);
   }
-  const key = JSON.stringify([domain.even, core]);
+  const key = JSON.stringify([domain.even, core, torusOnly]);
   const prior = cache.get(key);
   if (prior !== undefined) {
     if (prior.length > budget) {
@@ -111,7 +112,7 @@ export function orthogonalCoreExpansion(
   if (norm.numerator > norm.denominator || norm.numerator < 0n) {
     throw new Error('Orthogonal torus projection has an invalid exact norm');
   }
-  if (!norm.equals(1) && record.parameter.kind === 'symbol') {
+  if (!torusOnly && !norm.equals(1) && record.parameter.kind === 'symbol') {
     for (const { h, pair, weight: orderedWeight } of symbolFourier(
       record.parameter.symbol.rows,
       domain.even,
@@ -135,7 +136,7 @@ export function orthogonalCoreExpansion(
       }
     }
   }
-  if (!norm.equals(1)) {
+  if (!torusOnly && !norm.equals(1)) {
     throw new RangeError(
       'A nonuniform orthogonal core needs normalized mixed traces (torus projection norm ' +
         norm +

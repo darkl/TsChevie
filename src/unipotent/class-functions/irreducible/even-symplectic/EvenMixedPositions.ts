@@ -244,7 +244,7 @@ export function evenMixedPositions(
 
 /** Match signed positions once, then evaluate the residual rational blocks in the chosen local series. */
 export function mixedTorusPositions(
-  blocks: readonly EvenClassBlock[],
+  blocks: readonly Pick<EvenClassBlock, 'size' | 'degree' | 'matching'>[],
   target: readonly EvenTorusCycle[],
   residualRank: number,
   maximumTerms: number,

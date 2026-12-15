@@ -290,9 +290,8 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
 
 /**
  * Evaluate a characteristic-two even SO row on a supplied connected rational class.
- * Uniform residual rows use the exact torus expansion; pure-unipotent classes in
- * the unipotent series reuse the full value table. Other nonuniform mixed traces
- * remain guarded until an independently normalized comparison is established.
+ * Residual rows use the torus projection and actual-symbol restriction on the
+ * nonuniform complement. The local fixed factor retains its unipotent table domain.
  * @throws RangeError for invalid vector data, unsupported local traces or budget overflow.
  */
 export function orthogonalCharacterExpression(
