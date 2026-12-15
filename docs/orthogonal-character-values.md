@@ -266,9 +266,12 @@ have irreducibles with nontrivial action of their finite center.
 
 The [outer-component evaluator](outer-orthogonal-traces.md) takes
 a separate extension choice for even-dimensional O. It covers both
-Witt forms, with explicit limits in characteristic two. Disconnected
-even GO, triality Frobenius and nonsplit central tori require further
-character and class transport.
+Witt forms, with explicit limits in characteristic two.
+[Even-dimensional GO and GSO](orthogonal-similitudes.md) use scalar transport
+for every multiplier at even q and for the square-multiplier subgroup
+at odd q, retaining the SO/O trace guards and central-character conditions.
+Odd-q nonsquare multipliers, triality Frobenius and nonsplit central tori
+require further character and class transport.
 
 ## Odd SO in characteristic two
 

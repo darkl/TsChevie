@@ -29,6 +29,10 @@ q^2 + 1 q - 1
 3
 ```
 
+For [even-dimensional GO](orthogonal-similitudes.md), scalar transport
+adjoins a formal character of c in g=c\*h. This covers all multipliers at
+even q and the square subgroup at odd q, retaining every outer trace guard.
+
 ## Domain and ordering
 
 - At odd q all the [SO character families](orthogonal-character-values.md#coverage-of-supplied-labels-and-classes)

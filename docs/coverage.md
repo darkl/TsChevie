@@ -324,6 +324,13 @@ Other columns use the five proved averages for each formal
 character argument. Trivial, Steinberg and singular-line traces also have direct
 routes. The guide lists the exact [remaining guards](outer-orthogonal-traces.md#what-remains-undetermined-in-characteristic-two).
 
+[Even-dimensional GO/GSO scalar transport](orthogonal-similitudes.md)
+uses the existing SO/O values in both Witt forms. At even q every multiplier
+has a unique scalar root. At odd q the domain is the square-multiplier
+subgroup, with a typed parity condition ensuring central-character descent.
+The supplied class is the normalized isometry h in g=c\*h. The same outer
+trace guards apply.
+
 ## Full Deligne–Lusztig class functions
 
 [`evenOrthogonalClassTypes`](symbolic-deligne-lusztig.md#regular-even-orthogonal-class-families)

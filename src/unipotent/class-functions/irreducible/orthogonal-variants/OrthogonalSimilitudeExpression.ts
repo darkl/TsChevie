@@ -144,8 +144,12 @@ export class EvenOrthogonalSimilitudeCharacterExpression {
       }),
     ]);
     const terms = new OrthogonalCharacterTerms();
+    let count = 0;
     for (const s of sources) {
       for (const t of s.terms) {
+        if (++count > maximumTerms) {
+          throw new RangeError('Orthogonal similitude expression exceeds maximumTerms');
+        }
         terms.add(
           [...t.theta.argument, root.expression],
           t.coefficient,
