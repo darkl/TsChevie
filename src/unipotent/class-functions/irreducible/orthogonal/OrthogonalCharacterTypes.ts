@@ -18,6 +18,7 @@ import type {
   SymplecticCharacterFactor,
   SymplecticCharacterCoordinate,
   SymplecticCharacterCondition,
+  OrthogonalCharacterPower,
 } from '../even-symplectic/EvenCharacterTypes.js';
 
 /** A GL_m(q^d) or U_m(q^d) unipotent partition twisted by a determinant character. */
@@ -38,6 +39,14 @@ export interface OrthogonalJordanCharacter {
   readonly factors: readonly OrthogonalCharacterFactor[];
   /** Positive dual eigenspace with its full unipotent character, including nonuniform terms. */
   readonly residual?: OrthogonalCharacterCore;
+  /** Tensor the selected irreducible by the quadratic spinor-norm character. Odd characteristic only. */
+  readonly spinorTwist?: boolean;
+  /**
+   * Even SO only. A two-dimensional negative dual eigenspace, with no positive
+   * fixed dual space. Its quadratic torus character is prescribed, not a free coordinate.
+   * Both fixed spaces together require individual disconnected-centralizer constituents.
+   */
+  readonly negativePlane?: { readonly form: 'split' | 'nonsplit' };
   /**
    * Even SO has two embeddings related by one coordinate inversion.
    * Omission selects even. Odd SO permits only even, as its Weyl group contains that inversion.
@@ -63,6 +72,8 @@ export interface OrthogonalCharacterTerm {
   readonly coefficient: ValuePolynomial;
   /** When present, multiply the coefficient by the quadratic character of −1 in the base field. */
   readonly quadraticMinusOne?: true;
+  /** Prescribed powers in the calibrated eigenvalue chart, including spinor and negative-plane phases. */
+  readonly orthogonalPhase?: readonly OrthogonalCharacterPower[];
   readonly theta: { readonly kind: 'theta'; readonly argument: readonly EigenvalueExpression[] };
 }
 

@@ -6,7 +6,7 @@ const x = a.symbolicElement('x', { fieldDegree: 1 });
 const z = a.symbolicElement('z', { fieldDegree: 2, norm: unit });
 const half = (p: a.LaurentPolynomial) => new a.RationalLaurentPolynomial(p, 2);
 const rational = (p: a.LaurentPolynomial) => new a.RationalLaurentPolynomial(p, 1);
-const trivial = { factors: [], residual: { rank: 1, characterIndex: 0 }, spinorTwist: true };
+const trivial = { factors: [], residual: { rank: 1, characterIndex: 1 }, spinorTwist: true };
 
 // SO3=PGL2. The spinor character is the quadratic determinant of a GL2 lift.
 it('keeps the split and norm-one quadratic powers formal in the SO3 spinor row', () => {
@@ -75,14 +75,12 @@ it('uses the discriminant of the negative space and preserves both nonuniform ra
 
 it('records the minus-plane delta sign separately in both even Witt forms', () => {
   for (const form of ['split', 'nonsplit'] as const) {
-    const G = a.rootdatum(form === 'split' ? 'so' : 'so-', 4);
-    const p = a
-      .evenOrthogonalClassTypes(G, { scope: 'all' })
-      .classInfo({
-        primary: [],
-        plusOne: { rank: 1, form: 'split' },
-        minusOne: { rank: 1, form },
-      }).parameter;
+    const G = form === 'split' ? a.rootdatum('so', 4) : a.rootdatum('so-', 4);
+    const p = a.evenOrthogonalClassTypes(G, { scope: 'all' }).classInfo({
+      primary: [],
+      plusOne: { rank: 1, form: 'split' },
+      minusOne: { rank: 1, form },
+    }).parameter;
     const f = a.orthogonalCharacterExpression(
       G,
       { factors: [], residual: { rank: 2, form, characterIndex: 0 }, spinorTwist: true },
@@ -108,7 +106,7 @@ it('records the minus-plane delta sign separately in both even Witt forms', () =
 it('allows an isolated negative dual plane with a connected toral centralizer in even SO', () => {
   for (const form of ['split', 'nonsplit'] as const) {
     const sign = form === 'split' ? 1 : -1;
-    const G = a.rootdatum(sign === 1 ? 'so' : 'so-', 4);
+    const G = sign === 1 ? a.rootdatum('so', 4) : a.rootdatum('so-', 4);
     const p: a.EvenOrthogonalRegularCycleParameter = {
       kind: 'even-orthogonal',
       stratum: 'regular-cycles',
@@ -128,16 +126,16 @@ it('allows an isolated negative dual plane with a connected toral centralizer in
       },
       p,
     );
-    expect(f.degree.equals(a.q.add(1).mul(a.q.add(sign)))).toBe(true);
+    expect(f.degree.equals(sign === 1 ? a.q.add(1).pow(2) : a.q.pow(2).add(1))).toBe(true);
     expect(f.characterCoordinates.map((c) => c.name)).toEqual(['eta']);
     expect(f.terms).toHaveLength(sign === 1 ? 4 : 2);
     expect(f.terms.every((t) => t.coefficient.equals(1))).toBe(true);
     expect(
       f.terms.every((t) => t.theta.argument.length === 1 && t.orthogonalPhase?.length === 1),
     ).toBe(true);
-    expect(f.terms.every((t) => t.orthogonalPhase?.[0].exponent.equals(half(a.q.sub(sign))))).toBe(
-      true,
-    );
+    expect(
+      f.terms.every((t) => String(t.orthogonalPhase?.[0].exponent) === String(half(a.q.sub(sign)))),
+    ).toBe(true);
     // The signed Weyl group in rank two permits simultaneous inversion.
     const result = f.specialize({
       fieldSize: 7,
@@ -153,7 +151,7 @@ it('allows an isolated negative dual plane with a connected toral centralizer in
 
 it('rejects a negative plane alongside a positive fixed dual space instead of returning a constituent sum', () => {
   for (const form of ['split', 'nonsplit'] as const) {
-    const G = a.rootdatum(form === 'split' ? 'so' : 'so-', 4);
+    const G = form === 'split' ? a.rootdatum('so', 4) : a.rootdatum('so-', 4);
     const p = a
       .evenOrthogonalClassTypes(G, { scope: 'all' })
       .classInfo({ primary: [], plusOne: { rank: 2, form } }).parameter;

@@ -1,14 +1,12 @@
 import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
-import { integer, Rational, safeNumber } from '../../../../algebra/Rational.js';
+import { Rational } from '../../../../algebra/Rational.js';
+import { q } from '../../../../algebra/LaurentPolynomial.js';
 import { polynomialCombination } from '../../../green/GreenKernel.js';
 import { rationalValue } from '../even-symplectic/EvenPolynomials.js';
 import { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
-import {
-  enumerationBudget,
-  moduloOne,
-} from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
+import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import {
   evenCharacterArguments,
   evenCharacterExpansions,
@@ -16,11 +14,13 @@ import {
 import { orthogonalTraceMatches } from './OrthogonalTraceMatches.js';
 import type { SignedCycleMatch } from '../../symbolic/signed-cycles/SignedCycleData.js';
 import { orthogonalCoreExpansion } from './OrthogonalCoreExpansion.js';
-import { characterExponents } from '../even-symplectic/EvenCharacterSpecialization.js';
+import {
+  characterExponents,
+  characterTermPhase,
+} from '../even-symplectic/EvenCharacterSpecialization.js';
 import { oddOrthogonalExpressionData } from '../../symbolic/orthogonal/OddOrthogonalCycles.js';
 import { evenOrthogonalExpressionData } from '../../symbolic/orthogonal/EvenOrthogonalCycles.js';
 import { validatedEigenvalues } from '../../symbolic/ConstrainedSpecialization.js';
-import { eigenvaluePhase } from '../../symbolic/EigenvalueSpecialization.js';
 import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
 import {
   elementRecord,
@@ -35,9 +35,11 @@ import {
   normalizedOrthogonalCharacter,
   orthogonalCharacterDegree,
   orthogonalCharacterCoordinates,
+  orthogonalLeviFactors,
 } from './OrthogonalCharacterDomain.js';
 import { orthogonalDeterminantArgument } from './OrthogonalCharacterArguments.js';
 import { orthogonalCharacterWord, orthogonalInductionSign } from './OrthogonalCharacterTori.js';
+import { orthogonalSpinorPhase } from './OrthogonalSpinorPhase.js';
 import type {
   OrthogonalCharacterExpressionData,
   OrthogonalValueParameter,
@@ -59,7 +61,7 @@ function valueData(
 }
 
 /**
- * Exact ordinary SO irreducibles whose full dual centralizer is a Levi with an optional orthogonal core.
+ * Exact ordinary SO irreducibles from a full dual Levi, with optional spinor-norm twist.
  * Constructing the expression selects no field or eigenvalues. The formula uses
  * signed Lusztig induction and the existing rational Green and transport providers.
  */
@@ -77,7 +79,7 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
 
   /**
    * Preserve the supplied vector lattice, Frobenius and rational Jordan label.
-   * @param character Distinct full reciprocal dual primaries and an optional unipotent orthogonal core.
+   * @param character Full reciprocal dual primaries with a positive core or an isolated negative plane.
    * @param parameter A marked record from oddOrthogonalClassTypes or evenOrthogonalClassTypes.
    * @param maximumTerms Bound on torus expansion and emitted contributions, default 100,000.
    * @throws RangeError for unsupported lattices, fixed dual spaces, invalid labels or term limits.
@@ -90,9 +92,10 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
   ) {
     const domain = orthogonalCharacterDomain(input, parameter);
     const normalized = normalizedOrthogonalCharacter(character, domain);
+    const factors = orthogonalLeviFactors(normalized);
     const { coordinates, conditions } = orthogonalCharacterCoordinates(normalized);
     const budget = enumerationBudget(maximumTerms, 'maximumTerms');
-    const free = evenCharacterExpansions(normalized.factors, budget);
+    const free = evenCharacterExpansions(factors, budget);
     const core = orthogonalCoreExpansion(domain, normalized, budget);
     if (core.length * free.length > budget) {
       throw new RangeError('Orthogonal character expansion exceeds maximumTerms');
@@ -105,7 +108,7 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
         reverseOrthogonalFrame: c.reverseOrthogonalFrame === true,
       })),
     );
-    const sign = orthogonalInductionSign(domain, normalized.factors, normalized.residual);
+    const sign = orthogonalInductionSign(domain, factors, normalized.residual);
     const unit = symbolicConstant(1);
     const sums = new Map<
       string,
@@ -113,6 +116,7 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
         argument: OrthogonalCharacterTerm['theta']['argument'];
         coefficient: RationalLaurentPolynomial;
         quadraticMinusOne: boolean;
+        orthogonalPhase: NonNullable<OrthogonalCharacterTerm['orthogonalPhase']>;
       }
     >();
     let data: ConstrainedExpressionData<OrthogonalValueParameter> | undefined;
@@ -157,21 +161,37 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
         );
       }
       const elements = data.elements;
+      const spinor = orthogonalSpinorPhase(data.parameter, normalized.spinorTwist === true);
       for (const term of matches) {
         if (++count > budget) {
           throw new RangeError('Ordinary orthogonal expression exceeds maximumTerms');
         }
-        const argument = evenCharacterArguments(
-          normalized.factors,
+        const determinants = evenCharacterArguments(
+          factors,
           expansion.cycles,
           term.point,
           unit,
           false,
         ).map((v) => orthogonalDeterminantArgument(v, elements));
-        const quadraticMinusOne = domain.even && expansion.height % 4 === 2;
-        const key = JSON.stringify([quadraticMinusOne, argument.map(expressionKey)]);
+        const argument = determinants.slice(0, normalized.factors.length);
+        const orthogonalPhase = [...spinor.powers];
+        if (normalized.negativePlane !== undefined) {
+          orthogonalPhase.push(
+            Object.freeze({
+              argument: determinants[normalized.factors.length],
+              exponent: new RationalLaurentPolynomial(q.sub(factors.at(-1)!.sign), 2),
+            }),
+          );
+        }
+        const quadraticMinusOne =
+          (domain.even && expansion.height % 4 === 2) !== spinor.quadraticMinusOne;
+        const key = JSON.stringify([
+          quadraticMinusOne,
+          argument.map(expressionKey),
+          orthogonalPhase.map((p) => [expressionKey(p.argument), String(p.exponent)]),
+        ]);
         const coefficient = new RationalLaurentPolynomial(
-          term.coefficient.mul(expansion.coefficient.numerator * BigInt(sign)),
+          term.coefficient.mul(expansion.coefficient.numerator * BigInt(sign * spinor.sign)),
           expansion.coefficient.denominator,
         );
         const previous = sums.get(key)?.coefficient;
@@ -184,7 +204,7 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
             ]),
           );
         }
-        sums.set(key, { argument, coefficient: combined, quadraticMinusOne });
+        sums.set(key, { argument, coefficient: combined, quadraticMinusOne, orthogonalPhase });
       }
     }
     if (data === undefined) {
@@ -204,7 +224,11 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
       [...sums.values()]
         .filter((t) => !t.coefficient.isZero)
         .map((t) => {
-          const term = { coefficient: t.coefficient, theta: thetaExpression(t.argument) };
+          const phase: Pick<OrthogonalCharacterTerm, 'orthogonalPhase'> =
+            t.orthogonalPhase.length === 0
+              ? {}
+              : { orthogonalPhase: Object.freeze(t.orthogonalPhase) };
+          const term = { ...phase, coefficient: t.coefficient, theta: thetaExpression(t.argument) };
           if (t.quadraticMinusOne) {
             return Object.freeze({ ...term, quadraticMinusOne: true as const });
           }
@@ -223,17 +247,7 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
     const exponents = characterExponents(this, q, options);
     let value = CyclotomicNumber.of(0);
     const terms = this.terms.map((term) => {
-      const phase = moduloOne(
-        term.theta.argument.reduce(
-          (sum, argument, i) =>
-            sum.add(eigenvaluePhase(argument, q, values).mul(integer(exponents[i]))),
-          new Rational(0),
-        ),
-      );
-      const theta = CyclotomicNumber.rootOfUnity(
-        safeNumber(phase.denominator),
-        safeNumber(phase.numerator),
-      );
+      const theta = characterTermPhase(term, q, values, exponents);
       let coefficient = Rational.of(term.coefficient.evaluate(q));
       if (term.quadraticMinusOne && q % 4n === 3n) {
         coefficient = coefficient.neg();
@@ -254,9 +268,10 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
 /**
  * Evaluate a marked ordinary irreducible of odd SO or either even SO vector form at odd q.
  * The full dual centralizer must be a Levi of GL/unitary factors and an optional
- * positive orthogonal core. The projection and localized Fourier columns must
- * recover the full norm. The orientation retains the two SO embeddings.
- * Dual negative eigenspaces and disconnected dual centralizers are outside this route.
+ * positive core, or an isolated negative plane in even SO with no positive core.
+ * Spinor-norm twists tensor the resulting irreducible. The projection and localized
+ * Fourier columns recover the full norm. The orientation retains the two SO embeddings.
+ * Simultaneous fixed dual spaces and other disconnected dual centralizers require a separate route.
  * @throws RangeError for invalid vector data, dual rank, Witt form or a term-budget overflow.
  */
 export function orthogonalCharacterExpression(

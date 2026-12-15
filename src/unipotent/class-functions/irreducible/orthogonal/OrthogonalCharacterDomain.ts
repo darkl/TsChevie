@@ -18,6 +18,7 @@ import type {
   OrthogonalValueParameter,
   OrthogonalCharacterCoordinate,
   OrthogonalCharacterCondition,
+  OrthogonalCharacterFactor,
 } from './OrthogonalCharacterTypes.js';
 
 /** The native vector group used for residual unipotent labels, degrees and torus coefficients. */
@@ -75,7 +76,10 @@ export function normalizedOrthogonalCharacter(
 ): OrthogonalJordanCharacter {
   if (
     !Array.isArray(input.factors) ||
-    (input.factors.length === 0 && input.residual === undefined) ||
+    (input.factors.length === 0 &&
+      input.residual === undefined &&
+      input.negativePlane === undefined) ||
+    (input.spinorTwist !== undefined && typeof input.spinorTwist !== 'boolean') ||
     (input.orientation !== undefined &&
       input.orientation !== 'even' &&
       input.orientation !== 'odd') ||
@@ -84,6 +88,17 @@ export function normalizedOrthogonalCharacter(
     throw new RangeError('Select type-A dual factors and a compatible SO orientation');
   }
   const core = input.residual;
+  const plane = input.negativePlane;
+  if (plane !== undefined) {
+    if (!domain.even || (plane.form !== 'split' && plane.form !== 'nonsplit')) {
+      throw new RangeError('A negative dual plane requires even SO and its split or nonsplit form');
+    }
+    if (core !== undefined) {
+      throw new RangeError(
+        'Both fixed dual spaces require individual constituents of a disconnected dual centralizer',
+      );
+    }
+  }
   if (
     core !== undefined &&
     (!Number.isSafeInteger(core.rank) ||
@@ -97,8 +112,9 @@ export function normalizedOrthogonalCharacter(
     throw new RangeError('Select a valid residual orthogonal rank, form and unipotent row');
   }
   const names = new Set<string>();
-  let rank = core?.rank ?? 0,
-    form = 1 - 2 * Number(core?.form === 'nonsplit');
+  let rank = (core?.rank ?? 0) + Number(plane !== undefined),
+    form =
+      (1 - 2 * Number(core?.form === 'nonsplit')) * (1 - 2 * Number(plane?.form === 'nonsplit'));
   const factors = input.factors.map((factor) => {
     const { degree, sign, partition, character } = factor;
     if (
@@ -132,15 +148,36 @@ export function normalizedOrthogonalCharacter(
   if (domain.even && form !== 1 - 2 * Number(domain.nonsplit)) {
     throw new RangeError('The dual primary Witt signs must give the ambient SO form');
   }
-  let extra: Pick<OrthogonalJordanCharacter, 'residual'> = {};
+  const extra: {
+    residual?: OrthogonalCharacterCore;
+    negativePlane?: NonNullable<OrthogonalJordanCharacter['negativePlane']>;
+    spinorTwist?: boolean;
+  } = {};
   if (core !== undefined) {
-    extra = { residual: Object.freeze({ ...core }) };
+    extra.residual = Object.freeze({ ...core });
+  }
+  if (plane !== undefined) {
+    extra.negativePlane = Object.freeze({ ...plane });
+  }
+  if (input.spinorTwist !== undefined) {
+    extra.spinorTwist = input.spinorTwist;
   }
   return Object.freeze({
     ...extra,
     factors: Object.freeze(factors),
     orientation: input.orientation ?? 'even',
   });
+}
+
+/** The isolated negative plane is one torus factor, with its quadratic phase fixed separately. */
+export function orthogonalLeviFactors(
+  character: OrthogonalJordanCharacter,
+): readonly OrthogonalCharacterFactor[] {
+  if (character.negativePlane === undefined) {
+    return character.factors;
+  }
+  const sign = character.negativePlane.form === 'split' ? 1 : -1;
+  return [...character.factors, { degree: 1, sign, partition: [1], character: '_negative_plane' }];
 }
 
 /** Independent primary residues, with their full reciprocal orbit and disjointness conditions. */
@@ -206,7 +243,7 @@ export function orthogonalCharacterDegree(
     }
     degrees.push(row.degree);
   }
-  for (const factor of character.factors) {
+  for (const factor of orthogonalLeviFactors(character)) {
     const m = factor.partition.reduce((sum, p) => sum + p, 0);
     for (let i = 1; i <= m; i++) {
       denominator = denominator.mul(q.pow(factor.degree * i).sub(factor.sign ** i));
