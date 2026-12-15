@@ -1351,9 +1351,13 @@ transport and are excluded from this reduction.
 uses `evenOrthogonalOuterCharacterExpression` in both Witt forms. In odd
 characteristic all supplied SO labels and outer Jordan classes are covered.
 In characteristic two the cyclic column is complete. General GL/U factors
-can accompany trivial, Steinberg, singular-line and dual line labels
+can accompany trivial, Steinberg, singular-line, dual line and
+[split D₄ cuspidal](outer-orthogonal-traces.md#inverting-the-elliptic-cuspidal-coefficients) labels
 at a symmetry, a cyclic fixed primary or any fixed primary of dimension
-at most six. On arbitrary Dickson-odd classes the two singular-line
+at most six. A [cyclic block with an identity plane](outer-orthogonal-traces.md#a-cyclic-block-and-a-fixed-plane)
+also admits all twisted torus traces for a split plane and negative
+cycles of total length at most three for an anisotropic plane.
+On arbitrary Dickson-odd classes the two singular-line
 rows and signed singleton series with trivial residual join the trivial,
 Steinberg and induced-zero rules. Further allocations are checked against
 [exact twisted Green averages](outer-orthogonal-traces.md#five-green-averages-and-their-transport).

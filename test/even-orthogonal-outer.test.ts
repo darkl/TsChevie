@@ -265,7 +265,7 @@ it('rejects unproved folded rows and incompatible outer labels before evaluating
   const G = vector(3, 'split');
   const c = { characteristic: 2, factors: [], residual: { rank: 3, characterIndex: 2 } } as const;
   expect(() =>
-    outer(vector(4, 'split'), { ...c, residual: { rank: 4, characterIndex: 13 } }, reflection, 1),
+    outer(vector(4, 'split'), { ...c, residual: { rank: 4, characterIndex: 4 } }, reflection, 1),
   ).toThrow(/Steinberg/);
   expect(() => outer(G, c, odd, 1)).toThrow(/characteristic/);
   expect(() => outer(G, { factors: [], residual: core(3, 'split') }, odd, 1)).toThrow(/rank/);
@@ -378,7 +378,17 @@ it('annihilates every nontrivial residual at a single cyclic block, even outside
       residual: { rank: 4, characterIndex },
     } as const;
     expect(outer(G, cusp, regular, -1).terms).toEqual([]);
-    expect(() => outer(G, cusp, reflection, 1)).toThrow(/Steinberg/);
+    // The marked singleton multiplies the symmetry trace by
+    // the relative prime-to-p index in the folded group.
+    const index = a.q
+      .pow(8)
+      .sub(1)
+      .divExact(a.q.sub(form === 'split' ? 1 : -1));
+    const expected = new a.RationalLaurentPolynomial(
+      a.q.pow(2).mul(a.q.sub(1).pow(2)).mul(a.q.pow(3).sub(1)).mul(index),
+      2,
+    );
+    expect(expected.equals(outer(G, cusp, reflection, 1).terms[0].coefficient)).toBe(true);
   }
 });
 
@@ -618,8 +628,9 @@ it('keeps the guard for an undetermined individual twisted Green function', () =
   const p: a.EvenFieldOrthogonalOuterClass = {
     ...reflection,
     fixed: [
-      { kind: 'cyclic', length: 6, form: 'split' },
-      { kind: 'paired', length: 1, form: 'split' },
+      { kind: 'cyclic', length: 4, form: 'split' },
+      { kind: 'cyclic', length: 2, form: 'split' },
+      { kind: 'cyclic', length: 2, form: 'split' },
     ],
   };
   const row = {

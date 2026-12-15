@@ -36,8 +36,12 @@ q^2 + 1 q - 1
 - At even q all characters are available on a single cyclic block of
   length $2n$. On classes whose 1-primary is a symmetry or a single cyclic
   block, arbitrary dual GL and unitary factors can accompany the
-  trivial, Steinberg, [two singular-line constituents and their duals](#ordered-line-constituents-in-characteristic-two).
+  trivial, Steinberg, [two singular-line constituents and their duals](#ordered-line-constituents-in-characteristic-two),
+  or the [split D₄ cuspidal core](#inverting-the-elliptic-cuspidal-coefficients).
   This also holds for every fixed primary of dimension at most six.
+  For a [cyclic block and a fixed plane](#a-cyclic-block-and-a-fixed-plane)
+  all twisted torus traces are available with a split plane. An
+  anisotropic plane allows negative cycles of total length at most three.
   The nonfixed element primaries can have any Jordan partitions.
 - At even q on **every** supplied outer class the trivial and Steinberg
   extensions, both nonconstant singular-line rows, the split and
@@ -676,7 +680,7 @@ are already available. Otherwise, for each formal determinant
 argument separately collect the coefficients of the unknown
 $Q_w(u)$, multiplying by the other primary Green factors and the
 ambient Weyl weights. Row reduction over the rationals on the
-five vectors, with polynomial right hand sides, tests the requested
+five vectors and any individually certified columns, with polynomial right hand sides, tests the requested
 functional for exact membership in their span. Only a zero
 remainder authorizes evaluation. This step works in any rank
 and respects each individual rational summand. In folded rank
@@ -804,27 +808,207 @@ torus. The Steinberg checks give q and 0 at the first two classes.
 Both models test these expressions before field specialization.
 The algorithm uses the same folded torus sum in every rank.
 
+## A cyclic block and a fixed plane
+
+Here are two deductions from the torus scalar product, rational
+parabolic induction and the preceding line calculation. They use
+the Frobenius action on **rational** subspaces. They do not require
+an identification of twisted Green functions with folded Green
+functions on arbitrary unipotents.
+
+Let $u=C_{2r}\perp E$, where $r\ge2$, the first summand is cyclic
+and the second is an identity plane of Witt sign $\tau$. The ambient
+Witt sign is arbitrary. Write $p_b$ for the number of b-signed
+singletons of w. Then
+
+$$
+ Q_w(u)=F_\tau(w)=1-\tau q+2\tau q p_\tau
+$$
+
+for a split plane, and for an anisotropic plane whenever the total
+length of the negative cycles is at most three. The sign of E is an
+intrinsic mark since it is the sign of the polar quotient of the
+fixed space. Only the length of the cyclic block and this mark
+enter the answer.
+
+### Descent by a positive cycle
+
+For a positive d-cycle, $1\le d\le r$, first induce in the rational
+parabolic of a singular d-space. The outer action in its Levi is
+trivial on $\mathrm{GL}_d$ and a symmetry on the orthogonal
+quotient. Thus the raw trace sums, over invariant totally singular
+d-spaces L, the GL cycle Green value on L times the residual twisted
+Green value on $L^\perp/L$. This is the ordinary induced-character
+formula on the component. Indeed the parabolic is rational, so
+its connected induction variety modulo the unipotent radical gives
+the rational flag set by Lang's theorem, equivariantly for the
+simultaneous outer action. The fibers carry the Levi induction.
+Transitivity here also follows by first projecting a torus flag to
+its rational partial flag and taking the torus variety of that Levi
+on each fiber. The connected group acts transitively on the d-spaces
+even for $d=r$, since the perpendicular quotient has dimension
+at least two and allows Dickson compensation. There is no extra
+orientation factor.
+
+Put $C_j=\ker T^j$ in the cyclic summand, $T=u-1$. Adjunction gives
+$C_j^\perp=C_{2r-j}$ there. In a chain $Tv_i=v_{i-1}$,
+$Q(v_i)=B(v_{i+1},v_i)$ is zero for $i<r$ and nonzero at $i=r$.
+The latter follows by nondegeneracy on the two successive middle
+layers. Projection to the chain gives all the possibilities.
+
+- For $L\cap E=0$ the projection is $C_d$ and L is a graph. The map
+  kills $C_{d-1}$ and sends $v_d$ to some e with $Q(e)=Q(v_d)$.
+  The GL weight is one. If $d<r$, there are
+  $1+(q-1)(1+\tau)$ choices. The zero map gives a cyclic summand
+  of length $2(r-d)$ with the same E. If $d=r$ there are $q-\tau$
+  choices, all nonzero. These counts follow from the product form
+  on a hyperbolic plane or the quadratic norm on an anisotropic one.
+  Every nonzero e leaves a single cyclic quotient. Indeed add a
+  vector of E to $v_{2r-d+1}$ to pair to zero with $v_d+e$.
+  This gives a vector in $L^\perp$ whose image under
+  $T^{2r-2d+1}$ is $v_d$, nonzero modulo L.
+- Otherwise $L\cap E$ is a singular line K, with $1+\tau$ choices.
+  Since $K^\perp=K$ in E, $L=C_{d-1}\oplus K$. Its quotient is
+  cyclic. The GL type is $(d-1,1)$ for $d\ge2$ and its weight
+  is $1-q$. For a direct verification of the GL weights use the
+  ordinary GL torus expansion of a d-cycle (the alternating hook
+  sum). On either unipotent the unipotent character indexed by
+  $(d-j,1^j)$ vanishes for $j\ge2$ by dominance in the
+  [Green–Kostka formula](https://arxiv.org/pdf/math/0511220#page=14).
+  The augmentation on lines has value zero on a single block
+  and q on two blocks, giving the asserted difference.
+  At $d=1$ the GL weight is one.
+
+By the cyclic block lemma the residual trace in all cyclic cases is
+one. Thus a full positive cycle gives $q-\tau+(1+\tau)(1-q)=1-\tau q$.
+For $1<d<r$ the two contributions from nonzero graphs and from K cancel. For $d=1$
+they add $q(1+\tau)$. The terminal case $r=1$ is a symmetry with
+values $1\pm q$ at the two signed singletons. This proves the
+recursion down to a purely negative torus. In particular on
+$[6,1,1]$ it gives $Q_{(+3)}=1-\tau q$ and $Q_{(+2,-1)}=1-q$.
+
+### The elliptic remainder
+
+Write $\mathbb E$ for averaging with $1/z_w$. Two facts about the
+column supply more information than the five averages.
+
+1. Its centralizer in H has order $2q^{r+1}(q-\tau)$.
+   A stable cyclic summand of dimension $2r$ projects isomorphically
+   to the original chain since a generator must have full height.
+   Its graph is determined by an arbitrary top image in E. All $q^2$
+   graphs have the same polar form as the chain and the same Witt
+   type, seen by reducing by the bottom singular line. Their
+   perpendicular planes are fixed, since the image of T lies in
+   every graph. By rational cyclic classification and isometry of
+   the complements the full centralizer is transitive on the graphs.
+   The stabilizer has order $2q^{r-1}\cdot2(q-\tau)$ by the cyclic
+   calculation. Pass to H by dividing by two.
+2. Bessel gives $\mathbb E[t_w Q_w^2]\le 2q^{r+1}(q-\tau)$ as for
+   the cyclic lemma. Also $\mathbb E[t_w Q_w]=0$. Indeed the scaled
+   indicator of the single block $[2r+2]$ attained equality in
+   Bessel, so lies in the torus span. Its pairing with this disjoint
+   column is zero. Both assertions use every torus parameter.
+   Again $Q_w$ is an odd integer since odd powers preserve the
+   rational cyclic type and E and the virtual degree is odd.
+
+For $p=p_\tau$, deleting marked singletons gives
+$\mathbb E[t_w]=q^r$, $\mathbb E[t_w p]=(q-\tau)q^{r-1}/2$ and
+$\mathbb E[t_w p(p-1)]=(q-\tau)^2 q^{r-2}/4$. Consequently
+$\mathbb E[t_w F_\tau]=0$ and
+$\mathbb E[t_w F_\tau^2]=2q^{r+1}(q-\tau)$.
+The ordinary first and second singleton moments give
+$\mathbb E F_\tau=1$ and $\mathbb E[2p_- F_\tau]=1+q(\tau-1)$,
+exactly the trivial and negative line traces.
+
+Induct on r. For $\tau=+1$ the difference $D=Q-F_\tau$ is supported
+on negative-only types by descent. On that support $F_\tau=1-q$
+is constant, so $\mathbb E[t_w F_\tau D]=0$ by the weighted first
+moment. Bessel forces $D=0$.
+
+For $\tau=-1$ we start with the five independent averages in
+rank two (or use $\mathbb E D=\mathbb E[p_- D]=0$ on the two
+remaining types). In rank three the same two equations on negative
+partitions $(1,1,1),(2,1),(3)$ with centralizers $48,8,6$ leave
+$D=c(4,-2,1)$. Here c is even. Substitution of
+$t_w=(q+1)^3,(q^2+1)(q+1),q^3+1$ into Bessel gives
+
+$$
+ (q+1)(2q^2+q+2)c^2/2-2q^2(q+1)c\le0.
+$$
+
+This forces $0\le c<2$, hence zero. Positive descent now gives
+the stated anisotropic range in every ambient rank.
+
+## Inverting the elliptic cuspidal coefficients
+
+This is a separate argument on the **character** side. Let f be
+either extension of a cuspidal unipotent row on the fixed dual
+core. Put $k(w)=\langle f,R_w(1)\rangle$ in the coset inner
+product. The extension sign is still free. The coefficients are
+integral by simultaneous action on the virtual representation,
+with parity equal to the corresponding connected coefficient
+after appending the complementary plane.
+
+A positive cycle forces $k(w)=0$ by the rational parabolic
+factorization above. Its unipotent radical has no fixed vectors
+in the cuspidal representation. Orthogonality to 1 and to
+$U_-$ then gives
+$\mathbb E k=\mathbb E[p_- k]=0$ on the remaining partition
+columns. Whenever the integral kernel is one-dimensional,
+take its primitive generator v. An odd connected multiplicity at one column
+forces a nonzero multiple. If $\mathbb E[v^2]=1$, Bessel and the
+unit norm of an extension on the coset force $k=\pm v$.
+Equality also proves $f=A(k)$ on the entire component. In particular
+no unknown nonuniform term can be added to this inversion.
+
+For split $D_4$, the cuspidal symbol is $(0,1,2,3)/\varnothing$.
+The connected coefficient on $(-3,-1)$ is odd. By
+[Asai's rule, Theorem 3.2(b) in Lübeck–Malle](https://arxiv.org/pdf/1508.01627v4#page=7)
+there is exactly one 3-cohook. It leaves $(0,1,2)/(0)$,
+equivalent to $(0,1)/\varnothing$ on the anisotropic plane.
+The cohook sign and the D sign are both negative. The implementation
+also obtains this parity directly from the connected Fourier matrix.
+The same three partition columns as above give $v=(4,-2,1)$,
+with $16/48+4/8+1/6=1$.
+
+**Ordering.** Only now evaluate at the rational symmetry with the
+DM normalization above. For $-v$ the trace is
+
+$$
+ \prod_{i=1}^3(q^{2i}-1)
+ \left(\frac{4}{48(q+1)^3}
+       -\frac{2}{8(q^2+1)(q+1)}
+       +\frac{1}{6(q^3+1)}\right)
+ =\frac{q^2(q-1)^2(q^3-1)}2.
+$$
+
+Thus extension 1 has coefficients $(-4,2,-1)$ for all even q.
+The opposite extension negates the whole function. The calculation
+uses the specified rational torus extensions and fixes the remaining
+sign by positivity, independently of any preferred sheaf structure.
+On a marked negative degree-three regular orbit and the complementary
+symmetry plane the trace is $-1$, since the six phases cancel
+$z_w=6$. On either $[6,1,1]$ label it is zero by the two moments.
+The free-factor argument transports this core to larger ranks in
+either form, with the same sign convention at a symmetry.
+
 ## What remains undetermined in characteristic two
 
-Two independent problems remain. First, for an invariant SO row
-$\rho$ beyond these families the expansion requires the **signed**
-pairings of one consistently ordered extension with each $R_w(1)$,
-and the value of the residual function after subtracting their
-orthogonal projection. For example in split rank four the symbol
-$(0,1,2,3)/\varnothing$ is cuspidal. Connected parity alone does
-not supply its signed twisted coefficients. [Lusztig, §2.21](https://arxiv.org/pdf/1108.5468#page=23)
-describes a family sum with unspecified extensions and defers the
-proof. We do not use that announcement to order individual rows.
+The two-moment kernel has higher dimension for larger cuspidal
+sources. Other invariant rows can also have contributions orthogonal
+to the torus span. The evaluator requires a signed coefficient
+determination and a norm certificate or a separate complementary
+trace. It does not infer them from the connected restriction.
 
-Second, already for a trivial residual on a plane, a free positive
-degree-three primary in split rank four needs $Q_{(+3)}(u)$ at
-$[6,1,1]$. It is the coefficient of the identity argument, with
-positive induction sign. Every combination of the five
-weights takes the same difference on $(+3),(-3)$ as on
-$(+2,-1),(-2,-1)$ in the appropriate determinant order.
-In detail, order both pairs by $e=+1,-1$. Neither contains a
-positive singleton and each pair has constant $p_-$. Thus each
-difference is twice the coefficient of e. The indicator of $(+3)$
-fails this test, also after the common $1/z_w$ factors are cleared.
-A new Green identity is needed even independently of the extension
-problem. The evaluator rejects uncertified requests.
+On the element side the anisotropic plane proof leaves the
+negative-only partition columns in folded rank four and above
+unresolved in general. At rank four there are five such columns
+and only two independent unweighted moments on this support.
+The weighted first moment adds at most one equation. A bound on
+the remaining quadratic form still needs an integral uniqueness
+argument. More general fixed summands also require further input.
+For example on $C_4\perp C_2\perp C_2$ a positive three-cycle
+indicator is outside the five-average span. Ordered by determinant
+$+1,-1$, the pairs $(+3),(-3)$ and $(-2,-1),(+2,-1)$ have equal
+differences for every combination of those weights after clearing
+$1/z_w$, unlike the indicator. The evaluator keeps these guards.

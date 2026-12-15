@@ -1,0 +1,166 @@
+import { expect, it } from 'vitest';
+import {
+  evenOrthogonalOuterCharacterExpression as outer,
+  q,
+  RationalLaurentPolynomial,
+  rootdatum,
+  unipotentCharacters,
+  symbolicConstant,
+  symbolicElement,
+  type EvenFieldOrthogonalOuterClass,
+} from '../src/index.js';
+
+type Form = 'split' | 'nonsplit';
+const forms = ['split', 'nonsplit'] as const;
+const one = symbolicConstant(1);
+const symmetry = { kind: 'even-field', cycles: [], fixed: 'reflection' } as const;
+function group(n: number, form: Form) {
+  return form === 'split' ? rootdatum('so', 2 * n) : rootdatum('so-', 2 * n);
+}
+function withPlane(r: number, plane: Form, form: Form): EvenFieldOrthogonalOuterClass {
+  return {
+    ...symmetry,
+    fixed: [
+      { kind: 'cyclic', length: 2 * r, form: plane === form ? 'split' : 'nonsplit' },
+      { kind: 'paired', length: 1, form: plane },
+    ],
+  };
+}
+
+function regularDual(form: Form, ...signed: number[]) {
+  const negative = signed.filter((x) => x < 0).length;
+  return {
+    characteristic: 2,
+    factors: signed.map((x, i) => ({
+      degree: Math.abs(x),
+      sign: x < 0 ? (-1 as const) : (1 as const),
+      partition: [1],
+      character: 'xi' + i,
+    })),
+    residual: {
+      rank: 1,
+      characterIndex: 0,
+      form:
+        (form === 'split') === (negative % 2 === 0) ? ('split' as const) : ('nonsplit' as const),
+    },
+  } as const;
+}
+
+it('counts stable singular spaces for a positive full cycle in either ambient form', () => {
+  for (const form of forms)
+    for (const plane of forms)
+      for (const r of [3, 4, 5, 7]) {
+        const f = outer(group(r + 1, form), regularDual(form, r), withPlane(r, plane, form), 1);
+        // Graphs of prescribed norm and the spaces containing an isotropic
+        // plane line have respective GL Green weights 1 and 1-q.
+        const tau = plane === 'split' ? 1 : -1;
+        const expected = q.sub(tau).add(
+          q
+            .neg()
+            .add(1)
+            .mul(1 + tau),
+        );
+        expect(f.terms.map((t) => t.theta.argument)).toEqual([[one.expression]]);
+        expect(f.terms[0].coefficient.equals(expected.mul((-1) ** (r - 1)))).toBe(true);
+      }
+});
+
+it('keeps the rank-one quotient and both rational plane signs in positive descent', () => {
+  for (const form of forms)
+    for (const plane of forms) {
+      const p = withPlane(3, plane, form),
+        G = group(4, form);
+      for (const [types, expected] of [
+        [[2, -1], q.neg().add(1)],
+        [[1, -2], q.add(1)],
+        [[1, 1, -1], q.mul(plane === 'split' ? 3 : -1).add(1)],
+      ] as const) {
+        const f = outer(G, regularDual(form, ...types), p, 1);
+        const sign = (-1) ** (3 - types.filter((x) => x > 0).length);
+        expect(f.terms[0].coefficient.equals(expected.mul(sign))).toBe(true);
+      }
+    }
+});
+
+it('certifies the elliptic traces at both rational (6,1,1) labels', () => {
+  for (const form of forms)
+    for (const plane of forms) {
+      const G = group(4, form),
+        p = withPlane(3, plane, form);
+      // Sign of ordinary induction is negative on each elliptic torus.
+      for (const [types, c] of [
+        [[-3], plane === 'split' ? 1 : -1],
+        [[-2, -1], 1],
+        [[-1, -1, -1], plane === 'split' ? 1 : 5],
+      ] as const) {
+        const f = outer(G, regularDual(form, ...types), p, 1);
+        expect(f.terms[0].coefficient.equals(q.mul(c).sub(1))).toBe(true);
+      }
+    }
+});
+
+function cuspidal() {
+  const G = group(4, 'split');
+  const characterIndex = unipotentCharacters(G).characters.findIndex((c) => c.name === 'D4');
+  expect(characterIndex).toBeGreaterThanOrEqual(0);
+  return { rank: 4, form: 'split', characterIndex } as const;
+}
+
+it('orders the cuspidal extension by the symmetry degree and checks the elliptic coefficient separately', () => {
+  const G = group(4, 'split');
+  const row = { characteristic: 2, factors: [], residual: cuspidal() } as const;
+  const z = symbolicElement('z', { fieldDegree: 6, norm: one, normToDegree: 3 });
+  for (const extension of [1, -1] as const) {
+    const f = outer(G, row, symmetry, extension);
+    const degree = new RationalLaurentPolynomial(
+      q.pow(2).mul(q.sub(1).pow(2)).mul(q.pow(3).sub(1)).mul(extension),
+      2,
+    );
+    expect(degree.equals(f.terms[0].coefficient)).toBe(true);
+    // A single marked elliptic orbit has six phases, canceling z_w=6.
+    const p = {
+      ...symmetry,
+      cycles: [{ length: 3, sign: -1, multiplicity: 1, element: z }],
+    } as const;
+    expect(outer(G, row, p, extension).terms[0].coefficient.equals(-extension)).toBe(true);
+    for (const plane of forms)
+      expect(outer(G, row, withPlane(3, plane, 'split'), extension).terms).toEqual([]);
+  }
+});
+
+it('induces the ordered cuspidal residual through a marked free factor', () => {
+  const row = {
+    characteristic: 2,
+    residual: cuspidal(),
+    factors: [{ degree: 1, sign: 1, partition: [1], character: 'xi' }],
+  } as const;
+  const x = symbolicElement('x', { fieldDegree: 1 });
+  const p = { ...symmetry, cycles: [{ length: 1, sign: 1, multiplicity: 1, element: x }] } as const;
+  const f = outer(group(5, 'split'), row, p, 1);
+  // The residual vanishes on a positive slot. Only the two eigenlines survive.
+  expect(f.terms.map((t) => t.theta.argument)).toEqual([
+    [x.expression],
+    [{ kind: 'power', value: x.expression, exponent: -1 }],
+  ]);
+  const degree = new RationalLaurentPolynomial(
+    q.pow(2).mul(q.sub(1).pow(2)).mul(q.pow(3).sub(1)),
+    2,
+  );
+  for (const t of f.terms) expect(degree.equals(t.coefficient)).toBe(true);
+});
+
+it('descends past folded rank three and rejects an unresolved elliptic remainder', () => {
+  for (const form of forms) {
+    const G = group(6, form);
+    const split = withPlane(5, 'split', form);
+    const nonsplit = withPlane(5, 'nonsplit', form);
+    // All-negative, no marked positive singleton, induction sign -1.
+    expect(outer(G, regularDual(form, -5), split, 1).terms[0].coefficient.equals(q.sub(1))).toBe(
+      true,
+    );
+    // Removing the positive 2-cycle leaves the elliptic 3-cycle.
+    const row = regularDual(form, 2, -3);
+    expect(outer(G, row, nonsplit, 1).terms[0].coefficient.equals(q.add(1))).toBe(true);
+    expect(() => outer(G, regularDual(form, -5), nonsplit, 1)).toThrow(/Green/);
+  }
+});

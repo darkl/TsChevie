@@ -1,5 +1,6 @@
 import { Rational } from '../../../../algebra/Rational.js';
 import { OuterGreenAverages, twistedWeight } from './OuterGreenAverages.js';
+import { cuspidalWeight } from './OuterCuspidal.js';
 import { lineRow, outerLineTerms } from './SingularLines.js';
 import { ONE, q } from '../../../../algebra/LaurentPolynomial.js';
 import { unipotentCharacters } from '../../../UnipotentCharacters.js';
@@ -63,18 +64,19 @@ export function evenOuterTerms(
   }
   const line = lineRow(residual);
   const dual = lineRow(residual, true);
+  const cuspidal = cuspidalWeight(residual);
   if (!steinberg && !degree.equals(1)) {
     if (line && factors.length === 0) {
       return outerLineTerms(data, extension, budget, line);
     }
-    if (!line && !dual) {
+    if (!line && !dual && !cuspidal) {
       throw new RangeError(
-        'The fixed dual label needs a twisted expansion beyond the trivial, Steinberg and line families',
+        'The fixed dual label needs a twisted expansion beyond the certified trivial, Steinberg, line and cuspidal rows',
       );
     }
   }
   if (data.shape === 'other') {
-    if (factors.length === 0 && !dual) {
+    if (factors.length === 0 && !dual && !cuspidal) {
       const terms = new OrthogonalCharacterTerms();
       if (!steinberg) {
         terms.add([], ONE, new Rational(extension));
@@ -116,11 +118,13 @@ export function evenOuterTerms(
     if (++columns * free.length > budget) {
       throw new RangeError('Folded torus expansion exceeds maximumTerms');
     }
-    const trace = twistedWeight(
-      core.cycles,
-      line || dual || 'trivial',
-      steinberg || (dual !== undefined && line === undefined),
-    );
+    const trace =
+      cuspidal?.(core.cycles) ??
+      twistedWeight(
+        core.cycles,
+        line || dual || 'trivial',
+        steinberg || (dual !== undefined && line === undefined),
+      );
     if (trace === 0) {
       continue;
     }
