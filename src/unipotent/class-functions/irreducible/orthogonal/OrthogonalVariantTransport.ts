@@ -59,7 +59,7 @@ export function orthogonalVariantDomain(
       finiteSign: input.kind === 'o',
       transport: Object.freeze({
         kind: 'odd-scalar-extension',
-        rootOrder: domain.frame.rootOrder,
+        rootOrder: Object.freeze(Array.from({ length: domain.group.semisimpleRank }, (_, i) => i)),
         rootPullback: Object.freeze(
           fractions(identity(domain.group.rank)).map((row) => Object.freeze(row)),
         ),

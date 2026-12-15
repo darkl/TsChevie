@@ -492,3 +492,23 @@ it('keeps the actual nonsplit center of twisted gpin outside the split-scalar pr
     ),
   ).toThrow(/split Frobenius/);
 });
+
+it('keeps the identity root certificate when O already supplies its actual SO source', () => {
+  const S = a.rootdatum('so', 5);
+  const G = new a.RootDatum([...S.simpleroots].reverse(), [...S.simplecoroots].reverse());
+  const f = a.orthogonalVariantCharacterExpression(
+    { kind: 'o', specialOrthogonal: G },
+    { orthogonal: cuspidal },
+    { orthogonal: oddMixed('2,2(11)'), scalars: [unit] },
+  );
+  expect(f.specialOrthogonal).toBe(G);
+  const transported = rationalMultiply(fractions(G.simpleroots), f.transport.rootPullback);
+  expect(transported.map((row) => row.map(String))).toEqual(
+    f.transport.rootOrder.map((i) => G.simpleroots[i].map(String)),
+  );
+  expect(f.terms[0].coefficient.toString()).toBe(
+    a
+      .orthogonalCharacterExpression(G, cuspidal, oddMixed('2,2(11)'))
+      .terms[0].coefficient.toString(),
+  );
+});
