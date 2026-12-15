@@ -58,7 +58,13 @@ function fixedRows(core: OrthogonalCharacterCore): SymbolRows {
 }
 
 // Mark by positive defect, then by the largest single on top at defect zero.
-function markedSymbol(core: OrthogonalCharacterCore) {
+export function markedSymbol(core?: OrthogonalCharacterCore): {
+  readonly rows: SymbolRows;
+  readonly degenerate: boolean;
+} {
+  if (core === undefined) {
+    return { rows: [[], []], degenerate: true };
+  }
   const [top, bottom] = fixedRows(core);
   let order = top.length - bottom.length;
   for (let i = top.length - 1; order === 0 && i >= 0; i--) {
@@ -160,30 +166,52 @@ export function orthogonalPairedExpansion(
   if (a.degenerate && b.degenerate) {
     return result;
   }
-  let second = b.rows;
+  for (const term of orderedOrthogonalColumns(a.rows, b.rows, constituent, false, budget)) {
+    add(term);
+  }
+  return result;
+}
+
+/** The two parities of the same ordered Fourier transform, before localization. */
+export function* orderedOrthogonalColumns(
+  first: SymbolRows,
+  negative: SymbolRows,
+  constituent: '+' | '-' | undefined,
+  outer: boolean,
+  budget: number,
+): Generator<
+  OrthogonalExpansion & { readonly defects: readonly [number, number] },
+  void,
+  undefined
+> {
+  let second = negative;
   if (constituent === '-') {
     second = [second[1], second[0]];
   }
-  for (const left of symbolFourier(a.rows, true, budget)) {
+  for (const left of symbolFourier(first, true, budget)) {
     for (const right of symbolFourier(second, true, budget)) {
       const h = left.h,
         k = right.h;
-      // Odd total height vanishes on SO. The balanced part was handled
-      // above. Simultaneous transposition gives the same weighted trace.
-      if ((h + k) % 2 !== 0 || h < 0 || (h === 0 && k <= 0)) {
+      // Simultaneous transposition gives the same weighted trace.
+      // On the outer component take d>0. On SO omit the balanced part
+      // already handled by the ordinary torus projection.
+      if (outer) {
+        if ((h + k) % 2 === 0 || h + k < 0) {
+          continue;
+        }
+      } else if ((h + k) % 2 !== 0 || h < 0 || (h === 0 && k <= 0)) {
         continue;
       }
       const fourier = left.weight.mul(right.weight).mul(2);
-      for (const x of signedTerms(left.pair, 0, -2)) {
+      for (const x of signedTerms(left.pair, Number(h < 0), -2)) {
         for (const y of signedTerms(right.pair, Number(k < 0), -1)) {
-          add({
+          yield {
             defects: [h + k, h - k],
             coefficient: fourier.mul(x.weight).mul(y.weight),
             cycles: [...x.cycles, ...y.cycles],
-          });
+          };
         }
       }
     }
   }
-  return result;
 }

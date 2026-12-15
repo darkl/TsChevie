@@ -1,6 +1,7 @@
 import { q } from '../../../../algebra/LaurentPolynomial.js';
 import { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import type { OrthogonalCharacterPower } from '../even-symplectic/EvenCharacterTypes.js';
+import type { OddFieldOrthogonalOuterClass } from '../full-orthogonal/OuterTypes.js';
 import type { OrthogonalValueParameter } from './OrthogonalCharacterTypes.js';
 import type { EvenTorusCycle } from '../even-symplectic/EvenMixedPositions.js';
 import type { SymbolicElement } from '../../symbolic/SymbolicElementTypes.js';
@@ -10,7 +11,7 @@ import { expressionKey } from '../../symbolic/SymbolicElementArithmetic.js';
 
 /** Combine the optional spinor norm and prescribed quadratic cycles on the same primary basis. */
 export function orthogonalSpinorPhase(
-  parameter: OrthogonalValueParameter,
+  parameter: OrthogonalValueParameter | OddFieldOrthogonalOuterClass,
   selected: boolean,
   cycles: readonly EvenTorusCycle[] = [],
   point: readonly SymbolicElement[] = [],
@@ -31,7 +32,11 @@ export function orthogonalSpinorPhase(
     nonsplit = minus === 'nonsplit';
   } else if (selected && typeof minus === 'object') {
     rank = minus.rank;
-    nonsplit = minus.form === 'nonsplit';
+    if ('minusDiscriminant' in parameter) {
+      nonsplit = parameter.minusDiscriminant === -1;
+    } else {
+      nonsplit = 'form' in minus && minus.form === 'nonsplit';
+    }
   }
   // The negative dual cycles (factor -1) carry quadratic characters.
   // Restrict to the matched primary. An even return length kills the
@@ -67,7 +72,7 @@ export function orthogonalSpinorPhase(
   const powers: OrthogonalCharacterPower[] = [];
   for (const [i, c] of parameter.cycles.entries()) {
     let multiplicity = 1;
-    if (parameter.stratum === 'semisimple-cycles') {
+    if (parameter.kind === 'odd-field' || parameter.stratum === 'semisimple-cycles') {
       multiplicity = parameter.cycles[i].multiplicity;
     }
     if (odd.has(i) === (selected && multiplicity % 2 === 1)) {

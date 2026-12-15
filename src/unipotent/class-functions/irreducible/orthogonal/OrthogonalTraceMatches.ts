@@ -29,7 +29,7 @@ import {
  * Witt sign since the remaining seed absorbs it. The full and seed
  * centralizers have the same two components, giving one connected trace.
  */
-function traceBlock(
+export function traceBlock(
   block: OrthogonalBlockChoice,
   eigenvalue: 1 | -1,
   r: number,
