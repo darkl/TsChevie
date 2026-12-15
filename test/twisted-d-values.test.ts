@@ -29,18 +29,9 @@ for (const entry of fixture.cases) {
           Array<string>(2).fill('unipotent values for 2D require odd characteristic'),
         );
 
-        if (entry.rank < 16) {
-          expect(api.unipotentValues(api.unipotentClasses(coset, 2)).rowNames).toEqual(
-            entry.unipotentRowNames,
-          );
-        } else {
-          expect(() => api.unipotentValues(api.unipotentClasses(coset, 2))).toThrow(
-            /normalized cuspidal source of rank 16/,
-          );
-          expect(() => api.unipotentValues(coset, 4)).toThrow(
-            /normalized cuspidal source of rank 16/,
-          );
-        }
+        expect(api.unipotentValues(api.unipotentClasses(coset, 2)).rowNames).toEqual(
+          entry.unipotentRowNames,
+        );
       });
     } else {
       it(`${entry.family}${entry.dimension} p=${entry.characteristic} ${kind}: exact full tables in both column conventions`, () => {

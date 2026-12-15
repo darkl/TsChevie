@@ -1,10 +1,14 @@
 // Type D value inputs follow MIT Chevie.jl Symbols.jl/Families.jl/weyld.jl.
 // (C) Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors; see LICENSES/Chevie.jl.txt.
-import type { ClassicalSpringerData } from '../classical/springer/ClassicalSpringer.js';
+import type {
+  ClassicalSpringerData,
+  ClassicalSpringerSeries,
+} from '../classical/springer/ClassicalSpringer.js';
 import { type ClassicalFamilyData, bipartitionName } from '../classical/ClassicalFamily.js';
 import { twistedDCharacterData } from './TwistedDCharacters.js';
-import { twistedDSymbols } from './TwistedDSymbols.js';
+import { twistedDComparisonSign } from './TypeDNormalization.js';
+import { twistedDCharacterBasis, twistedDSymbols } from './TwistedDSymbols.js';
 import {
   typeDSymbols,
   bipartitions,
@@ -12,6 +16,40 @@ import {
 } from '../classical/characters/ClassicalSymbols.js';
 import { evenSignedCharacterData } from './EvenSignedCharacters.js';
 import { signedCharacterData } from '../classical/characters/SignedCharacters.js';
+
+/**
+ * Resolve one nonprincipal twisted D series without building the full Weyl
+ * table. Its Green block keeps the split-stalk normalization. Only the
+ * ordered almost character acquires the comparison sign.
+ */
+export function twistedDNonprincipalSeries(
+  rank: number,
+  characteristic: number,
+  ss: ClassicalSpringerSeries,
+): ClassicalFamilyData['series'][number] {
+  let almostCharacterRows: readonly number[] = [];
+  let almostCharacterSign: 1 | -1 = 1;
+  if (characteristic === 2) {
+    if (ss.defect === 0 || ss.relativeRank + ss.defect ** 2 !== rank) {
+      throw new RangeError('Expected a nonprincipal characteristic-two D Springer series');
+    }
+    almostCharacterSign = twistedDComparisonSign(ss.defect);
+    // Almost defect 2m is at index m/2. The catalog uses A1 order
+    // in relative rank one, opposite to the B1 order in the solver.
+    almostCharacterRows = twistedDCharacterBasis(rank).almostSeries[ss.defect / 2];
+    if (ss.relativeRank === 1) {
+      almostCharacterRows = [...almostCharacterRows].reverse();
+    }
+  }
+  return {
+    almostCharacterRows,
+    almostCharacterSign,
+    weyl: signedCharacterData(ss.relativeRank),
+    positiveRoots: ss.relativeRank ** 2,
+    rowBipartitions: bipartitions(ss.relativeRank),
+    rowNames: bipartitions(ss.relativeRank).map((p) => `B${ss.relativeRank}:${bipartitionName(p)}`),
+  };
+}
 
 /**
  * Attach Weyl characters, Fourier bases and row labels to type D Springer data.
@@ -49,36 +87,7 @@ export function typeDFamilyData(
           };
         }
 
-        let almostCharacterRows: readonly number[] = [];
-
-        if (characteristic === 2) {
-          // XSP(4,0) defect d corresponds to an almost-symbol of defect 2d.
-          // twistedDSymbols orders these series by defect/4. Retaining
-          // this block gives Geck's f0 / Hetz's f1,f2 at ranks four/five,
-          // with the cuspidal-Levi q shift applied by the common assembly.
-          // Positive one-cycle restriction propagates Geck's normalized D4 input
-          // through the whole relative B series. Independent Hecke/Bruhat
-          // certificates check it through rank nine. Further cuspidal sources
-          // remain guarded; see docs/even-twisted-d-normalization.md.
-          almostCharacterRows = symbolData.almostSeries[ss.defect / 2];
-
-          // The exported almost-series inventory uses CHEVIE's A1 order
-          // in relative rank one. The solver uses B1 bipartition order,
-          // so reverse the two indices together with that convention.
-          if (ss.relativeRank === 1) {
-            almostCharacterRows = [...almostCharacterRows].reverse();
-          }
-        }
-
-        return {
-          almostCharacterRows,
-          weyl: signedCharacterData(ss.relativeRank),
-          positiveRoots: ss.relativeRank ** 2,
-          rowBipartitions: bipartitions(ss.relativeRank),
-          rowNames: bipartitions(ss.relativeRank).map(
-            (p) => `B${ss.relativeRank}:${bipartitionName(p)}`,
-          ),
-        };
+        return twistedDNonprincipalSeries(rank, characteristic, ss);
       }),
     };
   }

@@ -205,8 +205,21 @@ it('preserves coupled lattices and the full Frobenius under paired ambient shear
   }
 });
 
-it('retains the verified characteristic-two twisted-D unipotent boundary', () => {
-  expect(() => api.unipotentValues(api.rootdatum('gspin-', 32), 2)).toThrow(
-    /normalized cuspidal source of rank 16/,
-  );
-}, 60000);
+it('transports both signs of the normalized twisted-D source through the central torus', () => {
+  const extension = api.rootdatum('gspin-', 8);
+  const table = api.unipotentValues(api.unipotentClasses(extension, 2));
+  const quotient = api.unipotentValues(api.unipotentClasses(api.rootdatum('so-', 8), 2));
+  expect(table.uc.coset).toBe(extension);
+  expect(table.columnNames).toEqual(quotient.columnNames);
+  expect(table.scalar).toEqual(quotient.scalar);
+  for (const [label, sign] of [
+    ['62(11)', 1],
+    ['62(2)', -1],
+  ] as const) {
+    const column = table.columnNames.indexOf(label);
+    expect(column).toBeGreaterThanOrEqual(0);
+    expect(table.scalar[0][column]).toEqual(
+      new api.RationalLaurentPolynomial(api.q.pow(2).mul(sign), 2),
+    );
+  }
+});

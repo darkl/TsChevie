@@ -1,4 +1,7 @@
 import { expect, it } from 'vitest';
+import { typeDSpringerData } from '../src/unipotent/type-d/TypeDSpringer.js';
+import { twistedDNonprincipalSeries } from '../src/unipotent/type-d/TypeDData.js';
+import { classicalSeriesValues } from '../src/unipotent/classical/ClassicalFamily.js';
 import * as api from '../src/index.js';
 import { twistedDCharacterData } from '../src/unipotent/type-d/TwistedDCharacters.js';
 import { twistedDSymbols } from '../src/unipotent/type-d/TwistedDSymbols.js';
@@ -68,7 +71,7 @@ it('rejects a corrupted rank-seven symbolic witness', () => {
   expect(() => verifyHigherCertificate(entry)).toThrow();
 });
 
-it('keeps uncertified higher nonuniform blocks explicit', () => {
+it('compares the D16 source with the ordered almost row on all eight rational marks', () => {
   const group = api.rootdatum('pso-', 32);
   const classes = api.unipotentClasses(group, 2);
   expect(classes.springerSeries[1].relativeRank).toBe(12);
@@ -77,6 +80,26 @@ it('keeps uncertified higher nonuniform blocks explicit', () => {
   expect(cuspidal.relativeRank).toBe(0);
   expect(cuspidal.localSystems).toHaveLength(1);
   expect(classes.classes[cuspidal.localSystems[0][0]].partition).toEqual([14, 10, 6, 2]);
-  expect(() => api.unipotentValues(classes)).toThrow(/normalized cuspidal source of rank 16/);
-  expect(() => api.unipotentValues(group, 4)).toThrow(/normalized cuspidal source of rank 16/);
-}, 60000);
+  const [c, character] = cuspidal.localSystems[0];
+  expect(classes.classes[c].dimBu).toBe(12);
+  expect(classes.classes[c].epsilonZeroParts).toEqual([]);
+  expect(character).toBe(2);
+  const data = typeDSpringerData(16, 2, true, true);
+  const series = twistedDNonprincipalSeries(16, 2, data.series[2]);
+  const block = classicalSeriesValues(16, 240, data, 2, series);
+  expect(block.factors.shift).toBe(8);
+  const columns = classes.rationalClasses.flatMap(([support], i) => (support === c ? [i] : []));
+  expect(columns.map((i) => classes.rationalClassNames[i])).toEqual(
+    ['11,11,11', '11,11,2', '11,2,11', '11,2,2', '2,11,11', '2,11,2', '2,2,11', '2,2,2'].map(
+      (x) => '[14][10]62(' + x + ')',
+    ),
+  );
+  const [almost] = block.almost();
+  const signs = [1, -1, 1, -1, -1, 1, -1, 1];
+  for (const [i, column] of columns.entries()) {
+    const ic = api.q.pow(20).mul(signs[i]);
+    expect(block.green[0][column].equals(ic)).toBe(true);
+    expect(almost[column]).toEqual(ic.neg());
+  }
+  expect(almost.filter((x) => !x.isZero)).toHaveLength(8);
+}, 90000);

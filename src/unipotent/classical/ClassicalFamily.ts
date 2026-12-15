@@ -12,14 +12,18 @@ import {
   type UnipotentClassMetadata,
 } from '../UnipotentFamily.js';
 import type { FiniteField } from '../FiniteField.js';
-import type { ClassicalSpringerData, ClassicalClass } from './springer/ClassicalSpringer.js';
+import type {
+  ClassicalSpringerData,
+  ClassicalClass,
+  ClassicalSpringerSeries,
+} from './springer/ClassicalSpringer.js';
 import {
   classicalFourier,
   type Bipartition,
   type ClassicalSymbol,
 } from './characters/ClassicalSymbols.js';
 import type { WeylCharacterData } from '../green/GreenKernel.js';
-import { springerGreenBlock } from '../green/SpringerGreen.js';
+import { springerGreenBlock, type SpringerGreenBlock } from '../green/SpringerGreen.js';
 import { polynomialCombination, transformGreenRows } from '../green/GreenKernel.js';
 
 export interface ClassicalValues {
@@ -46,6 +50,8 @@ export interface ClassicalFamilyData {
     readonly positiveRoots: number;
     /** Almost-character column for each relative Weyl character; empty for a vanishing restriction. */
     readonly almostCharacterRows: readonly number[];
+    /** Comparison with the normalized Green block, applied only in the inverse Fourier transform. */
+    readonly almostCharacterSign?: 1 | -1;
     readonly rowNames: readonly string[];
     readonly rowBipartitions: readonly Bipartition[];
     readonly rowDegeneracies?: readonly (0 | 1 | null)[];
@@ -76,6 +82,83 @@ export function effectiveRationalColumns(
   return columns;
 }
 
+interface ClassicalSeriesValues {
+  readonly ss: ClassicalSpringerSeries;
+  readonly factors: SpringerGreenBlock;
+  readonly green: ClassicalValues['green'];
+  readonly almost: ClassicalValues['unipotent'];
+}
+
+/**
+ * Solve a single series and expand its component characters in the full
+ * rational column order. Cuspidal comparisons can be checked in isolation,
+ * without computing the much larger principal series.
+ */
+export function classicalSeriesValues(
+  rank: number,
+  positiveRoots: number,
+  data: ClassicalSpringerData,
+  seriesIndex: number,
+  series: ClassicalFamilyData['series'][number],
+): ClassicalSeriesValues {
+  const ss = data.series[seriesIndex];
+  const rationalClasses = effectiveRationalColumns(data);
+  const factors = springerGreenBlock({
+    rank,
+    positiveRoots,
+    relativeRank: ss.relativeRank,
+    relativePositiveRoots: series.positiveRoots,
+    weyl: series.weyl,
+    dimensions: ss.localSystems.map(([c]) => data.classes[c].dimBu),
+  });
+  const sheafShift = factors.shift;
+
+  // A local system chi on geometric class c becomes its component character
+  // chi(a) on each rational class (c,a); systems on other supports contribute zero.
+  const expand = (row: readonly ValuePolynomial[]) =>
+    rationalClasses.map(([c, j]) =>
+      polynomialCombination(
+        ss.localSystems.flatMap(([support, chi], i) => {
+          if (support === c) {
+            return [[row[i], data.classes[c].componentCharacters[chi][j]] as const];
+          } else {
+            return [];
+          }
+        }),
+      ),
+    );
+
+  const X = factors.X.map(expand);
+  // q^((rank-relativeRank)/2) is the cuspidal character-sheaf normalization.
+  // The factorization stays in Q[q]. Apply the possibly half-integral shift
+  // after the relative Weyl transform, which commutes with this scalar factor.
+  const transformed = factors.green.map(expand);
+
+  return {
+    ss,
+    factors,
+    almost(): readonly (readonly ValuePolynomial[])[] {
+      if (series.almostCharacterRows.length !== X.length) {
+        throw new Error('Springer and almost-character series have different sizes');
+      }
+      return X.map((row) =>
+        row.map((p) => {
+          const value = SquareRootLaurentPolynomial.of(p).shift(sheafShift).toRationalPolynomial();
+          if (series.almostCharacterSign === -1) {
+            return polynomialCombination([[value, -1]]);
+          }
+          return value;
+        }),
+      );
+    },
+    green: Object.freeze(
+      transformed.map((row) =>
+        Object.freeze(row.map((p) => SquareRootLaurentPolynomial.of(p).shift(sheafShift))),
+      ),
+    ),
+  };
+}
+
 /**
  * Assemble character-sheaf, Green and unipotent values from family-supplied Springer data.
  * The shared kernel works on local systems; component characters expand them into rational
@@ -92,49 +175,9 @@ export function classicalValueData(input: ClassicalFamilyData): ClassicalValues 
   }
 
   const rationalClasses = effectiveRationalColumns(data);
-  const pieces = data.series.map((ss, seriesIndex) => {
-    const factors = springerGreenBlock({
-      rank,
-      positiveRoots: N,
-      relativeRank: ss.relativeRank,
-      relativePositiveRoots: input.series[seriesIndex].positiveRoots,
-      weyl: input.series[seriesIndex].weyl,
-      dimensions: ss.localSystems.map(([c]) => data.classes[c].dimBu),
-    });
-    const sheafShift = factors.shift;
-
-    // A local system chi on geometric class c becomes its component character
-    // chi(a) on each rational class (c,a); systems on other supports contribute zero.
-    const expand = (row: readonly ValuePolynomial[]) =>
-      rationalClasses.map(([c, j]) =>
-        polynomialCombination(
-          ss.localSystems.flatMap(([support, chi], i) => {
-            if (support === c) {
-              return [[row[i], data.classes[c].componentCharacters[chi][j]] as const];
-            } else {
-              return [];
-            }
-          }),
-        ),
-      );
-
-    const X = factors.X.map(expand);
-    // q^((rank-relativeRank)/2) is the cuspidal character-sheaf normalization.
-    // The factorization stays in Q[q]. Apply the possibly half-integral shift
-    // after the relative Weyl transform, which commutes with this scalar factor.
-    const transformed = factors.green.map(expand);
-
-    return {
-      ss,
-      factors,
-      X,
-      green: Object.freeze(
-        transformed.map((row) =>
-          Object.freeze(row.map((p) => SquareRootLaurentPolynomial.of(p).shift(sheafShift))),
-        ),
-      ),
-    };
-  });
+  const pieces = data.series.map((_, index) =>
+    classicalSeriesValues(rank, N, data, index, input.series[index]),
+  );
   // Invert the component-character transform on the Y row of the trivial local
   // system. The elementary abelian component groups have equal class weights 1/|A(u)|.
   const classSizes = rationalClasses.map(([c, j]) => {
@@ -192,17 +235,8 @@ export function classicalValueData(input: ClassicalFamilyData): ClassicalValues 
         return [];
       }
 
-      if (rows.length !== piece.X.length) {
-        throw new Error('Springer and almost-character series have different sizes');
-      }
-
       almostRows.push(...rows);
-
-      return piece.X.map((row) =>
-        row.map((p) =>
-          SquareRootLaurentPolynomial.of(p).shift(piece.factors.shift).toRationalPolynomial(),
-        ),
-      );
+      return piece.almost();
     });
     unipotentCache = transformGreenRows(
       almostValues,
@@ -228,7 +262,6 @@ interface ClassicalCapabilities {
   readonly geometricClasses?: readonly ClassicalClass[] | undefined;
   readonly allowDisconnectedClasses?: boolean;
   readonly allowDisconnectedValues?: boolean;
-  readonly unipotentRestriction?: string | undefined;
 }
 
 export const bipartitionName = (pair: Bipartition) => `${pair[0].join(',')}|${pair[1].join(',')}`;
@@ -334,11 +367,7 @@ export abstract class ClassicalUnipotentFamily
     return Object.freeze(counts);
   }
 
-  private requireValues(kind?: 'green' | 'unipotent'): void {
-    if (kind === 'unipotent' && this.capabilities.unipotentRestriction !== undefined) {
-      throw new RangeError(this.capabilities.unipotentRestriction);
-    }
-
+  private requireValues(): void {
     if (
       this.characteristic !== 2 &&
       !this.connectedCenter &&
@@ -361,8 +390,6 @@ export abstract class ClassicalUnipotentFamily
   }
 
   get unipotent(): readonly (readonly ValuePolynomial[])[] {
-    this.requireValues('unipotent');
-
     return this.values().unipotent();
   }
 
@@ -427,7 +454,7 @@ export abstract class ClassicalUnipotentFamily
   }
 
   rowParameters(kind: 'green' | 'unipotent'): ValueRowParameters {
-    this.requireValues(kind);
+    this.requireValues();
 
     if (kind === 'green') {
       const rowBipartitions = this.torusBipartitions;

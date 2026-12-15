@@ -156,19 +156,7 @@ export function verifyTwistedDCase(
   if (entry.characteristic === 2 && kind === 'unipotent') {
     // Preserve the Julia diagnostic as source evidence. Ranks four through eight are
     // checked independently by the even-twisted-D reconstruction and certificate fixtures.
-    if (entry.rank < 16) {
-      return { polynomials: 0, coefficients: 0, numericEntries: 0 };
-    }
-
-    assert.throws(() => method(uc), /normalized cuspidal source of rank 16/);
-
-    for (const sample of entry.specializations) {
-      assert.throws(
-        () => method(coset, BigInt(sample.fieldSize)),
-        /normalized cuspidal source of rank 16/,
-      );
-    }
-
+    assert.deepEqual(method(uc).rowNames, entry.unipotentRowNames);
     return { polynomials: 0, coefficients: 0, numericEntries: 0 };
   }
 

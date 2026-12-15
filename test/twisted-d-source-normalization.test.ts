@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { ClassicalSymbol, Rational } from '../src/index.js';
-import { twistedDValueRestriction } from '../src/unipotent/type-d/TypeDNormalization.js';
+import { twistedDComparisonSign } from '../src/unipotent/type-d/TypeDNormalization.js';
 import { twistedDCharacterBasis } from '../src/unipotent/type-d/TwistedDSymbols.js';
 import type { TwistedDCharacterBasis } from '../src/unipotent/type-d/TwistedDSymbols.js';
 
@@ -27,16 +27,25 @@ function accumulate(map: Map<string, Rational>, symbol: ClassicalSymbol, weight:
   if (next.equals(0)) map.delete(k);
   else map.set(k, next);
 }
-it.each([5, 6, 9, 10])(
-  'checks the ordered Fourier/one-hook identity on every D4-source row in rank %i',
-  (rank) => {
+it.each([
+  [5, 1, 2],
+  [6, 1, 6],
+  [9, 1, 76],
+  [10, 1, 148],
+  [17, 2, 2],
+])(
+  'checks ordered Fourier/one-hook restriction in rank %i, source %i (%i edges)',
+  (rank, source, expectedEdges) => {
     const big = twistedDCharacterBasis(rank),
       small = twistedDCharacterBasis(rank - 1);
     const parent = new Map(
-      small.almostSeries[1].map((i) => [new ClassicalSymbol(small.almostSymbols[i]).toString(), i]),
+      small.almostSeries[source].map((i) => [
+        new ClassicalSymbol(small.almostSymbols[i]).toString(),
+        i,
+      ]),
     );
     let edges = 0;
-    for (const i of big.almostSeries[1]) {
+    for (const i of big.almostSeries[source]) {
       const actual = new Map<string, Rational>(),
         expected = new Map<string, Rational>();
       for (const { symbol, weight } of fourierRow(big, i)) {
@@ -55,11 +64,12 @@ it.each([5, 6, 9, 10])(
           .sort((a, b) => a[0].localeCompare(b[0]));
       expect(sorted(actual)).toEqual(sorted(expected));
     }
-    expect(edges).toBe(({ 5: 2, 6: 6, 9: 76, 10: 148 } as const)[rank as 5 | 6 | 9 | 10]);
+    expect(edges).toBe(expectedEdges);
   },
+  30000,
 );
-it('guards a new cuspidal source rather than the relative rank above D4', () => {
-  for (const rank of [4, 8, 9, 10, 15]) expect(twistedDValueRestriction(rank)).toBeUndefined();
-  for (const rank of [16, 17, 36, 65])
-    expect(twistedDValueRestriction(rank)).toMatch(/cuspidal source of rank 16/);
+it('keeps the principal extension and alternates the ordered non-torus comparisons', () => {
+  expect([0, 2, 4, 6, 8, 10].map(twistedDComparisonSign)).toEqual([1, 1, -1, 1, -1, 1]);
+  for (const defect of [-2, 1, 3, 2.5])
+    expect(() => twistedDComparisonSign(defect)).toThrow(RangeError);
 });

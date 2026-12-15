@@ -1,17 +1,17 @@
 /**
- * Restrict characteristic-two twisted D tables by their cuspidal source.
- * Shoji's generalized Green normalization and positive one-cycle restriction
- * propagate the ordered D4 comparison through its complete relative B series.
- * The next source has rank 16 and requires a separate cuspidal comparison.
- * See docs/even-twisted-d-normalization.md for conventions and proof.
+ * Compare Shoji's normalized characteristic-two Green block with the ordered
+ * nonsplit almost character. The XSP(4,0) defect m gives source rank m²
+ * and almost defect 2m. The elliptic flag trace fixes (-1)^(m/2-1) at
+ * that source, and positive one-hook restriction preserves the sign.
+ * Defect zero already uses the preferred torus extension.
+ * See docs/even-twisted-d-normalization.md.
  */
-export function twistedDValueRestriction(rank: number): string | undefined {
-  const firstUnnormalizedSource = 4 * 2 ** 2;
-  if (rank >= firstUnnormalizedSource) {
-    return (
-      'Characteristic-two twisted D values require the normalized cuspidal source of rank ' +
-      firstUnnormalizedSource
-    );
+export function twistedDComparisonSign(defect: number): 1 | -1 {
+  if (!Number.isSafeInteger(defect) || defect < 0 || defect % 2 !== 0) {
+    throw new RangeError('A twisted D Springer defect must be a nonnegative even integer');
   }
-  return undefined;
+  if (defect > 0 && defect % 4 === 0) {
+    return -1;
+  }
+  return 1;
 }

@@ -90,6 +90,11 @@ function parts(p: ValuePolynomial): [LaurentPolynomial, bigint] {
   }
 }
 
+// Large relative series exceed the argument limit of Math.max(...matrix.flat()).
+function matrixDegree(matrix: readonly (readonly LaurentPolynomial[])[]): number {
+  return matrix.reduce((max, row) => row.reduce((d, p) => Math.max(d, p.degree), max), 0);
+}
+
 /**
  * Prove M=P*Y*transpose(P) by exact integer evaluation after clearing denominators.
  * A coefficient-height bound H covers each polynomial in the difference. Evaluation at
@@ -128,7 +133,7 @@ function certify(
       0n,
     );
 
-  const degree = Math.max(0, ...integers.flat(2).map((p) => p.degree)),
+  const degree = Math.max(matrixDegree(integers[0]), matrixDegree(integers[1])),
     n = BigInt(P.length);
   // Each coefficient of P*Y*P^t has at most n^2*(degree+1)^2 summands.
   // Clearing denominators gives an integer polynomial. At B>2*height+1,
@@ -217,7 +222,7 @@ export function greenFactorization(
 
     groups.at(-1)!.push(i);
   });
-  const inputDegree = Math.max(0, ...matrix.flat().map((p) => p.degree));
+  const inputDegree = matrixDegree(matrix);
   const heightBits = matrix
     .flat()
     .reduce(

@@ -818,10 +818,13 @@ assert.equal(
   rankEightTwisted.cardClass.reduce((sum, size) => sum + size, 0n),
   4n ** 112n,
 );
-assert.throws(
-  () => values.unipotentValues(api.rootdatum('pso-', 32), 4),
-  /normalized cuspidal source of rank 16/,
-);
+// Inspect the second cuspidal source without materializing a 4066-square table.
+const rankSixteenTwisted = values.unipotentClasses(api.rootdatum('pso-', 32), 2);
+const [[support16, character16]] = rankSixteenTwisted.springerSeries[2].localSystems;
+assert.equal(character16, 2);
+assert.deepEqual(rankSixteenTwisted.classes[support16].partition, [14, 10, 6, 2]);
+assert.equal(rankSixteenTwisted.classes[support16].dimBu, 12);
+assert.equal(rankSixteenTwisted.classes[support16].componentGroupOrder, 8);
 const triality = api.rootdatum('3D4');
 assert.equal(values.greenTable(triality, 3).scalar.length, 7);
 const trialityGreen = values.greenTable(triality, 2);

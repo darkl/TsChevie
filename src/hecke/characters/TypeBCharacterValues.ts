@@ -59,11 +59,10 @@ function hookContent(outer: readonly number[], inner: readonly number[]): number
  * normalized Q=-A/B and q=-a/b rule is homogenized before substitution, so
  * every exponent is nonnegative and zero or repeated roots remain valid.
  */
-export function typeBCharacterValues(
-  pairs: readonly Bipartition[],
+export function typeBCharacterEvaluator(
   special: readonly [Polynomial, Polynomial],
   chain: readonly [Polynomial, Polynomial],
-): HeckeCharacterValues {
+): (outer: Bipartition, cycles: Bipartition) => Polynomial {
   const [a, b] = chain;
   const weight = brokenStripWeights(a, b);
   const cache = new Map<string, Polynomial>();
@@ -127,6 +126,16 @@ export function typeBCharacterValues(
     return result;
   };
 
+  return entry;
+}
+
+/** Fill a complete B/C table with a single shared cache of hook contributions. */
+export function typeBCharacterValues(
+  pairs: readonly Bipartition[],
+  special: readonly [Polynomial, Polynomial],
+  chain: readonly [Polynomial, Polynomial],
+): HeckeCharacterValues {
+  const entry = typeBCharacterEvaluator(special, chain);
   return Object.freeze(
     pairs.map((row) => Object.freeze(pairs.map((column) => entry(row, column)))),
   );
