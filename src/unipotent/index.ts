@@ -426,8 +426,10 @@ export type {
   UnipotentCharacterValueData,
 } from './class-functions/irreducible/UnipotentCharacterValueTypes.js';
 
+export { CharacteristicTwoOrthogonalCharacterExpression } from './class-functions/catalogs/orthogonal/CharacteristicTwoCharacters.js';
 export { EvenOrthogonalCharacteristicTwoCatalog } from './class-functions/catalogs/orthogonal/CharacteristicTwoCatalog.js';
 export type {
+  EvenOrthogonalCharacteristicTwoCharacter,
   EvenOrthogonalCharacteristicTwoProfile,
   EvenOrthogonalCharacteristicTwoParameter,
   EvenOrthogonalCharacteristicTwoBlock,

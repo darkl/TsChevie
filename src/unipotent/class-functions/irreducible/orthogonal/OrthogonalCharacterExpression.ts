@@ -1,3 +1,8 @@
+import { CharacteristicTwoOrthogonalCharacterExpression } from '../../catalogs/orthogonal/CharacteristicTwoCharacters.js';
+import type {
+  EvenOrthogonalCharacteristicTwoCharacter,
+  EvenOrthogonalCharacteristicTwoParameter,
+} from '../../catalogs/orthogonal/CharacteristicTwoTypes.js';
 import { OddOrthogonalPolarExpression } from './PolarOrthogonalExpression.js';
 import type {
   OddOrthogonalPolarCharacter,
@@ -284,14 +289,20 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
 }
 
 /**
- * Evaluate a marked ordinary irreducible of odd SO, or either even SO vector form.
- * At even q select characteristic: 2 and the symplectic polar-quotient class for odd SO.
- * Combine GL/unitary primaries with both fixed dual spaces. Odd SO uses two independent symplectic symbols.
- * Even SO permits an isolated negative plane and uses a constituent selector for paired nondegenerate symbols.
- * Spinor-norm twists tensor the resulting irreducible. The projection and localized
- * Fourier columns recover the full norm. The orientation retains the two SO embeddings.
- * @throws RangeError for invalid vector data, dual rank, Witt form or a term-budget overflow.
+ * Evaluate a characteristic-two even SO row on a supplied connected rational class.
+ * Uniform residual rows use the exact torus expansion; pure-unipotent classes in
+ * the unipotent series reuse the full value table. Other nonuniform mixed traces
+ * remain guarded until an independently normalized comparison is established.
+ * @throws RangeError for invalid vector data, unsupported local traces or budget overflow.
  */
+export function orthogonalCharacterExpression(
+  input: RootDatum | RootDatumCoset,
+  character: EvenOrthogonalCharacteristicTwoCharacter,
+  parameter: EvenOrthogonalCharacteristicTwoParameter,
+  maximumTerms?: number,
+): CharacteristicTwoOrthogonalCharacterExpression;
+/** Pull back an ordinary Sp row along the odd SO polar quotient at even q.
+ * @throws RangeError for an invalid vector frame or quotient class. */
 export function orthogonalCharacterExpression(
   input: RootDatum | RootDatumCoset,
   character: OddOrthogonalPolarCharacter,
@@ -312,11 +323,34 @@ export function orthogonalCharacterExpression(
 ): OrthogonalCharacterExpression;
 export function orthogonalCharacterExpression(
   input: RootDatum | RootDatumCoset,
-  character: OrthogonalJordanCharacter | OddOrthogonalPolarCharacter,
+  character:
+    | OrthogonalJordanCharacter
+    | OddOrthogonalPolarCharacter
+    | EvenOrthogonalCharacteristicTwoCharacter,
   parameter: OrthogonalValueParameter | OddOrthogonalPolarParameter,
   maximumTerms: number = 100_000,
-): OrthogonalCharacterExpression | OddOrthogonalPolarExpression {
+):
+  | OrthogonalCharacterExpression
+  | OddOrthogonalPolarExpression
+  | CharacteristicTwoOrthogonalCharacterExpression {
   if ('characteristic' in character) {
+    if (
+      parameter.kind === 'even-orthogonal' &&
+      parameter.stratum === 'semisimple-cycles' &&
+      parameter.characteristic === 2
+    ) {
+      const { minusOne, ...marked } = parameter;
+      if (minusOne !== undefined) {
+        throw new RangeError('Characteristic two has only one fixed eigenvalue');
+      }
+      return new CharacteristicTwoOrthogonalCharacterExpression(
+        input,
+        character,
+        { ...marked, characteristic: 2 },
+        maximumTerms,
+      );
+    }
+
     if (character.characteristic !== 2 || parameter.stratum !== 'polar-quotient') {
       throw new RangeError('Characteristic-two odd SO requires a polar-quotient class');
     }
@@ -324,6 +358,13 @@ export function orthogonalCharacterExpression(
   }
   if (parameter.stratum === 'polar-quotient') {
     throw new RangeError('A polar-quotient class requires a characteristic-two character');
+  }
+  if (
+    parameter.kind === 'even-orthogonal' &&
+    parameter.stratum === 'semisimple-cycles' &&
+    parameter.characteristic === 2
+  ) {
+    throw new RangeError('Select characteristic-two SO character labels');
   }
   return new OrthogonalCharacterExpression(input, character, parameter, maximumTerms);
 }

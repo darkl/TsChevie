@@ -1,3 +1,7 @@
+import type {
+  SymbolicElement,
+  SymbolicClassCondition,
+} from '../../symbolic/SymbolicElementTypes.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import { subspets } from '../../../../rootdata/RootDatumSubcoset.js';
@@ -21,13 +25,21 @@ import { characteristicTwoBlock, characteristicTwoGreen } from './Characteristic
 import type { EvenOrthogonalCharacteristicTwoParameter } from './CharacteristicTwoTypes.js';
 /** Characteristic-two matching uses the Dickson parity of the natural signed permutations.
  * The single fixed SO block remains connected; no component sum fuses its labels. */
-export function characteristicTwoOrthogonalData(
+export interface CharacteristicTwoClassData {
+  readonly context: ReturnType<typeof evenOrthogonalDomain>;
+  readonly parameter: EvenOrthogonalCharacteristicTwoParameter;
+  readonly block: ReturnType<typeof characteristicTwoBlock> | undefined;
+  readonly elements: readonly SymbolicElement[];
+  readonly conditions: readonly SymbolicClassCondition[];
+  readonly matching: readonly SignedMatchingBlock[];
+}
+
+/** Validate a supplied connected SO class without constructing any torus or Green value. */
+export function characteristicTwoClassData(
   input: RootDatum | RootDatumCoset,
-  word: readonly number[],
   parameter: EvenOrthogonalJordanParameter,
-  maximumTerms: number,
-): ConstrainedExpressionData<EvenOrthogonalCharacteristicTwoParameter> {
-  const context = { ...evenOrthogonalDomain(input), torus: subspets(input, [], word) },
+): CharacteristicTwoClassData {
+  const context = evenOrthogonalDomain(input),
     unit = symbolicConstant(1);
   if (parameter.characteristic !== 2 || parameter.minusOne !== undefined) {
     throw new RangeError('Select characteristic-two SO labels with one fixed space');
@@ -88,17 +100,35 @@ export function characteristicTwoOrthogonalData(
     ...fixed,
     orientation,
   });
-  return cycleExpressionData(
+  return Object.freeze({
     context,
+    parameter: marked,
+    block,
+    elements: linear.elements,
+    matching: Object.freeze(matching),
+    conditions: Object.freeze([
+      { kind: 'characteristic-is', prime: 2 } as const,
+      ...nonSelfDualCycleConditions(linear.blocks, unit),
+    ]),
+  });
+}
+
+/** Evaluate the exact Green sum using the same pure class translation. */
+export function characteristicTwoOrthogonalData(
+  input: RootDatum | RootDatumCoset,
+  word: readonly number[],
+  parameter: EvenOrthogonalJordanParameter,
+  maximumTerms: number,
+): ConstrainedExpressionData<EvenOrthogonalCharacteristicTwoParameter> {
+  const data = characteristicTwoClassData(input, parameter);
+  return cycleExpressionData(
+    { ...data.context, torus: subspets(input, [], word) },
     {
-      parameter: marked,
-      multiplier: unit,
-      elements: linear.elements,
-      conditions: Object.freeze([
-        { kind: 'characteristic-is', prime: 2 } as const,
-        ...nonSelfDualCycleConditions(linear.blocks, unit),
-      ]),
+      parameter: data.parameter,
+      multiplier: symbolicConstant(1),
+      elements: data.elements,
+      conditions: data.conditions,
     },
-    (target) => signedBlockMatches(matching, target, maximumTerms, orientation),
+    (target) => signedBlockMatches(data.matching, target, maximumTerms, data.parameter.orientation),
   );
 }

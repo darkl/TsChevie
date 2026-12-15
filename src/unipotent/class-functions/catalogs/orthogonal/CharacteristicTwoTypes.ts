@@ -1,3 +1,4 @@
+import type { OrthogonalJordanCharacter } from '../../irreducible/orthogonal/OrthogonalCharacterTypes.js';
 import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import type { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import type {
@@ -70,4 +71,10 @@ export interface NumericEvenOrthogonalCharacteristicTwoInfo
   extends Omit<EvenOrthogonalCharacteristicTwoInfo, 'classMultiplicity'> {
   readonly fieldSize: bigint;
   readonly classMultiplicity: bigint;
+}
+
+/** Characteristic-two ordinary SO series with type-A primaries and one positive fixed dual space. */
+export interface EvenOrthogonalCharacteristicTwoCharacter
+  extends Pick<OrthogonalJordanCharacter, 'factors' | 'residual' | 'orientation'> {
+  readonly characteristic: 2;
 }
