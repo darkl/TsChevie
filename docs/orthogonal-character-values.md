@@ -4,8 +4,8 @@
 irreducibles on supplied rational Jordan classes, with q and the
 determinant characters left formal. The current domain consists of the
 vector forms SO(2n+1), SO(2n) and SO⁻(2n) at odd prime powers. It includes
-all type-A Levi series and a residual unipotent row when its torus
-projection has exact norm one.
+type-A Levi series with nonfixed dual primaries, together with a
+residual unipotent row when its torus projection has exact norm one.
 
 ```ts
 import { rootdatum, oddOrthogonalClassTypes, orthogonalCharacterExpression } from 'tschevie';
@@ -247,6 +247,21 @@ uniformly in B and D is the precise missing input. The regression
 checks that this core is rejected and that the rational labels
 remain separate. It makes no assignment of those two ordinary
 values to an orthogonal label before that normalization is proved.
+
+Published starting formulas are available in
+[Waldspurger, §§3.8, 3.10 and Theorem 5.1](https://www.numdam.org/item/10.24033/msmf.409.pdf).
+The unverified step is their comparison with the library's split IC
+basis and component indices, followed by normalization over every odd
+field. The local IC matrices, rational component characters, family
+Fourier matrices and ordinary unipotent values are available inputs.
+The required additional datum is the normalized nonuniform local trace
+on the disconnected orthogonal involution centralizer, retaining its
+component action. The guard records this comparison gap.
+
+Even SO also has isolated fixed dual planes with toral centralizer.
+The free-factor interface currently requires a full reciprocal orbit,
+so those additional plane parameters need explicit labeling support.
+That is an implementation extension of the toral route.
 
 Other remaining series include a nonuniform residual core,
 a noncentral dual involution core with both fixed signs, and
