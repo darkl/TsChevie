@@ -1,3 +1,8 @@
+import { OddOrthogonalPolarExpression } from './PolarOrthogonalExpression.js';
+import type {
+  OddOrthogonalPolarCharacter,
+  OddOrthogonalPolarParameter,
+} from './PolarOrthogonalTypes.js';
 import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import { q } from '../../../../algebra/LaurentPolynomial.js';
@@ -279,7 +284,8 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
 }
 
 /**
- * Evaluate a marked ordinary irreducible of odd SO or either even SO vector form at odd q.
+ * Evaluate a marked ordinary irreducible of odd SO, or either even SO vector form.
+ * At even q select characteristic: 2 and the symplectic polar-quotient class for odd SO.
  * Combine GL/unitary primaries with both fixed dual spaces. Odd SO uses two independent symplectic symbols.
  * Even SO permits an isolated negative plane and uses a constituent selector for paired nondegenerate symbols.
  * Spinor-norm twists tensor the resulting irreducible. The projection and localized
@@ -288,9 +294,30 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
  */
 export function orthogonalCharacterExpression(
   input: RootDatum | RootDatumCoset,
+  character: OddOrthogonalPolarCharacter,
+  parameter: OddOrthogonalPolarParameter,
+  maximumTerms?: number,
+): OddOrthogonalPolarExpression;
+export function orthogonalCharacterExpression(
+  input: RootDatum | RootDatumCoset,
   character: OrthogonalJordanCharacter,
   parameter: OrthogonalValueParameter,
+  maximumTerms?: number,
+): OrthogonalCharacterExpression;
+export function orthogonalCharacterExpression(
+  input: RootDatum | RootDatumCoset,
+  character: OrthogonalJordanCharacter | OddOrthogonalPolarCharacter,
+  parameter: OrthogonalValueParameter | OddOrthogonalPolarParameter,
   maximumTerms: number = 100_000,
-): OrthogonalCharacterExpression {
+): OrthogonalCharacterExpression | OddOrthogonalPolarExpression {
+  if ('characteristic' in character) {
+    if (character.characteristic !== 2 || parameter.stratum !== 'polar-quotient') {
+      throw new RangeError('Characteristic-two odd SO requires a polar-quotient class');
+    }
+    return new OddOrthogonalPolarExpression(input, character, parameter, maximumTerms);
+  }
+  if (parameter.stratum === 'polar-quotient') {
+    throw new RangeError('A polar-quotient class requires a characteristic-two character');
+  }
   return new OrthogonalCharacterExpression(input, character, parameter, maximumTerms);
 }

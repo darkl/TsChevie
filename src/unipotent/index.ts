@@ -442,6 +442,15 @@ export type {
   OrthogonalCharacterExpressionData,
 } from './class-functions/irreducible/orthogonal/OrthogonalCharacterTypes.js';
 
+export { oddOrthogonalPolarClass } from './class-functions/irreducible/orthogonal/PolarOrthogonalClass.js';
+export { OddOrthogonalPolarExpression } from './class-functions/irreducible/orthogonal/PolarOrthogonalExpression.js';
+export type {
+  OddOrthogonalPolarCharacter,
+  OddOrthogonalPolarParameter,
+  OddOrthogonalPolarFixedSpace,
+  OddOrthogonalPolarClass,
+} from './class-functions/irreducible/orthogonal/PolarOrthogonalTypes.js';
+
 export {
   SymplecticCharacterExpression,
   symplecticCharacterExpression,
