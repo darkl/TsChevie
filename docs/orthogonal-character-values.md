@@ -2,8 +2,10 @@
 
 `orthogonalCharacterExpression` constructs exact values of ordinary
 irreducibles on supplied rational Jordan classes, with q and the
-determinant characters left formal. The current domain consists of the
-vector forms SO(2n+1), SO(2n) and SO⁻(2n) at odd prime powers. It includes
+determinant characters left formal. At even q, [odd SO uses its polar quotient](#odd-so-in-characteristic-two)
+to evaluate arbitrary supplied classes and irreducibles in the symplectic domain.
+The odd-characteristic domain consists of the vector forms SO(2n+1), SO(2n)
+and SO⁻(2n). It includes
 all unipotent rows, nonfixed dual primaries and [spinor-norm twists](#spinor-norm-twists).
 For two fixed dual spaces choose [two symplectic labels in odd SO](#choosing-both-dual-eigenspaces-in-odd-so)
 or [an ordered constituent in even SO](#choosing-an-individual-even-so-constituent).
@@ -47,7 +49,202 @@ The coefficients of the middle two are q+1. Each term exposes its
 `coefficient` and typed `theta.argument`. Constructing the formula
 does not select a field or a character exponent.
 
+## Odd SO in characteristic two
+
+At every $q=2^f$, the action of $\mathrm{SO}_{2n+1}(q)$ on the quotient
+by the polar radical gives an isomorphism with $\mathrm{Sp}_{2n}(q)$.
+Use `oddOrthogonalPolarClass` to mark a supplied rational class and
+pass its `parameter` to `orthogonalCharacterExpression` with a
+`OddOrthogonalPolarCharacter`. The construction keeps q symbolic.
+
+```ts
+import {
+  rootdatum,
+  symbolicConstant,
+  symbolicElement,
+  oddOrthogonalPolarClass,
+  orthogonalCharacterExpression,
+} from 'tschevie';
+import type { OddOrthogonalPolarCharacter } from 'tschevie';
+
+const G = rootdatum('so', 5);
+const info = oddOrthogonalPolarClass(G, {
+  kind: 'symplectic',
+  stratum: 'semisimple-cycles',
+  cycles: [
+    {
+      length: 1,
+      sign: -1,
+      multiplicity: 1,
+      element: symbolicElement('a', { fieldDegree: 2, norm: symbolicConstant(1) }),
+    },
+  ],
+  selfDualBlocks: [
+    {
+      rank: 1,
+      element: symbolicConstant(1),
+      unipotentClass: { label: '2', characteristic: 2 },
+    },
+  ],
+});
+const character: OddOrthogonalPolarCharacter = {
+  characteristic: 2,
+  residual: { rank: 1, characterIndex: 1 },
+  factors: [{ degree: 1, sign: -1, partition: [1], character: 'eta' }],
+};
+const f = orthogonalCharacterExpression(G, character, info.parameter);
+console.log(info.oneEigenspace.partition.join(','));
+console.log(f.degree.toString());
+console.log(f.terms.map((t) => t.coefficient.toString()).join(', '));
+console.log(f.characterCoordinates[0].modulus.toString());
+```
+
+```text
+2,1
+q^3 - q^2 + q - 1
+-1, -1, -1
+q + 1
+```
+
+The three arguments are $\eta(1),\eta(a),\eta(a^{-1})$.
+The exact value is $-1-\eta(a)-\eta(a^{-1})$ under the separate class
+and character conditions. The class's natural 1-eigenspace has partition
+(2,1). Its quotient has partition (2), with rational Sp label `2`.
+The other two eigenvalues are $a,a^{-1}$.
+
+**Class and character translation.** Supply the complete quotient parameter
+used by the [symplectic evaluator](unipotent-mixed-values.md#even-characteristic-ordinary-characters).
+Its multiplier must be one. Every nonfixed reciprocal Frobenius orbit
+keeps its element, field and norm constraints and its GL/unitary Jordan
+partition. The only self-dual eigenvalue is 1. On that space keep the
+exact characteristic-two Sp label, geometric support and component
+representative. This is the same label convention already used by
+`unipotentClasses(rootdatum('so',2*r+1),2)`. Its stored
+`partition` is the symplectic quotient partition. The adapter exposes
+both that partition and the natural odd partition in `oneEigenspace`.
+With no quotient 1-eigenspace, the natural space is just the radical line.
+
+The character label means pullback of the named ordinary Sp irreducible.
+Keep the residual index in `unipotentCharacters(rootdatum('sp',2*r))`.
+The odd SO catalog has the same symbol and partition ordering.
+The type-A factors keep their partitions, signed degrees and determinant
+characters, with moduli $q^d-1$ or $q^d+1$. No additional constituent,
+spinor sign or multiplier character is selected. The result retains the
+original SO datum and explicit identity coset, while `polarClass.quotientGroup`
+records the canonical Sp datum used for computation.
+
+**Proof of the transport.** The finite isomorphism is standard, for example
+[Nagy–Smaldore, §1.2 and Appendix A](https://alco.centre-mersenne.org/articles/10.5802/alco.470/).
+Here is its explicit construction and the Jordan-data consequence.
+Choose a nonsingular quadratic form on V of dimension $2n+1$ over
+$\mathbb F_q$. Its polar form has a one-dimensional radical R on which
+the quadratic form is nonzero. Scale a generator r so $Q(r)=1$.
+Every isometry fixes r since its scalar on R has square one. On
+$W=V/R$ it induces a symplectic isometry.
+
+Choose a linear complement and write $Q(cr+w)=c^2+Q_0(w)$.
+For any symplectic isometry A of W, the function
+$Q_0(Aw)+Q_0(w)$ has zero polar form. There is a unique linear
+functional $f_A$ with
+
+$$
+ f_A(w)^2=Q_0(Aw)+Q_0(w).
+$$
+
+Indeed squaring is bijective on the finite field, and taking square
+roots of this identity proves additivity and scalar linearity.
+The unique isometric lift of A is
+
+$$
+ \widehat A(cr+w)=(c+f_A(w))r+Aw .
+$$
+
+It has determinant $\det A=1$. Uniqueness proves that the lift
+preserves products and inverts the quotient map on rational points.
+It therefore identifies conjugacy classes, centralizer groups and
+individual irreducible representations by pullback.
+
+For the natural Jordan data put $N=A-I$. If $w\in\ker N$, then
+$f_A(w)=0$. Therefore $f_A=\ell\circ N$ for some linear functional
+$\ell$ on W, obtained first on $\operatorname{im}N$ and extended
+linearly. Relative to the complement $w\mapsto\ell(w)r+w$, the lift
+acts as $1\oplus A$. Consequently its natural Jordan form adds
+exactly one size-one block at eigenvalue 1, and preserves all
+nonfixed blocks. This choice of complement may depend on A.
+It imposes no condition on q.
+
+Take a standard torus with coordinates $x_i,x_i^{-1}$ on W.
+Its lift is diagonal with the additional fixed radical line.
+The torus eigenvalues and their Frobenius transports are unchanged.
+Thus the determinant characters use the original x coordinates.
+For every ordinary Sp row $\chi$ and supplied quotient class g,
+the transported row has value $\chi(g)$, including each nonuniform
+contribution and its rational component mark. This proves equality
+of the symbolic terms and degrees under all the conditions of the
+symplectic evaluator, for every power of two. The argument requires
+no large-field comparison or new character-sheaf phase.
+
+The tests verify the construction on all 720 matrices of Sp₄(2), on
+every vector and on multiplication by all symplectic transvections.
+They check the extra size-one block through all kernels of powers
+of $A-I$. Symbolic tests retain every formal determinant argument.
+The independent GAP3 fixture covers all eleven SO₅(2) classes and
+irreducibles. A higher-rank fixture identifies 18 SO₇(2) ordinary rows
+on five unipotent classes and then checks their six mixed values.
+The distinct labels `4(11)` and `4(2)` retain different values
+despite the same natural partition (4,1).
+
+### First gap for even SO in characteristic two
+
+The polar form on an even-dimensional nonsingular quadratic space
+is nondegenerate, so there is no radical quotient giving this
+isomorphism. The existing unipotent providers already supply
+characteristic-two D labels, Springer data and split Green factors.
+For example the split SO₈ provider distinguishes `2222`,
+`(2222)+` and `(2222)-` on the same natural partition (2,2,2,2).
+The nonsplit provider keeps only `2222` of those three.
+These are exact class-provider data, with the paired-block invariant
+and Frobenius action already recorded.
+
+For split SO₈ the field-aware class API gives fourteen rational
+unipotent columns at q=2 and both ICC blocks are available.
+For nonsplit SO₈⁻ the geometric and Frobenius-stable data are present,
+and the provider can construct ten-column Green/value objects.
+The first field-aware call,
+`unipotentClasses(rootdatum('so-',8),2).rationalClassesAt(2)`,
+throws `Field-dependent class metadata is unavailable for this family`.
+Its ICC provider also retains the guard
+`Order-two type D ICC is verified in odd characteristic`.
+Construction of those Green/value objects supplies no new validation
+of their coefficients in this round.
+
+The mixed interface in both Witt forms is a further gap.
+The current `evenOrthogonalClassTypes` requires odd characteristic,
+and fixed-space matching uses its odd-characteristic labels and
+component rule. A first distinguishing requirement is that identity
+semisimple part in split SO₈ must admit all three labels above and
+keep the two oriented classes separate. Their partitions alone
+cannot select them.
+
+There is just one possible self-dual eigenvalue, 1. Its space is
+even-dimensional. The semisimple centralizer in the connected
+vector SO is the product of its connected SO factor and the
+nonfixed GL/unitary factors. To see connectedness, the latter
+preserve a maximal singular half after scalar extension and have
+zero Dickson invariant. Intersecting the full fixed-space
+isometry group with the ambient connected SO therefore keeps its
+identity component. There is no second fixed-sign space to
+compensate a component change. A translation must retain the
+connected SO orientations and the rational Frobenius action.
+The [bad-characteristic representatives and splitting theorem of
+Gonshaw–Liebeck–O'Brien, §3, Theorem 3.1 and Proposition 3.2](https://www.math.auckland.ac.nz/~obrien/research/unipotent.pdf)
+give reusable full-isometry and connected-group class information.
+This translation is needed before the mixed evaluator can use
+the characteristic-two D labels.
+
 ## Character and class parameters
+
+This section describes the odd-characteristic labels.
 
 A factor `{ degree: d, sign, partition: lambda, character: name }`
 selects the unipotent partition lambda in GL_m(q^d) for sign +1
@@ -1481,5 +1678,6 @@ defect-four term in both Witt forms of the negative element space.
 
 These formulas apply to the vector groups in odd characteristic.
 The supplied element may have both fixed signs, mixed unipotent
-parts and disconnected centralizer. Characteristic-two SO requires
-a separate class provider.
+parts and disconnected centralizer. The [polar-quotient route](#odd-so-in-characteristic-two)
+covers odd SO in characteristic two. Even SO needs the separate
+mixed-class translation described there.

@@ -293,8 +293,17 @@ difference, both relative forks in SO₈ and nonsplit SO₁₀ local-system
 transport. In [odd SO](orthogonal-character-values.md#choosing-both-dual-eigenspaces-in-odd-so)
 two independent symplectic labels determine one row. Tests check
 the mixed SO₇ rational signs, free SO₉ determinant arguments and
-the two orders of a defect-four contribution on SO₁₇. The SO class
-providers require odd characteristic.
+the two orders of a defect-four contribution on SO₁₇.
+
+At [even q](orthogonal-character-values.md#odd-so-in-characteristic-two),
+odd SO transports every supplied class and ordinary row in the supported
+Sp domain through the polar quotient. The public marks retain rational
+Sp labels and expose the extra radical line in the natural Jordan partition.
+Exact ordinary-table checks cover all SO₅(2) rows and classes and
+a mixed section of SO₇(2). Even SO already has characteristic-two
+unipotent metadata. Nonsplit even SO still lacks field-aware rational
+metadata. Its mixed catalog also needs the characteristic-two connected
+SO orientations before ordinary evaluation can use these labels.
 
 ## Full Deligne–Lusztig class functions
 

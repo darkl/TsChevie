@@ -56,6 +56,8 @@ Exact [ordinary orthogonal character values](docs/orthogonal-character-values.md
 retain rational class labels and formal determinant characters. Select
 [both dual eigenspaces in odd SO](docs/orthogonal-character-values.md#choosing-both-dual-eigenspaces-in-odd-so)
 or [individual constituents in even SO](docs/orthogonal-character-values.md#choosing-an-individual-even-so-constituent).
+The [characteristic-two odd SO route](docs/orthogonal-character-values.md#odd-so-in-characteristic-two)
+uses the symplectic polar quotient.
 
 Actual [irreducible values on symplectic Jordan classes](docs/unipotent-mixed-values.md)
 include every Sp series in characteristic two. For odd fields, the guide covers

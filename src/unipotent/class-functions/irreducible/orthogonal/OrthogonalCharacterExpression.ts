@@ -298,6 +298,12 @@ export function orthogonalCharacterExpression(
   parameter: OddOrthogonalPolarParameter,
   maximumTerms?: number,
 ): OddOrthogonalPolarExpression;
+/**
+ * Evaluate an odd-characteristic SO irreducible in the caller's vector lattice.
+ * Fixed dual spaces use the classical unipotent indices and all localized
+ * Fourier terms. The class retains its Witt, component and orientation labels.
+ * @throws RangeError for invalid vector data, character labels or a term-budget overflow.
+ */
 export function orthogonalCharacterExpression(
   input: RootDatum | RootDatumCoset,
   character: OrthogonalJordanCharacter,

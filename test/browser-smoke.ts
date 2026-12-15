@@ -1,3 +1,4 @@
+import { checkOrthogonalPolarCharacters } from './browser/OrthogonalPolarCharacters.ts';
 import { checkEvenSymplecticCharacters } from './browser/EvenSymplecticCharacters.ts';
 import { checkPGSpCharacterWorkflow } from './browser/ProjectiveSymplecticCharacters.ts';
 import {
@@ -437,5 +438,6 @@ export function runBrowserSmoke(): BrowserSmokeResult {
   checks.push(...checkProjectiveCharacterWorkflow());
   checks.push(...checkPGSpCharacterWorkflow());
   checks.push(...checkEvenSymplecticCharacters());
+  checks.push(...checkOrthogonalPolarCharacters());
   return { checks };
 }

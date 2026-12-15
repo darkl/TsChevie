@@ -35,7 +35,9 @@ export interface UnipotentClass {
   /**
    * Jordan partition in the provider's canonical classical frame; empty for
    * tori and named exceptional classes. Embedded D4 triality can place the
-   * actual natural vector weight on another outer node.
+   * actual natural vector weight on another outer node. In characteristic-two
+   * odd SO this is the symplectic polar-quotient partition; the natural
+   * odd-dimensional partition adds one part of size one.
    */
   readonly partition: readonly number[];
   /**
