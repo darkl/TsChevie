@@ -40,7 +40,8 @@ q^2 + 1 q - 1
   or the [split D₄ cuspidal core](#inverting-the-elliptic-cuspidal-coefficients).
   This also holds for every fixed primary of dimension at most six.
   For a [cyclic block and a fixed plane](#a-cyclic-block-and-a-fixed-plane)
-  all twisted torus traces are available in both plane types.
+  or a [cyclic block and two symmetries](#a-cyclic-block-and-two-symmetries)
+  all twisted torus traces are available with their rational marks.
   The nonfixed element primaries can have any Jordan partitions.
 - At even q on **every** supplied outer class the trivial and Steinberg
   extensions, both nonconstant singular-line rows, the split and
@@ -674,9 +675,9 @@ $$
 $$
 
 The first two values are 1 and the disconnected Steinberg trace.
-At a symmetry or a cyclic primary all individual Green traces
-are already available. Otherwise, for each formal determinant
-argument separately collect the coefficients of the unknown
+For the complete columns listed [above](#domain-and-ordering)
+the matcher uses each Green trace directly. Otherwise, for each
+formal determinant argument separately collect the coefficients of the unknown
 $Q_w(u)$, multiplying by the other primary Green factors and the
 ambient Weyl weights. Row reduction over the rationals on the
 five vectors, with polynomial right hand sides, tests the requested
@@ -1085,6 +1086,320 @@ $(3,1)$ and $(1^4)$ on an anisotropic plane give $1-q,2q,0$
 respectively by averaging $1+q-2q\,\mathrm{fix}$ against the
 trivial, negative standard and sign characters of $S_4$.
 
+## A cyclic block and two symmetries
+
+Here is a further deduction for **all** signed types, including purely
+negative types. Work in characteristic two and put $r=k+1$, $k\ge2$.
+On the $2r+2$ dimensional primary take
+
+$$
+ u=C_{2k}\perp S,\qquad S=C_2\perp C_2,\qquad
+ \tau=\text{Witt sign of }S.
+$$
+
+Use the actual two cyclic summands. A paired summand $W(2)$ has
+the same two Jordan lengths and a different quadratic restriction.
+The long cyclic summand can have either Witt sign. Write $a,b,c,d$
+for the multiplicities of $+1,-1,+2,-2$ in w, and $s=a+b$. Then
+
+$$
+ \begin{aligned}
+ F(w)&=1+q(a-b)+q^2\left(\frac{(a-b)^2-s}{2}+c-d\right),\\
+ G(w)&=q^2\left(\binom{s}{2}-s+c+d\right),\\
+ Q_w(u)&=F(w)+\tau G(w).
+ \end{aligned}
+$$
+
+For $r=3$ the marked term vanishes identically. For $r=4$, already
+$(-3,-1)$ gives $1-q-\tau q^2$. The two marks here are intrinsic
+by the line quotients below. The proof first determines two kinds of
+positive cycles. Two inequalities and congruences then determine
+the **entire** remaining column, without any polynomiality assumption.
+
+### Line and plane descent
+
+Use $T=u-1$, the long chain $Tv_i=v_{i-1}$ as in the
+[positive-cycle calculation](#descent-by-a-positive-cycle), with
+$Q(v_k)=1$. Write $Th_i=p_i$ on the short chains, normalized so
+$Q(p_i)=B(p_i,h_i)=1$. Put $z=p_1+p_2$, $y=h_1+h_2$. On $S$ the
+fixed singular lines consist of just $\langle z\rangle$, and
+$z^\perp/\langle z\rangle$ is a fixed plane of sign $\tau$ with
+basis given by $p_1,y$. Write $P_\tau$ for the already proved
+[cyclic-plus-plane column](#a-cyclic-block-and-a-fixed-plane)
+$1+\tau q(2p_\tau-1)$, evaluated on the remaining cycles.
+
+For a positive singleton the singular fixed lines are
+$\langle v_1\rangle$ and $\langle z+\lambda v_1\rangle$.
+The first shortens the long chain by two, preserving its sign.
+Each other quotient contains the nondegenerate fixed plane given by
+$p_1,y+\lambda v_2$. Its complement is cyclic of length $2k$.
+Indeed correct $v_{2k}$ by a vector in S to pair to zero with the
+line. Its last nonzero image under T is still $v_1$ modulo that line.
+The plane sign is the absolute additive character
+$(-1)^{\mathrm{Tr}_{q/2}(Q(y)+\lambda^2 Q(v_2))}$ by the binary
+quadratic form criterion. Thus all q signs equal $\tau$ for $k\ge3$.
+For $k=2$ they occur equally often.
+
+For $k=2$ the shortened primary consists of three symmetries. Its
+five averages are $1,0,1+q,1-q,q(q+1)$ in the
+[order above](#five-green-averages-and-their-transport). Their
+unique solution on folded rank two is F. Consequently on removing
+$+1$ at $r=3$ we get $F(w')+q(1+q(a'-b'))=F(+1,w')$, where primes
+refer to the remaining cycles. To finish this base case write
+$\mathbb E$ for the signed Weyl average as before. The trivial,
+Steinberg and negative singleton moments are
+$\mathbb E Q=1$, $\mathbb E eQ=0$, $\mathbb E bQ=(1-q)/2$.
+Also $\mathbb E tQ=\mathbb E tbQ=0$, writing $t=t_w$.
+Indeed the cyclic and the two cyclic-plus-plane class indicators
+attain equality in Bessel, so these disjoint columns are orthogonal
+with weight t. On $(-3),(-2,-1),(-1,-1,-1),(+2,-1),(+3)$ the
+matrix with rows $1,e,b,t,tb$, before dividing columns by $z_w$,
+has determinant $-24q^2(q+1)$. Substitution of F gives the five
+stated moments, proving the assertion. From now on let $k\ge3$
+and induct on r. At $+1$ the answer is the shortened column plus
+$qP_\tau$, just the difference prescribed by the displayed formula.
+
+For $+2$ the GL weights are $1-q$ on a fixed plane and 1 on
+a cyclic plane. The fixed singular plane $\langle v_1,z\rangle$
+contributes $(1-q)P_\tau$. A cyclic plane has a generator X with
+$TX=\alpha v_1+jz$ since it lies in $\ker T^2$ and $TX$ is singular.
+
+- For $j=0$ normalize $\alpha=1$. Modulo the bottom line,
+  $X=v_2+Cz$ with $C\in\mathbb F_q$. Reduce by $v_1$ first.
+  The choice $C=0$ shortens the chain by four. For $C\ne0$
+  use the preceding line calculation in the shortened space.
+  At $k\ge4$ these terms cancel the fixed-plane term. At $k=3$
+  the shortened chain has length four, so together with the
+  fixed-plane term they contribute
+  $q(1+q(a'-b')-P_\tau)$, in addition to F on three symmetries.
+- For $j\ne0$ normalize $j=1$. Then
+  $X=y+\alpha v_2+C p_1+D p_2+\lambda v_1$ with
+  $(C+D)^2+C+D=Q(y)$. There are $1+\tau$ choices of $C+D$.
+  For each of the q choices of $\alpha$, quotienting generators
+  by multiples of $TX$ leaves q choices per solution. In the first
+  reduction by $TX$, the image of X has a nonzero singular
+  component in the fixed plane, plus a multiple of $v_1$.
+  The second reduction leaves a cyclic quotient, by the same
+  top-vector correction. Thus the contribution is $q^2(1+\tau)$.
+
+For $k\ge4$ removing $+2$ therefore subtracts $q^2(1+\tau)$,
+as required. At $k=3$ the extra term is $\tau G(w')$, since
+$\binom{s'}2+c'+d'=1$ in rank two. This proves the induction
+step whenever $a+c>0$.
+
+### A full-cycle check
+
+Independently, a positive r-cycle gives 1. Let L be a stable
+singular r-space and $j=\dim(L\cap S)$. Its chain projection is
+the bottom $r-j$ layers. For $j=2$ the intersection contains z
+and is a maximal singular plane, with $1+\tau$ choices. It is its
+own perpendicular in S, so the other part is exactly the bottom
+$k-1$ layers. For $j=1$ the intersection is the line of z, and
+modulo it the graph into the fixed plane sends the top of the
+bottom k layers to a vector of norm one, with $q-\tau$ choices.
+Both cases have two GL blocks, hence weight $1-q$ by the same
+hook calculation as above. For $j=0$ a graph sends $v_{k+1}$
+to $X=A h_1+B' h_2+C p_1+D p_2$. We need $A+B'=1$ from
+$Q(TX)=1$, and $Q(X)=Q(v_{k+1})$. The cross pairing is then
+automatic since $B(X,TX)=Q(TX)$, and the lower layers impose
+no further equations. Given A and $C+D$, the second equation
+is linear in C with coefficient one. These $q^2$ graphs have
+one GL block. The residual plane always contributes one, giving
+$q^2+(1+\tau+q-\tau)(1-q)=1$.
+
+### Two centralizer estimates
+
+We give the independent determination on $a=c=0$. For each fixed
+ambient sign take both short signs, changing the long sign as needed.
+These two classes are disjoint for $k\ge3$. Of the line quotients
+above, precisely q have type $[2k,1,1]$, all with marked plane
+sign $\tau$, whereas the shortened type is $[2k-2,2,2]$.
+
+The short action has connected-group centralizer of order $q^2$.
+Indeed $\mathrm{SO}_4^+(q)$ and $\mathrm{SO}_4^-(q)$ in even
+characteristic have the tensor descriptions
+$\mathrm{SL}_2(q)^2$ and $\mathrm{SL}_2(q^2)$ (conjugate tensor
+factors) used in the rank-two check above. This follows also from
+the two simply connected factors of $D_2$ since the central kernel
+has only the identity geometric point. A single active tensor factor
+would have totally singular fixed space. Here the fixed space
+contains $p_1$, so both factors are regular, with one rational class
+in the indicated group. Their centralizer orders follow from the
+upper unitriangular groups. Each short symmetry centralizes the
+action and is outer. Any stable cyclic summand of length $2k$
+projects isomorphically to the long chain by height, hence is a
+graph determined by one top image in S. Counting possible graphs
+and the stabilizer of the given decomposition gives
+
+$$
+ |C_H(u)|\le q^4(2q^{k-1})(2q^2)/2=2q^{r+4}.
+$$
+
+The final division uses the outer element u itself. Denote the
+two true columns by $Q_\tau$. Bessel thus bounds
+$\mathbb E[tQ_\tau^2]$ by $2q^{r+4}$. Applying it to half the
+difference of the two **scaled class indicators** also gives
+
+$$
+ \mathbb E\left[t\left((Q_+-Q_-)/2\right)^2\right]\le q^{r+4}.
+$$
+
+Here integrality of the torus values follows as in the cyclic lemma,
+since odd powers preserve the individual cyclic classes.
+
+For transparency the needed polynomial moments for $r\ge4$ are
+
+$$
+ \begin{array}{c|cc}
+ &F&G\\ \hline
+ \mathbb E[\cdot]&1&0\\
+ \mathbb E[b\,\cdot]&(1-q)/2&0\\
+ \mathbb E[t\,\cdot],\ \mathbb E[tb\,\cdot]&0&0
+ \end{array}
+ \qquad
+ \mathbb E[t F^2]=\mathbb E[t G^2]=q^{r+4},\quad
+ \mathbb E[tFG]=0 .
+$$
+
+One way to verify the table is to expand in falling factorials.
+For weighted degree at most r (weights $1,1,2,2$) the functional
+$\mathbb E[t\,\cdot]/q^r$ on such products replaces each
+$(x)_j$ by $\lambda_x^j$, with
+
+$$
+ (\lambda_a,\lambda_b,\lambda_c,\lambda_d)=
+ ((1-q^{-1})/2,(1+q^{-1})/2,(1-q^{-2})/4,(1+q^{-2})/4).
+$$
+
+This follows by deleting marked cycles. The ordinary average uses
+the same tuple at $q^{-1}=0$. In detail, put
+$X_x=x-\lambda_x$ and $Y_x=(x)_2-2\lambda_x x+\lambda_x^2$.
+Use X for all four counts and Y only for the singletons. For the
+weighted functional they have zero mean, zero mutual pairing and
+squared norms
+$\mathbb E[tX_x^2]/q^r=\lambda_x$ and
+$\mathbb E[tY_x^2]/q^r=2\lambda_x^2$.
+In these coordinates $F/q^2$ and $G/q^2$ equal
+$(Y_a+Y_b)/2+X_c$ plus respectively
+$-X_aX_b-X_d$ and $X_aX_b+X_d$. The two pieces are orthogonal
+with squared norms $1/2$ each. This gives the weighted identities,
+including orthogonality to b.
+
+Write $D_\tau=Q_\tau-F-\tau G$. For either error D the line moments
+and the saturated columns above give
+
+$$
+ \mathbb E D=\mathbb E bD=\mathbb E tD=\mathbb E tbD=0.
+$$
+
+On its support $a=c=0$ put $L=\binom b2+d$. There
+
+$$
+ A=t/q^r=1+b/q+L/q^2+O_r(q^{-3}),\qquad
+ F=1-qb+q^2(b^2-b-L),\quad G=q^2(L-b).
+$$
+
+With the ordinary mean-square norm, subtracting the first two
+terms of A in $\mathbb E AD=0$ and the constant in
+$\mathbb E bAD=0$ gives
+$|\mathbb E LD|+|\mathbb E b^2D|=O_r(\|D\|/q)$.
+Thus $|\mathbb E[A(F+\tau G)D]|=O_r(q\|D\|)$.
+Bessel and the exact norm of the proposed column imply
+$\mathbb E AD^2\le -2\mathbb E[A(F+\tau G)D]$. Since $A\ge1/2$
+for large q, each error is $O_r(q)$, pointwise as well.
+
+### Congruences and the elliptic terms
+
+First $Q_\tau(w)\equiv1\bmod q$. In the rational line parabolic
+write the element as a Levi part l fixing a hyperbolic pair, times
+a radical translation. The radical is the additive group of the
+middle space (the quadratic entry in the usual matrix is determined
+by the translation). In a virtual representation only l-fixed
+additive characters contribute to the trace. The line scalars
+commute with l and act transitively on the nonzero characters of
+each rational dual line, so the trace on the corresponding weight
+spaces is constant. The sum on such a line changes from $q-1$
+to either $q-1$ or $-1$ on inserting the translation. Thus the
+change is in q times the algebraic integers. Successively removing
+translations along stable singular lines reduces the element to
+a symmetry with fixed planes. Indeed one first shortens the long
+chain to a symmetry and then reduces S by z. All steps can be
+performed in the original group, extending by the identity on
+previous hyperbolic pairs. At the symmetry the signed order formula
+is 1 modulo q. This proves the integer congruence, hence $q\mid D$.
+
+Now take $\tau=-1$ and let $u_0$ act trivially on S, retaining the
+same long block. Write $J=Q_w(u_0)$. Its centralizer in H has
+order $O_r(q^{r+8})$ by the same graph bound with
+$|\mathrm O_4^-(q)|=O(q^6)$. Thus $J=O_r(q^4)$ by Bessel.
+Average the virtual trace of $u_0$ over the upper unitriangular
+group in $\mathrm{SL}_2(q^2)$. All its nonidentity elements give
+$Q_-$ by the tensor calculation, so $J\equiv Q_-\pmod{q^2}$.
+We next average over its two odd order tori. We only need
+$a=c=0$. The following table lists the nonidentity elements,
+with x an eigenvalue on the natural two-space over the extension.
+
+| Order of torus | Condition on x |   Number | Trace at the product with $u_0$ |
+| -------------- | -------------- | -------: | ------------------------------: |
+| $q^2+1$        | all            |    $q^2$ |                            $4d$ |
+| $q^2-1$        | $x^{q-1}=1$    |    $q-2$ |                             $0$ |
+| $q^2-1$        | $x^{q+1}=1$    |      $q$ |                       $2b(1-q)$ |
+| $q^2-1$        | remaining      | $q^2-2q$ |                             $0$ |
+
+Indeed in S the two reciprocal pairs have representatives
+$x^{q+1},x^{q-1}$. For the first torus both exponents are coprime
+to the order of x, and double Frobenius inverts the eigenvalues.
+This gives one negative double with four phases. For the second
+torus the split pair cannot match when nontrivial, since $a=0$.
+When it is trivial the negative singleton has two phases and
+leaves a split identity plane, with value $P_+=1-q$. These are
+the mixed torus weights of DM, Proposition 2.5(ii). In particular
+the averages are rational algebraic integers. Consequently
+
+$$
+ J\equiv4d\bmod(q^2+1),\qquad
+ J\equiv-2qb(1-q)\bmod(q^2-1).
+$$
+
+The moduli are coprime. A simultaneous representative is
+$P=b(1-q)(1+q^2)+2d(1-q^2)$.
+Thus $J=P+N(q^4-1)$ for a **bounded integer** N at fixed rank.
+Reduction modulo $q^2$ gives $D_-\equiv b+2d-1-N$.
+Since $q\mid D_-$, this bounded right hand side vanishes for
+large q. Then $q^2\mid D_-$ and the linear bound forces $D_-=0$.
+
+Finally suppose there are arbitrarily large fields with $D_+\ne0$.
+Along a subsequence $D_+=qB$ for a fixed nonzero integer vector B
+by the bound and divisibility. The equations
+$\mathbb E AB=\mathbb E bAB=0$ now hold coefficientwise in
+$q^{-1}$. In particular the constant and linear coefficients of
+$\mathbb E[A(L-b)B]$ vanish, by taking the coefficients through
+degree two of both equations on this support. Hence
+$\mathbb E[AGB]=O_r(1)$. But the half-difference inequality with
+$G+qB/2$ gives
+$q^2\mathbb E[AB^2]/4\le -q\mathbb E[AGB]$, impossible.
+This proves the formula for every sufficiently large even q at fixed r.
+
+### Small fields and repeated cycles
+
+The [extension and inversion argument](#passing-to-every-even-field)
+applies with a slight change to the separating set. The line and
+plane descents already cover every w having $+1$ or $+2$ by
+induction. For the remaining positive lengths $j\ge3$ use a
+primitive character of order $q^j-1$. Its Frobenius orbit has
+length j, disjoint from its inverse since $q^j-1>q^{j-1}+1$.
+Use the negative characters of orders $q^j+1$ as before. These
+orders are distinct across different signed lengths in this range,
+including at $q=2$. Use one GL or unitary factor per signed
+length with its multiplicity, varying the partitions independently.
+The residual plane has the complementary Witt type. The connected
+congruence and the positive symmetry value therefore transport
+each actual extension trace. The marks of both short planes persist
+under odd-degree extension. All the upstairs Green entries are
+now known, so the same invertible tensor of ordinary type-A tables
+recovers each entry downstairs, including repeated lengths.
+This completes the induction in both Witt forms.
+
 ## Inverting the elliptic cuspidal coefficients
 
 This is a separate argument on the **character** side. Let f be
@@ -1146,9 +1461,12 @@ to the torus span. The evaluator requires a signed coefficient
 determination and a norm certificate or a separate complementary
 trace. It does not infer them from the connected restriction.
 
-On the element side general fixed summands still require further input.
-For example on $C_4\perp C_2\perp C_2$ a positive three-cycle
-indicator is outside the five-average span. Ordered by determinant
-$+1,-1$, the pairs $(+3),(-3)$ and $(-2,-1),(+2,-1)$ have equal
-differences for every combination of those weights after clearing
-$1/z_w$, unlike the indicator. The evaluator keeps these guards.
+On the element side, the new column needs two short **cyclic**
+summands. For example $Q_{(+3)}$ on $C_4\perp W(2)$ is still
+outside the five-average calculation, whereas on $C_4\perp C_2\perp C_2$
+it is 1. In the former case the short fixed plane is totally
+singular and the short centralizer is different. Neither the
+line count nor the two-torus argument for the short symmetries
+transfers unchanged. The evaluator retains the guard there.
+Knowing a Green column also supplies no new cuspidal extension
+coefficients without a separate character-side argument.
