@@ -5,6 +5,7 @@ irreducibles on supplied rational Jordan classes, with q and the
 determinant characters left formal. At even q, [odd SO uses its polar quotient](#odd-so-in-characteristic-two)
 to evaluate arbitrary supplied classes and irreducibles in the symplectic domain.
 [Even SO has its own characteristic-two class translation and verified ordinary routes](#even-so-in-characteristic-two).
+[Orthogonal variants with a direct SO reduction](#orthogonal-variants-with-a-direct-so-reduction) retain these individual labels and add the certified scalar factors.
 The odd-characteristic domain consists of the vector forms SO(2n+1), SO(2n)
 and SO⁻(2n). It includes
 all unipotent rows, nonfixed dual primaries and [spinor-norm twists](#spinor-norm-twists).
@@ -101,6 +102,173 @@ The four formal arguments are eta(x³), eta(x), eta(x⁻¹), eta(x⁻³).
 The coefficients of the middle two are q+1. Each term exposes its
 `coefficient` and typed `theta.argument`. Constructing the formula
 does not select a field or a character exponent.
+
+## Orthogonal variants with a direct SO reduction
+
+`orthogonalVariantCharacterExpression` transports the supplied SO label
+and class through a certified finite-group isomorphism. The output keeps
+the original datum in `group` and `coset`, the delegated SO formula in
+`source`, and the root identification in `transport`.
+
+| Input form                                      | Field  | Supplied data                                                                          |
+| ----------------------------------------------- | ------ | -------------------------------------------------------------------------------------- |
+| Odd O                                           | Odd q  | An SO row, its value ±1 on −I, an SO class and the scalar ±1                           |
+| Odd GO                                          | Odd q  | An SO row, an independent character σ of the scalar group, and g=ch with h in SO       |
+| Spin and adjoint B/D, compatible half-spin D    | Even q | Individual SO character and rational class labels in the certified pinned root frame   |
+| Connected central extensions of these B/D forms | Even q | The same SO labels and one scalar character for each split connected central direction |
+
+O and GO are supplied as `{ kind: 'o' | 'go', specialOrthogonal: S }`.
+Their scalar parameter is the actual scalar c, including its sign.
+The connected routes take the original `RootDatum` or `RootDatumCoset`.
+They support split and compatible order-two Frobenius actions. A compatible
+D₄ half-spin involution may require another fork, displayed in
+`transport.rootOrder`. The SO indices and rational marks are interpreted
+in that fork, including connected orientations. They are not automatically
+the numerical indices in a separate native half-spin character catalog.
+
+For connected centers, `transport.centralCocharacters` is the primitive
+basis of the original connected center. The scalar list uses that basis.
+It has one entry for CSO or standard GSpin and two for even CHEVIE gpin.
+The scalar character coordinates follow the SO determinant coordinates,
+each with modulus q−1. This also specifies a trivial scalar character
+by choosing exponent zero at specialization.
+
+For example, extend the cuspidal SO₅ row with value −1 on the O₅
+central element −I.
+
+```ts
+import {
+  rootdatum,
+  q,
+  RationalLaurentPolynomial,
+  symbolicConstant,
+  unipotentCharacters,
+  oddOrthogonalClassTypes,
+  orthogonalVariantCharacterExpression,
+} from 'tschevie';
+
+const S = rootdatum('so', 5);
+const row = unipotentCharacters(S).characters.findIndex((c) => c.name === 'B2');
+const mark = oddOrthogonalClassTypes(S, { scope: 'all' }).classInfo({
+  primary: [],
+  plusOne: { rank: 0 },
+  minusOne: { rank: 2, form: 'split', unipotentLabel: '2,2(11)' },
+}).parameter;
+const f = orthogonalVariantCharacterExpression(
+  { kind: 'o', specialOrthogonal: S },
+  { orthogonal: { factors: [], residual: { rank: 2, characterIndex: row } }, centralSign: -1 },
+  { orthogonal: mark, scalars: [symbolicConstant(-1)] },
+);
+console.log(new RationalLaurentPolynomial(q.sub(1), 2).equals(f.terms[0].coefficient));
+console.log(f.specialize({ fieldSize: 7, eigenvalues: {} }).value.toString());
+```
+
+```text
+true
+-3
+```
+
+The coefficient is (q−1)/2 and its separate scalar phase is −1. On
+the other rational mark `2,2(2)` the coefficient is −(q+1)/2.
+Both labels survive the transport. For GO replace the central sign
+with `scalarCharacters: ['sigma']` and supply a base-field symbolic
+scalar. Each formal theta argument then has that scalar as its last
+coordinate. The SO spinor twist remains a separate prescribed power.
+
+### Why these transports preserve individual values
+
+The following are elementary deductions from the group decompositions,
+rather than new local character formulas. The reductive structure input
+is the almost-direct product of the connected center and the derived
+group, and the description of the simply connected center by P/Q.
+See Milne, [Algebraic Groups, version 2.00](https://www.jmilne.org/math/CourseNotes/iAG200.pdf),
+Theorem 22.125, Remark 22.128 and §27.35.
+
+**Odd-dimensional scalar decomposition.** Let d=2n+1, let q be odd, and
+let Q be a nondegenerate quadratic form. For g in O(Q), put
+c=det(g) and h=c⁻¹g. Then c²=1, det(h)=c⁻ᵈdet(g)=1 and h preserves Q.
+This decomposition is unique since the only scalar in SO(Q) satisfies
+c²=cᵈ=1 and hence c=1. Thus O(Q)=SO(Q)×{±I}.
+
+For g in GO(Q) with multiplier μ, determinants give det(g)²=μᵈ.
+Set c=det(g)μ⁻ⁿ. Then c²=μ, and h=c⁻¹g preserves Q and has
+det(h)=det(g)/(cμⁿ)=1. Both c and h are defined over the base field.
+Uniqueness follows by the same scalar-intersection argument. Consequently
+
+$$
+\operatorname{GO}_{2n+1}(q)\simeq
+\mathbb F_q^\times\times\operatorname{SO}_{2n+1}(q),
+\qquad
+(\sigma\otimes\chi)(ch)=\sigma(c)\chi(h).
+$$
+
+The irreducibles of a direct product are the exterior tensor products.
+Scalar conjugation is trivial, so the SO rational class label does not
+fuse. This proves the O and GO rules for every irreducible and supplied
+class accepted by the SO source, at every odd q. It also shows why σ
+is a character of c, rather than a character of μ=c².
+
+**Characteristic-two isogenies.** Let H be a connected semisimple form
+of type B or D, with the same pinned Frobenius as a vector SO source.
+At rank two of type D use A₁×A₁, and at rank three use A₃.
+There is a common simply connected cover. Its center has character
+group of order 2 in type B, of order 4 in type D, and of order 4
+in these low-rank boundaries. The kernels of both covering maps
+therefore have 2-power order and are diagonalizable group schemes.
+
+In characteristic two, a finite diagonalizable group of 2-power order
+has only the identity as a geometric point, since x^(2^r)=1 implies
+x=1. Each covering map consequently gives a bijection on geometric
+points. The unique lift of an F-fixed point is F-fixed, because its
+Frobenius image is another lift. Both maps are therefore isomorphisms
+of finite fixed-point groups. This argument includes the full adjoint
+fixed-point group. It gives the same individual irreducibles and the
+same rational conjugacy classes in both directions. Semisimple and
+unipotent parts are preserved by group homomorphisms. No averaging
+over components or connected orientations occurs.
+
+The certificate orders paired simple roots, checks their Cartan
+pairings, and verifies
+
+$$
+F_{\mathrm{SO}}A=AF_H,
+$$
+
+where A is `transport.rootPullback`. Both sides use character rows.
+For nonsplit forms the selected fork interchanges the two D ends.
+Thus the preceding finite-group argument applies with the full
+Frobenius, including after an integral ambient basis change.
+
+**Connected scalar extensions.** Write Z for the connected center of
+a connected reductive B/D form G. Multiplication
+Z×G_sc → G is a surjective central isogeny. Its kernel embeds into the
+center of G_sc, so it again has 2-power order. The same unique-lift
+argument gives G^F ≅ Z^F×G_sc^F in characteristic two. When F fixes the
+displayed primitive central cocharacters, Z^F ≅ (F_q^×)^dim(Z).
+Replacing G_sc^F by the certified SO source proves the independent
+scalar factors and their character phases. It also proves that the
+common connected center is counted once. A nonsplit action on Z
+requires another scalar presentation and is rejected by this adapter.
+The native twisted CHEVIE gpin datum has such a nonsplit center, whereas
+the standard twisted GSpin datum has a split connected center.
+
+### Boundary of this reduction
+
+Odd-characteristic Spin, even adjoint PSO, and half-spin are not enabled
+by the characteristic-two rule. For example, in split rank two,
+PSO₄(q)=PGL₂(q)×PGL₂(q), while the image of SO₄(q) is the subgroup in
+which the two determinant square classes agree. A pair with one
+nonsquare determinant and one square determinant is a class in the
+full adjoint fixed-point group and is absent from that image.
+Transport from SO alone supplies no value there. Covering groups also
+have irreducibles with nontrivial action of their finite center.
+
+Even-dimensional disconnected O/GO, triality Frobenius, and nonsplit
+central tori need further character and class transport. For an
+F-stable SO row extended across an outer component, the two
+extensions can have opposite values on that component. Its SO
+restriction does not select an extension sign. These are separate
+inputs to establish before extending the public variant adapter.
 
 ## Odd SO in characteristic two
 

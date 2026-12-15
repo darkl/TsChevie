@@ -1333,3 +1333,16 @@ nonuniform D series at every even q. The nonsplit fixed-space
 table uses the same source comparison at every rank. The separate
 nonsplit ICC guard remains in force.
 See [coverage, normalization and proof](orthogonal-character-values.md#even-so-in-characteristic-two).
+
+## Ordinary orthogonal variants with SO sources
+
+The [ordinary orthogonal guide](orthogonal-character-values.md#orthogonal-variants-with-a-direct-so-reduction)
+documents `orthogonalVariantCharacterExpression`. Odd O and GO at odd q use
+their scalar-times-SO decomposition, including both central O signs and an
+independent formal GO scalar character. At even q, certified B/D central
+isogenies transport individual SO labels to Spin, adjoint and compatible
+half-spin forms. Connected scalar centers with split Frobenius supply their
+primitive central-cocharacter coordinates exactly once. The total Frobenius,
+original datum and chosen root frame are retained. Full adjoint fixed points
+in odd characteristic, disconnected even O/GO and triality require separate
+transport and are excluded from this reduction.

@@ -510,3 +510,17 @@ export {
   type SymplecticInvolutionSeriesBranch,
   type SymplecticInvolutionSeriesTerm,
 } from './class-functions/irreducible/odd-symplectic/InvolutionSeries.js';
+
+export {
+  OrthogonalVariantCharacterExpression,
+  orthogonalVariantCharacterExpression,
+} from './class-functions/irreducible/orthogonal/OrthogonalVariantExpression.js';
+export type {
+  OddOrthogonalScalarExtension,
+  OrthogonalVariantInput,
+  OrthogonalSourceCharacter,
+  OrthogonalSourceParameter,
+  OrthogonalVariantCharacter,
+  OrthogonalVariantParameter,
+  OrthogonalVariantTransport,
+} from './class-functions/irreducible/orthogonal/OrthogonalVariantTypes.js';

@@ -2,6 +2,11 @@ import {
   rootdatum,
   evenOrthogonalClassTypes,
   orthogonalCharacterExpression,
+  orthogonalVariantCharacterExpression,
+  oddOrthogonalClassTypes,
+  symbolicElement,
+  symbolicConstant,
+  CyclotomicNumber,
   Rational,
   RationalLaurentPolynomial,
   unipotentCharacters,
@@ -72,9 +77,52 @@ export function checkEvenOrthogonalClasses(): readonly string[] {
   ) {
     throw new Error('Packed characteristic-two nonsplit SO localization failed');
   }
+  const lifted = rootdatum('gspin', 10);
+  const scalar = symbolicElement('c', { fieldDegree: 1 });
+  const transported = orthogonalVariantCharacterExpression(
+    lifted,
+    {
+      orthogonal: { characteristic: 2, factors: [], residual: { rank: 5, characterIndex } },
+      scalarCharacters: ['sigma'],
+    },
+    { orthogonal: mixed.parameter, scalars: [scalar] },
+  );
+  if (
+    transported.group !== lifted ||
+    transported.transport.centralCocharacters.length !== 1 ||
+    transported.terms.length !== 1 ||
+    !new RationalLaurentPolynomial(q.pow(2).neg(), 2).equals(transported.terms[0].coefficient) ||
+    transported.terms[0].theta.argument[0].kind !== 'eigenvalue' ||
+    !transported
+      .specialize({
+        fieldSize: 4,
+        eigenvalues: { x1: new Rational(1, 5), c: new Rational(1, 3) },
+        character: [1],
+      })
+      .value.equals(CyclotomicNumber.rootOfUnity(3).mul(-8))
+  ) {
+    throw new Error('Packed GSpin mixed value or scalar character transport failed');
+  }
+  const oddSO = rootdatum('so', 5);
+  const cusp = unipotentCharacters(oddSO).characters.findIndex((c) => c.name === 'B2');
+  const mark = oddOrthogonalClassTypes(oddSO, { scope: 'all' }).classInfo({
+    primary: [],
+    plusOne: { rank: 0 },
+    minusOne: { rank: 2, form: 'split', unipotentLabel: '2,2(11)' },
+  }).parameter;
+  const extended = orthogonalVariantCharacterExpression(
+    { kind: 'o', specialOrthogonal: oddSO },
+    { orthogonal: { factors: [], residual: { rank: 2, characterIndex: cusp } }, centralSign: -1 },
+    { orthogonal: mark, scalars: [symbolicConstant(-1)] },
+  );
+  if (!extended.specialize({ fieldSize: 7, eigenvalues: {} }).value.equals(-3)) {
+    throw new Error('Packed odd O central sign transport failed');
+  }
   return [
     'even SO mixed nonuniform term on the pinned twisted D4 class',
     'even SO characteristic-two mixed ordinary formula',
     'even SO connected class orientations',
+    'GSpin mixed ordinary coefficient and independent scalar character',
+    'odd O exact central sign on a rational mixed class',
   ];
 }
