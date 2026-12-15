@@ -7,7 +7,7 @@ import type { ProjectiveLinearParameter } from '../catalogs/projective/Projectiv
 import type { SpecialLinearParameter } from '../catalogs/SpecialLinearClassCatalog.js';
 import type { SpecialUnitaryParameter } from '../catalogs/SpecialUnitaryDomain.js';
 import type { UnitaryJordanParameter } from '../catalogs/UnitaryClassCatalog.js';
-import type { EvenOrthogonalJordanParameter } from '../catalogs/EvenOrthogonalJordanTypes.js';
+import type { EvenOrthogonalJordanParameter } from '../catalogs/orthogonal/EvenOrthogonalJordanTypes.js';
 import type { Matrix } from '../../../algebra/Matrix.js';
 import type { RootDatum } from '../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';

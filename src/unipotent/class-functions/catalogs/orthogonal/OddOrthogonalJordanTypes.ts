@@ -1,14 +1,14 @@
-import type { LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
-import type { RationalLaurentPolynomial } from '../../../algebra/RationalLaurentPolynomial.js';
+import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
+import type { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import type {
   ConstrainedDeligneLusztigExpression,
   OddOrthogonalJordanParameter,
   OddOrthogonalPlusBlock,
   OddOrthogonalMinusBlock,
-} from '../symbolic/ConstrainedExpressionTypes.js';
-import type { OrthogonalBlockOrbit } from '../symbolic/orthogonal/OrthogonalBlockClasses.js';
+} from '../../symbolic/ConstrainedExpressionTypes.js';
+import type { OrthogonalBlockOrbit } from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
 import type { OddOrthogonalClassExistenceCondition } from './OddOrthogonalClassCatalog.js';
-import type { DecoratedTraceOrbit, TraceOrbitKey } from './TraceOrbits.js';
+import type { DecoratedTraceOrbit, TraceOrbitKey } from '../TraceOrbits.js';
 
 /** Jordan profiles for odd-dimensional split SO at odd q. */
 export interface OddOrthogonalJordanProfile {

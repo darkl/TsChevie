@@ -3,7 +3,7 @@ import type {
   EvenOrthogonalConnectedLabels,
   EvenOrthogonalJordanBlock,
   EvenOrthogonalJordanProfile,
-} from '../../catalogs/EvenOrthogonalJordanTypes.js';
+} from '../../catalogs/orthogonal/EvenOrthogonalJordanTypes.js';
 import type { DecoratedTraceOrbit } from '../../catalogs/TraceOrbits.js';
 import type { EvenOrthogonalLabel, SignedJordanCycle } from '../ConstrainedExpressionTypes.js';
 import {
@@ -133,10 +133,9 @@ export function evenJordanLinearRank(rank: number, input: MarkedSpaces): number 
 /** The Witt sign of the orthogonal sum determines the ambient vector form. */
 export function evenJordanForm(
   primary: PrimaryBlocks,
-  plus: EvenBlock,
-  minus: EvenBlock,
+  ...blocks: readonly (Pick<OrthogonalBlockChoice, 'form'> | undefined)[]
 ): EvenOrthogonalJordanBlock['form'] {
-  if (orthogonalWittSign(primary, plus, minus) === 1) {
+  if (orthogonalWittSign(primary, ...blocks) === 1) {
     return 'split';
   }
   return 'nonsplit';

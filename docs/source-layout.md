@@ -252,9 +252,10 @@ the adjoint return model. These lookups leave Green matrices lazy.
 
 `unipotent/class-functions/symbolic/` separates the q-free expression facade,
 public node/term types, labeled torus-cycle allocation, and later exact
-specialization. The allocation uses `GeneralLinearDeligneLusztig.ts`'s shared
-primary Green factor; the finite-field mixed evaluator remains an independent
-specialization check.
+specialization. `DeligneLusztigExpression.ts` keeps the public overloads together.
+`GeneralLinearExpression.ts` recovers the GL torus cycles on the natural weights
+and passes them to `GeneralLinearTerms.ts` for allocation. The finite-field mixed
+evaluator provides an independent specialization check.
 
 The symbolic layer shares multiplicative element normalization, field/norm
 constraints with explicit intermediate targets, exact specialization and
@@ -276,9 +277,21 @@ regular case. `OrthogonalJordanCycles.ts` matches Jordan profiles for
 both SO catalogs. `OrthogonalBlockClasses.ts` identifies native SO labels
 and their component orbits. `EvenOrthogonalJordanLabels.ts` normalizes
 the joint SO orientation for catalog and direct inputs.
-`OrthogonalBlockGreen.ts` keeps the two determinant transports separate.
+In characteristic two, `CharacteristicTwoBlocks.ts` indexes native connected
+labels by their paired-block and component invariants. `CharacteristicTwoExpressions.ts`
+retains the rational class orientation. In both characteristics,
+`OrthogonalBlockGreen.ts` reads the direct and reversed columns separately.
 `SignedBlockMatching.ts` combines them with the parity of the marked
 torus phases before assigning a coefficient to each distinct point.
+
+`class-functions/irreducible/orthogonal/` evaluates ordinary rows.
+`OrthogonalCharacterExpression.ts` dispatches the three routes described
+in the [SO coverage matrix](orthogonal-character-values.md#coverage-of-supplied-labels-and-classes).
+Odd SO in characteristic two uses the symplectic evaluator through
+`PolarOrthogonalExpression.ts`. The other two routes share determinant
+arguments and exact specialization in `OrthogonalCharacterArguments.ts`
+and `OrthogonalCharacterTerms.ts`. Their local traces use `OrthogonalTraceMatches.ts`
+at odd q and `CharacteristicTwoLocalization.ts` at even q.
 
 `SymplecticRegularCycles.ts`
 validates arbitrary-rank class fields and intermediate norms, exposes one θ coordinate
@@ -456,16 +469,17 @@ validation, matching and specialization by responsibility.
   groups the profiles by trace pool. `TraceOrbitCounts.ts` counts primitive
   traces. `PrimaryCounting.ts` shares multiplicity arithmetic with GL and
   filters the signed profiles by field size without reading lazy parameters.
-- `RegularOrthogonalClasses.ts` builds the regular SO records. The odd
+- `orthogonal/RegularOrthogonalClasses.ts` builds the regular SO records. The odd
   catalog tracks an optional −1 plane. The even catalog retains the Witt
   form and the SO orientation over each full orthogonal family.
-- `OrthogonalJordanData.ts` distributes rank across the ±1 spaces and the
-  signed primaries. It computes component stabilizers from connected label
-  orbits and keeps marks and centralizer orders lazy during specialization. `EvenOrthogonalJordanCatalog.ts` and `OddOrthogonalJordanCatalog.ts`
-  pair a canonical profile with a torus word in the caller's frame.
-  Field existence depends on the profile multiplicity in both catalogs.
+- `orthogonal/OrthogonalJordanData.ts` distributes rank across the ±1 spaces
+  and signed primaries at odd q. It shares centralizer orders, lazy numeric
+  records and field-availability checks with `CharacteristicTwoCatalog.ts`.
+  At odd q, `EvenOrthogonalJordanCatalog.ts` keeps simultaneous orientation
+  reversals together. `OddOrthogonalJordanCatalog.ts` accounts for determinant
+  compensation by the odd positive space.
 - `SymplecticSelfDualProfiles.ts` normalizes each tuple of self-dual labels
   under the common similitude action from `symbolic/symplectic/SymplecticBlockClasses.ts`.
   The catalog reuses that tuple across choices of the remaining trace orbits.
 
-The root and unipotent namespaces export all four catalog factories.
+Import the class catalog factories from `tschevie` or `tschevie/unipotent`.

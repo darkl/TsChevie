@@ -1,5 +1,5 @@
-import { characteristicTwoOrthogonalData } from '../../catalogs/orthogonal/CharacteristicTwoExpressions.js';
-import type { EvenOrthogonalJordanParameter } from '../../catalogs/EvenOrthogonalJordanTypes.js';
+import { characteristicTwoOrthogonalData } from './CharacteristicTwoExpressions.js';
+import type { EvenOrthogonalJordanParameter } from '../../catalogs/orthogonal/EvenOrthogonalJordanTypes.js';
 import { evenOrthogonalJordanData } from './OrthogonalJordanCycles.js';
 import { equalMatrices, identity, multiply } from '../../../../algebra/Matrix.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
@@ -108,15 +108,12 @@ export function evenOrthogonalExpressionData(
   maximumTerms: number,
 ): ConstrainedExpressionData<EvenOrthogonalRegularCycleParameter | EvenOrthogonalJordanParameter> {
   const domain = evenOrthogonalDomain(input);
-  if (parameter.stratum === 'semisimple-cycles' && parameter.characteristic === 2) {
-    return characteristicTwoOrthogonalData(input, word, parameter, maximumTerms);
-  }
   if (parameter.stratum === 'semisimple-cycles') {
-    return evenOrthogonalJordanData(
-      { ...domain, torus: subspets(input, [], word) },
-      parameter,
-      maximumTerms,
-    );
+    const context = { ...domain, torus: subspets(input, [], word) };
+    if (parameter.characteristic === 2) {
+      return characteristicTwoOrthogonalData(context, parameter, maximumTerms);
+    }
+    return evenOrthogonalJordanData(context, parameter, maximumTerms);
   }
   const cycles = regularOrthogonalCycles(parameter);
   const { plusOne, minusOne, orientation } = parameter;

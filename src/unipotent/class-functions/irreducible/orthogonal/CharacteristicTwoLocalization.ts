@@ -9,17 +9,19 @@ import {
   mixedTorusPositions,
   type EvenTorusCycle,
   type EvenMixedPosition,
-} from '../../irreducible/even-symplectic/EvenMixedPositions.js';
-import type { CharacteristicTwoClassData } from './CharacteristicTwoExpressions.js';
+} from '../even-symplectic/EvenMixedPositions.js';
+import type { CharacteristicTwoClassData } from '../../symbolic/orthogonal/CharacteristicTwoExpressions.js';
 import { ClassicalSymbol } from '../../../classical/characters/ClassicalSymbols.js';
-import { valueProduct } from '../../irreducible/even-symplectic/EvenPolynomials.js';
+import { valueProduct } from '../even-symplectic/EvenPolynomials.js';
 import { polynomialCombination } from '../../../green/GreenKernel.js';
 import { unipotentCharacters } from '../../../UnipotentCharacters.js';
-import { characteristicTwoColumn } from './CharacteristicTwoBlocks.js';
+import {
+  characteristicTwoColumn,
+  type CharacteristicTwoBlock,
+} from '../../symbolic/orthogonal/CharacteristicTwoBlocks.js';
 import type { RelativeSignedCycle } from '../../symbolic/signed-cycles/SignedBlockMatching.js';
-import { orthogonalCoreGroup } from '../../irreducible/orthogonal/OrthogonalCharacterDomain.js';
-import type { OrthogonalCharacterCore } from '../../irreducible/orthogonal/OrthogonalCharacterTypes.js';
-import type { CharacteristicTwoBlock } from './CharacteristicTwoBlocks.js';
+import { orthogonalCoreGroup } from './OrthogonalCharacterDomain.js';
+import type { OrthogonalCharacterCore } from './OrthogonalCharacterTypes.js';
 
 interface Removal {
   readonly symbol: ClassicalSymbol;

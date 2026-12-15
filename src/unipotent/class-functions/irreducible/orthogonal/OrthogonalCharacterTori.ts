@@ -1,9 +1,13 @@
-import { torusSignedCycles } from '../../symbolic/signed-cycles/SignedCycleMatching.js';
-import type { TorusSignedCycle } from '../../symbolic/signed-cycles/SignedCycleMatching.js';
+import {
+  torusSignedCycles,
+  type TorusSignedCycle,
+} from '../../symbolic/signed-cycles/SignedCycleMatching.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import type { UnipotentCharacterProvider } from '../../../UnipotentCharacterTypes.js';
-import { evenSignedParameters } from '../../../classical/characters/ClassicalSymbols.js';
-import type { EvenSignedParameter } from '../../../classical/characters/ClassicalSymbols.js';
+import {
+  evenSignedParameters,
+  type EvenSignedParameter,
+} from '../../../classical/characters/ClassicalSymbols.js';
 import { signedCharacter } from '../../../classical/characters/SignedCharacters.js';
 import { evenSignedCharacterValue } from '../../../type-d/EvenSignedCharacters.js';
 import { twistedDCharacterParameters } from '../../../type-d/TwistedDCharacters.js';
@@ -12,6 +16,21 @@ import { evenSignedImageWord } from '../../../type-d/EvenSignedWords.js';
 import type { EvenTorusCycle } from '../even-symplectic/EvenMixedPositions.js';
 import type { OrthogonalCharacterCore } from './OrthogonalCharacterTypes.js';
 import type { OrthogonalCharacterDomain } from './OrthogonalCharacterDomain.js';
+
+/** A reversed core frame toggles the chosen SO embedding exactly once. */
+export function orthogonalTorusOrientation(
+  orientation: 'even' | 'odd' = 'even',
+  reversed: boolean = false,
+): 'even' | 'odd' {
+  if (!reversed) {
+    return orientation;
+  }
+  if (orientation === 'odd') {
+    return 'even';
+  }
+  return 'odd';
+}
+
 /**
  * One rational torus of the embedded dual type-A Levi in the original SO frame.
  * The input cycles are ordered by factor and then by their relative partition.
@@ -42,6 +61,7 @@ function characterImage(
   }
   return image;
 }
+
 /** The total signed Frobenius cycles of the marked torus, including its SO orientation. */
 export function orthogonalCharacterCycles(
   domain: OrthogonalCharacterDomain,
@@ -56,6 +76,7 @@ export function orthogonalCharacterCycles(
   );
   return torusSignedCycles(action, domain.rank, false);
 }
+
 /** Construct the same signed action as an ambient simple-reflection word. */
 export function orthogonalCharacterWord(
   domain: OrthogonalCharacterDomain,
@@ -67,7 +88,7 @@ export function orthogonalCharacterWord(
     return signedPermutationWord(image, domain.frame.rootOrder);
   }
   // wF is the signed action above. Remove the nonsplit outer sign from its output.
-  if (domain.nonsplit) {
+  if (domain.form === 'nonsplit') {
     for (const [i, value] of image.entries()) {
       if (Math.abs(value) === 1) {
         image[i] = -value;
@@ -79,6 +100,7 @@ export function orthogonalCharacterWord(
   }
   return Object.freeze(evenSignedImageWord(image).map((i) => domain.frame.rootOrder[i]));
 }
+
 /** The sign epsilon_G epsilon_L for the actual rational Levi, including the nonsplit D rank. */
 export function orthogonalInductionSign(
   domain: OrthogonalCharacterDomain,
@@ -103,11 +125,12 @@ export function orthogonalInductionSign(
       }
       return sum + r;
     }, 0);
-  if ((domain.rank - Number(domain.nonsplit) - leviRank) % 2 === 0) {
+  if ((domain.rank - Number(domain.form === 'nonsplit') - leviRank) % 2 === 0) {
     return 1;
   }
   return -1;
 }
+
 /**
  * Read the torus multiplicity of one actual D row from its sparse Fourier
  * family and the principal Weyl characters. This is the same decomposition

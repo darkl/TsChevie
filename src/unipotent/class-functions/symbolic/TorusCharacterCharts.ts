@@ -13,8 +13,8 @@ import type { SpecialLinearParameter } from '../catalogs/SpecialLinearClassCatal
 import type { SpecialUnitaryParameter } from '../catalogs/SpecialUnitaryDomain.js';
 import { typeATorusCycles } from './signed-cycles/SignedCycleMatching.js';
 import type { UnitaryJordanParameter } from '../catalogs/UnitaryClassCatalog.js';
-import type { EvenOrthogonalJordanParameter } from '../catalogs/EvenOrthogonalJordanTypes.js';
-import type { DeligneLusztigExpression } from './DeligneLusztigExpression.js';
+import type { EvenOrthogonalJordanParameter } from '../catalogs/orthogonal/EvenOrthogonalJordanTypes.js';
+import type { DeligneLusztigExpression } from './GeneralLinearExpression.js';
 import type {
   ConstrainedDeligneLusztigExpression,
   ConstrainedParameter,

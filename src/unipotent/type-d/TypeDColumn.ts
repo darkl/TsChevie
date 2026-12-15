@@ -21,9 +21,9 @@ import { twistedDCharacterParameters } from './TwistedDCharacters.js';
 import { twistedDCharacterBasis } from './TwistedDSymbols.js';
 import { typeDSpringerData } from './TypeDSpringer.js';
 import { twistedDComparisonSign } from './TypeDNormalization.js';
+
 interface ColumnFrame {
   readonly classes: readonly EvenSignedParameter[];
-  readonly parameters: readonly EvenSignedParameter[];
   readonly value: (row: number, cycle: EvenSignedParameter) => bigint;
   readonly classSizes: readonly bigint[];
   readonly order: bigint;
@@ -32,18 +32,22 @@ interface ColumnFrame {
   readonly shift: number;
   readonly sign: 1 | -1;
 }
+
 interface ColumnFactors {
   readonly selected: readonly number[];
   readonly solver: GreenColumnSolver;
 }
+
 /** One rational value column and its ordinary Green evaluations, with no dense table. */
 export interface TypeDUnipotentColumn {
   readonly values: readonly ValuePolynomial[];
   green(cycles: Bipartition, degeneracy?: 0 | 1): ValuePolynomial;
 }
+
 const frames = new Map<string, ColumnFrame>();
 const factors = new Map<string, ColumnFactors>();
 const columns = new Map<string, TypeDUnipotentColumn>();
+
 function frame(rank: number, twisted: boolean, defect: number): ColumnFrame {
   const key = JSON.stringify([rank, twisted, defect]);
   const prior = frames.get(key);
@@ -101,7 +105,6 @@ function frame(rank: number, twisted: boolean, defect: number): ColumnFrame {
     sign = twistedDComparisonSign(defect);
   }
   const result: ColumnFrame = {
-    parameters,
     classes,
     value,
     order,
@@ -114,6 +117,7 @@ function frame(rank: number, twisted: boolean, defect: number): ColumnFrame {
   frames.set(key, result);
   return result;
 }
+
 /**
  * Evaluate a supplied characteristic-two D column via reciprocal Weyl pairings.
  * The selected dimensions include their complete boundary blocks. Actual values
@@ -226,23 +230,17 @@ export function typeDUnipotentColumn(
       if (!principal) {
         return ZERO;
       }
-      const p = principal;
+      const { frame, values } = principal;
+      let cycle: EvenSignedParameter = { partitions: cycles };
+      if (degeneracy !== undefined) {
+        cycle = { partitions: cycles, degeneracy };
+      }
       return polynomialCombination(
-        p.values.flatMap((v, i) => {
-          if (v.isZero) {
+        values.flatMap((value, i) => {
+          if (value.isZero) {
             return [];
           }
-          let coefficient = signedCharacter(p.frame.parameters[i].partitions, cycles);
-          if (!twisted) {
-            let c: EvenSignedParameter;
-            if (degeneracy === undefined) {
-              c = { partitions: cycles };
-            } else {
-              c = { partitions: cycles, degeneracy };
-            }
-            coefficient = evenSignedCharacterValue(p.frame.parameters[i], c);
-          }
-          return [[v, coefficient] as const];
+          return [[value, frame.value(i, cycle)] as const];
         }),
       );
     },

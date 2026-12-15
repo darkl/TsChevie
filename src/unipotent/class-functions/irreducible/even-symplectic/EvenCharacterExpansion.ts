@@ -1,5 +1,8 @@
 import { Rational } from '../../../../algebra/Rational.js';
-import { integerPartitions } from '../../../classical/characters/SymmetricCharacters.js';
+import {
+  integerPartitions,
+  partitionCentralizer,
+} from '../../../classical/characters/SymmetricCharacters.js';
 import { typeATorusLevi } from './EvenUnipotentInputs.js';
 import type { SymplecticCharacterFactor } from './EvenCharacterTypes.js';
 import type { EvenTorusCycle } from './EvenMixedPositions.js';
@@ -18,17 +21,6 @@ export interface EvenCharacterExpansion {
   readonly cycles: readonly EvenTorusCycle[];
   /** Odd marking of an all-positive, even-length class in the dual D factor. */
   readonly reverseOrthogonalFrame?: boolean;
-}
-
-function symmetricCentralizer(parts: readonly number[]): bigint {
-  let value = 1n;
-  for (const length of new Set(parts)) {
-    const count = parts.filter((part) => part === length).length;
-    for (let i = 1; i <= count; i++) {
-      value *= BigInt(length * i);
-    }
-  }
-  return value;
 }
 
 /** Recover actual GL/U unipotents from their orthogonal torus basis, with preferred unitary signs. */
@@ -55,7 +47,7 @@ export function evenCharacterExpansions(
         continue;
       }
       pieces.push({
-        coefficient: new Rational(coefficient, symmetricCentralizer(parts)),
+        coefficient: new Rational(coefficient, partitionCentralizer(parts)),
         cycles: parts.map((length) => ({
           length: length * factor.degree,
           sign: (factor.sign ** length) as 1 | -1,

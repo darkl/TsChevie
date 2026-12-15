@@ -1,4 +1,6 @@
 import { q, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
+import { typeDUnipotentColumn } from '../../../type-d/TypeDColumn.js';
+import type { Bipartition } from '../../../classical/characters/ClassicalSymbols.js';
 import { so4PositiveSwapRow } from '../../../type-d/so4/SO4Data.js';
 import { classicalValueData } from '../../../classical/ClassicalFamily.js';
 import { integralLeviPolynomialPower } from '../../../levi/shared/LeviCharacters.js';
@@ -9,16 +11,38 @@ import type {
 } from '../signed-cycles/SignedBlockMatching.js';
 import { symbolicConstant } from '../SymbolicElements.js';
 import type { OrthogonalBlockChoice } from './OrthogonalBlockClasses.js';
+import type { CharacteristicTwoBlock } from './CharacteristicTwoBlocks.js';
+
+/** The connected factor with its selected orbit of rational Green columns. */
+export type OrthogonalGreenBlock = OrthogonalBlockChoice | CharacteristicTwoBlock;
+
+function blockForm(block: OrthogonalGreenBlock): 'split' | 'nonsplit' | undefined {
+  if ('info' in block) {
+    return block.info.form;
+  }
+  return block.form;
+}
+
+function blockRank(block: OrthogonalGreenBlock): number {
+  if ('info' in block) {
+    return block.info.rank;
+  }
+  return block.orbit.rank;
+}
 
 /** Centralizer in the connected SO factor. Only nonidentity inputs need a rational class size. */
-export function orthogonalUnipotentOrder(block: OrthogonalBlockChoice): LaurentPolynomial {
+export function orthogonalUnipotentOrder(block: OrthogonalGreenBlock): LaurentPolynomial {
   if (block.identity) {
     return block.order;
   }
   if (block.family === undefined) {
     throw new Error('A torus only has identity unipotence');
   }
-  const size = classicalValueData(block.family()).classSizes[block.greenColumns[0]];
+  let column = block.greenColumns[0];
+  if ('column' in block) {
+    column = block.column;
+  }
+  const size = classicalValueData(block.family()).classSizes[column];
   if ('denominator' in size) {
     return block.order.mul(size.denominator).divExact(size.numerator);
   }
@@ -28,14 +52,11 @@ export function orthogonalUnipotentOrder(block: OrthogonalBlockChoice): LaurentP
 // The order contains the q-part in its valuation. The rational rank of
 // an anisotropic D form is one less than its absolute rank.
 function identityGreen(
-  block: OrthogonalBlockChoice,
+  block: OrthogonalGreenBlock,
   cycles: readonly RelativeSignedCycle[],
 ): LaurentPolynomial {
   let result = block.order.shift(-block.order.valuation);
-  let parity = block.orbit.rank;
-  if (block.form === 'nonsplit') {
-    parity--;
-  }
+  let parity = blockRank(block) - Number(blockForm(block) === 'nonsplit');
   for (const cycle of cycles) {
     result = result.divExact(q.pow(cycle.length).sub(cycle.sign));
     if (cycle.sign === 1) {
@@ -50,20 +71,31 @@ function identityGreen(
 
 /** A shifted Green row on the connected vector labels, in the specified Springer series. */
 export function orthogonalGreenRow(
-  block: OrthogonalBlockChoice,
+  block: OrthogonalGreenBlock,
   cycles: readonly RelativeSignedCycle[],
   defect: number,
 ): (column: number) => LaurentPolynomial {
-  if (block.family === undefined) {
-    throw new Error('Expected a rooted orthogonal factor');
-  }
-  const family = block.family();
   const parts = (sign: 1 | -1) =>
     cycles
       .filter((c) => c.sign === sign)
       .map((c) => c.length)
       .sort((a, b) => b - a);
-  const key = JSON.stringify([parts(1), parts(-1)]);
+  const partitions: Bipartition = [parts(1), parts(-1)];
+  // In characteristic two, read only the requested D columns. The native
+  // low-rank A frames still use the complete classical family below.
+  if (defect === 0 && 'info' in block && block.info.rank >= 4) {
+    const { rank, form } = block.info;
+    return (column) =>
+      integralLeviPolynomialPower(
+        typeDUnipotentColumn(rank, form === 'nonsplit', column).green(partitions, 1),
+        1,
+      );
+  }
+  if (block.family === undefined) {
+    throw new Error('Expected a rooted orthogonal factor');
+  }
+  const family = block.family();
+  const key = JSON.stringify(partitions);
   const index = family.springer.series.findIndex((s) => s.defect === defect);
   if (index < 0) {
     throw new Error('Missing orthogonal Springer defect');
@@ -76,7 +108,7 @@ export function orthogonalGreenRow(
     // In the D fork a pure permutation meets the second-end parabolic.
     return series.rowDegeneracies?.[i] !== 0;
   });
-  if (series.rowDegeneracies?.[row] === 1 && block.orbit.rank === 2) {
+  if (series.rowDegeneracies?.[row] === 1 && family.rank === 2) {
     // D2 uses the native product order on A1 x A1, just as for SO4
     // class lookup. Its swap row is specified by the same axis map.
     row = so4PositiveSwapRow;
@@ -97,10 +129,10 @@ export function orthogonalGreenRow(
  * signs to this representative in the joint transport parity.
  */
 function greenTransports(
-  block: OrthogonalBlockChoice,
+  block: OrthogonalGreenBlock,
   cycles: readonly RelativeSignedCycle[],
 ): LaurentPolynomial | OrientedGreenValues {
-  const even = block.form !== undefined;
+  const even = blockForm(block) !== undefined;
   if (block.identity) {
     const direct = identityGreen(block, cycles);
     if (even) {
@@ -122,19 +154,20 @@ function greenTransports(
 
 /** Allocate one ±1 eigenspace with its own Witt sign. Keep the two determinant actions separate. */
 export function orthogonalMatchingBlock(
-  block: OrthogonalBlockChoice,
+  block: OrthogonalGreenBlock,
   eigenvalue: 1 | -1,
 ): SignedMatchingBlock {
   let sign: { readonly requiredSign?: 1 | -1 } = {};
-  if (block.form !== undefined) {
+  const form = blockForm(block);
+  if (form !== undefined) {
     sign = { requiredSign: 1 };
-    if (block.form === 'nonsplit') {
+    if (form === 'nonsplit') {
       sign = { requiredSign: -1 };
     }
   }
   return Object.freeze({
     ...sign,
-    capacity: block.orbit.rank,
+    capacity: blockRank(block),
     phases: Object.freeze([symbolicConstant(eigenvalue)]),
     relativeCycle(cycle: RelativeSignedCycle): RelativeSignedCycle {
       return cycle;

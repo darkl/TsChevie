@@ -1,14 +1,14 @@
-import type { LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
-import type { RationalLaurentPolynomial } from '../../../algebra/RationalLaurentPolynomial.js';
+import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
+import type { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import type {
   EvenOrthogonalLabel,
   ConstrainedDeligneLusztigExpression,
   OrthogonalPlane,
   SignedJordanCycle,
-} from '../symbolic/ConstrainedExpressionTypes.js';
-import type { OrthogonalBlockOrbit } from '../symbolic/orthogonal/OrthogonalBlockClasses.js';
+} from '../../symbolic/ConstrainedExpressionTypes.js';
+import type { OrthogonalBlockOrbit } from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
 import type { EvenOrthogonalClassExistenceCondition } from './EvenOrthogonalClassCatalog.js';
-import type { DecoratedTraceOrbit, TraceOrbitKey } from './TraceOrbits.js';
+import type { DecoratedTraceOrbit, TraceOrbitKey } from '../TraceOrbits.js';
 
 /** One occupied ±1 eigenspace in either even orthogonal form. */
 export interface EvenOrthogonalJordanBlock {

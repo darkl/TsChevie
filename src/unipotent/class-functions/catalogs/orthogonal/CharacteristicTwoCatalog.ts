@@ -1,28 +1,26 @@
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import { finiteField } from '../../../FiniteField.js';
-import { ONE } from '../../../../algebra/LaurentPolynomial.js';
 import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import type { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import type { Matrix } from '../../../../algebra/Matrix.js';
-import { linearCentralizerOrder } from '../../GeneralLinearClasses.js';
+import { evenJordanForm } from '../../symbolic/orthogonal/EvenOrthogonalJordanLabels.js';
+import {
+  numericJordanRecord,
+  orthogonalCentralizerOrder,
+  withOrthogonalClass,
+} from './OrthogonalJordanData.js';
 import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
 import { evenOrthogonalDomain } from '../../symbolic/orthogonal/EvenOrthogonalCycles.js';
-import {
-  normalizedPrimary,
-  primaryProfiles,
-  primaryRank,
-  primaryBlockSize,
-} from '../PrimaryProfiles.js';
+import { normalizedPrimary, primaryProfiles, primaryRank } from '../PrimaryProfiles.js';
 import { traceOrbitCount } from '../TraceOrbitCounts.js';
 import { jordanCycles, traceOrbitKeys, traceOrbitMultiplicity } from '../TraceOrbits.js';
 import { totalMultiplicity, realizableProfiles } from '../PrimaryCounting.js';
 import {
   characteristicTwoBlock,
   characteristicTwoBlocks,
-  characteristicTwoUnipotentOrder,
   type CharacteristicTwoBlock,
-} from './CharacteristicTwoBlocks.js';
+} from '../../symbolic/orthogonal/CharacteristicTwoBlocks.js';
 import { deligneLusztigExpression } from '../../symbolic/DeligneLusztigExpression.js';
 import type {
   EvenOrthogonalCharacteristicTwoInfo,
@@ -31,24 +29,32 @@ import type {
   EvenOrthogonalCharacteristicTwoParameter,
   EvenOrthogonalCharacteristicTwoExpression,
 } from './CharacteristicTwoTypes.js';
-export function evenOrthogonalField(fieldSize: number | bigint): bigint {
+
+function evenOrthogonalField(fieldSize: number | bigint): bigint {
   const field = finiteField(fieldSize, 2);
   if (field.characteristic !== 2) {
     throw new RangeError('Select a power of two for this orthogonal catalog');
   }
   return field.q;
 }
+
 /** Lazy rational Jordan families of the connected SO vector group at even q. */
 export class EvenOrthogonalCharacteristicTwoCatalog {
   readonly group: RootDatum;
   readonly coset?: RootDatumCoset;
   readonly rank: number;
   readonly form: 'split' | 'nonsplit';
+  /** Defining weights in the supplied character lattice, in signed-cycle order. */
   readonly weightFrame: Matrix;
-  readonly characteristic = 2;
+  readonly characteristic: 2 = 2;
+  /** The semisimple scope selects identity unipotence on every primary and fixed space. */
   readonly scope: 'semisimple' | 'all';
-  /** Certify the original vector frame and total Frobenius.
-   * @throws RangeError for another lattice, Frobenius or scope. */
+
+  /**
+   * Certify the original vector frame and total Frobenius.
+   * @param scope Include all Jordan classes by default, or just semisimple classes.
+   * @throws RangeError for another lattice, Frobenius or scope.
+   */
   constructor(input: RootDatum | RootDatumCoset, scope: 'semisimple' | 'all' = 'all') {
     const { group, coset, frame, form } = evenOrthogonalDomain(input);
     if (scope !== 'all' && scope !== 'semisimple') {
@@ -64,10 +70,12 @@ export class EvenOrthogonalCharacteristicTwoCatalog {
     }
     Object.freeze(this);
   }
+
   /** Iterate connected SO labels, retaining both orientations of every split full-isometry orbit. */
   get classTypes(): Iterable<EvenOrthogonalCharacteristicTwoInfo, void, undefined> {
     return this.#entries();
   }
+
   *#entries(): Generator<EvenOrthogonalCharacteristicTwoInfo, void, undefined> {
     for (let rank = 0; rank <= this.rank; rank++) {
       const fixed: (CharacteristicTwoBlock | undefined)[] = [];
@@ -84,10 +92,7 @@ export class EvenOrthogonalCharacteristicTwoCatalog {
       }
       for (const block of fixed) {
         for (const primary of primaryProfiles(this.rank - rank, this.scope)) {
-          const sign =
-            primary.reduce((s, b) => s * b.sign ** primaryBlockSize(b), 1) *
-            (1 - 2 * Number(block?.info.form === 'nonsplit'));
-          if (sign !== 1 - 2 * Number(this.form === 'nonsplit')) {
+          if (evenJordanForm(primary, block?.info) !== this.form) {
             continue;
           }
           let orientations: readonly ('even' | 'odd' | 'unique')[] = ['even', 'odd'];
@@ -107,13 +112,19 @@ export class EvenOrthogonalCharacteristicTwoCatalog {
       }
     }
   }
-  /** Count primitive trace orbits y=x+1/x, excluding the unique self-dual trace zero.
-   * @throws RangeError for an invalid degree or sign. */
+
+  /**
+   * Count primitive trace orbits y=x+1/x, excluding the unique self-dual trace zero.
+   * @throws RangeError for an invalid degree or sign.
+   */
   orbitCount(degree: number, sign: 1 | -1): RationalLaurentPolynomial {
     return traceOrbitCount(degree, sign, 'square', 2);
   }
-  /** Mark one actual connected class before choosing q or eigenvalues.
-   * @throws RangeError for incompatible ranks, Witt type, local labels, scope or orientation. */
+
+  /**
+   * Mark one actual connected class before choosing q or eigenvalues.
+   * @throws RangeError for incompatible ranks, Witt type, local labels, scope or orientation.
+   */
   classInfo(input: EvenOrthogonalCharacteristicTwoProfile): EvenOrthogonalCharacteristicTwoInfo {
     if ('minusOne' in input) {
       throw new RangeError('Characteristic two has a single fixed eigenvalue one');
@@ -131,10 +142,7 @@ export class EvenOrthogonalCharacteristicTwoCatalog {
     if (rank !== this.rank) {
       throw new RangeError('The primary and fixed blocks must fill the SO vector rank');
     }
-    const sign =
-      primary.reduce((s, b) => s * b.sign ** primaryBlockSize(b), 1) *
-      (1 - 2 * Number(block?.info.form === 'nonsplit'));
-    if (sign !== 1 - 2 * Number(this.form === 'nonsplit')) {
+    if (evenJordanForm(primary, block?.info) !== this.form) {
       throw new RangeError('The block Witt signs must give the ambient SO form');
     }
     let orientation = input.orientation;
@@ -152,54 +160,21 @@ export class EvenOrthogonalCharacteristicTwoCatalog {
       throw new RangeError('The semisimple scope requires identity unipotence');
     }
     let fixed: Pick<EvenOrthogonalCharacteristicTwoProfile, 'plusOne'> = {};
+    let fused: Pick<EvenOrthogonalCharacteristicTwoProfile, 'plusOne'> = {};
     let fields: Pick<EvenOrthogonalCharacteristicTwoInfo, 'plusOne'> = {};
-    let label: {
-      readonly plusOne?: string;
-    } = {};
+    let label: { readonly plusOne?: string } = {};
     if (block !== undefined) {
-      fixed = {
-        plusOne: {
-          rank: block.info.rank,
-          form: block.info.form,
-          unipotentLabel: block.info.unipotentLabel,
-        },
-      };
+      const { rank, form, unipotentLabel, orthogonalLabels } = block.info;
+      fixed = { plusOne: { rank, form, unipotentLabel } };
+      fused = { plusOne: { rank, form, unipotentLabel: orthogonalLabels[0] } };
       fields = { plusOne: block.info };
-      label = { plusOne: block.info.unipotentLabel };
+      label = { plusOne: unipotentLabel };
     }
     const profile = Object.freeze({ primary, ...fixed, orientation });
-    let fused: Pick<EvenOrthogonalCharacteristicTwoProfile, 'plusOne'> = {};
-    if (block !== undefined) {
-      fused = { plusOne: { ...fixed.plusOne!, unipotentLabel: block.info.orthogonalLabels[0] } };
-    }
     const supply = traceOrbitMultiplicity(primary, (d, s) => this.orbitCount(d, s));
     let parameter: EvenOrthogonalCharacteristicTwoParameter | undefined;
-    let semisimpleOrder: LaurentPolynomial | undefined, order: LaurentPolynomial | undefined;
-    const orderFor = (unipotent: boolean): LaurentPolynomial => {
-      let value = ONE;
-      if (block !== undefined) {
-        value = block.order;
-        if (unipotent) {
-          value = characteristicTwoUnipotentOrder(block);
-        }
-      }
-      for (const p of primary) {
-        let partition = p.partition;
-        if (!unipotent) {
-          partition = Array<number>(primaryBlockSize(p)).fill(1);
-        }
-        value = value.mul(
-          linearCentralizerOrder(
-            {
-              degree: p.degree,
-              partition,
-            },
-            p.sign,
-          ),
-        );
-      }
-      return value;
-    };
+    let semisimpleOrder: LaurentPolynomial | undefined;
+    let order: LaurentPolynomial | undefined;
     const parameterFor = (): EvenOrthogonalCharacteristicTwoParameter =>
       (parameter ??= Object.freeze({
         kind: 'even-orthogonal',
@@ -230,79 +205,72 @@ export class EvenOrthogonalCharacteristicTwoCatalog {
         return traceOrbitKeys(parameterFor().cycles, symbolicConstant(1));
       },
       get connectedOrderPolynomial() {
-        return (semisimpleOrder ??= orderFor(false));
+        return (semisimpleOrder ??= orthogonalCentralizerOrder(
+          primary,
+          block,
+          undefined,
+          1n,
+          true,
+        ));
       },
       get centralizerOrderPolynomial() {
-        return (order ??= orderFor(true));
+        return (order ??= orthogonalCentralizerOrder(primary, block, undefined, 1n, false));
       },
     });
   }
-  /** Evaluate the ordinary torus Green sum with typed formal character arguments.
-   * @throws RangeError for invalid torus words, class marks or the term limit. */
+
+  /**
+   * Evaluate the ordinary torus Green sum with typed formal character arguments.
+   * @throws RangeError for invalid torus words, class marks or the term limit.
+   */
   expression(
     word: readonly number[],
     profile: EvenOrthogonalCharacteristicTwoProfile,
     maximumTerms?: number,
   ): EvenOrthogonalCharacteristicTwoExpression {
-    const classInfo = this.classInfo(profile),
-      formula = deligneLusztigExpression(
-        this.coset ?? this.group,
-        word,
-        classInfo.parameter,
-        maximumTerms,
-      );
-    return Object.freeze({
-      ...formula,
-      parameter: classInfo.parameter,
+    const classInfo = this.classInfo(profile);
+    const formula = deligneLusztigExpression(
+      this.coset ?? this.group,
+      word,
+      classInfo.parameter,
+      maximumTerms,
+    );
+    return withOrthogonalClass(
+      { ...formula, parameter: classInfo.parameter },
       classInfo,
-      classExists(fieldSize: number | bigint): boolean {
-        return classInfo.classMultiplicity.evaluate(evenOrthogonalField(fieldSize)).toBigInt() > 0n;
-      },
-    });
+      evenOrthogonalField,
+    );
   }
-  /** Stream classes with positive multiplicity at a power of two.
-   * @throws RangeError for another characteristic or a non-prime-power field. */
+
+  /**
+   * Stream classes with positive multiplicity at a power of two.
+   * @throws RangeError for another characteristic or a non-prime-power field.
+   */
   specialize(
     fieldSize: number | bigint,
   ): Iterable<NumericEvenOrthogonalCharacteristicTwoInfo, void, undefined> {
     const q = evenOrthogonalField(fieldSize);
     return this.#numeric(q);
   }
-  *#numeric(q: bigint) {
+
+  *#numeric(q: bigint): Generator<NumericEvenOrthogonalCharacteristicTwoInfo, void, undefined> {
     for (const [info, count] of realizableProfiles(this.classTypes, q)) {
       let fixed: Pick<EvenOrthogonalCharacteristicTwoInfo, 'plusOne'> = {};
       if (info.plusOne !== undefined) {
         fixed = { plusOne: info.plusOne };
       }
-      yield Object.freeze({
-        name: info.name,
+      yield numericJordanRecord(info, q, count, {
         orthogonalName: info.orthogonalName,
-        profile: info.profile,
         ...fixed,
-        isSemisimple: info.isSemisimple,
         connectedLabels: info.connectedLabels,
-        componentGroupOrder: info.componentGroupOrder,
-        componentStabilizerOrder: info.componentStabilizerOrder,
-        fieldSize: q,
-        classMultiplicity: count,
-        conditions: info.conditions,
-        get parameter() {
-          return info.parameter;
-        },
-        get traceOrbits() {
-          return info.traceOrbits;
-        },
-        get connectedOrderPolynomial() {
-          return info.connectedOrderPolynomial;
-        },
-        get centralizerOrderPolynomial() {
-          return info.centralizerOrderPolynomial;
-        },
       });
     }
   }
-  /** Count all connected rational classes in the selected scope.
-   * @throws RangeError unless fieldSize is a power of two. */
+
+  /**
+   * Count all connected rational classes in the selected scope.
+   * @throws RangeError unless fieldSize is a power of two.
+   */
   classCount(fieldSize: number | bigint): bigint {
     return totalMultiplicity(this.specialize(fieldSize));
   }

@@ -1,4 +1,4 @@
-import { CharacteristicTwoOrthogonalCharacterExpression } from '../../catalogs/orthogonal/CharacteristicTwoCharacters.js';
+import { CharacteristicTwoOrthogonalCharacterExpression } from './CharacteristicTwoCharacters.js';
 import type {
   EvenOrthogonalCharacteristicTwoCharacter,
   EvenOrthogonalCharacteristicTwoParameter,
@@ -8,37 +8,19 @@ import type {
   OddOrthogonalPolarCharacter,
   OddOrthogonalPolarParameter,
 } from './PolarOrthogonalTypes.js';
-import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
-import { Rational } from '../../../../algebra/Rational.js';
 import { q } from '../../../../algebra/LaurentPolynomial.js';
-import { polynomialCombination } from '../../../green/GreenKernel.js';
-import { rationalValue } from '../even-symplectic/EvenPolynomials.js';
 import { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
-import {
-  evenCharacterArguments,
-  evenCharacterExpansions,
-} from '../even-symplectic/EvenCharacterExpansion.js';
+import { evenCharacterExpansions } from '../even-symplectic/EvenCharacterExpansion.js';
 import { orthogonalTraceMatches } from './OrthogonalTraceMatches.js';
 import type { SignedCycleMatch } from '../../symbolic/signed-cycles/SignedCycleData.js';
 import { orthogonalPairedExpansion } from './OrthogonalPairedExpansion.js';
 import { orthogonalCoreExpansion } from './OrthogonalCoreExpansion.js';
-import {
-  characterExponents,
-  characterTermPhase,
-} from '../even-symplectic/EvenCharacterSpecialization.js';
 import { oddOrthogonalExpressionData } from '../../symbolic/orthogonal/OddOrthogonalCycles.js';
 import { evenOrthogonalExpressionData } from '../../symbolic/orthogonal/EvenOrthogonalCycles.js';
-import { validatedEigenvalues } from '../../symbolic/ConstrainedSpecialization.js';
-import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
-import {
-  elementRecord,
-  elementPower,
-  expressionKey,
-  thetaExpression,
-} from '../../symbolic/SymbolicElementArithmetic.js';
+import { elementRecord, elementPower } from '../../symbolic/SymbolicElementArithmetic.js';
 import type { ConstrainedExpressionData } from '../../symbolic/ConstrainedExpressionTypes.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
 import {
@@ -48,8 +30,16 @@ import {
   orthogonalCharacterCoordinates,
   orthogonalLeviFactors,
 } from './OrthogonalCharacterDomain.js';
-import { orthogonalDeterminantArgument } from './OrthogonalCharacterArguments.js';
-import { orthogonalCharacterWord, orthogonalInductionSign } from './OrthogonalCharacterTori.js';
+import { orthogonalCharacterArguments } from './OrthogonalCharacterArguments.js';
+import {
+  orthogonalCharacterWord,
+  orthogonalInductionSign,
+  orthogonalTorusOrientation,
+} from './OrthogonalCharacterTori.js';
+import {
+  OrthogonalCharacterTerms,
+  specializeOrthogonalCharacter,
+} from './OrthogonalCharacterTerms.js';
 import { orthogonalSpinorPhase } from './OrthogonalSpinorPhase.js';
 import type {
   OrthogonalCharacterExpressionData,
@@ -84,7 +74,9 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
   readonly degree: OrthogonalCharacterExpressionData['degree'];
   readonly characterCoordinates: OrthogonalCharacterExpressionData['characterCoordinates'];
   readonly characterConditions: OrthogonalCharacterExpressionData['characterConditions'];
+  /** Field and class constraints, independent of character-orbit checks. */
   readonly conditions: OrthogonalCharacterExpressionData['conditions'];
+  /** Nonzero symbolic terms after combining identical determinant arguments and phases. */
   readonly terms: readonly OrthogonalCharacterTerm[];
   private readonly data: ConstrainedExpressionData<OrthogonalValueParameter>;
 
@@ -125,27 +117,14 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
       })),
     );
     const sign = orthogonalInductionSign(domain, factors, normalized.residual, normalized.negative);
-    const unit = symbolicConstant(1);
-    const sums = new Map<
-      string,
-      {
-        argument: OrthogonalCharacterTerm['theta']['argument'];
-        coefficient: RationalLaurentPolynomial;
-        quadraticMinusOne: boolean;
-        orthogonalPhase: NonNullable<OrthogonalCharacterTerm['orthogonalPhase']>;
-      }
-    >();
+    const sums = new OrthogonalCharacterTerms();
     let data: ConstrainedExpressionData<OrthogonalValueParameter> | undefined;
     let count = 0;
     for (const expansion of expansions) {
-      let orientation = normalized.orientation ?? 'even';
-      if (expansion.reverseOrthogonalFrame) {
-        if (orientation === 'even') {
-          orientation = 'odd';
-        } else {
-          orientation = 'even';
-        }
-      }
+      const orientation = orthogonalTorusOrientation(
+        normalized.orientation,
+        expansion.reverseOrthogonalFrame,
+      );
       let matches: readonly SignedCycleMatch[];
       if (expansion.height === 0 && !expansion.defects) {
         const word = orthogonalCharacterWord(domain, expansion.cycles, orientation);
@@ -188,13 +167,12 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
         if (++count > budget) {
           throw new RangeError('Ordinary orthogonal expression exceeds maximumTerms');
         }
-        const determinants = evenCharacterArguments(
+        const determinants = orthogonalCharacterArguments(
           factors,
           expansion.cycles,
           term.point,
-          unit,
-          false,
-        ).map((v) => orthogonalDeterminantArgument(v, elements));
+          elements,
+        );
         const argument = determinants.slice(0, normalized.factors.length);
         const orthogonalPhase = [...spinor.powers];
         if (normalized.negativePlane !== undefined) {
@@ -208,26 +186,13 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
         const quadraticMinusOne =
           (domain.even && Math.abs(expansion.defects?.[0] ?? expansion.height) % 4 === 2) !==
           spinor.quadraticMinusOne;
-        const key = JSON.stringify([
+        sums.add(
+          argument,
+          term.coefficient,
+          expansion.coefficient.mul(sign * spinor.sign),
           quadraticMinusOne,
-          argument.map(expressionKey),
-          orthogonalPhase.map((p) => [expressionKey(p.argument), String(p.exponent)]),
-        ]);
-        const coefficient = new RationalLaurentPolynomial(
-          term.coefficient.mul(expansion.coefficient.numerator * BigInt(sign * spinor.sign)),
-          expansion.coefficient.denominator,
+          orthogonalPhase,
         );
-        const previous = sums.get(key)?.coefficient;
-        let combined = coefficient;
-        if (previous !== undefined) {
-          combined = rationalValue(
-            polynomialCombination([
-              [coefficient, 1],
-              [previous, 1],
-            ]),
-          );
-        }
-        sums.set(key, { argument, coefficient: combined, quadraticMinusOne, orthogonalPhase });
       }
     }
     if (data === undefined) {
@@ -243,55 +208,26 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
     this.characterCoordinates = coordinates;
     this.characterConditions = conditions;
     this.conditions = data.conditions;
-    this.terms = Object.freeze(
-      [...sums.values()]
-        .filter((t) => !t.coefficient.isZero)
-        .map((t) => {
-          let phase: Pick<OrthogonalCharacterTerm, 'orthogonalPhase'> = {};
-          if (t.orthogonalPhase.length !== 0) {
-            phase = { orthogonalPhase: Object.freeze(t.orthogonalPhase) };
-          }
-          const term = { ...phase, coefficient: t.coefficient, theta: thetaExpression(t.argument) };
-          if (t.quadraticMinusOne) {
-            return Object.freeze({ ...term, quadraticMinusOne: true as const });
-          }
-          return Object.freeze(term);
-        }),
-    );
+    this.terms = sums.finish();
     this.data = data;
     Object.freeze(this);
   }
 
-  /** Validate the rational class and the dual character orbits before evaluating exact cyclotomic terms. */
+  /**
+   * Validate the rational class and the dual character orbits before exact cyclotomic evaluation.
+   * @throws RangeError for an incompatible field, eigenvalues or determinant exponent.
+   */
   specialize(
     options: DeligneLusztigExpressionSpecialization,
   ): SpecializedOrthogonalCharacterExpression {
-    const { q, values } = validatedEigenvalues(this.data.elements, this.conditions, options);
-    const exponents = characterExponents(this, q, options);
-    let value = CyclotomicNumber.of(0);
-    const terms = this.terms.map((term) => {
-      const theta = characterTermPhase(term, q, values, exponents);
-      let coefficient = Rational.of(term.coefficient.evaluate(q));
-      if (term.quadraticMinusOne && q % 4n === 3n) {
-        coefficient = coefficient.neg();
-      }
-      const contribution = theta.mul(coefficient);
-      value = value.add(contribution);
-      return Object.freeze({ coefficient, theta, contribution });
-    });
-    return Object.freeze({
-      fieldSize: q,
-      degree: this.degree.evaluate(q).toBigInt(),
-      value,
-      terms: Object.freeze(terms),
-    });
+    return specializeOrthogonalCharacter(this, this.data.elements, options);
   }
 }
 
 /**
  * Evaluate a characteristic-two even SO row on a supplied connected rational class.
  * Residual rows use the torus projection and actual-symbol restriction on the
- * nonuniform complement. The local fixed factor retains its unipotent table domain.
+ * nonuniform complement. The fixed factor retains its connected rational label.
  * @throws RangeError for invalid vector data, unsupported local traces or budget overflow.
  */
 export function orthogonalCharacterExpression(

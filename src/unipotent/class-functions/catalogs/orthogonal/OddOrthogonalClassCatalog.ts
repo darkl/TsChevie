@@ -1,32 +1,32 @@
-import type { LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
-import type { Matrix } from '../../../algebra/Matrix.js';
-import type { RationalLaurentPolynomial } from '../../../algebra/RationalLaurentPolynomial.js';
-import type { RootDatum } from '../../../rootdata/RootDatum.js';
-import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
+import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
+import type { Matrix } from '../../../../algebra/Matrix.js';
+import type { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
+import type { RootDatum } from '../../../../rootdata/RootDatum.js';
+import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import type {
   MinusOnePlane,
   OddOrthogonalRegularCycleParameter,
-} from '../symbolic/ConstrainedExpressionTypes.js';
+} from '../../symbolic/ConstrainedExpressionTypes.js';
 import {
   oddOrthogonalComponents,
   oddOrthogonalDomain,
-} from '../symbolic/orthogonal/OddOrthogonalCycles.js';
+} from '../../symbolic/orthogonal/OddOrthogonalCycles.js';
 import { OddOrthogonalJordanCatalog } from './OddOrthogonalJordanCatalog.js';
-import { realizableProfiles, totalMultiplicity } from './PrimaryCounting.js';
-import { primaryProfiles } from './PrimaryProfiles.js';
+import { realizableProfiles, totalMultiplicity } from '../PrimaryCounting.js';
+import { primaryProfiles } from '../PrimaryProfiles.js';
 import {
   numericRegularRecord,
   orthogonalFieldSize,
   regularOrthogonalRecord,
   regularPrimary,
 } from './RegularOrthogonalClasses.js';
-import { traceOrbitCount } from './TraceOrbitCounts.js';
+import { traceOrbitCount } from '../TraceOrbitCounts.js';
 import type {
   DecoratedTraceOrbit,
   SignedTraceOrbit,
   TraceOrbitCapacity,
   TraceOrbitKey,
-} from './TraceOrbits.js';
+} from '../TraceOrbits.js';
 
 /** Regular semisimple data in split odd SO. The +1 eigenspace is always a line. */
 export interface OddOrthogonalClassProfile {

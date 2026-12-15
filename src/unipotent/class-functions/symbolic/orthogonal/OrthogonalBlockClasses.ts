@@ -33,7 +33,7 @@ type WittForm = OddOrthogonalMinusBlock['form'];
  */
 export function orthogonalWittSign(
   primary: readonly (DecoratedTraceOrbit | SignedJordanCycle)[],
-  ...blocks: readonly (OrthogonalBlockChoice | undefined)[]
+  ...blocks: readonly (Pick<OrthogonalBlockChoice, 'form'> | undefined)[]
 ): 1 | -1 {
   let parity = 0;
   for (const block of blocks) {

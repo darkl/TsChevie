@@ -2222,5 +2222,6 @@ defect-four term in both Witt forms of the negative element space.
 These formulas apply to the vector groups in odd characteristic.
 The supplied element may have both fixed signs, mixed unipotent
 parts and disconnected centralizer. The [polar-quotient route](#odd-so-in-characteristic-two)
-covers odd SO in characteristic two. Even SO needs the separate
-mixed-class translation described there.
+covers odd SO in characteristic two. For [even SO in characteristic two](#even-so-in-characteristic-two),
+the Jordan catalog retains the connected label of the single fixed space
+and the evaluator uses its local unipotent column.

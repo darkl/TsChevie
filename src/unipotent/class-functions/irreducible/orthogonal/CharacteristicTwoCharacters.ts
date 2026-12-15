@@ -2,60 +2,46 @@ import { signedBlockMatches } from '../../symbolic/signed-cycles/SignedBlockMatc
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
-import { characteristicTwoBlock, characteristicTwoColumn } from './CharacteristicTwoBlocks.js';
-import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
+import {
+  characteristicTwoBlock,
+  characteristicTwoColumn,
+} from '../../symbolic/orthogonal/CharacteristicTwoBlocks.js';
 import { nonuniformPart, nonuniformPositions } from './CharacteristicTwoLocalization.js';
-import type { EvenTorusCycle } from '../../irreducible/even-symplectic/EvenMixedPositions.js';
+import type { EvenTorusCycle } from '../even-symplectic/EvenMixedPositions.js';
 import type { SymbolicElement } from '../../symbolic/SymbolicElementTypes.js';
-import { ZERO } from '../../../../algebra/LaurentPolynomial.js';
-import { Rational } from '../../../../algebra/Rational.js';
-import type {
-  RationalLaurentPolynomial,
-  ValuePolynomial,
-} from '../../../../algebra/RationalLaurentPolynomial.js';
-import { polynomialCombination } from '../../../green/GreenKernel.js';
-import { rationalValue } from '../../irreducible/even-symplectic/EvenPolynomials.js';
-import { validatedEigenvalues } from '../../symbolic/ConstrainedSpecialization.js';
+import type { Rational } from '../../../../algebra/Rational.js';
+import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
+import { elementPower, thetaExpression } from '../../symbolic/SymbolicElementArithmetic.js';
+import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
 import {
-  elementPower,
-  expressionKey,
-  thetaExpression,
-} from '../../symbolic/SymbolicElementArithmetic.js';
-import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
-import type {
-  DeligneLusztigExpressionSpecialization,
-  EigenvalueExpression,
-} from '../../symbolic/ExpressionTypes.js';
-import {
-  characterExponents,
-  characterTermPhase,
-} from '../../irreducible/even-symplectic/EvenCharacterSpecialization.js';
+  OrthogonalCharacterTerms,
+  specializeOrthogonalCharacter,
+} from './OrthogonalCharacterTerms.js';
 import {
   orthogonalCharacterDomain,
   normalizedOrthogonalCharacter,
   orthogonalCharacterDegree,
   orthogonalCharacterCoordinates,
-} from '../../irreducible/orthogonal/OrthogonalCharacterDomain.js';
-import { orthogonalCoreExpansion } from '../../irreducible/orthogonal/OrthogonalCoreExpansion.js';
+} from './OrthogonalCharacterDomain.js';
+import { orthogonalCoreExpansion } from './OrthogonalCoreExpansion.js';
 import {
   orthogonalCharacterCycles,
+  orthogonalTorusOrientation,
   orthogonalInductionSign,
-} from '../../irreducible/orthogonal/OrthogonalCharacterTori.js';
-import { orthogonalDeterminantArgument } from '../../irreducible/orthogonal/OrthogonalCharacterArguments.js';
-import {
-  evenCharacterExpansions,
-  evenCharacterArguments,
-} from '../../irreducible/even-symplectic/EvenCharacterExpansion.js';
+} from './OrthogonalCharacterTori.js';
+import { orthogonalCharacterArguments } from './OrthogonalCharacterArguments.js';
+import { evenCharacterExpansions } from '../even-symplectic/EvenCharacterExpansion.js';
 import type {
   OrthogonalCharacterExpressionData,
   SpecializedOrthogonalCharacterExpression,
   OrthogonalCharacterTerm,
-} from '../../irreducible/orthogonal/OrthogonalCharacterTypes.js';
-import { characteristicTwoClassData } from './CharacteristicTwoExpressions.js';
+} from './OrthogonalCharacterTypes.js';
+import { characteristicTwoClassData } from '../../symbolic/orthogonal/CharacteristicTwoExpressions.js';
 import type {
   EvenOrthogonalCharacteristicTwoCharacter,
   EvenOrthogonalCharacteristicTwoParameter,
-} from './CharacteristicTwoTypes.js';
+} from '../../catalogs/orthogonal/CharacteristicTwoTypes.js';
+
 /**
  * Ordinary characteristic-two SO values on connected Jordan classes in both Witt forms.
  * Nonuniform terms use actual D-symbol restriction and the local unipotent column.
@@ -68,16 +54,25 @@ export class CharacteristicTwoOrthogonalCharacterExpression {
   readonly degree: ValuePolynomial;
   readonly characterCoordinates: OrthogonalCharacterExpressionData['characterCoordinates'];
   readonly characterConditions: OrthogonalCharacterExpressionData['characterConditions'];
+  /** Class and field conditions, independent of the dual character restrictions. */
   readonly conditions: OrthogonalCharacterExpressionData['conditions'];
+  /** Combined Green coefficients indexed by the formal determinant arguments. */
   readonly terms: readonly OrthogonalCharacterTerm[];
-  readonly #data: ReturnType<typeof characteristicTwoClassData>;
-  /** Retain the vector lattice and all rational connected labels.
-   * @throws RangeError for invalid data, an unavailable local unipotent table or a term-budget overflow. */
+  readonly #elements: readonly SymbolicElement[];
+
+  /**
+   * Retain the vector lattice, the connected unipotent label and the SO orientation.
+   * @param input Split or nonsplit even-dimensional vector group.
+   * @param character Dual primaries with an optional positive fixed-space row.
+   * @param parameter A marked connected class from the characteristic-two catalog.
+   * @param maximumTerms Bound on the expansion and its contributions, default 100,000.
+   * @throws RangeError for incompatible labels or a term-budget overflow.
+   */
   constructor(
     input: RootDatum | RootDatumCoset,
     character: EvenOrthogonalCharacteristicTwoCharacter,
     parameter: EvenOrthogonalCharacteristicTwoParameter,
-    maximumTerms: number = 100000,
+    maximumTerms: number = 100_000,
   ) {
     if (
       character.characteristic !== 2 ||
@@ -85,22 +80,23 @@ export class CharacteristicTwoOrthogonalCharacterExpression {
     ) {
       throw new RangeError('Select characteristic-two positive-core SO character labels');
     }
-    const budget = enumerationBudget(maximumTerms, 'maximumTerms'),
-      domain = orthogonalCharacterDomain(input, parameter);
+    const budget = enumerationBudget(maximumTerms, 'maximumTerms');
+    const domain = orthogonalCharacterDomain(input, parameter);
     const normalized = normalizedOrthogonalCharacter(character, domain);
     this.group = domain.group;
     if (domain.coset !== undefined) {
       this.coset = domain.coset;
     }
-    this.#data = characteristicTwoClassData(input, parameter);
-    this.parameter = this.#data.parameter;
+    const data = characteristicTwoClassData(parameter, domain.rank, domain.form);
+    this.#elements = data.elements;
+    this.parameter = data.parameter;
     this.character = Object.freeze({ ...normalized, characteristic: 2 });
     this.degree = orthogonalCharacterDegree(normalized, domain);
     const coordinates = orthogonalCharacterCoordinates(normalized);
     this.characterCoordinates = coordinates.coordinates;
     this.characterConditions = coordinates.conditions;
-    this.conditions = this.#data.conditions;
-    const fixed = this.#data.block;
+    this.conditions = data.conditions;
+    const fixed = data.block;
     if (
       normalized.factors.length === 0 &&
       normalized.residual !== undefined &&
@@ -135,13 +131,7 @@ export class CharacteristicTwoOrthogonalCharacterExpression {
       throw new RangeError('SO character expansion exceeds maximumTerms');
     }
     const sign = orthogonalInductionSign(domain, normalized.factors, normalized.residual);
-    const sums = new Map<
-      string,
-      {
-        argument: readonly EigenvalueExpression[];
-        coefficient: RationalLaurentPolynomial;
-      }
-    >();
+    const sums = new OrthogonalCharacterTerms();
     let terms = 0;
     const addPoint = (
       cycles: readonly EvenTorusCycle[],
@@ -152,38 +142,25 @@ export class CharacteristicTwoOrthogonalCharacterExpression {
       if (++terms > budget) {
         throw new RangeError('SO character contributions exceed maximumTerms');
       }
-      const argument = evenCharacterArguments(
+      const argument = orthogonalCharacterArguments(
         normalized.factors,
         cycles,
         point,
-        symbolicConstant(1),
-        false,
-      ).map((x) => orthogonalDeterminantArgument(x, this.#data.elements));
-      const key = JSON.stringify(argument.map(expressionKey));
-      const previous = sums.get(key);
-      const coefficient = rationalValue(
-        polynomialCombination([
-          [value, weight.mul(sign)],
-          [previous?.coefficient ?? ZERO, 1],
-        ]),
+        data.elements,
       );
-      sums.set(key, { argument, coefficient });
+      sums.add(argument, value, weight.mul(sign));
     };
     for (const c of core) {
       for (const f of free) {
-        const cycles = [...c.cycles, ...f.cycles],
-          weight = c.coefficient.mul(f.coefficient);
-        let orientation = normalized.orientation ?? 'even';
-        if (c.reverseOrthogonalFrame) {
-          if (orientation === 'even') {
-            orientation = 'odd';
-          } else {
-            orientation = 'even';
-          }
-        }
+        const cycles = [...c.cycles, ...f.cycles];
+        const weight = c.coefficient.mul(f.coefficient);
+        const orientation = orthogonalTorusOrientation(
+          normalized.orientation,
+          c.reverseOrthogonalFrame,
+        );
         const target = orthogonalCharacterCycles(domain, cycles, orientation);
         for (const t of signedBlockMatches(
-          this.#data.matching,
+          data.matching,
           target,
           budget,
           this.parameter.orientation,
@@ -197,46 +174,22 @@ export class CharacteristicTwoOrthogonalCharacterExpression {
     }
     if (residual && correction?.size) {
       for (const f of free) {
-        for (const t of nonuniformPositions(
-          this.#data,
-          residual.rank,
-          correction,
-          f.cycles,
-          budget,
-        )) {
+        for (const t of nonuniformPositions(data, residual.rank, correction, f.cycles, budget)) {
           addPoint(f.cycles, t.point, t.coefficient, f.coefficient);
         }
       }
     }
-    this.terms = Object.freeze(
-      [...sums.values()]
-        .filter((t) => !t.coefficient.isZero)
-        .map((t) =>
-          Object.freeze({ coefficient: t.coefficient, theta: thetaExpression(t.argument) }),
-        ),
-    );
+    this.terms = sums.finish();
     Object.freeze(this);
   }
-  /** Check the even field, rational class conditions and character orbit before exact evaluation.
-   * @throws RangeError for an incompatible field, eigenvalues or determinant exponent. */
+
+  /**
+   * Check the even field, rational class conditions and character orbit before exact evaluation.
+   * @throws RangeError for an incompatible field, eigenvalues or determinant exponent.
+   */
   specialize(
     options: DeligneLusztigExpressionSpecialization,
   ): SpecializedOrthogonalCharacterExpression {
-    const { q, values } = validatedEigenvalues(this.#data.elements, this.conditions, options),
-      exponents = characterExponents(this, q, options);
-    let value = CyclotomicNumber.of(0);
-    const terms = this.terms.map((t) => {
-      const theta = characterTermPhase(t, q, values, exponents),
-        coefficient = Rational.of(t.coefficient.evaluate(q)),
-        contribution = theta.mul(coefficient);
-      value = value.add(contribution);
-      return Object.freeze({ theta, coefficient, contribution });
-    });
-    return Object.freeze({
-      fieldSize: q,
-      degree: this.degree.evaluate(q).toBigInt(),
-      terms: Object.freeze(terms),
-      value,
-    });
+    return specializeOrthogonalCharacter(this, this.#elements, options);
   }
 }

@@ -1,29 +1,29 @@
-import type { Matrix } from '../../../algebra/Matrix.js';
-import type { RationalLaurentPolynomial } from '../../../algebra/RationalLaurentPolynomial.js';
-import type { RootDatum } from '../../../rootdata/RootDatum.js';
-import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
-import type { OddOrthogonalJordanParameter } from '../symbolic/ConstrainedExpressionTypes.js';
-import { deligneLusztigExpression } from '../symbolic/DeligneLusztigExpression.js';
-import { symbolicConstant } from '../symbolic/SymbolicElements.js';
-import { oddOrthogonalDomain } from '../symbolic/orthogonal/OddOrthogonalCycles.js';
+import type { Matrix } from '../../../../algebra/Matrix.js';
+import type { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
+import type { RootDatum } from '../../../../rootdata/RootDatum.js';
+import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
+import type { OddOrthogonalJordanParameter } from '../../symbolic/ConstrainedExpressionTypes.js';
+import { deligneLusztigExpression } from '../../symbolic/DeligneLusztigExpression.js';
+import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
+import { oddOrthogonalDomain } from '../../symbolic/orthogonal/OddOrthogonalCycles.js';
 import {
   orthogonalBlockChoices,
   orthogonalParameters,
   orthogonalWittSign,
   orthogonalSelections,
   type OrthogonalBlockChoice,
-} from '../symbolic/orthogonal/OrthogonalBlockClasses.js';
+} from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
 import {
   numericJordanRecord,
   orthogonalJordanBlocks,
   orthogonalJordanRecord,
   withOrthogonalClass,
 } from './OrthogonalJordanData.js';
-import { realizableProfiles, totalMultiplicity } from './PrimaryCounting.js';
-import { normalizedPrimary, primaryRank } from './PrimaryProfiles.js';
+import { realizableProfiles, totalMultiplicity } from '../PrimaryCounting.js';
+import { normalizedPrimary, primaryRank } from '../PrimaryProfiles.js';
 import { orthogonalFieldSize } from './RegularOrthogonalClasses.js';
-import { traceOrbitCount } from './TraceOrbitCounts.js';
-import { jordanCycles, type DecoratedTraceOrbit } from './TraceOrbits.js';
+import { traceOrbitCount } from '../TraceOrbitCounts.js';
+import { jordanCycles, type DecoratedTraceOrbit } from '../TraceOrbits.js';
 import type {
   NumericOddOrthogonalJordanInfo,
   OddOrthogonalJordanExpression,

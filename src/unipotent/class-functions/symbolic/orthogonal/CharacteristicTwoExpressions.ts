@@ -1,34 +1,29 @@
-import type {
-  SymbolicElement,
-  SymbolicClassCondition,
-} from '../../symbolic/SymbolicElementTypes.js';
-import type { RootDatum } from '../../../../rootdata/RootDatum.js';
-import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
-import { subspets } from '../../../../rootdata/RootDatumSubcoset.js';
-import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
-import { evenOrthogonalDomain } from '../../symbolic/orthogonal/EvenOrthogonalCycles.js';
-import {
-  normalizedLinearBlocks,
-  linearMatchingBlock,
-} from '../../symbolic/signed-cycles/LinearBlocks.js';
+import type { SymbolicElement, SymbolicClassCondition } from '../SymbolicElementTypes.js';
+import { symbolicConstant } from '../SymbolicElements.js';
+import { evenJordanForm } from './EvenOrthogonalJordanLabels.js';
+import { orthogonalMatchingBlock } from './OrthogonalBlockGreen.js';
+import { normalizedLinearBlocks, linearMatchingBlock } from '../signed-cycles/LinearBlocks.js';
 import {
   cycleExpressionData,
+  type SignedCycleContext,
   nonSelfDualCycleConditions,
-} from '../../symbolic/signed-cycles/SignedCycleData.js';
+} from '../signed-cycles/SignedCycleData.js';
 import {
   signedBlockMatches,
   type SignedMatchingBlock,
-} from '../../symbolic/signed-cycles/SignedBlockMatching.js';
-import type { ConstrainedExpressionData } from '../../symbolic/ConstrainedExpressionTypes.js';
-import type { EvenOrthogonalJordanParameter } from '../EvenOrthogonalJordanTypes.js';
-import { characteristicTwoBlock, characteristicTwoGreen } from './CharacteristicTwoBlocks.js';
-import type { EvenOrthogonalCharacteristicTwoParameter } from './CharacteristicTwoTypes.js';
-/** Characteristic-two matching uses the Dickson parity of the natural signed permutations.
- * The single fixed SO block remains connected; no component sum fuses its labels. */
+} from '../signed-cycles/SignedBlockMatching.js';
+import type { ConstrainedExpressionData } from '../ConstrainedExpressionTypes.js';
+import type { EvenOrthogonalJordanParameter } from '../../catalogs/orthogonal/EvenOrthogonalJordanTypes.js';
+import { characteristicTwoBlock, type CharacteristicTwoBlock } from './CharacteristicTwoBlocks.js';
+import type { EvenOrthogonalCharacteristicTwoParameter } from '../../catalogs/orthogonal/CharacteristicTwoTypes.js';
+
+/**
+ * Characteristic-two matching uses the Dickson parity of the natural signed permutations.
+ * The single fixed SO block remains connected and retains its individual label.
+ */
 export interface CharacteristicTwoClassData {
-  readonly context: ReturnType<typeof evenOrthogonalDomain>;
   readonly parameter: EvenOrthogonalCharacteristicTwoParameter;
-  readonly block: ReturnType<typeof characteristicTwoBlock> | undefined;
+  readonly block: CharacteristicTwoBlock | undefined;
   readonly elements: readonly SymbolicElement[];
   readonly conditions: readonly SymbolicClassCondition[];
   readonly matching: readonly SignedMatchingBlock[];
@@ -36,15 +31,15 @@ export interface CharacteristicTwoClassData {
 
 /** Validate a supplied connected SO class without constructing any torus or Green value. */
 export function characteristicTwoClassData(
-  input: RootDatum | RootDatumCoset,
   parameter: EvenOrthogonalJordanParameter,
+  rank: number,
+  form: 'split' | 'nonsplit',
 ): CharacteristicTwoClassData {
-  const context = evenOrthogonalDomain(input),
-    unit = symbolicConstant(1);
+  const unit = symbolicConstant(1);
   if (parameter.characteristic !== 2 || parameter.minusOne !== undefined) {
     throw new RangeError('Select characteristic-two SO labels with one fixed space');
   }
-  let block: ReturnType<typeof characteristicTwoBlock> | undefined;
+  let block: CharacteristicTwoBlock | undefined;
   if (parameter.plusOne !== undefined) {
     block = characteristicTwoBlock(
       parameter.plusOne.rank,
@@ -52,15 +47,8 @@ export function characteristicTwoClassData(
       parameter.plusOne.unipotentLabel,
     );
   }
-  const linear = normalizedLinearBlocks(
-    parameter,
-    context.frame.weights.length - (block?.info.rank ?? 0),
-    unit,
-  );
-  const sign =
-    linear.blocks.reduce((v, b) => v * b.sign ** b.multiplicity, 1) *
-    (1 - 2 * Number(block?.info.form === 'nonsplit'));
-  if (sign !== 1 - 2 * Number(context.form === 'nonsplit')) {
+  const linear = normalizedLinearBlocks(parameter, rank - (block?.info.rank ?? 0), unit);
+  if (evenJordanForm(linear.blocks, block?.info) !== form) {
     throw new RangeError('The class Witt signs must give the ambient SO form');
   }
   const orientation = parameter.orientation;
@@ -73,7 +61,6 @@ export function characteristicTwoClassData(
   const matching: SignedMatchingBlock[] = linear.blocks.map((b) => linearMatchingBlock(b, unit));
   let fixed: Pick<EvenOrthogonalCharacteristicTwoParameter, 'plusOne'> = {};
   if (block !== undefined) {
-    const selected = block;
     fixed = {
       plusOne: {
         rank: block.info.rank,
@@ -81,16 +68,7 @@ export function characteristicTwoClassData(
         unipotentLabel: block.info.unipotentLabel,
       },
     };
-    matching.push({
-      capacity: block.info.rank,
-      phases: Object.freeze([unit]),
-      requiredSign: (1 - 2 * Number(block.info.form === 'nonsplit')) as 1 | -1,
-      relativeCycle: (c) => c,
-      greenValue: (cycles) => ({
-        direct: characteristicTwoGreen(selected, cycles, false),
-        reversed: characteristicTwoGreen(selected, cycles, true),
-      }),
-    });
+    matching.push(orthogonalMatchingBlock(block, 1));
   }
   const marked: EvenOrthogonalCharacteristicTwoParameter = Object.freeze({
     kind: 'even-orthogonal',
@@ -101,7 +79,6 @@ export function characteristicTwoClassData(
     orientation,
   });
   return Object.freeze({
-    context,
     parameter: marked,
     block,
     elements: linear.elements,
@@ -115,14 +92,13 @@ export function characteristicTwoClassData(
 
 /** Evaluate the exact Green sum using the same pure class translation. */
 export function characteristicTwoOrthogonalData(
-  input: RootDatum | RootDatumCoset,
-  word: readonly number[],
+  context: SignedCycleContext & { readonly form: 'split' | 'nonsplit' },
   parameter: EvenOrthogonalJordanParameter,
   maximumTerms: number,
 ): ConstrainedExpressionData<EvenOrthogonalCharacteristicTwoParameter> {
-  const data = characteristicTwoClassData(input, parameter);
+  const data = characteristicTwoClassData(parameter, context.frame.weights.length, context.form);
   return cycleExpressionData(
-    { ...data.context, torus: subspets(input, [], word) },
+    context,
     {
       parameter: data.parameter,
       multiplier: symbolicConstant(1),

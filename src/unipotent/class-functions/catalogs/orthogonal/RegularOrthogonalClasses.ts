@@ -1,21 +1,21 @@
-import { ONE, q } from '../../../algebra/LaurentPolynomial.js';
-import { finiteField } from '../../FiniteField.js';
+import { ONE, q } from '../../../../algebra/LaurentPolynomial.js';
+import { finiteField } from '../../../FiniteField.js';
 import type {
   EvenOrthogonalRegularCycleParameter,
   OddOrthogonalRegularCycleParameter,
   SignedEigenvalueCycle,
-} from '../symbolic/ConstrainedExpressionTypes.js';
-import { symbolicConstant } from '../symbolic/SymbolicElements.js';
-import { planeSign } from '../symbolic/orthogonal/RegularOrthogonalCycles.js';
-import { symbolicCycleElement } from '../symbolic/signed-cycles/SignedCycleData.js';
-import { normalizedPrimary } from './PrimaryProfiles.js';
+} from '../../symbolic/ConstrainedExpressionTypes.js';
+import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
+import { planeSign } from '../../symbolic/orthogonal/RegularOrthogonalCycles.js';
+import { symbolicCycleElement } from '../../symbolic/signed-cycles/SignedCycleData.js';
+import { normalizedPrimary } from '../PrimaryProfiles.js';
 import {
   orthogonalTraceSupply,
   traceOrbitKeys,
   type DecoratedTraceOrbit,
   type SignedTraceOrbit,
   type TraceOrbitKey,
-} from './TraceOrbits.js';
+} from '../TraceOrbits.js';
 
 type RegularParameter = OddOrthogonalRegularCycleParameter | EvenOrthogonalRegularCycleParameter;
 

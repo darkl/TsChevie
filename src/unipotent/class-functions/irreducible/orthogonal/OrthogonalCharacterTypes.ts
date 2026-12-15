@@ -9,7 +9,7 @@ import type {
   OddOrthogonalRegularCycleParameter,
   EvenOrthogonalRegularCycleParameter,
 } from '../../symbolic/ConstrainedExpressionTypes.js';
-import type { EvenOrthogonalJordanParameter } from '../../catalogs/EvenOrthogonalJordanTypes.js';
+import type { EvenOrthogonalJordanParameter } from '../../catalogs/orthogonal/EvenOrthogonalJordanTypes.js';
 import type {
   DeligneLusztigExpressionSpecialization,
   EigenvalueExpression,

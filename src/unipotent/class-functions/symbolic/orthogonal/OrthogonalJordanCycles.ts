@@ -1,4 +1,4 @@
-import type { EvenOrthogonalJordanParameter } from '../../catalogs/EvenOrthogonalJordanTypes.js';
+import type { EvenOrthogonalJordanParameter } from '../../catalogs/orthogonal/EvenOrthogonalJordanTypes.js';
 import type {
   ConstrainedExpressionData,
   OddOrthogonalJordanParameter,

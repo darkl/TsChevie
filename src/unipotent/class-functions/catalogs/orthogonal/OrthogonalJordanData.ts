@@ -1,27 +1,31 @@
-import { ONE, type LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
-import { linearCentralizerOrder } from '../GeneralLinearClasses.js';
+import { ONE, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
+import { linearCentralizerOrder } from '../../GeneralLinearClasses.js';
+import type { EvenOrthogonalCharacteristicTwoInfo } from './CharacteristicTwoTypes.js';
 import type { EvenOrthogonalJordanInfo } from './EvenOrthogonalJordanTypes.js';
 import type { OddOrthogonalJordanInfo } from './OddOrthogonalJordanTypes.js';
 import { orthogonalFieldSize } from './RegularOrthogonalClasses.js';
-import type { RationalLaurentPolynomial } from '../../../algebra/RationalLaurentPolynomial.js';
+import type { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import type {
   ConstrainedDeligneLusztigExpression,
   ConstrainedParameter,
   SignedJordanCycle,
-} from '../symbolic/ConstrainedExpressionTypes.js';
-import { symbolicConstant } from '../symbolic/SymbolicElements.js';
+} from '../../symbolic/ConstrainedExpressionTypes.js';
+import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
 import {
   orthogonalBlockChoices,
   type OrthogonalBlockChoice,
-} from '../symbolic/orthogonal/OrthogonalBlockClasses.js';
-import { orthogonalUnipotentOrder } from '../symbolic/orthogonal/OrthogonalBlockGreen.js';
-import { primaryBlockSize, primaryProfiles } from './PrimaryProfiles.js';
+} from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
+import {
+  orthogonalUnipotentOrder,
+  type OrthogonalGreenBlock,
+} from '../../symbolic/orthogonal/OrthogonalBlockGreen.js';
+import { primaryBlockSize, primaryProfiles } from '../PrimaryProfiles.js';
 import {
   orthogonalTraceSupply,
   traceOrbitKeys,
   type DecoratedTraceOrbit,
   type TraceOrbitKey,
-} from './TraceOrbits.js';
+} from '../TraceOrbits.js';
 
 /** A zero-dimensional eigenspace contributes one empty choice, with no Witt sign. */
 export function* evenBlockChoices(
@@ -74,21 +78,26 @@ export function withOrthogonalClass<
     readonly classMultiplicity: RationalLaurentPolynomial;
     readonly parameter: Parameter;
   },
->(formula: ConstrainedDeligneLusztigExpression<Parameter>, classInfo: Info) {
+>(
+  formula: ConstrainedDeligneLusztigExpression<Parameter>,
+  classInfo: Info,
+  checkField: (fieldSize: number | bigint) => bigint = orthogonalFieldSize,
+) {
   return Object.freeze({
     ...formula,
     classInfo,
     classExists(fieldSize: number | bigint): boolean {
-      const q = orthogonalFieldSize(fieldSize);
+      const q = checkField(fieldSize);
       return classInfo.classMultiplicity.evaluate(q).toBigInt() > 0n;
     },
   });
 }
 
-function orderOfElement(
+/** Multiply the occupied connected factors and the stabilizer of the selected labels once. */
+export function orthogonalCentralizerOrder(
   primary: readonly DecoratedTraceOrbit[],
-  plus: OrthogonalBlockChoice | undefined,
-  minus: OrthogonalBlockChoice | undefined,
+  plus: OrthogonalGreenBlock | undefined,
+  minus: OrthogonalGreenBlock | undefined,
   stabilizer: bigint,
   semisimple: boolean,
 ): LaurentPolynomial {
@@ -170,38 +179,55 @@ export function orthogonalJordanRecord<
       return (keys ??= traceOrbitKeys(this.parameter.cycles, symbolicConstant(1)));
     },
     get connectedOrderPolynomial(): LaurentPolynomial {
-      return (connected ??= orderOfElement(primary, plus, minus, 1n, true));
+      return (connected ??= orthogonalCentralizerOrder(primary, plus, minus, 1n, true));
     },
     get centralizerOrderPolynomial(): LaurentPolynomial {
       if (isSemisimple) {
         return (full ??= this.connectedOrderPolynomial.mul(componentGroupOrder));
       }
-      return (full ??= orderOfElement(primary, plus, minus, componentStabilizerOrder, false));
+      return (full ??= orthogonalCentralizerOrder(
+        primary,
+        plus,
+        minus,
+        componentStabilizerOrder,
+        false,
+      ));
     },
   });
 }
 
-type JordanInfo = OddOrthogonalJordanInfo | EvenOrthogonalJordanInfo;
+type JordanInfo =
+  | OddOrthogonalJordanInfo
+  | EvenOrthogonalJordanInfo
+  | EvenOrthogonalCharacteristicTwoInfo;
 
 /**
  * Specialize the count and keep the original label data. Forward the lazy
  * fields explicitly so counting classes never builds marks or Green factors.
  */
-export function numericJordanRecord<
-  Info extends JordanInfo,
-  Labels extends Pick<Info, 'plusOne' | 'minusOne'>,
->(info: Info, fieldSize: bigint, classMultiplicity: bigint, labels: Labels) {
-  const profile: Info['profile'] = info.profile;
+export function numericJordanRecord<Info extends JordanInfo, Labels extends Pick<Info, 'plusOne'>>(
+  info: Info,
+  fieldSize: bigint,
+  classMultiplicity: bigint,
+  labels: Labels,
+) {
+  // Preserve the specific field predicate and component orders of this catalog.
+  const metadata: Pick<
+    Info,
+    'profile' | 'conditions' | 'componentGroupOrder' | 'componentStabilizerOrder'
+  > = {
+    profile: info.profile,
+    conditions: info.conditions,
+    componentGroupOrder: info.componentGroupOrder,
+    componentStabilizerOrder: info.componentStabilizerOrder,
+  };
   return Object.freeze({
     name: info.name,
-    profile,
+    ...metadata,
     isSemisimple: info.isSemisimple,
     ...labels,
     fieldSize,
     classMultiplicity,
-    conditions: info.conditions,
-    componentGroupOrder: info.componentGroupOrder,
-    componentStabilizerOrder: info.componentStabilizerOrder,
     get parameter(): Info['parameter'] {
       return info.parameter;
     },

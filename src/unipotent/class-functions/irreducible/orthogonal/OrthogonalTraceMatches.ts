@@ -78,11 +78,11 @@ export function orthogonalTraceMatches(
       parameter.minusOne,
     ));
   } else {
-    let form: 'split' | 'nonsplit' = 'split';
-    if (domain.nonsplit) {
-      form = 'nonsplit';
-    }
-    ({ plus: positive, minus: negative } = evenJordanSelection(parameter, parameter.cycles, form));
+    ({ plus: positive, minus: negative } = evenJordanSelection(
+      parameter,
+      parameter.cycles,
+      domain.form,
+    ));
   }
   let [d, e] = defects ?? [h, h];
   if (!domain.even && !defects) {

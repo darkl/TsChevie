@@ -2,7 +2,7 @@ import type { SpecialLinearParameter } from '../../catalogs/SpecialLinearClassCa
 import type { SpecialUnitaryParameter } from '../../catalogs/SpecialUnitaryDomain.js';
 import type { UnitaryJordanParameter } from '../../catalogs/UnitaryClassCatalog.js';
 import type { EigenvalueExpression } from '../ExpressionTypes.js';
-import type { EvenOrthogonalJordanParameter } from '../../catalogs/EvenOrthogonalJordanTypes.js';
+import type { EvenOrthogonalJordanParameter } from '../../catalogs/orthogonal/EvenOrthogonalJordanTypes.js';
 import { freezeMatrix, integerInverse, multiply } from '../../../../algebra/Matrix.js';
 import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';

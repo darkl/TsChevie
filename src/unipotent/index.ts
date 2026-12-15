@@ -366,8 +366,8 @@ export type {
 export {
   EvenOrthogonalClassCatalog,
   evenOrthogonalClassTypes,
-} from './class-functions/catalogs/EvenOrthogonalClassCatalog.js';
-export { EvenOrthogonalJordanCatalog } from './class-functions/catalogs/EvenOrthogonalJordanCatalog.js';
+} from './class-functions/catalogs/orthogonal/EvenOrthogonalClassCatalog.js';
+export { EvenOrthogonalJordanCatalog } from './class-functions/catalogs/orthogonal/EvenOrthogonalJordanCatalog.js';
 export type {
   EvenOrthogonalJordanBlock,
   EvenOrthogonalConnectedLabels,
@@ -378,24 +378,24 @@ export type {
   EvenOrthogonalJordanInfo,
   EvenOrthogonalJordanExpression,
   NumericEvenOrthogonalJordanInfo,
-} from './class-functions/catalogs/EvenOrthogonalJordanTypes.js';
+} from './class-functions/catalogs/orthogonal/EvenOrthogonalJordanTypes.js';
 export type {
   EvenOrthogonalClassProfile,
   EvenOrthogonalClassInfo,
   NumericEvenOrthogonalClassInfo,
   EvenOrthogonalClassExistenceCondition,
-} from './class-functions/catalogs/EvenOrthogonalClassCatalog.js';
+} from './class-functions/catalogs/orthogonal/EvenOrthogonalClassCatalog.js';
 
 export {
   OddOrthogonalClassCatalog,
   oddOrthogonalClassTypes,
-} from './class-functions/catalogs/OddOrthogonalClassCatalog.js';
+} from './class-functions/catalogs/orthogonal/OddOrthogonalClassCatalog.js';
 export type {
   OddOrthogonalClassProfile,
   OddOrthogonalClassInfo,
   NumericOddOrthogonalClassInfo,
   OddOrthogonalClassExistenceCondition,
-} from './class-functions/catalogs/OddOrthogonalClassCatalog.js';
+} from './class-functions/catalogs/orthogonal/OddOrthogonalClassCatalog.js';
 export type {
   SignedTraceOrbit,
   DecoratedTraceOrbit,
@@ -403,13 +403,13 @@ export type {
   TraceOrbitCapacity,
 } from './class-functions/catalogs/TraceOrbits.js';
 
-export { OddOrthogonalJordanCatalog } from './class-functions/catalogs/OddOrthogonalJordanCatalog.js';
+export { OddOrthogonalJordanCatalog } from './class-functions/catalogs/orthogonal/OddOrthogonalJordanCatalog.js';
 export type {
   OddOrthogonalJordanExpression,
   OddOrthogonalJordanInfo,
   NumericOddOrthogonalJordanInfo,
   OddOrthogonalJordanProfile,
-} from './class-functions/catalogs/OddOrthogonalJordanTypes.js';
+} from './class-functions/catalogs/orthogonal/OddOrthogonalJordanTypes.js';
 export type { OrthogonalBlockOrbit } from './class-functions/symbolic/orthogonal/OrthogonalBlockClasses.js';
 
 export {
@@ -426,7 +426,7 @@ export type {
   UnipotentCharacterValueData,
 } from './class-functions/irreducible/UnipotentCharacterValueTypes.js';
 
-export { CharacteristicTwoOrthogonalCharacterExpression } from './class-functions/catalogs/orthogonal/CharacteristicTwoCharacters.js';
+export { CharacteristicTwoOrthogonalCharacterExpression } from './class-functions/irreducible/orthogonal/CharacteristicTwoCharacters.js';
 export { EvenOrthogonalCharacteristicTwoCatalog } from './class-functions/catalogs/orthogonal/CharacteristicTwoCatalog.js';
 export type {
   EvenOrthogonalCharacteristicTwoCharacter,

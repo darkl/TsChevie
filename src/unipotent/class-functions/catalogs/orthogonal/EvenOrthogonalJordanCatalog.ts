@@ -1,9 +1,9 @@
-import type { Matrix } from '../../../algebra/Matrix.js';
-import type { RationalLaurentPolynomial } from '../../../algebra/RationalLaurentPolynomial.js';
-import type { RootDatum } from '../../../rootdata/RootDatum.js';
-import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
-import { symbolicConstant } from '../symbolic/SymbolicElements.js';
-import { evenOrthogonalDomain } from '../symbolic/orthogonal/EvenOrthogonalCycles.js';
+import type { Matrix } from '../../../../algebra/Matrix.js';
+import type { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
+import type { RootDatum } from '../../../../rootdata/RootDatum.js';
+import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
+import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
+import { evenOrthogonalDomain } from '../../symbolic/orthogonal/EvenOrthogonalCycles.js';
 import {
   evenJordanForm,
   evenJordanLabels,
@@ -11,10 +11,10 @@ import {
   evenJordanSelection,
   orientations,
   type EvenBlock,
-} from '../symbolic/orthogonal/EvenOrthogonalJordanLabels.js';
-import { deligneLusztigExpression } from '../symbolic/DeligneLusztigExpression.js';
-import { realizableProfiles, totalMultiplicity } from './PrimaryCounting.js';
-import { normalizedPrimary, primaryRank } from './PrimaryProfiles.js';
+} from '../../symbolic/orthogonal/EvenOrthogonalJordanLabels.js';
+import { deligneLusztigExpression } from '../../symbolic/DeligneLusztigExpression.js';
+import { realizableProfiles, totalMultiplicity } from '../PrimaryCounting.js';
+import { normalizedPrimary, primaryRank } from '../PrimaryProfiles.js';
 import { orthogonalFieldSize } from './RegularOrthogonalClasses.js';
 import {
   evenBlockChoices,
@@ -23,8 +23,8 @@ import {
   orthogonalJordanRecord,
   withOrthogonalClass,
 } from './OrthogonalJordanData.js';
-import { traceOrbitCount } from './TraceOrbitCounts.js';
-import { jordanCycles, type DecoratedTraceOrbit } from './TraceOrbits.js';
+import { traceOrbitCount } from '../TraceOrbitCounts.js';
+import { jordanCycles, type DecoratedTraceOrbit } from '../TraceOrbits.js';
 import type {
   CanonicalEvenOrthogonalJordanProfile,
   EvenOrthogonalBlockOrbit,

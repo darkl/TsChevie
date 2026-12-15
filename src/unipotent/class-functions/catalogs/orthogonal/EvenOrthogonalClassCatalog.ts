@@ -1,35 +1,35 @@
-import { EvenOrthogonalCharacteristicTwoCatalog } from './orthogonal/CharacteristicTwoCatalog.js';
-import type { LaurentPolynomial } from '../../../algebra/LaurentPolynomial.js';
-import type { Matrix } from '../../../algebra/Matrix.js';
-import type { RationalLaurentPolynomial } from '../../../algebra/RationalLaurentPolynomial.js';
-import type { RootDatum } from '../../../rootdata/RootDatum.js';
-import type { RootDatumCoset } from '../../../rootdata/RootDatumCoset.js';
+import { EvenOrthogonalCharacteristicTwoCatalog } from './CharacteristicTwoCatalog.js';
+import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
+import type { Matrix } from '../../../../algebra/Matrix.js';
+import type { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
+import type { RootDatum } from '../../../../rootdata/RootDatum.js';
+import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import type {
   EvenOrthogonalLabel,
   EvenOrthogonalRegularCycleParameter,
-} from '../symbolic/ConstrainedExpressionTypes.js';
+} from '../../symbolic/ConstrainedExpressionTypes.js';
 import {
   evenOrthogonalComponents,
   evenOrthogonalDomain,
   evenOrthogonalForm,
   evenOrthogonalLabels,
-} from '../symbolic/orthogonal/EvenOrthogonalCycles.js';
+} from '../../symbolic/orthogonal/EvenOrthogonalCycles.js';
 import { EvenOrthogonalJordanCatalog } from './EvenOrthogonalJordanCatalog.js';
-import { realizableProfiles, totalMultiplicity } from './PrimaryCounting.js';
-import { primaryProfiles } from './PrimaryProfiles.js';
+import { realizableProfiles, totalMultiplicity } from '../PrimaryCounting.js';
+import { primaryProfiles } from '../PrimaryProfiles.js';
 import {
   numericRegularRecord,
   orthogonalFieldSize,
   regularOrthogonalRecord,
   regularPrimary,
 } from './RegularOrthogonalClasses.js';
-import { traceOrbitCount } from './TraceOrbitCounts.js';
+import { traceOrbitCount } from '../TraceOrbitCounts.js';
 import type {
   DecoratedTraceOrbit,
   SignedTraceOrbit,
   TraceOrbitCapacity,
   TraceOrbitKey,
-} from './TraceOrbits.js';
+} from '../TraceOrbits.js';
 
 /** A rational regular semisimple family in even SO, including its two possible ±1 planes. */
 export interface EvenOrthogonalClassProfile extends EvenOrthogonalLabel {

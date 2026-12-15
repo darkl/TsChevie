@@ -45,9 +45,9 @@ export function orthogonalCoreGroup(
 export interface OrthogonalCharacterDomain {
   readonly group: RootDatum;
   readonly coset?: RootDatumCoset;
-  readonly frame: Pick<SignedCycleFrame, 'weights' | 'similitude' | 'rootOrder'>;
+  readonly frame: SignedCycleFrame;
   readonly even: boolean;
-  readonly nonsplit: boolean;
+  readonly form: 'split' | 'nonsplit';
   readonly rank: number;
 }
 
@@ -58,13 +58,12 @@ export function orthogonalCharacterDomain(
 ): OrthogonalCharacterDomain {
   if (parameter.kind === 'odd-orthogonal') {
     const data = oddOrthogonalDomain(input);
-    return { ...data, even: false, nonsplit: false, rank: data.frame.weights.length };
+    return { ...data, even: false, form: 'split', rank: data.frame.weights.length };
   }
   const data = evenOrthogonalDomain(input);
   return {
     ...data,
     even: true,
-    nonsplit: data.form === 'nonsplit',
     rank: data.frame.weights.length,
   };
 }
@@ -159,7 +158,7 @@ export function normalizedOrthogonalCharacter(
       'Type-A dual factors must fill the vector rank; fixed dual spaces need local orthogonal traces',
     );
   }
-  if (domain.even && form !== 1 - 2 * Number(domain.nonsplit)) {
+  if (domain.even && form !== 1 - 2 * Number(domain.form === 'nonsplit')) {
     throw new RangeError('The dual primary Witt signs must give the ambient SO form');
   }
   const extra: {
@@ -249,7 +248,7 @@ export function orthogonalCharacterDegree(
     numerator = numerator.mul(q.pow(2 * i).sub(1));
   }
   if (domain.even) {
-    numerator = numerator.mul(q.pow(n).sub(1 - 2 * Number(domain.nonsplit)));
+    numerator = numerator.mul(q.pow(n).sub(1 - 2 * Number(domain.form === 'nonsplit')));
   }
   const degrees: ValuePolynomial[] = [];
   for (const core of [character.residual, character.negative]) {
