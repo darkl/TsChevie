@@ -11,7 +11,7 @@ import type {
   OrthogonalPlane,
 } from '../ConstrainedExpressionTypes.js';
 import type { SignedCycleContext } from '../signed-cycles/SignedCycleData.js';
-import { evenOrthogonalFrame } from '../signed-cycles/SignedCycleFrame.js';
+import { evenOrthogonalFrame, type SignedCycleFrame } from '../signed-cycles/SignedCycleFrame.js';
 import {
   planeSign,
   regularOrthogonalCycles,
@@ -23,7 +23,10 @@ type WittForm = Exclude<OrthogonalPlane, 'absent'>;
 /** On the natural weights, the normalized nonsplit Frobenius inverts the first pair. */
 export function evenOrthogonalDomain(
   input: RootDatum | RootDatumCoset,
-): Omit<SignedCycleContext, 'torus'> & { readonly form: WittForm } {
+): Omit<SignedCycleContext, 'torus' | 'frame'> & {
+  readonly form: WittForm;
+  readonly frame: SignedCycleFrame;
+} {
   if (!(input instanceof RootDatumCoset)) {
     return { group: input, frame: evenOrthogonalFrame(input), form: 'split' };
   }

@@ -427,6 +427,21 @@ export type {
 } from './class-functions/irreducible/UnipotentCharacterValueTypes.js';
 
 export {
+  OrthogonalCharacterExpression,
+  orthogonalCharacterExpression,
+} from './class-functions/irreducible/orthogonal/OrthogonalCharacterExpression.js';
+export type {
+  OrthogonalCharacterFactor,
+  OrthogonalJordanCharacter,
+  OrthogonalValueParameter,
+  OrthogonalCharacterCoordinate,
+  OrthogonalCharacterCondition,
+  OrthogonalCharacterTerm,
+  SpecializedOrthogonalCharacterExpression,
+  OrthogonalCharacterExpressionData,
+} from './class-functions/irreducible/orthogonal/OrthogonalCharacterTypes.js';
+
+export {
   SymplecticCharacterExpression,
   symplecticCharacterExpression,
 } from './class-functions/irreducible/even-symplectic/SymplecticCharacterExpression.js';

@@ -2,35 +2,8 @@ import { rootdatum } from '../../../rootdata/RootDatumConstructors.js';
 import { LusztigTable } from '../../levi/lusztig/Lusztig.js';
 import type { UnipotentCharacterParameter } from '../../UnipotentCharacterTypes.js';
 import { unipotentCharacters } from '../../UnipotentCharacters.js';
-import { signedWordImage } from '../../classical/characters/SignedWords.js';
+import { signedPermutationWord } from '../../classical/characters/SignedWords.js';
 import type { EvenLeviFactor } from './even-symplectic/EvenCharacterTypes.js';
-
-/** A word for a signed image, in the existing tip-first signed-coordinate convention. */
-function signedWord(image: readonly number[], chain: readonly number[]): readonly number[] {
-  const p = [...image],
-    word: number[] = [];
-  for (let last = p.length - 1; last >= 0; last--) {
-    let at = p.findIndex((x) => Math.abs(x) === last + 1);
-    const swap = (i: number): void => {
-      [p[i - 1], p[i]] = [p[i], p[i - 1]];
-      word.push(chain[i]);
-    };
-    if (p[at] < 0) {
-      while (at > 0) {
-        swap(at--);
-      }
-      p[0] = -p[0];
-      word.push(chain[0]);
-    }
-    while (at < last) {
-      swap(++at);
-    }
-  }
-  if (JSON.stringify(signedWordImage(chain, word)) !== JSON.stringify(image)) {
-    throw new Error('Signed Levi word did not recover its certified return action');
-  }
-  return Object.freeze(word);
-}
 
 const cache = new Map<string, LusztigTable>();
 
@@ -71,7 +44,7 @@ export function symplecticLeviModel(
   if (offset !== rank) {
     throw new RangeError('Rational Levi factors must fill the ambient rank');
   }
-  const table = new LusztigTable(group, roots, signedWord(image, chain));
+  const table = new LusztigTable(group, roots, signedPermutationWord(image, chain));
   cache.set(key, table);
   return table;
 }

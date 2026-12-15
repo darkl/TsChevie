@@ -1,0 +1,82 @@
+import type { RootDatum } from '../../../../rootdata/RootDatum.js';
+import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
+import type { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
+import type { Rational } from '../../../../algebra/Rational.js';
+import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
+import type { SymbolicClassCondition } from '../../symbolic/SymbolicElementTypes.js';
+import type {
+  OddOrthogonalJordanParameter,
+  OddOrthogonalRegularCycleParameter,
+  EvenOrthogonalRegularCycleParameter,
+} from '../../symbolic/ConstrainedExpressionTypes.js';
+import type { EvenOrthogonalJordanParameter } from '../../catalogs/EvenOrthogonalJordanTypes.js';
+import type {
+  DeligneLusztigExpressionSpecialization,
+  EigenvalueExpression,
+} from '../../symbolic/ExpressionTypes.js';
+import type {
+  SymplecticCharacterFactor,
+  SymplecticCharacterCoordinate,
+  SymplecticCharacterCondition,
+} from '../even-symplectic/EvenCharacterTypes.js';
+
+/** A GL_m(q^d) or U_m(q^d) unipotent partition twisted by a determinant character. */
+export type OrthogonalCharacterFactor = SymplecticCharacterFactor;
+
+/** An odd-characteristic series with full dual centralizer consisting of type-A factors. */
+export interface OrthogonalJordanCharacter {
+  /** Distinct reciprocal dual orbits. Sum degree * partition size equals the vector rank. */
+  readonly factors: readonly OrthogonalCharacterFactor[];
+  /**
+   * Even SO has two embeddings related by one coordinate inversion.
+   * Omission selects even. Odd SO permits only even, as its Weyl group contains that inversion.
+   */
+  readonly orientation?: 'even' | 'odd';
+}
+
+/** Already supported vector SO rational Jordan classes, retaining their Witt and component labels. */
+export type OrthogonalValueParameter =
+  | OddOrthogonalJordanParameter
+  | OddOrthogonalRegularCycleParameter
+  | EvenOrthogonalJordanParameter
+  | EvenOrthogonalRegularCycleParameter;
+
+/** A determinant-character coordinate, with its exact q-symbolic cyclic modulus. */
+export type OrthogonalCharacterCoordinate = SymplecticCharacterCoordinate;
+
+/** A dual-orbit condition applied before specializing any term, including an empty sum. */
+export type OrthogonalCharacterCondition = SymplecticCharacterCondition;
+
+/** One rational polynomial times a formal product of determinant-character evaluations. */
+export interface OrthogonalCharacterTerm {
+  readonly coefficient: ValuePolynomial;
+  readonly theta: { readonly kind: 'theta'; readonly argument: readonly EigenvalueExpression[] };
+}
+
+/** Exact ordinary value and its individual summands after checking class and dual character data. */
+export interface SpecializedOrthogonalCharacterExpression {
+  readonly fieldSize: bigint;
+  readonly degree: bigint;
+  readonly value: CyclotomicNumber;
+  readonly terms: readonly {
+    readonly coefficient: Rational;
+    readonly theta: CyclotomicNumber;
+    readonly contribution: CyclotomicNumber;
+  }[];
+}
+
+/** A q-free ordinary irreducible on a supplied rational class in the caller's vector lattice. */
+export interface OrthogonalCharacterExpressionData {
+  readonly group: RootDatum;
+  readonly coset?: RootDatumCoset;
+  readonly character: OrthogonalJordanCharacter;
+  readonly parameter: OrthogonalValueParameter;
+  readonly degree: ValuePolynomial;
+  readonly characterCoordinates: readonly OrthogonalCharacterCoordinate[];
+  readonly characterConditions: readonly OrthogonalCharacterCondition[];
+  /** Class conditions, including odd characteristic, kept separately from dual character conditions. */
+  readonly conditions: readonly SymbolicClassCondition[];
+  specialize(
+    options: DeligneLusztigExpressionSpecialization,
+  ): SpecializedOrthogonalCharacterExpression;
+}

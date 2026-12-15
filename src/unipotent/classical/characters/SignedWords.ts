@@ -67,6 +67,46 @@ export function signedWordImage(
 }
 
 /**
+ * Express a signed permutation in the tip-first B/C generators of the supplied root frame.
+ * The image uses signed, one-based natural coordinates and row multiplication.
+ */
+export function signedPermutationWord(
+  image: readonly number[],
+  chain: readonly number[],
+): readonly number[] {
+  if (
+    image.length !== chain.length ||
+    new Set(image.map(Math.abs)).size !== image.length ||
+    image.some((x) => !Number.isSafeInteger(x) || Math.abs(x) < 1 || Math.abs(x) > image.length)
+  ) {
+    throw new RangeError('Expected a signed permutation of the root frame');
+  }
+  const p = [...image],
+    word: number[] = [];
+  for (let last = p.length - 1; last >= 0; last--) {
+    let at = p.findIndex((x) => Math.abs(x) === last + 1);
+    const swap = (i: number): void => {
+      [p[i - 1], p[i]] = [p[i], p[i - 1]];
+      word.push(chain[i]);
+    };
+    if (p[at] < 0) {
+      while (at > 0) {
+        swap(at--);
+      }
+      p[0] = -p[0];
+      word.push(chain[0]);
+    }
+    while (at < last) {
+      swap(++at);
+    }
+  }
+  if (JSON.stringify(signedWordImage(chain, word)) !== JSON.stringify(image)) {
+    throw new Error('Signed word did not recover its certified coordinate action');
+  }
+  return Object.freeze(word);
+}
+
+/**
  * Classify an already validated signed coordinate permutation. Cycle lengths
  * are sorted decreasingly in each alphabet. The diagonal parity is preserved
  * for D's separate split-class correction; B/C uses only the two partitions.
