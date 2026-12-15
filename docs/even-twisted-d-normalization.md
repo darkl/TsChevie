@@ -1,85 +1,310 @@
 # Characteristic-two twisted D normalization
 
-The local value input uses exact Green factors and the inverse family
-Fourier transform. The normalized D₄ cuspidal source propagates through
-its complete relative B series at every even q. This enables full
-unipotent tables for both column conventions through rank fifteen.
-The first additional cuspidal source, at rank sixteen, retains an
-explicit comparison guard.
+## All cuspidal sources
 
-The derivation below fixes the ordered symbol convention. Existing
-independent affine Hecke and elliptic certificates check the
-normalization through rank nine. They remain separate exact controls
-of the proof, with all 36 nonuniform coordinates retained in D₉.
+Let $q=2^a$, $a\ge1$. Work in connected even special orthogonal groups.
+A non-torus generalized Springer source in this calculation has XSP
+defect $m=2j>0$, source rank $n=m^2$, and almost-symbol defect $2m$.
+At ambient rank $r\ge n$ its relative Weyl group is $B_{r-n}$.
+Write $E$ for a bipartition of $r-n$, $A^-_{r,E}$ for the ordered
+nonsplit almost character and $\Gamma^-_{r,E}$ for its generalized
+Green function. We use the split-element stalk convention and include
+the cuspidal shift $q^{n/2}$ in $\Gamma$.
 
-| Rank | Ordinary rows | Actual characters | Nonuniform functions | Certificate                                      |
-| ---- | ------------- | ----------------- | -------------------- | ------------------------------------------------ |
-| 6    | 31            | 36                | 5                    | 30 explicit mixed-sign exclusions                |
-| 7    | 55            | 65                | 10                   | 1,022 explicit mixed-sign exclusions             |
-| 8    | 90            | 110               | 20                   | 19 forcing bounds using ten opposite trace pairs |
-
-## Propagation from the normalized D4 source
-
-The following is a deduction from the published comparison and restriction
-theorems, with an explicit check of the symbol convention. It applies for
-every $q=2^a$, $a\geq1$, in both vector Witt forms. Write $A_{r,E}^\delta$
-for the almost character of signed defect four and bipartition $E$ of
-$r-4$, in the ordered Fourier convention of the conventions below.
-Write $\Gamma_{r,E}^\delta$ for the corresponding generalized Green
-function on unipotent elements. Its cuspidal D₄ stalk is normalized by
-Geck's regular root product, and Frobenius acts as identity on the
-relative $B_{r-4}$ representation, after removing its prescribed q-power.
-In Shoji's perverse-sheaf convention this is
-$\Gamma_{r,E}^\delta=(-1)^{\dim\Sigma}\chi_{A_E}|_{\mathrm{uni}}$,
-with the sign in Lemma 1.8 and $\dim\Sigma=24+(r-4)$.
-The Green assembly uses the same IC normalization and the cuspidal shift
-$q^{(r-(r-4))/2}=q^2$.
-Then
+**Comparison in the library's order.** At every such rank and field,
 
 $$
- A_{r,E}^\delta|_{\mathrm{uni}}=\Gamma_{r,E}^\delta
- \qquad(r\geq4,\ \delta=+,-).
+ A^-_{r,E}|_{\mathrm{uni}}=(-1)^{j-1}\Gamma^-_{r,E}.
 $$
 
-This statement concerns the whole D₄-source series, at every relative
-rank. For $4\leq r<16$ it supplies every nonprincipal almost coordinate,
-and hence the complete actual unipotent table by the existing inverse
-Fourier transform. The additional actual cuspidal character at rank nine
-is retained in that transform. It creates no new generalized Springer
-source.
+At the source the supporting partition is
+$(4m-2,4m-6,\ldots,6,2)$ with all refinements one. Put
+$D=m(m-1)(m+1)/3$. On Shoji's split representative $u_0$ in the
+nonsplit group the two values are $(-1)^{j-1}q^D$ and $q^D$,
+respectively. In particular **the ordered D₁₆ value is $-q^{20}$**.
+The D₄ value is $+q^2$, agreeing with
+[Geck, §§3.8–3.9](https://arxiv.org/pdf/2403.02434v2#page=10).
+The change of sign belongs to the comparison with the ordered almost
+row. The IC matrix, rational component characters and ordinary
+Deligne–Lusztig rows keep their normalizations.
 
-**Published inputs.** [Geck, §§3.8–3.9](https://arxiv.org/pdf/2403.02434v2#page=10)
-normalizes the cuspidal D₄ function in both Witt forms, with value $+q^2$
-on the simple-root product and $-q^2$ on the other regular rational class.
-[Shoji, Theorem 1.5 and Lemma 1.8](https://arxiv.org/pdf/0712.2296#page=4)
-give the character-sheaf comparison and its behavior under induction.
-We use the comparison up to a scalar at first. We do not apply that
-paper's split-type Theorem 6.2 to a nonsplit group.
-[Shoji, Theorem 4.3(i) and Corollary 4.4](https://arxiv.org/pdf/math/0611415#page=23)
-give identity Frobenius on the non-torus relative B modules and the split
-local-system normalization in nonsplit even SO. The torus source uses
-the distinct preferred extension in Theorem 4.3(ii).
-Positive one-cycle restriction on actual characters is Asai's hook
-rule, [Lübeck–Malle, Theorem 3.2](https://arxiv.org/pdf/1508.01627v4#page=7).
+The formula is a deduction below. [Shoji, Theorem 1.5, Lemma 1.8 and
+§§3–4](https://arxiv.org/pdf/0712.2296#page=3) supply the comparison up
+to scalar, the cuspidal data and induction conventions. His scalar
+calculation in Theorem 6.2 and Corollary 6.3 concerns split groups.
+For the nonsplit scalar we count rational flags on a single geometric
+orbit, then evaluate a folded Hecke trace. This works directly in
+characteristic two. The center of even SO is connected here, with
+trivial geometric points. The central isogenies with infinitesimal
+kernel give the same finite groups and flags.
 
-**The ordered Fourier convention.** Actual twisted D symbols have
-defect $2\bmod4$. The almost symbols of defect four put the longer beta
-set in the second row. Within a similarity family write its singles as
-$s_0<\cdots<s_{2m-1}$. For a beta-set pair $\Lambda$ let
+### Ordered Fourier rows and stalks
+
+We spell out both choices that can introduce a sign. For the classical
+family pairing see Lusztig, _Characters of Reductive Groups over a
+Finite Field_, §§4.6, 4.18, 4.24, and the even/odd subset realization
+in [Aubert–Ciubotaru–Romano, Example 6.5](https://www.cambridge.org/core/journals/compositio-mathematica/article/nonabelian-fourier-transform-for-tempered-unipotent-representations/56A57AF9F70E53984F1E081DFFAF20EA).
+We use the ordered beta-set convention of
+[Waldspurger, §§2.1–2.2](https://www.numdam.org/item/10.24033/msmf.409.pdf#page=22)
+for the combinatorics. Within a family, let $s_0<\cdots<s_{2h-1}$
+be the entries occurring just once. Write
 
 $$
  J(\Lambda)=\{i:\ \mathbf1_{\{s_i\text{ in the second row of }\Lambda\}}
                     \ne\mathbf1_{\{i\text{ even}\}}\}.
 $$
 
-The almost-by-actual coefficient is
-$2^{1-m}(-1)^{|J(\Lambda)\cap J(\Sigma)|}$.
-Actual symbols are unordered. Their sharp subsets have odd size, while
-the almost sharp subsets have even size. Thus exchanging the actual
-rows leaves the coefficient invariant, and exchanging the almost rows
-negates it. This specifies the sign as well as the bipartition.
-The catalog's relative B₁/A₁ order conversion is applied once, with no
-change to the coefficient itself.
+For almost row $\Lambda$ and actual character $\Sigma$, the Fourier
+entry is $2^{1-h}(-1)^{|J(\Lambda)\cap J(\Sigma)|}$. Indeed the
+alternating reference row assigns the even positions to the second
+row, so moving singles gives these sharp subsets. The parity correction
+$|J(\Lambda)|\,|J(\Sigma)|$ in the symbol pairing vanishes because the
+almost subset has even size. Actual twisted symbols have defect
+$2\bmod 4$ and odd subsets. Complementing their subsets leaves the
+entry invariant. Exchanging the almost rows negates it. This also
+explains the choice of representative needed to turn the pairing up
+to sign into an ordered row. For defect $2m$ the longer row is first
+for even $j$, second for odd $j$. The relative bipartition is attached
+longer row first before this ordering.
+
+At rank $n$ the cuspidal almost symbol has a single nonempty row
+$0,\ldots,2m-1$. Its geometric sheaf is the unipotent cuspidal sheaf
+in Shoji's classification, fixed by the graph action. Passing from
+split to twisted Frobenius leaves this geometric sheaf unchanged.
+The extension ambiguity is precisely why we compute the scalar.
+By [cleanness, Lusztig, Theorem 1.2](https://arxiv.org/pdf/1101.0752),
+the almost character is supported on this single geometric unipotent
+class $C$. There is no extra central translate. Its centralizer has
+dimension $2D$, so the Borel fiber has dimension $D-n/2$. The
+normalized source function is therefore $q^D Y$, with $Y(u_0)=1$.
+
+Here is the rational labeling in more detail. Number the blocks in
+**increasing** size and let $a_i$ be the component acting by the
+unipotent block on just summand $i$ in the full orthogonal group.
+The parts differ by four, so the connected-group component labels are
+the even products, with basis $a_i a_m$ for $i<m$. In the XSP
+correspondence of [Shoji, §§3.5(d)–3.7](https://arxiv.org/pdf/math/0611415#page=19)
+the entries $(\lambda_i-6)/2+2i=4(i-1)$ for $\lambda_i=4i-2$
+give singleton intervals. Moving from alternating rows to all entries
+in one row flips every other interval. Thus
+$Y(u_{a_i a_k})=(-1)^{i+k}$, with values on products given by the
+component character. Complementing all the flips gives the same
+character on even products. For $(14,10,6,2)$ its three bits are
+$101$. Starting at `[14][10]62(11,11,11)` and using `11`, `2`
+as zero and one in binary order, the eight signs of $Y$ are
+$+,-,+,-,-,+,-,+$. This fixes the relative signs. Next we identify
+the starting point without using a character value.
+
+### A rational flag on the split representative
+
+Put $p_i=2(m-i)+1$, now **largest first**, and take the orthogonal
+sum of blocks of dimensions $2p_i$. Use the construction of
+[Shoji, §§2.4–2.8 and (2.10.1)](https://arxiv.org/pdf/math/0611415#page=9).
+On a block of size $2p$ write $(U-1)e_i=e_{i-1}$, $e_0=0$. The
+invariant polar form $B$ has $B(e_1,e_{2p})=1$ and
+$B(e_i,e_{2p})=0$ for $i>p$. Invariance gives
+$B_{i,k}+B_{i+1,k}+B_{i,k+1}=0$. It yields zero on the last $p$
+vectors paired among themselves, ones on the antidiagonal, and
+$B(e_p,e_k)=1$ for $k>p$. With $Q(e_{2p})=0$, invariance of
+the quadratic form gives $Q(e_i)=B(e_i,e_{i+1})$ for $i<2p$,
+equal to one just at $i=p$. These equations are over the prime field.
+In particular, for $v=e_{2p}$,
+
+$$
+ v,Uv,\ldots,U^{p-1}v
+ \quad\text{span a totally singular space of dimension }p,
+ \qquad B(v,U^pv)=1.
+$$
+
+Indeed the successive leading indices are $2p,2p-1,\ldots,p+1$
+and the next vector has coefficient one at $e_p$.
+
+Take $u_0=\bigoplus U$ with the rational structure obtained by
+composing split Frobenius with the last block's $U$ alone. The
+Dickson invariant of $u_0$ is zero since $m$ is even. The twisting
+element has Dickson invariant one, centralizes $u_0$, and exchanges
+the two singular lines of the final hyperbolic plane. This is the
+smallest-part twist defining Shoji's nonsplit mark in (2.10.1),
+expressed by changing Frobenius instead of conjugating by a Lang
+element. Thus $u_0$ belongs to the minus form, with precisely the
+chosen split mark.
+
+Concatenate the displayed lists from largest to smallest and take the
+flag of initial spans, completed by orthogonals. A Borel of connected
+even SO is determined through dimension $n-1$, since the two maximal
+completions have the same stabilizer in SO. This Borel is rational.
+In each block the first $p-1$ pivots shift forward one. The next vector
+pairs with the first vector, so its pivot in the self-dual flag is
+the opposite of the first. Orthogonality keeps the other blocks out
+of that pivot calculation. Hence the relative position of the flag
+and its image is the product of consecutive negative cycles of lengths
+$p_1,\ldots,p_m$, up to inversion.
+
+### The elliptic flag trace
+
+In $W(D_n)$ the position $w$ is elliptic and of minimal length in
+its class. Specifically it is the consecutive-cycle representative
+of [Lusztig, §§1.4–1.6, 2.3 and 4.3–4.4](https://arxiv.org/pdf/1003.0412).
+Its length and the dimension of the centralizer on the associated
+boundary class are
+
+$$
+ L=n-m+2\sum_{i=1}^m(i-1)p_i=2D.
+$$
+
+The boundary partition in characteristic two is exactly $(2p_i)_i$
+with the stated refinements. The determinant of $1-w$ on the
+reflection space is $2^m$, since each negative cycle contributes two.
+By Theorem 5.2 there, the stabilizer of a pair consisting of an
+element of $C$ and a Borel in that position is trivial on geometric
+points in the adjoint group, hence also in SO. By
+[Lusztig's single-orbit theorem, Theorem 0.2](https://arxiv.org/pdf/1007.5040#page=1),
+all such geometric pairs form one orbit. Our flag supplies a rational
+point. Between any two rational pairs the unique geometric transporter
+is Frobenius fixed. Consequently there is exactly one rational orbit
+and it has size $|G^F|$.
+
+Let $t_w(g)$ count rational Borels in position $w$ with their image
+under $g$. On $C^F$ it vanishes away from the class of $u_0$ and
+$t_w(u_0)=|C_G(u_0)^F|$. With scalar product linear in the first
+variable, cleanness therefore gives
+
+$$
+ A^-_{n,\varnothing}(u_0)=\langle A^-_{n,\varnothing},t_w\rangle.
+$$
+
+This identity isolates the scalar even when many other unipotent
+characters have nonzero values on the class.
+
+### Computing the trace at every source
+
+The commuting actions of the finite group and its flag Hecke algebra
+on the rational flag module give
+$t_w=\sum_\chi \operatorname{Tr}(T_w,E_\chi)\chi$ over actual
+principal-series characters. Indeed the trace of the product of the
+permutation by $g$ and the orbital incidence matrix counts exactly the
+flags in the definition of $t_w$. The inverse orbital gives the same
+Hecke traces since each simple incidence matrix is symmetric and
+the principal-series Hecke modules have real characters. See also
+[Shoji, §6.5](https://arxiv.org/pdf/0712.2296#page=15) for the bitrace
+method. In the minus group $W^F=B_{n-1}$. The generator $s_0$ at
+the fold expands to the product of the two commuting fork reflections.
+Its parameter is $q^2$, and the chain parameters are $q$. This follows
+from the two absolute root groups exchanged at the fork and the single
+root group at each fixed node.
+
+Read from the folded end. The negative cycles are now $3,5,\ldots,2m-1$.
+Each changes the omitted coordinate's sign once, supplying the last
+negative singleton since $m-1$ is odd. For a segment of length $h$
+following $o$ entries use
+$s_o\cdots s_1s_0s_1\cdots s_{o+h-1}$, with empty initial chain
+if $o=0$. The segment sends the last coordinate to the negative of
+the first and shifts the others. Reversing the coordinate order gives
+the flag position up to inversion. The expanded word has length $L$,
+so these words are reduced.
+
+The actual principal symbols have defect two. Take the longer beta
+set $X$ first, $Y$ second, giving the bipartition of $n-1$ by the
+usual staircase subtraction. To see the label alignment, positive
+one-hook restriction in [Asai's rule, Lübeck–Malle, Theorem
+3.2(a)](https://arxiv.org/pdf/1508.01627v4#page=7) gives exactly the
+one-box predecessors of the two Hecke partitions. At type $B_1$
+the first component is trivial and the second Steinberg, as seen in
+$\mathrm{SO}_4^-(q)\cong\mathrm{SL}_2(q^2)$ for even $q$. At size
+two the trivial and Steinberg rows are $((2),\varnothing)$ and
+$(\varnothing,(1,1))$, resolving the two possible extensions in each
+single component. At size at least three, multiple predecessors recover
+the shape by union. A single predecessor comes from a rectangle in one
+component and determines that rectangle uniquely. This fixes the order
+including which component has $s_0$ eigenvalue $q^2$.
+
+Only $X\sqcup Y=\{0,\ldots,2m-1\}$ contributes to the scalar product,
+with $|X|=m+1$, $|Y|=m-1$. Inserting the cuspidal row into the sharp
+pairing gives weight
+
+$$
+ 2^{1-m}(-1)^{|\{y\in Y:y\equiv j\bmod 2\}|}.
+$$
+
+Indeed its sharp subset is the even positions for even $j$ and the
+odd positions for odd $j$. In the first case the extra complement
+within the even positions has even size $m$.
+
+For clarity, the following specialization of the cyclotomic
+Murnaghan–Nakayama rule computes the trace without any input from
+Green functions. At remaining size $N$, removing the last negative
+cycle of length $h$ requires a connected ribbon of that size in one
+component $i$. With leg length $\ell$ and bottom-left content $c$
+(column minus row), its weight is
+
+$$
+ (-1)^\ell u_i q^{N-1+c},\qquad (u_X,u_Y)=(q^2,-1).
+$$
+
+Here are the normalization details from [Halverson–Ram, Theorems 2.15
+and 2.17](https://arxiv.org/pdf/math/9511222#page=5). Put $v^2=q$.
+The segment has one special generator and $2N-h-1$ chain generators,
+so rescaling the chain roots from $(v,-v^{-1})$ to $(q,-1)$ gives
+$v^{2N-h-1}$. Color one kills disconnected strips. The ribbon factor
+is $(-1)^\ell v^{h-1-2\ell}$ times the ratio of the sharp to dull
+corner contents with multiplicative content $u_i q^{\mathrm{column}-\mathrm{row}}$.
+That ratio is $u_i q^{c+\ell}$. Along the ribbon from bottom left to
+top right the additive contents increase by one at every step. In
+the alternating sum of corner positions the initial offset contributes
+$c$ and the end minus start positions of upward runs contribute their
+total length $\ell$. Multiplication gives the claimed weight.
+
+After $t$ removals let $k=m-t$. The next length is $h=2k-1$,
+$N=k^2-1$. Both beta sets contain $0,\ldots,t-1$, and the remaining
+singles run from $t$ through $2m-1-t$. The only possible move is
+$2m-1-t\mapsto t$ within one row. Every smaller target is already
+occupied. Thus the trace survives exactly when each of the outer
+$m-1$ pairs is split between the two rows. Both middle entries then
+belong to $X$. This gives $2^{m-1}$ choices. The leg counts entries
+strictly between the endpoints in the moving row, giving $k$ for
+$X$ and $k-2$ for $Y$. The bottom-left content is $t+1$ minus that
+row's original beta-set length, namely $-k$ or $2-k$. In both cases
+the weight becomes
+
+$$
+ (-1)^{k+\mathbf1_{\{\mathrm{high\ in\ }Y\}}}q^{k(k-1)}.
+$$
+
+Interchanging the two members of a pair changes both the trace sign
+and the Fourier sign, since they have opposite parity. Take all high
+entries in $X$. Then $Y=\{0,\ldots,m-2\}$, and the Fourier sign is
+positive since the number of entries of parity $j$ is $j$ if $j$ is
+even and $j-1$ otherwise. The number of choices cancels the Fourier
+denominator. This proves
+
+$$
+ A^-_{n,\varnothing}(u_0)
+ =(-1)^{\sum_{k=2}^m k}q^{\sum_{k=2}^m k(k-1)}
+ =(-1)^{j-1}q^D.
+$$
+
+At D₁₆ there are $\binom{8}{3}=56$ principal coefficients in the
+family. Eight survive, each giving $-q^{20}/8$ after Fourier weighting.
+The test computes these traces with the type B Hecke character provider
+and checks their group specializations separately. The representative
+test constructs the four quadratic blocks over the prime field before
+computing any trace.
+
+## Propagation to the relative series
+
+Use [Shoji, Theorem 4.3(i)–(ii) and Corollary
+4.4](https://arxiv.org/pdf/math/0611415#page=23) and
+[Lübeck–Shoji, Theorem 3.2](https://arxiv.org/pdf/2408.16960#page=30)
+for the split stalks. With the prescribed power of $q$ stripped off,
+Frobenius acts as the identity on the non-torus relative $B_{r-n}$
+modules. Thus there is no further preferred-extension sign on these
+modules. The torus source has its own preferred extension, with the
+least unpaired entry in the second row. In the perverse convention
+of [Shoji, Lemma 1.8](https://arxiv.org/pdf/0712.2296#page=4) the
+function used here is
+$\Gamma^-_{r,E}=(-1)^{\dim\Sigma}\chi_{A_E}|_{\mathrm{uni}}$,
+where $\dim\Sigma=\dim C+(r-n)$. The shift in the Green assembly
+is $q^{(r-(r-n))/2}=q^{n/2}$.
 
 **Fourier and branching.** Let $b$ remove a positive one-hook from
 either beta set, summing all legal removals. Every such move has sign
@@ -88,7 +313,7 @@ with $b$ on the ordered almost symbols of fixed nonzero defect.
 
 Here is a local verification. Only the two adjacent integers $x-1,x$
 in a removal can change. Denote their multiplicities in the two rows
-by $(l,h)$. The possible changes are
+by $(l,d)$. The possible changes are
 
 | Before  | After   | Fourier calculation                                      |
 | ------- | ------- | -------------------------------------------------------- |
@@ -100,85 +325,60 @@ by $(l,h)$. The possible changes are
 In the third case the new singles are adjacent and belong to opposite
 rows. Their two sharp-bit patterns are 00 and 11. Summing their Walsh
 factors gives 2 for the matching patterns and zero for 01 or 10.
-The denominator changes from $2^{m-1}$ to $2^m$, canceling the factor
+The denominator changes from $2^{h-1}$ to $2^h$, canceling the factor
 two. The fourth case is the transposed calculation. Same-row singles
 give no legal removal and the corresponding sum is zero. All other
 multiplicity pairs admit no move. The unchanged singles keep their
 sharp bits, since their indices shift by either zero or two. This proves
 the identity coefficient by coefficient, including changes of family.
 A one-hook preserves the signed row-length difference. Thus the
-defect-four rows remain closed, and the longer-row convention introduces
+rows of defect $2m$ remain closed, and the longer-row convention introduces
 no additional sign. On the bipartition of the relative B group, this
 operator removes one box from either partition.
 
 **Comparison of the two restrictions.** Put
-$M=D_{r-1}^\delta\times\mathbb G_m$ inside the rational line parabolic
-of $D_r^\delta$. Harish–Chandra restriction of $A_{r,E}^\delta$,
+$M=D_{r-1}^-\times\mathbb G_m$ inside the rational line parabolic
+of $D_r^-$. Harish–Chandra restriction of $A_{r,E}^-$,
 followed by projection to the trivial torus character, is
-$\sum_{F\nearrow E}A_{r-1,F}^\delta$. This follows from the actual
+$\sum_{F\nearrow E}A_{r-1,F}^-$. This follows from the actual
 hook rule and the Fourier identity just proved. On the induced
 cuspidal character-sheaf complex the same restriction is the relative
-Weyl inclusion $B_{r-5}\subset B_{r-4}$. Terms in which the cuspidal
+Weyl inclusion $B_{r-n-1}\subset B_{r-n}$. Terms in which the cuspidal
 source is cut by a proper parabolic vanish by cuspidality. The remaining
-multiplicity spaces give $\sum_{F\nearrow E}\Gamma_{r-1,F}^\delta$.
+multiplicity spaces give $\sum_{F\nearrow E}\Gamma_{r-1,F}^-$.
 This is the induction/restriction comparison used in Shoji's Lemma 1.8.
 The Frobenius operators introduce no sign on these spaces by
 Theorem 4.3(i). The powers from unipotent-radical averaging and the
 normalized cohomology cancel. The perverse shift for the removed
 one-dimensional torus cancels the change of $(-1)^{\dim\Sigma}$
-in the definition of $\Gamma$, leaving positive branching coefficients. Harish–Chandra restriction at a unipotent
+in the definition of $\Gamma$, leaving positive branching coefficients.
+Harish–Chandra restriction at a unipotent
 element only uses unipotent values, so both assertions hold after the
 displayed restrictions to the unipotent set.
 
 By the comparison theorem write
-$A_{r,E}^\delta|_{\mathrm{uni}}=\zeta_{r,E}^\delta\Gamma_{r,E}^\delta$.
+$A_{r,E}^-|_{\mathrm{uni}}=\zeta_{r,E}^-\Gamma_{r,E}^-$.
 The preceding two restrictions and independence of the generalized
 Green functions imply
-$\zeta_{r,E}^\delta=\zeta_{r-1,F}^\delta$ for every box-removal edge.
+$\zeta_{r,E}^-=\zeta_{r-1,F}^-$ for every box-removal edge.
 Independence follows also from their triangular IC transition matrix
 and the independent component-character functions.
 Every nonempty bipartition has such an edge and every removal path
-ends at the empty bipartition in rank four. Geck gives
-$\zeta_{4,\varnothing}^\delta=1$. Induction proves the assertion.
-It also fixes the possible signs of the twisted almost characters in
-the explicit Fourier convention, rather than leaving a choice of
-extension implicit. There is no condition on the size of the even
-field.
+ends at the source $n=m^2$. The flag trace there gives
+$\zeta_{n,\varnothing}^-=(-1)^{j-1}$ since the normalized stalk
+takes value $q^D$. This proves the comparison in every relative
+rank. The rank-one conversion between the B₁ and A₁ catalog orders
+is applied once and introduces no sign.
 
-### First additional cuspidal comparison
+The remainder of this guide describes independent checks of the first
+series. These certificates cover all nonuniform coordinates through
+rank nine, including the extra actual cuspidal character at rank nine.
 
-The next generalized Springer source has almost defect eight and
-semisimple rank $8^2/4=16$. Its relative representation is trivial at
-that rank and its positive one-cycle restriction is zero. The argument
-above has no edge reaching the D₄ base from this new source.
-
-The exact missing identity is the equality, in nonsplit D₁₆, between
-the ordered defect-eight cuspidal almost character and its normalized
-cuspidal IC function. The cuspidal support has natural partition
-$(14,10,6,2)$ and every even refinement equal to one. The local-system
-normalization and IC coefficients are computable. The new ordered
-almost symbol is $(0,1,2,3,4,5,6,7\mid\varnothing)$.
-Its IC function on this support is $q^{20}Y_{\mathrm{cusp}}$, since
-the Borel-fiber dimension is twelve and the cuspidal shift is eight.
-Thus the first missing equality, at Shoji's split component mark, is
-
-$$
- A^-_{16,(01234567\mid\varnothing)}(u_0)=+q^{20}.
-$$
-
-The other rational marks are then $q^{20}$ times the corresponding
-cuspidal component character. What is still needed is the scalar
-comparing this normalized function with the ordered Fourier row,
-with that rational mark fixed independently. Shoji's split-type
-comparison does not supply this nonsplit scalar. After that scalar is
-proved, the same branching argument propagates it through every relative
-rank of this source. Subsequent new sources occur at ranks $4j^2$.
-
-The public full-table guard therefore checks the first unnormalized
-cuspidal source, at rank 16. This is a remaining mathematical input.
-It places no bound on an ambient mixed-class evaluation whose required
-fixed-space table uses only the normalized D₄ source. The separate
-characteristic-two twisted ICC restriction is unchanged.
+| Rank | Ordinary rows | Actual characters | Nonuniform functions | Certificate                                      |
+| ---- | ------------- | ----------------- | -------------------- | ------------------------------------------------ |
+| 6    | 31            | 36                | 5                    | 30 explicit mixed-sign exclusions                |
+| 7    | 55            | 65                | 10                   | 1,022 explicit mixed-sign exclusions             |
+| 8    | 90            | 110               | 20                   | 19 forcing bounds using ten opposite trace pairs |
 
 ## Shared affine reduction
 
@@ -406,9 +606,8 @@ regular label `[16]2(11)`.
 
 This is a rank-parameterized construction and a sound verifier for supplied
 exact inputs. A proof that its matrix has a one-dimensional kernel at every
-rank remains open in this method. The source-propagation argument above
-supplies the runtime normalization of the D₄-source series independently
-of that search. The first new cuspidal source still needs its base comparison.
+rank remains open in this method. The elliptic flag trace at each source and
+propagation above give the normalization independently of that search.
 Incomplete certificate systems retain their row space and return no guessed
 comparison vector.
 
@@ -441,8 +640,8 @@ later relative rank above the D₄ base.
 
 ## Verified scope
 
-Characteristic-two ²D unipotent values are enabled while every cuspidal
-source is normalized, currently at ranks 4 through 15.
+Characteristic-two ²D unipotent values use the source comparison at
+every rank from four, in both column conventions.
 The rank-six/seven and rank-eight fixtures check PSO, SO, Spin, CSO with an
 integral graph action, and the named gpin datum separately, retaining their paired root
 matrices and Frobenius. Tests compare full 36×36, 65×65 and 110×110 tables in
@@ -457,9 +656,12 @@ the five nonuniform combinations. This finite-field check is separate from the
 symbolic certificates. The raw ordinary table and its export are excluded from
 the repository.
 
-| Remaining case                                           | Required verification                                                                                                                                                     |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Characteristic-two ²D, cuspidal source rank 16 and later | Ordered nonsplit cuspidal almost/IC comparison on the new source, with an independently fixed rational mark. Its relative series then follows by the same branching proof |
+At rank sixteen the regression computes the entire one-row source
+block on all 4,066 rational columns, checking the eight marked entries
+and vanishing off the support. This avoids building a dense 4,066-square
+table. At rank seventeen it checks both successors in the one-hook
+identity. The separate characteristic-two twisted ICC restriction
+is unchanged.
 
 Generate ranks six/seven with `npm run fixtures:even-twisted-d-higher` and
 rank eight with `npm run fixtures:even-twisted-d-rank-eight`. A warm Julia process

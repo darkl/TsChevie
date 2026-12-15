@@ -795,7 +795,7 @@ regular root-product cell fixes the global sign. The verifier caches affine
 trace forms shared by many witnesses. Rank-seven Green inputs and its complete
 preferred-symbol/Fourier record accompany the certificate. Expected coefficients
 are generated independently in Julia without calling its unsupported unipotent
-API. Ranks nine and higher retain an explicit normalization coverage error.
+API. Higher ranks use the comparison described below.
 Use `npm run fixtures:even-twisted-d-higher` for these records, or its `--from`
 option to import saved output from the warm reference.
 
@@ -813,15 +813,20 @@ Generate this profile with `npm run fixtures:even-twisted-d-rank-eight`, or use
 `--from` to import its saved warm-reference output. Routine tests never start
 Julia.
 
-The D₄-source extension is proved in the
-[normalization guide](even-twisted-d-normalization.md#propagation-from-the-normalized-d4-source).
+The comparison at every cuspidal source is proved in the
+[normalization guide](even-twisted-d-normalization.md#all-cuspidal-sources).
 `even-twisted-d-local-normalization.test.ts` compares the public D₉
 table with every source affine frame, including each of its 36
 nonuniform coordinate polynomials and the regular sign anchor. The
 expected coefficients remain those of the pinned independent elliptic
 fixture. The test also evaluates both regular fixed-space marks through
 the mixed SO₂₀ public API. The Fourier/one-hook identity is checked
-coefficientwise at ranks five, six, nine and ten, without choosing q.
+coefficientwise at ranks five, six, nine, ten and seventeen.
+`twisted-d-cuspidal-sign.test.ts` constructs the rational flag for the
+nonsplit D₁₆ source and sums the principal Hecke traces in its ordered
+Fourier row. The resulting $-q^{20}$ checks the sign independently of
+the Green solver. `even-twisted-d-higher.test.ts` evaluates the source
+block on every rational column, including the eight marks on $(14,10,6,2)$.
 
 Generate explicitly with `npm run fixtures:even-twisted-d`. For a warm process,
 set `etd_definitions_only=true`, include

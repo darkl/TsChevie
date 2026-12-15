@@ -286,9 +286,8 @@ The evaluator combines the oriented torus projection with
 [nonuniform localization](#nonuniform-localization-at-every-even-q)
 by signed restriction on actual symbols. Its inputs are the GL/U
 Green rows and the rational unipotent column on the fixed space.
-The construction works at every even q. The existing full-table
-limit for a nonsplit fixed factor is the first unnormalized
-cuspidal source, currently at rank sixteen, whenever that column is needed. On pure unipotent classes the unipotent series
+The construction works at every even q, including nonsplit fixed factors
+of arbitrary rank. On pure unipotent classes the unipotent series
 uses the native full value table directly.
 
 ```ts
@@ -556,18 +555,16 @@ unipotent column, in contrast, can change the answer.
 This calculation is a deduction from the cited character identities
 for **every** even $q$. It leaves the local table normalization as
 an explicit input. For split local D the library uses its existing
-rank-general values. For twisted local D it uses Geck and Hetz in
-ranks four and five, followed by the
-[source-propagation proof](even-twisted-d-normalization.md#propagation-from-the-normalized-d4-source).
-This gives full tables through rank fifteen. In split SO₂₀ the row
+rank-general values. For twisted local D the
+[ordered comparison](even-twisted-d-normalization.md#all-cuspidal-sources)
+gives the sign $(-1)^{j-1}$ at every source of rank $4j^2$ and
+through its relative series. In split SO₂₀ the row
 `D4:6.`, one negative degree-one primary, and fixed-space marks
 `[16]2(11)`, `[16]2(2)` now give $-q^2/2,+q^2/2$.
 All 36 nonuniform rank-nine coordinates have independent elliptic
-comparison checks. The first remaining input is the new nonsplit
-cuspidal-source comparison at rank sixteen on support $(14,10,6,2)$.
-This concerns the table required by the contraction, independently
-of the ambient rank and field size. Pure unipotent table lookups retain the same provider
-limits. The separate nonsplit ICC guard is unchanged.
+comparison checks. On support $(14,10,6,2)$ at rank sixteen,
+the ordered almost value is $-q^{20}$ on Shoji's split representative.
+The separate nonsplit ICC guard is unchanged.
 
 ### Ordering the two SO10 columns
 
