@@ -201,3 +201,76 @@ it('uses a single unitary factor for repeated negatives even over the two-elemen
     }
   }
 });
+
+function shortPair(r: number, pair: Form, form: Form): EvenFieldOrthogonalOuterClass {
+  return {
+    ...symmetry,
+    fixed: [
+      { kind: 'cyclic', length: 2, form: pair },
+      { kind: 'cyclic', length: 2 * r - 2, form: pair === form ? 'split' : 'nonsplit' },
+      { kind: 'cyclic', length: 2, form: 'split' },
+    ],
+  };
+}
+
+it('recovers every signed type on a four-chain and two symmetries', () => {
+  // The first five values follow by line descent, the last five by
+  // orthogonality to the saturated columns and the line moments.
+  for (const form of forms) {
+    const G = group(4, form);
+    for (const [signed, linear, quadratic] of [
+      [[1, 1, 1], 3, 3],
+      [[1, 1, -1], 1, -1],
+      [[1, -1, -1], -1, -1],
+      [[1, 2], 1, 1],
+      [[1, -2], 1, -1],
+      [[3], 0, 0],
+      [[2, -1], -1, 1],
+      [[-3], 0, 0],
+      [[-2, -1], -1, -1],
+      [[-1, -1, -1], -3, 3],
+    ] as const) {
+      const row = regularDual(form, ...signed);
+      const sign = (-1) ** (3 - signed.filter((x) => x > 0).length);
+      const raw = q.pow(2).mul(quadratic).add(q.mul(linear)).add(1);
+      for (const pair of forms) {
+        const f = outer(G, row, shortPair(3, pair, form), 1);
+        expect(f.terms.map((t) => t.theta.argument)).toEqual([signed.map(() => one.expression)]);
+        expect(f.terms[0].coefficient.equals(raw.mul(sign))).toBe(true);
+      }
+    }
+  }
+});
+
+it('transports the short Witt sign down the long chain in both ambient forms', () => {
+  for (const form of forms)
+    for (const pair of forms)
+      for (const r of [4, 5, 7]) {
+        const G = group(r + 1, form);
+        const cls = shortPair(r, pair, form);
+        const row = regularDual(form, ...Array<number>(r - 3).fill(1), -3);
+        // Each long-chain shortening also contributes q plane quotients
+        // on the remaining singletons and elliptic triple.
+        let raw = q.mul(0).add(1);
+        for (let j = 0; j < r - 3; j++)
+          raw = raw.add(q.mul(q.mul(pair === 'split' ? 2 * j - 1 : 1).add(1)));
+        expect(outer(G, row, cls, 1).terms[0].coefficient.equals(raw.neg())).toBe(true);
+      }
+});
+
+it('gets the full positive cycle by counting the three possible intersection dimensions', () => {
+  for (const form of forms)
+    for (const pair of forms)
+      for (const r of [3, 4, 6, 8]) {
+        const tau = pair === 'split' ? 1 : -1;
+        const count = q.pow(2).add(
+          q
+            .sub(tau)
+            .add(1 + tau)
+            .mul(q.neg().add(1)),
+        );
+        expect(count.equals(1)).toBe(true);
+        const f = outer(group(r + 1, form), regularDual(form, r), shortPair(r, pair, form), 1);
+        expect(f.terms[0].coefficient.equals(count.mul((-1) ** (r - 1)))).toBe(true);
+      }
+});

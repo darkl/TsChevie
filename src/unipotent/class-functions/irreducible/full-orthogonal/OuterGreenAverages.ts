@@ -102,11 +102,56 @@ export function cyclicPlaneTrace(
   };
 }
 
+// Shorten a long cyclic chain alongside two cyclic two-blocks.
+// The short Witt product survives above folded rank three. At rank
+// three the two plane signs occur equally often in line descent.
+function shortPairTrace(
+  data: EvenFieldData,
+  cycles: readonly RelativeSignedCycle[],
+): LaurentPolynomial | undefined {
+  const { fixed } = data.parameter;
+  if (typeof fixed === 'string' || fixed.length !== 3 || fixed.some((c) => c.kind !== 'cyclic')) {
+    return undefined;
+  }
+  const pair = fixed.filter((c) => c.length === 2);
+  if (pair.length !== 2) {
+    return undefined;
+  }
+  const { positive, negative } = statistics(cycles);
+  const rank = data.fixedRank - 1;
+  const steps = Math.min(positive, rank - 3);
+  const remaining = rank - steps;
+  if (remaining > 3 && !cycles.some((c) => c.sign === 1 && c.length === remaining)) {
+    return undefined;
+  }
+  const a = positive - steps;
+  const signed = a - negative;
+  const doubles = cycles.reduce((sum, c) => sum + Number(c.length === 2) * c.sign, 0);
+  const quadratic = (signed ** 2 - a - negative) / 2 + doubles;
+  // Terminal column from the five independent equations, or the
+  // full positive cycle (constant one). Sum the plane traces above it.
+  let planeSum = steps * (1 - 2 * negative);
+  if (pair[0].form === pair[1].form) {
+    planeSum = steps * (a + positive - 2);
+  }
+  return q
+    .pow(2)
+    .mul(quadratic + planeSum)
+    .add(q.mul(positive - negative))
+    .add(1);
+}
+
+interface Reduction {
+  readonly known: Map<string, LaurentPolynomial>;
+  readonly basis: Pivot[];
+}
+
 // Eliminate in the five known averages, functionals on Q_w(u) including 1/z_w.
-function pivots(data: EvenFieldData, budget: number): Pivot[] {
+function pivots(data: EvenFieldData, budget: number): Reduction {
+  const known = new Map<string, LaurentPolynomial>();
   const rank = data.fixedRank - 1;
   const traces = fixedLineTraces(data);
-  const values = [ONE, ZERO, traces.positive, traces.negative, traces.steinberg];
+  const values: ValuePolynomial[] = [ONE, ZERO, traces.positive, traces.negative, traces.steinberg];
   const rows = values.map(() => new Map<string, Rational>());
   const basis: Pivot[] = [];
   let count = 0;
@@ -117,7 +162,15 @@ function pivots(data: EvenFieldData, budget: number): Pivot[] {
     const key = cycleKey(cycles);
     const { positive, negative, determinant } = statistics(cycles);
     const vector = [1, determinant, 2 * positive, 2 * negative, 2 * positive * determinant];
-    rows.forEach((r, i) => r.set(key, weight.mul(vector[i])));
+    const trace = shortPairTrace(data, cycles);
+    if (trace) {
+      known.set(key, trace);
+      rows.forEach((_, i) => {
+        values[i] = difference(values[i], trace, weight.mul(vector[i]));
+      });
+    } else {
+      rows.forEach((r, i) => r.set(key, weight.mul(vector[i])));
+    }
   }
   for (const [i, weights] of rows.entries()) {
     let trace: ValuePolynomial = values[i];
@@ -148,7 +201,7 @@ function pivots(data: EvenFieldData, budget: number): Pivot[] {
       trace: polynomialCombination([[trace, new Rational(1).div(scale)]]),
     });
   }
-  return basis;
+  return { known, basis };
 }
 
 /**
@@ -156,11 +209,11 @@ function pivots(data: EvenFieldData, budget: number): Pivot[] {
  * character argument separate until its entire torus functional is known.
  */
 export class OuterGreenAverages {
-  readonly #basis: Pivot[];
+  readonly #reduction: Reduction;
   readonly #requests = new Map<string, Request>();
 
   constructor(data: EvenFieldData, budget: number) {
-    this.#basis = pivots(data, budget);
+    this.#reduction = pivots(data, budget);
   }
 
   /** Add one weighted torus allocation to its formal argument. */
@@ -186,7 +239,14 @@ export class OuterGreenAverages {
   /** Reject any part of a request not certified by the known averages. */
   collect(terms: OrthogonalCharacterTerms): void {
     for (const { argument, weights } of this.#requests.values()) {
-      for (const pivot of this.#basis) {
+      for (const [key, scale] of weights) {
+        const trace = this.#reduction.known.get(key);
+        if (trace) {
+          terms.add(argument, valueProduct([trace, scale]), new Rational(1));
+          weights.delete(key);
+        }
+      }
+      for (const pivot of this.#reduction.basis) {
         const scale = weights.get(pivot.key);
         if (!scale || scale.isZero) {
           continue;

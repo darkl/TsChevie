@@ -629,8 +629,7 @@ it('keeps the guard for an undetermined individual twisted Green function', () =
     ...reflection,
     fixed: [
       { kind: 'cyclic', length: 4, form: 'split' },
-      { kind: 'cyclic', length: 2, form: 'split' },
-      { kind: 'cyclic', length: 2, form: 'split' },
+      { kind: 'paired', length: 2, form: 'split' },
     ],
   };
   const row = {
