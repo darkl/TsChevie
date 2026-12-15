@@ -35,7 +35,8 @@ import type {
   OuterSymbols,
 } from './OuterTypes.js';
 
-function outerSymbols(character: OrthogonalJordanCharacter): OuterSymbols {
+/** Certify the graph stabilizer and fixed-symbol ordering of an SO label. */
+export function outerSymbols(character: OrthogonalJordanCharacter): OuterSymbols {
   let negative = character.negative;
   if (character.negativePlane !== undefined) {
     negative = { ...character.negativePlane, rank: 1, characterIndex: 0 };

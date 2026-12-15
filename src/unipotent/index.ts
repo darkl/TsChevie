@@ -534,3 +534,15 @@ export type {
   OrthogonalVariantParameter,
   OrthogonalVariantTransport,
 } from './class-functions/irreducible/orthogonal-variants/OrthogonalVariantTypes.js';
+
+export {
+  EvenOrthogonalSimilitudeCharacterExpression,
+  evenOrthogonalSimilitudeCharacterExpression,
+} from './class-functions/irreducible/orthogonal-variants/OrthogonalSimilitudeExpression.js';
+export type {
+  EvenOrthogonalSimilitudeInput,
+  EvenOrthogonalSimilitudeCharacter,
+  EvenOrthogonalSimilitudeIsometryClass,
+  EvenOrthogonalSimilitudeParameter,
+  EvenOrthogonalSimilitudeSource,
+} from './class-functions/irreducible/orthogonal-variants/OrthogonalSimilitudeTypes.js';
