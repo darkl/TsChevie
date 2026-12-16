@@ -562,3 +562,9 @@ export {
   goNonsquareOuterCharacterExpression,
   GONonsquareOuterCharacterExpression,
 } from './class-functions/irreducible/gso/GOOuterCharacterExpression.js';
+export {
+  ProjectiveOrthogonalCharacterExpression,
+  OrthogonalImageCharacterExpression,
+  projectiveOrthogonalCharacterExpression,
+  orthogonalImageCharacterExpression,
+} from './class-functions/irreducible/gso/ProjectiveOrthogonalExpression.js';
