@@ -18,28 +18,35 @@ import type { GSOCharacter, GSONonsquareClass, GSOSquareClass } from './GSOTypes
 import { projectiveOrthogonalDomain } from './ProjectiveOrthogonalDomain.js';
 
 type ScalarCondition = Extract<OrthogonalCharacterCondition, { readonly kind: 'scalar-trivial' }>;
-type Source = GSOCharacterExpression | OrthogonalCharacterExpression;
+type Source = Pick<GSOCharacterExpression, 'specialize' | 'characterCoordinates'>;
 
-function condition(
+/** Central scalar exponent, with the quotient subgroup retained as a typed congruence. */
+export function projectiveOrthogonalDescent(
   row: OrthogonalJordanCharacter,
   rank: number,
   form: 'split' | 'nonsplit',
   full: boolean,
 ): ScalarCondition {
   const descent = orthogonalScalarDescent(row, rank, form);
-  if (descent.kind !== 'scalar-trivial') throw new Error('Missing orthogonal scalar character');
+  if (descent.kind !== 'scalar-trivial') {
+    throw new Error('Missing orthogonal scalar character');
+  }
+  const weights = row.factors.map((f) => f.partition.reduce((a, b) => a + b, 0));
+  let modulus = LaurentPolynomial.of(2);
+  if (full) {
+    weights.push(2);
+    modulus = q.sub(1);
+  }
   return Object.freeze({
     kind: 'scalar-trivial',
-    weights: Object.freeze([
-      ...row.factors.map((f) => f.partition.reduce((a, b) => a + b, 0)),
-      ...(full ? [2] : []),
-    ]),
+    weights: Object.freeze(weights),
     ...(descent.offset && { offset: descent.offset }),
-    modulus: full ? q.sub(1) : LaurentPolynomial.of(2),
+    modulus,
   });
 }
 
-function specialize(
+/** Keep class validation in the source evaluator and enforce the additional scalar quotient. */
+export function specializeOrthogonalQuotient(
   source: Source,
   row: OrthogonalJordanCharacter,
   conditions: readonly OrthogonalCharacterCondition[],
@@ -88,7 +95,9 @@ export class ProjectiveOrthogonalCharacterExpression {
   ) {
     const domain = projectiveOrthogonalDomain(input);
     this.group = domain.group;
-    if (domain.coset) this.coset = domain.coset;
+    if (domain.coset) {
+      this.coset = domain.coset;
+    }
     this.specialOrthogonal = domain.specialOrthogonal;
     this.rootOrder = domain.rootOrder;
     this.coveringWeights = domain.coveringWeights;
@@ -106,7 +115,12 @@ export class ProjectiveOrthogonalCharacterExpression {
     this.characterCoordinates = source.characterCoordinates;
     this.characterConditions = Object.freeze([
       ...source.characterConditions,
-      condition(source.character.orthogonal, domain.group.rank, domain.form, true),
+      projectiveOrthogonalDescent(
+        source.character.orthogonal,
+        domain.group.rank,
+        domain.form,
+        true,
+      ),
     ]);
     this.conditions = source.conditions;
     this.terms = source.terms;
@@ -117,7 +131,12 @@ export class ProjectiveOrthogonalCharacterExpression {
   specialize(
     options: DeligneLusztigExpressionSpecialization,
   ): SpecializedOrthogonalCharacterExpression {
-    return specialize(this.lift, this.character.orthogonal, this.characterConditions, options);
+    return specializeOrthogonalQuotient(
+      this.lift,
+      this.character.orthogonal,
+      this.characterConditions,
+      options,
+    );
   }
 }
 
@@ -143,11 +162,18 @@ export class OrthogonalImageCharacterExpression {
     parameter: OrthogonalValueParameter,
     maximumTerms?: number,
   ) {
-    if (parameter.kind !== 'even-orthogonal') throw new RangeError('Select an even SO image');
+    if (
+      parameter.kind !== 'even-orthogonal' ||
+      ('characteristic' in parameter && parameter.characteristic === 2)
+    ) {
+      throw new RangeError('Select an odd-field even SO image');
+    }
     const domain = orthogonalCharacterDomain(input, parameter);
     const source = new OrthogonalCharacterExpression(input, character, parameter, maximumTerms);
     this.group = source.group;
-    if (source.coset) this.coset = source.coset;
+    if (source.coset) {
+      this.coset = source.coset;
+    }
     this.lift = source;
     this.character = source.character;
     this.parameter = source.parameter;
@@ -155,7 +181,7 @@ export class OrthogonalImageCharacterExpression {
     this.characterCoordinates = source.characterCoordinates;
     this.characterConditions = Object.freeze([
       ...source.characterConditions,
-      condition(source.character, domain.rank, domain.form, false),
+      projectiveOrthogonalDescent(source.character, domain.rank, domain.form, false),
     ]);
     this.conditions = source.conditions;
     this.terms = source.terms;
@@ -166,7 +192,12 @@ export class OrthogonalImageCharacterExpression {
   specialize(
     options: DeligneLusztigExpressionSpecialization,
   ): SpecializedOrthogonalCharacterExpression {
-    return specialize(this.lift, this.character, this.characterConditions, options);
+    return specializeOrthogonalQuotient(
+      this.lift,
+      this.character,
+      this.characterConditions,
+      options,
+    );
   }
 }
 

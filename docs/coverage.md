@@ -338,6 +338,15 @@ extension. [Outer GO](orthogonal-similitudes.md#nonsquare-outer-go)
 uses `goNonsquareOuterCharacterExpression` for the trivial and Steinberg
 extensions with multiplier twists.
 
+At odd q, [projective orthogonal scalar quotients](orthogonal-similitudes.md#projective-orthogonal-values-at-odd-q)
+cover full rational adjoint PSO in both Witt forms through GSO, with a
+typed scalar-triviality condition. The rational images of SO and O have
+separate entry points and order-two central conditions. Evaluation retains
+supplied rational labels. Full PGO on the nonsquare outer component inherits
+the trivial and Steinberg scope of the GO source. General outer GO/PGO
+intertwiners and faithful odd-characteristic Spin/half-spin rows remain
+separate research gaps. These evaluators do not enumerate projective classes.
+
 ## Full Deligne–Lusztig class functions
 
 [`evenOrthogonalClassTypes`](symbolic-deligne-lusztig.md#regular-even-orthogonal-class-families)

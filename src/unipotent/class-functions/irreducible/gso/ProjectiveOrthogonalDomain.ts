@@ -28,8 +28,14 @@ export interface ProjectiveOrthogonalDomain {
 export function projectiveOrthogonalDomain(
   input: RootDatum | RootDatumCoset,
 ): ProjectiveOrthogonalDomain {
-  const group = input instanceof RootDatumCoset ? input.W : input;
-  const coset = input instanceof RootDatumCoset ? input : undefined;
+  let group: RootDatum;
+  let coset: RootDatumCoset | undefined;
+  if (input instanceof RootDatumCoset) {
+    group = input.W;
+    coset = input;
+  } else {
+    group = input;
+  }
   const n = group.rank;
   const type = group.components[0]?.type;
   if (
@@ -57,8 +63,9 @@ export function projectiveOrthogonalDomain(
         order.map((i) => order.map((j) => group.cartan[i][j])),
         source.cartan,
       )
-    )
+    ) {
       continue;
+    }
     let rootsInverse: Matrix;
     try {
       rootsInverse = integerInverse(order.map((i) => group.simpleroots[i]));
@@ -67,8 +74,12 @@ export function projectiveOrthogonalDomain(
     }
     const weights = multiply(rootsInverse, source.simpleroots);
     for (const form of ['split', 'nonsplit'] as const) {
-      const vector = form === 'split' ? source : rootdatum('so-', 2 * n);
-      const vectorF = vector instanceof RootDatumCoset ? vector.F : identity(n);
+      let vector: RootDatum | RootDatumCoset = source;
+      let vectorF: Matrix = identity(n);
+      if (form === 'nonsplit') {
+        vector = rootdatum('so-', 2 * n);
+        vectorF = vector.F;
+      }
       if (equalMatrices(multiply(F, weights), multiply(weights, vectorF))) {
         return Object.freeze({
           group,

@@ -255,14 +255,13 @@ the standard twisted GSpin datum has a split connected center.
 
 ### Boundary of this reduction
 
-Odd-characteristic Spin, even adjoint PSO, and half-spin are not enabled
-by the characteristic-two rule. For example, in split rank two,
-PSO₄(q)=PGL₂(q)×PGL₂(q), while the image of SO₄(q) is the subgroup in
-which the two determinant square classes agree. A pair with one
-nonsquare determinant and one square determinant is a class in the
-full adjoint fixed-point group and is absent from that image.
-Transport from SO alone supplies no value there. Covering groups also
-have irreducibles with nontrivial action of their finite center.
+At odd q, [full adjoint PSO](orthogonal-similitudes.md#projective-orthogonal-values-at-odd-q)
+uses scalar-trivial GSO characters, including nonsquare multipliers.
+The rational image of SO uses its own order-two scalar condition and
+individual SO labels. The connected quotient adds no new local trace.
+Odd-characteristic Spin and half-spin rows with nontrivial covering-center
+action require additional character data. Restrictions to their rational
+images can also require new Clifford constituent traces.
 
 The [outer-component evaluator](outer-orthogonal-traces.md) takes
 a separate extension choice for even-dimensional O. It covers both

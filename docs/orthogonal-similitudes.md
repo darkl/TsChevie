@@ -690,6 +690,217 @@ needs the corresponding nonuniform trace on the odd return space.
 The two Steinberg extensions already distinguish the ordering on a
 regular GL₂ norm in dimension four.
 
+## Projective orthogonal values at odd q
+
+For $n\ge2$ the adjoint datum $\mathrm{PSO}_{2n}$ denotes the
+full rational fixed-point group. Use
+`projectiveOrthogonalCharacterExpression` with
+`rootdatum('pso', 2*n)` or `rootdatum('pso-', 2*n)`.
+Its supplied class is a rational GSO lift, in either multiplier class.
+The character is the marked GSO row above, with the additional scalar
+condition below. The returned `group` and `coset` retain the original
+adjoint datum. The integral `coveringWeights` pull its character basis
+back to the SO vector lattice and intertwine the full Frobenius.
+The returned `rootOrder` specifies the vector fork used by the native
+SO labels, including in D₄.
+
+For the finite image of SO use `orthogonalImageCharacterExpression`
+with an SO vector datum, an individual SO character and an actual
+rational SO class lift. This returns `kind: 'so-image'`. The
+`group` is that supplied vector datum. For the full adjoint calculation
+`kind` is `'adjoint'`, and `multiplierClass` distinguishes the two
+rational multiplier square classes.
+
+The following example evaluates a Steinberg row of
+$\mathrm{PSO}_4^-(q)\simeq\mathrm{PGL}_2(q^2)$ on an elliptic
+semisimple lift with nonsquare multiplier. Construction fixes no q.
+The coefficient −1 is the fixed-line permutation character minus one.
+
+```ts
+import {
+  projectiveOrthogonalCharacterExpression,
+  Rational,
+  rootdatum,
+  symbolicElement,
+} from 'tschevie';
+
+const mu = symbolicElement('mu', { fieldDegree: 1 });
+const c = symbolicElement('c', { fieldDegree: 2 });
+const formula = projectiveOrthogonalCharacterExpression(
+  rootdatum('pso-', 4),
+  {
+    orthogonal: {
+      factors: [],
+      residual: { rank: 2, form: 'nonsplit', characterIndex: 0 },
+    },
+    extension: 1,
+    multiplierCharacter: 'omega',
+  },
+  {
+    kind: 'nonsquare',
+    multiplier: mu,
+    scalarRoot: c,
+    cycles: [],
+    exchanged: { rank: 1, form: 'nonsplit' },
+    orientation: 'even',
+  },
+);
+console.log(formula.kind, formula.multiplierClass);
+console.log(String(formula.terms[0].coefficient));
+console.log(formula.characterConditions.at(-1)?.kind);
+console.log(
+  String(
+    formula.specialize({
+      fieldSize: 5,
+      eigenvalues: { mu: new Rational(1, 4), c: new Rational(1, 8) },
+      character: [2],
+    }).value,
+  ),
+);
+```
+
+```text
+adjoint nonsquare
+-1
+scalar-trivial
+1
+```
+
+### The two scalar quotients
+
+Write H for SO, S for GSO, and Z for its algebraic scalar torus.
+Over an algebraic closure the quotient S/Z is adjoint PSO.
+Indeed rescaling by a square root of the multiplier gives a proper
+isometry, and its scalar ambiguity is precisely the scalar kernel.
+The map S to S/Z is defined over the base field in both Witt forms.
+Its rational fibres are torsors under the connected split torus Z.
+[Lang's theorem, Milne, Corollary 17.98](https://www.jmilne.org/math/Books/iAG2017.pdf#page=394)
+makes them trivial. Hence
+
+$$
+ (S/Z)^F=S^F/\mathbb F_q^\times.
+$$
+
+This proves that every supplied adjoint rational class has a rational
+GSO lift. In contrast the rational image of H is
+$H^F/\{I,-I\}$. It has index two in the full adjoint group.
+To prove the index, the rational multiplier map on S is onto, since
+its kernel H is connected and Lang's theorem applies. Modulo scalars
+it gives a surjection to
+$\mathbb F_q^\times/(\mathbb F_q^\times)^2$.
+A square multiplier can be rescaled over the base field to a proper
+isometry, so the kernel is exactly the image of H.
+
+Let k_i be the determinant character residues on the free dual
+factors, let m_i be their partition sizes, and let b be the single
+multiplier residue. Set
+
+$$
+ A(q)=\frac{q-1}{2}(n_-+t n)+e_-+t e.
+$$
+
+Here n*- is the negative fixed dual rank, e*- is its Witt bit,
+e is the ambient Witt bit, and t is one for a spinor twist and
+zero otherwise. The scalar calculation above gives the central
+character of the GSO pullback on zI as the character with exponent
+
+$$
+ \alpha=A(q)+\sum_i m_i k_i+2b.
+$$
+
+Therefore an irreducible descends to the full adjoint group exactly
+when $\alpha\equiv0\pmod{q-1}$. For an SO irreducible its central
+action on −I instead gives the condition
+$A(q)+\sum_i m_i k_i\equiv0\pmod2$.
+Both are returned as typed `scalar-trivial` character conditions,
+with their exact polynomial modulus, weights and offset. They are
+checked by `specialize`, including when the source trace is zero.
+The class conditions remain independently accessible in `conditions`.
+
+For a proof of the character assertion, an irreducible
+representation of a group factors through a central quotient if
+and only if its central character is trivial on the kernel.
+Inflation then identifies irreducibles on the quotient with exactly
+these irreducibles upstairs and leaves every value and degree
+unchanged. Substituting the scalar exponent proves each congruence.
+For a negative free primary, changing its residue by $q^d+1$
+and b by −m_i changes alpha by $m_i(q^d-1)$, divisible by q−1.
+Thus the condition respects the coupled unitary generator relation.
+This proves descent in every odd field, using the normalization and
+scope of the GSO or SO source.
+
+### Rational representatives and class labels
+
+A class downstairs is represented by a supplied rational lift.
+Two GSO lifts represent the same adjoint class exactly when one is
+GSO-conjugate to a rational scalar multiple of the other.
+Lift a conjugating element using the surjectivity just proved to
+obtain this criterion. The analogous criterion for the rational SO
+image uses SO conjugation and the two scalars ±1.
+
+The APIs preserve the chosen lift and all its rational unipotent
+and orientation marks. They do not construct a canonical catalog of
+these scalar orbits. Scalar-stabilized lifts contribute their original
+character value once. No factor from a scalar stabilizer or number
+of lifts occurs in a central quotient value. A square-multiplier
+parameter is evaluated through its normalized SO element and its
+scalar root. A nonsquare parameter keeps its two-step return
+Frobenius and rational orthogonal label over the quadratic field.
+Consequently rational classes with the same geometric Jordan
+partition can retain different coefficients.
+
+In split dimension four the tensor action of GL₂×GL₂ gives the
+quotient $\mathrm{PGL}_2(q)\times\mathrm{PGL}_2(q)$.
+Its SO image consists of pairs with equal determinant square
+classes. A pair of unequal determinant square classes provides
+an independent nonsquare test of the full adjoint route.
+For the nonsplit Hermitian action the quotient is
+$\mathrm{PGL}_2(q^2)$, while its SO image is the subgroup with
+square determinant. These identifications follow by taking the
+scalar quotient of the tensor and Hermitian models above.
+They establish the split and nonsplit low-rank controls without
+using values from the new quotient adapter as expected data.
+
+### Other projective variants and the remaining boundary
+
+Use `fullOrthogonalImageCharacterExpression` on an SO vector datum
+for the rational image $\mathrm O^F/\{I,-I\}$.
+It takes the existing SO row and its O extension or Clifford
+induction, together with a connected or outer rational isometry
+class. The order-two central condition is the same one above.
+The implementation reuses scalar transport with scalar character
+zero and retains every source outer-trace guard.
+
+Use `projectiveOrthogonalOuterCharacterExpression` on the adjoint
+datum for the canonical trivial and Steinberg GO extensions on
+the nonsquare outer component of full rational PGO.
+Their multiplier twist descends exactly when $2b=0\pmod{q-1}$.
+This is a direct central quotient of the proved
+[nonsquare outer GO formula](#nonsquare-outer-go).
+
+| Finite group or route                              | Supplied-label coverage at odd q                        | Input and restriction                                                         |
+| -------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Full rational adjoint PSO, both Witt forms         | All GSO source rows and both multiplier classes         | Adjoint datum, rational GSO lift, alpha divisible by q−1                      |
+| Rational image of SO                               | All SO source rows and rational SO lifts                | Vector datum, central character trivial at −I                                 |
+| Rational image of O                                | Both determinant components within the O source scope   | Vector datum, ordered extension or induction, central character trivial at −I |
+| Full rational PGO on its nonsquare outer component | Trivial and Steinberg extensions with multiplier twists | Adjoint datum, 2b divisible by q−1                                            |
+| Characteristic-two isogeny variants                | Existing SO transport and scalar routes                 | Same Frobenius, with existing O outer-trace guards                            |
+
+The connected adjoint quotient introduces no new local character
+trace. General full PGO still needs the ordered outer GO
+intertwiners described above. In particular values on GSO alone
+cannot choose between the two extensions on the other component.
+Odd-characteristic Spin and half-spin characters with nontrivial
+covering-center action also require additional character data.
+Even their center-trivial pullbacks can restrict to reducible
+characters on the rational image of a covering group, so an
+individual constituent needs its Clifford label and trace.
+The faithful degree-two SL₂(5) row inside
+$\mathrm{Spin}_4^+(5)=\mathrm{SL}_2(5)\times\mathrm{SL}_2(5)$
+already has no SO-descending label. These are separate character
+problems. Supplied class evaluation here makes no claim to enumerate
+every projective class or character.
+
 ## Verification
 
 The exact tests use both Witt forms, a nonuniform mixed connected

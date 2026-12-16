@@ -568,3 +568,10 @@ export {
   projectiveOrthogonalCharacterExpression,
   orthogonalImageCharacterExpression,
 } from './class-functions/irreducible/gso/ProjectiveOrthogonalExpression.js';
+export {
+  FullOrthogonalImageCharacterExpression,
+  ProjectiveOrthogonalOuterCharacterExpression,
+  fullOrthogonalImageCharacterExpression,
+  projectiveOrthogonalOuterCharacterExpression,
+} from './class-functions/irreducible/gso/ProjectiveOrthogonalVariants.js';
+export type { FullOrthogonalImageClass } from './class-functions/irreducible/gso/ProjectiveOrthogonalVariants.js';
