@@ -5,7 +5,7 @@ const multiplier = a.symbolicElement('mu', { fieldDegree: 1 });
 const scalarRoot = a.symbolicElement('c', { fieldDegree: 2 });
 type Form = 'split' | 'nonsplit';
 function adjoint(n: number, form: Form) {
-  return a.rootdatum(form === 'split' ? 'pso' : 'pso-', 2 * n);
+  return form === 'split' ? a.rootdatum('pso', 2 * n) : a.rootdatum('pso-', 2 * n);
 }
 function exchanged(form: Form, orientation: 'even' | 'odd' = 'even') {
   return {
@@ -162,7 +162,7 @@ it('uses only the order-two scalar condition on the rational image of SO', () =>
   const condition = conditional.characterConditions.at(-1);
   expect(
     condition?.kind === 'scalar-trivial' &&
-      condition.offset?.equals(new a.RationalLaurentPolynomial(a.q.sub(1), 2)),
+      new a.RationalLaurentPolynomial(a.q.sub(1), 2).equals(condition.offset ?? 0),
   ).toBe(true);
   expect(() => conditional.specialize({ fieldSize: 3, character: [], eigenvalues: {} })).toThrow(
     /scalar/,
