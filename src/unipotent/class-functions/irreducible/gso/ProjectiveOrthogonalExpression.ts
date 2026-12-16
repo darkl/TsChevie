@@ -212,8 +212,8 @@ export function projectiveOrthogonalCharacterExpression(
   return new ProjectiveOrthogonalCharacterExpression(input, character, parameter, maximumTerms);
 }
 
-/** Evaluate a supplied character of the rational SO image using an SO class representative.
- * @throws RangeError for invalid vector data or a character with nontrivial scalar action. */
+/** Construct an SO-image value on a supplied representative. Specialization enforces scalar descent.
+ * @throws RangeError for invalid vector data, rational labels or an inherited source guard. */
 export function orthogonalImageCharacterExpression(
   input: RootDatum | RootDatumCoset,
   character: OrthogonalJordanCharacter,

@@ -183,8 +183,8 @@ export class ProjectiveOrthogonalOuterCharacterExpression {
   }
 }
 
-/** Evaluate an O(q)/{±I} irreducible at a supplied isometry class in the original vector frame.
- * @throws RangeError for nontrivial scalar action or an inherited unsupported outer trace. */
+/** Construct an O(q)/{±I} expression on a supplied class. Specialization enforces scalar descent.
+ * @throws RangeError for incompatible isometry data or an inherited unsupported outer trace. */
 export function fullOrthogonalImageCharacterExpression(
   input: RootDatum | RootDatumCoset,
   character: OrthogonalJordanCharacter,
