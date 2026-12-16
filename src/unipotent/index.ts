@@ -546,3 +546,13 @@ export type {
   EvenOrthogonalSimilitudeParameter,
   EvenOrthogonalSimilitudeSource,
 } from './class-functions/irreducible/orthogonal-variants/OrthogonalSimilitudeTypes.js';
+
+export {
+  gsoCharacterExpression,
+  GSOCharacterExpression,
+} from './class-functions/irreducible/gso/GSOCharacterExpression.js';
+export type {
+  GSOCharacter,
+  GSONonsquareClass,
+  GSOSquareClass,
+} from './class-functions/irreducible/gso/GSOTypes.js';

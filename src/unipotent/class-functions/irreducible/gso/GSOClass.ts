@@ -1,0 +1,144 @@
+import { integralLeviPolynomialPower } from '../../../levi/shared/LeviCharacters.js';
+import { symbolicConstant, symbolicFrobenius } from '../../symbolic/SymbolicElements.js';
+import {
+  elementProduct,
+  expressionPower,
+  immutableElement,
+} from '../../symbolic/SymbolicElementArithmetic.js';
+import type {
+  SymbolicClassCondition,
+  SymbolicElement,
+} from '../../symbolic/SymbolicElementTypes.js';
+import {
+  normalizedLinearBlocks,
+  linearMatchingBlock,
+} from '../../symbolic/signed-cycles/LinearBlocks.js';
+import {
+  nonSelfDualCycleConditions,
+  type SignedCycleMatch,
+} from '../../symbolic/signed-cycles/SignedCycleData.js';
+import {
+  signedBlockMatches,
+  type SignedMatchingBlock,
+} from '../../symbolic/signed-cycles/SignedBlockMatching.js';
+import {
+  orthogonalWittSign,
+  selectOrthogonalBlock,
+  type OrthogonalBlockChoice,
+} from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
+import type { OrthogonalCharacterDomain } from '../orthogonal/OrthogonalCharacterDomain.js';
+import { traceBlock } from '../orthogonal/OrthogonalTraceMatches.js';
+import type { EvenTorusCycle } from '../even-symplectic/EvenMixedPositions.js';
+import type { GSONonsquareClass } from './GSOTypes.js';
+
+/** Certified return-field local class, with the two roots in their marked order. */
+export interface ReturnClass {
+  readonly parameter: GSONonsquareClass;
+  readonly conditions: readonly SymbolicClassCondition[];
+  readonly elements: readonly SymbolicElement[];
+  readonly linear: readonly SignedMatchingBlock[];
+  readonly exchanged: OrthogonalBlockChoice | undefined;
+}
+
+export function nonsquareClass(
+  domain: OrthogonalCharacterDomain,
+  input: GSONonsquareClass,
+): ReturnClass {
+  const mu = immutableElement(input.multiplier),
+    c = immutableElement(input.scalarRoot);
+  if (mu.field.degree !== 1 || c.field.degree !== 2)
+    throw new RangeError('Select a base-field multiplier and a quadratic-field root');
+  if (input.orientation !== 'even' && input.orientation !== 'odd')
+    throw new RangeError('Select a marked GSO orientation');
+  const block = input.exchanged;
+  let exchanged;
+  if (block) {
+    if (
+      !Number.isSafeInteger(block.rank) ||
+      block.rank < 1 ||
+      block.rank * 2 > domain.rank ||
+      (block.form !== 'split' && block.form !== 'nonsplit')
+    ) {
+      throw new RangeError('An exchanged GSO block requires its return rank and Witt form');
+    }
+    exchanged = selectOrthogonalBlock(block.rank, block.unipotentLabel, block.form);
+  }
+  const { blocks, elements } = normalizedLinearBlocks(
+    input,
+    domain.rank - 2 * (block?.rank ?? 0),
+    mu,
+  );
+  if ((orthogonalWittSign(blocks, exchanged) === -1) !== (domain.form === 'nonsplit'))
+    throw new RangeError('The primary Witt signs must match the ambient GSO form');
+  const conditions: SymbolicClassCondition[] = [
+    { kind: 'characteristic-not', prime: 2 },
+    { kind: 'equal', left: expressionPower(c.expression, 2), right: mu.expression },
+    {
+      kind: 'equal',
+      left: symbolicFrobenius(c).expression,
+      right: elementProduct([symbolicConstant(-1), c]).expression,
+    },
+    ...nonSelfDualCycleConditions(blocks, mu),
+  ];
+  return {
+    parameter: Object.freeze({
+      ...input,
+      ...(block && { exchanged: Object.freeze({ ...block }) }),
+      cycles: blocks,
+      multiplier: mu,
+      scalarRoot: c,
+    }),
+    conditions: Object.freeze(conditions.map((condition) => Object.freeze(condition))),
+    elements: Object.freeze([...elements, c]),
+    linear: blocks.map((b) => linearMatchingBlock(b, mu)),
+    exchanged,
+  };
+}
+
+/** One turn exchanges c and −c. Two turns act on a single orthogonal group over F_(q²). */
+function exchangedBlock(
+  block: OrthogonalBlockChoice,
+  c: SymbolicElement,
+  height: number,
+): SignedMatchingBlock {
+  const local = traceBlock(block, 1, height);
+  return {
+    ...local,
+    phases: [c, elementProduct([symbolicConstant(-1), c])],
+    relativeCycle(torus) {
+      if (torus.length % 2 !== 0) return undefined;
+      return { length: torus.length / 2, sign: torus.sign };
+    },
+    phaseIsOdd(torus, variant) {
+      // Moving the start across a negative wrap reverses exactly one hyperbolic pair.
+      return variant === 1 && torus.sign === -1;
+    },
+    greenValue(cycles) {
+      const g = local.greenValue(cycles);
+      // Both return transports are proper in the ambient group.
+      const value = 'direct' in g ? g.direct.add(g.reversed) : g;
+      return integralLeviPolynomialPower(value, 2);
+    },
+  };
+}
+
+/** Match a marked rational torus after removing the required cuspidal support. */
+export function nonsquareMatches(
+  data: ReturnClass,
+  cycles: readonly EvenTorusCycle[],
+  height: number,
+  reverse: boolean,
+  budget: number,
+): readonly SignedCycleMatch[] {
+  const { exchanged, parameter } = data;
+  if (
+    height !== 0 &&
+    (!exchanged || exchanged.identity || 2 * exchanged.orbit.rank < height * height)
+  )
+    return [];
+  const blocks = [...data.linear];
+  if (exchanged) blocks.push(exchangedBlock(exchanged, parameter.scalarRoot, height));
+  const target = cycles.map((c) => ({ ...c, indices: [], oddFrame: false }));
+  const orientation = (parameter.orientation === 'odd') !== reverse ? 'odd' : 'even';
+  return signedBlockMatches(blocks, target, budget, height === 0 ? orientation : undefined);
+}

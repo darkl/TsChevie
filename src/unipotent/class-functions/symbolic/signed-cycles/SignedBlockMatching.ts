@@ -21,6 +21,8 @@ export interface OrientedGreenValues {
 export interface SignedMatchingBlock {
   /** GL/U trace orbit whose Frobenius phases contribute to the orientation. */
   readonly primary?: SignedEigenvalueCycle;
+  /** For an exchanged pair a change of starting member may reverse the ambient orientation. */
+  phaseIsOdd?(torus: TorusSignedCycle, variant: number): boolean;
   readonly capacity: number;
   readonly phases: readonly SymbolicElement[];
   relativeCycle(torus: TorusSignedCycle): RelativeSignedCycle | undefined;
@@ -67,7 +69,7 @@ export function signedBlockMatches(
   orientation?: 'even' | 'odd' | 'unique',
 ): readonly SignedCycleMatch[] {
   const oriented = orientation !== undefined;
-  const fixedSpace = blocks.some((block) => block.requiredSign !== undefined);
+  const fixedSpace = blocks.some((block) => block.requiredSign !== undefined && !block.phaseIsOdd);
   const reverse =
     oriented && target.reduce((odd, cycle) => odd !== cycle.oddFrame, orientation === 'odd');
 
@@ -150,6 +152,9 @@ export function signedBlockMatches(
         let next = odd;
         if (oriented && block.primary !== undefined) {
           next = odd !== reciprocalPhaseIsOdd(block.primary, variant, relative.length);
+        }
+        if (oriented && block.phaseIsOdd?.(target[position], variant)) {
+          next = !next;
         }
         point[position] = value;
         visit(position + 1, next);
