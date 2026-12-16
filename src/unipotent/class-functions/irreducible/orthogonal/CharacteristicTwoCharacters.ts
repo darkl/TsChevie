@@ -28,6 +28,7 @@ import {
   orthogonalCharacterCycles,
   orthogonalTorusOrientation,
   orthogonalInductionSign,
+  reverseUnitaryFrame,
 } from './OrthogonalCharacterTori.js';
 import { orthogonalCharacterArguments } from './OrthogonalCharacterArguments.js';
 import { evenCharacterExpansions } from '../even-symplectic/EvenCharacterExpansion.js';
@@ -156,7 +157,7 @@ export class CharacteristicTwoOrthogonalCharacterExpression {
         const weight = c.coefficient.mul(f.coefficient);
         const orientation = orthogonalTorusOrientation(
           normalized.orientation,
-          c.reverseOrthogonalFrame,
+          (c.reverseOrthogonalFrame === true) !== reverseUnitaryFrame(normalized.factors, f.cycles),
         );
         const target = orthogonalCharacterCycles(domain, cycles, orientation);
         for (const t of signedBlockMatches(

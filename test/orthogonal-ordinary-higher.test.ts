@@ -127,3 +127,44 @@ it('carries the new source into a mixed SO34 ordinary value on all eight rationa
   }
   expect(sum.equals(a.q.pow(20))).toBe(true);
 }, 240000);
+
+// On the split 7531 return column the special row has Fourier denominator 8.
+// The lower heights at formal q=1 (delta=1) contribute 3-4. Integrality
+// forces +1 at height four. Only that height distinguishes the top local sign.
+it('orders the GSO32 exchange at the first higher cuspidal source', () => {
+  const G = a.rootdatum('so', 32);
+  const symbol = new a.ClassicalSymbol([
+    [1, 3, 5, 7],
+    [0, 2, 4, 6],
+  ]);
+  const characterIndex = a
+    .unipotentCharacters(G)
+    .characters.findIndex(
+      (c) => c.parameter.kind === 'symbol' && c.parameter.symbol.equals(symbol),
+    );
+  expect(characterIndex).toBeGreaterThanOrEqual(0);
+  const f = a.gsoCharacterExpression(
+    G,
+    {
+      orthogonal: { factors: [], residual: { rank: 16, form: 'split', characterIndex } },
+      multiplierCharacter: 'omega',
+      extension: 1,
+    },
+    {
+      kind: 'nonsquare',
+      orientation: 'even',
+      multiplier: a.symbolicElement('mu', { fieldDegree: 1 }),
+      scalarRoot: a.symbolicElement('c', { fieldDegree: 2 }),
+      cycles: [],
+      exchanged: { rank: 8, form: 'split', unipotentLabel: '7531(11,11,11)' },
+    },
+    500000,
+  );
+  expect(f.terms).toHaveLength(2);
+  const plain = f.terms.find((t) => !t.quadraticMinusOne)!.coefficient;
+  const delta = f.terms.find((t) => t.quadraticMinusOne)!.coefficient;
+  expect(String(plain.coefficient(20))).toBe('1/8');
+  expect(String(delta.coefficient(14))).toBe('-1/2');
+  expect(String(plain.evaluate(1))).toBe('1/2');
+  expect(String(delta.evaluate(1))).toBe('-1/2');
+}, 240000);

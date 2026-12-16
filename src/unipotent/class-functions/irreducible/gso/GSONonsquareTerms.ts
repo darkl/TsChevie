@@ -1,3 +1,6 @@
+import { ONE } from '../../../../algebra/LaurentPolynomial.js';
+import { polynomialCombination } from '../../../green/GreenKernel.js';
+import { gsoExchangeSign } from './GSOExchangeSign.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import type { SymbolicElement } from '../../symbolic/SymbolicElementTypes.js';
 import {
@@ -6,7 +9,10 @@ import {
 } from '../even-symplectic/EvenCharacterExpansion.js';
 import type { EvenTorusCycle } from '../even-symplectic/EvenMixedPositions.js';
 import { orthogonalCharacterPhase } from '../odd-symplectic/OrthogonalSeries.js';
-import { orthogonalInductionSign } from '../orthogonal/OrthogonalCharacterTori.js';
+import {
+  orthogonalInductionSign,
+  reverseUnitaryFrame,
+} from '../orthogonal/OrthogonalCharacterTori.js';
 import type { OrthogonalCharacterDomain } from '../orthogonal/OrthogonalCharacterDomain.js';
 import {
   orthogonalCoreExpansion,
@@ -20,21 +26,26 @@ import type {
 import { nonsquareMatches, type ReturnClass } from './GSOClass.js';
 import type { GSOCharacter } from './GSOTypes.js';
 
+const wittSign = (nonsplit: boolean): 1 | -1 => (nonsplit ? -1 : 1);
+
 function expansion(
   domain: OrthogonalCharacterDomain,
   core: OrthogonalCharacterCore | undefined,
   budget: number,
 ): readonly OrthogonalExpansion[] {
-  if (!core) return [{ coefficient: new Rational(1), cycles: [] }];
-  if (core.rank === 1)
+  if (!core) {
+    return [{ coefficient: new Rational(1), cycles: [] }];
+  }
+  if (core.rank === 1) {
     return [
       {
         coefficient: new Rational(1),
         cycles: [
-          { length: 1, relativeLength: 1, sign: core.form === 'nonsplit' ? -1 : 1, factor: -1 },
+          { length: 1, relativeLength: 1, sign: wittSign(core.form === 'nonsplit'), factor: -1 },
         ],
       },
     ];
+  }
   return orthogonalCoreExpansion(domain, { factors: [], residual: core }, budget);
 }
 
@@ -48,13 +59,18 @@ function spinor(data: ReturnClass, domain: OrthogonalCharacterDomain) {
     marked.push({ length, sign, relativeLength: length, factor: -1 });
     point.push(x);
   }
-  for (const c of cycles)
-    for (let i = 0; i < c.multiplicity; i++) append(c.length, c.sign, c.element);
-  if (exchanged)
-    for (let i = 0; i < exchanged.rank; i++)
-      append(2, i === 0 && exchanged.form === 'nonsplit' ? -1 : 1, scalarRoot);
+  for (const c of cycles) {
+    for (let i = 0; i < c.multiplicity; i++) {
+      append(c.length, c.sign, c.element);
+    }
+  }
+  if (exchanged) {
+    for (let i = 0; i < exchanged.rank; i++) {
+      append(2, wittSign(i === 0 && exchanged.form === 'nonsplit'), scalarRoot);
+    }
+  }
   return orthogonalCharacterPhase(
-    { rank: domain.rank, sign: domain.form === 'split' ? 1 : -1, characterIndex: 0 },
+    { rank: domain.rank, sign: wittSign(domain.form === 'nonsplit'), characterIndex: 0 },
     { cycles: marked, coefficient: new Rational(1), reverseOrthogonalFrame: orientation === 'odd' },
     point,
     multiplier,
@@ -70,24 +86,37 @@ export function nonsquareTerms(
   data: ReturnClass,
   budget: number,
 ): readonly OrthogonalCharacterTerm[] {
-  if (character.extension === 'induced') return Object.freeze([]);
+  if (character.extension === 'induced') {
+    return Object.freeze([]);
+  }
   const row = character.orthogonal,
     mu = data.parameter.multiplier;
   const a = expansion(domain, row.residual, budget),
     b = expansion(domain, negative, budget);
   const free = evenCharacterExpansions(row.factors, budget);
-  if (a.length * b.length * free.length > budget)
+  if (a.length * b.length * free.length > budget) {
     throw new RangeError('GSO expansion exceeds maximumTerms');
-  const spin = row.spinorTwist ? spinor(data, domain) : [];
+  }
+  const spin: ReturnType<typeof spinor>[number][] = [];
+  if (row.spinorTwist) {
+    spin.push(...spinor(data, domain));
+  }
   const sign =
     orthogonalInductionSign(domain, row.factors, row.residual, negative) * character.extension;
   const result = new OrthogonalCharacterTerms();
   let count = 0;
-  for (const first of a)
-    for (const second of b)
+  for (const first of a) {
+    for (const second of b) {
       for (const f of free) {
-        const reverse =
-          (first.reverseOrthogonalFrame === true) !== (second.reverseOrthogonalFrame === true);
+        // The torus mark follows q forward. Convert each negative free cycle
+        // from the signed-word convention before transporting its spin phase.
+        const freeFrame = f.cycles.reduce(
+          (odd, c) => odd !== (c.sign === -1 && c.length % 2 === 0),
+          reverseUnitaryFrame(row.factors, f.cycles),
+        );
+        const complementFrame =
+          ((first.reverseOrthogonalFrame === true) !== freeFrame) !== (row.orientation === 'odd');
+        const reverse = complementFrame !== (second.reverseOrthogonalFrame === true);
         const cycles = [
           ...first.cycles.map((c) => ({ ...c, factor: -2 })),
           ...second.cycles,
@@ -99,26 +128,63 @@ export function nonsquareTerms(
           data,
           cycles,
           height,
-          reverse !== (row.orientation === 'odd'),
+          reverse,
           budget,
         )) {
-          if (++count > budget) throw new RangeError('GSO values exceed maximumTerms');
-          if (coefficient.isZero) continue;
-          if (height !== 0)
-            throw new RangeError('Exchanged cuspidal trace needs a normalized Frobenius sign');
+          if (++count > budget) {
+            throw new RangeError('GSO values exceed maximumTerms');
+          }
+          if (coefficient.isZero) {
+            continue;
+          }
           const powers = [...spin];
-          if (negative)
+          if (negative && second.height) {
+            // A cuspidal support has no torus coordinate. Divide the full spin
+            // lift by that on the complementary rational space.
+            const twisted = (negative.form === 'nonsplit') !== (domain.form === 'nonsplit');
+            const complement = orthogonalCharacterPhase(
+              { rank: domain.rank - negative.rank, sign: wittSign(twisted), characterIndex: 0 },
+              {
+                cycles: cycles.map((c) => ({ ...c, factor: -1 - Number(c.factor === -1) })),
+                coefficient: new Rational(1),
+                reverseOrthogonalFrame: complementFrame,
+              },
+              point,
+              mu,
+            );
+            powers.push(
+              ...spinor(data, domain),
+              ...complement.map((p) =>
+                Object.freeze({
+                  argument: p.argument,
+                  exponent: polynomialCombination([[p.exponent, -1]]),
+                }),
+              ),
+            );
+            if (twisted && negative.form === 'nonsplit') {
+              powers.push(Object.freeze({ argument: mu.expression, exponent: ONE }));
+            }
+          } else if (negative) {
             powers.push(
               ...orthogonalCharacterPhase(
-                { ...negative, sign: negative.form === 'nonsplit' ? -1 : 1 },
+                { ...negative, sign: wittSign(negative.form === 'nonsplit') },
                 { ...second, cycles },
                 point,
                 mu,
               ),
             );
+          }
           const argument = evenCharacterArguments(row.factors, cycles, point, mu, true);
-          result.add(argument, coefficient, weight, false, powers);
+          result.add(
+            argument,
+            coefficient,
+            weight.mul(gsoExchangeSign(height, budget)),
+            height % 4 === 2,
+            powers,
+          );
         }
       }
+    }
+  }
   return result.finish();
 }

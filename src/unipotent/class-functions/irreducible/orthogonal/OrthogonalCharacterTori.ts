@@ -14,8 +14,31 @@ import { twistedDCharacterParameters } from '../../../type-d/TwistedDCharacters.
 import { signedPermutationWord } from '../../../classical/characters/SignedWords.js';
 import { evenSignedImageWord } from '../../../type-d/EvenSignedWords.js';
 import type { EvenTorusCycle } from '../even-symplectic/EvenMixedPositions.js';
-import type { OrthogonalCharacterCore } from './OrthogonalCharacterTypes.js';
+import type {
+  OrthogonalCharacterCore,
+  OrthogonalCharacterFactor,
+} from './OrthogonalCharacterTypes.js';
 import type { OrthogonalCharacterDomain } from './OrthogonalCharacterDomain.js';
+
+/** A unitary relative cycle traverses the reciprocal half on alternate turns.
+ * Each such turn exchanges d pairs in the original vector frame. */
+export function reverseUnitaryFrame(
+  factors: readonly OrthogonalCharacterFactor[],
+  cycles: readonly EvenTorusCycle[],
+): boolean {
+  let odd = false;
+  for (const cycle of cycles) {
+    const factor = factors[cycle.factor];
+    if (
+      factor?.sign === -1 &&
+      factor.degree % 2 === 1 &&
+      Math.floor(cycle.relativeLength / 2) % 2 === 1
+    ) {
+      odd = !odd;
+    }
+  }
+  return odd;
+}
 
 /** A reversed core frame toggles the chosen SO embedding exactly once. */
 export function orthogonalTorusOrientation(

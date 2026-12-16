@@ -58,30 +58,39 @@ function squareValue(
   }
   const row = character.orthogonal;
   const descent = orthogonalScalarDescent(row, domain.rank, domain.form);
-  if (descent.kind !== 'scalar-trivial') throw new Error('Missing scalar descent');
+  if (descent.kind !== 'scalar-trivial') {
+    throw new Error('Missing scalar descent');
+  }
   const terms = new OrthogonalCharacterTerms();
   const first = new OrthogonalCharacterExpression(input, row, parameter.orthogonal, budget);
   const sources = [first];
   if (character.extension === 'induced') {
+    let constituent: '+' | '-' = '+';
+    if (row.constituent === '+') {
+      constituent = '-';
+    }
     sources.push(
       new OrthogonalCharacterExpression(
         input,
-        { ...row, constituent: row.constituent === '+' ? '-' : '+' },
+        { ...row, constituent },
         parameter.orthogonal,
         budget,
       ),
     );
   }
   let count = 0;
-  for (const source of sources)
+  for (const source of sources) {
     for (const t of source.terms) {
-      if (++count > budget) throw new RangeError('GSO values exceed maximumTerms');
+      if (++count > budget) {
+        throw new RangeError('GSO values exceed maximumTerms');
+      }
       const argument = t.theta.argument.map((x, i) =>
         expressionProduct([x, expressionPower(c.expression, descent.weights[i])]),
       );
       const powers = [...(t.orthogonalPhase ?? [])];
-      if (descent.offset && !descent.offset.isZero)
+      if (descent.offset && !descent.offset.isZero) {
         powers.push({ argument: c.expression, exponent: descent.offset });
+      }
       terms.add(
         [...argument, mu.expression],
         t.coefficient,
@@ -90,6 +99,7 @@ function squareValue(
         powers,
       );
     }
+  }
   const conditions: SymbolicClassCondition[] = [
     ...first.conditions,
     Object.freeze({
@@ -135,10 +145,10 @@ export class GSOCharacterExpression {
     const domain = orthogonalCharacterDomain(input, { kind: 'even-orthogonal' });
     const row = normalizedOrthogonalCharacter(character.orthogonal, domain);
     const { negative } = outerSymbols(row);
+    const induced = character.extension === 'induced';
     if (
-      row.constituent !== undefined
-        ? character.extension !== 'induced'
-        : character.extension !== 1 && character.extension !== -1
+      induced !== (row.constituent !== undefined) ||
+      (!induced && character.extension !== 1 && character.extension !== -1)
     ) {
       throw new RangeError(
         'Select induced exactly for two nondegenerate fixed symbols, otherwise an extension sign',
@@ -150,23 +160,27 @@ export class GSOCharacterExpression {
       typeof name !== 'string' ||
       !/^[_\p{L}][_\p{L}\p{N}]*$/u.test(name) ||
       coordinates.some((c) => c.name === name)
-    )
+    ) {
       throw new RangeError('Choose a distinct multiplier character identifier');
+    }
     this.group = domain.group;
-    if (domain.coset) this.coset = domain.coset;
+    if (domain.coset) {
+      this.coset = domain.coset;
+    }
     this.character = Object.freeze({ ...character, orthogonal: row });
     this.degree = polynomialCombination([
-      [orthogonalCharacterDegree(row, domain), character.extension === 'induced' ? 2 : 1],
+      [orthogonalCharacterDegree(row, domain), 1 + Number(induced)],
     ]);
     this.characterCoordinates = Object.freeze([
-      ...coordinates.map((coord, i) =>
-        coord.sign === 1
-          ? coord
-          : Object.freeze({
-              ...coord,
-              multiplierPower: row.factors[i].partition.reduce((a, b) => a + b, 0),
-            }),
-      ),
+      ...coordinates.map((coord, i) => {
+        if (coord.sign === 1) {
+          return coord;
+        }
+        return Object.freeze({
+          ...coord,
+          multiplierPower: row.factors[i].partition.reduce((a, b) => a + b, 0),
+        });
+      }),
       Object.freeze({ name, degree: 1, sign: 1 as const, modulus: q.sub(1) }),
     ]);
     this.characterConditions = conditions;
@@ -182,7 +196,9 @@ export class GSOCharacterExpression {
       this.conditions = data.conditions;
       this.#elements = data.elements;
       this.terms = data.terms;
-    } else throw new RangeError('Specify square or nonsquare GSO data');
+    } else {
+      throw new RangeError('Specify square or nonsquare GSO data');
+    }
     Object.freeze(this);
   }
 

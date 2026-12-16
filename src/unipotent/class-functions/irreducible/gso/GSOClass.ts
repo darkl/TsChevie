@@ -20,6 +20,7 @@ import {
 import {
   signedBlockMatches,
   type SignedMatchingBlock,
+  type RelativeSignedCycle,
 } from '../../symbolic/signed-cycles/SignedBlockMatching.js';
 import {
   orthogonalWittSign,
@@ -27,6 +28,7 @@ import {
   type OrthogonalBlockChoice,
 } from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
 import type { OrthogonalCharacterDomain } from '../orthogonal/OrthogonalCharacterDomain.js';
+import { orthogonalTorusOrientation } from '../orthogonal/OrthogonalCharacterTori.js';
 import { traceBlock } from '../orthogonal/OrthogonalTraceMatches.js';
 import type { EvenTorusCycle } from '../even-symplectic/EvenMixedPositions.js';
 import type { GSONonsquareClass } from './GSOTypes.js';
@@ -46,10 +48,12 @@ export function nonsquareClass(
 ): ReturnClass {
   const mu = immutableElement(input.multiplier),
     c = immutableElement(input.scalarRoot);
-  if (mu.field.degree !== 1 || c.field.degree !== 2)
+  if (mu.field.degree !== 1 || c.field.degree !== 2) {
     throw new RangeError('Select a base-field multiplier and a quadratic-field root');
-  if (input.orientation !== 'even' && input.orientation !== 'odd')
+  }
+  if (input.orientation !== 'even' && input.orientation !== 'odd') {
     throw new RangeError('Select a marked GSO orientation');
+  }
   const block = input.exchanged;
   let exchanged;
   if (block) {
@@ -68,8 +72,9 @@ export function nonsquareClass(
     domain.rank - 2 * (block?.rank ?? 0),
     mu,
   );
-  if ((orthogonalWittSign(blocks, exchanged) === -1) !== (domain.form === 'nonsplit'))
+  if ((orthogonalWittSign(blocks, exchanged) === -1) !== (domain.form === 'nonsplit')) {
     throw new RangeError('The primary Witt signs must match the ambient GSO form');
+  }
   const conditions: SymbolicClassCondition[] = [
     { kind: 'characteristic-not', prime: 2 },
     { kind: 'equal', left: expressionPower(c.expression, 2), right: mu.expression },
@@ -105,19 +110,23 @@ function exchangedBlock(
   return {
     ...local,
     phases: [c, elementProduct([symbolicConstant(-1), c])],
-    relativeCycle(torus) {
-      if (torus.length % 2 !== 0) return undefined;
+    relativeCycle(torus: RelativeSignedCycle) {
+      if (torus.length % 2 !== 0) {
+        return undefined;
+      }
       return { length: torus.length / 2, sign: torus.sign };
     },
-    phaseIsOdd(torus, variant) {
+    phaseIsOdd(torus: RelativeSignedCycle, variant: number) {
       // Moving the start across a negative wrap reverses exactly one hyperbolic pair.
       return variant === 1 && torus.sign === -1;
     },
-    greenValue(cycles) {
+    greenValue(cycles: readonly RelativeSignedCycle[]) {
       const g = local.greenValue(cycles);
       // Both return transports are proper in the ambient group.
-      const value = 'direct' in g ? g.direct.add(g.reversed) : g;
-      return integralLeviPolynomialPower(value, 2);
+      if ('direct' in g) {
+        return integralLeviPolynomialPower(g.direct.add(g.reversed), 2);
+      }
+      return integralLeviPolynomialPower(g, 2);
     },
   };
 }
@@ -134,11 +143,24 @@ export function nonsquareMatches(
   if (
     height !== 0 &&
     (!exchanged || exchanged.identity || 2 * exchanged.orbit.rank < height * height)
-  )
+  ) {
     return [];
+  }
+  if (data.linear.length === 0 && cycles.some((c) => c.length % 2 !== 0)) {
+    return [];
+  }
   const blocks = [...data.linear];
-  if (exchanged) blocks.push(exchangedBlock(exchanged, parameter.scalarRoot, height));
+  if (exchanged) {
+    blocks.push(exchangedBlock(exchanged, parameter.scalarRoot, height));
+  }
   const target = cycles.map((c) => ({ ...c, indices: [], oddFrame: false }));
-  const orientation = (parameter.orientation === 'odd') !== reverse ? 'odd' : 'even';
-  return signedBlockMatches(blocks, target, budget, height === 0 ? orientation : undefined);
+  if (height !== 0) {
+    return signedBlockMatches(blocks, target, budget);
+  }
+  return signedBlockMatches(
+    blocks,
+    target,
+    budget,
+    orthogonalTorusOrientation(parameter.orientation, reverse),
+  );
 }

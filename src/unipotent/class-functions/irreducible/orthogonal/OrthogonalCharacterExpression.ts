@@ -35,6 +35,7 @@ import {
   orthogonalCharacterWord,
   orthogonalInductionSign,
   orthogonalTorusOrientation,
+  reverseUnitaryFrame,
 } from './OrthogonalCharacterTori.js';
 import {
   OrthogonalCharacterTerms,
@@ -113,7 +114,9 @@ export class OrthogonalCharacterExpression implements OrthogonalCharacterExpress
         defects: c.defects,
         coefficient: c.coefficient.mul(f.coefficient),
         cycles: [...c.cycles, ...f.cycles],
-        reverseOrthogonalFrame: c.reverseOrthogonalFrame === true,
+        reverseOrthogonalFrame:
+          (c.reverseOrthogonalFrame === true) !==
+          (domain.even && reverseUnitaryFrame(factors, f.cycles)),
       })),
     );
     const sign = orthogonalInductionSign(domain, factors, normalized.residual, normalized.negative);
