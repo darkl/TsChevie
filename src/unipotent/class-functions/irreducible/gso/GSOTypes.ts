@@ -5,6 +5,7 @@ import type {
 } from '../../catalogs/orthogonal/EvenOrthogonalJordanTypes.js';
 import type {
   SignedJordanCycle,
+  OddOrthogonalPlusBlock,
   EvenOrthogonalRegularCycleParameter,
 } from '../../symbolic/ConstrainedExpressionTypes.js';
 import type { SymbolicElement } from '../../symbolic/SymbolicElementTypes.js';
@@ -40,4 +41,24 @@ export interface GSONonsquareClass {
   readonly exchanged?: EvenOrthogonalJordanBlock;
   /** Orientation in the ordered signed frame, with c first on each exchanged pair. */
   readonly orientation: 'even' | 'odd';
+}
+
+/** An odd-q outer GO class of nonsquare multiplier in either vector form. */
+export interface GONonsquareOuterClass {
+  readonly multiplier: SymbolicElement;
+  /** A quadratic-field c with c²=μ and c^q=−c. */
+  readonly scalarRoot: SymbolicElement;
+  /** Signed primary data away from ±c. */
+  readonly cycles: readonly SignedJordanCycle[];
+  /** One return space of dimension 2r+1 over F_(q²), including a line at r=0. */
+  readonly exchanged: OddOrthogonalPlusBlock;
+}
+
+/** Certified GO extensions on the nonsquare outer component. */
+export interface GONonsquareOuterCharacter {
+  readonly row: 'trivial' | 'steinberg';
+  /** +1 selects the canonical trace. −1 tensors by the component character. */
+  readonly extension: 1 | -1;
+  /** Name of the free character of the multiplier. */
+  readonly multiplierCharacter: string;
 }

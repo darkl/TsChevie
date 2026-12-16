@@ -42,15 +42,45 @@ export interface ReturnClass {
   readonly exchanged: OrthogonalBlockChoice | undefined;
 }
 
-export function nonsquareClass(
-  domain: OrthogonalCharacterDomain,
-  input: GSONonsquareClass,
-): ReturnClass {
+/** Base and quadratic field conditions common to both determinant components. */
+export function nonsquarePrimaries(
+  input: Pick<GSONonsquareClass, 'multiplier' | 'scalarRoot' | 'cycles'>,
+  freeRank: number,
+): ReturnType<typeof normalizedLinearBlocks> & {
+  readonly mu: SymbolicElement;
+  readonly c: SymbolicElement;
+  readonly conditions: readonly SymbolicClassCondition[];
+} {
   const mu = immutableElement(input.multiplier),
     c = immutableElement(input.scalarRoot);
   if (mu.field.degree !== 1 || c.field.degree !== 2) {
     throw new RangeError('Select a base-field multiplier and a quadratic-field root');
   }
+  const { blocks, elements } = normalizedLinearBlocks(input, freeRank, mu);
+  const conditions: SymbolicClassCondition[] = [
+    { kind: 'characteristic-not', prime: 2 },
+    { kind: 'equal', left: expressionPower(c.expression, 2), right: mu.expression },
+    {
+      kind: 'equal',
+      left: symbolicFrobenius(c).expression,
+      right: elementProduct([symbolicConstant(-1), c]).expression,
+    },
+    ...nonSelfDualCycleConditions(blocks, mu),
+  ];
+  return {
+    mu,
+    c,
+    blocks,
+    elements: Object.freeze([...elements, c]),
+    conditions: Object.freeze(conditions.map((condition) => Object.freeze(condition))),
+  };
+}
+
+/** Verify a marked proper similitude, including the return Witt form. */
+export function nonsquareClass(
+  domain: OrthogonalCharacterDomain,
+  input: GSONonsquareClass,
+): ReturnClass {
   if (input.orientation !== 'even' && input.orientation !== 'odd') {
     throw new RangeError('Select a marked GSO orientation');
   }
@@ -67,24 +97,13 @@ export function nonsquareClass(
     }
     exchanged = selectOrthogonalBlock(block.rank, block.unipotentLabel, block.form);
   }
-  const { blocks, elements } = normalizedLinearBlocks(
+  const { mu, c, blocks, conditions, elements } = nonsquarePrimaries(
     input,
     domain.rank - 2 * (block?.rank ?? 0),
-    mu,
   );
   if ((orthogonalWittSign(blocks, exchanged) === -1) !== (domain.form === 'nonsplit')) {
     throw new RangeError('The primary Witt signs must match the ambient GSO form');
   }
-  const conditions: SymbolicClassCondition[] = [
-    { kind: 'characteristic-not', prime: 2 },
-    { kind: 'equal', left: expressionPower(c.expression, 2), right: mu.expression },
-    {
-      kind: 'equal',
-      left: symbolicFrobenius(c).expression,
-      right: elementProduct([symbolicConstant(-1), c]).expression,
-    },
-    ...nonSelfDualCycleConditions(blocks, mu),
-  ];
   return {
     parameter: Object.freeze({
       ...input,
@@ -93,8 +112,8 @@ export function nonsquareClass(
       multiplier: mu,
       scalarRoot: c,
     }),
-    conditions: Object.freeze(conditions.map((condition) => Object.freeze(condition))),
-    elements: Object.freeze([...elements, c]),
+    conditions,
+    elements,
     linear: blocks.map((b) => linearMatchingBlock(b, mu)),
     exchanged,
   };

@@ -270,8 +270,10 @@ Witt forms, with explicit limits in characteristic two.
 [Even-dimensional GO and GSO](orthogonal-similitudes.md) use scalar transport
 for every multiplier at even q and for the square-multiplier subgroup
 at odd q, retaining the SO/O trace guards and central-character conditions.
-Odd-q nonsquare multipliers, triality Frobenius and nonsplit central tori
-require further character and class transport.
+For odd q use [full GSO](orthogonal-similitudes.md#full-connected-gso-at-odd-q)
+on either multiplier class, or the [outer GO traces](orthogonal-similitudes.md#nonsquare-outer-go)
+on the nonsquare coset within their stated scope. Triality Frobenius and
+nonsplit central tori require further character and class transport.
 
 ## Odd SO in characteristic two
 

@@ -553,6 +553,12 @@ export {
 } from './class-functions/irreducible/gso/GSOCharacterExpression.js';
 export type {
   GSOCharacter,
+  GONonsquareOuterClass,
+  GONonsquareOuterCharacter,
   GSONonsquareClass,
   GSOSquareClass,
 } from './class-functions/irreducible/gso/GSOTypes.js';
+export {
+  goNonsquareOuterCharacterExpression,
+  GONonsquareOuterCharacterExpression,
+} from './class-functions/irreducible/gso/GOOuterCharacterExpression.js';

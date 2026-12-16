@@ -331,6 +331,13 @@ subgroup, with a typed parity condition ensuring central-character descent.
 The supplied class is the normalized isometry h in g=c\*h. The same outer
 trace guards apply.
 
+At odd q, [full connected GSO](orthogonal-similitudes.md#full-connected-gso-at-odd-q)
+uses `gsoCharacterExpression` on both multiplier classes. It retains the two
+ambient orientations and the orthogonal return mark over the quadratic
+extension. [Outer GO](orthogonal-similitudes.md#nonsquare-outer-go)
+uses `goNonsquareOuterCharacterExpression` for the trivial and Steinberg
+extensions with multiplier twists.
+
 ## Full Deligne–Lusztig class functions
 
 [`evenOrthogonalClassTypes`](symbolic-deligne-lusztig.md#regular-even-orthogonal-class-families)
