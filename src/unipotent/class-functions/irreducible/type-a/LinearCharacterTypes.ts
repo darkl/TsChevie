@@ -1,6 +1,7 @@
 import type { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import type { Rational } from '../../../../algebra/Rational.js';
 import type { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
+import type { DeterminantCount } from '../../catalogs/DeterminantCounts.js';
 import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import type { GeneralLinearPrimaryType } from '../../DeligneLusztigTypes.js';
 import type { SymbolicElement } from '../../symbolic/SymbolicElementTypes.js';
@@ -37,7 +38,7 @@ export type LinearCharacterCondition =
   | {
       readonly kind: 'scalar-trivial';
       readonly weights: readonly number[];
-      readonly modulus: LaurentPolynomial;
+      readonly modulus: LaurentPolynomial | DeterminantCount;
     }
   | { readonly kind: 'determinant-stabilizer-trivial' };
 

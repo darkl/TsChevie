@@ -596,3 +596,14 @@ export type {
   LinearCharacterCondition,
   SpecializedLinearCharacter,
 } from './class-functions/irreducible/type-a/LinearCharacterTypes.js';
+export {
+  ProjectiveLinearCharacterExpression,
+  SpecialLinearCharacterExpression,
+  projectiveLinearCharacterExpression,
+  specialLinearCharacterExpression,
+} from './class-functions/irreducible/type-a/LinearCharacterDescent.js';
+export type {
+  SpecialLinearJordanCharacter,
+  SpecializedSpecialLinearCharacter,
+  SpecializedProjectiveLinearCharacter,
+} from './class-functions/irreducible/type-a/LinearCharacterDescent.js';
