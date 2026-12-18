@@ -1,3 +1,5 @@
+import { OrderedSpecialLinearCharacterExpression } from './OrderedLinearCharacter.js';
+import type { OrderedLinearConstituent } from './OrderedLinearTypes.js';
 import { q } from '../../../../algebra/LaurentPolynomial.js';
 import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import type { Matrix } from '../../../../algebra/Matrix.js';
@@ -209,6 +211,16 @@ export class SpecialLinearCharacterExpression {
       finiteField(fieldSize, 0).q,
       character,
     ).stabilizer.rationalOrder;
+  }
+
+  /** Select a split constituent with a fixed Whittaker index and the Jordan determinant of the class origin.
+   * The supplied permutation is translation by 1/h on dual slots in factor then Frobenius order.
+   * @throws RangeError for an invalid certificate or a symbolic term budget overflow. */
+  orderedConstituent(
+    selection: OrderedLinearConstituent,
+    maximumTerms?: number,
+  ): OrderedSpecialLinearCharacterExpression {
+    return new OrderedSpecialLinearCharacterExpression(this, selection, maximumTerms);
   }
 
   /** Verify the marked class, the individual-row condition and optional PSL central descent.

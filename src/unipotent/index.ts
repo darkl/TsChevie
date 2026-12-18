@@ -607,3 +607,13 @@ export type {
   SpecializedSpecialLinearCharacter,
   SpecializedProjectiveLinearCharacter,
 } from './class-functions/irreducible/type-a/LinearCharacterDescent.js';
+
+export { OrderedSpecialLinearCharacterExpression } from './class-functions/irreducible/type-a/OrderedLinearCharacter.js';
+export type {
+  OrderedLinearConstituent,
+  CompressedLinearCoordinate,
+  LinearGaussProduct,
+  OrderedLinearComponent,
+  OrderedLinearTerm,
+  SpecializedOrderedLinearCharacter,
+} from './class-functions/irreducible/type-a/OrderedLinearTypes.js';

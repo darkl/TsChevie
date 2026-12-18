@@ -1,0 +1,128 @@
+import { q } from '../../../../algebra/LaurentPolynomial.js';
+import { Rational } from '../../../../algebra/Rational.js';
+import { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
+import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
+import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
+import type { OrderedLinearConstituent, OrderedLinearComponent } from './OrderedLinearTypes.js';
+import type { GeneralLinearJordanCharacter } from './LinearCharacterTypes.js';
+import type { SpecialLinearCharacterExpression } from './LinearCharacterDescent.js';
+import { GeneralLinearCharacterExpression } from './GeneralLinearCharacter.js';
+import { compressLinearCharacter } from './LinearTraceDomain.js';
+
+function ramanujan(d: number, power: number): number {
+  // Sum exp(2*pi*i*k*power/d) over units k, by inclusion-exclusion on gcd(k,d).
+  let total = 0;
+  for (let divisor = 1; divisor <= d; divisor++) {
+    if (d % divisor !== 0 || power % divisor !== 0) continue;
+    let rest = d / divisor,
+      mu = 1;
+    for (let p = 2; p * p <= rest; p++) {
+      if (rest % p !== 0) continue;
+      rest /= p;
+      if (rest % p === 0) {
+        mu = 0;
+        break;
+      }
+      mu = -mu;
+    }
+    if (rest > 1) mu = -mu;
+    total += divisor * mu;
+  }
+  return total;
+}
+
+/** Multiply two rational polynomial coefficients without losing their common denominator. */
+export function linearCoefficientProduct(
+  a: RationalLaurentPolynomial,
+  b: RationalLaurentPolynomial,
+): RationalLaurentPolynomial {
+  return new RationalLaurentPolynomial(a.numerator.mul(b.numerator), a.denominator * b.denominator);
+}
+
+/** Symbolic interval lengths fixing the row-zero Whittaker line. */
+export function linearWhittakerIntervals(
+  character: GeneralLinearJordanCharacter,
+): readonly number[] {
+  const width = Math.max(...character.factors.map((f) => f.partition[0]));
+  return Object.freeze(
+    Array.from({ length: width }, (_, j) =>
+      character.factors.reduce(
+        (sum, f) => sum + f.degree * f.partition.filter((x) => x > j).length,
+        0,
+      ),
+    ),
+  );
+}
+
+/** Construct the cyclic Fourier formula from ordinary GL expressions in dimensions n/d. */
+export function linearTraceComponents(
+  source: SpecialLinearCharacterExpression,
+  selection: OrderedLinearConstituent,
+  maximumTerms: number,
+): readonly OrderedLinearComponent[] {
+  const budget = enumerationBudget(maximumTerms, 'maximumTerms');
+  const h = selection.order,
+    n = source.parameter.dimension;
+  if (n % h !== 0) throw new RangeError('The constituent order must divide the natural dimension');
+  const components: OrderedLinearComponent[] = [
+    Object.freeze({
+      order: 1,
+      coefficient: new RationalLaurentPolynomial(1, h),
+      source: source.lift,
+      coordinates: Object.freeze(
+        source.character.factors.map((_, sourceCoordinate) =>
+          Object.freeze({
+            sourceCoordinate,
+            frobeniusPower: 0,
+            power: 1,
+            shift: new Rational(0),
+          }),
+        ),
+      ),
+    }),
+  ];
+  let count = source.terms.length;
+  for (let d = 2; d <= h; d++) {
+    if (h % d !== 0 || source.parameter.unipotentPartition.some((k) => k % d !== 0)) continue;
+    const compressed = compressLinearCharacter(source.character, selection, d);
+    const primary = source.parameter.parameter.primary.map((p) =>
+      Object.freeze({
+        ...p,
+        partition: Object.freeze(p.partition.map((k) => k / d)),
+      }),
+    );
+    const m = n / d;
+    const codimension = primary.reduce(
+      (sum, p) => sum + 2 * p.degree * p.partition.reduce((s, k, i) => s + i * k, 0),
+      0,
+    );
+    const b = primary.reduce(
+      (sum, p) => sum + (p.degree - 1) * p.partition.reduce((s, k) => s + k, 0),
+      0,
+    );
+    const r = ramanujan(d, source.parameter.labelPower + selection.originPower - selection.index);
+    const coefficient = new RationalLaurentPolynomial(
+      q.pow(((d - 1) * codimension) / 2).mul((-1) ** ((d - 1) * b) * r),
+      h,
+    );
+    const smaller = new GeneralLinearCharacterExpression(
+      rootdatum('gl', m),
+      compressed.character,
+      primary,
+      budget,
+    );
+    count += smaller.terms.length;
+    if (count > budget) throw new RangeError('The ordered SL formula exceeds maximumTerms');
+    components.push(
+      Object.freeze({
+        order: d,
+        coefficient,
+        gauss: Object.freeze({ kind: 'gauss-product' as const, order: d, power: m }),
+        source: smaller,
+        coordinates: compressed.coordinates,
+      }),
+    );
+  }
+  if (count > budget) throw new RangeError('The ordered SL formula exceeds maximumTerms');
+  return Object.freeze(components);
+}

@@ -1,0 +1,193 @@
+import { Rational } from '../../../../algebra/Rational.js';
+import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
+import type {
+  GeneralLinearJordanCharacter,
+  LinearCharacterFactor,
+} from './LinearCharacterTypes.js';
+import type { OrderedLinearConstituent, CompressedLinearCoordinate } from './OrderedLinearTypes.js';
+
+interface DualSlot {
+  readonly coordinate: number;
+  readonly power: number;
+  readonly next: number;
+  readonly partition: readonly number[];
+}
+
+function slots(character: GeneralLinearJordanCharacter): DualSlot[] {
+  let offset = 0;
+  return character.factors.flatMap((f, coordinate) => {
+    const first = offset;
+    offset += f.degree;
+    return Array.from({ length: f.degree }, (_, power) => ({
+      coordinate,
+      power,
+      next: first + ((power + 1) % f.degree),
+      partition: f.partition,
+    }));
+  });
+}
+
+function cycles(permutation: readonly number[]): number[][] {
+  const seen = new Set<number>(),
+    result: number[][] = [];
+  for (let i = 0; i < permutation.length; i++) {
+    if (seen.has(i)) continue;
+    const cycle: number[] = [];
+    let x = i;
+    do {
+      seen.add(x);
+      cycle.push(x);
+      x = permutation[x];
+    } while (x !== i);
+    result.push(cycle);
+  }
+  return result;
+}
+
+/** Validate a permutation certificate without choosing a field or character residues. */
+export function orderedLinearDomain(
+  character: GeneralLinearJordanCharacter,
+  selection: OrderedLinearConstituent,
+) {
+  const { order, index, originPower, determinantPermutation: p } = selection;
+  const domain = slots(character);
+  if (
+    !Number.isSafeInteger(order) ||
+    order < 1 ||
+    !Number.isSafeInteger(index) ||
+    index < 0 ||
+    index >= order ||
+    !Number.isSafeInteger(originPower)
+  ) {
+    throw new RangeError(
+      'Choose a positive constituent order, an index in that order and an integral origin power',
+    );
+  }
+  if (
+    selection.additiveCharacterSquareClass !== undefined &&
+    selection.additiveCharacterSquareClass !== 1 &&
+    selection.additiveCharacterSquareClass !== -1
+  ) {
+    throw new RangeError('The additive character scale must have square class 1 or -1');
+  }
+  if (
+    !Array.isArray(p) ||
+    p.length !== domain.length ||
+    new Set(p).size !== p.length ||
+    p.some((x: number) => !Number.isSafeInteger(x) || x < 0 || x >= p.length)
+  ) {
+    throw new RangeError('The determinant permutation must permute the expanded dual slots');
+  }
+  if (
+    cycles(p).some((c) => c.length !== order) ||
+    domain.some(
+      (s, i) =>
+        domain[p[i]].partition.join(',') !== s.partition.join(',') ||
+        p[s.next] !== domain[p[i]].next,
+    )
+  ) {
+    throw new RangeError(
+      'Determinant permutation cycles must have the selected order, preserve partitions and commute with Frobenius',
+    );
+  }
+  return Object.freeze({
+    ...selection,
+    determinantPermutation: Object.freeze([...p]),
+  });
+}
+
+/** Quotient dual slots by an order-d scalar and follow their induced Frobenius cycles. */
+export function compressLinearCharacter(
+  character: GeneralLinearJordanCharacter,
+  selection: OrderedLinearConstituent,
+  d: number,
+) {
+  const domain = slots(character),
+    h = selection.order;
+  const permutation = domain.map((_, i) => {
+    let x = i;
+    for (let j = 0; j < h / d; j++) x = selection.determinantPermutation[x];
+    return x;
+  });
+  const blocks = cycles(permutation);
+  const blockOf = Array<number>(domain.length);
+  blocks.forEach((block, i) =>
+    block.forEach((x) => {
+      blockOf[x] = i;
+    }),
+  );
+  const next = blocks.map((block) => blockOf[domain[block[0]].next]);
+  const factors: LinearCharacterFactor[] = [],
+    coordinates: CompressedLinearCoordinate[] = [];
+  for (const cycle of cycles(next)) {
+    const slot = domain[blocks[cycle[0]][0]];
+    factors.push(
+      Object.freeze({
+        degree: cycle.length,
+        partition: slot.partition,
+        character: 'compressed' + factors.length,
+      }),
+    );
+    coordinates.push(
+      Object.freeze({
+        sourceCoordinate: slot.coordinate,
+        frobeniusPower: slot.power,
+        power: d,
+        shift: new Rational(d - 1, 2),
+      }),
+    );
+  }
+  return {
+    character: Object.freeze({ factors: Object.freeze(factors) }),
+    coordinates: Object.freeze(coordinates),
+  };
+}
+
+/** Verify the prescribed translation and the exact self-twist order, including exceptional fields. */
+export function validateLinearPermutation(
+  character: GeneralLinearJordanCharacter,
+  selection: OrderedLinearConstituent,
+  q: bigint,
+  residues: readonly bigint[],
+  actualOrder: number,
+): void {
+  if (actualOrder !== selection.order || (q - 1n) % BigInt(selection.order) !== 0n) {
+    throw new RangeError(
+      'The selected determinant self-twist order differs from the full rational stabilizer',
+    );
+  }
+  const domain = slots(character),
+    p = selection.determinantPermutation;
+  const phases = domain.map((s) =>
+    moduloOne(
+      new Rational(
+        residues[s.coordinate],
+        q ** BigInt(character.factors[s.coordinate].degree) - 1n,
+      ).mul(q ** BigInt(s.power)),
+    ),
+  );
+  const shift = new Rational(1, selection.order);
+  if (phases.some((beta, i) => !moduloOne(beta.add(shift)).equals(phases[p[i]]))) {
+    throw new RangeError(
+      'The selected self-twist permutation is not translation by 1/h on these residues',
+    );
+  }
+}
+
+/** Compute residues of the compressed character in its own Frobenius-degree moduli. */
+export function compressedLinearResidues(
+  character: GeneralLinearJordanCharacter,
+  coordinates: readonly CompressedLinearCoordinate[],
+  degrees: readonly number[],
+  q: bigint,
+  residues: readonly bigint[],
+): bigint[] {
+  return coordinates.map((c, i) => {
+    const beta = new Rational(
+      residues[c.sourceCoordinate],
+      q ** BigInt(character.factors[c.sourceCoordinate].degree) - 1n,
+    );
+    const value = moduloOne(beta.mul(BigInt(c.power) * q ** BigInt(c.frobeniusPower)).add(c.shift));
+    return value.mul(q ** BigInt(degrees[i]) - 1n).toBigInt();
+  });
+}

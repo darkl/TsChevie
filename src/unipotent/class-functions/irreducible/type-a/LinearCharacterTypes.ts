@@ -40,7 +40,12 @@ export type LinearCharacterCondition =
       readonly weights: readonly number[];
       readonly modulus: LaurentPolynomial | DeterminantCount;
     }
-  | { readonly kind: 'determinant-stabilizer-trivial' };
+  | { readonly kind: 'determinant-stabilizer-trivial' }
+  | {
+      readonly kind: 'determinant-self-twist';
+      readonly order: number;
+      readonly permutation: readonly number[];
+    };
 
 /** Exact ordinary coefficient with one formal argument per dual determinant character. */
 export interface LinearCharacterTerm {
