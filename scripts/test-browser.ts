@@ -25,6 +25,7 @@ async function verifyBrowser(consumer: string): Promise<void> {
   const modules = new Map<string, string>();
   for (const [url, file] of [
     ['/smoke.js', 'test/browser-smoke.ts'],
+    ['/browser/LinearOrdinaryCharacters.js', 'test/browser/LinearOrdinaryCharacters.ts'],
     ['/browser/ClassSelection.js', 'test/browser/ClassSelection.ts'],
     ['/browser/FieldConditions.js', 'test/browser/FieldConditions.ts'],
     ['/browser/CharacterWorkflow.js', 'test/browser/CharacterWorkflow.ts'],
@@ -144,7 +145,7 @@ try {
     const output = parseJson(await Promise.race([result, stopped]));
     assert(isJsonObject(output));
     assert.equal(output.ok, true, String(output.error));
-    assert(Array.isArray(output.checks) && output.checks.length === 54);
+    assert(Array.isArray(output.checks) && output.checks.length === 56);
     console.log('Packed native-browser checks passed: ' + output.checks.join(', '));
   } finally {
     clearTimeout(timer);

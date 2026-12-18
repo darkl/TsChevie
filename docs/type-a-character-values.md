@@ -1,0 +1,271 @@
+# Symbolic ordinary characters in split type A
+
+Use `generalLinearCharacterExpression` for an actual irreducible
+character of split GL_n on a supplied rational Jordan class.
+The construction leaves q, eigenvalues and multiplicative characters
+formal. Every positive dimension and finite characteristic is
+allowed, within the explicit term budget.
+
+`projectiveLinearCharacterExpression` evaluates the scalar-trivial
+pullback of a full PGL character. `specialLinearCharacterExpression`
+evaluates an individual SL character specified by a GL extension
+when that extension restricts irreducibly. Its `descent: 'psl'`
+option additionally requires trivial action of the SL center.
+The rational image PSL and full rational adjoint PGL have separate
+character conditions and class descriptions.
+
+## From a class to an ordinary value
+
+Give each dual character orbit its degree, a unipotent partition
+and a character name. Each supplied class primary has its actual
+q-Frobenius degree, Jordan partition and symbolic eigenvalue.
+Distinct primary slots always mean distinct orbits.
+
+The following GL₃ example is induction from a twisted GL₂
+Steinberg row and a GL₁ character. On the repeated eigenspace at x,
+the two allocations have different Green coefficients.
+
+```ts
+import { generalLinearCharacterExpression, rootdatum, symbolicElement } from 'tschevie';
+
+const x = symbolicElement('x', { fieldDegree: 1 });
+const y = symbolicElement('y', { fieldDegree: 1 });
+const formula = generalLinearCharacterExpression(
+  rootdatum('gl', 3),
+  {
+    factors: [
+      { degree: 1, partition: [1, 1], character: 'eta' },
+      { degree: 1, partition: [1], character: 'xi' },
+    ],
+  },
+  [
+    { degree: 1, partition: [1, 1], element: x },
+    { degree: 1, partition: [1], element: y },
+  ],
+);
+console.log(formula.terms.map((term) => String(term.coefficient)).join(', '));
+console.log(formula.characterCoordinates.map((c) => c.name).join(', '));
+```
+
+```text
+q, q + 1
+eta, xi
+```
+
+The terms are
+$q\eta(x^2)\xi(y)+(q+1)\eta(xy)\xi(x)$.
+With a regular unipotent part on the x-space, only the second
+argument remains, with coefficient one.
+These are independent stable-plane counts for parabolic induction.
+
+The unipotent partition [m] labels the trivial GL_m row and
+[1,...,1] labels Steinberg. A degree-d dual character has modulus
+$q^d-1$ and must have a full q-Frobenius orbit. Equal-degree
+dual factors must have disjoint orbits. `characterConditions`
+records these constraints. `conditions` separately records the
+class spectrum and any determinant equation. Specialization
+validates both domains even on an empty formula.
+
+## The GL formula and its normalization
+
+This implementation uses Green's classification and uniform
+character formula, [Green, Theorems 12–13 and §8](https://doi.org/10.1090/S0002-9947-1955-0072878-2).
+A degree-d dual orbit with partition lambda has rational dual
+centralizer $\mathrm{GL}_m(q^d)$, where m is the size of lambda.
+Its unipotent row is expanded against the symmetric-group
+characters on partitions nu of m. The coefficient is
+$\chi^\lambda(\nu)/z_\nu$.
+For several dual factors multiply those coefficients and use
+the overall sign $(-1)^{n-\sum_i m_i}$.
+
+Here is the resulting deduction in the library's conventions.
+For each tuple of partitions $\nu_i$, the ambient torus has cycles
+of lengths $d_i\nu_{ij}$. Apply the existing exact torus formula
+to the supplied class, using the local induction formula
+[Malle–Rotilio, Theorem 2.1](https://arxiv.org/abs/2003.14231).
+A cycle of length L can lie on a class
+primary of degree E only if E divides L. It uses L/E dimensions
+of its multiplicity space and contributes its ordinary Green
+factor in GL_m(q^E). Sum over distinct assignments and distinct
+Frobenius phases, keeping each formal torus point once.
+On cycles belonging to the i-th dual factor, multiply the
+norms to its degree-d_i field before applying eta_i.
+
+To justify the formula, the unipotent row of each GL_m is the
+symmetric-group torus average. Rational Levi induction is transitive,
+so induction of those averages substitutes the length-d_i cycles.
+The rational-rank induction sign is n minus the sum of the m_i.
+The connected semisimple centralizers of GL are products of
+rational GL factors. Thus the local torus formula uses exactly
+their ordinary Green functions and has no additional disconnected
+component or nonuniform almost-character term. Applying it term
+by term proves the stated expression. The degree is
+
+$$
+ \frac{\prod_{j=1}^n(q^j-1)}
+ {\prod_i\prod_{j=1}^{m_i}(q^{d_i j}-1)}
+ \prod_i\chi_{\lambda_i}^{\mathrm{GL}_{m_i}(q^{d_i})}(1).
+$$
+
+The positive identity degree, the determinant-character row,
+and the elliptic GL₂ cuspidal sign fix the normalization.
+There is no lower bound on q.
+
+For formal arguments use the actual containing fields. If x is
+in $\mathbb F_{q^E}$, D divides L, and E divides L, put c=gcd(E,D).
+Restriction of the norm gives
+
+$$
+ N_{L/D}(x)=N_{E/c}(x)^{L/\operatorname{lcm}(E,D)}.
+$$
+
+Indeed the powers of q^D run through each of the E/c conjugates
+over $\mathbb F_{q^c}$ equally often, with the displayed repetition count.
+This proves the identity without selecting q. It explains both
+the preserved norm nodes and the combination of equal formal
+arguments from different torus cycles. Frobenius on the norm
+reduces modulo c.
+
+## Determinant fibres and the unipotent part
+
+Use `determinantOneJordanClass` on an SL or SU datum and its marked
+primary parameter. Its label power is relative to a chosen ambient
+representative and one common generator of the determinant group.
+The unipotent part uses that representative's actual unipotent part
+as its origin. The API does not silently replace it with a separately
+chosen Jordan basis.
+
+```ts
+import { determinantOneJordanClass, Rational, rootdatum, symbolicElement } from 'tschevie';
+
+const b = symbolicElement('b', { fieldDegree: 2 });
+for (const power of [0, 1]) {
+  const marked = determinantOneJordanClass(
+    rootdatum('sl', 4),
+    { kind: 'special-linear', primary: [{ degree: 2, partition: [2], element: b }] },
+    power,
+  );
+  const f = marked.specialize({
+    fieldSize: 3,
+    eigenvalues: { b: new Rational(1, 4) },
+  });
+  console.log(marked.unipotentPartition.join(','), f.label.power, f.projectiveLabel.power);
+}
+```
+
+```text
+2,2 0 0
+2,2 1 1
+```
+
+The label order is gcd(q−1,j₁,...,j_k) in SL and
+gcd(q+1,j₁,...,j_k) in SU, using individual Jordan sizes.
+The source is [De Franceschi–Liebeck–O'Brien, Theorem 2.3.1
+and Proposition 7.1.2(i)](https://arxiv.org/abs/2401.07557).
+Their centralizer determinant calculation gives exactly the subgroup
+of r-th powers in the cyclic determinant group, where r is this gcd.
+
+The following fibre and scalar assertions are deductions.
+Let G be GL or full unitary U, let S be its determinant kernel,
+and write g=su. The centralizer C_G(g) is contained in C_G(u).
+On the natural space the partition of u repeats each primary
+partition according to its orbit degree. Repetition preserves
+the gcd of the individual block sizes. Therefore the two
+centralizers have equal determinant images by the preceding
+calculation. The determinant labels of the S-classes inside a
+G-class are the cosets of that image. The induced map from the
+g fibre to the u fibre is consequently a bijection, identifying
+the same determinant-generator powers. This proof applies to
+the norm-one determinant group of U/SU as well.
+
+Multiplication by a central semisimple scalar leaves u unchanged.
+If a rational conjugator takes g to zg, it centralizes u. Its
+determinant therefore lies in the common centralizer image.
+Multiplying it by a suitable element of C_G(g) makes its
+determinant one without changing the conjugacy equation.
+It follows that such a scalar stabilizer fixes every determinant
+label. Passing to PSL or PSU does not fuse distinct labels inside
+one ambient class. Across scalar-related ambient classes use the
+common u origin to identify the fibres.
+
+The companion of (t²+1)² over F₃ is a direct check. Its invertible
+polynomial centralizer has 72 elements, all of determinant one,
+so the SL₄ fibre has two labels. The diagonal matrix
+diag(1,−1,1,−1) has determinant one and takes g to −g while
+fixing u=g⁴. Both labels survive in PSL₄. The tests verify the
+matrix equations and enumerate only the 81 elements of F₃[g].
+
+## Descent and the boundary for individual SL rows
+
+For a GL label, put $m_i=|\lambda_i|$ and let $k_i$ be its
+multiplicative-character residues. Its central character on zI
+has exponent $\sum_i m_i k_i$ modulo q−1.
+Indeed the determinant on $\mathrm{GL}_{m_i}(q^{d_i})$ at $zI$ is $z^{m_i}$,
+and induction retains this central action. The PGL route imposes
+this exponent modulo q−1, preserving each character value once.
+It retains the full Jordan-preserving scalar stabilizer and the
+rational scalar-orbit key of the supplied PGL class.
+
+Twisting by the v-th determinant character translates k_i by
+$v(q^{d_i}-1)/(q-1)$. The decorated dual spectrum computes the
+stabilizer of this action without looping over q−1 residues.
+For an irreducible GL character chi, Frobenius reciprocity gives
+
+$$
+ \langle\operatorname{Res}_S\chi,\operatorname{Res}_S\chi\rangle
+ =\#\{\eta:\chi\otimes(\eta\circ\det)=\chi\}.
+$$
+
+To prove this identity, induce the restriction back to G.
+The result is chi times the regular character of G/S, namely
+the sum of all determinant twists. Taking its inner product
+with chi gives the right side. In particular a trivial stabilizer
+proves that the restriction is one individual irreducible.
+This is the explicit `determinant-stabilizer-trivial` condition
+in the SL API. All supplied rational SL labels are retained
+even when an extending character has equal values on them.
+PSL additionally requires central exponent divisible by
+gcd(n,q−1). The scalar condition exposes that gcd before q is
+chosen through the existing divisibility-count type.
+
+If the stabilizer has order h>1, the GL restriction has h
+individual constituents, since G/S is cyclic and Clifford
+multiplicities are one. The existing formula supplies their sum.
+For an intertwiner A associated to a generator of the stabilizer,
+normalized by A^h=1, the ordered constituent formula would be
+
+$$
+ \chi_j(g)=\frac1h\sum_{i=0}^{h-1}
+ \zeta_h^{-ij}\operatorname{Tr}(A^i\rho(g)).
+$$
+
+This follows by applying the h cyclic spectral idempotents.
+The i=0 trace is the GL value. The remaining traces and the
+choice of A relative to the determinant and character labels
+are additional inputs. They are guarded here.
+
+The smallest distinguishing check is SL₂(3) modulo its center,
+which is A₄. The two nontrivial characters of A₄/V₄ have values
+zeta₃ and zeta₃² on one regular unipotent label, swapped on the
+other. Their sum is −1, the restriction of the GL₂ cuspidal
+row with degree-two character residue 2 modulo 8.
+Thus returning the GL sum as an individual row would lose the
+required phase and rational-label distinction.
+
+## Coverage
+
+| Route                                | Supplied character and class coverage                                               |
+| ------------------------------------ | ----------------------------------------------------------------------------------- |
+| GL_n, any finite field               | All full dual-primary irreducible labels and all rational Jordan primaries          |
+| Full PGL_n                           | Scalar-trivial GL pullbacks on the existing marked projective Jordan families       |
+| SL_n                                 | Individual rows whose supplied GL extension has trivial determinant self-stabilizer |
+| Rational image PSL_n                 | The preceding individual SL rows with trivial central character                     |
+| GU/SU class fibres                   | The same determinant-label and unipotent-part bijection, with q+1                   |
+| Individual split SL/PSL constituents | Guarded until the ordered nonidentity intertwiner traces are supplied               |
+| Ordinary unitary values              | A later slice; the present evaluator is split type A                                |
+
+These are supplied-label evaluation APIs. They do not enumerate
+the ordinary irreducible character labels or projective class orbits.
+The symbolic coefficient tests include GL₂ principal and cuspidal
+rows, a GL₃ mixed induction with unequal allocations, norm transport,
+and both SL₄/PSL₄ determinant labels.

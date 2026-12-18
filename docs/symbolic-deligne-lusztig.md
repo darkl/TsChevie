@@ -6,6 +6,9 @@ coefficients times formal values θ(t), with eigenvalues, Frobenius conjugates
 and norm maps kept as typed records. The dependency-free ESM API works in a
 browser through `tschevie` or `tschevie/unipotent`.
 
+Actual split type-A irreducibles use the [ordinary-character guide](type-a-character-values.md),
+with determinant-coset labels and explicit scalar descent conditions.
+
 ## Choose a class and torus
 
 1. Select a [class catalog](#supplied-classes-and-class-catalogs) for the group.

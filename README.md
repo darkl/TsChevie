@@ -49,8 +49,8 @@ q^3; q^2 + q; 1
 
 Check [family coverage](docs/coverage.md#implemented-and-verified) by operation,
 isogeny, twist and characteristic. For ordinary irreducible values on a supplied
-Jordan class, see the [symplectic](docs/unipotent-mixed-values.md) and
-[orthogonal](docs/orthogonal-character-values.md#coverage-of-supplied-labels-and-classes)
+Jordan class, see the [split type-A](docs/type-a-character-values.md),
+[symplectic](docs/unipotent-mixed-values.md) and [orthogonal](docs/orthogonal-character-values.md#coverage-of-supplied-labels-and-classes)
 guides. Orthogonal values include [scalar and isogeny variants](docs/orthogonal-character-values.md#orthogonal-variants-with-a-direct-so-reduction),
 [traces on the outer component of even O](docs/outer-orthogonal-traces.md),
 and [even-dimensional GO/GSO scalar transport](docs/orthogonal-similitudes.md).

@@ -120,3 +120,30 @@ it('keeps full dual Frobenius conditions separate from class constraints and zer
     /regularity/,
   );
 });
+it('keeps the higher-rank PSL4 split trace guarded on both surviving determinant labels', () => {
+  const G = a.rootdatum('sl', 4),
+    b = a.symbolicElement('b', { fieldDegree: 2 });
+  for (const label of [0, 1]) {
+    const selected = a.determinantOneJordanClass(
+      G,
+      {
+        kind: 'special-linear',
+        primary: [{ degree: 2, partition: [2], element: b }],
+      },
+      label,
+    );
+    const f = a.specialLinearCharacterExpression(
+      G,
+      {
+        factors: [{ degree: 2, partition: [2], character: 'eta' }],
+        descent: 'psl',
+      },
+      selected,
+    );
+    expect(f.restrictionIndex(3, [2])).toBe(2);
+    expect(f.parameter.labelPower).toBe(label);
+    const options = { fieldSize: 3, character: [2], eigenvalues: { b: new a.Rational(1, 4) } };
+    expect(f.lift.specialize(options).value.equals(3)).toBe(true);
+    expect(() => f.specialize(options)).toThrow(/individual SL constituent/);
+  }
+});

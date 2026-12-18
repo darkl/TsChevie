@@ -347,6 +347,14 @@ the trivial and Steinberg scope of the GO source. General outer GO/PGO
 intertwiners and faithful odd-characteristic Spin/half-spin rows remain
 separate research gaps. These evaluators do not enumerate projective classes.
 
+[Split type-A ordinary character values](type-a-character-values.md) use full
+dual-primary GL labels, exact symmetric-group torus transforms and shared
+Green factors. Scalar-trivial pullbacks cover full PGL. SL and PSL preserve
+individual determinant-coset labels and support GL extensions with trivial
+determinant self-stabilizer. Split restrictions are guarded for the missing
+ordered intertwiner traces. SL/SU class-fibre metadata uses the same
+unipotent-part bijection and retains labels under the central quotient.
+
 ## Full Deligne–Lusztig class functions
 
 [`evenOrthogonalClassTypes`](symbolic-deligne-lusztig.md#regular-even-orthogonal-class-families)
