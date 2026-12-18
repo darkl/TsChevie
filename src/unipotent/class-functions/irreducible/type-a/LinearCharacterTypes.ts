@@ -1,0 +1,59 @@
+import type { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
+import type { Rational } from '../../../../algebra/Rational.js';
+import type { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
+import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
+import type { GeneralLinearPrimaryType } from '../../DeligneLusztigTypes.js';
+import type { SymbolicElement } from '../../symbolic/SymbolicElementTypes.js';
+import type { EigenvalueExpression } from '../../symbolic/ExpressionTypes.js';
+
+/** One full q-Frobenius orbit of a dual multiplicative character, with its unipotent partition. */
+export interface LinearCharacterFactor {
+  readonly degree: number;
+  readonly partition: readonly number[];
+  readonly character: string;
+}
+
+/** Green's arbitrary-rank GL character label, before specializing the dual character residues. */
+export interface GeneralLinearJordanCharacter {
+  readonly factors: readonly LinearCharacterFactor[];
+}
+
+/** One independently marked primary in a supplied rational GL Jordan class. */
+export interface LinearJordanPrimary extends GeneralLinearPrimaryType {
+  readonly element: SymbolicElement;
+}
+
+/** Generator of the character group of F_(q^d)^×, in factor order. */
+export interface LinearCharacterCoordinate {
+  readonly name: string;
+  readonly degree: number;
+  readonly modulus: LaurentPolynomial;
+}
+
+/** Character conditions kept separately from class existence and eigenvalue constraints. */
+export type LinearCharacterCondition =
+  | { readonly kind: 'full-frobenius-orbit'; readonly coordinate: number; readonly degree: number }
+  | { readonly kind: 'distinct-dual-orbits'; readonly left: number; readonly right: number }
+  | {
+      readonly kind: 'scalar-trivial';
+      readonly weights: readonly number[];
+      readonly modulus: LaurentPolynomial;
+    }
+  | { readonly kind: 'determinant-stabilizer-trivial' };
+
+/** Exact ordinary coefficient with one formal argument per dual determinant character. */
+export interface LinearCharacterTerm {
+  readonly coefficient: RationalLaurentPolynomial;
+  readonly theta: { readonly kind: 'theta'; readonly argument: readonly EigenvalueExpression[] };
+}
+
+/** Exact specialization with the class, dual residues and any descent conditions verified. */
+export interface SpecializedLinearCharacter {
+  readonly fieldSize: bigint;
+  readonly value: CyclotomicNumber;
+  readonly terms: readonly {
+    readonly coefficient: Rational;
+    readonly theta: CyclotomicNumber;
+    readonly contribution: CyclotomicNumber;
+  }[];
+}

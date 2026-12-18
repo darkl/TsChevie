@@ -1,0 +1,145 @@
+import { ONE } from '../../../../algebra/LaurentPolynomial.js';
+import { Rational, gcd } from '../../../../algebra/Rational.js';
+import {
+  integerPartitions,
+  partitionCentralizer,
+  symmetricCharacter,
+} from '../../../classical/characters/SymmetricCharacters.js';
+import { polynomialCombination } from '../../../green/GreenKernel.js';
+import { rationalValue } from '../even-symplectic/EvenPolynomials.js';
+import { signedBlockMatches } from '../../symbolic/signed-cycles/SignedBlockMatching.js';
+import { typeAMatchingBlocks } from '../../symbolic/signed-cycles/TypeAPrimaryMatching.js';
+import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
+import {
+  elementNorm,
+  elementRecord,
+  frobeniusExpression,
+  expressionKey,
+  expressionPower,
+  expressionProduct,
+  thetaExpression,
+} from '../../symbolic/SymbolicElementArithmetic.js';
+import type { SymbolicElement } from '../../symbolic/SymbolicElementTypes.js';
+import type { EigenvalueExpression } from '../../symbolic/ExpressionTypes.js';
+import type {
+  GeneralLinearJordanCharacter,
+  LinearJordanPrimary,
+  LinearCharacterTerm,
+} from './LinearCharacterTypes.js';
+
+interface LinearCycle {
+  readonly length: number;
+  readonly sign: 1;
+  readonly relativeLength: number;
+  readonly factor: number;
+}
+interface LinearExpansion {
+  readonly coefficient: Rational;
+  readonly cycles: readonly LinearCycle[];
+}
+
+/** Symmetric-group torus transform of the unipotent row in each rational dual GL factor. */
+function expansions(
+  character: GeneralLinearJordanCharacter,
+  budget: number,
+): readonly LinearExpansion[] {
+  let result: readonly LinearExpansion[] = [{ coefficient: new Rational(1), cycles: [] }];
+  for (const [factor, f] of character.factors.entries()) {
+    const pieces: LinearExpansion[] = [];
+    for (const parts of integerPartitions(f.partition.reduce((a, b) => a + b, 0))) {
+      const trace = symmetricCharacter(f.partition, parts);
+      if (trace !== 0n) {
+        pieces.push({
+          coefficient: new Rational(trace, partitionCentralizer(parts)),
+          cycles: parts.map((relativeLength) => ({
+            length: f.degree * relativeLength,
+            relativeLength,
+            sign: 1,
+            factor,
+          })),
+        });
+      }
+    }
+    if (result.length * pieces.length > budget) {
+      throw new RangeError('GL character torus expansion exceeds maximumTerms');
+    }
+    result = result.flatMap((before) =>
+      pieces.map((piece) => ({
+        coefficient: before.coefficient.mul(piece.coefficient),
+        cycles: [...before.cycles, ...piece.cycles],
+      })),
+    );
+  }
+  return result;
+}
+
+/** Restrict a cycle norm to the actual field of the matched eigenvalue.
+ * N_(L/D)(x) = N_(E/gcd(E,D))(x)^(L/lcm(E,D)) for x in F_(q^E). */
+function determinantArgument(
+  point: SymbolicElement,
+  length: number,
+  target: number,
+): EigenvalueExpression {
+  const common = Number(gcd(BigInt(point.field.degree), BigInt(target)));
+  let value = point.expression;
+  if (common !== point.field.degree) {
+    if (point.expression.kind === 'frobenius') {
+      const origin = elementRecord(point.expression.value, point.field.degree, [point]);
+      value = frobeniusExpression(
+        elementNorm(origin, common),
+        point.expression.power,
+        point.constraints,
+      );
+    } else {
+      value = elementNorm(point, common);
+    }
+  }
+  const exponent = (length * common) / (point.field.degree * target);
+  return expressionPower(value, exponent);
+}
+
+/** Recover actual GL irreducibles from signed torus induction and cached primary Green factors. */
+export function linearCharacterTerms(
+  character: GeneralLinearJordanCharacter,
+  primary: readonly LinearJordanPrimary[],
+  orbits: readonly (readonly SymbolicElement[])[],
+  budget: number,
+): readonly LinearCharacterTerm[] {
+  const blocks = typeAMatchingBlocks(primary, 1, orbits);
+  const pieces = expansions(character, budget);
+  const rank = primary.reduce((n, p) => n + p.degree * p.partition.reduce((a, b) => a + b, 0), 0);
+  const localRank = character.factors.reduce(
+    (n, f) => n + f.partition.reduce((a, b) => a + b, 0),
+    0,
+  );
+  const sign = (-1) ** (rank - localRank);
+  const sums = new Map<string, LinearCharacterTerm>();
+  let count = 0;
+  for (const piece of pieces) {
+    const target = piece.cycles.map((c) => ({ ...c, indices: [], oddFrame: false }));
+    for (const match of signedBlockMatches(blocks, target, budget)) {
+      if (++count > budget) {
+        throw new RangeError('GL ordinary values exceed maximumTerms');
+      }
+      const argument = character.factors.map((f, index) =>
+        expressionProduct(
+          piece.cycles.flatMap((cycle, i) =>
+            cycle.factor === index
+              ? [determinantArgument(match.point[i], cycle.length, f.degree)]
+              : [],
+          ),
+        ),
+      );
+      const key = JSON.stringify(argument.map(expressionKey));
+      const previous = sums.get(key);
+      const coefficient = rationalValue(
+        polynomialCombination([
+          [match.coefficient, piece.coefficient.mul(sign)],
+          [previous?.coefficient ?? ONE.mul(0), 1],
+        ]),
+      );
+      sums.set(key, Object.freeze({ coefficient, theta: thetaExpression(argument) }));
+    }
+  }
+  return Object.freeze([...sums.values()].filter((t) => !t.coefficient.isZero));
+}

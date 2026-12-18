@@ -575,3 +575,24 @@ export {
   projectiveOrthogonalOuterCharacterExpression,
 } from './class-functions/irreducible/gso/ProjectiveOrthogonalVariants.js';
 export type { FullOrthogonalImageClass } from './class-functions/irreducible/gso/ProjectiveOrthogonalVariants.js';
+export {
+  DeterminantJordanClass,
+  determinantOneJordanClass,
+} from './class-functions/catalogs/DeterminantClassLabels.js';
+export type {
+  DeterminantJordanClassParameter,
+  SpecializedDeterminantJordanClass,
+} from './class-functions/catalogs/DeterminantClassLabels.js';
+export {
+  GeneralLinearCharacterExpression,
+  generalLinearCharacterExpression,
+} from './class-functions/irreducible/type-a/GeneralLinearCharacter.js';
+export type {
+  GeneralLinearJordanCharacter,
+  LinearCharacterFactor,
+  LinearJordanPrimary,
+  LinearCharacterTerm,
+  LinearCharacterCoordinate,
+  LinearCharacterCondition,
+  SpecializedLinearCharacter,
+} from './class-functions/irreducible/type-a/LinearCharacterTypes.js';
