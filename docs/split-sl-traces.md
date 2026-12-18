@@ -3,7 +3,7 @@
 This note gives a reduction to ordinary GL values on smaller Jordan data.
 It concerns supplied labels for split groups over every finite field.
 The [runtime coverage table](type-a-character-values.md#coverage) describes
-the separate implementation boundary. The deductions below combine the
+the runtime domain and explicit constituent selection. The deductions below combine the
 cited results. No claim of priority is intended.
 
 ## Formula
@@ -671,5 +671,31 @@ origin matters even when its relative label power is zero.
 
 The focused test
 `test/split-sl-traces.test.ts` checks the symbolic GL inputs and
-the two ordered predictions. These checks do not change the runtime
-guard on split rows.
+the two ordered predictions. The public evaluator now implements (1)–(2)
+through `specialLinearCharacterExpression(...).orderedConstituent(...)`,
+with the explicit domain and origin convention described in the
+[class-to-value guide](type-a-character-values.md#ordered-constituents-of-a-splitting-restriction).
+
+The order-three test uses SL₃(4), a principal GL row with determinant
+residues (0,1,2), and a standard regular upper unipotent. Its GL degree
+is 105 and both nonidentity traces are 4. The ordered values are
+(3,−1,−1), rotated by the determinant mark. The independent fixture
+`test/fixtures/finite-field/Sl3FourProjector.ts` realizes the GL character
+on the 105 full flags over F₄. On a fixed flag it evaluates the cubic
+character of the quotient eigenvalue divided by the line eigenvalue.
+It computes (4) over all 3780 conjugates, using the absolute-trace
+Whittaker character and exact third roots of unity.
+
+A composite-order check uses SL₄(5), dual residues (0,1,2,3), and
+standard upper J₂⊕J₂. Only the quadratic trace survives. Its value
+is 150, independently given by 30 free stable planes times the
+square of the rank-two quadratic Gauss trace. The ordinary flag
+count is 66, including 36 flags from the kernel plane. Formula (1)
+therefore gives (54,−21,54,−21), interchanged at odd determinant
+marks. This row fails PSL descent since −I acts by −1.
+
+These finite computations check specific labels and phases. The
+family-wide coverage uses the proof above. The API requires a chosen
+self-twist permutation domain and the Jordan determinant of the class
+origin. It validates the domain at specialization and keeps the
+unselected split-row guard.

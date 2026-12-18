@@ -28,13 +28,17 @@ export function linearGaussProduct(
     (-1n) ** pairing *
     fieldSize ** BigInt((k - 1) * power) *
     ((-1n) ** BigInt((p - 1) / 2) * BigInt(p)) ** BigInt(Math.floor(exponent / 2));
-  if (exponent % 2 === 0) return CyclotomicNumber.of(scalar);
+  if (exponent % 2 === 0) {
+    return CyclotomicNumber.of(scalar);
+  }
   // Only an odd remaining prime-field Gauss sum needs a cyclotomic conductor.
   if (p > maximumTerms) {
     throw new RangeError('Exact Gauss specialization exceeds maximumTerms for the prime-field sum');
   }
   const coefficients = Array<number>(p).fill(-1);
   coefficients[0] = 0;
-  for (let t = 1; t < p; t++) coefficients[Number((BigInt(t) * BigInt(t)) % BigInt(p))] = 1;
+  for (let t = 1; t < p; t++) {
+    coefficients[Number((BigInt(t) * BigInt(t)) % BigInt(p))] = 1;
+  }
   return new CyclotomicNumber(p, coefficients).mul(scalar);
 }

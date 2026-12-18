@@ -70,10 +70,12 @@ export class OrderedSpecialLinearCharacterExpression {
     ]);
     this.conditions = source.conditions;
     this.determinantTwist = source.determinantTwist;
-    const degree =
-      source.degree instanceof RationalLaurentPolynomial
-        ? source.degree
-        : new RationalLaurentPolynomial(source.degree);
+    let degree: RationalLaurentPolynomial;
+    if (source.degree instanceof RationalLaurentPolynomial) {
+      degree = source.degree;
+    } else {
+      degree = new RationalLaurentPolynomial(source.degree);
+    }
     this.degree = new RationalLaurentPolynomial(
       degree.numerator,
       degree.denominator * BigInt(selection.order),

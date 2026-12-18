@@ -13,11 +13,15 @@ function ramanujan(d: number, power: number): number {
   // Sum exp(2*pi*i*k*power/d) over units k, by inclusion-exclusion on gcd(k,d).
   let total = 0;
   for (let divisor = 1; divisor <= d; divisor++) {
-    if (d % divisor !== 0 || power % divisor !== 0) continue;
+    if (d % divisor !== 0 || power % divisor !== 0) {
+      continue;
+    }
     let rest = d / divisor,
       mu = 1;
     for (let p = 2; p * p <= rest; p++) {
-      if (rest % p !== 0) continue;
+      if (rest % p !== 0) {
+        continue;
+      }
       rest /= p;
       if (rest % p === 0) {
         mu = 0;
@@ -25,7 +29,9 @@ function ramanujan(d: number, power: number): number {
       }
       mu = -mu;
     }
-    if (rest > 1) mu = -mu;
+    if (rest > 1) {
+      mu = -mu;
+    }
     total += divisor * mu;
   }
   return total;
@@ -63,7 +69,9 @@ export function linearTraceComponents(
   const budget = enumerationBudget(maximumTerms, 'maximumTerms');
   const h = selection.order,
     n = source.parameter.dimension;
-  if (n % h !== 0) throw new RangeError('The constituent order must divide the natural dimension');
+  if (n % h !== 0) {
+    throw new RangeError('The constituent order must divide the natural dimension');
+  }
   const components: OrderedLinearComponent[] = [
     Object.freeze({
       order: 1,
@@ -83,7 +91,9 @@ export function linearTraceComponents(
   ];
   let count = source.terms.length;
   for (let d = 2; d <= h; d++) {
-    if (h % d !== 0 || source.parameter.unipotentPartition.some((k) => k % d !== 0)) continue;
+    if (h % d !== 0 || source.parameter.unipotentPartition.some((k) => k % d !== 0)) {
+      continue;
+    }
     const compressed = compressLinearCharacter(source.character, selection, d);
     const primary = source.parameter.parameter.primary.map((p) =>
       Object.freeze({
@@ -112,7 +122,9 @@ export function linearTraceComponents(
       budget,
     );
     count += smaller.terms.length;
-    if (count > budget) throw new RangeError('The ordered SL formula exceeds maximumTerms');
+    if (count > budget) {
+      throw new RangeError('The ordered SL formula exceeds maximumTerms');
+    }
     components.push(
       Object.freeze({
         order: d,
@@ -123,6 +135,8 @@ export function linearTraceComponents(
       }),
     );
   }
-  if (count > budget) throw new RangeError('The ordered SL formula exceeds maximumTerms');
+  if (count > budget) {
+    throw new RangeError('The ordered SL formula exceeds maximumTerms');
+  }
   return Object.freeze(components);
 }

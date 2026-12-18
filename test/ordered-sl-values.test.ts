@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
+import { sl3FourProjector } from './fixtures/finite-field/Sl3FourProjector.ts';
+import { primitiveField } from './fixtures/finite-field/FiniteField.ts';
 
 const primitive = { fieldSize: 3, character: [2], eigenvalues: { x: new a.Rational(1, 8) } };
 const z = a.CyclotomicNumber.rootOfUnity(3);
@@ -168,4 +170,186 @@ it('validates class and character domains even for zero trace coefficients', () 
   expect(() => f.specialize({ ...primitive, character: [0] })).toThrow(/Frobenius/);
   // The unselected API retains its guard until an ordered row and its domain are supplied.
   expect(() => base.specialize(primitive)).toThrow(/individual SL constituent/);
+});
+
+it('checks both order-three intertwiners independently by GL3(4) induced flags and the projector', () => {
+  expect(sl3FourProjector().every((trace) => trace.equals(4))).toBe(true);
+});
+
+it('keeps the composite-order SL4(5) row even when only its quadratic trace survives', () => {
+  const G = a.rootdatum('sl', 4);
+  for (const labelPower of [0, 1])
+    for (const index of [0, 1, 2, 3]) {
+      const parameter = a.determinantOneJordanClass(
+        G,
+        {
+          kind: 'special-linear',
+          primary: [{ degree: 1, partition: [2, 2], element: a.symbolicConstant(1) }],
+        },
+        labelPower,
+      );
+      const character = {
+        factors: ['a', 'b', 'c', 'd'].map((character) => ({
+          degree: 1,
+          partition: [1],
+          character,
+        })),
+      };
+      const base = a.specialLinearCharacterExpression(G, character, parameter);
+      const selection = { order: 4, index, determinantPermutation: [1, 2, 3, 0], originPower: 0 };
+      const f = base.orderedConstituent(selection);
+      const options = { fieldSize: 5, character: [0, 1, 2, 3], eigenvalues: {} };
+      expect(f.components.map((c) => c.order)).toEqual([1, 2]);
+      expect(
+        f.components[1].coefficient.equals(
+          new a.RationalLaurentPolynomial(a.q.mul((-1) ** (index + labelPower)), 4),
+        ),
+      ).toBe(true);
+      // Direct normalized quadratic traces on the 30 free stable planes
+      // contribute 30*5=150. The ordinary flag count is 30+36=66.
+      expect(base.lift.specialize(options).value.equals(66)).toBe(true);
+      expect(f.specialize(options).value.equals((index + labelPower) % 2 === 0 ? 54 : -21)).toBe(
+        true,
+      );
+      const projective = a.specialLinearCharacterExpression(
+        G,
+        { ...character, descent: 'psl' },
+        parameter,
+      );
+      expect(() => projective.orderedConstituent(selection).specialize(options)).toThrow(/scalar/);
+    }
+});
+
+it('uses the absolute-trace Gauss normalization over the square field F9', () => {
+  const F = primitiveField(3, 2),
+    squares = new Set(Array.from({ length: 8 }, (_, i) => F.mul(i + 1, i + 1)));
+  let direct = a.CyclotomicNumber.of(0);
+  for (let x = 1; x < 9; x++) {
+    const trace = F.add(x, F.pow(x, 3));
+    expect(trace < 3).toBe(true);
+    direct = direct.add(z.pow(trace).mul(squares.has(x) ? 1 : -1));
+  }
+  expect(direct.equals(3)).toBe(true);
+  const G = a.rootdatum('sl', 2),
+    parameter = a.determinantOneJordanClass(G, {
+      kind: 'special-linear',
+      primary: [{ degree: 1, partition: [2], element: a.symbolicConstant(1) }],
+    });
+  const base = a.specialLinearCharacterExpression(
+    G,
+    {
+      factors: [{ degree: 2, partition: [1], character: 'theta' }],
+    },
+    parameter,
+  );
+  for (const index of [0, 1])
+    for (const additiveCharacterSquareClass of [1, -1] as const) {
+      const f = base.orderedConstituent({
+        order: 2,
+        index,
+        determinantPermutation: [1, 0],
+        originPower: 0,
+        additiveCharacterSquareClass,
+      });
+      const value = f.specialize({ fieldSize: 9, character: [5], eigenvalues: {} });
+      const expected = direct
+        .mul(additiveCharacterSquareClass * (-1) ** index)
+        .sub(1)
+        .div(2);
+      expect(value.value.equals(expected)).toBe(true);
+      expect(value.degree.equals(4)).toBe(true);
+    }
+});
+
+it('keeps the quartic Gauss pairing sign and rejects a wrong self-twist generator', () => {
+  const G = a.rootdatum('sl', 4);
+  const parameter = a.determinantOneJordanClass(G, {
+    kind: 'special-linear',
+    primary: [{ degree: 1, partition: [4], element: a.symbolicConstant(1) }],
+  });
+  const f = a
+    .specialLinearCharacterExpression(
+      G,
+      {
+        factors: ['a', 'b', 'c', 'd'].map((character) => ({
+          degree: 1,
+          partition: [1],
+          character,
+        })),
+      },
+      parameter,
+    )
+    .orderedConstituent({
+      order: 4,
+      index: 0,
+      determinantPermutation: [1, 2, 3, 0],
+      originPower: 0,
+    });
+  const root = a.CyclotomicNumber.rootOfUnity(5),
+    i = a.CyclotomicNumber.rootOfUnity(4);
+  const generatorPowers = [1, 2, 4, 3];
+  let product = a.CyclotomicNumber.of(1),
+    quadratic = a.CyclotomicNumber.of(0);
+  for (const exponent of [1, 2, 3]) {
+    let sum = a.CyclotomicNumber.of(0);
+    for (const [power, t] of generatorPowers.entries()) {
+      sum = sum.add(i.pow(power * exponent).mul(root.pow(t)));
+    }
+    if (exponent === 2) quadratic = sum;
+    product = product.mul(sum);
+  }
+  expect(product.equals(quadratic.mul(-5))).toBe(true);
+  const value = f.specialize({ fieldSize: 5, character: [0, 1, 2, 3], eigenvalues: {} });
+  expect(value.terms.find((t) => t.order === 4)?.gauss.equals(product)).toBe(true);
+  const S = a.rootdatum('sl', 3);
+  const bad = a
+    .specialLinearCharacterExpression(
+      S,
+      {
+        factors: ['x', 'y', 'z'].map((character) => ({ degree: 1, partition: [1], character })),
+      },
+      a.determinantOneJordanClass(S, {
+        kind: 'special-linear',
+        primary: [{ degree: 1, partition: [3], element: a.symbolicConstant(1) }],
+      }),
+    )
+    .orderedConstituent({
+      order: 3,
+      index: 0,
+      determinantPermutation: [2, 0, 1],
+      originPower: 0,
+    });
+  expect(() => bad.specialize({ fieldSize: 4, character: [0, 1, 2], eigenvalues: {} })).toThrow(
+    /translation/,
+  );
+});
+
+it('enforces term budgets and rejects a nonexistent nonsquare additive scale in characteristic two', () => {
+  const S = a.rootdatum('sl', 2);
+  const base = a.specialLinearCharacterExpression(
+    S,
+    {
+      factors: [{ degree: 2, partition: [1], character: 'eta' }],
+    },
+    a.determinantOneJordanClass(S, {
+      kind: 'special-linear',
+      primary: [{ degree: 1, partition: [2], element: a.symbolicConstant(1) }],
+    }),
+  );
+  const selection = { order: 2, index: 0, determinantPermutation: [1, 0], originPower: 0 };
+  expect(() => base.orderedConstituent(selection, 1)).toThrow(/maximumTerms/);
+  const small = base.orderedConstituent(selection, 2);
+  expect(() => small.specialize({ fieldSize: 3, character: [2], eigenvalues: {} })).toThrow(
+    /maximumTerms/,
+  );
+  const even = base.orderedConstituent({
+    order: 1,
+    index: 0,
+    determinantPermutation: [0, 1],
+    originPower: 0,
+    additiveCharacterSquareClass: -1,
+  });
+  expect(() => even.specialize({ fieldSize: 4, character: [1], eigenvalues: {} })).toThrow(
+    /square/,
+  );
 });

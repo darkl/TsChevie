@@ -31,7 +31,9 @@ function cycles(permutation: readonly number[]): number[][] {
   const seen = new Set<number>(),
     result: number[][] = [];
   for (let i = 0; i < permutation.length; i++) {
-    if (seen.has(i)) continue;
+    if (seen.has(i)) {
+      continue;
+    }
     const cycle: number[] = [];
     let x = i;
     do {
@@ -48,7 +50,7 @@ function cycles(permutation: readonly number[]): number[][] {
 export function orderedLinearDomain(
   character: GeneralLinearJordanCharacter,
   selection: OrderedLinearConstituent,
-) {
+): OrderedLinearConstituent {
   const { order, index, originPower, determinantPermutation: p } = selection;
   const domain = slots(character);
   if (
@@ -73,7 +75,7 @@ export function orderedLinearDomain(
   if (
     !Array.isArray(p) ||
     p.length !== domain.length ||
-    new Set(p).size !== p.length ||
+    new Set<number>(p).size !== p.length ||
     p.some((x: number) => !Number.isSafeInteger(x) || x < 0 || x >= p.length)
   ) {
     throw new RangeError('The determinant permutation must permute the expanded dual slots');
@@ -92,8 +94,14 @@ export function orderedLinearDomain(
   }
   return Object.freeze({
     ...selection,
-    determinantPermutation: Object.freeze([...p]),
+    determinantPermutation: Object.freeze([...selection.determinantPermutation]),
+    originPower: ((originPower % order) + order) % order,
   });
+}
+
+interface CompressedLinearCharacter {
+  readonly character: GeneralLinearJordanCharacter;
+  readonly coordinates: readonly CompressedLinearCoordinate[];
 }
 
 /** Quotient dual slots by an order-d scalar and follow their induced Frobenius cycles. */
@@ -101,12 +109,14 @@ export function compressLinearCharacter(
   character: GeneralLinearJordanCharacter,
   selection: OrderedLinearConstituent,
   d: number,
-) {
+): CompressedLinearCharacter {
   const domain = slots(character),
     h = selection.order;
   const permutation = domain.map((_, i) => {
     let x = i;
-    for (let j = 0; j < h / d; j++) x = selection.determinantPermutation[x];
+    for (let j = 0; j < h / d; j++) {
+      x = selection.determinantPermutation[x];
+    }
     return x;
   });
   const blocks = cycles(permutation);

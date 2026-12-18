@@ -3,6 +3,8 @@ import {
   generalLinearCharacterExpression,
   specialLinearCharacterExpression,
   Rational,
+  RationalLaurentPolynomial,
+  CyclotomicNumber,
   q,
   rootdatum,
   symbolicElement,
@@ -62,7 +64,64 @@ export function checkLinearOrdinaryCharacters(): readonly string[] {
       throw new Error('Individual extendible PSL ordinary value and two determinant labels');
     }
   }
+  const H = rootdatum('sl', 4);
+  const marked = determinantOneJordanClass(H, {
+    kind: 'special-linear',
+    primary: [{ degree: 2, partition: [2], element: b }],
+  });
+  const split = specialLinearCharacterExpression(
+    H,
+    {
+      factors: [{ degree: 2, partition: [2], character: 'theta' }],
+      descent: 'psl',
+    },
+    marked,
+  ).orderedConstituent({
+    order: 2,
+    index: 0,
+    determinantPermutation: [1, 0],
+    originPower: 1,
+  });
+  const component = split.components[1];
+  if (
+    !split.degree.evaluate(3).equals(26) ||
+    component.source.parameter[0].partition.join(',') !== '1' ||
+    component.source.characterCoordinates[0].degree !== 1 ||
+    component.coordinates[0].shift.toString() !== '1/2' ||
+    !component.coefficient.equals(new RationalLaurentPolynomial(1, 2)) ||
+    split
+      .specialize({ fieldSize: 3, character: [2], eigenvalues: { b: new Rational(1, 4) } })
+      .value.toString() !== '0'
+  ) {
+    throw new Error('Ordered PSL compressed GL trace and companion origin');
+  }
+  const S = rootdatum('sl', 2);
+  const f = specialLinearCharacterExpression(
+    S,
+    {
+      factors: [{ degree: 2, partition: [1], character: 'theta' }],
+      descent: 'psl',
+    },
+    determinantOneJordanClass(S, {
+      kind: 'special-linear',
+      primary: [{ degree: 1, partition: [2], element: symbolicElement('s', { fieldDegree: 1 }) }],
+    }),
+  ).orderedConstituent({
+    order: 2,
+    index: 0,
+    determinantPermutation: [1, 0],
+    originPower: 0,
+  });
+  const value = f.specialize({ fieldSize: 3, character: [2], eigenvalues: { s: 0 } });
+  if (
+    !value.value.equals(CyclotomicNumber.rootOfUnity(3)) ||
+    f.terms[1].gauss?.order !== 2 ||
+    f.whittakerIntervals.join(',') !== '2'
+  ) {
+    throw new Error('Ordered SL2 Whittaker phase and typed Gauss factor');
+  }
   return [
+    'Ordered PSL compressed trace, companion origin and exact Gauss phase',
     'GL ordinary mixed coefficient and character monomials',
     'PSL ordinary descent and determinant fibre labels',
   ];

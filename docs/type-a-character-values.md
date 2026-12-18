@@ -9,7 +9,9 @@ allowed, within the explicit term budget.
 `projectiveLinearCharacterExpression` evaluates the scalar-trivial
 pullback of a full PGL character. `specialLinearCharacterExpression`
 evaluates an individual SL character specified by a GL extension
-when that extension restricts irreducibly. Its `descent: 'psl'`
+when that extension restricts irreducibly. For splitting restrictions,
+use its `orderedConstituent` method with the self-twist action,
+Whittaker index and class-origin determinant. The `descent: 'psl'`
 option additionally requires trivial action of the SL center.
 The rational image PSL and full rational adjoint PGL have separate
 character conditions and class descriptions.
@@ -244,7 +246,8 @@ The i=0 trace is the GL value. The remaining traces and the
 choice of A relative to the determinant and character labels
 are additional inputs. The [ordered trace proof](split-sl-traces.md)
 reduces them to smaller GL rows and a specified Gauss sum.
-The runtime still guards these split rows.
+The implementation uses this formula through `orderedConstituent`.
+Calling the unselected base expression retains the split-row guard.
 
 The smallest distinguishing check is SL₂(3) modulo its center,
 which is A₄. The two nontrivial characters of A₄/V₄ have values
@@ -254,17 +257,92 @@ row with degree-two character residue 2 modulo 8.
 Thus returning the GL sum as an individual row would lose the
 required phase and rational-label distinction.
 
+## Ordered constituents of a splitting restriction
+
+Select the self-twist action before choosing a field. Expanded dual slots
+run through the factors in input order, then through each factor's
+q-Frobenius orbit. `determinantPermutation` must act as translation
+by 1/h on these slots. Its cycles have length h, preserve partitions
+and commute with Frobenius. Specialization verifies this action and
+that h is the exact rational stabilizer order.
+
+The constituent index is the exponent of the normalized intertwiner
+eigenvalue. Index zero contains the multiplicity-one Whittaker line.
+`whittakerIntervals` exposes its interval lengths. The additive
+character is exp(2*pi*i\*Tr(t)/p). The optional
+`additiveCharacterSquareClass` selects its scaling square class.
+
+The following is an exact ordered PSL₂(3) value.
+
+```ts
+import {
+  CyclotomicNumber,
+  determinantOneJordanClass,
+  rootdatum,
+  specialLinearCharacterExpression,
+  symbolicConstant,
+} from 'tschevie';
+
+const group = rootdatum('sl', 2);
+const selected = determinantOneJordanClass(group, {
+  kind: 'special-linear',
+  primary: [{ degree: 1, partition: [2], element: symbolicConstant(1) }],
+});
+const formula = specialLinearCharacterExpression(
+  group,
+  { factors: [{ degree: 2, partition: [1], character: 'theta' }], descent: 'psl' },
+  selected,
+).orderedConstituent({
+  order: 2,
+  index: 0,
+  determinantPermutation: [1, 0],
+  originPower: 0,
+});
+console.log(formula.whittakerIntervals.join(', '));
+const value = formula.specialize({ fieldSize: 3, character: [2], eigenvalues: {} });
+console.log(value.value.equals(CyclotomicNumber.rootOfUnity(3)));
+```
+
+```text
+2
+true
+```
+
+The formula is constructed with q symbolic. `degree` is the GL degree
+divided by h. Each `components` entry contains its smaller GL expression,
+the map from original dual coordinates to compressed coordinates,
+its Fourier coefficient and its formal Gauss product. The flat `terms`
+retain polynomial coefficients and theta arguments on those component
+coordinates. At specialization the Gauss products and every theta
+argument are evaluated exactly. All class and dual-character conditions
+are validated even when a component coefficient vanishes.
+
+`originPower` records the chosen class origin's unipotent Jordan-basis
+determinant relative to the same generator as the determinant label.
+Supply zero for a model with concatenated standard upper chains.
+The companion of (t²+1)² over F₃ requires one. It has the same relative
+fibre labels, and this conversion reverses the traces. A matrix's
+primary partitions alone do not determine this origin conversion.
+
+All split ranks and both characteristics use the reduction, subject to
+the original GL term budget. The same `maximumTerms` budget bounds a
+remaining prime-field Gauss sum at exact specialization. Rational Gauss
+powers are simplified before this bound is applied. Unsupported or
+incorrectly specified self-twist domains, index ranges and origin input
+types throw explicit errors. Enumeration of all dual domains and
+automatic Jordan-basis construction from matrices are separate tasks.
+
 ## Coverage
 
-| Route                                | Supplied character and class coverage                                               |
-| ------------------------------------ | ----------------------------------------------------------------------------------- |
-| GL_n, any finite field               | All full dual-primary irreducible labels and all rational Jordan primaries          |
-| Full PGL_n                           | Scalar-trivial GL pullbacks on the existing marked projective Jordan families       |
-| SL_n                                 | Individual rows whose supplied GL extension has trivial determinant self-stabilizer |
-| Rational image PSL_n                 | The preceding individual SL rows with trivial central character                     |
-| GU/SU class fibres                   | The same determinant-label and unipotent-part bijection, with q+1                   |
-| Individual split SL/PSL constituents | [Ordered trace formula](split-sl-traces.md) proved separately, runtime guarded      |
-| Ordinary unitary values              | A later slice; the present evaluator is split type A                                |
+| Route                                | Supplied character and class coverage                                                       |
+| ------------------------------------ | ------------------------------------------------------------------------------------------- |
+| GL_n, any finite field               | All full dual-primary irreducible labels and all rational Jordan primaries                  |
+| Full PGL_n                           | Scalar-trivial GL pullbacks on the existing marked projective Jordan families               |
+| SL_n                                 | Individual rows whose supplied GL extension has trivial determinant self-stabilizer         |
+| Rational image PSL_n                 | The preceding individual SL rows with trivial central character                             |
+| GU/SU class fibres                   | The same determinant-label and unipotent-part bijection, with q+1                           |
+| Individual split SL/PSL constituents | Explicit self-twist domain, Whittaker index and origin determinant via `orderedConstituent` |
+| Ordinary unitary values              | A later slice; the present evaluator is split type A                                        |
 
 These are supplied-label evaluation APIs. They do not enumerate
 the ordinary irreducible character labels or projective class orbits.

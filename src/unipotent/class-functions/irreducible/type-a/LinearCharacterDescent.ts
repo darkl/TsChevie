@@ -115,7 +115,7 @@ export class ProjectiveLinearCharacterExpression {
   }
 }
 
-/** A GL extension specifies one SL row on the domain where its determinant self-stabilizer is trivial. */
+/** A GL source for SL rows, with optional descent of central-trivial constituents to PSL. */
 export interface SpecialLinearJordanCharacter extends GeneralLinearJordanCharacter {
   /** Require trivial action of the SL center and evaluate its rational image PSL. */
   readonly descent?: 'psl';
@@ -126,7 +126,7 @@ export interface SpecializedSpecialLinearCharacter
   extends SpecializedLinearCharacter,
     SpecializedDeterminantJordanClass {}
 
-/** Individual extendible SL characters, with a guard for a splitting restriction. */
+/** An SL/PSL source with direct evaluation for an irreducible restriction and ordered split selection. */
 export class SpecialLinearCharacterExpression {
   readonly kind: 'sl' | 'psl';
   readonly group: RootDatum;
