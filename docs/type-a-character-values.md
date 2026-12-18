@@ -1,4 +1,4 @@
-# Symbolic ordinary characters in split type A
+# Symbolic ordinary characters in type A
 
 Use `generalLinearCharacterExpression` for an actual irreducible
 character of split GL_n on a supplied rational Jordan class.
@@ -127,6 +127,132 @@ This proves the identity without selecting q. It explains both
 the preserved norm nodes and the combination of equal formal
 arguments from different torus cycles. Frobenius on the norm
 reduces modulo c.
+
+## Unitary isometry groups
+
+`unitaryCharacterExpression` evaluates actual irreducibles of GU_n(q).
+Here GU is the full Hermitian isometry group, constructed by
+`rootdatum('u', n)`. Its determinant takes values in the norm-one group
+of order q+1. Use `projectiveUnitaryCharacterExpression` for full PGU,
+and `specialUnitaryCharacterExpression` for GU-extendible SU rows,
+optionally with `descent: 'psu'`.
+
+The row uses the same `GeneralLinearJordanCharacter` shape. A degree-d
+dual coordinate has modulus $H_d=q^d-(-1)^d$ and a full inverse-Frobenius
+orbit. Odd-degree primary marks belong to $\mathbb F_{q^{2d}}$ with
+norm one to $\mathbb F_{q^d}$. Even-degree marks belong to
+$\mathbb F_{q^d}^{\times}$. Supply these fields and norm constraints
+explicitly. They are retained separately from exact orbit conditions.
+
+For example, the following mixed GU₃ formula has two distinct
+determinant allocations.
+
+```ts
+import { rootdatum, symbolicConstant, symbolicElement, unitaryCharacterExpression } from 'tschevie';
+
+const x = symbolicElement('x', { fieldDegree: 2, norm: symbolicConstant(1) });
+const y = symbolicElement('y', { fieldDegree: 2, norm: symbolicConstant(1) });
+const formula = unitaryCharacterExpression(
+  rootdatum('u', 3),
+  {
+    factors: [
+      { degree: 1, partition: [2], character: 'eta' },
+      { degree: 1, partition: [1], character: 'xi' },
+    ],
+  },
+  [
+    { degree: 1, partition: [2], element: x },
+    { degree: 1, partition: [1], element: y },
+  ],
+);
+console.log(formula.terms.map((t) => String(t.coefficient)).join(', '));
+console.log(formula.characterCoordinates.map((c) => String(c.modulus)).join(', '));
+```
+
+```text
+1, 1
+q + 1, q + 1
+```
+
+Its terms are $\eta(x^2)\xi(y)+\eta(xy)\xi(x)$.
+The separate character conditions require eta and xi to be distinct.
+Class conditions require x and y to be distinct norm-one eigenvalues.
+
+### Normalization
+
+Put $m_i=|\lambda_i|$. For each tuple $\nu_i\vdash m_i$, use the
+ambient unitary torus with cycle lengths $d_i\nu_{ij}$ and weight
+$\prod_i\chi^{\lambda_i}(\nu_i)/z_{\nu_i}$. Multiply the sum by
+$(-1)^E$, where
+
+$$
+ E=\lfloor n/2\rfloor+
+ \sum_{d_i\ {\rm even}}m_i+
+ \sum_{d_i\ {\rm odd}}\sum_j\binom{\lambda_{ij}}2 .
+$$
+
+This is [Thiem–Vinroot, Theorems 4.1–4.3 and 5.1](https://arxiv.org/pdf/math/0511220v1#page=14)
+in the library's convention, with one-row partitions trivial.
+Their displayed $R(\lambda)$ has the same symmetric-group partition
+as this formula. Substitution of their $\tau'(\lambda)$ gives
+$E=\lfloor n/2\rfloor+n+\sum_i m_i+\sum_i d_i n(\lambda_i')$ modulo two,
+which simplifies to the displayed expression. Their Green-function
+identity applies in every characteristic. Odd primary degrees use
+GU return factors and even degrees use GL return factors.
+The positive identity degree uses those centralizer order products
+and the existing local unipotent degrees.
+
+For a cycle L and a degree-d dual coordinate, d divides L. Its
+argument is the signed norm
+
+$$
+ N^{U}_{L/d}(t)=\prod_{j=0}^{L/d-1}t^{(-q)^{dj}}.
+$$
+
+Here is the conversion to the existing field-norm expression trees.
+For even d this is the ordinary norm from degree L to d. For odd d
+and odd L it is the ordinary norm from degree 2L to 2d, since
+multiplication by two permutes the relevant odd orbit. For odd d
+and even L, put $b=N_{L/(2d)}(t)$. Pair consecutive factors to obtain
+$b\,b^{-q^d}$. Restrict these norms to the actual containing field
+before constructing the expression. This proves the conversion and
+explains the inverse-Frobenius nodes in theta, including when d=1
+and L=2 gives $t^{1-q}$.
+
+### Central and determinant descent
+
+A scalar z in the order-q+1 center acts with exponent
+$\sum_i m_i k_i$ for the actual cyclic residues k_i. Indeed z is
+fixed by inverse Frobenius, so a relative cycle of size r contributes
+$z^r$ before its degree-d character is applied. PGU descent requires
+this exponent to vanish modulo q+1. The expression keeps the
+decorated scalar stabilizer and uses one unchanged GU value on
+each projective class.
+
+A determinant twist by v adds
+
+$$
+ v(-1)^{d_i-1}\frac{H_{d_i}}{q+1}
+$$
+
+to the actual residue k*i. This follows by putting d=1 in the
+signed norm above. Equivalently the geometric dual phase is
+$(-1)^{d_i-1}k_i/H*{d_i}$, so the twist translates every phase by
+v/(q+1). This explains both the even-degree sign in
+`determinantTwist` and the common scalar-stabilizer calculation.
+The cyclic restriction argument in the next sections applies to
+GU/SU with q+1 in place of q−1. A trivial decorated stabilizer proves
+irreducible restriction. PSU additionally requires central exponent
+zero modulo gcd(n,q+1), and preserves the original relative class
+labels. Central scalar multiplication uses the same actual unipotent
+part, as proved below.
+
+A nontrivial stabilizer remains guarded. For example, a degree-two
+GU₂(3) coordinate of residue 1 modulo 8 has restriction index two.
+Its GU value supplies a sum of two SU characters. The current SU API
+raises an explicit error for an individual value on either rational
+label. The split SL intertwiner implementation is separate from this
+unitary baseline.
 
 ## Determinant fibres and the unipotent part
 
@@ -342,7 +468,7 @@ automatic Jordan-basis construction from matrices are separate tasks.
 | Rational image PSL_n                 | The preceding individual SL rows with trivial central character                             |
 | GU/SU class fibres                   | The same determinant-label and unipotent-part bijection, with q+1                           |
 | Individual split SL/PSL constituents | Explicit self-twist domain, Whittaker index and origin determinant via `orderedConstituent` |
-| Ordinary unitary values              | A later slice; the present evaluator is split type A                                        |
+| Ordinary unitary values              | All GU rows, full PGU descent and GU-extendible SU/PSU rows                                 |
 
 These are supplied-label evaluation APIs. They do not enumerate
 the ordinary irreducible character labels or projective class orbits.

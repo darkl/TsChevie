@@ -1,6 +1,11 @@
 import {
   determinantOneJordanClass,
   generalLinearCharacterExpression,
+  unitaryCharacterExpression,
+  projectiveUnitaryCharacterExpression,
+  projectiveUnitaryClassTypes,
+  specialUnitaryCharacterExpression,
+  symbolicConstant,
   specialLinearCharacterExpression,
   Rational,
   RationalLaurentPolynomial,
@@ -120,7 +125,66 @@ export function checkLinearOrdinaryCharacters(): readonly string[] {
   ) {
     throw new Error('Ordered SL2 Whittaker phase and typed Gauss factor');
   }
+  const ux = symbolicElement('ux', { fieldDegree: 2, norm: symbolicConstant(1) });
+  const uy = symbolicElement('uy', { fieldDegree: 2, norm: symbolicConstant(1) });
+  const unitary = unitaryCharacterExpression(
+    rootdatum('u', 3),
+    {
+      factors: [
+        { degree: 1, partition: [2], character: 'eta' },
+        { degree: 1, partition: [1], character: 'xi' },
+      ],
+    },
+    [
+      { degree: 1, partition: [2], element: ux },
+      { degree: 1, partition: [1], element: uy },
+    ],
+  );
+  const PG = rootdatum('psu', 2);
+  const projective = projectiveUnitaryCharacterExpression(
+    PG,
+    {
+      factors: [{ degree: 1, partition: [2], character: 'eta' }],
+    },
+    projectiveUnitaryClassTypes(PG).classInfo({
+      primary: [{ degree: 2, partition: [1] }],
+      scalarOrder: 2,
+    }).parameter,
+  );
+  if (
+    unitary.terms.length !== 2 ||
+    !unitary.terms.every((t) => t.coefficient.equals(1)) ||
+    !unitary.characterCoordinates.every((c) => c.modulus.equals(q.add(1))) ||
+    !projective
+      .specialize({ fieldSize: 3, character: [2], eigenvalues: { x1: new Rational(1, 8) } })
+      .value.equals(-1)
+  ) {
+    throw new Error('Ordinary GU mixed coefficients and nontrivial PGU norm-one descent');
+  }
+  const SU = rootdatum('su', 4);
+  for (const power of [0, 1]) {
+    const selected = determinantOneJordanClass(
+      SU,
+      {
+        kind: 'special-unitary',
+        primary: [{ degree: 2, partition: [2], element: b }],
+      },
+      power,
+    );
+    const value = specialUnitaryCharacterExpression(
+      SU,
+      {
+        factors: [{ degree: 1, partition: [3, 1], character: 'eta' }],
+        descent: 'psu',
+      },
+      selected,
+    ).specialize({ fieldSize: 5, character: [1], eigenvalues: { b: new Rational(1, 8) } });
+    if (value.label.power !== power || value.projectiveLabel.power !== power) {
+      throw new Error('Ordinary PSU descent and two relative rational labels');
+    }
+  }
   return [
+    'Ordinary GU mixed formula, norm-one PGU character and PSU rational labels',
     'Ordered PSL compressed trace, companion origin and exact Gauss phase',
     'GL ordinary mixed coefficient and character monomials',
     'PSL ordinary descent and determinant fibre labels',

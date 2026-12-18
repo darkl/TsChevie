@@ -57,6 +57,9 @@ export class ProjectiveUnitaryCharacterExpression {
     parameter: ProjectiveUnitaryParameter,
     maximumTerms?: number,
   ) {
+    if (parameter.kind !== 'projective-unitary') {
+      throw new RangeError('Select a marked projective-unitary Jordan class');
+    }
     const domain = projectiveUnitaryClassDomain(input);
     this.group = domain.group;
     this.coset = domain.coset;
@@ -117,6 +120,7 @@ export class ProjectiveUnitaryCharacterExpression {
 
 /** A GU source for one SU row, optionally descending through the SU center to PSU. */
 export interface SpecialUnitaryJordanCharacter extends GeneralLinearJordanCharacter {
+  /** Require trivial SU central action and evaluate the rational image PSU. */
   readonly descent?: 'psu';
 }
 
@@ -160,7 +164,9 @@ export class SpecialUnitaryCharacterExpression {
     this.group = marked.group;
     this.coset = marked.coset;
     this.kind = 'su';
-    if (character.descent === 'psu') this.kind = 'psu';
+    if (character.descent === 'psu') {
+      this.kind = 'psu';
+    }
     const source = new UnitaryCharacterExpression(
       rootdatum('u', marked.dimension),
       character,
@@ -178,7 +184,7 @@ export class SpecialUnitaryCharacterExpression {
       ...source.characterConditions,
       Object.freeze({ kind: 'determinant-stabilizer-trivial' }),
     ];
-    if (character.descent === 'psu')
+    if (character.descent === 'psu') {
       conditions.push(
         Object.freeze({
           kind: 'scalar-trivial',
@@ -188,6 +194,7 @@ export class SpecialUnitaryCharacterExpression {
           modulus: splittingIndex(-1, [{ degree: 1, partition: [marked.dimension] }]),
         }),
       );
+    }
     this.characterConditions = Object.freeze(conditions);
     this.determinantTwist = Object.freeze(
       source.character.factors.map((f) =>

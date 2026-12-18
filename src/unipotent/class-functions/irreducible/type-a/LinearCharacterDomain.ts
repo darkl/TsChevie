@@ -67,9 +67,13 @@ export function linearCharacterDomain(
       modulus: q.pow(f.degree).sub(step ** f.degree),
     }),
   );
+  let orbitKind: 'full-frobenius-orbit' | 'full-unitary-orbit' = 'full-frobenius-orbit';
+  if (step === -1) {
+    orbitKind = 'full-unitary-orbit';
+  }
   const conditions: LinearCharacterCondition[] = factors.map((f, i) =>
     Object.freeze({
-      kind: step === 1 ? ('full-frobenius-orbit' as const) : ('full-unitary-orbit' as const),
+      kind: orbitKind,
       coordinate: i,
       degree: f.degree,
     }),

@@ -7,7 +7,7 @@ import type { GeneralLinearPrimaryType } from '../../DeligneLusztigTypes.js';
 import type { SymbolicElement } from '../../symbolic/SymbolicElementTypes.js';
 import type { EigenvalueExpression } from '../../symbolic/ExpressionTypes.js';
 
-/** One full q-Frobenius orbit of a dual multiplicative character, with its unipotent partition. */
+/** One full Frobenius orbit of a dual character, with its partition. GU uses inverse Frobenius. */
 export interface LinearCharacterFactor {
   readonly degree: number;
   readonly partition: readonly number[];
@@ -19,12 +19,12 @@ export interface GeneralLinearJordanCharacter {
   readonly factors: readonly LinearCharacterFactor[];
 }
 
-/** One independently marked primary in a supplied rational GL Jordan class. */
+/** One independently marked primary in a supplied rational GL or GU Jordan class. */
 export interface LinearJordanPrimary extends GeneralLinearPrimaryType {
   readonly element: SymbolicElement;
 }
 
-/** Generator of the character group of F_(q^d)^×, in factor order. */
+/** Cyclic dual-character coordinate in factor order. GL has modulus q^d-1 and GU has q^d-(-1)^d. */
 export interface LinearCharacterCoordinate {
   readonly name: string;
   readonly degree: number;

@@ -38,7 +38,7 @@ interface LinearExpansion {
   readonly cycles: readonly LinearCycle[];
 }
 
-/** Symmetric-group torus transform of the unipotent row in each rational dual GL factor. */
+/** Symmetric-group torus transform of the unipotent row in each rational dual GL or GU factor. */
 function expansions(
   character: GeneralLinearJordanCharacter,
   budget: number,
@@ -119,7 +119,7 @@ function determinantArgument(
   ]);
 }
 
-/** Recover actual GL irreducibles from signed torus induction and cached primary Green factors. */
+/** Recover actual GL and GU irreducibles from signed torus induction and cached primary Green factors. */
 export function linearCharacterTerms(
   character: GeneralLinearJordanCharacter,
   primary: readonly LinearJordanPrimary[],

@@ -1,3 +1,5 @@
+// Lusztig–Srinivasan normalization as stated in Thiem–Vinroot,
+// arXiv:math/0511220v1, Theorems 4.3 and 5.1. See docs/type-a-character-values.md.
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
