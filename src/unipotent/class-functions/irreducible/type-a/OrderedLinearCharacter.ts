@@ -132,7 +132,7 @@ export class OrderedSpecialLinearCharacterExpression {
       );
       const smaller = component.source.specialize({ ...options, character: selected });
       let gauss = CyclotomicNumber.of(1);
-      if (component.gauss && !component.coefficient.isZero) {
+      if (component.gauss) {
         gauss = linearGaussProduct(
           fieldSize,
           component.gauss.order,

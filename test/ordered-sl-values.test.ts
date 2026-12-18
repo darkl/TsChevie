@@ -301,6 +301,17 @@ it('keeps the quartic Gauss pairing sign and rejects a wrong self-twist generato
   expect(product.equals(quadratic.mul(-5))).toBe(true);
   const value = f.specialize({ fieldSize: 5, character: [0, 1, 2, 3], eigenvalues: {} });
   expect(value.terms.find((t) => t.order === 4)?.gauss.equals(product)).toBe(true);
+  const zero = f.source
+    .orderedConstituent({ ...f.selection, index: 1 })
+    .specialize({
+      fieldSize: 5,
+      character: [0, 1, 2, 3],
+      eigenvalues: {},
+    })
+    .terms.find((t) => t.order === 4);
+  expect(zero?.coefficient.equals(0)).toBe(true);
+  expect(zero?.gauss.equals(product)).toBe(true);
+  expect(zero?.contribution.equals(0)).toBe(true);
   const S = a.rootdatum('sl', 3);
   const bad = a
     .specialLinearCharacterExpression(
