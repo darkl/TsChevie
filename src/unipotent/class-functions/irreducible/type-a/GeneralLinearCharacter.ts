@@ -101,6 +101,7 @@ export function specializeLinearCharacter(
   q: bigint,
   values: Parameters<typeof characterTermPhase>[2],
   options: DeligneLusztigExpressionSpecialization,
+  step: 1 | -1 = 1,
 ): SpecializedLinearCharacter {
   const { residues } = linearCharacterResidues(
     data.character,
@@ -108,6 +109,7 @@ export function specializeLinearCharacter(
     data.characterConditions,
     q,
     options.character,
+    step,
   );
   let value = CyclotomicNumber.of(0);
   const terms = data.terms.map((term) => {

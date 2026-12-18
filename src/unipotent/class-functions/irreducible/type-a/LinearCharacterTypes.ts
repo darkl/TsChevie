@@ -14,7 +14,7 @@ export interface LinearCharacterFactor {
   readonly character: string;
 }
 
-/** Green's arbitrary-rank GL character label, before specializing the dual character residues. */
+/** Green's primary-partition labels for split GL and full unitary GU before dual residues are chosen. */
 export interface GeneralLinearJordanCharacter {
   readonly factors: readonly LinearCharacterFactor[];
 }
@@ -34,6 +34,7 @@ export interface LinearCharacterCoordinate {
 /** Character conditions kept separately from class existence and eigenvalue constraints. */
 export type LinearCharacterCondition =
   | { readonly kind: 'full-frobenius-orbit'; readonly coordinate: number; readonly degree: number }
+  | { readonly kind: 'full-unitary-orbit'; readonly coordinate: number; readonly degree: number }
   | { readonly kind: 'distinct-dual-orbits'; readonly left: number; readonly right: number }
   | {
       readonly kind: 'scalar-trivial';

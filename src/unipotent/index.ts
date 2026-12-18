@@ -617,3 +617,19 @@ export type {
   OrderedLinearTerm,
   SpecializedOrderedLinearCharacter,
 } from './class-functions/irreducible/type-a/OrderedLinearTypes.js';
+
+export {
+  UnitaryCharacterExpression,
+  unitaryCharacterExpression,
+} from './class-functions/irreducible/type-a/UnitaryCharacter.js';
+export {
+  ProjectiveUnitaryCharacterExpression,
+  SpecialUnitaryCharacterExpression,
+  projectiveUnitaryCharacterExpression,
+  specialUnitaryCharacterExpression,
+} from './class-functions/irreducible/type-a/UnitaryCharacterDescent.js';
+export type {
+  SpecialUnitaryJordanCharacter,
+  SpecializedProjectiveUnitaryCharacter,
+  SpecializedSpecialUnitaryCharacter,
+} from './class-functions/irreducible/type-a/UnitaryCharacterDescent.js';

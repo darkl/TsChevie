@@ -1,10 +1,11 @@
+import { CyclotomicHalfPolynomial } from '../../../../algebra/CyclotomicHalfPolynomial.js';
 import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import { ONE, q } from '../../../../algebra/LaurentPolynomial.js';
 import { Rational, integer } from '../../../../algebra/Rational.js';
 import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
 import { unipotentCharacters } from '../../../UnipotentCharacters.js';
-import { typeAOrderProduct } from '../../../type-a/TypeAProducts.js';
+import { typeAOrderProduct, unitaryOrderProduct } from '../../../type-a/TypeAProducts.js';
 import {
   integralLeviPolynomialPower,
   rationalLeviPolynomialPower,
@@ -23,7 +24,11 @@ function size(parts: readonly number[]): number {
 }
 
 /** Validate primary partitions and create cyclic dual-character coordinates without choosing q. */
-export function linearCharacterDomain(n: number, character: GeneralLinearJordanCharacter) {
+export function linearCharacterDomain(
+  n: number,
+  character: GeneralLinearJordanCharacter,
+  step: 1 | -1 = 1,
+) {
   if (!Array.isArray(character.factors) || character.factors.length === 0) {
     throw new RangeError('Select the GL dual primary factors');
   }
@@ -59,12 +64,12 @@ export function linearCharacterDomain(n: number, character: GeneralLinearJordanC
     Object.freeze({
       name: f.character,
       degree: f.degree,
-      modulus: q.pow(f.degree).sub(1),
+      modulus: q.pow(f.degree).sub(step ** f.degree),
     }),
   );
   const conditions: LinearCharacterCondition[] = factors.map((f, i) =>
     Object.freeze({
-      kind: 'full-frobenius-orbit' as const,
+      kind: step === 1 ? ('full-frobenius-orbit' as const) : ('full-unitary-orbit' as const),
       coordinate: i,
       degree: f.degree,
     }),
@@ -80,17 +85,33 @@ export function linearCharacterDomain(n: number, character: GeneralLinearJordanC
   const values: ValuePolynomial[] = [];
   for (const f of factors) {
     const m = size(f.partition);
-    denominator = denominator.mul(integralLeviPolynomialPower(typeAOrderProduct(m), f.degree));
-    const row = unipotentCharacters(rootdatum('gl', m)).characters.find(
+    let model: 'gl' | 'u' = 'gl';
+    let product = typeAOrderProduct(m);
+    if (step === -1 && f.degree % 2 !== 0) {
+      model = 'u';
+      product = unitaryOrderProduct(m);
+    }
+    denominator = denominator.mul(integralLeviPolynomialPower(product, f.degree));
+    const row = unipotentCharacters(rootdatum(model, m)).characters.find(
       (c) =>
         c.parameter.kind === 'partition' && c.parameter.parts.join(',') === f.partition.join(','),
     );
     if (!row) {
       throw new Error('Missing a GL unipotent partition degree');
     }
-    values.push(rationalLeviPolynomialPower(row.degree, f.degree));
+    let rowDegree: ValuePolynomial;
+    if (row.degree instanceof CyclotomicHalfPolynomial) {
+      rowDegree = row.degree.toRationalPolynomial();
+    } else {
+      rowDegree = row.degree;
+    }
+    values.push(rationalLeviPolynomialPower(rowDegree, f.degree));
   }
-  const degree = valueProduct([typeAOrderProduct(n).divExact(denominator), ...values]);
+  let numerator = typeAOrderProduct(n);
+  if (step === -1) {
+    numerator = unitaryOrderProduct(n);
+  }
+  const degree = valueProduct([numerator.divExact(denominator), ...values]);
   return {
     character: Object.freeze({ factors: Object.freeze(factors) }),
     degree,
@@ -106,15 +127,23 @@ export function linearCharacterResidues(
   conditions: readonly LinearCharacterCondition[],
   fieldSize: bigint,
   selected?: readonly (number | bigint)[],
+  step: 1 | -1 = 1,
 ) {
   const residues = (selected ?? coordinates.map(() => 0n)).map(integer);
   if (residues.length !== coordinates.length) {
     throw new RangeError('Choose one exponent for each GL dual character coordinate');
   }
   const orbits = character.factors.map((f, i) => {
-    const phase = new Rational(residues[i], coordinates[i].modulus.evaluate(fieldSize).toBigInt());
+    let dualSign = 1;
+    if (step === -1 && f.degree % 2 === 0) {
+      dualSign = -1;
+    }
+    const phase = new Rational(
+      residues[i] * BigInt(dualSign),
+      coordinates[i].modulus.evaluate(fieldSize).toBigInt(),
+    );
     const orbit = Array.from({ length: f.degree }, (_, j) =>
-      moduloOne(phase.mul(fieldSize ** BigInt(j))),
+      moduloOne(phase.mul((BigInt(step) * fieldSize) ** BigInt(j))),
     );
     if (new Set(orbit.map(String)).size !== f.degree) {
       throw new RangeError('A GL dual character must have its full Frobenius orbit');
@@ -139,13 +168,17 @@ export function linearCharacterResidues(
   const labels = character.factors.flatMap((f) =>
     Array<string>(f.degree).fill(f.partition.join(',')),
   );
-  const stabilizer = scalarStabilizer(phases, fieldSize, labels, 1);
+  const stabilizer = scalarStabilizer(phases, fieldSize, labels, step);
   if (
     conditions.some((c) => c.kind === 'determinant-stabilizer-trivial') &&
     stabilizer.rationalOrder !== 1
   ) {
+    let family = 'SL';
+    if (step === -1) {
+      family = 'SU';
+    }
     throw new RangeError(
-      'The GL restriction splits; an ordered individual SL constituent trace is required',
+      'The restriction splits; an ordered individual ' + family + ' constituent trace is required',
     );
   }
   return { residues, stabilizer };

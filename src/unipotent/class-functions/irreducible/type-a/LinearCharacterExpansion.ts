@@ -29,7 +29,7 @@ import type {
 
 interface LinearCycle {
   readonly length: number;
-  readonly sign: 1;
+  readonly sign: 1 | -1;
   readonly relativeLength: number;
   readonly factor: number;
 }
@@ -42,6 +42,7 @@ interface LinearExpansion {
 function expansions(
   character: GeneralLinearJordanCharacter,
   budget: number,
+  step: 1 | -1,
 ): readonly LinearExpansion[] {
   let result: readonly LinearExpansion[] = [{ coefficient: new Rational(1), cycles: [] }];
   for (const [factor, f] of character.factors.entries()) {
@@ -54,7 +55,7 @@ function expansions(
           cycles: parts.map((relativeLength) => ({
             length: f.degree * relativeLength,
             relativeLength,
-            sign: 1,
+            sign: (step ** (f.degree * relativeLength)) as 1 | -1,
             factor,
           })),
         });
@@ -75,7 +76,7 @@ function expansions(
 
 /** Restrict a cycle norm to the actual field of the matched eigenvalue.
  * N_(L/D)(x) = N_(E/gcd(E,D))(x)^(L/lcm(E,D)) for x in F_(q^E). */
-function determinantArgument(
+function fieldNormArgument(
   point: SymbolicElement,
   length: number,
   target: number,
@@ -98,21 +99,53 @@ function determinantArgument(
   return expressionPower(value, exponent);
 }
 
+/** Determinant on an embedded cycle, retaining inverse Frobenius for a unitary target. */
+function determinantArgument(
+  point: SymbolicElement,
+  length: number,
+  target: number,
+  step: 1 | -1,
+): EigenvalueExpression {
+  if (step === 1 || target % 2 === 0) {
+    return fieldNormArgument(point, length, target);
+  }
+  if (length % 2 !== 0) {
+    return fieldNormArgument(point, 2 * length, 2 * target);
+  }
+  const norm = fieldNormArgument(point, length, 2 * target);
+  return expressionProduct([
+    norm,
+    expressionPower(frobeniusExpression(norm, target, point.constraints), -1),
+  ]);
+}
+
 /** Recover actual GL irreducibles from signed torus induction and cached primary Green factors. */
 export function linearCharacterTerms(
   character: GeneralLinearJordanCharacter,
   primary: readonly LinearJordanPrimary[],
   orbits: readonly (readonly SymbolicElement[])[],
   budget: number,
+  step: 1 | -1 = 1,
 ): readonly LinearCharacterTerm[] {
-  const blocks = typeAMatchingBlocks(primary, 1, orbits);
-  const pieces = expansions(character, budget);
+  const blocks = typeAMatchingBlocks(primary, step, orbits);
+  const pieces = expansions(character, budget, step);
   const rank = primary.reduce((n, p) => n + p.degree * p.partition.reduce((a, b) => a + b, 0), 0);
   const localRank = character.factors.reduce(
     (n, f) => n + f.partition.reduce((a, b) => a + b, 0),
     0,
   );
-  const sign = (-1) ** (rank - localRank);
+  let exponent = rank - localRank;
+  if (step === -1) {
+    exponent =
+      Math.floor(rank / 2) +
+      character.factors.reduce((sum, f) => {
+        if (f.degree % 2 === 0) {
+          return sum + f.partition.reduce((a, b) => a + b, 0);
+        }
+        return sum + f.partition.reduce((a, k) => a + (k * (k - 1)) / 2, 0);
+      }, 0);
+  }
+  const sign = (-1) ** exponent;
   const sums = new Map<string, LinearCharacterTerm>();
   let count = 0;
   for (const piece of pieces) {
@@ -125,7 +158,7 @@ export function linearCharacterTerms(
         expressionProduct(
           piece.cycles.flatMap((cycle, i) =>
             cycle.factor === index
-              ? [determinantArgument(match.point[i], cycle.length, f.degree)]
+              ? [determinantArgument(match.point[i], cycle.length, f.degree, step)]
               : [],
           ),
         ),
