@@ -242,7 +242,9 @@ $$
 This follows by applying the h cyclic spectral idempotents.
 The i=0 trace is the GL value. The remaining traces and the
 choice of A relative to the determinant and character labels
-are additional inputs. They are guarded here.
+are additional inputs. The [ordered trace proof](split-sl-traces.md)
+reduces them to smaller GL rows and a specified Gauss sum.
+The runtime still guards these split rows.
 
 The smallest distinguishing check is SL₂(3) modulo its center,
 which is A₄. The two nontrivial characters of A₄/V₄ have values
@@ -261,7 +263,7 @@ required phase and rational-label distinction.
 | SL_n                                 | Individual rows whose supplied GL extension has trivial determinant self-stabilizer |
 | Rational image PSL_n                 | The preceding individual SL rows with trivial central character                     |
 | GU/SU class fibres                   | The same determinant-label and unipotent-part bijection, with q+1                   |
-| Individual split SL/PSL constituents | Guarded until the ordered nonidentity intertwiner traces are supplied               |
+| Individual split SL/PSL constituents | [Ordered trace formula](split-sl-traces.md) proved separately, runtime guarded      |
 | Ordinary unitary values              | A later slice; the present evaluator is split type A                                |
 
 These are supplied-label evaluation APIs. They do not enumerate
