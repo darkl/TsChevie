@@ -666,6 +666,8 @@ export type {
 export {
   TrialityCubicToralCharacterExpression,
   trialityCubicToralCharacterExpression,
+  TrialityNonsplitCubicToralCharacterExpression,
+  trialityNonsplitCubicToralCharacterExpression,
 } from './class-functions/irreducible/triality/TrialityCubicToral.js';
 export type {
   TrialityCubicToralCharacter,

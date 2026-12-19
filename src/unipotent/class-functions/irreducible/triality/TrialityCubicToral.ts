@@ -29,18 +29,19 @@ import {
   certifyRationalComponents,
   trialityDomainInput,
   trialityFixedCentralNode,
+  trialityNegativeTwist,
   trialityWeightValue,
   trialityWeylActions,
 } from './TrialityInput.js';
 import { TrialityRegularTorusCharacterExpression } from './TrialityRegularTorus.js';
 import type { SpecializedTrialityToralCharacter } from './TrialityToralTypes.js';
 
-/** Formal character of the cyclic torus of order (q^3-1)(q+1), ordinary family [8,0]. */
+/** Formal character of the cyclic cubic torus in ordinary family [8,0] or [11,0]. */
 export interface TrialityCubicToralCharacter {
   readonly name: string;
 }
 
-/** One cyclic exponent k modulo (q^3-1)(q+1), in a degree-six eigenvalue chart. */
+/** One cyclic exponent modulo the selected cubic torus order, in a degree-six eigenvalue chart. */
 export interface TrialityCubicToralCharacterCoordinate extends CyclicTorusCharacterParameter {
   readonly degree: 6;
 }
@@ -55,6 +56,7 @@ export type TrialityCubicToralCharacterCondition =
     };
 
 interface CubicToralDomain {
+  readonly cubicSign: 1 | -1;
   readonly torus: RootDatumSubcoset;
   readonly modulus: LaurentPolynomial;
   readonly weight: readonly number[];
@@ -62,15 +64,19 @@ interface CubicToralDomain {
   readonly powers: readonly LaurentPolynomial[];
 }
 
-const domains = new WeakMap<RootDatumCoset, CubicToralDomain>();
+const domains = {
+  8: new WeakMap<RootDatumCoset, CubicToralDomain>(),
+  11: new WeakMap<RootDatumCoset, CubicToralDomain>(),
+};
 
 /** Certify the cyclic pairing in the root lattice and its complete rational normalizer.
  * The simply connected to adjoint central isogeny is bijective on triality fixed points:
  * its center has neither fixed points nor H1, also for the Weyl twist used here.
  * Thus the same root character is primitive in both finite character modules. */
-function cubicToralDomain(input: RootDatumCoset): CubicToralDomain {
+function cubicToralDomain(input: RootDatumCoset, family: 8 | 11): CubicToralDomain {
   trialityDomainInput(input);
-  const prior = domains.get(input);
+  const cache = domains[family];
+  const prior = cache.get(input);
   if (prior !== undefined) {
     return prior;
   }
@@ -92,8 +98,14 @@ function cubicToralDomain(input: RootDatumCoset): CubicToralDomain {
   if (root < 0 || input.phi[root] !== root) {
     throw new RangeError('No fixed highest-root reflection in this triality frame');
   }
-  const torus = subspets(input, [], reflectionWord(W, root));
-  const modulus = q.pow(3).sub(1).mul(q.add(1));
+  const twist = [...reflectionWord(W, root)];
+  let cubicSign: 1 | -1 = 1;
+  if (family === 11) {
+    cubicSign = -1;
+    twist.push(...trialityNegativeTwist(input));
+  }
+  const torus = subspets(input, [], twist);
+  const modulus = q.pow(3).sub(cubicSign).mul(q.add(cubicSign));
   if (!characteristicPolynomial(torus.F).equals(modulus)) {
     throw new RangeError('The marked cubic torus must retain its full qF-I order');
   }
@@ -129,28 +141,32 @@ function cubicToralDomain(input: RootDatumCoset): CubicToralDomain {
     throw new RangeError('The cubic torus requires the four certified actions ±1 and ±q^3');
   }
   const result = Object.freeze({
+    cubicSign,
     torus,
     modulus,
     weight,
     normalizer: Object.freeze(normalizer),
     powers: Object.freeze(powers),
   });
-  domains.set(input, result);
+  cache.set(input, result);
   return result;
 }
 
 /**
- * Actual triality irreducibles [8,0] from the cyclic torus of order (q^3-1)(q+1).
+ * Shared actual triality irreducibles [8,0]/[11,0] on the two signed cubic tori.
  * The positive-degree row is -R_T(theta). The original lattice toral engine supplies
  * every rational transport and Green coefficient; only theta's chart is compressed.
  * Character labels are modulo N and identified under ±1, ±q^3.
  */
-export class TrialityCubicToralCharacterExpression<Parameter extends TrialityOrdinaryClass> {
+class TrialityCyclicCubicCharacterExpression<
+  Parameter extends TrialityOrdinaryClass,
+  Family extends 8 | 11,
+> {
   readonly coset: RootDatumCoset;
   readonly torus: RootDatumSubcoset;
   readonly character: TrialityCubicToralCharacter;
   readonly parameter: Parameter;
-  readonly publishedCharacter: readonly [8, 0];
+  readonly publishedCharacter: readonly [Family, 0];
   readonly degree: LaurentPolynomial;
   readonly sign: -1;
   /** Primitive character lambda in the caller's original X basis. */
@@ -169,8 +185,13 @@ export class TrialityCubicToralCharacterExpression<Parameter extends TrialityOrd
 
   /** Construct the q-free row on native unipotent, owned regular, or certified marked mixed input.
    * @throws RangeError for invalid owners, names, unsupported class data or an uncertified lattice. */
-  constructor(input: RootDatumCoset, character: TrialityCubicToralCharacter, parameter: Parameter) {
-    const domain = cubicToralDomain(input);
+  constructor(
+    input: RootDatumCoset,
+    character: TrialityCubicToralCharacter,
+    parameter: Parameter,
+    family: Family,
+  ) {
+    const domain = cubicToralDomain(input, family);
     const base = new TrialityRegularTorusCharacterExpression(
       input,
       { ...character, torus: domain.torus },
@@ -184,7 +205,7 @@ export class TrialityCubicToralCharacterExpression<Parameter extends TrialityOrd
     this.torus = domain.torus;
     this.character = Object.freeze({ name: character.name });
     this.parameter = base.parameter;
-    this.publishedCharacter = Object.freeze([8, 0]);
+    this.publishedCharacter = Object.freeze([family, 0] as const);
     this.degree = base.degree;
     this.sign = -1;
     this.characterWeight = domain.weight;
@@ -193,11 +214,15 @@ export class TrialityCubicToralCharacterExpression<Parameter extends TrialityOrd
       Object.freeze({ name: character.name, coordinate: 0, degree: 6, modulus: domain.modulus }),
     ]);
     this.characterConditions = Object.freeze([
-      Object.freeze({ kind: 'not-divisible' as const, coordinate: 0 as const, divisor: q.add(1) }),
       Object.freeze({
         kind: 'not-divisible' as const,
         coordinate: 0 as const,
-        divisor: q.pow(3).sub(1),
+        divisor: q.add(domain.cubicSign),
+      }),
+      Object.freeze({
+        kind: 'not-divisible' as const,
+        coordinate: 0 as const,
+        divisor: q.pow(3).sub(domain.cubicSign),
       }),
       Object.freeze({
         kind: 'not-self-inverse' as const,
@@ -232,7 +257,7 @@ export class TrialityCubicToralCharacterExpression<Parameter extends TrialityOrd
   }
 
   /** Validate the class and the full lattice normalizer before exact specialization.
-   * Supply one exponent k. Multiples of q+1 or q^3-1 and self-inverse residues are excluded.
+   * Supply one exponent k; the typed divisibility and self-inverse exclusions are separate.
    * @throws RangeError for invalid classes, fields, character shape or nonregular residues. */
   specialize(options: DeligneLusztigExpressionSpecialization): SpecializedTrialityToralCharacter {
     if (options.character?.length !== 1) {
@@ -242,6 +267,31 @@ export class TrialityCubicToralCharacterExpression<Parameter extends TrialityOrd
       ...options,
       character: this.ambientCharacter(options.character[0]),
     });
+  }
+}
+
+/** Actual regular toral family [8,0], with cyclic order (q^3-1)(q+1) and row -R_T(theta).
+ * Labels k are identified under ±1, ±q^3 and exclude multiples of q+1 or q^3-1. */
+export class TrialityCubicToralCharacterExpression<
+  Parameter extends TrialityOrdinaryClass,
+> extends TrialityCyclicCubicCharacterExpression<Parameter, 8> {
+  /** Construct the q-free ordinary row on a supported native, regular or marked class.
+   * @throws RangeError for invalid names, owners, unsupported class data or an uncertified lattice. */
+  constructor(input: RootDatumCoset, character: TrialityCubicToralCharacter, parameter: Parameter) {
+    super(input, character, parameter, 8);
+  }
+}
+
+/** Actual regular toral family [11,0], with cyclic order (q^3+1)(q-1) and row -R_T(theta).
+ * The full source Frobenius is -r_beta F. Labels exclude multiples of q-1 or q^3+1
+ * and self-inverse residues, and are identified under ±1, ±q^3. At q=2 none are admissible. */
+export class TrialityNonsplitCubicToralCharacterExpression<
+  Parameter extends TrialityOrdinaryClass,
+> extends TrialityCyclicCubicCharacterExpression<Parameter, 11> {
+  /** Construct the q-free ordinary row, preserving rational class labels and the original lattice.
+   * @throws RangeError for invalid names, owners, unsupported class data or an uncertified lattice. */
+  constructor(input: RootDatumCoset, character: TrialityCubicToralCharacter, parameter: Parameter) {
+    super(input, character, parameter, 11);
   }
 }
 
@@ -258,4 +308,22 @@ export function trialityCubicToralCharacterExpression<Parameter extends Triality
   parameter: Parameter,
 ): TrialityCubicToralCharacterExpression<Parameter> {
   return new TrialityCubicToralCharacterExpression(input, character, parameter);
+}
+
+/** Evaluate regular toral ordinary family [11,0] on a supplied rational triality class.
+ * Class existence, torus misses and excluded character labels remain separate conditions.
+ * @throws RangeError outside the documented class, lattice or regular-character domain.
+ * @example
+ * const f = trialityNonsplitCubicToralCharacterExpression(rootdatum('3D4'), {name:'theta'},
+ *   {kind:'unipotent', characteristic:0, label:'71'});
+ * f.publishedCharacter.join(','); // "11,0"
+ */
+export function trialityNonsplitCubicToralCharacterExpression<
+  Parameter extends TrialityOrdinaryClass,
+>(
+  input: RootDatumCoset,
+  character: TrialityCubicToralCharacter,
+  parameter: Parameter,
+): TrialityNonsplitCubicToralCharacterExpression<Parameter> {
+  return new TrialityNonsplitCubicToralCharacterExpression(input, character, parameter);
 }
