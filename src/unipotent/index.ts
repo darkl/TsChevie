@@ -692,3 +692,16 @@ export {
   TrialityInvolutionUnipotentValue,
   trialityInvolutionUnipotentValue,
 } from './class-functions/irreducible/triality/involution/TrialityInvolutionUnipotent.js';
+export {
+  TrialitySplitA1CharacterExpression,
+  trialitySplitA1CharacterExpression,
+} from './class-functions/irreducible/triality/series/TrialityA1Series.js';
+export type {
+  TrialitySplitA1Character,
+  TrialitySplitA1CharacterCondition,
+  TrialitySplitA1CharacterCoordinate,
+  TrialitySplitA1CharacterTerm,
+  TrialitySplitA1Combination,
+  TrialitySplitA1Contribution,
+  SpecializedTrialitySplitA1Character,
+} from './class-functions/irreducible/triality/series/TrialityA1SeriesTypes.js';

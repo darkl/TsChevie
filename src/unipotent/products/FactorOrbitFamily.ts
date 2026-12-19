@@ -1,5 +1,9 @@
 import { freezeMatrix } from '../../algebra/Matrix.js';
-import { directFactorOrbits, type DirectFactorOrbit } from '../../rootdata/DirectFactorOrbits.js';
+import {
+  directFactorOrbits,
+  factorOrbitWord,
+  type DirectFactorOrbit,
+} from '../../rootdata/DirectFactorOrbits.js';
 import type { RootDatum } from '../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../rootdata/RootDatumCoset.js';
 import type { FiniteField } from '../FiniteField.js';
@@ -9,7 +13,7 @@ import type {
   UnipotentClassMetadata,
   UnipotentFamily,
 } from '../UnipotentFamily.js';
-import { familyClassMetadata } from '../green/ClassProviders.js';
+import { familyClassMetadata, familySymbolicOrdinaryGreenRow } from '../green/ClassProviders.js';
 import type { ExactICCSeriesData, ICCSeriesData } from '../green/ICCTypes.js';
 import { factorOrbitGreenRows, ordinaryProductGreenRow } from './FactorOrbitGreen.js';
 import { FactorOrbitGeometry } from './FactorOrbitGeometry.js';
@@ -220,6 +224,17 @@ export class FactorOrbitUnipotentFamily implements UnipotentFamily {
       this.valueProvider(field),
       rows.map((r) => r.row),
     );
+  }
+
+  /** Classify each ordered return without choosing q when every native return row is symbolic. */
+  symbolicOrdinaryGreenRow(word: readonly number[]): number {
+    const rows = this.geometry.orbits.map((orbit, i) =>
+      familySymbolicOrdinaryGreenRow(
+        this.geometry.returned[i],
+        factorOrbitWord(orbit, word, this.coset),
+      ),
+    );
+    return ordinaryProductGreenRow(this.valueProvider(), rows);
   }
 
   /** Formal q=1 stable series with full geometric product closure covers. */
