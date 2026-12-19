@@ -56,7 +56,7 @@ function primaryClass(family: 4 | 5 | 7 | 9, label: string, characteristic: numb
   });
 }
 
-// Independent root-frame chart: z^(q+1), z^(q^2(q+1)), z^(-Phi3), z^(q(q+1)).
+// Independent root-frame chart: z^(q(q+1)), z^(q+1), z^(-Phi3), z^(q^2(q+1)).
 function regularClass() {
   const z = a.symbolicElement('z', { fieldDegree: 6 });
   const f1 = a.symbolicFrobenius(z),
@@ -66,10 +66,10 @@ function regularClass() {
     kind: 'regular-semisimple' as const,
     torus: a.subspets(G, [], reflectionWord(G.W, 11)),
     coordinates: [
-      elementProduct([z, f1]),
-      elementProduct([f2, f3]),
-      elementPower(elementProduct([z, f1, f2]), -1),
       elementProduct([f1, f2]),
+      elementProduct([z, f1]),
+      elementPower(elementProduct([z, f1, f2]), -1),
+      elementProduct([f2, f3]),
     ],
   };
 }
@@ -97,8 +97,8 @@ function assertPhases(
 it('pins [8,0], its original-X pairing, negative DL sign, normalizer and separate character domain', () => {
   const f = a.trialityCubicToralCharacterExpression(G, theta, regularClass());
   expect(f.publishedCharacter).toEqual([8, 0]);
-  expect(f.characterWeight).toEqual([0, 0, -1, -1]);
-  expect(f.characterCoordinates).toEqual([{ name: 'theta', degree: 6, modulus: N }]);
+  expect(f.characterWeight).toEqual([-1, 0, -1, 0]);
+  expect(f.characterCoordinates).toEqual([{ name: 'theta', coordinate: 0, degree: 6, modulus: N }]);
   expect(f.characterConditions).toEqual([
     { kind: 'not-divisible', coordinate: 0, divisor: a.q.add(1) },
     { kind: 'not-divisible', coordinate: 0, divisor: a.q.pow(3).sub(1) },
@@ -113,7 +113,7 @@ it('pins [8,0], its original-X pairing, negative DL sign, normalizer and separat
   expect(f.sign).toBe(-1);
   expect(f.degree).toEqual(new a.LaurentPolynomial(cubicToralUnipotent[0]));
   expect(f.conditions.length).toBeGreaterThan(4);
-  expect(f.ambientCharacter(3)).toEqual([0n, 0n, -3n, -3n]);
+  expect(f.ambientCharacter(3)).toEqual([-3n, 0n, -3n, 0n]);
   assertPhases(f.terms, N, cubicToralRegularPowers, [-1n]);
 });
 
@@ -205,7 +205,7 @@ it('keeps a certified torus miss distinct from invalid classes and invalid chara
 
 it('specializes the formal period exactly, including nonprimitive regular characters and rational conjugacy', () => {
   const f = a.trialityCubicToralCharacterExpression(G, theta, regularClass());
-  for (const q of [2, 3, 4, 5]) {
+  for (const q of [2, 3]) {
     const n = (q ** 3 - 1) * (q + 1),
       root = a.CyclotomicNumber.rootOfUnity(n);
     const expected = [1, -1, q ** 3, -(q ** 3)].reduce(

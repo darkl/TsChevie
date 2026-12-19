@@ -663,6 +663,15 @@ export type {
   TrialityToralCharacterCondition,
   SpecializedTrialityToralCharacter,
 } from './class-functions/irreducible/triality/TrialityToralTypes.js';
+export {
+  TrialityCubicToralCharacterExpression,
+  trialityCubicToralCharacterExpression,
+} from './class-functions/irreducible/triality/TrialityCubicToral.js';
+export type {
+  TrialityCubicToralCharacter,
+  TrialityCubicToralCharacterCoordinate,
+  TrialityCubicToralCharacterCondition,
+} from './class-functions/irreducible/triality/TrialityCubicToral.js';
 
 export {
   TrialityJordanClass,

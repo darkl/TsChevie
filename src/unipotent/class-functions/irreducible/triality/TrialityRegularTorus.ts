@@ -22,16 +22,15 @@ import type {
   DeligneLusztigExpressionSpecialization,
   DeligneLusztigExpressionTerm,
 } from '../../symbolic/ExpressionTypes.js';
+import type { SpecializedTrialityToralCharacter } from './TrialityToralTypes.js';
+import type { TrialityJordanClass } from './TrialityJordanClass.js';
+import { trialityClassInput } from './classes/TrialityClassInput.js';
+import { trialityClassContributions } from './classes/TrialityClassContributions.js';
 import type {
-  SpecializedTrialityToralCharacter,
-  TrialitySuppliedJordanClass,
-} from './TrialityToralTypes.js';
-import { TrialityInvolutionClass } from './involution/TrialityInvolutionClass.js';
-import { TrialityJordanClass } from './TrialityJordanClass.js';
-import {
-  trialityJordanContributions,
-  type TrialityJordanContribution,
-} from './TrialityJordanContributions.js';
+  TrialityClassData,
+  TrialityOrdinaryClass,
+  TrialityJordanContribution,
+} from './classes/TrialityClassTypes.js';
 import {
   ownedTrialityTorus,
   trialityDomainInput,
@@ -52,13 +51,13 @@ export interface TrialityRegularCharacterCondition {
 }
 
 /**
- * Actual regular toral irreducibles on the supplied certified triality Jordan stratum.
+ * Actual regular toral irreducibles on supplied native, regular or certified marked triality classes.
  * The full relation matrix qF_T−I is retained: its four exponents are not assumed independent.
  * Deligne–Lusztig orthogonality gives an irreducible when its rational Weyl stabilizer is trivial;
  * specialization checks that separate character condition before evaluating the formula.
  */
 export class TrialityRegularTorusCharacterExpression<
-  Parameter extends TrialitySuppliedJordanClass = TrialityJordanClass,
+  Parameter extends TrialityOrdinaryClass = TrialityJordanClass,
 > {
   readonly coset: RootDatumCoset;
   readonly torus: RootDatumSubcoset;
@@ -74,8 +73,9 @@ export class TrialityRegularTorusCharacterExpression<
   /** One term per rational connected transport, even when Green coefficients coincide. */
   readonly contributions: readonly TrialityJordanContribution[];
   readonly terms: readonly DeligneLusztigExpressionTerm[];
+  readonly #data: TrialityClassData<Parameter>;
 
-  /** Construct a q-symbolic ordinary row on a marked rational Jordan class.
+  /** Construct a q-symbolic ordinary row on a supplied rational class.
    * @throws RangeError for an incompatible owner, non-torus input, or uncertified connected data. */
   constructor(
     input: RootDatumCoset,
@@ -84,12 +84,7 @@ export class TrialityRegularTorusCharacterExpression<
   ) {
     trialityDomainInput(input);
     ownedTrialityTorus(input, character.torus);
-    if (
-      !(parameter instanceof TrialityJordanClass || parameter instanceof TrialityInvolutionClass) ||
-      parameter.coset !== input
-    ) {
-      throw new RangeError('Select a Jordan class of this exact triality owner');
-    }
+    const data = trialityClassInput(input, parameter);
     if (!trialityCharacterIdentifier(character.name)) {
       throw new RangeError('Select a formal torus-character identifier');
     }
@@ -111,7 +106,8 @@ export class TrialityRegularTorusCharacterExpression<
     this.coset = input;
     this.torus = T;
     this.character = Object.freeze({ ...character });
-    this.parameter = parameter;
+    this.parameter = data.parameter;
+    this.#data = data;
     this.degree = connectedOrderPolynomial(input).shift(-input.W.N).divExact(modulus);
     this.sign = sign;
     this.characterRelations = Object.freeze(
@@ -120,7 +116,7 @@ export class TrialityRegularTorusCharacterExpression<
     this.characterConditions = Object.freeze(
       normalizer.map((action) => Object.freeze({ kind: 'not-fixed' as const, action })),
     );
-    this.contributions = trialityJordanContributions(T, parameter);
+    this.contributions = trialityClassContributions(T, data);
     this.terms = Object.freeze(
       this.contributions.map((c) =>
         Object.freeze({
@@ -134,7 +130,7 @@ export class TrialityRegularTorusCharacterExpression<
 
   /** Class availability conditions, independent of the separate regular-character domain. */
   get conditions(): readonly SymbolicClassCondition[] {
-    return this.parameter.conditions;
+    return this.#data.conditions;
   }
 
   /** Evaluate after checking the complete class stratum and the character stabilizer.
@@ -142,7 +138,7 @@ export class TrialityRegularTorusCharacterExpression<
    * @throws RangeError for an unavailable class, nonregular character, or incompatible field. */
   specialize(options: DeligneLusztigExpressionSpecialization): SpecializedTrialityToralCharacter {
     const { q: fieldSize, values } = validatedEigenvalues(
-      this.parameter.coordinates,
+      this.#data.coordinates,
       this.conditions,
       options,
     );
@@ -174,11 +170,9 @@ export class TrialityRegularTorusCharacterExpression<
   }
 }
 
-/** Evaluate a positive-degree regular toral irreducible on a marked triality Jordan class.
+/** Evaluate a positive-degree regular toral irreducible on a supplied triality rational class.
  * @throws RangeError outside the documented class or regular-character domain. */
-export function trialityRegularTorusCharacterExpression<
-  Parameter extends TrialitySuppliedJordanClass,
->(
+export function trialityRegularTorusCharacterExpression<Parameter extends TrialityOrdinaryClass>(
   input: RootDatumCoset,
   character: TrialityRegularTorusCharacter,
   parameter: Parameter,
