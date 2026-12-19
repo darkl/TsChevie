@@ -2,8 +2,10 @@
 
 This research note gives a formula on supplied Jordan data for all prime
 powers and all dimensions. The [ordinary character API](type-a-character-values.md#central-and-determinant-descent)
-currently guards splitting restrictions. The tests here exercise the inputs
-and the mathematics separately. They do not enable that runtime branch.
+implements (1)–(5) through the SU expression's `orderedConstituent` method.
+Supply the complete norm-one self-twist action, row index and Hermitian
+cut origin. The unselected `specialize` method retains its guard for
+splitting restrictions. These are evaluations on supplied labels.
 
 The main ingredients from the literature are Bonnafé's large-field
 parametrization, regular restriction and the type A generalized Springer
@@ -720,9 +722,9 @@ a regular row.
 ## Independent checks and implementation notes
 
 The exact checks in the source tree are in `test/unitary-clifford-traces.test.ts`.
-They check the present GU functions, determinant indices and the
-following realizations. No SU value is obtained by averaging a split
-restriction.
+They check the GU functions, determinant indices and the following realizations.
+`test/ordered-su-values.test.ts` compares the implemented ordered SU/PSU API
+with them. Each nonidentity trace is retained before Fourier inversion.
 
 ### A pair in dimension two
 
@@ -839,7 +841,74 @@ unipotent columns with a common operator.
    determinant may be nontrivial. Multiply by (3) and sum (1).
    Retain the additive character, cyclotomic phases and any quadratic
    Gauss sum symbolically. Check PSU central descent independently.
-4. The runtime guard can be replaced when these ordering parameters,
-   domain checks and phases are represented and tested end to end.
-   A matcher for externally named matrix or character table labels
-   also needs their change of origin.
+4. Use `orderedConstituent` with these parameters. Both domains and PSU
+   central descent are checked again at specialization, including when
+   a Fourier weight is zero. The unselected method still requires
+   irreducible restriction. Matching externally named matrix or table
+   labels requires the change of origin in (4).
+
+### Cubic projector and a change of Hermitian frame
+
+For $q\equiv2\bmod3$ take the GU row with three degree-one characters
+$1,\alpha,\alpha^2$, where $\alpha(\gamma)=\zeta_3$, all decorated by
+$(1)$. Its sign is $-1$. The regular datum gives a multiplicity-one
+dual Gelfand–Graev constituent as above. For either nontrivial
+determinant character, its regular trace is the simple-root sum
+
+$$
+ \sum_{t\in\mathbb F_{q^2}^{\times}}
+       \alpha(t^{1-q})^i
+       \psi(\operatorname{Tr}_{q^2/q}t),\qquad i=1,2.
+$$
+
+The multiplicative weight is constant on each $\mathbb F_q$-line.
+The weights sum to zero on the projective line. The trace-zero line
+has weight $\alpha(-1)^i=1$ and additive sum $q-1$.
+Every other line has additive sum $-1$. Hence both sums equal q.
+The ordinary regular value is $-1$. Fourier inversion gives
+$(2q-1)/3$ in row j=t and $-(q+1)/3$ in the other two rows at
+determinant mark t. In particular these values are $(1,-1,-1)$
+at q=2 and $(3,-2,-2)$ at q=5, with the exceptional position moved by t.
+
+This agrees with the common antidiagonal model with all three
+antidiagonal entries equal to 1. Its upper regular element is
+$u(1,b_0)$ with $\operatorname{Tr}(b_0)=-1$ and simple character
+$\psi(\operatorname{Tr}(a))$. To compare with our alternating
+antidiagonal entries $(1,-1,1)$, choose $\lambda$ of norm $-1$
+and use the isometry $\lambda\operatorname{diag}(1,1,-1)$.
+It sends this element to f(X) with $c=-b_0^q$, and leaves the
+first simple coordinate a unchanged. The additive character, the
+regular origin and the determinant of each conjugating matrix are
+therefore preserved. This also works in characteristic two.
+
+The test sums the two finite-field expressions exactly at q=2 and q=5.
+It then compares the ordered public values and all three rational labels
+with the symbolic coefficient q times their Fourier weights.
+This checks the ordered regular datum without computing a compressed
+GU character as the expected trace.
+
+### Typed factors in the implementation
+
+Let $r=\lfloor(n-1)/2\rfloor$ and $a=\lfloor r/d\rfloor$.
+There are a factors $G_j=-1$, and the remaining factors have product
+
+$$
+ q^{r-a}\alpha(-1)^S,\qquad
+ S=\frac{r(r+1)}2-\frac{da(a+1)}2.
+$$
+
+Thus the polynomial part of (5) is
+$(-1)^{\lfloor n/2\rfloor+a}q^{r-a}$ times the factor M when
+M equals $-1$. The remaining typed `regularScalar` stores
+S modulo 2 and whether M is a quadratic Gauss sum. At specialization
+$\alpha(-1)=1$ for odd d, and equals $(-1)^{(q+1)/d}$ for even d.
+This keeps its congruence dependence explicit.
+
+Every generator of a fixed order d gives the same scalar, compressed
+row and reversal sign. Summing its determinant and row phases gives
+the integral Ramanujan weight
+$\sum_{(v,d)=1}\zeta_d^{v(t+\mathrm{originPower}-j)}$.
+This justifies grouping the Fourier sum into one component per divisor.
+Only the quadratic Gauss sum needs an additive scale. Its absolute-trace
+normalization over extension fields uses Hasse–Davenport, as in the
+split trace implementation. Its exact cyclotomic value is retained.

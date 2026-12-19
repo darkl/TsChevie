@@ -161,6 +161,67 @@ export function checkLinearOrdinaryCharacters(): readonly string[] {
   ) {
     throw new Error('Ordinary GU mixed coefficients and nontrivial PGU norm-one descent');
   }
+  const cubicGroup = rootdatum('su', 3);
+  const cubic = specialUnitaryCharacterExpression(
+    cubicGroup,
+    {
+      factors: ['alpha', 'beta', 'gamma'].map((character) => ({
+        degree: 1,
+        partition: [1],
+        character,
+      })),
+      descent: 'psu',
+    },
+    determinantOneJordanClass(
+      cubicGroup,
+      {
+        kind: 'special-unitary',
+        primary: [{ degree: 1, partition: [3], element: ux }],
+      },
+      1,
+    ),
+  ).orderedConstituent({
+    order: 3,
+    index: 1,
+    determinantPermutation: [1, 2, 0],
+    originPower: 0,
+  });
+  const cubicValue = cubic.specialize({
+    fieldSize: 5,
+    character: [0, 2, 4],
+    eigenvalues: { ux: 0 },
+  });
+  if (
+    !cubic.components[1].coefficient.equals(new RationalLaurentPolynomial(q.mul(2), 3)) ||
+    !cubicValue.value.equals(3) ||
+    cubicValue.projectiveLabel.power !== 1
+  ) {
+    throw new Error('Ordered PSU3 cubic trace, symbolic coefficient and determinant phase');
+  }
+  const pairGroup = rootdatum('su', 2);
+  const pair = specialUnitaryCharacterExpression(
+    pairGroup,
+    {
+      factors: [{ degree: 2, partition: [1], character: 'eta' }],
+    },
+    determinantOneJordanClass(pairGroup, {
+      kind: 'special-unitary',
+      primary: [{ degree: 1, partition: [2], element: ux }],
+    }),
+  ).orderedConstituent({
+    order: 2,
+    index: 0,
+    determinantPermutation: [1, 0],
+    originPower: 0,
+  });
+  if (
+    !pair
+      .specialize({ fieldSize: 3, character: [1], eigenvalues: { ux: 0 } })
+      .value.equals(CyclotomicNumber.rootOfUnity(3).pow(2).add(1)) ||
+    pair.components[1].regularScalar?.quadraticGauss !== true
+  ) {
+    throw new Error('Ordered SU2 dual Gelfand-Graev phase and exact Gauss factor');
+  }
   const SU = rootdatum('su', 4);
   for (const power of [0, 1]) {
     const selected = determinantOneJordanClass(
@@ -184,7 +245,7 @@ export function checkLinearOrdinaryCharacters(): readonly string[] {
     }
   }
   return [
-    'Ordinary GU mixed formula, norm-one PGU character and PSU rational labels',
+    'Ordinary GU, norm-one PGU and ordered SU/PSU constituents',
     'Ordered PSL compressed trace, companion origin and exact Gauss phase',
     'GL ordinary mixed coefficient and character monomials',
     'PSL ordinary descent and determinant fibre labels',

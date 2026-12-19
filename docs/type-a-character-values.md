@@ -235,10 +235,14 @@ $$
  v(-1)^{d_i-1}\frac{H_{d_i}}{q+1}
 $$
 
-to the actual residue k*i. This follows by putting d=1 in the
+to the actual residue kᵢ. This follows by putting d=1 in the
 signed norm above. Equivalently the geometric dual phase is
-$(-1)^{d_i-1}k_i/H*{d_i}$, so the twist translates every phase by
-v/(q+1). This explains both the even-degree sign in
+
+$$
+ (-1)^{d_i-1}k_i/H_{d_i},
+$$
+
+so the twist translates every phase by v/(q+1). This explains both the even-degree sign in
 `determinantTwist` and the common scalar-stabilizer calculation.
 The cyclic restriction argument in the next sections applies to
 GU/SU with q+1 in place of q−1. A trivial decorated stabilizer proves
@@ -247,13 +251,74 @@ zero modulo gcd(n,q+1), and preserves the original relative class
 labels. Central scalar multiplication uses the same actual unipotent
 part, as proved below.
 
-A nontrivial stabilizer remains guarded. For example, a degree-two
-GU₂(3) coordinate of residue 1 modulo 8 has restriction index two.
-Its GU value supplies a sum of two SU characters. The current SU API
-raises an explicit error for an individual value on either rational
-label. The split SL intertwiner implementation is separate from this
-unitary baseline. See the [ordered SU and PSU trace derivation](unitary-clifford-traces.md)
-for the mathematical reduction, rational origins and independent checks.
+For a nontrivial stabilizer, select a row with `orderedConstituent`.
+Give the norm-one determinant self-twist order, its permutation of
+the expanded inverse-Frobenius slots, the row index and the Hermitian
+cut mark of the chosen class origin. The unselected `specialize` method
+continues to require irreducible restriction.
+
+The [ordered SU and PSU trace derivation](unitary-clifford-traces.md)
+fixes the regular-datum row convention and the cut origin. The result
+uses smaller ordinary GU expressions, polynomial coefficients, a
+possible quadratic Gauss sum and a congruence-dependent value of
+the determinant character at −1. Each component exposes its smaller
+GU expression and signed dual-coordinate transport. `regularScalar`
+retains the unevaluated finite-field factors. The PSU central condition
+is checked separately at specialization.
+
+Here is the cubic regular family before choosing q. The primary's
+determinant constraint is x³=1. The selected class has relative
+determinant mark 1 and row index 1. The zero cut-origin exponent
+declares the canonical Hermitian reference, as defined in the trace
+guide. To evaluate a supplied matrix convention, replace it by that
+matrix origin's cut mark.
+
+```ts
+import {
+  determinantOneJordanClass,
+  q,
+  RationalLaurentPolynomial,
+  rootdatum,
+  specialUnitaryCharacterExpression,
+  symbolicConstant,
+  symbolicElement,
+} from 'tschevie';
+
+const G = rootdatum('su', 3);
+const x = symbolicElement('x', { fieldDegree: 2, norm: symbolicConstant(1) });
+const selected = determinantOneJordanClass(
+  G,
+  { kind: 'special-unitary', primary: [{ degree: 1, partition: [3], element: x }] },
+  1,
+);
+const formula = specialUnitaryCharacterExpression(
+  G,
+  {
+    factors: ['eta', 'xi', 'nu'].map((character) => ({
+      degree: 1,
+      partition: [1],
+      character,
+    })),
+    descent: 'psu',
+  },
+  selected,
+).orderedConstituent({
+  order: 3,
+  index: 1,
+  determinantPermutation: [1, 2, 0],
+  originPower: 0,
+});
+console.log(formula.components.map((c) => c.order).join(', '));
+console.log(formula.components[1].coefficient.equals(new RationalLaurentPolynomial(q.mul(2), 3)));
+const value = formula.specialize({ fieldSize: 5, character: [0, 2, 4], eigenvalues: { x: 0 } });
+console.log(String(value.value));
+```
+
+```text
+1, 3
+true
+3
+```
 
 ## Determinant fibres and the unipotent part
 
