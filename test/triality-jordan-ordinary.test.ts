@@ -243,6 +243,14 @@ it('checks actual regular characters and preserves field-dependent character ava
       .specialize({ fieldSize: 2, character: weight, eigenvalues: { z: new a.Rational(1, 7) } })
       .value.equals(-1),
   ).toBe(true);
+  const equivalent = weight.map(
+    (c, i) => BigInt(c) + f.characterRelations[0][i].evaluate(2).toBigInt(),
+  );
+  expect(
+    f
+      .specialize({ fieldSize: 2, character: equivalent, eigenvalues: { z: new a.Rational(1, 7) } })
+      .value.equals(-1),
+  ).toBe(true);
   const x = a.symbolicElement('x', { fieldDegree: 6 });
   const unitary = a.trialityJordanClass(G, {
     torus: a.subspets(G, [], w0.word),
@@ -286,7 +294,7 @@ function transformPoint(
 function markedPhases(
   f: a.TrialityRegularTorusCharacterExpression,
   weight: readonly number[],
-  scale = 1,
+  scale: number = 1,
 ): readonly string[] {
   return f.terms
     .map((term) =>
@@ -390,4 +398,35 @@ it('preserves the actual simply connected central isogeny on the nonregular clas
       })
       .value.equals(-1),
   ).toBe(true);
+});
+
+it('separates an existing unitary A2 class from the empty regular-character domain at q=2', () => {
+  const w0 = enumerateWeylGroup(G.W).elements.find((w) => w.word.length === G.W.N);
+  if (w0 === undefined) throw new Error('Missing longest D4 element');
+  const x = a.symbolicElement('x', { fieldDegree: 6 });
+  const cl = a.trialityJordanClass(G, {
+    torus: a.subspets(G, [], w0.word),
+    coordinates: [
+      x,
+      a.symbolicFrobenius(x, 2),
+      a.symbolicConstant(1),
+      elementPower(a.symbolicFrobenius(x), -1),
+    ],
+    centralizerRoots: [2, 10],
+    characteristic: 2,
+    label: '21',
+  });
+  const source = a.subspets(G, [], [...w0.word, ...a.twistings(G, [])[6].twistWord]);
+  const f = a.trialityRegularTorusCharacterExpression(G, { torus: source, name: 'theta' }, cl);
+  const eigenvalues = { x: new a.Rational(1, 3) };
+  const miss = a.trialityToralCharacterExpression(G, { family: 'phi12', name: 'theta' }, cl);
+  expect(miss.specialize({ fieldSize: 2, character: [1], eigenvalues }).value.equals(0)).toBe(true);
+  // These nine pairs exhaust the order-nine torus character group, by the integral index-four certificate.
+  for (let k = 0; k < 3; k++)
+    for (let l = 0; l < 3; l++) {
+      const character = dualMark[0].map((x, i) => k * x + l * dualMark[1][i]);
+      expect(() => f.specialize({ fieldSize: 2, character, eigenvalues })).toThrow(
+        /regular character/,
+      );
+    }
 });
