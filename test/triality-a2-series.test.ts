@@ -17,57 +17,17 @@ import {
   trialityA2RegularPhases,
 } from './fixtures/TrialityA2SeriesOracle.ts';
 
+import {
+  addCoefficient as add,
+  polynomialResidue,
+  twoParameterPowers as powers,
+} from './fixtures/TrialityA2OracleArithmetic.ts';
+
 const G = a.rootdatum('3D4');
 const N = a.q.pow(2).add(a.q).add(1);
 
-function add(left: a.RationalLaurentPolynomial, right: a.RationalLaurentPolynomial) {
-  return new a.RationalLaurentPolynomial(
-    left.numerator.mul(right.denominator).add(right.numerator.mul(left.denominator)),
-    left.denominator * right.denominator,
-  );
-}
-
 function residue(value: a.LaurentPolynomial) {
-  let result = value;
-  while (!result.isZero && result.degree >= 2) {
-    result = result.sub(N.mul(result.coefficient(result.degree)).shift(result.degree - 2));
-  }
-  return result;
-}
-
-// Independent formal exponent inspection; no series/Green helper supplies an expected value.
-function powers(
-  value: a.EigenvalueExpression,
-): readonly [a.LaurentPolynomial, a.LaurentPolynomial] {
-  const zero = a.LaurentPolynomial.of(0),
-    one = a.LaurentPolynomial.of(1);
-  switch (value.kind) {
-    case 'constant':
-      if (value.value !== 1) throw new Error('Unexpected negative chart constant');
-      return [zero, zero];
-    case 'eigenvalue':
-      if (value.name === 'a') return [one, zero];
-      if (value.name === 'b') return [zero, one];
-      throw new Error('Unexpected variable');
-    case 'power': {
-      const p = powers(value.value);
-      return [p[0].mul(value.exponent), p[1].mul(value.exponent)];
-    }
-    case 'frobenius': {
-      const p = powers(value.value);
-      return [p[0].shift(value.power), p[1].shift(value.power)];
-    }
-    case 'product':
-      return value.factors.reduce<readonly [a.LaurentPolynomial, a.LaurentPolynomial]>(
-        (s, x) => {
-          const p = powers(x);
-          return [s[0].add(p[0]), s[1].add(p[1])];
-        },
-        [zero, zero],
-      );
-    default:
-      throw new Error('Unexpected expression in the independent phase oracle');
-  }
+  return polynomialResidue(value, N);
 }
 
 function mixed(unitary: boolean, label: string, characteristic: number) {

@@ -8,14 +8,14 @@ import { reflectionWord } from '../../../../../rootdata/semisimple/geometric/Sem
 import { connectedOrderPolynomial } from '../../../../../rootdata/semisimple/rational/ReductiveOrder.js';
 import { trialityDomainInput, trialityFixedCentralNode } from '../TrialityInput.js';
 
-/** One of the three rational torus types of the split dual A2 centralizer. */
+/** One of the three rational torus types of the dual A2 centralizer. */
 export interface TrialityA2ReturnTorus {
   readonly torus: RootDatumSubcoset;
   readonly cycleType: readonly number[];
   readonly rawDegree: LaurentPolynomial;
 }
 
-/** Original-lattice marking of the common Phi3 character and its split A2 dual centralizer. */
+/** Original-lattice marking of the common cyclic character and its rational A2 dual centralizer. */
 export interface TrialityA2SeriesDomain {
   readonly form: 'split' | 'unitary';
   readonly centralizer: RootDatumSubcoset;
@@ -31,12 +31,17 @@ const caches = {
   unitary: new WeakMap<RootDatumCoset, TrialityA2SeriesDomain>(),
 };
 
-/** Certify the full dual root pattern for every nonzero residue, without choosing q.
- * For t=alpha F-alpha F^2, lambda=-t+q*tF^2 satisfies lambda(qF-I)=Phi3*t.
- * Every nonzero coroot pairing is ±2, ±2q or ±2(q+1), a unit modulo Phi3(q).
- * The three zero positive pairings therefore give exactly the split A2 subsystem. */
+/** Certify the full A2 dual root pattern for every nonzero residue, without choosing q.
+ * The split action F and the unitary action -F retain their entire original lattices.
+ * For sign e=+1/-1, lambda=-t+e*q*tF^2 satisfies lambda(q*eF-I)=Phi_(3/6)*t;
+ * the nonzero pairings ±2, ±2q, ±2(q+e) are units modulo the respective modulus. */
 function a2Domain(input: RootDatumCoset, form: 'split' | 'unitary'): TrialityA2SeriesDomain {
+  trialityDomainInput(input);
   const domains = caches[form];
+  const prior = domains.get(input);
+  if (prior !== undefined) {
+    return prior;
+  }
   let sign = 1;
   const twist: number[] = [];
   if (form === 'unitary') {
@@ -47,15 +52,7 @@ function a2Domain(input: RootDatumCoset, form: 'split' | 'unitary'): TrialityA2S
     }
     twist.push(...longest.word);
   }
-  trialityDomainInput(input);
-  const prior = domains.get(input);
-  if (prior !== undefined) {
-    return prior;
-  }
-  const fixed = trialityFixedCentralNode(
-    input,
-    'The split A2 series needs the fixed triality node',
-  );
+  const fixed = trialityFixedCentralNode(input, 'The A2 series needs the fixed triality node');
   const outer = [0, 1, 2, 3].find((i) => i !== fixed);
   if (outer === undefined) {
     throw new RangeError('Missing triality arm');
@@ -75,7 +72,7 @@ function a2Domain(input: RootDatumCoset, form: 'split' | 'unitary'): TrialityA2S
     if (pairing.isZero) {
       roots.push(i);
     } else if (!units.some((x) => pairing.equals(x) || pairing.equals(x.neg()))) {
-      throw new RangeError('No all-q split A2 dual-root certificate in this lattice frame');
+      throw new RangeError('No all-q A2 dual-root certificate in this lattice frame');
     }
   }
   const C = subspets(input, roots, twist);
@@ -86,7 +83,7 @@ function a2Domain(input: RootDatumCoset, form: 'split' | 'unitary'): TrialityA2S
     C.W.components[0].type !== 'A' ||
     C.phi.slice(0, 2).some((x, i) => x !== (form === 'split' ? i : 1 - i))
   ) {
-    throw new RangeError('The dual centralizer must have split type A2');
+    throw new RangeError('The dual centralizer must have the prescribed A2 diagram action');
   }
   const [r, s] = C.simpleRootIndices.map((i) => reflectionWord(input.W, i));
   const words = [[], r, [...r, ...s]];

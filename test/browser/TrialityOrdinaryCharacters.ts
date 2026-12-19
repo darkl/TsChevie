@@ -8,6 +8,9 @@ import {
   unipotentClasses,
   trialitySplitA1CharacterExpression,
   trialitySplitA2CharacterExpression,
+  trialityUnitaryA2CharacterExpression,
+  Coxeter,
+  longestperm,
   q,
   rootdatum,
   symbolicElement,
@@ -270,6 +273,47 @@ export function checkTrialityOrdinaryCharacters(): readonly string[] {
       'Packed split-A2 triality ordinary row, common Phi3 pairing or mixed coefficient failed',
     );
   }
+  const weyl = new Coxeter(adjoint.W.cartan);
+  const negativeTorus = subspets(adjoint, [], weyl.permtoword(longestperm(weyl)));
+  const unitaryParameter = symbolicElement('unitary', {
+    fieldDegree: 6,
+    norm: symbolicConstant(1),
+    normToDegree: 3,
+  });
+  const unitaryClass = trialityJordanClass(adjoint, {
+    torus: negativeTorus,
+    coordinates: [
+      unitaryParameter,
+      symbolicFrobenius(unitaryParameter, 2),
+      symbolicConstant(1),
+      symbolicFrobenius(unitaryParameter, 4),
+    ],
+    centralizerRoots: [2, 10],
+    characteristic: 0,
+    label: '21',
+  });
+  const unitaryRow = trialityUnitaryA2CharacterExpression(
+    adjoint,
+    { name: 'theta', unipotent: [2, 1] },
+    unitaryClass,
+  );
+  const unitaryExpected = seventh
+    .add(seventh.pow(-1))
+    .mul(4)
+    .add(seventh.pow(5).add(seventh.pow(-5)).mul(3));
+  if (
+    unitaryRow.publishedCharacter[0] !== 9 ||
+    unitaryRow.publishedCharacter[1] !== 1 ||
+    unitaryRow.characterCoordinates[0].degree !== 6 ||
+    !unitaryRow.characterCoordinates[0].modulus.equals(q.pow(2).sub(q).add(1)) ||
+    !unitaryRow
+      .specialize({ fieldSize: 3, character: [1], eigenvalues: { unitary: new Rational(1, 7) } })
+      .value.equals(unitaryExpected)
+  ) {
+    throw new Error(
+      'Packed unitary A2 ordered row, full Frobenius pairing or mixed Fourier normalization failed',
+    );
+  }
   return [
     'triality ordinary toral characters, original lattice and marked theta pairing',
     'triality marked Jordan class, nonzero ordinary mixed value and proven empty intersection',
@@ -278,5 +322,6 @@ export function checkTrialityOrdinaryCharacters(): readonly string[] {
     'triality native unipotent labels and exact ordered s2 polynomials',
     'triality regular semisimple transports, nonzero value and validated torus miss',
     'triality ordered split-A2 ordinary row, Phi3 character and symbolic mixed coefficients',
+    'triality ordered unitary-A2 ordinary row, Phi6 pairing and normalized mixed coefficients',
   ];
 }

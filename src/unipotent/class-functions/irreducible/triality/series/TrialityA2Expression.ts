@@ -50,7 +50,7 @@ export class TrialityA2CharacterExpression<
   readonly degree: LaurentPolynomial;
   /** Common cyclic character, in the caller's original integral X basis. */
   readonly characterWeight: readonly number[];
-  /** The dual point is lambda(q)/N(q) modulo X; its zero coroots define the split A2 factor. */
+  /** The dual point is lambda(q)/N(q) modulo X; its zero coroots define the prescribed A2 factor. */
   readonly dualPointNumerator: readonly LaurentPolynomial[];
   readonly dualCentralizerRoots: readonly number[];
   readonly characterCoordinates: readonly TrialityA2CharacterCoordinate<Degree>[];
@@ -74,7 +74,7 @@ export class TrialityA2CharacterExpression<
     const row = rows.find((r) => JSON.stringify(r.parts) === JSON.stringify(character.unipotent));
     if (row === undefined || !trialityCharacterIdentifier(character.name)) {
       throw new RangeError(
-        'Select a split A2 partition [3], [2,1] or [1,1,1] and a formal character name',
+        'Select an A2 partition [3], [2,1] or [1,1,1] and a formal character name',
       );
     }
     let normalization = 1n;
@@ -185,7 +185,7 @@ export class TrialityA2CharacterExpression<
     return this.#data.conditions;
   }
 
-  /** Specialize after checking the class and k!=0 modulo Phi3(q); identify row labels k and -k.
+  /** Specialize after checking the class and k!=0 modulo the cyclic character modulus; identify row labels k and -k.
    * @throws RangeError for an unavailable class, a zero residue or an incorrectly shaped character. */
   specialize(options: DeligneLusztigExpressionSpecialization): SpecializedTrialitySplitA2Character {
     const { q: fieldSize, values } = validatedEigenvalues(
@@ -194,11 +194,13 @@ export class TrialityA2CharacterExpression<
       options,
     );
     if (options.character?.length !== 1) {
-      throw new RangeError('The A2 series needs one Phi3 character exponent');
+      throw new RangeError('The A2 series needs one cyclic character exponent');
     }
     const k = integer(options.character[0]);
     if (k % this.characterCoordinates[0].modulus.evaluate(fieldSize).toBigInt() === 0n) {
-      throw new RangeError('The A2 series requires a nonzero residue modulo Phi3(q)');
+      throw new RangeError(
+        'The A2 series requires a nonzero residue modulo the cyclic character modulus',
+      );
     }
     const evaluated = specializeExpressionTerms(
       fieldSize,

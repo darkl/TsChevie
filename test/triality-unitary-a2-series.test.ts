@@ -20,57 +20,17 @@ import {
   trialityUnitaryA2RegularPhases,
 } from './fixtures/TrialityUnitaryA2SeriesOracle.ts';
 
+import {
+  addCoefficient as add,
+  polynomialResidue,
+  twoParameterPowers as powers,
+} from './fixtures/TrialityA2OracleArithmetic.ts';
+
 const G = a.rootdatum('3D4');
 const N = a.q.pow(2).sub(a.q).add(1);
 
-function add(left: a.RationalLaurentPolynomial, right: a.RationalLaurentPolynomial) {
-  return new a.RationalLaurentPolynomial(
-    left.numerator.mul(right.denominator).add(right.numerator.mul(left.denominator)),
-    left.denominator * right.denominator,
-  );
-}
-
 function residue(value: a.LaurentPolynomial) {
-  let result = value;
-  while (!result.isZero && result.degree >= 2) {
-    result = result.sub(N.mul(result.coefficient(result.degree)).shift(result.degree - 2));
-  }
-  return result;
-}
-
-// Independent formal exponent inspection; no series/Green helper supplies an expected value.
-function powers(
-  value: a.EigenvalueExpression,
-): readonly [a.LaurentPolynomial, a.LaurentPolynomial] {
-  const zero = a.LaurentPolynomial.of(0),
-    one = a.LaurentPolynomial.of(1);
-  switch (value.kind) {
-    case 'constant':
-      if (value.value !== 1) throw new Error('Unexpected negative chart constant');
-      return [zero, zero];
-    case 'eigenvalue':
-      if (value.name === 'a') return [one, zero];
-      if (value.name === 'b') return [zero, one];
-      throw new Error('Unexpected variable');
-    case 'power': {
-      const p = powers(value.value);
-      return [p[0].mul(value.exponent), p[1].mul(value.exponent)];
-    }
-    case 'frobenius': {
-      const p = powers(value.value);
-      return [p[0].shift(value.power), p[1].shift(value.power)];
-    }
-    case 'product':
-      return value.factors.reduce<readonly [a.LaurentPolynomial, a.LaurentPolynomial]>(
-        (s, x) => {
-          const p = powers(x);
-          return [s[0].add(p[0]), s[1].add(p[1])];
-        },
-        [zero, zero],
-      );
-    default:
-      throw new Error('Unexpected expression in the independent phase oracle');
-  }
+  return polynomialResidue(value, N);
 }
 
 function mixed(unitary: boolean, label: string, characteristic: number) {
@@ -169,6 +129,58 @@ it('retains the five rational involution labels and their independent ordered or
           .specialize({ fieldSize: 3, character: [1], eigenvalues: {} })
           .value.equals(new a.LaurentPolynomial(trialityUnitaryA2Involution[i][j]).evaluate(3)),
       ).toBe(true);
+    }
+  }
+});
+
+it('transports the ordered mixed phases through both lattices and both triality orientations', () => {
+  for (const name of ['3D4', '3D4sc'] as const) {
+    const base = a.rootdatum(name);
+    for (const reversed of [false, true]) {
+      const input = new a.RootDatumCoset(base.W, matrixPower(base.F, reversed ? 2 : 1));
+      const z = a.symbolicElement('a', { fieldDegree: 6 });
+      const point = [
+        z,
+        a.symbolicFrobenius(z, 2),
+        a.symbolicConstant(1),
+        elementPower(a.symbolicFrobenius(z), -1),
+      ];
+      if (reversed) [point[1], point[3]] = [point[3], point[1]];
+      // Twice the inverse gives integral X coordinates; the published generator is a=z^2.
+      const chart = inverse(fractions(input.W.simpleroots)).map((r) =>
+        r.map((x) => x.mul(2).toNumber()),
+      );
+      const coordinates = chart.map((r) =>
+        elementProduct(r.map((n, i) => elementPower(point[i], n))),
+      );
+      const longest = enumerateWeylGroup(input.W).elements.find((w) => w.word.length === input.W.N);
+      if (longest === undefined) throw new Error('Missing longest element');
+      const cl = a.trialityJordanClass(input, {
+        torus: a.subspets(input, [], longest.word),
+        coordinates,
+        centralizerRoots: [2, 10],
+        characteristic: 0,
+        label: '21',
+      });
+      const f = a.trialityUnitaryA2CharacterExpression(
+        input,
+        { name: 'theta', unipotent: [2, 1] },
+        cl,
+      );
+      const expected = [
+        a.LaurentPolynomial.of(2),
+        a.LaurentPolynomial.of(-2),
+        a.q.mul(4).sub(2),
+        a.q.mul(-4).add(2),
+      ];
+      for (const [i, p] of expected.entries()) {
+        const actual = f.terms
+          .filter((t) => residue(powers(t.theta.argument[0])[0]).equals(residue(p)))
+          .reduce((s, t) => add(s, t.coefficient), new a.RationalLaurentPolynomial(0));
+        expect(actual.equals(i < 2 ? a.q.add(1) : a.q)).toBe(true);
+      }
+      expect(f.coset).toBe(input);
+      expect(f.combination.every((c) => c.torus.parent === input)).toBe(true);
     }
   }
 });
