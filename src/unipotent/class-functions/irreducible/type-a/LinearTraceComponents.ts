@@ -9,7 +9,8 @@ import type { SpecialLinearCharacterExpression } from './LinearCharacterDescent.
 import { GeneralLinearCharacterExpression } from './GeneralLinearCharacter.js';
 import { compressLinearCharacter } from './LinearTraceDomain.js';
 
-function ramanujan(d: number, power: number): number {
+/** Sum the generating order-d phases with an integral determinant and Fourier exponent. */
+export function determinantFourierWeight(d: number, power: number): number {
   // Sum exp(2*pi*i*k*power/d) over units k, by inclusion-exclusion on gcd(k,d).
   let total = 0;
   for (let divisor = 1; divisor <= d; divisor++) {
@@ -110,7 +111,10 @@ export function linearTraceComponents(
       (sum, p) => sum + (p.degree - 1) * p.partition.reduce((s, k) => s + k, 0),
       0,
     );
-    const r = ramanujan(d, source.parameter.labelPower + selection.originPower - selection.index);
+    const r = determinantFourierWeight(
+      d,
+      source.parameter.labelPower + selection.originPower - selection.index,
+    );
     const coefficient = new RationalLaurentPolynomial(
       q.pow(((d - 1) * codimension) / 2).mul((-1) ** ((d - 1) * b) * r),
       h,

@@ -633,3 +633,12 @@ export type {
   SpecializedProjectiveUnitaryCharacter,
   SpecializedSpecialUnitaryCharacter,
 } from './class-functions/irreducible/type-a/UnitaryCharacterDescent.js';
+
+export { OrderedSpecialUnitaryCharacterExpression } from './class-functions/irreducible/type-a/OrderedUnitaryCharacter.js';
+export type {
+  OrderedUnitaryConstituent,
+  UnitaryRegularScalar,
+  OrderedUnitaryComponent,
+  OrderedUnitaryTerm,
+  SpecializedOrderedUnitaryCharacter,
+} from './class-functions/irreducible/type-a/OrderedUnitaryTypes.js';

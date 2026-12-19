@@ -21,7 +21,7 @@ export interface OrderedLinearConstituent {
   readonly additiveCharacterSquareClass?: 1 | -1;
 }
 
-/** Compressed dual coordinate d*q^j*beta+(d-1)/2 in Q/Z, attached to a smaller GL row. */
+/** Compressed geometric dual phase d*(step*q)^j*beta+(d-1)/2 in Q/Z, for GL or GU. */
 export interface CompressedLinearCoordinate {
   readonly sourceCoordinate: number;
   readonly frobeniusPower: number;

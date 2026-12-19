@@ -26,6 +26,8 @@ import type {
 } from './LinearCharacterTypes.js';
 import { linearCharacterResidues } from './LinearCharacterDomain.js';
 import { specializeLinearCharacter } from './GeneralLinearCharacter.js';
+import { OrderedSpecialUnitaryCharacterExpression } from './OrderedUnitaryCharacter.js';
+import type { OrderedUnitaryConstituent } from './OrderedUnitaryTypes.js';
 import { UnitaryCharacterExpression } from './UnitaryCharacter.js';
 
 /** Exact full PGU value with its decorated norm-one scalar-orbit identity. */
@@ -129,7 +131,7 @@ export interface SpecializedSpecialUnitaryCharacter
   extends SpecializedLinearCharacter,
     SpecializedDeterminantJordanClass {}
 
-/** Individual SU characters whose supplied GU restriction is irreducible. */
+/** Individual SU values with direct evaluation of extendible rows and ordered split selection. */
 export class SpecialUnitaryCharacterExpression {
   readonly kind: 'su' | 'psu';
   readonly group: RootDatum;
@@ -220,6 +222,16 @@ export class SpecialUnitaryCharacterExpression {
       character,
       -1,
     ).stabilizer.rationalOrder;
+  }
+
+  /** Select one constituent using the norm-one determinant action and the Hermitian cut of the class origin.
+   * The row index uses the regular-datum convention in the unitary trace guide.
+   * @throws RangeError for an invalid self-twist certificate, origin, index or term budget. */
+  orderedConstituent(
+    selection: OrderedUnitaryConstituent,
+    maximumTerms?: number,
+  ): OrderedSpecialUnitaryCharacterExpression {
+    return new OrderedSpecialUnitaryCharacterExpression(this, selection, maximumTerms);
   }
 
   /** Evaluate one irreducible restriction and retain its rational SU and PSU labels.

@@ -153,15 +153,16 @@ export function compressLinearCharacter(
   };
 }
 
-/** Verify the prescribed translation and the exact self-twist order, including exceptional fields. */
+/** Verify the prescribed translation and exact stabilizer for q or inverse-q Frobenius. */
 export function validateLinearPermutation(
   character: GeneralLinearJordanCharacter,
   selection: OrderedLinearConstituent,
   q: bigint,
   residues: readonly bigint[],
   actualOrder: number,
+  step: 1 | -1 = 1,
 ): void {
-  if (actualOrder !== selection.order || (q - 1n) % BigInt(selection.order) !== 0n) {
+  if (actualOrder !== selection.order || (q - BigInt(step)) % BigInt(selection.order) !== 0n) {
     throw new RangeError(
       'The selected determinant self-twist order differs from the full rational stabilizer',
     );
@@ -171,9 +172,10 @@ export function validateLinearPermutation(
   const phases = domain.map((s) =>
     moduloOne(
       new Rational(
-        residues[s.coordinate],
-        q ** BigInt(character.factors[s.coordinate].degree) - 1n,
-      ).mul(q ** BigInt(s.power)),
+        residues[s.coordinate] * BigInt(step ** (character.factors[s.coordinate].degree - 1)),
+        q ** BigInt(character.factors[s.coordinate].degree) -
+          BigInt(step ** character.factors[s.coordinate].degree),
+      ).mul((BigInt(step) * q) ** BigInt(s.power)),
     ),
   );
   const shift = new Rational(1, selection.order);
@@ -191,13 +193,22 @@ export function compressedLinearResidues(
   degrees: readonly number[],
   q: bigint,
   residues: readonly bigint[],
+  step: 1 | -1 = 1,
 ): bigint[] {
   return coordinates.map((c, i) => {
     const beta = new Rational(
-      residues[c.sourceCoordinate],
-      q ** BigInt(character.factors[c.sourceCoordinate].degree) - 1n,
+      residues[c.sourceCoordinate] *
+        BigInt(step ** (character.factors[c.sourceCoordinate].degree - 1)),
+      q ** BigInt(character.factors[c.sourceCoordinate].degree) -
+        BigInt(step ** character.factors[c.sourceCoordinate].degree),
     );
-    const value = moduloOne(beta.mul(BigInt(c.power) * q ** BigInt(c.frobeniusPower)).add(c.shift));
-    return value.mul(q ** BigInt(degrees[i]) - 1n).toBigInt();
+    const value = moduloOne(
+      beta.mul(BigInt(c.power) * (BigInt(step) * q) ** BigInt(c.frobeniusPower)).add(c.shift),
+    );
+    return value
+      .mul(
+        (q ** BigInt(degrees[i]) - BigInt(step ** degrees[i])) * BigInt(step ** (degrees[i] - 1)),
+      )
+      .toBigInt();
   });
 }

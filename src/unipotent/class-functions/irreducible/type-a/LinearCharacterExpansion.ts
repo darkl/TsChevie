@@ -119,22 +119,16 @@ function determinantArgument(
   ]);
 }
 
-/** Recover actual GL and GU irreducibles from signed torus induction and cached primary Green factors. */
-export function linearCharacterTerms(
-  character: GeneralLinearJordanCharacter,
-  primary: readonly LinearJordanPrimary[],
-  orbits: readonly (readonly SymbolicElement[])[],
-  budget: number,
-  step: 1 | -1 = 1,
-): readonly LinearCharacterTerm[] {
-  const blocks = typeAMatchingBlocks(primary, step, orbits);
-  const pieces = expansions(character, budget, step);
-  const rank = primary.reduce((n, p) => n + p.degree * p.partition.reduce((a, b) => a + b, 0), 0);
-  const localRank = character.factors.reduce(
-    (n, f) => n + f.partition.reduce((a, b) => a + b, 0),
+/** Sign converting the permutation-character Weyl average to an actual GL or GU row. */
+export function linearWeylSign(character: GeneralLinearJordanCharacter, step: 1 | -1 = 1): number {
+  const rank = character.factors.reduce(
+    (n, f) => n + f.degree * f.partition.reduce((a, b) => a + b, 0),
     0,
   );
-  let exponent = rank - localRank;
+  let exponent = character.factors.reduce(
+    (n, f) => n + (f.degree - 1) * f.partition.reduce((a, b) => a + b, 0),
+    0,
+  );
   if (step === -1) {
     exponent =
       Math.floor(rank / 2) +
@@ -145,7 +139,20 @@ export function linearCharacterTerms(
         return sum + f.partition.reduce((a, k) => a + (k * (k - 1)) / 2, 0);
       }, 0);
   }
-  const sign = (-1) ** exponent;
+  return (-1) ** exponent;
+}
+
+/** Recover actual GL and GU irreducibles from signed torus induction and cached primary Green factors. */
+export function linearCharacterTerms(
+  character: GeneralLinearJordanCharacter,
+  primary: readonly LinearJordanPrimary[],
+  orbits: readonly (readonly SymbolicElement[])[],
+  budget: number,
+  step: 1 | -1 = 1,
+): readonly LinearCharacterTerm[] {
+  const blocks = typeAMatchingBlocks(primary, step, orbits);
+  const pieces = expansions(character, budget, step);
+  const sign = linearWeylSign(character, step);
   const sums = new Map<string, LinearCharacterTerm>();
   let count = 0;
   for (const piece of pieces) {
