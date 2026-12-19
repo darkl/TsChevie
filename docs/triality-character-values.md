@@ -18,6 +18,7 @@ Choose a row route, then a class in that route's domain:
 | ------------------------------------------------------------------------ | -------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------- |
 | [Phi12 `[14,0]`](#from-a-supplied-class-to-an-ordinary-formula)          | `trialityToralCharacterExpression`                 | Native, regular, marked, or a cyclic `phi12` point | Nonzero k modulo Phi12(q), identified under ±1 and ±q³                 |
 | [Cyclic cubic toral `[8,0]`](#the-cyclic-cubic-toral-family)             | `trialityCubicToralCharacterExpression`            | Native, regular, marked                            | k modulo (q³−1)(q+1), with the typed regularity exclusions; k~±k, ±q³k |
+| [Split toral `[6,0]`](#the-split-toral-family)                           | `trialitySplitToralCharacterExpression`            | Native, regular, marked                            | (k,l) modulo (q³−1,q−1), with trivial rational-normalizer stabilizer   |
 | [Nonsplit cubic toral `[11,0]`](#the-nonsplit-cubic-toral-family)        | `trialityNonsplitCubicToralCharacterExpression`    | Native, regular, marked                            | k modulo (q³+1)(q−1), with the typed regularity exclusions; k~±k, ±q³k |
 | Regular toral series                                                     | `trialityRegularTorusCharacterExpression`          | Native, regular, marked                            | Original-X torus character with trivial rational Weyl stabilizer       |
 | [Eight unipotent rows](#involution-and-mixed-classes-at-odd-q)           | `trialityInvolutionUnipotentValue`                 | Five odd-q involution classes only                 | Native unipotent row name or global index                              |
@@ -41,7 +42,8 @@ Likewise, the eight unipotent rows above are supported on that involution
 stratum; their presence does not supply values on every class.
 
 The named toral facades pin `[8,0]`, `[11,0]` and `[14,0]` and take one
-cyclic character exponent. The general `trialityRegularTorusCharacterExpression`
+cyclic character exponent. The split `[6,0]` facade takes two exponents.
+The general `trialityRegularTorusCharacterExpression`
 instead takes an owned torus and four original-X weights, modulo its
 `characterRelations`. Those weights are not four independent cyclic residues.
 The general route does not assign the remaining source-family names or choose
@@ -66,6 +68,7 @@ is empty at q=2; this is distinct from the zero value of an available row.
 
 | Route                                                                                                                                                   | Checked convention                                                                                                           | Matching boundary                                                                                                               |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| [Split toral `[6,0]`](#the-split-toral-family)                                                                                                          | Two original-X source weights, ordered periods, full twelve-element normalizer and joint character phases                    | An external matrix generator pair still needs a transport to the declared source mark                                           |
 | [Cubic toral `[8,0]`](#the-cyclic-cubic-toral-family) and [`[11,0]`](#the-nonsplit-cubic-toral-family)                                                  | Primitive original-X weight, full source Frobenius, rational normalizer, residue exclusions and ordered generic coefficients | An external matrix generator still needs an explicit transport to the declared cyclic mark                                      |
 | [Cubic-center A1 `[5,*]`](#the-two-cubic-center-a1-rows) and [`[10,*]`](#the-two-nonsplit-cubic-center-a1-rows)                                         | Ordered trivial/Steinberg labels of the fixed SL2(q) factor, cubic character periods and supplied class charts               | These source labels do not assign arbitrary external character or matrix-class numbers                                          |
 | [Native A1³ comparison](#native-a1-cubed-class-transport)                                                                                               | Original embedded centralizer, paired root maps, full Frobenius and ordinary rational unipotent labels                       | The comparison transfers ordinary class/Green inputs; native generalized Springer and ICC metadata retain their existing guards |
@@ -2062,6 +2065,139 @@ kinds, foreign owners and uncertified centralizers throw. Equal-valued
 characteristic-two `62(11)` and `62(2)` labels remain distinct; these rows
 do not pin their individual external representatives.
 
+## The split toral family
+
+`trialitySplitToralCharacterExpression` supplies named ordinary row `[6,0]`
+at every characteristic, on the shared supplied-class domain. It uses the
+untwisted maximal torus of order $(q^3-1)(q-1)$ and positive
+Deligne–Lusztig sign. Write $M=q^3-1$, $L=q-1$ and $P=q^2+q+1$.
+For a chosen generator g of F\_(q³)×, the source character is
+
+$$
+ \theta(g^A,(g^P)^B)=\exp\bigl(2\pi i(Ak/M+Bl/L)\bigr).
+$$
+
+The ordered parameters are k modulo M and l modulo L. The marked root
+coordinates of a source regular class `[6,0]` are
+$(a,a^{q^2},b/N(a),a^q)$, where a lies in F\_(q³)×, b lies in F_q×,
+and $N(a)=a^{1+q+q^2}$. Thus the original-X weights are the first
+outer simple root and the sum of the four simple roots. In the standard
+CHEVIE root basis they are `(1,0,0,0)` and `(1,1,1,1)`; the API
+retains their actual coordinates in the caller's lattice. This pins the
+source k/l pairing, without assigning an unmarked external matrix generator.
+
+### Character domain and normalizer
+
+An arm, its two inverse-Frobenius translates, and the sum of all four
+simple roots form a unimodular root basis: subtract the three arm rows
+from the sum to obtain the central simple root. Frobenius cycles the
+first three rows and fixes the fourth. Their relation module is therefore
+Z/M ⊕ Z/L. The existing trivial fixed-center/H1 certificate identifies
+this finite module for both triality isogenies; the computation keeps
+the original X lattice and its full relation matrix `qF_T−I`.
+
+The rational normalizer has order twelve. Its actions include
+
+$$
+ (a,b)\longmapsto(a,N(a)/b),\qquad (a,b)\longmapsto(b/a,b),
+$$
+
+which act on row character parameters by
+$(k,l)\mapsto(k+Pl,-l)$ and $(k,l)\mapsto(-k,k+l)$ respectively.
+The constructor derives every action from the integral Weyl matrices.
+`normalizerParameters` gives the twelve polynomial matrices, in the
+same order as the original-X `normalizerActions`. Each of the eleven
+`characterConditions` requires `(k,l)A` to differ from `(k,l)` modulo
+the ordered moduli M,L. These conditions are joint; checking k and l
+individually for nonzero residues does not suffice. `specialize` checks
+the complete original-lattice stabilizer before evaluating a value.
+
+The positive-degree irreducible is $R_T(\theta)$ whenever that stabilizer
+is trivial, by Deligne–Lusztig orthogonality. Its degree is
+$(q+1)^2P(q^2-q+1)^2(q^4-q^2+1)$. At q=2 the second modulus is one,
+and the first reflection above fixes every character: the named family
+has no available row. This is separate from a valid row's torus miss or
+theta cancellation.
+
+### Supplied classes and exact checks
+
+The route accepts native ambient unipotent labels, owned regular torus
+points and the existing certified marked Jordan classes, including the
+odd-q coupled involution stratum and native simply connected A1³
+comparison. It computes Green contributions and individual transports
+through the shared evaluator; it stores no ordinary character table.
+
+The independent [row `[6,0]` fixtures](../test/fixtures/TrialitySplitToralOracle.ts)
+are transcribed from the three pinned
+[GenericCharacterTables.jl sources](#exact-sources-and-ordered-labels),
+using [Deriziotis–Michler Theorem 4.3 / Table 4.4](https://doi.org/10.1090/S0002-9947-1987-0896007-9).
+They check the twelve regular monomials with their two distinct
+denominators, every ambient unipotent coefficient and all five ordered
+involution columns. In particular, the involution values are
+
+$$
+ c_j\,[\theta(-1,-1)+\theta(-1,1)+\theta(1,-1)],
+ \quad c_j=((q+1)(q^3+1),q^3+1,q+1,1,1).
+$$
+
+The split A1³ `[3,0/1]` coefficients are $q^3+1$ and 1 on six points;
+the split A2 `[4,0..2]` coefficients are $(q+1)P$, $2q+1$ and 1
+on $(z,1)$ and $(z^{-1},1)$. Cubic-center A1 `[5,0/1]` has coefficients
+q+1 and 1 on $(a,1)$, $(a,N(a))$, $(a^{q+q^2},N(a))$ and their
+inverses. The norm in that second theta slot is essential.
+
+The nonsplit-center A1³, unitary A2 and nonsplit cubic-center A1 strata
+have proved empty intersections, as do regular tori not rationally
+conjugate to this one. Class validity and the character domain are still
+checked on those zero formulas. Unknown native labels and uncertified
+centralizers throw rather than being converted to zero. The equal-valued
+characteristic-two `62` labels remain distinct; no new external matrix
+ordering is asserted. This route evaluates supplied rows and classes,
+without enumerating them.
+
+For example, construct a q-free mixed class and inspect the typed terms,
+then optionally specialize the two character parameters:
+
+```ts
+import {
+  Rational,
+  rootdatum,
+  subspets,
+  symbolicConstant,
+  symbolicElement,
+  trialityJordanClass,
+  trialitySplitToralCharacterExpression,
+} from 'tschevie';
+
+const G = rootdatum('3D4');
+const z = symbolicElement('z', { fieldDegree: 1 });
+const cl = trialityJordanClass(G, {
+  torus: subspets(G, []),
+  coordinates: [symbolicConstant(1), symbolicConstant(1), z, symbolicConstant(1)],
+  centralizerRoots: [0, 1, 3],
+  characteristic: 2,
+  label: '2,2,2',
+});
+const f = trialitySplitToralCharacterExpression(G, { name: 'theta' }, cl);
+console.log(f.terms.length);
+console.log(f.terms[0].theta.argument.length);
+console.log(
+  f
+    .specialize({
+      fieldSize: 4,
+      character: [3, 1],
+      eigenvalues: { z: new Rational(1, 3) },
+    })
+    .value.toString(),
+);
+```
+
+```text
+6
+2
+-3
+```
+
 ## The cyclic cubic toral family
 
 `trialityCubicToralCharacterExpression` constructs the regular toral ordinary
@@ -2392,9 +2528,9 @@ remain different, as listed in the [route map](#supported-rows-and-supplied-clas
   have not been enabled there.
 - The general regular-torus facade uses original-X weights with a
   trivial rational Weyl stabilizer on the shared native, regular and
-  certified marked class domain. Named cyclic facades pin `[8,0]`,
-  `[11,0]` and `[14,0]`. Source parameter presentations and generator matches for the
-  other regular toral families `[6,0]`, `[12,0]`, `[13,0]` and
+  certified marked class domain. Named facades pin the two-parameter `[6,0]`
+  and cyclic `[8,0]`, `[11,0]` and `[14,0]` families. Source parameter presentations and generator matches for the
+  other regular toral families `[12,0]`, `[13,0]` and
   `[15,0]` remain separate from the general lattice computation.
 - The supplied-Jordan route for the eight ambient unipotent rows is
   localized to the involution stratum. Existing unipotent-only tables

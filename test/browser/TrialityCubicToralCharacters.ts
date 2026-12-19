@@ -11,6 +11,7 @@ import {
   symbolicFrobenius,
   trialityCubicToralCharacterExpression,
   trialityNonsplitCubicToralCharacterExpression,
+  trialitySplitToralCharacterExpression,
   trialityJordanClass,
 } from 'tschevie';
 import type { SymbolicElement } from 'tschevie';
@@ -95,6 +96,61 @@ export function checkTrialityCubicToralCharacters(): readonly string[] {
     'triality [8,0] exact mixed theta arguments, primitive cubic torus and separate label exclusions',
     'triality [8,0] four regular transports and full lattice character validation',
     ...checkNonsplitCubicToralCharacters(),
+    ...checkSplitToralCharacters(),
+  ];
+}
+
+/** The two source parameters remain separate on a nonzero mixed class in the installed package. */
+function checkSplitToralCharacters(): readonly string[] {
+  const G = rootdatum('3D4');
+  const z = symbolicElement('splitToralZ', { fieldDegree: 1 });
+  const cl = trialityJordanClass(G, {
+    torus: subspets(G, []),
+    coordinates: [symbolicConstant(1), symbolicConstant(1), z, symbolicConstant(1)],
+    centralizerRoots: [0, 1, 3],
+    characteristic: 2,
+    label: '2,2,2',
+  });
+  const f = trialitySplitToralCharacterExpression(G, { name: 'theta' }, cl);
+  if (
+    f.publishedCharacter[0] !== 6 ||
+    f.publishedCharacter[1] !== 0 ||
+    f.parameter !== cl ||
+    f.conditions !== cl.conditions ||
+    f.normalizerActions.length !== 12 ||
+    f.characterConditions.length !== 11 ||
+    f.characterCoordinates.length !== 2 ||
+    !f.characterCoordinates[0].modulus.equals(q.pow(3).sub(1)) ||
+    !f.characterCoordinates[1].modulus.equals(q.sub(1)) ||
+    f.terms.length !== 6 ||
+    !f.terms.every((t) => t.coefficient.equals(1) && t.theta.argument.length === 2) ||
+    !f
+      .specialize({
+        fieldSize: 4,
+        character: [3, 1],
+        eigenvalues: { splitToralZ: new Rational(1, 3) },
+      })
+      .value.equals(-3)
+  ) {
+    throw new Error(
+      'Packed triality [6,0] joint pairing, mixed Green value or character metadata failed',
+    );
+  }
+  let rejected = false;
+  try {
+    f.specialize({
+      fieldSize: 4,
+      character: [1, 0],
+      eigenvalues: { splitToralZ: new Rational(1, 3) },
+    });
+  } catch (error: unknown) {
+    rejected = error instanceof RangeError && /regular/.test(error.message);
+  }
+  if (!rejected) {
+    throw new Error('Packed triality [6,0] accepted a rational-normalizer stabilizer');
+  }
+  return [
+    'triality [6,0] two source character parameters, twelve rational actions and nonzero mixed theta value',
   ];
 }
 

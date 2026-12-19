@@ -1456,6 +1456,13 @@ reuse the general toral engine on native, regular and certified marked inputs.
 The `[11,0]` row domain is empty at q=2; that exclusion is separate from a
 supported zero value or cancellation among matching theta terms.
 
+The named [split toral `[6,0]` route](triality-character-values.md#the-split-toral-family)
+retains two ordered source character residues modulo q³−1 and q−1.
+Its twelve rational-normalizer actions give joint stabilizer exclusions;
+the second theta argument keeps norm transport. Exact source fixtures
+cover all three regimes on the same supplied-class domain. This family
+also has no admissible row at q=2, independently of class validity.
+
 The ordinary half-spin statement has an explicit regression in
 `test/orthogonal-variant-values.test.ts` using the kernel-preserving
 involution on `rootdatum('halfspin', 8)` and the nonsplit SO source

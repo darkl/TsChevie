@@ -243,7 +243,7 @@ it('separates a valid unitary-A2 torus miss, excluded characters and unsupported
     }),
   ).toThrow();
   expect(() =>
-    a.trialitySplitToralCharacterExpression(a.rootdatum('D4'), theta, {
+    a.trialitySplitToralCharacterExpression(new a.RootDatumCoset(G.W, matrixPower(G.F, 3)), theta, {
       kind: 'unipotent',
       characteristic: 0,
       label: '71',
@@ -271,4 +271,17 @@ it('uses the full finite lattice to reject stabilizers, respects both periods, a
     expect(() => even.specialize({ fieldSize: 2, character: [k, 0], eigenvalues: {} })).toThrow(
       /regular/,
     );
+});
+
+it('specializes a nonzero mixed joint character with a nontrivial base-field parameter', () => {
+  const f = a.trialitySplitToralCharacterExpression(G, theta, primaryClass(3, '2,2,2', 2));
+  expect(f.terms).toHaveLength(6);
+  expect(f.terms.every((t) => t.coefficient.equals(1) && t.theta.argument.length === 2)).toBe(true);
+  // Source [3,1]: at q=4, k=3 is trivial on F4*, and l=1 gives three copies
+  // of each primitive cubic root, hence -3. Both character coordinates are used.
+  expect(
+    f
+      .specialize({ fieldSize: 4, character: [3, 1], eigenvalues: { z: new a.Rational(1, 3) } })
+      .value.equals(-3),
+  ).toBe(true);
 });

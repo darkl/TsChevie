@@ -407,6 +407,8 @@ degrees. Family-specific primitive weights, root certificates, character
 exclusions and Fourier transforms remain in their respective domains.
 `toral/TrialityToralDomain.ts` owns the Phi12 cyclic certificate, while
 `toral/TrialityCubicToral.ts` certifies the `[8,0]` and `[11,0]` pairings.
+`toral/TrialitySplitToral.ts` certifies the two `[6,0]` source coordinates
+and converts the same normalizer to their joint parameter action.
 Their stable public facades share term compression through
 `toral/TrialityRegularTorus.ts`, which retains the full stabilizer check.
 `classes` shares native unipotent-label lookup, regular-point conditions and
