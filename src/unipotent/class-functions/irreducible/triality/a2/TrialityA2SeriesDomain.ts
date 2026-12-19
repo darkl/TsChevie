@@ -1,4 +1,3 @@
-import { enumerateWeylGroup } from '../../../../../coxeter/WeylEnumeration.js';
 import { characteristicPolynomial } from '../../../../../algebra/CharacteristicPolynomial.js';
 import { LaurentPolynomial, q } from '../../../../../algebra/LaurentPolynomial.js';
 import { matrixPower, multiply } from '../../../../../algebra/Matrix.js';
@@ -6,7 +5,11 @@ import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
 import { subspets, type RootDatumSubcoset } from '../../../../../rootdata/RootDatumSubcoset.js';
 import { reflectionWord } from '../../../../../rootdata/semisimple/geometric/SemisimpleWeyl.js';
 import { connectedOrderPolynomial } from '../../../../../rootdata/semisimple/rational/ReductiveOrder.js';
-import { trialityDomainInput, trialityFixedCentralNode } from '../TrialityInput.js';
+import {
+  trialityDomainInput,
+  trialityFixedCentralNode,
+  trialityNegativeTwist,
+} from '../TrialityInput.js';
 
 /** One of the three rational torus types of the dual A2 centralizer. */
 export interface TrialityA2ReturnTorus {
@@ -46,11 +49,7 @@ function a2Domain(input: RootDatumCoset, form: 'split' | 'unitary'): TrialityA2S
   const twist: number[] = [];
   if (form === 'unitary') {
     sign = -1;
-    const longest = enumerateWeylGroup(input.W).elements.find((w) => w.word.length === input.W.N);
-    if (longest === undefined) {
-      throw new RangeError('Missing minus-identity D4 element');
-    }
-    twist.push(...longest.word);
+    twist.push(...trialityNegativeTwist(input));
   }
   const fixed = trialityFixedCentralNode(input, 'The A2 series needs the fixed triality node');
   const outer = [0, 1, 2, 3].find((i) => i !== fixed);

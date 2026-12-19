@@ -51,7 +51,8 @@ Check [family coverage](docs/coverage.md#implemented-and-verified) by operation,
 isogeny, twist and characteristic. For ordinary irreducible values on a supplied
 Jordan class, see the [type-A](docs/type-a-character-values.md),
 [symplectic](docs/unipotent-mixed-values.md) and [orthogonal](docs/orthogonal-character-values.md#coverage-of-supplied-labels-and-classes)
-guides. The [triality guide](docs/triality-character-values.md) describes its supported ordinary series and marked rational classes.
+guides. The [triality route map](docs/triality-character-values.md#supported-rows-and-supplied-classes)
+connects each ordinary series to its accepted class inputs and marked pairing.
 These evaluators take a supplied character row and rational class.
 For splitting SL/SU restrictions, also supply the self-twist action, constituent
 index and class-origin mark. The [Type A input guide](docs/type-a-character-values.md#what-to-supply)

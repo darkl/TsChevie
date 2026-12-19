@@ -1,59 +1,52 @@
 # Triality ordinary character values
 
-`trialityToralCharacterExpression` starts the ordinary-character API for
-Steinberg's triality group. Its cyclic family is the regular toral series
-`[14,0]` in [Deriziotis–Michler, Theorem 4.3 and Table 4.4](https://doi.org/10.1090/S0002-9947-1987-0896007-9).
-It uses a cyclic torus of order $M=q^4-q^2+1$ and works at every prime
-power q, in either triality orientation. Both `3D4` and `3D4sc` retain
-their original root datum and full Frobenius.
-`trialityJordanClass` supplies marked nonregular semisimple and mixed classes;
-`trialityRegularTorusCharacterExpression` evaluates regular toral irreducibles
-on this shared class domain with the full character-lattice presentation.
-The [positive-rank series](#a-positive-rank-ordinary-series) adds the two
-ordered rows with dual derived centralizer SL2(q³).
-The [dual involution series](#the-four-dual-involution-rows) adds four ordered
-odd-q rows, keeping the rank-one return fields q and q³ distinct.
-The [split A2 series](#the-three-split-a2-rows) adds three ordered rows at every
-prime power, using one common Phi3 character and the type-A Weyl transform.
-The [unitary A2 series](#the-three-unitary-a2-rows) uses the same class workflow
-with its Phi6 pairing and explicitly normalized Frobenius extensions.
-The [nonsplit-center A1 series](#the-two-nonsplit-center-a1-rows) adds two ordered
-rows with a norm-one center character and the same SL2(q³) derived factor.
+The triality APIs construct ordinary-character formulas from a supplied row and
+rational class, with q and theta formal. Both `3D4` and `3D4sc` retain the
+caller's integral lattices and full Frobenius in either triality orientation.
+The row labels below follow
+[Deriziotis–Michler, Theorem 4.3 and Table 4.4](https://doi.org/10.1090/S0002-9947-1987-0896007-9).
 
 ## Supported rows and supplied classes
 
-Choose the row route and the class input separately. All routes retain the
-original root datum and Frobenius. Class availability and character-parameter
-conditions are checked independently, including when the result is zero.
+Choose a row route, then a class in that route's domain:
 
-| Ordinary row route                                                           | Accepted supplied classes                                                                                                                  | Character domain                                                                |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| Phi12 `[14,0]`, `trialityToralCharacterExpression`                           | Native unipotent labels, Phi12 points, certified regular semisimple points, marked type-A Jordan classes and involution classes            | Nonzero exponent modulo Phi12(q), identified under ±1 and ±q³                   |
-| Regular toral rows, `trialityRegularTorusCharacterExpression`                | Marked type-A Jordan classes and involution classes                                                                                        | Full original-X torus character with trivial rational Weyl stabilizer           |
-| Eight unipotent rows, `trialityInvolutionUnipotentValue`                     | The five odd-q involution/mixed classes `[2,0..4]`                                                                                         | Native unipotent row name or global index                                       |
-| Split-center `[3,0]` and `[3,1]`, `trialitySplitA1CharacterExpression`       | Marked type-A Jordan classes and involution classes                                                                                        | One exponent k modulo q−1, with 2k nonzero; k and −k label the same row         |
-| Dual involution `[2,0..3]`, `trialityInvolutionCharacterExpression`          | Native odd-characteristic unipotent labels, owned regular torus points, marked type-A Jordan classes and involution classes                | Prescribed quadratic characters in the original torus lattices; no free residue |
-| Split A2 `[4,0..2]`, `trialitySplitA2CharacterExpression`                    | Native unipotent labels in either characteristic, owned regular torus points, marked type-A Jordan classes and odd-q involution classes    | One nonzero exponent k modulo q²+q+1; k and −k label the same row               |
-| Unitary A2 `[9,0..2]`, `trialityUnitaryA2CharacterExpression`                | Native unipotent labels in either characteristic, owned regular torus points, certified marked type-A classes and odd-q involution classes | One nonzero k modulo q²−q+1, identified under k → −k                            |
-| Nonsplit-center `[7,0]` and `[7,1]`, `trialityNonsplitA1CharacterExpression` | Native unipotent labels in either characteristic, owned regular torus points, certified marked type-A classes and odd-q involution classes | One exponent k modulo q+1, with 2k nonzero; k and −k label the same row         |
+- **Native**: a `unipotent` record with a native rational `label` and `characteristic`.
+- **Regular**: a `regular-semisimple` record with an owned root-free torus and original-X coordinates.
+- **Marked**: a certified `TrialityJordanClass` or one of the five odd-q `TrialityInvolutionClass` labels.
 
-Marked type-A classes use the proper, nonempty connected-center domain
-certified by `trialityJordanClass`. Green-based routes additionally require
-the existing symbolic ordinary-row lookup on that centralizer.
+| Ordinary rows                                                   | Public constructor                        | Supplied classes                                   | Character parameter                                              |
+| --------------------------------------------------------------- | ----------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------- |
+| [Phi12 `[14,0]`](#from-a-supplied-class-to-an-ordinary-formula) | `trialityToralCharacterExpression`        | Native, regular, marked, or a cyclic `phi12` point | Nonzero k modulo Phi12(q), identified under ±1 and ±q³           |
+| Regular toral series                                            | `trialityRegularTorusCharacterExpression` | Marked                                             | Original-X torus character with trivial rational Weyl stabilizer |
+| [Eight unipotent rows](#involution-and-mixed-classes-at-odd-q)  | `trialityInvolutionUnipotentValue`        | Five odd-q involution classes only                 | Native unipotent row name or global index                        |
+| [Split-center `[3,*]`](#a-positive-rank-ordinary-series)        | `trialitySplitA1CharacterExpression`      | Marked                                             | k modulo q−1, with 2k nonzero; k~−k                              |
+| [Nonsplit-center `[7,*]`](#the-two-nonsplit-center-a1-rows)     | `trialityNonsplitA1CharacterExpression`   | Native, regular, marked                            | k modulo q+1, with 2k nonzero; k~−k                              |
+| [Dual involution `[2,*]`](#the-four-dual-involution-rows)       | `trialityInvolutionCharacterExpression`   | Native, regular, marked; odd q                     | Prescribed quadratic lattice characters                          |
+| [Split A2 `[4,*]`](#the-three-split-a2-rows)                    | `trialitySplitA2CharacterExpression`      | Native, regular, marked                            | Nonzero k modulo q²+q+1; k~−k                                    |
+| [Unitary A2 `[9,*]`](#the-three-unitary-a2-rows)                | `trialityUnitaryA2CharacterExpression`    | Native, regular, marked                            | Nonzero k modulo q²−q+1; k~−k                                    |
 
-`[2,j]` on a `TrialityInvolutionClass` is a **class** label. The dual
-involution **character series** also written `[2,*]` is a different axis,
-selected by `trialityInvolutionCharacterExpression`. Likewise, the eight
-unipotent rows above are evaluated on that class stratum; this route does
-not evaluate them on every class.
+Native inputs include either characteristic unless the row requires odd q.
+Marked type-A inputs retain the proper nonempty connected-center and certified
+Green-return guards of `trialityJordanClass`. The [remaining scope](#remaining-triality-scope)
+separates missing row routes, class adapters and external label matches.
 
-The [source and label notes](#exact-sources-and-ordered-labels),
+The class label `[2,j]` and dual character series `[2,*]` are separate axes.
+Likewise, the eight unipotent rows above are supported on that involution
+stratum; their presence does not supply values on every class.
+
+Use `conditions` for class availability, `characterConditions` for the row's
+field/residue domain, `combination` for the normalized torus formula,
+`contributions` for individual transports and `terms` for the collected theta
+sum. A valid class can have a torus miss or character cancellation. Its
+availability and the character conditions are still checked before an exact
+specialization returns zero.
+
+The [source labels](#exact-sources-and-ordered-labels),
 [involution representative anchor](#ordered-signs-and-the-primary-representative-anchor),
-and [split-center marking](#independent-class-and-coefficient-checks) specify
-the conventions checked independently. They distinguish those pinned
-published labels from an automatic match to arbitrary external matrices or
-table row numbers. The [remaining scope](#remaining-triality-scope) lists the
-other ordinary routes and label correspondences separately.
+[split-center marking](#independent-class-and-coefficient-checks) and
+[nonsplit-center marking](#independent-arguments-and-supplied-class-scope)
+state the independently checked conventions. A different external matrix
+pinning or generator requires its own transport.
 
 ## From a supplied class to an ordinary formula
 
@@ -606,6 +599,7 @@ import {
   rootdatum,
   trialityInvolutionClasses,
   trialitySplitA1CharacterExpression,
+  trialityNonsplitA1CharacterExpression,
 } from 'tschevie';
 
 const G = rootdatum('3D4');
@@ -616,7 +610,16 @@ const steinberg = trialitySplitA1CharacterExpression(
   { name: 'theta', unipotent: 'steinberg' },
   cl,
 );
+const normOne = trialityNonsplitA1CharacterExpression(
+  G,
+  { name: 'theta', unipotent: 'trivial' },
+  cl,
+);
 console.log(trivial.publishedCharacter.join(','), steinberg.publishedCharacter.join(','));
+console.log(
+  normOne.publishedCharacter.join(','),
+  normOne.characterCoordinates[0].modulus.equals(q.add(1)),
+);
 console.log(trivial.characterCoordinates[0].modulus.equals(q.sub(1)));
 console.log(trivial.terms.length, steinberg.terms.length);
 console.log(trivial.terms.every((term) => term.coefficient.equals(1)));
@@ -628,13 +631,18 @@ console.log(
 
 ```text
 3,0 3,1
+7,0 true
 true
 2 1
 true
 true true
 ```
 
-The first formula here is `theta(1)+theta(-1)` and the second is `theta(-1)`.
+The `normOne` formula uses the same supplied class and a character modulo q+1.
+Its separate residue condition and negative torus coefficients are explained
+[in the nonsplit-center section](#the-two-nonsplit-center-a1-rows).
+
+The split-center trivial formula here is `theta(1)+theta(-1)` and the second is `theta(-1)`.
 They are constructed before q or the character exponent is selected. A valid
 character can cancel the first value to zero. The class remains available,
 independently of that cancellation.

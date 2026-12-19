@@ -25,6 +25,28 @@ export function polynomialResidue(
   return result;
 }
 
+/** Independent exponent arithmetic for a chart with one named eigenvalue. */
+export function singleParameterPower(value: EigenvalueExpression): LaurentPolynomial {
+  switch (value.kind) {
+    case 'constant':
+      if (value.value !== 1) throw new Error('Unexpected negative constant in the chart');
+      return LaurentPolynomial.of(0);
+    case 'eigenvalue':
+      return LaurentPolynomial.of(1);
+    case 'power':
+      return singleParameterPower(value.value).mul(value.exponent);
+    case 'frobenius':
+      return singleParameterPower(value.value).shift(value.power);
+    case 'product':
+      return value.factors.reduce(
+        (sum, factor) => sum.add(singleParameterPower(factor)),
+        LaurentPolynomial.of(0),
+      );
+    default:
+      throw new Error('Unexpected expression in the independent single-variable oracle');
+  }
+}
+
 // Independent formal exponent inspection; no series/Green helper supplies an expected value.
 export function twoParameterPowers(
   value: EigenvalueExpression,

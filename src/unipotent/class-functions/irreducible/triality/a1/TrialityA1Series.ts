@@ -25,7 +25,9 @@ export class TrialitySplitA1CharacterExpression<
   }
 }
 
-/** Evaluate either [3,*] ordinary row from its two exact Deligne–Lusztig summands, with q formal.
+/** Construct an ordered [3,*] row on an owned marked type-A or involution class, with q formal.
+ * The center character has modulus q-1; choose its residue only in specialize().
+ * The result keeps separate class conditions, character conditions, individual transports and collected terms.
  * @throws RangeError outside the certified supplied-class or split-center series domain. */
 export function trialitySplitA1CharacterExpression<Parameter extends TrialitySuppliedJordanClass>(
   input: RootDatumCoset,

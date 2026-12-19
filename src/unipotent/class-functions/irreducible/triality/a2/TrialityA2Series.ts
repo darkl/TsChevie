@@ -15,7 +15,8 @@ export class TrialitySplitA2CharacterExpression<
   }
 }
 
-/** Evaluate an ordered [4,*] row with its common Phi3 character and three type-A return tori.
+/** Construct an ordered [4,*] row with one formal Phi3 character and the selected dual A2 partition.
+ * Class availability and the nonzero character condition remain separate from collected theta terms.
  * @throws RangeError outside the certified triality class and dual split-A2 domains. */
 export function trialitySplitA2CharacterExpression<Parameter extends TrialityOrdinaryClass>(
   input: RootDatumCoset,

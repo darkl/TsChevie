@@ -1,18 +1,14 @@
-import { CyclotomicNumber } from '../../../../../algebra/CyclotomicNumber.js';
-import { LaurentPolynomial } from '../../../../../algebra/LaurentPolynomial.js';
+import type { LaurentPolynomial } from '../../../../../algebra/LaurentPolynomial.js';
 import { Rational, integer } from '../../../../../algebra/Rational.js';
-import { RationalLaurentPolynomial } from '../../../../../algebra/RationalLaurentPolynomial.js';
 import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
 import { validatedEigenvalues } from '../../../symbolic/ConstrainedSpecialization.js';
-import { specializeExpressionTerms } from '../../../symbolic/EigenvalueSpecialization.js';
-import { expressionKey, thetaExpression } from '../../../symbolic/SymbolicElementArithmetic.js';
-import { symbolicConstant } from '../../../symbolic/SymbolicElements.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../../symbolic/ExpressionTypes.js';
 import type { SymbolicClassCondition } from '../../../symbolic/SymbolicElementTypes.js';
-import { trialityWeightValue, trialityCharacterIdentifier } from '../TrialityInput.js';
+import { trialityCharacterIdentifier } from '../TrialityInput.js';
 import type { TrialityA1SeriesDomain } from './TrialityA1SeriesDomain.js';
+import { trialityCyclicSeriesTerms, trialitySeriesDegree } from '../series/TrialitySeriesTerms.js';
+import { trialityCyclicSeriesValue } from '../series/TrialitySeriesSpecialization.js';
 import { trialityClassInput } from '../classes/TrialityClassInput.js';
-import { trialityClassContributions } from '../classes/TrialityClassContributions.js';
 import type { TrialityClassData, TrialityOrdinaryClass } from '../classes/TrialityClassTypes.js';
 import type {
   SpecializedTrialitySplitA1Character,
@@ -80,42 +76,12 @@ export class TrialityA1CharacterExpression<
         }),
       ),
     );
-    const contributions: TrialitySplitA1Contribution[] = [];
-    const grouped = new Map<
-      string,
-      { numerator: LaurentPolynomial; theta: TrialitySplitA1CharacterTerm['theta'] }
-    >();
-    for (const c of combination) {
-      for (const transport of trialityClassContributions(c.torus, data)) {
-        const point = trialityWeightValue(domain.weight, transport.point);
-        const theta = thetaExpression([point.expression]);
-        const numerator = transport.coefficient.mul(c.coefficient.numerator);
-        contributions.push(
-          Object.freeze({
-            torus: c.torus,
-            transport,
-            coefficient: new RationalLaurentPolynomial(numerator, 2),
-            theta,
-          }),
-        );
-        const key = expressionKey(point.expression);
-        const prior = grouped.get(key);
-        let combined = numerator;
-        if (prior !== undefined) {
-          combined = prior.numerator.add(numerator);
-        }
-        grouped.set(key, { numerator: combined, theta });
-      }
-    }
+    const evaluated = trialityCyclicSeriesTerms(data, combination, domain.weight, 2n);
     this.coset = input;
     this.character = Object.freeze({ ...character });
     this.parameter = data.parameter;
     this.publishedCharacter = Object.freeze([family, row]);
-    let degree = LaurentPolynomial.of(0);
-    for (const [i, c] of combination.entries()) {
-      degree = degree.add(domain.degrees[i].mul(c.coefficient.numerator));
-    }
-    this.degree = degree.divExact(2);
+    this.degree = trialitySeriesDegree(domain.degrees, combination, 2n);
     this.characterWeight = domain.weight;
     this.dualLeviRoots = domain.dualLeviRoots;
     this.characterCoordinates = Object.freeze([
@@ -129,17 +95,8 @@ export class TrialityA1CharacterExpression<
       }),
     ]);
     this.combination = combination;
-    this.contributions = Object.freeze(contributions);
-    this.terms = Object.freeze(
-      [...grouped.values()]
-        .filter((g) => !g.numerator.isZero)
-        .map((g) =>
-          Object.freeze({
-            coefficient: new RationalLaurentPolynomial(g.numerator, 2),
-            theta: g.theta,
-          }),
-        ),
-    );
+    this.contributions = evaluated.contributions;
+    this.terms = evaluated.terms;
     this.#data = data;
     Object.freeze(this);
   }
@@ -164,25 +121,6 @@ export class TrialityA1CharacterExpression<
     if ((2n * k) % this.characterCoordinates[0].modulus.evaluate(fieldSize).toBigInt() === 0n) {
       throw new RangeError('This A1 series excludes self-inverse character residues');
     }
-    const numerators = this.terms.map((t) => ({
-      coefficient: t.coefficient.numerator,
-      theta: t.theta,
-    }));
-    const evaluated = specializeExpressionTerms(
-      fieldSize,
-      values,
-      symbolicConstant(1).expression,
-      1,
-      numerators,
-      [k],
-    );
-    let value = CyclotomicNumber.of(0);
-    const terms = evaluated.terms.map((term, i) => {
-      const coefficient = new Rational(term.coefficient, this.terms[i].coefficient.denominator);
-      const contribution = term.theta.mul(coefficient);
-      value = value.add(contribution);
-      return Object.freeze({ coefficient, theta: term.theta, contribution });
-    });
-    return Object.freeze({ fieldSize, value, terms: Object.freeze(terms) });
+    return trialityCyclicSeriesValue(fieldSize, values, this.terms, k);
   }
 }

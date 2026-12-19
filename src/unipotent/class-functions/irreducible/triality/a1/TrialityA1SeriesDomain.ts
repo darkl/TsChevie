@@ -1,4 +1,3 @@
-import { enumerateWeylGroup } from '../../../../../coxeter/WeylEnumeration.js';
 import { characteristicPolynomial } from '../../../../../algebra/CharacteristicPolynomial.js';
 import { fractions, inverse, multiply, transpose } from '../../../../../algebra/Matrix.js';
 import { q, type LaurentPolynomial } from '../../../../../algebra/LaurentPolynomial.js';
@@ -6,7 +5,11 @@ import { safeNumber } from '../../../../../algebra/Rational.js';
 import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
 import { subspets, type RootDatumSubcoset } from '../../../../../rootdata/RootDatumSubcoset.js';
 import { connectedOrderPolynomial } from '../../../../../rootdata/semisimple/rational/ReductiveOrder.js';
-import { trialityDomainInput, trialityFixedCentralNode } from '../TrialityInput.js';
+import {
+  trialityDomainInput,
+  trialityFixedCentralNode,
+  trialityNegativeTwist,
+} from '../TrialityInput.js';
 
 /** Integral center weight and its split/nonsplit rank-one return tori in the caller's frame. */
 export interface TrialityA1SeriesDomain {
@@ -55,11 +58,7 @@ function a1Domain(input: RootDatumCoset, form: 'split' | 'nonsplit'): TrialityA1
   const twist: number[] = [];
   if (form === 'nonsplit') {
     centerSign = -1;
-    const longest = enumerateWeylGroup(input.W).elements.find((w) => w.word.length === input.W.N);
-    if (longest === undefined) {
-      throw new RangeError('Missing minus-identity D4 element');
-    }
-    twist.push(...longest.word);
+    twist.push(...trialityNegativeTwist(input));
   }
   const levi = subspets(input, outer, twist);
   if (

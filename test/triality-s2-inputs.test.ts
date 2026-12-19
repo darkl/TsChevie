@@ -1,3 +1,7 @@
+import {
+  addCoefficient as add,
+  twoParameterPowers as powers,
+} from './fixtures/TrialityOracleArithmetic.ts';
 import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
 import { characteristicPolynomial } from '../src/algebra/CharacteristicPolynomial.js';
@@ -26,48 +30,6 @@ const rows = [
   { overQ: 'trivial', overQ3: 'steinberg' },
   { overQ: 'steinberg', overQ3: 'steinberg' },
 ] as const;
-
-function add(left: a.RationalLaurentPolynomial, right: a.RationalLaurentPolynomial) {
-  return new a.RationalLaurentPolynomial(
-    left.numerator.mul(right.denominator).add(right.numerator.mul(left.denominator)),
-    left.denominator * right.denominator,
-  );
-}
-
-// Independent two-variable exponent arithmetic for the published h6/h15 coroot charts.
-function powers(
-  value: a.EigenvalueExpression,
-): readonly [a.LaurentPolynomial, a.LaurentPolynomial] {
-  const zero = a.LaurentPolynomial.of(0),
-    one = a.LaurentPolynomial.of(1);
-  switch (value.kind) {
-    case 'constant':
-      if (value.value !== 1) throw new Error('Unexpected sign in the variable coroot chart');
-      return [zero, zero];
-    case 'eigenvalue':
-      if (value.name === 'a') return [one, zero];
-      if (value.name === 'b') return [zero, one];
-      throw new Error('Unexpected variable');
-    case 'power': {
-      const [x, y] = powers(value.value);
-      return [x.mul(value.exponent), y.mul(value.exponent)];
-    }
-    case 'frobenius': {
-      const [x, y] = powers(value.value);
-      return [x.shift(value.power), y.shift(value.power)];
-    }
-    case 'product':
-      return value.factors.reduce<readonly [a.LaurentPolynomial, a.LaurentPolynomial]>(
-        (sum, factor) => {
-          const [x, y] = powers(factor);
-          return [sum[0].add(x), sum[1].add(y)];
-        },
-        [zero, zero],
-      );
-    default:
-      throw new Error('Unexpected expression in the independent chart oracle');
-  }
-}
 
 function chart(
   input: a.RootDatumCoset,

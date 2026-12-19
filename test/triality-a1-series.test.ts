@@ -1,3 +1,8 @@
+import {
+  addCoefficient as add,
+  singleParameterPower as exponent,
+  polynomialResidue as residue,
+} from './fixtures/TrialityOracleArithmetic.ts';
 import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
 import { matrixPower } from '../src/algebra/Matrix.js';
@@ -14,42 +19,6 @@ import {
 
 const G = a.rootdatum('3D4');
 const rows = ['trivial', 'steinberg'] as const;
-
-function add(left: a.RationalLaurentPolynomial, right: a.RationalLaurentPolynomial) {
-  return new a.RationalLaurentPolynomial(
-    left.numerator.mul(right.denominator).add(right.numerator.mul(left.denominator)),
-    left.denominator * right.denominator,
-  );
-}
-
-// Independent formal exponents, with exact polynomial reduction for the A2 class relation.
-function exponent(value: a.EigenvalueExpression): a.LaurentPolynomial {
-  switch (value.kind) {
-    case 'constant':
-      if (value.value !== 1) throw new Error('Unexpected negative constant in the A2 oracle');
-      return a.LaurentPolynomial.of(0);
-    case 'eigenvalue':
-      return a.LaurentPolynomial.of(1);
-    case 'power':
-      return exponent(value.value).mul(value.exponent);
-    case 'frobenius':
-      return exponent(value.value).shift(value.power);
-    case 'product':
-      return value.factors.reduce((sum, x) => sum.add(exponent(x)), a.LaurentPolynomial.of(0));
-    default:
-      throw new Error('Unexpected formal argument node in the independent oracle');
-  }
-}
-
-function residue(value: a.LaurentPolynomial, modulus: a.LaurentPolynomial) {
-  let result = value;
-  while (!result.isZero && result.degree >= modulus.degree) {
-    result = result.sub(
-      modulus.mul(result.coefficient(result.degree)).shift(result.degree - modulus.degree),
-    );
-  }
-  return result;
-}
 
 it('constructs the two ordered nonregular dual rows and exact degree without choosing q or theta', () => {
   const cl = a.trialityInvolutionClasses(G)[1];

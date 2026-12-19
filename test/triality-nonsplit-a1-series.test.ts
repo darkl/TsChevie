@@ -7,7 +7,7 @@ import {
   addCoefficient as add,
   polynomialResidue,
   twoParameterPowers as powers,
-} from './fixtures/TrialityA2OracleArithmetic.ts';
+} from './fixtures/TrialityOracleArithmetic.ts';
 import { trialityA2OddLabels, trialityA2EvenLabels } from './fixtures/TrialityA2SeriesOracle.ts';
 import {
   nonsplitA1Unipotent,

@@ -21,7 +21,7 @@ import {
   addCoefficient as add,
   polynomialResidue,
   twoParameterPowers as powers,
-} from './fixtures/TrialityA2OracleArithmetic.ts';
+} from './fixtures/TrialityOracleArithmetic.ts';
 
 const G = a.rootdatum('3D4');
 const N = a.q.pow(2).add(a.q).add(1);

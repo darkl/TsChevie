@@ -1,3 +1,7 @@
+import {
+  addCoefficient as add,
+  singleParameterPower as exponent,
+} from './fixtures/TrialityOracleArithmetic.ts';
 import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
 import { matrixPower } from '../src/algebra/Matrix.js';
@@ -18,32 +22,6 @@ const rows = [
   { overQ: 'trivial', overQ3: 'steinberg' },
   { overQ: 'steinberg', overQ3: 'steinberg' },
 ] as const;
-
-function add(left: a.RationalLaurentPolynomial, right: a.RationalLaurentPolynomial) {
-  return new a.RationalLaurentPolynomial(
-    left.numerator.mul(right.denominator).add(right.numerator.mul(left.denominator)),
-    left.denominator * right.denominator,
-  );
-}
-
-// Independent exponent bookkeeping on the single-variable primary charts used below.
-function exponent(value: a.EigenvalueExpression): a.LaurentPolynomial {
-  switch (value.kind) {
-    case 'constant':
-      if (value.value !== 1) throw new Error('Unexpected negative constant in the type-A chart');
-      return a.LaurentPolynomial.of(0);
-    case 'eigenvalue':
-      return a.LaurentPolynomial.of(1);
-    case 'power':
-      return exponent(value.value).mul(value.exponent);
-    case 'frobenius':
-      return exponent(value.value).shift(value.power);
-    case 'product':
-      return value.factors.reduce((sum, x) => sum.add(exponent(x)), a.LaurentPolynomial.of(0));
-    default:
-      throw new Error('Unexpected formal argument node in the independent type-A oracle');
-  }
-}
 
 function twiceExponent(term: a.TrialityInvolutionCharacterTerm) {
   return term.theta.argument.reduce(

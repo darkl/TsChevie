@@ -17,7 +17,9 @@ export class TrialityUnitaryA2CharacterExpression<
   }
 }
 
-/** Evaluate an ordered [9,*] row with q formal and a nonzero character modulo Phi6(q).
+/** Construct an ordered [9,*] row with one formal Phi6 character and the selected dual unitary A2 partition.
+ * The type-A provider fixes the preferred-extension and singleton Fourier factors before term collection.
+ * Class availability and the nonzero character condition remain separate from the value.
  * @throws RangeError outside the certified supplied-class or unitary-A2 series domain. */
 export function trialityUnitaryA2CharacterExpression<Parameter extends TrialityOrdinaryClass>(
   input: RootDatumCoset,

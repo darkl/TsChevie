@@ -1,3 +1,4 @@
+import type { Word } from '../../../../coxeter/Coxeter.js';
 import type { Matrix } from '../../../../algebra/Matrix.js';
 import { enumerateWeylGroup } from '../../../../coxeter/WeylEnumeration.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
@@ -63,4 +64,14 @@ export function trialityWeightValue(
   point: readonly SymbolicElement[],
 ): SymbolicElement {
   return elementProduct(point.map((x, i) => elementPower(x, weight[i])));
+}
+
+/** Longest D4 word giving minus identity on the full caller lattice, including its central complement.
+ * @throws RangeError when the certified triality Weyl enumeration has no longest element. */
+export function trialityNegativeTwist(input: RootDatumCoset): Word {
+  const longest = enumerateWeylGroup(input.W).elements.find((w) => w.word.length === input.W.N);
+  if (longest === undefined) {
+    throw new RangeError('Missing minus-identity D4 element');
+  }
+  return longest.word;
 }

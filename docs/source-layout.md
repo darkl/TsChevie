@@ -403,11 +403,15 @@ evaluation. `TrialityToralDomain.ts` owns the Phi12 cyclic certificate. Marked
 connected torus/Green transports. Phi12 and the dual involution series reuse
 that adapter; the existing Jordan-transport module remains a stable facade.
 Class availability and ordinary-row field conditions stay separate.
-`involution`
-groups the coupled class, Green and Fourier operations, and `series` groups
-the split-center A1 and dual involution ordinary formulas with their lattice
-domains and public types. Both series reuse the same connected Green transports;
-the involution series retains its prescribed quadratic lattice weights.
+`involution` groups the coupled class, Green and Fourier operations. The
+sibling `a1`, `a2` and `s2` folders own their ordinary-row facades, lattice
+domains and public types: split/nonsplit-center A1, split/unitary A2 and the
+dual involution series, respectively. The small `series` group shares only
+weighted term collection, raw degree assembly, exact specialization and their
+typed records. Each family's Fourier/preferred-extension normalization and
+character restrictions remain in its own engine. The s2 route also retains
+its individual prescribed quadratic lattice weights. All routes use the same
+connected class/Green adapter, preserving rational labels and transports.
 The controller boundaries retain each route's class and character guards.
 
 The orthogonal capability requires a certified semisimple SO ambient vector

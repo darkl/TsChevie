@@ -17,7 +17,9 @@ export class TrialityNonsplitA1CharacterExpression<
   }
 }
 
-/** Evaluate either ordered [7,*] row using the common norm-one center character, with q formal.
+/** Construct an ordered [7,*] row using one formal norm-one center character of modulus q+1.
+ * Accepts native unipotence, owned regular points and certified marked classes; choose the residue in specialize().
+ * The result retains every connected transport before equal formal arguments are collected.
  * @throws RangeError outside the certified triality class and nonsplit-center domains. */
 export function trialityNonsplitA1CharacterExpression<Parameter extends TrialityOrdinaryClass>(
   input: RootDatumCoset,

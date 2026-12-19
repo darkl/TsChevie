@@ -700,7 +700,7 @@ export {
 export {
   TrialitySplitA1CharacterExpression,
   trialitySplitA1CharacterExpression,
-} from './class-functions/irreducible/triality/series/TrialityA1Series.js';
+} from './class-functions/irreducible/triality/a1/TrialityA1Series.js';
 export type {
   TrialitySplitA1Character,
   TrialitySplitA1CharacterCondition,
@@ -709,15 +709,15 @@ export type {
   TrialitySplitA1Combination,
   TrialitySplitA1Contribution,
   SpecializedTrialitySplitA1Character,
-} from './class-functions/irreducible/triality/series/TrialityA1SeriesTypes.js';
+} from './class-functions/irreducible/triality/a1/TrialityA1SeriesTypes.js';
 export {
   TrialityInvolutionCharacterExpression,
   trialityInvolutionCharacterExpression,
-} from './class-functions/irreducible/triality/series/TrialityS2Series.js';
+} from './class-functions/irreducible/triality/s2/TrialityS2Series.js';
 export {
   TrialitySplitA2CharacterExpression,
   trialitySplitA2CharacterExpression,
-} from './class-functions/irreducible/triality/series/TrialityA2Series.js';
+} from './class-functions/irreducible/triality/a2/TrialityA2Series.js';
 export type {
   TrialitySplitA2Character,
   TrialitySplitA2CharacterCondition,
@@ -726,19 +726,19 @@ export type {
   TrialitySplitA2Combination,
   TrialitySplitA2Contribution,
   SpecializedTrialitySplitA2Character,
-} from './class-functions/irreducible/triality/series/TrialityA2SeriesTypes.js';
+} from './class-functions/irreducible/triality/a2/TrialityA2SeriesTypes.js';
 export type {
   TrialityInvolutionCharacter,
   TrialityInvolutionCharacterTerm,
   TrialityInvolutionCombination,
   TrialityInvolutionCharacterContribution,
   SpecializedTrialityInvolutionCharacter,
-} from './class-functions/irreducible/triality/series/TrialityS2SeriesTypes.js';
+} from './class-functions/irreducible/triality/s2/TrialityS2SeriesTypes.js';
 
 export {
   TrialityUnitaryA2CharacterExpression,
   trialityUnitaryA2CharacterExpression,
-} from './class-functions/irreducible/triality/series/TrialityUnitaryA2Series.js';
+} from './class-functions/irreducible/triality/a2/TrialityUnitaryA2Series.js';
 export type {
   TrialityUnitaryA2Character,
   TrialityUnitaryA2CharacterCondition,
@@ -747,12 +747,12 @@ export type {
   TrialityUnitaryA2Combination,
   TrialityUnitaryA2Contribution,
   SpecializedTrialityUnitaryA2Character,
-} from './class-functions/irreducible/triality/series/TrialityUnitaryA2SeriesTypes.js';
+} from './class-functions/irreducible/triality/a2/TrialityUnitaryA2SeriesTypes.js';
 
 export {
   TrialityNonsplitA1CharacterExpression,
   trialityNonsplitA1CharacterExpression,
-} from './class-functions/irreducible/triality/series/TrialityNonsplitA1Series.js';
+} from './class-functions/irreducible/triality/a1/TrialityNonsplitA1Series.js';
 export type {
   TrialityNonsplitA1Character,
   TrialityNonsplitA1CharacterCondition,
@@ -761,4 +761,4 @@ export type {
   TrialityNonsplitA1Combination,
   TrialityNonsplitA1Contribution,
   SpecializedTrialityNonsplitA1Character,
-} from './class-functions/irreducible/triality/series/TrialityNonsplitA1SeriesTypes.js';
+} from './class-functions/irreducible/triality/a1/TrialityNonsplitA1SeriesTypes.js';

@@ -1,5 +1,5 @@
 import { CyclotomicNumber } from '../../../../../algebra/CyclotomicNumber.js';
-import { LaurentPolynomial } from '../../../../../algebra/LaurentPolynomial.js';
+import type { LaurentPolynomial } from '../../../../../algebra/LaurentPolynomial.js';
 import { Rational, safeNumber } from '../../../../../algebra/Rational.js';
 import { RationalLaurentPolynomial } from '../../../../../algebra/RationalLaurentPolynomial.js';
 import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
@@ -12,6 +12,8 @@ import type { SymbolicClassCondition } from '../../../symbolic/SymbolicElementTy
 import { trialityClassInput } from '../classes/TrialityClassInput.js';
 import { trialityClassContributions } from '../classes/TrialityClassContributions.js';
 import type { TrialityClassData, TrialityOrdinaryClass } from '../classes/TrialityClassTypes.js';
+import { trialitySeriesDegree } from '../series/TrialitySeriesTerms.js';
+import { trialitySeriesValue } from '../series/TrialitySeriesSpecialization.js';
 import { trialityS2SeriesDomain } from './TrialityS2SeriesDomain.js';
 import type {
   SpecializedTrialityInvolutionCharacter,
@@ -94,12 +96,11 @@ export class TrialityInvolutionCharacterExpression<
         }),
       ),
     );
-    const degree = domain.returns
-      .reduce(
-        (sum, entry, i) => sum.add(entry.rawDegree.mul(combination[i].coefficient.numerator)),
-        LaurentPolynomial.of(0),
-      )
-      .divExact(4);
+    const degree = trialitySeriesDegree(
+      domain.returns.map((entry) => entry.rawDegree),
+      combination,
+      4n,
+    );
     this.coset = input;
     this.character = Object.freeze({ ...character });
     this.parameter = data.parameter;
@@ -143,7 +144,6 @@ export class TrialityInvolutionCharacterExpression<
     if (options.character !== undefined && options.character.length !== 0) {
       throw new RangeError('The involution-series torus characters are prescribed, not selectable');
     }
-    let value = CyclotomicNumber.of(0);
     const terms = this.terms.map((term) => {
       const phase = moduloOne(
         term.theta.argument.reduce((sum, argument, i) => {
@@ -155,16 +155,15 @@ export class TrialityInvolutionCharacterExpression<
         safeNumber(phase.denominator),
         safeNumber(phase.numerator),
       );
-      const coefficient = term.coefficient.evaluate(fieldSize);
-      const contribution = theta.mul(coefficient);
-      value = value.add(contribution);
-      return Object.freeze({ coefficient, theta, contribution });
+      return { coefficient: term.coefficient.evaluate(fieldSize), theta };
     });
-    return Object.freeze({ fieldSize, value, terms: Object.freeze(terms) });
+    return trialitySeriesValue(fieldSize, terms);
   }
 }
 
-/** Evaluate one of the four [2,*] ordinary rows with q formal and both return fields explicit.
+/** Construct one of the four dual [2,*] ordinary rows, with q formal and both return fields explicit.
+ * overQ and overQ3 independently select trivial or Steinberg; the quadratic torus characters are prescribed.
+ * Supplied class labels [2,j] form a separate axis, and individual transports retain their lattice weights.
  * @throws RangeError outside the documented supplied-class, odd-q or paired-lattice domain. */
 export function trialityInvolutionCharacterExpression<Parameter extends TrialityOrdinaryClass>(
   input: RootDatumCoset,
