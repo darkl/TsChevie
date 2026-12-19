@@ -228,10 +228,10 @@ it('matches cubic-center mixed arguments with the norm in the base-field slot', 
 });
 
 it('separates a valid unitary-A2 torus miss, excluded characters and unsupported class input', () => {
-  const f = a.trialitySplitToralCharacterExpression(G, theta, primaryClass(9, '21'));
+  const f = a.trialitySplitToralCharacterExpression(G, theta, primaryClass(9, '21', 2));
   expect(f.terms).toEqual([]);
   expect(f.contributions).toEqual([]);
-  const options = { fieldSize: 4, character: [1, 1], eigenvalues: { z: new a.Rational(1, 13) } };
+  const options = { fieldSize: 4, character: [3, 1], eigenvalues: { z: new a.Rational(1, 13) } };
   expect(f.specialize(options).value.equals(0)).toBe(true);
   expect(() => f.specialize({ ...options, character: [1, 0] })).toThrow(/regular/);
   expect(() => f.specialize({ ...options, eigenvalues: { z: 0 } })).toThrow(/class|regularity/);
@@ -254,12 +254,12 @@ it('separates a valid unitary-A2 torus miss, excluded characters and unsupported
 it('uses the full finite lattice to reject stabilizers, respects both periods, and keeps the empty q=2 domain explicit', () => {
   const f = a.trialitySplitToralCharacterExpression(G, theta, {
     kind: 'unipotent',
-    characteristic: 0,
-    label: '71',
+    characteristic: 2,
+    label: '62(11)',
   });
-  const options = { fieldSize: 4, character: [1, 1], eigenvalues: {} };
+  const options = { fieldSize: 4, character: [3, 1], eigenvalues: {} };
   expect(f.specialize(options).value.equals(1)).toBe(true);
-  expect(f.specialize({ ...options, character: [64, 4] }).value.equals(1)).toBe(true);
+  expect(f.specialize({ ...options, character: [66, 4] }).value.equals(1)).toBe(true);
   expect(() => f.specialize({ ...options, character: [1, 0] })).toThrow(/regular/);
   expect(() => f.specialize({ ...options, character: [1] })).toThrow(/two/);
   const even = a.trialitySplitToralCharacterExpression(G, theta, {

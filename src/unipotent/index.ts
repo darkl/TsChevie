@@ -674,6 +674,16 @@ export type {
   TrialityCubicToralCharacterCoordinate,
   TrialityCubicToralCharacterCondition,
 } from './class-functions/irreducible/triality/toral/TrialityCubicToral.js';
+export {
+  TrialitySplitToralCharacterExpression,
+  trialitySplitToralCharacterExpression,
+} from './class-functions/irreducible/triality/toral/TrialitySplitToral.js';
+export type {
+  TrialitySplitToralCharacter,
+  TrialitySplitToralCharacterCoordinate,
+  TrialitySplitToralParameterAction,
+  TrialitySplitToralCharacterCondition,
+} from './class-functions/irreducible/triality/toral/TrialitySplitToral.js';
 
 export {
   TrialityJordanClass,
