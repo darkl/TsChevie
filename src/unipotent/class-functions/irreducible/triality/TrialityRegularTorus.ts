@@ -22,7 +22,11 @@ import type {
   DeligneLusztigExpressionSpecialization,
   DeligneLusztigExpressionTerm,
 } from '../../symbolic/ExpressionTypes.js';
-import type { SpecializedTrialityToralCharacter } from './TrialityToralTypes.js';
+import type {
+  SpecializedTrialityToralCharacter,
+  TrialitySuppliedJordanClass,
+} from './TrialityToralTypes.js';
+import { TrialityInvolutionClass } from './involution/TrialityInvolutionClass.js';
 import { TrialityJordanClass } from './TrialityJordanClass.js';
 import {
   trialityJordanContributions,
@@ -56,7 +60,7 @@ export class TrialityRegularTorusCharacterExpression {
   readonly coset: RootDatumCoset;
   readonly torus: RootDatumSubcoset;
   readonly character: TrialityRegularTorusCharacter;
-  readonly parameter: TrialityJordanClass;
+  readonly parameter: TrialitySuppliedJordanClass;
   readonly degree: LaurentPolynomial;
   /** Sign converting R_T(theta) to the positive-degree irreducible. */
   readonly sign: 1 | -1;
@@ -73,11 +77,14 @@ export class TrialityRegularTorusCharacterExpression {
   constructor(
     input: RootDatumCoset,
     character: TrialityRegularTorusCharacter,
-    parameter: TrialityJordanClass,
+    parameter: TrialitySuppliedJordanClass,
   ) {
     trialityDomainInput(input);
     ownedTrialityTorus(input, character.torus);
-    if (!(parameter instanceof TrialityJordanClass) || parameter.coset !== input) {
+    if (
+      !(parameter instanceof TrialityJordanClass || parameter instanceof TrialityInvolutionClass) ||
+      parameter.coset !== input
+    ) {
       throw new RangeError('Select a Jordan class of this exact triality owner');
     }
     if (typeof character.name !== 'string' || !/^[_\p{L}][_\p{L}\p{N}]*$/u.test(character.name)) {
@@ -169,7 +176,7 @@ export class TrialityRegularTorusCharacterExpression {
 export function trialityRegularTorusCharacterExpression(
   input: RootDatumCoset,
   character: TrialityRegularTorusCharacter,
-  parameter: TrialityJordanClass,
+  parameter: TrialitySuppliedJordanClass,
 ): TrialityRegularTorusCharacterExpression {
   return new TrialityRegularTorusCharacterExpression(input, character, parameter);
 }

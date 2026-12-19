@@ -1,3 +1,4 @@
+import type { TrialityInvolutionClass } from './involution/TrialityInvolutionClass.js';
 import type { TrialityJordanClass } from './TrialityJordanClass.js';
 import type { Matrix } from '../../../../algebra/Matrix.js';
 import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
@@ -19,6 +20,7 @@ export interface TrialityToralCharacter {
 /** Supplied class strata currently accepted by the triality toral family. */
 export type TrialityToralClass =
   | TrialityJordanClass
+  | TrialityInvolutionClass
   | {
       readonly kind: 'unipotent';
       /** 0 means any odd characteristic; a prime selects that characteristic exactly. */
@@ -57,3 +59,6 @@ export interface TrialityCyclicLattice {
   readonly basis: Matrix;
   readonly inverseBasis: Matrix;
 }
+
+/** Supplied mixed classes retain the exact embedded centralizer and their declared rational origin. */
+export type TrialitySuppliedJordanClass = TrialityJordanClass | TrialityInvolutionClass;

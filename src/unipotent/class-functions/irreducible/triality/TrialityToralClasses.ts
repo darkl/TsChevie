@@ -1,3 +1,4 @@
+import { TrialityInvolutionClass } from './involution/TrialityInvolutionClass.js';
 import { TrialityJordanClass } from './TrialityJordanClass.js';
 import { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import type { Matrix } from '../../../../algebra/Matrix.js';
@@ -103,7 +104,7 @@ export function trialityToralClassData(
   domain: TrialityToralDomain,
   parameter: TrialityToralClass,
 ): TrialityToralClassData {
-  if (parameter instanceof TrialityJordanClass) {
+  if (parameter instanceof TrialityJordanClass || parameter instanceof TrialityInvolutionClass) {
     if (parameter.coset !== input) {
       throw new RangeError('The Jordan class must retain its triality owner');
     }

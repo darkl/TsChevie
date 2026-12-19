@@ -37,11 +37,43 @@ export function trialityWeightValue(
   return elementProduct(point.map((x, i) => elementPower(x, weight[i])));
 }
 
+/** Retain exact qF-fixity, the full vanishing-root pattern and a characteristic branch. */
+export function trialityJordanConditions(
+  input: RootDatumCoset,
+  torus: RootDatumSubcoset,
+  point: readonly SymbolicElement[],
+  rootInclusion: readonly number[],
+  characteristic: number,
+): readonly SymbolicClassCondition[] {
+  const one = symbolicConstant(1).expression;
+  const conditions: SymbolicClassCondition[] = [];
+  if (characteristic === 0) {
+    conditions.push({ kind: 'characteristic-not', prime: 2 });
+  } else {
+    conditions.push({ kind: 'characteristic-is', prime: characteristic });
+  }
+  for (const [i, row] of torus.F.entries()) {
+    conditions.push({
+      kind: 'equal',
+      left: symbolicFrobenius(trialityWeightValue(row, point)).expression,
+      right: point[i].expression,
+    });
+  }
+  for (const [i, root] of input.W.roots.slice(0, input.W.N).entries()) {
+    let kind: 'equal' | 'not-equal' = 'not-equal';
+    if (rootInclusion.includes(i)) {
+      kind = 'equal';
+    }
+    conditions.push({ kind, left: trialityWeightValue(root, point).expression, right: one });
+  }
+  return Object.freeze(conditions.map((c) => Object.freeze(c)));
+}
+
 /** Triality has no fixed points or H1 on the simply connected D4 center.
  * Centralizer components inject into that center equivariantly; hence no rational
  * components act on connected unipotent labels. The same statement holds in p=2
  * since the central isogeny is then radicial on geometric points. */
-function certifyRationalComponents(input: RootDatumCoset): void {
+export function certifyRationalComponents(input: RootDatumCoset): void {
   const id = identity(4);
   const difference = id.map((_, i) => id[input.phi[i]].map((x, j) => x - id[i][j]));
   const smith = smithNormalForm([...input.W.cartan, ...difference]);
@@ -103,31 +135,13 @@ export class TrialityJordanClass {
     const index = matches[0];
     const [geometricIndex, componentIndex] = uc.rationalClasses[index];
     const point = Object.freeze(parameter.coordinates.map(immutableElement));
-    const one = symbolicConstant(1).expression;
-    const conditions: SymbolicClassCondition[] = [];
-    if (parameter.characteristic === 0) {
-      conditions.push({ kind: 'characteristic-not', prime: 2 });
-    } else {
-      conditions.push({ kind: 'characteristic-is', prime: parameter.characteristic });
-    }
-    for (const [i, row] of parameter.torus.F.entries()) {
-      conditions.push({
-        kind: 'equal',
-        left: symbolicFrobenius(trialityWeightValue(row, point)).expression,
-        right: point[i].expression,
-      });
-    }
-    for (const [i, root] of input.W.roots.slice(0, input.W.N).entries()) {
-      let kind: 'equal' | 'not-equal' = 'not-equal';
-      if (C.rootInclusion.includes(i)) {
-        kind = 'equal';
-      }
-      conditions.push({
-        kind,
-        left: trialityWeightValue(root, point).expression,
-        right: one,
-      });
-    }
+    const conditions = trialityJordanConditions(
+      input,
+      parameter.torus,
+      point,
+      C.rootInclusion,
+      parameter.characteristic,
+    );
     this.coset = input;
     this.torus = parameter.torus;
     this.coordinates = point;
@@ -135,7 +149,7 @@ export class TrialityJordanClass {
     this.unipotentClasses = uc;
     this.unipotentClass = Object.freeze({ label: parameter.label, geometricIndex, componentIndex });
     this.characteristic = parameter.characteristic;
-    this.conditions = Object.freeze(conditions.map((c) => Object.freeze(c)));
+    this.conditions = conditions;
     Object.freeze(this);
   }
 }
