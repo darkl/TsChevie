@@ -1,19 +1,19 @@
-import type { RootDatum } from '../../../../rootdata/RootDatum.js';
-import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
-import type { Matrix } from '../../../../algebra/Matrix.js';
-import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
+import type { RootDatum } from '../../../../../rootdata/RootDatum.js';
+import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
+import type { Matrix } from '../../../../../algebra/Matrix.js';
+import type { DeligneLusztigExpressionSpecialization } from '../../../symbolic/ExpressionTypes.js';
 import type {
   OrthogonalCharacterCondition,
   SpecializedOrthogonalCharacterExpression,
-} from '../orthogonal/OrthogonalCharacterTypes.js';
+} from '../../orthogonal/OrthogonalCharacterTypes.js';
 import { projectiveOrthogonalDomain } from './ProjectiveOrthogonalDomain.js';
 import {
   projectiveOrthogonalDescent,
   specializeOrthogonalQuotient,
-} from './ProjectiveOrthogonalExpression.js';
-import { GOInducedCharacterExpression } from './GOInducedExpression.js';
-import type { GOInducedClass } from './GOInducedTypes.js';
-import type { GSOCharacter } from './GSOTypes.js';
+} from './ProjectiveOrthogonalDescent.js';
+import { GOInducedCharacterExpression } from '../full/GOInducedExpression.js';
+import type { GOInducedClass } from '../full/GOInducedTypes.js';
+import type { GSOCharacter } from '../GSOTypes.js';
 
 /** Scalar-trivial Clifford-induced rows of full rational PGO in either Witt form at odd q. */
 export class ProjectiveOrthogonalInducedCharacterExpression {

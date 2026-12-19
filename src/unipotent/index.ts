@@ -561,20 +561,20 @@ export type {
 export {
   goNonsquareOuterCharacterExpression,
   GONonsquareOuterCharacterExpression,
-} from './class-functions/irreducible/gso/GOOuterCharacterExpression.js';
+} from './class-functions/irreducible/gso/full/GOOuterCharacterExpression.js';
 export {
   ProjectiveOrthogonalCharacterExpression,
   OrthogonalImageCharacterExpression,
   projectiveOrthogonalCharacterExpression,
   orthogonalImageCharacterExpression,
-} from './class-functions/irreducible/gso/ProjectiveOrthogonalExpression.js';
+} from './class-functions/irreducible/gso/projective/ProjectiveOrthogonalExpression.js';
 export {
   FullOrthogonalImageCharacterExpression,
   ProjectiveOrthogonalOuterCharacterExpression,
   fullOrthogonalImageCharacterExpression,
   projectiveOrthogonalOuterCharacterExpression,
-} from './class-functions/irreducible/gso/ProjectiveOrthogonalVariants.js';
-export type { FullOrthogonalImageClass } from './class-functions/irreducible/gso/ProjectiveOrthogonalVariants.js';
+} from './class-functions/irreducible/gso/projective/ProjectiveOrthogonalVariants.js';
+export type { FullOrthogonalImageClass } from './class-functions/irreducible/gso/projective/ProjectiveOrthogonalVariants.js';
 export {
   DeterminantJordanClass,
   determinantOneJordanClass,
@@ -646,12 +646,12 @@ export type {
 export {
   GOInducedCharacterExpression,
   goInducedCharacterExpression,
-} from './class-functions/irreducible/gso/GOInducedExpression.js';
-export type { GOInducedClass } from './class-functions/irreducible/gso/GOInducedTypes.js';
+} from './class-functions/irreducible/gso/full/GOInducedExpression.js';
+export type { GOInducedClass } from './class-functions/irreducible/gso/full/GOInducedTypes.js';
 export {
   ProjectiveOrthogonalInducedCharacterExpression,
   projectiveOrthogonalInducedCharacterExpression,
-} from './class-functions/irreducible/gso/ProjectiveOrthogonalInduced.js';
+} from './class-functions/irreducible/gso/projective/ProjectiveOrthogonalInduced.js';
 
 export {
   TrialityToralCharacterExpression,

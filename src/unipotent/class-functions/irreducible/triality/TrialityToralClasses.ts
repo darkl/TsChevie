@@ -9,7 +9,6 @@ import { greenTable, unipotentClasses } from '../../../green/ValueTables.js';
 import { symbolicConstant, symbolicFrobenius } from '../../symbolic/SymbolicElements.js';
 import {
   elementProduct,
-  elementPower as symbolicPower,
   immutableElement,
   thetaExpression,
 } from '../../symbolic/SymbolicElementArithmetic.js';
@@ -18,7 +17,8 @@ import type {
   SymbolicElement,
 } from '../../symbolic/SymbolicElementTypes.js';
 import type { DeligneLusztigExpressionTerm } from '../../symbolic/ExpressionTypes.js';
-import { ownedTrialityTorus, type TrialityToralDomain } from './TrialityToralDomain.js';
+import type { TrialityToralDomain } from './TrialityToralDomain.js';
+import { ownedTrialityTorus, trialityWeightValue } from './TrialityInput.js';
 import type { TrialityToralClass } from './TrialityToralTypes.js';
 
 /** Normalized supplied class, with availability predicates separate from its character sum. */
@@ -27,14 +27,6 @@ export interface TrialityToralClassData {
   readonly elements: readonly SymbolicElement[];
   readonly conditions: readonly SymbolicClassCondition[];
   readonly terms: readonly DeligneLusztigExpressionTerm[];
-}
-
-/** Evaluate an actual integral X weight on a symbolic point in the unchanged torus basis. */
-function weightValue(
-  weight: readonly number[],
-  point: readonly SymbolicElement[],
-): SymbolicElement {
-  return elementProduct(point.map((element, i) => symbolicPower(element, weight[i])));
 }
 
 /** Recover all ambient torus coordinates from a single cyclic coordinate and its Frobenius powers. */
@@ -47,7 +39,7 @@ export function trialityCyclicPoint(
     throw new RangeError('A Phi12 torus coordinate must lie in a subfield of F_(q^12)');
   }
   const orbit = Array.from({ length: 4 }, (_, j) => symbolicFrobenius(element, j));
-  return Object.freeze(domain.inverseBasis.map((row) => weightValue(row, orbit)));
+  return Object.freeze(domain.inverseBasis.map((row) => trialityWeightValue(row, orbit)));
 }
 
 function regularPointConditions(
@@ -60,7 +52,7 @@ function regularPointConditions(
     conditions.push(
       Object.freeze({
         kind: 'equal',
-        left: symbolicFrobenius(weightValue(row, point), 1).expression,
+        left: symbolicFrobenius(trialityWeightValue(row, point), 1).expression,
         right: point[i].expression,
       }),
     );
@@ -69,7 +61,7 @@ function regularPointConditions(
     conditions.push(
       Object.freeze({
         kind: 'not-equal',
-        left: weightValue(root, point).expression,
+        left: trialityWeightValue(root, point).expression,
         right: symbolicConstant(1).expression,
       }),
     );
@@ -91,7 +83,7 @@ function regularTerms(
       Object.freeze({
         coefficient: LaurentPolynomial.of(1),
         theta: thetaExpression([
-          weightValue(multiply([domain.weight], action)[0], point).expression,
+          trialityWeightValue(multiply([domain.weight], action)[0], point).expression,
         ]),
       }),
     ),

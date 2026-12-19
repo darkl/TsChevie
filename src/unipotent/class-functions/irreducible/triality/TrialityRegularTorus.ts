@@ -36,7 +36,8 @@ import {
   ownedTrialityTorus,
   trialityDomainInput,
   trialityWeylActions,
-} from './TrialityToralDomain.js';
+  trialityCharacterIdentifier,
+} from './TrialityInput.js';
 
 /** A formal character in the source torus's original integral X lattice. */
 export interface TrialityRegularTorusCharacter {
@@ -89,7 +90,7 @@ export class TrialityRegularTorusCharacterExpression<
     ) {
       throw new RangeError('Select a Jordan class of this exact triality owner');
     }
-    if (typeof character.name !== 'string' || !/^[_\p{L}][_\p{L}\p{N}]*$/u.test(character.name)) {
+    if (!trialityCharacterIdentifier(character.name)) {
       throw new RangeError('Select a formal torus-character identifier');
     }
     const T = character.torus;

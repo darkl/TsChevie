@@ -1,28 +1,28 @@
-import { q } from '../../../../algebra/LaurentPolynomial.js';
-import type { Matrix } from '../../../../algebra/Matrix.js';
-import type { RootDatum } from '../../../../rootdata/RootDatum.js';
-import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
-import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
-import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
+import { q } from '../../../../../algebra/LaurentPolynomial.js';
+import type { Matrix } from '../../../../../algebra/Matrix.js';
+import type { RootDatum } from '../../../../../rootdata/RootDatum.js';
+import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
+import type { DeligneLusztigExpressionSpecialization } from '../../../symbolic/ExpressionTypes.js';
+import { symbolicConstant } from '../../../symbolic/SymbolicElements.js';
 import type {
   OrthogonalCharacterCondition,
   OrthogonalJordanCharacter,
   SpecializedOrthogonalCharacterExpression,
-} from '../orthogonal/OrthogonalCharacterTypes.js';
-import { orthogonalCharacterDomain } from '../orthogonal/OrthogonalCharacterDomain.js';
-import { EvenOrthogonalSimilitudeCharacterExpression } from '../orthogonal-variants/OrthogonalSimilitudeExpression.js';
-import type { EvenOrthogonalSimilitudeIsometryClass } from '../orthogonal-variants/OrthogonalSimilitudeTypes.js';
+} from '../../orthogonal/OrthogonalCharacterTypes.js';
+import { orthogonalCharacterDomain } from '../../orthogonal/OrthogonalCharacterDomain.js';
+import { EvenOrthogonalSimilitudeCharacterExpression } from '../../orthogonal-variants/OrthogonalSimilitudeExpression.js';
+import type { EvenOrthogonalSimilitudeIsometryClass } from '../../orthogonal-variants/OrthogonalSimilitudeTypes.js';
 import type {
   EvenFieldOrthogonalOuterClass,
   OrthogonalExtension,
-} from '../full-orthogonal/OuterTypes.js';
-import { GONonsquareOuterCharacterExpression } from './GOOuterCharacterExpression.js';
-import type { GONonsquareOuterCharacter, GONonsquareOuterClass } from './GSOTypes.js';
+} from '../../full-orthogonal/OuterTypes.js';
+import { GONonsquareOuterCharacterExpression } from '../full/GOOuterCharacterExpression.js';
+import type { GONonsquareOuterCharacter, GONonsquareOuterClass } from '../GSOTypes.js';
 import { projectiveOrthogonalDomain } from './ProjectiveOrthogonalDomain.js';
 import {
   projectiveOrthogonalDescent,
   specializeOrthogonalQuotient,
-} from './ProjectiveOrthogonalExpression.js';
+} from './ProjectiveOrthogonalDescent.js';
 
 /** Odd-field SO classes and determinant-minus-one O classes supplied by their rational isometry data. */
 export type FullOrthogonalImageClass = Exclude<

@@ -8,7 +8,7 @@ import type {
   SymbolicElement,
 } from '../../../symbolic/SymbolicElementTypes.js';
 import { certifyRationalComponents, trialityJordanConditions } from '../TrialityJordanClass.js';
-import { trialityDomainInput } from '../TrialityToralDomain.js';
+import { trialityDomainInput, trialityFixedCentralNode } from '../TrialityInput.js';
 
 /** Second coordinate in the published involution class family [2,0..4]. */
 export type TrialityInvolutionClassIndex = 0 | 1 | 2 | 3 | 4;
@@ -62,11 +62,11 @@ function involutionFrame(input: RootDatumCoset): InvolutionFrame {
     return prior;
   }
   certifyRationalComponents(input);
-  const fixed = input.phi.slice(0, 4).flatMap((image, i) => (image === i ? [i] : []));
-  if (fixed.length !== 1 || input.W.cartan[fixed[0]].filter((x) => x < 0).length !== 3) {
-    throw new RangeError('The triality involution requires the unique fixed central node');
-  }
-  const point = input.W.simplecoroots[fixed[0]];
+  const fixed = trialityFixedCentralNode(
+    input,
+    'The triality involution requires the unique fixed central node',
+  );
+  const point = input.W.simplecoroots[fixed];
   const roots = input.W.roots
     .slice(0, input.W.N)
     .flatMap((root, i) => (root.reduce((sum, x, j) => sum + x * point[j], 0) % 2 === 0 ? [i] : []));

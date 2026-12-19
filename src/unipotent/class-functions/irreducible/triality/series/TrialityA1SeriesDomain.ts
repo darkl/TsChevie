@@ -5,7 +5,7 @@ import { safeNumber } from '../../../../../algebra/Rational.js';
 import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
 import { subspets, type RootDatumSubcoset } from '../../../../../rootdata/RootDatumSubcoset.js';
 import { connectedOrderPolynomial } from '../../../../../rootdata/semisimple/rational/ReductiveOrder.js';
-import { trialityDomainInput } from '../TrialityToralDomain.js';
+import { trialityDomainInput, trialityFixedCentralNode } from '../TrialityInput.js';
 
 /** Integral center weight and its split/nonsplit rank-one return tori in the caller's frame. */
 export interface TrialityA1SeriesDomain {
@@ -24,12 +24,12 @@ export function trialityA1SeriesDomain(input: RootDatumCoset): TrialityA1SeriesD
   if (cached !== undefined) {
     return cached;
   }
-  const fixed = input.phi.slice(0, 4).flatMap((j, i) => (j === i ? [i] : []));
-  if (fixed.length !== 1 || input.W.cartan[fixed[0]].filter((x) => x < 0).length !== 3) {
-    throw new RangeError('The split A1 series requires the fixed central triality node');
-  }
-  const outer = [0, 1, 2, 3].filter((i) => i !== fixed[0]);
-  const fundamental = inverse(fractions(transpose(input.W.simplecoroots)))[fixed[0]];
+  const fixed = trialityFixedCentralNode(
+    input,
+    'The split A1 series requires the fixed central triality node',
+  );
+  const outer = [0, 1, 2, 3].filter((i) => i !== fixed);
+  const fundamental = inverse(fractions(transpose(input.W.simplecoroots)))[fixed];
   if (fundamental.some((x) => x.denominator !== 1n)) {
     throw new RangeError('The split-center character weight must belong to the actual X lattice');
   }

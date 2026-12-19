@@ -17,6 +17,7 @@ import type {
   DeligneLusztigExpressionTerm,
 } from '../../symbolic/ExpressionTypes.js';
 import { trialityToralDomain, type TrialityToralDomain } from './TrialityToralDomain.js';
+import { trialityCharacterIdentifier } from './TrialityInput.js';
 import { trialityCyclicPoint, trialityToralClassData } from './TrialityToralClasses.js';
 import type {
   TrialityToralCharacter,
@@ -60,11 +61,7 @@ export class TrialityToralCharacterExpression {
     character: TrialityToralCharacter,
     parameter: TrialityToralClass,
   ) {
-    if (
-      character.family !== 'phi12' ||
-      typeof character.name !== 'string' ||
-      !/^[_\p{L}][_\p{L}\p{N}]*$/u.test(character.name)
-    ) {
+    if (character.family !== 'phi12' || !trialityCharacterIdentifier(character.name)) {
       throw new RangeError('Select the Phi12 triality family and a formal character identifier');
     }
     const domain = trialityToralDomain(input, character.torus, character.cyclicWeight);

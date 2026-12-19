@@ -5,12 +5,12 @@ import {
   integerInverse,
   multiply,
   type Matrix,
-} from '../../../../algebra/Matrix.js';
-import type { RootDatum } from '../../../../rootdata/RootDatum.js';
-import { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
-import { rootdatum } from '../../../../rootdata/RootDatumConstructors.js';
-import { classicalDGraphFrames } from '../../../type-d/TypeDClassFrames.js';
-import { isD2RootSystem } from '../../../type-d/so4/SO4Datum.js';
+} from '../../../../../algebra/Matrix.js';
+import type { RootDatum } from '../../../../../rootdata/RootDatum.js';
+import { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
+import { rootdatum } from '../../../../../rootdata/RootDatumConstructors.js';
+import { classicalDGraphFrames } from '../../../../type-d/TypeDClassFrames.js';
+import { isD2RootSystem } from '../../../../type-d/so4/SO4Datum.js';
 
 /** Adjoint character coordinates and their exact pullback to the SO vector lattice. */
 export interface ProjectiveOrthogonalDomain {

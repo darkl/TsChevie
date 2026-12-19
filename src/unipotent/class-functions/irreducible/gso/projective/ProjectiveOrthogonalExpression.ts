@@ -1,69 +1,22 @@
-import { LaurentPolynomial, q } from '../../../../algebra/LaurentPolynomial.js';
-import type { Matrix } from '../../../../algebra/Matrix.js';
-import type { RootDatum } from '../../../../rootdata/RootDatum.js';
-import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
-import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
-import { characterExponents } from '../even-symplectic/EvenCharacterSpecialization.js';
-import { orthogonalCharacterDomain } from '../orthogonal/OrthogonalCharacterDomain.js';
-import { OrthogonalCharacterExpression } from '../orthogonal/OrthogonalCharacterExpression.js';
+import type { Matrix } from '../../../../../algebra/Matrix.js';
+import type { RootDatum } from '../../../../../rootdata/RootDatum.js';
+import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
+import type { DeligneLusztigExpressionSpecialization } from '../../../symbolic/ExpressionTypes.js';
+import { orthogonalCharacterDomain } from '../../orthogonal/OrthogonalCharacterDomain.js';
+import { OrthogonalCharacterExpression } from '../../orthogonal/OrthogonalCharacterExpression.js';
 import type {
   OrthogonalCharacterCondition,
   OrthogonalJordanCharacter,
   OrthogonalValueParameter,
   SpecializedOrthogonalCharacterExpression,
-} from '../orthogonal/OrthogonalCharacterTypes.js';
-import { orthogonalScalarDescent } from '../orthogonal-variants/OrthogonalSimilitudeSource.js';
-import { GSOCharacterExpression } from './GSOCharacterExpression.js';
-import type { GSOCharacter, GSONonsquareClass, GSOSquareClass } from './GSOTypes.js';
+} from '../../orthogonal/OrthogonalCharacterTypes.js';
+import { GSOCharacterExpression } from '../GSOCharacterExpression.js';
+import type { GSOCharacter, GSONonsquareClass, GSOSquareClass } from '../GSOTypes.js';
 import { projectiveOrthogonalDomain } from './ProjectiveOrthogonalDomain.js';
-
-type ScalarCondition = Extract<OrthogonalCharacterCondition, { readonly kind: 'scalar-trivial' }>;
-type Source = Pick<GSOCharacterExpression, 'specialize' | 'characterCoordinates'>;
-
-/** Central scalar exponent, with the quotient subgroup retained as a typed congruence. */
-export function projectiveOrthogonalDescent(
-  row: OrthogonalJordanCharacter,
-  rank: number,
-  form: 'split' | 'nonsplit',
-  full: boolean,
-): ScalarCondition {
-  const descent = orthogonalScalarDescent(row, rank, form);
-  if (descent.kind !== 'scalar-trivial') {
-    throw new Error('Missing orthogonal scalar character');
-  }
-  const weights = row.factors.map((f) => f.partition.reduce((a, b) => a + b, 0));
-  let modulus = LaurentPolynomial.of(2);
-  if (full) {
-    weights.push(2);
-    modulus = q.sub(1);
-  }
-  return Object.freeze({
-    kind: 'scalar-trivial',
-    weights: Object.freeze(weights),
-    ...(descent.offset && { offset: descent.offset }),
-    modulus,
-  });
-}
-
-/** Keep class validation in the source evaluator and enforce the additional scalar quotient. */
-export function specializeOrthogonalQuotient(
-  source: Source,
-  row: OrthogonalJordanCharacter,
-  conditions: readonly OrthogonalCharacterCondition[],
-  options: DeligneLusztigExpressionSpecialization,
-): SpecializedOrthogonalCharacterExpression {
-  const result = source.specialize(options);
-  characterExponents(
-    {
-      character: row,
-      characterCoordinates: source.characterCoordinates,
-      characterConditions: conditions,
-    },
-    result.fieldSize,
-    options,
-  );
-  return result;
-}
+import {
+  projectiveOrthogonalDescent,
+  specializeOrthogonalQuotient,
+} from './ProjectiveOrthogonalDescent.js';
 
 /** An individual character of the full rational adjoint PSO group at odd q. */
 export class ProjectiveOrthogonalCharacterExpression {

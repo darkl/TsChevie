@@ -1,25 +1,25 @@
-import { ONE, q, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
-import { Rational } from '../../../../algebra/Rational.js';
-import type { RootDatum } from '../../../../rootdata/RootDatum.js';
-import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
-import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
+import { ONE, q, type LaurentPolynomial } from '../../../../../algebra/LaurentPolynomial.js';
+import { Rational } from '../../../../../algebra/Rational.js';
+import type { RootDatum } from '../../../../../rootdata/RootDatum.js';
+import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
+import type { DeligneLusztigExpressionSpecialization } from '../../../symbolic/ExpressionTypes.js';
 import type {
   SymbolicElement,
   SymbolicClassCondition,
-} from '../../symbolic/SymbolicElementTypes.js';
-import { selectOrthogonalBlock } from '../../symbolic/orthogonal/OrthogonalBlockClasses.js';
-import { orthogonalCharacterDomain } from '../orthogonal/OrthogonalCharacterDomain.js';
+} from '../../../symbolic/SymbolicElementTypes.js';
+import { selectOrthogonalBlock } from '../../../symbolic/orthogonal/OrthogonalBlockClasses.js';
+import { orthogonalCharacterDomain } from '../../orthogonal/OrthogonalCharacterDomain.js';
 import {
   OrthogonalCharacterTerms,
   specializeOrthogonalCharacter,
-} from '../orthogonal/OrthogonalCharacterTerms.js';
+} from '../../orthogonal/OrthogonalCharacterTerms.js';
 import type {
   OrthogonalCharacterCoordinate,
   OrthogonalCharacterTerm,
   SpecializedOrthogonalCharacterExpression,
-} from '../orthogonal/OrthogonalCharacterTypes.js';
-import { nonsquarePrimaries } from './GSOClass.js';
-import type { GONonsquareOuterCharacter, GONonsquareOuterClass } from './GSOTypes.js';
+} from '../../orthogonal/OrthogonalCharacterTypes.js';
+import { nonsquarePrimaries } from '../GSOClass.js';
+import type { GONonsquareOuterCharacter, GONonsquareOuterClass } from '../GSOTypes.js';
 
 /** Odd-q GO traces for the canonical trivial and Steinberg extensions and their twists. */
 export class GONonsquareOuterCharacterExpression {

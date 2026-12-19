@@ -10,7 +10,8 @@ import { symbolicConstant } from '../../../symbolic/SymbolicElements.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../../symbolic/ExpressionTypes.js';
 import type { SymbolicClassCondition } from '../../../symbolic/SymbolicElementTypes.js';
 import { TrialityInvolutionClass } from '../involution/TrialityInvolutionClass.js';
-import { TrialityJordanClass, trialityWeightValue } from '../TrialityJordanClass.js';
+import { TrialityJordanClass } from '../TrialityJordanClass.js';
+import { trialityWeightValue, trialityCharacterIdentifier } from '../TrialityInput.js';
 import { trialityJordanContributions } from '../TrialityJordanContributions.js';
 import type { TrialitySuppliedJordanClass } from '../TrialityToralTypes.js';
 import { trialityA1SeriesDomain } from './TrialityA1SeriesDomain.js';
@@ -59,8 +60,7 @@ export class TrialitySplitA1CharacterExpression<
       throw new RangeError('Select a Jordan class of this exact triality owner');
     }
     if (
-      typeof character.name !== 'string' ||
-      !/^[_\p{L}][_\p{L}\p{N}]*$/u.test(character.name) ||
+      !trialityCharacterIdentifier(character.name) ||
       (character.unipotent !== 'trivial' && character.unipotent !== 'steinberg')
     ) {
       throw new RangeError('Select the trivial or Steinberg dual row and a formal character name');

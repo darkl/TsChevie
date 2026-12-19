@@ -5,16 +5,12 @@ import { subspets, type RootDatumSubcoset } from '../../../../rootdata/RootDatum
 import { unipotentClasses, type UnipotentClasses } from '../../../green/UnipotentClasses.js';
 import type { DeligneLusztigUnipotentClass } from '../../DeligneLusztigMixedTypes.js';
 import { symbolicConstant, symbolicFrobenius } from '../../symbolic/SymbolicElements.js';
-import {
-  elementPower,
-  elementProduct,
-  immutableElement,
-} from '../../symbolic/SymbolicElementArithmetic.js';
+import { immutableElement } from '../../symbolic/SymbolicElementArithmetic.js';
 import type {
   SymbolicClassCondition,
   SymbolicElement,
 } from '../../symbolic/SymbolicElementTypes.js';
-import { ownedTrialityTorus, trialityDomainInput } from './TrialityToralDomain.js';
+import { ownedTrialityTorus, trialityDomainInput, trialityWeightValue } from './TrialityInput.js';
 
 /** Supplied semisimple root stratum and one native rational unipotent mark; q remains formal. */
 export interface TrialityJordanClassParameter {
@@ -27,14 +23,6 @@ export interface TrialityJordanClassParameter {
   readonly characteristic: number;
   /** Exact native rational unipotent label in the embedded centralizer. */
   readonly label: string;
-}
-
-/** Evaluate an original integral character row, retaining all symbolic field assumptions. */
-export function trialityWeightValue(
-  weight: readonly number[],
-  point: readonly SymbolicElement[],
-): SymbolicElement {
-  return elementProduct(point.map((x, i) => elementPower(x, weight[i])));
 }
 
 /** Retain exact qF-fixity, the full vanishing-root pattern and a characteristic branch. */

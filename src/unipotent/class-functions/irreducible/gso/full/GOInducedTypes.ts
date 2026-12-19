@@ -1,6 +1,6 @@
-import type { GSOSquareClass, GSONonsquareClass, GONonsquareOuterClass } from './GSOTypes.js';
-import type { OddFieldOrthogonalOuterClass } from '../full-orthogonal/OuterTypes.js';
-import type { SymbolicElement } from '../../symbolic/SymbolicElementTypes.js';
+import type { GSOSquareClass, GSONonsquareClass, GONonsquareOuterClass } from '../GSOTypes.js';
+import type { OddFieldOrthogonalOuterClass } from '../../full-orthogonal/OuterTypes.js';
+import type { SymbolicElement } from '../../../symbolic/SymbolicElementTypes.js';
 
 /** A supplied odd-field GO class with its determinant component and multiplier domain distinguished. */
 export type GOInducedClass =

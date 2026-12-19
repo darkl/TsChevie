@@ -1,35 +1,35 @@
 // Clifford induction for a GSO row with graph-noninvariant SO restriction.
 // The row certificate and the class transport are proved in docs/orthogonal-similitudes.md.
-import { Rational } from '../../../../algebra/Rational.js';
-import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
-import type { RootDatum } from '../../../../rootdata/RootDatum.js';
-import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
-import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
-import { polynomialCombination } from '../../../green/GreenKernel.js';
+import { Rational } from '../../../../../algebra/Rational.js';
+import type { ValuePolynomial } from '../../../../../algebra/RationalLaurentPolynomial.js';
+import type { RootDatum } from '../../../../../rootdata/RootDatum.js';
+import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
+import { enumerationBudget } from '../../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
+import { polynomialCombination } from '../../../../green/GreenKernel.js';
 import type {
   SymbolicElement,
   SymbolicClassCondition,
-} from '../../symbolic/SymbolicElementTypes.js';
-import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
-import { immutableElement, expressionPower } from '../../symbolic/SymbolicElementArithmetic.js';
+} from '../../../symbolic/SymbolicElementTypes.js';
+import type { DeligneLusztigExpressionSpecialization } from '../../../symbolic/ExpressionTypes.js';
+import { immutableElement, expressionPower } from '../../../symbolic/SymbolicElementArithmetic.js';
 import {
   EvenOrthogonalOuterCharacterExpression,
   outerSymbols,
-} from '../full-orthogonal/OuterExpression.js';
+} from '../../full-orthogonal/OuterExpression.js';
 import {
   OrthogonalCharacterTerms,
   specializeOrthogonalCharacter,
-} from '../orthogonal/OrthogonalCharacterTerms.js';
+} from '../../orthogonal/OrthogonalCharacterTerms.js';
 import type {
   OrthogonalCharacterCoordinate,
   OrthogonalCharacterCondition,
   OrthogonalCharacterTerm,
   SpecializedOrthogonalCharacterExpression,
-} from '../orthogonal/OrthogonalCharacterTypes.js';
-import { GSOCharacterExpression } from './GSOCharacterExpression.js';
+} from '../../orthogonal/OrthogonalCharacterTypes.js';
+import { GSOCharacterExpression } from '../GSOCharacterExpression.js';
 import { GONonsquareOuterCharacterExpression } from './GOOuterCharacterExpression.js';
-import { gsoCharacterData } from './GSOCharacterData.js';
-import type { GSOCharacter } from './GSOTypes.js';
+import { gsoCharacterData } from '../GSOCharacterData.js';
+import type { GSOCharacter } from '../GSOTypes.js';
 import type { GOInducedClass } from './GOInducedTypes.js';
 
 /** An irreducible GO character induced from a GSO row whose SO restriction is graph-noninvariant. */

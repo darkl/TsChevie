@@ -8,11 +8,10 @@ import { familySymbolicOrdinaryGreenRow } from '../../../green/ClassProviders.js
 import { greenTable } from '../../../green/ValueTables.js';
 import { integralTypeAPolynomial } from '../../../type-a/TypeAFactorization.js';
 import type { SymbolicElement } from '../../symbolic/SymbolicElementTypes.js';
-import { trialityWeylActions } from './TrialityToralDomain.js';
+import { trialityWeylActions, trialityWeightValue } from './TrialityInput.js';
 import { TrialityInvolutionClass } from './involution/TrialityInvolutionClass.js';
 import { trialityInvolutionGreen } from './involution/TrialityInvolutionGreen.js';
 import type { TrialitySuppliedJordanClass } from './TrialityToralTypes.js';
-import { trialityWeightValue } from './TrialityJordanClass.js';
 
 /** One distinct rational torus point and its connected-centralizer Green transport. */
 export interface TrialityJordanContribution {
