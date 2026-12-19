@@ -75,7 +75,7 @@ function regularPointConditions(
   return conditions;
 }
 
-/** Construct a regular-semismple class by exact rational Weyl conjugators between its two tori. */
+/** Construct a regular-semisimple class by exact rational Weyl conjugators between its two tori. */
 function regularTerms(
   domain: TrialityToralDomain,
   F: Matrix,
@@ -105,7 +105,9 @@ export function trialityToralClassData(
   if (parameter.kind === 'unipotent') {
     const table = greenTable(unipotentClasses(input, parameter.characteristic));
     const index = table.columnNames.indexOf(parameter.label);
-    if (index < 0) throw new RangeError('Unknown native rational triality unipotent label');
+    if (index < 0) {
+      throw new RangeError('Unknown native rational triality unipotent label');
+    }
     const row = trialityCosetClass(input.W, domain.torus.F);
     const value = table.scalar[row][index];
     if (!(value instanceof LaurentPolynomial)) {

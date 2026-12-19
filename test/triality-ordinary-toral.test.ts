@@ -1,6 +1,10 @@
 import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
 import { integerInverse, matrixPower, multiply } from '../src/algebra/Matrix.js';
+import {
+  elementPower,
+  elementProduct,
+} from '../src/unipotent/class-functions/symbolic/SymbolicElementArithmetic.js';
 import { connectedOrderPolynomial } from '../src/rootdata/semisimple/rational/ReductiveOrder.js';
 import { eigenvaluePhase } from '../src/unipotent/class-functions/symbolic/EigenvalueSpecialization.js';
 import {
@@ -43,14 +47,15 @@ it('constructs the actual toral family symbolically from its original rational t
   ]);
   expect(f.terms).toHaveLength(4);
   expect(f.terms.every((t) => t.coefficient.equals(1))).toBe(true);
-  expect(f.terms.map((t) => t.theta.argument)).toEqual(
-    expect.arrayContaining([
-      [z.expression],
-      [{ kind: 'power', value: z.expression, exponent: -1 }],
-      [a.symbolicFrobenius(z, 3).expression],
-      [{ kind: 'power', value: a.symbolicFrobenius(z, 3).expression, exponent: -1 }],
-    ]),
-  );
+  const expected: readonly (readonly a.EigenvalueExpression[])[] = [
+    [z.expression],
+    [{ kind: 'power', value: z.expression, exponent: -1 }],
+    [a.symbolicFrobenius(z, 3).expression],
+    [{ kind: 'power', value: a.symbolicFrobenius(z, 3).expression, exponent: -1 }],
+  ];
+  for (const argument of expected) {
+    expect(f.terms.map((term) => term.theta.argument)).toContainEqual(argument);
+  }
   expect(f.conditions.some((condition) => condition.kind === 'not-equal')).toBe(true);
 });
 
@@ -207,4 +212,179 @@ it('validates an empty regular torus intersection before returning its zero valu
     }),
   ).toThrow();
   expect(() => f.specialize({ fieldSize: 5, character: [0], eigenvalues })).toThrow();
+  // An existing nonregular order-seven point with split A2 centralizer.
+  // It is outside this regular stratum; it must not be silently evaluated as a torus miss.
+  expect(() =>
+    f.specialize({
+      fieldSize: 2,
+      character: [1],
+      eigenvalues: {
+        x1: new a.Rational(1, 7),
+        x2: new a.Rational(4, 7),
+        x3: 0,
+        x4: new a.Rational(2, 7),
+      },
+    }),
+  ).toThrow(/regularity/);
+});
+
+it('transports all four points between Weyl-conjugate rational torus frames', () => {
+  const f = period();
+  const reflection = input.W.reflectionMatrices[0];
+  const conjugate = a.subspets(input, [], [0, ...f.torus.twistWord, input.frobeniusRoot(0)]);
+  expect(conjugate.F).toEqual(multiply(multiply(reflection, f.torus.F), reflection));
+  const point = f.torusPoint(z);
+  const coordinates = reflection.map((row) =>
+    elementProduct(point.map((value, i) => elementPower(value, row[i]))),
+  );
+  const g = a.trialityToralCharacterExpression(
+    input,
+    { family: 'phi12', name: 'theta' },
+    {
+      kind: 'regular-semisimple',
+      torus: conjugate,
+      coordinates,
+    },
+  );
+  expect(g.terms).toHaveLength(4);
+  for (const term of f.terms) expect(g.terms).toContainEqual(term);
+  const options = { fieldSize: 2, character: [1], eigenvalues: { z: new a.Rational(1, 13) } };
+  expect(g.specialize(options).value.equals(f.specialize(options).value)).toBe(true);
+});
+
+it('certifies the same character module after a paired integral lattice shear', () => {
+  const base = a.rootdatum('3D4sc');
+  const W = new a.RootDatum(
+    base.W.simpleroots.map((row) => row.map((x, i) => (i === 1 ? x + row[0] : x))),
+    base.W.simplecoroots.map((row) => row.map((x, i) => (i === 0 ? x - row[1] : x))),
+  );
+  const changed = a.spets(W, [1, 3, 2, 0]);
+  const f = a.trialityToralCharacterExpression(
+    changed,
+    { family: 'phi12', name: 'theta' },
+    {
+      kind: 'phi12',
+      element: z,
+    },
+  );
+  expect(f.group).toBe(W);
+  expect(f.coset).toBe(changed);
+  expect(f.torus.parent).toBe(changed);
+  expect(f.degree).toEqual(new a.LaurentPolynomial(trialityToralDegree));
+  expect(f.terms).toEqual(period().terms);
+});
+
+it('keeps owner, characteristic and unsupported-series guards at the public boundary', () => {
+  const f = a.trialityToralCharacterExpression(
+    input,
+    { family: 'phi12', name: 'theta' },
+    {
+      kind: 'unipotent',
+      characteristic: 0,
+      label: '3311(11)',
+    },
+  );
+  expect(() => f.specialize({ fieldSize: 2, character: [1], eigenvalues: {} })).toThrow(
+    /characteristic/,
+  );
+  expect(() =>
+    a.trialityToralCharacterExpression(
+      input,
+      { family: 'phi12', name: 'theta' },
+      {
+        kind: 'unipotent',
+        characteristic: 2,
+        label: '71',
+      },
+    ),
+  ).toThrow(/label/);
+  const foreign = a.rootdatum('3D4');
+  expect(() =>
+    a.trialityToralCharacterExpression(
+      input,
+      {
+        family: 'phi12',
+        name: 'theta',
+        torus: a.twistings(foreign, [])[3],
+      },
+      { kind: 'phi12', element: z },
+    ),
+  ).toThrow(/owner/);
+  expect(() =>
+    a.trialityToralCharacterExpression(
+      input,
+      {
+        family: 'phi12',
+        name: 'theta',
+        torus: a.twistings(input, [])[0],
+      },
+      { kind: 'phi12', element: z },
+    ),
+  ).toThrow(/Phi12/);
+  expect(() =>
+    a.trialityToralCharacterExpression(
+      a.spets(input.W),
+      {
+        family: 'phi12',
+        name: 'theta',
+      },
+      { kind: 'phi12', element: z },
+    ),
+  ).toThrow(/triality/);
+});
+
+it('transports the cyclic class and character marks through the actual central isogeny', () => {
+  const adjoint = period();
+  const simplyConnected = a.trialityToralCharacterExpression(
+    a.rootdatum('3D4sc'),
+    {
+      family: 'phi12',
+      name: 'theta',
+    },
+    { kind: 'phi12', element: z },
+  );
+  const inclusion = simplyConnected.group.simpleroots;
+  expect(multiply(inclusion, simplyConnected.torus.F)).toEqual(
+    multiply(adjoint.torus.F, inclusion),
+  );
+  const transported = multiply(
+    multiply([adjoint.cyclicWeight], inclusion),
+    integerInverse(simplyConnected.cyclicBasis),
+  )[0];
+  // lambda_ad = (1-q^3)*lambda_sc in X(T)/(qF-I)X(T).
+  expect(transported).toEqual([1, 0, 0, -1]);
+  for (const q of [2, 3, 4, 5]) {
+    const modulus = q ** 4 - q ** 2 + 1;
+    const u = 1 - q ** 3;
+    const inverseTwo = (modulus + 1) / 2;
+    const inverse = ((1 + q ** 3) * inverseTwo) % modulus;
+    const source = adjoint.specialize({
+      fieldSize: q,
+      character: [1],
+      eigenvalues: { z: new a.Rational(1, modulus) },
+    });
+    const target = simplyConnected.specialize({
+      fieldSize: q,
+      character: [u],
+      eigenvalues: { z: new a.Rational(inverse, modulus) },
+    });
+    expect(target.value.equals(source.value)).toBe(true);
+    const coordinates = simplyConnected
+      .torusPoint(z)
+      .map((element) =>
+        eigenvaluePhase(
+          element.expression,
+          BigInt(q),
+          new Map([['z', new a.Rational(inverse, modulus)]]),
+        ),
+      );
+    const adjointPhases = inclusion.map((row) =>
+      coordinates.reduce((sum, value, i) => sum.add(value.mul(row[i])), new a.Rational(0)),
+    );
+    const pairing = adjointPhases.reduce(
+      (sum, value, i) => sum.add(value.mul(adjoint.cyclicWeight[i])),
+      new a.Rational(0),
+    );
+    expect(pairing.sub(new a.Rational(1, modulus)).denominator).toBe(1n);
+  }
 });

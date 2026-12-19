@@ -51,7 +51,8 @@ Check [family coverage](docs/coverage.md#implemented-and-verified) by operation,
 isogeny, twist and characteristic. For ordinary irreducible values on a supplied
 Jordan class, see the [type-A](docs/type-a-character-values.md),
 [symplectic](docs/unipotent-mixed-values.md) and [orthogonal](docs/orthogonal-character-values.md#coverage-of-supplied-labels-and-classes)
-guides. These evaluators take a supplied character row and rational Jordan class.
+guides. The [triality guide](docs/triality-character-values.md) describes its first regular toral family.
+These evaluators take a supplied character row and rational class.
 For splitting SL/SU restrictions, also supply the self-twist action, constituent
 index and class-origin mark. The [Type A input guide](docs/type-a-character-values.md#what-to-supply)
 and [ordered SU/PSU example](docs/type-a-character-values.md#an-ordered-supsu-value)

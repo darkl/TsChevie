@@ -6,7 +6,7 @@ import {
   type TorusCharacterExpression,
 } from './TorusCharacterCharts.js';
 
-/** One formal residue parameter for a cyclic factor of a full GL, U, split Sp or supported SO torus. */
+/** One formal residue parameter on a certified cyclic torus factor. */
 export interface CyclicTorusCharacterParameter {
   /** Caller-selected identifier for the eventual integral character exponent. */
   readonly name: string;
@@ -15,7 +15,7 @@ export interface CyclicTorusCharacterParameter {
    * A full presentation uses separate generator indices.
    */
   readonly coordinate: number;
-  /** Exact modulus q^d−epsilon for the coordinate weight's length-d signed Frobenius return. */
+  /** Exact order polynomial. Signed-cycle charts give q^d−epsilon; a cyclotomic chart can give Phi12(q). */
   readonly modulus: LaurentPolynomial;
 }
 

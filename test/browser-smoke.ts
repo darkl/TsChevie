@@ -1,3 +1,4 @@
+import { checkTrialityOrdinaryCharacters } from './browser/TrialityOrdinaryCharacters.ts';
 import { checkLinearOrdinaryCharacters } from './browser/LinearOrdinaryCharacters.ts';
 import { checkOrthogonalSimilitudeInduction } from './browser/OrthogonalSimilitudeInduction.ts';
 import { checkEvenOrthogonalClasses } from './browser/EvenOrthogonalClasses.ts';
@@ -445,5 +446,6 @@ export function runBrowserSmoke(): BrowserSmokeResult {
   checks.push(...checkOrthogonalPolarCharacters());
   checks.push(...checkEvenOrthogonalClasses());
   checks.push(...checkOrthogonalSimilitudeInduction());
+  checks.push(...checkTrialityOrdinaryCharacters());
   return { checks };
 }

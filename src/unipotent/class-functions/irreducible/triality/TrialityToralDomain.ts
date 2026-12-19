@@ -98,14 +98,18 @@ function primitiveCyclicLattice(
   for (const row of fundamental) {
     if (row.every((value) => value.denominator === 1n)) {
       const weight = row.map((value) => safeNumber(value.numerator));
-      for (const action of actions) candidates.push(multiply([weight], action)[0]);
+      for (const action of actions) {
+        candidates.push(multiply([weight], action)[0]);
+      }
     }
   }
   for (const weight of candidates) {
     try {
       return cyclicBasis(weight, F);
     } catch (error) {
-      if (!(error instanceof RangeError)) throw error;
+      if (!(error instanceof RangeError)) {
+        throw error;
+      }
     }
   }
   throw new RangeError('No primitive cyclic weight was certified in the original triality lattice');
@@ -129,7 +133,9 @@ function certifyRoots(
     const denominator = reciprocal.coefficients.reduce((d, x) => lcm(d, x.denominator), 1n);
     let remaining = denominator;
     for (const prime of [2n, 3n]) {
-      while (remaining % prime === 0n) remaining /= prime;
+      while (remaining % prime === 0n) {
+        remaining /= prime;
+      }
     }
     if (remaining !== 1n) {
       throw new RangeError(
@@ -154,7 +160,9 @@ export function trialityToralDomain(
   let torus = selected ?? torusCache.get(input);
   if (torus === undefined) {
     torus = twistings(input, []).find((T) => characteristicPolynomial(T.F).equals(modulus));
-    if (torus === undefined) throw new Error('Missing Phi12 triality torus');
+    if (torus === undefined) {
+      throw new Error('Missing Phi12 triality torus');
+    }
     torusCache.set(input, torus);
   }
   ownedTrialityTorus(input, torus);
@@ -163,16 +171,21 @@ export function trialityToralDomain(
   }
   let cache = domainCache.get(torus);
   if (cache === undefined) {
-    cache = new Map();
+    cache = new Map<string, TrialityToralDomain>();
     domainCache.set(torus, cache);
   }
   const key = JSON.stringify(weight ?? null);
   const prior = cache.get(key);
-  if (prior !== undefined) return prior;
+  if (prior !== undefined) {
+    return prior;
+  }
   const actions = weylActions(input.W);
   let model: TrialityCyclicLattice;
-  if (weight === undefined) model = primitiveCyclicLattice(input.W, torus.F, actions);
-  else model = cyclicBasis(weight, torus.F);
+  if (weight === undefined) {
+    model = primitiveCyclicLattice(input.W, torus.F, actions);
+  } else {
+    model = cyclicBasis(weight, torus.F);
+  }
   certifyRoots(input.W, model, modulus);
   const normalizer = actions.filter((action) =>
     equalMatrices(multiply(torus.F, action), multiply(action, torus.F)),
