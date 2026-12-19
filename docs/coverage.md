@@ -1447,10 +1447,14 @@ Exact source coefficients, marked pairings and the distinct full-Frobenius
 normalizations are checked in all three generic regimes on the shared
 native and supplied-class domain.
 
-The [cyclic toral `[8,0]` route](triality-character-values.md#the-cyclic-cubic-toral-family)
-adds a primitive character modulo (q³−1)(q+1), with the four rational normalizer
-actions and exact source coefficients. It reuses the general toral engine,
-which now accepts the shared native, regular and certified marked class inputs.
+The cyclic toral routes
+[`[8,0]`](triality-character-values.md#the-cyclic-cubic-toral-family) and
+[`[11,0]`](triality-character-values.md#the-nonsplit-cubic-toral-family)
+give primitive characters modulo (q³−1)(q+1) and (q³+1)(q−1), with the four
+rational normalizer actions and exact source coefficients. Their named facades
+reuse the general toral engine on native, regular and certified marked inputs.
+The `[11,0]` row domain is empty at q=2; that exclusion is separate from a
+supported zero value or cancellation among matching theta terms.
 
 The ordinary half-spin statement has an explicit regression in
 `test/orthogonal-variant-values.test.ts` using the kernel-preserving

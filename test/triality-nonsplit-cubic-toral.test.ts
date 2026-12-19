@@ -32,7 +32,7 @@ function negative(input: a.RootDatumCoset) {
   return a.subspets(input, [], W.permtoword(a.longestperm(W)));
 }
 
-function primaryClass(family: 3 | 4 | 9 | 10, label: string, characteristic: number = 0) {
+function primaryClass(family: 3 | 4 | 5 | 9 | 10, label: string, characteristic: number = 0) {
   const nonsplit = family === 9 || family === 10;
   const z = a.symbolicElement(
     'z',
@@ -229,6 +229,13 @@ it('distinguishes a valid split-A2 torus miss from impossible classes and exclud
   for (const k of [0, 2, 28, 56])
     expect(() => f.specialize({ ...options, character: [k] })).toThrow(/regular/);
   expect(() => f.specialize({ ...options, character: [] })).toThrow(/exponent/);
+  const cubicMiss = a.trialityNonsplitCubicToralCharacterExpression(G, theta, primaryClass(5, '2'));
+  expect(cubicMiss.contributions).toEqual([]);
+  expect(
+    cubicMiss
+      .specialize({ fieldSize: 3, character: [1], eigenvalues: { z: new a.Rational(1, 26) } })
+      .value.equals(0),
+  ).toBe(true);
 });
 
 it('keeps a regular Phi12 class miss separate from the absence of the character family at q=2', () => {
@@ -297,6 +304,8 @@ it('specializes the marked period exactly for odd and even fields and nonprimiti
   }
   const options = { fieldSize: 3, character: [7], eigenvalues: { z: new a.Rational(1, 56) } };
   const value = f.specialize(options).value;
+  expect(value.equals(0)).toBe(true);
+  expect(f.terms).toHaveLength(4);
   for (const k of [7, -7, 7 * 27, -7 * 27, 63])
     expect(f.specialize({ ...options, character: [k] }).value.equals(value)).toBe(true);
 });

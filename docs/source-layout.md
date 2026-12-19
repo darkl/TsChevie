@@ -399,8 +399,9 @@ quotient helper applies the additional central-character condition.
 `irreducible/triality/TrialityInput.ts` shares the original-frame Weyl actions,
 owned-torus and character-name checks, fixed central node and symbolic weight
 evaluation. `TrialityToralDomain.ts` owns the Phi12 cyclic certificate.
-`TrialityCubicToral.ts` certifies the `[8,0]` cyclic pairing and four rational
-normalizer actions, then compresses terms from `TrialityRegularTorus.ts`;
+`TrialityCubicToral.ts` certifies both signed cubic pairings, `[8,0]` and
+`[11,0]`, with their four rational normalizer actions and distinct exclusions.
+Its stable named facades share term compression from `TrialityRegularTorus.ts`;
 the latter retains the full character relation matrix and stabilizer check.
 `classes` shares native unipotent-label lookup, regular-point conditions and
 connected torus/Green transports. Phi12 and the dual involution series reuse

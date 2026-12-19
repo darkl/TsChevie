@@ -1,6 +1,8 @@
 import {
   CyclotomicNumber,
+  Coxeter,
   Rational,
+  longestperm,
   q,
   rootdatum,
   subspets,
@@ -8,6 +10,7 @@ import {
   symbolicElement,
   symbolicFrobenius,
   trialityCubicToralCharacterExpression,
+  trialityNonsplitCubicToralCharacterExpression,
   trialityJordanClass,
 } from 'tschevie';
 import type { SymbolicElement } from 'tschevie';
@@ -91,5 +94,108 @@ export function checkTrialityCubicToralCharacters(): readonly string[] {
   return [
     'triality [8,0] exact mixed theta arguments, primitive cubic torus and separate label exclusions',
     'triality [8,0] four regular transports and full lattice character validation',
+    ...checkNonsplitCubicToralCharacters(),
+  ];
+}
+
+/** The signed companion keeps a zero period distinct from its empty character domain at q=2. */
+function checkNonsplitCubicToralCharacters(): readonly string[] {
+  const G = rootdatum('3D4');
+  const W = new Coxeter(G.W.cartan);
+  const z = symbolicElement('nonsplitCubicZ', {
+    fieldDegree: 6,
+    norm: symbolicConstant(1),
+    normToDegree: 3,
+  });
+  const parameter = trialityJordanClass(G, {
+    torus: subspets(G, [], W.permtoword(longestperm(W))),
+    coordinates: [z, symbolicFrobenius(z, 2), symbolicConstant(1), symbolicFrobenius(z, 4)],
+    centralizerRoots: [2],
+    characteristic: 2,
+    label: '2',
+  });
+  const mixed = trialityNonsplitCubicToralCharacterExpression(G, { name: 'theta' }, parameter);
+  const r65 = CyclotomicNumber.rootOfUnity(65);
+  if (
+    mixed.publishedCharacter[0] !== 11 ||
+    mixed.publishedCharacter[1] !== 0 ||
+    mixed.parameter !== parameter ||
+    mixed.conditions !== parameter.conditions ||
+    mixed.normalizerActions.length !== 4 ||
+    !mixed.characterCoordinates[0].modulus.equals(q.pow(3).add(1).mul(q.sub(1))) ||
+    mixed.characterConditions[0].kind !== 'not-divisible' ||
+    !mixed.characterConditions[0].divisor.equals(q.sub(1)) ||
+    mixed.terms.length !== 2 ||
+    !mixed.terms.every((term) => term.coefficient.equals(-1) && term.theta.argument.length === 1) ||
+    !mixed
+      .specialize({
+        fieldSize: 4,
+        character: [1],
+        eigenvalues: { nonsplitCubicZ: new Rational(1, 65) },
+      })
+      .value.equals(r65.add(r65.pow(-1)).neg())
+  ) {
+    throw new Error(
+      'Packed triality [11,0] mixed coefficient, norm transport or character domain failed',
+    );
+  }
+  const regular = trialityNonsplitCubicToralCharacterExpression(
+    G,
+    { name: 'theta' },
+    {
+      kind: 'regular-semisimple',
+      torus: mixed.torus,
+      coordinates: [0, 1, 2, 3].map((i) =>
+        symbolicElement('negativePoint' + i, { fieldDegree: 6 }),
+      ),
+    },
+  );
+  const specialized = regular.specialize({
+    fieldSize: 3,
+    character: [1],
+    eigenvalues: {
+      negativePoint0: new Rational(6, 56),
+      negativePoint1: new Rational(-2, 56),
+      negativePoint2: new Rational(-7, 56),
+      negativePoint3: new Rational(-18, 56),
+    },
+  });
+  const r56 = CyclotomicNumber.rootOfUnity(56);
+  if (
+    regular.terms.length !== 4 ||
+    !regular.terms.every((term) => term.coefficient.equals(-1)) ||
+    specialized.terms.length !== 4 ||
+    !specialized.value.equals(0)
+  ) {
+    throw new Error(
+      'Packed triality [11,0] regular period lost its four transports before cancellation',
+    );
+  }
+  for (const exponent of [1, -1, 27, -27]) {
+    if (!specialized.terms.some((term) => term.theta.equals(r56.pow(exponent)))) {
+      throw new Error('Packed triality [11,0] regular theta pairing failed');
+    }
+  }
+  const native = trialityNonsplitCubicToralCharacterExpression(
+    G,
+    { name: 'theta' },
+    {
+      kind: 'unipotent',
+      characteristic: 2,
+      label: '62(11)',
+    },
+  );
+  let rejected = false;
+  try {
+    native.specialize({ fieldSize: 2, character: [1], eigenvalues: {} });
+  } catch (error: unknown) {
+    rejected = error instanceof RangeError && /regular/.test(error.message);
+  }
+  if (!rejected) {
+    throw new Error('Packed triality [11,0] accepted a character label in its empty q=2 domain');
+  }
+  return [
+    'triality [11,0] exact mixed coefficients, intermediate norm and cyclic character domain',
+    'triality [11,0] regular theta cancellation and separate q=2 character-family absence',
   ];
 }

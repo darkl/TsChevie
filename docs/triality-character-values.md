@@ -18,6 +18,7 @@ Choose a row route, then a class in that route's domain:
 | ------------------------------------------------------------------------ | -------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------- |
 | [Phi12 `[14,0]`](#from-a-supplied-class-to-an-ordinary-formula)          | `trialityToralCharacterExpression`                 | Native, regular, marked, or a cyclic `phi12` point | Nonzero k modulo Phi12(q), identified under ±1 and ±q³                 |
 | [Cyclic cubic toral `[8,0]`](#the-cyclic-cubic-toral-family)             | `trialityCubicToralCharacterExpression`            | Native, regular, marked                            | k modulo (q³−1)(q+1), with the typed regularity exclusions; k~±k, ±q³k |
+| [Nonsplit cubic toral `[11,0]`](#the-nonsplit-cubic-toral-family)        | `trialityNonsplitCubicToralCharacterExpression`    | Native, regular, marked                            | k modulo (q³+1)(q−1), with the typed regularity exclusions; k~±k, ±q³k |
 | Regular toral series                                                     | `trialityRegularTorusCharacterExpression`          | Native, regular, marked                            | Original-X torus character with trivial rational Weyl stabilizer       |
 | [Eight unipotent rows](#involution-and-mixed-classes-at-odd-q)           | `trialityInvolutionUnipotentValue`                 | Five odd-q involution classes only                 | Native unipotent row name or global index                              |
 | [Split-center `[3,*]`](#a-positive-rank-ordinary-series)                 | `trialitySplitA1CharacterExpression`               | Marked                                             | k modulo q−1, with 2k nonzero; k~−k                                    |
@@ -2195,6 +2196,164 @@ native labels, foreign owners, unsupported class kinds or uncertified
 centralizers throw. Rational labels are validated before a zero is returned;
 the general toral engine now uses this same class adapter.
 
+## The nonsplit cubic toral family
+
+`trialityNonsplitCubicToralCharacterExpression` supplies ordinary family
+`[11,0]`, with torus order $N_-=(q^3+1)(q-1)$. Its positive-degree row is
+$-R_{T_-}(\theta)$. Both cubic facades share the lattice certificate and
+the general toral engine's individual rational transports. They also use
+the existing `TrialityCubicToralCharacter` and character-metadata types.
+Their selected moduli and typed exclusions specify the different domains.
+
+For a marked `[10,1]` mixed class, with a regular unipotent in its fixed
+SL2(q) factor, the formula is $-\theta(z)-\theta(z^{-1})$:
+
+```ts
+import {
+  Coxeter,
+  longestperm,
+  rootdatum,
+  subspets,
+  symbolicConstant,
+  symbolicElement,
+  symbolicFrobenius,
+  trialityJordanClass,
+  trialityNonsplitCubicToralCharacterExpression,
+} from 'tschevie';
+
+const G = rootdatum('3D4');
+const W = new Coxeter(G.W.cartan);
+const z = symbolicElement('z', {
+  fieldDegree: 6,
+  norm: symbolicConstant(1),
+  normToDegree: 3,
+});
+const cl = trialityJordanClass(G, {
+  torus: subspets(G, [], W.permtoword(longestperm(W))),
+  coordinates: [z, symbolicFrobenius(z, 2), symbolicConstant(1), symbolicFrobenius(z, 4)],
+  centralizerRoots: [2],
+  characteristic: 0,
+  label: '2',
+});
+const f = trialityNonsplitCubicToralCharacterExpression(G, { name: 'theta' }, cl);
+console.log(f.publishedCharacter.join(','));
+console.log(f.characterCoordinates[0].modulus.toString());
+console.log(
+  f.terms.length,
+  f.terms.every((term) => term.coefficient.equals(-1)),
+);
+console.log(f.conditions === cl.conditions);
+```
+
+```text
+11,0
+q^4 - q^3 + q - 1
+2 true
+true
+```
+
+The norm target is explicitly $\mathbb F_{q^3}$, so $z^{q^3}=z^{-1}$
+and `symbolicFrobenius(z,4)` is $(z^q)^{-1}$. Class-root inequalities
+remain in `conditions`. The construction leaves q, z and theta symbolic.
+
+### Signed lattice and ordered pairing
+
+Use the fixed root beta and primitive root character lambda from the
+[positive cubic route](#pairing-normalizer-and-permissible-labels).
+The new full action is $F_-=-r_\beta F$, obtained by the longest D4 word
+on the original lattice. Thus its cyclic root-lattice basis has rows
+$(-1)^j\lambda F_T^{-j}$ and determinant one:
+
+$$
+ B_-=\begin{pmatrix}
+ -1&0&-1&0\\
+ -1&-1&-1&0\\
+ 0&-1&-1&0\\
+ 0&-1&-1&-1
+ \end{pmatrix}.
+$$
+
+Its characteristic polynomial is $N_-$. The integral cyclic certificate
+and the same central-isogeny argument give a primitive character of order
+$N_-$ in both native isogenies and either triality orientation. The signed
+domain recomputes its basis and normalizer on the supplied X/Y/F data.
+
+In the default adjoint frame the point with $\lambda(t)=z$ is
+
+$$
+ \bigl(z^{q^2-q},\ z^{1-q},\ z^{-q^2+q-1},\ z^{q^2-q^3}\bigr),
+ \qquad z\in\mathbb F_{q^6}^{\times},\quad z^{N_-}=1.
+$$
+
+This follows from $B_-^{-1}$ and the q-Frobenius equations. Geometric
+regularity is separately imposed by the root inequalities; the formula
+does not silently evaluate a collision as a regular point. As before,
+simply connected inputs use their actual original-X coordinates.
+`ambientCharacter(k)` is $k\lambda$, fixing the dual pairing by
+$\theta_k(t)=\zeta_{N_-}^k$ when $\lambda(t)=\zeta_{N_-}$.
+
+Multiplication by $-I$ leaves the rational Weyl centralizer unchanged.
+It therefore still has four actions, generated by $-I$ and $r_\beta$.
+Now $F_-^3=-r_\beta$, so the reflection acts by $-q^3$ on the cyclic
+coordinate. The paired `normalizerActions` and `normalizerPowers` record
+these actions individually, with powers $1,-1,q^3,-q^3$. Hence the
+permissible labels satisfy
+
+$$
+ (q-1)\nmid k,\qquad (q^3+1)\nmid k,\qquad 2k\not\equiv0\pmod{N_-},
+ \qquad k\sim\pm k,\ \pm q^3 k.
+$$
+
+Fixedness under $-q^3$ gives the first divisibility condition. Fixedness
+under $q^3$ gives the second, since $q^3-1=(q-1)(q^2+q+1)$ and
+$\gcd(q^3+1,q^2+q+1)=1$. The third excludes the fixed points of $-1$.
+Every remaining label has trivial rational stabilizer, so the
+Deligne–Lusztig orthogonality and degree arguments apply at every q.
+The torus has split rank one, giving sign minus and degree
+$(q^8+q^4+1)(q^3-1)(q+1)$. Nonprimitive regular labels are allowed.
+
+### Exact coefficients, available classes and zero values
+
+The independent `[11,0]` fixtures in
+`test/fixtures/TrialityNonsplitCubicToralOracle.ts` come directly from the
+three pinned generic sources. They are checked as exact coefficients and
+character monomials, separately from the `[8,0]` fixtures. On a matching
+regular class the four terms are
+
+$$
+ -\theta(z)-\theta(z^{-1})-\theta(z^{q^3})-\theta(z^{-q^3}).
+$$
+
+In the established class charts, each separate argument z and its inverse
+has the following Green coefficient:
+
+| Class columns                        | Coefficients in the listed column order | Class generator               |
+| ------------------------------------ | --------------------------------------- | ----------------------------- |
+| Split-center A1 `[3,0..1]`           | $q^3-1,-1$                              | z of order dividing $q-1$     |
+| Unitary A2 `[9,0..2]`                | $-(q^3+1),-1,-1$                        | z of order dividing $q^2-q+1$ |
+| Nonsplit cubic-center A1 `[10,0..1]` | $-(q+1),-1$                             | z of order dividing $q^3+1$   |
+
+The five ordered odd-q involution coefficients of $\theta(-1)$ are
+$(q^3-1)(q+1),q^3-1,-(q+1),-1,-1$. All native unipotent coefficients
+are also compared, retaining the distinct rational `3311` and `62`
+labels. These checks do not add an unmarked external matrix-label match.
+
+The shared class domain accepts native unipotent records, owned regular
+points, certified marked type-A classes and the odd-q involution classes,
+including the native simply connected A1³ comparison. Valid split-A2,
+positive cubic-center A1 and nonsplit-center A1³ classes have empty
+intersections. Other regular torus types, including Phi12, also miss.
+Unsupported native labels, owners and uncertified centralizers throw.
+
+At q=2 the divisor q−1 is one: **no character label in this family is
+admissible**. Specialization rejects such a row even on a valid class
+with an empty intersection. This differs from the proved zero of an
+available row on a valid class. Cancellation is separate again: at q=3,
+$N_-=56$ and $q^3=N_-/2-1$, so a primitive matching point and k=1 give
+zero while retaining four distinct theta terms. The browser checks
+exercise the mixed formula, this cancellation and the empty q=2 label
+domain through the installed public API.
+
 ## Remaining triality scope
 
 The seven nontrivial-semisimple positive-rank source families
@@ -2207,9 +2366,9 @@ remain different, as listed in the [route map](#supported-rows-and-supplied-clas
   have not been enabled there.
 - The general regular-torus facade uses original-X weights with a
   trivial rational Weyl stabilizer on the shared native, regular and
-  certified marked class domain. Named cyclic facades pin `[8,0]` and
-  `[14,0]`. Source parameter presentations and generator matches for the
-  other regular toral families `[6,0]`, `[11,0]`, `[12,0]`, `[13,0]` and
+  certified marked class domain. Named cyclic facades pin `[8,0]`,
+  `[11,0]` and `[14,0]`. Source parameter presentations and generator matches for the
+  other regular toral families `[6,0]`, `[12,0]`, `[13,0]` and
   `[15,0]` remain separate from the general lattice computation.
 - The supplied-Jordan route for the eight ambient unipotent rows is
   localized to the involution stratum. Existing unipotent-only tables
