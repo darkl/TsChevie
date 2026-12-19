@@ -1,4 +1,4 @@
-import { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
+import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import { integerInverse, multiply, type Matrix } from '../../../../algebra/Matrix.js';
 import { enumerateWeylGroup } from '../../../../coxeter/WeylEnumeration.js';
 import type { Word } from '../../../../coxeter/Coxeter.js';
@@ -46,16 +46,23 @@ export function trialityJordanContributions(
   const column = table.classes.findIndex(
     ([c, a]) => c === selected.geometricIndex && a === selected.componentIndex,
   );
-  if (column < 0)
+  if (column < 0) {
     throw new RangeError('The selected rational class is absent from its centralizer Green table');
+  }
   const entries: TrialityJordanContribution[] = [];
   for (const action of trialityWeylActions(parameter.coset.W)) {
     const key = JSON.stringify(action);
-    if (seen.has(key)) continue;
-    for (const c of elements) seen.add(JSON.stringify(multiply(action, c.action)));
+    if (seen.has(key)) {
+      continue;
+    }
+    for (const c of elements) {
+      seen.add(JSON.stringify(multiply(action, c.action)));
+    }
     const transported = multiply(multiply(integerInverse(action), torus.F), action);
     const relative = positions.get(JSON.stringify(multiply(transported, integerInverse(C.F))));
-    if (relative === undefined) continue;
+    if (relative === undefined) {
+      continue;
+    }
     const row = familySymbolicOrdinaryGreenRow(uc, relative.word);
     const coefficient = integralTypeAPolynomial(table.scalar[row][column]);
     entries.push(

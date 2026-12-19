@@ -21,8 +21,8 @@ import { thetaExpression } from '../../symbolic/SymbolicElementArithmetic.js';
 import type {
   DeligneLusztigExpressionSpecialization,
   DeligneLusztigExpressionTerm,
-  SpecializedDeligneLusztigExpression,
 } from '../../symbolic/ExpressionTypes.js';
+import type { SpecializedTrialityToralCharacter } from './TrialityToralTypes.js';
 import { TrialityJordanClass } from './TrialityJordanClass.js';
 import {
   trialityJordanContributions,
@@ -60,8 +60,11 @@ export class TrialityRegularTorusCharacterExpression {
   readonly degree: LaurentPolynomial;
   /** Sign converting R_T(theta) to the positive-degree irreducible. */
   readonly sign: 1 | -1;
+  /** Relation rows qF_T−I in the caller's integral character lattice. */
   readonly characterRelations: readonly (readonly LaurentPolynomial[])[];
+  /** Nonregular parameters are excluded independently of class existence and zero values. */
   readonly characterConditions: readonly TrialityRegularCharacterCondition[];
+  /** One term per rational connected transport, even when Green coefficients coincide. */
   readonly contributions: readonly TrialityJordanContribution[];
   readonly terms: readonly DeligneLusztigExpressionTerm[];
 
@@ -74,10 +77,12 @@ export class TrialityRegularTorusCharacterExpression {
   ) {
     trialityDomainInput(input);
     ownedTrialityTorus(input, character.torus);
-    if (!(parameter instanceof TrialityJordanClass) || parameter.coset !== input)
+    if (!(parameter instanceof TrialityJordanClass) || parameter.coset !== input) {
       throw new RangeError('Select a Jordan class of this exact triality owner');
-    if (typeof character.name !== 'string' || !/^[_\p{L}][_\p{L}\p{N}]*$/u.test(character.name))
+    }
+    if (typeof character.name !== 'string' || !/^[_\p{L}][_\p{L}\p{N}]*$/u.test(character.name)) {
       throw new RangeError('Select a formal torus-character identifier');
+    }
     const T = character.torus;
     const modulus = characteristicPolynomial(T.F);
     let quotient = modulus;
@@ -86,7 +91,10 @@ export class TrialityRegularTorusCharacterExpression {
       quotient = quotient.divExact(q.sub(1));
       rank++;
     }
-    const sign = rank % 2 === 0 ? 1 : -1;
+    let sign: 1 | -1 = 1;
+    if (rank % 2 !== 0) {
+      sign = -1;
+    }
     const normalizer = trialityWeylActions(input.W).filter(
       (A) => equalMatrices(multiply(T.F, A), multiply(A, T.F)) && !equalMatrices(A, identity(4)),
     );
@@ -122,14 +130,15 @@ export class TrialityRegularTorusCharacterExpression {
   /** Evaluate after checking the complete class stratum and the character stabilizer.
    * character supplies four integral weights in the original X basis, modulo characterRelations.
    * @throws RangeError for an unavailable class, nonregular character, or incompatible field. */
-  specialize(options: DeligneLusztigExpressionSpecialization): SpecializedDeligneLusztigExpression {
+  specialize(options: DeligneLusztigExpressionSpecialization): SpecializedTrialityToralCharacter {
     const { q: fieldSize, values } = validatedEigenvalues(
       this.parameter.coordinates,
       this.conditions,
       options,
     );
-    if (options.character?.length !== 4)
+    if (options.character?.length !== 4) {
       throw new RangeError('A regular torus character needs four original X exponents');
+    }
     const character = options.character.map(integer);
     const smith = smithNormalForm(
       this.characterRelations.map((row) => row.map((p) => p.evaluate(fieldSize).toBigInt())),
@@ -139,10 +148,11 @@ export class TrialityRegularTorusCharacterExpression {
         (x, i) => x - character[i],
       );
       const image = bigMultiply([difference], smith.right)[0];
-      if (image.every((x, i) => x % smith.diagonal[i][i] === 0n))
+      if (image.every((x, i) => x % smith.diagonal[i][i] === 0n)) {
         throw new RangeError('An ordinary toral irreducible requires a regular character');
+      }
     }
-    return specializeExpressionTerms(
+    const result = specializeExpressionTerms(
       fieldSize,
       values,
       symbolicConstant(1).expression,
@@ -150,6 +160,7 @@ export class TrialityRegularTorusCharacterExpression {
       this.terms,
       character,
     );
+    return Object.freeze({ fieldSize: result.fieldSize, value: result.value, terms: result.terms });
   }
 }
 

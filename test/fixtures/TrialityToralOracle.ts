@@ -51,3 +51,44 @@ export const trialityEvenToralColumn: readonly TrialityToralOracleColumn[] = [
   { native: '62(11)', published: ['u_6', 'u_7'], coefficients: [1n] },
   { native: '62(2)', published: ['u_6', 'u_7'], coefficients: [1n] },
 ];
+
+/** Coefficients and dual exponents for [12,0] on [4,*], checked in all three pinned tables. */
+export const trialitySplitA2ToralCoefficients: readonly (readonly bigint[])[] = [
+  [1n, -1n, -1n, 1n],
+  [1n, -1n],
+  [1n],
+];
+
+/** Independent [13,0] on [9,*] coefficients; these are actual ordinary values, with positive degree. */
+export const trialityUnitaryA2ToralCoefficients: readonly (readonly bigint[])[] = [
+  [1n, 1n, -1n, -1n],
+  [1n, 1n],
+  [1n],
+];
+
+/** A polynomial pair (coefficient of k, coefficient of l) in the published exponent a(k,l)/M. */
+export type TrialityDualPhasePair = readonly [readonly bigint[], readonly bigint[]];
+
+/** Eight independent formal character monomials in row [12,0], columns [4,0..2]. */
+export const trialitySplitA2ToralPhases: readonly TrialityDualPhasePair[] = [
+  [[1n], [1n]],
+  [[-1n], [-1n]],
+  [[1n], [-1n]],
+  [[-1n], [1n]],
+  [[1n], [-1n, -2n]],
+  [[-1n, -2n], [-1n]],
+  [[1n, 2n], [1n]],
+  [[-1n], [1n, 2n]],
+];
+
+/** Eight independent formal monomials in row [13,0], columns [9,0..2], with inverse-q transport. */
+export const trialityUnitaryA2ToralPhases: readonly TrialityDualPhasePair[] = [
+  [[1n], [1n]],
+  [[-1n], [-1n]],
+  [[1n], [-1n]],
+  [[-1n], [1n]],
+  [[1n], [-1n, 2n]],
+  [[-1n, 2n], [-1n]],
+  [[1n, -2n], [1n]],
+  [[-1n], [1n, -2n]],
+];

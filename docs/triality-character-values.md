@@ -1,11 +1,14 @@
 # Triality ordinary character values
 
 `trialityToralCharacterExpression` starts the ordinary-character API for
-Steinberg's triality group. The current family is the regular toral series
+Steinberg's triality group. Its cyclic family is the regular toral series
 `[14,0]` in [Deriziotis–Michler, Theorem 4.3 and Table 4.4](https://doi.org/10.1090/S0002-9947-1987-0896007-9).
 It uses a cyclic torus of order $M=q^4-q^2+1$ and works at every prime
 power q, in either triality orientation. Both `3D4` and `3D4sc` retain
 their original root datum and full Frobenius.
+`trialityJordanClass` supplies marked nonregular semisimple and mixed classes;
+`trialityRegularTorusCharacterExpression` evaluates regular toral irreducibles
+on this shared class domain with the full character-lattice presentation.
 
 ## From a supplied class to an ordinary formula
 
@@ -46,8 +49,9 @@ Residues differing by M give the same character; residues related by
 $\{1,-1,q^3,-q^3\}$ label the same row. The API evaluates supplied labels;
 it does not enumerate ordinary irreducibles.
 
-Three class inputs are available:
+The Phi12 evaluator accepts these class inputs:
 
+- `TrialityJordanClass` supplies a certified proper type-A centralizer and its native rational unipotent label.
 - `phi12` supplies the single cyclic element above.
 - `unipotent` supplies a defining `characteristic` and native rational
   Green-column `label`. Characteristic 0 selects any odd field;
@@ -60,8 +64,8 @@ Three class inputs are available:
 A different rational torus type gives an empty sum on its regular
 classes. All class and character conditions are checked before returning
 zero. Scalar or otherwise nonregular points cannot be specialized through
-the regular formula. Nonregular nonunipotent mixed classes have no public
-label bridge in this first slice.
+the regular formula. The following Jordan bridge handles the documented nonregular type-A centralizers.
+Other nonregular strata remain unsupported.
 
 ## Lattice and normalization
 
@@ -183,24 +187,202 @@ The tests check the original-lattice pairing as well as these exact
 cyclotomic values. They do not assign the unmarked default algebraic
 torus generator to ATLAS standard-generator matrices automatically.
 
+## Marked semisimple and mixed classes
+
+Supply the complete vanishing-root subsystem, its rational torus and a native
+unipotent label. This constructs a class family, including its existence
+conditions, without choosing q or a character. In the default adjoint root frame,
+roots 2 and 10 generate the A2 centralizer in this example:
+
+```ts
+import {
+  q,
+  rootdatum,
+  subspets,
+  symbolicConstant,
+  symbolicElement,
+  symbolicFrobenius,
+  trialityJordanClass,
+  trialityRegularTorusCharacterExpression,
+  trialityToralCharacterExpression,
+  twistings,
+} from 'tschevie';
+
+const G = rootdatum('3D4');
+const a = symbolicElement('a', { fieldDegree: 3 });
+const cl = trialityJordanClass(G, {
+  torus: subspets(G, []),
+  coordinates: [a, symbolicFrobenius(a, 2), symbolicConstant(1), symbolicFrobenius(a)],
+  centralizerRoots: [2, 10],
+  characteristic: 2,
+  label: '21',
+});
+const source = twistings(G, []).find(
+  (T) => T.order === 3 && T.F.reduce((sum, row, i) => sum + row[i], 0) === -2,
+);
+if (source === undefined) {
+  throw new Error('Missing the Phi3-squared triality torus');
+}
+const f = trialityRegularTorusCharacterExpression(G, { torus: source, name: 'theta' }, cl);
+const miss = trialityToralCharacterExpression(G, { family: 'phi12', name: 'theta' }, cl);
+console.log(cl.unipotentClass.label, f.terms.length);
+console.log(f.terms.every((term) => term.coefficient.equals(q.neg().add(1))));
+console.log(miss.terms.length);
+```
+
+```text
+21 8
+true
+0
+```
+
+The class conditions impose qF-fixity and exactly this root centralizer:
+roots in the subsystem evaluate to one and every other root evaluates to a
+nonidentity element. They include the defining-characteristic condition and
+retain every variable's field and norm constraints. Label `111` selects identity
+unipotence, `21` the mixed subregular class, and `3` regular unipotence.
+Malformed or unsupported centralizers and unknown labels throw before a zero
+formula is returned. A specialisation where the root pattern changes is an
+unavailable class in this stratum, not a zero character value.
+
+`f.characterRelations` contains the original four-by-four matrix qF_T−I.
+The four entries of `specialize({ character })` are integral X weights modulo
+these relation rows. `characterConditions` lists the nonidentity rational
+normalizer actions that must not fix that quotient character. The formula is
+an actual positive-degree irreducible on this regular-character domain;
+a nonregular character throws, including on an empty torus intersection.
+`contributions` keeps the individual point, original lattice action,
+connected-centralizer word, Green row and column. No transport is replaced by
+a multiplicity, and `terms` exposes the polynomial coefficients and formal theta
+argument trees directly.
+
+## Rational-component and local-value justification
+
+The inputs are Steinberg's connected-centralizer theorem and central-isogeny
+component injection (Endomorphisms of Linear Algebraic Groups, Theorems 8.1 and
+9.1), the Deligne–Lusztig local character formula and scalar-product theorem,
+and the existing type-A Green formulas. A public account of the two Steinberg
+statements and their commutator map appears in
+[Cotner, Introduction](https://arxiv.org/html/2607.00088v1#S1).
+The following consequences specify the normalization used here.
+
+Let pi be the simply connected D4 cover. In odd characteristic its center is
+C2×C2 and triality cycles its three nonidentity elements. Thus both the fixed
+subgroup and H1(F,Z) are trivial. The code verifies the corresponding integral
+statement: the rows of the Cartan matrix together with those of delta−I span
+the entire fundamental-weight lattice. In characteristic two the central
+isogeny is radicial on geometric points; over a finite perfect field it is a
+bijection on rational points. Hence the simply connected and adjoint triality
+finite groups are isomorphic in every characteristic.
+
+For a semisimple element s, the component group A(s) embeds F-equivariantly in
+the cover's center: the embedding sends a lifted centralizer element x to the
+central commutator x*s*x^−1\*s^−1. Connectedness upstairs identifies its kernel
+with the connected centralizer downstairs. In odd characteristic any
+F-stable subgroup of C2×C2 is either trivial or the whole group, since the
+order-three action has no invariant subgroup of order two. Therefore
+A(s)^F=1 and H1(F,A(s))=1. In characteristic two A(s) is already trivial on
+geometric points. A stable geometric semisimple orbit consequently has one
+rational class, and rational components cannot fuse its connected unipotent
+labels. This does not assert that every geometric centralizer is connected.
+
+The implemented class bridge further requires a nonempty proper type-A root
+centralizer whose root characters are saturated. Its center is then a connected
+torus. Unipotent classes descend through this torus by Lang's theorem; their
+rational labels agree with the existing adjoint type-A provider, retaining the
+full return Frobenius and the embedded lattice. No partition-only identification
+between distinct labeled factors is made.
+
+Write points as coordinate columns. Let F_C be the normalized connected
+centralizer Frobenius and F_T the source torus action. For an ambient Weyl
+matrix A, the corresponding point is A(s). Right multiplication by W(C)
+does not change it. The connected coset is rational precisely when
+
+$$
+ A^{-1}F_T A=dF_C,\qquad d\in W(C).
+$$
+
+If a point initially satisfies rationality only modulo the full geometric
+stabilizer, the bijectivity of F−1 on A(s) chooses a unique component correction
+modulo W(C). Thus each distinct rational torus point corresponds to exactly one
+of the surviving connected cosets. Lang's theorem in C supplies the rational
+transport. The local character formula, after canceling its connected-centralizer
+conjugator count, is
+
+$$
+ R_T(\theta)(su)=\sum_{[A]}Q_{dF_C}^{C}(u)\,\theta(A(s)).
+$$
+
+Every summand has weight one. The implementation obtains d in the actual simple
+root frame and reuses its certified field-independent ordinary Green row. A
+missing provider certificate remains an explicit error. The positive irreducible
+is epsilon_G*epsilon_T*R_T(theta); the ambient split rank is two, so the sign is
+(−1) to the split rank of T. A trivial rational Weyl stabilizer gives norm one
+by Deligne–Lusztig orthogonality, and the degree fixes the positive sign.
+All arguments apply at every prime power where the separate class and character
+conditions hold.
+
+For the Phi12 source, every nonidentity point is regular by the integral
+certificate above. Any supplied nonidentity point with a nonempty root
+centralizer therefore has an empty intersection with this source. Its zero is
+proved independently of whether its Green provider has a symbolic row lookup.
+
+## Independent ordered A2 comparisons
+
+All three pinned generic tables give these coefficients on identity,
+subregular and regular unipotence in the centralizer:
+
+| Ordinary family | Class family          | Torus order | Three coefficients on each of eight theta terms |
+| --------------- | --------------------- | ----------- | ----------------------------------------------- |
+| `[12,0]`        | split A2 `[4,0..2]`   | (q²+q+1)²   | (q−1)²(q+1), 1−q, 1                             |
+| `[13,0]`        | unitary A2 `[9,0..2]` | (q²−q+1)²   | −(q−1)(q+1)², q+1, 1                            |
+
+Here is the explicit pairing in the default adjoint X basis. Put
+
+$$
+ u=(0,-1,0,-1),\qquad v=(0,-1,0,1),\qquad\theta=ku+lv.
+$$
+
+For `[12,0]` use the default Phi3-squared torus and class coordinates
+(a,a^(q²),1,a^q), with a^(q²+q+1)=1 and the full root-pattern conditions.
+For `[13,0]` negate both torus Frobenius actions with the longest D4 element
+and use (a,a^(q²),1,a^(−q)), with a^(q²−q+1)=1. The rows u,uF,v,vF have Smith
+factors (1,1,2,2). Their index four is coprime to both odd torus moduli, so k,l
+modulo the respective modulus form the full finite character group: F relates
+each conjugate weight to q^−1 times its generator, and the group has order the
+square of the modulus. This verifies the dual marking without adding scalar lifts.
+
+If c=2q+1 in the split case and c=1−2q in the unitary case, the eight exponents
+of a are
+
+$$
+ k+l,\ -k-l,\ k-l,\ l-k,\ k-cl,\ -ck-l,\ ck+l,\ -k+cl.
+$$
+
+Tests compare every exponent as a polynomial modulo the appropriate cyclotomic
+polynomial, with k and l independent and unevaluated. Direct extraction from
+`3D4.0`, `.11` and `.13` verifies all eighteen coefficient/column comparisons and
+the same eight phase pairs. Secondary exact specializations give mixed values
+−1 at q=2 in the split case and 4 at q=3 in the unitary case for k=l=1.
+Inverse triality orientation and the actual simply connected central isogeny
+are checked on the same formal arguments. These are marked algebraic-family
+comparisons, not an automatic match to named external matrix conjugacy classes.
+
 ## Remaining triality scope
 
-The other six rational torus types, the nontoral Lusztig series, and
-arbitrary nonregular nonunipotent mixed-class labels need further ordinary
-routes. The published formulas provide their next inputs. Central
-extensions such as `3gpin8` also require their full central-character
-transport. Existing Green, unipotent, ICC and Levi support for those data
-does not by itself provide arbitrary ordinary irreducible values.
+The new bridge covers supported proper nonempty type-A centralizers with
+connected center. Disconnected-center strata, including isolated fixed-space
+centralizers, need further rational-label transport. The general regular-torus
+route requires a certified symbolic ordinary Green lookup; it does not yet
+accept ambient unipotent or regular-semisimple inputs. Those inputs remain
+available for Phi12 through its existing API.
 
-A first missing class-side input is published $[4,1]$, the split A2
-centralizer with partition (2,1). At q=2 its semisimple part can be
-represented in the untwisted torus by phases
-$(1/7,4/7,0,2/7)$ in the standard adjoint X basis. Its value on the
-current Phi12 family is zero, as the published row also records.
-The regular input deliberately rejects this point: a nonregular mixed
-rational-label bridge is still needed. This is an implementation gap,
-with a known value formula.
+Nonregular dual characters and the nontoral Lusztig series require their own
+ordinary-row reconstruction. Central extensions such as `3gpin8` also require
+full central-character transport. Existing Green, unipotent, ICC and Levi
+support does not by itself provide those arbitrary ordinary irreducible values.
+The equal-valued characteristic-two u6/u7 matrix match and the unmarked ATLAS
+generator match remain separate external-label tasks.
 
 See the [classical ordinary-character checklist](coverage.md#remaining-classical-ordinary-character-scope)
-for the distinct order-two twisted-D routes and the remaining external
-label correspondences.
+for the distinct order-two twisted-D routes and remaining label correspondences.

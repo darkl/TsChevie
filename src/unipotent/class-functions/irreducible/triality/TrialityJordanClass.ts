@@ -52,7 +52,7 @@ function certifyRationalComponents(input: RootDatumCoset): void {
 
 /**
  * A q-symbolic rational Jordan class in triality, retaining its original lattice and Frobenius.
- * The first domain has a nonempty proper type-A centralizer with connected center and a
+ * The first domain has a nonempty proper type-A centralizer with connected center and
  * trivial rational centralizer components. Native unipotent labels are then field-independent.
  * Root equalities, complementary root inequalities and rationality remain separate conditions.
  */
@@ -61,10 +61,13 @@ export class TrialityJordanClass {
   readonly coset: RootDatumCoset;
   readonly torus: RootDatumSubcoset;
   readonly coordinates: readonly SymbolicElement[];
+  /** Embedded connected centralizer; inputF retains the class torus action before normalization. */
   readonly centralizer: RootDatumSubcoset;
   readonly unipotentClasses: UnipotentClasses;
+  /** Native rational mark and its original geometric/component indices. */
   readonly unipotentClass: DeligneLusztigUnipotentClass;
   readonly characteristic: number;
+  /** Availability of the supplied class, independent of every character and torus intersection. */
   readonly conditions: readonly SymbolicClassCondition[];
 
   /**
@@ -75,8 +78,9 @@ export class TrialityJordanClass {
   constructor(input: RootDatumCoset, parameter: TrialityJordanClassParameter) {
     trialityDomainInput(input);
     ownedTrialityTorus(input, parameter.torus);
-    if (parameter.coordinates.length !== input.W.rank)
+    if (parameter.coordinates.length !== input.W.rank) {
       throw new RangeError('A Jordan point needs every original X coordinate');
+    }
     const C = subspets(input, parameter.centralizerRoots, parameter.torus.twistWord);
     if (
       C.W.semisimpleRank === 0 ||
@@ -93,17 +97,19 @@ export class TrialityJordanClass {
     const matches = uc.rationalClassNames.flatMap((label, index) =>
       label === parameter.label ? [index] : [],
     );
-    if (matches.length !== 1)
+    if (matches.length !== 1) {
       throw new RangeError('Select one exact native rational unipotent label');
+    }
     const index = matches[0];
     const [geometricIndex, componentIndex] = uc.rationalClasses[index];
     const point = Object.freeze(parameter.coordinates.map(immutableElement));
     const one = symbolicConstant(1).expression;
-    const conditions: SymbolicClassCondition[] = [
-      parameter.characteristic === 0
-        ? { kind: 'characteristic-not', prime: 2 }
-        : { kind: 'characteristic-is', prime: parameter.characteristic },
-    ];
+    const conditions: SymbolicClassCondition[] = [];
+    if (parameter.characteristic === 0) {
+      conditions.push({ kind: 'characteristic-not', prime: 2 });
+    } else {
+      conditions.push({ kind: 'characteristic-is', prime: parameter.characteristic });
+    }
     for (const [i, row] of parameter.torus.F.entries()) {
       conditions.push({
         kind: 'equal',
@@ -112,8 +118,12 @@ export class TrialityJordanClass {
       });
     }
     for (const [i, root] of input.W.roots.slice(0, input.W.N).entries()) {
+      let kind: 'equal' | 'not-equal' = 'not-equal';
+      if (C.rootInclusion.includes(i)) {
+        kind = 'equal';
+      }
       conditions.push({
-        kind: C.rootInclusion.includes(i) ? 'equal' : 'not-equal',
+        kind,
         left: trialityWeightValue(root, point).expression,
         right: one,
       });

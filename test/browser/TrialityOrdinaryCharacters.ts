@@ -4,6 +4,12 @@ import {
   q,
   rootdatum,
   symbolicElement,
+  subspets,
+  symbolicConstant,
+  symbolicFrobenius,
+  trialityJordanClass,
+  trialityRegularTorusCharacterExpression,
+  twistings,
   trialityToralCharacterExpression,
 } from 'tschevie';
 
@@ -58,5 +64,44 @@ export function checkTrialityOrdinaryCharacters(): readonly string[] {
       throw new Error('Packed triality toral row lost its ordered rational unipotent labels');
     }
   }
-  return ['triality ordinary toral characters, original lattice and marked theta pairing'];
+  const adjoint = rootdatum('3D4');
+  const a = symbolicElement('a', { fieldDegree: 3 });
+  const cl = trialityJordanClass(adjoint, {
+    torus: subspets(adjoint, []),
+    coordinates: [a, symbolicFrobenius(a, 2), symbolicConstant(1), symbolicFrobenius(a)],
+    centralizerRoots: [2, 10],
+    characteristic: 2,
+    label: '21',
+  });
+  const source = twistings(adjoint, []).find(
+    (T) => T.order === 3 && T.F.reduce((sum, row, i) => sum + row[i], 0) === -2,
+  );
+  if (source === undefined) throw new Error('Missing packed Phi3-squared torus');
+  const mixed = trialityRegularTorusCharacterExpression(
+    adjoint,
+    { torus: source, name: 'theta' },
+    cl,
+  );
+  const miss = trialityToralCharacterExpression(adjoint, { family: 'phi12', name: 'theta' }, cl);
+  if (
+    mixed.terms.length !== 8 ||
+    !mixed.terms.every((t) => t.coefficient.equals(q.neg().add(1))) ||
+    miss.terms.length !== 0 ||
+    !mixed
+      .specialize({
+        fieldSize: 2,
+        character: [0, -2, 0, 0],
+        eigenvalues: { a: new Rational(1, 7) },
+      })
+      .value.equals(-1) ||
+    !miss
+      .specialize({ fieldSize: 2, character: [1], eigenvalues: { a: new Rational(1, 7) } })
+      .value.equals(0)
+  ) {
+    throw new Error('Packed triality marked mixed class, Green weights or torus miss failed');
+  }
+  return [
+    'triality ordinary toral characters, original lattice and marked theta pairing',
+    'triality marked Jordan class, nonzero ordinary mixed value and proven empty intersection',
+  ];
 }
