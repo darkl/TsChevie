@@ -290,12 +290,18 @@ it('specializes a nonzero mixed joint character with a nontrivial norm-one base 
   const f = a.trialityNonsplitToralCharacterExpression(G, theta, primaryClass(7, '2,2,2', 2));
   expect(f.terms).toHaveLength(6);
   expect(f.terms.every((t) => t.coefficient.equals(1) && t.theta.argument.length === 2)).toBe(true);
-  // Source c7,1 at q=4: k=5 is trivial on the norm-one base group, l=1
-  // gives three copies of each inverse pair. This is secondary to the symbolic checks.
+  // 3D4.0.jl, c7,1 (lines 1310–1314): ±l, ±(k+l), ±(k+2l) modulo q+1.
+  // At q=4 and (k,l)=(5,1) these are ±1 twice and ±2 once.
   const r5 = a.CyclotomicNumber.rootOfUnity(5);
-  expect(
-    f
-      .specialize({ fieldSize: 4, character: [5, 1], eigenvalues: { z: new a.Rational(1, 5) } })
-      .value.equals(r5.add(r5.pow(-1)).mul(3)),
-  ).toBe(true);
+  const result = f.specialize({
+    fieldSize: 4,
+    character: [5, 1],
+    eigenvalues: { z: new a.Rational(1, 5) },
+  });
+  expect(result.terms).toHaveLength(6);
+  for (const exponent of [1, -1, 2, -2]) {
+    const matches = result.terms.filter((t) => t.theta.equals(r5.pow(exponent)));
+    expect(matches).toHaveLength(Math.abs(exponent) === 1 ? 2 : 1);
+  }
+  expect(result.value.equals(r5.add(r5.pow(-1)).sub(1))).toBe(true);
 });

@@ -407,8 +407,9 @@ degrees. Family-specific primitive weights, root certificates, character
 exclusions and Fourier transforms remain in their respective domains.
 `toral/TrialityToralDomain.ts` owns the Phi12 cyclic certificate, while
 `toral/TrialityCubicToral.ts` certifies the `[8,0]` and `[11,0]` pairings.
-`toral/TrialitySplitToral.ts` certifies the two `[6,0]` source coordinates
-and converts the same normalizer to their joint parameter action.
+`toral/TrialitySignedToral.ts` certifies the two source coordinates for
+`[6,0]` and `[15,0]` with their respective signed Frobenius returns and
+converts the full normalizer to the joint parameter action.
 `toral/TrialityPhiSquaredToral.ts` shares the index-four lattice certificate,
 order-24 rational normalizer and two-parameter formula construction for
 `[12,0]` and `[13,0]`. Their named Phi3/Phi6 facades retain the original

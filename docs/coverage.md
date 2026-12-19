@@ -1456,12 +1456,13 @@ reuse the general toral engine on native, regular and certified marked inputs.
 The `[11,0]` row domain is empty at q=2; that exclusion is separate from a
 supported zero value or cancellation among matching theta terms.
 
-The named [split toral `[6,0]` route](triality-character-values.md#the-split-toral-family)
-retains two ordered source character residues modulo q³−1 and q−1.
-Its twelve rational-normalizer actions give joint stabilizer exclusions;
-the second theta argument keeps norm transport. Exact source fixtures
-cover all three regimes on the same supplied-class domain. This family
-also has no admissible row at q=2, independently of class validity.
+The [split toral `[6,0]`](triality-character-values.md#the-split-toral-family)
+and [nonsplit toral `[15,0]`](triality-character-values.md#the-nonsplit-toral-family)
+routes retain two ordered source residues modulo (q³−1,q−1) and (q³+1,q+1)
+respectively. Their twelve rational-normalizer actions give joint stabilizer
+exclusions. The second theta argument keeps the corresponding norm transport.
+Exact source fixtures cover all three regimes on the same supplied-class
+domain. Both families have empty row domains at q=2, independently of class validity.
 
 The [Phi3-squared `[12,0]` route](triality-character-values.md#the-phi3-squared-toral-family)
 retains two ordered residues modulo q²+q+1 and all 24 rational-normalizer

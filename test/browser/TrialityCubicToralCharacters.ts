@@ -11,12 +11,13 @@ import {
   symbolicFrobenius,
   trialityCubicToralCharacterExpression,
   trialityNonsplitCubicToralCharacterExpression,
+  trialityNonsplitToralCharacterExpression,
   trialitySplitToralCharacterExpression,
   trialityPhi3SquaredToralCharacterExpression,
   trialityPhi6SquaredToralCharacterExpression,
   trialityJordanClass,
 } from 'tschevie';
-import type { SymbolicElement } from 'tschevie';
+import type { SymbolicElement, TrialityJordanClass } from 'tschevie';
 
 /** Check the named cyclic toral family and its shared class adapter in the packed browser. */
 export function checkTrialityCubicToralCharacters(): readonly string[] {
@@ -372,5 +373,38 @@ function checkNonsplitCubicToralCharacters(): readonly string[] {
   return [
     'triality [11,0] exact mixed coefficients, intermediate norm and cyclic character domain',
     'triality [11,0] regular theta cancellation and separate q=2 character-family absence',
+    ...checkNonsplitToralCharacters(parameter),
   ];
+}
+
+/** Reuse the marked [10,1] class for the two independent norm-one coordinates of [15,0]. */
+function checkNonsplitToralCharacters(cl: TrialityJordanClass): readonly string[] {
+  const f = trialityNonsplitToralCharacterExpression(cl.coset, { name: 'theta' }, cl);
+  const [cubic, base] = f.characterCoordinates;
+  // q=4 and z of order 65. The three inverse pairs have exponents k,
+  // k+13l and 12k+13l in that order-65 group, since N(z)=z^13.
+  const root = CyclotomicNumber.rootOfUnity(65);
+  const expected = [5, 18, 8].reduce(
+    (sum, i) => sum.add(root.pow(i)).add(root.pow(-i)),
+    CyclotomicNumber.of(0),
+  );
+  if (
+    f.publishedCharacter[0] !== 15 ||
+    cubic.degree !== 6 ||
+    !cubic.modulus.equals(q.pow(3).add(1)) ||
+    base.degree !== 2 ||
+    !base.modulus.equals(q.add(1)) ||
+    f.terms.length !== 6 ||
+    !f.terms.every((t) => t.coefficient.equals(1) && t.theta.argument.length === 2) ||
+    !f
+      .specialize({
+        fieldSize: 4,
+        character: [5, 1],
+        eigenvalues: { nonsplitCubicZ: new Rational(1, 65) },
+      })
+      .value.equals(expected)
+  ) {
+    throw new Error('Packed triality [15,0] ordered periods or mixed norm transport failed');
+  }
+  return ['triality [15,0] ordered norm-one parameters and six mixed phases'];
 }
