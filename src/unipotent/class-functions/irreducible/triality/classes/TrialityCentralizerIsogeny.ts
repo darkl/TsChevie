@@ -20,7 +20,9 @@ import { certifyRationalComponents } from '../TrialityInput.js';
  * The original class and torus matching retain source's full lattices and Frobenius.
  * Only ordinary Green values and the uniquely corresponding rational labels use target. */
 export interface TrialityCentralizerIsogeny {
+  /** Original embedded connected centralizer, retained on the supplied Jordan class. */
   readonly source: RootDatumSubcoset;
+  /** Certified comparison model used for ordinary Green values and rational unipotent labels. */
   readonly target: RootDatumSubcoset;
   /** Pullback of target characters, as rows in the original source X basis. */
   readonly characterInclusion: Matrix;
@@ -34,11 +36,17 @@ export interface TrialityCentralizerIsogeny {
 
 /** Ordinary rational labels and Green metadata, with an explicit isogeny when their model differs. */
 export interface TrialityCentralizerClassData {
+  /** Provider metadata on source, or on transport.target when a comparison is needed. */
   readonly classes: UnipotentClasses;
   readonly transport?: TrialityCentralizerIsogeny;
 }
 
 const adjointModels = new WeakMap<RootDatumCoset, RootDatumCoset>();
+
+/** Compare the ordered root and Frobenius indices directly, without a serialized representation. */
+function equalIndices(source: readonly number[], target: readonly number[]): boolean {
+  return source.length === target.length && source.every((value, i) => value === target[i]);
+}
 
 /** Construct the adjoint root-coordinate model, retaining the given complete Frobenius action. */
 function adjointModel(input: RootDatumCoset): RootDatumCoset {
@@ -80,8 +88,8 @@ function cyclicA1Isogeny(
   const dual = freezeMatrix(transpose(A));
   if (
     target.W.rootLattice.quotient.torsion.length !== 0 ||
-    JSON.stringify(source.rootInclusion) !== JSON.stringify(target.rootInclusion) ||
-    JSON.stringify(source.phi) !== JSON.stringify(target.phi) ||
+    !equalIndices(source.rootInclusion, target.rootInclusion) ||
+    !equalIndices(source.phi, target.phi) ||
     !equalMatrices(multiply(target.W.roots, A), source.W.roots) ||
     !equalMatrices(multiply(source.W.coroots, dual), target.W.coroots) ||
     !equalMatrices(multiply(target.F, A), multiply(A, source.F)) ||

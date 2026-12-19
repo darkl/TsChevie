@@ -1,39 +1,36 @@
-import { characteristicPolynomial } from '../../../../algebra/CharacteristicPolynomial.js';
-import { LaurentPolynomial, q } from '../../../../algebra/LaurentPolynomial.js';
+import { LaurentPolynomial, q } from '../../../../../algebra/LaurentPolynomial.js';
 import {
-  equalMatrices,
   fractions,
-  freezeMatrix,
   integerInverse,
   inverse,
   multiply,
   rationalMultiply,
   type Matrix,
-} from '../../../../algebra/Matrix.js';
-import { integer, safeNumber } from '../../../../algebra/Rational.js';
-import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
-import { subspets, type RootDatumSubcoset } from '../../../../rootdata/RootDatumSubcoset.js';
-import { reflectionWord } from '../../../../rootdata/semisimple/geometric/SemisimpleWeyl.js';
-import type { CyclicTorusCharacterParameter } from '../../symbolic/CyclicTorusCharacters.js';
+} from '../../../../../algebra/Matrix.js';
+import { integer, safeNumber } from '../../../../../algebra/Rational.js';
+import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
+import { subspets, type RootDatumSubcoset } from '../../../../../rootdata/RootDatumSubcoset.js';
+import { reflectionWord } from '../../../../../rootdata/semisimple/geometric/SemisimpleWeyl.js';
+import type { CyclicTorusCharacterParameter } from '../../../symbolic/CyclicTorusCharacters.js';
 import type {
   DeligneLusztigExpressionSpecialization,
   DeligneLusztigExpressionTerm,
-} from '../../symbolic/ExpressionTypes.js';
-import { thetaExpression } from '../../symbolic/SymbolicElementArithmetic.js';
-import type { SymbolicClassCondition } from '../../symbolic/SymbolicElementTypes.js';
+} from '../../../symbolic/ExpressionTypes.js';
+import { thetaExpression } from '../../../symbolic/SymbolicElementArithmetic.js';
+import type { SymbolicClassCondition } from '../../../symbolic/SymbolicElementTypes.js';
 import type {
   TrialityOrdinaryClass,
   TrialityJordanContribution,
-} from './classes/TrialityClassTypes.js';
+} from '../classes/TrialityClassTypes.js';
 import {
   certifyRationalComponents,
   trialityDomainInput,
   trialityFixedCentralNode,
   trialityNegativeTwist,
   trialityWeightValue,
-  trialityWeylActions,
-} from './TrialityInput.js';
+} from '../TrialityInput.js';
 import { TrialityRegularTorusCharacterExpression } from './TrialityRegularTorus.js';
+import { trialityTorusDomain } from './TrialityTorusDomain.js';
 import type { SpecializedTrialityToralCharacter } from './TrialityToralTypes.js';
 
 /** Formal character of the cyclic cubic torus in ordinary family [8,0] or [11,0]. */
@@ -105,8 +102,9 @@ function cubicToralDomain(input: RootDatumCoset, family: 8 | 11): CubicToralDoma
     twist.push(...trialityNegativeTwist(input));
   }
   const torus = subspets(input, [], twist);
+  const data = trialityTorusDomain(input, torus);
   const modulus = q.pow(3).sub(cubicSign).mul(q.add(cubicSign));
-  if (!characteristicPolynomial(torus.F).equals(modulus)) {
+  if (!data.modulus.equals(modulus)) {
     throw new RangeError('The marked cubic torus must retain its full qF-I order');
   }
   const weight = Object.freeze(W.simpleroots[fixed].map((x, i) => 0 - x - W.simpleroots[outer][i]));
@@ -130,9 +128,7 @@ function cubicToralDomain(input: RootDatumCoset, family: 8 | 11): CubicToralDoma
   }
   // A unimodular root-lattice basis lambda F^-j identifies its quotient with Z/N.
   const inverseBasis = integerInverse(rootCoordinates(basis));
-  const normalizer = trialityWeylActions(W)
-    .filter((A) => equalMatrices(multiply(torus.F, A), multiply(A, torus.F)))
-    .map(freezeMatrix);
+  const normalizer = data.normalizer;
   const powers = normalizer.map(
     (A) => new LaurentPolynomial(multiply(rootCoordinates(multiply([weight], A)), inverseBasis)[0]),
   );
@@ -145,7 +141,7 @@ function cubicToralDomain(input: RootDatumCoset, family: 8 | 11): CubicToralDoma
     torus,
     modulus,
     weight,
-    normalizer: Object.freeze(normalizer),
+    normalizer,
     powers: Object.freeze(powers),
   });
   cache.set(input, result);

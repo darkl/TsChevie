@@ -656,24 +656,24 @@ export {
 export {
   TrialityToralCharacterExpression,
   trialityToralCharacterExpression,
-} from './class-functions/irreducible/triality/TrialityToralExpression.js';
+} from './class-functions/irreducible/triality/toral/TrialityToralExpression.js';
 export type {
   TrialityToralCharacter,
   TrialityToralClass,
   TrialityToralCharacterCondition,
   SpecializedTrialityToralCharacter,
-} from './class-functions/irreducible/triality/TrialityToralTypes.js';
+} from './class-functions/irreducible/triality/toral/TrialityToralTypes.js';
 export {
   TrialityCubicToralCharacterExpression,
   trialityCubicToralCharacterExpression,
   TrialityNonsplitCubicToralCharacterExpression,
   trialityNonsplitCubicToralCharacterExpression,
-} from './class-functions/irreducible/triality/TrialityCubicToral.js';
+} from './class-functions/irreducible/triality/toral/TrialityCubicToral.js';
 export type {
   TrialityCubicToralCharacter,
   TrialityCubicToralCharacterCoordinate,
   TrialityCubicToralCharacterCondition,
-} from './class-functions/irreducible/triality/TrialityCubicToral.js';
+} from './class-functions/irreducible/triality/toral/TrialityCubicToral.js';
 
 export {
   TrialityJordanClass,
@@ -684,11 +684,11 @@ export type { TrialityCentralizerIsogeny } from './class-functions/irreducible/t
 export {
   TrialityRegularTorusCharacterExpression,
   trialityRegularTorusCharacterExpression,
-} from './class-functions/irreducible/triality/TrialityRegularTorus.js';
+} from './class-functions/irreducible/triality/toral/TrialityRegularTorus.js';
 export type {
   TrialityRegularTorusCharacter,
   TrialityRegularCharacterCondition,
-} from './class-functions/irreducible/triality/TrialityRegularTorus.js';
+} from './class-functions/irreducible/triality/toral/TrialityRegularTorus.js';
 export type { TrialityJordanContribution } from './class-functions/irreducible/triality/TrialityJordanContributions.js';
 
 export {
@@ -699,7 +699,7 @@ export type {
   TrialityInvolutionClassIndex,
   TrialityInvolutionFactor,
 } from './class-functions/irreducible/triality/involution/TrialityInvolutionClass.js';
-export type { TrialitySuppliedJordanClass } from './class-functions/irreducible/triality/TrialityToralTypes.js';
+export type { TrialitySuppliedJordanClass } from './class-functions/irreducible/triality/toral/TrialityToralTypes.js';
 export type {
   TrialityOrdinaryClass,
   TrialityUnipotentClassParameter,

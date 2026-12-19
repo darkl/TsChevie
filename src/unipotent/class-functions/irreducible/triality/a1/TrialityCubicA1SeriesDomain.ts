@@ -1,10 +1,8 @@
-import { characteristicPolynomial } from '../../../../../algebra/CharacteristicPolynomial.js';
 import { LaurentPolynomial, q } from '../../../../../algebra/LaurentPolynomial.js';
 import { matrixPower, multiply } from '../../../../../algebra/Matrix.js';
 import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
 import { subspets } from '../../../../../rootdata/RootDatumSubcoset.js';
 import { reflectionWord } from '../../../../../rootdata/semisimple/geometric/SemisimpleWeyl.js';
-import { connectedOrderPolynomial } from '../../../../../rootdata/semisimple/rational/ReductiveOrder.js';
 import {
   certifyRationalComponents,
   trialityDomainInput,
@@ -12,6 +10,7 @@ import {
   trialityNegativeTwist,
 } from '../TrialityInput.js';
 import type { TrialityA1SeriesDomain } from './TrialityA1SeriesDomain.js';
+import { trialityTorusDomain } from '../toral/TrialityTorusDomain.js';
 
 const domains = {
   split: new WeakMap<RootDatumCoset, TrialityA1SeriesDomain>(),
@@ -86,12 +85,13 @@ function cubicDomain(input: RootDatumCoset, form: 'split' | 'nonsplit'): Trialit
   ] as const;
   const modulus = q.pow(3).sub(sign);
   const orders = [modulus.mul(q.sub(sign)), modulus.mul(q.add(sign))];
+  const toral = [trialityTorusDomain(input, tori[0]), trialityTorusDomain(input, tori[1])] as const;
   for (const [i, torus] of tori.entries()) {
     const transported = lambda.map((_, j) =>
       lambda.reduce((sum, x, k) => sum.add(x.mul(torus.F[k][j])), LaurentPolynomial.of(0)),
     );
     if (
-      !characteristicPolynomial(torus.F).equals(orders[i]) ||
+      !toral[i].modulus.equals(orders[i]) ||
       transported.some((x, j) => !x.shift(1).sub(lambda[j]).equals(modulus.mul(weight[j])))
     ) {
       throw new RangeError(
@@ -99,17 +99,13 @@ function cubicDomain(input: RootDatumCoset, form: 'split' | 'nonsplit'): Trialit
       );
     }
   }
-  const primePart = connectedOrderPolynomial(input).shift(-input.W.N);
   const result = Object.freeze({
     centerSign: sign,
     modulus,
     weight,
     dualLeviRoots: Object.freeze(roots),
     tori: Object.freeze(tori),
-    degrees: Object.freeze([
-      primePart.divExact(orders[0]),
-      primePart.divExact(orders[1]).neg(),
-    ] as const),
+    degrees: Object.freeze([toral[0].signedDegree, toral[1].signedDegree] as const),
   });
   cache.set(input, result);
   return result;

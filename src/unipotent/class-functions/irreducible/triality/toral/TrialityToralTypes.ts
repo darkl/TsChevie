@@ -1,14 +1,14 @@
-import type { TrialityInvolutionClass } from './involution/TrialityInvolutionClass.js';
-import type { TrialityJordanClass } from './TrialityJordanClass.js';
+import type { TrialityInvolutionClass } from '../involution/TrialityInvolutionClass.js';
+import type { TrialityJordanClass } from '../TrialityJordanClass.js';
 import type {
   TrialityUnipotentClassParameter,
   TrialityRegularSemisimpleClassParameter,
-} from './classes/TrialityClassTypes.js';
-import type { Matrix } from '../../../../algebra/Matrix.js';
-import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
-import type { RootDatumSubcoset } from '../../../../rootdata/RootDatumSubcoset.js';
-import type { SymbolicElement } from '../../symbolic/SymbolicElementTypes.js';
-import type { SpecializedDeligneLusztigExpression } from '../../symbolic/ExpressionTypes.js';
+} from '../classes/TrialityClassTypes.js';
+import type { Matrix } from '../../../../../algebra/Matrix.js';
+import type { LaurentPolynomial } from '../../../../../algebra/LaurentPolynomial.js';
+import type { RootDatumSubcoset } from '../../../../../rootdata/RootDatumSubcoset.js';
+import type { SymbolicElement } from '../../../symbolic/SymbolicElementTypes.js';
+import type { SpecializedDeligneLusztigExpression } from '../../../symbolic/ExpressionTypes.js';
 
 /** Regular toral series [14,0] in Deriziotis–Michler's triality convention. */
 export interface TrialityToralCharacter {

@@ -40,14 +40,40 @@ The class label `[2,j]` and dual character series `[2,*]` are separate axes.
 Likewise, the eight unipotent rows above are supported on that involution
 stratum; their presence does not supply values on every class.
 
-Use `conditions` for class availability, `characterConditions` for the row's
-field/residue domain, `combination` for the normalized torus formula,
-`contributions` for individual transports and `terms` for the formula summands.
+The named toral facades pin `[8,0]`, `[11,0]` and `[14,0]` and take one
+cyclic character exponent. The general `trialityRegularTorusCharacterExpression`
+instead takes an owned torus and four original-X weights, modulo its
+`characterRelations`. Those weights are not four independent cyclic residues.
+The general route does not assign the remaining source-family names or choose
+their published parameter pairings.
+
+Expression objects expose `conditions` for class availability,
+`characterConditions` for the row's field/residue domain, `terms` for the
+formula summands and `specialize` for exact evaluation. The A1/A2 and dual
+involution expressions also expose their normalized torus `combination` and
+expanded `contributions`. General and cubic toral expressions retain individual
+`contributions`; Phi12 exposes its resulting cyclic terms directly. The scalar
+`trialityInvolutionUnipotentValue` route is described separately below.
+
 The A1/A2 routes collect equal scalar arguments. The dual involution route
 keeps each term's prescribed `twiceCharacterWeight`, even when bare arguments
 agree. A valid class can have a torus miss or character cancellation. Its
 availability and the character conditions are still checked before an exact
-specialization returns zero.
+specialization returns zero. In particular, the `[11,0]` character-label domain
+is empty at q=2; this is distinct from the zero value of an available row.
+
+### Checked marks and external labels
+
+| Route                                                                                                                                                   | Checked convention                                                                                                           | Matching boundary                                                                                                               |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| [Cubic toral `[8,0]`](#the-cyclic-cubic-toral-family) and [`[11,0]`](#the-nonsplit-cubic-toral-family)                                                  | Primitive original-X weight, full source Frobenius, rational normalizer, residue exclusions and ordered generic coefficients | An external matrix generator still needs an explicit transport to the declared cyclic mark                                      |
+| [Cubic-center A1 `[5,*]`](#the-two-cubic-center-a1-rows) and [`[10,*]`](#the-two-nonsplit-cubic-center-a1-rows)                                         | Ordered trivial/Steinberg labels of the fixed SL2(q) factor, cubic character periods and supplied class charts               | These source labels do not assign arbitrary external character or matrix-class numbers                                          |
+| [Native A1³ comparison](#native-a1-cubed-class-transport)                                                                                               | Original embedded centralizer, paired root maps, full Frobenius and ordinary rational unipotent labels                       | The comparison transfers ordinary class/Green inputs; native generalized Springer and ICC metadata retain their existing guards |
+| [Phi12 external anchor](#exact-sources-and-ordered-labels) and [involution representative anchor](#ordered-signs-and-the-primary-representative-anchor) | The stated q=2 generator/character marking and q=3 square-map identification                                                 | These are specific anchors; a changed generator or representative requires its own identification                               |
+
+Equal values on the characteristic-two `62(11)` and `62(2)` pair do not order
+external matrix representatives. Both native labels remain distinct in the
+API and exact fixtures.
 
 The [source labels](#exact-sources-and-ordered-labels),
 [involution representative anchor](#ordered-signs-and-the-primary-representative-anchor),

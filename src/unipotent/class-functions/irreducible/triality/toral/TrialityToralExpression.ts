@@ -1,23 +1,23 @@
-import type { RootDatum } from '../../../../rootdata/RootDatum.js';
-import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
-import type { RootDatumSubcoset } from '../../../../rootdata/RootDatumSubcoset.js';
-import type { Matrix } from '../../../../algebra/Matrix.js';
-import { integer } from '../../../../algebra/Rational.js';
-import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
-import type { CyclicTorusCharacterParameter } from '../../symbolic/CyclicTorusCharacters.js';
-import { validatedEigenvalues } from '../../symbolic/ConstrainedSpecialization.js';
-import { specializeExpressionTerms } from '../../symbolic/EigenvalueSpecialization.js';
-import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
+import type { RootDatum } from '../../../../../rootdata/RootDatum.js';
+import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
+import type { RootDatumSubcoset } from '../../../../../rootdata/RootDatumSubcoset.js';
+import type { Matrix } from '../../../../../algebra/Matrix.js';
+import { integer } from '../../../../../algebra/Rational.js';
+import type { LaurentPolynomial } from '../../../../../algebra/LaurentPolynomial.js';
+import type { CyclicTorusCharacterParameter } from '../../../symbolic/CyclicTorusCharacters.js';
+import { validatedEigenvalues } from '../../../symbolic/ConstrainedSpecialization.js';
+import { specializeExpressionTerms } from '../../../symbolic/EigenvalueSpecialization.js';
+import { symbolicConstant } from '../../../symbolic/SymbolicElements.js';
 import type {
   SymbolicElement,
   SymbolicClassCondition,
-} from '../../symbolic/SymbolicElementTypes.js';
+} from '../../../symbolic/SymbolicElementTypes.js';
 import type {
   DeligneLusztigExpressionSpecialization,
   DeligneLusztigExpressionTerm,
-} from '../../symbolic/ExpressionTypes.js';
+} from '../../../symbolic/ExpressionTypes.js';
 import { trialityToralDomain, type TrialityToralDomain } from './TrialityToralDomain.js';
-import { trialityCharacterIdentifier } from './TrialityInput.js';
+import { trialityCharacterIdentifier } from '../TrialityInput.js';
 import { trialityCyclicPoint, trialityToralClassData } from './TrialityToralClasses.js';
 import type {
   TrialityToralCharacter,

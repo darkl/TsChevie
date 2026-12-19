@@ -1,42 +1,33 @@
-import { characteristicPolynomial } from '../../../../algebra/CharacteristicPolynomial.js';
-import { smithNormalForm } from '../../../../algebra/IntegerLattice.js';
-import { LaurentPolynomial, q } from '../../../../algebra/LaurentPolynomial.js';
-import {
-  bigMultiply,
-  equalMatrices,
-  identity,
-  multiply,
-  toBig,
-  type Matrix,
-} from '../../../../algebra/Matrix.js';
-import { integer } from '../../../../algebra/Rational.js';
-import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
-import type { RootDatumSubcoset } from '../../../../rootdata/RootDatumSubcoset.js';
-import { connectedOrderPolynomial } from '../../../../rootdata/semisimple/rational/ReductiveOrder.js';
-import { validatedEigenvalues } from '../../symbolic/ConstrainedSpecialization.js';
-import { specializeExpressionTerms } from '../../symbolic/EigenvalueSpecialization.js';
-import type { SymbolicClassCondition } from '../../symbolic/SymbolicElementTypes.js';
-import { symbolicConstant } from '../../symbolic/SymbolicElements.js';
-import { thetaExpression } from '../../symbolic/SymbolicElementArithmetic.js';
+import { smithNormalForm } from '../../../../../algebra/IntegerLattice.js';
+import type { LaurentPolynomial } from '../../../../../algebra/LaurentPolynomial.js';
+import { bigMultiply, toBig, type Matrix } from '../../../../../algebra/Matrix.js';
+import { integer } from '../../../../../algebra/Rational.js';
+import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
+import type { RootDatumSubcoset } from '../../../../../rootdata/RootDatumSubcoset.js';
+import { validatedEigenvalues } from '../../../symbolic/ConstrainedSpecialization.js';
+import { specializeExpressionTerms } from '../../../symbolic/EigenvalueSpecialization.js';
+import type { SymbolicClassCondition } from '../../../symbolic/SymbolicElementTypes.js';
+import { symbolicConstant } from '../../../symbolic/SymbolicElements.js';
+import { thetaExpression } from '../../../symbolic/SymbolicElementArithmetic.js';
 import type {
   DeligneLusztigExpressionSpecialization,
   DeligneLusztigExpressionTerm,
-} from '../../symbolic/ExpressionTypes.js';
+} from '../../../symbolic/ExpressionTypes.js';
 import type { SpecializedTrialityToralCharacter } from './TrialityToralTypes.js';
-import type { TrialityJordanClass } from './TrialityJordanClass.js';
-import { trialityClassInput } from './classes/TrialityClassInput.js';
-import { trialityClassContributions } from './classes/TrialityClassContributions.js';
+import type { TrialityJordanClass } from '../TrialityJordanClass.js';
+import { trialityClassInput } from '../classes/TrialityClassInput.js';
+import { trialityClassContributions } from '../classes/TrialityClassContributions.js';
 import type {
   TrialityClassData,
   TrialityOrdinaryClass,
   TrialityJordanContribution,
-} from './classes/TrialityClassTypes.js';
+} from '../classes/TrialityClassTypes.js';
 import {
   ownedTrialityTorus,
   trialityDomainInput,
-  trialityWeylActions,
   trialityCharacterIdentifier,
-} from './TrialityInput.js';
+} from '../TrialityInput.js';
+import { trialityTorusDomain } from './TrialityTorusDomain.js';
 
 /** A formal character in the source torus's original integral X lattice. */
 export interface TrialityRegularTorusCharacter {
@@ -89,38 +80,21 @@ export class TrialityRegularTorusCharacterExpression<
       throw new RangeError('Select a formal torus-character identifier');
     }
     const T = character.torus;
-    const modulus = characteristicPolynomial(T.F);
-    let quotient = modulus;
-    let rank = 0;
-    while (quotient.evaluate(1).equals(0)) {
-      quotient = quotient.divExact(q.sub(1));
-      rank++;
-    }
-    let sign: 1 | -1 = 1;
-    if (rank % 2 !== 0) {
-      sign = -1;
-    }
-    const normalizer = trialityWeylActions(input.W).filter(
-      (A) => equalMatrices(multiply(T.F, A), multiply(A, T.F)) && !equalMatrices(A, identity(4)),
-    );
+    const domain = trialityTorusDomain(input, T);
     this.coset = input;
     this.torus = T;
     this.character = Object.freeze({ ...character });
     this.parameter = data.parameter;
     this.#data = data;
-    this.degree = connectedOrderPolynomial(input).shift(-input.W.N).divExact(modulus);
-    this.sign = sign;
-    this.characterRelations = Object.freeze(
-      T.F.map((row, i) => Object.freeze(row.map((x, j) => q.mul(x).sub(i === j ? 1 : 0)))),
-    );
-    this.characterConditions = Object.freeze(
-      normalizer.map((action) => Object.freeze({ kind: 'not-fixed' as const, action })),
-    );
+    this.degree = domain.degree;
+    this.sign = domain.sign;
+    this.characterRelations = domain.characterRelations;
+    this.characterConditions = domain.characterConditions;
     this.contributions = trialityClassContributions(T, data);
     this.terms = Object.freeze(
       this.contributions.map((c) =>
         Object.freeze({
-          coefficient: c.coefficient.mul(sign),
+          coefficient: c.coefficient.mul(domain.sign),
           theta: thetaExpression(c.point.map((x) => x.expression)),
         }),
       ),

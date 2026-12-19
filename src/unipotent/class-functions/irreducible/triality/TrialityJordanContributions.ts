@@ -2,7 +2,7 @@ import type { RootDatumSubcoset } from '../../../../rootdata/RootDatumSubcoset.j
 import { trialityClassInput } from './classes/TrialityClassInput.js';
 import { trialityClassContributions } from './classes/TrialityClassContributions.js';
 import type { TrialityJordanContribution } from './classes/TrialityClassTypes.js';
-import type { TrialitySuppliedJordanClass } from './TrialityToralTypes.js';
+import type { TrialitySuppliedJordanClass } from './toral/TrialityToralTypes.js';
 
 export type { TrialityJordanContribution } from './classes/TrialityClassTypes.js';
 

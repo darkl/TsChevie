@@ -398,11 +398,17 @@ quotient helper applies the additional central-character condition.
 
 `irreducible/triality/TrialityInput.ts` shares the original-frame Weyl actions,
 owned-torus and character-name checks, fixed central node and symbolic weight
-evaluation. `TrialityToralDomain.ts` owns the Phi12 cyclic certificate.
-`TrialityCubicToral.ts` certifies both signed cubic pairings, `[8,0]` and
-`[11,0]`, with their four rational normalizer actions and distinct exclusions.
-Its stable named facades share term compression from `TrialityRegularTorus.ts`;
-the latter retains the full character relation matrix and stabilizer check.
+evaluation. The `toral` group gathers the toral facades, cyclic certificates and
+class/term adapters. Its `TrialityTorusDomain.ts` caches the order polynomial,
+degree signs, original-X relation matrix and complete rational normalizer of
+each owned source torus. The general toral engine, Phi12 and signed cubic
+domains share that data; the cubic-center A1 return tori also reuse its signed
+degrees. Family-specific primitive weights, root certificates, character
+exclusions and Fourier transforms remain in their respective domains.
+`toral/TrialityToralDomain.ts` owns the Phi12 cyclic certificate, while
+`toral/TrialityCubicToral.ts` certifies the `[8,0]` and `[11,0]` pairings.
+Their stable public facades share term compression through
+`toral/TrialityRegularTorus.ts`, which retains the full stabilizer check.
 `classes` shares native unipotent-label lookup, regular-point conditions and
 connected torus/Green transports. Phi12 and the dual involution series reuse
 that adapter; the existing Jordan-transport module remains a stable facade.

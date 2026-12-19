@@ -1,7 +1,7 @@
 import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
 import { TrialityInvolutionClass } from '../involution/TrialityInvolutionClass.js';
 import { TrialityJordanClass } from '../TrialityJordanClass.js';
-import type { TrialitySuppliedJordanClass } from '../TrialityToralTypes.js';
+import type { TrialitySuppliedJordanClass } from '../toral/TrialityToralTypes.js';
 import { TrialityA1CharacterExpression } from './TrialityA1Expression.js';
 import { trialityA1SeriesDomain } from './TrialityA1SeriesDomain.js';
 import type { TrialitySplitA1Character } from './TrialityA1SeriesTypes.js';

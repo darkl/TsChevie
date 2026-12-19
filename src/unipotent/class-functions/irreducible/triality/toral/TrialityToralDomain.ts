@@ -1,8 +1,7 @@
-import { characteristicPolynomial } from '../../../../algebra/CharacteristicPolynomial.js';
-import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
-import { LaurentPolynomial, q } from '../../../../algebra/LaurentPolynomial.js';
+import { characteristicPolynomial } from '../../../../../algebra/CharacteristicPolynomial.js';
+import { CyclotomicNumber } from '../../../../../algebra/CyclotomicNumber.js';
+import { LaurentPolynomial, q } from '../../../../../algebra/LaurentPolynomial.js';
 import {
-  equalMatrices,
   fractions,
   freezeMatrix,
   identity,
@@ -11,15 +10,15 @@ import {
   multiply,
   transpose,
   type Matrix,
-} from '../../../../algebra/Matrix.js';
-import { lcm, safeNumber } from '../../../../algebra/Rational.js';
-import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
-import type { RootDatum } from '../../../../rootdata/RootDatum.js';
-import type { RootDatumSubcoset } from '../../../../rootdata/RootDatumSubcoset.js';
-import { twistings } from '../../../../rootdata/Twistings.js';
-import { connectedOrderPolynomial } from '../../../../rootdata/semisimple/rational/ReductiveOrder.js';
+} from '../../../../../algebra/Matrix.js';
+import { lcm, safeNumber } from '../../../../../algebra/Rational.js';
+import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
+import type { RootDatum } from '../../../../../rootdata/RootDatum.js';
+import type { RootDatumSubcoset } from '../../../../../rootdata/RootDatumSubcoset.js';
+import { twistings } from '../../../../../rootdata/Twistings.js';
 import type { TrialityCyclicLattice } from './TrialityToralTypes.js';
-import { trialityDomainInput, ownedTrialityTorus, trialityWeylActions } from './TrialityInput.js';
+import { trialityDomainInput, ownedTrialityTorus } from '../TrialityInput.js';
+import { trialityTorusDomain } from './TrialityTorusDomain.js';
 
 /** Root/lattice data shared by every supplied class in one Phi12 series. */
 export interface TrialityToralDomain extends TrialityCyclicLattice {
@@ -144,7 +143,8 @@ export function trialityToralDomain(
   if (prior !== undefined) {
     return prior;
   }
-  const actions = trialityWeylActions(input.W);
+  const data = trialityTorusDomain(input, torus);
+  const actions = data.weylActions;
   let model: TrialityCyclicLattice;
   if (weight === undefined) {
     model = primitiveCyclicLattice(input.W, torus.F, actions);
@@ -152,9 +152,7 @@ export function trialityToralDomain(
     model = cyclicBasis(weight, torus.F);
   }
   certifyRoots(input.W, model, modulus);
-  const normalizer = actions.filter((action) =>
-    equalMatrices(multiply(torus.F, action), multiply(action, torus.F)),
-  );
+  const normalizer = data.normalizer;
   const orbit = normalizer.map(
     (action) => multiply(multiply([model.weight], action), model.inverseBasis)[0],
   );
@@ -165,14 +163,13 @@ export function trialityToralDomain(
   ) {
     throw new Error('The Phi12 rational normalizer failed its four-weight certificate');
   }
-  const degree = connectedOrderPolynomial(input).shift(-input.W.N).divExact(modulus);
   const result = Object.freeze({
     ...model,
     torus,
     modulus,
-    degree,
+    degree: data.degree,
     weylActions: actions,
-    normalizer: Object.freeze(normalizer),
+    normalizer,
   });
   cache.set(key, result);
   return result;

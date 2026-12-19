@@ -1,22 +1,22 @@
-import { TrialityInvolutionClass } from './involution/TrialityInvolutionClass.js';
-import { TrialityJordanClass } from './TrialityJordanClass.js';
-import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
-import { symbolicConstant, symbolicFrobenius } from '../../symbolic/SymbolicElements.js';
+import { TrialityInvolutionClass } from '../involution/TrialityInvolutionClass.js';
+import { TrialityJordanClass } from '../TrialityJordanClass.js';
+import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
+import { symbolicConstant, symbolicFrobenius } from '../../../symbolic/SymbolicElements.js';
 import {
   elementProduct,
   immutableElement,
   thetaExpression,
-} from '../../symbolic/SymbolicElementArithmetic.js';
+} from '../../../symbolic/SymbolicElementArithmetic.js';
 import type {
   SymbolicClassCondition,
   SymbolicElement,
-} from '../../symbolic/SymbolicElementTypes.js';
-import type { DeligneLusztigExpressionTerm } from '../../symbolic/ExpressionTypes.js';
+} from '../../../symbolic/SymbolicElementTypes.js';
+import type { DeligneLusztigExpressionTerm } from '../../../symbolic/ExpressionTypes.js';
 import type { TrialityToralDomain } from './TrialityToralDomain.js';
-import { trialityWeightValue } from './TrialityInput.js';
-import { trialityClassInput } from './classes/TrialityClassInput.js';
-import { trialityClassContributions } from './classes/TrialityClassContributions.js';
-import type { TrialityClassData } from './classes/TrialityClassTypes.js';
+import { trialityWeightValue } from '../TrialityInput.js';
+import { trialityClassInput } from '../classes/TrialityClassInput.js';
+import { trialityClassContributions } from '../classes/TrialityClassContributions.js';
+import type { TrialityClassData } from '../classes/TrialityClassTypes.js';
 import type { TrialityToralClass } from './TrialityToralTypes.js';
 
 /** Normalized supplied class, with availability predicates separate from its character sum. */
