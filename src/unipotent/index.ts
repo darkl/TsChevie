@@ -734,3 +734,17 @@ export type {
   TrialityInvolutionCharacterContribution,
   SpecializedTrialityInvolutionCharacter,
 } from './class-functions/irreducible/triality/series/TrialityS2SeriesTypes.js';
+
+export {
+  TrialityUnitaryA2CharacterExpression,
+  trialityUnitaryA2CharacterExpression,
+} from './class-functions/irreducible/triality/series/TrialityUnitaryA2Series.js';
+export type {
+  TrialityUnitaryA2Character,
+  TrialityUnitaryA2CharacterCondition,
+  TrialityUnitaryA2CharacterCoordinate,
+  TrialityUnitaryA2CharacterTerm,
+  TrialityUnitaryA2Combination,
+  TrialityUnitaryA2Contribution,
+  SpecializedTrialityUnitaryA2Character,
+} from './class-functions/irreducible/triality/series/TrialityUnitaryA2SeriesTypes.js';

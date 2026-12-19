@@ -9,7 +9,7 @@ import type { TrialityJordanContribution } from '../classes/TrialityClassTypes.j
 /** The three ordered ordinary rows [4,0..2], labeled by the split dual A2 partition. */
 export interface TrialitySplitA2Character {
   readonly name: string;
-  /** [3] is trivial, [2,1] has degree q(q+1), and [1,1,1] is Steinberg in the dual factor. */
+  /** [3] is trivial, [2,1] is the middle type-A row, and [1,1,1] is Steinberg in the dual factor. */
   readonly unipotent: readonly [3] | readonly [2, 1] | readonly [1, 1, 1];
 }
 
@@ -55,4 +55,11 @@ export interface SpecializedTrialitySplitA2Character {
     readonly theta: CyclotomicNumber;
     readonly contribution: CyclotomicNumber;
   }[];
+}
+
+/** Shared cyclic return-field metadata, with a literal field degree for each A2 facade. */
+export interface TrialityA2CharacterCoordinate<Degree extends 3 | 6> {
+  readonly name: string;
+  readonly degree: Degree;
+  readonly modulus: LaurentPolynomial;
 }

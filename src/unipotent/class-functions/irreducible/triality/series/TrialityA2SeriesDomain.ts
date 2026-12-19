@@ -1,3 +1,4 @@
+import { enumerateWeylGroup } from '../../../../../coxeter/WeylEnumeration.js';
 import { characteristicPolynomial } from '../../../../../algebra/CharacteristicPolynomial.js';
 import { LaurentPolynomial, q } from '../../../../../algebra/LaurentPolynomial.js';
 import { matrixPower, multiply } from '../../../../../algebra/Matrix.js';
@@ -16,6 +17,8 @@ export interface TrialityA2ReturnTorus {
 
 /** Original-lattice marking of the common Phi3 character and its split A2 dual centralizer. */
 export interface TrialityA2SeriesDomain {
+  readonly form: 'split' | 'unitary';
+  readonly centralizer: RootDatumSubcoset;
   readonly weight: readonly number[];
   readonly modulus: LaurentPolynomial;
   readonly dualPointNumerator: readonly LaurentPolynomial[];
@@ -23,13 +26,27 @@ export interface TrialityA2SeriesDomain {
   readonly returns: readonly TrialityA2ReturnTorus[];
 }
 
-const domains = new WeakMap<RootDatumCoset, TrialityA2SeriesDomain>();
+const caches = {
+  split: new WeakMap<RootDatumCoset, TrialityA2SeriesDomain>(),
+  unitary: new WeakMap<RootDatumCoset, TrialityA2SeriesDomain>(),
+};
 
 /** Certify the full dual root pattern for every nonzero residue, without choosing q.
  * For t=alpha F-alpha F^2, lambda=-t+q*tF^2 satisfies lambda(qF-I)=Phi3*t.
  * Every nonzero coroot pairing is ±2, ±2q or ±2(q+1), a unit modulo Phi3(q).
  * The three zero positive pairings therefore give exactly the split A2 subsystem. */
-export function trialityA2SeriesDomain(input: RootDatumCoset): TrialityA2SeriesDomain {
+function a2Domain(input: RootDatumCoset, form: 'split' | 'unitary'): TrialityA2SeriesDomain {
+  const domains = caches[form];
+  let sign = 1;
+  const twist: number[] = [];
+  if (form === 'unitary') {
+    sign = -1;
+    const longest = enumerateWeylGroup(input.W).elements.find((w) => w.word.length === input.W.N);
+    if (longest === undefined) {
+      throw new RangeError('Missing minus-identity D4 element');
+    }
+    twist.push(...longest.word);
+  }
   trialityDomainInput(input);
   const prior = domains.get(input);
   if (prior !== undefined) {
@@ -49,9 +66,9 @@ export function trialityA2SeriesDomain(input: RootDatumCoset): TrialityA2SeriesD
     second = multiply([alpha], F2)[0];
   const weight = Object.freeze(first.map((x, i) => x - second[i]));
   const image = multiply([weight], F2)[0];
-  const lambda = Object.freeze(weight.map((x, i) => q.mul(image[i]).sub(x)));
-  const modulus = q.pow(2).add(q).add(1);
-  const units = [LaurentPolynomial.of(2), q.mul(2), q.add(1).mul(2)];
+  const lambda = Object.freeze(weight.map((x, i) => q.mul(sign * image[i]).sub(x)));
+  const modulus = q.pow(2).add(q.mul(sign)).add(1);
+  const units = [LaurentPolynomial.of(2), q.mul(2), q.add(sign).mul(2)];
   const roots: number[] = [];
   for (const [i, coroot] of input.W.coroots.slice(0, input.W.N).entries()) {
     const pairing = coroot.reduce((s, x, j) => s.add(lambda[j].mul(x)), LaurentPolynomial.of(0));
@@ -61,23 +78,23 @@ export function trialityA2SeriesDomain(input: RootDatumCoset): TrialityA2SeriesD
       throw new RangeError('No all-q split A2 dual-root certificate in this lattice frame');
     }
   }
-  const C = subspets(input, roots);
+  const C = subspets(input, roots, twist);
   if (
     roots.length !== 3 ||
     C.W.semisimpleRank !== 2 ||
     C.W.components.length !== 1 ||
     C.W.components[0].type !== 'A' ||
-    C.phi.slice(0, 2).some((x, i) => x !== i)
+    C.phi.slice(0, 2).some((x, i) => x !== (form === 'split' ? i : 1 - i))
   ) {
     throw new RangeError('The dual centralizer must have split type A2');
   }
   const [r, s] = C.simpleRootIndices.map((i) => reflectionWord(input.W, i));
   const words = [[], r, [...r, ...s]];
   const cycles = [[1, 1, 1], [2, 1], [3]];
-  const orders = [q.sub(1).pow(2).mul(modulus), q.pow(2).sub(1).mul(modulus), modulus.pow(2)];
+  const orders = [q.sub(sign).pow(2).mul(modulus), q.pow(2).sub(1).mul(modulus), modulus.pow(2)];
   const primePart = connectedOrderPolynomial(input).shift(-input.W.N);
   const returns = words.map((word, i) => {
-    const torus = subspets(input, [], word);
+    const torus = subspets(input, [], [...word, ...twist]);
     const transported = lambda.map((_, j) =>
       lambda.reduce((sum, x, k) => sum.add(x.mul(torus.F[k][j])), LaurentPolynomial.of(0)),
     );
@@ -98,6 +115,8 @@ export function trialityA2SeriesDomain(input: RootDatumCoset): TrialityA2SeriesD
     });
   });
   const result = Object.freeze({
+    form,
+    centralizer: C,
     weight,
     modulus,
     dualPointNumerator: lambda,
@@ -106,4 +125,14 @@ export function trialityA2SeriesDomain(input: RootDatumCoset): TrialityA2SeriesD
   });
   domains.set(input, result);
   return result;
+}
+
+/** Certified split A2 return tori and their common Phi3 pairing in the caller's original frame. */
+export function trialityA2SeriesDomain(input: RootDatumCoset): TrialityA2SeriesDomain {
+  return a2Domain(input, 'split');
+}
+
+/** Certified unitary A2 return tori: retain minus identity on the whole lattice, including the center. */
+export function trialityUnitaryA2SeriesDomain(input: RootDatumCoset): TrialityA2SeriesDomain {
+  return a2Domain(input, 'unitary');
 }
