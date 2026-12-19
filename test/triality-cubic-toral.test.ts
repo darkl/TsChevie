@@ -220,6 +220,40 @@ it('keeps a certified torus miss distinct from invalid classes and invalid chara
   ).toBe(true);
 });
 
+it('preserves the native simply connected A1-cubed mixed labels through the certified Green isogeny', () => {
+  const base = a.rootdatum('3D4sc');
+  for (const F of [base.F, matrixPower(base.F, 2)]) {
+    const input = new a.RootDatumCoset(base.W, F);
+    for (const nonsplit of [false, true]) {
+      for (const characteristic of [0, 2]) {
+        const z = a.symbolicElement(
+          'z',
+          nonsplit ? { fieldDegree: 2, norm: a.symbolicConstant(1) } : { fieldDegree: 1 },
+        );
+        for (const [column, label] of ['11,11,11', '2,2,2'].entries()) {
+          const cl = a.trialityJordanClass(input, {
+            torus: nonsplit ? negative(input) : a.subspets(input, []),
+            coordinates: [z, z, elementPower(z, 2), z],
+            centralizerRoots: [0, 1, 3],
+            characteristic,
+            label,
+          });
+          expect(cl.greenTransport?.source).toBe(cl.centralizer);
+          const f = a.trialityCubicToralCharacterExpression(input, theta, cl);
+          expect(f.parameter).toBe(cl);
+          expect(f.coset).toBe(input);
+          if (nonsplit) {
+            assertPhases(f.terms, a.q.add(1), [[1n], [-1n]], cubicToralNonsplitA1[column]);
+          } else {
+            expect(f.contributions).toEqual([]);
+            expect(f.terms).toEqual([]);
+          }
+        }
+      }
+    }
+  }
+});
+
 it('specializes the formal period exactly, including nonprimitive regular characters and rational conjugacy', () => {
   const f = a.trialityCubicToralCharacterExpression(G, theta, regularClass());
   for (const q of [2, 3]) {
