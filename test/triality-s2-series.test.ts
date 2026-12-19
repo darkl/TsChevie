@@ -125,18 +125,22 @@ it('rejects unavailable fields, foreign owners and unrepresented classes rather 
   expect(() => a.trialityInvolutionCharacterExpression(a.rootdatum('3D4sc'), rows[0], cl)).toThrow(
     /owner/,
   );
-  expect(() =>
-    Reflect.construct(a.TrialityInvolutionCharacterExpression, [
+  const unrepresented = { kind: 'unipotent', label: '11111111', characteristic: 0 } as const;
+  expect(() => {
+    const constructed: unknown = Reflect.construct(a.TrialityInvolutionCharacterExpression, [
       G,
       rows[0],
-      { kind: 'unipotent', label: '11111111', characteristic: 0 },
-    ]),
-  ).toThrow(/Jordan class/);
-  expect(() =>
-    Reflect.construct(a.TrialityInvolutionCharacterExpression, [
+      unrepresented,
+    ]);
+    return constructed;
+  }).toThrow(/Jordan class/);
+  const wrongRow = { overQ: 'other', overQ3: 'trivial' } as const;
+  expect(() => {
+    const constructed: unknown = Reflect.construct(a.TrialityInvolutionCharacterExpression, [
       G,
-      { overQ: 'other', overQ3: 'trivial' },
+      wrongRow,
       cl,
-    ]),
-  ).toThrow(/trivial|Steinberg/);
+    ]);
+    return constructed;
+  }).toThrow(/trivial|Steinberg/);
 });

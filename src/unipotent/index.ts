@@ -705,3 +705,14 @@ export type {
   TrialitySplitA1Contribution,
   SpecializedTrialitySplitA1Character,
 } from './class-functions/irreducible/triality/series/TrialityA1SeriesTypes.js';
+export {
+  TrialityInvolutionCharacterExpression,
+  trialityInvolutionCharacterExpression,
+} from './class-functions/irreducible/triality/series/TrialityS2Series.js';
+export type {
+  TrialityInvolutionCharacter,
+  TrialityInvolutionCharacterTerm,
+  TrialityInvolutionCombination,
+  TrialityInvolutionCharacterContribution,
+  SpecializedTrialityInvolutionCharacter,
+} from './class-functions/irreducible/triality/series/TrialityS2SeriesTypes.js';

@@ -1,0 +1,169 @@
+import { CyclotomicNumber } from '../../../../../algebra/CyclotomicNumber.js';
+import { LaurentPolynomial } from '../../../../../algebra/LaurentPolynomial.js';
+import { Rational, safeNumber } from '../../../../../algebra/Rational.js';
+import { RationalLaurentPolynomial } from '../../../../../algebra/RationalLaurentPolynomial.js';
+import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
+import { moduloOne } from '../../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
+import { validatedEigenvalues } from '../../../symbolic/ConstrainedSpecialization.js';
+import { eigenvaluePhase } from '../../../symbolic/EigenvalueSpecialization.js';
+import { thetaExpression } from '../../../symbolic/SymbolicElementArithmetic.js';
+import type { DeligneLusztigExpressionSpecialization } from '../../../symbolic/ExpressionTypes.js';
+import type { SymbolicClassCondition } from '../../../symbolic/SymbolicElementTypes.js';
+import { TrialityInvolutionClass } from '../involution/TrialityInvolutionClass.js';
+import { TrialityJordanClass } from '../TrialityJordanClass.js';
+import { trialityJordanContributions } from '../TrialityJordanContributions.js';
+import type { TrialitySuppliedJordanClass } from '../TrialityToralTypes.js';
+import { trialityS2SeriesDomain } from './TrialityS2SeriesDomain.js';
+import type {
+  SpecializedTrialityInvolutionCharacter,
+  TrialityInvolutionCharacter,
+  TrialityInvolutionCharacterContribution,
+  TrialityInvolutionCharacterTerm,
+  TrialityInvolutionCombination,
+} from './TrialityS2SeriesTypes.js';
+
+/**
+ * The four ordered odd-q ordinary rows [2,0..3], with degrees D*(1,q,q^3,q^4).
+ * The dual involution centralizer has rank-one return factors over F_q and F_(q^3).
+ * Its four unipotent rows give a signed four-torus transform of raw R_T(theta).
+ * Each prescribed quadratic theta uses the caller's full lattice; no character table is loaded.
+ * See Deriziotis–Michler, Theorem 4.3 / Table 4.4 and docs/triality-character-values.md.
+ */
+export class TrialityInvolutionCharacterExpression<
+  Parameter extends TrialitySuppliedJordanClass = TrialitySuppliedJordanClass,
+> {
+  readonly coset: RootDatumCoset;
+  readonly character: TrialityInvolutionCharacter;
+  readonly parameter: Parameter;
+  readonly publishedCharacter: readonly [2, 0 | 1 | 2 | 3];
+  readonly degree: LaurentPolynomial;
+  /** The marked dual point is this original-X vector divided by two, modulo X. */
+  readonly dualPointNumerator: readonly number[];
+  readonly dualCentralizerRoots: readonly number[];
+  readonly combination: readonly TrialityInvolutionCombination[];
+  readonly contributions: readonly TrialityInvolutionCharacterContribution[];
+  readonly terms: readonly TrialityInvolutionCharacterTerm[];
+
+  /** Construct an actual ordered row on a certified supplied odd-characteristic Jordan class.
+   * @throws RangeError for an unsupported row, class/owner, even characteristic or lattice frame. */
+  constructor(input: RootDatumCoset, character: TrialityInvolutionCharacter, parameter: Parameter) {
+    const domain = trialityS2SeriesDomain(input);
+    if (
+      !(parameter instanceof TrialityJordanClass || parameter instanceof TrialityInvolutionClass) ||
+      parameter.coset !== input
+    ) {
+      throw new RangeError('Select a Jordan class of this exact triality owner');
+    }
+    if (parameter instanceof TrialityJordanClass && parameter.characteristic === 2) {
+      throw new RangeError('The dual involution series requires odd characteristic');
+    }
+    if (
+      (character.overQ !== 'trivial' && character.overQ !== 'steinberg') ||
+      (character.overQ3 !== 'trivial' && character.overQ3 !== 'steinberg')
+    ) {
+      throw new RangeError('Select trivial or Steinberg separately over q and q^3');
+    }
+    const row = (Number(character.overQ === 'steinberg') +
+      2 * Number(character.overQ3 === 'steinberg')) as 0 | 1 | 2 | 3;
+    const combination = Object.freeze(
+      domain.returns.map((entry) => {
+        const sign =
+          (character.overQ === 'steinberg' && !entry.splitOverQ ? -1 : 1) *
+          (character.overQ3 === 'steinberg' && !entry.splitOverQ3 ? -1 : 1);
+        return Object.freeze({
+          torus: entry.torus,
+          splitOverQ: entry.splitOverQ,
+          splitOverQ3: entry.splitOverQ3,
+          twiceCharacterWeight: entry.twiceCharacterWeight,
+          coefficient: new Rational(sign, 4),
+        });
+      }),
+    );
+    const contributions = combination.flatMap((entry) =>
+      trialityJordanContributions(entry.torus, parameter).map((transport) =>
+        Object.freeze({
+          torus: entry.torus,
+          transport,
+          coefficient: new RationalLaurentPolynomial(
+            transport.coefficient.mul(entry.coefficient.numerator),
+            4,
+          ),
+          theta: thetaExpression(transport.point.map((x) => x.expression)),
+          twiceCharacterWeight: entry.twiceCharacterWeight,
+        }),
+      ),
+    );
+    const degree = domain.returns
+      .reduce(
+        (sum, entry, i) => sum.add(entry.rawDegree.mul(combination[i].coefficient.numerator)),
+        LaurentPolynomial.of(0),
+      )
+      .divExact(4);
+    this.coset = input;
+    this.character = Object.freeze({ ...character });
+    this.parameter = parameter;
+    this.publishedCharacter = Object.freeze([2, row]);
+    this.degree = degree;
+    this.dualPointNumerator = domain.dualPointNumerator;
+    this.dualCentralizerRoots = domain.dualCentralizerRoots;
+    this.combination = combination;
+    this.contributions = Object.freeze(contributions);
+    this.terms = Object.freeze(
+      contributions.map(({ coefficient, theta, twiceCharacterWeight }) =>
+        Object.freeze({ coefficient, theta, twiceCharacterWeight }),
+      ),
+    );
+    Object.freeze(this);
+  }
+
+  /** Availability of the supplied class, independent of a zero ordinary value. */
+  get conditions(): readonly SymbolicClassCondition[] {
+    return this.parameter.conditions;
+  }
+
+  /** Evaluate the prescribed quadratic pairings exactly after validating the rational class.
+   * No character residues are selectable in this isolated series.
+   * @throws RangeError for an incompatible field/class or a character override. */
+  specialize(
+    options: DeligneLusztigExpressionSpecialization,
+  ): SpecializedTrialityInvolutionCharacter {
+    const { q: fieldSize, values } = validatedEigenvalues(
+      this.parameter.coordinates,
+      this.conditions,
+      options,
+    );
+    if (options.character !== undefined && options.character.length !== 0) {
+      throw new RangeError('The involution-series torus characters are prescribed, not selectable');
+    }
+    let value = CyclotomicNumber.of(0);
+    const terms = this.terms.map((term) => {
+      const phase = moduloOne(
+        term.theta.argument.reduce((sum, argument, i) => {
+          const weight = term.twiceCharacterWeight[i].evaluate(fieldSize).div(2).toBigInt();
+          return sum.add(eigenvaluePhase(argument, fieldSize, values).mul(weight));
+        }, new Rational(0)),
+      );
+      const theta = CyclotomicNumber.rootOfUnity(
+        safeNumber(phase.denominator),
+        safeNumber(phase.numerator),
+      );
+      const coefficient = term.coefficient.evaluate(fieldSize);
+      const contribution = theta.mul(coefficient);
+      value = value.add(contribution);
+      return Object.freeze({ coefficient, theta, contribution });
+    });
+    return Object.freeze({ fieldSize, value, terms: Object.freeze(terms) });
+  }
+}
+
+/** Evaluate one of the four [2,*] ordinary rows with q formal and both return fields explicit.
+ * @throws RangeError outside the documented supplied-class, odd-q or paired-lattice domain. */
+export function trialityInvolutionCharacterExpression<
+  Parameter extends TrialitySuppliedJordanClass,
+>(
+  input: RootDatumCoset,
+  character: TrialityInvolutionCharacter,
+  parameter: Parameter,
+): TrialityInvolutionCharacterExpression<Parameter> {
+  return new TrialityInvolutionCharacterExpression(input, character, parameter);
+}
