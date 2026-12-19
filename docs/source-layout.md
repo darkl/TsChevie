@@ -409,8 +409,10 @@ exclusions and Fourier transforms remain in their respective domains.
 `toral/TrialityCubicToral.ts` certifies the `[8,0]` and `[11,0]` pairings.
 `toral/TrialitySplitToral.ts` certifies the two `[6,0]` source coordinates
 and converts the same normalizer to their joint parameter action.
-`toral/TrialityPhi3SquaredToral.ts` certifies the index-four `[12,0]`
-source pairing and its order-24 rational normalizer on the odd-order torus.
+`toral/TrialityPhiSquaredToral.ts` shares the index-four lattice certificate,
+order-24 rational normalizer and two-parameter formula construction for
+`[12,0]` and `[13,0]`. Their named Phi3/Phi6 facades retain the original
+public imports and distinct ordered cyclic periods.
 Their stable public facades share term compression through
 `toral/TrialityRegularTorus.ts`, which retains the full stabilizer check.
 `classes` shares native unipotent-label lookup, regular-point conditions and

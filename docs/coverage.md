@@ -1469,6 +1469,11 @@ actions. Its corrected source phases, native unipotent coefficients and
 nonzero split-A2 mixed values are checked in all three reference regimes.
 Other certified mixed strata have proved torus misses; unsupported labels
 and centralizers retain their guards.
+The [Phi6-squared `[13,0]` route](triality-character-values.md#the-phi6-squared-toral-family)
+uses the same certified construction with two periods q²−q+1. Exact corrected
+regular phases, native unipotent columns and unitary-A2 mixed coefficients
+are checked across the three source regimes. Its q=2 row domain is empty;
+class existence, a torus miss and character cancellation remain separate.
 
 The ordinary half-spin statement has an explicit regression in
 `test/orthogonal-variant-values.test.ts` using the kernel-preserving
