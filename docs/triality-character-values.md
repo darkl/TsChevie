@@ -15,20 +15,12 @@ or choose a constructor below. A row and a class have independent indices.
 For example, a dual involution row `[2,*]` can be evaluated on a unipotent
 class, and the involution class `[2,j]` can be evaluated with a different row.
 
-**Unipotent rows `[1,*]`.** The
-[supplied-class evaluator](#one-supplied-class-evaluator-for-unipotent-rows)
-`trialityJordanUnipotentValue(G, row, cl)` accepts native unipotent records
-as well as the [five odd-q involution classes](#involution-and-mixed-classes-at-odd-q),
-the [four cyclic A1³ columns](#ambient-unipotent-rows-on-cyclic-a1-cubed-classes)
-`[3,0..1]`, `[7,0..1]`, the [six split and unitary A2 columns](#ambient-unipotent-rows-on-a2-classes)
-`[4,0..2]`, `[9,0..2]` and the [four cubic-center A1 columns](#ambient-unipotent-rows-on-cubic-center-a1-classes)
-`[5,0..1]`, `[10,0..1]`. The same function accepts
-[owned regular semisimple points](#unipotent-rows-on-owned-regular-points)
-of all seven rational torus types. Supply a native row name or a zero-based index into
-`unipotentCharacters(G).characters`. The returned `publishedCharacter` and
-`publishedClass` identify the two table axes. The row order differs from
-the native array. `trialityInvolutionUnipotentValue` remains available
-with its field-size-only specialization.
+**Unipotent rows `[1,*]`.** Use
+`trialityJordanUnipotentValue(G, row, parameter)` for supplied classes.
+The [supplied-class guide](#one-supplied-class-evaluator-for-unipotent-rows)
+lists the complete domain, rational marks and exceptional phases.
+`unipotentValues` supplies the full native unipotent table, and
+`trialityInvolutionUnipotentValue` keeps its field-size-only specialization.
 
 **Shared inputs for the two tables below.** Supply one of the following
 classes in the same triality coset as the row.
@@ -116,9 +108,9 @@ state which choices the sources actually fix.
 ## One supplied-class evaluator for unipotent rows
 
 `trialityJordanUnipotentValue(G, row, parameter)` accepts the existing
-`TrialityOrdinaryClass` union. Native unipotent records, owned involution
-and Jordan classes, and owned regular semisimple points use the same
-entry point. Select a native row name or its zero-based native character
+`TrialityOrdinaryClass` union of [supplied inputs](#supported-rows-and-supplied-classes).
+The [domain table](#audit-against-the-published-class-strata) links each input
+to a construction example. Select a native row name or its zero-based native character
 index. The returned `publishedCharacter` and `publishedClass` retain
 the independent source axes.
 
@@ -184,6 +176,33 @@ A native input is copied and frozen. Its characteristic condition stays
 in `conditions` and is checked at specialization, including for zero
 values. Unknown or incompatible rational labels throw during construction.
 
+### Support of the eighth almost character
+
+Write $\chi_j$ for the ordinary row `[1,j]` in
+[published order](#unipotent-rows-and-regular-classes). The existing Fourier
+convention gives $A=(\chi_3-\chi_2+\chi_4-\chi_5)/2$. These four
+irreducibles are distinct, so $\langle A,A\rangle=1$.
+
+Two independently normalized columns exhaust this norm.
+
+- At odd q the [both-regular involution marks](#local-green-values-and-the-full-fourier-step)
+  `[2,3]`, `[2,4]` give $+q^2,-q^2$, each with centralizer order $2q^4$.
+- At even q the [regular unipotent marks](oracles.md#triality)
+  `62(11)`, `62(2)` give $+q^2,-q^2$, also with centralizer order
+  $2q^4$ from the class lengths of u6 and u7 in `3D4.0`.
+
+The applicable pair contributes $2q^4/(2q^4)=1$ to
+$\sum_{[g]}|A(g)|^2/|C_G(g)|$. All other summands are nonnegative,
+so $A$ vanishes off that pair at every admissible field size.
+
+In each supporting pair the semisimple part has centralizer of root
+rank four. The certified cyclic A1³, A2, cubic-center A1 and regular
+strata have root ranks three, two, one and zero respectively, so they
+are disjoint from the support. Their eighth coordinate is zero, and
+their seven Green returns still require the existing certificates.
+This argument determines the eighth coordinate only. It supplies
+neither missing Green returns nor a default for an unknown class.
+
 ### Audit against the published class strata
 
 The integration tests reuse the independently stored native, involution,
@@ -191,15 +210,15 @@ mixed and regular coefficient fixtures. A direct comparison with all
 columns of the three [pinned generic tables](#exact-sources-and-ordered-labels)
 checks the same ordered row and column marks.
 
-| Published class families       | Supplied input                          | Odd q | Even q |
-| ------------------------------ | --------------------------------------- | ----- | ------ |
-| `[1,*]`                        | Native unipotent record                 | 7     | 8      |
-| `[2,*]`                        | Owned involution mark                   | 5     | 0      |
-| `[3,*]`, `[7,*]`               | Cyclic A1³ Jordan class                 | 4     | 4      |
-| `[4,*]`, `[9,*]`               | Split or unitary A2 Jordan class        | 6     | 6      |
-| `[5,*]`, `[10,*]`              | Split or nonsplit cubic-center A1 class | 4     | 4      |
-| `[6,0]`, `[8,0]`, `[11..15,0]` | Owned regular semisimple point          | 7     | 7      |
-| Total                          |                                         | 33    | 29     |
+| Published class families       | Supplied input                                                               | Odd q | Even q |
+| ------------------------------ | ---------------------------------------------------------------------------- | ----- | ------ |
+| `[1,*]`                        | [Native unipotent record](#native-columns-and-the-nonprincipal-contribution) | 7     | 8      |
+| `[2,*]`                        | [Owned involution mark](#involution-and-mixed-classes-at-odd-q)              | 5     | 0      |
+| `[3,*]`, `[7,*]`               | [Cyclic A1³ Jordan class](#native-a1-cubed-class-transport)                  | 4     | 4      |
+| `[4,*]`, `[9,*]`               | [Split or unitary A2 Jordan class](#marked-semisimple-and-mixed-classes)     | 6     | 6      |
+| `[5,*]`, `[10,*]`              | [Cubic-center A1 class](#the-two-cubic-center-a1-rows)                       | 4     | 4      |
+| `[6,0]`, `[8,0]`, `[11..15,0]` | [Owned regular semisimple point](#unipotent-rows-on-owned-regular-points)    | 7     | 7      |
+| Total                          |                                                                              | 33    | 29     |
 
 These are generic column strata. Their existence conditions can make a
 stratum empty at a particular q. They are distinct from the number of
@@ -523,12 +542,9 @@ identically in q in all three reference regimes.
 
 ### The Fourier justification on this domain
 
-A regular semisimple point has centralizer of semisimple rank zero by
-the full root-inequality conditions. It is disjoint from both classes
-supporting the eighth almost character in the
-[unit-norm proof](#ambient-unipotent-rows-on-cyclic-a1-cubed-classes),
-whose semisimple parts have rank-four centralizers. Thus the eighth
-coordinate vanishes on every valid point in this domain.
+The full root inequalities give centralizer root rank zero, so the
+[shared support proof](#support-of-the-eighth-almost-character) makes the
+eighth coordinate zero on this domain.
 
 The connected local Green factor is one. A rational torus transporter
 exists exactly when the two full Frobenius actions are Weyl-conjugate.
@@ -751,17 +767,10 @@ required root conditions. At q=2 a parameter of order nine satisfies
 that norm but fails the $\Phi_6$ condition. Specialization rejects it
 even on a row that vanishes on the whole valid stratum.
 
-**Why seven Green returns suffice.** As in the
-[unit-norm argument](#ambient-unipotent-rows-on-cyclic-a1-cubed-classes),
-the eighth almost character $A$ has squared norm one. For each q two
-classes exhaust it, each contributing $q^4/(2q^4)$. In even characteristic
-their semisimple part is the identity. In odd characteristic it is the
-involution with root centralizer of type A1⁴. In either case the
-centralizer of the semisimple part has semisimple rank four. All six
-columns above have semisimple rank two by the exact vanishing-root
-conditions, regardless of the unipotent part. They are therefore disjoint
-from this support, so $A=0$ on each of them. The evaluator still requires
-all seven certified torus sums before applying the Fourier matrix.
+The exact vanishing-root conditions give semisimple rank two. The
+[shared support proof](#support-of-the-eighth-almost-character) therefore
+makes the eighth coordinate zero on all six columns. The evaluator
+still requires all seven certified torus sums before the Fourier step.
 
 For example, on the mixed columns `[4,1]` and `[9,1]` respectively,
 `^3D4[1]` gives $1-q$ and $q$, while `phi2,2` gives $q$ and $-q-1$.
@@ -937,30 +946,9 @@ trivial. An empty intersection contributes zero. Use the
 to recover the seven uniform almost characters. One more coordinate is
 needed to recover the individual irreducibles.
 
-**Why the eighth coordinate vanishes here.** Write $\chi_j$ for the
-ordinary row `[1,j]` in [published order](#unipotent-rows-and-regular-classes).
-In the existing Fourier convention the last column gives
-
-$$
- A=(\chi_3-\chi_2+\chi_4-\chi_5)/2.
-$$
-
-The four characters are distinct irreducibles, so $\langle A,A\rangle=1$.
-Two independent inputs determine the support without using any A1³ values.
-
-- For odd q the [two both-regular involution marks](#local-green-values-and-the-full-fourier-step)
-  `[2,3]`, `[2,4]` give $+q^2,-q^2$ and each centralizer has order $2q^4$.
-- For even q the [two regular unipotent marks](oracles.md#triality)
-  `62(11)`, `62(2)` give $+q^2,-q^2$. Each centralizer again has order
-  $2q^4$, from the class lengths of u6 and u7 in `3D4.0`.
-
-For each field the applicable pair alone contributes
-$2q^4/(2q^4)=1$ to $\sum_{[g]} |A(g)|^2/|C_G(g)|$. All other summands
-are nonnegative. Thus $A$ is zero off that pair. In particular, the
-four columns here have a nonidentity semisimple part of order greater
-than two because $a^2\ne1$. Their eighth coordinate is zero at every
-admissible field size. This conclusion alone supplies no uniform
-coefficients for other class families.
+The [shared support proof](#support-of-the-eighth-almost-character)
+gives eighth coordinate zero on this root-rank-three stratum.
+Here $a^2\ne1$ also makes the semisimple part have order greater than two.
 
 Applying the full Fourier matrix gives the following values in row order
 `[1,0..7]`. These are also the independent entries of all three
@@ -1479,14 +1467,10 @@ certifies the rational form independently of the containing torus,
 including when a centralizer reflection changes its representative.
 Labels `11` and `2` select columns 0 and 1 respectively.
 
-The [unit-norm support proof](#ambient-unipotent-rows-on-cyclic-a1-cubed-classes)
-applies here as well. Its two supporting classes have semisimple-part
-centralizers of rank four. The exact root conditions here give rank one.
-Thus the eighth almost character is zero on all four columns at every
-field realizing the class conditions. Summing the seven certified Green
-returns and applying the full Fourier matrix therefore recovers every
-individual unipotent row. A missing return or an uncertified centralizer
-still throws.
+The [shared support proof](#support-of-the-eighth-almost-character)
+gives eighth coordinate zero on this root-rank-one stratum. The seven
+certified Green returns and full Fourier matrix recover every row.
+A missing return or uncertified centralizer still throws.
 
 All three [pinned tables](#exact-sources-and-ordered-labels) give the
 following ordered coefficients, with q formal.

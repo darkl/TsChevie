@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
 import { matrixPower } from '../src/algebra/Matrix.js';
+import { trialityTypeAJordanClass } from './fixtures/TrialitySuppliedClassCases.ts';
 import { trialityA2AmbientRows } from './fixtures/TrialityA2ClassOracle.ts';
 
 const G = a.rootdatum('3D4');
@@ -13,23 +14,12 @@ function marked(
   characteristic: number,
   changeTorus: boolean = false,
 ): a.TrialityJordanClass {
-  const one = a.symbolicConstant(1);
-  const x = a.symbolicElement(
-    'x',
-    unitary ? { fieldDegree: 6, norm: one, normToDegree: 3 } : { fieldDegree: 3 },
-  );
-  // The central root imposes x^Phi3=1 or x^Phi6=1. On this locus the SC mark
-  // maps to the adjoint parameter x², with x^(q^3)=x^-1 in the unitary case.
-  const point = [x, a.symbolicFrobenius(x, 2), one, a.symbolicFrobenius(x, unitary ? 4 : 1)];
-  if (input.phi[0] !== G.phi[0]) [point[1], point[3]] = [point[3], point[1]];
-  const W = new a.Coxeter(input.W.cartan);
-  const twist = unitary ? W.permtoword(a.longestperm(W)) : [];
-  return a.trialityJordanClass(input, {
-    torus: a.subspets(input, [], changeTorus ? [2, ...twist] : twist),
-    coordinates: point,
-    centralizerRoots: [2, 10],
-    characteristic,
+  return trialityTypeAJordanClass(input, {
+    rank: 2,
+    nonsplit: unitary,
     label,
+    characteristic,
+    changeTorus,
   });
 }
 

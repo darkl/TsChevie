@@ -1,10 +1,7 @@
 import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
 import { matrixPower } from '../src/algebra/Matrix.js';
-import {
-  elementPower,
-  elementProduct,
-} from '../src/unipotent/class-functions/symbolic/SymbolicElementArithmetic.js';
+import { trialityTypeAJordanClass } from './fixtures/TrialitySuppliedClassCases.ts';
 import { trialityCubicA1AmbientRows } from './fixtures/TrialityCubicA1ClassOracle.ts';
 
 const G = a.rootdatum('3D4');
@@ -17,31 +14,12 @@ function marked(
   characteristic: number,
   changeTorus: boolean = false,
 ): a.TrialityJordanClass {
-  const one = a.symbolicConstant(1);
-  const x = a.symbolicElement(
-    'x',
-    nonsplit ? { fieldDegree: 6, norm: one, normToDegree: 3 } : { fieldDegree: 3 },
-  );
-  const conjugates = [x, a.symbolicFrobenius(x, 2), a.symbolicFrobenius(x, nonsplit ? 4 : 1)];
-  let center = one;
-  // In the SC weight basis the central coordinate is the signed norm.
-  // Its square equals the product of the three squared outer coordinates.
-  if (input.W.rootLattice.quotient.torsion.length !== 0) {
-    center = elementProduct(conjugates);
-    for (let i = 0; i < conjugates.length; i++) {
-      conjugates[i] = elementPower(conjugates[i], 2);
-    }
-  }
-  const point = [conjugates[0], conjugates[1], center, conjugates[2]];
-  if (input.phi[0] !== G.phi[0]) [point[1], point[3]] = [point[3], point[1]];
-  const W = new a.Coxeter(input.W.cartan);
-  const twist = nonsplit ? W.permtoword(a.longestperm(W)) : [];
-  return a.trialityJordanClass(input, {
-    torus: a.subspets(input, [], changeTorus ? [2, ...twist] : twist),
-    coordinates: point,
-    centralizerRoots: [2],
-    characteristic,
+  return trialityTypeAJordanClass(input, {
+    rank: 1,
+    nonsplit,
     label,
+    characteristic,
+    changeTorus,
   });
 }
 

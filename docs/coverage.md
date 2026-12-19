@@ -1443,19 +1443,13 @@ For **triality**, check the row, the class and any external numbering separately
   include the residue periods and rational normalizer exclusions. For example,
   `[11,0]` has no admissible parameter at q=2. A valid row can still have
   value zero through a torus miss or cancellation.
-- [Supplied classes](triality-character-values.md#marked-semisimple-and-mixed-classes)
-  retain the original lattices and Frobenius. The [cyclic A1³ comparison](triality-character-values.md#native-a1-cubed-class-transport)
-  supplies ordinary Green inputs for both center forms. Use
-  [`trialityJordanUnipotentValue`](triality-character-values.md#ambient-unipotent-rows-on-cyclic-a1-cubed-classes)
-  on those classes, [split or unitary A2 classes](triality-character-values.md#ambient-unipotent-rows-on-a2-classes),
-  [cubic-center A1 classes](triality-character-values.md#ambient-unipotent-rows-on-cubic-center-a1-classes)
-  or a marked odd-q involution class. The same function accepts
-  [owned regular points](triality-character-values.md#unipotent-rows-on-owned-regular-points)
-  in all seven rational torus types and native unipotent records.
-  The [published-stratum audit](triality-character-values.md#audit-against-the-published-class-strata)
-  covers all 29 even-q and 33 odd-q column strata for those eight rows.
-  Native generalized Springer
-  and ICC tables for the A1³ comparison are a separate question.
+- [Supplied classes](triality-character-values.md#one-supplied-class-evaluator-for-unipotent-rows)
+  retain the original lattices and Frobenius. The guide links each construction
+  and its conditions, covering all 29 even-q and 33 odd-q published column strata
+  for the eight unipotent rows.
+  The [cyclic A1³ comparison](triality-character-values.md#native-a1-cubed-class-transport)
+  supplies ordinary Green inputs in both center forms. Its native generalized
+  Springer and ICC metadata remain a separate capability.
 - [External labels](triality-character-values.md#checked-marks-and-external-labels)
   require a fixed class representative and, for toral rows, a paired dual
   generator. The [ordered comparisons below](#external-labels-and-ordered-correspondence)

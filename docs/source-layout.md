@@ -418,12 +418,12 @@ certifies the native cyclic A1³ comparison on paired lattices with
 Frobenius. Class availability and character conditions stay separate.
 
 `involution` groups the coupled classes and their Green returns.
-`series/TrialityJordanUnipotent.ts` shares the eight-coordinate Fourier
-calculation across those classes, cyclic A1³, split or unitary A2, and
-split or nonsplit cubic-center A1, and owned regular points. It uses the
-same normalized class adapter and Green transports as the other ordinary
-series. Native unipotent records reuse the provider's cuspidal Green row,
-selected by geometric and component indices, for the eighth coordinate.
+`classes/TrialityUnipotentClassMarks.ts` selects published columns using
+the complete rational centralizer action and native rational labels.
+`series/TrialityJordanUnipotent.ts` keeps the shared Fourier evaluation,
+native cuspidal Green contribution and public value facades. The two
+involution phases and characteristic-two u6/u7 marks retain their
+existing normalization. All routes use the common class/Green adapter.
 The sibling
 `a1`, `a2` and `s2` folders own their ordinary-row facades, lattice domains
 and public types for split/nonsplit/cubic-center A1, split/unitary A2 and the

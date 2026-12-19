@@ -1,6 +1,55 @@
 import * as a from '../../src/index.js';
+import {
+  elementPower,
+  elementProduct,
+} from '../../src/unipotent/class-functions/symbolic/SymbolicElementArithmetic.js';
 import { trialityA2EvenLabels, trialityA2OddLabels } from './TrialityA2SeriesOracle.ts';
 import { trialityRegularUnipotentColumns } from './TrialityRegularUnipotentOracle.ts';
+
+const forwardFirstRoot = a.rootdatum('3D4').phi[0];
+
+/** Exact paired-frame choices for the independent A1 and A2 Jordan fixtures. */
+export interface TrialityTypeAJordanTestInput {
+  readonly rank: 1 | 2;
+  readonly nonsplit: boolean;
+  readonly label: string;
+  readonly characteristic: number;
+  readonly changeTorus?: boolean;
+}
+
+/** Construct the same marked type-A inputs in the forward/inverse and adjoint/SC test frames. */
+export function trialityTypeAJordanClass(
+  input: a.RootDatumCoset,
+  options: TrialityTypeAJordanTestInput,
+): a.TrialityJordanClass {
+  const { rank, nonsplit, label, characteristic, changeTorus = false } = options;
+  const one = a.symbolicConstant(1);
+  const x = a.symbolicElement(
+    'x',
+    nonsplit ? { fieldDegree: 6, norm: one, normToDegree: 3 } : { fieldDegree: 3 },
+  );
+  const outer = [x, a.symbolicFrobenius(x, 2), a.symbolicFrobenius(x, nonsplit ? 4 : 1)];
+  let center = one;
+  if (rank === 1 && input.W.rootLattice.quotient.torsion.length !== 0) {
+    // The SC A1 mark has signed norm centrally and squared outer coordinates.
+    center = elementProduct(outer);
+    for (let i = 0; i < outer.length; i++) outer[i] = elementPower(outer[i], 2);
+  }
+  // In the A2 stratum the SC mark maps to the squared adjoint parameter.
+  const coordinates = [outer[0], outer[1], center, outer[2]];
+  if (input.phi[0] !== forwardFirstRoot) {
+    [coordinates[1], coordinates[3]] = [coordinates[3], coordinates[1]];
+  }
+  const W = new a.Coxeter(input.W.cartan);
+  const twist = nonsplit ? W.permtoword(a.longestperm(W)) : [];
+  return a.trialityJordanClass(input, {
+    torus: a.subspets(input, [], changeTorus ? [2, ...twist] : twist),
+    coordinates,
+    centralizerRoots: rank === 1 ? [2] : [2, 10],
+    characteristic,
+    label,
+  });
+}
 
 /** One supplied representative family, carrying its independent published column mark. */
 export interface TrialitySuppliedClassCase {
@@ -42,37 +91,25 @@ export function trialitySuppliedClassCases(characteristic: number): {
         }),
       });
     }
-    const x = a.symbolicElement(
-      'x',
-      nonsplit ? { fieldDegree: 6, norm: one, normToDegree: 3 } : { fieldDegree: 3 },
-    );
-    const coordinates = [
-      x,
-      a.symbolicFrobenius(x, 2),
-      one,
-      a.symbolicFrobenius(x, nonsplit ? 4 : 1),
-    ];
     for (const [j, label] of ['111', '21', '3'].entries()) {
       cases.push({
         published: [nonsplit ? 9 : 4, j],
-        parameter: a.trialityJordanClass(input, {
-          torus,
-          coordinates,
-          centralizerRoots: [2, 10],
-          characteristic,
+        parameter: trialityTypeAJordanClass(input, {
+          rank: 2,
+          nonsplit,
           label,
+          characteristic,
         }),
       });
     }
     for (const [j, label] of ['11', '2'].entries()) {
       cases.push({
         published: [nonsplit ? 10 : 5, j],
-        parameter: a.trialityJordanClass(input, {
-          torus,
-          coordinates,
-          centralizerRoots: [2],
-          characteristic,
+        parameter: trialityTypeAJordanClass(input, {
+          rank: 1,
+          nonsplit,
           label,
+          characteristic,
         }),
       });
     }
