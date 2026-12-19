@@ -714,6 +714,19 @@ export {
   TrialityInvolutionCharacterExpression,
   trialityInvolutionCharacterExpression,
 } from './class-functions/irreducible/triality/series/TrialityS2Series.js';
+export {
+  TrialitySplitA2CharacterExpression,
+  trialitySplitA2CharacterExpression,
+} from './class-functions/irreducible/triality/series/TrialityA2Series.js';
+export type {
+  TrialitySplitA2Character,
+  TrialitySplitA2CharacterCondition,
+  TrialitySplitA2CharacterCoordinate,
+  TrialitySplitA2CharacterTerm,
+  TrialitySplitA2Combination,
+  TrialitySplitA2Contribution,
+  SpecializedTrialitySplitA2Character,
+} from './class-functions/irreducible/triality/series/TrialityA2SeriesTypes.js';
 export type {
   TrialityInvolutionCharacter,
   TrialityInvolutionCharacterTerm,

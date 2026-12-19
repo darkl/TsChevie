@@ -1,0 +1,109 @@
+import { characteristicPolynomial } from '../../../../../algebra/CharacteristicPolynomial.js';
+import { LaurentPolynomial, q } from '../../../../../algebra/LaurentPolynomial.js';
+import { matrixPower, multiply } from '../../../../../algebra/Matrix.js';
+import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
+import { subspets, type RootDatumSubcoset } from '../../../../../rootdata/RootDatumSubcoset.js';
+import { reflectionWord } from '../../../../../rootdata/semisimple/geometric/SemisimpleWeyl.js';
+import { connectedOrderPolynomial } from '../../../../../rootdata/semisimple/rational/ReductiveOrder.js';
+import { trialityDomainInput, trialityFixedCentralNode } from '../TrialityInput.js';
+
+/** One of the three rational torus types of the split dual A2 centralizer. */
+export interface TrialityA2ReturnTorus {
+  readonly torus: RootDatumSubcoset;
+  readonly cycleType: readonly number[];
+  readonly rawDegree: LaurentPolynomial;
+}
+
+/** Original-lattice marking of the common Phi3 character and its split A2 dual centralizer. */
+export interface TrialityA2SeriesDomain {
+  readonly weight: readonly number[];
+  readonly modulus: LaurentPolynomial;
+  readonly dualPointNumerator: readonly LaurentPolynomial[];
+  readonly dualCentralizerRoots: readonly number[];
+  readonly returns: readonly TrialityA2ReturnTorus[];
+}
+
+const domains = new WeakMap<RootDatumCoset, TrialityA2SeriesDomain>();
+
+/** Certify the full dual root pattern for every nonzero residue, without choosing q.
+ * For t=alpha F-alpha F^2, lambda=-t+q*tF^2 satisfies lambda(qF-I)=Phi3*t.
+ * Every nonzero coroot pairing is ±2, ±2q or ±2(q+1), a unit modulo Phi3(q).
+ * The three zero positive pairings therefore give exactly the split A2 subsystem. */
+export function trialityA2SeriesDomain(input: RootDatumCoset): TrialityA2SeriesDomain {
+  trialityDomainInput(input);
+  const prior = domains.get(input);
+  if (prior !== undefined) {
+    return prior;
+  }
+  const fixed = trialityFixedCentralNode(
+    input,
+    'The split A2 series needs the fixed triality node',
+  );
+  const outer = [0, 1, 2, 3].find((i) => i !== fixed);
+  if (outer === undefined) {
+    throw new RangeError('Missing triality arm');
+  }
+  const alpha = input.W.simpleroots[outer];
+  const F2 = matrixPower(input.F, 2);
+  const first = multiply([alpha], input.F)[0],
+    second = multiply([alpha], F2)[0];
+  const weight = Object.freeze(first.map((x, i) => x - second[i]));
+  const image = multiply([weight], F2)[0];
+  const lambda = Object.freeze(weight.map((x, i) => q.mul(image[i]).sub(x)));
+  const modulus = q.pow(2).add(q).add(1);
+  const units = [LaurentPolynomial.of(2), q.mul(2), q.add(1).mul(2)];
+  const roots: number[] = [];
+  for (const [i, coroot] of input.W.coroots.slice(0, input.W.N).entries()) {
+    const pairing = coroot.reduce((s, x, j) => s.add(lambda[j].mul(x)), LaurentPolynomial.of(0));
+    if (pairing.isZero) {
+      roots.push(i);
+    } else if (!units.some((x) => pairing.equals(x) || pairing.equals(x.neg()))) {
+      throw new RangeError('No all-q split A2 dual-root certificate in this lattice frame');
+    }
+  }
+  const C = subspets(input, roots);
+  if (
+    roots.length !== 3 ||
+    C.W.semisimpleRank !== 2 ||
+    C.W.components.length !== 1 ||
+    C.W.components[0].type !== 'A' ||
+    C.phi.slice(0, 2).some((x, i) => x !== i)
+  ) {
+    throw new RangeError('The dual centralizer must have split type A2');
+  }
+  const [r, s] = C.simpleRootIndices.map((i) => reflectionWord(input.W, i));
+  const words = [[], r, [...r, ...s]];
+  const cycles = [[1, 1, 1], [2, 1], [3]];
+  const orders = [q.sub(1).pow(2).mul(modulus), q.pow(2).sub(1).mul(modulus), modulus.pow(2)];
+  const primePart = connectedOrderPolynomial(input).shift(-input.W.N);
+  const returns = words.map((word, i) => {
+    const torus = subspets(input, [], word);
+    const transported = lambda.map((_, j) =>
+      lambda.reduce((sum, x, k) => sum.add(x.mul(torus.F[k][j])), LaurentPolynomial.of(0)),
+    );
+    if (
+      !characteristicPolynomial(torus.F).equals(orders[i]) ||
+      transported.some((x, j) => !x.shift(1).sub(lambda[j]).equals(modulus.mul(weight[j])))
+    ) {
+      throw new RangeError('The A2 return torus must retain the same original-lattice pairing');
+    }
+    let sign = 1;
+    if (i === 1) {
+      sign = -1;
+    }
+    return Object.freeze({
+      torus,
+      cycleType: Object.freeze(cycles[i]),
+      rawDegree: primePart.divExact(orders[i]).mul(sign),
+    });
+  });
+  const result = Object.freeze({
+    weight,
+    modulus,
+    dualPointNumerator: lambda,
+    dualCentralizerRoots: Object.freeze(roots),
+    returns: Object.freeze(returns),
+  });
+  domains.set(input, result);
+  return result;
+}

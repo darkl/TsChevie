@@ -294,11 +294,12 @@ it('keeps a proven torus miss, an absent row, and unsupported class inputs disti
       a.trialityInvolutionClasses(a.rootdatum('3D4sc'))[0],
     ),
   ).toThrow(/owner/);
-  expect(() =>
-    Reflect.construct(a.TrialitySplitA2CharacterExpression, [
+  expect(() => {
+    const value: unknown = Reflect.construct(a.TrialitySplitA2CharacterExpression, [
       G,
       { name: 'theta', unipotent: [3] },
       { kind: 'unsupported' },
-    ]),
-  ).toThrow(/stratum/);
+    ]);
+    return value;
+  }).toThrow(/stratum/);
 });
