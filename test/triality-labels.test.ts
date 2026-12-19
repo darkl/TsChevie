@@ -3,7 +3,11 @@ import * as a from '../src/index.js';
 import { trialityA2EvenLabels, trialityA2OddLabels } from './fixtures/TrialityA2SeriesOracle.ts';
 import { trialityEvenToralColumn, trialityOddToralColumn } from './fixtures/TrialityToralOracle.ts';
 import { nonsplitToralRegularArguments } from './fixtures/TrialityNonsplitToralOracle.ts';
-import { polynomialResidue, twoParameterPowers } from './fixtures/TrialityOracleArithmetic.ts';
+import {
+  addCoefficient,
+  polynomialResidue,
+  twoParameterPowers,
+} from './fixtures/TrialityOracleArithmetic.ts';
 
 // GenericCharacterTables.jl 7b4e6e01d00786141c33dd44b4b195c7f937d322,
 // 3D4.0, 3D4.11 and 3D4.13. Both axes start at [1,0], independently.
@@ -63,6 +67,55 @@ it('orders every unipotent row and column by the named generic coefficients, inc
           true,
         );
       }
+    }
+  }
+});
+
+it('exhausts the nonprincipal almost-character norm on two independent marked columns in either characteristic', () => {
+  // In charinfo order, A = (chi_3 - chi_2 + chi_4 - chi_5) / 2.
+  // Read the established values on its support, independently of the cyclic A1^3 columns.
+  const even = a.unipotentValues(a.unipotentClasses(G, 2));
+  const odd = a.trialityInvolutionClasses(G);
+  const order = q
+    .pow(12)
+    .mul(q.pow(8).add(q.pow(4)).add(1))
+    .mul(q.pow(6).sub(1))
+    .mul(q.pow(2).sub(1));
+  const rational = (v: a.ValuePolynomial) =>
+    v instanceof a.RationalLaurentPolynomial ? v : new a.RationalLaurentPolynomial(v);
+  for (const [i, label] of ['62(11)', '62(2)'].entries()) {
+    const column = even.columnNames.indexOf(label);
+    const cl = odd[3 + i];
+    const expected = q.pow(2).mul(i === 0 ? 1 : -1);
+    const centralizer = expected.pow(2).mul(2);
+    expect(cl.centralizerOrder).toEqual(centralizer);
+    const size = rational(even.cardClass[column]);
+    expect(size.numerator.mul(centralizer)).toEqual(order.mul(size.denominator));
+    for (const characteristic of [2, 3]) {
+      let value = new a.RationalLaurentPolynomial(0);
+      for (const [row, sign] of [
+        [3, 1],
+        [2, -1],
+        [4, 1],
+        [5, -1],
+      ] as const) {
+        const name = rows[row];
+        let entry: a.RationalLaurentPolynomial;
+        if (characteristic === 2) {
+          entry = rational(even.scalar[even.rowNames.indexOf(name)][column]);
+        } else {
+          const f = a.trialityJordanUnipotentValue(G, name, cl);
+          expect(f.publishedClass).toEqual([2, 3 + i]);
+          expect(f.publishedCharacter).toEqual([1, row]);
+          expect(f.value).toEqual(a.trialityInvolutionUnipotentValue(G, name, cl).value);
+          entry = f.value;
+        }
+        value = addCoefficient(
+          value,
+          new a.RationalLaurentPolynomial(entry.numerator.mul(sign), 2n * entry.denominator),
+        );
+      }
+      expect(value).toEqual(new a.RationalLaurentPolynomial(expected));
     }
   }
 });

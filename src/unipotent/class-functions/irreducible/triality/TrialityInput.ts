@@ -47,6 +47,16 @@ export function trialityDomainInput(input: RootDatumCoset): void {
   }
 }
 
+/** Three A1 components permuted transitively by the normalized triality action. */
+export function hasCyclicTrialityA1(input: RootDatumCoset): boolean {
+  return (
+    input.W.semisimpleRank === 3 &&
+    input.W.components.length === 3 &&
+    input.W.components.every((c) => c.type === 'A' && c.indices.length === 1) &&
+    input.phi.slice(0, 3).every((x, i) => x < 3 && x !== i)
+  );
+}
+
 /** A torus must be embedded directly in this owner, with its unchanged integral bases. */
 export function ownedTrialityTorus(input: RootDatumCoset, torus: RootDatumSubcoset): void {
   if (torus.parent !== input || torus.W.semisimpleRank !== 0 || torus.W.rank !== input.W.rank) {

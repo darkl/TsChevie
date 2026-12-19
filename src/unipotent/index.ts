@@ -748,7 +748,9 @@ export type {
 export {
   TrialityInvolutionUnipotentValue,
   trialityInvolutionUnipotentValue,
-} from './class-functions/irreducible/triality/involution/TrialityInvolutionUnipotent.js';
+  TrialityJordanUnipotentValue,
+  trialityJordanUnipotentValue,
+} from './class-functions/irreducible/triality/series/TrialityJordanUnipotent.js';
 export {
   TrialitySplitA1CharacterExpression,
   trialitySplitA1CharacterExpression,

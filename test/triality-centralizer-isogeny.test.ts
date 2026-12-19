@@ -23,6 +23,7 @@ import { trialityA2Partitions } from './fixtures/TrialityA2SeriesOracle.ts';
 import { trialityS2SplitA1Coefficients } from './fixtures/TrialityS2SeriesOracle.ts';
 import {
   trialityA1ClassA2,
+  trialityA1UnipotentRows,
   trialityS2NonsplitA1Coefficients,
 } from './fixtures/TrialityA1ClassOracle.ts';
 
@@ -63,6 +64,62 @@ function marked(
     label: labels[column],
   });
 }
+
+it.each([
+  ['3D4.0', 2, 4],
+  ['3D4.11', 5, 5],
+  ['3D4.13', 7, 7],
+] as const)(
+  'matches %s rows [1,0..7] on [3,0..1] and [7,0..1] in the supplied frame',
+  (_, characteristic, fieldSize) => {
+    for (const input of [G, new a.RootDatumCoset(G.W, matrixPower(G.F, 2)), a.rootdatum('3D4')]) {
+      const native = a.unipotentCharacters(input).characters;
+      for (const nonsplit of [false, true]) {
+        for (const [column, label] of labels.entries()) {
+          const cl = marked(input, nonsplit, column, characteristic);
+          expect(cl.unipotentClass.label).toBe(label);
+          for (const [row, { name, coefficients }] of trialityA1UnipotentRows.entries()) {
+            const f = a.trialityJordanUnipotentValue(input, name, cl);
+            expect(f.publishedCharacter).toEqual([1, row]);
+            expect(f.publishedClass).toEqual([nonsplit ? 7 : 3, column]);
+            expect(f.characterIndex).toBe(native.findIndex((chi) => chi.name === name));
+            expect(f.character.name).toBe(name);
+            expect(f.parameter).toBe(cl);
+            expect(f.conditions).toBe(cl.conditions);
+            const polynomial = new a.LaurentPolynomial(coefficients[(nonsplit ? 2 : 0) + column]);
+            expect(f.value).toEqual(new a.RationalLaurentPolynomial(polynomial));
+            expect(f.uniformValue).toEqual(f.value);
+            expect(f.nonuniformAlmostCharacter.isZero).toBe(true);
+            expect(f.nonuniformValue.isZero).toBe(true);
+            const eigenvalues = { a: new a.Rational(1, fieldSize + (nonsplit ? 1 : -1)) };
+            expect(f.specialize({ fieldSize, eigenvalues })).toBe(
+              polynomial.evaluate(fieldSize).toBigInt(),
+            );
+          }
+        }
+      }
+    }
+  },
+);
+
+it('validates the field, actual center mark and row even for a zero on a mixed class', () => {
+  const cl = marked(G, false, 1);
+  const index = a.unipotentCharacters(G).characters.findIndex((chi) => chi.name === '^3D4[1]');
+  const zero = a.trialityJordanUnipotentValue(G, index, cl);
+  expect(zero.value.isZero).toBe(true);
+  expect(zero.specialize({ fieldSize: 5, eigenvalues: { a: new a.Rational(1, 4) } })).toBe(0n);
+  expect(() => zero.specialize({ fieldSize: 5, eigenvalues: {} })).toThrow(RangeError);
+  expect(() => zero.specialize({ fieldSize: 3, eigenvalues: { a: new a.Rational(1, 2) } })).toThrow(
+    RangeError,
+  );
+  const norm = a.trialityJordanUnipotentValue(G, 'phi2,2', marked(G, true, 1));
+  expect(norm.value.isZero).toBe(true);
+  expect(() =>
+    norm.specialize({ fieldSize: 5, eigenvalues: { a: new a.Rational(1, 24) } }),
+  ).toThrow(RangeError);
+  expect(() => a.trialityJordanUnipotentValue(a.rootdatum('3D4'), index, cl)).toThrow(/owned/);
+  expect(() => a.trialityJordanUnipotentValue(G, 'unknown', cl)).toThrow(/character/);
+});
 
 it('retains the native A1^3 lattice and full Frobenius with an explicit paired central-isogeny certificate', () => {
   for (const F of [G.F, matrixPower(G.F, 2)]) {

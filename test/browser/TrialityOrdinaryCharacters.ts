@@ -4,6 +4,7 @@ import {
   RationalLaurentPolynomial,
   trialityInvolutionClasses,
   trialityInvolutionUnipotentValue,
+  trialityJordanUnipotentValue,
   trialityInvolutionCharacterExpression,
   unipotentClasses,
   trialitySplitA1CharacterExpression,
@@ -402,6 +403,16 @@ export function checkTrialityOrdinaryCharacters(): readonly string[] {
     { name: 'theta', unipotent: 'trivial' },
     scClass,
   );
+  const ambient = trialityJordanUnipotentValue(G, '^3D4[1]', scClass);
+  if (
+    ambient.publishedCharacter.join(',') !== '1,5' ||
+    ambient.publishedClass.join(',') !== '7,1' ||
+    !ambient.nonuniformAlmostCharacter.isZero ||
+    !ambient.value.equals(-1) ||
+    ambient.specialize({ fieldSize: 2, eigenvalues: { scCenter: new Rational(1, 3) } }) !== -1n
+  ) {
+    throw new Error('Packed triality ambient unipotent row on the marked norm-one class failed');
+  }
   const scTransport = scClass.greenTransport;
   if (
     scTransport === undefined ||
@@ -430,6 +441,7 @@ export function checkTrialityOrdinaryCharacters(): readonly string[] {
     'triality ordered unitary-A2 ordinary row, Phi6 pairing and normalized mixed coefficients',
     'triality nonsplit-center A1 ordered rows, Phi2 character and nonzero mixed coefficients',
     'triality native simply connected A1-cubed mixed class and explicit central-isogeny Green comparison',
+    'triality unipotent irreducible on a norm-one cyclic A1-cubed mixed class',
     ...checkTrialityCubicCenterCharacters(),
     ...checkTrialityCubicToralCharacters(),
   ];

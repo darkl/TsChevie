@@ -32,6 +32,8 @@ it('bridges the embedded split A2 semisimple and mixed labels before a proven Ph
     });
     expect(cl.centralizer.W.components.map((c) => c.type)).toEqual(['A']);
     expect(cl.centralizer.rootInclusion).toEqual([2, 10, 11, 14, 22, 23]);
+    // The toral zero below does not establish a unipotent-row value on an A2 class.
+    expect(() => a.trialityJordanUnipotentValue(G, 'phi2,2', cl)).toThrow(/cyclic A1/);
     expect(cl.unipotentClass.label).toBe(label);
     expect(cl.conditions.filter((c) => c.kind === 'equal')).toHaveLength(7);
     const f = a.trialityToralCharacterExpression(G, { family: 'phi12', name: 'theta' }, cl);

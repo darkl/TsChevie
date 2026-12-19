@@ -17,11 +17,14 @@ class, and the involution class `[2,j]` can be evaluated with a different row.
 
 **Unipotent rows `[1,*]`.** For all eight rows, use
 [`unipotentValues(unipotentClasses(G, p))`](#unipotent-rows-and-regular-classes)
-on unipotent classes. On the [five odd-q involution classes](#involution-and-mixed-classes-at-odd-q),
-`trialityInvolutionUnipotentValue` takes a native row name or a zero-based
-index into `unipotentCharacters(G).characters`. The published order differs
-from this array, so use names when matching tables. Other mixed strata
-remain [open for these rows](#remaining-triality-scope).
+on unipotent classes. Use `trialityJordanUnipotentValue(G, row, cl)` for
+the [five odd-q involution classes](#involution-and-mixed-classes-at-odd-q)
+and the [four cyclic A1³ columns](#ambient-unipotent-rows-on-cyclic-a1-cubed-classes)
+`[3,0..1]`, `[7,0..1]`. Supply a native row name or a zero-based index into
+`unipotentCharacters(G).characters`. The returned `publishedCharacter` and
+`publishedClass` identify the two table axes. The row order differs from
+the native array. `trialityInvolutionUnipotentValue` remains available
+with its field-size-only specialization.
 
 **Shared inputs for the two tables below.** Supply one of the following
 classes in the same triality coset as the row.
@@ -68,8 +71,12 @@ owned torus, supply four X weights subject to the joint `characterRelations`.
 
 ### Reading the result
 
-Check class availability in `conditions` and row availability in
-`characterConditions`. Inspect the formal sum in `terms` or evaluate it
+For a unipotent row on a Jordan class, inspect the polynomial in `value`
+and the class conditions in `conditions`. Specialization takes a field
+size and eigenvalues. There is no torus-character parameter to supply.
+
+For a nonunipotent row, check class availability in `conditions` and row
+availability in `characterConditions`. Inspect the sum in `terms` or evaluate it
 exactly with `specialize`. A torus miss or cancellation can give zero.
 An unavailable row, such as `[11,0]` at q=2, fails the domain check even
 when the sum is empty. Unsupported class inputs raise an error.
@@ -550,7 +557,9 @@ import {
   subspets,
   symbolicConstant,
   symbolicElement,
+  Rational,
   trialityJordanClass,
+  trialityJordanUnipotentValue,
   trialityNonsplitA1CharacterExpression,
   type SymbolicElement,
 } from 'tschevie';
@@ -583,12 +592,18 @@ console.log(
   f.terms.length,
   f.terms.every((t) => t.coefficient.equals(-1)),
 );
+
+const u = trialityJordanUnipotentValue(G, '^3D4[1]', cl);
+console.log(u.publishedCharacter.join(','), u.publishedClass.join(','), u.value.equals(-1));
+console.log(u.specialize({ fieldSize: 2, eigenvalues: { a: new Rational(1, 3) } }).toString());
 ```
 
 ```text
 2,2,2
 4 true true
 7,0 4 true
+1,5 7,1 true
+-1
 ```
 
 Construction chooses neither q nor a character residue. The square record
@@ -660,13 +675,69 @@ Both triality orientations and arbitrary compatible integral bases obey the
 same argument; the code certifies the matrices rather than selecting a
 natural-vector representation.
 
+### Ambient unipotent rows on cyclic A1-cubed classes
+
+The normalized Frobenius permutes the three simple roots in a single
+cycle. Its trace on their span is zero. The trace on the full rank-four
+lattice therefore gives the action on the one remaining direction,
++1 for the split center and −1 for the norm-one center. Together with the
+rational unipotent label this selects the column in the table above.
+
+For each of the seven rational torus types, sum the ordinary Green
+returns over the actual matching points, taking the torus character
+trivial. An empty intersection contributes zero. Use the
+[preferred Weyl scalar products](#local-green-values-and-the-full-fourier-step)
+to recover the seven uniform almost characters. One more coordinate is
+needed to recover the individual irreducibles.
+
+**Why the eighth coordinate vanishes here.** Write $\chi_j$ for the
+ordinary row `[1,j]` in [published order](#unipotent-rows-and-regular-classes).
+In the existing Fourier convention the last column gives
+
+$$
+ A=(\chi_3-\chi_2+\chi_4-\chi_5)/2.
+$$
+
+The four characters are distinct irreducibles, so $\langle A,A\rangle=1$.
+Two independent inputs determine the support without using any A1³ values.
+
+- For odd q the [two both-regular involution marks](#local-green-values-and-the-full-fourier-step)
+  `[2,3]`, `[2,4]` give $+q^2,-q^2$ and each centralizer has order $2q^4$.
+- For even q the [two regular unipotent marks](oracles.md#triality)
+  `62(11)`, `62(2)` give $+q^2,-q^2$. Each centralizer again has order
+  $2q^4$, from the class lengths of u6 and u7 in `3D4.0`.
+
+For each field the applicable pair alone contributes
+$2q^4/(2q^4)=1$ to $\sum_{[g]} |A(g)|^2/|C_G(g)|$. All other summands
+are nonnegative. Thus $A$ is zero off that pair. In particular, the
+four columns here have a nonidentity semisimple part of order greater
+than two because $a^2\ne1$. Their eighth coordinate is zero at every
+admissible field size. This conclusion alone supplies no uniform
+coefficients for other class families.
+
+Applying the full Fourier matrix gives the following values in row order
+`[1,0..7]`. These are also the independent entries of all three
+[pinned generic tables](#exact-sources-and-ordered-labels).
+
+| Class   | `0` | `1` | `2`     | `3`     | `4`     | `5`     | `6`   | `7`    |
+| ------- | --- | --- | ------- | ------- | ------- | ------- | ----- | ------ |
+| `[3,0]` | 1   | 1   | $1+q^3$ | $1+q^3$ | 0       | 0       | $q^3$ | $q^3$  |
+| `[3,1]` | 1   | 1   | 1       | 1       | 0       | 0       | 0     | 0      |
+| `[7,0]` | 1   | −1  | 0       | 0       | $q^3-1$ | $q^3-1$ | $q^3$ | $-q^3$ |
+| `[7,1]` | 1   | −1  | 0       | 0       | −1      | −1      | 0     | 0      |
+
+For odd q see also [Himstedt, Table A.35](https://www.math.rwth-aachen.de/homes/Frank.Himstedt/Thesis.pdf#page=218).
+Match the rows by degree. In particular $\rho_1,\rho_2$ are `[1,3]`, `[1,2]`
+respectively, and these columns alone cannot distinguish them. Both
+cuspidal rows give −1 on `[7,1]` even though $A$ vanishes there.
+
 ### Coverage and the metadata boundary
 
-The exact fixtures compare all four source columns with the six ordered A2
-rows, both A1 series and all four odd-q dual-involution rows. The new
-coefficients and quadratic phases are checked against all three pinned
-generic regimes. Tests also retain the original X/Y/F data, exercise both
-graph orientations and a changed integral basis and simple-root order.
+The exact fixtures compare all four source columns with the eight ambient
+unipotent rows, the six ordered A2 rows, both A1 series and all four odd-q
+dual-involution rows. They check the coefficients and quadratic phases in
+each applicable generic regime. Tests also retain the original X/Y/F data,
+exercise both graph orientations and a changed integral basis and simple-root order.
 
 Phi12 has a proved empty intersection on these four class columns.
 An unavailable specialization such as a²=1 still throws before returning
@@ -3037,8 +3108,11 @@ true
 
 **Ordinary values.** The [constructors above](#supported-rows-and-supplied-classes)
 cover the seven regular toral and seven positive-rank nonunipotent series on
-their stated inputs. The eight unipotent rows still need a general formula
-away from the unipotent columns and the five odd-q involution classes.
+their stated inputs. For the eight unipotent rows, evaluation covers
+unipotent classes, the five odd-q involution classes and [cyclic A1³
+classes](#ambient-unipotent-rows-on-cyclic-a1-cubed-classes). Other Jordan
+strata and regular semisimple inputs still require separate certification
+of the uniform returns and class labels.
 Central extensions such as `3gpin8` also need central-character transport.
 
 **Class inputs.** The type-A bridge covers certified proper nonempty

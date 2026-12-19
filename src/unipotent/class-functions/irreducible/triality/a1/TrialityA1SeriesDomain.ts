@@ -6,6 +6,7 @@ import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
 import { subspets, type RootDatumSubcoset } from '../../../../../rootdata/RootDatumSubcoset.js';
 import { connectedOrderPolynomial } from '../../../../../rootdata/semisimple/rational/ReductiveOrder.js';
 import {
+  hasCyclicTrialityA1,
   trialityDomainInput,
   trialityFixedCentralNode,
   trialityNegativeTwist,
@@ -61,11 +62,7 @@ function a1Domain(input: RootDatumCoset, form: 'split' | 'nonsplit'): TrialityA1
     twist.push(...trialityNegativeTwist(input));
   }
   const levi = subspets(input, outer, twist);
-  if (
-    levi.W.components.length !== 3 ||
-    levi.W.components.some((c) => c.type !== 'A' || c.indices.length !== 1) ||
-    levi.phi.slice(0, 3).some((x, i) => x >= 3 || x === i)
-  ) {
+  if (!hasCyclicTrialityA1(levi)) {
     throw new RangeError('The dual A1 factors need one certified three-cycle over q^3');
   }
   const tori = [subspets(input, [], twist), subspets(input, [], [...outer, ...twist])] as const;

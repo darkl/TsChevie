@@ -11,6 +11,22 @@ export type TrialityA1ClassCoefficients = readonly [
   readonly bigint[],
 ];
 
+// GenericCharacterTables.jl, revision and columns above, rows [1,0..7] in charinfo order.
+// The three tables agree. For odd q see also Himstedt, Table A.35, matching rows by degree.
+export const trialityA1UnipotentRows: readonly {
+  readonly name: string;
+  readonly coefficients: TrialityA1ClassCoefficients;
+}[] = [
+  { name: 'phi1,0', coefficients: [[1n], [1n], [1n], [1n]] },
+  { name: "phi1,3'", coefficients: [[1n], [1n], [-1n], [-1n]] },
+  { name: 'phi2,2', coefficients: [[1n, 0n, 0n, 1n], [1n], [], []] },
+  { name: 'phi2,1', coefficients: [[1n, 0n, 0n, 1n], [1n], [], []] },
+  { name: '^3D4[-1]', coefficients: [[], [], [-1n, 0n, 0n, 1n], [-1n]] },
+  { name: '^3D4[1]', coefficients: [[], [], [-1n, 0n, 0n, 1n], [-1n]] },
+  { name: "phi1,3''", coefficients: [[0n, 0n, 0n, 1n], [], [0n, 0n, 0n, 1n], []] },
+  { name: 'phi1,6', coefficients: [[0n, 0n, 0n, 1n], [], [0n, 0n, 0n, -1n], []] },
+];
+
 /** An ordered split or unitary A2 ordinary row on the four A1^3 class columns. */
 export interface TrialityA1ClassA2Oracle {
   readonly row: readonly [4 | 9, 0 | 1 | 2];

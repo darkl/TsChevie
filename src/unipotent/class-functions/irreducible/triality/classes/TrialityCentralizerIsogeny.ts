@@ -14,7 +14,7 @@ import { RootDatum } from '../../../../../rootdata/RootDatum.js';
 import { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
 import { subspets, type RootDatumSubcoset } from '../../../../../rootdata/RootDatumSubcoset.js';
 import { unipotentClasses, type UnipotentClasses } from '../../../../green/UnipotentClasses.js';
-import { certifyRationalComponents } from '../TrialityInput.js';
+import { certifyRationalComponents, hasCyclicTrialityA1 } from '../TrialityInput.js';
 
 /** Certified central isogeny from the original connected centralizer to its Green comparison model.
  * The original class and torus matching retain source's full lattices and Frobenius.
@@ -73,14 +73,7 @@ function cyclicA1Isogeny(
   source: RootDatumSubcoset,
 ): TrialityCentralizerIsogeny {
   const center = input.W.rootLattice.quotient.torsion;
-  if (
-    center.length !== 2 ||
-    center.some((x) => x !== 2n) ||
-    source.W.semisimpleRank !== 3 ||
-    source.W.components.length !== 3 ||
-    source.W.components.some((c) => c.type !== 'A' || c.indices.length !== 1) ||
-    source.phi.slice(0, 3).some((x, i) => x >= 3 || x === i)
-  ) {
+  if (center.length !== 2 || center.some((x) => x !== 2n) || !hasCyclicTrialityA1(source)) {
     throw new RangeError('A disconnected center requires a certified cyclic A1^3 triality isogeny');
   }
   const target = subspets(adjointModel(input), source.generatingRoots, source.twistWord);
