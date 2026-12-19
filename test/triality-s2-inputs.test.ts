@@ -17,6 +17,7 @@ import {
   trialityS2UnipotentCoefficients,
   trialityS2RegularPhasePairs,
   trialityS2RegularSigns,
+  trialityS2RegularMisses,
 } from './fixtures/TrialityS2InputOracle.ts';
 
 const rows = [
@@ -282,6 +283,72 @@ it('handles the other two matching cyclic tori with the independently fixed quad
       }
     }
   }
+});
+
+it('certifies the two other zero regular torus columns using valid native rational points', () => {
+  const input = a.rootdatum('3D4');
+  for (const family of trialityS2RegularMisses.filter((x) => x !== 14)) {
+    const negative = family === 13;
+    const order = a.q
+      .pow(2)
+      .add(a.q.mul(negative ? -1 : 1))
+      .add(1)
+      .pow(2);
+    const torus = a.twistings(input, []).find((t) => characteristicPolynomial(t.F).equals(order));
+    if (torus === undefined) throw new Error('Missing independently specified regular torus type');
+    const coordinates = ['x0', 'x1', 'x2', 'x3'].map((name) =>
+      a.symbolicElement(name, { fieldDegree: negative ? 6 : 3 }),
+    );
+    const formulas = rows.map((row) =>
+      a.trialityInvolutionCharacterExpression(input, row, {
+        kind: 'regular-semisimple',
+        torus,
+        coordinates,
+      }),
+    );
+    const point = [...fixedTorusPoints(input.W, fixedTorusLattice(torus.F, 3n))].find(
+      (s) => a.centralizer(input.W, s).connected.semisimpleRank === 0,
+    );
+    if (point === undefined) throw new Error('Missing native regular specialization');
+    const eigenvalues = Object.fromEntries(
+      coordinates.map((v, i) => [v.variables[0].name, point.coordinates[i]]),
+    );
+    for (const f of formulas) {
+      expect(f.contributions).toEqual([]);
+      expect(f.specialize({ fieldSize: 3, eigenvalues }).value.equals(0)).toBe(true);
+    }
+  }
+});
+
+it('keeps immutable input snapshots and transports regular classes between owned Weyl frames', () => {
+  const input = a.rootdatum('3D4sc');
+  const original = chart(input, false);
+  const coordinates = [...original.coordinates];
+  const f = a.trialityInvolutionCharacterExpression(input, rows[0], { ...original, coordinates });
+  coordinates[0] = a.symbolicConstant(1);
+  expect(Object.isFrozen(f.parameter)).toBe(true);
+  expect(Object.isFrozen(f.parameter.coordinates)).toBe(true);
+  expect(f.parameter.coordinates[0]).toEqual(original.coordinates[0]);
+  const reflection = input.W.reflectionMatrices[0];
+  const other = a.trialityInvolutionCharacterExpression(input, rows[0], {
+    kind: 'regular-semisimple',
+    torus: a.subspets(input, [], [0, input.frobeniusRoot(0)]),
+    coordinates: reflection.map((r) =>
+      elementProduct(original.coordinates.map((x, i) => elementPower(x, r[i]))),
+    ),
+  });
+  const key = (term: a.TrialityInvolutionCharacterTerm) =>
+    JSON.stringify({
+      coefficient: term.coefficient.toJSON(),
+      theta: term.theta,
+      weights: term.twiceCharacterWeight.map(String),
+    });
+  expect(other.terms.map(key).sort()).toEqual(f.terms.map(key).sort());
+  const specialization = {
+    fieldSize: 5,
+    eigenvalues: { a: new a.Rational(1, 124), b: new a.Rational(1, 2) },
+  };
+  expect(other.specialize(specialization).value).toEqual(f.specialize(specialization).value);
 });
 
 it('separates a proven Phi12 miss, an invalid regular point, unavailable rows and unsupported inputs', () => {

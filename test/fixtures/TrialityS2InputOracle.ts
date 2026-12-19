@@ -67,3 +67,6 @@ export const trialityS2RegularSigns = [
   { family: 11, coefficients: [1, 1, -1, -1] },
   { family: 15, coefficients: [1, -1, -1, 1] },
 ] as const;
+
+/** The three remaining regular torus families are exact zero columns in both odd-q references. */
+export const trialityS2RegularMisses = [12, 13, 14] as const;

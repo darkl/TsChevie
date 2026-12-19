@@ -46,7 +46,7 @@ export class TrialityInvolutionCharacterExpression<
   readonly characterConditions: readonly SymbolicClassCondition[];
   readonly #data: TrialityClassData<Parameter>;
 
-  /** Construct an actual ordered row on a certified supplied odd-characteristic Jordan class.
+  /** Construct an ordered row on native unipotence, a regular torus point or a marked Jordan class.
    * @throws RangeError for an unsupported row, class/owner, even characteristic or lattice frame. */
   constructor(input: RootDatumCoset, character: TrialityInvolutionCharacter, parameter: Parameter) {
     const domain = trialityS2SeriesDomain(input);

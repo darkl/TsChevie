@@ -26,7 +26,7 @@ conditions are checked independently, including when the result is zero.
 | Regular toral rows, `trialityRegularTorusCharacterExpression`          | Marked type-A Jordan classes and involution classes                                                                             | Full original-X torus character with trivial rational Weyl stabilizer           |
 | Eight unipotent rows, `trialityInvolutionUnipotentValue`               | The five odd-q involution/mixed classes `[2,0..4]`                                                                              | Native unipotent row name or global index                                       |
 | Split-center `[3,0]` and `[3,1]`, `trialitySplitA1CharacterExpression` | Marked type-A Jordan classes and involution classes                                                                             | One exponent k modulo q−1, with 2k nonzero; k and −k label the same row         |
-| Dual involution `[2,0..3]`, `trialityInvolutionCharacterExpression`    | Odd-characteristic marked type-A Jordan classes and involution classes                                                          | Prescribed quadratic characters in the original torus lattices; no free residue |
+| Dual involution `[2,0..3]`, `trialityInvolutionCharacterExpression`    | Native odd-characteristic unipotent labels, owned regular torus points, marked type-A Jordan classes and involution classes     | Prescribed quadratic characters in the original torus lattices; no free residue |
 
 Marked type-A classes use the proper, nonempty connected-center domain
 certified by `trialityJordanClass`. Green-based routes additionally require
@@ -752,7 +752,8 @@ is loaded by the runtime.
 
 `trialityInvolutionCharacterExpression` evaluates the four ordinary rows
 `[2,0..3]` of [Deriziotis–Michler, Theorem 4.3 and Table 4.4](https://doi.org/10.1090/S0002-9947-1987-0896007-9)
-at every odd q on the existing supplied type-A and involution class domain.
+at every odd q on native ambient unipotence, supplied regular semisimple
+torus points, and the existing marked type-A and involution class domain.
 The dual centralizer has four geometric A1 factors: one is fixed and the
 other three form a Frobenius cycle. Its central quotient remains coupled.
 The unipotent factor labels are selected explicitly by their return fields:
@@ -800,6 +801,140 @@ console.log(
 true
 true true
 ```
+
+### Native unipotent and regular inputs
+
+The reusable class-side types are `TrialityUnipotentClassParameter` and
+`TrialityRegularSemisimpleClassParameter`. Together with the existing marked
+mixed classes they form `TrialityOrdinaryClass`. An ordinary series still
+applies its own row restrictions; the s₂ series exists only at odd q.
+
+Select an ambient unipotent label from `unipotentClasses(G,p)`. Characteristic
+0 selects all odd fields; a prime selects that characteristic exactly.
+The class catalog and Green table have different orders. The adapter finds
+the geometric/component pair belonging to the label and uses that pair to
+select the Green column. It preserves both `3311(11)` and `3311(2)`.
+For the q-Steinberg row their polynomials are q³+q²+q and q³−q²+q,
+respectively, in both odd-q generic reference regimes.
+
+For a regular semisimple family, supply an owned root-free `subspets` and
+one symbolic element per original X-basis character. `conditions` records
+qF-fixity and nontriviality on every root, independently of
+`characterConditions`, which excludes characteristic two for this series.
+Thus an existing even-field regular class does not imply that an s₂ row exists.
+
+```ts
+import {
+  q,
+  Rational,
+  rootdatum,
+  subspets,
+  unipotentClasses,
+  symbolicElement,
+  symbolicFrobenius,
+  trialityInvolutionCharacterExpression,
+} from 'tschevie';
+
+const G = rootdatum('3D4sc');
+const classes = unipotentClasses(G, 0);
+const label = classes.rationalClassNames.find((name) => name === '3311(11)');
+if (label === undefined) throw new Error('Missing native rational label');
+const u = trialityInvolutionCharacterExpression(
+  G,
+  { overQ: 'steinberg', overQ3: 'trivial' },
+  { kind: 'unipotent', characteristic: classes.characteristic, label },
+);
+const polynomial = u.terms
+  .reduce(
+    (sum, term) => sum.add(term.coefficient.numerator.mul(4n / term.coefficient.denominator)),
+    q.mul(0),
+  )
+  .divExact(4);
+console.log(String(polynomial));
+console.log(u.specialize({ fieldSize: 3, eigenvalues: {} }).value.equals(39));
+
+const a = symbolicElement('a', { fieldDegree: 3 });
+const b = symbolicElement('b', { fieldDegree: 1 });
+const regular = trialityInvolutionCharacterExpression(
+  G,
+  { overQ: 'trivial', overQ3: 'trivial' },
+  {
+    kind: 'regular-semisimple',
+    torus: subspets(G, []),
+    coordinates: [a, symbolicFrobenius(a, 2), b, symbolicFrobenius(a)],
+  },
+);
+console.log(regular.contributions.length);
+console.log(regular.characterConditions[0].kind);
+console.log(
+  regular
+    .specialize({
+      fieldSize: 5,
+      eigenvalues: { a: new Rational(1, 124), b: new Rational(1, 2) },
+    })
+    .value.equals(-1),
+);
+```
+
+```text
+q^3 + q^2 + q
+true
+12
+characteristic-not
+true
+```
+
+Both formulas are constructed before a field or phases are selected. Their
+typed coefficients, theta arguments and prescribed lattice weights are
+available without parsing display text. The final numerical substitutions
+are secondary checks.
+
+For ambient unipotence, C_G(1)=G and W/W(C_G(1)) has one coset. Each raw
+Deligne–Lusztig summand therefore contributes its native ordinary Green
+column, independently of its torus character. The adapter selects the row
+using the actual full wF root action and the established triality coset
+classification, so root reorderings and reversed triality do not change
+the preferred row convention.
+
+For regular semisimple input, C_G(s)° is the supplied torus and its Green
+factor is one. Rational conjugators are exactly the original-X Weyl
+actions A satisfying F_T A=A F_C. The shared triality component certificate
+ensures that geometric cover-center components have no fixed points or
+H¹; they add no rational labels or transport multiplicities here. If
+there is no conjugator, the sum is zero. The class regularity and the
+odd-q row domain are still checked before specializing that empty sum.
+In particular, a regular Phi12 class misses all four s₂ return tori.
+A nonregular point supplied under the regular input tag is rejected,
+rather than silently treated as a torus miss.
+
+The independent tests cover all seven odd-characteristic ambient unipotent
+labels and every regular torus type in both `3D4.11` and `3D4.13` at the
+pinned reference revision. The two three-phase regular charts come from
+[Himstedt, Tables A.5–6](https://www.math.rwth-aachen.de/homes/Frank.Himstedt/Thesis.pdf#page=179).
+In the default simply connected X basis they are
+`(a,a^(q²),b,a^q)` and `(a,a^(q²),b,a^(−q))`.
+The first has `a^(q³−1)=b^(q−1)=1`. The second has
+`a^(q³+1)=b^(q+1)=1`: declare a in F*(q⁶) with norm one to F*(q³),
+and b in F\_(q²) with norm one to F_q. Root inequalities remain separate
+regularity conditions. This is a coroot-coordinate marking; the tests
+transport it to the adjoint lattice through the actual paired datum.
+
+Writing eta₃ and eta₁ for the unique quadratic characters of the two
+cyclic factors, the first chart gives
+`eta₃(a)+eta₁(b)+eta₃(a)*eta₁(b)` in every row. The second gives that sum
+with row signs `(+,-,-,+)`. In the norm-one chart these are quadratic
+characters of the cyclic norm-one groups, not restrictions of the
+quadratic character of the full extension-field multiplicative group.
+The other two matching regular tori are cyclic; a primitive point has
+quadratic value −1, fixing their ordered signs independently of a
+particular generator. Native `ss`, connected centralizers and rational
+splitting certify the nonzero specialization points; they are not used
+as a source of the expected character values.
+
+Finite-field `RationalSemisimpleClass` records are useful for those
+independent checks. This symbolic API takes the owned torus and original-X
+symbolic coordinates, rather than converting a numerical catalog record
+or an arbitrary external matrix into a q-free family automatically.
 
 ### Quadratic pairing and the four-torus transform
 
@@ -919,7 +1054,8 @@ center. The separate involution bridge now covers the coupled `[2,*]` stratum,
 all its unipotent irreducible rows and its regular-toral rows. The split-center
 `[3,*]` series now adds a positive-rank dual centralizer with two individual
 ordinary rows. The isolated dual involution `[2,*]` series adds four more
-ordered ordinary rows on the same odd-characteristic supplied-class domain.
+ordered ordinary rows on the marked mixed-class domain and on native ambient
+unipotent and supplied regular semisimple classes at odd q.
 Other nonunipotent Lusztig series still need their own reconstruction.
 The general regular-torus
 route requires a certified symbolic ordinary Green lookup; it does not yet
@@ -927,9 +1063,14 @@ accept ambient unipotent or regular-semisimple inputs. Those inputs remain
 available for Phi12 through its existing API.
 
 The unipotent Fourier reconstruction is localized to the involution
-stratum. The `[3,*]` and dual involution `[2,*]` routes use the supplied type-A
-and involution class domain; neither adds ambient unipotent/regular class inputs or enumerates
-rows or classes. Existing integral-center and return-provider guards remain.
+stratum. The `[3,*]` route still takes only the supplied type-A and involution
+class domain. The dual involution `[2,*]` route also accepts all native ambient
+unipotent labels and owned regular torus points. Neither enumerates ordinary
+rows or class families. The mixed-class bridge retains its connected-center
+and return-provider guards; this round does not enlarge those nonregular
+centralizer inputs. In particular, a simply connected A1³ centralizer whose
+root lattice has torsion remains outside that bridge, even though native
+ambient unipotence and regular tori work in both isogeny frames.
 Other nonregular dual characters and nontoral series require further
 ordinary-row routes. Central extensions such as `3gpin8` also require
 full central-character transport. Existing Green, unipotent, ICC and Levi

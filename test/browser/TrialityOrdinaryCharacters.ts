@@ -5,6 +5,7 @@ import {
   trialityInvolutionClasses,
   trialityInvolutionUnipotentValue,
   trialityInvolutionCharacterExpression,
+  unipotentClasses,
   trialitySplitA1CharacterExpression,
   q,
   rootdatum,
@@ -175,10 +176,88 @@ export function checkTrialityOrdinaryCharacters(): readonly string[] {
       'Packed triality dual involution series lost its ordered return fields or quadratic pairing',
     );
   }
+  const native = unipotentClasses(G, 0);
+  for (const [label, sign, value] of [
+    ['3311(11)', 1, 39],
+    ['3311(2)', -1, 21],
+  ] as const) {
+    if (!native.rationalClassNames.includes(label))
+      throw new Error('Missing native triality label');
+    const character = trialityInvolutionCharacterExpression(
+      G,
+      { overQ: 'steinberg', overQ3: 'trivial' },
+      {
+        kind: 'unipotent',
+        characteristic: native.characteristic,
+        label,
+      },
+    );
+    const coefficient = character.terms
+      .reduce(
+        (sum, t) => sum.add(t.coefficient.numerator.mul(4n / t.coefficient.denominator)),
+        q.mul(0),
+      )
+      .divExact(4);
+    if (
+      character.parameter.label !== label ||
+      !coefficient.equals(q.pow(3).add(q.pow(2).mul(sign)).add(q)) ||
+      !character.terms.every((t) =>
+        t.theta.argument.every((x) => x.kind === 'constant' && x.value === 1),
+      ) ||
+      !character.specialize({ fieldSize: 3, eigenvalues: {} }).value.equals(value)
+    )
+      throw new Error('Packed native triality s2 input lost its ordered unipotent polynomial');
+  }
+  const cubic = symbolicElement('cubic', { fieldDegree: 3 });
+  const baseField = symbolicElement('base', { fieldDegree: 1 });
+  const regular = trialityInvolutionCharacterExpression(
+    G,
+    { overQ: 'trivial', overQ3: 'trivial' },
+    {
+      kind: 'regular-semisimple',
+      torus: subspets(G, []),
+      coordinates: [cubic, symbolicFrobenius(cubic, 2), baseField, symbolicFrobenius(cubic)],
+    },
+  );
+  const empty = trialityInvolutionCharacterExpression(
+    G,
+    { overQ: 'trivial', overQ3: 'trivial' },
+    {
+      kind: 'regular-semisimple',
+      torus: f.torus,
+      coordinates: f.torusPoint(z),
+    },
+  );
+  let evenRowRejected = false;
+  try {
+    empty.specialize({ fieldSize: 2, eigenvalues: { z: new Rational(1, 13) } });
+  } catch (error: unknown) {
+    evenRowRejected = error instanceof RangeError && /odd characteristic/.test(error.message);
+  }
+  if (
+    regular.contributions.length !== 12 ||
+    !regular.terms.every((t) => t.coefficient.equals(new RationalLaurentPolynomial(1, 4))) ||
+    !regular
+      .specialize({
+        fieldSize: 5,
+        eigenvalues: { cubic: new Rational(1, 124), base: new Rational(1, 2) },
+      })
+      .value.equals(-1) ||
+    empty.terms.length !== 0 ||
+    !empty.specialize({ fieldSize: 3, eigenvalues: { z: new Rational(1, 73) } }).value.equals(0) ||
+    !empty.conditions.every((c) => !('prime' in c)) ||
+    empty.characterConditions[0].kind !== 'characteristic-not' ||
+    !evenRowRejected
+  )
+    throw new Error(
+      'Packed triality regular transports, torus miss or separate odd-q row domain failed',
+    );
   return [
     'triality ordinary toral characters, original lattice and marked theta pairing',
     'triality marked Jordan class, nonzero ordinary mixed value and proven empty intersection',
     'triality coupled involution labels, ordered nonuniform values and independent square-map calibration',
     'triality positive-rank and dual involution series, ordered return fields and exact theta arguments',
+    'triality native unipotent labels and exact ordered s2 polynomials',
+    'triality regular semisimple transports, nonzero value and validated torus miss',
   ];
 }

@@ -1,11 +1,6 @@
 import { TrialityInvolutionClass } from './involution/TrialityInvolutionClass.js';
 import { TrialityJordanClass } from './TrialityJordanClass.js';
-import { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
-import type { Matrix } from '../../../../algebra/Matrix.js';
-import { equalMatrices, multiply } from '../../../../algebra/Matrix.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
-import { trialityCosetClass } from '../../../levi/shared/TrialityLevi.js';
-import { greenTable, unipotentClasses } from '../../../green/ValueTables.js';
 import { symbolicConstant, symbolicFrobenius } from '../../symbolic/SymbolicElements.js';
 import {
   elementProduct,
@@ -18,7 +13,10 @@ import type {
 } from '../../symbolic/SymbolicElementTypes.js';
 import type { DeligneLusztigExpressionTerm } from '../../symbolic/ExpressionTypes.js';
 import type { TrialityToralDomain } from './TrialityToralDomain.js';
-import { ownedTrialityTorus, trialityWeightValue } from './TrialityInput.js';
+import { trialityWeightValue } from './TrialityInput.js';
+import { trialityClassInput } from './classes/TrialityClassInput.js';
+import { trialityClassContributions } from './classes/TrialityClassContributions.js';
+import type { TrialityClassData } from './classes/TrialityClassTypes.js';
 import type { TrialityToralClass } from './TrialityToralTypes.js';
 
 /** Normalized supplied class, with availability predicates separate from its character sum. */
@@ -42,49 +40,16 @@ export function trialityCyclicPoint(
   return Object.freeze(domain.inverseBasis.map((row) => trialityWeightValue(row, orbit)));
 }
 
-function regularPointConditions(
-  input: RootDatumCoset,
-  F: Matrix,
-  point: readonly SymbolicElement[],
-): SymbolicClassCondition[] {
-  const conditions: SymbolicClassCondition[] = [];
-  for (const [i, row] of F.entries()) {
-    conditions.push(
-      Object.freeze({
-        kind: 'equal',
-        left: symbolicFrobenius(trialityWeightValue(row, point), 1).expression,
-        right: point[i].expression,
-      }),
-    );
-  }
-  for (const root of input.W.roots.slice(0, input.W.N)) {
-    conditions.push(
-      Object.freeze({
-        kind: 'not-equal',
-        left: trialityWeightValue(root, point).expression,
-        right: symbolicConstant(1).expression,
-      }),
-    );
-  }
-  return conditions;
-}
-
-/** Construct a regular-semisimple class by exact rational Weyl conjugators between its two tori. */
-function regularTerms(
+/** Compress the shared original-X transports into this family's cyclic character chart. */
+function toralTerms(
   domain: TrialityToralDomain,
-  F: Matrix,
-  point: readonly SymbolicElement[],
+  data: TrialityClassData,
 ): readonly DeligneLusztigExpressionTerm[] {
-  const actions = domain.weylActions.filter((action) =>
-    equalMatrices(multiply(domain.torus.F, action), multiply(action, F)),
-  );
   return Object.freeze(
-    actions.map((action) =>
+    trialityClassContributions(domain.torus, data).map((entry) =>
       Object.freeze({
-        coefficient: LaurentPolynomial.of(1),
-        theta: thetaExpression([
-          trialityWeightValue(multiply([domain.weight], action)[0], point).expression,
-        ]),
+        coefficient: entry.coefficient,
+        theta: thetaExpression([trialityWeightValue(domain.weight, entry.point).expression]),
       }),
     ),
   );
@@ -110,35 +75,12 @@ export function trialityToralClassData(
     });
   }
   if (parameter.kind === 'unipotent') {
-    const table = greenTable(unipotentClasses(input, parameter.characteristic));
-    const index = table.columnNames.indexOf(parameter.label);
-    if (index < 0) {
-      throw new RangeError('Unknown native rational triality unipotent label');
-    }
-    const row = trialityCosetClass(input.W, domain.torus.F);
-    const value = table.scalar[row][index];
-    if (!(value instanceof LaurentPolynomial)) {
-      throw new Error('The Phi12 triality Green row must have integral polynomial coefficients');
-    }
-    let characteristic: SymbolicClassCondition;
-    if (parameter.characteristic === 0) {
-      characteristic = Object.freeze({ kind: 'characteristic-not', prime: 2 });
-    } else {
-      characteristic = Object.freeze({
-        kind: 'characteristic-is',
-        prime: parameter.characteristic,
-      });
-    }
+    const data = trialityClassInput(input, parameter);
     return Object.freeze({
-      parameter: Object.freeze({ ...parameter }),
-      elements: Object.freeze([]),
-      conditions: Object.freeze([characteristic]),
-      terms: Object.freeze([
-        Object.freeze({
-          coefficient: value,
-          theta: thetaExpression([symbolicConstant(1).expression]),
-        }),
-      ]),
+      parameter: data.parameter,
+      elements: data.coordinates,
+      conditions: data.conditions,
+      terms: toralTerms(domain, data),
     });
   }
   if (parameter.kind === 'phi12') {
@@ -161,7 +103,14 @@ export function trialityToralClassData(
       parameter: Object.freeze({ kind: 'phi12', element }),
       elements: Object.freeze([element]),
       conditions,
-      terms: regularTerms(domain, domain.torus.F, point),
+      terms: toralTerms(
+        domain,
+        trialityClassInput(input, {
+          kind: 'regular-semisimple',
+          torus: domain.torus,
+          coordinates: point,
+        }),
+      ),
     });
   }
   if (parameter.kind !== 'regular-semisimple') {
@@ -169,15 +118,11 @@ export function trialityToralClassData(
       'Select a native unipotent class or a supplied regular semisimple torus point',
     );
   }
-  ownedTrialityTorus(input, parameter.torus);
-  if (parameter.coordinates.length !== input.W.rank) {
-    throw new RangeError('A triality torus point needs every original X coordinate');
-  }
-  const point = Object.freeze(parameter.coordinates.map(immutableElement));
+  const data = trialityClassInput(input, parameter);
   return Object.freeze({
-    parameter: Object.freeze({ ...parameter, coordinates: point }),
-    elements: point,
-    conditions: Object.freeze(regularPointConditions(input, parameter.torus.F, point)),
-    terms: regularTerms(domain, parameter.torus.F, point),
+    parameter: data.parameter,
+    elements: data.coordinates,
+    conditions: data.conditions,
+    terms: toralTerms(domain, data),
   });
 }

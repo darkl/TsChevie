@@ -1,5 +1,11 @@
 import { LaurentPolynomial } from '../../../../../algebra/LaurentPolynomial.js';
-import { freezeMatrix, identity, integerInverse, multiply } from '../../../../../algebra/Matrix.js';
+import {
+  equalMatrices,
+  freezeMatrix,
+  identity,
+  integerInverse,
+  multiply,
+} from '../../../../../algebra/Matrix.js';
 import { enumerateWeylGroup } from '../../../../../coxeter/WeylEnumeration.js';
 import type { Word } from '../../../../../coxeter/Coxeter.js';
 import type { RootDatumSubcoset } from '../../../../../rootdata/RootDatumSubcoset.js';
@@ -82,11 +88,29 @@ export function trialityClassContributions(
     ]);
   }
   const C = data.centralizer;
+  if (C.W.semisimpleRank === 0) {
+    // C_G(s)^0 is the torus itself: rational conjugators intertwine its full F action.
+    return Object.freeze(
+      trialityWeylActions(data.coset.W)
+        .filter((A) => equalMatrices(multiply(torus.F, A), multiply(A, C.F)))
+        .map((action) =>
+          Object.freeze({
+            action,
+            point: Object.freeze(action.map((row) => trialityWeightValue(row, data.coordinates))),
+            relativeWord: Object.freeze([]),
+            greenRow: 0,
+            greenColumn: 0,
+            coefficient: LaurentPolynomial.of(1),
+          }),
+        ),
+    );
+  }
   const elements = enumerateWeylGroup(C.W).elements.map((w) => ({
     ...w,
     action: wordMatrix(C.W, w.word),
   }));
   const positions = new Map(elements.map((w) => [JSON.stringify(w.action), w]));
+  const inverseF = integerInverse(C.F);
   const seen = new Set<string>(),
     entries: TrialityJordanContribution[] = [];
   for (const action of trialityWeylActions(data.coset.W)) {
@@ -98,7 +122,7 @@ export function trialityClassContributions(
       seen.add(JSON.stringify(multiply(action, c.action)));
     }
     const transported = multiply(multiply(integerInverse(action), torus.F), action);
-    const relative = positions.get(JSON.stringify(multiply(transported, integerInverse(C.F))));
+    const relative = positions.get(JSON.stringify(multiply(transported, inverseF)));
     if (relative === undefined) {
       continue;
     }
