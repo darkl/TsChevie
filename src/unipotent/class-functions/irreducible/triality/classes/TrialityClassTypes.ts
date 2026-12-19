@@ -11,6 +11,7 @@ import type {
 } from '../../../symbolic/SymbolicElementTypes.js';
 import type { TrialityInvolutionClass } from '../involution/TrialityInvolutionClass.js';
 import type { TrialityJordanClass } from '../TrialityJordanClass.js';
+import type { TrialityCentralizerIsogeny } from './TrialityCentralizerIsogeny.js';
 
 /** One ambient unipotent class, selected by its native rational label rather than a column position. */
 export interface TrialityUnipotentClassParameter {
@@ -48,6 +49,7 @@ export interface TrialityClassData<
   readonly conditions: readonly SymbolicClassCondition[];
   readonly characteristic?: number;
   readonly unipotentClasses?: UnipotentClasses;
+  readonly greenTransport?: TrialityCentralizerIsogeny;
   readonly unipotentClass: DeligneLusztigUnipotentClass;
 }
 

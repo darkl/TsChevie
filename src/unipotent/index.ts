@@ -669,6 +669,7 @@ export {
   trialityJordanClass,
 } from './class-functions/irreducible/triality/TrialityJordanClass.js';
 export type { TrialityJordanClassParameter } from './class-functions/irreducible/triality/TrialityJordanClass.js';
+export type { TrialityCentralizerIsogeny } from './class-functions/irreducible/triality/classes/TrialityCentralizerIsogeny.js';
 export {
   TrialityRegularTorusCharacterExpression,
   trialityRegularTorusCharacterExpression,

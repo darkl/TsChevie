@@ -1,5 +1,6 @@
 import type { Word } from '../../../../coxeter/Coxeter.js';
-import type { Matrix } from '../../../../algebra/Matrix.js';
+import { identity, type Matrix } from '../../../../algebra/Matrix.js';
+import { smithNormalForm } from '../../../../algebra/IntegerLattice.js';
 import { enumerateWeylGroup } from '../../../../coxeter/WeylEnumeration.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
@@ -10,6 +11,18 @@ import { elementPower, elementProduct } from '../../symbolic/SymbolicElementArit
 import type { SymbolicElement } from '../../symbolic/SymbolicElementTypes.js';
 
 const weylCache = new WeakMap<RootDatum, readonly Matrix[]>();
+
+/** Triality has no fixed points or H1 on the simply connected D4 center.
+ * Centralizer components inject into that center equivariantly; hence no rational
+ * components act on connected unipotent labels. In p=2 the central isogeny is radicial. */
+export function certifyRationalComponents(input: RootDatumCoset): void {
+  const id = identity(4);
+  const difference = id.map((_, i) => id[input.phi[i]].map((x, j) => x - id[i][j]));
+  const smith = smithNormalForm([...input.W.cartan, ...difference]);
+  if (smith.rank !== 4 || smith.diagonal.some((row, i) => i < 4 && row[i] !== 1n)) {
+    throw new RangeError('Triality requires a trivial rational central-cover obstruction');
+  }
+}
 
 /** All root actions use the caller's original integral lattice and paired frame. */
 export function trialityWeylActions(W: RootDatum): readonly Matrix[] {

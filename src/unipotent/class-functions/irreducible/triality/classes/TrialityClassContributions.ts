@@ -56,7 +56,12 @@ function greenLookup(data: TrialityClassData): {
           multiply(wordMatrix(data.centralizer.W, word), data.centralizer.F),
         );
       } else {
-        row = familySymbolicOrdinaryGreenRow(uc, word);
+        let providerWord = word;
+        if (data.greenTransport !== undefined) {
+          const mapping = data.greenTransport.simpleRootMap;
+          providerWord = word.map((i) => mapping[i]);
+        }
+        row = familySymbolicOrdinaryGreenRow(uc, providerWord);
       }
       return { row, coefficient: integralTypeAPolynomial(table.scalar[row][column]) };
     },

@@ -1,8 +1,6 @@
-import { smithNormalForm } from '../../../../algebra/IntegerLattice.js';
-import { identity } from '../../../../algebra/Matrix.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import { subspets, type RootDatumSubcoset } from '../../../../rootdata/RootDatumSubcoset.js';
-import { unipotentClasses, type UnipotentClasses } from '../../../green/UnipotentClasses.js';
+import type { UnipotentClasses } from '../../../green/UnipotentClasses.js';
 import type { DeligneLusztigUnipotentClass } from '../../DeligneLusztigMixedTypes.js';
 import { symbolicConstant, symbolicFrobenius } from '../../symbolic/SymbolicElements.js';
 import { immutableElement } from '../../symbolic/SymbolicElementArithmetic.js';
@@ -11,6 +9,12 @@ import type {
   SymbolicElement,
 } from '../../symbolic/SymbolicElementTypes.js';
 import { ownedTrialityTorus, trialityDomainInput, trialityWeightValue } from './TrialityInput.js';
+import {
+  trialityCentralizerClasses,
+  type TrialityCentralizerIsogeny,
+} from './classes/TrialityCentralizerIsogeny.js';
+
+export { certifyRationalComponents } from './TrialityInput.js';
 
 /** Supplied semisimple root stratum and one native rational unipotent mark; q remains formal. */
 export interface TrialityJordanClassParameter {
@@ -21,7 +25,7 @@ export interface TrialityJordanClassParameter {
   readonly centralizerRoots: readonly number[];
   /** 0 selects odd characteristic; a prime selects that characteristic exactly. */
   readonly characteristic: number;
-  /** Exact native rational unipotent label in the embedded centralizer. */
+  /** Exact rational unipotent label, using the certified Green comparison when its frame differs. */
   readonly label: string;
 }
 
@@ -57,23 +61,10 @@ export function trialityJordanConditions(
   return Object.freeze(conditions.map((c) => Object.freeze(c)));
 }
 
-/** Triality has no fixed points or H1 on the simply connected D4 center.
- * Centralizer components inject into that center equivariantly; hence no rational
- * components act on connected unipotent labels. The same statement holds in p=2
- * since the central isogeny is then radicial on geometric points. */
-export function certifyRationalComponents(input: RootDatumCoset): void {
-  const id = identity(4);
-  const difference = id.map((_, i) => id[input.phi[i]].map((x, j) => x - id[i][j]));
-  const smith = smithNormalForm([...input.W.cartan, ...difference]);
-  if (smith.rank !== 4 || smith.diagonal.some((row, i) => i < 4 && row[i] !== 1n)) {
-    throw new RangeError('Triality requires a trivial rational central-cover obstruction');
-  }
-}
-
 /**
  * A q-symbolic rational Jordan class in triality, retaining its original lattice and Frobenius.
- * The first domain has a nonempty proper type-A centralizer with connected center and
- * trivial rational centralizer components. Native unipotent labels are then field-independent.
+ * Nonempty proper type-A centralizers use their native connected-center provider or
+ * the certified cyclic A1^3 central-isogeny comparison, with explicit rational labels.
  * Root equalities, complementary root inequalities and rationality remain separate conditions.
  */
 export class TrialityJordanClass {
@@ -83,8 +74,11 @@ export class TrialityJordanClass {
   readonly coordinates: readonly SymbolicElement[];
   /** Embedded connected centralizer; inputF retains the class torus action before normalization. */
   readonly centralizer: RootDatumSubcoset;
+  /** Ordinary class/Green record; greenTransport identifies its comparison frame when needed. */
   readonly unipotentClasses: UnipotentClasses;
-  /** Native rational mark and its original geometric/component indices. */
+  /** Certified comparison for ordinary Green values; centralizer itself retains the original frame. */
+  readonly greenTransport?: TrialityCentralizerIsogeny;
+  /** Native rational mark and the geometric/component indices in unipotentClasses. */
   readonly unipotentClass: DeligneLusztigUnipotentClass;
   readonly characteristic: number;
   /** Availability of the supplied class, independent of every character and torus intersection. */
@@ -105,15 +99,12 @@ export class TrialityJordanClass {
     if (
       C.W.semisimpleRank === 0 ||
       C.W.semisimpleRank === input.W.semisimpleRank ||
-      C.W.components.some((c) => c.type !== 'A') ||
-      C.W.rootLattice.quotient.torsion.length !== 0
+      C.W.components.some((c) => c.type !== 'A')
     ) {
-      throw new RangeError(
-        'This Jordan bridge requires a proper nonempty type-A centralizer with connected center',
-      );
+      throw new RangeError('This Jordan bridge requires a proper nonempty type-A centralizer');
     }
-    certifyRationalComponents(input);
-    const uc = unipotentClasses(C, parameter.characteristic);
+    const comparison = trialityCentralizerClasses(input, C, parameter.characteristic);
+    const uc = comparison.classes;
     const matches = uc.rationalClassNames.flatMap((label, index) =>
       label === parameter.label ? [index] : [],
     );
@@ -135,6 +126,9 @@ export class TrialityJordanClass {
     this.coordinates = point;
     this.centralizer = C;
     this.unipotentClasses = uc;
+    if (comparison.transport !== undefined) {
+      this.greenTransport = comparison.transport;
+    }
     this.unipotentClass = Object.freeze({ label: parameter.label, geometricIndex, componentIndex });
     this.characteristic = parameter.characteristic;
     this.conditions = conditions;
@@ -143,7 +137,7 @@ export class TrialityJordanClass {
 }
 
 /** Construct a marked rational triality Jordan class with symbolic availability conditions.
- * @throws RangeError outside the certified connected type-A centralizer domain. */
+ * @throws RangeError outside the certified connected-center or cyclic A1^3 comparison domain. */
 export function trialityJordanClass(
   input: RootDatumCoset,
   parameter: TrialityJordanClassParameter,

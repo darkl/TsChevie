@@ -40,7 +40,7 @@ function marked(
   input: a.RootDatumCoset,
   nonsplit: boolean,
   column: number,
-  characteristic = 0,
+  characteristic: number = 0,
 ): a.TrialityJordanClass {
   const W = new a.Coxeter(input.W.cartan);
   const torus = a.subspets(input, [], nonsplit ? W.permtoword(a.longestperm(W)) : []);
@@ -291,6 +291,30 @@ it('transports the same source mark in a changed integral character/cocharacter 
   expect(cl.greenTransport?.characterInclusion).toEqual(W.simpleroots);
   expect(f.terms).toHaveLength(4);
   expect(f.terms.every((t) => t.coefficient.equals(-1))).toBe(true);
+  expect(
+    f
+      .specialize({ fieldSize: 2, character: [1], eigenvalues: { a: new a.Rational(1, 3) } })
+      .value.equals(2),
+  ).toBe(true);
+});
+
+it('keeps the source class and pairing under a reordered D4 simple-root base', () => {
+  const order = [2, 0, 3, 1];
+  const W = new a.RootDatum(
+    order.map((i) => G.W.simpleroots[i]),
+    order.map((i) => G.W.simplecoroots[i]),
+  );
+  const input = new a.RootDatumCoset(W, G.F);
+  const cl = marked(input, true, 1, 2);
+  const f = a.trialityNonsplitA1CharacterExpression(
+    input,
+    { name: 'theta', unipotent: 'trivial' },
+    cl,
+  );
+  expect(cl.centralizer.simpleRootIndices).toEqual([1, 2, 3]);
+  expect(cl.greenTransport?.characterInclusion).toEqual(W.simpleroots);
+  expect(f.dualLeviRoots).toEqual([1, 2, 3]);
+  expect(f.terms.every((term) => term.coefficient.equals(-1))).toBe(true);
   expect(
     f
       .specialize({ fieldSize: 2, character: [1], eigenvalues: { a: new a.Rational(1, 3) } })

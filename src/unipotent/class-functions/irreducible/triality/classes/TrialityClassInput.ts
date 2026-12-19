@@ -7,8 +7,13 @@ import type {
   SymbolicElement,
 } from '../../../symbolic/SymbolicElementTypes.js';
 import { TrialityInvolutionClass } from '../involution/TrialityInvolutionClass.js';
-import { certifyRationalComponents, TrialityJordanClass } from '../TrialityJordanClass.js';
-import { ownedTrialityTorus, trialityDomainInput, trialityWeightValue } from '../TrialityInput.js';
+import { TrialityJordanClass } from '../TrialityJordanClass.js';
+import {
+  certifyRationalComponents,
+  ownedTrialityTorus,
+  trialityDomainInput,
+  trialityWeightValue,
+} from '../TrialityInput.js';
 import type { TrialityClassData, TrialityOrdinaryClass } from './TrialityClassTypes.js';
 
 /** Copy plain native class parameters while retaining their precise caller-visible subtype. */
@@ -67,7 +72,7 @@ export function trialityClassInput<Parameter extends TrialityOrdinaryClass>(
       throw new RangeError('Select a Jordan class of this exact triality owner');
     }
     if (parameter instanceof TrialityJordanClass) {
-      return Object.freeze({
+      const data: TrialityClassData<Parameter> = {
         parameter,
         coset: input,
         centralizer: parameter.centralizer,
@@ -76,7 +81,11 @@ export function trialityClassInput<Parameter extends TrialityOrdinaryClass>(
         characteristic: parameter.characteristic,
         unipotentClasses: parameter.unipotentClasses,
         unipotentClass: parameter.unipotentClass,
-      });
+      };
+      if (parameter.greenTransport === undefined) {
+        return Object.freeze(data);
+      }
+      return Object.freeze({ ...data, greenTransport: parameter.greenTransport });
     }
     return Object.freeze({
       parameter,
