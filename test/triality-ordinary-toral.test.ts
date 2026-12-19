@@ -46,9 +46,9 @@ it('constructs the actual toral family symbolically from its original rational t
   expect(f.terms.map((t) => t.theta.argument)).toEqual(
     expect.arrayContaining([
       [z.expression],
-      [a.symbolicPower(z, -1).expression],
+      [{ kind: 'power', value: z.expression, exponent: -1 }],
       [a.symbolicFrobenius(z, 3).expression],
-      [a.symbolicPower(a.symbolicFrobenius(z, 3), -1).expression],
+      [{ kind: 'power', value: a.symbolicFrobenius(z, 3).expression, exponent: -1 }],
     ]),
   );
   expect(f.conditions.some((condition) => condition.kind === 'not-equal')).toBe(true);

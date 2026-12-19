@@ -652,3 +652,14 @@ export {
   ProjectiveOrthogonalInducedCharacterExpression,
   projectiveOrthogonalInducedCharacterExpression,
 } from './class-functions/irreducible/gso/ProjectiveOrthogonalInduced.js';
+
+export {
+  TrialityToralCharacterExpression,
+  trialityToralCharacterExpression,
+} from './class-functions/irreducible/triality/TrialityToralExpression.js';
+export type {
+  TrialityToralCharacter,
+  TrialityToralClass,
+  TrialityToralCharacterCondition,
+  SpecializedTrialityToralCharacter,
+} from './class-functions/irreducible/triality/TrialityToralTypes.js';
