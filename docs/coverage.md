@@ -1447,6 +1447,11 @@ Exact source coefficients, marked pairings and the distinct full-Frobenius
 normalizations are checked in all three generic regimes on the shared
 native and supplied-class domain.
 
+The [cyclic toral `[8,0]` route](triality-character-values.md#the-cyclic-cubic-toral-family)
+adds a primitive character modulo (q³−1)(q+1), with the four rational normalizer
+actions and exact source coefficients. It reuses the general toral engine,
+which now accepts the shared native, regular and certified marked class inputs.
+
 The ordinary half-spin statement has an explicit regression in
 `test/orthogonal-variant-values.test.ts` using the kernel-preserving
 involution on `rootdatum('halfspin', 8)` and the nonsplit SO source

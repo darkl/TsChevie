@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
 import { characteristicPolynomial } from '../src/algebra/CharacteristicPolynomial.js';
-import { bigMultiply, matrixPower } from '../src/algebra/Matrix.js';
+import { bigMultiply, matrixPower, multiply } from '../src/algebra/Matrix.js';
 import { lcm } from '../src/algebra/Rational.js';
 import { smithNormalForm } from '../src/algebra/IntegerLattice.js';
 import { reflectionWord } from '../src/rootdata/semisimple/geometric/SemisimpleWeyl.js';
@@ -201,6 +201,23 @@ it('keeps a certified torus miss distinct from invalid classes and invalid chara
   for (const k of [0, 4, 26, 52, 104])
     expect(() => f.specialize({ ...options, character: [k] })).toThrow(/regular/);
   expect(() => f.specialize({ ...options, character: [] })).toThrow(/exponent/);
+  const z = a.symbolicElement('z', { fieldDegree: 12 });
+  const phi12 = a.trialityToralCharacterExpression(
+    G,
+    { family: 'phi12', name: 'theta' },
+    { kind: 'phi12', element: z },
+  );
+  const regularMiss = a.trialityCubicToralCharacterExpression(G, theta, {
+    kind: 'regular-semisimple',
+    torus: phi12.torus,
+    coordinates: phi12.torusPoint(z),
+  });
+  expect(regularMiss.terms).toEqual([]);
+  expect(
+    regularMiss
+      .specialize({ fieldSize: 2, character: [1], eigenvalues: { z: new a.Rational(1, 13) } })
+      .value.equals(0),
+  ).toBe(true);
 });
 
 it('specializes the formal period exactly, including nonprimitive regular characters and rational conjugacy', () => {
@@ -223,6 +240,48 @@ it('specializes the formal period exactly, including nonprimitive regular charac
   for (const k of [13, -13, 13 * 27, -13 * 27, 13 + 104])
     expect(f.specialize({ ...options, character: [k] }).value.equals(value)).toBe(true);
   expect(() => f.specialize({ ...options, eigenvalues: { z: 0 } })).toThrow(/regularity/);
+});
+
+it('checks every cyclic label against the independent exclusions in small even and odd fields', () => {
+  for (const [q, count] of [
+    [2, 3],
+    [3, 19],
+  ] as const) {
+    const f = a.trialityCubicToralCharacterExpression(G, theta, {
+      kind: 'unipotent',
+      characteristic: q === 2 ? 2 : 0,
+      label: q === 2 ? '62(11)' : '71',
+    });
+    const n = (q ** 3 - 1) * (q + 1);
+    let regular = 0;
+    for (let k = 0; k < n; k++) {
+      const options = { fieldSize: q, character: [k], eigenvalues: {} };
+      if (k % (q + 1) === 0 || k % (q ** 3 - 1) === 0 || (2 * k) % n === 0) {
+        expect(() => f.specialize(options)).toThrow(/regular/);
+      } else {
+        expect(f.specialize(options).value.equals(-1)).toBe(true);
+        regular++;
+      }
+    }
+    expect(regular).toBe(4 * count);
+  }
+});
+
+it('transports the marked period between conjugate torus frames without changing the generator pairing', () => {
+  const parameter = regularClass();
+  const reflection = G.W.reflectionMatrices[0];
+  const conjugate = a.subspets(G, [], [0, ...parameter.torus.twistWord, G.frobeniusRoot(0)]);
+  expect(conjugate.F).toEqual(multiply(multiply(reflection, parameter.torus.F), reflection));
+  const point = parameter.coordinates;
+  const coordinates = reflection.map((row) =>
+    elementProduct(point.map((value, i) => elementPower(value, row[i]))),
+  );
+  const f = a.trialityCubicToralCharacterExpression(G, theta, {
+    kind: 'regular-semisimple',
+    torus: conjugate,
+    coordinates,
+  });
+  assertPhases(f.terms, N, cubicToralRegularPowers, [-1n]);
 });
 
 it('certifies the primitive cyclic character after paired lattice shear, with no quotient of the supplied lattice', () => {
@@ -273,7 +332,12 @@ it('rejects unsupported native labels, foreign owners and unsupported root data 
     a.trialityCubicToralCharacterExpression(G, { name: 'bad name' }, regularClass()),
   ).toThrow(/identifier/);
   const unknown: unknown = { kind: 'unknown' };
-  expect(() =>
-    Reflect.construct(a.TrialityCubicToralCharacterExpression, [G, theta, unknown]),
-  ).toThrow(/class|stratum/);
+  expect(() => {
+    const result: unknown = Reflect.construct(a.TrialityCubicToralCharacterExpression, [
+      G,
+      theta,
+      unknown,
+    ]);
+    return result;
+  }).toThrow(/class|stratum/);
 });

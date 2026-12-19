@@ -3,6 +3,7 @@ import { LaurentPolynomial, q } from '../../../../algebra/LaurentPolynomial.js';
 import {
   equalMatrices,
   fractions,
+  freezeMatrix,
   integerInverse,
   inverse,
   multiply,
@@ -117,9 +118,9 @@ function cubicToralDomain(input: RootDatumCoset): CubicToralDomain {
   }
   // A unimodular root-lattice basis lambda F^-j identifies its quotient with Z/N.
   const inverseBasis = integerInverse(rootCoordinates(basis));
-  const normalizer = trialityWeylActions(W).filter((A) =>
-    equalMatrices(multiply(torus.F, A), multiply(A, torus.F)),
-  );
+  const normalizer = trialityWeylActions(W)
+    .filter((A) => equalMatrices(multiply(torus.F, A), multiply(A, torus.F)))
+    .map(freezeMatrix);
   const powers = normalizer.map(
     (A) => new LaurentPolynomial(multiply(rootCoordinates(multiply([weight], A)), inverseBasis)[0]),
   );
@@ -156,6 +157,8 @@ export class TrialityCubicToralCharacterExpression<Parameter extends TrialityOrd
   readonly characterWeight: readonly number[];
   readonly characterCoordinates: readonly TrialityCubicToralCharacterCoordinate[];
   readonly characterConditions: readonly TrialityCubicToralCharacterCondition[];
+  /** Original-X relation rows qF_T-I, also used for exact stabilizer validation. */
+  readonly characterRelations: readonly (readonly LaurentPolynomial[])[];
   /** The complete rational normalizer, with original-X actions matched to normalizerPowers. */
   readonly normalizerActions: readonly Matrix[];
   readonly normalizerPowers: readonly LaurentPolynomial[];
@@ -185,6 +188,7 @@ export class TrialityCubicToralCharacterExpression<Parameter extends TrialityOrd
     this.degree = base.degree;
     this.sign = -1;
     this.characterWeight = domain.weight;
+    this.characterRelations = base.characterRelations;
     this.characterCoordinates = Object.freeze([
       Object.freeze({ name: character.name, coordinate: 0, degree: 6, modulus: domain.modulus }),
     ]);
@@ -242,7 +246,12 @@ export class TrialityCubicToralCharacterExpression<Parameter extends TrialityOrd
 }
 
 /** Evaluate the regular cyclic ordinary family [8,0] on a supplied rational triality class.
- * @throws RangeError outside the documented class, lattice or regular-character domain. */
+ * @throws RangeError outside the documented class, lattice or regular-character domain.
+ * @example
+ * const f = trialityCubicToralCharacterExpression(rootdatum('3D4'), {name:'theta'},
+ *   {kind:'unipotent', characteristic:0, label:'71'});
+ * f.terms[0].coefficient.toString(); // "-1"
+ */
 export function trialityCubicToralCharacterExpression<Parameter extends TrialityOrdinaryClass>(
   input: RootDatumCoset,
   character: TrialityCubicToralCharacter,

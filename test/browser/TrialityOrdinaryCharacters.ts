@@ -25,6 +25,7 @@ import {
   trialityToralCharacterExpression,
 } from 'tschevie';
 import { checkTrialityCubicCenterCharacters } from './TrialityCubicCenterCharacters.ts';
+import { checkTrialityCubicToralCharacters } from './TrialityCubicToralCharacters.ts';
 
 /** Exercise the root-lattice triality toral family through a fresh browser package. */
 export function checkTrialityOrdinaryCharacters(): readonly string[] {
@@ -401,5 +402,6 @@ export function checkTrialityOrdinaryCharacters(): readonly string[] {
     'triality nonsplit-center A1 ordered rows, Phi2 character and nonzero mixed coefficients',
     'triality native simply connected A1-cubed mixed class and explicit central-isogeny Green comparison',
     ...checkTrialityCubicCenterCharacters(),
+    ...checkTrialityCubicToralCharacters(),
   ];
 }
