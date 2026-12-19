@@ -90,8 +90,9 @@ function greenLookup(parameter: TrialitySuppliedJordanClass): {
   const column = table.classes.findIndex(
     ([c, a]) => c === selected.geometricIndex && a === selected.componentIndex,
   );
-  if (column < 0)
+  if (column < 0) {
     throw new RangeError('The selected rational class is absent from its centralizer Green table');
+  }
   return {
     column,
     value: (word: Word) => {

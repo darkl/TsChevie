@@ -1,5 +1,14 @@
 import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
+import { matrixPower } from '../src/algebra/Matrix.js';
+import { characteristicPolynomial } from '../src/algebra/CharacteristicPolynomial.js';
+import { connectedOrderPolynomial } from '../src/rootdata/semisimple/rational/ReductiveOrder.js';
+import {
+  involutionCharacterNames,
+  involutionUnipotentTwice,
+  involutionToralOracle,
+  involutionQ3Companion,
+} from './fixtures/TrialityInvolutionOracle.ts';
 
 const G = a.rootdatum('3D4');
 
@@ -14,7 +23,7 @@ it('retains all five source-marked rational classes of the coupled involution ce
   ]);
   expect(classes.map((c) => c.centralizer.W.components.length)).toEqual([4, 4, 4, 4, 4]);
   expect(classes[0].centralizer.W.rootLattice.quotient.torsion).toEqual([2n]);
-  expect(classes[0].centralizer.rootInclusion).toEqual([0, 1, 3, 11, 12, 13, 15, 23]);
+  expect(classes[0].centralizer.rootInclusion).toEqual([2, 7, 8, 9, 14, 19, 20, 21]);
   expect(classes[0].factors.map((f) => f.extensionDegree)).toEqual([3, 1]);
   expect(classes.map((c) => c.factors.map((f) => f.partition))).toEqual([
     [
@@ -73,4 +82,108 @@ it('uses the full Fourier complement for the ordered both-regular published labe
   expect(left.nonuniformValue).toEqual(new a.RationalLaurentPolynomial(a.q.pow(2).neg(), 2));
   expect(right.nonuniformValue).toEqual(new a.RationalLaurentPolynomial(a.q.pow(2), 2));
   expect(() => left.specialize(2)).toThrow(/characteristic/);
+});
+
+it('compares every native unipotent row and all five ordered columns symbolically in both triality orientations and isogenies', () => {
+  for (const name of ['3D4', '3D4sc'] as const) {
+    const base = a.rootdatum(name);
+    for (const F of [base.F, matrixPower(base.F, 2)]) {
+      const input = new a.RootDatumCoset(base.W, F);
+      const classes = a.trialityInvolutionClasses(input);
+      for (const [row, name] of involutionCharacterNames.entries()) {
+        for (const [column, cl] of classes.entries()) {
+          const f = a.trialityInvolutionUnipotentValue(input, name, cl);
+          expect(f.character.name).toBe(name);
+          expect(f.value).toEqual(
+            new a.RationalLaurentPolynomial(
+              new a.LaurentPolynomial(involutionUnipotentTwice[row][column]),
+              2,
+            ),
+          );
+          for (const q of [3, 5]) expect(f.specialize(q)).toBe(f.value.evaluate(q).toBigInt());
+          expect(() => f.specialize(4)).toThrow(/characteristic/);
+        }
+      }
+    }
+  }
+});
+
+function oddConstantSign(expression: a.EigenvalueExpression): number {
+  switch (expression.kind) {
+    case 'constant':
+      return expression.value;
+    case 'product':
+      return expression.factors.reduce((s, e) => s * oddConstantSign(e), 1);
+    case 'power':
+      return expression.exponent % 2 === 0 ? 1 : oddConstantSign(expression.value);
+    case 'frobenius':
+      return oddConstantSign(expression.value);
+    default:
+      throw new Error('Expected an order-two constant torus point');
+  }
+}
+
+it('matches all four nonzero regular-toral reference families and retains the one-versus-three coupled torus distinction', () => {
+  const classes = a.trialityInvolutionClasses(G);
+  for (const source of involutionToralOracle) {
+    const torus = a
+      .twistings(G, [])
+      .find((T) =>
+        characteristicPolynomial(T.F).equals(new a.LaurentPolynomial(source.torusOrder)),
+      );
+    if (torus === undefined) throw new Error('Missing the specified rational torus type');
+    const expectedPoints: number[][] = [];
+    for (let bits = 1; bits < 16; bits++) {
+      const v = Array.from({ length: 4 }, (_, i) => (bits >> i) & 1);
+      if (torus.F.every((r, i) => (r.reduce((s, x, j) => s + x * v[j], 0) - v[i]) % 2 === 0))
+        expectedPoints.push(v.map((x) => (x === 0 ? 1 : -1)));
+    }
+    expect(expectedPoints).toHaveLength(source.points);
+    for (const [i, cl] of classes.entries()) {
+      const f = a.trialityRegularTorusCharacterExpression(G, { torus, name: 'theta' }, cl);
+      expect(f.terms).toHaveLength(source.points);
+      expect(
+        f.terms.every((t) => t.coefficient.equals(new a.LaurentPolynomial(source.coefficients[i]))),
+      ).toBe(true);
+      expect(f.terms.map((t) => t.theta.argument.map(oddConstantSign).join(',')).sort()).toEqual(
+        expectedPoints.map((v) => v.join(',')).sort(),
+      );
+    }
+  }
+});
+
+it('checks the independently ordered q=3 ordinary row, square powers and ambient rational unipotent marks', () => {
+  const classes = a.trialityInvolutionClasses(G);
+  const Q = a.greenTable(a.unipotentClasses(G, 3));
+  for (const reference of involutionQ3Companion) {
+    const cl = classes[reference.index];
+    const f = a.trialityInvolutionUnipotentValue(G, '^3D4[1]', cl);
+    expect(f.character.degree.evaluate(3).toBigInt()).toBe(3942n);
+    expect(f.specialize(3)).toBe(reference.value);
+    expect(cl.centralizerOrder.evaluate(3).toBigInt()).toBe(reference.centralizer);
+    expect(cl.squareUnipotentLabel).toBe(reference.squareLabel);
+    const c = Q.columnNames.indexOf(reference.squareLabel);
+    expect(c).toBeGreaterThanOrEqual(0);
+    const classSize = Q.cardClass[c].evaluate(3).toBigInt();
+    expect(connectedOrderPolynomial(G).evaluate(3).toBigInt() / classSize).toBe(
+      reference.squareCentralizer,
+    );
+  }
+  expect(classes[3].normalizedSquareProduct).toBe(1);
+  expect(classes[4].normalizedSquareProduct).toBe(-1);
+});
+
+it('uses the correct commuting involution from the primary fusion, rather than the Table A.7 misprint', () => {
+  const beta = G.phi.slice(0, 4).findIndex((i, j) => i === j);
+  const arms = [0, 1, 2, 3].filter((i) => i !== beta);
+  const wrong = arms.reduce(
+    (sum, i) => sum.map((x, j) => x + G.W.simplecoroots[i][j]),
+    [0, 0, 0, 0],
+  );
+  const correct = G.W.simplecoroots[beta];
+  // beta and the three D4 lifts of 2alpha+beta commute with h4 and are all negated by h2.
+  for (const root of [2, 7, 8, 9]) {
+    expect(G.W.roots[root].reduce((s, x, i) => s + x * correct[i], 0) % 2).toBe(0);
+    expect(Math.abs(G.W.roots[root].reduce((s, x, i) => s + x * wrong[i], 0) % 2)).toBe(1);
+  }
 });

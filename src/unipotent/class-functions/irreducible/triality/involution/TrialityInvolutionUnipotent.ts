@@ -20,7 +20,9 @@ const principalCache = new WeakMap<TrialityInvolutionClass, readonly RationalLau
 /** Invert the seven uniform torus columns using the existing preferred Weyl extensions. */
 function principalValues(parameter: TrialityInvolutionClass): readonly RationalLaurentPolynomial[] {
   const cached = principalCache.get(parameter);
-  if (cached !== undefined) return cached;
+  if (cached !== undefined) {
+    return cached;
+  }
   const W = trialityCharacterData();
   const sums = Array.from({ length: 7 }, () => LaurentPolynomial.of(0));
   for (const T of twistings(parameter.coset, [])) {
@@ -29,7 +31,9 @@ function principalValues(parameter: TrialityInvolutionClass): readonly RationalL
       (sum, e) => sum.add(e.coefficient),
       LaurentPolynomial.of(0),
     );
-    for (let i = 0; i < 7; i++) sums[i] = sums[i].add(dl.mul(W.classSizes[c] * W.characters[i][c]));
+    for (let i = 0; i < 7; i++) {
+      sums[i] = sums[i].add(dl.mul(W.classSizes[c] * W.characters[i][c]));
+    }
   }
   const result = Object.freeze(sums.map((p) => new RationalLaurentPolynomial(p, W.order)));
   principalCache.set(parameter, result);
@@ -77,14 +81,19 @@ export class TrialityInvolutionUnipotentValue {
     character: number | string,
     parameter: TrialityInvolutionClass,
   ) {
-    if (!(parameter instanceof TrialityInvolutionClass) || parameter.coset !== input)
+    if (!(parameter instanceof TrialityInvolutionClass) || parameter.coset !== input) {
       throw new RangeError('Select an owned published triality involution class');
+    }
     const chars = unipotentCharacters(input).characters;
     let index: number;
-    if (typeof character === 'number') index = character;
-    else index = chars.findIndex((c) => c.name === character);
-    if (!Number.isSafeInteger(index) || index < 0 || index >= chars.length)
+    if (typeof character === 'number') {
+      index = character;
+    } else {
+      index = chars.findIndex((c) => c.name === character);
+    }
+    if (!Number.isSafeInteger(index) || index < 0 || index >= chars.length) {
       throw new RangeError('Select a native triality unipotent character');
+    }
     const principal = principalValues(parameter);
     const row = trialityFourier()[index];
     const uniform = principal.reduce(
@@ -92,8 +101,9 @@ export class TrialityInvolutionUnipotentValue {
       new RationalLaurentPolynomial(0),
     );
     let cuspidal = LaurentPolynomial.of(0);
-    if (parameter.index === 3) cuspidal = q.pow(2);
-    if (parameter.index === 4) cuspidal = q.pow(2).neg();
+    if (parameter.normalizedSquareProduct !== undefined) {
+      cuspidal = q.pow(2).mul(parameter.normalizedSquareProduct);
+    }
     const nonuniform = scale(new RationalLaurentPolynomial(cuspidal), row[7]);
     this.coset = input;
     this.character = chars[index];
