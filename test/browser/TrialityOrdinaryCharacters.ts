@@ -7,6 +7,7 @@ import {
   trialityInvolutionCharacterExpression,
   unipotentClasses,
   trialitySplitA1CharacterExpression,
+  trialityNonsplitA1CharacterExpression,
   trialitySplitA2CharacterExpression,
   trialityUnitaryA2CharacterExpression,
   Coxeter,
@@ -314,6 +315,42 @@ export function checkTrialityOrdinaryCharacters(): readonly string[] {
       'Packed unitary A2 ordered row, full Frobenius pairing or mixed Fourier normalization failed',
     );
   }
+  const center = symbolicElement('center', { fieldDegree: 2, norm: symbolicConstant(1) });
+  const nonsplitClass = trialityJordanClass(adjoint, {
+    torus: negativeTorus,
+    coordinates: [symbolicConstant(1), symbolicConstant(1), center, symbolicConstant(1)],
+    centralizerRoots: [0, 1, 3],
+    characteristic: 2,
+    label: '2,2,2',
+  });
+  const nonsplit = trialityNonsplitA1CharacterExpression(
+    adjoint,
+    { name: 'theta', unipotent: 'trivial' },
+    nonsplitClass,
+  );
+  const nonsplitSteinberg = trialityNonsplitA1CharacterExpression(
+    adjoint,
+    { name: 'theta', unipotent: 'steinberg' },
+    nonsplitClass,
+  );
+  if (
+    nonsplit.publishedCharacter[0] !== 7 ||
+    nonsplit.characterCoordinates[0].degree !== 2 ||
+    !nonsplit.characterCoordinates[0].modulus.equals(q.add(1)) ||
+    nonsplit.parameter !== nonsplitClass ||
+    nonsplit.terms.length !== 4 ||
+    !nonsplit.terms.every((term) => term.coefficient.equals(-1)) ||
+    !nonsplit
+      .specialize({ fieldSize: 2, character: [1], eigenvalues: { center: new Rational(1, 3) } })
+      .value.equals(2) ||
+    !nonsplitSteinberg
+      .specialize({ fieldSize: 2, character: [1], eigenvalues: { center: new Rational(1, 3) } })
+      .value.equals(-1)
+  ) {
+    throw new Error(
+      'Packed nonsplit-center A1 ordinary rows, norm-one pairing or mixed value failed',
+    );
+  }
   return [
     'triality ordinary toral characters, original lattice and marked theta pairing',
     'triality marked Jordan class, nonzero ordinary mixed value and proven empty intersection',
@@ -323,5 +360,6 @@ export function checkTrialityOrdinaryCharacters(): readonly string[] {
     'triality regular semisimple transports, nonzero value and validated torus miss',
     'triality ordered split-A2 ordinary row, Phi3 character and symbolic mixed coefficients',
     'triality ordered unitary-A2 ordinary row, Phi6 pairing and normalized mixed coefficients',
+    'triality nonsplit-center A1 ordered rows, Phi2 character and nonzero mixed coefficients',
   ];
 }
