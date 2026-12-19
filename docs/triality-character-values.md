@@ -26,8 +26,10 @@ Choose a row route, then a class in that route's domain:
 | [Unitary A2 `[9,*]`](#the-three-unitary-a2-rows)                | `trialityUnitaryA2CharacterExpression`    | Native, regular, marked                            | Nonzero k modulo q²−q+1; k~−k                                    |
 
 Native inputs include either characteristic unless the row requires odd q.
-Marked type-A inputs retain the proper nonempty connected-center and certified
-Green-return guards of `trialityJordanClass`. The [remaining scope](#remaining-triality-scope)
+Marked type-A inputs retain the proper nonempty and certified Green-return
+guards of `trialityJordanClass`. They use a connected-center provider or the
+[certified cyclic A1³ comparison](#native-a1-cubed-class-transport).
+The [remaining scope](#remaining-triality-scope)
 separates missing row routes, class adapters and external label matches.
 
 The class label `[2,j]` and dual character series `[2,*]` are separate axes.
@@ -327,12 +329,13 @@ geometric points. A stable geometric semisimple orbit consequently has one
 rational class, and rational components cannot fuse its connected unipotent
 labels. This does not assert that every geometric centralizer is connected.
 
-The implemented class bridge further requires a nonempty proper type-A root
-centralizer whose root characters are saturated. Its center is then a connected
+For a nonempty proper type-A root centralizer with saturated root characters,
+the center is a connected
 torus. Unipotent classes descend through this torus by Lang's theorem; their
 rational labels agree with the existing adjoint type-A provider, retaining the
 full return Frobenius and the embedded lattice. No partition-only identification
-between distinct labeled factors is made.
+between distinct labeled factors is made. The nonsaturated cyclic A1³ case uses
+the [explicit central-isogeny comparison](#native-a1-cubed-class-transport) below.
 
 Write points as coordinate columns. Let F_C be the normalized connected
 centralizer Frobenius and F_T the source torus action. For an ambient Weyl
@@ -408,6 +411,170 @@ the same eight phase pairs. Secondary exact specializations give mixed values
 Inverse triality orientation and the actual simply connected central isogeny
 are checked on the same formal arguments. These are marked algebraic-family
 comparisons, not an automatic match to named external matrix conjugacy classes.
+
+## Native A1-cubed class transport
+
+The simply connected A1³ centralizer is supported even though its character
+root quotient has torsion C2×C2. Its three A1 factors form one Frobenius cycle.
+The native rational unipotent labels and published class symbols are
+
+| Source class | Center parameter          | Native unipotent label |
+| ------------ | ------------------------- | ---------------------- |
+| `[3,0]`      | a in F_q×                 | `11,11,11`             |
+| `[3,1]`      | a in F_q×                 | `2,2,2`                |
+| `[7,0]`      | a in F\_(q²)× with N(a)=1 | `11,11,11`             |
+| `[7,1]`      | a in F\_(q²)× with N(a)=1 | `2,2,2`                |
+
+All four strata require a²≠1. The first label is identity unipotence, the
+second regular unipotence in all three cycled factors. A partial tuple such
+as `2,11,11` is not F-stable and is rejected. Class existence remains
+symbolic: in particular the split-center stratum has no points at q=2 or q=3.
+
+In the default simply connected frame, the marked point is
+(a,a,a²,a), mapping to (1,1,a,1) in adjoint root coordinates.
+The actual embedded centralizer and both of its paired lattices stay on
+`cl.centralizer`. The ordinary Green comparison is explicit in
+`cl.greenTransport`, with source, target, character pullback,
+cocharacter pushforward and the paired simple-root map.
+
+```ts
+import {
+  Coxeter,
+  longestperm,
+  rootdatum,
+  subspets,
+  symbolicConstant,
+  symbolicElement,
+  trialityJordanClass,
+  trialityNonsplitA1CharacterExpression,
+  type SymbolicElement,
+} from 'tschevie';
+
+const G = rootdatum('3D4sc');
+const W = new Coxeter(G.W.cartan);
+const a = symbolicElement('a', { fieldDegree: 2, norm: symbolicConstant(1) });
+const square: SymbolicElement = {
+  ...a,
+  expression: { kind: 'power', value: a.expression, exponent: 2 },
+};
+const cl = trialityJordanClass(G, {
+  torus: subspets(G, [], W.permtoword(longestperm(W))),
+  coordinates: [a, a, square, a],
+  centralizerRoots: [0, 1, 3],
+  characteristic: 2,
+  label: '2,2,2',
+});
+const comparison = cl.greenTransport;
+if (comparison === undefined) throw new Error('Missing certified Green comparison');
+const f = trialityNonsplitA1CharacterExpression(G, { name: 'theta', unipotent: 'trivial' }, cl);
+console.log(cl.unipotentClass.label);
+console.log(
+  comparison.kernelOrder.toString(),
+  cl.centralizer.parent === G,
+  cl.unipotentClasses.coset === comparison.target,
+);
+console.log(
+  f.publishedCharacter.join(','),
+  f.terms.length,
+  f.terms.every((t) => t.coefficient.equals(-1)),
+);
+```
+
+```text
+2,2,2
+4 true true
+7,0 4 true
+```
+
+Construction chooses neither q nor a character residue. The square record
+uses the public expression type and retains a's field and norm constraints.
+For an odd-characteristic branch use characteristic 0 or the defining prime.
+The same adapter serves the existing A1, A2, dual-involution, Phi12 and regular
+toral row routes wherever their own character domains admit the class.
+
+### Central isogeny and ordinary Green proof
+
+The inputs are Steinberg's connected-centralizer theorem and the
+Deligne–Lusztig definitions of ordinary Green functions. The following is the
+normalization and lattice transport used here, without a priority claim.
+
+Let G_sc be simply connected triality, pi its map to G_ad, and C the
+connected centralizer of a semisimple point in this A1³ stratum. Steinberg's
+Theorem 8.1 makes the semisimple centralizer upstairs connected.
+The restriction pi:C→C' is a central isogeny onto the connected
+centralizer downstairs, with kernel K=Z(G_sc). These are the same
+connectedness and central-isogeny inputs cited above.
+
+For odd q, K has geometric points C2×C2 and F cycles the three nonidentity
+points. Inner Weyl twists act trivially on K. Thus F−1 is bijective on K,
+so K^F=1 and H¹(F,K)=1. The fixed-point exact sequence gives an
+isomorphism C^F→C'^F. At even q the central isogeny is radicial, hence
+bijective on points over the finite perfect field. The group-scheme kernel
+still has order four; it does not give four rational kernel elements.
+Consequently pi gives a bijection on rational unipotent classes in this
+stratum for every prime power. The two labels in the table are the unique
+rational classes on the two F-stable geometric supports: all identity or
+all regular. No independent regular sign is assigned to each cycled factor.
+
+Write A for the ambient simple-root matrix in the original X basis.
+Adjoint root coordinates have paired matrices (I,Cartan) and
+F_ad=A F A⁻¹. The adapter verifies integrality and checks
+
+$$
+ F_{C'}A=AF_C,\qquad F^{\mathrm{input}}_{C'}A=AF_C^{\mathrm{input}},
+$$
+
+on the complete rank-four lattices, including the central complement.
+It also checks every root under pullback A and every coroot under
+pushforward Aᵀ. The paired simple-root map therefore transports each
+relative Weyl word used for the Green row. In the default frame
+A log(a,a,a²,a)=log(1,1,a,1), fixing the class parameter without a square-root
+choice. The A1 center weight pulls back to the same character, with value a².
+
+For a corresponding torus and unipotent point, the ordinary Green identity is
+
+$$
+ Q_T^C(u)=Q_{\pi(T)}^{C'}(\pi(u)).
+$$
+
+This follows directly by comparing both sides in their common adjoint
+quotient using [Deligne–Lusztig, Definition 4.1 and equation (4.1.1)](https://publications.ias.edu/sites/default/files/Number27.pdf#page=22).
+Equivalently, a central isogeny identifies the flag varieties, their
+relative positions and their F-actions. It identifies each X(w)
+equivariantly on corresponding unipotent points. The trivial-character
+cohomological formula in [Section 1.9](https://publications.ias.edu/sites/default/files/Number27.pdf#page=10)
+then gives the same alternating trace. No preferred-extension or
+root-of-unity phase is chosen by this comparison.
+
+The local return group is SL2(q³), whose ordinary Green rows on identity
+and regular unipotence are (q³+1,1) and (1−q³,1).
+The full source torus transport and character pairing are still computed
+in the caller's original lattice. Only this equal Green input is read in
+the comparison model, so no factor of four enters a character value.
+Both triality orientations and arbitrary compatible integral bases obey the
+same argument; the code certifies the matrices rather than selecting a
+natural-vector representation.
+
+### Coverage and the metadata boundary
+
+The exact fixtures compare all four source columns with the six ordered A2
+rows, both A1 series and all four odd-q dual-involution rows. The new
+coefficients and quadratic phases are checked against all three pinned
+generic regimes. Tests also retain the original X/Y/F data, exercise both
+graph orientations and a changed integral basis and simple-root order.
+
+Phi12 has a proved empty intersection on these four class columns.
+An unavailable specialization such as a²=1 still throws before returning
+zero. A missing native label throws as well. This does not add other
+ordinary row series or enumerate classes.
+
+`cl.unipotentClasses` is the comparison model's ordinary class/Green
+record when `greenTransport` is present. Its geometric/component indices
+refer to that record. They do not transfer the original disconnected-center
+generalized Springer, component-group or ICC metadata. The direct
+`unipotentClasses(cl.centralizer)` provider remains a separate capability.
+The ordinary class evaluator preserves the actual centralizer through the
+explicit certificate instead of substituting a product lattice.
 
 ## Involution and mixed classes at odd q
 
@@ -1203,7 +1370,7 @@ unipotent label in either characteristic, supplied regular semisimple
 points on owned rational tori, certified marked type-A classes, and the
 five odd-q involution labels. Both native lattice forms and triality
 orientations retain their original paired bases. The marked mixed route
-keeps its connected-center and return-provider certificates; an unsupported
+keeps its class and return-provider certificates; an unsupported
 class still throws before a character value is returned.
 
 The tests compare exact polynomials and formal monomials with ordered rows
@@ -1351,8 +1518,8 @@ route accepts all native ambient unipotent labels in either characteristic,
 owned regular semisimple torus points, supported marked type-A centralizers,
 and the five odd-q involution labels. The two native lattice forms and
 triality orientations preserve the original bases, rational labels and
-individual transports. The marked mixed route retains its connected-center
-and certified Green-return guards.
+individual transports. The marked mixed route retains its class and certified
+Green-return guards, including the explicit cyclic A1³ comparison.
 
 Exact tests compare ordered rows with `3D4.0`, `3D4.11` and `3D4.13` at the
 pinned revision: all ambient unipotent columns, all five odd-q involution
@@ -1514,8 +1681,8 @@ do not pin their individual external representatives.
 
 ## Remaining triality scope
 
-The type-A bridge covers supported proper nonempty centralizers with connected
-center. The separate involution bridge now covers the coupled `[2,*]` stratum,
+The type-A bridge covers supported proper nonempty connected-center centralizers
+and the certified simply connected cyclic A1³ comparison. The separate involution bridge covers the coupled `[2,*]` stratum,
 all its unipotent irreducible rows and its regular-toral rows. The split-center
 `[3,*]` series now adds a positive-rank dual centralizer with two individual
 ordinary rows. The isolated dual involution `[2,*]` series adds four more
@@ -1537,11 +1704,10 @@ The unipotent Fourier reconstruction is localized to the involution
 stratum. The `[3,*]` route still takes only the supplied type-A and involution
 class domain. The dual involution `[2,*]` route also accepts all native ambient
 unipotent labels and owned regular torus points. Neither enumerates ordinary
-rows or class families. The mixed-class bridge retains its connected-center
-and return-provider guards; this round does not enlarge those nonregular
-centralizer inputs. In particular, a simply connected A1³ centralizer whose
-root lattice has torsion remains outside that bridge, even though native
-ambient unipotence and regular tori work in both isogeny frames.
+rows or class families. Other disconnected-center and uncertified return-provider
+cases remain guarded. The cyclic simply connected A1³ classes now retain their
+original lattices and use an explicit ordinary Green comparison; this does not
+extend the direct generalized Springer or ICC provider for that native datum.
 Other nonregular dual characters and nontoral series require further
 ordinary-row routes. Central extensions such as `3gpin8` also require
 full central-character transport. Existing Green, unipotent, ICC and Levi

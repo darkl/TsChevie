@@ -18,6 +18,7 @@ import {
   subspets,
   symbolicConstant,
   symbolicFrobenius,
+  type SymbolicElement,
   trialityJordanClass,
   trialityRegularTorusCharacterExpression,
   twistings,
@@ -351,6 +352,42 @@ export function checkTrialityOrdinaryCharacters(): readonly string[] {
       'Packed nonsplit-center A1 ordinary rows, norm-one pairing or mixed value failed',
     );
   }
+  const scWeyl = new Coxeter(G.W.cartan);
+  const scTorus = subspets(G, [], scWeyl.permtoword(longestperm(scWeyl)));
+  const scCenter = symbolicElement('scCenter', { fieldDegree: 2, norm: symbolicConstant(1) });
+  const scSquare: SymbolicElement = {
+    ...scCenter,
+    expression: { kind: 'power', value: scCenter.expression, exponent: 2 },
+  };
+  const scClass = trialityJordanClass(G, {
+    torus: scTorus,
+    coordinates: [scCenter, scCenter, scSquare, scCenter],
+    centralizerRoots: [0, 1, 3],
+    characteristic: 2,
+    label: '2,2,2',
+  });
+  const scMixed = trialityNonsplitA1CharacterExpression(
+    G,
+    { name: 'theta', unipotent: 'trivial' },
+    scClass,
+  );
+  const scTransport = scClass.greenTransport;
+  if (
+    scTransport === undefined ||
+    scClass.centralizer.parent !== G ||
+    scClass.centralizer.W.rootLattice.quotient.torsion.length !== 2 ||
+    scTransport.source !== scClass.centralizer ||
+    scTransport.kernelOrder !== 4n ||
+    scClass.unipotentClasses.coset !== scTransport.target ||
+    scMixed.publishedCharacter[0] !== 7 ||
+    !scMixed
+      .specialize({ fieldSize: 2, character: [1], eigenvalues: { scCenter: new Rational(1, 3) } })
+      .value.equals(2)
+  ) {
+    throw new Error(
+      'Packed native A1-cubed class lost its integral frame or certified Green transport',
+    );
+  }
   return [
     'triality ordinary toral characters, original lattice and marked theta pairing',
     'triality marked Jordan class, nonzero ordinary mixed value and proven empty intersection',
@@ -361,5 +398,6 @@ export function checkTrialityOrdinaryCharacters(): readonly string[] {
     'triality ordered split-A2 ordinary row, Phi3 character and symbolic mixed coefficients',
     'triality ordered unitary-A2 ordinary row, Phi6 pairing and normalized mixed coefficients',
     'triality nonsplit-center A1 ordered rows, Phi2 character and nonzero mixed coefficients',
+    'triality native simply connected A1-cubed mixed class and explicit central-isogeny Green comparison',
   ];
 }

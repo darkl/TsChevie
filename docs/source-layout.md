@@ -402,6 +402,9 @@ evaluation. `TrialityToralDomain.ts` owns the Phi12 cyclic certificate. Marked
 `classes` shares native unipotent-label lookup, regular-point conditions and
 connected torus/Green transports. Phi12 and the dual involution series reuse
 that adapter; the existing Jordan-transport module remains a stable facade.
+`classes/TrialityCentralizerIsogeny.ts` certifies the native cyclic A1³
+comparison on full paired lattices and Frobenius. It supplies only ordinary
+Green and rational-label inputs; the original centralizer remains on the class.
 Class availability and ordinary-row field conditions stay separate.
 `involution` groups the coupled class, Green and Fourier operations. The
 sibling `a1`, `a2` and `s2` folders own their ordinary-row facades, lattice
