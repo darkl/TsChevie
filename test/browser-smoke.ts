@@ -1,4 +1,5 @@
 import { checkLinearOrdinaryCharacters } from './browser/LinearOrdinaryCharacters.ts';
+import { checkOrthogonalSimilitudeInduction } from './browser/OrthogonalSimilitudeInduction.ts';
 import { checkEvenOrthogonalClasses } from './browser/EvenOrthogonalClasses.ts';
 import { checkOrthogonalPolarCharacters } from './browser/OrthogonalPolarCharacters.ts';
 import { checkEvenSymplecticCharacters } from './browser/EvenSymplecticCharacters.ts';
@@ -443,5 +444,6 @@ export function runBrowserSmoke(): BrowserSmokeResult {
   checks.push(...checkEvenSymplecticCharacters());
   checks.push(...checkOrthogonalPolarCharacters());
   checks.push(...checkEvenOrthogonalClasses());
+  checks.push(...checkOrthogonalSimilitudeInduction());
   return { checks };
 }

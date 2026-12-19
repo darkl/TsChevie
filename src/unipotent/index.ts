@@ -642,3 +642,13 @@ export type {
   OrderedUnitaryTerm,
   SpecializedOrderedUnitaryCharacter,
 } from './class-functions/irreducible/type-a/OrderedUnitaryTypes.js';
+
+export {
+  GOInducedCharacterExpression,
+  goInducedCharacterExpression,
+} from './class-functions/irreducible/gso/GOInducedExpression.js';
+export type { GOInducedClass } from './class-functions/irreducible/gso/GOInducedTypes.js';
+export {
+  ProjectiveOrthogonalInducedCharacterExpression,
+  projectiveOrthogonalInducedCharacterExpression,
+} from './class-functions/irreducible/gso/ProjectiveOrthogonalInduced.js';

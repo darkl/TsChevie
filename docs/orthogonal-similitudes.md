@@ -681,7 +681,9 @@ for split norm and exchanged for nonsplit norm. Subtracting the
 constant gives $+1,-1$ respectively, just as for AB. These checks
 fix the extension sign independently in both forms.
 
-Other outer GO rows remain outside this entry point. Even on
+Other invariant outer GO rows remain outside this entry point. The
+[Clifford-induced route](#clifford-induced-full-go-and-pgo) separately covers
+the certified graph-noninvariant GSO family. Even on
 semisimple classes [Digne–Michel, Proposition 6.4](https://msp.org/pjm/2015/279-1/pjm-v279-n1-p10-p.pdf#page=18)
 requires the scalar products with **ordered** disconnected torus
 inductions. Their values for the SO square subgroup do not determine
@@ -900,6 +902,148 @@ $\mathrm{Spin}_4^+(5)=\mathrm{SL}_2(5)\times\mathrm{SL}_2(5)$
 already has no SO-descending label. These are separate character
 problems. Supplied class evaluation here makes no claim to enumerate
 every projective class or character.
+
+## Clifford-induced full GO and PGO
+
+At odd q use `goInducedCharacterExpression` for a GSO row whose
+restriction to SO is graph-noninvariant. The certified family has
+two degenerate fixed dual symbols, counting an absent symbol as empty.
+It includes arbitrary free GL/unitary primaries and degenerate fixed
+unipotent rows in every rank where these labels exist. This is a
+supplied-label evaluator on both Witt forms. It does not enumerate
+characters or assert that every other GSO graph stabilizer is classified.
+
+Supply the existing `GSOCharacter` and one `GOInducedClass`. A connected
+class contains its ordinary square or nonsquare GSO lift. The two outer
+variants contain either a base-field scalar times an O class, or the
+existing nonsquare improper similitude data. All outer values in this
+family are zero. Class validity and full dual-orbit conditions are still
+checked there. In particular a zero value does not make a square
+multiplier valid in the nonsquare chart.
+
+For full rational PGO use `projectiveOrthogonalInducedCharacterExpression`
+on the adjoint datum. It imposes the same scalar-triviality condition as
+the GSO source, including the multiplier coordinate once. The criterion
+is checked even on zero outer values.
+
+### Proof and normalization
+
+Write $H=\mathrm{GSO}_{2n}^{\epsilon}(q)$ and
+$G=\mathrm{GO}_{2n}^{\epsilon}(q)$, with q odd and $\epsilon=\pm1$.
+Choose a rational improper isometry $\gamma$.
+Let $\chi$ be the supplied irreducible H row and let $\rho$ be its
+irreducible restriction to SO. The row certificate above is the same
+graph action on degenerate symbols used by the
+[O source](outer-orthogonal-traces.md#character-and-extension-labels).
+It gives $\rho^\gamma\ne\rho$, hence $\chi^\gamma\ne\chi$.
+The connected GSO extension is therefore one of the two marked
+extensions of this SO row, with its multiplier character.
+
+Put $I=\operatorname{Ind}_H^G\chi$. The index-two induction formula gives
+
+$$
+ I(g)=
+ \begin{cases}
+   \chi(g)+\chi(\gamma g\gamma^{-1}),&g\in H,\\
+   0,&g\notin H .
+ \end{cases}
+$$
+
+Restriction is $\chi+\chi^\gamma$. Frobenius reciprocity gives
+$\langle I,I\rangle_G=1$, proving irreducibility.
+Its degree is $2\chi(1)$. This argument fixes the whole row without
+choosing an extension trace on the outer component.
+
+On a square multiplier g=ch, the scalar c is graph-fixed.
+The existing SO fork action gives the second summand by toggling
+the character's orientation. The quadratic multiplier extension
+takes value one on this coset, so its mark is unchanged.
+
+On a nonsquare multiplier, keep the character fixed and toggle the
+_class_ orientation. The [rational class proof](#nonsquare-class-marks)
+shows these are exactly the two GSO classes exchanged by graph
+conjugation. The exchanged return label is already taken up to full
+return-field isometry. This prescription also transports the spin
+lift, which changes by $\kappa(\mu)$ under a fork reversal. Merely
+renaming the SO row could miss that factor.
+
+Every scalar z lies in H and is fixed by graph conjugation.
+Both summands have the same central character $\xi(z)$, so I descends
+to $G/Z$ exactly when $\xi$ is trivial. There is one scalar condition,
+with no additional factor from induction or from alternative lifts.
+This proves the PGO route and invariance under scalar relifting.
+
+### Independent checks
+
+For split GSO₄ use $(A,B)\mapsto A\otimes B$ with the opposite
+scalars as kernel. The induced pair from the two Steinberg tensor
+axes has value $\mathrm{St}(A)+\mathrm{St}(B)$.
+For $A=\operatorname{diag}(1,\mu)$ and B equal to $J_2$ or $I_2$,
+with $\mu$ nonsquare, these are 1 and q+1. The tests assert both
+polynomials before fixing q and retain the formal multiplier character.
+The spin-twisted pair gives
+$\mathrm{St}(A)\eta(\det B)+\mathrm{St}(B)\eta(\det A)$,
+hence 1 and 1−q in the marked positive lift. Indeed on the split
+tensor torus $x_1=s_1t_1,\ x_2=s_1t_2$,
+$\eta(x_1x_2)=\eta(\det B)$.
+The test also checks the opposite connected marks that give +1 and −1
+separately and cancel in induction.
+
+The complete split D₄ degenerate-pair unipotent column is compared
+coefficient by coefficient with the separate unipotent table.
+A nonsplit free-primary control in rank three checks the same general
+algorithm. Both outer multiplier domains, invalid class data, dual
+conditions and projective central obstructions are exercised through
+the public entry points.
+
+### Public induced-character example
+
+The connected nonsquare class below is the semisimple tensor example.
+Its single formal term has coefficient q+1 and argument mu, without
+choosing a field or a multiplier character.
+
+```ts
+import {
+  goInducedCharacterExpression,
+  rootdatum,
+  symbolicConstant,
+  symbolicElement,
+} from 'tschevie';
+
+const mu = symbolicElement('mu', { fieldDegree: 1 });
+const c = symbolicElement('c', { fieldDegree: 2 });
+const f = goInducedCharacterExpression(
+  rootdatum('so', 4),
+  {
+    orthogonal: { factors: [], residual: { rank: 2, characterIndex: 1 } },
+    extension: 1,
+    multiplierCharacter: 'omega',
+  },
+  {
+    kind: 'connected',
+    class: {
+      kind: 'nonsquare',
+      multiplier: mu,
+      scalarRoot: c,
+      orientation: 'even',
+      cycles: [
+        {
+          length: 1,
+          sign: 1,
+          multiplicity: 2,
+          unipotentPartition: [1, 1],
+          element: symbolicConstant(1),
+        },
+      ],
+    },
+  },
+);
+console.log(String(f.degree), String(f.terms[0].coefficient), f.terms[0].theta.argument[0].kind);
+```
+
+```text
+2q q + 1 eigenvalue
+```
 
 ## Verification
 

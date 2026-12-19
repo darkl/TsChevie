@@ -1415,3 +1415,99 @@ On arbitrary Dickson-odd classes the two singular-line
 rows and signed singleton series with trivial residual join the trivial,
 Steinberg and induced-zero rules. Further allocations are checked against
 [exact twisted Green averages](outer-orthogonal-traces.md#five-green-averages-and-their-transport).
+
+## Remaining classical ordinary-character scope
+
+This checklist concerns values on arbitrary supplied rational classes,
+including character labels. It is separate from full-table construction,
+class-family enumeration and matching an external table's row numbers.
+
+| Route                                          | Current value formula and implementation                                                                                                                                                                                      | Remaining work and evidence                                                                                                                                  |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| GL/GU, SL/SU and their projective routes       | Supplied dual rows and Jordan classes, including certified ordered split constituents                                                                                                                                         | External row names and matrix-origin conversions need explicit matches. See the Type A guide and trace notes                                                 |
+| Sp/PSp and GSp/PGSp                            | Internal ordered Jordan labels in both characteristics, including nonuniform mixed values                                                                                                                                     | General independent Gelfand–Graev ordering of odd-q cuspidal pairs is still a label-normalization deliverable                                                |
+| Vector SO in both dimensions and Witt forms    | Supplied ordinary labels and rational classes in both characteristics                                                                                                                                                         | External database numbering and native isogeny frames are separate matching work                                                                             |
+| Full GO/PGO, odd q                             | Connected GSO and scalar routes, canonical trivial/Steinberg outer traces, and now the [certified Clifford-induced family](orthogonal-similitudes.md#clifford-induced-full-go-and-pgo) on every determinant/multiplier branch | General graph-invariant GSO extensions still need ordered outer traces. Their restriction sums cannot choose those traces                                    |
+| Full O, characteristic two                     | The documented trivial, Steinberg, line-action and certified Green/nonuniform routes                                                                                                                                          | General outer Green columns and higher cuspidal extension coefficients remain separate formula inputs                                                        |
+| Spin and half-spin, odd q                      | Unipotent tables exist, but the ordinary finite-point isogeny route is characteristic-two-only                                                                                                                                | Faithful covering-center rows need their own Jordan labels and local traces. SO restrictions to the spinor kernel can split and need ordered Clifford traces |
+| Spin, adjoint and compatible half-spin, even q | Finite-point transport of supplied SO labels and classes                                                                                                                                                                      | Native external character numbering requires matching to the returned pinned root frame                                                                      |
+| Order-two twisted D, characteristic two        | Ordinary values use the direct local-column route, including D₁₆ and above                                                                                                                                                    | The separate ICC guard and the pending native half-spin D₄ full tables do not block that supplied-class ordinary route                                       |
+| Triality ³D₄                                   | Green tables, unipotent values, Springer data and rational Levi maps exist                                                                                                                                                    | No arbitrary ordinary-character provider or triality Jordan-class label bridge is implemented. This is distinct from order-two twisted D                     |
+
+The ordinary half-spin statement has an explicit regression in
+`test/orthogonal-variant-values.test.ts` using the kernel-preserving
+involution on `rootdatum('halfspin', 8)` and the nonsplit SO source
+label `62(11)`. The same test explicitly rejects triality.
+The twisted-D ICC rejection is in `TypeDProvider.iccFactors`.
+The direct ordinary column route is tested with ICC and full-table
+construction disabled. Consequently an ICC failure alone is not
+evidence of a missing ordinary value.
+
+The characteristic-two outer obstruction is concrete. On
+$C_4\perp E_4$ with a split identity four-space, the individual
+$Q_{(+3)}$ is still guarded. The five known averages cannot determine
+it: adding a multiple of $(1,-1,-1,1)$ to $Q_w/z_w$ on
+$(+3),(-3),(+2,-1),(-2,-1)$ preserves all five. The
+[outer-trace guide](outer-orthogonal-traces.md#what-remains-undetermined-in-characteristic-two)
+states the additional norm and complementary-trace inputs needed.
+Higher cuspidal extension coefficients are a separate character-side
+problem even after a Green column is known.
+
+### External labels and ordered correspondence
+
+| External convention                             | Internal data and verified match                                                                                                                    | Unfinished correspondence                                                                                                              |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| CHEVIE unipotent row and rational-column labels | Committed exact coefficient fixtures, including both column modes, preferred D frames and triality class words                                      | This does not provide external labels for all ordinary Lusztig series                                                                  |
+| Odd-q symplectic Weil pair                      | Oscillator phase fixed on the split upper transvection, with the prescribed real/imaginary Gauss root                                               | A different table's generator or additive character needs its change of convention                                                     |
+| An–Hiss θ₃, classes C₁/C₂                       | Ordered negative symbol `[[0],[2]]` and native marks `211(11)` / `211(2)`, checked symbolically in `sp4-ordinary-literature-comparisons.test.ts`    | This rank-two match does not pin every higher cuspidal pair by an independent Gelfand–Graev datum                                      |
+| Deshpande θ₁₀ mixed row                         | The native cuspidal unipotent row B2 and the square classes of the two upper entries, with exact symbolic coefficients                              | No arbitrary database numbering is inferred                                                                                            |
+| General odd-q symplectic cuspidal pairs         | Ordered Waldspurger symbols and the continued Harish–Chandra convention give an internal individual value                                           | A separately normalized, field-compatible ordinary or generalized Gelfand–Graev selector has not been compared to every ordered source |
+| Split SL/PSL constituents                       | Whittaker-line origin and determinant label. Independent SL₂(3), repeated-quadratic GL₄(3), and composite-order SL₄(5) projectors fix those matches | No automatic matcher from arbitrary matrix or external table labels                                                                    |
+| SU/PSU constituents                             | Regular datum, signed Frobenius slots and Hermitian cut origin. Independent SU₂(3), PSU₃(2/5) and GU₄(3) plane checks fix the stated origins        | General Hermitian matrix-to-origin conversion and arbitrary external row ordering are not implemented                                  |
+| GO/PGO induced rows in this round               | Existing marked GSO row, its graph orbit, and scalar-trivial descent. Split tensor matrices independently check the new sum                         | External native GO/PGO row numbers are not assigned                                                                                    |
+
+For the symplectic source comparison see
+[the stated ordering boundary](unipotent-mixed-values.md#individual-sp-and-psp-rows)
+and the [proof's normalization scope](symplectic-character-formulas.md).
+For disconnected traces see [Digne–Michel 2015, Propositions 2.13 and 6.4](https://msp.org/pjm/2015/279-1/pjm-v279-n1-p10-p.pdf).
+These results give specific normalized inputs, rather than every ordinary
+outer coefficient for free. For automorphism and stabilizer reductions use
+[Schaeffer Fry–Taylor, final v3](https://arxiv.org/abs/2005.14088v3)
+with its corrected Theorem C and Section 16.
+
+### Focused normalization question for further research
+
+For an odd-q symplectic cuspidal source, identify a multiplicity-one
+ordinary or generalized Gelfand–Graev datum that separates the two
+ordered symbols, and prove its pairing with the library's chosen
+Harish–Chandra normalization. An ordinary Gelfand–Graev character is
+not assumed to separate every cuspidal pair.
+
+A concrete internal distinction already occurs in Sp₈.
+Use negative symbols `[[0,1,2,3],[]]` and its transpose.
+On a mixed involution with positive rank-three label `42(11,11)`
+and negative rank-one label `2(2)`, the two internal branches at
+$q\equiv1\pmod4$ are
+
+$$
+ -\frac{q^3+q}{4}-\frac{q\sqrt q}{2},
+ \qquad
+ -\frac{q^3+q}{4}+\frac{q\sqrt q}{2}.
+$$
+
+At q=13 they are $-1105/2\mp13\sqrt{13}/2$.
+These are outputs of `symplecticInvolutionSeriesExpression` with
+those supplied symbols and class marks, not an independent oracle.
+Their difference supplies a precise target for the external selector
+comparison. Neither the unordered pair nor its common uniform data
+proves which independent Gelfand–Graev label is first.
+
+For split Ω restrictions, the analogous missing individual input is
+$\operatorname{Tr}(A\rho(g))$ for the normalized spinor self-twist
+intertwiner on the split rational class. Already the degree-two row
+of SO₃(3) has sum −1 on its regular unipotent class, while its two
+Ω₃(3) constituents take $\zeta_3,\zeta_3^2$ on the two A₄ classes.
+That rank-one value is available through the existing PSL₂ route.
+A rank-general Spin/Ω label bridge and the corresponding ordered
+intertwiners are still required. Faithful Spin rows cannot be reduced
+to an SO row at all, as a nontrivial covering-center value shows.

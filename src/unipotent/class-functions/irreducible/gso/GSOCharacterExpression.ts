@@ -1,10 +1,8 @@
-import { q } from '../../../../algebra/LaurentPolynomial.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import type { RootDatum } from '../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../rootdata/RootDatumCoset.js';
 import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
-import { polynomialCombination } from '../../../green/GreenKernel.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
 import type {
   SymbolicClassCondition,
@@ -15,14 +13,8 @@ import {
   expressionProduct,
   immutableElement,
 } from '../../symbolic/SymbolicElementArithmetic.js';
-import { outerSymbols } from '../full-orthogonal/OuterExpression.js';
-import {
-  normalizedOrthogonalCharacter,
-  orthogonalCharacterDomain,
-  orthogonalCharacterDegree,
-  orthogonalCharacterCoordinates,
-  type OrthogonalCharacterDomain,
-} from '../orthogonal/OrthogonalCharacterDomain.js';
+import type { OrthogonalCharacterDomain } from '../orthogonal/OrthogonalCharacterDomain.js';
+import { gsoCharacterData } from './GSOCharacterData.js';
 import { OrthogonalCharacterExpression } from '../orthogonal/OrthogonalCharacterExpression.js';
 import {
   OrthogonalCharacterTerms,
@@ -142,48 +134,16 @@ export class GSOCharacterExpression {
     maximumTerms: number = 100_000,
   ) {
     const budget = enumerationBudget(maximumTerms, 'maximumTerms');
-    const domain = orthogonalCharacterDomain(input, { kind: 'even-orthogonal' });
-    const row = normalizedOrthogonalCharacter(character.orthogonal, domain);
-    const { negative } = outerSymbols(row);
-    const induced = character.extension === 'induced';
-    if (
-      induced !== (row.constituent !== undefined) ||
-      (!induced && character.extension !== 1 && character.extension !== -1)
-    ) {
-      throw new RangeError(
-        'Select induced exactly for two nondegenerate fixed symbols, otherwise an extension sign',
-      );
-    }
-    const name = character.multiplierCharacter;
-    const { coordinates, conditions } = orthogonalCharacterCoordinates(row);
-    if (
-      typeof name !== 'string' ||
-      !/^[_\p{L}][_\p{L}\p{N}]*$/u.test(name) ||
-      coordinates.some((c) => c.name === name)
-    ) {
-      throw new RangeError('Choose a distinct multiplier character identifier');
-    }
+    const data = gsoCharacterData(input, character);
+    const { domain, negative } = data;
     this.group = domain.group;
     if (domain.coset) {
       this.coset = domain.coset;
     }
-    this.character = Object.freeze({ ...character, orthogonal: row });
-    this.degree = polynomialCombination([
-      [orthogonalCharacterDegree(row, domain), 1 + Number(induced)],
-    ]);
-    this.characterCoordinates = Object.freeze([
-      ...coordinates.map((coord, i) => {
-        if (coord.sign === 1) {
-          return coord;
-        }
-        return Object.freeze({
-          ...coord,
-          multiplierPower: row.factors[i].partition.reduce((a, b) => a + b, 0),
-        });
-      }),
-      Object.freeze({ name, degree: 1, sign: 1 as const, modulus: q.sub(1) }),
-    ]);
-    this.characterConditions = conditions;
+    this.character = data.character;
+    this.degree = data.degree;
+    this.characterCoordinates = data.coordinates;
+    this.characterConditions = data.conditions;
     if (parameter.kind === 'nonsquare') {
       const data = nonsquareClass(domain, parameter);
       this.parameter = data.parameter;

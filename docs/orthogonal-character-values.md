@@ -38,6 +38,11 @@ dual characters still have to satisfy the stated full-orbit and
 disjointness conditions. Selecting a connected-label stabilizer
 constituent is independent of selecting an SO embedding orientation.
 
+This is coverage in the supplied internal conventions. The
+[classical scope and label checklist](coverage.md#remaining-classical-ordinary-character-scope)
+records the remaining Spin, full outer GO and triality work, together
+with external ordering and matrix-label correspondences.
+
 Enumeration has a separate scope.
 
 | Operation                                                 | Public coverage                                                                                                                              |
