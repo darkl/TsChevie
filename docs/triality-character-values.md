@@ -41,8 +41,9 @@ The [remaining scope](#remaining-triality-scope)
 separates missing row routes, class adapters and external label matches.
 
 The class label `[2,j]` and dual character series `[2,*]` are separate axes.
-Likewise, the eight unipotent rows above are supported on that involution
-stratum; their presence does not supply values on every class.
+For the eight unipotent rows, use [`unipotentValues`](#unipotent-rows-and-regular-classes)
+on unipotent classes and `trialityInvolutionUnipotentValue` on the five
+odd-q involution classes. Other mixed classes still need a separate formula.
 
 The named toral constructors take one cyclic exponent for `[8,0]`, `[11,0]`
 and `[14,0]`, or two ordered exponents for `[6,0]`, `[12,0]`, `[13,0]`
@@ -67,24 +68,24 @@ is empty at q=2; this is distinct from the zero value of an available row.
 
 ### Checked marks and external labels
 
-| Route                                                                                                                                                   | Checked convention                                                                                                           | Matching boundary                                                                                                               |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| [Split toral `[6,0]`](#the-split-toral-family) and [nonsplit `[15,0]`](#the-nonsplit-toral-family)                                                      | Two original-X source weights, ordered periods, full twelve-element normalizer and joint character phases                    | An external matrix generator pair still needs a transport to the declared source mark                                           |
-| [Cubic toral `[8,0]`](#the-cyclic-cubic-toral-family) and [`[11,0]`](#the-nonsplit-cubic-toral-family)                                                  | Primitive original-X weight, full source Frobenius, rational normalizer, residue exclusions and ordered generic coefficients | An external matrix generator still needs an explicit transport to the declared cyclic mark                                      |
-| [Cubic-center A1 `[5,*]`](#the-two-cubic-center-a1-rows) and [`[10,*]`](#the-two-nonsplit-cubic-center-a1-rows)                                         | Ordered trivial/Steinberg labels of the fixed SL2(q) factor, cubic character periods and supplied class charts               | These source labels do not assign arbitrary external character or matrix-class numbers                                          |
-| [Native A1³ comparison](#native-a1-cubed-class-transport)                                                                                               | Original embedded centralizer, paired root maps, full Frobenius and ordinary rational unipotent labels                       | The comparison transfers ordinary class/Green inputs; native generalized Springer and ICC metadata retain their existing guards |
-| [Phi12 external anchor](#exact-sources-and-ordered-labels) and [involution representative anchor](#ordered-signs-and-the-primary-representative-anchor) | The stated q=2 generator/character marking and q=3 square-map identification                                                 | These are specific anchors; a changed generator or representative requires its own identification                               |
+A generic label fixes the series and the order of its parameters. An
+external table position also depends on the chosen class representative
+and, for torus characters, its pairing with the dual generator. The row
+and class axes are independent even when they use the same pair of indices.
 
-Equal values on the characteristic-two `62(11)` and `62(2)` pair do not order
-external matrix representatives. Both native labels remain distinct in the
-API and exact fixtures.
+| Generic labels                                                                                                                        | What fixes the order                                                                     | External evidence and limits                                                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| [Unipotent `[1,*]`](#unipotent-rows-and-regular-classes)                                                                              | Eight degree polynomials and the individual values on every unipotent column             | The four nonuniform rows order u6/u7 at even q. ATLAS words at q=2 and CTblLib square maps at q=2,4 distinguish them |
+| [Involutions `[2,*]`](#ordered-signs-and-the-primary-representative-anchor)                                                           | Dual degrees D times 1,q,q³,q⁴. The five classes use the coupled component mark          | Himstedt representatives and q=3 square maps order c2,3/c2,4. The four dual involution rows alone agree there        |
+| [A1³ centers `[3,*]`, `[7,*]`](#native-a1-cubed-class-transport) and [cubic centers `[5,*]`, `[10,*]`](#the-two-cubic-center-a1-rows) | Trivial then Steinberg, with degree ratio q³ and q respectively                          | The embedded roots and return field fix the class labels. Residues need a marked generator                           |
+| [Split A2 `[4,*]`](#the-three-split-a2-rows) and [unitary A2 `[9,*]`](#the-three-unitary-a2-rows)                                     | Character partitions 3,21,111 and class partitions 111,21,3                              | The ordered phases use the declared center generator and Frobenius. See the q=3 column check below                   |
+| [Two cyclic factors `[6,0]`](#the-split-toral-family) and [`[15,0]`](#the-nonsplit-toral-family)                                      | Ordered periods and the joint twelve-element normalizer                                  | [Coroot transport and the q=3 power maps](#external-marking-for-150) fix a relative order for `[15,0]`               |
+| [Cyclic `[8,0]`](#the-cyclic-cubic-toral-family), [`[11,0]`](#the-nonsplit-cubic-toral-family) and [`[14,0]`](#the-phi12-mark-at-q2)  | Primitive weight and normalizer orbit                                                    | The Phi12 comparison fixes the ATLAS word and the dual phase at q=2. Other cyclic marks still need a generator       |
+| [`[12,0]`](#the-phi3-squared-toral-family) and [`[13,0]`](#the-phi6-squared-toral-family)                                             | Two ordered residues and 24 actions, with the corrected GenericCharacterTables.jl phases | A matrix basis needs its own change of coordinates and dual pairing                                                  |
 
-The [source labels](#exact-sources-and-ordered-labels),
-[involution representative anchor](#ordered-signs-and-the-primary-representative-anchor),
-[split-center marking](#independent-class-and-coefficient-checks) and
-[nonsplit-center marking](#independent-arguments-and-supplied-class-scope)
-state the independently checked conventions. A different external matrix
-pinning or generator requires its own transport.
+Both the class and character can have several equivalent representatives.
+Matching the set of values cannot select one of them. The comparisons below
+state which choices the sources actually fix.
 
 ## From a supplied class to an ordinary formula
 
@@ -228,27 +229,82 @@ unmarked coordinate to the two constructors is not a matrix-label match.
 
 ## Exact sources and ordered labels
 
-The coefficient oracles are the mathematical entries of
+The series numbers follow [Deriziotis–Michler](https://doi.org/10.1090/S0002-9947-1987-0896007-9),
+Proposition 2.3, Theorem 4.3 and Table 4.4. The exact label pairs and
+coefficient comparisons here use
 [GenericCharacterTables.jl](https://github.com/oscar-system/GenericCharacterTables.jl/tree/7b4e6e01d00786141c33dd44b4b195c7f937d322/data/Tables/3D4)
-at revision `7b4e6e01d00786141c33dd44b4b195c7f937d322`:
-`3D4.0`, `3D4.11` and `3D4.13`, family `[14,0]`.
-The first is the even-characteristic table; the others select
-$q\equiv1,3\pmod4$. The current toral row has the same formula in all three.
-Tests store coefficients and formal character monomials independently of
-the runtime Green and Weyl calculations.
+at revision `7b4e6e01d00786141c33dd44b4b195c7f937d322`. Use `3D4.0`
+for even q and `3D4.11`, `3D4.13` for $q\equiv1,3\pmod4$ respectively.
+Look up `charinfo` and `classinfo` separately. Even q has an extra
+unipotent class and no involution family `[2,*]`, so global indices shift.
+All numerical row and column positions below are one-based in
+[CTblLib 1.3.11, ctotwis1.tbl](https://sources.debian.org/src/gap-ctbllib/1.3.11-1/data/ctotwis1.tbl/).
+The exact comparisons in `test/triality-labels.test.ts` use the public
+evaluators with independent expected coefficients and cyclotomic periods.
 
-The native `3311(11)` and `3311(2)` marks match published $u_3,u_4$
-by their distinct full centralizer orders
+### Unipotent rows and regular classes
 
-$$
- 2q^8(q^2+q+1),\qquad 2q^8(q^2-q+1),
-$$
+The eight rows `[1,0..7]` in order are `phi1,0`, `phi1,3'`, `phi2,2`,
+`phi2,1`, `^3D4[-1]`, `^3D4[1]`, `phi1,3''` and `phi1,6`.
+The degree on u0 identifies each. The table gives the column marks for
+`unipotentValues(unipotentClasses(G, p))` in each characteristic.
 
-respectively. Their values are $1-q^3$ and $1+q^3$. The equal-valued
-characteristic-two `62(11)`, `62(2)` pair is retained as two rational
-labels. This row alone does not identify its individual published
-$u_6,u_7$ matrix representatives.
+| Published class | Native, odd q | Native, even q | ATLAS at q=2 |
+| --------------- | ------------- | -------------- | ------------ |
+| u0              | `11111111`    | `11111111`     | 1A           |
+| u1              | `221111`      | `(22)1111`     | 2A           |
+| u2              | `3221`        | `2222`         | 2B           |
+| u3              | `3311(11)`    | `3311(11)`     | 4A           |
+| u4              | `3311(2)`     | `3311(2)`      | 4B           |
+| u5              | `53`          | `44`           | 4C           |
+| u6              | `71`          | `62(11)`       | 8A           |
+| u7              | absent        | `62(2)`        | 8B           |
 
+The full centralizer orders of u3 and u4 are $2q^8(q^2+q+1)$ and
+$2q^8(q^2-q+1)$ respectively. Both regular classes at even q have
+centralizer order $2q^4$. The seven ordinary Green rows are 1 on both,
+and every nonunipotent row in `3D4.0` agrees on the pair. The columns
+separate in the following four unipotent characters.
+
+| Generic row | Native row | Degree                  | Value on u6 | Value on u7 |
+| ----------- | ---------- | ----------------------- | ----------- | ----------- |
+| `[1,2]`     | `phi2,2`   | $q^3(q+1)^2\Phi_{12}/2$ | $-q^2/2$    | $q^2/2$     |
+| `[1,3]`     | `phi2,1`   | $q^3(q^3+1)^2/2$        | $q^2/2$     | $-q^2/2$    |
+| `[1,4]`     | `^3D4[-1]` | $q^3(q^3-1)^2/2$        | $q^2/2$     | $-q^2/2$    |
+| `[1,5]`     | `^3D4[1]`  | $q^3(q-1)^2\Phi_{12}/2$ | $-q^2/2$    | $q^2/2$     |
+
+Here $\Phi_{12}=q^4-q^2+1$. The signs agree with the
+[Spaltenstein split and twisted regular marks](oracles.md#triality).
+Thus `62(11)` is u6 and `62(2)` is u7. The same four rows are the
+only generic rows separating c2,3 and c2,4 in **both** odd-q tables.
+Their [involution values](#local-green-values-and-the-full-fourier-step)
+have a different constant term.
+
+Two independent finite checks fix the representative convention.
+
+- At q=2, the four rows above are 10,6,4,3 in CTblLib. Columns 15,16
+  square to 6,7, with square centralizers 3584,1536. The
+  [ATLAS representatives](https://brauer.maths.qmul.ac.uk/Atlas/v3/exc/TD42/)
+  are `ababbb` in 8A and `abb` in 8B. Their squares are the listed
+  words in 4A and 4B. At q=4 the corresponding rows are 6,5,4,3 and
+  columns 19,20 square to 6,7, with square centralizers 2752512,1703936.
+- In the ATLAS action on 819 points, compose the permutations
+  [a](https://brauer.maths.qmul.ac.uk/Atlas/exc/TD42/gap/TD42G1-p819B0.g1)
+  and [b](https://brauer.maths.qmul.ac.uk/Atlas/exc/TD42/gap/TD42G1-p819B0.g2)
+  in word order. Counting fixed points of each word, its square and its
+  fourth power gives $(1,15,19)$ and $(1,7,19)$ respectively. The orbits
+  on ordered pairs have sizes $819d$ for $d\in\{1,18,288,512\}$, so the
+  transitive permutation character has norm four. The three nontrivial
+  constituents are distinct and their degrees sum to 818. The only such
+  choice in the table has degrees 26, 324 and 468. Adding their values
+  and the trivial row gives exactly these fixed-point counts.
+
+These checks identify named classes. Comparing an arbitrary matrix with
+these representatives still requires a power, character or conjugacy test.
+
+### The Phi12 mark at q=2
+
+The `[14,0]` coefficients on u3 and u4 are $1-q^3$ and $1+q^3$.
 At q=2, make an explicit external marking: choose the cyclic generator
 $t=ab\in13A$ and the dual character with $\theta(t)=\zeta_{13}$.
 The normalizer acts by $\{1,5,8,12\}$ modulo 13. With
@@ -1125,9 +1181,9 @@ Exact tests also compare every native unipotent column in both
 characteristics, all five ordered odd-q involution columns, the split A2
 columns and all four cyclic A1³ columns. They retain the original rational
 labels, including the two distinct `3311` marks on the q-Steinberg row.
-The generic entries agree in all three pinned regimes. The equal-valued
-characteristic-two `62` labels remain separate; no new external matrix
-ordering is asserted for them.
+The generic entries agree in all three pinned regimes. The
+[unipotent rows](#unipotent-rows-and-regular-classes) distinguish
+the two characteristic-two `62` labels that agree here.
 
 The public route accepts the shared native unipotent, owned regular and
 certified marked mixed inputs. The class and Green-provider guards remain.
@@ -1308,8 +1364,7 @@ pinned generic regimes. They also cover every native unipotent label in
 both characteristics and native lattice forms, all five odd-q involution
 columns, unitary A2 classes and all four cyclic A1³ class columns.
 The distinct `3311` rational labels and the two equal-valued
-characteristic-two `62` labels remain distinct inputs. Existing
-external-label limitations for the latter remain unchanged.
+characteristic-two `62` labels remain distinct inputs.
 
 Split A2 `[4,*]`, positive cubic-center A1 `[5,*]` and regular Phi12
 `[14,0]` have certified empty intersections with these return tori.
@@ -1764,8 +1819,8 @@ The tests compare exact polynomials and formal monomials with ordered rows
 `[4,0..2]` in the pinned `3D4.0`, `3D4.11` and `3D4.13` references. They
 include every ambient unipotent column, all five odd-q involution columns,
 the three split A2 semisimple/mixed columns, h6 and h12 regular arguments,
-and the zero unitary A2 columns. The equal-valued characteristic-two u6/u7
-pair retains its two native labels without claiming an external matrix ordering.
+and the zero unitary A2 columns. The [unipotent rows](#unipotent-rows-and-regular-classes)
+order the characteristic-two u6/u7 pair independently of this comparison.
 For the h12 chart, the existing u,v pairing basis has index four. Using
 twice its inverse gives integral coordinates, with published parameters
 2a,2b. Since N is odd, this changes neither the available points nor their
@@ -1912,8 +1967,8 @@ Exact tests compare ordered rows with `3D4.0`, `3D4.11` and `3D4.13` at the
 pinned revision: all ambient unipotent columns, all five odd-q involution
 columns, the unitary A2 semisimple/mixed columns and regular h13/h15 arguments.
 They test a nontrivial mixed character in both lattice forms and orientations.
-The equal-valued characteristic-two u6/u7 labels remain separate without
-asserting an external matrix order. The doubled h13 pairing basis uses the
+The equal-valued characteristic-two u6/u7 labels remain separate.
+The doubled h13 pairing basis uses the
 published parameters 2a,2b; M is odd, so this introduces no multiplicity.
 Split A2 classes and regular Phi12 classes have proved empty intersections.
 Unknown class adapters still throw, and k=0 is rejected even when the
@@ -2152,9 +2207,8 @@ have proved empty intersections, as do regular tori not rationally
 conjugate to this one. Class validity and the character domain are still
 checked on those zero formulas. Unknown native labels and uncertified
 centralizers throw rather than being converted to zero. The equal-valued
-characteristic-two `62` labels remain distinct; no new external matrix
-ordering is asserted. This route evaluates supplied rows and classes,
-without enumerating them.
+characteristic-two `62` labels remain distinct. This route evaluates
+supplied rows and classes without enumerating them.
 
 For example, construct a q-free mixed class and inspect the typed terms,
 then optionally specialize the two character parameters:
@@ -2572,8 +2626,7 @@ rational torus types also miss. Unknown labels, incompatible owners,
 changed root patterns and uncertified centralizers remain errors; class
 availability and character admissibility are checked even for a zero.
 This evaluates supplied rows and classes rather than enumerating them.
-The existing boundaries for unmarked external generators and equal-valued
-characteristic-two matrix representatives remain.
+The unmarked external generators still require a basis identification.
 
 For example, construct a mixed class without selecting q, inspect its
 joint theta arguments, then optionally specialize exactly:
@@ -2752,6 +2805,97 @@ The twelve regular monomials check each coordinate with its own cyclic
 modulus, including that norm map. They fix the symbolic source labels
 relative to this marking, without assigning an external matrix generator.
 
+### External marking for [15,0]
+
+There is a useful independent **coordinate** identification for odd q.
+Use [Himstedt, (3.1) and Tables A.4–5](https://www.math.rwth-aachen.de/homes/Frank.Himstedt/Thesis.pdf#page=179)
+with $x^M=y^L=1$. His $h_{15}$ is the product of simple coroots with
+coordinates $(x,y,x^{-q},x^{q^2})$. In the default `3D4sc` frame the
+order is $(x,x^{q^2},y,x^{-q})$. The orders $M,L$ in Tables A.4–5
+fix the norm-one generators to use here. The zeta symbols printed
+for this row in Table A.6 would have orders $q^3-1,q-1$ under his
+Table 3.1, so we use the explicit equations of A.5.
+
+Evaluating the arm root and the sum of the four simple roots gives the
+two character coordinates $(x^2/y,x^R/y)$. Indeed their weights on
+this simply connected lattice are $(2,0,-1,0)$ and $(1,1,-1,1)$.
+On $x=g^I,y=h^J$ the resulting indices in the displayed pairing are
+
+$$
+ (A,B)=(2I-RJ,I-J)\pmod{(M,L)}.
+$$
+
+Equivalently, evaluation of the **individual** character on this
+representative has phase $I(2k+Rl)/M-J(k+l)/L$. This relates its two
+dual exponents to the coroot generators before taking any Weyl sum.
+For the **ordinary row**, the same class is represented by
+$(A,B)=((R-2)I,J)$. To see this, apply the normalizer reflections
+$(A,B)\mapsto(A,A-B)$ and then $(A,B)\mapsto(-A+RB,B)$ to the latter
+pair. They give the first displayed indices since $R\equiv3\pmod L$
+and $M=RL$. The factor $R-2$ is a unit modulo M because it is 1 modulo L
+and R is odd. The regression compares all twelve formal monomials with
+these substitutions, retaining each denominator. This calculation
+transports a specified coroot generator without selecting a generator
+in an external matrix model.
+
+#### Power maps at q=3
+
+Here $(M,L,R)=(28,4,7)$. Write $t=h_{15}(g,h^2)$ in the **coroot**
+convention, with $h=g^7$. Its two character coordinates have indices
+$(16,3)$, equivalent to $(5,2)$. The three regular columns of
+centralizer order 112 in CTblLib's `3D4(3)` are 55,56,57. **Choose**
+$g$ so that t belongs to 55. This is possible since the cube map
+cycles $55\to57\to56\to55$, and replacing g by its cube sends t to
+its cube. In column order we therefore use $t,t^9,t^3$.
+
+Put $P_j=\zeta_7^j+\zeta_7^{-j}$. The three rows of degree 345436
+give the following exact block.
+
+| CTblLib row | One dual representative $(k,l)$ | 55      | 56      | 57      |
+| ----------- | ------------------------------- | ------- | ------- | ------- |
+| 51          | (9,1)                           | $-2P_1$ | $-2P_2$ | $-2P_3$ |
+| 52          | (1,1)                           | $-2P_3$ | $-2P_1$ | $-2P_2$ |
+| 53          | (3,3)                           | $-2P_2$ | $-2P_3$ | $-2P_1$ |
+
+The CTblLib entries for rows 52 and 53 are the third and second
+Galois powers of row 51 on seventh roots. In the evaluator the
+three chosen dual representatives give these three different rows.
+For example $3(9,1)=(27,3)$ is equivalent to $(1,1)$ by inversion.
+The three columns move together under powering. The table fixes this
+**relative** correspondence. Replacing every point by its cube and
+every character by its 19th power leaves every pairing unchanged
+because $3\cdot19\equiv1\pmod{28}$. These tests cannot assign
+column 55 to a particular unmarked field generator.
+
+This choice also fixes the mixed columns without a second choice of
+generator. The table below gives the semisimple part and the entry of
+row 51 on the first column of each triple. Use the same powers 1,9,3
+on the semisimple part and seventh roots across each triple.
+
+| CTblLib columns | Class and native unipotent label | Semisimple part | z in the marked root chart | First entry |
+| --------------- | -------------------------------- | --------------- | -------------------------- | ----------- |
+| 34–36           | `[10,0]`, `11`                   | $t^2$           | $g^{10}$                   | $2P_2$      |
+| 13–15           | `[9,0]`, `111`                   | $t^4$           | $g^8$                      | $-14P_3$    |
+| 37–39           | `[9,1]`, `21`                    | $t^{20}$        | $g^{12}$                   | $-5P_1$     |
+| 40–42           | `[9,2]`, `3`                     | $t^{20}$        | $g^{12}$                   | $P_1$       |
+| 70–72           | `[10,1]`, `2`                    | $t^{10}$        | $g^{22}$                   | $-P_3$      |
+
+Indeed 55 squares to 34, which squares to 13. Columns 37 and 40
+cube to 13, and 70 cubes to 34. Cubing kills their unipotent parts
+and has inverse exponent 5 on the order-seven and order-fourteen
+parts. The centralizer orders 756 and 63 distinguish `21` and `3`.
+For each power the test checks conjugacy to $(z,z^{q^2},1,z^{-q})$
+under the rational normalizer, then evaluates the marked Jordan class.
+
+There is also a generator-independent check. All three regular
+columns have seventh power in column 7, the unique order-four class
+of type `[7,0]` at q=3. Column 21 of type `[7,1]` cubes to 7.
+Each of the three characters gives 52 and −2 respectively on these
+two columns. Thus the series is visible there but its members
+cannot be ordered from those two values.
+
+### Character domain and mixed columns
+
 As in the [split construction](#character-domain-and-normalizer), the
 three signed arm translates and v give a unimodular root basis. Now
 $u F_T^3=-u$ and $v F_T=-v$. In the quotient by $qF_T-I$ the two
@@ -2786,11 +2930,8 @@ source u3/u4 identification: their respective `[15,0]` coefficients are
 −(2q−1)(q²+q+1) and −2q³+q²−q+1. The fixtures check that order directly.
 The five odd-q involution columns retain the established c2,0..4 marks;
 this uniform row gives the same coefficient on c2,3 and c2,4 and cannot
-independently distinguish that pair. Likewise, its equal values on the
-two characteristic-two regular native marks do not identify their separate
-external u6/u7 matrix representatives. Those external identifications
-remain the existing separate label tasks. No unordered-value match is
-used to assign a new label.
+independently distinguish that pair. The [unipotent rows](#unipotent-rows-and-regular-classes)
+order both c2,3/c2,4 and the characteristic-two regular pair u6/u7.
 
 For even q the reference character-sum rule gives
 q(q−2)(q²+2)/12 admissible rows, so the `[15,0]` row domain is empty at
@@ -2872,10 +3013,11 @@ extend native generalized Springer or ICC metadata.
 
 These APIs evaluate supplied rows and classes; they do not enumerate all
 ordinary irreducibles or class families. Central extensions such as
-`3gpin8` need full central-character transport. The equal-valued
-characteristic-two u6/u7 matrix match, unmarked ATLAS generator matching
-and additional coupled-torus generator calibrations remain distinct
-external-label tasks. Existing Green, unipotent, ICC and Levi support
+`3gpin8` need full central-character transport. The
+[external label checks](#checked-marks-and-external-labels) identify
+specific ATLAS words, rational marks and relative generator choices.
+Unmarked matrix generators and other finite-table numberings still need
+an independent transport. Existing Green, unipotent, ICC and Levi support
 does not certify those missing ordinary inputs or correspondences.
 
 See the [classical ordinary-character checklist](coverage.md#remaining-classical-ordinary-character-scope)

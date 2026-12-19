@@ -7,7 +7,7 @@
 /** One independently stored polynomial, with native and published column marks. */
 export interface TrialityToralOracleColumn {
   readonly native: string;
-  /** Two entries mean that this equal-valued pair is not individually matched here. */
+  /** The ordinary unipotent characters resolve the two equal regular Green values. */
   readonly published: readonly string[];
   readonly coefficients: readonly bigint[];
 }
@@ -48,8 +48,8 @@ export const trialityEvenToralColumn: readonly TrialityToralOracleColumn[] = [
   { native: '3311(11)', published: ['u_3'], coefficients: [1n, 0n, 0n, -1n] },
   { native: '3311(2)', published: ['u_4'], coefficients: [1n, 0n, 0n, 1n] },
   { native: '44', published: ['u_5'], coefficients: [1n] },
-  { native: '62(11)', published: ['u_6', 'u_7'], coefficients: [1n] },
-  { native: '62(2)', published: ['u_6', 'u_7'], coefficients: [1n] },
+  { native: '62(11)', published: ['u_6'], coefficients: [1n] },
+  { native: '62(2)', published: ['u_7'], coefficients: [1n] },
 ];
 
 /** Coefficients and dual exponents for [12,0] on [4,*], checked in all three pinned tables. */

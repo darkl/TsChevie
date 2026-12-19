@@ -16,7 +16,7 @@ export const trialityA2OddLabels = [
   '71',
 ] as const;
 
-/** In characteristic two u6/u7 have equal values; their matrix ordering is not asserted here. */
+/** The [1,2..5] rows order u6/u7 independently of the equal A2 values. */
 export const trialityA2EvenLabels = [
   '11111111',
   '(22)1111',
