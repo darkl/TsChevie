@@ -414,9 +414,11 @@ weighted term collection, raw degree assembly, exact specialization and their
 typed records. Each family's Fourier/preferred-extension normalization and
 character restrictions remain in its own engine. The s2 route also retains
 its individual prescribed quadratic lattice weights. `a1/TrialityCubicA1SeriesDomain.ts`
-certifies the cubic cyclic pairing and fixed dual A1 over q; the existing
-A1 domains retain their derived return field q³. The shared A1 expression
-keeps their public character-condition types and specialization exclusions distinct.
+certifies both cubic cyclic pairings and the fixed dual A1 over q,
+retaining the full negative action for the nonsplit center. The existing
+A1 domains retain their derived return field q³. The shared A1 types and
+expression keep facade-specific character divisors, primitive weights and
+specialization exclusions distinct, with stable public aliases.
 All routes use the same
 connected class/Green adapter, preserving rational labels and transports.
 The controller boundaries retain each route's class and character guards.

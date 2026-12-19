@@ -120,7 +120,8 @@ export class TrialityA1CharacterExpression<
       if (condition.kind === 'not-divisible') {
         if (k % condition.divisor.evaluate(fieldSize).toBigInt() === 0n) {
           throw new RangeError(
-            'This A1 series excludes character residues divisible by ' + String(condition.divisor),
+            'This A1 series excludes character residues divisible by ' +
+              String(condition.divisor).replaceAll(' ', ''),
           );
         }
       } else if ((2n * k) % condition.modulus.evaluate(fieldSize).toBigInt() === 0n) {

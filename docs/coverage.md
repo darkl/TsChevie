@@ -1439,10 +1439,13 @@ adds the simply connected split/nonsplit-center mixed families to the existing
 ordinary row routes, retaining their original X/Y/F data. Its Green comparison
 does not supply native disconnected-center generalized Springer or ICC tables.
 
-The [cubic-center triality A1 series](triality-character-values.md#the-two-cubic-center-a1-rows)
-adds ordered `[5,0/1]` rows with a fixed SL2(q) dual factor and character
-modulus q³−1. Exact source coefficients and marked pairings are checked in
-all three generic regimes on the shared native and supplied-class domain.
+The cubic-center triality A1 routes give ordered
+[`[5,0/1]`](triality-character-values.md#the-two-cubic-center-a1-rows) and
+[`[10,0/1]`](triality-character-values.md#the-two-nonsplit-cubic-center-a1-rows)
+rows with a fixed SL2(q) dual factor and character moduli q³−1 and q³+1.
+Exact source coefficients, marked pairings and the distinct full-Frobenius
+normalizations are checked in all three generic regimes on the shared
+native and supplied-class domain.
 
 The ordinary half-spin statement has an explicit regression in
 `test/orthogonal-variant-values.test.ts` using the kernel-preserving

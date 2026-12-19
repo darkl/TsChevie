@@ -31,8 +31,12 @@ function cubicDomain(input: RootDatumCoset, form: 'split' | 'nonsplit'): Trialit
     return prior;
   }
   certifyRationalComponents(input);
-  const sign: 1 | -1 = form === 'split' ? 1 : -1;
-  const twist = form === 'split' ? [] : trialityNegativeTwist(input);
+  let sign: 1 | -1 = 1;
+  const twist: number[] = [];
+  if (form === 'nonsplit') {
+    sign = -1;
+    twist.push(...trialityNegativeTwist(input));
+  }
   const fixed = trialityFixedCentralNode(
     input,
     'The cubic-center A1 series needs the fixed triality node',
