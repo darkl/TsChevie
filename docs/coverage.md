@@ -1435,7 +1435,7 @@ class-family enumeration and matching an external table's row numbers.
 | Spin and half-spin, odd q                      | Unipotent tables exist, but the ordinary finite-point isogeny route is characteristic-two-only                                                                                                                            | Faithful covering-center rows need their own Jordan labels and local traces. SO restrictions to the spinor kernel can split and need ordered Clifford traces |
 | Spin, adjoint and compatible half-spin, even q | Finite-point transport of supplied SO labels and classes                                                                                                                                                                  | Native external character numbering requires matching to the returned pinned root frame                                                                      |
 | Order-two twisted D, characteristic two        | Ordinary values use the direct local-column route, including D₁₆ and above                                                                                                                                                | The separate ICC guard and the pending native half-spin D₄ full tables do not block that supplied-class ordinary route                                       |
-| Triality ³D₄                                   | [Seven toral and seven positive-rank series](triality-character-values.md#supported-rows-and-supplied-classes) on supplied classes. Eight unipotent rows on unipotent, certified Jordan and regular semisimple inputs     | Uncertified class inputs, central extensions and unmarked matrix generators retain separate requirements                                                     |
+| Triality ³D₄                                   | [Seven toral and seven positive-rank series](triality-character-values.md#supported-rows-and-supplied-classes) on supplied classes. Eight unipotent rows through one supplied-class API on all published column strata    | Uncertified class inputs, central extensions and unmarked matrix generators retain separate requirements                                                     |
 
 For **triality**, check the row, the class and any external numbering separately.
 
@@ -1451,7 +1451,10 @@ For **triality**, check the row, the class and any external numbering separately
   [cubic-center A1 classes](triality-character-values.md#ambient-unipotent-rows-on-cubic-center-a1-classes)
   or a marked odd-q involution class. The same function accepts
   [owned regular points](triality-character-values.md#unipotent-rows-on-owned-regular-points)
-  in all seven rational torus types. Native generalized Springer
+  in all seven rational torus types and native unipotent records.
+  The [published-stratum audit](triality-character-values.md#audit-against-the-published-class-strata)
+  covers all 29 even-q and 33 odd-q column strata for those eight rows.
+  Native generalized Springer
   and ICC tables for the A1³ comparison are a separate question.
 - [External labels](triality-character-values.md#checked-marks-and-external-labels)
   require a fixed class representative and, for toral rows, a paired dual

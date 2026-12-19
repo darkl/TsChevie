@@ -15,10 +15,10 @@ or choose a constructor below. A row and a class have independent indices.
 For example, a dual involution row `[2,*]` can be evaluated on a unipotent
 class, and the involution class `[2,j]` can be evaluated with a different row.
 
-**Unipotent rows `[1,*]`.** For all eight rows, use
-[`unipotentValues(unipotentClasses(G, p))`](#unipotent-rows-and-regular-classes)
-on unipotent classes. Use `trialityJordanUnipotentValue(G, row, cl)` for
-the [five odd-q involution classes](#involution-and-mixed-classes-at-odd-q),
+**Unipotent rows `[1,*]`.** The
+[supplied-class evaluator](#one-supplied-class-evaluator-for-unipotent-rows)
+`trialityJordanUnipotentValue(G, row, cl)` accepts native unipotent records
+as well as the [five odd-q involution classes](#involution-and-mixed-classes-at-odd-q),
 the [four cyclic A1³ columns](#ambient-unipotent-rows-on-cyclic-a1-cubed-classes)
 `[3,0..1]`, `[7,0..1]`, the [six split and unitary A2 columns](#ambient-unipotent-rows-on-a2-classes)
 `[4,0..2]`, `[9,0..2]` and the [four cubic-center A1 columns](#ambient-unipotent-rows-on-cubic-center-a1-classes)
@@ -112,6 +112,106 @@ and class axes are independent even when they use the same pair of indices.
 Both the class and character can have several equivalent representatives.
 Matching the set of values cannot select one of them. The comparisons below
 state which choices the sources actually fix.
+
+## One supplied-class evaluator for unipotent rows
+
+`trialityJordanUnipotentValue(G, row, parameter)` accepts the existing
+`TrialityOrdinaryClass` union. Native unipotent records, owned involution
+and Jordan classes, and owned regular semisimple points use the same
+entry point. Select a native row name or its zero-based native character
+index. The returned `publishedCharacter` and `publishedClass` retain
+the independent source axes.
+
+`unipotentValues` remains available for the full native unipotent table.
+The involution-only evaluator keeps its field-size-only specialization.
+Existing public names and marked-class inputs are preserved.
+
+### Native columns and the nonprincipal contribution
+
+The native class record selects its defining characteristic and exact
+rational label. This example keeps q formal and distinguishes the two
+characteristic-two regular columns.
+
+```ts
+import { q, rootdatum, RationalLaurentPolynomial, trialityJordanUnipotentValue } from 'tschevie';
+
+const G = rootdatum('3D4');
+const plus = trialityJordanUnipotentValue(G, 'phi2,1', {
+  kind: 'unipotent',
+  characteristic: 2,
+  label: '62(11)',
+});
+const minus = trialityJordanUnipotentValue(G, 'phi2,1', {
+  kind: 'unipotent',
+  characteristic: 2,
+  label: '62(2)',
+});
+console.log(plus.publishedClass.join(','), minus.publishedClass.join(','));
+console.log(
+  plus.nonuniformAlmostCharacter.equals(q.pow(2)),
+  minus.nonuniformAlmostCharacter.equals(q.pow(2).neg()),
+);
+console.log(
+  plus.value.equals(new RationalLaurentPolynomial(q.pow(2), 2)),
+  minus.value.equals(new RationalLaurentPolynomial(q.pow(2).neg(), 2)),
+);
+```
+
+```text
+1,6 1,7
+true true
+true true
+```
+
+The seven principal coordinates still come from the certified Green
+returns. For native characteristic-two unipotence, the eighth coordinate
+is the existing `cuspidal` Green row with its preferred Frobenius
+normalization. The lookup uses the selected geometric and component
+indices in `table.classes`. It supplies $+q^2$ on u6 and $-q^2$ on u7,
+rather than identifying the columns from their equal principal Green
+values. On odd-characteristic native unipotence there is no extra row
+and this coordinate is zero.
+
+The same full Fourier matrix applies in every route. The two odd-q
+involution marks `[2,3]`, `[2,4]` retain $+q^2,-q^2$ from their
+normalized square product. For example, the `phi2,2` values are
+$(1-q^2)/2$ and $(1+q^2)/2$ despite their common uniform value $1/2$.
+The [ordered mark checks](#local-green-values-and-the-full-fourier-step)
+and the [native u6/u7 comparison](#unipotent-rows-and-regular-classes)
+fix these signs independently.
+
+A native input is copied and frozen. Its characteristic condition stays
+in `conditions` and is checked at specialization, including for zero
+values. Unknown or incompatible rational labels throw during construction.
+
+### Audit against the published class strata
+
+The integration tests reuse the independently stored native, involution,
+mixed and regular coefficient fixtures. A direct comparison with all
+columns of the three [pinned generic tables](#exact-sources-and-ordered-labels)
+checks the same ordered row and column marks.
+
+| Published class families       | Supplied input                          | Odd q | Even q |
+| ------------------------------ | --------------------------------------- | ----- | ------ |
+| `[1,*]`                        | Native unipotent record                 | 7     | 8      |
+| `[2,*]`                        | Owned involution mark                   | 5     | 0      |
+| `[3,*]`, `[7,*]`               | Cyclic A1³ Jordan class                 | 4     | 4      |
+| `[4,*]`, `[9,*]`               | Split or unitary A2 Jordan class        | 6     | 6      |
+| `[5,*]`, `[10,*]`              | Split or nonsplit cubic-center A1 class | 4     | 4      |
+| `[6,0]`, `[8,0]`, `[11..15,0]` | Owned regular semisimple point          | 7     | 7      |
+| Total                          |                                         | 33    | 29     |
+
+These are generic column strata. Their existence conditions can make a
+stratum empty at a particular q. They are distinct from the number of
+individual finite-field classes.
+
+For the eight ambient unipotent rows, every published class stratum in
+`3D4.0`, `3D4.11` and `3D4.13` has a supplied-class route, giving
+760 ordered coefficient comparisons. This audit concerns evaluation on
+supplied labels. Class enumeration, ordinary values for central extensions,
+and conversion of arbitrary external matrix generators remain separate
+tasks. Other ordinary series retain the row domains and label evidence
+in the tables above.
 
 ## From a supplied class to an ordinary formula
 
@@ -3307,14 +3407,12 @@ true
 
 **Ordinary values.** The [constructors above](#supported-rows-and-supplied-classes)
 cover the seven regular toral and seven positive-rank nonunipotent series on
-their stated inputs. For the eight unipotent rows, evaluation covers
-unipotent classes, the five odd-q involution classes, [cyclic A1³
-classes](#ambient-unipotent-rows-on-cyclic-a1-cubed-classes),
-[split and unitary A2 classes](#ambient-unipotent-rows-on-a2-classes), and
-[split and nonsplit cubic-center A1 classes](#ambient-unipotent-rows-on-cubic-center-a1-classes),
-and [owned regular semisimple points](#unipotent-rows-on-owned-regular-points)
-of all seven certified rational torus types. Uncertified Jordan inputs
-retain their explicit guards.
+their stated inputs. The
+[eight unipotent rows](#one-supplied-class-evaluator-for-unipotent-rows)
+have one supplied-class entry point covering all 29 even-q and 33 odd-q
+published column strata. Native rational labels, exceptional involution
+phases and regular-point conditions retain their existing normalization.
+Uncertified inputs retain their explicit guards.
 Central extensions such as `3gpin8` also need central-character transport.
 
 **Class inputs.** The type-A bridge covers certified proper nonempty

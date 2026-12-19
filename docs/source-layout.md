@@ -422,7 +422,9 @@ Frobenius. Class availability and character conditions stay separate.
 calculation across those classes, cyclic A1³, split or unitary A2, and
 split or nonsplit cubic-center A1, and owned regular points. It uses the
 same normalized class adapter and Green transports as the other ordinary
-series. The sibling
+series. Native unipotent records reuse the provider's cuspidal Green row,
+selected by geometric and component indices, for the eighth coordinate.
+The sibling
 `a1`, `a2` and `s2` folders own their ordinary-row facades, lattice domains
 and public types for split/nonsplit/cubic-center A1, split/unitary A2 and the
 dual involution series, respectively. They share weighted term collection,
