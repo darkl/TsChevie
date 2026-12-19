@@ -1507,30 +1507,13 @@ with its corrected Theorem C and Section 16.
 
 ### Focused normalization question for further research
 
-For an odd-q symplectic cuspidal source, identify a multiplicity-one
-ordinary or generalized Gelfand–Graev datum that separates the two
-ordered symbols, and prove its pairing with the library's chosen
-Harish–Chandra normalization. An ordinary Gelfand–Graev character is
-not assumed to separate every cuspidal pair.
-
-A concrete internal distinction already occurs in Sp₈.
-Use negative symbols `[[0,1,2,3],[]]` and its transpose.
-On a mixed involution with positive rank-three label `42(11,11)`
-and negative rank-one label `2(2)`, the two internal branches at
-$q\equiv1\pmod4$ are
-
-$$
- -\frac{q^3+q}{4}-\frac{q\sqrt q}{2},
- \qquad
- -\frac{q^3+q}{4}+\frac{q\sqrt q}{2}.
-$$
-
-At q=13 they are $-1105/2\mp13\sqrt{13}/2$.
-These are outputs of `symplecticInvolutionSeriesExpression` with
-those supplied symbols and class marks, not an independent oracle.
-Their difference supplies a precise target for the external selector
-comparison. Neither the unordered pair nor its common uniform data
-proves which independent Gelfand–Graev label is first.
+The [Gelfand–Graev ordering note](symplectic-gelfand-graev-ordering.md)
+fixes the trace-compatible additive character, Cayley multiplicity forms
+and the first higher-rank comparison in Sp₈. The missing input is the
+ordered GGGR multiplicity vector for the two cuspidal symbols on the
+wave-front partition `(4,2,2)`. The note gives the exact finite sum and
+an ordered symbolic mixed-class discriminator, with convention checks
+on extension fields. No independent higher-rank GGGR match is claimed.
 
 For split Ω restrictions, the analogous missing individual input is
 $\operatorname{Tr}(A\rho(g))$ for the normalized spinor self-twist
