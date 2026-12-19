@@ -6,6 +6,7 @@ import type { DeligneLusztigExpressionSpecialization } from '../../../symbolic/E
 import type { SymbolicClassCondition } from '../../../symbolic/SymbolicElementTypes.js';
 import { trialityCharacterIdentifier } from '../TrialityInput.js';
 import type { TrialityA1SeriesDomain } from './TrialityA1SeriesDomain.js';
+import type { TrialityCubicCenterA1CharacterCondition } from './TrialityCubicA1SeriesTypes.js';
 import { trialityCyclicSeriesTerms, trialitySeriesDegree } from '../series/TrialitySeriesTerms.js';
 import { trialityCyclicSeriesValue } from '../series/TrialitySeriesSpecialization.js';
 import { trialityClassInput } from '../classes/TrialityClassInput.js';
@@ -20,13 +21,14 @@ import type {
   TrialitySplitA1Contribution,
 } from './TrialityA1SeriesTypes.js';
 
-/** Shared exact two-torus reconstruction for the split and nonsplit central A1 series.
- * Both routes retain the q^3 derived factor and the caller's original lattice/Frobenius.
+/** Shared exact two-torus reconstruction for cyclic-center A1 series.
+ * Each domain certifies its derived return field and the caller's original lattice/Frobenius.
  * The class adapter keeps native rational labels, availability and unsupported providers explicit. */
 export class TrialityA1CharacterExpression<
   Parameter extends TrialityOrdinaryClass,
-  Family extends 3 | 7,
-  Degree extends 1 | 2,
+  Family extends 3 | 5 | 7,
+  Degree extends 1 | 2 | 3,
+  Condition extends TrialityCubicCenterA1CharacterCondition = TrialitySplitA1CharacterCondition,
 > {
   readonly coset: RootDatumCoset;
   readonly character: TrialitySplitA1Character;
@@ -37,7 +39,7 @@ export class TrialityA1CharacterExpression<
   readonly characterWeight: readonly number[];
   readonly dualLeviRoots: readonly number[];
   readonly characterCoordinates: readonly TrialityA1CharacterCoordinate<Degree>[];
-  readonly characterConditions: readonly TrialitySplitA1CharacterCondition[];
+  readonly characterConditions: readonly Condition[];
   readonly combination: readonly TrialitySplitA1Combination[];
   readonly contributions: readonly TrialitySplitA1Contribution[];
   readonly terms: readonly TrialitySplitA1CharacterTerm[];
@@ -52,6 +54,7 @@ export class TrialityA1CharacterExpression<
     domain: TrialityA1SeriesDomain,
     family: Family,
     coordinateDegree: Degree,
+    characterConditions: readonly Condition[],
   ) {
     const data = trialityClassInput(input, parameter);
     if (
@@ -87,13 +90,7 @@ export class TrialityA1CharacterExpression<
     this.characterCoordinates = Object.freeze([
       Object.freeze({ name: character.name, degree: coordinateDegree, modulus: domain.modulus }),
     ]);
-    this.characterConditions = Object.freeze([
-      Object.freeze({
-        kind: 'not-self-inverse' as const,
-        coordinate: 0 as const,
-        modulus: domain.modulus,
-      }),
-    ]);
+    this.characterConditions = Object.freeze(characterConditions.map((c) => Object.freeze(c)));
     this.combination = combination;
     this.contributions = evaluated.contributions;
     this.terms = evaluated.terms;
@@ -106,8 +103,9 @@ export class TrialityA1CharacterExpression<
     return this.#data.conditions;
   }
 
-  /** Exact value after validating the class and 2k!=0 modulo the central character modulus. k and -k label the same row.
-   * @throws RangeError for an unavailable class or a self-inverse/incorrectly shaped character. */
+  /** Exact value after validating class availability and every typed character exclusion.
+   * k and -k label the same row in these cyclic-center families.
+   * @throws RangeError for an unavailable class or an excluded/incorrectly shaped character. */
   specialize(options: DeligneLusztigExpressionSpecialization): SpecializedTrialitySplitA1Character {
     const { q: fieldSize, values } = validatedEigenvalues(
       this.#data.coordinates,
@@ -118,8 +116,14 @@ export class TrialityA1CharacterExpression<
       throw new RangeError('The A1 series needs one cyclic character exponent');
     }
     const k = integer(options.character[0]);
-    if ((2n * k) % this.characterCoordinates[0].modulus.evaluate(fieldSize).toBigInt() === 0n) {
-      throw new RangeError('This A1 series excludes self-inverse character residues');
+    for (const condition of this.characterConditions) {
+      if (condition.kind === 'not-divisible') {
+        if (k % condition.divisor.evaluate(fieldSize).toBigInt() === 0n) {
+          throw new RangeError('This A1 series excludes character residues divisible by q-1');
+        }
+      } else if ((2n * k) % condition.modulus.evaluate(fieldSize).toBigInt() === 0n) {
+        throw new RangeError('This A1 series excludes self-inverse character residues');
+      }
     }
     return trialityCyclicSeriesValue(fieldSize, values, this.terms, k);
   }

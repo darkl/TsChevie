@@ -57,7 +57,7 @@ export interface SpecializedTrialitySplitA1Character {
 }
 
 /** Shared cyclic center metadata, retaining the literal return-field degree of each facade. */
-export interface TrialityA1CharacterCoordinate<Degree extends 1 | 2> {
+export interface TrialityA1CharacterCoordinate<Degree extends 1 | 2 | 3> {
   readonly name: string;
   readonly degree: Degree;
   readonly modulus: LaurentPolynomial;

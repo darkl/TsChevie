@@ -13,7 +13,10 @@ export class TrialityNonsplitA1CharacterExpression<
   /** Build the row on native unipotence, regular torus points or certified marked rational classes.
    * @throws RangeError for unsupported rows, class/owner, provider or lattice data. */
   constructor(input: RootDatumCoset, character: TrialityNonsplitA1Character, parameter: Parameter) {
-    super(input, character, parameter, trialityNonsplitA1SeriesDomain(input), 7, 2);
+    const domain = trialityNonsplitA1SeriesDomain(input);
+    super(input, character, parameter, domain, 7, 2, [
+      { kind: 'not-self-inverse', coordinate: 0, modulus: domain.modulus },
+    ]);
   }
 }
 

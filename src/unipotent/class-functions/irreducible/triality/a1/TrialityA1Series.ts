@@ -21,7 +21,9 @@ export class TrialitySplitA1CharacterExpression<
     ) {
       throw new RangeError('Select a Jordan class of this exact triality owner');
     }
-    super(input, character, parameter, domain, 3, 1);
+    super(input, character, parameter, domain, 3, 1, [
+      { kind: 'not-self-inverse', coordinate: 0, modulus: domain.modulus },
+    ]);
   }
 }
 

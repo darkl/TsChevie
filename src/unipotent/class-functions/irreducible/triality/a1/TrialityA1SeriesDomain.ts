@@ -11,7 +11,7 @@ import {
   trialityNegativeTwist,
 } from '../TrialityInput.js';
 
-/** Integral center weight and its split/nonsplit rank-one return tori in the caller's frame. */
+/** Integral cyclic-center weight and two rank-one return tori in the caller's frame. */
 export interface TrialityA1SeriesDomain {
   readonly centerSign: 1 | -1;
   readonly modulus: LaurentPolynomial;
