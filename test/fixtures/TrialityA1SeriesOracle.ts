@@ -36,6 +36,40 @@ export const trialityA1InvolutionCoefficients: readonly (readonly (readonly (rea
 /** Degree of [3,0]; [3,1] has its q^3 multiple. Constant-first exact coefficients. */
 export const trialityA1Degree: readonly bigint[] = [1n, 1n, 0n, 0n, 1n, 1n, 0n, 0n, 1n, 1n];
 
+/** Rows [3,0] and [3,1] on u0..u6, with the extra u7 in characteristic two. */
+export const trialityA1Unipotent: readonly (readonly (readonly bigint[])[])[] = [
+  [
+    trialityA1Degree,
+    [1n, 1n, 0n, 0n, 1n],
+    [1n, 1n, 0n, 1n, 1n],
+    [1n, 1n, 1n, 1n],
+    [1n, 1n, -1n, 1n],
+    [1n, 1n],
+    [1n],
+    [1n],
+  ],
+  [
+    [0n, 0n, 0n, 1n, 1n, 0n, 0n, 1n, 1n, 0n, 0n, 1n, 1n],
+    [0n, 0n, 0n, 1n, 1n, 0n, 0n, 1n],
+    [0n, 0n, 0n, 1n, 1n],
+    [0n, 0n, 0n, 1n],
+    [0n, 0n, 0n, 1n],
+    [],
+    [],
+    [],
+  ],
+];
+
+/** Regular [6,0] has phases ±b, ±(a-b), ±(a-2b), all over q-1 in both rows. */
+export const trialityA1SplitPhases = [
+  [0, 1],
+  [1, -1],
+  [1, -2],
+] as const;
+
+/** Regular [11,0] has phases ±a over q-1. The two ordered rows have opposite signs. */
+export const trialityA1CyclicSigns = [1, -1] as const;
+
 /** On [3,0], arguments (a^2,a^-2,a,a^-1); the second axis selects the ordinary row. */
 export const trialityA1SemisimpleCoefficients: readonly (readonly (readonly bigint[])[])[] = [
   [[1n], [1n], [1n, 0n, 0n, 1n], [1n, 0n, 0n, 1n]],

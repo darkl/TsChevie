@@ -25,7 +25,7 @@ Choose a row route, then a class in that route's domain:
 | [Phi6-squared toral `[13,0]`](#the-phi6-squared-toral-family)            | `trialityPhi6SquaredToralCharacterExpression`      | Native, regular, marked                            | (k,l) modulo (Phi6(q),Phi6(q)), with trivial rational-normalizer stabilizer |
 | Regular toral series                                                     | `trialityRegularTorusCharacterExpression`          | Native, regular, marked                            | Original-X torus character with trivial rational Weyl stabilizer            |
 | [Eight unipotent rows](#involution-and-mixed-classes-at-odd-q)           | `trialityInvolutionUnipotentValue`                 | Five odd-q involution classes only                 | Native unipotent row name or global index                                   |
-| [Split-center `[3,*]`](#a-positive-rank-ordinary-series)                 | `trialitySplitA1CharacterExpression`               | Marked                                             | k modulo q−1, with 2k nonzero; k~−k                                         |
+| [Split-center `[3,*]`](#a-positive-rank-ordinary-series)                 | `trialitySplitA1CharacterExpression`               | Native, regular, marked                            | k modulo q−1, with 2k nonzero; k~−k                                         |
 | [Cubic-center `[5,*]`](#the-two-cubic-center-a1-rows)                    | `trialityCubicCenterA1CharacterExpression`         | Native, regular, marked                            | k modulo q³−1, with (q−1)∤k and 2k nonzero; k~−k                            |
 | [Nonsplit cubic-center `[10,*]`](#the-two-nonsplit-cubic-center-a1-rows) | `trialityNonsplitCubicCenterA1CharacterExpression` | Native, regular, marked                            | k modulo q³+1, with (q+1)∤k and 2k nonzero; k~−k                            |
 | [Nonsplit-center `[7,*]`](#the-two-nonsplit-center-a1-rows)              | `trialityNonsplitA1CharacterExpression`            | Native, regular, marked                            | k modulo q+1, with 2k nonzero; k~−k                                         |
@@ -846,8 +846,9 @@ no large-field or defining-prime bound is used.
 
 ## A positive-rank ordinary series
 
-`trialitySplitA1CharacterExpression` evaluates both rows `[3,0]` and `[3,1]`
-of [Deriziotis–Michler, Theorem 4.3 and Table 4.4](https://doi.org/10.1090/S0002-9947-1987-0896007-9).
+`trialitySplitA1CharacterExpression` evaluates the rows `[3,0]` and `[3,1]`,
+respectively $\chi_{3,1}$ and $\chi_{3,\mathrm{St}}$ in
+[Deriziotis–Michler, Theorem 4.3(b), p. 50, and Table 4.4, p. 53](https://doi.org/10.1090/S0002-9947-1987-0896007-9).
 The dual derived centralizer is geometrically A1³, with Frobenius cycling its
 three factors; its rational group is SL2(q³). Its remaining center is split.
 The two labels select its trivial and Steinberg unipotent characters.
@@ -908,7 +909,9 @@ independently of that cancellation.
 
 There is one cyclic character coordinate modulo q−1. Its separate typed
 `characterConditions` require `2k != 0 mod (q−1)`. Residues k and −k identify
-the same ordinary row. In particular the series has no admissible residues
+the same ordinary row. Removing the one self-inverse residue at even q
+or the two at odd q and pairing the rest gives $(q-2)/2$ or $(q-3)/2$
+labels per row, respectively, as in Table 4.4. There are no admissible residues
 at q=2 or q=3, even on an existing class. Specialization checks the complete
 class domain and this row condition before returning any value, including zero.
 This is a parameter condition, rather than a large-field hypothesis.
@@ -946,10 +949,11 @@ Since lambda is primitive and fixed by either torus action, its class in
 Thus no independent residue is introduced on the three-cycle. This retains
 the coupled lattice even when the rational torus is cyclic.
 
-Let theta be the character of F*q× with exponent k, and inflate it along
+Let theta be the character of $\mathbb F_q^\times$ with exponent k, and inflate it along
 lambda. Write R+ and R− for the raw Deligne–Lusztig characters of these
-two tori, with that same character. The rank-one return identities in L are
-`1_L=(R*+^L(1)+R*-^L(1))/2`and`St_L=(R*+^L(1)-R\_-^L(1))/2`, with Steinberg degree q³.
+two tori, with that same character. They are $R_{0,3}$ and $R_{2,3}$,
+respectively, in Theorem 4.3(b). The rank-one return identities in L are
+$1_L=(R_+^L(1)+R_-^L(1))/2$ and $\mathrm{St}_L=(R_+^L(1)-R_-^L(1))/2$, with Steinberg degree q³.
 Twisting by theta and applying Harish–Chandra induction gives, by
 Deligne–Lusztig transitivity,
 
@@ -1001,6 +1005,38 @@ have exact rational-polynomial coefficients and typed theta arguments.
 For cycled connected factors, the ordinary Green row is selected by the
 ordered return word and the existing provider over q^d, including any
 certified return twist; it is never selected by sampling q.
+
+### Native and regular inputs for the split center
+
+Pass `{ kind: 'unipotent', characteristic: 0, label: '3311(11)' }` for
+the first odd-characteristic mark. Both tori contribute at the identity
+point, using the selected rational Green column. On `3311(11)` and
+`3311(2)` the first row gives $q^3+q^2+q+1$ and $q^3-q^2+q+1$ in that
+order. The Steinberg row gives $q^3$ on both. In characteristic two,
+`62(11)` and `62(2)` remain distinct inputs even though both give 1 on
+`[3,0]` and 0 on `[3,1]`. The latter zero comes from cancellation of
+the two half-weight contributions.
+
+For `{ kind: 'regular-semisimple', torus, coordinates }`, use a torus
+of the same ambient owner and its original X coordinates. A regular
+point has a unique maximal torus. Only two rational types can contribute.
+
+- On the [split torus](#the-split-toral-family) `[6,0]`, take
+  $(a,a^{q^2},b/N(a),a^q)$ in the default adjoint frame. The twelve
+  transports pair under the order-two stabilizer of the center weight.
+  Both rows have coefficient one on each of $b$, $N(a)/b$, $N(a)/b^2$
+  and their inverses. With $a=g^A$ and $b=(g^{1+q+q^2})^B$, the phases
+  are $\pm B,\pm(A-B),\pm(A-2B)$ times $k/(q-1)$.
+- On the [cyclic torus](#signed-lattice-and-ordered-pairing) `[11,0]`,
+  the center weight $(1,1,2,1)$ evaluates to $z^{-(q^3+1)}$. The four
+  transports give the two arguments $z^{\pm(q^3+1)}$, with coefficient
+  +1 in `[3,0]` and −1 in `[3,1]`.
+
+The other five regular types have different Frobenius characteristic
+polynomials from both return tori, so their transport lists are empty.
+Specialization still checks rationality, regularity and the character
+residue. An unknown class label or a torus from another owner raises an
+error.
 
 ### Independent class and coefficient checks
 
@@ -2987,12 +3023,10 @@ true
 
 The seven nontrivial-semisimple positive-rank source families
 `[2,*]`, `[3,*]`, `[4,*]`, `[5,*]`, `[7,*]`, `[9,*]` and `[10,*]`
-have ordered ordinary-row constructors. Their supplied-class domains
-remain different, as listed in the [route map](#supported-rows-and-supplied-classes).
+have ordered ordinary-row constructors. All seven accept native unipotent,
+owned regular and certified marked inputs. The dual involution series
+requires odd q, as listed in the [route map](#supported-rows-and-supplied-classes).
 
-- The split-center `[3,*]` facade still accepts only marked type-A and
-  involution classes. Native ambient unipotent and owned regular inputs
-  have not been enabled there.
 - The general regular-torus facade uses original-X weights with a
   trivial rational Weyl stabilizer on the shared native, regular and
   certified marked class domain. Named constructors pin the two-parameter

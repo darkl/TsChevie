@@ -215,6 +215,17 @@ export function checkTrialityOrdinaryCharacters(): readonly string[] {
       !character.specialize({ fieldSize: 3, eigenvalues: {} }).value.equals(value)
     )
       throw new Error('Packed native triality s2 input lost its ordered unipotent polynomial');
+    const split = trialitySplitA1CharacterExpression(
+      G,
+      { name: 'theta', unipotent: 'trivial' },
+      character.parameter,
+    );
+    if (
+      split.parameter.label !== label ||
+      split.terms.length !== 1 ||
+      !split.terms[0].coefficient.equals(q.pow(3).add(q.pow(2).mul(sign)).add(q).add(1))
+    )
+      throw new Error('Packed split-center triality row lost the rational 3311 mark');
   }
   const cubic = symbolicElement('cubic', { fieldDegree: 3 });
   const baseField = symbolicElement('base', { fieldDegree: 1 });
@@ -227,6 +238,24 @@ export function checkTrialityOrdinaryCharacters(): readonly string[] {
       coordinates: [cubic, symbolicFrobenius(cubic, 2), baseField, symbolicFrobenius(cubic)],
     },
   );
+  const splitRegular = trialitySplitA1CharacterExpression(
+    G,
+    { name: 'theta', unipotent: 'steinberg' },
+    regular.parameter,
+  );
+  if (
+    splitRegular.parameter.torus !== regular.parameter.torus ||
+    splitRegular.contributions.length !== 12 ||
+    splitRegular.terms.length !== 6 ||
+    !splitRegular
+      .specialize({
+        fieldSize: 5,
+        character: [1],
+        eigenvalues: { cubic: new Rational(1, 124), base: new Rational(1, 2) },
+      })
+      .value.equals(-2)
+  )
+    throw new Error('Packed split-center triality evaluation lost the regular torus pairing');
   const empty = trialityInvolutionCharacterExpression(
     G,
     { overQ: 'trivial', overQ3: 'trivial' },
