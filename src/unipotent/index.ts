@@ -712,6 +712,16 @@ export type {
   TrialityCubicCenterA1DivisibilityCondition,
   TrialityCubicCenterA1CharacterCoordinate,
 } from './class-functions/irreducible/triality/a1/TrialityCubicA1SeriesTypes.js';
+export {
+  TrialityNonsplitCubicCenterA1CharacterExpression,
+  trialityNonsplitCubicCenterA1CharacterExpression,
+} from './class-functions/irreducible/triality/a1/TrialityNonsplitCubicA1Series.js';
+export type {
+  TrialityNonsplitCubicCenterA1Character,
+  TrialityNonsplitCubicCenterA1CharacterCondition,
+  TrialityNonsplitCubicCenterA1DivisibilityCondition,
+  TrialityNonsplitCubicCenterA1CharacterCoordinate,
+} from './class-functions/irreducible/triality/a1/TrialityNonsplitCubicA1SeriesTypes.js';
 export type {
   TrialitySplitA1Character,
   TrialitySplitA1CharacterCondition,

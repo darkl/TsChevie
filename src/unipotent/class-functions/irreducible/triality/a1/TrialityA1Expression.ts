@@ -6,7 +6,6 @@ import type { DeligneLusztigExpressionSpecialization } from '../../../symbolic/E
 import type { SymbolicClassCondition } from '../../../symbolic/SymbolicElementTypes.js';
 import { trialityCharacterIdentifier } from '../TrialityInput.js';
 import type { TrialityA1SeriesDomain } from './TrialityA1SeriesDomain.js';
-import type { TrialityCubicCenterA1CharacterCondition } from './TrialityCubicA1SeriesTypes.js';
 import { trialityCyclicSeriesTerms, trialitySeriesDegree } from '../series/TrialitySeriesTerms.js';
 import { trialityCyclicSeriesValue } from '../series/TrialitySeriesSpecialization.js';
 import { trialityClassInput } from '../classes/TrialityClassInput.js';
@@ -16,6 +15,7 @@ import type {
   TrialitySplitA1Character,
   TrialitySplitA1CharacterCondition,
   TrialityA1CharacterCoordinate,
+  TrialityA1CharacterCondition,
   TrialitySplitA1CharacterTerm,
   TrialitySplitA1Combination,
   TrialitySplitA1Contribution,
@@ -26,9 +26,9 @@ import type {
  * The class adapter keeps native rational labels, availability and unsupported providers explicit. */
 export class TrialityA1CharacterExpression<
   Parameter extends TrialityOrdinaryClass,
-  Family extends 3 | 5 | 7,
-  Degree extends 1 | 2 | 3,
-  Condition extends TrialityCubicCenterA1CharacterCondition = TrialitySplitA1CharacterCondition,
+  Family extends 3 | 5 | 7 | 10,
+  Degree extends 1 | 2 | 3 | 6,
+  Condition extends TrialityA1CharacterCondition = TrialitySplitA1CharacterCondition,
 > {
   readonly coset: RootDatumCoset;
   readonly character: TrialitySplitA1Character;
@@ -119,7 +119,9 @@ export class TrialityA1CharacterExpression<
     for (const condition of this.characterConditions) {
       if (condition.kind === 'not-divisible') {
         if (k % condition.divisor.evaluate(fieldSize).toBigInt() === 0n) {
-          throw new RangeError('This A1 series excludes character residues divisible by q-1');
+          throw new RangeError(
+            'This A1 series excludes character residues divisible by ' + String(condition.divisor),
+          );
         }
       } else if ((2n * k) % condition.modulus.evaluate(fieldSize).toBigInt() === 0n) {
         throw new RangeError('This A1 series excludes self-inverse character residues');

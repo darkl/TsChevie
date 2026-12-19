@@ -81,9 +81,9 @@ it('pins the two ordered rows, full negative Frobenius, dual mark and nonsplit n
       M.mul(a.q.add(1)),
       M.mul(a.q.sub(1)),
     ]);
-    expect(f.combination[0].torus.F).toEqual(G.F.map((r) => r.map((x) => -x)));
+    expect(f.combination[0].torus.F).toEqual(G.F.map((r) => r.map((x) => 0 - x)));
     expect(matrixPower(f.combination[0].torus.F, 3)).toEqual(
-      identity(4).map((r) => r.map((x) => -x)),
+      identity(4).map((r) => r.map((x) => 0 - x)),
     );
     expect(f.combination.every((c) => c.torus.parent === G)).toBe(true);
     expect(f.conditions).toBe(cl.conditions);

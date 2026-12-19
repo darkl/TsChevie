@@ -20,6 +20,18 @@ export interface TrialitySplitA1CharacterCondition {
   readonly modulus: LaurentPolynomial;
 }
 
+/** A prescribed divisor whose multiples enlarge a cyclic-center dual centralizer. */
+export interface TrialityA1CharacterDivisibilityCondition {
+  readonly kind: 'not-divisible';
+  readonly coordinate: 0;
+  readonly divisor: LaurentPolynomial;
+}
+
+/** Shared exact residue exclusions; each A1 facade supplies its own modulus and divisor. */
+export type TrialityA1CharacterCondition =
+  | TrialitySplitA1CharacterCondition
+  | TrialityA1CharacterDivisibilityCondition;
+
 /** The cyclic character of the rational split center, in the original lattice marking. */
 export interface TrialitySplitA1CharacterCoordinate {
   readonly name: string;
@@ -57,7 +69,7 @@ export interface SpecializedTrialitySplitA1Character {
 }
 
 /** Shared cyclic center metadata, retaining the literal return-field degree of each facade. */
-export interface TrialityA1CharacterCoordinate<Degree extends 1 | 2 | 3> {
+export interface TrialityA1CharacterCoordinate<Degree extends 1 | 2 | 3 | 6> {
   readonly name: string;
   readonly degree: Degree;
   readonly modulus: LaurentPolynomial;
