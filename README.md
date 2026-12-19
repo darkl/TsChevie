@@ -51,13 +51,19 @@ Check [family coverage](docs/coverage.md#implemented-and-verified) by operation,
 isogeny, twist and characteristic. For ordinary irreducible values on a supplied
 Jordan class, see the [type-A](docs/type-a-character-values.md),
 [symplectic](docs/unipotent-mixed-values.md) and [orthogonal](docs/orthogonal-character-values.md#coverage-of-supplied-labels-and-classes)
-guides. Orthogonal values include [scalar and isogeny variants](docs/orthogonal-character-values.md#orthogonal-variants-with-a-direct-so-reduction),
+guides. These evaluators take a supplied character row and rational Jordan class.
+For splitting SL/SU restrictions, also supply the self-twist action, constituent
+index and class-origin mark. The [Type A input guide](docs/type-a-character-values.md#what-to-supply)
+and [ordered SU/PSU example](docs/type-a-character-values.md#an-ordered-supsu-value)
+show the complete workflow. Class catalogs provide profiles and existence
+conditions, while ordinary irreducible rows are supplied by the caller.
+Orthogonal values include [scalar and isogeny variants](docs/orthogonal-character-values.md#orthogonal-variants-with-a-direct-so-reduction),
 [traces on the outer component of even O](docs/outer-orthogonal-traces.md),
 and [even-dimensional GO/GSO scalar transport](docs/orthogonal-similitudes.md).
 
 ## From a class to a symbolic formula
 
-Choose a class family and a torus before choosing a field. In U₄ the Weyl
+For a Deligne–Lusztig formula, choose a class family and a torus before choosing a field. In U₄ the Weyl
 word `[0]` gives a four-cycle torus. The period-two eigenvalue orbit
 has multiplicity two and meets this torus at two points. Both have Green
 coefficient 1−q².

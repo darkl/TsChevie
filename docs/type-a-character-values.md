@@ -1,10 +1,11 @@
 # Symbolic ordinary characters in type A
 
-Use `generalLinearCharacterExpression` for an actual irreducible
-character of split GL_n on a supplied rational Jordan class.
-The construction leaves q, eigenvalues and multiplicative characters
-formal. Every positive dimension and finite characteristic is
-allowed, within the explicit term budget.
+Use `generalLinearCharacterExpression` for split GL_n and
+`unitaryCharacterExpression` for the Hermitian isometry group GU_n.
+Both evaluate actual irreducible characters on supplied rational Jordan
+classes, leaving q, eigenvalues and multiplicative characters formal.
+Every positive dimension and finite characteristic is allowed within
+the explicit term budget.
 
 `projectiveLinearCharacterExpression` evaluates the scalar-trivial
 pullback of a full PGL character. `specialLinearCharacterExpression`
@@ -15,6 +16,37 @@ Whittaker index and class-origin determinant. The `descent: 'psl'`
 option additionally requires trivial action of the SL center.
 The rational image PSL and full rational adjoint PGL have separate
 character conditions and class descriptions.
+
+## What to supply
+
+| Input                            | Meaning                                                                                                                          |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Group                            | The root datum and Frobenius for the chosen GL, GU or determinant/central quotient route                                         |
+| Character row                    | Full dual-orbit degrees, partitions and formal character names. Each dual partition labels a unipotent row in a dual centralizer |
+| Rational class                   | Eigenvalue parameters with fields and constraints, their actual Jordan partitions, and the rational determinant label for SL/SU  |
+| Ordered constituent, when needed | Full self-twist order, its slot permutation, the row index and the origin mark                                                   |
+| Specialization                   | A finite-field size, one residue per formal dual character, and exact eigenvalue phases                                          |
+
+The character partitions and class partitions have different roles.
+`LinearCharacterFactor.partition` describes the row.
+`LinearJordanPrimary.partition` describes the actual unipotent part of
+the element. Keep the declared eigenvalue fields and norm conditions,
+including inverse-Frobenius data in GU.
+
+For SL, the origin mark is a unipotent Jordan-basis determinant in the
+[split Whittaker convention](split-sl-traces.md#formula).
+For SU, it is the determinant of an isometry comparing Hermitian cuts in
+the [regular-datum convention](unitary-clifford-traces.md#data-and-formula).
+The relative rational-class label is measured from that supplied origin.
+A partition alone does not determine its matrix convention.
+Specialization checks the full self-twist certificate and central descent
+even on a class with a zero Fourier contribution.
+
+Class catalogs generate primary profiles, counts and existence conditions.
+The ordinary evaluators consume a chosen row and class. They do not
+enumerate ordinary irreducible labels or construct matrix representatives.
+The [ordered SU/PSU example](#an-ordered-supsu-value) below constructs the
+formula before choosing q and then specializes every supplied parameter.
 
 ## From a class to an ordinary value
 
@@ -134,8 +166,9 @@ reduces modulo c.
 Here GU is the full Hermitian isometry group, constructed by
 `rootdatum('u', n)`. Its determinant takes values in the norm-one group
 of order q+1. Use `projectiveUnitaryCharacterExpression` for full PGU,
-and `specialUnitaryCharacterExpression` for GU-extendible SU rows,
-optionally with `descent: 'psu'`.
+and `specialUnitaryCharacterExpression` for SU rows with a supplied GU lift,
+optionally with `descent: 'psu'`. Use `orderedConstituent` when that
+restriction splits, with the row and origin convention specified below.
 
 The row uses the same `GeneralLinearJordanCharacter` shape. A degree-d
 dual coordinate has modulus $H_d=q^d-(-1)^d$ and a full inverse-Frobenius
@@ -177,6 +210,56 @@ q + 1, q + 1
 Its terms are $\eta(x^2)\xi(y)+\eta(xy)\xi(x)$.
 The separate character conditions require eta and xi to be distinct.
 Class conditions require x and y to be distinct norm-one eigenvalues.
+
+### Independent GU₄ mixed check
+
+Consider two perpendicular Hermitian hyperbolic planes, with distinct
+norm-one eigenvalues x and y. For the unipotent rows labelled $(2,2)$
+and $(2,1,1)$, of degrees $q^2(q^2+1)$ and $q^3(q^2-q+1)$, the values are
+
+$$
+ \begin{array}{c|cc}
+ & (2,2) & (2,1,1)\\
+ xJ_2\oplus yI_2 & 1 & q\\
+ xI_2\oplus yI_2 & q^2+1 & 2q-q^2 .
+ \end{array}
+$$
+
+Here is an independent permutation calculation of the coefficients.
+The action on isotropic lines has rank three, degree
+$(q^2+1)(q^3+1)$ and character $1+\rho_++\rho_-$.
+Its orthogonality adjacency matrix has valency $K=q^2(q+1)$ and
+eigenvalues $r=q^2-1$ and $s=-q-1$ on the two nonconstant summands.
+Their multiplicities, determined by the dimension and trace of adjacency,
+are the two degrees above. The permutation character is induction from
+the isotropic-line parabolic, so these are unipotent constituents.
+The degrees identify their partition labels.
+
+Let f count fixed lines, and let h count lines moved to a distinct
+orthogonal line. Then
+$f=1+\rho_+(g)+\rho_-(g)$ and
+$h=K+r\rho_+(g)+s\rho_-(g)$.
+For the semisimple class f is $2(q+1)$.
+A moved orthogonal line has nonzero isotropic components in both planes,
+giving $h=(q+1)^2(q^2-1)$.
+
+For the mixed class f is $q+2$. Write the first transvection as
+$J_2=1+bE_{12}$ in a hyperbolic basis, with $b^q=-b\ne0$.
+For a vector with components v,w, singularity and orthogonality to
+its image give
+$(x-y)\langle v,v\rangle+xbN(v_2)=0$.
+The quotient $c=xb/(x-y)$ satisfies $c-c^q=b\ne0$.
+Both norms are in the base field, so $v_2=0$ and
+$\langle v,v\rangle=\langle w,w\rangle=0$.
+The first component belongs to the unique fixed singular line.
+The second has q+1 choices, and the nonzero coordinate ratio has
+q²−1 choices. Thus $h=(q+1)(q^2-1)$.
+Solving the two trace equations gives the displayed entries,
+in every characteristic.
+
+`test/unitary-ordinary.test.ts` asserts these exact coefficients in q
+and the formal determinant-twist argument $\eta(x^2y^2)$ through the
+public evaluator. Its expected values use these line counts.
 
 ### Normalization
 
@@ -265,6 +348,8 @@ the determinant character at −1. Each component exposes its smaller
 GU expression and signed dual-coordinate transport. `regularScalar`
 retains the unevaluated finite-field factors. The PSU central condition
 is checked separately at specialization.
+
+### An ordered SU/PSU value
 
 Here is the cubic regular family before choosing q. The primary's
 determinant constraint is x³=1. The selected class has relative
@@ -451,6 +536,9 @@ required phase and rational-label distinction.
 
 ## Ordered constituents of a splitting restriction
 
+This section uses the split SL/PSL convention. The [SU/PSU example](#an-ordered-supsu-value)
+uses the same selection fields with the unitary regular-datum origin.
+
 Select the self-twist action before choosing a field. Expanded dual slots
 run through the factors in input order, then through each factor's
 q-Frobenius orbit. `determinantPermutation` must act as translation
@@ -526,15 +614,16 @@ automatic Jordan-basis construction from matrices are separate tasks.
 
 ## Coverage
 
-| Route                                | Supplied character and class coverage                                                       |
-| ------------------------------------ | ------------------------------------------------------------------------------------------- |
-| GL_n, any finite field               | All full dual-primary irreducible labels and all rational Jordan primaries                  |
-| Full PGL_n                           | Scalar-trivial GL pullbacks on the existing marked projective Jordan families               |
-| SL_n                                 | Individual rows whose supplied GL extension has trivial determinant self-stabilizer         |
-| Rational image PSL_n                 | The preceding individual SL rows with trivial central character                             |
-| GU/SU class fibres                   | The same determinant-label and unipotent-part bijection, with q+1                           |
-| Individual split SL/PSL constituents | Explicit self-twist domain, Whittaker index and origin determinant via `orderedConstituent` |
-| Ordinary unitary values              | All GU rows, full PGU descent and GU-extendible SU/PSU rows                                 |
+| Route                                | Supplied character and class coverage                                                                          |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| GL_n, any finite field               | All full dual-primary irreducible labels and all rational Jordan primaries                                     |
+| Full PGL_n                           | Scalar-trivial GL pullbacks on the existing marked projective Jordan families                                  |
+| SL_n                                 | Individual rows whose supplied GL extension has trivial determinant self-stabilizer                            |
+| Rational image PSL_n                 | The preceding individual SL rows with trivial central character                                                |
+| GU/SU class fibres                   | The same determinant-label and unipotent-part bijection, with q+1                                              |
+| Individual split SL/PSL constituents | Explicit self-twist domain, Whittaker index and origin determinant via `orderedConstituent`                    |
+| Ordinary unitary values              | All GU rows and full PGU descent, plus SU/PSU rows with irreducible GU restriction                             |
+| Individual SU/PSU constituents       | Explicit norm-one self-twist action, regular-datum row index and Hermitian cut origin via `orderedConstituent` |
 
 These are supplied-label evaluation APIs. They do not enumerate
 the ordinary irreducible character labels or projective class orbits.

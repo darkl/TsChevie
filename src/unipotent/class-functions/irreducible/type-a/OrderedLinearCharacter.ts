@@ -1,6 +1,5 @@
 import { enumerationBudget } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import { CyclotomicNumber } from '../../../../algebra/CyclotomicNumber.js';
-import { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
 import type { LinearCharacterCondition } from './LinearCharacterTypes.js';
@@ -11,10 +10,11 @@ import type {
   OrderedLinearTerm,
   SpecializedOrderedLinearCharacter,
 } from './OrderedLinearTypes.js';
-import { linearCharacterResidues } from './LinearCharacterDomain.js';
 import {
   orderedLinearDomain,
-  validateLinearPermutation,
+  orderedTraceConditions,
+  orderedTraceDegree,
+  orderedTraceSpecialization,
   compressedLinearResidues,
 } from './LinearTraceDomain.js';
 import { linearGaussProduct } from './LinearTraceGauss.js';
@@ -60,26 +60,10 @@ export class OrderedSpecialLinearCharacterExpression {
     this.parameter = source.parameter;
     this.character = source.character;
     this.characterCoordinates = source.characterCoordinates;
-    this.characterConditions = Object.freeze([
-      ...source.characterConditions.filter((c) => c.kind !== 'determinant-stabilizer-trivial'),
-      Object.freeze({
-        kind: 'determinant-self-twist' as const,
-        order: selection.order,
-        permutation: this.selection.determinantPermutation,
-      }),
-    ]);
+    this.characterConditions = orderedTraceConditions(source.characterConditions, this.selection);
     this.conditions = source.conditions;
     this.determinantTwist = source.determinantTwist;
-    let degree: RationalLaurentPolynomial;
-    if (source.degree instanceof RationalLaurentPolynomial) {
-      degree = source.degree;
-    } else {
-      degree = new RationalLaurentPolynomial(source.degree);
-    }
-    this.degree = new RationalLaurentPolynomial(
-      degree.numerator,
-      degree.denominator * BigInt(selection.order),
-    );
+    this.degree = orderedTraceDegree(source.degree, selection.order);
     this.whittakerIntervals = linearWhittakerIntervals(source.character);
     this.components = linearTraceComponents(source, this.selection, maximumTerms);
     this.terms = Object.freeze(
@@ -101,25 +85,8 @@ export class OrderedSpecialLinearCharacterExpression {
    * The additive character is the absolute trace, optionally scaled by the selected square class.
    * @throws RangeError for mismatched domains or an excessive exact Gauss-sum specialization. */
   specialize(options: DeligneLusztigExpressionSpecialization): SpecializedOrderedLinearCharacter {
-    const label = this.parameter.specialize(options),
-      fieldSize = label.fieldSize;
-    if (fieldSize % 2n === 0n && this.selection.additiveCharacterSquareClass === -1) {
-      throw new RangeError('Every additive scale in characteristic two is a square');
-    }
-    const { residues, stabilizer } = linearCharacterResidues(
-      this.character,
-      this.characterCoordinates,
-      this.characterConditions,
-      fieldSize,
-      options.character,
-    );
-    validateLinearPermutation(
-      this.character,
-      this.selection,
-      fieldSize,
-      residues,
-      stabilizer.rationalOrder,
-    );
+    const { label, residues } = orderedTraceSpecialization(this, this.selection, options);
+    const fieldSize = label.fieldSize;
     let value = CyclotomicNumber.of(0);
     const terms: SpecializedOrderedLinearCharacter['terms'][number][] = [];
     for (const component of this.components) {

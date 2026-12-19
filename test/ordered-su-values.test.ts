@@ -376,3 +376,53 @@ it('transports additive scales over a square field and preserves determinant twi
     }
   }
 });
+
+it('retains both PSU4(3) mixed cut marks when a scalar exchanges the primary eigenspaces', () => {
+  const G = a.rootdatum('su', 4);
+  for (const labelPower of [0, 1]) {
+    const source = a.specialUnitaryCharacterExpression(
+      G,
+      {
+        factors: ['trivial', 'quadratic'].map((character) => ({
+          degree: 1,
+          partition: [2],
+          character,
+        })),
+        descent: 'psu',
+      },
+      a.determinantOneJordanClass(
+        G,
+        {
+          kind: 'special-unitary',
+          primary: [
+            { degree: 1, partition: [2], element: one },
+            { degree: 1, partition: [2], element: minusOne },
+          ],
+        },
+        labelPower,
+      ),
+    );
+    expect(source.restrictionIndex(3, [0, 2])).toBe(2);
+    for (const index of [0, 1]) {
+      const formula = source.orderedConstituent({ ...pair, index });
+      // The two degree-two dual blocks are exchanged by the quadratic twist.
+      // The independent ordinary sum is 3. With the standard cut mark
+      // the ordered values are (3,0), and the other rational class swaps them.
+      for (const shift of [0, 1, 2, 3]) {
+        const options = {
+          fieldSize: 3,
+          character: [0, 2],
+          eigenvalues: {
+            x: new a.Rational(shift, 4),
+            y: new a.Rational(shift + 2, 4),
+          },
+        };
+        expect(source.lift.specialize(options).value.equals(3)).toBe(true);
+        const value = formula.specialize(options);
+        expect(value.value.equals(index === labelPower ? 3 : 0)).toBe(true);
+        expect(value.label.power).toBe(labelPower);
+        expect(value.projectiveLabel.power).toBe(labelPower);
+      }
+    }
+  }
+});

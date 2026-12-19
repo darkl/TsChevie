@@ -321,3 +321,51 @@ it('has the exact GU1 norm-one character and central lattice', () => {
       .value.equals(a.CyclotomicNumber.rootOfUnity(4)),
   ).toBe(true);
 });
+
+it('matches the GU4 isotropic-line constituents on two perpendicular Hermitian planes', () => {
+  // The rank-three action on singular lines is 1 + rho + sigma.
+  // Its adjacency valency is q^2(q+1), with eigenvalues q^2-1 and -q-1.
+  // Counts of fixed and moved-orthogonal lines give these polynomials
+  // without a Green function or character-table calculation.
+  const G = a.rootdatum('u', 4);
+  const rows = [
+    {
+      partition: [2, 2],
+      degree: a.q.pow(2).mul(a.q.pow(2).add(1)),
+      mixed: 1,
+      semisimple: a.q.pow(2).add(1),
+    },
+    {
+      partition: [2, 1, 1],
+      degree: a.q.pow(3).mul(a.q.pow(2).sub(a.q).add(1)),
+      mixed: a.q,
+      semisimple: a.q.mul(2).sub(a.q.pow(2)),
+    },
+  ];
+  for (const row of rows) {
+    for (const mixed of [true, false]) {
+      const f = a.unitaryCharacterExpression(
+        G,
+        {
+          factors: [{ degree: 1, partition: row.partition, character: 'eta' }],
+        },
+        [
+          { degree: 1, partition: mixed ? [2] : [1, 1], element: x },
+          { degree: 1, partition: [1, 1], element: y },
+        ],
+      );
+      expect(f.degree.equals(row.degree)).toBe(true);
+      expect(f.terms).toHaveLength(1);
+      expect(f.terms[0].coefficient.equals(mixed ? row.mixed : row.semisimple)).toBe(true);
+      expect(f.terms[0].theta.argument).toEqual([
+        {
+          kind: 'product',
+          factors: [
+            { kind: 'power', value: x.expression, exponent: 2 },
+            { kind: 'power', value: y.expression, exponent: 2 },
+          ],
+        },
+      ]);
+    }
+  }
+});

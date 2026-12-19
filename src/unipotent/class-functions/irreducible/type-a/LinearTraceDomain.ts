@@ -1,8 +1,18 @@
+import { RationalLaurentPolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
+import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
+import type { DeligneLusztigExpressionSpecialization } from '../../symbolic/ExpressionTypes.js';
+import type {
+  DeterminantJordanClass,
+  SpecializedDeterminantJordanClass,
+} from '../../catalogs/DeterminantClassLabels.js';
+import { linearCharacterResidues } from './LinearCharacterDomain.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import { moduloOne } from '../../../../rootdata/semisimple/geometric/TorsionCoordinates.js';
 import type {
   GeneralLinearJordanCharacter,
   LinearCharacterFactor,
+  LinearCharacterCoordinate,
+  LinearCharacterCondition,
 } from './LinearCharacterTypes.js';
 import type { OrderedLinearConstituent, CompressedLinearCoordinate } from './OrderedLinearTypes.js';
 
@@ -211,4 +221,80 @@ export function compressedLinearResidues(
       )
       .toBigInt();
   });
+}
+
+/** Character and class domains needed before either ordered SL or SU Fourier sum. */
+interface OrderedTraceData {
+  readonly parameter: DeterminantJordanClass;
+  readonly character: GeneralLinearJordanCharacter;
+  readonly characterCoordinates: readonly LinearCharacterCoordinate[];
+  readonly characterConditions: readonly LinearCharacterCondition[];
+}
+
+/** Validated original class labels and the exact dual residues in their original moduli. */
+interface OrderedTraceSpecialization {
+  readonly label: SpecializedDeterminantJordanClass;
+  readonly residues: readonly bigint[];
+}
+
+/** Divide the covering degree by the certified restriction index without losing rational coefficients. */
+export function orderedTraceDegree(
+  degree: ValuePolynomial,
+  order: number,
+): RationalLaurentPolynomial {
+  let rational: RationalLaurentPolynomial;
+  if (degree instanceof RationalLaurentPolynomial) {
+    rational = degree;
+  } else {
+    rational = new RationalLaurentPolynomial(degree);
+  }
+  return new RationalLaurentPolynomial(rational.numerator, rational.denominator * BigInt(order));
+}
+
+/** Replace the irreducible-restriction guard by the full certified stabilizer, retaining central descent. */
+export function orderedTraceConditions(
+  conditions: readonly LinearCharacterCondition[],
+  selection: OrderedLinearConstituent,
+): readonly LinearCharacterCondition[] {
+  return Object.freeze([
+    ...conditions.filter((c) => c.kind !== 'determinant-stabilizer-trivial'),
+    Object.freeze({
+      kind: 'determinant-self-twist' as const,
+      order: selection.order,
+      permutation: selection.determinantPermutation,
+    }),
+  ]);
+}
+
+/** Validate both original domains before any zero Fourier weight can suppress evaluation.
+ * The same determinant-fibre and central-descent checks apply to GL/SL and GU/SU.
+ * The step selects ordinary or inverse-q Frobenius, with the respective cyclic moduli. */
+export function orderedTraceSpecialization(
+  data: OrderedTraceData,
+  selection: OrderedLinearConstituent,
+  options: DeligneLusztigExpressionSpecialization,
+  step: 1 | -1 = 1,
+): OrderedTraceSpecialization {
+  const label = data.parameter.specialize(options);
+  const fieldSize = label.fieldSize;
+  if (fieldSize % 2n === 0n && selection.additiveCharacterSquareClass === -1) {
+    throw new RangeError('Every additive scale in characteristic two is a square');
+  }
+  const { residues, stabilizer } = linearCharacterResidues(
+    data.character,
+    data.characterCoordinates,
+    data.characterConditions,
+    fieldSize,
+    options.character,
+    step,
+  );
+  validateLinearPermutation(
+    data.character,
+    selection,
+    fieldSize,
+    residues,
+    stabilizer.rationalOrder,
+    step,
+  );
+  return { label, residues };
 }

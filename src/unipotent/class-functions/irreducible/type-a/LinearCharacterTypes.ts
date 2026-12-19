@@ -9,8 +9,11 @@ import type { EigenvalueExpression } from '../../symbolic/ExpressionTypes.js';
 
 /** One full Frobenius orbit of a dual character, with its partition. GU uses inverse Frobenius. */
 export interface LinearCharacterFactor {
+  /** Length of one dual q-orbit for GL or inverse-q orbit for GU. */
   readonly degree: number;
+  /** Unipotent partition on this dual centralizer factor, with its weighted size contributing to n. */
   readonly partition: readonly number[];
+  /** Name of the formal cyclic character, whose exponent is supplied at specialization. */
   readonly character: string;
 }
 
@@ -19,7 +22,9 @@ export interface GeneralLinearJordanCharacter {
   readonly factors: readonly LinearCharacterFactor[];
 }
 
-/** One independently marked primary in a supplied rational GL or GU Jordan class. */
+/** One independently marked primary in a supplied rational GL or GU Jordan class.
+ * Its partition describes the actual unipotent Jordan blocks on this eigenspace.
+ * This class partition is independent of the dual partition in LinearCharacterFactor. */
 export interface LinearJordanPrimary extends GeneralLinearPrimaryType {
   readonly element: SymbolicElement;
 }
