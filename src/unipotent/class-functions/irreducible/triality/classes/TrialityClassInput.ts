@@ -1,62 +1,32 @@
 import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
 import { unipotentClasses } from '../../../../green/ValueTables.js';
 import { immutableElement } from '../../../symbolic/SymbolicElementArithmetic.js';
-import { symbolicConstant, symbolicFrobenius } from '../../../symbolic/SymbolicElements.js';
-import type {
-  SymbolicClassCondition,
-  SymbolicElement,
-} from '../../../symbolic/SymbolicElementTypes.js';
+import { symbolicConstant } from '../../../symbolic/SymbolicElements.js';
+import type { SymbolicElement } from '../../../symbolic/SymbolicElementTypes.js';
 import { TrialityInvolutionClass } from '../involution/TrialityInvolutionClass.js';
-import { TrialityJordanClass } from '../TrialityJordanClass.js';
+import {
+  TrialityJordanClass,
+  trialityCharacteristicCondition,
+  trialityJordanConditions,
+} from '../TrialityJordanClass.js';
 import {
   certifyRationalComponents,
   ownedTrialityTorus,
   trialityDomainInput,
-  trialityWeightValue,
 } from '../TrialityInput.js';
 import type { TrialityClassData, TrialityOrdinaryClass } from './TrialityClassTypes.js';
 
-/** Copy plain native class parameters while retaining their precise caller-visible subtype. */
+/** Snapshot a plain input record while preserving the caller's concrete parameter type.
+ * The two marked class constructors already supply immutable instances. */
 function immutableParameter<Parameter extends TrialityOrdinaryClass>(
   parameter: Parameter,
   coordinates?: readonly SymbolicElement[],
 ): Parameter {
   const copy = { ...parameter };
-  if (parameter instanceof TrialityJordanClass || parameter instanceof TrialityInvolutionClass) {
-    return parameter;
-  }
-  if (copy.kind === 'regular-semisimple' && coordinates !== undefined) {
+  if (coordinates !== undefined) {
     Object.assign(copy, { coordinates });
   }
   return Object.freeze(copy);
-}
-
-/** Native regular-class conditions without a series-specific restriction on characteristic. */
-function regularConditions(
-  input: RootDatumCoset,
-  F: readonly (readonly number[])[],
-  point: readonly SymbolicElement[],
-): readonly SymbolicClassCondition[] {
-  const conditions: SymbolicClassCondition[] = [];
-  for (const [i, row] of F.entries()) {
-    conditions.push(
-      Object.freeze({
-        kind: 'equal',
-        left: symbolicFrobenius(trialityWeightValue(row, point)).expression,
-        right: point[i].expression,
-      }),
-    );
-  }
-  for (const root of input.W.roots.slice(0, input.W.N)) {
-    conditions.push(
-      Object.freeze({
-        kind: 'not-equal',
-        left: trialityWeightValue(root, point).expression,
-        right: symbolicConstant(1).expression,
-      }),
-    );
-  }
-  return Object.freeze(conditions);
 }
 
 /** Normalize the native class input once, retaining rational labels and exact X/F data.
@@ -104,18 +74,12 @@ export function trialityClassInput<Parameter extends TrialityOrdinaryClass>(
       throw new RangeError('Select one exact native rational triality unipotent label');
     }
     const [geometricIndex, componentIndex] = uc.rationalClasses[index];
-    let condition: SymbolicClassCondition;
-    if (parameter.characteristic === 0) {
-      condition = Object.freeze({ kind: 'characteristic-not', prime: 2 });
-    } else {
-      condition = Object.freeze({ kind: 'characteristic-is', prime: parameter.characteristic });
-    }
     return Object.freeze({
       parameter: immutableParameter<Parameter>(parameter),
       coset: input,
       centralizer: input,
       coordinates: Object.freeze(Array.from({ length: input.W.rank }, () => symbolicConstant(1))),
-      conditions: Object.freeze([condition]),
+      conditions: Object.freeze([trialityCharacteristicCondition(parameter.characteristic)]),
       characteristic: parameter.characteristic,
       unipotentClasses: uc,
       unipotentClass: Object.freeze({ label: parameter.label, geometricIndex, componentIndex }),
@@ -139,7 +103,7 @@ export function trialityClassInput<Parameter extends TrialityOrdinaryClass>(
     coset: input,
     centralizer: parameter.torus,
     coordinates,
-    conditions: regularConditions(input, parameter.torus.F, coordinates),
+    conditions: trialityJordanConditions(input, parameter.torus, coordinates, []),
     unipotentClass: Object.freeze({ label: '1', geometricIndex: 0, componentIndex: 0 }),
   });
 }

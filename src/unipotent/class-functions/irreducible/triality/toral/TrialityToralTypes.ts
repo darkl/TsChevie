@@ -1,9 +1,6 @@
 import type { TrialityInvolutionClass } from '../involution/TrialityInvolutionClass.js';
 import type { TrialityJordanClass } from '../TrialityJordanClass.js';
-import type {
-  TrialityUnipotentClassParameter,
-  TrialityRegularSemisimpleClassParameter,
-} from '../classes/TrialityClassTypes.js';
+import type { TrialityOrdinaryClass } from '../classes/TrialityClassTypes.js';
 import type { Matrix } from '../../../../../algebra/Matrix.js';
 import type { LaurentPolynomial } from '../../../../../algebra/LaurentPolynomial.js';
 import type { RootDatumSubcoset } from '../../../../../rootdata/RootDatumSubcoset.js';
@@ -23,15 +20,12 @@ export interface TrialityToralCharacter {
 
 /** Supplied class strata currently accepted by the triality toral family. */
 export type TrialityToralClass =
-  | TrialityJordanClass
-  | TrialityInvolutionClass
-  | TrialityUnipotentClassParameter
+  | TrialityOrdinaryClass
   | {
       readonly kind: 'phi12';
       /** Nonidentity element of order dividing Phi12(q), in F_(q^12), with q still formal. */
       readonly element: SymbolicElement;
-    }
-  | TrialityRegularSemisimpleClassParameter;
+    };
 
 /** The regular-character condition is separate from every class-existence predicate. */
 export interface TrialityToralCharacterCondition {

@@ -10,7 +10,12 @@ import {
 import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
 import type { RootDatumSubcoset } from '../../../../../rootdata/RootDatumSubcoset.js';
 import { connectedOrderPolynomial } from '../../../../../rootdata/semisimple/rational/ReductiveOrder.js';
-import { ownedTrialityTorus, trialityDomainInput, trialityWeylActions } from '../TrialityInput.js';
+import {
+  ownedTrialityTorus,
+  trialityDomainInput,
+  trialityFixedCentralNode,
+  trialityWeylActions,
+} from '../TrialityInput.js';
 import type { TrialityRegularCharacterCondition } from './TrialityRegularTorus.js';
 
 /** Class-independent torus data in the caller's original integral character lattice. */
@@ -28,6 +33,19 @@ export interface TrialityTorusDomain {
   readonly characterRelations: readonly (readonly LaurentPolynomial[])[];
   /** The nonidentity normalizer actions that must not fix an ordinary toral parameter. */
   readonly characterConditions: readonly TrialityRegularCharacterCondition[];
+}
+
+/** Select the central node and first arm in the caller's order for the marked toral pairings. */
+export function trialityToralNodes(
+  input: RootDatumCoset,
+  diagnostic: string,
+): { readonly fixed: number; readonly outer: number } {
+  const fixed = trialityFixedCentralNode(input, diagnostic);
+  const outer = [0, 1, 2, 3].find((i) => i !== fixed);
+  if (outer === undefined) {
+    throw new RangeError('Missing triality arm');
+  }
+  return { fixed, outer };
 }
 
 const domains = new WeakMap<RootDatumSubcoset, TrialityTorusDomain>();

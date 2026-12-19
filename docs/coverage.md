@@ -1203,6 +1203,9 @@ See [oracle details](oracles.md#order-two-orthogonal-twists).
 
 ## Triality
 
+This section covers Green functions and unipotent characters **on unipotent
+classes**. For semisimple and mixed inputs, see the [ordinary character guide](triality-character-values.md#supported-rows-and-supplied-classes).
+
 The triality provider restricts the split D₄ Springer correspondence to the
 stable characters and supports, then supplies preferred Weyl extensions and
 Fourier data to the shared Green kernel. The seven principal rows have literal
@@ -1422,59 +1425,32 @@ This checklist concerns values on arbitrary supplied rational classes,
 including character labels. It is separate from full-table construction,
 class-family enumeration and matching an external table's row numbers.
 
-| Route                                          | Current value formula and implementation                                                                                                                                                                                                                                                                                            | Remaining work and evidence                                                                                                                                  |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| GL/GU, SL/SU and their projective routes       | Supplied dual rows and Jordan classes, including certified ordered split constituents                                                                                                                                                                                                                                               | External row names and matrix-origin conversions need explicit matches. See the Type A guide and trace notes                                                 |
-| Sp/PSp and GSp/PGSp                            | Internal ordered Jordan labels in both characteristics, including nonuniform mixed values                                                                                                                                                                                                                                           | General independent Gelfand–Graev ordering of odd-q cuspidal pairs is still a label-normalization deliverable                                                |
-| Vector SO in both dimensions and Witt forms    | Supplied ordinary labels and rational classes in both characteristics                                                                                                                                                                                                                                                               | External database numbering and native isogeny frames are separate matching work                                                                             |
-| Full GO/PGO, odd q                             | Connected GSO and scalar routes, canonical trivial/Steinberg outer traces, and the [certified Clifford-induced family](orthogonal-similitudes.md#clifford-induced-full-go-and-pgo) on every determinant/multiplier branch                                                                                                           | General graph-invariant GSO extensions still need ordered outer traces. Their restriction sums cannot choose those traces                                    |
-| Full O, characteristic two                     | The documented trivial, Steinberg, line-action and certified Green/nonuniform routes                                                                                                                                                                                                                                                | General outer Green columns and higher cuspidal extension coefficients remain separate formula inputs                                                        |
-| Spin and half-spin, odd q                      | Unipotent tables exist, but the ordinary finite-point isogeny route is characteristic-two-only                                                                                                                                                                                                                                      | Faithful covering-center rows need their own Jordan labels and local traces. SO restrictions to the spinor kernel can split and need ordered Clifford traces |
-| Spin, adjoint and compatible half-spin, even q | Finite-point transport of supplied SO labels and classes                                                                                                                                                                                                                                                                            | Native external character numbering requires matching to the returned pinned root frame                                                                      |
-| Order-two twisted D, characteristic two        | Ordinary values use the direct local-column route, including D₁₆ and above                                                                                                                                                                                                                                                          | The separate ICC guard and the pending native half-spin D₄ full tables do not block that supplied-class ordinary route                                       |
-| Triality ³D₄                                   | [Supplied-row route map](triality-character-values.md#supported-rows-and-supplied-classes): Phi12 and regular toral rows, both center forms of the A1 series, split/unitary A2 and dual involution series; all eight unipotent rows on the involution stratum. Each route lists its accepted native, regular or marked class inputs | Incomplete mixed-class domains, central extensions and unmarked matrix transports remain distinct from order-two twisted D                                   |
+| Route                                          | Current value formula and implementation                                                                                                                                                                                  | Remaining work and evidence                                                                                                                                  |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| GL/GU, SL/SU and their projective routes       | Supplied dual rows and Jordan classes, including certified ordered split constituents                                                                                                                                     | External row names and matrix-origin conversions need explicit matches. See the Type A guide and trace notes                                                 |
+| Sp/PSp and GSp/PGSp                            | Internal ordered Jordan labels in both characteristics, including nonuniform mixed values                                                                                                                                 | General independent Gelfand–Graev ordering of odd-q cuspidal pairs is still a label-normalization deliverable                                                |
+| Vector SO in both dimensions and Witt forms    | Supplied ordinary labels and rational classes in both characteristics                                                                                                                                                     | External database numbering and native isogeny frames are separate matching work                                                                             |
+| Full GO/PGO, odd q                             | Connected GSO and scalar routes, canonical trivial/Steinberg outer traces, and the [certified Clifford-induced family](orthogonal-similitudes.md#clifford-induced-full-go-and-pgo) on every determinant/multiplier branch | General graph-invariant GSO extensions still need ordered outer traces. Their restriction sums cannot choose those traces                                    |
+| Full O, characteristic two                     | The documented trivial, Steinberg, line-action and certified Green/nonuniform routes                                                                                                                                      | General outer Green columns and higher cuspidal extension coefficients remain separate formula inputs                                                        |
+| Spin and half-spin, odd q                      | Unipotent tables exist, but the ordinary finite-point isogeny route is characteristic-two-only                                                                                                                            | Faithful covering-center rows need their own Jordan labels and local traces. SO restrictions to the spinor kernel can split and need ordered Clifford traces |
+| Spin, adjoint and compatible half-spin, even q | Finite-point transport of supplied SO labels and classes                                                                                                                                                                  | Native external character numbering requires matching to the returned pinned root frame                                                                      |
+| Order-two twisted D, characteristic two        | Ordinary values use the direct local-column route, including D₁₆ and above                                                                                                                                                | The separate ICC guard and the pending native half-spin D₄ full tables do not block that supplied-class ordinary route                                       |
+| Triality ³D₄                                   | [Seven toral and seven positive-rank series](triality-character-values.md#supported-rows-and-supplied-classes) on supplied classes. All eight unipotent rows on unipotent classes and the five odd-q involution classes   | Wider mixed-class values for unipotent rows, central extensions and unmarked matrix generators remain open                                                   |
 
-The [native triality A1³ class comparison](triality-character-values.md#native-a1-cubed-class-transport)
-adds the simply connected split/nonsplit-center mixed families to the existing
-ordinary row routes, retaining their original X/Y/F data. Its Green comparison
-does not supply native disconnected-center generalized Springer or ICC tables.
+For **triality**, check the row, the class and any external numbering separately.
 
-The cubic-center triality A1 routes give ordered
-[`[5,0/1]`](triality-character-values.md#the-two-cubic-center-a1-rows) and
-[`[10,0/1]`](triality-character-values.md#the-two-nonsplit-cubic-center-a1-rows)
-rows with a fixed SL2(q) dual factor and character moduli q³−1 and q³+1.
-Exact source coefficients, marked pairings and the distinct full-Frobenius
-normalizations are checked in all three generic regimes on the shared
-native and supplied-class domain.
-
-The cyclic toral routes
-[`[8,0]`](triality-character-values.md#the-cyclic-cubic-toral-family) and
-[`[11,0]`](triality-character-values.md#the-nonsplit-cubic-toral-family)
-give primitive characters modulo (q³−1)(q+1) and (q³+1)(q−1), with the four
-rational normalizer actions and exact source coefficients. Their named facades
-reuse the general toral engine on native, regular and certified marked inputs.
-The `[11,0]` row domain is empty at q=2; that exclusion is separate from a
-supported zero value or cancellation among matching theta terms.
-
-The [split toral `[6,0]`](triality-character-values.md#the-split-toral-family)
-and [nonsplit toral `[15,0]`](triality-character-values.md#the-nonsplit-toral-family)
-routes retain two ordered source residues modulo (q³−1,q−1) and (q³+1,q+1)
-respectively. Their twelve rational-normalizer actions give joint stabilizer
-exclusions. The second theta argument keeps the corresponding norm transport.
-Exact source fixtures cover all three regimes on the same supplied-class
-domain. Both families have empty row domains at q=2, independently of class validity.
-
-The [Phi3-squared `[12,0]` route](triality-character-values.md#the-phi3-squared-toral-family)
-retains two ordered residues modulo q²+q+1 and all 24 rational-normalizer
-actions. Its corrected source phases, native unipotent coefficients and
-nonzero split-A2 mixed values are checked in all three reference regimes.
-Other certified mixed strata have proved torus misses; unsupported labels
-and centralizers retain their guards.
-The [Phi6-squared `[13,0]` route](triality-character-values.md#the-phi6-squared-toral-family)
-uses the same certified construction with two periods q²−q+1. Exact corrected
-regular phases, native unipotent columns and unitary-A2 mixed coefficients
-are checked across the three source regimes. Its q=2 row domain is empty;
-class existence, a torus miss and character cancellation remain separate.
+- [Row parameters](triality-character-values.md#supported-rows-and-supplied-classes)
+  include the residue periods and rational normalizer exclusions. For example,
+  `[11,0]` has no admissible parameter at q=2. A valid row can still have
+  value zero through a torus miss or cancellation.
+- [Supplied classes](triality-character-values.md#marked-semisimple-and-mixed-classes)
+  retain the original lattices and Frobenius. The [cyclic A1³ comparison](triality-character-values.md#native-a1-cubed-class-transport)
+  supplies ordinary Green inputs for both center forms. Native generalized
+  Springer and ICC tables for that comparison are a separate question.
+- [External labels](triality-character-values.md#checked-marks-and-external-labels)
+  require a fixed class representative and, for toral rows, a paired dual
+  generator. The [ordered comparisons below](#external-labels-and-ordered-correspondence)
+  identify which finite-table positions have independent anchors.
 
 The ordinary half-spin statement has an explicit regression in
 `test/orthogonal-variant-values.test.ts` using the kernel-preserving

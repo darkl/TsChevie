@@ -25,12 +25,11 @@ import type {
 import {
   certifyRationalComponents,
   trialityDomainInput,
-  trialityFixedCentralNode,
   trialityNegativeTwist,
   trialityWeightValue,
 } from '../TrialityInput.js';
 import { TrialityRegularTorusCharacterExpression } from './TrialityRegularTorus.js';
-import { trialityTorusDomain } from './TrialityTorusDomain.js';
+import { trialityToralNodes, trialityTorusDomain } from './TrialityTorusDomain.js';
 import type { SpecializedTrialityToralCharacter } from './TrialityToralTypes.js';
 
 /** Formal character of the cyclic cubic torus in ordinary family [8,0] or [11,0]. */
@@ -78,14 +77,10 @@ function cubicToralDomain(input: RootDatumCoset, family: 8 | 11): CubicToralDoma
     return prior;
   }
   certifyRationalComponents(input);
-  const fixed = trialityFixedCentralNode(
+  const { fixed, outer } = trialityToralNodes(
     input,
     'The cubic toral family needs the fixed triality node',
   );
-  const outer = [0, 1, 2, 3].find((i) => i !== fixed);
-  if (outer === undefined) {
-    throw new RangeError('Missing triality arm');
-  }
   const W = input.W;
   // beta = alpha_0+alpha_1+2 alpha_2+alpha_3 in the standard CHEVIE frame.
   const beta = W.simpleroots[fixed].map((_, j) =>

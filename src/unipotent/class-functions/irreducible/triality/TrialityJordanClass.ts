@@ -29,20 +29,27 @@ export interface TrialityJordanClassParameter {
   readonly label: string;
 }
 
-/** Retain exact qF-fixity, the full vanishing-root pattern and a characteristic branch. */
+/** Native triality labels select odd characteristic by 0 or a single prime by its value. */
+export function trialityCharacteristicCondition(characteristic: number): SymbolicClassCondition {
+  if (characteristic === 0) {
+    return Object.freeze({ kind: 'characteristic-not', prime: 2 });
+  }
+  return Object.freeze({ kind: 'characteristic-is', prime: characteristic });
+}
+
+/** Conditions in the original X frame, with qF-fixity before the positive-root tests.
+ * A regular point has no vanishing roots and does not select a characteristic branch. */
 export function trialityJordanConditions(
   input: RootDatumCoset,
   torus: RootDatumSubcoset,
   point: readonly SymbolicElement[],
   rootInclusion: readonly number[],
-  characteristic: number,
+  characteristic?: number,
 ): readonly SymbolicClassCondition[] {
   const one = symbolicConstant(1).expression;
   const conditions: SymbolicClassCondition[] = [];
-  if (characteristic === 0) {
-    conditions.push({ kind: 'characteristic-not', prime: 2 });
-  } else {
-    conditions.push({ kind: 'characteristic-is', prime: characteristic });
+  if (characteristic !== undefined) {
+    conditions.push(trialityCharacteristicCondition(characteristic));
   }
   for (const [i, row] of torus.F.entries()) {
     conditions.push({

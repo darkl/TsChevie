@@ -55,7 +55,8 @@ function toralTerms(
   );
 }
 
-/** Reuse the complete native triality Green column, retaining both rational conventions' labels. */
+/** Preserve the Phi12 cyclic chart and its certified misses on marked classes.
+ * Native and regular parameters share the ordinary class adapter and Green transports. */
 export function trialityToralClassData(
   input: RootDatumCoset,
   domain: TrialityToralDomain,
@@ -72,15 +73,6 @@ export function trialityToralClassData(
       elements: parameter.coordinates,
       conditions: parameter.conditions,
       terms: Object.freeze([]),
-    });
-  }
-  if (parameter.kind === 'unipotent') {
-    const data = trialityClassInput(input, parameter);
-    return Object.freeze({
-      parameter: data.parameter,
-      elements: data.coordinates,
-      conditions: data.conditions,
-      terms: toralTerms(domain, data),
     });
   }
   if (parameter.kind === 'phi12') {
@@ -113,7 +105,7 @@ export function trialityToralClassData(
       ),
     });
   }
-  if (parameter.kind !== 'regular-semisimple') {
+  if (parameter.kind !== 'regular-semisimple' && parameter.kind !== 'unipotent') {
     throw new RangeError(
       'Select a native unipotent class or a supplied regular semisimple torus point',
     );

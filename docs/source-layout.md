@@ -396,33 +396,27 @@ subdirectory contains the GO Clifford-induced and canonical outer routes. Its
 specialization. Source evaluators validate the rational class before the
 quotient helper applies the additional central-character condition.
 
-`irreducible/triality/TrialityInput.ts` shares the original-frame Weyl actions,
-owned-torus and character-name checks, fixed central node and symbolic weight
-evaluation. The `toral` group gathers the toral facades, cyclic certificates and
-class/term adapters. Its `TrialityTorusDomain.ts` caches the order polynomial,
-degree signs, original-X relation matrix and complete rational normalizer of
-each owned source torus. The general toral engine, Phi12 and signed cubic
-domains share that data; the cubic-center A1 return tori also reuse its signed
-degrees. Family-specific primitive weights, root certificates, character
-exclusions and Fourier transforms remain in their respective domains.
-`toral/TrialityToralDomain.ts` owns the Phi12 cyclic certificate, while
-`toral/TrialityCubicToral.ts` certifies the `[8,0]` and `[11,0]` pairings.
-`toral/TrialitySignedToral.ts` certifies the two source coordinates for
-`[6,0]` and `[15,0]` with their respective signed Frobenius returns and
-converts the full normalizer to the joint parameter action.
-`toral/TrialityPhiSquaredToral.ts` shares the index-four lattice certificate,
-order-24 rational normalizer and two-parameter formula construction for
-`[12,0]` and `[13,0]`. Their named Phi3/Phi6 facades retain the original
-public imports and distinct ordered cyclic periods.
-Their stable public facades share term compression through
-`toral/TrialityRegularTorus.ts`, which retains the full stabilizer check.
-`classes` shares native unipotent-label lookup, regular-point conditions and
-connected torus/Green transports. Phi12 and the dual involution series reuse
-that adapter; the existing Jordan-transport module remains a stable facade.
-`classes/TrialityCentralizerIsogeny.ts` certifies the native cyclic A1³
-comparison on full paired lattices and Frobenius. It supplies only ordinary
-Green and rational-label inputs; the original centralizer remains on the class.
-Class availability and ordinary-row field conditions stay separate.
+`irreducible/triality/TrialityInput.ts` checks torus ownership and character
+names and evaluates weights in the original frame. `toral/TrialityTorusDomain.ts`
+locates the fixed node and a first arm, then caches each torus's order
+polynomial, signed degree, X relations and full rational normalizer.
+
+- `TrialityToralDomain.ts` and `TrialityCubicToral.ts` certify the Phi12 and
+  cyclic cubic pairings respectively.
+- `TrialitySignedToral.ts` checks the unimodular basis and twelve actions
+  for `[6,0]` and `[15,0]`. `TrialityPhiSquaredToral.ts` checks the index-four
+  sublattice and 24 actions for `[12,0]` and `[13,0]`.
+- `TrialityToralPair.ts` translates the actions on the two Frobenius chains
+  into polynomial actions on the ordered pair of residues. It lifts those
+  residues back to X for the full stabilizer check in `TrialityRegularTorus.ts`.
+
+`classes/TrialityClassInput.ts` resolves native rational labels and reuses
+the field and root conditions in `TrialityJordanClass.ts`. A regular point
+has an empty vanishing root set. Marked classes retain their embedded
+centralizers and Green transports. `classes/TrialityCentralizerIsogeny.ts`
+certifies the native cyclic A1³ comparison on paired lattices with
+Frobenius. Class availability and character conditions stay separate.
+
 `involution` groups the coupled class, Green and Fourier operations. The
 sibling `a1`, `a2` and `s2` folders own their ordinary-row facades, lattice
 domains and public types: split/nonsplit/cubic-center A1, split/unitary A2 and the
