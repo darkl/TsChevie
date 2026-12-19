@@ -12,6 +12,36 @@ on this shared class domain with the full character-lattice presentation.
 The [positive-rank series](#a-positive-rank-ordinary-series) adds the two
 ordered rows with dual derived centralizer SL2(q³).
 
+## Supported rows and supplied classes
+
+Choose the row route and the class input separately. All routes retain the
+original root datum and Frobenius. Class availability and character-parameter
+conditions are checked independently, including when the result is zero.
+
+| Ordinary row route                                                     | Accepted supplied classes                                                                                                       | Character domain                                                        |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Phi12 `[14,0]`, `trialityToralCharacterExpression`                     | Native unipotent labels, Phi12 points, certified regular semisimple points, marked type-A Jordan classes and involution classes | Nonzero exponent modulo Phi12(q), identified under ±1 and ±q³           |
+| Regular toral rows, `trialityRegularTorusCharacterExpression`          | Marked type-A Jordan classes and involution classes                                                                             | Full original-X torus character with trivial rational Weyl stabilizer   |
+| Eight unipotent rows, `trialityInvolutionUnipotentValue`               | The five odd-q involution/mixed classes `[2,0..4]`                                                                              | Native unipotent row name or global index                               |
+| Split-center `[3,0]` and `[3,1]`, `trialitySplitA1CharacterExpression` | Marked type-A Jordan classes and involution classes                                                                             | One exponent k modulo q−1, with 2k nonzero; k and −k label the same row |
+
+Marked type-A classes use the proper, nonempty connected-center domain
+certified by `trialityJordanClass`. Green-based routes additionally require
+the existing symbolic ordinary-row lookup on that centralizer.
+
+`[2,j]` on a `TrialityInvolutionClass` is a **class** label. The dual
+involution **character series** also written `[2,*]` is a different axis and
+remains open. Likewise, the eight unipotent rows above are evaluated on that
+class stratum; this route does not evaluate them on every class.
+
+The [source and label notes](#exact-sources-and-ordered-labels),
+[involution representative anchor](#ordered-signs-and-the-primary-representative-anchor),
+and [split-center marking](#independent-class-and-coefficient-checks) specify
+the conventions checked independently. They distinguish those pinned
+published labels from an automatic match to arbitrary external matrices or
+table row numbers. The [remaining scope](#remaining-triality-scope) lists the
+other ordinary routes and label correspondences separately.
+
 ## From a supplied class to an ordinary formula
 
 Choose a formal cyclic coordinate and a formal character name. No field,

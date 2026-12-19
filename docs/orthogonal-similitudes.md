@@ -4,7 +4,30 @@ For odd q, [full connected GSO](#full-connected-gso-at-odd-q) accepts
 either multiplier class. The [outer GO calculation](#nonsquare-outer-go)
 covers the two trivial and Steinberg extensions and multiplier twists on
 the nonsquare coset. For the scalar product construction use the
-following interface.
+[scalar transport interface](#scalar-transport).
+
+## Route map
+
+These operations evaluate supplied irreducible labels and rational representatives
+in both Witt forms. Choose the finite group first: full adjoint fixed points and
+the rational image of SO/O use different input data and scalar conditions.
+
+| Finite group or route                                                    | Supplied-label coverage                                                                         | Input and restriction                                                         |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Full rational adjoint PSO at odd q, both Witt forms                      | All GSO source rows and both multiplier classes                                                 | Adjoint datum, rational GSO lift, alpha divisible by q−1                      |
+| Rational image of SO at odd q                                            | All SO source rows and rational SO lifts                                                        | Vector datum, central character trivial at −I                                 |
+| Rational image of O at odd q                                             | Both determinant components within the O source scope                                           | Vector datum, ordered extension or induction, central character trivial at −I |
+| Full rational PGO on its nonsquare outer component                       | Trivial and Steinberg extensions with multiplier twists                                         | Adjoint datum, 2b divisible by q−1                                            |
+| [Clifford-induced full GO/PGO](#clifford-induced-full-go-and-pgo), odd q | Certified GSO rows with graph-noninvariant SO restriction, on all component/multiplier branches | Marked GSO row and rational lift; scalar-triviality also required for PGO     |
+| Characteristic-two isogeny variants                                      | Existing SO transport and scalar routes                                                         | Same Frobenius, with existing O outer-trace guards                            |
+
+The labels retain the SO/GSO source row, graph orbit or ordered extension,
+and the rational class orientation. Independent tensor and Hermitian checks
+below pin the stated matrix conventions; general external GO/PGO row-number
+matching remains open. An induced zero on an outer component still validates
+the class and central character.
+General graph-invariant outer extensions retain the
+[stated trace boundary](#other-projective-variants-and-the-remaining-boundary).
 
 ## Scalar transport
 
@@ -27,8 +50,8 @@ This API evaluates supplied representatives.
 
 In even characteristic the [SO evaluator](orthogonal-character-values.md#coverage-of-supplied-labels-and-classes)
 handles every supplied connected class and row. The [outer O guards](outer-orthogonal-traces.md#domain-and-ordering)
-still apply. At odd q all supplied SO/O rows and normalized rational
-classes are available on the square subgroup. The degree refers to an
+still apply. At odd q the square-subgroup calculation delegates to the
+supported SO/O source rows and normalized rational classes. The degree refers to an
 irreducible of that subgroup. It does not specify an irreducible of the
 full group on nonsquare multipliers.
 
@@ -880,13 +903,7 @@ Their multiplier twist descends exactly when $2b=0\pmod{q-1}$.
 This is a direct central quotient of the proved
 [nonsquare outer GO formula](#nonsquare-outer-go).
 
-| Finite group or route                              | Supplied-label coverage at odd q                        | Input and restriction                                                         |
-| -------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Full rational adjoint PSO, both Witt forms         | All GSO source rows and both multiplier classes         | Adjoint datum, rational GSO lift, alpha divisible by q−1                      |
-| Rational image of SO                               | All SO source rows and rational SO lifts                | Vector datum, central character trivial at −I                                 |
-| Rational image of O                                | Both determinant components within the O source scope   | Vector datum, ordered extension or induction, central character trivial at −I |
-| Full rational PGO on its nonsquare outer component | Trivial and Steinberg extensions with multiplier twists | Adjoint datum, 2b divisible by q−1                                            |
-| Characteristic-two isogeny variants                | Existing SO transport and scalar routes                 | Same Frobenius, with existing O outer-trace guards                            |
+See the [route map](#route-map) for the supplied-label coverage of these quotients.
 
 The connected adjoint quotient introduces no new local character
 trace. General full PGO still needs the ordered outer GO

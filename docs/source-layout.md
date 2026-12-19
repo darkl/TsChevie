@@ -388,6 +388,22 @@ providers expose these pure capabilities through
 through independent embeddings and the shared product-column ordering,
 retaining the simultaneous action across factors.
 
+The ordinary similitude implementation in `irreducible/gso` keeps connected
+GSO character data, rational classes and local phases together. Its `full/`
+subdirectory contains the GO Clifford-induced and canonical outer routes. Its
+`projective/` subdirectory contains the adjoint/vector quotient domains and expressions;
+`ProjectiveOrthogonalDescent.ts` shares their scalar conditions and quotient
+specialization. Source evaluators validate the rational class before the
+quotient helper applies the additional central-character condition.
+
+`irreducible/triality/TrialityInput.ts` shares the original-frame Weyl actions,
+owned-torus and character-name checks, fixed central node and symbolic weight
+evaluation. `TrialityToralDomain.ts` owns the Phi12 cyclic certificate. Marked
+Jordan classes and connected Green transports remain separate; `involution`
+groups the coupled class, Green and Fourier operations, and `series` groups
+the positive-rank ordinary formula with its lattice domain and public types.
+The controller boundaries retain each route's class and character guards.
+
 The orthogonal capability requires a certified semisimple SO ambient vector
 lattice. This supplies rational isometries on the eigenspaces. General
 similitude and central-quotient component actions need their own certificate,
