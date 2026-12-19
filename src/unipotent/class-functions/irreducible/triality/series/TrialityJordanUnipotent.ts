@@ -1,3 +1,4 @@
+import { characteristicPolynomial } from '../../../../../algebra/CharacteristicPolynomial.js';
 import { LaurentPolynomial, q } from '../../../../../algebra/LaurentPolynomial.js';
 import type { Rational } from '../../../../../algebra/Rational.js';
 import { RationalLaurentPolynomial } from '../../../../../algebra/RationalLaurentPolynomial.js';
@@ -88,7 +89,44 @@ const publishedNames: readonly string[] = [
   'phi1,6',
 ];
 
-type PublishedClass = TrialityInvolutionClass['publishedClass'] | readonly [3 | 7, 0 | 1];
+type PublishedClass =
+  | TrialityInvolutionClass['publishedClass']
+  | readonly [3 | 7, 0 | 1]
+  | readonly [4 | 9, 0 | 1 | 2];
+
+/** The normalized action is identity or reversal on the simple roots. Certify the
+ * remaining two directions as Phi3 or Phi6 even if the containing torus changes. */
+function a2Column(parameter: TrialityJordanClass): readonly [4 | 9, 0 | 1 | 2] {
+  const C = parameter.centralizer;
+  const action = characteristicPolynomial(C.F);
+  let family: 4 | 9;
+  if (
+    C.phi[0] === 0 &&
+    C.phi[1] === 1 &&
+    action.equals(q.sub(1).pow(2).mul(q.pow(2).add(q).add(1)))
+  ) {
+    family = 4;
+  } else if (
+    C.phi[0] === 1 &&
+    C.phi[1] === 0 &&
+    action.equals(q.pow(2).sub(1).mul(q.pow(2).sub(q).add(1)))
+  ) {
+    family = 9;
+  } else {
+    throw new RangeError('The A2 diagram and center require a certified split or unitary action');
+  }
+  const label = parameter.unipotentClass.label;
+  if (label === '111') {
+    return Object.freeze([family, 0] as const);
+  }
+  if (label === '21') {
+    return Object.freeze([family, 1] as const);
+  }
+  if (label === '3') {
+    return Object.freeze([family, 2] as const);
+  }
+  throw new RangeError('Select an A2 unipotent label 111, 21 or 3');
+}
 
 /** Identify the rational center from the normalized action on the original lattice. */
 function publishedColumn(parameter: TrialitySuppliedJordanClass): PublishedClass {
@@ -96,8 +134,18 @@ function publishedColumn(parameter: TrialitySuppliedJordanClass): PublishedClass
     return parameter.publishedClass;
   }
   const C = parameter.centralizer;
+  if (
+    C.W.semisimpleRank === 2 &&
+    C.W.components.length === 1 &&
+    C.W.components[0].type === 'A' &&
+    C.W.rootLattice.quotient.torsion.length === 0
+  ) {
+    return a2Column(parameter);
+  }
   if (!hasCyclicTrialityA1(C)) {
-    throw new RangeError('Select a cyclic A1^3 Jordan class or a marked triality involution');
+    throw new RangeError(
+      'Select a cyclic A1^3 or A2 Jordan class, or a marked triality involution',
+    );
   }
   // The three simple roots contribute trace zero. Only the one-dimensional center remains.
   const trace = C.F.reduce((sum, row, i) => sum + BigInt(row[i]), 0n);
@@ -119,7 +167,7 @@ function publishedColumn(parameter: TrialitySuppliedJordanClass): PublishedClass
   throw new RangeError('Select the identity or regular cyclic A1^3 unipotent label');
 }
 
-/** The two supported rational class families use the same full eight-column Fourier transform. */
+/** The supported Jordan classes use the same full eight-column Fourier transform. */
 abstract class TrialityUnipotentRow<Parameter extends TrialitySuppliedJordanClass> {
   readonly coset: RootDatumCoset;
   readonly character: UnipotentCharacter;
@@ -170,7 +218,8 @@ abstract class TrialityUnipotentRow<Parameter extends TrialitySuppliedJordanClas
     );
     let cuspidal = LaurentPolynomial.of(0);
     // The full norm is exhausted on [2,3/4] at odd q or on u6/u7 at even q.
-    // Thus the eighth almost character vanishes on every cyclic A1^3 class.
+    // Those semisimple centralizers have rank-four root systems. The certified
+    // cyclic A1^3 and A2 strata have smaller semisimple rank and are disjoint.
     if (
       parameter instanceof TrialityInvolutionClass &&
       parameter.normalizedSquareProduct !== undefined
@@ -203,7 +252,7 @@ abstract class TrialityUnipotentRow<Parameter extends TrialitySuppliedJordanClas
   }
 }
 
-/** An ambient triality unipotent irreducible on a marked [2,*], [3,*] or [7,*] Jordan class. */
+/** An ambient triality unipotent irreducible on a marked [2,*], [3,*], [4,*], [7,*] or [9,*] class. */
 export class TrialityJordanUnipotentValue<
   Parameter extends TrialitySuppliedJordanClass = TrialitySuppliedJordanClass,
 > extends TrialityUnipotentRow<Parameter> {
@@ -222,7 +271,7 @@ export class TrialityJordanUnipotentValue<
   }
 }
 
-/** Evaluate any of the eight unipotent rows on a marked triality involution or cyclic A1^3 class.
+/** Evaluate any of the eight unipotent rows on a marked triality involution, cyclic A1^3 or A2 class.
  * @throws RangeError for an unknown row, incompatible owner or unsupported class. */
 export function trialityJordanUnipotentValue<Parameter extends TrialitySuppliedJordanClass>(
   input: RootDatumCoset,

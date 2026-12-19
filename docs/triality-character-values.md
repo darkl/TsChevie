@@ -18,9 +18,10 @@ class, and the involution class `[2,j]` can be evaluated with a different row.
 **Unipotent rows `[1,*]`.** For all eight rows, use
 [`unipotentValues(unipotentClasses(G, p))`](#unipotent-rows-and-regular-classes)
 on unipotent classes. Use `trialityJordanUnipotentValue(G, row, cl)` for
-the [five odd-q involution classes](#involution-and-mixed-classes-at-odd-q)
-and the [four cyclic A1³ columns](#ambient-unipotent-rows-on-cyclic-a1-cubed-classes)
-`[3,0..1]`, `[7,0..1]`. Supply a native row name or a zero-based index into
+the [five odd-q involution classes](#involution-and-mixed-classes-at-odd-q),
+the [four cyclic A1³ columns](#ambient-unipotent-rows-on-cyclic-a1-cubed-classes)
+`[3,0..1]`, `[7,0..1]` and the [six split and unitary A2 columns](#ambient-unipotent-rows-on-a2-classes)
+`[4,0..2]`, `[9,0..2]`. Supply a native row name or a zero-based index into
 `unipotentCharacters(G).characters`. The returned `publishedCharacter` and
 `publishedClass` identify the two table axes. The row order differs from
 the native array. `trialityInvolutionUnipotentValue` remains available
@@ -358,6 +359,7 @@ import {
   symbolicElement,
   symbolicFrobenius,
   trialityJordanClass,
+  trialityJordanUnipotentValue,
   trialityRegularTorusCharacterExpression,
   trialityToralCharacterExpression,
   twistings,
@@ -383,12 +385,15 @@ const miss = trialityToralCharacterExpression(G, { family: 'phi12', name: 'theta
 console.log(cl.unipotentClass.label, f.terms.length);
 console.log(f.terms.every((term) => term.coefficient.equals(q.neg().add(1))));
 console.log(miss.terms.length);
+const u = trialityJordanUnipotentValue(G, '^3D4[1]', cl);
+console.log(u.publishedClass.join(','), u.value.equals(q.neg().add(1)));
 ```
 
 ```text
 21 8
 true
 0
+4,1 true
 ```
 
 The class conditions impose qF-fixity and exactly this root centralizer:
@@ -523,6 +528,47 @@ the same eight phase pairs. Secondary exact specializations give mixed values
 Inverse triality orientation and the actual simply connected central isogeny
 are checked on the same formal arguments. These are marked algebraic-family
 comparisons, not an automatic match to named external matrix conjugacy classes.
+
+### Ambient unipotent rows on A2 classes
+
+Use `trialityJordanUnipotentValue` with the [marked class](#marked-semisimple-and-mixed-classes).
+The centralizer of the semisimple part must have exactly the A2 root
+system and connected center. Use the normalized Frobenius preserving
+its simple roots. Changing the containing torus by an element of the
+centralizer Weyl group leaves this normalized action unchanged up to
+conjugacy.
+
+| Form    | Simple roots | Characteristic polynomial on the full lattice | `111`   | `21`    | `3`     |
+| ------- | ------------ | --------------------------------------------- | ------- | ------- | ------- |
+| Split   | Fixed        | $(X-1)^2\Phi_3(X)$                            | `[4,0]` | `[4,1]` | `[4,2]` |
+| Unitary | Exchanged    | $(X^2-1)\Phi_6(X)$                            | `[9,0]` | `[9,1]` | `[9,2]` |
+
+The first factor in each polynomial comes from the root span. The
+remaining factor checks the two central directions. In particular, the
+unitary norm from degree six to degree three alone does not imply the
+required root conditions. At q=2 a parameter of order nine satisfies
+that norm but fails the $\Phi_6$ condition. Specialization rejects it
+even on a row that vanishes on the whole valid stratum.
+
+**Why seven Green returns suffice.** As in the
+[unit-norm argument](#ambient-unipotent-rows-on-cyclic-a1-cubed-classes),
+the eighth almost character $A$ has squared norm one. For each q two
+classes exhaust it, each contributing $q^4/(2q^4)$. In even characteristic
+their semisimple part is the identity. In odd characteristic it is the
+involution with root centralizer of type A1⁴. In either case the
+centralizer of the semisimple part has semisimple rank four. All six
+columns above have semisimple rank two by the exact vanishing-root
+conditions, regardless of the unipotent part. They are therefore disjoint
+from this support, so $A=0$ on each of them. The evaluator still requires
+all seven certified torus sums before applying the Fourier matrix.
+
+For example, on the mixed columns `[4,1]` and `[9,1]` respectively,
+`^3D4[1]` gives $1-q$ and $q$, while `phi2,2` gives $q$ and $-q-1$.
+All 48 ordered polynomials agree in each of the
+[three generic tables](#exact-sources-and-ordered-labels). For odd q,
+[Himstedt, Table A.35, pp. 216–217](https://www.math.rwth-aachen.de/homes/Frank.Himstedt/Thesis.pdf#page=218)
+gives the same columns, with $\rho_1$ and $\rho_2$ identified by degree
+as `[1,3]` and `[1,2]` respectively.
 
 ## Native A1-cubed class transport
 
@@ -3109,9 +3155,10 @@ true
 **Ordinary values.** The [constructors above](#supported-rows-and-supplied-classes)
 cover the seven regular toral and seven positive-rank nonunipotent series on
 their stated inputs. For the eight unipotent rows, evaluation covers
-unipotent classes, the five odd-q involution classes and [cyclic A1³
-classes](#ambient-unipotent-rows-on-cyclic-a1-cubed-classes). Other Jordan
-strata and regular semisimple inputs still require separate certification
+unipotent classes, the five odd-q involution classes, [cyclic A1³
+classes](#ambient-unipotent-rows-on-cyclic-a1-cubed-classes) and
+[split and unitary A2 classes](#ambient-unipotent-rows-on-a2-classes).
+Other Jordan strata and regular semisimple inputs still require separate certification
 of the uniform returns and class labels.
 Central extensions such as `3gpin8` also need central-character transport.
 

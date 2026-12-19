@@ -1435,7 +1435,7 @@ class-family enumeration and matching an external table's row numbers.
 | Spin and half-spin, odd q                      | Unipotent tables exist, but the ordinary finite-point isogeny route is characteristic-two-only                                                                                                                            | Faithful covering-center rows need their own Jordan labels and local traces. SO restrictions to the spinor kernel can split and need ordered Clifford traces |
 | Spin, adjoint and compatible half-spin, even q | Finite-point transport of supplied SO labels and classes                                                                                                                                                                  | Native external character numbering requires matching to the returned pinned root frame                                                                      |
 | Order-two twisted D, characteristic two        | Ordinary values use the direct local-column route, including D₁₆ and above                                                                                                                                                | The separate ICC guard and the pending native half-spin D₄ full tables do not block that supplied-class ordinary route                                       |
-| Triality ³D₄                                   | [Seven toral and seven positive-rank series](triality-character-values.md#supported-rows-and-supplied-classes) on supplied classes. Eight unipotent rows on unipotent, odd-q involution and cyclic A1³ classes            | Other unipotent-row inputs, central extensions and unmarked matrix generators remain open                                                                    |
+| Triality ³D₄                                   | [Seven toral and seven positive-rank series](triality-character-values.md#supported-rows-and-supplied-classes) on supplied classes. Eight unipotent rows on unipotent, involution, cyclic A1³ and A2 classes              | Other unipotent-row inputs, central extensions and unmarked matrix generators remain open                                                                    |
 
 For **triality**, check the row, the class and any external numbering separately.
 
@@ -1447,8 +1447,9 @@ For **triality**, check the row, the class and any external numbering separately
   retain the original lattices and Frobenius. The [cyclic A1³ comparison](triality-character-values.md#native-a1-cubed-class-transport)
   supplies ordinary Green inputs for both center forms. Use
   [`trialityJordanUnipotentValue`](triality-character-values.md#ambient-unipotent-rows-on-cyclic-a1-cubed-classes)
-  on those classes or on a marked involution class. Native generalized
-  Springer and ICC tables for that comparison are a separate question.
+  on those classes, on [split or unitary A2 classes](triality-character-values.md#ambient-unipotent-rows-on-a2-classes)
+  or on a marked odd-q involution class. Native generalized Springer
+  and ICC tables for the A1³ comparison are a separate question.
 - [External labels](triality-character-values.md#checked-marks-and-external-labels)
   require a fixed class representative and, for toral rows, a paired dual
   generator. The [ordered comparisons below](#external-labels-and-ordered-correspondence)

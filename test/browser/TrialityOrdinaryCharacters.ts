@@ -326,6 +326,18 @@ export function checkTrialityOrdinaryCharacters(): readonly string[] {
     characteristic: 0,
     label: '21',
   });
+  const splitValue = trialityJordanUnipotentValue(adjoint, '^3D4[1]', cl);
+  const unitaryValue = trialityJordanUnipotentValue(adjoint, '^3D4[1]', unitaryClass);
+  if (
+    splitValue.publishedClass.join(',') !== '4,1' ||
+    unitaryValue.publishedClass.join(',') !== '9,1' ||
+    !splitValue.value.equals(q.neg().add(1)) ||
+    !unitaryValue.value.equals(q) ||
+    splitValue.specialize({ fieldSize: 2, eigenvalues: { a: new Rational(1, 7) } }) !== -1n ||
+    unitaryValue.specialize({ fieldSize: 3, eigenvalues: { unitary: new Rational(1, 7) } }) !== 3n
+  ) {
+    throw new Error('Packed ambient triality row lost the split or unitary A2 class mark');
+  }
   const unitaryRow = trialityUnitaryA2CharacterExpression(
     adjoint,
     { name: 'theta', unipotent: [2, 1] },
@@ -439,6 +451,7 @@ export function checkTrialityOrdinaryCharacters(): readonly string[] {
     'triality regular semisimple transports, nonzero value and validated torus miss',
     'triality ordered split-A2 ordinary row, Phi3 character and symbolic mixed coefficients',
     'triality ordered unitary-A2 ordinary row, Phi6 pairing and normalized mixed coefficients',
+    'triality ambient unipotent row on split and unitary A2 mixed classes',
     'triality nonsplit-center A1 ordered rows, Phi2 character and nonzero mixed coefficients',
     'triality native simply connected A1-cubed mixed class and explicit central-isogeny Green comparison',
     'triality unipotent irreducible on a norm-one cyclic A1-cubed mixed class',
