@@ -678,6 +678,16 @@ export {
   TrialitySplitToralCharacterExpression,
   trialitySplitToralCharacterExpression,
 } from './class-functions/irreducible/triality/toral/TrialitySplitToral.js';
+export {
+  TrialityPhi3SquaredToralCharacterExpression,
+  trialityPhi3SquaredToralCharacterExpression,
+} from './class-functions/irreducible/triality/toral/TrialityPhi3SquaredToral.js';
+export type {
+  TrialityPhi3SquaredToralCharacter,
+  TrialityPhi3SquaredToralCharacterCoordinate,
+  TrialityPhi3SquaredToralParameterAction,
+  TrialityPhi3SquaredToralCharacterCondition,
+} from './class-functions/irreducible/triality/toral/TrialityPhi3SquaredToral.js';
 export type {
   TrialitySplitToralCharacter,
   TrialitySplitToralCharacterCoordinate,

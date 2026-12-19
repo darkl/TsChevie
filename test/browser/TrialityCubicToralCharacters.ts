@@ -12,6 +12,7 @@ import {
   trialityCubicToralCharacterExpression,
   trialityNonsplitCubicToralCharacterExpression,
   trialitySplitToralCharacterExpression,
+  trialityPhi3SquaredToralCharacterExpression,
   trialityJordanClass,
 } from 'tschevie';
 import type { SymbolicElement } from 'tschevie';
@@ -97,6 +98,7 @@ export function checkTrialityCubicToralCharacters(): readonly string[] {
     'triality [8,0] four regular transports and full lattice character validation',
     ...checkNonsplitCubicToralCharacters(),
     ...checkSplitToralCharacters(),
+    ...checkPhi3SquaredToralCharacters(),
   ];
 }
 
@@ -151,6 +153,61 @@ function checkSplitToralCharacters(): readonly string[] {
   }
   return [
     'triality [6,0] two source character parameters, twelve rational actions and nonzero mixed theta value',
+  ];
+}
+
+/** The corrected k,l pairing remains visible in the installed two-coordinate ordinary API. */
+function checkPhi3SquaredToralCharacters(): readonly string[] {
+  const G = rootdatum('3D4');
+  const z = symbolicElement('phi3SquaredZ', { fieldDegree: 3 });
+  const cl = trialityJordanClass(G, {
+    torus: subspets(G, []),
+    coordinates: [z, symbolicFrobenius(z, 2), symbolicConstant(1), symbolicFrobenius(z)],
+    centralizerRoots: [2, 10],
+    characteristic: 2,
+    label: '21',
+  });
+  const f = trialityPhi3SquaredToralCharacterExpression(G, { name: 'theta' }, cl);
+  const N = q.pow(2).add(q).add(1);
+  if (
+    f.publishedCharacter[0] !== 12 ||
+    f.publishedCharacter[1] !== 0 ||
+    f.parameter !== cl ||
+    f.conditions !== cl.conditions ||
+    f.characterCoordinates.length !== 2 ||
+    !f.characterCoordinates.every((c) => c.modulus.equals(N) && c.degree === 3) ||
+    f.normalizerActions.length !== 24 ||
+    f.normalizerParameters.length !== 24 ||
+    f.characterConditions.length !== 23 ||
+    f.terms.length !== 8 ||
+    !f.terms.every((t) => t.coefficient.equals(q.neg().add(1)) && t.theta.argument.length === 2) ||
+    !f
+      .specialize({
+        fieldSize: 2,
+        character: [1, 1],
+        eigenvalues: { phi3SquaredZ: new Rational(1, 7) },
+      })
+      .value.equals(-1)
+  ) {
+    throw new Error(
+      'Packed triality [12,0] source pairing, character domain or mixed Green formula failed',
+    );
+  }
+  let rejected = false;
+  try {
+    f.specialize({
+      fieldSize: 2,
+      character: [1, 0],
+      eigenvalues: { phi3SquaredZ: new Rational(1, 7) },
+    });
+  } catch (error: unknown) {
+    rejected = error instanceof RangeError && /regular/.test(error.message);
+  }
+  if (!rejected) {
+    throw new Error('Packed triality [12,0] accepted a nonregular joint character');
+  }
+  return [
+    'triality [12,0] corrected joint Phi3 periods, order-24 normalizer and exact mixed value',
   ];
 }
 

@@ -1463,6 +1463,13 @@ the second theta argument keeps norm transport. Exact source fixtures
 cover all three regimes on the same supplied-class domain. This family
 also has no admissible row at q=2, independently of class validity.
 
+The [Phi3-squared `[12,0]` route](triality-character-values.md#the-phi3-squared-toral-family)
+retains two ordered residues modulo q²+q+1 and all 24 rational-normalizer
+actions. Its corrected source phases, native unipotent coefficients and
+nonzero split-A2 mixed values are checked in all three reference regimes.
+Other certified mixed strata have proved torus misses; unsupported labels
+and centralizers retain their guards.
+
 The ordinary half-spin statement has an explicit regression in
 `test/orthogonal-variant-values.test.ts` using the kernel-preserving
 involution on `rootdatum('halfspin', 8)` and the nonsplit SO source
