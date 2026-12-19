@@ -14,35 +14,44 @@ import { trialityCosetClass } from '../../../../levi/shared/TrialityLevi.js';
 import { validatedEigenvalues } from '../../../symbolic/ConstrainedSpecialization.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../../symbolic/ExpressionTypes.js';
 import type { SymbolicClassCondition } from '../../../symbolic/SymbolicElementTypes.js';
-import { trialityJordanContributions } from '../TrialityJordanContributions.js';
+import { trialityClassInput } from '../classes/TrialityClassInput.js';
+import { trialityClassContributions } from '../classes/TrialityClassContributions.js';
+import type {
+  TrialityClassData,
+  TrialityRegularSemisimpleClassParameter,
+} from '../classes/TrialityClassTypes.js';
 import { TrialityInvolutionClass } from '../involution/TrialityInvolutionClass.js';
 import { TrialityJordanClass } from '../TrialityJordanClass.js';
 import { hasCyclicTrialityA1 } from '../TrialityInput.js';
 import type { TrialitySuppliedJordanClass } from '../toral/TrialityToralTypes.js';
 
+type TrialityUnipotentParameter =
+  | TrialitySuppliedJordanClass
+  | TrialityRegularSemisimpleClassParameter;
+
 const principalCache = new WeakMap<
-  TrialitySuppliedJordanClass,
+  TrialityUnipotentParameter,
   readonly RationalLaurentPolynomial[]
 >();
 
 /** Invert the seven uniform torus columns using the existing preferred Weyl extensions. */
 function principalValues(
-  parameter: TrialitySuppliedJordanClass,
+  data: TrialityClassData<TrialityUnipotentParameter>,
 ): readonly RationalLaurentPolynomial[] {
-  const cached = principalCache.get(parameter);
+  const cached = principalCache.get(data.parameter);
   if (cached !== undefined) {
     return cached;
   }
   const W = trialityCharacterData();
   const sums = W.characters.map(() => LaurentPolynomial.of(0));
   const seen = new Set<number>();
-  for (const T of twistings(parameter.coset, [])) {
-    const c = trialityCosetClass(parameter.coset.W, T.F);
+  for (const T of twistings(data.coset, [])) {
+    const c = trialityCosetClass(data.coset.W, T.F);
     if (seen.has(c)) {
       throw new RangeError('Duplicate triality torus type in the principal transform');
     }
     seen.add(c);
-    const dl = trialityJordanContributions(T, parameter).reduce(
+    const dl = trialityClassContributions(T, data).reduce(
       (sum, e) => sum.add(e.coefficient),
       LaurentPolynomial.of(0),
     );
@@ -56,7 +65,7 @@ function principalValues(
     );
   }
   const result = Object.freeze(sums.map((p) => new RationalLaurentPolynomial(p, W.order)));
-  principalCache.set(parameter, result);
+  principalCache.set(data.parameter, result);
   return result;
 }
 
@@ -92,7 +101,12 @@ const publishedNames: readonly string[] = [
 type PublishedClass =
   | TrialityInvolutionClass['publishedClass']
   | readonly [3 | 5 | 7 | 10, 0 | 1]
-  | readonly [4 | 9, 0 | 1 | 2];
+  | readonly [4 | 9, 0 | 1 | 2]
+  | readonly [6 | 8 | 11 | 12 | 13 | 14 | 15, 0];
+
+// Regular class families in the seven preferred Weyl-coset classes, independently
+// marked by |G|/classlength in the generic tables. These are label metadata only.
+const regularFamilies = [11, 6, 15, 8, 14, 12, 13] as const;
 
 /** The normalized action is identity or reversal on the simple roots. Certify the
  * remaining two directions as Phi3 or Phi6 even if the containing torus changes. */
@@ -153,8 +167,13 @@ function cubicA1Column(parameter: TrialityJordanClass): readonly [5 | 10, 0 | 1]
   throw new RangeError('Select the identity or regular cubic-center A1 unipotent label');
 }
 
-/** Identify the rational center from the normalized action on the original lattice. */
-function publishedColumn(parameter: TrialitySuppliedJordanClass): PublishedClass {
+/** Identify the published class family from the full rational centralizer action. */
+function publishedColumn(data: TrialityClassData<TrialityUnipotentParameter>): PublishedClass {
+  const parameter = data.parameter;
+  if (parameter.kind === 'regular-semisimple') {
+    const family = regularFamilies[trialityCosetClass(data.coset.W, parameter.torus.F)];
+    return Object.freeze([family, 0] as const);
+  }
   if (parameter instanceof TrialityInvolutionClass) {
     return parameter.publishedClass;
   }
@@ -196,8 +215,9 @@ function publishedColumn(parameter: TrialitySuppliedJordanClass): PublishedClass
   throw new RangeError('Select the identity or regular cyclic A1^3 unipotent label');
 }
 
-/** The supported Jordan classes use the same full eight-column Fourier transform. */
-abstract class TrialityUnipotentRow<Parameter extends TrialitySuppliedJordanClass> {
+/** The supported class inputs share the full eight-column Fourier transform. */
+abstract class TrialityUnipotentRow<Parameter extends TrialityUnipotentParameter> {
+  private readonly classData: TrialityClassData<Parameter>;
   readonly coset: RootDatumCoset;
   readonly character: UnipotentCharacter;
   /** Zero-based position in the native unipotent character list. */
@@ -217,13 +237,13 @@ abstract class TrialityUnipotentRow<Parameter extends TrialitySuppliedJordanClas
   readonly value: RationalLaurentPolynomial;
 
   protected constructor(input: RootDatumCoset, character: number | string, parameter: Parameter) {
-    if (
-      !(parameter instanceof TrialityJordanClass || parameter instanceof TrialityInvolutionClass) ||
-      parameter.coset !== input
-    ) {
-      throw new RangeError('Select an owned triality Jordan class');
+    const marked =
+      parameter instanceof TrialityJordanClass || parameter instanceof TrialityInvolutionClass;
+    if (parameter?.kind !== 'regular-semisimple' && (!marked || parameter.coset !== input)) {
+      throw new RangeError('Select an owned triality Jordan or regular semisimple class');
     }
-    this.publishedClass = publishedColumn(parameter);
+    const data = trialityClassInput(input, parameter);
+    this.publishedClass = publishedColumn(data);
     const chars = unipotentCharacters(input).characters;
     let index: number;
     if (typeof character === 'number') {
@@ -239,7 +259,7 @@ abstract class TrialityUnipotentRow<Parameter extends TrialitySuppliedJordanClas
       throw new RangeError('Missing published triality unipotent character label');
     }
     this.publishedCharacter = Object.freeze([1, published]);
-    const principal = principalValues(parameter);
+    const principal = principalValues(data);
     const row = trialityFourier()[index];
     const uniform = principal.reduce(
       (sum, v, i) => add(sum, scale(v, row[i])),
@@ -247,8 +267,9 @@ abstract class TrialityUnipotentRow<Parameter extends TrialitySuppliedJordanClas
     );
     let cuspidal = LaurentPolynomial.of(0);
     // The full norm is exhausted on [2,3/4] at odd q or on u6/u7 at even q.
-    // Those semisimple centralizers have rank-four root systems. The certified
-    // cyclic A1^3, cubic-center A1 and A2 strata have smaller rank and are disjoint.
+    // Those semisimple centralizers have rank-four root systems.
+    // The certified regular, cyclic A1^3, cubic-center A1 and A2 strata are disjoint
+    // from this support by the rank of the semisimple centralizer.
     if (
       parameter instanceof TrialityInvolutionClass &&
       parameter.normalizedSquareProduct !== undefined
@@ -259,7 +280,8 @@ abstract class TrialityUnipotentRow<Parameter extends TrialitySuppliedJordanClas
     this.coset = input;
     this.character = chars[index];
     this.characterIndex = index;
-    this.parameter = parameter;
+    this.classData = data;
+    this.parameter = data.parameter;
     this.uniformValue = uniform;
     this.nonuniformAlmostCharacter = cuspidal;
     this.nonuniformValue = nonuniform;
@@ -269,23 +291,23 @@ abstract class TrialityUnipotentRow<Parameter extends TrialitySuppliedJordanClas
 
   /** Class availability is kept separate from a genuine zero irreducible value. */
   get conditions(): readonly SymbolicClassCondition[] {
-    return this.parameter.conditions;
+    return this.classData.conditions;
   }
 
   /** Validate class availability even when the row polynomial vanishes. */
   protected evaluate(
     options: Pick<DeligneLusztigExpressionSpecialization, 'fieldSize' | 'eigenvalues'>,
   ): bigint {
-    const { q: field } = validatedEigenvalues(this.parameter.coordinates, this.conditions, options);
+    const { q: field } = validatedEigenvalues(this.classData.coordinates, this.conditions, options);
     return this.value.evaluate(field).toBigInt();
   }
 }
 
-/** An ambient triality unipotent irreducible on a certified marked Jordan class. */
+/** An ambient triality unipotent irreducible on a certified marked Jordan or owned regular class. */
 export class TrialityJordanUnipotentValue<
-  Parameter extends TrialitySuppliedJordanClass = TrialitySuppliedJordanClass,
+  Parameter extends TrialityUnipotentParameter = TrialitySuppliedJordanClass,
 > extends TrialityUnipotentRow<Parameter> {
-  /** Select a native unipotent name or zero-based index, keeping the supplied rational mark.
+  /** Select a native row, preserving its marked class or snapshotting an owned regular point.
    * @throws RangeError for an unknown character, foreign owner or unsupported centralizer. */
   constructor(input: RootDatumCoset, character: number | string, parameter: Parameter) {
     super(input, character, parameter);
@@ -300,9 +322,9 @@ export class TrialityJordanUnipotentValue<
   }
 }
 
-/** Evaluate any of the eight unipotent rows on an involution, cyclic A1^3, cubic-center A1 or A2 class.
+/** Evaluate any of the eight unipotent rows on a certified Jordan or owned regular semisimple class.
  * @throws RangeError for an unknown row, incompatible owner or unsupported class. */
-export function trialityJordanUnipotentValue<Parameter extends TrialitySuppliedJordanClass>(
+export function trialityJordanUnipotentValue<Parameter extends TrialityUnipotentParameter>(
   input: RootDatumCoset,
   character: number | string,
   parameter: Parameter,

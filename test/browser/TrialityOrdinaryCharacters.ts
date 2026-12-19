@@ -57,6 +57,28 @@ export function checkTrialityOrdinaryCharacters(): readonly string[] {
   ) {
     throw new Error('Packed triality Phi12 character, formal periods or marked pairing failed');
   }
+  const regularParameter = {
+    kind: 'regular-semisimple' as const,
+    torus: f.torus,
+    coordinates: f.torusPoint(z),
+  };
+  const regularRow = trialityJordanUnipotentValue(G, 'phi2,1', regularParameter);
+  let unavailable = false;
+  try {
+    regularRow.specialize({ fieldSize: 2, eigenvalues: { z: 0 } });
+  } catch {
+    unavailable = true;
+  }
+  if (
+    regularRow.publishedClass.join(',') !== '14,0' ||
+    regularRow.parameter.torus !== f.torus ||
+    !regularRow.value.equals(-1) ||
+    !regularRow.nonuniformValue.isZero ||
+    regularRow.specialize({ fieldSize: 2, eigenvalues: { z: new Rational(1, 13) } }) !== -1n ||
+    !unavailable
+  ) {
+    throw new Error('Packed regular triality unipotent row lost its class guard or coefficient');
+  }
   for (const [label, sign] of [
     ['3311(11)', -1],
     ['3311(2)', 1],
@@ -452,6 +474,7 @@ export function checkTrialityOrdinaryCharacters(): readonly string[] {
     'triality ordered split-A2 ordinary row, Phi3 character and symbolic mixed coefficients',
     'triality ordered unitary-A2 ordinary row, Phi6 pairing and normalized mixed coefficients',
     'triality ambient unipotent row on split and unitary A2 mixed classes',
+    'triality unipotent irreducibles on supplied owned regular semisimple points',
     'triality nonsplit-center A1 ordered rows, Phi2 character and nonzero mixed coefficients',
     'triality native simply connected A1-cubed mixed class and explicit central-isogeny Green comparison',
     'triality unipotent irreducible on a norm-one cyclic A1-cubed mixed class',

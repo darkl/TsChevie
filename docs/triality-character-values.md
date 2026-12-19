@@ -22,7 +22,9 @@ the [five odd-q involution classes](#involution-and-mixed-classes-at-odd-q),
 the [four cyclic A1³ columns](#ambient-unipotent-rows-on-cyclic-a1-cubed-classes)
 `[3,0..1]`, `[7,0..1]`, the [six split and unitary A2 columns](#ambient-unipotent-rows-on-a2-classes)
 `[4,0..2]`, `[9,0..2]` and the [four cubic-center A1 columns](#ambient-unipotent-rows-on-cubic-center-a1-classes)
-`[5,0..1]`, `[10,0..1]`. Supply a native row name or a zero-based index into
+`[5,0..1]`, `[10,0..1]`. The same function accepts
+[owned regular semisimple points](#unipotent-rows-on-owned-regular-points)
+of all seven rational torus types. Supply a native row name or a zero-based index into
 `unipotentCharacters(G).characters`. The returned `publishedCharacter` and
 `publishedClass` identify the two table axes. The row order differs from
 the native array. `trialityInvolutionUnipotentValue` remains available
@@ -343,6 +345,104 @@ $$
 The tests check the original-lattice pairing as well as these exact
 cyclotomic values. They do not assign the unmarked default algebraic
 torus generator to ATLAS standard-generator matrices automatically.
+
+## Unipotent rows on owned regular points
+
+All eight ambient unipotent rows also accept
+`TrialityRegularSemisimpleClassParameter` through
+`trialityJordanUnipotentValue`. Supply a root-free torus belonging directly
+to the same triality owner, and one symbolic element per original X
+coordinate. Both integral forms and triality orientations use this route.
+
+This example constructs the formula and its class conditions with q free.
+
+```ts
+import {
+  rootdatum,
+  symbolicElement,
+  trialityJordanUnipotentValue,
+  twistings,
+  type TrialityRegularSemisimpleClassParameter,
+} from 'tschevie';
+
+const G = rootdatum('3D4');
+const torus = twistings(G, []).find((T) => T.order === 12);
+if (torus === undefined) {
+  throw new Error('Missing the Phi12 torus');
+}
+const parameter: TrialityRegularSemisimpleClassParameter = {
+  kind: 'regular-semisimple',
+  torus,
+  coordinates: [0, 1, 2, 3].map((i) => symbolicElement('x' + i, { fieldDegree: 12 })),
+};
+const f = trialityJordanUnipotentValue(G, 'phi2,1', parameter);
+console.log(f.publishedClass.join(','), f.value.equals(-1));
+console.log(f.conditions.length, f.nonuniformAlmostCharacter.isZero);
+```
+
+```text
+14,0 true
+16 true
+```
+
+The conditions retain four qF-fixity equations and twelve positive-root
+inequalities, together with the elements' field and norm constraints.
+Specialization validates them even when the ordinary value is zero.
+The regular input is copied and frozen, retaining its owned torus and
+a snapshot of its coordinates.
+
+### Rational torus types and ordered values
+
+The full action on the roots selects one of the seven rational torus
+types. The [pinned tables](#exact-sources-and-ordered-labels) independently
+identify each family by the centralizer order `|G|/classlength`.
+
+| Class family | Centralizer order |
+| ------------ | ----------------- |
+| `[6,0]`      | (q−1)(q³−1)       |
+| `[8,0]`      | (q+1)(q³−1)       |
+| `[11,0]`     | (q−1)(q³+1)       |
+| `[12,0]`     | (q²+q+1)²         |
+| `[13,0]`     | (q²−q+1)²         |
+| `[14,0]`     | q⁴−q²+1           |
+| `[15,0]`     | (q+1)(q³+1)       |
+
+On each valid regular point the coefficients are the following constants,
+identically in q in all three reference regimes.
+
+| Native row | `[6,0]` | `[8,0]` | `[11,0]` | `[12,0]` | `[13,0]` | `[14,0]` | `[15,0]` |
+| ---------- | ------- | ------- | -------- | -------- | -------- | -------- | -------- |
+| `phi1,0`   | 1       | 1       | 1        | 1        | 1        | 1        | 1        |
+| `phi1,3'`  | 1       | −1      | 1        | −2       | 2        | 0        | −1       |
+| `phi2,2`   | 2       | 0       | 0        | −1       | −3       | 0        | 0        |
+| `phi2,1`   | 2       | 0       | 0        | 2        | 0        | −1       | 0        |
+| `^3D4[-1]` | 0       | 0       | 0        | 0        | −2       | 1        | −2       |
+| `^3D4[1]`  | 0       | 0       | 0        | 3        | 1        | 0        | −2       |
+| `phi1,3''` | 1       | 1       | −1       | −2       | 2        | 0        | −1       |
+| `phi1,6`   | 1       | −1      | −1       | 1        | 1        | 1        | 1        |
+
+### The Fourier justification on this domain
+
+A regular semisimple point has centralizer of semisimple rank zero by
+the full root-inequality conditions. It is disjoint from both classes
+supporting the eighth almost character in the
+[unit-norm proof](#ambient-unipotent-rows-on-cyclic-a1-cubed-classes),
+whose semisimple parts have rank-four centralizers. Thus the eighth
+coordinate vanishes on every valid point in this domain.
+
+The connected local Green factor is one. A rational torus transporter
+exists exactly when the two full Frobenius actions are Weyl-conjugate.
+For a matching type wF the shared transport calculation gives
+$|C_W(wF)|$ points. The rational-component certificate ensures that these
+are distinct. Each of the other six types contributes zero. Since the
+coset class has size $|W|/|C_W(wF)|$, its preferred Weyl scalar product
+recovers the corresponding Weyl trace. The full Fourier transform,
+with eighth coordinate zero, gives the table above. The implementation
+still obtains all seven returns from the shared class adapter.
+
+The returned `publishedClass` marks the torus family. Eigenvalue parameters
+remain in `parameter`. The [external label anchors](#checked-marks-and-external-labels)
+are separate correspondences.
 
 ## Marked semisimple and mixed classes
 
@@ -3211,9 +3311,10 @@ their stated inputs. For the eight unipotent rows, evaluation covers
 unipotent classes, the five odd-q involution classes, [cyclic A1³
 classes](#ambient-unipotent-rows-on-cyclic-a1-cubed-classes),
 [split and unitary A2 classes](#ambient-unipotent-rows-on-a2-classes), and
-[split and nonsplit cubic-center A1 classes](#ambient-unipotent-rows-on-cubic-center-a1-classes).
-Other Jordan strata and regular semisimple inputs still require separate certification
-of the uniform returns and class labels.
+[split and nonsplit cubic-center A1 classes](#ambient-unipotent-rows-on-cubic-center-a1-classes),
+and [owned regular semisimple points](#unipotent-rows-on-owned-regular-points)
+of all seven certified rational torus types. Uncertified Jordan inputs
+retain their explicit guards.
 Central extensions such as `3gpin8` also need central-character transport.
 
 **Class inputs.** The type-A bridge covers certified proper nonempty
