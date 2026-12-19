@@ -748,3 +748,17 @@ export type {
   TrialityUnitaryA2Contribution,
   SpecializedTrialityUnitaryA2Character,
 } from './class-functions/irreducible/triality/series/TrialityUnitaryA2SeriesTypes.js';
+
+export {
+  TrialityNonsplitA1CharacterExpression,
+  trialityNonsplitA1CharacterExpression,
+} from './class-functions/irreducible/triality/series/TrialityNonsplitA1Series.js';
+export type {
+  TrialityNonsplitA1Character,
+  TrialityNonsplitA1CharacterCondition,
+  TrialityNonsplitA1CharacterCoordinate,
+  TrialityNonsplitA1CharacterTerm,
+  TrialityNonsplitA1Combination,
+  TrialityNonsplitA1Contribution,
+  SpecializedTrialityNonsplitA1Character,
+} from './class-functions/irreducible/triality/series/TrialityNonsplitA1SeriesTypes.js';

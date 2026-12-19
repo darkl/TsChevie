@@ -60,7 +60,7 @@ it('pins [7,0..1], the full negative Frobenius, character modulus and ordered no
       new a.Rational(i === 0 ? -1 : 1, 2),
       new a.Rational(-1, 2),
     ]);
-    expect(f.combination[0].torus.F).toEqual(G.F.map((r) => r.map((x) => -x)));
+    expect(f.combination[0].torus.F).toEqual(G.F.map((r) => r.map((x) => 0 - x)));
     expect(f.combination.every((c) => c.torus.parent === G)).toBe(true);
   }
 });

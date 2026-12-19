@@ -1,0 +1,28 @@
+import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
+import type { TrialityOrdinaryClass } from '../classes/TrialityClassTypes.js';
+import { TrialityA1CharacterExpression } from './TrialityA1Expression.js';
+import { trialityNonsplitA1SeriesDomain } from './TrialityA1SeriesDomain.js';
+import type { TrialityNonsplitA1Character } from './TrialityNonsplitA1SeriesTypes.js';
+
+/** The ordered nonsplit-center [7,0]/[7,1] ordinary rows, with dual derived group SL2(q^3).
+ * Their coefficients on the physical negative-F return tori are (-1,-1)/2 and (1,-1)/2.
+ * The center character has modulus q+1; self-inverse residues belong to other series. */
+export class TrialityNonsplitA1CharacterExpression<
+  Parameter extends TrialityOrdinaryClass = TrialityOrdinaryClass,
+> extends TrialityA1CharacterExpression<Parameter, 7, 2> {
+  /** Build the row on native unipotence, regular torus points or certified marked rational classes.
+   * @throws RangeError for unsupported rows, class/owner, provider or lattice data. */
+  constructor(input: RootDatumCoset, character: TrialityNonsplitA1Character, parameter: Parameter) {
+    super(input, character, parameter, trialityNonsplitA1SeriesDomain(input), 7, 2);
+  }
+}
+
+/** Evaluate either ordered [7,*] row using the common norm-one center character, with q formal.
+ * @throws RangeError outside the certified triality class and nonsplit-center domains. */
+export function trialityNonsplitA1CharacterExpression<Parameter extends TrialityOrdinaryClass>(
+  input: RootDatumCoset,
+  character: TrialityNonsplitA1Character,
+  parameter: Parameter,
+): TrialityNonsplitA1CharacterExpression<Parameter> {
+  return new TrialityNonsplitA1CharacterExpression(input, character, parameter);
+}
