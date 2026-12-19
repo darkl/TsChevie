@@ -9,6 +9,8 @@ their original root datum and full Frobenius.
 `trialityJordanClass` supplies marked nonregular semisimple and mixed classes;
 `trialityRegularTorusCharacterExpression` evaluates regular toral irreducibles
 on this shared class domain with the full character-lattice presentation.
+The [positive-rank series](#a-positive-rank-ordinary-series) adds the two
+ordered rows with dual derived centralizer SL2(q³).
 
 ## From a supplied class to an ordinary formula
 
@@ -547,18 +549,189 @@ stratum is absent in `3D4.0`. They check both triality orientations and native
 isogenies. All statements here hold for every odd prime power, including q=3;
 no large-field or defining-prime bound is used.
 
+## A positive-rank ordinary series
+
+`trialitySplitA1CharacterExpression` evaluates both rows `[3,0]` and `[3,1]`
+of [Deriziotis–Michler, Theorem 4.3 and Table 4.4](https://doi.org/10.1090/S0002-9947-1987-0896007-9).
+The dual derived centralizer is geometrically A1³, with Frobenius cycling its
+three factors; its rational group is SL2(q³). Its remaining center is split.
+The two labels select its trivial and Steinberg unipotent characters.
+
+```ts
+import {
+  q,
+  rootdatum,
+  trialityInvolutionClasses,
+  trialitySplitA1CharacterExpression,
+} from 'tschevie';
+
+const G = rootdatum('3D4');
+const cl = trialityInvolutionClasses(G)[3];
+const trivial = trialitySplitA1CharacterExpression(G, { name: 'theta', unipotent: 'trivial' }, cl);
+const steinberg = trialitySplitA1CharacterExpression(
+  G,
+  { name: 'theta', unipotent: 'steinberg' },
+  cl,
+);
+console.log(trivial.publishedCharacter.join(','), steinberg.publishedCharacter.join(','));
+console.log(trivial.characterCoordinates[0].modulus.equals(q.sub(1)));
+console.log(trivial.terms.length, steinberg.terms.length);
+console.log(trivial.terms.every((term) => term.coefficient.equals(1)));
+console.log(
+  trivial.specialize({ fieldSize: 5, character: [1], eigenvalues: {} }).value.equals(0),
+  steinberg.specialize({ fieldSize: 5, character: [1], eigenvalues: {} }).value.equals(-1),
+);
+```
+
+```text
+3,0 3,1
+true
+2 1
+true
+true true
+```
+
+The first formula here is `theta(1)+theta(-1)` and the second is `theta(-1)`.
+They are constructed before q or the character exponent is selected. A valid
+character can cancel the first value to zero. The class remains available,
+independently of that cancellation.
+
+There is one cyclic character coordinate modulo q−1. Its separate typed
+`characterConditions` require `2k != 0 mod (q−1)`. Residues k and −k identify
+the same ordinary row. In particular the series has no admissible residues
+at q=2 or q=3, even on an existing class. Specialization checks the complete
+class domain and this row condition before returning any value, including zero.
+This is a parameter condition, rather than a large-field hypothesis.
+
+### The two-torus formula and its normalization
+
+Here is the lattice and Harish–Chandra translation used by the implementation.
+The published character formula is an input; the integral marking, the exact
+domain and the following normalization checks explain its use in this API.
+No priority claim for these deductions is intended.
+
+Let beta be the fixed central simple node, and let I be the orbit of the
+three outer simple nodes. Let lambda be the fundamental weight with
+`<lambda, beta-coroot>=1` and zero pairing with the three other simple coroots.
+In D4 it is also the highest root. It belongs to both native X lattices; its
+coordinates are `(1,1,2,1)` in the adjoint simple-root basis and `(0,0,1,0)`
+in the simply connected fundamental-weight basis used here. The computation
+uses the actual paired lattice matrices, rather than either coordinate list.
+The integral pairing equal to one proves lambda is primitive.
+
+The standard Levi L on I is rational. Its derived group has three A1 factors
+cycled by F. Lambda is a character of L, trivial on the derived group, with
+values in F_q×. There are two rational return tori in L: use the ambient
+F-stable torus T+ and twist by the product of the three commuting outer
+reflections to obtain T−. The same lambda is fixed on both. Their orders are
+
+$$
+ |T_+^F|=(q^3-1)(q-1),\qquad |T_-^F|=(q^3+1)(q-1).
+$$
+
+Since lambda is primitive and fixed by either torus action, its class in
+`X/(qF_T-I)X` has exact order q−1: solving
+`m*lambda = v*(qF_T-I)` over the rationals gives
+`v=m*lambda/(q−1)`, which is integral exactly when q−1 divides m.
+Thus no independent residue is introduced on the three-cycle. This retains
+the coupled lattice even when the rational torus is cyclic.
+
+Let theta be the character of F*q× with exponent k, and inflate it along
+lambda. Write R+ and R− for the raw Deligne–Lusztig characters of these
+two tori, with that same character. The rank-one return identities in L are
+`1_L=(R*+^L(1)+R*-^L(1))/2`and`St_L=(R*+^L(1)-R\_-^L(1))/2`, with Steinberg degree q³.
+Twisting by theta and applying Harish–Chandra induction gives, by
+Deligne–Lusztig transitivity,
+
+$$
+ \chi_{3,0}(k)=\tfrac12(R_++R_-),\qquad
+ \chi_{3,1}(k)=\tfrac12(R_+-R_-).
+$$
+
+These are actual characters: the inducing trivial/Steinberg characters and
+their twists are actual, and L is a Levi of a rational parabolic. This also
+fixes the extension phases; none is inferred from a restriction sum.
+
+For completeness, the parameter restriction makes these characters
+irreducible. Among the twelve positive coroots, pairing with lambda gives
+three zeros, eight ones and one two. If `2k != 0 mod (q−1)`, the vanishing
+dual roots are exactly those of I. There is no extra Weyl stabilizer hidden
+by an isogeny: put d equal to the order of k modulo q−1, so d≥3.
+If a Weyl element fixes the associated dual point, then
+`w(lambda)-lambda` lies in dX. Every Weyl translate of lambda is a root of
+squared length two. The D4 weight lattice has minimum nonzero length one
+(in the orthonormal model its coordinates are either all integral or all
+half-integral). Since X is contained in that weight lattice,
+
+$$
+ \|w(\lambda)-\lambda\|\le 2\sqrt2<3\le d
+$$
+
+forces the difference to vanish. The full stabilizer is therefore the
+ordinary parabolic Weyl group A1³. Its F-fixed subgroup has order two,
+both before and after the outer-reflection twist. Deligne–Lusztig
+orthogonality gives `<R+,R+>=<R−,R−>=2` and `<R+,R−>=0`, as the two
+rational tori have different orders. Hence the two actual half-combinations
+have norm one and are orthogonal. They are the two irreducibles claimed.
+The longest element sends lambda to −lambda and preserves both return
+tori, giving the equivalence k~−k. This proof works at every prime power
+with an admissible k, without a bound on q or the defining prime.
+
+The raw torus degrees have signs + and −. Substituting their exact p′-indices
+in the half-combinations gives ordered degrees
+
+$$
+ D=(q+1)(q^8+q^4+1),\qquad q^3D.
+$$
+
+These distinguish `[3,0]` from `[3,1]` and agree with the pinned published
+rows. The API exposes their two signed summands in `combination`. Its
+`contributions` retain every connected transport. The collected `terms`
+have exact rational-polynomial coefficients and typed theta arguments.
+For cycled connected factors, the ordinary Green row is selected by the
+ordered return word and the existing provider over q^d, including any
+certified return twist; it is never selected by sampling q.
+
+### Independent class and coefficient checks
+
+The base-field variable class is h3(t)=h(t,t²,t,t) in
+[Himstedt, Tables A.5–6](https://www.math.rwth-aachen.de/homes/Frank.Himstedt/Thesis.pdf#page=179).
+In the adjoint X chart this is `(1,1,a,1)`, with a in F_q× and a²≠1.
+The two native unipotent labels of its three-cycle are `11,11,11` and `2,2,2`.
+The root-parameter pinning makes the theta arguments `a²,a⁻²,a,a⁻¹`.
+On the semisimple column their coefficients are respectively
+`(1,1,q³+1,q³+1)` in `[3,0]` and `(q³,q³,q³+1,q³+1)` in `[3,1]`.
+On the regular mixed column they are `(1,1,1,1)` and `(0,0,1,1)`.
+Thus the comparison checks unequal allocations and inverse arguments,
+rather than just degrees or a sampled value.
+
+The exact regression fixtures also check all five odd-q involution columns,
+and the split/unitary A2 semisimple and mixed columns. They are compared with
+the independent named rows of `3D4.0`, `3D4.11` and `3D4.13` at the pinned
+GenericCharacterTables.jl revision specified above. Those regimes are
+respectively even q, odd q congruent to 1 modulo 4, and odd q congruent to
+3 modulo 4. Polynomial coefficients and formal arguments are the oracle;
+small-field evaluations are secondary checks. No generic character table
+is loaded by the runtime.
+
 ## Remaining triality scope
 
 The type-A bridge covers supported proper nonempty centralizers with connected
 center. The separate involution bridge now covers the coupled `[2,*]` stratum,
-all its unipotent irreducible rows and its regular-toral rows. Other nonunipotent
-Lusztig series still need their own reconstruction. The general regular-torus
+all its unipotent irreducible rows and its regular-toral rows. The split-center
+`[3,*]` series now adds a positive-rank dual centralizer with two individual
+ordinary rows. Other nonunipotent Lusztig series still need their own
+reconstruction, including the isolated dual involution series `[2,*]`.
+The general regular-torus
 route requires a certified symbolic ordinary Green lookup; it does not yet
 accept ambient unipotent or regular-semisimple inputs. Those inputs remain
 available for Phi12 through its existing API.
 
-The new unipotent Fourier reconstruction is localized to the involution
-stratum. Other nonregular dual characters and nontoral series require further
+The unipotent Fourier reconstruction is localized to the involution
+stratum. The `[3,*]` route uses the same supplied type-A and involution class
+domain; it does not add ambient unipotent/regular class inputs or enumerate
+rows or classes. Existing integral-center and return-provider guards remain.
+Other nonregular dual characters and nontoral series require further
 ordinary-row routes. Central extensions such as `3gpin8` also require
 full central-character transport. Existing Green, unipotent, ICC and Levi
 support does not by itself provide those arbitrary ordinary irreducible values.

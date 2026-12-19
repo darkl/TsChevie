@@ -4,6 +4,7 @@ import {
   RationalLaurentPolynomial,
   trialityInvolutionClasses,
   trialityInvolutionUnipotentValue,
+  trialitySplitA1CharacterExpression,
   q,
   rootdatum,
   symbolicElement,
@@ -123,9 +124,36 @@ export function checkTrialityOrdinaryCharacters(): readonly string[] {
   ) {
     throw new Error('Packed triality involution Fourier complement or rational ordering failed');
   }
+  const trivial = trialitySplitA1CharacterExpression(
+    adjoint,
+    { name: 'theta', unipotent: 'trivial' },
+    plus,
+  );
+  const steinberg = trialitySplitA1CharacterExpression(
+    adjoint,
+    { name: 'theta', unipotent: 'steinberg' },
+    plus,
+  );
+  if (
+    trivial.publishedCharacter[0] !== 3 ||
+    trivial.publishedCharacter[1] !== 0 ||
+    steinberg.publishedCharacter[1] !== 1 ||
+    trivial.terms.length !== 2 ||
+    steinberg.terms.length !== 1 ||
+    !trivial.terms.every((t) => t.coefficient.equals(1)) ||
+    !trivial.characterCoordinates[0].modulus.equals(q.sub(1)) ||
+    trivial.characterConditions[0].kind !== 'not-self-inverse' ||
+    !trivial.specialize({ fieldSize: 5, character: [1], eigenvalues: {} }).value.equals(0) ||
+    !steinberg.specialize({ fieldSize: 5, character: [1], eigenvalues: {} }).value.equals(-1)
+  ) {
+    throw new Error(
+      'Packed triality positive-rank series, ordered rows or character domain failed',
+    );
+  }
   return [
     'triality ordinary toral characters, original lattice and marked theta pairing',
     'triality marked Jordan class, nonzero ordinary mixed value and proven empty intersection',
     'triality coupled involution labels, ordered nonuniform values and independent square-map calibration',
+    'triality positive-rank Lusztig series, exact theta arguments and separate character domain',
   ];
 }

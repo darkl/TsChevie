@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest';
 import * as api from '../src/index.js';
+import { characteristicPolynomial } from '../src/algebra/CharacteristicPolynomial.js';
+import { familySymbolicOrdinaryGreenRow } from '../src/unipotent/green/ClassProviders.js';
 import { readFixture } from './fixtures/FixtureIO.ts';
 import {
   verifyFactorCycleTableCase,
@@ -12,6 +14,35 @@ const fixture = readFixture(
   'factor-cycle-tables.json',
   new URL('./fixtures/oracles/factor-cycle-tables.json', import.meta.url),
 );
+
+it('classifies noncommuting symbolic return words with a genuine unitary return twist', () => {
+  const H = api.rootdatum('pgl', 3);
+  const input = api.spets(H.product(H), [2, 3, 1, 0]);
+  const uc = api.unipotentClasses(input, 2);
+  const table = api.greenTable(uc);
+  const cases = [
+    {
+      word: [0, 2, 3],
+      name: '3',
+      order: api.q.pow(4).sub(api.q.pow(2)).add(1),
+      degree: api.q.pow(6).neg().sub(api.q.pow(4)).add(api.q.pow(2)).add(1),
+    },
+    {
+      word: [0, 3, 2],
+      name: '111',
+      order: api.q.pow(2).add(1).pow(2),
+      degree: api.q.pow(6).neg().add(api.q.pow(4).mul(2)).sub(api.q.pow(2).mul(2)).add(1),
+    },
+  ];
+  for (const c of cases) {
+    // Independently det(qF_T-I) identifies the return torus; its signed p'-index
+    // in SU3(q^2) fixes the identity Green value without a numerical field sample.
+    expect(characteristicPolynomial(api.subspets(input, [], c.word).F)).toEqual(c.order);
+    const row = familySymbolicOrdinaryGreenRow(uc, c.word);
+    expect(table.rowNames[row]).toBe(c.name);
+    expect(table.scalar[row][0].equals(c.degree)).toBe(true);
+  }
+});
 
 it('pins the exact cycle-table provenance and complete case inventory', () => {
   verifyFactorCycleTableInventory(fixture);

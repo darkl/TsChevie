@@ -211,9 +211,13 @@ it('preserves original paired lattices and both triality orientations on the ord
           { name: 'theta', unipotent },
           a.trialityInvolutionClasses(input)[3],
         );
-        expect(
-          f.combination.every((c) => c.torus.W === input.W || c.torus.W.rank === input.W.rank),
-        ).toBe(true);
+        expect(f.coset).toBe(input);
+        expect(f.parameter.centralizer.parent).toBe(input);
+        expect(f.combination.every((c) => c.torus.parent === input && c.torus.W.rank === 4)).toBe(
+          true,
+        );
+        expect(f.combination[0].torus.F).toEqual(input.F);
+        expect(f.characterWeight).toEqual(name === '3D4' ? [1, 1, 2, 1] : [0, 0, 1, 0]);
         expect(
           f
             .specialize({ fieldSize: 5, character: [1], eigenvalues: {} })
@@ -222,4 +226,40 @@ it('preserves original paired lattices and both triality orientations on the ord
       }
     }
   }
+});
+
+it('checks the even-field series and distinguishes empty character domains from existing mixed classes', () => {
+  const w0 = enumerateWeylGroup(G.W).elements.find((w) => w.word.length === G.W.N);
+  if (w0 === undefined) throw new Error('Missing longest element');
+  const z = a.symbolicElement('z', { fieldDegree: 6 });
+  const cl = a.trialityJordanClass(G, {
+    torus: a.subspets(G, [], w0.word),
+    coordinates: [
+      z,
+      a.symbolicFrobenius(z, 2),
+      a.symbolicConstant(1),
+      elementPower(a.symbolicFrobenius(z), -1),
+    ],
+    centralizerRoots: [2, 10],
+    characteristic: 2,
+    label: '21',
+  });
+  for (const [row, unipotent] of rows.entries()) {
+    const f = a.trialitySplitA1CharacterExpression(G, { name: 'theta', unipotent }, cl);
+    const options = { fieldSize: 4, character: [1], eigenvalues: { z: new a.Rational(1, 13) } };
+    expect(f.specialize(options).value.equals(row === 0 ? 1 : -1)).toBe(true);
+    expect(f.specialize({ ...options, character: [-1] }).value).toEqual(
+      f.specialize(options).value,
+    );
+    expect(f.specialize({ ...options, character: [4] }).value).toEqual(f.specialize(options).value);
+    expect(() =>
+      f.specialize({ fieldSize: 2, character: [1], eigenvalues: { z: new a.Rational(1, 3) } }),
+    ).toThrow(/self-inverse/);
+  }
+  const miss = a.trialityToralCharacterExpression(G, { family: 'phi12', name: 'theta' }, cl);
+  expect(
+    miss
+      .specialize({ fieldSize: 2, character: [1], eigenvalues: { z: new a.Rational(1, 3) } })
+      .value.equals(0),
+  ).toBe(true);
 });
