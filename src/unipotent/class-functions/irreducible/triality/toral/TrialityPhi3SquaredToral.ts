@@ -186,7 +186,8 @@ export class TrialityPhi3SquaredToralCharacterExpression<Parameter extends Trial
   readonly publishedCharacter: readonly [12, 0];
   readonly degree: LaurentPolynomial;
   readonly sign: 1;
-  /** Source coordinates in the caller's original X basis; their index-four span is bijective on the odd-order finite torus. */
+  /** Source weights in the caller's original X basis. Their Frobenius span has index four
+   * in the root lattice and induces an isomorphism on the odd-order finite character group. */
   readonly characterWeights: readonly [readonly number[], readonly number[]];
   readonly characterCoordinates: readonly TrialityPhi3SquaredToralCharacterCoordinate[];
   /** Original-X relation matrix qF_T−I; the source pairing does not alter the lattice. */

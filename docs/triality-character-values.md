@@ -2128,8 +2128,8 @@ odd-q coupled involution stratum and native simply connected A1³
 comparison. It computes Green contributions and individual transports
 through the shared evaluator; it stores no ordinary character table.
 
-The independent [row `[6,0]` fixtures](../test/fixtures/TrialitySplitToralOracle.ts)
-are transcribed from the three pinned
+The independent `[6,0]` fixtures in
+`test/fixtures/TrialitySplitToralOracle.ts` are transcribed from the three pinned
 [GenericCharacterTables.jl sources](#exact-sources-and-ordered-labels),
 using [Deriziotis–Michler Theorem 4.3 / Table 4.4](https://doi.org/10.1090/S0002-9947-1987-0896007-9).
 They check the twelve regular monomials with their two distinct
@@ -2553,8 +2553,8 @@ checks the complete original qF_T−I relation lattice. Deligne–Lusztig
 orthogonality then gives the actual positive-degree irreducible R_T(theta),
 of degree (q−1)²(q+1)²(q²−q+1)²(q⁴−q²+1), at every q on that domain.
 
-The [independent fixtures](../test/fixtures/TrialityPhi3SquaredToralOracle.ts)
-use the three pinned [symbolic reference tables](#exact-sources-and-ordered-labels).
+The independent fixtures in
+`test/fixtures/TrialityPhi3SquaredToralOracle.ts` use the three pinned [symbolic reference tables](#exact-sources-and-ordered-labels).
 Those sources explicitly correct the sign of l in older CHEVIE copies:
 twelve regular summands and four A2 summands had the wrong sign. Exact
 tests compare the corrected 24 regular monomials, the eight A2 phases,
