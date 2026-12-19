@@ -37,7 +37,7 @@ const torusCache = new WeakMap<RootDatumCoset, RootDatumSubcoset>();
 const domainCache = new WeakMap<RootDatumSubcoset, Map<string, TrialityToralDomain>>();
 
 /** All root actions use the caller's original integral lattice and paired frame. */
-function weylActions(W: RootDatum): readonly Matrix[] {
+export function trialityWeylActions(W: RootDatum): readonly Matrix[] {
   let result = weylCache.get(W);
   if (result === undefined) {
     result = Object.freeze(enumerateWeylGroup(W).elements.map((w) => wordMatrix(W, w.word)));
@@ -179,7 +179,7 @@ export function trialityToralDomain(
   if (prior !== undefined) {
     return prior;
   }
-  const actions = weylActions(input.W);
+  const actions = trialityWeylActions(input.W);
   let model: TrialityCyclicLattice;
   if (weight === undefined) {
     model = primitiveCyclicLattice(input.W, torus.F, actions);

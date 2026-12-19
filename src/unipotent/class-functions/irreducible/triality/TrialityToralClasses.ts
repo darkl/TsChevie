@@ -1,3 +1,4 @@
+import { TrialityJordanClass } from './TrialityJordanClass.js';
 import { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import type { Matrix } from '../../../../algebra/Matrix.js';
 import { equalMatrices, multiply } from '../../../../algebra/Matrix.js';
@@ -102,6 +103,19 @@ export function trialityToralClassData(
   domain: TrialityToralDomain,
   parameter: TrialityToralClass,
 ): TrialityToralClassData {
+  if (parameter instanceof TrialityJordanClass) {
+    if (parameter.coset !== input) {
+      throw new RangeError('The Jordan class must retain its triality owner');
+    }
+    // Every nonidentity Phi12 point is regular, as certified integrally by the source domain.
+    // A nonidentity class with a nonempty root centralizer cannot meet this source torus.
+    return Object.freeze({
+      parameter,
+      elements: parameter.coordinates,
+      conditions: parameter.conditions,
+      terms: Object.freeze([]),
+    });
+  }
   if (parameter.kind === 'unipotent') {
     const table = greenTable(unipotentClasses(input, parameter.characteristic));
     const index = table.columnNames.indexOf(parameter.label);

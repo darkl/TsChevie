@@ -1,3 +1,4 @@
+import type { TrialityJordanClass } from './TrialityJordanClass.js';
 import type { Matrix } from '../../../../algebra/Matrix.js';
 import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import type { RootDatumSubcoset } from '../../../../rootdata/RootDatumSubcoset.js';
@@ -17,6 +18,7 @@ export interface TrialityToralCharacter {
 
 /** Supplied class strata currently accepted by the triality toral family. */
 export type TrialityToralClass =
+  | TrialityJordanClass
   | {
       readonly kind: 'unipotent';
       /** 0 means any odd characteristic; a prime selects that characteristic exactly. */
