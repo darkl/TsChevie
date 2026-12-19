@@ -11,6 +11,7 @@ import {
   symbolicFrobenius,
   trialityCubicCenterA1CharacterExpression,
   trialityJordanClass,
+  trialityJordanUnipotentValue,
   trialityNonsplitCubicCenterA1CharacterExpression,
 } from 'tschevie';
 
@@ -50,6 +51,20 @@ export function checkTrialityCubicCenterCharacters(): readonly string[] {
         );
     const sign = nonsplit ? -1 : 1;
     const modulus = nonsplit ? 9 : 26;
+    const ambient = trialityJordanUnipotentValue(input, "phi1,3''", parameter);
+    const zero = trialityJordanUnipotentValue(input, nonsplit ? 'phi2,1' : '^3D4[1]', parameter);
+    if (
+      ambient.publishedClass.join(',') !== (nonsplit ? '10,1' : '5,1') ||
+      ambient.parameter !== parameter ||
+      !ambient.value.equals(sign) ||
+      ambient.specialize({
+        fieldSize: nonsplit ? 2 : 3,
+        eigenvalues: { cubicA: new Rational(1, modulus) },
+      }) !== BigInt(sign) ||
+      !zero.value.isZero
+    ) {
+      throw new Error('Packed ambient unipotent row lost its cubic-center A1 mark or coefficient');
+    }
     const root = CyclotomicNumber.rootOfUnity(modulus);
     const expected = (nonsplit ? [1, -1, 2, -2] : [1, -1, 12, -12]).reduce(
       (sum, p) => sum.add(root.pow(p).mul(sign)),
@@ -82,5 +97,6 @@ export function checkTrialityCubicCenterCharacters(): readonly string[] {
   return [
     'triality cubic-center A1 ordered ordinary row, exact mixed coefficients and separate character domain',
     'triality nonsplit cubic-center A1 normalization, intermediate norm target and q=2 mixed value',
+    'triality ambient unipotent values on split and nonsplit cubic-center A1 classes',
   ];
 }

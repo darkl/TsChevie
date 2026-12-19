@@ -91,7 +91,7 @@ const publishedNames: readonly string[] = [
 
 type PublishedClass =
   | TrialityInvolutionClass['publishedClass']
-  | readonly [3 | 7, 0 | 1]
+  | readonly [3 | 5 | 7 | 10, 0 | 1]
   | readonly [4 | 9, 0 | 1 | 2];
 
 /** The normalized action is identity or reversal on the simple roots. Certify the
@@ -128,6 +128,31 @@ function a2Column(parameter: TrialityJordanClass): readonly [4 | 9, 0 | 1 | 2] {
   throw new RangeError('Select an A2 unipotent label 111, 21 or 3');
 }
 
+/** The A1 root is fixed. Certify the cubic action on its full central complement. */
+function cubicA1Column(parameter: TrialityJordanClass): readonly [5 | 10, 0 | 1] {
+  const C = parameter.centralizer;
+  const action = characteristicPolynomial(C.F);
+  let family: 5 | 10;
+  if (C.phi[0] !== 0) {
+    throw new RangeError('The cubic-center A1 root requires normalized split Frobenius');
+  }
+  if (action.equals(q.pow(3).sub(1).mul(q.sub(1)))) {
+    family = 5;
+  } else if (action.equals(q.pow(3).add(1).mul(q.sub(1)))) {
+    family = 10;
+  } else {
+    throw new RangeError('The A1 center requires a certified cubic Frobenius action');
+  }
+  const label = parameter.unipotentClass.label;
+  if (label === '11') {
+    return Object.freeze([family, 0] as const);
+  }
+  if (label === '2') {
+    return Object.freeze([family, 1] as const);
+  }
+  throw new RangeError('Select the identity or regular cubic-center A1 unipotent label');
+}
+
 /** Identify the rational center from the normalized action on the original lattice. */
 function publishedColumn(parameter: TrialitySuppliedJordanClass): PublishedClass {
   if (parameter instanceof TrialityInvolutionClass) {
@@ -135,16 +160,20 @@ function publishedColumn(parameter: TrialitySuppliedJordanClass): PublishedClass
   }
   const C = parameter.centralizer;
   if (
-    C.W.semisimpleRank === 2 &&
     C.W.components.length === 1 &&
     C.W.components[0].type === 'A' &&
     C.W.rootLattice.quotient.torsion.length === 0
   ) {
-    return a2Column(parameter);
+    if (C.W.semisimpleRank === 1) {
+      return cubicA1Column(parameter);
+    }
+    if (C.W.semisimpleRank === 2) {
+      return a2Column(parameter);
+    }
   }
   if (!hasCyclicTrialityA1(C)) {
     throw new RangeError(
-      'Select a cyclic A1^3 or A2 Jordan class, or a marked triality involution',
+      'Select a cyclic A1^3, cubic-center A1 or A2 Jordan class, or a marked triality involution',
     );
   }
   // The three simple roots contribute trace zero. Only the one-dimensional center remains.
@@ -219,7 +248,7 @@ abstract class TrialityUnipotentRow<Parameter extends TrialitySuppliedJordanClas
     let cuspidal = LaurentPolynomial.of(0);
     // The full norm is exhausted on [2,3/4] at odd q or on u6/u7 at even q.
     // Those semisimple centralizers have rank-four root systems. The certified
-    // cyclic A1^3 and A2 strata have smaller semisimple rank and are disjoint.
+    // cyclic A1^3, cubic-center A1 and A2 strata have smaller rank and are disjoint.
     if (
       parameter instanceof TrialityInvolutionClass &&
       parameter.normalizedSquareProduct !== undefined
@@ -252,7 +281,7 @@ abstract class TrialityUnipotentRow<Parameter extends TrialitySuppliedJordanClas
   }
 }
 
-/** An ambient triality unipotent irreducible on a marked [2,*], [3,*], [4,*], [7,*] or [9,*] class. */
+/** An ambient triality unipotent irreducible on a certified marked Jordan class. */
 export class TrialityJordanUnipotentValue<
   Parameter extends TrialitySuppliedJordanClass = TrialitySuppliedJordanClass,
 > extends TrialityUnipotentRow<Parameter> {
@@ -271,7 +300,7 @@ export class TrialityJordanUnipotentValue<
   }
 }
 
-/** Evaluate any of the eight unipotent rows on a marked triality involution, cyclic A1^3 or A2 class.
+/** Evaluate any of the eight unipotent rows on an involution, cyclic A1^3, cubic-center A1 or A2 class.
  * @throws RangeError for an unknown row, incompatible owner or unsupported class. */
 export function trialityJordanUnipotentValue<Parameter extends TrialitySuppliedJordanClass>(
   input: RootDatumCoset,

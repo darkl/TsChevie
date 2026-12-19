@@ -20,8 +20,9 @@ class, and the involution class `[2,j]` can be evaluated with a different row.
 on unipotent classes. Use `trialityJordanUnipotentValue(G, row, cl)` for
 the [five odd-q involution classes](#involution-and-mixed-classes-at-odd-q),
 the [four cyclic A1³ columns](#ambient-unipotent-rows-on-cyclic-a1-cubed-classes)
-`[3,0..1]`, `[7,0..1]` and the [six split and unitary A2 columns](#ambient-unipotent-rows-on-a2-classes)
-`[4,0..2]`, `[9,0..2]`. Supply a native row name or a zero-based index into
+`[3,0..1]`, `[7,0..1]`, the [six split and unitary A2 columns](#ambient-unipotent-rows-on-a2-classes)
+`[4,0..2]`, `[9,0..2]` and the [four cubic-center A1 columns](#ambient-unipotent-rows-on-cubic-center-a1-classes)
+`[5,0..1]`, `[10,0..1]`. Supply a native row name or a zero-based index into
 `unipotentCharacters(G).characters`. The returned `publishedCharacter` and
 `publishedClass` identify the two table axes. The row order differs from
 the native array. `trialityInvolutionUnipotentValue` remains available
@@ -1225,6 +1226,7 @@ import {
   symbolicElement,
   symbolicFrobenius,
   trialityJordanClass,
+  trialityJordanUnipotentValue,
   trialityCubicCenterA1CharacterExpression,
 } from 'tschevie';
 
@@ -1245,6 +1247,8 @@ console.log(
   f.terms.every((term) => term.coefficient.equals(1)),
 );
 console.log(f.characterWeight.join(','), f.dualLeviRoots.join(','));
+const u = trialityJordanUnipotentValue(G, '^3D4[1]', cl);
+console.log(u.publishedClass.join(','), u.value.isZero);
 ```
 
 ```text
@@ -1252,6 +1256,7 @@ console.log(f.characterWeight.join(','), f.dualLeviRoots.join(','));
 not-self-inverse,not-divisible
 4 true
 1,0,0,0 11
+5,1 true
 ```
 
 The four formal theta arguments are a, a⁻¹, a^(q²+q) and a^(−q²−q).
@@ -1261,6 +1266,50 @@ On the semisimple class with label `11`, write
 A=theta(a)+theta(a⁻¹) and B=theta(a^(q²+q))+theta(a^(−q²−q)).
 The two coefficients are exactly (q+1)A+B and (q+1)A+qB.
 These are different Green allocations on the same class and torus family.
+
+### Ambient unipotent rows on cubic-center A1 classes
+
+The same marked inputs also support `trialityJordanUnipotentValue`
+for all eight ambient unipotent rows. The complete vanishing-root
+subsystem must be A1 with connected center. The normalized Frobenius
+fixes that root. Its characteristic polynomial on the full lattice is
+$(X-1)(X^3-1)$ on `[5,*]` and $(X-1)(X^3+1)$ on `[10,*]`.
+Removing the root direction leaves the cubic center action. This
+certifies the rational form independently of the containing torus,
+including when a centralizer reflection changes its representative.
+Labels `11` and `2` select columns 0 and 1 respectively.
+
+The [unit-norm support proof](#ambient-unipotent-rows-on-cyclic-a1-cubed-classes)
+applies here as well. Its two supporting classes have semisimple-part
+centralizers of rank four. The exact root conditions here give rank one.
+Thus the eighth almost character is zero on all four columns at every
+field realizing the class conditions. Summing the seven certified Green
+returns and applying the full Fourier matrix therefore recovers every
+individual unipotent row. A missing return or an uncertified centralizer
+still throws.
+
+All three [pinned tables](#exact-sources-and-ordered-labels) give the
+following ordered coefficients, with q formal.
+
+| Native row | `[5,0]` | `[5,1]` | `[10,0]` | `[10,1]` |
+| ---------- | ------- | ------- | -------- | -------- |
+| `phi1,0`   | 1       | 1       | 1        | 1        |
+| `phi1,3'`  | q       | 0       | q        | 0        |
+| `phi2,2`   | q+1     | 1       | 0        | 0        |
+| `phi2,1`   | q+1     | 1       | 0        | 0        |
+| `^3D4[-1]` | 0       | 0       | q−1      | −1       |
+| `^3D4[1]`  | 0       | 0       | q−1      | −1       |
+| `phi1,3''` | 1       | 1       | −1       | −1       |
+| `phi1,6`   | q       | 0       | −q       | 0        |
+
+The split class stratum is absent at q=2 because every degree-three
+parameter then has norm one and enlarges its centralizer. In contrast,
+a degree-six norm-one parameter of order nine realizes the nonsplit A1
+stratum at q=2, while one of order three enlarges it to unitary A2.
+The expression retains these availability conditions even if its
+polynomial is zero. The tests first compare all 32 formal coefficients
+in each regime, then check specialization, both original lattices,
+inverse triality and changes of the containing torus.
 
 ### Integral dual pairing and normalization
 
@@ -1394,6 +1443,7 @@ import {
   symbolicElement,
   symbolicFrobenius,
   trialityJordanClass,
+  trialityJordanUnipotentValue,
   trialityNonsplitCubicCenterA1CharacterExpression,
 } from 'tschevie';
 
@@ -1423,6 +1473,8 @@ console.log(
   f.terms.every((term) => term.coefficient.equals(-1)),
 );
 console.log(f.characterWeight.join(','), f.dualLeviRoots.join(','));
+const u = trialityJordanUnipotentValue(G, '^3D4[1]', cl);
+console.log(u.publishedClass.join(','), u.value.equals(-1));
 ```
 
 ```text
@@ -1430,6 +1482,7 @@ console.log(f.characterWeight.join(','), f.dualLeviRoots.join(','));
 6 not-self-inverse,not-divisible
 4 true
 1,0,0,0 11
+10,1 true
 ```
 
 The intermediate norm target 3 is retained on the symbolic element. Under
@@ -3156,8 +3209,9 @@ true
 cover the seven regular toral and seven positive-rank nonunipotent series on
 their stated inputs. For the eight unipotent rows, evaluation covers
 unipotent classes, the five odd-q involution classes, [cyclic A1³
-classes](#ambient-unipotent-rows-on-cyclic-a1-cubed-classes) and
-[split and unitary A2 classes](#ambient-unipotent-rows-on-a2-classes).
+classes](#ambient-unipotent-rows-on-cyclic-a1-cubed-classes),
+[split and unitary A2 classes](#ambient-unipotent-rows-on-a2-classes), and
+[split and nonsplit cubic-center A1 classes](#ambient-unipotent-rows-on-cubic-center-a1-classes).
 Other Jordan strata and regular semisimple inputs still require separate certification
 of the uniform returns and class labels.
 Central extensions such as `3gpin8` also need central-character transport.

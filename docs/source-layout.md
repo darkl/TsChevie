@@ -419,7 +419,8 @@ Frobenius. Class availability and character conditions stay separate.
 
 `involution` groups the coupled classes and their Green returns.
 `series/TrialityJordanUnipotent.ts` shares the eight-coordinate Fourier
-calculation across those classes, cyclic A1³ and split or unitary A2. The sibling
+calculation across those classes, cyclic A1³, split or unitary A2, and
+split or nonsplit cubic-center A1. The sibling
 `a1`, `a2` and `s2` folders own their ordinary-row facades, lattice domains
 and public types for split/nonsplit/cubic-center A1, split/unitary A2 and the
 dual involution series, respectively. They share weighted term collection,

@@ -96,7 +96,7 @@ it('checks the actual A2 stratum even for a vanishing row and rejects uncertifie
   );
 });
 
-it('rejects a genuine cubic-center A1 class outside the supported unipotent-row domain', () => {
+it('keeps the cubic-center A1 stratum distinct from A2 even when its row vanishes', () => {
   const x = a.symbolicElement('x', { fieldDegree: 3 });
   const cl = a.trialityJordanClass(G, {
     torus: a.subspets(G, []),
@@ -105,5 +105,11 @@ it('rejects a genuine cubic-center A1 class outside the supported unipotent-row 
     characteristic: 0,
     label: '2',
   });
-  expect(() => a.trialityJordanUnipotentValue(G, 'phi1,6', cl)).toThrow(/cyclic A1/);
+  const f = a.trialityJordanUnipotentValue(G, 'phi1,6', cl);
+  expect(f.publishedClass).toEqual([5, 1]);
+  expect(f.value.isZero).toBe(true);
+  expect(f.specialize({ fieldSize: 3, eigenvalues: { x: new a.Rational(1, 26) } })).toBe(0n);
+  expect(() => f.specialize({ fieldSize: 3, eigenvalues: { x: new a.Rational(1, 13) } })).toThrow(
+    /class/,
+  );
 });
