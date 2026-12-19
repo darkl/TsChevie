@@ -688,6 +688,11 @@ export type {
   TrialityInvolutionFactor,
 } from './class-functions/irreducible/triality/involution/TrialityInvolutionClass.js';
 export type { TrialitySuppliedJordanClass } from './class-functions/irreducible/triality/TrialityToralTypes.js';
+export type {
+  TrialityOrdinaryClass,
+  TrialityUnipotentClassParameter,
+  TrialityRegularSemisimpleClassParameter,
+} from './class-functions/irreducible/triality/classes/TrialityClassTypes.js';
 export {
   TrialityInvolutionUnipotentValue,
   trialityInvolutionUnipotentValue,

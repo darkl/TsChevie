@@ -1,5 +1,9 @@
 import type { TrialityInvolutionClass } from './involution/TrialityInvolutionClass.js';
 import type { TrialityJordanClass } from './TrialityJordanClass.js';
+import type {
+  TrialityUnipotentClassParameter,
+  TrialityRegularSemisimpleClassParameter,
+} from './classes/TrialityClassTypes.js';
 import type { Matrix } from '../../../../algebra/Matrix.js';
 import type { LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import type { RootDatumSubcoset } from '../../../../rootdata/RootDatumSubcoset.js';
@@ -21,25 +25,13 @@ export interface TrialityToralCharacter {
 export type TrialityToralClass =
   | TrialityJordanClass
   | TrialityInvolutionClass
-  | {
-      readonly kind: 'unipotent';
-      /** 0 means any odd characteristic; a prime selects that characteristic exactly. */
-      readonly characteristic: number;
-      /** Native rational Green-column label; equal-valued labels are retained separately. */
-      readonly label: string;
-    }
+  | TrialityUnipotentClassParameter
   | {
       readonly kind: 'phi12';
       /** Nonidentity element of order dividing Phi12(q), in F_(q^12), with q still formal. */
       readonly element: SymbolicElement;
     }
-  | {
-      readonly kind: 'regular-semisimple';
-      /** Any direct root-free subspets of the same triality owner. */
-      readonly torus: RootDatumSubcoset;
-      /** Torus coordinates in the original integral X basis, not in a natural vector frame. */
-      readonly coordinates: readonly SymbolicElement[];
-    };
+  | TrialityRegularSemisimpleClassParameter;
 
 /** The regular-character condition is separate from every class-existence predicate. */
 export interface TrialityToralCharacterCondition {

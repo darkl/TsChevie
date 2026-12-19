@@ -9,10 +9,9 @@ import { eigenvaluePhase } from '../../../symbolic/EigenvalueSpecialization.js';
 import { thetaExpression } from '../../../symbolic/SymbolicElementArithmetic.js';
 import type { DeligneLusztigExpressionSpecialization } from '../../../symbolic/ExpressionTypes.js';
 import type { SymbolicClassCondition } from '../../../symbolic/SymbolicElementTypes.js';
-import { TrialityInvolutionClass } from '../involution/TrialityInvolutionClass.js';
-import { TrialityJordanClass } from '../TrialityJordanClass.js';
-import { trialityJordanContributions } from '../TrialityJordanContributions.js';
-import type { TrialitySuppliedJordanClass } from '../TrialityToralTypes.js';
+import { trialityClassInput } from '../classes/TrialityClassInput.js';
+import { trialityClassContributions } from '../classes/TrialityClassContributions.js';
+import type { TrialityClassData, TrialityOrdinaryClass } from '../classes/TrialityClassTypes.js';
 import { trialityS2SeriesDomain } from './TrialityS2SeriesDomain.js';
 import type {
   SpecializedTrialityInvolutionCharacter,
@@ -30,7 +29,7 @@ import type {
  * See Deriziotis–Michler, Theorem 4.3 / Table 4.4 and docs/triality-character-values.md.
  */
 export class TrialityInvolutionCharacterExpression<
-  Parameter extends TrialitySuppliedJordanClass = TrialitySuppliedJordanClass,
+  Parameter extends TrialityOrdinaryClass = TrialityOrdinaryClass,
 > {
   readonly coset: RootDatumCoset;
   readonly character: TrialityInvolutionCharacter;
@@ -43,18 +42,16 @@ export class TrialityInvolutionCharacterExpression<
   readonly combination: readonly TrialityInvolutionCombination[];
   readonly contributions: readonly TrialityInvolutionCharacterContribution[];
   readonly terms: readonly TrialityInvolutionCharacterTerm[];
+  /** The dual involution row exists only in odd characteristic, independently of class availability. */
+  readonly characterConditions: readonly SymbolicClassCondition[];
+  readonly #data: TrialityClassData<Parameter>;
 
   /** Construct an actual ordered row on a certified supplied odd-characteristic Jordan class.
    * @throws RangeError for an unsupported row, class/owner, even characteristic or lattice frame. */
   constructor(input: RootDatumCoset, character: TrialityInvolutionCharacter, parameter: Parameter) {
     const domain = trialityS2SeriesDomain(input);
-    if (
-      !(parameter instanceof TrialityJordanClass || parameter instanceof TrialityInvolutionClass) ||
-      parameter.coset !== input
-    ) {
-      throw new RangeError('Select a Jordan class of this exact triality owner');
-    }
-    if (parameter instanceof TrialityJordanClass && parameter.characteristic === 2) {
+    const data = trialityClassInput(input, parameter);
+    if (data.characteristic === 2) {
       throw new RangeError('The dual involution series requires odd characteristic');
     }
     if (
@@ -84,7 +81,7 @@ export class TrialityInvolutionCharacterExpression<
       }),
     );
     const contributions = combination.flatMap((entry) =>
-      trialityJordanContributions(entry.torus, parameter).map((transport) =>
+      trialityClassContributions(entry.torus, data).map((transport) =>
         Object.freeze({
           torus: entry.torus,
           transport,
@@ -105,7 +102,11 @@ export class TrialityInvolutionCharacterExpression<
       .divExact(4);
     this.coset = input;
     this.character = Object.freeze({ ...character });
-    this.parameter = parameter;
+    this.parameter = data.parameter;
+    this.#data = data;
+    this.characterConditions = Object.freeze([
+      Object.freeze({ kind: 'characteristic-not', prime: 2 }),
+    ]);
     this.publishedCharacter = Object.freeze([2, row]);
     this.degree = degree;
     this.dualPointNumerator = domain.dualPointNumerator;
@@ -122,7 +123,7 @@ export class TrialityInvolutionCharacterExpression<
 
   /** Availability of the supplied class, independent of a zero ordinary value. */
   get conditions(): readonly SymbolicClassCondition[] {
-    return this.parameter.conditions;
+    return this.#data.conditions;
   }
 
   /** Evaluate the prescribed quadratic pairings exactly after validating the rational class.
@@ -132,10 +133,13 @@ export class TrialityInvolutionCharacterExpression<
     options: DeligneLusztigExpressionSpecialization,
   ): SpecializedTrialityInvolutionCharacter {
     const { q: fieldSize, values } = validatedEigenvalues(
-      this.parameter.coordinates,
+      this.#data.coordinates,
       this.conditions,
       options,
     );
+    if (fieldSize % 2n === 0n) {
+      throw new RangeError('The dual involution series requires odd characteristic');
+    }
     if (options.character !== undefined && options.character.length !== 0) {
       throw new RangeError('The involution-series torus characters are prescribed, not selectable');
     }
@@ -162,9 +166,7 @@ export class TrialityInvolutionCharacterExpression<
 
 /** Evaluate one of the four [2,*] ordinary rows with q formal and both return fields explicit.
  * @throws RangeError outside the documented supplied-class, odd-q or paired-lattice domain. */
-export function trialityInvolutionCharacterExpression<
-  Parameter extends TrialitySuppliedJordanClass,
->(
+export function trialityInvolutionCharacterExpression<Parameter extends TrialityOrdinaryClass>(
   input: RootDatumCoset,
   character: TrialityInvolutionCharacter,
   parameter: Parameter,
