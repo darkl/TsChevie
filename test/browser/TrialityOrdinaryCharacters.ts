@@ -1,6 +1,9 @@
 import {
   CyclotomicNumber,
   Rational,
+  RationalLaurentPolynomial,
+  trialityInvolutionClasses,
+  trialityInvolutionUnipotentValue,
   q,
   rootdatum,
   symbolicElement,
@@ -100,8 +103,29 @@ export function checkTrialityOrdinaryCharacters(): readonly string[] {
   ) {
     throw new Error('Packed triality marked mixed class, Green weights or torus miss failed');
   }
+  const involutions = trialityInvolutionClasses(adjoint);
+  const plus = involutions.find((c) => c.normalizedSquareProduct === 1);
+  const minus = involutions.find((c) => c.normalizedSquareProduct === -1);
+  if (plus === undefined || minus === undefined) {
+    throw new Error('Missing the two pinned rational involution marks');
+  }
+  const left = trialityInvolutionUnipotentValue(adjoint, '^3D4[1]', plus);
+  const right = trialityInvolutionUnipotentValue(adjoint, '^3D4[1]', minus);
+  if (
+    involutions.length !== 5 ||
+    plus.centralizer.W.components.length !== 4 ||
+    !left.uniformValue.equals(right.uniformValue) ||
+    left.value.equals(right.value) ||
+    !left.value.equals(new RationalLaurentPolynomial(q.pow(2).add(1).neg(), 2)) ||
+    !right.value.equals(new RationalLaurentPolynomial(q.pow(2).sub(1), 2)) ||
+    left.specialize(3) !== -5n ||
+    right.specialize(3) !== 4n
+  ) {
+    throw new Error('Packed triality involution Fourier complement or rational ordering failed');
+  }
   return [
     'triality ordinary toral characters, original lattice and marked theta pairing',
     'triality marked Jordan class, nonzero ordinary mixed value and proven empty intersection',
+    'triality coupled involution labels, ordered nonuniform values and independent square-map calibration',
   ];
 }

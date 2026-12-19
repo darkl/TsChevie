@@ -21,7 +21,9 @@ export interface TrialityJordanContribution {
   readonly point: readonly SymbolicElement[];
   /** Connected Weyl word d giving A^-1 F_T A=d F_C, in C's actual simple-root frame. */
   readonly relativeWord: Word;
+  /** Ordinary provider row, or the certified long/short rank-one return tuple for an involution. */
   readonly greenRow: number;
+  /** Original rational class column; involutions retain the distinct source-marked five-column axis. */
   readonly greenColumn: number;
   readonly coefficient: LaurentPolynomial;
 }

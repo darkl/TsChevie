@@ -56,11 +56,13 @@ export interface TrialityRegularCharacterCondition {
  * Deligne–Lusztig orthogonality gives an irreducible when its rational Weyl stabilizer is trivial;
  * specialization checks that separate character condition before evaluating the formula.
  */
-export class TrialityRegularTorusCharacterExpression {
+export class TrialityRegularTorusCharacterExpression<
+  Parameter extends TrialitySuppliedJordanClass = TrialityJordanClass,
+> {
   readonly coset: RootDatumCoset;
   readonly torus: RootDatumSubcoset;
   readonly character: TrialityRegularTorusCharacter;
-  readonly parameter: TrialitySuppliedJordanClass;
+  readonly parameter: Parameter;
   readonly degree: LaurentPolynomial;
   /** Sign converting R_T(theta) to the positive-degree irreducible. */
   readonly sign: 1 | -1;
@@ -77,7 +79,7 @@ export class TrialityRegularTorusCharacterExpression {
   constructor(
     input: RootDatumCoset,
     character: TrialityRegularTorusCharacter,
-    parameter: TrialitySuppliedJordanClass,
+    parameter: Parameter,
   ) {
     trialityDomainInput(input);
     ownedTrialityTorus(input, character.torus);
@@ -173,10 +175,12 @@ export class TrialityRegularTorusCharacterExpression {
 
 /** Evaluate a positive-degree regular toral irreducible on a marked triality Jordan class.
  * @throws RangeError outside the documented class or regular-character domain. */
-export function trialityRegularTorusCharacterExpression(
+export function trialityRegularTorusCharacterExpression<
+  Parameter extends TrialitySuppliedJordanClass,
+>(
   input: RootDatumCoset,
   character: TrialityRegularTorusCharacter,
-  parameter: TrialitySuppliedJordanClass,
-): TrialityRegularTorusCharacterExpression {
-  return new TrialityRegularTorusCharacterExpression(input, character, parameter);
+  parameter: Parameter,
+): TrialityRegularTorusCharacterExpression<Parameter> {
+  return new TrialityRegularTorusCharacterExpression<Parameter>(input, character, parameter);
 }

@@ -32,6 +32,28 @@ interface InvolutionFrame {
 const frames = new WeakMap<RootDatumCoset, InvolutionFrame>();
 const catalogs = new WeakMap<RootDatumCoset, readonly TrialityInvolutionClass[]>();
 
+/** Certify the common rational central cocycle in the caller's actual character lattice.
+ * Cover-center signs annihilate every restricted X basis weight. Their F-fixed subgroup
+ * must be exactly the diagonal sign; order three on a 2-group gives the same H1. */
+function certifyCommonCentralCocycle(C: RootDatumSubcoset): void {
+  const fixedKernel: number[] = [];
+  for (let bits = 1; bits < 16; bits++) {
+    const sign = Array.from({ length: 4 }, (_, i) => (bits >> i) & 1);
+    if (!sign.every((x, i) => x === sign[C.phi[i]])) {
+      continue;
+    }
+    const inKernel = Array.from({ length: 4 }, (_, j) =>
+      C.W.simplecoroots.reduce((sum, row, i) => sum + row[j] * sign[i], 0),
+    ).every((x) => x % 2 === 0);
+    if (inKernel) {
+      fixedKernel.push(bits);
+    }
+  }
+  if (fixedKernel.length !== 1 || fixedKernel[0] !== 15) {
+    throw new RangeError('The four-A1 quotient lacks the common rational diagonal sign');
+  }
+}
+
 /** The unique fixed simple coroot gives Himstedt's h4=beta^vee(-1), in the caller's bases. */
 function involutionFrame(input: RootDatumCoset): InvolutionFrame {
   trialityDomainInput(input);
@@ -55,6 +77,7 @@ function involutionFrame(input: RootDatumCoset): InvolutionFrame {
   ) {
     throw new RangeError('No coupled four-A1 involution frame was certified');
   }
+  certifyCommonCentralCocycle(C);
   const seen = new Set<number>(),
     orbits: number[][] = [];
   for (let i = 0; i < 4; i++) {

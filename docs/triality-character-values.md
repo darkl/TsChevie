@@ -51,6 +51,7 @@ it does not enumerate ordinary irreducibles.
 
 The Phi12 evaluator accepts these class inputs:
 
+- `TrialityInvolutionClass` supplies the five source-marked odd-q involution/mixed classes.
 - `TrialityJordanClass` supplies a certified proper type-A centralizer and its native rational unipotent label.
 - `phi12` supplies the single cyclic element above.
 - `unipotent` supplies a defining `characteristic` and native rational
@@ -368,17 +369,197 @@ Inverse triality orientation and the actual simply connected central isogeny
 are checked on the same formal arguments. These are marked algebraic-family
 comparisons, not an automatic match to named external matrix conjugacy classes.
 
+## Involution and mixed classes at odd q
+
+`trialityInvolutionClasses` supplies the five rational classes `[2,0..4]` in the
+published involution stratum. Its semisimple representative is beta-coroot at
+−1, where beta is the unique Frobenius-fixed simple node. Both paired lattices
+and the full action are retained, in either triality orientation and native
+isogeny. This construction uses exact two-torsion coordinates and leaves q
+formal. The stratum has the typed condition `characteristic-not: 2`.
+
+```ts
+import {
+  q,
+  RationalLaurentPolynomial,
+  rootdatum,
+  trialityInvolutionClasses,
+  trialityInvolutionUnipotentValue,
+  trialityToralCharacterExpression,
+} from 'tschevie';
+
+const G = rootdatum('3D4');
+const classes = trialityInvolutionClasses(G);
+const plus = classes.find((cl) => cl.normalizedSquareProduct === 1);
+const minus = classes.find((cl) => cl.normalizedSquareProduct === -1);
+if (plus === undefined || minus === undefined) {
+  throw new Error('Missing the two regular-by-regular rational marks');
+}
+const f = trialityInvolutionUnipotentValue(G, '^3D4[1]', plus);
+const g = trialityInvolutionUnipotentValue(G, '^3D4[1]', minus);
+console.log(classes.length, f.uniformValue.equals(g.uniformValue), f.value.equals(g.value));
+console.log(f.value.equals(new RationalLaurentPolynomial(q.pow(2).add(1).neg(), 2)));
+console.log(g.value.equals(new RationalLaurentPolynomial(q.pow(2).sub(1), 2)));
+const miss = trialityToralCharacterExpression(G, { family: 'phi12', name: 'theta' }, plus);
+console.log(miss.terms.length);
+```
+
+```text
+5 true false
+true
+true
+0
+```
+
+Each record exposes the two factor partitions, their original root indices and
+return degrees 3 and 1, the published label, its rational component mark, its
+full mixed-centralizer order and the native ambient unipotent label of its
+square. Class existence stays separate from the value: even q rejects this
+stratum; odd q accepts zero Steinberg values at nontrivial unipotence and the
+proved zero of the Phi12 row. Unknown rows or incompatible owners throw.
+
+### The coupled rational class calculation
+
+The connected centralizer has four geometric A1 factors. Frobenius cycles three
+and fixes one, so the simply connected covering fixed group is
+`SL2(q^3) × SL2(q)`. Restricting the caller's X basis to the four
+covering fundamental weights certifies that the fixed cover-center kernel is
+exactly the diagonal sign. Its order-three action on a 2-group gives the same
+order-two H1. Thus the map on finite points has kernel of order two and image
+of index two, in both isogenies; their geometric kernels can differ. The latter coset induces the simultaneous nonsquare
+diagonal automorphism on both return factors. It is essential to retain this
+common quotient when classifying rational unipotence.
+
+Here is a direct proof of the five rational labels. A regular unipotent `t_b` in
+SL2 over an odd field has two square classes of its nonzero parameter b.
+The common outer coset flips both square classes simultaneously: its connecting
+cocycle is the same central −1 in the fixed A1 and, after three returns, also
+−1 in the length-three cycle. Unipotents lift uniquely through the central
+isogeny, since multiplication by a nontrivial central semisimple element cannot
+preserve unipotence. Thus there is one label on each single-regular support and
+two labels on the both-regular support. The identity gives the fifth label.
+The simply connected-to-adjoint triality isogeny is a finite-point isomorphism,
+as proved above, so this calculation transports to both native forms.
+
+The resulting full centralizer orders in the ambient finite group are:
+
+| Published class | Partitions at degrees (3,1) | Centralizer order |
+| --------------- | --------------------------- | ----------------- |
+| `[2,0]`         | (11,11)                     | q^4(q^6−1)(q^2−1) |
+| `[2,1]`         | (11,2)                      | q^4(q^6−1)        |
+| `[2,2]`         | (2,11)                      | q^4(q^2−1)        |
+| `[2,3]`         | (2,2), first rational mark  | 2q^4              |
+| `[2,4]`         | (2,2), second rational mark | 2q^4              |
+
+For a nonidentity support the outer coset flips at least one active square
+class, so it contributes no additional centralizer elements. Dividing the two
+rank-one centralizer orders by the common central kernel gives the entries in
+the table. The five class sizes inside this centralizer sum symbolically to
+`1+(q^2−1)+(q^6−1)+(q^2−1)(q^6−1)=q^8`, independently checking the count.
+
+### Ordered signs and the primary representative anchor
+
+The root-parameter normalization is taken from
+[Himstedt, Tables A.9 and A.11–12](https://www.math.rwth-aachen.de/homes/Frank.Himstedt/Thesis.pdf#page=189).
+In that relative-root convention h4 is `h(1,−1,1,1)`. For a nonsquare zeta in
+F_q, the products
+
+- `h4 x_beta(1) x_(2alpha+beta)(−1)` fuse to `[2,3]`;
+- `h4 x_beta(1) x_(2alpha+beta)(−zeta)` fuse to `[2,4]`.
+
+If b is the degree-three root parameter and c the degree-one parameter, the
+normalized mark is `delta = kappa(−bc)`, with the degree-three quadratic character
+used on b. It is +1 for the first representative and −1 for the second. The odd
+extension preserves the square class of zeta. Accordingly `normalizedSquareProduct`
+means this pinned invariant; the unnormalized `kappa(bc)` equals
+`kappa(−1)*delta` and changes its ordering between the two odd-q residue regimes.
+The formula never chooses a numerical nonsquare or a generator.
+
+There is an apparent torus typo in Table A.7: its both-regular rows combine h2
+with the beta and 2alpha+beta root factors. The Cartan pairing makes h2 negate
+both of those groups. As they commute, each printed product would square to one.
+Tables A.11–12 instead give the commuting h4 representatives above and their
+explicit fusion. The implementation uses that fusion. Transport to arbitrary
+external matrix models still requires their declared root-group pinning.
+
+At q=3 an independent [CTblLib 1.3.11 table](https://sources.debian.org/src/gap-ctbllib/1.3.11-1/data/ctotwis1.tbl/),
+`MOT("3D4(3)")`, fixes this order through the square map. Columns 11 and 12
+have centralizer order 162 and square to columns 5 and 6, with centralizer
+orders 170586 and 91854. These are the native ambient labels `3311(11)` and
+`3311(2)`, respectively, also fixed independently by their distinct centralizer
+polynomials. The unique degree-3942 row `^3D4[1]` gives −5 and 4 in that order.
+The tests retain the source version and exact file hash. This is a companion
+check of the ordered symbolic formula, not its all-q proof.
+
+### Local Green values and the full Fourier step
+
+The bridge supplies the ordinary return Green rows of the coupled centralizer;
+its global Springer/ICC provider remains a separate capability. In the existing
+rank-one provider the identity Green values are `1+q` and `1−q`, and both
+regular rational labels have value one. For the length-three cycle substitute
+q^3 exactly. The return twist is the parity of the Weyl word along that cycle;
+the fixed root has its own parity. Ordinary Green functions are invariant under
+the central isogeny, so their product gives every local uniform coefficient,
+while the two both-regular rational labels remain distinct.
+
+The shared rational Weyl-coset construction then retains every actual torus
+point and transport. Four rational torus types meet this involution. Two have
+three matching points and the mixed-sign types have just one; treating their
+characters as independent product residues would lose this distinction.
+The remaining three types, including Phi12, have odd order at odd q and miss
+the involution. The independent references give the corresponding three- or
+one-term parity character sum on every one of the five columns.
+
+For the unipotent irreducibles, let `E_i` be the existing seven preferred Weyl
+extensions. Their principal almost-character values are obtained from
+`(1/192) sum_c |c| E_i(c) R_{T_c}(1)(su)`, using the seven complete torus types.
+This is the published uniform scalar-product inversion, with every local Green
+factor computed above. It leaves one nonprincipal coordinate.
+
+In the existing Fourier convention, the published involution columns give that
+last almost-character value as zero on `[2,0..2]` and `delta*q^2` on the two
+both-regular classes. This is a normalization translation from the full
+Deriziotis–Michler table: applying the inverse existing Fourier matrix to its
+eight named rows gives exactly those five entries. Both pinned odd-q tables
+verify the same polynomial identities. It is an independently supplied
+nonuniform input; the uniform torus columns alone do not determine it.
+
+Multiplying the complete eight-coordinate vector by the existing ordered
+Fourier matrix gives all eight actual unipotent rows. For example, on a
+both-regular class the four nonsingleton-family rows are:
+
+| Native ordinary row | Exact value       |
+| ------------------- | ----------------- |
+| `phi2,1`            | (1+delta\*q^2)/2  |
+| `^3D4[1]`           | −(1+delta\*q^2)/2 |
+| `phi2,2`            | (1−delta\*q^2)/2  |
+| `^3D4[-1]`          | (delta\*q^2−1)/2  |
+
+Their uniform projections are respectively 1/2, −1/2, 1/2, −1/2, independent
+of delta. The other rows and the three remaining columns are computed by the
+same inversion, with no nonuniform term on those supports. Thus the reconstruction
+recovers the individual values and the rational distinction without averaging
+two rows or fitting a field-size sample.
+
+The exact tests compare all forty unipotent coefficients and the twenty
+nonzero regular-toral coefficients against `3D4.11` and `.13`, and confirm the
+stratum is absent in `3D4.0`. They check both triality orientations and native
+isogenies. All statements here hold for every odd prime power, including q=3;
+no large-field or defining-prime bound is used.
+
 ## Remaining triality scope
 
-The new bridge covers supported proper nonempty type-A centralizers with
-connected center. Disconnected-center strata, including isolated fixed-space
-centralizers, need further rational-label transport. The general regular-torus
+The type-A bridge covers supported proper nonempty centralizers with connected
+center. The separate involution bridge now covers the coupled `[2,*]` stratum,
+all its unipotent irreducible rows and its regular-toral rows. Other nonunipotent
+Lusztig series still need their own reconstruction. The general regular-torus
 route requires a certified symbolic ordinary Green lookup; it does not yet
 accept ambient unipotent or regular-semisimple inputs. Those inputs remain
 available for Phi12 through its existing API.
 
-Nonregular dual characters and the nontoral Lusztig series require their own
-ordinary-row reconstruction. Central extensions such as `3gpin8` also require
+The new unipotent Fourier reconstruction is localized to the involution
+stratum. Other nonregular dual characters and nontoral series require further
+ordinary-row routes. Central extensions such as `3gpin8` also require
 full central-character transport. Existing Green, unipotent, ICC and Levi
 support does not by itself provide those arbitrary ordinary irreducible values.
 The equal-valued characteristic-two u6/u7 matrix match and the unmarked ATLAS

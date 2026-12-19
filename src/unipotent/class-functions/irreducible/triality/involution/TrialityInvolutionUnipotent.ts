@@ -1,5 +1,5 @@
 import { LaurentPolynomial, q } from '../../../../../algebra/LaurentPolynomial.js';
-import { Rational } from '../../../../../algebra/Rational.js';
+import type { Rational } from '../../../../../algebra/Rational.js';
 import { RationalLaurentPolynomial } from '../../../../../algebra/RationalLaurentPolynomial.js';
 import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
 import { twistings } from '../../../../../rootdata/Twistings.js';

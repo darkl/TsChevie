@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
-import { matrixPower } from '../src/algebra/Matrix.js';
+import { matrixPower, transpose } from '../src/algebra/Matrix.js';
+import { smithNormalForm } from '../src/algebra/IntegerLattice.js';
 import { characteristicPolynomial } from '../src/algebra/CharacteristicPolynomial.js';
 import { connectedOrderPolynomial } from '../src/rootdata/semisimple/rational/ReductiveOrder.js';
 import {
@@ -48,6 +49,22 @@ it('retains all five source-marked rational classes of the coupled involution ce
     a.q.pow(4).mul(2),
   ];
   expect(classes.map((c) => c.centralizerOrder)).toEqual(centralizers);
+  const unipotentCountTwice = classes.reduce(
+    (sum, c) => sum.add(classes[0].centralizerOrder.mul(2).divExact(c.centralizerOrder)),
+    a.LaurentPolynomial.of(0),
+  );
+  expect(unipotentCountTwice.equals(a.q.pow(8).mul(2))).toBe(true);
+  const sc = a.trialityInvolutionClasses(a.rootdatum('3D4sc'))[0].centralizer;
+  const restriction = transpose(sc.W.simplecoroots);
+  expect(smithNormalForm(restriction).diagonal.map((row, i) => row[i])).toEqual([1n, 1n, 1n, 2n]);
+  expect(restriction.every((row) => row.reduce((sum, x) => sum + x, 0) % 2 === 0)).toBe(true);
+  const adjointRestriction = transpose(classes[0].centralizer.W.simplecoroots);
+  expect(smithNormalForm(adjointRestriction).diagonal.map((row, i) => row[i])).toEqual([
+    1n,
+    2n,
+    2n,
+    2n,
+  ]);
 });
 
 it('computes a nonzero mixed toral expression and a proven Phi12 miss before choosing q or theta', () => {
@@ -185,5 +202,48 @@ it('uses the correct commuting involution from the primary fusion, rather than t
   for (const root of [2, 7, 8, 9]) {
     expect(G.W.roots[root].reduce((s, x, i) => s + x * correct[i], 0) % 2).toBe(0);
     expect(Math.abs(G.W.roots[root].reduce((s, x, i) => s + x * wrong[i], 0) % 2)).toBe(1);
+  }
+});
+
+it('rejects unsupported owners and labels separately from an existing class with zero Steinberg value', () => {
+  expect(() => new a.TrialityInvolutionClass(G, 5 as a.TrialityInvolutionClassIndex)).toThrow(
+    /0..4/,
+  );
+  expect(() => a.trialityInvolutionClasses(a.spets(a.rootdatum('so', 8)))).toThrow(/triality/);
+  const cl = a.trialityInvolutionClasses(G)[3];
+  const zero = a.trialityInvolutionUnipotentValue(G, 'phi1,6', cl);
+  expect(zero.value.isZero).toBe(true);
+  expect(zero.specialize(3)).toBe(0n);
+  expect(() => a.trialityInvolutionUnipotentValue(G, 'not-a-row', cl)).toThrow(/character/);
+  const foreign = a.trialityInvolutionClasses(a.rootdatum('3D4sc'))[3];
+  expect(() => a.trialityInvolutionUnipotentValue(G, 'phi1,6', foreign)).toThrow(/owned/);
+});
+
+it('specializes genuinely regular nontrivial torus characters on the mixed involution class', () => {
+  const cl = a.trialityInvolutionClasses(G)[1];
+  const selections = [
+    { family: 6, q: 5, character: [3, 0, 1, 0], value: -126 },
+    { family: 8, q: 3, character: [1, 0, 0, 0], value: 28 },
+    { family: 11, q: 3, character: [0, 0, 1, 0], value: -26 },
+    { family: 15, q: 3, character: [2, 1, 0, 0], value: 26 },
+  ];
+  for (const selected of selections) {
+    const reference = involutionToralOracle.find((r) => r.family === selected.family);
+    if (reference === undefined) throw new Error('Missing independent toral coefficient oracle');
+    const torus = a
+      .twistings(G, [])
+      .find((T) =>
+        characteristicPolynomial(T.F).equals(new a.LaurentPolynomial(reference.torusOrder)),
+      );
+    if (torus === undefined) throw new Error('Missing the referenced rational torus');
+    const f = a.trialityRegularTorusCharacterExpression(G, { torus, name: 'theta' }, cl);
+    expect(
+      f
+        .specialize({ fieldSize: selected.q, character: selected.character, eigenvalues: {} })
+        .value.equals(selected.value),
+    ).toBe(true);
+    expect(() =>
+      f.specialize({ fieldSize: selected.q, character: [0, 0, 0, 0], eigenvalues: {} }),
+    ).toThrow(/regular character/);
   }
 });

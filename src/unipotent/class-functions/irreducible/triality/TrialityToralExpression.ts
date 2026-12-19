@@ -29,7 +29,7 @@ import type {
  * Actual regular toral irreducibles of triality D4, with q formal.
  * This first family is Deriziotis–Michler [14,0], on the Phi12 torus.
  * Supplied classes are native rational unipotents, regular semisimple points,
- * or certified marked Jordan classes with a proper type-A centralizer.
+ * or certified marked Jordan classes, including coupled involution centralizers.
  */
 export class TrialityToralCharacterExpression {
   readonly group: RootDatum;
