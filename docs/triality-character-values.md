@@ -36,8 +36,10 @@ stratum; their presence does not supply values on every class.
 
 Use `conditions` for class availability, `characterConditions` for the row's
 field/residue domain, `combination` for the normalized torus formula,
-`contributions` for individual transports and `terms` for the collected theta
-sum. A valid class can have a torus miss or character cancellation. Its
+`contributions` for individual transports and `terms` for the formula summands.
+The A1/A2 routes collect equal scalar arguments. The dual involution route
+keeps each term's prescribed `twiceCharacterWeight`, even when bare arguments
+agree. A valid class can have a torus miss or character cancellation. Its
 availability and the character conditions are still checked before an exact
 specialization returns zero.
 
