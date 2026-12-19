@@ -2717,6 +2717,65 @@ true
 4
 ```
 
+## Reference marking for the nonsplit toral family
+
+The independent `[15,0]` fixtures in `test/fixtures/TrialityNonsplitToralOracle.ts`
+use Deriziotis–Michler, Theorem 4.3 / Table 4.4, through the three pinned
+[symbolic references](#exact-sources-and-ordered-labels). They retain `q`,
+the two class parameters and the two character parameters symbolically.
+The generic toral engine can already use this source; the named parameter
+facade remains to be added.
+
+Put M=q³+1, L=q+1 and R=q²−q+1. Choose g of order M in the kernel of
+N\_(Fq⁶/Fq³), and use the compatible base generator h=g^R, of order L.
+For a=g^A, b=h^B, the ordered dual pairing is
+
+$$
+ \theta_{k,l}(a,b)=\exp\bigl(2\pi i(Ak/M+Bl/L)\bigr).
+$$
+
+The source uses k modulo M and l modulo L. The two base generators are
+therefore calibrated together. In the default adjoint root frame the
+primitive weights are u=(1,0,0,0) and v=(1,1,1,1), and the torus has the
+full action $F_T=-F$. The corresponding original-X coordinates are
+
+$$
+ (a,a^{q^2},b/N_{\mathbb F_{q^6}/\mathbb F_{q^2}}(a),a^{-q});
+$$
+
+here the norm is a^R on this subgroup.
+The twelve regular monomials check each coordinate with its own cyclic
+modulus, including that norm map. They fix the symbolic source labels
+relative to this marking, without assigning an external matrix generator.
+
+The mixed column conventions are:
+
+| Source columns | Marked chart and unipotent labels                        | Exact check                                                |
+| -------------- | -------------------------------------------------------- | ---------------------------------------------------------- |
+| `[7,0..1]`     | (1,1,z,1), N\_(Fq²/Fq)(z)=1; `11,11,11` and `2,2,2`      | Six ordered joint theta arguments; coefficients 1−q³ and 1 |
+| `[9,0..2]`     | (z,z^(q²),1,z^(−q)), ord(z) divides R; `111`, `21`, `3`  | (z,1) and (z⁻¹,1); coefficients −(q−1)R, 1−2q, 1           |
+| `[10,0..1]`    | Same negative chart, z of order dividing M; `11` and `2` | Six arguments including N(z)=z^R; coefficients 1−q and 1   |
+
+The existing full root-pattern conditions distinguish these strata; field
+membership alone does not select them. Positive-torus strata `[3,*]`,
+`[4,*]` and `[5,*]` have zero source entries. A named facade must keep
+those proved torus misses separate from unsupported class input.
+
+The ordered native `3311(11)` and `3311(2)` columns use their existing
+source u3/u4 identification: their respective `[15,0]` coefficients are
+−(2q−1)(q²+q+1) and −2q³+q²−q+1. The fixtures check that order directly.
+The five odd-q involution columns retain the established c2,0..4 marks;
+this uniform row gives the same coefficient on c2,3 and c2,4 and cannot
+independently distinguish that pair. Likewise, its equal values on the
+two characteristic-two regular native marks do not identify their separate
+external u6/u7 matrix representatives. Those external identifications
+remain the existing separate label tasks. No unordered-value match is
+used to assign a new label.
+
+For even q the reference character-sum rule gives
+q(q−2)(q²+2)/12 admissible rows, so the `[15,0]` row domain is empty at
+q=2. This differs from a valid row having value zero on a supplied class.
+
 ## Remaining triality scope
 
 The seven nontrivial-semisimple positive-rank source families
