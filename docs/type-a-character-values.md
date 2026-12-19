@@ -252,7 +252,8 @@ GU₂(3) coordinate of residue 1 modulo 8 has restriction index two.
 Its GU value supplies a sum of two SU characters. The current SU API
 raises an explicit error for an individual value on either rational
 label. The split SL intertwiner implementation is separate from this
-unitary baseline.
+unitary baseline. See the [ordered SU and PSU trace derivation](unitary-clifford-traces.md)
+for the mathematical reduction, rational origins and independent checks.
 
 ## Determinant fibres and the unipotent part
 
