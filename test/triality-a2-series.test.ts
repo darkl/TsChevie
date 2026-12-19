@@ -259,6 +259,70 @@ it('computes all eight marked Phi3-squared regular arguments with ordered signs 
   }
 });
 
+it('pins the h6 generator independently: theta(x^(q(q-1))) with coefficients 1,2,1', () => {
+  const x = a.symbolicElement('a', { fieldDegree: 3 });
+  const y = a.symbolicElement('b', { fieldDegree: 1 });
+  const coordinates = [x, a.symbolicFrobenius(x, 2), y, a.symbolicFrobenius(x)];
+  const expected = a.q.mul(a.q.sub(1));
+  for (const [i, unipotent] of trialityA2Partitions.entries()) {
+    const f = a.trialitySplitA2CharacterExpression(
+      G,
+      { name: 'theta', unipotent },
+      {
+        kind: 'regular-semisimple',
+        torus: a.subspets(G, []),
+        coordinates,
+      },
+    );
+    for (const phase of [expected, expected.neg()]) {
+      const value = f.terms
+        .filter((t) => powers(t.theta.argument[0])[0].equals(phase))
+        .reduce((s, t) => add(s, t.coefficient), new a.RationalLaurentPolynomial(0));
+      expect(value.equals(i === 1 ? 2 : 1)).toBe(true);
+    }
+    expect(
+      f.terms.every((t) => {
+        const [x, y] = powers(t.theta.argument[0]);
+        return y.isZero && (x.equals(expected) || x.equals(expected.neg()));
+      }),
+    ).toBe(true);
+    const root = a.CyclotomicNumber.rootOfUnity(31);
+    const options = {
+      fieldSize: 5,
+      eigenvalues: { a: new a.Rational(1, 124), b: new a.Rational(1, 2) },
+    };
+    const value = root
+      .pow(5)
+      .add(root.pow(-5))
+      .mul(i === 1 ? 2 : 1);
+    expect(f.specialize({ ...options, character: [1] }).value.equals(value)).toBe(true);
+    expect(f.specialize({ ...options, character: [-1] }).value.equals(value)).toBe(true);
+  }
+});
+
+it('proves the unitary A2 class miss while retaining its existence and all three unipotent labels', () => {
+  for (const characteristic of [0, 2]) {
+    const q = characteristic === 2 ? 2 : 3;
+    for (const label of ['111', '21', '3']) {
+      for (const unipotent of trialityA2Partitions) {
+        const cl = mixed(true, label, characteristic);
+        const f = a.trialitySplitA2CharacterExpression(G, { name: 'theta', unipotent }, cl);
+        expect(f.conditions).toBe(cl.conditions);
+        expect(f.terms).toEqual([]);
+        expect(
+          f
+            .specialize({
+              fieldSize: q,
+              character: [1],
+              eigenvalues: { a: new a.Rational(1, q * q - q + 1) },
+            })
+            .value.equals(0),
+        ).toBe(true);
+      }
+    }
+  }
+});
+
 it('keeps a proven torus miss, an absent row, and unsupported class inputs distinct', () => {
   const z = a.symbolicElement('z', { fieldDegree: 12 });
   const toral = a.trialityToralCharacterExpression(

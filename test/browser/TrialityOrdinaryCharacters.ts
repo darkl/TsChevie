@@ -7,6 +7,7 @@ import {
   trialityInvolutionCharacterExpression,
   unipotentClasses,
   trialitySplitA1CharacterExpression,
+  trialitySplitA2CharacterExpression,
   q,
   rootdatum,
   symbolicElement,
@@ -252,6 +253,23 @@ export function checkTrialityOrdinaryCharacters(): readonly string[] {
     throw new Error(
       'Packed triality regular transports, torus miss or separate odd-q row domain failed',
     );
+  const a2 = trialitySplitA2CharacterExpression(adjoint, { name: 'theta', unipotent: [2, 1] }, cl);
+  const seventh = CyclotomicNumber.rootOfUnity(7);
+  const a2Expected = seventh.add(seventh.pow(-1)).add(seventh.pow(5).add(seventh.pow(-5)).mul(2));
+  if (
+    a2.publishedCharacter[0] !== 4 ||
+    a2.publishedCharacter[1] !== 1 ||
+    !a2.characterCoordinates[0].modulus.equals(q.pow(2).add(q).add(1)) ||
+    a2.characterConditions[0].kind !== 'nonzero' ||
+    a2.terms.length === 0 ||
+    !a2
+      .specialize({ fieldSize: 2, character: [1], eigenvalues: { a: new Rational(1, 7) } })
+      .value.equals(a2Expected)
+  ) {
+    throw new Error(
+      'Packed split-A2 triality ordinary row, common Phi3 pairing or mixed coefficient failed',
+    );
+  }
   return [
     'triality ordinary toral characters, original lattice and marked theta pairing',
     'triality marked Jordan class, nonzero ordinary mixed value and proven empty intersection',
@@ -259,5 +277,6 @@ export function checkTrialityOrdinaryCharacters(): readonly string[] {
     'triality positive-rank and dual involution series, ordered return fields and exact theta arguments',
     'triality native unipotent labels and exact ordered s2 polynomials',
     'triality regular semisimple transports, nonzero value and validated torus miss',
+    'triality ordered split-A2 ordinary row, Phi3 character and symbolic mixed coefficients',
   ];
 }
