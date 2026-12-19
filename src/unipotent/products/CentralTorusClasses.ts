@@ -17,6 +17,7 @@ import {
   familyRationalClassPermutation,
   familyValueProvider,
   familyOrdinaryGreenRow,
+  familySymbolicOrdinaryGreenRow,
   type ScalarPolynomial,
 } from '../green/ClassProviders.js';
 import { unipotentClasses, type UnipotentClasses } from '../green/UnipotentClasses.js';
@@ -122,6 +123,12 @@ export class CentralTorusClassFamily implements UnipotentFamily<ScalarPolynomial
         );
       }
     }
+  }
+
+  /** The quotient retains the same field-independent ordinary Weyl row when certified. */
+  symbolicOrdinaryGreenRow(word: readonly number[]): number {
+    this.requireSupportedRootAction();
+    return familySymbolicOrdinaryGreenRow(this.model, word);
   }
 
   /** Root indices are unchanged by the adjoint quotient, including its ordinary torus classes. */

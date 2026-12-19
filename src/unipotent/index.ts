@@ -669,3 +669,12 @@ export {
   trialityJordanClass,
 } from './class-functions/irreducible/triality/TrialityJordanClass.js';
 export type { TrialityJordanClassParameter } from './class-functions/irreducible/triality/TrialityJordanClass.js';
+export {
+  TrialityRegularTorusCharacterExpression,
+  trialityRegularTorusCharacterExpression,
+} from './class-functions/irreducible/triality/TrialityRegularTorus.js';
+export type {
+  TrialityRegularTorusCharacter,
+  TrialityRegularCharacterCondition,
+} from './class-functions/irreducible/triality/TrialityRegularTorus.js';
+export type { TrialityJordanContribution } from './class-functions/irreducible/triality/TrialityJordanContributions.js';

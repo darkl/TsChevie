@@ -76,3 +76,33 @@ it('validates the connected label and actual Frobenius before returning a zero e
     }),
   ).toThrow(/owner/);
 });
+
+it('evaluates the first matching regular toral series on the split A2 Jordan family symbolically', () => {
+  const source = a.twistings(G, [])[6];
+  // Deriziotis–Michler [12,0] on [4,0], [4,1], [4,2], in all three GCT tables.
+  const coefficients = [a.q.sub(1).pow(2).mul(a.q.add(1)), a.q.neg().add(1), a.q.pow(0)];
+  for (const [i, label] of ['111', '21', '3'].entries()) {
+    const cl = a.trialityJordanClass(G, {
+      torus: T,
+      coordinates,
+      centralizerRoots: [2, 10],
+      characteristic: 2,
+      label,
+    });
+    const f = a.trialityRegularTorusCharacterExpression(G, { torus: source, name: 'theta' }, cl);
+    expect(f.parameter).toBe(cl);
+    expect(f.terms).toHaveLength(8);
+    expect(f.terms.every((t) => t.coefficient.equals(coefficients[i]))).toBe(true);
+    expect(f.terms.every((t) => t.theta.argument.length === G.W.rank)).toBe(true);
+    expect(f.characterRelations).toEqual(
+      source.F.map((row, j) => row.map((x, k) => a.q.mul(x).sub(j === k ? 1 : 0))),
+    );
+    expect(() =>
+      f.specialize({
+        fieldSize: 2,
+        character: [0, 0, 0, 0],
+        eigenvalues: { z: new a.Rational(1, 7) },
+      }),
+    ).toThrow(/regular character/);
+  }
+});

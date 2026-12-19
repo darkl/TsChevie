@@ -137,6 +137,11 @@ export class TypeAUnipotentFamily extends RationalValueProvider implements Unipo
     );
   }
 
+  /** Type-A ordinary row labels depend on the Weyl coset, independently of q. */
+  symbolicOrdinaryGreenRow(word: readonly number[]): number {
+    return this.ordinaryGreenRow(word);
+  }
+
   /** Locate the ordinary Weyl coset class on the caller's oriented A-chain. */
   ordinaryGreenRow(word: readonly number[]): number {
     const chain = typeAStandardLevi(this.group, []).chain;
@@ -280,6 +285,7 @@ export function withTypeAMetadata(
   return Object.freeze({
     ...values,
     ordinaryGreenRow: (word: readonly number[]): number => family.ordinaryGreenRow(word),
+    symbolicOrdinaryGreenRow: (word: readonly number[]): number => family.ordinaryGreenRow(word),
     rationalClassPermutation: family.rationalClassPermutation.bind(family),
     typeAClassParameters: family.typeAClassParameters,
     get classMetadata(): UnipotentClassMetadata {
