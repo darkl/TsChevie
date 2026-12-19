@@ -22,14 +22,18 @@ const domains = new WeakMap<RootDatumCoset, TrialityA1SeriesDomain>();
 export function trialityCubicA1SeriesDomain(input: RootDatumCoset): TrialityA1SeriesDomain {
   trialityDomainInput(input);
   const prior = domains.get(input);
-  if (prior !== undefined) return prior;
+  if (prior !== undefined) {
+    return prior;
+  }
   certifyRationalComponents(input);
   const fixed = trialityFixedCentralNode(
     input,
     'The cubic-center A1 series needs the fixed triality node',
   );
   const outer = [0, 1, 2, 3].find((i) => i !== fixed);
-  if (outer === undefined) throw new RangeError('Missing triality arm');
+  if (outer === undefined) {
+    throw new RangeError('Missing triality arm');
+  }
   const weight = input.W.simpleroots[outer];
   const first = multiply([weight], input.F)[0];
   const second = multiply([weight], matrixPower(input.F, 2))[0];
@@ -42,9 +46,11 @@ export function trialityCubicA1SeriesDomain(input: RootDatumCoset): TrialityA1Se
       (sum, x, j) => sum.add(lambda[j].mul(x)),
       LaurentPolynomial.of(0),
     );
-    if (pairing.isZero) roots.push(i);
-    else if (!allowed.some((p) => pairing.equals(p) || pairing.equals(p.neg())))
+    if (pairing.isZero) {
+      roots.push(i);
+    } else if (!allowed.some((p) => pairing.equals(p) || pairing.equals(p.neg()))) {
       throw new RangeError('No all-q cubic-center A1 root certificate in this paired frame');
+    }
   }
   const C = subspets(input, roots);
   if (

@@ -14,16 +14,17 @@ Choose a row route, then a class in that route's domain:
 - **Regular**: a `regular-semisimple` record with an owned root-free torus and original-X coordinates.
 - **Marked**: a certified `TrialityJordanClass` or one of the five odd-q `TrialityInvolutionClass` labels.
 
-| Ordinary rows                                                   | Public constructor                        | Supplied classes                                   | Character parameter                                              |
-| --------------------------------------------------------------- | ----------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------- |
-| [Phi12 `[14,0]`](#from-a-supplied-class-to-an-ordinary-formula) | `trialityToralCharacterExpression`        | Native, regular, marked, or a cyclic `phi12` point | Nonzero k modulo Phi12(q), identified under ±1 and ±q³           |
-| Regular toral series                                            | `trialityRegularTorusCharacterExpression` | Marked                                             | Original-X torus character with trivial rational Weyl stabilizer |
-| [Eight unipotent rows](#involution-and-mixed-classes-at-odd-q)  | `trialityInvolutionUnipotentValue`        | Five odd-q involution classes only                 | Native unipotent row name or global index                        |
-| [Split-center `[3,*]`](#a-positive-rank-ordinary-series)        | `trialitySplitA1CharacterExpression`      | Marked                                             | k modulo q−1, with 2k nonzero; k~−k                              |
-| [Nonsplit-center `[7,*]`](#the-two-nonsplit-center-a1-rows)     | `trialityNonsplitA1CharacterExpression`   | Native, regular, marked                            | k modulo q+1, with 2k nonzero; k~−k                              |
-| [Dual involution `[2,*]`](#the-four-dual-involution-rows)       | `trialityInvolutionCharacterExpression`   | Native, regular, marked; odd q                     | Prescribed quadratic lattice characters                          |
-| [Split A2 `[4,*]`](#the-three-split-a2-rows)                    | `trialitySplitA2CharacterExpression`      | Native, regular, marked                            | Nonzero k modulo q²+q+1; k~−k                                    |
-| [Unitary A2 `[9,*]`](#the-three-unitary-a2-rows)                | `trialityUnitaryA2CharacterExpression`    | Native, regular, marked                            | Nonzero k modulo q²−q+1; k~−k                                    |
+| Ordinary rows                                                   | Public constructor                         | Supplied classes                                   | Character parameter                                              |
+| --------------------------------------------------------------- | ------------------------------------------ | -------------------------------------------------- | ---------------------------------------------------------------- |
+| [Phi12 `[14,0]`](#from-a-supplied-class-to-an-ordinary-formula) | `trialityToralCharacterExpression`         | Native, regular, marked, or a cyclic `phi12` point | Nonzero k modulo Phi12(q), identified under ±1 and ±q³           |
+| Regular toral series                                            | `trialityRegularTorusCharacterExpression`  | Marked                                             | Original-X torus character with trivial rational Weyl stabilizer |
+| [Eight unipotent rows](#involution-and-mixed-classes-at-odd-q)  | `trialityInvolutionUnipotentValue`         | Five odd-q involution classes only                 | Native unipotent row name or global index                        |
+| [Split-center `[3,*]`](#a-positive-rank-ordinary-series)        | `trialitySplitA1CharacterExpression`       | Marked                                             | k modulo q−1, with 2k nonzero; k~−k                              |
+| [Cubic-center `[5,*]`](#the-two-cubic-center-a1-rows)           | `trialityCubicCenterA1CharacterExpression` | Native, regular, marked                            | k modulo q³−1, with (q−1)∤k and 2k nonzero; k~−k                 |
+| [Nonsplit-center `[7,*]`](#the-two-nonsplit-center-a1-rows)     | `trialityNonsplitA1CharacterExpression`    | Native, regular, marked                            | k modulo q+1, with 2k nonzero; k~−k                              |
+| [Dual involution `[2,*]`](#the-four-dual-involution-rows)       | `trialityInvolutionCharacterExpression`    | Native, regular, marked; odd q                     | Prescribed quadratic lattice characters                          |
+| [Split A2 `[4,*]`](#the-three-split-a2-rows)                    | `trialitySplitA2CharacterExpression`       | Native, regular, marked                            | Nonzero k modulo q²+q+1; k~−k                                    |
+| [Unitary A2 `[9,*]`](#the-three-unitary-a2-rows)                | `trialityUnitaryA2CharacterExpression`     | Native, regular, marked                            | Nonzero k modulo q²−q+1; k~−k                                    |
 
 Native inputs include either characteristic unless the row requires odd q.
 Marked type-A inputs retain the proper nonempty and certified Green-return
@@ -934,6 +935,176 @@ respectively even q, odd q congruent to 1 modulo 4, and odd q congruent to
 small-field evaluations are secondary checks. No generic character table
 is loaded by the runtime.
 
+## The two cubic-center A1 rows
+
+`trialityCubicCenterA1CharacterExpression` constructs the ordered ordinary
+rows `[5,0]` and `[5,1]`, with dual derived group SL2(q). Their common center
+character has modulus M=q³−1, rather than the q−1 or q+1 moduli of the
+SL2(q³) series. The dual trivial and Steinberg rows have degrees D and qD, where
+
+$$
+ D=(q+1)(q^2+q+1)(q^4-q^2+1)(q^2-q+1)^2.
+$$
+
+The `characterConditions` are typed `not-self-inverse` and `not-divisible`
+records. They require 2k≠0 modulo M and (q−1)∤k, independently of class
+existence. In particular this series has no admissible characters at q=2.
+Changing k by M, or replacing it by −k, does not change the row. A general
+Frobenius power of k is not silently identified with the same row.
+
+### A native mixed-class formula
+
+In the default adjoint root frame take the point
+(a,a^(q²),1,a^q), where a belongs to F\_(q³)×. Its complete root
+centralizer is the fixed simple A1 at node 2 when N(a)≠1 and a²≠1.
+The native labels `11` and `2` select identity and regular unipotence.
+The root equalities, complementary inequalities and field constraints remain
+available in `conditions`; construction chooses no numerical field.
+
+```ts
+import {
+  rootdatum,
+  subspets,
+  symbolicConstant,
+  symbolicElement,
+  symbolicFrobenius,
+  trialityJordanClass,
+  trialityCubicCenterA1CharacterExpression,
+} from 'tschevie';
+
+const G = rootdatum('3D4');
+const a = symbolicElement('a', { fieldDegree: 3 });
+const cl = trialityJordanClass(G, {
+  torus: subspets(G, []),
+  coordinates: [a, symbolicFrobenius(a, 2), symbolicConstant(1), symbolicFrobenius(a)],
+  centralizerRoots: [2],
+  characteristic: 0,
+  label: '2',
+});
+const f = trialityCubicCenterA1CharacterExpression(G, { name: 'theta', unipotent: 'trivial' }, cl);
+console.log(f.publishedCharacter.join(','), String(f.characterCoordinates[0].modulus));
+console.log(f.characterConditions.map((condition) => condition.kind).join(','));
+console.log(
+  f.terms.length,
+  f.terms.every((term) => term.coefficient.equals(1)),
+);
+console.log(f.characterWeight.join(','), f.dualLeviRoots.join(','));
+```
+
+```text
+5,0 q^3 - 1
+not-self-inverse,not-divisible
+4 true
+1,0,0,0 11
+```
+
+The four formal theta arguments are a, a⁻¹, a^(q²+q) and a^(−q²−q).
+Their trees remain in `terms`; no display-text parsing is needed. The dual
+Steinberg row on this mixed class has only theta(a)+theta(a⁻¹).
+On the semisimple class with label `11`, write
+A=theta(a)+theta(a⁻¹) and B=theta(a^(q²+q))+theta(a^(−q²−q)).
+The two coefficients are exactly (q+1)A+B and (q+1)A+qB.
+These are different Green allocations on the same class and torus family.
+
+### Integral dual pairing and normalization
+
+The following translates the published rank-one reconstruction into the
+library's original lattice; it makes no priority claim. Write F for the
+given triality action and choose t to be its first outer simple root in X.
+Put Phi3=q²+q+1 and
+
+$$
+ \lambda=t+qtF+q^2tF^2,\qquad M=q^3-1.
+$$
+
+Since F³=I, lambda(qF−I)=Mt. Pairing lambda with every positive coroot
+has exactly one zero. The other values are among
+
+$$
+ \pm2q^i,\quad \pm\Phi_3,\quad
+ \pm(\Phi_3-2q^i),\qquad i=0,1,2.
+$$
+
+Each Phi3−2q^i is a unit modulo M at every prime power q. Indeed their
+products with q²+q, q+1 and q²+1, respectively, are congruent to 2
+modulo M. Any common divisor therefore divides 2. At odd q these three
+values are odd; at even q M is odd. Thus they are coprime to M in both
+cases. Also q is a unit modulo M, and M=(q−1)Phi3. It follows that the
+zero-root subsystem is exactly one A1 precisely when 2k≠0 modulo M
+and (q−1)∤k. This proves the exclusions for every q, without testing field
+sizes. In the default frame the fixed dual root is root 11. It differs
+from the simple-root mark of the supplied class above: the class and dual
+character axes are distinct.
+
+In the adjoint model t is one cyclic coordinate on the split rational
+torus, of order M. The simply connected cover has no rational kernel or
+H¹ under triality, as in the [central-isogeny proof](#central-isogeny-and-ordinary-green-proof).
+Its finite rational torus map is an isomorphism. Pulling t back therefore
+retains its primitive order and fixes the character generator in both
+native lattices. The implementation computes t from the actual simple-root
+matrix, rather than inserting the displayed adjoint coordinate vector.
+
+Let beta be the unique zero root. It is F-fixed, and its reflection fixes
+t and lambda. The two physical return tori have full actions F and r_beta F,
+orders M(q−1) and M(q+1), and retain the same identity
+lambda(qF_T−I)=Mt on the entire rank-four lattice. The code checks these
+identities together with every dual-root pairing. Both triality orientations
+use the caller's full paired frame.
+
+The rank-one Jordan-decomposition rule gives
+
+$$
+ \chi_{5,0}=\tfrac12(R_{T_+}(\theta)+R_{T_-}(\theta)),\qquad
+ \chi_{5,1}=\tfrac12(R_{T_+}(\theta)-R_{T_-}(\theta)).
+$$
+
+Here the raw Deligne–Lusztig degrees are |G|\_p′/[M(q−1)] and
+−|G|\_p′/[M(q+1)]. Their half-sum and half-difference are D and qD,
+fixing the trivial/Steinberg ordering. This is the
+[Deriziotis–Michler Theorem 4.3 / Table 4.4](https://doi.org/10.1090/S0002-9947-1987-0896007-9)
+`[5,0/1]` normalization, checked independently against the pinned
+`3D4.0`, `3D4.11` and `3D4.13` entries. The evaluator uses the shared
+individual torus transports and Green coefficients, without storing those
+ordinary table entries at runtime.
+
+### Ordered reference checks and supported inputs
+
+The reference character is theta(g)=exp(2πik/M), for a chosen generator
+g of F\_(q³)×. In the mixed chart a=g^A, the last two phases above are
+the source ±Aq(q+1)k/M. The argument trees retain the ordinary Frobenius
+actions; construction does not specialize the character.
+
+For regular source column `[6,0]`, take a in F\_(q³)× and b in F_q×,
+with root coordinates (a,a^(q²),b/N(a),a^q). Both rows give six
+coefficient-one arguments
+
+$$
+ a^{\pm1},\quad (b/a)^{\pm1},\quad
+ (a^{q^2+q}/b)^{\pm1}.
+$$
+
+Calibrating a=g^A and b=(g^Phi3)^B gives precisely the source exponent
+pairs ±A, ±(Phi3 B−A), ±((q²+q)A−Phi3 B) modulo M. This pins the
+marked generator/dual pairing; it does not identify an unmarked external
+matrix generator automatically.
+
+Exact tests also compare every native unipotent column in both
+characteristics, all five ordered odd-q involution columns, the split A2
+columns and all four cyclic A1³ columns. They retain the original rational
+labels, including the two distinct `3311` marks on the q-Steinberg row.
+The generic entries agree in all three pinned regimes. The equal-valued
+characteristic-two `62` labels remain separate; no new external matrix
+ordering is asserted for them.
+
+The public route accepts the shared native unipotent, owned regular and
+certified marked mixed inputs. The class and Green-provider guards remain.
+Unitary A2 `[9,*]`, nonsplit cubic-center A1 `[10,*]` and regular Phi12
+`[14,0]` have proved empty torus intersections for these rows. An unknown
+stratum or unsupported centralizer throws before returning a formula;
+class nonexistence and excluded character residues still throw when the
+formal value has no terms. This adds supplied-row evaluation, not a class
+or irreducible enumerator.
+
 ## The four dual involution rows
 
 `trialityInvolutionCharacterExpression` evaluates the four ordinary rows
@@ -1695,6 +1866,10 @@ with its Phi6 pairing and unitary normalization. Other nonunipotent Lusztig seri
 still need their own reconstruction.
 The nonsplit-center `[7,*]` route adds its two ordered SL2(q³) rows on the
 same shared native and certified marked-class domain, with a Phi2 character.
+The cubic-center `[5,*]` route adds its two ordered SL2(q) rows, with
+modulus q³−1 and explicit divisor/self-inverse character exclusions, on the
+same shared class domain. The nonsplit cubic-center `[10,*]` series is
+still a separate missing ordinary-row route.
 The general regular-torus
 route requires a certified symbolic ordinary Green lookup; it does not yet
 accept ambient unipotent or regular-semisimple inputs. Those inputs remain

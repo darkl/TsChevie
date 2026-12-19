@@ -8,6 +8,7 @@ import {
   unipotentClasses,
   trialitySplitA1CharacterExpression,
   trialityNonsplitA1CharacterExpression,
+  trialityCubicCenterA1CharacterExpression,
   trialitySplitA2CharacterExpression,
   trialityUnitaryA2CharacterExpression,
   Coxeter,
@@ -388,6 +389,47 @@ export function checkTrialityOrdinaryCharacters(): readonly string[] {
       'Packed native A1-cubed class lost its integral frame or certified Green transport',
     );
   }
+  const cubicA = symbolicElement('cubicA', { fieldDegree: 3 });
+  const cubicClass = trialityJordanClass(adjoint, {
+    torus: subspets(adjoint, []),
+    coordinates: [
+      cubicA,
+      symbolicFrobenius(cubicA, 2),
+      symbolicConstant(1),
+      symbolicFrobenius(cubicA),
+    ],
+    centralizerRoots: [2],
+    characteristic: 0,
+    label: '2',
+  });
+  const cubicOrdinary = trialityCubicCenterA1CharacterExpression(
+    adjoint,
+    { name: 'theta', unipotent: 'trivial' },
+    cubicClass,
+  );
+  const cubicRoot = CyclotomicNumber.rootOfUnity(26);
+  const cubicExpected = [1, -1, 12, -12].reduce(
+    (sum, p) => sum.add(cubicRoot.pow(p)),
+    CyclotomicNumber.of(0),
+  );
+  if (
+    cubicOrdinary.publishedCharacter[0] !== 5 ||
+    cubicOrdinary.publishedCharacter[1] !== 0 ||
+    !cubicOrdinary.characterCoordinates[0].modulus.equals(q.pow(3).sub(1)) ||
+    cubicOrdinary.characterConditions[1].kind !== 'not-divisible' ||
+    !cubicOrdinary.characterConditions[1].divisor.equals(q.sub(1)) ||
+    cubicOrdinary.terms.length !== 4 ||
+    !cubicOrdinary.terms.every(
+      (term) => term.coefficient.equals(1) && term.theta.argument.length === 1,
+    ) ||
+    !cubicOrdinary
+      .specialize({ fieldSize: 3, character: [1], eigenvalues: { cubicA: new Rational(1, 26) } })
+      .value.equals(cubicExpected)
+  ) {
+    throw new Error(
+      'Packed cubic-center A1 ordinary row, symbolic character domain or mixed pairing failed',
+    );
+  }
   return [
     'triality ordinary toral characters, original lattice and marked theta pairing',
     'triality marked Jordan class, nonzero ordinary mixed value and proven empty intersection',
@@ -399,5 +441,6 @@ export function checkTrialityOrdinaryCharacters(): readonly string[] {
     'triality ordered unitary-A2 ordinary row, Phi6 pairing and normalized mixed coefficients',
     'triality nonsplit-center A1 ordered rows, Phi2 character and nonzero mixed coefficients',
     'triality native simply connected A1-cubed mixed class and explicit central-isogeny Green comparison',
+    'triality cubic-center A1 ordered ordinary row, exact mixed coefficients and separate character domain',
   ];
 }

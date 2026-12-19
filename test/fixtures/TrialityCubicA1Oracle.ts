@@ -75,3 +75,15 @@ export const cubicA1SplitA2: readonly (readonly (readonly bigint[])[])[] = [
   [[1n, 1n, 1n], [1n, 1n], [1n]],
   [[0n, 1n, 1n, 1n], [0n, 1n], []],
 ];
+
+/** Regular [6,0]: three arguments and their inverses, all with coefficient one.
+ * Arguments are a, b/a, a^(q^2+q)/b; b is in F_q. With g of order q^3-1,
+ * a=g^A and b=g^((q^2+q+1)B), these are exactly the source A,B phases. */
+export const cubicA1RegularPhasePairs: readonly (readonly [
+  readonly bigint[],
+  readonly bigint[],
+])[] = [
+  [[1n], []],
+  [[-1n], [1n]],
+  [[0n, 1n, 1n], [-1n]],
+];

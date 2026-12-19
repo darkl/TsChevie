@@ -408,12 +408,16 @@ Green and rational-label inputs; the original centralizer remains on the class.
 Class availability and ordinary-row field conditions stay separate.
 `involution` groups the coupled class, Green and Fourier operations. The
 sibling `a1`, `a2` and `s2` folders own their ordinary-row facades, lattice
-domains and public types: split/nonsplit-center A1, split/unitary A2 and the
+domains and public types: split/nonsplit/cubic-center A1, split/unitary A2 and the
 dual involution series, respectively. The small `series` group shares only
 weighted term collection, raw degree assembly, exact specialization and their
 typed records. Each family's Fourier/preferred-extension normalization and
 character restrictions remain in its own engine. The s2 route also retains
-its individual prescribed quadratic lattice weights. All routes use the same
+its individual prescribed quadratic lattice weights. `a1/TrialityCubicA1SeriesDomain.ts`
+certifies the cubic cyclic pairing and fixed dual A1 over q; the existing
+A1 domains retain their derived return field q³. The shared A1 expression
+keeps their public character-condition types and specialization exclusions distinct.
+All routes use the same
 connected class/Green adapter, preserving rational labels and transports.
 The controller boundaries retain each route's class and character guards.
 
