@@ -4,6 +4,7 @@ import {
   RationalLaurentPolynomial,
   trialityInvolutionClasses,
   trialityInvolutionUnipotentValue,
+  trialityInvolutionCharacterExpression,
   trialitySplitA1CharacterExpression,
   q,
   rootdatum,
@@ -150,10 +151,34 @@ export function checkTrialityOrdinaryCharacters(): readonly string[] {
       'Packed triality positive-rank series, ordered rows or character domain failed',
     );
   }
+  const fixedSteinberg = trialityInvolutionCharacterExpression(
+    adjoint,
+    { overQ: 'steinberg', overQ3: 'trivial' },
+    involutions[1],
+  );
+  const cycledSteinberg = trialityInvolutionCharacterExpression(
+    adjoint,
+    { overQ: 'trivial', overQ3: 'steinberg' },
+    involutions[1],
+  );
+  if (
+    fixedSteinberg.publishedCharacter[1] !== 1 ||
+    cycledSteinberg.publishedCharacter[1] !== 2 ||
+    !fixedSteinberg.degree.equals(q.pow(8).add(q.pow(4)).add(1).shift(1)) ||
+    !cycledSteinberg.degree.equals(q.pow(8).add(q.pow(4)).add(1).shift(3)) ||
+    fixedSteinberg.combination.length !== 4 ||
+    !fixedSteinberg.terms.every((t) => t.twiceCharacterWeight.length === t.theta.argument.length) ||
+    !fixedSteinberg.specialize({ fieldSize: 3, eigenvalues: {} }).value.equals(-1) ||
+    !cycledSteinberg.specialize({ fieldSize: 3, eigenvalues: {} }).value.equals(26)
+  ) {
+    throw new Error(
+      'Packed triality dual involution series lost its ordered return fields or quadratic pairing',
+    );
+  }
   return [
     'triality ordinary toral characters, original lattice and marked theta pairing',
     'triality marked Jordan class, nonzero ordinary mixed value and proven empty intersection',
     'triality coupled involution labels, ordered nonuniform values and independent square-map calibration',
-    'triality positive-rank Lusztig series, exact theta arguments and separate character domain',
+    'triality positive-rank and dual involution series, ordered return fields and exact theta arguments',
   ];
 }

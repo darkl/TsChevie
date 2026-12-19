@@ -67,9 +67,13 @@ export class TrialityInvolutionCharacterExpression<
       2 * Number(character.overQ3 === 'steinberg')) as 0 | 1 | 2 | 3;
     const combination = Object.freeze(
       domain.returns.map((entry) => {
-        const sign =
-          (character.overQ === 'steinberg' && !entry.splitOverQ ? -1 : 1) *
-          (character.overQ3 === 'steinberg' && !entry.splitOverQ3 ? -1 : 1);
+        let sign = 1;
+        if (character.overQ === 'steinberg' && !entry.splitOverQ) {
+          sign = -sign;
+        }
+        if (character.overQ3 === 'steinberg' && !entry.splitOverQ3) {
+          sign = -sign;
+        }
         return Object.freeze({
           torus: entry.torus,
           splitOverQ: entry.splitOverQ,

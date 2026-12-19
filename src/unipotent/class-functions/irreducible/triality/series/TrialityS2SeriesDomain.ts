@@ -35,7 +35,9 @@ const domains = new WeakMap<RootDatumCoset, TrialityS2SeriesDomain>();
 export function trialityS2SeriesDomain(input: RootDatumCoset): TrialityS2SeriesDomain {
   trialityDomainInput(input);
   const prior = domains.get(input);
-  if (prior !== undefined) return prior;
+  if (prior !== undefined) {
+    return prior;
+  }
   const fixed = trialityFixedCentralNode(input, 'The s2 series requires the fixed triality node');
   const lambda = input.W.simpleroots[fixed];
   const roots = input.W.coroots
@@ -54,18 +56,25 @@ export function trialityS2SeriesDomain(input: RootDatumCoset): TrialityS2SeriesD
   if (one === undefined || three === undefined) {
     throw new RangeError('The s2 series requires distinct q and q^3 rank-one return factors');
   }
-  const shortWord = reflectionWord(input.W, one.ambientRootIndices[0]);
-  const longWord = reflectionWord(input.W, three.ambientRootIndices[0]);
+  const fixedWord = reflectionWord(input.W, one.ambientRootIndices[0]);
+  const cycledWord = reflectionWord(input.W, three.ambientRootIndices[0]);
   const primePart = connectedOrderPolynomial(input).shift(-input.W.N);
   const returns = [0, 1, 2, 3].map((bits) => {
     const splitOverQ = (bits & 1) === 0,
       splitOverQ3 = (bits & 2) === 0;
-    const torus = subspets(
-      input,
-      [],
-      [...(splitOverQ ? [] : shortWord), ...(splitOverQ3 ? [] : longWord)],
-    );
-    const order = q.sub(splitOverQ ? 1 : -1).mul(q.pow(3).sub(splitOverQ3 ? 1 : -1));
+    const word: number[] = [];
+    let fixedSign = 1,
+      cycledSign = 1;
+    if (!splitOverQ) {
+      fixedSign = -1;
+      word.push(...fixedWord);
+    }
+    if (!splitOverQ3) {
+      cycledSign = -1;
+      word.push(...cycledWord);
+    }
+    const torus = subspets(input, [], word);
+    const order = q.sub(fixedSign).mul(q.pow(3).sub(cycledSign));
     const image = multiply([lambda], torus.F)[0];
     const stabilizer = trialityWeylActions(input.W).filter(
       (A) =>
@@ -82,7 +91,9 @@ export function trialityS2SeriesDomain(input: RootDatumCoset): TrialityS2SeriesD
       );
     }
     let sign = 1;
-    if (splitOverQ !== splitOverQ3) sign = -1;
+    if (splitOverQ !== splitOverQ3) {
+      sign = -1;
+    }
     return Object.freeze({
       torus,
       splitOverQ,

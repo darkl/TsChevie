@@ -401,7 +401,9 @@ owned-torus and character-name checks, fixed central node and symbolic weight
 evaluation. `TrialityToralDomain.ts` owns the Phi12 cyclic certificate. Marked
 Jordan classes and connected Green transports remain separate; `involution`
 groups the coupled class, Green and Fourier operations, and `series` groups
-the positive-rank ordinary formula with its lattice domain and public types.
+the split-center A1 and dual involution ordinary formulas with their lattice
+domains and public types. Both series reuse the same connected Green transports;
+the involution series retains its prescribed quadratic lattice weights.
 The controller boundaries retain each route's class and character guards.
 
 The orthogonal capability requires a certified semisimple SO ambient vector
