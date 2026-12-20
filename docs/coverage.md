@@ -1475,6 +1475,12 @@ states the additional norm and complementary-trace inputs needed.
 Higher cuspidal extension coefficients are a separate character-side
 problem even after a Green column is known.
 
+The [nonsquare GSp/PGSp audit](symplectic-character-formulas.md#ordinary-checks-with-an-exchanged-return-factor)
+checks actual ordinary series on exchanged Sp(q²) classes: exact marked cuspidal
+polynomials with GL primary ranks one through four, higher-return-rank Steinberg
+values, mixed unipotence and a single scalar-trivial PGSp descent condition.
+These are coefficient/argument checks, separate from external row-number matching.
+
 ### External labels and ordered correspondence
 
 | External convention                              | Internal data and verified match                                                                                                                                                                    | Unfinished correspondence                                                                                                                |

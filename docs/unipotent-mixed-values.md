@@ -267,6 +267,75 @@ characteristic the same public evaluator is checked against the stored Sp4(2)
 and Sp6(2) ordinary tables, with rows calibrated on unipotent classes first.
 Normal tests need neither GAP3 nor Julia.
 
+### Ordinary checks on the nonsquare multiplier coset
+
+The class-side centralizer contains GL and unitary primaries and optionally
+one exchanged Sp\_(2r)(q²) factor. Its rational unipotent label is over q².
+An orthogonal block in a character parameter belongs to the dual centralizer;
+it is not an additional class-side input.
+
+The [parabolic check](symplectic-character-formulas.md#ordinary-checks-with-an-exchanged-return-factor)
+gives independent formulas for nontrivial ordinary series, including a
+nonuniform cuspidal residual row. Exact tests cover two GL unipotent rows,
+mixed primary partitions and both exchanged rational marks. Higher return
+ranks use the trivial and signed Steinberg formulas. These checks require
+no new runtime API or lower bound on odd q.
+
+This example selects an ordinary row and a mixed projective class before
+choosing the field. The source is the GL₂ trivial unipotent row with
+determinant character η, and the GSp₄ cuspidal unipotent row B₂. The
+shared multiplier character is ω. PGSp descent is the single relation
+2k+2s≡0 (mod q−1), rather than separate conditions on η and ω.
+
+```ts
+import {
+  Rational,
+  projectiveSymplecticClassTypes,
+  rootdatum,
+  symplecticCharacterExpression,
+} from 'tschevie';
+
+const G = rootdatum('psp', 8); // Full rational PGSp, including nonsquare multipliers.
+const classes = projectiveSymplecticClassTypes(G, { characteristic: 0, scope: 'all' });
+const info = classes.classInfo({
+  primary: [{ degree: 1, sign: 1, partition: [1, 1] }],
+  selfDual: [{ root: 'exchanged', rank: 1, unipotentLabel: '2(11)' }],
+  multiplierSquareClass: 'nonsquare',
+  scalarOrder: 1,
+});
+const chi = symplecticCharacterExpression(
+  G,
+  {
+    characteristic: 0,
+    residual: { rank: 2, characterIndex: 5 }, // Native B2 row.
+    factors: [{ degree: 1, sign: 1, partition: [2], character: 'eta' }],
+    multiplierCharacter: 'omega',
+  },
+  info.parameter,
+);
+
+console.log(info.classExists(5));
+console.log(
+  chi
+    .specialize({
+      fieldSize: 5,
+      character: [1, 1],
+      eigenvalues: { mu: new Rational(1, 4), rho: new Rational(1, 8), x1: 0 },
+    })
+    .value.toString(),
+);
+```
+
+```text
+true
+-18
+```
+
+Changing the return label to `2(2)` gives 12. The two return labels
+have the same regular Green values; those uniform inputs alone do not
+determine these ordinary values. The proof fixes the nonuniform sign.
+This example does not assign an external ordinary-table row number.
+
 ## Even-characteristic ordinary characters
 
 `symplecticCharacterExpression` computes an actual ordinary irreducible on a

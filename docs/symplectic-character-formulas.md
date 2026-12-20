@@ -1240,6 +1240,166 @@ numbered ordinary table. The field comparison fixes a continuation of
 the ordered cuspidals. A comparison with any other pinning needs its own
 normalization argument.
 
+## Ordinary checks with an exchanged return factor
+
+These checks concern supplied odd-characteristic GSp and PGSp classes.
+They add independent parabolic deductions to the tests, rather than a new
+runtime formula or a correspondence with external ordinary-row numbers.
+
+### Which class-side factors occur
+
+Let s have nonsquare multiplier μ. The involution on its eigenvalues is
+x ↦ μ/x. A nonfixed pair and its Frobenius orbit give a GL*m(q^d) or
+U_m(q^d) factor. A fixed eigenvalue satisfies x²=μ. There is no such
+eigenvalue in F_q: the two roots ρ,−ρ form one quadratic orbit. Their
+eigenspaces are symplectic, have equal even dimension 2r, and Frobenius
+exchanges them. Choosing the first member identifies the rational isometry
+centralizer of that pair with Sp*(2r)(q²). Thus
+
+$$
+ C_{\mathrm{Sp}}(s)^F =
+ \prod_i\mathrm{GL}_{m_i}(q^{d_i})
+ \times\prod_j\mathrm U_{m_j}(q^{e_j})
+ \times\mathrm{Sp}_{2r}(q^2),                                      \tag{8}
+$$
+
+with the last factor optional. This is also
+[Feng–Li–Zhang v2, §3.2 and Lemma 3.1](https://arxiv.org/pdf/2011.08476v2#page=8),
+translated from polynomial degrees to the trace-orbit degrees used here.
+In GSp there is one common multiplier, not an independent multiplier on
+each factor. In particular there is no orthogonal **class-side** factor
+to supply on this branch. The even orthogonal factor in an ordinary
+character parameter is on the dual, character side.
+
+Every base-field scalar is a square over F\_(q²). Consequently the common
+base-field similitude does not fuse the two discriminants of a rational
+Sp return label. The existing q² return labels must be retained.
+
+### Line induction in every return rank
+
+Let r≥1. On a (4r+2)-space take a paired pair of eigenlines with
+distinct x,y∈F*q^×, xy=μ, and an exchanged 4r-space as above, carrying
+an arbitrary rational unipotent return class v∈Sp*(2r)(q²). Let χ₀ be
+a unipotent character of GSp\_(4r) in its stated extension convention.
+For a determinant character η and multiplier character ω, assume the full
+dual centralizer is the inducing Levi. Equivalently use the existing
+full-or-isolated-quadratic condition for its single free plane.
+Then the ordinary row induced from η⊗χ₀ at the line parabolic has value
+
+$$
+ \omega(\mu)\bigl(\eta(x)+\eta(y)\bigr)\,\chi_0(s_0v).                \tag{9}
+$$
+
+**Proof.** The character-side reduction in the local calculation identifies
+this ordinary row with Harish–Chandra induction; the split-Levi sign is
+positive. The finite induced-character formula sums over stable isotropic
+lines. The exchanged space has no rational eigenvalue, so contributes no
+such line, even with nonidentity v. The only two lines are the x and y
+lines. Their perpendicular quotients both carry s₀v. The two determinants
+are x and y, proving (9).
+
+For χ₀ trivial the last factor is 1. For χ₀ Steinberg it is zero when
+v≠1, and otherwise it is
+
+$$
+ (-1)^r q^{2r^2}.                                                  \tag{10}
+$$
+
+Indeed Steinberg vanishes on nontrivial unipotence. Its semisimple value
+is ε*G ε_C times the p-part of the centralizer order. The split ranks,
+including the common scalar torus, are 2r+1 and r+1; the p-part of
+Sp*(2r)(q²) is q^(2r²). This proves the sign and power in (10).
+The exact tests use return ranks two and three, including both
+transvection marks. This is an ordinary nonunipotent series after η
+is selected, rather than just another unipotent-row identity.
+
+### A nonuniform cuspidal family in every ambient rank
+
+Let τ be the canonical GSp₄ extension of the cuspidal unipotent B₂ row.
+On an exchanged regular Sp₂(q²) return its two values, in the native
+labels 2(11),2(2), are
+
+$$
+ c_+(q)=(1+q)/2,\qquad c_-(q)=(1-q)/2.                              \tag{11}
+$$
+
+The ordered input (11) follows from the height-one bitrace and Fourier
+calculation in [the exchange-sign proof](#determining-the-exchange-sign).
+It is not selected by fitting an unordered ordinary-table pair.
+
+For m≥1 use the split Levi GL*m×GSp₄ in GSp*(2m+4). Induce
+(η∘det)ν⊗τ, and twist by ω∘μ, where ν is a GL_m unipotent character.
+Assume again that the full dual centralizer is this Levi, as enforced by
+the character domain. On the class take a paired x,y primary, xy=μ,
+with unipotent partition λ on the x-space E and the inverse transpose
+on its paired space, together with the exchanged return in (11). Then
+
+$$
+ c_\pm(q)\omega(\mu)
+ \sum_{k=0}^m\ \sum_{\substack{U\le E,\ uU=U\\\dim U=k}}
+ \eta(x^k y^{m-k})\
+ \nu\!\left(xu|_U\ \oplus\
+       y(u|_{E/U})^{-t}\right).                                   \tag{12}
+$$
+
+**Proof.** Apply the induced-character formula to stable isotropic
+m-spaces W. Primary decomposition splits W into its x, y and exchanged
+parts. An exchanged part has even rational dimension and is isotropic,
+so has dimension zero or two. In the latter case the residual four-space
+has only the x and y primaries, each of dimension two. Its semisimple
+centralizer is contained in the proper split GL₂ Levi. The spectral
+restriction identity proved in the local calculation expresses τ on that
+section by its Harish–Chandra restriction, which is zero by cuspidality.
+Thus these spaces contribute zero.
+
+When the exchanged part is zero, maximal isotropy in E⊕E\* gives exactly
+W=U⊕Ann(U), for a unique invariant U≤E. The quotient four-space retains
+the same exchanged return and rational mark. On W the matrix is the
+one displayed in (12), and its determinant's semisimple part is
+x^k y^(m−k). The unipotent determinant is one. Substituting (11) proves
+(12), with no additional multiplicity.
+
+For ν trivial, the inner factor is the number N\_(λ,k)(q) of invariant
+k-spaces. At λ=(1^m) it is the Gaussian binomial; at λ=(m) it is one,
+since a single Jordan block has one submodule of each dimension.
+At λ=(2,1) the four numbers are 1,q+1,q+1,1: the middle two counts
+are the projective lines in a two-dimensional kernel and its dual.
+
+For ν Steinberg and λ=(1^m), multiply the Gaussian binomial by
+q^[k(k−1)/2+(m−k)(m−k−1)/2], the p-part of the split GL*k×GL*(m−k)
+centralizer. For λ=(m), Steinberg vanishing leaves only k≤1 and
+m−k≤1. These give independent expected polynomials for a second row
+and exact zero tests.
+
+The tests compare typed character arguments and all polynomial
+coefficients before choosing a field. They use m=1,2,3,4 and both marks,
+as well as the mixed free partition (2,1). The q=3,5,9,25 specializations
+are secondary phase checks; there is no extra field-size hypothesis.
+The full-orbit and descent conditions may make a particular row family
+empty in a small field; that is its character domain, not an added bound
+on the formula.
+
+### Projective descent and the audit boundary
+
+The row in (12) has scalar character η(z^m)ω(z²), since ν and τ are
+central-trivial. It descends to PGSp exactly when this character is trivial.
+For calibrated exponents k,s this is mk+2s≡0 (mod q−1). The quotient
+value is the value on one lift, with no sum over scalar lifts.
+
+In the test at q=5 take x=1, μ a marked generator with phase 1/4,
+ρ of phase 1/8, and exponents (k,s)=(1,1), with m=2. At λ=(1,1)
+the two values are −18 and 12; at λ=(2) they are −3 and 2. The
+symbolic comparisons precede these checks. Relifting by a scalar of
+phase 1/4 preserves both values and the common descent condition.
+
+No additional formula or dispatch gap was found on this tested domain.
+This does not independently verify every ordinary entry in higher-defect
+series. In particular, independent values with both a nonprincipal
+higher-rank residual row and nontrivial allocated GL or unitary cycles
+remain a verification target. External GGGR/table label calibration and
+enumeration of ordinary row families are separate from evaluation of
+the supplied internal labels.
+
 ## References
 
 Labels in the proofs identify the inputs used. Section and theorem
