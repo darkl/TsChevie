@@ -155,7 +155,7 @@ try {
     const output = parseJson(await Promise.race([result, stopped]));
     assert(isJsonObject(output));
     assert.equal(output.ok, true, String(output.error));
-    assert(Array.isArray(output.checks) && output.checks.length === 88);
+    assert(Array.isArray(output.checks) && output.checks.length === 89);
     console.log('Packed native-browser checks passed: ' + output.checks.join(', '));
   } finally {
     clearTimeout(timer);
