@@ -9,6 +9,11 @@ ordered ordinary characters as inputs and leaves their ordering unchanged.
 
 ## Using the selector
 
+For every staircase parameter $k$, use the
+[shared selector](symplectic-gggr-staircase.md#using-the-selector).
+The following $k=2$ wrapper preserves the original named fields and
+character order.
+
 Import `sp8GelfandGraevSelector` from `tschevie` or `tschevie/unipotent`.
 Supply an odd prime power in the library's safe-integer field domain
 and all three square-class signs from the conventions below.

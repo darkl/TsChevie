@@ -138,7 +138,7 @@ it('preserves every existing wrapper field and the original ordered labels', () 
   }
 });
 
-it('uses the continued ordering at q=3 in arbitrarily higher rank without a field cutoff', () => {
+it('uses the continued ordering at q=3 and k=12 without a field cutoff', () => {
   const result = a.symplecticGelfandGraevSelector(12, 3, {
     longSquareClass: 1,
     binaryDeterminantSquareClasses: Array<1>(11).fill(1),
@@ -148,6 +148,21 @@ it('uses the continued ordering at q=3 in arbitrarily higher rank without a fiel
   expect(result.partition.reduce((sum, size) => sum + size, 0)).toBe(288);
   expect(result.multiplicities).toEqual([0, 1]);
   expect(result.selectedCharacter?.negative).toEqual(orders(12)[1]);
+});
+
+it('keeps the multiplicity exact when k exceeds the floating-point power range', () => {
+  for (const [k, expected] of [
+    [1025, [1, 0]],
+    [1026, [0, 1]],
+  ] as const) {
+    const result = a.symplecticGelfandGraevSelector(k, 3, {
+      longSquareClass: 1,
+      binaryDeterminantSquareClasses: Array<1>(k - 1).fill(1),
+      additiveSquareClass: 1,
+    });
+    expect(result.multiplicities).toEqual(expected);
+    expect(result.characters[0].negative[0]).toHaveLength(2 * k);
+  }
 });
 
 it('copies and freezes every public label, partition and convention array', () => {
@@ -204,13 +219,22 @@ it('validates rank, fields and every mark, including sparse or wrong-length arra
       ).toThrow(RangeError);
     }
   }
-  for (const binary of [[], [1, 1], [1, 1, 1, 1], [1, 0, 1], [1, undefined, 1], Array(3), null]) {
-    expect(() =>
-      Reflect.apply(a.symplecticGelfandGraevSelector, undefined, [
+  for (const binary of [
+    [],
+    [1, 1],
+    [1, 1, 1, 1],
+    [1, 0, 1],
+    [1, undefined, 1],
+    Array<1 | -1>(3),
+    null,
+  ]) {
+    expect(() => {
+      const result: unknown = Reflect.apply(a.symplecticGelfandGraevSelector, undefined, [
         4,
         3,
         { ...datum, binaryDeterminantSquareClasses: binary },
-      ]),
-    ).toThrow(RangeError);
+      ]);
+      return result;
+    }).toThrow(RangeError);
   }
 });

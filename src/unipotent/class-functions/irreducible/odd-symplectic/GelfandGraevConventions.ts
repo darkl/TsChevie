@@ -11,10 +11,7 @@ interface GelfandGraevField {
 }
 
 /** Fix the absolute-trace additive character and the evaluator's positive Gauss root. */
-export function gelfandGraevField(
-  fieldSize: number | bigint,
-  group: 'Sp8' | 'Sp18',
-): GelfandGraevField {
+export function gelfandGraevField(fieldSize: number | bigint, group: string): GelfandGraevField {
   const { q, characteristic: p, exponent: f } = finiteField(fieldSize, 0);
   if (p === 2) {
     throw new RangeError('The ' + group + ' GGGR selector requires odd characteristic');

@@ -35,6 +35,10 @@ async function verifyBrowser(consumer: string): Promise<void> {
     ['/browser/EvenSymplecticCharacters.js', 'test/browser/EvenSymplecticCharacters.ts'],
     ['/browser/Sp8GelfandGraevSelector.js', 'test/browser/Sp8GelfandGraevSelector.ts'],
     ['/browser/Sp18GelfandGraevSelector.js', 'test/browser/Sp18GelfandGraevSelector.ts'],
+    [
+      '/browser/SymplecticGelfandGraevSelector.js',
+      'test/browser/SymplecticGelfandGraevSelector.ts',
+    ],
     ['/browser/OrthogonalPolarCharacters.js', 'test/browser/OrthogonalPolarCharacters.ts'],
     ['/browser/EvenOrthogonalClasses.js', 'test/browser/EvenOrthogonalClasses.ts'],
     ['/browser/OrthogonalSimilitudeInduction.js', 'test/browser/OrthogonalSimilitudeInduction.ts'],
@@ -151,7 +155,7 @@ try {
     const output = parseJson(await Promise.race([result, stopped]));
     assert(isJsonObject(output));
     assert.equal(output.ok, true, String(output.error));
-    assert(Array.isArray(output.checks) && output.checks.length === 86);
+    assert(Array.isArray(output.checks) && output.checks.length === 87);
     console.log('Packed native-browser checks passed: ' + output.checks.join(', '));
   } finally {
     clearTimeout(timer);

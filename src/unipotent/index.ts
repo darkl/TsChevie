@@ -522,6 +522,12 @@ export {
 } from './class-functions/irreducible/odd-symplectic/InvolutionSeries.js';
 
 export {
+  symplecticGelfandGraevSelector,
+  type SymplecticGelfandGraevDatum,
+  type SymplecticGelfandGraevSelection,
+} from './class-functions/irreducible/odd-symplectic/SymplecticGelfandGraev.js';
+
+export {
   sp8GelfandGraevSelector,
   type Sp8GelfandGraevDatum,
   type Sp8GelfandGraevSelection,

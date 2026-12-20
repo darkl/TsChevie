@@ -1,5 +1,4 @@
-import type { SymbolRows } from '../../../classical/characters/ClassicalSymbols.js';
-import { gelfandGraevField } from './GelfandGraevConventions.js';
+import { symplecticGelfandGraevSelector } from './SymplecticGelfandGraev.js';
 import type { SymplecticInvolutionSeriesCharacter } from './InvolutionSeries.js';
 
 /** Rational marks for the opposition-free Sp18 GGGR at (6,4,4,2,2). */
@@ -40,15 +39,6 @@ export interface Sp18GelfandGraevSelection {
   readonly selectedCharacter?: SymplecticInvolutionSeriesCharacter;
 }
 
-const empty = Object.freeze([]);
-const upper = Object.freeze([0, 1, 2, 3, 4, 5]);
-const first: SymbolRows = Object.freeze([upper, empty]);
-const second: SymbolRows = Object.freeze([empty, upper]);
-const characters: Sp18GelfandGraevSelection['characters'] = Object.freeze([
-  Object.freeze({ negative: first, factors: empty }),
-  Object.freeze({ negative: second, factors: empty }),
-]);
-
 /**
  * Select the Sp18 pure negative D9 cuspidal pair using its marked GGGR at (6,4,4,2,2).
  * Fixes c(v)=(v-1)/(v+1), matrix trace and induction from U(lambda,-2)
@@ -65,66 +55,33 @@ export function sp18GelfandGraevSelector(
   fieldSize: number | bigint,
   datum: Sp18GelfandGraevDatum,
 ): Sp18GelfandGraevSelection {
-  const field = gelfandGraevField(fieldSize, 'Sp18');
-  const {
-    lengthSixSquareClass,
-    lengthFourDeterminantSquareClass,
-    lengthTwoDeterminantSquareClass,
-    additiveSquareClass,
-  } = datum;
-  if (
-    [
-      lengthSixSquareClass,
-      lengthFourDeterminantSquareClass,
-      lengthTwoDeterminantSquareClass,
-      additiveSquareClass,
-    ].some((s) => s !== 1 && s !== -1)
-  ) {
-    throw new RangeError('Supply all four GGGR square-class signs as +1 or -1');
-  }
-  let lengthFourWittSign: 1 | -1 = 1;
-  if (field.etaMinusOne !== lengthFourDeterminantSquareClass) {
-    lengthFourWittSign = -1;
-  }
-  let lengthTwoWittSign: 1 | -1 = 1;
-  if (field.etaMinusOne !== lengthTwoDeterminantSquareClass) {
-    lengthTwoWittSign = -1;
-  }
-  let centralSign: 1 | -1 = 1;
-  if (field.etaMinusOne === 1) {
-    centralSign = -1;
-  }
-  const data = {
-    fieldSize: field.fieldSize,
-    characteristic: field.characteristic,
-    exponent: field.exponent,
-    datum: Object.freeze({
-      lengthSixSquareClass,
-      lengthFourDeterminantSquareClass,
-      lengthTwoDeterminantSquareClass,
-      additiveSquareClass,
-    }),
-    gaussRootRatio: field.gaussRootRatio,
-    centralSign,
-    lengthFourWittSign,
-    lengthTwoWittSign,
-    characters,
-  } as const;
-  if (lengthFourWittSign === 1 || lengthTwoWittSign === 1) {
-    return Object.freeze({ ...data, multiplicities: Object.freeze([0, 0] as const) });
-  }
-  // On the supporting fibre the difference is -alpha*eta(a)*eta(2)*G/G0.
-  const difference =
-    -lengthSixSquareClass * additiveSquareClass * field.etaTwo * field.gaussRootRatio;
-  let index = 0;
-  let multiplicities: Sp18GelfandGraevSelection['multiplicities'] = [1, 0];
-  if (difference === -1) {
-    index = 1;
-    multiplicities = [0, 1];
-  }
-  return Object.freeze({
-    ...data,
-    multiplicities: Object.freeze(multiplicities),
-    selectedCharacter: characters[index],
+  const selection = symplecticGelfandGraevSelector(3, fieldSize, {
+    longSquareClass: datum.lengthSixSquareClass,
+    binaryDeterminantSquareClasses: [
+      datum.lengthTwoDeterminantSquareClass,
+      datum.lengthFourDeterminantSquareClass,
+    ],
+    additiveSquareClass: datum.additiveSquareClass,
   });
+  const data = {
+    fieldSize: selection.fieldSize,
+    characteristic: selection.characteristic,
+    exponent: selection.exponent,
+    datum: Object.freeze({
+      lengthSixSquareClass: datum.lengthSixSquareClass,
+      lengthFourDeterminantSquareClass: datum.lengthFourDeterminantSquareClass,
+      lengthTwoDeterminantSquareClass: datum.lengthTwoDeterminantSquareClass,
+      additiveSquareClass: datum.additiveSquareClass,
+    }),
+    gaussRootRatio: selection.gaussRootRatio,
+    centralSign: selection.centralSign,
+    lengthFourWittSign: selection.binaryWittSigns[1],
+    lengthTwoWittSign: selection.binaryWittSigns[0],
+    characters: selection.characters,
+    multiplicities: selection.multiplicities,
+  };
+  if (selection.selectedCharacter) {
+    return Object.freeze({ ...data, selectedCharacter: selection.selectedCharacter });
+  }
+  return Object.freeze(data);
 }

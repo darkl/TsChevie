@@ -38,9 +38,9 @@ numbered pair in an ordinary character table or prescribe a Gelfand–Graev pinn
 For the specified Cayley map and trace-compatible additive character,
 the [staircase GGGR proof](symplectic-gggr-staircase.md) computes the
 ordered multiplicities for the pure negative cuspidal pair in symplectic
-rank $k^2$. The public selectors cover
-[Sp₈ at (4,2,2)](symplectic-gelfand-graev-ordering.md) and
-[Sp₁₈ at (6,4,4,2,2)](sp18-gelfand-graev-ordering.md).
+rank $k^2$. Use the [shared selector](symplectic-gggr-staircase.md#using-the-selector),
+or its existing [Sp₈](symplectic-gelfand-graev-ordering.md) and
+[Sp₁₈](sp18-gelfand-graev-ordering.md) wrappers.
 The mathematical statements have no rank bound. An implementation can still
 reach its term budget or a limit of exact arithmetic.
 

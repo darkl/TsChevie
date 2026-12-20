@@ -19,10 +19,60 @@ where each smaller positive even size occurs twice. The key step is a
 simultaneous minimum for two families of sign-twisted Springer symbols.
 It makes only the diagonal local systems enter the calculation.
 
-The result is a deduction in the stated normalization. The public selector
-functions still cover [Sp₈](symplectic-gelfand-graev-ordering.md) and
-[Sp₁₈](sp18-gelfand-graev-ordering.md). No identification with an external
-character-table numbering is assumed.
+The result is a deduction in the stated normalization.
+The shared selector covers every $k$ with the field hypotheses below.
+No identification with an external character-table numbering is assumed.
+
+## Using the selector
+
+Import `symplecticGelfandGraevSelector` from `tschevie` or
+`tschevie/unipotent`. Supply the staircase parameter $k$, an odd
+prime power, and every rational mark. The binary determinants are in
+**increasing block size** $2,4,\ldots,2k-2$. For $k=1$ this list is empty.
+
+```ts
+import { symplecticGelfandGraevSelector } from 'tschevie';
+
+const selection = symplecticGelfandGraevSelector(4, 9, {
+  longSquareClass: 1,
+  binaryDeterminantSquareClasses: [-1, -1, -1],
+  additiveSquareClass: 1,
+});
+console.log(selection.rank, selection.partition.join(','));
+console.log(selection.binaryWittSigns.join(','));
+console.log(selection.multiplicities.join(','), selection.centralSign);
+console.log(selection.selectedCharacter?.negative[1].join(','));
+```
+
+```text
+16 8,6,6,4,4,2,2
+-1,-1,-1
+0,1 1
+0,1,2,3,4,5,6,7
+```
+
+The result supplies both characters in the existing order $A,A^t$,
+their multiplicities, field and Gauss-root metadata, and the copied
+marks. All returned objects and arrays are frozen. Supply
+`selectedCharacter` to
+[`symplecticInvolutionSeriesExpression`](unipotent-mixed-values.md#individual-sp-and-psp-rows)
+for an ordinary value at a supplied rational class.
+If one binary form is split, `multiplicities` is `[0,0]` and
+`selectedCharacter` is absent. This concerns the GGGR's support.
+
+The API accepts positive integral $k$ with safe natural dimension
+$2k^2$, and odd prime powers in the existing safe-integer field domain.
+There is no numerical lower bound on $q$ or $p$. Small fields use the
+[stated continuation hypotheses](#field-scope), including the cited
+base-change inputs. The API does not verify those mathematical inputs
+at runtime. Its character labels retain the ordinary evaluator's $G_0$
+normalization. An independently numbered table needs a matching of its
+row and additive-character conventions.
+
+The existing [`sp8GelfandGraevSelector`](symplectic-gelfand-graev-ordering.md#using-the-selector)
+and [`sp18GelfandGraevSelector`](sp18-gelfand-graev-ordering.md#using-the-selector)
+delegate to the same implementation at $k=2,3$ and retain their
+signatures, named fields and ordered labels.
 
 ## Datum and result
 

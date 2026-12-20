@@ -652,14 +652,15 @@ The individual labels continue the large-field ordering under prime
 extension. This uses the same normalized Harish–Chandra generators
 [as in §§4.1–4.2 and 4.9–4.11](https://www.numdam.org/item/MSMF_2004_2_96__1_0/),
 including the chosen Gauss root when the reflection parameter is one.
-The cuspidal choice is the continuation of §5.1. For the Sp₈ pair
-`[[0,1,2,3],[]]` and its transpose, the
-[marked Gelfand–Graev comparison](symplectic-gelfand-graev-ordering.md)
-identifies the selected row at every odd q. Use `sp8GelfandGraevSelector`
-with the three marked signs to obtain the existing character label.
-Use [`sp18GelfandGraevSelector`](sp18-gelfand-graev-ordering.md#using-the-selector)
-with all four marked signs for the ordered multiplicities at `(6,4,4,2,2)`.
-Other sources or table numberings require their own comparison.
+The cuspidal choice is the continuation of §5.1.
+For pure negative cuspidal pairs of rank $k^2$, the
+[marked staircase selector](symplectic-gggr-staircase.md#using-the-selector)
+returns the ordered multiplicities and ordinary labels from the long-chain,
+binary determinant and additive marks. Its binary list is ordered by
+sizes $2,4,\ldots,2k-2$.
+The existing `sp8GelfandGraevSelector` and `sp18GelfandGraevSelector`
+are the $k=2,3$ wrappers. Mixed cuspidal sources and external table
+numberings require their own comparison.
 The [proof of continuation](symplectic-character-formulas.md#continuation-to-all-odd-fields)
 uses the prime-degree base change and Glauberman preprints cited there.
 The comparison needs

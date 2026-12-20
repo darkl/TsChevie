@@ -51,7 +51,9 @@ Check [family coverage](docs/coverage.md#implemented-and-verified) by operation,
 isogeny, twist and characteristic. For ordinary irreducible values on a supplied
 Jordan class, see the [type-A](docs/type-a-character-values.md),
 [symplectic](docs/unipotent-mixed-values.md) and [orthogonal](docs/orthogonal-character-values.md#coverage-of-supplied-labels-and-classes)
-guides. The [triality route map](docs/triality-character-values.md#supported-rows-and-supplied-classes)
+guides. The [marked symplectic selector](docs/symplectic-gggr-staircase.md#using-the-selector)
+chooses a pure cuspidal row from its staircase GGGR at every square rank.
+The [triality route map](docs/triality-character-values.md#supported-rows-and-supplied-classes)
 connects each ordinary series to its accepted class inputs and marked pairing.
 These evaluators take a supplied character row and rational class.
 For splitting SL/SU restrictions, also supply the self-twist action, constituent

@@ -12,6 +12,11 @@ rank $k^2$.
 
 ## Using the selector
 
+For every staircase parameter $k$, use the
+[shared selector](symplectic-gggr-staircase.md#using-the-selector).
+The following $k=3$ wrapper preserves the original named fields and
+character order.
+
 Import `sp18GelfandGraevSelector` from `tschevie` or `tschevie/unipotent`.
 Supply the signs of the Cayley primitive forms and of the additive
 scale defined below.
