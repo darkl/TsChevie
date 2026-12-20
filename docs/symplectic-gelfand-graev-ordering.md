@@ -142,8 +142,8 @@ with the chosen square root, the split Springer data and the
 Waldspurger's Theorem 5.1 states a large-field result. For small fields
 we use the guide's ordered continuation with its stated base-change
 hypotheses. The finite sum only needs odd characteristic, including
-characteristic three. This comparison makes no assertion about the next
-pure negative cuspidal source, Sp₁₈ at $(6,4,4,2,2)$.
+characteristic three. The [Sp₁₈ comparison](sp18-gelfand-graev-ordering.md)
+uses Lie algebra Fourier transformation at $(6,4,4,2,2)$.
 
 ## Proof
 

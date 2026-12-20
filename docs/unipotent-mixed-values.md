@@ -657,6 +657,8 @@ The cuspidal choice is the continuation of §5.1. For the Sp₈ pair
 [marked Gelfand–Graev comparison](symplectic-gelfand-graev-ordering.md)
 identifies the selected row at every odd q. Use `sp8GelfandGraevSelector`
 with the three marked signs to obtain the existing character label.
+The [Sp₁₈ proof](sp18-gelfand-graev-ordering.md) gives the ordered
+multiplicities at `(6,4,4,2,2)` without adding a selector API.
 Other sources or table numberings require their own comparison.
 The [proof of continuation](symplectic-character-formulas.md#continuation-to-all-odd-fields)
 uses the prime-degree base change and Glauberman preprints cited there.

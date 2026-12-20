@@ -1483,7 +1483,7 @@ problem even after a Green column is known.
 | Odd-q symplectic Weil pair                       | Oscillator phase fixed on the split upper transvection, with the prescribed real/imaginary Gauss root                                                                                               | A different table's generator or additive character needs its change of convention                                                       |
 | An–Hiss θ₃, classes C₁/C₂                        | Ordered negative symbol `[[0],[2]]` and native marks `211(11)` / `211(2)`, checked symbolically in `sp4-ordinary-literature-comparisons.test.ts`                                                    | This rank-two match does not pin every higher cuspidal pair by an independent Gelfand–Graev datum                                        |
 | Deshpande θ₁₀ mixed row                          | The native cuspidal unipotent row B2 and the square classes of the two upper entries, with exact symbolic coefficients                                                                              | No arbitrary database numbering is inferred                                                                                              |
-| Odd-q symplectic cuspidal pairs                  | [Sp₈ on (4,2,2)](symplectic-gelfand-graev-ordering.md) has an ordered GGGR comparison at every odd q, with trace-compatible Gauss sums                                                              | Other cuspidal sources still need their own comparison. The S8(3) table match is relative to a marked Weil row                           |
+| Odd-q symplectic cuspidal pairs                  | Ordered GGGR comparisons for [Sp₈](symplectic-gelfand-graev-ordering.md) and [Sp₁₈](sp18-gelfand-graev-ordering.md) with trace-compatible Gauss sums                                                | Other sources need their own comparison. The S8(3) table match is relative to a marked Weil row                                          |
 | Split SL/PSL constituents                        | Whittaker-line origin and determinant label. Independent SL₂(3), repeated-quadratic GL₄(3), and composite-order SL₄(5) projectors fix those matches                                                 | No automatic matcher from arbitrary matrix or external table labels                                                                      |
 | SU/PSU constituents                              | Regular datum, signed Frobenius slots and Hermitian cut origin. Independent SU₂(3), PSU₃(2/5) and GU₄(3) plane checks fix the stated origins                                                        | General Hermitian matrix-to-origin conversion and arbitrary external row ordering are not implemented                                    |
 | Certified GO/PGO induced rows                    | Existing marked GSO row, its graph orbit, and scalar-trivial descent. Split tensor matrices independently check the sum                                                                             | External native GO/PGO row numbers are not assigned                                                                                      |
@@ -1510,8 +1510,10 @@ with its corrected Theorem C and Section 16.
 The [Sp₈ comparison](symplectic-gelfand-graev-ordering.md) computes both
 GGGR multiplicities. Only the anisotropic two-block multiplicity space
 supports the pair. The length-four mark and the trace Gauss sum determine
-the order there. This leaves the higher cuspidal sources open, including
-Sp₁₈ at `(6,4,4,2,2)`.
+the order there. For [Sp₁₈ at (6,4,4,2,2)](sp18-gelfand-graev-ordering.md)
+both binary forms must be anisotropic, and the six-chain and additive
+marks determine the order with the Gauss root ratio. Higher sources
+still need an ordered comparison.
 
 For split Ω restrictions, the analogous missing individual input is
 $\operatorname{Tr}(A\rho(g))$ for the normalized spinor self-twist

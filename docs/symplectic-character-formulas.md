@@ -35,9 +35,10 @@ A character label is a choice of representative. The algorithms can admit
 equivalent representatives. In particular the small-field ordering below
 continues a specified cuspidal convention. It does not identify an independently
 numbered pair in an ordinary character table or prescribe a Gelfand–Graev pinning.
-The [Gelfand–Graev comparison note](symplectic-gelfand-graev-ordering.md)
-computes the ordered Sp₈ multiplicities on the wave front `(4,2,2)`
-for the specified Cayley map and trace-compatible additive character.
+For the specified Cayley map and trace-compatible additive character,
+the Gelfand–Graev comparisons compute the ordered multiplicities in
+[Sp₈ at (4,2,2)](symplectic-gelfand-graev-ordering.md) and
+[Sp₁₈ at (6,4,4,2,2)](sp18-gelfand-graev-ordering.md).
 The mathematical statements have no rank bound. An implementation can still
 reach its term budget or a limit of exact arithmetic.
 
