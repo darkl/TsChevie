@@ -1468,11 +1468,14 @@ evidence of a missing ordinary value.
 On $C_4\perp E_4$ with a split identity four-space in characteristic two,
 the [positive three-cycle proof](outer-orthogonal-traces.md#the-positive-three-cycle-on-a-four-chain-with-split-fixed-complement)
 gives $Q_{(+3)}=(q^2-1)^2$ by rational parabolic descent.
-The public ordinary evaluator uses this single entry for the positive
-degree-three factor with trivial residual plane and either extension
-sign. Other individual torus types and rows requiring unresolved
-combinations remain guarded. The five averages and this entry do not
-supply a complete column.
+The [four-chain parabolic proof](outer-orthogonal-traces.md#full-positive-cycles-with-a-four-chain)
+extends the full positive-cycle value to every rank n≥3 and both
+rational fixed-space signs in split O₂ₙ⁺, with both extension signs.
+The public outer Springer API supplies the independent class,
+component-group and relative $B_{n-d^2}$ labels in arbitrary rank.
+Other individual torus types and unresolved ordinary combinations
+remain guarded. The [numerical comparison](outer-orthogonal-traces.md#numerical-comparison-still-required)
+needed for a complete normalized outer provider is stated separately.
 Higher cuspidal extension coefficients are a separate character-side
 problem even after a Green column is known.
 

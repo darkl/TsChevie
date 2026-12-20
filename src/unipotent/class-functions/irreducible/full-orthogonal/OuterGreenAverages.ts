@@ -30,30 +30,38 @@ function difference(a: ValuePolynomial, b: ValuePolynomial, scale: Rational): Va
   ]);
 }
 
-// Only the split C4 plus split identity four-space in O8+ is certified.
-// The two fixed planes may both be anisotropic, since their sum is split.
-// See the positive-three-cycle proof in docs/outer-orthogonal-traces.md.
-function positiveThreeCycleEntry(data: EvenFieldData): LaurentPolynomial | undefined {
+// One full positive cycle on C4 plus an identity complement in split O.
+// The two fixed-space Witt forms have the same rational-parabolic proof.
+function positiveFullCycleEntry(data: EvenFieldData): LaurentPolynomial | undefined {
   const { fixed, cycles } = data.parameter;
-  if (
-    data.fixedRank !== 4 ||
-    cycles.length !== 0 ||
-    typeof fixed === 'string' ||
-    fixed.length !== 3
-  ) {
+  const m = data.fixedRank - 2;
+  if (m < 1 || cycles.length !== 0 || typeof fixed === 'string') {
     return undefined;
   }
-  const chain = fixed.find((b) => b.kind === 'cyclic');
+  const chains = fixed.filter((b) => b.kind === 'cyclic');
   const planes = fixed.filter((b) => b.kind === 'paired' && b.length === 1);
   if (
-    chain?.length !== 4 ||
-    chain.form !== 'split' ||
-    planes.length !== 2 ||
-    planes[0].form !== planes[1].form
+    chains.length !== 1 ||
+    chains[0].length !== 4 ||
+    planes.length !== m ||
+    fixed.length !== m + 1
   ) {
     return undefined;
   }
-  return q.pow(2).sub(1).pow(2);
+  const tau = planes.reduce((sign, b) => (b.form === 'split' ? sign : -sign), 1);
+  if ((chains[0].form === 'split') !== (tau === 1)) {
+    return undefined;
+  }
+  let trace = q.pow(m).mul(-tau).add(1);
+  for (let i = 1; i < m; i++) {
+    trace = trace.mul(
+      q
+        .pow(2 * i)
+        .neg()
+        .add(1),
+    );
+  }
+  return trace;
 }
 
 // The five averages include 1/z_w. An individual certified entry has weight one.
@@ -73,10 +81,12 @@ function pivots(data: EvenFieldData, budget: number): Pivot[] {
     const vector = [1, determinant, 2 * positive, 2 * negative, 2 * positive * determinant];
     rows.forEach((r, i) => r.set(key, weight.mul(vector[i])));
   }
-  const positiveThree = positiveThreeCycleEntry(data);
-  if (positiveThree) {
-    values.push(positiveThree);
-    rows.push(new Map([...rows[0].keys()].map((key) => [key, new Rational(key === '3' ? 1 : 0)])));
+  const positiveFullCycle = positiveFullCycleEntry(data);
+  if (positiveFullCycle) {
+    values.push(positiveFullCycle);
+    rows.push(
+      new Map([...rows[0].keys()].map((key) => [key, new Rational(key === String(rank) ? 1 : 0)])),
+    );
   }
   for (const [i, weights] of rows.entries()) {
     let trace: ValuePolynomial = values[i];
@@ -115,11 +125,14 @@ function pivots(data: EvenFieldData, budget: number): Pivot[] {
  * character argument separate until its entire torus functional is known.
  */
 export class OuterGreenAverages {
-  readonly #basis: Pivot[];
+  #basis: Pivot[] | undefined;
+  readonly #data: EvenFieldData;
+  readonly #budget: number;
   readonly #requests = new Map<string, Request>();
 
   constructor(data: EvenFieldData, budget: number) {
-    this.#basis = pivots(data, budget);
+    this.#data = data;
+    this.#budget = budget;
   }
 
   /** Add one weighted torus allocation to its formal argument. */
@@ -144,7 +157,22 @@ export class OuterGreenAverages {
 
   /** Reject any part of a request not certified by the known entries and averages. */
   collect(terms: OrthogonalCharacterTerms): void {
+    const individual = positiveFullCycleEntry(this.#data);
+    const individualKey = String(this.#data.fixedRank - 1);
     for (const { argument, weights } of this.#requests.values()) {
+      // A known individual entry needs no enumeration of the relative Weyl classes.
+      if (
+        individual !== undefined &&
+        [...weights].every(([key, value]) => key === individualKey || value.isZero)
+      ) {
+        terms.add(
+          argument,
+          valueProduct([individual, weights.get(individualKey) ?? ZERO]),
+          new Rational(1),
+        );
+        continue;
+      }
+      this.#basis ??= pivots(this.#data, this.#budget);
       for (const pivot of this.#basis) {
         const scale = weights.get(pivot.key);
         if (!scale || scale.isZero) {

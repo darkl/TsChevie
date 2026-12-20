@@ -265,6 +265,39 @@ export function runBrowserSmoke(): BrowserSmokeResult {
     'joint SO8 labels and torus terms',
   );
 
+  const outerGroup = rootdatum('so', 10);
+  const outer = library.evenOrthogonalOuterSpringerData(outerGroup);
+  const markedOuter = outer.classInfo({
+    kind: 'even-field',
+    cycles: [],
+    fixed: [
+      { kind: 'cyclic', length: 4, form: 'nonsplit' },
+      { kind: 'paired', length: 1, form: 'nonsplit' },
+      { kind: 'paired', length: 1, form: 'split' },
+      { kind: 'paired', length: 1, form: 'split' },
+    ],
+  });
+  const outerValue = library.evenOrthogonalOuterCharacterExpression(
+    outerGroup,
+    {
+      characteristic: 2,
+      factors: [{ degree: 4, sign: 1, partition: [1], character: 'xi' }],
+      residual: { rank: 1, characterIndex: 0 },
+    },
+    markedOuter.parameter,
+    1,
+  );
+  check(
+    outer.rationalClasses.length === 20 &&
+      markedOuter.componentClass === 1 &&
+      library.evenOrthogonalOuterSpringerData(rootdatum('so', 18)).rationalClasses.length === 186 &&
+      outerValue.terms[0].coefficient.equals(
+        new library.LaurentPolynomial([-1, 0, 1, -1, 1, 1, -1, 1, 0, -1]),
+      ) &&
+      outerValue.specialize({ fieldSize: 2, eigenvalues: {}, character: [1] }).value.equals(-405),
+    'outer orthogonal Springer labels, rational marks and normalized full-cycle value',
+  );
+
   const unitary = library.unitaryClassTypes(rootdatum('u', 8));
   const formula = unitary.expression([0], {
     primary: [

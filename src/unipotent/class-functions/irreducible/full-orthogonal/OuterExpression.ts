@@ -151,8 +151,8 @@ export class EvenOrthogonalOuterCharacterExpression {
  * Evaluate an O(2n) irreducible on a determinant-negative or Dickson-odd class.
  * In odd characteristic +1 uses the marked Waldspurger extension. In characteristic
  * two the certified torus expansions have positive trace at a symmetry.
- * On split C4 plus a split identity four-space in O8+, the individual
- * positive three-cycle Green entry is also certified.
+ * On C4 plus an identity complement in split even O, the full positive
+ * cycle Green entry is certified for both rational Witt marks.
  * Complete element-side Green columns and character-side expansion coefficients
  * have separate guards, as described in docs/outer-orthogonal-traces.md.
  * On a single cyclic block the remaining invariant rows vanish for either sign.

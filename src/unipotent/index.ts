@@ -430,6 +430,15 @@ export {
   EvenOrthogonalOuterCharacterExpression,
   evenOrthogonalOuterCharacterExpression,
 } from './class-functions/irreducible/full-orthogonal/OuterExpression.js';
+export {
+  EvenOrthogonalOuterSpringerData,
+  evenOrthogonalOuterSpringerData,
+} from './class-functions/irreducible/full-orthogonal/OuterSpringer.js';
+export type {
+  EvenOrthogonalOuterSpringerClass,
+  EvenOrthogonalOuterSpringerSeries,
+  EvenOrthogonalOuterRationalClass,
+} from './class-functions/irreducible/full-orthogonal/OuterSpringer.js';
 export type {
   OddFieldOrthogonalOuterClass,
   EvenFieldOrthogonalOuterClass,

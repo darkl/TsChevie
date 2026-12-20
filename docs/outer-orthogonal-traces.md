@@ -1975,8 +1975,265 @@ q^4 - 2q^2 + 1
 
 The certificate accepts the same split identity four-space presented
 as two nonsplit identity planes, and any order of these summands.
-Its domain is the marked split eight-space above. Other individual
+This case belongs to the full-positive-cycle family proved below. Other individual
 torus entries, including the negative three-cycle, remain guarded.
 Rows requiring an unresolved combination, including the D₄ cuspidal
 extension on this class, also reject. This supplies one entry and
 does not determine the remaining Green column.
+
+## Outer Springer classes in characteristic two
+
+The public `evenOrthogonalOuterSpringerData` operation supplies geometric
+unipotent supports, component characters, rational representatives and
+generalized Springer labels for split O₂ₙ⁺ in every rank. It reuses the
+symbol and partition machinery of the connected providers. Its component
+is the Dickson-odd coset of SO₂ₙ⁺.
+
+[Lusztig, _Character sheaves on disconnected groups II_, 12.8–12.9 and
+13.4–13.11](https://arxiv.org/pdf/math/0307268#page=45)
+gives positive odd defects d, relative Weyl groups $B_{n-d^2}$, and cuspidal
+supports (4d−2,4d−6,…,2). In particular the rational counts at n=5 and 9
+are 20 and 185+1. The last singleton is supported on (10,6,2).
+
+The geometric parameter is the natural Jordan partition together with
+its epsilon-zero even sizes. This distinguishes, for example,
+V(4)⊥V(2)² from V(4)⊥W(2), despite their equal natural partitions.
+Class indices follow the symbol similarity order. Relative characters
+use the library's ordered bipartitions. These indices do not assert an
+external matrix-table numbering.
+
+### Rational marks and their proof
+
+For each support take the active Jordan sizes, consisting of its odd
+sizes and the even sizes with epsilon one. Identify equal sizes, neighbors
+at distance one, and even neighbors at distance two. Let the resulting
+ordered clusters have generators $s_0,\ldots,s_{h-1}$. Lusztig 13.4 identifies
+the SO-centralizer component group with the even-sum subspace of their
+binary span. The catalog uses $g_i=s_i+s_{h-1}$, for 0≤i<h−1.
+
+The rational block conventions come from
+[Gonshaw–Liebeck–O'Brien, Theorem 3.1, Proposition 3.2(ii) and Lemma 3.3](https://www.math.auckland.ac.nz/~obrien/research/unipotent.pdf#page=9).
+A nonsplit cyclic block denotes $V_\alpha$, and a nonsplit odd paired block
+denotes $W_\alpha$, with x²+x+α irreducible over the selected field. No numerical
+α is chosen by the API. In F₂ one may take α=1; in F₄ that polynomial
+with α=1 is reducible.
+
+Here is the transport argument. Over the algebraic closure the marked
+and unmarked block are isometric. The nonidentity component of their
+block centralizer changes the rational Witt form under Frobenius
+twisting. Its image in the full centralizer is the generator attached
+to that block size. Orthogonal sums add these binary twists.
+The published component relations identify precisely the size clusters
+above. Split ambient Witt type imposes even total marking, so this
+twist belongs to the displayed even-sum subspace. Conversely every
+even-sum vector is realized by marking a block in each selected cluster.
+
+Use the all-unmarked sum as origin. On a component vector, the first
+h−1 cluster coordinates are its gᵢ coordinates; the last coordinate is
+their parity. This proves the implemented mark transport. The rational
+classification has exactly $2^{h-1}$ classes on this geometric support,
+so these representatives are complete and distinct. The odd number
+of cyclic blocks keeps them on the outer component. Conjugacy under
+full O and under SO agrees there, since the centralizer contains the
+outer element itself.
+
+Both component elements and component characters use lexicographic
+binary order, with the first coordinate most significant. The table
+entry is (−1) to the binary dot product. The order-preserving
+identification with symbol intervals is the one in Lusztig 13.6;
+13.10 identifies the resulting bipartitions with the actual Springer
+correspondence.
+
+For example (8,1,1) in rank five has representatives V(8)⊥W(1) and
+$V_\alpha$(8)⊥$W_\alpha$(1). In rank nine the (10,6,2) columns are ordered as no marks,
+marks on (10,6), marks on (10,2), marks on (6,2). The extra Springer
+local system has symbol (0,4,8;∅) and component character
+(1,−1,1,−1) in that order. This vector records the component-character
+pairing. Its comparison with a normalized numerical sheaf trace is a
+separate input.
+
+## Full positive cycles with a four-chain
+
+The following deduction covers every even q and n≥3. Put m=n−2 and
+r=n−1. In split O₂ₙ⁺ take $u=V_4^\tau\perp E_{2m}^\tau$, with a
+cyclic four-space and an identity space of the same Witt sign
+$\tau\in\{1,-1\}$. The raw twisted Green value is
+
+$$
+ Q_{(+r)}(u)=(1-\tau q^m)\prod_{i=1}^{m-1}(1-q^{2i}).
+$$
+
+For the ordinary row with a positive degree-r factor, partition (1)
+and trivial split residual plane, choose the extension positive at a
+symmetry. Its value is
+
+$$
+ \left((\tau q^m-1)\prod_{i=1}^{m-1}(q^{2i}-1)\right)\xi(1).
+$$
+
+The opposite extension negates it. The ordinary row requires
+$\{\xi^{\pm q^i}:0\le i<r\}$ to have size 2r. This character-domain
+condition is separate from class existence. At r=2,q=2 that ordinary
+toral family is absent, while the Green formula still applies.
+
+### Proof of the formula and normalization
+
+Use the rational parabolic stabilizing a singular r-space L, with
+Levi quotient $\mathrm{GL}_r\times\mathrm O_2^+$. Extend the trivial
+plane character by value one. The equivariant
+[parabolic argument above](#identifying-the-extension-and-the-raw-green-trace)
+gives one GL trace per invariant singular L, with residual factor one.
+
+Let $\gamma_\xi$ be the actual GL cuspidal, of degree
+$D_r=\prod_{i=1}^{r-1}(q^i-1)$. Its line-parabolic radical has order
+$q^{r-1}$, and every nonidentity element there is a transvection.
+Cuspidality makes its average zero, so
+$\gamma_\xi(t)=-D_r/(q^{r-1}-1)$ at a transvection.
+The elliptic induction is $(-1)^{r-1}\gamma_\xi$. Thus the two raw
+weights needed below are $A_{m+1}$ and $A_m$, where
+
+$$
+ A_b=\prod_{i=1}^{b-1}(1-q^i).
+$$
+
+These also agree with
+[Green's formula, stated in Gorodetsky–Hazan, Theorem 2.1](https://arxiv.org/pdf/1707.07308v2#page=5).
+
+On the four-chain write $T=u-1$ and $Tv_i=v_{i-1}$. Its middle
+vector $v_2$ has nonzero quadratic norm, normalized to one. Put
+$K=L\cap E$ and $j=\dim K$. Projection to the chain is the unique
+invariant (r−j)-space. Dimension at least three would put $v_2$ in L
+by applying T, so only j=m and j=m−1 occur.
+
+For j=m, E is split and $L=\langle v_1\rangle\oplus K$. The GL
+action is the identity, of raw weight $A_{m+1}$. For j=m−1, L has
+basis K, $v_1$, $v_2+e$, with e a norm-one vector in $K^\perp/K$.
+This plane has sign τ and q−τ such vectors. The GL action has type
+$(2,1^{m-1})$, of raw weight $A_m$.
+
+Put $P_m=\prod_{i=1}^{m-1}(q^i+1)$. Counting incident singular
+lines and flags in the identity space gives
+
+| Identity space | Singular m-spaces | Singular (m−1)-spaces    |
+| -------------- | ----------------- | ------------------------ |
+| Split          | $2P_m$            | $\frac{q^m-1}{q-1}P_m$   |
+| Nonsplit       | $0$               | $\prod_{i=2}^{m}(q^i+1)$ |
+
+For τ=1 the weighted sum is
+
+$$
+ 2P_mA_{m+1}+(q^m-1)P_mA_m=P_mA_{m+1}.
+$$
+
+For τ=−1 it is
+$(q+1)\prod_{i=2}^{m}(q^i+1)A_m$. Both give the stated raw product.
+
+Induction of the actual cuspidal has positive trace at a symmetry.
+Every invariant L is fixed pointwise there and contributes its
+positive degree. Multiplication by $(-1)^{r-1}$ therefore gives the
+stated ordinary extension convention before evaluating at u.
+This proves the formula and its normalization without a field-size
+bound or an inference from a finite table.
+
+The implementation adds this individual full-cycle entry, resolving
+it before enumerating other torus types. The rank-25 test uses a
+four-term budget. Other entries and unresolved ordinary combinations
+retain their existing guards.
+
+At n=4 the ordinary polynomials are (q²−1)² and 1−q⁴. At n=5 they
+are (q³−1)(q²−1)(q⁴−1) and −(q³+1)(q²−1)(q⁴−1), giving 315 and
+−405 at q=2. Tests derive these independently from the two GL
+restrictions and the stable-space counts.
+
+### From a marked class to a supported ordinary value
+
+```ts
+import {
+  evenOrthogonalOuterCharacterExpression,
+  evenOrthogonalOuterSpringerData,
+  rootdatum,
+} from 'tschevie';
+
+const G = rootdatum('so', 10);
+const data = evenOrthogonalOuterSpringerData(G);
+const point = data.classInfo({
+  kind: 'even-field',
+  cycles: [],
+  fixed: [
+    { kind: 'cyclic', length: 4, form: 'nonsplit' },
+    { kind: 'paired', length: 1, form: 'nonsplit' },
+    { kind: 'paired', length: 1, form: 'split' },
+    { kind: 'paired', length: 1, form: 'split' },
+  ],
+});
+const value = evenOrthogonalOuterCharacterExpression(
+  G,
+  {
+    characteristic: 2,
+    factors: [{ degree: 4, sign: 1, partition: [1], character: 'xi' }],
+    residual: { rank: 1, characterIndex: 0 },
+  },
+  point.parameter,
+  1,
+);
+console.log(data.rationalClasses.length, point.componentClass);
+console.log(String(value.terms[0].coefficient));
+console.log(value.specialize({ fieldSize: 2, eigenvalues: {}, character: [1] }).value.toString());
+```
+
+```text
+20 1
+-q^9 + q^7 - q^6 + q^5 + q^4 - q^3 + q^2 - 1
+-405
+```
+
+## Numerical comparison still required
+
+The Springer catalog supplies the labels and the component-character
+pairing. The connected Green factorization kernel is also available.
+A complete outer value provider still needs a proved Frobenius comparison.
+
+Precisely, fix the all-unmarked rational representatives above. For
+each positive odd d and relative $B_{n-d^2}$ character ρ, take the IC
+complex attached to the local system specified by Lusztig 13.10.
+One must identify the Frobenius structure obtained by normalized
+disconnected induction with the structure used by the exact
+Lusztig–Shoji factorization. The comparison must state its power of q,
+root-of-unity scalar, and preferred relative-Weyl extension, in these
+ordered component coordinates, for all even q. In the principal series
+it must identify the Weyl transform with Digne–Michel's raw $Q_w$.
+For all ordinary rows one additionally needs the ordered twisted
+character-side coefficients on these trace functions.
+
+For a concrete principal-series comparison, put R=n−1. Let
+$G^{\rm LS}_{w,\tau}$ be the library's exact Green kernel with rank R,
+positive-root number R², relative group $B_R$, and the symbol-derived
+Borel dimensions. The claim to prove, or correct by explicit
+Frobenius comparison factors, is
+
+$
+ Q_w(u_{c,a})=\sum_{\tau=(c,\eta)}
+       G^{\rm LS}_{w,\tau}(q)\eta(a).
+$
+
+The proved full-positive-cycle family supplies an independent benchmark
+for this comparison. The full matrix remains a separate comparison
+problem.
+For d>1, the disconnected scalar-product parameters, cuspidal q shift
+and preferred extensions must also be justified; the connected
+normalization is not imposed by the new structural API.
+
+The first extra cuspidal source is d=3 at rank nine, supported on
+(10,6,2). Its component character (1,−1,1,−1) fixes a relative
+pattern, while the required Frobenius scalar and induction comparison
+remain unproved here. Counts, the Springer bijection and the
+eight-dimensional value alone do not supply that scalar.
+
+A smaller public request already separates a valid class from a
+missing numerical input. In rank five the negative four-cycle on
+V(4)⊥W(1)³ requires $Q_{(-4)}$ on that class. The rational class and the
+ordinary toral label are represented; this entry remains guarded.
+The new positive-cycle proof does not determine it. This is an
+evaluation gap, separate from class enumeration and external table
+numbering. Connected twisted ²Dₙ in characteristic two is unchanged
+by the outer-component API.

@@ -15,6 +15,8 @@ export interface SpringerLocalSystem {
   readonly symbol: SymbolRows;
   readonly dimBu: number;
   readonly Au: readonly boolean[];
+  /** Ordered proper intervals giving the full component-generator presentation. */
+  readonly componentIntervals: readonly (readonly number[])[];
   readonly sp: Bipartition;
   readonly degeneracy?: 0;
 }
@@ -41,14 +43,19 @@ function defect(s: SymbolRows): number {
 
 /** Lusztig–Spaltenstein X^(rho-s,s) symbols, grouped by unipotent support. */
 export function springerSymbols(
-  type: 'B' | 'C' | 'D',
+  type: 'B' | 'C' | 'D' | 'outer-D',
   rank: number,
   characteristic: number = 0,
 ): readonly (readonly SpringerLocalSystem[])[] {
+  if (type === 'outer-D' && characteristic !== 2) {
+    throw new RangeError('Outer orthogonal Springer symbols here require characteristic two');
+  }
   // Validate rank and use the same tuple enumeration for every relative rank.
   bipartitions(rank);
   // XSP(2,0), XSP(2,1) describe odd-characteristic orthogonal/symplectic
   // groups. Characteristic two uses XSP(4,2) for B/C and XSP(4,0) for D.
+  // The outer D component uses XSP(4,0) with positive odd defect,
+  // at parameter rank n-1 (Lusztig, disconnected character sheaves II, 13.8).
   let rho = 2;
 
   if (characteristic === 2) {
@@ -57,7 +64,7 @@ export function springerSymbols(
 
   let s = 0;
 
-  if (characteristic === 2 && type !== 'D') {
+  if (characteristic === 2 && type !== 'D' && type !== 'outer-D') {
     s = 2;
   } else if (type === 'C') {
     s = 1;
@@ -140,6 +147,7 @@ export function springerSymbols(
         }
 
         const active = intervals.filter((i) => i[0] >= s);
+        const componentIntervals = Object.freeze(active.map((i) => Object.freeze([...i])));
         const dist = f.find((x) => {
           if (![0, 1].includes(defect(x))) {
             return false;
@@ -204,6 +212,7 @@ export function springerSymbols(
               dimBu,
               ...constituent,
               Au: Object.freeze(Au),
+              componentIntervals,
               sp: Object.freeze([Object.freeze(sp[0]), Object.freeze(sp[1])]),
             };
 

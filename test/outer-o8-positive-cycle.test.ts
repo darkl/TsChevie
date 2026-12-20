@@ -180,7 +180,7 @@ it('keeps other torus entries and rows requiring an unresolved combination guard
     }
 });
 
-it('does not apply the split eight-space certificate to another rational fixed complement', () => {
+it('does not apply the split certificate to a nonsplit ambient form', () => {
   const nonsplit = a.rootdatum('so-', 8);
   const fixed = [
     { kind: 'cyclic', length: 4, form: 'split' },
@@ -191,14 +191,13 @@ it('does not apply the split eight-space certificate to another rational fixed c
   expect(() =>
     a.evenOrthogonalOuterCharacterExpression(nonsplit, character, { ...point, fixed }, 1),
   ).toThrow(/Green/);
-  const swapped = [{ kind: 'cyclic', length: 4, form: 'nonsplit' }, fixed[1], fixed[2]] as const;
-  expect(() =>
-    a.evenOrthogonalOuterCharacterExpression(group, row, { ...point, fixed: swapped }, 1),
-  ).toThrow(/Green/);
 });
 
-it('keeps the certificate within the proved eight-dimensional domain', () => {
-  const larger = { ...point, fixed: [...point.fixed, point.fixed[1]] };
+it('keeps the partial certificate tied to the four-chain family', () => {
+  const larger = {
+    ...point,
+    fixed: [{ kind: 'cyclic', length: 6, form: 'split' }, point.fixed[1], point.fixed[2]],
+  } as const;
   const largerRow = { ...row, factors: [{ ...row.factors[0], degree: 4 }] };
   expect(() =>
     a.evenOrthogonalOuterCharacterExpression(a.rootdatum('so', 10), largerRow, larger, 1),
