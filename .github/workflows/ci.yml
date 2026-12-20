@@ -107,9 +107,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
       - uses: actions/setup-node@v6
         with:
           node-version-file: .node-version
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run check:full
+      - name: Install Chromium
+        uses: browser-actions/setup-chrome@v2
+        id: chromium
+        with:
+          chrome-version: stable
+          install-dependencies: true
+      - name: Packed browser smoke
+        run: npm run test:browser
+        env:
+          BROWSER_BIN: ${{ steps.chromium.outputs.chrome-path }}
+          BROWSER_NO_SANDBOX: '1'

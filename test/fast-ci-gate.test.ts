@@ -109,4 +109,37 @@ describe('required hosted fast gate', () => {
       }
     }
   });
+
+  it('runs the packed browser smoke only in the periodic exhaustive job', () => {
+    const slow = job('exhaustive');
+    expect(slow).toContain('node-version-file: .node-version');
+    expect(slow).toContain('uses: browser-actions/setup-chrome@v2');
+    expect(slow).toContain('id: chromium');
+    expect(slow).toContain('chrome-version: stable');
+    expect(slow).toContain('install-dependencies: true');
+    expect(slow).toContain('BROWSER_BIN: ${{ steps.chromium.outputs.chrome-path }}');
+    expect(slow).toContain("BROWSER_NO_SANDBOX: '1'");
+    expect(slow).toContain('run: npm run test:browser');
+    expect(slow).not.toContain('continue-on-error');
+    expect(slow.indexOf('run: npm run check:full')).toBeLessThan(
+      slow.indexOf('run: npm run test:browser'),
+    );
+    for (const name of [...lanes, 'fast', 'exhaustive_gate']) {
+      expect(job(name)).not.toMatch(/test:browser|setup-chrome|BROWSER_BIN/);
+    }
+  });
+
+  it('pins an explicit exhaustive request to its event SHA without changing cadence', () => {
+    const slow = job('exhaustive');
+    expect(slow).toContain('ref: ${{ github.sha }}');
+    expect(slow).toContain(
+      "github.event_name == 'workflow_dispatch' && inputs.suite == 'exhaustive'",
+    );
+    expect(slow).toContain("needs.exhaustive_gate.outputs.should_run == 'true'");
+    expect(slow).toContain('timeout-minutes: 120');
+    expect(job('exhaustive_gate')).toContain('node scripts/exhaustive-ci-gate.ts');
+    expect(job('exhaustive_gate')).toContain("github.ref == 'refs/heads/main'");
+    expect(job('exhaustive_gate')).not.toContain('browser');
+    expect(workflow).not.toMatch(/^  (release|schedule):/m);
+  });
 });

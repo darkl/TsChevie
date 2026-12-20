@@ -2,7 +2,8 @@
 
 Development and CI use Node.js 26.14.0, pinned in `.node-version`. The published
 package retains its Node.js 22.18 source-build minimum and browser-compatible ESM exports.
-From a repository checkout, run fast validation locally:
+For routine changes, run focused tests locally and use the hosted fast gate
+on the ready checkpoint. The complete fast selection is also available locally:
 
 ```sh
 npm run check:fast
@@ -20,7 +21,17 @@ fixture-generation scripts.
 
 ## Packed browser check
 
-With Chromium installed, run the optional native-browser check after building:
+The hosted `exhaustive` job runs the packed-browser smoke test after
+`npm run check:full`. It uses the pinned Node version from `.node-version`
+and explicitly installs stable Chrome for Testing with
+[browser-actions/setup-chrome](https://github.com/browser-actions/setup-chrome).
+The browser's returned executable path is passed through `BROWSER_BIN`.
+The ephemeral GitHub runner sets `BROWSER_NO_SANDBOX=1`.
+
+Routine coding uses focused local tests and the hosted fast gate. The
+periodic exhaustive run supplies browser coverage, so another local
+browser run is unnecessary. For browser-specific diagnosis, the
+existing optional command remains available after building:
 
 ```sh
 npm run build
@@ -107,7 +118,9 @@ with equal values under the same descending character.
 
 The runtime uses native ESM without a bundler or Node polyfills.
 The browser and temporary installation are released when the check finishes.
-This opt-in command leaves the hosted fast/exhaustive cadence unchanged.
+The hosted browser stage shares the existing exhaustive job and its
+failure status. The six-commit cadence, manual exhaustive option and
+three fast lanes retain their existing triggers and checks.
 
 ## Independent symbolic comparisons
 
@@ -204,6 +217,14 @@ The push filters retain ordinary branches, exclude draft refs, and then
 include `codex/ready-*-temp` explicitly. Their order follows GitHub's
 [branch-filter rules](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onpushbranchestagsbranches-ignoretags-ignore).
 Manual fast and exhaustive dispatch remain available in GitHub Actions.
+
+For an authorized exhaustive check of a ready checkpoint, select that exact
+ref in the existing manual CI dispatch and choose `suite=exhaustive`.
+The exhaustive checkout is pinned to `github.sha` from the event. Confirm
+the run's head SHA equals the verified checkpoint before accepting its
+browser result. Actions dispatch needs an authenticated API session with
+the required permission in addition to Git push access. Creating a ready
+ref still starts only fast CI.
 
 ## Local validation stages
 
@@ -305,7 +326,9 @@ comparison with:
 npm run check:full
 ```
 
-This is the exhaustive CI entry point. Main pushes also run it automatically
+This is the exhaustive local entry point. In hosted CI the same job
+then installs Chromium and runs `npm run test:browser`. Main pushes
+start the exhaustive job automatically
 when the first-parent commit count crosses a multiple of six. The gate compares
 the counts at the push event’s `before` and `after` commits: for example,
 11 → 12 and 11 → 19 each start one exhaustive run on Node 26.14.0, while
