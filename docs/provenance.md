@@ -1225,6 +1225,20 @@ control the ordered values over q=3,5,9,25. Source PDFs and rendered
 pages stay outside the package; no evaluator formula or default order
 changes.
 
+### Two nonsplit SO₈(3) class columns
+
+`SO8MinusColumns.ts` records only the two selected class entries and
+permutation-character information queried with GAP 4.14.0 / CTblLib
+1.3.11. The public `ctoorth3.tbl` hash agrees with the decompressed
+installed package. `scripts/oracles/nonsplit-so8-columns.g` reproduces
+the actual printed `3f` / `3g` names and ATLAS `3F` / `3G` names before
+they are used in the [audit](so8-minus-class-columns.md). Independent
+Gram matrices fix the primitive marks; singular-line geometry proves
+the symbolic polynomials. Rational parabolic induction connects that
+action to the supplied-class ordinary evaluator. Only the aggregate
+permutation character is compared; no native irreducible is assigned
+an external row label. No runtime table or dependency is added.
+
 ### G₂ transport and mixed literature controls
 
 `test/fixtures/G2Literature.ts` separates three mathematical references.

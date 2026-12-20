@@ -1258,6 +1258,10 @@ assumption about signs in a different character table. In particular
 the `orientation` of the entire dual embedding acts by an isometry of
 determinant −1. A nonsquare similitude acts differently.
 
+The [two-column SO₈⁻(3) audit](so8-minus-class-columns.md) separately
+pins the printed `3F` / `3G` class names by primitive Witt marks and
+the isotropic-line action. It makes no external irreducible-row match.
+
 ### Tensor check in dimension four
 
 The [split SO₄ class-sign audit](so4-class-signs.md) gives the explicit
