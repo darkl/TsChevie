@@ -1531,10 +1531,8 @@ This verifies one higher-defect ordinary series using an independent
 unipotent input and finite parabolic construction. No missing runtime
 case was found in this domain. It does not calibrate external
 ordinary-table numbering, GU induction, or a new quadratic-exchanged
-B₆ value. A concrete unsupported classical value is the characteristic-two
-outer O₈⁺ family with folded torus type (+3) on C₄ perpendicular
-to a split fixed four-space; the [outer-trace guide](outer-orthogonal-traces.md#an-unsupported-ordinary-family)
-gives the public reproducer and exact missing Green identity.
+B₆ value. The separate [outer O₈⁺ computation](outer-orthogonal-traces.md#the-positive-three-cycle-on-a-four-chain-with-split-fixed-complement)
+also uses rational parabolic induction, with a cubic cuspidal GL factor.
 
 ## References
 

@@ -1739,8 +1739,8 @@ uses two facts beyond descent. On the unresolved types its candidate
 is a linear combination of **saturated** columns, and its squared
 norm exhausts the centralizer bound. For a general summand list
 the five averages alone supply neither conclusion. For instance
-on $C_4\perp E_4$ with a split identity four-space, the guard
-still rejects the individual $Q_{(+3)}$. In folded rank three
+the [positive three-cycle calculation](#the-positive-three-cycle-on-a-four-chain-with-split-fixed-complement)
+needs an additional parabolic count. In folded rank three
 one can change $Q_w/z_w$ by a multiple of $(1,-1,-1,1)$ on
 $(+3),(-3),(+2,-1),(-2,-1)$ without changing any of the five
 averages. Indeed $a=0$ throughout, b takes values $0,0,1,1$,
@@ -1751,18 +1751,195 @@ unless the norm comparison rules it out. Knowing a Green column
 also supplies no new cuspidal extension coefficients without a
 separate character-side argument.
 
-### An unsupported ordinary family
+## The positive three-cycle on a four-chain with split fixed complement
 
-A concrete next formula gap is the canonical extension of the regular
-toral SO₈⁺ row with a degree-three positive GL factor and trivial
-split rank-one residual, on the characteristic-two outer class
-C₄ perpendicular to a split identity four-space. Its folded torus
-type is (+3). This requires the individual normalized
-$Q_{(+3)}(C_4\perp E_4)$, which the five averages above
-do not determine. It is a character-value input, separate from
-external labels or class enumeration.
+Let q be any power of two. In split O₈⁺ take
+$u=C_4\perp E_4$, with a split cyclic four-space and a split identity
+four-space. In the [twisted torus convention](#twisted-tori-and-two-exact-green-values)
+the individual Green entry is
 
-The following supplied-label request reaches that mathematical guard:
+$$
+ \boxed{Q_{(+3)}(u)=(q^2-1)^2.}
+$$
+
+For the ordinary row with one positive degree-three factor, dual
+partition (1) and trivial split residual plane, the extension positive
+at a symmetry has this value times $\xi(1)$. The other extension
+negates it. The ordinary label requires the six characters
+$\xi^{\pm1},\xi^{\pm q},\xi^{\pm q^2}$ of the order $q^3-1$ torus
+to be distinct. Such a character exists even at q=2. A primitive
+character works since $q^3-1>q^2+1$.
+
+This is a deduction for this marked class and torus. The published
+inputs below fix the normalization. The invariant-space count gives
+the polynomial. The evaluator still guards this individual entry.
+
+### Identifying the extension and the raw Green trace
+
+Write $G=\mathrm O_8^+(q)$ and $H=\mathrm{SO}_8^+(q)$, the subgroup of
+Dickson invariant zero. The stabilizer P of a totally singular
+three-space has Levi quotient $\mathrm{GL}_3(q)\times\mathrm O_2^+(q)$.
+Use the cuspidal $\gamma_\xi$ from the cubic torus on the first
+factor and the trivial character on the second. Inflate and induce to G.
+The residual plane admits a symmetry, so $G=HP$ and H is transitive
+on these three-spaces by Witt extension.
+
+By [Deligne–Lusztig, Theorem 7.1, Proposition 7.4, Proposition 8.2
+and Theorem 8.3](https://publications.ias.edu/sites/default/files/Number27.pdf#page=39),
+the cubic torus induction in GL₃ is cuspidal of degree
+$D=(q-1)(q^2-1)$, with sign $(-1)^{3-1}=1$. Restriction of our
+induction to H is the connected torus induction with character
+$(\xi,1)$ and type $(+3,+1)$. Its sign is $(-1)^{4-2}=1$.
+In the even signed permutation group the centralizer of the
+three-cycle consists of rotations and simultaneous inversion of
+the three slots and the last slot. The orbit hypothesis gives trivial
+stabilizer, hence irreducibility. Thus the finite induction gives
+one extension, without a multiplicity.
+
+For precision on the outer component, take a rational symmetry
+$\sigma$ on the last plane acting trivially on the two paired
+three-spaces, and extend the torus character by value one at
+$\sigma$. The same parabolic reduction is equivariant for the
+simultaneous action in [Digne–Michel, Definition 2.4](https://arxiv.org/pdf/1502.06751#page=3).
+Here is the argument in this case. In the connected algebraic group
+choose a Borel inside the rational parabolic by taking, over the
+algebraic closure, a Borel of GL₃ containing the cubic torus, the
+connected plane torus and the parabolic radical. The symmetry
+normalizes the chosen torus and Borel.
+Project the induction variety $g^{-1}F(g)\in U_B$ to the translated
+three-space. Its image consists of rational three-spaces. Over a
+rational translate h write $g=h m v$ in Levi and radical coordinates.
+The sole condition is $m^{-1}F(m)\in U_B\cap M$ for the connected Levi M,
+with v arbitrary in the parabolic radical.
+
+The radical is affine space. Its only compact cohomology is in top
+even degree with trivial action of automorphisms. On a stable fiber
+the simultaneous action on M gives the usual GL₃ action and the
+inversion action on the plane torus. The latter permutes its rational
+points and acts trivially on their constant functions, the chosen
+isotypic space. More explicitly, for an outer element x fixing this
+translate, the Levi action is left multiplication by the Levi image
+of $h^{-1}xh$ followed on the right by $\sigma^{-1}$. The plane part
+therefore acts by a translation composed with inversion. This proves
+the outer trace formula
+
+$$
+ R_{(+3)}(\xi)(x)=\sum_{L:\,xL=L}\gamma_\xi(x|_L),
+$$
+
+where L runs over rational totally singular three-spaces, with one
+term per space. On outer unipotents this equals $Q_{(+3)}$ by
+[Digne–Michel, Proposition 2.5(i)](https://arxiv.org/pdf/1502.06751#page=4).
+Indeed on the torus component a unipotent has trivial GL₃ projection.
+There is no order-two stabilizer factor or additional torus phase.
+
+For a symmetry each stable L lies in its mirror, since otherwise
+L contains the nonsingular image of $\sigma-1$. Hence every summand
+is D. The mirror has a nonsingular radical line for its polar form.
+Projection gives a bijection of its singular three-spaces with the
+Lagrangians of the six-dimensional symplectic quotient. Each vector
+has a unique singular lift, and these lifts are linear on an isotropic
+subspace by polarization. The number is
+$(q+1)(q^2+1)(q^3+1)$, by counting incident lines and Lagrangians
+recursively. This fixes the positive extension by a separate trace,
+before evaluating at u.
+
+### Stable three-spaces for the marked element
+
+Write $T=u-1$ and take a cyclic basis $Tv_i=v_{i-1}$ with $v_0=0$.
+Inside the chain put $V_j=\langle v_1,\ldots,v_j\rangle$. The polar
+form B gives $V_j^\perp=V_{4-j}$ by adjunction, since the adjoint of T
+is $u^{-1}-1$. Invariance of the quadratic form gives
+$Q(v_i)=B(v_{i+1},v_i)$ for $i<4$. Thus $Q(v_1)=0$ and
+$Q(v_2)\ne0$ by the nondegenerate pairing of the two middle layers.
+Scale the chain to make $Q(v_2)=1$. The rank of T is three, so u is
+outer.
+
+Put $K=L\cap E_4$ and $j=\dim K$. Its dimension is at most two.
+The projection of L to the chain is the unique invariant
+$(3-j)$-space $V_{3-j}$ of the single Jordan block.
+
+- If $j=0$, lifting $v_3$ and applying T puts $v_2$ in L, impossible.
+- If $j=2$, then K is maximal singular in $E_4$ and
+  $K^\perp=K$ there. Thus $L=\langle v_1\rangle\oplus K$ is fixed
+  pointwise. There are $2(q+1)$ such planes K. In the determinant
+  model of the split four-space they are the two rulings of the
+  rank-one quadric, obtained by fixing either image or kernel.
+- If $j=1$, choose one of the $(q+1)^2$ singular lines K of that
+  quadric. A lift of $v_2$ forces $v_1$ itself into L. The remaining
+  choice is $v_2+e$, with e modulo K in the hyperbolic plane
+  $K^\perp/K$ of $E_4$ and $Q(e)=1$. There are $q-1$ choices from
+  the equation $ab=1$. Each class gives exactly one singular L,
+  of Jordan type (2,1).
+
+A nonidentity element of the GL₃ line-parabolic radical is a
+transvection. Its radical has order $q^2$, and cuspidality makes the
+average zero. Consequently the type (2,1) weight is
+$-D/(q^2-1)=1-q$. This also agrees with
+[Green's formula as stated by Gorodetsky–Hazan, Theorem 2.1](https://arxiv.org/pdf/1707.07308v2#page=5).
+Adding the two contributions gives
+
+$$
+ 2(q+1)(q-1)(q^2-1)+(q+1)^2(q-1)(1-q)=(q^2-1)^2.
+$$
+
+This argument needs no bound on even q and uses only a single
+positive three-cycle. It gives no formula for the other individual
+torus types on this class.
+
+### Independent checks and class names
+
+Run `scripts/oracles/outer-o8-positive-cycle.g` with GAP 4.14.0
+and CTblLib 1.3.11. The first check uses row vectors, the shift
+above and the quadratic form
+
+$$
+ Q(x)=x_1x_4+x_2x_3+x_2x_4+x_2^2+x_5x_6+x_7x_8.
+$$
+
+This has the required split summands. The first and third basis
+vectors span a singular plane in the chain. The script verifies
+nondegeneracy and invariance, then builds stable singular flags by
+adjoining lines in the kernel of the induced T on each perpendicular
+quotient. It removes repeated spans by row reduction. This finds
+every invariant space since a unipotent on it fixes a full flag.
+The calculation uses no decomposition by the intersection with $E_4$.
+
+| q   | Fixed singular lines | Type (1,1,1) | Type (2,1) | Type (3) | Weighted sum |
+| --- | -------------------: | -----------: | ---------: | -------: | -----------: |
+| 2   |                   19 |            6 |          9 |        0 |            9 |
+| 4   |                  101 |           10 |         75 |        0 |          225 |
+| 8   |                  649 |           18 |        567 |        0 |         3969 |
+
+The second check uses the [full group table `O8+(2).2`](https://sources.debian.org/src/gap-ctbllib/1.3.11-1/data/ctoorth2.tbl/#L868).
+All positions are one-based. At q=2 the singular-line action has
+degree 135 and rank three by Witt extension, with equal, perpendicular
+distinct and nonperpendicular pairs. Thus its character is 1 plus
+two distinct nontrivial irreducibles. A symmetry fixes 63 points
+by the mirror quotient. Searching all pairs of degrees summing to 134
+and both outer involutions gives exactly one match, rows 8 and 10
+of degrees 50 and 84, with the symmetry in column 41 (GAP `2e`,
+ATLAS `2F`). On outer order-four columns 43 through 47 this action
+takes the values 11, 19, 3, 7, 3. The fixed lines of u are its
+bottom line and two lifts of each of the nine singular lines of
+$E_4$. Thus 19 singles out column 44 (GAP `4g`, ATLAS `4H`).
+
+There are 2025 singular three-spaces at q=2. Count pairs of a maximal
+singular four-space and a hyperplane in it. There are
+$2(2+1)(2^2+1)(2^3+1)=270$ maximal spaces by the same line incidence
+recursion, each with 15 hyperplanes, and two maximal extensions of
+each three-space. Hence the induced degree is $2025D=6075$.
+Only rows 66 and 67 have this degree. At the symmetry they give
+405 and −405, so the positive extension is row 66. The independently
+located column 44 gives **9 and −9** in that order. This checks the
+sign and value without choosing a column from the proposed answer.
+
+### Current public evaluator
+
+The marked input below still reaches the guard for requests outside
+the implemented averages. The formula above supplies the missing
+individual coefficient for this request. It does not extend the
+runtime domain.
 
 ```ts
 import { evenOrthogonalOuterCharacterExpression, rootdatum } from 'tschevie';
@@ -1795,12 +1972,3 @@ try {
 ```text
 The requested twisted Green trace is outside the proved averages
 ```
-
-The class has natural Jordan partition (4,1,1,1,1) and nontrivial
-Dickson invariant, so lies on the outer component. At q=2, a primitive
-order-seven ξ has the required six-element reciprocal/Frobenius orbit;
-there is no character-domain obstruction. All character arguments at
-this unipotent class are one. A normalized computation of this specific
-Green entry would therefore supply an ordinary value that is currently
-unavailable. The guard remains in place; no value is inferred from
-the natural partition or the known moment averages.

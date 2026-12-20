@@ -624,7 +624,7 @@ it('localizes the twisted line coefficients with a free GL factor and both recip
   }
 });
 
-it('keeps the guard for an undetermined individual twisted Green function', () => {
+it('guards the positive three-cycle outside the implemented Green averages', () => {
   const p: a.EvenFieldOrthogonalOuterClass = {
     ...reflection,
     fixed: [

@@ -1465,13 +1465,11 @@ The direct ordinary column route is tested with ICC and full-table
 construction disabled. Consequently an ICC failure alone is not
 evidence of a missing ordinary value.
 
-The characteristic-two outer obstruction is concrete. On
-$C_4\perp E_4$ with a split identity four-space, the individual
-$Q_{(+3)}$ is still guarded. The five known averages cannot determine
-it: adding a multiple of $(1,-1,-1,1)$ to $Q_w/z_w$ on
-$(+3),(-3),(+2,-1),(-2,-1)$ preserves all five. The
-[outer-trace guide](outer-orthogonal-traces.md#what-remains-undetermined-in-characteristic-two)
-states the additional norm and complementary-trace inputs needed.
+On $C_4\perp E_4$ with a split identity four-space in characteristic two,
+the [positive three-cycle proof](outer-orthogonal-traces.md#the-positive-three-cycle-on-a-four-chain-with-split-fixed-complement)
+gives $Q_{(+3)}=(q^2-1)^2$ by rational parabolic descent.
+The public evaluator still guards this individual entry. The five
+implemented averages alone do not determine it or a complete column.
 Higher cuspidal extension coefficients are a separate character-side
 problem even after a Green column is known.
 
@@ -1483,9 +1481,7 @@ These are coefficient/argument checks, separate from external row-number matchin
 
 The [defect-five B₆ check](symplectic-character-formulas.md#higher-defect-ordinary-induction-from-a-known-unipotent-column)
 adds independently pinned unipotent inputs and a finite parabolic proof
-for actual GSp/PGSp ordinary series with allocated GL₂ cycles. A concrete
-next unsupported value is the [outer O₈⁺ (+3) family](outer-orthogonal-traces.md#an-unsupported-ordinary-family)
-on C₄ perpendicular to a split fixed four-space in characteristic two.
+for actual GSp/PGSp ordinary series with allocated GL₂ cycles.
 
 ### External labels and ordered correspondence
 
