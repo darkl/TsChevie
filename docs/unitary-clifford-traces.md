@@ -885,7 +885,10 @@ The test sums the two finite-field expressions exactly at q=2 and q=5.
 It then compares the ordered public values and all three rational labels
 with the symbolic coefficient q times their Fourier weights.
 This checks the ordered regular datum without computing a compressed
-GU character as the expected trace.
+GU character as the expected trace. The [marked SU₃ audit](su3-split-labels.md)
+adds the norm-one diagonal transport, absolute-trace checks over a
+nonprime base field, the intrinsic Bonnafé labels and the precise
+remaining ambiguity of the Simpson–Frame row names.
 
 ### Typed factors in the implementation
 

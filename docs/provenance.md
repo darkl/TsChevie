@@ -1196,6 +1196,21 @@ reproduce the printed C3 representative collapse at q=7. Only the
 printed u=0 row is assigned; u=1,2 retain the documented ambiguity.
 The scan and rendered pages are not packaged. Runtime formulas are unchanged.
 
+### Ordered cubic SU₃ label audit
+
+The exact entries in `test/fixtures/SU3SplitLabels.ts` record the degree
+and subregular value of Simpson–Frame Table 1b's cubic norm-one packet.
+They use the same reviewed PDF hash. The [marked audit](su3-split-labels.md)
+separately derives the Hermitian frame translation and the elementary
+cubic finite-field sum, and applies Bonnafé's finite-group
+[(14.2)–(14.3), Corollary 15.14(b)](https://arxiv.org/pdf/math/0504078v1)
+to fix the intrinsic Gelfand–Graev labels. The matrix and absolute-trace
+tests include a nonprime base field. They assign no unmarked
+Simpson–Frame row indices and make no ATLAS correspondence. All three
+rows in this packet pass PSU descent; a distinct cubic SU packet with
+nontrivial central character supplies a negative control. No source
+scan is packaged and the runtime evaluator is unchanged.
+
 ### G₂ transport and mixed literature controls
 
 `test/fixtures/G2Literature.ts` separates three mathematical references.

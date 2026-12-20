@@ -347,7 +347,9 @@ possible quadratic Gauss sum and a congruence-dependent value of
 the determinant character at −1. Each component exposes its smaller
 GU expression and signed dual-coordinate transport. `regularScalar`
 retains the unevaluated finite-field factors. The PSU central condition
-is checked separately at specialization.
+is checked separately at specialization. The [cubic SU₃ label audit](su3-split-labels.md)
+identifies the marked Gelfand–Graev rows and distinguishes them from
+unmarked published table indices.
 
 ### An ordered SU/PSU value
 
