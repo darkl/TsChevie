@@ -65,11 +65,9 @@ it('matches the named Simpson-Frame origin entries as polynomials before choosin
     const row = splitRow(index, 0);
     const [ordinary, cubic] = row.components;
     expect(row.whittakerIntervals).toEqual([3]);
-    expect(
-      row.degree.equals(
-        new a.RationalLaurentPolynomial(new a.LaurentPolynomial(sl3SplitDegreeNumerator), 3),
-      ),
-    ).toBe(true);
+    expect(row.degree.toJSON()).toEqual(
+      new a.RationalLaurentPolynomial(new a.LaurentPolynomial(sl3SplitDegreeNumerator), 3).toJSON(),
+    );
     expect(row.components.map((c) => c.order)).toEqual([1, 3]);
     expect(ordinary.coefficient.equals(new a.RationalLaurentPolynomial(1, 3))).toBe(true);
     expect(cubic.gauss).toEqual({ kind: 'gauss-product', order: 3, power: 1 });

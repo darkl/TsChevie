@@ -31,8 +31,8 @@ export const sl3SplitAtPrintedOrigin = [
   [1, -1],
 ] as const;
 
-// For the explicitly transported GGGR labels and standard upper-chain origins,
-// the two nonidentity traces have Ramanujan coefficient 2 or -1.
+// Bonnafe diagonal transport of the pinned origin column (H,L,L) fixes
+// these Fourier weights in the independently defined GGGR row/class frame.
 export const sl3SplitTraceWeights = [
   [2, -1, -1],
   [-1, 2, -1],

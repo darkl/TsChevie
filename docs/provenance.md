@@ -1182,6 +1182,20 @@ For q ≡ 1 modulo 3, exact polynomial divisibility proves that all three
 Frobenius-related theta terms coincide. The source and installed tests
 retain their total multiplicity three, with q and θ symbolic.
 
+### Ordered cubic SL₃ label audit
+
+The selected mathematical entries in `test/fixtures/SL3SplitLabels.ts`
+pin Simpson–Frame Table 1b's split exceptional principal series at the
+origin and subregular class, with q symbolic. The document hash is the
+same one recorded for the other SL₃ comparisons above. Bonnafé's
+[(14.2)–(14.3) and Corollary 15.14](https://arxiv.org/pdf/math/0504078)
+fix the three Gelfand–Graev labels with inverse diagonal transport.
+The [audit note](sl3-split-labels.md) gives the explicit comparison with
+the existing Whittaker and determinant conventions. The exact tests also
+reproduce the printed C3 representative collapse at q=7. Only the
+printed u=0 row is assigned; u=1,2 retain the documented ambiguity.
+The scan and rendered pages are not packaged. Runtime formulas are unchanged.
+
 ### G₂ transport and mixed literature controls
 
 `test/fixtures/G2Literature.ts` separates three mathematical references.

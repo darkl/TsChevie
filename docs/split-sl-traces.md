@@ -5,6 +5,9 @@ It concerns supplied labels for split groups over every finite field.
 The [runtime coverage table](type-a-character-values.md#coverage) describes
 the runtime domain and explicit constituent selection. The deductions below combine the
 cited results. No claim of priority is intended.
+For an independently defined external order, see the
+[cubic SL₃ label audit](sl3-split-labels.md), which matches Bonnafé's
+Gelfand–Graev labels and records the remaining printed-table ambiguity.
 
 ## Formula
 

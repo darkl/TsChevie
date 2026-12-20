@@ -548,6 +548,9 @@ that h is the exact rational stabilizer order.
 
 The constituent index is the exponent of the normalized intertwiner
 eigenvalue. Index zero contains the multiplicity-one Whittaker line.
+The [cubic SL₃ label audit](sl3-split-labels.md) matches this convention
+to Bonnafé's Gelfand–Graev labels and Simpson–Frame's origin row.
+The two other printed Simpson–Frame indices remain unassigned.
 `whittakerIntervals` exposes its interval lengths. The additive
 character is exp(2*pi*i\*Tr(t)/p). The optional
 `additiveCharacterSquareClass` selects its scaling square class.
