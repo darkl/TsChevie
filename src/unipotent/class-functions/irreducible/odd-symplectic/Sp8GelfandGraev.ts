@@ -1,5 +1,5 @@
-import { finiteField } from '../../../../algebra/FiniteField.js';
 import type { SymbolRows } from '../../../classical/characters/ClassicalSymbols.js';
+import { gelfandGraevField } from './GelfandGraevConventions.js';
 import type { SymplecticInvolutionSeriesCharacter } from './InvolutionSeries.js';
 
 /** Rational marks for the opposition-free Sp8 GGGR at the partition (4,2,2). */
@@ -59,10 +59,7 @@ export function sp8GelfandGraevSelector(
   fieldSize: number | bigint,
   datum: Sp8GelfandGraevDatum,
 ): Sp8GelfandGraevSelection {
-  const { q, characteristic: p, exponent: f } = finiteField(fieldSize, 0);
-  if (p === 2) {
-    throw new RangeError('The Sp8 GGGR selector requires odd characteristic');
-  }
+  const field = gelfandGraevField(fieldSize, 'Sp8');
   const { lengthFourSquareClass, lengthTwoDeterminantSquareClass, additiveSquareClass } = datum;
   if (
     [lengthFourSquareClass, lengthTwoDeterminantSquareClass, additiveSquareClass].some(
@@ -71,43 +68,32 @@ export function sp8GelfandGraevSelector(
   ) {
     throw new RangeError('Supply all three GGGR square-class signs as +1 or -1');
   }
-  let epsilon: 1 | -1 = 1;
-  if (q % 4n === 3n) {
-    epsilon = -1;
-  }
   let lengthTwoWittSign: 1 | -1 = 1;
-  if (epsilon !== lengthTwoDeterminantSquareClass) {
+  if (field.etaMinusOne !== lengthTwoDeterminantSquareClass) {
     lengthTwoWittSign = -1;
   }
-  // G = (-1)^(f-1) * i^([p=3 mod 4]*f) * sqrt(q).
-  // Divide by the evaluator's G0 = i^([q=3 mod 4]) * sqrt(q).
-  const imaginaryExponent = Number(p % 4 === 3) * f - Number(epsilon === -1);
-  let gaussRootRatio: 1 | -1 = 1;
-  if ((f - 1 + imaginaryExponent / 2) % 2 !== 0) {
-    gaussRootRatio = -1;
-  }
   const data = {
-    fieldSize: q,
-    characteristic: p,
-    exponent: f,
+    fieldSize: field.fieldSize,
+    characteristic: field.characteristic,
+    exponent: field.exponent,
     datum: Object.freeze({
       lengthFourSquareClass,
       lengthTwoDeterminantSquareClass,
       additiveSquareClass,
     }),
-    gaussRootRatio,
+    gaussRootRatio: field.gaussRootRatio,
     lengthTwoWittSign,
     characters,
   } as const;
   if (lengthTwoWittSign === 1) {
     return Object.freeze({ ...data, multiplicities: Object.freeze([0, 0] as const) });
   }
-  // eta_q(-2) is +1 for q=1,3 mod 8 and -1 for q=5,7 mod 8.
-  let etaMinusTwo = 1;
-  if (q % 8n === 5n || q % 8n === 7n) {
-    etaMinusTwo = -1;
-  }
-  const difference = -lengthFourSquareClass * additiveSquareClass * etaMinusTwo * gaussRootRatio;
+  const difference =
+    -lengthFourSquareClass *
+    additiveSquareClass *
+    field.etaMinusOne *
+    field.etaTwo *
+    field.gaussRootRatio;
   let index = 0;
   let multiplicities: Sp8GelfandGraevSelection['multiplicities'] = [1, 0];
   if (difference === -1) {

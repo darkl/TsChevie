@@ -528,6 +528,12 @@ export {
 } from './class-functions/irreducible/odd-symplectic/Sp8GelfandGraev.js';
 
 export {
+  sp18GelfandGraevSelector,
+  type Sp18GelfandGraevDatum,
+  type Sp18GelfandGraevSelection,
+} from './class-functions/irreducible/odd-symplectic/Sp18GelfandGraev.js';
+
+export {
   OrthogonalVariantCharacterExpression,
   orthogonalVariantCharacterExpression,
 } from './class-functions/irreducible/orthogonal-variants/OrthogonalVariantExpression.js';

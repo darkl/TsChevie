@@ -34,6 +34,7 @@ async function verifyBrowser(consumer: string): Promise<void> {
     ['/browser/CharacterWorkflow.js', 'test/browser/CharacterWorkflow.ts'],
     ['/browser/EvenSymplecticCharacters.js', 'test/browser/EvenSymplecticCharacters.ts'],
     ['/browser/Sp8GelfandGraevSelector.js', 'test/browser/Sp8GelfandGraevSelector.ts'],
+    ['/browser/Sp18GelfandGraevSelector.js', 'test/browser/Sp18GelfandGraevSelector.ts'],
     ['/browser/OrthogonalPolarCharacters.js', 'test/browser/OrthogonalPolarCharacters.ts'],
     ['/browser/EvenOrthogonalClasses.js', 'test/browser/EvenOrthogonalClasses.ts'],
     ['/browser/OrthogonalSimilitudeInduction.js', 'test/browser/OrthogonalSimilitudeInduction.ts'],

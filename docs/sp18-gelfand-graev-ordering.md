@@ -8,6 +8,39 @@ The calculation requires no enumeration of the inducing subgroup.
 We also recover the [Sp₈ ordering](symplectic-gelfand-graev-ordering.md)
 as a check on the phase.
 
+## Using the selector
+
+Import `sp18GelfandGraevSelector` from `tschevie` or `tschevie/unipotent`.
+Supply the signs of the Cayley primitive forms and of the additive
+scale defined below.
+
+```ts
+import { sp18GelfandGraevSelector } from 'tschevie';
+
+const selection = sp18GelfandGraevSelector(9, {
+  lengthSixSquareClass: 1,
+  lengthFourDeterminantSquareClass: -1,
+  lengthTwoDeterminantSquareClass: -1,
+  additiveSquareClass: 1,
+});
+console.log(selection.multiplicities.join(','), selection.centralSign);
+```
+
+```text
+0,1 -1
+```
+
+The returned `characters` are in the existing order $A,A^t$.
+Pass `selectedCharacter` to `symplecticInvolutionSeriesExpression`
+to evaluate that row symbolically. The choice uses the supplied field
+and trace-compatible additive character. The ordinary expression retains
+the evaluator's $G_0$ normalization. A split binary form returns
+`[0,0]` and no `selectedCharacter`. Such rational classes still exist.
+The `centralSign` is $-\eta(-1)$, so PSp descent of this pair is
+available precisely for $q\equiv3\bmod4$. The selector covers this
+pair and partition, in the safe-integer field domain and with the
+[hypotheses below](#ordered-result-and-hypotheses).
+
 ## Ordered result and hypotheses
 
 Let $q=p^f$ be odd. In $\mathrm{Sp}_{18}(q)$ use the
