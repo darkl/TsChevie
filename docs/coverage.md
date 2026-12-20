@@ -1473,11 +1473,12 @@ extends the full positive-cycle value to every rank n≥3 and both
 rational fixed-space signs in split O₂ₙ⁺, with both extension signs.
 The public outer Springer API supplies the independent class,
 component-group and relative $B_{n-d^2}$ labels in arbitrary rank.
-Other individual torus types and unresolved ordinary combinations
-remain guarded. The [numerical comparison](outer-orthogonal-traces.md#numerical-comparison-still-required)
-needed for a complete normalized outer provider is stated separately.
-Higher cuspidal extension coefficients are a separate character-side
-problem even after a Green column is known.
+The [principal-series proof](outer-principal-comparison.md) identifies
+the normalized raw Green entries for every signed torus and every
+marked outer unipotent class in the split form. The general matrix
+is tested separately from the public evaluator, which retains its
+existing guards. Higher cuspidal extension coefficients still need
+a character-side comparison.
 
 The [nonsquare GSp/PGSp audit](symplectic-character-formulas.md#ordinary-checks-with-an-exchanged-return-factor)
 checks actual ordinary series on exchanged Sp(q²) classes: exact marked cuspidal

@@ -1749,7 +1749,8 @@ error supported off the descended types and
 orthogonal to every known saturated column requires further data
 unless the norm comparison rules it out. Knowing a Green column
 also supplies no new cuspidal extension coefficients without a
-separate character-side argument.
+separate character-side argument. The [principal comparison](outer-principal-comparison.md)
+supplies the missing element-side information by a different method.
 
 ## The positive three-cycle on a four-chain with split fixed complement
 
@@ -2187,53 +2188,28 @@ console.log(value.specialize({ fieldSize: 2, eigenvalues: {}, character: [1] }).
 -405
 ```
 
-## Numerical comparison still required
+## Principal comparison and remaining traces
 
-The Springer catalog supplies the labels and the component-character
-pairing. The connected Green factorization kernel is also available.
-A complete outer value provider still needs a proved Frobenius comparison.
+The [principal Green comparison](outer-principal-comparison.md) proves
+the raw twisted torus formula on every marked outer unipotent class
+of split O₂ₙ⁺ in characteristic two. Use $R=n-1$, the defect-one
+systems in the public Springer catalog, and the Green pairing for
+$B_R$ with $R^2$ positive roots. At the unmarked representative the
+leading Frobenius scalar is $+q^{\dim\mathcal B_u}$ on every principal
+multiplicity space. The component character supplies the change
+at a rational twist. The proof compares disconnected induction
+and the incidence complex, including the passage to small fields.
 
-Precisely, fix the all-unmarked rational representatives above. For
-each positive odd d and relative $B_{n-d^2}$ character ρ, take the IC
-complex attached to the local system specified by Lusztig 13.10.
-One must identify the Frobenius structure obtained by normalized
-disconnected induction with the structure used by the exact
-Lusztig–Shoji factorization. The comparison must state its power of q,
-root-of-unity scalar, and preferred relative-Weyl extension, in these
-ordered component coordinates, for all even q. In the principal series
-it must identify the Weyl transform with Digne–Michel's raw $Q_w$.
-For all ordinary rows one additionally needs the ordered twisted
-character-side coefficients on these trace functions.
+For example in rank five the full negative four-cycle on
+$V(4)\perp W(1)^3$ has raw value $(1-q^3)(1-q^2)(1-q^4)$.
+Marking the four-chain and one plane replaces $1-q^3$ by $1+q^3$.
+The research test evaluates the factorization directly. The public
+ordinary evaluator still guards this request pending integration.
 
-For a concrete principal-series comparison, put R=n−1. Let
-$G^{\rm LS}_{w,\tau}$ be the library's exact Green kernel with rank R,
-positive-root number R², relative group $B_R$, and the symbol-derived
-Borel dimensions. The claim to prove, or correct by explicit
-Frobenius comparison factors, is
-
-$
- Q_w(u_{c,a})=\sum_{\tau=(c,\eta)}
-       G^{\rm LS}_{w,\tau}(q)\eta(a).
-$
-
-The proved full-positive-cycle family supplies an independent benchmark
-for this comparison. The full matrix remains a separate comparison
-problem.
-For d>1, the disconnected scalar-product parameters, cuspidal q shift
-and preferred extensions must also be justified; the connected
-normalization is not imposed by the new structural API.
-
-The first extra cuspidal source is d=3 at rank nine, supported on
-(10,6,2). Its component character (1,−1,1,−1) fixes a relative
-pattern, while the required Frobenius scalar and induction comparison
-remain unproved here. Counts, the Springer bijection and the
-eight-dimensional value alone do not supply that scalar.
-
-A smaller public request already separates a valid class from a
-missing numerical input. In rank five the negative four-cycle on
-V(4)⊥W(1)³ requires $Q_{(-4)}$ on that class. The rational class and the
-ordinary toral label are represented; this entry remains guarded.
-The new positive-cycle proof does not determine it. This is an
-evaluation gap, separate from class enumeration and external table
-numbering. Connected twisted ²Dₙ in characteristic two is unchanged
-by the outer-component API.
+For $d>1$ the numerical normalization of the cuspidal input and
+the comparison with ordered ordinary extensions remain separate.
+At rank nine the extra source at $(10,6,2)$ has component character
+$(1,-1,1,-1)$. Its projection in every principal torus row is zero.
+Consequently the principal comparison cannot recover its absolute
+scalar. Connected twisted ²Dₙ in characteristic two is outside this
+outer-component calculation.
