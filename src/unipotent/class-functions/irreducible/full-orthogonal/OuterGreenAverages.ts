@@ -1,4 +1,4 @@
-import { ONE, ZERO, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
+import { ONE, q, ZERO, type LaurentPolynomial } from '../../../../algebra/LaurentPolynomial.js';
 import { Rational } from '../../../../algebra/Rational.js';
 import type { ValuePolynomial } from '../../../../algebra/RationalLaurentPolynomial.js';
 import { polynomialCombination } from '../../../green/GreenKernel.js';
@@ -30,7 +30,33 @@ function difference(a: ValuePolynomial, b: ValuePolynomial, scale: Rational): Va
   ]);
 }
 
-// Eliminate in the five known averages, functionals on Q_w(u) including 1/z_w.
+// Only the split C4 plus split identity four-space in O8+ is certified.
+// The two fixed planes may both be anisotropic, since their sum is split.
+// See the positive-three-cycle proof in docs/outer-orthogonal-traces.md.
+function positiveThreeCycleEntry(data: EvenFieldData): LaurentPolynomial | undefined {
+  const { fixed, cycles } = data.parameter;
+  if (
+    data.fixedRank !== 4 ||
+    cycles.length !== 0 ||
+    typeof fixed === 'string' ||
+    fixed.length !== 3
+  ) {
+    return undefined;
+  }
+  const chain = fixed.find((b) => b.kind === 'cyclic');
+  const planes = fixed.filter((b) => b.kind === 'paired' && b.length === 1);
+  if (
+    chain?.length !== 4 ||
+    chain.form !== 'split' ||
+    planes.length !== 2 ||
+    planes[0].form !== planes[1].form
+  ) {
+    return undefined;
+  }
+  return q.pow(2).sub(1).pow(2);
+}
+
+// The five averages include 1/z_w. An individual certified entry has weight one.
 function pivots(data: EvenFieldData, budget: number): Pivot[] {
   const rank = data.fixedRank - 1;
   const traces = fixedLineTraces(data);
@@ -46,6 +72,11 @@ function pivots(data: EvenFieldData, budget: number): Pivot[] {
     const { positive, negative, determinant } = outerCycleStatistics(cycles);
     const vector = [1, determinant, 2 * positive, 2 * negative, 2 * positive * determinant];
     rows.forEach((r, i) => r.set(key, weight.mul(vector[i])));
+  }
+  const positiveThree = positiveThreeCycleEntry(data);
+  if (positiveThree) {
+    values.push(positiveThree);
+    rows.push(new Map([...rows[0].keys()].map((key) => [key, new Rational(key === '3' ? 1 : 0)])));
   }
   for (const [i, weights] of rows.entries()) {
     let trace: ValuePolynomial = values[i];
@@ -80,7 +111,7 @@ function pivots(data: EvenFieldData, budget: number): Pivot[] {
 }
 
 /**
- * A fixed primary without a certified complete Green column. Keep each
+ * A fixed primary with certified averages and individual entries. Keep each
  * character argument separate until its entire torus functional is known.
  */
 export class OuterGreenAverages {
@@ -111,7 +142,7 @@ export class OuterGreenAverages {
     this.#requests.set(id, request);
   }
 
-  /** Reject any part of a request not certified by the known averages. */
+  /** Reject any part of a request not certified by the known entries and averages. */
   collect(terms: OrthogonalCharacterTerms): void {
     for (const { argument, weights } of this.#requests.values()) {
       for (const pivot of this.#basis) {

@@ -1772,7 +1772,9 @@ character works since $q^3-1>q^2+1$.
 
 This is a deduction for this marked class and torus. The published
 inputs below fix the normalization. The invariant-space count gives
-the polynomial. The evaluator still guards this individual entry.
+the polynomial. The evaluator uses this individual entry together with
+the five certified averages. It checks the orthogonal summands and
+both extension signs.
 
 ### Identifying the extension and the raw Green trace
 
@@ -1936,39 +1938,45 @@ sign and value without choosing a column from the proposed answer.
 
 ### Current public evaluator
 
-The marked input below still reaches the guard for requests outside
-the implemented averages. The formula above supplies the missing
-individual coefficient for this request. It does not extend the
-runtime domain.
+The positive degree-three factor with trivial split residual plane
+uses exactly this Green entry. Its formal character argument is one.
+For this input the public evaluator returns the polynomial before
+choosing q or a character exponent.
 
 ```ts
 import { evenOrthogonalOuterCharacterExpression, rootdatum } from 'tschevie';
 
-try {
-  evenOrthogonalOuterCharacterExpression(
-    rootdatum('so', 8),
-    {
-      characteristic: 2,
-      factors: [{ degree: 3, sign: 1, partition: [1], character: 'xi' }],
-      residual: { rank: 1, form: 'split', characterIndex: 0 },
-    },
-    {
-      kind: 'even-field',
-      cycles: [],
-      fixed: [
-        { kind: 'cyclic', length: 4, form: 'split' },
-        { kind: 'paired', length: 1, form: 'split' },
-        { kind: 'paired', length: 1, form: 'split' },
-      ],
-    },
-    1,
-  );
-} catch (error) {
-  if (!(error instanceof RangeError)) throw error;
-  console.log(error.message);
-}
+const value = evenOrthogonalOuterCharacterExpression(
+  rootdatum('so', 8),
+  {
+    characteristic: 2,
+    factors: [{ degree: 3, sign: 1, partition: [1], character: 'xi' }],
+    residual: { rank: 1, form: 'split', characterIndex: 0 },
+  },
+  {
+    kind: 'even-field',
+    cycles: [],
+    fixed: [
+      { kind: 'cyclic', length: 4, form: 'split' },
+      { kind: 'paired', length: 1, form: 'split' },
+      { kind: 'paired', length: 1, form: 'split' },
+    ],
+  },
+  1,
+);
+console.log(String(value.terms[0].coefficient));
+console.log(value.specialize({ fieldSize: 2, eigenvalues: {}, character: [1] }).value.toString());
 ```
 
 ```text
-The requested twisted Green trace is outside the proved averages
+q^4 - 2q^2 + 1
+9
 ```
+
+The certificate accepts the same split identity four-space presented
+as two nonsplit identity planes, and any order of these summands.
+Its domain is the marked split eight-space above. Other individual
+torus entries, including the negative three-cycle, remain guarded.
+Rows requiring an unresolved combination, including the D₄ cuspidal
+extension on this class, also reject. This supplies one entry and
+does not determine the remaining Green column.

@@ -19,7 +19,7 @@ const point = {
 } as const;
 
 // Independent inputs to rational parabolic descent. The individual outer
-// coefficient is proved in the guide and is still guarded in the evaluator.
+// coefficient is proved in the guide and used by the public evaluator below.
 it('recovers the positive three-cycle coefficient from the two GL3 restrictions', () => {
   const x = a.symbolicElement('x', { fieldDegree: 1 });
   const on = (partition: readonly number[]) => {
@@ -99,4 +99,108 @@ it('orders the two extensions by their symbolic symmetry traces', () => {
     const control = f.specialize({ fieldSize: 2, eigenvalues: {}, character: [1] });
     expect(control.value.equals(405 * sign)).toBe(true);
   }
+});
+
+it('evaluates the proved positive three-cycle entry through the public ordinary API', () => {
+  const value = new a.LaurentPolynomial([1, 0, -2, 0, 1]);
+  for (const extension of [1, -1] as const) {
+    const f = a.evenOrthogonalOuterCharacterExpression(group, row, point, extension);
+    expect(f.parameter).toEqual(point);
+    expect(f.conditions).toContainEqual({ kind: 'characteristic-is', prime: 2 });
+    expect(f.terms).toHaveLength(1);
+    expect(f.terms[0].coefficient.equals(value.mul(extension))).toBe(true);
+    expect(f.terms[0].theta.argument).toEqual([{ kind: 'constant', value: 1 }]);
+    // Independent flag counts and the CTblLib extension pair in the proof.
+    for (const [fieldSize, expected] of [
+      [2, 9],
+      [4, 225],
+      [8, 3969],
+    ]) {
+      const result = f.specialize({ fieldSize, eigenvalues: {}, character: [1] });
+      expect(result.value.equals(extension * expected)).toBe(true);
+    }
+    expect(() => f.specialize({ fieldSize: 3, eigenvalues: {}, character: [1] })).toThrow();
+    expect(() => f.specialize({ fieldSize: 2, eigenvalues: {}, character: [0] })).toThrow();
+  }
+});
+
+it('recognizes the split fixed four-space independently of plane order and decomposition', () => {
+  for (const form of ['split', 'nonsplit'] as const) {
+    const plane = { kind: 'paired', length: 1, form } as const;
+    const chain = { kind: 'cyclic', length: 4, form: 'split' } as const;
+    for (const fixed of [
+      [chain, plane, plane],
+      [plane, chain, plane],
+      [plane, plane, chain],
+    ]) {
+      const f = a.evenOrthogonalOuterCharacterExpression(group, row, { ...point, fixed }, 1);
+      expect(f.terms).toHaveLength(1);
+      expect(f.terms[0].coefficient.equals(new a.LaurentPolynomial([1, 0, -2, 0, 1]))).toBe(true);
+    }
+  }
+});
+
+it('keeps other torus entries and rows requiring an unresolved combination guarded', () => {
+  const cusp = a.unipotentCharacters(group).characters.findIndex((c) => c.name === 'D4');
+  expect(cusp).toBeGreaterThanOrEqual(0);
+  const otherTypes = [
+    [-3],
+    [2, 1],
+    [2, -1],
+    [-2, 1],
+    [-2, -1],
+    [1, 1, 1],
+    [1, 1, -1],
+    [1, -1, -1],
+    [-1, -1, -1],
+  ];
+  const unresolved: a.EvenOrthogonalCharacteristicTwoCharacter[] = otherTypes.map((cycles) => ({
+    characteristic: 2,
+    factors: cycles.map((cycle, i) => ({
+      degree: Math.abs(cycle),
+      sign: cycle > 0 ? 1 : -1,
+      partition: [1],
+      character: 'xi' + i,
+    })),
+    residual: {
+      ...row.residual,
+      form: cycles.filter((c) => c < 0).length % 2 === 0 ? 'split' : 'nonsplit',
+    },
+  }));
+  unresolved.push({
+    characteristic: 2,
+    factors: [],
+    residual: { rank: 4, form: 'split', characterIndex: cusp },
+  });
+  for (const character of unresolved)
+    for (const extension of [1, -1] as const) {
+      expect(() =>
+        a.evenOrthogonalOuterCharacterExpression(group, character, point, extension),
+      ).toThrow(/Green/);
+    }
+});
+
+it('does not apply the split eight-space certificate to another rational fixed complement', () => {
+  const nonsplit = a.rootdatum('so-', 8);
+  const fixed = [
+    { kind: 'cyclic', length: 4, form: 'split' },
+    { kind: 'paired', length: 1, form: 'split' },
+    { kind: 'paired', length: 1, form: 'nonsplit' },
+  ] as const;
+  const character = { ...row, residual: { ...row.residual, form: 'nonsplit' } } as const;
+  expect(() =>
+    a.evenOrthogonalOuterCharacterExpression(nonsplit, character, { ...point, fixed }, 1),
+  ).toThrow(/Green/);
+  const swapped = [{ kind: 'cyclic', length: 4, form: 'nonsplit' }, fixed[1], fixed[2]] as const;
+  expect(() =>
+    a.evenOrthogonalOuterCharacterExpression(group, row, { ...point, fixed: swapped }, 1),
+  ).toThrow(/Green/);
+});
+
+it('keeps the certificate within the proved eight-dimensional domain', () => {
+  const larger = { ...point, fixed: [...point.fixed, point.fixed[1]] };
+  const largerRow = { ...row, factors: [{ ...row.factors[0], degree: 4 }] };
+  expect(() =>
+    a.evenOrthogonalOuterCharacterExpression(a.rootdatum('so', 10), largerRow, larger, 1),
+  ).toThrow(/Green/);
 });

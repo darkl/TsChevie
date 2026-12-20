@@ -624,7 +624,7 @@ it('localizes the twisted line coefficients with a free GL factor and both recip
   }
 });
 
-it('guards the positive three-cycle outside the implemented Green averages', () => {
+it('keeps the negative three-cycle guarded beyond the known positive entry', () => {
   const p: a.EvenFieldOrthogonalOuterClass = {
     ...reflection,
     fixed: [
@@ -635,8 +635,8 @@ it('guards the positive three-cycle outside the implemented Green averages', () 
   };
   const row = {
     characteristic: 2,
-    factors: [{ degree: 3, sign: 1, partition: [1], character: 'xi' }],
-    residual: { rank: 1, characterIndex: 0 },
+    factors: [{ degree: 3, sign: -1, partition: [1], character: 'xi' }],
+    residual: { rank: 1, form: 'nonsplit', characterIndex: 0 },
   } as const;
   expect(() => outer(vector(4, 'split'), row, p, 1)).toThrow(/Green/);
 });
