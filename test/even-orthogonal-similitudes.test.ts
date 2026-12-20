@@ -321,11 +321,11 @@ it('restricts an induced O row to its two SO conjugates and vanishes on the oute
   expect(g.terms).toEqual([]);
 });
 
-it('preserves the outer guard and rejects a nonsquare multiplier without a root', () => {
+it('preserves the unresolved outer trace guard and the nonsquare multiplier guard', () => {
   const row = {
     characteristic: 2,
-    factors: [{ degree: 3, sign: 1, partition: [1], character: 'eta' }],
-    residual: { rank: 1, characterIndex: 0 },
+    factors: [{ degree: 3, sign: -1, partition: [1], character: 'eta' }],
+    residual: { rank: 1, form: 'nonsplit', characterIndex: 0 },
   } as const;
   expect(() =>
     evaluate(
