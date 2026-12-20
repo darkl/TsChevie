@@ -3,7 +3,9 @@
 For odd q, [full connected GSO](#full-connected-gso-at-odd-q) accepts
 either multiplier class. The [outer GO calculation](#nonsquare-outer-go)
 covers the two trivial and Steinberg extensions and multiplier twists on
-the nonsquare coset. For the scalar product construction use the
+the nonsquare coset. The [polar constituent proof](#the-two-polar-constituents-on-nonsquare-outer-classes)
+also gives two ordered semisimple traces beyond the current API.
+For the scalar product construction use the
 [scalar transport interface](#scalar-transport).
 
 ## Route map
@@ -706,14 +708,306 @@ fix the extension sign independently in both forms.
 
 Other invariant outer GO rows remain outside this entry point. The
 [Clifford-induced route](#clifford-induced-full-go-and-pgo) separately covers
-the certified graph-noninvariant GSO family. Even on
-semisimple classes [Digne–Michel, Proposition 6.4](https://msp.org/pjm/2015/279-1/pjm-v279-n1-p10-p.pdf#page=18)
-requires the scalar products with **ordered** disconnected torus
-inductions. Their values for the SO square subgroup do not determine
-the chosen intertwiner on the other coset. On mixed classes one also
+the certified graph-noninvariant GSO family. On semisimple classes
+one can use ordered disconnected torus scalar products or compute
+the intertwiner directly, as in the following proof.
+On mixed classes one also
 needs the corresponding nonuniform trace on the odd return space.
 The two Steinberg extensions already distinguish the ordering on a
 regular GL₂ norm in dimension four.
+
+### The two polar constituents on nonsquare outer classes
+
+The following result supplies two further ordered traces. It is a
+mathematical formula for the class data above. The current nonsquare
+outer entry point still accepts only the rows listed in its API.
+
+**Theorem.** Let $q$ be odd, $n\ge3$ and $V$ a nonsingular quadratic
+space of dimension $2n$ and Witt sign $\epsilon=\pm1$ over $\mathbb F_q$.
+Write $G=\mathrm{GO}(V)$, $H=\mathrm{GSO}(V)$ for the finite groups and
+$\nu(g)=\det(g)/\mu(g)^n$ for the component character. Assume $g$
+is semisimple, $\nu(g)=-1$ and $\mu=\mu(g)$ is nonsquare.
+Use the **eigenvalues of g** in the marked primary data. Put
+$[m]_z=1+z+\cdots+z^{m-1}$ and form two polynomials
+
+$$
+ P=\sum_{(d_i,\tau_i)=(1,+1)} [m_i]_q,\qquad
+ U=\sum_{(d_i,\tau_i)=(1,-1)} [m_i]_{-q}.
+$$
+
+Each distinct primary contributes once with its full multiplicity.
+In particular, the negative singleton has
+$x^q=\mu/x$ and $x\notin\mathbb F_q$. Its norm is $\mu$.
+Neither longer cycles nor the exchanged odd spaces enter these sums.
+
+Let $X$ be the set of rational singular lines and $D$ the matrix with
+$D_{L,M}=1$ for nonperpendicular lines and zero otherwise. On the
+augmentation of $\mathbb C[X]$ write $R,S$ for the two eigenspaces
+
+| Row | Eigenvalue of $D$   | Degree                                      |
+| --- | ------------------- | ------------------------------------------- |
+| $R$ | $\epsilon q^{n-2}$  | $\sum_{j=1}^{n-1}q^{2j}$                    |
+| $S$ | $-\epsilon q^{n-1}$ | $\epsilon q^{n-1}+\sum_{j=1}^{n-1}q^{2j-1}$ |
+
+Both are irreducible on restriction to H. Order their extensions by taking
+the actual permutation operator $e_L\mapsto e_{gL}$ on each space
+as the positive choice. The negative choice tensors with $\nu$.
+For $a=0,1$ and any multiplicative character $\omega$ of the base field,
+
+$$
+ \boxed{\begin{aligned}
+ (\nu^a R\otimes(\omega\circ\mu))(g)&=(-1)^a\omega(\mu)(P-U),\\
+ (\nu^a S\otimes(\omega\circ\mu))(g)&=(-1)^a\omega(\mu)(P+U-1).
+ \end{aligned}}
+$$
+
+The same letters denote the corresponding characters. For
+**collinearity** adjacency (distinct perpendicular lines), the order
+positive then negative eigenvalue is $(S,R)$ for the split form and
+$(R,S)$ for the nonsplit form. The eigenvalue convention matters even
+when no free primary occurs.
+
+**Why this computes an ordered uniform pairing.** Normalize the scalar
+product on the outer component by $1/|H|$ and take it linear in its
+first variable. The element $g$ is quasi-semisimple by the Borel-pair
+argument above. By [Digne–Michel, Proposition 6.4](https://msp.org/pjm/2015/279-1/pjm-v279-n1-p10-p.pdf#page=17)
+the indicator $\pi_g$ of its H-class scaled by $|C_H(g)|$ is uniform.
+Consequently $f(g)=\langle f,\pi_g\rangle=\langle p_{\rm unif}f,\pi_g\rangle$.
+This statement fixes the test function. It does not choose a sign
+for $f$. We compute this pairing by an explicit intertwiner.
+
+Indeed SO has three orbits on ordered pairs in $X^2$, given by equality,
+distinct perpendicularity and nonperpendicularity. All occur since
+the Witt index is at least two. Witt extension applies to each pair
+after scaling representatives to equalize their pairing. An improper
+extension can be corrected by a reflection in a nonsingular vector
+perpendicular to both lines. Such a vector exists even for a totally
+singular two-space, since its perpendicular modulo that space has
+dimension $2n-4>0$. The permutation character thus has squared norm
+three and the trivial character occurs once. The other two summands
+are distinct irreducibles already on SO. Every similitude commutes
+with $D$ in this action. In particular, for a rational reflection
+$\gamma$ the permutation operator on either summand squares to one
+and conjugates $\rho(h)$ to $\rho(\gamma h\gamma^{-1})$ for all $h\in H$.
+This fixes one extension of each graph-invariant H row globally.
+The other is its unique component twist by Schur's lemma.
+
+For the spectrum use [Bailey–Spiga, Lemma 2.1](https://link.springer.com/article/10.1007/s00013-023-01829-2#Sec2)
+with polar parameters $(n,0)$ or $(n-1,2)$ respectively.
+The opposite matrix $D$ is the all-ones matrix minus the identity and
+the collinearity matrix. It has valency $q^{2n-2}$, and the displayed
+degrees also follow from $\operatorname{tr}D=0$ and
+
+$$
+ |X|=(q^n-\epsilon)(q^{n-1}+\epsilon)/(q-1).
+$$
+
+Let $F$ count fixed lines and $J$ count lines nonperpendicular to
+their image. Pairing the two permutation traces with $\pi_g$ gives
+
+$$
+ R(g)+S(g)=F-1,\qquad
+ R(g)-q S(g)=\frac{J-q^{2n-2}}{\epsilon q^{n-2}}.
+$$
+
+The second equation uses the trace of $D$ times the specified
+permutation operator. It supplies precisely the information absent
+from the first equation. This computes the two required pairings
+without assuming a table of disconnected torus scalar products.
+
+**The quadratic pencil.** Put $B(v,w)=Q(v+w)-Q(v)-Q(w)$,
+$T=g+\mu g^{-1}$ and
+$N=\#\{v\mid Q(v)=B(v,gv)=0\}$, including zero. Then $T$ is self-adjoint,
+$B(v,gv)=B(v,Tv)/2$ and $J=|X|-(N-1)/(q-1)$. The only rational
+eigenlines of $g$ occur in split singleton pairs. Each eigenvalue
+there has an entirely singular $m_i$-space since $x^2\ne\mu$.
+Thus $F=2P$.
+
+Over the algebraic closure the two eigenspaces of $g$ at $c,-c$,
+$c^2=\mu$, have the same odd dimension $M=2r+1$, since Frobenius
+exchanges them and $\nu(g)=(-1)^M$. On these spaces $T$ has
+eigenvalues $2c,-2c$. Every other eigenvalue $t=x+\mu/x$ of $T$
+has even multiplicity, since $x$ and $\mu/x$ give a paired sum.
+The rational ones correspond precisely to the singletons. Set
+
+$$
+ \delta_t=\kappa(t^2-4\mu),\qquad
+ \epsilon_t=\begin{cases}1&\delta_t=1,\\(-1)^{m_t}&\delta_t=-1,\end{cases}
+$$
+
+where $\kappa$ is the quadratic character. The $2m_t$-space at $t$
+has sign $\epsilon_t$. It is nondegenerate because $T$ is semisimple
+and self-adjoint. A split pair is hyperbolic. In the other case
+the two conjugate halves give a Hermitian space over $\mathbb F_{q^2}$,
+whose diagonalization yields $m_t$ anisotropic norm planes over the
+base field.
+
+Apply additive orthogonality to the two equations for $N$.
+For a nontrivial additive character and a nonsingular quadratic
+form of dimension $2h$, the vector sum of the character of the form
+is its Witt sign times $q^h$. A hyperbolic plane gives q by summing
+one coordinate first, and a norm plane gives $1-(q+1)=-q$ by its
+norm fibres. A radical of dimension j multiplies the sum by $q^j$.
+All ranks in this pencil are even, so the answer is constant on
+each nonzero scalar orbit of pencils.
+
+For $[a:b]\in\mathbb P^1(\mathbb F_q)$ consider
+$B(v,(aI+bT)v)/2$. At nonsingular parameters its sign is
+$\epsilon\kappa(a^2-4\mu b^2)$. Indeed the determinant on the
+exchanged spaces contributes $(a^2-4\mu b^2)^M$, and every other
+orbit contributes a square in the base field, by taking the norm
+of its factor to an even power. The sum of these generic signs
+over **all** projective parameters is zero. The affine sum of
+$\kappa(t^2-4\mu)$ is $-1$, by counting the $q-1$ factorizations
+$(t-y)(t+y)=4\mu$, and infinity contributes one.
+
+At $[-t:1]$ remove the entire $2m_t$-space. Its orthogonal
+complement originally had sign $\epsilon\epsilon_t$ and the
+remaining operator has determinant character $\delta_t$ by the
+same orbit argument. The vector sum there is consequently
+$\epsilon\epsilon_t\delta_t q^{n+m_t}$. Replacing the corresponding
+generic term and including the zero pencil gives
+
+$$
+ N=q^{2n-2}+(q-1)\epsilon q^{n-2}
+     \sum_t\delta_t(\epsilon_t q^{m_t}-1)
+  =q^{2n-2}+(q-1)\epsilon q^{n-2}\big((q-1)P+(q+1)U\big).
+$$
+
+The first equality includes the factor $(q-1)/q^2$ for each
+projective direction. Substitution gives
+$R(g)-q S(g)=q-(q-1)P-(q+1)U$. Solving with $F=2P$ proves
+the formula, including the constant $-1$ and the order of the rows.
+
+**Connected and isometry labels.** In the positive fixed dual space
+of rank n use the following symbols, with no negative dual space,
+free dual factors or spinor twist. This identifies the rows in the
+[marked vector frame](outer-orthogonal-traces.md#the-ordered-formula).
+
+| Row | Split         | Nonsplit              |
+| --- | ------------- | --------------------- |
+| $R$ | $(1,n)/(0,1)$ | $(0,1,n)/(1)$         |
+| $S$ | $(n-1)/(1)$ | $(1,n-1)/\varnothing$ |
+
+Here is a check of the identification independent of external row
+numbers. On SO let $I_\pm$ be Lusztig induction of the trivial
+character from a signed singleton Levi with the remaining orthogonal
+factor of sign $\pm\epsilon$. The positive induction is the singular-line
+permutation module. By [Asai's restriction rule, Lübeck–Malle,
+Theorem 3.2](https://arxiv.org/pdf/1508.01627v4#page=7), the trivial row
+and each of the two displayed labels occur once in $I_+$. To obtain
+the residual trivial symbol delete a 1-hook from the entry 1
+in the top and bottom rows respectively for split R and S, and
+in the bottom and top respectively for nonsplit R and S. The residual
+trivial symbols are $(n-1)/(0)$ and $(0,n-1)/\varnothing$, up to
+shift and interchange. This exhausts $I_+$ by the rank-three argument.
+For $I_-$ transfer the entry 1 to 0 in the opposite row, from the
+bottom for split R and S, from the top for nonsplit R and S.
+Including the type D cohook sign gives $+1,-1$ respectively. Indeed
+the source row has one smaller entry for R and none for S, and
+there is no entry smaller than 0 in the target row.
+The trivial coefficient is one.
+
+For completeness $I_-$ also has squared norm three. Expand the
+residual trivial character in its connected Weyl average and use
+transitivity. Appending a negative singleton gives torus weight
+$2p_-$, where $p_-$ counts negative singletons of the total signed
+permutation. Indeed each deletion specifies a negative slot and its
+two starts. Equivalently average over the signed permutations of
+the residual rank with prescribed total sign and adjoin one such slot.
+This samples the ambient coset with density $2p_-$ relative to the
+uniform law. Any two D forks with the same signed type are retained
+with equal weight in the residual average. No ambient type with a
+negative singleton splits. By connected torus orthogonality the
+squared norm is the mean of $4p_-^2$. Since $n\ge3$, prescribing one
+or two fixed points and their signs still leaves a sign to impose
+the required parity. Thus the first two factorial moments of $p_-$
+are $1/2,1/4$, proving the norm assertion. The three coefficients
+already found exhaust it. The connected degree formula gives
+
+$$
+ I_+(1)=\frac{(q^n-\epsilon)(q^{n-1}+\epsilon)}{q-1},
+ \qquad I_-(1)=\frac{(q^n-\epsilon)(q^{n-1}-\epsilon)}{q+1}.
+$$
+
+Here $I_-$ has even rational rank difference. Thus $I_+=1+R+S$ and
+$I_-=1+R-S$ on SO. Solving these two degree equations gives
+exactly the R and S degrees above, distinct
+for $n\ge3$. In particular no choice among equal-degree triality
+labels was made from degrees alone.
+
+The permutation action of H is likewise induction of the trivial
+character from its rational line parabolic. Both summands are
+unipotent and restrict to the indicated SO rows, so they use the
+[connected GSO lift](#choosing-the-extension) with extension $+1$
+and trivial multiplier character. Indeed this is the unipotent
+lift with trivial torus character. Regular embedding identifies
+the unipotent bases as in the proof of [Geck, Lemma 4.4](https://arxiv.org/pdf/2105.00722#page=16).
+The other lift with the same scalar action is the quadratic
+multiplier twist. This choice is independent of the component sign $a$.
+
+One can check the positive O-extension convention on a reflection
+$\gamma$. Its fixed singular lines are those of its odd mirror,
+so $F=(q^{2n-2}-1)/(q-1)$, and every moved line is opposite its image.
+The trace equations give
+
+$$
+ R(\gamma)=q\,\frac{q^{2n-2}-1}{q^2-1},\qquad
+ S(\gamma)=\frac{q^{2n-2}-1}{q^2-1}-1.
+$$
+
+These are the positive marked traces of the odd-field O formula.
+In fact each displayed symbol has two single entries. In the
+[ordered transform](outer-orthogonal-traces.md#the-ordered-formula)
+with empty negative symbol the only retained output puts both
+singles on top, giving height one and doubled weight $+1$.
+For a split input the original upper single is the larger, and for
+a nonsplit input the two top singles give even self-pairing. Removing
+staircases gives $((n-2),(1))$ for R and $((n-2,1),\varnothing)$
+for S. The signed Weyl characters in rank $n-1$ are
+$p_+-p_-$ and $p_++p_--1$. At a reflection the negative fixed
+space is a line. The positive mirror receives all cycles. Its
+connected identity Green averages with weights $2p_+,2p_-$ are
+$(q^{2n-2}-1)/(q-1)$ and $-(q^{2n-2}-1)/(q+1)$ by singleton
+deletion and the odd SO rational rank sign. They give the two
+nonzero values just calculated. This pins the two signs on the
+isometry subgroup. The permutation model itself supplies the
+extension on nonsquare multipliers.
+
+**Projective descent.** Scalars fix every line and $\nu(zI)=1$.
+Thus the scalar character on the twisted rows is $\omega(z^2)$.
+The [full rational scalar quotient](#the-two-scalar-quotients) uses
+the connected scalar torus also on this component. Both extensions
+descend to full PGO precisely when $2b=0\bmod(q-1)$ for the multiplier
+residue b. Relifting by z sends $x$ to $zx$ and $\mu$ to $z^2\mu$,
+preserving the primary signs and multiplicities. The displayed
+value is used once. On the nonsquare outer locus the quadratic multiplier
+twist and the component twist have the same effect, although they
+are different characters of GO.
+
+**Exact checks.** For odd $n$ with $g^2=\mu I$ one gets $(R,S)=(0,-1)$.
+For one exchanged line over the quadratic field and just one other
+pair of multiplicity two, the values are $(q+1,q)$ for a split pair
+and $(q-1,-q)$ for a norm pair. These are checks in both Witt forms.
+For a direct vector-count check set $q=3$, $\mu=2$ and write
+$K=\mathbb F_3[c]$, $c^2=2$. An exchanged plane has form
+$\operatorname{Tr}_{K/\mathbb F_3}(a v^2)/2$ and action $v\mapsto cv$.
+Use $a=1$ on each such plane for the split examples below, and
+replace one coefficient by $1+c$ for the nonsplit examples.
+A split singleton plane has form $xy$ and action $(x,y)\mapsto(x,2y)$.
+A norm plane has form $N_{K/\mathbb F_3}(v)$ and action
+$v\mapsto(1+c)v$. Enumerating the $3^6$ vectors, counting the
+simultaneous zeros and the two rational eigenline sets gives
+
+| Orthogonal sum                                    | $(N,F)$ split | $(N,F)$ nonsplit | $(R,S)$  |
+| ------------------------------------------------- | ------------- | ---------------- | -------- |
+| Three exchanged planes                            | $(81,0)$      | $(81,0)$         | $(0,-1)$ |
+| One exchanged plane and two split singleton planes | $(129,8)$     | $(33,8)$         | $(4,3)$  |
+| One exchanged plane and two norm planes            | $(33,0)$      | $(129,0)$        | $(2,-3)$ |
+
+These counts check the pencil and ordering. The proofs use no
+sampling or field-size bound. The deduction only concerns semisimple
+outer elements with nonsquare multiplier.
 
 ## Projective orthogonal values at odd q
 
