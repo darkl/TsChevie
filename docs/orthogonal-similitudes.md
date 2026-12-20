@@ -2,9 +2,9 @@
 
 For odd q, [full connected GSO](#full-connected-gso-at-odd-q) accepts
 either multiplier class. The [outer GO calculation](#nonsquare-outer-go)
-covers the two trivial and Steinberg extensions and multiplier twists on
-the nonsquare coset. The [polar constituent proof](#the-two-polar-constituents-on-nonsquare-outer-classes)
-also gives two ordered semisimple traces beyond the current API.
+covers the trivial and Steinberg extensions and multiplier twists on
+the nonsquare coset. The [two polar constituents](#the-two-polar-constituents-on-nonsquare-outer-classes)
+are also available on semisimple classes in rank at least three.
 For the scalar product construction use the
 [scalar transport interface](#scalar-transport).
 
@@ -19,7 +19,7 @@ the rational image of SO/O use different input data and scalar conditions.
 | Full rational adjoint PSO at odd q, both Witt forms                      | All GSO source rows and both multiplier classes                                                 | Adjoint datum, rational GSO lift, alpha divisible by q−1                      |
 | Rational image of SO at odd q                                            | All SO source rows and rational SO lifts                                                        | Vector datum, central character trivial at −I                                 |
 | Rational image of O at odd q                                             | Both determinant components within the O source scope                                           | Vector datum, ordered extension or induction, central character trivial at −I |
-| Full rational PGO on its nonsquare outer component                       | Trivial and Steinberg extensions with multiplier twists                                         | Adjoint datum, 2b divisible by q−1                                            |
+| Full rational PGO on its nonsquare outer component                       | Trivial and Steinberg extensions; polar rows on semisimple classes in rank at least three       | Adjoint datum, 2b divisible by q−1                                            |
 | [Clifford-induced full GO/PGO](#clifford-induced-full-go-and-pgo), odd q | Certified GSO rows with graph-noninvariant SO restriction, on all component/multiplier branches | Marked GSO row and rational lift; scalar-triviality also required for PGO     |
 | Characteristic-two isogeny variants                                      | Existing SO transport and scalar routes                                                         | Same Frobenius, with existing O outer-trace guards                            |
 
@@ -718,9 +718,48 @@ regular GL₂ norm in dimension four.
 
 ### The two polar constituents on nonsquare outer classes
 
-The following result supplies two further ordered traces. It is a
-mathematical formula for the class data above. The current nonsquare
-outer entry point still accepts only the rows listed in its API.
+Use `row: 'polar-r'` or `row: 'polar-s'` with
+`goNonsquareOuterCharacterExpression` on an SO vector datum, or
+`projectiveOrthogonalOuterCharacterExpression` on the adjoint datum.
+The two labels refer to the eigenvalues of the nonperpendicular-line
+matrix in the theorem below. They do not denote external table numbers.
+Both Witt forms and every odd field are supported for vector rank
+$n\ge3$. A nonidentity unipotent part raises `RangeError`, even when
+the corresponding semisimple trace is zero.
+
+Keep the multiplier character formal. The following nonsplit example
+uses a repeated quadratic norm primary and its exchanged line.
+
+```ts
+import { projectiveOrthogonalOuterCharacterExpression, rootdatum, symbolicElement } from 'tschevie';
+
+const mu = symbolicElement('mu', { fieldDegree: 1 });
+const c = symbolicElement('c', { fieldDegree: 2 });
+const z = symbolicElement('z', { fieldDegree: 2, norm: mu });
+for (const row of ['polar-r', 'polar-s'] as const) {
+  const f = projectiveOrthogonalOuterCharacterExpression(
+    rootdatum('pso-', 6),
+    { row, extension: 1, multiplierCharacter: 'omega' },
+    {
+      multiplier: mu,
+      scalarRoot: c,
+      exchanged: { rank: 0 },
+      cycles: [{ length: 1, sign: -1, multiplicity: 2, element: z }],
+    },
+  );
+  console.log(row, String(f.terms[0].coefficient), f.terms[0].theta.argument[0].kind);
+}
+```
+
+```text
+polar-r q - 1 eigenvalue
+polar-s -q eigenvalue
+```
+
+Each term multiplies the displayed coefficient by $\omega(\mu)$.
+The `extension` sign selects the permutation realization or its
+component-character twist. PGO additionally checks scalar descent
+when specializing.
 
 **Theorem.** Let $q$ be odd, $n\ge3$ and $V$ a nonsingular quadratic
 space of dimension $2n$ and Witt sign $\epsilon=\pm1$ over $\mathbb F_q$.
@@ -887,7 +926,7 @@ free dual factors or spinor twist. This identifies the rows in the
 | Row | Split         | Nonsplit              |
 | --- | ------------- | --------------------- |
 | $R$ | $(1,n)/(0,1)$ | $(0,1,n)/(1)$         |
-| $S$ | $(n-1)/(1)$ | $(1,n-1)/\varnothing$ |
+| $S$ | $(n-1)/(1)$   | $(1,n-1)/\varnothing$ |
 
 Here is a check of the identification independent of external row
 numbers. On SO let $I_\pm$ be Lusztig induction of the trivial
@@ -999,9 +1038,9 @@ A norm plane has form $N_{K/\mathbb F_3}(v)$ and action
 $v\mapsto(1+c)v$. Enumerating the $3^6$ vectors, counting the
 simultaneous zeros and the two rational eigenline sets gives
 
-| Orthogonal sum                                    | $(N,F)$ split | $(N,F)$ nonsplit | $(R,S)$  |
-| ------------------------------------------------- | ------------- | ---------------- | -------- |
-| Three exchanged planes                            | $(81,0)$      | $(81,0)$         | $(0,-1)$ |
+| Orthogonal sum                                     | $(N,F)$ split | $(N,F)$ nonsplit | $(R,S)$  |
+| -------------------------------------------------- | ------------- | ---------------- | -------- |
+| Three exchanged planes                             | $(81,0)$      | $(81,0)$         | $(0,-1)$ |
 | One exchanged plane and two split singleton planes | $(129,8)$     | $(33,8)$         | $(4,3)$  |
 | One exchanged plane and two norm planes            | $(33,0)$      | $(129,0)$        | $(2,-3)$ |
 
@@ -1191,8 +1230,9 @@ The implementation reuses scalar transport with scalar character
 zero and retains every source outer-trace guard.
 
 Use `projectiveOrthogonalOuterCharacterExpression` on the adjoint
-datum for the canonical trivial and Steinberg GO extensions on
-the nonsquare outer component of full rational PGO.
+datum for the canonical trivial and Steinberg GO extensions and
+the semisimple polar rows on the nonsquare outer component of full
+rational PGO. The polar rows require vector rank at least three.
 Their multiplier twist descends exactly when $2b=0\pmod{q-1}$.
 This is a direct central quotient of the proved
 [nonsquare outer GO formula](#nonsquare-outer-go).
@@ -1366,3 +1406,10 @@ check the symbolic parity including fixed negative dual spaces and
 spinor twists, both ordered constituents, and the alternative square
 root. Finite specializations verify these translations and the rejected
 nonsquare input in the scalar-only interface. The tests exercise the public exports.
+
+The polar regressions assert the exact coefficients, degrees and formal
+multiplier arguments in both Witt forms. They cover repeated split and
+norm primaries, longer cycles, the ordered involution values, the two
+extension signs, scalar relifting and the opposite quadratic root.
+They also check scalar descent and class conditions on zero values and
+reject mixed classes for the polar rows.

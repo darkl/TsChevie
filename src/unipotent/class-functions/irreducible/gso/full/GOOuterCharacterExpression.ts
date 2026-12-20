@@ -1,4 +1,4 @@
-import { ONE, q, type LaurentPolynomial } from '../../../../../algebra/LaurentPolynomial.js';
+import { ONE, ZERO, q, type LaurentPolynomial } from '../../../../../algebra/LaurentPolynomial.js';
 import { Rational } from '../../../../../algebra/Rational.js';
 import type { RootDatum } from '../../../../../rootdata/RootDatum.js';
 import type { RootDatumCoset } from '../../../../../rootdata/RootDatumCoset.js';
@@ -21,7 +21,7 @@ import type {
 import { nonsquarePrimaries } from '../GSOClass.js';
 import type { GONonsquareOuterCharacter, GONonsquareOuterClass } from '../GSOTypes.js';
 
-/** Odd-q GO traces for the canonical trivial and Steinberg extensions and their twists. */
+/** Odd-q GO traces for the canonical trivial, Steinberg and polar extensions and their twists. */
 export class GONonsquareOuterCharacterExpression {
   /** The original vector frame of SO. */
   readonly group: RootDatum;
@@ -46,14 +46,18 @@ export class GONonsquareOuterCharacterExpression {
     const n = domain.rank;
     const { row, extension, multiplierCharacter: name } = character;
     if (
-      (row !== 'steinberg' && row !== 'trivial') ||
+      !['steinberg', 'trivial', 'polar-r', 'polar-s'].includes(row) ||
       (extension !== 1 && extension !== -1) ||
       typeof name !== 'string' ||
       !/^[_\p{L}][_\p{L}\p{N}]*$/u.test(name)
     ) {
       throw new RangeError(
-        'Choose a trivial or Steinberg GO row with extension sign and multiplier character',
+        'Choose a certified GO row with extension sign and multiplier character',
       );
+    }
+    const polar = row === 'polar-r' || row === 'polar-s';
+    if (polar && n < 3) {
+      throw new RangeError('Polar GO rows require vector rank at least three');
     }
     const r = parameter.exchanged?.rank;
     if (!Number.isSafeInteger(r) || r < 0 || 2 * r + 1 > n || 'form' in parameter.exchanged) {
@@ -63,6 +67,12 @@ export class GONonsquareOuterCharacterExpression {
     }
     const { mu, c, blocks, conditions, elements } = nonsquarePrimaries(parameter, n - (2 * r + 1));
     const fixed = selectOrthogonalBlock(r, parameter.exchanged.unipotentLabel);
+    const semisimple =
+      fixed.identity &&
+      blocks.every((block) => block.unipotentPartition.length === block.multiplicity);
+    if (polar && !semisimple) {
+      throw new RangeError('Polar GO rows require a semisimple class');
+    }
     this.group = domain.group;
     if (domain.coset) {
       this.coset = domain.coset;
@@ -83,15 +93,13 @@ export class GONonsquareOuterCharacterExpression {
     if (row === 'trivial') {
       this.degree = ONE;
       terms.add([mu.expression], ONE, new Rational(extension));
-    } else {
+    } else if (row === 'steinberg') {
       this.degree = q.pow(n * (n - 1));
       // Digne–Michel, Prop. 2.13. The common split multiplier cancels in the rank difference.
-      let semisimple = fixed.identity;
       let splitRank = r,
         exponent = 2 * r * r;
       for (const block of blocks) {
         const m = block.multiplicity;
-        semisimple &&= block.unipotentPartition.length === m;
         exponent += (block.length * m * (m - 1)) / 2;
         if (block.sign === 1) {
           splitRank += m;
@@ -106,6 +114,38 @@ export class GONonsquareOuterCharacterExpression {
           new Rational(extension * (-1) ** (n - 1 - splitRank)),
         );
       }
+    } else {
+      // The actual permutation action fixes both extension intertwiners.
+      // See the quadratic-pencil proof in docs/orthogonal-similitudes.md.
+      let positive = ZERO,
+        negative = ZERO;
+      for (const block of blocks) {
+        if (block.length !== 1) {
+          continue;
+        }
+        const t = q.mul(block.sign);
+        const lines = t.pow(block.multiplicity).sub(1).divExact(t.sub(1));
+        if (block.sign === 1) {
+          positive = positive.add(lines);
+        } else {
+          negative = negative.add(lines);
+        }
+      }
+      const degrees = q
+        .pow(2 * (n - 1))
+        .sub(1)
+        .divExact(q.pow(2).sub(1));
+      let trace: LaurentPolynomial;
+      if (row === 'polar-r') {
+        this.degree = degrees.mul(q.pow(2));
+        trace = positive.sub(negative);
+      } else {
+        this.degree = degrees
+          .mul(q)
+          .add(q.pow(n - 1).mul(1 - 2 * Number(domain.form === 'nonsplit')));
+        trace = positive.add(negative).sub(1);
+      }
+      terms.add([mu.expression], trace, new Rational(extension));
     }
     this.terms = terms.finish();
     Object.freeze(this);
@@ -123,7 +163,8 @@ export class GONonsquareOuterCharacterExpression {
   }
 }
 
-/** Evaluate the canonical GO trivial or Steinberg extension on the odd-field nonsquare outer coset.
+/** Evaluate a canonical GO trivial, Steinberg or polar extension on the odd-field nonsquare outer coset.
+ * Polar rows require vector rank at least three and a semisimple class.
  * @throws RangeError for unsupported characters or inconsistent primary data. */
 export function goNonsquareOuterCharacterExpression(
   input: RootDatum | RootDatumCoset,

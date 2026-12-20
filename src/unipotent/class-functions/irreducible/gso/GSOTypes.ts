@@ -56,8 +56,12 @@ export interface GONonsquareOuterClass {
 
 /** Certified GO extensions on the nonsquare outer component. */
 export interface GONonsquareOuterCharacter {
-  readonly row: 'trivial' | 'steinberg';
-  /** +1 selects the canonical trace. −1 tensors by the component character. */
+  /** polar-r and polar-s are the singular-line summands with nonperpendicular
+   * adjacency eigenvalues epsilon*q^(n-2) and -epsilon*q^(n-1), respectively.
+   * They require n >= 3 and a semisimple class; these are intrinsic labels. */
+  readonly row: 'trivial' | 'steinberg' | 'polar-r' | 'polar-s';
+  /** +1 selects the canonical trace, using the actual singular-line permutation
+   * action for polar rows. −1 tensors by the component character. */
   readonly extension: 1 | -1;
   /** Name of the free character of the multiplier. */
   readonly multiplierCharacter: string;

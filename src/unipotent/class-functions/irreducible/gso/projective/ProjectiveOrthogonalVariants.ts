@@ -134,7 +134,8 @@ export class ProjectiveOrthogonalOuterCharacterExpression {
   readonly conditions: GONonsquareOuterCharacterExpression['conditions'];
   readonly terms: GONonsquareOuterCharacterExpression['terms'];
 
-  /** Use the supplied adjoint vector fork to descend the canonical trivial or Steinberg trace.
+  /** Use the supplied adjoint vector fork to descend a canonical GO trace.
+   * Polar rows retain their rank-three minimum and semisimple-class restriction.
    * @throws RangeError for a different lattice, unsupported row or incompatible class. */
   constructor(
     input: RootDatum | RootDatumCoset,
@@ -201,7 +202,7 @@ export function fullOrthogonalImageCharacterExpression(
   );
 }
 
-/** Descend the canonical nonsquare outer trivial or Steinberg GO trace to full rational PGO.
+/** Descend a canonical nonsquare outer trivial, Steinberg or polar GO trace to full rational PGO.
  * @throws RangeError for a character outside this proved source scope or invalid class data. */
 export function projectiveOrthogonalOuterCharacterExpression(
   input: RootDatum | RootDatumCoset,
