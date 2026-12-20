@@ -1260,6 +1260,11 @@ determinant −1. A nonsquare similitude acts differently.
 
 ### Tensor check in dimension four
 
+The [split SO₄ class-sign audit](so4-class-signs.md) gives the explicit
+determinant form, ordered root factors and matrix-to-label dictionary.
+It fixes the two regular rational marks and the two very-even SO
+orientations independently of unordered character values.
+
 The smallest constituent separation occurs already in split SO₄.
 Take the dual parameter with one positive plane and one negative
 plane, both split. The split-torus induction with one quadratic

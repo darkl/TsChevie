@@ -1211,6 +1211,20 @@ rows in this packet pass PSU descent; a distinct cubic SU packet with
 nontrivial central character supplies a negative control. No source
 scan is packaged and the runtime evaluator is unchanged.
 
+### Split SO₄ rational class signs
+
+The [matrix audit](so4-class-signs.md) translates Prasad's Table 2 upper
+transvections into Cameron's determinant quadratic space, using the
+inverse/transpose appropriate to its tensor action. Shoji (2.9.1)
+fixes the two primitive split signs. The literal root-factor order and
+the two singular-plane rulings separately pin the very-even labels.
+The expectations in `SplitSO4ClassMarks.ts` are derived mathematical
+coefficients, not a copied ordinary character table. Exact even-model
+sums, with Ladisch's normalized Weil trace as an independent input,
+control the ordered values over q=3,5,9,25. Source PDFs and rendered
+pages stay outside the package; no evaluator formula or default order
+changes.
+
 ### G₂ transport and mixed literature controls
 
 `test/fixtures/G2Literature.ts` separates three mathematical references.
