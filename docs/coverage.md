@@ -1483,7 +1483,7 @@ problem even after a Green column is known.
 | Odd-q symplectic Weil pair                       | Oscillator phase fixed on the split upper transvection, with the prescribed real/imaginary Gauss root                                                                                               | A different table's generator or additive character needs its change of convention                                                       |
 | An–Hiss θ₃, classes C₁/C₂                        | Ordered negative symbol `[[0],[2]]` and native marks `211(11)` / `211(2)`, checked symbolically in `sp4-ordinary-literature-comparisons.test.ts`                                                    | This rank-two match does not pin every higher cuspidal pair by an independent Gelfand–Graev datum                                        |
 | Deshpande θ₁₀ mixed row                          | The native cuspidal unipotent row B2 and the square classes of the two upper entries, with exact symbolic coefficients                                                                              | No arbitrary database numbering is inferred                                                                                              |
-| General odd-q symplectic cuspidal pairs          | Ordered Waldspurger symbols and the continued Harish–Chandra convention give an internal individual value                                                                                           | A separately normalized, field-compatible ordinary or generalized Gelfand–Graev selector has not been compared to every ordered source   |
+| Odd-q symplectic cuspidal pairs                  | [Sp₈ on (4,2,2)](symplectic-gelfand-graev-ordering.md) has an ordered GGGR comparison at every odd q, with trace-compatible Gauss sums                                                              | Other cuspidal sources still need their own comparison. The S8(3) table match is relative to a marked Weil row                           |
 | Split SL/PSL constituents                        | Whittaker-line origin and determinant label. Independent SL₂(3), repeated-quadratic GL₄(3), and composite-order SL₄(5) projectors fix those matches                                                 | No automatic matcher from arbitrary matrix or external table labels                                                                      |
 | SU/PSU constituents                              | Regular datum, signed Frobenius slots and Hermitian cut origin. Independent SU₂(3), PSU₃(2/5) and GU₄(3) plane checks fix the stated origins                                                        | General Hermitian matrix-to-origin conversion and arbitrary external row ordering are not implemented                                    |
 | Certified GO/PGO induced rows                    | Existing marked GSO row, its graph orbit, and scalar-trivial descent. Split tensor matrices independently check the sum                                                                             | External native GO/PGO row numbers are not assigned                                                                                      |
@@ -1507,13 +1507,11 @@ with its corrected Theorem C and Section 16.
 
 ### Focused normalization question for further research
 
-The [Gelfand–Graev ordering note](symplectic-gelfand-graev-ordering.md)
-fixes the trace-compatible additive character, Cayley multiplicity forms
-and the first higher-rank comparison in Sp₈. The missing input is the
-ordered GGGR multiplicity vector for the two cuspidal symbols on the
-wave-front partition `(4,2,2)`. The note gives the exact finite sum and
-an ordered symbolic mixed-class discriminator, with convention checks
-on extension fields. No independent higher-rank GGGR match is claimed.
+The [Sp₈ comparison](symplectic-gelfand-graev-ordering.md) computes both
+GGGR multiplicities. Only the anisotropic two-block multiplicity space
+supports the pair. The length-four mark and the trace Gauss sum determine
+the order there. This leaves the higher cuspidal sources open, including
+Sp₁₈ at `(6,4,4,2,2)`.
 
 For split Ω restrictions, the analogous missing individual input is
 $\operatorname{Tr}(A\rho(g))$ for the normalized spinor self-twist

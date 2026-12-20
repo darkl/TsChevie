@@ -2,11 +2,11 @@ import { expect, it } from 'vitest';
 import * as a from '../src/index.js';
 import { identity, matrixPower, multiply, transpose } from '../src/algebra/Matrix.js';
 
-// These are normalization checks and an internal ordered-symbol discriminator.
-// No expected GGGR multiplicity or external Sp8 row assignment is assumed.
+// The Sp8 GGGR calculation and relative table check are in
+// sp8-gelfand-graev-projector.test.ts. Here we pin the input conventions.
 
-it('preserves the ordered Sp8 mixed discriminator in both Gauss-root branches', () => {
-  const point: a.SymplecticSemisimpleCycleParameter = {
+function mixedPoint(): a.SymplecticSemisimpleCycleParameter {
+  return {
     kind: 'symplectic',
     stratum: 'semisimple-cycles',
     cycles: [],
@@ -23,15 +23,18 @@ it('preserves the ordered Sp8 mixed discriminator in both Gauss-root branches', 
       },
     ],
   };
-  const orders: readonly a.SymbolRows[] = [
-    [[0, 1, 2, 3], []],
-    [[], [0, 1, 2, 3]],
-  ];
+}
+
+const orders: readonly a.SymbolRows[] = [
+  [[0, 1, 2, 3], []],
+  [[], [0, 1, 2, 3]],
+];
+it('preserves the ordered Sp8 mixed discriminator in both Gauss-root branches', () => {
   for (const [j, negative] of orders.entries()) {
     const value = a.symplecticInvolutionSeriesExpression(
       a.rootdatum('sp', 8),
       { negative, factors: [] },
-      point,
+      mixedPoint(),
     );
     const radical = j === 0 ? '-1/2' : '1/2';
     expect(
@@ -80,6 +83,25 @@ it('distinguishes the trace-compatible additive character from the positive squa
   expect(quadraticTraceSum(5, 2, 'one').equals(-5)).toBe(true);
   // In F25, t has nonsquare norm -2, so rescaling psi by t changes the sign.
   expect(quadraticTraceSum(5, 2, 't').equals(5)).toBe(true);
+});
+
+it('selects opposite Sp8 symbols at the square four-mark over F9 and F25', () => {
+  // On these quadratic extensions eta(-2)=1 and G0=p. The independent
+  // trace sum gives the sign of the difference on the anisotropic fibre.
+  for (const [p, selected, expected] of [
+    [3, 1, -171n],
+    [5, 0, -3975n],
+  ] as const) {
+    const g = quadraticTraceSum(p, 2, 'one').toBigInt();
+    const sign = -g / BigInt(p);
+    expect(sign).toBe(selected === 0 ? 1n : -1n);
+    const row = a.symplecticInvolutionSeriesExpression(
+      a.rootdatum('sp', 8),
+      { negative: orders[selected], factors: [] },
+      mixedPoint(),
+    );
+    expect(row.specialize({ fieldSize: p * p, eigenvalues: {} }).value.toBigInt()).toBe(expected);
+  }
 });
 
 for (const [weights, dimension] of [

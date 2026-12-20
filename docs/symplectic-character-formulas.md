@@ -36,7 +36,8 @@ equivalent representatives. In particular the small-field ordering below
 continues a specified cuspidal convention. It does not identify an independently
 numbered pair in an ordinary character table or prescribe a Gelfand–Graev pinning.
 The [Gelfand–Graev comparison note](symplectic-gelfand-graev-ordering.md)
-specifies the additive-character convention and remaining ordered Sp₈ test.
+computes the ordered Sp₈ multiplicities on the wave front `(4,2,2)`
+for the specified Cayley map and trace-compatible additive character.
 The mathematical statements have no rank bound. An implementation can still
 reach its term budget or a limit of exact arithmetic.
 
