@@ -2055,9 +2055,8 @@ For example (8,1,1) in rank five has representatives V(8)⊥W(1) and
 $V_\alpha$(8)⊥$W_\alpha$(1). In rank nine the (10,6,2) columns are ordered as no marks,
 marks on (10,6), marks on (10,2), marks on (6,2). The extra Springer
 local system has symbol (0,4,8;∅) and component character
-(1,−1,1,−1) in that order. This vector records the component-character
-pairing. Its comparison with a normalized numerical sheaf trace is a
-separate input.
+(1,−1,1,−1) in that order. The [cuspidal Frobenius calculation](outer-cuspidal-frobenius.md)
+multiplies this vector by $q^8$ in the unit-norm Fourier convention.
 
 ## Full positive cycles with a four-chain
 
@@ -2253,10 +2252,14 @@ The public Green method preserves this component order. The
 ordinary evaluator uses the comparison whenever its remaining
 fixed primary is split and its character-side coefficients are certified.
 
-For $d>1$ the numerical normalization of the cuspidal input and
-the comparison with ordered ordinary extensions remain separate.
-At rank nine the extra source at $(10,6,2)$ has component character
-$(1,-1,1,-1)$. Its projection in every principal torus row is zero.
-Consequently the principal comparison cannot recover its absolute
-scalar. Connected twisted ²Dₙ in characteristic two is outside this
-outer-component calculation.
+At each odd-square source rank $n=d^2$, $d\ge3$, the
+[rational flag comparison](outer-cuspidal-frobenius.md) fixes the
+cuspidal multiplier at $+1$ with unmarked stalk $q^{d(d^2-1)/3}$.
+The projection of this line in every principal torus row is zero.
+The comparison also determines its coefficients in the split
+rational flag module with a specified Hecke extension choice.
+At rank nine those coefficients account for $5/8$ of its squared
+norm. The remaining ordinary coefficients and the transport of
+extension signs require separate input. This result concerns the
+outer component, with no change to the public Green or ordinary
+evaluation domain.

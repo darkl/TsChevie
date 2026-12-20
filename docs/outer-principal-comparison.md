@@ -621,6 +621,7 @@ In rank nine at $(10,6,2)$ the defect-three local system has pattern
 $(1,-1,1,-1)$ in the [ordered marks](outer-orthogonal-traces.md#rational-marks-and-their-proof).
 Every principal torus row has zero Fourier coefficient there. The
 proof uses orthogonality to this line and is unchanged by rescaling
-its generator. Thus it supplies neither an absolute scalar on the
-cuspidal source nor an ordered expansion of ordinary extensions
-involving that source. These are separate comparison problems.
+its generator. A separate [rational flag calculation](outer-cuspidal-frobenius.md)
+fixes the source at $q^8(1,-1,1,-1)$ in the unit-norm Fourier
+convention and determines its projection on the flag module.
+The full expansion in ordered ordinary extensions remains open.

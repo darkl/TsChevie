@@ -1478,8 +1478,10 @@ the normalized raw Green entries for every signed torus and every
 marked outer unipotent class in the split form. The public Springer method `greenValue` returns these exact raw
 polynomials. The ordinary evaluator uses the cached matrix for
 remaining split fixed primaries with certified twisted coefficients.
-Higher cuspidal extension coefficients still need a character-side
-comparison; nonsplit fixed primaries retain their existing trace domain.
+The [cuspidal source comparison](outer-cuspidal-frobenius.md) proves
+the split outer Frobenius multiplier at all odd-square sources.
+Full ordinary extension coefficients still need a character-side
+comparison. Nonsplit fixed primaries retain their existing trace domain.
 
 The [nonsquare GSp/PGSp audit](symplectic-character-formulas.md#ordinary-checks-with-an-exchanged-return-factor)
 checks actual ordinary series on exchanged Sp(q²) classes: exact marked cuspidal
